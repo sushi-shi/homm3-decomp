@@ -6,6 +6,7 @@ local A = require("./class_traits")
 local M = require("./class_machines")
 local Book = require("./class_spell_table")
 local Records = require("./class_records")
+local Origins = require("./hero_origins")
 local Spells = require("./hero_spells")
 local sets = A.sets
 local count = A.count
@@ -260,7 +261,7 @@ end
 local function potential(h: Records.Adventurer)
     local s = h.career.skills
     local adventure = A.explorer(h.hero)
-    local mage = not adventure and h.profession % 2 == 1
+    local mage = not adventure and Origins.magician(h)
     local chance = h.points[A.track.mage] + (if mage then 40 elseif adventure then 25 else 10)
     local quota = point(mage) + thresholds(s[C.skill.magicScholar], {
         C.mastery.basic, C.mastery.expert, C.mastery.grandmaster

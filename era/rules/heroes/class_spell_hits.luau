@@ -183,7 +183,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         end
         local power, gold = Field.power(side, own.hero), kept.gold:get(side)
         -- A Brute values the army it aimed at even if the spell hits another stack.
-        if live and (a.creature - C.creature.paladinA) % 9 == Records.passive.gold and gold < 1000000
+        if live and Combat.commanderFaction(a.creature) == Records.passive.gold and gold < 1000000
             and aim and aim.alive then
             local owner = if aim.side == side then own else foe
             local arrow = Magic.share(own.leader, spell.magicBolt, power, upgrade(spell.magicBolt))

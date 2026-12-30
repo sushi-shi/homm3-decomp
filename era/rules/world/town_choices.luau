@@ -3,9 +3,11 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
 local Laws = require("./laws")
+local Origins = require("../heroes/hero_origins")
 
 local game, ui = W.game, W.ui
 local castle, conflux = C.faction.castle, C.faction.conflux
@@ -46,11 +48,11 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     if not e.human or not hero or not site or site.kind ~= C.object.dragonCity or not site.emptied then return end
     local owner = hero.owner
     if not owner or owner ~= game.current then return end
-    local faction: C.Faction = hero.profession // 2
+    local faction: C.Faction = Origins.home(hero)
     local full = #game.towns >= 48
     if full or not site:roomForTown(faction) then
         ui:message(if full then words.townLimit() else words.noSpace(),
-            {pictures.buildingTt0 + faction, C.building.castle})
+            {N.buildingPicture(faction), C.building.castle})
         return
     end
 

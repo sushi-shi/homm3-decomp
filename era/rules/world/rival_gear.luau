@@ -7,6 +7,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Ranks = require("./rival_ranks")
 local Artifacts = require("../heroes/artifact_kinds")
+local Origins = require("../heroes/hero_origins")
 
 local item, skill, spell, P = C.item, C.skill, C.spell, C.place
 local game = W.game
@@ -134,13 +135,19 @@ local function appraisePiece(hero: W.Hero, piece: W.Piece?, way: Purpose): numbe
     return if piece then appraise(hero, piece.artifact, piece.spell, way).points else -1
 end
 
+-- Two places take rings and five take other items. Every other kind of artifact
+-- has only one.
+local function onlyPlace(place: C.Place): boolean
+    return place ~= P.rightRing and place ~= P.leftRing and place < P.misc1
+end
+
 -- The only place for an artifact, or among rings and other items the place
 -- with the least useful one. An empty place is best.
 local function placeFor(hero: W.Hero, id: C.Item, way: Purpose): C.Place?
     local best: C.Place?, lowest = nil, 0
     for _, place in ipairs(places) do
         if not hero:fits(id, place) then continue end
-        if place ~= P.rightRing and place ~= P.leftRing and place < P.misc1 then return place end
+        if onlyPlace(place) then return place end
         local points = appraisePiece(hero, hero:holds(place), way)
         if best == nil or points < lowest then best, lowest = place, points end
     end
@@ -287,7 +294,7 @@ local function wearSets(hero: W.Hero, way: Purpose)
     local elixir = try(item.elixirOfLife)
     local full = hero.maxMana
     if way.night and not way.refill and full > 0 and hero.mana * 100 < full * 85 then try(item.wizardsWell) end
-    if hero.profession // 2 == C.faction.necropolis and not way.battle then try(item.cloakOfTheUndeadKing) end
+    if Origins.home(hero) == C.faction.necropolis and not way.battle then try(item.cloakOfTheUndeadKing) end
     try(item.angelicAlliance)
     try(item.armageddonsBlade)
     -- The Dragon Father comes earlier only without the Elixir.

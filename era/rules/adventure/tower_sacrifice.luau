@@ -9,6 +9,7 @@ local W = require("../api/world")
 local words = require("../api/text").emerald_tower
 local Lines = require("../battle/rank_lines")
 local Ranks = require("../battle/stack_ranks")
+local Tally = require("../economy/tally")
 
 local creature, resource, trait = C.creature, C.resource, C.trait
 local mithril = resource.mithril
@@ -189,7 +190,7 @@ end
 local function bill(kind: W.Creature, step: Steps, option: Option, id: Lesson): {number}
     local price: {number} = {}
     for one = 0, mithril do
-        local again = if one == resource.wood or one == resource.ore then 20 elseif one < resource.gold then 10 else 0
+        local again = if one == resource.wood or one == resource.ore then 20 elseif Tally.material(one) then 10 else 0
         price[one + 1] = times:get(kind) * again
     end
     price[resource.gems + 1] += 7

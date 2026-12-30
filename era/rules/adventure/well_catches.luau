@@ -106,8 +106,8 @@ end
 
 local function beforeUpgrade(unit: C.Creature): C.Creature
     if original[unit] then return original[unit] end
-    if unit >= creature.supremeArchangel and unit < creature.sacredPhoenix then
-        return creature.archangel + (unit - creature.supremeArchangel) * 14
+    if Combat.eighthLevel(unit) then
+        return Combat.native(Combat.eighthFaction(unit), 13) -- the best creature that the faction breeds
     end
     if upgraded(unit) then
         return unit - 1

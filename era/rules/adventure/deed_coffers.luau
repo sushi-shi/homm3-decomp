@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local chest = require("./new_chests")
@@ -100,7 +101,7 @@ local function study(hero: W.Hero, human: boolean, number: number): boolean?
             local rank, name = hero:skill(id), G.name("skill", id)
             lines[i] = if rank == C.mastery.basic then words.advanced({skill = name}) else words.expert({skill = name})
             table.insert(pictures, picture.secondarySkill)
-            table.insert(pictures, 3 * id + 3 + rank)
+            table.insert(pictures, N.skillPicture(id, rank + 1))
         end
         choice = W.ui:choose(words.chooseTome({first = lines[1], second = lines[2]}), pictures, true)
     end

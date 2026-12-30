@@ -5,6 +5,7 @@ local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").mysterious_dwelling
+local Origins = require("../heroes/hero_origins")
 
 local gold = C.resource.gold
 local largest = 2147483647
@@ -15,7 +16,7 @@ local groups: {State.Saved<W.Hero, C.Saved>} = {}
 for i = 1, 7 do groups[i] = State.hero("mysterious_dwelling.group" .. tostring(i)) end
 
 local function home(hero: W.Hero, dwelling: number): W.Creature?
-    return W.game.rules:bred(hero.profession // 2, dwelling)
+    return W.game.rules:bred(Origins.home(hero), dwelling)
 end
 
 local function draw(hero: W.Hero): boolean

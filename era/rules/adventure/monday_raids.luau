@@ -5,6 +5,7 @@ local W = require("../api/world")
 local C = require("../api/catalog")
 local State = require("../api/state")
 local Goods = require("./mission_goods")
+local Origins = require("../heroes/hero_origins")
 
 -- Marks a color that a raid brought into the game. The raiders of later
 -- weeks take another vacant color and fight on the same side.
@@ -42,7 +43,7 @@ type Band = {read creature: C.Creature, read count: number}
 -- Up to as many weeks of growth as have passed, from the lowest dwellings of
 -- the hero's faction. One dwelling more joins every week.
 local function muster(hero: W.Hero, weeks: number): {Band}?
-    local faction = hero.profession // 2
+    local faction = Origins.home(hero)
     local plain: {W.Creature}, elite: {W.Creature} = {}, {}
     for level = 1, 7 do
         local first, second = W.game.rules:bred(faction, level - 1), W.game.rules:bred(faction, level + 6)

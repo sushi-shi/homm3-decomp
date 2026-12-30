@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local Site = require("../api/site")
 local W = require("../api/world")
 local Names = require("./landmark_sites")
@@ -42,7 +43,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     if not row then return true end
     local chosen = list[row]
     if not ui:ask(words.confirm({gold = price, movement = movement, skill = chosen.name}),
-        {C.picture.secondarySkill, 3 * chosen.id + 2 + chosen.rank}) then return true end
+        {C.picture.secondarySkill, N.skillPicture(chosen.id, chosen.rank)}) then return true end
     if not hero:setSkill(chosen.id, C.mastery.none) then return true end
     owner:take(gold, price)
     hero.movement -= movement

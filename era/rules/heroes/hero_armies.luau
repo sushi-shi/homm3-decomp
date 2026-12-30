@@ -4,6 +4,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
+local Origins = require("./hero_origins")
 
 local skill, item = C.skill, C.item
 
@@ -31,7 +32,7 @@ end
 -- strongest kinds stay in town for recruitment.
 local function company(hero: W.Hero, budget: number): {W.Creature?}
     local troops: {W.Creature?} = {}
-    for i = 1, 3 do troops[i] = W.game.rules:bred(hero.profession // 2, i - 1) end
+    for i = 1, 3 do troops[i] = W.game.rules:bred(Origins.home(hero), i - 1) end
     local kind = hero.specialty
     if kind ~= C.specialty.creature and kind ~= C.specialty.creatureUniversal and kind ~= C.specialty.creatureUpgrade then return troops end
     local favorite = W.game:creature(hero.specialtySubject)

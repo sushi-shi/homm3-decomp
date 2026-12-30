@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 
@@ -38,7 +39,7 @@ local function spend(e: E.Clicked, r: E.ClickedResult)
     local credit, room = banked:get(hero), hero:primaryRoom(e.slot)
     local limit = math.min(credit // point, room)
     local balance = {points = points(credit)}
-    local picture = {C.picture.primarySkillAttack + e.slot, math.max(0, limit)}
+    local picture = {N.statPicture(e.slot), math.max(0, limit)}
     if limit <= 0 then
         ui:message(if room == 0 then text.limitReached() else text.insufficient(balance), picture)
         return
@@ -58,7 +59,7 @@ local function necromancy(e: E.Clicked, r: E.ClickedResult)
     if not hero or not hero.owner or not hero.owner.present or e.slot ~= C.skill.necromancy or W.ui.held >= 0 then return end
     r.handled = true
     local off = resting:on(hero)
-    if W.ui:ask(if off then text.resume() else text.stop(), {C.picture.secondarySkill, 3 * C.skill.necromancy + 5}) then
+    if W.ui:ask(if off then text.resume() else text.stop(), {C.picture.secondarySkill, N.skillPicture(C.skill.necromancy, C.mastery.expert)}) then
         resting:mark(hero, not off)
         W.ui:refresh()
     end

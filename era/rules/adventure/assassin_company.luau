@@ -5,6 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local H = require("../api/hex")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local words, trait = T.night_patrols, C.trait
@@ -84,7 +85,7 @@ local function capture(e: E.HeroFought, _: E.HeroFoughtResult)
     local gold = C.resource.gold
     local ransom = math.min(2147483647 - math.max(0, player:resource(gold)), count * G.measure("reward", 0))
     if player:choose(words.ransom(),
-        {C.picture.gold, ransom, C.picture.monster, C.creature.rogue + 65536 * count}) == spoils.ransom then
+        {C.picture.gold, ransom, C.picture.monster, N.crowd(C.creature.rogue, count)}) == spoils.ransom then
         player:give(gold, ransom)
     else
         hired:set(winner, math.min(1000000, hired:get(winner) + count))

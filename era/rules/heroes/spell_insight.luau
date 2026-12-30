@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local Buildings = require("../economy/building_kinds")
 local Weeks = require("../economy/week_forecasts")
@@ -26,7 +27,7 @@ local guildLevels: {C.Amount} = table.freeze({4, 5, 5, 5, 5, 5, 3, 3, 5})
 local tower = C.faction.tower
 
 local function skillPicture(rank: C.Mastery): number
-    return 3 * mysticism + 2 + rank
+    return N.skillPicture(mysticism, rank)
 end
 
 -- An Expert looks at an enemy hero nearby. Whoever declines sees what the
@@ -59,7 +60,7 @@ local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
     -- The workshop of a class or the question to tear the guild down comes next.
     r.handled = not G.enabled("demolition") and not G.enabled("advanced_classes")
     if not ui:ask(text.inspectGuild({hero = hero.name, town = town.name}),
-        {C.picture.secondarySkill, skillPicture(rank), C.picture.buildingTt0 + town.faction, limit - 1,
+        {C.picture.secondarySkill, skillPicture(rank), N.buildingPicture(town.faction), limit - 1,
             C.picture.mana, -hero.mana}) then return end
     hero.mana = 0
     hero.movement = 0

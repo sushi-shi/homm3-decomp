@@ -4,6 +4,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Draw = require("./world_draws")
+local Origins = require("../heroes/hero_origins")
 local U, S, R, fate = C.creature, C.skill, C.resource, C.fate
 local game = W.game
 
@@ -156,7 +157,7 @@ local function banned(id: C.Skill): boolean
 end
 
 local function train(hero: W.Hero)
-    local faction: C.Faction, kind, subject = hero.profession // 2, hero.specialty, hero.specialtySubject
+    local faction: C.Faction, kind, subject = Origins.home(hero), hero.specialty, hero.specialtySubject
     local pool = general
     local first: C.Skill
     if kind == C.specialty.secondarySkill and game:skill(subject) then

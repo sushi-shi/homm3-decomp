@@ -1,6 +1,7 @@
 --!strict
 local C = require("../api/catalog")
 local E = require("../api/events")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local words = require("../api/text").divest_dwellings
 local Divine = require("../world/divine_dwellings")
@@ -41,7 +42,7 @@ local function release(e: E.Clicked, r: E.ClickedResult)
         local creature, count = place:unit(slot) or C.creature.none, place:recruits(slot) or 0
         if creature < 0 then continue end
         table.insert(pictures, C.picture.monster)
-        table.insert(pictures, creature + 65536 * count)
+        table.insert(pictures, N.crowd(creature, count))
         if count > 0 then table.insert(groups, {creature = creature, count = count}) end
     end
     local guards = place.guards

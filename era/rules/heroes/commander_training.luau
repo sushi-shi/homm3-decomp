@@ -3,14 +3,17 @@
 -- with the hero or is hired in a town, earns the experience of the hero and
 -- chooses a skill at every level.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local Laws = require("../world/laws")
 local T = require("../api/text")
 local W = require("../api/world")
 local Commanders = require("./commanders")
 local Service = require("./commander_service")
 local Sheet = require("./commander_sheet")
+local Origins = require("./hero_origins")
 local Buildings = require("../economy/building_kinds")
 local game, ui = W.game, W.ui
 
@@ -57,8 +60,8 @@ local function lessons(c: Commander): ({Commanders.Promotion}, Commanders.Promot
         for b: Commanders.Stat = a + 1, 5 do
             if c.skills[a] >= C.mastery.master and c.skills[b] >= C.mastery.master
                 and not Commanders.has(c.abilities, id) then
-                if first < 0 then first = Commanders.promotion.talent + id end
-                if #choices < 6 then table.insert(choices, Commanders.promotion.talent + id) end
+                if first < 0 then first = Commanders.promotionOf(id) end
+                if #choices < 6 then table.insert(choices, Commanders.promotionOf(id)) end
             end
             id += 1
         end
@@ -81,8 +84,9 @@ local function automatic(hero: W.Hero, choices: {Commanders.Promotion},
 end
 
 local function learn(c: Commander, lesson: Commanders.Promotion)
-    if lesson >= Commanders.promotion.talent then
-        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson - Commanders.promotion.talent))
+    local talent = Commanders.talentOf(lesson)
+    if talent then
+        c.abilities = N.with(c.abilities, talent)
     elseif lesson >= 0 then
         c.skills[lesson] += 1
         if lesson == Commanders.stat.magic and c.resistanceRank < Commanders.maxRank then c.resistanceRank += 1 end
@@ -201,7 +205,7 @@ local function chooseClass(): ClassChoice?
     local text = T.commander_class
     local rows: {string} = {}
     for faction: Commanders.Class = 0, 8 do
-        table.insert(rows, assert(game:creature(C.creature.paladinA + faction)).name)
+        table.insert(rows, assert(game:creature(Combat.commanderOf(faction))).name)
     end
     table.insert(rows, text.automatic())
     table.insert(rows, text.cancel())
@@ -216,8 +220,8 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
     if not Commanders.enabled() or not owner or c.status == "alive" or town.owner ~= owner then return false end
     local text = T.commanders
     local hiring = c.status == "absent"
-    if hiring then c = Commanders.none(hero.profession // 2) end
-    local portrait = {C.picture.monster, C.creature.paladinA + c.faction}
+    if hiring then c = Commanders.none(Origins.home(hero)) end
+    local portrait = {C.picture.monster, Combat.commanderOf(c.faction)}
     if not hiring then
         local guild = math.min(c.level // 10, 3)
         local built = Buildings.guildLevel(town)

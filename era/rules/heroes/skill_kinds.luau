@@ -1,5 +1,5 @@
 --!strict
--- Secondary skills that belong together.
+-- Skills that belong together.
 local C = require("../api/catalog")
 local skill = C.skill
 
@@ -12,4 +12,9 @@ local function school(id: C.Skill): boolean
     return id >= skill.schoolOfFireMagic and id <= skill.schoolOfEarthMagic
 end
 
-return table.freeze({machine = machine, school = school})
+-- Attack and Defense among the primary skills. The other two serve magic.
+local function might(stat: C.Primary): boolean
+    return stat < C.primary.power
+end
+
+return table.freeze({machine = machine, school = school, might = might})

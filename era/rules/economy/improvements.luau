@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local Laws = require("../world/laws")
 local State = require("../api/state")
@@ -377,15 +378,15 @@ local function study(e: E.Visited, _: E.VisitedResult)
     if not ui:ask(words.buyLesson({gold = price}), {R.gold, price}) then return end
     local choice = 1
     if #lessons == 2 then
-        local picked = ui:choose(words.chooseSkill(), {C.picture.secondarySkill, 3 * (lessons[1] + 1) + 1,
-            C.picture.secondarySkill, 3 * (lessons[2] + 1) + 1}, false)
+        local picked = ui:choose(words.chooseSkill(), {C.picture.secondarySkill, N.skillPicture(lessons[1], C.mastery.advanced),
+            C.picture.secondarySkill, N.skillPicture(lessons[2], C.mastery.advanced)}, false)
         if not picked then return end
         choice = picked
     end
     local id = lessons[choice]
     if owner:take(R.gold, price) and hero:setSkill(id, C.mastery.advanced) then
         ui:refresh()
-        ui:message(words.learned({skill = G.name("skill", id)}), {C.picture.secondarySkill, 3 * (id + 1) + 1})
+        ui:message(words.learned({skill = G.name("skill", id)}), {C.picture.secondarySkill, N.skillPicture(id, C.mastery.advanced)})
     end
 end
 

@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local State = require("../api/state")
 local W = require("../api/world")
 local Guard = require("./guard_helpers")
@@ -112,7 +113,7 @@ local function train(vault: W.Object, first: number, week: number, veteran: bool
         units[troop.slot], counts[troop.slot] = troop.creature, troop.count
         if Guard.commander(troop.creature) then continue end
         local unit = game:creature(troop.creature)
-        if not officer and unit and unit.faction >= 0 then officer = U.paladinD + unit.faction end
+        if not officer and unit and unit.faction >= 0 then officer = Combat.commanderOf(unit.faction, C.side.defender) end
     end
     local function trains(slot: number): boolean
         return (counts[slot] or 0) > 0 and not Guard.commander(units[slot])

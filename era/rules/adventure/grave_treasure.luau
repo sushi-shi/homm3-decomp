@@ -6,6 +6,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
 local Hex = require("../api/hex")
+local N = require("../api/numbers")
 
 -- Every skeleton on the map lies on an artifact.
 local function burial(_: E.MapPrepared, _: E.MapPreparedResult)
@@ -52,7 +53,7 @@ local function challenge(e: E.Visiting, r: E.VisitingResult)
         return
     end
     if e.human and not ui:ask(text.challenge({powers = powers(artifact).text}),
-        {C.picture.monster, 65536 + warrior, C.picture.artifact, artifact}) then return end
+        {C.picture.monster, N.crowd(warrior, 1), C.picture.artifact, artifact}) then return end
     prize:set(hero, artifact + 1)
     local won = hero:fight(warrior, 1)
     prize:set(hero, 0)

@@ -36,7 +36,7 @@ end
 
 -- The gift of a faction works for its own officer and as a second passive.
 local function gift(unit: C.Creature, o: Records.Officer, town: Records.Passive): boolean
-    return (unit - C.creature.paladinA) % 9 == town or bit32.btest(o.second, bit32.lshift(1, town))
+    return Combat.commanderFaction(unit) == town or bit32.btest(o.second, bit32.lshift(1, town))
 end
 
 local clouds = table.freeze({C.creature.lich, C.creature.powerLich, C.creature.dracolich})

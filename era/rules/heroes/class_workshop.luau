@@ -28,6 +28,18 @@ local sign = table.freeze({complete = 0, locked = 1, tooExpensive = 2})
 local machines = {C.item.ballista, C.item.ammoCart, C.item.firstAidTent}
 local resources = {"wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold"}
 
+-- An artisan has twelve upgrades: three for each machine and three for all.
+local perShop, perMachine = 12, 3
+local function shopOf(id: Records.Upgrade): Artisan
+    return id // perShop
+end
+local function machineOf(id: Records.Upgrade): B.Machine
+    return id % perShop // perMachine
+end
+local function upgradeAt(shop: Artisan, machine: B.Machine, place: C.Amount): Records.Upgrade
+    return perShop * shop + perMachine * machine + place
+end
+
 local function shopName(shop: Artisan): string
     local text = T.advanced_classes.workshop
     return if shop == artisan.enchanter then text.enchanter() else text.smith()
@@ -42,7 +54,7 @@ local function quote(hero: World.Hero, leader: Records.Adventurer, id: Records.U
     local function refuse(shade: Shade, sign: Sign, notice: string): Quote
         return {available = false, shade = shade, sign = sign, notice = notice}
     end
-    local rank, machine = Careers.machine[id]:get(hero), id % 12 // 3
+    local rank, machine = Careers.machine[id]:get(hero), machineOf(id)
     if rank >= Records.grade.ultimate then return refuse(shade.complete, sign.complete, text.maximumLevel()) end
     if machine == B.machine.all then
         for _, item in ipairs(machines) do
@@ -52,8 +64,8 @@ local function quote(hero: World.Hero, leader: Records.Adventurer, id: Records.U
         return refuse(shade.blocked, sign.locked, text.missingMachine())
     end
     if rank == Records.grade.second then
-        local first = id // 12 * 12
-        for other = first, first + 11 do
+        local first = upgradeAt(shopOf(id), B.machine.ballista, 0)
+        for other = first, first + perShop - 1 do
             if Careers.machine[other]:get(hero) == Records.grade.ultimate then
                 return refuse(shade.onlyOneUltimate, sign.locked, text.ultimateLimit())
             end
@@ -81,7 +93,7 @@ local function buy(hero: World.Hero, id: Records.Upgrade)
         if cost > 0 then player:take(i - 1, cost) end
     end
     field:set(hero, rank + 1)
-    ui:sound(if id // 12 == artisan.enchanter then "Enchant Item.wav" else "fixit.wav")
+    ui:sound(if shopOf(id) == artisan.enchanter then "Enchant Item.wav" else "fixit.wav")
 end
 
 -- What the next grade asks for: the skills, one a line, and the price.
@@ -174,7 +186,7 @@ end
 local function paint(w: World.Window, hero: World.Hero, shop: Artisan, page: B.Machine, chosen: Records.Upgrade?)
     local text, leader = T.advanced_classes.workshop, Facts.leader(hero)
     for i = 0, 2 do
-        local id = shop * 12 + page * 3 + i
+        local id = upgradeAt(shop, page, i)
         local design, answer = B.design(id), quote(hero, leader, id)
         draw(w, control.upgrade + i, page * 3 + i)
         write(w, control.name + i, design.name)
@@ -228,7 +240,7 @@ local function counter(w: World.Window, hero: World.Hero, shop: Artisan): boolea
         elseif tab then
             page = tab - control.firstPage
         elseif place then
-            chosen = shop * 12 + page * 3 + (place - 1) % 3
+            chosen = upgradeAt(shop, page, (place - 1) % perMachine)
         elseif hit(w, item, control.buy, control.buyToo) then
             if chosen then buy(hero, chosen) else World.ui:message(T.advanced_classes.workshop.chooseUpgrade()) end
         end
@@ -248,7 +260,7 @@ local function plain(hero: World.Hero, shop: Artisan): boolean
         if not page or page == #pages then return false end
         if page == #pages - 1 then return true end
         while true do
-            local first, rows: {string} = shop * 12 + (page - 1) * 3, {}
+            local first, rows: {string} = upgradeAt(shop, page - 1, 0), {}
             for id = first, first + 2 do
                 table.insert(rows, B.design(id).name .. "  " .. text.level({level = Careers.machine[id]:get(hero)}))
             end

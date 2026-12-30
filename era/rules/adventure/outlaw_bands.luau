@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 local Goods = require("./mission_goods")
@@ -189,7 +190,7 @@ local function muster(day: number): {Band}?
     for slot = 1, 4 do
         local group = G.roll(0, 9)
         local place = G.roll(0, 9)
-        local id = if group < 8 then group * 14 + place else extraTroops[group - 7][place + 1]
+        local id = if group < 8 then Combat.native(group, place) else extraTroops[group - 7][place + 1]
         local creature = W.game:creature(id)
         if creature and creature.fightValue <= 0 then
             id = U.rogue

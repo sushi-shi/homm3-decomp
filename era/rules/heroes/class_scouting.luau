@@ -4,9 +4,11 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Careers = require("./careers")
+local Origins = require("./hero_origins")
 local unit, item, picture = C.creature, C.item, C.picture
 local text = T.advanced_classes.adventure
 
@@ -49,7 +51,7 @@ local function strays(hero: W.Hero, human: boolean): C.Creature
     elseif not human or G.roll(1, 3) == 1 then
         local troops = hero.army.troops
         local id = if #troops > 0 then troops[G.roll(1, #troops)].creature
-            else hero.profession // 2 * 14 + G.roll(0, 13)
+            else Combat.native(Origins.home(hero), G.roll(0, 13))
         if id == unit.notUsed1 or id == unit.notUsed2 then return unit.stormElemental end
         if id >= 0 then return id end
     end
@@ -97,7 +99,7 @@ local function patrol(hero: W.Hero, pictures: {number})
     if not hero:fight(id, size) then return end
     local stat = G.roll(0, 4) - 1
     if stat >= 0 and hero:primaryRoom(stat) >= 1 then
-        W.ui:message(text.patrolLesson({hero = hero.name}), {picture.primarySkillAttack + stat, 1})
+        W.ui:message(text.patrolLesson({hero = hero.name}), {N.statPicture(stat), 1})
         hero:improve(stat, 1)
     end
 end
@@ -180,7 +182,7 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
     if (n == find.treasure or n == find.spell) and A.chance(50) then n = find.allies end
 
     local pictures = {picture.secondarySkill,
-        3 * C.skill.scouting + 2 + math.clamp(skilled, C.mastery.basic, C.mastery.expert)}
+        N.skillPicture(C.skill.scouting, math.clamp(skilled, C.mastery.basic, C.mastery.expert))}
     local function tell(words: string, kind: C.Picture?, number: number?)
         if not human then return end
         if kind and number then

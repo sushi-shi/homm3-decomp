@@ -14,6 +14,7 @@ local Ranks = require("./stack_ranks")
 local Reports = require("./rank_report")
 local Numbers = require("./talent_numbers")
 local Training = require("./troop_training")
+local Origins = require("../heroes/hero_origins")
 local game, ui, unit, spell, trait, effect = W.game, W.ui, C.creature, C.spell, C.trait, C.effect
 
 -- What creatures do in a battle by their nature, with their experience or
@@ -118,7 +119,7 @@ local function enchant(battle: W.Battle, stack: W.Stack, before: Training.Grade)
         for side = 0, 1 do
             for _, ally in ipairs(battle:stacks(side)) do
                 if not ally.alive or ally.control ~= stack.control then continue end
-                if level > Lines.enchantment.army and ally:resist(line.detail, stack.control) then continue end
+                if Lines.mayResist(level) and ally:resist(line.detail, stack.control) then continue end
                 ally:affect(line.detail, 999, rank)
             end
         end
@@ -194,7 +195,7 @@ local function escort(battle: W.Battle, stack: W.Stack)
     local f, hero = Ranks.of(stack), stack.owner
     local id, count = unit.apprenticeGremlin, N.single(stack.initial)
     if hero then
-        id = hero.profession // 2 * 14
+        id = Combat.native(Origins.home(hero), 0)
         if id == unit.centaur then
             id = unit.dwarf
             count = math.max(1, stack.initial // 2)

@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 
 local function pageable(): boolean
@@ -29,7 +30,7 @@ local function turnPage(e: E.Clicked, r: E.ClickedResult)
 end
 
 local function picture(hero: W.Hero, id: C.Skill): number
-    return 3 * (id + 1) + math.clamp(hero:skill(id), 1, 3) - 1
+    return N.skillPicture(id, math.clamp(hero:skill(id), 1, 3))
 end
 
 -- The experience icon of the hero screen lists the skills that do not fit

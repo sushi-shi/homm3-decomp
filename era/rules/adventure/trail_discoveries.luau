@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local words = T.trail_finds
 local gold, ore, wood = C.resource.gold, C.resource.ore, C.resource.wood
@@ -86,7 +87,7 @@ local function find(e: E.Stepping, _: E.SteppingResult)
     local n = draw(G.measure("chance", 0, {rank = math.min(rank, C.mastery.expert)}))
     if n == 0 or n > discovery.camp or (not human and strangers(n)) then return end
 
-    local scouts = 3 * C.skill.scouting + 2 + rank
+    local scouts = N.skillPicture(C.skill.scouting, rank)
     if n == discovery.recruits or strangers(n) then
         meet(hero, human, scouts, n)
         return

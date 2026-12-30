@@ -2,6 +2,7 @@
 -- The Commander on the field. It stands beside the army of its hero and
 -- fights with the numbers of its sheet.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -146,7 +147,7 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
         local c = Commanders.alive(hero)
         if not hero or not c or not hero.owner then continue end
         local hex = Hex.nearest(if side == C.side.attacker then 88 else 98, function(at) return battle:free(at) end)
-        local stack = if hex then battle:summon(side, C.creature.paladinA + 9 * side + c.faction, 1, hex) else nil
+        local stack = if hex then battle:summon(side, Combat.commanderOf(c.faction, side), 1, hex) else nil
         if not stack then continue end
         local n = Numbers.measure(c, hero:primary(C.primary.attack), hero:primary(C.primary.defense))
         local officer = if G.enabled("advanced_classes") then Officers.profile(hero, c) else nil
@@ -204,7 +205,7 @@ local function turn(e: E.StackTurn, _: E.StackTurnResult)
     local stack = e.stack
     if not Commanders.enhanced() or G.enabled("advanced_classes") or not Commanders.figure(stack.creature)
         or stack.spell < 0 then return end
-    local kind: Commanders.Class = (stack.creature - C.creature.paladinA) % 9
+    local kind: Commanders.Class = Combat.commanderFaction(stack.creature)
     if kind == class.guardian then
         stack.spell = spell.prayer
     elseif kind == class.spirit then

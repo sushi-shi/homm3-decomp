@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local Sailing = require("../heroes/hero_sailing")
@@ -24,8 +25,8 @@ local function subject(scholar: W.Object): Subject?
 end
 
 local function icon(topic: Subject, rank: C.Mastery): {number}
-    if topic.kind == "talent" then return {picture.primarySkillAttack + topic.id, 1} end
-    if topic.kind == "skill" then return {picture.secondarySkill, 3 * topic.id + 2 + math.clamp(rank, 1, 3)} end
+    if topic.kind == "talent" then return {N.statPicture(topic.id), 1} end
+    if topic.kind == "skill" then return {picture.secondarySkill, N.skillPicture(topic.id, math.clamp(rank, 1, 3))} end
     return {picture.spell, topic.id}
 end
 
@@ -105,6 +106,11 @@ end
 
 -- Some obelisks make way for scholars. The four primary skills come before
 -- the secondary ones.
+-- What a scholar can teach: the primary skills and behind them the secondary ones.
+local function topicOf(skill: C.Skill): C.Id
+    return C.primary.count + skill
+end
+
 local function settle(_: E.MapPrepared, _: E.MapPreparedResult)
     -- The die has only as many sides as the odds need.
     local chance, sides, rest = G.measure("chance", 0), 10000, 0
@@ -114,9 +120,9 @@ local function settle(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, stone in ipairs(W.game:objects(C.object.obelisk)) do
         if G.roll(1, 10000 // sides) > chance // sides then continue end
         local topic: C.Id = G.roll(0, 31)
-        if dry and topic == 4 + C.skill.navigation then topic = 4 + C.skill.logistics end
+        if dry and topic == topicOf(C.skill.navigation) then topic = topicOf(C.skill.logistics) end
         if not stone:replace(C.object.scholar, C.subtype.usual) then continue end
-        if topic < 4 then stone.talent = topic else stone.lesson = topic - 4 end
+        if topic < C.primary.count then stone.talent = topic else stone.lesson = topic - C.primary.count end
     end
 end
 

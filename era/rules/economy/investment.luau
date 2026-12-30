@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
 local R = C.resource
@@ -189,7 +190,7 @@ local function expandDwelling(town: W.Town, owner: W.Player)
         if standing(town, tier) then
             table.insert(tiers, tier)
             table.insert(pictures, C.picture.monster)
-            table.insert(pictures, town:unit(tier + 6) + 65536 * breeding[tier]:get(town))
+            table.insert(pictures, N.crowd(town:unit(tier + 6), breeding[tier]:get(town)))
         end
     end
     if #tiers == 0 then

@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local Abyss = require("../scenario/abyss")
@@ -104,11 +105,11 @@ end
 local function lesson(hero: W.Hero, place: W.Object, pictures: {number}): string?
     local skill, spell = place.lesson, if place.spell >= 0 then W.game:spell(place.spell) else nil
     if place.talent >= 0 then
-        table.insert(pictures, picture.primarySkillAttack + place.talent)
+        table.insert(pictures, N.statPicture(place.talent))
         table.insert(pictures, 1)
     elseif skill >= 0 then
         table.insert(pictures, picture.secondarySkill)
-        table.insert(pictures, 3 * skill + 3 + math.min(2, hero:skill(skill)))
+        table.insert(pictures, N.skillPicture(skill, 1 + math.min(2, hero:skill(skill))))
     elseif spell then
         table.insert(pictures, picture.spell)
         table.insert(pictures, spell.id)

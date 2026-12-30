@@ -25,7 +25,7 @@ local homes: {[C.Creature]: C.Faction} = {
 }
 local function home(id: C.Creature, faction: C.Faction): C.Faction
     if faction >= 0 and faction < F.count then return faction end
-    if Combat.eighthLevel(id) then return id - U.supremeArchangel end
+    if Combat.eighthLevel(id) then return Combat.eighthFaction(id) end
     return homes[id] or F.neutral
 end
 

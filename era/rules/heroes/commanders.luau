@@ -13,6 +13,7 @@ local State = require("../api/state")
 local W = require("../api/world")
 local Artifacts = require("./artifact_kinds")
 local Careers = require("./careers")
+local Origins = require("./hero_origins")
 local Signature = require("./signature_spells")
 local game = W.game
 
@@ -46,6 +47,13 @@ local talents = {
 -- What a new level can teach: a basic skill, or from 6 on a talent.
 export type Promotion = number
 local promotion = table.freeze({none = -1, skill = 0, talent = 6})
+local function promotionOf(id: Talent): Promotion
+    return promotion.talent + id
+end
+-- The talent that a lesson brings, nothing for a basic skill.
+local function talentOf(lesson: Promotion): Talent?
+    return if lesson >= promotion.talent then lesson - promotion.talent else nil
+end
 
 -- The six places for its artifacts have no names of their own. The search for
 -- a free one ends with `full`.
@@ -209,7 +217,7 @@ end
 
 -- A hero nobody looked at yet has the Commander that every hero starts with.
 local function fresh(hero: W.Hero): Commander
-    local c = none(hero.profession // 2)
+    local c = none(Origins.home(hero))
     if starts() then
         c.status = "alive"
         if enhanced() then c.abilities = innate(c.faction) end
@@ -335,7 +343,8 @@ local function name(hero: W.Hero): string
 end
 
 return table.freeze({
-    record = record, class = class, stat = stat, talent = talent, promotion = promotion, place = place, stone = stone, stoneOf = stoneOf,
+    record = record, class = class, stat = stat, talent = talent, promotion = promotion,
+    promotionOf = promotionOf, talentOf = talentOf, place = place, stone = stone, stoneOf = stoneOf,
     line = line, column = column, personalColumn = personalColumn,
     stats = stats, roles = roles,
     maxLevel = maxLevel, maxRank = maxRank, nextLevel = nextLevel,

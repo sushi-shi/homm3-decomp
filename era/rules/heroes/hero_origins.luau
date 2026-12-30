@@ -4,13 +4,14 @@
 -- of the factions. The heroes of the campaigns stand behind them all in no
 -- order.
 local C = require("../api/catalog")
-local W = require("../api/world")
+
+type Classed = {read profession: C.Profession}
 
 -- The faction that the class of a hero belongs to.
-local function home(hero: W.Hero): C.Faction
+local function home(hero: Classed): C.Faction
     return hero.profession // 2
 end
-local function magician(hero: W.Hero): boolean
+local function magician(hero: Classed): boolean
     return hero.profession % 2 == 1
 end
 

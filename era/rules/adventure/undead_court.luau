@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local F = require("./quest_field")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -73,7 +74,7 @@ local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
     local treasure = pay(gold, G.measure("reward", 6000, {rank = court}))
     local spirit = if W.game:creature(creature.ghost) then creature.ghost else creature.wraith
     local count = 10 * (court + 1)
-    local pictures = {gold, treasure, picture.monster, count * 65536 + spirit}
+    local pictures = {gold, treasure, picture.monster, N.crowd(spirit, count)}
     if G.enabled("mithril") then
         table.insert(pictures, mithril)
         table.insert(pictures, pay(mithril, 2 + 2 * court))

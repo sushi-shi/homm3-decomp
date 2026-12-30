@@ -38,6 +38,11 @@ local monsters = {
 local function chamber(room: Behind): boolean
     return room >= behind.archers and room <= behind.mirrors
 end
+-- The fields of the chambers follow that of the camp.
+local function fieldOf(room: Behind, harder: boolean): terrain.Arena
+    local field = room + terrain.arena.camp
+    return if harder then terrain.harderForm(field) else field
+end
 local function paysResources(room: Behind): boolean
     return room >= behind.archers and room <= behind.graves
 end
@@ -172,9 +177,7 @@ local function encounter(hero: W.Hero, cave: W.Object, owner: W.Player, at: numb
     if not ui:ask(words.challenge({count = chamber.count, room = rooms[room], troops = G.name("units", unit)})) then
         return
     end
-    -- The fields of the chambers follow that of the camp. The harder form of a field is 10 further on.
-    if not terrain.fight(hero, unit, chamber.count,
-        room + terrain.arena.camp + (if harder then 10 else 0)) then return end
+    if not terrain.fight(hero, unit, chamber.count, fieldOf(room, harder)) then return end
     passages[at + 1]:set(cave, behind.nothing)
     local coins = journal.pay(owner, gold, chamber.gold)
     ui:refresh()
@@ -189,9 +192,10 @@ end
 -- The orb shows what others have, or draws the shroud over the hero's own side.
 local function gaze(owner: W.Player, vision: Sight)
     local reach = ({3, 4, 9, 16})[vision]
+    local hides = vision == sight.ownHeroes or vision == sight.ownTowns
     local function behold(lord: W.Player?, neutral: boolean, square: W.Square?)
         local own = lord ~= nil and lord.color == owner.color
-        if not square or own ~= (vision > sight.enemyTowns) or (not lord and not neutral) then return end
+        if not square or own ~= hides or (not lord and not neutral) then return end
         if own then owner:shroud(square, reach) else owner:reveal(square, reach) end
     end
     if vision == sight.enemyHeroes or vision == sight.ownHeroes then

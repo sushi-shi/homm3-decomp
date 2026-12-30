@@ -8,6 +8,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local T = require("../api/text")
 local W = require("../api/world")
 local Commanders = require("../heroes/commanders")
@@ -106,7 +107,7 @@ local function count(e: E.Clicked, r: E.ClickedResult)
     local unit = M.creatures[machine]
     local number = hero:machines(unit)
     ui:popup(T.machine_stock.inventory({count = number, hero = hero.name, machine = name(machine, number)}),
-        {C.picture.monster, unit + 65536 * math.min(number, 32767)})
+        {C.picture.monster, N.crowd(unit, math.min(number, 32767))})
 end
 
 -- The button of the quest log on the map lists them all.

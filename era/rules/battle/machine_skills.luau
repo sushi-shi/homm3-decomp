@@ -8,12 +8,11 @@ local N = require("../api/numbers")
 local State = require("../api/state")
 local H = require("../api/hex")
 local W = require("../api/world")
+local Kinds = require("../heroes/skill_kinds")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
 local proficiencies = table.freeze({skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid})
 
-local function member(id: C.Skill): boolean
-    return table.find(proficiencies, id) ~= nil
-end
+local member = Kinds.machine
 
 -- The picture that stands for all three shows the others at a click, and the
 -- owner of the hero can pick another. The right button only explains.
@@ -24,7 +23,7 @@ local function choose(e: E.Clicked, r: E.ClickedResult)
     local pictures: {number} = {}
     for _, id in ipairs(proficiencies) do
         table.insert(pictures, C.picture.secondarySkill)
-        table.insert(pictures, 3 * (id + 1) + math.clamp(hero:skill(id), 1, 3) - 1)
+        table.insert(pictures, N.skillPicture(id, math.clamp(hero:skill(id), 1, 3)))
     end
     if e.right then
         ui:popup(T.warfare.explanation(), pictures)

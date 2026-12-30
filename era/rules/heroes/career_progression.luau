@@ -10,6 +10,7 @@ local Careers = require("./careers")
 local Gear = require("./career_gear")
 local Skills = require("./career_skills")
 local Records = require("./class_records")
+local Origins = require("./hero_origins")
 local weights = require("./weights")
 local H, mastery = C.hero, C.mastery
 
@@ -212,7 +213,7 @@ local function stand(hero: W.Hero, chosen: A.Path): Career.Standing
     return {
         chosen = my.chosen, path = my.path, level = my.level,
         title = if my.path ~= 0 then title(my.path, my.level)
-            elseif explorer(hero.id) then professions[hero.profession // 2 + 1] else "",
+            elseif explorer(hero.id) then professions[Origins.home(hero) + 1] else "",
         about = summary(hero, my) .. "\n\n" .. careerBenefits(my.path),
     }
 end

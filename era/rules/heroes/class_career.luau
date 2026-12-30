@@ -6,6 +6,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local Career = require("../api/career")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local A = require("./class_traits")
 local B = require("./class_blueprints")
@@ -72,7 +73,7 @@ local function improve(hero: W.Hero, level: number)
         if count >= 3 and A.chance(25) then
             local stat = G.roll(C.primary.attack, C.primary.knowledge)
             if hero:primaryRoom(stat) > 0 then
-                if owner.present then ui:message(text.honorSkill(), {C.picture.primarySkillAttack + stat, 1}) end
+                if owner.present then ui:message(text.honorSkill(), {N.statPicture(stat), 1}) end
                 hero:improve(stat, 1)
             end
         end

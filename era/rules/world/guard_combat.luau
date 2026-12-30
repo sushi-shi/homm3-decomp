@@ -81,7 +81,7 @@ end
 local function captains(e: E.BattleSetup, _: E.BattleSetupResult)
     local captain = captainIn(e.battle)
     if not captain then return end
-    local class = 1 + captain.creature - U.paladinD
+    local class = 1 + Combat.commanderFaction(captain.creature)
     local week = math.clamp((W.game.day - 1) // 7, 1, 120)
     local bits, info = 0, T.guard_growth.abilities()
     for i = 1, math.min(6, 1 + week // 3) do
@@ -103,7 +103,7 @@ local function inspect(e: E.Inspecting, r: E.InspectingResult)
     if bits < 0 then return end
     local captain = captainIn(battle)
     if not captain then return end
-    local class = captain.creature - U.paladinD
+    local class = Combat.commanderFaction(captain.creature)
     r.handled = true
     local c = Commanders.none(class)
     c.status, c.abilities = "alive", bits

@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local Guard = require("./guard_helpers")
 local visitor = require("./guard_leaders").visitor
@@ -78,7 +79,7 @@ local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
     elseif kind == skill then
         local stat = G.roll(C.primary.attack, C.primary.knowledge)
         if hero:primaryRoom(stat) < 1 then return end
-        ui:message(text, {picture.primarySkillAttack + stat, 1})
+        ui:message(text, {N.statPicture(stat), 1})
         hero:improve(stat, 1)
     elseif kind == treasure.spell and hero.book then
         local spell = lesson(hero)

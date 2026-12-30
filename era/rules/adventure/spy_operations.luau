@@ -2,10 +2,12 @@
 -- What a spy does in a town, how likely he is caught there, and what he tells.
 local C = require("../api/catalog")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local Buildings = require("../economy/building_kinds")
+local Origins = require("../heroes/hero_origins")
 local game, ui, words = W.game, W.ui, T.espionage
 local B = C.building
 -- How far behind a dwelling of a town its upgrade comes.
@@ -62,7 +64,7 @@ local function exposure(hero: W.Hero, town: W.Town, tries: number): number
     local score = 5 * town.fort + 16 * math.max(0, tries - 1) - 2 * successes:get(hero)
     local guard = guardian(town)
     if guard and waited(guard) >= travel(true) then score += 30 end
-    if hero.profession // 2 == town.faction then score -= 10 end
+    if Origins.home(hero) == town.faction then score -= 10 end
     for _ = 1, 5 do score += G.roll(1, 21) end
     return math.clamp(score, 1, 100)
 end
@@ -158,7 +160,7 @@ local function sabotage(_: W.Hero, town: W.Town, risk: number): (string, {number
     if #targets == 0 then return words.sabotageFailed(), {}, false end
     local target = targets[G.roll(1, #targets)]
     town:demolish(target)
-    return words.sabotaged({town = town.name}), {C.picture.buildingTt0 + town.faction, target}, true
+    return words.sabotaged({town = town.name}), {N.buildingPicture(town.faction), target}, true
 end
 
 -- ----------------------------------------------------------- what he tells
@@ -212,7 +214,7 @@ local function report(town: W.Town, funds: boolean)
     if funds then treasury(town) else ui:message(words.treasuryFailed()) end
     for id = 0, B.last do
         if town:built(id) and id ~= B.dockWithBoat and not annex(id) then
-            ui:message(words.completed({town = town.name}), {C.picture.buildingTt0 + town.faction, id})
+            ui:message(words.completed({town = town.name}), {N.buildingPicture(town.faction), id})
         end
     end
     guild(town)

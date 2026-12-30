@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local T = require("../api/text")
 local W = require("../api/world")
 local State = require("../api/state")
@@ -265,7 +266,7 @@ local function lockGate(e: E.Visiting, _: E.VisitingResult)
         if piece.artifact == item.gateKey then key = piece end
     end
     if not key then return end
-    local pictures = {C.picture.buildingTt0 + town.faction, C.building.fort, C.picture.artifact, item.gateKey}
+    local pictures = {N.buildingPicture(town.faction), C.building.fort, C.picture.artifact, item.gateKey}
     if resting:get(town) > 0 then
         W.ui:message(gate.recovering({days = resting:get(town)}), pictures)
         return

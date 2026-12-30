@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
 local words = T.freelancers
@@ -187,7 +188,7 @@ local function hire(player: W.Player, square: W.Square)
         ui:message(words.tooPoor())
         return
     end
-    local troops = company.count * 65536 + company.creature
+    local troops = N.crowd(company.creature, company.count)
     if not ui:ask(words.confirm(), {gold, company.cost, C.picture.monster, troops}) then return end
 
     while true do

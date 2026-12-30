@@ -8,6 +8,7 @@ local N = require("../api/numbers")
 local W = require("../api/world")
 local Combat = require("../api/combat")
 local Artifacts = require("../heroes/artifact_kinds")
+local Origins = require("../heroes/hero_origins")
 local c, skill, item = C.creature, C.skill, C.item
 
 local function insight(hero: W.Hero): number
@@ -91,7 +92,7 @@ local function trainRecruits(e: E.TurnStarted, _: E.TurnStartedResult)
     local player, game = e.player, W.game
     if not player or game.day == 1 then return end
     for _, hero in ipairs(player.allHeroes) do
-        local faction = hero.profession // 2
+        local faction = Origins.home(hero)
         local basic, veteran =
             game.rules:bred(faction, C.townDwelling.tier1), game.rules:bred(faction, C.townDwelling.upgraded1)
         if faction == C.faction.necropolis or (faction == C.faction.conflux and Policy.neutralTown()) or not veteran

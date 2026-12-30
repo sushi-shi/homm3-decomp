@@ -4,6 +4,7 @@
 -- the order that the obelisks tell. The profile of the player remembers both.
 local C = require("../api/catalog")
 local E = require("../api/events")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
@@ -35,7 +36,7 @@ local function open(secret: Roles.Secret, path: Records.Role)
     known:set(bit32.bor(known:get(), here:get()))
     ui:sound("ULTIMATEARTIFACT.wav")
     ui:message(T.advanced_classes.officers.classUnlocked({path = Roles.names[path]}),
-        {C.picture.monster, C.creature.faerieDragon + 65536})
+        {C.picture.monster, N.crowd(C.creature.faerieDragon, 1)})
 end
 
 -- A click in the window with the first classes, none for anything else in it.

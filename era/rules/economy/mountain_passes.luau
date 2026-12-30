@@ -221,12 +221,17 @@ local function confuse(battle: W.Battle, caster: W.Stack)
     if #shooters > 0 then caster:cast(spell.forgetfulness, shooters[G.roll(1, #shooters)].hex, basic, 3) end
 end
 
+-- Every ground but water and rock.
+local function land(terrain: C.Terrain): boolean
+    return terrain <= C.terrain.lava
+end
+
 local function defend(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     local gate = defended(battle)
     local ground = if gate then gate.square else nil
     local caster = leader(battle)
-    if not ground or not caster or ground.terrain > C.terrain.lava then return end
+    if not ground or not caster or not land(ground.terrain) then return end
     if battle.round == 1 then
         mines(caster)
         return

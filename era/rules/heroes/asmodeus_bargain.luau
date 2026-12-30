@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
@@ -70,7 +71,7 @@ local function offering(e: E.HeroFought, _: E.HeroFoughtResult)
         hero.army:add(C.creature.imp, imps)
         local gift = { count = imps, hero = hero.name }
         player:message(if imps == 1 then text.oneImp(gift) else text.manyImps(gift),
-            {C.picture.monster, C.creature.imp + 65536 * imps})
+            {C.picture.monster, N.crowd(C.creature.imp, imps)})
     end
     local own = hero:base(power)
     if own > 1 and own <= 249 then

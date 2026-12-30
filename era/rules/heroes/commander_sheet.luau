@@ -16,6 +16,7 @@
 --   | hint                                         |
 --   +----------------------------------------------+
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -130,7 +131,7 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
 
     local back = w:picture(0, 0, if height == 600 then "Dlg_NPCu.pcx" else "Dlg_NPCn.pcx")
     if back then back.flag = if owner then owner.color else assert(game.current).color end
-    local figure = w:creature(20, 70, C.creature.paladinA + c.faction)
+    local figure = w:creature(20, 70, Combat.commanderOf(c.faction))
     figure.hint, figure.help = cell(L.biographyHint),
         if hero then game:cell("znpc01.txt", hero.id, Commanders.personalColumn.biography) or "" else ""
 
@@ -264,7 +265,7 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
         marked = i
         for k, one in ipairs(offers) do
             one.item.frame = if k ~= i then one.frame
-                elseif one.lesson < Commanders.promotion.talent
+                elseif not Commanders.talentOf(one.lesson)
                     then firstFrame.markedSkill + 5 * one.lesson + c.skills[one.lesson]
                 else one.frame + 1
         end
@@ -272,9 +273,9 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     if choices and #choices > 0 then
         text(133, 422, 366, label(wording.choose, "Choose a skill to improve:"), yellow, "middle")
         for i, lesson in ipairs(choices) do
-            local one = if lesson < Commanders.promotion.talent then basic(lesson, c.skills[lesson] + 1, false)
-                else extra(lesson - Commanders.promotion.talent,
-                    firstFrame.talent + 2 * (lesson - Commanders.promotion.talent), false)
+            local talent = Commanders.talentOf(lesson)
+            local one = if talent then extra(talent, firstFrame.talent + 2 * talent, false)
+                else basic(lesson, c.skills[lesson] + 1, false)
             local item = picture(40 + 96 * (i - 1), 445, "Dlg_NPC2.def", one)
             if item then
                 item.clickable = true

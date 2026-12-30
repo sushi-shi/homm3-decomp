@@ -3,6 +3,7 @@
 -- Adventurer who conquers a town takes gold and draws recruits there.
 local C = require("../api/catalog")
 local E = require("../api/events")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
@@ -89,7 +90,7 @@ local function invite(hero: W.Hero?, town: W.Town, fort: boolean)
     local pictures: {number} = {}
     for _, one in ipairs(found) do
         table.insert(pictures, C.picture.monster)
-        table.insert(pictures, one.unit + 65536 * one.count)
+        table.insert(pictures, N.crowd(one.unit, one.count))
     end
     if owner:ask(words.inviteRecruits({hero = hero.name}), pictures) then
         settle(town, found)

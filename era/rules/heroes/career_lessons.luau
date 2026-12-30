@@ -3,11 +3,14 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local A = require("./career_basics")
 local Layout = require("./career_layouts")
 local Paths = require("./career_progression")
 local Skills = require("./career_skills")
+local Origins = require("./hero_origins")
 local Sailing = require("./hero_sailing")
+local Kinds = require("./skill_kinds")
 local W = require("../api/world")
 local S, grandmaster = C.skill, C.mastery.grandmaster
 
@@ -139,7 +142,7 @@ local function track(hero: W.Hero): Leaning
 end
 
 local function profession(hero: W.Hero)
-    return professions[3 * (hero.profession // 2) + track(hero) + 1]
+    return professions[3 * Origins.home(hero) + track(hero) + 1]
 end
 
 local function classTitle(e: E.HeroText, r: E.HeroTextResult)
@@ -176,7 +179,7 @@ local priority: {{Aim}} = {
 }
 type Course = {primary: C.Primary, offers: {C.Skill}, favorite: number}
 local function course(hero: W.Hero): Course
-    local extended, faction: C.Faction = G.enabled("advanced_classes"), hero.profession // 2
+    local extended, faction: C.Faction = G.enabled("advanced_classes"), Origins.home(hero)
     local profession = profession(hero)
     local home, path = rates[faction + 1], rates[10 + track(hero)]
     local primary: {[C.Primary]: number}, groups: {[Leaning]: number} = {}, {}
@@ -240,8 +243,8 @@ end
 --   +---------------------------------+
 local heading, frames, level, wins, portrait, primary = 3, {5, 6, 7, 8}, 11, 13, 22, 23
 local function frame(id: C.Skill, rank: C.Mastery): C.Frame
-    if rank <= C.mastery.expert then return 3 * id + 2 + rank end
-    return if W.game.rules.classMedia then 85 + 2 * id + rank - 2 else 3 * id + 5
+    if rank <= C.mastery.expert then return N.skillPicture(id, rank) end
+    return if W.game.rules.classMedia then 85 + 2 * id + rank - 2 else N.skillPicture(id, C.mastery.expert)
 end
 
 local function pick(hero: W.Hero, c: Course): number
@@ -336,7 +339,7 @@ local function careerOffers(e: E.LevelOffered, r: E.LevelOfferedResult)
     if G.enabled("third_class") then return end
     if Paths.explorer(hero.id) then
         if e.setup or not hero.owner then return end
-        local weights = hometown[hero.id // 16 + 1]
+        local weights = hometown[Origins.factionOf(hero.id) + 1]
         r.primary = A.weighted(weights.primary, 4)
         local taken: {C.Skill} = {}
         local first = 0
@@ -358,8 +361,8 @@ local function careerOffers(e: E.LevelOffered, r: E.LevelOfferedResult)
                 table.insert(taken, id)
             end
         end
-    elseif e.level >= 15 and hero.profession % 2 == 1 then
-        if r.primary < C.primary.power and G.roll(1, 3) == 1 then
+    elseif e.level >= 15 and Origins.magician(hero) then
+        if Kinds.might(r.primary) and G.roll(1, 3) == 1 then
             r.primary = G.roll(C.primary.power, C.primary.knowledge)
         end
         if r.primary == C.primary.knowledge and A.chance(25) then r.primary = C.primary.power end

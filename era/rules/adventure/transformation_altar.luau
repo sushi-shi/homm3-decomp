@@ -7,6 +7,7 @@ local State = require("../api/state")
 local W = require("../api/world")
 local Names = require("./landmark_sites")
 local words = require("../api/text").transformation_altar
+local Origins = require("../heroes/hero_origins")
 
 local unit = C.creature
 -- The week of the last sacrifice at each altar, from 1.
@@ -60,7 +61,7 @@ local function destinations(troop: W.Troop): Group?
     end
     for town: C.Faction = 0, C.faction.last do
         if tier == eighth then
-            add(town, unit.supremeArchangel + town)
+            add(town, Combat.eighthOf(town))
         elseif tier == C.townDwelling.tier7 and town == C.faction.rampart and G.enabled("rampart_dragons") then
             add(town, unit.greenDragon)
         else
@@ -117,7 +118,7 @@ local function chooseFaction(hero: W.Hero, human: boolean, groups: {Group}): Col
         if count == 0 then continue end
         table.insert(factions, i - 1)
         table.insert(rows, words.faction({count = count, faction = town}))
-        local score = if i - 1 == hero.profession // 2 then 20 else count
+        local score = if i - 1 == Origins.home(hero) then 20 else count
         if score > most then best, most = i - 1, score end
     end
     if not human then return best end

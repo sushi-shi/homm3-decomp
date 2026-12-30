@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local words = require("../api/text").dwelling_hint
 
@@ -28,7 +29,7 @@ local function recruits(place: W.Object, player: W.Player): (string?, {number})
         local unit, count = place:unit(slot), place:recruits(slot)
         if unit < 0 or count < 0 then continue end
         table.insert(pictures, C.picture.monster)
-        table.insert(pictures, math.min(count, 32767) * 65536 + unit)
+        table.insert(pictures, N.crowd(unit, math.min(count, 32767)))
     end
     return if #pictures > 0 then words.owner({owner = lord.banner, site = place.name}) else nil, pictures
 end

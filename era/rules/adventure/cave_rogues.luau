@@ -250,7 +250,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
     end
     local row: Dealing? = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
     if not row then return false end
-    if row > dealing.fight then
+    if row ~= dealing.fight then
         local contract = offers[row - 1]
         if owner:resource(gold) < contract.fee then
             ui:message(words.advancePayment())

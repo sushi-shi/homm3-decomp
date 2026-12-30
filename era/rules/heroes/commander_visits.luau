@@ -2,8 +2,10 @@
 -- What Commanders find on the map: Power Stones, the second lesson of a Witch
 -- Hut and a sanctuary that brings a fallen one back.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local T = require("../api/text")
 local W = require("../api/world")
 local Commanders = require("./commanders")
@@ -32,9 +34,9 @@ local function sanctuary(e: E.Visited, _: E.VisitedResult)
     local gems, crystal = C.resource.gems, C.resource.crystal
     local material: C.Resource = if (site.x + site.y + site.z) % 2 == 1 then gems else crystal
     if owner:resource(material) < cost then material = if material == gems then crystal else gems end
-    local portrait = C.creature.paladinA + c.faction
+    local portrait = Combat.commanderOf(c.faction)
     local free = cost == 0 or owner:resource(material) < cost
-    local pictures = {C.picture.monster, 65536 + portrait}
+    local pictures = {C.picture.monster, N.crowd(portrait, 1)}
     local question = text.freeRevival()
     if not free then
         if material == gems then

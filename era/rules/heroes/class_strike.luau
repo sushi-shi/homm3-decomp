@@ -100,7 +100,7 @@ local function begin(e: E.Aiming, stack: W.Stack, order: Field.Order)
             })
         end
     end
-    if order == "cast" and target and (stack.creature - C.creature.paladinA) % 9 == C.faction.castle
+    if order == "cast" and target and Combat.commanderFaction(stack.creature) == C.faction.castle
         and target.count < target.initial and target.tier >= 1 and target.tier <= 7 then
         local chance = resurrection[target.tier] + math.modf((o.traits[Records.trait.spell] - 100) / 4)
         if A.chance(chance) then target.count += math.min(target.initial - target.count, 8 - target.tier) end
@@ -242,7 +242,7 @@ local function raiseDead(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Te
     end
     if standing >= 19 then return end
     local tier = 2 + Magic.thresholds(o.kills, {21, 31, 41, 51})
-    local unit = C.creature.skeleton + (if o.master then G.roll(0, 13) else 2 * G.roll(0, tier))
+    local unit = Combat.native(C.faction.necropolis, if o.master then G.roll(0, 13) else 2 * G.roll(0, tier))
     local level = own.leader.level
     local power = 20 * (d.tier - 1) + (if level >= 50 then 2 * level else level) + 2 * o.kills + a.maxDamage // 10
         + 10 * o.magic + o.traits[Records.trait.spell]

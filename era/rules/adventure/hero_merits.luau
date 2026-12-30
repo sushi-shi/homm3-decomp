@@ -3,6 +3,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local Goods = require("./mission_goods")
@@ -92,7 +93,7 @@ local function study(hero: W.Hero, human: boolean)
     local stat = G.roll(C.primary.attack, C.primary.knowledge)
     if hero:primaryRoom(stat) < 1 then return end
     hero:improve(stat, 1)
-    if human then W.ui:message(words.extraLesson({hero = hero.name}), {C.picture.primarySkillAttack + stat, 1}) end
+    if human then W.ui:message(words.extraLesson({hero = hero.name}), {N.statPicture(stat), 1}) end
 end
 
 local function leave(e: E.Visited, _: E.VisitedResult)

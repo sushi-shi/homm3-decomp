@@ -142,7 +142,7 @@ local standard = State.object("map_laws.standard") :: State.Saved<W.Object, C.Sa
 -- Those before towns without an owner are guarded.
 local function raiseBanner(town: W.Town)
     local difficulty = game.difficulty
-    local unit = if difficulty > C.difficulty.hard then U.supremeArchangel + town.faction
+    local unit = if difficulty > C.difficulty.hard then Combat.eighthOf(town.faction)
         else town:unit((C.townDwelling.tier6 + difficulty // 2 + (1 - difficulty % 2) * 7))
     if not unit or not game:creature(unit) then return end
     for _, offset in ipairs({0, 1, -1}) do

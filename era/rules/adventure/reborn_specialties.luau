@@ -6,6 +6,7 @@ local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
+local Origins = require("../heroes/hero_origins")
 local words = T.mortal_heroes
 local skill, unit, item = C.skill, C.creature, C.item
 
@@ -217,10 +218,10 @@ end
 -- serves nobody.
 local function renew(hero: W.Hero): boolean
     if hero.owner then return false end
-    local faction = hero.profession // 2
+    local faction = Origins.home(hero)
     local found: Talent? = nil
     for _ = 1, 64 do
-        local new = draft(faction, hero.profession % 2 == 1, nil)
+        local new = draft(faction, Origins.magician(hero), nil)
         if new and not same(hero, new) then
             found = new
             break
@@ -256,7 +257,7 @@ local function arrive(_: E.MapPrepared, _r: E.MapPreparedResult)
         if packed == 0 then continue end
         local kept: {number} = {}
         for slot = 1, 4 do kept[slot] = bit32.extract(packed, 4 * (slot - 1), 4) end
-        local faction, mage = hero.profession // 2, hero.profession % 2 == 1
+        local faction, mage = Origins.home(hero), Origins.magician(hero)
         local new = draft(faction, mage, kept)
         for _ = 1, 63 do new = new or draft(faction, mage, nil) end
         local granted = new or reserve(C.resource.gold)

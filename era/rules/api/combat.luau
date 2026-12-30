@@ -30,6 +30,9 @@ end
 local function eighthOf(faction: C.Faction): C.Creature
     return unit.supremeArchangel + faction
 end
+local function eighthFaction(id: C.Creature): C.Faction
+    return id - unit.supremeArchangel
+end
 
 -- The Emissaries of War, Peace, Mana and Lore.
 local function emissary(id: C.Creature): boolean
@@ -46,8 +49,9 @@ local function commander(id: C.Creature, side: C.Side?): boolean
     end
     return id >= unit.paladinA and id <= unit.astralSpiritD
 end
-local function commanderOf(faction: C.Faction, side: C.Side): C.Creature
-    return unit.paladinA + commanders * side + faction
+-- Without a side the attacker's, which looks the same.
+local function commanderOf(faction: C.Faction, side: C.Side?): C.Creature
+    return unit.paladinA + commanders * (side or C.side.attacker) + faction
 end
 -- The faction that a Commander belongs to, on either side.
 local function commanderFaction(id: C.Creature): C.Faction
@@ -75,7 +79,8 @@ local function soldier(id: C.Creature): boolean
 end
 
 -- The creatures of the towns from Castle to Fortress stand in rows of fourteen,
--- one for each faction, and an upgraded one follows its basic form:
+-- one for each faction, and an upgraded one follows its basic form. Those of
+-- the Conflux come next, in no such order and with placeholders between them.
 --
 --     place   0  1 | 2  3 | ... | 12  13
 --     level     1  |   2  | ... |    7
@@ -188,7 +193,7 @@ end
 return table.freeze({
     order = order, played = played, tactical = tactical, enemy = enemy,
     soldier = soldier, original = original, placeholder = placeholder, neutralDragon = neutralDragon,
-    eighthLevel = eighthLevel, eighthOf = eighthOf, emissary = emissary,
+    eighthLevel = eighthLevel, eighthOf = eighthOf, eighthFaction = eighthFaction, emissary = emissary,
     commander = commander, commanderOf = commanderOf, commanderFaction = commanderFaction,
     angel = angel, devil = devil, drainsLife = drainsLife, native = native,
 })

@@ -6,6 +6,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 
@@ -102,7 +103,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 local function tell(text: string, home: C.Faction)
-    ui:message(text, {C.picture.monster, U.supremeArchangel + home})
+    ui:message(text, {C.picture.monster, Combat.eighthOf(home)})
 end
 
 local function visit(e: E.Visiting, r: E.VisitingResult)
@@ -124,7 +125,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     -- Three of them fight for their home.
     local army = home.guards
     if army then
-        for slot = 1, 7 do army:set(slot, U.supremeArchangel + number, if slot % 2 == 0 then 1 else 0) end
+        for slot = 1, 7 do army:set(slot, Combat.eighthOf(number), if slot % 2 == 0 then 1 else 0) end
     end
     home:setRecruits(0, 1)
 end
@@ -162,7 +163,7 @@ local function offer(e: E.Enlisting, r: E.EnlistingResult)
     local home = source(e.town, e.creature)
     offered:set(if home then home.id + 1 else 0)
     if not home then return end
-    r.extra = U.supremeArchangel + (kind(home) or 0)
+    r.extra = Combat.eighthOf(kind(home) or C.faction.castle)
     r.stock = stock:get(home)
 end
 

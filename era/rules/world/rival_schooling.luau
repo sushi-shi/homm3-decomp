@@ -6,6 +6,8 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Aid = require("./aid_plan")
 local Ranks = require("./rival_ranks")
+local Origins = require("../heroes/hero_origins")
+local Kinds = require("../heroes/skill_kinds")
 
 local skill = C.skill
 
@@ -24,9 +26,7 @@ local strong = {
 }
 local engines = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
 
-local function machine(id: C.Skill): boolean
-    return id == skill.siegeBallistics or id == skill.battlefieldBallistics or id == skill.firstAid
-end
+local machine = Kinds.machine
 
 -- The heroes of living computer players, once the game has begun.
 local function rival(hero: W.Hero, setup: boolean): boolean
@@ -44,7 +44,7 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
     local joined, ability, subject = G.enabled("warfare"), hero.specialty, hero.specialtySubject
     local spell = if ability == C.specialty.spell then W.game:spell(subject) else nil
     local schools = if spell then spell.schools else 0
-    local town: C.Faction = hero.profession // 2
+    local town: C.Faction = Origins.home(hero)
     local combat = town == C.faction.necropolis or town == C.faction.stronghold or town == C.faction.fortress
     local archer = town == C.faction.tower or town == C.faction.stronghold
     local tidal = G.enabled("remagic")

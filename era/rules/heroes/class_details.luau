@@ -5,6 +5,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local A = require("./class_traits")
 local D = require("./class_adventure")
@@ -42,7 +43,7 @@ local function skillSpecialty(hero: W.Hero): Detail?
     elseif gain ~= 0 then
         text ..= "\n" .. training.specialtyBonus({bonus = gain})
     end
-    return {text = text, picture = {C.picture.secondarySkill, 3 * id + 5}}
+    return {text = text, picture = {C.picture.secondarySkill, N.skillPicture(id, C.mastery.expert)}}
 end
 
 local function creatureSpecialty(hero: W.Hero): Detail?
@@ -51,7 +52,7 @@ local function creatureSpecialty(hero: W.Hero): Detail?
     if id == C.creature.ballista then
         local text = if h.hero == C.hero.arlach then training.machineEfficiency({bonus = h.level + 14})
             else training.ballistaShots({shots = 1 + math.min(5, h.level // 20)})
-        return {text = text, picture = {C.picture.secondarySkill, 3 * C.skill.battlefieldBallistics + 5}}
+        return {text = text, picture = {C.picture.secondarySkill, N.skillPicture(C.skill.battlefieldBallistics, C.mastery.expert)}}
     elseif G.enabled("creature_specialists") then
         return nil
     else

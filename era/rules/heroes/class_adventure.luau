@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
 local A = require("./class_traits")
@@ -50,7 +51,7 @@ local function visited(e: E.Visited, _: E.VisitedResult)
     if hero:primaryRoom(stat) < 1 then return end
     hero:improve(stat, 1)
     if e.human then
-        W.ui:message(T.advanced_classes.adventure.extraLesson({hero = hero.name}), {C.picture.primarySkillAttack + stat, 1})
+        W.ui:message(T.advanced_classes.adventure.extraLesson({hero = hero.name}), {N.statPicture(stat), 1})
     end
 end
 

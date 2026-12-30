@@ -5,6 +5,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local Cards = require("./patrol_cards")
@@ -126,7 +127,7 @@ local function mentor(hero: W.Hero, owner: W.Player, s: Site): Deal?
         offer = {
             pick = s.quantity <= available // 2, look = true, visitor = face(Cards.guest.mentor + s.subtype),
             story = words.mentor({movement = movement}), question = words.mentorPrompt(),
-            cards = {{kind = picture.primarySkillAttack + s.subtype, id = 0, caption = "+" .. tostring(s.variant)},
+            cards = {{kind = N.statPicture(s.subtype), id = 0, caption = "+" .. tostring(s.variant)},
                 {kind = s.resource, id = 0, caption = "-" .. tostring(s.quantity)}},
         },
         accept = function()
@@ -327,7 +328,7 @@ local function conflict(hero: W.Hero, owner: W.Player, s: Site): Deal?
             if left < 1 then return true end
             local thanks = math.min(room(owner, gold), left * reward)
             if left == count and W.ui:choose(words.fullRescue(),
-                {picture.monster, count * 65536 + s.unit, gold, thanks}, false) == gratitude.troops then
+                {picture.monster, N.crowd(s.unit, count), gold, thanks}, false) == gratitude.troops then
                 if not hero.army:add(s.unit, count) then hero:offerTroops(s.unit, count) end
             else
                 if left < count then W.ui:message(words.partialRescue(), {gold, thanks}) end

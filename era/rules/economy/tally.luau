@@ -27,4 +27,9 @@ local function changes(goods: Bundle): string
     return list(goods, true)
 end
 
-return table.freeze({amounts = amounts, changes = changes})
+-- Wood, ore and the rare resources. Gold and mithril stand behind them.
+local function material(id: C.Resource): boolean
+    return id < C.resource.gold
+end
+
+return table.freeze({amounts = amounts, changes = changes, material = material})

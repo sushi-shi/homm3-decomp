@@ -50,7 +50,7 @@ end
 
 local function project(initial: {number}, limit: number, draw: Tarot): ({number}, string)
     local result = table.clone(initial)
-    if draw < tarot.hierophant then
+    if draw <= tarot.lastOfSuits then
         local stat = draw % 4 + 1
         local face = draw // 4
         result[stat] = G.measure("power", initial[stat], {rank = face, low = minimum(stat), high = limit})

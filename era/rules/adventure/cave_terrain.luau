@@ -21,9 +21,17 @@ local arena = table.freeze({
 -- harder form.
 local trial = State.game("adventure_cave.trial") :: State.Global<Arena>
 
+local harderBy = 10
+local function harderForm(field: Arena): Arena
+    return field + harderBy
+end
+local function isHarder(field: Arena): boolean
+    return field > arena.mirrors
+end
+
 local function layout(): Arena
     local field = trial:get()
-    return if field > 0 then 1 + (field - 1) % 10 else 0
+    return if isHarder(field) then field - harderBy else field
 end
 
 local function fight(hero: W.Hero, unit: C.Creature, count: number, field: Arena): boolean
@@ -276,7 +284,7 @@ end
 local function threaten(e: E.RoundStarted, _: E.RoundStartedResult)
     local field, battle = layout(), e.battle
     if field == 0 then return end
-    local round, harder = battle.round, trial:get() > arena.mirrors
+    local round, harder = battle.round, isHarder(trial:get())
     local party: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(C.side.attacker)) do
         if stack.alive then table.insert(party, stack) end
@@ -327,6 +335,6 @@ local function threaten(e: E.RoundStarted, _: E.RoundStartedResult)
 end
 
 return table.freeze({
-    arena = arena, fight = fight, descend = descend,
+    arena = arena, harderForm = harderForm, fight = fight, descend = descend,
     furnish = furnish, muster = muster, assemble = assemble, begin = begin, threaten = threaten,
 })

@@ -10,10 +10,12 @@
 local E = require("../api/events")
 local C = require("../api/catalog")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local T = require("../api/text")
 local W = require("../api/world")
 local State = require("../api/state")
 local Buildings = require("../economy/building_kinds")
+local Origins = require("../heroes/hero_origins")
 
 local game, ui = W.game, W.ui
 local building, picture, resource, ghost = C.building, C.picture, C.resource, C.creature.ghost
@@ -56,8 +58,11 @@ local column = table.freeze({
     cost = 9, needed = 10, experience = 11, army = 12,
 })
 local buildings, townRows = 44, 45
+local function rowOf(faction: C.Faction, id: C.Building): C.Amount
+    return faction * townRows + id + 2
+end
 local function demand(faction: C.Faction, id: C.Building, what: Column): number
-    return number("ztbuild.txt", faction * townRows + id + 2, what)
+    return number("ztbuild.txt", rowOf(faction, id), what)
 end
 
 -- The rows of ztcommn.txt: the buildings that may fall on one day, their
@@ -104,7 +109,7 @@ local function emptied(town: W.Town, hero: W.Hero, player: W.Player, dwelling: C
     local kind = if left > 0 then town:unit(dwelling) else -1
     if kind < 0 then return true end
     local price = left * number("ztbatle.txt", dwelling + 2, home.cost)
-    local crowd = {picture.monster, kind + left * 65536}
+    local crowd = {picture.monster, N.crowd(kind, left)}
     local offer = {resource.gold, price, crowd[1], crowd[2]}
     if player:resource(resource.gold) < price then
         say(line.noGold, offer)
@@ -221,10 +226,10 @@ local heir = table.freeze({town = 1, hero = 2})
 -- proposal until the visitor qualifies and pays.
 local function newFaction(town: W.Town, hero: W.Hero): C.Faction?
     if hero.specialty == C.specialty.woG and hero.specialtySubject == C.subject.towns then return anyFaction() end
-    local own: C.Faction = hero.profession // 2
+    local own: C.Faction = Origins.home(hero)
     if own == town.faction then return own end
     local answer: Heir? = ui:choose(text(line.chooseFaction), {
-        picture.buildingTt0 + town.faction, building.villageHall, picture.buildingTt0 + own, building.villageHall,
+        N.buildingPicture(town.faction), building.villageHall, N.buildingPicture(own), building.villageHall,
     }, false)
     return if answer == heir.town then town.faction else own
 end
@@ -290,7 +295,7 @@ end
 
 -- The question for a building, or nothing if other buildings need it.
 local function question(town: W.Town, id: C.Building): string?
-    local needed = game:cell("ztbuild.txt", town.faction * townRows + id + 2, column.needed) or ""
+    local needed = game:cell("ztbuild.txt", rowOf(town.faction, id), column.needed) or ""
     if #needed < buildings then return nil end
     for other = 0, buildings - 1 do
         if string.sub(needed, other + 1, other + 1) == "1" and town:built(other) then return nil end
@@ -329,7 +334,7 @@ local function demolish(e: E.Clicked, r: E.ClickedResult)
     local town, player, id = e.town, e.player, e.slot
     if not town or not player or not player.present or town.owner ~= player or town.faction < 0 then return end
     local faction, target = town.faction, town.faction
-    local view = {picture.buildingTt0 + faction, id}
+    local view = {N.buildingPicture(faction), id}
     local restore = id == building.blacksmith and town.hall == 0
     local visitor = town.visitor
     local ask: string? = nil
@@ -461,7 +466,7 @@ local function repaired(e: E.Constructed, _: E.ConstructedResult)
         local hero = town.visitor or town.garrison
         if hero then
             if ghosts:on(town) then hero.army:add(ghost, ghosts:get(town)) end
-            local own: C.Faction = hero.profession // 2
+            local own: C.Faction = Origins.home(hero)
             if own < C.faction.count and own ~= town.faction then
                 town:demolish(building.blacksmith)
                 town:become(own)

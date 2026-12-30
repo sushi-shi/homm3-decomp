@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local chest = require("./new_chests")
@@ -121,7 +122,7 @@ local function supply(hero: W.Hero, owner: W.Player, human: boolean, place: W.Ob
     end
     local choice: Benefit? = if hero.level >= 5 then benefit.training else benefit.goods
     if human then
-        choice = W.ui:choose(words.lesson(), {resource, 2 * amount, picture.primarySkillAttack + stat, increase}, true)
+        choice = W.ui:choose(words.lesson(), {resource, 2 * amount, N.statPicture(stat), increase}, true)
     end
     if not choice then return false end
     if choice == benefit.goods then journal.pay(owner, resource, 2 * amount) else hero:improve(stat, increase) end
