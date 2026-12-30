@@ -110,7 +110,7 @@ portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Und
 group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
 quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
 gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
-spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	
+spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	7d9b0ba3b9
 battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
 universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
 artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
