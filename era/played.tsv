@@ -39,3 +39,27 @@ wogify	world	works	Back for Revenge: 17 of 19 flags, 8 of 15 Marletto Towers and
 power_stones	world	works	17 chests with Commander stones lay on the map in place of rare resources.	
 wild_relics	world	works	Five of 24 artifacts became Mithril Mail, Axe of Smashing, Helm of Immortality, Dragon Eye Ring and Gate Key, and 9 of 16 banks held a Warlord's Banner.	
 wild_banks	world	works	Two Vampire banks, one bank of Battle Dwarves and three Lost Bottles at sea stood on the converted map.	
+monster_resources	adventure	fixed	After 66 Lizard Warriors at 160 gold were beaten the camp offered +11 ore, +586 gold for 100 movement, and 42 fleeing Gnolls left +105 gold. The bars below and beside the map now show the goods at once.	4f8fac34e6
+letting_go	adventure	works	42 Gnolls allowed to flee at Normal gave 201 experience, 80% of their 252 health.	
+trapped_chests	adventure	works	Centaurs Axe and Blackshard with "Your troops suffer Disease", all five stacks had Disease in the next battle and none after it; 3000 gold or 3 Royal Griffins; 6 crystal or +1 Defense, which was added.	
+deed_chests	adventure	works	"The deed makes you the owner of the Sulfur Dune" and the view went to the dune with a red flag; Advanced Armorer or Leadership, Armorer rose; 300 gold with an Ice Bolt scroll or 60 spell points.	
+alms_house	adventure	works	Offered 1 wood, 1 sulfur, +1 Defense and 1000 experience for the remaining movement; all arrived, movement was 0, and the second visit was refused.	
+arcane_tower	adventure	works	Spell Power 5 and Attack 3 became 3 and 5, a second exchange was offered with limits lowered by 2, and then "The Arcane Tower reopens on Monday".	
+battle_academy	adventure	works	On day 2 +1 Attack 2500, +1 Defense 4000, Basic Tactics 3000 and Ogre's Club of Havoc 15000 gold.	
+school_of_wizardry	adventure	works	On day 2 +1 Spell Power 1000, +1 Knowledge 3500, Basic Earth Magic 3000, Learn Inferno 5000, and copies of two scrolls for 1000 and 2000 gold.	
+junk_merchant	adventure	works	The Centaurs Axe brought 50 Centaur Captains, the Clover 1500 gold; both rows left the list.	
+living_skull	adventure	works	The free vision showed the Blackshard and brought it for 12 mithril; a search for an Air Shield scroll cost 100 gold, 2 sulfur, 1000 gold and 6 mithril, which lay where the scroll had been.	
+market_of_time	adventure	works	Wisdom was forgotten for 2000 gold and 500 movement.	
+mirror	adventure	works	The town portal window offered Highcastle and the hero stood at its gate without paying movement or spell points.	
+palace_of_dreams	adventure	works	300 movement and 100 gold a spin; in 70 spins four matches paid 5 wood, 4 ore, 4 gems and 4174 gold. Artifact reels appear without names.	
+mysterious_dwelling	adventure	works	Seven groups of 17 Pikemen for 7140 gold joined a level 1 hero, a second visit was refused.	
+summoning_stones	adventure	works	The list of the garrison held 30 Archers and 9 Griffins, the Griffins came over, and the stones were spent for the day.	
+magic_mushrooms	adventure	works	The air mushroom gave Expert casting in air alone until day 8, without a learned skill; its hint said "active until Monday".	
+transformation_altar	adventure	works	100 spell points turned four stacks into 20 Centaurs, 7 Dwarves, 2 Wood Elves and 10 Centaurs of the Rampart.	
+forgotten_shrine	adventure	works	The prayer took all 1700 movement and gave Shield; "Loynis invokes Shield" before the next battle, all three stacks carried it, and nothing was left after it.	
+potion_fountains	adventure	works	Three doses of each brew; before the battle all three were offered, Attack rose from 1 to 13, Defense to 2, luck and morale to 3 and spell points fell to 0; afterwards all was back, one point of Power was lost "until dawn" and returned the next morning.	
+artificer	adventure	works	Blackshard to Greater Gnoll's Flail for 1500 gold and 100 movement; the Sword of Hellfire was bought from the pack for 2 mithril, with 1500 gold as the other choice.	
+death_chamber	adventure	works	Strength 1: a Power Lich with 600 health, Dread Knights, Wraiths and Liches among tombs in an evil fog, curses on my stacks and Fire Shield on his; victory paid 9000 gold, 4 mithril and 20 Ghosts, and the chamber was empty afterwards.	
+emerald_tower	adventure	works	21 Centaurs, 15 sulfur and 7 gems for +5 Attack: "Fierce Centaur" with 10 instead of 5; a second lesson cost 20 wood, 10 mercury and so on more; Flight for 15 mithril was named in the creature window. The second visit in a month was refused.	
+adventure_cave	adventure	fixed	All eight chambers, the entrance fight and the hideout were fought on their own fields: mines among the Sharpshooters, petrified Archangels, Arch Magi casting arrows, 390 Crusaders mirroring my army; 5000 to 9000 gold with goods to trade; pool, altar, orb, cache and hermit gave what they promise, one Magic Arrow struck all seven stacks and a second spell was allowed. Beating the rogues ended in a script error before.	33ccb4a401
+obelisk_runes	adventure	works	After the puzzle "Cast Town Portal from the rune without spending spell points?" took the hero home; the right click on the visited obelisk shows "Rune of Town Portal".	
