@@ -20,9 +20,11 @@ same sources differ like that.
 A new enumerator can change code that has nothing to do with it. The compiler
 numbers all declarations and picks one of two equally good registers by these
 numbers, which repeats every 64 declarations. --shift finds out: it compiles
-the unit of AFTER again with 1 to 63 more declarations in front, and tells the
-count that gives the code of BEFORE. Then the numbers are all that differs. It
-needs AFTER to be a configured build directory, and Wine.
+the unit of AFTER again with 1 to 63 more declarations in front. If each
+function that differs comes out as in BEFORE with some count, the numbers are
+all that differs. The counts can be several, because names that are new in the
+middle of a unit move only what stands behind them. It needs AFTER to be a
+configured build directory, and Wine.
 """
 from __future__ import annotations
 
@@ -39,6 +41,7 @@ import sys
 import tempfile
 
 PERIOD = 64
+JOBS = 8
 # $SG123, $L45, _$E6 and the number of an unnamed namespace.
 OWN = re.compile(r"\$(SG|L|T|S|E|M)(\d+)|(?<=\.cpp)\d{4,}(?=@)")
 SECTION, STATIC = 103, 3
@@ -148,8 +151,9 @@ def show_code(before, after, different):
                 print("      " + line)
 
 
-def shift(before, build, relative, folder):
-    """How many more declarations in front give the code of BEFORE, or None."""
+def shift(before, build, relative, folder, different):
+    """(counts, names left): how many more declarations in front give the code
+    of BEFORE, and what comes out like that with no count."""
     command = subprocess.run(["ninja", "-C", str(build), "-t", "commands", str(relative)], capture_output=True, text=True,
                              check=True).stdout.strip().split("\n")[-1]
 
@@ -161,10 +165,18 @@ def shift(before, build, relative, folder):
                      for a in shlex.split(command)]
         subprocess.run([arguments[0], f"/FI{header}", *arguments[1:]], cwd=build, capture_output=True)
         made = Path(f"{stem}.obj")
-        return count if made.exists() and compare(before.read_bytes(), made.read_bytes())[0] != "code" else None
+        return count, set(compare(before.read_bytes(), made.read_bytes())[1]) if made.exists() else None
 
-    with ThreadPoolExecutor(8) as pool:
-        return next((count for count in pool.map(attempt, range(1, PERIOD)) if count is not None), None)
+    counts, left = [], set(different)
+    with ThreadPoolExecutor(JOBS) as pool:
+        for first in range(1, PERIOD, JOBS):
+            for count, held in pool.map(attempt, range(first, min(first + JOBS, PERIOD))):
+                if held is not None and left - held:
+                    counts.append(count)
+                    left &= held
+            if not left:
+                break
+    return counts, [name for name in different if name in left]
 
 
 def main():
@@ -179,8 +191,9 @@ def main():
     before, after = options.before.resolve(), options.after.resolve()
 
     def objects(folder):
-        # A build directory can hold another one, such as build/cxx17.
-        inner = {cache.parent for cache in folder.rglob("CMakeCache.txt")} - {folder}
+        # A build directory can hold another one, such as build/cxx17, or the
+        # objects that it is compared with.
+        inner = {before, after, *(cache.parent for cache in folder.rglob("CMakeCache.txt"))} - {folder}
         return {path.relative_to(folder) for path in folder.rglob("*.obj") if not inner.intersection(path.parents)}
 
     names = {name for name in objects(before) | objects(after)
@@ -199,15 +212,15 @@ def main():
             states[state] += 1
             if state != "code":
                 continue
-            count = shift(old, after, name, Path(folder)) if options.shift else None
             print(f"code       {name}: {', '.join(one[:100] for one in different[:6])}"
                   + (f" and {len(different) - 6} more" if len(different) > 6 else ""))
-            if count is not None:
-                print(f"           only the compiler's numbers differ: {count} more declarations give the same code")
-            else:
+            counts, left = shift(old, after, name, Path(folder), different) if options.shift else ([], different)
+            if left:
                 real += 1
                 if options.shift:
-                    print("           no number of declarations gives the same code: read it")
+                    print(f"           no number of declarations gives the same code of {', '.join(one[:100] for one in left)}: read it")
+            else:
+                print(f"           only the compiler's numbers differ: {', '.join(map(str, counts))} more declarations give the same code")
             if options.code:
                 show_code(old, new, different)
     print(", ".join(f"{states[state]} {state}" for state in ("identical", "names", "order", "code", "missing") if states[state]))

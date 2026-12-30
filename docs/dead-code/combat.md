@@ -10,8 +10,8 @@ The ballista's target picker receives the attack skill but uses average damage t
 | --- | --- | --- | --- |
 | [`ChooseBallistaTarget`](../../src/Game/ai.cpp#L34) | Never read | Complete | Receives the attack skill. Both targeting passes estimate the hits from average damage instead. |
 | [`choose_shooter_target`](../../src/Game/ai.cpp#L337) | Unused | Complete | Reserves an empty target list. Each aim point gets its own list in get_area_attack_value. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1876) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1879) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1875) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1878) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
 
 ## [src/Game/ai_combat.cpp](../../src/Game/ai_combat.cpp)
 
@@ -65,7 +65,7 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`show_looted_artifacts`](../../src/Game/command.cpp#L1597) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
+| [`show_looted_artifacts`](../../src/Game/command.cpp#L1596) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
 
 ## [src/Game/findpath.cpp](../../src/Game/findpath.cpp)
 

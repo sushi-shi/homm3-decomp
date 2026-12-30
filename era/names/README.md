@@ -78,8 +78,10 @@ Take the name from the first of these that has it:
 
 Two end points do not tell which things lie between them. Membership in a set
 is asked by a function whose name says what the set is: `IsSiegeWeapon()` of
-the engine where it has one, else an inline one in the header of the thing,
-such as `summonsElemental()` in era_magic.h or `shrine()` in era_sites.h.
+the engine where it has one, else a part of the domain, which one line in
+`era/domains.py` gives to both languages: `Catalog::spellElemental(id)` is
+`C.spells.elemental(id)`. What only C++ asks is an inline function in the
+header of the thing, such as `scenery()` in era_sites.h.
 Limits of a real order stay: a rank at least expert, a level, a day.
 
 A yes or no is `true` or `false`, also where the engine keeps it in an `int`.
@@ -101,7 +103,7 @@ the compiler numbers all declarations and chooses between two equally good
 registers by these numbers, so one more enumerator in a header can swap two
 registers in a function that nobody touched. This repeats every 64
 declarations. `--shift` compiles such a unit with more declarations in front:
-if some count gives the old code again, nothing else changed.
+if each function comes out as before with some count, nothing else changed.
 
 Keep enumerators out of `era.h` and the engine's headers for this reason. Put
 them into the header that only their users read.
