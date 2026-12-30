@@ -5472,14 +5472,22 @@ bool StartsBattle(type_point square, bool garrisons)
     return false;
 }
 
+// The Save window goes on proposing the name of the player's own save. (With
+// the HD mod it proposes BATTLE after the first battle.)
+void SaveBeforeBattle(const char* fileName, bool addSuffix)
+{
+    const std::string kept = gpGame->cGameFilename;
+    gpGame->SaveGame(fileName, addSuffix, true, true, false);
+    strcpy(gpGame->cGameFilename, kept.c_str());
+}
+
 // Before the step that leads to the battle, kept aside until the battle
 // starts.
 void SaveEarly()
 {
     g_battleSaved = true;
     g_battleSavePending = true;
-    gpGame->SaveGame(kPendingBattleSaveName, false, true, true, false);
-    strcpy(gpGame->cGameFilename, kBattleSaveName);
+    SaveBeforeBattle(kPendingBattleSaveName, false);
 }
 
 i32& SavedMobility(const hero* who)
@@ -5534,7 +5542,7 @@ void TBattleSaver::DimensionDoorLands(type_point destination)
     if (!(GetMapExtra(destination.x, destination.y, destination.z) & MAP_EXTRA_MONSTER))
         return;
     g_battleSaved = true;
-    gpGame->SaveGame(kBattleSaveName, true, true, true, false);
+    SaveBeforeBattle(kBattleSaveName, true);
 }
 
 // An object's battle is saved again when it starts, with the hero on the
@@ -5552,11 +5560,9 @@ void TBattleSaver::ObjectVisited()
 }
 
 // Without an early save the game is saved now, with the movement points
-// from before the hero's last step. An early save waiting aside takes
-// the name BATTLE.
-//
-// Kept from HD: an early save made earlier in the same walk is moved
-// over a newer one when the walk leads to a second battle.
+// from before the hero's last step, and an early save of the same walk is
+// out of date. Otherwise the early save waiting aside takes the name
+// BATTLE.
 void TBattleSaver::BattleStarts()
 {
     hero* who = Active() ? LocalTurnHero() : NULL;
@@ -5564,11 +5570,12 @@ void TBattleSaver::BattleStarts()
         return;
     if (!g_battleSaved) {
         g_battleSaved = true;
+        g_battleSavePending = false;
         const i32 mobility = who->currMobility;
         const i32 saved = SavedMobility(who);
         if (saved >= 0)
             who->currMobility = saved;
-        gpGame->SaveGame(kBattleSaveName, true, true, true, false);
+        SaveBeforeBattle(kBattleSaveName, true);
         who->currMobility = mobility;
     } else if (g_battleSavePending) {
         g_battleSavePending = false;

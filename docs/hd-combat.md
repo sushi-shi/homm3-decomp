@@ -209,6 +209,5 @@ had before the step that led to the battle, so the approach can be tried
 again. A step into a monster's zone, onto a guarded event or into an
 enemy garrison is saved before the step and written when the battle
 starts (a walk that ends without a battle leaves nothing); a Dimension
-Door into a monster's zone saves before the hero lands. As in HD the
-save also becomes the game's current file name, so the Save window then
-proposes BATTLE.
+Door into a monster's zone saves before the hero lands. The Save window
+goes on proposing the name of your own last save.
