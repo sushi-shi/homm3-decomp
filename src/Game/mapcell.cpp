@@ -3744,21 +3744,16 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                     std::vector<NewmapCell::TObjectCell>& pOnMapList = testCell->ObjectCellList;
                     std::vector<NewmapCell::TObjectCell>::const_iterator pOnMapCellInfo = pOnMapList.begin();
                     // An object put back by a replay can meet a neighbor
-                    // that is missing from part of its area. The HD
-                    // edition puts it below that neighbor. The game
-                    // searches on past the end of the cell's list and
-                    // compares with whatever lies there.
-                    if (gHDOptions.active) {
-                        while (pOnMapCellInfo != pOnMapList.end()
-                               && pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
-                            ++pOnMapCellInfo;
-                        if (pOnMapCellInfo == pOnMapList.end()) {
-                            bMustCover = true;
-                            break;
-                        }
-                    } else {
-                        while (pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
-                            ++pOnMapCellInfo;
+                    // that is missing from part of its area. It goes below
+                    // that neighbor. The original searched on past the end
+                    // of the cell's list and compared with whatever lay
+                    // there.
+                    while (pOnMapCellInfo != pOnMapList.end()
+                           && pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
+                        ++pOnMapCellInfo;
+                    if (pOnMapCellInfo == pOnMapList.end()) {
+                        bMustCover = true;
+                        break;
                     }
                     i32 objOnMapHeight = pOnMapCellInfo->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {

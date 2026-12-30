@@ -586,14 +586,9 @@ bool type_obscuring_object::load(TAbstractFile* infile)
     return true;
 }
 
-// Whether the sum that finds a point's cell stays inside the map cells. A
-// point left or right of the map still names a cell of a neighbouring row.
 static bool names_some_cell(type_point point)
 {
-    NewfullMap& map = gpGame->worldMap;
-    const i32 size = map.GetMapSize();
-    const i32 index = point.x + point.y * size + point.z * size * size;
-    return index >= 0 && index < size * size * map.GetNumLevels();
+    return gpGame->worldMap.names_cell(point.x, point.y, point.z);
 }
 
 // Remember the underlying map object so it can be restored when the
@@ -1132,9 +1127,9 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     // A custom army can name a random creature of a level, coded as
-    // -2 - (2 * level + upgraded). In the HD edition the hero gets that
-    // creature of the home town of its class. The game keeps the negative
-    // id, which indexes the creature tables out of range.
+    // -2 - (2 * level + upgraded). The hero gets that creature of the home
+    // town of its class, as in the HD edition. The original kept the
+    // negative id, which indexed the creature tables out of range.
     if (setup->bCustomArmies) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             heroArmy.numTroops[i] = setup->numTroops[i];
@@ -1142,7 +1137,7 @@ void hero::initialize(const HeroExtra* setup)
                 heroArmy.armies[i] = setup->armies[i];
             else
                 heroArmy.armies[i] = eCreatureNone;
-            if (gHDOptions.active && heroArmy.armies[i] < eCreatureNone) {
+            if (heroArmy.armies[i] < eCreatureNone) {
                 const i32 code = -2 - heroArmy.armies[i];
                 const i32 level = code / 2;
                 const i32 upgraded = code % 2;
