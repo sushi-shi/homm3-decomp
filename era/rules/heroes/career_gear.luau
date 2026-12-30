@@ -242,6 +242,22 @@ local function wardrobe(hero: World.Hero, except: number?): {number}
     return items
 end
 
+-- What an artifact does for a skill when the hero wears it in place of another
+-- one, or as it is worn now.
+local function gain(e: E.HeroNumber, r: E.HeroNumberResult)
+    -- Original bug: the line with the primary skills of an artifact does not know
+    -- what Advanced Classes gives to single artifacts and to sets.
+    if not G.enabled("original_fixes") then return end
+    local items = if e.hero then wardrobe(e.hero) else {}
+    for _, id in ipairs({e.id, e.base}) do
+        local at = table.find(items, id)
+        if at then table.remove(items, at) end
+    end
+    local before = contribution(items).stats[e.amount + 1]
+    table.insert(items, e.id)
+    r.value += contribution(items).stats[e.amount + 1] - before
+end
+
 local function byte(value: number): number return math.clamp(value, -128, 127) end
 
 local function equipped(e: E.Equipped, _: E.EquippedResult)
@@ -294,6 +310,11 @@ local function skillText(id: number, rank: number): string
     return description
 end
 
+-- As how much Power these count for the rounds of Alternative Spell Duration.
+local conjuring = {
+    {id = I.collarOfConjuring, power = 5}, {id = I.ringOfConjuring, power = 10}, {id = I.capeOfConjuring, power = 15},
+}
+
 local names = {
     "Commander's Full Helmet", "Precious Longsword", "Commander's Round Shield", "Noble Ring of Quicksand",
     "Crystal Ring of Magic", "King's Necklace", "Royal Armor", "Glittering Surcoat of Quicksand",
@@ -342,19 +363,31 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     game.rules:setBuildingText(C.faction.necropolis, 21, T.advanced_classes.training.amplifier())
 end
 
+-- Takes a line out of the text of an artifact and puts another one at its end.
+local function reword(id: number, old: string, new: string)
+    local row = World.game:artifact(id)
+    if not row then return end
+    local text = row.description
+    local first, last = string.find(text, old, 1, true)
+    if first and last then text = string.sub(text, 1, first - 1) .. string.sub(text, last + 1) end
+    row.description = text .. new
+end
+
 -- After a change of the option during the game.
 local function retell()
-    local ring = World.game:artifact(I.ringOfTheMagi)
-    local note = "\n" .. T.advanced_classes.training.spellTraining()
-    if not ring then return end
-    local text = ring.description
-    local first, last = string.find(text, note, 1, true)
-    if first and last then text = string.sub(text, 1, first - 1) .. string.sub(text, last + 1) end
-    ring.description = text .. trainingNote(I.ringOfTheMagi)
+    reword(I.ringOfTheMagi, "\n" .. T.advanced_classes.training.spellTraining(), trainingNote(I.ringOfTheMagi))
+    -- Original bug: with Alternative Spell Duration the three artifacts that
+    -- lengthen spells still promise whole rounds.
+    if not G.enabled("original_fixes") then return end
+    for _, one in ipairs(conjuring) do
+        local note = "\n\n" .. T.original_fixes.lengthens({power = one.power})
+        reword(one.id, note, if A.enabled(A.ShortSpells) then note else "")
+    end
 end
 
 return table.freeze({
-    artifact = artifact, equipped = equipped, lasting = lasting, surge = surge, describe = describe, retell = retell,
+    artifact = artifact, gain = gain, conjuring = conjuring, equipped = equipped, lasting = lasting, surge = surge,
+    describe = describe, retell = retell,
     study = study, overhear = overhear, insight = insight,
     sets = sets, collections = collections, regalia = regalia, count = count,
     efficiencyBonus = efficiencyBonus, omen = omen,

@@ -417,6 +417,7 @@
       "MapRead": {"rule": "career_roster.preset", "priority": 3000},
       "HeroNumber": [
         {"rule": "career_skills.maxMana", "when": {"what": "maxMana"}},
+        {"rule": "career_gear.gain", "when": {"what": "gearSkill"}},
         {"rule": "career_skills.nightMana", "when": {"what": "nightMana"}},
         {"rule": "career_skills.navigation", "when": {"what": "navigation"}},
         {"rule": "career_skills.levelBonus", "when": {"what": "specialty"}},

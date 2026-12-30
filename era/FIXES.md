@@ -25,6 +25,17 @@ setting it began with.
 | Mithril of an estate | Bring a hero with Expert Estates to level ten, or let the hero [order Mithril](rules/economy/estates.luau). | One point of Luck finds a bar on 18% of the days, two points on 27%. The original's text promises 10% for each point. The list of this version tells the real chance. | 10% a day for each point of Luck. |
 | Troops left behind | [Leave troops](rules/world/left_behind.luau) on the map with Ctrl and a right click beside the hero and wait for the next week. | They grow by a tenth every week like a wild band. | Their number stays the same. |
 | Window of troops left behind | Cast Visions and right-click your own troops that you left on the map. | The window says that they are in the mood for a fight, although they ask to come back when you visit them. | It says that they are willing to join, or that they will flee if they were left without Loyal Troops. |
+| Boarding with Advanced Classes | Switch [Land Navigation](rules/heroes/hero_sailing.luau) on together with Advanced Classes and board or leave a boat. | The hero loses the movement of the whole day. | It costs the 600 points of a hero without the skill Navigation. |
+
+## Heroes, artifacts and spells
+
+| Fix | Trigger | Off | On |
+| --- | --- | --- | --- |
+| Commander's spell | With Advanced Classes choose another spell for a Commander who is an Archmage or a Warden, and open the [sheet of the Commander](rules/heroes/commander_sheet.luau). | The picture and the text of the second class skill show the spell of the class. | They show the chosen spell with the mastery of the Commander. |
+| Skills of an artifact | With Advanced Classes right-click a Precious Longsword, or a Centaur's Axe while you wear that sword. | The [line with the primary skills](../src/Game/era_repairs.cpp) knows only the artifact's own row. It is missing for the sword, and the axe promises 2 more Attack. | It counts what [Advanced Classes](rules/heroes/career_gear.luau) gives to single artifacts and to sets: 6, -3, -3, -3 for the sword, and 4 less Attack with the axe. |
+| Collar, ring and cape of Conjuring | With Advanced Classes switch Alternative Spell Duration on and right-click one of them. | The text promises 1, 2 or 3 more rounds. With this option they add less. | A [second line](rules/heroes/career_gear.luau) says as how much Power the artifact counts: 5, 10 or 15. |
+| Elementals on the map | With Advanced Classes and Summon Elementals, right-click such a spell in the [book](rules/heroes/class_spell_book.luau) of a Grandmaster outside of battle. | The book promises upgraded elementals. Plain ones come. | It promises elementals. |
+| Clone | With Advanced Classes right-click Clone in the [book](rules/heroes/class_spell_book.luau) of a hero without Water Magic. | It promises creatures of level 1 to 5. The hero can clone those of level 1 to 4. | The text has the level that the hero can clone. |
 
 ## Armies
 

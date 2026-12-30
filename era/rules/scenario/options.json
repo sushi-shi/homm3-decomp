@@ -243,6 +243,11 @@
   },
   "original_fixes": {
     "description": "Repair mistakes that the original ERA, WoG and their mods still have, as listed in era/FIXES.md. Without this rule they stay as players know them.",
+    "messages": {
+      "casts": "Casts {spell} [Right mouse button for more]",
+      "clones": "Creates a duplicate of a stack of level 1 to {level:int}. The image is dispelled if it is attacked.",
+      "lengthens": "With Alternative Spell Duration it adds no whole rounds. Spells last as if the hero had {power:int} more Power."
+    },
     "definitions": {"rules": {"originalRepairs": true}}
   }
 }

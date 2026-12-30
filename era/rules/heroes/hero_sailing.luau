@@ -27,8 +27,13 @@ end
 -- The skill makes up for the time that boarding and landing take. A
 -- specialist counts one rank more.
 local function board(e: E.HeroNumber, r: E.HeroNumberResult)
-    if G.enabled("advanced_classes") then return end
     local hero = assert(e.hero)
+    if G.enabled("advanced_classes") then
+        -- Original bug: Advanced Classes only takes the bonus of the skill away,
+        -- but the fixed price goes with it, and boarding costs the whole day.
+        if G.enabled("original_fixes") then r.value = math.max(0, hero.movement - boarding(0)) end
+        return
+    end
     local rank = hero:skill(skill.navigation)
     if hero.specialty == specialty.secondary and hero.specialtySubject == skill.navigation then rank += 1 end
     r.value = math.max(0, hero.movement - boarding(rank))

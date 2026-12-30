@@ -730,6 +730,10 @@ int spellId(TSpellTraits&, Call& c) { return number(c, c.id); }
 int spellName(TSpellTraits& self, Call& c) { return words(c, self.m_name); }
 int spellShortName(TSpellTraits& self, Call& c) { return words(c, self.m_abbreviated_name); }
 int spellText(TSpellTraits& self, Call& c) { return words(c, self.m_description[0]); }
+int spellDescribed(TSpellTraits& self, Call& c)
+{
+    return unsigned(c.args[0]) <= kNumMasteries ? words(c, self.m_description[c.args[0]]) : fault(c, "a mastery is 0 to 3");
+}
 int spellMana(TSpellTraits& self, Call& c)
 {
     return unsigned(c.args[0]) <= kNumMasteries ? number(c, self.m_manaCost[c.args[0]]) : fault(c, "a mastery is 0 to 3");

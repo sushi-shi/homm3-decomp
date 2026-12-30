@@ -111,7 +111,10 @@ local function explain(hero: W.Hero, id: number): string?
         line = words.baseDamage({damage = plain + Casting.training(hero, h, side, id, rank)}) .. masteryHint(id, grade)
     elseif id >= spell.summonFire then
         local health = {health = Power.spiritHealth(h, id, strength(), upgrade)}
-        line = if grade == 5 then words.summonUpgraded(health) else words.summon(health)
+        -- Original bug: a Grandmaster calls upgraded spirits only in a battle, and
+        -- the book promises them on the map as well.
+        local plain = side == nil and assert(game:spell(id)).adventure and G.enabled("original_fixes")
+        line = if grade == 5 and not plain then words.summonUpgraded(health) else words.summon(health)
     elseif id >= spell.cure and id <= spell.animateDead then
         line = words.restore({health = restoration(h, id, effect, grade, upgrade)})
     elseif Power.reduction(id) or id == 36 or (id >= 41 and id <= 56) or id == 58 then
@@ -121,6 +124,10 @@ local function explain(hero: W.Hero, id: number): string?
             else words.effect({strength = power, effect = value})
     elseif id == spell.hypnotize then
         line = words.hypnotize({health = h.primary[2] * Book.spells[id].power + effect})
+    elseif id == spell.clone and G.enabled("original_fixes") then
+        -- Original bug: the text promises creatures up to level 5 to a hero without
+        -- Water Magic, who can copy those up to level 4.
+        line = T.original_fixes.clones({level = effect})
     elseif id == spell.fireShield then
         line = words.fireShield({strength = strength()})
     else

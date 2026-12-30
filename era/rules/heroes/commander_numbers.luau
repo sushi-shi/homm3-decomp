@@ -45,7 +45,9 @@ export type Numbers = {
     resistance: number,      -- in percent
     power: number,           -- of its spell, `displayPower` on the sheet
     displayPower: number,
-    spell: number, additional: number, casts: number, spellRank: number, shots: number,
+    spell: number,
+    taught: boolean,         -- the player chose it, the texts of its class are about another one
+    additional: number, casts: number, spellRank: number, shots: number,
     ranged: boolean, flight: boolean, twice: boolean, freeAttack: boolean, adjacent: boolean, breath: boolean,
     charge: boolean, fear: boolean, regeneration: boolean, overWalls: boolean, longShot: boolean, closeShot: boolean,
     block: number, penetration: number, paralyze: number, absorb: number,  -- in percent
@@ -70,7 +72,7 @@ local function blank(): Numbers
     end
     return {
         attack = 0, defense = 0, hp = 1, low = 0, high = 0, speed = 1, resistance = 0, power = 0, displayPower = 0,
-        spell = -1, additional = -1, casts = 0, spellRank = 0, shots = 0,
+        spell = -1, taught = false, additional = -1, casts = 0, spellRank = 0, shots = 0,
         ranged = false, flight = false, twice = false, freeAttack = false, adjacent = false, breath = false,
         charge = false, fear = false, regeneration = false, overWalls = false, longShot = false, closeShot = false,
         block = 0, penetration = 0, paralyze = 0, absorb = 0, deathStare = false, poison = false,

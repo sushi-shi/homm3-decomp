@@ -151,7 +151,7 @@ end
 local function sheet(o: Records.Officer, npc: Commanders.Commander, attack: number, defense: number, resistance: number,
     r: Numbers.Numbers)
     local v = o.traits
-    r.spell = o.spell
+    r.spell, r.taught = o.spell, o.spell ~= Roles.factionSpell[npc.faction]
     r.attack = A.amount((r.attack + attack) * v[0] // 100 - attack, 1000)
     r.defense = A.amount((r.defense + defense) * v[1] // 100 - defense, 1000)
     r.hp = math.clamp(A.percent(r.hp, v[3]), 1, 1000000)

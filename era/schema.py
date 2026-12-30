@@ -600,11 +600,15 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
 #   rank          as what the skill "id" counts that the hero has learned up to
 #                 Expert: 3, or 4 and 5. Not asked where `game.rules.skillRanks`
 #                 lets heroes learn more than that
+#   gearSkill     what the artifact "id" does for the primary skill "amount", 0 to 3,
+#                 of its bearer, for the line that tells it. "base" is the
+#                 artifact that would make room for it, -1 for none. "hero" can
+#                 be nothing
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
                     "sacrifice mastery diplomacy renown navigation boarding fallen towerShots eagleEye "
                     "march longRange factions teaching raised raising specialty company aim step "
-                    "outsideTraining battlePower skillCap joinedSkill bargain rank")
+                    "outsideTraining battlePower skillCap joinedSkill bargain rank gearSkill")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's

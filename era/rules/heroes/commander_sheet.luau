@@ -153,10 +153,18 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
         item.frame, item.hint, item.help, item.pictured = one.frame, one.hint, one.text, true
         return item
     end
-    for i = 0, 1 do
+    -- Original bug: an Archmage or Warden can choose another spell for the
+    -- Commander, and the sheet still shows and explains that of its class.
+    local spell = if r.taught and G.enabled("original_fixes") then game:spell(r.spell) else nil
+    for i = 0, if spell then 0 else 1 do
         picture(395 + 109 * i, 113, "Dlg_NPC1.def", {
             frame = 2 * c.faction + i, hint = cell(10 + c.faction, i + 1),
             text = if i == 0 and r.classText ~= "" then r.classText else cell(19 + c.faction, i + 1),
+        })
+    end
+    if spell then
+        picture(502, 117, "spellint.def", {
+            frame = spell.id + 1, hint = T.original_fixes.casts({spell = spell.name}), text = spell:described(r.spellRank),
         })
     end
     local worn: {{item: W.Item, place: number}} = {}

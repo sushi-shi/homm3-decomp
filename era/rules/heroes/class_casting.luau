@@ -16,6 +16,7 @@ local A = require("./class_traits")
 local Book = require("./class_spell_table")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
+local Gear = require("./career_gear")
 local Facts = require("./class_facts")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
@@ -330,9 +331,9 @@ end
 local function duration(h: Records.Adventurer): number
     local worn, skills = h.worn, h.career.skills
     local turns = h.primary[2] + 13
-    if worn[C.item.collarOfConjuring] then turns += 5 end
-    if worn[C.item.ringOfConjuring] then turns += 10 end
-    if worn[C.item.capeOfConjuring] then turns += 15 end
+    for _, one in ipairs(Gear.conjuring) do
+        if worn[one.id] then turns += one.power end
+    end
     if worn[C.item.ringOfTheMagi] then turns += 100 end
     for id = skill.fireMagic, skill.earthMagic do
         if skills[id] >= 3 then turns += 2 end

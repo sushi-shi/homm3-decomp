@@ -338,7 +338,9 @@ static const char* skillFormat(const char* field,const char* fallback)
     return value ? value : fallback;
 }
 
-static bool artifactSkills(int id,int* skills)
+// The rules say what an artifact does beside its row for the hero who wears it
+// in place of another one.
+static bool artifactSkills(int id,int* skills,const hero* viewer,int instead)
 {
     const TArtifactTraits& t=akArtifactTraits[id];
     int i,j;
@@ -349,6 +351,8 @@ static bool artifactSkills(int id,int* skills)
             if (g_combinationArtifacts[t.m_comboType].m_components[i])
                 for (j=0;j<4;++j)
                     skills[j]+=g_artifactPrimarySkillBonuses[i][j];
+    for (j=0;j<4;++j)
+        skills[j]=heroNumber(HeroNumberGearSkill,viewer,skills[j],instead,id,j);
     return skills[0] || skills[1] || skills[2] || skills[3];
 }
 
@@ -375,8 +379,8 @@ static std::string skillLine(int id,const hero* viewer)
         if (place>=0)
             other=viewer->get_artifact(TArtifactSlot(place)).type;
     }
-    const bool some=artifactSkills(id,now);
-    const bool before=unsigned(other)<kNumArtifactTypes && artifactSkills(other,worn);
+    const bool some=artifactSkills(id,now,viewer,other!=id ? other : int(eArtifactNone));
+    const bool before=unsigned(other)<kNumArtifactTypes && artifactSkills(other,worn,viewer,eArtifactNone);
     if (!some && !before)
         return "";
     std::string values[4];
