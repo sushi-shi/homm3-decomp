@@ -11,19 +11,18 @@ local unit = C.creature
 
 -- Leave campaign heroes' fixed bonuses alone. Only the five elemental
 -- specialties switch to a bonus that grows with the hero.
-local function elementals(e: E.Champion, r: E.ChampionResult)
-    local kind = if r.kind < 0 then e.ability else r.kind
-    if kind ~= specialty.fixedTroops then return end
-    local id = if r.kind < 0 then e.subject else r.target
-    if id ~= unit.fireElemental and id ~= unit.waterElemental and id ~= unit.earthElemental
-        and id ~= unit.psychicElemental and id ~= unit.airElemental then return end
-    r.kind = specialty.troops
-    r.target = id
-    r.attack = 0
-    r.defense = 0
-    r.damage = 0
-    r.afterMap = false
-    r.detail = T.creature_specialists.elemental()
+local function elementals(_: E.Configuring, _r: E.ConfiguringResult)
+    local game = W.game
+    for id = 0, 155 do
+        local hero = game:hero(id)
+        if not hero or hero.specialty ~= specialty.fixedTroops then continue end
+        local troops = hero.specialtySubject
+        if troops ~= unit.fireElemental and troops ~= unit.waterElemental and troops ~= unit.earthElemental
+            and troops ~= unit.psychicElemental and troops ~= unit.airElemental then continue end
+        if game.rules:specialty(id, specialty.troops, troops, -1, -1, 0, 0, 0) then
+            game.rules:specialtyText(id, "", T.creature_specialists.elemental())
+        end
+    end
 end
 
 local function attackPoints(level: number): number

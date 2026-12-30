@@ -128,6 +128,7 @@ static const char* const creatureCostColumns[NUM_RESOURCES] = {
     "creature.gold"
 };
 static const char* const artifactQualityColumn = "artifact.quality";
+static const char* const spellBanColumn = "spell.banned";
 
 // The lasting stats in the order of `improve`. The first seven are those
 // that a week can raise.
@@ -188,6 +189,9 @@ void restoreCatalog()
         if (item && quality >= 0)
             item->m_class = 1 << quality;
     }
+    for (id = 0; id < kNumSpells; ++id)
+        if (Store::get(spellBanColumn, Store::ScopeRow, id))
+            gpGame->spellAllocInfo[id] = gpGame->m_spellDisabledInfo[id] = true;
 }
 
 int creatureId(TCreatureTypeTraits&, Call& c) { return number(c, c.id); }
@@ -561,6 +565,20 @@ int artifactSpareSet(TArtifactTraits&, Call& c)
 
 int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.id)); }
 int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
+
+// A pool never runs dry: a prize, a spell of each level and the four subjects
+// of a university stay.
+int artifactBan(TArtifactTraits&, Call& c)
+{
+    if (wantedArtifact(c.id))
+        return refuse(c, "somebody asks for the artifact");
+    int other = 0;
+    while (other < kNumArtifacts && (other == c.id || gpGame->reservedArtifactInfo[other] || akArtifactTraits[other].m_disabled ||
+                                     akArtifactTraits[other].m_class <= ArtifactClassSpecial))
+        ++other;
+    return other < kNumArtifacts && banArtifact(c.id) ? Done : refuse(c, "it is the last one that can be drawn");
+}
+
 int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }
 int artifactSet(TArtifactTraits& self, Call& c) { return number(c, self.m_comboType); }
 int artifactPart(TArtifactTraits& self, Call& c) { return number(c, self.m_targetCombo); }
@@ -650,6 +668,18 @@ int rulesAddSet(Call& c)
 
 int skillBanned(const TSSkillTraits&, Call& c) { return number(c, gpGame->m_ssDisabled[c.id]); }
 
+int skillBan(const TSSkillTraits&, Call& c)
+{
+    int others = 0;
+    for (int id = 0; id < kNumSecSkills; ++id)
+        if (id != c.id && !gpGame->m_ssDisabled[id])
+            ++others;
+    if (others < UNIVERSITY_SKILL_COUNT)
+        return refuse(c, "a university needs four subjects");
+    gpGame->m_ssDisabled[c.id] = true;
+    return Done;
+}
+
 // ----------------------------------------------------------------- Spell
 
 int spellForce(const TSpellTraits& self, Call& c) { return number(c, self.m_power_factor); }
@@ -664,6 +694,22 @@ int spellMana(const TSpellTraits& self, Call& c)
 int spellBarred(const TSpellTraits&, Call& c) { return number(c, optionBan(c.id)); }
 int spellLevel(const TSpellTraits& self, Call& c) { return number(c, self.m_level); }
 int spellBanned(const TSpellTraits&, Call& c) { return number(c, gpGame->m_spellDisabledInfo[c.id]); }
+
+int spellBan(const TSpellTraits& self, Call& c)
+{
+    int other = 0;
+    while (other < kNumSpells && (other == c.id || gpGame->m_spellDisabledInfo[other] ||
+                                  akSpellTraits[other].m_level != self.m_level ||
+                                  akSpellTraits[other].m_school == const_invalid_school))
+        ++other;
+    if (other == kNumSpells)
+        return refuse(c, "it is the last spell of its level");
+    if (!Store::set(spellBanColumn, Store::ScopeRow, c.id, 1))
+        return refuse(c, "the saved game is full");
+    gpGame->spellAllocInfo[c.id] = gpGame->m_spellDisabledInfo[c.id] = true;
+    return Done;
+}
+
 int spellSold(const TSpellTraits&, Call& c) { return number(c, !gpGame->m_spellDisabledInfo[c.id] && !optionBan(c.id)); }
 int spellEffect(const TSpellTraits& self, Call& c)
 {

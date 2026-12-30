@@ -251,7 +251,38 @@ int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : -1)
 int gameSpell(Call& c) { return handle(c, findSpell(c.args[0]) ? c.args[0] : -1); }
 
 int gameGenerated(Call& c) { return number(c, generatedMap()); }
-int gameDry(Call& c) { return number(c, landMap()); }
+
+// A shore with a second reachable water tile is enough for sailing.
+// Check every map level and ignore isolated decorative ponds. Using
+// terrain here keeps the answer stable as boats and heroes move.
+static bool sailingRoute(int x, int y, int z)
+{
+    if (gpGame->worldMap.cell(x, y, z)->GroundSet != eTerrainWater)
+        return false;
+    bool shore = false, channel = false;
+    for (int row = max(0, y - 1); row <= min(MAP_HEIGHT - 1, y + 1); ++row)
+        for (int col = max(0, x - 1); col <= min(MAP_WIDTH - 1, x + 1); ++col) {
+            if (row == y && col == x)
+                continue;
+            const TTerrainType terrain = gpGame->worldMap.cell(col, row, z)->GroundSet;
+            if (terrain == eTerrainWater)
+                channel = true;
+            else if (terrain != eTerrainRock)
+                shore = true;
+        }
+    return shore && channel;
+}
+
+int gameSailable(Call& c)
+{
+    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+        for (int y = 0; y < MAP_HEIGHT; ++y)
+            for (int x = 0; x < MAP_WIDTH; ++x)
+                if (sailingRoute(x, y, z))
+                    return number(c, 1);
+    return number(c, 0);
+}
+
 int gameVictory(Call& c) { return number(c, gpGame->sMapHeader.m_victoryCondition.Type); }
 int gameSquare(Call& c) { return handle(c, squareOf(c.args[0], c.args[1], c.args[2])); }
 int gameArtifact(Call& c) { return handle(c, findArtifact(c.args[0]) ? c.args[0] : -1); }

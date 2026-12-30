@@ -6,6 +6,7 @@ local C = require("../api/catalog")
 local Site = require("./site_codes")
 local A = require("./site_offers")
 local W = require("../api/world")
+local Sailing = require("../heroes/hero_sailing")
 local words = require("../api/text").monster_artifacts
 local Left = require("../world/left_behind")
 
@@ -24,7 +25,7 @@ local function scan(e: E.MapScan, r: E.MapScanResult)
     r.excluded[item.equestriansGloves] = true
     r.excluded[item.bootsOfLevitation] = true
     r.excluded[item.angelWings] = true
-    if e.land then
+    if Sailing.dry() then
         r.excluded[item.necklaceOfOceanGuidance] = true
         r.excluded[item.seaCaptainsHat] = true
         r.excluded[item.admiralsHat] = true

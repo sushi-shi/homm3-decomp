@@ -124,6 +124,18 @@ int objectCourse(NewmapCell& self, Call& c)
     return number(c, school ? school->skills[c.args[0]] : -1);
 }
 
+int objectSetCourse(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= UNIVERSITY_SKILL_COUNT || unsigned(c.args[1]) >= kNumSecSkills)
+        return fault(c, "a university has slots 0 to 3, each for a secondary skill");
+    const Uncovered below(&self);
+    type_university* school = self.type == UNIVERSITY ? self.get_university() : NULL;
+    if (!school)
+        return refuse(c, "only a university has courses");
+    school->skills[c.args[0]] = TSecondarySkill(c.args[1]);
+    return Done;
+}
+
 int objectPeek(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);

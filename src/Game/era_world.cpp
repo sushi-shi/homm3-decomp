@@ -703,7 +703,6 @@ static void beginMap()
     rules.before(8700);
     restrictSources();
     organizeSkills();
-    replaceSailingLessons();
     rules.before(8500);
     // ES_OnIterateAllMapObjects follows the WoG pass. Its scholars get
     // their numbers here, between the original monster loot draws.
@@ -714,8 +713,7 @@ static void beginMap()
     applyArtifactRules();
     // OnAfterErmInstructions. The numbered ERA Scripts follow script 7.
     // 764 prices the machines before 771 can remove a hero's skills.
-    rules.before(7700);                  // 771
-    replaceNavigators();                 // 773
+    rules.before(7700);                  // 771, 773
     // Night merchants draw after monster loot and before WoG's chests.
     SiteScan(SiteStageScatter).scatter();
     plantTrees();

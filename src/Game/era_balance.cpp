@@ -42,30 +42,79 @@ extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
 namespace Era {
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 
+// The specialties of the heroes before a rule changed them, and the words
+// that it wrote for them.
 static THeroSpecificAbility s_original[kNumHeroes];
-static ChampionResult s_heroes[kNumHeroes];
+static bool s_kept;
+static std::string s_titles[kNumHeroes], s_details[kNumHeroes];
 static std::string s_stories[kNumHeroes];
 static int s_pictures[kNumHeroes];
 static bool s_playing;
-static bool s_changed;
 
-static bool allowed(const ChampionResult& r)
+static void keepSpecialties()
 {
-    switch (r.kind) {
-    case -1: return r.detail[0] != 0;
-    case eHeroAbilitySecondarySkill: return unsigned(r.target) < kNumSecSkills;
+    if (s_kept)
+        return;
+    s_kept = true;
+    memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
+    for (int id=0; id<kNumHeroes; ++id)
+        s_pictures[id] = -1;
+}
+
+static bool allowed(int kind, int subject, int other, int into)
+{
+    switch (kind) {
+    case -1: return true;
+    case eHeroAbilitySecondarySkill: return unsigned(subject) < kNumSecSkills;
     case eHeroAbilityCreature:
-    case eHeroAbilityCreatureUniversal:
-        return r.target == eCreatureBallista || unitAvailable(r.target);
-    case eHeroAbilitySpell: return unsigned(r.target) < kNumSpells;
-    case eHeroAbilityResource: return unsigned(r.target) < NUM_RESOURCES;
-    case eHeroAbilitySpeed: return r.target >= 0 && r.target < 10;
+    case eHeroAbilityCreatureUniversal: return subject == eCreatureBallista || unitAvailable(subject);
+    case eHeroAbilitySpell: return unsigned(subject) < kNumSpells;
+    case eHeroAbilityResource: return unsigned(subject) < NUM_RESOURCES;
+    case eHeroAbilitySpeed: return unsigned(subject) < 10;
     case eHeroAbilityCreatureUpgrade:
-        return unitAvailable(r.target) && unitAvailable(r.alternate) && unitAvailable(r.upgrade) &&
-               r.target != r.upgrade && r.alternate != r.upgrade;
+        return unitAvailable(subject) && unitAvailable(other) && unitAvailable(into) && subject != into && other != into;
     case eHeroAbilityDragons: return true;
     default: return false;
     }
+}
+
+bool changeSpecialty(int id, int kind, int subject, int other, int into, int attack, int defense, int damage)
+{
+    if (specialtyInForce(id) || !allowed(kind,subject,other,into))
+        return false;
+    keepSpecialties();
+    THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
+    a.m_type = kind;
+    a.m_subject = subject;
+    a.m_upgradeAlternateSubject = TCreatureType(other);
+    a.m_upgradeResult = TCreatureType(into);
+    a.m_creatureAttackBonus = attack;
+    a.m_creatureDefenseBonus = defense;
+    a.m_creatureDamageBonus = damage;
+    return true;
+}
+
+bool writeSpecialty(int id, const char* title, const char* text)
+{
+    if (specialtyInForce(id))
+        return false;
+    keepSpecialties();
+    THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
+    if (title && *title) {
+        s_titles[id] = title;
+        a.m_shortText = a.m_mediumText = s_titles[id].c_str();
+    }
+    if (text && *text) {
+        s_details[id] = text;
+        a.m_longText = s_details[id].c_str();
+    }
+    return true;
+}
+
+void drawSpecialty(int id, int frame)
+{
+    keepSpecialties();
+    s_pictures[id] = frame;
 }
 
 // ES 788:107 clears the old picture. WoG's FindHeroSpecIcon then looks up
@@ -118,28 +167,12 @@ static int newPicture(const THeroSpecificAbility& a, int fallback)
     return fallback;
 }
 
-// Use a specialist's original row for the replacement when a dry map
-// forbids Logistics too. The scenario snapshot owns all three labels.
-void adoptSkillSpecialty(int id, int skill)
-{
-    if (!s_changed || unsigned(id) >= kNumHeroes || unsigned(skill) >= kNumSecSkills)
-        return;
-    THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
-    for (int i = 0; i < kNumHeroes; ++i)
-        if (s_original[i].m_type == eHeroAbilitySecondarySkill && s_original[i].m_subject == skill) {
-            a = s_original[i];
-            return;
-        }
-    a.m_type = eHeroAbilitySecondarySkill;
-    a.m_subject = skill;
-}
-
 int championPicture(int id)
 {
     const THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
     if (respecialized(id))
         return newPicture(a, id);
-    if (handles(onChampion) && s_pictures[id]>=0)
+    if (s_kept && s_pictures[id]>=0)
         return s_pictures[id];
     return a.m_type==eHeroAbilityWoG ? 155+a.m_subject : id;
 }
@@ -174,58 +207,23 @@ const char* biography(int id, const char* original)
     return unsigned(id)<kNumHeroes && !s_stories[id].empty() ? s_stories[id].c_str() : original;
 }
 
-static void applyChampion(THeroSpecificAbility& a, const ChampionResult& changed)
-{
-    a.m_type = changed.kind;
-    a.m_subject = changed.target;
-    a.m_upgradeAlternateSubject = TCreatureType(changed.alternate);
-    a.m_upgradeResult = TCreatureType(changed.upgrade);
-    a.m_creatureAttackBonus = changed.attack;
-    a.m_creatureDefenseBonus = changed.defense;
-    a.m_creatureDamageBonus = changed.damage;
-    if (changed.title[0])
-        a.m_shortText = a.m_mediumText = changed.title;
-    if (changed.detail[0])
-        a.m_longText = changed.detail;
-}
-
+// Before the rules on Configuring, which change some of the specialties.
 void configureBalance(bool loading)
 {
     s_playing = loading;
-    s_changed=plugins() || handles(onChampion) || handles(onSailingSkill);
-    if (s_changed)
-        memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
-    if (handles(onChampion) && classMedia())
-        classTalents();
-    // ERA clears WoG's replacements for Nagash and Jeddite on startup.
-    if (!handles(onChampion))
+    if (!classMedia())
         return;
-    for (int i=0; i<kNumHeroes; ++i) {
-        THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[i];
-        Champion event = {i};
-        event.ability = a.m_type;
-        event.subject = a.m_subject;
-        ChampionResult& changed = s_heroes[i];
-        memset(&changed,0,sizeof(changed));
-        changed.kind = changed.alternate = changed.upgrade = changed.picture = -1;
-        const bool handled = emit(event,changed);
-        s_pictures[i] = handled ? changed.picture : -1;
-        if (!handled || !allowed(changed)) {
-            changed.afterMap = false;
-            continue;
-        }
-        if (loading || !changed.afterMap)
-            applyChampion(a,changed);
-    }
+    keepSpecialties();
+    classTalents();
 }
 
 void restoreBalance()
 {
-    if (s_changed)
+    if (s_kept)
         memcpy(g_heroSpecificAbilitiesImp,s_original,sizeof(s_original));
     for (int id=0; id<kNumHeroes; ++id)
         s_stories[id].erase();
-    s_changed=false;
+    s_kept=false;
     s_playing = false;
 }
 
@@ -256,11 +254,6 @@ void recruitTable(int id, THeroTraits& t)
 void startHeroes()
 {
     s_playing = true;
-    // OnAfterErmInited runs after the first day's movement has been calculated.
-    if (handles(onChampion))
-        for (int i=0; i<kNumHeroes; ++i)
-            if (s_heroes[i].afterMap)
-                applyChampion(g_heroSpecificAbilitiesImp[i],s_heroes[i]);
 }
 
 // "41 wog - rebalanced factions.erm", line 705: no hero upgrades a creature to

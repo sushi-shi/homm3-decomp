@@ -193,7 +193,6 @@
     <ClCompile Include="era_modes.cpp" />
     <ClCompile Include="era_monsters.cpp" />
     <ClCompile Include="era_specialty.cpp" />
-    <ClCompile Include="era_movement.cpp" />
     <ClCompile Include="era_night.cpp" />
     <ClCompile Include="era_object_sounds.cpp" />
     <ClCompile Include="era_officers.cpp" />

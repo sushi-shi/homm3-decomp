@@ -163,7 +163,6 @@ set(era_sources
   era_monsters.cpp
   era_economy.cpp
   era_items.cpp
-  era_movement.cpp
   era_progress.cpp
   era_spells.cpp
   era_combat.cpp

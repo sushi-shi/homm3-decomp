@@ -420,7 +420,6 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
         if (plan.learned >= eSecSkillSchoolOfFireMagic && plan.learned <= eSecSkillSchoolOfEarthMagic)
             who->last_magic_school_level = who->Level;
     }
-    const bool choosing = phase == HeroLevelPhasePrepare || phase == HeroLevelPhaseAward;
     // Each listener gets a new result. Passing leaves the immutable
     // input unchanged, including the spell list and the equipment survey.
     HeroLevel e;
@@ -433,8 +432,6 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
             describeLevel(*who, plan, phase, e);
             if (phase == HeroLevelPhaseLessons && e.owned && e.career)
                 describeLessons(who, e);
-            if (choosing)
-                e.land = landMap();
             refresh = false;
         }
         HeroLevelResult r = {0};

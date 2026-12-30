@@ -15,18 +15,12 @@ type Talent = {
     attack: number?, defense: number?, damage: number?, alternate: number?, upgrade: number?,
 }
 
-local function apply(r: E.ChampionResult, talent: Talent)
-    r.kind = talent.kind
-    r.target = talent.target
-    r.title = talent.title
-    r.detail = talent.detail
-    r.attack = talent.attack or 0
-    r.defense = talent.defense or 0
-    r.damage = talent.damage or 0
-    r.alternate = talent.alternate or -1
-    r.upgrade = talent.upgrade or -1
-    r.picture = -1
-    r.afterMap = false
+local function apply(hero: number, talent: Talent)
+    local rules = W.game.rules
+    if not rules:specialty(hero, talent.kind, talent.target, talent.alternate or -1, talent.upgrade or -1,
+        talent.attack or 0, talent.defense or 0, talent.damage or 0) then return end
+    rules:specialtyText(hero, talent.title, talent.detail)
+    rules:specialtyPicture(hero, -1)
 end
 
 local function specialty(id: number): Talent
@@ -79,33 +73,32 @@ local function ability(hero: number): Talent?
     return nil
 end
 
-local function champion(e: E.Champion, r: E.ChampionResult)
+local function champions(_: E.Configuring, _r: E.ConfiguringResult)
     if not Policy.heroes() then return end
-    local talent = ability(e.hero)
-    if talent then apply(r, talent) end
+    for hero = 0, 155 do
+        local talent = ability(hero)
+        if talent then apply(hero, talent) end
+    end
 end
 
 local function neutralExperience(): number
     return G.measure("reward", 0, {of = "neutral_town", high = 1000000})
 end
 
-local function neutral(e: E.Champion, r: E.ChampionResult)
+local function neutral(_: E.Configuring, _r: E.ConfiguringResult)
     if not Policy.neutralTown() then return end
     local note = T.neutral_town
-    local hero = e.hero
-    if hero == C.hero.pasis then apply(r, fixed(unit.werewolf, 2, 1, 2))
-    elseif hero == C.hero.thunar then apply(r, specialty(skill.estates))
-    elseif hero == C.hero.ignissa then apply(r, specialty(skill.artillery))
-    elseif hero == C.hero.lacus then
-        apply(r, {kind = C.specialty.speed, target = 2, title = note.speed(), detail = note.speedBonus()})
-    elseif hero == C.hero.monere then apply(r, fixed(unit.sorceress, 3, 3, 3))
-    elseif hero == C.hero.erdamon then apply(r, specialty(skill.armorer))
-    elseif hero == C.hero.fiur then
-        apply(r, {kind = C.specialty.creature, target = unit.fireMessenger, title = note.messengers(), detail = note.messengerBonus()})
-    elseif hero == C.hero.kalt then
-        apply(r, {kind = C.specialty.skill, target = skill.learning, title = note.learning(),
-            detail = note.learningBonus({experience = neutralExperience()})})
-    end
+    local hero = C.hero
+    apply(hero.pasis, fixed(unit.werewolf, 2, 1, 2))
+    apply(hero.thunar, specialty(skill.estates))
+    apply(hero.ignissa, specialty(skill.artillery))
+    apply(hero.lacus, {kind = C.specialty.speed, target = 2, title = note.speed(), detail = note.speedBonus()})
+    apply(hero.monere, fixed(unit.sorceress, 3, 3, 3))
+    apply(hero.erdamon, specialty(skill.armorer))
+    apply(hero.fiur, {kind = C.specialty.creature, target = unit.fireMessenger, title = note.messengers(),
+        detail = note.messengerBonus()})
+    apply(hero.kalt, {kind = C.specialty.skill, target = skill.learning, title = note.learning(),
+        detail = note.learningBonus({experience = neutralExperience()})})
 end
 
 local daysOfBlessing, gainsExperience = 999, 9
@@ -116,5 +109,5 @@ local function neutralBonus(_: E.MapPrepared, _: E.MapPreparedResult)
 end
 
 return table.freeze({
-    champion = champion, ability = ability, neutral = neutral, neutralBonus = neutralBonus,
+    champions = champions, ability = ability, neutral = neutral, neutralBonus = neutralBonus,
 })

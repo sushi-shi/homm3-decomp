@@ -119,14 +119,13 @@ local function upgrade(e: E.TrainingOffered, r: E.TrainingOfferedResult)
     if r.target < 0 and e.built and next then r.target = next.id end
 end
 
-local function roads(e: E.TerrainCost, r: E.TerrainCostResult)
+-- The grounds up to lava, then water, rock and the three roads.
+local function roads(e: E.HeroNumber, r: E.HeroNumberResult)
     local steps = {10, 20, 5, 20, 25, 15, 5, 10}
     local fixed = {100, 0, 80, 65, 50}
-    for rank = 0, #r.cost - 1 do
-        r.cost[rank] = if e.surface < 8
-            then G.measure("power", 100 + 3 * steps[e.surface + 1], {rank = rank, low = 1, high = 1000})
-            else fixed[e.surface - 7]
-    end
+    r.value = if e.id < #steps
+        then G.measure("power", 100 + 3 * steps[e.id + 1], {rank = e.amount, low = 1, high = 1000})
+        else fixed[e.id - #steps + 1]
 end
 
 local function marching(e: E.HeroNumber, r: E.HeroNumberResult)

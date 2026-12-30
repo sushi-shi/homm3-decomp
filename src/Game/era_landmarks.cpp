@@ -196,4 +196,16 @@ bool visitArtifactBan(int id)
     const unsigned kind = unsigned(id) - FirstExtraBan;
     return kind < ExtraBanCount && (unsigned(read(ArtifactBans, 0)) & (1u << kind)) != 0;
 }
+
+bool banArtifact(int id)
+{
+    const unsigned kind = unsigned(id) - FirstExtraBan;
+    if (unsigned(id) < kNumArtifacts)
+        gpGame->reservedArtifactInfo[id] = gpGame->artifactAllocInfo[id] = true;
+    else if (kind < ExtraBanCount)
+        store(ArtifactBans, 0, read(ArtifactBans, 0) | 1u << kind);
+    else
+        return false;
+    return true;
+}
 }

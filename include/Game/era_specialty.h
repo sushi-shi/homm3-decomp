@@ -10,6 +10,8 @@ namespace Era {
 // specialties leave these two at -1. False if this game has no such thing.
 bool specialize(int hero, int kind, int subject, int other, int into);
 bool respecialized(int hero);
+// The table of the specialties shows one that a rule gave for good.
+bool specialtyInForce(int hero);
 void loadSpecialty(int hero);
 void loadSpecialties();
 void restoreSpecialties();

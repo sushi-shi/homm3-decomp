@@ -10,6 +10,8 @@ class NewfullMap;
 namespace Era {
 bool isSphinx(const NewmapCell* cell);
 bool visitArtifactBan(int id);
+// Add one to the artifacts that the map forbids. False for one that is never drawn.
+bool banArtifact(int id);
 int cachedMithril(const NewmapCell* cell);
 bool prepareResourcePile(NewmapCell* cell);
 bool isMithrilPile(const NewmapCell* cell);

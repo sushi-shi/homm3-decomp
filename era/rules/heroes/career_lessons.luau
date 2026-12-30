@@ -6,6 +6,7 @@ local C = require("../api/catalog")
 local A = require("./career_basics")
 local Paths = require("./career_progression")
 local Skills = require("./career_skills")
+local Sailing = require("./hero_sailing")
 local W = require("../api/world")
 local specialty = require("./hero_armies").specialty
 local S = C.skill
@@ -189,10 +190,11 @@ local function threeChoices(e: E.HeroLevel, r: E.HeroLevelResult)
     for i = 0, 2 do groups[i] = home[i + 5] + path[i + 5] end
     local draw = offers(e, r)
     local excluded = draw.representative(profession.excluded)
+    local dry = Sailing.dry()
     local function allowed(id: number): boolean
         if not draw.legal(id) then return false end
         if e.ranks[id] > 0 then return true end
-        if id == excluded or (id == S.navigation and e.land and not extended) then return false end
+        if id == excluded or (id == S.navigation and dry and not extended) then return false end
         if id == S.necromancy and faction ~= 4 then return false end
         if id == S.leadership and faction == 4 then return false end
         return true

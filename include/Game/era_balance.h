@@ -6,7 +6,13 @@ class hero;
 namespace Era {
 void configureBalance(bool loading);
 void restoreBalance();
-void adoptSkillSpecialty(int id, int skill);
+// Another specialty for this scenario, see `rules:specialty` in era/world.py.
+// False if this game has no such thing or the hero got one for good.
+bool changeSpecialty(int id, int kind, int subject, int other, int into, int attack, int defense, int damage);
+// Its title and its explanation. An empty text keeps the old one.
+bool writeSpecialty(int id, const char* title, const char* text);
+// Its frame in un32.def and un44.def, -1 for that of the hero.
+void drawSpecialty(int id, int frame);
 void startHeroes();
 int championPicture(int id);
 int heroUpgrade(int unit, int upgrade);

@@ -424,13 +424,13 @@ local function preset(_: E.MapRead, _r: E.MapReadResult)
     end
 end
 
-local function champion(e: E.Champion, r: E.ChampionResult)
-    r.picture = pictures[e.hero + 1]
-    local change = specialties[e.hero]
-    if change then
-        r.kind = change.kind
-        r.target = change.target
-        r.afterMap = false
+local function champions(_: E.Configuring, _r: E.ConfiguringResult)
+    local rules = W.game.rules
+    for i, picture in ipairs(pictures) do
+        local hero = i - 1
+        local change = specialties[hero]
+        if change then rules:specialty(hero, change.kind, change.target, -1, -1, 0, 0, 0) end
+        rules:specialtyPicture(hero, picture)
     end
 end
 
@@ -471,6 +471,6 @@ local function specialty(e: E.TroopStats, r: E.TroopStatsResult)
 end
 
 return table.freeze({
-    template = template, preset = preset, champion = champion, specialty = specialty,
+    template = template, preset = preset, champions = champions, specialty = specialty,
     specialist = specialist,
 })

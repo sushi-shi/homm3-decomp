@@ -20,9 +20,8 @@
       "troops": "These creatures and their upgrades have +1 Speed. They gain one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense."
     },
     "events": {
-      "Champion": "hero_talents.elementals",
-      "TroopStats": {"rule": "hero_talents.growth", "priority": 100},
-      "Configuring": {"rule": "hero_talents.troops", "priority": -10000}
+      "Configuring": ["hero_talents.elementals", {"rule": "hero_talents.troops", "priority": -10000}],
+      "TroopStats": {"rule": "hero_talents.growth", "priority": 100}
     },
     "attributes": ["power"],
     "bindings": [
@@ -59,8 +58,12 @@
         {"rule": "hero_sailing.sailing", "when": {"what": "navigation"}},
         {"rule": "hero_sailing.board", "when": {"what": "boarding"}}
       ],
-      "MapRules": "hero_sailing.travel",
-      "SailingSkill": "hero_sailing.school",
+      "MapRead": {"rule": "hero_sailing.forbid", "priority": 20000},
+      "MapPrepared": [
+        {"rule": "hero_sailing.lessons", "priority": 8700},
+        {"rule": "hero_sailing.navigators", "priority": 7701}
+      ],
+      "Ready": {"rule": "hero_sailing.loaded", "priority": 1000, "when": {"loading": true}},
       "Configuring": {"rule": "hero_sailing.describe", "priority": -10000}
     },
     "attributes": ["duration", "power"],
@@ -167,7 +170,7 @@
       "commanderStare": "The Commander gains Death Stare."
     },
     "events": {
-      "Champion": "hero_talents.elementals",
+      "Configuring": "hero_talents.elementals",
       "HeroNumber": {"rule": "hero_talents.gifts", "when": {"what": "officerGifts"}},
       "BattleStarted": "signature_spells.open",
       "StackTurn": "signature_spells.turn",

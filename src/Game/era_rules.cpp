@@ -222,27 +222,6 @@ bool describeSpecialty(int kind, int subject, const char* text)
     return true;
 }
 
-static bool g_converted[kNumHeroes];
-
-void changeNavigation(int id, const char* text)
-{
-    THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
-    if (a.m_type != eHeroAbilitySecondarySkill || a.m_skill != eSecSkillNavigation)
-        return;
-    g_converted[id] = true;
-    a.m_skill = eSecSkillLogistics;
-    replaceText(a.m_longText, text);
-}
-
-void restoreNavigators()
-{
-    for (int i = 0; i < kNumHeroes; ++i)
-        if (g_converted[i]) {
-            g_heroSpecificAbilitiesImp[i].m_skill = eSecSkillNavigation;
-            g_converted[i] = false;
-        }
-}
-
 bool fliesBack(int id)
 {
     return id == eCreatureHarpy || id == eCreatureHarpyHag ||

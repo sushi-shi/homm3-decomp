@@ -34,33 +34,105 @@ local function board(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value = math.max(0, hero.movement - boarding(rank))
 end
 
-local function travel(e: E.MapRules, r: E.MapRulesResult)
-    if G.enabled("advanced_classes") or e.surface <= 0 or e.water > 0 then return end
-    r.land = true
-    r.disableSkills[skill.navigation] = true
-    for _, id in ipairs({item.necklaceOfOceanGuidance, item.bootsOfLevitation, item.seaCaptainsHat, item.admiralsHat}) do
-        r.disableArtifacts[id] = true
-    end
-    for _, id in ipairs({spell.summonBoat, spell.scuttleBoat, spell.waterWalk}) do
-        r.disableSpells[id] = true
-    end
-    r.logisticsText = T.land_navigation.logistics()
+-- Without a route for boats nobody needs Navigation. Rules about offers on
+-- the map ask this as well.
+local function dry(): boolean
+    return G.enabled("land_navigation") and not G.enabled("advanced_classes") and not W.game.sailable
 end
 
-local function school(e: E.SailingSkill, r: E.SailingSkillResult)
-    -- Forbidden subjects are marked as known. Prefer fresh travel skills.
+local function forbid(_: E.MapRead, _r: E.MapReadResult)
+    if not dry() then return end
+    local game = W.game
+    local navigation = game:skill(skill.navigation)
+    if navigation then navigation:ban() end
+    for _, id in ipairs({item.necklaceOfOceanGuidance, item.bootsOfLevitation, item.seaCaptainsHat, item.admiralsHat}) do
+        local gear = game:artifact(id)
+        if gear then gear:ban() end
+    end
+    for _, id in ipairs({spell.summonBoat, spell.scuttleBoat, spell.waterWalk}) do
+        local magic = game:spell(id)
+        if magic then magic:ban() end
+    end
+end
+
+-- What takes the place of Navigation for somebody who does not `know` it yet.
+-- Travel skills come first.
+local function replacement(knows: (number) -> boolean): number?
+    local function free(id: number): boolean
+        local topic = W.game:skill(id)
+        return topic ~= nil and not topic.banned and not knows(id)
+    end
     for _, id in ipairs({skill.logistics, skill.pathfinding, skill.scouting, skill.learning}) do
-        if e.known[id] == 0 then
-            r.replace = id
-            return
+        if free(id) then return id end
+    end
+    for id = 0, 27 do
+        if id ~= skill.navigation and free(id) then return id end
+    end
+    return nil
+end
+
+local function anything(_: number): boolean return false end
+
+local function lessons(_: E.MapPrepared, _r: E.MapPreparedResult)
+    if not dry() then return end
+    local game = W.game
+    for _, school in ipairs(game:objects(C.object.university)) do
+        local offered: {number} = {}
+        for slot = 0, 3 do table.insert(offered, school:course(slot)) end
+        if not table.find(offered, skill.navigation) then continue end
+        local other = replacement(function(id: number): boolean return table.find(offered, id) ~= nil end)
+        if not other then continue end
+        for i, id in ipairs(offered) do
+            if id == skill.navigation then school:setCourse(i - 1, other) end
         end
     end
-    for id = 0, #e.known - 1 do
-        if id ~= skill.navigation and e.known[id] == 0 then
-            r.replace = id
-            return
+    local other = replacement(anything)
+    if not other then return end
+    for _, kind in ipairs({C.object.witchHut, C.object.scholar}) do
+        for _, teacher in ipairs(game:objects(kind)) do
+            if teacher.lesson == skill.navigation then teacher.lesson = other end
         end
     end
+end
+
+-- The specialties are rows of a table that is not saved.
+local function specialize()
+    local game = W.game
+    local other = replacement(anything)
+    if not other then return end
+    local function master(id: number): W.Hero?
+        for _, hero in ipairs(game.heroes) do
+            if hero.specialty == specialty.secondary and hero.specialtySubject == id then return hero end
+        end
+        return nil
+    end
+    local example = if other == skill.logistics then nil else master(other)
+    for _, hero in ipairs(game.heroes) do
+        if hero.specialty ~= specialty.secondary or hero.specialtySubject ~= skill.navigation then continue end
+        if not game.rules:specialty(hero.id, specialty.secondary, other, -1, -1, 0, 0, 0) then continue end
+        if other == skill.logistics then
+            game.rules:specialtyText(hero.id, "", T.land_navigation.logistics())
+        elseif example then
+            game.rules:specialtyText(hero.id, example.specialtyTitle, example.specialtyText)
+        end
+    end
+end
+
+local function navigators(_: E.MapPrepared, _r: E.MapPreparedResult)
+    if not dry() then return end
+    for _, hero in ipairs(W.game.heroes) do
+        local rank = hero:skill(skill.navigation)
+        if rank == 0 then continue end
+        local other = replacement(function(id: number): boolean return hero:skill(id) > 0 end)
+        if not other then continue end
+        hero:setSkill(skill.navigation, 0)
+        hero:setSkill(other, rank)
+    end
+    specialize()
+end
+
+local function loaded(_: E.Ready, _r: E.ReadyResult)
+    if dry() then specialize() end
 end
 
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
@@ -77,4 +149,7 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     game.rules:describeSpecialty(specialty.secondary, skill.navigation, text.specialty())
 end
 
-return table.freeze({sailing = sailing, board = board, travel = travel, school = school, describe = describe})
+return table.freeze({
+    sailing = sailing, board = board, dry = dry, forbid = forbid, lessons = lessons, navigators = navigators, loaded = loaded,
+    describe = describe,
+})

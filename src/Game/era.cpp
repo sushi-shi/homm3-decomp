@@ -627,7 +627,6 @@ void endScenario()
     resetOptions();
     clearMapState();
     restoreSpecialties();
-    restoreNavigators();
     World::restoreTables();
     restoreRoster();
     restoreTraits();
@@ -639,7 +638,6 @@ void endScenario()
     closeRuntime();
     configureUpgrades();
     configureRanks(false);
-    configureMovement();
 
     for (unsigned i = s_portrayed.size(); i > 0; --i) {
         const Portrayed& one = s_portrayed[i - 1];
@@ -741,6 +739,7 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     pluginTables(false);
     classTemplates(false);
     keepTraits();
+    configureBalance(loading);
     configuring(loading);
     ResourceManager::ShowClassPictures(classMedia());
     if (setting(World::SettingWallpapers))
@@ -750,7 +749,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     else
         store(ScriptSeed, 0, randomApart(11, 55));
     configureOptions();
-    configureBalance(loading);
     configureTraits();
     configureRoster();
     if (!loading)
@@ -760,7 +758,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     configureSpells();
     keepSpells();
     configureRanks(true);
-    configureMovement();
     return true;
 }
 

@@ -1,5 +1,6 @@
 #include "era_hooks.h"
 #include "era_skills.h"
+#include "era_balance.h"
 #include "era_world_impl.h"
 #include "era_creatures.h"
 #include "resourcemanager.h"
@@ -293,6 +294,34 @@ int rulesSkillPower(Call& c)
 {
     return setSkillPower(c.args[0], c.args[1], c.args[2]) ? Done
         : fault(c, "expected a secondary skill, a rank from 1 to 5 and an amount from 0 upward");
+}
+
+int rulesSpecialty(Call& c)
+{
+    const int* const a = c.args;
+    if (unsigned(a[0]) >= kNumHeroes)
+        return fault(c, "a hero is 0 to 155");
+    for (int i = 5; i < 8; ++i)
+        if (a[i] < -20 || a[i] > 50)
+            return fault(c, "a bonus is -20 to 50");
+    return changeSpecialty(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]) ? Done
+        : refuse(c, "this game has no such specialty, or the hero got one for good");
+}
+
+int rulesSpecialtyText(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumHeroes)
+        return fault(c, "a hero is 0 to 155");
+    return writeSpecialty(c.args[0], c.text, c.more) ? Done : refuse(c, "the hero got a specialty for good");
+}
+
+int rulesSpecialtyPicture(Call& c)
+{
+    enum { Frames = 357 };
+    if (unsigned(c.args[0]) >= kNumHeroes || c.args[1] < -1 || c.args[1] >= Frames)
+        return fault(c, "a hero is 0 to 155 and a picture up to 356");
+    drawSpecialty(c.args[0], c.args[1]);
+    return Done;
 }
 
 int rulesAura(Call& c)

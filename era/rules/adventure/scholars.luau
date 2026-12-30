@@ -4,6 +4,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
+local Sailing = require("../heroes/hero_sailing")
 local words = require("../api/text").scholars
 
 local gold, picture = C.resource.gold, C.picture
@@ -109,10 +110,11 @@ local function settle(_: E.MapPrepared, _: E.MapPreparedResult)
     local chance, sides, rest = G.measure("chance", 0), 10000, 0
     rest = chance
     while rest ~= 0 do sides, rest = rest, sides % rest end
+    local dry = Sailing.dry()
     for _, stone in ipairs(W.game:objects(C.object.obelisk)) do
         if G.roll(1, 10000 // sides) > chance // sides then continue end
         local topic = G.roll(0, 31)
-        if W.game.dry and topic == 4 + C.skill.navigation then topic = 4 + C.skill.logistics end
+        if dry and topic == 4 + C.skill.navigation then topic = 4 + C.skill.logistics end
         if not stone:replace(C.object.scholar, 0) then continue end
         if topic < 4 then stone.talent = topic else stone.lesson = topic - 4 end
     end

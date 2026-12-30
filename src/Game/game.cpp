@@ -2731,7 +2731,6 @@ i32 game::Load(TAbstractFile* infile)
         !load_recorded_events(infile, saved.get_version()) ||
         !Era::loadState(infile, !choice.empty()))
         return -1;
-    Era::mapRules(true);
     Era::applyRestrictions(true);
 
     gpAdvManager->bCurHeroMobile = false;
@@ -3441,7 +3440,6 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
         return false;
     }
     Era::startMemory();
-    Era::mapRules(false);
     Era::applyRestrictions(false);
     Era::readInstructions();
 

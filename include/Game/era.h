@@ -45,20 +45,10 @@ void mapComplete();
 // The scripts of the first day. Alone or at one computer they run when the map is
 // on the screen, in a network before the host sends the game to the others.
 void firstDay();
-bool landMap();
 int choose(const char* question, const char* const* choices, int count);
 int monsterMood(const NewmapCell& cell);
 int monsterGiftAt(const type_point& point);
 int discount(const hero* who);
-void mapRules(bool loading);
-void waterRules(int surface, int water);
-void configureMovement();
-void replaceSailingLessons();
-void replaceNavigators();
-void restoreNavigators();
-void changeNavigation(int id, const char* text);
-void landSkills(hero* who);
-int terrainCost(int surface, int mastery, int ordinary, const hero* traveler = NULL);
 void newDay();
 void updateExchange();
 // The creature of the next window that a held right button shows moves.

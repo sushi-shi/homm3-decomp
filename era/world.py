@@ -182,7 +182,7 @@ query("Game", "machine", [("id", INT)], Ref("Creature"),
       "The Catapult, Ballista, First Aid Tent or Ammo Cart, by its number among the creatures.")
 query("Game", "square", [("x", INT), ("y", INT), ("z", INT)], Ref("Square"), "A square of the map, nothing beyond its edge.")
 get("Game", "generated", BOOL, "The map comes from the random map generator.")
-get("Game", "dry", BOOL, "A rule keeps everybody off the water.")
+get("Game", "sailable", BOOL, "The map has a shore with more water than a single square, so that boats have somewhere to go.")
 get("Game", "victory", INT, "The map's special victory condition: 0 an artifact, 1 creatures, 2 a resource, 3 a town "
     "upgrade, 4 the Grail, 5 a hero, 6 a town, 7 a band, 8 every dwelling, 9 every mine, 10 a delivery, -1 none.")
 query("Game", "artifact", [("id", INT)], Ref("Artifact"), "An artifact, nothing if this game lacks it.")
@@ -330,6 +330,15 @@ command("Rules", "trait", [("creature", INT), ("trait", INT), ("on", BOOL)],
 command("Rules", "skillPower", [("skill", INT), ("rank", INT), ("amount", INT)],
         "What a rank 1 to 5 of a secondary skill gives for this scenario, in hundredths: 2500 is 25 percent, or 25 points, "
         "gold or squares.")
+command("Rules", "specialty", [("hero", INT), ("kind", INT), ("subject", INT), ("other", INT), ("into", INT),
+                               ("attack", INT), ("defense", INT), ("damage", INT)],
+        "Give the hero of a number another specialty for this scenario, as `Hero.specialize` does for good. Kind -1 is none, "
+        "4 gives the creature `subject` fixed bonuses of -20 to 50, for which other kinds have 0. Refused for what this "
+        "game lacks and for a hero who got one for good.")
+command("Rules", "specialtyText", [("hero", INT), ("title", TEXT), ("text", TEXT)],
+        "Describe the specialty of a hero for this scenario. An empty text keeps the old one. Refused as in `specialty`.")
+command("Rules", "specialtyPicture", [("hero", INT), ("frame", INT)],
+        "Show another frame of un44.def for the specialty of a hero, -1 for the game's own.")
 command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
         "Let a kind of creature lift the `morale` or `luck` of its own side, or sap the `enemyMorale` or `enemyLuck`, "
         "by 0 to 5. Refused for a creature this game lacks.")
@@ -557,6 +566,8 @@ get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
 get("Hero", "specialty", INT, "The kind of specialty: 0 a skill, 1, 4 and 6 a creature, 2 a resource, "
     "3 a spell, 5 speed, 7 dragons, 8 one of WoG's own: 1 darkness, 2 the building of towns.")
 get("Hero", "specialtySubject", INT, "The skill, creature, resource or spell of the specialty.")
+get("Hero", "specialtyTitle", TEXT, "What the hero screen calls the specialty.")
+get("Hero", "specialtyText", TEXT, "What a click on the specialty explains.")
 get("Hero", "army", Ref("Army", always=True), "The hero's troops.")
 query("Hero", "machines", [("creature", INT)], INT, "How many of a war machine the hero brings, by its creature.")
 command("Hero", "setMachines", [("creature", INT), ("count", INT)],
@@ -760,6 +771,7 @@ query("Object", "known", [("player", Ref("Player"))], BOOL, "Whether a player kn
 command("Object", "peek", [("hero", Ref("Hero"))],
         "Show a hero what a university teaches, beside the mouse for as long as the right button is down.")
 query("Object", "course", [("slot", INT)], INT, "The skill a university teaches in a slot 0 to 3, -1 for none.")
+command("Object", "setCourse", [("slot", INT), ("skill", INT)], "Let a university teach another skill in a slot 0 to 3.")
 command("Object", "fill", [("resource", INT), ("amount", INT)],
         "Put other goods into a campfire, a windmill, a water wheel or a mystical garden, or Mithril into a pile. "
         "Refused for a pile with guards or a message, and for goods the object cannot hold.")
@@ -932,6 +944,9 @@ var("Artifact", "name", TEXT, "Its name, up to 63 characters.")
 var("Artifact", "description", TEXT, "What a right click on it explains, up to 639 characters.")
 get("Artifact", "goal", BOOL, "The victory condition or a quest asks for it, or for a set it belongs to.")
 get("Artifact", "banned", BOOL, "The map forbids it.")
+command("Artifact", "ban", [],
+        "Keep it out of everything that the game draws from now on. Refused if the victory condition or a quest asks for it, "
+        "and for the last one that could be drawn.")
 var("Artifact", "price", INT, "What it is worth in gold.")
 get("Artifact", "places", INT, "How many places on the body are made for it.")
 query("Artifact", "goesOn", [("place", INT)], BOOL, "Whether it can be worn in a place on the body, see `Piece.place`.")
@@ -955,6 +970,7 @@ var("Artifact", "spare", INT, "Whether a second copy goes to the backpack and no
 entity("Skill", "const TSSkillTraits", "A secondary skill.")
 get("Skill", "id", INT, "The skill's number.")
 get("Skill", "banned", BOOL, "No hero of this map learns it.")
+command("Skill", "ban", [], "Let nobody learn it from now on who does not know it. Refused if fewer than four others are left.")
 var("Skill", "name", TEXT, "Its name, up to 39 characters.")
 query("Skill", "text", [("rank", INT)], TEXT, "What the game says about a rank 1 to 5.")
 command("Skill", "setText", [("rank", INT), ("text", TEXT)], "Write another text for a rank 1 to 5, up to 511 characters.")
@@ -966,6 +982,7 @@ get("Spell", "shortName", TEXT, "Its name where there is little room.")
 get("Spell", "text", TEXT, "What the game says about it, for a hero without the skill of its school.")
 get("Spell", "level", INT, "1 to 5.")
 get("Spell", "banned", BOOL, "The map forbids it.")
+command("Spell", "ban", [], "Forbid it from now on. Spell books keep it. Refused for the last spell of a level.")
 get("Spell", "sold", BOOL, "Shops, schools and scrolls may offer it. Neither the map nor an option of this game forbids it.")
 get("Spell", "barred", BOOL, "An option keeps it out of scrolls and shrines, whether or not the map forbids it.")
 query("Spell", "effect", [("mastery", INT)], INT, "The number in the spell table for a mastery, 0 to 3.")

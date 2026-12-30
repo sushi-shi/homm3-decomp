@@ -39,7 +39,7 @@
     "messages": {
       "skillHint": "Reduce terrain penalties by {rank:int}/3."
     },
-    "events": {"TerrainCost": "scenario_basics.roads"},
+    "events": {"HeroNumber": {"rule": "scenario_basics.roads", "when": {"what": "step"}}},
     "attributes": ["power"],
     "bindings": [
       {

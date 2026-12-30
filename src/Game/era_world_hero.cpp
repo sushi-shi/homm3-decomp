@@ -590,13 +590,22 @@ int heroAppoint(hero& self, Call& c)
 int heroCaptive(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_PRISON); }
 int heroAvailable(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_FREE); }
 int heroAuthored(hero& self, Call& c) { return number(c, gpGame->heroExtraPool[self.id].bCustomSecondarySkills); }
-int heroSpecialty(hero& self, Call& c) { return number(c, akHeroSpecificAbilities[self.id].m_type); }
+// The row of the hero's number. Before the heroes of a map are read, the
+// heroes themselves do not know theirs.
+static const THeroSpecificAbility& ownSpecialty(const hero& self, const Call& c)
+{
+    return akHeroSpecificAbilities[c.id < kNumHeroes ? c.id : int(self.id)];
+}
+
+int heroSpecialty(hero& self, Call& c) { return number(c, ownSpecialty(self, c).m_type); }
+int heroSpecialtyTitle(hero& self, Call& c) { return words(c, ownSpecialty(self, c).m_mediumText); }
+int heroSpecialtyText(hero& self, Call& c) { return words(c, ownSpecialty(self, c).m_longText); }
 int heroArmy(hero& self, Call& c) { return number(c, armyOf(HeldByHero, c.id)); }
 
 // The upgrade of a pair of creatures stands for both.
 int heroSpecialtySubject(hero& self, Call& c)
 {
-    const THeroSpecificAbility& own = akHeroSpecificAbilities[self.id];
+    const THeroSpecificAbility& own = ownSpecialty(self, c);
     return number(c, own.m_type == eHeroAbilityCreatureUpgrade ? int(own.m_upgradeResult) : int(own.m_subject));
 }
 

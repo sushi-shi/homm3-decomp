@@ -32,7 +32,6 @@ bool SiteScan::Rule::wants(int kind) const
 SiteScan::SiteScan(SiteStageNames stage) : m_stage(stage)
 {
     MapScan e = {stage};
-    e.land = landMap();
     if (stage == SiteStageScatter)
         e.squares = MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels();
     Rule rule;
@@ -143,7 +142,6 @@ static bool scatterSquares(const Listener& rule, int attempts)
     e.width = MAP_WIDTH;
     e.levels = gpGame->GetNumMapLevels();
     e.day = gpGame->get_current_turn();
-    e.land = true;
     if (e.width <= 0 || MAP_HEIGHT <= 0 || e.levels <= 0)
         return false;
     for (int town = 0; town < kNumTownTypes; ++town)
@@ -222,7 +220,6 @@ void SiteScan::visit(NewmapCell& cell, const type_point& point) const
             e.artifact = gpGame->worldMap.CustomMonsterList[index].Artifact;
         }
     }
-    e.land = landMap();
     const MapScanResult* request = choose(e,r);
     if (!request)
         return;

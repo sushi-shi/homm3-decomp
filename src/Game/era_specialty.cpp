@@ -72,11 +72,13 @@ const char* subjectName(int kind, int subject)
 
 void reset(int id)
 {
-    if (g_heroSpecificAbilitiesImp[id].m_longText == s_details[id])
+    if (specialtyInForce(id))
         g_heroSpecificAbilitiesImp[id] = s_original[id];
 }
 
 }
+
+bool specialtyInForce(int id) { return g_heroSpecificAbilitiesImp[id].m_longText == s_details[id]; }
 
 bool respecialized(int id)
 {

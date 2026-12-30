@@ -405,9 +405,6 @@
     <ClCompile Include="era_specialty.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_movement.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_night.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

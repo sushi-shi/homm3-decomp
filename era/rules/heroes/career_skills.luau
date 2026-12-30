@@ -306,11 +306,13 @@ local function morning(_: E.DayStarted, _r: E.DayStartedResult)
     if W.game.day > 1 then refill() end
 end
 
-local function terrain(e: E.TerrainCost, r: E.TerrainCostResult)
-    if e.level >= 0 and e.mastery >= 3 and e.ability == specialty.secondary
-        and e.subject == skill.pathfinding and A.oneOf(e.surface, {3, 4, 5, 7}) then
-        r.cost[3] = math.max(1, 95 - e.level // 2)
-    end
+-- An expert who specializes in Pathfinding feels snow, swamp, rough ground
+-- and lava less than others.
+local function terrain(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = e.hero
+    if not hero or e.amount < 3 or hero:skill(skill.pathfinding) < 3 or hero.specialty ~= specialty.secondary
+        or hero.specialtySubject ~= skill.pathfinding then return end
+    if A.oneOf(e.id, {3, 4, 5, 7}) then r.value = math.max(1, 95 - hero.level // 2) end
 end
 
 -- Nobility occupies the Navigation slot. Sailing uses the base distance,

@@ -1,5 +1,6 @@
 #include "era.h"
 #include "era_creatures.h"
+#include "era_hooks.h"
 #include "era_machines.h"
 #include "era_sites.h"
 #include "objnames.h"
@@ -136,11 +137,11 @@ i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
     i32 cost;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
-    i32 ground = Era::terrainCost(terrain, iPathfinding, terrain_cost[terrain][iPathfinding], traveler);
+    i32 ground = Era::stepCost(terrain, iPathfinding, terrain_cost[terrain][iPathfinding], traveler);
     TAdventureObjectType special = cell->get_special_terrain();
     if (road != eRoadNone && end_road != eRoadNone)
-        cost = Era::terrainCost(road_terrain_map[road], iPathfinding,
-                                terrain_cost[road_terrain_map[road]][iPathfinding], traveler);
+        cost = Era::stepCost(road_terrain_map[road], iPathfinding,
+                             terrain_cost[road_terrain_map[road]][iPathfinding], traveler);
     else if (terrain == native_terrain && special != CURSED_GROUND)
         cost = BASE_TERRAIN_COST;
     else

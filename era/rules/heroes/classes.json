@@ -401,12 +401,10 @@
     "attributes": ["limit", "reward", "cost", "growth", "power", "health", "chance", "duration"],
     "setting": 21,
     "events": {
-      "Champion": "career_roster.champion",
       "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
       "Equipment": "career_gear.equipment",
       "MapPrepared": {"rule": "career_skills.skillRates", "priority": 30000},
       "Ready": {"rule": "career_skills.loadedRates", "priority": 100, "when": {"loading": true}},
-      "TerrainCost": "career_skills.terrain",
       "MapRead": {"rule": "career_roster.preset", "priority": 3000},
       "HeroNumber": [
         {"rule": "career_skills.maxMana", "when": {"what": "maxMana"}},
@@ -414,6 +412,7 @@
         {"rule": "career_skills.navigation", "when": {"what": "navigation"}},
         {"rule": "career_skills.levelBonus", "when": {"what": "specialty"}},
         {"rule": "career_skills.march", "when": {"what": "march"}},
+        {"rule": "career_skills.terrain", "when": {"what": "step"}},
         {"rule": "career_skills.longRange", "when": {"what": "longRange"}},
         {"rule": "career_skills.factions", "when": {"what": "factions"}},
         {"rule": "career_skills.teaching", "when": {"what": "teaching"}},
@@ -500,6 +499,7 @@
       "BattleStarted": [{"rule": "class_machines.muster", "priority": -5000}, {"rule": "officer_aura.start", "priority": -9000}],
       "BattleReward": {"rule": "class_rewards.reward", "priority": 550},
       "Configuring": [
+        "career_roster.champions",
         {"rule": "career_skills.machines", "priority": -1000},
         {"rule": "career_roster.template", "priority": -500},
         {"rule": "career_gear.artifact", "priority": -2000},

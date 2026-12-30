@@ -4,6 +4,7 @@
 #include "game.h"
 #include "global.h"
 #include "hero.h"
+#include "herospec.h"
 #include "town.h"
 #include "mapcell.h"
 #include "message.h"
@@ -671,6 +672,46 @@ int companyWorth(int id)
         known.worth = max(0, heroNumber(HeroNumberCompany, &who, 0));
     }
     return known.worth;
+}
+
+// The path search asks for thousands of squares. The answer stays the same
+// until something changes that "step" in era/schema.py names.
+enum { StepSurfaces = 13, StepRanks = 4 };
+struct Traveler {
+    unsigned revision;
+    int level, skill, kind, subject;
+};
+struct Steps {
+    Traveler who;
+    int cost[StepSurfaces][StepRanks];   // -1 for one that nobody asked for yet
+};
+static Steps s_steps[kNumHeroes + 1];    // the last ones are nobody's
+
+int stepCost(int surface, int rank, int ordinary, const hero* who)
+{
+    if (!handles(onHeroNumber) || !gpGame || !running() || unsigned(surface) >= StepSurfaces ||
+        unsigned(rank) >= StepRanks)
+        return ordinary;
+    if (who && unsigned(who->id) >= kNumHeroes)
+        who = NULL;
+    Traveler now = { Store::revision(), 0, 0, 0, 0 };
+    if (who) {
+        now.level = who->Level;
+        now.skill = who->SSLevel[eSecSkillPathfinding];
+        now.kind = akHeroSpecificAbilities[who->id].m_type;
+        now.subject = akHeroSpecificAbilities[who->id].m_subject;
+    }
+    Steps& known = s_steps[who ? int(who->id) : int(kNumHeroes)];
+    if (memcmp(&known.who, &now, sizeof(now))) {
+        known.who = now;
+        memset(known.cost, -1, sizeof(known.cost));
+    }
+    int& cost = known.cost[surface][rank];
+    if (cost < 0) {
+        const int value = heroNumber(HeroNumberStep, who, ordinary, ordinary, surface, rank);
+        cost = value > 0 ? min(value, 1000) : ordinary;
+    }
+    return cost;
 }
 
 int commandedValue(const armyGroup& group, int creatures)

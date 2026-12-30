@@ -493,14 +493,6 @@ event("BattleEstimate", dict(hit=damageContext, cast=castContext, leader=adventu
            roundChance=bool, fortune=Choice("stock good bad"), radius=Range(0,2), applies=bool), query=True, preview=True)
 
 
-# The table covers all four movement masteries. Level -1 is the base
-# table, otherwise mastery is the traveler's actual Pathfinding skill.
-event("TerrainCost", dict(surface=Range(0, 12), level=integer, mastery=mastery,
-                          ability=integer, subject=integer), dict(cost=Array(Range(0, 1000), 4)), query=True)
-event("MapRules", dict(surface=amount, water=amount),
-      dict(land=bool, disableArtifacts=Array(bool, 144), disableSpells=Array(bool, 70),
-           disableSkills=Array(bool, 28), logisticsText=Text(256)))
-event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(replace=Range(-1, 27)))
 
 
 # A hero steps onto or against a map object. "Visiting" comes before the
@@ -993,10 +985,15 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 #   company       what fights beside the hero's troops is worth to the
 #                 computer. With any the hero defends a town without troops
 #   aim           above 0 a person aims the hero's Ballista
+#   step          movement points of one step over the surface "id" with the
+#                 rank "amount" of Pathfinding: 0 to 9 a ground of the catalog,
+#                 10 to 12 a road of dirt, gravel or stone. "hero" can be
+#                 nothing. The game keeps the answer until the level, the
+#                 specialty, that skill of the hero or a saved number changes
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
                     "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye "
-                    "march longRange factions teaching raised raising specialty company aim")
+                    "march longRange factions teaching raised raising specialty company aim step")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1075,12 +1072,12 @@ siteStage = Choice("convert stock scatter diplomacy")
 siteQuality = Choice("none treasure minor major common relic")
 siteMonster = record("SiteMonster", count=Range(0,4095), gold=integer, mood=Range(0,31))
 siteAction = Choice("none artifact encounter mood")
-event("MapScan", dict(stage=siteStage, squares=stock, land=bool),
+event("MapScan", dict(stage=siteStage, squares=stock),
       dict(count=Range(0,4), kinds=Array(Range(0,231),4), scatter=amount,
            attempts=Range(0,100), excluded=Array(bool,171)), query=True)
 event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=integer,
                       terrain=integer, width=integer, levels=integer,
-                      stage=siteStage, land=bool,
+                      stage=siteStage,
                       day=amount, artifact=Range(-1,170), rarity=integer, troops=Array(creatureId,126),
                       monster=siteMonster),
       dict(action=siteAction, quality=siteQuality, site=nightSite,
@@ -1280,13 +1277,6 @@ event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=inte
 
 
 
-event("Champion",dict(hero=Range(0,155), ability=integer, subject=integer),
-      dict(kind=Range(-1,7), target=integer, alternate=creatureId, upgrade=creatureId,
-           attack=Range(-20,50), defense=Range(-20,50), damage=Range(-20,50),
-           title=Text(66), detail=Text(480), picture=Range(-1,356), afterMap=bool))
-
-
-
 machine = Choice("ballista cart tent catapult")
 # The number of machines in a popup. title: the machine's name.
 event("MachineCount", dict(kind=Choice("hero kingdom"), name=Text(32), count=integer, title=Text(48)),
@@ -1405,7 +1395,7 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
                         combat=bool, lastWisdom=integer, lastSchool=integer, third=bool, selected=Range(0,2),
                         career=bool, solo=bool, difficulty=Range(0,4), scholar=mastery, primary=Range(0,3),
                         limit=Range(0,28), levels=Array(mastery,28), ranks=Array(advanced,28),
-                        room=Array(Range(0,255),4), forbidden=Array(bool,28), warfare=bool, land=bool,
+                        room=Array(Range(0,255),4), forbidden=Array(bool,28), warfare=bool,
                         options=Array(Range(-2,27),3), learned=Range(-1,27), banked=bool,
                         leader=adventurer, plan=workshopPlan, rival=levelRival),
       dict(action=Choice("pass prepare choices grant review recruit warfare gifts train travel retrain"),

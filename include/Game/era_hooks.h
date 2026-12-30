@@ -169,6 +169,9 @@ int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, 
 // What fights beside the troops of a hero is worth to the computer, 0 for
 // nobody. Such a hero defends a town without any troops.
 int companyWorth(int hero);
+// The movement points of a step over a ground 0 to 9 or a road 10 to 12 with a
+// rank 0 to 3 of Pathfinding, see "step" in era/schema.py. `who` may be NULL.
+int stepCost(int surface, int rank, int ordinary, const hero* who);
 enum { MostWorth = 20000000 };
 // The worth of an army with the company of the hero who leads it.
 int commandedValue(const armyGroup& group, int creatures);

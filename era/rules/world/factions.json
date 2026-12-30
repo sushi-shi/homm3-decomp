@@ -44,12 +44,12 @@
     "events": {
       "Configuring": [
         "neutral_roster.configure",
+        "champion_perks.neutral",
         {"rule": "neutral_roster.traits", "priority": -1000},
         {"rule": "neutral_roster.describe", "priority": -10000}
       ],
       "HeroTroops": "neutral_roster.recruits",
       "MapRead": {"rule": "neutral_roster.start", "priority": 9000},
-      "Champion": "champion_perks.neutral",
       "MapPrepared": {"rule": "champion_perks.neutralBonus", "priority": 9000}
     },
     "attributes": ["growth", "cost", "power", "reward"],
@@ -154,10 +154,9 @@
       "dailyExperience": "+{amount:int} experience per day"
     },
     "events": {
-      "Configuring": "hero_defaults.configure",
+      "Configuring": [{"rule": "hero_defaults.configure"}, {"rule": "champion_perks.champions"}],
       "MapRead": {"rule": "hero_defaults.prepare", "priority": 9000},
       "MapPrepared": {"rule": "hero_defaults.blessings", "priority": 9000},
-      "Champion": "champion_perks.champion",
       "Clicked": {"rule": "hero_defaults.notice", "when": {"screen": "hero", "item": "portrait", "right": true}}
     },
     "attributes": ["reward"],

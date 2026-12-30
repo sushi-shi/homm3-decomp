@@ -118,7 +118,7 @@ cannot change anything.
 
 | Numbers, all *ask* | What |
 | --- | --- |
-| `HeroNumber` | Thirty-seven numbers of a hero, from movement to necromancy |
+| `HeroNumber` | Thirty-eight numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins |
 | `StackNumber` | Sixteen numbers of a stack, from its morale to its resistance |
@@ -191,7 +191,7 @@ handles and the Luau types are generated from it.
 | Handle | Reads | Changes |
 | --- | --- | --- |
 | Game | Calendar, players, towns, heroes, objects by kind, tables, texts, random draws, saved fields | Teams, the merchants' wares, a leader for a band, a sale, the saved game |
-| Rules | Switches and limits of the engine, what towns breed | The same, speeds, traits and auras of creatures. None of it is saved |
+| Rules | Switches and limits of the engine, what towns breed | The same, speeds, traits and auras of creatures, how heroes begin and what they specialize in. None of it is saved |
 | Player | Color, team, resources, towns, heroes, tavern, what is explored | Resources, view, joining the game. Messages and questions to that person |
 | Town | Faction, buildings, dwellings, garrison, visitor, conditions of the map | Buildings, stock, owner, faction, troops and heroes for hire |
 | Hero | Stats, skills, spells, specialty, artifacts, army, place, movement, mana | All of these, travel, service, a fight |
@@ -199,7 +199,7 @@ handles and the Luau types are generated from it.
 | Object | Kind, owner, contents by one set of names, guards, dwelling, bank | Contents, owner, replacement, a band's temper and way |
 | Square | Terrain, magic, what covers it | A new object, a gate |
 | Army, Troop | The seven places | Add, set, move, turn into another creature |
-| Creature, Artifact, Skill, Spell | A row of the game's tables | Growth, health, price and quality, saved with the game |
+| Creature, Artifact, Skill, Spell | A row of the game's tables | Growth, health, price, quality and bans, saved with the game |
 | Battle | Sides, heroes, field, round, targets of a spell | Obstacles, summons, spells, pictures, a rematch |
 | Stack | Creature, count, numbers, effects, orders | All of these, damage, healing, blows, shape |
 | UI, Window, Button, Item | | Messages, questions, lists, windows and buttons of a rule |
