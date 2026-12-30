@@ -194,26 +194,6 @@ hidden_enemies	adventure	works	In 11 loads of a Monday in month two no raid came
 no_free_joining	adventure	works	20 Pikemen of the friendliest temper asked 1200 gold, and fled when refused.	
 battlefields	adventure	works	Four fights on grass had three different pictures, and the second fight at one place had the same one again.	
 tougher_karma	adventure	works	After 20 met bands two stacks of 42 Rogues and once 168 Lizardmen joined the guards, twice what 21 calls for.	
-alms_house	adventure	works	Offered 1 wood, 1 sulfur, +1 Defense and 1000 experience for the remaining movement; all arrived, movement was 0, and the second visit was refused.	
-arcane_tower	adventure	works	Spell Power 5 and Attack 3 became 3 and 5, a second exchange was offered with limits lowered by 2, and then "The Arcane Tower reopens on Monday".	
-battle_academy	adventure	works	On day 2 +1 Attack 2500, +1 Defense 4000, Basic Tactics 3000 and Ogre's Club of Havoc 15000 gold.	
-school_of_wizardry	adventure	works	On day 2 +1 Spell Power 1000, +1 Knowledge 3500, Basic Earth Magic 3000, Learn Inferno 5000, and copies of two scrolls for 1000 and 2000 gold.	
-summoning_stones	adventure	works	The list of the garrison held 30 Archers and 9 Griffins, the Griffins came over, and the stones were spent for the day.	
-magic_mushrooms	adventure	works	The air mushroom gave Expert casting in air alone until day 8, without a learned skill; its hint said "active until Monday".	
-transformation_altar	adventure	works	100 spell points turned four stacks into 20 Centaurs, 7 Dwarves, 2 Wood Elves and 10 Centaurs of the Rampart.	
-forgotten_shrine	adventure	works	The prayer took all 1700 movement and gave Shield; "Loynis invokes Shield" before the next battle, all three stacks carried it, and nothing was left after it.	
-potion_fountains	adventure	works	Three doses of each brew; before the battle all three were offered, Attack rose from 1 to 13, Defense to 2, luck and morale to 3 and spell points fell to 0; afterwards all was back, one point of Power was lost "until dawn" and returned the next morning.	
-emerald_tower	adventure	works	21 Centaurs, 15 sulfur and 7 gems for +5 Attack: "Fierce Centaur" with 10 instead of 5; a second lesson cost 20 wood, 10 mercury and so on more; Flight for 15 mithril was named in the creature window. The second visit in a month was refused.	
-commanders	heroes	fixed	Every level opens the sheet with the skills to choose. Artifacts go to the Commander and back (Axe +5 Attack, Mail 44 of 40 health), a fallen one came back in the own town, Power Stones gave 1 Magic, 2 Attack and 1 Speed. In battle it has its badges, texts and sheet, struck twice, paralyzed, burned attackers and charmed 8 of 100 Pikemen. Maximum Damage gave 28 to 46 in place of 28.	8e1c3b53c5
-commander_gear	heroes	works	A worn Axe of Smashing gave its hero 2 Attack and a rank of Logistics, the Helm 4 Defense and a rank of Archery, both told in the description. The draw was the same after a load.	
-enhanced_commanders	heroes	works	The Shaman began with Poison and 5 Speed, and the Opal of Magic taught Maximum damage. The second spells were not seen.	
-six_commander_skills	heroes	not reached	Switched on without an error. No Commander got a fifth skill in the time.	
-mana_artifacts	heroes	works	With the Charm, the Wizard's Well and 100 spell points the night brings 102, the line on the hero screen tells it.	
-diplomatic_prices	heroes	works	Advanced Diplomacy and the Statesman's Medal make 20 percent. Only the number was read, no price paid.	
-stewards	heroes	works	Expert Estates added 225 to an income of 1500.	
-scouts	heroes	works	Advanced Scouting with a Spyglass brought 4 Rogues in the morning. The experience icon stops it.	
-weekly_dividend	heroes	works	An Emblem and 142 soldiers brought about 2100 gold on Monday.	
-enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. The spells of pendants and orbs in battle were not looked at.	
 neutral_growth	world	works	Opening bands gained 15 to 40 creatures by tier. A mixed band of 3900 led by Royal Griffins grew to 4676, 5605 and 6719 in three weeks, beyond the game's 4,000.	
 rebalanced_armies	world	works	Later tavern hires brought the new troops: Shakti 39 Troglodytes alone, Malcom 14 Centaurs and 4 Dwarves without Elves. The random map is noted under world_generation.	
 dragonmaster	world	works	A Dragon Utopia drew the third court: 2 Dracoliches, 5 Blood, 7 Ghost and 10 Bone Dragons with the opening guards of Guard Growth. The victor got 70000 gold.	
@@ -309,10 +289,6 @@ pass_garrisons	economy	fixed	All passes closed: 18 garrisons on Arrogance. Ghost
 mithril	economy	fixed	A Witch Hut never offered its change of skill. Seen now, with a mine, a mill, a university with its advanced lesson for 3,000 gold, Champions for Cavaliers, a monolith, Clover before a town and the price list. A shrine changed Haste to Summon Boat for 1 bar. Not seen: the lighthouse.	2de449218b
 transfer_owner	economy	fixed	A sawmill went to Teal. The selected hero at the gate stayed behind when the town was given away; now the hero went along to Blue, and was dismissed when the town was released.	2d98e7c001
 workforce	economy	works	2 Stone Golems in town work for 13 gold a day and the income shows 2,013; 100 Peasants retired in the field for 500 a day, paid the next morning and kept after loading.	
-rampart_dragons	world	works	Rampart breeds Faerie Dragons for 12000 gold and 5 crystal and Diamond Dragons for 12500 and 4.	
-maneuver	battle	works	Sharpshooters moved one hex, "Sharpshooters   Extra shot", 217 damage, 32 shots became 31.	
-enhanced_monsters	battle	works	50 blows of each kind: Wights paralyzed 5, Wraiths 10, Manticores 12, Green Dragons poisoned 10, Gold Dragons petrified 9, Wyverns poisoned 8, Mummies cursed every living attacker, Boars went into Frenzy 9 of 30 times; fire hurt Mummies and any bolt Ghosts twice as much; Hydras healed 20 and 30; Trolls got one back; 520 Ghosts became 495, then 479.	
-field_repairs	battle	fixed	The offer ended in a script error. Now: "Christian can repair the Ammo Cart for 150 gold and 40 movement points", then the tent, 300 gold and 80 movement points gone, one of each back.	c3ef0513ea
 attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
 disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
 ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
@@ -329,7 +305,7 @@ manual_vortex	scenario	works	Asked to give 170 points to a hero with 50 of 110, 
 portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Underground (0, 27)', the choice moved the view there.	
 group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
 gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
-spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	7d9b0ba3b9
+spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	bc57af5566
 battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
 universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
 artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
@@ -367,7 +343,7 @@ signs	scenario	works	The visit asked for a new message, 'Beware of the dragon' w
 nomads	scenario	works	A player with one hero and no town was still there on day 10 without a warning; without the feature the count of six days began on day 2.	
 extremes	scenario	works	With 24 more of each Green Dragons got a second turn ('High morale enables ...') and a lucky blow in one round; not every blow was lucky. The windows show 3 at most, as before the move.	
 quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
-balanced_army	scenario	fixed	On a random map seven heroes had armies worth 3,934 to 4,000, one 3,192 beside a tent for 750. A founder replaced on day one kept 5,850 worth of Skeletons before. Fleeing and the tavern not tried.	e35a85d649
+balanced_army	scenario	fixed	On a random map seven heroes had armies worth 3,934 to 4,000, one 3,192 beside a tent for 750. A founder replaced on day one kept 5,850 worth of Skeletons before. Fleeing and the tavern not tried.	f7f4337467
 summon_elementals	scenario	works	Air Elemental cost 250 points on the map, ten times its price in battle, and 10 Air Elementals joined for good. The second one in a week not tried.	
 april_chaos	scenario	works	Goblins belonged to Rampart and Gold Dragons to Inferno, Skeletons have speed 2 and so has what they are trained into now (Sprites), Grand Elves with 24 shots only struck. Stray shots, sounds and the weak Sacrifice not met.	
 computer_battles	scenario	works	Battles of computers were fought out unseen in 1 to 11 rounds in every turn, in a pack where no other rule asks for it.	
