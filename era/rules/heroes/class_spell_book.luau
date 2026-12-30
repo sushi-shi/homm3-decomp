@@ -58,13 +58,12 @@ local function study(hero: W.Hero): boolean
     local w = ui:layout("sptr.txt", 88, false)
     if not w then
         table.insert(labels, practice.done())
-        local row = 1
-        while true do
-            local chosen = ui:radio(title, labels, row)
-            if not chosen or chosen > #pages then return true end
-            ui:message(texts[chosen])
-            row = chosen
+        local row = ui:radio(title, labels, 1)
+        while row and row <= #pages do
+            ui:message(texts[row])
+            row = ui:radio(title, labels, row)
         end
+        return true
     end
     table.insert(texts, title)
     table.insert(texts, words.sharedRanks())
