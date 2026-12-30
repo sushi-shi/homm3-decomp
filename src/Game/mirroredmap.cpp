@@ -354,7 +354,9 @@ void TMirroredMap::MirrorPlayers()
         const playerData& first = gpGame->player[i];
         playerData& twin = gpGame->player[i + 1];
         memcpy(twin.resources, first.resources, sizeof(twin.resources));
-        twin.personality = first.personality;
+        // A computer player beside a person keeps his own.
+        if (first.IsHuman() == twin.IsHuman())
+            twin.personality = first.personality;
         const THeroID firstHero = gpGame->sSetup.startingHero[i];
         const THeroID twinHero = gpGame->sSetup.startingHero[i + 1];
         if (firstHero != eHeroNone && twinHero != eHeroNone)
