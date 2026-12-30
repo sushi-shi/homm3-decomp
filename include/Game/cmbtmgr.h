@@ -1207,6 +1207,8 @@ public:
     // rolled only when a turn starts, so they are not foreseen; nor is
     // anything the stacks will still do to each other.
     struct TPredictedTurn {
+        // roundsAhead of the turns in the round being fought.
+        enum { THIS_ROUND = 0 };
         army* stack;
         i32 roundsAhead;
     };

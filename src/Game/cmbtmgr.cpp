@@ -724,10 +724,9 @@ bool combatManager::LoadWallTraitsTable()
     return true;
 }
 
-// The opening fanfares (battle00.wav on) and the battle's music
-// (combat01 on). The music waits for the fanfare at most this long.
+// The opening fanfares are battle00.wav to battle07.wav. The battle's
+// music waits for the fanfare at most this long.
 static const i32 FANFARE_COUNT = 8;
-static const i32 BATTLE_TRACK_COUNT = 4;
 static const i32 FANFARE_WAIT_MS = 10000;
 // How long the hint about the tactics phase stays up.
 static const i32 PLACEMENT_HELP_MS = 10000;
@@ -849,7 +848,7 @@ i32 combatManager::Open(i32 newPriority)
         char tempName[100];
         sprintf(tempName,
                 "combat%02d",
-                DisplayRandom(1, BATTLE_TRACK_COUNT));
+                DisplayRandom(1, BATTLE_MUSIC_COUNT));
         if (SoundsPlayWithoutWaiting())
             gpSoundManager->QueueMP3AfterSample(sample2, tempName, FANFARE_WAIT_MS);
         else
@@ -1473,7 +1472,7 @@ void combatManager::DetermineCombatTerrain()
                 && EventCell->is_trigger)) {
         terrain = eTerrainWater;
         OnBoats = true;
-    } else if (map_point.z > 0 && !gMirroredMap.active) {
+    } else if (map_point.z > MAP_LEVEL_SURFACE && !gMirroredMap.active) {
         // The underground of a mirrored map is open land.
         terrain = eTerrainSubterranean;
     } else if (EventCell->get_map_object() == MINE
@@ -1815,8 +1814,8 @@ void combatManager::PredictTurnOrder(std::vector<TPredictedTurn>& turns,
     bool secondPhase = in_second_phase;
     if (currArmyIndex >= 0 && currArmyIndex < numArmies[currArmyGroup]) {
         army* current = get_current_army();
-        if (current->IsPresentInRound(0)) {
-            TPredictedTurn turn = { current, 0 };
+        if (current->IsPresentInRound(TPredictedTurn::THIS_ROUND)) {
+            TPredictedTurn turn = { current, TPredictedTurn::THIS_ROUND };
             turns.push_back(turn);
             flags[currArmyGroup][currArmyIndex] |= creatureDone;
         }
