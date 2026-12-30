@@ -1,6 +1,7 @@
 --!strict
 -- What the person chose for the computer players of this map. Other rules
 -- read it here.
+local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
 local game = W.game
@@ -66,6 +67,13 @@ end
 function Aid.paid(): number
     local plan = Aid.current()
     return if plan and game.day >= plan.first then plan.level else 0
+end
+
+-- Whether a hero of the computer may be taught a spell.
+function Aid.allowed(id: number): boolean
+    -- Original bug: this help brings spells that the map or an option forbids.
+    local spell = game:spell(id)
+    return not G.enabled("original_fixes") or spell ~= nil and spell.sold
 end
 
 return table.freeze(Aid)

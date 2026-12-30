@@ -40,6 +40,13 @@ setting it began with.
 | Damage in the log | Wear a Ring of the Magi with Enhanced Artifacts and hit several stacks with [one spell](../src/Game/spells.cpp), such as Armageddon. | The battle log names the damage without the bonus of the artifact. The stacks lose more. | It names the full damage. |
 | Spells on a stack | Open the window of a stack that is under a spell and [right-click the spell](../src/Game/viewarmywindow.cpp). | A box repeats the pictures and rounds. Nothing tells what the spell does at its mastery. The original describes it as a hero without the skill casts it. | The box describes the spell with the mastery with which it was cast. |
 
+## Computer players
+
+| Fix | Trigger | Off | On |
+| --- | --- | --- | --- |
+| Warlord's Banners | A computer player with [Human AI's equipment](rules/world/rival_gear.luau) finds several banners. | The strongest hero keeps one and hands the others to the second. | Every hero keeps up to seven, one for each stack, and the strongest hero is served first. |
+| Forbidden spells | Forbid Town Portal, Fly or Slow on a map and give the computer its [travel spells](rules/world/rival_schooling.luau) or [daily lessons](rules/world/computer_aid.luau). | Its heroes learn them all the same. | They only learn what the map and the options allow. |
+
 ## Screens and settings
 
 | Fix | Trigger | Off | On |

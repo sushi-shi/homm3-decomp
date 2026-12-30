@@ -4,6 +4,7 @@ local Tyranny = require("../economy/tyranny")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Aid = require("./aid_plan")
 local Ranks = require("./rival_ranks")
 
 local skill = C.skill
@@ -95,8 +96,9 @@ local function travel(e: E.LevelGained, _: E.LevelGainedResult)
     if not rival(hero, e.setup) or Tyranny.leads(assert(hero.owner).color) then return end
     local first = G.measure("limit", 0, {rank = 1, low = 1})
     if e.level < first then return end
-    if not hero:knows(C.spell.townPortal) then hero:teach(C.spell.townPortal) end
-    if e.level >= G.measure("limit", 0, {rank = 2, low = first}) and not hero:knows(C.spell.fly) then
+    if not hero:knows(C.spell.townPortal) and Aid.allowed(C.spell.townPortal) then hero:teach(C.spell.townPortal) end
+    if e.level >= G.measure("limit", 0, {rank = 2, low = first}) and not hero:knows(C.spell.fly)
+        and Aid.allowed(C.spell.fly) then
         hero:teach(C.spell.fly)
     end
 end

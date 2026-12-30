@@ -181,6 +181,14 @@ local function isPart(id: number): boolean
     return artifact ~= nil and artifact.part >= 0
 end
 
+-- How many copies of an artifact a hero keeps.
+local function most(id: number): number
+    -- Original bug: a hero shall have a Warlord's Banner for each of its stacks,
+    -- but the best one hands all but one of them to the second, and none is
+    -- offered to a hero who has one.
+    return if id == item.warlordsBanner and G.enabled("original_fixes") then 7 else 1
+end
+
 -- A hero offers spare gear and parts of sets to all the stronger ones.
 local function share(heroes: {W.Hero}, donor: W.Hero, way: Purpose)
     for _, hero in ipairs(heroes) do
@@ -196,7 +204,7 @@ local function share(heroes: {W.Hero}, donor: W.Hero, way: Purpose)
             local offer = compare(hero, id, scroll, way)
             if offer.better then
                 if not makeRoom(hero, offer.place) then continue end
-            elseif copies(hero, id, scroll, false) > 0 or not part and not offer.swap then
+            elseif copies(hero, id, scroll, false) >= most(id) or not part and not offer.swap then
                 continue
             end
             if piece:pass(hero) then room = packRoom - #hero.pack end
@@ -289,11 +297,11 @@ local function wearSets(hero: W.Hero, way: Purpose)
 end
 
 -- What nobody needs goes from the strongest hero to the second one, or is
--- sold for two fifths of its price. The first copy of a useful one stays.
+-- sold for two fifths of its price. As many of a useful one stay as a hero keeps.
 local function spare(heroes: {W.Hero}, rank: number, hero: W.Hero, piece: W.Piece, seen: number, useful: boolean, way: Purpose)
     local id, scroll = piece.artifact, piece.spell
     local artifact, owner = game:artifact(id), hero.owner
-    if not artifact or not owner or useful and copies(hero, id, scroll, false) == 1 then return end
+    if not artifact or not owner or useful and copies(hero, id, scroll, false) <= most(id) then return end
     if rank == 1 then
         local second = heroes[2]
         if not second then return end

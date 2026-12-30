@@ -49,7 +49,9 @@ local function teach(hero: W.Hero, plan: Aid.Plan)
     hero.mana += G.measure("power", 0, {rank = plan.level, level = hero.level, high = room})
     if not plan.lessons then return end
     if not hero.book then hero:equip(C.item.spellBook) end
-    for _, id in ipairs({spell.slow, spell.cure, spell.curse, spell.haste}) do hero:teach(id) end
+    for _, id in ipairs({spell.slow, spell.cure, spell.curse, spell.haste}) do
+        if Aid.allowed(id) then hero:teach(id) end
+    end
 end
 
 local basic, upgraded = C.building.dwelling1, C.building.upgradedDwelling1
@@ -64,7 +66,7 @@ end
 local function ground(hero: W.Hero)
     if hero:knows(spell.dimensionDoor) then
         hero:forget(spell.dimensionDoor)
-        hero:teach(spell.fly)
+        if Aid.allowed(spell.fly) then hero:teach(spell.fly) end
     end
 end
 
