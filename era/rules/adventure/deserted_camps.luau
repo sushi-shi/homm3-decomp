@@ -13,7 +13,7 @@ local U, R = C.creature, C.resource
 local most = 2147483647
 local march = 100
 
-local supplies: {[number]: number} = {
+local supplies: {[C.Creature]: C.Resource} = {
     [U.treefolk] = R.wood, [U.briarTreefolk] = R.wood, [U.woodElf] = R.wood, [U.grandElf] = R.wood,
     [U.stoneGolem] = R.ore, [U.ironGolem] = R.ore, [U.dwarf] = R.ore, [U.battleDwarf] = R.ore,
     [U.genie] = R.mercury, [U.caliph] = R.mercury, [U.devil] = R.mercury, [U.archDevil] = R.mercury,
@@ -23,7 +23,7 @@ local supplies: {[number]: number} = {
 }
 
 -- What a camp of this value holds: one material and gold, or more gold alone.
-local function loot(creature: number, value: number): Tally.Bundle
+local function loot(creature: C.Creature, value: number): Tally.Bundle
     local kind = supplies[creature] or (if value >= 4000 then R.ore else R.gold)
     if kind == R.mithril and not W.game.rules.mithril then kind = R.gems end
     if kind == R.gold then return {[R.gold] = value // 10} end

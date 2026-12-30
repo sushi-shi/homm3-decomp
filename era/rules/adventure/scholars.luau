@@ -14,7 +14,7 @@ local shunned = 57
 local heard = State.object("scholars.heard")
 
 -- A scholar teaches a primary skill, a secondary skill or a spell.
-type Subject = {read kind: "talent" | "skill" | "spell", read id: number, read name: string}
+type Subject = {read kind: "talent" | "skill" | "spell", read id: C.Id, read name: string}
 
 local function subject(scholar: W.Object): Subject?
     if scholar.talent >= 0 then return {kind = "talent", id = scholar.talent, name = W.game:primaryName(scholar.talent)} end
@@ -23,7 +23,7 @@ local function subject(scholar: W.Object): Subject?
     return nil
 end
 
-local function icon(topic: Subject, rank: number): {number}
+local function icon(topic: Subject, rank: C.Mastery): {number}
     if topic.kind == "talent" then return {picture.primarySkillAttack + topic.id, 1} end
     if topic.kind == "skill" then return {picture.secondarySkill, 3 * topic.id + 2 + math.clamp(rank, 1, 3)} end
     return {picture.spell, topic.id}
@@ -34,7 +34,7 @@ local function obstacle(hero: W.Hero, topic: Subject): string?
     if topic.kind == "talent" then
         return if hero:primaryRoom(topic.id) < 1 then words.maximum() else nil
     elseif topic.kind == "skill" then
-        local rank = hero:skill(topic.id)
+        local rank: C.Mastery = hero:skill(topic.id)
         if rank >= 3 then return words.mastered() end
         return if rank == 0 and hero.freeSkills == 0 then words.full() else nil
     end
@@ -45,7 +45,7 @@ local function obstacle(hero: W.Hero, topic: Subject): string?
 end
 
 local function price(hero: W.Hero, topic: Subject): number
-    local rank, level, tuition = 0, 0, 250
+    local rank: C.Mastery, level: C.Amount, tuition: C.Amount = 0, 0, 250
     if topic.kind == "skill" then
         rank, tuition = hero:skill(topic.id), 500
     elseif topic.kind == "spell" then
@@ -113,7 +113,7 @@ local function settle(_: E.MapPrepared, _: E.MapPreparedResult)
     local dry = Sailing.dry()
     for _, stone in ipairs(W.game:objects(C.object.obelisk)) do
         if G.roll(1, 10000 // sides) > chance // sides then continue end
-        local topic = G.roll(0, 31)
+        local topic: C.Id = G.roll(0, 31)
         if dry and topic == 4 + C.skill.navigation then topic = 4 + C.skill.logistics end
         if not stone:replace(C.object.scholar, 0) then continue end
         if topic < 4 then stone.talent = topic else stone.lesson = topic - 4 end

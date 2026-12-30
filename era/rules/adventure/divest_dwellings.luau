@@ -7,7 +7,7 @@ local Divine = require("../world/divine_dwellings")
 
 local dwelling = {[C.object.creatureGenerator1] = true, [C.object.creatureGenerator4] = true}
 
-type Group = {creature: number, count: number}
+type Group = {creature: C.Creature, count: number}
 
 -- Whether the guards can take every group in, merged with their kind or in
 -- a free place.

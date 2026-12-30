@@ -21,7 +21,7 @@ end
 -- ------------------------------------------------------------ the guard
 
 -- The artifact of the skeleton whose guard a hero fights, plus one.
-local prize = State.hero("skeleton_artifacts.prize")
+local prize = State.hero("skeleton_artifacts.prize") :: State.Saved<W.Hero, C.Saved>
 -- Marks the guard among the stacks of a battle.
 local guard = State.stack("skeleton_artifacts.guard")
 local warrior = C.creature.skeletonWarrior
@@ -29,9 +29,9 @@ local warrior = C.creature.skeletonWarrior
 type Powers = {read twice: boolean, read around: boolean, read text: string}
 
 -- The better the prize, the more its guard can do.
-local function powers(artifact: number): Powers
+local function powers(artifact: C.Item): Powers
     local item, text = W.game:artifact(artifact), T.skeleton_artifacts
-    local quality = if item then item.quality else 0
+    local quality: C.Quality = if item then item.quality else 0
     local twice, around = quality == 2 or quality == 3, quality == 3
     local list = text.powers()
     if twice then list ..= " " .. text.twice() end

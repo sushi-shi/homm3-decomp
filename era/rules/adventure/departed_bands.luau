@@ -8,7 +8,7 @@ local W = require("../api/world")
 
 local place = State.hero("departed_bands.place")
 -- The creature, counted from 1, and how many the map shows.
-local kind = State.hero("departed_bands.kind")
+local kind = State.hero("departed_bands.kind") :: State.Saved<W.Hero, C.Saved>
 local size = State.hero("departed_bands.size")
 local shown = 4000
 

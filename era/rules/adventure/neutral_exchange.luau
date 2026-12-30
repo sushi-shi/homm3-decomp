@@ -13,8 +13,8 @@ local function rate(output: number, input: number): number
 end
 
 local unit = C.creature
-type Exchange = {read product: number, read prices: {[number]: number?}}
-local exchanges: {[number]: Exchange?} = {
+type Exchange = {read product: C.Creature, read prices: {[C.Creature]: number?}}
+local exchanges: {[C.Dwelling]: Exchange?} = {
     [73] = {product = unit.halfling, prices = {[unit.peasant] = rate(15, 25)}},
     [78] = {product = unit.rogue, prices = {[unit.peasant] = rate(5, 25), [unit.halfling] = rate(5, 15)}},
     [77] = {product = unit.nomad, prices = {[unit.rogue] = rate(4, 8), [unit.boar] = rate(6, 8)}},
@@ -27,7 +27,7 @@ local exchanges: {[number]: Exchange?} = {
     }},
 }
 
-local function troops(unit: number, count: number): string
+local function troops(unit: C.Creature, count: number): string
     return tostring(count) .. " " .. G.name(if count == 1 then "unit" else "units", unit)
 end
 

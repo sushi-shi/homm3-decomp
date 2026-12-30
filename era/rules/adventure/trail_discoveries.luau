@@ -8,9 +8,16 @@ local words = T.trail_finds
 local gold, ore, wood = C.resource.gold, C.resource.ore, C.resource.wood
 local unit, picture = C.creature, C.picture
 
+-- What a hero can find. Only a person meets the troops of a patrol or a camp.
+export type Discovery = number
+local discovery = table.freeze({
+    nothing = 0, magicSpring = 1, buriedPurse = 2, smallCart = 3, largeCart = 4, recruits = 5, goodNews = 6,
+    clover = 7, fieldManual = 8, shortcut = 9, lookout = 10, patrol = 11, camp = 12,
+})
+
 -- Preserve the usual 1200, 800 and 600 sided dice. A custom rate can
 -- require a separate roll to keep all twelve finds equally likely.
-local function draw(chance: number): number
+local function draw(chance: number): Discovery
     if chance == 0 then return 0 end
     if chance >= 4 and 120000 % chance == 0 then
         return G.roll(1, 120000 // chance)
@@ -19,7 +26,7 @@ local function draw(chance: number): number
     return G.roll(1, 12)
 end
 
-local function excluded(id: number): boolean
+local function excluded(id: C.Creature): boolean
     return (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
         or (unit.catapult <= id and id <= unit.arrowTower)
         or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
@@ -45,8 +52,8 @@ local function stray(): W.Creature?
     return if #candidates == 0 then nil else candidates[1 + G.roll(0, #candidates - 1)]
 end
 
--- Finds 5, 11 and 12. The computer's scouts only bring recruits.
-local function meet(hero: W.Hero, human: boolean, scouts: number, n: number)
+-- Recruits, a patrol or a camp. The computer's scouts only bring recruits.
+local function meet(hero: W.Hero, human: boolean, scouts: number, n: Discovery)
     local found = stray()
     if not found then return end
     local count = if n == 5 then found.growth elseif n == 11 then found.bandLow else found.bandHigh
@@ -74,7 +81,7 @@ local function find(e: E.Stepping, _: E.SteppingResult)
     local hero, here = e.hero, e.here
     if not hero or not here then return end
     local owner = hero.owner
-    local rank = hero:skill(C.skill.scouting)
+    local rank: C.Mastery = hero:skill(C.skill.scouting)
     if not owner or here.terrain == C.terrain.water or not here.open or rank <= 0 then return end
     local human = owner.human
     local n = draw(G.measure("chance", 0, {rank = math.min(rank, 3)}))

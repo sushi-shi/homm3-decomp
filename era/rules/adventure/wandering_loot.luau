@@ -56,11 +56,11 @@ end
 -- The artifacts that wait for a hero with room, first the oldest, each
 -- counted from 1.
 local waiting = State.player("monster_artifacts.waiting")
-local function held(place: number): State.Saved<W.Player>
+local function held(place: number): State.Saved<W.Player, C.Saved>
     return State.player("monster_artifacts.held" .. tostring(place))
 end
 -- What the band of the running visit carries, counted from 1, and where.
-local prize = State.hero("monster_artifacts.prize")
+local prize = State.hero("monster_artifacts.prize") :: State.Saved<W.Hero, C.Saved>
 local place = State.hero("monster_artifacts.place")
 
 -- Before a visit the player's reserve gives one artifact to a hero with room.
