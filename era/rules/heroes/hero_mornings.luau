@@ -21,7 +21,7 @@ local function followers(e: E.TurnStarted, _: E.TurnStartedResult)
     for _, hero in ipairs(player.allHeroes) do
         local rate = 2 * Gifts.rank(hero, skill.leadership)
         if rate == 0 then continue end
-        local army, kinds = hero.army, {} :: {number}
+        local army, kinds = hero.army, {} :: {C.Creature}
         for _, troop in ipairs(army.troops) do
             if not table.find(kinds, troop.creature) then table.insert(kinds, troop.creature) end
         end
@@ -76,7 +76,7 @@ end
 local pieces = {
     item.centaursAxe, item.shieldOfTheDwarvenLords, item.breastplateOfPetrifiedWood, item.helmOfTheAlabasterUnicorn,
 }
-type Company = {read creature: number, read count: number}
+type Company = {read creature: C.Creature, read count: number}
 local company: {Company} = {
     {creature = unit.eliteCentaur, count = 8}, {creature = unit.battleDwarf, count = 4},
     {creature = unit.briarTreefolk, count = 2}, {creature = unit.warUnicorn, count = 1},

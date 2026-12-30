@@ -22,10 +22,10 @@ local function replenish(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local mysticism = C.skill.mysticism
-local guildLevels = table.freeze({4, 5, 5, 5, 5, 5, 3, 3, 5})
+local guildLevels: {C.Amount} = table.freeze({4, 5, 5, 5, 5, 5, 3, 3, 5})
 local tower = 2
 
-local function skillPicture(rank: number): number
+local function skillPicture(rank: C.Mastery): number
     return 3 * mysticism + 2 + rank
 end
 
@@ -50,10 +50,10 @@ end
 -- own guild that are still to come.
 local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
     local town, player, ui = e.town, e.player, W.ui
-    if not town or town.owner ~= player or e.slot > 4 then return end
+    if not town or town.owner ~= player or e.slot :: C.Building > 4 then return end
     local hero = town.visitor or town.garrison
     if not hero or hero.owner ~= player then return end
-    local built = 0
+    local built: C.Amount = 0
     while built < 5 and town:has(built) do built += 1 end
     local rank, limit = hero:skill(mysticism), guildLevels[town.faction + 1]
     if not limit or rank < 2 or built < 1 or built >= limit then return end

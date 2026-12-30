@@ -16,7 +16,8 @@ end
 
 -- What one copy gives.
 type Use = {read gain: "mana" | "experience" | "movement", read amount: number, read days: number}
-local function exchange(id: number, quality: number, level: number, learning: number, rate: number, room: number): Use?
+local function exchange(id: C.Item, quality: C.Quality, level: number, learning: C.Mastery, rate: number,
+    room: number): Use?
     if id == item.spellScroll then
         local mana = if level > 0 then math.min(room, scrollMana(level, rate)) else 0
         return if mana > 0 then {gain = "mana", amount = mana, days = 0} else nil

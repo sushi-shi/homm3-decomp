@@ -8,7 +8,7 @@ local W = require("../api/world")
 
 -- Heroes cast helpful spells by kind. A creature helps its own side, also
 -- by raising the dead on a hex.
-local function helps(e: E.Ordering, side: number): boolean
+local function helps(e: E.Ordering, side: C.Side): boolean
     if e.order == "spell" then
         local spell = W.game:spell(e.spell)
         return spell ~= nil and spell.helpful

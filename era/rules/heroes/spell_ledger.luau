@@ -6,11 +6,11 @@ local W = require("../api/world")
 local spell = require("./hero_spells").id
 
 type SpellRow = {
-    level: number, schools: number, power: number,
+    level: number, schools: C.School, power: number,
     effect: {number}?, probability: {number}, value: {number},
 }
 
-local function row(level: number, schools: number, power: number,
+local function row(level: number, schools: C.School, power: number,
     effect: {number}?, probability: {number}, value: {number}): SpellRow
     return {
         level = level, schools = schools, power = power,
@@ -130,7 +130,7 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
         one.schools = rule.schools
         one.force = rule.power
         local fixed = rule.effect
-        for rank = 0, 3 do
+        for rank: C.Mastery = 0, 3 do
             local free = id > spell.summonAirElemental or id == spell.titansLightningBolt
             one:setMana(rank, if free then 0
                 else G.measure("cost", one:mana(rank), {rank = rank, level = rule.level, low = 1, high = 1000}))
@@ -143,7 +143,7 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- Attack, Defense, Power and Knowledge by hero.
-local presets: {[number]: {number}} = table.freeze({
+local presets: {[C.Hero]: {number}} = table.freeze({
     [11] = {0, 0, 2, 3},
     [14] = {0, 0, 1, 4},
     [24] = {0, 0, 2, 3},

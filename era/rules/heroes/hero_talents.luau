@@ -61,7 +61,7 @@ local function troopRules(): boolean
     return G.enabled("creature_specialists") or G.enabled("advanced_classes")
 end
 
-local function gainsHealth(id: number): boolean
+local function gainsHealth(id: C.Creature): boolean
     return id ~= unit.skeleton and id ~= unit.vampire
 end
 

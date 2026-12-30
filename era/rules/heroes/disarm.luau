@@ -17,8 +17,8 @@ for place = 1, 7 do stripped[place] = State.hero("disarm.place." .. tostring(pla
 
 -- The basic form of an upgrade, if it is cheaper. When several creatures
 -- have the same upgrade, the first one counts.
-local function basics(): {[number]: W.Creature}
-    local found: {[number]: W.Creature} = {}
+local function basics(): {[C.Creature]: W.Creature}
+    local found: {[C.Creature]: W.Creature} = {}
     for id = 0, C.creature.dracolich do
         local base = W.game:creature(id)
         local up = base and base.upgrade
@@ -29,7 +29,7 @@ local function basics(): {[number]: W.Creature}
     return found
 end
 
-type Downgrade = {troop: W.Troop, base: number, high: number, low: number}
+type Downgrade = {troop: W.Troop, base: C.Creature, high: number, low: number}
 
 local function strip(e: E.HeroFights, _: E.HeroFightsResult)
     local hero, band = e.hero, e.object

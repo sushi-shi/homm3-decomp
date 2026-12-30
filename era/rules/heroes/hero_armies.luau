@@ -12,13 +12,13 @@ local specialty = table.freeze({secondary = 0, troops = 1, spell = 3, fixedTroop
 -- drawn again.
 local returned = State.hero("balanced_army.returned")
 
-type Machine = {read item: number, read skill: number, read price: number}
+type Machine = {read item: C.Item, read skill: C.Skill, read price: number}
 local machines: {Machine} = {
     {item = item.ballista, skill = skill.battlefieldBallistics, price = 1500},
     {item = item.ammoCart, skill = skill.siegeBallistics, price = 500},
     {item = item.firstAidTent, skill = skill.firstAid, price = 750},
 }
-local machineUnit = {C.creature.ballista, C.creature.ammoCart, C.creature.firstAidTent}
+local machineUnit: {C.Creature} = {C.creature.ballista, C.creature.ammoCart, C.creature.firstAidTent}
 
 local function deserves(hero: W.Hero, i: number): boolean
     local machine, kind, subject = machines[i], hero.specialty, hero.specialtySubject

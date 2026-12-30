@@ -16,17 +16,28 @@ local Career = require("./class_career")
 local ui = W.ui
 local words = T.advanced_classes.adventure
 local fee, places = 1000, 10
+
+-- The window in ss_popup.txt and its items. The ten skills have an icon and a
+-- name each, and the mark is one picture behind either of them.
+export type Window = number
+local window = table.freeze({market = 233})
+export type Control = number
+local control = table.freeze({
+    shaman = 1, speech = 2, acceptText = 3, stopText = 4, iconMark = 5, nameMark = 6, acceptBox = 9,
+    firstIcon = 10, lastIcon = 19, firstName = 20, lastName = 29, stopBox = 39, stop = 30721, accept = 30722,
+})
+
 local onwards, stop, done = "Continue", "Stop", "Done"
 
 -- What the shaman says and the word on the button. With `more` another blow
 -- can follow, and `over` ends the visit.
 type Answer = {text: string, accept: string, more: boolean, over: boolean}
 
-local function try(hero: W.Hero, skill: number, blow: boolean): Answer
+local function try(hero: W.Hero, skill: C.Skill, blow: boolean): Answer
     local function answer(text: string, accept: string, more: boolean, over: boolean): Answer
         return {text = text, accept = accept, more = more, over = over}
     end
-    local owner, rank, name = hero.owner, hero:rank(skill), A.lessonName(skill)
+    local owner, rank: C.Mastery, name = hero.owner, hero:rank(skill), A.lessonName(skill)
     if rank == 0 then return answer(words.marketForgotten({skill = name}), done, false, true) end
     local offer = {rank = A.rankName[rank], skill = name, gold = fee}
     if not owner or owner:resource(C.resource.gold) < fee then
@@ -54,18 +65,19 @@ end
 --    |  [o] name  [o] name  |    5 and 6 the mark behind a picture and its name
 --    |    [OK]     [Stop]   |
 --    +----------------------+
-local function counter(w: W.Window, hero: W.Hero, known: {number}): boolean
+local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
     local hit, leave = w:part(30722), w:part(30721)
-    local marks, names, icons = {5, 6}, 19, 9
-    local function write(number: number, text: string)
+    -- A place counts from 1, so `names` and `icons` are one less than the first.
+    local marks: {Control}, names, icons = {5, 6}, 19, 9
+    local function write(number: Control, text: string)
         local item = w:part(number)
         if item then item.text = text end
     end
-    local function reveal(number: number, on: boolean)
+    local function reveal(number: Control, on: boolean)
         local item = w:part(number)
         if item then item.visible = on end
     end
-    local function move(number: number, x: number, y: number)
+    local function move(number: Control, x: number, y: number)
         local item = w:part(number)
         if item then item.x, item.y = x, y end
     end
@@ -95,7 +107,7 @@ local function counter(w: W.Window, hero: W.Hero, known: {number}): boolean
     write(3, onwards)
     write(4, stop)
 
-    local skill: number? = nil
+    local skill: C.Skill? = nil
     local looked, over, chosen = false, false, false
     while true do
         local item = w:wait()
@@ -143,8 +155,8 @@ end
 
 -- The same with the dialogs of the game, for a hero with many skills or
 -- without the files of the mod.
-local function plain(hero: W.Hero, known: {number}): boolean
-    local skill: number? = nil
+local function plain(hero: W.Hero, known: {C.Skill}): boolean
+    local skill: C.Skill? = nil
     local first = 1
     while not skill do
         local rows: {string} = {}

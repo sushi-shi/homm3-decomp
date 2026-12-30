@@ -117,7 +117,7 @@ end
 -- The damage of a Magic Arrow that takes all spell points of the hero of a side.
 local charge = State.side("mana_arrow.charge")
 
-local function usualArrow(hero: W.Hero, power: number, rank: number): number
+local function usualArrow(hero: W.Hero, power: number, rank: C.Mastery): number
     local arrow = assert(W.game:spell(spell.magicBolt))
     local usual = power * arrow.force + arrow:effect(rank)
     if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicBolt then usual += usual // 2 end

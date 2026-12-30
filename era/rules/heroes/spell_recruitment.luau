@@ -27,9 +27,9 @@ local function week(): number
     return (W.game.day - 1) // 7 + 1
 end
 
-type Allies = {read unit: number, read count: number, read cost: number, read fits: boolean}
+type Allies = {read unit: C.Creature, read count: number, read cost: number, read fits: boolean}
 
-local function allies(hero: W.Hero, id: number): Allies?
+local function allies(hero: W.Hero, id: C.Spell): Allies?
     local found = hero:summons(id)
     if #found < 2 then return nil end
     local unit = found[1]

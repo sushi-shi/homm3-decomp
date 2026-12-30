@@ -23,7 +23,7 @@ end
 
 -- The guild floors of the town where the hero is, and its Library, its Academy
 -- of Battle Scholars or its Magic University.
-local schools: {[number]: number} = {
+local schools: {[C.Faction]: C.Building} = {
     [faction.tower] = building.extra1, [faction.dungeon] = building.extra2, [faction.conflux] = building.extra0,
 }
 local function schoolsAt(hero: W.Hero, towns: {W.Town}): number
