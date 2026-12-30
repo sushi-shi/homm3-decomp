@@ -138,10 +138,10 @@
       "slow": "Slow"
     },
     "events": {
-      "Coffers": "treasure_coffers.enable",
-      "ChestFill": "treasure_coffers.fill",
-      "AdventureUse": "treasure_coffers.treasure",
-      "ChestCurse": "treasure_coffers.curse"
+      "MapPrepared": {"rule": "treasure_coffers.begin", "priority": 6935},
+      "Visiting": "treasure_coffers.visit",
+      "BattleSetup": {"rule": "treasure_coffers.curse", "priority": -1000},
+      "HeroFought": "treasure_coffers.recover"
     },
     "attributes": ["chance", "reward", "limit"],
     "bindings": [
@@ -163,9 +163,8 @@
       "gainMana": "You find {gold:int} gold and gain {mana:int} spell points."
     },
     "events": {
-      "Coffers": "deed_coffers.enable",
-      "ChestFill": "deed_coffers.fill",
-      "AdventureUse": "deed_coffers.documents"
+      "MapPrepared": {"rule": "deed_coffers.begin", "priority": 6934},
+      "Visiting": "deed_coffers.visit"
     },
     "attributes": ["chance", "reward", "power"],
     "bindings": [

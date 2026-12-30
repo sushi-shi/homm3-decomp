@@ -14,14 +14,6 @@ local function offer(r: E.AdventureUseResult, mode: "give" | "confirm" | "choose
     return r.options[0].change
 end
 
--- Either choice consumes the same cache. Leaving the dialog consumes neither.
-local function prizes(r: E.AdventureUseResult, preferred: number)
-    offer(r, "choose").mark = "cache"
-    r.options[1].id = 2
-    r.options[1].change.mark = "cache"
-    r.pick = preferred
-end
-
 local function troops(unit: number, count: number): string
     return tostring(count) .. " " .. G.name(if count == 1 then "unit" else "units", unit)
 end

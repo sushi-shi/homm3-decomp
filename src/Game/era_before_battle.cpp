@@ -609,8 +609,6 @@ BattlePreparation::BattlePreparation(const hero* left, int defender, MonsterEnco
       m_attacker(left ? int(left->playerOwner) : NO_PLAYER), m_defender(defender),
       m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(1)
 {
-    memset(m_blessing, 0, sizeof m_blessing);
-    m_blessing[0].id = m_blessing[1].id = -1;
     memset(m_reserve, 0, sizeof m_reserve);
     m_reserve[0].id = m_reserve[1].id = -1;
     memset(m_loan, 0, sizeof m_loan);
@@ -857,13 +855,6 @@ void BattlePreparation::effects(const hero* left, const hero* right)
 {
     if (!handles(onBattlePrepare))
         return;
-    for (int side = 0; side < 2; ++side) {
-        const hero* h = side ? right : left;
-        if (h && unsigned(h->id) < kNumHeroes && unsigned(h->playerOwner) < kNumPlayers) {
-            m_blessing[side].id = h->id;
-            m_blessing[side].owner = h->playerOwner;
-        }
-    }
     phase(PrepareStageEffects, left, right, NULL, NULL);
 }
 
@@ -872,7 +863,6 @@ void BattlePreparation::restore()
     if (!m_map.sameMap())
         return;
     for (int side = 0; side < 2; ++side) {
-        restoreBlessing(side);
         Loan& loan = m_loan[side];
         if (loan.id < 0)
             continue;

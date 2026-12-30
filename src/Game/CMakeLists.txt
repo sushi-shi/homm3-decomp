@@ -143,7 +143,6 @@ set(era_sources
   era_charm.cpp
   era_commanders.cpp
   era_actions.cpp
-  era_chests.cpp
   era_calendar.cpp
   era_roamers.cpp
   era_landmarks.cpp

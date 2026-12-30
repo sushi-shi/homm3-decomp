@@ -743,7 +743,6 @@ static void beginMap()
     // passes over treasures and scrolls.
     scatterSites();
     rules.before(6940);
-    seedChests();
     rules.before(6900);
     if (hasCareers())
         for (int c=0; c<kNumHeroes; ++c) {

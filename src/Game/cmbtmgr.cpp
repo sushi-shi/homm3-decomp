@@ -31,7 +31,6 @@
 #include "era_battle_hooks.h"
 #include "era_battle_bars.h"
 #include "era_skills.h"
-#include "era_landmarks.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_ranks.h"
@@ -1129,8 +1128,6 @@ void combatManager::LoadArmies(bool is_surrounded)
         Era::pitchTents(*this);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
-    // OnSetupBattlefield_Quit.
-    Era::applyChestCurses(*this);
 }
 
 // The army's handles release their own resources. Only the sound needs

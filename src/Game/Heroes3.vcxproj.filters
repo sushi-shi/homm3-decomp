@@ -228,9 +228,6 @@
     <ClCompile Include="era_charm.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_chests.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_choice.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

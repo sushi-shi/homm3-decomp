@@ -70,11 +70,6 @@ class BattlePreparation {
     struct Loan {
         int id, owner, stats[4], mana;
     } m_loan[2];
-    struct Blessing {
-        int id, owner;
-        bool restored;
-    } m_blessing[2];
-    void restoreBlessing(int side);
     struct Reserve {
         int id, owner, type[7], count[7];
     } m_reserve[2];

@@ -1,121 +1,169 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
-local C = require("../api/catalog")
-local Site = require("./site_codes")
-local A = require("./site_offers")
+local State = require("../api/state")
 local W = require("../api/world")
+local chest = require("./new_chests")
 local journal = require("./cave_journal")
+local words = require("../api/text").deed_chests
 
 local deed, tomes, scroll = 1, 2, 3
+local variant = 5
+local gold, picture, skill = C.resource.gold, C.picture, C.skill
 
-local function enable(_e: E.Coffers, r: E.CoffersResult)
-    r.scrolls = true
+-- What lies in the chest, 0 for nothing, and the square of the mine that a
+-- deed names, counted from 1. One number decides about the tomes and the
+-- level of the scroll. A spell waits for each level, 0 for none.
+local kind = State.object("deed_chests.kind")
+local claim = State.object("deed_chests.mine")
+local seed = State.object("deed_chests.seed")
+local coins = State.object("deed_chests.gold")
+local spells: {State.Saved<W.Object>} = {}
+for level = 1, 5 do spells[level] = State.object("deed_chests.spell" .. tostring(level)) end
+
+-- Nobody owns the mine and nobody holds it.
+local function vacant(mine: W.Object): boolean
+    local guards = mine.guards
+    return mine.owner == nil and mine.resource >= 0 and (not guards or #guards.troops == 0)
 end
 
-local function fill(e: E.ChestFill, r: E.ChestFillResult)
-    if e.subtype ~= 5 then return end
-    local seed = r.rolls
-    local claim = G.measure("chance", 0)
-    local books = claim + (10000 - claim) // 2
-    local roll = A.percentile(claim, books)
-    seed[0] = if roll <= claim and e.mines > 0 then deed elseif roll <= books then tomes else scroll
-    if seed[0] == deed then seed[7] = G.roll(1, e.mines) end
-
-    -- The same seed determines the pair of books and any scroll tier bonus.
-    seed[1] = G.roll(1, 65535)
-    for tier = 1, 5 do
-        local spells: {number} = {}
-        for id = 0, #e.level - 1 do
-            if id ~= 57 and e.level[id] == tier then table.insert(spells, id) end
+local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
+    local mines: {W.Object} = {}
+    for _, mine in ipairs(W.game:objects(C.object.mine)) do
+        if vacant(mine) then table.insert(mines, mine) end
+    end
+    local shelf: {{number}} = {{}, {}, {}, {}, {}}
+    for id = 0, 69 do
+        local spell = W.game:spell(id)
+        if spell and spell.sold and id ~= C.spell.titanBolt and shelf[spell.level] then
+            table.insert(shelf[spell.level], id)
         end
-        seed[1 + tier] = if #spells > 0 then spells[1 + G.roll(0, #spells - 1)] else -1
     end
-    -- A wealthy visitor can double the stored reward.
-    seed[8] = G.measure("reward", 100 * G.roll(0, 6), {high = 2147483647 // 2})
+    for _, place in ipairs(chest.all(variant)) do
+        local chance = G.measure("chance", 0)
+        local books = chance + (10000 - chance) // 2
+        local roll = G.roll(1, 10000)
+        local content = if roll <= chance and #mines > 0 then deed elseif roll <= books then tomes else scroll
+        kind:set(place, content)
+        if content == deed then claim:set(place, mines[G.roll(1, #mines)].id + 1) end
+        seed:set(place, G.roll(1, 65535))
+        for level, list in ipairs(shelf) do
+            if #list > 0 then spells[level]:set(place, list[G.roll(1, #list)]) end
+        end
+        -- A master of Wealth doubles this.
+        coins:set(place, G.measure("reward", 100 * G.roll(0, 6), {high = 2147483647 // 2}))
+    end
 end
 
-local function study(cache: E.AdventureCache, r: E.AdventureUseResult, index: number, skill: number): string
-    local option = r.options[index]
-    local rank, name = cache.mastery[skill], cache.skillNames[skill]
-    local text = T.deed_chests
-    option.change.prize = "skill"
-    option.change.prizeId = skill
-    option.after = text.studied({skill = name})
-    A.picture(r.pictures[index], A.skill, 3 * skill + 3 + rank)
-    return if rank == 1 then text.advanced({skill = name}) else text.expert({skill = name})
+-- A deed is good for its own mine alone. If that has changed hands, or would
+-- be the last that the player lacks, the chest holds something else.
+local function estate(owner: W.Player, id: number): W.Object?
+    local found: W.Object? = nil
+    local others = 0
+    for _, mine in ipairs(W.game:objects(C.object.mine)) do
+        local lord = mine.owner
+        if mine.resource >= 0 and not (lord and lord.color == owner.color) then others += 1 end
+        if mine.id == id and vacant(mine) then found = mine end
+    end
+    return if others >= 2 then found else nil
 end
 
-local function offerTomes(cache: E.AdventureCache, r: E.AdventureUseResult): boolean
-    local skills: {number} = {}
-    for id = 0, #cache.mastery - 1 do
-        local rank = cache.mastery[id]
-        if rank < 1 or rank >= 3 then continue end
-        local machine = id == C.skill.artillery or id == C.skill.firstAid or id == C.skill.ballistics
-        if machine and cache.warfare ~= 0 and id ~= cache.warfare then continue end
-        table.insert(skills, id)
+-- The skills that a tome could raise. War machine skills that share a place
+-- take turns.
+local function subjects(hero: W.Hero): {number}
+    local list: {number} = {}
+    for _, id in ipairs(hero.skillOrder) do
+        local rank = hero:skill(id)
+        if rank >= 1 and rank < 3 then table.insert(list, id) end
     end
+    table.sort(list)
+    return list
+end
+
+-- Nothing if there are no two skills to choose from, else whether the chest
+-- is open now.
+local function study(hero: W.Hero, human: boolean, number: number): boolean?
+    local skills = subjects(hero)
     local count = #skills
-    if count < 2 then return false end
-    -- Select distinct skills without consuming another map draw.
-    local seed = cache.rolls[1]
-    local first = seed % count
-    local second = (first + 1 + (seed // count) % (count - 1)) % count
-    local a, b = skills[1 + first], skills[1 + second]
-    A.prizes(r, if cache.mastery[b] > cache.mastery[a] then 2 else 1)
-    local left = study(cache, r, 0, a)
-    local right = study(cache, r, 1, b)
-    r.text = T.deed_chests.chooseTome({first = left, second = right})
+    if count < 2 then return nil end
+    local first = number % count
+    local second = (first + 1 + (number // count) % (count - 1)) % count
+    local pair = {skills[1 + first], skills[1 + second]}
+    local choice: number? = if hero:skill(pair[2]) > hero:skill(pair[1]) then 2 else 1
+    if human then
+        local lines: {string} = {}
+        local pictures: {number} = {}
+        for i, id in ipairs(pair) do
+            local rank, name = hero:skill(id), G.name("skill", id)
+            lines[i] = if rank == 1 then words.advanced({skill = name}) else words.expert({skill = name})
+            table.insert(pictures, picture.skill)
+            table.insert(pictures, 3 * id + 3 + rank)
+        end
+        choice = W.ui:choose(words.chooseTome({first = lines[1], second = lines[2]}), pictures, true)
+    end
+    if not choice then return false end
+    local id = pair[choice]
+    hero:setSkill(id, hero:skill(id) + 1)
+    if human then W.ui:message(words.studied({skill = G.name("skill", id)})) end
     return true
 end
 
-local function documents(e: E.AdventureUse, r: E.AdventureUseResult)
-    local visit, cache = e.offer.visit, e.cache
-    if visit.object ~= Site.chest or visit.subtype ~= 5 then return end
-    local seed = cache.rolls
-    if seed[0] == 0 then
-        r.mode = "refuse"
-        return
-    end
-    if seed[0] == deed and cache.mine >= 0 then
-        local change = A.offer(r, "give")
-        change.mark = "cache"
-        change.prize = "mine"
-        change.prizeId = cache.mine
-        A.picture(r.pictures[0], cache.mineKind, cache.mineIncome)
-        r.text = T.deed_chests.claim({mine = cache.mineName})
-        return
-    end
-    if seed[0] ~= scroll and offerTomes(cache, r) then return end
-
-    local chance = 1 + seed[1] % 10 + visit.level % 5
+local function read(hero: W.Hero, owner: W.Player, human: boolean, place: W.Object): boolean
+    local number = seed:get(place)
+    local chance = 1 + number % 10 + hero.level % 5
     local bonus = if chance >= 14 then 2 elseif chance >= 10 then 1 else 0
-    local tier = math.clamp(visit.level // 10 + 1 + bonus, 1, 5)
-    local gold = seed[8] * (if journal.mastered(W.game:hero(visit.hero), journal.wealth) then 2 else 1)
+    local tier = math.clamp(hero.level // 10 + 1 + bonus, 1, 5)
+    local amount = coins:get(place) * (if journal.mastered(hero, journal.wealth) then 2 else 1)
     local mana = G.measure("power", 0, {level = tier, high = 32767})
-    -- The mana alternative keeps the full tier even if no scroll qualifies.
+    -- The spell points are those of the full tier even if no scroll of it is there.
     local rank = tier
-    while rank > 0 and (seed[1 + rank] < 0 or cache.spellNames[rank - 1] == "") do rank -= 1 end
-    local first = A.offer(r, "give")
-    first.mark = "cache"
-    first.payment.change[C.resource.gold] = gold
-    A.picture(r.pictures[1], A.mana, mana)
-    if rank == 0 or cache.available < 1 then
-        first.mana = mana
-        A.picture(r.pictures[0], C.resource.gold, gold)
-        r.text = T.deed_chests.gainMana({gold = gold, mana = mana})
-        return
+    local found: W.Spell? = nil
+    while rank > 0 and not found do
+        local id = spells[rank]:get(place)
+        local spell = if id > 0 then W.game:spell(id) else nil
+        if spell and spell.sold then found = spell else rank -= 1 end
     end
-
-    A.prizes(r, 1)
-    first.prize = "scroll"
-    first.prizeId = seed[1 + rank]
-    local second = r.options[1].change
-    second.payment.change[C.resource.gold] = gold
-    second.mana = mana
-    A.picture(r.pictures[0], A.spell, first.prizeId)
-    r.text = T.deed_chests.chooseScroll({gold = gold, spell = cache.spellNames[rank - 1], mana = mana})
+    if not found or hero.packRoom < 1 then
+        if human then
+            W.ui:message(words.gainMana({gold = amount, mana = mana}), {gold, amount, picture.mana, mana})
+        end
+        journal.pay(owner, gold, amount)
+        hero.mana = math.min(32767, hero.mana + mana)
+        return true
+    end
+    local choice: number? = 1
+    if human then
+        choice = W.ui:choose(words.chooseScroll({gold = amount, spell = found.name, mana = mana}),
+            {picture.spell, found.id, picture.mana, mana}, true)
+    end
+    if not choice then return false end
+    journal.pay(owner, gold, amount)
+    if choice == 1 then hero:giveScroll(found.id) else hero.mana = math.min(32767, hero.mana + mana) end
+    return true
 end
 
-return table.freeze({ enable = enable, fill = fill, documents = documents })
+local function visit(e: E.Visiting, r: E.VisitingResult)
+    local hero, place, owner = chest.visitor(e, variant)
+    if not hero or not place or not owner then return end
+    r.handled = true
+    local content = kind:get(place)
+    if content == 0 then return end
+    local open: boolean? = nil
+    local mine = if content == deed then estate(owner, claim:get(place) - 1) else nil
+    if mine then
+        if e.human then W.ui:message(words.claim({mine = mine.name}), {mine.resource, mine.yield}) end
+        mine:claim(owner)
+        if e.human then W.ui:look(mine.square, 1000) end
+        open = true
+    elseif content ~= scroll then
+        open = study(hero, e.human, seed:get(place))
+    end
+    if open == nil then open = read(hero, owner, e.human, place) end
+    if open then
+        kind:set(place, 0)
+        chest.empty(place, e.human)
+    end
+end
+
+return table.freeze({begin = begin, visit = visit})

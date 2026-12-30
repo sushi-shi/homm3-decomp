@@ -4,7 +4,6 @@
 #include "fixed_ints.h"
 
 class hero;
-class combatManager;
 class NewmapCell;
 class NewfullMap;
 
@@ -18,9 +17,7 @@ extern i32 g_mapInMemory;
 i32 mithrilWorth(const NewmapCell* cell, const double* weights, i32 fight);
 int takeMithril(hero* who, NewmapCell* cell);
 void readLandmarks(NewfullMap& map);
-void seedChests();
 void joinArmy(hero* who, int type, int count, bool human);
-void applyChestCurses(combatManager& battle);
 int innateSkill(const hero* who, int skill);
 }
 #endif

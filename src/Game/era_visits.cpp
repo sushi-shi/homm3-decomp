@@ -664,7 +664,6 @@ bool AdventureVisit::enter()
 bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offer, const int* memory,
                             const AdventureChange& change, const AdventureUse* use)
 {
-    const AdventureCache* cache = use ? &use->cache : NULL;
     PendingArmy troops;
     hero* h;
     NewmapCell* cell;
@@ -754,15 +753,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     }
     if (change.mark == VisitMarkUsed || (change.mark == VisitMarkToday && !read(ShrineDay,index)))
         ++rows;
-    if (change.mark == VisitMarkCache) {
-        if (!cache || !checkCache(*cache,visit,change,*h,rows)) {
-            rejectRequest(listener,"unavailable cache prize or changed stock");
-            return false;
-        }
-    } else if (change.prize != CacheNone || change.curses) {
-        rejectRequest(listener,"cache prize without a cache");
-        return false;
-    }
     const AdventureGoods* pickup = change.mark == VisitMarkPickup && use ? &use->goods : NULL;
     if (change.mark == VisitMarkPickup) {
         const bool chest = pickup && pickup->kind == GoodsChest && cell->type == TREASURE_CHEST &&
@@ -789,13 +779,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         if (shelf == 0)
             store(MarketSpell,first,offer.spells[1].id + 1);
         store(MarketSpell,first + 1,0);
-    }
-    if (change.mark == VisitMarkCache) {
-        consumeCache(p,m_id,change.curses);
-        // EraseObj records a 500-gold ordinary chest while the prize replaces the gold.
-        cell->treasure_info.is_artifact = 0;
-        cell->treasure_info.gold_amount = 1;
-        m_pickup = true;
     }
     if (pickup) {
         // A converted pile must expose the visible subtype of the award.
@@ -834,8 +817,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
             h->AdjustPrimarySkill(skill,change.primary[skill]);
     if (change.teach)
         h->AddSpell(offer.spells[shelf].id);
-    if (change.prize != CacheNone)
-        givePrize(*h,*cache,change);
     // A pickup waits for EraseAndFizzle. End notices precede level choices.
     if (change.experience && refresh(h,cell,false))
         h->GiveExperience(change.experience,!use || m_pickup ? DEFER_LEVEL_CHECK : CHECK_LEVEL_NOW,m_human);
@@ -955,11 +936,6 @@ bool AdventureVisit::offer(const Listener* again)
             continue;
         copyText(e.name,sizeof(e.name),h->name);
         snapshotHarvest(e.harvest,*cell,m_player);
-        if (m_kind == TREASURE_CHEST && (m_subtype == 1 || m_subtype == 5)) {
-            describeCache(e.cache,*h,*cell,p);
-            if (AdventureEventText)
-                copyText(e.cache.full,sizeof(e.cache.full),(*AdventureEventText)[ADV_EVENT_TEXT_BACKPACK_FULL]);
-        }
         if (m_human)
             describeText(e,*cell);
         if (!emitOne(listener,e,r) || r.mode == AdventurePass)
@@ -1017,7 +993,7 @@ bool AdventureVisit::offer(const Listener* again)
         if (!commit(listener,e.offer,e.memory,option.change,&e)) {
             // A displayed choice already claimed this visit. A stale
             // selection cannot prompt again or fall back to a free reward.
-            if (crop || option.proceed || option.change.mark == VisitMarkCache || option.change.mark == VisitMarkPickup ||
+            if (crop || option.proceed || option.change.mark == VisitMarkPickup ||
                 (m_human && r.mode != AdventureGive)) {
                 refuse();
                 return false;
@@ -1039,11 +1015,6 @@ bool AdventureVisit::offer(const Listener* again)
             else if (option.after[0]) {
                 const Picture& icon = option.receipt.kind < 0 ? r.pictures[chosen] : option.receipt;
                 NormalDialog(option.after,NORMAL_DIALOG_DEFAULT,DIALOG_CENTER,DIALOG_CENTER,icon.kind,icon.id);
-            }
-            if (option.change.prize == CacheMine && gpAdvManager && refresh(h,cell) &&
-                unsigned(e.cache.mine) < gpGame->minePool.size()) {
-                const mine& site = gpGame->minePool[e.cache.mine];
-                gpAdvManager->showPlace(type_point(site.mapX,site.mapY,site.mapZ),1000);
             }
         }
         if (option.again && refresh(h,cell)) {

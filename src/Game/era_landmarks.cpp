@@ -13,7 +13,6 @@
 #include "era_landmarks.h"
 #include "era_rule_sites.h"
 #include "era_visits.h"
-#include "era_before_battle.h"
 #include "era_sites.h"
 #include "era_creatures.h"
 #include "era_changes.h"
@@ -91,20 +90,6 @@ void readLandmarks(NewfullMap& map)
 int innateSkill(const hero* who, int skill)
 {
     return who->GetStoredPrimarySkill(skill) - equippedBonus(*who,skill);
-}
-
-// A battle ends what a cursed chest had in store for it.
-void BattlePreparation::restoreBlessing(int side)
-{
-    Blessing& d = m_blessing[side];
-    if (d.id < 0 || d.restored)
-        return;
-    d.restored = true;
-    hero* h = gpGame->GetHero(THeroID(d.id));
-    if (!h || h->id != d.id || (h->playerOwner >= 0 && h->playerOwner != d.owner))
-        return;
-    if (handles(onChestCurse))
-        store(ChestHex, d.id, 0);
 }
 
 // HE:C2 of the original. A stack that finds no room asks a human what to give

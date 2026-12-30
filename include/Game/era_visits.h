@@ -81,14 +81,6 @@ public:
     void finish();
 };
 
-// The cache owns its saved rolls. Only a selected, fully validated prize
-// can consume them. Complete removes the object before checking for levels.
-void describeCache(AdventureCache& cache, const hero& who, const NewmapCell& cell, const type_point& point);
-bool checkCache(const AdventureCache& cache, const Adventure& site, const AdventureChange& change,
-                const hero& who, int& rows);
-void consumeCache(const type_point& point, int id, int curses);
-void givePrize(hero& who, const AdventureCache& cache, const AdventureChange& change);
-
 // A quantity is in map units (500 per chest unit, 100 per gold pile).
 bool quoteAdventure(AdventureGoods& out, const hero& h, const NewmapCell& cell, const type_point& point,
                     bool human, int origin = 0, bool follow = false);

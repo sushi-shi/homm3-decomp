@@ -134,7 +134,6 @@
     <ClCompile Include="era_cells.cpp" />
     <ClCompile Include="era_changes.cpp" />
     <ClCompile Include="era_charm.cpp" />
-    <ClCompile Include="era_chests.cpp" />
     <ClCompile Include="era_choice.cpp" />
     <ClCompile Include="era_combat.cpp" />
     <ClCompile Include="era_commander_window.cpp" />

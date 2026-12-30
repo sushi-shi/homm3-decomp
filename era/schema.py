@@ -1138,14 +1138,7 @@ adventureOffer = record("AdventureOffer", visit=adventure, used=bool, book=bool,
                         seen=bool, known=bool, remaining=stat,
                         spells=Array(lesson,2), primary=Array(integer,4), experienceFactor=integer,
                         experienceIncrement=integer, experienceValue=integer, goldValue=integer)
-# Chest seeds belong to the map. Only an accepted cache award retires them.
-adventureCache = record("AdventureCache", available=integer, warfare=Range(0,27),
-                        mastery=Array(mastery,28), prices=Array(integer,7), upgrades=Array(creatureId,7),
-                        rolls=Array(integer,9), mine=integer, mineKind=integer, mineIncome=integer,
-                        mineName=Text(60), full=Text(256),
-                        spellNames=Array(Text(40),5), skillNames=Array(Text(40),28))
-cachePrize = Choice("none upgrade artifacts skill mine scroll")
-adventureMark = Choice("none seen used today cache pickup weekly")
+adventureMark = Choice("none seen used today pickup weekly")
 goodsKind = Choice("none chest pile fire bank")
 adventureGoods = record("AdventureGoods", kind=goodsKind, resource=Range(-1,7),
                         original=stock, quantity=stock, limit=stock, unit=integer,
@@ -1164,7 +1157,6 @@ adventureChange = record("AdventureChange", payment=resourceDelta, army=Array(vi
                          mark=adventureMark, primary=Array(Range(0,127),4),
                          promote=bool, forgetSkill=bool,
                          duration=Range(0,7), harvest=harvestChange,
-                         prize=cachePrize, prizeId=integer, curses=Range(0,15),
                          experience=stock, mana=Range(0,32767))
 adventureOption = record("AdventureOption", id=Range(0,255), change=adventureChange,
                          proceed=bool, again=bool, after=Text(400), denied=Text(256), receipt=picture)
@@ -1177,7 +1169,7 @@ event("AdventureEnter", dict(visit=adventure, memory=memoryCells,
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
            task=entryTask, ask=bool, declined=Text(300),
            player=memoryEdits, payment=resourceDelta, memory=memoryEdits), actions=True)
-event("AdventureUse", dict(offer=adventureOffer, cache=adventureCache, goods=adventureGoods,
+event("AdventureUse", dict(offer=adventureOffer, goods=adventureGoods,
                            harvest=harvestView,
                            memory=memoryCells, name=Text(32), title=Text(160),
                            messages=Array(Text(512),7), search=searchParty),
@@ -1225,17 +1217,6 @@ event("AdventureQuery", dict(offer=adventureOffer, purpose=queryPurpose, hint=Te
 battleEncounter = record("BattleEncounter", unit=creatureId, count=stock, human=bool,
                          counter=stock, roll=Range(0,9), seed=stock)
 
-
-
-
-
-
-event("Coffers", dict(subtype=integer), dict(traps=bool, scrolls=bool))
-# Every chest of the two new types gets its contents once, when the objects of
-# the map have been converted. level is 0 for a spell the map does not allow.
-event("ChestFill", dict(subtype=integer, mines=integer, level=Array(Range(0,5),70)),
-      dict(rolls=Array(integer,9), artifacts=bool))
-event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), duration=Range(0,255)))
 
 # System options precede supplies. Route selection follows reseeding.
 # The two effect stages describe one hero at a time, in side order.
@@ -1925,7 +1906,7 @@ def choice_prefixes():
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
                            ("VisitUnit", visitOperation),
-                           ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome), ("Cache", cachePrize),
+                           ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome),
                            ("VisitMark", adventureMark), ("Goods", goodsKind),
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
                            ("QueryPurpose", queryPurpose),
