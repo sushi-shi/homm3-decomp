@@ -198,6 +198,44 @@ inline i32 Within(i32 value, i32 size)
 {
     return value < 0 ? 0 : value >= size ? size - 1 : value;
 }
+
+// One more product of a sum. A sum kept in the processor's own registers
+// can carry more bits than a double, and a compiler may add in another
+// order: writing each product and each sum to memory forbids both, so
+// every compiler gets the same number.
+inline void AddProduct(volatile double& sum, i32 level, double weight)
+{
+    volatile double product = level * weight;
+    sum = sum + product;
+}
+
+// The middle level sharpened against its neighbours, k = 0.14:
+//
+//      0     -k      0
+//     -k   4k + 1   -k
+//      0     -k      0
+//
+// The HD mod adds the products row by row, from left to right, in doubles,
+// and then drops the fraction. Many of the results are whole numbers on
+// paper. Whether the sum ends just below one decides the level shown, and
+// with it the order of the sum.
+i32 SharpenedLevel(i32 up, i32 left, i32 middle, i32 right, i32 down, i32 most)
+{
+    const double NEIGHBOUR = -0.14;
+    const double MIDDLE = 1.56;
+    volatile double sum = 0.0;
+    AddProduct(sum, up, NEIGHBOUR);
+    AddProduct(sum, left, NEIGHBOUR);
+    AddProduct(sum, middle, MIDDLE);
+    AddProduct(sum, right, NEIGHBOUR);
+    AddProduct(sum, down, NEIGHBOUR);
+    const double total = sum;
+    if (total <= 0.0)
+        return 0;
+    if (total >= most)
+        return most;
+    return static_cast<i32>(total);
+}
 }
 
 void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
@@ -251,13 +289,10 @@ void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
             for (channel = 0; channel < 3; ++channel) {
                 const i32 shift = channel * 8;
                 const i32 drop = lacking[channel];
-                const i32 around = (Channel(current[x - 1], shift) >> drop)
-                    + (Channel(current[x + 1], shift) >> drop)
-                    + (Channel(above[x], shift) >> drop) + (Channel(below[x], shift) >> drop);
-                const i32 value = (Channel(current[x], shift) >> drop) * 156 - around * 14;
-                i32 level = value <= 0 ? 0 : value / 100;
-                if (level > (255 >> drop))
-                    level = 255 >> drop;
+                const i32 level = SharpenedLevel(
+                    Channel(above[x], shift) >> drop, Channel(current[x - 1], shift) >> drop,
+                    Channel(current[x], shift) >> drop, Channel(current[x + 1], shift) >> drop,
+                    Channel(below[x], shift) >> drop, 255 >> drop);
                 result |= static_cast<u32>(level << drop) << shift;
             }
             to[x] = result;

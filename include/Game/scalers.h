@@ -56,7 +56,8 @@ void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
 // place, weighed by the cubic B-spline of their distance across and down;
 // pixels beyond the edges repeat the edge. The soft result is sharpened
 // against its four neighbours, a + 0.14 (4 a - left - right - up - down)
-// rounded down, except the pixels along its own edges.
+// rounded down, except the pixels along its own edges. The sum is the HD
+// mod's to the last bit, so its pictures come out the same.
 //
 //     weight  1/6 .  2/3  . 1/6        distance  0    2/3
 //            .  '  |    |  '  .                  1    1/6
