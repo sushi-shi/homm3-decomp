@@ -215,7 +215,6 @@ void PressPlate(TWritingPlane& plane, i32 width, i32 height)
 {
     const u32 pressed = 155;
     const u32 line = 100;
-    const TPixel32 black = 0;
     i32 x;
     i32 y;
     for (y = 0; y < height; ++y) {
@@ -231,12 +230,12 @@ void PressPlate(TWritingPlane& plane, i32 width, i32 height)
         plane.Row(y)[width - 2] = Shade(plane.Row(y)[width - 2], line);
     }
     for (x = 0; x < width; ++x) {
-        plane.Row(0)[x] = black;
-        plane.Row(height - 1)[x] = black;
+        plane.Row(0)[x] = kBlackPixel;
+        plane.Row(height - 1)[x] = kBlackPixel;
     }
     for (y = 0; y < height; ++y) {
-        plane.Row(y)[0] = black;
-        plane.Row(y)[width - 1] = black;
+        plane.Row(y)[0] = kBlackPixel;
+        plane.Row(y)[width - 1] = kBlackPixel;
     }
 }
 
@@ -255,8 +254,8 @@ THDButton::THDButton(i32 x, i32 y, i32 width, i32 height, i32 id, const char* ca
              hotkey, widget::BUTTON),
       m_up(width, height), m_down(width, height)
 {
-    m_up.FillRect(0, 0, width, height, 0);
-    m_down.FillRect(0, 0, width, height, 0);
+    m_up.FillRect(0, 0, width, height, kBlackPixel);
+    m_down.FillRect(0, 0, width, height, kBlackPixel);
     Bitmap816* picture = ResourceManager::GetBitmap816(kPlatePicture);
     if (picture) {
         DrawPlate(*picture, m_up);

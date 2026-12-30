@@ -55,7 +55,7 @@ i32 heroWindowManager::Open(i32 newPriority)
     // Draw directly into the locked back buffer.
     screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
                             InitWin.GetPitch(), InitWin.GetMap());
-    screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, 0);
+    screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kBlackPixel);
 
     RECT tempRect;
     tempRect.left = 0;
@@ -595,7 +595,7 @@ void heroWindowManager::FadeScreen32(bool toBlack, bool expect_fadein)
         GameTime::DelayTil(next_fade_time);
     }
     if (toBlack) {
-        screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, 0);
+        screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kBlackPixel);
         BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
         if (!expect_fadein)
             return;
@@ -641,6 +641,8 @@ void heroWindowManager::FizzleForwardX(i32 startX, i32 startY, i32 width,
     Bitmap16Bit bmpFizzleTarget(width, height);
     bmpFizzleTarget.Grab(screenBitmap, startX, startY);
 
+    // Frame 0 is the old picture unchanged; the 32-bit cross-fade leaves
+    // it out.
     for (frame = TrueColorScreen() ? 1 : 0; frame < CROSS_FADE_FULL_WEIGHT; frame++) {
         u32 next_frame_time = GameTime::Get() + iFadeTime;
         if (TrueColorScreen()) {
@@ -936,7 +938,7 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
         GameTime::DelayTil(next_fade_time);
     }
 
-    screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, 0);
+    screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kBlackPixel);
     BlitToScreenWithPointer(0, 0, gScreen.width,
                             gScreen.height);
     if (expect_fadein) {

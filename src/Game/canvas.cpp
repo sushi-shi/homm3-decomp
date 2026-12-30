@@ -358,7 +358,7 @@ void TPressedArea::Press(i32 x, i32 y, i32 width, i32 height)
     m_y = y;
 
     Bitmap16Bit pressed(width, height);
-    pressed.FillRect(0, 0, width, height, 0);
+    pressed.FillRect(0, 0, width, height, kBlackPixel);
     m_saved->Draw(0, 0, width - 1, height - 1, &pressed, 1, 1, false);
     pressed.Darken(0, 1, width, 1);
     pressed.Darken(1, 0, 1, height);
