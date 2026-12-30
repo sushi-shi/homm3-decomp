@@ -527,6 +527,8 @@ advManager::advManager()
     // Redundant.
     // radarIcons was already cleared above.
     radarIcons = NULL;
+    radarFrameRow = NULL;
+    radarFrameColumn = NULL;
     advWindow = NULL;
     pRouteArray = NULL;
     bCurHeroMobile = false;
@@ -644,6 +646,10 @@ i32 advManager::Open(i32 newPriority)
         flagIcons[i] = ResourceManager::GetSprite(flagFilenames[i]);
     radarIcons =
         ResourceManager::GetSprite("radar.def");
+    if (HasInterfaceArt("radar_h.pcx") && HasInterfaceArt("radar_v.pcx")) {
+        radarFrameRow = ResourceManager::GetBitmap816("radar_h.pcx");
+        radarFrameColumn = ResourceManager::GetBitmap816("radar_v.pcx");
+    }
 
     for (i = 0; i < max_environment_sounds; i++)
         loopedSample[i] = NULL;
@@ -770,6 +776,10 @@ void advManager::Close()
     if (gAdvDisposeLevel <= ADV_RELEASE_GRAPHICS) {
         ResourceManager::Dispose(radarIcons);
         radarIcons = NULL;
+        ResourceManager::Dispose(radarFrameRow);
+        radarFrameRow = NULL;
+        ResourceManager::Dispose(radarFrameColumn);
+        radarFrameColumn = NULL;
         ResourceManager::Dispose(cloudIcons);
         cloudIcons = NULL;
         const i32 numCursorIcons = sizeof(cursorIcons) / sizeof(cursorIcons[0]);
@@ -5692,7 +5702,11 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     if (spr_h < 0)
         spr_h = 0;
 
-    if (gScreen.stretchX != 0 || gScreen.stretchY != 0)
+    // The high-resolution layout and the 32-bit modes frame what the view
+    // really shows, with the interface's lines.
+    const bool hasOwnFrame = radarFrameRow && radarFrameColumn
+        && (gScreen.highResolutionLayout || TrueColorScreen());
+    if (hasOwnFrame || gScreen.stretchX != 0 || gScreen.stretchY != 0)
         DrawRadarViewFrame(origin, radar_x, radar_y, radar_w, radar_h);
     else if (!bSkipMarkerDraw)
         radarIcons->DrawInterface(frame, spr_x, spr_y, spr_w, spr_h,
@@ -5708,7 +5722,16 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
 // the screen and the zoom. A frame that would be twice the radar's size
 // or more is not drawn. Outside View World the outline is laid out at
 // full size and then cut to the radar, so an edge past the radar is
-// missing.
+// missing. Its sides are the interface's dashed lines, which start at the
+// frame's left and top edges:
+//
+//     (left, top)  row ->
+//          + - - - - - - +
+//   column |             |
+//     |    |             |
+//     v    + - - - - - - +
+//
+// Without them the sides are white.
 void advManager::DrawRadarViewFrame(type_point origin, i32 radar_x,
                                     i32 radar_y, i32 radar_w, i32 radar_h)
 {
@@ -5716,10 +5739,13 @@ void advManager::DrawRadarViewFrame(type_point origin, i32 radar_x,
     const i32 maxFrame = 2 * radarSize;
     const i32 tile = gbInViewWorld ? static_cast<i32>(giViewWorldScaleFloat)
                                    : ADV_TILE_SIZE;
+    // The view in cells, partly visible ones included.
+    const float viewColumns = static_cast<float>(gScreen.width - 192) / tile;
+    const float viewRows = static_cast<float>(gScreen.height - 40) / tile;
     i32 frameW = static_cast<i32>(
-        (gScreen.width - 192) / tile * double(radarSize) / MAP_WIDTH + 0.5);
+        viewColumns * double(radarSize) / MAP_WIDTH + 0.5);
     i32 frameH = static_cast<i32>(
-        (gScreen.height - 40) / tile * double(radarSize) / MAP_HEIGHT + 0.5);
+        viewRows * double(radarSize) / MAP_HEIGHT + 0.5);
     if (frameW >= maxFrame && frameH >= maxFrame)
         return;
     frameW = min(frameW, maxFrame);
@@ -5748,6 +5774,22 @@ void advManager::DrawRadarViewFrame(type_point origin, i32 radar_x,
     const i32 y1 = min(bottom, radarBottom);
     if (x0 > x1 || y0 > y1)
         return;
+    if (radarFrameRow && radarFrameRow->GetWidth() >= frameW
+        && radarFrameColumn && radarFrameColumn->GetHeight() >= frameH) {
+        if (top >= radar_y)
+            radarFrameRow->Draw(x0 - left, 0, x1 - x0 + 1, 1, screen,
+                                x0, top, true);
+        if (bottom <= radarBottom)
+            radarFrameRow->Draw(x0 - left, 0, x1 - x0 + 1, 1, screen,
+                                x0, bottom, true);
+        if (left >= radar_x)
+            radarFrameColumn->Draw(0, y0 - top, 1, y1 - y0 + 1, screen,
+                                   left, y0, true);
+        if (right <= radarRight)
+            radarFrameColumn->Draw(0, y0 - top, 1, y1 - y0 + 1, screen,
+                                   right, y0, true);
+        return;
+    }
     // Each side is a frame one pixel thick, which keeps the white also
     // with 32-bit screen pixels.
     if (top >= radar_y)
@@ -7391,9 +7433,10 @@ static bool DrawInterfaceAdventureFrame()
         RepeatDown(p[PIECE_FILL], W - p[PIECE_DATE]->GetWidth(), panelBottom, H);
         RepeatDown(p[PIECE_RR], W - p[PIECE_RR]->GetWidth(), panelBottom, H);
         RepeatDown(p[PIECE_R], W - panelPieceLeft, panelBottom, H);
+        // Its left edge is transparent beside the map and the status bar.
         p[PIECE_RU]->Draw(0, 0, p[PIECE_RU]->GetWidth(), panelBottom,
                           gpWindowManager->screenBitmap,
-                          W - p[PIECE_RU]->GetWidth(), 0, false);
+                          W - p[PIECE_RU]->GetWidth(), 0, true);
         p[PIECE_LD]->Draw(0, 0, p[PIECE_LD]->GetWidth(), p[PIECE_LD]->GetHeight(),
                           gpWindowManager->screenBitmap, 0,
                           H - p[PIECE_LD]->GetHeight(), true);

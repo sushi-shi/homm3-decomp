@@ -3639,8 +3639,11 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new textWidget(
         230, 91, 66, 18, NULL, "smalfont.fnt",
         font::HEADING, 0x6a, font::CENTER_JUSTIFIED));
+    // The HD edition gives the specialty's name two lines beside its
+    // picture and moves the label above it up a little.
+    const bool tallSpecialty = gHDOptions.active && kHDMiscChecks;
     Widgets.push_back(new textWidget(
-        68, 184, 90, 18, NULL, "smalfont.fnt",
+        68, tallSpecialty ? 182 : 184, 90, 18, NULL, "smalfont.fnt",
         font::PRIMARY, SPECIALTY_LABEL_ID, font::LEFT_JUSTIFIED));
     Widgets.push_back(new textWidget(
         68, 232, 90, 18, NULL, "smalfont.fnt",
@@ -3957,7 +3960,8 @@ THeroScreenWindow::THeroScreenWindow()
         8, 559, 656, 19, NULL, "smalfont.fnt",
         font::PRIMARY, STATUS_BAR_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        68, 204, 90, 18, NULL, "smalfont.fnt",
+        68, tallSpecialty ? 195 : 204, tallSpecialty ? 86 : 90,
+        tallSpecialty ? 36 : 18, NULL, "smalfont.fnt",
         font::PRIMARY, SPECIALTY_TEXT_ID, font::LEFT_JUSTIFIED));
     Widgets.push_back(new textWidget(
         68, 252, 90, 18, NULL, "smalfont.fnt",

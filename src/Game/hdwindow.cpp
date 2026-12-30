@@ -37,6 +37,45 @@ BOOL CALLBACK FindMonitorByName(HMONITOR monitor, HDC, LPRECT, LPARAM data)
     return TRUE;
 }
 
+// The monitor the window opens on: the one it was last on, else the
+// primary one.
+HMONITOR OpeningMonitor()
+{
+    TMonitorSearch search;
+    search.name = gHDOptions.windowMonitor.c_str();
+    search.found = NULL;
+    if (*search.name)
+        EnumDisplayMonitors(NULL, NULL, FindMonitorByName, reinterpret_cast<LPARAM>(&search));
+    if (!search.found) {
+        POINT primary;
+        primary.x = 0;
+        primary.y = 0;
+        search.found = MonitorFromPoint(primary, MONITOR_DEFAULTTOPRIMARY);
+    }
+    return search.found;
+}
+
+// A system metric at the monitor's own DPI where Windows can tell it
+// (Windows 10), else at the system's.
+i32 MonitorMetric(HMONITOR monitor, i32 metric)
+{
+    typedef HRESULT(WINAPI * TGetDpiForMonitor)(HMONITOR, int, UINT*, UINT*);
+    typedef int(WINAPI * TGetSystemMetricsForDpi)(int, UINT);
+    TGetSystemMetricsForDpi metricsForDpi
+        = reinterpret_cast<TGetSystemMetricsForDpi>(GetProcAddress(
+            GetModuleHandleA("user32.dll"), "GetSystemMetricsForDpi"));
+    HMODULE shcore = LoadLibraryA("shcore.dll");
+    TGetDpiForMonitor dpiForMonitor = shcore
+        ? reinterpret_cast<TGetDpiForMonitor>(GetProcAddress(shcore, "GetDpiForMonitor"))
+        : NULL;
+    UINT dpiX = 0;
+    UINT dpiY = 0;
+    if (metricsForDpi && dpiForMonitor
+        && SUCCEEDED(dpiForMonitor(monitor, 0, &dpiX, &dpiY)) && dpiX)
+        return metricsForDpi(metric, dpiX);
+    return GetSystemMetrics(metric);
+}
+
 POINT MonitorOrigin(HMONITOR monitor)
 {
     MONITORINFO info;
@@ -56,18 +95,7 @@ void HDPlaceWindow()
 {
     if (!gHDOptions.active)
         return;
-    TMonitorSearch search;
-    search.name = gHDOptions.windowMonitor.c_str();
-    search.found = NULL;
-    if (*search.name)
-        EnumDisplayMonitors(NULL, NULL, FindMonitorByName, reinterpret_cast<LPARAM>(&search));
-    if (!search.found) {
-        POINT primary;
-        primary.x = 0;
-        primary.y = 0;
-        search.found = MonitorFromPoint(primary, MONITOR_DEFAULTTOPRIMARY);
-    }
-    g_windowMonitor = search.found;
+    g_windowMonitor = OpeningMonitor();
     const POINT origin = MonitorOrigin(g_windowMonitor);
     gConfig.wc.winX = origin.x + gHDOptions.windowX;
     gConfig.wc.winY = origin.y + gHDOptions.windowY;
@@ -162,6 +190,22 @@ void SetDpiAwareness(bool scalesItself)
             GetModuleHandleA("user32.dll"), "SetThreadDpiAwarenessContext"));
     if (setThread)
         setThread(PER_MONITOR_AWARE_V2);
+}
+
+SIZE OpeningMonitorRoom(bool maximized)
+{
+    const HMONITOR monitor = OpeningMonitor();
+    const RECT area = MonitorArea(monitor, maximized);
+    SIZE room;
+    room.cx = area.right - area.left;
+    room.cy = area.bottom - area.top;
+    if (maximized) {
+        room.cx -= 2 * MonitorMetric(monitor, SM_CXSIZEFRAME);
+        room.cy -= 2 * MonitorMetric(monitor, SM_CYSIZEFRAME)
+            + MonitorMetric(monitor, SM_CYMENU)
+            + MonitorMetric(monitor, SM_CYCAPTION);
+    }
+    return room;
 }
 
 i32 PointerDpi()
