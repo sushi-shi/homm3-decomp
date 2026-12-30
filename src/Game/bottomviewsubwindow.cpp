@@ -74,7 +74,11 @@ void type_bottom_view_window::AddArmySelection(i32 slot, i32 id)
 }
 
 // Day one announces a new week except on the game's opening turn.
+#if HOMM3_FIX_BUGS
+TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent, bool playSound)
+#else
 TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
+#endif
     : type_bottom_view_window(parent)
 {
     i32 id = BOTTOM_VIEW_BACKGROUND_ID;
@@ -98,7 +102,14 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
         iconName = "NewDay.def";
         text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
             static_cast<u16>(gpGame->day));
-        launch_sample("newday.wav", CALENDAR_SAMPLE_TIMEOUT_MS);
+        // Retail bug: the panel starts the sound each time it is built. The
+        // start of a turn builds it, and selecting the first hero or town
+        // right afterwards builds it again, so two copies of the sound play
+        // over each other.
+#if HOMM3_FIX_BUGS
+        if (playSound)
+#endif
+            launch_sample("newday.wav", CALENDAR_SAMPLE_TIMEOUT_MS);
     }
 
     m_icon = new iconWidget(0, 0, 175, 166, id++, iconName);

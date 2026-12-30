@@ -33,6 +33,8 @@ use the same setting because fixes can change game state and AI decisions.
 | Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 shows an empty rumour ([HD fixes](hd-fixes.md#text-and-graphics)). | Shows the marked row, 2 or 255 respectively, with one draw. |
 | Dwelling icons | Open [Kingdom Overview](../src/Game/overview.cpp) while owning a Golem Factory or Elemental Conflux. | Opening the window overwrites the dwelling class and uses a single-creature icon. | Keeps the four-creature class and shows its own icon, as the [HD edition](hd-fixes.md#towns-and-markets) does. |
 | Unowned prisons | [Load a map](../src/Game/mapcell.cpp) containing a prison with a fixed hero and owner −1. | Reads the four bytes before `startingHero` and overwrites them if they encode −1. | Leaves the player array and preceding bytes untouched. The prisoner stays reserved. |
+| Town cheat | Enter the cheat for complete towns, then [load a game](../src/Game/game.cpp) or start another scenario and open a town. | The cheat is still on. The town gets every building, and the game does not count as cheated. | Loading or starting a game turns the cheat off. |
+| New day | Start a turn on any day but the first of a week. The [day panel](../src/Game/bottomviewsubwindow.cpp) comes up. | Its sound is started twice, because selecting the first hero or town builds the panel again. The two copies play over each other, and a slow screen can pull them apart. | The sound is started once. Clicking through the panels still plays it. |
 | Forbidden artifacts | Start a map that forbids every artifact a random draw can give ([GetRandomArtifactId](../src/Game/game.cpp)). | Never stops searching. | Draws from the forbidden artifacts. |
 
 ## Armies and AI
@@ -46,6 +48,7 @@ use the same setting because fixes can change game state and AI decisions.
 | Reserve ranking | Inspect [calculate_reserve](../src/Game/ai_player.cpp) with one Castle offering 1 Pikeman, 1 Archer and 4 Archangels. | The Archangels score −30,432 and the AI reserves 160 gold. | Their score is 35,104 and the AI reserves 20,100 gold. |
 | Single-stack reserve | Repeat with just 1 Pikeman. | Unsigned subtraction skips the town, reserving zero. | Reserves 60 gold. An empty town still contributes zero. |
 | Splitting shooters | The [AI splits its shooters](../src/Game/ai_player.cpp) against a stack worth a multiple of 65,536 when taken five times. | Cuts the value to 16 bits, and a zero splits the stack as far as the slots allow ([HD fixes](hd-fixes.md#computer-players)). The original divided by it. | Uses the whole value, so the AI also splits differently against strong enemies. |
+| Large stacks | Let a computer hero [take over or put in order](../src/Game/ai_player.cpp) a stack of more than 32,767 troops. | Counts in 16 bits. The stack is worth less than nothing, or its troops become a negative number. Of more than 65,535 the hero keeps the remainder, and the rest is gone. | Counts and values keep their full size. |
 
 ## Battles
 
@@ -57,6 +60,8 @@ use the same setting because fixes can change game state and AI decisions.
 | Faerie Dragon sound | Let a Faerie Dragon [cast its spell](../src/Game/army.cpp). | Never loads the sound that belongs to it. | Plays it. |
 | First Aid Tent | Point at an enemy beside a [First Aid Tent](../src/Game/command.cpp) under your control. | Offers a strike the tent has no pictures for. | Offers nothing. |
 | Defending twice | Raise a stack that defended last round and died before its turn, while others still wait ([Defend](../src/Game/command.cpp)). | Defend does nothing, and the computer orders it forever. | Ends the old defence first. |
+| Huge stacks | Let a stack with more than 2,147,483,647 [hit points](../src/Game/army.cpp) fight, such as 2,200,000 Azure Dragons. | The total turns negative. The computer takes the stack for dead, Vampire Lords who bite it are hurt instead of healed, and [raising](../src/Game/spells.cpp) its fallen leaves a negative number of troops. | The total stops at 1,073,741,823. Raising the fallen counts exactly. |
+| Expert Cure | Cast [Cure](../src/Game/spells.cpp) at Expert level while the enemy controls one of your stacks with Hypnotize. | Skips the stack. Basic and Advanced Cure free the stack they are cast on. | Cures the stack and gives it back to you. |
 | Ending Hypnotize | The [AI rates](../src/Game/ai_tactical.cpp) Dispel, Cure or Anti-Magic on a hypnotized stack beside Unicorns. | The neighbours keep a pointer to a temporary copy. | Unlinks the copy. |
 
 ## Names and movies
