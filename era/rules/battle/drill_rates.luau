@@ -12,8 +12,8 @@ export type Rates = {read army: number, read garrison: number, read base: number
 -- Difficulty zero is the normal preset. One row below it disables
 -- computer drills while leaving human battles unchanged.
 local function preset(difficulty: C.Difficulty): Rates
-    if difficulty < C.difficulty.easy then return {army = 0, garrison = 0, base = 0, human = 100} end
-    if difficulty == C.difficulty.easy then return {army = 100, garrison = 10, base = 50, human = 100} end
+    if difficulty < 0 then return {army = 0, garrison = 0, base = 0, human = 100} end
+    if difficulty == 0 then return {army = 100, garrison = 10, base = 50, human = 100} end
     return {army = (difficulty + 1) * 100, garrison = difficulty * 25, base = difficulty * 100, human = 100}
 end
 
@@ -32,13 +32,13 @@ local own = table.freeze({
 })
 
 local function numbers(): Rates?
-    if entered:get() ~= C.flag.yes then return nil end
+    if entered:get() ~= 1 then return nil end
     return {army = own.army:get(), garrison = own.garrison:get(), base = own.base:get(), human = own.human:get()}
 end
 
 local function current(): Rates
     local chosen: Drill = if G.enabled("army_training") then choice:get() else drill.mapDifficulty
-    if chosen >= drill.off and chosen < drill.custom then return preset(chosen - 2) end
+    if chosen >= drill.off and chosen < drill.custom then return preset(chosen - drill.normal) end
     return if chosen == drill.custom then numbers() or preset(W.game.difficulty) else preset(W.game.difficulty)
 end
 
@@ -47,7 +47,7 @@ local function enter(rates: Rates)
     own.garrison:set(rates.garrison)
     own.base:set(rates.base)
     own.human:set(rates.human)
-    entered:set(C.flag.yes)
+    entered:set(1)
 end
 
 return table.freeze({

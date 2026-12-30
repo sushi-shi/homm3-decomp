@@ -30,7 +30,7 @@ local experience = State.troop("ranks.experience", "average", {upgrade = 75})
 local banners = State.troop("ranks.banners", "total", {limit = 4})
 local banner = State.troop("ranks.banner", "first") :: State.Saved<W.Troop, Order>
 
-local function advanced(unit: number): boolean
+local function advanced(unit: C.Creature): boolean
     return (unit >= c.azureDragon and unit <= c.rustDragon)
         or (unit >= c.supremeArchangel and unit <= c.sacredPhoenix)
         or (unit >= c.emissaryOfWar and unit <= c.emissaryOfLore)
@@ -51,7 +51,7 @@ local portion = table.freeze({50, 45, 40, 35, 30, 25, 20, 20})
 -- extra reserve at rank ten absorbs recruits without granting new abilities.
 export type Schedule = {read limit: number, read most: number, read single: number, read share: number}
 
-local function schedule(creature: number, level: number, originalLevel: number?): Schedule
+local function schedule(creature: C.Creature, level: number, originalLevel: number?): Schedule
     local current = if advanced(creature) then 8 else tierOf(level)
     local tier = if originalLevel then tierOf(originalLevel) else current
     local limit = if tier == 8 then 147000 else tier * steps[11]
@@ -66,8 +66,8 @@ end
 
 -- The rank that experience gives a creature of a schedule.
 local function rankAt(plan: Schedule, xp: number): Grade
-    local rank: Grade = grade.basic
-    while rank < grade.ace and xp >= steps[rank + 2] * plan.limit // steps[11] do rank += 1 end
+    local rank: Grade = 0
+    while rank < 10 and xp >= steps[rank + 2] * plan.limit // steps[11] do rank += 1 end
     return rank
 end
 
@@ -121,7 +121,7 @@ end
 -- A stack that falls leaves its banners to its hero before anything else
 -- can take its place. One that was only raised for this battle falls too.
 local function fallen(e: E.BattleEnded, _: E.BattleEndedResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(e.battle:stacks(side)) do
             local troop = stack.troop
             local hero = if troop then troop.hero else nil
@@ -136,7 +136,7 @@ end
 local function daily(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
     if not player then return end
-    local last = if trained:get() > C.saved.none then game:player(trained:get() - 1) else nil
+    local last = if trained:get() > 0 then game:player(trained:get() - 1) else nil
     if last and not last.human then finishTurn(last) end
     -- Heroes in the taverns count as well. One who is hired during the turn
     -- brings no old experience into the lesson.

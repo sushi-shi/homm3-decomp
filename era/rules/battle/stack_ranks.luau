@@ -119,7 +119,7 @@ local function bonuses(f: Fighter, stack: W.Stack, base: {number}): {number}
 end
 
 -- Letters of the kind f and the trait that each of them grants.
-local letters: {[string]: number} = {
+local letters: {[string]: C.Trait} = {
     F = trait.flyingArmy, S = trait.shootingArmy, B = trait.hasExtendedAttack, L = trait.alive, ["1"] = trait.king1, ["2"] = trait.king2,
     ["3"] = trait.king3, P = trait.immuneToMindSpells, E = trait.noMeleePenalty, I = trait.immuneToFireSpells, D = trait.twoAttacks,
     R = trait.freeAttack, M = trait.noMorale, U = trait.undead, A = trait.multiHeaded, G = trait.dragon,
@@ -135,7 +135,7 @@ local function abilities(f: Fighter, stack: W.Stack, previous: Training.Grade)
         local granted = letters[letter]
         if not granted or (disarmed and (letter == "S" or letter == "E")) then continue end
         local now: Lines.Grant = Lines.at(line, f.rank)
-        if previous >= Training.grade.basic and Lines.at(line, previous) == now then continue end
+        if previous >= 0 and Lines.at(line, previous) == now then continue end
         if now == Lines.grant.yes then
             stack:mark(granted, true)
         elseif now ~= Lines.grant.unset and not game.rules.engineRepairs then
@@ -148,7 +148,7 @@ end
 -- the battle. Only the difference to the last rank is applied.
 local function count(f: Fighter, stack: W.Stack, previous: Training.Grade)
     local base, was = table.create(9, 0), table.create(9, 0)
-    for what: Lines.Figure = figure.health, figure.replies do
+    for what: Lines.Figure = 1, 9 do
         base[what] = numberOf("base", what):get(stack)
         was[what] = numberOf("gain", what):get(stack)
     end
@@ -164,7 +164,7 @@ local function count(f: Fighter, stack: W.Stack, previous: Training.Grade)
     if change(casts) ~= 0 then stack.casts = math.max(0, stack.casts + change(casts)) end
     -- answers() counts these from the next round on.
     if counted:on(stack) and change(replies) ~= 0 then stack.replies = math.max(0, stack.replies + change(replies)) end
-    for what: Lines.Figure = figure.health, figure.replies do
+    for what: Lines.Figure = 1, 9 do
         if change(what) ~= 0 then numberOf("gain", what):set(stack, now[what]) end
     end
     counted:mark(stack, true)
@@ -174,10 +174,10 @@ end
 -- A stack with a new shape starts with the numbers of that shape.
 local function measure(stack: W.Stack)
     local base: {C.Amount} =
-        {stack.health, stack.attack, stack.defense, stack.minDamage, stack.maxDamage, stack.speed, stack.shots, stack.casts, C.saved.none}
+        {stack.health, stack.attack, stack.defense, stack.minDamage, stack.maxDamage, stack.speed, stack.shots, stack.casts, 0}
     for what, value in ipairs(base) do
         numberOf("base", what):set(stack, value)
-        numberOf("gain", what):set(stack, C.saved.none)
+        numberOf("gain", what):set(stack, 0)
     end
     counted:mark(stack, false)
 end
@@ -186,14 +186,14 @@ end
 
 local function rankOf(creature: C.Creature, xp: number): Training.Grade
     local kind = game:creature(creature)
-    if not kind then return Training.grade.basic end
+    if not kind then return 0 end
     return Training.rankAt(Training.schedule(creature, kind.tier - 1), xp)
 end
 
 -- The abilities that guards draw for one battle stand behind their own.
 local function linesFor(origin: C.Creature, code: C.Saved): Lines.Lines
     local own = Lines.of(origin)
-    if code == C.saved.none then return own end
+    if code == 0 then return own end
     local all = table.clone(own)
     for _, line in ipairs(Guards.linesOf(code)) do
         if #all < Lines.most then table.insert(all, line) end
@@ -204,7 +204,7 @@ end
 -- A stack that was formed in this battle, also one without a rank.
 local function known(stack: W.Stack): Fighter?
     local origin = origins:get(stack) - 1
-    if origin < unit.first then return nil end
+    if origin < 0 then return nil end
     return {
         origin = origin, lines = linesFor(origin, gifts:get(stack)),
         rank = ranks:get(stack) - 1, order = banner:get(stack),
@@ -242,8 +242,8 @@ local function enlist(battle: W.Battle, stack: W.Stack, joins: boolean)
     local origin = stack.creature
     measure(stack)
     origins:set(stack, origin + 1)
-    ranks:set(stack, C.saved.none)
-    gifts:set(stack, C.saved.none)
+    ranks:set(stack, 0)
+    gifts:set(stack, 0)
     if officer(origin) then return end
     local rank: Training.Grade = Training.grade.none
     if lasting() or Guards.temporary(battle) then
@@ -261,11 +261,11 @@ local function enlist(battle: W.Battle, stack: W.Stack, joins: boolean)
         rank = math.max(rankOf(origin, points:get(stack)), lent)
     end
     gifts:set(stack, Guards.gifts(stack))
-    if rank < Training.grade.basic and gifts:on(stack) then rank = Training.grade.basic end
+    if rank < 0 and gifts:on(stack) then rank = 0 end
     ranks:set(stack, rank + 1)
     -- Whoever joins later fights as he is, unless he guards something.
     local f = known(stack)
-    if f and rank >= Training.grade.basic and (not joins or rank > Training.grade.basic) then count(f, stack, Training.grade.none) end
+    if f and rank >= 0 and (not joins or rank > 0) then count(f, stack, Training.grade.none) end
 end
 
 local function formed(e: E.StackFormed, _: E.StackFormedResult)
@@ -278,7 +278,7 @@ local function formed(e: E.StackFormed, _: E.StackFormedResult)
     -- A new shape has its own numbers and keeps the rank and the lines of
     -- the creature that came with the army.
     measure(stack)
-    if f.rank >= Training.grade.basic then count(f, stack, Training.grade.none) end
+    if f.rank >= 0 then count(f, stack, Training.grade.none) end
 end
 
 local function entered(e: E.StackEntered, _: E.StackEnteredResult)
@@ -298,7 +298,7 @@ end
 
 -- The lines of a stack, its rank and the order of its banner. No lines and
 -- no rank when it has none in this battle.
-local none: Fighter = {origin = unit.none, lines = {}, rank = Training.grade.none, order = Training.order.none}
+local none: Fighter = {origin = unit.none, lines = {}, rank = Training.grade.none, order = 0}
 local function of(stack: W.Stack): Fighter
     return if ranks:on(stack) then known(stack) or none else none
 end
@@ -314,7 +314,7 @@ end
 -- battle_lessons.luau adds what a promotion brings besides numbers.
 local function raise(stack: W.Stack, rank: Training.Grade): Training.Grade?
     local f = of(stack)
-    if f.rank < Training.grade.basic or rank <= f.rank then return nil end
+    if f.rank < 0 or rank <= f.rank then return nil end
     local before = f.rank
     f.rank = rank
     ranks:set(stack, rank + 1)

@@ -31,7 +31,8 @@ local function loss(e: E.TroopsLost, _: E.TroopsLostResult)
     local victim, battle = e.stack, e.battle
     if not measuring:on(battle) or victim.slot == C.row.none then return end
     local source = e.source or battle.active
-    if not source or source.slot == C.row.none or source.side == victim.side or source.control == victim.control then return end
+    if not source or source.slot == C.row.none or source.side == victim.side
+        or source.control == victim.control then return end
     local left = victim.count
     local before = if fewest:on(victim) then fewest:get(victim) - 1 else left + e.count
     if left >= before then return end
@@ -47,7 +48,7 @@ local function award(battle: W.Battle, stack: W.Stack, over: boolean)
     if earned == 0 then return end
     merit:set(stack, 0)
     local f, creature = Ranks.of(stack), game:creature(stack.creature)
-    if f.rank < Training.grade.basic or not creature or stack.count < 1 then return end
+    if f.rank < 0 or not creature or stack.count < 1 then return end
     local origin = game:creature(f.origin)
     local plan = Training.schedule(stack.creature, creature.tier - 1, if origin and f.origin ~= stack.creature then origin.tier - 1 else nil)
     local known = Ranks.points:get(stack)
@@ -85,7 +86,7 @@ end
 local function settle(battle: W.Battle, over: boolean)
     if not measuring:on(battle) then return end
     measuring:mark(battle, false)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(battle:stacks(side)) do
             if merit:on(stack) then award(battle, stack, over) end
         end
