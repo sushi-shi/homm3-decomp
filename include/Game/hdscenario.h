@@ -95,10 +95,16 @@ struct TRandomMapChoices {
 };
 // Read from the settings file the first time.
 TRandomMapChoices& RandomMapChoices();
-// The one road type of a new map (a TRoadType), drawn among the kinds
-// allowed with one rand(): any of three, a coin between two, the only
-// one, or eRoadNone for none.
-i32 DrawRandomMapRoadType();
+// Draw the one road type of a new random map among the kinds allowed:
+// any of three, a coin between two, the only one, or eRoadNone for none.
+// The HD edition draws at every Begin, also for a scenario or a saved
+// game and also when nothing is left to choose. It always takes exactly
+// one rand() of the game's sequence, and the computer players' towns are
+// the next numbers: a game without this draw starts with other towns and
+// heroes from the same seed.
+void DrawRandomMapRoadType();
+// The road type drawn last (a TRoadType); eRoadNone before any draw.
+i32 RandomMapRoadType();
 
 // The names of a new random map, from its human players (the local
 // player alone outside multiplayer), the time (UTC) and the template:

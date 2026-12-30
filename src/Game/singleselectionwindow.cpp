@@ -5274,7 +5274,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             const i32 chosen = RandomMapChoices().templateIndex;
             if (chosen > 0 && chosen < static_cast<i32>(templates.size()))
                 request.m_templateFile = templates[chosen].file;
-            request.m_roadType = DrawRandomMapRoadType();
+            request.m_roadType = RandomMapRoadType();
             request.m_teamsByColour = true;
             memcpy(request.m_teamOfColour, m_teamOfColour, sizeof(m_teamOfColour));
             request.m_mapName = mapName;
@@ -7260,6 +7260,11 @@ bool TSingleSelectionWindow::OnBeginGame()
         }
         return false;
     }
+
+    // The HD edition draws the random map's road type here for every kind
+    // of start, before any other draw.
+    if (HDScenarioExtensions())
+        DrawRandomMapRoadType();
 
     // HD+ keeps the set-up of a newly generated random map for its
     // restart, and forgets it on any other start.

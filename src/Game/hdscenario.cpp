@@ -316,49 +316,37 @@ TRandomMapChoices& RandomMapChoices()
     return choices;
 }
 
-namespace {
+static i32 g_randomMapRoadType = eRoadNone;
 
-// The road draw has numbers of its own, so the game's sequence is not
-// touched (the generator seeds that sequence again anyway).
-i32 RoadDrawNumber()
-{
-    static u32 state = 0;
-    static bool seeded = false;
-    if (!seeded) {
-        seeded = true;
-        state = GetTickCount();
-    }
-    state = state * 214013 + 2531011;
-    return static_cast<i32>((state >> 16) & 0x7fff);
-}
-
-} // namespace
-
-i32 DrawRandomMapRoadType()
+void DrawRandomMapRoadType()
 {
     const TRandomMapChoices& choices = RandomMapChoices();
-    const i32 number = RoadDrawNumber();
+    const i32 number = rand();
     i32 allowed[RANDOM_MAP_ROAD_KINDS];
     i32 count = 0;
     for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
         if (choices.roads[road])
             allowed[count++] = road;
     }
-    i32 kind;
     switch (count) {
     case 3:
-        kind = number % 3;
+        g_randomMapRoadType = eRoadDirt + number % 3;
         break;
     case 2:
-        kind = allowed[number & 1];
+        g_randomMapRoadType = eRoadDirt + allowed[number & 1];
         break;
     case 1:
-        kind = allowed[0];
+        g_randomMapRoadType = eRoadDirt + allowed[0];
         break;
     default:
-        return eRoadNone;
+        g_randomMapRoadType = eRoadNone;
+        break;
     }
-    return eRoadDirt + kind;
+}
+
+i32 RandomMapRoadType()
+{
+    return g_randomMapRoadType;
 }
 
 // ---------------------------------------------------------------------
