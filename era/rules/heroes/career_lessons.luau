@@ -12,9 +12,27 @@ local W = require("../api/world")
 local specialty = require("./hero_armies").specialty
 local S = C.skill
 
+-- The kinds of skills and heroes of the third profession. A new skill can
+-- also be of any kind.
+export type Leaning = number
+local leaning = table.freeze({any = -1, might = 0, travel = 1, magic = 2})
+
+-- What a draw looks for: a skill to raise from Advanced or from Basic, a new
+-- one of the drawn kind, or any new one.
+export type Aim = number
+local aim = table.freeze({anyNew = -1, new = 0, basic = 1, advanced = 2})
+
+-- The items of the level window. The skills stand in three columns.
+export type Control = number
+local control = table.freeze({
+    heading = 3, firstFrame = 5, lastFrame = 8, level = 11, gain = 13, portrait = 22, primarySkill = 23, class = 32,
+    offered = 40, rank = 41, icon = 51, name = 61,
+})
+
 -- Two-offer Adventurers follow their home faction. Each row gives the
 -- draw weights by skill ID, then by primary stat ID.
-local hometown = {
+type Home = {skills: {[C.Skill]: number}, primary: {[C.Primary]: number}}
+local hometown: {Home} = {
     {
         skills = {[0] = 2, 2, 6, 6, 10, 10, 6, 4, 2, 3, 4, 6, 0, 6, 2, 3, 3, 2, 1, 4, 4, 6, 3, 4, 2, 2, 3, 6},
         primary = {[0] = 30, 30, 20, 20},
@@ -54,7 +72,9 @@ local hometown = {
 }
 
 -- The third profession uses its own tracks for might, travel, and magic.
-local tracks = {[0] = 1, 0, 1, 1, 1, 1, 0, 2, 2, 0, 0, 1, 0, 1, 2, 2, 2, 2, 1, 0, 0, 1, 0, 0, 2, 2, 2, 0}
+local tracks: {[C.Skill]: Leaning} = {
+    [0] = 1, 0, 1, 1, 1, 1, 0, 2, 2, 0, 0, 1, 0, 1, 2, 2, 2, 2, 1, 0, 0, 1, 0, 0, 2, 2, 2, 0
+}
 local professions = {
     {name = "Knight", signature = S.leadership, excluded = S.magicScholar},
     {name = "Chaplain", signature = S.diplomacy, excluded = S.mysticism},
@@ -103,10 +123,10 @@ local rates = {
     {1, 1, 3, 3, 2, 4, 6},
 }
 
-local fighters = {specialty.troops, specialty.fixedTroops, specialty.promotion, 7}
+local fighters: {C.Specialty} = {specialty.troops, specialty.fixedTroops, specialty.promotion, 7}
 
--- 0 might, 1 travel, 2 magic, by the hero's specialty.
-local function track(hero: W.Hero): number
+-- What the specialty of the hero is good for.
+local function track(hero: W.Hero): Leaning
     if G.enabled("advanced_classes") and Paths.explorer(hero.id) then return 1 end
     local kind, subject = hero.specialty, hero.specialtySubject
     if kind == specialty.secondary and subject >= 0 and subject < 28 then return tracks[subject] end
@@ -135,8 +155,8 @@ local function healers(_: E.MapRead, _r: E.MapReadResult)
 end
 
 -- Skills that a level may still offer, each with its weight.
-local function pool(hero: W.Hero, weight: (number) -> number, taken: {number}): {number}
-    local weights: {number} = {}
+local function pool(hero: W.Hero, weight: (C.Skill) -> number, taken: {C.Skill}): {[C.Skill]: number}
+    local weights: {[C.Skill]: number} = {}
     for id = 0, 27 do
         weights[id] = if not table.find(taken, id) and hero:mayLearn(id) then weight(id) else 0
     end
@@ -145,21 +165,21 @@ end
 
 -- The third profession prefers one track for a new skill (tier zero) and
 -- allows any track on the last pass. Empty pools consume no random draw.
-local priority = {{2, 1, 0, -1}, {1, 0, 2, -1}, {0, 1, 2, -1}}
-type Course = {primary: number, offers: {number}, favorite: number}
+local priority: {{Aim}} = {{2, 1, 0, -1}, {1, 0, 2, -1}, {0, 1, 2, -1}}
+type Course = {primary: C.Primary, offers: {C.Skill}, favorite: number}
 local function course(hero: W.Hero): Course
     local extended, faction = G.enabled("advanced_classes"), hero.profession // 2
     local profession = profession(hero)
     local home, path = rates[faction + 1], rates[10 + track(hero)]
-    local primary: {number}, groups: {number} = {}, {}
+    local primary: {[C.Primary]: number}, groups: {[Leaning]: number} = {}, {}
     for i = 0, 3 do primary[i] = home[i + 1] + path[i + 1] end
     for i = 0, 2 do groups[i] = home[i + 5] + path[i + 5] end
     -- A joined skill hides the one that this profession excludes or favors.
     local dry = Sailing.dry()
-    local function same(id: number, other: number): boolean
+    local function same(id: C.Skill, other: C.Skill): boolean
         return id == other or (G.enabled("warfare") and Skills.warfareSkill(id) and Skills.warfareSkill(other))
     end
-    local function allowed(id: number): boolean
+    local function allowed(id: C.Skill): boolean
         if hero:rank(id) > 0 then return true end
         if same(id, profession.excluded) or (id == S.navigation and dry and not extended) then return false end
         return if id == S.necromancy then faction == 4 elseif id == S.leadership then faction ~= 4 else true
@@ -167,7 +187,7 @@ local function course(hero: W.Hero): Course
 
     local result: Course = {primary = A.weighted(primary, 4), offers = {}, favorite = 0}
     local offers = result.offers
-    local signature = -1
+    local signature: C.Skill = -1
     for id = 0, 27 do
         if same(id, profession.signature) and hero:mayLearn(id) and allowed(id) then signature = id end
     end
@@ -176,8 +196,8 @@ local function course(hero: W.Hero): Course
     for slot = 1, 3 do
         if not offers[slot] then
             for _, tier in ipairs(priority[slot]) do
-                local group = if tier == 0 then A.weighted(groups, 3) else -1
-                local id = A.weighted(pool(hero, function(skill: number): number
+                local group: Leaning = if tier == 0 then A.weighted(groups, 3) else -1
+                local id = A.weighted(pool(hero, function(skill: C.Skill): number
                     -- An Expert who may rise counts as Advanced.
                     local fits = (group < 0 or group == tracks[skill]) and math.min(2, hero:rank(skill)) == math.max(0, tier)
                     return if fits and allowed(skill) then 1 else 0
@@ -209,8 +229,7 @@ end
 --   |     hint of the item below      |
 --   +---------------------------------+
 local heading, frames, level, wins, portrait, primary = 3, {5, 6, 7, 8}, 11, 13, 22, 23
-local class, offered, ranks, icons, names = 32, 40, 41, 51, 61
-local function frame(id: number, rank: number): number
+local function frame(id: C.Skill, rank: C.Mastery): C.Frame
     if rank <= 3 then return 3 * id + 2 + rank end
     return if W.game.rules.classMedia then 85 + 2 * id + rank - 2 else 3 * id + 5
 end
@@ -234,9 +253,9 @@ local function pick(hero: W.Hero, c: Course): number
     Layout.text(window, heading, text.levelUp({hero = hero.name}))
     Layout.text(window, level, if rules.levelCap > hero.level then text.levelWithCap({level = hero.level, cap = rules.levelCap})
         else text.level({level = hero.level}))
-    Layout.text(window, class, hero.title)
+    Layout.text(window, control.class, hero.title)
     Layout.text(window, wins, gain)
-    Layout.text(window, offered, if #labels > 0 then text.chooseSkill() else text.noSkills())
+    Layout.text(window, control.offered, if #labels > 0 then text.chooseSkill() else text.noSkills())
     Layout.picture(window, portrait, hero.portrait)
     Layout.hint(window, portrait, text.heroHint())
     Layout.frame(window, primary, c.primary)
@@ -244,18 +263,18 @@ local function pick(hero: W.Hero, c: Course): number
     table.insert(numbers, portrait)
     for i = 1, 3 do
         local id = c.offers[i]
-        Layout.picture(window, icons + i - 1, if rules.classMedia then "acskil82.def" else "secsk82.def")
-        Layout.frame(window, icons + i - 1, if id then frame(id, hero:rank(id) + 1) else 0)
-        Layout.hint(window, icons + i - 1, text.skillHint())
-        Layout.text(window, ranks + i - 1, if id then Skills.rankName[math.min(5, hero:rank(id) + 1)] else "")
-        Layout.text(window, names + i - 1, if id then G.name("skill", id) else "")
-        table.insert(numbers, icons + i - 1)
+        Layout.picture(window, control.icon + i - 1, if rules.classMedia then "acskil82.def" else "secsk82.def")
+        Layout.frame(window, control.icon + i - 1, if id then frame(id, hero:rank(id) + 1) else 0)
+        Layout.hint(window, control.icon + i - 1, text.skillHint())
+        Layout.text(window, control.rank + i - 1, if id then Skills.rankName[math.min(5, hero:rank(id) + 1)] else "")
+        Layout.text(window, control.name + i - 1, if id then G.name("skill", id) else "")
+        table.insert(numbers, control.icon + i - 1)
     end
     Layout.open(window, numbers)
     local chosen = 0
     while true do
         local number, right = Layout.click(window, numbers)
-        local place = if number then number - icons + 1 else 0
+        local place = if number then number - control.icon + 1 else 0
         local id = c.offers[place]
         if right then
             if id then
@@ -308,13 +327,13 @@ local function careerOffers(e: E.LevelOffered, r: E.LevelOfferedResult)
         if e.setup or not hero.owner then return end
         local weights = hometown[hero.id // 16 + 1]
         r.primary = A.weighted(weights.primary, 4)
-        local taken: {number} = {}
+        local taken: {C.Skill} = {}
         local first = 0
         for id = 0, 27 do
             if hero:rank(id) > 0 and hero:mayLearn(id) then first = 1 end
         end
         for slot = first, 1 do
-            local id = A.weighted(pool(hero, function(skill: number): number
+            local id = A.weighted(pool(hero, function(skill: C.Skill): number
                 if hero:rank(skill) > 0 then return 0 end
                 local weight = weights.skills[skill]
                 -- A joined skill has the best weight among its three.

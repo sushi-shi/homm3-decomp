@@ -3,36 +3,41 @@
 -- skills, the items and the deeds of the moment give. One feature with the
 -- role `careers` says how both come about. This module asks the player, keeps
 -- the answer in saved fields and shows the title.
+local C = require("./catalog")
 local E = require("./events")
 local State = require("./state")
 local W = require("./world")
 
--- "chosen" is the path the hero took, 0 before the choice. "path" and "level"
--- are what counts of it today, 0 while it is suspended. "title" stands where
--- the game names the class, unless it is empty. "about" is what a right click
--- on that name tells.
+-- A path by the number that the rule gives it, or `C.saved.none`.
+export type Path = C.Saved
+
+-- "chosen" is the path the hero took, none before the choice. "path" and
+-- "level" are what counts of it today, none and 0 while it is suspended.
+-- "title" stands where the game names the class, unless it is empty. "about"
+-- is what a right click on that name tells.
 export type Standing = {
-    read chosen: number, read path: number, read level: number, read title: string, read about: string,
+    read chosen: Path, read path: Path, read level: C.Amount, read title: string, read about: string,
 }
 export type Rules = {
-    -- How the hero would stand with a path, 0 for none.
-    read stand: (hero: W.Hero, chosen: number) -> Standing,
+    -- How the hero would stand with a path.
+    read stand: (hero: W.Hero, chosen: Path) -> Standing,
     -- The path to take now, or the one from before. Only with `ask` somebody
     -- can answer a question.
-    read choose: (hero: W.Hero, now: Standing, ask: boolean) -> number,
+    read choose: (hero: W.Hero, now: Standing, ask: boolean) -> Path,
     -- The player watches a hero reach a new rank or path.
-    read promoted: ((hero: W.Hero, now: Standing, before: {read path: number, read level: number}) -> ())?,
+    read promoted: ((hero: W.Hero, now: Standing, before: {read path: Path, read level: C.Amount}) -> ())?,
 }
 
-local chosen, waits = State.hero("careers.path"), State.hero("careers.delay")
-local shownPath, shownLevel = State.hero("careers.shownPath"), State.hero("careers.shownLevel")
+type Kept = State.Saved<W.Hero, Path>
+local chosen, waits = State.hero("careers.path") :: Kept, State.hero("careers.delay")
+local shownPath, shownLevel = State.hero("careers.shownPath") :: Kept, State.hero("careers.shownLevel")
 
-export type Option = {read path: number, read label: string}
+export type Option = {read path: Path, read label: string}
 export type Delay = {read levels: number, read label: string}
 
 -- Let the player choose. Cancel asks again with the next level, and each delay
--- offers to wait for more of them. Zero is no choice.
-local function choose(hero: W.Hero, prompt: string, options: {Option}, later: string, delays: {Delay}?): number
+-- offers to wait for more of them.
+local function choose(hero: W.Hero, prompt: string, options: {Option}, later: string, delays: {Delay}?): Path
     local rows: {string}, more = {}, delays or {}
     for _, option in ipairs(options) do table.insert(rows, option.label) end
     for _, delay in ipairs(more) do table.insert(rows, delay.label) end

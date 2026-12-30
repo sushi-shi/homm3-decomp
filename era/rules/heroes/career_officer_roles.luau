@@ -5,14 +5,18 @@ local A = require("./career_basics")
 local Skills = require("./career_skills")
 local Records = require("./class_records")
 
+-- The classes that a player has to discover, as bits.
+export type Secret = number
+local secret = table.freeze({fireMage = 1, ancient = 2})
+
 -- The first nine paths lead to variants ten and twenty places later.
 -- The two empty positions keep those IDs stable through promotion.
-local names: {string} = {
+local names: {[Records.Role]: string} = {
     [0] = "Recruit", "Fighter", "Ranger", "Defender", "Caster", "Supporter", "Leader", "Scout", "Undead", "Fire Mage",
     "", "Dragonslayer", "Sniper", "Retaliator", "Arch Mage", "Constructor", "King", "Prospector", "Lich", "Vampire",
     "", "Paladin", "Marksman", "Avenger", "Warden", "Arcanist", "General", "Lancer", "Necromant", "Ancient",
 }
-local abilities: {string} = {
+local abilities: {[Records.Role]: string} = {
     [0] = "Choose a class after defeating a stack.",
     [1] = "Extra melee strike at mastery.",
     [2] = "Shoots. Extra ranged strike at mastery.",
@@ -46,7 +50,7 @@ local abilities: {string} = {
 }
 -- The same with the numbers, for the window of a class: what it can do, what
 -- each credit adds, and what comes with mastery.
-local details: {string} = {
+local details: {[Records.Role]: string} = {
     [0] = abilities[0],
     [1] = "Fights in close combat.\nEach credit: +0.75% damage.\nMastery: 33% chance of another strike in close combat.",
     [2] = "Can shoot.\nEach credit: +0.5% attack.\nMastery: 33% chance of another shot.",
@@ -78,7 +82,7 @@ local details: {string} = {
     [28] = "Partly undead, with less health. Its attacks raise undead who fight at its side.\nEach credit: +0.25% health and more of the undead.\nMastery: an Elder Necromant with 20% more of everything, who raises better ones.",
     [29] = "Has no limit of credits and keeps the mastery of its former class.\nEach credit: +2% of a trait that is drawn.\nAbove 100 credits: +4%.",
 }
-local passives: {string} = {
+local passives: {[Records.Passive]: string} = {
     [0] = "Paladin - experience",
     [1] = "Hierophant - tent healing",
     [2] = "Temple Guardian - mana",
@@ -90,20 +94,20 @@ local passives: {string} = {
     [8] = "Astral Spirit - weaken enemies",
 }
 
-local factionSpell = {[0] = 37, 27, 17, 21, 39, 15, 43, 53, 69}
-local schools: {[number]: {number}} = {
+local factionSpell: {[C.Faction]: C.Spell} = {[0] = 37, 27, 17, 21, 39, 15, 43, 53, 69}
+local schools: {[Records.Role]: {C.Spell}} = {
     [14] = {11, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26},
     [24] = {27, 28, 29, 35, 38, 39, 48, 53, 54, 59, 60, 62, 65, 66},
 }
 
-local function canStudy(path: number, spell: number): boolean
+local function canStudy(path: Records.Role, spell: C.Spell): boolean
     local school = schools[path]
     return school ~= nil and A.oneOf(spell, school)
 end
 
 -- Attack, defense, damage, HP, speed, spell, passive and aura are percentages.
 -- The last three columns are flat speed, resistance and spell protection.
-local function traits(path: number, credits: number, level: number, master: boolean): {number}
+local function traits(path: Records.Role, credits: number, level: number, master: boolean): {[Records.Trait]: number}
     local half = credits // 2
     local quarter = credits // 4
     local fifth = credits // 5
@@ -148,11 +152,11 @@ local function traits(path: number, credits: number, level: number, master: bool
     return {[0] = 100, 100, 100, 100, 100, 100, 100, 100, 0, 0, 5}
 end
 
-local function shoots(path: number): boolean
+local function shoots(path: Records.Role): boolean
     return A.oneOf(path, {2, 12, 22, 18})
 end
 
-local function passive(o: Records.Officer, faction: number): boolean
+local function passive(o: Records.Officer, faction: Records.Passive): boolean
     -- An Arcanist's second passive can help a tent even when the officer
     -- is absent from the battlefield.
     return (not o.reserve and o.faction == faction) or bit32.btest(o.second, bit32.lshift(1, faction))
@@ -165,7 +169,7 @@ local function dodge(speed: number): number
     return math.min(50, speed)
 end
 
-local function creditCap(h: {read commander: number, read hero: number}, npc: E.Commander): number
+local function creditCap(h: {read commander: Records.Role, read hero: C.Hero}, npc: E.Commander): number
     if h.commander == 29 then return 9999 end
     local cap = (if h.hero == C.hero.pasis then 4 else 3) * (npc.level + 1) + 17
     for i = 0, #npc.equipment - 1 do
@@ -174,14 +178,14 @@ local function creditCap(h: {read commander: number, read hero: number}, npc: E.
     return math.min(cap, 9999)
 end
 
-local function promotionFrom(path: number, target: number, unlock: number): boolean
+local function promotionFrom(path: Records.Role, target: Records.Role, unlock: number): boolean
     if target == 29 then return bit32.btest(unlock, 2) end
     if path < 1 or path > 8 then return false end
     return target == path + 10 or target == path + 20 or (path == 8 and target == 19)
 end
 
-local stats = {[0] = "Attack", "Defense", "Damage", "Health", "Speed", "Spell", "Passive", "Aura"}
-local function numbers(values: {number}, first: number): string
+local stats: {[Records.Trait]: string} = {[0] = "Attack", "Defense", "Damage", "Health", "Speed", "Spell", "Passive", "Aura"}
+local function numbers(values: {[Records.Trait]: number}, first: Records.Trait): string
     local text = ""
     for i = first, first + 3 do
         text ..= stats[i] .. " " .. tostring(values[i]) .. "%\n"
@@ -190,12 +194,12 @@ local function numbers(values: {number}, first: number): string
 end
 
 -- Magic skill already supplies the commander's resistance on this panel.
-local magic = {[0] = 0, 10, 15, 20, 30, 40}
-local function protection(o: Records.Officer, resistance: number): number
+local magic: {[C.Mastery]: number} = {[0] = 0, 10, 15, 20, 30, 40}
+local function protection(o: Records.Officer, resistance: C.Mastery): number
     return math.clamp(o.golem + magic[o.magic] + Skills.rankValue(C.skill.magicResistance, resistance), 0, 100)
 end
 
-local function spellEffect(spell: number, power: number): number
+local function spellEffect(spell: C.Spell, power: number): number
     if spell == 27 or spell == 28 then return math.clamp(100 - power // 5, 20, 80) end
     if spell == 29 then return math.clamp(power // 10 + 8, 2, 100) end
     if spell == 38 or spell == 39 then return 10 * power end
@@ -207,6 +211,7 @@ local function spellEffect(spell: number, power: number): number
 end
 
 return table.freeze({
+    secret = secret,
     names = names, abilities = abilities, details = details, passives = passives, factionSpell = factionSpell,
     schools = schools, canStudy = canStudy, traits = traits, shoots = shoots,
     passive = passive, dodge = dodge, creditCap = creditCap, promotionFrom = promotionFrom,

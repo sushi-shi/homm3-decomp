@@ -1,7 +1,10 @@
 --!strict
 -- Content from ac_data and ids at 75e384802. Columns are warrior, mage, adventurer and mastery affinity.
 local Id = require("../api/ids")
-local weights: {[Id.Skill]: {number}} = {
+local C = require("../api/catalog")
+local Basics = require("./career_basics")
+type Row = typeof({0 :: C.Amount, 0 :: C.Amount, 0 :: C.Amount, Basics.path.none :: Basics.Path})
+local weights: {[Id.Skill]: Row} = {
     pathfinding = {3, 3, 7, 4},
     archery = {7, 2, 2, 1},
     logistics = {3, 2, 6, 4},

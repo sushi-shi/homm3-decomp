@@ -9,24 +9,25 @@ local Kind = require("./hero_armies").specialty
 local A = require("./career_basics")
 local S, U, I = C.skill, C.creature, C.item
 
-type Lesson = {id: number, rank: number}
-type Recruits = {slot: number, unit: number, low: number, high: number}
-type Template = {skills: {Lesson}?, book: boolean?, spell: number?, troops: {Recruits}?}
+type Lesson = {id: C.Skill, rank: C.Mastery}
+type Recruits = {slot: number, unit: C.Creature, low: number, high: number}
+type Template = {skills: {Lesson}?, book: boolean?, spell: C.Spell?, troops: {Recruits}?}
 type Preset = {
-    skills: {Lesson}?, spells: {{id: number, known: boolean}}?, primary: {number}?,
-    gear: {number}?, troops: {Recruits}?, grandmaster: number?, ability: number?,
+    skills: {Lesson}?, spells: {{id: C.Spell, known: boolean}}?, primary: {number}?,
+    gear: {C.Item}?, troops: {Recruits}?, grandmaster: C.Skill?,
+    ability: number?, -- one of `Commanders.talent`
 }
 
-local function skill(id: number, rank: number): Lesson
+local function skill(id: C.Skill, rank: C.Mastery): Lesson
     return {id = id, rank = rank}
 end
 
-local function stack(slot: number, unit: number, low: number, high: number): Recruits
+local function stack(slot: number, unit: C.Creature, low: number, high: number): Recruits
     return {slot = slot, unit = unit, low = low, high = high}
 end
 
 -- Story templates replace the pair of starting skills as a unit.
-local templates: {[number]: Template} = {
+local templates: {[C.Hero]: Template} = {
     [3] = {skills = {skill(S.navigation, 1), skill(S.diplomacy, 1)}},
     [4] = {skills = {skill(S.estates, 1), skill(S.leadership, 1)}},
     [5] = {troops = {stack(2, U.swordsman, 2, 3)}},
@@ -154,7 +155,7 @@ local templates: {[number]: Template} = {
 
 -- Presets patch the first instance before any map-specific overrides.
 -- Rank zero removes the skill, and a false known flag forgets the spell.
-local presets: {[number]: Preset} = {
+local presets: {[C.Hero]: Preset} = {
     [3] = {skills = {skill(S.learning, 0), skill(S.leadership, 0), skill(S.diplomacy, 1)}},
     [4] = {ability = 11},
     [5] = {troops = {stack(2, U.swordsman, 2, 3)}},
@@ -314,7 +315,7 @@ local presets: {[number]: Preset} = {
     [145] = {grandmaster = S.schoolOfFireMagic},
 }
 
-local specialties: {[number]: {kind: number, target: number}} = {
+local specialties: {[C.Hero]: {kind: C.Specialty, target: number}} = {
     [4] = {kind = 3, target = 2},
     [13] = {kind = 0, target = S.schoolOfWaterMagic},
     [24] = {kind = 0, target = S.wisdom},
@@ -362,7 +363,8 @@ local specialties: {[number]: {kind: number, target: number}} = {
     [155] = {kind = 1, target = U.devil},
 }
 
-local pictures = {
+-- By the numbers of the heroes, from 1.
+local pictures: {C.SpecialtyPicture} = {
     0, 160, 161, 3, 274, 162, 6, 164, 8, 9, 10, 11,
     163, 305, 14, 15, 16, 169, 15, 172, 20, 170, 173, 23,
     304, 25, 26, 8, 305, 295, 30, 171, 178, 301, 179, 16,

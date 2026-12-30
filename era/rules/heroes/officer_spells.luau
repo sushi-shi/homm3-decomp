@@ -28,7 +28,7 @@ local words = T.advanced_classes.officers
 local spell = C.spell
 
 local credits = {5, 10, 20, 30, 50}
-local function pick(hero: W.Hero, c: Commanders.Commander, id: number, choose: boolean)
+local function pick(hero: W.Hero, c: Commanders.Commander, id: C.Spell, choose: boolean)
     local o, owner = Officers.profile(hero, c), hero.owner
     local initial, bought = Roles.factionSpell[c.faction], Careers.officerBook[id]
     local study = game:spell(id)
@@ -53,36 +53,39 @@ local function pick(hero: W.Hero, c: Commanders.Commander, id: number, choose: b
     end
 end
 
-local box, title, okay = 40, 60, 30722
-local function illustrated(hero: W.Hero, c: Commanders.Commander, school: {number}, window: W.Window)
+-- The items of the window: the pictures of the spells, their boxes and the title.
+export type Control = number
+local control = table.freeze({picture = 1, box = 40, title = 60})
+local okay = Layout.button.okay
+local function illustrated(hero: W.Hero, c: Commanders.Commander, school: {C.Spell}, window: W.Window)
     local numbers = {okay}
     for i, id in ipairs(school) do
         local study = game:spell(id)
         Layout.frame(window, i, id)
         if study then Layout.hint(window, i, study.name) end
         table.insert(numbers, i)
-        table.insert(numbers, box + i - 1)
+        table.insert(numbers, control.box + i - 1)
     end
-    Layout.text(window, title, words.chooseSpell())
+    Layout.text(window, control.title, words.chooseSpell())
     Layout.hint(window, okay, words.confirmSpell())
     Layout.open(window, numbers)
     while true do
         local current = Officers.profile(hero, c).spell
-        for i, id in ipairs(school) do Layout.frame(window, box + i - 1, if id == current then 1 else 0) end
+        for i, id in ipairs(school) do Layout.frame(window, control.box + i - 1, if id == current then 1 else 0) end
         local number, right = Layout.click(window, numbers)
         if not number or number == okay then return end
-        local id = school[number] or school[number - box + 1]
+        local id = school[number] or school[number - control.box + 1]
         local study = if id then game:spell(id) else nil
         if right and study then
             ui:popup(study.text)
         elseif id then
-            pick(hero, c, id, number >= box)
+            pick(hero, c, id, number >= control.box)
         end
     end
 end
 
 -- Without the pictures of the mod a list serves.
-local function listed(hero: W.Hero, c: Commanders.Commander, school: {number})
+local function listed(hero: W.Hero, c: Commanders.Commander, school: {C.Spell})
     while true do
         local current, rows = Officers.profile(hero, c).spell, {} :: {string}
         for _, id in ipairs(school) do
@@ -134,12 +137,12 @@ end
 
 -- The Shield of a Hierophant and the Bloodlust of an Ogre Leader do more for
 -- one blow. The number is that of the spell, for the stack under it.
-local charge = State.stack("officers.charge")
-local function charged(stack: W.Stack?, id: number): boolean
+local charge = State.stack("officers.charge") :: State.Saved<W.Stack, C.Spell>
+local function charged(stack: W.Stack?, id: C.Spell): boolean
     return stack ~= nil and charge:get(stack) == id and stack:effect(id) > 0
 end
 
-local function elemental(battle: W.Battle, side: number, o: Records.Officer, hero: W.Hero)
+local function elemental(battle: W.Battle, side: C.Side, o: Records.Officer, hero: W.Hero)
     local level = o.level
     local factor = if level >= 55 then 25 elseif level >= 50 then 20 elseif level >= 30 then 10 else 5
     local power = o.traits[5]

@@ -9,13 +9,14 @@ local T = require("../api/text")
 local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
+local Records = require("./class_records")
 local Roles = require("./career_officer_roles")
 local ui = W.ui
 
-local fireMage, ancient = 1, 2
+local secret = Roles.secret
 local credits = 125
--- The first classes are 1 to 9.
-local order = {5, 7, 3, 1, 6, 4, 2, 8, 9}
+-- All first classes in the order of the riddle.
+local order: {Records.Role} = {5, 7, 3, 1, 6, 4, 2, 8, 9}
 
 local known = State.profile("careers.secretClasses", 0)
 -- The same for this game, so that a save keeps what its player had, and how
@@ -26,7 +27,7 @@ local function unlocks(): number
     return bit32.bor(known:get(), here:get())
 end
 
-local function open(secret: number, path: number)
+local function open(secret: Roles.Secret, path: Records.Role)
     here:set(bit32.bor(unlocks(), secret))
     known:set(bit32.bor(known:get(), here:get()))
     ui:sound("ULTIMATEARTIFACT.wav")
@@ -34,34 +35,34 @@ local function open(secret: number, path: number)
         {C.picture.monster, C.creature.faerieDragon + 65536})
 end
 
--- A click in the window with the first classes, 0 for anything else in it.
-local function clicked(path: number)
-    if bit32.btest(unlocks(), ancient) then return end
+-- A click in the window with the first classes, none for anything else in it.
+local function clicked(path: Records.Role)
+    if bit32.btest(unlocks(), secret.ancient) then return end
     local at = progress:get()
     if path == 0 or at >= #order or path ~= order[at + 1] then
         if at ~= 0 then progress:set(0) end
         return
     end
     progress:set(at + 1)
-    if at + 1 == #order then open(ancient, 29) end
+    if at + 1 == #order then open(secret.ancient, 29) end
 end
 
 local function fought(e: E.HeroFought, _: E.HeroFoughtResult)
     local owner = e.hero.owner
     if e.human and owner and owner.present and Commanders.of(e.hero) and Careers.credits:get(e.hero) >= credits
-        and not bit32.btest(unlocks(), fireMage) then
-        open(fireMage, 9)
+        and not bit32.btest(unlocks(), secret.fireMage) then
+        open(secret.fireMage, 9)
     end
 end
 
 -- The obelisks of the map, counted from 1, each tell one place of the riddle.
 local function clue(obelisk: number): string?
     local path = order[obelisk]
-    if bit32.btest(unlocks(), ancient) or not path then return nil end
+    if bit32.btest(unlocks(), secret.ancient) or not path then return nil end
     return T.advanced_classes.officers.ancientClue({choice = obelisk, path = Roles.names[path]})
 end
 
 return table.freeze({
     unlocks = unlocks, clicked = clicked, fought = fought, clue = clue,
-    credits = credits, fireMage = fireMage, ancient = ancient,
+    credits = credits, fireMage = secret.fireMage, ancient = secret.ancient,
 })
