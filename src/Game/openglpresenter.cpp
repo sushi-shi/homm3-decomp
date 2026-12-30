@@ -529,7 +529,7 @@ bool TOpenGlPresenter::Command(i32 command)
     switch (command) {
     case OPENGL_COMMAND_ASPECT:
         options.keepAspect = !options.keepAspect;
-        gHDOptions.SaveOpenGlOption("Aspect", options.keepAspect ? 1 : 0);
+        gHDOptions.SaveOpenGlOption("Aspect", options.keepAspect);
         OptionsChanged();
         Resize();
         return true;
@@ -542,16 +542,16 @@ bool TOpenGlPresenter::Command(i32 command)
         // The benchmark and its counter go together.
         options.benchmark = !options.benchmark;
         options.showFps = options.benchmark;
-        gHDOptions.SaveOpenGlOption("Benchmark", options.benchmark ? 1 : 0);
-        gHDOptions.SaveOpenGlOption("ShowFPS", options.showFps ? 1 : 0);
+        gHDOptions.SaveOpenGlOption("Benchmark", options.benchmark);
+        gHDOptions.SaveOpenGlOption("ShowFPS", options.showFps);
         OptionsChanged();
         return true;
     case OPENGL_COMMAND_SHOW_FPS:
         options.showFps = !options.showFps;
-        gHDOptions.SaveOpenGlOption("ShowFPS", options.showFps ? 1 : 0);
+        gHDOptions.SaveOpenGlOption("ShowFPS", options.showFps);
         if (!options.showFps && options.benchmark) {
             options.benchmark = false;
-            gHDOptions.SaveOpenGlOption("Benchmark", 0);
+            gHDOptions.SaveOpenGlOption("Benchmark", false);
         }
         OptionsChanged();
         return true;

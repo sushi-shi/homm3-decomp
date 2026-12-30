@@ -44,9 +44,12 @@ struct TOpenGlFrame {
     TOpenGlColors colors;
 };
 
+// The first pass of a filter that draws the picture once.
+const EOpenGlShader NO_OPENGL_PASS = OPENGL_SHADER_COUNT;
+
 // The programs of a filter (openglshaders.h).
 struct TOpenGlPasses {
-    // OPENGL_SHADER_COUNT when the picture is drawn once.
+    // NO_OPENGL_PASS when the picture is drawn once.
     EOpenGlShader first;
     EOpenGlShader last;
     // The first pass draws the picture twice as large; otherwise it draws
