@@ -7420,9 +7420,10 @@ static bool DrawInterfaceAdventureFrame()
         RepeatDown(p[PIECE_FILL], W - p[PIECE_DATE]->GetWidth(), panelBottom, H);
         RepeatDown(p[PIECE_RR], W - p[PIECE_RR]->GetWidth(), panelBottom, H);
         RepeatDown(p[PIECE_R], W - panelPieceLeft, panelBottom, H);
+        // Its left edge is transparent beside the map and the status bar.
         p[PIECE_RU]->Draw(0, 0, p[PIECE_RU]->GetWidth(), panelBottom,
                           gpWindowManager->screenBitmap,
-                          W - p[PIECE_RU]->GetWidth(), 0, false);
+                          W - p[PIECE_RU]->GetWidth(), 0, true);
         p[PIECE_LD]->Draw(0, 0, p[PIECE_LD]->GetWidth(), p[PIECE_LD]->GetHeight(),
                           gpWindowManager->screenBitmap, 0,
                           H - p[PIECE_LD]->GetHeight(), true);

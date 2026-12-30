@@ -109,15 +109,17 @@ void TWideBar::DrawPart(EPart part, i32 barX, i32 partWidth) const
                    parentWindow->y + y, true);
 }
 
+// The middle part also lies under the right one, whose corners are
+// transparent.
 void TWideBar::Draw() const
 {
-    const i32 rightX = width - m_part[PART_RIGHT].width;
     const i32 step = m_part[PART_MIDDLE].width;
     DrawPart(PART_LEFT, 0, m_part[PART_LEFT].width);
-    for (i32 barX = m_part[PART_LEFT].width; step > 0 && barX < rightX;
+    for (i32 barX = m_part[PART_LEFT].width; step > 0 && barX < width;
          barX += step)
-        DrawPart(PART_MIDDLE, barX, min(step, rightX - barX));
-    DrawPart(PART_RIGHT, rightX, m_part[PART_RIGHT].width);
+        DrawPart(PART_MIDDLE, barX, min(step, width - barX));
+    DrawPart(PART_RIGHT, width - m_part[PART_RIGHT].width,
+             m_part[PART_RIGHT].width);
 }
 
 void TWideBar::SetPlayerPaletteColors(i32 whichPlayer)
