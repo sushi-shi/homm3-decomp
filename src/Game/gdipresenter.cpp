@@ -29,8 +29,6 @@ enum EWindowFilter {
     FILTER_BILINEAR_SHARPER,
     FILTER_BILINEAR_2X_SHARPER,
     FILTER_BILINEAR_3X_SHARPER,
-    FILTER_LINEAR_SHARPER,
-    FILTER_LINEAR_2X_SHARPER,
     FILTER_LINEAR_AND_SHARPEN,
     // The picture enlarged twice with 2xSaI, then scaled as the two
     // before.
@@ -47,7 +45,7 @@ static const EWindowFilter g_16BitFilters[] = {
 // build without 2xSaI sharpens the plain bilinear one instead. 6 is
 // "Custom", not made in HD either, and shows nearest pixels.
 static const EWindowFilter g_32BitFilters[] = {
-    FILTER_NONE, FILTER_LINEAR_SHARPER, FILTER_LINEAR_2X_SHARPER,
+    FILTER_NONE, FILTER_BILINEAR_SHARPER, FILTER_BILINEAR_2X_SHARPER,
     FILTER_LINEAR_AND_SHARPEN, FILTER_BSA_2X_SHARPER,
     FILTER_BSA_AND_SHARPEN, FILTER_NONE
 };
@@ -332,9 +330,17 @@ void TGdiPresenter::Show(HDC window, const RECT& requested)
             for (i32 x = 0; x < width; ++x)
                 target[x] = source[x] & 0xffffff;
         } else {
+            // The window that never scales shows 16-bit pixels as Windows
+            // would; the scalers start from zeros in the low bits.
             const u16* source = shown.GetMap(rect.left, y);
-            for (i32 x = 0; x < width; ++x)
-                target[x] = Pixel32FromRGB565(source[x]);
+            i32 x;
+            if (m_resizable) {
+                for (x = 0; x < width; ++x)
+                    target[x] = Pixel32FromRGB565(source[x]);
+            } else {
+                for (x = 0; x < width; ++x)
+                    target[x] = ShownPixel32FromRGB565(source[x]);
+            }
         }
     }
 
@@ -555,7 +561,7 @@ EWindowFilter TGdiPresenter::Filter() const
         return g_16BitFilters[m_filter];
     const EWindowFilter filter = g_32BitFilters[m_filter];
     if (!Have2xSaI() && filter == FILTER_BSA_2X_SHARPER)
-        return FILTER_LINEAR_2X_SHARPER;
+        return FILTER_BILINEAR_2X_SHARPER;
     if (!Have2xSaI() && filter == FILTER_BSA_AND_SHARPEN)
         return FILTER_LINEAR_AND_SHARPEN;
     return filter;
@@ -649,14 +655,9 @@ void TGdiPresenter::Scale(const RECT& out)
         pass.sharpening = SHARPEN_TERMS_QUARTER;
         break;
     case FILTER_BILINEAR_3X_SHARPER:
-        pass.sharpening = SHARPEN_TERMS_HALF;
-        break;
-    case FILTER_LINEAR_SHARPER:
-        pass.sharpening = SHARPEN_SIXTEENTH_OF_128;
-        break;
-    case FILTER_LINEAR_2X_SHARPER:
     case FILTER_BSA_2X_SHARPER:
-        pass.sharpening = SHARPEN_THIRTYSECOND_OF_128;
+        // The enlarged picture is softer, so it is sharpened more.
+        pass.sharpening = SHARPEN_TERMS_HALF;
         break;
     case FILTER_LINEAR_AND_SHARPEN:
     case FILTER_BSA_AND_SHARPEN: {
@@ -669,6 +670,8 @@ void TGdiPresenter::Scale(const RECT& out)
         pass.target.bits = m_unsharpened;
         m_threads.Run(pass, around, rows);
         pass.kernel = TScalePass::KERNEL_FIVE_TAP;
+        pass.sharpening = Filter() == FILTER_BSA_AND_SHARPEN
+            ? SHARPEN_CROSS_QUARTER : SHARPEN_CROSS_FIFTH;
         pass.source = pass.target;
         pass.target = scaled;
         break;

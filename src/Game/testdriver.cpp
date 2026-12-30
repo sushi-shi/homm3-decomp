@@ -30,6 +30,7 @@
 #include "message.h"
 #include "misc.h"
 #include "presenter.h"
+#include "screengeometry.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -198,6 +199,8 @@ std::vector<i32> g_lineNumbers;
 size_t g_nextLine = 0;
 i32 g_currentLine = 0;
 i32 g_failedAssertions = 0;
+// TestDriverFault, which other threads call too.
+volatile LONG g_faults = 0;
 
 u32 g_now = kStartTime;
 u32 g_frames = 0;
@@ -221,8 +224,11 @@ u32 g_idleSince = 0;
 
 bool g_running = false;
 bool g_injecting = false;
-i32 g_pointerX = 400;
-i32 g_pointerY = 300;
+// Where the script put the pointer. Until then it is in the middle of the
+// screen, where a new display has it.
+bool g_pointerMoved = false;
+i32 g_pointerX = 0;
+i32 g_pointerY = 0;
 // The keyboard as GetKeyState sees it, kept by the driver alone.
 BYTE g_keyState[256];
 
@@ -785,6 +791,7 @@ void DeliverKey(const TKey& key, bool down)
 
 void DeliverPointer(const TStep& step)
 {
+    g_pointerMoved = true;
     g_pointerX = step.x;
     g_pointerY = step.y;
     UINT message = WM_MOUSEMOVE;
@@ -1065,7 +1072,7 @@ bool Execute(const TWords& words, bool run)
         if (words.size() > 2
             || (words.size() == 2 && !ParseNumber(words[1], value)))
             return false;
-        if (g_failedAssertions && value == EXIT_PASSED)
+        if ((g_failedAssertions || g_faults) && value == EXIT_PASSED)
             value = EXIT_ASSERTION_FAILED;
         if (run)
             Quit(static_cast<i32>(value), "quit");
@@ -1129,7 +1136,7 @@ void Run()
         g_steps.clear();
         g_nextStep = 0;
         if (g_nextLine >= g_lines.size()) {
-            Quit(g_failedAssertions ? EXIT_ASSERTION_FAILED : EXIT_PASSED,
+            Quit(g_failedAssertions || g_faults ? EXIT_ASSERTION_FAILED : EXIT_PASSED,
                  "end of script");
         }
         g_currentLine = g_lineNumbers[g_nextLine];
@@ -1275,7 +1282,15 @@ bool TestDriverPointer(i32& x, i32& y)
 {
     if (!TestDriverActive())
         return false;
-    x = g_pointerX;
-    y = g_pointerY;
+    x = g_pointerMoved ? g_pointerX : gScreen.width / 2;
+    y = g_pointerMoved ? g_pointerY : gScreen.height / 2;
     return true;
+}
+
+void TestDriverFault(const char* what, const char* detail)
+{
+    if (!TestDriverActive())
+        return;
+    InterlockedIncrement(const_cast<LONG*>(&g_faults));
+    Log("fault: %s\n%s", what, detail);
 }

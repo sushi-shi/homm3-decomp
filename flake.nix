@@ -52,8 +52,9 @@
 
       # AMD FidelityFX Super Resolution 1.0.2 (MIT) for the filters FSR and
       # RCAS of the OpenGL modes. Not part of this tree either: the two
-      # headers are compiled in as text, unchanged, licence included, and
-      # openglshaders.cpp puts the HD edition's exact divisions between them.
+      # headers are compiled in as text, licence included, with one edit
+      # (cmake/fsr1-hd.sed) that gives RCAS the HD edition's limits;
+      # openglshaders.cpp puts the edition's exact divisions between them.
       fsr1File = name: hash: pkgs.fetchurl {
         url = "https://raw.githubusercontent.com/GPUOpen-Effects/FidelityFX-FSR/v1.0.2/ffx-fsr/${name}";
         inherit hash;
@@ -70,7 +71,8 @@
         }
         {
           lines g_ffxA "$ffxA"
-          lines g_ffxFsr1 "$ffxFsr1"
+          LC_ALL=C sed -E -f ${./cmake/fsr1-hd.sed} "$ffxFsr1" > ffx_fsr1.h
+          lines g_ffxFsr1 ffx_fsr1.h
         } > "$out/fsr1_glsl.inc"
       '';
 

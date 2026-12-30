@@ -69,6 +69,14 @@ inline TPixel32 Pixel32FromRGB565(u32 color)
         | ((color & 0x1f) << 3);
 }
 
+// The same with the low bits filled from the high ones, as Windows and
+// graphics cards show such a pixel: white becomes 0xffffff.
+inline TPixel32 ShownPixel32FromRGB565(u32 color)
+{
+    const TPixel32 pixel = Pixel32FromRGB565(color);
+    return pixel | ((pixel >> 5) & 0x070007) | ((pixel >> 6) & 0x000300);
+}
+
 // Half and quarter of every channel of a pixel, the steps of the
 // shadows and the 50/50 blends. The 16-bit masks depend on the display
 // (CSpriteFrame::div2mask, div4mask); these are the 32-bit ones.

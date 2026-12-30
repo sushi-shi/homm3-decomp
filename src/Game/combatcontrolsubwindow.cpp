@@ -374,29 +374,6 @@ void TCombatControlSubWindow::FrameQueueStack(const army* stack)
 }
 
 namespace {
-// A pixel of a screen format picture as 0x00RRGGBB, and back.
-u32 GetPictureColor(const Bitmap16Bit& picture, i32 x, i32 y)
-{
-    if (TrueColorScreen())
-        return *picture.GetMap32(x, y) & 0xffffff;
-    const u32 pixel = *picture.GetMap(x, y);
-    if (Bitmap16Bit::green_mask == 0x7e0)
-        return Pixel32FromRGB565(pixel);
-    return ((pixel & 0x7c00) << 9) | ((pixel & 0x3e0) << 6) | ((pixel & 0x1f) << 3);
-}
-
-void SetPictureColor(Bitmap16Bit& picture, i32 x, i32 y, u32 color)
-{
-    if (TrueColorScreen())
-        *picture.GetMap32(x, y) = color;
-    else if (Bitmap16Bit::green_mask == 0x7e0)
-        *picture.GetMap(x, y) = static_cast<u16>(((color >> 8) & 0xf800)
-            | ((color >> 5) & 0x7e0) | ((color >> 3) & 0x1f));
-    else
-        *picture.GetMap(x, y) = static_cast<u16>(((color >> 9) & 0x7c00)
-            | ((color >> 6) & 0x3e0) | ((color >> 3) & 0x1f));
-}
-
 // A frame of one of the game's portrait sets at the queue's size, or NULL
 // when the set has no such frame. The HD mod reduces a whole set in one
 // go, drawing each frame over the ones before it, so a portrait's few
@@ -426,13 +403,13 @@ Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
         i32 y;
         for (y = 0; y < height; y++) {
             for (x = 0; x < width; x++)
-                source.Row(y)[x] = GetPictureColor(full, x, y);
+                source.Row(y)[x] = full.GetColor(x, y);
         }
         ReducePicture(source, target, !TrueColorScreen());
         portrait = new Bitmap16Bit(target.width, target.height);
         for (y = 0; y < target.height; y++) {
             for (x = 0; x < target.width; x++)
-                SetPictureColor(*portrait, x, y, target.Row(y)[x]);
+                portrait->SetColor(x, y, target.Row(y)[x]);
         }
     }
     ResourceManager::Dispose(sprite);

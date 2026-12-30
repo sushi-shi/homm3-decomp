@@ -75,6 +75,7 @@ target_sources(Heroes3 PRIVATE
   global.cpp
   gzinflatebuf.cpp
   gzfile.cpp
+  hdbutton.cpp
   hdheropicker.cpp
   hdini.cpp
   hdoptions.cpp

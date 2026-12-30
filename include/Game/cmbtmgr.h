@@ -932,6 +932,7 @@ private:
 
 public:
     void berserk_attack(army* current_army, const army* target);
+    void berserk_attack_nearer_hex(army* current_army, const army* target);
     i32 choose_melee_action(const army* current_army, bool teleport,
                             bool simulated, ECombatSide side);
     bool failed_siege();

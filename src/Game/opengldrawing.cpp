@@ -5,6 +5,8 @@
 
 #include "opengldrawing.h"
 
+#include "testdriver.h"
+
 static const EOpenGlShader NO_PASS = OPENGL_SHADER_COUNT;
 
 // By EOpenGlFilter.
@@ -271,14 +273,26 @@ float GammaExponent(float gamma)
     return static_cast<float>(1.0 / (curve > 0.000001 ? curve : 0.000001));
 }
 
-// OpenGL 2 and later. The corners of the picture are given twice, because
-// OpenGL counts rows from the bottom: a first pass writes the picture's top
-// row into row 0 of its texture, and the window has it at the top.
+// OpenGL 2 and later. The picture lies in the corner of a square texture
+// whose side is a power of two, black beyond it, as in the HD edition: the
+// place of a pixel then has no remainder in binary, and nearest pixels are
+// the edition's even where two are as near.
 //
-//     corners 0..3 (first pass)       corners 4..7 (the window)
-//     3--2   row 1 of the picture     3--2   row 0 of the picture
+//     0 +--------+  0
+//       | picture|
+//       |        |  height / side
+//       +- - - - +
+//       | black  |
+//       +--------+  1
+//
+// The picture is drawn upright into the window or, by a first pass, into a
+// texture. OpenGL counts rows from the bottom, so the picture's last row is
+// row 0 of that texture, and the second pass takes it from there.
+//
+//     corners 0..3 (the picture)      corners 4..7 (the second pass)
+//     0--1   0                        0--1   1
 //     |  |                            |  |
-//     0--1   row 0                    0--1   row 1
+//     3--2   height / side            3--2   0
 class TShaderDrawing : public TOpenGlDrawing {
 public:
     TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
@@ -293,7 +307,7 @@ public:
     virtual void Draw(const TOpenGlFrame& frame);
 
 private:
-    enum { FIRST_PASS_CORNERS = 0, WINDOW_CORNERS = 4 };
+    enum { PICTURE_CORNERS = 0, SECOND_PASS_CORNERS = 4 };
 
     struct TProgram {
         EOpenGlShader shader;
@@ -330,6 +344,8 @@ private:
     const bool m_twoPasses;
     const i32 m_width;
     const i32 m_height;
+    // The side of the picture's texture.
+    const i32 m_side;
     GLuint m_array;
     GLuint m_corners;
     GLuint m_texture;
@@ -344,15 +360,18 @@ TShaderDrawing::TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTe
                                const std::string& shaderVersion, i32 version, i32 width,
                                i32 height)
     : m_gl(gl), m_texts(texts), m_shaderVersion(shaderVersion), m_twoPasses(version >= 0x300),
-      m_width(width), m_height(height), m_array(0), m_corners(0), m_texture(0), m_framebuffer(0),
-      m_target(0), m_targetWidth(0), m_targetHeight(0)
+      m_width(width), m_height(height), m_side(PowerOfTwo(width > height ? width : height)),
+      m_array(0), m_corners(0), m_texture(0), m_framebuffer(0), m_target(0), m_targetWidth(0),
+      m_targetHeight(0)
 {
-    static const float corners[8][4] = {
-        // across, up, and the place in the picture
-        {-1.0f, -1.0f, 0.0f, 0.0f}, {1.0f, -1.0f, 1.0f, 0.0f},
-        {1.0f, 1.0f, 1.0f, 1.0f},   {-1.0f, 1.0f, 0.0f, 1.0f},
-        {-1.0f, -1.0f, 0.0f, 1.0f}, {1.0f, -1.0f, 1.0f, 1.0f},
-        {1.0f, 1.0f, 1.0f, 0.0f},   {-1.0f, 1.0f, 0.0f, 0.0f}
+    const float right = static_cast<float>(width) / m_side;
+    const float bottom = static_cast<float>(height) / m_side;
+    const float corners[8][4] = {
+        // across, up, and the place in the texture
+        {-1.0f, 1.0f, 0.0f, 0.0f},    {1.0f, 1.0f, right, 0.0f},
+        {1.0f, -1.0f, right, bottom}, {-1.0f, -1.0f, 0.0f, bottom},
+        {-1.0f, 1.0f, 0.0f, 1.0f},    {1.0f, 1.0f, 1.0f, 1.0f},
+        {1.0f, -1.0f, 1.0f, 0.0f},    {-1.0f, -1.0f, 0.0f, 0.0f}
     };
     if (m_twoPasses) {
         m_gl.GenVertexArrays(1, &m_array);
@@ -373,8 +392,9 @@ TShaderDrawing::TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTe
     SetTextureEdges(GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_BGRA_EXT, GL_UNSIGNED_BYTE,
-                 NULL);
+    const std::vector<u32> black(static_cast<size_t>(m_side) * m_side);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_side, m_side, 0, GL_BGRA_EXT, GL_UNSIGNED_BYTE,
+                 &black[0]);
 }
 
 TShaderDrawing::~TShaderDrawing()
@@ -395,6 +415,18 @@ TShaderDrawing::~TShaderDrawing()
     }
 }
 
+// A filter whose program the driver refuses is drawn as another one. The
+// driver's own words are for whoever looks why.
+void ReportRefused(const char* what, const char* reason)
+{
+    OutputDebugStringA(reason);
+#if HOMM3_TEST_DRIVER
+    TestDriverFault(what, reason);
+#else
+    (void)what;
+#endif
+}
+
 GLuint TShaderDrawing::Compile(GLenum type, const std::string& text)
 {
     const GLuint shader = m_gl.CreateShader(type);
@@ -405,12 +437,11 @@ GLuint TShaderDrawing::Compile(GLenum type, const std::string& text)
     m_gl.GetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
     if (compiled)
         return shader;
-    // For whoever looks why a filter is not there.
     char log[1024];
     GLsizei length = 0;
     m_gl.GetShaderInfoLog(shader, sizeof(log) - 1, &length, log);
     log[length] = '\0';
-    OutputDebugStringA(log);
+    ReportRefused("the OpenGL driver does not compile a filter's program", log);
     m_gl.DeleteShader(shader);
     return 0;
 }
@@ -457,6 +488,7 @@ size_t TShaderDrawing::FindProgram(EOpenGlShader shader, i32 controls)
                 m_gl.UseProgram(name);
                 m_gl.Uniform1i(m_gl.GetUniformLocation(name, "tex01"), 0);
             } else {
+                ReportRefused("the OpenGL driver does not link a filter's program", "");
                 m_gl.DeleteProgram(name);
             }
         }
@@ -546,8 +578,8 @@ bool TShaderDrawing::DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& fram
 
     const i32 width = frame.place.right - frame.place.left;
     const i32 height = frame.place.bottom - frame.place.top;
-    i32 texWidth = m_width;
-    i32 texHeight = m_height;
+    i32 texWidth = m_side;
+    i32 texHeight = m_side;
     if (twice) {
         const TProgram& first = m_programs[firstIndex];
         const i32 targetWidth = passes.firstDoubles ? m_width * 2 : width;
@@ -556,21 +588,21 @@ bool TShaderDrawing::DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& fram
             return false;
         glViewport(0, 0, targetWidth, targetHeight);
         m_gl.UseProgram(first.name);
-        SetSizes(first, m_width, m_height, targetWidth, targetHeight);
+        // The whole texture as it would be drawn.
+        SetSizes(first, m_side, m_side, targetWidth * m_side / m_width,
+                 targetHeight * m_side / m_height);
         glBindTexture(GL_TEXTURE_2D, m_texture);
         SetTextureSmooth(false);
-        glDrawArrays(GL_TRIANGLE_FAN, FIRST_PASS_CORNERS, 4);
+        glDrawArrays(GL_TRIANGLE_FAN, PICTURE_CORNERS, 4);
         m_gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
         if (filter == OPENGL_FILTER_BSA_SHARPEN) {
             // The pixels of the window.
             texWidth = width;
             texHeight = height;
-        } else {
-            // RCAS compares pixels a step apart that is not one of the
-            // window's: as in the HD edition it is the picture over the
-            // side of the square texture, a power of two, that holds it.
-            texWidth = texHeight = PowerOfTwo(m_width > m_height ? m_width : m_height);
         }
+        // RCAS compares pixels a step apart that is not one of the
+        // window's: as in the HD edition it is the first pass's picture
+        // over the side of the game picture's texture.
     }
 
     StartWindow(frame);
@@ -580,7 +612,7 @@ bool TShaderDrawing::DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& fram
     SetColors(last, frame.colors);
     glBindTexture(GL_TEXTURE_2D, twice ? m_target : m_texture);
     SetTextureSmooth(passes.smooth);
-    glDrawArrays(GL_TRIANGLE_FAN, WINDOW_CORNERS, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, twice ? SECOND_PASS_CORNERS : PICTURE_CORNERS, 4);
     return true;
 }
 

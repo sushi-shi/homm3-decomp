@@ -63,21 +63,6 @@ help text and its list of turn timers under the players; both are \
 multiplayer rules our game does not have, so it keeps the original's \
 panel."""
 
-[[pictures]]
-files = ["800x600-mode*/menus/menu-options.png",
-         "800x600-mode*/adventure-screens/system-options.png"]
-areas = [[186, 480, 194, 38]]
-reason = """The effects volume: the tests run without a sound device. Our \
-game then turns the effects off, as the original does; the mod found one \
-to open."""
-
-[[pictures]]
-files = ["1024x768-mode*/menus/menu-options.png"]
-areas = [[298, 564, 194, 38]]
-reason = """The effects volume: the tests run without a sound device. Our \
-game then turns the effects off, as the original does; the mod found one \
-to open."""
-
 # -------------------------------------------------------- adventure map
 
 [[pictures]]
@@ -85,7 +70,7 @@ files = ["800x600-mode*/adventure-map.png",
          "800x600-mode*/adventure-screens/map.png",
          "800x600-mode*/adventure-screens/map-again.png",
          "800x600-mode*/adventure-screens/system-options.png"]
-areas = [[112, 172, 84, 106], [284, 236, 30, 16], [217, 338, 42, 56],
+areas = [[112, 172, 84, 110], [284, 236, 30, 16], [217, 338, 42, 56],
          [345, 367, 84, 98], [421, 143, 20, 17]]
 reason = """Animated objects of the map in another phase: the dwelling and \
 the treasures in the west, the town's flag, the two monsters, the \
@@ -95,8 +80,9 @@ glitter in the wood."""
 files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/advmap/map.png",
          "1024x768-mode*/advmap/quick-menu.png",
-         "1024x768-mode*/advmap/map-grid.png"]
-areas = [[208, 236, 84, 106], [380, 300, 30, 16], [313, 402, 42, 56],
+         "1024x768-mode*/advmap/map-grid.png",
+         "1024x768-mode*/advmap/map-dragged.png"]
+areas = [[208, 236, 84, 110], [380, 300, 30, 16], [313, 402, 42, 56],
          [441, 431, 84, 98], [517, 207, 20, 17]]
 reason = """Animated objects of the map in another phase: the dwelling and \
 the treasures in the west, the town's flag, the two monsters, the \
@@ -112,17 +98,10 @@ files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/scenario-start.png",
          "1024x768-mode*/advmap/*.png", "1024x768-mode*/combat/*.png",
          "1024x768-mode*/town-keys/*.png"]
-areas = [[604, 742, 418, 24]]
+areas = [[812, 742, 210, 24]]
 reason = """The mod's bar while its online lobby is on: the date at the \
 right, without a box, and the lobby's button. Our game has no lobby and \
 shows the mod's bar without it."""
-
-[[pictures]]
-files = ["1024x768-mode*/town-keys/*.png"]
-areas = [[300, 722, 420, 20]]
-reason = """The map's status line under the town names what the pointer \
-was over: it stood in the middle of the mod's screen, at 400,300 on \
-ours."""
 
 # ----------------------------------------------------------------- town
 
@@ -151,12 +130,12 @@ files = ["800x600-mode*/town-keys/tavern.png",
          "800x600-mode*/tavern-invite/invite-last.png",
          "800x600-mode*/tavern-invite/second-offer.png",
          "800x600-mode*/tavern-invite/after-hire.png"]
-areas = [[271, 103, 258, 122]]
+areas = [[272, 104, 256, 120]]
 reason = "The tavern's film, which plays by the real clock."
 
 [[pictures]]
 files = ["1024x768-mode*/town-keys/tavern.png"]
-areas = [[383, 187, 258, 122]]
+areas = [[384, 188, 256, 120]]
 reason = "The tavern's film, which plays by the real clock."
 
 # --------------------------------------------------------------- battle
@@ -171,9 +150,10 @@ one in another phase of their animation."""
 
 [[pictures]]
 files = ["1024x768-mode*/combat/log.png"]
-areas = [[138, 82, 24, 22], [836, 186, 24, 98], [836, 440, 24, 98]]
-reason = """The hero's flag and what the log leaves of the enemy's stacks \
-in another phase of their animation."""
+areas = [[138, 82, 24, 22], [828, 186, 32, 98], [828, 440, 32, 98]]
+reason = """The hero's flag and what the log leaves of the enemy's stacks, \
+its shadow over them, in another phase of their animation. Under the log \
+the battle stands still in both."""
 
 # --------------------------------------- the display (NAME.screen.png)
 
@@ -187,6 +167,18 @@ reason = """The menus' background film, as above, scaled, with the pixels \
 a filter mixes with it."""
 
 [[pictures]]
+files = ["1024x768-mode*/window/in-window.screen.png"]
+areas = [[116, 503, 4, 4], [116, 133, 4, 4]]
+reason = "The menus' background film, as above, in the window."
+
+[[pictures]]
+files = ["1024x768-mode5-on-1600x1200/window/in-window.screen.png"]
+areas = [[700, 594, 122, 110]]
+reason = """The Back button: in the window the display's pointer lies on it, \
+and the mod lights it. Ours goes by the test driver's pointer, which stays \
+in the middle of the game's picture."""
+
+[[pictures]]
 files = ["1024x768-mode1/window/main-menu.screen.png",
          "1024x768-mode1/window/new-game.screen.png",
          "1024x768-mode1/window/full-screen.screen.png"]
@@ -195,13 +187,13 @@ reason = "The menus' background film, as above."
 
 [[pictures]]
 files = ["1024x768-mode5-on-1600x1200/*.screen.png"]
-areas = [[780, 580, 90, 90]]
+areas = [[800, 600, 16, 28]]
 reason = """The pointer, a Windows cursor in the middle of the display: \
 the mod's display was saved without it."""
 
 [[pictures]]
 files = ["1024x768-mode1/*.screen.png"]
-areas = [[500, 372, 60, 60]]
+areas = [[512, 384, 16, 28]]
 reason = """The pointer, a Windows cursor in the middle of the display: \
 the mod's display was saved without it."""
 

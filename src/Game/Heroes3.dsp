@@ -298,6 +298,10 @@ SOURCE=.\game.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\gamefolders.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\gdipresenter.cpp
 # End Source File
 # Begin Source File
@@ -328,11 +332,23 @@ SOURCE=.\gzinflatebuf.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hdbutton.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdheropicker.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\hdini.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\hdoptions.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdscenario.cpp
 # End Source File
 # Begin Source File
 
@@ -1079,6 +1095,10 @@ SOURCE=..\..\include\ResourceManager\gamecontext.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\gamefolders.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\gametypewindow.h
 # End Source File
 # Begin Source File
@@ -1103,11 +1123,23 @@ SOURCE=..\..\include\Game\gzinflatebuf.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\hdbutton.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdheropicker.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\hdini.h
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\include\Game\hdoptions.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdscenario.h
 # End Source File
 # Begin Source File
 

@@ -35,10 +35,12 @@ inline u32 Clamp(i32 value)
     return static_cast<u32>(value);
 }
 
-// One channel moved towards another by weight / 256, rounded down.
+// One channel moved towards another by weight / 256. Both products are
+// rounded down apart, so the result can be a step from the exact one either
+// way.
 inline i32 Mix(i32 from, i32 to, i32 weight)
 {
-    return from + (((to - from) * weight) >> 8);
+    return from + ((to * weight) >> 8) - ((from * weight) >> 8);
 }
 
 inline u32 SourcePixel(const TPixelPlane& source, i32 x, i32 y)
@@ -84,10 +86,6 @@ i32 Sharpened(i32 a, i32 right, i32 below, ESharpening sharpening)
         return a + (a >> 1) - (below >> 2) - (right >> 2);
     case SHARPEN_TERMS_HALF:
         return a + a - (below >> 1) - (right >> 1);
-    case SHARPEN_SIXTEENTH_OF_128:
-        return a + (((2 * a - right - below) * 16) >> 7);
-    case SHARPEN_THIRTYSECOND_OF_128:
-        return a + (((2 * a - right - below) * 32) >> 7);
     default:
         return a;
     }
@@ -120,7 +118,8 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
     }
 
     // Each pixel is sharpened against the unsharpened pixels to its right
-    // and below it, so one more row and column are interpolated.
+    // and below it, so one more row and column are interpolated. The
+    // picture's last row has none below it and stays as it is.
     const i32 width = out.right - out.left + 1;
     u32* const rows = static_cast<u32*>(malloc(width * 2 * sizeof(u32)));
     if (!rows)
@@ -130,6 +129,10 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
     for (i32 first = 0; first < width; ++first)
         above[first] = BilinearPixel(source, (out.left + first) * stepX, out.top * stepY);
     for (i32 y = out.top; y < out.bottom; ++y) {
+        if (y + 1 >= target.height) {
+            memcpy(target.Row(y) + out.left, above, (width - 1) * sizeof(u32));
+            break;
+        }
         for (i32 next = 0; next < width; ++next)
             below[next] = BilinearPixel(source, (out.left + next) * stepX, (y + 1) * stepY);
         u32* to = target.Row(y) + out.left;
@@ -151,10 +154,10 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
 }
 
 void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
-                    const RECT& out)
+                    const RECT& out, ESharpening sharpening)
 {
-    const i32 CENTRE = 0x1cccc;
-    const i32 NEIGHBOUR = 0x3333;
+    const i32 NEIGHBOUR = sharpening == SHARPEN_CROSS_QUARTER ? 0x4000 : 0x3333;
+    const i32 CENTRE = 0x10000 + 4 * NEIGHBOUR;
     for (i32 y = out.top; y < out.bottom; ++y) {
         const u32* row = source.Row(y);
         const u32* up = source.Row(y > 0 ? y - 1 : y);
@@ -420,7 +423,7 @@ void TScalePass::Run(const RECT& out) const
         ScaleBilinear(source, target, out, sharpening);
         break;
     case KERNEL_FIVE_TAP:
-        SharpenFiveTap(source, target, out);
+        SharpenFiveTap(source, target, out, sharpening);
         break;
     case KERNEL_2XSAI:
         Scale2xSaI(source, target, out);

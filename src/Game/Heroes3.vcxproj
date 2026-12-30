@@ -124,6 +124,7 @@
     <ClCompile Include="..\ResourceManager\font.cpp" />
     <ClCompile Include="forcefeedback.cpp" />
     <ClCompile Include="game.cpp" />
+    <ClCompile Include="gamefolders.cpp" />
     <ClCompile Include="gdipresenter.cpp" />
     <ClCompile Include="..\ResourceManager\gamecontext.cpp" />
     <ClCompile Include="gametypewindow.cpp" />
@@ -133,8 +134,11 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="gzinflatebuf.cpp" />
+    <ClCompile Include="hdbutton.cpp" />
+    <ClCompile Include="hdheropicker.cpp" />
     <ClCompile Include="hdini.cpp" />
     <ClCompile Include="hdoptions.cpp" />
+    <ClCompile Include="hdscenario.cpp" />
     <ClCompile Include="hdtext.cpp" />
     <ClCompile Include="hdwindow.cpp" />
     <ClCompile Include="hero.cpp" />
@@ -337,14 +341,18 @@
     <ClInclude Include="..\..\include\Game\forcefeedback.h" />
     <ClInclude Include="..\..\include\Game\game.h" />
     <ClInclude Include="..\..\include\ResourceManager\gamecontext.h" />
+    <ClInclude Include="..\..\include\Game\gamefolders.h" />
     <ClInclude Include="..\..\include\Game\gametypewindow.h" />
     <ClInclude Include="..\..\include\Game\gameversion.h" />
     <ClInclude Include="..\..\include\ResourceManager\genericresource.h" />
     <ClInclude Include="..\..\include\Game\global.h" />
     <ClInclude Include="..\..\include\Game\gzfile.h" />
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h" />
+    <ClInclude Include="..\..\include\Game\hdbutton.h" />
+    <ClInclude Include="..\..\include\Game\hdheropicker.h" />
     <ClInclude Include="..\..\include\Game\hdini.h" />
     <ClInclude Include="..\..\include\Game\hdoptions.h" />
+    <ClInclude Include="..\..\include\Game\hdscenario.h" />
     <ClInclude Include="..\..\include\Game\hdtext.h" />
     <ClInclude Include="..\..\include\Game\hdwindow.h" />
     <ClInclude Include="..\..\include\Game\hero.h" />

@@ -42,29 +42,6 @@ const char* GlString(GLenum name)
     return text ? text : "?";
 }
 
-// An RGB565 channel at 8 bits: the brightest value becomes 255, as the
-// graphics card reads such pixels.
-u32 WidenChannel(u32 value, u32 largest)
-{
-    return (value * 255 + largest / 2) / largest;
-}
-
-// Every RGB565 pixel as a 32-bit one.
-class TPixelTable {
-public:
-    TPixelTable() : m_pixels(0x10000)
-    {
-        for (u32 pixel = 0; pixel < 0x10000; ++pixel) {
-            m_pixels[pixel] = (WidenChannel(pixel >> 11, 31) << 16)
-                | (WidenChannel((pixel >> 5) & 63, 63) << 8) | WidenChannel(pixel & 31, 31);
-        }
-    }
-    u32 operator[](u16 pixel) const { return m_pixels[pixel]; }
-
-private:
-    std::vector<u32> m_pixels;
-};
-
 // The pictures shown a second, over the last two seconds.
 class TFrameCounter {
 public:
@@ -377,14 +354,17 @@ void TOpenGlRenderer::ReadVersions(i32 renderer)
     ReadVersion(GlString(GL_VERSION), major, minor);
     m_driverVersion = (major << 8) | minor;
     // A version that lacks its functions, or cannot have the picture on
-    // one texture, counts as an older one.
+    // one texture with a power of two for its side, counts as an older one.
     if (m_driverVersion >= 0x300 && !HasVersion3(m_gl))
         m_driverVersion = 0x201;
     if (m_driverVersion >= 0x200 && !HasVersion2(m_gl))
         m_driverVersion = 0x104;
     GLint largest = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largest);
-    if (largest < m_width || largest < m_height)
+    i32 side = 1;
+    while (side < m_width || side < m_height)
+        side *= 2;
+    if (largest < side)
         m_driverVersion = 0x101;
 
     m_version = m_driverVersion;
@@ -447,7 +427,6 @@ void TOpenGlRenderer::Changed()
 
 void TOpenGlRenderer::Update(const Bitmap16Bit& picture, const RECT& rect)
 {
-    static const TPixelTable widened;
     if (!m_thread)
         return;
     EnterCriticalSection(&m_lock);
@@ -461,7 +440,7 @@ void TOpenGlRenderer::Update(const Bitmap16Bit& picture, const RECT& rect)
         } else {
             const u16* from = picture.GetMap(0, y);
             for (i32 x = rect.left; x < rect.right; ++x)
-                to[x] = widened[from[x]];
+                to[x] = ShownPixel32FromRGB565(from[x]);
         }
     }
     if (m_firstRow >= m_endRow) {
