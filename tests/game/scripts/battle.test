@@ -1,6 +1,7 @@
 # A battle with the peasants south-west of the town, with a fixed seed:
-# three rounds in which every stack of ours defends, then the computer
-# finishes it, the results window, and the map after it.
+# three rounds in which both stacks of ours defend, then the computer
+# finishes it, the results window, and the map after it. The peasants
+# attack at once, without a question.
 include common/to-map
 seed 1
 key down
@@ -8,15 +9,9 @@ wait idle 1500
 key down
 wait idle 1500
 key kp1
-wait window TDialogBox
-wait idle 500
-dump frame pursue
-key enter
 wait window TCombatWindow
 wait idle 2000
 dump frame round-1
-key d
-wait idle 3000
 key d
 wait idle 3000
 key d
@@ -26,11 +21,7 @@ key d
 wait idle 3000
 key d
 wait idle 3000
-key d
-wait idle 3000
 dump frame round-3
-key d
-wait idle 3000
 key d
 wait idle 3000
 key d

@@ -5,9 +5,6 @@ include common/to-map
 click 335 430
 wait idle 500
 click 335 430
-wait window TDialogBox
-wait idle 500
-key enter
 wait window TCombatResultsWindow
 wait idle 1000
 dump frame quick-results

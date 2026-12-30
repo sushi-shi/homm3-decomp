@@ -4,6 +4,7 @@
     gametest.py run [SUITE...] --game HEROES3.EXE [--only GLOB] [--jobs N]
     gametest.py approve [SUITE] [GLOB] [--results DIR]
     gametest.py record SUITE --game HEROES3.EXE
+    gametest.py compare-hd [PICTURES SET]
 
 A test is a script for the game's test driver (tests/game/scripts, see
 docs/hd-testing.md), run once for each variant of its suite
@@ -15,10 +16,16 @@ approved references, which live outside the repository; their hashes
 are in tests/game/references/<suite>.tsv, so a run can tell whether
 the references it sees are the approved ones.
 
-The paths of the installation, the HD data folder, the references and
-the working folder come from the command line, the environment
-(HOMM3_TEST_INSTALL, HOMM3_TEST_HD_DATA, HOMM3_TEST_REFERENCES,
-HOMM3_TEST_WORK) or ~/.config/homm3/tests.toml, in that order.
+A variant can also name a set of pictures recorded from the HD mod
+itself; every picture of the run is then compared with the mod's picture
+of the same step, outside the rectangles tests/game/hd-accepted.toml
+accepts.
+
+The paths of the installation, the HD data folder, the references, the
+HD mod's pictures and the working folder come from the command line, the
+environment (HOMM3_TEST_INSTALL, HOMM3_TEST_HD_DATA,
+HOMM3_TEST_REFERENCES, HOMM3_TEST_HD_REFERENCES, HOMM3_TEST_WORK) or
+~/.config/homm3/tests.toml, in that order.
 
 Sound stays off three ways, as the owner asked: the prefix has no audio
 driver (HKCU\\Software\\Wine\\Drivers Audio=""), the DLL overrides
@@ -29,6 +36,7 @@ import argparse
 import array
 import concurrent.futures
 import datetime
+import difflib
 import fcntl
 import fnmatch
 import hashlib
@@ -36,6 +44,7 @@ import html
 import json
 import os
 import queue
+import re
 import select
 import shutil
 import signal
@@ -51,6 +60,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests" / "game"
 SUITES_FILE = TESTS / "suites.toml"
+ACCEPTED_FILE = TESTS / "hd-accepted.toml"
 SCRIPTS = TESTS / "scripts"
 MANIFESTS = TESTS / "references"
 CONFIG_FILE = Path.home() / ".config" / "homm3" / "tests.toml"
@@ -89,6 +99,9 @@ HD_FOLDERS = ("Common", "Compability", "Lang", "Packs", "Templates")
 # Files the driver writes that are not results to compare.
 DRIVER_FILES = {"driver.log", "failure.bmp", "failure-windows.txt"}
 
+# The status of a run whose only fault is that it differs from the HD mod.
+UNLIKE_HD = "unlike HD"
+
 EXIT_NAMES = {0: "passed", 1: "assertion failed", 2: "script error",
               3: "wait timed out"}
 
@@ -115,6 +128,8 @@ def load_config(args):
     args.hd_data = pick("hd_data", "HOMM3_TEST_HD_DATA", "hd-data")
     args.references = pick("references", "HOMM3_TEST_REFERENCES",
                            "references")
+    args.hd_references = pick("hd_references", "HOMM3_TEST_HD_REFERENCES",
+                              "hd-references")
     args.work = pick("work", "HOMM3_TEST_WORK", "work",
                      Path.home() / ".cache" / "homm3-tests")
 
@@ -516,11 +531,15 @@ class Display:
 def write_hd_settings(settings_folder, overrides):
     """The player's settings file: the shipped defaults, the game's
     preferences (the HD edition keeps them in this file) and the
-    variant's values."""
+    variant's values. Only numbers, and numbers joined by x, may stand
+    without quotes: another word reads as a comment."""
     defaults = settings_folder / "#default#sod.ini"
     lines = defaults.read_text(encoding="latin-1").splitlines()
-    values = {name: str(value) for name, value in GAME_PREFERENCES.items()}
-    values.update({name: str(value) for name, value in overrides.items()})
+    values = {name: str(value)
+              for name, value in {**GAME_PREFERENCES, **overrides}.items()}
+    for name, value in values.items():
+        if not re.fullmatch(r"-?\d+(x\d+)*", value):
+            values[name] = '"%s"' % value
     out = []
     for line in lines:
         if line.startswith("<") and ">" in line:
@@ -532,10 +551,7 @@ def write_hd_settings(settings_folder, overrides):
                     comment = " " + line[line.index("{"):]
                 line = "<%s> = %s%s" % (name, value, comment)
         out.append(line)
-    for name, value in values.items():
-        if not value.lstrip("-").isdigit():
-            value = '"%s"' % value
-        out.append("<%s> = %s" % (name, value))
+    out += ["<%s> = %s" % item for item in values.items()]
     (settings_folder / "sod.ini").write_text("\r\n".join(out) + "\r\n",
                                              encoding="latin-1")
 
@@ -669,7 +685,8 @@ def run_test(job, prefix, timeout):
               "test": job["test"], "status": "error", "exit": None,
               "seconds": 0, "problems": [],
               "check_key_colour": job["key_colour"],
-              "key_colour_areas": job["key_colour_areas"]}
+              "key_colour_areas": job["key_colour_areas"],
+              "hd_set": job["hd_set"]}
     display = None
     try:
         display = Display(job["display"], run_dir / "display")
@@ -742,9 +759,10 @@ def judge_exit(result, run_dir):
 # Comparing a run with the references
 
 
-def compare(result, run_dir, references, manifest, suite):
-    """Compare a run's dumps with the manifest; record new and changed
-    files. A test passes when it ran and everything matches."""
+def compare(result, run_dir, references, manifest, suite, hd_root, accepted):
+    """Compare a run's dumps with the manifest and with the HD mod's
+    pictures; record new, changed and unlike files. A test passes when it
+    ran and everything matches."""
     out = run_dir / "out"
     prefix = "%s/%s/" % (result["variant"], result["test"])
     produced = {}
@@ -790,6 +808,17 @@ def compare(result, run_dir, references, manifest, suite):
                 result["artifacts"].append({"key": key, "name":
                                             key[len(prefix):],
                                             "state": "missing"})
+    if hd_root is not None and result.get("hd_set"):
+        compare_run_with_hd(
+            result, hd_root, accepted,
+            {name: (item["frame"].width, item["frame"].height,
+                    item["frame"].rgb())
+             for name, item in produced.items() if "frame" in item},
+            {name: item["source"].read_text()
+             for name, item in produced.items() if "frame" not in item},
+            run_dir / "preview")
+        result["problems"] += [hd_problem(record)
+                               for record in unlike_hd(result)]
     states = {a["state"] for a in result["artifacts"]}
     if result["status"] == "ran":
         if "changed" in states or "missing" in states \
@@ -797,6 +826,8 @@ def compare(result, run_dir, references, manifest, suite):
             result["status"] = "failed"
         elif "new" in states:
             result["status"] = "unapproved"
+        elif unlike_hd(result):
+            result["status"] = UNLIKE_HD
         else:
             result["status"] = "passed"
 
@@ -833,10 +864,296 @@ def preview(record, item, run_dir, references, suite, entry):
 
 
 # --------------------------------------------------------------------------
+# Comparing with the HD mod's own pictures. A set, <WxH>-mode<N> in the
+# hd-references folder, holds what the mod showed when it played our
+# scripts at that size and renderer mode: the pictures and window lists of
+# `start` directly, those of any other script in a folder of its name.
+
+# Different pixels are gathered in cells of this many pixels, and touching
+# cells make one region.
+CELL = 32
+
+HD_SAME = "identical"
+HD_ACCEPTED = "identical outside accepted differences"
+HD_DIFFERS = "differs"
+
+
+def load_accepted():
+    """The accepted differences: rectangles of pictures and text of window
+    lists that need not be the mod's, each with the reason."""
+    if not ACCEPTED_FILE.exists():
+        return {"pictures": [], "windows": []}
+    with open(ACCEPTED_FILE, "rb") as file:
+        data = tomllib.load(file)
+    for kind, fields in (("pictures", ("areas",)), ("windows", ("hd",
+                                                                "ours"))):
+        for entry in data.setdefault(kind, []):
+            if not entry.get("files") or not entry.get("reason", "").strip() \
+                    or any(field not in entry for field in fields):
+                sys.exit("gametest: an entry of [[%s]] in %s needs files,"
+                         " reason and %s: %s" % (kind, ACCEPTED_FILE,
+                                                 " and ".join(fields), entry))
+            for area in entry.get("areas", []):
+                if len(area) != 4 or min(area[2:]) <= 0:
+                    sys.exit("gametest: %s is not an area [X, Y, W, H] in %s"
+                             % (area, ACCEPTED_FILE))
+    return data
+
+
+def accepted_for(entries, key):
+    return [entry for entry in entries
+            if any(fnmatch.fnmatchcase(key, glob) for glob in entry["files"])]
+
+
+def join_regions(cells):
+    """Join touching cells (diagonals too) into regions, largest first:
+    [different pixels, x, y, width, height]."""
+    left, found = dict(cells), []
+    while left:
+        group = [left.popitem()]
+        at = 0
+        while at < len(group):
+            (cx, cy), _ = group[at]
+            at += 1
+            for near in [(cx + dx, cy + dy) for dx in (-1, 0, 1)
+                         for dy in (-1, 0, 1)]:
+                if near in left:
+                    group.append((near, left.pop(near)))
+        boxes = [box for _, box in group]
+        x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+        x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+        found.append([sum(b[4] for b in boxes), x0, y0, x1 - x0 + 1,
+                      y1 - y0 + 1])
+    return sorted(found, reverse=True)
+
+
+def compare_pixels(width, height, theirs, ours, areas):
+    """Compare two pictures of 8-bit RGB rows. Returns the regions that
+    differ outside the areas, the number of different pixels in each area,
+    and a picture of it all: the mod's, darkened, with the differences in
+    magenta, those inside an area in green."""
+    cells = {}
+    inside = [0] * len(areas)
+    shown = bytearray(c >> 2 for c in theirs)
+    row = width * 3
+    for y in range(height):
+        start = y * row
+        a, b = theirs[start:start + row], ours[start:start + row]
+        if a == b:
+            continue
+        here = [(number, area[0], area[0] + area[2])
+                for number, area in enumerate(areas)
+                if area[1] <= y < area[1] + area[3]]
+        for x in range(width):
+            i = x * 3
+            if a[i:i + 3] == b[i:i + 3]:
+                continue
+            number = next((number for number, left, right in here
+                           if left <= x < right), None)
+            if number is not None:
+                inside[number] += 1
+                shown[start + i:start + i + 3] = b"\x00\xc0\x00"
+                continue
+            shown[start + i:start + i + 3] = b"\xff\x00\xff"
+            box = cells.setdefault((x // CELL, y // CELL), [x, y, x, y, 0])
+            box[0], box[1] = min(box[0], x), min(box[1], y)
+            box[2], box[3] = max(box[2], x), max(box[3], y)
+            box[4] += 1
+    return join_regions(cells), inside, bytes(shown)
+
+
+def compare_picture_with_hd(key, width, height, rgb, reference, accepted,
+                            shown):
+    """Compare one picture with the mod's. key is the mod's picture's path
+    in the hd-references folder; the preview of ours and the picture of
+    the differences go to the folder shown."""
+    record = {"key": key, "picture": str(reference), "regions": [],
+              "accepted": []}
+    their_width, their_height, theirs = read_png(reference)
+    if (width, height) != (their_width, their_height):
+        record["verdict"] = HD_DIFFERS
+        record["note"] = "ours is %dx%d, HD's %dx%d" % (
+            width, height, their_width, their_height)
+        return record
+    if rgb == theirs:
+        record["verdict"] = HD_SAME
+        return record
+    areas = [(area, entry["reason"])
+             for entry in accepted_for(accepted["pictures"], key)
+             for area in entry["areas"]]
+    record["regions"], inside, difference = compare_pixels(
+        width, height, theirs, rgb, [area for area, _ in areas])
+    record["accepted"] = [{"area": area, "pixels": pixels, "reason": reason}
+                          for (area, reason), pixels in zip(areas, inside)]
+    record["verdict"] = HD_DIFFERS if record["regions"] else HD_ACCEPTED
+    shown.mkdir(parents=True, exist_ok=True)
+    name = Path(key).name
+    record["ours"] = str(shown / name)
+    write_png(record["ours"], width, height, rgb)
+    record["difference"] = str(shown / ("hd-" + name))
+    write_png(record["difference"], width, height, difference)
+    return record
+
+
+def compare_windows_with_hd(key, text, reference, accepted):
+    """Compare a window list with the mod's, line by line, after putting
+    our text for the mod's where hd-accepted.toml says so."""
+    record = {"key": key, "picture": str(reference), "regions": [],
+              "accepted": []}
+    theirs = Path(reference).read_text()
+    if text == theirs:
+        record["verdict"] = HD_SAME
+        return record
+    for entry in accepted_for(accepted["windows"], key):
+        if entry["hd"] in theirs:
+            theirs = theirs.replace(entry["hd"], entry["ours"])
+            record["accepted"].append({"hd": entry["hd"], "ours":
+                                       entry["ours"], "reason":
+                                       entry["reason"]})
+    record["lines"] = [line for line in difflib.ndiff(
+        theirs.splitlines(), text.splitlines()) if line[0] in "+-"]
+    record["verdict"] = HD_DIFFERS if record["lines"] else HD_ACCEPTED
+    return record
+
+
+def hd_problem(record):
+    """One line about a difference from the mod's picture."""
+    text = "%s differs from HD's" % record["key"]
+    if record.get("note"):
+        return text + ": " + record["note"]
+    if "lines" in record:
+        return text + ": " + "; ".join(record["lines"])
+    regions = record["regions"]
+    return text + ": %d pixels in %d regions, the largest %s" % (
+        sum(region[0] for region in regions), len(regions),
+        ", ".join("%d,%d %dx%d" % tuple(region[1:])
+                  for region in regions[:3]))
+
+
+def compare_run_with_hd(result, root, accepted, pictures, texts, shown):
+    """Compare a run's pictures {name: (width, height, rgb)} and window
+    lists {name: text} with the mod's of the same script. The verdicts go
+    to the result's records; the mod's pictures without one of ours, and
+    ours without one of the mod's, are listed."""
+    folder = Path(result["hd_set"])
+    if result["test"] != "start":
+        folder = folder / result["test"]
+    recorded = {path.name for path in (root / folder).glob("*")
+                if path.suffix in (".png", ".txt")} \
+        if (root / folder).is_dir() else set()
+    result["hd_folder"] = str(folder)
+    result["hd_not_recorded"] = sorted((set(pictures) | set(texts))
+                                       - recorded)
+    result["hd_not_made"] = sorted(recorded - set(pictures) - set(texts))
+    result["hd"] = []
+    for name in sorted(recorded & (set(pictures) | set(texts))):
+        key = (folder / name).as_posix()
+        if name in texts:
+            record = compare_windows_with_hd(key, texts[name],
+                                             root / key, accepted)
+        else:
+            record = compare_picture_with_hd(key, *pictures[name], root / key,
+                                             accepted, shown)
+        result["hd"].append(record)
+
+
+def unlike_hd(result):
+    return [record for record in result.get("hd", [])
+            if record["verdict"] == HD_DIFFERS]
+
+
+# --------------------------------------------------------------------------
 # The index of new and changed pictures
 
 
-def write_index(results_dir, results):
+def picture_row(cells):
+    """Pictures side by side, each with a label over it."""
+    return "<table><tr>" + "".join(
+        "<td>%s<br><a href='file://%s'><img src='file://%s'></a></td>" % (
+            html.escape(label), html.escape(path), html.escape(path))
+        for label, path in cells) + "</tr></table>"
+
+
+def hd_index(results, note):
+    """The part of the index about the HD mod's pictures: a table of every
+    picture with its verdict, then ours, the mod's and the difference of
+    each one that is not identical."""
+    results = [result for result in results if "hd" in result]
+    if not results and not note:
+        return []
+    parts = ["<h1>Compared with the HD mod</h1>"]
+    if note:
+        return parts + ["<p>%s</p>" % html.escape(note)]
+    verdicts = [record["verdict"] for result in results
+                for record in result["hd"]]
+    parts.append("<p>%s. Magenta: different. Green: different inside an"
+                 " accepted rectangle (tests/game/hd-accepted.toml).</p>"
+                 % ", ".join("%d %s" % (verdicts.count(verdict), verdict)
+                             for verdict in (HD_SAME, HD_ACCEPTED,
+                                             HD_DIFFERS)))
+    parts.append("<table class=hd><tr><th>HD's file<th>test<th>verdict"
+                 "<th>pixels<th>regions: pixels in x,y width x height</tr>")
+    details = []
+    for result in results:
+        test = "/".join(filter(None, (result["suite"], result["variant"],
+                                      result["test"])))
+        for record in result["hd"]:
+            regions = record["regions"]
+            where = "; ".join("%d in %d,%d %dx%d" % tuple(region)
+                              for region in regions[:8])
+            if len(regions) > 8:
+                where += "; and %d more" % (len(regions) - 8)
+            where = "; ".join(filter(None, [record.get("note"), where]
+                                     + record.get("lines", [])))
+            anchor = "hd-%d" % len(details)
+            details.append((anchor, test, record))
+            link = "file://" + record["picture"] \
+                if record["verdict"] == HD_SAME else "#" + anchor
+            parts.append(
+                "<tr class='%s'><td><a href='%s'>%s</a><td>%s<td>%s<td>%s"
+                "<td>%s</tr>" % (
+                    record["verdict"].split()[0], html.escape(link),
+                    html.escape(record["key"]), html.escape(test),
+                    record["verdict"],
+                    sum(region[0] for region in regions) or "",
+                    html.escape(where)))
+        for label, names in (("HD's picture has none of ours",
+                              result["hd_not_made"]),
+                             ("not recorded on HD",
+                              result["hd_not_recorded"])):
+            if names:
+                parts.append("<tr class=none><td>%s<td>%s<td>%s<td><td>"
+                             "</tr>" % (html.escape(", ".join(names)),
+                                        html.escape(test), label))
+    parts.append("</table>")
+    for anchor, test, record in details:
+        if record["verdict"] == HD_SAME:
+            continue
+        parts.append("<h2 id=%s>%s &mdash; %s (%s)</h2>" % (
+            anchor, html.escape(record["key"]), record["verdict"],
+            html.escape(test)))
+        if "ours" in record:
+            parts.append(picture_row([
+                ("ours", record["ours"]), ("HD", record["picture"]),
+                ("%d pixels differ" % sum(
+                    region[0] for region in record["regions"]),
+                 record["difference"])]))
+        for line in record.get("lines", []):
+            parts.append("<p><code>%s</code></p>" % html.escape(line))
+        if record["accepted"]:
+            parts.append("<ul>")
+            for item in record["accepted"]:
+                what = "%d,%d %dx%d, %d pixels" % (*item["area"],
+                                                   item["pixels"]) \
+                    if "area" in item else "%s / ours %s" % (item["hd"],
+                                                              item["ours"])
+                parts.append("<li>accepted: %s: %s</li>" % (
+                    html.escape(what), html.escape(item["reason"])))
+            parts.append("</ul>")
+    return parts
+
+
+def write_index(results_dir, results, hd_note=None):
     rows = []
     for result in results:
         for item in result.get("artifacts", []):
@@ -847,7 +1164,10 @@ def write_index(results_dir, results):
              "<style>body{font:14px sans-serif;background:#222;color:#ddd}"
              "img{max-width:32vw;image-rendering:pixelated}"
              "td{vertical-align:top;padding:4px}"
-             "h2{font-size:15px;margin:24px 0 4px}</style>",
+             "h2{font-size:15px;margin:24px 0 4px}"
+             "a{color:#8cf}.hd td,.hd th{text-align:left;border-top:1px"
+             " solid #444}.differs td{color:#f8a}.none td{color:#888}"
+             "</style>",
              "<h1>New and changed results</h1>",
              "<p>Approve with <code>tools/gametest.py approve SUITE "
              "GLOB</code>; a changed picture fails until approved.</p>"]
@@ -866,14 +1186,11 @@ def write_index(results_dir, results):
             if "difference" in item:
                 cells.append(("%d pixels differ" % item["pixels"],
                               item["difference"]))
-            parts.append("<table><tr>" + "".join(
-                "<td>%s<br><a href='file://%s'><img src='file://%s'></a>"
-                "</td>" % (html.escape(label), html.escape(path),
-                           html.escape(path)) for label, path in cells)
-                + "</tr></table>")
+            parts.append(picture_row(cells))
         elif item.get("source"):
             parts.append("<p><a href='file://%s'>%s</a></p>" % (
                 html.escape(item["source"]), html.escape(item["source"])))
+    parts += hd_index(results, hd_note)
     (results_dir / "index.html").write_text("\n".join(parts))
 
 
@@ -897,7 +1214,7 @@ def plan(args, suites):
                  "test": script.stem, "display": variant["display"],
                  "settings": variant.get("settings", {}),
                  "hd": suite["hd"], "key_colour": False,
-                 "key_colour_areas": [],
+                 "key_colour_areas": [], "hd_set": None,
                  "maps": None if suite.get("maps", "all") == "all"
                  else suite["maps"],
                  "script": script}], []
@@ -922,6 +1239,8 @@ def plan(args, suites):
                     maps = entry.get("maps", maps)
                 else:
                     test = entry
+                if test not in variant.get("tests", [test]):
+                    continue
                 label = "%s/%s/%s" % (name, variant["name"], test)
                 if args.only and not any(fnmatch.fnmatch(label, pattern)
                                          for pattern in args.only):
@@ -934,6 +1253,7 @@ def plan(args, suites):
                                  "allow-key-colour", False),
                              "key_colour_areas": variant.get(
                                  "key-colour-areas", []),
+                             "hd_set": variant.get("hd-reference"),
                              "maps": None if maps == "all" else maps,
                              "script": SCRIPTS / (test + ".test")})
             for test, why in suite["skipped"].items():
@@ -960,6 +1280,13 @@ def command_run(args):
                      " (--hd-data, HOMM3_TEST_HD_DATA)" % job["suite"])
         if not job["script"].exists():
             sys.exit("gametest: no script %s" % job["script"])
+    accepted = load_accepted()
+    hd_note = None
+    if args.command != "try" and any(job["hd_set"] for job in jobs):
+        hd_note = hd_references_missing(args.hd_references)
+        if hd_note:
+            args.hd_references = None
+            print(hd_note, file=sys.stderr)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     results_dir = results_root(args.work) / (stamp + "-" + args.label)
     install_fingerprint(args.install, args.references or args.work)
@@ -1025,10 +1352,19 @@ def command_run(args):
         if suite not in manifests:
             manifests[suite] = read_manifest(suite)
         compare(result, job["dir"], args.references, manifests[suite],
-                suite)
+                suite, args.hd_references, accepted)
         if result["status"] == "passed":
-            # A pass needs nothing kept; results.json has its record.
-            shutil.rmtree(job["dir"], ignore_errors=True)
+            # A pass keeps only the pictures beside the HD mod's that the
+            # index shows; results.json has its record.
+            for path in job["dir"].iterdir():
+                if path.name == "preview" and path.is_dir():
+                    continue
+                if path.is_dir():
+                    shutil.rmtree(path, ignore_errors=True)
+                else:
+                    path.unlink(missing_ok=True)
+            if not any(job["dir"].iterdir()):
+                job["dir"].rmdir()
         else:
             (job["dir"] / "result.json").write_text(json.dumps(result,
                                                                 indent=1))
@@ -1054,9 +1390,9 @@ def command_run(args):
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "results.json").write_text(json.dumps(
         {"game": str(game), "root": str(ROOT), "commit": commit,
-         "built": game.stat().st_mtime, "results": results + skipped},
-        indent=1))
-    write_index(results_dir, results)
+         "built": game.stat().st_mtime, "hd_note": hd_note,
+         "results": results + skipped}, indent=1))
+    write_index(results_dir, results, hd_note)
     latest = results_root(args.work) / "latest"
     latest.unlink(missing_ok=True)
     latest.symlink_to(results_dir.name)
@@ -1066,7 +1402,8 @@ def command_run(args):
         for result in results:
             if result.get("exit") == 0 and result["status"] in (
                     "unapproved", "failed"):
-                result["status"] = "passed"
+                result["status"] = UNLIKE_HD if unlike_hd(result) \
+                    else "passed"
                 for item in result.get("artifacts", []):
                     item["state"] = "same"
     print_summary(results + skipped)
@@ -1074,6 +1411,97 @@ def command_run(args):
           % (results_dir / "index.html"), file=sys.stderr)
     return 0 if all(r["status"] in ("passed", "skipped")
                     for r in results + skipped) else 1
+
+
+def hd_references_missing(folder):
+    """Why nothing is compared with the HD mod's pictures, or None."""
+    if folder is None:
+        return ("Not compared with the HD mod's pictures: no hd-references"
+                " in %s" % CONFIG_FILE)
+    if not (folder / "index.tsv").is_file():
+        return ("Not compared with the HD mod's pictures: %s has no"
+                " index.tsv" % folder)
+    return None
+
+
+def read_picture(path):
+    """(width, height, 8-bit RGB) of a picture the driver or this runner
+    wrote."""
+    if Path(path).suffix == ".bmp":
+        frame = read_bmp(path)
+        return frame.width, frame.height, frame.rgb()
+    return read_png(path)
+
+
+def folder_results(pictures, hd_set):
+    """Results for a folder of pictures laid out like the set: those of
+    `start` directly, those of any other script in a folder of its name."""
+    folders = [("start", pictures)] + [
+        (path.name, path) for path in sorted(pictures.iterdir())
+        if path.is_dir()]
+    return [({"suite": "", "variant": "", "test": test, "hd_set": hd_set,
+              "artifacts": []}, folder) for test, folder in folders]
+
+
+def command_compare_hd(args):
+    """Compare pictures that exist with the mod's again: those the last
+    run kept, or a folder of them laid out like one of the mod's sets."""
+    load_config(args)
+    missing = hd_references_missing(args.hd_references)
+    if missing:
+        sys.exit("gametest: " + missing)
+    accepted = load_accepted()
+    data = None
+    if args.pictures:
+        if not args.set or not (args.hd_references / args.set).is_dir():
+            sys.exit("gametest: name one of HD's sets: " + ", ".join(sorted(
+                path.name for path in args.hd_references.glob("*-mode*"))))
+        out = Path(args.results or args.work / "compare-hd")
+        runs = folder_results(Path(args.pictures), args.set)
+    else:
+        out = Path(args.results) if args.results else \
+            (results_root(args.work) / "latest").resolve()
+        data = json.loads((out / "results.json").read_text())
+        runs = [(result, out / result["suite"] / result["variant"]
+                 / result["test"] / "out") for result in data["results"]
+                if "hd" in result]
+    results = []
+    for result, folder in runs:
+        if data and not folder.is_dir():
+            # A test that passed keeps only the pictures shown before.
+            for record in result["hd"]:
+                if "ours" in record:
+                    record.update(compare_picture_with_hd(
+                        record["key"], *read_png(record["ours"]),
+                        args.hd_references / record["key"], accepted,
+                        Path(record["ours"]).parent))
+        else:
+            files = sorted(folder.glob("*.*")) if folder.is_dir() else []
+            compare_run_with_hd(
+                result, args.hd_references, accepted,
+                {path.stem + ".png": read_picture(path) for path in files
+                 if path.suffix in (".bmp", ".png")
+                 and path.name not in DRIVER_FILES},
+                {path.name: path.read_text() for path in files
+                 if path.suffix == ".txt" and path.name not in DRIVER_FILES},
+                folder.parent / "preview" if data
+                else out / "preview" / args.set / result["test"])
+        result["problems"] = [
+            problem for problem in result.get("problems", [])
+            if " differs from HD's: " not in problem] \
+            + [hd_problem(record) for record in unlike_hd(result)]
+        if data and result["status"] in ("passed", UNLIKE_HD):
+            result["status"] = UNLIKE_HD if unlike_hd(result) else "passed"
+        results.append(result)
+        for record in result["hd"]:
+            print(hd_problem(record) if record["verdict"] == HD_DIFFERS
+                  else "%s: %s" % (record["key"], record["verdict"]))
+    out.mkdir(parents=True, exist_ok=True)
+    if data:
+        (out / "results.json").write_text(json.dumps(data, indent=1))
+    write_index(out, data["results"] if data else results)
+    print("Index: %s" % (out / "index.html"), file=sys.stderr)
+    return 1 if any(unlike_hd(result) for result in results) else 0
 
 
 def results_root(work):
@@ -1169,31 +1597,51 @@ def command_disk(args):
     return 0
 
 
+# The columns of the table after a run. `check` prints the same.
+SUMMARY_HEADINGS = ("tests", "passed", "failed", "unlike HD", "skipped",
+                    "pictures", "as HD")
+
+
+def summary_columns(result):
+    """What one result adds to each column. A picture waits for approval
+    when it is new or changed."""
+    status = result["status"]
+    return (1, status == "passed",
+            status not in ("passed", "skipped", UNLIKE_HD),
+            status == UNLIKE_HD, status == "skipped",
+            sum(1 for a in result.get("artifacts", [])
+                if a["state"] in ("new", "changed")
+                and a.get("format") != "text"),
+            len(result.get("hd", [])) - len(unlike_hd(result)))
+
+
+def hd_column(results, suite, same):
+    """How many of the files compared with the mod's are as the mod's."""
+    compared = sum(len(result.get("hd", [])) for result in results
+                   if result["suite"] == suite)
+    return "%d/%d" % (same, compared) if compared else "-"
+
+
 def print_summary(results):
     table = {}
     for result in results:
-        row = table.setdefault(result["suite"], [0, 0, 0, 0, 0])
-        row[0] += 1
-        if result["status"] == "passed":
-            row[1] += 1
-        elif result["status"] == "skipped":
-            row[3] += 1
-        else:
-            row[2] += 1
-        row[4] += sum(1 for a in result.get("artifacts", [])
-                      if a["state"] in ("new", "changed")
-                      and a["format"] != "text")
-    print("%-12s %6s %7s %7s %8s %9s" % ("suite", "tests", "passed",
-                                          "failed", "skipped", "pictures"))
+        row = table.setdefault(result["suite"], [0] * 7)
+        for column, value in enumerate(summary_columns(result)):
+            row[column] += value
+    print("%-12s %6s %7s %7s %9s %8s %9s %8s" % (("suite",)
+                                                 + SUMMARY_HEADINGS))
     for suite, row in table.items():
-        print("%-12s %6d %7d %7d %8d %9d" % ((suite,) + tuple(row)))
+        print("%-12s %6d %7d %7d %9d %8d %9d %8s" % (
+            (suite,) + tuple(row[:6])
+            + (hd_column(results, suite, row[6]),)))
 
 
 def approve(results_dir, references, suite_filter, patterns,
             replace=False):
     """Make the new and changed results of the runs whose script passed
-    the approved references. With replace (record) every test run gets
-    exactly the results it produced; references it no longer makes go."""
+    the approved references, and drop those the script no longer makes.
+    With replace (record) every test run gets exactly the results it
+    produced."""
     data = json.loads((results_dir / "results.json").read_text())
     by_suite = {}
     dropped = {}
@@ -1208,7 +1656,7 @@ def approve(results_dir, references, suite_filter, patterns,
                 "%s/%s/" % (result["variant"], result["test"]))
             by_suite.setdefault(result["suite"], [])
         for item in result.get("artifacts", []):
-            if item["state"] not in ("new", "changed"):
+            if item["state"] not in ("new", "changed", "missing"):
                 continue
             label = "%s/%s" % (result["suite"], item["key"])
             if patterns and not any(fnmatch.fnmatch(label, p)
@@ -1230,6 +1678,12 @@ def approve(results_dir, references, suite_filter, patterns,
                 print("dropped %s/%s" % (suite, key), file=sys.stderr)
         for item in items:
             target = references / suite / item["key"]
+            if item["state"] == "missing":
+                if manifest.pop(item["key"], None):
+                    target.unlink(missing_ok=True)
+                    print("dropped %s/%s" % (suite, item["key"]),
+                          file=sys.stderr)
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             if item["format"] == "text":
                 shutil.copy2(item["source"], target)
@@ -1270,6 +1724,8 @@ def main():
         command.add_argument("--install", help="the game installation")
         command.add_argument("--hd-data", help="HD's _HD3_Data folder")
         command.add_argument("--references", help="the references folder")
+        command.add_argument("--hd-references",
+                             help="the pictures recorded from the HD mod")
         command.add_argument("--work", help="where runs and prefixes go")
         command.add_argument("--only", action="append",
                              help="SUITE/VARIANT/TEST glob; repeatable")
@@ -1291,6 +1747,17 @@ def main():
     clean.add_argument("--all", action="store_true")
     clean.add_argument("--work")
     clean.add_argument("--references")
+    hd = sub.add_parser("compare-hd", help="compare pictures that exist"
+                        " with the HD mod's again, after a change of"
+                        " hd-accepted.toml for example")
+    hd.add_argument("pictures", nargs="?", help="a folder of pictures laid"
+                    " out like SET (default: the latest run's)")
+    hd.add_argument("set", nargs="?", metavar="SET",
+                    help="the mod's set, such as 1024x768-mode5")
+    hd.add_argument("--results", help="a results folder (default: the latest"
+                    " run), or where the index of PICTURES goes")
+    hd.add_argument("--hd-references", help="the HD mod's pictures")
+    hd.add_argument("--work")
     disk = sub.add_parser("disk", help="the disk the tests use")
     disk.add_argument("--work")
     disk.add_argument("--references")
@@ -1301,6 +1768,8 @@ def main():
         return command_clean(args)
     if args.command == "disk":
         return command_disk(args)
+    if args.command == "compare-hd":
+        return command_compare_hd(args)
     args.approve_all = args.command == "record"
     if args.command != "try":
         args.script = None

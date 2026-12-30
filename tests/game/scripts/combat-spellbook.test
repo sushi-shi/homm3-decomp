@@ -1,0 +1,20 @@
+# The spell book in a battle: the hero gets a book and the scrolls of
+# Magic Arrow and Bless before the battle against the peasants south-west
+# of the starting town.
+include common/to-map
+setup artifact 0 17
+setup artifact 1 9 15
+setup artifact 1 10 41
+click 335 430
+wait idle 500
+click 335 430
+wait window TCombatWindow
+wait idle 2000
+key c
+wait window TSpellbookWindow
+wait idle 500
+dump frame spellbook
+key esc
+wait window TCombatWindow
+wait idle 500
+quit

@@ -1,13 +1,15 @@
 # From the start to the adventure map of the first scenario, Arrogance,
 # through New Game, Single Scenario, Begin and the scenario's message.
 wait window TMainMenu
+# The scenario window picks the map's random towns when it opens.
+seed 1
 key n
 wait window TGameTypeWindow
 key s
 wait window TSingleSelectionWindow
 wait idle 200
-# The map's random towns, heroes and monsters come from this seed,
-# whatever the menus before it drew from the random numbers.
+# The map's random heroes and monsters come from this seed, whatever the
+# menus before it drew from the random numbers.
 seed 1
 key b
 wait window TDialogBox

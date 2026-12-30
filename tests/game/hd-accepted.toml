@@ -1,0 +1,211 @@
+# Where our pictures need not be the HD mod's (docs/hd-testing.md,
+# "Comparing with the HD mod"). Every entry says why.
+#
+# [[pictures]]: rectangles [X, Y, W, H] that are left out of the
+# comparison of the pictures the `files` globs name: paths in the
+# hd-references folder, <WxH>-mode<N>/<test>/<name>.png (without <test> for
+# `start`); * also matches a slash.
+#
+# [[windows]]: text of the mod's window lists and the text ours has in its
+# place.
+#
+# Accept only what is meant to stay different or what the clock decides. A
+# difference that is still to be fixed stays out of this file.
+
+# ---------------------------------------------------------------- menus
+
+[[pictures]]
+files = ["800x600-mode*/main-menu.png", "800x600-mode*/new-game.png",
+         "800x600-mode*/scenario-list.png", "800x600-mode*/menus/*.png"]
+areas = [[0, 370, 4, 4], [0, 0, 4, 4]]
+reason = """The menus' background film is 4 x 4 pixels. Shadow of Death, \
+which the mod runs on, plays it at 0,370; Complete, our game, at 0,0."""
+
+[[pictures]]
+files = ["1024x768-mode*/main-menu.png", "1024x768-mode*/new-game.png",
+         "1024x768-mode*/scenario-list.png", "1024x768-mode*/menus/*.png"]
+areas = [[112, 454, 4, 4], [112, 84, 4, 4]]
+reason = """The menus' background film is 4 x 4 pixels. Shadow of Death, \
+which the mod runs on, plays it at 0,370 of the menu; Complete, our game, \
+at 0,0."""
+
+[[pictures]]
+files = ["800x600-mode*/scenario-list.png",
+         "800x600-mode*/menus/scenario-list.png",
+         "800x600-mode*/menus/random-map-panel.png",
+         "800x600-mode*/menus/advanced-options.png"]
+areas = [[637, 105, 128, 20], [637, 509, 128, 20]]
+reason = """The buttons "PvP options" and "More Options...": the \
+multiplayer rules they open are not part of our game."""
+
+[[pictures]]
+files = ["1024x768-mode*/scenario-list.png",
+         "1024x768-mode*/menus/scenario-list.png",
+         "1024x768-mode*/menus/random-map-panel.png",
+         "1024x768-mode*/menus/advanced-options.png"]
+areas = [[749, 189, 128, 20], [749, 593, 128, 20]]
+reason = """The buttons "PvP options" and "More Options...": the \
+multiplayer rules they open are not part of our game."""
+
+[[pictures]]
+files = ["800x600-mode*/menus/advanced-options.png"]
+areas = [[59, 10, 361, 72], [18, 530, 401, 61]]
+reason = """The mod's panel has the box "Wars of Mages" in place of the \
+help text and its list of turn timers under the players; both are \
+multiplayer rules our game does not have, so it keeps the original's \
+panel."""
+
+[[pictures]]
+files = ["1024x768-mode*/menus/advanced-options.png"]
+areas = [[171, 94, 361, 72], [130, 614, 401, 61]]
+reason = """The mod's panel has the box "Wars of Mages" in place of the \
+help text and its list of turn timers under the players; both are \
+multiplayer rules our game does not have, so it keeps the original's \
+panel."""
+
+[[pictures]]
+files = ["800x600-mode*/menus/menu-options.png",
+         "800x600-mode*/adventure-screens/system-options.png"]
+areas = [[186, 480, 194, 38]]
+reason = """The effects volume: the tests run without a sound device. Our \
+game then turns the effects off, as the original does; the mod found one \
+to open."""
+
+[[pictures]]
+files = ["1024x768-mode*/menus/menu-options.png"]
+areas = [[298, 564, 194, 38]]
+reason = """The effects volume: the tests run without a sound device. Our \
+game then turns the effects off, as the original does; the mod found one \
+to open."""
+
+# -------------------------------------------------------- adventure map
+
+[[pictures]]
+files = ["800x600-mode*/adventure-map.png",
+         "800x600-mode*/adventure-screens/map.png",
+         "800x600-mode*/adventure-screens/map-again.png",
+         "800x600-mode*/adventure-screens/system-options.png"]
+areas = [[112, 172, 84, 106], [284, 236, 30, 16], [217, 338, 42, 56],
+         [345, 367, 84, 98], [423, 144, 18, 14]]
+reason = """Animated objects of the map in another phase: the dwelling and \
+the treasures in the west, the town's flag, the two monsters, the \
+glitter in the wood."""
+
+[[pictures]]
+files = ["1024x768-mode*/adventure-map.png",
+         "1024x768-mode*/advmap/map.png",
+         "1024x768-mode*/advmap/quick-menu.png",
+         "1024x768-mode*/advmap/map-grid.png"]
+areas = [[208, 236, 84, 106], [380, 300, 30, 16], [313, 402, 42, 56],
+         [441, 431, 84, 98], [519, 208, 18, 14]]
+reason = """Animated objects of the map in another phase: the dwelling and \
+the treasures in the west, the town's flag, the two monsters, the \
+glitter in the wood."""
+
+[[pictures]]
+files = ["800x600-mode*/adventure-screens/view-world.png"]
+areas = [[131, 108, 22, 22], [180, 126, 14, 12], [202, 170, 20, 28]]
+reason = "Animated objects of the map, reduced, in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/adventure-map.png",
+         "1024x768-mode*/scenario-start.png",
+         "1024x768-mode*/advmap/*.png", "1024x768-mode*/combat/*.png",
+         "1024x768-mode*/town-keys/*.png"]
+areas = [[604, 742, 418, 24]]
+reason = """The mod's bar while its online lobby is on: the date at the \
+right, without a box, and the lobby's button. Our game has no lobby and \
+shows the mod's bar without it."""
+
+[[pictures]]
+files = ["1024x768-mode*/town-keys/*.png"]
+areas = [[300, 722, 420, 20]]
+reason = """The map's status line under the town names what the pointer \
+was over: it stood in the middle of the mod's screen, at 400,300 on \
+ours."""
+
+# ----------------------------------------------------------------- town
+
+[[pictures]]
+files = ["800x600-mode*/adventure-screens/town.png",
+         "800x600-mode*/town-keys/town.png",
+         "800x600-mode*/town-keys/tavern.png",
+         "800x600-mode*/tavern-invite/tavern.png",
+         "800x600-mode*/tavern-invite/invite-first.png",
+         "800x600-mode*/tavern-invite/invite-last.png",
+         "800x600-mode*/tavern-invite/second-offer.png",
+         "800x600-mode*/tavern-invite/after-hire.png"]
+areas = [[44, 114, 32, 48], [10, 212, 186, 74]]
+reason = "The town's waterfall and the hall's flags in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/town-keys/town.png",
+         "1024x768-mode*/town-keys/tavern.png"]
+areas = [[156, 198, 32, 48], [122, 296, 186, 74]]
+reason = "The town's waterfall and the hall's flags in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/town-keys/tavern.png",
+         "800x600-mode*/tavern-invite/tavern.png",
+         "800x600-mode*/tavern-invite/invite-first.png",
+         "800x600-mode*/tavern-invite/invite-last.png",
+         "800x600-mode*/tavern-invite/second-offer.png",
+         "800x600-mode*/tavern-invite/after-hire.png"]
+areas = [[271, 103, 258, 122]]
+reason = "The tavern's film, which plays by the real clock."
+
+[[pictures]]
+files = ["1024x768-mode*/town-keys/tavern.png"]
+areas = [[383, 187, 258, 122]]
+reason = "The tavern's film, which plays by the real clock."
+
+[[pictures]]
+files = ["800x600-mode*/tavern-invite/invite-last.png"]
+areas = [[403, 488, 3, 3]]
+reason = """The mod leaves three dark pixels of the pressed arrow beside \
+the arrow until the window is drawn again; ours paints the window under \
+the arrow first."""
+
+# --------------------------------------------------------------- battle
+
+[[pictures]]
+files = ["1024x768-mode*/combat/battle.png",
+         "1024x768-mode*/combat/shift-*.png"]
+areas = [[138, 82, 24, 22], [184, 166, 88, 116], [188, 446, 72, 88],
+         [800, 186, 60, 98], [800, 440, 60, 98]]
+reason = """The hero's flag, the four stacks and the glow round the acting \
+one in another phase of their animation."""
+
+[[pictures]]
+files = ["1024x768-mode*/combat/log.png"]
+areas = [[138, 82, 24, 22], [836, 186, 24, 98], [836, 440, 24, 98]]
+reason = """The hero's flag and what the log leaves of the enemy's stacks \
+in another phase of their animation."""
+
+[[pictures]]
+files = ["1024x768-mode*/combat/*.png"]
+areas = [[103, 616, 5, 19]]
+reason = """The mod draws the panel's status line once at 103,616 of the \
+screen in place of the battle window, whose frame then leaves these five \
+columns of it."""
+
+# --------------------------------------------------------- window lists
+
+[[windows]]
+files = ["1024x768-mode*.txt"]
+hd = "window TAdventureMapWindow 0 0 800 600"
+ours = "window TAdventureMapWindow 0 0 1024 768"
+reason = """The mod keeps the map's window at 800 x 600 and draws past it; \
+ours is as large as the screen."""
+
+[[windows]]
+files = ["1024x768-mode5/combat/log-windows.txt"]
+hd = "window HD_SOD.dll+154dcc"
+ours = "window TDialogBox"
+reason = "The combat log is a class of the mod's own."
+
+[[windows]]
+files = ["1024x768-mode0/combat/log-windows.txt"]
+hd = "window ?:2184dcc"
+ours = "window TDialogBox"
+reason = "The combat log is a class of the mod's own."

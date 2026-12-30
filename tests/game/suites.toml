@@ -4,7 +4,10 @@
 # names the size of the virtual display and, for runs with the HD data
 # folder, the values written to the player's settings file. Its
 # `key-colour-areas` are the rectangles [X, Y, W, H] in which 32-bit
-# pictures may show pure cyan (docs/hd-testing.md). `maps` lists
+# pictures may show pure cyan (docs/hd-testing.md). `tests` in a variant
+# are the only ones it runs. `hd-reference` names the set of the HD mod's
+# own pictures, <WxH>-mode<N>, that the variant's pictures are compared
+# with (docs/hd-testing.md, "Comparing with the HD mod"). `maps` lists
 # the only scenarios the private copy of the installation keeps, so that
 # the scenario list starts on a known one whatever order a feature gives
 # the list; "all" keeps every map.
@@ -21,7 +24,8 @@ variants = [{ name = "800x600", display = "800x600" }]
 
 [hd]
 description = """With the _HD3_Data folder: pictures approved by a person, \
-at 800 x 600 and larger, in the 16-bit and 32-bit modes."""
+at 800 x 600 and larger, in the 16-bit and 32-bit modes, and compared with \
+the HD mod's."""
 hd = true
 maps = ["Arrogance.h3m"]
 tests = [
@@ -30,7 +34,9 @@ tests = [
   "text-box",
   { name = "hero-picker", variants = ["1024x768-16", "1024x768-32"] },
   "town-keys",
+  { name = "adventure-screens", variants = ["800x600-16"] },
   "spellbook",
+  { name = "spellbook-scrolls", variants = ["800x600-16", "1024x768-32"] },
   { name = "adventure-frame", variants = ["1024x768-32"] },
   { name = "smooth-movement", variants = ["800x600-16", "1024x768-32"] },
   { name = "save-load-hd", variants = ["800x600-16"] },
@@ -40,9 +46,10 @@ tests = [
   { name = "wide-rollover", variants = ["1024x768-16", "1024x768-32"] },
 ]
 variants = [
-  { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
-  { name = "1024x768-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768" } },
-  { name = "1024x768-32", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
+  { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
+  { name = "800x600-32", display = "800x600", hd-reference = "800x600-mode5", tests = ["start"], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },
+  { name = "1024x768-16", display = "1024x768", hd-reference = "1024x768-mode2", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768" } },
+  { name = "1024x768-32", display = "1024x768", hd-reference = "1024x768-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
 ]
 
 [hd-town]
@@ -68,8 +75,8 @@ hd = true
 maps = ["Arrogance.h3m"]
 tests = ["advmap"]
 variants = [
-  { name = "1024x768-32-threads-1", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 1 } },
-  { name = "1024x768-32-threads-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 16 } },
+  { name = "1024x768-32-threads-1", display = "1024x768", hd-reference = "1024x768-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 1 } },
+  { name = "1024x768-32-threads-16", display = "1024x768", hd-reference = "1024x768-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 16 } },
 ]
 
 [combat]
@@ -81,14 +88,15 @@ hd = true
 maps = ["Arrogance.h3m"]
 tests = [
   { name = "combat", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "combat-spellbook", variants = ["1024x768-16", "1024x768-32"] },
   { name = "combat-small", variants = ["800x600-16", "800x600-32"] },
   { name = "battle-replay", variants = ["1024x768-32-quick"] },
 ]
 # The queue's cells, x 213 to 810: HD's frame round the cell of the stack
 # under the pointer (hdq_sel2) is pure cyan.
 variants = [
-  { name = "1024x768-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Show Combat Mouse Hex" = 1 } },
-  { name = "1024x768-32", display = "1024x768", key-colour-areas = [[213, 621, 598, 54]], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Show Combat Mouse Hex" = 1 } },
+  { name = "1024x768-16", display = "1024x768", hd-reference = "1024x768-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Show Combat Mouse Hex" = 1 } },
+  { name = "1024x768-32", display = "1024x768", hd-reference = "1024x768-mode5", key-colour-areas = [[213, 621, 598, 54]], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Show Combat Mouse Hex" = 1 } },
   { name = "1024x768-32-quick", display = "1024x768", key-colour-areas = [[213, 621, 598, 54]], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 1 } },
   { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "HD.QuickCombat" = 0 } },
   { name = "800x600-32", display = "800x600", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600", "HD.QuickCombat" = 0 } },
@@ -102,5 +110,5 @@ hd = true
 maps = ["Arrogance.h3m"]
 tests = ["tavern-invite"]
 variants = [
-  { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Tavern.InviteHero" = 1 } },
+  { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Tavern.InviteHero" = 1 } },
 ]

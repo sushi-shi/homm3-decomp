@@ -8,8 +8,8 @@ with approved references. One command builds the game and runs it all.
 
 [Quick start](#quick-start) · [Scripts](#writing-a-script) ·
 [Suites](#suites) · [References](#references-and-approval) ·
-[Runs](#what-a-run-does) · [Several copies](#several-copies-by-hand) ·
-[Gaps](#known-gaps)
+[The HD mod](#comparing-with-the-hd-mod) · [Runs](#what-a-run-does) ·
+[Several copies](#several-copies-by-hand) · [Gaps](#known-gaps)
 
 ## Quick start
 
@@ -20,12 +20,16 @@ once, in `~/.config/homm3/tests.toml`:
 install = "/path/to/a/copy/of/the/game"      # never your only copy
 hd-data = "/path/to/_HD3_Data"
 references = "/path/to/the/approved/references"
+hd-references = "/path/to/the/HD/mod's/pictures"  # optional
 work = "~/.cache/homm3-tests"               # prefixes and results
 ```
 
 The environment variables `HOMM3_TEST_INSTALL`, `HOMM3_TEST_HD_DATA`,
-`HOMM3_TEST_REFERENCES` and `HOMM3_TEST_WORK`, or the options of the same
-names, override the file. Then, from the root of the tree:
+`HOMM3_TEST_REFERENCES`, `HOMM3_TEST_HD_REFERENCES` and
+`HOMM3_TEST_WORK`, or the options of the same names, override the file.
+Without `hd-references` nothing is
+[compared with the HD mod](#comparing-with-the-hd-mod), and the runner
+says so. Then, from the root of the tree:
 
 ```sh
 nix run .#check                       # build the C++17 game with the
@@ -35,20 +39,25 @@ nix run .#check -- --only 'hd/1024x768-32/*'
 nix run .#check -- --full             # both compilers, the editors,
                                       # every suite with both games
 nix run .#gametest -- approve hd      # approve what the last run made
+nix run .#gametest -- compare-hd      # compare the last run's pictures
+                                      # with the HD mod's again
 nix run .#gametest -- clean           # delete old results
 ```
 
 `check` ends with a table:
 
 ```text
-suite                   tests  passed  failed  skipped  pictures
-unchanged (cxx17)           1       0       1        0         1
-hd (cxx17)                  2       2       0        0         0
+suite                   tests  passed  failed unlike HD  skipped  pictures    as HD
+unchanged (cxx17)           6       5       1         0        0         1        -
+hd (cxx17)                 25      21       0         4        0         0    41/48
 ```
 
 Above it stand the commit and the time each game was built.
-`pictures` counts new and changed pictures waiting for approval. The
-runner prints where the index of those pictures is.
+`pictures` counts new and changed pictures waiting for approval,
+`unlike HD` the tests whose only fault is a picture that differs from the
+HD mod's, and `as HD` how many of the files compared with the mod's are
+as the mod's. The runner prints where the index of the pictures is. The
+check fails while a test failed or is unlike HD.
 
 Quick mode builds only the C++17 game with the driver
 (`build/test-cxx17`). Full mode first builds the game and both editors
@@ -171,8 +180,13 @@ must stay single. To find a window's class, `dump windows` and read the
 file.
 
 Start a scripted game with `include common/to-map`. It reaches the
-adventure map of the scenario Arrogance and gives the random numbers a
-seed just before Begin. A suite's `maps` in `suites.toml` names the only
+adventure map of the scenario Arrogance and seeds the random numbers
+twice: in the main menu, since the scenario window draws the random
+towns when it opens, and just before Begin for the heroes, the monsters
+and the rest. The player then starts in the Castle Highcastle with
+Sorsha, a knight without a spell book, 16 Pikemen and 5 Archers; the
+Peasants south-west of the town attack her at once. A script that needs
+something else uses `setup`. A suite's `maps` in `suites.toml` names the only
 scenarios the private copy keeps, so the list starts on that scenario
 whatever order a feature gives it; `maps = "all"` keeps every map.
 
@@ -194,10 +208,14 @@ variant; a variant names the size of the virtual display and, with the
 HD data folder, the values written to the player's settings file
 (`_HD3_Data/Settings/sod.ini`).
 
+A variant's `tests` are the only tests it runs, and its `hd-reference`
+names the pictures of the HD mod it is compared with.
+
 | Suite | Proves | Does not prove |
 | --- | --- | --- |
 | `unchanged` | Without `_HD3_Data`, every scripted screen and window list is identical, pixel for pixel, to what the reference engine build shows. | That unscripted screens are unchanged, or anything about sound, video timing or the network. |
-| `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved. | That they look like HD's: approval says someone looked, not that it matches the mod. |
+| `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved, and, where the HD mod was recorded, the mod's outside the accepted differences. | That a screen nobody recorded on the mod looks like the mod's: approval says someone looked. |
+| `advmap`, `combat`, `hd-options` | The same for the adventure map on one and on sixteen threads, the battle, and the options that are off in a fresh installation. | The same. |
 | `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
 
 ### The reference engine build
@@ -211,14 +229,20 @@ adding a screen:
 git worktree add ../h3-test-base -b hd/testkit-base origin/engine-complete-4.0
 cd ../h3-test-base
 git cherry-pick <the driver commits>
-cmake -S . -B build/test-cxx17 -G Ninja -DHOMM3_CXX17=ON -DHOMM3_TEST_DRIVER=ON ...
-cmake --build build/test-cxx17 --target Heroes3
+nix develop -c sh -c 'cmake -S . -B build/test-cxx17 -G Ninja \
+    -DHOMM3_CXX17=ON -DHOMM3_TEST_DRIVER=ON -DHOMM3_WARNINGS_AS_ERRORS=ON \
+    -DHOMM3_MSVC_DIR="$HOMM3_MSVC_DIR" \
+    -DHOMM3_MSVC_OVERLAYS="$HOMM3_MSVC_OVERLAYS" \
+    && nice -n 19 cmake --build build/test-cxx17 --target Heroes3 -j 6'
 cd -
 nix run .#gametest -- record unchanged --game ../h3-test-base/build/test-cxx17/src/Game/HEROES3.EXE
 ```
 
 `record` runs the suite and makes everything it wrote the references,
-dropping references the scripts no longer make.
+dropping references the scripts no longer make. The scripts are this
+tree's; the driver branch needs a new commit only when a script of the
+suite uses a command its driver does not know (it has no `setup` and no
+wheel).
 
 ## References and approval
 
@@ -241,10 +265,68 @@ nix run .#gametest -- approve hd                    # everything new or changed
 nix run .#gametest -- approve hd 'hd/800x600-16/start/*'
 ```
 
-Approval copies the pictures into the references folder and rewrites
-the manifest; commit the manifest with the change that made the picture
-change. A run whose reference file does not hash to the manifest says so
-in the index ("not the approved one").
+Approval copies the pictures into the references folder, drops those the
+scripts no longer make and rewrites the manifest; commit the manifest
+with the change that made the picture change. A run whose reference file
+does not hash to the manifest says so in the index ("not the approved
+one").
+
+## Comparing with the HD mod
+
+The HD mod itself can play the scripts, and its pictures are the
+reference for what our HD edition should look like. The folder
+`hd-references` holds one set for each size and renderer mode it was
+recorded in:
+
+```text
+index.tsv                      what was recorded, how and when
+1024x768-mode5/map-windows.txt      the files of `start`
+1024x768-mode5/adventure-map.png
+1024x768-mode5/combat/battle.png    the files of any other test
+```
+
+A variant with `hd-reference = "1024x768-mode5"` has each picture and
+window list compared with the file of the same test and name. A picture is
+
+- **identical**;
+- **identical outside accepted differences**: every different pixel lies
+  in a rectangle that `tests/game/hd-accepted.toml` accepts for it;
+- or it **differs**. The runner prints the number of pixels and the
+  largest regions, and the test is `unlike HD` when it has no other fault.
+
+`index.html` lists every file with its verdict, and below, for each one
+that is not identical, our picture, the mod's and their difference: the
+mod's darkened, different pixels magenta, those in an accepted rectangle
+green, and each accepted rectangle with its pixels and its reason. Files
+without a counterpart are listed too. Window lists are compared line by
+line.
+
+An accepted difference names the pictures, the rectangles and why:
+
+```toml
+[[pictures]]
+files = ["800x600-mode*/town-keys/tavern.png"]
+areas = [[271, 103, 258, 122]]
+reason = "The tavern's film, which plays by the real clock."
+```
+
+Accept what the clock decides (animation, films) and what our game does
+differently on purpose. Do not accept what is still to be fixed; the check
+stays red until it is. After a change of the file
+
+```sh
+nix run .#gametest -- compare-hd                         # the last run again
+nix run .#gametest -- compare-hd FOLDER 1024x768-mode5   # any folder of
+                                                         # pictures laid out
+                                                         # like a set
+```
+
+compares again without running the game.
+
+The mod's pictures are only worth something while both play the same
+script: a changed step, or another seed, needs the mod recorded again. The
+mod runs by the real clock, so an animated object shows another phase in
+every recording.
 
 ## What a run does
 
@@ -269,7 +351,8 @@ For each test and variant `tools/gametest.py`:
 5. ends every process of the prefix, the Wine server included, and the
    display, whether the game quit, crashed or hung;
 6. keeps saved games the run wrote (`out/games`), deletes the install
-   copy, compares, and deletes the whole folder when the test passed.
+   copy, compares, and, when the test passed, deletes the folder but for
+   the pictures the index shows beside the HD mod's.
 
 Sound is off three ways, and none may be dropped: the prefix has no
 audio driver (`HKCU\Software\Wine\Drivers`, `Audio` empty), the DLL
@@ -311,6 +394,8 @@ Still non-deterministic, and why:
   loading, the sound threads) see whatever value it has; they do not
   draw into the screen buffer.
 - A real network game is not driven.
+- Nothing plays a script on the HD mod from here: its pictures are
+  recorded separately, and their folder is only read.
 
 Not yet available: state dumps, loading a save by name, and the saves
 and logic suites. See `notes/testkit/README.md` in the analysis
