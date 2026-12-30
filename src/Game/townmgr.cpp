@@ -1091,9 +1091,9 @@ static u32 TownScreenWindowType()
     return heroWindow::BACKDROP | heroWindow::SCREEN_BACKDROP;
 }
 
-// The town's chat line (HD edition) lies over the status line and waits for
-// Tab. Closed, it is an empty strip: a redraw of the whole town or a key
-// clears the status line until the pointer reaches something else.
+// The town's chat line (HD edition) lies over the status line and shows
+// only while the player types. Closed, it leaves the status line on the
+// screen and waits for Tab.
 class CTownChatEdit : public CGameChatEdit {
 public:
     CTownChatEdit(const bitmapBackedTextWidget& statusLine, i32 id)
@@ -1101,7 +1101,8 @@ public:
                         statusLine.height, CHAT_LINE_LIMIT, "", "smalfont.fnt",
                         font::WHITE, font::LEFT_JUSTIFIED,
                         statusLine.GetBackgroundName(), 0, id,
-                        widget::TEXT_ENTRY_WIDGET, 0, 7, 5)
+                        widget::TEXT_ENTRY_WIDGET, 0, 7, 5),
+          m_statusLine(statusLine)
     {
     }
 
@@ -1112,11 +1113,22 @@ public:
         return CGameChatEdit::Main(msg);
     }
 
+    virtual void Draw() const
+    {
+        if (focus)
+            CGameChatEdit::Draw();
+        else
+            m_statusLine.Draw();
+    }
+
     virtual void SendChat(const char* text, i32 toWho)
     {
         ::SendChat(text, toWho);
         SendChatCleanup();
     }
+
+private:
+    const bitmapBackedTextWidget& m_statusLine;
 };
 
 TTownScreenWindow::TTownScreenWindow()
