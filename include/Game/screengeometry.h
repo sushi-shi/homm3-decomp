@@ -37,6 +37,8 @@
 // 800 x 600 one, so the game looks and plays as it always did.
 struct TScreenGeometry {
     enum { MAP_VIEW_FRAME = 8 };
+    // The frame drawn round the canvas and round framed windows.
+    enum { SCREEN_FRAME_WIDTH = 4 };
 
     // The real screen and its back buffer, in pixels.
     i32 width;
@@ -58,7 +60,7 @@ struct TScreenGeometry {
     i32 battleHeight;
     // Top-left corner of the screens that open as framed popups (the
     // thieves guild, the campaign brief): up and to the left of the
-    // canvas by a 32nd of the screen, but at least 4 pixels from its
+    // canvas by a 32nd of the screen, but with room for their frame at its
     // edges.
     i32 popupX;
     i32 popupY;
@@ -104,7 +106,8 @@ struct TScreenGeometry {
     // Room for a frame round an 800 x 600 window.
     bool HasRoomForFrames() const
     {
-        return width >= LAYOUT_WIDTH + 8 && height >= LAYOUT_HEIGHT + 8;
+        return width >= LAYOUT_WIDTH + 2 * SCREEN_FRAME_WIDTH
+            && height >= LAYOUT_HEIGHT + 2 * SCREEN_FRAME_WIDTH;
     }
     // Room round the canvas on one side at least, so that windows are
     // drawn with their decorations (the frame, the backdrop, the dimmed
@@ -112,7 +115,8 @@ struct TScreenGeometry {
     bool HasRoomForBackdrop() const
     {
         return highResolutionLayout
-            && (width >= LAYOUT_WIDTH + 8 || height >= LAYOUT_HEIGHT + 8);
+            && (width >= LAYOUT_WIDTH + 2 * SCREEN_FRAME_WIDTH
+                || height >= LAYOUT_HEIGHT + 2 * SCREEN_FRAME_WIDTH);
     }
 };
 

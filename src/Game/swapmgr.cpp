@@ -140,7 +140,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     const i32 statusY = tall ? 603 : 578;
     const i32 arrowY = tall ? 275 : 250;
     m_chatEdit = new CSwapManagerChatEdit(
-        statusX, statusY, statusWidth, 18, CHAT_LINE_LIMIT, "", "smalfont.fnt",
+        statusX, statusY, statusWidth, STATUS_BAR_HEIGHT, CHAT_LINE_LIMIT, "", "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED, statusBar,
         0, kSwapChatEdit, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
 
@@ -712,10 +712,10 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         kSwapRolloverRightSkill7, "secsk32.def"));
 
     Widgets.push_back(new bitmapBorder(
-        statusX, statusY, statusWidth, 18, kSwapStatusBar, statusBar,
+        statusX, statusY, statusWidth, STATUS_BAR_HEIGHT, kSwapStatusBar, statusBar,
         widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
-        statusX, statusY, statusWidth, 18, NULL, "smalfont.fnt",
+        statusX, statusY, statusWidth, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
         font::PRIMARY, kSwapStatusText, font::CENTER_JUSTIFIED));
     Widgets.push_back(new button(
         732, 567, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, kSwapTradeRequestDone,
@@ -738,13 +738,13 @@ TSwapWindow::TSwapWindow(hero* heroes[])
 
 bool TSwapWindow::HasHDControls()
 {
-    return gHDOptions.active && HDSwapWindowExtensions(gScreen.height) != 0;
+    return gHDOptions.active && HDSwapWindowExtensions(gScreen.height) != HD_SWAP_ORIGINAL;
 }
 
 bool TSwapWindow::HasTallLayout()
 {
     return HasHDControls() && gScreen.highResolutionLayout
-        && HDSwapWindowExtensions(gScreen.height) == 2;
+        && HDSwapWindowExtensions(gScreen.height) == HD_SWAP_TALL;
 }
 
 static button* NewHDButton(i32 x, i32 y, i32 id, const char* image,
@@ -1558,7 +1558,7 @@ bool swapManager::DoArmyShortcut(i32 iHero, i32 slot, i32 qualifier)
         || CompletesSplit(*this, iHero, slot, qualifier))
         return false;
     if (!ArmyShortcutClick(qualifier, &m_heroes[iHero]->heroArmy, slot,
-                           &m_heroes[1 - iHero]->heroArmy, true, -1))
+                           &m_heroes[1 - iHero]->heroArmy, true, NO_ARMY_SLOT))
         return false;
     Refresh();
     return true;

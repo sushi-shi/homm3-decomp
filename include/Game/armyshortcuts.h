@@ -31,11 +31,11 @@
 // ArmyShortcutClick for a left click on one of their army slots before
 // their own handling. The status line does not name the shortcuts.
 
-// Do the shortcut for a click on slot (0..6, or -1 for the army's
+// Do the shortcut for a click on slot (0..6, or NO_ARMY_SLOT for the army's
 // portrait) of army. other is the army across the window, NULL when
 // there is none. heroArmy: the army is a hero's. keepSlot: for a
 // portrait move of a hero's army, the slot whose stack keeps one
-// creature (-1: the weakest). Returns whether the click was taken; the
+// creature (NO_ARMY_SLOT: the weakest). Returns whether the click was taken; the
 // window then clears its selection and redraws the armies. Without the
 // HD data folder nothing is taken.
 bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,

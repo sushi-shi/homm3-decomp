@@ -12,6 +12,7 @@
 #include "bitmap16.h"
 #include "hdwindow.h"
 #include "hdoptions.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "remote.h"
@@ -36,25 +37,24 @@ enum EWindowFilter {
     FILTER_BSA_AND_SHARPEN
 };
 
-static const EWindowFilter g_16BitFilters[] = {
+static const EWindowFilter g_16BitFilters[WINDOW_SCALING_COUNT] = {
     FILTER_BILINEAR, FILTER_BILINEAR_SHARPER, FILTER_BILINEAR_2X_SHARPER,
     FILTER_BILINEAR_3X_SHARPER
 };
 
-// Graphics.GDI.Scaling 4 and 5 sharpen a 2xSaI enlargement ("BSA"); a
-// build without 2xSaI sharpens the plain bilinear one instead. 6 is
-// "Custom", not made in HD either, and shows nearest pixels.
-static const EWindowFilter g_32BitFilters[] = {
+// The "BSA" settings sharpen a 2xSaI enlargement; a build without 2xSaI
+// sharpens the plain bilinear one instead. "Custom", not made in HD either,
+// shows nearest pixels.
+static const EWindowFilter g_32BitFilters[GDI_SCALING_COUNT] = {
     FILTER_NONE, FILTER_BILINEAR_SHARPER, FILTER_BILINEAR_2X_SHARPER,
     FILTER_LINEAR_AND_SHARPEN, FILTER_BSA_2X_SHARPER,
     FILTER_BSA_AND_SHARPEN, FILTER_NONE
 };
-static const char* const g_32BitFilterNames[] = {
+static const char* const g_32BitFilterNames[GDI_SCALING_COUNT] = {
     "None", "Linear Sharper", "Linear 2xSharper", "Linear + Sharpen",
     "BSA 2xSharper", "BSA + Sharpen", "Custom"
 };
-static const i32 FILTER_SETTINGS_16 = sizeof(g_16BitFilters) / sizeof(g_16BitFilters[0]);
-static const i32 FILTER_SETTINGS_32 = sizeof(g_32BitFilters) / sizeof(g_32BitFilters[0]);
+
 
 // A top-down 32-bit DIB section selected into its own memory DC, so GDI
 // can copy it to the window.
@@ -78,7 +78,7 @@ struct TDibPicture {
         info.bmiHeader.biWidth = w;
         info.bmiHeader.biHeight = -h;
         info.bmiHeader.biPlanes = 1;
-        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biBitCount = kPixel32Bits;
         info.bmiHeader.biCompression = BI_RGB;
         void* memory = NULL;
         bitmap = CreateDIBSection(NULL, &info, DIB_RGB_COLORS, &memory, NULL, 0);
@@ -215,7 +215,7 @@ TGdiPresenter::TGdiPresenter(EGraphicsMode mode)
       m_unsharpened(NULL), m_enlarged(NULL), m_enlargedCurrent(false),
       m_redrawOnMouseMove(false)
 {
-    const i32 settings = m_32BitFilters ? FILTER_SETTINGS_32 : FILTER_SETTINGS_16;
+    const i32 settings = m_32BitFilters ? i32(GDI_SCALING_COUNT) : i32(WINDOW_SCALING_COUNT);
     m_filter = m_32BitFilters ? gHDOptions.gdiScalingFilter : gHDOptions.windowScalingFilter;
     if (m_filter < 0)
         m_filter = 0;
@@ -330,7 +330,7 @@ void TGdiPresenter::Show(HDC window, const RECT& requested, bool painting)
             // The unused byte of a 32-bit pixel is cleared.
             const TPixel32* source = shown.GetMap32(rect.left, y);
             for (i32 x = 0; x < width; ++x)
-                target[x] = source[x] & 0xffffff;
+                target[x] = source[x] & kPixel32ColorMask;
         } else {
             // The window that never scales shows 16-bit pixels as Windows
             // would; the scalers start from zeros in the low bits.
@@ -527,7 +527,7 @@ bool TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM, LRESULT&)
     switch (msg) {
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
-        if (m_32BitFilters && (GetKeyState(VK_CONTROL) & 0x8000)) {
+        if (m_32BitFilters && KeyHeld(VK_CONTROL)) {
             if (wParam == VK_ADD)
                 ChangeFilter(1);
             else if (wParam == VK_SUBTRACT)
@@ -582,7 +582,7 @@ void TGdiPresenter::PrepareFilter()
     if (!MakeColorLengths(m_threads)) {
         MessageBoxA(NULL, "Failed to allocate 64 MB of memory required for the graphics filter!",
                     "Error", MB_ICONERROR);
-        m_filter = 3;
+        m_filter = GDI_SCALING_LINEAR_SHARPEN;
         return;
     }
     if (!m_enlarged) {
@@ -590,7 +590,7 @@ void TGdiPresenter::PrepareFilter()
             malloc(static_cast<size_t>(gScreen.width) * 2 * gScreen.height * 2 * sizeof(u32)));
         m_enlargedCurrent = false;
         if (!m_enlarged)
-            m_filter = 3;
+            m_filter = GDI_SCALING_LINEAR_SHARPEN;
     }
 }
 
@@ -705,7 +705,7 @@ void TGdiPresenter::Scale(const RECT& out)
 // screen; the window shows the picture again with it.
 void TGdiPresenter::ChangeFilter(i32 step)
 {
-    m_filter = (m_filter + step + FILTER_SETTINGS_32) % FILTER_SETTINGS_32;
+    m_filter = (m_filter + step + GDI_SCALING_COUNT) % GDI_SCALING_COUNT;
     PrepareFilter();
     m_enlargedCurrent = false;
     if (gpAdvManager)

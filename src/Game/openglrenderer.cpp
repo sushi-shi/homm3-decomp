@@ -332,7 +332,7 @@ bool HasVersion3(const TOpenGlFunctions& gl)
 // from OpenGL 3 on, but not less than what that OpenGL comes with.
 i32 ShaderVersion(i32 version)
 {
-    if (version < 0x300)
+    if (version < OPENGL_VERSION_3_0)
         return 110;
     i32 major = 0;
     i32 minor = 0;
@@ -341,7 +341,7 @@ i32 ShaderVersion(i32 version)
         shaders = major * 100 + (minor < 10 ? minor * 10 : minor);
     if (shaders < 130)
         shaders = 130;
-    if (version >= 0x302 && shaders < 150)
+    if (version >= OPENGL_VERSION_3_2 && shaders < 150)
         shaders = 150;
     if (shaders > 460)
         shaders = 460;
@@ -357,23 +357,23 @@ void TOpenGlRenderer::ReadVersions(i32 renderer)
     m_driverVersion = (major << 8) | minor;
     // A version that lacks its functions, or cannot have the picture on
     // one texture with a power of two for its side, counts as an older one.
-    if (m_driverVersion >= 0x300 && !HasVersion3(m_gl))
-        m_driverVersion = 0x201;
-    if (m_driverVersion >= 0x200 && !HasVersion2(m_gl))
-        m_driverVersion = 0x104;
+    if (m_driverVersion >= OPENGL_VERSION_3_0 && !HasVersion3(m_gl))
+        m_driverVersion = OPENGL_VERSION_2_1;
+    if (m_driverVersion >= OPENGL_VERSION_2_0 && !HasVersion2(m_gl))
+        m_driverVersion = OPENGL_VERSION_1_4;
     GLint largest = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largest);
     i32 side = 1;
     while (side < m_width || side < m_height)
         side *= 2;
     if (largest < side)
-        m_driverVersion = 0x101;
+        m_driverVersion = OPENGL_VERSION_1_1;
 
     m_version = m_driverVersion;
-    if (renderer == OPENGL_RENDERER_1 && m_version > 0x102)
-        m_version = 0x102;
-    else if (renderer == OPENGL_RENDERER_2 && m_version > 0x200)
-        m_version = 0x200;
+    if (renderer == OPENGL_RENDERER_1 && m_version > OPENGL_VERSION_1_2)
+        m_version = OPENGL_VERSION_1_2;
+    else if (renderer == OPENGL_RENDERER_2 && m_version > OPENGL_VERSION_2_0)
+        m_version = OPENGL_VERSION_2_0;
 
     char text[512];
     const i32 shaders = ShaderVersion(m_version);
@@ -389,11 +389,11 @@ void TOpenGlRenderer::ReadVersions(i32 renderer)
 
 EOpenGlFilter TOpenGlRenderer::LastFilter() const
 {
-    if (m_version < 0x101)
+    if (m_version < OPENGL_VERSION_1_1)
         return OPENGL_FILTER_NONE;
-    if (m_version < 0x200)
+    if (m_version < OPENGL_VERSION_2_0)
         return OPENGL_FILTER_LINEAR;
-    if (m_version < 0x300)
+    if (m_version < OPENGL_VERSION_3_0)
         return OPENGL_FILTER_LANCZOS;
     return OPENGL_FILTER_CUSTOM;
 }
@@ -522,7 +522,7 @@ TOpenGlDrawing* TOpenGlRenderer::OpenDrawing()
     TOpenGlDrawing* drawing = NULL;
     // Graphics.OpenGL.Renderer 1 takes less from a newer driver, but still
     // draws with programs, as the HD edition does, so the colours apply.
-    if (m_driverVersion >= 0x200)
+    if (m_driverVersion >= OPENGL_VERSION_2_0)
         drawing = NewShaderOpenGlDrawing(m_gl, m_texts, m_shaderVersion, m_version, m_width,
                                          m_height, m_picture.trueColor);
     if (!drawing && !m_coreProfile)

@@ -322,14 +322,10 @@ static void DispatchQueuedMessage(const MSG& queued)
 {
     TranslateMessage(&queued);
     DispatchMessageA(&queued);
-    if (gHDOptions.cpuIdleMode == 0)
+    if (gHDOptions.cpuIdleMode == CPU_IDLE_NEVER)
         return;
-    // WM_UNICHAR and WM_MOUSEHWHEEL, which the SDK of the original build
-    // does not name.
-    const u32 lastKeyMessage = 0x0109;
-    const u32 lastMouseMessage = 0x020e;
-    if ((queued.message >= WM_KEYFIRST && queued.message <= lastKeyMessage)
-        || (queued.message >= WM_MOUSEFIRST && queued.message <= lastMouseMessage))
+    if ((queued.message >= WM_KEYFIRST && queued.message <= WM_UNICHAR)
+        || (queued.message >= WM_MOUSEFIRST && queued.message <= WM_MOUSEHWHEEL))
         g_lastInputTime = GameTime::Get();
 }
 
@@ -343,7 +339,7 @@ static void WaitWhenIdle()
 {
     const u32 idleAfterMs = 10;
     const i32 mode = gHDOptions.cpuIdleMode;
-    if ((mode != 1 && mode != 2) || TNoIdleWait::Any())
+    if ((mode != CPU_IDLE_UNLESS_INPUT && mode != CPU_IDLE_ALWAYS) || TNoIdleWait::Any())
         return;
 #if HOMM3_TEST_DRIVER
     // The script's clock counts passes of the pump: a wait would only
@@ -351,7 +347,7 @@ static void WaitWhenIdle()
     if (TestDriverActive())
         return;
 #endif
-    if ((mode == 2 && !gbRemoteOn) || IsIconic(hwndApp)
+    if ((mode == CPU_IDLE_ALWAYS && !gbRemoteOn) || IsIconic(hwndApp)
         || GameTime::Get() - g_lastInputTime > idleAfterMs)
         MsgWaitForMultipleObjects(0, NULL, FALSE, 1, QS_ALLINPUT);
 }

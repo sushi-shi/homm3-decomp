@@ -10,6 +10,7 @@
 #include "bitmap16.h"
 #include "hdoptions.h"
 #include "hdwindow.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "openglmenu.h"
@@ -17,6 +18,7 @@
 #include "remote.h"
 #include "screenbuffers.h"
 #include "screengeometry.h"
+#include "truecolor.h"
 #include "wingraph.h"
 
 // The window class of the child window that OpenGL draws into.
@@ -119,20 +121,20 @@ TPresenter* NewOpenGlPresenter()
 
 static bool WantsSingleWindow(i32 setting)
 {
-    if (setting == -10)
+    if (setting == OPENGL_WINDOW_CHILD_ALWAYS)
         return false;
-    if (setting == -11)
+    if (setting == OPENGL_WINDOW_GAME_ALWAYS)
         return true;
     if (UnderWine())
         return !UnderWineOnMac();
-    return setting != 0;
+    return setting != OPENGL_WINDOW_CHILD;
 }
 
 static bool WantsMonitorSize(i32 setting)
 {
-    if (setting == -1)
-        return LOBYTE(LOWORD(GetVersion())) >= 6;
-    return setting > 0;
+    if (setting == OPENGL_CHILD_SIZE_AUTO)
+        return WindowsVistaOrLater();
+    return setting > OPENGL_CHILD_SIZE_CLIENT;
 }
 
 TOpenGlPresenter::TOpenGlPresenter()
@@ -154,9 +156,6 @@ TOpenGlPresenter::~TOpenGlPresenter()
 // keyboard, the mouse and the cursor.
 static LRESULT CALLBACK SurfaceWndProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    // The last mouse message before Windows Vista, WM_XBUTTONDBLCLK, which
-    // the SDK of the original build does not name.
-    const UINT lastMouseMessage = 0x020d;
     RECT client;
     switch (msg) {
     case WM_KEYDOWN:
@@ -175,7 +174,8 @@ static LRESULT CALLBACK SurfaceWndProc(HWND window, UINT msg, WPARAM wParam, LPA
         gpPresenter->Paint(client);
         return 0;
     }
-    if (msg >= WM_MOUSEFIRST && msg <= lastMouseMessage)
+    // Up to the last mouse message before Windows Vista.
+    if (msg >= WM_MOUSEFIRST && msg <= WM_XBUTTONDBLCLK)
         return SendMessageA(GetParent(window), msg, wParam, lParam);
     return DefWindowProcA(window, msg, wParam, lParam);
 }
@@ -405,7 +405,7 @@ bool TOpenGlPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRE
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
         // Older versions of OpenGL have only the menu.
-        if ((GetKeyState(VK_CONTROL) & 0x8000) && m_renderer.Version() >= 0x300
+        if (KeyHeld(VK_CONTROL) && m_renderer.Version() >= OPENGL_VERSION_3_0
             && (wParam == VK_ADD || wParam == VK_SUBTRACT)) {
             StepFilter(wParam == VK_ADD ? 1 : -1);
             return true;
@@ -581,9 +581,9 @@ static void CountColors(const Bitmap16Bit& picture, TColorCounts& counts)
         for (i32 x = 0; x < picture.GetWidth(); ++x) {
             const TPixel32 pixel
                 = TrueColorScreen() ? row32[x] : Pixel32FromRGB565(row16[x]);
-            ++counts.count[0][(pixel >> 16) & 0xff];
-            ++counts.count[1][(pixel >> 8) & 0xff];
-            ++counts.count[2][pixel & 0xff];
+            ++counts.count[0][RedOfPixel32(pixel)];
+            ++counts.count[1][GreenOfPixel32(pixel)];
+            ++counts.count[2][BlueOfPixel32(pixel)];
         }
     }
 }

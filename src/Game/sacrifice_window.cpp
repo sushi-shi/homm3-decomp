@@ -8,6 +8,7 @@
 #include "creaturetype.h"
 #include "hdoptions.h"
 #include "iconwdgt.h"
+#include "inputmgr.h"
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
@@ -1063,7 +1064,7 @@ void type_sacrifice_window::offering_click(
 
 bool type_sacrifice_window::takes_quick_move(const type_artifact& artifact) const
 {
-    return gHDOptions.active && (GetKeyState(VK_CONTROL) & 0x8000) != 0
+    return gHDOptions.active && KeyHeld(VK_CONTROL)
         && holding_artifact.type == eArtifactNone
         && artifact.type != eArtifactNone;
 }
@@ -1641,7 +1642,7 @@ i32 type_sacrifice_window::WindowHandler(message& msg)
     // The wheel turns the backpack strip as its arrows do (HD edition), and
     // unseen while creatures are offered.
     if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
-        && (kHDArtifactMerchantExtensions & 1)) {
+        && (kHDArtifactMerchantExtensions & HD_MERCHANT_WHEEL)) {
         if (current_hero->get_number_in_backpack(true)
                 > i32(backpack_widgets.size())) {
             const bool left = msg.codeX > 0;
@@ -1927,8 +1928,8 @@ bool type_skeleton_window::quick_creature_click(i32 side, i32 slot)
 {
     if (!gHDOptions.active)
         return false;
-    const bool move = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
-    if (!move && !(GetKeyState(VK_MENU) & 0x8000))
+    const bool move = KeyHeld(VK_CONTROL);
+    if (!move && !KeyHeld(VK_MENU))
         return false;
 
     armyGroup& army = *armies[side];

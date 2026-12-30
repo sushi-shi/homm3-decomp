@@ -90,7 +90,7 @@ void CopyRows(const TOpenGlPicture& picture, i32 x, i32 y, i32 width, i32 firstR
 // A 32-bit pixel with red in the lowest byte.
 u32 RedFirst(u32 pixel)
 {
-    return ((pixel & 0xff) << 16) | (pixel & 0xff00) | ((pixel >> 16) & 0xff);
+    return MakePixel32(BlueOfPixel32(pixel), GreenOfPixel32(pixel), RedOfPixel32(pixel));
 }
 
 // Black everywhere, and the output set to the picture's place. OpenGL
@@ -139,7 +139,7 @@ private:
 
 TFixedDrawing::TFixedDrawing(i32 version, i32 width, i32 height, bool trueColor)
     : m_width(width), m_height(height), m_side(PowerOfTwo(width > height ? width : height)),
-      m_takesPixels(version >= 0x102 || (trueColor && HasExtension("GL_EXT_bgra")))
+      m_takesPixels(version >= OPENGL_VERSION_1_2 || (trueColor && HasExtension("GL_EXT_bgra")))
 {
     GLint largest = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largest);
@@ -147,7 +147,7 @@ TFixedDrawing::TFixedDrawing(i32 version, i32 width, i32 height, bool trueColor)
         m_side = largest;
     if (!m_takesPixels)
         m_turned.resize(width * height);
-    const bool clampsToEdge = version >= 0x102 || HasExtension("GL_EXT_texture_edge_clamp")
+    const bool clampsToEdge = version >= OPENGL_VERSION_1_2 || HasExtension("GL_EXT_texture_edge_clamp")
         || HasExtension("GL_SGIS_texture_edge_clamp");
     for (i32 top = 0; top < height; top += m_side) {
         for (i32 left = 0; left < width; left += m_side) {
@@ -382,7 +382,7 @@ private:
 TShaderDrawing::TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
                                const std::string& shaderVersion, i32 version, i32 width,
                                i32 height, bool trueColor)
-    : m_gl(gl), m_texts(texts), m_shaderVersion(shaderVersion), m_twoPasses(version >= 0x300),
+    : m_gl(gl), m_texts(texts), m_shaderVersion(shaderVersion), m_twoPasses(version >= OPENGL_VERSION_3_0),
       m_width(width), m_height(height), m_side(PowerOfTwo(width > height ? width : height)),
       m_array(0), m_corners(0), m_texture(0), m_framebuffer(0), m_target(0), m_targetWidth(0),
       m_targetHeight(0)

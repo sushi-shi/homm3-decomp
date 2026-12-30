@@ -217,7 +217,7 @@ static i32 MainMenuHandler(message& msg)
         // The high-resolution layout refreshes the whole right-hand
         // column of the menu.
         if (gScreen.highResolutionLayout)
-            UpdateCanvas(480, 0, 320, 600);
+            UpdateMenuColumn();
         else
             UpdateCanvas(520, 4, 250, 567);
         VideoDrawRects();

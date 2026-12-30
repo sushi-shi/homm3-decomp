@@ -384,10 +384,10 @@ void heroWindow::GetOuterRect(i32& outerX, i32& outerY, i32& outerWidth,
     outerWidth = width;
     outerHeight = height;
     if (IsDecorated() && (type & FRAMED)) {
-        outerX -= SCREEN_FRAME_WIDTH;
-        outerY -= SCREEN_FRAME_WIDTH;
-        outerWidth += 2 * SCREEN_FRAME_WIDTH;
-        outerHeight += 2 * SCREEN_FRAME_WIDTH;
+        outerX -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        outerY -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        outerWidth += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
+        outerHeight += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
     }
     if (type & DROP_SHADOW) {
         outerWidth += DropShadowXOffset;
@@ -420,10 +420,10 @@ void heroWindow::DrawDropShadow()
     i32 w = width;
     i32 h = height;
     if (IsDecorated() && (type & FRAMED)) {
-        left -= SCREEN_FRAME_WIDTH;
-        top -= SCREEN_FRAME_WIDTH;
-        w += 2 * SCREEN_FRAME_WIDTH;
-        h += 2 * SCREEN_FRAME_WIDTH;
+        left -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        top -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        w += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
+        h += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
     }
     DarkenOnScreen(left + w, top + DropShadowYOffset + 1,
                    DropShadowXOffset - 1, h - DropShadowYOffset - 1);

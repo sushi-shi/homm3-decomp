@@ -11,6 +11,7 @@
 
 #include "button.h"
 #include "hdoptions.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "prefs.h"
@@ -205,25 +206,12 @@ void HDWindowPositionChanged(HWND window, const WINDOWPOS& position)
 }
 
 namespace {
-// UI.ClipCursor and UI.AdvMgr.DragMap values.
-enum {
-    CLIP_CURSOR_NEVER = 0,
-    CLIP_CURSOR_WHILE_CTRL = 1,
-    CLIP_CURSOR_TOGGLED = 2
-};
-const i32 DRAG_MAP_NO_EDGE_SCROLL = 2;
-
-// Ctrl+Enter's choice with UI.ClipCursor 2, and the keys and window
+// Ctrl+Enter's choice with CLIP_CURSOR_TOGGLED, and the keys and window
 // states the confinement depends on.
 bool g_confinementToggled = false;
 bool g_ctrlHeld = false;
 bool g_enterHeld = false;
 bool g_sizingOrMoving = false;
-
-bool KeyHeld(i32 key)
-{
-    return (GetKeyState(key) & 0x8000) != 0;
-}
 }
 
 // Windows 8.1 and 10 have the per-monitor calls; on older systems the
@@ -269,10 +257,9 @@ SIZE OpeningMonitorRoom(bool maximized)
 
 i32 PointerDpi()
 {
-    const i32 STANDARD_DPI = 96;
     if (!gHDOptions.active || gpPresenter->Resizable())
-        return STANDARD_DPI;
-    i32 dpi = STANDARD_DPI;
+        return USER_DEFAULT_SCREEN_DPI;
+    i32 dpi = USER_DEFAULT_SCREEN_DPI;
     HDC screen = GetDC(NULL);
     if (screen) {
         dpi = GetDeviceCaps(screen, LOGPIXELSX);
@@ -341,6 +328,12 @@ void SwitchGameWindow(bool fullScreen)
                  window.bottom - window.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 }
 
+bool WindowsVistaOrLater()
+{
+    const i32 vista = 6;
+    return LOBYTE(LOWORD(GetVersion())) >= vista;
+}
+
 bool UnderWine()
 {
     const HMODULE ntdll = GetModuleHandleA("ntdll.dll");
@@ -364,7 +357,8 @@ bool UnderWineOnMac()
 // The pointer stays on the picture in full screen while the game is in
 // front, unless the map does not scroll at the screen edge. In a window
 // it is free, unless Ctrl+Enter confined it. Holding Ctrl confines it
-// (UI.ClipCursor 1) or turns Ctrl+Enter's choice round (2).
+// (CLIP_CURSOR_WHILE_CTRL) or turns Ctrl+Enter's choice round
+// (CLIP_CURSOR_TOGGLED).
 void UpdatePointerConfinement()
 {
     if (!gHDOptions.active || !hwndApp)

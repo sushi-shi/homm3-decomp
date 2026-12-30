@@ -116,7 +116,7 @@ void MarkOpenGlMenus(HMENU menu, const TOpenGlOptions& options, const TOpenGlRen
     // The renderer after a change is chosen from what the driver has, not
     // from what draws now.
     for (i32 version = OPENGL_RENDERER_AUTO; version <= OPENGL_RENDERER_3; ++version) {
-        const bool possible = version <= OPENGL_RENDERER_1 || renderer.DriverVersion() >= 0x200;
+        const bool possible = version <= OPENGL_RENDERER_1 || renderer.DriverVersion() >= OPENGL_VERSION_2_0;
         Mark(menu, OPENGL_COMMAND_RENDERER + version, possible, options.renderer == version);
     }
     const EOpenGlFilter shown = renderer.UsableFilter(options.filter);
@@ -128,5 +128,5 @@ void MarkOpenGlMenus(HMENU menu, const TOpenGlOptions& options, const TOpenGlRen
     Mark(menu, OPENGL_COMMAND_BENCHMARK, true, options.benchmark);
     Mark(menu, OPENGL_COMMAND_SHOW_FPS, true, options.showFps);
     Mark(menu, OPENGL_COMMAND_ASPECT, true, options.keepAspect);
-    Mark(menu, OPENGL_COMMAND_COLORS, renderer.Version() >= 0x200, false);
+    Mark(menu, OPENGL_COMMAND_COLORS, renderer.Version() >= OPENGL_VERSION_2_0, false);
 }

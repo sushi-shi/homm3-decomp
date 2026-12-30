@@ -7,8 +7,11 @@
 
 #include "crashreport.h"
 #include "hdtext.h"
+#include "hdwindow.h"
 #include "presenter.h"
 #include "resourcemanager.h"
+#include "scalers.h"
+#include "screen.h"
 #include "widget.h"
 
 THDOptions gHDOptions;
@@ -17,28 +20,28 @@ THDOptions gHDOptions;
 THDOptions::THDOptions()
     : active(false),
       noMenuFilm(false),
-      resolutionX(800),
-      resolutionY(600),
+      resolutionX(LAYOUT_WIDTH),
+      resolutionY(LAYOUT_HEIGHT),
       hiRezCore(false),
-      presentationMode(0),
+      presentationMode(GRAPHICS_MODE_DIRECTDRAW),
       maximizedMode(false),
       fullscreenMinimize(false),
-      windowScalingFilter(2),
-      gdiScalingFilter(2),
-      scalingThreads(0),
+      windowScalingFilter(WINDOW_SCALING_2X_SHARPER),
+      gdiScalingFilter(GDI_SCALING_2X_SHARPER),
+      scalingThreads(SCALING_THREADS_AUTOMATIC),
       newTrue32(0),
       systemCursors(false),
-      adventureMapThreads(0),
+      adventureMapThreads(MAP_THREADS_OFF),
       adventureMapShowFps(false),
-      higherFps(0),
-      dragMap(0),
-      clipCursor(0),
+      higherFps(HIGHER_FPS_OFF),
+      dragMap(DRAG_MAP_OFF),
+      clipCursor(CLIP_CURSOR_NEVER),
       darkTransitions(true),
       battleHighlightOnHover(false),
       battleLavaShadingWhite(false),
       scenarioFolders(false),
       townShowsAvailableCreatures(false),
-      quickArmyManagementMode(0),
+      quickArmyManagementMode(QUICK_ARMY_SAME_CREATURE),
       recruitAutoSet(false),
       recruitAutoSetMax(false),
       tavernInviteHero(false),
@@ -51,7 +54,7 @@ THDOptions::THDOptions()
       memoryMod(0),
       hackyHack(0),
       noCD(false),
-      cpuIdleMode(0),
+      cpuIdleMode(CPU_IDLE_NEVER),
       preferencesInSettingsFile(false),
       useSingleCpuCore(false),
       unlockGogOverlay(false),
@@ -106,7 +109,7 @@ private:
 
 bool FileExists(const std::string& path)
 {
-    return GetFileAttributesA(path.c_str()) != 0xFFFFFFFF;
+    return GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 bool FileBesideExecutable(const char* name)
@@ -135,8 +138,8 @@ bool GogCopy()
 }
 
 // Graphics.Threads 0 means "not chosen": one thread a processor, at most
-// 16, and at most 4 before Windows Vista. Any count is then held to 1..16
-// and to the processors there are.
+// TScalerThreads::MAX_THREADS, and at most 4 before Windows Vista. Any count
+// is then held to at least one and to the processors there are.
 i32 ScalingThreadCount(i32 setting)
 {
     SYSTEM_INFO system;
@@ -144,12 +147,11 @@ i32 ScalingThreadCount(i32 setting)
     i32 processors = static_cast<i32>(system.dwNumberOfProcessors);
     if (processors < 1)
         processors = 1;
-    if (processors > 16)
-        processors = 16;
-    if (setting == 0) {
+    if (processors > TScalerThreads::MAX_THREADS)
+        processors = TScalerThreads::MAX_THREADS;
+    if (setting == SCALING_THREADS_AUTOMATIC) {
         setting = processors;
-        const i32 windowsMajor = LOBYTE(LOWORD(GetVersion()));
-        if (windowsMajor < 6 && setting > 4)
+        if (!WindowsVistaOrLater() && setting > 4)
             setting = 4;
     }
     if (setting < 1)
@@ -173,7 +175,7 @@ void THDOptions::Load()
         path[0] = '\0';
     const std::string folder = std::string(path) + "_HD3_Data";
     const DWORD attributes = GetFileAttributesA(folder.c_str());
-    if (attributes == 0xFFFFFFFF || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
+    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
         return;
 
     active = true;
@@ -225,29 +227,32 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     resolutionX = source.PlayerNumber("Graphics.Resolution", 0, 1);
     resolutionY = source.PlayerNumber("Graphics.Resolution", 1, 1);
     hiRezCore = source.PlayerNumber("UI.HiRezCore", 0, 1) != 0;
-    presentationMode = source.Number("Graphics.v2.Mode", 0, -1);
-    if (presentationMode < 0 || presentationMode >= 7)
-        presentationMode = SteamCopy() ? 6 : 5;
+    const i32 mode = source.Number("Graphics.v2.Mode", 0, -1);
+    if (mode >= 0 && mode < GRAPHICS_MODE_COUNT)
+        presentationMode = static_cast<EGraphicsMode>(mode);
+    else
+        presentationMode = SteamCopy() ? GRAPHICS_MODE_OPENGL_32 : GRAPHICS_MODE_GDI_32_RESIZABLE;
     maximizedMode = source.Flag("Graphics.MaximizedMode", false);
     fullscreenMinimize = source.Flag("Graphics.Fullscreen.Minimize", false);
-    windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, 2);
-    gdiScalingFilter = source.Number("Graphics.GDI.Scaling", 0, 2);
+    windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, WINDOW_SCALING_2X_SHARPER);
+    gdiScalingFilter = source.Number("Graphics.GDI.Scaling", 0, GDI_SCALING_2X_SHARPER);
     LoadOpenGlOptions(source.Number("Graphics.OpenGL.Scaling", 0, -1));
-    scalingThreads = source.Number("Graphics.Threads", 0, 0);
+    scalingThreads = source.Number("Graphics.Threads", 0, SCALING_THREADS_AUTOMATIC);
     newTrue32 = source.Number("Graphics.NewTrue32", 0, 0);
     systemCursors = source.Flag("Graphics.SystemCursors", true);
-    adventureMapThreads = source.Number("Graphics.AdvMap.Threads", 0, -1);
+    adventureMapThreads = source.Number("Graphics.AdvMap.Threads", 0, MAP_THREADS_PER_PROCESSOR);
     adventureMapShowFps = source.Flag("Graphics.AdvMap.ShowFPS", false);
 
-    higherFps = source.PlayerNumber("UI.AdvMgr.HigherFPS", 0, 2);
-    dragMap = source.Number("UI.AdvMgr.DragMap", 0, 1);
-    clipCursor = source.Number("UI.ClipCursor", 0, 1);
+    higherFps = source.PlayerNumber("UI.AdvMgr.HigherFPS", 0, HIGHER_FPS_WHEN_FAST);
+    dragMap = source.Number("UI.AdvMgr.DragMap", 0, DRAG_MAP_ON);
+    clipCursor = source.Number("UI.ClipCursor", 0, CLIP_CURSOR_WHILE_CTRL);
     darkTransitions = source.Flag("UI.DarkTransitions", true);
     battleHighlightOnHover = source.Flag("UI.Battle.HighlightOnHover", false);
     battleLavaShadingWhite = source.Flag("UI.Battle.Highlight.Lava.White", true);
     scenarioFolders = source.Flag("UI.Ext.ScenarioMgr.Folders", true);
     townShowsAvailableCreatures = source.Flag("UI.Ext.TownMgr.AvailableInsteadGrowth", true);
-    quickArmyManagementMode = source.Number("UI.QuickArmyManagementMode", 0, 0);
+    quickArmyManagementMode
+        = source.Number("UI.QuickArmyManagementMode", 0, QUICK_ARMY_SAME_CREATURE);
     recruitAutoSet = source.Flag("UI.RecruitDlg.AutoSet", true);
     recruitAutoSetMax = source.Flag("UI.RecruitDlg.AutoSet.Max", false);
     tavernInviteHero = source.Flag("UI.Tavern.InviteHero", false);
@@ -262,7 +267,7 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     hackyHack = source.Number("Hacky.Hack", 0, 0);
 
     noCD = source.Flag("Sys.NoCD", true);
-    cpuIdleMode = source.Number("Sys.CPU.SmartReduceUsage", 0, 1);
+    cpuIdleMode = source.Number("Sys.CPU.SmartReduceUsage", 0, CPU_IDLE_UNLESS_INPUT);
     preferencesInSettingsFile = source.Flag("Sys.WriteToIniInsteadRegistry", true);
     useSingleCpuCore = source.Flag("Sys.UseSingleCpuCore", false);
     unlockGogOverlay = source.Flag("Sys.UnlockGogOverlay", false);
@@ -272,10 +277,10 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     if (unlockGogOverlay && GogCopy() && presentationMode != GRAPHICS_MODE_OPENGL
             && presentationMode != GRAPHICS_MODE_OPENGL_32)
         presentationMode = GRAPHICS_MODE_OPENGL_32;
-    if (higherFps > 1) {
+    if (higherFps > HIGHER_FPS_ON) {
         const bool openGl = presentationMode == GRAPHICS_MODE_OPENGL
             || presentationMode == GRAPHICS_MODE_OPENGL_32;
-        higherFps = openGl ? 1 : 2;
+        higherFps = openGl ? HIGHER_FPS_ON : HIGHER_FPS_WHEN_FAST;
     }
     fullCrashDump = source.Flag("Sys.FullDump", false);
     newerSoundLibraries = source.Flag("Sound.NewerLibraries", true);
@@ -283,7 +288,7 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     autoLobbyIn = source.PlayerNumber("Sys.AutoLobbyIn", 0, 0) != 0;
     scalingThreads = ScalingThreadCount(scalingThreads);
     if (useSingleCpuCore) {
-        adventureMapThreads = 0;
+        adventureMapThreads = MAP_THREADS_OFF;
         scalingThreads = 1;
     }
 
@@ -371,8 +376,10 @@ void THDOptions::LoadOpenGlOptions(i32 filter)
     openGl.renderer = m_settings.GetInt(OpenGlKey("Renderer").c_str(), 0, OPENGL_RENDERER_AUTO);
     if (openGl.renderer < OPENGL_RENDERER_AUTO || openGl.renderer > OPENGL_RENDERER_3)
         openGl.renderer = OPENGL_RENDERER_AUTO;
-    openGl.useSingleWindow = m_settings.GetInt(OpenGlKey("UseSingleWindow").c_str(), 0, 0);
-    openGl.childResizeMode = m_settings.GetInt(OpenGlKey("ChildResizeMode").c_str(), 0, -1);
+    openGl.useSingleWindow
+        = m_settings.GetInt(OpenGlKey("UseSingleWindow").c_str(), 0, OPENGL_WINDOW_CHILD);
+    openGl.childResizeMode
+        = m_settings.GetInt(OpenGlKey("ChildResizeMode").c_str(), 0, OPENGL_CHILD_SIZE_AUTO);
     openGl.keepAspect = m_settings.GetInt(OpenGlKey("Aspect").c_str(), 0, 1) != 0;
     openGl.vSync = m_settings.GetInt(OpenGlKey("VSync").c_str(), 0, 1);
     openGl.benchmark = m_settings.GetInt(OpenGlKey("Benchmark").c_str(), 0, 0) != 0;

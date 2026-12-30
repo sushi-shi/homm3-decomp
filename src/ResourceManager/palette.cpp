@@ -45,7 +45,7 @@ static const TPaletteChannels kChannels32 = {
 static inline TPixel32 PaletteColor32(u32 red, u32 green,
                                       u32 blue)
 {
-    return kPixel32PaletteBits | (red << 16) | (green << 8) | blue;
+    return kPixel32PaletteBits | MakePixel32(red, green, blue);
 }
 
 static void FillPalette32(TPixel32* p32, const u8* p24)

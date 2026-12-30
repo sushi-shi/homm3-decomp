@@ -1295,7 +1295,7 @@ i32 armyGroup::GetFirstEmptySlot() const
         if (armies[i] == eCreatureNone)
             return i;
     }
-    return -1;
+    return NO_ARMY_SLOT;
 }
 
 void armyGroup::JoinStack(i32 from, i32 into)
@@ -1309,7 +1309,7 @@ bool armyGroup::SplitOffOne(i32 slot)
     if (armies[slot] == eCreatureNone || numTroops[slot] == 1)
         return false;
     i32 empty = GetFirstEmptySlot();
-    if (empty == -1)
+    if (empty == NO_ARMY_SLOT)
         return false;
     armies[empty] = armies[slot];
     numTroops[empty] = 1;
@@ -1322,7 +1322,7 @@ bool armyGroup::SplitInHalf(i32 slot)
     if (armies[slot] == eCreatureNone || numTroops[slot] == 1)
         return false;
     i32 empty = GetFirstEmptySlot();
-    if (empty == -1)
+    if (empty == NO_ARMY_SLOT)
         return false;
     armies[empty] = armies[slot];
     numTroops[empty] = numTroops[slot] / 2;
@@ -1375,7 +1375,7 @@ bool armyGroup::SplitEvenly(i32 slot)
             return true;
         }
         i32 empty = GetFirstEmptySlot();
-        if (empty == -1)
+        if (empty == NO_ARMY_SLOT)
             return false;
         armies[empty] = creature;
         numTroops[empty] = 0;
@@ -1397,11 +1397,11 @@ bool armyGroup::Combine(i32 slot)
 }
 
 // The slot of this army that a stack of creature from slot lands on,
-// or -1 when there is no room.
+// or NO_ARMY_SLOT when there is no room.
 i32 armyGroup::FindLanding(i32 slot, TCreatureType creature,
                            EStackLanding landing) const
 {
-    i32 sameCreature = -1;
+    i32 sameCreature = NO_ARMY_SLOT;
     i32 i;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] == creature) {
@@ -1411,8 +1411,8 @@ i32 armyGroup::FindLanding(i32 slot, TCreatureType creature,
     }
     i32 freeSlot = armies[slot] == eCreatureNone ? slot : GetFirstEmptySlot();
     if (landing == LAND_IN_SAME_SLOT)
-        return freeSlot != -1 ? freeSlot : sameCreature;
-    if (sameCreature == -1)
+        return freeSlot != NO_ARMY_SLOT ? freeSlot : sameCreature;
+    if (sameCreature == NO_ARMY_SLOT)
         return freeSlot;
     // A single creature is often a scout: join a larger stack.
     if (numTroops[sameCreature] == 1) {
@@ -1436,7 +1436,7 @@ bool armyGroup::MoveStack(i32 slot, armyGroup& destination,
         --moving;
     }
     i32 target = destination.FindLanding(slot, armies[slot], landing);
-    if (target == -1)
+    if (target == NO_ARMY_SLOT)
         return false;
     if (destination.armies[target] == eCreatureNone) {
         destination.armies[target] = armies[slot];
@@ -1520,7 +1520,7 @@ bool armyGroup::MoveOne(i32 slot, armyGroup& destination)
     if (armies[slot] == eCreatureNone || numTroops[slot] == 1)
         return false;
     i32 empty = destination.GetFirstEmptySlot();
-    if (empty == -1)
+    if (empty == NO_ARMY_SLOT)
         return false;
     destination.armies[empty] = armies[slot];
     destination.numTroops[empty] = 1;
@@ -1533,16 +1533,16 @@ bool armyGroup::GiveOne(i32 slot, armyGroup& destination)
     TCreatureType creature = armies[slot];
     if (creature == eCreatureNone || numTroops[slot] == 1)
         return false;
-    i32 target = -1;
+    i32 target = NO_ARMY_SLOT;
     for (i32 i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (destination.armies[i] == creature
-            && (target == -1
+            && (target == NO_ARMY_SLOT
                 || destination.numTroops[i] > destination.numTroops[target]))
             target = i;
     }
-    if (target == -1) {
+    if (target == NO_ARMY_SLOT) {
         target = destination.GetFirstEmptySlot();
-        if (target == -1)
+        if (target == NO_ARMY_SLOT)
             return false;
         destination.armies[target] = creature;
         destination.numTroops[target] = 0;
@@ -1581,15 +1581,15 @@ void armyGroup::SwapArmies(armyGroup& other)
 
 bool armyGroup::AddToLargestStack(TCreatureType creature, i32 count)
 {
-    i32 target = -1;
+    i32 target = NO_ARMY_SLOT;
     for (i32 slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (armies[slot] == creature
-            && (target == -1 || numTroops[slot] > numTroops[target]))
+            && (target == NO_ARMY_SLOT || numTroops[slot] > numTroops[target]))
             target = slot;
     }
-    if (target == -1) {
+    if (target == NO_ARMY_SLOT) {
         target = GetFirstEmptySlot();
-        if (target == -1)
+        if (target == NO_ARMY_SLOT)
             return false;
         armies[target] = creature;
         numTroops[target] = 0;

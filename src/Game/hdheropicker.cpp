@@ -62,7 +62,6 @@ public:
     enum {
         CARD_WIDTH = 477,
         CARD_HEIGHT = 482,
-        SHADOW = 8,
         // The skill boxes at the right are 51 pixels apart.
         SKILL_ROWS = 2,
         SKILL_ROW_HEIGHT = 51
@@ -98,8 +97,8 @@ TStartingHeroCard::TStartingHeroCard(const hero& startingHero)
     } else {
         Setup(0, 0, CARD_WIDTH, CARD_HEIGHT);
     }
-    x = (gScreen.width - SHADOW - width) / 2;
-    y = (gScreen.height - SHADOW - height) / 2;
+    x = CenteredPopupX(width);
+    y = CenteredPopupY(height);
 
     // The hero screen's labels: the four primary skills, the specialty.
     TTextResource* labels = ResourceManager::GetText("jktext.txt");
@@ -251,7 +250,8 @@ void TStartingHeroCard::AddSpellBook(const hero& startingHero)
     for (i32 spell = 0; spell < kNumSpells; ++spell) {
         if (!startingHero.is_in_spellbook(SpellID(spell)))
             continue;
-        Add(new iconWidget(318, 425, 48, 36, NO_WIDGET_ID, "SpellInt.def", spell + 1));
+        Add(new iconWidget(318, 425, ACTIVE_SPELL_ICON_WIDTH, ACTIVE_SPELL_ICON_HEIGHT,
+                           NO_WIDGET_ID, "SpellInt.def", ACTIVE_SPELL_FIRST_FRAME + spell));
         AddText(372, 426, 86, 35, akSpellTraits[spell].m_name, "smalfont.fnt",
                 font::PRIMARY, kLeftMiddle);
         break;
@@ -273,8 +273,8 @@ void TStartingHeroCard::AddSpellBook(const hero& startingHero)
 // is drawn, as a window with a shadow does when it opens.
 class TPickerPanel : public border {
 public:
-    enum { SHADOW = 8 };
-
+    // The shadow of heroWindow.
+    enum { SHADOW = heroWindow::DropShadowXOffset };
     TPickerPanel(i32 left, i32 top, i32 w, i32 h);
     virtual ~TPickerPanel();
     virtual void Draw() const;
@@ -347,7 +347,7 @@ void TPickerPanel::DrawPiece(i32 frame, i32 left, i32 top) const
                   parentWindow->y + y + top, false, true);
 }
 
-// The shadow of heroWindow: two passes over each strip, the second
+// As heroWindow draws its shadow: two passes over each strip, the second
 // smaller, leave a lighter rim.
 void TPickerPanel::DrawShadow() const
 {

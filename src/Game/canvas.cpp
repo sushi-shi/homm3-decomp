@@ -58,6 +58,12 @@ void TScreenView::Update(i32 x, i32 y, i32 width, i32 height) const
     gpWindowManager->UpdateScreen(m_screenX + x, m_screenY + y, width, height);
 }
 
+void UpdateMenuColumn()
+{
+    const i32 columnX = 480;
+    UpdateCanvas(columnX, 0, LAYOUT_WIDTH - columnX, LAYOUT_HEIGHT);
+}
+
 void UpdateCanvas(i32 x, i32 y, i32 width, i32 height)
 {
     gpWindowManager->UpdateScreen(gScreen.originX + x, gScreen.originY + y,
@@ -210,7 +216,7 @@ TFrameArt::~TFrameArt()
 
 void TFrameArt::Draw(EFramePiece piece, i32 x, i32 y) const
 {
-    Tile(piece, x, y, SCREEN_FRAME_WIDTH, SCREEN_FRAME_WIDTH);
+    Tile(piece, x, y, TScreenGeometry::SCREEN_FRAME_WIDTH, TScreenGeometry::SCREEN_FRAME_WIDTH);
 }
 
 void TFrameArt::Tile(EFramePiece piece, i32 x, i32 y, i32 width,
@@ -219,10 +225,11 @@ void TFrameArt::Tile(EFramePiece piece, i32 x, i32 y, i32 width,
     const TFramePiece& p = m_piece[piece];
     if (!p.bitmap)
         return;
-    for (i32 dy = 0; dy < height; dy += SCREEN_FRAME_WIDTH) {
-        for (i32 dx = 0; dx < width; dx += SCREEN_FRAME_WIDTH) {
-            p.bitmap->Draw(p.x, p.y, min(i32(SCREEN_FRAME_WIDTH), width - dx),
-                           min(i32(SCREEN_FRAME_WIDTH), height - dy),
+    const i32 size = TScreenGeometry::SCREEN_FRAME_WIDTH;
+    for (i32 dy = 0; dy < height; dy += size) {
+        for (i32 dx = 0; dx < width; dx += size) {
+            p.bitmap->Draw(p.x, p.y, min(size, width - dx),
+                           min(size, height - dy),
                            gpWindowManager->screenBitmap, x + dx, y + dy,
                            false);
         }
@@ -233,7 +240,7 @@ void TFrameArt::Tile(EFramePiece piece, i32 x, i32 y, i32 width,
 // cut.
 void DrawFrame(const TFrameArt& art, i32 x, i32 y, i32 width, i32 height)
 {
-    const i32 f = SCREEN_FRAME_WIDTH;
+    const i32 f = TScreenGeometry::SCREEN_FRAME_WIDTH;
     art.Draw(FRAME_LEFT_UP, x - f, y - f);
     art.Tile(FRAME_UP, x, y - f, width, f);
     art.Draw(FRAME_RIGHT_UP, x + width, y - f);
@@ -289,7 +296,7 @@ void DrawScreenBackdrop()
     const i32 top = gScreen.originY;
     const i32 right = left + LAYOUT_WIDTH;
     const i32 bottom = top + LAYOUT_HEIGHT;
-    const i32 f = SCREEN_FRAME_WIDTH;
+    const i32 f = TScreenGeometry::SCREEN_FRAME_WIDTH;
 
     // The interface's own texture on screens with room for frames, else
     // the game's dialog texture.

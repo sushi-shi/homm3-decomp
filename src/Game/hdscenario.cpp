@@ -23,9 +23,11 @@
 #include "includes.h"
 #include "inputmgr.h"
 #include "kb.h"
+#include "mapformat.h"
 #include "message.h"
 #include "prefs.h"
 #include "resourcemanager.h"
+#include "rmg_request.h"
 #include "screengeometry.h"
 #include "singleselectionpopups.h"
 #include "slider.h"
@@ -39,13 +41,14 @@
 
 bool HDScenarioExtensions()
 {
-    return gHDOptions.active && (kHDScenarioWindowExtensions & 1) != 0;
+    return gHDOptions.active && (kHDScenarioWindowExtensions & HD_SCENARIO_CHOICES) != 0;
 }
 
 namespace {
 
 const i32 kScenarioSettingDefaults[SCENARIO_SETTING_COUNT] = {
-    GAME_DIFFICULTY_EXPERT, 72, 2, 2, 0, 0, 2, 0,
+    GAME_DIFFICULTY_EXPERT, MAP_DIMENSION_MEDIUM, MAP_LEVELS_WITH_UNDERGROUND, 2, 0,
+    RMG_WATER_NONE, 2, 0,
     0, 0, 0, 1, 1, 1
 };
 
@@ -88,14 +91,16 @@ enum {
     TEMPLATE_COLUMN_HUMAN_START = 4
 };
 
-// The sizes the window offers, in 36 x 36 level units, with their names.
+// The sizes the window offers with their names.
 struct TMapSizeName {
     i32 units;
     const char* name;
 };
 const TMapSizeName kMapSizes[] = {
-    { 1, "S" }, { 2, "S+U" }, { 4, "M" }, { 8, "M+U" },
-    { 9, "L" }, { 16, "XL" }, { 18, "L+U" }, { 32, "XL+U" }
+    { RANDOM_MAP_UNITS_S, "S" }, { RANDOM_MAP_UNITS_S_U, "S+U" },
+    { RANDOM_MAP_UNITS_M, "M" }, { RANDOM_MAP_UNITS_M_U, "M+U" },
+    { RANDOM_MAP_UNITS_L, "L" }, { RANDOM_MAP_UNITS_XL, "XL" },
+    { RANDOM_MAP_UNITS_L_U, "L+U" }, { RANDOM_MAP_UNITS_XL_U, "XL+U" }
 };
 const i32 kMapSizeCount = sizeof(kMapSizes) / sizeof(kMapSizes[0]);
 
@@ -141,7 +146,7 @@ void ListTemplates()
             TRandomMapTemplate entry;
             entry.name = name;
             entry.file = folder + "\\" + name + "\\rmg.txt";
-            if (GetFileAttributesA(entry.file.c_str()) != 0xFFFFFFFF)
+            if (GetFileAttributesA(entry.file.c_str()) != INVALID_FILE_ATTRIBUTES)
                 found.push_back(entry);
         } while (search.FindNext());
     }
@@ -294,7 +299,7 @@ std::string RandomMapTemplateCaption(i32 index, bool islands)
 
 i32 RandomMapSizeUnits(i32 width, i32 levels)
 {
-    return width * width * levels / (36 * 36);
+    return width * width * levels / (MAP_DIMENSION_SMALL * MAP_DIMENSION_SMALL);
 }
 
 // ---------------------------------------------------------------------

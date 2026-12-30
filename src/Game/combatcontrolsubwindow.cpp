@@ -178,15 +178,10 @@ const char* const kPlacementBarPicture[COMBAT_PANEL_LAYOUT_COUNT] = {
     "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx", "hd_copla.pcx"
 };
 
-// The queue's cells and the status line of the queue layout, panel
-// relative.
+// The queue's cells, panel relative.
 const i32 QUEUE_CELL_X = 101;
 const i32 QUEUE_CELL_Y = 1;
 const i32 QUEUE_CELL_STEP = 40;
-const i32 QUEUE_STATUS_X = 103;
-const i32 QUEUE_STATUS_Y = 60;
-const i32 QUEUE_STATUS_WIDTH = 594;
-const i32 QUEUE_STATUS_HEIGHT = 19;
 }
 
 // Keep even null entries in Widgets, but register only live widgets.
@@ -317,7 +312,7 @@ void TCombatControlSubWindow::ShowTurnOrder(i32 currentRound)
         } else {
             army* stack = turns[turn].stack;
             const i32 player = gpCombatManager->iPlayer[stack->group];
-            queueCell->ShowStack(stack, player < kNumPlayers ? player : -1);
+            queueCell->ShowStack(stack, player < kNumPlayers ? player : NO_PLAYER);
             turn++;
         }
     }
@@ -478,7 +473,7 @@ TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id, TQueuePortraits* portra
     m_stack = NULL;
     m_type = eCreatureNone;
     m_count = 0;
-    m_player = -1;
+    m_player = NO_PLAYER;
     m_round = 0;
     m_frame = FRAME_PLAIN;
     m_background = ResourceManager::GetBitmap816("hdq_roun.pcx");

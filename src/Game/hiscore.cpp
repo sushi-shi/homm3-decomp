@@ -544,7 +544,7 @@ static const char* highScoreCreatureImageName(i32 index, i32 scoreType)
 
 // Build both lists up front. Only the selected list starts visible.
 THighScoreWindow::THighScoreWindow()
-    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     button* okay;
     i32 i;

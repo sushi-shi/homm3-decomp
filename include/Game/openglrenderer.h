@@ -48,7 +48,7 @@ public:
     void RequestFrame();
     bool FrameShown();
 
-    // The version of OpenGL that draws, 0x0302 for 3.2: the driver's, or
+    // The version of OpenGL that draws (EOpenGlVersion): the driver's, or
     // less when Graphics.OpenGL.Renderer asks for less.
     i32 Version() const { return m_version; }
     i32 DriverVersion() const { return m_driverVersion; }

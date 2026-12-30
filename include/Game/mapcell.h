@@ -353,6 +353,10 @@ public:
     TArtifact artifact : 10;
 };
 
+// The word of an object that has no data of its own. In a cell whose object
+// is found by an index it means that there is no such object.
+const u32 NO_EXTRA_INFO = 0xffffffff;
+
 // Map cells and objects share a single word of type-specific data.
 struct ExtraInfoUnion {
 public:

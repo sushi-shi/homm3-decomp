@@ -1783,17 +1783,17 @@ TOverviewWindow::TOverviewWindow()
         new border(590, 505, 126, 57, OVERVIEW_DAILY_INCOME_ID, widget::BORDER));
     if (m_framedArt) {
         Widgets.push_back(new bitmapBorder(
-            4, FRAMED_SCREEN_STATUS_Y, 740, 19, OVERVIEW_ROLLOVER_BACK_ID,
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, 740, 19, OVERVIEW_ROLLOVER_BACK_ID,
             "HD_TStat.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
-            4, FRAMED_SCREEN_STATUS_Y, 740, 19, NULL, "smalfont.fnt",
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, 740, 19, NULL, "smalfont.fnt",
             font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
     } else {
         Widgets.push_back(new bitmapBorder(
             9, 555, 730, 19, OVERVIEW_ROLLOVER_BACK_ID,
             "TStatBar.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
-            9, 556, 730, 18, NULL, "smalfont.fnt",
+            9, 556, 730, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
             font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
     }
 

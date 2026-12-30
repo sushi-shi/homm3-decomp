@@ -9,6 +9,7 @@
 #include "button.h"
 #include "dialogbox.h"
 #include "border.h"
+#include "canvas.h"
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
 #include "combatcontrolsubwindow.h"
@@ -682,17 +683,20 @@ void TCombatWindow::PlaceStatusLine()
     }
     if (m_layout == COMBAT_PANEL_STATUS_LINE)
         m_statusLine = new bitmapBackedTextWidget(
-            4, 600, 792, 18, "", "smalfont.fnt", "hd_tstat.pcx", font::PRIMARY,
+            FRAMED_SCREEN_STATUS_X, LAYOUT_HEIGHT, FRAMED_SCREEN_STATUS_WIDTH,
+            STATUS_BAR_HEIGHT, "", "smalfont.fnt", "hd_tstat.pcx", font::PRIMARY,
             COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
             widget::TEXT_WIDGET);
     else if (m_layout == COMBAT_PANEL_QUEUE)
         m_statusLine = new bitmapBackedTextWidget(
-            103, 616, 594, 19, "", "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
+            QUEUE_STATUS_X, COMBAT_AREA_HEIGHT + QUEUE_STATUS_Y, QUEUE_STATUS_WIDTH,
+            QUEUE_STATUS_HEIGHT, "", "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
             COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
             widget::TEXT_WIDGET);
     if (m_layout == COMBAT_PANEL_QUEUE) {
-        m_messageArea = new border(103, 616, 594, 19, TCombatControlSubWindow::COMBAT_LOG_AREA_ID,
-                                   widget::BORDER);
+        m_messageArea = new border(QUEUE_STATUS_X, COMBAT_AREA_HEIGHT + QUEUE_STATUS_Y,
+                                   QUEUE_STATUS_WIDTH, QUEUE_STATUS_HEIGHT,
+                                   TCombatControlSubWindow::COMBAT_LOG_AREA_ID, widget::BORDER);
     } else if (HasCombatLog() && m_controlSubWindow && m_controlSubWindow->m_rolloverWidget) {
         const widget* messages = m_controlSubWindow->m_rolloverWidget;
         m_messageArea = new border(messages->x, messages->y, messages->width, messages->height,
@@ -751,8 +755,6 @@ bool TCombatWindow::WheelScrollsMessages() const
 }
 
 namespace {
-enum { COMBAT_LOG_FRAME_ID = 200 };
-
 // The log window's scroller, from the window's opening to its first
 // message.
 type_text_scroller* g_combatLogScroller = NULL;
@@ -816,7 +818,7 @@ void TCombatWindow::ShowCombatLog()
     log.y = CenteredPopupY(height);
     log.width = width;
     log.height = height;
-    AddDialogBoxFrame(log, COMBAT_LOG_FRAME_ID, gpGame->GetLocalPlayerGamePos());
+    AddDialogBoxFrame(log, POPUP_FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
 
     std::vector<widget*> widgets;
     widgets.push_back(new bitmapBorder(32, 32, 576, 355, NO_WIDGET_ID, "CombaLog.pcx",
@@ -824,10 +826,12 @@ void TCombatWindow::ShowCombatLog()
     type_text_scroller* scroller = new type_text_scroller(
         text.c_str(), 38, 34, 567, 350, "medfont.fnt", font::PRIMARY, slider::BROWN);
     widgets.push_back(scroller);
-    widgets.push_back(new bitmapBorder(287, 402, 66, 32, NO_WIDGET_ID, "Box64x30.pcx",
+    widgets.push_back(new bitmapBorder(287, 402, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+                                       NO_WIDGET_ID, "Box64x30.pcx",
                                        widget::BITMAP_BORDER));
-    button* close = new button(288, 403, 64, 30, DIALOG_RETURN_CANCEL, "iCancel.def",
-                               0, 1, false, KEYCODE_ENTER);
+    button* close = new button(288, 403, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+                               DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal,
+                               button::eButtonSelected, false, KEYCODE_ENTER);
     close->set_hotkey(KEYCODE_ESCAPE);
     widgets.push_back(close);
     for (u32 added = 0; added < widgets.size(); added++)

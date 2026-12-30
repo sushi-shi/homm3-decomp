@@ -216,8 +216,9 @@ public:
 // Reuse the scenario selection artwork, widget IDs and help. The
 // backdrop shifts three pixels left and six up within this window.
 CScenarioInfoDlg::CScenarioInfoDlg()
-    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - 763) / 2,
-                gScreen.originY + (LAYOUT_HEIGHT - 585) / 2, 763, 585,
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - TSingleSelectionWindow::PICTURE_WIDTH) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - TSingleSelectionWindow::PICTURE_HEIGHT) / 2,
+                TSingleSelectionWindow::PICTURE_WIDTH, TSingleSelectionWindow::PICTURE_HEIGHT,
                 gScreen.highResolutionLayout ? SAVEBACK | DROP_SHADOW : SAVEBACK)
 {
     i32 i;
@@ -231,12 +232,13 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // its own picture, which also frames the left part.
     if (gScreen.highResolutionLayout && ResourceManager::FindOverrideFile("hd_gselp.bmp"))
         Widgets.push_back(new bitmapBorder(
-            0, 0, 763, 585, TSingleSelectionWindow::BACKGROUND_ID,
-            "hd_gselp.pcx", widget::BITMAP_BORDER));
+            0, 0, TSingleSelectionWindow::PICTURE_WIDTH, TSingleSelectionWindow::PICTURE_HEIGHT,
+            TSingleSelectionWindow::BACKGROUND_ID, "hd_gselp.pcx", widget::BITMAP_BORDER));
     else
         Widgets.push_back(new bitmapBorder(
-            393, 0, 370, 585, TSingleSelectionWindow::BACKGROUND_ID,
-            "GSelPop1.pcx", widget::BITMAP_BORDER));
+            TSingleSelectionWindow::PICTURE_WIDTH - TSingleSelectionWindow::INFO_PANEL_WIDTH, 0,
+            TSingleSelectionWindow::INFO_PANEL_WIDTH, TSingleSelectionWindow::PICTURE_HEIGHT,
+            TSingleSelectionWindow::BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         0, 0, 557, 585, TSingleSelectionWindow::ADVANCED_BACKGROUND_ID,
         "AdvOptBk.pcx", widget::BITMAP_BORDER));
@@ -289,7 +291,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
 
     // The HD edition writes the name in the medium font, a little lower.
-    if (gHDOptions.active && (kHDScenarioWindowExtensions & 1))
+    if (gHDOptions.active && (kHDScenarioWindowExtensions & HD_SCENARIO_CHOICES))
         Widgets.push_back(new textWidget(
             419, 46, 324, 30, mapHeader.Name.c_str(),
             "medfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));

@@ -41,7 +41,9 @@ public:
         TALL_PANEL_TOWN_SLOT_Y = 212,
         TALL_PANEL_BUTTONS_X = 679,
         TALL_PANEL_BUTTONS_Y = 228,
-        TALL_PANEL_STEP = 32
+        TALL_PANEL_STEP = 32,
+        // Where the lists and the buttons end and the views below them begin.
+        PANEL_LISTS_BOTTOM = 389
     };
     enum EWidgetIDs {
         MAP_ID = 0,

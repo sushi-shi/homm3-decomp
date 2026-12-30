@@ -26,7 +26,7 @@ enum {
 
 armyGroup::EStackLanding GetArmyShortcutLanding()
 {
-    return gHDOptions.quickArmyManagementMode == 1
+    return gHDOptions.quickArmyManagementMode == QUICK_ARMY_SAME_SLOT
         ? armyGroup::LAND_IN_SAME_SLOT : armyGroup::LAND_ON_SAME_CREATURE;
 }
 

@@ -233,6 +233,16 @@ public:
 // heroes and bonuses before the host starts the game.
 class TSingleSelectionWindow : public CAdvPopup {
 public:
+    // The pictures of the window, which the scenario info window shows too:
+    // hd_gselp.pcx behind all of it, or GSelPop1.pcx behind the panel at
+    // its right.
+    enum EPictureLayout {
+        PICTURE_X = 3,
+        PICTURE_Y = 6,
+        PICTURE_WIDTH = 763,
+        PICTURE_HEIGHT = 585,
+        INFO_PANEL_WIDTH = 370
+    };
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         HELP_START = BACKGROUND_ID,

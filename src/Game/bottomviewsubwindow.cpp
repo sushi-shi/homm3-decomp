@@ -30,8 +30,8 @@ type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
 {
     // Beside the right-hand panel, which keeps to the right edge, and
     // below its lists, which a taller panel lengthens.
-    initialize(gScreen.stretchX + 614, 400 + gScreen.panelExtraHeight, 176,
-               166, parent_window);
+    initialize(gScreen.stretchX + BOTTOM_VIEW_X, BOTTOM_VIEW_Y + gScreen.panelExtraHeight,
+               BOTTOM_VIEW_WIDTH, BOTTOM_VIEW_HEIGHT, parent_window);
 }
 
 type_bottom_view_window::~type_bottom_view_window()
@@ -200,8 +200,8 @@ TBottomViewObjectMessage::TBottomViewObjectMessage(
     heroWindow* parent, const TObjectPanelMessage& message)
     : type_bottom_view_window(parent)
 {
-    const i32 panelWidth = 176;
-    const i32 panelHeight = 166;
+    const i32 panelWidth = BOTTOM_VIEW_WIDTH;
+    const i32 panelHeight = BOTTOM_VIEW_HEIGHT;
     const i32 inset = 4;
     const u32 centred =
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;

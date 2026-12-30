@@ -40,6 +40,16 @@ enum EMapSizeIndex {
     MAP_SIZE_COUNT
 };
 
+// A map has its surface and may have an underground below it.
+enum EMapLevel {
+    MAP_LEVEL_SURFACE = 0,
+    MAP_LEVEL_UNDERGROUND = 1
+};
+enum EMapLevelCount {
+    MAP_LEVELS_SURFACE_ONLY = 1,
+    MAP_LEVELS_WITH_UNDERGROUND = 2
+};
+
 // Each side of a square map is measured in tiles.
 enum EMapDimension {
     MAP_DIMENSION_SMALL = 36,

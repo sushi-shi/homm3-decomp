@@ -207,7 +207,7 @@ i32 t_campaign_type_window::handle_message(message& msg)
         // The high-resolution layout refreshes the whole right-hand
         // column of the menu.
         if (gScreen.highResolutionLayout)
-            UpdateCanvas(480, 0, 320, 600);
+            UpdateMenuColumn();
         else
             UpdateCanvas(482, 9, 308, 562);
         VideoDrawRects();

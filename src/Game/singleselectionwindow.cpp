@@ -1771,7 +1771,7 @@ public:
     // The HD edition's text boxes keep every key while they have the focus.
     virtual bool IgnoreKey(message& msg)
     {
-        if (gHDOptions.active && (kHDTextEditExtensions & 1))
+        if (gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT))
             return false;
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
@@ -1852,7 +1852,7 @@ public:
     // Ctrl+Del reaches the box.
     virtual bool IgnoreKey(message& msg)
     {
-        if (gHDOptions.active && (kHDTextEditExtensions & 1)) {
+        if (gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT)) {
             switch (msg.codeX) {
             case KEYCODE_ESCAPE:
             case KEYCODE_TAB:
@@ -2068,10 +2068,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     bitmapBorder* tempBack;
     if (m_hdLayout)
         tempBack = new bitmapBorder(
-            3, 6, 763, 585, BACKGROUND_ID, "hd_gselp.pcx", widget::BITMAP_BORDER);
+            PICTURE_X, PICTURE_Y, PICTURE_WIDTH, PICTURE_HEIGHT, BACKGROUND_ID,
+            "hd_gselp.pcx", widget::BITMAP_BORDER);
     else
         tempBack = new bitmapBorder(
-            396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
+            PICTURE_X + PICTURE_WIDTH - INFO_PANEL_WIDTH, PICTURE_Y, INFO_PANEL_WIDTH,
+            PICTURE_HEIGHT, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(tempBack);
     tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
         tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
@@ -2566,7 +2568,7 @@ void TSingleSelectionWindow::RestoreRandomMapChoices()
     m_mapSize = size;
 
     const i32 levels = ScenarioSetting(SCENARIO_SETTING_MAP_LEVELS);
-    m_mapLevels = levels == 1 || levels == 2
+    m_mapLevels = levels == MAP_LEVELS_SURFACE_ONLY || levels == MAP_LEVELS_WITH_UNDERGROUND
         ? levels : ScenarioSettingDefault(SCENARIO_SETTING_MAP_LEVELS);
     const i32 humans = ScenarioSetting(SCENARIO_SETTING_HUMAN_PLAYERS);
     m_humanPlayerCount = humans == RMG_RANDOM_COUNT || (humans >= 1 && humans <= kNumPlayers)
@@ -2831,7 +2833,8 @@ void TSingleSelectionWindow::CreateHDRandomMapWidgets()
     };
     for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
         added.push_back(new iconWidget(
-            72 + 103 * road, 354, 32, 24, RMG_DIRT_ROADS_ID + road, checkBox,
+            72 + 103 * road, 354, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+            RMG_DIRT_ROADS_ID + road, checkBox,
             RandomMapChoices().roads[road] ? 1 : 0));
         added.push_back(new iconWidget(
             110 + 103 * road, 351, 32, 32, RMG_DIRT_PICTURE_ID + road,
@@ -2933,11 +2936,12 @@ void TSingleSelectionWindow::PairRandomMapPlayers()
     const i32 computers = m_computerPlayerCount == RMG_RANDOM_COUNT
         ? m_computerPlayerCount : m_computerPlayerCount & ~1;
     const i32 humans = max(m_humanPlayerCount, 2) & ~1;
-    if (computers == m_computerPlayerCount && humans == m_humanPlayerCount && m_mapLevels == 1)
+    if (computers == m_computerPlayerCount && humans == m_humanPlayerCount
+        && m_mapLevels == MAP_LEVELS_SURFACE_ONLY)
         return;
     m_computerPlayerCount = computers;
     m_humanPlayerCount = humans;
-    m_mapLevels = 1;
+    m_mapLevels = MAP_LEVELS_SURFACE_ONLY;
     if (m_inRandomMapOptions)
         update_random_map();
     if (m_randomMapSelected)
@@ -2977,11 +2981,13 @@ namespace {
 // A size in level units as the window's width and levels.
 void SizeOfUnits(i32 units, i32& width, i32& levels)
 {
-    levels = (units == 2 || units == 8 || units == 18 || units == 32) ? 2 : 1;
+    levels = units == RANDOM_MAP_UNITS_S_U || units == RANDOM_MAP_UNITS_M_U
+            || units == RANDOM_MAP_UNITS_L_U || units == RANDOM_MAP_UNITS_XL_U
+        ? MAP_LEVELS_WITH_UNDERGROUND : MAP_LEVELS_SURFACE_ONLY;
     const i32 flat = units / levels;
-    width = flat >= 16 ? MAP_DIMENSION_EXTRA_LARGE
-        : flat >= 9 ? MAP_DIMENSION_LARGE
-        : flat >= 4 ? MAP_DIMENSION_MEDIUM : MAP_DIMENSION_SMALL;
+    width = flat >= RANDOM_MAP_UNITS_XL ? MAP_DIMENSION_EXTRA_LARGE
+        : flat >= RANDOM_MAP_UNITS_L ? MAP_DIMENSION_LARGE
+        : flat >= RANDOM_MAP_UNITS_M ? MAP_DIMENSION_MEDIUM : MAP_DIMENSION_SMALL;
 }
 
 } // namespace
@@ -3035,22 +3041,23 @@ void TSingleSelectionWindow::FitRandomMapToTemplate(bool adjustPlayers)
         SizeOfUnits(range.minimumSize, limitWidth, limitLevels);
         if (width < limitWidth)
             width = limitWidth;
-        if (limitLevels == 2)
-            levels = 2;
+        if (limitLevels == MAP_LEVELS_WITH_UNDERGROUND)
+            levels = MAP_LEVELS_WITH_UNDERGROUND;
     } else if (units > range.maximumSize) {
-        if (!range.Fits(RandomMapSizeUnits(width, 1))) {
+        if (!range.Fits(RandomMapSizeUnits(width, MAP_LEVELS_SURFACE_ONLY))) {
             SizeOfUnits(range.maximumSize, limitWidth, limitLevels);
             if (limitWidth < width)
                 width = limitWidth;
-            if (limitLevels == 1)
-                levels = 1;
+            if (limitLevels == MAP_LEVELS_SURFACE_ONLY)
+                levels = MAP_LEVELS_SURFACE_ONLY;
         } else {
-            levels = 1;
+            levels = MAP_LEVELS_SURFACE_ONLY;
         }
     }
-    if (levels == 2 && !range.Fits(2) && !range.Fits(8) && !range.Fits(18)
-            && !range.Fits(32))
-        levels = 1;
+    if (levels == MAP_LEVELS_WITH_UNDERGROUND
+            && !range.Fits(RANDOM_MAP_UNITS_S_U) && !range.Fits(RANDOM_MAP_UNITS_M_U)
+            && !range.Fits(RANDOM_MAP_UNITS_L_U) && !range.Fits(RANDOM_MAP_UNITS_XL_U))
+        levels = MAP_LEVELS_SURFACE_ONLY;
     m_mapSize = width;
     m_mapLevels = levels;
 
@@ -7846,8 +7853,7 @@ public:
     enum {
         RESTART_ID = 1,
         GENERATE_ID = 2,
-        CLOSE_ID = DIALOG_RETURN_CANCEL,
-        FRAME_FIRST_ID = 200
+        CLOSE_ID = DIALOG_RETURN_CANCEL
     };
 
     TRandomMapRestartDialog()
@@ -7857,7 +7863,7 @@ public:
         height = 108;
         x = CenteredPopupX(width);
         y = CenteredPopupY(height);
-        AddDialogBoxFrame(*this, FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
+        AddDialogBoxFrame(*this, POPUP_FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
         const char* const restart = HDText("LC_Restart", "RESTART");
         const char* const generate = HDText("LC_Regen", "GENERATE NEW");
         if (THDButton::HasPlate()) {
@@ -8411,7 +8417,7 @@ void TSingleSelectionWindow::ListFolders()
     m_folderRows.clear();
     if (!m_folder.empty()
             && (GetFolderPath().size() >= GAME_DIRECTORY_SIZE
-                || GetFileAttributesA(GetFolderPath().c_str()) == 0xFFFFFFFF))
+                || GetFileAttributesA(GetFolderPath().c_str()) == INVALID_FILE_ATTRIBUTES))
         m_folder.erase();
     const std::string folderPath = GetFolderPath();
     GameSelectionHeadersStruct row;

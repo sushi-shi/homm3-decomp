@@ -245,7 +245,6 @@ enum {
     QUEST_LIST_STATUS_X = 8,
     QUEST_LIST_STATUS_FROM_BOTTOM = 26,
     // The window is centred on the screen less its shadow, then raised.
-    QUEST_LIST_SHADOW = 8,
     QUEST_LIST_RAISE = 16,
     // The slider is usable from this many quests, whatever the rows.
     QUEST_LIST_SCROLL_FROM = 5
@@ -519,12 +518,11 @@ TQuestListWindow::TQuestListWindow(i32 player)
     // Seven creatures or resources ask for 802 pixels: on a screen 800
     // wide the window, and its frames with it, end 10 pixels sooner.
     width = goalWidth + QUEST_LIST_WINDOW_MARGIN;
-    if (width > gScreen.width - QUEST_LIST_SHADOW)
-        width = gScreen.width - QUEST_LIST_SHADOW;
+    if (width > gScreen.width - DropShadowXOffset)
+        width = gScreen.width - DropShadowXOffset;
     height = m_rows * QUEST_LIST_FRAME_HEIGHT + QUEST_LIST_HEIGHT_BASE;
-    x = max(0, (gScreen.width - QUEST_LIST_SHADOW - width) / 2);
-    y = max(0, (gScreen.height - QUEST_LIST_SHADOW - height) / 2
-                   - QUEST_LIST_RAISE);
+    x = max(0, CenteredPopupX(width));
+    y = max(0, CenteredPopupY(height) - QUEST_LIST_RAISE);
 
     AddPlayerFrame(Widgets, width, height, gpGame->GetLocalPlayerGamePos(),
                    FRAME_FIRST_ID, true);

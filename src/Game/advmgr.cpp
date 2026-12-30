@@ -479,7 +479,7 @@ advManager::advManager()
     m_mapDrag.active = false;
     m_spaceReleased = false;
     m_drawMapGrid = false;
-    m_bottomArmySlot = -1;
+    m_bottomArmySlot = NO_ARMY_SLOT;
     m_mapChecked = false;
     animFrame = 0;
     animCtr = 0;
@@ -966,7 +966,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 if (!curr->IsFlying(true) && !curr->CanWalkOnWater(true)) {
                     // Between two steps at 60 frames a second there is no
                     // time to wait for input.
-                    TNoIdleWait awake(gHDOptions.higherFps != 0);
+                    TNoIdleWait awake(gHDOptions.higherFps != HIGHER_FPS_OFF);
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     while (msg.id) {
@@ -1099,7 +1099,8 @@ i32 advManager::Main(message& msg)
     // HD: Space acts when released.
     if (gHDOptions.active && msg.id == MESSAGE_KEY_UP
         && msg.codeX == KEYCODE_SPACE
-        && (HDAdventureScreenExtensions(gScreen.height) & (1 | 2))) {
+        && (HDAdventureScreenExtensions(gScreen.height)
+            & (HD_ADVENTURE_CONTROLS | HD_ADVENTURE_TALL_PANEL))) {
         m_spaceReleased = true;
         msg.id = MESSAGE_KEY_DOWN;
         const i32 result = Main(msg);
@@ -1495,7 +1496,7 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         && ClickBottomArmy(msg, (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0))
         return 1;
     if (gHDOptions.active && !onPanel && m_bottomArmySlot >= 0)
-        MarkBottomArmySlot(-1);
+        MarkBottomArmySlot(NO_ARMY_SLOT);
 
     const i32 heroSlot = advWindow->HeroSlotOf(msg.codeY);
     const i32 townSlot = advWindow->TownSlotOf(msg.codeY);
@@ -1504,7 +1505,7 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         THeroID hero_id = thisPlayer->heroes[pos];
         if (heroSlot >= thisPlayer->numHeroes) {
             // An empty row.
-        } else if (gHDOptions.active && (GetKeyState(VK_MENU) & 0x8000)) {
+        } else if (gHDOptions.active && KeyHeld(VK_MENU)) {
             // HD: Alt and a click trade places with the first hero.
             swap_list_entries(thisPlayer->heroes, pos, 0);
             RedrawAdvScreen(true, false);
@@ -1520,11 +1521,11 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         // HD: Left Shift moves a town up the list, Left Ctrl down, Alt
         // trades places with the first town.
         i32 other = -1;
-        if (gHDOptions.active && (GetKeyState(VK_LSHIFT) & 0x8000))
+        if (gHDOptions.active && KeyHeld(VK_LSHIFT))
             other = pos > 0 ? pos - 1 : pos;
-        else if (gHDOptions.active && (GetKeyState(VK_LCONTROL) & 0x8000))
+        else if (gHDOptions.active && KeyHeld(VK_LCONTROL))
             other = pos + 1 < thisPlayer->numTowns ? pos + 1 : pos;
-        else if (gHDOptions.active && (GetKeyState(VK_MENU) & 0x8000))
+        else if (gHDOptions.active && KeyHeld(VK_MENU))
             other = 0;
         if (other >= 0) {
             if (pos < thisPlayer->numTowns && other != pos) {
@@ -3897,7 +3898,7 @@ i32 TMapDrawThreads::Count()
 {
     if (s_forcedCount > 0)
         return s_forcedCount;
-    if (!gHDOptions.active || gHDOptions.adventureMapThreads == 0)
+    if (!gHDOptions.active || gHDOptions.adventureMapThreads == MAP_THREADS_OFF)
         return 0;
     i32 count = gHDOptions.adventureMapThreads;
     if (count < 0) {
@@ -7037,7 +7038,7 @@ bool advManager::ObjectMessagesInPanel()
 bool advManager::ShowsAdventureHints()
 {
     return gHDOptions.active
-        && (HDAdventureScreenExtensions(gScreen.height) & 4) != 0;
+        && (HDAdventureScreenExtensions(gScreen.height) & HD_ADVENTURE_HINTS) != 0;
 }
 
 void advManager::NoteUniversityVisit(const type_university* university,
@@ -7527,8 +7528,8 @@ static void DrawAdventureFrame(const Bitmap816* bmp)
                   gpWindowManager->screenBitmap, 0, 0, false);
         return;
     }
-    const i32 panelLeft = 600;
-    const i32 barTop = 552;
+    const i32 panelLeft = ADVENTURE_VIEW_RIGHT;
+    const i32 barTop = ADVENTURE_VIEW_BOTTOM;
     const i32 dateTop = 575;
     const i32 frame = TScreenGeometry::MAP_VIEW_FRAME;
     // The left and top frame, and the corner they meet in.
@@ -7543,7 +7544,7 @@ static void DrawAdventureFrame(const Bitmap816* bmp)
     // and its lower part that much further down.
     const i32 panelWidth = LAYOUT_WIDTH - panelLeft;
     const i32 extra = gScreen.panelExtraHeight;
-    const i32 listsBottom = 389;
+    const i32 listsBottom = TAdventureMapWindow::PANEL_LISTS_BOTTOM;
     if (!extra) {
         bmp->Draw(panelLeft, 0, panelWidth, dateTop,
                   gpWindowManager->screenBitmap, S + panelLeft, 0, false);
@@ -8431,7 +8432,7 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
         map_origin.x = newMapOriginX;
         map_origin.y = newMapOriginY;
         UpdateRadar(true, true, false, false, false);
-        TNoIdleWait awake(gHDOptions.higherFps != 0);
+        TNoIdleWait awake(gHDOptions.higherFps != HIGHER_FPS_OFF);
         if (SmoothMovementIsOn())
             GlideView(oldMapOriginX, oldMapOriginY);
         CompleteDraw(false);
@@ -8497,12 +8498,11 @@ void advManager::CheckScreenScroll()
     EMapDirection direction = MAP_DIRECTION_NONE;
 
     // The pointer at the screen's edge does not scroll while it drags the
-    // map, nor ever with drag setting 2.
+    // map, nor ever with that drag setting.
     if (MapDragEnabled()) {
-        if (gHDOptions.dragMap == 2)
+        if (gHDOptions.dragMap == DRAG_MAP_NO_EDGE_SCROLL)
             return;
-        if (m_mapDrag.active
-            && ((GetKeyState(VK_RBUTTON) | GetKeyState(VK_MBUTTON)) & 0x8000))
+        if (m_mapDrag.active && (KeyHeld(VK_RBUTTON) || KeyHeld(VK_MBUTTON)))
             return;
     }
 
@@ -8556,7 +8556,7 @@ void advManager::CheckScreenScroll()
 
 bool advManager::MapDragEnabled()
 {
-    return gHDOptions.active && gHDOptions.dragMap != 0;
+    return gHDOptions.active && gHDOptions.dragMap != DRAG_MAP_OFF;
 }
 
 // The map view, edges included.
@@ -8585,9 +8585,9 @@ bool advManager::HandleMapPointer(message& msg)
             || msg.id == MESSAGE_RIGHT_BUTTON_NOTICE;
     }
     const bool pressed = msg.id == MESSAGE_MIDDLE_BUTTON_DOWN
-        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX != 0);
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX != RIGHT_BUTTON_NOTICE_UP);
     const bool released = msg.id == MESSAGE_MIDDLE_BUTTON_UP
-        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == 0);
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == RIGHT_BUTTON_NOTICE_UP);
     if (pressed) {
         if (InMapView(msg.mouseX, msg.mouseY))
             BeginMapDrag(msg.mouseX, msg.mouseY,
@@ -8607,7 +8607,7 @@ bool advManager::HandleMapPointer(message& msg)
 
     if (msg.id == MESSAGE_MOUSE_MOVE && m_mapDrag.active) {
         // A release that a popup took ends the drag too.
-        if ((GetKeyState(VK_RBUTTON) | GetKeyState(VK_MBUTTON)) & 0x8000)
+        if (KeyHeld(VK_RBUTTON) || KeyHeld(VK_MBUTTON))
             DragMapTo(msg.mouseX, msg.mouseY);
         else
             EndMapDrag();
@@ -8737,9 +8737,9 @@ void advManager::ProcessHDKey(const message& msg, bool keyTaken)
     // Left Shift held, artifacts the suit does not use stay worn.
     if (kHDArtifactSuits && msg.codeX >= KEYCODE_1 && msg.codeX <= KEYCODE_0
         && player == gpCurPlayer && player->currHero != eHeroNone
-        && !(GetKeyState(VK_LCONTROL) & 0x8000)) {
-        gpGame->GetHero(player->currHero)->PutOnSuit(
-            msg.codeX - KEYCODE_1, (GetKeyState(VK_LSHIFT) & 0x8000) != 0);
+        && !KeyHeld(VK_LCONTROL)) {
+        gpGame->GetHero(player->currHero)->PutOnSuit(msg.codeX - KEYCODE_1,
+                                                     KeyHeld(VK_LSHIFT));
         UpdBottomViewHero(true);
         advWindow->draw_bottom_view(true);
         button::PlayClickSound();
@@ -8770,7 +8770,7 @@ armyGroup* advManager::BottomPanelArmy(hero*& owner)
     return NULL;
 }
 
-// The army slot under a screen point of the status panel, or -1.
+// The army slot under a screen point of the status panel, or NO_ARMY_SLOT.
 //
 //   +------------------+
 //   |   0     1     2  |  each slot: from 1 left of its icon to 34
@@ -8778,8 +8778,8 @@ armyGroup* advManager::BottomPanelArmy(hero*& owner)
 //   +------------------+
 i32 advManager::BottomArmySlotAt(i32 x, i32 y) const
 {
-    const i32 panelX = gScreen.stretchX + 614;
-    const i32 panelY = 400 + gScreen.panelExtraHeight;
+    const i32 panelX = gScreen.stretchX + type_bottom_view_window::BOTTOM_VIEW_X;
+    const i32 panelY = type_bottom_view_window::BOTTOM_VIEW_Y + gScreen.panelExtraHeight;
     for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         i32 slotX;
         i32 slotY;
@@ -8789,7 +8789,7 @@ i32 advManager::BottomArmySlotAt(i32 x, i32 y) const
         if (x >= slotX - 1 && x <= slotX + 34 && y >= slotY - 7 && y <= slotY + 39)
             return slot;
     }
-    return -1;
+    return NO_ARMY_SLOT;
 }
 
 void advManager::MarkBottomArmySlot(i32 slot)
@@ -8808,10 +8808,10 @@ bool advManager::ClickBottomArmy(const message& msg, bool rightClick)
 {
     hero* owner;
     armyGroup* army = BottomPanelArmy(owner);
-    const i32 slot = army ? BottomArmySlotAt(msg.mouseX, msg.mouseY) : -1;
+    const i32 slot = army ? BottomArmySlotAt(msg.mouseX, msg.mouseY) : NO_ARMY_SLOT;
     if (slot < 0) {
         if (m_bottomArmySlot >= 0)
-            MarkBottomArmySlot(-1);
+            MarkBottomArmySlot(NO_ARMY_SLOT);
         return false;
     }
 
@@ -8826,14 +8826,14 @@ bool advManager::ClickBottomArmy(const message& msg, bool rightClick)
     if (marked >= 0 && marked != slot && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)
         && (army->armies[slot] == eCreatureNone
             || army->armies[slot] == army->armies[marked])) {
-        m_bottomArmySlot = -1;
+        m_bottomArmySlot = NO_ARMY_SLOT;
         army->SplitArmy(marked, army, slot, false, false);
         UpdBottomView(true, true, true);
         return true;
     }
 
-    if (ArmyShortcutClick(msg.qualifier, army, slot, NULL, owner != NULL, -1)) {
-        m_bottomArmySlot = -1;
+    if (ArmyShortcutClick(msg.qualifier, army, slot, NULL, owner != NULL, NO_ARMY_SLOT)) {
+        m_bottomArmySlot = NO_ARMY_SLOT;
         if (owner && CurrentBottomView == BVTYPE_HERO)
             RecomputeHeroMovement(owner);
         UpdBottomView(true, true, true);
@@ -8845,7 +8845,7 @@ bool advManager::ClickBottomArmy(const message& msg, bool rightClick)
             MarkBottomArmySlot(slot);
         return true;
     }
-    m_bottomArmySlot = -1;
+    m_bottomArmySlot = NO_ARMY_SLOT;
     if (marked == slot) {
         TCreatureType before[armyGroup::ARMY_GROUP_SLOT_COUNT];
         i32 i;

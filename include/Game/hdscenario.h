@@ -61,10 +61,23 @@ struct TRandomMapTemplate {
 };
 const std::vector<TRandomMapTemplate>& RandomMapTemplates();
 
+// The size of a random map in units of a level as large as a small map: the
+// square of its side in small maps, times its levels. These are the maps the
+// window offers, S to XL, each also with an underground (U).
+enum ERandomMapSizeUnits {
+    RANDOM_MAP_UNITS_S = 1,
+    RANDOM_MAP_UNITS_S_U = 2 * RANDOM_MAP_UNITS_S,
+    RANDOM_MAP_UNITS_M = 2 * 2,
+    RANDOM_MAP_UNITS_M_U = 2 * RANDOM_MAP_UNITS_M,
+    RANDOM_MAP_UNITS_L = 3 * 3,
+    RANDOM_MAP_UNITS_L_U = 2 * RANDOM_MAP_UNITS_L,
+    RANDOM_MAP_UNITS_XL = 4 * 4,
+    RANDOM_MAP_UNITS_XL_U = 2 * RANDOM_MAP_UNITS_XL
+};
+
 // What a template allows: the most human players (rows marked as a
-// human start in one template of the file) and the map sizes, in units
-// of a 36 x 36 level (S 1, S+U 2, M 4, M+U 8, L 9, XL 16, L+U 18,
-// XL+U 32), rounded to the sizes the window offers. Islands double the
+// human start in one template of the file) and the map sizes, in the units
+// above, rounded to the sizes the window offers. Islands double the
 // template's sizes, as the generator halves the map for them.
 struct TRandomMapTemplateRange {
     i32 players;

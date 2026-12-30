@@ -29,8 +29,8 @@ static bool IsCharacterKey(u32 virtualKey)
         || (virtualKey >= '0' && virtualKey <= '9')
         || (virtualKey >= 'A' && virtualKey <= 'Z')
         || (virtualKey >= VK_MULTIPLY && virtualKey <= VK_DIVIDE)
-        || (virtualKey >= 0xba && virtualKey <= 0xc0)
-        || (virtualKey >= 0xdb && virtualKey <= 0xde);
+        || (virtualKey >= VK_OEM_1 && virtualKey <= VK_OEM_3)
+        || (virtualKey >= VK_OEM_4 && virtualKey <= VK_OEM_7);
 }
 
 // The code page of the keyboard layout in use, for characters that the
@@ -56,7 +56,7 @@ static i32 TypedKey(u32 virtualKey, u32 scanCode)
     // on; older versions ignore the flag).
     const UINT keepKeyboardState = 4;
 
-    if (!gHDOptions.active || !(kHDTextEditExtensions & 1))
+    if (!gHDOptions.active || !(kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT))
         return 0;
     if (virtualKey == VK_BACK)
         return MESSAGE_KEY_TYPED | KEYCODE_ASCII_DEL;
@@ -76,7 +76,7 @@ static i32 TypedKey(u32 virtualKey, u32 scanCode)
         return MESSAGE_KEY_TYPED;
     const bool cyrillic = typed[0] >= 0x400 && typed[0] < 0x500;
     const std::string text =
-        HDTextFromUnicode(typed, 1, cyrillic ? 1251 : KeyboardCodePage());
+        HDTextFromUnicode(typed, 1, cyrillic ? CODE_PAGE_CYRILLIC : KeyboardCodePage());
     if (text.length() != 1)
         return MESSAGE_KEY_TYPED;
     return MESSAGE_KEY_TYPED | static_cast<u8>(text[0]);
@@ -168,11 +168,11 @@ static bool hd_mouse_message(u32 winMsg, u32 wParam, i32 x, i32 y)
         return true;
     case WM_RBUTTONDOWN:
     case WM_RBUTTONDBLCLK:
-        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, 1, 0, x, y);
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, RIGHT_BUTTON_NOTICE_DOWN, 0, x, y);
         return !(wParam & MK_CONTROL);
     case WM_RBUTTONUP:
         g_pointerDragArmed = false;
-        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, 0, 0, x, y);
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, RIGHT_BUTTON_NOTICE_UP, 0, x, y);
         return true;
     }
     return true;
@@ -591,8 +591,8 @@ static bool IsHDGameKey(u32 virtualKey)
         || (virtualKey >= 'A' && virtualKey <= 'Z')
         || (virtualKey >= VK_NUMPAD0 && virtualKey <= VK_NUMPAD9)
         || (virtualKey >= VK_F1 && virtualKey <= VK_F12)
-        || (virtualKey >= 0xba && virtualKey <= 0xc0)
-        || (virtualKey >= 0xdb && virtualKey <= 0xde);
+        || (virtualKey >= VK_OEM_1 && virtualKey <= VK_OEM_3)
+        || (virtualKey >= VK_OEM_4 && virtualKey <= VK_OEM_7);
 }
 
 static void PushKey(i32 msgId, i32 scanCode)

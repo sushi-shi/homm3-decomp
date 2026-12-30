@@ -577,9 +577,9 @@ static u16 LightenedPixel(u32 pixel)
 static TPixel32 LightenedPixel32(TPixel32 pixel)
 {
     TPixel32 result = 0;
-    for (i32 shift = 0; shift < 24; shift += 8) {
-        const TPixel32 channel = (pixel >> shift) & 0xff;
-        result |= ((channel * 5 + 0xff * 3) >> 3) << shift;
+    for (i32 shift = 0; shift < kPixel32ColorBits; shift += kPixel32ChannelBits) {
+        const TPixel32 channel = (pixel >> shift) & kPixel32ChannelMask;
+        result |= ((channel * 5 + kPixel32ChannelMask * 3) >> 3) << shift;
     }
     return result;
 }

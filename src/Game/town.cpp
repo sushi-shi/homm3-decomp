@@ -1509,7 +1509,7 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
             // A town below on a mirrored map has the second dwelling when
             // the one above has it; the roll is made all the same.
             const bool second = Random(1, 100) <= 30;
-            if (gMirroredMap.active && current_town->mapZ == 1) {
+            if (gMirroredMap.active && current_town->mapZ == MAP_LEVEL_UNDERGROUND) {
                 const town* first = gpGame->GetTown(
                     gpGame->GetTownId(current_town->mapX, current_town->mapY, 0));
                 if (first && first->HasBuilding(DWELLING_1_ID, true))

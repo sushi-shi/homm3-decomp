@@ -3136,12 +3136,12 @@ bool THeroScreenWindow::OnHDMessage(message& msg)
         // a number stores one.
         if (ownTurn && msg.codeX >= KEYCODE_1 && msg.codeX < KEYCODE_1 + 10) {
             const i32 suit = msg.codeX - KEYCODE_1;
-            if (GetKeyState(VK_LCONTROL) & 0x8000) {
+            if (KeyHeld(VK_LCONTROL)) {
                 if (suit < 9)
                     gpHVHero->StoreSuit(suit);
                 return false;
             }
-            if (gpHVHero->PutOnSuit(suit, (GetKeyState(VK_LSHIFT) & 0x8000) != 0)) {
+            if (gpHVHero->PutOnSuit(suit, KeyHeld(VK_LSHIFT))) {
                 Refresh();
                 button::PlayClickSound();
             }
@@ -3410,7 +3410,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 if (msg.codeX == widget::WIDGET_SELECT
                     && TakesArmyShortcut(slot, msg.qualifier)
                     && ArmyShortcutClick(msg.qualifier, &gpHVHero->heroArmy,
-                                         slot, NULL, true, -1)) {
+                                         slot, NULL, true, NO_ARMY_SLOT)) {
                     Refresh();
                 } else if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {

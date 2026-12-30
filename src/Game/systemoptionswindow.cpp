@@ -322,7 +322,7 @@ static bool RestartMapMissing()
     if (!gHDOptions.active || !kHDMiscChecks || gbInCampaign)
         return false;
     const std::string map = FolderPath(gpGame->sSetup.m_path, gpGame->sSetup.cFilename);
-    return GetFileAttributesA(map.c_str()) == 0xFFFFFFFF;
+    return GetFileAttributesA(map.c_str()) == INVALID_FILE_ATTRIBUTES;
 }
 
 // The local prefsChanged requests an immediate redraw. bPrefsChanged

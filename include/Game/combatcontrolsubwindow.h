@@ -45,6 +45,14 @@ enum ECombatPanelLayout {
     COMBAT_PANEL_LAYOUT_COUNT
 };
 
+// The status line of the queue layout, panel relative.
+enum EQueueStatusLine {
+    QUEUE_STATUS_X = 103,
+    QUEUE_STATUS_Y = 60,
+    QUEUE_STATUS_WIDTH = 594,
+    QUEUE_STATUS_HEIGHT = 19
+};
+
 // The panel's height in each layout.
 i32 CombatPanelHeight(ECombatPanelLayout layout);
 
@@ -95,7 +103,7 @@ public:
     virtual ~TBattleQueueCell();
     virtual void Draw() const;
 
-    // player is the owner's colour, -1 for none.
+    // player is the owner's colour, NO_PLAYER for none.
     void ShowStack(army* stack, i32 player);
     void ShowRound(i32 round);
     void ShowNothing();

@@ -201,8 +201,8 @@ static void DDInitGraphics()
     // With 32-bit screen pixels the 16-bit colours the game still
     // computes, and Smacker's frames, are RGB565 whatever the display is.
     if (TrueColorScreen()) {
-        ResourceManager::SetPixelFormat(0xf800, 0x7e0, 0x1f);
-        SmackManager::SetPixelFormat(0xf800, 0x7e0, 0x1f);
+        ResourceManager::SetPixelFormat(RED_MASK_565, GREEN_MASK_565, BLUE_MASK_565);
+        SmackManager::SetPixelFormat(RED_MASK_565, GREEN_MASK_565, BLUE_MASK_565);
     } else {
         ResourceManager::SetPixelFormat(
             PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
