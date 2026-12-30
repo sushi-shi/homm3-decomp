@@ -49,10 +49,13 @@ namespace {
 // Weak, normal and strong are numbered from 0.
 const i32 kStrongMonsters = RMG_MONSTER_STRENGTH_COUNT - 1;
 
+// In EScenarioSetting's order.
 const i32 kScenarioSettingDefaults[SCENARIO_SETTING_COUNT] = {
-    GAME_DIFFICULTY_EXPERT, MAP_DIMENSION_MEDIUM, MAP_LEVELS_WITH_UNDERGROUND, 2, 0,
+    GAME_DIFFICULTY_EXPERT, MAP_DIMENSION_MEDIUM, MAP_LEVELS_WITH_UNDERGROUND,
+    2, 0, // human and computer players
     RMG_WATER_NONE, kStrongMonsters, GAME_TEMPLATE_INDEX,
-    0, 0, 0, 1, 1, 1
+    0, 0, 0, // never read
+    true, true, true // dirt, gravel and cobblestone roads
 };
 
 } // namespace
@@ -126,7 +129,8 @@ bool LessByName(const TRandomMapTemplate& a, const TRandomMapTemplate& b)
 
 bool IsHotATemplate(const std::string& name)
 {
-    return strnicmp(name.c_str(), "{[hota]}", 8) == 0;
+    static const char prefix[] = "{[hota]}";
+    return strnicmp(name.c_str(), prefix, sizeof(prefix) - 1) == 0;
 }
 
 void ListTemplates()
@@ -768,6 +772,7 @@ public:
             Add(frame[piece]);
         const i32 left = MARGIN;
         m_left = left;
+        const i32 black = 0;
 
         Add(new textWidget(0, MARGIN, width, TITLE_HEIGHT,
             (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION], "medfont.fnt",
@@ -786,7 +791,7 @@ public:
                         "TeamPlSl.pcx", widget::BITMAP_BORDER));
                 else
                     Add(new coloredBorderFrame(cellX, rowY, CELL, CELL, NO_WIDGET_ID,
-                        0, widget::BITMAP_BORDER));
+                        black, widget::BITMAP_BORDER));
                 Add(new CHotspotWidget(cellX, rowY, CELL, CELL,
                     FIRST_CELL_ID + CELL_IDS_PER_ROW * team + column));
             }
