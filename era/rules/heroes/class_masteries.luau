@@ -20,16 +20,17 @@ local kept, mark, rank, cue = Field.kept, Field.mark, Field.rank, Field.cue
 local ui = W.ui
 type Team = Field.Team
 
+local fields, tally = Field.ledger()
 -- The present spell of a hero: whether it earns the gifts below, the round
 -- in which this hero has called elementals by it, and what the donor of a
 -- Sacrifice was.
-local tracked = Field.side("tracked")
-local summoned, animated, sacrificed = Field.side("summoned"), Field.side("animated"), Field.side("sacrificed")
+local tracked = tally("tracked")
+local summoned, animated, sacrificed = tally("summoned"), tally("animated"), tally("sacrificed")
 local lastCall = {}
-for id = spell.summonFire, spell.summonAir do lastCall[id] = Field.side("lastCall." .. tostring(id)) end
-local berserk, spread = Field.side("berserk"), Field.side("spread")
+for id = spell.summonFire, spell.summonAir do lastCall[id] = tally("lastCall." .. tostring(id)) end
+local berserk, spread = tally("berserk"), tally("spread")
 -- The number of the last stack of elementals that a spell has called.
-local arrived = Field.side("arrived")
+local arrived = tally("arrived")
 
 -- A stack under the present spell, its Berserk before the order, the rank of
 -- a Blind that the order took away, and what a wall or a spell lends to it.
@@ -549,7 +550,7 @@ local function round(e: E.RoundStarted, _: E.RoundStartedResult)
 end
 
 local function begin(e: E.BattleSetup, _: E.BattleSetupResult)
-    Field.begin()
+    Field.begin(fields)
     for _, wall in ipairs(walls) do
         if wall:on(e.battle) then wall:set(e.battle, 0) end
     end

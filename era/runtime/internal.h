@@ -91,8 +91,9 @@ struct Session {
     };
     std::vector<Feature> features;
     Native::Book game;
-    // The event VM caches module code. Each delivery starts with fresh exports.
-    mutable std::shared_ptr<Evaluation> listeners;
+    // One machine for the handlers and one for the terms. A module is made
+    // once in each and cannot change after that.
+    mutable std::shared_ptr<Evaluation> listeners, numbers;
     std::map<Text, Text> programs;
     std::vector<Binding> bindings;
     uint64_t identity = 0;

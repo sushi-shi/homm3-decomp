@@ -14,7 +14,7 @@ namespace {
 using namespace Luau;
 
 // No conversion of VM addresses to strings and no iteration over a hash
-// table. Module locals are instantiated afresh on each call.
+// table.
 struct CheckSyntax : AstVisitor {
     bool visit(AstExprGlobal* expr) override
     {
@@ -77,6 +77,158 @@ struct CheckSyntax : AstVisitor {
             if (auto* k = item.key->as<AstExprConstantString>())
                 require(keys.emplace(k->value.data, k->value.size).second, "duplicate literal key");
         }
+        return true;
+    }
+};
+
+// A module is made once and serves every event after that, so what it holds
+// may not change. This finds the writes that can be seen in the source. The
+// tables themselves are frozen as well, see `seal`.
+//
+//     local seen = 0                              local rows = {{cost = 5}}
+//     function f() seen += 1 end     refused      function f() rows[1].cost = 6 end
+//     function f() W.game.mana = 1   the game's   function f() table.insert(rows, x) end
+struct CheckModule : AstVisitor {
+    // What the game owns: `require("../api/world")` and what is read from it.
+    std::set<const AstLocal*> engine;
+    // Locals of functions that name a part of what the module holds.
+    std::set<const AstLocal*> parts;
+    std::set<const AstLocal*> assigned;
+    // A function that only the module itself calls while it is made may fill
+    // a table of the module. `shared` are those that others can reach.
+    std::set<const AstLocal*> shared;
+    std::set<const AstExpr*> direct;
+    bool collecting = true;
+    int depth = 0;
+
+    static const AstExpr* bare(const AstExpr* e)
+    {
+        for (;;) {
+            if (const auto* group = e->as<AstExprGroup>()) e = group->expr;
+            else if (const auto* cast = e->as<AstExprTypeAssertion>()) e = cast->expr;
+            else return e;
+        }
+    }
+
+    // The variable that a chain such as `rows[1].cost` starts with.
+    static const AstLocal* root(const AstExpr* e)
+    {
+        for (;;) {
+            e = bare(e);
+            if (const auto* name = e->as<AstExprIndexName>()) e = name->expr;
+            else if (const auto* item = e->as<AstExprIndexExpr>()) e = item->expr;
+            else break;
+        }
+        const auto* local = e->as<AstExprLocal>();
+        return local ? local->local : nullptr;
+    }
+
+    static bool calls(const AstExprCall& call, const char* library, const char* name)
+    {
+        const auto* member = call.func->as<AstExprIndexName>();
+        const auto* from = member ? member->expr->as<AstExprGlobal>() : nullptr;
+        return from && from->name == library && member->index == name;
+    }
+
+    bool owned(const AstLocal* local) const
+    {
+        return local && (local->functionDepth == 0 ? !engine.count(local) : parts.count(local) && !assigned.count(local));
+    }
+
+    void refuse(const AstLocal* local, const Location& at) const
+    {
+        if (!collecting && depth > 0 && owned(local))
+            fail("line " + std::to_string(at.begin.line + 1) + ": a function changes " + local->name.value +
+                 ", which belongs to the module. A module keeps nothing: save a number with State, build a "
+                 "large table with G.keep, or make the table inside the function");
+    }
+
+    void target(const AstExpr* e)
+    {
+        const AstLocal* local = root(e);
+        const auto* whole = bare(e)->as<AstExprLocal>();
+        if (whole) {
+            assigned.insert(local);
+            if (local->functionDepth > 0) return;
+        }
+        refuse(local, e->location);
+    }
+
+    void declare(const AstLocal* local, const AstExpr* value)
+    {
+        value = bare(value);
+        if (const auto* call = value->as<AstExprCall>()) {
+            const auto* name = call->func->as<AstExprGlobal>();
+            const auto* path = name && name->name == "require" && call->args.size == 1 ?
+                call->args.data[0]->as<AstExprConstantString>() : nullptr;
+            if (path && std::string_view(path->value.data, path->value.size) == "../api/world")
+                engine.insert(local);
+            return;
+        }
+        const AstLocal* from = root(value);
+        if (!from) return;
+        if (engine.count(from)) engine.insert(local);
+        else if (local->functionDepth > 0 && (from->functionDepth == 0 || parts.count(from))) parts.insert(local);
+    }
+
+    bool visit(AstExprFunction* e) override
+    {
+        ++depth;
+        e->body->visit(this);
+        --depth;
+        return false;
+    }
+
+    bool visit(AstStatLocal* s) override
+    {
+        for (size_t i = 0; i < s->vars.size && i < s->values.size; ++i) declare(s->vars.data[i], s->values.data[i]);
+        return true;
+    }
+
+    bool visit(AstStatForIn* s) override
+    {
+        const auto* call = s->values.size == 1 ? s->values.data[0]->as<AstExprCall>() : nullptr;
+        const AstLocal* from = call && call->args.size == 1 ? root(call->args.data[0]) : nullptr;
+        if (from && s->vars.size == 2 && !engine.count(from) && (from->functionDepth == 0 || parts.count(from)))
+            parts.insert(s->vars.data[1]);
+        return true;
+    }
+
+    bool visit(AstStatAssign* s) override
+    {
+        for (auto* e : s->vars) target(e);
+        return true;
+    }
+
+    bool visit(AstStatCompoundAssign* s) override
+    {
+        target(s->var);
+        return true;
+    }
+
+    bool visit(AstStatFunction* s) override
+    {
+        target(s->name);
+        return true;
+    }
+
+    bool visit(AstStatLocalFunction* s) override
+    {
+        return collecting || depth > 0 || shared.count(s->name);
+    }
+
+    bool visit(AstExprLocal* e) override
+    {
+        if (!direct.count(e)) shared.insert(e->local);
+        return true;
+    }
+
+    bool visit(AstExprCall* e) override
+    {
+        if (depth == 0) direct.insert(bare(e->func));
+        for (const char* name : {"insert", "remove", "clear", "sort"})
+            if (e->args.size && calls(*e, "table", name)) refuse(root(e->args.data[0]), e->location);
+        if (e->args.size == 5 && calls(*e, "table", "move")) refuse(root(e->args.data[4]), e->location);
         return true;
     }
 };
@@ -168,7 +320,8 @@ class Evaluation {
     const Binding* rule = nullptr;
     const TermView* view = nullptr;
     EventFrame frame;
-    std::map<Text, int> imports, chunks, sdk, kept;
+    std::map<Text, int> imports, sdk, kept;
+    std::set<const void*> sealed;
     unsigned instructions = 50000;
     size_t allocated = 0;
     Node result;
@@ -203,6 +356,31 @@ class Evaluation {
             luaL_error(L, "%s", "execution budget exhausted");
     }
 
+    // Nobody can change a table that a module holds: neither the ones it
+    // exports nor those that its functions refer to.
+    void seal(lua_State* L, int index)
+    {
+        const int at = lua_absindex(L, index);
+        const int type = lua_type(L, at);
+        if ((type != LUA_TTABLE && type != LUA_TFUNCTION) || !sealed.insert(lua_topointer(L, at)).second)
+            return;
+        luaL_checkstack(L, 8, "nested module data");
+        if (type == LUA_TFUNCTION) {
+            if (lua_iscfunction(L, at)) return;
+            for (int n = 1; lua_getupvalue(L, at, n); ++n) {
+                seal(L, -1);
+                lua_pop(L, 1);
+            }
+            return;
+        }
+        lua_pushnil(L);
+        while (lua_next(L, at)) {
+            seal(L, -1);
+            lua_pop(L, 1);
+        }
+        lua_setreadonly(L, at, true);
+    }
+
     void import(lua_State* L, const Text& name, bool api = false)
     {
         int& cached = (api ? sdk : imports)[name];
@@ -232,34 +410,33 @@ class Evaluation {
         } else {
             auto it = session.programs.find(name);
             require(it != session.programs.end(), "unknown behavior " + name);
-            int& chunk = chunks[name];
-            if (chunk) {
-                lua_getref(L, chunk);
-            } else {
-                // Each chunk gets a frozen require bound to its own location.
-                // A helper imported later from a callback still resolves its
-                // siblings in the add-on that defined it.
-                const int env = lua_gettop(L) + 1;
-                lua_createtable(L, 0, 1);
-                lua_pushlstring(L, name.data(), name.size());
-                lua_pushcclosure(L, load, "require", 1);
-                lua_setfield(L, env, "require");
-                lua_createtable(L, 0, 1);
-                lua_pushvalue(L, LUA_GLOBALSINDEX);
-                lua_setfield(L, -2, "__index");
-                lua_setreadonly(L, -1, true);
-                lua_setmetatable(L, env);
-                lua_setreadonly(L, env, true);
-                const auto& code = it->second;
-                if (luau_load(L, name.c_str(), code.data(), code.size(), env) != LUA_OK)
-                    lua_error(L);
-                lua_remove(L, env);
-                chunk = lua_ref(L, -1);
-            }
-            // The loaded entry function has no captures. Calling it creates
-            // fresh local tables, helper functions and upvalues per proposal.
+            // Each chunk gets a frozen require bound to its own location.
+            // A helper imported later from a callback still resolves its
+            // siblings in the add-on that defined it.
+            const int env = lua_gettop(L) + 1;
+            lua_createtable(L, 0, 1);
+            lua_pushlstring(L, name.data(), name.size());
+            lua_pushcclosure(L, load, "require", 1);
+            lua_setfield(L, env, "require");
+            lua_createtable(L, 0, 1);
+            lua_pushvalue(L, LUA_GLOBALSINDEX);
+            lua_setfield(L, -2, "__index");
+            lua_setreadonly(L, -1, true);
+            lua_setmetatable(L, env);
+            lua_setreadonly(L, env, true);
+            const auto& code = it->second;
+            if (luau_load(L, name.c_str(), code.data(), code.size(), env) != LUA_OK)
+                lua_error(L);
+            lua_remove(L, env);
+            // A module cannot ask the game while it is made, so it is the same
+            // for every event. Making it anew each time cost more than the
+            // rules themselves: a computer's day took a minute.
+            const bool executing = frame.executing;
+            frame.executing = false;
             lua_call(L, 0, 1);
+            frame.executing = executing;
             require(lua_istable(L, -1) || lua_isfunction(L, -1), "expected a table or helper function");
+            seal(L, -1);
         }
         cached = lua_ref(L, -1);
     }
@@ -278,8 +455,6 @@ class Evaluation {
             name = caller.substr(0, caller.find('/') + 1) + path.substr(3);
         else
             fail("expected a relative rule import");
-        // The SDK's Luau helpers run in exactly the same environment as
-        // their caller. Only the immutable engine views live across calls.
         auto& self = get(L);
         if (name.compare(0, 8, "sdk/api/") == 0 && !self.session.programs.count(name))
             self.import(L, name.substr(8), true);
@@ -409,26 +584,18 @@ public:
 
     // A handler that asks the game for a dialog or a battle stays on the
     // stack while the game dispatches other events. Each call has its own
-    // module instances and budget. The outer one resumes unchanged.
+    // budget. The outer one resumes unchanged.
     void dispatch(const Handler& h, const void* input, void* draft)
     {
         require(depth < 16, "script dispatch nested too deeply");
         const EventFrame outer = {session, frame.handler, frame.input, frame.draft, frame.executing, frame.preview};
-        std::map<Text, int> outerImports;
-        outerImports.swap(imports);
         const unsigned outerBudget = instructions;
         struct Restore {
             Evaluation& self;
             const EventFrame& outer;
-            std::map<Text, int>& outerImports;
             unsigned outerBudget;
             ~Restore()
             {
-                if (self.vm)
-                    for (const auto& entry : self.imports)
-                        if (entry.second > 0)
-                            lua_unref(self.vm.get(), entry.second);
-                self.imports.swap(outerImports);
                 self.frame.handler = outer.handler;
                 self.frame.input = outer.input;
                 self.frame.draft = outer.draft;
@@ -437,7 +604,7 @@ public:
                 self.instructions = outerBudget;
                 --self.depth;
             }
-        } restore{*this, outer, outerImports, outerBudget};
+        } restore{*this, outer, outerBudget};
         ++depth;
         frame.handler = &h;
         frame.input = input;
@@ -480,6 +647,10 @@ Text compile(const Text& source)
     ModuleSyntax syntax(source);
     CheckSyntax check;
     syntax.tree.root->visit(&check);
+    CheckModule module;
+    syntax.tree.root->visit(&module);
+    module.collecting = false;
+    syntax.tree.root->visit(&module);
     Luau::BytecodeBuilder builder;
     Luau::compileOrThrow(builder, syntax.tree, syntax.names);
     return builder.getBytecode();
@@ -487,6 +658,13 @@ Text compile(const Text& source)
 
 Node run(const Session& s, const Binding& b, const TermView* view)
 {
-    return Evaluation(s).term(b, view);
+    if (!s.numbers) s.numbers = std::make_shared<Evaluation>(s);
+    const auto machine = s.numbers;
+    try {
+        return machine->term(b, view);
+    } catch (...) {
+        s.numbers.reset();
+        throw;
+    }
 }
 }

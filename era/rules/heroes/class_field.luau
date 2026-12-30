@@ -13,15 +13,18 @@ local ui = W.ui
 type PerSide = State.Saved<number>
 type PerStack = State.Saved<W.Stack>
 
--- Numbers of a side. A battle that is fought again begins with them all at
--- zero. `begin` only knows those of the files that are loaded with it, so
--- each file that keeps such numbers calls it.
-local fields: {PerSide} = {}
-local function side(name: string): PerSide
-    local field = State.side("classes." .. name)
-    table.insert(fields, field)
-    return field
+-- Numbers of a side, and the list of those that one file declares. A battle
+-- that is fought again begins with them all at zero, so each file that keeps
+-- such numbers calls `begin` with its list.
+local function ledger(): ({PerSide}, (name: string) -> PerSide)
+    local list: {PerSide} = {}
+    return list, function(name: string): PerSide
+        local field = State.side("classes." .. name)
+        table.insert(list, field)
+        return field
+    end
 end
+local fields, side = ledger()
 
 local spells = 70
 -- For each spell: whether the hero has cast it with mastery in this battle,
@@ -149,10 +152,12 @@ local mark = table.freeze({
 })
 
 -- A battle begins, perhaps once more.
-local function begin()
+local function begin(more: {PerSide})
     for number = 0, 1 do
-        for _, one in ipairs(fields) do
-            if one:on(number) then one:set(number, 0) end
+        for _, list in ipairs({fields, more}) do
+            for _, one in ipairs(list) do
+                if one:on(number) then one:set(number, 0) end
+            end
         end
         kept.efficiency:set(number, 100)
     end
@@ -179,7 +184,7 @@ end
 local fire = State.battle("classes.fire")
 
 return table.freeze({
-    side = side, fire = fire, begin = begin, team = team, nurse = nurse, rank = rank, played = played, cue = cue,
+    ledger = ledger, fire = fire, begin = begin, team = team, nurse = nurse, rank = rank, played = played, cue = cue,
     machine = machine, engine = engine, power = power, treated = treated, current = current, give = give, actor = actor, goal = goal, struck = struck,
     commander = commander, mark = mark,
     combatSpells = combatSpells, inBattle = inBattle, inRound = inRound, closed = closed,

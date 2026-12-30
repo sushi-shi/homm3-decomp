@@ -107,10 +107,11 @@ the file and the exported function. The files a handler needs:
 * **Wait** where you need an answer. `ui:ask`, `hero:fight` and the like
   return when the player or the battle is done, and the handler goes on.
 * **Do not keep handles.** They are valid during the call. Save the `id`.
-* **Do not keep values in a module.** Every event gets fresh copies of all
-  modules, so a table that one handler fills is empty for the next. Use
-  `State` for what changes, and `G.keep` for a table that is the same for the
-  whole game and takes long to build.
+* **Do not keep values in a module.** A module is made once for the whole game
+  and cannot change after that. The packer refuses a function that assigns to
+  a variable of its module or changes one of its tables, and a write that it
+  cannot see ends the handler. Use `State` for what changes, and `G.keep` for
+  a table that a rule builds from the game's files.
 
 [world.py](world.py) lists every handle with its properties and commands,
 and [schema.py](schema.py) explains the fields of every hook.

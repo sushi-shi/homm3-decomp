@@ -371,8 +371,9 @@ void freeze(lua_State* L, int index, int depth, unsigned& budget)
     lua_setreadonly(L, at, true);
 }
 
-// Modules start afresh with every event. A kept table outlives them, until
-// a handler fails and takes the machine along. Then it is built again.
+// A module cannot ask the game while it is made. A kept table is built by a
+// handler that can. When a handler fails and takes the machine along, it is
+// built again.
 int keep(lua_State* L)
 {
     current(L);

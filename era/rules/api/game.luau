@@ -31,8 +31,7 @@ export type Context = {
     read trait: (unit: number, key: string, fallback: number?) -> number,
     read skillRate: (id: number, rank: number, fallback: number) -> number,
     -- A table that stays the same for the whole game, such as a parsed file.
-    -- `build` makes it once. Everything else that a module holds is gone
-    -- with the end of the event, use State for what changes.
+    -- `build` makes it once. Use State for what changes, a module cannot.
     read keep: <T>(name: string, build: () -> T) -> T,
 }
 

@@ -25,20 +25,21 @@ local spell, skill, kept, words = C.spell, C.skill, Field.kept, T.advanced_class
 local game, ui = W.game, W.ui
 type Team = Field.Team
 
+local fields, tally = Field.ledger()
 -- What is left of a hero's extra spells in this battle.
 local force = table.freeze({
-    weekSchool = Field.side("force.weekSchool"), hastened = Field.side("force.hastened"), slowed = Field.side("force.slowed"),
-    master = Field.side("force.master"), special = Field.side("force.special"), expert = Field.side("force.expert"),
-    tomes = Field.side("force.tomes"), week = Field.side("force.week"), grand = Field.side("force.grand"),
+    weekSchool = tally("force.weekSchool"), hastened = tally("force.hastened"), slowed = tally("force.slowed"),
+    master = tally("force.master"), special = tally("force.special"), expert = tally("force.expert"),
+    tomes = tally("force.tomes"), week = tally("force.week"), grand = tally("force.grand"),
     -- The spells of this round, and what the battle has taught already.
-    casts = Field.side("force.casts"), lessons = Field.side("force.lessons"), arrows = Field.side("force.arrows"),
-    sorcery = Field.side("force.sorcery"), schools = Field.side("force.schools"),
+    casts = tally("force.casts"), lessons = tally("force.lessons"), arrows = tally("force.arrows"),
+    sorcery = tally("force.sorcery"), schools = tally("force.schools"),
 })
 -- What training adds to the present spell: its number, the power of the
 -- hero, the whole army as target, a lesson and a repeat by the week.
 local change = table.freeze({
-    spell = Field.side("change.spell"), effect = Field.side("change.effect"), force = Field.side("change.force"),
-    mass = Field.side("change.mass"), lesson = Field.side("change.lesson"), elemental = Field.side("change.elemental"),
+    spell = tally("change.spell"), effect = tally("change.effect"), force = tally("change.force"),
+    mass = tally("change.mass"), lesson = tally("change.lesson"), elemental = tally("change.elemental"),
 })
 
 local function book(id: number): W.Spell return assert(game:spell(id)) end
@@ -80,7 +81,7 @@ local intervals: {[number]: number} = {
 local extraSchools = {2, 4, 8, 1}
 local openings = {[31] = spell.bless, [32] = spell.bloodlust, [33] = spell.stoneSkin}
 local function restart(_e: E.BattleSetup, _: E.BattleSetupResult)
-    Field.begin()
+    Field.begin(fields)
 end
 
 local function setup(e: E.BattleSetup, _: E.BattleSetupResult)

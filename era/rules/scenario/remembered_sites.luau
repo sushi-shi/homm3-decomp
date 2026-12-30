@@ -16,18 +16,13 @@ local guarded: {[number]: boolean} = {
 -- What a team has seen at a site. Creatures and artifacts count from 1, so
 -- that a place nobody has seen stays zero.
 type Notes = {day: State.Saved<W.Object>, item: {State.Saved<W.Object>}, count: {State.Saved<W.Object>}}
-local books: {[number]: Notes} = {}
 local function notes(team: number): Notes
-    local book = books[team]
-    if book then return book end
     local item: {State.Saved<W.Object>}, count: {State.Saved<W.Object>} = {}, {}
     for slot = 1, 7 do
         item[slot] = State.object("known_sites.item" .. team .. ".s" .. slot)
         count[slot] = State.object("known_sites.count" .. team .. ".s" .. slot)
     end
-    local fresh: Notes = {day = State.object("known_sites.day" .. team), item = item, count = count}
-    books[team] = fresh
-    return fresh
+    return {day = State.object("known_sites.day" .. team), item = item, count = count}
 end
 
 local function write(site: W.Object, player: W.Player, items: {number}, counts: {number}?)
