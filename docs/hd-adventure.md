@@ -95,7 +95,7 @@ modes (`Graphics.v2.Mode` 3 and 6) a 2 counts as 1.
   status bar; a right click on the movement bar shows them in a popup.
 - Artifacts on the map: pointing at a visible artifact names it in the
   status bar ("Artifact (Centaur's Axe)"); a right click shows its
-  picture and name.
+  picture and name in a box over it.
 - Digging (D or the dig button) asks "Are you sure you want to dig
   here?" first, when the hero could dig at all.
 - Town Portal at no or Basic mastery, which picks the nearest town by

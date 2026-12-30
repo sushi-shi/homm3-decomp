@@ -5820,7 +5820,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         if (point.is_valid() && (GetMapExtra(point) & giCurWatchPlayerBit)
             && GetCell(point)->type == ARTIFACT) {
             TQuickArtifactWindow artifactWindow(
-                GetCell(point)->GetArtifactIndex());
+                GetCell(point)->GetArtifactIndex(), cellX, cellY);
             artifactWindow.QuickWindowWait();
             return;
         }
