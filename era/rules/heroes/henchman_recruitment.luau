@@ -2,6 +2,8 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local State = require("../api/state")
+local W = require("../api/world")
 local Roster = require("./companion_roster")
 
 local function persistentRanks(): boolean
@@ -17,9 +19,30 @@ local function preference(e: E.HenchRules, index: number, fallback: number): num
     return if value >= 0 and value <= limits[index + 1] then value else fallback
 end
 
+local function enhanced(): boolean
+    return G.enabled("enhanced_henchmen") or G.enabled("henchman_settings")
+end
+
+-- A hero of the last campaign map brings the Henchman along. Only an
+-- enhanced one stays, and a banner needs troops with ranks. The numbers
+-- count from one, so that zero is nobody.
+local unit, status = State.career("henchman.unit"), State.career("henchman.status")
+local experience, flag = State.career("henchman.experience"), State.career("henchman.banner")
+local function arrive(_: E.SetupReady, _r: E.SetupReadyResult)
+    for id = 0, 155 do
+        local hero = W.game:hero(id)
+        if not hero then continue end
+        if not enhanced() then
+            for _, field in ipairs({unit, status, experience, flag}) do field:set(hero, 0) end
+        elseif not persistentRanks() then
+            flag:set(hero, 0)
+        end
+    end
+end
+
 local function rules(e: E.HenchRules, r: E.HenchRulesResult)
     local s = r.settings
-    s.enhanced = G.enabled("enhanced_henchmen") or G.enabled("henchman_settings")
+    s.enhanced = enhanced()
     s.minimum = 0
     s.maximum = 1000
     s.base = 6
@@ -44,7 +67,6 @@ local function rules(e: E.HenchRules, r: E.HenchRulesResult)
         s.extra = 30
         s.returnUnit = true
         s.scaled = true
-        s.campaign = true
         s.guards = true
     end
 end
@@ -205,4 +227,4 @@ local function enroll(e: E.HenchSelect, r: E.HenchSelectResult)
     if returning then r.give = e.npc.unit end
 end
 
-return table.freeze({ rules = rules, texts = texts, enroll = enroll })
+return table.freeze({arrive = arrive,  rules = rules, texts = texts, enroll = enroll })

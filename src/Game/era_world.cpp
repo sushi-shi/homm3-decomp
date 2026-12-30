@@ -452,69 +452,29 @@ void clearMapState()
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         const unsigned field = it->first >> 24;
-        if (field == CarriedHench ||
-            field == CarriedMachine || field == OfficerUnlock || field == CarriedEmissary)
+        if (field == CarriedMachine || field == OfficerUnlock || field == CarriedEmissary)
             ++it;
         else
             g_state.erase(it++);
     }
 }
 
-// The old seat may be vacant for an off-map story hero. The destination
-// must be a live hero in the assigned player's roster, even if a rule is
-// interested only in equipment handed over later in map initialization.
-bool campaignActor(CampaignActor& actor, const hero& source, const hero* recipient, int owner)
-{
-    if (!running() || unsigned(source.id) >= kNumHeroes ||
-        (unsigned(owner) >= kNumPlayers && (recipient || owner != NO_PLAYER)) ||
-        (recipient && (recipient->id != source.id || gpGame->GetHero(source.id) != recipient)))
-        return false;
-    actor.hero = source.id;
-    actor.owner = owner;
-    actor.human = owner >= 0 && gpGame->IsHuman(owner);
-    actor.localPlayer = actor.human && gpGame->IsLocalHuman(owner);
-    actor.arriving = recipient != NULL;
-    return true;
-}
-
-// The script selects parts of the record but cannot change the recipient,
-// supply quantities or reach module memory.
-static void campaignHero(const hero& source, const hero* recipient, int owner)
-{
-    CampaignHero e = {{0}};
-    if (!handles(onCampaignHero) || !campaignActor(e.actor,source,recipient,owner))
-        return;
-    const int id = e.actor.hero;
-    const bool arriving = e.actor.arriving != 0;
-    henchSettings(id,e.hench);
-    e.banner = read(arriving ? CarriedHench : HenchState,id*8+4);
-    CampaignHeroResult r = {0};
-    if (!emit(e,r))
-        return;
-
-    if (!arriving) {
-        carryEmissary(id);
-        carryMachines(source);
-    }
-    if (r.henchman && e.hench.campaign)
-        carryHench(e,r.banner != 0);
-}
-
 void carryHero(const hero& source)
 {
-    if (running() && unsigned(source.id) < kNumHeroes)
-        Store::depart(source.id);
-    campaignHero(source,NULL,source.playerOwner);
+    if (!running() || unsigned(source.id) >= kNumHeroes)
+        return;
+    Store::depart(source.id);
+    carryEmissary(source.id);
+    carryMachines(source);
 }
 
-void transferHero(const hero& source, const hero& recipient, int owner)
+void transferHero(const hero& recipient, int owner)
 {
     // A hero reserved for a later chapter can still be waiting for an owner.
     if (running() && unsigned(recipient.id) < kNumHeroes && unsigned(owner) < kNumPlayers) {
         Store::arrive(recipient.id);
         loadSpecialty(recipient.id);
     }
-    campaignHero(source,&recipient,owner);
 }
 
 int tile(const type_point& point)

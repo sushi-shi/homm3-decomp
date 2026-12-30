@@ -50,6 +50,15 @@ enum {
     Fallen = HenchmanStatusDead
 };
 
+// A Henchman goes with the hero to the next campaign map, without the
+// experience of a stack. henchman_recruitment.luau reads the same fields.
+enum HenchField { HenchUnit, HenchStatus, HenchExperience, HenchTraining, HenchBanner };
+static const char* const s_fields[] = { "henchman.unit", "henchman.status", "henchman.experience",
+                                        "henchman.training", "henchman.banner" };
+static int scope(int which) { return which == HenchTraining ? Store::ScopeHero : Store::ScopeCareer; }
+static int recall(int id, HenchField which) { return Store::get(s_fields[which], scope(which), id); }
+static void keep(int id, HenchField which, int value) { Store::set(s_fields[which], scope(which), id, value); }
+
 // The rule supplies the saved banner number. A carried or already recruited
 // individual always keeps its own record.
 static void freeBanners(const HenchSettings& s)
@@ -57,8 +66,8 @@ static void freeBanners(const HenchSettings& s)
     if (!s.startingBanner)
         return;
     for (int id = 0; id < kNumHeroes; ++id)
-        if (!read(HenchState,id*8+1) && !read(HenchState,id*8+4))
-            store(HenchState,id*8+4,s.startingBanner);
+        if (!recall(id,HenchStatus) && !recall(id,HenchBanner))
+            keep(id,HenchBanner,s.startingBanner);
 }
 
 bool henchSettings(int id,HenchSettings& s)
@@ -142,46 +151,22 @@ void configureHenchmen()
 
 void saveHenchman(int id,const Henchman& n)
 {
-    store(HenchState,id*8,n.unit+1);
-    store(HenchState,id*8+1,n.status);
-    store(HenchState,id*8+2,n.experience);
-    store(HenchState,id*8+3,n.stackXP);
-    store(HenchState,id*8+4,n.banner+1);
-}
-
-void resetHench(int id)
-{
-    for (int i = 0; i < 5; ++i)
-        store(HenchState,id*8+i,0);
-}
-
-void carryHench(const CampaignHero& event, bool banner)
-{
-    // A companion's unit, status and experience form one record. Stack
-    // experience belongs to the old map. An absent banner clears a stale
-    // choice on capture, but leaves a grant from the new map alone.
-    const int first = event.actor.hero*8;
-    const Field target = event.actor.arriving ? HenchState : CarriedHench;
-    const Field source = event.actor.arriving ? CarriedHench : HenchState;
-    for (int i = first; i < first+3; ++i)
-        store(target,i,read(source,i));
-    if (banner && event.banner >= 1 && event.banner <= 9)
-        store(target,first+4,event.banner);
-    else if (!event.actor.arriving)
-        store(target,first+4,0);
-    if (event.actor.arriving)
-        freeBanners(event.hench);
+    keep(id,HenchUnit,n.unit+1);
+    keep(id,HenchStatus,n.status);
+    keep(id,HenchExperience,n.experience);
+    keep(id,HenchTraining,n.stackXP);
+    keep(id,HenchBanner,n.banner+1);
 }
 
 bool henchState(int id,Henchman& n)
 {
     if (!handles(onHenchRules) || unsigned(id)>=kNumHeroes)
         return false;
-    n.unit = read(HenchState,id*8)-1;
-    n.status = read(HenchState,id*8+1);
-    n.experience = read(HenchState,id*8+2);
-    n.stackXP = read(HenchState,id*8+3);
-    n.banner = read(HenchState,id*8+4)-1;
+    n.unit = recall(id,HenchUnit)-1;
+    n.status = recall(id,HenchStatus);
+    n.experience = recall(id,HenchExperience);
+    n.stackXP = recall(id,HenchTraining);
+    n.banner = recall(id,HenchBanner)-1;
     return unsigned(n.status)<=Fallen && n.experience>=0 && unsigned(n.stackXP)<=1000000 &&
         n.banner>=-1 && n.banner<=8 && (n.status>=Active ? unitAvailable(n.unit) : n.unit==-1);
 }

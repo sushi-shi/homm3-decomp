@@ -1177,7 +1177,7 @@ bool t_scenario::initializeCrossoverHero(
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
     currentHero->id = sourceHero->id;
-    Era::transferHero(*sourceHero, *currentHero, placeholder->m_owner);
+    Era::transferHero(*currentHero, placeholder->m_owner);
     TArtifactSlot slot;
 
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER

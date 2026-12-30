@@ -1383,7 +1383,7 @@ henchRules = record("HenchSettings", enhanced=bool, minimum=amount, maximum=amou
                     base=amount, random=amount, battlePercent=Range(0,100), perLevel=amount,
                     level=amount, daily=amount, ai=Range(0,1000), loss=Range(0,100),
                     ranks=bool, banners=bool, free=bool, magic=Range(0,100), extra=Range(0,100),
-                    returnUnit=bool, scaled=bool, campaign=bool, guards=bool, revive=bool,
+                    returnUnit=bool, scaled=bool, guards=bool, revive=bool,
                     startingBanner=Range(0,9))
 hench = record("Henchman", unit=creatureId, status=Choice("new declined active dead"),
                experience=stock, stackXP=amount, banner=Range(-1,8))
@@ -1391,12 +1391,6 @@ hench = record("Henchman", unit=creatureId, status=Choice("new declined active d
 # saved numbers and decides which ranks, banners and bonuses are active.
 event("HenchRules", dict(hero=integer, day=integer, saved=Array(Range(-1,1000000),9)), dict(settings=henchRules))
 
-# Capture runs for the victory roster. Arrival uses the new map's profile
-# and the actual seat chosen by a named or ranked hero placeholder.
-campaignActor = record("CampaignActor", hero=Range(0,155), owner=Range(-1,7), human=bool,
-                       localPlayer=bool, arriving=bool)
-event("CampaignHero", dict(actor=campaignActor, hench=henchRules, banner=wrapping),
-      dict(henchman=bool, banner=bool), query=True)
 # Settings edits stay in the local preview until an explicit save. The
 # request starts at row -1. Row -2 redraws after a number was entered.
 henchMenu = record("HenchMenu", title=Text(100), rows=Array(Text(120),10), values=Array(amount,9),

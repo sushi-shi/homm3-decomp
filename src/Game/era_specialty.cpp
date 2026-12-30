@@ -171,7 +171,6 @@ static void clearHistory(int id)
         store(Achievements, id*16+i, 0);
     resetMachineHistory(id);
     liftFates(gpGame->GetHero(THeroID(id)));
-    resetHench(id);
 }
 
 bool renewHero(hero& who)

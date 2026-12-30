@@ -35,10 +35,8 @@ void clearState();
 void clearMapState();
 // The destination seat comes from the new campaign placeholder. Its owner
 // and enabled scripts may both differ from those at the previous victory.
-struct CampaignActor;
-bool campaignActor(CampaignActor& actor, const hero& source, const hero* recipient, int owner);
 void carryHero(const hero& source);
-void transferHero(const hero& source, const hero& recipient, int owner);
+void transferHero(const hero& recipient, int owner);
 bool saveState(TAbstractFile* out);
 bool loadState(TAbstractFile* in, bool allowModules = true);
 void startMemory();

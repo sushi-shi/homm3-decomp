@@ -35,6 +35,7 @@
     "shared": ["henchmen", "enhanced_henchmen", "henchman_settings"],
     "exclusive": "henchmen",
     "events": {
+      "SetupReady": {"rule": "henchman_recruitment.arrive", "priority": 30000},
       "HenchRules": "henchman_recruitment.rules",
       "HenchTexts": "henchman_recruitment.texts",
       "HenchSelect": "henchman_recruitment.enroll",
