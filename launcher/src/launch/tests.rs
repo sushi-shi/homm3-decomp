@@ -331,7 +331,7 @@ mod wine {
         assert_eq!(found.problems(&chosen), Vec::<String>::new());
         let mut player = found.player(&store).unwrap().unwrap();
         player.set(&MODE, 6);
-        let mut start = |chosen: &Settings, player| {
+        let start = |chosen: &Settings, player: Option<&mut Player>| {
             let child = play(&store, chosen, &found, player);
             assert!(child.unwrap().wait().unwrap().success());
             folder.read("log")
@@ -344,9 +344,13 @@ mod wine {
             "<Graphics.v2.Mode> = 6\r\n"
         );
 
-        // Complete runs in a small desktop, straight from the build.
+        // Complete runs in a small desktop, straight from the build, and
+        // the settings are none of its business.
+        let own = folder.path("home/hd/_HD3_Data/Settings/sod.ini");
+        fs::remove_file(&own).unwrap();
         chosen.edition = Edition::Complete;
-        let log = start(&chosen, None);
+        let log = start(&chosen, Some(&mut player));
+        assert!(!own.exists());
         assert!(log.contains("explorer\n/desktop=H3HD,800x600\n"), "{log}");
         assert!(log.trim_end().ends_with("build\\HEROES3.EXE"), "{log}");
     }

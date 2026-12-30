@@ -40,6 +40,8 @@ pub enum Found<T> {
     Ready(T),
 }
 
+pub type State<'a> = Result<Option<&'a Path>, &'a str>;
+
 impl<T> Found<T> {
     fn check(path: &Path, read: impl FnOnce(Directory) -> Result<T, String>) -> Self {
         if path.as_os_str().is_empty() {
@@ -54,6 +56,15 @@ impl<T> Found<T> {
         match folder {
             Ok(folder) => Self::Ready(folder),
             Err(reason) => Self::Unusable(reason),
+        }
+    }
+
+    /// The folder, none, or the reason why it will not do.
+    pub fn state<'a>(&'a self, folder: impl FnOnce(&'a T) -> &'a PathBuf) -> State<'a> {
+        match self {
+            Self::Missing => Ok(None),
+            Self::Unusable(reason) => Err(reason),
+            Self::Ready(found) => Ok(Some(folder(found))),
         }
     }
 
@@ -236,7 +247,7 @@ impl Complete {
         if !damaged.is_empty() {
             return Err(damaged.join("\n"));
         }
-        windows_folder(&folder.path, 236)?;
+        windows_folder(&folder.path, COMPLETE_PATH)?;
         Ok(Self {
             has_maps: folder.file("Maps").is_dir(),
             folder: folder.path,
@@ -349,8 +360,13 @@ impl HdData {
     }
 }
 
-// The game puts its paths into fixed buffers. Leave room for the longest
-// name that follows.
+/// The longest folder of the installed game, in bytes. The game puts its
+/// paths into fixed buffers, and a name in `Data` or `Games` follows.
+const COMPLETE_PATH: usize = 236;
+/// The longest folder with `_HD3_Data` in it, whose packs and templates have
+/// longer names below them.
+const HD_PATH: usize = 160;
+
 fn windows_folder(path: &Path, limit: usize) -> Result<String, String> {
     let (name, bytes) = platform::windows_path(path)?;
     if !matches!(
@@ -511,12 +527,18 @@ pub fn play(
         return Err(problems.join("\n"));
     };
     let edition = installation.edition(settings.edition);
-    let screen = match (&player, edition) {
-        (Some(player), Edition::Hd) => player.screen(),
-        _ => Screen::Original,
-    };
+    // Complete reads no settings file, so it does not get one either.
+    let player = player.filter(|_| edition == Edition::Hd);
+    let screen = player
+        .as_ref()
+        .map_or(Screen::Original, |player| player.screen());
     let program = match installation.place(storage, settings.edition, game)? {
         Place::Here(game) => {
+            let limit = match edition {
+                Edition::Complete => COMPLETE_PATH,
+                Edition::Hd => HD_PATH,
+            };
+            windows_folder(&game.folder, limit)?;
             if let Some(player) = player {
                 player.save()?;
             }
@@ -525,7 +547,7 @@ pub fn play(
         Place::Together { folder, game, hd } => {
             fs::create_dir_all(&folder)
                 .map_err(|e| format!("Cannot create {} ({e}).", folder.display()))?;
-            windows_folder(&folder, 160)?;
+            windows_folder(&folder, HD_PATH)?;
             let program = folder::put_together(&folder, game, hd)?;
             if let Some(player) = player {
                 player.create()?;

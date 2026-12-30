@@ -375,7 +375,7 @@ pub static OPENGL: [Setting; 7] = [
     Setting {
         key: "Graphics.OpenGL.UseSingleWindow",
         title: "Draw into",
-        help: "Under Wine it is the game window except on a Mac, unless one is insisted on.",
+        help: "The picture can have a window of its own over the game's. Under Wine the game uses the game window except on a Mac, unless you choose one of the last two.",
         group: Group::Screen,
         source: Source::PlayerOnly,
         kind: Kind::Choice {
@@ -383,16 +383,16 @@ pub static OPENGL: [Setting; 7] = [
             below: 1,
             above: 1,
             names: &[
-                (0, "A window over the game's"),
+                (0, "Its own window"),
                 (1, "The game window"),
-                (-10, "Always a window over it"),
-                (-11, "Always the game window"),
+                (-10, "Always its own"),
+                (-11, "Always the game's"),
             ],
         },
     },
     Setting {
         key: "Graphics.OpenGL.ChildResizeMode",
-        title: "Size of the window over it",
+        title: "Size of its own window",
         help: "Automatic is the monitor's from Windows Vista on.",
         group: Group::Screen,
         source: Source::PlayerOnly,
@@ -500,14 +500,14 @@ pub static INTERFACE: [&Setting; 30] = [
     &Setting {
         key: "UI.QuickArmyManagementMode",
         title: "Quick army keys",
-        help: "The second set: Shift splits a stack in half into the first empty slot, and a moved stack takes the same slot first and joins its kind only when no slot is free.",
+        help: "Where a stack goes that the keys move to the other army: to a stack of its kind, or to the slot it had. With the second choice Shift also splits a stack in half into the first empty slot.",
         group: Group::Towns,
         source: Source::Layered,
         kind: Kind::Choice {
             fresh: 0,
             below: 0,
             above: 0,
-            names: &[(0, "First set"), (1, "Second set")],
+            names: &[(0, "Same creature first"), (1, "Same slot first")],
         },
     },
     &switch(
