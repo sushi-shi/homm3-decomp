@@ -288,7 +288,8 @@ class Unit:
 
     def record(self, table, cursor, where, row, context):
         key = f"{where[0]}:{where[1]}"
-        row = {**row, "line": where[2], "in": self.function, "kind": context["kind"], "to": context.get("to", []),
+        row = {**row, "line": where[2], "in": self.function, "kind": "sizeof" if self.measured else context["kind"],
+               "to": context.get("to", []),
                "enum": context.get("enum")}
         if context.get("cast"):
             row["cast"] = context["cast"]
@@ -330,7 +331,10 @@ class Unit:
             array, index = list(cursor.get_children())
             self.flow(cursor, context)
             self.visit(array, OTHER)
-            return self.visit(index, {"kind": "index", "to": [self.derived(t, "[#]", None) for t in self.terms(array)]})
+            return self.visit(index, {"kind": self.subscript(cursor, context),
+                                      "to": [self.derived(t, "[#]", None) for t in self.terms(array)]})
+        elif kind == K.UNARY_OPERATOR and self.negative(cursor) == "&":
+            return self.visit(next(cursor.get_children()), {**context, "kind": "address", "enum": None})
         elif kind == K.RETURN_STMT:
             for child in cursor.get_children():
                 self.visit(child, self.returns)
@@ -354,6 +358,13 @@ class Unit:
             return self.initializers(cursor, context)
         elif kind == K.ENUM_DECL:
             self.declare(cursor)
+            return
+        elif kind == K.CXX_UNARY_EXPR:
+            # sizeof: nothing in it is ever used as a number.
+            before, self.measured = self.measured, True
+            for child in cursor.get_children():
+                self.visit(child, OTHER)
+            self.measured = before
             return
         elif kind == K.CXX_NEW_EXPR:
             for child in cursor.get_children():
@@ -423,15 +434,23 @@ class Unit:
                         self.flows.setdefault(f"{source}\t{target}\t{context['kind']}", 1)
 
     def binary(self, cursor, context):
+        K = self.K
         left, right = list(cursor.get_children())
         operator = cursor.binary_operator.name
         if operator in COMPARE:
             kind = COMPARE[operator]
+            for a, b in ((left, right), (right, left)):
+                inner = self.bare(b)
+                if inner.kind == K.BINARY_OPERATOR and inner.binary_operator.name == "And" and \
+                        self.bare(a).kind == K.INTEGER_LITERAL:
+                    self.visit(a, self.meet("flag", next(inner.get_children())))
+                    return self.visit(b, OTHER)
             self.visit(left, self.meet(kind, right))
             self.visit(right, self.meet(kind, left))
         elif operator in STORE:
             self.visit(left, OTHER)
-            self.visit(right, self.meet("store", left))
+            self.visit(right, self.meet("letter" if self.letter(left.type) and self.bare(left).kind in (
+                K.ARRAY_SUBSCRIPT_EXPR, K.UNARY_OPERATOR, K.CALL_EXPR) else "store", left))
         elif operator == "Comma":
             self.visit(left, OTHER)
             self.visit(right, context)
@@ -468,7 +487,8 @@ class Unit:
             return
         if name == "operator[]" and len(arguments) == 2:
             self.visit(arguments[0], OTHER)
-            self.visit(arguments[1], {"kind": "index", "to": [self.derived(t, "[#]", None) for t in self.terms(arguments[0])]})
+            self.visit(arguments[1], {"kind": self.subscript(cursor, context),
+                                      "to": [self.derived(t, "[#]", None) for t in self.terms(arguments[0])]})
             return
         for i, argument in enumerate(arguments):
             if argument is None or argument.kind.is_invalid():
@@ -491,6 +511,16 @@ class Unit:
                 self.seen.setdefault(key, [f"{name or '?'}({i})", "", None, None, 0, "ARG"])
                 self.visit(argument, {"kind": "arg", "to": [key], "enum": None})
 
+    def subscript(self, cursor, context):
+        """`letter` in a text, `address` where the elements begin, else `index`."""
+        if self.letter(cursor.type):
+            return "letter"
+        return "address" if context["kind"] == "address" else "index"
+
+    def letter(self, kind):
+        return kind.get_canonical().kind.name in ("CHAR_S", "SCHAR", "UCHAR", "CHAR_U", "LVALUEREFERENCE") and \
+            "char" in kind.get_canonical().spelling and "std::" not in kind.get_canonical().spelling
+
     def loop(self, cursor):
         """`for (int i = 0; ...)`: where it begins is marked apart."""
         children = list(cursor.get_children())
@@ -503,6 +533,13 @@ class Unit:
         kind = cursor.type.get_canonical()
         children = list(cursor.get_children())
         T = self.ci.TypeKind
+        written = [child for child in children if self.place(child)]
+        while len(written) == 1 and self.bare(written[0]).kind == self.K.INIT_LIST_EXPR:
+            written = [child for child in self.bare(written[0]).get_children() if self.place(child)]
+        if len(written) == 1 and self.bare(written[0]).kind == self.K.INTEGER_LITERAL and kind.kind in (
+                T.RECORD, T.CONSTANTARRAY):
+            # `= {0}`: a record or table of zeros.
+            return self.visit(written[0], {**context, "kind": "zeros", "enum": None})
         if kind.kind == T.RECORD:
             fields = list(kind.get_fields())
             for i, child in enumerate(children):
@@ -574,7 +611,7 @@ class Unit:
 
     def read(self):
         self.switch = self.returns = OTHER
-        self.beginning = False
+        self.beginning = self.measured = False
         K = self.K
         plain = self.visit
 

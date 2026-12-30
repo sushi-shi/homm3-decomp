@@ -33,17 +33,56 @@ The facts of a unit are kept in `build/names/facts` until its sources change.
 | `named` | Members of an enum meet the same declaration elsewhere. |
 | `flow` | The value comes from or goes to such a declaration. |
 | `kept` | A row of [kept.tsv](kept.tsv) says what it measures or counts. |
+| `waits` | A row of [waits.tsv](waits.tsv) has its name, which this branch cannot see yet. |
 | `open` | Nobody has said yet what it is. |
 
-Use the engine's enumerator where the engine names the thing. Add an ERA enum
-only for a kind that is ERA's own. A number that measures or counts stays a
-number, and a row of `kept.tsv` says so by its place. No row may keep a
-number for its value alone: a zero that means a side of the battle is
-`COMBAT_ATTACKER`, and a -1 that means no hero is `eHeroNone`.
+`literals` ends with "0 open" while every number has a name or a reason. New
+code that writes a bare number shows up there.
+
+Take the name from the first of these that has it:
+
+1. The engine's enumerator or constant: `COMBAT_ATTACKER` for a side that is
+   0, `eHeroNone` or `NO_PLAYER` for a -1, `armyGroup::ARMY_GROUP_SLOT_COUNT`
+   for a 7.
+2. What the rules name too comes from the generated `era_choices.h`:
+   `C.id.none` is `CatalogIdNone`. A thing has one name in one place, so do
+   not write such an enum by hand.
+3. [era_none.h](../../include/Game/era_none.h) for a -1 that neither names:
+   `NoSlot`, `NoRow`, `NotSet`, `AnySubtype`.
+4. An enum beside the code, for a kind that only this code knows. In a header
+   only if two files need it.
+
+A yes or no is `true` or `false`, also where the engine keeps it in an `int`.
+A number that measures or counts stays a number, and a row of `kept.tsv` says
+so by its place. No row may keep a number for its value alone.
+
+## What a new name does to the compiled code
+
+A name for a number is the same constant, so Visual C++ 6.0 must write the
+same code. [objects.py](objects.py) compares two builds:
+
+```sh
+python3 era/names/objects.py BEFORE AFTER          # each unit whose object differs, and where
+python3 era/names/objects.py BEFORE AFTER --shift  # and whether only the compiler's numbering differs
+```
+
+BEFORE and AFTER are build directories of the same checkout path, or copies of
+their objects. Two things differ without a change of the code. A unit with an
+unnamed namespace gets a new number into its symbols at every compilation. And
+the compiler numbers all declarations and chooses between two equally good
+registers by these numbers, so one more enumerator in a header can swap two
+registers in a function that nobody touched. This repeats every 64
+declarations. `--shift` compiles such a unit with more declarations in front:
+if some count gives the old code again, nothing else changed.
+
+Keep enumerators out of `era.h` and the engine's headers for this reason. Put
+them into the header that only their users read.
 
 ## The names in Luau
 
 `constants --export FILE` writes the names of the C++ side as `value`, `name`,
 `kind`, `scope`, `file` and `line`. With the same list of the Luau side in
 `build/names/luau-constants.tsv` (or `--luau FILE`), `constants` also reports
-each value whose two names do not correspond.
+each value whose two names do not correspond: the Luau name is the enumerator
+without what its enumeration shares, `eCreaturePitFiend` is
+`C.creature.pitFiend`, and `C.quality.relic` is `CatalogQualityRelic`.

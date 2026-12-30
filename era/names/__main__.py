@@ -44,7 +44,14 @@ def show_constants(options, table, known):
           f"{sum(constants.owner(row[4]) == 'era' for row in rows)} of them ERA's")
     print(f"{sum(1 for _ in known.sites())} numbers written bare in the ERA sources")
     mixed = constants.mixed(known)
-    print(f"{len(mixed)} values have a name in a kind and are written bare there, {sum(len(s) for _, s in mixed.values())} times")
+    count = sum(len(sites) for _, sites in mixed.values())
+    print(f"{len(mixed)} values have a name in a kind and are written bare there, {count} times")
+    settled = {id(row): state for state, _, row, _, _, _ in literals.sort(known) if state in ("kept", "waits")}
+    if not options.all:
+        mixed = {key: (uses, [site for site in sites if id(site[1]) not in settled]) for key, (uses, sites) in mixed.items()}
+        mixed = {key: held for key, held in mixed.items() if held[1]}
+    left = sum(len(sites) for _, sites in mixed.values())
+    print(f"{count - left} of them are no names there or wait for one, see literals" if not options.all else "all of them:")
     for (enum, value), (uses, sites) in sorted(mixed.items(), key=lambda item: -len(item[1][1])):
         print(f"  {known.enum_name(enum)} {value} = {' or '.join(sites[0][2])}: {uses} by name, {len(sites)} bare")
         for file, row, _ in sites[:4] if not options.all else sites:
@@ -53,11 +60,14 @@ def show_constants(options, table, known):
     if not path.exists():
         print(f"no Luau names to compare: {path} is not there")
         return 0
-    good, bad, alone = constants.luau(table, path)
-    print(f"Luau: {good} names correspond to a C++ name of the same value, {len(bad)} do not")
-    for name, enum, value, luau, cpp in bad:
-        print(f"  {name}.{luau} = {value}: {enum} has {' or '.join(cpp) or 'no member'}")
-    print("Luau tables that no C++ enum describes: " + ", ".join(f"{name} ({count})" for name, count in alone))
+    good, bad, waiting, alone = constants.luau(table, path)
+    print(f"Luau: {good} names correspond to a C++ name of the same value, {len(bad)} do not, "
+          f"{len(waiting)} have no C++ name here yet")
+    for name, enum, value, word, cpp in bad:
+        print(f"  {name}.{word} = {value}: {enum} has {' or '.join(cpp) or 'no member'}")
+    print("Names that the generated header gives to C++: " + ", ".join(called for _, _, _, called in waiting[:None if options.all else 12])
+          + ("" if options.all or len(waiting) <= 12 else " ..."))
+    print("Luau tables for what C++ has no enum for: " + ", ".join(f"{name} ({count})" for name, count in alone))
     return 0
 
 
@@ -106,24 +116,26 @@ def show_literals(options, table, known):
         states[state] += 1
         if why:
             reasons[why[0]] += 1
-            used.add(why[1])
+            used.add((state, why[1]))
         rows.append((state, f"{file}:{row['line']}", row["kind"], row["text"], ", ".join(literals.places(known, row)),
                      f"{known.enum_name(enum)}{'.' + '|'.join(members) if members else ''}" if enum else "",
                      why[0] if why else "", domains.source_line(file, row["line"])))
     if options.table:
         write(options.table, "state\twhere\tposition\tvalue\tdeclaration\tenum\treason\tsource", rows)
-    print(f"{len(rows)} numbers: " + ", ".join(f"{states[state]} {state}" for state in ("typed", "named", "flow", "open", "kept")))
+    print(f"{len(rows)} numbers: " + ", ".join(f"{states[state]} {state}" for state in ("typed", "named", "flow", "open", "waits", "kept")))
     missing = list(literals.unread(known))
     print(f"{len(missing)} numbers that the syntax tree does not show")
     for file, line, number in missing[:None if options.all else 10]:
         print(f"  {file}:{line}: {number}")
-    for rule in literals.rules():
-        if rule[5] not in used:
-            print(f"kept.tsv:{rule[5]} keeps nothing")
+    for state, file, held in (("kept", literals.KEPT, [rule[5] for rule in literals.rules()]),
+                              ("waits", literals.WAITS, [number for _, number in literals.waiting().values()])):
+        for number in held:
+            if (state, number) not in used:
+                print(f"{file.name}:{number} fits no number")
     if options.all:
         for reason, count in reasons.most_common():
             print(f"  {count:6} {reason}")
-    left = [row for row in rows if row[0] != "kept" and (not text or text in "\t".join(row))]
+    left = [row for row in rows if row[0] not in ("kept", "waits") and (not text or text in "\t".join(row))]
     for row in left if text or options.all else left[:40]:
         print(f"  {row[0]:5} {row[1]}: {row[3]} {row[2]} {row[4]} {row[5]} | {row[7][:100]}")
     return 1 if options.check and (states["typed"] or states["named"] or states["flow"] or states["open"] or missing) else 0

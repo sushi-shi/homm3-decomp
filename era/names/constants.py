@@ -120,40 +120,78 @@ def words(name):
     return [word for word in spaced.lower().split() if word]
 
 
-def corresponds(cpp, scope, luau, table):
-    """The C++ name is the Luau name, perhaps after words that name its enum."""
-    a, b = words(cpp), words(luau)
-    if a[:1] in (["e"], ["k"], ["const"]):
-        a = a[1:]
-    return bool(b) and a[-len(b):] == b
+def corresponds(cpp, luau, table):
+    """Whether two names follow the rule: the Luau name is some words of the
+    enumerator, without what its enumeration shares, or `Catalog`, the domain
+    and the name. `digit1` stands for 1 and `endKey` for an `end` that Luau
+    reserves."""
+    domain = table.rpartition(".")[2].lower()
+    a, b = words(cpp), "".join(words(luau))
+    if a[:1] == ["catalog"]:
+        return "".join(a) == "catalog" + domain + b
+    forms = {b, re.sub(r"^digit", "", b)}
+    if b.endswith(domain) and b != domain:
+        forms.add(b[:-len(domain)])
+    return any("".join(a[i:j]) in forms for i in range(len(a)) for j in range(i + 1, len(a) + 1))
+
+
+# How a table of Luau counts: as the enum, its flags by their bits, or from 1.
+COUNTS = (lambda value: value, lambda value: 1 << value if 0 <= value < 32 else None, lambda value: value - 1)
+ENDS = {"first", "last"}
 
 
 def luau(table, path):
-    """(rows that correspond, [(table, value, Luau name, C++ names)] that do
-    not) for each table of names in Luau. A table is met with the C++ enum
-    that carries the most of its names and values."""
+    """What the names of the two languages say of each other:
+
+    good     names that correspond
+    bad      [(table, enum, value, Luau name, C++ names)] with another name
+    waiting  names of the interface that no enum has yet; the generated
+             header gives them to C++ as Catalog + domain + name
+    alone    tables that describe what C++ has no enum for
+
+    A table is met with the enum that shares most of its names and values. A
+    table of one rule has to share three of them, and half of its own."""
     with open(path, encoding="utf-8") as file:
         rows = list(csv.DictReader(file, delimiter="\t"))
-    enums = defaultdict(lambda: defaultdict(list))
-    for value, name, _, scope, _, _ in names(table):
-        enums[scope][value].append(name)
-    tables = defaultdict(list)
+    enums = {}
+    for key, row in table["enums"].items():
+        if visible(row["file"]):
+            held = enums[key] = defaultdict(list)
+            for name, value, _ in row["members"]:
+                held[value].append(name)
+    tables = defaultdict(dict)
     for row in rows:
         try:
-            tables[row["table"]].append((int(row["value"]), row["name"]))
+            tables[row["table"]][row["name"]] = int(row["value"])
         except ValueError:
             continue
-    good, bad, alone = 0, [], []
+    # The header that the interface generates for C++.
+    generated = {name for held in enums.values() for found in held.values() for name in found if name.startswith("Catalog")}
+    good, bad, waiting, alone = 0, [], [], []
     for name, members in sorted(tables.items()):
-        def score(scope):
-            return sum(any(corresponds(cpp, scope, luau, name) for cpp in enums[scope].get(value, ())) for value, luau in members)
-        best = max(enums, key=lambda scope: (score(scope), -len(enums[scope])))
-        if not score(best):
-            alone.append((name, len(members)))
-            continue
-        for value, luau in members:
-            if any(corresponds(cpp, best, luau, name) for cpp in enums[best].get(value, ())):
+        members = {word: value for word, value in members.items() if word not in ENDS}
+        best, most = None, 0
+        for scope, held in enums.items():
+            for count in COUNTS:
+                score = sum(any(corresponds(cpp, word, name) for cpp in held.get(count(value), ()))
+                            for word, value in members.items())
+                if score > most:
+                    best, most = (scope, held, count), score
+        shared = name.startswith("C.")
+        if most < 3 or 2 * most < len(members):
+            if not shared:
+                alone.append((name, len(members)))
+                continue
+            best = None
+        scope, held, count = best or (None, {}, COUNTS[0])
+        for word, value in sorted(members.items(), key=lambda item: item[1]):
+            called = "Catalog" + name[2:3].upper() + name[3:] + word[0].upper() + word[1:]
+            found = held.get(count(value), [])
+            if any(corresponds(cpp, word, name) for cpp in found) or called in generated:
                 good += 1
+            elif shared and (not found or all(re.search(r"(?i)num|count|^RES_|max", cpp) for cpp in found)):
+                waiting.append((name, word, value, called))
             else:
-                bad.append((name, best, value, luau, enums[best].get(value, [])))
-    return good, bad, alone
+                row = table["enums"][scope]
+                bad.append((name, row["name"] or row["scope"], value, word, found))
+    return good, bad, waiting, alone
