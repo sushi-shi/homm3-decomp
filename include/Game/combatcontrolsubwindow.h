@@ -45,12 +45,24 @@ enum ECombatPanelLayout {
     COMBAT_PANEL_LAYOUT_COUNT
 };
 
-// The status line of the queue layout, panel relative.
-enum EQueueStatusLine {
+// Where the battle's messages stand, panel relative: the status line of
+// the queue layout, and the two-line area of the original panel, which
+// the other HD layouts have a pixel further right and up.
+enum ECombatMessagePlace {
     QUEUE_STATUS_X = 103,
     QUEUE_STATUS_Y = 60,
     QUEUE_STATUS_WIDTH = 594,
-    QUEUE_STATUS_HEIGHT = 19
+    QUEUE_STATUS_HEIGHT = 19,
+    MESSAGE_AREA_X = 214,
+    MESSAGE_AREA_Y = 7,
+    MESSAGE_AREA_WIDTH = 400,
+    MESSAGE_AREA_HEIGHT = 32
+};
+
+// The panel's height in the two taller layouts.
+enum ECombatPanelHeight {
+    STATUS_LINE_PANEL_HEIGHT = 66,
+    QUEUE_PANEL_HEIGHT = 83
 };
 
 // The panel's height in each layout.
@@ -88,14 +100,17 @@ class TBattleQueueCell : public border {
 public:
     enum {
         WIDTH = 38,
-        HEIGHT = 54
+        HEIGHT = 54,
+        // The round of a cell that shows a stack or nothing.
+        NO_ROUND = 0
     };
     // The frame shows the stack the pointer is on: in gold for the stack
     // whose turn it is, in a second colour for the others.
     enum EFrame {
         FRAME_PLAIN,
         FRAME_CURRENT,
-        FRAME_OTHER
+        FRAME_OTHER,
+        FRAME_COUNT
     };
 
     // The cells of a panel share its portraits.
@@ -122,7 +137,7 @@ private:
     Bitmap816* m_background;
     Bitmap816* m_ownerStrip;
     Bitmap816* m_neutralStrip;
-    Bitmap816* m_frames[3];
+    Bitmap816* m_frames[FRAME_COUNT];
     TQueuePortraits* m_portraits;
 };
 
@@ -148,6 +163,7 @@ class TCombatControlSubWindow : public type_combat_sub_window {
 public:
     enum {
         QUEUE_CELL_COUNT = 15,
+        NO_QUEUE_CELL = -1,
         FIRST_QUEUE_CELL_ID = 11100,
         COMBAT_LOG_ID = 11000,
         // The message area as a button that opens the combat log.
@@ -170,7 +186,7 @@ public:
     // Fill the queue with the turns to come and draw it: a round marker,
     // with the round's number, before the first turn of each later round.
     void ShowTurnOrder(i32 currentRound);
-    // The cell under a point of the window, -1 for none.
+    // The cell under a point of the window, or NO_QUEUE_CELL.
     i32 QueueCellAt(i32 x, i32 y) const;
     // Frame the given cell, or the first cell of the given stack, and
     // redraw the cells whose frame changed.
@@ -195,6 +211,12 @@ public:
 
 class TCombatHeroSubWindow : public TSubWindow {
 public:
+    enum {
+        PANEL_WIDTH = 78,
+        PANEL_HEIGHT = 202,
+        BACKGROUND_ID = 0x834
+    };
+
     bitmapBorder* m_backgroundWidget;
     bitmapBorder* m_portrait;
     textWidget* m_attackText;
@@ -223,6 +245,12 @@ public:
 class TCombatCreatureSubWindow : public TSubWindow {
 public:
     enum { SPELL_ICON_COUNT = ACTIVE_SPELL_ICON_COUNT };
+    // The heights of the full and the compact panel. Both are as wide as
+    // the hero panel.
+    enum {
+        VERBOSE_PANEL_HEIGHT = 288,
+        COMPACT_PANEL_HEIGHT = 126
+    };
 
     bitmapBorder* m_backgroundWidget;
     iconWidget* m_creatureIcon;
