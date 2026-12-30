@@ -2217,7 +2217,7 @@ static void receiveResource(advManager& manager, NewmapCell* cell, hero* current
     if (!visit.preparePile(current_hero, cell))
         return;
     const bool taken = Era::taking(*current_hero, point, human_player);
-    if (!visit.preparePile(current_hero, cell))
+    if (!visit.preparePile(current_hero, cell, true))
         return;
     if (taken) {
         manager.EraseAndFizzle(cell, point, advManager::FIZZLE_SOUND_PICKUP);

@@ -18,6 +18,7 @@
       "Looking": "veil_visits.look",
       "HeroFought": "veil_visits.reveal",
       "BattleSetup": {"rule": "veil_visits.daunt", "priority": 20000},
+      "BattleEnded": "veil_visits.hearten",
       "DayStarted": {"rule": "veil_visits.disguise", "priority": 30000},
       "Configuring": {"rule": "veil_visits.shroud", "priority": -10000}
     }

@@ -101,9 +101,10 @@ bool AdventureVisit::resume(hero*& h, NewmapCell*& cell, bool requireObject)
     return refresh(h,cell,requireObject);
 }
 
-bool AdventureVisit::preparePile(hero*& h, NewmapCell*& cell)
+bool AdventureVisit::preparePile(hero*& h, NewmapCell*& cell, bool refilled)
 {
-    if (!refresh(h,cell,false) || cell->type != RESOURCE || !prepareResourcePile(cell))
+    if (!refresh(h,cell,!refilled) || cell->type != RESOURCE || !prepareResourcePile(cell) ||
+        (m_active && (cell->is_trigger ? int(cell->object_type_index) : -1) != m_instance))
         return false;
     // A rule can put other goods into the pile. This is the one authorized
     // type change.
