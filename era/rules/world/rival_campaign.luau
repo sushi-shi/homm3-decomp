@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
 local State = require("../api/state")
+local Lending = require("../economy/lending")
 
 -- The computer's first heroes arrive with experience.
 local function veterans(e: E.TurnStarted, _: E.TurnStartedResult)
@@ -53,12 +54,13 @@ local function finished(e: E.TurnEnded, _: E.TurnEndedResult)
     giver:set(if e.player then e.player.color + 1 else 0)
 end
 
-local function help(from: W.Player, ally: W.Player): boolean
-    local gave = false
+-- `morning` is the day on which the giver's debts fall due next.
+local function help(from: W.Player, ally: W.Player, morning: number): boolean
+    local gave, debts = false, Lending.due(from, morning)
     for i, minimum in ipairs(reserve) do
         local id = i - 1
         local missing = minimum - ally:resource(id)
-        local surplus = math.min(from:resource(id) - minimum, from:spare(id))
+        local surplus = from:resource(id) - math.max(minimum, debts[id] or 0)
         if missing <= 0 or surplus <= 0 then continue end
         local amount = math.min(missing, surplus)
         if from:take(id, amount) then
@@ -69,13 +71,15 @@ local function help(from: W.Player, ally: W.Player): boolean
     return gave
 end
 
-local function share(_: E.TurnStarted, _r: E.TurnStartedResult)
+local function share(e: E.TurnStarted, _: E.TurnStartedResult)
     local from = W.game:player(giver:get() - 1)
     giver:set(0)
     if not from or not from.alive or from.human or from.team < 0 then return end
+    -- After the last player of a day it is the morning of the next one already.
+    local morning = if e.first then W.game.day else W.game.day + 1
     for step = 1, 7 do
         local ally = W.game:player((from.color + step) % 8)
-        if ally and ally.alive and not ally.human and ally:allied(from) and help(from, ally) then return end
+        if ally and ally.alive and not ally.human and ally:allied(from) and help(from, ally, morning) then return end
     end
 end
 

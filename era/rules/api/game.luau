@@ -14,7 +14,7 @@ export type Party = Hero & {
     read specialty: Id.Skill?, read town: Town?,
 }
 
--- The attachment identifies a scalar, a legal command or a definite occurrence.
+-- The attachment identifies a scalar, a choice or a definite occurrence.
 -- For an ability attribute the game supplies the unmodified number,
 -- effective rank and level. A price can name both the unit and currency.
 -- Unused counts, ranks and levels are zero.
@@ -28,16 +28,10 @@ export type Day = {
     read day: number, read players: number, read levelLimit: number,
     read funds: Wallet, read income: Wallet, read hero: Party?,
 }
-export type Use<C> = Day & {read choice: C, read quantity: number, read price: Wallet}
+export type Use<C> = Day & {read choice: C}
 export type Field = {read round: number, read rank: number}
 export type Hit = {read sourceHP: number, read targetHP: number, read lostHP: number}
 export type Action = {read kills: number, read distance: number}
--- The opposing force is the one offered at the encounter, before casualties.
--- Experience is a valuation, independent from any ordinary combat awards.
-export type Result = {
-    read day: number, read outcome: "win" | "loss" | "retreat" | "surrender" | "peace",
-    read troops: Army, read worth: number, read experience: number, read difficulty: number, read hero: Hero?,
-}
 export type Gain = {read before: number, read after: number}
 
 -- Amounts and weights are integers. Rates and factors use basis points.
@@ -45,16 +39,13 @@ export type Term = {read op: "add" | "baseRate" | "scale" | "floor" | "cap", rea
 export type Resource = {read op: "resource", read id: Id.Resource, read delta: number}
 export type Pool = {read op: "pool", read id: "mana" | "movement", read delta: number}
 export type Recruit = {read op: "recruit", read id: Id.Creature, read count: number}
-export type Item = {read op: "item", read id: Id.Item}
 export type Advance = {read op: "advance", read id: Id.Track, read amount: number}
 export type Apply = {read op: "apply", read to: "self" | "target", read id: Id.Condition}
-export type Fight = {read op: "fight", read id: Id.Encounter}
 export type Summon = {read op: "summon", read id: Id.Creature, read count: number}
 export type Recover = {read op: "recover", read hp: number}
 export type Act = {read op: "act", read id: Id.Ability}
 
-export type Award = Resource | Item | Advance
-export type World = Award | Pool | Recruit
+export type World = Resource | Pool | Recruit | Advance
 export type Close = Resource | Pool | Advance
 export type Opening = Apply | Summon | Act
 export type Contact = Apply | Recover
@@ -68,17 +59,17 @@ export type PlanFn<V, S, E> = (V, S) -> Plan<S, E>?
 
 -- The active slots, filters, state owner and operations are narrowed by content.
 -- The selection C is a finite list of legal alternatives, or nil for one command.
+-- A choice only changes what the rule remembers.
 export type Rule<S = nil, C = nil> = {
     read initial: S,
     read value: ((Value, S) -> Decision<Term>?)?,
-    read use: PlanFn<Use<C>, S, World | Fight>?,
+    read use: PlanFn<Use<C>, S, World>?,
     read dawn: PlanFn<Day, S, World>?,
     read dusk: PlanFn<Day, S, Close>?,
     read deploy: PlanFn<Field, S, Opening>?,
     read round: PlanFn<Field, S, Opening>?,
     read hit: PlanFn<Hit, S, Contact>?,
     read acted: PlanFn<Action, S, After>?,
-    read result: PlanFn<Result, S, Award>?,
     read gain: PlanFn<Gain, S, Advance>?,
 }
 

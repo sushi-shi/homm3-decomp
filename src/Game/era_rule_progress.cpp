@@ -53,9 +53,9 @@ static void earned(hero& h, Track track, int before, int after)
     if (calls.empty())
         return;
     Wallet wallet;
-    WorldOrder order(h.playerOwner, h.id, true);
-    if (snapshotWallet(wallet, h.playerOwner) && order.prepare(calls, wallet))
-        order.accept(calls, wallet);
+    HeroOrder order(h.playerOwner, h.id);
+    if (snapshotWallet(wallet, h.playerOwner))
+        order.carryOut(calls, wallet);
 }
 
 void gainedExperience(hero& who, int before)
@@ -107,7 +107,7 @@ void award(hero& who, const int* amounts)
 namespace Era {
 namespace Rules {
 
-int heroValue(const hero& h, Source source, int base, int low, int high, int object, int subtype, int resource)
+int heroValue(const hero& h, Source source, int base, int low, int high)
 {
     if (!available(source) || unsigned(h.id) >= kNumHeroes || gpGame->GetHero(h.id) != &h)
         return base;
@@ -115,14 +115,11 @@ int heroValue(const hero& h, Source source, int base, int low, int high, int obj
     if (!snapshotHero(h, facts))
         return base;
     facts.base = base;
-    if (unsigned(resource) < Resources)
-        facts.amount = priceOf(resource);
     const Api* api = active();
     std::vector<Call> calls;
     for (unsigned i = 0; i < api->triggerCount; ++i) {
         const Trigger& t = api->triggers[i];
-        if (t.source == source && (t.object < 0 || t.object == object) &&
-            (t.subtype < 0 || t.subtype == subtype) && eligible(t, facts))
+        if (t.source == source && eligible(t, facts))
             calls.push_back(delivery(i, h.playerOwner, h.id, h.id, facts));
     }
     Decision number;
@@ -156,7 +153,7 @@ bool trainingOffered(const hero* who)
 
 static Call lesson(int index, const hero& h, const Facts& initial)
 {
-    return invoice(index, h, h.id, initial);
+    return delivery(index, h.playerOwner, h.id, h.id, initial);
 }
 
 // What the rules offer behind the experience icon, one title for each.
@@ -214,7 +211,7 @@ static bool train(hero& who, bool ai, int skill)
     if (!actor.current() || !snapshotHero(who, view) || !snapshotDay(player, wallet, view.day))
         return false;
     const Api* api = active();
-    Menu menu(player, id);
+    Menu menu;
     std::string heading = "{Training}  ";
     heading += who.name;
     for (unsigned i = 0; api && i < api->triggerCount; ++i) {
@@ -223,8 +220,7 @@ static bool train(hero& who, bool ai, int skill)
             (t.controller != EitherController && t.controller != (ai ? ComputerController : HumanController)))
             continue;
         // Never toggle an AI preference back and forth every morning.
-        // Leave paid alternatives to explicit purchasing decisions.
-        if (ai && (!t.choiceCount || !amountList(t.bill, false).empty()))
+        if (ai && !t.choiceCount)
             continue;
         const Call c = lesson(i, who, view);
         char state[513];
@@ -236,7 +232,7 @@ static bool train(hero& who, bool ai, int skill)
             }
             heading += state;
         }
-        menu.add(wallet, c);
+        menu.add(c);
     }
     std::vector<RuleOffer> offers;
     if (skill >= 0 && !menu.size())
@@ -265,9 +261,6 @@ static bool train(hero& who, bool ai, int skill)
             serve(*gpGame->GetHero(id), offers[index].author);
         return true;
     }
-    if (!ai && (!menu.confirmChoice(selected, *gpGame->GetHero(id), wallet, heading) ||
-                session != generation() || !actor.current()))
-        return true;
     const hero& fresh = *gpGame->GetHero(id);
     Facts now = {0};
     if (!mayTrain(&fresh, ai) || !snapshotHero(fresh, now) || !snapshotDay(player, wallet, now.day))
@@ -275,7 +268,7 @@ static bool train(hero& who, bool ai, int skill)
     const int index = menu.option(selected).index;
     const Trigger& selectedRule = active()->triggers[index];
     if (eligible(selectedRule, now))
-        menu.commit(selected, wallet, lesson(index, fresh, now));
+        menu.commit(selected, lesson(index, fresh, now));
     return true;
 }
 

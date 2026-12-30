@@ -23,15 +23,15 @@ enum {
     MaxState = 4096, MaxSave = 4 * 1024 * 1024
 };
 
-enum Moment { Value, Use, Dawn, Dusk, Deploy, Round, Hit, Acted, Result, Gain, Moments };
+enum Moment { Value, Use, Dawn, Dusk, Deploy, Round, Hit, Acted, Gain, Moments };
 enum Controller { EitherController, HumanController, ComputerController };
-enum Owner { Stateless, Player, Hero, Site, Species, BattleStack, SideTargetRound, Owners };
+enum Owner { Stateless, Hero, BattleStack, SideTargetRound, Owners };
 enum Source {
     Physical, Spell, Roster, Mastery, Experience, Recovery, Price,
-    Project, Market, Visit, Journey, Training,
-    Income, Service, ClosePlayer, CloseHero, Deployment, NewRound,
+    Training,
+    Service, CloseHero, Deployment, NewRound,
     Melee, Defending, Strike, MoveOrder, MeleeOrder, ShootOrder, CastOrder,
-    EncounterEnd, Earned, Attribute, Sources
+    Earned, Attribute, Sources
 };
 // A named ability owns a subset of these numerical attributes. Their
 // values have no write authority. Chance uses basis points.
@@ -39,7 +39,7 @@ enum Metric { Cost, Reward, Power, Chance, Limit, Duration, Growth, Health, Metr
 // Creature prices use the seven resources in the game table.
 enum UnitStat { UnitAttack, UnitDefense, UnitHealth, UnitSpeed, UnitShots, UnitGrowth, UnitCost,
                 UnitStats = UnitCost + 7 };
-enum Operation { Resource, Pool, Recruit, Item, Advance, Apply, Fight, Summon, Recover, Act, Operations };
+enum Operation { Resource, Pool, Recruit, Advance, Apply, Summon, Recover, Act, Operations };
 enum PoolId { Mana, Movement };
 enum Track {
     Xp = CatalogTrackExperience, Level = CatalogTrackLevel, Credit = CatalogTrackCredit,
@@ -54,9 +54,7 @@ enum Condition {
     Conditions = CatalogConditionNamesCount
 };
 enum Ability { Bolt = CatalogAbilityBolt, Shot = CatalogAbilityShot, Pursue = CatalogAbilityPursue, Abilities = CatalogAbilityNamesCount };
-enum Outcome { Win, Loss, Retreat, Surrender, Peace, Outcomes };
 enum Direction { Bearer, Opponent };
-enum Placement { Crypt, Garden, Treasury, Shrine, Stone, Hut, Windmill, Placements };
 
 // A trigger describes a real attachment. A negative filter means unrestricted.
 // Indices, source and ownership are internal. No handle or slot reaches Luau.
@@ -65,26 +63,16 @@ struct Trigger {
     Moment moment;
     Owner owner;
     Source source;
-    int skill, worn, creature, object, subtype, track, encounter, stat;
+    int skill, worn, creature, track, stat;
     int rank, living, permanent, defender;
     Controller controller;
     // A single status reaction first checks immunity on its recipient.
     int status;
     Direction recipient;
-    int low, high, choiceCount;
-    // A party selection quotes a quantity of the chosen kind. A negative
-    // growth rate means all of that kind.
-    int troopRate, minimumTroops;
-    char name[96], title[80];
-    unsigned scatter;
+    int choiceCount;
+    char name[96];
     char choices[MaxChoices][33];
     char labels[MaxChoices][96];
-    int bill[Resources];
-};
-
-struct Encounter {
-    char name[65];
-    int creature[ArmySize], count[ArmySize];
 };
 
 struct Party {
@@ -97,7 +85,7 @@ struct Party {
 struct DayView {
     int day, funds[Resources], income[Resources];
     int players, levelLimit, mithril;
-    int choice, quantity, price[Resources];
+    int choice;
 };
 
 // Optional catalog entries are one-based here so an empty snapshot
@@ -127,8 +115,6 @@ struct Facts {
     int round;
     int sourceHP, targetHP, lostHP;
     int kills, distance;
-    int outcome, worth, experience, difficulty;
-    int opposition[Creatures];
     int before, after;
 };
 
@@ -160,7 +146,6 @@ struct Branch {
     double probability; // presentation and AI only
     unsigned count;
     const Effect* effects;
-    const char* receipt; // disclosed fields of a proposed account or personal record
 };
 
 struct Quote {
@@ -180,12 +165,7 @@ struct Api {
     int (__cdecl *setting)(void*, const char*);
     unsigned triggerCount;
     const Trigger* triggers;
-    unsigned encounterCount;
-    const Encounter* encounters;
     int (__cdecl *prepare)(void*, const Batch*, Quote*, Error*);
-    // Evaluate a dependent scalar on a proposed branch without applying
-    // its records, e.g. the new attack strength offered for a species.
-    int (__cdecl *project)(void*, const Quote*, unsigned, const Batch*, int*, Error*);
     int (__cdecl *accept)(void*, const Batch*, Quote*, Error*);
     void (__cdecl *discard)(Quote*);
     void (__cdecl *start)(void*, unsigned seed);
@@ -194,7 +174,7 @@ struct Api {
     int (__cdecl *battle)(void*, int phase, Error*);
     void (__cdecl *expire)(void*, Owner, unsigned identity);
     // Only the native menu for the principal can ask for its own choice
-    // label, switch state or explicitly disclosed receipt fields.
+    // label or switch state.
     int (__cdecl *describe)(void*, unsigned trigger, unsigned identity, char*, unsigned capacity);
     const NativeGame* game;
     int (__cdecl *measure)(void*, const char*, Metric, int, int, int, int, int, const Amount*, Error*);

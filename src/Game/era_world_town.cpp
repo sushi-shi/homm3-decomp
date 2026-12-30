@@ -153,6 +153,36 @@ int townPossible(town& self, Call& c)
     return number(c, unsigned(self.playerOwner) < kNumPlayers && self.can_ever_build(type_building_id(c.args[0])));
 }
 
+static bool readyFor(const town& city, int building)
+{
+    const __int64 needed = gHierarchyMask[city.townType][building];
+    return unsigned(city.playerOwner) < kNumPlayers && !lacksHall(city) && !city.HasBuilding(building, true) &&
+        city.can_build(short(building)) && (city.get_building_mask() & needed) == needed;
+}
+
+int townReady(town& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= MAX_BUILDING_TYPE)
+        return fault(c, "unknown building");
+    return number(c, readyFor(self, c.args[0]));
+}
+
+int townPrice(town& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= MAX_BUILDING_TYPE || unsigned(c.args[1]) > NUM_RESOURCES)
+        return fault(c, "unknown building or resource");
+    return number(c, c.args[1] == NUM_RESOURCES ? 0 : self.get_build_cost_array(type_building_id(c.args[0]))[c.args[1]]);
+}
+
+int townBuy(town& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= MAX_BUILDING_TYPE)
+        return fault(c, "unknown building");
+    if (self.playerOwner != giCurPlayer || !readyFor(self, c.args[0]))
+        return refuse(c, "the town cannot build this today");
+    return self.buy_building(type_building_id(c.args[0])) ? Done : refuse(c, "the owner lacks the price");
+}
+
 // How high a faction builds its guild: Castle four floors, Stronghold and
 // Fortress three, the others five.
 static int guildFloors(int faction)

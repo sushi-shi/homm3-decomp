@@ -29,7 +29,6 @@
 #include "modpicture.h"
 #include "era_sites.h"
 #include "era_hooks.h"
-#include "era_rule_sites.h"
 #include "era_beasts.h"
 #include "era_gear.h"
 #include "era_mixed.h"
@@ -275,8 +274,6 @@ bool placeSite(NewmapCell* old, const type_point& corner, int kind, int subtype,
     }
     if (change == EraseAndPlace)
         gpGame->record_erase_object(old, trigger);
-    if (plugins())
-        Rules::forgetSite(original.get_trigger());
     clearFootprint(map, id);
     replacement.x = (unsigned char)corner.x;
     replacement.y = (unsigned char)corner.y;

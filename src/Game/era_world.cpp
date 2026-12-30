@@ -507,11 +507,6 @@ static void beginMap()
     // First Money and the Tyrant run on OnAfterErmInstructions, the question
     // who sees the map before the Tyrant. The replacements of script 78 run
     // later, on the first day's timer.
-    rules.before(6950);
-    // WoGification. The new chests and sites get their contents before the
-    // passes over treasures and scrolls.
-    scatterSites();
-    rules.before(6900);
     rules.finish();
 }
 

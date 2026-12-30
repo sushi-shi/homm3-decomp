@@ -9,6 +9,9 @@
 #include "era_changes.h"
 #include "era_world_impl.h"
 #include "era_creatures.h"
+#include "era_mithril.h"
+#include "herospec.h"
+#include "artifact.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -35,6 +38,43 @@ bool snapshotWallet(Wallet& out, int player)
     for (int i = 0; i <= NUM_RESOURCES; ++i)
         out.resources[i] = balance(player, i);
     return true;
+}
+
+// Ponds, the interest of the treasury, weekly crystals and the events of the
+// map are windfalls. Gold includes the usual handicap.
+void dailyIncome(int player, int* amount)
+{
+    int i;
+    for (i = 0; i <= NUM_RESOURCES; ++i)
+        amount[i] = 0;
+    amount[GOLD] = gpGame->ComputeDailyGold(player, true);
+    for (i = 0; i < gpGame->minePool.size(); ++i) {
+        const mine& site = gpGame->minePool[i];
+        if (site.playerOwner == player && unsigned(site.type) < GOLD)
+            amount[site.type] += mineYield(i, site.type, site.type == WOOD || site.type == ORE ? 2 : 1);
+    }
+    for (i = 0; i < gpGame->townPool.size(); ++i) {
+        const town& city = gpGame->townPool[i];
+        if (city.playerOwner == player && city.HasBuilding(MARKETPLACE_SILO_ID, false)) {
+            const int* income = city.get_silo_income();
+            for (int j = 0; j < GOLD; ++j)
+                amount[j] += income[j];
+        }
+    }
+    for (i = 0; i < kNumHeroes; ++i) {
+        const THeroSpecificAbility& trait = akHeroSpecificAbilities[i];
+        if (gpGame->GetHero(THeroID(i))->playerOwner == player &&
+            trait.m_type == eHeroAbilityResource && unsigned(trait.m_subject) < GOLD)
+            ++amount[trait.m_subject];
+    }
+    const playerData& p = gpGame->player[player];
+    const int cornucopia = p.NumOfGivenArtifact(eArtifactCornucopia) * 5;
+    amount[SULFUR] += p.NumOfGivenArtifact(eArtifactEversmokingRingOfSulfur) + cornucopia;
+    amount[MERCURY] += p.NumOfGivenArtifact(eArtifactEverpouringVialOfMercury) + cornucopia;
+    amount[GEMS] += p.NumOfGivenArtifact(eArtifactRingOfInfiniteGems) + cornucopia;
+    amount[CRYSTAL] += p.NumOfGivenArtifact(eArtifactEverflowingCrystalCloak) + cornucopia;
+    amount[WOOD] += p.NumOfGivenArtifact(eArtifactInexhaustableCartOfLumber);
+    amount[ORE] += p.NumOfGivenArtifact(eArtifactInexhaustableCartOfOre);
 }
 
 bool canAdjust(const Wallet& previous, const ResourceDelta& payment)

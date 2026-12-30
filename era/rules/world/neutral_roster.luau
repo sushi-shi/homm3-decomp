@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local Policy = require("./roster_policy")
 local Settlements = require("./settlements")
@@ -88,6 +89,15 @@ local function traits(_: E.Configuring, _r: E.ConfiguringResult)
     end
 end
 
+-- Before a rule that makes all creatures of the game tougher.
+local health = {[unit.fireMessenger] = 30, [unit.airMessenger] = 30, [unit.rustDragon] = 300}
+local function endurance(_: E.Configuring, _r: E.ConfiguringResult)
+    for _, id in ipairs({unit.fireMessenger, unit.airMessenger, unit.rustDragon}) do
+        local creature = W.game:creature(id)
+        if creature then creature.health = health[id] end
+    end
+end
+
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local fire, air = W.game:creature(unit.fireMessenger), W.game:creature(unit.airMessenger)
     if fire then fire.ability = T.neutral_town.fireMessenger() end
@@ -130,6 +140,8 @@ local function start(_: E.MapRead, _: E.MapReadResult)
 end
 
 return table.freeze({
-    configure = configure, traits = traits, describe = describe,
+    configure = configure, traits = traits, endurance = endurance, describe = describe,
     recruits = recruits, start = start,
+    -- The estimate of a battle knows the old troops.
+    fight = Combat.tactical({unit.fireMessenger, unit.airMessenger, unit.rustDragon}),
 })

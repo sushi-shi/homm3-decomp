@@ -1,4 +1,4 @@
-"""Compile feature text to literal spans and typed substitutions for scripts and receipts."""
+"""Compile feature text to literal spans and typed substitutions for scripts."""
 import re
 from string import Formatter
 
@@ -62,9 +62,6 @@ def compile_feature(feature, content):
 
     if "messages" in content:
         content["messages"] = group(content["messages"])
-    for rule in content.get("bindings", []):
-        if type(rule) is dict and "receipt" in rule:
-            rule["receipt"] = phrase("receipt", rule["receipt"])
 
 
 def declarations(modules):

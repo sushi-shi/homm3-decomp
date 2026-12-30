@@ -1,8 +1,6 @@
 #include "era.h"
 #include "era_hooks.h"
 #include "era_rule_battle.h"
-#include "era_rule_travel.h"
-#include "era_rule_sites.h"
 #include "era_dwelling_types.h"
 #include "era_language.h"
 #include "era_before_battle.h"
@@ -2220,7 +2218,7 @@ static void receiveResource(advManager& manager, NewmapCell* cell, hero* current
         manager.EraseAndFizzle(cell, point, advManager::FIZZLE_SOUND_PICKUP);
         return;
     }
-    if (!visit.use() || !visit.refresh(current_hero, cell))
+    if (!visit.refresh(current_hero, cell))
         return;
     i32 amount = Era::takeMithril(current_hero, cell);
     if (!amount) {
@@ -2928,7 +2926,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     // monsters still leave the map. When they were the goal of the map, it
     // can no longer be won by defeating them.
     if (winner == COMBAT_WINNER_LEFT) {
-        Era::resolveMonsters(Era::MonsterDefeated, point);
+        Era::bandGone(Era::BandEndBeaten, point);
         monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                 current_hero, point)) {
@@ -2966,7 +2964,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    Era::resolveMonsters(Era::MonsterFled, point);
+    Era::bandGone(Era::BandEndFled, point);
     gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
@@ -3046,7 +3044,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
             AI_join_decision(current_hero, iMonType, numMons);
     }
 
-    Era::resolveMonsters(Era::MonsterRecruited, point);
+    Era::bandGone(Era::BandEndJoined, point);
     monsters_give_reward(current_hero, cell, human_player);
     if (human_player)
         UpdBottomView(true, true, true);
@@ -3113,7 +3111,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
             AI_join_decision(current_hero, iMonType, numMons);
     }
 
-    Era::resolveMonsters(Era::MonsterRecruited, point);
+    Era::bandGone(Era::BandEndJoined, point);
     monsters_give_reward(current_hero, cell, human_player);
     if (human_player) {
         advWindow->UpdateResourceDisplay(true, true);
@@ -3479,7 +3477,7 @@ void Era::offerHutLesson(hero* who, i32 skill, const char* prompt)
 }
 
 void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
-                                   bool human_player)
+                                   type_point point, bool human_player)
 {
     type_point exit_point;
     if (!gpGame->get_random_lith_exit(cell->objectIndex, exit_point))
@@ -3499,6 +3497,8 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
             return;
     }
 
+    if (!Era::crossing(*current_hero, point, exit_point, human_player))
+        return;
     StopCursor(true);
     TeleportTo(current_hero, exit_point,
                "telptout.wav",
@@ -3506,7 +3506,7 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
 }
 
 void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
-                                   bool human_player)
+                                   type_point point, bool human_player)
 {
     type_point exit_point;
     if (!gpGame->get_random_lith(cell->objectIndex, cell->extraInfo, exit_point))
@@ -3526,9 +3526,7 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
             return;
     }
 
-    const std::vector<type_point>& list = gpGame->get_liths(cell->objectIndex);
-    const type_point origin = cell->extraInfo < list.size() ? list[cell->extraInfo] : NO_PATH_POINT;
-    if (!Era::Rules::crossing(*current_hero, *cell, origin, exit_point, human_player))
+    if (!Era::crossing(*current_hero, point, exit_point, human_player))
         return;
     StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, exit_point, "telptout.wav", false, true, false);
@@ -3536,13 +3534,15 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
 
 void advManager::do_event_whirlpool(hero* current_hero,
                                     NewmapCell* cell,
-                                    bool human_player)
+                                    type_point point, bool human_player)
 {
     type_point exit_point;
     if (!gpGame->get_random_whirlpool(cell->extraInfo, exit_point))
         return;
     // Retail bug: an enemy hero may stand on the exit. Monoliths fight that
     // hero first. Here the two heroes end up on the same tile.
+    if (!Era::crossing(*current_hero, point, exit_point, human_player))
+        return;
     StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
 }
@@ -3559,16 +3559,14 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     Era::changeMessengers(*cell, point);
     if (Era::barred(current_hero, cell, human_player))
         return;
-    Era::AdventureVisit visit(*current_hero, *cell, point, human_player);
+    Era::AdventureVisit visit(*current_hero, *cell, point);
     MobilizeCurrHero(DURING_HERO_MOVE, false, false);
     const bool dwelling = event == CREATURE_GENERATOR_1 || event == CREATURE_GENERATOR_4 ||
         event == REFUGEE_CAMP;
     Era::Recruitment price(dwelling ? current_hero : NULL);
 
-    if (Era::visiting(*current_hero, point, human_player)) {
-        visit.finish();
+    if (Era::visiting(*current_hero, point, human_player))
         return;
-    }
     // A rule may have fought with the hero and left the visit to the game.
     visit.resume(current_hero, cell);
     // An artifact and a pile come later, when nobody guards them any more.
@@ -3577,10 +3575,9 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (visit.refresh(current_hero, cell))
             EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         Era::visited(*current_hero, point, human_player);
-        visit.finish();
         return;
     }
-    if ((event == RESOURCE || visit.use()) && visit.refresh(current_hero, cell)) switch (event) {
+    if (visit.known() && visit.refresh(current_hero, cell)) switch (event) {
     case ALTAR_OF_SACRIFICE:
         if (!human_player)
             break;
@@ -3844,7 +3841,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventLighthouse(cell, human_player);
         break;
     case LITH_ONEWAY_ENTRANCE:
-        do_event_lith_one_way(current_hero, cell, human_player);
+        do_event_lith_one_way(current_hero, cell, point, human_player);
         break;
     case LITH_ONEWAY_EXIT:
         if (!human_player)
@@ -3854,12 +3851,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                      NORMAL_DIALOG_DEFAULT);
         break;
     case LITH_TWOWAY:
-        if (Era::Rules::canCross(*current_hero, *cell, point, human_player))
-            do_event_lith_two_way(current_hero, cell, human_player);
+        do_event_lith_two_way(current_hero, cell, point, human_player);
         break;
     case WHIRLPOOL:
         DoWhirlpool(current_hero);
-        do_event_whirlpool(current_hero, cell, human_player);
+        do_event_whirlpool(current_hero, cell, point, human_player);
         break;
     case MAGIC_SCHOOL:
         DoEventMagicSchool(current_hero, cell, point, human_player);
@@ -3869,7 +3865,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case MAGIC_WELL:
         DoEventMagicWell(current_hero, cell, human_player);
-        visit.well();
         break;
     case MERC_CAMP:
         DoEventMercenaryCamp(current_hero, cell, human_player);
@@ -4105,8 +4100,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                                human_player);
         break;
     case UNDERGROUND_GATE: {
-        if (!Era::Rules::canCross(*current_hero, *cell, point, human_player))
-            break;
         type_point exit_point = gpGame->get_underground_gate_exit(cell);
         if (exit_point.x == NO_MAP_COORDINATE) {
             NormalDialog((*AdventureEventText)[
@@ -4127,7 +4120,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 break;
         }
         if (exitCell->type == UNDERGROUND_GATE &&
-            Era::Rules::crossing(*current_hero, *cell, point, exit_point, human_player))
+            Era::crossing(*current_hero, point, exit_point, human_player))
             gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
         break;
     }
@@ -4194,7 +4187,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     Era::visited(*current_hero, point, human_player);
-    visit.finish();
 }
 
 // A band beside the way stops the hero. For the scripts this is a visit like
@@ -4202,14 +4194,13 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
 void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
                                      type_point point, bool human_player)
 {
-    Era::AdventureVisit visit(*current_hero, *cell, point, human_player);
+    Era::AdventureVisit visit(*current_hero, *cell, point);
     if (!Era::visiting(*current_hero, point, human_player)) {
         visit.resume(current_hero, cell);
-        if (visit.use() && visit.refresh(current_hero, cell))
+        if (visit.refresh(current_hero, cell))
             DoEventWanderingMonster(cell, current_hero, point, human_player);
         Era::visited(*current_hero, point, human_player);
     }
-    visit.finish();
 }
 
 void advManager::DoEvent(NewmapCell* eventCell, type_point point)
@@ -4255,8 +4246,6 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
 
     if (record)
         gpGame->record_erase_object(thisCell, point);
-    if (Era::plugins())
-        Era::Rules::forgetSite(point);
     if (Era::plugins() && (thisCell->type == MONSTER || ObjType->Type == MONSTER))
         Era::forgetTroops(point);
 
@@ -5489,7 +5478,6 @@ combatFinished:
     loans.end();
     const i32 iWinner = gpCombatManager->winner;
     const bool retreated = gbRetreatWin, surrendered = gbSurrenderWin;
-    Era::Rules::battleExit(point, leftHero, retreated, surrendered);
     const bool escaped = retreated || surrendered;
     if (!summoner && iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);

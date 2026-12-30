@@ -20,7 +20,6 @@
 #include "era_strikes.h"
 #include "era_rounds.h"
 #include "era_rule_combat.h"
-#include "era_rule_sites.h"
 #include "era_world_impl.h"
 #include <limits.h>
 #include <stdio.h>
@@ -48,7 +47,7 @@ static bool transition(BattlePhase phase)
     return false;
 }
 
-// Only the owning battle can commit its encounter. A nested native battle
+// Only the owning battle can commit its attempt. A nested native battle
 // cannot borrow the parent attempt's state, slots or reaction chain.
 Battle::Battle() : m_previous(s_live), m_attempt(NULL)
 {
@@ -135,8 +134,6 @@ const hero* leader(const combatManager& board, const army* bearer)
 
 bool onField(const Trigger& t, const army* bearer, const army* other)
 {
-    if (t.encounter >= 0 && t.encounter != encounter())
-        return false;
     if (t.creature >= 0 && (!bearer || t.creature != bearer->armyType))
         return false;
     if (t.permanent && (!bearer || !permanent(*bearer)))
@@ -159,23 +156,9 @@ bool attach(std::vector<Call>& calls, int index, const hero* h, const army* bear
     Call c = delivery(index, present ? h->playerOwner : -1, present ? int(h->id) : -1, subject, facts);
     switch (t.owner) {
     case Stateless: break;
-    case Player:
-        if (!present) {
-            if (slot(bearer) < 0 || !gpCombatManager)
-                return false;
-            c.owner = gpCombatManager->iPlayer[bearer->get_controlling_side()];
-            if (c.owner >= kNumPlayers)
-                return false;
-        }
-        break;
     case Hero:
         if (!present)
             return false;
-        break;
-    case Species:
-        if (!bearer || unsigned(bearer->armyType) >= Creatures)
-            return false;
-        c.owner = bearer->armyType;
         break;
     case BattleStack:
         if (!attempt() || slot(bearer) < 0)
@@ -219,7 +202,7 @@ bool tactical(const hero* h, const armyGroup* army)
         if (t.source != Physical && t.source != Spell &&
             (t.moment < Deploy || t.moment > Acted))
             continue;
-        if ((t.encounter >= 0 && t.encounter != encounter()) || !eligible(t, view))
+        if (!eligible(t, view))
             continue;
         if (t.creature < 0 ||
             (army && army->get_creature_total(TCreatureType(t.creature)) > 0) ||

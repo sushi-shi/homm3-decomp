@@ -102,8 +102,6 @@ def declarations():
 def catalogue(catalog):
     lines = ["--!strict", "-- Numeric identities for the indexed engine views.", "return table.freeze({"]
     for kind in catalog:
-        if kind == "Encounter":
-            continue
         lines.append(f"    {kind.lower()} = table.freeze({{")
         lines.extend(f'        ["{key}"] = {i},' for i, key in enumerate(catalog[kind]))
         lines.append("    }),")

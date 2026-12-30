@@ -470,7 +470,7 @@ void importCatalog(lua_State* L, const Catalog& catalog)
 {
     lua_createtable(L, 0, int(catalog.size()));
     for (const auto& [kind, names] : catalog) {
-        if (kind == "Encounter" || kind == "Pool")
+        if (kind == "Pool")
             continue;
         lua_createtable(L, 0, int(names.size()));
         for (size_t i = 0; i < names.size(); ++i) {

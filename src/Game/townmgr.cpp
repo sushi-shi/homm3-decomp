@@ -18,7 +18,6 @@
 #include "era_input.h"
 #include "era_buttons.h"
 #include "era_troops.h"
-#include "era_market.h"
 #include "era_town_marks.h"
 #include "prefs.h"
 #include "text.h"
@@ -4160,14 +4159,6 @@ i32 townManager::Main(message& msg)
                 break;
             }
             switch (code) {
-            case TTownScreenWindow::TOWN_BOTTOM_ID:
-                if (!Era::overIncome(msg.mouseX, msg.mouseY))
-                    break;
-                // fall through
-            case TTownScreenWindow::INCOME_TEXT_ID:
-                if (msg.codeX == widget::WIDGET_SELECT && Era::transfers())
-                    Era::Rules::marketplace(*currTown);
-                break;
             case DWELLING_0_ID:
             case DWELLING_1_ID:
             case DWELLING_2_ID:

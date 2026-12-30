@@ -577,19 +577,6 @@ static void applyKind(const KindSettings& s, TRmgKindRule& rule)
         rule.m_weight = s.density;
 }
 
-// A site may enter the draw through a visit rule alone.
-static bool scatters(const TRmgKind& kind)
-{
-    const Rules::Api* api = Rules::catalogue();
-    if (api && kind.m_type == PYRAMID && kind.m_variant > 0)
-        for (unsigned i = 0; i < api->triggerCount; ++i) {
-            const Rules::Trigger& t = api->triggers[i];
-            if (t.source == Rules::Visit && t.scatter && t.object == kind.m_type && t.subtype == kind.m_variant)
-                return true;
-        }
-    return false;
-}
-
 static bool dwellingEnabled(int variant)
 {
     return variant < 80 || variant > 100 || chosenModule(variant < 89 ? "elite_dwellings" : "wild_dwellings") > 0;
@@ -636,7 +623,7 @@ static DrawOrder drawOrder(const TRmgKind& kind, bool pictured, bool extended, c
         return DrawnByGame;
     if (kind.m_type == PYRAMID && kind.m_variant > 0) {
         const char* feature = menuContent(place + ".feature");
-        return scatters(kind) || (feature && chosenModule(feature) > 0) ? DrawnExtra : DrawnByGame;
+        return feature && chosenModule(feature) > 0 ? DrawnExtra : DrawnByGame;
     }
     if (kind.m_type == CREATURE_BANK && kind.m_variant >= 11 && kind.m_variant <= 20)
         return chosenModule("wild_banks") > 0 ? DrawnExtra : DrawnByGame;
@@ -664,14 +651,6 @@ static bool settleKind(const TRmgKind& kind, bool extended, int value, int mapLi
             pack.enabled = Same;
         applyKind(pack, rule);
         install = true;
-    } else if (scatters(kind)) {
-        // A site of another rule may ask for scattering with an existing
-        // subtype and no settings of its own.
-        install = true;
-        if (rule.m_value < 0)
-            rule.m_value = 5000;
-        if (rule.m_weight < 0)
-            rule.m_weight = 50;
     }
     if (configured)
         applyKind(own, rule);

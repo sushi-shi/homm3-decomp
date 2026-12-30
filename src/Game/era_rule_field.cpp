@@ -22,7 +22,6 @@
 #include "era_strikes.h"
 #include "era_rounds.h"
 #include "era_rule_combat.h"
-#include "era_rule_sites.h"
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
@@ -193,7 +192,7 @@ static void collect(combatManager& b, Formation& plan, Source source, int side, 
         if (t.source != source)
             continue;
         const bool stack = t.creature >= 0 || t.permanent;
-        if (stack != (bearer != NULL) || (t.encounter >= 0 && t.defender != side))
+        if (stack != (bearer != NULL))
             continue;
         attach(calls, i, b.Heroes[side], bearer, NULL, bearer ? key : BothSides + side, view);
     }

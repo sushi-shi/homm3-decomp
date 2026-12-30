@@ -1,7 +1,6 @@
 #include "era.h"
 #include "era_hooks.h"
 #include "era_town_looks.h"
-#include "era_market.h"
 #include "era_repairs.h"
 #include "era_guild.h"
 #include "era_enhancement.h"
@@ -1080,9 +1079,11 @@ bool town::buy_building(type_building_id building)
         if (builtThisTurn)
             return false;
     }
+    if (!Era::constructing(*this, building))
+        return false;
     for (resource = 0; resource < NUM_RESOURCES; resource++) {
         if (player->resources[resource] < costs[resource])
-            return !player->IsHuman() && building == order && Era::financeProject(*this, building);
+            return false;
     }
     for (resource = 0; resource < NUM_RESOURCES; resource++)
         player->resources[resource] -= costs[resource];

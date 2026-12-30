@@ -1,13 +1,18 @@
 --!strict
-local G = require("../api/game")
+-- Whoever lets a fleeing band go learns from it.
+local E = require("../api/events")
+local W = require("../api/world")
+local Bands = require("./departed_bands")
 
--- The encounter receipt already includes the hero's Learning bonus.
-local function release(q: G.Result): G.Step<nil, G.Award>?
-    if q.outcome ~= "peace" or not q.hero then return nil end
-    local xp = q.experience * (5 - q.difficulty) // 5
-    if xp < 1 then return nil end
-    return {effects = {{op = "advance", id = "experience", amount = xp}}}
+local most = 2147483647
+
+local function release(e: E.Visited, _: E.VisitedResult)
+    local hero, band = e.hero, Bands.departed(e)
+    if not hero or not band or not band.fled then return end
+    local health = math.min(most, band.count * band.creature.health)
+    local lesson = math.min(hero:experienceFrom(health), most - hero.experience)
+    local gain = lesson * (5 - W.game.difficulty) // 5
+    if gain > 0 then hero:addExperience(gain) end
 end
 
-local rule: G.Rule = {initial = nil, result = release}
-return rule
+return table.freeze({release = release, meet = Bands.meet})

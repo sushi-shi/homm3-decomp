@@ -46,9 +46,11 @@
         "neutral_roster.configure",
         "champion_perks.neutral",
         {"rule": "neutral_roster.traits", "priority": -1000},
+        {"rule": "neutral_roster.endurance", "priority": -1000},
         {"rule": "neutral_roster.describe", "priority": -10000}
       ],
       "HeroTroops": "neutral_roster.recruits",
+      "Engaging": "neutral_roster.fight",
       "MapRead": {"rule": "neutral_roster.start", "priority": 9000},
       "MapPrepared": {"rule": "champion_perks.neutralBonus", "priority": 9000}
     },
@@ -64,11 +66,6 @@
     "bindings": [
       {"rule": "factions_rates.production", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
       {"rule": "factions_rates.recruitment", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"rule": "factions_rates.endurance", "at": [
-        {"on": "roster", "creature": "fireMessenger", "stat": "health", "allow": {"add": true}},
-        {"on": "roster", "creature": "airMessenger", "stat": "health", "allow": {"add": true}},
-        {"on": "roster", "creature": "rustDragon", "stat": "health", "allow": {"add": true}}
-      ]},
       {"name": "dragonValue", "term": {"op": "scale", "n": 12000}, "at": [{"on": "attribute", "stat": "power"}]},
       {"name": "kaltExperience", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "reward"}]}
     ]
@@ -108,9 +105,11 @@
     },
     "events": {
       "DayStarted": {"rule": "town_creatures.mature", "priority": 4000},
+      "Engaging": "town_creatures.fight",
       "Configuring": [
         "town_creatures.exchanges",
         {"rule": "town_creatures.balance", "priority": -1000},
+        {"rule": "town_creatures.lizards", "priority": -1100},
         {"rule": "town_creatures.doubleShot", "priority": -10000}
       ]
     },
@@ -118,13 +117,7 @@
     "definitions": {"creatures": {"lizardWarrior": {"twice": true}}},
     "bindings": [
       {"rule": "factions_rates.monarchHealth", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
-      {"rule": "factions_rates.monarchPrice", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"name": "archers", "term": {"op": "add", "n": -1},
-       "at": [{"on": "roster", "creature": "lizardWarrior", "stat": "attack"}]},
-      {"name": "armor", "term": {"op": "add", "n": -2},
-       "at": [{"on": "roster", "creature": "lizardWarrior", "stat": "defense"}]},
-      {"name": "quivers", "term": {"op": "add", "n": 20},
-       "at": [{"on": "roster", "creature": "lizardWarrior", "stat": {"cost": "gold"}}]}
+      {"rule": "factions_rates.monarchPrice", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}
     ]
   },
   "rebalanced_heroes": {

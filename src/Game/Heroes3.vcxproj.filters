@@ -498,9 +498,6 @@
     <ClCompile Include="era_rule_host.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_rule_market.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_rule_orders.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -508,12 +505,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_rule_roster.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_rule_sites.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_rule_travel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_rule_world.cpp">
@@ -1115,9 +1106,6 @@
     <ClInclude Include="..\..\include\Game\era_balance.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_market.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_bank_rewards.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1389,12 +1377,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_rule_orders.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_rule_sites.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_rule_travel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_rule_world.h">

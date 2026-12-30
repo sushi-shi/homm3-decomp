@@ -173,9 +173,17 @@ foresight=record("Foresight", spell=Range(0,69), power=stat)
 spellPower=record("SpellPower", mana=integer, maximum=integer, arrows=stat, rings=stat, foresight=foresight)
 
 # A hero steps onto or against a map object. "Visiting" comes before the
-# game's own visit and may take its place. "Visited" comes after it.
+# game's own visit and may take its place. "Visited" comes after it. If the
+# object was a band, "band" tells what became of it. A band that was beaten,
+# has joined or has fled is gone from the map by then.
+bandEnd = Choice("none beaten joined fled")
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
-event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict())
+event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool, band=bandEnd), dict())
+# A hero is about to go through a gate, a monolith or a whirlpool, the
+# "object", and to come out at the "exit". A rule can keep the hero here with
+# "refused".
+event("Crossing", dict(hero=Ref("Hero", always=True), object=Ref("Object", always=True), exit=Ref("Square", always=True),
+                       human=bool), dict(refused=bool))
 # A hero picks up an artifact, a pile or a campfire that nobody guards any
 # more, or opens a chest. A rule can still change what "object" holds, for
 # example its "amount". The first one that sets "handled" has given it in its
@@ -233,8 +241,9 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # week: "id" is the creature, "base" what the band has grown to, and "value"
 # starts as what the game makes of it, never more than 4,000 for the first time.
 # "steadfast" is 1 for a band that never flees, and "joins" is 1 if a band may
-# join "hero" for nothing.
-objectNumber = Choice("yield growth steadfast joins")
+# join "hero" for nothing. "passes" is 1 if "hero" could go through a gate, a
+# monolith or a whirlpool now. The search for a way asks it.
+objectNumber = Choice("yield growth steadfast joins passes")
 event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), hero=Ref("Hero"), id=integer, base=integer),
       dict(value=integer), preview=True)
 # The computer asks what a visit is worth to its hero. "value" and the result
@@ -329,6 +338,10 @@ event("Learned", dict(hero=Ref("Hero", always=True), gained=integer, setup=bool)
 # tells that this is equipment for the length of a fight. What the victor
 # takes from the beaten is not. A rule that listens must not dress the hero.
 event("Equipped", dict(hero=Ref("Hero", always=True), artifact=Range(0,170), place=Range(1,19), on=bool, battle=bool), dict())
+# A town is about to pay for a building that it can have today. Its owner may
+# lack something for the price, and a rule can still give it. Without it the
+# town builds nothing.
+event("Constructing", dict(town=Ref("Town", always=True), building=integer), dict())
 # A town has paid for a building, which stands now. Neither a boat nor what
 # the map or a rule gives a town counts.
 event("Constructed", dict(town=Ref("Town", always=True), building=integer), dict())

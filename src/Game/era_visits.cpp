@@ -12,7 +12,6 @@
 #include "era_landmarks.h"
 #include "era_rule_host.h"
 #include "era_rule_orders.h"
-#include "era_rule_sites.h"
 #include "era_visits.h"
 
 namespace Era {
@@ -22,31 +21,19 @@ namespace {
 // on the visit stack so a nested battle cannot replace its caller.
 AdventureVisit* s_visit;
 
-bool shrineKind(int kind)
-{
-    return kind == SHRINE1 || kind == SHRINE2 || kind == SHRINE3;
 }
 
-}
-
-AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type_point& point, bool human)
+AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type_point& point)
     : m_actor(MemoryActor::forHero(h.id,h.playerOwner)), m_outer(s_visit),
-      m_resolution(MonsterPending), m_unit(-1), m_count(0), m_id(h.id), m_player(h.playerOwner),
+      m_band(BandEndNone), m_id(h.id), m_player(h.playerOwner),
       m_x(point.x), m_y(point.y), m_z(point.z), m_kind(cell.type), m_subtype(cell.objectIndex),
       m_instance(cell.is_trigger ? int(cell.object_type_index) : -1),
       m_number(cell.type == LITH_TWOWAY ? cell.extraInfo : -1), m_skill(-1),
       m_day(gpGame ? gpGame->get_current_turn() : 0),
-      m_standardMonster(cell.type == MONSTER && !cell.IsCustomized()),
-      m_active(plugins() && unsigned(h.id) < kNumHeroes && unsigned(h.playerOwner) < kNumPlayers),
-      m_human(human), m_finished(false)
+      m_active(plugins() && unsigned(h.id) < kNumHeroes && unsigned(h.playerOwner) < kNumPlayers)
 {
     s_visit = this;
-    if (!m_active)
-        return;
-    if (m_kind == MONSTER) {
-        m_unit = cell.objectIndex;
-        m_count = cell.monster_info.qty;
-    } else if (m_kind == WITCH_HUT)
+    if (m_active && m_kind == WITCH_HUT)
         m_skill = cell.get_witch_skill();
 }
 
@@ -57,13 +44,18 @@ AdventureVisit::~AdventureVisit()
 
 // Accept a single result for this square, including a recruit dismissed
 // immediately.
-void resolveMonsters(MonsterOutcome outcome, const type_point& point)
+void bandGone(BandEndNames end, const type_point& point)
 {
     AdventureVisit* v = s_visit;
-    if (!v || !v->m_active || v->m_finished || v->m_kind != MONSTER || v->m_resolution != MonsterPending ||
-        !v->m_actor.sameMap() || v->m_x != point.x || v->m_y != point.y || v->m_z != point.z)
-        return;
-    v->m_resolution = outcome;
+    if (v && v->m_active && v->m_kind == MONSTER && v->m_band == BandEndNone && v->m_actor.sameMap() &&
+        type_point(v->m_x, v->m_y, v->m_z) == point)
+        v->m_band = end;
+}
+
+int bandEnd(const type_point& point)
+{
+    const AdventureVisit* v = s_visit;
+    return v && type_point(v->m_x, v->m_y, v->m_z) == point ? v->m_band : BandEndNone;
 }
 
 bool AdventureVisit::same(const NewmapCell& cell) const
@@ -112,57 +104,16 @@ bool AdventureVisit::preparePile(hero*& h, NewmapCell*& cell, bool refilled)
     return true;
 }
 
-bool AdventureVisit::use()
+bool AdventureVisit::known() const
 {
-    if (!m_active)
-        return true;
-    if (m_finished)
-        return false;
-    // A pickup, the well and a shrine have their own moments.
-    if (m_kind != ARTIFACT && m_kind != SANCTUARY && m_kind != MAGIC_WELL && !shrineKind(m_kind) &&
-        Rules::available(Rules::Visit)) {
-        hero* visitor;
-        NewmapCell* cell;
-        if (!refresh(visitor, cell) || Rules::visit(*visitor, *cell, type_point(m_x, m_y, m_z), m_human))
-            return false;
-    }
-    // A building whose feature is off never becomes an ordinary Pyramid.
-    return m_kind != PYRAMID || !m_subtype;
-}
-
-// The Magic Well has refilled the hero's mana already. What it teaches is a
-// second decision and cannot take that back.
-void AdventureVisit::well()
-{
-    hero* visitor;
-    NewmapCell* cell;
-    if (m_active && !m_finished && refresh(visitor,cell))
-        Rules::visit(*visitor, *cell, type_point(m_x,m_y,m_z), m_human);
-}
-
-void AdventureVisit::finish()
-{
-    hero* h;
-    NewmapCell* cell;
-    if (!m_active || m_finished || !resume(h,cell,false))
-        return;
-    m_finished = true;
-    if (gpGame->get_current_turn() != m_day)
-        return;
-    const type_point p(m_x,m_y,m_z);
-    // A supplemental service never consumes the normal spell lesson.
-    if (shrineKind(m_kind) && Rules::available(Rules::Visit) && same(*cell))
-        Rules::visit(*h, *cell, p, m_human);
-    if (m_standardMonster && Rules::available(Rules::EncounterEnd) && m_count > 0 &&
-        (m_resolution == MonsterDefeated || m_resolution == MonsterFled))
-        Rules::cleared(*h, p, m_human, m_unit, m_count, m_resolution == MonsterFled);
+    return !m_active || m_kind != PYRAMID || !m_subtype;
 }
 
 // The Learning Stone's award before Learning.
 int adventureExperience(const hero& h, const NewmapCell& cell)
 {
     return cell.type != TRAINING_GROUNDS || (h.TrainingGroundFlags & (1UL << cell.GetItemId())) ? 0 :
-        Rules::heroValue(h, Rules::Experience, 1000, 0, 10000000, cell.type, cell.objectIndex);
+        Rules::heroValue(h, Rules::Experience, 1000, 0, 10000000);
 }
 
 int discount(const hero* who)

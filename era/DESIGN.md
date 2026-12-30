@@ -94,6 +94,7 @@ cannot change anything.
 | --- | --- |
 | `Stepping` | A hero is about to take a step |
 | `Visiting`, `Visited` | A hero comes to an object, before and after the game's own visit |
+| `Crossing` | A hero is about to go through a gate, a monolith or a whirlpool |
 | `Taking` | A hero picks up an artifact, a pile or a campfire that nobody guards any more, or opens a chest |
 | `Looking` | *Asks* for the text of an object under the mouse or the right button |
 | `Weighing` | *Asks* what a visit is worth to a computer's hero |
@@ -115,7 +116,7 @@ cannot change anything.
 | `HeroServices`, `ServiceChosen` | The menu behind the experience icon, and a row of it chosen |
 | `Equipped` | A hero has put on an artifact or taken it off |
 | `TownCaptured` | A town is about to change hands |
-| `Constructed` | A town has paid for a building |
+| `Constructing`, `Constructed` | A town is about to pay for a building, and has paid for it |
 | `Enlisting`, `Enlisted` | The window of a dwelling opens, and what was hired there |
 | `TrainingOffered` | *Asks* what a creature can be trained into in a town |
 
@@ -123,7 +124,7 @@ cannot change anything.
 | --- | --- |
 | `HeroNumber` | Forty-two numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
-| `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins |
+| `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins, whether a gate is open |
 | `StackNumber` | Nineteen numbers of a stack, from its morale and luck to its resistance |
 | `SpellNumber` | Cost, damage, extent and duration of a spell, what it summons, and whether a hero can cast it now |
 | `TroopStats` | What a hero makes of a kind of creature |

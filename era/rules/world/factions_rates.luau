@@ -29,11 +29,6 @@ local function recruitment(q: G.Value): G.Term
     return add(gold - q.base)
 end
 
--- Apply the neutral roster before any multipliers on creature health.
-local function endurance(q: G.Value): G.Term
-    return add((if q.creature == "rustDragon" then 300 else 30) - q.base)
-end
-
 -- With the two Rampart grades, upgrading costs gold and returning to
 -- the first grade costs a crystal. Neither direction refunds resources.
 local function dragon(q: G.Value): G.Term
@@ -61,7 +56,7 @@ end
 
 return table.freeze({
     construction = formula(construction), production = formula(production),
-    recruitment = formula(recruitment), endurance = formula(endurance),
+    recruitment = formula(recruitment),
     dragon = formula(dragon), experience = formula(experience),
     monarchHealth = maturity(20), monarchPrice = maturity(25),
 })

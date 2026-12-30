@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local game = W.game
 local Policy = require("./roster_policy")
@@ -121,6 +122,16 @@ local function balance(_: E.Configuring, _r: E.ConfiguringResult)
     if not Policy.birds() then raise(unit.phoenix, {health = -50}) end
 end
 
+-- After a rule that toughens all creatures by a percentage, which counts what
+-- the game gives them.
+local function lizards(_: E.Configuring, _r: E.ConfiguringResult)
+    local lizard = game:creature(unit.lizardWarrior)
+    if not lizard then return end
+    lizard.attack = math.max(0, lizard.attack - 1)
+    lizard.defense = math.max(0, lizard.defense - 2)
+    lizard:setCost(resource.gold, lizard:cost(resource.gold) + 20)
+end
+
 local function doubleShot(_: E.Configuring, _r: E.ConfiguringResult)
     local lizard, magog = game:creature(unit.lizardWarrior), game:creature(unit.magog)
     local note = " " .. T.rebalanced_factions.doubleShot()
@@ -147,5 +158,6 @@ end
 
 return table.freeze({
     birds = birds, dragons = dragons, dragonTraits = dragonTraits, dragonExchange = dragonExchange,
-    balance = balance, doubleShot = doubleShot, mature = mature, exchanges = exchanges,
+    balance = balance, lizards = lizards, doubleShot = doubleShot, mature = mature, exchanges = exchanges,
+    fight = Combat.tactical({unit.lizardWarrior}),
 })

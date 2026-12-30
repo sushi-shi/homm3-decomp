@@ -20,7 +20,6 @@
 #include "era_strikes.h"
 #include "era_rounds.h"
 #include "era_rule_combat.h"
-#include "era_rule_sites.h"
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>

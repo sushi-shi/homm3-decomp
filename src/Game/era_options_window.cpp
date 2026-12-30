@@ -25,16 +25,11 @@ std::string ruleBookText(unsigned& count)
     if (!api)
         return "No rule profile is active.";
     std::string text;
-    bool training = false, bank = false;
-    for (unsigned k = 0; k < api->triggerCount; ++k) {
-        const Rules::Source source = api->triggers[k].source;
-        training |= source == Rules::Training;
-        bank |= source == Rules::Market || source == Rules::Project;
-    }
+    bool training = api->game->handles(api->session, onHeroServices) != 0;
+    for (unsigned k = 0; k < api->triggerCount; ++k)
+        training |= api->triggers[k].source == Rules::Training;
     if (training)
         text += "{Training}  Click the experience icon on a hero's sheet.\n";
-    if (bank)
-        text += "{Marketplace}  Click the gold income in a town with a Marketplace.\n";
     for (;;) {
         const char* header;
         const char* id = api->game->selected(api->session, count, &header);

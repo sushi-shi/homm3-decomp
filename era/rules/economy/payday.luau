@@ -43,14 +43,6 @@ local function study(q: G.Day): G.Step<nil, G.Close>?
     }}
 end
 
-local function practice(q: G.Day): G.Step<nil, G.World>?
-    local hero = q.hero
-    if not hero or q.day <= 1 or q.players < 2 or (q.levelLimit > 0 and hero.level >= q.levelLimit) then return nil end
-    local xp = math.min(2147483647 - hero.experience, 100 * (hero.skills.learning or 0))
-    if xp <= 0 then return nil end
-    return {effects = {{op = "advance", id = "experience", amount = xp}}}
-end
-
 local function dividend(q: G.Day): G.Step<nil, G.World>?
     if not q.hero or q.day < 8 or (q.day - 1) % 7 ~= 0 then return nil end
     local count = 0
@@ -69,27 +61,9 @@ local function administer(q: G.Day): G.Step<nil, G.World>?
     return {effects = {{op = "resource", id = "gold", delta = gold}}}
 end
 
--- Opt-in reserve sale. The same published tariff applies to human and computer treasuries.
-local function sell(q: G.Day): G.Step<nil,G.Close>?
-    local wood = math.max(0, (q.funds.wood or 0) - 30)
-    local gems = math.max(0, (q.funds.gems or 0) - 10)
-    if wood+gems == 0 then return nil end
-    local changes: {G.Close} = {{op="resource",id="gold",delta=wood*75 + gems*150}}
-    if wood > 0 then
-        local spent: G.Resource = {op="resource",id="wood",delta=-wood}
-        changes[#changes+1] = spent
-    end
-    if gems > 0 then
-        local spent: G.Resource = {op="resource",id="gems",delta=-gems}
-        changes[#changes+1] = spent
-    end
-    return {effects=changes}
-end
-local sale: G.Rule = {initial=nil,dusk=sell}
 local leadership: G.Rule = {initial = nil, dawn = grow}
 local scouts: G.Rule<boolean> = {initial = true, use = toggle, dawn = recruit}
 local learning: G.Rule = {initial = nil, dusk = study}
-local daily: G.Rule = {initial = nil, dawn = practice}
 local emblem: G.Rule = {initial = nil, dawn = dividend}
 local steward: G.Rule = {initial = nil, dawn = administer}
-return table.freeze({leadership = leadership, scouts = scouts, learning = learning, daily = daily, emblem = emblem, steward = steward, sale = sale})
+return table.freeze({leadership = leadership, scouts = scouts, learning = learning, emblem = emblem, steward = steward})

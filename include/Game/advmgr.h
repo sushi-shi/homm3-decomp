@@ -800,7 +800,7 @@ private:
     void do_event_watering_hole(class hero* current_hero, NewmapCell* cell,
                                 bool human_player);
     void do_event_whirlpool(class hero* current_hero, NewmapCell* cell,
-                            bool human_player);
+                            type_point point, bool human_player);
     void do_event_windmill(class hero* current_hero, NewmapCell* cell,
                            bool human_player);
     void do_event_witch_hut(class hero* current_hero, NewmapCell* cell,
@@ -986,9 +986,9 @@ private:
     void do_event_hero(class hero* current_hero, NewmapCell* cell,
                        type_point point, bool human_player);
     void do_event_lith_one_way(class hero* current_hero, NewmapCell* cell,
-                               bool human_player);
+                               type_point point, bool human_player);
     void do_event_lith_two_way(class hero* current_hero, NewmapCell* cell,
-                               bool human_player);
+                               type_point point, bool human_player);
 
 public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);

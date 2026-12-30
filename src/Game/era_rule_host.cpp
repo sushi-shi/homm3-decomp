@@ -105,19 +105,6 @@ bool Decision::prepare(const std::vector<Call>& calls, int low, int high)
     return true;
 }
 
-bool Decision::project(unsigned branch, const std::vector<Call>& calls, int low, int high, int& value) const
-{
-    if (!current() || !m_discard || calls.empty())
-        return false;
-    const Api* api = active();
-    const Batch batch = { &calls[0], calls.size(), low, high };
-    Error error = {0};
-    const int ok = api->project(api->session, &m_quote, branch, &batch, &value, &error);
-    if (error.text[0])
-        scriptFailed(error.text);
-    return ok != 0;
-}
-
 const Branch* Decision::accept(const std::vector<Call>& calls, int low, int high)
 {
     if (!current() || !m_discard || calls.empty())

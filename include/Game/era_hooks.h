@@ -64,6 +64,12 @@ bool visiting(const hero& who, const type_point& at, bool human);
 bool taking(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.
 void visited(const hero& who, const type_point& at, bool human);
+// Before a hero comes out at the other end of a gate, a monolith or a
+// whirlpool. False if a rule keeps the hero here, or he was lost or taken
+// elsewhere.
+bool crossing(const hero& who, const type_point& gate, const type_point& exit, bool human);
+// Whether a hero could go through one of these now, for the search for a way.
+bool passes(const NewmapCell& gate, const type_point& at, const hero& who);
 // Experience that the rules hear of with the next look at the levels.
 void gained(const hero& who, int amount);
 void learned(const hero& who);
@@ -219,6 +225,9 @@ int spellMovement(const hero& who, int spell, int points);
 void equipped(const hero& who, int artifact, int slot, bool on);
 // What a battle that begins now adds to the Power of a hero, 0 to 249.
 int battlePower(const hero* who);
+// A town is about to pay for a building. False if a rule has taken the town or
+// its order for today away.
+bool constructing(const town& site, int building);
 // A town has paid for a building, whoever ordered it.
 void constructed(const town& site, int building);
 int diplomacy(const hero& who);

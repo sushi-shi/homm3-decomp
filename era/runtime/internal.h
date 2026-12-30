@@ -78,10 +78,6 @@ struct Memory {
     using Counter = std::tuple<int, unsigned, unsigned>;
     std::map<Key, Text> records;
     std::map<Counter, uint64_t> draws;
-    // Calendar windows belong to the offer at this site, independently
-    // of who owns the script record or who happened to visit first.
-    using VisitKey = std::pair<int, unsigned>;
-    std::map<VisitKey, unsigned> visits;
     unsigned seed = 0;
     unsigned battle = 0, round = 0;
 };
@@ -105,23 +101,16 @@ struct Plan {
     unsigned total = 0;
 };
 
-struct ReceiptFormat {
-    Native::Pattern text;
-    Names fields;
-};
-
 struct Binding {
     Text name, file, member;
     Owner owner = Stateless;
     Shape shape;
     Text initial;
-    std::optional<ReceiptFormat> receipt;
     std::optional<Term> constant;
     std::set<Moment> methods;
 };
 
 struct Grant {
-    unsigned interval = 0;
     bool save = false, draw = false;
     std::set<Numeric> terms;
     std::set<std::tuple<Operation, Direction, int>> effects;
@@ -144,7 +133,6 @@ struct Session {
     Native::Book game;
     // The event VM caches module code. Each delivery starts with fresh exports.
     mutable std::shared_ptr<Evaluation> listeners;
-    std::vector<Encounter> encounters;
     std::map<Text, Text> programs;
     std::vector<Binding> bindings;
     std::vector<Trigger> triggers;
@@ -169,14 +157,14 @@ inline constexpr const char* attributes[] = {
 static_assert(std::size(attributes) == Metrics);
 
 inline constexpr const char* methods[] = {
-    "value", "use", "dawn", "dusk", "deploy", "round", "hit", "acted", "result", "gain"
+    "value", "use", "dawn", "dusk", "deploy", "round", "hit", "acted", "gain"
 };
 inline constexpr const char* terms[] = {"add", "baseRate", "scale", "floor", "cap"};
 inline constexpr const char* operations[] = {
-    "resource", "pool", "recruit", "item", "advance", "apply", "fight", "summon", "recover", "act"
+    "resource", "pool", "recruit", "advance", "apply", "summon", "recover", "act"
 };
 inline constexpr const char* references[] = {
-    "Resource", "Pool", "Creature", "Item", "Track", "Condition", "Encounter", "Creature", "", "Ability"
+    "Resource", "Pool", "Creature", "Track", "Condition", "Creature", "", "Ability"
 };
 
 template<size_t N>

@@ -24,6 +24,7 @@
 #include "era_world_api.h"
 #include "era_world_impl.h"
 #include "era_store.h"
+#include "era_visits.h"
 #include "misc.h"
 #include "bridge.h"
 #include "state.h"
@@ -236,6 +237,11 @@ bool joinsFree(const NewmapCell& band, const type_point& at, const hero* who)
     return !who || band.type != MONSTER || numberOf(at, ObjectNumberJoins, band.objectIndex, 1, 1, who) != 0;
 }
 
+bool passes(const NewmapCell& gate, const type_point& at, const hero& who)
+{
+    return numberOf(at, ObjectNumberPasses, gate.objectIndex, 1, 1, &who) != 0;
+}
+
 void weekStarted()
 {
     WeekStarted e;
@@ -329,10 +335,23 @@ void visited(const hero& who, const type_point& at, bool human)
 {
     if (!handles(onVisited) || !inPlay(who))
         return;
-    Visited e = { who.id, square(at), human };
+    Visited e = { who.id, square(at), human, bandEnd(at) };
     VisitedResult r;
     emit(e, r);
     World::settle();
+}
+
+bool crossing(const hero& who, const type_point& gate, const type_point& exit, bool human)
+{
+    if (!handles(onCrossing) || !inPlay(who) || !gate.is_valid() || !exit.is_valid())
+        return true;
+    const int player = who.playerOwner;
+    const type_point here = who.get_location();
+    Crossing e = { who.id, square(gate), square(exit), human };
+    CrossingResult r = {0};
+    const bool refused = emit(e, r) && r.refused;
+    World::settle();
+    return !refused && who.playerOwner == player && who.get_location() == here;
 }
 
 int victoryExperience(const hero& who, const hero* foe, bool attacker, bool worked, int base)
@@ -838,6 +857,18 @@ void equipped(const hero& who, int artifact, int slot, bool on)
 }
 
 int battlePower(const hero* who) { return who ? min(249, max(0, heroNumber(HeroNumberBattlePower, who, 0))) : 0; }
+
+bool constructing(const town& site, int building)
+{
+    if (!handles(onConstructing) || unsigned(site.playerOwner) >= kNumPlayers)
+        return true;
+    const int player = site.playerOwner;
+    Constructing e = { site.id, building };
+    ConstructingResult r;
+    emit(e, r);
+    World::settle();
+    return site.playerOwner == player && !site.builtThisTurn;
+}
 
 void constructed(const town& site, int building)
 {

@@ -7,7 +7,7 @@ functions beside it do the work. Choose the simplest way.
 | --- | --- |
 | A number, a starting resource, a table of the game | [A definition or constant](#start-with-one-number) |
 | Anything that happens in the game | [A handler](#write-a-handler) |
-| A priced offer with private accounts, or a term that others combine with | [A plan](PLANS.md) |
+| A number of one feature that others can adjust | [A term](PLANS.md#adjust-an-ability) |
 | Hero paths or commander training | [A progression system](#replace-a-progression-system) |
 
 For editor completion run `python3 era/pack.py --sdk --add my_mod` from
@@ -84,7 +84,7 @@ the file and the exported function. The files a handler needs:
 | `../api/catalog` | Names for numbers: `C.creature.pikeman`, `C.item.collarOfConjuring`, `C.object.mine` |
 | `../api/state` | Numbers that are saved with the game |
 | `../api/text` | A typed function for every message of a feature |
-| `../api/game` | `G.roll`, `G.measure`, `G.enabled`, `G.keep` and the types for [plans](PLANS.md) |
+| `../api/game` | `G.roll`, `G.measure`, `G.enabled`, `G.keep` and the types for [terms](PLANS.md) |
 
 * **Read** from the event `e` and from handles: `town.owner`,
   `hero:skill(C.skill.wisdom)`. A type with a `?` can be nothing, so check
@@ -495,7 +495,6 @@ my_mod/
   unique feature ID. Supply a description and its `definitions`, `bindings`,
   `events`, `attributes` or `setting`. `group` defaults to the filename, `media` can be
   `"wog"`, and `exclusive` names a role only one enabled feature may fill.
-  `encounters` names formations such as `{"watch":{"pikeman":12}}`.
 * Use `definitions` for starting resources, engine rules, skill rates,
   ordinary or Hill Fort upgrades and creature traits. `rules` turns
   switches of the engine and sets its limits, such as
@@ -544,9 +543,9 @@ my_mod/
   characters total. Two add-ons can each have `battle/helpers.luau`.
   Use `require("./helpers")` in that folder or `require("../battle/helpers")`
   in another folder of the same add-on. The runtime keeps these imports
-  private. Feature and encounter IDs are shared across the pack.
+  private. Feature IDs are shared across the pack.
   A file may share a name with its feature. Local
-  names for choices, encounter IDs and state fields can use camel case
+  names for choices and state fields can use camel case
   up to 32 characters. Treat a rename as a new pack.
 * `--add DIR` extends the base pack. Repeat it for more directories.
   `--source DIR` chooses a different base. An optional `profiles.json`

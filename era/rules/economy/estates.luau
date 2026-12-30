@@ -1,109 +1,169 @@
 --!strict
+-- The two ways to earn from Estates beside the gold of the game itself.
+local C = require("../api/catalog")
+local E = require("../api/events")
 local G = require("../api/game")
-local Id = require("../api/ids")
+local State = require("../api/state")
+local W = require("../api/world")
+local words = require("../api/text").estate_income
+
+local R, estates = C.resource, C.skill.estates
 
 -- Each rank adds a permanent line of produce to the same estate. A weekly
--- harvest varies the size of the delivery, never its owner or its goods.
-local materials: {Id.Resource} = {"wood", "mercury", "ore", "sulfur", "crystal", "gems"}
-local function goods(id: Id.Resource, amount: number): G.Resource
-    return {op = "resource", id = id, delta = amount}
-end
+-- harvest varies the size of the delivery, never its owner or its goods. The
+-- first line is drawn once and counts from 1.
+local materials = {R.wood, R.mercury, R.ore, R.sulfur, R.crystal, R.gems}
+local field = State.hero("town_estates.field")
 
-type Parcel = G.Step<number, G.World>
-local function harvest(h: G.Party, start: number, rank: number, measure: number): Parcel
-    local effects: {G.World} = {goods("gold", h.level * rank * 5)}
-    for i = 1, rank do
-        local id = materials[(start + i - 2) % #materials + 1]
-        local bulk = if id == "wood" or id == "ore" then 2 else 1
-        effects[#effects+1] = goods(id, bulk * measure)
+local function harvest(hero: W.Hero, owner: W.Player, rank: number)
+    local first, last = field:get(hero), field:get(hero)
+    if first == 0 then first, last = 1, #materials end
+    -- One die for the field and for the size of the delivery.
+    local throw = G.roll(1, 2 * (last - first + 1)) - 1
+    local start, measure = first + throw // 2, 1 + throw % 2
+    for i = 0, rank - 1 do
+        local id = materials[(start + i - 1) % #materials + 1]
+        owner:give(id, measure * (if id == R.wood or id == R.ore then 2 else 1))
     end
-    return {save = start, effects = effects}
+    field:set(hero, start)
 end
 
-local function steward(q: G.Day, start: number): G.Plan<number, G.World>?
-    local h = q.hero
-    if not h or q.day <= 1 then return nil end
-    local rank = math.min(3, h.skills.estates or 0)
-    if rank == 0 then return nil end
-    if (q.day - 1) % 7 ~= 0 then
-        local daily: Parcel = {effects = {goods("gold", h.level * rank * 5)}}
-        return daily
+local function land(e: E.TurnStarted, _: E.TurnStartedResult)
+    local owner, day = e.player, W.game.day
+    if not owner or day <= 1 then return end
+    for _, hero in ipairs(owner.allHeroes) do
+        local rank = math.min(3, hero:skill(estates))
+        if rank == 0 then continue end
+        owner:give(R.gold, hero.level * rank * 5)
+        if W.game.weekday == 1 then harvest(hero, owner, rank) end
     end
-    local draw: {G.Weighted<Parcel>} = {}
-    local first = if start == 0 then 1 else start
-    local last = if start == 0 then #materials else start
-    for i = first, last do
-        for n = 1, 2 do
-            draw[#draw + 1] = {weight = 1, value = harvest(h, i, rank, n)}
-        end
-    end
-    return {draw = draw}
 end
 
-type Choice = "rotate" | "timber" | "mercury" | "sulfur" | "crystal" | "gems" | "gold"
-type Holding = "new" | Choice | {read first: Choice}
-local rotation: {Choice} = {"timber", "mercury", "sulfur", "crystal", "gems", "gold", "rotate"}
-local function settle(q: G.Use<Choice>, prior: Holding): G.Step<Holding, G.World>?
-    local h = q.hero
-    if not h or (h.skills.estates or 0) < 3 or (h.level < 10 and h.specialty ~= "estates") then return nil end
-    if q.choice == prior or (q.choice == "rotate" and (prior == "new" or h.level < 10)) then return nil end
-    return {save = q.choice}
+-- What an estate can grow. Timber brings wood and ore, and the rotation goes
+-- through all of them in a week, with Mithril in its own place.
+local timber, gold, rotate = 1, 6, 7
+local produce = {R.wood, R.mercury, R.sulfur, R.crystal, R.gems, R.gold, -1}
+-- 0 for a new estate. A junior's single estate is drawn, and only a specialist
+-- keeps it after level ten. Everything else is an order.
+local crop = State.hero("estate_income.crop")
+local drawn = State.hero("estate_income.drawn")
+
+local function specialist(hero: W.Hero): boolean
+    return hero.specialty == C.specialty.skill and hero.specialtySubject == estates
 end
 
-local function ship(estate: Holding, cargo: Choice | "mithril", gold: number): G.Step<Holding, G.World>
-    local effects: {G.World} = {}
-    if cargo == "timber" then
-        effects[1] = goods("wood", 1)
-        effects[2] = goods("ore", 1)
-    elseif cargo == "gold" or cargo == "rotate" then
-        gold += 350
+local function ship(owner: W.Player, kind: number, coins: number)
+    if kind == timber then
+        owner:give(R.wood, 1)
+        owner:give(R.ore, 1)
+    elseif kind == gold or kind == rotate then
+        coins += 350
     else
-        effects[1] = goods(cargo, 1)
+        owner:give(produce[kind], 1)
     end
-    if gold > 0 then effects[#effects+1] = goods("gold", gold) end
-    return {save = estate, effects = effects}
+    if coins > 0 then owner:give(R.gold, coins) end
 end
 
-local function produce(q: G.Day, prior: Holding): G.Plan<Holding, G.World>?
-    local h = q.hero
-    if not h or q.day <= 1 then return nil end
-    local rank = math.min(3, h.skills.estates or 0)
-    if rank == 0 then return nil end
-    local specialist = h.specialty == "estates"
-    local gold = math.min(if specialist then 5000 else 2000, h.experience // (1000 * 2 ^ (3 - rank)))
-    if h.town and h.town.garrison then
-        if gold == 0 then return nil end
-        local wages: G.Step<Holding, G.World> = {effects = {goods("gold", gold)}}
-        return wages
-    end
-    -- A junior holds a single estate until level ten. A specialist can
-    -- retain it permanently. Experts can select their own delivery.
-    if type(prior) == "table" and (specialist or h.level < 10) then
-        return ship(prior, prior.first, gold)
-    end
-    if prior == "new" and h.level < 10 then
-        local draw: {G.Weighted<G.Step<Holding, G.World>>} = {}
-        for i = 1, 6 do
-            local kind = rotation[i]
-            draw[i] = {weight = 1, value = ship({first = kind}, kind, gold)}
+local function deliver(hero: W.Hero, owner: W.Player, rank: number)
+    local game = W.game
+    local expert, mithril = specialist(hero), game.rules.mithril
+    local coins = math.min(if expert then 5000 else 2000, hero.experience // (1000 * 2 ^ (3 - rank)))
+    -- Whoever sits inside a town only sends the gold.
+    for _, town in ipairs(owner.towns) do
+        if town.garrison == hero then
+            if coins > 0 then owner:give(R.gold, coins) end
+            return
         end
-        return {draw = draw}
     end
-    if type(prior) == "string" and prior ~= "new" and prior ~= "rotate" then
-        return ship(prior, prior, gold)
+    local kind, single = crop:get(hero), drawn:on(hero)
+    if single and (expert or hero.level < 10) then
+        ship(owner, kind, coins)
+        return
     end
-    local estate: Choice = "rotate"
-    local today = rotation[(q.day - 1) % 7 + 1]
-    if today == "rotate" and q.funds.mithril ~= nil then return ship(estate, "mithril", gold) end
-    if rank == 3 and q.funds.mithril ~= nil then
-        return {draw = {
-            {weight = 1, value = ship(estate, "mithril", gold)},
-            {weight = 9, value = ship(estate, today, gold)},
-        }}
+    if kind == 0 and hero.level < 10 then
+        local lot = G.roll(1, 6)
+        crop:set(hero, lot)
+        drawn:mark(hero, true)
+        ship(owner, lot, coins)
+        return
     end
-    return ship(estate, today, gold)
+    if not single and kind ~= 0 and kind ~= rotate then
+        ship(owner, kind, coins)
+        return
+    end
+    crop:set(hero, rotate)
+    drawn:mark(hero, false)
+    local today = (game.day - 1) % 7 + 1
+    if mithril and (today == rotate or (rank == 3 and G.roll(1, 10) == 1)) then
+        owner:give(R.mithril, 1)
+        if coins > 0 then owner:give(R.gold, coins) end
+    else
+        ship(owner, today, coins)
+    end
 end
 
-local land: G.Rule<number> = {initial = 0, dawn = steward}
-local income: G.Rule<Holding, Choice> = {initial = "new", dawn = produce, use = settle}
-return table.freeze({land = land, income = income})
+local function income(e: E.TurnStarted, _: E.TurnStartedResult)
+    local owner = e.player
+    if not owner or W.game.day <= 1 then return end
+    for _, hero in ipairs(owner.allHeroes) do
+        local rank = math.min(3, hero:skill(estates))
+        if rank > 0 then deliver(hero, owner, rank) end
+    end
+end
+
+type Order = {read kind: number, read label: () -> string}
+-- The list of an expert, in the order of the English names.
+local orders: {Order} = {
+    {kind = 4, label = words.crystal}, {kind = 5, label = words.gems}, {kind = gold, label = words.gold},
+    {kind = 2, label = words.mercury}, {kind = rotate, label = words.rotate}, {kind = 3, label = words.sulfur},
+    {kind = timber, label = words.timber},
+}
+
+local function choices(hero: W.Hero): {Order}
+    local found: {Order} = {}
+    if hero:skill(estates) < 3 or (hero.level < 10 and not specialist(hero)) then return found end
+    local kind = if drawn:on(hero) then -1 else crop:get(hero)
+    for _, order in ipairs(orders) do
+        if order.kind == kind or (order.kind == rotate and (kind == 0 or hero.level < 10)) then continue end
+        table.insert(found, order)
+    end
+    return found
+end
+
+-- Whether there was a list to show.
+local function command(hero: W.Hero): boolean
+    local found, rows: {string} = choices(hero), {}
+    if #found == 0 then return false end
+    for i, order in ipairs(found) do rows[i] = order.label() end
+    local title = words.heading({hero = hero.name})
+    if not drawn:on(hero) then
+        for _, order in ipairs(orders) do
+            if order.kind == crop:get(hero) then title ..= "\n" .. order.label() end
+        end
+    end
+    local choice = W.ui:pick(title, rows)
+    if choice then
+        crop:set(hero, found[choice].kind)
+        drawn:mark(hero, false)
+    end
+    return true
+end
+
+local function announce(e: E.HeroServices, r: E.HeroServicesResult)
+    if #choices(assert(e.hero)) > 0 then r.title = words.service() end
+end
+
+local function serve(e: E.ServiceChosen, _: E.ServiceChosenResult)
+    command(assert(e.hero))
+end
+
+-- A click on the picture of the skill opens the same list.
+local function click(e: E.Clicked, r: E.ClickedResult)
+    local hero, current = e.hero, W.game.current
+    local owner = if hero then hero.owner else nil
+    if not hero or not owner or not current or owner.color ~= current.color or not owner.present
+        or W.ui.held >= 0 then return end
+    r.handled = command(hero)
+end
+
+return table.freeze({land = land, income = income, announce = announce, serve = serve, click = click})

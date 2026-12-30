@@ -42,8 +42,6 @@ bool recordName(const Text& kind, std::string_view name)
         return pathPart(name) && name != "contracts";
     if (kind != "lib")
         return false;
-    if (name == "_encounters")
-        return true;
     if (name.substr(0, 8) == "_shared_")
         return name.size() <= 64 && pathPart(name.substr(8)) && name.substr(8) != "contracts";
     // Scripts live at add-on/area/file. Nothing here is resolved on disk.
@@ -140,43 +138,13 @@ unsigned pick(const Session& s, const Call& call, const Plan& plan, Memory& futu
     fail("invalid distribution");
 }
 
-// No formatter code runs in the game or in the mod. A disclosed leaf
-// belongs to this order's principal and comes from the same checked value
-// that acceptance will store. Omit empty numeric lines of an account.
-void statement(Text& out, const Binding& rule, const Text& saved)
-{
-    const Node next = rule.shape.decode(saved);
-    auto line = [&](const Text& key, const Node& record) {
-        if (record.type != Node::Table)
-            return;
-        Names values;
-        for (const auto& field : rule.receipt->fields) {
-            const auto& n = record.at(field);
-            values.push_back(n.type == Node::String ? n.text : std::to_string(n.number));
-        }
-        out += "\n";
-        if (!key.empty())
-            out += key + "  ";
-        out += rule.receipt->text.render(values);
-        require(out.size() <= 512, "receipt exceeds the display limit");
-    };
-    if (rule.shape.type == Shape::Map) {
-        for (const auto& [key, record] : next.fields)
-            line(key, record);
-    } else {
-        line("", next);
-    }
-}
-
 struct Draft {
     Session* owner;
     uint64_t revision;
     int low, high;
     std::vector<Call> calls;
     std::vector<Plan> plans;
-    std::map<Memory::VisitKey, unsigned> visits;
     std::vector<std::vector<Effect>> effects;
-    std::vector<Text> receipts;
     std::vector<Branch> branches;
     bool accepted = false;
     bool writes = false;
@@ -201,19 +169,6 @@ struct Draft {
                 require(t.source == first.source && t.stat == first.stat && call.view.base == base, "mixed quantities");
             require(seen.emplace(call.trigger, call.owner, call.subject).second, "duplicate occurrence");
             try {
-                const unsigned interval = s.grants[call.trigger].interval;
-                if (interval) {
-                    checkOwner(Site, call.subject);
-                    const int day = call.view.day.day;
-                    require(day > 0 && day <= 32767, "invalid visit day");
-                    const unsigned period = 1 + (day - 1) / interval;
-                    const Memory::VisitKey key{call.trigger, call.subject};
-                    auto prior = s.memory.visits.find(key);
-                    if (prior != s.memory.visits.end() && prior->second >= period)
-                        return false;
-                    require(visits.emplace(key, period).second, "repeated site offer");
-                    writes = true;
-                }
                 auto p = s.evaluate(call, int(plans.size()), s.memory);
                 if (p.options.empty())
                     return false;
@@ -231,14 +186,10 @@ struct Draft {
         }
 
         effects.resize(size);
-        receipts.resize(size);
         branches.reserve(size);
         // A combat snapshot borrows the map's record budget. Its own
         // tickets disappear at settlement, restoring the map streams.
-        size_t used = 32 + s.memory.draws.size() * 20 + s.memory.visits.size() * 12;
-        for (const auto& entry : visits)
-            if (!s.memory.visits.count(entry.first))
-                used += 12;
+        size_t used = 32 + s.memory.draws.size() * 20;
         if (s.beforeBattle)
             used += s.beforeBattle->draws.size() * 20;
         if (writes)
@@ -264,8 +215,6 @@ struct Draft {
                     if (p.options.size() > 1 && !s.memory.draws.count({b, c.owner, c.subject}))
                         bytes += 20;
                     if (option.save) {
-                        if (phase == Use && s.bindings[b].receipt)
-                            statement(receipts[index], s.bindings[b], *option.save);
                         auto prior = s.memory.records.find({b, c.owner});
                         if (prior != s.memory.records.end())
                             bytes -= 12 + prior->second.size();
@@ -274,12 +223,9 @@ struct Draft {
                     }
                 }
             }
-            if (phase == Use && calls.size() > 1)
-                require(std::none_of(requests.begin(), requests.end(), [](const Effect& e) { return e.op == Fight; }),
-                        "a challenge must be a separate decision");
             require(bytes <= MaxSave, "rule save would exceed capacity");
             const int value = phase == Value ? resolve(base, low, high, contributions) : 0;
-            branches.push_back({value, probability, unsigned(requests.size()), requests.data(), receipts[index].c_str()});
+            branches.push_back({value, probability, unsigned(requests.size()), requests.data()});
         }
         return true;
     }
@@ -309,8 +255,6 @@ struct Draft {
         int result = 0, stride = 1;
         if (writes) {
             Memory future = session.memory;
-            for (const auto& [key, period] : visits)
-                future.visits[key] = period;
             for (size_t i = 0; i < calls.size(); ++i) {
                 const auto& call = calls[i];
                 const auto& plan = plans[i];
@@ -340,41 +284,6 @@ int __cdecl prepare(void* handle, const Batch* batch, Quote* quote, Error* error
         quote->count = unsigned(draft->branches.size());
         quote->branches = draft->branches.data();
         quote->token = draft.release();
-        return 1;
-    });
-}
-
-int __cdecl project(void* handle, const Quote* quote, unsigned branch, const Batch* batch, int* value, Error* error)
-{
-    return protect(error, 0, [&] {
-        require(handle && quote && quote->token && batch && batch->count && batch->count <= MaxCalls &&
-                batch->calls && value, "invalid projection");
-        const auto& draft = *static_cast<const Draft*>(quote->token);
-        const auto& s = *static_cast<const Session*>(handle);
-        if (draft.owner != &s || draft.accepted || draft.revision != s.revision || branch >= draft.branches.size())
-            return 0;
-        Memory future = s.memory;
-        for (size_t i = 0; i < draft.calls.size(); ++i) {
-            unsigned size = unsigned(draft.plans[i].options.size());
-            draft.apply(future, i, branch % size);
-            branch /= size;
-        }
-        const int base = batch->calls[0].view.base;
-        const Trigger& first = s.triggers.at(batch->calls[0].trigger);
-        std::set<std::tuple<int, unsigned, unsigned>> seen;
-        std::vector<Term> contributions;
-        for (unsigned j = 0; j < batch->count; ++j) {
-            const Call& c = batch->calls[j];
-            const Trigger& t = s.triggers.at(c.trigger);
-            require(t.moment == Value && t.source == first.source && t.stat == first.stat &&
-                    c.view.base == base, "mixed dependent quantities");
-            require(seen.emplace(c.trigger, c.owner, c.subject).second, "duplicate dependent quantity");
-            const Plan plan = s.evaluate(c, j, future);
-            require(plan.options.size() == 1, "dependent quantity must be definite");
-            if (plan.options.front().term)
-                contributions.push_back(*plan.options.front().term);
-        }
-        *value = resolve(base, batch->minimum, batch->maximum, contributions);
         return 1;
     });
 }
@@ -442,14 +351,6 @@ void erase(Session& s, Owner scope, std::optional<unsigned> id)
     auto matches = [&](int binding, unsigned owner) {
         return s.bindings[binding].owner == scope && (!id || owner == *id);
     };
-    if (scope == Site) {
-        auto& visits = s.memory.visits;
-        for (auto it = visits.begin(); it != visits.end();)
-            if (!id || it->first.second == *id)
-                it = visits.erase(it);
-            else
-                ++it;
-    }
     auto& records = s.memory.records;
     for (auto it = records.begin(); it != records.end();)
         if (matches(it->first.binding, it->first.owner))
@@ -525,24 +426,20 @@ int __cdecl describe(void* handle, unsigned index, unsigned id, char* display, u
     return protect(&error, 0, [&] {
         const auto& s = *static_cast<Session*>(handle);
         const auto& t = s.triggers.at(index);
-        if (!s.live || t.moment != Use || (t.owner != Hero && t.owner != Player))
+        if (!s.live || t.source != Training || t.owner != Hero)
             return 0;
         checkOwner(t.owner, id);
         const auto& rule = s.bindings[t.binding];
         auto saved = s.memory.records.find({t.binding, id});
         const auto& bytes = saved == s.memory.records.end() ? rule.initial : saved->second;
         Text message;
-        if (rule.receipt)
-            statement(message, rule, bytes);
-        else if (t.source == Training) {
-            const auto value = rule.shape.decode(bytes);
-            if (value.type == Node::String) {
-                for (int i = 0; i < t.choiceCount; ++i)
-                    if (value.text == t.choices[i])
-                        message = t.labels[i];
-            } else if (value.type == Node::Boolean)
-                message = value.number ? "Enabled" : "Disabled";
-        }
+        const auto value = rule.shape.decode(bytes);
+        if (value.type == Node::String) {
+            for (int i = 0; i < t.choiceCount; ++i)
+                if (value.text == t.choices[i])
+                    message = t.labels[i];
+        } else if (value.type == Node::Boolean)
+            message = value.number ? "Enabled" : "Disabled";
         if (message.empty() || message.size() >= capacity)
             return 0;
         std::memcpy(display, message.c_str(), message.size() + 1);
@@ -570,8 +467,8 @@ int __cdecl measure(void* handle, const char* feature, Metric stat, int base, in
 
 Api Session::api()
 {
-    return {this, close, setting, unsigned(triggers.size()), triggers.data(), unsigned(encounters.size()), encounters.data(),
-            prepare, project, accept, discard, start, save, load, battle, expire, describe, Native::interface(), measure};
+    return {this, close, setting, unsigned(triggers.size()), triggers.data(),
+            prepare, accept, discard, start, save, load, battle, expire, describe, Native::interface(), measure};
 }
 
 ERA_API int __cdecl EraOpenRulesV2(unsigned version, unsigned size, const char* path,

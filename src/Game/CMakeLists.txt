@@ -20,9 +20,6 @@ set(era_sources
   era_rule_world.cpp
   era_rule_roster.cpp
   era_rule_progress.cpp
-  era_rule_market.cpp
-  era_rule_travel.cpp
-  era_rule_sites.cpp
   era_rule_battle.cpp
   era_rule_hits.cpp
   era_rule_field.cpp

@@ -398,7 +398,8 @@ get("Player", "tavern", List(Ref("Hero")), "The heroes in the taverns of this pl
 query("Player", "worth", [("resource", INT)], INT,
       "What 10000 of a resource are worth to the computer, in its own measure.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
-query("Player", "spare", [("id", INT)], INT, "What is left of a resource after the wages that rules collect next morning.")
+query("Player", "income", [("resource", INT)], INT,
+      "What towns, mines, heroes and artifacts bring of a resource on an ordinary day.")
 query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
 command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
         "Hide the land around a square from every other team.")
@@ -473,6 +474,12 @@ query("Town", "explain", [("building", INT)], TEXT, "What a right click on a bui
 query("Town", "allowed", [("building", INT)], BOOL, "Whether the map lets the town have a building.")
 query("Town", "possible", [("building", INT)], BOOL,
       "Whether the town can build it some day: the map allows it and all that it requires.")
+query("Town", "ready", [("building", INT)], BOOL,
+      "Whether the town could build it today if its owner had the price.")
+query("Town", "price", [("building", INT), ("resource", INT)], INT, "What a building costs in one resource.")
+command("Town", "buy", [("building", INT)],
+        "The owner on the move pays for a building, as in the hall. Refused if the town is not ready for it or the owner "
+        "lacks the price.")
 command("Town", "become", [("faction", INT)],
         "Turn it into a town of another faction. It keeps what the new builders know, its bans and its troops, and "
         "draws the spells of its guild anew. A town screen that is open shows the change the next time.")

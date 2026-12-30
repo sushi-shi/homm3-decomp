@@ -7,25 +7,23 @@
       "offer": "{count:int} {units}   +{wages:int} gold/day",
       "keepTroops": "A hero must keep at least one stack.",
       "noGroup": "Town workforce   {wages:int} gold/day\nNo eligible group. Heroes need troops and banners must be removed first.",
-      "confirm": "Town workforce   {wages:int} gold/day\nPermanently retire the selected troops here?"
+      "confirm": "Town workforce   {wages:int} gold/day\nPermanently retire the selected troops here?",
+      "retire": "Retire troops",
+      "pensions": "{{Training}}  {hero}\nDaily wages {wages:int} gold",
+      "retirement": "Retire {count:int} {troops}",
+      "confirmPension": "{{Training}}  {hero}\nDaily wages {wages:int} gold\n\nRetire {count:int} {troops}\nDaily wages {raised:int} gold\n\nContinue?"
     },
     "events": {
       "ScreenOpened": {"rule": "town_labor.button", "when": {"screen": "town"}},
       "Clicked": {"rule": "town_labor.press", "when": {"screen": "town", "button": "Labor", "right": false}},
       "KeyPressed": {"rule": "town_labor.shortcut", "when": {"screen": "town", "key": 25, "shift": true, "ctrl": false, "alt": false}},
-      "TownNumber": {"rule": "town_labor.number", "priority": 300}
+      "TownNumber": {"rule": "town_labor.number", "priority": 300},
+      "HeroServices": "workers.announce",
+      "ServiceChosen": "workers.retire",
+      "TurnStarted": {"rule": "workers.payday", "priority": 14040}
     },
     "attributes": ["reward", "growth"],
     "bindings": [
-      {
-        "rule": "workers", "owner": "player",
-        "state": {"record": {"wages": {"int": [0, 1000000]}}},
-        "receipt": "Daily wages {wages:int} gold",
-        "at": [
-          {"on": "training", "label": "Retire", "troops": "all", "allow": {"save": true}},
-          {"on": "income", "allow": {"resource": ["gold"]}}
-        ]
-      },
       {"rule": "calendar_rates.wage", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
       {"rule": "calendar_rates.surplus", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
     ]

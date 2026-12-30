@@ -46,7 +46,6 @@ public:
     ~Decision();
     bool current() const;
     bool prepare(const std::vector<Call>& calls, int low = 0, int high = 0);
-    bool project(unsigned branch, const std::vector<Call>& calls, int low, int high, int& value) const;
     const Branch* accept(const std::vector<Call>& calls, int low = 0, int high = 0);
     unsigned count() const { return m_quote.count; }
     const Branch& branch(unsigned i) const { return m_quote.branches[i]; }

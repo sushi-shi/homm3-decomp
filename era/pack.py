@@ -152,13 +152,9 @@ def declarations(modules, catalog):
                 choices.update(at.get("choices", {}))
             require(all(ID.fullmatch(c) for c in choices), f"{name} invalid choice")
             selected = union(sorted(choices)) if choices else "nil"
-            if any("troops" in at for at in rule["at"]):
-                require(not choices, f"{name} cannot mix party and named choices")
-                selected = "Id.Creature"
             # A single use method can serve both menus and plain commands.
             # Other stages, such as mastery, never call that method.
-            if selected != "nil" and any(at.get("on") == "journey" or
-                                         ("label" in at and "troops" not in at) for at in rule["at"]):
+            if selected != "nil" and any("label" in at for at in rule["at"]):
                 selected += " | nil"
             needs_ids |= "Id." in state or "Id." in selected
             needs_rules = True
@@ -202,7 +198,7 @@ def attach(features, areas, sources):
 
 
 def collect(roots, *, development=False, packages=None):
-    programs, modules, encounters = {}, {}, {}
+    programs, modules = {}, {}
     for root in roots:
         require(root.is_dir() and not root.is_symlink(), f"expected content directory {root}")
         editor = root.resolve() == DEVELOPMENT
@@ -229,7 +225,7 @@ def collect(roots, *, development=False, packages=None):
             for key, content in group.items():
                 require(FILE.fullmatch(key) and key not in modules and key != "contracts", f"invalid or duplicate feature {key}")
                 require(type(content) is dict and "description" in content
-                        and content.keys() <= {"description", "bindings", "exclusive", "encounters", "media", "group",
+                        and content.keys() <= {"description", "bindings", "exclusive", "media", "group",
                                               "definitions", "messages", "events", "attributes", "setting",
                                               "shared", "tool"}, f"{key} feature fields")
                 require(key.startswith("development_") == editor, "reserved editor feature " + key)
@@ -253,9 +249,6 @@ def collect(roots, *, development=False, packages=None):
                 if "bindings" in content:
                     require(type(content["bindings"]) is list and content["bindings"], f"{key} empty bindings")
                 content.setdefault("bindings", [])
-                for name, battle in content.pop("encounters", {}).items():
-                    require(ID.fullmatch(name) and name not in encounters, f"{key} duplicate or invalid encounter {name}")
-                    encounters[name] = battle
                 content.setdefault("group", path.stem.replace("_", " ").capitalize())
                 messages.compile_feature(key, content)
                 modules[key] = content
@@ -292,8 +285,8 @@ def collect(roots, *, development=False, packages=None):
             programs.update({f"{scope}/{path}": src for path, src in sources.items()})
             if packages is not None:
                 packages[scope] = features
-    require(0 < len(modules) <= 512 and len(modules) + len(programs) + len(LIBRARIES) + 1 <= 1024, "pack feature limit")
-    return dict(sorted(programs.items())), dict(sorted(modules.items())), dict(sorted(encounters.items()))
+    require(0 < len(modules) <= 512 and len(modules) + len(programs) + len(LIBRARIES) <= 1024, "pack feature limit")
+    return dict(sorted(programs.items())), dict(sorted(modules.items()))
 
 
 def presets(base, modules):
@@ -334,7 +327,7 @@ def profile_text(names):
             + "".join(f"# {name}\n" for name in names)).encode()
 
 
-def bundle(programs, modules, encounters, profiles):
+def bundle(programs, modules, profiles):
     header = schema.generate()["era_schema.h"]
     version = int(re.search(r"schemaId = 0x([0-9a-f]+)", header)[1], 16)
     pack = bytearray(f"ERA-LUAU-2 {version}\n".encode())
@@ -345,7 +338,6 @@ def bundle(programs, modules, encounters, profiles):
         pack.extend(src)
         require(len(pack) <= 24 * MAX_SOURCE, "pack exceeds 24 MiB")
 
-    append("lib", "_encounters", ("--!strict\nreturn " + literal(encounters) + "\n").encode())
     for name, src in programs.items():
         append("lib", name, src)
     for name, mod in modules.items():
@@ -358,9 +350,8 @@ def bundle(programs, modules, encounters, profiles):
     return bytes(pack)
 
 
-def sdk_sources(modules, encounters):
+def sdk_sources(modules):
     catalog = data(ROOT / "catalog.json")
-    catalog["Encounter"] = list(encounters)
     files = {
         "game": read(ROOT / "api/game.luau"),
         "ids": types(catalog),
@@ -388,10 +379,10 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         require(base == ROOT and not sdk, "editor tools require the engine source and a separate pack")
         roots.append(DEVELOPMENT)
     packages = {}
-    programs, modules, encounters = collect(roots, development=development, packages=packages)
+    programs, modules = collect(roots, development=development, packages=packages)
     selectable = {name: m for name, m in modules.items() if "with" not in m}
     profiles = presets(base, selectable)
-    catalog, generated = sdk_sources(modules, encounters)
+    catalog, generated = sdk_sources(modules)
     for scope, features in packages.items():
         folder = staged / scope
         (folder / "api").mkdir(parents=True)
@@ -406,7 +397,7 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         compiler.analyze(staged)
     for name in LIBRARIES:
         programs[f"sdk/api/{name}"] = generated[name]
-    pack = bundle(programs, modules, encounters, profiles)
+    pack = bundle(programs, modules, profiles)
     if compiler:
         checked = staged / "era.pack"
         checked.write_bytes(pack)
@@ -450,8 +441,8 @@ def main():
         if args.sdk and not (args.output or args.profile or args.preset or args.enable):
             require(not args.development, "the public SDK excludes editor tools")
             roots = [args.source.resolve(), *args.add]
-            _, modules, encounters = collect(roots)
-            _, files = sdk_sources(modules, encounters)
+            _, modules = collect(roots)
+            _, files = sdk_sources(modules)
             if not args.plan:
                 write_sdk(roots, files)
             return

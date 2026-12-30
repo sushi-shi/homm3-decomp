@@ -72,8 +72,7 @@ same helpers in a new pack. A mod can also use the
 Build [the game](../README.md#build) first. Use a single checkout for
 the game, runtime, content and launcher. Rebuild the game, runtime
 and pack together when changing the schema. For a content-only change repackage
-and restart. For changes to the shipped encounter names refresh the
-checked-in identifiers with `python3 era/pack.py --sdk`.
+and restart.
 
 The runtime uses C++17 and [Luau 0.751](https://github.com/luau-lang/luau/releases/tag/0.751)
 at `658989e5a686c2983fc47bbf28c20a4733aef232`. Set `LUAU` to its source

@@ -31,9 +31,6 @@
 namespace Era {
 namespace Rules {
 
-// Ordinary recurring income. Do not copy yesterday's AI production buffer.
-// Ponds, treasury interest, weekly crystals, map events and the grant now
-// being evaluated are all windfalls. Gold includes the normal handicap.
 bool snapshotDay(int player, Wallet& wallet, DayView& day)
 {
     if (!snapshotWallet(wallet, player))
@@ -53,36 +50,8 @@ bool snapshotDay(int player, Wallet& wallet, DayView& day)
             return false;
         day.funds[i] = wallet.resources[i];
     }
-    int* amount = day.income;
-    amount[GOLD] = gpGame->ComputeDailyGold(player, true);
-    for (i = 0; i < gpGame->minePool.size(); ++i) {
-        const mine& site = gpGame->minePool[i];
-        if (site.playerOwner == player && unsigned(site.type) < GOLD)
-            amount[site.type] += mineYield(i, site.type, site.type == WOOD || site.type == ORE ? 2 : 1);
-    }
-    for (i = 0; i < gpGame->townPool.size(); ++i) {
-        town& city = gpGame->townPool[i];
-        if (city.playerOwner == player && city.HasBuilding(MARKETPLACE_SILO_ID, false)) {
-            const int* income = city.get_silo_income();
-            for (int j = 0; j < GOLD; ++j)
-                amount[j] += income[j];
-        }
-    }
-    for (i = 0; i < kNumHeroes; ++i) {
-        const THeroSpecificAbility& trait = akHeroSpecificAbilities[i];
-        if (gpGame->GetHero(THeroID(i))->playerOwner == player &&
-            trait.m_type == eHeroAbilityResource && unsigned(trait.m_subject) < GOLD)
-            ++amount[trait.m_subject];
-    }
-    const playerData& p = gpGame->player[player];
-    const int cornucopia = p.NumOfGivenArtifact(eArtifactCornucopia) * 5;
-    amount[SULFUR] += p.NumOfGivenArtifact(eArtifactEversmokingRingOfSulfur) + cornucopia;
-    amount[MERCURY] += p.NumOfGivenArtifact(eArtifactEverpouringVialOfMercury) + cornucopia;
-    amount[GEMS] += p.NumOfGivenArtifact(eArtifactRingOfInfiniteGems) + cornucopia;
-    amount[CRYSTAL] += p.NumOfGivenArtifact(eArtifactEverflowingCrystalCloak) + cornucopia;
-    amount[WOOD] += p.NumOfGivenArtifact(eArtifactInexhaustableCartOfLumber);
-    amount[ORE] += p.NumOfGivenArtifact(eArtifactInexhaustableCartOfOre);
-    return amount[GOLD] >= 0;
+    dailyIncome(player, day.income);
+    return day.income[GOLD] >= 0;
 }
 
 bool snapshotHero(const hero& actor, Facts& out)
@@ -154,12 +123,12 @@ Call delivery(int index, int player, int heroId, unsigned subject, const Facts& 
     const Trigger& t = active()->triggers[index];
     Call c = {0};
     c.trigger = index;
-    c.owner = t.owner == Player ? player : t.owner == Stateless ? 0 : heroId;
+    c.owner = t.owner == Stateless ? 0 : heroId;
     c.subject = subject;
     c.view = view;
     if (view.hero && (t.moment == Dawn || t.moment == Dusk || t.moment == Use))
         location(player, heroId, c.view.party);
-    if (t.living && (t.source == Service || t.source == CloseHero || t.source == Training || t.source == Visit)) {
+    if (t.living && (t.source == Service || t.source == CloseHero || t.source == Training)) {
         for (int id = 0; id < Creatures; ++id)
             if (c.view.party.troops[id] && !(akCreatureTypeTraits[id].attributes & creatureAlive))
                 c.view.party.troops[id] = 0;
@@ -175,19 +144,7 @@ Call delivery(int index, int player, int heroId, unsigned subject, const Facts& 
     return c;
 }
 
-Call invoice(int index, const hero& h, unsigned subject, const Facts& view)
-{
-    const Trigger& t = active()->triggers[index];
-    Call c = delivery(index, h.playerOwner, h.id, subject, view);
-    if (t.owner == Site)
-        c.owner = subject;
-    for (int r = 0; r < Resources; ++r)
-        c.view.day.price[r] = t.bill[r] > 0 ? heroValue(h, Price, t.bill[r], 0, INT_MAX, t.object, t.subtype, r) : 0;
-    return c;
-}
-
-bool payment(const Wallet& wallet, const Branch& branch, const int* price, ResourceDelta& change,
-             bool capAwards)
+bool payment(const Wallet& wallet, const Branch& branch, ResourceDelta& change)
 {
     __int64 totals[Resources] = {0};
     for (unsigned i = 0; i < branch.count; ++i) {
@@ -196,35 +153,11 @@ bool payment(const Wallet& wallet, const Branch& branch, const int* price, Resou
             totals[e.id] += e.amount;
     }
     for (int j = 0; j < Resources; ++j) {
-        __int64 n = totals[j] - (price ? price[j] : 0);
-        // A full treasury cannot undo a finished fight or leave a catch
-        // pending. Keep the rest of the award and settle the site once.
-        if (capAwards && !price && n > 0) {
-            const int room = INT_MAX - max(0, wallet.resources[j]);
-            if (n > room)
-                n = room;
-        }
-        if (n < INT_MIN || n > INT_MAX)
+        if (totals[j] < INT_MIN || totals[j] > INT_MAX)
             return false;
-        change.change[j] = int(n);
+        change.change[j] = int(totals[j]);
     }
     return canAdjust(wallet, change) && fitsState(walletRows(wallet, change));
-}
-
-std::string amountList(const int* amounts, bool sign)
-{
-    std::string list;
-    for (int j = 0; j < Resources; ++j) {
-        if (!amounts[j])
-            continue;
-        char n[32];
-        sprintf(n, sign ? "%+d " : "%d ", amounts[j]);
-        if (!list.empty())
-            list += ", ";
-        list += n;
-        list += j == NUM_RESOURCES ? "Mithril" : gResourceNames[j];
-    }
-    return list;
 }
 
 bool localTurn(int player)
@@ -263,12 +196,6 @@ int selectOption(const char* question, const std::vector<Option>& rows)
             return base + selected;
         base += page;
     }
-}
-
-bool confirm(const std::string& question)
-{
-    NormalDialog(question.c_str(), NORMAL_DIALOG_YESNO);
-    return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
 }

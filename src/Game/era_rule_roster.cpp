@@ -29,6 +29,13 @@
 namespace Era {
 namespace Rules {
 
+struct RosterValues {
+    int value[UnitStats];
+    void read(int unit);
+    void write(int unit, unsigned mask) const;
+    bool same(int unit, unsigned mask) const;
+};
+
 // An upgrade is a projection from the original roster, never an increment
 // to the result of a previous load. Only declared columns are ever written.
 static RosterValues s_start[Creatures];
@@ -70,7 +77,7 @@ bool RosterValues::same(int unit, unsigned mask) const
     return true;
 }
 
-static bool rosterValue(int unit, int stat, const Decision* proposed, int& result)
+static bool rosterValue(int unit, int stat, int& result)
 {
     Facts view = {0};
     view.base = s_start[unit].value[stat];
@@ -87,8 +94,6 @@ static bool rosterValue(int unit, int stat, const Decision* proposed, int& resul
     }
     const int low = stat == UnitHealth || stat == UnitSpeed || stat == UnitGrowth ? 1 : 0;
     const int high = stat == UnitHealth || stat >= UnitCost ? 1000000 : stat == UnitSpeed ? 99 : 255;
-    if (proposed)
-        return proposed->project(0, calls, low, high, result);
     Decision estimate;
     if (!estimate.prepare(calls, low, high) || estimate.count() != 1)
         return false;
@@ -134,7 +139,7 @@ void loadRosterValues()
             continue;
         s_start[id].read(id);
         for (int j = 0; j < UnitStats; ++j)
-            if ((s_managed[id] & (1u << j)) && !rosterValue(id, j, NULL, next[id].value[j]))
+            if ((s_managed[id] & (1u << j)) && !rosterValue(id, j, next[id].value[j]))
                 return;
     }
     for (id = 0; id < Creatures; ++id)
@@ -156,112 +161,6 @@ bool modified(const armyGroup* party)
             return true;
     }
     return false;
-}
-
-static int contribution(const Trigger& t, int id, int have)
-{
-    if (have < 1 || !ordinaryUnit(id))
-        return 0;
-    if (t.troopRate < 0)
-        return have;
-    const int growth = akCreatureTypeTraits[id].growthRate;
-    const __int64 scaled = __int64(growth) * t.troopRate / 10000;
-    const __int64 needed = scaled < t.minimumTroops ? t.minimumTroops : scaled;
-    return needed <= have ? int(needed) : 0;
-}
-
-bool selectTroops(const Trigger& t, int unit, Call& c)
-{
-    if (!t.troopRate || unsigned(unit) >= Creatures || !c.view.hero)
-        return false;
-    int amount = contribution(t, unit, c.view.party.troops[unit]);
-    if (amount <= 0)
-        return false;
-    c.view.day.choice = unit;
-    c.view.day.quantity = amount;
-    if (t.owner == Species)
-        c.owner = unit;
-    return true;
-}
-
-bool WorldOrder::select(const Call& call)
-{
-    const Trigger& t = active()->triggers[call.trigger];
-    if (!t.troopRate)
-        return true;
-    const hero* h = m_hero < 0 ? NULL : gpGame->GetHero(THeroID(m_hero));
-    if (!h || !snapshotArmy(m_slots, *h))
-        return false;
-    m_unit = call.view.day.choice;
-    m_quantity = call.view.day.quantity;
-    if (t.owner != Species)
-        return true;
-    if (!s_loaded || m_decision.count() != 1 || !s_managed[m_unit])
-        return false;
-    m_before.read(m_unit);
-    m_after = m_before;
-    for (int i = 0; i < UnitStats; ++i) {
-        if (!(s_managed[m_unit] & (1u << i)))
-            continue;
-        // Preserve independent changes since the scenario opened, such
-        // as a dated health bonus. Buy only the delta of this lesson.
-        int before, after;
-        if (!rosterValue(m_unit, i, NULL, before) || !rosterValue(m_unit, i, &m_decision, after))
-            return false;
-        const __int64 value = __int64(m_before.value[i]) + after - before;
-        const int low = i == UnitHealth || i == UnitSpeed || i == UnitGrowth ? 1 : 0;
-        const int high = i == UnitHealth || i >= UnitCost ? 1000000 : i == UnitSpeed ? 99 : 255;
-        if (value < low || value > high)
-            return false;
-        m_after.value[i] = int(value);
-        if (m_after.value[i] != m_before.value[i])
-            m_changed |= 1u << i;
-    }
-    return m_changed != 0;
-}
-
-// A conservative estimate of the benefit to the buyer's remaining troops.
-// A larger weekly supply or a lower future price does not help this army now.
-int WorldOrder::improvementPercent() const
-{
-    if (!m_changed)
-        return 0;
-    const int* old = m_before.value;
-    const int* now = m_after.value;
-    const int gain = (now[UnitAttack] - old[UnitAttack]) * 5 +
-        (now[UnitDefense] - old[UnitDefense]) * 3 +
-        (now[UnitSpeed] - old[UnitSpeed]) * 5 +
-        (now[UnitHealth] - old[UnitHealth]) * 100 / max(1, old[UnitHealth]) +
-        min(10, now[UnitShots] - old[UnitShots]);
-    return min(300, max(-100, gain));
-}
-
-std::string WorldOrder::terms() const
-{
-    std::string text;
-    if (m_unit >= 0) {
-        char number[96];
-        sprintf(number, " %d ", m_quantity);
-        text += number;
-        text += GetArmyName(TCreatureType(m_unit), m_quantity);
-        static const char* const names[] = {"Attack", "Defense", "Health", "Speed", "Shots", "Growth"};
-        for (int i = 0; i < UnitStats; ++i) {
-            if (!(m_changed & (1u << i)))
-                continue;
-            text += "\n";
-            if (i < UnitCost)
-                text += names[i];
-            else {
-                text += gResourceNames[i - UnitCost];
-                text += " cost";
-            }
-            sprintf(number, " for every owner   %d to %d", m_before.value[i], m_after.value[i]);
-            text += number;
-        }
-    }
-    if (m_decision.count() == 1 && m_decision.branch(0).receipt)
-        text += m_decision.branch(0).receipt;
-    return text;
 }
 
 }

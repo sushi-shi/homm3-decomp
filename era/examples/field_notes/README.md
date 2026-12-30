@@ -21,20 +21,18 @@ a separate copy of the game bundle for each pack. Keep the matching
 DLL and executable together, and keep the original bundle to resume
 existing saves.
 
-Read [the three attachments](study/research.json) beside
+Read [the four attachments](study/research.json) beside
 [the behavior](study/notebook.luau).
 
-* `castOrder` handles a spell cast by a hero or the hero's army. It can
-  request practice. The game holds the points until battle settlement.
-  A rematch discards the attempt.
-* `training` offers the study session. The game checks both pools before
-  offering the lesson and again at confirmation. Declining spends nothing.
-* `gain` sees the actual practice interval. Finishing a battle can take
-  a hero from four points to six, so testing equality with five would
-  miss a graduation. The game stores one boolean for this rule on the
-  hero. Both ways to earn practice close after graduation.
+* `SpellCast` counts a spell of the hero or of the hero's army. If the
+  player fights the battle again, the saved numbers of the hero go back to
+  what they were before it, so an attempt that was undone teaches nothing.
+* `HeroFought` graduates the hero when the fight is over. A battle can take
+  a hero from four points to six, so the rule asks for at least five.
+* `HeroServices` puts the study session behind the experience icon, and
+  `ServiceChosen` asks, takes the price and adds the point.
 
-The practice track belongs to the hero. Another mod that grants practice
-also contributes to this threshold. The graduation flag belongs only to
-this attachment. To try a change, raise the threshold in both comparisons
-in `graduate`, update the description and rebuild the pack.
+The points and the graduation are named fields of `State.hero`. Another mod
+that opens the field `field_notes.practice` can grant
+practice too. To try a change, raise `goal`, update the description and
+rebuild the pack.

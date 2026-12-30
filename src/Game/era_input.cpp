@@ -25,7 +25,6 @@
 #include "era_creatures.h"
 #include "era_hooks.h"
 #include "era_rules.h"
-#include "era_market.h"
 #include "era_input.h"
 #include "era_hero_view.h"
 #include "era_ten_skills.h"
@@ -354,6 +353,16 @@ int heroRole(Press& e, int id)
     if (id >= Card::BACKPACK_SLOT_0_ID && id <= Card::BACKPACK_SLOT_4_ID)
         return place(e, TargetBackpack, id - Card::BACKPACK_SLOT_0_ID);
     return id ? TargetNone : TargetBackground;
+}
+
+//   163       227
+//    +---------+ 408
+//    |  gold   |
+//    +---------+ 433
+//    |  +1000  |      the income, a part of the screen of its own
+bool overIncome(int x, int y)
+{
+    return x >= 163 && x < 227 && y >= 408 && y < 433;
 }
 
 int townRole(Press& e, int id)

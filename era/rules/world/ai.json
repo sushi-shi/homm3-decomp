@@ -58,24 +58,25 @@
   },
   "rival_trade": {
     "description": "At dusk computer players sell wood and ore above 120 for 75 gold each, and other ordinary resources above 80 for 150 each.",
-    "bindings": [{
-      "rule": "opponents.market",
-      "at": [{"on": "closePlayer", "controller": "computer", "allow": {"resource": ["wood","ore","mercury","sulfur","crystal","gems","gold"]}}]
-    }]
+    "events": {"TurnEnded": {"rule": "opponents.market", "priority": 10000}}
   },
   "rival_handicaps": {
-    "events": {"LevelGained": {"rule": "rival_schooling.travel", "priority": 485}},
+    "events": {
+      "LevelGained": {"rule": "rival_schooling.travel", "priority": 485},
+      "TurnStarted": [
+        {"rule": "opponents.aid", "priority": 14030},
+        {"rule": "opponents.practice", "priority": 13950}
+      ]
+    },
     "attributes": ["limit"],
     "description": "Computers gain 500 gold, supplies and 25 experience per hero level daily. Restore mana spent against neutrals and teach Town Portal at level 10 and Fly at 15.",
     "bindings": [
-      {"rule": "opponents.aid", "at": [{"on": "income", "controller": "computer", "allow": {"resource": ["wood","ore","mercury","sulfur","crystal","gems","gold"]}}]},
-      {"rule": "opponents.practice", "at": [{"on": "service", "controller": "computer", "allow": {"advance": ["experience"]}}]},
       {"rule": "ai_rates.travel", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
     ]
   },
   "evening_refill": {
     "description": "Computer heroes refill missing spell points at dusk. They can leave mana regeneration gear in their packs.",
-    "bindings": [{"rule": "opponents.rest", "at": [{"on": "closeHero", "controller": "computer", "allow": {"pool": ["mana"]}}]}]
+    "events": {"TurnEnded": {"rule": "opponents.rest", "priority": 10000}}
   },
   "wild_reinforcements": {
     "events": {"TurnStarted": {"rule": "wandering_bands.wild", "priority": 11600}},

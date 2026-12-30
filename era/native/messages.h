@@ -7,8 +7,8 @@
 namespace Era::Rules { struct Node; }
 
 namespace Era::Native {
-// Calls and receipts share a format. A value never gets parsed as template
-// text, even when a town or player name contains braces.
+// A value never gets parsed as template text, even when a town or player name
+// contains braces.
 class Pattern {
     struct Field {
         std::string before;

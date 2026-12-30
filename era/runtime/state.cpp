@@ -256,7 +256,7 @@ Node Shape::decode(const Text& bytes) const
 
 void checkOwner(Owner scope, unsigned id)
 {
-    static const unsigned limit[Owners] = {1, 8, 156, 2 * 1024 * 1024, Creatures, 156, 42, 84};
+    static const unsigned limit[Owners] = {1, 156, 42, 84};
     require(unsigned(scope) < Owners && id < limit[scope], "invalid state owner");
 }
 
@@ -285,12 +285,6 @@ Text Session::serialize(const Memory& data, bool persistent) const
         binding(std::get<0>(key), std::get<1>(key));
         word(out, std::get<2>(key));
         wide(out, count);
-    }
-    word(out, unsigned(data.visits.size()));
-    for (const auto& [site, period] : data.visits) {
-        word(out, site.first);
-        word(out, site.second);
-        word(out, period);
     }
     require(out.size() <= MaxSave, "rule save capacity exceeded");
     return out;
@@ -324,14 +318,6 @@ Memory Session::restore(const Text& bytes) const
         const auto count = r.wide();
         require(count > 0 && next.draws.emplace(Memory::Counter{k.binding, k.owner, subject}, count).second,
                 "invalid saved draw count");
-    }
-    for (unsigned n = r.word(); n; --n) {
-        const unsigned trigger = r.word(), subject = r.word(), period = r.word();
-        checkOwner(Site, subject);
-        require(trigger < grants.size() && grants[trigger].interval, "unknown saved visit");
-        require(period && period <= 1 + 32766 / grants[trigger].interval &&
-                next.visits.emplace(Memory::VisitKey{int(trigger), subject}, period).second,
-                "invalid saved visit interval");
     }
     require(r.left.empty() && serialize(next, true) == bytes, "invalid or unordered saved records");
     return next;

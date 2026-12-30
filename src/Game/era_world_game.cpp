@@ -23,7 +23,6 @@
 #include "era_changes.h"
 #include "era_factions.h"
 #include "era_options.h"
-#include "era_rule_world.h"
 #include "era_battle.h"
 #include "era_enhancement.h"
 #include "text.h"
@@ -583,16 +582,13 @@ int playerResource(playerData& self, Call& c)
     return number(c, wallet.resources[c.args[0]]);
 }
 
-int playerSpare(playerData& self, Call& c)
+int playerIncome(playerData& self, Call& c)
 {
     if (unsigned(c.args[0]) > NUM_RESOURCES)
         return fault(c, "unknown resource");
-    Wallet wallet;
-    int amounts[Rules::Resources] = {0};
-    if (!snapshotWallet(wallet, colorOf(self)))
-        return number(c, 0);
-    amounts[c.args[0]] = max(0, wallet.resources[c.args[0]]);
-    return number(c, Rules::limitTransfer(colorOf(self), amounts) ? amounts[c.args[0]] : 0);
+    int amounts[NUM_RESOURCES + 1];
+    dailyIncome(colorOf(self), amounts);
+    return number(c, amounts[c.args[0]]);
 }
 
 int playerAllied(playerData& self, Call& c)

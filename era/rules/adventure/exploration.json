@@ -46,10 +46,10 @@
   },
   "letting_go": {
     "description": "Spare a fleeing band to gain experience based on its health and your Learning bonus. The award starts at 100% on Easy and falls by 20 percentage points per difficulty step.",
-    "bindings": [{
-      "rule": "mercy",
-      "at": [{"on": "result", "object": "monster", "allow": {"advance": ["experience"]}}]
-    }]
+    "events": {
+      "Visiting": {"rule": "mercy.meet", "priority": 100000},
+      "Visited": {"rule": "mercy.release", "priority": -10000}
+    }
   },
   "monster_artifacts": {
     "description": "One in four eligible wandering bands worth at least 1000 gold carries an artifact. Stronger bands carry rarer items. If your pack is full, your troops hold the prize until a hero can receive it.",

@@ -9,7 +9,6 @@
 #include "era_troops.h"
 #include "era_mixed.h"
 #include "era_landmarks.h"
-#include "era_rule_sites.h"
 #include "era_hooks.h"
 #include <limits.h>
 #include "era_calendar.h"
@@ -3214,15 +3213,6 @@ static i32 valueOfMapEvent(const hero* current_hero, type_point point,
 {
     playerData* player = current_hero->get_player();
     if (cell->is_trigger) {
-        i32 quoted;
-        if (Era::Rules::siteValue(quoted, *current_hero, *cell, point)) {
-            if (cell->type == SHRINE1 || cell->type == SHRINE2 || cell->type == SHRINE3) {
-                const i32 lesson = ValueOfShrine(current_hero, cell);
-                if (lesson > 0)
-                    return quoted <= LONG_MAX - lesson ? quoted + lesson : LONG_MAX;
-            }
-            return quoted;
-        }
         switch (cell->type) {
         case ARENA:
             return ValueOfArena(current_hero, cell);

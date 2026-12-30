@@ -389,19 +389,11 @@ class Evaluation {
             hero(L, v, false);
             break;
         case Use:
-            require(v.day.quantity >= binding.low && v.day.quantity <= binding.high &&
-                    unsigned(v.day.choice) < unsigned(binding.troopRate ? Creatures : std::max(1, binding.choiceCount)),
-                    "unavailable choice or quantity");
-            if (binding.troopRate) {
-                require(v.hero && v.party.troops[v.day.choice] >= v.day.quantity, "unavailable troops");
-                lua_pushstring(L, session.catalog.at("Creature")[v.day.choice].c_str());
-                lua_setfield(L, -2, "choice");
-            } else if (binding.choiceCount) {
+            require(unsigned(v.day.choice) < unsigned(std::max(1, binding.choiceCount)), "unavailable choice");
+            if (binding.choiceCount) {
                 lua_pushstring(L, binding.choices[v.day.choice]);
                 lua_setfield(L, -2, "choice");
             }
-            number(L, "quantity", v.day.quantity);
-            amounts(L, "price", "Resource", v.day.price);
             [[fallthrough]];
         case Dawn: case Dusk:
             require(v.day.day > 0, "invalid day");
@@ -428,19 +420,6 @@ class Evaluation {
             number(L, "kills", v.kills);
             number(L, "distance", v.distance);
             break;
-        case Result: {
-            static const char* outcomes[] = {"win", "loss", "retreat", "surrender", "peace"};
-            require(unsigned(v.outcome) < Outcomes && v.day.day > 0 && v.worth >= 0, "invalid encounter settlement");
-            number(L, "day", v.day.day);
-            number(L, "worth", v.worth);
-            number(L, "experience", v.experience);
-            number(L, "difficulty", v.difficulty);
-            amounts(L, "troops", "Creature", v.opposition);
-            hero(L, v, false);
-            lua_pushstring(L, outcomes[v.outcome]);
-            lua_setfield(L, -2, "outcome");
-            break;
-        }
         case Gain:
             require(v.before >= 0 && v.after > v.before, "expected a positive earned interval");
             number(L, "before", v.before);

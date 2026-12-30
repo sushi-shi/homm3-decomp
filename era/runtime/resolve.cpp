@@ -71,7 +71,7 @@ Effect effect(const Session& s, const Node& n, int index, const Grant& grant, co
         n.record({"op", "hp"});
         result.amount = n.at("hp").integer(1);
         break;
-    case Item: case Fight: case Act:
+    case Act:
         n.record({"op", "id"});
         break;
     default: fail("unknown operation");
@@ -101,25 +101,15 @@ BranchPlan decode(const Session& session, const Trigger& t, const Grant& grant,
         plan.save = rule.shape.encode(result.at("save"));
     }
     if (result.has("effects")) {
-        bool fight = false, act = false;
+        bool act = false;
         for (const auto& entry : result.at("effects").list(MaxEffects, 0)) {
             const auto request = effect(session, entry, index, grant, facts);
-            if (request.op == Fight) {
-                require(!fight, "multiple encounter requests");
-                fight = true;
-            }
             if (request.op == Act) {
                 require(!act, "multiple follow-up actions");
                 act = true;
             }
             plan.effects.push_back(request);
         }
-        // A pre-battle save must return to the exact same decision.
-        if (fight)
-            require(!plan.save && plan.effects.size() == 1 &&
-                    std::none_of(std::begin(facts.day.price), std::end(facts.day.price),
-                                 [](int price) { return price != 0; }),
-                    "a challenge cannot also take payment, give rewards or change state");
     }
     return plan;
 }
@@ -167,8 +157,6 @@ Plan Session::evaluate(const Call& call, int index, const Memory& state) const
     const Trigger& t = triggers.at(call.trigger);
     const Binding& b = bindings.at(t.binding);
     checkOwner(t.owner, call.owner);
-    if (t.owner == Species && t.source == Visit)
-        require(call.owner == unsigned(call.view.day.choice), "different subject and species");
     if (t.owner >= BattleStack)
         require(beforeBattle.has_value(), "battle record outside a battle");
     if (b.constant)
@@ -186,8 +174,6 @@ Plan Session::evaluate(const Call& call, int index, const Memory& state) const
         for (const Node& choice : result.at("draw").list(MaxBranches)) {
             choice.record({"weight", "value"});
             BranchPlan p = decode(*this, t, grant, b, choice.get("value"), index, call.view);
-            require(p.effects.empty() || p.effects.front().op != Fight,
-                    "a challenge cannot be drawn, decide the encounter before offering it");
             p.weight = choice.at("weight").integer(1, INT_MAX - int(plan.total));
             plan.total += p.weight;
             plan.options.push_back(std::move(p));

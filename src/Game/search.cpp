@@ -1,6 +1,6 @@
 #include "objnames.h"
 #include "era.h"
-#include "era_rule_travel.h"
+#include "era_hooks.h"
 #include "includes.h"
 
 #include <stdlib.h>
@@ -357,26 +357,24 @@ bool searchArray::enter_trigger(const hero* current_hero,
         if (cell.cost > 0
             && check_adjacent_monster(current_hero, cell, search_type))
             return false;
-        if (Era::Rules::canCross(*current_hero, *mapCell, cell))
+        if (Era::passes(*mapCell, cell, *current_hero))
             enter_gate(cell, mapCell, limit);
         return false;
     case LITH_ONEWAY_ENTRANCE:
-        if (search_type < const_AI_enemy_search)
+        if (search_type < const_AI_enemy_search || !Era::passes(*mapCell, cell, *current_hero))
             return false;
         enter_lith(current_hero, gpGame->get_lith_exits(mapCell->objectIndex),
                    LITH_ONEWAY_EXIT, -1, cell, limit, search_type);
         return false;
     case LITH_TWOWAY:
-        if (search_type < const_AI_enemy_search)
-            return false;
-        if (!Era::Rules::canCross(*current_hero, *mapCell, cell))
+        if (search_type < const_AI_enemy_search || !Era::passes(*mapCell, cell, *current_hero))
             return false;
         enter_lith(current_hero, gpGame->get_liths(mapCell->objectIndex),
                    LITH_TWOWAY, mapCell->extraInfo, cell, limit,
                    search_type);
         return false;
     case WHIRLPOOL:
-        if (search_type < const_AI_enemy_search)
+        if (search_type < const_AI_enemy_search || !Era::passes(*mapCell, cell, *current_hero))
             return false;
         enter_lith(current_hero, gpGame->get_whirlpools(), WHIRLPOOL,
                    mapCell->extraInfo, cell, limit, search_type);

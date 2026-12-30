@@ -39,7 +39,6 @@
 #include "era_translation.h"
 #include "era_wallpaper.h"
 #include "era_sites.h"
-#include "era_market.h"
 #include "era_machines.h"
 #include "artifact.h"
 #include "sskilltraits.h"
@@ -759,7 +758,6 @@ bool manyCapitols() { return setting(World::SettingManyCapitols) != 0; }
 int townlessDays() { return setting(World::SettingTownlessDays); }
 
 bool hasMithril() { return setting(World::SettingMithril) != 0; }
-bool transfers() { return Rules::available(Rules::Market) || Rules::available(Rules::Project); }
 bool capturesSites() { return setting(World::SettingCaptureSites) != 0; }
 int maxHeroes() { return setting(World::SettingHeroes); }
 std::string guildProgress(int player, int guilds)

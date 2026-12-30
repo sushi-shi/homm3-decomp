@@ -25,6 +25,9 @@ struct VisitStack { int kind, unit, count; };
 // The caller supplies authorized participants. After a dialog or a
 // nested event, check every participant again before committing any edits.
 bool snapshotWallet(Wallet& out, int player);
+// The eight resources that a player earns on an ordinary day. Neither finds
+// nor interest count, and nothing of a treasury that rules have a claim to.
+void dailyIncome(int player, int* amount);
 bool canAdjust(const Wallet& previous, const ResourceDelta& payment);
 void applyChange(const Wallet& previous, const ResourceDelta& payment);
 // Validate both sides before applying either change. The caller chooses
