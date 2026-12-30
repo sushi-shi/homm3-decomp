@@ -266,16 +266,15 @@ THeroID TMirroredMap::Recruit(i32 player, i32 excludedClass, bool firstOffer,
                 preferredClass = ANY_CLASS;
         }
     } else if (firstOffer) {
+        // A player who starts with a Beastmaster gets a Witch, any other a hero
+        // of his town.
         const i32 town = gpGame->sSetup.alignment[player];
-        // HD draws twice and takes the second hero. The first draw was
-        // meant for a Beastmaster's player, who should get a Witch.
         const THeroID start = gpGame->sSetup.startingHero[player];
         if (town == eTownFortress && start != eHeroNone
             && akHeroTraits[start].m_class == eClassBeastmaster)
-            DrawOfClass(pool, player, eClassWitch);
-        else
-            DrawOfTown(pool, town);
-        drawn = DrawOfTown(pool, town);
+            drawn = DrawOfClass(pool, player, eClassWitch);
+        if (drawn == eHeroNone)
+            drawn = DrawOfTown(pool, town);
         if (drawn == eHeroNone)
             drawn = DrawBarred(player, CLASSES_OF_TOWN);
         if (drawn == eHeroNone)
@@ -308,11 +307,10 @@ void TMirroredMap::BeginRecruits(i32 player)
     m_recruit = -1;
 }
 
-// The rolls stay as they are, as in HD. After the last player's draw the
-// heroes of the next game, whatever its map, then all have a second and a
-// third stack or none has (RandomizeHeroPool).
+// The rolls are free again for the heroes drawn later.
 void TMirroredMap::EndRecruits(i32 player)
 {
+    m_rolls = ROLLS_FREE;
     if (!active || !IsTwin(player))
         return;
     for (i32 slot = 0; slot < playerData::TAVERN_RECRUIT_COUNT; ++slot) {

@@ -65,8 +65,7 @@ struct TMirroredMap {
     void MirrorNeutralTown(i32 townId);
 
 private:
-    // The rolls are free, noted for the twin, or the ones noted. The last
-    // draw of recruits decides how it goes on after it.
+    // The rolls are free, noted for the twin, or the ones noted.
     enum EArmyRolls { ROLLS_FREE, ROLLS_NOTED, ROLLS_REPEATED };
     EArmyRolls m_rolls;
     i32 m_recruit;
