@@ -1928,6 +1928,11 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
     for (source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
         if (adjacent_army->armies[source] != eCreatureNone) {
             type = adjacent_army->armies[source];
+            // Retail bug: the exchange counts troops in 16 bits. More than
+            // 32,767 in a stack turn into a negative number, and of more
+            // than 65,535 only the remainder is left. The computer then
+            // leaves such a stack behind, or takes the remainder and loses
+            // the rest.
             count = adjacent_army->numTroops[source];
             if (can_take_all) {
                 value = value_of_adding_army(type, count, slot, false);
