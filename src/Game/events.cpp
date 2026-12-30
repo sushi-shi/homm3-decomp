@@ -30,6 +30,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "map_io.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
@@ -3272,7 +3273,7 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
     type_point exit_point;
-    if (!gpGame->get_random_lith_exit(cell->objectIndex, exit_point))
+    if (!gpGame->get_random_lith_exit(cell, current_hero->get_location().z, exit_point))
         return;
 
     NewmapCell* exitCell = gpGame->get_cell(exit_point);
@@ -3299,7 +3300,7 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
     type_point exit_point;
-    if (!gpGame->get_random_lith(cell->objectIndex, cell->extraInfo, exit_point))
+    if (!gpGame->get_random_lith(cell, current_hero->get_location().z, exit_point))
         return;
 
     NewmapCell* exitCell = gpGame->get_cell(exit_point);
@@ -3325,7 +3326,7 @@ void advManager::do_event_whirlpool(hero* current_hero,
                                     bool human_player)
 {
     type_point exit_point;
-    if (!gpGame->get_random_whirlpool(cell->extraInfo, exit_point))
+    if (!gpGame->get_random_whirlpool(cell->extraInfo, current_hero->get_location().z, exit_point))
         return;
     // Retail bug: an enemy hero may stand on the exit. Monoliths fight that
     // hero first. Here the two heroes end up on the same tile.
@@ -4377,7 +4378,9 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
     }
 
     DemobilizeCurrHero();
-    i32 seed = point.x * 0x29875 + point.y * 0x36814 + point.z * 0x3d0b5
+    // The same battle on both levels of a mirrored map.
+    const i32 seedLevel = gMirroredMap.active ? 0 : point.z;
+    i32 seed = point.x * 0x29875 + point.y * 0x36814 + seedLevel * 0x3d0b5
                + 0x14075;
     SRand(seed);
     winner = DoCombat(point, who, &who->heroArmy, NO_PLAYER, NULL, NULL,
@@ -4589,6 +4592,10 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
     i32 result;
     DemobilizeCurrHero();
 
+    // The same battle on both levels of a mirrored map, fought on the
+    // surface.
+    if (gMirroredMap.active)
+        point.z = 0;
     const i32 event_seed = point.x * 0x3c907 + point.y * 0x4386d
                            + point.z * 0x4bb5f + 0x25ea7;
     SRand(event_seed);

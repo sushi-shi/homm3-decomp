@@ -44,6 +44,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
@@ -72,6 +73,7 @@
 #include "hdscenario.h"
 #include "hdtext.h"
 #include "screengeometry.h"
+#include "testdriver.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
 
@@ -1173,6 +1175,34 @@ bool CNetPlayerHandler::SetNextPlayer(i32 pos, bool keepsChoices)
         }
     }
     return true;
+}
+
+static void CopySeatChoices(const CNetPlayerHandlerPlayer& from, CNetPlayerHandlerPlayer& to)
+{
+    to.m_townType = from.m_townType;
+    to.m_heroIndex = from.m_heroIndex;
+    to.m_startBonusIndex = from.m_startBonusIndex;
+    to.m_availableHeroesCount = from.m_availableHeroesCount;
+    std::copy(from.m_availableHeroes, from.m_availableHeroes + MAX_AVAILABLE_HEROES,
+              to.m_availableHeroes);
+}
+
+void CNetPlayerHandler::LeaveChoicesToSeats()
+{
+    for (i32 pos = 0; pos < kNumPlayers; ++pos) {
+        const CNetPlayerHandlerPlayer* player = GetPlayerInPos(pos);
+        if (player)
+            CopySeatChoices(*player, m_computerPlayers[pos]);
+    }
+}
+
+void CNetPlayerHandler::TakeChoicesOfSeats()
+{
+    for (i32 pos = 0; pos < kNumPlayers; ++pos) {
+        CNetPlayerHandlerPlayer* player = GetPlayerInPos(pos);
+        if (player)
+            CopySeatChoices(m_computerPlayers[pos], *player);
+    }
 }
 
 CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayerInPos(i32 pos)
@@ -2490,8 +2520,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         playerHeroFaces[i] = eHeroNone;
     }
     // The remembered random map is made to fit the remembered template.
-    if (HasHDRandomMapPanel() && IsHost())
+    if (HasHDRandomMapPanel() && IsHost()) {
         FitRandomMapToTemplate(false);
+        PairRandomMapPlayers();
+    }
 
     if (saveGameMode) {
         SetFocus(ENTRY_SCENARIO_NAME_1_ID);
@@ -2742,6 +2774,13 @@ bool TSingleSelectionWindow::HasHDRandomMapPanel() const
     return HDScenarioExtensions() && !loadGameMode && !saveGameMode;
 }
 
+bool TSingleSelectionWindow::HasMirrorTemplate() const
+{
+    return HasHDRandomMapPanel() && gHDOptions.hdPlus
+        && IsMirrorTemplateName(RandomMapTemplateCaption(
+            RandomMapChoices().templateIndex, RandomMapIslands()).c_str());
+}
+
 bool TSingleSelectionWindow::RandomMapIslands() const
 {
     return m_waterContent == RMG_WATER_ISLANDS;
@@ -2863,7 +2902,46 @@ void TSingleSelectionWindow::ChooseTemplate()
         x + 161 - 1, y + 56 + 20, choices.templateIndex, RandomMapIslands());
     DrawWindow(false);
     UpdateTemplateText(true);
+    PairRandomMapPlayers();
     FitRandomMapToTemplate(true);
+}
+
+// The panel's buttons that do nothing while a mirrored template is chosen:
+// the underground, an odd or a random number of humans and an odd number of
+// computers.
+bool TSingleSelectionWindow::IgnoredByMirrorTemplate(i32 buttonId) const
+{
+    if (buttonId < const_map_levels || buttonId > const_random_computers
+            || !HasMirrorTemplate())
+        return false;
+    if (buttonId == const_map_levels || buttonId == const_random_humans)
+        return true;
+    if (buttonId >= const_1_human && buttonId <= const_8_humans)
+        return ((buttonId - const_1_human + 1) & 1) != 0;
+    if (buttonId >= const_no_computers && buttonId <= const_7_computers)
+        return ((buttonId - const_no_computers) & 1) != 0;
+    return false;
+}
+
+// A mirrored map has one level to choose and an even number of players of
+// each kind, at least two who can be human. A random number of computers
+// stays; the generator then halves the one drawn.
+void TSingleSelectionWindow::PairRandomMapPlayers()
+{
+    if (!HasMirrorTemplate())
+        return;
+    const i32 computers = m_computerPlayerCount == RMG_RANDOM_COUNT
+        ? m_computerPlayerCount : m_computerPlayerCount & ~1;
+    const i32 humans = max(m_humanPlayerCount, 2) & ~1;
+    if (computers == m_computerPlayerCount && humans == m_humanPlayerCount && m_mapLevels == 1)
+        return;
+    m_computerPlayerCount = computers;
+    m_humanPlayerCount = humans;
+    m_mapLevels = 1;
+    if (m_inRandomMapOptions)
+        update_random_map();
+    if (m_randomMapSelected)
+        set_random_header();
 }
 
 void TSingleSelectionWindow::SetupTeams()
@@ -5230,6 +5308,18 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
     BroadcastMessage(msg);
 }
 
+// The arrows for the town and the bonus of the first seat of a mirrored
+// pair move those of the second as well, which has no arrows of its own.
+void TSingleSelectionWindow::StepTwinSeat(const message& msg, i32 seat)
+{
+    if (!HasMirrorTemplate() || TMirroredMap::IsTwin(seat))
+        return;
+    message next = msg;
+    ++next.codeY;
+    bool unused = false;
+    OnWidgetDeselect(next, unused, false);
+}
+
 bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 {
     CClickMsg* pMsg = static_cast<CClickMsg*>(pNetMsg);
@@ -5361,8 +5451,15 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             request.m_hdPlusRules = gHDOptions.hdPlus;
             if (gHDOptions.hdPlus)
                 request.m_leftOutObjects = HDPlusLeftOutObjects(m_mapSize);
+            request.m_mirrored = HasMirrorTemplate();
         }
 
+#if HOMM3_TEST_DRIVER
+        request.m_seed = TestDriverMapSeed();
+#endif
+
+        gMirroredMap.active = request.m_mirrored;
+        gMirroredMap.justMade = true;
         for (i32 i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
             if (!player)
@@ -5370,17 +5467,20 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             if (player->IsHuman())
                 request.set_human(i);
             request.set_town(i, player->m_townType);
+            gMirroredMap.chosenHeroes[i] = eHeroNone;
             // In the HD edition the generator keeps a chosen starting hero
             // out of prisons.
             if (player->m_heroIndex >= 0
                 && player->m_heroIndex < MAX_AVAILABLE_HEROES)
-                request.set_hero(i, player->m_availableHeroes[player->m_heroIndex]);
+                gMirroredMap.chosenHeroes[i] = player->m_availableHeroes[player->m_heroIndex];
+            request.set_hero(i, gMirroredMap.chosenHeroes[i]);
         }
 
         std::string path("random_maps\\");
         path += name;
 
         finished = MakeMapGuarded(request, path.c_str(), &progress, result);
+        gMirroredMap.portals = request.m_mirrorPortals;
         progress.increment(1);
     }
 
@@ -5462,6 +5562,8 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                                               bool remoteClick)
 {
     i32 r;
+    if (IgnoredByMirrorTemplate(msg.codeY))
+        return 0;
     if (gbRemoteOn && !saveGameMode && IsHost()) {
         switch (msg.codeY) {
         case EASY_ID:
@@ -5587,6 +5689,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i, pThisPlayer->m_townType, false);
         }
+        StepTwinSeat(msg, i);
         break;
     }
     case TOWN_RITE1_ID:
@@ -5612,6 +5715,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i, pThisPlayer->m_townType, false);
         }
+        StepTwinSeat(msg, i);
         break;
     }
 
@@ -5803,6 +5907,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         // Islands double the templates' sizes.
         if (HasHDRandomMapPanel() && wasIslands != RandomMapIslands()) {
             UpdateTemplateText(true);
+            PairRandomMapPlayers();
             FitRandomMapToTemplate(false);
         }
         break;
@@ -5978,6 +6083,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             }
             DrawHeroAdvancedOption(i, true, -1);
         }
+        StepTwinSeat(msg, i);
         break;
     }
     case RES_RITE1_ID:
@@ -6011,6 +6117,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             }
             DrawHeroAdvancedOption(i, true, -1);
         }
+        StepTwinSeat(msg, i);
         break;
     }
 
@@ -7067,6 +7174,16 @@ void TSingleSelectionWindow::RememberComputerChoices()
         g_computerChoices[i].heroIndex = player.m_heroIndex;
         g_computerChoices[i].startBonusIndex = player.m_startBonusIndex;
     }
+    // On a mirrored map the choices are the seat's, whoever takes it.
+    for (i32 human = 0; HasMirrorTemplate() && human < kNumPlayers; ++human) {
+        const CNetPlayerHandlerPlayer& player = netPlayerHandler.m_humanPlayers[human];
+        if (player.m_playerPos < 0)
+            continue;
+        TComputerChoice& choice = g_computerChoices[player.m_playerPos];
+        choice.town = player.m_townType;
+        choice.heroIndex = player.m_heroIndex;
+        choice.startBonusIndex = player.m_startBonusIndex;
+    }
     g_computerChoicesKnown = true;
 }
 
@@ -7079,6 +7196,15 @@ void TSingleSelectionWindow::RestoreComputerChoices()
         player.m_townType = g_computerChoices[i].town;
         player.m_heroIndex = g_computerChoices[i].heroIndex;
         player.m_startBonusIndex = g_computerChoices[i].startBonusIndex;
+    }
+    for (i32 human = 0; HasMirrorTemplate() && human < kNumPlayers; ++human) {
+        CNetPlayerHandlerPlayer& player = netPlayerHandler.m_humanPlayers[human];
+        if (player.m_playerPos < 0)
+            continue;
+        const TComputerChoice& choice = g_computerChoices[player.m_playerPos];
+        player.m_townType = choice.town;
+        player.m_heroIndex = choice.heroIndex;
+        player.m_startBonusIndex = choice.startBonusIndex;
     }
 }
 
@@ -7300,9 +7426,16 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
             // With HD+ a hot-seat player who takes another seat of a new
             // random map, where all seats have the same towns and heroes
             // to choose from, takes the town and hero along.
+            // With a mirrored template town, hero and bonus stay with the
+            // seat instead.
+            const bool seatsKeepChoices = HasMirrorTemplate();
+            if (seatsKeepChoices)
+                netPlayerHandler.LeaveChoicesToSeats();
             netPlayerHandler.SetNextPlayer(pos,
                 gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn
                     && m_randomMapSelected && !loadGameMode && !saveGameMode);
+            if (seatsKeepChoices)
+                netPlayerHandler.TakeChoicesOfSeats();
             MakeHeroFilter();
             if (gbRemoteOn) {
                 SendPlayerPositions(NET_BROADCAST_DPID);
@@ -7325,10 +7458,16 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
                 }
                 setup->playerPos[player->m_playerPos] = setup->playerPos[pos];
                 setup->playerPos[pos] = pos;
-                player->m_playerPos = pos;
-                player->m_heroIndex = DEFAULT_HERO_INDEX;
-                player->m_townType = eTownNeutral;
-                MakeHeroFilter();
+                if (HasMirrorTemplate()) {
+                    netPlayerHandler.LeaveChoicesToSeats();
+                    player->m_playerPos = pos;
+                    netPlayerHandler.TakeChoicesOfSeats();
+                } else {
+                    player->m_playerPos = pos;
+                    player->m_heroIndex = DEFAULT_HERO_INDEX;
+                    player->m_townType = eTownNeutral;
+                    MakeHeroFilter();
+                }
             }
         }
     }
@@ -7407,6 +7546,8 @@ void TSingleSelectionWindow::SendPlayerFaces()
 bool TSingleSelectionWindow::OnBeginGame()
 {
     RememberComputerChoices();
+    if (!m_randomMapSelected || loadGameMode)
+        gMirroredMap.Clear();
 
     // With folders only a file's row starts a game; the button says so.
     if (ShowsFolders() && !m_randomMapSelected
@@ -7612,12 +7753,17 @@ void TSingleSelectionWindow::TakeTown(i32 pos, TTownType town)
     UpdateTown(pos, town, true);
     CTownUpdateMsg netMsg(pos, player->m_townType);
     TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+    // The second seat of a mirrored pair has the same town.
+    if (m_randomMapSelected && HasMirrorTemplate() && !TMirroredMap::IsTwin(pos))
+        UpdateTown(pos + 1, town, true);
 }
 
 // A client's choice goes out as the host's reply to the arrows would.
 void TSingleSelectionWindow::TakeHero(i32 pos, i32 heroIndex)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
+    if (!player && HasMirrorTemplate())
+        player = netPlayerHandler.GetCompPlayerInPos(pos);
     if (!player || player->m_heroIndex == heroIndex)
         return;
     if (heroIndex != DEFAULT_HERO_INDEX
@@ -7655,12 +7801,18 @@ bool TSingleSelectionWindow::PickTownOrHero(i32 pos, i32 mouseY)
             onlyTown = town;
         }
     }
-    const bool heroes = human && (slot.GenerateHero || slot.hasRandomHero);
+    // With a mirrored template a computer player's hero can be picked too,
+    // and only the first seat of a pair has a town to pick.
+    const bool mirrored = m_randomMapSelected && HasMirrorTemplate();
+    const bool heroes = (human || mirrored) && (slot.GenerateHero || slot.hasRandomHero);
     if (townCount < 2 && (!heroes || player->m_availableHeroesCount == 0))
         return false;
     // The only town is the seat's already; the hero chosen from it stays.
     if (townCount == 1 && player->m_townType == eTownNeutral)
         player->m_townType = TTownType(onlyTown);
+
+    if (mirrored && TMirroredMap::IsTwin(pos))
+        towns = 0;
 
     i32 pickerY = mouseY - 54;
     if (gScreen.height < mouseY + 167)
@@ -8539,7 +8691,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
         TTownType townType = GetDisplayTown(playerPos);
         widget* left = GetWidget(playerPos + TOWN_LEFT1_ID);
         widget* rite = GetWidget(playerPos + TOWN_RITE1_ID);
-        if (CanChooseTown(playerPos)) {
+        const bool twin = HasMirrorTemplate() && TMirroredMap::IsTwin(playerPos);
+        if (CanChooseTown(playerPos) && !twin) {
             left->enable(true);
             rite->enable(true);
             left->show();
@@ -8658,11 +8811,11 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
         bool hasTown = true;
         if (townType == eTownNeutral)
             hasTown = false;
-        if (GetThisPlayerGamePos() == playerPos
+        if (!twin && (GetThisPlayerGamePos() == playerPos
                 || (IsHost()
                     && !pPlayer->IsHuman()
                     && (CanChooseTown(playerPos) || hasTown))
-                || iMPNetProtocol == MP_HOTSEAT) {
+                || iMPNetProtocol == MP_HOTSEAT)) {
             left->enable(true);
             rite->enable(true);
             left->show();

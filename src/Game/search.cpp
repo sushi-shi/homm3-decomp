@@ -10,6 +10,7 @@
 #include "hero.h"
 #include "herospec.h"
 #include "kb.h"
+#include "mirroredmap.h"
 #include "philai.h"
 #include "quest.h"
 #include "seerhut.h"
@@ -100,10 +101,12 @@ bool check_adjacent_monster(const hero* current_hero,
 // For one-way monoliths and whirlpools the AI prices the worst guard
 // at any exit. A friendly hero blocks an exit, an enemy is a target.
 // Each whirlpool exit considered for insertion adds another 500 to
-// the shared penalty.
+// the shared penalty. The type LITH_ONEWAY_ENTRANCE stands for the
+// entrances of a mirrored map that lead to each other, as two-way
+// monoliths do.
 void searchArray::enter_lith(const hero* current_hero,
                              const std::vector<type_point>& list,
-                             i32 cell_type, i32 excluded,
+                             i32 cell_type, i32 colour, i32 excluded,
                              pathCell& entry_point, i32 limit,
                              type_search_type search_type)
 {
@@ -119,9 +122,12 @@ void searchArray::enter_lith(const hero* current_hero,
     count = list.size();
     type_point exit_point;
     i32 barrierValue = 0;
-    if (search_type >= const_AI_search && cell_type != LITH_TWOWAY) {
+    const bool twoWay = cell_type == LITH_TWOWAY || cell_type == LITH_ONEWAY_ENTRANCE;
+    if (search_type >= const_AI_search && !twoWay) {
         for (i = 0; i < count; i++) {
             exit_point = list[i];
+            if (!gMirroredMap.Reaches(cell_type, colour, entry_point.z, exit_point.z))
+                continue;
             cell = gpGame->worldMap.cell(exit_point.x, exit_point.y,
                                          exit_point.z);
             if (cell->type != cell_type || cell->extraInfo == excluded
@@ -140,6 +146,8 @@ void searchArray::enter_lith(const hero* current_hero,
     pathCell exit_cell = entry_point;
     for (i = 0; i < count; i++) {
         exit_point = list[i];
+        if (!gMirroredMap.Reaches(cell_type, colour, entry_point.z, exit_point.z))
+            continue;
         cell = gpGame->worldMap.cell(exit_point.x, exit_point.y,
                                      exit_point.z);
         if (cell->type == HERO) {
@@ -151,7 +159,7 @@ void searchArray::enter_lith(const hero* current_hero,
             continue;
         }
         monster = entry_point.monster;
-        if (search_type >= const_AI_search && cell_type != LITH_TWOWAY)
+        if (search_type >= const_AI_search && !twoWay)
             gpAdvManager->FindAdjacentMonster(exit_point, monster,
                                               entry_point.monster);
         exit_cell.x = exit_point.x;
@@ -361,20 +369,26 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case LITH_ONEWAY_ENTRANCE:
         if (search_type < const_AI_enemy_search)
             return false;
-        enter_lith(current_hero, gpGame->get_lith_exits(mapCell->objectIndex),
-                   LITH_ONEWAY_EXIT, -1, cell, limit, search_type);
+        if (gMirroredMap.active && gMirroredMap.portals.JoinsEntrances(mapCell->objectIndex))
+            enter_lith(current_hero, gpGame->get_lith_exits(mapCell->objectIndex),
+                       LITH_ONEWAY_ENTRANCE, mapCell->objectIndex, mapCell->extraInfo,
+                       cell, limit, search_type);
+        else
+            enter_lith(current_hero, gpGame->get_lith_exits(mapCell->objectIndex),
+                       LITH_ONEWAY_EXIT, mapCell->objectIndex, -1, cell, limit,
+                       search_type);
         return false;
     case LITH_TWOWAY:
         if (search_type < const_AI_enemy_search)
             return false;
         enter_lith(current_hero, gpGame->get_liths(mapCell->objectIndex),
-                   LITH_TWOWAY, mapCell->extraInfo, cell, limit,
-                   search_type);
+                   LITH_TWOWAY, mapCell->objectIndex, mapCell->extraInfo, cell,
+                   limit, search_type);
         return false;
     case WHIRLPOOL:
         if (search_type < const_AI_enemy_search)
             return false;
-        enter_lith(current_hero, gpGame->get_whirlpools(), WHIRLPOOL,
+        enter_lith(current_hero, gpGame->get_whirlpools(), WHIRLPOOL, 0,
                    mapCell->extraInfo, cell, limit, search_type);
         return false;
     case TOWN:

@@ -180,3 +180,27 @@ variants = [
   { name = "1024x768-32-filters", display = "1600x1200", hd-reference = "1024x768-mode6-on-1600x1200", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters", "window"], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "1024x768", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
   { name = "800x600-32-filters", display = "1200x900", hd-reference = "800x600-mode6-on-1200x900", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters"], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "800x600", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
 ]
+
+[random-maps]
+description = """Random maps from fixed seeds, ordinary ones and HD+'s \
+mirrored ones, are the HD mod's to the last byte of the map file, and the \
+set-up window pairs the seats of a mirrored map as the mod's does."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = [
+  { name = "mirror-seats", variants = ["mirror-seats"] },
+  { name = "random-map", variants = ["random-map"] },
+  { name = "random-map-islands", variants = ["random-map-islands"] },
+  { name = "mirror-diamond", variants = ["mirror-diamond"] },
+  { name = "mirror-skirmish", variants = ["mirror-skirmish"] },
+  { name = "mirror-h3dm1", variants = ["mirror-h3dm1"] },
+]
+# The window's choices (docs/hd-menus.md, "Remembered choices").
+variants = [
+  { name = "mirror-seats", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 1, 2, 2, 0, 2, 40, 0, 0, 0, 1, 1, 1" } },
+  { name = "random-map", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 72, 2, 2, 0, 0, 2, 0, 0, 0, 0, 1, 1, 1" } },
+  { name = "random-map-islands", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 2, 2, 1, 2, 1, 0, 0, 0, 0, 1, 1, 1" } },
+  { name = "mirror-diamond", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 1, 2, 6, 0, 1, 40, 0, 0, 0, 1, 1, 1" } },
+  { name = "mirror-skirmish", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 72, 1, 2, 0, 0, 2, 41, 0, 0, 0, 1, 1, 1" } },
+  { name = "mirror-h3dm1", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 1, 2, 0, 3, -1, 31, 0, 0, 0, 1, 1, 1" } },
+]

@@ -46,6 +46,7 @@
 #include "gamecontext.h"
 #include "mainmenu.h"
 #include "message.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "multiplayerwindow.h"
@@ -1380,6 +1381,7 @@ static i32 DoNewGame()
             giThisGamePos = 0;
             gpGame->SetupFirstPlayer();
 
+            gMirroredMap.Clear();
             if (!gpGame->NewMap(gpGame->sSetup.m_path,
                                 gpGame->sSetup.cFilename, NULL, GAME_TYPE_DEFAULT)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);

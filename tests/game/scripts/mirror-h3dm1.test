@@ -1,0 +1,6 @@
+# HD+'s mirrored map of the template h3dm1 with a random amount of water and
+# random monsters.
+wait window TMainMenu
+map-seed 7654321
+include common/to-random-map
+include common/save-game

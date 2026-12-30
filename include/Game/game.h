@@ -806,15 +806,17 @@ public:
     void ClaimGarrison(i32 garrisonId, i32 newPlayerOwner);
     void clear_event_records(char player_id);
     type_point get_underground_gate_exit(const NewmapCell* cell) const;
-    bool get_random_lith_exit(i32 color, type_point& result) const;
+    // Where the hero comes out who enters a portal or whirlpool on a level.
+    bool get_random_lith_exit(const NewmapCell* entrance, i32 level,
+                              type_point& result) const;
 private:
     bool get_random_lith(const std::vector<type_point>& points,
                                   type_point& result, i32 cell_type,
-                                  i32 excluded) const;
+                                  i32 excluded, i32 colour, i32 level) const;
 public:
-    bool get_random_lith(i32 color, i32 excluded,
+    bool get_random_lith(const NewmapCell* lith, i32 level,
                                   type_point& result) const;
-    bool get_random_whirlpool(i32 excluded, type_point& result) const;
+    bool get_random_whirlpool(i32 excluded, i32 level, type_point& result) const;
     void record_claim_mine(i32 id, i32 new_owner);
 
     void record_claim_town(i32 id, i32 new_owner);

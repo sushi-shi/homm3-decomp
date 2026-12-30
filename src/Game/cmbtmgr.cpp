@@ -25,6 +25,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "mapcell.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "monframeinfo.h"
 #include "mousemgr.h"
@@ -1466,7 +1467,8 @@ void combatManager::DetermineCombatTerrain()
                 && EventCell->is_trigger)) {
         terrain = eTerrainWater;
         OnBoats = true;
-    } else if (map_point.z > 0) {
+    } else if (map_point.z > 0 && !gMirroredMap.active) {
+        // The underground of a mirrored map is open land.
         terrain = eTerrainSubterranean;
     } else if (EventCell->get_map_object() == MINE
             && EventCell->is_trigger

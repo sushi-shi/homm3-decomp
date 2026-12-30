@@ -46,6 +46,7 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
@@ -2528,6 +2529,15 @@ const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
 const i32 HD_RULE_TABLES = 11;
 const i32 HD_RULE_ROWS_TABLE = 7;
 const i32 HD_RULE_SEED_TABLE = 10;
+// The rules in force, one bit each, of which our game has one, and the
+// portals of a mirrored map that lead across (TMirrorPortals). The mod
+// writes the entrances twice and leaves out the exits, so a template that
+// joins entrances to exits plays otherwise after loading.
+const i32 HD_RULE_SWITCHES_TABLE = 3;
+const u8 HD_RULE_SWITCH_MIRROR = 2;
+const i32 HD_RULE_ENTRANCES_TABLE = 4;
+const i32 HD_RULE_ENTRANCES_AGAIN_TABLE = 5;
+const i32 HD_RULE_TWO_WAY_TABLE = 6;
 const u8 HD_RULE_ROWS = 48;
 static const u32 g_hdRuleTableSizes[HD_RULE_TABLES] = {
     8, 8, 32, 4, 4, 4, 4, 2, 48 * 4, 48 * 80, 4
@@ -2542,12 +2552,19 @@ static void SaveHDRulesBlock(TAbstractFile* outfile)
             rules[0] = HD_RULE_ROWS;
         else if (i == HD_RULE_SEED_TABLE)
             memcpy(&rules[0], &g_lastRandomMapSeed, sizeof(g_lastRandomMapSeed));
+        else if (gMirroredMap.active && i == HD_RULE_SWITCHES_TABLE)
+            rules[0] = HD_RULE_SWITCH_MIRROR;
+        else if (gMirroredMap.active
+                 && (i == HD_RULE_ENTRANCES_TABLE || i == HD_RULE_ENTRANCES_AGAIN_TABLE))
+            memcpy(&rules[0], &gMirroredMap.portals.entrances, rules.size());
+        else if (gMirroredMap.active && i == HD_RULE_TWO_WAY_TABLE)
+            memcpy(&rules[0], &gMirroredMap.portals.twoWay, rules.size());
         outfile->write(&rules[0], rules.size());
     }
 }
 
 // Pass over the rules whose number of tables has been read, but for the
-// seed.
+// seed and a mirrored map.
 static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
 {
     if (tables < 0 || tables > HD_RULE_TABLES)
@@ -2558,6 +2575,12 @@ static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
             return false;
         if (i == HD_RULE_SEED_TABLE)
             memcpy(&g_lastRandomMapSeed, &rules[0], sizeof(g_lastRandomMapSeed));
+        else if (i == HD_RULE_SWITCHES_TABLE)
+            gMirroredMap.active = (rules[0] & HD_RULE_SWITCH_MIRROR) != 0;
+        else if (i == HD_RULE_ENTRANCES_AGAIN_TABLE)
+            memcpy(&gMirroredMap.portals.entrances, &rules[0], rules.size());
+        else if (i == HD_RULE_TWO_WAY_TABLE)
+            memcpy(&gMirroredMap.portals.twoWay, &rules[0], rules.size());
     }
     return true;
 }
@@ -2581,6 +2604,7 @@ static void SaveHDPlusBlock(TAbstractFile* outfile)
 // A save without the block, or with a damaged one, knows of no visits.
 static void LoadHDPlusBlock(TAbstractFile* infile)
 {
+    gMirroredMap.Clear();
     if (!gHDOptions.hdPlus || !gpAdvManager)
         return;
     g_lastRandomMapSeed = 0;
@@ -3405,19 +3429,22 @@ void game::GiveTroopsToNeutralTown(i32 iTownId)
     }
 }
 
+// On a mirrored map a town below gets the troops of the one above when that
+// gets some, and none of its own; the chance is rolled all the same.
 void game::GiveTroopsToNeutralTowns()
 {
     for (i32 i = 0; i < townPool.size(); ++i) {
         if (townPool[i].playerOwner < 0) {
-            if (townPool[i].IsCastle()) {
-                if (Random(0, 100)
-                    < g_neutralTownFortifiedReinforcementChance)
-                    GiveTroopsToNeutralTown(i);
-            } else {
-                if (Random(0, 100)
-                    < g_neutralTownOpenReinforcementChance)
-                    GiveTroopsToNeutralTown(i);
-            }
+            const i32 chance = townPool[i].IsCastle()
+                ? g_neutralTownFortifiedReinforcementChance
+                : g_neutralTownOpenReinforcementChance;
+            if (Random(0, 100) >= chance)
+                continue;
+            if (gMirroredMap.active && townPool[i].mapZ == 1)
+                continue;
+            GiveTroopsToNeutralTown(i);
+            if (gMirroredMap.active)
+                gMirroredMap.MirrorNeutralTown(i);
         }
     }
 }
@@ -3568,6 +3595,9 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     if (gpAdvManager)
         gpAdvManager->ForgetUniversityVisits();
 
+    if (gMirroredMap.active && gMirroredMap.justMade)
+        playerHeroFaces = gMirroredMap.chosenHeroes;
+
     gbInNewGameSetup = 1;
 
     RandomizeHeroPool();
@@ -3682,6 +3712,10 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                     else
                         temp = Random(NEW_MAP_BONUS_GOLD, NEW_MAP_BONUS_RESOURCE);
                 }
+                // The bonus of a mirrored pair is the first one's.
+                const bool twin = gMirroredMap.active && TMirroredMap::IsTwin(i);
+                if (twin)
+                    temp = gpGame->sSetup.startingBonus[i - 1];
                 gpGame->sSetup.startingBonus[i] =
                     static_cast<i8>(temp);
 
@@ -3694,8 +3728,10 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                         break;
                     hero* curr_hero = GetHero(HeroID);
                     if (curr_hero != NULL) {
-                        curr_hero->GiveArtifact(
-                            GetRandomArtifactId(ArtifactClassTreasure));
+                        static TArtifact pairArtifacts[kNumPlayers / 2];
+                        if (!twin)
+                            pairArtifacts[i / 2] = GetRandomArtifactId(ArtifactClassTreasure);
+                        curr_hero->GiveArtifact(pairArtifacts[i / 2]);
                     }
                     break;
                 }
@@ -3762,6 +3798,10 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
         clear_event_records();
 
     gbInNewGameSetup = 0;
+
+    if (gMirroredMap.active)
+        gMirroredMap.MirrorPlayers();
+    gMirroredMap.justMade = false;
 }
 
 // The map file stays open throughout start_map.
@@ -3780,6 +3820,7 @@ bool game::NewMap(const char* mapPath, const char* mapName,
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
+    gMirroredMap.MirrorObjects();
     return true;
 }
 
@@ -6894,6 +6935,7 @@ void game::set_weekly_recruits(i32 playerPos)
     i32 i;
     type_artifact artifact(eArtifactNone);
 
+    gMirroredMap.BeginRecruits(playerPos);
     for (recruit = 0; recruit < playerData::TAVERN_RECRUIT_COUNT; ++recruit) {
         if (pPlayer->recruits[recruit] < 0) {
             if (pPlayer->recruits[1 - recruit] < 0) {
@@ -6904,8 +6946,12 @@ void game::set_weekly_recruits(i32 playerPos)
             }
 
             if (!is_tutorial || week > 2) {
-                hero_id = GetNewHeroId(
-                    playerPos, excluded, recruit == 0, kNumHeroClasses);
+                hero_id = gMirroredMap.active
+                    ? gMirroredMap.Recruit(playerPos, excluded, recruit == 0, kNumHeroClasses)
+                    : eHeroNone;
+                if (hero_id == eHeroNone)
+                    hero_id = GetNewHeroId(
+                        playerPos, excluded, recruit == 0, kNumHeroClasses);
             } else if (week == 1) {
                 hero_id = get_new_hero(eClassCleric);
             } else if (recruit == 0) {
@@ -6932,6 +6978,7 @@ void game::set_weekly_recruits(i32 playerPos)
             SetRandomHeroArmies(hero_id, false, false);
         }
     }
+    gMirroredMap.EndRecruits(playerPos);
 }
 
 void game::replace_recruit(i32 playerPos, i32 recruitSlot)
@@ -7058,6 +7105,8 @@ void game::PerWeek()
         generatorPool[i].Grow(false);
 
     obscuring_hero = NULL;
+    const NewmapCell* first_cell;
+    hero* first_hero;
     for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
@@ -7070,6 +7119,43 @@ void game::PerWeek()
                 } else {
                     obscuring_hero = GetHero(map_cell->GetHeroId());
                     obscuring_hero->restore_cell();
+                }
+
+                // On a mirrored map the four that change by chance change
+                // as the one above did, which a hero may stand on.
+                if (gMirroredMap.active && z == 1
+                    && (map_cell->type == FOUNTAIN_OF_FORTUNE
+                        || map_cell->type == MYSTICAL_GARDEN
+                        || map_cell->type == REFUGEE_CAMP
+                        || map_cell->type == WINDMILL)) {
+                    first_cell = worldMap.cell(x, y, 0);
+                    first_hero = first_cell->is_trigger && first_cell->type == HERO
+                        ? GetHero(first_cell->GetHeroId()) : NULL;
+                    if (first_hero)
+                        first_hero->restore_cell();
+                    switch (map_cell->type) {
+                    case FOUNTAIN_OF_FORTUNE:
+                        map_cell->fountain_of_fortune_info.luck_bonus =
+                            first_cell->fountain_of_fortune_info.luck_bonus;
+                        break;
+                    case MYSTICAL_GARDEN:
+                        map_cell->FillGarden(first_cell->GetGardenResource());
+                        break;
+                    case REFUGEE_CAMP:
+                        map_cell->extraInfo = first_cell->extraInfo;
+                        map_cell->objectIndex = first_cell->objectIndex;
+                        break;
+                    default:
+                        // The windmill, full again.
+                        map_cell->set_windmill(first_cell->wind_mill_info.resource,
+                                               first_cell->wind_mill_info.amount);
+                        break;
+                    }
+                    if (first_hero)
+                        first_hero->obscure_cell();
+                    if (obscuring_hero)
+                        obscuring_hero->obscure_cell();
+                    continue;
                 }
 
                 switch (map_cell->type) {
@@ -7215,12 +7301,17 @@ void game::PerMonth()
 
     if (giMonthType == g_monthEffectCreature) {
         const TCreatureType creature = TCreatureType(giMonthTypeExtra);
-        for (z = 0; z < GetNumMapLevels(); ++z) {
+        // On a mirrored map a stack above gets a twin below, and none comes
+        // where something below stands in the way of it.
+        const i32 levels = gMirroredMap.active ? 1 : GetNumMapLevels();
+        for (z = 0; z < levels; ++z) {
             // Retail bug: The width bounds y and the height bounds x.
             // Maps are square.
             for (y = 0; y < MAP_WIDTH; ++y) {
                 for (x = 0; x < MAP_HEIGHT; ++x) {
                     tempCell = worldMap.cell(x, y, z);
+                    if (gMirroredMap.active && worldMap.cell(x, y, 1)->is_trigger)
+                        continue;
                     if (tempCell->is_trigger || !tempCell->Passable)
                         continue;
                     if (tempCell->GroundSet == eTerrainWater
@@ -7237,6 +7328,10 @@ void game::PerMonth()
                     tempCell->monster_info.qty = 2 * GetRandomNumTroops(creature);
                     tempCell->monster_info.disposition =
                         Random(1, g_monthMonsterDispositionMax);
+                    if (gMirroredMap.active) {
+                        InsertObject(x, y, 1, MONSTER, creature, 0);
+                        worldMap.cell(x, y, 1)->extraInfo = tempCell->extraInfo;
+                    }
                 }
             }
         }
@@ -7454,7 +7549,8 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
     }
 
     i = 1;
-    if (Random(1, 100) <= 88 && traits->m_2ndStack != eCreatureNone) {
+    if (gMirroredMap.ArmyRoll(TMirroredMap::SECOND_STACK) <= 88
+        && traits->m_2ndStack != eCreatureNone) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
             heroPool[iHero].GiveArtifact(artifact, false, false);
@@ -7469,7 +7565,8 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
         }
     }
 
-    if (Random(1, 100) <= 25 && traits->m_3rdStack != eCreatureNone) {
+    if (gMirroredMap.ArmyRoll(TMirroredMap::THIRD_STACK) <= 25
+        && traits->m_3rdStack != eCreatureNone) {
         current_army->armies[i] = traits->m_3rdStack;
         current_army->numTroops[i] = Random(traits->m_3rdStackLow,
                                             traits->m_3rdStackHigh);
@@ -7721,13 +7818,14 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
                 chosen = gHDOptions.hdPlus
                     && heroAllocInfo[startingHeroIds[i]] == hero::HERO_AVAILABILITY_FREE;
 
-            // The former campaign-specific choice now makes the same call
-            // as a normal game.
+            HeroID = eHeroNone;
             if (chosen)
                 HeroID = startingHeroIds[i];
-            else if (gbInCampaign)
-                HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
-            else
+            else if (gMirroredMap.active)
+                HeroID = gMirroredMap.StartingHero(i, sSetup.alignment[i]);
+            // The former campaign-specific choice now makes the same call
+            // as a normal game.
+            if (HeroID == eHeroNone)
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
             // Retail bug: after a restart the computer players draw new
@@ -9234,10 +9332,11 @@ void game::CheckForTownEvent()
 
 // Draw among usable exit tiles. An enemy occupying an exit can be
 // attacked there. Friendly heroes block the exit. A whirlpool can
-// contribute several tiles with the same excluded object ID.
+// contribute several tiles with the same excluded object ID. On a mirrored
+// map most portals keep to the level the hero is on.
 bool game::get_random_lith(const std::vector<type_point>& points,
                                     type_point& result, i32 cell_type,
-                                    i32 excluded) const
+                                    i32 excluded, i32 colour, i32 level) const
 {
     i32 lith_count = points.size();
     i32 open_count = 0;
@@ -9247,6 +9346,8 @@ bool game::get_random_lith(const std::vector<type_point>& points,
 
     for (i = 0; i < lith_count; ++i) {
         exit_point = points[i];
+        if (!gMirroredMap.Reaches(cell_type, colour, level, exit_point.z))
+            continue;
         exit_cell = worldMap.cell(
             exit_point.x, exit_point.y, exit_point.z);
         if (exit_cell->type == HERO && exit_cell->is_trigger
@@ -9268,6 +9369,8 @@ bool game::get_random_lith(const std::vector<type_point>& points,
     open_count = Random(1, open_count);
     for (i = 0; i < lith_count; ++i) {
         exit_point = points[i];
+        if (!gMirroredMap.Reaches(cell_type, colour, level, exit_point.z))
+            continue;
         exit_cell = worldMap.cell(
             exit_point.x, exit_point.y, exit_point.z);
         if (exit_cell->type == HERO && exit_cell->is_trigger
@@ -9291,19 +9394,27 @@ bool game::get_random_lith(const std::vector<type_point>& points,
     return false;
 }
 
-bool game::get_random_lith_exit(i32 color, type_point& result) const
+// On a mirrored map the entrances of a colour can lead to each other
+// (HD+ lists them among the exits).
+bool game::get_random_lith_exit(const NewmapCell* entrance, i32 level,
+                                type_point& result) const
 {
-    return get_random_lith(lith_exits[color], result, LITH_ONEWAY_EXIT, -1);
+    const i32 color = entrance->objectIndex;
+    if (gMirroredMap.active && gMirroredMap.portals.JoinsEntrances(color))
+        return get_random_lith(lith_exits[color], result, LITH_ONEWAY_ENTRANCE,
+                               entrance->extraInfo, color, level);
+    return get_random_lith(lith_exits[color], result, LITH_ONEWAY_EXIT, -1, color, level);
 }
 
-bool game::get_random_lith(i32 color, i32 excluded, type_point& result) const
+bool game::get_random_lith(const NewmapCell* lith, i32 level, type_point& result) const
 {
-    return get_random_lith(two_way_liths[color], result, LITH_TWOWAY, excluded);
+    return get_random_lith(two_way_liths[lith->objectIndex], result, LITH_TWOWAY,
+                           lith->extraInfo, lith->objectIndex, level);
 }
 
-bool game::get_random_whirlpool(i32 excluded, type_point& result) const
+bool game::get_random_whirlpool(i32 excluded, i32 level, type_point& result) const
 {
-    return get_random_lith(whirlpools, result, WHIRLPOOL, excluded);
+    return get_random_lith(whirlpools, result, WHIRLPOOL, excluded, 0, level);
 }
 
 type_point game::get_underground_gate_exit(const NewmapCell* cell) const
