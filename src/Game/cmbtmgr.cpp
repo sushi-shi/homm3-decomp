@@ -822,8 +822,6 @@ i32 combatManager::Open(i32 newPriority)
         gpWindowManager->AddWindow(mainWindow, APPEND_PRIORITY, true);
     }
 
-    if (!InPlacementPhase)
-        Era::endTactics(*this, false);
     UpdateArmyLuckAndMorale();
     if (InPlacementPhase && !IsQuickCombat()) {
         currControl = BattleTacticsAdvantage <= 0 ? COMBAT_DEFENDER : COMBAT_ATTACKER;
@@ -895,6 +893,11 @@ i32 combatManager::Open(i32 newPriority)
 
     chatMan.ResumeTimeOuts();
     netMsgHandlerPause = new CNetMsgHandlerPause();
+    if (!InPlacementPhase) {
+        // Rules shoot and cast here, so the field has to be on the screen.
+        Era::endTactics(*this, false);
+        UpdateArmyLuckAndMorale();
+    }
     if (Era::plugins() && !InPlacementPhase && !IsQuickCombat()) {
         Era::roundLine(*this, 0);
     }
