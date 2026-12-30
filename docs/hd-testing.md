@@ -262,7 +262,7 @@ of the HD mod, beside its data folder, that are copied beside the game:
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved, and, where the HD mod was recorded, the mod's outside the accepted differences. | That a screen nobody recorded on the mod looks like the mod's: approval says someone looked. |
 | `advmap`, `combat`, `hd-options` | The same for the adventure map on one and on sixteen threads, the battle, and the options that are off in a fresh installation. | The same. |
 | `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
-| `gdi` | What the display shows in modes 1, 2 and 5, in full screen and in a window, with each filter of modes 2 and 5. | Other sizes and scales than 1024 x 768 on 1600 x 1200. |
+| `gdi` | What the display shows in modes 1, 2 and 5, in full screen and in a window, with each filter of modes 2 and 5. | Other sizes and scales than 1024 x 768 on 1600 x 1200 and, for mode 5, 800 x 600 on 1200 x 900. |
 | `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, the game draws the same screens, and the display shows each filter as approved. | The same picture from another graphics driver. `driver.log` says `shown with GDI` when the display has no OpenGL. A filter the graphics driver refuses is drawn as another one; the script fails then, with the driver's reason in the log. |
 
 ### The reference engine build
@@ -342,7 +342,9 @@ window list compared with the file of the same test and name. A picture is
 - or it **differs**. The runner prints the number of pixels, the largest
   difference of a colour level (0 to 255) and the largest regions, and the
   test is `unlike HD` when it has no other fault. One or two levels on many
-  pixels of a filtered picture are rounding; a large step is another picture.
+  pixels of a filtered picture are not to be waved through: the filters
+  equal the mod's to the last level, so a small step means that something is
+  added, rounded or scaled in another order.
 
 `index.html` lists every file with its verdict, and below, for each one
 that is not identical, our picture, the mod's and their difference: the
@@ -373,10 +375,10 @@ nix run .#gametest -- compare-hd FOLDER 1024x768-mode5   # any folder of
 
 compares again without running the game.
 
-The sets `...-on-1600x1200` and `1024x768-mode1` hold pictures of the
-display for the scripts `opengl-filters`, `gdi-filters` and `window`. These
-stay on the menus, where nothing moves and no chat line covers the picture.
-The mod shows nothing in modes 2 and 4 under Wine, so there are no pictures to
+The sets `...-on-1600x1200`, `...-on-1200x900` and `1024x768-mode1` hold
+pictures of the display for the scripts `opengl-filters`, `gdi-filters` and
+`window`. These stay on the menus, where nothing moves and no chat line
+covers the picture. The mod shows nothing in modes 2 and 4 under Wine, so there are no pictures to
 compare for those. Its display was saved without the Windows cursor, which
 ours has.
 

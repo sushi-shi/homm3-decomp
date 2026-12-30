@@ -51,9 +51,10 @@ inline u32 SourcePixel(const TPixelPlane& source, i32 x, i32 y)
 }
 
 // The fixed-point step from one target pixel to the next.
-inline u32 Step(i32 sourceSize, i32 targetSize)
+inline u32 Step(i32 sourceSize, i32 targetSize, EScaleStep step)
 {
-    return (static_cast<u32>(sourceSize) * 65536 + 32768) / targetSize;
+    const u32 size = static_cast<u32>(sourceSize) * 65536;
+    return (step == STEP_HALF_PIXEL_MORE ? size + 32768 : size) / targetSize;
 }
 
 u32 BilinearPixel(const TPixelPlane& source, u32 sx,
@@ -104,10 +105,10 @@ void ScaleNearest(const TPixelPlane& source, const TPixelPlane& target,
 }
 
 void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
-                   const RECT& out, ESharpening sharpening)
+                   const RECT& out, ESharpening sharpening, EScaleStep step)
 {
-    const u32 stepX = Step(source.width, target.width);
-    const u32 stepY = Step(source.height, target.height);
+    const u32 stepX = Step(source.width, target.width, step);
+    const u32 stepY = Step(source.height, target.height, step);
     if (sharpening == SHARPEN_NONE) {
         for (i32 y = out.top; y < out.bottom; ++y) {
             u32* to = target.Row(y);
@@ -118,8 +119,8 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
     }
 
     // Each pixel is sharpened against the unsharpened pixels to its right
-    // and below it, so one more row and column are interpolated. The
-    // picture's last row has none below it and stays as it is.
+    // and below it, so one more row and column are interpolated, past the
+    // picture's own last ones too.
     const i32 width = out.right - out.left + 1;
     u32* const rows = static_cast<u32*>(malloc(width * 2 * sizeof(u32)));
     if (!rows)
@@ -129,10 +130,6 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
     for (i32 first = 0; first < width; ++first)
         above[first] = BilinearPixel(source, (out.left + first) * stepX, out.top * stepY);
     for (i32 y = out.top; y < out.bottom; ++y) {
-        if (y + 1 >= target.height) {
-            memcpy(target.Row(y) + out.left, above, (width - 1) * sizeof(u32));
-            break;
-        }
         for (i32 next = 0; next < width; ++next)
             below[next] = BilinearPixel(source, (out.left + next) * stepX, (y + 1) * stepY);
         u32* to = target.Row(y) + out.left;
@@ -356,19 +353,21 @@ void Scale2xSaI(const TPixelPlane& source, const TPixelPlane& target,
 #endif
 }
 
-namespace {
-// x87 rounding: to nearest, halves to even.
-i32 RoundToEven(double value)
+// A partial sum, stored so that every compiler adds in the order written.
+static inline double Stored(double value)
 {
-    double rounded = floor(value + 0.5);
-    if (rounded - value == 0.5 && fmod(rounded, 2.0) != 0.0)
-        rounded -= 1.0;
-    return static_cast<i32>(rounded);
-}
+    volatile double stored = value;
+    return stored;
 }
 
+// A grey's length is its level times 394758, and greys 15 levels apart
+// differ by exactly the most that 2xSaI takes for one colour. So the last
+// bit of each sum, its order and the fraction dropped at the end decide what
+// becomes of the soft edges of grey letters; they are the HD edition's.
 static void FillColorLengths(const TPixelPlane& table, const RECT& out)
 {
+    // 1 - 0.0593 - 0.2627 as doubles subtract it, which is not 0.678.
+    const double GREEN = 0.67799999999999994;
     // (0.5 / (1 - 0.0593))^2 and (0.5 / (1 - 0.2627))^2.
     const double BLUE_DIFFERENCE = 0.2825125340358388;
     const double RED_DIFFERENCE = 0.4598874316977486;
@@ -379,13 +378,14 @@ static void FillColorLengths(const TPixelPlane& table, const RECT& out)
             const double red = static_cast<double>((color >> 16) & 0xff);
             const double green = static_cast<double>((color >> 8) & 0xff);
             const double blue = static_cast<double>(color & 0xff);
-            const double luma = blue * 0.0593 + red * 0.2627 + green * 0.678;
+            const double luma
+                = Stored(Stored(green * GREEN + red * 0.2627) + blue * 0.0593);
             const double blueDifference = blue - luma;
             const double redDifference = red - luma;
-            const double length = sqrt(redDifference * redDifference * RED_DIFFERENCE
-                                       + luma * luma
-                                       + blueDifference * blueDifference * BLUE_DIFFERENCE);
-            to[x] = static_cast<u32>(RoundToEven(length * 394758.0));
+            const double length = sqrt(
+                Stored(Stored(blueDifference * blueDifference * BLUE_DIFFERENCE + luma * luma)
+                       + redDifference * redDifference * RED_DIFFERENCE));
+            to[x] = static_cast<u32>(length * 394758.0);
         }
     }
 }
@@ -420,7 +420,7 @@ void TScalePass::Run(const RECT& out) const
         ScaleNearest(source, target, out);
         break;
     case KERNEL_BILINEAR:
-        ScaleBilinear(source, target, out, sharpening);
+        ScaleBilinear(source, target, out, sharpening, step);
         break;
     case KERNEL_FIVE_TAP:
         SharpenFiveTap(source, target, out, sharpening);

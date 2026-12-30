@@ -4,15 +4,14 @@
 #include <string>
 
 #include "opengl.h"
+#include "opengldrawing.h"
 #include "openglsettings.h"
 #include "openglshaders.h"
-#include "scalers.h"
 
 class Bitmap16Bit;
-class TOpenGlDrawing;
 
-// Shows a picture of 32-bit pixels in a window with OpenGL, on a thread of
-// its own. The game never waits for the display: it copies the pixels that
+// Shows a picture of the game's pixels in a window with OpenGL, on a thread
+// of its own. The game never waits for the display: it copies the pixels that
 // changed and wakes the thread, which draws the picture as it is then.
 //
 //     game's thread                       drawing thread
@@ -97,7 +96,7 @@ private:
 
     // Everything below belongs to the lock.
     CRITICAL_SECTION m_lock;
-    TPixelPlane m_picture;
+    TOpenGlPicture m_picture;
     i32 m_firstRow;
     i32 m_endRow;
     i32 m_surfaceWidth;

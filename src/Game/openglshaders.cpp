@@ -131,16 +131,21 @@ const char* const kPlain[] = {
     "}",
 };
 
+// Many colours lie, on paper, exactly between two the display can show, and
+// the last bit of the sum decides which one it gets. So the programs from
+// here on add and multiply in the order of the HD edition's.
+
 // Each pixel against the four beside it: 1 + 4 s of itself less s of each.
 const char* const kSharpen[] = {
     "vec3 Filtered()",
     "{",
     "    vec2 pixel = 1.0 / texSize;",
-    "    vec3 beside = SAMPLE(tex01, fTex - vec2(pixel.x, 0.0)).rgb",
-    "        + SAMPLE(tex01, fTex + vec2(pixel.x, 0.0)).rgb",
-    "        + SAMPLE(tex01, fTex - vec2(0.0, pixel.y)).rgb",
-    "        + SAMPLE(tex01, fTex + vec2(0.0, pixel.y)).rgb;",
-    "    vec3 color = (1.0 + 4.0 * coefs.x) * SAMPLE(tex01, fTex).rgb - coefs.x * beside;",
+    "    float beside = -coefs.x;",
+    "    vec3 color = SAMPLE(tex01, fTex + vec2(0.0, pixel.y)).rgb * beside;",
+    "    color = color + SAMPLE(tex01, fTex - vec2(pixel.x, 0.0)).rgb * beside;",
+    "    color = color + SAMPLE(tex01, fTex).rgb * (coefs.x * 4.0 + 1.0);",
+    "    color = color + SAMPLE(tex01, fTex + vec2(pixel.x, 0.0)).rgb * beside;",
+    "    color = color + SAMPLE(tex01, fTex - vec2(0.0, pixel.y)).rgb * beside;",
     "    return clamp(color, 0.0, 1.0);",
     "}",
 };
@@ -154,7 +159,7 @@ const char* const kHermite[] = {
     "    vec2 first = floor(place);",
     "    vec2 way = place - first;",
     "    way = way * way * way * (way * (way * 6.0 - 15.0) + 10.0);",
-    "    return SAMPLE(tex01, (first + way + 0.5) / texSize).rgb;",
+    "    return SAMPLE(tex01, (first + 0.5 + way) / texSize).rgb;",
     "}",
 };
 
@@ -163,11 +168,11 @@ const char* const kCubic[] = {
     "vec4 Weights(float way)",
     "{",
     "    float square = way * way;",
-    "    float cube = square * way;",
-    "    return vec4(-0.5 * cube + square - 0.5 * way,",
-    "                1.5 * cube - 2.5 * square + 1.0,",
-    "                -1.5 * cube + 2.0 * square + 0.5 * way,",
-    "                0.5 * cube - 0.5 * square);",
+    "    vec4 powers = vec4(1.0, way, square, square * way);",
+    "    return vec4(dot(powers, vec4(0.0, -0.5, 1.0, -0.5)),",
+    "                dot(powers, vec4(1.0, 0.0, -2.5, 1.5)),",
+    "                dot(powers, vec4(0.0, 0.5, 2.0, -1.5)),",
+    "                dot(powers, vec4(0.0, 0.0, -0.5, 0.5)));",
     "}",
     "vec3 Pixel(vec2 pixel)",
     "{",
@@ -193,44 +198,57 @@ const char* const kCubic[] = {
 };
 
 // 6 x 6 pixels weighed by sin(pi d) sin(pi d / 3) / (pi d)^2 of their
-// distance d. The weights of three pixels at a time.
+// distance d; the weights of a row and of a column are divided by their
+// sums. The six pixels across or down fall into two threes, each with two
+// pixels from one to the next, which are weighed and added together:
+//
+//     pixel   -2   -1    0  | 1    2    3      | the place, way after 0
+//     three    a    b    a  | b    a    b
+//
+// Weights is given half the distance of the middle one plus a half.
 const char* const kLanczos[] = {
-    "vec3 Weights(vec3 distances)",
+    "vec3 Weights(float middle)",
     "{",
-    "    vec3 angle = max(abs(3.14159265 * distances), vec3(0.00001));",
+    "    vec3 angle = 6.283185307179586 * vec3(middle - 1.5, middle - 0.5, middle + 0.5);",
+    "    angle = max(abs(angle), 0.00001);",
     "    return sin(angle) * sin(angle / 3.0) / (angle * angle);",
     "}",
-    "vec3 Pixel(vec2 pixel)",
+    "vec3 Three(vec3 columns, float row, vec3 weights)",
     "{",
-    "    return SAMPLE(tex01, (pixel + 0.5) / texSize).rgb;",
+    "    return SAMPLE(tex01, vec2(columns.x, row)).rgb * weights.x",
+    "        + SAMPLE(tex01, vec2(columns.y, row)).rgb * weights.y",
+    "        + SAMPLE(tex01, vec2(columns.z, row)).rgb * weights.z;",
     "}",
-    "vec3 Row(vec2 first, vec3 left, vec3 right)",
+    "vec2 pixel;",
+    "vec3 columnsA, columnsB, acrossA, acrossB;",
+    "vec3 Row(float row)",
     "{",
-    "    return Pixel(first) * left.x + Pixel(first + vec2(1.0, 0.0)) * left.y",
-    "        + Pixel(first + vec2(2.0, 0.0)) * left.z",
-    "        + Pixel(first + vec2(3.0, 0.0)) * right.x",
-    "        + Pixel(first + vec2(4.0, 0.0)) * right.y",
-    "        + Pixel(first + vec2(5.0, 0.0)) * right.z;",
+    "    return Three(columnsA, row, acrossA) + Three(columnsB, row, acrossB);",
     "}",
     "vec3 Filtered()",
     "{",
-    "    vec2 place = fTex * texSize - 0.5;",
-    "    vec2 first = floor(place);",
-    "    vec2 way = place - first;",
-    "    vec3 left = Weights(vec3(-2.0, -1.0, 0.0) - way.x);",
-    "    vec3 right = Weights(vec3(1.0, 2.0, 3.0) - way.x);",
-    "    vec3 above = Weights(vec3(-2.0, -1.0, 0.0) - way.y);",
-    "    vec3 below = Weights(vec3(1.0, 2.0, 3.0) - way.y);",
+    "    pixel = 1.0 / texSize;",
+    "    vec2 place = fTex + 0.5 * pixel;",
+    "    vec2 way = fract(place / pixel);",
+    "    acrossA = Weights(0.5 - 0.5 * way.x);",
+    "    acrossB = Weights(1.0 - 0.5 * way.x);",
+    "    vec3 downA = Weights(0.5 - 0.5 * way.y);",
+    "    vec3 downB = Weights(1.0 - 0.5 * way.y);",
     "    vec3 one = vec3(1.0);",
-    "    float sum = (dot(left, one) + dot(right, one)) * (dot(above, one) + dot(below, one));",
-    "    first -= 2.0;",
-    "    vec3 color = Row(first, left, right) * above.x",
-    "        + Row(first + vec2(0.0, 1.0), left, right) * above.y",
-    "        + Row(first + vec2(0.0, 2.0), left, right) * above.z",
-    "        + Row(first + vec2(0.0, 3.0), left, right) * below.x",
-    "        + Row(first + vec2(0.0, 4.0), left, right) * below.y",
-    "        + Row(first + vec2(0.0, 5.0), left, right) * below.z;",
-    "    return color / sum;",
+    "    float acrossSum = dot(acrossA, one) + dot(acrossB, one);",
+    "    float downSum = dot(downA, one) + dot(downB, one);",
+    "    acrossA /= acrossSum;",
+    "    acrossB /= acrossSum;",
+    "    downA /= downSum;",
+    "    downB /= downSum;",
+    "    // The middle of pixel 0.",
+    "    vec2 zero = (-0.5 - way) * pixel + place;",
+    "    columnsA = zero.x + pixel.x * vec3(-2.0, 0.0, 2.0);",
+    "    columnsB = zero.x + pixel.x * vec3(-1.0, 1.0, 3.0);",
+    "    vec3 rowsA = zero.y + pixel.y * vec3(-2.0, 0.0, 2.0);",
+    "    vec3 rowsB = zero.y + pixel.y * vec3(-1.0, 1.0, 3.0);",
+    "    return Row(rowsA.x) * downA.x + Row(rowsA.y) * downA.y + Row(rowsA.z) * downA.z",
+    "        + Row(rowsB.x) * downB.x + Row(rowsB.y) * downB.y + Row(rowsB.z) * downB.z;",
     "}",
 };
 
@@ -245,7 +263,7 @@ const char* const k2xSaIStart[] = {
     "}",
     "vec3 INTERPOLATE(vec3 a, vec3 b)",
     "{",
-    "    return 0.5 * (a + b);",
+    "    return mix(a, b, 0.5);",
     "}",
     "vec3 Q_INTERPOLATE(vec3 a, vec3 b, vec3 c, vec3 d)",
     "{",
@@ -302,12 +320,13 @@ const char* const kFsrExtensions[] = {
 };
 
 // The headers divide and take roots roughly, to be fast. The HD edition's
-// FSR is exact there; a division by nothing gives 0 for 0.
+// FSR is exact there. Where it also calculates in another order,
+// cmake/fsr1-hd.sed has changed the header.
 const char* const kFsrExact[] = {
     "#ifndef A_STATIC",
     "#define A_STATIC",
     "#endif",
-    "#define APrxLoRcpF1(a) (1.0 / max((a), 0.000001))",
+    "#define APrxLoRcpF1(a) (1.0 / (a))",
     "#define APrxLoRsqF1(a) inversesqrt(a)",
     "#define APrxMedRcpF1(a) (1.0 / (a))",
 };
@@ -332,7 +351,8 @@ const char* const kEasuStart[] = {
 };
 
 // The HD edition gives EASU the middle of each pixel where it expects the
-// corner, so its picture lies half a pixel further up and left.
+// pixel's whole number, so its picture lies half a pixel further up and
+// left.
 const char* const kEasuMain[] = {
     "void main()",
     "{",
@@ -342,25 +362,19 @@ const char* const kEasuMain[] = {
     "    uvec4 con3;",
     "    FsrEasuCon(con0, con1, con2, con3, texSize.x, texSize.y, texSize.x, texSize.y,",
     "               dstSize.x, dstSize.y);",
-    "    vec4 scale = uintBitsToFloat(con0);",
-    "    scale.zw += 0.5 * scale.xy;",
-    "    con0 = floatBitsToUint(scale);",
     "    vec3 color;",
-    "    FsrEasuF(color, uvec2(fTex * dstSize), con0, con1, con2, con3);",
+    "    FsrEasuF(color, fTex * dstSize, con0, con1, con2, con3);",
     "    outColor = vec4(color, 1.0);",
     "}",
 };
 
 // RCAS sharpens a pixel against the four beside it. The header asks for
-// them by the numbers of their columns and rows; those of the pixel itself
-// are given as RCAS_PIXEL, and a step is one of texSize.
+// them by their places, counted in steps of texSize.
 const char* const kRcasStart[] = {
     "#define FSR_RCAS_F 1",
-    "#define RCAS_PIXEL 16",
-    "vec2 rcasPlace;",
-    "vec4 FsrRcasLoadF(ivec2 pixel)",
+    "vec4 FsrRcasLoadF(vec2 pixel)",
     "{",
-    "    return SAMPLE(tex01, rcasPlace + vec2(pixel - ivec2(RCAS_PIXEL)) / texSize);",
+    "    return SAMPLE(tex01, pixel / texSize);",
     "}",
     "void FsrRcasInputF(inout float r, inout float g, inout float b) {}",
 };
@@ -370,9 +384,8 @@ const char* const kRcasAt[] = {
     "{",
     "    uvec4 con;",
     "    FsrRcasCon(con, coefs.x);",
-    "    rcasPlace = place;",
     "    vec3 color;",
-    "    FsrRcasF(color.r, color.g, color.b, uvec2(RCAS_PIXEL), con);",
+    "    FsrRcasF(color.r, color.g, color.b, place * texSize, con);",
     "    return color;",
     "}",
 };
@@ -389,9 +402,12 @@ const char* const kRcasSharpen[] = {
     "vec3 Filtered()",
     "{",
     "    vec2 pixel = 1.0 / texSize;",
-    "    vec3 beside = RcasAt(fTex - vec2(pixel.x, 0.0)) + RcasAt(fTex + vec2(pixel.x, 0.0))",
-    "        + RcasAt(fTex - vec2(0.0, pixel.y)) + RcasAt(fTex + vec2(0.0, pixel.y));",
-    "    return (1.0 + 4.0 * coefs.y) * RcasAt(fTex) - coefs.y * beside;",
+    "    float beside = -coefs.y;",
+    "    return RcasAt(fTex + vec2(0.0, pixel.y)) * beside",
+    "        + RcasAt(fTex - vec2(pixel.x, 0.0)) * beside",
+    "        + RcasAt(fTex) * (coefs.y * 4.0 + 1.0)",
+    "        + RcasAt(fTex + vec2(pixel.x, 0.0)) * beside",
+    "        + RcasAt(fTex - vec2(0.0, pixel.y)) * beside;",
     "}",
 };
 #endif

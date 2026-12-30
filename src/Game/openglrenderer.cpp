@@ -9,7 +9,6 @@
 
 #include "bitmap16.h"
 #include "hdwindow.h"
-#include "opengldrawing.h"
 #include "truecolor.h"
 
 // A function of the context that is current. Some drivers answer a name
@@ -78,7 +77,8 @@ private:
 //      -6-
 //     4   2
 //      -3-
-void DrawDigit(const TPixelPlane& picture, i32 left, i32 top, u32 digit, u32 color)
+// The colour is a pixel of the picture's format, a 16-bit one in the low half.
+void DrawDigit(const TOpenGlPicture& picture, i32 left, i32 top, u32 digit, u32 color)
 {
     static const u8 bars[10] = {
         0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f
@@ -93,15 +93,17 @@ void DrawDigit(const TPixelPlane& picture, i32 left, i32 top, u32 digit, u32 col
             continue;
         for (i32 y = places[bar][1]; y < places[bar][3]; ++y) {
             for (i32 x = places[bar][0]; x < places[bar][2]; ++x)
-                picture.Row(top + y)[left + x] = color;
+                memcpy(picture.At(left + x, top + y), &color, picture.PixelSize());
         }
     }
 }
 
 // The number at the picture's top left corner.
-void DrawFrameRate(const TPixelPlane& picture, u32 framesPerSecond, bool benchmark)
+void DrawFrameRate(const TOpenGlPicture& picture, u32 framesPerSecond, bool benchmark)
 {
-    const u32 color = benchmark ? 0x00ffff : 0xffffff;
+    u32 color = 0xffffff;
+    if (benchmark)
+        color = picture.trueColor ? 0x00ffff : 0x07ff;
     char digits[16];
     sprintf(digits, "%u", framesPerSecond);
     i32 x = 10;
@@ -153,10 +155,10 @@ bool TOpenGlRenderer::Open(HWND window, i32 width, i32 height, const TOpenGlOpti
     }
     m_texts.Load();
 
-    m_picture.bits = static_cast<u32*>(calloc(static_cast<size_t>(width) * height, sizeof(u32)));
     m_picture.width = width;
     m_picture.height = height;
-    m_picture.pitch = width;
+    m_picture.trueColor = TrueColorScreen();
+    m_picture.bits = calloc(1, m_picture.Size());
     m_wake = CreateEventA(NULL, FALSE, FALSE, NULL);
     m_changed = true;
     m_stopping = false;
@@ -430,19 +432,10 @@ void TOpenGlRenderer::Update(const Bitmap16Bit& picture, const RECT& rect)
     if (!m_thread)
         return;
     EnterCriticalSection(&m_lock);
-    for (i32 y = rect.top; y < rect.bottom; ++y) {
-        u32* to = m_picture.Row(y);
-        if (TrueColorScreen()) {
-            // The unused byte of a 32-bit pixel is cleared.
-            const TPixel32* from = picture.GetMap32(0, y);
-            for (i32 x = rect.left; x < rect.right; ++x)
-                to[x] = from[x] & 0xffffff;
-        } else {
-            const u16* from = picture.GetMap(0, y);
-            for (i32 x = rect.left; x < rect.right; ++x)
-                to[x] = ShownPixel32FromRGB565(from[x]);
-        }
-    }
+    // GetMap steps by the size of the screen's pixels.
+    const size_t rowSize = static_cast<size_t>(rect.right - rect.left) * m_picture.PixelSize();
+    for (i32 y = rect.top; y < rect.bottom; ++y)
+        memcpy(m_picture.At(rect.left, y), picture.GetMap(rect.left, y), rowSize);
     if (m_firstRow >= m_endRow) {
         m_firstRow = rect.top;
         m_endRow = rect.bottom;
@@ -531,9 +524,9 @@ TOpenGlDrawing* TOpenGlRenderer::OpenDrawing()
     // draws with programs, as the HD edition does, so the colours apply.
     if (m_driverVersion >= 0x200)
         drawing = NewShaderOpenGlDrawing(m_gl, m_texts, m_shaderVersion, m_version, m_width,
-                                         m_height);
+                                         m_height, m_picture.trueColor);
     if (!drawing && !m_coreProfile)
-        drawing = NewFixedOpenGlDrawing(m_driverVersion, m_width, m_height);
+        drawing = NewFixedOpenGlDrawing(m_driverVersion, m_width, m_height, m_picture.trueColor);
     return drawing;
 }
 
@@ -544,13 +537,11 @@ void TOpenGlRenderer::DrawFrames(HDC dc)
         return;
     // The thread's own copy of the picture, so that the game can go on
     // drawing while this one is on its way to the graphics card.
-    std::vector<u32> pixels(m_width * m_height);
+    std::vector<u8> pixels(m_picture.Size());
     TFrameCounter counter;
     TOpenGlFrame frame;
+    frame.picture = m_picture;
     frame.picture.bits = &pixels[0];
-    frame.picture.width = m_width;
-    frame.picture.height = m_height;
-    frame.picture.pitch = m_width;
     TOpenGlOptions options;
     i32 vSync = 0;
     if (m_gl.SwapInterval)
@@ -578,9 +569,9 @@ void TOpenGlRenderer::DrawFrames(HDC dc)
             frame.firstRow = whole ? 0 : m_firstRow;
             frame.endRow = whole ? m_height : m_endRow;
             if (frame.firstRow < frame.endRow) {
-                memcpy(frame.picture.Row(frame.firstRow), m_picture.Row(frame.firstRow),
+                memcpy(frame.picture.At(0, frame.firstRow), m_picture.At(0, frame.firstRow),
                        static_cast<size_t>(frame.endRow - frame.firstRow) * m_width
-                           * sizeof(u32));
+                           * m_picture.PixelSize());
             }
             m_firstRow = m_endRow = 0;
         }

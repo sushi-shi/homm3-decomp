@@ -119,11 +119,12 @@ variants = [
 [gdi]
 description = """With the _HD3_Data folder: what the display shows in the \
 GDI modes 1, 2 and 5, in full screen and in a window, with every filter of \
-the scaled ones at 1024 x 768 on a display of 1600 x 1200. Pictures \
+the scaled ones at 1024 x 768 on a display of 1600 x 1200, and at \
+800 x 600, where the menu reaches the edges of the picture. Pictures \
 approved by a person."""
 hd = true
 maps = ["Arrogance.h3m"]
-tests = ["window", { name = "gdi-filters", variants = ["1024x768-32-filters"] }]
+tests = ["window", { name = "gdi-filters", variants = ["1024x768-32-filters", "800x600-32-filters"] }]
 variants = [
   { name = "1024x768-16-mode1", display = "1024x768", hd-reference = "1024x768-mode1", settings = { "Graphics.v2.Mode" = 1, "Graphics.Resolution" = "1024x768" } },
   { name = "1024x768-16-bilinear", display = "1600x1200", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768", "Graphics.DD.Scaling" = 0 } },
@@ -132,6 +133,7 @@ variants = [
   { name = "1024x768-16-3x-sharper", display = "1600x1200", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768", "Graphics.DD.Scaling" = 3 } },
   { name = "1024x768-32", display = "1600x1200", hd-reference = "1024x768-mode5-on-1600x1200", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
   { name = "1024x768-32-filters", display = "1600x1200", hd-reference = "1024x768-mode5-on-1600x1200", tests = ["gdi-filters"], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.GDI.Scaling" = 0 } },
+  { name = "800x600-32-filters", display = "1200x900", hd-reference = "800x600-mode5-on-1200x900", tests = ["gdi-filters"], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600", "Graphics.GDI.Scaling" = 0 } },
 ]
 
 [opengl]
@@ -146,12 +148,13 @@ maps = ["Arrogance.h3m"]
 tests = [
   "start",
   "opengl",
-  { name = "opengl-filters", variants = ["1024x768-16-filters", "1024x768-32-filters"] },
+  { name = "opengl-filters", variants = ["1024x768-16-filters", "1024x768-32-filters", "800x600-32-filters"] },
   { name = "window", variants = ["1024x768-16-filters", "1024x768-32-filters"] },
 ]
 # The counter of ShowFPS says how fast this machine is; it lies at the top
 # left of the picture, in full screen and under a window's frame and menu.
-# Filters 9 and 10 are read from HD's own library.
+# Filters 9 and 10 are read from HD's own library. At 800 x 600 the menu
+# reaches the edges of the picture, which shows how a filter treats them.
 variants = [
   { name = "1024x768-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 3, "Graphics.Resolution" = "1024x768", "Graphics.SystemCursors" = 0 } },
   { name = "1024x768-32", display = "1024x768", settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "1024x768" } },
@@ -160,4 +163,5 @@ variants = [
   { name = "800x600-32-opengl-1", display = "1024x768", screen-masks = [[0, 0, 140, 110]], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "800x600", "Graphics.OpenGL.Renderer" = 1, "Graphics.OpenGL.ShowFPS" = 1 } },
   { name = "1024x768-16-filters", display = "1600x1200", hd-reference = "1024x768-mode3-on-1600x1200", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters", "window"], settings = { "Graphics.v2.Mode" = 3, "Graphics.Resolution" = "1024x768", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
   { name = "1024x768-32-filters", display = "1600x1200", hd-reference = "1024x768-mode6-on-1600x1200", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters", "window"], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "1024x768", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
+  { name = "800x600-32-filters", display = "1200x900", hd-reference = "800x600-mode6-on-1200x900", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters"], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "800x600", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
 ]

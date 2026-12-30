@@ -30,6 +30,16 @@ enum ESharpening {
     SHARPEN_CROSS_QUARTER
 };
 
+// The way from one target pixel to the next in 65536ths of a source pixel,
+// for a picture scaled from the width or height W to SW.
+enum EScaleStep {
+    // W * 65536 / SW: the resizable 16-bit window.
+    STEP_PLAIN,
+    // (W * 65536 + 32768) / SW: the resizable 32-bit window. The last
+    // target pixel lies half a source pixel further on than with the other.
+    STEP_HALF_PIXEL_MORE
+};
+
 // Each function fills the rectangle out of target, which shows all of
 // source scaled to target's size, and reads only the source pixels that
 // rectangle needs. Pixels beyond the source's right and bottom edges
@@ -41,12 +51,12 @@ void ScaleNearest(const TPixelPlane& source, const TPixelPlane& target,
                   const RECT& out);
 
 // Bilinear in 16.16 fixed point, aligned at the top-left corners: target
-// x samples source x * ((W * 65536 + 32768) / SW); the top 8 bits of the
-// fraction weigh the right and lower neighbours, and each product is
-// rounded down on its own, as the HD mod's scalers do it. Then the
-// sharpening.
+// x samples source x * step; the top 8 bits of the fraction weigh the
+// right and lower neighbours, and each product is rounded down on its own,
+// as the HD mod's scalers do it. Then the sharpening.
 void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
-                   const RECT& out, ESharpening sharpening);
+                   const RECT& out, ESharpening sharpening,
+                   EScaleStep step = STEP_HALF_PIXEL_MORE);
 
 // One of the SHARPEN_CROSS steps in 16.16 fixed point, clamped, edges
 // repeated: from source into target, both of the same size.
@@ -113,6 +123,7 @@ struct TScalePass {
     TPixelPlane source;
     TPixelPlane target;
     ESharpening sharpening;
+    EScaleStep step;
 
     void Run(const RECT& out) const;
 };
@@ -166,7 +177,7 @@ private:
 // differences are weighed as xBRZ weighs differences of colours (ITU-R
 // BT.2020: Y = 0.2627 R + 0.678 G + 0.0593 B; B - Y and R - Y halved over
 // 1 - 0.0593 and 1 - 0.2627), and the length of that vector times 394758
-// is rounded to an integer. False when the memory cannot be had.
+// is cut to an integer. False when the memory cannot be had.
 bool MakeColorLengths(TScalerThreads& threads);
 
 #endif
