@@ -35,17 +35,17 @@ local function slot(name: string)
             if flags == 0 then return nil end
             return {
                 level = level:get(), first = first:get(), rise = rise:get(),
-                recovery = bit32.btest(flags, 2 :: Option), opening = bit32.btest(flags, 4 :: Option),
-                lessons = bit32.btest(flags, 8 :: Option), doors = bit32.btest(flags, 16 :: Option),
+                recovery = bit32.btest(flags, option.recovery), opening = bit32.btest(flags, option.opening),
+                lessons = bit32.btest(flags, option.lessons), doors = bit32.btest(flags, option.doors),
             }
         end,
         write = function(plan: Plan?)
             level:set(if plan then plan.level else 0)
             first:set(if plan then plan.first else 0)
             rise:set(if plan then plan.rise else 0)
-            options:set(if plan then 1 :: Option + (if plan.recovery then 2 :: Option else 0)
-                + (if plan.opening then 4 :: Option else 0) + (if plan.lessons then 8 :: Option else 0)
-                + (if plan.doors then 16 :: Option else 0) else 0)
+            options:set(if plan then option.chosen + (if plan.recovery then option.recovery else 0)
+                + (if plan.opening then option.opening else 0) + (if plan.lessons then option.lessons else 0)
+                + (if plan.doors then option.doors else 0) else 0)
         end,
     })
 end
@@ -56,7 +56,7 @@ local changed = State.game("rival_aid.changed")
 local Aid = {rank = rank, day = day}
 
 function Aid.none(): Plan
-    return {level = 0, first = 1, rise = 0, recovery = false, opening = false, lessons = false, doors = false}
+    return {level = 0, first = 1, rise = day.never, recovery = false, opening = false, lessons = false, doors = false}
 end
 
 -- A change waits for the next day, so that all players of a day get the same.

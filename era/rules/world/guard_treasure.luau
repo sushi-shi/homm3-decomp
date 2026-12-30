@@ -48,7 +48,7 @@ local trophy = table.freeze({resource = 0, skill = 2, experience = 3, lastExperi
 -- Any spell of a level the hero understands and does not know yet.
 local function lesson(hero: W.Hero): C.Spell?
     local choices: {C.Spell} = {}
-    for id = 0, 69 do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = game:spell(id)
         if spell and not spell.banned and spell.level >= 1 and spell.level <= math.min(4, hero:skill(C.skill.wisdom) + 2)
             and not hero:knows(id) then table.insert(choices, id) end
@@ -61,12 +61,13 @@ local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
     if not commander and not Guard.drawChance(chance, 100) then return end
     local text = if commander then T.guard_champions.trophy({hero = hero.name}) else T.guard_rewards.reward({hero = hero.name})
     local level = hero.level
-    local kind: Treasure = G.roll(0, if commander then 4 :: Trophy elseif chance >= 7500 then 8
-        elseif chance >= 6000 then 7 else 6)
-    local skill: Treasure = if commander then 2 :: Trophy else 3
+    local kind: Treasure = G.roll(treasure.resource, if commander then trophy.lastExperience
+        elseif chance >= 7500 then treasure.artifact elseif chance >= 6000 then treasure.spell
+        else treasure.lastExperience)
+    local skill: Treasure = if commander then trophy.skill else treasure.skill
     if kind < skill then
         local base = 1 + level // (if commander then 5 else 8)
-        local id = G.roll(0, 6)
+        local id = G.roll(C.resource.wood, C.resource.gold)
         local amount: C.Amount = if id == C.resource.gold
             then base * (if commander then 750 else 500) + G.roll(100, 1500)
             else base + G.roll(0, if commander then 4 else 2)
@@ -75,17 +76,17 @@ local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
         owner:give(id, amount)
         ui:message(text, {id, amount})
     elseif kind == skill then
-        local stat = G.roll(0, 3)
+        local stat = G.roll(C.primary.attack, C.primary.knowledge)
         if hero:primaryRoom(stat) < 1 then return end
         ui:message(text, {picture.primarySkillAttack + stat, 1})
         hero:improve(stat, 1)
-    elseif kind == 7 and hero.book then
+    elseif kind == treasure.spell and hero.book then
         local spell = lesson(hero)
         if not spell then return end
         ui:message(text, {picture.spell, spell})
         hero:teach(spell)
-    elseif kind == 8 then
-        local artifact = game:drawArtifact(if G.roll(1, 3) == 1 then 2 else 1)
+    elseif kind == treasure.artifact then
+        local artifact = game:drawArtifact(if G.roll(1, 3) == 1 then C.quality.minor else C.quality.treasure)
         if not artifact then return end
         ui:message(text, {picture.artifact, artifact})
         hero:equip(artifact)
@@ -103,7 +104,8 @@ end
 local function prize(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
     local owner = hero.owner
-    if not e.won or hero.guest or e.side ~= 0 or not owner or not owner.human or not e.human or e.opponent or e.enemy then return end
+    if not e.won or hero.guest or e.side ~= C.side.attacker or not owner or not owner.human or not e.human
+        or e.opponent or e.enemy then return end
     if visitor:get() > 0 then
         visitor:set(0)
         reward(hero, owner, true)

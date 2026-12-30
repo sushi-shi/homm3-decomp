@@ -10,7 +10,7 @@ local Settlements = require("./settlements")
 local Prices = require("./factions_rates")
 
 local unit, skill, resource, trait = C.creature, C.skill, C.resource, C.trait
-local conflux = 8
+local conflux = C.faction.conflux
 
 -- The towns breed the new lines. The old creatures keep their upgrades.
 local function configure(_: E.Configuring, _r: E.ConfiguringResult)
@@ -59,7 +59,7 @@ local function settle(creature: W.Creature, level: number, basic: boolean)
     local shared = level == 1 and G.enabled("masters_of_life")
     if shared or id == unit.rogue or level == 3 or level == 7 then
         creature:setCost(resource.gold, G.measure("cost", creature:cost(resource.gold), {
-            rank = if shared or basic then 1 :: Prices.Grade else 2 :: Prices.Grade,
+            rank = if shared or basic then Prices.grade.basic else Prices.grade.upgraded,
             level = level, resource = resource.gold, creature = id, high = 1000000,
         }))
     end
@@ -107,14 +107,14 @@ end
 
 local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
     local hero = e.hero
-    if not hero or not Policy.neutralTown() or hero.id < 128 or hero.id > 143 then return end
+    if not hero or not Policy.neutralTown() or hero.id < C.hero.pasis or hero.id > C.hero.grindan then return end
     r.creature[0] = unit.halfling
     r.low[0] = 30
     r.high[0] = 45
     r.creature[1] = unit.boar
     r.low[1] = 2
     r.high[1] = 6
-    r.creature[2] = -1
+    r.creature[2] = unit.none
     r.low[2] = 0
     r.high[2] = 0
 end
@@ -122,14 +122,14 @@ end
 -- The settings of the map for its heroes follow.
 local function start(_: E.MapRead, _: E.MapReadResult)
     if not Policy.neutralTown() then return end
-    for id = 128, 143 do
+    for id = C.hero.pasis, C.hero.grindan do
         local hero = W.game:hero(id)
         local army = if hero then hero.army else nil
         if not hero or not army then continue end
         if id == C.hero.erdamon then
             hero:setSkill(skill.battleTactics, 0)
             hero:setSkill(skill.estates, 0)
-            hero:setSkill(skill.defense, 2)
+            hero:setSkill(skill.defense, C.mastery.advanced)
         end
         for _, troop in ipairs(army.troops) do
             for _, line in ipairs(Settlements.lines) do

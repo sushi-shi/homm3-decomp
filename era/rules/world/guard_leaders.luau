@@ -12,7 +12,7 @@ local Guard = require("./guard_helpers")
 
 -- A person's hero attacks wild creatures.
 local function wild(e: E.HeroFights): boolean
-    return e.side == 0 and e.human and not e.opponent and not e.enemy and not e.bank
+    return e.side == C.side.attacker and e.human and not e.opponent and not e.enemy and not e.bank
 end
 
 -- The class of the hero who leads the band of this battle, plus one.
@@ -21,7 +21,7 @@ local spell = C.spell
 -- Any hero who still waits for work may lead a band for one battle. He gets
 -- better every two weeks, but no more than twenty times.
 local function leader(e: E.HeroFights, _: E.HeroFightsResult)
-    if e.side == 0 then class:set(0) end
+    if e.side == C.side.attacker then class:set(0) end
     local owner = e.hero.owner
     if not wild(e) or not owner or not game.bandAhead then return end
     if not G.enabled("led_neutrals") and not Guard.drawChance(G.measure("chance", 0, {of = "wandering_leaders"}), 4) then return end
@@ -41,7 +41,7 @@ end
 local visitor = State.game("guard_champions.visitor") :: State.Global<C.Creature>
 local function approach(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = e.hero
-    if e.side == 0 then visitor:set(0) end
+    if e.side == C.side.attacker then visitor:set(0) end
     if not wild(e) or hero.level < 10 then return end
     if not Guard.drawChance(G.measure("chance", 0, {level = hero.level}), 100) then return end
     local commander = if class:get() > 0 then U.paladinD + (class:get() - 1) // 2 else G.roll(U.paladinD, U.astralSpiritD)
@@ -65,17 +65,21 @@ local function roll(battle: W.Battle, level: number)
     lowDie:set(battle, G.roll(0, 30))
     highDie:set(battle, G.roll(0, 55))
     for i = 1, if level >= 35 then 3 elseif level >= 25 then 2 else 1 do wardDice[i]:set(battle, 1 + G.roll(i - 1, 3)) end
-    shieldDie:set(battle, G.roll(0, 2))
+    shieldDie:set(battle, G.roll(shelter.shield, shelter.airShield))
 end
 
-local post = 98 -- the hex of a Commander on the right side
+-- The hexes where the Commander and the Henchman of each side begin.
+type Post = number
+local post = table.freeze({commander = 88, henchman = 20, guardCommander = 98, guardHenchman = 30})
 local function reinforce(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
-    local lead = battle:hero(0)
-    if visitor:get() == 0 or not lead or not battle:human(0) then return end
+    local lead = battle:hero(C.side.attacker)
+    if visitor:get() == 0 or not lead or not battle:human(C.side.attacker) then return end
     local health = 0
-    for _, stack in ipairs(battle:stacks(0)) do health = math.min(maxStock, health + stack.count * stack.health) end
-    local guest = battle:summon(1, visitor:get(), 1, post)
+    for _, stack in ipairs(battle:stacks(C.side.attacker)) do
+        health = math.min(maxStock, health + stack.count * stack.health)
+    end
+    local guest = battle:summon(C.side.defender, visitor:get(), 1, post.guardCommander)
     if not guest then
         visitor:set(0)
         return
@@ -83,8 +87,8 @@ local function reinforce(e: E.BattleSetup, _: E.BattleSetupResult)
     local level = lead.level
     if battle.attempt == 1 then roll(battle, level) end
     local week = 1 + (game.day - 1) // 7
-    guest.attack = 2 * lead:primary(0) + week
-    guest.defense = 2 * lead:primary(1) + week
+    guest.attack = 2 * lead:primary(C.primary.attack) + week
+    guest.defense = 2 * lead:primary(C.primary.defense) + week
     local hp = math.clamp((health // 9 + 200 * level + 100 * week + 50) // 2, 1, 5000000)
     local speed = level // 10 + 1 + speedDie:get(battle)
     if hp >= 500000 then speed += 1 end
@@ -96,7 +100,9 @@ local function reinforce(e: E.BattleSetup, _: E.BattleSetupResult)
     guest.minDamage = low
     guest.shots, guest.casts = 0, 0
 
-    local wards, rounds, ranks = {30, 31, 32, 33}, {5, 3, 7}, {2, 2, 3}
+    local wards, rounds, ranks =
+        {spell.protectionFromAir, spell.protectionFromFire, spell.protectionFromWater, spell.protectionFromEarth},
+        {5, 3, 7}, {C.mastery.advanced, C.mastery.advanced, C.mastery.expert}
     for i, die in ipairs(wardDice) do
         local pos: C.Row = die:get(battle)
         if pos == 0 then break end
@@ -104,8 +110,8 @@ local function reinforce(e: E.BattleSetup, _: E.BattleSetupResult)
         guest:affect(wards[i], rounds[i], ranks[i])
     end
     local shield: Shelter = shieldDie:get(battle)
-    if level >= 25 and shield >= 1 then guest:affect(28, 10, 2) end
-    if level >= 30 and shield <= 1 then guest:affect(27, 10, 2) end
+    if level >= 25 and shield >= shelter.both then guest:affect(spell.airShield, 10, C.mastery.advanced) end
+    if level >= 30 and shield <= shelter.both then guest:affect(spell.shield, 10, C.mastery.advanced) end
 end
 
 local function share(base: number, other: number, percent: number): number
@@ -114,10 +120,10 @@ end
 
 -- The Commander and the Henchman of the guards learn from those of the
 -- person in the first round, if all still stand where they were placed.
-local function officer(battle: W.Battle, side: C.Side, hex: C.Hex, commander: boolean): W.Stack?
+local function officer(battle: W.Battle, side: C.Side, hex: Post, commander: boolean): W.Stack?
     local stack = battle:at(hex)
     if not stack or stack.side ~= side or stack.hex ~= hex then return nil end
-    local first = if side == 0 then U.paladinA else U.paladinD
+    local first = if side == C.side.attacker then U.paladinA else U.paladinD
     local found = if commander then stack.creature >= first and stack.creature < first + 9
         else Henchmen.leads(stack)
     return if found then stack else nil
@@ -125,8 +131,10 @@ end
 
 local function mirror(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
-    if battle.round ~= 1 or not battle:hero(0) or not battle:human(0) or battle:player(1) then return end
-    local chief, rival = officer(battle, 1, post, true), officer(battle, 0, 88, true)
+    if battle.round ~= 1 or not battle:hero(C.side.attacker) or not battle:human(C.side.attacker)
+        or battle:player(C.side.defender) then return end
+    local chief, rival = officer(battle, C.side.defender, post.guardCommander, true),
+        officer(battle, C.side.attacker, post.commander, true)
     if chief and rival and visitor:get() == 0 and rival.speed > 0 then
         chief.attack = share(0, rival.attack, G.roll(20, 130))
         chief.defense = share(0, rival.defense, G.roll(20, 130))
@@ -137,7 +145,8 @@ local function mirror(e: E.RoundStarted, _: E.RoundStartedResult)
         chief.minDamage = low
         chief.speed = math.max(4, share(1, rival.speed, G.roll(30, 90)))
     end
-    local hench, other = officer(battle, 1, 30, false), officer(battle, 0, 20, false)
+    local hench, other = officer(battle, C.side.defender, post.guardHenchman, false),
+        officer(battle, C.side.attacker, post.henchman, false)
     if hench and other and other.speed > 0 then
         hench.attack = share(hench.attack, other.attack, G.roll(30, 100))
         hench.defense = share(hench.defense, other.defense, G.roll(30, 100))

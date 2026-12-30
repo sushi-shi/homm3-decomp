@@ -9,7 +9,7 @@ local game = W.game
 local Policy = require("./roster_policy")
 
 local unit, resource = C.creature, C.resource
-local rampart, conflux = 1, 8
+local rampart, conflux = C.faction.rampart, C.faction.conflux
 
 -- A Castle adds fewer of the strongest than the usual two.
 local function birds(_: E.Configuring, _r: E.ConfiguringResult)
@@ -141,7 +141,7 @@ end
 
 -- Every Monday the monarchs gain what the week adds to the one before.
 local function mature(_: E.DayStarted, _r: E.DayStartedResult)
-    if game.weekday ~= 1 or G.enabled("enhanced_monsters") then return end
+    if game.weekday ~= C.weekday.monday or G.enabled("enhanced_monsters") then return end
     local monarch = game:creature(unit.wyvernMonarch)
     if not monarch then return end
     local week = 1 + (game.day - 1) // 7

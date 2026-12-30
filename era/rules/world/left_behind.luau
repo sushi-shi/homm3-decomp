@@ -61,7 +61,7 @@ local function leaveTroops(hero: W.Hero, player: W.Player, square: W.Square)
         return
     end
     band.amount = total
-    band.mood = 10
+    band.mood = C.mood.fights
     -- Original bug: troops that wait for their hero grow every week like a wild band.
     if G.enabled("original_fixes") then band.grows = false end
     lord:set(band, player.color + 1)
@@ -139,13 +139,14 @@ local function click(e: E.Clicked, r: E.ClickedResult)
         or square.water or not square.open then return end
     r.handled = true
     local troops, relics = G.enabled("leave_troops") or G.enabled("loyal_troops"), G.enabled("leave_artifacts")
-    local choice: Deposit? = if troops then 1 else 2
+    local choice: Deposit? = if troops then deposit.troops else deposit.artifact
     if troops and relics then
         choice = ui:choose(T.left_behind.question(), {
             pictures.monster, U.archangel, pictures.artifact, C.item.swordOfJudgement,
         }, true)
     end
-    if choice == 1 then leaveTroops(hero, player, square) elseif choice == 2 then leaveArtifact(hero, square) end
+    if choice == deposit.troops then leaveTroops(hero, player, square)
+    elseif choice == deposit.artifact then leaveArtifact(hero, square) end
     ui:refresh()
 end
 
@@ -171,7 +172,7 @@ end
 -- worst temper, which fight. Loyal ones join (2) and the others run away (0).
 local function stance(e: E.ObjectNumber, r: E.ObjectNumberResult)
     if G.enabled("original_fixes") and e.hero and belongs(e.object, e.hero.owner) then
-        r.value = if loyal:on(e.object) then 2 else 0
+        r.value = if loyal:on(e.object) then C.stance.join else C.stance.flee
     end
 end
 

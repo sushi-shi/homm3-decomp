@@ -8,7 +8,6 @@ local Aid = require("./aid_plan")
 local Ranks = require("./rival_ranks")
 
 local skill = C.skill
-local secondary, magic = 0, 3
 
 -- Consider weak skills in this order. A replacement keeps the old
 -- mastery and cannot itself be traded away in this lesson.
@@ -43,22 +42,24 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
     local ranks = table.clone(hero.bareSkills)
     local added: {boolean} = {}
     local joined, ability, subject = G.enabled("warfare"), hero.specialty, hero.specialtySubject
-    local spell = if ability == magic then W.game:spell(subject) else nil
+    local spell = if ability == C.specialty.spell then W.game:spell(subject) else nil
     local schools = if spell then spell.schools else 0
     local town: C.Faction = hero.profession // 2
-    local combat = town == 4 or town == 6 or town == 7
-    local archer = town == 2 or town == 6
+    local combat = town == C.faction.necropolis or town == C.faction.stronghold or town == C.faction.fortress
+    local archer = town == C.faction.tower or town == C.faction.stronghold
     local tidal = G.enabled("remagic")
 
     local function keep(id: C.Skill): boolean
-        if ability == secondary and (id == subject or (joined and machine(id) and machine(subject))) then return true end
-        if id == skill.leadership then return town ~= 4
-        elseif id == skill.diplomacy then return rank == 1 and (ranks[skill.leadership + 1] > 0 or town == 3)
+        if ability == C.specialty.secondarySkill
+            and (id == subject or (joined and machine(id) and machine(subject))) then return true end
+        if id == skill.leadership then return town ~= C.faction.necropolis
+        elseif id == skill.diplomacy then
+            return rank == 1 and (ranks[skill.leadership + 1] > 0 or town == C.faction.inferno)
         elseif id == skill.battleTactics then return combat
-        elseif id == skill.magicResistance then return town == 1
+        elseif id == skill.magicResistance then return town == C.faction.rampart
         elseif id == skill.archery then return archer
         elseif id == skill.schoolOfWaterMagic then return tidal
-        elseif id == skill.necromancy then return town == 4 end
+        elseif id == skill.necromancy then return town == C.faction.necropolis end
         return false
     end
 
@@ -66,12 +67,12 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
         local kind = W.game:skill(id)
         if ranks[id + 1] > 0 or not kind or kind.banned then return false end
         if id == skill.archery then return archer
-        elseif id == skill.magicResistance then return town == 1
+        elseif id == skill.magicResistance then return town == C.faction.rampart
         elseif id == skill.battleTactics then return combat
         elseif id == skill.diplomacy then return ranks[skill.leadership + 1] > 0 and rank == 1
-        elseif id == skill.schoolOfAirMagic then return bit32.btest(schools, 1 :: C.School)
-        elseif id == skill.schoolOfWaterMagic then return tidal or bit32.btest(schools, 4 :: C.School)
-        elseif id == skill.leadership then return town ~= 4 end
+        elseif id == skill.schoolOfAirMagic then return bit32.btest(schools, C.school.air)
+        elseif id == skill.schoolOfWaterMagic then return tidal or bit32.btest(schools, C.school.water)
+        elseif id == skill.leadership then return town ~= C.faction.necropolis end
         return true
     end
 
@@ -98,10 +99,10 @@ local lesson = table.freeze({townPortal = 1, fly = 2})
 local function travel(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = e.hero
     if not rival(hero, e.setup) or Tyranny.leads(assert(hero.owner).color) then return end
-    local first = G.measure("limit", 0, {rank = 1 :: Lesson, low = 1})
+    local first = G.measure("limit", 0, {rank = lesson.townPortal, low = 1})
     if e.level < first then return end
     if not hero:knows(C.spell.portal) and Aid.allowed(C.spell.portal) then hero:teach(C.spell.portal) end
-    if e.level >= G.measure("limit", 0, {rank = 2 :: Lesson, low = first}) and not hero:knows(C.spell.flight)
+    if e.level >= G.measure("limit", 0, {rank = lesson.fly, low = first}) and not hero:knows(C.spell.flight)
         and Aid.allowed(C.spell.flight) then
         hero:teach(C.spell.flight)
     end

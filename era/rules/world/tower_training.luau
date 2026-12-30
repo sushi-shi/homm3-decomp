@@ -17,8 +17,9 @@ local keepHex = 254
 
 local function train(town: W.Town)
     local owner = town.owner
-    local now: Divine.LastOwner, last: Divine.LastOwner = if owner then owner.color + 2 else 1, lord:get(town)
-    if not owner or last ~= 0 and last ~= now or not town:built(C.building.castle) then
+    local now: Divine.LastOwner, last: Divine.LastOwner =
+        if owner then owner.color + 2 else Divine.lastOwner.nobody, lord:get(town)
+    if not owner or last ~= Divine.lastOwner.none and last ~= now or not town:built(C.building.castle) then
         center:set(town, 0)
         sides:set(town, 0)
     else
@@ -29,20 +30,20 @@ local function train(town: W.Town)
 end
 
 local function monday(_: E.DayStarted, _: E.DayStartedResult)
-    if game.weekday ~= 1 or game.day == 1 then return end
+    if game.weekday ~= C.weekday.monday or game.day == 1 then return end
     for _, town in ipairs(game.towns) do train(town) end
 end
 
 -- Once for the fight, whoever wins it, with a leader of the garrison or not.
 local function siege(e: E.HeroFought, _: E.HeroFoughtResult)
-    local town = if e.side == 0 and e.object then e.object.town else nil
+    local town = if e.side == C.side.attacker and e.object then e.object.town else nil
     if town then train(town) end
 end
 
 local function man(e: E.BattleSetup, _: E.BattleSetupResult)
     local town = e.battle.town
     if not town then return end
-    for _, stack in ipairs(e.battle:stacks(1)) do
+    for _, stack in ipairs(e.battle:stacks(C.side.defender)) do
         if stack.creature ~= C.creature.arrowTower or not stack.alive then continue end
         local bonus = (if stack.hex == keepHex then center else sides):get(town)
         if bonus > 0 then

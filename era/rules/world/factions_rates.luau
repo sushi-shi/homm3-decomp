@@ -11,7 +11,7 @@ end
 local function construction(q: G.Value): G.Term
     if q.resource == "gold" then return add(30000) end
     if q.resource == "wood" or q.resource == "ore" then return add(30) end
-    return add(if q.rank > 0 :: C.Flag then 20 else 15)
+    return add(if q.rank > 0 then 20 else 15)
 end
 
 -- The two grades of a neutral dwelling share growth. The third tier
@@ -28,7 +28,7 @@ local grade = table.freeze({basic = 1, upgraded = 2})
 -- Level identifies the dwelling. Shared morning training uses the price of
 -- the basic creature.
 local function recruitment(q: G.Value): G.Term
-    local upgraded = q.rank == 2 :: Grade
+    local upgraded = q.rank == grade.upgraded
     local gold = if q.level == 1 then (if upgraded then 90 else 40)
         elseif q.level == 3 then (if upgraded then 300 else 250)
         else (if upgraded then 5000 else 3200)
@@ -54,7 +54,7 @@ end
 -- Kalt receives less extra experience when Daily Learning also pays. Then
 -- the rank is yes.
 local function experience(q: G.Value): G.Term
-    return add(if q.rank == 0 :: C.Flag then 225 else 150)
+    return add(if q.rank == 0 then 225 else 150)
 end
 
 local function formula(fn: (G.Value, nil) -> G.Term): G.Rule

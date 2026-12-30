@@ -4,7 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local U, trait = C.creature, C.trait
+local U, S, trait = C.creature, C.spell, C.trait
 local Guard = require("./guard_helpers")
 local State = require("../api/state")
 local Commanders = require("../heroes/commanders")
@@ -16,11 +16,21 @@ local function tactical(e: E.Engaging, r: E.EngagingResult)
     if e.people == 0 and not e.defendingPlayer and not e.defender and e.attacker and not e.empty then r.play = true end
 end
 
-local spells = {37, 27, 44, 29, 53, 43, 46, 53, 58}
-local powers = {
-    {13, 2, 0, 8, 9, 4}, {5, 0, 11, 10, 8, 4}, {5, 2, 11, 9, 8, 4},
-    {14, 5, 7, 0, 10, 4}, {2, 1, 9, 3, 12, 4}, {13, 0, 1, 8, 9, 4},
-    {2, 0, 1, 9, 13, 4}, {7, 1, 6, 11, 10, 4}, {14, 5, 13, 6, 11, 3},
+-- The spell of a captain and the talents that it gets one after the other, by
+-- its class.
+local spells = {
+    S.cure, S.shield, S.precision, S.fireShield, S.tailWind, S.bloodLust, S.toughSkin, S.tailWind, S.counterstroke}
+local talent = Commanders.talent
+local powers: {{Commanders.Talent}} = {
+    {talent.charge, talent.maximum, talent.pierce, talent.block, talent.twice, talent.shooting},
+    {talent.unlimited, talent.pierce, talent.regenerate, talent.paralyze, talent.block, talent.shooting},
+    {talent.unlimited, talent.maximum, talent.regenerate, talent.twice, talent.block, talent.shooting},
+    {talent.flight, talent.unlimited, talent.shield, talent.pierce, talent.paralyze, talent.shooting},
+    {talent.maximum, talent.fear, talent.twice, talent.freeAttack, talent.stare, talent.shooting},
+    {talent.charge, talent.pierce, talent.fear, talent.block, talent.twice, talent.shooting},
+    {talent.maximum, talent.pierce, talent.fear, talent.twice, talent.charge, talent.shooting},
+    {talent.shield, talent.fear, talent.adjacent, talent.regenerate, talent.paralyze, talent.shooting},
+    {talent.flight, talent.unlimited, talent.charge, talent.adjacent, talent.regenerate, talent.freeAttack},
 }
 local symbols = "DOMNSEAIB2PRGCF"
 local talentsOf = State.side("guard.captain") :: State.Saved<C.Side, C.Saved> -- the talents of the captain, plus 1
@@ -49,10 +59,11 @@ end
 -- that sort beside it fight with its numbers.
 local function captainIn(battle: W.Battle): W.Stack?
     local place = battle.place
-    if battle:hero(1) or battle:player(1) or not place or Guard.encounter(place.kind, place.subtype) ~= "bank" then
+    if battle:hero(C.side.defender) or battle:player(C.side.defender) or not place
+        or Guard.encounter(place.kind, place.subtype) ~= "bank" then
         return nil
     end
-    for _, stack in ipairs(battle:stacks(1)) do
+    for _, stack in ipairs(battle:stacks(C.side.defender)) do
         if stack.slot == 7 and stack.creature >= U.paladinD and stack.creature <= U.astralSpiritD then return stack end
     end
     return nil
@@ -77,8 +88,8 @@ local function captains(e: E.BattleSetup, _: E.BattleSetupResult)
         bits = bit32.bor(bits, bit32.lshift(1, power))
         info ..= " " .. string.sub(symbols, power + 1, power + 1)
     end
-    talentsOf:set(1, bits + 1)
-    for _, stack in ipairs(e.battle:stacks(1)) do
+    talentsOf:set(C.side.defender, bits + 1)
+    for _, stack in ipairs(e.battle:stacks(C.side.defender)) do
         if Commanders.figure(stack.creature) then appoint(stack, captainOf(class, bits)) end
     end
     captain.powers = info
@@ -86,8 +97,8 @@ end
 
 local function inspect(e: E.Inspecting, r: E.InspectingResult)
     local stack, battle = e.stack, W.game.battle
-    if not stack or not battle or stack.side ~= 1 or not Commanders.figure(stack.creature) then return end
-    local bits = talentsOf:get(1) - 1
+    if not stack or not battle or stack.side ~= C.side.defender or not Commanders.figure(stack.creature) then return end
+    local bits = talentsOf:get(C.side.defender) - 1
     if bits < 0 then return end
     local captain = captainIn(battle)
     if not captain then return end
@@ -109,17 +120,19 @@ local function enchant(stack: W.Stack, creature: W.Creature)
     local id, rounds = stack.creature, 100
     local highest = creature.tier == 7
     if highest then stack:mark(trait.immuneToMindSpells, true) end
-    if (highest and creature.faction == C.faction.inferno) or id == U.hellBaron then stack:mark(trait.immuneToFireSpells, true) end
-    if creature.living then stack:affect(C.spell.bless, rounds, 3) end
-    if stack:is(trait.shootingArmy) then stack:affect(C.spell.precision, rounds, 3) end
+    if (highest and creature.faction == C.faction.inferno) or id == U.hellBaron then
+        stack:mark(trait.immuneToFireSpells, true)
+    end
+    if creature.living then stack:affect(S.bless, rounds, C.mastery.expert) end
+    if stack:is(trait.shootingArmy) then stack:affect(S.precision, rounds, C.mastery.expert) end
     if table.find(airShield, id) then
-        stack:affect(C.spell.airShield, rounds, 3)
+        stack:affect(S.airShield, rounds, C.mastery.expert)
     elseif table.find(antiMagic, id) then
-        stack:affect(C.spell.antiMagic, rounds, 2)
+        stack:affect(S.antiMagic, rounds, C.mastery.advanced)
     elseif table.find(fireShield, id) then
-        stack:affect(C.spell.fireShield, rounds, 1)
+        stack:affect(S.fireShield, rounds, C.mastery.basic)
     elseif table.find(strongFireShield, id) then
-        stack:affect(C.spell.fireShield, rounds, 2)
+        stack:affect(S.fireShield, rounds, C.mastery.advanced)
     end
 end
 
@@ -137,12 +150,15 @@ local function harden(stack: W.Stack)
     if creature then enchant(stack, creature) end
 end
 
-local supportSpells: {C.Spell} = {36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
+local supportSpells: {C.Spell} = {
+    S.backlash, S.bless, S.bloodLust, S.precision, S.toughSkin, S.prayer, S.mirth, S.fortune, S.tailWind, S.slayer,
+    S.frenzy, S.counterstroke}
 local supportCasters = {U.ogreMage, U.iceElemental, U.magmaElemental, U.stormElemental, U.energyElemental}
 local function silence(stack: W.Stack)
     if stack.casts <= 0 then return end
     local spell = stack.spell
-    if (spell >= 27 and spell <= 34) or table.find(supportSpells, spell) or table.find(supportCasters, stack.creature) then
+    if (spell >= S.shield and spell <= S.antiMagic) or table.find(supportSpells, spell)
+        or table.find(supportCasters, stack.creature) then
         stack.casts = 0
     end
 end
@@ -158,7 +174,7 @@ local function placed(e: E.BattleStarted, _: E.BattleStartedResult)
     local battle = e.battle
     if Guard.around(battle) == "other" then return end
     prepared:set(battle, battle.attempt)
-    for _, stack in ipairs(battle:stacks(1)) do
+    for _, stack in ipairs(battle:stacks(C.side.defender)) do
         if stack.alive and not stack:is(trait.summoned) then prepare(stack) end
     end
 end
@@ -167,7 +183,7 @@ end
 -- at once.
 local function joined(e: E.StackEntered, _: E.StackEnteredResult)
     local battle, stack = e.battle, e.stack
-    if stack.side ~= 1 or Guard.around(battle) == "other" then return end
+    if stack.side ~= C.side.defender or Guard.around(battle) == "other" then return end
     if stack:is(trait.summoned) or prepared:get(battle) == battle.attempt then prepare(stack) end
 end
 
@@ -175,27 +191,30 @@ end
 -- army, then fit the spell to each stack.
 local function buffs(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
-    if battle.round ~= 1 or not battle:hero(0) or battle:player(1) then return end
+    if battle.round ~= 1 or not battle:hero(C.side.attacker) or battle:player(C.side.defender) then return end
     local stacks: {W.Stack} = {}
-    for _, stack in ipairs(battle:stacks(1)) do
+    for _, stack in ipairs(battle:stacks(C.side.defender)) do
         if stack.alive and not stack:is(trait.summoned) and not stack:is(trait.clone) and not stack:is(trait.catapult) then
             table.insert(stacks, stack)
         end
     end
     if #stacks == 0 then return end
-    local deck = {27, 28, 29, 30, 31, 32, 33, 36, 41, 43, 46, 48, 49, 51, 53, 55, 58}
+    local deck = {
+        S.shield, S.airShield, S.fireShield, S.protectionFromAir, S.protectionFromFire, S.protectionFromWater,
+        S.protectionFromEarth, S.backlash, S.bless, S.bloodLust, S.toughSkin, S.prayer, S.mirth, S.fortune, S.tailWind,
+        S.slayer, S.counterstroke}
     for i = 1, if G.enabled("veteran_guards") then 4 else 2 do
         local pos = 1 + G.roll(i - 1, #deck - 1)
         deck[i], deck[pos] = deck[pos], deck[i]
         for _, stack in ipairs(stacks) do
             local spell = deck[i]
-            if spell == 43 and stack:is(trait.shootingArmy) then spell = 44 end
+            if spell == S.bloodLust and stack:is(trait.shootingArmy) then spell = S.precision end
             if stack:is(trait.undead) then
-                if spell == 41 then spell = 46 end
-                if spell == 48 then spell = 51 end
-                if spell == 49 then spell = 27 end
+                if spell == S.bless then spell = S.toughSkin end
+                if spell == S.prayer then spell = S.fortune end
+                if spell == S.mirth then spell = S.shield end
             end
-            stack:affect(spell, 50, 1)
+            stack:affect(spell, 50, C.mastery.basic)
         end
     end
 end

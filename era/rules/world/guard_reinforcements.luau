@@ -6,11 +6,11 @@ local State = require("../api/state")
 local W = require("../api/world")
 local Guard = require("./guard_helpers")
 local Banks = require("./bank_encounters")
-local U, sites = C.creature, Guard.sites
+local O, U = C.object, C.creature
 local game = W.game
 
 local gold = C.resource.gold
-local vaults = {sites.bank, sites.derelict, sites.utopia, sites.crypt, sites.wreck}
+local vaults = {O.creatureBank, O.derelictShip, O.dragonCity, O.sepulcher, O.shipwreck}
 
 -- The strongest creatures of tier seven count as a tier of their own.
 local function rank(unit: W.Creature): C.Amount
@@ -76,17 +76,17 @@ local function reopen(vault: W.Object): boolean
     recovery:set(vault, days - 1)
     if days > 1 then return false end
 
-    if vault.site == sites.utopia and not G.enabled("dragonmaster") then
+    if vault.site == O.dragonCity and not G.enabled("dragonmaster") then
         local posts = {{U.faerieDragon, 3}, {U.rustDragon, 2}, {U.crystalDragon, 2}, {U.azureDragon, 1}}
         if game:creature(U.dracolich) then
             table.insert(posts, {U.diamondDragon, 3})
             table.insert(posts, {U.darknessDragon, 3})
         end
-        furnish(vault, posts, 70000, 4, 7, false)
-    elseif vault.site == sites.crypt then
+        furnish(vault, posts, 70000, C.quality.relic, 7, false)
+    elseif vault.site == O.sepulcher then
         furnish(vault, {
             {U.skeletonWarrior, 20}, {U.zombieLord, 20}, {U.wight, 20}, {U.vampire, 10}, {U.nosferatu, 6}, {U.lich, 3},
-        }, 6000, 2, 2, true)
+        }, 6000, C.quality.minor, 2, true)
     else
         -- Other banks draw their new guards and treasure from the scenario.
         vault:restock()
@@ -137,7 +137,7 @@ local function train(vault: W.Object, first: number, week: number, veteran: bool
     for slot = 1, 7 do
         if (counts[slot] or 0) > 0 then army:set(slot, units[slot], counts[slot]) end
     end
-    for id = 0, 6 do
+    for id = C.resource.wood, C.resource.gold do
         local funds = vault:prize(id)
         if funds <= 0 then continue end
         for w = first, week do
@@ -177,7 +177,7 @@ local function muster(town: W.Town, week: number, veteran: boolean)
     for _, troop in ipairs(army.troops) do units[troop.slot], counts[troop.slot] = troop.creature, troop.count end
     local added = false
     for slot = 1, 7 do
-        local id: C.Creature = units[slot] or -1
+        local id: C.Creature = units[slot] or U.none
         local count: number = counts[slot] or 0
         local unit = if count > 0 then game:creature(id) else nil
         local tier = if unit then unit.tier else math.min(week + 1, slot)
@@ -198,7 +198,7 @@ end
 
 local function day(_: E.DayStarted, _: E.DayStartedResult)
     if game.day <= 1 then return end
-    local monday = game.weekday == 1
+    local monday = game.weekday == C.weekday.monday
     local week = (game.month - 1) * 4 + game.week
     local veteran = G.enabled("veteran_guards")
     for _, kind in ipairs(vaults) do
@@ -212,15 +212,15 @@ local function day(_: E.DayStarted, _: E.DayStartedResult)
             end
         end
     end
-    for _, mine in ipairs(game:objects(sites.mine)) do
+    for _, mine in ipairs(game:objects(O.mine)) do
         local army = mine.guards
-        if mine.subtype == 7 and army and not mine.owner then haunt(army) end
+        if mine.subtype == C.mine.abandoned and army and not mine.owner then haunt(army) end
     end
     if not monday then return end
-    for _, object in ipairs(game:objects(sites.town)) do
+    for _, object in ipairs(game:objects(O.town)) do
         if object.town then muster(object.town, week, veteran) end
     end
-    for _, kind in ipairs({sites.event, sites.pandora}) do
+    for _, kind in ipairs({O.event, O.blackBox}) do
         for _, object in ipairs(game:objects(kind)) do
             local army = object.guards
             for _, troop in ipairs(if army then army.troops else {}) do

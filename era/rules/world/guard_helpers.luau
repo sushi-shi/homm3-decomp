@@ -3,28 +3,23 @@ local Combat = require("../api/combat")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local U = C.creature
+local O, U = C.object, C.creature
 
-local sites = table.freeze({
-    artifact = 5, pandora = 6, bank = 16, dwelling = 17, multiDwelling = 20,
-    derelict = 24, utopia = 25, event = 26, pass = 33, well = 49, mine = 53,
-    monster = 54, pyramid = 63, crypt = 84, wreck = 85, castaway = 86, town = 98,
-})
 local guardedSites = {
-    sites.artifact, sites.pandora, sites.dwelling, sites.multiDwelling, sites.event,
-    sites.pass, sites.well, sites.monster, sites.town,
+    O.artifact, O.blackBox, O.creatureGenerator1, O.creatureGenerator4, O.event,
+    O.garrison, O.magicWell, O.monster, O.town,
 }
 local function encounter(object: C.Object, subtype: number): "guard" | "bank" | "chamber" | "other"
-    if object == sites.pyramid then
-        if subtype == 15 then return "chamber" end
-        if subtype == 0 or subtype == 57 then return "guard" end
-    elseif object == sites.mine then
-        if subtype == 7 then return "bank" end
-    elseif object == sites.derelict or object == sites.wreck then
+    if object == O.pyramid then
+        if subtype == C.landmark.chamber then return "chamber" end
+        if subtype == C.landmark.pyramid or subtype == C.landmark.cave then return "guard" end
+    elseif object == O.mine then
+        if subtype == C.mine.abandoned then return "bank" end
+    elseif object == O.derelictShip or object == O.shipwreck then
         if subtype == 0 then return "bank" end
-    elseif object == sites.bank or object == sites.utopia or object == sites.crypt then
+    elseif object == O.creatureBank or object == O.dragonCity or object == O.sepulcher then
         return "bank"
-    elseif object == sites.castaway then
+    elseif object == O.shipwreckSurvivor then
         if subtype == 0 then return "guard" end
     elseif table.find(guardedSites, object) then
         return "guard"
@@ -35,8 +30,8 @@ end
 -- What the wild side of a battle guards. A leader whom it found on the way
 -- does not change that.
 local function around(battle: W.Battle): "guard" | "bank" | "chamber" | "other"
-    if battle:player(1) or (battle.town and battle.town.owner) then return "other" end
-    if battle.town then return encounter(sites.town, 0) end
+    if battle:player(C.side.defender) or (battle.town and battle.town.owner) then return "other" end
+    if battle.town then return encounter(O.town, 0) end
     local place = battle.place
     return if place then encounter(place.kind, place.subtype) else "other"
 end
@@ -61,6 +56,6 @@ local function drawChance(points: number, faces: number): boolean
 end
 
 return table.freeze({
-    sites = sites, encounter = encounter, around = around, commander = commander, soldier = Combat.soldier,
+    encounter = encounter, around = around, commander = commander, soldier = Combat.soldier,
     headStart = headStart, drawChance = drawChance,
 })

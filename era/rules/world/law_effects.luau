@@ -31,9 +31,9 @@ end
 -- Some laws need something that this map or this game lacks.
 local function possible(law: Laws.Law): boolean
     if law == "everyGrail" then
-        if game.victory == 4 then return false end
+        if game.victory == C.victory.buildHolyGrailStruct then return false end
         for _, town in ipairs(game.towns) do
-            if town.faction == 8 then return false end
+            if town.faction == C.faction.conflux then return false end
         end
     elseif law == "townBanners" then
         local artifact = game:artifact(banner)
@@ -91,9 +91,10 @@ end
 -- their nature.
 local function soldiers(): {W.Creature}
     local list: {W.Creature} = {}
-    for id = 0, 196 do
+    for id = 0, U.last do
         local creature = game:creature(id)
-        if creature and (id < 174 or id > 191) and (id < 122 or id > 128 or id % 2 == 1) then table.insert(list, creature) end
+        if creature and (id < U.commanderAttacker or id > U.astralSpiritD)
+            and (id < U.notUsed1 or id > U.notUsed4 or id % 2 == 1) then table.insert(list, creature) end
     end
     return list
 end
@@ -140,8 +141,8 @@ local standard = State.object("map_laws.standard") :: State.Saved<W.Object, C.Sa
 -- Those before towns without an owner are guarded.
 local function raiseBanner(town: W.Town)
     local difficulty = game.difficulty
-    local unit = if difficulty > 2 then U.supremeArchangel + town.faction
-        else town:unit((5 + difficulty // 2 + (1 - difficulty % 2) * 7))
+    local unit = if difficulty > C.difficulty.hard then U.supremeArchangel + town.faction
+        else town:unit((C.townDwelling.tier6 + difficulty // 2 + (1 - difficulty % 2) * 7))
     if not unit or not game:creature(unit) then return end
     for _, offset in ipairs({0, 1, -1}) do
         local square = game:square(town.x + offset, town.y + 1, town.z)
@@ -158,7 +159,7 @@ end
 local function furnishDwellings()
     local kind = if Policy.neutralTown() then U.airElemental else U.boar
     for _, site in ipairs(game:objects(O.creatureGenerator1)) do
-        local home = game:creature(site:unit(0) or -1)
+        local home = game:creature(site:unit(0) or U.none)
         if not home or home.tier < 2 or home.id == U.boar or home.id == U.nomad or home.id == U.airElemental
             or home.id == U.stormElemental or not game:creature(kind) then continue end
         local stock = G.measure("growth", 0, {level = home.tier - 1, high = 32767, creature = kind, quantity = 1})
@@ -166,7 +167,7 @@ local function furnishDwellings()
         local there = stock <= 0
         for slot = 3, 1, -1 do
             local unit = site:unit(slot)
-            if unit == kind then there = true elseif unit == -1 then empty = slot end
+            if unit == kind then there = true elseif unit == U.none then empty = slot end
         end
         if empty and not there then site:populate(empty, kind, stock) end
     end
@@ -197,7 +198,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     if Laws.holds("boarDwelling") then furnishDwellings() end
     if Laws.holds("doubleArtifacts") then
         for _, object in ipairs(game:objects(O.artifact)) do
-            if object.subtype >= 7 :: C.Item then pair:set(object, object.subtype) end
+            if object.subtype >= C.item.centaursAxe then pair:set(object, object.subtype) end
         end
     end
     if Laws.holds("changeMines") then
@@ -212,7 +213,7 @@ end
 
 -- A sale on Sundays, and for the computer every day from the second on.
 local function sale(player: W.Player): boolean
-    return Laws.holds("sundayDiscount") and game.day > 1 and (not player.human or game.weekday == 7)
+    return Laws.holds("sundayDiscount") and game.day > 1 and (not player.human or game.weekday == C.weekday.sunday)
 end
 
 local function loaded(_: E.Ready, _: E.ReadyResult)
@@ -238,7 +239,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     if Laws.holds("sundayDiscount") then game:setSale(if sale(player) then 2 else 1) end
     if game.day == 1 or not Laws.holds("makePlains") then return end
     for _, hero in ipairs(player.allHeroes) do
-        local square = if hero.z == 0 then game:square(hero.x + 2, hero.y + 1, 0) else nil
+        local square = if hero.z == C.layer.surface then game:square(hero.x + 2, hero.y + 1, C.layer.surface) else nil
         if square and not square.water then square:lay(O.magicPlains, 0) end
     end
 end
@@ -254,7 +255,7 @@ local function growArmies()
             if better then troop:become(better) end
             if Laws.holds("dailyGrowth") then
                 troop.count = math.max(count, G.measure("growth", count, {
-                    rank = 1 :: Laws.Growth, level = creature.tier - 1, low = count, creature = creature.id,
+                    rank = Laws.growth.army, level = creature.tier - 1, low = count, creature = creature.id,
                     quantity = count,
                 }))
             end
@@ -274,7 +275,7 @@ end
 local function day(_: E.DayStarted, _: E.DayStartedResult)
     if game.day == 1 or not Laws.any() then return end
     if Laws.holds("eliteUpgrade") or Laws.holds("dailyGrowth") then growArmies() end
-    if game.weekday ~= 1 then return end
+    if game.weekday ~= C.weekday.monday then return end
     if game.week == 1 and Laws.holds("monthlyVisits") then
         for _, hero in ipairs(game.heroes) do hero:forgetVisits() end
     end
@@ -328,7 +329,7 @@ local function pickUp(e: E.Visited, _: E.VisitedResult)
     if owned(hero, id) >= 2 then return end
     local artifact, square = game:artifact(id), object.square
     if hero:stow(id) then
-        if e.human and artifact then W.ui:message(L.pair({item = artifact.name}), {8, id}) end
+        if e.human and artifact then W.ui:message(L.pair({item = artifact.name}), {C.picture.artifact, id}) end
     elseif square then
         -- The first one took the last place in the pack.
         square:place(O.artifact, id)
@@ -354,7 +355,7 @@ local function ambush(e: E.Visiting, r: E.VisitingResult)
     if not hero or not place or not owner or not Laws.holds("rogueAmbush") then return end
     local day = game.day
     if lastRaid:get(owner) == day or not table.find(raidSites, place.site)
-        or not Draw.succeeds(G.feature(), if e.human then 1 :: Draw.Owner else 0 :: Draw.Owner) then return end
+        or not Draw.succeeds(G.feature(), if e.human then Draw.owner.person else Draw.owner.computer) then return end
     lastRaid:set(owner, day)
     local water = place.square.water
     local enemy = if water then U.waterElemental else U.rogue
@@ -381,7 +382,8 @@ local function award(hero: W.Hero, from: number, to: number)
     local found: {C.Item} = {}
     for level = from, to do
         local id = game:drawArtifact(G.measure("limit", 0,
-            {rank = if human then 1 :: Draw.Owner else 0 :: Draw.Owner, level = level, low = 1, high = 4}))
+            {rank = if human then Draw.owner.person else Draw.owner.computer, level = level,
+                low = C.quality.treasure, high = C.quality.relic}))
         if id and hero:equip(id) then table.insert(found, id) end
     end
     if not owner or not owner.present then return end

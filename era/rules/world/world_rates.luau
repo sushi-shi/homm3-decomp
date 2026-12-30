@@ -8,7 +8,8 @@ local Laws = require("./laws")
 -- Difficulties from Easy to Impossible. A computer uses the Normal odds.
 local setbacks = {2400, 3000, 3900, 4800, 6000}
 local function setback(q: G.Value): G.Term
-    local difficulty: C.Difficulty = if q.rank == 0 :: Draw.Owner then 1 else math.clamp(q.level, 0, 4)
+    local difficulty: C.Difficulty = if q.rank == Draw.owner.computer then C.difficulty.normal
+        else math.clamp(q.level, C.difficulty.easy, C.difficulty.impossible)
     return {op = "add", n = setbacks[difficulty + 1]}
 end
 
@@ -71,7 +72,7 @@ end
 -- between Commander items, relics, major items, minor items and sets.
 local spacing = {5, 5, 8, 10, 5}
 local function relicLimit(q: G.Value): G.Term
-    return {op = "add", n = if q.rank == 0 :: C.Row then 2 else spacing[q.rank]}
+    return {op = "add", n = if q.rank == 0 then 2 else spacing[q.rank]}
 end
 
 -- A Gorynych attracts Trolls but does not join a Troll's dwelling.
@@ -99,22 +100,22 @@ local function wilderness(q: G.Value): G.Term
     return {op = "add", n = if unit then (recruits[unit] or 0) else 5000}
 end
 local function promoted(q: G.Value): G.Term
-    return {op = "scale", n = if q.rank == 1 :: Draw.Promotion then 5000 else 2500}
+    return {op = "scale", n = if q.rank == Draw.promotion.half then 5000 else 2500}
 end
 
 -- The charter seeds an additional dwelling slot.
 -- Marching stacks grow by 4% daily without reducing an oversized army.
 local function growth(q: G.Value): G.Term
     local room = math.max(0, 100000 - q.base)
-    return {op = "add", n = if q.rank == 0 :: Laws.Growth then 12 else math.min(room, q.base * 4 // 100)}
+    return {op = "add", n = if q.rank == Laws.growth.dwelling then 12 else math.min(room, q.base * 4 // 100)}
 end
 
 -- Human visitors face more raids and earn higher-tier gifts sooner.
 local function ambush(q: G.Value): G.Term
-    return {op = "add", n = if q.rank == 0 :: Draw.Owner then 156 else 625}
+    return {op = "add", n = if q.rank == Draw.owner.computer then 156 else 625}
 end
 local function gift(q: G.Value): G.Term
-    local step = if q.rank == 0 :: Draw.Owner then 12 else 6
+    local step = if q.rank == Draw.owner.computer then 12 else 6
     return {op = "add", n = 1 + q.level // step}
 end
 -- Raider numbers use the map week and hero level. Their purse uses

@@ -38,7 +38,7 @@ function Ranks.specialty(hero: W.Hero): number
         return 65
     elseif kind == kinds.speed and subject == 2 :: C.Amount then
         return 150
-    elseif kind == kinds.woG and subject == 1 :: C.Subject then
+    elseif kind == kinds.woG and subject == C.subject.darkness then
         return 35
     end
     return 100

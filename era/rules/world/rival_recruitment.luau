@@ -12,7 +12,7 @@ local Ranks = require("./rival_ranks")
 local game = W.game
 local heroCost, packRoom, rosterRoom = 2500, 64, 20
 local tavern, dwelling, upgradedDwelling = C.building.tavern, C.building.dwelling0, C.building.dwelling0Upg
-local spellBook, catapult = 0, 3
+local spellBook, catapult = C.item.spellbook, C.item.catapult
 
 -- A hero with a poor specialty gives way to the best one of the faction that
 -- is still free.
