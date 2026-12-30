@@ -8,14 +8,14 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").adventure_cave
 
-local creature, spell = C.creature, C.spell
+local creature, spell, O = C.creature, C.spell, C.obstacle
 
 -- The fields of the cave: the fork behind its entrance, the camp of the rogues
--- and the chambers of the monsters.
+-- and the chambers of the monsters. `last` is the end of them.
 export type Arena = number
 local arena = table.freeze({
     none = 0, fork = 1, camp = 2, archers = 3, den = 4, maze = 5, graves = 6, vault = 7, sanctuary = 8, hive = 9,
-    mirrors = 10,
+    mirrors = 10, last = 10,
 })
 -- The field of the battle that a hero fights in a cave, or 11 to 20 for its
 -- harder form.
@@ -23,7 +23,7 @@ local trial = State.game("adventure_cave.trial") :: State.Global<Arena>
 
 local function layout(): Arena
     local field = trial:get()
-    return if field > arena.none then 1 + (field - 1) % 10 else arena.none
+    return if field > arena.none then 1 + (field - 1) % arena.last else arena.none
 end
 
 local function fight(hero: W.Hero, unit: C.Creature, count: number, field: Arena): boolean
@@ -37,51 +37,64 @@ end
 -- Each pair gives an obstacle and its anchor on the 17 by 11 field.
 local walls = {
     {
-        {C.obstacle.suS11b, 36}, {C.obstacle.suS11b, 155}, {C.obstacle.suS11b, 146}, {C.obstacle.suS02, 92}, {C.obstacle.suS02, 178}, {C.obstacle.suS01, 63}, {C.obstacle.rgS05, 43}, {C.obstacle.rgS05, 103},
-        {C.obstacle.gRk01, 99}, {C.obstacle.fFs00, 160}, {C.obstacle.suS01, 184}, {C.obstacle.fFs01, 14}, {C.obstacle.suS02, 6}, {C.obstacle.bhS14b, 51},
+        {O.suS11b, 36}, {O.suS11b, 155}, {O.suS11b, 146}, {O.suS02, 92}, {O.suS02, 178}, {O.suS01, 63},
+        {O.rgS05, 43}, {O.rgS05, 103}, {O.gRk01, 99}, {O.fFs00, 160}, {O.suS01, 184}, {O.fFs01, 14},
+        {O.suS02, 6}, {O.bhS14b, 51},
     },
     {
-        {C.obstacle.suS01, 18}, {C.obstacle.suS02, 3}, {C.obstacle.rgS05, 38}, {C.obstacle.suS02, 171}, {C.obstacle.suS11b, 173}, {C.obstacle.rgS01, 163}, {C.obstacle.rgS02, 77}, {C.obstacle.btS04, 167},
-        {C.obstacle.rgS03, 65}, {C.obstacle.rgS01, 99}, {C.obstacle.rgS04, 47}, {C.obstacle.swS04, 154},
-    },
-    {{C.obstacle.suS01, 18}, {C.obstacle.rgS03, 29}, {C.obstacle.swS02, 86}, {C.obstacle.swS02, 120}, {C.obstacle.swS02, 92}, {C.obstacle.swS02, 126}, {C.obstacle.suS11b, 182}},
-    {{C.obstacle.dino1, 69}, {C.obstacle.skel1, 171}, {C.obstacle.bhS03, 105}, {C.obstacle.skel1, 38}, {C.obstacle.skel1, 160}, {C.obstacle.dino2, 127}, {C.obstacle.skel1, 96}, {C.obstacle.bhS03, 60}, {C.obstacle.dino1, 11}, {C.obstacle.skel1, 6}},
-    {
-        {C.obstacle.fFs00, 14}, {C.obstacle.fFs00, 15}, {C.obstacle.fFs00, 20}, {C.obstacle.fFs00, 21}, {C.obstacle.fFs00, 22}, {C.obstacle.fFs00, 23}, {C.obstacle.fFs00, 24}, {C.obstacle.fFs00, 25},
-        {C.obstacle.fFs00, 26}, {C.obstacle.fFs00, 27}, {C.obstacle.fFs00, 28}, {C.obstacle.fFs00, 29}, {C.obstacle.fFs00, 32}, {C.obstacle.fFs00, 38}, {C.obstacle.fFs00, 49}, {C.obstacle.fFs00, 52},
-        {C.obstacle.fFs00, 53}, {C.obstacle.fFs00, 54}, {C.obstacle.fFs00, 55}, {C.obstacle.fFs00, 58}, {C.obstacle.fFs00, 59}, {C.obstacle.fFs00, 60}, {C.obstacle.fFs00, 61}, {C.obstacle.fFs00, 62},
-        {C.obstacle.fFs00, 63}, {C.obstacle.fFs00, 64}, {C.obstacle.fFs00, 81}, {C.obstacle.fFs00, 88}, {C.obstacle.fFs00, 89}, {C.obstacle.fFs00, 90}, {C.obstacle.fFs00, 91}, {C.obstacle.fFs00, 92},
-        {C.obstacle.fFs00, 95}, {C.obstacle.fFs00, 96}, {C.obstacle.fFs00, 97}, {C.obstacle.fFs00, 98}, {C.obstacle.fFs00, 107}, {C.obstacle.fFs00, 114}, {C.obstacle.fFs00, 115}, {C.obstacle.fFs00, 120},
-        {C.obstacle.fFs00, 121}, {C.obstacle.fFs00, 122}, {C.obstacle.fFs00, 125}, {C.obstacle.fFs00, 126}, {C.obstacle.fFs00, 127}, {C.obstacle.fFs00, 128}, {C.obstacle.fFs00, 129}, {C.obstacle.fFs00, 132},
-        {C.obstacle.fFs00, 148}, {C.obstacle.fFs00, 149}, {C.obstacle.fFs00, 154}, {C.obstacle.fFs00, 155}, {C.obstacle.fFs00, 156}, {C.obstacle.fFs00, 157}, {C.obstacle.fFs00, 158}, {C.obstacle.fFs00, 159},
-        {C.obstacle.fFs00, 160}, {C.obstacle.fFs00, 163}, {C.obstacle.fFs00, 166}, {C.obstacle.fFs00, 179}, {C.obstacle.fFs00, 180}, {C.obstacle.fFs00, 185},
+        {O.suS01, 18}, {O.suS02, 3}, {O.rgS05, 38}, {O.suS02, 171}, {O.suS11b, 173}, {O.rgS01, 163},
+        {O.rgS02, 77}, {O.btS04, 167}, {O.rgS03, 65}, {O.rgS01, 99}, {O.rgS04, 47}, {O.swS04, 154},
     },
     {
-        {C.obstacle.hGs03, 36}, {C.obstacle.hGs01, 103}, {C.obstacle.hGs01, 138}, {C.obstacle.hGs01, 173}, {C.obstacle.hGs00, 71}, {C.obstacle.hGs00, 124}, {C.obstacle.hGs00, 24}, {C.obstacle.hGs00, 143},
-        {C.obstacle.eFs01, 158}, {C.obstacle.hGs00, 110}, {C.obstacle.hGs00, 59}, {C.obstacle.eFs03, 24}, {C.obstacle.hGs00, 78}, {C.obstacle.hGs00, 146}, {C.obstacle.hGs01, 165}, {C.obstacle.eFs00, 150},
-        {C.obstacle.hGs01, 132}, {C.obstacle.hGs01, 99}, {C.obstacle.hGs00, 64}, {C.obstacle.hGs04, 28},
+        {O.suS01, 18}, {O.rgS03, 29}, {O.swS02, 86}, {O.swS02, 120}, {O.swS02, 92}, {O.swS02, 126},
+        {O.suS11b, 182}
     },
     {
-        {C.obstacle.fFs01, 8}, {C.obstacle.fFs01, 10}, {C.obstacle.fFs00, 25}, {C.obstacle.fFs00, 29}, {C.obstacle.fFs01, 42}, {C.obstacle.fFs01, 44}, {C.obstacle.fFs00, 65}, {C.obstacle.fFs01, 76}, {C.obstacle.fFs01, 78},
-        {C.obstacle.fFs00, 93}, {C.obstacle.fFs00, 97}, {C.obstacle.fFs01, 110}, {C.obstacle.fFs01, 112}, {C.obstacle.fFs00, 133}, {C.obstacle.fFs01, 144}, {C.obstacle.fFs01, 146}, {C.obstacle.fFs00, 161},
-        {C.obstacle.fFs00, 165}, {C.obstacle.fFs01, 178}, {C.obstacle.fFs01, 180},
+        {O.dino1, 69}, {O.skel1, 171}, {O.bhS03, 105}, {O.skel1, 38}, {O.skel1, 160}, {O.dino2, 127},
+        {O.skel1, 96}, {O.bhS03, 60}, {O.dino1, 11}, {O.skel1, 6}
     },
     {
-        {C.obstacle.bhS03, 20}, {C.obstacle.skel1, 106}, {C.obstacle.swS11b, 159}, {C.obstacle.eFs01, 160}, {C.obstacle.grS02, 162}, {C.obstacle.gRk01, 179}, {C.obstacle.dino3, 171}, {C.obstacle.swS11b, 74},
-        {C.obstacle.gRk01, 27}, {C.obstacle.gRk01, 9}, {C.obstacle.eFs02, 24},
+        {O.fFs00, 14}, {O.fFs00, 15}, {O.fFs00, 20}, {O.fFs00, 21}, {O.fFs00, 22}, {O.fFs00, 23}, {O.fFs00, 24},
+        {O.fFs00, 25}, {O.fFs00, 26}, {O.fFs00, 27}, {O.fFs00, 28}, {O.fFs00, 29}, {O.fFs00, 32}, {O.fFs00, 38},
+        {O.fFs00, 49}, {O.fFs00, 52}, {O.fFs00, 53}, {O.fFs00, 54}, {O.fFs00, 55}, {O.fFs00, 58}, {O.fFs00, 59},
+        {O.fFs00, 60}, {O.fFs00, 61}, {O.fFs00, 62}, {O.fFs00, 63}, {O.fFs00, 64}, {O.fFs00, 81}, {O.fFs00, 88},
+        {O.fFs00, 89}, {O.fFs00, 90}, {O.fFs00, 91}, {O.fFs00, 92}, {O.fFs00, 95}, {O.fFs00, 96}, {O.fFs00, 97},
+        {O.fFs00, 98}, {O.fFs00, 107}, {O.fFs00, 114}, {O.fFs00, 115}, {O.fFs00, 120}, {O.fFs00, 121},
+        {O.fFs00, 122}, {O.fFs00, 125}, {O.fFs00, 126}, {O.fFs00, 127}, {O.fFs00, 128}, {O.fFs00, 129},
+        {O.fFs00, 132}, {O.fFs00, 148}, {O.fFs00, 149}, {O.fFs00, 154}, {O.fFs00, 155}, {O.fFs00, 156},
+        {O.fFs00, 157}, {O.fFs00, 158}, {O.fFs00, 159}, {O.fFs00, 160}, {O.fFs00, 163}, {O.fFs00, 166},
+        {O.fFs00, 179}, {O.fFs00, 180}, {O.fFs00, 185},
     },
     {
-        {C.obstacle.fFs01, 43}, {C.obstacle.lvS17, 56}, {C.obstacle.fFs03, 78}, {C.obstacle.lvS17, 86}, {C.obstacle.fFs01, 105}, {C.obstacle.fFs02, 113}, {C.obstacle.fFs03, 139}, {C.obstacle.fFs00, 143},
-        {C.obstacle.lvS17, 161}, {C.obstacle.lvS04, 18}, {C.obstacle.fFs02, 183}, {C.obstacle.fFs01, 171}, {C.obstacle.fFs01, 30},
+        {O.hGs03, 36}, {O.hGs01, 103}, {O.hGs01, 138}, {O.hGs01, 173}, {O.hGs00, 71}, {O.hGs00, 124},
+        {O.hGs00, 24}, {O.hGs00, 143}, {O.eFs01, 158}, {O.hGs00, 110}, {O.hGs00, 59}, {O.eFs03, 24},
+        {O.hGs00, 78}, {O.hGs00, 146}, {O.hGs01, 165}, {O.eFs00, 150}, {O.hGs01, 132}, {O.hGs01, 99},
+        {O.hGs00, 64}, {O.hGs04, 28},
     },
     {
-        {C.obstacle.lPs00, 22}, {C.obstacle.lPs00, 23}, {C.obstacle.lPs00, 24}, {C.obstacle.lPs00, 25}, {C.obstacle.lPs00, 26}, {C.obstacle.lPs00, 38}, {C.obstacle.lPs00, 45}, {C.obstacle.lPs00, 46},
-        {C.obstacle.lPs00, 47}, {C.obstacle.lPs00, 48}, {C.obstacle.lPs00, 49}, {C.obstacle.lPs00, 55}, {C.obstacle.lPs00, 56}, {C.obstacle.lPs00, 57}, {C.obstacle.lPs00, 58}, {C.obstacle.lPs00, 59},
-        {C.obstacle.lPs00, 66}, {C.obstacle.lPs00, 71}, {C.obstacle.lPs00, 78}, {C.obstacle.lPs00, 79}, {C.obstacle.lPs00, 80}, {C.obstacle.lPs00, 81}, {C.obstacle.lPs00, 82}, {C.obstacle.lPs00, 88},
-        {C.obstacle.lPs00, 89}, {C.obstacle.lPs00, 90}, {C.obstacle.lPs00, 91}, {C.obstacle.lPs00, 92}, {C.obstacle.lPs00, 99}, {C.obstacle.lPs00, 104}, {C.obstacle.lPs00, 111}, {C.obstacle.lPs00, 112},
-        {C.obstacle.lPs00, 113}, {C.obstacle.lPs00, 114}, {C.obstacle.lPs00, 115}, {C.obstacle.lPs00, 121}, {C.obstacle.lPs00, 122}, {C.obstacle.lPs00, 123}, {C.obstacle.lPs00, 124}, {C.obstacle.lPs00, 125},
-        {C.obstacle.lPs00, 132}, {C.obstacle.lPs00, 137}, {C.obstacle.lPs00, 144}, {C.obstacle.lPs00, 145}, {C.obstacle.lPs00, 146}, {C.obstacle.lPs00, 147}, {C.obstacle.lPs00, 148}, {C.obstacle.lPs00, 154},
-        {C.obstacle.lPs00, 155}, {C.obstacle.lPs00, 156}, {C.obstacle.lPs00, 157}, {C.obstacle.lPs00, 158},
+        {O.fFs01, 8}, {O.fFs01, 10}, {O.fFs00, 25}, {O.fFs00, 29}, {O.fFs01, 42}, {O.fFs01, 44}, {O.fFs00, 65},
+        {O.fFs01, 76}, {O.fFs01, 78}, {O.fFs00, 93}, {O.fFs00, 97}, {O.fFs01, 110}, {O.fFs01, 112},
+        {O.fFs00, 133}, {O.fFs01, 144}, {O.fFs01, 146}, {O.fFs00, 161}, {O.fFs00, 165}, {O.fFs01, 178},
+        {O.fFs01, 180},
+    },
+    {
+        {O.bhS03, 20}, {O.skel1, 106}, {O.swS11b, 159}, {O.eFs01, 160}, {O.grS02, 162}, {O.gRk01, 179},
+        {O.dino3, 171}, {O.swS11b, 74}, {O.gRk01, 27}, {O.gRk01, 9}, {O.eFs02, 24},
+    },
+    {
+        {O.fFs01, 43}, {O.lvS17, 56}, {O.fFs03, 78}, {O.lvS17, 86}, {O.fFs01, 105}, {O.fFs02, 113},
+        {O.fFs03, 139}, {O.fFs00, 143}, {O.lvS17, 161}, {O.lvS04, 18}, {O.fFs02, 183}, {O.fFs01, 171},
+        {O.fFs01, 30},
+    },
+    {
+        {O.lPs00, 22}, {O.lPs00, 23}, {O.lPs00, 24}, {O.lPs00, 25}, {O.lPs00, 26}, {O.lPs00, 38}, {O.lPs00, 45},
+        {O.lPs00, 46}, {O.lPs00, 47}, {O.lPs00, 48}, {O.lPs00, 49}, {O.lPs00, 55}, {O.lPs00, 56}, {O.lPs00, 57},
+        {O.lPs00, 58}, {O.lPs00, 59}, {O.lPs00, 66}, {O.lPs00, 71}, {O.lPs00, 78}, {O.lPs00, 79}, {O.lPs00, 80},
+        {O.lPs00, 81}, {O.lPs00, 82}, {O.lPs00, 88}, {O.lPs00, 89}, {O.lPs00, 90}, {O.lPs00, 91}, {O.lPs00, 92},
+        {O.lPs00, 99}, {O.lPs00, 104}, {O.lPs00, 111}, {O.lPs00, 112}, {O.lPs00, 113}, {O.lPs00, 114},
+        {O.lPs00, 115}, {O.lPs00, 121}, {O.lPs00, 122}, {O.lPs00, 123}, {O.lPs00, 124}, {O.lPs00, 125},
+        {O.lPs00, 132}, {O.lPs00, 137}, {O.lPs00, 144}, {O.lPs00, 145}, {O.lPs00, 146}, {O.lPs00, 147},
+        {O.lPs00, 148}, {O.lPs00, 154}, {O.lPs00, 155}, {O.lPs00, 156}, {O.lPs00, 157}, {O.lPs00, 158},
     },
 }
 local positions: {{C.Hex}} = {
@@ -124,7 +137,7 @@ end
 
 local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
     local field = layout()
-    if field == 0 then return end
+    if field == arena.none then return end
     r.own = true
     r.tactics = false
     for _, wall in ipairs(walls[field]) do e.battle:obstruct(wall[1], wall[2]) end
@@ -151,8 +164,7 @@ end
 export type Turn = number
 local turn = table.freeze({home = 1, nearby = 2})
 -- No stack stands on the first hex, so its number says that there is no place.
-export type Position = number
-local position = table.freeze({none = 0})
+local nowhere = 0
 
 -- Positions are the rear hexes, with the other half facing the enemy.
 -- Left  [rear][+] --->       <--- [-][rear]  Right
@@ -173,13 +185,13 @@ local function arrange(battle: W.Battle, field: Arena)
     local function free(hex: number): boolean
         return hex > 0 and hex < 186 and hex % 17 ~= 0 and hex % 17 ~= 16 and not used[hex]
     end
-    local plan: {[number]: Position} = {}
+    local plan: {[number]: C.Hex} = {}
     for pass: Turn = turn.home, turn.nearby do
         for i, home in ipairs(positions[field]) do
             local stack = troops[i]
             if not stack or plan[i] then continue end
             local step = if not stack:is(C.trait.doubleWide) then 0 elseif i <= 7 then 1 else -1
-            local place: Position = position.none
+            local place: C.Hex = nowhere
             if free(home) and free(home + step) then
                 place = home
             elseif pass == turn.home then
@@ -194,7 +206,7 @@ local function arrange(battle: W.Battle, field: Arena)
                     if distance < best then best, place = distance, hex end
                 end
             end
-            if place == position.none then return end
+            if place == nowhere then return end
             plan[i] = place
             used[place] = true
             used[place + step] = true
@@ -266,7 +278,7 @@ end
 local function threaten(e: E.RoundStarted, _: E.RoundStartedResult)
     local field, battle = layout(), e.battle
     if field == arena.none then return end
-    local round, harder = battle.round, trial:get() > arena.mirrors
+    local round, harder = battle.round, trial:get() > arena.last
     local party: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(C.side.attacker)) do
         if stack.alive then table.insert(party, stack) end
@@ -317,6 +329,6 @@ local function threaten(e: E.RoundStarted, _: E.RoundStartedResult)
 end
 
 return table.freeze({
-    arena = arena, fight = fight, fork = arena.fork, camp = arena.camp, descend = descend,
+    arena = arena, fight = fight, descend = descend,
     furnish = furnish, muster = muster, assemble = assemble, begin = begin, threaten = threaten,
 })

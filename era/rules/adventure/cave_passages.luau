@@ -28,10 +28,10 @@ local monsters = {
     {unit = creature.greaterBasilisk, count = 84, gold = 7000, goods = C.resource.mercury},
     {unit = creature.minotaurKing, count = 56, gold = 8000, goods = C.resource.gems},
     {unit = creature.ghost, count = 210, gold = 3000, goods = C.resource.crystal},
-    {unit = creature.goldGolem, count = 70, gold = 9000, goods = 1},
-    {unit = creature.powerLich, count = 77, gold = 5000, goods = 2},
-    {unit = creature.familiar, count = 175, gold = 4000, goods = 4},
-    {unit = creature.crusader, count = 7, gold = 5000, goods = 3},
+    {unit = creature.goldGolem, count = 70, gold = 9000, goods = journal.ware.rareBooks},
+    {unit = creature.powerLich, count = 77, gold = 5000, goods = journal.ware.mandrakeRoots},
+    {unit = creature.familiar, count = 175, gold = 4000, goods = journal.ware.toys},
+    {unit = creature.crusader, count = 7, gold = 5000, goods = journal.ware.tulipBulbs},
 }
 local gifts = {C.item.firstAidTent, C.item.ringOfVitality, C.item.ringOfLife, C.item.vialOfLifeblood}
 local favors = {"Poison attacks", "Forked Magic Arrow", "Double level-one troops' health",
@@ -49,7 +49,7 @@ local sight = table.freeze({enemyHeroes = 1, enemyTowns = 2, ownHeroes = 3, ownT
 
 -- A cave has two to four passages with a room behind each, or nothing
 -- once it is empty. `kinds` holds four bits for each passage that say more about it.
-local count = State.object("adventure_cave.passages")
+local count = State.object("adventure_cave.passages") :: State.Saved<W.Object, C.Saved>
 local kinds = State.object("adventure_cave.kinds")
 local entered = State.object("adventure_cave.entered")
 -- The passages, a bit for each, whose hermit has been healed.
@@ -126,7 +126,8 @@ local function lesson(hero: W.Hero, cave: W.Object, at: number, subject: journal
         ui:message(if known >= 3 then words.mastered() else words.studyTomorrow())
         return
     end
-    local ill = need == wish.healing and not bit32.btest(healed:get(cave), bit32.lshift(1, at)) and hero:skill(C.skill.firstAid) < C.mastery.expert
+    local ill = need == wish.healing and not bit32.btest(healed:get(cave), bit32.lshift(1, at))
+        and hero:skill(C.skill.firstAid) < C.mastery.expert
     local gift: W.Piece? = nil
     if ill then
         gift = healingGift(hero)
@@ -163,7 +164,9 @@ local function encounter(hero: W.Hero, cave: W.Object, owner: W.Player, at: numb
     if not ui:ask(words.challenge({count = chamber.count, room = rooms[room], troops = G.name("units", unit)})) then
         return
     end
-    if not terrain.fight(hero, unit, chamber.count, room + 2 + (if harder then 10 else 0)) then return end
+    -- The fields of the chambers follow that of the camp, and the harder ones follow the last.
+    if not terrain.fight(hero, unit, chamber.count,
+        room + terrain.arena.camp + (if harder then terrain.arena.last else terrain.arena.none)) then return end
     passages[at + 1]:set(cave, behind.nothing)
     local coins = journal.pay(owner, gold, chamber.gold)
     ui:refresh()
@@ -210,10 +213,11 @@ local function wonder(hero: W.Hero, cave: W.Object, owner: W.Player, at: number,
         ui:message(visions[index])
     elseif room == behind.cache then
         local amount = journal.pay(owner, gold, cacheGold[index])
-        local item = 5 + kind
+        local item = journal.ware.wine + kind
         journal.load(hero, item)
         passages[at + 1]:set(cave, behind.nothing)
-        ui:message(words.hiddenCache({goods = journal.goods[item]}), if cacheGold[index] > 0 then {gold, amount} else {})
+        ui:message(words.hiddenCache({goods = journal.goods[item]}),
+            if cacheGold[index] > 0 then {gold, amount} else {})
         ui:refresh()
     elseif room == behind.altar then
         local cost = mana[index]
@@ -230,10 +234,11 @@ end
 local function visit(hero: W.Hero, cave: W.Object, owner: W.Player): boolean
     if not owner.human then return false end
     if not rogues.collect(hero) then return true end
-    if count:get(cave) == 0 then generate(cave) end
+    if count:get(cave) == C.saved.none then generate(cave) end
     local ui = W.ui
     if not entered:on(cave) then
-        if not ui:ask(words.enter()) or not terrain.fight(hero, creature.infernalTroglodyte, 70, terrain.fork) then
+        if not ui:ask(words.enter())
+            or not terrain.fight(hero, creature.infernalTroglodyte, 70, terrain.arena.fork) then
             return true
         end
         entered:mark(cave, true)
@@ -242,7 +247,7 @@ local function visit(hero: W.Hero, cave: W.Object, owner: W.Player): boolean
     local ways: {number} = {}
     for i, passage in ipairs(passages) do
         local room = passage:get(cave)
-        if room > 0 then
+        if room > behind.nothing then
             table.insert(rows, words.passage({number = i, room = rooms[room]}))
             table.insert(ways, i - 1)
         end

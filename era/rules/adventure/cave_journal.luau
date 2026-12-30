@@ -42,8 +42,8 @@ end
 
 -- The gifts of the pools and altars last until the week ends. Each is a bit.
 local since = State.hero("adventure_cave.since")
-local pools = State.hero("adventure_cave.pools")
-local altars = State.hero("adventure_cave.altars")
+local pools = State.hero("adventure_cave.pools") :: State.Saved<W.Hero, C.Saved>
+local altars = State.hero("adventure_cave.altars") :: State.Saved<W.Hero, C.Saved>
 -- A pool blesses the troops with the spell of the same place in this list.
 local spells = table.freeze({C.spell.bless, C.spell.tailWind, C.spell.shield, C.spell.bloodLust})
 
@@ -51,15 +51,15 @@ local function monday(): number
     return W.game.day - (W.game.day - 1) % 7
 end
 
-local function active(hero: W.Hero, gifts: State.Saved<W.Hero>): number
-    return if since:get(hero) == monday() then gifts:get(hero) else 0
+local function active(hero: W.Hero, gifts: State.Saved<W.Hero, C.Saved>): C.Saved
+    return if since:get(hero) == monday() then gifts:get(hero) else C.saved.none
 end
 
-local function receive(hero: W.Hero, gifts: State.Saved<W.Hero>, gift: number)
+local function receive(hero: W.Hero, gifts: State.Saved<W.Hero, C.Saved>, gift: number)
     if since:get(hero) ~= monday() then
         since:set(hero, monday())
-        pools:set(hero, 0)
-        altars:set(hero, 0)
+        pools:set(hero, C.saved.none)
+        altars:set(hero, C.saved.none)
     end
     gifts:set(hero, bit32.bor(gifts:get(hero), bit32.lshift(1, gift)))
 end
@@ -69,7 +69,7 @@ local function load(hero: W.Hero, item: Ware)
 end
 
 -- Pay as much as the treasury has room for. How much that was.
-local function pay(owner: W.Player, resource: C.Resource, amount: number): number
+local function pay(owner: W.Player, resource: C.Resource, amount: C.Amount): number
     local gain = math.min(amount, largest - math.max(0, owner:resource(resource)))
     owner:give(resource, gain)
     return gain
@@ -88,11 +88,16 @@ end
 -- Each buyer takes all lots of one kind at once. A town only buys toys if it
 -- has a marketplace.
 local buyers: {[C.Object]: {item: Ware, price: number}} = {
-    [C.object.shrine1] = {item = 1, price = 1000}, [C.object.shrine2] = {item = 1, price = 2000},
-    [C.object.shrine3] = {item = 1, price = 3000}, [C.object.windmill] = {item = 3, price = 2000},
-    [C.object.witchHut] = {item = 2, price = 5000}, [C.object.town] = {item = 4, price = 1000},
-    [C.object.tavern] = {item = 5, price = 2000}, [C.object.defenseTower] = {item = 6, price = 2000},
-    [C.object.mercCamp] = {item = 7, price = 2000}, [C.object.magicSchool] = {item = 8, price = 4000},
+    [C.object.shrine1] = {item = ware.rareBooks, price = 1000},
+    [C.object.shrine2] = {item = ware.rareBooks, price = 2000},
+    [C.object.shrine3] = {item = ware.rareBooks, price = 3000},
+    [C.object.windmill] = {item = ware.tulipBulbs, price = 2000},
+    [C.object.witchHut] = {item = ware.mandrakeRoots, price = 5000},
+    [C.object.town] = {item = ware.toys, price = 1000},
+    [C.object.tavern] = {item = ware.wine, price = 2000},
+    [C.object.defenseTower] = {item = ware.dogArmor, price = 2000},
+    [C.object.mercCamp] = {item = ware.threeHandedSwords, price = 2000},
+    [C.object.magicSchool] = {item = ware.spentWands, price = 4000},
 }
 
 local function sell(e: E.Visiting, _: E.VisitingResult)
@@ -123,16 +128,15 @@ end
 -- A master of Wealth finds twice the gold in a chest.
 local function take(e: E.Taking, _: E.TakingResult)
     local place = e.object
-    if place and place.site == C.object.treasureChest and place.variant == C.chest.ordinary and place.artifact < C.item.first
-        and mastered(e.hero, discipline.wealth) then
+    if place and place.site == C.object.treasureChest and place.variant == C.chest.ordinary
+        and place.artifact < C.item.first and mastered(e.hero, discipline.wealth) then
         place.amount = math.min(7500, 2 * place.amount)
     end
 end
 
 return table.freeze({
     studied = studied, lessons = lessons, mastery = mastery, mastered = mastered,
-    discipline = discipline, wealth = discipline.wealth, combat = discipline.combat, magic = discipline.magic,
-    voodoo = discipline.voodoo, ware = ware,
+    discipline = discipline, ware = ware,
     pools = pools, altars = altars, spells = spells, active = active, receive = receive,
     goods = goods, load = load, pay = pay, permitted = permitted,
     sell = sell, take = take,

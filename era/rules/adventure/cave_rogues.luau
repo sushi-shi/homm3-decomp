@@ -11,6 +11,7 @@ local words = require("../api/text").adventure_cave
 
 local gold, gems = C.resource.gold, C.resource.gems
 local rogue, picture = C.creature.rogue, C.picture
+local I = C.item
 local recruits = 15
 
 -- What the rogues have been paid for. The deed itself is done at once, except
@@ -39,11 +40,29 @@ end
 -- In increasing order of the rogues' interest. Each group of ten
 -- increases the price of theft by the base fee.
 local booty = {
-    C.item.speculum, C.item.spyglass, C.item.cloverOfFortune, C.item.cardsOfProphecy, C.item.ladybirdOfLuck, C.item.badgeOfCourage, C.item.crestOfValor, C.item.glyphOfGallantry, C.item.stoicWatchman, C.item.birdOfPerception, C.item.emblemOfCognizance, C.item.inexhaustableCartOfOre, C.item.inexhaustableCartOfLumber, C.item.everpouringVialOfMercury, C.item.orbOfSilt,
-    C.item.orbOfDrivingRain, C.item.orbOfTempestuousFire, C.item.orbOfTheFirmament, C.item.sphereOfPermanence, C.item.orbOfVulnerability, C.item.endlessPurseOfGold, C.item.endlessBagOfGold, C.item.endlessSackOfGold, C.item.shacklesOfWar, C.item.orbOfInhibition, C.item.goldenBow, C.item.tomeOfFireMagic, C.item.tomeOfWaterMagic, C.item.tomeOfEarthMagic, C.item.tomeOfAirMagic,
+    I.speculum, I.spyglass, I.cloverOfFortune, I.cardsOfProphecy, I.ladybirdOfLuck, I.badgeOfCourage,
+    I.crestOfValor, I.glyphOfGallantry, I.stoicWatchman, I.birdOfPerception, I.emblemOfCognizance,
+    I.inexhaustableCartOfOre, I.inexhaustableCartOfLumber, I.everpouringVialOfMercury, I.orbOfSilt,
+    I.orbOfDrivingRain, I.orbOfTempestuousFire, I.orbOfTheFirmament, I.sphereOfPermanence, I.orbOfVulnerability,
+    I.endlessPurseOfGold, I.endlessBagOfGold, I.endlessSackOfGold, I.shacklesOfWar, I.orbOfInhibition,
+    I.goldenBow, I.tomeOfFireMagic, I.tomeOfWaterMagic, I.tomeOfEarthMagic, I.tomeOfAirMagic,
 }
-local pockets = {C.item.blackshardOfTheDeadKnight, C.item.shieldOfTheYawningDead, C.item.skullHelmet, C.item.ribCage, C.item.quietEyeOfTheDragon, C.item.stillEyeOfTheDragon, C.item.pendantOfFreeWill, C.item.pendantOfTotalRecall, C.item.deadMansBoots, C.item.speculum}
-local prizes = {{C.item.greaterGnollsFlail, C.item.shieldOfTheDamned, C.item.crownOfTheSupremeMagi, C.item.scalesOfTheGreaterBasilisk, C.item.armorOfWonder, C.item.redDragonFlameTongue, C.item.dragonboneGreaves, C.item.necklaceOfSwiftness, C.item.ringOfTheWayfarer, C.item.goldenBow}, {C.item.deadMansBoots, C.item.garnitureOfInterference, C.item.birdOfPerception, C.item.emblemOfCognizance, C.item.pendantOfDispassion, C.item.pendantOfTotalRecall, C.item.bootsOfPolarity, C.item.statesmansMedal, C.item.diplomatsRing, C.item.sphereOfPermanence}}
+local pockets = {
+    I.blackshardOfTheDeadKnight, I.shieldOfTheYawningDead, I.skullHelmet, I.ribCage, I.quietEyeOfTheDragon,
+    I.stillEyeOfTheDragon, I.pendantOfFreeWill, I.pendantOfTotalRecall, I.deadMansBoots, I.speculum
+}
+local prizes = {
+    {
+        I.greaterGnollsFlail, I.shieldOfTheDamned, I.crownOfTheSupremeMagi, I.scalesOfTheGreaterBasilisk,
+        I.armorOfWonder, I.redDragonFlameTongue, I.dragonboneGreaves, I.necklaceOfSwiftness,
+        I.ringOfTheWayfarer, I.goldenBow
+    },
+    {
+        I.deadMansBoots, I.garnitureOfInterference, I.birdOfPerception, I.emblemOfCognizance,
+        I.pendantOfDispassion, I.pendantOfTotalRecall, I.bootsOfPolarity, I.statesmansMedal, I.diplomatsRing,
+        I.sphereOfPermanence
+    }
+}
 
 -- War machines and the spell book have these places.
 local function carried(piece: W.Piece): boolean
@@ -178,6 +197,7 @@ local function survivor(hero: W.Hero, owner: W.Player, at: number)
         ui:message(words.treasureClue())
         return
     end
+    -- Fiona is the first hero of the Inferno and Yog the first of the Stronghold.
     local mood = if hero.id < C.hero.fion then -2 elseif hero.id < C.hero.yog then 2 else 0
     if mood ~= 0 then hero.moraleBonus = math.clamp(hero.moraleBonus + mood, -3, 3) end
     if hero.id >= C.hero.fion and G.roll(1, 4) == 1 then
@@ -199,7 +219,7 @@ end
 -- What a rogue left for this hero. False while the pack is full.
 local function collect(hero: W.Hero): boolean
     local item = treasure:get(hero)
-    if item == C.item.spellbook then return true end
+    if item == C.saved.none then return true end
     if hero.packRoom < 1 then return Site.refuse(words.fullBackpack()) end
     treasure:set(hero, C.saved.none)
     if journal.permitted(item) then
@@ -229,7 +249,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
     local row: Dealing? = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
     if not row then return false end
     if row > dealing.fight then
-        local contract = offers[row - 1]
+        local contract = offers[row - dealing.fight]
         if owner:resource(gold) < contract.fee then
             ui:message(words.advancePayment())
         elseif contract.sign() then
@@ -240,7 +260,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
         end
         return false
     end
-    if not terrain.fight(hero, rogue, count, terrain.camp) then return false end
+    if not terrain.fight(hero, rogue, count, terrain.arena.camp) then return false end
     local coins = journal.pay(owner, gold, 2000 + 100 * G.roll(0, 20))
     local stones = journal.pay(owner, gems, G.roll(3, 8))
     ui:message(words.robRogues(), {gold, coins, gems, stones})
@@ -253,7 +273,7 @@ local function dig(hero: W.Hero, stone: W.Object, owner: W.Player, pending: numb
     local left, full = C.saved.none, false
     for i = 0, 1 do
         local item = bit32.extract(pending, 8 * i, 8) - 1
-        if item < C.item.first then continue end
+        if item < I.first then continue end
         if hero.packRoom > 0 and hero:stow(item) then
             if tell then W.ui:message(G.name("artifact", item), {picture.artifact, item}) end
         else
