@@ -21,6 +21,8 @@ void generationRule(TRmgKindRule& rule);
 
 // What a Pandora's Box holds, in the order of its page.
 enum BoxContent { GoldBox, ExperienceBox, SpellBox, CreatureBox, BoxContents };
+// A box of spells packs the first and last level and the schools into its variant.
+enum { LeastLevelShift = 8, MostLevelShift = 4, LevelMask = 15 };
 BoxContent boxContent(int variant);
 
 // One kind of treasure: what the game and the mods say about it, and what the player chose.

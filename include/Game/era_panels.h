@@ -24,6 +24,8 @@ int screenColor(int rgb565);
 void shiftLight(Bitmap16Bit& picture, int left, int top, int w, int h, int step);
 
 enum { FrameColor = 0xeeaf, LineColor = 0xbca8, TableColor = 0x7328, DarkColor = 0x5a03 };
+// The frames of "sysopchk.def".
+enum { CheckOff, CheckOn };
 
 // One thing in the window.
 //
@@ -36,6 +38,7 @@ enum { FrameColor = 0xeeaf, LineColor = 0xbca8, TableColor = 0x7328, DarkColor =
 //   Canvas   a picture that the window has drawn itself, with a text over it
 struct Part {
     enum Kind { Outline, Strip, Shade, Label, Icon, Plate, Press, Canvas };
+    enum { NoAction = 0 };
     Kind kind;
     int x, y, w, h;
     int color;             // of the screen for an outline, else a font::TColor
@@ -52,7 +55,7 @@ struct Part {
     bool useless;
     bool atOnce;           // acts when the button goes down
     bool keepHover;        // a left press alone leaves the previous hover target in place
-    int action, value;     // what a click means to the window. Zero is nothing
+    int action, value;     // what a click means to the window
     std::vector<int> keys; // press it too
     std::string hint;
 
@@ -100,6 +103,7 @@ class PanelWindow : public FrameWindow {
     friend class PanelListener;
     friend class PanelSlider;
 
+    enum { Nowhere = -1 };  // the mouse has not moved over this window yet
     std::map<std::string, CSprite*> m_sprites;
     std::map<std::string, font*> m_fonts;
     int m_pressed, m_pressedKey;
@@ -165,7 +169,7 @@ protected:
     void refresh();
     void leave(int result);
     int mouseX() const { return m_mouseX - x; }
-    void clearPointer() { m_mouseX = m_mouseY = m_over = -1; }
+    void clearPointer() { m_mouseX = m_mouseY = m_over = Nowhere; }
     const Part* partUnderMouse() const { return m_over >= 0 && m_over < m_parts.size() ? &m_parts[m_over] : NULL; }
 
 public:

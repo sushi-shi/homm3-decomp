@@ -2,6 +2,8 @@
 #define HOMM3_ERA_HOOKS_H
 
 #include "armygrp.h"
+#include "era.h"
+#include "era_none.h"
 #include "era_actor.h"
 
 #include <limits.h>
@@ -102,10 +104,10 @@ bool fightAhead();
 //                                                    leave(side): its guest is gone
 class Encounter {
     MemoryActor m_map;
-    armyGroup* m_armies[2];
-    armyGroup m_before[2];
-    hero* m_standIns[2];
-    int m_came[2], m_heroes[2], m_players[2], m_mana[2], m_object;
+    armyGroup* m_armies[COMBAT_DEFENDER + 1];
+    armyGroup m_before[COMBAT_DEFENDER + 1];
+    hero* m_standIns[COMBAT_DEFENDER + 1];
+    int m_came[COMBAT_DEFENDER + 1], m_heroes[COMBAT_DEFENDER + 1], m_players[COMBAT_DEFENDER + 1], m_mana[COMBAT_DEFENDER + 1], m_object;
     bool m_human, m_bank, m_yields;
     hero* m_deputy;
     Encounter* m_outer;
@@ -163,8 +165,8 @@ struct ScreenPlace {
     const char* button;   // of a rule, empty for the game's own
     const hero* who;
     const town* where;
-    ScreenPlace(int screen, int item, int slot = -1)
-        : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(0), where(0) {}
+    ScreenPlace(int screen, int item, int slot = NoRow)
+        : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(NULL), where(NULL) {}
 };
 // The player leaves the town screen, which is still there.
 void townScreenClosed(const town* site);

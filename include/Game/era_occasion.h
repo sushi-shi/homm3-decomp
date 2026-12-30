@@ -3,6 +3,7 @@
 
 #include "bridge.h"
 #include "era_actor.h"
+#include "playercount.h"
 
 namespace Era {
 // An occasion with steps of the game's own between the rules, such as the
@@ -22,7 +23,7 @@ class Occasion {
     Occasion& operator=(const Occasion&);
 public:
     // MapRead, MapPrepared, DayStarted, TurnStarted or TurnEnded.
-    explicit Occasion(Event hook, int player = -1, bool first = false);
+    explicit Occasion(Event hook, int player = NO_PLAYER, bool first = false);
     // The priority of the next rule. False after the last one.
     bool next(int& priority) const;
     void run();

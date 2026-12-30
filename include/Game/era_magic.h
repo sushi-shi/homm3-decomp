@@ -8,6 +8,8 @@ class army;
 class armyGroup;
 
 namespace Era {
+// What a spell does to those it works on, TSpellTraits::m_karma.
+enum Karma { HostileKarma = -1, HelpfulKarma = 1 };
 // How a spell works beside its row in the table. A rule changes it on
 // Configuring.
 enum SpellRecipientNames { SpellRecipientAny, SpellRecipientLiving, SpellRecipientUndead, SpellRecipientNonliving };
@@ -45,6 +47,6 @@ void keepSpellTable();
 void restoreSpells();
 // Without a live battle this computes the book or adventure-map value.
 int elemental(const hero* who, int spell, int power, int level, int& creature,
-              const combatManager* battle = 0);
+              const combatManager* battle = NULL);
 }
 #endif

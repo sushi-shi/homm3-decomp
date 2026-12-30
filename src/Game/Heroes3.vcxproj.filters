@@ -1283,6 +1283,9 @@
     <ClInclude Include="..\..\include\Game\era_modes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\era_none.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_specialty.h">
       <Filter>Header Files</Filter>
     </ClInclude>

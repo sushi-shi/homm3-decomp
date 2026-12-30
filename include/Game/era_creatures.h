@@ -52,7 +52,8 @@ inline bool figureUnit(int id)
 // WOG_CheckIfMonsterIsValid: not a war machine, commander or emissary.
 inline bool ordinaryUnit(int id)
 {
-    return unitAvailable(id) && !(id >= 160 && id <= 163) && !(id >= 174 && id <= 191);
+    return unitAvailable(id) && !(id >= eCreatureEmissaryOfWar && id <= eCreatureEmissaryOfLore) &&
+        !(id >= eCreatureCommanderAttacker && id <= eCreatureCommanderDefender + kNumTownTypes - 1);
 }
 }
 namespace Era {

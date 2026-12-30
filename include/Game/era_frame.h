@@ -78,11 +78,11 @@ protected:
     {
         for (unsigned i = 0; i < m_pieces.size(); ++i) {
             iconWidget& one = *m_pieces[i];
-            if (one.Frame == 2 || one.Frame == 3)
-                one.Frame += 6;
-            else if (one.Frame == 7)
-                one.Frame = 10;
-            else if (one.Frame == 4 || one.Frame == 5)
+            if (one.Frame == BottomLeftPiece || one.Frame == BottomRightPiece)
+                one.Frame += HintLeftPiece - BottomLeftPiece;
+            else if (one.Frame == BottomPiece)
+                one.Frame = HintBottomPiece;
+            else if (one.Frame == LeftPiece || one.Frame == RightPiece)
                 one.y = min(int(one.y), height - HintLine - Edge);
         }
     }
@@ -97,10 +97,10 @@ protected:
 
     void corners(bool withHint)
     {
-        piece(0, 0, FrameWidget, 0);
-        piece(0, height - Edge, NO_WIDGET_ID, withHint ? 8 : 2);
-        piece(width - Edge, 0, NO_WIDGET_ID, 1);
-        piece(width - Edge, height - Edge, NO_WIDGET_ID, withHint ? 9 : 3);
+        piece(0, 0, FrameWidget, TopLeftPiece);
+        piece(0, height - Edge, NO_WIDGET_ID, withHint ? HintLeftPiece : BottomLeftPiece);
+        piece(width - Edge, 0, NO_WIDGET_ID, TopRightPiece);
+        piece(width - Edge, height - Edge, NO_WIDGET_ID, withHint ? HintRightPiece : BottomRightPiece);
     }
 
     // In the colors of the player.
@@ -110,17 +110,17 @@ protected:
         const int right = width - Edge;
         int i;
         for (i = 0; i < width / Edge; ++i) {
-            piece(i * Edge, 0, NO_WIDGET_ID, 6);
-            piece(i * Edge, height - Edge, NO_WIDGET_ID, withHint ? 10 : 7);
+            piece(i * Edge, 0, NO_WIDGET_ID, TopPiece);
+            piece(i * Edge, height - Edge, NO_WIDGET_ID, withHint ? HintBottomPiece : BottomPiece);
         }
         const int sides = withHint ? height - HintLine : height;
         for (i = 0; i < sides / Edge; ++i) {
-            piece(0, i * Edge, NO_WIDGET_ID, 4);
-            piece(right, i * Edge, NO_WIDGET_ID, 5);
+            piece(0, i * Edge, NO_WIDGET_ID, LeftPiece);
+            piece(right, i * Edge, NO_WIDGET_ID, RightPiece);
         }
         if (withHint) {
-            piece(0, sides - Edge, NO_WIDGET_ID, 4);
-            piece(right, sides - Edge, NO_WIDGET_ID, 5);
+            piece(0, sides - Edge, NO_WIDGET_ID, LeftPiece);
+            piece(right, sides - Edge, NO_WIDGET_ID, RightPiece);
         }
         corners(withHint);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, FrameWidget, player);
@@ -137,13 +137,13 @@ protected:
         int i;
         for (i = Edge; i < right; i += Edge) {
             const int x = min(i, right - Edge);
-            piece(x, 0, NO_WIDGET_ID, 6);
-            piece(x, bottom, NO_WIDGET_ID, withHint ? 10 : 7);
+            piece(x, 0, NO_WIDGET_ID, TopPiece);
+            piece(x, bottom, NO_WIDGET_ID, withHint ? HintBottomPiece : BottomPiece);
         }
         for (i = Edge; i < bottom; i += Edge) {
             const int y = min(i, bottom - Edge);
-            piece(0, y, NO_WIDGET_ID, 4);
-            piece(right, y, NO_WIDGET_ID, 5);
+            piece(0, y, NO_WIDGET_ID, LeftPiece);
+            piece(right, y, NO_WIDGET_ID, RightPiece);
         }
     }
 
@@ -161,8 +161,8 @@ protected:
 
     // game.pal has a black entry at 32 and a neutral gray at 63.
     // These are color indices, even in a 16-bit pixel mode.
-    static int dark() { return gGamePalette->Palette[32]; }
-    static int dull() { return gGamePalette->Palette[63]; }
+    static int dark() { return gGamePalette->Palette[DarkLine]; }
+    static int dull() { return gGamePalette->Palette[DullLine]; }
 
     void okay(int left, int top, int id, const char* picture, int key)
     {
@@ -186,7 +186,14 @@ protected:
         DoModal(false);
     }
 
-    enum { Edge = 64, Tile = 256, HintLine = 26, FrameWidget = 30000, YellowLine = 45 };
+    enum { Edge = 64, Tile = 256, HintLine = 26, FrameWidget = 30000 };
+    // The places of these colors in game.pal.
+    enum { DarkLine = 32, YellowLine = 45, DullLine = 63 };
+    // The frames of dialgbox.def, as they are drawn above.
+    enum {
+        TopLeftPiece, TopRightPiece, BottomLeftPiece, BottomRightPiece, LeftPiece, RightPiece, TopPiece, BottomPiece,
+        HintLeftPiece, HintRightPiece, HintBottomPiece
+    };
 
 private:
     std::vector<iconWidget*> m_pieces;
@@ -199,7 +206,8 @@ class HintWindow : public FrameWindow {
     int m_hovered;
 
 protected:
-    HintWindow(int w, int h, int line) : FrameWindow(-1, -1, w, h), m_line(line), m_hovered(NO_WIDGET_ID) {}
+    HintWindow(int w, int h, int line)
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, w, h), m_line(line), m_hovered(NO_WIDGET_ID) {}
 
     void hint(int item, const std::string& text) { m_hints[item] = text; }
 

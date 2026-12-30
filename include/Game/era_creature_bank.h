@@ -7,6 +7,8 @@ class NewmapCell;
 struct type_creature_bank_traits;
 
 namespace Era {
+// WoG's table has no bank of these numbers, see creature_bank.h.
+enum { FirstUnusedBank = 22, SecondUnusedBank = 23 };
 // Install profile rows after the spreadsheet provides its encounter sizes.
 void expansionBank(int kind, type_creature_bank_traits& bank);
 

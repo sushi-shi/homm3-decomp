@@ -6,6 +6,8 @@ class NewmapCell;
 class town;
 class armyGroup;
 namespace Era {
+// The last level that a hero reaches in the usual way.
+enum { HighestLevel = 74 };
 // What the ranks of the skills give for this scenario, see `rules:skillPower`.
 void plainSkillPower();
 bool setSkillPower(int skill, int rank, int amount);

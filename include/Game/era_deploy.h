@@ -6,7 +6,8 @@ class combatManager;
 namespace Era {
 // Where the seven places of either side stand when a battle is set up.
 struct OpeningFormation {
-    int hex[14];
+    enum { SidePlaces = 7, Places = 2 * SidePlaces };
+    int hex[Places];
     OpeningFormation(const combatManager& battle, bool surrounded);
 };
 }

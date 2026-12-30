@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "era_none.h"
 #include "era_troops.h"
 
 class army;
@@ -22,7 +23,7 @@ struct CreatureSubject {
     armyGroup* group;
     int slot;
     int unit;
-    CreatureSubject() : fighter(0), group(0), slot(-1), unit(-1) {}
+    CreatureSubject() : fighter(0), group(0), slot(NoSlot), unit(NotSet) {}
 };
 
 // A picture in the larger window of a creature.

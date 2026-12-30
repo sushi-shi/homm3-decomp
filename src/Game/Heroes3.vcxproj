@@ -511,6 +511,7 @@
     <ClInclude Include="..\..\include\Game\era_mithril.h" />
     <ClInclude Include="..\..\include\Game\era_mixed.h" />
     <ClInclude Include="..\..\include\Game\era_modes.h" />
+    <ClInclude Include="..\..\include\Game\era_none.h" />
     <ClInclude Include="..\..\include\Game\era_specialty.h" />
     <ClInclude Include="..\..\include\Game\era_object_sounds.h" />
     <ClInclude Include="..\..\include\Game\era_options.h" />

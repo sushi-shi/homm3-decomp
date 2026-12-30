@@ -3,7 +3,9 @@
 #include <string.h>
 #include <string>
 
+#include "era.h"
 #include "fixed_ints.h"
+#include "playercount.h"
 
 class TDialogBox;
 class heroWindow;
@@ -20,12 +22,12 @@ struct WindowResult;
 // What a script window keeps while it is open and returns when it closes.
 struct WindowState {
     enum { Values = 96 };
-    int player;   // whose window it is, -1 for nobody
+    int player;   // whose window it is, or NO_PLAYER
     int subject;  // the hero, town or stack it is about, as the window defines it
     std::string name;   // and its name
     int values[Values];
     bool popup;   // stays as long as the right button is down
-    WindowState() : player(-1), subject(-1), popup(false) { memset(values, 0, sizeof(values)); }
+    WindowState() : player(NO_PLAYER), subject(-1), popup(false) { memset(values, 0, sizeof(values)); }
 };
 
 // A template can reuse an item number for two different controls.
@@ -77,7 +79,10 @@ int askRadio(const char* caption, const char* const* rows, int count, int start)
 // after OK. "line" holds what was typed after Cancel too, as in the original.
 bool askText(const char* text, const char* title, char* line, int capacity, bool cancel = true);
 // WOG_SetupMultiPlayerDlg of WoG: the flags of these colors, after a neutral one if it has a name. The color,
-// -1 for the neutral flag and -2 after Cancel.
+// NO_PLAYER for the neutral flag or NoFlagChosen after Cancel.
+enum { NoFlagChosen = -2 };
+enum { NoItem = 0 };          // of a window that a file has laid out
+enum { DoubleClick = 300 };   // milliseconds
 int askFlag(const char* text, const int* colors, int count, const char* neutral);
 
 // A picture of the game or a mod for a window of the game. NULL without it, which

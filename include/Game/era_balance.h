@@ -4,6 +4,9 @@
 struct THeroTraits;
 class hero;
 namespace Era {
+// Advanced Classes' HeroSpec.txt: the first row behind the headings, and the columns.
+enum { FirstTalent = 2 };
+enum TalentColumn { ShortText, MediumText, LongText, TalentColumns };
 void configureBalance(bool loading);
 void restoreBalance();
 // Another specialty for this scenario, see `rules:specialty` in era/world.py.

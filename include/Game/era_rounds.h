@@ -28,7 +28,7 @@ void roundLine(combatManager& battle, int round);
 // Opens the window with the whole log if the message asks for it.
 void battleLog(combatManager& battle, const message& msg);
 // Shows all spells on the stack with their rounds. False if there are none.
-bool activeSpells(const army& stack, const widget* beside = 0);
+bool activeSpells(const army& stack, const widget* beside = NULL);
 // ResetRound: true if a round starts that the scripts have not seen yet.
 bool countRound(const combatManager& battle);
 // The original scripts' OnBattleRound. Later rounds come once the first stack

@@ -2,6 +2,7 @@
 #define HOMM3_ERA_DWELLING_TYPES_H
 
 #include "armygrp.h"
+#include "era.h"
 
 namespace Era {
 // The generator subtype comes from a signed 16-bit field of the map cell.

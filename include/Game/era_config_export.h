@@ -1,5 +1,6 @@
 #ifndef HOMM3_ERA_CONFIG_EXPORT_H
 #define HOMM3_ERA_CONFIG_EXPORT_H
+#include "era_none.h"
 
 #include <map>
 #include <string>
@@ -60,7 +61,7 @@ class ConfigurationExport {
 
 public:
     ConfigurationExport();
-    ExportRecord& record(int category, int id, int objectType = -1);
+    ExportRecord& record(int category, int id, int objectType = NotSet);
     void mapObject(int type, int subtype, int lastOriginal, const std::vector<std::string>& properties,
                    const GenerationEntry* entry);
     ExportCounts counts(int category, const ExportOptions& options) const;

@@ -18,6 +18,18 @@ class NewmapCell;
 class iconWidget;
 struct TCreatureTypeTraits;
 
+// The headers of Visual C++ 6.0 do not have these names yet.
+#ifndef INVALID_FILE_ATTRIBUTES
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+#endif
+// The bit of a key that is down in what GetKeyState answers.
+#define KEY_IS_DOWN 0x8000
+#ifndef MAPVK_VK_TO_VSC
+#define MAPVK_VK_TO_VSC 0
+#define MAPVK_VSC_TO_VK 1
+#define MAPVK_VK_TO_CHAR 2
+#endif
+
 // Game-facing entry points. The Win32 DLL sees only the records in
 // era/schema.py. All decisions about live game state remain on this side.
 namespace Era {
@@ -139,7 +151,7 @@ bool pollDue(u32 now, u32& last);
 bool installed();
 // The setting that a module has in the next game, "standard" if era.cfg names none, or -1 if
 // the module does not run. For the menus, where moduleSetting knows nothing yet.
-int nextSetting(const char* module, int standard = 1);
+int nextSetting(const char* module, int standard = true);
 bool specialCreature(int subject, int unit);
 void lookAround(const hero* who);
 void townLesson(hero* first, hero* second);

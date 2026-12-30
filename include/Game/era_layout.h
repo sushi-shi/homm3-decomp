@@ -23,6 +23,16 @@ class SheetRow {
     int m_row;
 
 public:
+    enum Column {
+        Kind = 1, Id, Left, Top, Width, Height, Content,   // the file or the text
+        WindowColor = Content + 1, WindowPicture, WindowHintItem,
+        PictureStyle = Content + 1, PictureHint,
+        IconFrame = Content + 1, IconStyle, IconHint,
+        ButtonKey = Content + 1, ButtonHint,
+        TextFont = Content + 1, TextColor, TextBack, TextAlign, TextStyle, TextHint,
+        ScrollFont = Content + 1, ScrollColor, ScrollBar, ScrollHint,
+        EntryFont = Content + 1, EntryHint
+    };
     SheetRow(const TSpreadsheetResource* sheet, int row) : m_sheet(sheet), m_row(row) {}
     const char* text(int column) const
     {
@@ -30,7 +40,7 @@ public:
         return cell ? cell : "";
     }
     int number(int column) const { return atoi(text(column)); }
-    char kind() const { return *text(1); }
+    char kind() const { return *text(Kind); }
 };
 
 // The row where the window with this number begins, -1 without one.

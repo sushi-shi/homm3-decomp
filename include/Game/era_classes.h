@@ -8,6 +8,9 @@ class hero;
 namespace Era {
 const char* className(const hero* who);
 
+// In place of the skill that stands for the joined ones when none of them does.
+enum { NoJoinedSkill = 0 };
+
 // What a level brings, until it is given to the hero.
 struct LevelPlan {
     enum { GameOffer = -2 };
@@ -24,7 +27,7 @@ struct LevelPlan {
     int ranks[kNumSecSkills];
     char note[80], words[128];
 
-    LevelPlan(const hero* who, int stat, const bool* bans = 0);
+    LevelPlan(const hero* who, int stat, const bool* bans = NULL);
     void read(const hero* who);
     // The same hero still has this level and serves the same player.
     bool current(const hero* who) const;

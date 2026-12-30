@@ -39,6 +39,19 @@ int fault(Call& c, const char* why);
 // A refusal is an ordinary answer: not enough gold, no room, nobody to ask.
 int refuse(Call& c, const char* why);
 int gone(Call& c, const char* kind);
+// The numbers that name a square or a troop below, the only battle, and the
+// word of a campfire, which has the goods below their amount.
+//
+//     16 15     8 7      0
+//    +--+--------+--------+
+//    |z |   y    |   x    |   a square
+//    +--+--------+--------+
+enum HandleParts {
+    RunningBattle = 0,
+    SquareBits = 8, SquareMask = 255, LayerShift = 16, LayerMask = 1, LastSquare = 0x1ffff,
+    SlotBits = 3, SlotMask = 7, SlotRange = 8,      // SlotRange numbers belong to each army
+    CampfireBits = 4, CampfireGoods = 15
+};
 // Results.
 int number(Call& c, int value);
 int words(Call& c, const char* text);
