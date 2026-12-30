@@ -1419,6 +1419,18 @@ static textWidget* textOf(WindowItem& self)
     return Texts >> item.type & 1 ? static_cast<textWidget*>(item.window->find(item, WindowItem::Main)) : NULL;
 }
 
+// A layout of a mod can hold another kind of item than a rule expects. The
+// change is left out then, and the log tells.
+static int misfit(const WindowItem& self, Call& c, const char* why)
+{
+    if (self.layout < 0)
+        return fault(c, why);
+    char line[128];
+    sprintf(line, "Item %d of a layout: %s", self.layout, why);
+    report(line);
+    return refuse(c, why);
+}
+
 int itemText(WindowItem& self, Call& c)
 {
     if (self.type == WindowItem::List) {
@@ -1439,9 +1451,12 @@ int itemTextSet(WindowItem& self, Call& c)
         return Done;
     }
     textWidget* text = textOf(self);
-    if (!text)
-        return fault(c, "this item has no text");
-    text->SetText(c.text);
+    if (text)
+        text->SetText(c.text);
+    else if (self.type == WindowItem::Button)
+        static_cast<button*>(self.window->find(self, WindowItem::Main))->SetText(c.text);
+    else
+        return misfit(self, c, "this item has no text");
     self.window->changed();
     return Done;
 }
@@ -1458,12 +1473,12 @@ int itemFrameSet(WindowItem& self, Call& c)
 {
     WindowItem& item = among(self, Frames);
     if (item.type != WindowItem::Icon && item.type != WindowItem::Button)
-        return fault(c, "only a .def picture has frames");
+        return misfit(self, c, "only a .def picture has frames");
     CSprite* sprite = ResourceManager::GetSprite(item.picture.c_str());
     const int frames = sprite->GetNumFrames();
     ResourceManager::Dispose(sprite);
     if (unsigned(c.args[0]) >= unsigned(frames))
-        return fault(c, "the picture has no such frame");
+        return misfit(self, c, "the picture has no such frame");
     widget* one = item.window->find(item, WindowItem::Main);
     if (item.type == WindowItem::Icon)
         static_cast<iconWidget*>(one)->SetIconFrame(c.args[0]);
@@ -1480,9 +1495,9 @@ int itemPictureSet(WindowItem& self, Call& c)
     WindowItem& item = among(self, Pictures);
     const bool sprite = item.type != WindowItem::Picture;
     if (sprite && item.type != WindowItem::Icon && item.type != WindowItem::Button)
-        return fault(c, "this item is no picture");
+        return misfit(self, c, "this item is no picture");
     if (!plainName(c.text) || isSprite(c.text) != sprite)
-        return fault(c, "a picture keeps its type, .def or .pcx");
+        return misfit(self, c, "a picture keeps its type, .def or .pcx");
     if (!havePicture("of a rule", c.text, sprite))
         return refuse(c, "the picture is missing");
     item.picture = c.text;
