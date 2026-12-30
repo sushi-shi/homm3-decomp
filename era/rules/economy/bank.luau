@@ -25,9 +25,9 @@ local function account(owner: W.Player): string
 end
 
 local function keep(owner: W.Player, id: C.Resource, owed: number, day: number)
-    asset:set(owner, if owed == 0 then C.saved.none else id)
+    asset:set(owner, if owed == 0 then 0 else id)
     debt:set(owner, owed)
-    payday:set(owner, if owed == 0 then C.saved.none else day)
+    payday:set(owner, if owed == 0 then 0 else day)
 end
 
 local function borrow(owner: W.Player, id: C.Resource, label: string): Loans.Order
@@ -49,7 +49,7 @@ local function settle(owner: W.Player): Loans.Order
         local id, owed = asset:get(owner), debt:get(owner)
         if owed == 0 or owner:resource(id) < owed then return nil end
         return {goods = {[id] = -owed}, account = "", sign = function()
-            if owner:take(id, owed) then keep(owner, id, 0, C.saved.none) end
+            if owner:take(id, owed) then keep(owner, id, 0, 0) end
         end}
     end
     return {label = words.payoff(), most = 1, quote = quote}

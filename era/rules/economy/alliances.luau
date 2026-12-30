@@ -76,7 +76,7 @@ local function arrange(_: E.SetupReady, _: E.SetupReadyResult)
         local teams = choose(seats, count)
         if not teams then return end
         local all: {C.Team} = {}
-        for color = C.color.first, C.color.last do table.insert(all, teams[color] or C.team.none) end
+        for color = 0, 7 do table.insert(all, teams[color] or C.team.none) end
         if not game:canAlly(all) then
             ui:message(words.conflict())
         elseif ui:ask(review(seats, teams, count)) then

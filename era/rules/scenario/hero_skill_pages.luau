@@ -54,7 +54,7 @@ local function hidden(e: E.Clicked, r: E.ClickedResult)
         end
         -- Do not offer back at once what an exchange has just hidden.
         local slot = 1
-        for skill = 0, 27 do
+        for skill = 0, C.skill.last do
             local at = table.find(ids, skill)
             if not at or at <= shown or slot > shown then continue end
             local current = ids[slot]

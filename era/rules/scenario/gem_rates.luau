@@ -20,7 +20,7 @@ end
 
 -- The caster's Fire Magic rank already accounts for magic terrain.
 local function berserk(q: G.Value): G.Term
-    return {op = "add", n = if q.rank >= 2 :: C.Mastery then 5000 else 0}
+    return {op = "add", n = if q.rank >= C.mastery.advanced then 5000 else 0}
 end
 
 -- Curse and Sorrow gain five percentage points per experience rank.

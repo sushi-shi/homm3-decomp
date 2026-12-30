@@ -76,7 +76,7 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     end
     local color = ui:flag(words.chooseOwner(), words.release(), others)
     if not color or place.owner ~= player then return end
-    local heir = if color >= C.color.first then W.game:player(color) else nil
+    local heir = if color >= 0 then W.game:player(color) else nil
     if town then giveTown(town, player, heir) else place:claim(heir) end
 end
 

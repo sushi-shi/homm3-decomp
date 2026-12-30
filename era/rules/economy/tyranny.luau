@@ -12,7 +12,7 @@ local seat = State.game("tyrant.color") :: State.Global<C.Saved>
 
 -- Other rules leave the Tyrant alone. It neither trades nor retrains.
 local function leads(color: C.Color): boolean
-    return color >= C.color.first and seat:get() == color + 1
+    return color >= 0 and seat:get() == color + 1
 end
 
 -- Neutral towns whose gate is free.
@@ -82,7 +82,7 @@ local function unite(_: E.MapPrepared, _: E.MapPreparedResult)
     end
     for _, mine in ipairs(game:objects(O.mine)) do
         local guards = mine.guards
-        if not mine.owner and mine.resource >= R.first and (not guards or #guards.troops == 0) then mine:claim(ruler) end
+        if not mine.owner and mine.resource >= 0 and (not guards or #guards.troops == 0) then mine:claim(ruler) end
     end
     for _, kind in ipairs({O.creatureGenerator1, O.creatureGenerator4}) do
         for _, home in ipairs(game:objects(kind)) do

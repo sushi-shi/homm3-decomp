@@ -17,7 +17,7 @@ local field = State.hero("town_estates.field") :: State.Saved<W.Hero, C.Row>
 
 local function harvest(hero: W.Hero, owner: W.Player, rank: C.Mastery)
     local first: C.Row, last: C.Row = field:get(hero), field:get(hero)
-    if first == C.row.none then first, last = 1, #materials end
+    if first == 0 then first, last = 1, #materials end
     -- One die for the field and for the size of the delivery.
     local throw = G.roll(1, 2 * (last - first + 1)) - 1
     local start, measure = first + throw // 2, 1 + throw % 2
@@ -33,7 +33,7 @@ local function land(e: E.TurnStarted, _: E.TurnStartedResult)
     if not owner or day <= 1 then return end
     for _, hero in ipairs(owner.allHeroes) do
         local rank: C.Mastery = math.min(C.mastery.expert, hero:skill(estates))
-        if rank == C.mastery.none then continue end
+        if rank == 0 then continue end
         owner:give(R.gold, hero.level * rank * 5)
         if W.game.weekday == C.weekday.monday then harvest(hero, owner, rank) end
     end
@@ -79,7 +79,7 @@ end
 local function deliver(hero: W.Hero, owner: W.Player, rank: C.Mastery)
     local game = W.game
     local expert, mithril = specialist(hero), game.rules.mithril
-    local coins = math.min(if expert then 5000 else 2000, hero.experience // (1000 * 2 ^ (C.mastery.expert - rank)))
+    local coins = math.min(if expert then 5000 else 2000, hero.experience // (1000 * 2 ^ (3 - rank)))
     -- Whoever sits inside a town only sends the gold.
     for _, town in ipairs(owner.towns) do
         if town.garrison == hero then
@@ -124,14 +124,13 @@ local function income(e: E.TurnStarted, _: E.TurnStartedResult)
     if not owner or W.game.day <= 1 then return end
     for _, hero in ipairs(owner.allHeroes) do
         local rank: C.Mastery = math.min(C.mastery.expert, hero:skill(estates))
-        if rank > C.mastery.none then deliver(hero, owner, rank) end
+        if rank > 0 then deliver(hero, owner, rank) end
     end
 end
 
 -- The list of an expert, in the order of the English names.
-local orders: {Estate} = {
-    estate.crystal, estate.gems, estate.gold, estate.mercury, estate.dig, estate.rotate, estate.sulfur, estate.timber,
-}
+local orders: {Estate} = {estate.crystal, estate.gems, estate.gold, estate.mercury,
+    estate.dig, estate.rotate, estate.sulfur, estate.timber}
 local names = {
     words.timber, words.mercury, words.sulfur, words.crystal, words.gems, words.gold, words.rotate,
 }
@@ -178,7 +177,7 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     local hero, current = e.hero, W.game.current
     local owner = if hero then hero.owner else nil
     if not hero or not owner or not current or owner.color ~= current.color or not owner.present
-        or W.ui.held >= C.item.first then return end
+        or W.ui.held >= 0 then return end
     r.handled = command(hero)
 end
 

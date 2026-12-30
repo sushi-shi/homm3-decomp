@@ -27,7 +27,7 @@ local function bank(e: E.LevelOffered, r: E.LevelOfferedResult)
     local hero = e.hero
     if e.setup or r.handled or r.primary < 0 or not hero.owner or not hero.owner.human or G.enabled("third_class") then return end
     banked:set(hero, banked:get(hero) + credits(hero:skill(C.skill.magicScholar)))
-    r.primary = -1
+    r.primary = C.primary.none
     r.words = T.custom_primary.spendHint({points = points(banked:get(hero))})
 end
 

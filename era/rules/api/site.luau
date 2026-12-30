@@ -47,7 +47,7 @@ local function define(feature: string, buildings: {Building})
         if not place then return nil, nil end
         -- The visitor may stand on the entrance.
         local kind = place.site
-        local subtype: C.Landmark = if kind == C.object.pyramid then place.variant else -1
+        local subtype: C.Landmark = if kind == C.object.pyramid then place.variant else C.landmark.none
         for _, one in ipairs(buildings) do
             if one.subtype == subtype or one.also == kind then return one, place end
         end

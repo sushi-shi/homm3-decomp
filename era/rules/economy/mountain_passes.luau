@@ -52,13 +52,13 @@ local function close(density: Spacing)
     local period = math.min(7, math.max(1, game.size // 36)) + 5
     local first = if density == spacing.few then period elseif density == spacing.several then period - 3 else 1
     local ordinal, built = 0, 0
-    for z = C.layer.surface, game.layers - 1 do
+    for z = 0, game.layers - 1 do
         for y = 2, game.size - 3 do
             local done = {false, false}
             for x = 2, game.size - 3 do
                 if not clear(x, y, z) then continue end
                 for way: Direction = direction.across, direction.upright do
-                    local dx, dy = direction.upright - way, way - direction.across
+                    local dx, dy = 2 - way, way - 1
                     if done[way] or not narrow(x, y, z, dx, dy) then continue end
                     done[way] = true
                     ordinal += 1
@@ -178,9 +178,8 @@ local function defended(battle: W.Battle): W.Object?
     return if battle:human(C.side.attacker) or battle:human(C.side.defender) then gate else nil
 end
 
-local rocks: {C.Obstacle} = {
-    rock.rLs00, rock.lPs00, rock.gSt01, rock.lPs00, rock.eFs00, rock.lPs00, rock.rLs00, rock.fFs00,
-}
+local rocks: {C.Obstacle} = {rock.rLs00, rock.lPs00, rock.gSt01, rock.lPs00,
+    rock.eFs00, rock.lPs00, rock.rLs00, rock.fFs00}
 local posts: {C.Hex} = {10,13,30,44,47,61,64,78,81,95,112,115,129,132,146,149,166,180,183}
 local function field(e: E.FieldLaid, r: E.FieldLaidResult)
     local gate = defended(e.battle)
@@ -192,10 +191,8 @@ local function field(e: E.FieldLaid, r: E.FieldLaidResult)
 end
 
 -- A hex and how well the spell is cast there.
-local fire = {
-    {45, expert}, {46, expert}, {79, basic}, {97, expert}, {98, basic},
-    {113, basic}, {147, expert}, {148, expert}, {181, basic}, {182, basic},
-}
+local fire = {{45, expert}, {46, expert}, {79, basic}, {97, expert}, {98, basic},
+    {113, basic}, {147, expert}, {148, expert}, {181, basic}, {182, basic}}
 local ice = {{29, expert}, {79, expert}, {131, basic}, {181, basic}}
 local barriers: {C.Hex} = {43,27,9,179,163,145,114,98,80}
 local function leader(battle: W.Battle): W.Stack?
@@ -257,7 +254,7 @@ local treasures: {C.Item} = {
     item.ringOfTheWayfarer, item.ringOfVitality, item.ringOfLife,
 }
 
-local function bundle(low: C.Amount, high: C.Amount): (C.Resource, C.Amount)
+local function bundle(low: number, high: number): (C.Resource, number)
     local kind = G.roll(material.wood, if G.enabled("mithril") then material.gold else material.gems)
     if kind == material.gold then kind = material.mithril end
     local common = kind == material.wood or kind == material.ore
@@ -280,13 +277,13 @@ local function loot(e: E.Visited, _: E.VisitedResult)
     local first, count = bundle(5, 8)
     local minimum = G.measure("reward", 0, {low = 1, high = 536870911})
     local gold = G.roll(minimum, 2 * minimum)
-    local second: C.Resource, more: C.Amount, artifact: C.Item = material.noResource, 0, item.none
-    local bonus: Extra = G.roll(extra.moreGoods, extra.nothing)
+    local second: C.Resource, more, artifact: C.Item = material.noResource, 0, item.none
+    local bonus: Extra = G.roll(1, 5)
     if bonus == extra.moreGoods then count *= 2
     elseif bonus == extra.moreGold then gold *= 2
     elseif bonus == extra.otherGoods then second, more = bundle(3, 7)
     elseif bonus == extra.treasure then artifact = treasures[G.roll(1, #treasures)] end
-    if artifact >= item.first then
+    if artifact >= 0 then
         local kind = W.game:artifact(artifact)
         if not kind or kind.banned or kind.disabled then
             artifact = item.none
@@ -295,16 +292,16 @@ local function loot(e: E.Visited, _: E.VisitedResult)
     end
     if e.human then
         local pictures = {material.gold, gold, first, count}
-        if artifact >= item.first or second >= material.first then
-            table.insert(pictures, if artifact >= item.first then C.picture.artifact else second)
-            table.insert(pictures, if artifact >= item.first then artifact else more)
+        if artifact >= 0 or second >= 0 then
+            table.insert(pictures, if artifact >= 0 then C.picture.artifact else second)
+            table.insert(pictures, if artifact >= 0 then artifact else more)
         end
         W.ui:message(words.loot(), pictures)
     end
     owner:give(first, count)
-    if second >= material.first then owner:give(second, more) end
+    if second >= 0 then owner:give(second, more) end
     owner:give(material.gold, gold)
-    if artifact >= item.first then hero:equip(artifact) end
+    if artifact >= 0 then hero:equip(artifact) end
     if e.human then W.ui:refresh() end
 end
 

@@ -82,7 +82,7 @@ end
 local protection = {1, 3, 1, 3, 3, 3, 5}
 
 local function minePrice(mine: W.Object): number?
-    if mine.resource < R.first then return nil end
+    if mine.resource < 0 then return nil end
     if Laws.holds("changeMines") then
         return if Laws.shield:on(mine) then nil else protection[mine.resource + 1]
     end
@@ -167,7 +167,7 @@ local function pick(site: W.Object, choices: {number}): number
 end
 
 local function trainingPrice(level: number, evolved: boolean): number
-    return G.measure("cost", 0, {rank = if evolved then C.flag.yes else C.flag.no, level = level, low = 1, high = 7})
+    return G.measure("cost", 0, {rank = if evolved then 1 else 0, level = level, low = 1, high = 7})
 end
 
 -- Every creature of a dwelling has to have a better kind of its own tier.
@@ -196,7 +196,7 @@ local function training(home: W.Object, balance: number): Offer?
         return offer(balance, 4, words.upgradeConflux(), train)
     end
     local evolved = false
-    for id = C.creature.first, C.creature.last do
+    for id = 0, C.creature.last do
         local unit = game:creature(id)
         if unit and unit ~= first and unit.nativeUpgrade == first then evolved = true end
     end
@@ -206,16 +206,16 @@ end
 
 local function newLesson(hut: W.Object, balance: number): Offer?
     local choices: {C.Skill} = {}
-    for id = C.skill.first, C.skill.last do
+    for id = 0, C.skill.last do
         local skill = W.game:skill(id)
         if skill and id ~= hut.lesson and not skill.banned then table.insert(choices, id) end
     end
     local current = hut.lesson
-    if #choices == 0 or current < C.skill.first then return nil end
+    if #choices == 0 or current < 0 then return nil end
     local nextSkill = pick(hut, choices)
     return offer(balance, 2, words.changeSkill({skill = G.name("skill", current)}), function()
         hut.lesson = nextSkill
-        offered:set(hut, C.row.none)
+        offered:set(hut, 0)
         return true
     end, {C.picture.secondarySkill, 3 * (current + 1)})
 end
@@ -226,7 +226,7 @@ local function newSpell(shrine: W.Object, balance: number): Offer?
     if not taught or taught.level > 3 then return nil end
     local level = taught.level
     local choices: {C.Spell} = {}
-    for id = C.spell.first, C.spell.summonAirElemental do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = W.game:spell(id)
         if spell and spell.level == level and id ~= C.spell.titansLightningBolt and id ~= current and not spell.banned and not spell.barred then
             table.insert(choices, id)
@@ -236,7 +236,7 @@ local function newSpell(shrine: W.Object, balance: number): Offer?
     local nextSpell = pick(shrine, choices)
     return offer(balance, level, words.changeSpell({level = level}), function()
         shrine.spell = nextSpell
-        offered:set(shrine, C.row.none)
+        offered:set(shrine, 0)
         return true
     end, {C.picture.spell, current})
 end
@@ -359,8 +359,7 @@ local function study(e: E.Visited, _: E.VisitedResult)
     local lessons: {C.Skill} = {}
     for slot = 0, 3 do
         local id = school:course(slot)
-        if id >= C.skill.first and hero:skill(id) == C.mastery.basic
-            and not table.find(lessons, id) and #lessons < 2 then
+        if id >= 0 and hero:skill(id) == C.mastery.basic and not table.find(lessons, id) and #lessons < 2 then
             table.insert(lessons, id)
         end
     end
@@ -377,9 +376,8 @@ local function study(e: E.Visited, _: E.VisitedResult)
     if not ui:ask(words.buyLesson({gold = price}), {R.gold, price}) then return end
     local choice = 1
     if #lessons == 2 then
-        local picked = ui:choose(words.chooseSkill(), {
-            C.picture.secondarySkill, 3 * (lessons[1] + 1) + 1, C.picture.secondarySkill, 3 * (lessons[2] + 1) + 1,
-        }, false)
+        local picked = ui:choose(words.chooseSkill(), {C.picture.secondarySkill, 3 * (lessons[1] + 1) + 1,
+            C.picture.secondarySkill, 3 * (lessons[2] + 1) + 1}, false)
         if not picked then return end
         choice = picked
     end

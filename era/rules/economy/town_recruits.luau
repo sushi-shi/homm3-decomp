@@ -11,8 +11,8 @@ local function send(dwelling: W.Object, slot: number, towns: {W.Town}, ceiling: 
     local creature = W.game:creature(unit)
     if count <= 0 or not creature or creature.tier < 1 or creature.tier > 7 then return end
     if creature.fightValue >= ceiling then return end
-    local plain: C.TownDwelling = creature.tier - 1
-    local better: C.TownDwelling = plain + C.townDwelling.upgraded1
+    local plain = creature.tier - 1
+    local better = plain + 7
     for _, town in ipairs(towns) do
         if town.faction ~= creature.faction then continue end
         if unit ~= town:unit(plain) and unit ~= town:unit(better) then continue end

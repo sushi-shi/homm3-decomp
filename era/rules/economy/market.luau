@@ -12,7 +12,7 @@ end
 -- "5 Wood, 200 Gold"
 local function list(bundle: {[C.Resource]: number}): string
     local parts: {string} = {}
-    for id = C.resource.first, C.resource.mithril do
+    for id = 0, C.resource.mithril do
         if (bundle[id] or 0) > 0 then table.insert(parts, bundle[id] .. " " .. W.game:resourceName(id)) end
     end
     return table.concat(parts, ", ")
@@ -28,14 +28,14 @@ local function send(owner: W.Player, bundle: {[C.Resource]: number})
     local color = ui:flag(words.recipient(), "", others)
     local heir = if color then W.game:player(color) else nil
     if not heir then return end
-    for id = C.resource.first, C.resource.mithril do
+    for id = 0, C.resource.mithril do
         if heir:resource(id) > 2147483647 - (bundle[id] or 0) then
             ui:message(words.full())
             return
         end
     end
     if not ui:ask(words.confirm({goods = list(bundle), player = heir.name})) then return end
-    for id = C.resource.first, C.resource.mithril do
+    for id = 0, C.resource.mithril do
         local amount = bundle[id] or 0
         if amount > 0 and owner:take(id, amount) then heir:give(id, amount) end
     end
@@ -55,7 +55,7 @@ local function open(e: E.Clicked, r: E.ClickedResult)
     local all: {[C.Resource]: number} = {}
     local last = if G.enabled("mithril") then C.resource.mithril else C.resource.gold
     if #W.game.players > 1 then
-        for id = C.resource.first, last do
+        for id = 0, last do
             local stock = owner:resource(id)
             if stock <= 0 then continue end
             all[id] = stock

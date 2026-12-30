@@ -50,7 +50,7 @@ local function mix(e: E.Ready, _r: E.ReadyResult)
         end
     end
     for _, one in ipairs(bred) do rules:breed(one.town, one.dwelling, one.creature) end
-    for id = 0, 196 do
+    for id = 0, C.creature.last do
         local creature = game:creature(id)
         if creature and creature:is(C.trait.dragon) then rules:trait(id, C.trait.undead, true) end
     end
@@ -83,7 +83,7 @@ local function stray(e: E.Aiming, r: E.AimingResult)
             table.insert(others, stack)
         end
     end
-    if #others == 0 or not happens(0) then return end
+    if #others == 0 or not happens(prank.strayShot) then return end
     local aim = others[G.roll(0, #others - 1) + 1]
     if aim.id == target.id then return end
     r.aim = aim.id
@@ -96,8 +96,8 @@ local cheer = State.battle("festival.cheer") :: State.Saved<W.Battle, C.Flag>
 local weak = State.battle("festival.weak") :: State.Saved<W.Battle, C.Flag>
 local function cast(e: E.Aiming, r: E.AimingResult)
     if festival:get() == 0 then return end
-    cheer:set(e.battle, if happens(1) then 1 else 0)
-    weak:set(e.battle, if r.spell == C.spell.sacrifice and happens(2) then 1 else 0)
+    cheer:set(e.battle, if happens(prank.cheer) then 1 else 0)
+    weak:set(e.battle, if r.spell == C.spell.sacrifice and happens(prank.weakSacrifice) then 1 else 0)
 end
 
 local function cheers(e: E.Damaging, r: E.DamagingResult)

@@ -10,7 +10,7 @@ local State = require("../api/state")
 -- somebody's army. A Grail in an Inferno town makes every week one of Imps.
 -- The coming week is drawn a week ahead, so that a seer can tell it.
 export type Theme = number
-local theme = table.freeze({ordinary = C.saved.none, monster = 1, resource = 2, army = 3, inferno = 4})
+local theme = table.freeze({ordinary = 0, monster = 1, resource = 2, army = 3, inferno = 4})
 
 -- The subject of a week is its creature or its resource.
 local now = {kind = State.game("week.kind") :: State.Global<Theme>, subject = State.game("week.subject")}
@@ -24,14 +24,16 @@ local gain = table.freeze({
 })
 -- What the running week brings, for the announcement and the popup.
 local bonuses: {State.Global} = {}
-for stat: Gain = gain.attack, gain.growth do bonuses[stat] = State.game("week.bonus" .. stat) end
+for stat: Gain = 1, 7 do bonuses[stat] = State.game("week.bonus" .. stat) end
 local factor, supplies = State.game("week.factor"), State.game("week.supplies")
 
 local words = T.monster_weeks
+-- Beside a picture of luck: without a word below it.
+local wordless = -1
 
 -- One of several numbers, or none of them.
 local function sample(choices: {number}): C.Id
-    if #choices == 0 then return C.id.none end
+    if #choices == 0 then return -1 end
     return choices[1 + G.roll(0, #choices - 1)]
 end
 
@@ -44,7 +46,7 @@ end
 -- a stack across seven slots still gives its kind a single entry.
 local function deployed(ceiling: number): C.Creature
     local leaders: {{{C.Creature}}} = {}
-    for color = C.color.first, C.color.last do leaders[color + 1] = {} end
+    for color = 0, 7 do leaders[color + 1] = {} end
     for _, hero in ipairs(W.game.heroes) do
         local owner, army = hero.owner, hero.army
         if not owner or not owner.alive or not army then continue end
@@ -75,16 +77,14 @@ local function drawCreature(fromArmy: boolean, last: C.Creature): C.Creature
     local ceiling = strength(C.creature.azureDragon, 2147483647)
     if fromArmy then
         local subject = deployed(ceiling)
-        if subject >= C.creature.first then return subject end
+        if subject >= 0 then return subject end
         ceiling = strength(C.creature.bloodDragon, 12000) - 1
     end
     local choices: {C.Creature} = {}
-    for id = C.creature.first, C.creature.last do
+    for id = 0, C.creature.last do
         if id ~= last and eligible(W.game:creature(id), ceiling) then table.insert(choices, id) end
     end
-    if #choices == 0 and last >= C.creature.first and eligible(W.game:creature(last), ceiling) then
-        table.insert(choices, last)
-    end
+    if #choices == 0 and last >= 0 and eligible(W.game:creature(last), ceiling) then table.insert(choices, last) end
     return sample(choices)
 end
 
@@ -110,7 +110,7 @@ local function schedule(kind: Theme, last: C.Creature): boolean
         elseif kind == theme.resource then theme.army else theme.monster
     local subject = if follows == theme.resource then G.roll(C.resource.wood, C.resource.gold)
         elseif follows == theme.inferno then C.creature.imp else drawCreature(follows == theme.army, last)
-    if subject < C.creature.first or not valid(follows, subject) then return false end
+    if subject < 0 or not valid(follows, subject) then return false end
     coming.kind:set(follows)
     coming.subject:set(subject)
     return true
@@ -163,7 +163,7 @@ local function scatter(kind: C.Object, subject: number, number: number, fill: (W
     if number <= 0 then return end
     local side, layers = game.size, game.layers
     local chance = math.max(1, side * side // 2 * layers // number)
-    for z = C.layer.surface, layers - 1 do
+    for z = 0, layers - 1 do
         for y = 0, side - 1 do
             for x = 0, side - 1 do
                 local square = game:square(x, y, z)
@@ -219,7 +219,7 @@ local function creatureStarts(kind: Theme, subject: C.Creature, week: number)
     if roaming then bands = math.min(bands, math.max(0, 48 - game.roamers)) end
     local banner = game:artifact(C.item.warlordsBanner)
     scatter(C.object.monster, subject, bands, function(band: W.Object)
-        band.mood = G.roll(4, C.mood.fights)
+        band.mood = G.roll(4, 10)
         band.steadfast = false
         band.amount = size
         if banner and not banner.disabled and G.roll(0, 9) == 0 then band.artifact = banner.id end
@@ -260,16 +260,16 @@ end
 -- grow once with the others.
 local function begin(_: E.WeekDrawn, r: E.WeekDrawnResult)
     r.months, r.creature = false, C.creature.none
-    running:set(C.flag.no)
+    running:set(0)
     if not refresh() then return end
-    running:set(C.flag.yes)
+    running:set(1)
     local kind, subject = coming.kind:get(), coming.subject:get()
     local last = if creatureWeek(kind) then subject else lastCreature(now.kind:get(), now.subject:get())
     now.kind:set(kind)
     now.subject:set(subject)
     if not schedule(kind, last) then coming.kind:set(theme.ordinary) end
-    for _, owner in ipairs(W.game.players) do seen.hero:set(owner, C.saved.none) end
-    for stat: Gain = gain.attack, gain.growth do bonuses[stat]:set(0) end
+    for _, owner in ipairs(W.game.players) do seen.hero:set(owner, 0) end
+    for stat: Gain = 1, 7 do bonuses[stat]:set(0) end
     factor:set(0)
     supplies:set(0)
     local week = (W.game.day - 1) // 7 + 1
@@ -284,15 +284,14 @@ end
 -- The game draws other refugees for every week after the week itself is drawn,
 -- so the creature of the week comes to the camps when the week has begun.
 local function shelter(_: E.WeekStarted, _: E.WeekStartedResult)
-    if running:get() == C.flag.no or now.kind:get() == theme.resource or not G.enabled("week_refugees") then return end
+    if running:get() == 0 or now.kind:get() == theme.resource or not G.enabled("week_refugees") then return end
     local unit = W.game:creature(now.subject:get())
     if not unit or not appears(unit) then return end
     for _, camp in ipairs(W.game:objects(C.object.refugeeCamp)) do camp:populate(0, unit.id, unit.growth) end
 end
 
 local function yield(e: E.ObjectNumber, r: E.ObjectNumberResult)
-    if running:get() == C.flag.yes and now.kind:get() == theme.resource
-        and e.id == now.subject:get() and factor:get() > 1 then
+    if running:get() == 1 and now.kind:get() == theme.resource and e.id == now.subject:get() and factor:get() > 1 then
         r.value = math.min(2147483647, r.value * factor:get())
     end
 end
@@ -301,7 +300,7 @@ local piles = table.freeze({"AVMsawr0.def", "AVMalch0.def", "AVMORDR0.def", "AVM
     "AVMGESW0.def", "avmgogr0.def"})
 
 local function announce(_: E.WeekAnnounced, r: E.WeekAnnouncedResult)
-    if running:get() == C.flag.no then return end
+    if running:get() == 0 then return end
     local kind, subject = now.kind:get(), now.subject:get()
     r.text = report()
     if kind == theme.resource then
@@ -316,13 +315,12 @@ end
 local function endTurn(_: E.Clicked, r: E.ClickedResult)
     local kind, subject = now.kind:get(), now.subject:get()
     local first = W.game.day <= 7
-    if not first and running:get() == C.flag.no then return end
+    if not first and running:get() == 0 then return end
     local text = if first then words.first() else report()
     -- A hero with Mysticism has told this player what comes next.
     local seer = reminder(W.game.current)
     if seer then text ..= "\n\n" .. seer end
-    -- The picture of the first week has no word below it.
-    local picture = if first then {C.picture.neutralLuck, -1}
+    local picture = if first then {C.picture.neutralLuck, wordless}
         elseif kind == theme.inferno then {C.picture.buildingTt3, C.building.holyGrail}
         elseif kind == theme.resource then {subject, -(if subject == C.resource.gold then 1000
             elseif subject == C.resource.wood or subject == C.resource.ore then 2 else 1) * math.max(1, factor:get())}

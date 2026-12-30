@@ -10,12 +10,15 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").foundation.abyss
 
-local warehouse, abyss = 142, 144
+local warehouse, abyss = C.object.warehouse, C.object.abyssPlace
 -- What stands at the second kind of object, by its subtype.
 export type Attraction = number
 local attraction = table.freeze({colosseum = 2, gazebo = 6, market = 12})
 local gold, mithril, picture = C.resource.gold, C.resource.mithril, C.picture
 local tuition, lesson, spellPrice, soldLevel = 1000, 2000, 2000, 4
+-- A resource in a dialog shows a loss by a number that is as much below zero,
+-- and one nearer to it as so much for a day.
+local loss = 100000
 local advent = "advevent.txt"
 
 local depots = {
@@ -38,7 +41,7 @@ end
 
 local function restock()
     local list: {C.Spell} = {}
-    for id = 0, 69 do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = W.game:spell(id)
         if spell and spell.level == soldLevel and not spell.banned then table.insert(list, id) end
     end
@@ -78,7 +81,7 @@ end
 local function look(e: E.Looking, r: E.LookingResult)
     local place, hero = e.object, e.hero
     if not place or e.label or (place.site ~= warehouse and place.site ~= abyss) then return end
-    local wide, visited, unvisited = if e.popup then "\n\n" else " ", 353, 354
+    local wide, visited, unvisited = if e.popup then "\n\n" else " ", C.phrase.visitedObject, C.phrase.unvisitedObject
     r.text = title(place)
     local seen: boolean? = nil
     if place.site == warehouse then
@@ -157,11 +160,11 @@ local function perform(hero: W.Hero, place: W.Object, human: boolean)
         return
     end
     local power, knowledge = C.primary.power, C.primary.knowledge
-    local choice: Prize? = if hero:rawPrimary(knowledge) < hero:rawPrimary(power) then 2 else 1
+    local choice: Prize? = if hero:rawPrimary(knowledge) < hero:rawPrimary(power) then prize.knowledge else prize.power
     if human then choice = W.ui:choose(text, {picture.primarySkillPower, 2, picture.primarySkillKnowledge, 2}, true) end
     if not choice then return end
     visits(hero):set(place, Site.week())
-    hero:improve(if choice == 1 then power else knowledge, 2)
+    hero:improve(if choice == prize.power then power else knowledge, 2)
 end
 
 local function donate(hero: W.Hero, place: W.Object, owner: W.Player, human: boolean)
@@ -173,7 +176,7 @@ local function donate(hero: W.Hero, place: W.Object, owner: W.Player, human: boo
         return
     end
     local experience = hero:experienceFrom(lesson)
-    if human and not W.ui:ask(text, {picture.experience, experience, gold, -100000 - tuition}) then return end
+    if human and not W.ui:ask(text, {picture.experience, experience, gold, -loss - tuition}) then return end
     owner:take(gold, tuition)
     visits(hero):set(place, Site.week())
     hero:addExperience(experience, false)
@@ -231,7 +234,8 @@ end
 
 -- Shrines that a mod has added have texts of their own. The second kind asks
 -- for a hero of the fifteenth level.
-local shrines: {[C.Object]: C.EventText} = {[C.object.shrine1] = 127, [C.object.shrine2] = 128, [C.object.shrine3] = 129}
+local shrines: {[C.Object]: C.EventText} = {[C.object.shrine1] = C.eventText.shrine1Prefix,
+    [C.object.shrine2] = C.eventText.shrine2Prefix, [C.object.shrine3] = C.eventText.shrine3Prefix}
 local function worship(e: E.Visiting, r: E.VisitingResult)
     local hero, place = e.hero, e.object
     local owner = if hero then hero.owner else nil
@@ -246,10 +250,12 @@ local function worship(e: E.Visiting, r: E.VisitingResult)
     local text = (game:wording(base .. "visit") or game:cell(advent, shrines[place.site], 0) or "")
         .. "{" .. spell.name .. "}."
     local refusal: string? = nil
-    if hero:knows(spell.id) then refusal = game:cell(advent, 174, 0)
-    elseif not hero.book then refusal = game:cell(advent, 131, 0)
+    if hero:knows(spell.id) then refusal = game:cell(advent, C.eventText.shrineSpellKnownSuffix, 0)
+    elseif not hero.book then refusal = game:cell(advent, C.eventText.shrineNoSpellbookSuffix, 0)
     elseif place.site == C.object.shrine2 and hero.level < 15 then refusal = game:wording(base .. "level")
-    elseif spell.level > hero:skill(C.skill.wisdom) + 2 then refusal = game:cell(advent, 130, 0) end
+    elseif spell.level > hero:skill(C.skill.wisdom) + 2 then
+        refusal = game:cell(advent, C.eventText.shrineNoWisdomSuffix, 0)
+    end
     if refusal then
         if e.human then W.ui:message(text .. refusal) end
         return

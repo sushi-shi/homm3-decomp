@@ -9,14 +9,14 @@ local Labor = require("../economy/town_labor")
 
 type Portrait = {hero: C.Hero, art: string, maps: number}
 local chronicles: {[string]: Portrait} = {
-    ["hc1 - warlords of the wasteland"] = {hero = 102, art = "W", maps = 8},
-    ["hc2 - conquest of the underworld"] = {hero = 6, art = "U", maps = 8},
-    ["hc3 - masters of the elements"] = {hero = 147, art = "E", maps = 8},
-    ["hc4 - clash of the dragons"] = {hero = 148, art = "C", maps = 8},
-    ["hc5 - the world tree"] = {hero = 102, art = "W", maps = 5},
-    ["hc6 - the fiery moon"] = {hero = 102, art = "W", maps = 5},
-    ["hc7 - revolt of the beastmasters"] = {hero = 112, art = "B", maps = 8},
-    ["hc8 - the sword of frost"] = {hero = 151, art = "F", maps = 8},
+    ["hc1 - warlords of the wasteland"] = {hero = C.hero.cragHack, art = "W", maps = 8},
+    ["hc2 - conquest of the underworld"] = {hero = C.hero.sirChristian, art = "U", maps = 8},
+    ["hc3 - masters of the elements"] = {hero = C.hero.dracon, art = "E", maps = 8},
+    ["hc4 - clash of the dragons"] = {hero = C.hero.gelu, art = "C", maps = 8},
+    ["hc5 - the world tree"] = {hero = C.hero.cragHack, art = "W", maps = 5},
+    ["hc6 - the fiery moon"] = {hero = C.hero.cragHack, art = "W", maps = 5},
+    ["hc7 - revolt of the beastmasters"] = {hero = C.hero.bron, art = "B", maps = 8},
+    ["hc8 - the sword of frost"] = {hero = C.hero.mutare, art = "F", maps = 8},
 }
 
 local function campaign(_: E.Configuring, _r: E.ConfiguringResult)
@@ -92,7 +92,7 @@ end
 -- without an owner. An upgraded dwelling can hold plain recruits as well.
 local function storage(e: E.TurnStarted, _: E.TurnStartedResult)
     local game, player = W.game, e.player
-    if not player or game.weekday ~= 1 or game.day <= 1 then return end
+    if not player or game.weekday ~= C.weekday.monday or game.day <= 1 then return end
     for _, town in ipairs(game.towns) do
         local owner = town.owner
         if owner and owner ~= player then continue end
@@ -130,7 +130,9 @@ end
 
 local function marching(e: E.HeroNumber, r: E.HeroNumberResult)
     local rank = if e.hero then e.hero:skill(C.skill.pathfinding) else 0
-    if rank > 0 then r.value = math.max(r.value, G.measure("limit", 0, {rank = math.min(rank, 3), high = 20})) end
+    if rank > 0 then
+        r.value = math.max(r.value, G.measure("limit", 0, {rank = math.min(rank, C.mastery.expert), high = 20}))
+    end
 end
 
 -- Navigation strengthens troops that fight at sea.
@@ -139,7 +141,7 @@ local function crew(e: E.TroopStats, r: E.TroopStatsResult)
     if not e.battle or not hero.sailing then return end
     local rank = hero:rank(C.skill.navigation)
     if rank == 0 then return end
-    local bonus = G.measure("power", 0, {rank = math.min(rank, 3), high = 3})
+    local bonus = G.measure("power", 0, {rank = math.min(rank, C.mastery.expert), high = 3})
     r.attack += bonus
     r.defense += bonus
 end
@@ -181,9 +183,9 @@ end
 
 -- What the features on single skills say in their definitions.
 local function installRates()
-    for id = 0, 27 do
+    for id = 0, C.skill.last do
         for rank: C.Mastery = 1, 5 do
-            local amount = G.skillRate(id, math.min(rank, 3), -1)
+            local amount = G.skillRate(id, math.min(rank, C.mastery.expert), -1)
             if amount > 0 then W.game.rules:skillPower(id, rank, amount) end
         end
     end

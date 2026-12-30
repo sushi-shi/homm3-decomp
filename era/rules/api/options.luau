@@ -60,7 +60,7 @@ local function of(feature: string): Options
         for _, row in ipairs(rows) do mask = bit32.bor(mask, row.bit) end
         local rest = bit32.band(initial, bit32.bnot(mask))
         -- The last choice counts as long as the feature has the same setting.
-        local under = State.profile(feature .. ".options.setting", -1) :: State.Global<Setting>
+        local under = State.profile(feature .. ".options.setting", setting.none) :: State.Global<Setting>
         local last = State.profile(feature .. ".options", initial)
         local before = if under:get() == initial then bit32.bor(rest, bit32.band(last:get(), mask)) else initial
         local answer = if window then window(before) else nil
