@@ -225,10 +225,10 @@ enum {
     QUEST_LIST_RESOURCE_X = 13,
     QUEST_LIST_RESOURCE_Y = 33,
     QUEST_LIST_RESOURCE_LABEL_Y = 72,
-    // PSKIL42.def: attack, defense, power, knowledge, experience and
-    // spell points.
-    QUEST_LIST_EXPERIENCE_FRAME = 4,
-    QUEST_LIST_SPELL_POINTS_FRAME = 5,
+    // An artifact's or a skill's picture stands this far inside its slot.
+    QUEST_LIST_SLOT_RIM = 2,
+    // The frame of a row's pictures until ShowEntry gives them a quest's.
+    QUEST_LIST_START_FRAME = 0,
     // TwCrPort.def starts its creatures at this frame.
     QUEST_LIST_FIRST_CREATURE_FRAME = 2,
     // The window and a frame are wider than the widest requirement by
@@ -383,7 +383,7 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
     i32 i;
 
     row.place = NewQuestIcon(QUEST_LIST_PLACE_X, top, id + PLACE_ID,
-                             "AVXseer0.def", 0);
+                             "AVXseer0.def", QUEST_LIST_START_FRAME);
     row.place->y = static_cast<i16>(bottom - row.place->height);
     row.name = new textWidget(QUEST_LIST_NAME_X, top, QUEST_LIST_NAME_WIDTH,
         QUEST_LIST_NAME_HEIGHT, "", "smalfont.fnt", font::PRIMARY,
@@ -396,7 +396,8 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
 
     // The level and the skills: a slot, the figure under it and the
     // skill's picture in it.
-    for (i = -1; i < SKILL_SLOTS; ++i) {
+    const i32 levelSlot = -1;
+    for (i = levelSlot; i < SKILL_SLOTS; ++i) {
         const i32 x = QUEST_LIST_GOAL_X + (i < 0 ? 0 : i * QUEST_LIST_SLOT_STEP);
         bitmapBorder* slot = NewQuestPicture(x, top, NO_WIDGET_ID, "artslot.pcx");
         slot->y = static_cast<i16>(
@@ -404,8 +405,9 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
         textWidget* label = NewQuestLabel(x, slot->y + slot->height - 1,
             slot->width, "smalfont.fnt",
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
-        iconWidget* icon = NewQuestIcon(x + 2, slot->y + 2, NO_WIDGET_ID,
-            "PSKIL42.def", i < 0 ? QUEST_LIST_EXPERIENCE_FRAME : i);
+        iconWidget* icon = NewQuestIcon(x + QUEST_LIST_SLOT_RIM,
+            slot->y + QUEST_LIST_SLOT_RIM, NO_WIDGET_ID,
+            "PSKIL42.def", i < 0 ? i32(PRIMARY_ICON_EXPERIENCE) : i);
         if (i < 0) {
             row.levelSlot = slot;
             row.level = label;
@@ -420,8 +422,9 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
         Widgets.push_back(icon);
     }
 
+    // Any hero's portrait gives the size.
     row.enemyHero = NewQuestPicture(QUEST_LIST_GOAL_X, top, NO_WIDGET_ID,
-                                    akHeroTraits[0].m_large_portrait_name);
+                                    akHeroTraits[eHeroGier].m_large_portrait_name);
     row.enemyHero->y = static_cast<i16>(bottom - row.enemyHero->height);
     row.enemyHeroMark = NewQuestIcon(
         QUEST_LIST_GOAL_X + row.enemyHero->width - QUEST_LIST_MARK_SIZE,
@@ -431,7 +434,7 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
     Widgets.push_back(row.enemyHeroMark);
 
     row.monster = NewQuestIcon(QUEST_LIST_GOAL_X, top, id + MONSTER_ID,
-                               "TwCrPort.def", 0);
+                               "TwCrPort.def", QUEST_LIST_START_FRAME);
     row.monster->y = static_cast<i16>(bottom - row.monster->height);
     row.monsterMark = NewQuestIcon(
         QUEST_LIST_GOAL_X + row.monster->width - QUEST_LIST_MARK_SIZE,
@@ -444,10 +447,10 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
                                                "artslot.pcx");
         row.artifactSlots[i]->y =
             static_cast<i16>(bottom - row.artifactSlots[i]->height);
-        row.artifacts[i] = NewQuestIcon(x + 2, top, NO_WIDGET_ID,
-                                        "Artifact.def", 0);
-        row.artifacts[i]->y =
-            static_cast<i16>(bottom - 2 - row.artifacts[i]->height);
+        row.artifacts[i] = NewQuestIcon(x + QUEST_LIST_SLOT_RIM, top, NO_WIDGET_ID,
+                                        "Artifact.def", QUEST_LIST_START_FRAME);
+        row.artifacts[i]->y = static_cast<i16>(
+            bottom - QUEST_LIST_SLOT_RIM - row.artifacts[i]->height);
         Widgets.push_back(row.artifactSlots[i]);
         Widgets.push_back(row.artifacts[i]);
     }
@@ -455,7 +458,7 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
     for (i = 0; i < CREATURE_SLOTS; ++i) {
         const i32 x = QUEST_LIST_GOAL_X + i * QUEST_LIST_WIDE_SLOT_STEP;
         row.creatures[i] = NewQuestIcon(x, top, NO_WIDGET_ID,
-                                        "TwCrPort.def", 0);
+                                        "TwCrPort.def", QUEST_LIST_START_FRAME);
         row.creatures[i]->y =
             static_cast<i16>(bottom - row.creatures[i]->height);
         row.creatureCounts[i] = NewQuestLabel(x,
@@ -477,11 +480,11 @@ void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
     }
 
     row.playerHero = NewQuestPicture(QUEST_LIST_GOAL_X, top, NO_WIDGET_ID,
-                                     akHeroTraits[0].m_large_portrait_name);
+                                     akHeroTraits[eHeroGier].m_large_portrait_name);
     row.playerHero->y = static_cast<i16>(bottom - row.playerHero->height);
     Widgets.push_back(row.playerHero);
     row.crest = NewQuestIcon(QUEST_LIST_GOAL_X, top, NO_WIDGET_ID,
-                             "CREST58.def", 0);
+                             "CREST58.def", QUEST_LIST_START_FRAME);
     row.crest->y = static_cast<i16>(bottom - row.crest->height);
     Widgets.push_back(row.crest);
 
@@ -533,7 +536,9 @@ TQuestListWindow::TQuestListWindow(i32 player)
     for (i = 0; i < m_rows; ++i)
         AddRow(i, width - (QUEST_LIST_WINDOW_MARGIN - QUEST_LIST_FRAME_MARGIN));
 
-    const i32 sliderHeight = m_rows * QUEST_LIST_ROW_HEIGHT + 2;
+    // From the top of the first frame to the bottom of the last one.
+    const i32 sliderHeight = m_rows * QUEST_LIST_ROW_HEIGHT
+        + (QUEST_LIST_FRAME_HEIGHT - QUEST_LIST_ROW_HEIGHT);
     slider* scroll = new slider(width - QUEST_LIST_SLIDER_FROM_RIGHT,
         QUEST_LIST_SLIDER_Y, SLIDER_FRAME_SIZE, sliderHeight, SLIDER_ID,
         max(0, count - m_rows + 1), SliderMoved, slider::BROWN,
@@ -664,9 +669,8 @@ void TQuestListWindow::ShowEntry(TRow& row, const TEntry& entry)
             row.skills[shown]->SetText(
                 format_string("%d", skills->m_requiredSkills[i]).c_str());
             row.skills[shown]->show();
-            // Knowledge is drawn with the spell points picture.
             row.skillIcons[shown]->SetIconFrame(
-                i == kNumPrimarySkills - 1 ? QUEST_LIST_SPELL_POINTS_FRAME : i);
+                i == ePriSkillKnowledge ? PSKIL42_KNOWLEDGE_FRAME : i);
             row.skillIcons[shown]->show();
             ++shown;
         }
