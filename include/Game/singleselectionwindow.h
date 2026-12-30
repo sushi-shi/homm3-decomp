@@ -205,7 +205,9 @@ public:
     bool IsFaceTaken(i32 face, i32 exclude);
     bool AddNewPlayer(CNetPlayerInfo* pNetPlayer);
     bool PlayerExists(u32 dpid);
-    bool SetNextPlayer(i32 pos);
+    // The player who comes to the seat starts with a random town and hero,
+    // or keeps the ones already chosen.
+    bool SetNextPlayer(i32 pos, bool keepsChoices = false);
     bool SetComputer(i32 pos);
     i32 GetUnassignedPlayerPos();
     i32 GetPlayerCount(bool assignedOnly);

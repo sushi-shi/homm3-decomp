@@ -1115,7 +1115,7 @@ CNetPlayerHandler::CNetPlayerHandler()
     }
 }
 
-bool CNetPlayerHandler::SetNextPlayer(i32 pos)
+bool CNetPlayerHandler::SetNextPlayer(i32 pos, bool keepsChoices)
 {
     CNetPlayerHandlerPlayer* pPlayer = GetPlayerInPos(pos);
 
@@ -1153,8 +1153,10 @@ bool CNetPlayerHandler::SetNextPlayer(i32 pos)
         if (m_humanPlayers[i].IsHuman()) {
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
-            m_humanPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
-            m_humanPlayers[i].m_townType = eTownNeutral;
+            if (!keepsChoices) {
+                m_humanPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
+                m_humanPlayers[i].m_townType = eTownNeutral;
+            }
             return true;
         }
     }
@@ -7204,7 +7206,12 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
     NewSMapHeader* mp = &gpGame->sMapHeader;
     if (IsMultiPlayer()) {
         if (mp->PlayerSlotAttributes[pos].CanBeHuman) {
-            netPlayerHandler.SetNextPlayer(pos);
+            // With HD+ a hot-seat player who takes another seat of a new
+            // random map, where all seats have the same towns and heroes
+            // to choose from, takes the town and hero along.
+            netPlayerHandler.SetNextPlayer(pos,
+                gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn
+                    && m_randomMapSelected && !loadGameMode && !saveGameMode);
             MakeHeroFilter();
             if (gbRemoteOn) {
                 SendPlayerPositions(NET_BROADCAST_DPID);
