@@ -779,14 +779,39 @@ i32 oldmain()
     }
     chatMan.Init();
 
-    // The first run plays the Bink test video and then prefers Bink. The
-    // original timed the playback to choose between Bink and Smacker; its
-    // summary is filled only when the video reaches its last frame, so a
-    // missing or interrupted video divided by a zero frame rate.
+    // The first run plays the Bink test video and times it to choose
+    // between Bink and Smacker. The summary is filled only when the video
+    // reaches its last frame: after a missing or interrupted video the
+    // game prefers Bink, where the original divided by a zero frame rate.
+    // The HD edition always prefers Bink.
     if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.PreferBink = 0;
         VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT);
-        gConfig.PreferBink = 1;
+
+        if (gHDOptions.active || BinkSummary.TotalTime == 0
+            || BinkSummary.FrameRate == 0) {
+            gConfig.PreferBink = 1;
+        } else {
+            float numerator;
+            float limit;
+            numerator = static_cast<float>(BinkSummary.TotalDecompTime * 100);
+            giTestDecomp = static_cast<i32>(
+                numerator / static_cast<float>(BinkSummary.TotalTime));
+            numerator = static_cast<float>(BinkSummary.TotalBlitTime * 100);
+            giTestBlit = static_cast<i32>(
+                numerator / static_cast<float>(BinkSummary.TotalTime));
+            numerator = static_cast<float>(BinkSummary.TotalReadTime * 100);
+            giTestRead = static_cast<i32>(
+                numerator / static_cast<float>(BinkSummary.TotalTime));
+            limit = static_cast<float>(
+                1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + 500);
+
+            if (static_cast<float>(BinkSummary.TotalTime) <= limit
+                && giTestDecomp < 40
+                && giTestBlit < 25
+                && giTestRead < 10)
+                gConfig.PreferBink = 1;
+        }
 
         if (g_lobbyLaunched)
             WritePrefs();
