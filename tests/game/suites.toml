@@ -49,6 +49,7 @@ tests = [
   { name = "smooth-movement", variants = ["800x600-16", "1024x768-32"] },
   { name = "save-load-hd", variants = ["800x600-16"] },
   { name = "hot-seat-save", variants = ["800x600-16"] },
+  { name = "hot-seat-seats", variants = ["800x600-16"] },
   { name = "town-art", variants = ["1024x768-16", "1024x768-32"] },
   { name = "screen-art", variants = ["1024x768-16", "1024x768-32"] },
   { name = "campaign-brief", variants = ["1024x768-16", "1024x768-32"] },
@@ -68,7 +69,7 @@ description = """The saved games other tests go on from, made with the \
 driver's setup command. The HD mod loads them too."""
 hd = true
 maps = ["Arrogance.h3m"]
-script-maps = { monolith-ambush = ["Judgement Day.h3m"], prison = ["Judgement Day.h3m"] }
+script-maps = { monolith-ambush = ["Judgement Day.h3m"], prison = ["Judgement Day.h3m"], university-visit = ["Sands of Blood.h3m"] }
 variants = [{ name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } }]
 
 [hd-town]
@@ -80,11 +81,13 @@ maps = ["Arrogance.h3m"]
 tests = ["altar", "castle-gate", "dimension-door", "dismiss-hero",
          "dismiss-overview", "exchange-hd", "hire-scout", "learn-scouting",
          "level-up", "market-sell",
+         { name = "mod-save", maps = ["Sands of Blood.h3m"] },
          { name = "monolith-ambush", maps = ["Judgement Day.h3m"] },
          "old-revision", "overview-esc",
          { name = "prison", maps = ["Judgement Day.h3m"] },
          "scroll-pictures", "speculum", "town-army", "town-chat",
-         "town-portal", "transformer", "university"]
+         "town-portal", "transformer", "university",
+         { name = "university-visit", maps = ["Sands of Blood.h3m"] }]
 variants = [
   { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
   { name = "800x600-32", display = "800x600", hd-reference = "800x600-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },

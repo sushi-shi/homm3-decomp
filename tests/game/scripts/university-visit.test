@@ -1,0 +1,10 @@
+# With HD+ a visited University names its skills, also after loading
+# (docs/hd-adventure.md). Here from a game our game saved; the test mod-save
+# goes on from the game the HD mod saves at the end of this one.
+saved-game university-visit
+press 270 275 right
+wait idle 500
+dump frame quick-view
+release 270 275 right
+wait idle 500
+include common/save-game
