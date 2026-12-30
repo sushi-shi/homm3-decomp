@@ -37,6 +37,13 @@ The puzzle opens as an 800 x 582 dialog over the adventure map, lined up
 with the map's cells, on HD's picture (`HD_Puzzl`) or on the upper part
 of the game's.
 
+## Campaign briefing
+
+The briefing is a popup up and to the left of the screen's centre, with a
+shadow. With HD's pictures (`CampBr_u`, `CampBr_l`, `CampBr_d`,
+`CampBr_r`) it is 791 pixels wide and has a frame of its own round the
+region map; without them it is the game's 800 x 600 screen.
+
 ## Town, guilds and kingdom overview
 
 On a screen of at least 808 x 608 pixels these windows open in a frame.

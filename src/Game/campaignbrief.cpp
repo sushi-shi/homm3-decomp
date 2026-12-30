@@ -18,6 +18,7 @@
 #include "border.h"
 #include "button.h"
 #include "campaignmap.h"
+#include "canvas.h"
 #include "difficulty.h"
 #include "font.h"
 #include "iconwdgt.h"
@@ -378,14 +379,37 @@ void TCampaignBrief::update_difficulty()
         m_difficultyIncrButton->hide();
 }
 
+// The high-resolution interface shows the briefing as a popup of its own
+// shape. Its text panel fills the right side from top to bottom, and
+// three pieces close the frame round the region map, which is cut under
+// the panel's edge:
+//
+//     0      18                456   512        791
+//   0 +-------- CampBr_u ------+-----:----------+
+//  18 |      +                 |     :          |
+//     | Cam  |   region map    |  CampBr_r      |
+//     | pBr_l|                 |                |
+// 582 |      +                 |                |
+// 600 +-------- CampBr_d ------+----------------+
+static bool HasFramedBriefingArt()
+{
+    return gScreen.highResolutionLayout && HasInterfaceArt("CampBr_u.pcx")
+        && HasInterfaceArt("CampBr_l.pcx") && HasInterfaceArt("CampBr_d.pcx")
+        && HasInterfaceArt("CampBr_r.pcx");
+}
+
 // Starting a campaign builds a setup preview for every playable map.
 // Opening the briefing during play saves the current headers and uses
 // the same game state for every preview.
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(gScreen.popupX, gScreen.popupY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                 gScreen.highResolutionLayout ? DROP_SHADOW : NORMAL)
+                 gScreen.highResolutionLayout ? DROP_SHADOW | NO_CLOSE_UPDATE
+                                              : NORMAL)
 {
     i32 i;
+    const bool framedArt = HasFramedBriefingArt();
+    if (framedArt)
+        width = 791;
 
     g_campaignBriefViewFromGame = bViewFromGame;
 
@@ -399,8 +423,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         gpGame->sCampaign.set_bonus_choice(t_campaign_state::BRIEFING_CHOICE_NONE);
     }
 
-    zBuffer = new u16[width * height];
-    memset(zBuffer, 0, width * height * sizeof(*zBuffer));
+    // The region map keeps the canvas's pitch, whatever the window's width.
+    zBuffer = new u16[LAYOUT_WIDTH * LAYOUT_HEIGHT];
+    memset(zBuffer, 0, LAYOUT_WIDTH * LAYOUT_HEIGHT * sizeof(*zBuffer));
     Widgets.reserve(NWIDGETS);
 
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
@@ -465,7 +490,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     i32 regionMap = m_campaign->getRegionMap();
     const TCampaignMapTraits& mapTraits = akCampaignMapTraits[regionMap];
     Widgets.push_back(new bitmapBorder16(
-                    0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
+                    0, 0, framedArt ? 512 : LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                    BACKGROUND_ID,
                     mapTraits.m_imageName, widget::BITMAP_BORDER));
 
     for (i = 0; i < mapTraits.m_numRegions; ++i) {
@@ -500,10 +526,16 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         }
     }
 
-    Widgets.push_back(new bitmapBorder(
-                    456, 6, 330, 585, BACKGROUND_ID,
-                    "campbrf.pcx",
-                    widget::BITMAP_BORDER));
+    if (framedArt)
+        Widgets.push_back(new bitmapBorder(
+                        456, 0, 335, LAYOUT_HEIGHT, BACKGROUND_ID,
+                        "CampBr_r.pcx",
+                        widget::BITMAP_BORDER));
+    else
+        Widgets.push_back(new bitmapBorder(
+                        456, 6, 330, 585, BACKGROUND_ID,
+                        "campbrf.pcx",
+                        widget::BITMAP_BORDER));
 
     if (bViewFromGame) {
         Widgets.push_back(new button(
@@ -600,6 +632,18 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     }
 
     AddBonusIcons();
+
+    if (framedArt) {
+        Widgets.push_back(new bitmapBorder(
+                        0, 0, 466, 18, BACKGROUND_ID, "CampBr_u.pcx",
+                        widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+                        0, 0, 18, LAYOUT_HEIGHT, BACKGROUND_ID, "CampBr_l.pcx",
+                        widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+                        0, 582, 466, 18, BACKGROUND_ID, "CampBr_d.pcx",
+                        widget::BITMAP_BORDER));
+    }
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
@@ -766,7 +810,7 @@ i32 TCampaignBrief::message_handler(message& msg)
             i32 regionId = 0;
             if (mapX >= 0 && mapX < brief->width && mapY >= 0
                 && mapY < brief->height)
-                regionId = brief->zBuffer[brief->width * mapY + mapX];
+                regionId = brief->zBuffer[LAYOUT_WIDTH * mapY + mapX];
             if (regionId) {
                 i32 helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
@@ -831,6 +875,10 @@ i32 TCampaignBrief::message_handler(message& msg)
             case VIDEO_ID:
                 gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
                 gpGame->sCampaign.show_prolog(*brief->m_campaign);
+                // On a larger screen the film has painted over the
+                // window's shadow.
+                if (gScreen.HasRoomForBackdrop())
+                    brief->DrawDropShadow();
                 brief->DrawWindow(true);
                 // Retail bug: the campaign music is not started again.
                 // After the film this screen stays silent.
