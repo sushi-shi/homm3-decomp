@@ -3277,8 +3277,7 @@ type_adventure_cursor advManager::get_garrison_cursor(NewmapCell* currCell)
 
 type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 {
-    type_point guard;
-    if (Era::treasureGuard(*currCell, last_map_hover, guard))
+    if (Era::fightAhead())
         return ADV_SWORD_POINTER;
     if ((GetMapExtra(last_map_hover) & MAP_EXTRA_MONSTER)
         && (!currCell->is_trigger

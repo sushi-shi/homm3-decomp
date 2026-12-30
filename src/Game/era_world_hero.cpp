@@ -754,6 +754,16 @@ int heroTeleport(hero& self, Call& c)
 
 // The band is split like monsters that wait on the map. The engine runs the
 // whole battle, with its own hooks, before this returns.
+int heroMeet(hero& self, Call& c)
+{
+    if (!findObject(c.args[0]))
+        return fault(c, "expected an object");
+    if (!gpAdvManager || self.playerOwner != giCurPlayer || !self.is_on_map())
+        return refuse(c, "it is not the turn of this hero");
+    gpAdvManager->meet(self, squarePoint(c.args[0]));
+    return Done;
+}
+
 int heroFight(hero& self, Call& c)
 {
     const int player = self.playerOwner;

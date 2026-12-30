@@ -34,6 +34,8 @@ a rule does the work on general hooks. Then its switch is deleted as well.
 
 - `interface` is a preference of the screens, `limit` a plain limit of the
   engine. Both can stay.
+- `repair` corrects mistakes of the game itself, one line at a time, that no
+  rule would ever vary. There is one such switch, `engineRepairs`.
 - `mechanic` is gameplay that the engine still implements. It is open work
   of the area in its row, like an open row of port.tsv.
 

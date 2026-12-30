@@ -328,10 +328,16 @@ static int entrance(const NewmapCell& cell, const type_point& at)
     return gate.is_valid() && gpGame->get_cell(gate)->is_trigger ? square(gate) : square(at);
 }
 
+static bool s_fightAhead;
+
+bool fightAhead() { return s_fightAhead; }
+
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size)
 {
     Glance shown = { -1, 0 };
+    if (!popup)
+        s_fightAhead = false;
     if (!handles(onLooking) || !cell || cell->type == NOTHING || !text || !size || unsigned(player) >= kNumPlayers)
         return shown;
     Looking e = {0};
@@ -351,6 +357,8 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
     text[size - 1] = 0;
     shown.picture = r.picture;
     shown.number = r.number;
+    if (!popup)
+        s_fightAhead = r.fight != 0;
     return shown;
 }
 

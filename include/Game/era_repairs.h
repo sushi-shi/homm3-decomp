@@ -25,7 +25,10 @@ bool chargeDimensionDoor(bool blocked);
 // Small mistakes that GEM's plugins correct: the sum of seven large armies and
 // of four large skills, the forecast for shooters with Forgetfulness, a spell of a
 // creature after that of its hero, Demons raised without a free place, and the
-// growth of dwellings of level 8.
+// growth of dwellings of level 8. Also a hero who serves somebody and still shows
+// up in a tavern, the bonus for defending after a stack is raised, the ground of
+// a battle at sea, damage beyond the largest number, a second visit to a foreign
+// town, the price of a blocked Dimension Door and experience past the last level.
 bool engineRepairs();
 // Parts of GEM's plugins that belong to the screens, see game.rules.
 bool attackButton();
@@ -40,8 +43,6 @@ bool buildingHints();
 bool highSkills();
 int primaryLimit();
 bool blockVisit(const hero& h);
-// GEM's ArtGuard.dll: the monster that watches a treasure.
-bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard);
 bool personalDwellingGoal(int& kind,int& subtype);
 // Only a view of a specific hero can compare gear or color components.
 // Combination prompts already name their result, so they omit the recipe.

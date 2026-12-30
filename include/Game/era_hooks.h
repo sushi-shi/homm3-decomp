@@ -76,6 +76,8 @@ struct Glance {
 };
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size);
+// Whether a rule told that a fight waits on the square under the mouse.
+bool fightAhead();
 // Two armies from the moment they meet until all that their fight brings is
 // settled, with a battle or the computer's estimate of one in between.
 //

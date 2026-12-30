@@ -65,19 +65,17 @@ void setAura(int kind, int creature, int amount) { s_influence[kind][creature] =
 void clearAuras() { memset(s_influence, 0, sizeof(s_influence)); }
 
 bool expandedEquipment() { return setting(World::SettingCombinedArtifacts)!=0; }
-bool checkOwner() { return setting(World::SettingOwnerCheck)!=0; }
+bool checkOwner() { return engineRepairs(); }
 
 int levelCap()
 {
-    int map=gpGame->sMapHeader.m_maxHeroLevel;
-    if (!setting(World::SettingLevelCapNotice))
-        return map;
-    return setting(World::SettingLevelCap) ? setting(World::SettingLevelCap) : map;
+    const int own=setting(World::SettingLevelCap);
+    return own ? own : int(gpGame->sMapHeader.m_maxHeroLevel);
 }
 
 void limitExperience(hero& h)
 {
-    if (!setting(World::SettingLevelCapNotice))
+    if (!engineRepairs())
         return;
     if (h.experience<0)
         h.experience=0;
@@ -267,7 +265,7 @@ int combatPrice(const hero* who, int unit)
 }
 int combatClamp(int damage)
 {
-    return setting(World::SettingDamageOverflow) && damage<0 ? INT_MAX : damage;
+    return engineRepairs() && damage<0 ? INT_MAX : damage;
 }
 int replaySpeed(int normal)
 {
@@ -288,12 +286,12 @@ void checkSpeed()
 // Also with a hero that WoG lends the guards; its owner has left the game.
 bool waterBattle(const hero* defender)
 {
-    return setting(World::SettingShipCombat) && (!defender || unsigned(defender->playerOwner)>=kNumPlayers ||
+    return engineRepairs() && (!defender || unsigned(defender->playerOwner)>=kNumPlayers ||
         gpGame->playerDead[defender->playerOwner]);
 }
 bool chargeDimensionDoor(bool blocked)
 {
-    return !blocked || !setting(World::SettingFreeDoor);
+    return !blocked || !engineRepairs();
 }
 bool engineRepairs() { return setting(World::SettingEngineRepairs) != 0; }
 bool attackButton() { return setting(World::SettingAttackButton) != 0; }
@@ -305,26 +303,9 @@ bool buildingHints() { return setting(World::SettingBuildingHints) != 0; }
 bool highSkills() { return setting(World::SettingPrimaryTop) > kMaxPrimarySkillLevel; }
 int primaryLimit() { return highSkills() ? UCHAR_MAX : SCHAR_MAX; }
 
-bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard)
-{
-    static const signed char around[8][2]={{-1,0},{1,0},{-1,1},{0,1},{1,1},{-1,-1},{0,-1},{1,-1}};
-    if (!setting(World::SettingTreasureGuards) || (cell.type!=ARTIFACT && cell.type!=BLACK_BOX && cell.type!=SCHOLAR && cell.type!=SPELL_SCROLL) ||
-        !(::GetMapExtra(point.x,point.y,point.z) & MAP_EXTRA_MONSTER))
-        return false;
-    for (int i=0; i<8; ++i) {
-        const int x=point.x+around[i][0],y=point.y+around[i][1];
-        if (x<0 || y<0 || x>=MAP_WIDTH || y>=MAP_HEIGHT || gpAdvManager->GetCell(x,y,point.z)->type!=MONSTER)
-            continue;
-        // The return value reports presence. The origin is a valid square.
-        guard=type_point(x,y,point.z);
-        return true;
-    }
-    return false;
-}
-
 bool blockVisit(const hero& h)
 {
-    if (!setting(World::SettingForeignTown))
+    if (!engineRepairs())
         return false;
     type_point p=h.get_location();
     int id=gpGame->GetTownId(p.x,p.y,p.z);
@@ -537,7 +518,7 @@ bool hasAttackSpace(const army& stack, int target)
 // without the usual round reset. Remove only the defense it actually got.
 void regainTurn(army& stack)
 {
-    if (setting(World::SettingClearDefense) && stack.Is(creatureDefending)) {
+    if (engineRepairs() && stack.Is(creatureDefending)) {
         stack.sMonInfo.defenseSkill=max(0,stack.sMonInfo.defenseSkill-stack.DefendBonus);
         stack.DefendBonus=0;
         stack.sMonInfo.attributes&=~creatureDefending;

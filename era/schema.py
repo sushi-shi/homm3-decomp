@@ -222,9 +222,8 @@ combatCaster = record("CombatCaster", resurrection=stat, spell=Range(0,69), rank
 # The Orb of Vulnerability suppresses "spellImmune", but innateResistance
 # applies even under the Orb. A mass spell needs a chance of at least
 # massThreshold percent. A zero revivalTier imposes no tier limit on whom
-# the creature raises. "quietShot": its shots leave Blind in place if a hero
-# commands it. "walksOverCorpse": it can move onto a corpse in place of
-# raising it. The definitions of a feature set these six.
+# the creature raises. "walksOverCorpse": it can move onto a corpse in place of
+# raising it. The definitions of a feature set these five.
 creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageScope, luck=damageScope,
                         hourglass=hourglassScope, independentLuck=bool, badLuckRoll=stat,
                         badLuckPenalty=Range(0,100), shareLuck=bool, rage=attackRage,
@@ -233,7 +232,7 @@ creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageSc
                         flyingChargePenalty=bool, survivorsOnly=bool, teleport=bool, scanArmy=bool,
                         elementalGuard=Range(0,100), deniesGrowth=bool, contact=strikeSpell,
                         after=strikeReward, caster=combatCaster,
-                        spellImmune=bool, quietShot=bool, walksOverCorpse=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
+                        spellImmune=bool, walksOverCorpse=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
                         revivalTier=Range(0,8))
 event("Creature", dict(id=creatureId, level=integer, expanded=bool,
                        original=Array(creatureBase,197)),
@@ -677,9 +676,9 @@ event("VictoryExperience", dict(hero=Ref("Hero", always=True), foe=Ref("Hero"), 
 # "hero" is the selected hero of that player, and "object" is the entrance
 # where the object has one. A "label" stands over the map while Alt is held: a
 # first line in braces, then the name. A popup can show one picture, a kind
-# and a number as in dialogs, -1 for none.
+# and a number as in dialogs, -1 for none. "fight" makes the pointer a sword.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, label=bool, text=Text(768)),
-      dict(text=Text(768), picture=Range(-1, 64), number=integer), preview=True)
+      dict(text=Text(768), picture=Range(-1, 64), number=integer, fight=bool), preview=True)
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())

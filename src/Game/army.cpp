@@ -2835,9 +2835,6 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
     const i32 minimum = Era::combatTraits(armyType).minimumHit;
     lands = lands && (!minimum || dealt >= minimum) && Era::landed(enemy, dealt);
     *iDamage = dealt;
-    i32 blind = bIsShot && !indirect && lands && Era::keepBlind(*this,*enemy)
-        ? enemy->spellInfluence[eSpellBlind] : 0;
-    TSkillMastery savedMastery = blind ? enemy->spell_level[eSpellBlind] : eMasteryNone;
     // Snapshot the hit before spell cancellation changes the target's
     // health. Overkill, prevention and mirror-image removal pay no extra.
     const i32 before = Era::stackHealth(enemy->numTroops, enemy->sMonInfo.hitPoints, enemy->residualDamage);
@@ -2857,8 +2854,6 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
         if (devoured)
             *devoured += min(preyHp, INT_MAX - *devoured);
     }
-    if (blind && enemy->numTroops>0)
-        enemy->SetSpellInfluence(eSpellBlind,blind,savedMastery,NULL);
     // Damage cancels existing Blind before a hypnotized attacker can inflict it.
     if (hypnotizedHit && lands && enemy->numTroops > 0) {
         enemy->SetSpellInfluence(eSpellBlind, 2, eMasteryExpert, NULL);

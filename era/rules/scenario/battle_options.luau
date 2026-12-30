@@ -200,7 +200,28 @@ local function duration(e: E.StackNumber, r: E.StackNumberResult)
     end
 end
 
+-- A Ballista that a hero commands does not wake a blinded target.
+local asleep, sleepRank = State.stack("quiet_shots.rounds"), State.stack("quiet_shots.rank")
+
+local function aimQuietly(e: E.Attacking, _: E.AttackingResult)
+    local source, target = e.source, e.target
+    if source.creature ~= C.creature.ballista or not e.battle:hero(source.side) then return end
+    asleep:set(target, target:effect(C.spell.blind))
+    sleepRank:set(target, target:effectRank(C.spell.blind))
+end
+
+local function sleepOn(e: E.Attacked, _: E.AttackedResult)
+    local target = e.target
+    local rounds = asleep:get(target)
+    if rounds == 0 then return end
+    asleep:set(target, 0)
+    if target.alive and target:effect(C.spell.blind) == 0 then
+        target:affect(C.spell.blind, rounds, sleepRank:get(target), nil)
+    end
+end
+
 return table.freeze({
+    aimQuietly = aimQuietly, sleepOn = sleepOn,
     formation = formation, shortcut = shortcut, quick = quick, fortification = fortification,
     health = health, medicine = medicine, healing = healing, tents = tents, lessons = lessons, packing = packing, cure = cure, rescue = rescue,
     ownLosses = ownLosses, raising = raising, taper = taper, helpers = helpers,

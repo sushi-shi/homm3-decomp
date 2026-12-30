@@ -38,9 +38,4 @@ int selectedUnit(const combatManager& b)
     return a.numTroops>0 ? a.armyType : -1;
 }
 
-bool keepBlind(const army& a, const army& b)
-{
-    return b.spellInfluence[eSpellBlind]>0 && gpCombatManager->Heroes[a.group] && combatTraits(a.armyType).quietShot;
-}
-
 }

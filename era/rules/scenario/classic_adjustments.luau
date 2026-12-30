@@ -32,6 +32,36 @@ local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
     if game.generated then rules.levelCap = G.measure("limit", 0, {high = 74}) end
 end
 
+-- The band beside a treasure that has to be beaten first.
+local treasures: {[number]: boolean} = {
+    [C.object.artifact] = true, [C.object.pandorasBox] = true, [C.object.scholar] = true, [C.object.spellScroll] = true,
+}
+local around = {{-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}, {-1, -1}, {0, -1}, {1, -1}}
+local function guardian(object: W.Object): W.Object?
+    if not treasures[object.kind] then return nil end
+    for _, step in ipairs(around) do
+        local square = W.game:square(object.x + step[1], object.y + step[2], object.z)
+        local band = if square then square.object else nil
+        if band and band.kind == C.object.monster then return band end
+    end
+    return nil
+end
+
+local function guarded(e: E.Visiting, r: E.VisitingResult)
+    local hero, object = e.hero, e.object
+    local band = if object then guardian(object) else nil
+    if not hero or not object or not band then return end
+    local owner, kind, x, y, z = hero.owner, object.kind, object.x, object.y, object.z
+    hero:meet(band)
+    -- A beaten hero has left, and the treasure may be gone.
+    local left = W.game:object(x, y, z)
+    if hero.owner ~= owner or not left or left.kind ~= kind then r.handled = true end
+end
+
+local function sword(e: E.Looking, r: E.LookingResult)
+    if e.object and guardian(e.object) then r.fight = true end
+end
+
 -- A band of 4,095 is a mistake of the map, and so is an empty one.
 local function repairBands()
     for _, band in ipairs(W.game:objects(C.object.monster)) do
@@ -140,5 +170,5 @@ return table.freeze({
     firstBands = firstBands, dailyBands = dailyBands, lowerBow = lowerBow, raiseBow = raiseBow, ransom = ransom,
     darkness = darkness, repairs = repairs,
     auras = auras,  tactics = tactics, combat = combat,
-    battles = battles, keymaster = keymaster, guildCount = guildCount,
+    guarded = guarded, sword = sword, battles = battles, keymaster = keymaster, guildCount = guildCount,
 })

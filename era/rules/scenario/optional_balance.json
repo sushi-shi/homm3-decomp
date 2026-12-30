@@ -1,7 +1,10 @@
 {
   "quiet_shots": {
     "description": "A Ballista commanded by a hero can shoot a blinded enemy without waking the survivors.",
-    "definitions": {"creatures": {"ballista": {"quietShot": true}}},
+    "events": {
+      "Attacking": {"rule": "battle_options.aimQuietly", "when": {"ranged": true}},
+      "Attacked": {"rule": "battle_options.sleepOn", "when": {"ranged": true}}
+    },
     "messages": {
       "hint": "A shot from a commanded army leaves Blind in place."
     }

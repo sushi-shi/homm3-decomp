@@ -48,7 +48,7 @@ end)
 
 local function describe(e: E.Description, r: E.DescriptionResult)
     if e.kind ~= "creature" then return end
-    if has(e.id, "quietShot") then r.text ..= " " .. text.quiet_shots.hint() end
+    if e.id == C.creature.ballista and G.enabled("quiet_shots") then r.text ..= " " .. text.quiet_shots.hint() end
     if has(e.id, "firstStrike") then r.text ..= " " .. text.first_strike.hint() end
     if has(e.id, "returnShot") then r.text ..= " " .. text.return_fire.hint() end
     if has(e.id, "avoidArea") then r.text ..= " " .. text.elusive_halflings.hint() end

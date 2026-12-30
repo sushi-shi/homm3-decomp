@@ -976,6 +976,8 @@ public:
     void VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
                         i32 drawheight);
     u16 GetRouteArray(i32 x, i32 y, i32 z);
+    // The hero deals with an object as if he had stepped on it.
+    void meet(class hero& who, type_point point);
 
 private:
     void ClearBottomView();

@@ -3575,6 +3575,11 @@ void advManager::do_event_whirlpool(hero* current_hero,
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
 }
 
+void advManager::meet(hero& who, type_point point)
+{
+    DispatchEvent(&who, GetCell(point), point, gpGame->IsHuman(who.playerOwner));
+}
+
 void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
     i32 event = cell->type;
@@ -3583,12 +3588,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     if (Era::barred(current_hero, cell, human_player, &point))
         return;
     Era::AdventureVisit visit(*current_hero, *cell, point, human_player);
-    type_point guard;
-    if (Era::treasureGuard(*cell, point, guard)) {
-        DispatchEvent(current_hero, GetCell(guard), guard, human_player);
-        if (!visit.resume(current_hero, cell) || current_hero->playerOwner < 0)
-            return;
-    }
     MobilizeCurrHero(DURING_HERO_MOVE, false, false);
     // Curse checks precede the guards. A ruined town checks access
     // after the ordered visit actions.

@@ -34,12 +34,6 @@
 #include <string.h>
 
 namespace Era {
-// The list of actions in era_hero_view.h is written by hand. This line does not
-// compile once it leaves the order of schema.py.
-typedef char actionsInOrder[int(CommandConfirm) == int(HeroActionConfirm) && int(CommandChoose) == int(HeroActionChoose) &&
-                            int(CommandStudy) == int(HeroActionStudy) ? 1 : -1];
-
-
 const char* SkillCard::name() const
 {
     return label[0] ? label : skill >= 0 ? akSSkillTraits[skill].m_name : "";
