@@ -171,11 +171,17 @@ local function resourceStarts(subject: number, week: number)
     factor:set(G.measure("growth", 1, {level = week, low = 1, high = 100, resource = subject, quantity = 1}))
     local least = G.measure("reward", 3, {level = week, low = 1, high = 4095, resource = subject, quantity = 1})
     local most = G.measure("reward", 6, {level = week, low = least, high = 4095, resource = subject, quantity = 1})
+    if not G.enabled("week_supplies") then return end
     local piles = G.measure("limit", game.size, {level = facts.level, high = 48, resource = subject, quantity = 1})
     supplies:set(piles)
     scatter(C.object.resource, subject, piles, function(pile: W.Object)
         pile.amount = G.roll(least, most) * (if subject == C.resource.gold then 100 else 1)
     end)
+end
+
+-- The strongest creatures and Ghosts never come to the map for their week.
+local function appears(unit: W.Creature): boolean
+    return unit.fightValue < strength(C.creature.bloodDragon, 12000) and unit.id ~= C.creature.ghost
 end
 
 local function creatureStarts(kind: number, subject: number, week: number)
@@ -193,12 +199,11 @@ local function creatureStarts(kind: number, subject: number, week: number)
             if companion then companion:boost(stat - 1, bonus) end
         end
     end
-    if unit.fightValue >= strength(C.creature.bloodDragon, 12000) or subject == C.creature.ghost then return end
-
-    for _, camp in ipairs(game:objects(C.object.refugeeCamp)) do camp:populate(0, subject, unit.growth) end
+    if not appears(unit) then return end
+    local roaming = G.enabled("wandering_weeks")
+    if not roaming and not G.enabled("week_bands") then return end
     local bands = G.measure("limit", game.size, {level = week, high = 48, creature = subject, quantity = 1})
     local size = G.measure("reward", unit.growth, {level = week, low = 1, high = 4095, creature = subject, quantity = 1})
-    local roaming = G.enabled("wandering_weeks")
     if roaming then bands = math.min(bands, math.max(0, 48 - game.roamers)) end
     local banner = game:artifact(C.item.warlordsBanner)
     scatter(C.object.monster, subject, bands, function(band: W.Object)
@@ -262,6 +267,15 @@ local function begin(_: E.WeekDrawn, r: E.WeekDrawnResult)
     end
 end
 
+-- The game draws other refugees for every week after the week itself is drawn,
+-- so the creature of the week comes to the camps when the week has begun.
+local function shelter(_: E.WeekStarted, _: E.WeekStartedResult)
+    if running:get() == 0 or now.kind:get() == resource or not G.enabled("week_refugees") then return end
+    local unit = W.game:creature(now.subject:get())
+    if not unit or not appears(unit) then return end
+    for _, camp in ipairs(W.game:objects(C.object.refugeeCamp)) do camp:populate(0, unit.id, unit.growth) end
+end
+
 local function yield(e: E.ObjectNumber, r: E.ObjectNumberResult)
     if running:get() == 1 and now.kind:get() == resource and e.id == now.subject:get() and factor:get() > 1 then
         r.value = math.min(2147483647, r.value * factor:get())
@@ -302,6 +316,6 @@ local function endTurn(_: E.Clicked, r: E.ClickedResult)
 end
 
 return table.freeze({
-    prepare = prepare, begin = begin, yield = yield, announce = announce, endTurn = endTurn,
+    prepare = prepare, begin = begin, shelter = shelter, yield = yield, announce = announce, endTurn = endTurn,
     foresee = foresee,
 })

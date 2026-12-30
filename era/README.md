@@ -2,7 +2,7 @@
 
 Use the [player guide](../launcher/PLAYING.md) to start a new game or
 [write your own rule](AUTHORING.md). The shipped [content](rules)
-contains 336 selectable features. The [four profiles](../launcher/PLAYING.md#choose-a-profile)
+contains 339 selectable features. The [four profiles](../launcher/PLAYING.md#choose-a-profile)
 include Vanilla, which leaves the runtime off. The [author examples](examples)
 exercise the same public interface outside the shipped pack.
 

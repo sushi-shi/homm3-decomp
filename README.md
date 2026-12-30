@@ -8,7 +8,7 @@ uses your installed game data. Each profile has its own save directory.
 Single player and local hot seat use the selected rules. Network games
 use Complete's rules.
 
-The pack has **336 selectable features**, including towns, neutral armies,
+The pack has **339 selectable features**, including towns, neutral armies,
 map generation, equipment, companions, hero careers and adventure sites.
 The [migration table](era/migration.tsv) maps each of the 255 earlier modules
 to its intent, required information, design review and implementation.

@@ -10,11 +10,12 @@
   },
   "week_forecasts": {
     "description": "Weekly rotation, forecasts and bonuses for creatures and resources.",
-    "shared": ["monster_weeks", "wandering_weeks"],
+    "shared": ["monster_weeks", "wandering_weeks", "week_bands", "week_supplies", "week_refugees"],
     "exclusive": "calendar",
     "events": {
       "MapPrepared": {"rule": "week_forecasts.prepare", "priority": 9000},
       "WeekDrawn": "week_forecasts.begin",
+      "WeekStarted": "week_forecasts.shelter",
       "WeekAnnounced": "week_forecasts.announce",
       "ObjectNumber": {"rule": "week_forecasts.yield", "when": {"what": "yield"}},
       "Clicked": {"rule": "week_forecasts.endTurn", "when": {"screen": "adventure", "item": "endTurn", "right": true}}
@@ -54,7 +55,16 @@
       "growth": "Growth +{amount:int}"
     }
   },
+  "week_bands": {
+    "description": "In the week of a creature, a few bands of it appear on the map. Brings the weekly rotation of Week of Monsters."
+  },
   "wandering_weeks": {
-    "description": "Use the same weekly rotation, with wandering armies instead of stationary recruits."
+    "description": "In the week of a creature, a few bands of it appear and wander over the map, in place of bands that stay. Brings the weekly rotation of Week of Monsters."
+  },
+  "week_supplies": {
+    "description": "In the week of a resource, a few piles of it appear on the map. Brings the weekly rotation of Week of Monsters."
+  },
+  "week_refugees": {
+    "description": "In the week of a creature, Refugee Camps offer it. Brings the weekly rotation of Week of Monsters."
   }
 }
