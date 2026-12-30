@@ -2531,8 +2531,10 @@ const i32 HD_RULE_ROWS_TABLE = 7;
 const i32 HD_RULE_SEED_TABLE = 10;
 // The rules in force, one bit each, of which our game has one, and the
 // portals of a mirrored map that lead across (TMirrorPortals). The mod
-// writes the entrances twice and leaves out the exits, so a template that
-// joins entrances to exits plays otherwise after loading.
+// writes the entrances twice and leaves out the exits, without which a
+// template that joins entrances to exits would play otherwise after loading.
+// Our game keeps them in the first table, which the mod never uses.
+const i32 HD_RULE_EXITS_TABLE = 0;
 const i32 HD_RULE_SWITCHES_TABLE = 3;
 const u8 HD_RULE_SWITCH_MIRROR = 2;
 const i32 HD_RULE_ENTRANCES_TABLE = 4;
@@ -2559,6 +2561,9 @@ static void SaveHDRulesBlock(TAbstractFile* outfile)
             memcpy(&rules[0], &gMirroredMap.portals.entrances, rules.size());
         else if (gMirroredMap.active && i == HD_RULE_TWO_WAY_TABLE)
             memcpy(&rules[0], &gMirroredMap.portals.twoWay, rules.size());
+        else if (gMirroredMap.active && i == HD_RULE_EXITS_TABLE)
+            memcpy(&rules[0], &gMirroredMap.portals.exits,
+                   sizeof(gMirroredMap.portals.exits));
         outfile->write(&rules[0], rules.size());
     }
 }
@@ -2581,6 +2586,9 @@ static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
             memcpy(&gMirroredMap.portals.entrances, &rules[0], rules.size());
         else if (i == HD_RULE_TWO_WAY_TABLE)
             memcpy(&gMirroredMap.portals.twoWay, &rules[0], rules.size());
+        else if (i == HD_RULE_EXITS_TABLE)
+            memcpy(&gMirroredMap.portals.exits, &rules[0],
+                   sizeof(gMirroredMap.portals.exits));
     }
     return true;
 }
