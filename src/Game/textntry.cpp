@@ -10,6 +10,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -347,10 +348,12 @@ void textEntryWidget::Draw() const
         return;
 
     if (textBack) {
-        // A field wider than its picture, as the chat line on a larger
-        // screen, repeats the picture.
+        // On a larger screen a field wider than its picture, as the chat
+        // line, repeats the picture. The original draws it once.
         const i32 backWidth = textBack->GetWidth();
-        for (i32 left = 0; left < textWidth && backWidth > 0;
+        const i32 backEnd = gScreen.highResolutionLayout
+            ? static_cast<i32>(textWidth) : min(backWidth, static_cast<i32>(textWidth));
+        for (i32 left = 0; left < backEnd && backWidth > 0;
              left += backWidth)
             textBack->Draw(0, 0, min(backWidth, textWidth - left), textHeight,
                 gpWindowManager->screenBitmap,
