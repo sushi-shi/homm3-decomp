@@ -99,6 +99,7 @@ target_sources(Heroes3 PRIVATE
   mainmenu.cpp
   mapcell.cpp
   mapconsistency.cpp
+  mirroredmap.cpp
   misc.cpp
   monframeinfo.cpp
   mousemgr.cpp

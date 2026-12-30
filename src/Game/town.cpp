@@ -19,6 +19,7 @@
 #include "kbwin.h"
 #include "map_io.h"
 #include "mapcell.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "philai.h"
 #include "resourcemanager.h"
@@ -1505,8 +1506,17 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
         current_town->create_building(TAVERN_ID);
         if (current_town->HasBuilding(CASTLE_FORT_ID, false)) {
             current_town->create_building(DWELLING_0_ID);
-            if (Random(1, 100) <= 30)
+            // A town below on a mirrored map has the second dwelling when
+            // the one above has it; the roll is made all the same.
+            const bool second = Random(1, 100) <= 30;
+            if (gMirroredMap.active && current_town->mapZ == 1) {
+                const town* first = gpGame->GetTown(
+                    gpGame->GetTownId(current_town->mapX, current_town->mapY, 0));
+                if (first && first->HasBuilding(DWELLING_1_ID, true))
+                    current_town->create_building(DWELLING_1_ID);
+            } else if (second) {
                 current_town->create_building(DWELLING_1_ID);
+            }
         }
     } else {
         current_town->create_building(DWELLING_0_ID);

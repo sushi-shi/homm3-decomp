@@ -208,6 +208,10 @@ public:
     // The player who comes to the seat starts with a random town and hero,
     // or keeps the ones already chosen.
     bool SetNextPlayer(i32 pos, bool keepsChoices = false);
+    // Note the human players' town, hero and bonus as those of the computer
+    // players of their seats, and take those of their seats now.
+    void LeaveChoicesToSeats();
+    void TakeChoicesOfSeats();
     bool SetComputer(i32 pos);
     i32 GetUnassignedPlayerPos();
     i32 GetPlayerCount(bool assignedOnly);
@@ -869,6 +873,11 @@ private:
     //       331   Road Type [x] dirt [x] gravel [x] cobblestone
     //       398   water, monsters as before
     bool HasHDRandomMapPanel() const;
+    // The template chosen gives a mirrored map (rmg_mirror.h). HD+ pairs
+    // the seats from then on, even while the list shows other scenarios.
+    bool HasMirrorTemplate() const;
+    void PairRandomMapPlayers();
+    void StepTwinSeat(const message& msg, i32 seat);
     void CreateHDRandomMapWidgets();
     void ShowHDRandomMapWidgets(bool show);
     bool RandomMapIslands() const;
