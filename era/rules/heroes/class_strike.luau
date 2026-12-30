@@ -72,7 +72,7 @@ local function train(battle: W.Battle, stack: W.Stack, own: Field.Team, order: F
     end
     if stack.creature == C.creature.ballista and order == "shoot" then
         -- The game already grants a second shot at Advanced Artillery.
-        local usual = if own.hero:skill(C.skill.battlefieldBallistics) >= C.mastery.advanced then 2 else 1
+        local usual = if own.hero:skill(C.skill.artillery) >= C.mastery.advanced then 2 else 1
         more += math.max(0, kept.shots:get(own.side) - usual)
     end
     return math.min(20, more)
@@ -171,7 +171,7 @@ local function cripple(battle: W.Battle, target: W.Stack, kind: Weakness, cut: n
     if attack + defense + speed == 0 then return end
     cue(battle, target, {
         text = text.weaken({target = target.name, attack = attack, defense = defense, speed = speed}),
-        sound = "DWRFDFND.wav", effect = C.effect.disruptiveRayBurst,
+        sound = "DWRFDFND.wav", effect = C.effect.disruptingRayBurst,
     })
 end
 
@@ -204,7 +204,7 @@ end
 
 -- A Fire Mage's blow bursts into a Fireball, or an Inferno at mastery.
 local function burst(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Team)
-    local id = if own.officer.master then spell.fireblast else spell.spontaneousCombustion
+    local id = if own.officer.master then spell.inferno else spell.fireball
     local fire = game:spell(id)
     if not fire or not a.alive or not d.alive then return end
     local upgrade = if A.enabled(A.choice.spellTrainer) then Careers.mastery(id):get(own.hero) else 0
@@ -223,13 +223,13 @@ end
 
 -- Slayer with Fire mastery can weaken a seventh-tier target after a strike.
 local function crush(battle: W.Battle, target: W.Stack, own: Field.Team)
-    local rank = Field.rank(own, C.skill.schoolOfFireMagic)
+    local rank = Field.rank(own, C.skill.fireMagic)
     if rank < C.mastery.master or target.tier < 7 or not target.alive
         or not A.chance(own.power // 2 + (if rank == C.mastery.grandmaster then 30 else 20)) then return end
     local attack, defense, speed = weaken(target, G.roll(weakness.attackOnly, weakness.all), 5, 3, 1)
     if attack + defense + speed == 0 then return end
     cue(battle, target, {
-        text = text.crushingBlow({target = target.name}), sound = "DWRFDFND.wav", effect = C.effect.disruptiveRayBurst,
+        text = text.crushingBlow({target = target.name}), sound = "DWRFDFND.wav", effect = C.effect.disruptingRayBurst,
     })
 end
 

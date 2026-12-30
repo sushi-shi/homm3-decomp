@@ -12,16 +12,16 @@ local Records = require("./class_records")
 
 local sites = C.object
 
-local reviewSites = {sites.blackBox, sites.event, sites.scholar, sites.seer, sites.university, sites.witchHut}
+local reviewSites = {sites.pandorasBox, sites.event, sites.scholar, sites.seerHut, sites.university, sites.witchHut}
 local lessonOdds = {25, 28, 33, 35, 40}
 local lessons: {[C.Object]: {C.Primary}} = {
     [sites.arena] = {C.primary.attack, C.primary.defense},
-    [sites.warSchool] = {C.primary.attack, C.primary.defense},
-    [sites.magicSchool] = {C.primary.power, C.primary.knowledge},
-    [sites.defenseTower] = {C.primary.defense, C.primary.defense},
+    [sites.schoolOfWar] = {C.primary.attack, C.primary.defense},
+    [sites.schoolOfMagic] = {C.primary.power, C.primary.knowledge},
+    [sites.marlettoTower] = {C.primary.defense, C.primary.defense},
     [sites.gardenOfRevelation] = {C.primary.knowledge, C.primary.knowledge},
-    [sites.mercCamp] = {C.primary.attack, C.primary.attack},
-    [sites.powerSchool] = {C.primary.power, C.primary.power},
+    [sites.mercenaryCamp] = {C.primary.attack, C.primary.attack},
+    [sites.starAxis] = {C.primary.power, C.primary.power},
     [sites.library] = {C.primary.attack, C.primary.knowledge},
 }
 

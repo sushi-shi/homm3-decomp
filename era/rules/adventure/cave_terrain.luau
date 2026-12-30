@@ -320,7 +320,7 @@ local function threaten(e: E.RoundStarted, _: E.RoundStartedResult)
         end
         if not mage then return end
         for _, stack in ipairs(party) do
-            if stack.alive and mage.alive then mage:cast(spell.magicBolt, stack.hex, C.mastery.basic, 1) end
+            if stack.alive and mage.alive then mage:cast(spell.magicArrow, stack.hex, C.mastery.basic, 1) end
         end
     elseif field == arena.sanctuary and harder and round == 2 then
         local poisoned = false

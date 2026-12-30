@@ -4,7 +4,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 
-local elf, captain, centaur = C.creature.grandElf, C.creature.eliteCentaur, C.creature.sylvanCentaur
+local elf, captain, centaur = C.creature.grandElf, C.creature.centaurCaptain, C.creature.sylvanCentaur
 local pictures = C.picture
 
 -- They start without experience. A stack that carries banners keeps both.

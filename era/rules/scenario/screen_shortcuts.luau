@@ -6,7 +6,7 @@ local W = require("../api/world")
 local Preferences = require("./preferences")
 local Banners = require("../battle/army_banners")
 
-local entrance, exit, twoWay = C.object.lithOnewayEntrance, C.object.lithOnewayExit, C.object.lithTwoway
+local entrance, exit, twoWay = C.object.oneWayEntrance, C.object.oneWayExit, C.object.twoWayMonolith
 
 -- Ctrl with a right click on a monolith lists where it leads. From an exit
 -- the list shows the ways in, which nobody can travel backwards.

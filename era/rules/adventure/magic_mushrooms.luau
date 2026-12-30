@@ -9,10 +9,10 @@ local words = require("../api/text").magic_mushrooms
 
 -- The day a hero's borrowed mastery ends, always a Monday, by school.
 local ends: {[C.Skill]: State.Saved<W.Hero>} = {
-    [C.skill.schoolOfAirMagic] = State.hero("magic_mushrooms.air"),
-    [C.skill.schoolOfWaterMagic] = State.hero("magic_mushrooms.water"),
-    [C.skill.schoolOfEarthMagic] = State.hero("magic_mushrooms.earth"),
-    [C.skill.schoolOfFireMagic] = State.hero("magic_mushrooms.fire"),
+    [C.skill.airMagic] = State.hero("magic_mushrooms.air"),
+    [C.skill.waterMagic] = State.hero("magic_mushrooms.water"),
+    [C.skill.earthMagic] = State.hero("magic_mushrooms.earth"),
+    [C.skill.fireMagic] = State.hero("magic_mushrooms.fire"),
 }
 
 local function active(hero: W.Hero, school: C.Skill): boolean
@@ -49,9 +49,9 @@ local function cast(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local site = Site.define("magic_mushrooms", {
-    mushroom(C.landmark.air, C.skill.schoolOfAirMagic, words.airName, words.airHint),
-    mushroom(C.landmark.water, C.skill.schoolOfWaterMagic, words.waterName, words.waterHint),
-    mushroom(C.landmark.earth, C.skill.schoolOfEarthMagic, words.earthName, words.earthHint),
-    mushroom(C.landmark.fire, C.skill.schoolOfFireMagic, words.fireName, words.fireHint),
+    mushroom(C.landmark.air, C.skill.airMagic, words.airName, words.airHint),
+    mushroom(C.landmark.water, C.skill.waterMagic, words.waterName, words.waterHint),
+    mushroom(C.landmark.earth, C.skill.earthMagic, words.earthName, words.earthHint),
+    mushroom(C.landmark.fire, C.skill.fireMagic, words.fireName, words.fireHint),
 })
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, cast = cast})

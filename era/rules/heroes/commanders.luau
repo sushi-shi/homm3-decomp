@@ -108,12 +108,12 @@ local roles = table.freeze({
     { name = "Paladin", spell = C.spell.cure, second = C.spell.bless, innate = talent.unlimited },
     { name = "Hierophant", spell = C.spell.shield, second = C.spell.mirth, innate = talent.shield },
     { name = "Temple Guardian", spell = C.spell.precision, second = C.spell.none, innate = talent.shooting },
-    { name = "Succubus", spell = C.spell.fireShield, second = C.spell.bloodLust, innate = talent.flight },
+    { name = "Succubus", spell = C.spell.fireShield, second = C.spell.bloodlust, innate = talent.flight },
     { name = "Soul Eater", spell = C.spell.animateDead, second = C.spell.none, innate = talent.fear },
-    { name = "Brute", spell = C.spell.bloodLust, second = C.spell.toughSkin, innate = talent.freeAttack },
-    { name = "Ogre Leader", spell = C.spell.toughSkin, second = C.spell.counterstroke, innate = talent.block },
-    { name = "Shaman", spell = C.spell.tailWind, second = C.spell.fortune, innate = talent.stare },
-    { name = "Astral Spirit", spell = C.spell.counterstroke, second = C.spell.none, innate = talent.pierce },
+    { name = "Brute", spell = C.spell.bloodlust, second = C.spell.stoneSkin, innate = talent.freeAttack },
+    { name = "Ogre Leader", spell = C.spell.stoneSkin, second = C.spell.counterstrike, innate = talent.block },
+    { name = "Shaman", spell = C.spell.haste, second = C.spell.fortune, innate = talent.stare },
+    { name = "Astral Spirit", spell = C.spell.counterstrike, second = C.spell.none, innate = talent.pierce },
 })
 
 -- The experience for each level. The saved level begins at zero, the sheet

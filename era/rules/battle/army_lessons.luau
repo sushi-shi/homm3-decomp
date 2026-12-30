@@ -70,7 +70,7 @@ local function intercept(e: E.SpellReaches, r: E.SpellReachesResult)
     if target.creature == c.warZealot or r.taker ~= target.id then return end
     for _, guard in ipairs(battle:stacks(Combat.enemy(side))) do
         if guard.creature ~= c.warZealot or not guard.alive or guard.disabled or guard.control == side
-            or guard:effect(C.spell.backlash) == 0 or not guard:accepts(e.spell, side) then continue end
+            or guard:effect(C.spell.magicMirror) == 0 or not guard:accepts(e.spell, side) then continue end
         local chance = G.measure("chance", 0, {creature = c.warZealot, quantity = guard.count})
         if chance <= 0 or not N.succeeds(chance) then continue end
         r.taker = guard.id
@@ -115,21 +115,21 @@ type Line = {C.Creature}
 type Pair = {Line}
 local rivals: {Pair} = {
     {{c.angel, c.archangel, c.supremeArchangel}, {c.devil, c.archDevil, c.hellBaron}},
-    {{c.greaterTitan, c.lordOfThunder}, {c.blackDragon, c.darknessDragon}},
-    {{c.genie, c.caliph}, {c.efreet, c.efreetSultan}},
+    {{c.titan, c.lordOfThunder}, {c.blackDragon, c.darknessDragon}},
+    {{c.genie, c.masterGenie}, {c.efreeti, c.efreetSultan}},
     {{c.orc, c.orcChieftain, c.boar}, {c.woodElf, c.grandElf, c.pegasus, c.silverPegasus}},
     {{c.pixie, c.sprite}, {c.imp, c.familiar}},
     {{c.greenDragon, c.goldDragon, c.diamondDragon}, {c.boneDragon, c.ghostDragon, c.bloodDragon}},
-    {{c.rustDragon}, {c.copperGorgon, c.bronzeGorgon}},
-    {{c.cavalier, c.champion}, {c.blackKnight, c.blackLord}},
+    {{c.rustDragon}, {c.gorgon, c.mightyGorgon}},
+    {{c.cavalier, c.champion}, {c.blackKnight, c.dreadKnight}},
 }
 local schools: {Pair} = {
     {{c.mage, c.archMage, c.enchanter}, {c.monk, c.zealot, c.warZealot}},
-    {{c.lightCrossbowman, c.heavyCrossbowman, c.sharpshooter, c.arcticSharpshooter, c.lavaSharpshooter},
+    {{c.archer, c.marksman, c.sharpshooter, c.arcticSharpshooter, c.lavaSharpshooter},
         {c.woodElf, c.grandElf, c.sharpshooter, c.arcticSharpshooter, c.lavaSharpshooter}},
     {{c.griffin, c.royalGriffin, c.firebird, c.phoenix, c.sacredPhoenix},
         {c.roc, c.thunderbird, c.firebird, c.phoenix, c.sacredPhoenix}},
-    {{c.efreet, c.efreetSultan, c.fireMessenger}, {c.fireElemental, c.energyElemental, c.fireMessenger}},
+    {{c.efreeti, c.efreetSultan, c.fireMessenger}, {c.fireElemental, c.energyElemental, c.fireMessenger}},
 }
 
 -- The health of a whole line in an army, and of its pupils.

@@ -98,7 +98,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
             local chance = G.measure("chance", 0, {of = "lucky_troops", rank = n})
             add(T.lucky_troops.skillHint({stacks = stacks, chance = percentage(chance)}))
         end
-    elseif id == skill.siegeBallistics then
+    elseif id == skill.ballistics then
         brief = if n == C.mastery.basic then text.catapultOne() else text.catapultTwo()
         if G.enabled("siege_mastery") then
             local percent = G.measure("power", 10000, {of = "siege_mastery", rank = n})
@@ -124,12 +124,12 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         if G.enabled("stewards") then add(text.stewards({rate = rate(n * 5)})) end
     elseif C.skills.school(id) then
         brief = if n == C.mastery.basic then text.school() else text.mastery({rank = W.game:rankName(n)})
-    elseif id == skill.magicScholar then
+    elseif id == skill.scholar then
         brief = text.scholar({level = n + 1})
         if not G.enabled("third_class") and G.enabled("custom_primary") then
             add(T.custom_primary.scholarHint({points = credit.points(credit.credits(n))}))
         end
-    elseif id == skill.battleTactics then
+    elseif id == skill.tactics then
         if G.enabled("forced_march") then
             replace = true
             local speed = G.measure("power", 0, {of = "forced_march", rank = n, high = 3})
@@ -137,7 +137,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         else
             brief = text.tactics({hexes = 2 * n + 1})
         end
-    elseif id == skill.battlefieldBallistics then
+    elseif id == skill.artillery then
         local odds = {rate = rate(25 + 25 * n)}
         brief = if n == C.mastery.basic then text.ballistaOne(odds) else text.ballistaTwo(odds)
         if G.enabled("opening_artillery") then add(T.opening_artillery.skillHint()) end
@@ -146,7 +146,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         if G.enabled("self_education") then add(text.education({experience = n * 10})) end
     elseif id == skill.offense then
         brief = text.offence({rate = rate(10 * n)})
-    elseif id == skill.defense then
+    elseif id == skill.armorer then
         brief = text.armorer({rate = rate(5 * n)})
     elseif id == skill.intelligence then
         brief = text.intelligence({rate = rate(25 * 2 ^ (n - 1))})
@@ -158,7 +158,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
             if n >= C.mastery.advanced then hint ..= " " .. T.treasure_sense.rewardHint() end
             add(hint)
         end
-    elseif id == skill.magicResistance then
+    elseif id == skill.resistance then
         brief = text.resistance({rate = rate(5 * 2 ^ (n - 1))})
         if G.enabled("magic_resistance") then add(text.prevent({percent = 5 * n})) end
         if G.enabled("resistance_set") then add(T.resistance_set.skillHint({bonus = resistanceBonus()})) end

@@ -131,11 +131,11 @@ end
 -- Veterans curse instead of casting area spells. Cyclopes lose the penalty
 -- of shooters in close combat.
 local function curses(id: C.Creature, lines: Lines)
-    local cyclops = id == unit.cyclops or id == unit.cyclopsLord
+    local cyclops = id == unit.cyclops or id == unit.cyclopsKing
     local sorrow = id == unit.lich or id == unit.powerLich or id == unit.nightmare
     local after = id == unit.hellSteed
     if not cyclops and not sorrow and not after and id ~= unit.magog then return end
-    local earthquake, fireball, deathRipple = C.spell.earthquake, C.spell.spontaneousCombustion, C.spell.deathRipple
+    local earthquake, fireball, deathRipple = C.spell.earthquake, C.spell.fireball, C.spell.deathRipple
     for i, line in ipairs(lines) do
         if (line.kind ~= "a" and line.kind ~= "p")
             or (line.detail :: C.Spell ~= deathRipple and line.detail :: C.Spell ~= fireball

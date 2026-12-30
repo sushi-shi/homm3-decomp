@@ -43,7 +43,7 @@ end
 local function tactics(battle: W.Battle, side: C.Side, hero: W.Hero): number
     if not G.enabled("forced_march") then return 0 end
     local enemy = battle:hero(Combat.enemy(side))
-    return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else 0)
+    return hero:skill(C.skill.tactics) - (if enemy then enemy:skill(C.skill.tactics) else 0)
 end
 
 local function outfit(stack: W.Stack, h: Henchman, n: Growth.Numbers)

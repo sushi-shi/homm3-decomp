@@ -27,7 +27,7 @@ local prizes: {State.Saved<W.Object, C.Item>} =
 
 -- The curses that wait for a hero's next battle, a bit for each.
 local curses = State.hero("trapped_chests.curses")
-local spells = table.freeze({C.spell.disease, C.spell.poison, C.spell.weakness, C.spell.muckAndMire})
+local spells = table.freeze({C.spell.disease, C.spell.poison, C.spell.weakness, C.spell.slow})
 local conditions = {words.disease, words.poison, words.weakness, words.slow}
 
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)

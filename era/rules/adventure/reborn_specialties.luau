@@ -27,10 +27,10 @@ local births = State.game("reborn_heroes.births")
 -- A creature and its upgrade train into another one.
 local promotions = {
     {from = unit.monk, into = unit.warZealot},
-    {from = unit.apprenticeGremlin, into = unit.santaGremlin},
+    {from = unit.gremlin, into = unit.santaGremlin},
     {from = unit.stoneGolem, into = unit.goldGolem},
-    {from = unit.zombie, into = unit.mummy},
-    {from = unit.cavalier, into = unit.blackLord},
+    {from = unit.walkingDead, into = unit.mummy},
+    {from = unit.cavalier, into = unit.dreadKnight},
     {from = unit.unicorn, into = unit.nightmare},
     {from = unit.greenDragon, into = unit.diamondDragon},
     {from = unit.redDragon, into = unit.bloodDragon},
@@ -44,14 +44,14 @@ local function promotion(from: C.Creature): C.Creature?
 end
 
 local crafts = {
-    {skill.archery, skill.offense, skill.defense, skill.firstAid},
+    {skill.archery, skill.offense, skill.armorer, skill.firstAid},
     {skill.logistics, skill.navigation, skill.eagleEye, skill.estates},
-    {skill.mysticism, skill.intelligence, skill.sorcery, skill.magicResistance},
+    {skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
 }
 local spells: {C.Spell} = {
-    C.spell.magicBolt, C.spell.iceRay, C.spell.lightningBolt, C.spell.frostRing, C.spell.spontaneousCombustion,
-    C.spell.meteorShower, C.spell.fireblast, C.spell.decay, C.spell.chainLightning, C.spell.firestorm,
-    C.spell.sacredBreath
+    C.spell.magicArrow, C.spell.iceBolt, C.spell.lightningBolt, C.spell.frostRing, C.spell.fireball,
+    C.spell.meteorShower, C.spell.inferno, C.spell.implosion, C.spell.chainLightning, C.spell.armageddon,
+    C.spell.destroyUndead
 }
 
 -- What a successor is.
@@ -174,9 +174,9 @@ local function called(hero: number, birth: number): string
 end
 
 local extras = {
-    {skill.leadership, skill.luck, skill.siegeBallistics, skill.battlefieldBallistics, skill.defense, skill.firstAid},
-    {skill.pathfinding, skill.logistics, skill.scouting, skill.diplomacy, skill.eagleEye, skill.magicScholar, skill.learning},
-    {skill.wisdom, skill.mysticism, skill.intelligence, skill.sorcery, skill.magicResistance},
+    {skill.leadership, skill.luck, skill.ballistics, skill.artillery, skill.armorer, skill.firstAid},
+    {skill.pathfinding, skill.logistics, skill.scouting, skill.diplomacy, skill.eagleEye, skill.scholar, skill.learning},
+    {skill.wisdom, skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
 }
 
 local function firstSkill(new: Talent): C.Skill
@@ -184,15 +184,15 @@ local function firstSkill(new: Talent): C.Skill
     if new.kind == SPELL then
         local spell = W.game:spell(new.subject)
         local schools = if spell then spell.schools else 0
-        if bit32.btest(schools, C.school.water) then return skill.schoolOfWaterMagic end
-        if bit32.btest(schools, C.school.earth) then return skill.schoolOfEarthMagic end
-        if bit32.btest(schools, C.school.fire) then return skill.schoolOfFireMagic end
-        if bit32.btest(schools, C.school.air) then return skill.schoolOfAirMagic end
+        if bit32.btest(schools, C.school.water) then return skill.waterMagic end
+        if bit32.btest(schools, C.school.earth) then return skill.earthMagic end
+        if bit32.btest(schools, C.school.fire) then return skill.fireMagic end
+        if bit32.btest(schools, C.school.air) then return skill.airMagic end
         return skill.diplomacy
     end
     local troop = W.game:creature(new.subject)
     if troop and troop:is(C.trait.shootingArmy) then return skill.archery end
-    if troop and troop:is(C.trait.flyingArmy) then return skill.battleTactics end
+    if troop and troop:is(C.trait.flyingArmy) then return skill.tactics end
     return skill.offense
 end
 
@@ -277,9 +277,9 @@ end
 
 local curses = {
     {text = words.attackCurse, notice = words.attackNotice, sound = "WEAKNESS.82m", effect = C.effect.weakness},
-    {text = words.defenseCurse, notice = words.defenseNotice, sound = "DISRUPTR.82m", effect = C.effect.disruptiveRayBurst},
+    {text = words.defenseCurse, notice = words.defenseNotice, sound = "DISRUPTR.82m", effect = C.effect.disruptingRayBurst},
     {text = words.damageCurse, notice = words.damageNotice, sound = "CURSE.82m", effect = C.effect.curse},
-    {text = words.speedCurse, notice = words.speedNotice, sound = "MUCKMIRE.82m", effect = C.effect.muckAndMire},
+    {text = words.speedCurse, notice = words.speedNotice, sound = "MUCKMIRE.82m", effect = C.effect.slow},
 }
 
 -- The spell of a successor's specialty, -1 for any other hero.

@@ -46,8 +46,8 @@ local thresholds = {10, 20, 35, 58}
 
 local function explorer(hero: C.Hero): boolean
     return A.oneOf(hero, {
-        H.cuthbert, H.rion, H.engle, H.elleshar, H.gem, H.melodia, H.daremyth, H.aine, H.fion, H.calid, H.isra,
-        H.clavius, H.viDomina, H.nagash, H.damacon, H.gunnar, H.jeddite, H.sephinroth, H.dessa, H.gundula, H.voy,
+        H.sylvia, H.rion, H.caitlin, H.kyrre, H.gem, H.melodia, H.daremyth, H.aine, H.fiona, H.calid, H.isra,
+        H.clavius, H.vidomina, H.nagash, H.damacon, H.gunnar, H.jeddite, H.sephinroth, H.dessa, H.gundula, H.voy,
         H.verdish, H.merist, H.gelare, H.grindan,
     })
 end
@@ -56,10 +56,10 @@ local function affinity(hero: C.Hero): {number}
     if hero == H.lordHaart then return {-7, 0, 7} end
     if hero == H.adela then return {5, 0, -5} end
     if hero == H.terek or hero == H.zubin then return {1, 1, 0} end
-    if A.oneOf(hero, {H.neelam, H.olema, H.ash, H.xsi, H.darkstorn, H.mirlanda, H.brissa, H.labetha}) then
+    if A.oneOf(hero, {H.neela, H.olema, H.ash, H.xsi, H.darkstorn, H.mirlanda, H.brissa, H.labetha}) then
         return {6, -4, 0}
     end
-    if A.oneOf(hero, {H.isra, H.clavius, H.viDomina, H.nagash}) then return {2, -4, 2} end
+    if A.oneOf(hero, {H.isra, H.clavius, H.vidomina, H.nagash}) then return {2, -4, 2} end
     return {0, 0, 0}
 end
 
@@ -110,7 +110,7 @@ local function scores(hero: C.Hero, level: number, limit: number, ranks: {[C.Ski
         })
     end
 
-    local machines = math.max(ranks[C.skill.siegeBallistics], ranks[C.skill.battlefieldBallistics], ranks[C.skill.firstAid])
+    local machines = math.max(ranks[C.skill.ballistics], ranks[C.skill.artillery], ranks[C.skill.firstAid])
     local bias = affinity(hero)
     local tribute = if facts.commander == Records.role.king then facts.kills // 25 else 0
     local easy = A.enabled(A.choice.easierClasses)
@@ -126,7 +126,7 @@ local function scores(hero: C.Hero, level: number, limit: number, ranks: {[C.Ski
         local track = bit32.lshift(1, i)
         for id = 0, C.skill.last do
             if Skills.careerSkill(id, joined) ~= id then continue end
-            local rank = if joined and id == C.skill.battlefieldBallistics then machines else ranks[id]
+            local rank = if joined and id == C.skill.artillery then machines else ranks[id]
             if rank == 0 then continue end
             base += careers[id].points[i + 1]
             if rank >= mastery.master and careers[id].track == track then info.shares[i + share.warriorMastery] += 2 end

@@ -12,6 +12,9 @@ A thing has one name in both languages, and one place gives it:
   enumerator without what all of its enumeration share, in words put together
   with a small first letter: `eCreaturePitFiend` is `C.creature.pitFiend`,
   `FOUNTAIN_OF_YOUTH` is `C.object.fountainOfYouth`.
+* The game itself, where it shows another name than the engine works with. The
+  Zombie of the game is `eCreatureZombieLord`, and rules say `C.creature.zombie`.
+  `shown=` below lists these, the engine's word first.
 * This file for the rest. The generated header era_choices.h gives it to the
   engine: `C.quality.relic` is `CatalogQualityRelic`.
 
@@ -48,6 +51,7 @@ class Domain:
     # window.
     open: bool = False
     ends: set = field(default_factory=set)
+    shown: dict = field(default_factory=dict)    # Luau name -> the engine's word, where the game shows another one
     shift: int = 0                               # what a number has more than the enumerator
     parts: dict = field(default_factory=dict)    # the parts and the relations by their names
 
@@ -182,6 +186,9 @@ class By:
     other: object = None
     of: object = None       # the domain of the other one, unless that is a text
 
+    def __post_init__(self):
+        assert self.of is None or self.cases.keys() <= self.of.names.keys(), self.cases.keys() - self.of.names.keys()
+
     def domain(self, choice):
         return self.cases.get(choice, self.other)
 
@@ -245,9 +252,29 @@ def _add(domain, ends=True):
     return domain
 
 
+def _show(domain, words):
+    """The names that the game shows in place of the engine's: `decay=implosion`.
+    All change at once, for some of them trade places."""
+    calls = dict(pair.split("=") for pair in words.split())
+    assert calls.keys() <= domain.names.keys(), calls.keys() - domain.names.keys()
+    names = {calls.get(word, word): number for word, number in domain.names.items()}
+    assert len(names) == len(domain.names), domain.name
+    domain.names = names
+    domain.cpp = {calls.get(word, word): enumerator for word, enumerator in domain.cpp.items()}
+    domain.shown.update((call, word) for word, call in calls.items())
+
+
+def _follow(domain, other, *tails):
+    """The same for names of another domain that are made from these, such as
+    the pictures of the spells."""
+    _show(other, " ".join(f"{word}{tail}={call}{tail}" for call, word in domain.shown.items() for tail in tails
+                          if word + tail in other.names))
+
+
 def missing(domain):
-    """The names that C++ gets from here, by number."""
-    names = [(n, call) for call, n in domain.names.items() if call not in domain.cpp and call not in domain.ends]
+    """The names that C++ gets from here, by number. They keep the engine's words."""
+    names = [(n, domain.shown.get(call, call)) for call, n in domain.names.items()
+             if call not in domain.cpp and call not in domain.ends]
     return sorted(names, key=lambda pair: pair[0])
 
 
@@ -263,11 +290,12 @@ def _words(text, start=0):
     return names
 
 
-def engine(name, header, enum, patterns, doc, *, shift=0, bits=False, last=None, more="", prefer="", measure=False, open=False):
+def engine(name, header, enum, patterns, doc, *, shift=0, bits=False, last=None, more="", prefer="", shown="", measure=False, open=False):
     """A domain whose names come from an enumeration of the engine. The star of
     a pattern stands for the name, and a pattern with `!` leaves some out.
     `more` names what the enumeration lacks, `prefer` the usual one of several
-    names for a number. `bits` numbers the flags."""
+    names for a number, `shown` those that the game calls otherwise. `bits`
+    numbers the flags."""
     domain = Domain(name, doc, origin=f"{enum} in include/{header}", measure=measure, open=open, shift=shift)
     members = _enums(INCLUDE / header)[enum]
     wanted = [p for p in patterns.split() if p[0] != "!"]
@@ -298,6 +326,7 @@ def engine(name, header, enum, patterns, doc, *, shift=0, bits=False, last=None,
             raise ValueError(f"{enum} has a name for {call} already")
         domain.names[call] = value
     domain.names = {**{call: domain.names[call] for call in prefer.split()}, **domain.names}
+    _show(domain, shown)
     return _add(domain)
 
 
@@ -315,27 +344,50 @@ def described(name, doc, words=""):
 
 RESOURCE = engine("Resource", "Game/armygrp.h", "EGameResource", "const_* * !RES_* !ABANDONED",
                   "A resource.", more="mithril=7")
-SKILL = engine("Skill", "Game/secondaryskill.h", "TSecondarySkill", "eSecSkill*", "A secondary skill.")
+SKILL = engine("Skill", "Game/secondaryskill.h", "TSecondarySkill", "eSecSkill*", "A secondary skill.",
+               shown="siegeBallistics=ballistics schoolOfFireMagic=fireMagic schoolOfAirMagic=airMagic "
+               "schoolOfWaterMagic=waterMagic schoolOfEarthMagic=earthMagic magicScholar=scholar battleTactics=tactics "
+               "battlefieldBallistics=artillery defense=armorer magicResistance=resistance")
 CREATURE = engine(
     "Creature", "Game/armygrp.h", "TCreatureType", "eCreature*", "A creature. The commanders come twice, for the attacker "
     "and for the defender.", more="notUsed1=122 notUsed2=124 notUsed3=126 notUsed4=128 "
     "paladinA=174 hierophantA templeGuardianA succubusA soulEaterA bruteA ogreLeaderA shamanA astralSpiritA "
-    "paladinD=183 hierophantD templeGuardianD succubusD soulEaterD bruteD ogreLeaderD shamanD astralSpiritD")
+    "paladinD=183 hierophantD templeGuardianD succubusD soulEaterD bruteD ogreLeaderD shamanD astralSpiritD",
+    shown="lightCrossbowman=archer heavyCrossbowman=marksman eliteCentaur=centaurCaptain treefolk=dendroidGuard "
+    "briarTreefolk=dendroidSoldier apprenticeGremlin=gremlin caliph=masterGenie nagaSentinel=naga nagaGuardian=nagaQueen "
+    "lesserTitan=giant greaterTitan=titan singleHornedDemon=demon dualHornedDemon=hornedDemon pitFoe=pitLord efreet=efreeti "
+    "zombie=walkingDead zombieLord=zombie nosferatu=vampireLord blackLord=dreadKnight goblinWolfRider=wolfRider "
+    "hobgoblinWolfRider=wolfRaider cyclopsLord=cyclopsKing youngBehemoth=behemoth primitiveLizardman=lizardman "
+    "advancedLizardman=lizardWarrior copperGorgon=gorgon bronzeGorgon=mightyGorgon")
 ITEM = engine(
     "Item", "Game/artifact_type.h", "TArtifact", "eArtifact*", "An artifact.",
     more="highlightedSlot=144 artifactLock mithrilMail=147 swordOfSharpness helmOfImmortality pendantOfSorcery bootsOfHaste "
     "bowOfSeeking dragonEyeRing hardenedShield slavasRingOfPower blankSword=162 blankHornedRing=164 blankGemmedRing "
-    "blankNeckBroach blankArmor blankSurcoat blankBoots blankHorn")
+    "blankNeckBroach blankArmor blankSurcoat blankBoots blankHorn",
+    shown="spellbook=spellBook holyGrail=grail helmOfTheChaos=helmOfChaos crownOfDragonTooth=crownOfDragontooth "
+    "pendantOfAgitation=pendantOfNegativity inexhaustableCartOfOre=inexhaustibleCartOfOre "
+    "inexhaustableCartOfLumber=inexhaustibleCartOfLumber hipsOfLegion=loinsOfLegion")
 SPELL = engine("Spell", "Game/spell_type.h", "SpellID", "eSpell*", "A spell, or from 70 on an effect that only creatures cause.",
-               more="lastAdventureSpell=9 lastCombatSpell=69")
+               more="lastAdventureSpell=9 lastCombatSpell=69",
+               shown="skuttleBoat=scuttleBoat identify=visions flight=fly dimensionWalk=dimensionDoor portal=townPortal "
+               "stoneWall=forceField magicBolt=magicArrow iceRay=iceBolt decay=implosion spontaneousCombustion=fireball "
+               "fireblast=inferno sacredBreath=destroyUndead firestorm=armageddon backlash=magicMirror bloodLust=bloodlust "
+               "toughSkin=stoneSkin disruptiveRay=disruptingRay tailWind=haste muckAndMire=slow counterstroke=counterstrike "
+               "acidBreathDefense=acidBreath")
 EFFECT = engine("Effect", "Game/spelleffect_type.h", "TSpellEffectID", "eSpellEffect*", "A picture effect of a battle.")
-HERO = engine("Hero", "Game/heroid.h", "THeroID", "eHero*", "A hero, by the working name of the original game.")
-PROFESSION = engine("Profession", "Game/heroclass.h", "THeroClass", "eClass*", "A hero class.", more="none=-1")
+_follow(SPELL, EFFECT, "", "Ray", "Burst")
+HERO = engine("Hero", "Game/heroid.h", "THeroID", "eHero*", "A hero.",
+              shown="gier=orrin rislav=valeska desslock=edric cuthbert=sylvia sirChristian=christian hester=cuthbert "
+              "galdwyn=adelaide engle=caitlin alagar=jenova elleshar=kyrre clova=uland kyrre=elleshar kyriell=malcom "
+              "jenova=alagar rugard=josephine neelam=neela khem=iona fion=fiona aragorn=rashka xyron=octavia rashka=xyron "
+              "skullreaver=tamika galThran=galthran viDomina=vidomina wystan=oris oris=wystan")
+PROFESSION = engine("Profession", "Game/heroclass.h", "THeroClass", "eClass*", "A hero class.", more="none=-1",
+                    shown="pagan=demoniac")
 SPECIALTY = engine("Specialty", "Game/herospec.h", "THeroAbilityKind", "eHeroAbility*", "The kind of a hero's specialty.",
-                   more="none=-1")
+                   more="none=-1", shown="woG=wog")
 # What a rule offers for a new level.
 SKILL_OFFER = _add(Domain("SkillOffer", "A secondary skill for a new level, or whose draw it is.",
-                          dict(SKILL.names, drawn=-2), SKILL.cpp, SKILL.origin, ends=SKILL.ends))
+                          dict(SKILL.names, drawn=-2), SKILL.cpp, SKILL.origin, ends=SKILL.ends, shown=SKILL.shown))
 PRIMARY = engine("Primary", "Game/primaryskill.h", "TPrimarySkill", "ePriSkill*", "A primary skill.", more="none=-1")
 PLACE = engine("Place", "Game/artifact.h", "TArtifactSlot", "eArtifactSlot* !eArtifactSlotAny",
                "A place on the body of a hero, one more than the engine counts.", shift=1)
@@ -347,9 +399,17 @@ STEP = _add(Domain("Step", "What a hero walks over: a ground, or a road over it.
 BUILDING = engine("Building", "Game/town.h", "type_building_id", "*_ID const_*",
                   "A building of a town. Those that only one faction has share a number with those of the others.",
                   more="none=-1",
-                  prefer="fort citadel castle villageHall townHall cityHall capitolHall shipyard resourceSilo")
+                  prefer="fort citadel castle villageHall townHall cityHall capitolHall shipyard resourceSilo",
+                  shown="capitolHall=capitol dockWithBoat=shipyardWithBoat holyGrail=grail")
+_follow(CREATURE, BUILDING, "Generator", "Horde")
 OBJECT = engine("Object", "Game/adventureobjecttype.h", "TAdventureObjectType", "*", "A kind of object on the map.",
-                more="unused1=1 unused40=40")
+                more="unused1=1 unused40=40",
+                shown="blackBox=pandorasBox borderTent=keymastersTent cloverField=swanPond cloverField2=cloverField "
+                "deadGuy=corpse defenseTower=marlettoTower dragonCity=dragonUtopia holyGrail=grail "
+                "lithOnewayEntrance=oneWayEntrance lithOnewayExit=oneWayExit lithTwoway=twoWayMonolith "
+                "magicSchool=schoolOfMagic mercCamp=mercenaryCamp powerSchool=starAxis seer=seerHut sepulcher=crypt "
+                "trainingGrounds=learningStone undergroundGate=subterraneanGate warSchool=schoolOfWar "
+                "warriorTomb=warriorsTomb")
 # Two places of Horn of the Abyss use numbers of the scenery (era_abyss.h).
 for _word, _kind in (("Warehouse", 142), ("AbyssPlace", 144)):
     OBJECT.names = {_plain(_word): _kind, **OBJECT.names}
@@ -358,7 +418,10 @@ GROUND = engine("Ground", "Game/armygrp.h", "TSpecialTerrainType", "MAGIC_TERRAI
 PICTURE = engine(
     "Picture", "Game/armygrp.h", "EGameResource", "RES_* * !const_* !ABANDONED",
     "The kind of a picture in a dialog. A number goes with it: an amount, or which spell, artifact or building.",
-    more="none=-1 mithril=7 smallWood=38 smallMercury smallOre smallSulfur smallCrystal smallGems smallGoldCoin smallMithril")
+    more="none=-1 mithril=7 smallWood=38 smallMercury smallOre smallSulfur smallCrystal smallGems smallGoldCoin smallMithril",
+    shown="artifactWText=namedArtifact buildingTt0=castleBuilding buildingTt1=rampartBuilding buildingTt2=towerBuilding "
+    "buildingTt3=infernoBuilding buildingTt4=necropolisBuilding buildingTt5=dungeonBuilding buildingTt6=strongholdBuilding "
+    "buildingTt7=fortressBuilding buildingTt8=confluxBuilding")
 KEY = engine(
     "Key", "Game/inputmgr.h", "EKeyCodes", "KEYCODE_* !KEYCODE_ASCII_DEL !KEYCODE_NUMBER_ROW_2", "A key.",
     more="none=0 digit3=4 digit6=7 digit7 digit9=10 digit0 minus equals backspace y=21 leftBracket=26 rightBracket "
@@ -382,7 +445,7 @@ BANK = engine(
     "Bank", "Game/creature_bank.h", "type_creature_bank_type", "const_*_bank !const_first_*",
     "A kind of creature bank, a subtype of `C.object.creatureBank`. The first ten have objects of their own as well.",
     more="huntingLodge=11 snowGrotto martialSpirit pacification magicians legends transylvanianTavern homeOfTheBat lostBottle "
-    "grotto sanctuary mansion=24 spit redTower blackTower ivoryTower churchyard shop picket")
+    "grotto sanctuary mansion=24 spit redTower blackTower ivoryTower churchyard shop picket", shown="sepulcher=crypt")
 CAMPAIGN = engine("Campaign", "Game/savegame.h", "ECampaignOrdinal", "CAMPAIGN_* !CAMPAIGN_NONE", "A campaign.", more="none=-1")
 GARRISON = engine("Garrison", "Game/advmgr_objects.h", "EGarrisonType", "GARRISON_*", "A kind of garrison.")
 MINE = engine("Mine", "Game/armygrp.h", "EGameResource", "* !RES_* !const_*", "A kind of mine, by what it brings.", last=7)
@@ -401,8 +464,8 @@ def _rows(path, table, pattern):
 
 
 def _creatures(path, table):
-    """The names of the creatures in a table of numbers or enumerators."""
-    numbered = {str(value): call for call, value in reversed(CREATURE.names.items())}
+    """The engine's words for the creatures in a table of numbers or enumerators."""
+    numbered = {str(value): CREATURE.shown.get(call, call) for call, value in reversed(CREATURE.names.items())}
     return [numbered.get(word) or _plain(word.removeprefix("eCreature")) for word in _rows(path, table, r"\w+")]
 
 
@@ -421,6 +484,7 @@ DWELLING = _add(Domain(
     "Dwelling", "A dwelling on the map, a subtype of `C.object.creatureGenerator1`, by the creature that lives there.",
     {**_numbered(_creatures("src/Game/creaturetype.cpp", "TCreatureType gCreatureGenerator1Types")
                  + _creatures("src/Game/era_rule_roster.inc", "int dwellings")), "none": -1}))
+_follow(CREATURE, DWELLING, "", "2")
 OBSTACLE = _add(Domain(
     "Obstacle", "An obstacle of the battlefield, by the file of its picture without the Ob.",
     _numbered(_plain(word) for word in _rows("src/Game/cmbtmgr.cpp", "::ObstacleInfo", r'"(?i:ob)(\w+)\.def"'))))
@@ -437,7 +501,9 @@ FATE = engine(
     "hillFortForbidden shrineForbidden lighthouseForbidden landCartographerForbidden undergroundCartographerForbidden "
     "waterCartographerForbidden blackMarketForbidden lithOnewayForbidden obeliskForbidden pillarOfFireForbidden "
     "tradingPostForbidden pyramidForbidden prisonForbidden observatoryForbidden sanctuaryForbidden stablesForbidden=58 "
-    "treeOfKnowledgeForbidden tavernForbidden magicWellForbidden whirlpoolForbidden")
+    "treeOfKnowledgeForbidden tavernForbidden magicWellForbidden whirlpoolForbidden",
+    shown="lithOnewayForbidden=oneWayMonolithForbidden")
+_follow(OBJECT, FATE, "Forbidden")
 SCOPE = engine("Scope", "Game/era_store.h", "Scope", "Scope*", "What a saved number belongs to.")
 SHARING = engine("Sharing", "Game/era_store.h", "Sharing", "Share*", "What becomes of a number of troops when stacks join.")
 SPARE = engine("Spare", "Game/era_relics.h", "SpareCopies", "Spare*", "Whose second copy of an artifact goes into the backpack.")
@@ -526,7 +592,7 @@ CREATURE.part("soldier", "pikeman..dracolich !notUsed1 !notUsed2 !notUsed3 !notU
               "The troops of an army: neither a placeholder nor a piece of a siege, an Emissary or a Commander.")
 CREATURE.part("angel", "angel archangel supremeArchangel", "Angels of three levels.")
 CREATURE.part("devil", "devil archDevil hellBaron", "Devils of three levels.")
-CREATURE.part("drainsLife", "nosferatu bloodDragon ghost", "Feeds on its victims. A Ghost grows by those it kills.")
+CREATURE.part("drainsLife", "vampireLord bloodDragon ghost", "Feeds on its victims. A Ghost grows by those it kills.")
 CREATURE.part("deathCloud", "lich powerLich dracolich", "Its shot is a cloud that kills the living around the target.")
 CREATURE.part("burstingShot", "magog lich powerLich dracolich", "Its shot also hits the troops around the target.")
 CREATURE.relation("eighthOf", "supremeArchangel + faction", "The creature of the eighth level of a faction.", faction=FACTION)
@@ -542,20 +608,20 @@ CREATURE.relation("native", "14 * faction + place", "A creature of a town from C
 SPELL.part("adventure", "firstAdventureSpell..lastAdventureSpell", "A spell of the adventure map.")
 SPELL.part("combat", "firstCombatSpell..lastCombatSpell", "What a hero can cast in a battle, Titan's Lightning Bolt included.")
 SPELL.part("ofHeroes", "firstAdventureSpell..lastCombatSpell", "Any spell of a hero.")
-SPELL.part("ofCreatures", "stoneGaze..acidBreathDefense", "What only creatures cause, from the gaze of a Medusa to the acid of a "
+SPELL.part("ofCreatures", "stoneGaze..acidBreath", "What only creatures cause, from the gaze of a Medusa to the acid of a "
            "Rust Dragon.")
-SPELL.part("atTroops", "magicBolt..clone", "Works on troops, all but Remove Obstacle. Those before them change the field or its "
+SPELL.part("atTroops", "magicArrow..clone", "Works on troops, all but Remove Obstacle. Those before them change the field or its "
            "walls, and those behind them call elementals.")
-SPELL.part("strike", "magicBolt..firestorm", "Strikes with damage as it is cast. Titan's Lightning Bolt belongs to an artifact and "
+SPELL.part("strike", "magicArrow..armageddon", "Strikes with damage as it is cast. Titan's Lightning Bolt belongs to an artifact and "
            "is none of them.")
-SPELL.part("fieldWide", "deathRipple..firestorm", "Strikes all over the field: Death Ripple, Destroy Undead and Armageddon.")
+SPELL.part("fieldWide", "deathRipple..armageddon", "Strikes all over the field: Death Ripple, Destroy Undead and Armageddon.")
 SPELL.part("lightning", "lightningBolt chainLightning titansLightningBolt", "Lightning Bolt, Chain Lightning and Titan's Lightning Bolt.")
 SPELL.part("protection", "protectionFromAir..protectionFromEarth", "Protection from one of the four schools.")
 SPELL.part("elemental", "summonFireElemental..summonAirElemental", "Calls elementals.")
 
-SKILL.part("machine", "siegeBallistics battlefieldBallistics firstAid", "The skills of the war machines: Ballistics, Artillery "
+SKILL.part("machine", "ballistics artillery firstAid", "The skills of the war machines: Ballistics, Artillery "
            "and First Aid.")
-SKILL.part("school", "schoolOfFireMagic..schoolOfEarthMagic", "Fire, Air, Water and Earth Magic.")
+SKILL.part("school", "fireMagic..earthMagic", "Fire, Air, Water and Earth Magic.")
 PRIMARY.part("might", "..defense", "Attack and Defense. The other two serve magic.")
 
 ITEM.part("special", "..firstAidTent", "The spell book, a spell scroll, the Grail and the war machines, or no artifact at all.")
@@ -569,7 +635,7 @@ PLACE.part("kit", "warMachine1..spellbook", "A place of a war machine or of the 
 
 BUILDING.part("mageGuild", "mageGuild1..mageGuild5", "One of the five stages of a mage guild.")
 BUILDING.part("fortification", "fort..castle", "Fort, Citadel and Castle.")
-BUILDING.part("hall", "villageHall..capitolHall", "From the Village Hall to the Capitol.")
+BUILDING.part("hall", "villageHall..capitol", "From the Village Hall to the Capitol.")
 BUILDING.part("plainDwelling", "dwelling0..dwelling6", "A dwelling before its upgrade.")
 BUILDING.relation("guildFor", "mageGuild1 + level - 1", "The stage of the mage guild with spells up to a level from 1 to 5.", level=None)
 BUILDING.relation("dwelling", "dwelling0 + number", "The building of a dwelling on the town's own list.", number=TOWN_DWELLING)
@@ -590,16 +656,16 @@ CHEST.part("powerStone", "magicStone..speedStone", "A stone that strengthens a C
 # What the numbers beside a kind are.
 ABOUT_SPECIALTY = By("kind", {
     "secondarySkill": SKILL, "creature": CREATURE, "creatureUniversal": CREATURE, "creatureUpgrade": CREATURE,
-    "resource": RESOURCE, "spell": SPELL, "woG": SUBJECT, "speed": AMOUNT}, SUBJECT, SPECIALTY)
+    "resource": RESOURCE, "spell": SPELL, "wog": SUBJECT, "speed": AMOUNT}, SUBJECT, SPECIALTY)
 OWN_SPECIALTY = By("specialty", ABOUT_SPECIALTY.cases, SUBJECT, SPECIALTY)
 ABOUT_PICTURE = By("kind", {
-    "artifact": ITEM, "artifactWText": ITEM, "spell": SPELL, "monster": CREATURE, "hero": HERO, "color": COLOR, "townIcon": FRAME,
-    **{f"buildingTt{i}": BUILDING for i in range(9)}}, of=PICTURE)
+    "artifact": ITEM, "namedArtifact": ITEM, "spell": SPELL, "monster": CREATURE, "hero": HERO, "color": COLOR, "townIcon": FRAME,
+    **{PICTURE.called(PICTURE.names["castleBuilding"] + town)[0]: BUILDING for town in range(9)}}, of=PICTURE)
 _subtypes = {
     "creatureBank": BANK, "creatureGenerator1": DWELLING, "garrison": GARRISON, "garrison2": GARRISON, "mine": MINE, "abandonedMine": MINE,
     "pyramid": LANDMARK, "treasureChest": CHEST, "shrine1": SHRINE,
     "resource": RESOURCE, "warehouse": RESOURCE, "artifact": ITEM,
-    "monster": CREATURE, "borderGuard": KEY_COLOR, "borderTent": KEY_COLOR,
+    "monster": CREATURE, "borderGuard": KEY_COLOR, "keymastersTent": KEY_COLOR,
     "borderGate": KEY_COLOR, "town": FACTION, "hero": HERO, "prison": HERO, "spellScroll": SPELL}
 ABOUT_OBJECT = By("kind", _subtypes, SUBTYPE, OBJECT)
 ABOUT_SITE = By("site", _subtypes, SUBTYPE, OBJECT)

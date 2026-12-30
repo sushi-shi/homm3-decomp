@@ -89,7 +89,7 @@ local function weigh(b: Blow, amount: number): number
         end
     end
     local extra = 0
-    if not e.ranged and Spells.charged(a, C.spell.bloodLust) then
+    if not e.ranged and Spells.charged(a, C.spell.bloodlust) then
         extra += (50 + d.count * d.health // 50 + o.magic * o.level * 3) * o.traits[Records.trait.spell] // 100
     end
     if h.career.path == A.path.explorer and h.career.level == C.mastery.grandmaster then extra += a.count end
@@ -181,7 +181,7 @@ local function impact(b: Blow)
         end
         Spells.charge:set(d, 0)
     end
-    if usual and kind ~= "shot" and Spells.charged(a, C.spell.bloodLust) and x then Spells.charge:set(a, 0) end
+    if usual and kind ~= "shot" and Spells.charged(a, C.spell.bloodlust) and x then Spells.charge:set(a, 0) end
     if usual and fought and officer and x then rewards(b, x) end
     if kind == "fireball" and b.event.beside and battle.control == d.side then b.blocked = true end
 

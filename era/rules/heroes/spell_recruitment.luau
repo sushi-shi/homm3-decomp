@@ -71,8 +71,8 @@ end
 -- Terrain can qualify a spell. Prefer the highest learned school,
 -- breaking ties in Earth, Fire, Water, Air order.
 local schools = {
-    {spell = spell.summonEarthElemental, skill = skill.schoolOfEarthMagic}, {spell = spell.summonFireElemental, skill = skill.schoolOfFireMagic},
-    {spell = spell.summonWaterElemental, skill = skill.schoolOfWaterMagic}, {spell = spell.summonAirElemental, skill = skill.schoolOfAirMagic},
+    {spell = spell.summonEarthElemental, skill = skill.earthMagic}, {spell = spell.summonFireElemental, skill = skill.fireMagic},
+    {spell = spell.summonWaterElemental, skill = skill.waterMagic}, {spell = spell.summonAirElemental, skill = skill.airMagic},
 }
 
 local function dusk(e: E.TurnEnded, _: E.TurnEndedResult)

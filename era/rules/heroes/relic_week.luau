@@ -29,9 +29,9 @@ local function trade(hero: W.Hero, relic: C.Item, question: string): boolean
 end
 
 local ranged = {
-    [m.lightCrossbowman] = m.heavyCrossbowman, [m.woodElf] = m.grandElf, [m.apprenticeGremlin] = m.masterGremlin,
+    [m.archer] = m.marksman, [m.woodElf] = m.grandElf, [m.gremlin] = m.masterGremlin,
     [m.gog] = m.magog, [m.beholder] = m.evilEye, [m.orc] = m.orcChieftain,
-    [m.primitiveLizardman] = m.advancedLizardman, [m.airElemental] = m.stormElemental,
+    [m.lizardman] = m.lizardWarrior, [m.airElemental] = m.stormElemental,
 }
 
 local function graduate(unit: C.Creature, sight: boolean, will: boolean, doubled: boolean): C.Creature?
@@ -55,7 +55,7 @@ local function train(hero: W.Hero, factor: number)
 end
 
 local holy = {
-    { spell = spell.sacredBreath, wisdom = C.mastery.basic }, { spell = spell.cure, wisdom = 0 },
+    { spell = spell.destroyUndead, wisdom = C.mastery.basic }, { spell = spell.cure, wisdom = 0 },
     { spell = spell.resurrection, wisdom = C.mastery.advanced }, { spell = spell.bless, wisdom = 0 },
     { spell = spell.prayer, wisdom = C.mastery.advanced },
 }
@@ -81,7 +81,7 @@ end
 local function study(hero: W.Hero)
     if not worn(hero, a.garnitureOfInterference) then return end
     local pool: {C.Skill} = {}
-    for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do
+    for id = C.skill.fireMagic, C.skill.earthMagic do
         local rank = hero:skill(id)
         if rank < C.mastery.expert and (rank > 0 or hero.freeSkills > 0) then table.insert(pool, id) end
     end

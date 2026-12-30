@@ -40,7 +40,7 @@ local function cast(e: E.Damaging, r: E.DamagingResult)
         local odds = math.min(100, 10 * Contact.rank(e.hero, C.skill.sorcery))
         if e.estimate then percent += odds // 2 elseif chance(odds) then percent += 50 end
     end
-    if G.enabled("magic_resistance") then percent -= 5 * Contact.rank(e.target.hero, C.skill.magicResistance) end
+    if G.enabled("magic_resistance") then percent -= 5 * Contact.rank(e.target.hero, C.skill.resistance) end
     add(r, percent)
 end
 

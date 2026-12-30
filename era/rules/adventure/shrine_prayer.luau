@@ -10,8 +10,8 @@ local words = require("../api/text").forgotten_shrine
 local blessings = {
     C.spell.shield, C.spell.airShield, C.spell.fireShield, C.spell.protectionFromAir,
     C.spell.protectionFromFire, C.spell.protectionFromWater, C.spell.protectionFromEarth, C.spell.antiMagic,
-    C.spell.backlash, C.spell.bless, C.spell.bloodLust, C.spell.precision, C.spell.toughSkin, C.spell.prayer,
-    C.spell.mirth, C.spell.fortune, C.spell.tailWind, C.spell.slayer, C.spell.frenzy, C.spell.counterstroke
+    C.spell.magicMirror, C.spell.bless, C.spell.bloodlust, C.spell.precision, C.spell.stoneSkin, C.spell.prayer,
+    C.spell.mirth, C.spell.fortune, C.spell.haste, C.spell.slayer, C.spell.frenzy, C.spell.counterstrike
 }
 local expert = C.mastery.expert
 -- The spell that waits for the next battle, 0 for none.

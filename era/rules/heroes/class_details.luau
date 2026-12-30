@@ -16,7 +16,7 @@ local Skills = require("./career_skills")
 
 -- "picture" is a pair as in `ui:message`, empty for none.
 type Detail = {read text: string, read picture: {number}}
-local rampart, grail = C.faction.rampart, C.building.holyGrail
+local rampart, grail = C.faction.rampart, C.building.grail
 
 local function skillSpecialty(hero: W.Hero): Detail?
     local training = T.advanced_classes.training
@@ -51,7 +51,7 @@ local function creatureSpecialty(hero: W.Hero): Detail?
     if id == C.creature.ballista then
         local text = if h.hero == C.hero.arlach then training.machineEfficiency({bonus = h.level + 14})
             else training.ballistaShots({shots = 1 + math.min(5, h.level // 20)})
-        return {text = text, picture = {C.picture.secondarySkill, N.skillPicture(C.skill.battlefieldBallistics, C.mastery.expert)}}
+        return {text = text, picture = {C.picture.secondarySkill, N.skillPicture(C.skill.artillery, C.mastery.expert)}}
     elseif G.enabled("creature_specialists") then
         return nil
     else
@@ -72,9 +72,9 @@ end
 -- The spells whose specialist casts again in a battle, and once more for so
 -- many levels.
 local castIntervals: {[C.Spell]: C.Amount} = {
-    [C.spell.fireWall] = 10, [C.spell.magicBolt] = 7, [C.spell.iceRay] = 8, [C.spell.lightningBolt] = 10,
-    [C.spell.decay] = 16, [C.spell.chainLightning] = 15, [C.spell.frostRing] = 10, [C.spell.spontaneousCombustion] = 10,
-    [C.spell.fireblast] = 13, [C.spell.meteorShower] = 12, [C.spell.deathRipple] = 15,
+    [C.spell.fireWall] = 10, [C.spell.magicArrow] = 7, [C.spell.iceBolt] = 8, [C.spell.lightningBolt] = 10,
+    [C.spell.implosion] = 16, [C.spell.chainLightning] = 15, [C.spell.frostRing] = 10, [C.spell.fireball] = 10,
+    [C.spell.inferno] = 13, [C.spell.meteorShower] = 12, [C.spell.deathRipple] = 15,
 }
 
 local function spellSpecialty(hero: W.Hero): Detail?
@@ -91,9 +91,9 @@ local function spellSpecialty(hero: W.Hero): Detail?
         text ..= "\n" .. training.criticalStrike()
     elseif h.hero == C.hero.alamar or h.hero == C.hero.thunar then
         text ..= "\n" .. training.summonedHealth({bonus = 22 + 3 * level})
-    elseif id == C.spell.cure and h.hero == C.hero.clova then
+    elseif id == C.spell.cure and h.hero == C.hero.uland then
         text ..= "\n" .. (if level >= 50 then training.quadrupleHealing() else training.doubleHealing())
-    elseif id == C.spell.identify and A.oneOf(h.hero, {C.hero.lordHaart, C.hero.torosar, C.hero.vey, C.hero.pasis}) then
+    elseif id == C.spell.visions and A.oneOf(h.hero, {C.hero.lordHaart, C.hero.torosar, C.hero.vey, C.hero.pasis}) then
         text = training.commanderSkills({hero = hero.name})
     elseif castIntervals[id] then
         local interval = castIntervals[id]

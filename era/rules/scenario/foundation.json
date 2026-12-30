@@ -3,15 +3,15 @@
     "description": "Common rules when one or more features in this pack are active.",
     "definitions": {
       "banks": {
-        "huntingLodge": {"kind": 11, "guards": ["treefolk", "woodElf"]},
+        "huntingLodge": {"kind": 11, "guards": ["dendroidGuard", "woodElf"]},
         "snowGrotto": {"kind": 12, "guards": ["ironGolem", "masterGremlin"]},
         "martialSpirit": {"kind": 13, "guards": ["fireMessenger"], "prize": "emissaryOfWar"},
         "pacification": {"kind": 14, "guards": ["earthMessenger"], "prize": "emissaryOfPeace"},
         "magicians": {"kind": 15, "guards": ["airMessenger"], "prize": "emissaryOfMana"},
         "legends": {"kind": 16, "guards": ["waterMessenger"], "prize": "emissaryOfLore"},
-        "transylvanianTavern": {"kind": 17, "guards": ["vampire", "none"], "prize": "nosferatu"},
-        "homeOfTheBat": {"kind": 18, "guards": ["vampire", "none"], "prize": "nosferatu"},
-        "lostBottle": {"kind": 19, "guards": ["caliph", "none"], "prize": "caliph"},
+        "transylvanianTavern": {"kind": 17, "guards": ["vampire", "none"], "prize": "vampireLord"},
+        "homeOfTheBat": {"kind": 18, "guards": ["vampire", "none"], "prize": "vampireLord"},
+        "lostBottle": {"kind": 19, "guards": ["masterGenie", "none"], "prize": "masterGenie"},
         "grotto": {"kind": 20, "guards": ["harpyHag", "evilEye"]},
         "sanctuary": {"kind": 21, "name": "Beholders' Sanctuary", "guards": ["beholder"], "levels": [
           {"chance": 30, "upgrade": 50, "counts": [10, 10, 10, 10, 10], "resources": {"gold": 3000}, "artifacts": {"minor": 1}},
@@ -19,7 +19,7 @@
           {"chance": 30, "upgrade": 50, "counts": [20, 20, 20, 20, 20], "resources": {"gold": 6000}, "artifacts": {"major": 1}},
           {"chance": 10, "upgrade": 50, "counts": [30, 30, 30, 30, 30], "resources": {"gold": 9000}, "artifacts": {"relic": 1}}
         ]},
-        "mansion": {"kind": 24, "name": "Mansion", "guards": ["nosferatu"], "levels": [
+        "mansion": {"kind": 24, "name": "Mansion", "guards": ["vampireLord"], "levels": [
           {"chance": 30, "counts": [8, 8, 8, 8, 8], "resources": {"gold": 2500, "mercury": 2, "sulfur": 2, "crystal": 2, "gems": 2}, "artifacts": {"major": 1}},
           {"chance": 30, "counts": [12, 12, 12, 12, 12], "resources": {"gold": 5000, "mercury": 3, "sulfur": 3, "crystal": 3, "gems": 3}, "artifacts": {"major": 1}},
           {"chance": 30, "counts": [16, 16, 16, 16, 16], "resources": {"gold": 7500, "mercury": 4, "sulfur": 4, "crystal": 4, "gems": 4}, "artifacts": {"major": 1}},
@@ -49,19 +49,19 @@
           {"chance": 30, "counts": [13, 13, 13, 13, 13], "troops": 9},
           {"chance": 10, "counts": [16, 16, 16, 16, 16], "troops": 12}
         ]},
-        "churchyard": {"kind": 29, "name": "Churchyard", "guards": ["zombieLord"], "defenders": [15, 185, 172, 2, 8, 178, 100], "levels": [
+        "churchyard": {"kind": 29, "name": "Churchyard", "guards": ["zombie"], "defenders": [15, 185, 172, 2, 8, 178, 100], "levels": [
           {"chance": 100, "counts": [15, 15, 15, 15, 15, 15], "resources": {"gold": 2500}, "artifacts": {"minor": 1}},
           {"chance": 0, "counts": [0]},
           {"chance": 0, "counts": [0]},
           {"chance": 0, "counts": [0]}
         ]},
-        "shop": {"kind": 30, "name": "Experimental Shop", "guards": ["ironGolem"], "prize": "lesserTitan", "levels": [
+        "shop": {"kind": 30, "name": "Experimental Shop", "guards": ["ironGolem"], "prize": "giant", "levels": [
           {"chance": 30, "counts": [8, 8, 8, 8, 8], "troops": 1},
           {"chance": 30, "counts": [16, 16, 16, 16, 16], "troops": 2},
           {"chance": 30, "counts": [24, 24, 24, 24, 24], "troops": 3},
           {"chance": 10, "counts": [32, 32, 32, 32, 32], "troops": 4}
         ]},
-        "picket": {"kind": 31, "name": "Wolf Raider Picket", "guards": ["hobgoblinWolfRider"], "prize": "cyclops", "levels": [
+        "picket": {"kind": 31, "name": "Wolf Raider Picket", "guards": ["wolfRaider"], "prize": "cyclops", "levels": [
           {"chance": 30, "counts": [10, 10, 10, 10, 10], "troops": 4},
           {"chance": 30, "counts": [15, 15, 15, 15, 15], "troops": 6},
           {"chance": 30, "counts": [20, 20, 20, 20, 20], "troops": 8},

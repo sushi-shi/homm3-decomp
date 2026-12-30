@@ -179,7 +179,7 @@ local function cast(e: E.Ordered, _: E.OrderedResult)
     if not target or not target.alive then return end
     local friend = target.side == stack.side
     if friend and ((o.faction == C.faction.rampart and id == spell.shield)
-        or (o.faction == C.faction.stronghold and id == spell.bloodLust)) then
+        or (o.faction == C.faction.stronghold and id == spell.bloodlust)) then
         charge:set(target, if target:effect(id) > 0 then id else 0)
     end
     if o.faction == C.faction.necropolis and friend and id ~= spell.resurrection and id ~= spell.animateDead then

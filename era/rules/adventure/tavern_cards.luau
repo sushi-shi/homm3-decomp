@@ -43,7 +43,7 @@ end
 local function spellCost(hero: W.Hero): number
     local spell = W.game:spell(fortune)
     if not spell or spell.banned or hero:equipped(item.hourglassOfTheEvilHour) > 0 then return 0 end
-    local cost = if hero:skill(C.skill.schoolOfAirMagic) > 0 then 5 else 7
+    local cost = if hero:skill(C.skill.airMagic) > 0 then 5 else 7
     if hero.mana < cost then return 0 end
     if hero.book and (hero:knows(fortune) or hero:equipped(item.tomeOfAirMagic) > 0) then return cost end
     for _, piece in ipairs(hero.worn) do
@@ -79,7 +79,7 @@ local outcome = table.freeze({loss = -2, halfLoss = -1, draw = 0, win = 1, prize
 -- False if the hero lost the brawl and does not get into the tavern.
 local function play(hero: W.Hero, owner: W.Player, players: number, bet: number, mana: number): boolean
     local ui = W.ui
-    local good = luck(hero) + (if mana ~= 0 then math.max(1, hero:skill(C.skill.schoolOfAirMagic)) else 0)
+    local good = luck(hero) + (if mana ~= 0 then math.max(1, hero:skill(C.skill.airMagic)) else 0)
     local roll = G.roll(1, 100) + G.measure("power", 0, {high = 100}) * good
     hero.mana -= mana
     hero.movement -= G.measure("duration", 0, {low = 1})

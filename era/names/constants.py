@@ -193,10 +193,12 @@ def luau(table, path):
                 if word in domain.ends:
                     ends += 1
                     continue
-                called = domain.cpp.get(word) or f"Catalog{domain.name}{word[0].upper()}{word[1:]}"
+                # C++ keeps the engine's word where the game shows another name.
+                own = domain.shown.get(word, word)
+                called = domain.cpp.get(word) or f"Catalog{domain.name}{own[0].upper()}{own[1:]}"
                 if called not in numbers:
                     missing.append((name, word, value, called))
-                elif any(count(value) is not None and count(value) & 0xffffffff in numbers[called] for count in COUNTS) and corresponds(called, word, name):
+                elif any(count(value) is not None and count(value) & 0xffffffff in numbers[called] for count in COUNTS) and corresponds(called, own, name):
                     good += 1
                 else:
                     bad.append((name, word, value, called, " or ".join(map(str, sorted(numbers[called])))))

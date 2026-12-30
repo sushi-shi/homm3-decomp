@@ -9,7 +9,7 @@ local State = require("../api/state")
 local H = require("../api/hex")
 local W = require("../api/world")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
-local proficiencies = table.freeze({skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid})
+local proficiencies = table.freeze({skill.ballistics, skill.artillery, skill.firstAid})
 
 local member = C.skills.machine
 
@@ -35,14 +35,14 @@ end
 -- The one of the three that a level offers to a hero without any.
 local function offer(_: E.HeroNumber, r: E.HeroNumberResult)
     if member(r.value) then return end
-    for _, id in ipairs({skill.battlefieldBallistics, skill.siegeBallistics, skill.firstAid}) do
+    for _, id in ipairs({skill.artillery, skill.ballistics, skill.firstAid}) do
         local kind = W.game:skill(id)
         if kind and not kind.banned then
             r.value = id
             return
         end
     end
-    r.value = skill.battlefieldBallistics
+    r.value = skill.artillery
 end
 
 local function skillName(_: E.Configuring, _r: E.ConfiguringResult)
@@ -138,7 +138,7 @@ local function open(battle: W.Battle, gun: W.Stack, rank: C.Mastery)
 end
 
 local function equipped(hero: W.Hero?): C.Mastery
-    return if hero and hero:wears(C.item.ballista) then hero:skill(skill.battlefieldBallistics) else 0
+    return if hero and hero:wears(C.item.ballista) then hero:skill(skill.artillery) else 0
 end
 
 local function volley(e: E.BattleStarted, _: E.BattleStartedResult)

@@ -44,7 +44,7 @@ end
 local passes: {Pass} = {
     {
         sources = {
-            from(O.shrine1, every, 60), from(O.trainingGrounds, every, 20), from(O.witchHut, every, 15),
+            from(O.shrine1, every, 60), from(O.learningStone, every, 20), from(O.witchHut, every, 15),
             from(O.windmill, every, 10)
         },
         sites = {
@@ -60,7 +60,7 @@ local passes: {Pass} = {
         },
     },
     {
-        sources = {from(creatureBank, bank.dwarf, 80), from(O.mysticalGarden, 0, 80), from(O.sepulcher, 0, 80)},
+        sources = {from(creatureBank, bank.dwarf, 80), from(O.mysticalGarden, 0, 80), from(O.crypt, 0, 80)},
         sites = {
             site("wild_dwellings", creatureGenerator1, dwelling.gorynych, "both", any, wall.none),
             site("wild_dwellings", creatureGenerator1, dwelling.hellSteed, "left", any, wall.behind),
@@ -76,7 +76,7 @@ local passes: {Pass} = {
     {
         sources = {
             from(creatureBank, bank.imp, 70), from(creatureBank, bank.griffin, 70), from(O.rallyFlag, every, 75),
-            from(O.defenseTower, every, 25)},
+            from(O.marlettoTower, every, 25)},
         sites = {
             site("wild_banks", creatureBank, bank.huntingLodge, "left", any, wall.behind),
             site("school_of_wizardry", pyramid, landmark.school, "left", any, wall.none),
@@ -90,7 +90,7 @@ local passes: {Pass} = {
     {
         sources = {
             from(creatureBank, bank.imp, 40), from(creatureBank, bank.griffin, 40), from(O.rallyFlag, every, 50),
-            from(O.defenseTower, every, 10)},
+            from(O.marlettoTower, every, 10)},
         sites = {
             site("elite_dwellings", creatureGenerator1, dwelling.supremeArchangel, "left", any, wall.none),
             site("elite_dwellings", creatureGenerator1, dwelling.lordOfThunder, "left", any, wall.behind),
@@ -104,7 +104,7 @@ local passes: {Pass} = {
         sources = {
             from(creatureBank, bank.medusa, 70), from(creatureBank, bank.cyclops, 70),
             from(creatureBank, bank.naga, 70), from(O.temple, every, 75), from(O.warMachineFactory, every, 75),
-            from(O.faerieRing, every, 75), from(O.cloverField, every, 80),
+            from(O.faerieRing, every, 75), from(O.swanPond, every, 80),
         },
         sites = {
             site("wild_dwellings", creatureGenerator1, dwelling.lavaSharpshooter, "right", terrain.subterranean,
@@ -128,7 +128,7 @@ local passes: {Pass} = {
     {
         sources = {
             from(creatureBank, bank.medusa, 25), from(creatureBank, bank.cyclops, 25),
-            from(creatureBank, bank.naga, 25), from(O.faerieRing, every, 40), from(O.cloverField, every, 60)
+            from(creatureBank, bank.naga, 25), from(O.faerieRing, every, 40), from(O.swanPond, every, 60)
         },
         sites = {
             site("elite_dwellings", creatureGenerator1, dwelling.diamondDragon, "right", any, wall.none),
@@ -149,14 +149,14 @@ local passes: {Pass} = {
         sites = {site("wild_banks", creatureBank, bank.lostBottle, "single", any, wall.none)},
     },
     {
-        sources = {from(O.dragonCity, every, 40)},
+        sources = {from(O.dragonUtopia, every, 40)},
         sites = {
             site("palace_of_dreams", pyramid, landmark.palace, "dreams", any, wall.none),
             site("battle_academy", pyramid, landmark.academy, "academy", any, wall.none),
         },
     },
     {
-        sources = {from(O.warSchool, every, 60)},
+        sources = {from(O.schoolOfWar, every, 60)},
         sites = {
             site("summoning_stones", pyramid, landmark.stones, "both", any, wall.behind),
             site("mirror", pyramid, landmark.mirror, "left", any, wall.behind),
@@ -173,7 +173,7 @@ local passes: {Pass} = {
     {
         afterGeneration = true,
         sources = {from(O.spellScroll, every, 10)},
-        sites = {site("spellbook", O.artifact, C.item.spellbook, "single", any, wall.none)},
+        sites = {site("spellbook", O.artifact, C.item.spellBook, "single", any, wall.none)},
     },
     {
         afterGeneration = true,
@@ -242,7 +242,7 @@ end
 local function suits(old: W.Object, source: C.Object, dest: Site): boolean
     local ground = old.square
     if not ground or dest.terrain >= 0 and dest.terrain ~= ground.terrain then return false end
-    if source == O.dragonCity and ground.water then return false end
+    if source == O.dragonUtopia and ground.water then return false end
     if source == O.seaChest and not bottleFits(old) then return false end
     if dest.wall == wall.beside then return closed(old, -2, 0) end
     if dest.wall == wall.none then return true end

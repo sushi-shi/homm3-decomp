@@ -20,11 +20,11 @@ type Aim = "none" | "enemy" | "ally" | "dispel" | "teleport" | "trap" | "hex"
 -- A Living Scroll must be able to cast without another player choice.
 -- Global damage, siege magic and resurrection stay ordinary scrolls.
 local ordinary = {
-    spell.deathRipple, spell.sacredBreath, spell.firestorm, spell.resurrection, spell.animateDead, spell.sacrifice,
+    spell.deathRipple, spell.destroyUndead, spell.armageddon, spell.resurrection, spell.animateDead, spell.sacrifice,
 }
 local function aim(id: C.Spell, damaging: boolean, hostile: boolean, helpful: boolean): Aim
     if id == spell.quicksand or id == spell.landMine then return "trap" end
-    if id == spell.fireWall or id == spell.stoneWall or id == spell.removeObstacle then return "hex" end
+    if id == spell.fireWall or id == spell.forceField or id == spell.removeObstacle then return "hex" end
     if id == spell.dispel then return "dispel" end
     if id == spell.teleport then return "teleport" end
     if not C.spells.atTroops(id) or id == spell.clone or table.find(ordinary, id) then return "none" end

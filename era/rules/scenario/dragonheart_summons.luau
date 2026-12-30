@@ -72,7 +72,7 @@ local function towers(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero, arrow = e.hero, W.game:artifact(item.miredInNeutrality)
     if not hero or not arrow or not arrow.finished or hero:equipped(arrow.id) == 0 or G.enabled("advanced_classes") then return end
     if e.id == C.side.defender then
-        r.value = 2 + hero:skill(C.skill.siegeBallistics)
+        r.value = 2 + hero:skill(C.skill.ballistics)
     elseif r.value == e.base then
         r.value = 0
     end

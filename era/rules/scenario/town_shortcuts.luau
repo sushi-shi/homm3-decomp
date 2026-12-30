@@ -163,7 +163,7 @@ local function vortex(e: E.Clicked, r: E.ClickedResult)
     if not town or town.faction ~= C.faction.dungeon then return end
     -- The right button asks to tear the building down where a player may.
     if e.right and G.enabled("demolition") then return end
-    local picture = {C.picture.buildingTt5, C.building.manaVortex}
+    local picture = {C.picture.dungeonBuilding, C.building.manaVortex}
     if e.right then
         r.handled = true
         ui:popup(text.capacity({rate = vortexRate()}) .. "\n\n" .. (if town.vortex then text.charged() else text.used()), picture)

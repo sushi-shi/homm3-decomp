@@ -295,7 +295,7 @@ local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, 
             end
         end
     end
-    if hero.id == C.hero.fion and A.chance(67) then id = G.roll(C.creature.hellHound, C.creature.cerberus) end
+    if hero.id == C.hero.fiona and A.chance(67) then id = G.roll(C.creature.hellHound, C.creature.cerberus) end
     if hero.id == C.hero.gundula and A.chance(67) then id = G.roll(C.creature.goblin, C.creature.ancientBehemoth) end
     if id < 0 or id >= C.creature.count then return C.creature.none, 0 end
 

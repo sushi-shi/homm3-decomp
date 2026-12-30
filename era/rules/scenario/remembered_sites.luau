@@ -9,8 +9,8 @@ local Preferences = require("./preferences")
 local words = T.known_sites
 local ui, kinds = W.ui, C.object
 local guarded: {[C.Object]: boolean} = {
-    [kinds.creatureBank] = true, [kinds.dragonCity] = true, [kinds.derelictShip] = true,
-    [kinds.sepulcher] = true, [kinds.shipwreck] = true,
+    [kinds.creatureBank] = true, [kinds.dragonUtopia] = true, [kinds.derelictShip] = true,
+    [kinds.crypt] = true, [kinds.shipwreck] = true,
 }
 
 -- What a team has seen at a site. Creatures and artifacts count from 1, so

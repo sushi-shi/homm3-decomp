@@ -25,13 +25,13 @@ local slot = table.freeze({
 
 local heads: {Choice} = {
     {minimum = 25, item = item.helmOfTheAlabasterUnicorn},
-    {minimum = 19, item = item.helmOfTheChaos},
+    {minimum = 19, item = item.helmOfChaos},
     {minimum = 16, item = item.skullHelmet},
     {minimum = 13, item = item.crownOfTheSupremeMagi},
     {minimum = 10, item = item.hellstormHelmet},
     {minimum = 7, item = item.seaCaptainsHat},
     {minimum = 5, item = item.thunderHelmet},
-    {minimum = 3, item = item.crownOfDragonTooth},
+    {minimum = 3, item = item.crownOfDragontooth},
     {minimum = 1, item = item.spellbindersHat},
     {minimum = 0, item = item.helmOfHeavenlyEnlightenment},
 }
@@ -43,7 +43,7 @@ local necks: {Choice} = {
     {minimum = 29, item = item.pendantOfDeath},
     {minimum = 26, item = item.pendantOfCourage},
     {minimum = 23, item = item.pendantOfFreeWill},
-    {minimum = 20, item = item.pendantOfAgitation},
+    {minimum = 20, item = item.pendantOfNegativity},
     {minimum = 17, item = item.pendantOfLife},
     {minimum = 14, item = item.pendantOfDispassion},
     {minimum = 11, item = item.pendantOfTotalRecall},
@@ -117,11 +117,11 @@ local cloaks: {Choice} = {
     {minimum = 0, item = item.angelWings},
 }
 local trinkets: {Choice} = {
-    {minimum = 83, item = item.inexhaustableCartOfLumber},
+    {minimum = 83, item = item.inexhaustibleCartOfLumber},
     {minimum = 79, item = item.endlessSackOfGold},
     {minimum = 75, item = item.endlessBagOfGold},
     {minimum = 71, item = item.endlessPurseOfGold},
-    {minimum = 67, item = item.inexhaustableCartOfOre},
+    {minimum = 67, item = item.inexhaustibleCartOfOre},
     {minimum = 63, item = item.orbOfVulnerability},
     {minimum = 59, item = item.sphereOfPermanence},
     {minimum = 55, item = item.goldenBow},

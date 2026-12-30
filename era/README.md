@@ -85,11 +85,11 @@ same helpers in a new pack. A mod can also use the
 
 [domains.py](domains.py) names every number of the interface that stands for
 something: spells, sides, ranks, kinds of week, and none or nobody. Luau reads
-the names as `C.spell.decay`, and C++ has the engine's own enumerators or, for
+the names as `C.spell.implosion`, and C++ has the engine's own enumerators or, for
 the rest, `CatalogQualityRelic` in the generated `era_choices.h`.
 [The authoring guide](AUTHORING.md#name-the-numbers) tells how a rule uses
-them. [renames.tsv](renames.tsv) lists every name that changed when the
-engine's enumerators became their origin.
+them. [renames.tsv](renames.tsv) lists every name that is not the one of the
+first version of the rules.
 
 Three passes over the rules find what is left:
 

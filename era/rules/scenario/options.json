@@ -79,7 +79,7 @@
     },
     "events": {"HeroNumber": {"rule": "scenario_basics.ringSet", "when": {"what": "resistance"}}},
     "attributes": ["chance"],
-    "definitions": {"skillRates": {"magicResistance": [1000, 2000, 3000]}},
+    "definitions": {"skillRates": {"resistance": [1000, 2000, 3000]}},
     "bindings": [{"name": "set", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}]
   },
   "forced_march": {
@@ -231,7 +231,7 @@
   },
   "armorer": {
     "description": "Armorer prevents 10%, 15% or 20% of physical damage.",
-    "definitions": {"skillRates": {"defense": [1000, 1500, 2000]}}
+    "definitions": {"skillRates": {"armorer": [1000, 1500, 2000]}}
   },
   "sorcery": {
     "description": "Set Sorcery’s direct spell bonus to 10%, 20% and 30%.",

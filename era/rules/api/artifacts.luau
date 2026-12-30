@@ -11,7 +11,7 @@ local helps = table.freeze({
     eagleEye = {item.birdOfPerception, item.stoicWatchman, item.emblemOfCognizance},
     diplomacy = {item.statesmansMedal, item.diplomatsRing, item.ambassadorsSash},
     mana = {item.charmOfMana, item.talismanOfMana, item.mysticOrbOfMana},
-    growth = {item.legsOfLegion, item.hipsOfLegion, item.torsoOfLegion, item.armsOfLegion, item.headOfLegion},
+    growth = {item.legsOfLegion, item.loinsOfLegion, item.torsoOfLegion, item.armsOfLegion, item.headOfLegion},
     luck = {item.stillEyeOfTheDragon, item.cloverOfFortune, item.cardsOfProphecy, item.ladybirdOfLuck},
 })
 

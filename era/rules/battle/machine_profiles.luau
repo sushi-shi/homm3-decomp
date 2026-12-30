@@ -21,8 +21,8 @@ local items: {[Machine]: C.Item} = {
     ballista = C.item.ballista, cart = C.item.ammoCart, tent = C.item.firstAidTent, catapult = C.item.catapult,
 }
 local proficiency: {[Machine]: C.Skill} = {
-    ballista = C.skill.battlefieldBallistics, cart = C.skill.firstAid,
-    tent = C.skill.firstAid, catapult = C.skill.siegeBallistics,
+    ballista = C.skill.artillery, cart = C.skill.firstAid,
+    tent = C.skill.firstAid, catapult = C.skill.ballistics,
 }
 
 -- Levels bought beyond the first. They stay with a hero who loses the

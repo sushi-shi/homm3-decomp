@@ -147,14 +147,14 @@ end
 -- Attack, Defense, Power and Knowledge by hero.
 local H = C.hero
 local presets: {[C.Hero]: {number}} = table.freeze({
-    [H.galdwyn :: C.Hero] = {0, 0, 2, 3},
+    [H.adelaide :: C.Hero] = {0, 0, 2, 3},
     [H.loynis :: C.Hero] = {0, 0, 1, 4},
     [H.coronius :: C.Hero] = {0, 0, 2, 3},
-    [H.rugard :: C.Hero] = {0, 1, 2, 3},
+    [H.josephine :: C.Hero] = {0, 1, 2, 3},
     [H.fafner :: C.Hero] = {0, 1, 2, 3},
     [H.astral :: C.Hero] = {0, 0, 1, 4},
     [H.solmyr :: C.Hero] = {0, 0, 1, 4},
-    [H.rashka :: C.Hero] = {0, 0, 1, 4},
+    [H.xyron :: C.Hero] = {0, 0, 1, 4},
     [H.olema :: C.Hero] = {1, 0, 2, 2},
     [H.calid :: C.Hero] = {0, 0, 2, 3},
     [H.zydar :: C.Hero] = {0, 1, 2, 2},

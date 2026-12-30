@@ -44,7 +44,7 @@ local function fill(town: W.Town, counter: Counter, count: number)
     counter.shelf:set(town, count + 1)
 end
 
-local halls = {C.building.villageHall, C.building.townHall, C.building.cityHall, C.building.capitolHall}
+local halls = {C.building.villageHall, C.building.townHall, C.building.cityHall, C.building.capitol}
 local function working(town: W.Town, counter: Counter): boolean
     if not town:has(counter.building) then return false end
     for _, hall in ipairs(halls) do

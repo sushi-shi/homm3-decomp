@@ -28,7 +28,7 @@ local function volley(b: Reaction.Blow, own: Field.Team, levels: Records.Levels)
         local inferno = rank == Records.grade.ultimate and not kept.volley:on(a.side)
         local nearby, radius = b.amount // M.gradeValue(rank, 5, 3, 2), if inferno then 2 else 1
         kept.volley:set(a.side, 1)
-        d:show(if inferno then C.effect.fireblast else C.effect.spontaneousCombustion)
+        d:show(if inferno then C.effect.inferno else C.effect.fireball)
         for _, stack in ipairs(battle:stacks(d.side)) do
             if nearby > 0 and stack ~= d and stack.alive and Hex.distance(stack.front, d.front) <= radius then
                 stack:lose(math.min(nearby, stack.life), C.effect.none)
@@ -50,7 +50,7 @@ local function volley(b: Reaction.Blow, own: Field.Team, levels: Records.Levels)
     rank = levels[Records.upgrade.spellTrigger]
     if A.chance(M.gradeValue(rank, 15, 20, 50)) and a.alive and d.alive then
         local offset = G.roll(0, 6) // 2
-        a:blast(spell.magicBolt + offset, d.hex,
+        a:blast(spell.magicArrow + offset, d.hex,
             A.amount(math.max(1, own.power // M.gradeValue(rank, 4, 2, 1)) * boltPower[offset + 1]), false)
     end
 end
@@ -70,7 +70,7 @@ local function cripple(b: Reaction.Blow, levels: Records.Levels?)
         d.health -= math.clamp(d.health - 3, 0, losses[index + 1])
     end
     if hits < 3 then mark.crippled:set(d, hits + 1) end
-    d:show(C.effect.disruptiveRayBurst)
+    d:show(C.effect.disruptingRayBurst)
     ui:sound("DWRFDFND.wav")
 end
 
@@ -97,10 +97,10 @@ local function shoot(b: Reaction.Blow)
             or (trap == Records.grade.ultimate and C.creatures.machine(d.creature))) and Field.played(battle)
         and (b.kind == "melee" or b.kind == "around") and d.alive and b.amount >= d.life then
         local base = a.count * a.health // 4 + M.gradeValue(trap, 2000, 2500, 3500)
-        local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.magicResistance))
+        local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.resistance))
         ui:log(T.advanced_classes.battle.boobyTrap({target = d.name}))
         ui:sound("ExplosionMine.wav")
-        a:show(C.effect.fireblast)
+        a:show(C.effect.inferno)
         -- Nothing is left of a stack that the mine tears apart.
         if recoil >= a.life then a:fade() end
         if recoil > 0 then a:lose(math.min(recoil, a.life), C.effect.none) end

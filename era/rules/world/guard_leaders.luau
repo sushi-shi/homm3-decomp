@@ -34,7 +34,7 @@ local function leader(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = pool[G.roll(1, #pool)]
     local growth = math.min(20, (game.day - 1) // 14)
     if game:lead(hero, 1 + 2 * growth, growth, {
-        spell.magicBolt, spell.shield, spell.bloodLust, spell.tailWind, spell.lightningBolt,
+        spell.magicArrow, spell.shield, spell.bloodlust, spell.haste, spell.lightningBolt,
     }) then class:set(hero.profession + 1) end
 end
 

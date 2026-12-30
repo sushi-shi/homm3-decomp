@@ -11,7 +11,7 @@ local spell = C.spell
 -- A portal takes a share of the whole day's movement.
 local function movement(e: E.SpellNumber, r: E.SpellNumberResult)
     local caster, cast = assert(e.hero), assert(e.spell)
-    if e.what == "movement" and cast.id == spell.portal then
+    if e.what == "movement" and cast.id == spell.townPortal then
         r.value = math.modf(caster.dailyMovement * cast:effect(caster:mastery(cast.id)) / 100)
     end
 end
@@ -24,7 +24,7 @@ local function quicksand(e: E.SpellNumber): number
     if not hero then return 0 end
     local ground = if battle then battle.ground else -1
     if ground == C.ground.rocklands or ground == C.ground.magicPlains then return pits[4] end
-    return pits[if hero:skill(C.skill.schoolOfEarthMagic) > 0 then 3 else 1]
+    return pits[if hero:skill(C.skill.earthMagic) > 0 then 3 else 1]
 end
 
 local function quantity(e: E.SpellNumber, r: E.SpellNumberResult)
@@ -32,7 +32,7 @@ local function quantity(e: E.SpellNumber, r: E.SpellNumberResult)
     local effect = cast:effect(e.rank)
     if cast.id == spell.quicksand then
         r.value += quicksand(e)
-    elseif cast.id == spell.stoneWall then
+    elseif cast.id == spell.forceField then
         if effect > 0 then r.value = math.clamp(cast.force + e.power // effect, 1, 127) end
     elseif C.spells.elemental(cast.id) then
         local unit, kind = W.game:creature(e.base), Ledger.messengers[cast.id]
@@ -53,14 +53,14 @@ end
 local function reflect(e: E.SpellReaches, r: E.SpellReachesResult)
     local target, battle = e.target, e.battle
     if r.taker ~= target.id or r.mirror >= 0 or e.spell == spell.dispel or battle:human(e.side)
-        or target:effect(spell.backlash) == 0 then return end
-    local mirror = W.game:spell(spell.backlash)
+        or target:effect(spell.magicMirror) == 0 then return end
+    local mirror = W.game:spell(spell.magicMirror)
     local choices: {number} = {}
     for _, stack in ipairs(battle:stacks(e.side)) do
         if stack.alive and stack.creature ~= C.creature.arrowTower then table.insert(choices, stack.id) end
     end
     if not mirror or #choices == 0 then return end
-    if G.roll(1, 100) <= mirror:effect(target:effectRank(spell.backlash)) then
+    if G.roll(1, 100) <= mirror:effect(target:effectRank(spell.magicMirror)) then
         r.mirror = choices[G.roll(1, #choices)]
     end
 end
@@ -115,9 +115,9 @@ end
 local charge = State.side("mana_arrow.charge")
 
 local function usualArrow(hero: W.Hero, power: number, rank: C.Mastery): number
-    local arrow = assert(W.game:spell(spell.magicBolt))
+    local arrow = assert(W.game:spell(spell.magicArrow))
     local usual = power * arrow.force + arrow:effect(rank)
-    if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicBolt then usual += usual // 2 end
+    if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicArrow then usual += usual // 2 end
     return usual
 end
 
@@ -128,18 +128,18 @@ local function manaArrow(e: E.Aiming, r: E.AimingResult)
     local side = battle.control
     charge:set(side, 0)
     local hero, player = battle:hero(side), battle:player(side)
-    if e.order ~= "spell" or r.spell ~= spell.magicBolt or not hero or not target or hero.mana <= 0
+    if e.order ~= "spell" or r.spell ~= spell.magicArrow or not hero or not target or hero.mana <= 0
         or W.game.network then return end
-    local rank = battle:mastery(side, spell.magicBolt, target)
+    local rank = battle:mastery(side, spell.magicArrow, target)
     if rank < 0 then return end
     local learned, power = 0, math.max(1, hero:primary(C.primary.power))
-    for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do learned = math.max(learned, hero:skill(id)) end
+    for id = C.skill.fireMagic, C.skill.earthMagic do learned = math.max(learned, hero:skill(id)) end
     local hit = G.measure("power", hero.mana, {rank = learned, level = power})
-    if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicBolt then hit += hit * hero.level // 20 end
+    if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicArrow then hit += hit * hero.level // 20 end
     hit = math.min(2147483647, hit)
     if hit <= usualArrow(hero, power, rank) then return end
     if battle:human(side) and (battle.quick or not player or not player:ask(
-        T.mana_arrow.spendReserve({damage = hit, mana = hero.mana}), {C.picture.spell, spell.magicBolt})) then return end
+        T.mana_arrow.spendReserve({damage = hit, mana = hero.mana}), {C.picture.spell, spell.magicArrow})) then return end
     charge:set(side, hit)
 end
 
@@ -149,13 +149,13 @@ local function charged(hero: W.Hero?): number
 end
 
 local function arrowPayment(e: E.SpellNumber, r: E.SpellNumberResult)
-    if assert(e.spell).id == spell.magicBolt and charged(e.hero) > 0 then r.value = assert(e.hero).mana end
+    if assert(e.spell).id == spell.magicArrow and charged(e.hero) > 0 then r.value = assert(e.hero).mana end
 end
 
 -- Sorcery and orbs strengthen the greater damage too. It counts a specialty
 -- already.
 local function arrowDamage(e: E.SpellNumber, r: E.SpellNumberResult)
-    local hit = if assert(e.spell).id == spell.magicBolt then charged(e.hero) else 0
+    local hit = if assert(e.spell).id == spell.magicArrow then charged(e.hero) else 0
     if hit == 0 then return end
     r.value = if e.what == "strength" then math.max(r.value, hit) else 0
 end
@@ -164,7 +164,7 @@ local function arrowStrikes(e: E.Damaging, _: E.DamagingResult)
     local side = e.battle.control
     if charge:get(side) == 0 then return end
     charge:set(side, 0)
-    for _ = 1, 2 do e.target:show(C.effect.disruptiveRayBurst) end
+    for _ = 1, 2 do e.target:show(C.effect.disruptingRayBurst) end
 end
 
 local function arrowSpent(e: E.SpellCast, _: E.SpellCastResult)

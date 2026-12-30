@@ -9,7 +9,7 @@
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
     "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "swapBounds": true, "skipTactics": true, "primaryTop": 249, "attackButton": true, "mapPictures": true, "mapHints": true, "resourceBar": true, "artifactPicker": true,
       "shortMessages": true, "engineRepairs": true, "armorFloor": 4, "buildingHints": true, "exchangeSets": true, "spaceConfirms": true},
-      "creatures": {"pitFoe": {"walksOverCorpse": true}, "archangel": {"walksOverCorpse": true}, "supremeArchangel": {"walksOverCorpse": true}}},
+      "creatures": {"pitLord": {"walksOverCorpse": true}, "archangel": {"walksOverCorpse": true}, "supremeArchangel": {"walksOverCorpse": true}}},
     "messages": {
       "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
       "visitedTent": "(Keymaster's Tent visited)",

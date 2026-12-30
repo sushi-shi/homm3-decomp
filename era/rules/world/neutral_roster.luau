@@ -128,9 +128,9 @@ local function start(_: E.MapRead, _: E.MapReadResult)
         local army = if hero then hero.army else nil
         if not hero or not army then continue end
         if id == C.hero.erdamon then
-            hero:setSkill(skill.battleTactics, 0)
+            hero:setSkill(skill.tactics, 0)
             hero:setSkill(skill.estates, 0)
-            hero:setSkill(skill.defense, C.mastery.advanced)
+            hero:setSkill(skill.armorer, C.mastery.advanced)
         end
         for _, troop in ipairs(army.troops) do
             for _, line in ipairs(Settlements.lines) do

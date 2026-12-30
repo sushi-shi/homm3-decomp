@@ -66,7 +66,7 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     absorb:set(stack, n.absorb)
     counters:set(stack, n.counters)
     second:set(stack, n.additional + 1)
-    local kept: C.Saved = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else 0
+    local kept: C.Saved = if n.ward == "mirror" then spell.magicMirror elseif n.ward == "fireShield" then spell.fireShield else 0
     ward:set(stack, kept)
     if kept > 0 then stack:affect(kept, 1000, C.mastery.expert) end
 end

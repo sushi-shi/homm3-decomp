@@ -13,7 +13,7 @@ local gold, mithril = C.resource.gold, C.resource.mithril
 local creature, picture, trait = C.creature, C.picture, C.trait
 local largest = 2147483647
 local deathRipple, aging = C.spell.deathRipple, C.spell.age
-local fireShield, counterstrike = C.spell.fireShield, C.spell.counterstroke
+local fireShield, counterstrike = C.spell.fireShield, C.spell.counterstrike
 
 -- A court begins with a strength of 1 to 4 and grows every week. After its
 -- defeat the chamber is empty for some days.
@@ -137,7 +137,7 @@ local function assemble(e: E.BattleSetup, _: E.BattleSetupResult)
         lich:mark(trait.freeAttack, true)
     end
     if strength >= 6 then lich:mark(trait.immuneToFireSpells, true) end
-    for _, hex in ipairs({41, 47, 143, 149}) do post(battle, creature.blackLord, strength + 1, hex) end
+    for _, hex in ipairs({41, 47, 143, 149}) do post(battle, creature.dreadKnight, strength + 1, hex) end
     for _, hex in ipairs({6, 8, 10, 176, 178, 180}) do post(battle, creature.wraith, 2 * strength + 1, hex) end
     post(battle, creature.lich, 10 * strength, 94)
 end
@@ -163,7 +163,7 @@ local function reinforce(e: E.RoundStarted, _: E.RoundStartedResult)
     end
 end
 
-local curses = {C.spell.misfortune, C.spell.disruptiveRay, C.spell.weakness, C.spell.sorrow}
+local curses = {C.spell.misfortune, C.spell.disruptingRay, C.spell.weakness, C.spell.sorrow}
 local function curse(e: E.Ordered, _: E.OrderedResult)
     local battle, actor, strength = e.battle, e.stack, trial:get()
     local lord = ruler(battle)

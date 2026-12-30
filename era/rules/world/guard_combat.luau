@@ -21,7 +21,7 @@ end
 -- The spell of a captain and the talents that it gets one after the other, by
 -- its class.
 local spells = {
-    S.cure, S.shield, S.precision, S.fireShield, S.tailWind, S.bloodLust, S.toughSkin, S.tailWind, S.counterstroke}
+    S.cure, S.shield, S.precision, S.fireShield, S.haste, S.bloodlust, S.stoneSkin, S.haste, S.counterstrike}
 local talent = Commanders.talent
 local powers: {{Commanders.Talent}} = {
     {talent.charge, talent.maximum, talent.pierce, talent.block, talent.twice, talent.shooting},
@@ -115,7 +115,7 @@ local airShield = {
     U.skeleton, U.skeletonWarrior, U.wight, U.wraith, U.ghost, U.boneDragon,
     U.ghostDragon, U.airElemental, U.stormElemental,
 }
-local antiMagic = {U.genie, U.caliph, U.efreet, U.efreetSultan, U.ogreMage, U.santaGremlin}
+local antiMagic = {U.genie, U.masterGenie, U.efreeti, U.efreetSultan, U.ogreMage, U.santaGremlin}
 local fireShield = {U.fireElemental, U.firebird}
 local strongFireShield = {U.energyElemental, U.phoenix}
 local function enchant(stack: W.Stack, creature: W.Creature)
@@ -153,8 +153,8 @@ local function harden(stack: W.Stack)
 end
 
 local supportSpells: {C.Spell} = {
-    S.backlash, S.bless, S.bloodLust, S.precision, S.toughSkin, S.prayer, S.mirth, S.fortune, S.tailWind, S.slayer,
-    S.frenzy, S.counterstroke}
+    S.magicMirror, S.bless, S.bloodlust, S.precision, S.stoneSkin, S.prayer, S.mirth, S.fortune, S.haste, S.slayer,
+    S.frenzy, S.counterstrike}
 -- The shields, the four protections and Anti-Magic.
 local function shielding(id: C.Spell): boolean
     return id >= S.shield and id <= S.antiMagic
@@ -207,16 +207,16 @@ local function buffs(e: E.RoundStarted, _: E.RoundStartedResult)
     if #stacks == 0 then return end
     local deck = {
         S.shield, S.airShield, S.fireShield, S.protectionFromAir, S.protectionFromFire, S.protectionFromWater,
-        S.protectionFromEarth, S.backlash, S.bless, S.bloodLust, S.toughSkin, S.prayer, S.mirth, S.fortune, S.tailWind,
-        S.slayer, S.counterstroke}
+        S.protectionFromEarth, S.magicMirror, S.bless, S.bloodlust, S.stoneSkin, S.prayer, S.mirth, S.fortune, S.haste,
+        S.slayer, S.counterstrike}
     for i = 1, if G.enabled("veteran_guards") then 4 else 2 do
         local pos = 1 + G.roll(i - 1, #deck - 1)
         deck[i], deck[pos] = deck[pos], deck[i]
         for _, stack in ipairs(stacks) do
             local spell = deck[i]
-            if spell == S.bloodLust and stack:is(trait.shootingArmy) then spell = S.precision end
+            if spell == S.bloodlust and stack:is(trait.shootingArmy) then spell = S.precision end
             if stack:is(trait.undead) then
-                if spell == S.bless then spell = S.toughSkin end
+                if spell == S.bless then spell = S.stoneSkin end
                 if spell == S.prayer then spell = S.fortune end
                 if spell == S.mirth then spell = S.shield end
             end

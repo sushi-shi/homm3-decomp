@@ -22,7 +22,7 @@ local function armor(e: E.StackNumber, r: E.StackNumberResult)
         return
     end
     local f, full = Ranks.of(attacker), e.base
-    if attacker.creature == unit.youngBehemoth then
+    if attacker.creature == unit.behemoth then
         full = Lines.truncate(full + e.stack.defense * 0.4)
     elseif attacker.creature == unit.ancientBehemoth then
         full = Lines.truncate(full + e.stack.defense * 0.8)
@@ -44,8 +44,8 @@ local function rivals(attacker: C.Creature, enemy: C.Creature): boolean
     if angels(attacker) then return devils(enemy) end
     if devils(attacker) then return angels(enemy) end
     if attacker == unit.blackDragon or attacker == unit.darknessDragon then
-        return enemy == unit.greaterTitan or enemy == unit.lordOfThunder
-    elseif attacker == unit.greaterTitan or attacker == unit.lordOfThunder then
+        return enemy == unit.titan or enemy == unit.lordOfThunder
+    elseif attacker == unit.titan or attacker == unit.lordOfThunder then
         return enemy == unit.blackDragon or enemy == unit.darknessDragon
     end
     return false
@@ -97,23 +97,23 @@ end
 -- give maximum spell levels, separately for hostile and all casters.
 local schools: {[string]: C.School} = {a = C.school.air, f = C.school.fire, w = C.school.water, e = C.school.earth}
 local wards: {[string]: {C.Spell}} = {
-    C = {spell.iceRay, spell.frostRing},
+    C = {spell.iceBolt, spell.frostRing},
     L = {spell.lightningBolt, spell.chainLightning, spell.titansLightningBolt},
-    R = {spell.firestorm},
+    R = {spell.armageddon},
     M = {spell.meteorShower},
-    I = {spell.decay},
+    I = {spell.implosion},
     B = {spell.blind},
     K = {spell.berserk},
     H = {spell.hypnotize},
-    S = {spell.muckAndMire},
-    O = {spell.fireWall, spell.spontaneousCombustion, spell.landMine, spell.firestorm, spell.fireShield, spell.fireblast},
+    S = {spell.slow},
+    O = {spell.fireWall, spell.fireball, spell.landMine, spell.armageddon, spell.fireShield, spell.inferno},
     m = {spell.blind, spell.berserk, spell.sorrow, spell.hypnotize, spell.forgetfulness},
 }
 
 -- What the ward against direct damage holds off: every spell that strikes, but
 -- not Death Ripple and Destroy Undead, which spare some kinds of troops.
 local function directDamage(id: C.Spell): boolean
-    return C.spells.strike(id) and id ~= spell.deathRipple and id ~= spell.sacredBreath
+    return C.spells.strike(id) and id ~= spell.deathRipple and id ~= spell.destroyUndead
 end
 
 local function protected(code: number, id: C.Spell, friendly: boolean): boolean

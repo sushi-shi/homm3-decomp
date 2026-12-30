@@ -71,10 +71,10 @@ end
 
 local function masteryHint(id: C.Spell, grade: C.Mastery): string
     if grade < C.mastery.master then return "" end
-    if id == spell.magicBolt then return " " .. words.arrowPractice() end
-    if id == spell.iceRay or id == spell.frostRing then return " " .. words.slowTarget({speed = grade - 3}) end
-    if id == spell.decay or id == spell.meteorShower then return " " .. words.breakArmor({defense = 2 * (grade - 3)}) end
-    if id == spell.spontaneousCombustion or id == spell.fireblast then return " " .. words.igniteTarget() end
+    if id == spell.magicArrow then return " " .. words.arrowPractice() end
+    if id == spell.iceBolt or id == spell.frostRing then return " " .. words.slowTarget({speed = grade - 3}) end
+    if id == spell.implosion or id == spell.meteorShower then return " " .. words.breakArmor({defense = 2 * (grade - 3)}) end
+    if id == spell.fireball or id == spell.inferno then return " " .. words.igniteTarget() end
     if C.spells.lightning(id) then
         return " " .. words.shockTarget()
     end
@@ -125,8 +125,8 @@ local function explain(hero: W.Hero, id: C.Spell): string?
         line = if grade == C.mastery.grandmaster and not plain then words.summonUpgraded(health) else words.summon(health)
     elseif restores(id) then
         line = words.restore({health = restoration(h, id, effect, grade, upgrade)})
-    elseif Power.reduction(id) or Power.points(id) or id == spell.backlash or id == spell.frenzy
-        or id == spell.counterstroke then
+    elseif Power.reduction(id) or Power.points(id) or id == spell.magicMirror or id == spell.frenzy
+        or id == spell.counterstrike then
         local power = strength()
         local value = effect + Power.statBonus(h, id, power) + Magic.specialtyEffect(h, id) + Power.lessonEffect(id) * upgrade
         line = if Power.reduction(id) then words.reduction({strength = power, reduction = 100 - value})

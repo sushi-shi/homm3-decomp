@@ -11,18 +11,18 @@ local a, m, spell = C.item, C.creature, Inventory.spell
 local keepSkeletons = bit32.lshift(1, Inventory.gift.skeletonWarriors)
 local promotions = {
     { relic = a.deadMansBoots, unit = m.skeleton, upgrade = m.skeletonWarrior, undead = true },
-    { relic = a.vampiresCowl, unit = m.vampire, upgrade = m.nosferatu, undead = true },
-    { relic = a.amuletOfTheUndertaker, unit = m.zombie, upgrade = m.zombieLord, undead = true },
-    { relic = a.centaursAxe, unit = m.centaur, upgrade = m.eliteCentaur, undead = false },
+    { relic = a.vampiresCowl, unit = m.vampire, upgrade = m.vampireLord, undead = true },
+    { relic = a.amuletOfTheUndertaker, unit = m.walkingDead, upgrade = m.zombie, undead = true },
+    { relic = a.centaursAxe, unit = m.centaur, upgrade = m.centaurCaptain, undead = false },
     { relic = a.shieldOfTheDwarvenLords, unit = m.dwarf, upgrade = m.battleDwarf, undead = false },
-    { relic = a.breastplateOfPetrifiedWood, unit = m.treefolk, upgrade = m.briarTreefolk, undead = false },
+    { relic = a.breastplateOfPetrifiedWood, unit = m.dendroidGuard, upgrade = m.dendroidSoldier, undead = false },
     { relic = a.helmOfTheAlabasterUnicorn, unit = m.unicorn, upgrade = m.warUnicorn, undead = false },
 }
 local protections = {
-    { relic = a.pendantOfDispassion, spell = spell.bloodLust },
+    { relic = a.pendantOfDispassion, spell = spell.bloodlust },
     { relic = a.pendantOfSecondSight, spell = spell.airShield },
     { relic = a.pendantOfHoliness, spell = spell.bless },
-    { relic = a.pendantOfFreeWill, spell = spell.toughSkin },
+    { relic = a.pendantOfFreeWill, spell = spell.stoneSkin },
     { relic = a.pendantOfTotalRecall, spell = spell.precision },
     { relic = a.orbOfTheFirmament, spell = spell.protectionFromAir },
     { relic = a.orbOfSilt, spell = spell.protectionFromEarth },

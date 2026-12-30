@@ -156,7 +156,7 @@ local function offer(kind: W.Creature, step: Steps, option: Option): string?
         return if kind.id ~= creature.ghost then words.growth({bonus = step.growth}) else nil
     elseif option == "shots" then
         local shoots = (Ranks.lasting() and Lines.has(Lines.of(kind.id), "f", string.byte("S")))
-            or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.eliteCentaur)
+            or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.centaurCaptain)
         return if kind.shots < 24 and shoots then words.ammunition() else nil
     elseif not G.enabled("mithril") then return nil
     elseif option == "charges" then return if step.bars ~= 0 then words.charge() else nil end

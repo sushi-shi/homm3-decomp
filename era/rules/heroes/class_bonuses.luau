@@ -118,7 +118,7 @@ local function gearReport(e: View, efficiency: number): string
     local text, h = T.advanced_classes.bonuses, e.leader
     local hp = M.healing(h, e.plan, if e.commanded then e.officer else nil)
     local result = text.healing({low = hp // 2, high = hp, remaining = Careers.one("tentCapacity"):get(e.hero)})
-    if h.worn[C.item.ballista] and h.career.skills[C.skill.battlefieldBallistics] > 0 then
+    if h.worn[C.item.ballista] and h.career.skills[C.skill.artillery] > 0 then
         local shot = Magic.volley(h, efficiency, e.hero.specialty, e.hero.specialtySubject)
         result ..= "\n" .. text.ballista({low = shot.low, high = shot.high})
     end

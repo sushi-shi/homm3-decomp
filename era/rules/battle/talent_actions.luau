@@ -77,7 +77,7 @@ local innate: {[C.Creature]: C.Spell} = {
     [unit.earthMessenger] = spell.protectionFromEarth,
     [unit.airMessenger] = spell.protectionFromAir,
     [unit.waterMessenger] = spell.protectionFromWater,
-    [unit.warZealot] = spell.backlash,
+    [unit.warZealot] = spell.magicMirror,
     [unit.sylvanCentaur] = spell.mirth,
 }
 
@@ -96,7 +96,7 @@ end
 -- The detail of a line is any number that the sheet has. Not each of them is a
 -- spell or a creature.
 local function isSpell(detail: number): boolean
-    return detail <= spell.acidBreathDefense
+    return detail <= spell.acidBreath
 end
 local function isCreature(detail: number): boolean
     return detail <= unit.dracolich
@@ -193,7 +193,7 @@ local crowd = State.stack("henchmen.guards")
 
 local function escort(battle: W.Battle, stack: W.Stack)
     local f, hero = Ranks.of(stack), stack.owner
-    local id, count = unit.apprenticeGremlin, N.single(stack.initial)
+    local id, count = unit.gremlin, N.single(stack.initial)
     if hero then
         id = C.creatures.native(Origins.home(hero), 0)
         if id == unit.centaur then
@@ -275,15 +275,15 @@ end
 -- Ordered pairs of spell and weight. A target's immunities can change
 -- the sum, so each row is sampled only after filtering for this strike.
 local sorcery: {{{C.Amount}}} = {
-    {{spell.weakness,25},{spell.disruptiveRay,25},{spell.misfortune,25},{spell.disease,25}},
-    {{spell.muckAndMire,20},{spell.curse,20},{spell.dispelHelpful,20},{spell.misfortune,10},
-        {spell.disruptiveRay,10},{spell.disease,10},{spell.weakness,10}},
-    {{spell.poison,15},{spell.sorrow,15},{spell.acidBreathDefense,15},{spell.forgetfulness,15},
-        {spell.muckAndMire,8},{spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},
-        {spell.disruptiveRay,8},{spell.disease,8},{spell.weakness,8}},
+    {{spell.weakness,25},{spell.disruptingRay,25},{spell.misfortune,25},{spell.disease,25}},
+    {{spell.slow,20},{spell.curse,20},{spell.dispelHelpful,20},{spell.misfortune,10},
+        {spell.disruptingRay,10},{spell.disease,10},{spell.weakness,10}},
+    {{spell.poison,15},{spell.sorrow,15},{spell.acidBreath,15},{spell.forgetfulness,15},
+        {spell.slow,8},{spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},
+        {spell.disruptingRay,8},{spell.disease,8},{spell.weakness,8}},
     {{spell.hypnotize,4},{spell.blind,4},{spell.berserk,4},{spell.age,4},{spell.poison,11},
-        {spell.sorrow,11},{spell.acidBreathDefense,11},{spell.forgetfulness,11},{spell.muckAndMire,8},
-        {spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},{spell.disruptiveRay,8},
+        {spell.sorrow,11},{spell.acidBreath,11},{spell.forgetfulness,11},{spell.slow,8},
+        {spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},{spell.disruptingRay,8},
         {spell.disease,8},{spell.weakness,8}},
 }
 

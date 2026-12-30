@@ -13,7 +13,7 @@ local Origins = require("../api/origins")
 local game = W.game
 local heroCost, packRoom, rosterRoom = 2500, 64, 20
 local tavern = C.building.tavern
-local spellBook, catapult = C.item.spellbook, C.item.catapult
+local spellBook, catapult = C.item.spellBook, C.item.catapult
 
 -- A hero with a poor specialty gives way to the best one of the faction that
 -- is still free.

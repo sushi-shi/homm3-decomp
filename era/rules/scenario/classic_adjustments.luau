@@ -36,7 +36,7 @@ end
 
 -- The band beside a treasure that has to be beaten first.
 local treasures: {[C.Object]: boolean} = {
-    [C.object.artifact] = true, [C.object.blackBox] = true, [C.object.scholar] = true, [C.object.spellScroll] = true,
+    [C.object.artifact] = true, [C.object.pandorasBox] = true, [C.object.scholar] = true, [C.object.spellScroll] = true,
 }
 local around = {{-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}, {-1, -1}, {0, -1}, {1, -1}}
 local function guardian(object: W.Object): W.Object?
@@ -125,7 +125,7 @@ end
 
 local function tactics(e: E.Aiming, r: E.AimingResult)
     local battle, target = e.battle, e.target
-    if not target or battle:human(battle.control) or (r.spell ~= C.spell.spontaneousCombustion and r.spell ~= C.spell.fireblast
+    if not target or battle:human(battle.control) or (r.spell ~= C.spell.fireball and r.spell ~= C.spell.inferno
         and r.spell ~= C.spell.meteorShower) then return end
     local rank = battle:mastery(battle.control, C.spell.berserk, target)
     if rank < 0 then return end

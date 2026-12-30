@@ -25,7 +25,7 @@ type Kind = "artifact" | "scroll" | "box"
 -- The artifact or the spell of the scroll, none for a box.
 type Find = {place: W.Object, kind: Kind, id: C.Id}
 local objects: {[Kind]: C.Object} = {
-    artifact = C.object.artifact, scroll = C.object.spellScroll, box = C.object.blackBox
+    artifact = C.object.artifact, scroll = C.object.spellScroll, box = C.object.pandorasBox
 }
 
 -- What lies in the open, level by level. The wanted id limits the search.

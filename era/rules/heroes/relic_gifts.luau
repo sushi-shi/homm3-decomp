@@ -13,10 +13,10 @@ local maxRecruits = 32767 -- The army join decision receives a signed short.
 type Company = { relic: C.Item, unit: C.Creature, count: number, mask: number } -- its bit of `Inventory.gift`
 local companies: {Company} = {
     { relic = a.birdOfPerception, unit = m.royalGriffin, count = 6, mask = bit32.lshift(1, gift.royalGriffins) },
-    { relic = a.sphereOfPermanence, unit = m.bronzeGorgon, count = 1, mask = bit32.lshift(1, gift.bronzeGorgons) },
+    { relic = a.sphereOfPermanence, unit = m.mightyGorgon, count = 1, mask = bit32.lshift(1, gift.mightyGorgons) },
     { relic = a.orbOfVulnerability, unit = m.archMage, count = 1, mask = bit32.lshift(1, gift.archMages) },
     { relic = a.pendantOfLife, unit = m.sprite, count = 24, mask = bit32.lshift(1, gift.sprites) },
-    { relic = a.pendantOfDeath, unit = m.zombieLord, count = 12, mask = bit32.lshift(1, gift.zombieLords) },
+    { relic = a.pendantOfDeath, unit = m.zombie, count = 12, mask = bit32.lshift(1, gift.zombies) },
 }
 
 local function recruitment(e: E.Clicked, r: E.ClickedResult)
@@ -29,10 +29,10 @@ local function recruitment(e: E.Clicked, r: E.ClickedResult)
 end
 
 local function companySize(company: Company, wisdom: C.Mastery, defense: number): number
-    if company.unit ~= m.archMage and company.unit ~= m.bronzeGorgon then return company.count end
+    if company.unit ~= m.archMage and company.unit ~= m.mightyGorgon then return company.count end
     return G.measure("growth", company.count, {
         rank = if company.unit == m.archMage then wisdom else 0,
-        level = if company.unit == m.bronzeGorgon and defense > 0 and defense <= 249 then defense else 0,
+        level = if company.unit == m.mightyGorgon and defense > 0 and defense <= 249 then defense else 0,
         high = maxRecruits, creature = company.unit, quantity = company.count,
     })
 end
@@ -94,10 +94,10 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
         local unit = if count == 1 then G.name("unit", company.unit) else G.name("units", company.unit)
         local args = { count = count, unit = unit }
         append(company.relic, if company.unit == m.archMage then text.wisdomRecruits(args)
-            elseif company.unit == m.bronzeGorgon then text.defenseRecruits(args)
+            elseif company.unit == m.mightyGorgon then text.defenseRecruits(args)
             else text.weeklyRecruits(args))
     end
-    for id = a.spellbook, a.dragonheart do
+    for id = a.spellBook, a.dragonheart do
         local effect = effects[id]
         if effect then append(id, effect()) end
     end

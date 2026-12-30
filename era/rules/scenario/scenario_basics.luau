@@ -10,7 +10,7 @@ local Labor = require("../economy/town_labor")
 type Portrait = {hero: C.Hero, art: string, maps: number}
 local chronicles: {[string]: Portrait} = {
     ["hc1 - warlords of the wasteland"] = {hero = C.hero.cragHack, art = "W", maps = 8},
-    ["hc2 - conquest of the underworld"] = {hero = C.hero.sirChristian, art = "U", maps = 8},
+    ["hc2 - conquest of the underworld"] = {hero = C.hero.christian, art = "U", maps = 8},
     ["hc3 - masters of the elements"] = {hero = C.hero.dracon, art = "E", maps = 8},
     ["hc4 - clash of the dragons"] = {hero = C.hero.gelu, art = "C", maps = 8},
     ["hc5 - the world tree"] = {hero = C.hero.cragHack, art = "W", maps = 5},

@@ -54,7 +54,7 @@ local function statPicture(stat: C.Primary): C.Picture
 end
 -- The picture of a building of a faction. The number beside it is the building.
 local function buildingPicture(faction: C.Faction): C.Picture
-    return C.picture.buildingTt0 + faction
+    return C.picture.castleBuilding + faction
 end
 
 -- Several yes or no in one number, one bit for each thing that they are

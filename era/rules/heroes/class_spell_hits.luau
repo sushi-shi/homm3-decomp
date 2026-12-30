@@ -31,7 +31,7 @@ local golemRates: {[C.Creature]: number} = {
 
 local function commanderDamage(h: Records.Adventurer, o: Records.Officer, mana: number, multiplier: number,
     id: C.Spell, unit: C.Creature, guard: Records.Adventurer?, live: boolean)
-    local place = id - spell.magicBolt + 1
+    local place = id - spell.magicArrow + 1
     local factor = factors[place] or 0
     local cost = o.magic + (surcharge[place] or 0)
     local damage = forces[o.magic + 1] + o.level * (1 + Magic.thresholds(o.level, {21, 31, 41, 46, 51}))
@@ -41,7 +41,7 @@ local function commanderDamage(h: Records.Adventurer, o: Records.Officer, mana: 
     if mana < cost then damage = damage // 2 end
     damage = percent(damage, golemRates[unit] or 100)
     if guard then
-        local resistance = A.rankValue(skill.magicResistance, guard.career.skills[skill.magicResistance])
+        local resistance = A.rankValue(skill.resistance, guard.career.skills[skill.resistance])
         damage = Reaction.protected(percent(damage, 100 - resistance), guard)
         if live then
             if guard.worn[C.item.garnitureOfInterference] then resistance += 10 end
@@ -68,20 +68,20 @@ local function weekDamage(damage: number, week: C.MagicWeek, own: Head, id: C.Sp
     if week == weeks.power then damage = percent(damage, 120) end
     if week == weeks.schools then
         local rate = 100
-        for id = skill.schoolOfFireMagic, skill.schoolOfEarthMagic do
+        for id = skill.fireMagic, skill.earthMagic do
             if skills[id] > 0 then rate += 5 end
         end
         damage = percent(damage, rate)
     end
     if week == weeks.level then damage = percent(damage, 100 + own.leader.level) end
-    if id == spell.magicBolt then
+    if id == spell.magicArrow then
         local multiplier = if week == weeks.doubleArrow then 2 elseif week == weeks.tripleArrow then 3
             elseif week == weeks.quintupleArrow then 5 else 1
         damage = A.amount(damage * multiplier)
     end
-    if week == weeks.implosion and id == spell.decay then damage = percent(damage, 130) end
-    if (week == weeks.lightning and id == spell.lightningBolt) or (week == weeks.iceBolt and id == spell.iceRay)
-        or (week == weeks.fireball and id == spell.spontaneousCombustion) then
+    if week == weeks.implosion and id == spell.implosion then damage = percent(damage, 130) end
+    if (week == weeks.lightning and id == spell.lightningBolt) or (week == weeks.iceBolt and id == spell.iceBolt)
+        or (week == weeks.fireball and id == spell.fireball) then
         damage = percent(damage, if live then G.roll(120, 200) else 160)
     end
     return damage
@@ -100,15 +100,15 @@ local function trapDamage(battle: W.Battle, d: W.Stack, id: C.Spell, damage: num
         if kept.mines:on(C.side.attacker) and G.roll(0, 7) == 0 then
             kept.mines:set(C.side.attacker, kept.mines:get(C.side.attacker) - 1)
             damage = A.amount(damage + percent(A.amount(a.count * a.health), foe.power // 2 + 10) + 1500)
-            Field.cue(battle, d, {text = words.secondMine(), sound = "ExplosionMine.wav", effect = C.effect.fireblast})
+            Field.cue(battle, d, {text = words.secondMine(), sound = "ExplosionMine.wav", effect = C.effect.inferno})
         end
     elseif id == spell.fireWall and damage > 0 and a == d then
         local wall = d:effect(spell.fireWall)
         if wall > 0 and damage > 10 then
             d:affect(spell.fireWall, 15, C.mastery.expert)
             damage = A.amount(damage * (if wall > 5 then 4 else 2))
-            Field.cue(battle, d, if wall > 5 then {sound = "FIREBALL.wav", effect = C.effect.fireblast}
-                else {sound = "ExplosionMine.wav", effect = C.effect.spontaneousCombustion})
+            Field.cue(battle, d, if wall > 5 then {sound = "FIREBALL.wav", effect = C.effect.inferno}
+                else {sound = "ExplosionMine.wav", effect = C.effect.fireball})
         elseif wall == 0 then
             d:affect(spell.fireWall, 5, C.mastery.expert)
         end
@@ -119,21 +119,21 @@ end
 -- What a Master or Grandmaster of a school leaves in a stack that was hit.
 local function masteryEffects(battle: W.Battle, own: Head, d: W.Stack, id: C.Spell, damage: number)
     local skills = own.leader.career.skills
-    local fire, air, water, earth = skills[skill.schoolOfFireMagic], skills[skill.schoolOfAirMagic], skills[skill.schoolOfWaterMagic], skills[skill.schoolOfEarthMagic]
-    if id == spell.magicBolt and math.max(fire, air, water, earth) >= C.mastery.master then
+    local fire, air, water, earth = skills[skill.fireMagic], skills[skill.airMagic], skills[skill.waterMagic], skills[skill.earthMagic]
+    if id == spell.magicArrow and math.max(fire, air, water, earth) >= C.mastery.master then
         kept.arrow:set(own.side, Field.goal:get(battle))
     end
     if not own.leader.human or battle.automatic then return end
-    if id == spell.spontaneousCombustion or id == spell.fireblast then
+    if id == spell.fireball or id == spell.inferno then
         Field.fire:set(battle, damage // (if fire == C.mastery.grandmaster then 2 else 3))
     end
-    if (id == spell.iceRay or id == spell.frostRing) and water >= C.mastery.master then
+    if (id == spell.iceBolt or id == spell.frostRing) and water >= C.mastery.master then
         d.speed -= math.clamp(d.speed - 3, 0, if water == C.mastery.grandmaster then 2 else 1)
         ui:log(words.iceSlows())
-    elseif (id == spell.decay or id == spell.meteorShower) and earth >= C.mastery.master then
+    elseif (id == spell.implosion or id == spell.meteorShower) and earth >= C.mastery.master then
         d.defense -= math.clamp(d.defense, 0, if earth == C.mastery.grandmaster then 4 else 2)
         ui:log(words.earthBreaksArmor())
-    elseif (id == spell.spontaneousCombustion or id == spell.fireblast) and fire >= C.mastery.master then
+    elseif (id == spell.fireball or id == spell.inferno) and fire >= C.mastery.master then
         Reaction.ignite(battle, d, 0)
         ui:log(words.targetBurns())
     elseif C.spells.lightning(id) and air >= C.mastery.master then
@@ -145,7 +145,7 @@ end
 -- A hit of these can teach the hero, see `improve` of class_casting: the traps,
 -- the Fire Wall and all that strikes, not Titan's Lightning Bolt.
 local function teaches(id: C.Spell): boolean
-    return id <= spell.firestorm
+    return id <= spell.armageddon
 end
 
 -- The preview has no real order. Only a live hit rolls for critical damage,
@@ -171,7 +171,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         end
         if own and kept.boosted:on(side) then amount = percent(amount, 125) end
         if foe and not officer then
-            amount -= percent(amount, A.rankValue(skill.magicResistance, foe.leader.career.skills[skill.magicResistance]))
+            amount -= percent(amount, A.rankValue(skill.resistance, foe.leader.career.skills[skill.resistance]))
         end
         if foe and foe.leader.career.path == A.path.mage and amount > 1 then amount = percent(amount, 80) end
     end
@@ -186,8 +186,8 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         if live and C.creatures.commanderFaction(a.creature) == Records.passive.gold and gold < 1000000
             and aim and aim.alive then
             local owner = if aim.side == side then own else foe
-            local arrow = Magic.share(own.leader, spell.magicBolt, power, upgrade(spell.magicBolt))
-            local shot = commanderDamage(own.leader, o, own.hero.mana, arrow, spell.magicBolt, aim.creature,
+            local arrow = Magic.share(own.leader, spell.magicArrow, power, upgrade(spell.magicArrow))
+            local shot = commanderDamage(own.leader, o, own.hero.mana, arrow, spell.magicArrow, aim.creature,
                 if owner then owner.leader else nil, true)
             local gain = math.min(1000000 - gold, percent(
                 math.min(aim.life, shot.damage), o.traits[Records.trait.passive]))
@@ -228,13 +228,13 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         end
     end
     if officer and home then
-        amount = percent(e.base, 100 - A.officerProtection(Field.chief(battle, home), home.leader.career.skills[skill.magicResistance]))
+        amount = percent(e.base, 100 - A.officerProtection(Field.chief(battle, home), home.leader.career.skills[skill.resistance]))
         reduced = false
     end
     if not reduced and home and Magic.hurts(id) then
         amount = Reaction.protected(amount, home.leader)
     end
-    if live and foe and foe.leader.career.skills[skill.schoolOfFireMagic] >= C.mastery.master and not battle.quick
+    if live and foe and foe.leader.career.skills[skill.fireMagic] >= C.mastery.master and not battle.quick
         and (order == "move" or order == "attack") then
         amount = trapDamage(battle, d, id, amount, foe)
     end
@@ -278,7 +278,7 @@ local function resistance(e: E.StackNumber, r: E.StackNumberResult)
             if worn[id] then chance += 5 end
         end
         if worn[C.item.stoicWatchman] then chance += 10 end
-        if career.skills[skill.schoolOfWaterMagic] >= C.mastery.master then
+        if career.skills[skill.waterMagic] >= C.mastery.master then
             -- Every living stack on this side can sustain the Anti-Magic bonus.
             for _, stack in ipairs(battle:stacks(d.side)) do
                 if stack.alive and stack:effect(spell.antiMagic) > 0 then

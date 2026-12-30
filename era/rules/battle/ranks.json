@@ -16,7 +16,7 @@
     "shared": ["stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training"],
     "definitions": {
       "artifacts": {"allow": ["warlordsBanner"]},
-      "creatures": {"centaur": {"shooter": true, "shots": 0}, "eliteCentaur": {"shots": 12}}
+      "creatures": {"centaur": {"shooter": true, "shots": 0}, "centaurCaptain": {"shots": 12}}
     },
     "events": {
       "TurnStarted": {"rule": "troop_training.daily", "priority": 3300},

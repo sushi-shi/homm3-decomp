@@ -160,7 +160,7 @@ end
 -- The Grail goes into the hero's backpack.
 local function dismantle(hero: W.Hero, player: W.Player, extra: number): "carried" | "left" | "stopped"
     local price = common(term.grail, 1)
-    if not ui:ask(text(line.recoverGrail), {resource.gold, price, picture.artifact, C.item.holyGrail}) then
+    if not ui:ask(text(line.recoverGrail), {resource.gold, price, picture.artifact, C.item.grail}) then
         return "left"
     end
     if hero.packRoom == 0 then
@@ -168,7 +168,7 @@ local function dismantle(hero: W.Hero, player: W.Player, extra: number): "carrie
         return "stopped"
     end
     if not paid(player, price + extra) then return "stopped" end
-    return if hero:stow(C.item.holyGrail) then "carried" else "stopped"
+    return if hero:stow(C.item.grail) then "carried" else "stopped"
 end
 
 -- Any kind of town for Jeddite.
@@ -224,7 +224,7 @@ local heir = table.freeze({town = 1, hero = 2})
 -- Another faction may move into the ruin with its hero. The choice is only a
 -- proposal until the visitor qualifies and pays.
 local function newFaction(town: W.Town, hero: W.Hero): C.Faction?
-    if hero.specialty == C.specialty.woG and hero.specialtySubject == C.subject.towns then return anyFaction() end
+    if hero.specialty == C.specialty.wog and hero.specialtySubject == C.subject.towns then return anyFaction() end
     local own: C.Faction = Origins.home(hero)
     if own == town.faction then return own end
     local answer: Heir? = ui:choose(text(line.chooseFaction), {
@@ -368,7 +368,7 @@ local function demolish(e: E.Clicked, r: E.ClickedResult)
     local hero = assert(town.visitor)
     local step = common(term.cost, before + 1)
     local price = step + demand(faction, id, column.cost)
-    local grail = if id == building.holyGrail then dismantle(hero, player, step) else "left"
+    local grail = if id == building.grail then dismantle(hero, player, step) else "left"
     if grail == "stopped" then return end
     if grail == "carried" then price = 0 end
     -- Original bug: the people ask the hero to pull down the haunted house, and

@@ -165,11 +165,11 @@ local function spirit(hero: W.Hero, owner: W.Player, s: Site): Deal?
 end
 
 local undead = {
-    {unit.zombie, unit.zombieLord, unit.mummy},
+    {unit.walkingDead, unit.zombie, unit.mummy},
     {unit.wight, unit.wraith, unit.ghost},
-    {unit.vampire, unit.nosferatu, unit.nosferatu},
+    {unit.vampire, unit.vampireLord, unit.vampireLord},
     {unit.lich, unit.powerLich, unit.powerLich},
-    {unit.blackKnight, unit.blackLord, unit.nightmare},
+    {unit.blackKnight, unit.dreadKnight, unit.nightmare},
     {unit.boneDragon, unit.ghostDragon, unit.ghostDragon},
     {unit.bloodDragon, unit.bloodDragon, unit.dracolich},
 }

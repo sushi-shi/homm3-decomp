@@ -44,7 +44,7 @@ end
 local booty = {
     I.speculum, I.spyglass, I.cloverOfFortune, I.cardsOfProphecy, I.ladybirdOfLuck, I.badgeOfCourage,
     I.crestOfValor, I.glyphOfGallantry, I.stoicWatchman, I.birdOfPerception, I.emblemOfCognizance,
-    I.inexhaustableCartOfOre, I.inexhaustableCartOfLumber, I.everpouringVialOfMercury, I.orbOfSilt,
+    I.inexhaustibleCartOfOre, I.inexhaustibleCartOfLumber, I.everpouringVialOfMercury, I.orbOfSilt,
     I.orbOfDrivingRain, I.orbOfTempestuousFire, I.orbOfTheFirmament, I.sphereOfPermanence, I.orbOfVulnerability,
     I.endlessPurseOfGold, I.endlessBagOfGold, I.endlessSackOfGold, I.shacklesOfWar, I.orbOfInhibition,
     I.goldenBow, I.tomeOfFireMagic, I.tomeOfWaterMagic, I.tomeOfEarthMagic, I.tomeOfAirMagic,

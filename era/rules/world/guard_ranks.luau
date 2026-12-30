@@ -37,10 +37,10 @@ end
 -- What a guard can draw. The numbers are saved with a battle.
 type Talent = number
 local talent = table.freeze({
-    twoAttacks = 1, partialBlock = 2, partialBlockAgain = 3, iceRay = 4, dispelHelpful = 5, flight = 6, charge = 7,
-    freeAttack = 8, doubleBlow = 9, fireElementals = 10, returns = 11, advancedMagicBolt = 12, closeShot = 13,
-    extendedAttack = 14, multiHeaded = 15, noMeleePenalty = 16, reborn = 17, openingMagicBolt = 18, magicBolt = 19,
-    spontaneousCombustion = 20, sorrow = 21, misfortune = 22, weakness = 23, mindWard = 24, paralyze = 25,
+    twoAttacks = 1, partialBlock = 2, partialBlockAgain = 3, iceBolt = 4, dispelHelpful = 5, flight = 6, charge = 7,
+    freeAttack = 8, doubleBlow = 9, fireElementals = 10, returns = 11, advancedMagicArrow = 12, closeShot = 13,
+    extendedAttack = 14, multiHeaded = 15, noMeleePenalty = 16, reborn = 17, openingMagicArrow = 18, magicArrow = 19,
+    fireball = 20, sorrow = 21, misfortune = 22, weakness = 23, mindWard = 24, paralyze = 25,
     lightningBolt = 26, earthWard = 27, protectionFromAir = 28, spellShield = 29, resistance = 30,
 })
 
@@ -52,11 +52,11 @@ local function one(kind: string, detail: C.Spell | string, level: C.Amount): Lin
 end
 local spell = C.spell
 local drawn: {Lines.Line} = {
-    one("f", "D", 1), one("L", 29 :: C.Amount, 30), one("L", 29 :: C.Amount, 30), one("j", spell.iceRay, 50),
+    one("f", "D", 1), one("L", 29 :: C.Amount, 30), one("L", 29 :: C.Amount, 30), one("j", spell.iceBolt, 50),
     one("c", spell.dispelHelpful, 100), one("f", "F", 1), one("f", "c", 1), one("f", "R", 1), one("e", "=", 100),
-    one("l", C.creature.fireElemental, 25), one("f", "b", 1), one("K", spell.magicBolt, 75), one("f", "s", 1),
-    one("f", "B", 1), one("f", "A", 1), one("f", "E", 1), one("f", "r", 1), one("j", spell.magicBolt, 50),
-    one("k", spell.magicBolt, 50), one("k", spell.spontaneousCombustion, 25), one("K", spell.sorrow, 50),
+    one("l", C.creature.fireElemental, 25), one("f", "b", 1), one("K", spell.magicArrow, 75), one("f", "s", 1),
+    one("f", "B", 1), one("f", "A", 1), one("f", "E", 1), one("f", "r", 1), one("j", spell.magicArrow, 50),
+    one("k", spell.magicArrow, 50), one("k", spell.fireball, 25), one("K", spell.sorrow, 50),
     one("j", spell.misfortune, 50), one("j", spell.weakness, 50), one("w", "m", 1), one("a", spell.paralyze, 20),
     one("K", spell.lightningBolt, 25), one("w", "E", 1),
     one("s", spell.protectionFromAir, 0), one("g", "%", 50), one("W", "+", 30),

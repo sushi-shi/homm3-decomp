@@ -55,7 +55,7 @@ end
 local function place(_: E.MapPrepared, _: E.MapPreparedResult)
     if not (G.enabled("wogify") or G.enabled("wogify_light") or G.enabled("wogify_dense")) then return end
     local sites: {W.Object} = {}
-    for _, kind in ipairs({C.object.defenseTower, C.object.rallyFlag, C.object.creatureBank}) do
+    for _, kind in ipairs({C.object.marlettoTower, C.object.rallyFlag, C.object.creatureBank}) do
         for _, one in ipairs(W.game:objects(kind)) do
             if one.kind ~= kind then continue end
             if kind ~= C.object.creatureBank or one.subtype == C.bank.griffin or one.subtype == C.bank.imp then

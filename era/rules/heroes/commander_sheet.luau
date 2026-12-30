@@ -61,7 +61,7 @@ local function view(hero: W.Hero, c: Commander): Numbers.Numbers
     local attack, defense = hero:primary(C.primary.attack), hero:primary(C.primary.defense)
     local r = Numbers.measure(c, attack, defense)
     if G.enabled("advanced_classes") then
-        Officers.sheet(Officers.profile(hero, c), c, attack, defense, hero:rank(C.skill.magicResistance), r)
+        Officers.sheet(Officers.profile(hero, c), c, attack, defense, hero:rank(C.skill.resistance), r)
     end
     return r
 end

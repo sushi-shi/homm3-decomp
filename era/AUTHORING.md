@@ -162,7 +162,7 @@ strengthens the towers and the moat of a hero who knows Ballistics:
 
 ```luau
 local function fortification(e: E.HeroNumber, r: E.HeroNumberResult)
-    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.siegeBallistics)}) end
+    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.ballistics)}) end
 end
 ```
 
@@ -256,21 +256,21 @@ end
 for id = C.skill.first, C.skill.last do ... end
 ```
 
-The names of a thing of the game come from the engine's own enumeration, so
-the way from one language to the other is always the same: `eSpellBless` is
-`C.spell.bless` and `FOUNTAIN_OF_YOUTH` is `C.object.fountainOfYouth`. Some of
-them are older than the names that the player reads, such as `C.spell.decay`
-for Implosion. The generated `api/catalog.luau` shows both, and
-[renames.tsv](renames.tsv) lists them. What only the rules know is named in
-[domains.py](domains.py), where C++ gets it from as well:
-`C.quality.relic` is `CatalogQualityRelic`.
+A thing of the game has the name that the player reads: `C.spell.implosion`,
+`C.creature.walkingDead`, `C.hero.orrin`. In all but some of them it is the
+engine's own word as well, so the way from one language to the other is always the
+same: `eSpellBless` is `C.spell.bless` and `FOUNTAIN_OF_YOUTH` is
+`C.object.fountainOfYouth`. Where the engine works with another word, such as
+`eSpellDecay` for Implosion, the generated `api/catalog.luau` shows both. What
+only the rules know is named in [domains.py](domains.py), where C++ gets it from
+as well: `C.quality.relic` is `CatalogQualityRelic`.
 
 Things that belong together have one name as well. The catalog asks beside the
 names of a kind, in the plural, whether a number is one of them, and tells what
 follows from another number:
 
 ```luau
-if C.spells.strike(id) then ... end              -- not id >= C.spell.magicBolt and id <= ...
+if C.spells.strike(id) then ... end              -- not id >= C.spell.magicArrow and id <= ...
 if C.creatures.commander(stack.creature) then ... end
 local best = C.creatures.eighthOf(town.faction)
 ```
@@ -375,7 +375,7 @@ how heroes begin. They hold for the scenario and are not saved either:
 
 ```luau
 local function crossbows(_: E.Configuring, _: E.ConfiguringResult)
-    local archer = game:creature(C.creature.lightCrossbowman)
+    local archer = game:creature(C.creature.archer)
     if not archer then return end
     archer.attack = 7
     archer.ability ..= " They ignore a tenth of the target's defense."

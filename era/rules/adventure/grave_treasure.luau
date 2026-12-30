@@ -10,7 +10,7 @@ local N = require("../api/numbers")
 
 -- Every skeleton on the map lies on an artifact.
 local function burial(_: E.MapPrepared, _: E.MapPreparedResult)
-    for _, grave in ipairs(W.game:objects(C.object.deadGuy)) do
+    for _, grave in ipairs(W.game:objects(C.object.corpse)) do
         local roll = G.roll(1, 100)
         local quality = if roll <= 50 then C.quality.treasure
             elseif roll <= 85 then C.quality.minor else C.quality.major
@@ -44,7 +44,7 @@ end
 -- The skeleton gives up its treasure only to a hero who beats the guard.
 local function challenge(e: E.Visiting, r: E.VisitingResult)
     local hero, object, ui = e.hero, e.object, W.ui
-    if not hero or not object or object.site ~= C.object.deadGuy or object.artifact < 0 then return end
+    if not hero or not object or object.site ~= C.object.corpse or object.artifact < 0 then return end
     if not W.game:creature(warrior) then return end
     local artifact, text = object.artifact, T.skeleton_artifacts
     r.handled = true

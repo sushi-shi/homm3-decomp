@@ -191,7 +191,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     if Laws.holds("noShooters") then disarm() end
     settle()
     for _, town in ipairs(game.towns) do
-        if Laws.holds("everyGrail") then town:build(building.holyGrail) end
+        if Laws.holds("everyGrail") then town:build(building.grail) end
         if Laws.holds("townBanners") then raiseBanner(town) end
     end
     if Laws.holds("boarDwelling") then furnishDwellings() end
@@ -341,11 +341,11 @@ end
 local lastRaid = State.player("map_laws.raid")
 local raidSites = {
     O.campfire, O.creatureGenerator1, O.flotsam, O.gardenOfRevelation,
-    O.leanTo, O.magicSchool, O.mercCamp, O.mine,
+    O.leanTo, O.schoolOfMagic, O.mercenaryCamp, O.mine,
     O.mysticalGarden, O.obelisk, O.observatory, O.pillarOfFire,
-    O.powerSchool, O.resource, O.seaChest, O.shrine1,
-    O.stables, O.trainingGrounds, O.treasureChest, O.treeOfKnowledge,
-    O.university, O.wagon, O.warSchool, O.waterWheel,
+    O.starAxis, O.resource, O.seaChest, O.shrine1,
+    O.stables, O.learningStone, O.treasureChest, O.treeOfKnowledge,
+    O.university, O.wagon, O.schoolOfWar, O.waterWheel,
     O.windmill, O.witchHut,
 }
 local function ambush(e: E.Visiting, r: E.VisitingResult)

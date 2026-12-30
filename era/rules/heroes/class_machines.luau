@@ -47,14 +47,14 @@ local shotsByRank = {1, 1, 2, 2, 3, 4}
 
 local function output(h: Records.Adventurer, plan: Records.Engineering): {shots: number, efficiency: number}
     local skills, levels = h.career.skills, plan.levels
-    local rate = 100 + 5 * skills[C.skill.siegeBallistics] + plan.maintained + plan.resisted + A.efficiencyBonus(h)
+    local rate = 100 + 5 * skills[C.skill.ballistics] + plan.maintained + plan.resisted + A.efficiencyBonus(h)
     for id = 0, #levels - 1 do
         if levels[id] > 0 then
             rate += B.design(id).grades[levels[id]].efficiency
         end
     end
     if levels[upgrade.fortification] == Records.grade.ultimate then
-        rate += 5 * (skills[C.skill.siegeBallistics] + skills[C.skill.battlefieldBallistics]
+        rate += 5 * (skills[C.skill.ballistics] + skills[C.skill.artillery]
             + skills[C.skill.firstAid])
     end
     for _, id in ipairs({
@@ -63,12 +63,12 @@ local function output(h: Records.Adventurer, plan: Records.Engineering): {shots:
     }) do
         if h.worn[id] then rate += 10 end
     end
-    local shots = shotsByRank[skills[C.skill.battlefieldBallistics] + 1] + levels[upgrade.additionalShot]
+    local shots = shotsByRank[skills[C.skill.artillery] + 1] + levels[upgrade.additionalShot]
     if h.worn[C.item.miredInNeutrality] then
         rate += 15
         shots += 1
     end
-    if A.oneOf(h.hero, {C.hero.sirChristian, C.hero.gurnisson, C.hero.pyre}) then shots += 1 + math.min(5, h.level // 20) end
+    if A.oneOf(h.hero, {C.hero.christian, C.hero.gurnisson, C.hero.pyre}) then shots += 1 + math.min(5, h.level // 20) end
     rate -= 5 * shots
     if h.hero == C.hero.arlach then
         -- The cost of the bonus shots can lower the final shot count.
@@ -308,7 +308,7 @@ local function treat(battle: W.Battle, target: W.Stack)
 end
 
 local ailments = {
-    C.spell.curse, C.spell.weakness, C.spell.sorrow, C.spell.misfortune, C.spell.muckAndMire, C.spell.berserk, C.spell.hypnotize,
+    C.spell.curse, C.spell.weakness, C.spell.sorrow, C.spell.misfortune, C.spell.slow, C.spell.berserk, C.spell.hypnotize,
     C.spell.forgetfulness, C.spell.blind, C.spell.stoneGaze, C.spell.poison, C.spell.bind, C.spell.disease,
     C.spell.paralyze, C.spell.age,
 }

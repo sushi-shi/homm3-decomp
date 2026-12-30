@@ -64,9 +64,9 @@ local production = {
     [I.everflowingCrystalCloak] = {kind = R.crystal, yield = 1},
     [I.ringOfInfiniteGems] = {kind = R.gems, yield = 1},
     [I.everpouringVialOfMercury] = {kind = R.mercury, yield = 1},
-    [I.inexhaustableCartOfOre] = {kind = R.ore, yield = 2},
+    [I.inexhaustibleCartOfOre] = {kind = R.ore, yield = 2},
     [I.eversmokingRingOfSulfur] = {kind = R.sulfur, yield = 1},
-    [I.inexhaustableCartOfLumber] = {kind = R.wood, yield = 2},
+    [I.inexhaustibleCartOfLumber] = {kind = R.wood, yield = 2},
     [I.endlessSackOfGold] = {kind = R.gold, yield = 1000},
     [I.endlessBagOfGold] = {kind = R.gold, yield = 750},
     [I.endlessPurseOfGold] = {kind = R.gold, yield = 500},
@@ -89,7 +89,7 @@ local function collect(hero: W.Hero, owner: W.Player)
 end
 
 local estateHolders = {
-    C.hero.engle, C.hero.alagar, C.hero.aine, C.hero.xyron, C.hero.nagash, C.hero.sephinroth, C.hero.grindan,
+    C.hero.caitlin, C.hero.jenova, C.hero.aine, C.hero.octavia, C.hero.nagash, C.hero.sephinroth, C.hero.grindan,
 }
 local function estates(hero: W.Hero, owner: W.Player)
     if not A.oneOf(hero.id, estateHolders) then return end

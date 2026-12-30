@@ -94,7 +94,7 @@ end
 -- their target.
 local function rage(e: E.Ordered, _: E.OrderedResult)
     local demons, target = e.stack, e.target
-    if e.order ~= "melee" or not demons or demons.creature ~= unit.dualHornedDemon or not demons.alive
+    if e.order ~= "melee" or not demons or demons.creature ~= unit.hornedDemon or not demons.alive
         or not target or H.gap(demons, target) ~= 1 or demons.defense <= 0 then return end
     demons.attack += 3
     demons.defense -= 1

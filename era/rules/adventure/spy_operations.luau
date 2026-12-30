@@ -142,8 +142,8 @@ local function vulnerable(town: W.Town, id: C.Building): boolean
     -- Protect forts, taverns, the village hall and Grail. Only remove the
     -- highest level of a guild, hall or upgraded dwelling.
     if C.buildings.mageGuild(id) then return id == B.mageGuild5 or not town:built(id + 1) end
-    if id == B.tavern or C.buildings.fortification(id) or id == B.villageHall or id == B.dockWithBoat
-        or id == B.holyGrail or annex(id) then return false end
+    if id == B.tavern or C.buildings.fortification(id) or id == B.villageHall or id == B.shipyardWithBoat
+        or id == B.grail or annex(id) then return false end
     if hasNextStage(id) then
         return not town:built(id + 1)
     end
@@ -212,7 +212,7 @@ end
 local function report(town: W.Town, funds: boolean)
     if funds then treasury(town) else ui:message(words.treasuryFailed()) end
     for id = 0, B.last do
-        if town:built(id) and id ~= B.dockWithBoat and not annex(id) then
+        if town:built(id) and id ~= B.shipyardWithBoat and not annex(id) then
             ui:message(words.completed({town = town.name}), {N.buildingPicture(town.faction), id})
         end
     end

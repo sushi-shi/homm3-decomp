@@ -61,11 +61,11 @@ local start: {PointsItem} = {pointsItem.warriorSkill, pointsItem.mageSkill, poin
 local learned = {"{~Red}", "{~DodgerBlue}", "{~LimeGreen}"}
 local skills: {{C.Skill}} = {
     {
-        skill.offense, skill.defense, skill.archery, skill.battleTactics, skill.leadership, skill.luck,
-        skill.battlefieldBallistics, skill.siegeBallistics, skill.magicResistance, skill.necromancy
+        skill.offense, skill.armorer, skill.archery, skill.tactics, skill.leadership, skill.luck,
+        skill.artillery, skill.ballistics, skill.resistance, skill.necromancy
     }, {
-        skill.sorcery, skill.intelligence, skill.wisdom, skill.mysticism, skill.magicScholar, skill.schoolOfFireMagic,
-        skill.schoolOfAirMagic, skill.schoolOfWaterMagic, skill.schoolOfEarthMagic, skill.necromancy
+        skill.sorcery, skill.intelligence, skill.wisdom, skill.mysticism, skill.scholar, skill.fireMagic,
+        skill.airMagic, skill.waterMagic, skill.earthMagic, skill.necromancy
     }, {
         skill.firstAid, skill.pathfinding, skill.scouting, skill.logistics, skill.diplomacy, skill.eagleEye,
         skill.learning, skill.estates, skill.navigation, skill.necromancy

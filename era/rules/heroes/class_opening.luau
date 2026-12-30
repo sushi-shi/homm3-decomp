@@ -86,7 +86,7 @@ local function train(own: Team)
     local plan = M.output(h, Facts.plan(hero))
     kept.shots:set(side, plan.shots)
     kept.efficiency:set(side, plan.efficiency)
-    if skills[C.skill.battlefieldBallistics] > 0 and w[item.ballista] and not G.enabled("opening_artillery") then
+    if skills[C.skill.artillery] > 0 and w[item.ballista] and not G.enabled("opening_artillery") then
         local shots = Magic.volley(h, plan.efficiency, hero.specialty, hero.specialtySubject)
         kept.volleyMin:set(side, math.min(1000000, shots.low))
         kept.volleyMax:set(side, math.min(1000000, shots.high))
@@ -99,7 +99,7 @@ local function train(own: Team)
     kept.omen:set(side, A.omen(h))
     if Magic.grandmage(h) and G.roll(0, 10) <= 3 + (if w[item.charmOfMana] then 1 else 0)
         + (if w[item.talismanOfMana] then 2 else 0) + (if w[item.wizardsWell] then 3 else 0) then
-        local id = G.roll(C.spell.magicBolt, C.spell.meteorShower)
+        local id = G.roll(C.spell.magicArrow, C.spell.meteorShower)
         if hero:knows(id) then
             local tools = (if w[item.mysticOrbOfMana] then 1 else 0) + (if w[item.wizardsWell] then 1 else 0)
             kept.foreseen:set(side, id)
@@ -270,8 +270,8 @@ end
 
 local function deploy(battle: W.Battle, own: Team)
     local side, h = own.side, own.leader
-    local fast, rank = opening(own, false), h.career.skills[C.skill.battleTactics]
-    local skill, speed = A.rankValue(C.skill.battleTactics, rank), Magic.skillAt(rank, 0, 1, 1, 2, 2)
+    local fast, rank = opening(own, false), h.career.skills[C.skill.tactics]
+    local skill, speed = A.rankValue(C.skill.tactics, rank), Magic.skillAt(rank, 0, 1, 1, 2, 2)
     local damage = if rank == C.mastery.grandmaster then 1 else 0
     if rank > 0 and (h.hero == C.hero.gerwulf or h.hero == C.hero.lacus) then
         skill += h.level // 7
@@ -301,7 +301,7 @@ local function deploy(battle: W.Battle, own: Team)
     end
     -- The mirror lasts for the first round. A round ends with the tactics phase.
     if h.worn[C.item.bucklerOfTheGnollKing] then
-        enchant(battle, side, "troops", C.spell.backlash, if battle.arranged then 2 else 1, C.mastery.expert)
+        enchant(battle, side, "troops", C.spell.magicMirror, if battle.arranged then 2 else 1, C.mastery.expert)
     end
 end
 
@@ -330,12 +330,12 @@ local function slowDown(battle: W.Battle, own: Team)
 end
 
 local function siege(battle: W.Battle, own: Team)
-    local rank = own.leader.career.skills[C.skill.siegeBallistics]
+    local rank = own.leader.career.skills[C.skill.ballistics]
     if rank == 0 then return end
     for _, stack in ipairs(battle:stacks(own.side)) do
         local t = numbers(stack)
         if C.creatures.machine(stack.creature) and stack.alive then
-            t.health = percent(t.health, 100 + A.rankValue(C.skill.siegeBallistics, rank))
+            t.health = percent(t.health, 100 + A.rankValue(C.skill.ballistics, rank))
         end
         if battle.fort > 0 then t.attack += Magic.skillAt(rank, 2, 3, 4, 6, 8) end
         if stack:is(trait.shootingArmy) then t.high += Magic.skillAt(rank, 1, 1, 2, 2, 3) end
@@ -446,8 +446,8 @@ local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?
         if alive and (not C.creatures.siege(unit) or unit == C.creature.catapult) then total += stack.count * t.health end
         if own and levels and alive then
             if unit == C.creature.ballista then
-                t.health += A.rankValue(C.skill.battlefieldBallistics,
-                    own.leader.career.skills[C.skill.battlefieldBallistics])
+                t.health += A.rankValue(C.skill.artillery,
+                    own.leader.career.skills[C.skill.artillery])
             end
             if levels[upgrade.treatment] == grade.ultimate then treatment(own.hero, stack, t) end
         end

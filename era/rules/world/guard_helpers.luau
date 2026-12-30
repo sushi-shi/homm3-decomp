@@ -5,7 +5,7 @@ local W = require("../api/world")
 local O = C.object
 
 local guardedSites = {
-    O.artifact, O.blackBox, O.creatureGenerator1, O.creatureGenerator4, O.event,
+    O.artifact, O.pandorasBox, O.creatureGenerator1, O.creatureGenerator4, O.event,
     O.garrison, O.magicWell, O.monster, O.town,
 }
 local function encounter(object: C.Object, subtype: number): "guard" | "bank" | "chamber" | "other"
@@ -16,7 +16,7 @@ local function encounter(object: C.Object, subtype: number): "guard" | "bank" | 
         if subtype == C.mine.abandoned then return "bank" end
     elseif object == O.derelictShip or object == O.shipwreck then
         if subtype == 0 then return "bank" end
-    elseif object == O.creatureBank or object == O.dragonCity or object == O.sepulcher then
+    elseif object == O.creatureBank or object == O.dragonUtopia or object == O.crypt then
         return "bank"
     elseif object == O.shipwreckSurvivor then
         if subtype == 0 then return "guard" end

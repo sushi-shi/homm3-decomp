@@ -48,14 +48,14 @@ local function vision(e: E.RoundStarted, _: E.RoundStartedResult)
         local target: W.Stack?, best = nil, -1
         for _, enemy in ipairs(battle:stacks(Combat.enemy(side))) do
             local kind = game:creature(enemy.creature)
-            if not enemy.alive or not kind or enemy.control == side or not enemy:accepts(C.spell.magicBolt, side) then continue end
+            if not enemy.alive or not kind or enemy.control == side or not enemy:accepts(C.spell.magicArrow, side) then continue end
             local value = math.max(1, kind.fightValue) * enemy.count
             if value > best or (value == best and target
                 and Hex.distance(chief.hex, enemy.hex) < Hex.distance(chief.hex, target.hex)) then
                 target, best = enemy, value
             end
         end
-        if target then chief:cast(C.spell.magicBolt, target.hex, C.mastery.basic, 1) end
+        if target then chief:cast(C.spell.magicArrow, target.hex, C.mastery.basic, 1) end
     end
 end
 

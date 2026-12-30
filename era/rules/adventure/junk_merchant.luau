@@ -24,7 +24,7 @@ local function gold(amount: number): Trade
 end
 
 local recipes: {read [C.Item]: Trade?} = {
-    [item.centaursAxe] = trade("recruits", unit.eliteCentaur, 50),
+    [item.centaursAxe] = trade("recruits", unit.centaurCaptain, 50),
     [item.shieldOfTheDwarvenLords] = trade("recruits", unit.battleDwarf, 15),
     [item.bucklerOfTheGnollKing] = trade("artifact", item.targOfTheRampagingOgre, 1),
     [item.helmOfTheAlabasterUnicorn] = trade("materials", resource.gems, 5),
@@ -48,13 +48,13 @@ local recipes: {read [C.Item]: Trade?} = {
     [item.necklaceOfOceanGuidance] = trade("materials", resource.wood, 15),
     [item.angelWings] = trade("recruits", unit.supremeArchangel, 2),
     [item.charmOfMana] = trade("mana", thing.none, 0),
-    [item.collarOfConjuring] = trade("spell", C.spell.muckAndMire, 1),
+    [item.collarOfConjuring] = trade("spell", C.spell.slow, 1),
     [item.recantersCloak] = gold(2500),
     [item.spiritOfOppression] = gold(2000),
     [item.hourglassOfTheEvilHour] = gold(500),
     [item.sphereOfPermanence] = trade("experience", thing.none, 2000),
     [item.orbOfVulnerability] = trade("artifact", item.orbOfTheFirmament, 1),
-    [item.pendantOfAgitation] = trade("spell", C.spell.lightningBolt, 1),
+    [item.pendantOfNegativity] = trade("spell", C.spell.lightningBolt, 1),
     [item.legsOfLegion] = trade("materials", resource.ore, 15),
 }
 

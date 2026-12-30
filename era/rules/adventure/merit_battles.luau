@@ -47,7 +47,7 @@ local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
     end
     if #dragons > 0 and shown then
         W.ui:sound("WEAKNESS.82M")
-        battle:show(effect.muckAndMire, dragons)
+        battle:show(effect.slow, dragons)
         W.ui:log(Merits.notice("dragonbane"))
     end
 

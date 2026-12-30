@@ -26,9 +26,9 @@ local upgrades: {[C.Item]: Upgrade} = {
     [item.amuletOfTheUndertaker] = {cost = 1500}, [item.garnitureOfInterference] = {cost = 1500},
     [item.bowOfElvenCherrywood] = {cost = 1500}, [item.birdOfPerception] = {cost = 1500},
     [item.statesmansMedal] = {cost = 1500}, [item.charmOfMana] = {cost = 1500},
-    [item.hipsOfLegion] = {cost = 1500},
+    [item.loinsOfLegion] = {cost = 1500},
     [item.greaterGnollsFlail] = {cost = 2000}, [item.bucklerOfTheGnollKing] = {cost = 2000},
-    [item.helmOfTheChaos] = {cost = 2000}, [item.scalesOfTheGreaterBasilisk] = {cost = 2000},
+    [item.helmOfChaos] = {cost = 2000}, [item.scalesOfTheGreaterBasilisk] = {cost = 2000},
     [item.armorOfWonder] = {cost = 2000, bars = 2}, [item.quietEyeOfTheDragon] = {cost = 2000},
     [item.dragonboneGreaves] = {cost = 2000},
     [item.ringOfConjuring] = {cost = 2000}, [item.torsoOfLegion] = {cost = 2000},
@@ -74,7 +74,7 @@ local swaps = {
         item.everflowingCrystalCloak, item.ringOfInfiniteGems, item.everpouringVialOfMercury,
         item.eversmokingRingOfSulfur
     }, cost = 2500, bars = 0},
-    {ids = {item.inexhaustableCartOfOre, item.inexhaustableCartOfLumber}, cost = 1500, bars = 0},
+    {ids = {item.inexhaustibleCartOfOre, item.inexhaustibleCartOfLumber}, cost = 1500, bars = 0},
 }
 local recipes = {
     {pieces = {item.quietEyeOfTheDragon, item.stillEyeOfTheDragon}, to = item.dragonEyeRing, cost = 5000, bars = 5},

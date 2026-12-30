@@ -78,8 +78,8 @@ local pieces = {
 }
 type Company = {read creature: C.Creature, read count: number}
 local company: {Company} = {
-    {creature = unit.eliteCentaur, count = 8}, {creature = unit.battleDwarf, count = 4},
-    {creature = unit.briarTreefolk, count = 2}, {creature = unit.warUnicorn, count = 1},
+    {creature = unit.centaurCaptain, count = 8}, {creature = unit.battleDwarf, count = 4},
+    {creature = unit.dendroidSoldier, count = 2}, {creature = unit.warUnicorn, count = 1},
 }
 local function foresters(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player

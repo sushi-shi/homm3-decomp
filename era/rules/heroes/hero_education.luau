@@ -26,7 +26,7 @@ end
 
 local function award(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = assert(e.hero)
-    local rank = hero:skill(skill.magicScholar)
+    local rank = hero:skill(skill.scholar)
     if rank <= 0 or e.level <= 0 then return end
     local total = tutoring:get(hero) + credit(rank, e.level)
     if total <= Chance.maximum then tutoring:set(hero, total) end
@@ -35,7 +35,7 @@ end
 -- Each hero spends one movement point per whole lesson. Unused credit
 -- stays with the tutor even after a change in rank.
 local function teach(teacher: W.Hero, student: W.Hero, balance: number, human: boolean)
-    local rank = teacher:skill(skill.magicScholar)
+    local rank = teacher:skill(skill.scholar)
     local owner = teacher.owner
     if rank < 1 or balance <= 0 or not owner or owner ~= student.owner then return end
     local size = lessonSize(rank)
@@ -68,7 +68,7 @@ local function extend(id: C.Skill, note: (rank: C.Mastery) -> string)
 end
 
 local function tutoringText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.magicScholar, function(rank: C.Mastery): string
+    extend(skill.scholar, function(rank: C.Mastery): string
         return T.experience_exchange.tutoring({credit = credit(rank, 10), experience = lessonSize(rank)})
     end)
 end
@@ -142,7 +142,7 @@ local function research(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = assert(e.player)
     if W.game.day <= 1 or W.game.weekday ~= C.weekday.monday then return end
     for _, hero in ipairs(player.allHeroes) do
-        local rank = hero:skill(skill.magicScholar)
+        local rank = hero:skill(skill.scholar)
         if not hero.book or rank < 1 then continue end
         local pool = candidates(hero, rank, hero:skill(skill.wisdom))
         if #pool == 0 or not Chance.succeeds(chance(rank)) then continue end
@@ -153,7 +153,7 @@ local function research(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 local function scholarText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.magicScholar, function(rank: C.Mastery): string
+    extend(skill.scholar, function(rank: C.Mastery): string
         return T.scholar.skill({chance = Chance.percentage(chance(rank)), level = studyLimit(rank)})
     end)
 end

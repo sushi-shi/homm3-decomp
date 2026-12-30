@@ -5,7 +5,7 @@ local G = require("../api/game")
 local W = require("../api/world")
 local words = require("../api/text").spellbook
 
-local book, titansBolt = C.item.spellbook, C.spell.titansLightningBolt
+local book, titansBolt = C.item.spellBook, C.spell.titansLightningBolt
 
 -- A book from the map holds spells of its own. Luck and Wisdom decide how
 -- high their levels go.

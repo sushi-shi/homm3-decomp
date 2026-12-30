@@ -90,7 +90,7 @@ end
 
 local function grail(): boolean
     for _, town in ipairs(W.game.towns) do
-        if town.faction == C.faction.inferno and town:built(C.building.holyGrail) then return true end
+        if town.faction == C.faction.inferno and town:built(C.building.grail) then return true end
     end
     return false
 end
@@ -306,7 +306,7 @@ local function announce(_: E.WeekAnnounced, r: E.WeekAnnouncedResult)
     if kind == theme.resource then
         r.art = piles[subject + 1]
     elseif kind == theme.inferno then
-        r.art, r.frame = "HALLINFR.def", C.building.holyGrail
+        r.art, r.frame = "HALLINFR.def", C.building.grail
     else
         r.art, r.frame = "twcrport.def", subject + 2
     end
@@ -321,7 +321,7 @@ local function endTurn(_: E.Clicked, r: E.ClickedResult)
     local seer = reminder(W.game.current)
     if seer then text ..= "\n\n" .. seer end
     local picture = if first then {C.picture.neutralLuck, wordless}
-        elseif kind == theme.inferno then {C.picture.buildingTt3, C.building.holyGrail}
+        elseif kind == theme.inferno then {C.picture.infernoBuilding, C.building.grail}
         elseif kind == theme.resource then {subject, -(if subject == C.resource.gold then 1000
             elseif subject == C.resource.wood or subject == C.resource.ore then 2 else 1) * math.max(1, factor:get())}
         else {C.picture.monster, subject}

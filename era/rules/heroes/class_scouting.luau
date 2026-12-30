@@ -43,7 +43,7 @@ local function wanderer(): C.Creature
 end
 
 local function strays(hero: W.Hero, human: boolean): C.Creature
-    if hero.id == C.hero.fion and G.roll(1, 3) < 3 then
+    if hero.id == C.hero.fiona and G.roll(1, 3) < 3 then
         return G.roll(unit.hellHound, unit.cerberus)
     elseif hero.id == C.hero.gundula and G.roll(1, 3) < 3 then
         return G.roll(unit.goblin, unit.ancientBehemoth)
@@ -224,11 +224,11 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
         tell(text.scoutArchive(name), picture.experience, xp)
         hero:addExperience(xp)
     elseif n == find.shortcut then
-        tell(text.scoutShortcut(name), picture.buildingTt0, C.building.extra0)
+        tell(text.scoutShortcut(name), picture.castleBuilding, C.building.extra0)
         hero.movement += 400
     elseif n == find.lookout then
         if not human then return end
-        tell(text.scoutLookout(name), picture.buildingTt2, C.building.extra0)
+        tell(text.scoutLookout(name), picture.towerBuilding, C.building.extra0)
         owner:reveal(here, 10 + 3 * math.min(C.mastery.expert, rank) + 3 * own)
     elseif n >= find.firstPatrol and n <= find.lastPatrol then
         if not human or ahead.water then return end

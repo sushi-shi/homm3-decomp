@@ -46,7 +46,7 @@ local since = State.hero("adventure_cave.since")
 local pools = State.hero("adventure_cave.pools")
 local altars = State.hero("adventure_cave.altars")
 -- A pool blesses the troops with the spell of the same place in this list.
-local spells = table.freeze({C.spell.bless, C.spell.tailWind, C.spell.shield, C.spell.bloodLust})
+local spells = table.freeze({C.spell.bless, C.spell.haste, C.spell.shield, C.spell.bloodlust})
 
 local function monday(): number
     return W.game.day - (W.game.day - 1) % 7
@@ -94,9 +94,9 @@ local buyers: {[C.Object]: {item: Ware, price: number}} = {
     [C.object.witchHut] = {item = ware.mandrakeRoots, price = 5000},
     [C.object.town] = {item = ware.toys, price = 1000},
     [C.object.tavern] = {item = ware.wine, price = 2000},
-    [C.object.defenseTower] = {item = ware.dogArmor, price = 2000},
-    [C.object.mercCamp] = {item = ware.threeHandedSwords, price = 2000},
-    [C.object.magicSchool] = {item = ware.spentWands, price = 4000},
+    [C.object.marlettoTower] = {item = ware.dogArmor, price = 2000},
+    [C.object.mercenaryCamp] = {item = ware.threeHandedSwords, price = 2000},
+    [C.object.schoolOfMagic] = {item = ware.spentWands, price = 4000},
 }
 
 local function sell(e: E.Visiting, _: E.VisitingResult)

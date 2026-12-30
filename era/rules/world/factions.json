@@ -114,7 +114,7 @@
       ]
     },
     "attributes": ["health", "cost"],
-    "definitions": {"creatures": {"advancedLizardman": {"twice": true}}},
+    "definitions": {"creatures": {"lizardWarrior": {"twice": true}}},
     "bindings": [
       {"rule": "factions_rates.monarchHealth", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
       {"rule": "factions_rates.monarchPrice", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}

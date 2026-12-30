@@ -46,16 +46,16 @@ local site = C.object
 -- The game tells about these itself once the player knows them.
 local known = {
     site.shrine1, site.shrine2, site.shrine3, site.witchHut, site.treeOfKnowledge, site.university,
-    site.creatureBank, site.sepulcher, site.dragonCity, site.derelictShip, site.shipwreck,
+    site.creatureBank, site.crypt, site.dragonUtopia, site.derelictShip, site.shipwreck,
 }
 -- These a hero can visit from afar.
 local afar = {
-    site.trainingGrounds, site.powerSchool, site.gardenOfRevelation,
+    site.learningStone, site.starAxis, site.gardenOfRevelation,
     site.mysticalGarden, site.waterWheel, site.windmill, site.warehouse,
 }
 local prizes = {
     site.resource, site.campfire, site.artifact, site.spellScroll, site.scholar, site.pyramid, site.shipwreckSurvivor,
-    site.flotsam, site.seaChest, site.wagon, site.deadGuy, site.leanTo, site.warriorTomb,
+    site.flotsam, site.seaChest, site.wagon, site.corpse, site.leanTo, site.warriorsTomb,
 }
 
 -- Better scouts look farther, but never to the other level of the map.
@@ -70,15 +70,15 @@ end
 -- a site that has no more to give to this hero.
 local function gain(hero: W.Hero, place: W.Object): (C.Picture, C.Amount)
     local kind = place.site
-    if kind == site.trainingGrounds then return picture.experience, place:experience(hero) end
-    if kind == site.powerSchool then return picture.primarySkillPower, if place:visitedBy(hero) then 0 else 1 end
+    if kind == site.learningStone then return picture.experience, place:experience(hero) end
+    if kind == site.starAxis then return picture.primarySkillPower, if place:visitedBy(hero) then 0 else 1 end
     if kind == site.gardenOfRevelation then return picture.primarySkillKnowledge, if place:visitedBy(hero) then 0 else 1 end
     return place.resource, place.amount
 end
 
 -- They teach a primary skill, and no player owns them.
 local function school(kind: C.Object): boolean
-    return kind == site.trainingGrounds or kind == site.powerSchool or kind == site.gardenOfRevelation
+    return kind == site.learningStone or kind == site.starAxis or kind == site.gardenOfRevelation
 end
 
 -- Sites with a flag are worth a visit for the flag alone.

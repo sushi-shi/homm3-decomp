@@ -10,7 +10,7 @@ local O, U = C.object, C.creature
 local game = W.game
 
 local gold = C.resource.gold
-local vaults = {O.creatureBank, O.derelictShip, O.dragonCity, O.sepulcher, O.shipwreck}
+local vaults = {O.creatureBank, O.derelictShip, O.dragonUtopia, O.crypt, O.shipwreck}
 
 -- The strongest creatures of tier seven count as a tier of their own.
 local function rank(unit: W.Creature): C.Amount
@@ -76,16 +76,16 @@ local function reopen(vault: W.Object): boolean
     recovery:set(vault, days - 1)
     if days > 1 then return false end
 
-    if vault.site == O.dragonCity and not G.enabled("dragonmaster") then
+    if vault.site == O.dragonUtopia and not G.enabled("dragonmaster") then
         local posts = {{U.faerieDragon, 3}, {U.rustDragon, 2}, {U.crystalDragon, 2}, {U.azureDragon, 1}}
         if game:creature(U.dracolich) then
             table.insert(posts, {U.diamondDragon, 3})
             table.insert(posts, {U.darknessDragon, 3})
         end
         furnish(vault, posts, 70000, C.quality.relic, 7, false)
-    elseif vault.site == O.sepulcher then
+    elseif vault.site == O.crypt then
         furnish(vault, {
-            {U.skeletonWarrior, 20}, {U.zombieLord, 20}, {U.wight, 20}, {U.vampire, 10}, {U.nosferatu, 6}, {U.lich, 3},
+            {U.skeletonWarrior, 20}, {U.zombie, 20}, {U.wight, 20}, {U.vampire, 10}, {U.vampireLord, 6}, {U.lich, 3},
         }, 6000, C.quality.minor, 2, true)
     else
         -- Other banks draw their new guards and treasure from the scenario.
@@ -220,7 +220,7 @@ local function day(_: E.DayStarted, _: E.DayStartedResult)
     for _, object in ipairs(game:objects(O.town)) do
         if object.town then muster(object.town, week, veteran) end
     end
-    for _, kind in ipairs({O.event, O.blackBox}) do
+    for _, kind in ipairs({O.event, O.pandorasBox}) do
         for _, object in ipairs(game:objects(kind)) do
             local army = object.guards
             for _, troop in ipairs(if army then army.troops else {}) do

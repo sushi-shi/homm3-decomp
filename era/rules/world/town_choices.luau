@@ -45,7 +45,7 @@ end
 local pictures = C.picture
 local function rebuild(e: E.Visited, _: E.VisitedResult)
     local hero, site, words = e.hero, e.object, T.dragon_towns
-    if not e.human or not hero or not site or site.kind ~= C.object.dragonCity or not site.emptied then return end
+    if not e.human or not hero or not site or site.kind ~= C.object.dragonUtopia or not site.emptied then return end
     local owner = hero.owner
     if not owner or owner ~= game.current then return end
     local faction: C.Faction = Origins.home(hero)
@@ -78,7 +78,7 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     if #choices > 1 then town:rename(choices[1 + G.roll(0, #choices - 1)]) end
     for id = resource.wood, resource.gold do owner:take(id, price[id]) end
     local gate = town.square
-    if Laws.holds("everyGrail") and faction ~= conflux then town:build(C.building.holyGrail) end
+    if Laws.holds("everyGrail") and faction ~= conflux then town:build(C.building.grail) end
     if gate then hero:teleport(gate) end
 end
 

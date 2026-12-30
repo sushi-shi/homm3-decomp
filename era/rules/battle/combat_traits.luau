@@ -81,7 +81,7 @@ end
 -- help.
 local function freeze(e: E.StackTurn, _: E.StackTurnResult)
     local stack = e.stack
-    if stack.creature ~= unit.santaGremlin or stack.spell ~= spell.iceRay then return end
+    if stack.creature ~= unit.santaGremlin or stack.spell ~= spell.iceBolt then return end
     local low, high = (stack.count - 1) // 2, stack.count // 2
     stack.spellPower = if low == high then low else G.roll(low, high)
 end
@@ -89,10 +89,10 @@ end
 -- Called whenever a stack is formed or has taken another shape.
 local function arm(stack: W.Stack)
     if stack.creature == unit.santaGremlin then
-        stack.spell = spell.iceRay
+        stack.spell = spell.iceBolt
         stack.spellRank = 0
         stack.spellPower = stack.count // 2
-    elseif stack.spell == spell.iceRay then
+    elseif stack.spell == spell.iceBolt then
         stack.spell = spell.none
     end
 end

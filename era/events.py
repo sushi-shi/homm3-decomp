@@ -102,9 +102,8 @@ def declarations():
 
 
 def catalogue():
-    """The names of numbers, `C.spell.decay`, their types, `C.Spell`, and the
+    """The names of numbers, `C.spell.implosion`, their types, `C.Spell`, and the
     parts and relations, `C.spells.strike(id)`."""
-    before = former()
     lines = ["--!strict", "-- Generated from era/domains.py. A number that names something, and all its names."]
     for domain in domains.values():
         lines.append(f"-- {domain.doc}")
@@ -116,8 +115,8 @@ def catalogue():
         lines.append(f"    -- {domain.doc}" + (f" {domain.origin}." if domain.origin else ""))
         lines.append(f"    {domain.table} = table.freeze({{")
         for call, number in domain.names.items():
-            old = before.get((domain.name, number))
-            note = f" -- {old}" if old and call == domain.called(number)[0] else ""
+            # Where the engine has another word for it.
+            note = f" -- {domain.cpp[call]}" if call in domain.shown and call in domain.cpp else ""
             lines.append(f"        {field(call)} = {number},{note}")
         lines.append("    }),")
         if domain.parts:
@@ -126,9 +125,3 @@ def catalogue():
                 lines.extend([f"        -- {part.doc}", f"        -- {part.words}", f"        {part.name} = {part.luau()},"])
             lines.append("    }),")
     return "\n".join([*lines, "})", ""])
-
-
-def former():
-    """What the renamed ones were called, mostly as the player knows them."""
-    rows = Path(__file__).with_name("renames.tsv").read_text(encoding="utf-8").splitlines()[1:]
-    return {(domain, int(number)): old for domain, number, old, _ in (row.split("\t") for row in rows)}

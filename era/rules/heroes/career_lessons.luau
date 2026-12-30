@@ -80,32 +80,32 @@ local tracks: {[C.Skill]: Leaning} = {
     might
 }
 local professions = {
-    {name = "Knight", signature = S.leadership, excluded = S.magicScholar},
+    {name = "Knight", signature = S.leadership, excluded = S.scholar},
     {name = "Chaplain", signature = S.diplomacy, excluded = S.mysticism},
-    {name = "Cleric", signature = S.intelligence, excluded = S.battleTactics},
-    {name = "Ranger", signature = S.defense, excluded = S.schoolOfFireMagic},
-    {name = "Pathfinder", signature = S.logistics, excluded = S.siegeBallistics},
-    {name = "Druid", signature = S.magicResistance, excluded = S.battlefieldBallistics},
-    {name = "Duke", signature = S.archery, excluded = S.schoolOfFireMagic},
-    {name = "Alchemist", signature = S.magicScholar, excluded = S.firstAid},
+    {name = "Cleric", signature = S.intelligence, excluded = S.tactics},
+    {name = "Ranger", signature = S.armorer, excluded = S.fireMagic},
+    {name = "Pathfinder", signature = S.logistics, excluded = S.ballistics},
+    {name = "Druid", signature = S.resistance, excluded = S.artillery},
+    {name = "Duke", signature = S.archery, excluded = S.fireMagic},
+    {name = "Alchemist", signature = S.scholar, excluded = S.firstAid},
     {name = "Wizard", signature = S.wisdom, excluded = S.offense},
-    {name = "Demonologist", signature = S.battleTactics, excluded = S.schoolOfWaterMagic},
+    {name = "Demonologist", signature = S.tactics, excluded = S.waterMagic},
     {name = "Apostate", signature = S.luck, excluded = S.luck},
-    {name = "Heretic", signature = S.schoolOfFireMagic, excluded = S.firstAid},
+    {name = "Heretic", signature = S.fireMagic, excluded = S.firstAid},
     {name = "Ghoul", signature = S.necromancy, excluded = S.estates},
-    {name = "Doomed", signature = S.learning, excluded = S.schoolOfWaterMagic},
-    {name = "Necromancer", signature = S.schoolOfEarthMagic, excluded = S.luck},
-    {name = "Overlord", signature = S.offense, excluded = S.schoolOfAirMagic},
-    {name = "Outlaw", signature = S.estates, excluded = S.schoolOfWaterMagic},
+    {name = "Doomed", signature = S.learning, excluded = S.waterMagic},
+    {name = "Necromancer", signature = S.earthMagic, excluded = S.luck},
+    {name = "Overlord", signature = S.offense, excluded = S.airMagic},
+    {name = "Outlaw", signature = S.estates, excluded = S.waterMagic},
     {name = "Warlock", signature = S.sorcery, excluded = S.luck},
-    {name = "Barbarian", signature = S.battlefieldBallistics, excluded = S.learning},
-    {name = "Raider", signature = S.scouting, excluded = S.schoolOfWaterMagic},
-    {name = "Hexer", signature = S.schoolOfAirMagic, excluded = S.defense},
-    {name = "Beastmaster", signature = S.firstAid, excluded = S.schoolOfFireMagic},
-    {name = "Wanderer", signature = S.pathfinding, excluded = S.magicResistance},
-    {name = "Witch", signature = S.schoolOfWaterMagic, excluded = S.archery},
-    {name = "Elementalist", signature = S.siegeBallistics, excluded = S.magicResistance},
-    {name = "Planeswalker", signature = S.eagleEye, excluded = S.battleTactics},
+    {name = "Barbarian", signature = S.artillery, excluded = S.learning},
+    {name = "Raider", signature = S.scouting, excluded = S.waterMagic},
+    {name = "Hexer", signature = S.airMagic, excluded = S.armorer},
+    {name = "Beastmaster", signature = S.firstAid, excluded = S.fireMagic},
+    {name = "Wanderer", signature = S.pathfinding, excluded = S.resistance},
+    {name = "Witch", signature = S.waterMagic, excluded = S.archery},
+    {name = "Elementalist", signature = S.ballistics, excluded = S.resistance},
+    {name = "Planeswalker", signature = S.eagleEye, excluded = S.tactics},
     {name = "Enchanter", signature = S.mysticism, excluded = S.firstAid},
 }
 
@@ -329,7 +329,7 @@ end
 local function careerOffers(e: E.LevelOffered, r: E.LevelOfferedResult)
     local hero = e.hero
     if r.handled or r.primary < 0 then return end
-    if hero.id == C.hero.clova and e.level == 50 and hero:primaryRoom(C.primary.power) >= 2 then
+    if hero.id == C.hero.uland and e.level == 50 and hero:primaryRoom(C.primary.power) >= 2 then
         hero:improve(C.primary.power, 2)
         if not e.setup and hero.owner and hero.owner.present then
             W.ui:message(T.advanced_classes.training.uland({level = e.level, power = 2}))

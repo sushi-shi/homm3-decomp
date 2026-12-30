@@ -268,7 +268,7 @@ local function ignite(e: E.Attacked, _: E.AttackedResult)
     if not e.ranged or gun.creature ~= C.creature.catapult or not gun.alive or not target.alive then return end
     local hero = gun.hero
     if hero and e.battle.fort == 0 then
-        gun:cast(C.spell.spontaneousCombustion, target.hex, hero:skill(C.skill.siegeBallistics), 3)
+        gun:cast(C.spell.fireball, target.hex, hero:skill(C.skill.ballistics), 3)
     end
 end
 
@@ -278,13 +278,13 @@ local function slow(e: E.Ordered, _: E.OrderedResult)
     if e.order ~= "shoot" or not gun or gun.creature ~= C.creature.ballista or not gun.alive then return end
     local hero = gun.hero
     if not hero or not target or not target.alive then return end
-    local rank, speed = hero:skill(C.skill.battlefieldBallistics), target.speed
+    local rank, speed = hero:skill(C.skill.artillery), target.speed
     if rank == 0 or speed <= 1 then return end
     target.speed = math.max(1, speed - rank)
     W.ui:log(if target.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", target.creature)})
         else T.machine_upgrades.slowMany({units = G.name("units", target.creature)}))
     W.ui:sound("muckmire.wav")
-    target:show(C.effect.muckAndMire)
+    target:show(C.effect.slow)
 end
 
 -- The whole tent stack rolls its treatment when its turn comes. The same

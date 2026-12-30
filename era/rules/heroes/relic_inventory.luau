@@ -7,7 +7,7 @@ local W = require("../api/world")
 -- The weekly gifts of worn relics, each by its bit in `stopped`.
 export type Gift = number
 local gift = table.freeze({
-    skeletonWarriors = 6, royalGriffins = 7, bronzeGorgons = 8, archMages = 9, sprites = 10, zombieLords = 11,
+    skeletonWarriors = 6, royalGriffins = 7, mightyGorgons = 8, archMages = 9, sprites = 10, zombies = 11,
 })
 -- Those that a hero has stopped, one bit for each.
 local stopped = State.hero("relic_gifts.stopped")

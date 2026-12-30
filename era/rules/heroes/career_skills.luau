@@ -29,23 +29,23 @@ local curves: {[C.Skill]: Curve} = {
     [skill.wisdom] = curve("Wisdom", {3, 4, 5, 5, 5}, "Allows study of higher-level spells."),
     [skill.mysticism] = curve("Mysticism", {5, 10, 15, 20, 25}, "Restores flat mana plus a share of maximum mana."),
     [skill.luck] = curve("Luck", {1, 2, 3, 4, 5}, "Improves luck and the damage of lucky blows."),
-    [skill.siegeBallistics] = curve("Ballistics", {50, 75, 100, 150, 200}, "Improves siege engines and accuracy."),
+    [skill.ballistics] = curve("Ballistics", {50, 75, 100, 150, 200}, "Improves siege engines and accuracy."),
     [skill.eagleEye] = curve("Eagle Eye", {50, 65, 75, 85, 100}, "Learns opposing spells and powers magic artillery."),
     [skill.necromancy] = curve("Necromancy", {10, 20, 30, 40, 50}, "Raises fallen troops. The final percentage including equipment is halved."),
     [skill.estates] = curve("Estates", {250, 500, 750, 1000, 2000}, "Provides daily gold and a chance for resources after battle."),
-    [skill.schoolOfFireMagic] = curve("Fire Magic", {}, "Improves Fire spells. High mastery adds battlefield effects."),
-    [skill.schoolOfAirMagic] = curve("Air Magic", {}, "Improves Air spells. High mastery adds battlefield effects."),
-    [skill.schoolOfWaterMagic] = curve("Water Magic", {}, "Improves Water spells. High mastery adds battlefield effects."),
-    [skill.schoolOfEarthMagic] = curve("Earth Magic", {}, "Improves Earth spells. High mastery adds battlefield effects."),
-    [skill.magicScholar] = curve("Scholar", {3, 4, 5, 7, 10}, "Teaches spells and shares mana between heroes."),
-    [skill.battleTactics] = curve("Warfare", {1, 1, 2, 3, 4}, "Improves troop positioning and battle statistics."),
-    [skill.battlefieldBallistics] = curve("Artillery", {50, 100, 150, 250, 500}, "Improves the ballista."),
+    [skill.fireMagic] = curve("Fire Magic", {}, "Improves Fire spells. High mastery adds battlefield effects."),
+    [skill.airMagic] = curve("Air Magic", {}, "Improves Air spells. High mastery adds battlefield effects."),
+    [skill.waterMagic] = curve("Water Magic", {}, "Improves Water spells. High mastery adds battlefield effects."),
+    [skill.earthMagic] = curve("Earth Magic", {}, "Improves Earth spells. High mastery adds battlefield effects."),
+    [skill.scholar] = curve("Scholar", {3, 4, 5, 7, 10}, "Teaches spells and shares mana between heroes."),
+    [skill.tactics] = curve("Warfare", {1, 1, 2, 3, 4}, "Improves troop positioning and battle statistics."),
+    [skill.artillery] = curve("Artillery", {50, 100, 150, 250, 500}, "Improves the ballista."),
     [skill.learning] = curve("Learning", {20, 30, 40, 60, 75}, "Increases experience and can grant extra lessons at training sites."),
     [skill.offense] = curve("Offense", {10, 20, 30, 35, 40}, "Increases melee damage."),
-    [skill.defense] = curve("Armorer", {5, 10, 15, 20, 25}, "Reduces physical damage."),
+    [skill.armorer] = curve("Armorer", {5, 10, 15, 20, 25}, "Reduces physical damage."),
     [skill.intelligence] = curve("Intelligence", {25, 50, 75, 100, 125}, "Increases maximum mana."),
     [skill.sorcery] = curve("Sorcery", {10, 20, 30, 40, 50}, "Improves spell damage."),
-    [skill.magicResistance] = curve("Resistance", {10, 15, 20, 25, 30}, "Improves resistance to hostile magic."),
+    [skill.resistance] = curve("Resistance", {10, 15, 20, 25, 30}, "Improves resistance to hostile magic."),
     [skill.firstAid] = curve("First Aid", {30, 50, 75, 150, 250}, "Improves tent healing and rescues survivors after battle."),
 }
 
@@ -54,19 +54,19 @@ local function rankValue(id: C.Skill, rank: C.Mastery): C.Amount
     return curves[id].value[math.min(mastery.grandmaster, rank)] or 0
 end
 
-local machineSkills = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
+local machineSkills = {skill.ballistics, skill.artillery, skill.firstAid}
 local warfareSkill = C.skills.machine
 
 -- When Warfare joins the three machine skills, Artillery carries their
 -- career weight and saved promotion regardless of the visible icon.
 local function careerSkill(id: C.Skill, joined: boolean): C.Skill
-    return if joined and warfareSkill(id) then skill.battlefieldBallistics else id
+    return if joined and warfareSkill(id) then skill.artillery else id
 end
 
 local function lessonName(id: C.Skill): string
     if G.enabled("warfare") then
         if warfareSkill(id) then return "Warfare" end
-        if id == skill.battleTactics then return "Tactics" end
+        if id == skill.tactics then return "Tactics" end
     end
     return curves[id].name
 end
@@ -94,7 +94,7 @@ end
 
 -- What a hero can raise by choice, in the order of `Careers.raised`.
 local undead: {[Careers.Raised]: C.Creature} = {
-    C.creature.zombie, C.creature.wight, C.creature.vampire, C.creature.lich, C.creature.blackKnight
+    C.creature.walkingDead, C.creature.wight, C.creature.vampire, C.creature.lich, C.creature.blackKnight
 }
 local rates: {[Careers.Raised]: number} = {80, 55, 30, 25, 15}
 local function canRaise(rank: C.Mastery, index: Careers.Raised): boolean
@@ -110,7 +110,7 @@ end
 local function usualUndead(hero: W.Hero): C.Creature
     if not hero:wears(item.cloakOfTheUndeadKing) then return C.creature.skeleton end
     local rank = hero:rank(skill.necromancy)
-    return if rank == mastery.basic then C.creature.zombieLord
+    return if rank == mastery.basic then C.creature.zombie
         elseif rank == mastery.advanced then C.creature.wight else C.creature.lich
 end
 
@@ -204,7 +204,7 @@ local function mastered(hero: W.Hero, id: C.Skill): number
     return math.max(0, hero:rank(id) - 2)
 end
 local function longRange(e: E.HeroNumber, r: E.HeroNumberResult)
-    r.value += mastered(assert(e.hero), skill.siegeBallistics)
+    r.value += mastered(assert(e.hero), skill.ballistics)
 end
 local function factions(e: E.HeroNumber, r: E.HeroNumberResult)
     local less = mastered(assert(e.hero), skill.leadership)
@@ -212,7 +212,7 @@ local function factions(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local function teaching(e: E.HeroNumber, r: E.HeroNumberResult)
-    local rank = assert(e.hero):rank(skill.magicScholar)
+    local rank = assert(e.hero):rank(skill.scholar)
     r.value = if rank == mastery.grandmaster then 5 elseif rank > 0 then math.min(4, rank + 1) else 0
 end
 
@@ -230,12 +230,12 @@ local function meeting(e: E.HeroesMeet, _: E.HeroesMeetResult)
     local last = Careers.shared[second.id]
     if last:get(first) == W.game.day then return end
     local function strength(who: W.Hero): number
-        return rankValue(skill.magicScholar, who:rank(skill.magicScholar))
+        return rankValue(skill.scholar, who:rank(skill.scholar))
     end
     local amount = math.max(strength(hero), strength(other))
     if amount == 0 then return end
     for _, who in ipairs({hero, other}) do
-        if specialist(who, skill.magicScholar) then amount += 1 + who.level // 5 end
+        if specialist(who, skill.scholar) then amount += 1 + who.level // 5 end
     end
     last:set(first, W.game.day)
     for _, who in ipairs({hero, other}) do

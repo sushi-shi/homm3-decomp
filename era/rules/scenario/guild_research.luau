@@ -510,7 +510,7 @@ local function sellBook(town: W.Town, player: W.Player)
         ui:message(game:phrase(C.phrase.yogRejectsMagic, {}) or "")
         return
     end
-    local cost, picture = 500, {C.picture.artifact, C.item.spellbook}
+    local cost, picture = 500, {C.picture.artifact, C.item.spellBook}
     if player:resource(resource.gold) < cost then
         ui:message(words.cannotBuyBook({cost = cost}), picture)
     elseif ui:ask(words.buyBook({cost = cost}), picture) then
@@ -614,7 +614,7 @@ end
 local function visit(e: E.Clicked, r: E.ClickedResult)
     local town, player = assert(e.town), game.current
     if not C.buildings.mageGuild(e.slot) or not player or not ready:on(town) then return end
-    if town.faction == conflux and town:has(building.holyGrail) then return end
+    if town.faction == conflux and town:has(building.grail) then return end
     -- A town that another faction has rebuilt has other spells.
     if home:get(town) ~= town.faction + 1 then prepare(town) end
     openLibrary(town)

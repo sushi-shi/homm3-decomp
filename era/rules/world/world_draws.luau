@@ -32,7 +32,7 @@ export type Promotion = number
 local promotion = table.freeze({none = 0, half = 1, quarter = 2})
 local promotions: {[C.Creature]: C.Creature} = {
     [U.archangel] = U.supremeArchangel, [U.goldDragon] = U.diamondDragon,
-    [U.greaterTitan] = U.lordOfThunder, [U.archDevil] = U.hellBaron,
+    [U.titan] = U.lordOfThunder, [U.archDevil] = U.hellBaron,
     [U.ghostDragon] = U.bloodDragon, [U.blackDragon] = U.darknessDragon,
     [U.ancientBehemoth] = U.ghostBehemoth, [U.chaosHydra] = U.hellHydra,
     [U.phoenix] = U.sacredPhoenix,

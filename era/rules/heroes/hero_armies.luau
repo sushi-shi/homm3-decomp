@@ -14,8 +14,8 @@ local returned = State.hero("balanced_army.returned")
 
 type Machine = {read item: C.Item, read skill: C.Skill, read price: number}
 local machines: {Machine} = {
-    {item = item.ballista, skill = skill.battlefieldBallistics, price = 1500},
-    {item = item.ammoCart, skill = skill.siegeBallistics, price = 500},
+    {item = item.ballista, skill = skill.artillery, price = 1500},
+    {item = item.ammoCart, skill = skill.ballistics, price = 500},
     {item = item.firstAidTent, skill = skill.firstAid, price = 750},
 }
 local machineUnit: {C.Creature} = {C.creature.ballista, C.creature.ammoCart, C.creature.firstAidTent}

@@ -26,11 +26,11 @@ end
 
 local skill, spell = C.skill, C.spell
 local skills = {
-    skill.wisdom, skill.sorcery, skill.schoolOfFireMagic, skill.leadership, skill.magicResistance,
-    skill.luck, skill.intelligence, skill.archery, skill.siegeBallistics, skill.offense,
+    skill.wisdom, skill.sorcery, skill.fireMagic, skill.leadership, skill.resistance,
+    skill.luck, skill.intelligence, skill.archery, skill.ballistics, skill.offense,
 }
 local spells = {
-    spell.fireWall, spell.berserk, spell.fireblast, spell.fireShield, spell.spontaneousCombustion, spell.sacrifice, spell.firestorm,
+    spell.fireWall, spell.berserk, spell.inferno, spell.fireShield, spell.fireball, spell.sacrifice, spell.armageddon,
 }
 local power, knowledge = C.primary.power, C.primary.knowledge
 local basis, highest = 13, 95

@@ -14,19 +14,19 @@ local Names = require("./landmark_sites")
 local skill, item, gold = C.skill, C.item, C.resource.gold
 local tuition = 3000
 local martial = {
-    skill.archery, skill.leadership, skill.luck, skill.siegeBallistics,
-    skill.battleTactics, skill.battlefieldBallistics, skill.offense, skill.defense,
+    skill.archery, skill.leadership, skill.luck, skill.ballistics,
+    skill.tactics, skill.artillery, skill.offense, skill.armorer,
 }
 -- Wisdom and each school of magic have two chances in the daily draw.
 local arcane = {
-    skill.wisdom, skill.mysticism, skill.eagleEye, skill.schoolOfFireMagic, skill.schoolOfAirMagic,
-    skill.schoolOfWaterMagic, skill.schoolOfEarthMagic, skill.magicScholar, skill.intelligence, skill.sorcery,
-    skill.wisdom, skill.schoolOfFireMagic, skill.schoolOfAirMagic, skill.schoolOfWaterMagic, skill.schoolOfEarthMagic,
+    skill.wisdom, skill.mysticism, skill.eagleEye, skill.fireMagic, skill.airMagic,
+    skill.waterMagic, skill.earthMagic, skill.scholar, skill.intelligence, skill.sorcery,
+    skill.wisdom, skill.fireMagic, skill.airMagic, skill.waterMagic, skill.earthMagic,
 }
 local weapons = {
     item.centaursAxe, item.blackshardOfTheDeadKnight, item.greaterGnollsFlail, item.ogresClubOfHavoc,
     item.swordOfHellfire, item.sentinelsShield, item.helmOfTheAlabasterUnicorn, item.skullHelmet,
-    item.helmOfTheChaos, item.crownOfTheSupremeMagi, item.armorOfWonder, item.redDragonFlameTongue,
+    item.helmOfChaos, item.crownOfTheSupremeMagi, item.armorOfWonder, item.redDragonFlameTongue,
     item.dragonScaleShield, item.dragonScaleArmor, item.bowOfElvenCherrywood, item.goldenBow,
     item.axeOfSmashing, item.mithrilMail, item.swordOfSharpness, item.bowOfSeeking, item.hardenedShield,
 }
@@ -129,7 +129,7 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
         end
 
         if magic and not book then
-            offer(wizardry.buySpellbook(), 250, 100, false, function() return hero:equip(item.spellbook) end)
+            offer(wizardry.buySpellbook(), 250, 100, false, function() return hero:equip(item.spellBook) end)
         end
         if not spent(hero, place) then
             local gain = primaryGain()

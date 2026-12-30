@@ -10,7 +10,7 @@ local words = require("../api/text").gate_tolls
 local gold = C.resource.gold
 
 local function tolled(gate: W.Object?): boolean
-    return gate ~= nil and (gate.site == C.object.undergroundGate or gate.site == C.object.lithTwoway)
+    return gate ~= nil and (gate.site == C.object.subterraneanGate or gate.site == C.object.twoWayMonolith)
 end
 
 local function price(hero: W.Hero): number

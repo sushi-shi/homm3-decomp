@@ -11,17 +11,17 @@ local thresholds = Magic.thresholds
 -- These let a share of something through: of a blow, a spell or the speed.
 local function reduction(id: C.Spell): boolean
     return id == C.spell.shield or id == C.spell.airShield
-        or C.spells.protection(id) or id == C.spell.muckAndMire
+        or C.spells.protection(id) or id == C.spell.slow
 end
 
 -- These add points to the numbers of a stack or take them away, from Bless to
 -- Haste, and Slayer.
 local function points(id: C.Spell): boolean
-    return (id >= C.spell.bless and id <= C.spell.tailWind) or id == C.spell.slayer
+    return (id >= C.spell.bless and id <= C.spell.haste) or id == C.spell.slayer
 end
 -- Those of them that change nothing but attack or defense.
 local function attackOrDefense(id: C.Spell): boolean
-    return (id >= C.spell.bloodLust and id <= C.spell.disruptiveRay) or id == C.spell.slayer
+    return (id >= C.spell.bloodlust and id <= C.spell.disruptingRay) or id == C.spell.slayer
 end
 -- And those that change morale or luck: Mirth, Sorrow, Fortune and Misfortune.
 local function moraleOrLuck(id: C.Spell): boolean
@@ -41,12 +41,12 @@ local function scaling(h: Records.Adventurer, id: C.Spell, strength: number): nu
     if C.spells.protection(id) then
         return math.min(99, strength // 4 + 7)
     end
-    if id == C.spell.backlash then return math.min(100, strength // 4 + 7) end
+    if id == C.spell.magicMirror then return math.min(100, strength // 4 + 7) end
     if id == C.spell.shield or id == C.spell.airShield then
         if strength >= 30 then return math.min(99, strength // 5 + 5) end
         return M.gradeValue(thresholds(strength, {15, 20, 25}), 3, 5, 8)
     end
-    if id == C.spell.muckAndMire then
+    if id == C.spell.slow then
         if strength >= 40 then return math.min(95, strength // 5 + 4) end
         return 2 * thresholds(strength, {15, 20, 25, 30, 35})
     end
@@ -58,10 +58,10 @@ local function scaling(h: Records.Adventurer, id: C.Spell, strength: number): nu
         return thresholds(strength, {25, 30, 35, 45, 55, 70, 90, 105, 130, 160, 200, 250})
     end
     if id == C.spell.bless or id == C.spell.curse then return thresholds(strength, {25, 65, 105, 160, 250}) end
-    if moraleOrLuck(id) or id == C.spell.counterstroke then
+    if moraleOrLuck(id) or id == C.spell.counterstrike then
         return thresholds(strength, {40, 70, 120, 180, 250})
     end
-    if id == C.spell.tailWind then
+    if id == C.spell.haste then
         return if strength >= 150 then strength // 30 else thresholds(strength, {35, 45, 75, 110})
     end
     if id == C.spell.prayer then
@@ -77,10 +77,10 @@ local function statBonus(h: Records.Adventurer, id: C.Spell, strength: number): 
     local bonus = scaling(h, id, strength)
     if reduction(id) then bonus = -bonus end
     if (id == C.spell.prayer and A.count(A.sets.Angels, h.worn) >= 5)
-        or (id == C.spell.tailWind and h.worn[C.item.bootsOfHaste]) then bonus += 2 end
-    if id == C.spell.bloodLust and A.count(A.sets.Battle, h.worn) >= 4 then bonus += 4 end
+        or (id == C.spell.haste and h.worn[C.item.bootsOfHaste]) then bonus += 2 end
+    if id == C.spell.bloodlust and A.count(A.sets.Battle, h.worn) >= 4 then bonus += 4 end
     if (id == C.spell.shield and h.worn[C.item.dragonboneGreaves])
-        or (id == C.spell.muckAndMire and h.worn[C.item.deadMansBoots]) then bonus -= 5 end
+        or (id == C.spell.slow and h.worn[C.item.deadMansBoots]) then bonus -= 5 end
     return bonus
 end
 

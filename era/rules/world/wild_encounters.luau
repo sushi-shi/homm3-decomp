@@ -99,7 +99,7 @@ end
 --     . B . D
 --     A . C .
 local fields = {
-    O.cloverField2, O.cursedGround, O.evilFog, O.fieryFields, O.holyGround,
+    O.cloverField, O.cursedGround, O.evilFog, O.fieryFields, O.holyGround,
     O.lucidPools, O.magicClouds, O.magicPlains, O.rocklands,
 }
 local function grounds(_: E.MapPrepared, _: E.MapPreparedResult)

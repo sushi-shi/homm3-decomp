@@ -82,7 +82,7 @@ end
 
 local function fireproof(unit: C.Creature): boolean
     return oneOf(unit, {
-        U.ironGolem, U.efreet, U.efreetSultan, U.redDragon, U.blackDragon, U.fireElemental, U.goldGolem, U.diamondGolem,
+        U.ironGolem, U.efreeti, U.efreetSultan, U.redDragon, U.blackDragon, U.fireElemental, U.goldGolem, U.diamondGolem,
         U.magicElemental, U.magmaElemental, U.energyElemental, U.firebird, U.phoenix, U.darknessDragon, U.sacredPhoenix,
         U.fireMessenger, U.hellSteed
     })

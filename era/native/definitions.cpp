@@ -265,12 +265,12 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                 const int id=s.id("Skill",key);
                 const auto& v=value.list(3,3);
                 require(id==skill::logistics || id==skill::archery || id==skill::offense ||
-                        id==skill::defense || id==skill::magicResistance || id==skill::learning ||
+                        id==skill::armorer || id==skill::resistance || id==skill::learning ||
                         id==skill::sorcery || id==skill::intelligence || id==skill::necromancy ||
                         id==skill::eagleEye,"skill has no fractional rank curve");
                 std::array<int,3> ranks{};
                 for (int i=0;i<3;++i)
-                    ranks[i]=v[i].integer(1,id==skill::defense || id==skill::magicResistance ? 10000 : 50000);
+                    ranks[i]=v[i].integer(1,id==skill::armorer || id==skill::resistance ? 10000 : 50000);
                 assign(d.skillRates,id,ranks,key);
             } else if (group=="upgrades" || group=="fort") {
                 const int from=s.id("Creature",key), to=s.id("Creature",value.string());

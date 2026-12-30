@@ -97,18 +97,18 @@ local passives: {[Records.Passive]: string} = {
 }
 
 local factionSpell: {[C.Faction]: C.Spell} = {
-    [0] = spells.cure, spells.shield, spells.lightningBolt, spells.spontaneousCombustion, spells.animateDead,
-    spells.magicBolt, spells.bloodLust, spells.tailWind, spells.summonAirElemental
+    [0] = spells.cure, spells.shield, spells.lightningBolt, spells.fireball, spells.animateDead,
+    spells.magicArrow, spells.bloodlust, spells.haste, spells.summonAirElemental
 }
 local schools: {[Records.Role]: {C.Spell}} = {
     [role.archMage] = {
-        spells.landMine, spells.fireWall, spells.magicBolt, spells.iceRay, spells.lightningBolt, spells.decay,
-        spells.chainLightning, spells.frostRing, spells.spontaneousCombustion, spells.fireblast,
-        spells.meteorShower, spells.deathRipple, spells.sacredBreath, spells.firestorm
+        spells.landMine, spells.fireWall, spells.magicArrow, spells.iceBolt, spells.lightningBolt, spells.implosion,
+        spells.chainLightning, spells.frostRing, spells.fireball, spells.inferno,
+        spells.meteorShower, spells.deathRipple, spells.destroyUndead, spells.armageddon
     },
     [role.warden] = {
         spells.shield, spells.airShield, spells.fireShield, spells.dispel, spells.resurrection, spells.animateDead,
-        spells.prayer, spells.tailWind, spells.muckAndMire, spells.berserk, spells.hypnotize, spells.blind,
+        spells.prayer, spells.haste, spells.slow, spells.berserk, spells.hypnotize, spells.blind,
         spells.clone, spells.summonFireElemental
     },
 }
@@ -226,7 +226,7 @@ end
 -- Magic skill already supplies the commander's resistance on this panel.
 local magic: {[C.Mastery]: number} = {[0] = 0, 10, 15, 20, 30, 40}
 local function protection(o: Records.Officer, resistance: C.Mastery): number
-    return math.clamp(o.golem + magic[o.magic] + Skills.rankValue(C.skill.magicResistance, resistance), 0, 100)
+    return math.clamp(o.golem + magic[o.magic] + Skills.rankValue(C.skill.resistance, resistance), 0, 100)
 end
 
 local function spellEffect(spell: C.Spell, power: number): number
@@ -234,8 +234,8 @@ local function spellEffect(spell: C.Spell, power: number): number
     if spell == spells.fireShield then return math.clamp(power // 10 + 8, 2, 100) end
     if spell == spells.resurrection or spell == spells.animateDead then return 10 * power end
     if spell == spells.prayer then return math.clamp(power // 40, 2, 100) end
-    if spell == spells.tailWind then return math.clamp(power // 30, 2, 100) end
-    if spell == spells.muckAndMire then return math.clamp(100 - power // 4, 20, 90) end
+    if spell == spells.haste then return math.clamp(power // 30, 2, 100) end
+    if spell == spells.slow then return math.clamp(100 - power // 4, 20, 90) end
     if spell == spells.hypnotize then return 20 * power end
     return 0
 end

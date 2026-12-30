@@ -65,10 +65,10 @@ local function aiming(e: E.Aiming, _: E.AimingResult)
     local hero = battle:hero(side)
     if not hero then return end
     local altars = journal.active(hero, journal.altars)
-    if e.order == "spell" and e.spell == spell.magicBolt and bit32.btest(altars, favor.fork) then
+    if e.order == "spell" and e.spell == spell.magicArrow and bit32.btest(altars, favor.fork) then
         for _, other in ipairs(battle:stacks(Combat.enemy(side))) do
             if other.alive and not (target and target.id == other.id) then
-                battle:castAsHero(side, spell.magicBolt, other.hex)
+                battle:castAsHero(side, spell.magicArrow, other.hex)
             end
         end
     elseif (e.order == "melee" or e.order == "shoot") and target and target:is(trait.alive)

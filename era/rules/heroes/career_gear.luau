@@ -34,7 +34,7 @@ local sets = table.freeze({
         [6] = {4, 4, 4, 4},
     }),
     Dragon = collection("Dragon", 
-        {I.dragonboneGreaves, I.dragonWingTabard, I.necklaceOfDragonteeth, I.crownOfDragonTooth,
+        {I.dragonboneGreaves, I.dragonWingTabard, I.necklaceOfDragonteeth, I.crownOfDragontooth,
         I.dragonScaleShield, I.dragonScaleArmor}, {
         [3] = {0, 0, 3, 3},
         [4] = {4, 1, 1, 1},
@@ -47,7 +47,7 @@ local sets = table.freeze({
         [3] = {1, 1, 1, 1},
         [4] = {2, 2, 0, 0},
     }),
-    Battle = collection("Battle", {I.centaursAxe, I.targOfTheRampagingOgre, I.pendantOfDispassion, I.tunicOfTheCyclopsKing, I.helmOfTheChaos}, {
+    Battle = collection("Battle", {I.centaursAxe, I.targOfTheRampagingOgre, I.pendantOfDispassion, I.tunicOfTheCyclopsKing, I.helmOfChaos}, {
         [3] = {2, 2, 0, 0},
         [4] = {1, 1, 1, 1},
         [5] = {2, 2, 2, 2},
@@ -184,7 +184,7 @@ local slots: {C.Wear} = {
     wear.leftHand, wear.finger
 }
 local quality: {{C.Item}} = {
-    {I.inexhaustableCartOfOre, I.inexhaustableCartOfLumber},
+    {I.inexhaustibleCartOfOre, I.inexhaustibleCartOfLumber},
     {I.badgeOfCourage, I.capeOfConjuring, I.necklaceOfSwiftness, I.pendantOfLife,
         I.ambassadorsSash, I.endlessBagOfGold, I.endlessPurseOfGold, I.everflowingCrystalCloak,
         I.everpouringVialOfMercury, I.eversmokingRingOfSulfur, I.ringOfInfiniteGems, I.statesmansMedal,
@@ -195,7 +195,7 @@ local quality: {{C.Item}} = {
 }
 local function artifact(_: E.Configuring, _r: E.ConfiguringResult)
     local spareForPeople = {I.badgeOfCourage, I.crestOfValor, I.glyphOfGallantry, I.blankHornedRing, I.blankGemmedRing}
-    for id = I.spellbook, I.blankHorn do
+    for id = I.spellBook, I.blankHorn do
         local row = World.game:artifact(id)
         if not row then continue end
         row.price = A.amount(row.price + 1000, 1000000)
@@ -353,7 +353,7 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
         skill.name = skillText(id, 0)
         for rank = 1, 5 do skill:setText(rank, skillText(id, rank)) end
     end
-    for id = I.spellbook, I.blankHorn do
+    for id = I.spellBook, I.blankHorn do
         local row = game:artifact(id)
         if not row then continue end
         local own = C.items.regalia(id)

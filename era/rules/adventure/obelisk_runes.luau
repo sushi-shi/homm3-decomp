@@ -6,7 +6,7 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").obelisk_runes
 
-local flight, waterWalk = C.spell.flight, C.spell.waterWalk
+local fly, waterWalk = C.spell.fly, C.spell.waterWalk
 -- The spell of each rune, 0 for a bare obelisk.
 local rune = State.object("obelisk_runes.spell") :: State.Saved<W.Object, C.Spell>
 
@@ -28,7 +28,7 @@ local function read(e: E.Visited, _: E.VisitedResult)
     if spell == 0 then return end
     if e.human then
         if W.ui:ask(words.cast({spell = G.name("spell", spell)}), {C.picture.spell, spell}) then hero:cast(spell) end
-    elseif spell == flight or spell == waterWalk then
+    elseif spell == fly or spell == waterWalk then
         hero:cast(spell)
     else
         -- The computer has no use for the others and takes their power.

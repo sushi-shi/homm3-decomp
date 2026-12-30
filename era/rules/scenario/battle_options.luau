@@ -9,7 +9,7 @@ local State = require("../api/state")
 
 -- Tactics adds speed. The definition switches the phase before a battle off.
 local function formation(e: E.HeroNumber, r: E.HeroNumberResult)
-    local rank = if e.hero then e.hero:skill(C.skill.battleTactics) else 0
+    local rank = if e.hero then e.hero:skill(C.skill.tactics) else 0
     if rank > 0 then r.value += G.measure("power", 0, {rank = rank, high = 3}) end
 end
 
@@ -25,7 +25,7 @@ local function quick(e: E.Engaging, r: E.EngagingResult)
 end
 
 local function fortification(e: E.HeroNumber, r: E.HeroNumberResult)
-    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.siegeBallistics)}) end
+    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.ballistics)}) end
 end
 
 -- The rings and the vial count as ranks. The Elixir stands for five.
