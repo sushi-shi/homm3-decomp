@@ -10,7 +10,7 @@ local a, m = C.item, C.creature
 local text = T.artifact_boost
 local maxStack = 2147483647
 local maxRecruits = 32767 -- The army join decision receives a signed short.
-type Company = { relic: number, unit: number, count: number, mask: number }
+type Company = { relic: C.Item, unit: C.Creature, count: number, mask: number } -- its bit of `Inventory.gift`
 local companies: {Company} = {
     { relic = a.birdOfPerception, unit = m.royalGriffin, count = 6, mask = bit32.lshift(1, 7) },
     { relic = a.sphereOfPermanence, unit = m.bronzeGorgon, count = 1, mask = bit32.lshift(1, 8) },
@@ -28,7 +28,7 @@ local function recruitment(e: E.Clicked, r: E.ClickedResult)
     end
 end
 
-local function companySize(company: Company, wisdom: number, defense: number): number
+local function companySize(company: Company, wisdom: C.Mastery, defense: number): number
     if company.unit ~= m.archMage and company.unit ~= m.bronzeGorgon then return company.count end
     return G.measure("growth", company.count, {
         rank = if company.unit == m.archMage then wisdom else 0,
@@ -71,7 +71,7 @@ local function movement(): number
     return G.measure("duration", 0)
 end
 
-local effects: {[number]: () -> string} = {
+local effects: {[C.Item]: () -> string} = {
     [a.surcoatOfCounterpoise] = text.surcoat,
     [a.deadMansBoots] = text.spareBoots,
     [a.pendantOfTotalRecall] = text.experience,
@@ -124,7 +124,7 @@ local function medal(e: E.Clicked, r: E.ClickedResult)
     local faction, b = town.faction, C.building
     local special = if faction == C.faction.rampart or faction == C.faction.necropolis then b.specialBuilding
         elseif faction == C.faction.dungeon then b.extra1 else b.extra0
-    local plan: {number} = {}
+    local plan: {C.Building} = {}
     for _, id in ipairs({b.dwelling0, b.dwelling0Upg, special, b.resourceSilo}) do
         if not town:has(id) and town:possible(id) then table.insert(plan, id) end
     end

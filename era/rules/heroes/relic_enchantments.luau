@@ -43,13 +43,13 @@ end
 
 -- The map has drawn its own treasures by the old classes. The new ones hold
 -- for everything that comes later.
-local classes: {{number}} = {
+local classes: {[C.Quality]: {C.Item}} = {
     {a.ringOfLife},
     {a.vialOfLifeblood, a.pendantOfDispassion, a.pendantOfSecondSight, a.pendantOfFreeWill, a.pendantOfTotalRecall},
     {a.pendantOfLife, a.pendantOfDeath, a.pendantOfHoliness},
 }
 local function rarity(_: E.MapPrepared, _r: E.MapPreparedResult)
-    local function classify(items: {number}, quality: number)
+    local function classify(items: {C.Item}, quality: C.Quality)
         for _, id in ipairs(items) do
             local artifact = W.game:artifact(id)
             if artifact then artifact.quality = quality end
@@ -103,7 +103,7 @@ local function aura(e: E.BattleSetup, _: E.BattleSetupResult)
     for side = 0, 1 do
         local hero = battle:hero(side)
         if not hero then continue end
-        local function lay(group: number, id: number, livingOnly: boolean)
+        local function lay(group: C.Side, id: C.Spell, livingOnly: boolean)
             for _, stack in ipairs(battle:stacks(group)) do
                 if stack.alive and (not livingOnly or stack:is(C.trait.alive)) and stack:accepts(id, side) then
                     stack:affect(id, rounds, 0)

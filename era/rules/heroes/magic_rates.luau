@@ -19,8 +19,12 @@ local function spellPower(q: G.Value): G.Term
     return {op = "scale", n = 20000 * (1 + q.rank)}
 end
 
+-- The faces of the cards of prophecy. The higher ones give more, and an
+-- inverted ace takes a point away.
+export type Face = number
+local face = table.freeze({invertedAce = 0, ace = 1, page = 2, knight = 3, queen = 4, king = 5})
 local function suit(q: G.Value): G.Term
-    return {op = "add", n = if q.rank == 0 then -1 else q.rank}
+    return {op = "add", n = if q.rank :: Face == 0 then -1 else q.rank}
 end
 
 -- An inverted face divides the sacrificed points among three other stats.

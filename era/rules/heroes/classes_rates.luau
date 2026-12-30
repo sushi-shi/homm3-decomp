@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 
 -- Wider skill lists require more points for the same career grade.
@@ -39,7 +40,7 @@ end
 
 -- Scholar improves the chance that practice counts toward an upgrade.
 local function training(q: G.Value): G.Term?
-    if q.rank == 0 then return nil end
+    if q.rank :: C.Mastery == 0 then return nil end
     return {op = "add", n = 2500}
 end
 
