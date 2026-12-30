@@ -6283,9 +6283,26 @@ bool advManager::UpdBottomViewNewTurn(bool force_update)
         return false;
     }
 
+#if HOMM3_FIX_BUGS
+    // Building the panel again while it is up is silent. It can still be up
+    // from an earlier turn, or have been built while sounds were off.
+    static i32 announcedPlayer = NO_PLAYER;
+    static i32 announcedTurn = 0;
+    const i32 turn = gpGame->get_current_turn();
+    const bool playSound = CurrentBottomView != BVTYPE_NEW_TURN
+        || announcedPlayer != giCurPlayer || announcedTurn != turn;
+    if (gpSoundManager->m_playSounds) {
+        announcedPlayer = giCurPlayer;
+        announcedTurn = turn;
+    }
+#endif
     ClearBottomView();
     CurrentBottomView = BVTYPE_NEW_TURN;
+#if HOMM3_FIX_BUGS
+    advWindow->set_bottom_view(new TBottomViewNewTurn(advWindow, playSound));
+#else
     advWindow->set_bottom_view(new TBottomViewNewTurn(advWindow));
+#endif
     advWindow->UpdateResourceDisplay(true, true);
     return true;
 }

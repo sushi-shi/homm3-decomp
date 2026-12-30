@@ -2964,6 +2964,10 @@ void game::SetupOrigData()
     giWeekType = weekTypeNormal;
     giWeekTypeExtra = 0;
     bIsCheater = 0;
+#if HOMM3_FIX_BUGS
+    // Every load and every new scenario starts here (see LoadGame).
+    townCheat = false;
+#endif
 
     strncpy(cGameFilename, (*GameText)[GENERAL_TEXT_NEW_GAME_SAVE_NAME], sizeof(cGameFilename));
     cGameFilename[sizeof(cGameFilename) - 1] = 0;
