@@ -182,6 +182,10 @@ void levelSettled(const hero& who, const LevelPlan& plan, int more)
 {
     if (!handles(onLevelSettled) || !known(who))
         return;
+    LevelSettled e = { who.id, who.Level, gbInNewGameSetup != 0, plan.learned, more };
+    LevelSettledResult r;
+    emit(e, r);
+    World::settle();
 }
 
 int primaryCap()

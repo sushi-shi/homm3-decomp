@@ -198,7 +198,7 @@ end
 local function strongest(): number
     local total = 0
     for faction = 0, 8 do
-        local best = game:recruit(faction, 7, true)
+        local best = game.rules:bred(faction, 13)
         if best then total += best.health end
     end
     return total

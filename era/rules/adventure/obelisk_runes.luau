@@ -40,8 +40,7 @@ local function inspect(e: E.Looking, r: E.LookingResult)
     local spell = rune:get(stone)
     if spell == 0 then return end
     r.text = words.rune({hint = e.text, spell = G.name("spell", spell)})
-    r.picture = C.picture.spell
-    r.number = spell
+    r.pictures[0].kind, r.pictures[0].number = C.picture.spell, spell
 end
 
 return table.freeze({carve = carve, read = read, inspect = inspect})
