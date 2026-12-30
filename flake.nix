@@ -141,8 +141,11 @@
 
       devShells.${system}.default = pkgs.mkShell {
         name = "homm3-engine";
-        packages = tools ++ llvmTools ++ [ wine ];
-        shellHook = sdk + wineEnv;
+        # libclang and its bindings are for era/names.
+        packages = tools ++ llvmTools ++ [ wine (pkgs.python3.withPackages (ps: [ ps.libclang ])) ];
+        shellHook = sdk + wineEnv + ''
+          export LIBCLANG_PATH="${pkgs.llvmPackages_21.clang-unwrapped.lib}/lib"
+        '';
       };
     };
 }
