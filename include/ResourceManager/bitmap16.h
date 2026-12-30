@@ -48,10 +48,10 @@ public:
                 const u16* data, i32 size);
     Bitmap16Bit(const char* name, const char* path);
     void import(i32 w, i32 h, const u16* data, i32 size);
-    void reference(i32 w, i32 h, i32 pitch, u16* data);
+    void reference(i32 w, i32 h, i32 pitch, TScreenPixels data);
 
     static void SetPixelFormat(u32 red, u32 green, u32 blue);
-    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, bool alpha) const;
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, bool alpha) const;
 
     void Draw(i32 sx, i32 sy, i32 sw, i32 sh,
               Bitmap16Bit* dst, i32 dx, i32 dy, bool alpha) const;

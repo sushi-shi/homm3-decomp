@@ -48,13 +48,6 @@ static inline TPixel32 PaletteColor32(u32 red, u32 green,
     return kPixel32PaletteBits | (red << 16) | (green << 8) | blue;
 }
 
-// The 32-bit table of a palette known only by its 16-bit colors.
-static void WidenPalette(TPixel32* p32, const u16* p16)
-{
-    for (i32 index = 0; index < PALETTE_COLOR_COUNT; ++index)
-        p32[index] = kPixel32PaletteBits | Pixel32FromRGB565(p16[index]);
-}
-
 static void FillPalette32(TPixel32* p32, const u8* p24)
 {
     for (i32 index = 0; index < PALETTE_COLOR_COUNT; ++index) {
@@ -229,15 +222,6 @@ static void GrayTable(TColor* table, const TPaletteChannels& mask)
 TPalette16::TPalette16()
     : resource(NULL, RType_null)
 {
-}
-
-// Only the 16-bit colors are known, so the 32-bit ones are widened from
-// them.
-TPalette16::TPalette16(const u16* data)
-    : resource(NULL, RType_null)
-{
-    memcpy(Palette, data, sizeof(Palette));
-    WidenPalette(Palette32, Palette);
 }
 
 TPalette16::TPalette16(const TPalette24& p24, i32 rbits, i32 rshift,

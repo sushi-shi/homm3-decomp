@@ -297,6 +297,7 @@ void GameWindowShape(bool fullScreen, DWORD& style, DWORD& exStyle,
         style = WS_POPUP | WS_VISIBLE;
         if (resizable) {
             window = MonitorArea(monitor, false);
+            window.bottom += gpPresenter->FullScreenExtraRows();
         } else {
             exStyle = WS_EX_TOPMOST;
             SetRect(&window, 0, 0, gScreen.width, gScreen.height);
@@ -317,6 +318,47 @@ void GameWindowShape(bool fullScreen, DWORD& style, DWORD& exStyle,
     }
     SetRect(&window, gConfig.wc.winX, gConfig.wc.winY,
             gConfig.wc.winX + width, gConfig.wc.winY + height);
+}
+
+RECT WindowMonitorArea()
+{
+    return MonitorArea(MonitorFromWindow(hwndApp, MONITOR_DEFAULTTONEAREST), false);
+}
+
+void SwitchGameWindow(bool fullScreen)
+{
+    DWORD style;
+    DWORD exStyle;
+    RECT window;
+    GameWindowShape(fullScreen, style, exStyle, window);
+    if (fullScreen)
+        ShowWindow(hwndApp, SW_SHOWNORMAL);
+    SetWindowLongA(hwndApp, GWL_STYLE, style);
+    SetWindowLongA(hwndApp, GWL_EXSTYLE, exStyle);
+    KBChangeMenu(NULL);
+    SetWindowPos(hwndApp, exStyle & WS_EX_TOPMOST ? HWND_TOPMOST : HWND_NOTOPMOST,
+                 window.left, window.top, window.right - window.left,
+                 window.bottom - window.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+}
+
+bool UnderWine()
+{
+    const HMODULE ntdll = GetModuleHandleA("ntdll.dll");
+    return ntdll && GetProcAddress(ntdll, "wine_get_version");
+}
+
+bool UnderWineOnMac()
+{
+    typedef void(__cdecl * TWineGetHostVersion)(const char** system, const char** release);
+    if (!UnderWine())
+        return false;
+    const TWineGetHostVersion getHostVersion = reinterpret_cast<TWineGetHostVersion>(
+        GetProcAddress(GetModuleHandleA("ntdll.dll"), "wine_get_host_version"));
+    const char* system = NULL;
+    const char* release = NULL;
+    if (getHostVersion)
+        getHostVersion(&system, &release);
+    return system && strstr(system, "Darwin");
 }
 
 // The pointer stays on the picture in full screen while the game is in

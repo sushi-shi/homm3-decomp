@@ -232,6 +232,7 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     fullscreenMinimize = source.Flag("Graphics.Fullscreen.Minimize", false);
     windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, 2);
     gdiScalingFilter = source.Number("Graphics.GDI.Scaling", 0, 2);
+    LoadOpenGlOptions(source.Number("Graphics.OpenGL.Scaling", 0, -1));
     scalingThreads = source.Number("Graphics.Threads", 0, 0);
     newTrue32 = source.Number("Graphics.NewTrue32", 0, 0);
     systemCursors = source.Flag("Graphics.SystemCursors", true);
@@ -305,6 +306,114 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     windowX = source.PlayerNumber("Window.Position", 0, 0);
     windowY = source.PlayerNumber("Window.Position", 1, 0);
     windowMonitor = source.PlayerString("Window.Monitor", "");
+}
+
+namespace {
+// The names of the colour channels in the keys Graphics.OpenGL.Colors.*.
+const char* const kOpenGlChannelNames[TOpenGlColors::CHANNEL_COUNT] = {
+    "Rgb", "Red", "Green", "Blue"
+};
+
+std::string OpenGlKey(const char* name)
+{
+    return std::string("Graphics.OpenGL.") + name;
+}
+
+std::string OpenGlColorKey(i32 channel, const char* name)
+{
+    return OpenGlKey("Colors.") + kOpenGlChannelNames[channel] + name;
+}
+
+float FromThousandths(u32 value)
+{
+    return value > 1000 ? 1.0f : static_cast<float>(value) / 1000.0f;
+}
+
+i32 ToThousandths(float value)
+{
+    return static_cast<i32>(value * 1000.0f + 0.5f);
+}
+
+// Two thousandths in one number: the first in the low 16 bits.
+void SplitThousandths(i32 both, float& first, float& second)
+{
+    const u32 bits = static_cast<u32>(both);
+    first = FromThousandths(bits & 0xffff);
+    second = FromThousandths(bits >> 16);
+}
+
+i32 JoinThousandths(float first, float second)
+{
+    return ToThousandths(first) | (ToThousandths(second) << 16);
+}
+
+// The left and right end of a channel's levels, which only count when the
+// left one is the smaller.
+void ReadLevelEnds(const THDIni& settings, const std::string& key, float& left, float& right)
+{
+    SplitThousandths(settings.GetInt(key.c_str(), 0, JoinThousandths(0.0f, 1.0f)), left, right);
+    if (left >= right) {
+        left = 0.0f;
+        right = 1.0f;
+    }
+}
+}
+
+// filter is Graphics.OpenGL.Scaling, negative when the player has not
+// chosen one; the choice made for them is written down at once.
+void THDOptions::LoadOpenGlOptions(i32 filter)
+{
+    if (filter < 0) {
+        filter = SteamCopy() ? OPENGL_FILTER_FSR : OPENGL_FILTER_HERMITE;
+        SaveOpenGlOption("Scaling", filter);
+    }
+    openGl.filter = filter < OPENGL_FILTER_COUNT ? filter : OPENGL_FILTER_HERMITE;
+    openGl.renderer = m_settings.GetInt(OpenGlKey("Renderer").c_str(), 0, OPENGL_RENDERER_AUTO);
+    if (openGl.renderer < OPENGL_RENDERER_AUTO || openGl.renderer > OPENGL_RENDERER_3)
+        openGl.renderer = OPENGL_RENDERER_AUTO;
+    openGl.useSingleWindow = m_settings.GetInt(OpenGlKey("UseSingleWindow").c_str(), 0, 0);
+    openGl.childResizeMode = m_settings.GetInt(OpenGlKey("ChildResizeMode").c_str(), 0, -1);
+    openGl.keepAspect = m_settings.GetInt(OpenGlKey("Aspect").c_str(), 0, 1) != 0;
+    openGl.vSync = m_settings.GetInt(OpenGlKey("VSync").c_str(), 0, 1);
+    openGl.benchmark = m_settings.GetInt(OpenGlKey("Benchmark").c_str(), 0, 0) != 0;
+    openGl.showFps = m_settings.GetInt(OpenGlKey("ShowFPS").c_str(), 0, 0) != 0;
+
+    TOpenGlColors& colors = openGl.colors;
+    SplitThousandths(m_settings.GetInt(OpenGlKey("Colors.HueSat").c_str(), 0,
+                                       JoinThousandths(0.5f, 0.5f)),
+                     colors.hue, colors.saturation);
+    for (i32 channel = 0; channel < TOpenGlColors::CHANNEL_COUNT; ++channel) {
+        ReadLevelEnds(m_settings, OpenGlColorKey(channel, "Input"), colors.inputLeft[channel],
+                      colors.inputRight[channel]);
+        ReadLevelEnds(m_settings, OpenGlColorKey(channel, "Output"), colors.outputLeft[channel],
+                      colors.outputRight[channel]);
+        const i32 gamma = m_settings.GetInt(OpenGlColorKey(channel, "Gamma").c_str(), 0, 500);
+        colors.gamma[channel] = gamma < 0 ? 0.0f : FromThousandths(static_cast<u32>(gamma));
+    }
+}
+
+void THDOptions::SaveOpenGlOption(const char* name, i32 value)
+{
+    m_settings.SetInt(OpenGlKey(name).c_str(), 0, value);
+    SaveSettings();
+}
+
+void THDOptions::SaveOpenGlColors()
+{
+    const TOpenGlColors& colors = openGl.colors;
+    m_settings.SetInt(OpenGlKey("Colors.HueSat").c_str(), 0,
+                      JoinThousandths(colors.hue, colors.saturation));
+    for (i32 channel = 0; channel < TOpenGlColors::CHANNEL_COUNT; ++channel) {
+        m_settings.SetInt(OpenGlColorKey(channel, "Input").c_str(), 0,
+                          JoinThousandths(colors.inputLeft[channel],
+                                          colors.inputRight[channel]));
+        m_settings.SetInt(OpenGlColorKey(channel, "Gamma").c_str(), 0,
+                          ToThousandths(colors.gamma[channel]));
+        m_settings.SetInt(OpenGlColorKey(channel, "Output").c_str(), 0,
+                          JoinThousandths(colors.outputLeft[channel],
+                                          colors.outputRight[channel]));
+    }
+    SaveSettings();
 }
 
 void THDOptions::SaveSettings() const

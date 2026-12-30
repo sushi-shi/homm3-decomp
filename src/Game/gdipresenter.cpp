@@ -15,25 +15,11 @@
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "remote.h"
-#include "resourcemanager.h"
 #include "scalers.h"
+#include "screenbuffers.h"
 #include "screengeometry.h"
-#include "smackmgr.h"
+#include "truecolor.h"
 #include "wingraph.h"
-#include "winmgr.h"
-
-// The game draws RGB565 pixels whatever the desktop uses.
-static const u32 RED_MASK_565 = 0xf800;
-static const u32 GREEN_MASK_565 = 0x07e0;
-static const u32 BLUE_MASK_565 = 0x001f;
-
-// A 565 pixel widened to 8 bits a channel by shifting: the low bits
-// stay zero, so white becomes 0xf8fcf8.
-static inline u32 Widen565(u16 pixel)
-{
-    return ((pixel & RED_MASK_565) << 8) | ((pixel & GREEN_MASK_565) << 5)
-           | ((pixel & BLUE_MASK_565) << 3);
-}
 
 // The filters of the resizable windows, by Graphics.DD.Scaling at 16 bits
 // and Graphics.GDI.Scaling at 32 bits.
@@ -127,13 +113,10 @@ struct TDibPicture {
     u32* Row(i32 y) const { return bits + static_cast<size_t>(y) * width; }
 };
 
-// The game in a window shown through GDI. The presenter keeps the screen
-// as last presented, without the pointer, so the software pointer can be
-// drawn over it and taken away again without touching the screen buffer
-// the game is drawing into:
+// The game in a window shown through GDI, from the picture of the screen
+// buffers (screenbuffers.h):
 //
-//   back (game draws) --Present--> front --+pointer--> shown
-//        shown --widen to 32 bits (if 16)--> picture --scale--> scaled --BitBlt--> window
+//   shown --widen to 32 bits (if 16)--> picture --scale--> scaled --BitBlt--> window
 //
 // In mode 1 the window shows the picture pixel for pixel and full screen
 // is a display mode of the screen's size at the desktop's depth. In the
@@ -146,7 +129,7 @@ public:
     explicit TGdiPresenter(EGraphicsMode mode);
     virtual ~TGdiPresenter();
 
-    virtual void Open();
+    virtual bool Open();
     virtual void Close();
     virtual void Present(const RECT& rect);
     virtual void Paint(const RECT& rect);
@@ -155,7 +138,7 @@ public:
     virtual bool ChangesDisplayMode() const { return !m_resizable; }
     virtual bool Resizable() const { return m_resizable; }
     virtual void Resize();
-    virtual void WindowMessage(UINT msg, WPARAM wParam);
+    virtual bool WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRESULT& result);
     virtual POINT DesktopToGame(POINT desktop, bool evenX) const;
     virtual POINT ClientToGame(POINT client) const;
     virtual RECT PictureRect() const;
@@ -165,6 +148,7 @@ public:
     {
         return TrueColorScreen() ? BINKSURFACE32 : BINKSURFACE565;
     }
+    virtual std::string Description() const { return "GDI"; }
 
 private:
     // Fit the picture into the client area.
@@ -199,9 +183,7 @@ private:
     const bool m_32BitFilters;
     // The filter setting, an index into the mode's table.
     i32 m_filter;
-    Bitmap16Bit* m_back;
-    Bitmap16Bit* m_front;
-    Bitmap16Bit* m_shown;
+    TScreenBuffers m_buffers;
     TDibPicture m_picture;
     TDibPicture m_scaled;
     // The bilinear picture before the five-tap sharpening.
@@ -230,8 +212,8 @@ TPresenter* NewGdiPresenter(EGraphicsMode mode)
 TGdiPresenter::TGdiPresenter(EGraphicsMode mode)
     : m_resizable(mode != GRAPHICS_MODE_GDI),
       m_32BitFilters(mode == GRAPHICS_MODE_GDI_32_RESIZABLE), m_filter(0),
-      m_back(NULL), m_front(NULL), m_shown(NULL), m_unsharpened(NULL),
-      m_enlarged(NULL), m_enlargedCurrent(false), m_redrawOnMouseMove(false)
+      m_unsharpened(NULL), m_enlarged(NULL), m_enlargedCurrent(false),
+      m_redrawOnMouseMove(false)
 {
     const i32 settings = m_32BitFilters ? FILTER_SETTINGS_32 : FILTER_SETTINGS_16;
     m_filter = m_32BitFilters ? gHDOptions.gdiScalingFilter : gHDOptions.windowScalingFilter;
@@ -249,43 +231,25 @@ TGdiPresenter::~TGdiPresenter()
     DeleteCriticalSection(&m_lock);
 }
 
-void TGdiPresenter::Open()
+bool TGdiPresenter::Open()
 {
-    if (m_back)
-        return;
-    PixelFormat.dwRGBBitCount = 16;
-    PixelFormat.dwRBitMask = RED_MASK_565;
-    PixelFormat.dwGBitMask = GREEN_MASK_565;
-    PixelFormat.dwBBitMask = BLUE_MASK_565;
-    ResourceManager::SetPixelFormat(RED_MASK_565, GREEN_MASK_565, BLUE_MASK_565);
-    SmackManager::SetPixelFormat(RED_MASK_565, GREEN_MASK_565, BLUE_MASK_565);
-
-    m_back = new Bitmap16Bit(gScreen.width, gScreen.height);
-    m_front = new Bitmap16Bit(gScreen.width, gScreen.height);
-    m_shown = new Bitmap16Bit(gScreen.width, gScreen.height);
-    m_back->FillRect(0, 0, gScreen.width, gScreen.height, 0);
-    m_front->FillRect(0, 0, gScreen.width, gScreen.height, 0);
+    if (m_buffers.IsOpen())
+        return true;
+    m_buffers.Open();
     m_picture.Create(gScreen.width, gScreen.height);
     if (m_32BitFilters)
         m_threads.Start(gHDOptions.scalingThreads);
     PrepareFilter();
 
-    InitWin.reference(m_back->GetWidth(), m_back->GetHeight(),
-                      m_back->GetPitch(), m_back->GetMap());
-    if (gpWindowManager && gpWindowManager->screenBitmap) {
-        gpWindowManager->screenBitmap->reference(
-            m_back->GetWidth(), m_back->GetHeight(), m_back->GetPitch(),
-            m_back->GetMap());
-    }
-
     if (!m_resizable && gConfig.wc.bFullScreen && !SetDisplayMode(true))
         gConfig.wc.bFullScreen = 0;
     Fit();
+    return true;
 }
 
 void TGdiPresenter::Close()
 {
-    if (!m_back)
+    if (!m_buffers.IsOpen())
         return;
     if (!m_resizable && gConfig.wc.bFullScreen)
         SetDisplayMode(false);
@@ -297,10 +261,7 @@ void TGdiPresenter::Close()
     free(m_enlarged);
     m_enlarged = NULL;
     m_enlargedCurrent = false;
-    delete m_shown;
-    delete m_front;
-    delete m_back;
-    m_shown = m_front = m_back = NULL;
+    m_buffers.Close();
 }
 
 // A display mode of the screen's size at the desktop's depth, or the
@@ -356,28 +317,24 @@ void TGdiPresenter::Fit()
 void TGdiPresenter::Show(HDC window, const RECT& requested)
 {
     RECT rect;
-    RECT screen = {0, 0, gScreen.width, gScreen.height};
-    if (!m_back || !IntersectRect(&rect, &requested, &screen))
+    if (!m_buffers.IsOpen() || !ClipToScreen(requested, rect))
         return;
     const i32 width = rect.right - rect.left;
     const i32 height = rect.bottom - rect.top;
-    m_front->Draw(rect.left, rect.top, width, height, m_shown, rect.left,
-                  rect.top, false);
-    if (gpMouseManager)
-        gpMouseManager->DrawOver(*m_shown, rect);
+    const Bitmap16Bit& shown = m_buffers.Compose(rect);
 
     GdiFlush();
     for (i32 y = rect.top; y < rect.bottom; ++y) {
         u32* target = m_picture.Row(y) + rect.left;
         if (TrueColorScreen()) {
             // The unused byte of a 32-bit pixel is cleared.
-            const TPixel32* source = m_shown->GetMap32(rect.left, y);
+            const TPixel32* source = shown.GetMap32(rect.left, y);
             for (i32 x = 0; x < width; ++x)
                 target[x] = source[x] & 0xffffff;
         } else {
-            const u16* source = m_shown->GetMap(rect.left, y);
+            const u16* source = shown.GetMap(rect.left, y);
             for (i32 x = 0; x < width; ++x)
-                target[x] = Widen565(source[x]);
+                target[x] = Pixel32FromRGB565(source[x]);
         }
     }
 
@@ -442,21 +399,18 @@ void TGdiPresenter::ShowEverything(HDC window)
 void TGdiPresenter::Present(const RECT& rect)
 {
     RECT dirty;
-    RECT screen = {0, 0, gScreen.width, gScreen.height};
-    if (!m_back || !IntersectRect(&dirty, &rect, &screen))
-        return;
     EnterCriticalSection(&m_lock);
-    m_back->Draw(dirty.left, dirty.top, dirty.right - dirty.left,
-                 dirty.bottom - dirty.top, m_front, dirty.left, dirty.top, false);
-    HDC window = GetDC(hwndApp);
-    Show(window, dirty);
-    ReleaseDC(hwndApp, window);
+    if (m_buffers.Take(rect, dirty)) {
+        HDC window = GetDC(hwndApp);
+        Show(window, dirty);
+        ReleaseDC(hwndApp, window);
+    }
     LeaveCriticalSection(&m_lock);
 }
 
 void TGdiPresenter::Paint(const RECT&)
 {
-    if (!m_back)
+    if (!m_buffers.IsOpen())
         return;
     EnterCriticalSection(&m_lock);
     HDC window = GetDC(hwndApp);
@@ -467,7 +421,7 @@ void TGdiPresenter::Paint(const RECT&)
 
 void TGdiPresenter::RedrawPointer(const RECT& oldRect, const RECT& newRect)
 {
-    if (!m_back || IsIconic(hwndApp))
+    if (!m_buffers.IsOpen() || IsIconic(hwndApp))
         return;
     EnterCriticalSection(&m_lock);
     HDC window = GetDC(hwndApp);
@@ -480,7 +434,7 @@ void TGdiPresenter::RedrawPointer(const RECT& oldRect, const RECT& newRect)
 
 void TGdiPresenter::Resize()
 {
-    if (!m_back || IsIconic(hwndApp))
+    if (!m_buffers.IsOpen() || IsIconic(hwndApp))
         return;
     EnterCriticalSection(&m_lock);
     Fit();
@@ -503,18 +457,7 @@ bool TGdiPresenter::SetFullScreen(i32 fullScreen)
             return true;
     }
     gConfig.wc.bFullScreen = fullScreen;
-    DWORD style;
-    DWORD exStyle;
-    RECT window;
-    GameWindowShape(fullScreen != 0, style, exStyle, window);
-    if (fullScreen)
-        ShowWindow(hwndApp, SW_SHOWNORMAL);
-    SetWindowLongA(hwndApp, GWL_STYLE, style);
-    SetWindowLongA(hwndApp, GWL_EXSTYLE, exStyle);
-    KBChangeMenu(NULL);
-    SetWindowPos(hwndApp, fullScreen && !m_resizable ? HWND_TOPMOST : HWND_NOTOPMOST,
-                 window.left, window.top, window.right - window.left,
-                 window.bottom - window.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+    SwitchGameWindow(fullScreen != 0);
     Resize();
     return true;
 }
@@ -565,7 +508,7 @@ RECT TGdiPresenter::PictureRect() const
 // A full-screen window that loses the focus minimises with
 // Graphics.Fullscreen.Minimize, and comes back to the front when it gets
 // the focus again.
-void TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam)
+bool TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM, LRESULT&)
 {
     switch (msg) {
     case WM_KEYDOWN:
@@ -603,6 +546,7 @@ void TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam)
         InvalidateRect(hwndApp, NULL, FALSE);
         break;
     }
+    return false;
 }
 
 EWindowFilter TGdiPresenter::Filter() const

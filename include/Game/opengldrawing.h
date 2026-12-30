@@ -1,0 +1,61 @@
+#ifndef HOMM3_OPENGLDRAWING_H
+#define HOMM3_OPENGLDRAWING_H
+
+#include <string>
+
+#include "opengl.h"
+#include "openglsettings.h"
+#include "openglshaders.h"
+#include "scalers.h"
+
+// What the window shows in one frame.
+struct TOpenGlFrame {
+    // The whole picture, and the rows that changed since the last frame.
+    TPixelPlane picture;
+    i32 firstRow;
+    i32 endRow;
+    // The size of the window that is drawn into, and where the picture
+    // lies in it, counted from its top left corner.
+    i32 surfaceWidth;
+    i32 surfaceHeight;
+    RECT place;
+    EOpenGlFilter filter;
+    TOpenGlColors colors;
+};
+
+// The programs of a filter (openglshaders.h).
+struct TOpenGlPasses {
+    // OPENGL_SHADER_COUNT when the picture is drawn once.
+    EOpenGlShader first;
+    EOpenGlShader last;
+    // The first pass draws the picture twice as large; otherwise it draws
+    // it in the size it has in the window.
+    bool firstDoubles;
+    // The last pass blends the pixels it reads.
+    bool smooth;
+    // The strengths of the sharpening (coefs).
+    float strength;
+    float secondStrength;
+};
+const TOpenGlPasses& OpenGlPasses(EOpenGlFilter filter);
+
+// Draws frames with the OpenGL context that is current on the thread that
+// made it. Deleting it needs that context too.
+class TOpenGlDrawing {
+public:
+    virtual ~TOpenGlDrawing() {}
+    // Take the rows that changed and draw the picture with black round it.
+    virtual void Draw(const TOpenGlFrame& frame) = 0;
+};
+
+// For OpenGL 1: the picture on one or more textures, its pixels nearest or
+// blended.
+TOpenGlDrawing* NewFixedOpenGlDrawing(i32 version, i32 width, i32 height);
+// From OpenGL 2 on, with the programs of openglshaders.h; from OpenGL 3 on
+// with those of two passes. shaderVersion is the line each program begins
+// with. NULL when the driver does not take the simplest program.
+TOpenGlDrawing* NewShaderOpenGlDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
+                                       const std::string& shaderVersion, i32 version, i32 width,
+                                       i32 height);
+
+#endif

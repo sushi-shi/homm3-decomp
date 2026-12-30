@@ -19,9 +19,7 @@
 //
 // The format is chosen once at start-up, before the first bitmap is
 // made, and never changes: the drawing code, which may run on several
-// threads at once, reads it without a lock. Pointers to screen pixels
-// keep the type unsigned short* in the drawing interfaces; in the
-// 32-bit format they point at 32-bit pixels.
+// threads at once, reads it without a lock.
 typedef u16 TPixel16;
 typedef u32 TPixel32;
 
@@ -35,6 +33,28 @@ inline i32 ScreenPixelSize()
 {
     return TrueColorScreen() ? 4 : 2;
 }
+
+// Where pixels of the screen's format begin in memory: what the sprites
+// and pictures draw to. Its pixels can only be reached as one of the two
+// formats, after asking TrueColorScreen which one it is. The address of
+// pixels of either format turns into it by itself.
+class TScreenPixels {
+public:
+    TScreenPixels(TPixel16* pixels) : m_pixels(pixels) {}
+    TScreenPixels(TPixel32* pixels) : m_pixels(pixels) {}
+
+    TPixel16* As16() const { return static_cast<TPixel16*>(m_pixels); }
+    TPixel32* As32() const { return static_cast<TPixel32*>(m_pixels); }
+    // The pixel this many columns and rows further; pitch counts bytes.
+    TScreenPixels At(i32 x, i32 y, i32 pitch) const
+    {
+        return TScreenPixels(reinterpret_cast<TPixel16*>(
+            static_cast<u8*>(m_pixels) + y * pitch + x * ScreenPixelSize()));
+    }
+
+private:
+    void* m_pixels;
+};
 
 // Palette colours carry 0xff in the unused byte, so that no palette
 // colour equals the transparent key 1 of Bitmap16Bit::Draw. Blends and

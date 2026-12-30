@@ -51,7 +51,7 @@
     </ClCompile>
     <Link>
       <!-- nothrownew.obj: operator new returns NULL when the memory runs out, as in Visual C++ 6.0. -->
-      <AdditionalDependencies>version.lib;winmm.lib;mss32.lib;smackw32.lib;ddraw.lib;wsock32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;binkw32.lib;ifc20.lib;dxguid.lib;nothrownew.obj</AdditionalDependencies>
+      <AdditionalDependencies>version.lib;winmm.lib;mss32.lib;smackw32.lib;ddraw.lib;wsock32.lib;kernel32.lib;user32.lib;gdi32.lib;opengl32.lib;comctl32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;binkw32.lib;ifc20.lib;dxguid.lib;nothrownew.obj</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(Homm3Root)build\vs\retail\imports;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>LIBC;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -168,6 +168,12 @@
     <ClCompile Include="..\ResourceManager\palette.cpp" />
     <ClCompile Include="path.cpp" />
     <ClCompile Include="philai.cpp" />
+    <ClCompile Include="openglcolors.cpp" />
+    <ClCompile Include="opengldrawing.cpp" />
+    <ClCompile Include="openglmenu.cpp" />
+    <ClCompile Include="openglpresenter.cpp" />
+    <ClCompile Include="openglrenderer.cpp" />
+    <ClCompile Include="openglshaders.cpp" />
     <ClCompile Include="presenter.cpp" />
     <ClCompile Include="profile.cpp" />
     <ClCompile Include="puzzlewindow.cpp" />
@@ -205,6 +211,7 @@
     </ClCompile>
     <ClCompile Include="sacrifice_window.cpp" />
     <ClCompile Include="scalers.cpp" />
+    <ClCompile Include="screenbuffers.cpp" />
     <ClCompile Include="..\ResourceManager\sample.cpp" />
     <ClCompile Include="scenarioinfo.cpp" />
     <ClCompile Include="screengeometry.cpp" />
@@ -380,6 +387,12 @@
     <ClInclude Include="..\..\include\ResourceManager\palette.h" />
     <ClInclude Include="..\..\include\Game\path.h" />
     <ClInclude Include="..\..\include\Game\philai.h" />
+    <ClInclude Include="..\..\include\Game\opengl.h" />
+    <ClInclude Include="..\..\include\Game\opengldrawing.h" />
+    <ClInclude Include="..\..\include\Game\openglmenu.h" />
+    <ClInclude Include="..\..\include\Game\openglrenderer.h" />
+    <ClInclude Include="..\..\include\Game\openglsettings.h" />
+    <ClInclude Include="..\..\include\Game\openglshaders.h" />
     <ClInclude Include="..\..\include\Game\presenter.h" />
     <ClInclude Include="..\..\include\Game\platform.h" />
     <ClInclude Include="..\..\include\Game\platform_file_time.h" />
@@ -415,6 +428,7 @@
     <ClInclude Include="..\..\include\Game\sacrifice_window.h" />
     <ClInclude Include="..\..\include\Game\scale2xsai.h" />
     <ClInclude Include="..\..\include\Game\scalers.h" />
+    <ClInclude Include="..\..\include\Game\screenbuffers.h" />
     <ClInclude Include="..\..\include\ResourceManager\sample.h" />
     <ClInclude Include="..\..\include\Game\savegame.h" />
     <ClInclude Include="..\..\include\Game\scenarioinfo.h" />

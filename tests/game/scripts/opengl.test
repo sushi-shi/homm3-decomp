@@ -1,0 +1,40 @@
+# The OpenGL modes (Graphics.v2.Mode 3 and 6): every filter in turn with
+# Ctrl and the number pad's plus, back with its minus, each named in the
+# chat lines when OpenGL 3 draws; then a window and full screen again with
+# F4. The game goes on drawing the same screen.
+include common/to-map
+dump frame map
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpplus
+wait idle 500
+key ctrl+kpminus
+wait idle 500
+dump frame filters
+# The chat lines go away.
+wait time 21000
+key f4
+wait idle 1000
+dump frame switched
+key f4
+wait idle 1000
+dump frame switched-back
+quit

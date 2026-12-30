@@ -6,6 +6,7 @@
 
 #include "fixed_ints.h"
 #include "hdini.h"
+#include "openglsettings.h"
 
 // The items of the menus an edition can place anew, in the order of its
 // Pack.ini: the campaign sets, the New Game menu, the main menu; then the
@@ -104,6 +105,9 @@ struct THDOptions {
     i32 windowScalingFilter;
     // Graphics.GDI.Scaling: filter of the 32-bit window, 0..6. 2.
     i32 gdiScalingFilter;
+    // Graphics.OpenGL.*: the OpenGL window of modes 3 and 6. All of them are
+    // read from the player's file only, but for the filter.
+    TOpenGlOptions openGl;
     // Graphics.Threads: threads that scale the 32-bit window, 1..16 and
     // no more than the processors; 0 (not chosen) is one a processor, at
     // most 4 before Windows Vista. 1 when Sys.UseSingleCpuCore is on. 0.
@@ -271,10 +275,14 @@ struct THDOptions {
     void ReloadScenarioSettings();
     void SetScenarioSettings(const std::vector<i32>& values);
     void SetWindowPlace(i32 x, i32 y, const char* monitor);
+    // Write one of openGl to its key, Graphics.OpenGL.<name>.
+    void SaveOpenGlOption(const char* name, i32 value);
+    void SaveOpenGlColors();
 
 private:
     void LoadEdition(THDIni& defaults, THDIni& common);
     void LoadOptions(const THDIni& defaults, const THDIni& common);
+    void LoadOpenGlOptions(i32 filter);
 
     std::string m_settingsPath;
     THDIni m_settings;

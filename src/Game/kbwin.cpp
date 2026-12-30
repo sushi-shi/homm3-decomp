@@ -12,6 +12,7 @@
 #include "forcefeedback.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "hdwindow.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -151,8 +152,10 @@ static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine)
 
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    if (hwnd == hwndApp && gpPresenter)
-        gpPresenter->WindowMessage(msg, wParam);
+    LRESULT answer = 0;
+    if (hwnd == hwndApp && gpPresenter
+        && gpPresenter->WindowMessage(msg, wParam, lParam, answer))
+        return answer;
     // A system cursor is set again before Windows sets the frame's
     // sizing cursors.
     if (msg == WM_SETCURSOR && hwnd == hwndApp && gpMouseManager)
@@ -405,9 +408,11 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
                 && gpPresenter->ChangesDisplayMode()
                 && !FullScreenModeAvailable()) {
                 sprintf(gText,
-                        "Full-screen mode is not available at resolution %dx%d"
-                        " in the current color mode.\n\n"
-                        "Try one of the standard resolutions.",
+                        HDText("FSModeNotAvailable",
+                               "Full-screen mode is not available at resolution %dx%d"
+                               " in the current color mode.\n\n"
+                               "Try one of the standard resolutions, or use a"
+                               " {stretchable} color mode."),
                         gScreen.width, gScreen.height);
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             } else if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
@@ -448,6 +453,8 @@ void KBChangeMenu(HMENU newMenu)
     else
         hmnuCurrent = newMenu;
     hmnuApp = newMenu;
+    if (newMenu)
+        gpPresenter->PrepareMenu(newMenu);
     if (!gConfig.wc.bFullScreen) {
         if (newMenu) {
             SetMenu(hwndApp, newMenu);
@@ -468,7 +475,7 @@ void SetNoDialogMenus(i32 bEnabled)
     if (!hmnuApp)
         return;
     gbNoDialogMenusOn = 1 - bEnabled;
-    SetMenus(hmnuApp, bEnabled);
+    SetMenus(gpPresenter->AddsMenus() ? GetSubMenu(hmnuApp, 0) : hmnuApp, bEnabled);
 }
 
 static void SetMenus(HMENU menu, i32 enabled)

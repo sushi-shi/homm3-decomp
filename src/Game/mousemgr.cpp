@@ -514,13 +514,14 @@ void mouseManager::ShowPointer(bool force)
 }
 
 // The drawn pointer moves two pixels at a time across, a system cursor
-// one.
+// and the one of the OpenGL window one.
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
     POINT point;
     GetCursorPos(&point);
-    point = gpPresenter->DesktopToGame(point, !m_systemCursors);
+    point = gpPresenter->DesktopToGame(
+        point, !m_systemCursors && !gpPresenter->PointerKeepsOddColumns());
     CurrentX = point.x;
     CurrentY = point.y;
 }

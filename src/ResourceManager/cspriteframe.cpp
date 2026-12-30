@@ -38,15 +38,10 @@ static const u32 kCellWidth = 32;
 //     16 bits   unsigned short   pal.Palette     colours as given
 //     32 bits   TPixel32         pal.Palette32   colours widened
 //
-// The destination keeps its unsigned short* type in the interface; in
-// the 32-bit format it points at TPixel32s. dpitch counts bytes in both,
-// dx and dy pixels. An outline or flag colour arrives as RGB565 and is
-// widened once per draw; it widens to zero only when it is zero, so the
-// tests for a missing colour read the same in both formats.
-static inline TPixel32* AsPixel32(u16* dst)
-{
-    return static_cast<TPixel32*>(static_cast<void*>(dst));
-}
+// dpitch counts bytes in both, dx and dy pixels. An outline or flag
+// colour arrives as RGB565 and is widened once per draw; it widens to zero
+// only when it is zero, so the tests for a missing colour read the same in
+// both formats.
 
 // Half and quarter of every channel, the steps of the shadows and of
 // the 50/50 blends: a 3/4 shadow is half plus quarter, a 1/2 shadow is
@@ -1065,7 +1060,7 @@ static void DrawPixels(const CSpriteFrame& frame, i32 sx, i32 sy, i32 sw,
 }
 
 void CSpriteFrame::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
-                        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                         i32 dpitch, TPalette16& pal, bool hflip,
                         bool tblit) const
 {
@@ -1087,10 +1082,10 @@ void CSpriteFrame::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
         return;
 
     if (TrueColorScreen())
-        DrawPixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy, dpitch,
+        DrawPixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy, dpitch,
                    pal.Palette32, hflip, tblit);
     else
-        DrawPixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawPixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                    pal.Palette, hflip, tblit);
 }
 
@@ -1338,7 +1333,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, i32 sx, i32 sy,
 }
 
 void CSpriteFrame::DrawCreatureImpl(i32 sx, i32 sy, i32 sw, i32 sh,
-                                    u16* dst, i32 dx, i32 dy,
+                                    TScreenPixels dst, i32 dx, i32 dy,
                                     i32 dw, i32 dh, i32 dpitch,
                                     TPalette16& pal, bool hflip,
                                     u16 outcolor,
@@ -1365,11 +1360,11 @@ void CSpriteFrame::DrawCreatureImpl(i32 sx, i32 sy, i32 sw, i32 sh,
         return;
 
     if (TrueColorScreen())
-        DrawCreaturePixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy,
+        DrawCreaturePixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy,
                            dpitch, pal.Palette32, hflip,
                            Pixel32FromRGB565(outcolor), bAlpha);
     else
-        DrawCreaturePixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawCreaturePixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                            pal.Palette, hflip, outcolor, bAlpha);
 }
 
@@ -1533,7 +1528,7 @@ static void DrawAdvObjPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
 }
 
 void CSpriteFrame::DrawAdvObjImpl(i32 sx, i32 sy, i32 sw, i32 sh,
-                                  u16* dst, i32 dx, i32 dy, i32 dw,
+                                  TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                                   i32 dh, i32 dpitch, TPalette16& pal,
                                   bool hflip,
                                   u16 flagcolor) const
@@ -1556,11 +1551,11 @@ void CSpriteFrame::DrawAdvObjImpl(i32 sx, i32 sy, i32 sw, i32 sh,
 
     assert(CroppedWidth % kCellWidth == 0);
     if (TrueColorScreen())
-        DrawAdvObjPixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy,
+        DrawAdvObjPixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy,
                          dpitch, pal.Palette32, hflip,
                          Pixel32FromRGB565(flagcolor));
     else
-        DrawAdvObjPixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawAdvObjPixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                          pal.Palette, hflip, flagcolor);
 }
 
@@ -1729,7 +1724,7 @@ static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, i32 sx,
 }
 
 void CSpriteFrame::DrawAdvObjWithFlagAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
-                                           u16* dst, i32 dx, i32 dy,
+                                           TScreenPixels dst, i32 dx, i32 dy,
                                            i32 dw, i32 dh, i32 dpitch,
                                            TPalette16& pal,
                                            u16 flagcolor,
@@ -1742,11 +1737,11 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
 
     assert(CroppedWidth % kCellWidth == 0);
     if (TrueColorScreen())
-        DrawAdvObjWithFlagAlphaPixels(*this, sx, sy, sw, sh, AsPixel32(dst),
+        DrawAdvObjWithFlagAlphaPixels(*this, sx, sy, sw, sh, dst.As32(),
                                       dx, dy, dpitch, pal.Palette32,
                                       Pixel32FromRGB565(flagcolor), hflip);
     else
-        DrawAdvObjWithFlagAlphaPixels(*this, sx, sy, sw, sh, dst, dx, dy,
+        DrawAdvObjWithFlagAlphaPixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy,
                                       dpitch, pal.Palette, flagcolor, hflip);
 }
 
@@ -1919,7 +1914,7 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
 }
 
 void CSpriteFrame::DrawAdvObjShadowImpl(i32 sx, i32 sy, i32 sw, i32 sh,
-                                        u16* dst, i32 dx, i32 dy,
+                                        TScreenPixels dst, i32 dx, i32 dy,
                                         i32 dw, i32 dh, i32 dpitch,
                                         TPalette16& pal,
                                         bool hflip) const
@@ -1931,10 +1926,10 @@ void CSpriteFrame::DrawAdvObjShadowImpl(i32 sx, i32 sy, i32 sw, i32 sh,
 
     assert(CroppedWidth % kCellWidth == 0);
     if (TrueColorScreen())
-        DrawAdvObjShadowPixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy,
+        DrawAdvObjShadowPixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy,
                                dpitch, hflip);
     else
-        DrawAdvObjShadowPixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawAdvObjShadowPixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                                hflip);
 }
 
@@ -2337,7 +2332,7 @@ static void DrawTilePixels(const CSpriteFrame& frame, i32 sx, i32 sy, i32 sw,
     }
 }
 
-void CSpriteFrame::DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+void CSpriteFrame::DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                             i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                             TPalette16& pal, bool hFlipped,
                             bool vFlipped) const
@@ -2359,10 +2354,10 @@ void CSpriteFrame::DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
         return;
 
     if (TrueColorScreen())
-        DrawTilePixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy, dpitch,
+        DrawTilePixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy, dpitch,
                        pal.Palette32, hFlipped, vFlipped);
     else
-        DrawTilePixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawTilePixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                        pal.Palette, hFlipped, vFlipped);
 }
 
@@ -2682,7 +2677,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
 }
 
 void CSpriteFrame::DrawTileShadow(i32 sx, i32 sy, i32 sw, i32 sh,
-                                  u16* dst, i32 dx, i32 dy, i32 dw,
+                                  TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                                   i32 dh, i32 dpitch, TPalette16& pal,
                                   bool hFlipped,
                                   bool vFlipped) const
@@ -2696,10 +2691,10 @@ void CSpriteFrame::DrawTileShadow(i32 sx, i32 sy, i32 sw, i32 sh,
         return;
 
     if (TrueColorScreen())
-        DrawTileShadowPixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy,
+        DrawTileShadowPixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy,
                              dpitch, hFlipped, vFlipped);
     else
-        DrawTileShadowPixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawTileShadowPixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                              hFlipped, vFlipped);
 }
 
@@ -2826,7 +2821,7 @@ static void DrawSpellEffectPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
 }
 
 void CSpriteFrame::DrawSpellEffect(i32 sx, i32 sy, i32 sw, i32 sh,
-                                   u16* dst, i32 dx, i32 dy, i32 dw,
+                                   TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                                    i32 dh, i32 dpitch, TPalette16& pal,
                                    bool hflip,
                                    bool alpha) const
@@ -2853,10 +2848,10 @@ void CSpriteFrame::DrawSpellEffect(i32 sx, i32 sy, i32 sw, i32 sh,
         return;
 
     if (TrueColorScreen())
-        DrawSpellEffectPixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy,
+        DrawSpellEffectPixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy,
                               dpitch, pal.Palette32, hflip);
     else
-        DrawSpellEffectPixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawSpellEffectPixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                               pal.Palette, hflip);
 }
 
@@ -3045,7 +3040,7 @@ static void DrawAdvObjWithFlagScaled50Pixels(const CSpriteFrame& frame,
 }
 
 void CSpriteFrame::DrawAdvObjWithFlagScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
-                                              u16* dst, i32 dx, i32 dy,
+                                              TScreenPixels dst, i32 dx, i32 dy,
                                               i32 dw, i32 dh, i32 dpitch,
                                               TPalette16& pal,
                                               u16 flagcolor) const
@@ -3058,11 +3053,11 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
     assert(CroppedWidth % kCellWidth == 0);
     if (TrueColorScreen())
         DrawAdvObjWithFlagScaled50Pixels(*this, sx, sy, sw, sh,
-                                         AsPixel32(dst), dx, dy, dpitch,
+                                         dst.As32(), dx, dy, dpitch,
                                          pal.Palette32,
                                          Pixel32FromRGB565(flagcolor));
     else
-        DrawAdvObjWithFlagScaled50Pixels(*this, sx, sy, sw, sh, dst, dx, dy,
+        DrawAdvObjWithFlagScaled50Pixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy,
                                          dpitch, pal.Palette, flagcolor);
 }
 
@@ -3179,7 +3174,7 @@ static void DrawAdvObjShadowScaled50Pixels(const CSpriteFrame& frame,
 }
 
 void CSpriteFrame::DrawAdvObjShadowScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
-                                            u16* dst, i32 dx, i32 dy,
+                                            TScreenPixels dst, i32 dx, i32 dy,
                                             i32 dw, i32 dh, i32 dpitch,
                                             TPalette16& pal) const
 {
@@ -3190,10 +3185,10 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
 
     assert(CroppedWidth % kCellWidth == 0);
     if (TrueColorScreen())
-        DrawAdvObjShadowScaled50Pixels(*this, sx, sy, sw, sh, AsPixel32(dst),
+        DrawAdvObjShadowScaled50Pixels(*this, sx, sy, sw, sh, dst.As32(),
                                        dx, dy, dpitch);
     else
-        DrawAdvObjShadowScaled50Pixels(*this, sx, sy, sw, sh, dst, dx, dy,
+        DrawAdvObjShadowScaled50Pixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy,
                                        dpitch);
 }
 
@@ -3566,7 +3561,7 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, i32 sx, i32 sy,
 }
 
 void CSpriteFrame::DrawTileScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
-                                    u16* dst, i32 dx, i32 dy,
+                                    TScreenPixels dst, i32 dx, i32 dy,
                                     i32 dw, i32 dh, i32 dpitch,
                                     TPalette16& pal, bool hFlipped, bool vFlipped) const
 {
@@ -3576,10 +3571,10 @@ void CSpriteFrame::DrawTileScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
         return;
 
     if (TrueColorScreen())
-        DrawTileScaled50Pixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy,
+        DrawTileScaled50Pixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy,
                                dpitch, pal.Palette32, hFlipped, vFlipped);
     else
-        DrawTileScaled50Pixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawTileScaled50Pixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                                pal.Palette, hFlipped, vFlipped);
 }
 
@@ -3773,7 +3768,7 @@ static void DrawAdvObjWithFlagScaled25Pixels(const CSpriteFrame& frame,
 }
 
 void CSpriteFrame::DrawAdvObjWithFlagScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
-                                              u16* dst, i32 dx, i32 dy,
+                                              TScreenPixels dst, i32 dx, i32 dy,
                                               i32 dw, i32 dh, i32 dpitch,
                                               TPalette16& pal,
                                               u16 flagcolor) const
@@ -3786,11 +3781,11 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
     assert(CroppedWidth % kCellWidth == 0);
     if (TrueColorScreen())
         DrawAdvObjWithFlagScaled25Pixels(*this, sx, sy, sw, sh,
-                                         AsPixel32(dst), dx, dy, dpitch,
+                                         dst.As32(), dx, dy, dpitch,
                                          pal.Palette32,
                                          Pixel32FromRGB565(flagcolor));
     else
-        DrawAdvObjWithFlagScaled25Pixels(*this, sx, sy, sw, sh, dst, dx, dy,
+        DrawAdvObjWithFlagScaled25Pixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy,
                                          dpitch, pal.Palette, flagcolor);
 }
 
@@ -3913,7 +3908,7 @@ static void DrawAdvObjShadowScaled25Pixels(const CSpriteFrame& frame,
 }
 
 void CSpriteFrame::DrawAdvObjShadowScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
-                                            u16* dst, i32 dx, i32 dy,
+                                            TScreenPixels dst, i32 dx, i32 dy,
                                             i32 dw, i32 dh, i32 dpitch,
                                             TPalette16& pal) const
 {
@@ -3924,10 +3919,10 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
 
     assert(CroppedWidth % kCellWidth == 0);
     if (TrueColorScreen())
-        DrawAdvObjShadowScaled25Pixels(*this, sx, sy, sw, sh, AsPixel32(dst),
+        DrawAdvObjShadowScaled25Pixels(*this, sx, sy, sw, sh, dst.As32(),
                                        dx, dy, dpitch);
     else
-        DrawAdvObjShadowScaled25Pixels(*this, sx, sy, sw, sh, dst, dx, dy,
+        DrawAdvObjShadowScaled25Pixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy,
                                        dpitch);
 }
 
@@ -4336,7 +4331,7 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, i32 sx, i32 sy,
 }
 
 void CSpriteFrame::DrawTileScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
-                                    u16* dst, i32 dx, i32 dy,
+                                    TScreenPixels dst, i32 dx, i32 dy,
                                     i32 dw, i32 dh, i32 dpitch,
                                     TPalette16& pal, bool hFlipped, bool vFlipped) const
 {
@@ -4346,9 +4341,9 @@ void CSpriteFrame::DrawTileScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
         return;
 
     if (TrueColorScreen())
-        DrawTileScaled25Pixels(*this, sx, sy, sw, sh, AsPixel32(dst), dx, dy,
+        DrawTileScaled25Pixels(*this, sx, sy, sw, sh, dst.As32(), dx, dy,
                                dpitch, pal.Palette32, hFlipped, vFlipped);
     else
-        DrawTileScaled25Pixels(*this, sx, sy, sw, sh, dst, dx, dy, dpitch,
+        DrawTileScaled25Pixels(*this, sx, sy, sw, sh, dst.As16(), dx, dy, dpitch,
                                pal.Palette, hFlipped, vFlipped);
 }

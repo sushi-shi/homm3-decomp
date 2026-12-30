@@ -86,7 +86,11 @@ static bool DDSetFullScreenStatus(i32 iNewStatus);
 // screen's size. mouseManager draws the pointer on the primary itself.
 class TDirectDrawPresenter : public TPresenter {
 public:
-    virtual void Open() { DDInitGraphics(); }
+    virtual bool Open()
+    {
+        DDInitGraphics();
+        return true;
+    }
     virtual void Close() { DDCleanUpWinGraphics(); }
     virtual void Present(const RECT& rect);
     virtual void Paint(const RECT& rect)
@@ -110,6 +114,7 @@ public:
         return desktop;
     }
     virtual i32 BinkSurfaceType() const { return BinkDDSurfaceType(lpBackBuffer); }
+    virtual std::string Description() const { return "DirectDraw"; }
 };
 
 TPresenter* NewDirectDrawPresenter()
@@ -1247,7 +1252,7 @@ i32 GetDesktopHeight()
 
 void InitGraphics()
 {
-    gpPresenter->Open();
+    OpenPresenter();
 }
 
 // Never read. BeginPaint's device context kept in the hdc parameter.

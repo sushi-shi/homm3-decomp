@@ -105,6 +105,12 @@ target_sources(Heroes3 PRIVATE
   netmsg.cpp
   newgame.cpp
   ../Editor/objecttype.cpp
+  openglcolors.cpp
+  opengldrawing.cpp
+  openglmenu.cpp
+  openglpresenter.cpp
+  openglrenderer.cpp
+  openglshaders.cpp
   overview.cpp
   ../ResourceManager/palette.cpp
   path.cpp
@@ -129,6 +135,7 @@ target_sources(Heroes3 PRIVATE
   scalers.cpp
   ../ResourceManager/sample.cpp
   scenarioinfo.cpp
+  screenbuffers.cpp
   screengeometry.cpp
   search.cpp
   seerhuttext.cpp
@@ -179,6 +186,8 @@ target_link_libraries(Heroes3 PRIVATE
   kernel32.lib
   user32.lib
   gdi32.lib
+  opengl32.lib
+  comctl32.lib
   winspool.lib
   comdlg32.lib
   advapi32.lib
@@ -205,5 +214,25 @@ if(HOMM3_2XSAI_SOURCE)
   target_sources(Heroes3 PRIVATE "${HOMM3_2XSAI_SOURCE}")
   set_source_files_properties("${HOMM3_2XSAI_SOURCE}" PROPERTIES COMPILE_OPTIONS "/w")
   target_compile_definitions(Heroes3 PRIVATE HOMM3_HAS_2XSAI=1)
+endif()
+
+# The filters of the OpenGL modes that are not ours either: 2xSaI again, as
+# a shader (cmake/2xsai-glsl.sed), and AMD's FidelityFX Super Resolution 1.0
+# (MIT, cmake/shader-lines.sed). flake.nix makes 2xsai_glsl.inc and
+# fsr1_glsl.inc, which openglshaders.cpp includes. Without them "BSA" and
+# FSR are shown with the filter Hermite.
+set(HOMM3_2XSAI_GLSL "" CACHE FILEPATH
+    "2xsai_glsl.inc made of 2xSaI.cpp by cmake/2xsai-glsl.sed (optional)")
+if(HOMM3_2XSAI_GLSL)
+  get_filename_component(directory "${HOMM3_2XSAI_GLSL}" DIRECTORY)
+  target_include_directories(Heroes3 PRIVATE "${directory}")
+  target_compile_definitions(Heroes3 PRIVATE HOMM3_HAS_2XSAI_GLSL=1)
+endif()
+set(HOMM3_FSR1_GLSL "" CACHE FILEPATH
+    "fsr1_glsl.inc made of ffx_a.h and ffx_fsr1.h of FidelityFX FSR 1.0.2 (optional)")
+if(HOMM3_FSR1_GLSL)
+  get_filename_component(directory "${HOMM3_FSR1_GLSL}" DIRECTORY)
+  target_include_directories(Heroes3 PRIVATE "${directory}")
+  target_compile_definitions(Heroes3 PRIVATE HOMM3_HAS_FSR1=1)
 endif()
 homm3_resources(Heroes3 game heroes3.rc)

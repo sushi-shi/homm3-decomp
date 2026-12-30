@@ -29,6 +29,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "presenter.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -450,6 +451,9 @@ bool WriteWindows(const std::string& path)
 
 void Quit(i32 code, const char* why)
 {
+    // Which of the ways to show the picture this machine took.
+    if (gpPresenter)
+        Log("shown with %s", gpPresenter->Description().c_str());
     Log("quit %d: %s", code, why);
     if (g_log) {
         fclose(g_log);

@@ -53,6 +53,8 @@ def build(compiler, folder, targets, driver):
         "-DHOMM3_MSVC_DIR=" + env.get("HOMM3_MSVC_DIR", ""),
         "-DHOMM3_MSVC_OVERLAYS=" + env.get("HOMM3_MSVC_OVERLAYS", ""),
         "-DHOMM3_2XSAI_SOURCE=" + env.get("HOMM3_2XSAI_SOURCE", ""),
+        "-DHOMM3_2XSAI_GLSL=" + env.get("HOMM3_2XSAI_GLSL", ""),
+        "-DHOMM3_FSR1_GLSL=" + env.get("HOMM3_FSR1_GLSL", ""),
     ]
     if driver:
         options += ["-DHOMM3_GAME_EXE=", "-DHOMM3_H3MAPED_EXE=",

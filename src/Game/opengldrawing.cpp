@@ -1,0 +1,609 @@
+#include "platform.h"
+#include <math.h>
+#include <string.h>
+#include <vector>
+
+#include "opengldrawing.h"
+
+static const EOpenGlShader NO_PASS = OPENGL_SHADER_COUNT;
+
+// By EOpenGlFilter.
+static const TOpenGlPasses g_passes[OPENGL_FILTER_COUNT] = {
+    {NO_PASS, OPENGL_SHADER_PLAIN, false, false, 0.0f, 0.0f},
+    {NO_PASS, OPENGL_SHADER_PLAIN, false, true, 0.0f, 0.0f},
+    {NO_PASS, OPENGL_SHADER_SHARPEN, false, true, 0.2f, 0.0f},
+    {NO_PASS, OPENGL_SHADER_HERMITE, false, true, 0.0f, 0.0f},
+    {NO_PASS, OPENGL_SHADER_CUBIC, false, false, 0.0f, 0.0f},
+    {NO_PASS, OPENGL_SHADER_LANCZOS, false, false, 0.0f, 0.0f},
+    {OPENGL_SHADER_2XSAI, OPENGL_SHADER_SHARPEN, true, true, 0.25f, 0.0f},
+    {OPENGL_SHADER_2XSAI, OPENGL_SHADER_RCAS_SHARPEN, true, true, 0.6f, 0.11f},
+    {OPENGL_SHADER_EASU, OPENGL_SHADER_RCAS, false, false, 0.7f, 0.0f},
+    {OPENGL_SHADER_EASU_HEROIC, OPENGL_SHADER_RCAS, false, false, 0.7f, 0.0f},
+    {OPENGL_SHADER_EASU_CUSTOM, OPENGL_SHADER_RCAS_CUSTOM, false, false, 0.65f, 0.0f}
+};
+
+const TOpenGlPasses& OpenGlPasses(EOpenGlFilter filter)
+{
+    return g_passes[filter];
+}
+
+double OpenGlGammaCurve(float gamma)
+{
+    return pow(gamma * 2.0, 3.32);
+}
+
+namespace {
+// The smallest power of two that holds size.
+i32 PowerOfTwo(i32 size)
+{
+    i32 power = 1;
+    while (power < size)
+        power *= 2;
+    return power;
+}
+
+bool HasExtension(const char* name)
+{
+    const char* extensions = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
+    return extensions && strstr(extensions, name);
+}
+
+void SetTextureEdges(GLint wrap)
+{
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
+}
+
+void SetTextureSmooth(bool smooth)
+{
+    const GLint filter = smooth ? GL_LINEAR : GL_NEAREST;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+}
+
+// Copy rows of a picture into the texture that is bound. x and y are the
+// texture's top left pixel in the picture.
+void CopyRows(const TPixelPlane& picture, i32 x, i32 y, i32 width, i32 firstRow, i32 endRow,
+              GLenum format)
+{
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, picture.pitch);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, firstRow - y, width, endRow - firstRow, format,
+                    GL_UNSIGNED_BYTE, picture.Row(firstRow) + x);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+}
+
+// Black everywhere, and the output set to the picture's place. OpenGL
+// counts rows from the bottom.
+void StartWindow(const TOpenGlFrame& frame)
+{
+    glViewport(0, 0, frame.surfaceWidth, frame.surfaceHeight);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glViewport(frame.place.left, frame.surfaceHeight - frame.place.bottom,
+               frame.place.right - frame.place.left, frame.place.bottom - frame.place.top);
+}
+
+// OpenGL 1. A texture is square, its side a power of two and at most what
+// the card allows, so a picture can need several:
+//
+//     +--------+--------+
+//     | tile   | tile   |
+//     |        |     :  |  the picture ends inside the last ones
+//     +--------+--------+
+//     | tile ..| tile   |
+//     +--------+--------+
+class TFixedDrawing : public TOpenGlDrawing {
+public:
+    TFixedDrawing(i32 version, i32 width, i32 height);
+    virtual ~TFixedDrawing();
+    virtual void Draw(const TOpenGlFrame& frame);
+
+private:
+    struct TTile {
+        GLuint texture;
+        // The part of the picture on it.
+        RECT part;
+    };
+    void CopyTile(const TTile& tile, const TOpenGlFrame& frame);
+
+    i32 m_width;
+    i32 m_height;
+    i32 m_side;
+    // The card takes pixels with blue first; for others they are turned
+    // round here.
+    bool m_blueFirst;
+    std::vector<u32> m_turned;
+    std::vector<TTile> m_tiles;
+};
+
+TFixedDrawing::TFixedDrawing(i32 version, i32 width, i32 height)
+    : m_width(width), m_height(height), m_side(PowerOfTwo(width > height ? width : height)),
+      m_blueFirst(version >= 0x102 || HasExtension("GL_EXT_bgra"))
+{
+    GLint largest = 0;
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largest);
+    if (largest > 0 && m_side > largest)
+        m_side = largest;
+    if (!m_blueFirst)
+        m_turned.resize(width * height);
+    const bool clampsToEdge = version >= 0x102 || HasExtension("GL_EXT_texture_edge_clamp")
+        || HasExtension("GL_SGIS_texture_edge_clamp");
+    for (i32 top = 0; top < height; top += m_side) {
+        for (i32 left = 0; left < width; left += m_side) {
+            TTile tile;
+            tile.texture = 0;
+            SetRect(&tile.part, left, top, left + m_side, top + m_side);
+            if (tile.part.right > width)
+                tile.part.right = width;
+            if (tile.part.bottom > height)
+                tile.part.bottom = height;
+            glGenTextures(1, &tile.texture);
+            glBindTexture(GL_TEXTURE_2D, tile.texture);
+            SetTextureEdges(clampsToEdge ? GL_CLAMP_TO_EDGE : GL_CLAMP);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_side, m_side, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                         NULL);
+            m_tiles.push_back(tile);
+        }
+    }
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+    glEnable(GL_TEXTURE_2D);
+}
+
+TFixedDrawing::~TFixedDrawing()
+{
+    for (size_t i = 0; i < m_tiles.size(); ++i)
+        glDeleteTextures(1, &m_tiles[i].texture);
+}
+
+void TFixedDrawing::CopyTile(const TTile& tile, const TOpenGlFrame& frame)
+{
+    i32 first = frame.firstRow;
+    i32 end = frame.endRow;
+    if (first < tile.part.top)
+        first = tile.part.top;
+    if (end > tile.part.bottom)
+        end = tile.part.bottom;
+    if (first >= end)
+        return;
+    TPixelPlane picture = frame.picture;
+    if (!m_blueFirst) {
+        picture.bits = &m_turned[0];
+        picture.pitch = m_width;
+        for (i32 y = first; y < end; ++y) {
+            const u32* from = frame.picture.Row(y);
+            u32* to = picture.Row(y);
+            for (i32 x = tile.part.left; x < tile.part.right; ++x)
+                to[x] = ((from[x] & 0xff) << 16) | (from[x] & 0xff00) | ((from[x] >> 16) & 0xff);
+        }
+    }
+    CopyRows(picture, tile.part.left, tile.part.top, tile.part.right - tile.part.left, first, end,
+             m_blueFirst ? GL_BGRA_EXT : GL_RGBA);
+}
+
+void TFixedDrawing::Draw(const TOpenGlFrame& frame)
+{
+    StartWindow(frame);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0.0, m_width, m_height, 0.0, -1.0, 1.0);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    for (size_t i = 0; i < m_tiles.size(); ++i) {
+        const TTile& tile = m_tiles[i];
+        const RECT& part = tile.part;
+        glBindTexture(GL_TEXTURE_2D, tile.texture);
+        SetTextureSmooth(frame.filter != OPENGL_FILTER_NONE);
+        CopyTile(tile, frame);
+        const float right = static_cast<float>(part.right - part.left) / m_side;
+        const float bottom = static_cast<float>(part.bottom - part.top) / m_side;
+        glBegin(GL_TRIANGLE_FAN);
+        glTexCoord2f(0.0f, 0.0f);
+        glVertex2i(part.left, part.top);
+        glTexCoord2f(right, 0.0f);
+        glVertex2i(part.right, part.top);
+        glTexCoord2f(right, bottom);
+        glVertex2i(part.right, part.bottom);
+        glTexCoord2f(0.0f, bottom);
+        glVertex2i(part.left, part.bottom);
+        glEnd();
+    }
+}
+
+// The colour controls that are not neutral, each with the #define that
+// builds it into the last pass.
+enum EColorControl {
+    CONTROL_HUE_LEFT = 0x1,
+    CONTROL_HUE_RIGHT = 0x2,
+    CONTROL_SATURATION = 0x4,
+    CONTROL_INPUT_EACH = 0x8,
+    CONTROL_INPUT_ALL = 0x10,
+    CONTROL_GAMMA_EACH = 0x20,
+    CONTROL_GAMMA_ALL = 0x40,
+    CONTROL_OUTPUT_EACH = 0x80,
+    CONTROL_OUTPUT_ALL = 0x100
+};
+const char* const kControlNames[] = {
+    "LEV_HUE_L", "LEV_HUE_R", "LEV_SAT", "LEV_IN_RGB", "LEV_IN_A", "LEV_GAMMA_RGB",
+    "LEV_GAMMA_A", "LEV_OUT_RGB", "LEV_OUT_A"
+};
+const i32 CONTROL_COUNT = sizeof(kControlNames) / sizeof(kControlNames[0]);
+
+// Whether red, green or blue has a value of its own.
+bool EachDiffers(const float* values, float neutral)
+{
+    return values[TOpenGlColors::CHANNEL_RED] != neutral
+        || values[TOpenGlColors::CHANNEL_GREEN] != neutral
+        || values[TOpenGlColors::CHANNEL_BLUE] != neutral;
+}
+
+bool AllDiffers(const float* values, float neutral)
+{
+    return values[TOpenGlColors::CHANNEL_ALL] != neutral;
+}
+
+i32 ColorControls(const TOpenGlColors& colors)
+{
+    i32 controls = 0;
+    if (colors.hue < 0.5f)
+        controls |= CONTROL_HUE_LEFT;
+    else if (colors.hue > 0.5f)
+        controls |= CONTROL_HUE_RIGHT;
+    if (colors.saturation != 0.5f)
+        controls |= CONTROL_SATURATION;
+    if (EachDiffers(colors.inputLeft, 0.0f) || EachDiffers(colors.inputRight, 1.0f))
+        controls |= CONTROL_INPUT_EACH;
+    if (AllDiffers(colors.inputLeft, 0.0f) || AllDiffers(colors.inputRight, 1.0f))
+        controls |= CONTROL_INPUT_ALL;
+    if (EachDiffers(colors.gamma, 0.5f))
+        controls |= CONTROL_GAMMA_EACH;
+    if (AllDiffers(colors.gamma, 0.5f))
+        controls |= CONTROL_GAMMA_ALL;
+    if (EachDiffers(colors.outputLeft, 0.0f) || EachDiffers(colors.outputRight, 1.0f))
+        controls |= CONTROL_OUTPUT_EACH;
+    if (AllDiffers(colors.outputLeft, 0.0f) || AllDiffers(colors.outputRight, 1.0f))
+        controls |= CONTROL_OUTPUT_ALL;
+    return controls;
+}
+
+float GammaExponent(float gamma)
+{
+    const double curve = OpenGlGammaCurve(gamma);
+    return static_cast<float>(1.0 / (curve > 0.000001 ? curve : 0.000001));
+}
+
+// OpenGL 2 and later. The corners of the picture are given twice, because
+// OpenGL counts rows from the bottom: a first pass writes the picture's top
+// row into row 0 of its texture, and the window has it at the top.
+//
+//     corners 0..3 (first pass)       corners 4..7 (the window)
+//     3--2   row 1 of the picture     3--2   row 0 of the picture
+//     |  |                            |  |
+//     0--1   row 0                    0--1   row 1
+class TShaderDrawing : public TOpenGlDrawing {
+public:
+    TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
+                   const std::string& shaderVersion, i32 version, i32 width, i32 height);
+    virtual ~TShaderDrawing();
+    bool Works() { return m_programs[FindProgram(OPENGL_SHADER_PLAIN, 0)].name != 0; }
+    virtual void Draw(const TOpenGlFrame& frame);
+
+private:
+    enum { FIRST_PASS_CORNERS = 0, WINDOW_CORNERS = 4 };
+
+    struct TProgram {
+        EOpenGlShader shader;
+        i32 controls;
+        // 0 when the driver does not take the program.
+        GLuint name;
+        GLint texSize;
+        GLint dstSize;
+        GLint coefs;
+        GLint satHue;
+        GLint inLeft;
+        GLint inRight;
+        GLint gamma;
+        GLint outLeft;
+        GLint outRight;
+    };
+
+    GLuint Compile(GLenum type, const std::string& text);
+    // A program made for some colour controls, built on first use; its
+    // place in m_programs.
+    size_t FindProgram(EOpenGlShader shader, i32 controls);
+    // Draw with a filter; false when one of its programs does not work.
+    bool DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& frame);
+    // The texture a first pass draws into, in this size.
+    bool PrepareTarget(i32 width, i32 height);
+    void SetSizes(const TProgram& program, i32 texWidth, i32 texHeight, i32 dstWidth,
+                  i32 dstHeight);
+    void SetColors(const TProgram& program, const TOpenGlColors& colors);
+    void SetChannels(GLint location, const float* values);
+
+    const TOpenGlFunctions m_gl;
+    const TOpenGlShaderTexts& m_texts;
+    const std::string m_shaderVersion;
+    const bool m_twoPasses;
+    const i32 m_width;
+    const i32 m_height;
+    GLuint m_array;
+    GLuint m_corners;
+    GLuint m_texture;
+    GLuint m_framebuffer;
+    GLuint m_target;
+    i32 m_targetWidth;
+    i32 m_targetHeight;
+    std::vector<TProgram> m_programs;
+};
+
+TShaderDrawing::TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
+                               const std::string& shaderVersion, i32 version, i32 width,
+                               i32 height)
+    : m_gl(gl), m_texts(texts), m_shaderVersion(shaderVersion), m_twoPasses(version >= 0x300),
+      m_width(width), m_height(height), m_array(0), m_corners(0), m_texture(0), m_framebuffer(0),
+      m_target(0), m_targetWidth(0), m_targetHeight(0)
+{
+    static const float corners[8][4] = {
+        // across, up, and the place in the picture
+        {-1.0f, -1.0f, 0.0f, 0.0f}, {1.0f, -1.0f, 1.0f, 0.0f},
+        {1.0f, 1.0f, 1.0f, 1.0f},   {-1.0f, 1.0f, 0.0f, 1.0f},
+        {-1.0f, -1.0f, 0.0f, 1.0f}, {1.0f, -1.0f, 1.0f, 1.0f},
+        {1.0f, 1.0f, 1.0f, 0.0f},   {-1.0f, 1.0f, 0.0f, 0.0f}
+    };
+    if (m_twoPasses) {
+        m_gl.GenVertexArrays(1, &m_array);
+        m_gl.BindVertexArray(m_array);
+    }
+    m_gl.GenBuffers(1, &m_corners);
+    m_gl.BindBuffer(GL_ARRAY_BUFFER, m_corners);
+    m_gl.BufferData(GL_ARRAY_BUFFER, sizeof(corners), corners, GL_STATIC_DRAW);
+    m_gl.EnableVertexAttribArray(0);
+    m_gl.VertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(corners[0]), NULL);
+    m_gl.EnableVertexAttribArray(1);
+    m_gl.VertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(corners[0]),
+                             reinterpret_cast<const GLvoid*>(2 * sizeof(float)));
+
+    m_gl.ActiveTexture(GL_TEXTURE0);
+    glGenTextures(1, &m_texture);
+    glBindTexture(GL_TEXTURE_2D, m_texture);
+    SetTextureEdges(GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_BGRA_EXT, GL_UNSIGNED_BYTE,
+                 NULL);
+}
+
+TShaderDrawing::~TShaderDrawing()
+{
+    m_gl.UseProgram(0);
+    for (size_t i = 0; i < m_programs.size(); ++i) {
+        if (m_programs[i].name)
+            m_gl.DeleteProgram(m_programs[i].name);
+    }
+    if (m_target)
+        glDeleteTextures(1, &m_target);
+    glDeleteTextures(1, &m_texture);
+    m_gl.DeleteBuffers(1, &m_corners);
+    if (m_twoPasses) {
+        if (m_framebuffer)
+            m_gl.DeleteFramebuffers(1, &m_framebuffer);
+        m_gl.DeleteVertexArrays(1, &m_array);
+    }
+}
+
+GLuint TShaderDrawing::Compile(GLenum type, const std::string& text)
+{
+    const GLuint shader = m_gl.CreateShader(type);
+    const char* const start = text.c_str();
+    m_gl.ShaderSource(shader, 1, &start, NULL);
+    m_gl.CompileShader(shader);
+    GLint compiled = GL_FALSE;
+    m_gl.GetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
+    if (compiled)
+        return shader;
+    // For whoever looks why a filter is not there.
+    char log[1024];
+    GLsizei length = 0;
+    m_gl.GetShaderInfoLog(shader, sizeof(log) - 1, &length, log);
+    log[length] = '\0';
+    OutputDebugStringA(log);
+    m_gl.DeleteShader(shader);
+    return 0;
+}
+
+size_t TShaderDrawing::FindProgram(EOpenGlShader shader, i32 controls)
+{
+    for (size_t i = 0; i < m_programs.size(); ++i) {
+        if (m_programs[i].shader == shader && m_programs[i].controls == controls)
+            return i;
+    }
+
+    TProgram program;
+    memset(&program, 0, sizeof(program));
+    program.shader = shader;
+    program.controls = controls;
+    if (m_texts.Has(shader)) {
+        std::string start = m_shaderVersion;
+        for (i32 control = 0; control < CONTROL_COUNT; ++control) {
+            if (controls & (1 << control))
+                start = start + "#define " + kControlNames[control] + "\n";
+        }
+        const GLuint vertex = Compile(GL_VERTEX_SHADER, start + TOpenGlShaderTexts::VertexText());
+        const GLuint fragment = Compile(GL_FRAGMENT_SHADER, start + m_texts.FragmentText(shader));
+        if (vertex && fragment) {
+            const GLuint name = m_gl.CreateProgram();
+            m_gl.BindAttribLocation(name, 0, "vCoord");
+            m_gl.BindAttribLocation(name, 1, "vTex");
+            m_gl.AttachShader(name, vertex);
+            m_gl.AttachShader(name, fragment);
+            m_gl.LinkProgram(name);
+            GLint linked = GL_FALSE;
+            m_gl.GetProgramiv(name, GL_LINK_STATUS, &linked);
+            if (linked) {
+                program.name = name;
+                program.texSize = m_gl.GetUniformLocation(name, "texSize");
+                program.dstSize = m_gl.GetUniformLocation(name, "dstSize");
+                program.coefs = m_gl.GetUniformLocation(name, "coefs");
+                program.satHue = m_gl.GetUniformLocation(name, "satHue");
+                program.inLeft = m_gl.GetUniformLocation(name, "in_left");
+                program.inRight = m_gl.GetUniformLocation(name, "in_right");
+                program.gamma = m_gl.GetUniformLocation(name, "gamma");
+                program.outLeft = m_gl.GetUniformLocation(name, "out_left");
+                program.outRight = m_gl.GetUniformLocation(name, "out_right");
+                m_gl.UseProgram(name);
+                m_gl.Uniform1i(m_gl.GetUniformLocation(name, "tex01"), 0);
+            } else {
+                m_gl.DeleteProgram(name);
+            }
+        }
+        // A program keeps its shaders as long as it needs them.
+        if (vertex)
+            m_gl.DeleteShader(vertex);
+        if (fragment)
+            m_gl.DeleteShader(fragment);
+    }
+    m_programs.push_back(program);
+    return m_programs.size() - 1;
+}
+
+bool TShaderDrawing::PrepareTarget(i32 width, i32 height)
+{
+    if (!m_target) {
+        glGenTextures(1, &m_target);
+        glBindTexture(GL_TEXTURE_2D, m_target);
+        SetTextureEdges(GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+        m_gl.GenFramebuffers(1, &m_framebuffer);
+    }
+    m_gl.BindFramebuffer(GL_FRAMEBUFFER, m_framebuffer);
+    if (m_targetWidth == width && m_targetHeight == height)
+        return true;
+    glBindTexture(GL_TEXTURE_2D, m_target);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    m_gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_target, 0);
+    if (m_gl.CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        m_targetWidth = m_targetHeight = 0;
+        m_gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+        return false;
+    }
+    m_targetWidth = width;
+    m_targetHeight = height;
+    return true;
+}
+
+void TShaderDrawing::SetSizes(const TProgram& program, i32 texWidth, i32 texHeight, i32 dstWidth,
+                              i32 dstHeight)
+{
+    m_gl.Uniform2f(program.texSize, static_cast<float>(texWidth), static_cast<float>(texHeight));
+    m_gl.Uniform2f(program.dstSize, static_cast<float>(dstWidth), static_cast<float>(dstHeight));
+}
+
+void TShaderDrawing::SetChannels(GLint location, const float* values)
+{
+    m_gl.Uniform4f(location, values[TOpenGlColors::CHANNEL_RED],
+                   values[TOpenGlColors::CHANNEL_GREEN], values[TOpenGlColors::CHANNEL_BLUE],
+                   values[TOpenGlColors::CHANNEL_ALL]);
+}
+
+void TShaderDrawing::SetColors(const TProgram& program, const TOpenGlColors& colors)
+{
+    // The way along the hue's spline is given as an angle, -pi to pi,
+    // although the spline is made for 0 to 1: as in the HD edition, a hue
+    // that is not neutral gives colours the slider does not promise.
+    const float pi = 3.14159265f;
+    const double logarithmOf3 = 1.584962500721156;
+    m_gl.Uniform2f(program.satHue,
+                   static_cast<float>(pow(colors.saturation * 2.0, logarithmOf3)),
+                   (colors.hue * 2.0f - 1.0f) * pi);
+    SetChannels(program.inLeft, colors.inputLeft);
+    SetChannels(program.inRight, colors.inputRight);
+    float exponents[TOpenGlColors::CHANNEL_COUNT];
+    for (i32 channel = 0; channel < TOpenGlColors::CHANNEL_COUNT; ++channel)
+        exponents[channel] = GammaExponent(colors.gamma[channel]);
+    SetChannels(program.gamma, exponents);
+    SetChannels(program.outLeft, colors.outputLeft);
+    SetChannels(program.outRight, colors.outputRight);
+}
+
+bool TShaderDrawing::DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& frame)
+{
+    const TOpenGlPasses& passes = OpenGlPasses(filter);
+    const bool twice = passes.first != NO_PASS;
+    if (twice && !m_twoPasses)
+        return false;
+    // Both are looked up before either is used: building one can move the
+    // others.
+    const size_t firstIndex = twice ? FindProgram(passes.first, 0) : 0;
+    const size_t lastIndex = FindProgram(passes.last, ColorControls(frame.colors));
+    const TProgram& last = m_programs[lastIndex];
+    if (!last.name)
+        return false;
+
+    const i32 width = frame.place.right - frame.place.left;
+    const i32 height = frame.place.bottom - frame.place.top;
+    i32 texWidth = m_width;
+    i32 texHeight = m_height;
+    if (twice) {
+        const TProgram& first = m_programs[firstIndex];
+        const i32 targetWidth = passes.firstDoubles ? m_width * 2 : width;
+        const i32 targetHeight = passes.firstDoubles ? m_height * 2 : height;
+        if (!first.name || !PrepareTarget(targetWidth, targetHeight))
+            return false;
+        glViewport(0, 0, targetWidth, targetHeight);
+        m_gl.UseProgram(first.name);
+        SetSizes(first, m_width, m_height, targetWidth, targetHeight);
+        glBindTexture(GL_TEXTURE_2D, m_texture);
+        SetTextureSmooth(false);
+        glDrawArrays(GL_TRIANGLE_FAN, FIRST_PASS_CORNERS, 4);
+        m_gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+        if (filter == OPENGL_FILTER_BSA_SHARPEN) {
+            // The pixels of the window.
+            texWidth = width;
+            texHeight = height;
+        } else {
+            // RCAS compares pixels a step apart that is not one of the
+            // window's: as in the HD edition it is the picture over the
+            // side of the square texture, a power of two, that holds it.
+            texWidth = texHeight = PowerOfTwo(m_width > m_height ? m_width : m_height);
+        }
+    }
+
+    StartWindow(frame);
+    m_gl.UseProgram(last.name);
+    SetSizes(last, texWidth, texHeight, width, height);
+    m_gl.Uniform2f(last.coefs, passes.strength, passes.secondStrength);
+    SetColors(last, frame.colors);
+    glBindTexture(GL_TEXTURE_2D, twice ? m_target : m_texture);
+    SetTextureSmooth(passes.smooth);
+    glDrawArrays(GL_TRIANGLE_FAN, WINDOW_CORNERS, 4);
+    return true;
+}
+
+void TShaderDrawing::Draw(const TOpenGlFrame& frame)
+{
+    if (frame.firstRow < frame.endRow) {
+        glBindTexture(GL_TEXTURE_2D, m_texture);
+        CopyRows(frame.picture, 0, 0, m_width, frame.firstRow, frame.endRow, GL_BGRA_EXT);
+    }
+    // A filter the driver does not take is replaced as one that is too new
+    // for it.
+    if (!DrawFiltered(frame.filter, frame) && !DrawFiltered(OPENGL_FILTER_HERMITE, frame))
+        DrawFiltered(OPENGL_FILTER_LINEAR, frame);
+}
+}
+
+TOpenGlDrawing* NewFixedOpenGlDrawing(i32 version, i32 width, i32 height)
+{
+    return new TFixedDrawing(version, width, height);
+}
+
+TOpenGlDrawing* NewShaderOpenGlDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
+                                       const std::string& shaderVersion, i32 version, i32 width,
+                                       i32 height)
+{
+    TShaderDrawing* drawing = new TShaderDrawing(gl, texts, shaderVersion, version, width, height);
+    if (drawing->Works())
+        return drawing;
+    delete drawing;
+    return NULL;
+}

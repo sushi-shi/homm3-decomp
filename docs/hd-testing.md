@@ -217,6 +217,7 @@ names the pictures of the HD mod it is compared with.
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved, and, where the HD mod was recorded, the mod's outside the accepted differences. | That a screen nobody recorded on the mod looks like the mod's: approval says someone looked. |
 | `advmap`, `combat`, `hd-options` | The same for the adventure map on one and on sixteen threads, the battle, and the options that are off in a fresh installation. | The same. |
 | `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
+| `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, and the game draws the same screens. | How the window looks: the pictures are the screen buffer, before any scaling. `driver.log` says `shown with GDI` when the display has no OpenGL. |
 
 ### The reference engine build
 

@@ -212,7 +212,7 @@ static void DrawIndexedRows(const u8* src, i32 pitch, TPixel* dst,
     }
 }
 
-void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                      i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                      bool tblit) const
 {
@@ -234,14 +234,12 @@ void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
         return;
 
     const u8* src = map + sy * Pitch + sx;
-    dst = static_cast<u16*>(static_cast<void*>(
-        static_cast<u8*>(static_cast<void*>(dst))
-        + dy * dpitch + dx * ScreenPixelSize()));
+    const TScreenPixels first = dst.At(dx, dy, dpitch);
     if (TrueColorScreen()) {
-        DrawIndexedRows(src, Pitch, reinterpret_cast<TPixel32*>(dst), dpitch,
-                        sw, sh, Palette.Palette32, tblit);
+        DrawIndexedRows(src, Pitch, first.As32(), dpitch, sw, sh, Palette.Palette32,
+                        tblit);
     } else {
-        DrawIndexedRows(src, Pitch, dst, dpitch, sw, sh, Palette.Palette,
+        DrawIndexedRows(src, Pitch, first.As16(), dpitch, sw, sh, Palette.Palette,
                         tblit);
     }
 }
@@ -264,13 +262,6 @@ void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
 i32 Bitmap816::get_memory_usage() const
 {
     return DataSize + sizeof(*this);
-}
-
-// Known only by its 16-bit colors, the palette gets 32-bit ones widened
-// from them; SetPalette(const TPalette16&) keeps both.
-void Bitmap816::SetPalette(const u16* pal)
-{
-    Palette = TPalette16(pal);
 }
 
 void Bitmap816::SetPalette(const TPalette16& pal)
