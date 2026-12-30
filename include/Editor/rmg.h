@@ -775,7 +775,7 @@ public:
     type_progress_bar* m_progress;
     t_abstract_random_generator(i32 width, i32 height, i32 levels,
         type_progress_bar* progress, i32 additionalSteps, type_release_version version,
-        bool timeSeed = false, i32 seed = 0);
+        bool timeSeed = false, i32 seed = RMG_NO_SEED);
     // Load the object templates before associating the placement rules.
     void loadObjectPrototypes();
 protected:
@@ -1292,6 +1292,11 @@ public:
     void update_perimeter();
 };
 
+// In place of a way across: an ordinary connection.
+enum ERmgMirrorPortalSentinel {
+    RMG_NO_MIRROR_PORTAL = -1
+};
+
 // A connection points to the destination's template row. Its player
 // limits determine whether it participates in this map.
 struct type_zone_connection {
@@ -1322,7 +1327,7 @@ struct TRmgMirrorPortal {
     // A road leads there.
     bool m_hasRoad;
     // The surface's, then the underground's.
-    TRmgMirrorPortalKind m_sides[2];
+    TRmgMirrorPortalKind m_sides[MAP_LEVELS_WITH_UNDERGROUND];
 };
 
 enum ERmgTemplateZoneKind {
@@ -1748,12 +1753,15 @@ public:
     THeroID pick_hero();
     THeroID pick_unreserved_hero();
     // The levels of the map file.
-    i32 writtenLevels() const { return m_mirrored ? 2 : m_map.get_levels(); }
+    i32 writtenLevels() const
+    {
+        return m_mirrored ? i32(MAP_LEVELS_WITH_UNDERGROUND) : m_map.get_levels();
+    }
     // A player's number in the map file: on a mirrored map the surface has
     // the even ones.
     i32 writtenPlayer(i32 player) const
     {
-        return m_mirrored && player >= 0 ? 2 * player : player;
+        return m_mirrored && player >= 0 ? MIRROR_COPIES * player : player;
     }
     void nameMirrorPortals();
     void drawNamedPortals(i32 fromType, i32 toType, u32& state);
