@@ -74,7 +74,7 @@ local bloody = State.stack("cutthroats.kill")
 local function slay(e: E.TroopsLost, _: E.TroopsLostResult)
     local rogues, victims, acting = e.source, e.stack, e.battle.active
     if rogues and rogues.creature == unit.rogue and acting and acting.id == rogues.id
-        and victims.slot > 0 and victims.control ~= rogues.control then bloody:mark(rogues, true) end
+        and victims.slot > C.row.none and victims.control ~= rogues.control then bloody:mark(rogues, true) end
 end
 
 local function pursue(e: E.Ordered, _: E.OrderedResult)

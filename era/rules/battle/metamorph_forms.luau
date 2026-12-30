@@ -14,9 +14,9 @@ local home = State.stack("metamorphs.home")
 local lost = State.stack("metamorphs.lost")
 
 local function gather(e: E.BattleSetup, _: E.BattleSetupResult)
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         for _, stack in ipairs(e.battle:stacks(side)) do
-            if stack.creature == original and stack.slot > 0 then home:set(stack, stack.initial) end
+            if stack.creature == original and stack.slot > C.row.none then home:set(stack, stack.initial) end
         end
     end
 end
@@ -46,7 +46,7 @@ end
 
 -- Only its own body can change, not a copy or one with borrowed creatures.
 local function free(stack: W.Stack): W.Creature?
-    if not home:on(stack) or not stack.alive or stack.slot == 0 or stack.borrowed > 0 then return nil end
+    if not home:on(stack) or not stack.alive or stack.slot == C.row.none or stack.borrowed > 0 then return nil end
     return W.game:creature(stack.creature)
 end
 
@@ -57,7 +57,7 @@ local function open(e: E.StackTurn, _: E.StackTurnResult)
     if not from then return end
     local available: {W.Creature} = {}
     local limit = G.measure("limit", 7, {high = 7})
-    for id = 0, C.creature.dracolich do
+    for id = C.creature.first, C.creature.dracolich do
         local to = W.game:creature(id)
         if to and to.tier > 1 and to.tier <= limit and to.fightValue > 0 and bodies(stack, from, to) > 0 then
             table.insert(available, to)
@@ -82,7 +82,7 @@ end
 local function restore(e: E.BattleEnded, _: E.BattleEndedResult)
     local body = W.game:creature(original)
     if not body then return end
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         for _, stack in ipairs(e.battle:stacks(side)) do
             local initial = home:get(stack)
             if initial == 0 then continue end

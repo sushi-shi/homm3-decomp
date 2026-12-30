@@ -10,26 +10,26 @@ local c, spell = C.creature, C.spell
 
 type Ward = {spell: C.Spell, rank: C.Mastery}
 local wards: {[number]: Ward} = {
-    [c.firebird] = {spell = spell.fireShield, rank = 1},
-    [c.phoenix] = {spell = spell.fireShield, rank = 1},
-    [c.lesserTitan] = {spell = spell.protectionFromAir, rank = 2},
-    [c.greaterTitan] = {spell = spell.protectionFromAir, rank = 2},
-    [c.lordOfThunder] = {spell = spell.protectionFromAir, rank = 2},
-    [c.thunderbird] = {spell = spell.protectionFromAir, rank = 2},
-    [c.devil] = {spell = spell.protectionFromFire, rank = 2},
-    [c.archDevil] = {spell = spell.protectionFromFire, rank = 2},
-    [c.hellBaron] = {spell = spell.protectionFromFire, rank = 2},
-    [c.angel] = {spell = spell.protectionFromWater, rank = 2},
-    [c.archangel] = {spell = spell.protectionFromWater, rank = 2},
-    [c.supremeArchangel] = {spell = spell.protectionFromWater, rank = 2},
-    [c.youngBehemoth] = {spell = spell.protectionFromEarth, rank = 2},
-    [c.ancientBehemoth] = {spell = spell.protectionFromEarth, rank = 2},
-    [c.ghostBehemoth] = {spell = spell.protectionFromEarth, rank = 2},
-    [c.battleDwarf] = {spell = spell.slayer, rank = 3},
-    [c.champion] = {spell = spell.shield, rank = 1},
-    [c.silverPegasus] = {spell = spell.airShield, rank = 1},
-    [c.unicorn] = {spell = spell.backlash, rank = 1},
-    [c.warUnicorn] = {spell = spell.backlash, rank = 1},
+    [c.firebird] = {spell = spell.fireShield, rank = C.mastery.basic},
+    [c.phoenix] = {spell = spell.fireShield, rank = C.mastery.basic},
+    [c.lesserTitan] = {spell = spell.protectionFromAir, rank = C.mastery.advanced},
+    [c.greaterTitan] = {spell = spell.protectionFromAir, rank = C.mastery.advanced},
+    [c.lordOfThunder] = {spell = spell.protectionFromAir, rank = C.mastery.advanced},
+    [c.thunderbird] = {spell = spell.protectionFromAir, rank = C.mastery.advanced},
+    [c.devil] = {spell = spell.protectionFromFire, rank = C.mastery.advanced},
+    [c.archDevil] = {spell = spell.protectionFromFire, rank = C.mastery.advanced},
+    [c.hellBaron] = {spell = spell.protectionFromFire, rank = C.mastery.advanced},
+    [c.angel] = {spell = spell.protectionFromWater, rank = C.mastery.advanced},
+    [c.archangel] = {spell = spell.protectionFromWater, rank = C.mastery.advanced},
+    [c.supremeArchangel] = {spell = spell.protectionFromWater, rank = C.mastery.advanced},
+    [c.youngBehemoth] = {spell = spell.protectionFromEarth, rank = C.mastery.advanced},
+    [c.ancientBehemoth] = {spell = spell.protectionFromEarth, rank = C.mastery.advanced},
+    [c.ghostBehemoth] = {spell = spell.protectionFromEarth, rank = C.mastery.advanced},
+    [c.battleDwarf] = {spell = spell.slayer, rank = C.mastery.expert},
+    [c.champion] = {spell = spell.shield, rank = C.mastery.basic},
+    [c.silverPegasus] = {spell = spell.airShield, rank = C.mastery.basic},
+    [c.unicorn] = {spell = spell.backlash, rank = C.mastery.basic},
+    [c.warUnicorn] = {spell = spell.backlash, rank = C.mastery.basic},
 }
 
 local function extraCounter(id: number): boolean
@@ -44,7 +44,7 @@ end
 -- opening until then. A hero's stronger or longer spell takes priority.
 local function ward(battle: W.Battle)
     local rounds = 2
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         for _, stack in ipairs(battle:stacks(side)) do
             local charm = wards[stack.creature]
             if charm and stack.alive and stack:effect(charm.spell) < rounds then
@@ -121,7 +121,7 @@ local destructive = table.freeze({spell.iceRay, spell.frostRing, spell.lightning
 -- A vulnerability multiplies the damage that immunity and resistance left.
 local function exposure(e: E.Damaging, r: E.DamagingResult)
     local target = e.target
-    if e.spell < 0 then return end
+    if e.spell < spell.first then return end
     local ghost = target.creature == c.ghost
     if not ghost and target.creature ~= c.mummy then return end
     if table.find(fire, e.spell) or (ghost and table.find(destructive, e.spell)) then
@@ -188,9 +188,9 @@ local function react(source: W.Stack, target: W.Stack, reaction: Reaction?): boo
     elseif factor ~= 0 or acid or id == spell.dispelHelpful then
         local power = if factor > 0 then count * factor
             elseif factor < 0 then math.max(1, count // -factor)
-            else lasting(1, 255)
+            else lasting(C.mastery.basic, 255)
         local life, defense = target.life, target.defense
-        if not source:cast(id, target.hex, 1, N.bounded(power)) or not target.alive then return false end
+        if not source:cast(id, target.hex, C.mastery.basic, N.bounded(power)) or not target.alive then return false end
         if hold then
             if acid then
                 if target.defense >= defense then return false end
@@ -200,7 +200,7 @@ local function react(source: W.Stack, target: W.Stack, reaction: Reaction?): boo
         end
         if acid then target:damage(N.bounded(count * 15), G.name("spell", id)) end
     else
-        if not touch(source, target, id, lasting(1, 255), 1) then return false end
+        if not touch(source, target, id, lasting(C.mastery.basic, 255), C.mastery.basic) then return false end
         if unit == c.wyvern then
             target:show(C.effect.deathRipple)
             target:damage(N.bounded(count * 10), G.name("spell", id))
@@ -212,7 +212,7 @@ end
 local function aim(e: E.Attacking, _: E.AttackingResult)
     local boar = e.source
     if e.ranged or boar.creature ~= c.boar or not able(boar) or not suitable(boar) then return end
-    if G.roll(1, 100) <= 30 then touch(boar, boar, spell.frenzy, 1, 1) end
+    if G.roll(1, 100) <= 30 then touch(boar, boar, spell.frenzy, 1, C.mastery.basic) end
 end
 
 local function hit(e: E.Attacked, r: E.AttackedResult)
@@ -222,7 +222,7 @@ local function hit(e: E.Attacked, r: E.AttackedResult)
     if react(source, target, reaction) then r.silence = true end
     -- The victim may have fallen in the meantime.
     if target.creature == c.mummy and able(target) and suitable(source)
-        and touch(target, source, spell.curse, lasting(1, 255), 1) then
+        and touch(target, source, spell.curse, lasting(C.mastery.basic, 255), C.mastery.basic) then
         W.ui:log(T.enhanced_monsters.curse())
     end
     if target.disabled then r.silence = true end
@@ -252,7 +252,7 @@ local function activate(e: E.StackReady, _: E.StackReadyResult)
             local roll: C.Amount = G.roll(1, 100)
             if roll > 30 then return end
             local id = if roll <= 15 then element.boon else element.shield
-            local rank: C.Mastery = if unit == element.base then 1 else 2
+            local rank: C.Mastery = if unit == element.base then C.mastery.basic else C.mastery.advanced
             touch(stack, stack, id, lasting(rank, if id == spell.airShield then 3 else 255), rank)
             return
         end
@@ -279,7 +279,7 @@ end
 
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local hint = T.enhanced_monsters
-    for id = 0, c.dracolich do
+    for id = c.first, c.dracolich do
         local creature = W.game:creature(id)
         if not creature then continue end
         local text = ""

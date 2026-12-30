@@ -128,7 +128,7 @@ export type Report = {rows: {Row}, tiles: {Tile}, about: string, banner: string}
 local mostTiles = 8
 
 local function say(row: Phrase, values: {string}?): string
-    return game:cell("zcrexp.txt", row, 1 :: Column, values) or ""
+    return game:cell("zcrexp.txt", row, column.text :: Column, values) or ""
 end
 
 -- ------------------------------------------------------------- the sheet
@@ -143,7 +143,7 @@ local function plain(creature: C.Creature, count: number, points: number, order:
     if not plan then return nil end
     return {
         creature = creature, lines = Lines.of(creature), count = math.max(1, count), points = points,
-        rank = Training.rankAt(plan, points), plan = plan, order = order, banners = if order > 0 then banners else 0,
+        rank = Training.rankAt(plan, points), plan = plan, order = order, banners = if order > Training.order.none then banners else 0,
     }
 end
 
@@ -152,15 +152,15 @@ end
 local function sheet(creature: C.Creature, count: number, stack: W.Stack?, troop: W.Troop?): Sheet?
     if stack then
         local f = Ranks.of(stack)
-        local plan = if f.rank >= 0 then planOf(f.origin) else nil
+        local plan = if f.rank >= Training.grade.basic then planOf(f.origin) else nil
         if not plan then return nil end
         return {
             creature = creature, lines = f.lines, count = math.max(1, count), points = Ranks.points:get(stack),
-            rank = f.rank, plan = plan, order = f.order, banners = if f.order > 0 then 1 else 0,
+            rank = f.rank, plan = plan, order = f.order, banners = if f.order > Training.order.none then 1 else 0,
         }
     end
     if not Ranks.lasting() then return nil end
-    if not troop then return plain(creature, count, 0, 0, 0) end
+    if not troop then return plain(creature, count, 0, Training.order.none, 0) end
     return plain(creature, count, Training.experience:get(troop), Training.banner:get(troop), Training.banners:get(troop))
 end
 
@@ -171,7 +171,7 @@ end
 
 -- What a rank needs. After the last one a stack can still gain a reserve.
 local function need(s: Sheet, rank: Training.Grade): number
-    return if rank > 10 then s.plan.most else Training.pointsFor(s.plan, rank)
+    return if rank > Training.grade.ace then s.plan.most else Training.pointsFor(s.plan, rank)
 end
 
 -- How many recruits the stack can take before its rank falls.
@@ -187,16 +187,16 @@ type Meaning = "value" | "percent" | "yesNo"
 
 local function value(amount: number, sign: string): string
     local number = tostring(amount)
-    if sign == "+" then return (if amount >= 0 then say(99) else "") .. number end
-    if sign == "-" then return (if amount >= 0 then say(221) else "") .. number end
-    if sign == "%" then return (if amount >= 0 then say(100) else "") .. number .. say(101) end
-    if sign == "=" then return say(102) .. number end
+    if sign == "+" then return (if amount >= 0 then say(phrase.plus) else "") .. number end
+    if sign == "-" then return (if amount >= 0 then say(phrase.minus) else "") .. number end
+    if sign == "%" then return (if amount >= 0 then say(phrase.plusPercent) else "") .. number .. say(phrase.percent) end
+    if sign == "=" then return say(phrase.equals) .. number end
     return ""
 end
 
 local function spoken(amount: number, sign: string, meaning: Meaning): string
     if meaning == "yesNo" then
-        return say(if amount :: Lines.Grant == 2 then 93 elseif amount :: Lines.Grant == 1 then 94 else 95)
+        return say(if amount :: Lines.Grant == Lines.grant.unset then phrase.unsetCell elseif amount :: Lines.Grant == Lines.grant.yes then phrase.yesCell else phrase.noCell)
     end
     return value(amount, if meaning == "percent" then "%" else sign)
 end
@@ -209,7 +209,7 @@ end
 
 local function cells(line: Lines.Line, speak: (number) -> string): {string}
     local list: {string} = {}
-    for rank: Training.Grade = 0, 10 do table.insert(list, cell(speak(Lines.at(line, rank)))) end
+    for rank: Training.Grade = Training.grade.basic, Training.grade.ace do table.insert(list, cell(speak(Lines.at(line, rank)))) end
     return list
 end
 
@@ -221,41 +221,41 @@ local function gain(
     kind: string, detail: string, caption: Phrase, tile: Phrase?, story: Phrase?, frame: Picture?, meaning: Meaning?
 ): Gain
     return {
-        kind = kind, detail = detail, caption = caption, tile = tile or 0, story = story or 0, frame = frame or 0,
+        kind = kind, detail = detail, caption = caption, tile = tile or phrase.none, story = story or phrase.none, frame = frame or picture.warlordsBanner,
         meaning = meaning or "value",
     }
 end
 local gains: {Gain} = {
-    gain("A", "", 23), gain("D", "", 25), gain("H", "", 27), gain("m", "", 29), gain("M", "", 31), gain("S", "", 33),
-    gain("O", "", 35, 237, 365, 1), gain("P", "", 37, 236, 366, 3), gain("F", "", 107, 109, 367, 5, "yesNo"),
-    gain("R", "", 110, 238, 368, 7), gain("d", "", 112, 239, 369, 9), gain("W", "", 114, 240, 370, 11),
-    gain("g", "", 222, 241, 371, 13), gain("i", "", 116, 118, 372, 15, "yesNo"), gain("o", "", 119, 121, 373, 17, "yesNo"),
-    gain("f", "F", 39, 41, 374, 19, "yesNo"), gain("f", "S", 42, 44, 375, 21, "yesNo"),
-    gain("f", "B", 45, 47, 376, 23, "yesNo"), gain("f", "L", 48, 50, 377, 25, "yesNo"),
-    gain("f", "1", 51, 53, 378, 27, "yesNo"), gain("f", "2", 54, 56, 379, 29, "yesNo"),
-    gain("f", "3", 57, 59, 380, 31, "yesNo"), gain("f", "P", 60, 62, 381, 33, "yesNo"),
-    gain("f", "E", 63, 65, 382, 35, "yesNo"), gain("f", "I", 66, 68, 383, 37, "yesNo"),
-    gain("f", "D", 69, 71, 384, 39, "yesNo"), gain("f", "R", 72, 74, 385, 41, "yesNo"),
-    gain("f", "M", 75, 77, 386, 43, "yesNo"), gain("f", "U", 78, 80, 387, 45, "yesNo"),
-    gain("f", "A", 81, 83, 388, 47, "yesNo"), gain("f", "G", 84, 86, 389, 49, "yesNo"),
-    gain("f", "b", 149, 151, 390, 51, "yesNo"), gain("f", "c", 218, 220, 391, 53, "yesNo"),
-    gain("f", "m", 229, 231, 392, 55, "yesNo"), gain("f", "s", 232, 234, 393, 57, "yesNo"),
-    gain("f", "f", 243, 245, 394, 59, "yesNo"), gain("f", "r", 246, 248, 395, 61, "yesNo"),
-    gain("f", "u", 249, 251, 396, 63, "yesNo"),
-    gain("B", "", 88, 90, 397, 65), gain("C", "", 103, 105, 398, 67), gain("e", "", 123, 125, 399, 69),
-    gain("b", "", 215, 217, 409, 83), gain("E", "", 252, 254, 410, 85),
+    gain("A", "", phrase.attack), gain("D", "", phrase.defense), gain("H", "", phrase.health), gain("m", "", phrase.minDamage), gain("M", "", phrase.maxDamage), gain("S", "", phrase.speed),
+    gain("O", "", phrase.shots, phrase.shotsTile, phrase.shotsStory, picture.shots), gain("P", "", phrase.casts, phrase.castsTile, phrase.castsStory, picture.casts), gain("F", "", phrase.fearsome, phrase.fearsomeTile, phrase.fearsomeStory, picture.fearsome, "yesNo"),
+    gain("R", "", phrase.replies, phrase.repliesTile, phrase.repliesStory, picture.replies), gain("d", "", phrase.defending, phrase.defendingTile, phrase.defendingStory, picture.defending), gain("W", "", phrase.resistance, phrase.resistanceTile, phrase.resistanceStory, picture.resistance),
+    gain("g", "", phrase.absorption, phrase.absorptionTile, phrase.absorptionStory, picture.absorption), gain("i", "", phrase.farShot, phrase.farShotTile, phrase.farShotStory, picture.farShot, "yesNo"), gain("o", "", phrase.overWalls, phrase.overWallsTile, phrase.overWallsStory, picture.overWalls, "yesNo"),
+    gain("f", "F", phrase.flyingArmy, phrase.flyingArmyTile, phrase.flyingArmyStory, picture.flyingArmy, "yesNo"), gain("f", "S", phrase.shootingArmy, phrase.shootingArmyTile, phrase.shootingArmyStory, picture.shootingArmy, "yesNo"),
+    gain("f", "B", phrase.extendedAttack, phrase.extendedAttackTile, phrase.extendedAttackStory, picture.extendedAttack, "yesNo"), gain("f", "L", phrase.alive, phrase.aliveTile, phrase.aliveStory, picture.alive, "yesNo"),
+    gain("f", "1", phrase.king1, phrase.king1Tile, phrase.king1Story, picture.king1, "yesNo"), gain("f", "2", phrase.king2, phrase.king2Tile, phrase.king2Story, picture.king2, "yesNo"),
+    gain("f", "3", phrase.king3, phrase.king3Tile, phrase.king3Story, picture.king3, "yesNo"), gain("f", "P", phrase.mindImmunity, phrase.mindImmunityTile, phrase.mindImmunityStory, picture.mindImmunity, "yesNo"),
+    gain("f", "E", phrase.noMeleePenalty, phrase.noMeleePenaltyTile, phrase.noMeleePenaltyStory, picture.noMeleePenalty, "yesNo"), gain("f", "I", phrase.fireImmunity, phrase.fireImmunityTile, phrase.fireImmunityStory, picture.fireImmunity, "yesNo"),
+    gain("f", "D", phrase.twoAttacks, phrase.twoAttacksTile, phrase.twoAttacksStory, picture.twoAttacks, "yesNo"), gain("f", "R", phrase.freeAttack, phrase.freeAttackTile, phrase.freeAttackStory, picture.freeAttack, "yesNo"),
+    gain("f", "M", phrase.noMorale, phrase.noMoraleTile, phrase.noMoraleStory, picture.noMorale, "yesNo"), gain("f", "U", phrase.undead, phrase.undeadTile, phrase.undeadStory, picture.undead, "yesNo"),
+    gain("f", "A", phrase.multiHeaded, phrase.multiHeadedTile, phrase.multiHeadedStory, picture.multiHeaded, "yesNo"), gain("f", "G", phrase.dragon, phrase.dragonTile, phrase.dragonStory, picture.dragon, "yesNo"),
+    gain("f", "b", phrase.returns, phrase.returnsTile, phrase.returnsStory, picture.returns, "yesNo"), gain("f", "c", phrase.charge, phrase.chargeTile, phrase.chargeStory, picture.charge, "yesNo"),
+    gain("f", "m", phrase.cheerful, phrase.cheerfulTile, phrase.cheerfulStory, picture.cheerful, "yesNo"), gain("f", "s", phrase.closeShot, phrase.closeShotTile, phrase.closeShotStory, picture.closeShot, "yesNo"),
+    gain("f", "f", phrase.fearless, phrase.fearlessTile, phrase.fearlessStory, picture.fearless, "yesNo"), gain("f", "r", phrase.reborn, phrase.rebornTile, phrase.rebornStory, picture.reborn, "yesNo"),
+    gain("f", "u", phrase.shelter, phrase.shelterTile, phrase.shelterStory, picture.shelter, "yesNo"),
+    gain("B", "", phrase.block, phrase.blockTile, phrase.blockStory, picture.block), gain("C", "", phrase.discount, phrase.discountTile, phrase.discountStory, picture.discount), gain("e", "", phrase.doubleBlow, phrase.doubleBlowTile, phrase.doubleBlowStory, picture.doubleBlow),
+    gain("b", "", phrase.piercing, phrase.piercingTile, phrase.piercingStory, picture.piercing), gain("E", "", phrase.deathStare, phrase.deathStareTile, phrase.deathStareStory, picture.deathStare),
 }
 
 -- Spells that the creature casts at some odds, and creatures that join it.
 type Entry = number
 local entry = table.freeze({caption = 1, story = 2, picture = 3})
 local casts: {[string]: {Phrase}} = {
-    c = {130, 402, 75 :: Picture}, p = {140, 403, 77 :: Picture}, J = {326, 404, 77 :: Picture},
-    j = {329, 404, 77 :: Picture},
-    a = {146, 405, 79 :: Picture}, K = {332, 406, 79 :: Picture}, k = {335, 406, 79 :: Picture},
+    c = {phrase.castWithBlow, phrase.castWithBlowStory, picture.castWithBlow :: Picture}, p = {phrase.expertCastBefore, phrase.expertCastBeforeStory, picture.castBefore :: Picture}, J = {phrase.advancedCastBefore, phrase.castBeforeStory, picture.castBefore :: Picture},
+    j = {phrase.basicCastBefore, phrase.castBeforeStory, picture.castBefore :: Picture},
+    a = {phrase.expertCastAfter, phrase.expertCastAfterStory, picture.castAfter :: Picture}, K = {phrase.advancedCastAfter, phrase.castAfterStory, picture.castAfter :: Picture}, k = {phrase.basicCastAfter, phrase.castAfterStory, picture.castAfter :: Picture},
 }
 local summons: {[string]: {Phrase}} = {
-    U = {308, 415, 95 :: Picture}, u = {312, 416, 97 :: Picture}, l = {316, 417, 99 :: Picture}
+    U = {phrase.summonOften, phrase.summonOftenStory, picture.summonOften :: Picture}, u = {phrase.summonOnce, phrase.summonOnceStory, picture.summonOnce :: Picture}, l = {phrase.summonClones, phrase.summonClonesStory, picture.summonClones :: Picture}
 }
 
 -- Immunities to spells. The second text tells whether helpful spells are among
@@ -263,23 +263,23 @@ local summons: {[string]: {Phrase}} = {
 type WardEntry = number
 local wardEntry = table.freeze({caption = 1, helpful = 2, story = 3, picture = 4})
 local wards: {[string]: {Phrase}} = {
-    ["6"] = {152, 242, 418, 101 :: Picture}, ["1"] = {152, 320, 419, 101 :: Picture},
-    ["7"] = {155, 242, 420, 103 :: Picture}, ["2"] = {155, 320, 421, 103 :: Picture},
-    ["8"] = {158, 242, 422, 105 :: Picture}, ["3"] = {158, 320, 423, 105 :: Picture},
-    ["9"] = {161, 242, 424, 107 :: Picture}, ["4"] = {161, 320, 425, 107 :: Picture},
-    [":"] = {164, 242, 426, 109 :: Picture}, ["5"] = {164, 320, 427, 109 :: Picture},
-    C = {167, 0, 428, 111 :: Picture}, R = {170, 0, 429, 113 :: Picture},
-    a = {173, 242, 430, 115 :: Picture}, A = {173, 320, 431, 151 :: Picture},
-    f = {176, 242, 432, 117 :: Picture}, F = {176, 320, 433, 153 :: Picture},
-    w = {179, 242, 434, 119 :: Picture}, W = {179, 320, 435, 155 :: Picture},
-    e = {182, 242, 436, 121 :: Picture}, E = {182, 320, 437, 157 :: Picture},
-    L = {185, 0, 438, 123 :: Picture}, ["0"] = {188, 0, 439, 125 :: Picture},
-    M = {191, 0, 440, 127 :: Picture}, I = {194, 0, 441, 129 :: Picture},
-    P = {197, 0, 442, 131 :: Picture}, N = {200, 0, 443, 133 :: Picture},
-    B = {203, 0, 444, 135 :: Picture}, K = {206, 0, 445, 137 :: Picture},
-    H = {209, 0, 446, 139 :: Picture}, S = {212, 0, 447, 141 :: Picture},
-    O = {266, 0, 448, 143 :: Picture}, D = {269, 0, 449, 145 :: Picture},
-    p = {272, 0, 450, 147 :: Picture}, m = {275, 0, 451, 149 :: Picture},
+    ["6"] = {phrase.levelOneWard, phrase.withHelpful, phrase.levelOneWardStory, picture.levelOneWard :: Picture}, ["1"] = {phrase.levelOneWard, phrase.withoutHelpful, phrase.levelOneHostileWardStory, picture.levelOneWard :: Picture},
+    ["7"] = {phrase.levelTwoWard, phrase.withHelpful, phrase.levelTwoWardStory, picture.levelTwoWard :: Picture}, ["2"] = {phrase.levelTwoWard, phrase.withoutHelpful, phrase.levelTwoHostileWardStory, picture.levelTwoWard :: Picture},
+    ["8"] = {phrase.levelThreeWard, phrase.withHelpful, phrase.levelThreeWardStory, picture.levelThreeWard :: Picture}, ["3"] = {phrase.levelThreeWard, phrase.withoutHelpful, phrase.levelThreeHostileWardStory, picture.levelThreeWard :: Picture},
+    ["9"] = {phrase.levelFourWard, phrase.withHelpful, phrase.levelFourWardStory, picture.levelFourWard :: Picture}, ["4"] = {phrase.levelFourWard, phrase.withoutHelpful, phrase.levelFourHostileWardStory, picture.levelFourWard :: Picture},
+    [":"] = {phrase.levelFiveWard, phrase.withHelpful, phrase.levelFiveWardStory, picture.levelFiveWard :: Picture}, ["5"] = {phrase.levelFiveWard, phrase.withoutHelpful, phrase.levelFiveHostileWardStory, picture.levelFiveWard :: Picture},
+    C = {phrase.coldWard, phrase.none, phrase.coldWardStory, picture.coldWard :: Picture}, R = {phrase.firestormWard, phrase.none, phrase.firestormWardStory, picture.firestormWard :: Picture},
+    a = {phrase.airWard, phrase.withHelpful, phrase.airWardStory, picture.airWard :: Picture}, A = {phrase.airWard, phrase.withoutHelpful, phrase.airHostileWardStory, picture.airHostileWard :: Picture},
+    f = {phrase.fireWard, phrase.withHelpful, phrase.fireWardStory, picture.fireWard :: Picture}, F = {phrase.fireWard, phrase.withoutHelpful, phrase.fireHostileWardStory, picture.fireHostileWard :: Picture},
+    w = {phrase.waterWard, phrase.withHelpful, phrase.waterWardStory, picture.waterWard :: Picture}, W = {phrase.waterWard, phrase.withoutHelpful, phrase.waterHostileWardStory, picture.waterHostileWard :: Picture},
+    e = {phrase.earthWard, phrase.withHelpful, phrase.earthWardStory, picture.earthWard :: Picture}, E = {phrase.earthWard, phrase.withoutHelpful, phrase.earthHostileWardStory, picture.earthHostileWard :: Picture},
+    L = {phrase.lightningWard, phrase.none, phrase.lightningWardStory, picture.lightningWard :: Picture}, ["0"] = {phrase.noWard, phrase.none, phrase.noWardStory, picture.noWard :: Picture},
+    M = {phrase.meteorShowerWard, phrase.none, phrase.meteorShowerWardStory, picture.meteorShowerWard :: Picture}, I = {phrase.decayWard, phrase.none, phrase.decayWardStory, picture.decayWard :: Picture},
+    P = {phrase.dispelWard, phrase.none, phrase.dispelWardStory, picture.dispelWard :: Picture}, N = {phrase.dispelHelpfulWard, phrase.none, phrase.dispelHelpfulWardStory, picture.dispelHelpfulWard :: Picture},
+    B = {phrase.blindWard, phrase.none, phrase.blindWardStory, picture.blindWard :: Picture}, K = {phrase.berserkWard, phrase.none, phrase.berserkWardStory, picture.berserkWard :: Picture},
+    H = {phrase.hypnotizeWard, phrase.none, phrase.hypnotizeWardStory, picture.hypnotizeWard :: Picture}, S = {phrase.muckAndMireWard, phrase.none, phrase.muckAndMireWardStory, picture.muckAndMireWard :: Picture},
+    O = {phrase.fireDamageWard, phrase.none, phrase.fireDamageWardStory, picture.fireDamageWard :: Picture}, D = {phrase.directDamageWard, phrase.none, phrase.directDamageWardStory, picture.directDamageWard :: Picture},
+    p = {phrase.hostileDispelWard, phrase.none, phrase.hostileDispelWardStory, picture.hostileDispelWard :: Picture}, m = {phrase.mindWard, phrase.none, phrase.mindWardStory, picture.mindWard :: Picture},
 }
 
 local function creatures(id: C.Creature): string
@@ -305,15 +305,15 @@ local function report(s: Sheet, gives: boolean): Report
         if #tiles >= mostTiles then return end
         table.insert(tiles, {
             frame = if has then frame else frame + 1, idle = not has, text = row.caption .. "\n" .. text, hint = row.now,
-            story = if story > 0 then say(story) else "",
+            story = if story > phrase.none then say(story) else "",
         })
     end
     local function standing(row: Row, line: Lines.Line, meaning: Meaning)
         local level = Lines.at(line, s.rank)
         local now = if meaning == "yesNo" then
-                say(if level :: Lines.Grant == 2 then 96 elseif level :: Lines.Grant == 1 then 97 else 98)
+                say(if level :: Lines.Grant == Lines.grant.unset then phrase.unsetNow elseif level :: Lines.Grant == Lines.grant.yes then phrase.yesNow else phrase.noNow)
             else value(level, string.char(line.detail))
-        row.now = say(92) .. now .. " [ " .. row.caption .. " ] "
+        row.now = say(phrase.current) .. now .. " [ " .. row.caption .. " ] "
     end
     local function fill(row: Row, line: Lines.Line, meaning: Meaning)
         row.cells = cells(line, function(level: number): string return spoken(level, string.char(line.detail), meaning) end)
@@ -326,89 +326,89 @@ local function report(s: Sheet, gives: boolean): Report
             local row = begin(g.caption)
             fill(row, line, g.meaning)
             standing(row, line, g.meaning)
-            if g.tile > 0 then
+            if g.tile > phrase.none then
                 tile(row, say(g.tile), g.story, g.frame,
-                    if g.meaning == "yesNo" then level :: Lines.Grant == 1 else level ~= 0)
+                    if g.meaning == "yesNo" then level :: Lines.Grant == Lines.grant.yes else level ~= 0)
             end
             return row
         end
         local cast, summon = casts[kind], summons[kind]
         if cast then
-            local row, what = begin(cast[1 :: Entry]), say(cast[1 :: Entry] + 2) .. spellName(detail)
-            if game:spell(detail) then row.now = what .. say(321) .. tostring(level) .. say(101) end
+            local row, what = begin(cast[entry.caption :: Entry]), say(cast[entry.caption :: Entry] + 2) .. spellName(detail)
+            if game:spell(detail) then row.now = what .. say(phrase.castOdds) .. tostring(level) .. say(phrase.percent) end
             -- Behind the last tile the original leaves this row without numbers.
             if #tiles < mostTiles then fill(row, line, "percent") end
-            tile(row, what, cast[2 :: Entry], cast[3 :: Entry], level ~= 0)
+            tile(row, what, cast[entry.story :: Entry], cast[entry.picture :: Entry], level ~= 0)
             return row
         elseif summon then
-            local row = begin(summon[1 :: Entry])
+            local row = begin(summon[entry.caption :: Entry])
             fill(row, line, "percent")
-            row.now = say(summon[1 :: Entry] + 2)
-            tile(row, say(summon[1 :: Entry] + 3) .. creatures(detail), summon[2 :: Entry], summon[3 :: Entry], level ~= 0)
+            row.now = say(summon[entry.caption :: Entry] + 2)
+            tile(row, say(summon[entry.caption :: Entry] + 3) .. creatures(detail), summon[entry.story :: Entry], summon[entry.picture :: Entry], level ~= 0)
             return row
         elseif kind == "h" then
             -- Above 200 the number stands for less damage. A step is 10%.
             local less = level > 200
             local function percent(n: number): string return value((if n > 200 then 200 - n else n) * 10, "%") end
-            local row = begin(126)
-            if less then row.about = say(144) end
+            local row = begin(phrase.hatred)
+            if less then row.about = say(phrase.mercyHint) end
             row.cells = cells(line, percent)
-            row.now = say(129) .. creatures(detail) .. say(324) .. percent(level) .. say(if less then 323 else 322)
-            tile(row, say(if less then 145 else 128) .. creatures(detail), 400, 71, level ~= 0)
+            row.now = say(phrase.hatredNow) .. creatures(detail) .. say(phrase.hatredDoes) .. percent(level) .. say(if less then phrase.lessDamage else phrase.moreDamage)
+            tile(row, say(if less then phrase.mercyTile else phrase.hatredTile) .. creatures(detail), phrase.hatredStory, picture.hatred, level ~= 0)
             return row
         elseif kind == "r" then
-            local row = begin(224)
+            local row = begin(phrase.regeneration)
             row.cells = cells(line, function(n: number): string return value(n, "=") end)
-            row.now = say(226) .. tostring(detail) .. say(227) .. tostring(level) .. say(228)
-            tile(row, row.now, 401, 73, level ~= 0)
+            row.now = say(phrase.regenerationHas) .. tostring(detail) .. say(phrase.regenerationOdds) .. tostring(level) .. say(phrase.regenerationHealth)
+            tile(row, row.now, phrase.regenerationStory, picture.regeneration, level ~= 0)
             return row
         elseif kind == "s" then
             -- From four on it is a spell of the whole army.
-            local row = begin(133)
+            local row = begin(phrase.enchantment)
             row.cells = cells(line, function(n: Lines.Enchantment): string
-                return say(if n > 3 then 259 + n else 135 :: Phrase + n)
+                return say(if n > Lines.enchantment.expert then 259 + n else phrase.enchantmentNone :: Phrase + n)
             end)
-            row.now = (if level :: Lines.Enchantment >= 4 and level :: Lines.Enchantment <= 6
-                then say(if level :: Lines.Enchantment == 4 then 143 elseif level :: Lines.Enchantment == 5 then 235 else 255)
-                else say(139, {say(135 :: Phrase + level)})) .. spellName(detail)
-            tile(row, row.now, 407, 81, level ~= 0)
+            row.now = (if level :: Lines.Enchantment >= Lines.enchantment.army and level :: Lines.Enchantment <= Lines.enchantment.othersMayResist
+                then say(if level :: Lines.Enchantment == Lines.enchantment.army then phrase.enchantmentArmy elseif level :: Lines.Enchantment == Lines.enchantment.armyMayResist then phrase.enchantmentArmyMayResist else phrase.enchantmentOthersMayResist)
+                else say(phrase.enchantmentNow, {say(phrase.enchantmentNone :: Phrase + level)})) .. spellName(detail)
+            tile(row, row.now, phrase.enchantmentStory, picture.enchantment, level ~= 0)
             return row
         elseif kind == "w" then
             -- A kind of immunity that the game does not know has no row.
             local ward = wards[string.char(detail)]
             if not ward then return nil end
-            local row = begin(ward[1 :: WardEntry])
+            local row = begin(ward[wardEntry.caption :: WardEntry])
             fill(row, line, "yesNo")
             standing(row, line, "yesNo")
-            tile(row, say(ward[1 :: WardEntry] + 2) .. (if ward[2 :: WardEntry] > 0 then say(ward[2 :: WardEntry]) else ""),
-                ward[3 :: WardEntry], ward[4 :: WardEntry], level ~= 0)
+            tile(row, say(ward[wardEntry.caption :: WardEntry] + 2) .. (if ward[wardEntry.helpful :: WardEntry] > phrase.none then say(ward[wardEntry.helpful :: WardEntry]) else ""),
+                ward[wardEntry.story :: WardEntry], ward[wardEntry.picture :: WardEntry], level ~= 0)
             return row
         elseif kind == "L" then
             -- From 100 on the detail gives the odds, below the part held off.
             local odds = detail :: C.Amount >= 100
-            local row = begin(257)
+            local row = begin(phrase.deflection)
             fill(row, line, "percent")
-            row.now = if odds then say(259) .. tostring(detail - 100) .. say(260) else say(261) .. tostring(detail + 1) .. say(262)
-            tile(row, row.now, if odds then 411 else 412, if odds then 87 else 89, level ~= 0)
+            row.now = if odds then say(phrase.deflectionHas) .. tostring(detail - 100) .. say(phrase.deflectionOdds) else say(phrase.deflectionMay) .. tostring(detail + 1) .. say(phrase.deflectionPart)
+            tile(row, row.now, if odds then phrase.deflectionPartStory else phrase.deflectionOddsStory, if odds then picture.deflectionPart else picture.deflectionOdds, level ~= 0)
             return row
         elseif kind == "G" then
             local whole = detail == string.byte("=")
-            local row = begin(302)
+            local row = begin(phrase.escort)
             fill(row, line, if whole then "yesNo" else "percent")
-            row.now = say(if whole then 304 else 305)
-            tile(row, say(if whole then 306 else 307), if whole then 413 else 414, if whole then 91 else 93, level ~= 0)
+            row.now = say(if whole then phrase.escortUpgraded else phrase.escortLarger)
+            tile(row, say(if whole then phrase.escortUpgradedTile else phrase.escortLargerTile), if whole then phrase.escortUpgradedStory else phrase.escortLargerStory, if whole then picture.escortUpgraded else picture.escortLarger, level ~= 0)
             return row
         end
         local meaning: Meaning = if kind == "f" then "yesNo" else "value"
-        local row: Row = {caption = say(if kind == "f" then 87 else 91), about = "", cells = {}, now = ""}
+        local row: Row = {caption = say(if kind == "f" then phrase.unknownAbility else phrase.unknownGain), about = "", cells = {}, now = ""}
         fill(row, line, meaning)
         standing(row, line, meaning)
         return row
     end
 
     local limit = s.plan.limit
-    local share, points = begin(19), begin(21)
-    for rank: Training.Grade = 0, 10 do
+    local share, points = begin(phrase.shares), begin(phrase.points)
+    for rank: Training.Grade = Training.grade.basic, Training.grade.ace do
         table.insert(share.cells, cell(tostring(need(s, rank) * 100 // math.max(limit, 1)) .. "%"))
         table.insert(points.cells, cell(tostring(need(s, rank))))
     end
@@ -419,18 +419,18 @@ local function report(s: Sheet, gives: boolean): Report
         if row then table.insert(rows, row) end
     end
 
-    local banner = say(362)
-    if s.order > 0 then
-        local bonus = say(339 :: Phrase + s.order)
-        banner = say(364, {bonus})
+    local banner = say(phrase.noBanner)
+    if s.order > Training.order.none then
+        local bonus = say(phrase.orders :: Phrase + s.order)
+        banner = say(phrase.bannerBonus, {bonus})
         if #tiles < mostTiles then
-            table.insert(tiles, {frame = 0, idle = false, text = say(if gives then 452 else 453) .. "\n" .. bonus, hint = say(454), story = ""})
+            table.insert(tiles, {frame = picture.warlordsBanner, idle = false, text = say(if gives then phrase.bannerTile else phrase.bannerTileFixed) .. "\n" .. bonus, hint = say(phrase.bannerFixed), story = ""})
         end
     end
     local many, kind = s.count > 1, game:creature(s.creature)
     local name = if not kind then "" elseif many then kind.plural else kind.name
-    local about = (if many then tostring(s.count) .. " " else "") .. say(s.rank + 1) .. " " .. name .. say(14)
-        .. tostring(s.rank) .. say(if many then 16 else 15) .. tostring(s.points) .. say(17) .. tostring(s.plan.most) .. say(18)
+    local about = (if many then tostring(s.count) .. " " else "") .. say(s.rank + 1) .. " " .. name .. say(phrase.aboutRank)
+        .. tostring(s.rank) .. say(if many then phrase.aboutHave else phrase.aboutHas) .. tostring(s.points) .. say(phrase.aboutMost) .. tostring(s.plan.most) .. say(phrase.aboutPoints)
     return {rows = rows, tiles = tiles, about = about, banner = banner}
 end
 

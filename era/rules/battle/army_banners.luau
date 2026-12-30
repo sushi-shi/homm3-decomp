@@ -21,7 +21,7 @@ local saved: {Saved} = {}
 for slot = 1, 7 do saved[slot] = State.hero("banner_orders.saved." .. tostring(slot)) end
 
 local function refusal(row: Reports.Phrase): string
-    return W.game:cell("zcrexp.txt", row, 1 :: Reports.Column) or ""
+    return W.game:cell("zcrexp.txt", row, Reports.column.text :: Reports.Column) or ""
 end
 
 -- One banner goes back to its hero. The last one takes its order along.
@@ -31,7 +31,7 @@ local function take(hero: W.Hero, slot: number): boolean
         if troop.slot ~= slot or count < 1 then continue end
         if not hero:stow(C.item.warlordsBanner) then return false end
         banners:set(troop, count - 1)
-        if count == 1 then order:set(troop, 0) end
+        if count == 1 then order:set(troop, Training.order.none) end
         return true
     end
     return false
@@ -57,7 +57,7 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
     }, choice.cancel)
     if not row or row == choice.cancel then return end
     if row == choice.save then
-        for _, field in ipairs(saved) do field:set(hero, 0) end
+        for _, field in ipairs(saved) do field:set(hero, Training.order.none) end
     end
     for _, troop in ipairs(bearers) do
         local kept = saved[troop.slot]
@@ -77,19 +77,19 @@ end
 -- comes just with other troops.
 local function hoist(e: E.Clicked, r: E.ClickedResult)
     local hero, held = e.hero, ui.held
-    if held < 0 or not hero or hero.owner ~= e.player then return end
+    if held < C.item.first or not hero or hero.owner ~= e.player then return end
     r.handled = true
     if held ~= C.item.warlordsBanner then
-        ui:message(refusal(358))
+        ui:message(refusal(Reports.phrase.wrongArtifact))
         return
     end
     for _, troop in ipairs(hero.army.troops) do
         if troop.slot ~= e.slot + 1 then continue end
         if banners:on(troop) then
-            ui:message(refusal(359))
+            ui:message(refusal(Reports.phrase.bannerThere))
         elseif ui:release() then
             banners:set(troop, 1)
-            order:set(troop, 1)
+            order:set(troop, Training.order.health)
             ui:refresh()
         end
         return
@@ -118,20 +118,20 @@ local function release(e: E.Dismissing, r: E.DismissingResult)
     end
     for _ = 1, count do hero:stow(C.item.warlordsBanner) end
     banners:set(troop, 0)
-    order:set(troop, 0)
+    order:set(troop, Training.order.none)
 end
 
 -- Draw only from the surviving stacks that came with the army.
 local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     if battle.round ~= 1 then return end
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         local luck = if hero then hero:skill(C.skill.luck) else 0
         if luck < 1 then continue end
         local troops: {W.Stack} = {}
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and stack.slot > 0 and stack.control == side then table.insert(troops, stack) end
+            if stack.alive and stack.slot > C.row.none and stack.control == side then table.insert(troops, stack) end
         end
         table.sort(troops, function(a: W.Stack, b: W.Stack) return a.slot < b.slot end)
         local count = #troops
@@ -146,7 +146,7 @@ local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
             if N.succeeds(chance) then
                 stack.attack += 2
                 stack.defense += 2
-                if stack:accepts(C.spell.fortune, side) then stack:affect(C.spell.fortune, 100, 0, hero) end
+                if stack:accepts(C.spell.fortune, side) then stack:affect(C.spell.fortune, 100, C.mastery.none, hero) end
             end
         end
     end

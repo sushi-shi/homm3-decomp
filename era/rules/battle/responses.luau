@@ -6,7 +6,7 @@ local C = require("../api/catalog")
 local text = require("../api/text")
 
 local function has(unit: C.Creature, tag: string): boolean
-    return G.trait(unit, tag) :: C.Flag ~= 0
+    return G.trait(unit, tag) :: C.Flag ~= C.flag.no
 end
 
 -- An answer before the blow or to a shot spends an ordinary retaliation.
@@ -15,10 +15,10 @@ local function answer(e: E.StackNumber, r: E.StackNumberResult)
     if not other then return end
     local free = other:is(C.trait.freeAttack)
     if e.ranged then
-        if has(stack.creature, "returnShot") and (not free or stack.hero) then r.value = 1 end
+        if has(stack.creature, "returnShot") and (not free or stack.hero) then r.value = C.reply.after end
     elseif has(stack.creature, "firstStrike") and not has(other.creature, "firstStrike")
         and not free and not other:is(C.trait.siegeWeapon) then
-        r.value = 2
+        r.value = C.reply.before
     end
 end
 
@@ -34,7 +34,7 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local ballista = W.game:machine(C.creature.ballista)
     if ballista and G.enabled("quiet_shots") then ballista.ability ..= " " .. text.quiet_shots.hint() end
     local function note(tag: string, hint: string)
-        for id = 0, C.creature.dracolich do
+        for id = C.creature.first, C.creature.dracolich do
             local creature = if has(id, tag) then W.game:creature(id) else nil
             if creature then creature.ability ..= " " .. hint end
         end

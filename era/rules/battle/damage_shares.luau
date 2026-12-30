@@ -29,7 +29,7 @@ end
 
 -- The spells that hurt. What creatures cause besides a spell does not count.
 local function hurts(e: E.Damaging): boolean
-    local spell = if e.spell >= 0 then W.game:spell(e.spell) else nil
+    local spell = if e.spell >= C.spell.first then W.game:spell(e.spell) else nil
     return spell ~= nil and spell.damaging
 end
 

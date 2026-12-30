@@ -42,7 +42,7 @@ end
 
 -- A Hierophant and an Ogre Leader bring a machine for an empty place.
 local function supplied(hero: W.Hero, machine: Machine): boolean
-    if Commanders.kept:get(hero) == 0 then return false end
+    if Commanders.kept:get(hero) == Commanders.record.none then return false end
     local faction = Commanders.read(hero).faction
     return (machine == "tent" and faction == Commanders.class.hierophant)
         or (machine == "ballista" and faction == Commanders.class.ogre)
@@ -133,7 +133,7 @@ local function hint(e: E.Describing, r: E.DescribingResult)
     local hero = if stack then stack.owner else nil
     local machine = if stack then M.kinds[stack.creature] else nil
     if not battle or not stack or not hero or not machine
-        or (machine == "catapult" and (battle.fort > 0 or not battle.machines)) then return end
+        or (machine == "catapult" and (battle.fort > C.fort.none or not battle.machines)) then return end
     r.text ..= " " .. title(hero, machine, stack.count)
 end
 
@@ -142,11 +142,11 @@ end
 local function describe(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
     if battle.quick then return end
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         for _, stack in ipairs(if hero then battle:stacks(side) else {}) do
             local machine = M.kinds[stack.creature]
-            if not hero or not machine or not stack.alive or (machine == "catapult" and battle.fort > 0) then continue end
+            if not hero or not machine or not stack.alive or (machine == "catapult" and battle.fort > C.fort.none) then continue end
             local usual = if machine == "catapult" then "" else stack.powers
             local text = (if usual == "" then "" else usual .. "\n") .. strength(hero, machine)
             if machine == "cart" then

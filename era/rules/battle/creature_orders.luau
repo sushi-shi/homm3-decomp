@@ -30,7 +30,7 @@ local function stare(stack: W.Stack, target: W.Stack, _computer: boolean): Comba
         act = function(battle: W.Battle)
             W.ui:sound("deathstr.wav")
             target:show(C.effect.deathStare)
-            target:lose(damage, -1)
+            target:lose(damage, C.effect.none)
         end,
     }
 end
@@ -61,7 +61,7 @@ local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Com
     local trait = C.trait
     if charges(devil.creature) == 0 or devil.casts <= 0 or devil:is(trait.summoned) then return nil end
     -- Only a soldier of the same army has a life to give.
-    if donor.side ~= devil.side or donor.slot == 0 or donor.borrowed > 0 or donor:is(trait.sacrificed)
+    if donor.side ~= devil.side or donor.slot == C.row.none or donor.borrowed > 0 or donor:is(trait.sacrificed)
         or donor:effect(C.spell.hypnotize) > 0 or not donor:is(trait.alive) or donor:is(trait.undead) then return nil end
     local count, initial, health, life = devil.count, devil.initial, devil.health, devil.life
     if count > initial then return nil end
@@ -148,10 +148,10 @@ local behind = State.stack("piercing_shot.behind")
 local function sight(e: E.Attacking, _: E.AttackingResult)
     local archer, target, battle = e.source, e.target, e.battle
     if not e.ranged or archer.creature ~= c.heavyCrossbowman then return end
-    behind:set(archer, 0)
+    behind:set(archer, C.saved.none)
     local side = archer.control
     if target:effect(C.spell.airShield) > 0 or side == target.side or side == target.control then return end
-    local direction = H.toward(archer.hex, e.hex, archer.side == 0)
+    local direction = H.toward(archer.hex, e.hex, archer.side == C.side.attacker)
     local next = H.neighbor(e.hex, direction)
     if next and battle:at(next) == target then next = H.neighbor(next, direction) end
     local rear = if next then battle:at(next) else nil

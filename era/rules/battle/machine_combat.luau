@@ -26,7 +26,7 @@ local brought: {[Machine]: State.Saved<number>} = {
 
 local function find(battle: W.Battle, side: number, machine: Machine): W.Stack?
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.creature == M.creatures[machine] and stack.slot == 0 then return stack end
+        if stack.creature == M.creatures[machine] and stack.slot == C.row.none then return stack end
     end
     return nil
 end
@@ -39,7 +39,7 @@ end
 -- is used before a new one takes a place.
 local function battery(battle: W.Battle, side: number, hero: W.Hero)
     local field, skill = G.enabled("field_artillery"), rank(hero, "catapult")
-    if battle.fort > 0 or not battle.machines or M.absent(hero, "catapult") then return end
+    if battle.fort > C.fort.none or not battle.machines or M.absent(hero, "catapult") then return end
     local gun: W.Stack? = nil
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.creature == C.creature.catapult and stack.alive then
@@ -53,7 +53,7 @@ local function battery(battle: W.Battle, side: number, hero: W.Hero)
     end
     if not gun then return end
     gun.minDamage = 5
-    gun.maxDamage = if field then math.clamp(10 + hero:rawPrimary(0) + hero:rawPrimary(1), 5, 1000) else 200
+    gun.maxDamage = if field then math.clamp(10 + hero:rawPrimary(C.primary.attack) + hero:rawPrimary(C.primary.defense), 5, 1000) else 200
     gun.shots = M.ammunition(skill)
 end
 
@@ -61,7 +61,7 @@ end
 local function supply(battle: W.Battle, side: number)
     if not battle.machines then return end
     for _, machine in ipairs(order) do
-        if not (machine == "ballista" and battle.fort > 0 and side == 1) and not find(battle, side, machine) then
+        if not (machine == "ballista" and battle.fort > C.fort.none and side == C.side.defender) and not find(battle, side, machine) then
             battle:summon(side, M.creatures[machine], 1, places[machine][side + 1])
         end
     end
@@ -95,11 +95,11 @@ end
 local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
     local field, upgrades, stock = G.enabled("field_artillery"), G.enabled("machine_upgrades"), G.enabled("machine_stock")
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero then continue end
         mana:set(side, hero.mana)
-        local wild = side == 1 and not battle:player(side)
+        local wild = side == C.side.defender and not battle:player(side)
         local stocked = stock and not single(battle)
         for _, machine in ipairs(order) do
             local gun = find(battle, side, machine)
@@ -115,8 +115,8 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
         if not field and not upgrades then continue end
         for _, gun in ipairs(battle:stacks(side)) do
             local machine = M.kinds[gun.creature]
-            if not machine or not gun.alive or (machine == "catapult" and battle.fort > 0)
-                or (gun.slot > 0 and not upgrades and (machine ~= "catapult" or not battle.machines)) then continue end
+            if not machine or not gun.alive or (machine == "catapult" and battle.fort > C.fort.none)
+                or (gun.slot > C.row.none and not upgrades and (machine ~= "catapult" or not battle.machines)) then continue end
             gun.health = math.clamp(M.health(machine, M.level(hero, machine), hero.level, rank(hero, machine)), 1, 1000000)
         end
     end
@@ -127,7 +127,7 @@ end
 local function refresh(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     if battle.round < 2 then return end
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero then continue end
         if G.enabled("machine_upgrades") then
@@ -152,8 +152,8 @@ end
 local function settle(e: E.BattleEnded, _: E.BattleEndedResult)
     if not G.enabled("machine_stock") then return end
     local battle, winner = e.battle, e.winner
-    local captor = G.enabled("machine_capture") and winner >= 0 and battle:hero(winner) ~= nil
-    for side = 0, 1 do
+    local captor = G.enabled("machine_capture") and winner >= C.side.attacker and battle:hero(winner) ~= nil
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero then continue end
         for _, machine in ipairs(order) do
@@ -235,7 +235,7 @@ end
 
 local function siegecraft(e: E.StackNumber, r: E.StackNumberResult)
     local gun = if e.number == "defense" then e.other elseif e.number == "range" then e.stack else nil
-    if not gun or gun.creature ~= C.creature.catapult or e.battle.fort > 0 or not e.battle.machines or not G.enabled("field_artillery")
+    if not gun or gun.creature ~= C.creature.catapult or e.battle.fort > C.fort.none or not e.battle.machines or not G.enabled("field_artillery")
         or not G.enabled("enhanced_monsters") or not trained() then return end
     if e.number == "range" then
         r.value = 100
@@ -251,7 +251,7 @@ local function critical(e: E.Damaging, r: E.DamagingResult)
     local gun, target = e.source, e.target
     if e.estimate or not e.ranged or not gun or gun.creature ~= C.creature.catapult then return end
     local hero = gun.hero
-    if not hero or e.battle.fort > 0 or target.count < 2 then return end
+    if not hero or e.battle.fort > C.fort.none or target.count < 2 then return end
     -- The original one-in-200 die has steps of 50 basis points.
     local chance = G.measure("chance", math.min(gun.count * 50, 10000), {level = hero.level})
     if chance > 0 and G.roll(1, 200) * 50 <= chance then
@@ -266,7 +266,7 @@ local function ignite(e: E.Attacked, _: E.AttackedResult)
     local gun, target = e.source, e.target
     if not e.ranged or gun.creature ~= C.creature.catapult or not gun.alive or not target.alive then return end
     local hero = gun.hero
-    if hero and e.battle.fort == 0 then
+    if hero and e.battle.fort == C.fort.none then
         gun:cast(C.spell.spontaneousCombustion, target.hex, hero:skill(C.skill.siegeBallistics), 3)
     end
 end
@@ -278,7 +278,7 @@ local function slow(e: E.Ordered, _: E.OrderedResult)
     local hero = gun.hero
     if not hero or not target or not target.alive then return end
     local rank, speed = hero:skill(C.skill.battlefieldBallistics), target.speed
-    if rank == 0 or speed <= 1 then return end
+    if rank == C.mastery.none or speed <= 1 then return end
     target.speed = math.max(1, speed - rank)
     W.ui:log(if target.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", target.creature)})
         else T.machine_upgrades.slowMany({units = G.name("units", target.creature)}))
@@ -314,7 +314,7 @@ local function prepare(e: E.StackTurn, _: E.StackTurnResult)
         fixed += power + (count - 1) * power // 10
     end
     if G.enabled("field_artillery") and wounded(e.battle, tent.control) then
-        fixed += count * (if hero then math.max(0, hero:primary(1)) else 0)
+        fixed += count * (if hero then math.max(0, hero:primary(C.primary.defense)) else 0)
         low += count * (skill + 1)
         high += 25 * count * (skill + 1)
         -- Sample large stacks the same way regular attacks estimate damage.
@@ -361,7 +361,7 @@ local function treat(tent: W.Stack, patient: W.Stack, _computer: boolean): Comba
         or (patient:is(C.trait.siegeWeapon) and not G.enabled("machine_stock")) then return nil end
     local low, high = math.min(care.low:get(tent), loss), math.min(care.high:get(tent), loss)
     return {
-        hover = W.game:phrase(420, {patient.name}) .. " " .. T.machine_stock.healing({
+        hover = W.game:phrase(C.phrase.applyFirstAidToFormat, {patient.name}) .. " " .. T.machine_stock.healing({
             health = range(low, high), count = range(revived(patient, low), revived(patient, high)),
         }),
         value = loss,
@@ -375,7 +375,7 @@ local function treat(tent: W.Stack, patient: W.Stack, _computer: boolean): Comba
             patient.wound = wound
             care.power:set(tent, 0)
             W.ui:sound("Regener.wav")
-            W.ui:log(W.game:phrase(415, {tent.name, patient.name, tostring(healed)}))
+            W.ui:log(W.game:phrase(C.phrase.firstAidHealFormat, {tent.name, patient.name, tostring(healed)}))
             patient:show(C.effect.regenerate)
         end,
     }

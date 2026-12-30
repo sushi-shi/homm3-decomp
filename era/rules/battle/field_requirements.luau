@@ -14,7 +14,7 @@ local function wearing(artifact: number)
 end
 local function learned(id: number)
     return Combat.played(function(hero: W.Hero?): boolean
-        return hero ~= nil and hero:skill(id) > 0
+        return hero ~= nil and hero:skill(id) > C.mastery.none
     end)
 end
 

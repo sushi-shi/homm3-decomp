@@ -94,13 +94,13 @@ local changes: {[number]: Change} = {
     [c.faerieDragon] = {attack = 26, defense = 26, minDamage = 40, maxDamage = 60, gold = 12000},
     [c.rustDragon] = {maxDamage = 75},
     [c.enchanter] = {maxDamage = 16},
-    [c.sharpshooter] = {low = 10, high = 16, town = 1},
+    [c.sharpshooter] = {low = 10, high = 16, town = C.faction.rampart},
     [c.peasant] = {hitPoints = 2},
-    [c.boar] = {hitPoints = 25, attack = 7, defense = 7, minDamage = 3, maxDamage = 7, gold = 200, tier = 2, town = 6},
-    [c.mummy] = {hitPoints = 40, attack = 8, defense = 10, minDamage = 5, maxDamage = 10, tier = 3, town = 4},
+    [c.boar] = {hitPoints = 25, attack = 7, defense = 7, minDamage = 3, maxDamage = 7, gold = 200, tier = 2, town = C.faction.stronghold},
+    [c.mummy] = {hitPoints = 40, attack = 8, defense = 10, minDamage = 5, maxDamage = 10, tier = 3, town = C.faction.necropolis},
     [c.nomad] = {attack = 10, minDamage = 4, speed = 8, gold = 250},
     [c.rogue] = {hitPoints = 15, gold = 125},
-    [c.troll] = {gold = 550, town = 7},
+    [c.troll] = {gold = 550, town = C.faction.fortress},
 
     [c.supremeArchangel] = {speed = 19, gold = 20000, gems = 15, mindImmune = true},
     [c.diamondDragon] = {attack = 37, defense = 37, speed = 17, gold = 16000, crystal = 15},
@@ -112,18 +112,18 @@ local changes: {[number]: Change} = {
     [c.hellHydra] = {attack = 28, defense = 30, minDamage = 40, maxDamage = 70, speed = 8, gold = 14000, sulfur = 10},
     [c.sacredPhoenix] = {attack = 33, defense = 33, gold = 10000, mercury = 10},
 
-    [c.ghost] = {hitPoints = 10, attack = 6, defense = 6, minDamage = 2, maxDamage = 4, gold = 350, town = 4},
-    [c.fireMessenger] = {hitPoints = 80, attack = 16, defense = 11, minDamage = 15, maxDamage = 25, speed = 7, town = 8},
-    [c.earthMessenger] = {hitPoints = 100, attack = 12, defense = 18, minDamage = 10, maxDamage = 18, town = 8},
-    [c.airMessenger] = {hitPoints = 70, attack = 15, defense = 13, minDamage = 8, maxDamage = 28, speed = 8, town = 8},
-    [c.waterMessenger] = {hitPoints = 90, attack = 14, defense = 15, minDamage = 12, maxDamage = 20, speed = 6, town = 8},
+    [c.ghost] = {hitPoints = 10, attack = 6, defense = 6, minDamage = 2, maxDamage = 4, gold = 350, town = C.faction.necropolis},
+    [c.fireMessenger] = {hitPoints = 80, attack = 16, defense = 11, minDamage = 15, maxDamage = 25, speed = 7, town = C.faction.conflux},
+    [c.earthMessenger] = {hitPoints = 100, attack = 12, defense = 18, minDamage = 10, maxDamage = 18, town = C.faction.conflux},
+    [c.airMessenger] = {hitPoints = 70, attack = 15, defense = 13, minDamage = 8, maxDamage = 28, speed = 8, town = C.faction.conflux},
+    [c.waterMessenger] = {hitPoints = 90, attack = 14, defense = 15, minDamage = 12, maxDamage = 20, speed = 6, town = C.faction.conflux},
     [c.gorynych] = {speed = 10, wide = true, flying = true, king = true, breath = false, around = false, mindImmune = false},
-    [c.warZealot] = {gold = 700, town = 0},
+    [c.warZealot] = {gold = 700, town = C.faction.castle},
     [c.arcticSharpshooter] = {hitPoints = 30, defense = 15, minDamage = 10, maxDamage = 16, shots = 24,
-        tier = 4, town = 2, gold = 750, mindImmune = true},
+        tier = 4, town = C.faction.tower, gold = 750, mindImmune = true},
     [c.lavaSharpshooter] = {hitPoints = 25, attack = 16, defense = 12, maxDamage = 12, shots = 12,
-        tier = 4, town = 5, gold = 750},
-    [c.nightmare] = {attack = 18, defense = 16, minDamage = 20, maxDamage = 25, town = 3},
+        tier = 4, town = C.faction.dungeon, gold = 750},
+    [c.nightmare] = {attack = 18, defense = 16, minDamage = 20, maxDamage = 25, town = C.faction.inferno},
     [c.sylvanCentaur] = {hitPoints = 20, defense = 7, gold = 300},
     [c.sorceress] = {maxDamage = 13},
 }
@@ -155,7 +155,7 @@ local function rewrite(creature: W.Creature, change: Change)
 end
 
 local function stats(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, c.dracolich do
+    for id = c.first, c.dracolich do
         local creature, change = W.game:creature(id), changes[id]
         if creature and change then rewrite(creature, change) end
     end

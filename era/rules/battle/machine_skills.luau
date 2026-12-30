@@ -19,7 +19,7 @@ end
 -- owner of the hero can pick another. The right button only explains.
 local function choose(e: E.Clicked, r: E.ClickedResult)
     local ui, hero = W.ui, e.hero
-    if not hero or not member(e.slot) or ui.held >= 0 then return end
+    if not hero or not member(e.slot) or ui.held >= C.item.first then return end
     r.handled = true
     local pictures: {number} = {}
     for _, id in ipairs(proficiencies) do
@@ -48,17 +48,17 @@ local function offer(_: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local function skillName(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, 27 do
+    for id = skill.first, skill.last do
         local skill = if member(id) then W.game:skill(id) else nil
         if skill then skill.name = T.warfare.skill() end
     end
 end
 
 local function repairHint(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, 27 do
+    for id = skill.first, skill.last do
         local skill = if member(id) then W.game:skill(id) else nil
         if not skill then continue end
-        for rank = 1, 3 do skill:setText(rank, skill:text(rank) .. "\n" .. T.field_repairs.hint()) end
+        for rank = C.mastery.basic, C.mastery.expert do skill:setText(rank, skill:text(rank) .. "\n" .. T.field_repairs.hint()) end
     end
 end
 
@@ -88,8 +88,8 @@ local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
     local player = hero.owner
     if not e.won or not player or (player.human and not player.present) then return end
     local kind, subject = hero.specialty, hero.specialtySubject
-    local specialist = (kind == 0 and member(subject))
-        or ((kind == 1 or kind == 4) and subject >= creature.catapult and subject <= creature.ammoCart)
+    local specialist = (kind == C.specialty.secondarySkill and member(subject))
+        or ((kind == C.specialty.creature or kind == C.specialty.creatureUniversal) and subject >= creature.catapult and subject <= creature.ammoCart)
     local points = if specialist then 1 else 0
     for _, id in ipairs(proficiencies) do points += hero:skill(id) end
     if points == 0 then return end
@@ -139,15 +139,15 @@ local function open(battle: W.Battle, gun: W.Stack, rank: C.Mastery)
 end
 
 local function equipped(hero: W.Hero?): C.Mastery
-    return if hero and hero:wears(C.item.ballista) then hero:skill(skill.battlefieldBallistics) else 0
+    return if hero and hero:wears(C.item.ballista) then hero:skill(skill.battlefieldBallistics) else C.mastery.none
 end
 
 local function volley(e: E.BattleStarted, _: E.BattleStartedResult)
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local rank = equipped(e.battle:hero(side))
-        if rank == 0 then continue end
+        if rank == C.mastery.none then continue end
         for _, gun in ipairs(e.battle:stacks(side)) do
-            if gun.creature == creature.ballista and gun.slot == 0 then
+            if gun.creature == creature.ballista and gun.slot == C.row.none then
                 if gun.control == side and gun.armed then open(e.battle, gun, rank) end
                 break
             end
@@ -155,7 +155,7 @@ local function volley(e: E.BattleStarted, _: E.BattleStartedResult)
     end
 end
 
-local volleyBattle = Combat.played(function(hero: W.Hero?, _: W.Army): boolean return equipped(hero) > 0 end)
+local volleyBattle = Combat.played(function(hero: W.Hero?, _: W.Army): boolean return equipped(hero) > C.mastery.none end)
 
 return table.freeze({
     choose = choose,

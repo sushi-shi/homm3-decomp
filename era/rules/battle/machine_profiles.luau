@@ -101,7 +101,7 @@ local function health(machine: Machine, level: number, hero: number, rank: numbe
 end
 
 local function ammunition(rank: number): number
-    return if G.enabled("machine_upgrades") and rank > 0 then bit32.lshift(1, rank) else 24
+    return if G.enabled("machine_upgrades") and rank > C.mastery.none then bit32.lshift(1, rank) else 24
 end
 
 local function strength(machine: Machine, level: number, hero: number, rank: number): string

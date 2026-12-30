@@ -9,7 +9,7 @@ local Combat = require("../api/combat")
 local unit, resource = C.creature, C.resource
 
 local function soldiers(change: (W.Creature) -> ())
-    for id = 0, unit.dracolich do
+    for id = unit.first, unit.dracolich do
         local creature = if Combat.soldier(id) then W.game:creature(id) else nil
         if creature then change(creature) end
     end

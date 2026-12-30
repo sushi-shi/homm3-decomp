@@ -34,7 +34,7 @@ end
 
 local function holds(battle: W.Battle, side: number, id: number): boolean
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.slot > 0 and stack.creature == id then return true end
+        if stack.slot > C.row.none and stack.creature == id then return true end
     end
     return false
 end
@@ -49,7 +49,7 @@ local function auras(e: E.BattleSetup, _: E.BattleSetupResult)
     -- That option lets the same creatures work during the whole battle.
     if G.enabled("creature_auras") then return end
     local battle = e.battle
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local ours, theirs = battle:hero(side), battle:hero(1 - side)
         if ours then
             if holds(battle, side, unit.supremeArchangel) then ours.moraleBonus = signedByte(ours.moraleBonus + 1) end
@@ -83,12 +83,12 @@ local function ward(stack: W.Stack)
     local id = stack.creature
     local natural = innate[id]
     if natural then
-        stack:affect(natural, 1000, 3)
+        stack:affect(natural, 1000, C.mastery.expert)
     elseif id == unit.sacredPhoenix or id == unit.hellSteed or id == unit.lavaSharpshooter then
-        stack:affect(spell.fireShield, 1000, 1)
-        if id == unit.sacredPhoenix then stack:affect(spell.slayer, 1000, 3) end
+        stack:affect(spell.fireShield, 1000, C.mastery.basic)
+        if id == unit.sacredPhoenix then stack:affect(spell.slayer, 1000, C.mastery.expert) end
     end
-    if Rituals.blessed(id) then stack:affect(spell.prayer, 1000, 3) end
+    if Rituals.blessed(id) then stack:affect(spell.prayer, 1000, C.mastery.expert) end
 end
 
 -- An enchantment of a rank stays for the battle. From the fourth level on it
@@ -99,14 +99,14 @@ local function enchant(battle: W.Battle, stack: W.Stack, before: Training.Grade)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "s" then continue end
         local level: Lines.Enchantment = Lines.at(line, f.rank)
-        if level == 0 or line.detail > spell.acidBreathDefense or (before >= 0 and Lines.at(line, before) >= level) then continue end
-        local rank = math.min(level, 3)
-        if level < 4 or level == 6 then stack:affect(line.detail, 999, rank) end
-        if level < 4 then continue end
-        for side = 0, 1 do
+        if level == Lines.enchantment.none or line.detail > spell.acidBreathDefense or (before >= Training.grade.basic and Lines.at(line, before) >= level) then continue end
+        local rank = math.min(level, C.mastery.expert)
+        if level < Lines.enchantment.army or level == Lines.enchantment.othersMayResist then stack:affect(line.detail, 999, rank) end
+        if level < Lines.enchantment.army then continue end
+        for side = C.side.attacker, C.side.defender do
             for _, ally in ipairs(battle:stacks(side)) do
                 if not ally.alive or ally.control ~= stack.control then continue end
-                if level > 4 and ally:resist(line.detail, stack.control) then continue end
+                if level > Lines.enchantment.army and ally:resist(line.detail, stack.control) then continue end
                 ally:affect(line.detail, 999, rank)
             end
         end
@@ -117,7 +117,7 @@ end
 local ahead = {H.east, H.northeast, H.southeast, H.northwest, H.southwest, H.west}
 local behind = {H.west, H.northwest, H.southwest, H.northeast, H.southeast, H.east}
 local function call(battle: W.Battle, stack: W.Stack, id: number, count: number): W.Stack?
-    for i, direction in ipairs(if stack.side == 0 then ahead else behind) do
+    for i, direction in ipairs(if stack.side == C.side.attacker then ahead else behind) do
         local hex = H.neighbor(if i <= 3 then stack.front else stack.hex, direction)
         if hex and battle:free(hex) then
             local new = battle:summon(stack.side, id, count, hex)
@@ -131,7 +131,7 @@ end
 -- clone of its own kind that comes every round.
 local function reinforce(battle: W.Battle, stack: W.Stack)
     local f, round = Ranks.of(stack), battle.round
-    if stack.slot == 0 or not H.valid(stack.hex) then return end
+    if stack.slot == C.row.none or not H.valid(stack.hex) then return end
     for _, line in ipairs(f.lines) do
         if (line.kind ~= "u" or round ~= 1) and (line.kind ~= "U" or round % 4 ~= 1) and line.kind ~= "l" then continue end
         local count = Lines.truncate(stack.count * Lines.at(line, f.rank) / 100 + 0.5)
@@ -142,17 +142,17 @@ local function reinforce(battle: W.Battle, stack: W.Stack)
 end
 
 local function begin(e: E.BattleSetup, _: E.BattleSetupResult)
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         for _, stack in ipairs(e.battle:stacks(side)) do
             if not stack.alive then continue end
             ward(stack)
-            enchant(e.battle, stack, -1)
+            enchant(e.battle, stack, Training.grade.none)
         end
     end
 end
 
 local function round(e: E.RoundStarted, _: E.RoundStartedResult)
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         for _, stack in ipairs(e.battle:stacks(side)) do
             if not stack.alive then continue end
             ward(stack)
@@ -193,7 +193,7 @@ local function escort(battle: W.Battle, stack: W.Stack)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "G" then continue end
         if line.detail == string.byte("=") then
-            if Lines.at(line, f.rank) :: Lines.Grant == 1 then id += 1 end
+            if Lines.at(line, f.rank) :: Lines.Grant == Lines.grant.yes then id += 1 end
         else
             count = Lines.modify(count, line, f.rank)
         end
@@ -212,9 +212,9 @@ local function escort(battle: W.Battle, stack: W.Stack)
 end
 
 local function gather(e: E.BattleStarted, _: E.BattleStartedResult)
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         for _, stack in ipairs(e.battle:stacks(side)) do
-            if stack.alive and stack.creature == unit.santaGremlin and leader:get(stack) == 0 then escort(e.battle, stack) end
+            if stack.alive and stack.creature == unit.santaGremlin and leader:get(stack) == C.saved.none then escort(e.battle, stack) end
         end
     end
 end
@@ -223,7 +223,7 @@ local function release(e: E.TroopsLost, _: E.TroopsLostResult)
     if e.stack.alive or e.stack.creature ~= unit.santaGremlin then return end
     for _, guard in ipairs(e.battle:stacks(e.stack.side)) do
         if leader:get(guard) == e.stack.id then
-            leader:set(guard, 0)
+            leader:set(guard, C.saved.none)
             guard.speed += pace:get(guard)
         end
     end
@@ -235,7 +235,7 @@ end
 -- resistance roll before the next line.
 local function cast(battle: W.Battle, actor: W.Stack, target: W.Stack, order: string, extra: Lines.Line?)
     local f = Ranks.of(actor)
-    if f.rank < 0 or not (battle:human(0) or battle:human(1)) then return end
+    if f.rank < Training.grade.basic or not (battle:human(C.side.attacker) or battle:human(C.side.defender)) then return end
     for pass = 1, #order do
         local kind = string.sub(order, pass, pass)
         local lines: Lines.Lines = if extra and kind == "k" then table.clone(f.lines) else f.lines
@@ -245,7 +245,7 @@ local function cast(battle: W.Battle, actor: W.Stack, target: W.Stack, order: st
             local percent = Lines.at(line, f.rank)
             if percent == 0 or line.detail > spell.acidBreathDefense or G.roll(1, 100) > percent then continue end
             -- An Earthquake only shakes the walls of a town.
-            if line.detail == spell.earthquake and (actor.control ~= 0 or not battle.town) then continue end
+            if line.detail == spell.earthquake and (actor.control ~= C.side.attacker or not battle.town) then continue end
             if not actor.alive or not target.alive then return end
             actor:cast(line.detail, target.hex, 4 - pass, 3)
         end
@@ -277,7 +277,7 @@ local sorcery: {{{C.Amount}}} = {
 -- What the weapon itself does when it hits.
 local function weapon(actor: W.Stack, target: W.Stack, shot: boolean)
     if not shot and actor.creature == unit.hellSteed then
-        actor:cast(spell.fireWall, target.hex, 0, 3)
+        actor:cast(spell.fireWall, target.hex, C.mastery.none, 3)
     elseif shot and actor.creature == unit.sorceress then
         local n = actor.count
         if n < 40 and G.roll(1, 100) >= n * 2 + 20 then return end
@@ -292,7 +292,7 @@ local function weapon(actor: W.Stack, target: W.Stack, shot: boolean)
         local pick = G.roll(0, total - 1)
         for _, pair in ipairs(choices) do
             if pick < pair[2] then
-                actor:cast(pair[1], target.hex, 0, 3)
+                actor:cast(pair[1], target.hex, C.mastery.none, 3)
                 return
             end
             pick -= pair[2]
@@ -308,7 +308,7 @@ local function impact(actor: W.Stack, target: W.Stack)
         local percent = Lines.at(line, f.rank)
         if percent == 0 or line.detail > spell.acidBreathDefense or (percent < 100 and G.roll(1, 100) > percent) then continue end
         if not actor.alive or not target.alive then return end
-        actor:cast(line.detail, target.hex, 0, 3)
+        actor:cast(line.detail, target.hex, C.mastery.none, 3)
     end
 end
 
@@ -327,7 +327,7 @@ local function bite(battle: W.Battle, wolf: W.Stack, victim: W.Stack)
     local moon = battle.active == wolf and night >= 14 and night <= 16
     if moon then
         wolf:show(effect.berserk)
-        wolf:affect(spell.berserk, 2, 3)
+        wolf:affect(spell.berserk, 2, C.mastery.expert)
         Traits.enrage(wolf, 2)
     end
     if not canTurn(victim.creature) or not victim:is(trait.alive) or not victim.alive then return end
@@ -338,14 +338,14 @@ local function bite(battle: W.Battle, wolf: W.Stack, victim: W.Stack)
     local name = victim.name
     if not victim:become(unit.werewolf, count) then return end
     victim:show(effect.sacrificeSlay)
-    say("zmess00.txt", if wolf.count == 1 then 235 :: Message else 236 :: Message, 0,
+    say("zmess00.txt", if wolf.count == 1 then message.turnedByOne :: Message else message.turnedByMany :: Message, C.textColumn.first,
         {wolf.name, name, victim.name})
 end
 
 -- Titan's Thunder also strikes after a blow of trained troops.
 local function thunder(actor: W.Stack): Lines.Line?
     local hero = actor.owner
-    if not G.enabled("advanced_classes") or not hero or actor.slot == 0 or actor.creature >= unit.catapult
+    if not G.enabled("advanced_classes") or not hero or actor.slot == C.row.none or actor.creature >= unit.catapult
         or not hero:wears(C.item.titansThunder) or #Ranks.of(actor).lines >= Lines.most then return nil end
     return Lines.plain("k", spell.titansLightningBolt, 25)
 end
@@ -385,10 +385,10 @@ local function block(e: E.Landing, r: E.LandingResult)
     if percent ~= 0 and G.roll(1, 100) <= percent then
         r.blocked = true
         stack:show(effect.block)
-        say("zcrexp.txt", 12 :: Reports.Phrase, 1 :: Reports.Column, {})
+        say("zcrexp.txt", Reports.phrase.blocked :: Reports.Phrase, Reports.column.text :: Reports.Column, {})
         return
     end
-    if f.rank < 0 then return end
+    if f.rank < Training.grade.basic then return end
     local held = chance > 0 and G.roll(1, 100) <= chance
     -- The analyzer loses the type of `part` after the loop above.
     local share: number = part or 0
@@ -399,7 +399,7 @@ local function block(e: E.Landing, r: E.LandingResult)
     end
     if not held or share < 1 then return end
     stack:show(effect.partialBlock)
-    say("zcrexp.txt", 256 :: Reports.Phrase, 1 :: Reports.Column, {tostring(share), tostring(chance)})
+    say("zcrexp.txt", Reports.phrase.deflected :: Reports.Phrase, Reports.column.text :: Reports.Column, {tostring(share), tostring(chance)})
     r.amount = Lines.truncate(r.amount * (100 - math.min(100, share)) / 100)
 end
 

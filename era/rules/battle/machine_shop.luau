@@ -24,7 +24,7 @@ type Counter = {read machine: Machine, read building: C.Building, read shelf: St
 local smithies: {Machine} = {"ballista", "tent", "cart", "cart", "tent", "ballista", "cart", "tent", "ballista"}
 local smithy = State.town("machine_stock.smithy") :: State.Saved<W.Town, C.Saved>
 local yard = State.town("machine_stock.yard") :: State.Saved<W.Town, C.Saved>
-local stronghold = 6
+local stronghold = C.faction.stronghold
 
 local function counters(town: W.Town): {Counter}
     local list: {Counter} = {}
@@ -40,7 +40,7 @@ end
 
 local function stock(town: W.Town, counter: Counter): number
     local kept = counter.shelf:get(town)
-    return if kept == 0 then 1 else kept - 1
+    return if kept == C.saved.none then 1 else kept - 1
 end
 
 local function fill(town: W.Town, counter: Counter, count: number)
@@ -80,7 +80,7 @@ local function monday(_e: E.DayStarted, _: E.DayStartedResult)
     end
     for _, factory in ipairs(game:objects(C.object.warMachineFactory)) do
         for _, machine in ipairs(machines) do shelves[machine]:set(factory, batch(0)) end
-        customer:set(factory, 0)
+        customer:set(factory, C.saved.none)
     end
 end
 
@@ -89,11 +89,11 @@ end
 local function sell(hero: W.Hero, machine: Machine, count: number): boolean
     local owner, unit = hero.owner, game:machine(M.creatures[machine])
     if count <= 0 or not owner or not unit then return false end
-    for resource = 0, 6 do
+    for resource = C.resource.first, C.resource.gold do
         if owner:resource(resource) < unit:cost(resource) * count then return false end
     end
     if not hero:setMachines(unit.id, hero:machines(unit.id) + count) then return false end
-    for resource = 0, 6 do
+    for resource = C.resource.first, C.resource.gold do
         local price = unit:cost(resource) * count
         if price > 0 then owner:take(resource, price) end
     end
@@ -110,7 +110,7 @@ local function affordable(hero: W.Hero, machine: Machine, left: number): number
     local owner, unit = hero.owner, game:machine(M.creatures[machine])
     if not owner or not unit then return 0 end
     local count = math.min(left, room(hero, machine))
-    for resource = 0, 6 do
+    for resource = C.resource.first, C.resource.gold do
         local price = unit:cost(resource)
         if price > 0 then count = math.min(count, owner:resource(resource) // price) end
     end
@@ -131,9 +131,9 @@ end
 type Turn = number
 local turn = table.freeze({chosen = 1, others = 2})
 local function serve(town: W.Town, hero: W.Hero, first: C.Building)
-    for pass: Turn = 1, 2 do
+    for pass: Turn = turn.chosen, turn.others do
         for _, counter in ipairs(counters(town)) do
-            if (counter.building == first) ~= (pass == 1) or not working(town, counter) then continue end
+            if (counter.building == first) ~= (pass == turn.chosen) or not working(town, counter) then continue end
             local left = stock(town, counter)
             local count = affordable(hero, counter.machine, left)
             if sell(hero, counter.machine, count) then fill(town, counter, left - count) end
@@ -187,7 +187,7 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
     local site, viewer = e.object, e.player
     if not site or not viewer or site.kind ~= C.object.warMachineFactory then return end
     local color = customer:get(site) - 1
-    local last = if color >= 0 then game:player(color) else nil
+    local last = if color >= C.color.first then game:player(color) else nil
     if not last or last.team ~= viewer.team then return end
     r.handled = true
     local pictures: {number}, numbers: {string} = {}, {}
