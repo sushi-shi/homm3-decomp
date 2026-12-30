@@ -400,3 +400,18 @@ foundation	menus	works	Between the main menu, New Game, Load Game and Campaign t
 foundation	flight, main menu, load	works	Four times in a row: a battle left, the main menu, a saved game loaded.	
 foundation	hot seat	works	A large and a small message right after the change of turn left nothing behind on the stars.	
 original_fixes	economy	works	Mithril of an estate: with the switch on the list says 30% a day at 3 Luck, and 90% at 9 Luck with it off.	
+original_fixes	scenario	works	Hints of the System Options: with the switch off "Quit to Deskop", the hotkey on the same line and "?Save the current game", with it on all three in order.	
+original_fixes	battle	works	Damage in the log: Armageddon with a Ring of the Magi killed 93 of 150 Pikemen. The log said 620 damage with the switch off and 930 with it on.	
+original_fixes	battle	works	Spells on a stack: a right click on them opened a box with their pictures. With the switch on it described Advanced Protection from Water and Expert Bless.	
+original_fixes	battle	works	Skeleton Transformer: 18 Goblins became skeletons without their three banners. With the switch on the skeletons of 33 Troglodytes had all three. Their experience was zero in both cases.	
+original_fixes	battle	works	Making room for new troops: 10 Pikemen came back from the upper row with 0 of 3000 experience and a stack with banners could not be moved. With the switch on both stacks went up and came back with all they had.	
+original_fixes	world	works	Troops left behind: 100 Cavaliers were 110 after a week and under Visions in the mood for a fight. With the switch on they were 100 and willing to join.	
+original_fixes	world	works	Warlord's Banners of a computer player: of six the best hero kept one and the second got five. With the switch on the best kept seven of nine and the second got two.	
+original_fixes	world	works	Forbidden spells: with Town Portal, Fly, Slow and Haste forbidden, heroes of the computer still learned them. With the switch on they learned none of the four but Cure, and without the ban Town Portal and Fly.	
+original_fixes	heroes	works	Commander's spell: an Archmage with Fireball chosen had the text of Lightning Strike. With the switch on the sheet showed the picture and the text of Fireball.	
+original_fixes	heroes	works	Skills of an artifact: no line for the Precious Longsword and "2 (+2)" for a Centaur's Axe beside it. With the switch on 6 -3 -3 -3, and 2 (-4) 0 (+3) 0 (+3) 0 (+3) for the axe.	
+original_fixes	heroes	works	Collar of Conjuring: with Alternative Spell Duration a second line says that spells last as if the hero had 5 more Power. The ring and the cape have the same rule and were not opened.	
+original_fixes	heroes	works	Spell book of Advanced Classes: a Grandmaster read "1800 HP of upgraded elementals" on the map and "levels 1-5" for Clone without Water Magic. With the switch on "1800 HP of elementals" and "level 1 to 4".	
+original_fixes	heroes	works	Boarding with Land Navigation and Advanced Classes: 0 of 1560 movement points were left. With the switch on 860, after 600 for the boat and 100 for the step.	
+stack_experience	battle	fixed	The Skeleton Transformer took experience and banners off troops that were put in and taken back unchanged. Now three stacks came back with 3000, 4000 and 5000 experience and five banners, also into other places.	fa4cb7aa0d
+advanced_classes	heroes	fixed	The line with the primary skills of an artifact was an empty line in the box on the hero screen. A Centaur's Axe and a Titan's Gladius have it again.	a08a457523

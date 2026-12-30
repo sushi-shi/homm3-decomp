@@ -40,8 +40,8 @@ Omit the resources variable if that folder does not exist.
 | --- | ---: | --- |
 | Vanilla | 0 | Complete without the rule runtime |
 | ERA | 80 | Project loans, training, trading, exploration, enemy heroes and creature abilities |
-| WoG | 206 | Commanders, henchmen, stack experience, caves, spell research and map generation |
-| Advanced Classes | 140 | Career choices, higher skill ranks, officers, equipment and war machines |
+| WoG | 209 | Commanders, henchmen, stack experience, caves, spell research and map generation |
+| Advanced Classes | 143 | Career choices, higher skill ranks, officers, equipment and war machines |
 
 The pack offers 339 features in total. Presets overlap. **Scripts** lets
 you change individual features. Use **Duplicate** to try a different set

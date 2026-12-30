@@ -1,5 +1,5 @@
 file	lines	kind	note
-era.cpp	882	general	Runs the pack, hands events to it, keeps the choice of features and names a saved game.
+era.cpp	887	general	Runs the pack, hands events to it, keeps the choice of features and names a saved game.
 era_abyss.cpp	63	general	What a warehouse of Horn of the Abyss holds. The rule is abyss.luau.
 era_actions.cpp	113	general	Numbers for the stacks of a battle and where they came from.
 era_active_spells.cpp	85	feature	The list of the spells on a stack.
@@ -44,7 +44,7 @@ era_field.cpp	84	general	`HeroNumber` of the resistance, and a turn that a count
 era_forest.cpp	121	mechanic	The trees that burn near a Dragon Ruin, stage by stage, and grow again. `DayStarted` can carry it. It needs members for the picture of an object and for whether a hero can pass it.
 era_garrison.cpp	80	general	`square:gate`, and gates that stand upright.
 era_gear.cpp	58	general	Equipment that a hero wears only for a battle.
-era_generation.cpp	858	feature	What the random map generator reads from mods.
+era_generation.cpp	861	feature	What the random map generator reads from mods.
 era_generation_settings.cpp	462	feature	The settings of the random map generator.
 era_generation_window.cpp	1194	feature	The windows of the random map generator.
 era_gifts.cpp	135	general	Spells and badges that a rule gives a stack.
@@ -53,7 +53,7 @@ era_health_bars.cpp	190	feature	The health bars.
 era_help.cpp	1782	feature	The help library.
 era_help_objects.cpp	970	feature	The cards and tables of the help library.
 era_hero_view.cpp	122	feature	Pages of skills on the hero screen.
-era_hooks.cpp	1102	general	The hooks of the map, the heroes, the towns and the screens.
+era_hooks.cpp	1104	general	The hooks of the map, the heroes, the towns and the screens.
 era_input.cpp	691	general	Keys and clicks for `KeyPressed` and `Clicked`.
 era_items.cpp	192	general	Artifacts: room, recipes, skills, spells and income that a rule sets.
 era_landmarks.cpp	161	general	Templates of WoG's objects, Mithril in a pile or a campfire, bans of artifacts.
@@ -119,15 +119,15 @@ era_visits.cpp	110	general	A visit that goes on after a dialog or a battle.
 era_wallpaper.cpp	215	feature	The pictures of the main menu.
 era_window.cpp	1467	general	The windows of the rules, and boxes with pictures.
 era_world.cpp	463	general	The state of a scenario in a saved game.
-era_world_api.cpp	197	general	The gate: checks and calls every member.
+era_world_api.cpp	213	general	The gate: checks and calls every member.
 era_world_army.cpp	308	general	Members of `Army` and `Troop`.
 era_world_battle.cpp	1429	general	Members of `Battle` and `Stack`.
 era_world_catalog.cpp	884	general	Members of `Creature`, `Artifact`, `Skill` and `Spell`.
-era_world_contents.cpp	929	general	Members of `Object` for its contents, and `square:place`.
+era_world_contents.cpp	935	general	Members of `Object` for its contents, and `square:place`.
 era_world_game.cpp	665	general	Members of `Game` and `Player`.
 era_world_gear.cpp	293	general	Members of `Piece`.
 era_world_guild.cpp	124	general	Members of `Town` for the mage guild.
-era_world_hero.cpp	946	general	Members of `Hero`.
+era_world_hero.cpp	947	general	Members of `Hero`.
 era_world_map.cpp	228	general	Members of `Object` and `Square`.
 era_world_rules.cpp	342	general	Members of `Rules`.
 era_world_sites.cpp	399	general	Members of `Object` for flags, stock and wares.
