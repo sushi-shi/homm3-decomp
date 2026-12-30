@@ -30,6 +30,7 @@ tests = [
   "market-sell",
   { name = "adventure-frame", variants = ["1024x768-32"] },
   { name = "smooth-movement", variants = ["800x600-16", "1024x768-32"] },
+  { name = "save-load-hd", variants = ["800x600-16"] },
   { name = "wide-rollover", variants = ["1024x768-16", "1024x768-32"] },
 ]
 variants = [

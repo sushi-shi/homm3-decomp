@@ -1,0 +1,47 @@
+# A saved game with HD+'s block at its end: save, move the hero, load, and
+# the hero stands where it was saved. Then the same game loaded with Alt
+# held, which gives the turn to the second player, a computer: its day and
+# the others' pass, and the first player's second day begins.
+include common/to-map
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+type hdsave
+key enter
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+key down
+wait idle 1500
+key l
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+# The Load button.
+click 497 555
+wait window TAdventureMapWindow
+wait idle 2000
+dump windows loaded-windows
+dump frame loaded
+key l
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+click 497 555 alt
+wait window TAdventureMapWindow
+wait idle 5000
+dump windows loaded-with-alt-windows
+dump frame loaded-with-alt
+quit
