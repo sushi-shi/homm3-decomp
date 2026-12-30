@@ -42,7 +42,7 @@ end
 local function spellCost(hero: W.Hero): number
     local spell = W.game:spell(fortune)
     if not spell or spell.banned or hero:equipped(item.hourglassOfTheEvilHour) > 0 then return 0 end
-    local cost = if hero:skill(C.skill.schoolOfAirMagic) > C.mastery.none then 5 else 7
+    local cost = if hero:skill(C.skill.schoolOfAirMagic) > 0 then 5 else 7
     if hero.mana < cost then return 0 end
     if hero.book and (hero:knows(fortune) or hero:equipped(item.tomeOfAirMagic) > 0) then return cost end
     for _, piece in ipairs(hero.worn) do

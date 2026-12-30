@@ -18,11 +18,11 @@ local discovery = table.freeze({
 -- Preserve the usual 1200, 800 and 600 sided dice. A custom rate can
 -- require a separate roll to keep all twelve finds equally likely.
 local function draw(chance: number): Discovery
-    if chance == 0 then return discovery.nothing end
+    if chance == 0 then return 0 end
     if chance >= 4 and 120000 % chance == 0 then
-        return G.roll(discovery.magicSpring, 120000 // chance)
+        return G.roll(1, 120000 // chance)
     end
-    if G.roll(1, 10000) > chance then return discovery.nothing end
+    if G.roll(1, 10000) > chance then return 0 end
     return G.roll(discovery.magicSpring, discovery.camp)
 end
 
@@ -56,7 +56,8 @@ end
 local function meet(hero: W.Hero, human: boolean, scouts: number, n: Discovery)
     local found = stray()
     if not found then return end
-    local count = if n == discovery.recruits then found.growth elseif n == discovery.patrol then found.bandLow else found.bandHigh
+    local count = if n == discovery.recruits then found.growth
+        elseif n == discovery.patrol then found.bandLow else found.bandHigh
     if count <= 0 then return end
     local troops = if count == 1 then found.name else found.plural
     local pictures = {picture.secondarySkill, scouts, picture.monster, found.id}
@@ -82,10 +83,10 @@ local function find(e: E.Stepping, _: E.SteppingResult)
     if not hero or not here then return end
     local owner = hero.owner
     local rank: C.Mastery = hero:skill(C.skill.scouting)
-    if not owner or here.terrain == C.terrain.water or not here.open or rank <= C.mastery.none then return end
+    if not owner or here.terrain == C.terrain.water or not here.open or rank <= 0 then return end
     local human = owner.human
-    local n = draw(G.measure("chance", 0, {rank = math.min(rank, 3)}))
-    if n == discovery.nothing or n > discovery.camp or (not human and n > discovery.lookout) then return end
+    local n = draw(G.measure("chance", 0, {rank = math.min(rank, C.mastery.expert)}))
+    if n == 0 or n > discovery.camp or (not human and n > discovery.lookout) then return end
 
     local scouts = 3 * C.skill.scouting + 2 + rank
     if n == discovery.recruits or n > discovery.lookout then

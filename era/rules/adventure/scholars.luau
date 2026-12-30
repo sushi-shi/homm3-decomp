@@ -17,9 +17,9 @@ local heard = State.object("scholars.heard")
 type Subject = {read kind: "talent" | "skill" | "spell", read id: C.Id, read name: string}
 
 local function subject(scholar: W.Object): Subject?
-    if scholar.talent >= C.primary.attack then return {kind = "talent", id = scholar.talent, name = W.game:primaryName(scholar.talent)} end
-    if scholar.lesson >= C.skill.first then return {kind = "skill", id = scholar.lesson, name = G.name("skill", scholar.lesson)} end
-    if scholar.spell >= C.spell.first then return {kind = "spell", id = scholar.spell, name = G.name("spell", scholar.spell)} end
+    if scholar.talent >= 0 then return {kind = "talent", id = scholar.talent, name = W.game:primaryName(scholar.talent)} end
+    if scholar.lesson >= 0 then return {kind = "skill", id = scholar.lesson, name = G.name("skill", scholar.lesson)} end
+    if scholar.spell >= 0 then return {kind = "spell", id = scholar.spell, name = G.name("spell", scholar.spell)} end
     return nil
 end
 
@@ -36,7 +36,7 @@ local function obstacle(hero: W.Hero, topic: Subject): string?
     elseif topic.kind == "skill" then
         local rank: C.Mastery = hero:skill(topic.id)
         if rank >= C.mastery.expert then return words.mastered() end
-        return if rank == C.mastery.none and hero.freeSkills == 0 then words.full() else nil
+        return if rank == 0 and hero.freeSkills == 0 then words.full() else nil
     end
     local spell = W.game:spell(topic.id)
     if not hero.book then return words.bookRequired() end
@@ -45,7 +45,7 @@ local function obstacle(hero: W.Hero, topic: Subject): string?
 end
 
 local function price(hero: W.Hero, topic: Subject): number
-    local rank: C.Mastery, level: C.Amount, tuition: C.Amount = C.mastery.none, 0, 250
+    local rank: C.Mastery, level: C.Amount, tuition: C.Amount = 0, 0, 250
     if topic.kind == "skill" then
         rank, tuition = hero:skill(topic.id), 500
     elseif topic.kind == "spell" then

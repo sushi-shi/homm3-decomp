@@ -6,6 +6,9 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local game, ui, words = W.game, W.ui, T.espionage
+local B = C.building
+-- How far behind a dwelling of a town its upgrade comes.
+local upgraded = C.townDwelling.upgraded1
 
 export type Job = "report" | "resource" | "scroll" | "garrison" | "dwelling" | "sabotage"
 
@@ -24,7 +27,7 @@ local attempts, last = State.hero("espionage.attempts"), State.hero("espionage.l
 local function forget(hero: W.Hero)
     for _, field: State.Saved<W.Hero, C.Saved> in ipairs(
         {trained, place, guards, departed, successes, attempts, last}
-    ) do field:set(hero, C.saved.none) end
+    ) do field:set(hero, 0) end
 end
 
 -- Days on the way to a town, one to a town of his own side.
@@ -113,10 +116,10 @@ local function ambush(hero: W.Hero, town: W.Town, _: Aim): (string, {number}, bo
 end
 
 local function raid(hero: W.Hero, town: W.Town, level: number): (string, {number}, boolean)
-    local available = math.max(0, town:recruits(level), town:recruits(level + 7))
+    local available = math.max(0, town:recruits(level), town:recruits(level + upgraded))
     local amount = G.measure("growth", 0, {rank = successes:get(hero), level = level + 1, high = available})
     if amount <= 0 then return words.dwellingFailed(), {}, false end
-    for dwelling = level, level + 7, 7 do
+    for dwelling = level, level + upgraded, upgraded do
         town:setRecruits(dwelling, math.max(0, town:recruits(dwelling) - amount))
     end
     return words.dwellingKilled({count = amount, level = level + 1}), {}, true
@@ -126,16 +129,19 @@ local function vulnerable(town: W.Town, id: C.Building): boolean
     if not town:built(id) then return false end
     -- Protect forts, taverns, the village hall and Grail. Only remove the
     -- highest level of a guild, hall or upgraded dwelling.
-    if id < C.building.tavern then return id == C.building.mageGuild5 or not town:built(id + 1) end
-    if id == C.building.tavern or (id >= C.building.fort and id <= C.building.villageHall) or id == C.building.dockWithBoat or (id >= C.building.holyGrail and id < C.building.dwelling0) then return false end
-    if id == C.building.townHall or id == C.building.cityHall or id == C.building.marketplace or id == C.building.horde or id == C.building.horde2 then return not town:built(id + 1) end
-    if id >= C.building.dwelling0 and id < C.building.dwelling0Upg then return not town:built(id + 7) end
+    if id < B.tavern then return id == B.mageGuild5 or not town:built(id + 1) end
+    if id == B.tavern or (id >= B.fort and id <= B.villageHall) or id == B.dockWithBoat
+        or (id >= B.holyGrail and id < B.dwelling0) then return false end
+    if id == B.townHall or id == B.cityHall or id == B.marketplace or id == B.horde or id == B.horde2 then
+        return not town:built(id + 1)
+    end
+    if id >= B.dwelling0 and id < B.dwelling0Upg then return not town:built(id + upgraded) end
     return true
 end
 
 local function sabotage(_: W.Hero, town: W.Town, risk: number): (string, {number}, boolean)
     local targets: {number} = {}
-    for id = C.building.first, C.building.last do
+    for id = 0, B.last do
         if risk <= 60 and vulnerable(town, id) then table.insert(targets, id) end
     end
     if #targets == 0 then return words.sabotageFailed(), {}, false end
@@ -153,7 +159,7 @@ end
 local function treasury(town: W.Town)
     local owner = town.owner
     local text = words.treasury()
-    for id = C.resource.first, C.resource.mithril do
+    for id = 0, C.resource.mithril do
         text ..= "\n" .. words.funds({amount = if owner then owner:resource(id) else 0, resource = resource(id)})
     end
     ui:message(text)
@@ -176,9 +182,9 @@ end
 local function person(hero: W.Hero?, role: string)
     if not hero then return end
     local skills: {string}, items: {string} = {}, {}
-    for id = C.skill.first, C.skill.last do
+    for id = 0, C.skill.last do
         local rank, skill = hero:skill(id), game:skill(id)
-        if rank > C.mastery.none and skill then table.insert(skills, (game:rankName(rank) or "") .. " " .. skill.name) end
+        if rank > 0 and skill then table.insert(skills, (game:rankName(rank) or "") .. " " .. skill.name) end
     end
     for _, piece in ipairs(hero.worn) do table.insert(items, piece.name) end
     local primary = C.primary
@@ -193,8 +199,8 @@ end
 
 local function report(town: W.Town, funds: boolean)
     if funds then treasury(town) else ui:message(words.treasuryFailed()) end
-    for id = C.building.first, C.building.last do
-        if town:built(id) and id ~= C.building.dockWithBoat and (id < C.building.extra3 or id > C.building.extra5) then
+    for id = 0, B.last do
+        if town:built(id) and id ~= B.dockWithBoat and (id < B.extra3 or id > B.extra5) then
             ui:message(words.completed({town = town.name}), {C.picture.buildingTt0 + town.faction, id})
         end
     end

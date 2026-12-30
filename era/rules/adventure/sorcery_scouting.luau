@@ -27,7 +27,7 @@ local function enrich(e: E.Taking, _: E.TakingResult)
     if not hero or not place or not owner then return end
     local rank: C.Mastery = hero:skill(sorcery)
     if rank < C.mastery.advanced then return end
-    if place.site == C.object.treasureChest and place.variant == C.chest.ordinary and place.artifact < C.item.first then
+    if place.site == C.object.treasureChest and place.variant == C.chest.ordinary and place.artifact < 0 then
         place.amount = math.min(7500, place.amount + 500 * (rank - 1))
     elseif place.site == C.object.resource then
         local id = place.resource
@@ -47,7 +47,7 @@ local known = {
     site.shrine1, site.shrine2, site.shrine3, site.witchHut, site.treeOfKnowledge, site.university,
     site.creatureBank, site.sepulcher, site.dragonCity, site.derelictShip, site.shipwreck,
 }
--- These a hero can visit from afar. 142 are the warehouses.
+-- These a hero can visit from afar.
 local afar = {
     site.trainingGrounds, site.powerSchool, site.gardenOfRevelation,
     site.mysticalGarden, site.waterWheel, site.windmill, site.warehouse,
@@ -60,7 +60,7 @@ local prizes = {
 -- Better scouts look farther, but never to the other level of the map.
 local function reaches(hero: W.Hero, owner: W.Player, place: W.Object): boolean
     local home, rank: C.Mastery = hero.square, hero:skill(sorcery)
-    if not home or rank == C.mastery.none or place.kind ~= place.site or place.z ~= home.z or not owner:sees(place.square) then return false end
+    if not home or rank == 0 or place.kind ~= place.site or place.z ~= home.z or not owner:sees(place.square) then return false end
     local reach = G.measure("limit", 0, {rank = rank, level = hero.level, high = 1000})
     return (home.x - place.x) ^ 2 + (home.y - place.y) ^ 2 < reach * reach
 end
@@ -102,11 +102,11 @@ local function visit(hero: W.Hero, owner: W.Player, place: W.Object): boolean
 end
 
 local function lesson(hero: W.Hero, place: W.Object, pictures: {number}): string?
-    local skill, spell = place.lesson, if place.spell >= C.spell.first then W.game:spell(place.spell) else nil
-    if place.talent >= C.primary.attack then
+    local skill, spell = place.lesson, if place.spell >= 0 then W.game:spell(place.spell) else nil
+    if place.talent >= 0 then
         table.insert(pictures, picture.primarySkillAttack + place.talent)
         table.insert(pictures, 1)
-    elseif skill >= C.skill.first then
+    elseif skill >= 0 then
         table.insert(pictures, picture.secondarySkill)
         table.insert(pictures, 3 * skill + 3 + math.min(2, hero:skill(skill)))
     elseif spell then
@@ -121,13 +121,13 @@ end
 local function prize(hero: W.Hero, place: W.Object): (string, {number})
     local message, pictures = place.name, {} :: {number}
     local line = lesson(hero, place, pictures)
-    local artifact = if place.artifact >= C.item.first then W.game:artifact(place.artifact) else nil
+    local artifact = if place.artifact >= 0 then W.game:artifact(place.artifact) else nil
     if artifact then
         table.insert(pictures, picture.artifact)
         table.insert(pictures, artifact.id)
         line = if place.site == site.artifact then artifact.description else nil
     end
-    for id = C.resource.first, C.resource.mithril do
+    for id = 0, C.resource.mithril do
         local amount = place:holds(id)
         if amount <= 0 then continue end
         table.insert(pictures, id)
@@ -159,14 +159,14 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
     elseif kind == site.sign or kind == site.oceanBottle then
         r.handled = true
         W.ui:popup(place.inscription, {})
-    elseif kind == site.treasureChest and place.variant == 0 then
+    elseif kind == site.treasureChest and place.variant == C.chest.ordinary then
         local artifact: C.Item, amount: C.Amount = place.artifact, place.amount
-        local pictures = if artifact >= C.item.first then {picture.artifact, artifact}
+        local pictures = if artifact >= 0 then {picture.artifact, artifact}
             else {gold, amount, picture.experience, amount - 500}
-        if artifact < C.item.first and amount <= 500 then return end
+        if artifact < 0 and amount <= 500 then return end
         r.handled = true
         W.ui:popup(place.name, pictures)
-    elseif table.find(prizes, kind) and (kind ~= site.pyramid or place.variant == 0) then
+    elseif table.find(prizes, kind) and (kind ~= site.pyramid or place.variant == C.landmark.pyramid) then
         r.handled = true
         W.ui:popup(prize(hero, place))
     end
@@ -179,7 +179,7 @@ local function scout(e: E.TurnStarted | E.TurnEnded)
     if not owner or owner.human then return end
     local scouts: {W.Hero} = {}
     for _, hero in ipairs(owner.heroes) do
-        if hero:skill(sorcery) > C.mastery.none then table.insert(scouts, hero) end
+        if hero:skill(sorcery) > 0 then table.insert(scouts, hero) end
     end
     if #scouts == 0 then return end
     for _, kind in ipairs(known) do
@@ -192,7 +192,8 @@ local function scout(e: E.TurnStarted | E.TurnEnded)
     for _, kind in ipairs(afar) do
         for _, place in ipairs(W.game:objects(kind)) do
             for _, hero in ipairs(scouts) do
-                if hero.owner ~= owner or hero:skill(sorcery) < C.mastery.expert or not reaches(hero, owner, place) then continue end
+                if hero.owner ~= owner or hero:skill(sorcery) < C.mastery.expert
+                    or not reaches(hero, owner, place) then continue end
                 local _, amount = gain(hero, place)
                 if amount > 0 or claimable(owner, place) then call(hero, owner, place) end
             end

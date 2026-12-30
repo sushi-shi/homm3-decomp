@@ -14,7 +14,7 @@ local scouting = C.skill.scouting
 
 local function train(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = e.hero
-    if hero and hero:skill(scouting) > C.mastery.none then Spy.trained:mark(hero, true) end
+    if hero and hero:skill(scouting) > 0 then Spy.trained:mark(hero, true) end
 end
 
 local function left(e: E.HeroLeft, _: E.HeroLeftResult)
@@ -22,8 +22,8 @@ local function left(e: E.HeroLeft, _: E.HeroLeftResult)
 end
 
 local function recall(hero: W.Hero)
-    Spy.place:set(hero, C.saved.none)
-    Spy.guards:set(hero, C.flag.no)
+    Spy.place:set(hero, 0)
+    Spy.guards:set(hero, 0)
 end
 
 -- A guard has no business in a town that his side has lost.
@@ -84,7 +84,7 @@ local function post(hero: W.Hero, owner: W.Player, guard: boolean)
 end
 
 local function spellNamed(name: string): W.Spell?
-    for id = C.spell.first, C.spell.summonAirElemental do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = game:spell(id)
         if spell and id ~= C.spell.titansLightningBolt and string.lower(spell.name) == name then return spell end
     end
@@ -105,7 +105,7 @@ end
 
 local function theft(hero: W.Hero, town: W.Town)
     local rows: {Row} = {}
-    for id: C.Resource = C.resource.first, C.resource.mithril do
+    for id: C.Resource = 0, C.resource.mithril do
         table.insert(rows, {label = Spy.resource(id), run = function() Spy.carryOut(hero, town, "resource", id) end})
     end
     table.insert(rows, {label = words.scroll(), run = function() copyScroll(hero, town) end})
@@ -146,7 +146,7 @@ end
 local function orders(e: E.Clicked, r: E.ClickedResult)
     local hero = e.hero
     local owner = if hero then hero.owner else nil
-    if e.slot ~= scouting or not hero or not owner or owner ~= e.player or ui.held >= C.item.first then return end
+    if e.slot ~= scouting or not hero or not owner or owner ~= e.player or ui.held >= 0 then return end
     r.handled = true
     if not Spy.trained:on(hero) then
         ui:message(words.recruit())

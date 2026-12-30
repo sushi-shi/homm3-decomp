@@ -19,7 +19,7 @@ local function open(e: E.Taking, r: E.TakingResult)
     local lines = {words.found()}
     for level = highest, 1, -1 do
         local spells: {number} = {}
-        for id = C.spell.first, C.spell.summonAirElemental do
+        for id = 0, C.spell.lastCombatSpell do
             local one = W.game:spell(id)
             if one and one.sold and one.level == level and id ~= titansBolt and not hero:knows(id) then
                 table.insert(spells, id)
