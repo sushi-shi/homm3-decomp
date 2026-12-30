@@ -18,16 +18,10 @@ local game, ui, unit, spell, trait, effect = W.game, W.ui, C.creature, C.spell, 
 local guarding = 8
 
 -- A line of WoG's own texts in the battle log. The values take the places of
--- its %s, %d and %i in turn.
+-- its %s and %d in turn.
 local function say(sheet: string, row: number, column: number, values: {string})
-    local text, used = game:cell(sheet, row, column), 0
-    if not text or text == "" then return end
-    text = string.gsub(text, "%%([sdi%%])", function(what: string): string
-        if what == "%" then return "%" end
-        used += 1
-        return values[used] or ""
-    end)
-    ui:log(text)
+    local text = game:cell(sheet, row, column, values)
+    if text and text ~= "" then ui:log(text) end
 end
 
 -- ------------------------------------------------------------- auras

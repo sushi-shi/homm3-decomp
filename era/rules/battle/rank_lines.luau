@@ -26,7 +26,8 @@ local function at(line: Line, rank: number): number
 end
 
 local function whole(text: string?): number
-    return tonumber(string.match(text or "", "^%s*([%+%-]?%d+)")) or 0
+    local _, _, digits = string.find(text or "", "^%s*([%+%-]?%d+)")
+    return tonumber(digits) or 0
 end
 
 local function plain(kind: string, detail: number, level: number): Line

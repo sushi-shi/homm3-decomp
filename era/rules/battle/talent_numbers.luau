@@ -225,8 +225,9 @@ end
 
 -- What a stack can do at all. The engine asks for these traits where a
 -- creature of the game has the ability by its nature.
-local granted: {[string]: number} = {
-    c = trait.charge, s = trait.closeShot, m = trait.cheerful, u = trait.shelter, r = trait.reborn,
+local granted: {{letter: string, what: number}} = {
+    {letter = "c", what = trait.charge}, {letter = "s", what = trait.closeShot}, {letter = "m", what = trait.cheerful},
+    {letter = "u", what = trait.shelter}, {letter = "r", what = trait.reborn},
 }
 local function abilities(stack: W.Stack)
     local f, id = Ranks.of(stack), stack.creature
@@ -236,7 +237,7 @@ local function abilities(stack: W.Stack)
     stack:mark(trait.returns, Lines.flag(f.lines, f.rank, "b") ~= 0)
     stack:mark(trait.farShot, Lines.rate(f.lines, f.rank, "i", 0) > 0.5)
     stack:mark(trait.overWalls, Lines.truncate(Lines.rate(f.lines, f.rank, "o", 0)) ~= 0)
-    for letter, what in pairs(granted) do stack:mark(what, Lines.flag(f.lines, f.rank, letter) == 1) end
+    for _, gift in ipairs(granted) do stack:mark(gift.what, Lines.flag(f.lines, f.rank, gift.letter) == 1) end
 end
 
 local function formed(e: E.StackFormed, _: E.StackFormedResult) abilities(e.stack) end
