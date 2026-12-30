@@ -159,7 +159,7 @@ local function contracts(hero: W.Hero, owner: W.Player, disposition: number): {C
 end
 
 local function obelisks(): {W.Object}
-    local list = W.game:objects(C.object.obelisk)
+    local list = table.clone(W.game:objects(C.object.obelisk))
     table.sort(list, function(a: W.Object, b: W.Object): boolean return a.id < b.id end)
     return list
 end
