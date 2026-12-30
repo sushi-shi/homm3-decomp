@@ -4,18 +4,18 @@ local C = require("../api/catalog")
 local A = require("./career_basics")
 local Skills = require("./career_skills")
 local Records = require("./class_records")
-local role, attack, spells = Records.role, Records.trait.attack, C.spell
+local role, spells = Records.role, C.spell
 
 -- The classes that a player has to discover, as bits.
 export type Secret = number
-local secret = table.freeze({none = 0, fireMage = 1, ancient = 2})
+local secret = table.freeze({fireMage = 1, ancient = 2})
 
 -- The first nine paths lead to variants ten and twenty places later.
 -- The two empty positions keep those IDs stable through promotion.
 local names: {[Records.Role]: string} = {
-    [role.none] = "Recruit", "Fighter", "Ranger", "Defender", "Caster", "Supporter", "Leader", "Scout", "Undead",
-    "Fire Mage", "", "Dragonslayer", "Sniper", "Retaliator", "Arch Mage", "Constructor", "King", "Prospector", "Lich",
-    "Vampire", "", "Paladin", "Marksman", "Avenger", "Warden", "Arcanist", "General", "Lancer", "Necromant", "Ancient",
+    [0] = "Recruit", "Fighter", "Ranger", "Defender", "Caster", "Supporter", "Leader", "Scout", "Undead", "Fire Mage",
+    "", "Dragonslayer", "Sniper", "Retaliator", "Arch Mage", "Constructor", "King", "Prospector", "Lich", "Vampire",
+    "", "Paladin", "Marksman", "Avenger", "Warden", "Arcanist", "General", "Lancer", "Necromant", "Ancient",
 }
 local abilities: {[Records.Role]: string} = {
     [role.none] = "Choose a class after defeating a stack.",
@@ -84,20 +84,20 @@ local details: {[Records.Role]: string} = {
     [role.ancient] = "Has no limit of credits and keeps the mastery of its former class.\nEach credit: +2% of a trait that is drawn.\nAbove 100 credits: +4%.",
 }
 local passives: {[Records.Passive]: string} = {
-    [Records.passive.experience] = "Paladin - experience",
-    [Records.passive.tentHealing] = "Hierophant - tent healing",
-    [Records.passive.mana] = "Temple Guardian - mana",
-    [Records.passive.charm] = "Succubus - charm",
-    [Records.passive.skeletons] = "Soul Eater - skeletons",
-    [Records.passive.gold] = "Brute - gold",
-    [Records.passive.ballista] = "Ogre Leader - ballista",
-    [Records.passive.attackAndDefense] = "Shaman - attack and defense",
-    [Records.passive.weakenEnemies] = "Astral Spirit - weaken enemies",
+    [0] = "Paladin - experience",
+    [1] = "Hierophant - tent healing",
+    [2] = "Temple Guardian - mana",
+    [3] = "Succubus - charm",
+    [4] = "Soul Eater - skeletons",
+    [5] = "Brute - gold",
+    [6] = "Ogre Leader - ballista",
+    [7] = "Shaman - attack and defense",
+    [8] = "Astral Spirit - weaken enemies",
 }
 
 local factionSpell: {[C.Faction]: C.Spell} = {
-    [C.faction.first] = spells.cure, spells.shield, spells.lightningBolt, spells.spontaneousCombustion,
-    spells.animateDead, spells.magicBolt, spells.bloodLust, spells.tailWind, spells.summonAirElemental
+    [0] = spells.cure, spells.shield, spells.lightningBolt, spells.spontaneousCombustion, spells.animateDead,
+    spells.magicBolt, spells.bloodLust, spells.tailWind, spells.summonAirElemental
 }
 local schools: {[Records.Role]: {C.Spell}} = {
     [role.archMage] = {
@@ -119,49 +119,49 @@ end
 
 -- Attack, defense, damage, HP, speed, spell, passive and aura are percentages.
 -- The last three columns are flat speed, resistance and spell protection.
-local function traits(path: Records.Role, credits: C.Amount, level: number, master: boolean): {[Records.Trait]: number}
+local function traits(path: Records.Role, credits: number, level: number, master: boolean): {[Records.Trait]: number}
     local half = credits // 2
     local quarter = credits // 4
     local fifth = credits // 5
-    if path == role.fighter then return {[attack] = 100, 70, 120 + quarter * 3, 90, 100, 60, 60, 50, -1, 0, 5} end
-    if path == role.dragonslayer then return {[attack] = 100, 70, 150, 90, 90, 70, 70, 60, -1, 10, 15} end
-    if path == role.paladin then return {[attack] = 100, 80, 140, 100, 85, 80, 50, 70, -1, 15, 10} end
+    if path == role.fighter then return {[0] = 100, 70, 120 + quarter * 3, 90, 100, 60, 60, 50, -1, 0, 5} end
+    if path == role.dragonslayer then return {[0] = 100, 70, 150, 90, 90, 70, 70, 60, -1, 10, 15} end
+    if path == role.paladin then return {[0] = 100, 80, 140, 100, 85, 80, 50, 70, -1, 15, 10} end
 
-    if path == role.ranger then return {[attack] = 120 + half, 75, 100, 90, 100, 75, 75, 50, -1, 0, 5} end
-    if path == role.sniper then return {[attack] = 145, 70, 110, 80, 90, 60, 75, 50, 1, 5, 10} end
-    if path == role.marksman then return {[attack] = 135, 80, 65, 80, 90, 60, 75, 50, 0, 5, 10} end
+    if path == role.ranger then return {[0] = 120 + half, 75, 100, 90, 100, 75, 75, 50, -1, 0, 5} end
+    if path == role.sniper then return {[0] = 145, 70, 110, 80, 90, 60, 75, 50, 1, 5, 10} end
+    if path == role.marksman then return {[0] = 135, 80, 65, 80, 90, 60, 75, 50, 0, 5, 10} end
 
-    if path == role.defender then return {[attack] = 85, 120 + half, 80, 110 + quarter, 90, 75, 90, 50, 1, 10, 20} end
-    if path == role.retaliator then return {[attack] = 90, 130 + quarter, 80, 110 + fifth, 90, 90, 90, 60, 1, 10, 20} end
-    if path == role.avenger then return {[attack] = 80, 140 + quarter, 80, 120 + fifth, 90, 90, 90, 60, 1, 10, 20} end
+    if path == role.defender then return {[0] = 85, 120 + half, 80, 110 + quarter, 90, 75, 90, 50, 1, 10, 20} end
+    if path == role.retaliator then return {[0] = 90, 130 + quarter, 80, 110 + fifth, 90, 90, 90, 60, 1, 10, 20} end
+    if path == role.avenger then return {[0] = 80, 140 + quarter, 80, 120 + fifth, 90, 90, 90, 60, 1, 10, 20} end
 
-    if path == role.caster then return {[attack] = 75, 85, 75, 90, 80, 119 + 2 * credits + level, 110, 50, 0, 20, 20} end
-    if path == role.archMage then return {[attack] = 80, 90, 80, 90, 80, 139 + credits + level, 110, 60, 1, 20, 20} end
-    if path == role.warden then return {[attack] = 80, 90, 80, 100, 100, 139 + credits + level, 110, 60, 1, 20, 20} end
+    if path == role.caster then return {[0] = 75, 85, 75, 90, 80, 119 + 2 * credits + level, 110, 50, 0, 20, 20} end
+    if path == role.archMage then return {[0] = 80, 90, 80, 90, 80, 139 + credits + level, 110, 60, 1, 20, 20} end
+    if path == role.warden then return {[0] = 80, 90, 80, 100, 100, 139 + credits + level, 110, 60, 1, 20, 20} end
 
     if path == role.supporter then
         local passive = 120 + credits + (if master then 20 else 0)
-        return {[attack] = 75, 110, 75, 100, 110, 100 + half, passive, 60, 1, 10, 10}
+        return {[0] = 75, 110, 75, 100, 110, 100 + half, passive, 60, 1, 10, 10}
     end
-    if path == role.constructor then return {[attack] = 80, 115, 80, 100, 100, 100 + half, 140 + half, 70, 1, 15, 15} end
-    if path == role.arcanist then return {[attack] = 80, 100, 80, 110, 100, 100 + half, 120 + credits, 70, 0, 15, 15} end
+    if path == role.constructor then return {[0] = 80, 115, 80, 100, 100, 100 + half, 140 + half, 70, 1, 15, 15} end
+    if path == role.arcanist then return {[0] = 80, 100, 80, 110, 100, 100 + half, 120 + credits, 70, 0, 15, 15} end
 
-    if path == role.leader then return {[attack] = 90, 90, 90, 110, 90, 100, 110, 120 + credits, 1, 10, 10} end
-    if path == role.king then return {[attack] = 80, 90, 80, 110, 90, 80, 80, 140, 0, 15, 15} end
-    if path == role.general then return {[attack] = 90, 100, 80, 110, 90, 100, 100, 140, 1, 15, 15} end
+    if path == role.leader then return {[0] = 90, 90, 90, 110, 90, 100, 110, 120 + credits, 1, 10, 10} end
+    if path == role.king then return {[0] = 80, 90, 80, 110, 90, 80, 80, 140, 0, 15, 15} end
+    if path == role.general then return {[0] = 90, 100, 80, 110, 90, 100, 100, 140, 1, 15, 15} end
 
-    if path == role.scout then return {[attack] = 75, 80, 75, 90, 110 + half, 85, 100, 50, 2, 10, 10} end
-    if path == role.prospector then return {[attack] = 60, 100, 60, 100, 130, 90, 85, 60, 1, 15, 15} end
-    if path == role.lancer then return {[attack] = 80, 90, 80, 90, 130, 80, 85, 60, 1, 15, 15} end
+    if path == role.scout then return {[0] = 75, 80, 75, 90, 110 + half, 85, 100, 50, 2, 10, 10} end
+    if path == role.prospector then return {[0] = 60, 100, 60, 100, 130, 90, 85, 60, 1, 15, 15} end
+    if path == role.lancer then return {[0] = 80, 90, 80, 90, 130, 80, 85, 60, 1, 15, 15} end
 
-    if path == role.undead then return {[attack] = 90, 85, 100, 66 + credits, 90, 90, 80, 50, 1, 5, 0} end
-    if path == role.lich then return {[attack] = 90, 90, 100, 80 + quarter, 100, 90, 100, 60, 1, 20, 5} end
-    if path == role.necromant then return {[attack] = 90, 90, 90, 85 + quarter, 90, 90, 100, 60, 1, 20, 5} end
-    if path == role.vampire then return {[attack] = 90 + half, 90, 90, 75 + quarter, 90, 90, 80, 60, 1, 20, 5} end
+    if path == role.undead then return {[0] = 90, 85, 100, 66 + credits, 90, 90, 80, 50, 1, 5, 0} end
+    if path == role.lich then return {[0] = 90, 90, 100, 80 + quarter, 100, 90, 100, 60, 1, 20, 5} end
+    if path == role.necromant then return {[0] = 90, 90, 90, 85 + quarter, 90, 90, 100, 60, 1, 20, 5} end
+    if path == role.vampire then return {[0] = 90 + half, 90, 90, 75 + quarter, 90, 90, 80, 60, 1, 20, 5} end
 
-    if path == role.fireMage then return {[attack] = 1, 80, 1, 90 + half, 100, 110 + 2 * credits, 120, 100, 1, 10, 25} end
-    if path == role.ancient then return {[attack] = 100, 100, 100, 100, 100, 100, 100, 100, 0, 10, 10} end
-    return {[attack] = 100, 100, 100, 100, 100, 100, 100, 100, 0, 0, 5}
+    if path == role.fireMage then return {[0] = 1, 80, 1, 90 + half, 100, 110 + 2 * credits, 120, 100, 1, 10, 25} end
+    if path == role.ancient then return {[0] = 100, 100, 100, 100, 100, 100, 100, 100, 0, 10, 10} end
+    return {[0] = 100, 100, 100, 100, 100, 100, 100, 100, 0, 0, 5}
 end
 
 local function shoots(path: Records.Role): boolean
@@ -190,18 +190,13 @@ local function creditCap(h: {read commander: Records.Role, read hero: C.Hero}, n
     return math.min(cap, 9999)
 end
 
--- How many places later the two better classes of a first one stand.
-local firstBranch, secondBranch = 10, 20
 local function promotionFrom(path: Records.Role, target: Records.Role, unlock: number): boolean
     if target == role.ancient then return bit32.btest(unlock, secret.ancient) end
     if path < role.fighter or path > role.undead then return false end
-    return target == path + firstBranch or target == path + secondBranch
-        or (path == role.undead and target == role.vampire)
+    return target == path + 10 or target == path + 20 or (path == role.undead and target == role.vampire)
 end
 
-local stats: {[Records.Trait]: string} = {
-    [attack] = "Attack", "Defense", "Damage", "Health", "Speed", "Spell", "Passive", "Aura"
-}
+local stats: {[Records.Trait]: string} = {[0] = "Attack", "Defense", "Damage", "Health", "Speed", "Spell", "Passive", "Aura"}
 local function numbers(values: {[Records.Trait]: number}, first: Records.Trait): string
     local text = ""
     for i = first, first + 3 do
@@ -211,7 +206,7 @@ local function numbers(values: {[Records.Trait]: number}, first: Records.Trait):
 end
 
 -- Magic skill already supplies the commander's resistance on this panel.
-local magic: {[C.Mastery]: number} = {[C.mastery.none] = 0, 10, 15, 20, 30, 40}
+local magic: {[C.Mastery]: number} = {[0] = 0, 10, 15, 20, 30, 40}
 local function protection(o: Records.Officer, resistance: C.Mastery): number
     return math.clamp(o.golem + magic[o.magic] + Skills.rankValue(C.skill.magicResistance, resistance), 0, 100)
 end

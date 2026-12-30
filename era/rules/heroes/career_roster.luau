@@ -7,7 +7,7 @@ local Careers = require("./careers")
 local Commanders = require("./commanders")
 local A = require("./career_basics")
 local S, U, I, H, spells, kinds = C.skill, C.creature, C.item, C.hero, C.spell, C.specialty
-local none, basic, advanced, expert = C.mastery.none, C.mastery.basic, C.mastery.advanced, C.mastery.expert
+local basic, advanced, expert = C.mastery.basic, C.mastery.advanced, C.mastery.expert
 
 type Lesson = {id: C.Skill, rank: C.Mastery}
 type Recruits = {slot: number, unit: C.Creature, low: number, high: number}
@@ -201,64 +201,58 @@ local templates: {[C.Hero]: Template} = {
 -- Presets patch the first instance before any map-specific overrides.
 -- Rank zero removes the skill, and a false known flag forgets the spell.
 local presets: {[C.Hero]: Preset} = {
-    [H.cuthbert :: C.Hero] = {
-        skills = {skill(S.learning, none), skill(S.leadership, none), skill(S.diplomacy, basic)}
-    },
+    [H.cuthbert :: C.Hero] = {skills = {skill(S.learning, 0), skill(S.leadership, 0), skill(S.diplomacy, basic)}},
     [H.lordHaart :: C.Hero] = {ability = Commanders.talent.regenerate},
     [H.sorsha :: C.Hero] = {troops = {stack(2, U.swordsman, 2, 3)}},
-    [H.rion :: C.Hero] = {skills = {skill(S.eagleEye, basic), skill(S.wisdom, none)}},
-    [H.adela :: C.Hero] = {
-        skills = {skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, none), skill(S.leadership, none)}
-    },
-    [H.hester :: C.Hero] = {skills = {skill(S.estates, none), skill(S.schoolOfWaterMagic, basic)}},
+    [H.rion :: C.Hero] = {skills = {skill(S.eagleEye, basic), skill(S.wisdom, 0)}},
+    [H.adela :: C.Hero] = {skills = {skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, 0), skill(S.leadership, 0)}},
+    [H.hester :: C.Hero] = {skills = {skill(S.estates, 0), skill(S.schoolOfWaterMagic, basic)}},
     [H.galdwyn :: C.Hero] = {
-        skills = {skill(S.mysticism, basic), skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, none)},
+        skills = {skill(S.mysticism, basic), skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, 0)},
         primary = {0, 0, 2, 3}
     },
     [H.ingham :: C.Hero] = {troops = {stack(2, U.monk, 1, 1)}},
-    [H.sanya :: C.Hero] = {skills = {skill(S.eagleEye, none), skill(S.schoolOfWaterMagic, basic)}},
+    [H.sanya :: C.Hero] = {skills = {skill(S.eagleEye, 0), skill(S.schoolOfWaterMagic, basic)}},
     [H.engle :: C.Hero] = {
-        skills = {
-            skill(S.wisdom, none), skill(S.intelligence, none), skill(S.eagleEye, basic), skill(S.learning, basic)
-        }
+        skills = {skill(S.wisdom, 0), skill(S.intelligence, 0), skill(S.eagleEye, basic), skill(S.learning, basic)}
     },
     [H.ufretin :: C.Hero] = {troops = {stack(2, U.centaur, 15, 15)}},
-    [H.alagar :: C.Hero] = {skills = {skill(S.eagleEye, basic), skill(S.navigation, basic), skill(S.archery, none)}},
+    [H.alagar :: C.Hero] = {skills = {skill(S.eagleEye, basic), skill(S.navigation, basic), skill(S.archery, 0)}},
     [H.ryland :: C.Hero] = {troops = {stack(2, U.treefolk, 1, 1)}},
     [H.ivor :: C.Hero] = {troops = {stack(2, U.woodElf, 4, 6)}},
-    [H.elleshar :: C.Hero] = {skills = {skill(S.scouting, basic), skill(S.archery, none)}},
+    [H.elleshar :: C.Hero] = {skills = {skill(S.scouting, basic), skill(S.archery, 0)}},
     [H.coronius :: C.Hero] = {
         skills = {skill(S.wisdom, expert)},
         spells = {{id = spells.slayer, known = false}, {id = spells.iceRay, known = true}}
     },
     [H.clova :: C.Hero] = {
-        skills = {skill(S.wisdom, basic), skill(S.siegeBallistics, none), skill(S.schoolOfWaterMagic, basic)},
+        skills = {skill(S.wisdom, basic), skill(S.siegeBallistics, 0), skill(S.schoolOfWaterMagic, basic)},
         spells = {{id = spells.cure, known = true}},
         primary = {0, 2, 3, 2},
         gear = {I.firstAidTent},
     },
-    [H.gem :: C.Hero] = {skills = {skill(S.firstAid, basic), skill(S.diplomacy, basic), skill(S.wisdom, none)}},
-    [H.kyriell :: C.Hero] = {skills = {skill(S.eagleEye, none), skill(S.schoolOfWaterMagic, basic)}},
+    [H.gem :: C.Hero] = {skills = {skill(S.firstAid, basic), skill(S.diplomacy, basic), skill(S.wisdom, 0)}},
+    [H.kyriell :: C.Hero] = {skills = {skill(S.eagleEye, 0), skill(S.schoolOfWaterMagic, basic)}},
     [H.melodia :: C.Hero] = {
-        skills = {skill(S.wisdom, none), skill(S.diplomacy, basic)},
+        skills = {skill(S.wisdom, 0), skill(S.diplomacy, basic)},
         spells = {{id = spells.fortune, known = false}, {id = spells.bloodLust, known = true}},
     },
     [H.aeris :: C.Hero] = {
-        skills = {skill(S.offense, basic), skill(S.wisdom, none), skill(S.defense, basic), skill(S.scouting, none)},
+        skills = {skill(S.offense, basic), skill(S.wisdom, 0), skill(S.defense, basic), skill(S.scouting, 0)},
         troops = {stack(2, U.pegasus, 2, 3)},
     },
     [H.thane :: C.Hero] = {
         skills = {skill(S.magicScholar, basic), skill(S.sorcery, basic)},
         spells = {{id = spells.magicBolt, known = false}, {id = spells.lightningBolt, known = true}},
     },
-    [H.neelam :: C.Hero] = {skills = {skill(S.schoolOfEarthMagic, basic), skill(S.magicScholar, none)}},
+    [H.neelam :: C.Hero] = {skills = {skill(S.schoolOfEarthMagic, basic), skill(S.magicScholar, 0)}},
     [H.torosar :: C.Hero] = {
-        skills = {skill(S.archery, basic), skill(S.mysticism, none)}, ability = Commanders.talent.block
+        skills = {skill(S.archery, basic), skill(S.mysticism, 0)}, ability = Commanders.talent.block
     },
-    [H.fafner :: C.Hero] = {skills = {skill(S.magicScholar, none), skill(S.luck, basic)}},
+    [H.fafner :: C.Hero] = {skills = {skill(S.magicScholar, 0), skill(S.luck, basic)}},
     [H.rissa :: C.Hero] = {
         skills = {
-            skill(S.mysticism, none), skill(S.offense, none), skill(S.archery, basic),
+            skill(S.mysticism, 0), skill(S.offense, 0), skill(S.archery, basic),
             skill(S.schoolOfAirMagic, basic)
         },
         primary = {0, 1, 1, 2},
@@ -267,57 +261,51 @@ local presets: {[C.Hero]: Preset} = {
         },
     },
     [H.khem :: C.Hero] = {
-        skills = {skill(S.magicScholar, none), skill(S.leadership, basic)}, troops = {stack(2, U.genie, 1, 1)}
+        skills = {skill(S.magicScholar, 0), skill(S.leadership, basic)}, troops = {stack(2, U.genie, 1, 1)}
     },
     [H.astral :: C.Hero] = {primary = {0, 0, 4, 3}},
-    [H.serena :: C.Hero] = {skills = {skill(S.eagleEye, none), skill(S.schoolOfAirMagic, basic)}},
+    [H.serena :: C.Hero] = {skills = {skill(S.eagleEye, 0), skill(S.schoolOfAirMagic, basic)}},
     [H.daremyth :: C.Hero] = {
-        skills = {
-            skill(S.wisdom, none), skill(S.intelligence, none), skill(S.diplomacy, basic), skill(S.learning, basic)
-        }
+        skills = {skill(S.wisdom, 0), skill(S.intelligence, 0), skill(S.diplomacy, basic), skill(S.learning, basic)}
     },
-    [H.solmyr :: C.Hero] = {skills = {skill(S.mysticism, basic), skill(S.wisdom, basic), skill(S.sorcery, none)}},
+    [H.solmyr :: C.Hero] = {skills = {skill(S.mysticism, basic), skill(S.wisdom, basic), skill(S.sorcery, 0)}},
     [H.cyra :: C.Hero] = {
         skills = {
-            skill(S.schoolOfAirMagic, basic), skill(S.leadership, none), skill(S.wisdom, none),
-            skill(S.battlefieldBallistics, basic), skill(S.diplomacy, none)
+            skill(S.schoolOfAirMagic, basic), skill(S.leadership, 0), skill(S.wisdom, 0),
+            skill(S.battlefieldBallistics, basic), skill(S.diplomacy, 0)
         },
         gear = {I.ballista},
     },
     [H.aine :: C.Hero] = {
         skills = {
-            skill(S.leadership, none), skill(S.wisdom, none), skill(S.magicScholar, none), skill(S.estates, basic),
+            skill(S.leadership, 0), skill(S.wisdom, 0), skill(S.magicScholar, 0), skill(S.estates, basic),
             skill(S.diplomacy, basic)
         },
     },
     [H.fion :: C.Hero] = {
         skills = {skill(S.learning, basic), skill(S.scouting, basic)}, troops = {stack(2, U.hellHound, 4, 6)}
     },
-    [H.aragorn :: C.Hero] = {skills = {skill(S.magicScholar, none), skill(S.leadership, basic)}},
+    [H.aragorn :: C.Hero] = {skills = {skill(S.magicScholar, 0), skill(S.leadership, basic)}},
     [H.marius :: C.Hero] = {troops = {stack(2, U.singleHornedDemon, 3, 4)}},
     [H.xyron :: C.Hero] = {
-        skills = {
-            skill(S.magicScholar, none), skill(S.offense, none), skill(S.estates, basic), skill(S.diplomacy, basic)
-        }
+        skills = {skill(S.magicScholar, 0), skill(S.offense, 0), skill(S.estates, basic), skill(S.diplomacy, basic)}
     },
     [H.nymus :: C.Hero] = {troops = {stack(2, U.pitFiend, 2, 2)}},
     [H.rashka :: C.Hero] = {primary = {1, 1, 1, 2}},
     [H.calid :: C.Hero] = {
-        skills = {
-            skill(S.wisdom, none), skill(S.pathfinding, basic), skill(S.diplomacy, basic), skill(S.learning, none)
-        }
+        skills = {skill(S.wisdom, 0), skill(S.pathfinding, basic), skill(S.diplomacy, basic), skill(S.learning, 0)}
     },
     [H.ash :: C.Hero] = {
         skills = {
-            skill(S.schoolOfFireMagic, basic), skill(S.battleTactics, basic), skill(S.wisdom, none),
-            skill(S.eagleEye, none)
+            skill(S.schoolOfFireMagic, basic), skill(S.battleTactics, basic), skill(S.wisdom, 0),
+            skill(S.eagleEye, 0)
         }
     },
     [H.zydar :: C.Hero] = {spells = {{id = spells.magicBolt, known = true}, {id = spells.toughSkin, known = false}}},
     [H.xarfax :: C.Hero] = {
         skills = {
-            skill(S.schoolOfFireMagic, basic), skill(S.leadership, none), skill(S.mysticism, basic),
-            skill(S.wisdom, none)
+            skill(S.schoolOfFireMagic, basic), skill(S.leadership, 0), skill(S.mysticism, basic),
+            skill(S.wisdom, 0)
         }
     },
     [H.vokial :: C.Hero] = {troops = {stack(2, U.vampire, 2, 3)}},
@@ -326,26 +314,24 @@ local presets: {[C.Hero]: Preset} = {
     [H.sandro :: C.Hero] = {
         spells = {{id = spells.magicBolt, known = true}, {id = spells.muckAndMire, known = false}}
     },
-    [H.nimbus :: C.Hero] = {skills = {skill(S.eagleEye, none), skill(S.schoolOfEarthMagic, basic)}},
+    [H.nimbus :: C.Hero] = {skills = {skill(S.eagleEye, 0), skill(S.schoolOfEarthMagic, basic)}},
     [H.thant :: C.Hero] = {
         spells = {{id = spells.animateDead, known = true}, {id = spells.toughSkin, known = false}}
     },
-    [H.xsi :: C.Hero] = {skills = {skill(S.schoolOfEarthMagic, basic), skill(S.learning, none)}},
+    [H.xsi :: C.Hero] = {skills = {skill(S.schoolOfEarthMagic, basic), skill(S.learning, 0)}},
     [H.viDomina :: C.Hero] = {skills = {skill(S.necromancy, basic), skill(S.learning, basic)}},
-    [H.nagash :: C.Hero] = {
-        skills = {skill(S.logistics, basic), skill(S.learning, none), skill(S.intelligence, none)}
-    },
+    [H.nagash :: C.Hero] = {skills = {skill(S.logistics, basic), skill(S.learning, 0), skill(S.intelligence, 0)}},
     [H.lorelei :: C.Hero] = {troops = {stack(2, U.harpy, 3, 5)}},
     [H.arlach :: C.Hero] = {gear = {I.ballista, I.ammoCart, I.firstAidTent}},
     [H.dace :: C.Hero] = {troops = {stack(2, U.minotaur, 1, 1)}},
     [H.ajit :: C.Hero] = {troops = {stack(2, U.beholder, 4, 6)}},
     [H.damacon :: C.Hero] = {
-        skills = {skill(S.estates, basic), skill(S.archery, basic), skill(S.offense, none)},
+        skills = {skill(S.estates, basic), skill(S.archery, basic), skill(S.offense, 0)},
         troops = {stack(2, U.medusa, 2, 3)}
     },
-    [H.gunnar :: C.Hero] = {skills = {skill(S.estates, basic), skill(S.battleTactics, none)}},
+    [H.gunnar :: C.Hero] = {skills = {skill(S.estates, basic), skill(S.battleTactics, 0)}},
     [H.alamar :: C.Hero] = {
-        skills = {skill(S.magicScholar, none), skill(S.schoolOfAirMagic, basic)},
+        skills = {skill(S.magicScholar, 0), skill(S.schoolOfAirMagic, basic)},
         spells = {{id = spells.summonAirElemental, known = true}, {id = spells.resurrection, known = false}},
         primary = {0, 1, 2, 2},
     },
@@ -355,52 +341,50 @@ local presets: {[C.Hero]: Preset} = {
     [H.jeddite :: C.Hero] = {
         skills = {skill(S.wisdom, basic), skill(S.schoolOfEarthMagic, basic)}, primary = {0, 0, 2, 3}
     },
-    [H.geon :: C.Hero] = {skills = {skill(S.eagleEye, none), skill(S.schoolOfEarthMagic, basic)}},
+    [H.geon :: C.Hero] = {skills = {skill(S.eagleEye, 0), skill(S.schoolOfEarthMagic, basic)}},
     [H.deemer :: C.Hero] = {
         skills = {
-            skill(S.schoolOfEarthMagic, basic), skill(S.intelligence, basic), skill(S.wisdom, none),
-            skill(S.scouting, none)
+            skill(S.schoolOfEarthMagic, basic), skill(S.intelligence, basic), skill(S.wisdom, 0),
+            skill(S.scouting, 0)
         }
     },
     [H.sephinroth :: C.Hero] = {
-        skills = {
-            skill(S.estates, advanced), skill(S.wisdom, none), skill(S.intelligence, none), skill(S.scouting, none)
-        },
+        skills = {skill(S.estates, advanced), skill(S.wisdom, 0), skill(S.intelligence, 0), skill(S.scouting, 0)},
         spells = {{id = spells.bloodLust, known = true}, {id = spells.protectionFromAir, known = false}},
     },
     [H.darkstorn :: C.Hero] = {
         skills = {
-            skill(S.schoolOfEarthMagic, basic), skill(S.learning, none), skill(S.battleTactics, basic),
-            skill(S.wisdom, none)
+            skill(S.schoolOfEarthMagic, basic), skill(S.learning, 0), skill(S.battleTactics, basic),
+            skill(S.wisdom, 0)
         }
     },
-    [H.yog :: C.Hero] = {skills = {skill(S.archery, basic), skill(S.siegeBallistics, none)}},
+    [H.yog :: C.Hero] = {skills = {skill(S.archery, basic), skill(S.siegeBallistics, 0)}},
     [H.gurnisson :: C.Hero] = {skills = {skill(S.battlefieldBallistics, basic), skill(S.offense, basic)}},
     [H.shiva :: C.Hero] = {troops = {stack(2, U.roc, 1, 1)}},
     [H.krellion :: C.Hero] = {troops = {stack(2, U.ogre, 2, 3)}},
     [H.gird :: C.Hero] = {spells = {{id = spells.iceRay, known = true}, {id = spells.bloodLust, known = false}}},
     [H.vey :: C.Hero] = {
-        skills = {skill(S.battleTactics, basic), skill(S.wisdom, none)}, ability = Commanders.talent.adjacent
+        skills = {skill(S.battleTactics, basic), skill(S.wisdom, 0)}, ability = Commanders.talent.adjacent
     },
-    [H.dessa :: C.Hero] = {skills = {skill(S.scouting, basic), skill(S.wisdom, none)}, gear = {I.firstAidTent}},
+    [H.dessa :: C.Hero] = {skills = {skill(S.scouting, basic), skill(S.wisdom, 0)}, gear = {I.firstAidTent}},
     [H.terek :: C.Hero] = {
         skills = {
-            skill(S.schoolOfAirMagic, basic), skill(S.battleTactics, none), skill(S.offense, basic),
-            skill(S.wisdom, none)
+            skill(S.schoolOfAirMagic, basic), skill(S.battleTactics, 0), skill(S.offense, basic),
+            skill(S.wisdom, 0)
         }
     },
-    [H.zubin :: C.Hero] = {skills = {skill(S.schoolOfAirMagic, basic), skill(S.wisdom, none)}, gear = {I.ballista}},
+    [H.zubin :: C.Hero] = {skills = {skill(S.schoolOfAirMagic, basic), skill(S.wisdom, 0)}, gear = {I.ballista}},
     [H.gundula :: C.Hero] = {
-        skills = {skill(S.wisdom, none), skill(S.scouting, basic), skill(S.offense, none), skill(S.eagleEye, basic)}
+        skills = {skill(S.wisdom, 0), skill(S.scouting, basic), skill(S.offense, 0), skill(S.eagleEye, basic)}
     },
     [H.wystan :: C.Hero] = {
-        skills = {skill(S.eagleEye, none), skill(S.schoolOfFireMagic, basic)},
+        skills = {skill(S.eagleEye, 0), skill(S.schoolOfFireMagic, basic)},
         spells = {{id = spells.protectionFromAir, known = false}, {id = spells.frenzy, known = true}},
         primary = {1, 1, 1, 2},
     },
     [H.saurug :: C.Hero] = {
         skills = {
-            skill(S.wisdom, none), skill(S.magicResistance, none), skill(S.schoolOfAirMagic, basic),
+            skill(S.wisdom, 0), skill(S.magicResistance, 0), skill(S.schoolOfAirMagic, basic),
             skill(S.sorcery, basic)
         },
         spells = {{id = spells.bloodLust, known = false}, {id = spells.lightningBolt, known = true}},
@@ -409,59 +393,53 @@ local presets: {[C.Hero]: Preset} = {
     [H.oris :: C.Hero] = {troops = {stack(3, U.primitiveLizardman, 5, 8)}},
     [H.alkin :: C.Hero] = {troops = {stack(3, U.copperGorgon, 1, 1)}},
     [H.korbac :: C.Hero] = {troops = {stack(3, U.serpentFly, 4, 6)}},
-    [H.gerwulf :: C.Hero] = {skills = {skill(S.defense, none), skill(S.battleTactics, basic)}},
+    [H.gerwulf :: C.Hero] = {skills = {skill(S.defense, 0), skill(S.battleTactics, basic)}},
     [H.mirlanda :: C.Hero] = {
-        skills = {skill(S.schoolOfFireMagic, basic), skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, none)},
+        skills = {skill(S.schoolOfFireMagic, basic), skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, 0)},
         spells = {{id = spells.fireShield, known = true}},
     },
-    [H.voy :: C.Hero] = {skills = {skill(S.navigation, basic), skill(S.pathfinding, basic), skill(S.wisdom, none)}},
-    [H.verdish :: C.Hero] = {skills = {skill(S.firstAid, advanced), skill(S.wisdom, none)}},
+    [H.voy :: C.Hero] = {skills = {skill(S.navigation, basic), skill(S.pathfinding, basic), skill(S.wisdom, 0)}},
+    [H.verdish :: C.Hero] = {skills = {skill(S.firstAid, advanced), skill(S.wisdom, 0)}},
     [H.merist :: C.Hero] = {
-        skills = {
-            skill(S.wisdom, none), skill(S.learning, none), skill(S.pathfinding, basic), skill(S.logistics, basic)
-        }
+        skills = {skill(S.wisdom, 0), skill(S.learning, 0), skill(S.pathfinding, basic), skill(S.logistics, basic)}
     },
     [H.styg :: C.Hero] = {
-        skills = {skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, none)},
+        skills = {skill(S.schoolOfWaterMagic, basic), skill(S.wisdom, 0)},
         spells = {{id = spells.frostRing, known = true}, {id = spells.shield, known = false}},
     },
     [H.tiva :: C.Hero] = {
-        skills = {skill(S.luck, advanced), skill(S.eagleEye, none), skill(S.wisdom, none)},
+        skills = {skill(S.luck, advanced), skill(S.eagleEye, 0), skill(S.wisdom, 0)},
         spells = {{id = spells.toughSkin, known = false}},
         primary = {1, 1, 2, 2},
     },
     [H.thunar :: C.Hero] = {
-        skills = {skill(S.estates, none), skill(S.battleTactics, none), skill(S.schoolOfEarthMagic, advanced)},
+        skills = {skill(S.estates, 0), skill(S.battleTactics, 0), skill(S.schoolOfEarthMagic, advanced)},
         spells = {{id = spells.summonEarthElemental, known = true}},
         primary = {0, 0, 1, 3},
         gear = {I.spellbook},
     },
-    [H.ignissa :: C.Hero] = {
-        skills = {skill(S.siegeBallistics, basic), skill(S.offense, none)}, primary = {0, 0, 1, 1}
-    },
+    [H.ignissa :: C.Hero] = {skills = {skill(S.siegeBallistics, basic), skill(S.offense, 0)}, primary = {0, 0, 1, 1}},
     [H.erdamon :: C.Hero] = {troops = {stack(2, U.earthElemental, 1, 1)}},
     [H.fiur :: C.Hero] = {troops = {stack(2, U.fireElemental, 2, 3)}},
     [H.kalt :: C.Hero] = {troops = {stack(2, U.waterElemental, 4, 6)}},
-    [H.brissa :: C.Hero] = {skills = {skill(S.luck, basic), skill(S.wisdom, none)}},
-    [H.ciele :: C.Hero] = {skills = {skill(S.sorcery, basic), skill(S.wisdom, none)}, primary = {0, 0, 2, 2}},
-    [H.labetha :: C.Hero] = {skills = {skill(S.firstAid, basic), skill(S.wisdom, none)}, gear = {I.firstAidTent}},
+    [H.brissa :: C.Hero] = {skills = {skill(S.luck, basic), skill(S.wisdom, 0)}},
+    [H.ciele :: C.Hero] = {skills = {skill(S.sorcery, basic), skill(S.wisdom, 0)}, primary = {0, 0, 2, 2}},
+    [H.labetha :: C.Hero] = {skills = {skill(S.firstAid, basic), skill(S.wisdom, 0)}, gear = {I.firstAidTent}},
     [H.inteus :: C.Hero] = {
         spells = {{id = spells.bloodLust, known = false}, {id = spells.spontaneousCombustion, known = true}}
     },
     [H.aenain :: C.Hero] = {
         skills = {
-            skill(S.wisdom, none), skill(S.schoolOfAirMagic, none), skill(S.battleTactics, basic),
+            skill(S.wisdom, 0), skill(S.schoolOfAirMagic, 0), skill(S.battleTactics, basic),
             skill(S.siegeBallistics, basic)
         },
         primary = {2, 1, 1, 1},
         troops = {stack(2, U.airElemental, 5, 7)},
     },
-    [H.gelare :: C.Hero] = {
-        skills = {skill(S.wisdom, none), skill(S.schoolOfWaterMagic, none), skill(S.learning, expert)}
-    },
+    [H.gelare :: C.Hero] = {skills = {skill(S.wisdom, 0), skill(S.schoolOfWaterMagic, 0), skill(S.learning, expert)}},
     [H.grindan :: C.Hero] = {
         skills = {
-            skill(S.wisdom, none), skill(S.schoolOfEarthMagic, none), skill(S.diplomacy, basic),
+            skill(S.wisdom, 0), skill(S.schoolOfEarthMagic, 0), skill(S.diplomacy, basic),
             skill(S.estates, basic)
         }
     },
@@ -535,16 +513,16 @@ local pictures: {C.SpecialtyPicture} = {
 
 local function template(_: E.Configuring, _r: E.ConfiguringResult)
     local rules = W.game.rules
-    for id = H.first, H.last do
+    for id = 0, H.last do
         rules:admit(id)
         local hero = templates[id]
         if not hero then continue end
         if hero.skills then
             local first, second = hero.skills[1], hero.skills[2]
-            rules:openSkills(id, if first then first.id else S.none, if first then first.rank else none,
-                if second then second.id else S.none, if second then second.rank else none)
+            rules:openSkills(id, if first then first.id else -1, if first then first.rank else 0,
+                if second then second.id else -1, if second then second.rank else 0)
         end
-        if hero.book ~= nil then rules:openBook(id, hero.book, hero.spell or spells.none) end
+        if hero.book ~= nil then rules:openBook(id, hero.book, hero.spell or -1) end
         for _, troop in ipairs(hero.troops or {}) do
             rules:openTroops(id, troop.slot + 1, troop.unit, troop.low, troop.high)
         end

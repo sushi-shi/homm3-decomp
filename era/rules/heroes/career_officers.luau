@@ -12,7 +12,7 @@ local Numbers = require("./commander_numbers")
 local State = require("../api/state")
 local Secrets = require("./officer_secrets")
 local Records = require("./class_records")
-local role, trait, passive, item, talent = Records.role, Records.trait, Records.passive, C.item, Commanders.talent
+local role, trait, item, talent = Records.role, Records.trait, C.item, Commanders.talent
 
 local specialists: {[C.Hero]: {number}} = {
     [C.hero.lordHaart] = {0, -20, 10, -10, 0, 10, 10},
@@ -31,12 +31,12 @@ type Leader = {
     read commander: Records.Role, read kills: number, read hero: C.Hero, read level: number, read worn: {[C.Item]: boolean},
 }
 type Career = {
-    read leader: Leader, read npc: E.Commander, read ancient: {[Records.Trait]: C.Amount}, read inherited: Records.Role,
+    read leader: Leader, read npc: E.Commander, read ancient: {[Records.Trait]: number}, read inherited: Records.Role,
     read pendant: number, read selected: C.Spell,
 }
 type Profile = {
-    maximum: number, master: boolean, traits: {[Records.Trait]: C.Amount}, constant: number, dwarf: number,
-    golem: number, spell: C.Spell,
+    maximum: number, master: boolean, traits: {[Records.Trait]: number}, constant: number, dwarf: number, golem: number,
+    spell: C.Spell,
 }
 
 -- Rebuild the live percentages from the career and confirmed stack credits.
@@ -107,36 +107,34 @@ end
 
 local function equipped(hero: W.Hero): {[C.Item]: boolean}
     local worn: {[C.Item]: boolean} = {}
-    for id = item.first, item.last do worn[id] = false end
+    for id = 0, item.last do worn[id] = false end
     for _, id in ipairs(hero.outfit) do worn[id] = true end
     return worn
 end
 
--- The Pendant of Sorcery among the artifacts of a Commander, and a second
--- passive of every faction as bits.
-local pendant, passives = 4, 511
+-- The Pendant of Sorcery among the artifacts of a Commander.
+local pendant = 4
+-- A second passive of each of the nine factions, as bits.
+local passives = 511
 
 -- The officer that a Commander is in the class system.
 local function profile(hero: W.Hero, c: Commanders.Commander): Records.Officer
     local npc = table.clone(c)
     npc.abilities = bit32.bor(npc.abilities, Commanders.gifts(hero))
     local path, kills = Careers.officer:get(hero), Careers.credits:get(hero)
-    local ancient: {[Records.Trait]: C.Amount} = {}
-    for i = trait.attack, trait.aura do
-        ancient[i] = math.clamp(Careers.ancient[i]:get(hero), 0, 50000)
-    end
+    local ancient: {[Records.Trait]: number} = {}
+    for i = trait.attack, trait.aura do ancient[i] = math.clamp(Careers.ancient[i]:get(hero), 0, 50000) end
     local chosen = Careers.officerSpell:get(hero)
-    local bought = chosen > C.saved.none and chosen <= 70 and Careers.officerBook[chosen - 1]:on(hero)
+    local bought = chosen > 0 and chosen <= 70 and Careers.officerBook[chosen - 1]:on(hero)
     local inherited = Careers.former:get(hero)
     local r: Profile = {
-        -- bare number: fillers, measure writes all percentages first
-        maximum = 0, master = false, traits = {[trait.attack] = 0, 0, 0, 0, 0, 0, 0, 0}, constant = 0, dwarf = 0,
+        maximum = 0, master = false, traits = {[0] = 0, 0, 0, 0, 0, 0, 0, 0}, constant = 0, dwarf = 0,
         golem = 0, spell = 0, -- bare number: a filler, measure writes the spell first
     }
     measure({
         leader = {commander = path, kills = kills, hero = hero.id, level = hero.level, worn = equipped(hero)},
         npc = npc, ancient = ancient, inherited = inherited, pendant = Careers.gearWins[pendant]:get(hero),
-        selected = if bought then chosen - 1 else C.spell.none,
+        selected = if bought then chosen - 1 else -1,
     }, Careers.opals:get(hero), r)
     return {
         path = path, kills = kills, maximum = r.maximum, master = r.master, level = c.level + 1,
@@ -197,7 +195,7 @@ end
 
 -- What the spell of an officer does with its training, 0 for the number in
 -- the game's table. The Soul Eaters raise by their own measure.
-local healing: {[C.Mastery]: number} = {[C.mastery.none] = 85, 100, 150, 200, 250, 350}
+local healing: {[C.Mastery]: number} = {[0] = 85, 100, 150, 200, 250, 350}
 local function spellEffect(o: Records.Officer): number
     local power = o.traits[trait.spell]
     if o.faction == C.faction.necropolis and (o.spell == C.spell.resurrection or o.spell == C.spell.animateDead) then
@@ -210,7 +208,7 @@ end
 -- was mastered. A promotion in the middle of a battle changes them.
 local fittedPath, fittedMaster = State.stack("officers.path"), State.stack("officers.master")
 local function fit(stack: W.Stack, o: Records.Officer)
-    if o.spell >= C.spell.first then
+    if o.spell >= 0 then
         stack.spell = o.spell
         stack.spellEffect = spellEffect(o)
     end
@@ -249,16 +247,14 @@ local function describe(o: Records.Officer, side: C.Side): string
     local heading = if o.master then words.masterReport else words.classReport
     local text = heading({path = Roles.names[o.path], credits = o.kills, maximum = o.maximum})
         .. "\n" .. Roles.abilities[o.path]
-    if o.inherited > role.none and o.inherited < role.ancient then
-        text ..= "\n" .. Roles.abilities[o.inherited]
-    end
-    for i = passive.experience, passive.weakenEnemies do
+    if o.inherited > 0 and o.inherited < role.ancient then text ..= "\n" .. Roles.abilities[o.inherited] end
+    for i = 0, 8 do
         if Roles.passive(o, i) then text ..= "\n" .. Roles.passives[i] end
     end
     local spell = W.game:spell(o.spell)
     if spell then text ..= "\n" .. spell.name end
     local odds, way = chance:get(side), distance:get(side)
-    text ..= "   Chance " .. tostring(if odds == C.saved.none then 100 else odds) .. "%"
+    text ..= "   Chance " .. tostring(if odds == 0 then 100 else odds) .. "%"
     if way ~= 0 then text ..= "   Distance " .. tostring(way) end
     return text
 end

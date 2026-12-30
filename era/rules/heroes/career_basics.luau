@@ -14,11 +14,6 @@ local path = table.freeze({none = 0, warrior = 1, mage = 2, battlemage = 3, expl
 export type Track = number
 local track = table.freeze({warrior = 0, mage = 1, explorer = 2})
 
--- The columns of weights.luau: the points for each track, and the path that
--- the skill belongs to.
-export type Column = number
-local column = table.freeze({warrior = 1, mage = 2, explorer = 3, path = 4})
-
 -- The options of the window before the first day, as bits.
 export type Choice = number
 local choice = table.freeze({
@@ -56,15 +51,15 @@ local function tickets(weight: number | boolean | nil): number
 end
 
 local function weighted(weights: {number} | {boolean}, count: C.Amount): C.Id
-    local total: C.Amount = 0
+    local total = 0
     for id = 0, count - 1 do total += tickets(weights[id]) end
-    if total == 0 then return C.id.none end
+    if total == 0 then return -1 end
     local ticket = G.roll(1, total)
     for id = 0, count - 1 do
         ticket -= tickets(weights[id])
         if ticket <= 0 then return id end
     end
-    return C.id.none
+    return -1
 end
 
 local function tell(rows: {string}, text: string)
@@ -76,11 +71,9 @@ local function tell(rows: {string}, text: string)
     end
 end
 
--- The first free place of a list of effects gets another one.
-local free = 0
 local function show(pictures: {number}, effect: number)
     for i = 0, #pictures - 1 do
-        if pictures[i] == free then
+        if pictures[i] == 0 then
             pictures[i] = effect
             return
         end
@@ -100,7 +93,7 @@ local function fireproof(unit: C.Creature): boolean
 end
 
 return table.freeze({
-    path = path, track = track, column = column, choice = choice,
+    path = path, track = track, choice = choice,
     options = options, enabled = enabled, oneOf = oneOf, amount = amount, percent = percent,
     chance = chance, weighted = weighted, tell = tell, show = show,
     siegeUnit = siegeUnit, fireproof = fireproof,

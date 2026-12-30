@@ -8,9 +8,9 @@ local W = require("../api/world")
 local A = require("./career_basics")
 local Careers = require("./careers")
 local Records = require("./class_records")
-local skill, item, mastery, step = C.skill, C.item, C.mastery, C.step
+local skill, item, mastery = C.skill, C.item, C.mastery
 
-local rankName: {[C.Mastery]: string} = {[mastery.none] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
+local rankName: {[C.Mastery]: string} = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
 
 type Curve = {name: string, value: {C.Amount}, effect: string}
 local function curve(name: string, value: {C.Amount}, effect: string): Curve
@@ -50,7 +50,7 @@ local curves: {[C.Skill]: Curve} = {
 }
 
 local function rankValue(id: C.Skill, rank: C.Mastery): C.Amount
-    if rank <= mastery.none then return 0 end
+    if rank <= 0 then return 0 end
     return curves[id].value[math.min(mastery.grandmaster, rank)] or 0
 end
 
@@ -100,14 +100,13 @@ local undead: {[Careers.Raised]: C.Creature} = {
 }
 local rates: {[Careers.Raised]: number} = {80, 55, 30, 25, 15}
 local function canRaise(rank: C.Mastery, index: Careers.Raised): boolean
-    return index >= Careers.raised.zombie and index <= #undead and rank >= math.min(mastery.grandmaster, index + 2)
+    return index >= 1 and index <= #undead and rank >= math.min(mastery.grandmaster, index + 2)
 end
 
 -- The choice of a hero. A rank that is lost takes it along.
 local function chosenUndead(hero: W.Hero): Careers.Raised
     local index = Careers.undead:get(hero)
-    return if A.enabled(A.choice.undeadChoices) and canRaise(hero:rank(skill.necromancy), index) then index
-        else Careers.raised.none
+    return if A.enabled(A.choice.undeadChoices) and canRaise(hero:rank(skill.necromancy), index) then index else 0
 end
 
 local function usualUndead(hero: W.Hero): C.Creature
@@ -119,23 +118,21 @@ end
 
 local function raised(e: E.HeroNumber, r: E.HeroNumberResult)
     local index = chosenUndead(assert(e.hero))
-    if index > Careers.raised.none then r.value = undead[index] end
+    if index > 0 then r.value = undead[index] end
 end
 
 -- The sum of skill and equipment is halved, and stronger undead are fewer.
 local function raising(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
     local index = chosenUndead(hero)
-    if index > Careers.raised.none and undead[index] ~= usualUndead(hero) then
-        r.value = r.value * rates[index] // 100
-    end
+    if index > 0 and undead[index] ~= usualUndead(hero) then r.value = r.value * rates[index] // 100 end
     r.value //= 2
 end
 
 -- A click on Necromancy chooses the creature that a person's hero raises.
 local function chooseUndead(e: E.Clicked, r: E.ClickedResult)
     local hero = e.hero
-    if not hero or not hero.owner or not hero.owner.present or e.slot ~= skill.necromancy or W.ui.held >= item.first
+    if not hero or not hero.owner or not hero.owner.present or e.slot ~= skill.necromancy or W.ui.held >= 0
         or (e.ctrl and G.provider("raising_preference") ~= nil) or not A.enabled(A.choice.undeadChoices) then return end
     r.handled = true
     local text, rank = T.advanced_classes.training, hero:rank(skill.necromancy)
@@ -150,14 +147,14 @@ local function chooseUndead(e: E.Clicked, r: E.ClickedResult)
     table.insert(rows, "Cancel")
     local row = W.ui:radio(text.chooseUndead(), rows, current + 1)
     if not row or row == #rows then return end
-    Careers.undead:set(hero, if canRaise(rank, row - 1) then row - 1 else Careers.raised.none)
+    Careers.undead:set(hero, if canRaise(rank, row - 1) then row - 1 else 0)
     W.ui:refresh()
 end
 
 -- Percent a specialty adds to its skill per hero level.
 local specialtyRate = 3
-local manaPercent: {[C.Mastery]: number} = {[mastery.none] = 0, 5, 6, 7, 8, 10}
-local manaSupply: {[Records.Grade]: number} = {[Records.grade.none] = 0, 2, 5, 20}
+local manaPercent: {[C.Mastery]: number} = {[0] = 0, 5, 6, 7, 8, 10}
+local manaSupply: {[Records.Grade]: number} = {[0] = 0, 2, 5, 20}
 
 local function levelBonus(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
@@ -177,8 +174,8 @@ end
 -- first day with the movement of the original game.
 local function installRates()
     local rules = W.game.rules
-    for id = skill.first, skill.last do
-        for rank = mastery.basic, mastery.grandmaster do rules:skillPower(id, rank, 100 * rankValue(id, rank)) end
+    for id = 0, skill.last do
+        for rank = 1, 5 do rules:skillPower(id, rank, 100 * rankValue(id, rank)) end
     end
     rules.skillSpecialty = specialtyRate
     rules.grailNecromancy = 40 -- Halved with the rest.
@@ -196,14 +193,12 @@ local function loadedRates(_: E.Ready, _r: E.ReadyResult) installRates() end
 
 -- High Pathfinding makes up for slow troops, and a cart that the hero has
 -- improved carries supplies.
-local cart, grade = Records.upgrade.supplyCart, Records.grade
+local cart = Records.upgrade.supplyCart
 local function march(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
     local rank = hero:rank(skill.pathfinding)
     r.value = math.max(r.value, if rank == mastery.grandmaster then 1900 elseif rank == mastery.master then 1700 else 0)
-    if hero:machines(C.creature.ammoCart) > 0 then
-        r.value += 100 * math.clamp(Careers.machine[cart]:get(hero), grade.none, grade.ultimate)
-    end
+    if hero:machines(C.creature.ammoCart) > 0 then r.value += 100 * math.clamp(Careers.machine[cart]:get(hero), 0, 3) end
 end
 
 -- Master and Grandmaster shoot farther and unite more factions.
@@ -220,7 +215,7 @@ end
 
 local function teaching(e: E.HeroNumber, r: E.HeroNumberResult)
     local rank = assert(e.hero):rank(skill.magicScholar)
-    r.value = if rank == mastery.grandmaster then 5 elseif rank > mastery.none then math.min(4, rank + 1) else 0
+    r.value = if rank == mastery.grandmaster then 5 elseif rank > 0 then math.min(4, rank + 1) else 0
 end
 
 local function specialist(hero: W.Hero, id: C.Skill): boolean
@@ -253,7 +248,7 @@ end
 -- Ordinary regeneration happens before the guild refill. A mystic counts
 -- on nothing else, not even a Wizard's Well.
 local function ordinaryMana(hero: W.Hero): number
-    local mana = if hero:skill(skill.mysticism) == mastery.none or specialist(hero, skill.mysticism) then 1 else 0
+    local mana = if hero:skill(skill.mysticism) == 0 or specialist(hero, skill.mysticism) then 1 else 0
     if hero:wears(item.charmOfMana) then mana += 1 end
     if hero:wears(item.talismanOfMana) then mana += 2 end
     if hero:wears(item.mysticOrbOfMana) then mana += 3 end
@@ -264,14 +259,14 @@ end
 -- training even without an ammo cart.
 local function extraMana(hero: W.Hero): number
     local rank, limit = hero:rank(skill.mysticism), hero.maxMana
-    local training = math.clamp(Careers.machine[cart]:get(hero), grade.none, grade.ultimate)
+    local training = math.clamp(Careers.machine[cart]:get(hero), 0, 3)
     local mana = 1 + rankValue(skill.mysticism, rank) + A.percent(limit, manaPercent[rank]) + (manaSupply[training] or 0)
     if hero:equipped(item.charmOfMana) > 0 then mana += 3 end
     if hero:equipped(item.talismanOfMana) > 0 then mana += 4 end
     if hero:equipped(item.mysticOrbOfMana) > 0 then mana += 5 end
     if hero:equipped(item.wizardsWell) > 0 then mana += 200 + limit // 5 end
     if specialist(hero, skill.mysticism) then mana += hero.level // 2 end
-    if rank > mastery.none then mana += 1 end
+    if rank > 0 then mana += 1 end
     return mana
 end
 
@@ -315,7 +310,7 @@ local function terrain(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = e.hero
     if not hero or e.amount < mastery.expert or hero:skill(skill.pathfinding) < mastery.expert
         or hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= skill.pathfinding then return end
-    if A.oneOf(e.id, {step.snow, step.swamp, step.rough, step.lava}) then
+    if A.oneOf(e.id, {C.step.snow, C.step.swamp, C.step.rough, C.step.lava}) then
         r.value = math.max(1, 95 - hero.level // 2)
     end
 end

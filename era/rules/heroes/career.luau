@@ -8,7 +8,6 @@ local Id = require("../api/ids")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
-local Basics = require("./career_basics")
 local weights = require("./weights")
 local text, mastery = T.careers, C.mastery
 
@@ -29,19 +28,20 @@ local paths: {[Career]: Path} = {
     {axes = {axis.mage, axis.adventurer}, name = text.druid},
 }
 local master, grandmaster = 35, 58
+local affinity = 4 -- the column of the weights that tells the track of a skill as a bit
 
 local chosen = State.hero("career.choice") :: State.Saved<W.Hero, Career>
 
 -- What the learned skills say for each axis. A Badge of Courage adds a point.
 local function scores(hero: W.Hero): {[Axis]: number}
-    local badge: C.Amount = if hero:equipped(C.item.badgeOfCourage) > 0 then 1 else 0
+    local badge = if hero:equipped(C.item.badgeOfCourage) > 0 then 1 else 0
     local totals = {badge, badge, badge}
     for i, name in ipairs(Id.skills) do
         local rank, row = hero:skill(i - 1), weights[name]
-        if rank <= mastery.none then continue end
-        for axis = axis.warrior, axis.adventurer do
+        if rank <= 0 then continue end
+        for axis = 1, 3 do
             totals[axis] += row[axis]
-            if rank >= mastery.expert and row[Basics.column.path] == 2 ^ (axis - 1) then totals[axis] += 2 end
+            if rank >= mastery.expert and row[affinity] == 2 ^ (axis - 1) then totals[axis] += 2 end
         end
     end
     return totals
@@ -53,7 +53,7 @@ local function open(hero: W.Hero): {Career}
     local now = chosen:get(hero)
     for row, path in ipairs(paths) do
         local fits = row ~= now
-        for _, axis in ipairs(if now > career.none then paths[now].axes else {}) do
+        for _, axis in ipairs(if now > 0 then paths[now].axes else {}) do
             fits = fits and table.find(path.axes, axis) ~= nil
         end
         for _, axis in ipairs(path.axes) do fits = fits and score[axis] >= master end
@@ -67,8 +67,8 @@ local function rank(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = e.hero
     if not hero or hero.guest or not hero.owner then return end
     local now = chosen:get(hero)
-    if now == career.none then return end
-    local score, active: C.Amount, best: C.Amount = scores(hero), 0, 0
+    if now == 0 then return end
+    local score, active, best = scores(hero), 0, 0
     for _, axis in ipairs(paths[now].axes) do
         if score[axis] >= master then
             best = math.max(best, score[axis])
@@ -90,7 +90,7 @@ local function choose(e: E.ServiceChosen, _: E.ServiceChosenResult)
     local rows, names, now = open(hero), {} :: {string}, chosen:get(hero)
     if #rows == 0 then return end
     for _, row in ipairs(rows) do table.insert(names, paths[row].name()) end
-    local title = if now > career.none then text.advance({hero = hero.name, career = paths[now].name()})
+    local title = if now > 0 then text.advance({hero = hero.name, career = paths[now].name()})
         else text.choose({hero = hero.name})
     local pick = W.ui:pick(title, names)
     if pick then chosen:set(hero, rows[pick]) end

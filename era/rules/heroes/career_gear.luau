@@ -99,9 +99,7 @@ local collections: {Collection} = {
     sets.Titan, sets.Angels, sets.Magi,
 }
 
-local regalia: {[A.Track]: {C.Item}} = {
-    [A.track.warrior] = sets.Soldier.items, sets.Magus.items, sets.Traveler.items
-}
+local regalia: {[A.Track]: {C.Item}} = {[0] = sets.Soldier.items, sets.Magus.items, sets.Traveler.items}
 local personal: {[C.Item]: {number}} = {
     [I.surcoatOfCounterpoise] = {0, 2, 0, 0},
     [I.titansThunder] = {3, 3, 2, 2},
@@ -162,7 +160,7 @@ end
 local insights = State.hero("advanced_classes.insights")
 
 local function overhear(e: E.BattleEnded, _: E.BattleEndedResult)
-    local hero = if e.winner >= C.side.attacker then e.battle:hero(e.winner) else nil
+    local hero = if e.winner >= 0 then e.battle:hero(e.winner) else nil
     if not hero or hero.guest or not hero.book or not visionary(hero) then return end
     local count = 0
     for _, id in ipairs(e.battle:overheard(e.winner)) do
@@ -272,7 +270,7 @@ local function equipped(e: E.Equipped, _: E.EquippedResult)
     table.insert(items, e.artifact)
     local plus = contribution(items)
     local sign = if e.on then 1 else -1
-    for i = 1, C.primary.count do
+    for i = 1, 4 do
         local change = sign * (plus.stats[i] - base.stats[i])
         if change ~= 0 then hero:adjust(i - 1, change) end
     end
@@ -300,7 +298,7 @@ end
 
 local function skillText(id: C.Skill, rank: C.Mastery): string
     local name = Skills.lessonName(id)
-    if rank <= C.mastery.none then return name end
+    if rank <= 0 then return name end
     local heading = "{" .. Skills.rankName[math.min(C.mastery.grandmaster, rank)] .. " " .. name .. "}\n"
     if Skills.warfareSkill(id) and G.enabled("warfare") then
         for _, machine in ipairs(Skills.machineSkills) do
@@ -349,11 +347,11 @@ end
 
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local game = World.game
-    for id = C.skill.first, C.skill.last do
+    for id = 0, C.skill.last do
         local skill = game:skill(id)
         if not skill then continue end
-        skill.name = skillText(id, C.mastery.none)
-        for rank = C.mastery.basic, C.mastery.grandmaster do skill:setText(rank, skillText(id, rank)) end
+        skill.name = skillText(id, 0)
+        for rank = 1, 5 do skill:setText(rank, skillText(id, rank)) end
     end
     for id = I.spellbook, I.blankHorn do
         local row = game:artifact(id)
