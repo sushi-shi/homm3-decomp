@@ -355,9 +355,9 @@ naming it.
   starts it at once, **X** cancels. Loading a game ends the offer until
   the next new random map. The window has HD's own buttons, golden plates
   with captions in a Windows font (`GldBtn.bmp`, `ncs75.otf` and
-  `icons.otf` in `Common`); no key presses them. Without the plate's
-  picture the game's text buttons stand there, with R for Restart and Esc
-  for X; without the fonts the captions are in Times New Roman.
+  `icons.otf` in `Common`); R, G and Esc press them. Without the plate's
+  picture the game's text buttons stand there; without the fonts the
+  captions are in Times New Roman.
 
 ### Leaving a network game's set-up
 

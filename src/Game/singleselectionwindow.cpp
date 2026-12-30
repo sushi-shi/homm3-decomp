@@ -7833,12 +7833,13 @@ bool RandomMapRestartOffered()
 }
 
 // The choice of a random map's restart: two buttons and a close button in
-// one row, HD's own plates, which no key presses.
+// one row, HD's own plates.
 //
 //     +-------------------------------------------------+
 //     |   [     RESTART     ] [   GENERATE NEW   ] [ X ]  |
 //     +-------------------------------------------------+
 //         37                  245                453
+//   key   R                   G                  Esc
 //
 // Without HD's picture of the plate the game's text buttons stand there.
 class TRandomMapRestartDialog : public TDialogBox {
@@ -7863,11 +7864,11 @@ public:
         if (THDButton::HasPlate()) {
             const i32 captionHeight = THDButton::CaptionHeight();
             Add(new THDButton(37, 37, 200, 32, RESTART_ID, restart, THDButton::TEXT_FACE,
-                              captionHeight));
+                              captionHeight, KEYCODE_R));
             Add(new THDButton(245, 37, 200, 32, GENERATE_ID, generate, THDButton::TEXT_FACE,
-                              captionHeight));
+                              captionHeight, KEYCODE_G));
             Add(new THDButton(453, 37, 48, 32, CLOSE_ID, "1", THDButton::SYMBOL_FACE,
-                              THDButton::SYMBOL_HEIGHT));
+                              THDButton::SYMBOL_HEIGHT, KEYCODE_ESCAPE));
             return;
         }
         const i32 buttonY = (height - 20) / 2;
@@ -7875,7 +7876,7 @@ public:
             restart, "smalfont.fnt", 0, 1, true, KEYCODE_R,
             widget::BUTTON, font::WHITE));
         Add(new textButton(width / 2 + 20, buttonY, 200, 20, GENERATE_ID, "gspbutt.def",
-            generate, "smalfont.fnt", 0, 1, true, 0,
+            generate, "smalfont.fnt", 0, 1, true, KEYCODE_G,
             widget::BUTTON, font::WHITE));
         Add(new textButton(width - 60, 18, 40, 20, CLOSE_ID, "GSPBUT2.DEF", "X",
             "smalfont.fnt", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON, font::WHITE));

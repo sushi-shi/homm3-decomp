@@ -247,8 +247,8 @@ void CopyPlane(TWritingPlane& plane, Bitmap16Bit& bitmap)
 }
 
 THDButton::THDButton(i32 x, i32 y, i32 width, i32 height, i32 id, const char* caption,
-                     EFace face, i32 captionHeight)
-    : button(x, y, width, height, id, "default.def", 0, 0, true, 0, widget::BUTTON),
+                     EFace face, i32 captionHeight, i32 hotkey)
+    : button(x, y, width, height, id, "default.def", 0, 0, true, hotkey, widget::BUTTON),
       m_up(width, height), m_down(width, height)
 {
     m_up.FillRect(0, 0, width, height, 0);

@@ -31,9 +31,9 @@ public:
     };
 
     // The plate is cut out of its picture, so it is no larger than 422 x 48.
-    // The button ends its dialog with its id and has no key.
+    // The button ends its dialog with its id.
     THDButton(i32 x, i32 y, i32 width, i32 height, i32 id, const char* caption,
-              EFace face, i32 captionHeight);
+              EFace face, i32 captionHeight, i32 hotkey);
     virtual ~THDButton();
 
     virtual void Draw() const;
