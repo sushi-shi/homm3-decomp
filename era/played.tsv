@@ -149,3 +149,42 @@ mana_seal	heroes	works	Expert Mysticism sealed 120 of 300 spell points of the en
 disarm	heroes	works	90 Halberdiers came as Pikemen against Expert Resistance, with the line in the log.	
 specialization	heroes	works	A Resurrection specialist cast a free Slow twice in one battle. The descriptions name the gifts.	
 balanced_army	heroes	not reached	It works on random maps only, and none was generated.	
+||||||| parent of bafec5a71c (Record what creatures, war machines and ranks did in the play test)
+stunning_boars	battle	works	60 Boars (1,500 health) struck Ogres with less health left: "Ancient Behemoths   Stunned" in the log, the target neither answered nor moved that round.	
+club_of_havoc	battle	works	With the Club, Dragon Flies and Boars stunned a Behemoth 3 times in some 40 blows ("Behemoth   Stunned"); the stunned stack lost its turn and its answer.	
+dwarven_guard	battle	works	Battle Dwarves struck by Halberdiers went from Defense 11 to 13 for the rest of the battle, "Battle Dwarves   Defense +2".	
+flesheaters	battle	works	Zombies with 13 health missing killed the last Halberdiers and showed "Zombies   Recovered 13 HP"; nothing after killing Wraiths.	
+vampire_cowl	battle	works	159 damage to the living healed 1 point, 252 damage 2 points ("Zombies   Recovered 2 HP"); 230 damage to Wraiths healed nothing.	
+berserker_flies	battle	works	"Behemoths   Berserk", and they struck their own Ancient Behemoths next turn; the flies came back to their hex and got no answer.	
+critical_sorcery	battle	works	Expert Sorcery, 345 damage of a Lightning Bolt: 3 of 13 bolts did half more, 232 instead of 146 after Resistance and the Surcoat.	
+magic_resistance	battle	works	Expert Resistance took 15% of the 345 of a Lightning Bolt, 293 before the Surcoat halved it.	
+elemental_ward	battle	works	With the Surcoat of Counterpoise the 293 became 146, the critical 465 became 232.	
+spectral_guard	battle	works	Wights have 12 health, Wraiths 15; 8 of 27 blows at them did 0 damage.	
+marksman_armor	battle	works	A Ballista shot of 3 at Lava Sharpshooters did 2, one of 4 did 3; Arctic Sharpshooters as well.	
+opening_artillery	battle	works	Attack 8 and Expert Artillery: before round 1 the Ballista did 123 damage to Halberdiers, 12 died. With Attack 0 no soldier would fall and it does not shoot.	
+demonic_rage	battle	works	Horned Demons went from 13/13 to 16/12 after one blow and to 19/11 after the next.	
+cutthroats	battle	works	50 Rogues killed 3 Ogre Magi, "Rogues   Follow-up strike", and struck once more for 165 damage.	
+maneuver	battle	works	Sharpshooters moved one hex, "Sharpshooters   Extra shot", 217 damage, 32 shots became 31.	
+momentum	battle	works	Cavaliers who had moved 6 hexes did 362 damage instead of 324, 12% more.	
+brood	battle	works	3 Scorpicores were joined by 2 more at the start of rounds 1, 2 and 3, none in round 4; the helpers were gone after the battle.	
+death_stare	battle	works	Shift over Pikemen: "Death Stare on Pikemen   180 damage, 18 killed.", the click killed 18; a target too far away shows no such line.	
+devils_sacrifice	battle	works	3 of 4 Arch Devils ate 50 Pikemen: "Sacrifice Pikemen to restore 400 HP to Arch Devils.", 4 Arch Devils unhurt afterwards, no second use.	
+elemental_suppression	battle	works	Three points of Eagle Eye against none: the Lightning Bolts of a hero with Expert Air Magic were cast at rank 0 instead of 3.	
+interceptors	battle	works	60 War Zealots took 6 of 7 bolts aimed at the Pikemen beside them.	
+creature_relationships	battle	works	"Grindan could not keep the peace between the Angels and Devils", then "Archers trained as Marksmen" beside 400 Wood Elves.	
+enhanced_monsters	battle	works	50 blows of each kind: Wights paralyzed 5, Wraiths 10, Manticores 12, Green Dragons poisoned 10, Gold Dragons petrified 9, Wyverns poisoned 8, Mummies cursed every living attacker, Boars went into Frenzy 9 of 30 times; fire hurt Mummies and any bolt Ghosts twice as much; Hydras healed 20 and 30; Trolls got one back; 520 Ghosts became 495, then 479.	
+masters_of_life	battle	works	On day 2 the 50 Peasants of an Elementalist had become Sprites, on day 1 not.	
+metamorphs	battle	works	10 Metamorphs became 50 Dragon Flies, one alone became 6 Harpies; the last 17 flies came home as 3 Metamorphs.	
+conflux_growth	battle	works	The table says growth 15 for Pixies and Sprites, 5 for Air, Water and Earth Elementals.	
+inferno_muster	battle	works	Growth 20 for Imps, 6 for Hell Hounds; Efreet Sultans 100 health, 15 Defense, 1,150 gold; Pit Lords 675, Arch Devils 3,900 gold.	
+lucky_troops	battle	works	Expert Luck, three stacks: War Zealots and Pikemen began round 1 with +2/+2 and Fortune, the Crusaders without.	
+field_repairs	battle	fixed	The offer ended in a script error. Now: "Christian can repair the Ammo Cart for 150 gold and 40 movement points", then the tent, 300 gold and 80 movement points gone, one of each back.	c3ef0513ea
+buy_all	battle	works	A click on the fort: "Recruit defenders for 9200 gold?" with 5 Rocs, 8 Ogres, 10 Orcs, 15 Wolf Riders, 20 Goblins; all stood in the garrison, 20,000 gold became 10,800.	
+machine_upgrades	battle	works	The smithy raised the cart of a level 7 hero to levels 2, 3 and 4 for 375, 562 and 750 gold and then stopped; it had 130 health in battle. A Ballista left behind on the hero screen did not come to the fight.	
+field_artillery	battle	works	Three Catapults (Expert Ballistics) in the open: shots of 23 to 64 damage, each followed by a Fireball of 94; a tent brought 2 Orcs back.	
+machine_stock	battle	works	The smithy sold 2 carts at 750 gold on day 1; 3 Ballistas, 5 carts and 3 tents fought as stacks, lost ones were gone afterwards, 5 carts gave 5 mana a round.	
+warfare	battle	works	Expert Artillery brought Expert Ballistics and First Aid in one place; the right button explains, the left changed the icon to First Aid.	
+battle_extender	battle	works	Pikemen 7 Defense, 16 health, speed 3; Champions 21 Defense, 110 health and 2 ore; Crossbowmen 9 shots.	
+piercing_shot	battle	works	Marksmen did 74 damage to 30 Pikemen and 37 to the stack behind them.	
+banner_orders	battle	works	Ctrl and a click on the crest listed twelve orders; +2 Attack and the doubled rank bonus made Pikemen of rank 5 fight with 8 Attack; Ctrl and a right click put one banner back into the pack.	
+stack_experience	battle	works	Pikemen of rank 5 had 8/7, 2-4 damage, 13 health and speed 5; a battle of 1,200 experience gave every stack 1,200; 40 of rank 5 joined 40 recruits to 80 with 3,250; the window opened by button and right click, in battle too; a dismissed stack left its 2 banners; all of it was the same after saving and loading.	
