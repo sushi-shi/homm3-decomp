@@ -2738,6 +2738,10 @@ i32 army::Damage(i32 damage)
     const bool wounds = damage > 0;
     const bool firstWound = !bSomeUnitsDamaged;
     const i32 lostBefore = residualDamage;
+    // A blow at the limit of 32 bits would turn negative with the wound of the
+    // first creature and add creatures to the stack.
+    if (Era::plugins() && damage > INT_MAX - residualDamage)
+        damage = INT_MAX - residualDamage;
     damage += residualDamage;
     i32 killed = damage / sMonInfo.hitPoints;
     // Retail bug: The remainder stays after the last creature dies, so
