@@ -5726,10 +5726,13 @@ void advManager::DrawRadarViewFrame(type_point origin, i32 radar_x,
     const i32 maxFrame = 2 * radarSize;
     const i32 tile = gbInViewWorld ? static_cast<i32>(giViewWorldScaleFloat)
                                    : ADV_TILE_SIZE;
+    // The view in cells, partly visible ones included.
+    const float viewColumns = static_cast<float>(gScreen.width - 192) / tile;
+    const float viewRows = static_cast<float>(gScreen.height - 40) / tile;
     i32 frameW = static_cast<i32>(
-        (gScreen.width - 192) / tile * double(radarSize) / MAP_WIDTH + 0.5);
+        viewColumns * double(radarSize) / MAP_WIDTH + 0.5);
     i32 frameH = static_cast<i32>(
-        (gScreen.height - 40) / tile * double(radarSize) / MAP_HEIGHT + 0.5);
+        viewRows * double(radarSize) / MAP_HEIGHT + 0.5);
     if (frameW >= maxFrame && frameH >= maxFrame)
         return;
     frameW = min(frameW, maxFrame);
