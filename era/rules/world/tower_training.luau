@@ -32,11 +32,9 @@ local function monday(_: E.DayStarted, _: E.DayStartedResult)
     for _, town in ipairs(game.towns) do train(town) end
 end
 
--- The attacker stands in the gate, also when two computers fight.
+-- Once for the fight, whoever wins it, with a leader of the garrison or not.
 local function siege(e: E.HeroFought, _: E.HeroFoughtResult)
-    if e.side ~= 0 then return end
-    local gate = game:object(e.hero.x, e.hero.y, e.hero.z)
-    local town = if gate then gate.town else nil
+    local town = if e.side == 0 and e.object then e.object.town else nil
     if town then train(town) end
 end
 
