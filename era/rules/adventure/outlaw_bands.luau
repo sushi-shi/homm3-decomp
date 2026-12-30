@@ -188,9 +188,10 @@ local function muster(day: number): {Band}?
     local budget = day * 1300
     local bands: {Band}, complete = {}, true
     for slot = 1, 4 do
-        local group = G.roll(0, 9)
+        -- Eight factions, and two rows of others.
+        local group: C.Amount = G.roll(0, 9)
         local place = G.roll(0, 9)
-        local id = if group < 8 then Combat.native(group, place) else extraTroops[group - 7][place + 1]
+        local id = if group < C.faction.conflux then Combat.native(group, place) else extraTroops[group - 7][place + 1]
         local creature = W.game:creature(id)
         if creature and creature.fightValue <= 0 then
             id = U.rogue

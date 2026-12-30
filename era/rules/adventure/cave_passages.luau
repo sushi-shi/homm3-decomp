@@ -35,8 +35,8 @@ local monsters = {
     {unit = creature.familiar, count = 175, gold = 4000, goods = journal.ware.toys},
     {unit = creature.crusader, count = 7, gold = 5000, goods = journal.ware.tulipBulbs},
 }
--- The guards of a chamber fight, and so do the rogues in their hideout.
-local function chamber(room: Behind): boolean
+-- Monsters hold the rooms up to the mirrors.
+local function isChamber(room: Behind): boolean
     return room >= behind.archers and room <= behind.mirrors
 end
 -- The fields of the chambers follow that of the camp.
@@ -125,7 +125,7 @@ end
 local function guarded(cave: W.Object): boolean
     for _, passage in ipairs(passages) do
         local room = passage:get(cave)
-        if chamber(room) or room == behind.hideout then return true end
+        if isChamber(room) or room == behind.hideout then return true end
     end
     return false
 end
@@ -270,7 +270,7 @@ local function visit(hero: W.Hero, cave: W.Object, owner: W.Player): boolean
     if not row then return true end
     local at = ways[row]
     local room, kind = passages[at + 1]:get(cave), bit32.extract(kinds:get(cave), at * 4, 2)
-    if chamber(room) then encounter(hero, cave, owner, at, room, kind % 2 == 1)
+    if isChamber(room) then encounter(hero, cave, owner, at, room, kind % 2 == 1)
     elseif room == behind.hideout then
         if rogues.hideout(hero, cave, owner, at, kind) then passages[at + 1]:set(cave, behind.nothing) end
     elseif room == behind.hermit then lesson(hero, cave, at, kind + 1, bit32.extract(kinds:get(cave), at * 4 + 2, 2))

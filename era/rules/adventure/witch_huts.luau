@@ -13,7 +13,8 @@ local gold, picture = C.resource.gold, C.picture
 local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: C.Skill): boolean
     local ui, rank, name = W.ui, hero:skill(skill), G.name("skill", skill)
     local pictures = {picture.secondarySkill,
-        N.skillPicture(skill, math.clamp(if rank == C.mastery.basic then C.mastery.advanced else rank, 1, 3))}
+        N.skillPicture(skill, math.clamp(if rank == C.mastery.basic then C.mastery.advanced else rank,
+            C.mastery.basic, C.mastery.expert))}
     if rank == 0 then
         if hero.freeSkills < 1 then
             if human then ui:message(words.full({skill = name}), pictures) end

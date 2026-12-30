@@ -9,7 +9,7 @@ local unit = C.creature
 -- The creatures of the game itself, neutral ones included. The war machines
 -- and all that WoG added have the numbers behind them.
 local function original(id: C.Creature): boolean
-    return id >= 0 and id < unit.catapult
+    return id >= unit.first and id < unit.catapult
 end
 
 -- Four numbers between the elementals that no creature uses.

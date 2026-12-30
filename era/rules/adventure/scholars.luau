@@ -26,7 +26,7 @@ end
 
 local function icon(topic: Subject, rank: C.Mastery): {number}
     if topic.kind == "talent" then return {N.statPicture(topic.id), 1} end
-    if topic.kind == "skill" then return {picture.secondarySkill, N.skillPicture(topic.id, math.clamp(rank, 1, 3))} end
+    if topic.kind == "skill" then return {picture.secondarySkill, N.skillPicture(topic.id, math.clamp(rank, C.mastery.basic, C.mastery.expert))} end
     return {picture.spell, topic.id}
 end
 

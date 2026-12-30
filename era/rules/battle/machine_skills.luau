@@ -23,7 +23,7 @@ local function choose(e: E.Clicked, r: E.ClickedResult)
     local pictures: {number} = {}
     for _, id in ipairs(proficiencies) do
         table.insert(pictures, C.picture.secondarySkill)
-        table.insert(pictures, N.skillPicture(id, math.clamp(hero:skill(id), 1, 3)))
+        table.insert(pictures, N.skillPicture(id, math.clamp(hero:skill(id), C.mastery.basic, C.mastery.expert)))
     end
     if e.right then
         ui:popup(T.warfare.explanation(), pictures)

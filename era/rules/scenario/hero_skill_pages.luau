@@ -30,7 +30,7 @@ local function turnPage(e: E.Clicked, r: E.ClickedResult)
 end
 
 local function picture(hero: W.Hero, id: C.Skill): number
-    return N.skillPicture(id, math.clamp(hero:skill(id), 1, 3))
+    return N.skillPicture(id, math.clamp(hero:skill(id), C.mastery.basic, C.mastery.expert))
 end
 
 -- The experience icon of the hero screen lists the skills that do not fit
