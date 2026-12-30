@@ -167,7 +167,7 @@ local spells: {[C.Spell]: Entry} = {
 local renew: {C.Spell} = table.freeze({
     S.airShield, S.protectionFromAir, S.precision, S.tailWind, S.counterstroke, S.fireShield, S.protectionFromFire,
     S.bloodLust, S.slayer, S.curse, S.misfortune, S.protectionFromWater, S.bless, S.prayer, S.mirth, S.weakness,
-    S.shield, S.protectionFromEarth, S.toughSkin, S.sorrow, S.muckAndMire,
+    S.shield, S.protectionFromEarth, S.toughSkin, S.sorrow, S.muckAndMire
 })
 local greater: {C.Creature} = table.freeze({C.creature.energyElemental, C.creature.magmaElemental,
     C.creature.iceElemental, C.creature.stormElemental})

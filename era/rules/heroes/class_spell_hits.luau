@@ -14,7 +14,8 @@ local Reaction = require("./class_reaction")
 local Records = require("./class_records")
 local words, battleText = T.advanced_classes.magic, T.advanced_classes.battle
 local spell, skill, trait, kept, percent = C.spell, C.skill, C.trait, Field.kept, A.percent
-local weeks, ui = C.magicWeek, W.ui
+local ui = W.ui
+local weeks = C.magicWeek
 type Head = Field.Head
 
 -- By the rank of the officer, then by spell from Magic Arrow (15) to Armageddon (26).
@@ -23,7 +24,7 @@ local factors = {75, 90, 100, 140, 75, 70, 50, 70, 75, 60, 60, 100}
 local surcharge = {1, 2, 3, 15, 12, 5, 5, 7, 7, 9, 9, 15}
 local golemRates: {[C.Creature]: number} = {
     [C.creature.stoneGolem] = 60, [C.creature.ironGolem] = 40, [C.creature.goldGolem] = 20,
-    [C.creature.diamondGolem] = 5,
+    [C.creature.diamondGolem] = 5
 }
 
 local function commanderDamage(h: Records.Adventurer, o: Records.Officer, mana: number, multiplier: number,

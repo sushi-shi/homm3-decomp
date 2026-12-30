@@ -4,8 +4,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
-local text, kind = T.advanced_classes.calendar, C.magicWeek
-local picture, spell = C.picture, C.spell
+local text = T.advanced_classes.calendar
+local kind, picture, spell = C.magicWeek, C.picture, C.spell
 
 -- The pictures of the schools of magic, each a secondary skill at expert rank.
 export type SchoolPicture = number

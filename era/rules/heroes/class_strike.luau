@@ -43,7 +43,7 @@ local function tryLuck(battle: W.Battle, stack: W.Stack): number
     if luck == 0 then return 0 end
     stack.luck = 0
     if roll >= odds.chance then return 0 end
-    return if luck > 0 then math.min(1000, odds.power) else Field.badLuck
+    return if luck > 0 then math.min(1000, odds.power) else Field.fortune.bad
 end
 
 local function draw(battle: W.Battle, stack: W.Stack, target: W.Stack, ranged: boolean)
@@ -151,10 +151,10 @@ local weakness = table.freeze({
 -- Lower some of a stack's numbers. How much each has lost.
 local function weaken(target: W.Stack, kind: Weakness, cut: number, slow: number, floor: number): (number, number, number)
     local attack = if A.oneOf(kind, {
-        weakness.attackOnly, weakness.attackAndDefense, weakness.attackAndSpeed, weakness.all,
+        weakness.attackOnly, weakness.attackAndDefense, weakness.attackAndSpeed, weakness.all
     }) then math.clamp(target.attack - 1, 0, cut) else 0
     local defense = if A.oneOf(kind, {
-        weakness.defenseOnly, weakness.attackAndDefense, weakness.defenseAndSpeed, weakness.all,
+        weakness.defenseOnly, weakness.attackAndDefense, weakness.defenseAndSpeed, weakness.all
     }) then math.clamp(target.defense - 1, 0, cut) else 0
     local speed = if kind == weakness.speedOnly or kind >= weakness.attackAndSpeed
         then math.clamp(target.speed - floor, 0, slow) else 0

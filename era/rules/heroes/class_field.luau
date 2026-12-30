@@ -172,11 +172,11 @@ end
 local function stack(name: string): PerStack
     return State.stack("classes." .. name)
 end
--- Bad luck among the percentages of `mark.fortune`.
-local badLuck = -1
+-- What `mark.fortune` has beside percentages.
+local fortune = table.freeze({bad = -1})
 local mark = table.freeze({
     -- What the stack has drawn for the blows of the present order: its luck in
-    -- percent or `badLuck`, and how many blows it adds.
+    -- percent or `fortune.bad`, and how many blows it adds.
     fortune = stack("fortune"), strikes = stack("strikes"),
     -- The health that the present blow gives back, the damage that it dealt
     -- to a neighbor and what a Fire Shield makes of that.
@@ -224,7 +224,7 @@ end
 local fire = State.battle("classes.fire")
 
 return table.freeze({
-    treatment = treatment, report = report, theft = theft, overture = overture, badLuck = badLuck,
+    treatment = treatment, report = report, theft = theft, overture = overture, fortune = fortune,
     ledger = ledger, fire = fire, begin = begin, head = head, chief = chief, team = team, nurse = nurse, rank = rank, played = played, cue = cue,
     machine = machine, engine = engine, power = power, treated = treated, current = current, give = give, actor = actor, goal = goal, struck = struck,
     commander = commander, mark = mark,

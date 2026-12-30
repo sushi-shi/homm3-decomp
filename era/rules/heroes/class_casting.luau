@@ -23,7 +23,8 @@ local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
 local Records = require("./class_records")
 local spell, skill, kept, words = C.spell, C.skill, Field.kept, T.advanced_classes.magic
-local weeks, game, ui = C.magicWeek, W.game, W.ui
+local game, ui = W.game, W.ui
+local weeks = C.magicWeek
 type Team = Field.Team
 
 local fields, tally = Field.ledger()
@@ -86,7 +87,7 @@ local intervals: {[C.Spell]: number} = {
 -- For the weeks of repeatFire (37) to repeatAir (40).
 local extraSchools: {C.School} = {C.school.fire, C.school.water, C.school.earth, C.school.air}
 local openings: {[C.MagicWeek]: C.Spell} = {
-    [weeks.blessed] = spell.bless, [weeks.bloodlust] = spell.bloodLust, [weeks.stoneSkin] = spell.toughSkin,
+    [weeks.blessed] = spell.bless, [weeks.bloodlust] = spell.bloodLust, [weeks.stoneSkin] = spell.toughSkin
 }
 local function restart(_e: E.BattleSetup, _: E.BattleSetupResult)
     Field.begin(fields)
@@ -562,7 +563,7 @@ local carried = table.freeze({
     spell.shield, spell.airShield, spell.fireShield, spell.protectionFromAir, spell.protectionFromFire,
     spell.protectionFromWater, spell.protectionFromEarth, spell.antiMagic, spell.backlash, spell.bless,
     spell.bloodLust, spell.precision, spell.toughSkin, spell.prayer, spell.mirth, spell.fortune, spell.tailWind,
-    spell.slayer, spell.frenzy, spell.counterstroke,
+    spell.slayer, spell.frenzy, spell.counterstroke
 })
 local record: {State.Saved<W.Hero, C.Amount>} = {}
 for i = 0, 48 do record[i] = Careers.one("druid." .. tostring(i)) end

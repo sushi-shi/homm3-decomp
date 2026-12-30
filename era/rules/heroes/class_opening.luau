@@ -520,10 +520,10 @@ end
 type Post = typeof({0 :: C.Hex, 0 :: C.Hex, C.creature.ballista :: C.Creature})
 local posts: {[C.Side]: {Post}} = {
     [C.side.attacker] = {
-        {18, 18, C.creature.ammoCart}, {51, 52, C.creature.ballista}, {153, 154, C.creature.firstAidTent},
+        {18, 18, C.creature.ammoCart}, {51, 52, C.creature.ballista}, {153, 154, C.creature.firstAidTent}
     },
     [C.side.defender] = {
-        {32, 32, C.creature.ammoCart}, {67, 67, C.creature.ballista}, {169, 169, C.creature.firstAidTent},
+        {32, 32, C.creature.ammoCart}, {67, 67, C.creature.ballista}, {169, 169, C.creature.firstAidTent}
     },
 }
 local wards = {C.spell.shield, C.spell.airShield, C.spell.fireShield}

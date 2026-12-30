@@ -12,7 +12,8 @@ local A = require("./class_traits")
 local Gear = require("./career_gear")
 local Layout = require("./career_layouts")
 
-local ui, skill = W.ui, C.skill
+local ui = W.ui
+local skill = C.skill
 local okay = Layout.button.okay
 local picture, frame = State.game("advanced_classes.picture"), State.game("advanced_classes.frame")
 
@@ -61,13 +62,13 @@ local learned = {"{~Red}", "{~DodgerBlue}", "{~LimeGreen}"}
 local skills: {{C.Skill}} = {
     {
         skill.offense, skill.defense, skill.archery, skill.battleTactics, skill.leadership, skill.luck,
-        skill.battlefieldBallistics, skill.siegeBallistics, skill.magicResistance, skill.necromancy,
+        skill.battlefieldBallistics, skill.siegeBallistics, skill.magicResistance, skill.necromancy
     }, {
         skill.sorcery, skill.intelligence, skill.wisdom, skill.mysticism, skill.magicScholar, skill.schoolOfFireMagic,
-        skill.schoolOfAirMagic, skill.schoolOfWaterMagic, skill.schoolOfEarthMagic, skill.necromancy,
+        skill.schoolOfAirMagic, skill.schoolOfWaterMagic, skill.schoolOfEarthMagic, skill.necromancy
     }, {
         skill.firstAid, skill.pathfinding, skill.scouting, skill.logistics, skill.diplomacy, skill.eagleEye,
-        skill.learning, skill.estates, skill.navigation, skill.necromancy,
+        skill.learning, skill.estates, skill.navigation, skill.necromancy
     },
 }
 
@@ -129,7 +130,7 @@ local portraits: {[Look]: Portrait} = {
     {file = "GMAdv", icons = {81, 11, 49, 43}, lessons = {"Plunder", "Landlord", "Growth", "Unified attack"}},
 }
 local specialPortraits: {[C.Hero]: string} = {
-    [C.hero.roland] = "Roland.pcx", [C.hero.catherine] = "Catherin.pcx", [C.hero.sandro] = "Sandro.pcx",
+    [C.hero.roland] = "Roland.pcx", [C.hero.catherine] = "Catherin.pcx", [C.hero.sandro] = "Sandro.pcx"
 }
 
 -- The picture of the class and those of its lessons, which the right button explains.
@@ -154,7 +155,7 @@ local function paint(w: W.Window, hero: W.Hero, path: A.Path, level: C.Mastery)
     end
     for _, number in ipairs({
         portraitItem.portrait, portraitItem.firstLesson, portraitItem.secondLesson, portraitItem.thirdLesson,
-        portraitItem.fourthLesson,
+        portraitItem.fourthLesson
     }) do explain(w, number, A.careerBenefits(path)) end
 end
 

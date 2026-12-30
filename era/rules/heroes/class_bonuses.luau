@@ -105,8 +105,8 @@ local function magicReport(e: View): string
     local strength = Magic.strength(h, o, e.hero.mana, e.hero.maxMana, game.magicWeek, game.size, false)
     local result = text.magicReport({
         strength = strength,
-        damage = Magic.share(h, Magic.everySpell, e.power, 0)
-            + A.rankValue(C.skill.sorcery, h.career.skills[C.skill.sorcery]),
+        -- bare number: 0 asks for what every spell gets
+        damage = Magic.share(h, 0, e.power, 0) + A.rankValue(C.skill.sorcery, h.career.skills[C.skill.sorcery]),
         criticalChance = crit.chance, criticalDamage = crit.power, piercing = Magic.piercing(h),
     })
     if A.enabled(A.choice.spellTrainer) then
@@ -221,7 +221,7 @@ local function ability(o: Records.Officer)
     end
     local spell = game:spell(o.spell)
     Layout.popup("bonusinfo.txt", Layout.dialog.passives, firstText.passives, {
-        A.passives[o.faction], second, if spell then spell.name else "",
+        A.passives[o.faction], second, if spell then spell.name else ""
     })
 end
 
@@ -258,7 +258,7 @@ end
 local function listed(hero: W.Hero)
     local shown: {Control}, titles = {
         control.magic, control.battleRecord, control.skills, control.equipment, control.career, control.income,
-        control.commander,
+        control.commander
     }, subjects()
     while true do
         local texts, rows = fields(hero), {} :: {string}

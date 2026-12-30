@@ -9,9 +9,6 @@ local sets = A.sets
 local count = A.count
 local percent = A.percent
 
--- For `share`: what every spell gets, whatever it is.
-local everySpell = 0 -- bare number: it stands for no spell in particular
-
 local function point(condition: boolean): number
     return if condition then 1 else 0
 end
@@ -129,7 +126,7 @@ local function share(h: Records.Adventurer, id: C.Spell, p: Records.SpellPower, 
     if id == C.spell.magicBolt then rate += 25 * (point(w[C.item.skullHelmet]) + point(w[C.item.ribCage])) end
     if count(sets.Dragon, w) == 6 then rate += 20 end
     if A.oneOf(id, {
-        C.spell.spontaneousCombustion, C.spell.fireblast, C.spell.firestorm, C.spell.fireWall, C.spell.landMine,
+        C.spell.spontaneousCombustion, C.spell.fireblast, C.spell.firestorm, C.spell.fireWall, C.spell.landMine
     }) and count(sets.Devil, w) >= 4 then rate += 20 end
     if A.oneOf(id, {C.spell.meteorShower, C.spell.deathRipple, C.spell.decay}) and count(sets.Battle, w) >= 4 then
         rate += 20
@@ -142,7 +139,7 @@ local function share(h: Records.Adventurer, id: C.Spell, p: Records.SpellPower, 
     if w[C.item.ringOfTheMagi] then rate += 25 + p.rings // 3 end
     if grandmage(h) and p.mana >= percent(p.maximum, 95) then rate += 15 end
     rate += h.discoveries[Records.discovery.spellDamage]
-    if id == everySpell then return rate end
+    if id == 0 then return rate end -- bare number: 0 asks for what every spell gets
 
     local skill = schoolSkill(school(id))
     if h.specialty == skill then rate += 15 end
@@ -213,7 +210,7 @@ local function critical(h: Records.Adventurer, other: Records.Adventurer?, o: Re
     end
     return {
         chance = chance + h.discoveries[Records.discovery.spellCriticalChance],
-        power = power + h.discoveries[Records.discovery.spellCriticalDamage],
+        power = power + h.discoveries[Records.discovery.spellCriticalDamage]
     }
 end
 
@@ -241,7 +238,7 @@ local function physicalCritical(h: Records.Adventurer)
     if dragons >= 5 then power += 20 end
     return {
         chance = chance + h.discoveries[Records.discovery.physicalCriticalChance],
-        power = power + h.discoveries[Records.discovery.physicalCriticalDamage],
+        power = power + h.discoveries[Records.discovery.physicalCriticalDamage]
     }
 end
 
@@ -260,7 +257,7 @@ local function potential(h: Records.Adventurer)
     local mage = not adventure and h.profession % 2 == 1
     local chance = h.points[A.track.mage] + (if mage then 40 elseif adventure then 25 else 10)
     local quota = point(mage) + thresholds(s[C.skill.magicScholar], {
-        C.mastery.basic, C.mastery.expert, C.mastery.grandmaster,
+        C.mastery.basic, C.mastery.expert, C.mastery.grandmaster
     })
     if h.worn[C.item.ringOfConjuring] or h.worn[C.item.ringOfTheMagi] then chance += 15 end
     if h.worn[C.item.collarOfConjuring] or h.worn[C.item.ringOfTheMagi] then quota += 1 end
@@ -306,7 +303,6 @@ local function specialtyEffect(h: Records.Adventurer, id: C.Spell): number
 end
 
 return table.freeze({
-    everySpell = everySpell,
     skillAt = skillAt, thresholds = thresholds, officer = officer, bolt = bolt, grandmage = grandmage,
     fortune = fortune, volley = volley, ray = ray, ground = ground,
     school = school, schoolSkill = schoolSkill, orb = orb, bestSchool = bestSchool, share = share,

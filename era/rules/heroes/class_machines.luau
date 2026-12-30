@@ -17,7 +17,8 @@ local Notes = require("../battle/machine_notes")
 local Profiles = require("../battle/machine_profiles")
 local game, ui = W.game, W.ui
 
-local machine, upgrade = Field.machine, Records.upgrade
+local machine = Field.machine
+local upgrade = Records.upgrade
 
 -- What the tent can still give in this battle, and what it has given. The
 -- windows ask the hero. The leader of a band has no fields of its own.
@@ -57,7 +58,7 @@ local function output(h: Records.Adventurer, plan: Records.Engineering): {shots:
     end
     for _, id in ipairs({
         C.item.stillEyeOfTheDragon, C.item.dragonWingTabard, C.item.bowstringOfTheUnicornsMane,
-        C.item.emblemOfCognizance,
+        C.item.emblemOfCognizance
     }) do
         if h.worn[id] then rate += 10 end
     end
@@ -251,7 +252,7 @@ end
 local treatmentStats = {"attack", "defense", "health", "damage", "speed"}
 local treatmentRolls: {Field.Treatment} = {
     Field.treatment.attack, Field.treatment.attack, Field.treatment.defense, Field.treatment.defense,
-    Field.treatment.health, Field.treatment.damage, Field.treatment.speed,
+    Field.treatment.health, Field.treatment.damage, Field.treatment.speed
 }
 local overhealGains: {[Records.Grade]: {number}} = {
     {6, 5, 4, 3, 2, 1, 1},
