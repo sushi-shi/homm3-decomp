@@ -40,7 +40,6 @@ bool firstListener(Event event, Listener& who);
 bool nextListener(Listener& who);
 bool activeListener(const Listener& who);
 bool subscribed(Event event, const char* module);
-bool hasProvider(const char* role);
 bool provider(Event event, const char* role, Listener& who);
 void rejectRequest(const Listener& who, const char* reason);
 typedef int (__cdecl *Emit)(void* runtime, int event, const void* input, unsigned inputSize,

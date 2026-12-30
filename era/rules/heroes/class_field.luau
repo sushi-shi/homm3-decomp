@@ -113,6 +113,8 @@ local kept = table.freeze({
     volley = side("volley"), budget = side("budget"),
     -- Morale that a spell gives or takes for this round.
     cheer = side("cheer"), gloom = side("gloom"),
+    -- The resistance that a spell of the side has met last, plus one.
+    ward = side("ward"),
     -- The present spell: paid by the hero for the officer, made stronger, one
     -- that a Battlemage casts before the first order, and what it has hit.
     paid = side("paid"), boosted = side("boosted"), opened = side("opened"), hitSpell = side("hitSpell"),

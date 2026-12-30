@@ -20,8 +20,7 @@ local words = T.advanced_classes.magic
 local practice = T.advanced_classes.practice
 local spell = C.spell
 
--- The resistance that a spell of a side has met last, plus one.
-local ward = Field.side("ward")
+local ward = Field.kept.ward
 
 -- What practice has added to a spell.
 local function lesson(hero: W.Hero, id: number): number

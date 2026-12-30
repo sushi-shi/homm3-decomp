@@ -232,7 +232,6 @@ static const char* g_mageGuildBackgroundNames[kNumTownTypes] = {
     "TPMageNc.pcx", "TPMageDn.pcx", "TPMageSt.pcx", "TPMageFr.pcx",
     "TPMageEl.pcx"
 };
-const char* Era::mageGuildPicture(i32 faction) { return g_mageGuildBackgroundNames[faction]; }
 // The preview depends on the town. Every shipyard builds the same hull
 // on the adventure map. Towns without a shipyard have no preview.
 static const char* g_shipyardBoatSpriteNames[kNumTownTypes] = {

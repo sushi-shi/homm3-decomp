@@ -6,9 +6,6 @@ class NewmapCell;
 class town;
 class armyGroup;
 namespace Era {
-struct Career;
-struct Adventurer;
-void adventurer(const hero* who, Adventurer& info);
 // What the ranks of the skills give for this scenario, see `rules:skillPower`.
 void plainSkillPower();
 bool setSkillPower(int skill, int rank, int amount);
@@ -21,7 +18,6 @@ int teachLevel(const hero* who);
 int learnLevel(const hero* who);
 int raisedCreature(const hero* h, int original);
 float raisingFactor(const hero* h, float power);
-enum { kMaxCareerPath=255 };
 enum CareerField {
     ChosenPath=28, DelayedChoice, ActivePath=31, ActiveLevel,
     CommanderPath, CommanderKills, NecroTarget, AncientTraining,
@@ -41,7 +37,6 @@ enum CareerField {
     // and the health of the last stack a Succubus could have charmed.
     ScoutLimit, TentCapacity, CharmLimit, CareerSize
 };
-bool hasCareers();
 int skillRanks();
 bool classMedia();
 int volleyRange(const hero* who);

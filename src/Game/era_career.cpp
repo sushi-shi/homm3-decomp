@@ -282,48 +282,6 @@ void classTemplates(bool restore)
     kept = !restore;
 }
 
-// The class that counted when the rules last looked at the hero.
-static void currentCareer(const hero* h, Career& state)
-{
-    memset(&state,0,sizeof(state));
-    if (!h)
-        return;
-    for (int i=0; i<kNumSecSkills; ++i)
-        state.skills[i]=skillRank(h,i);
-    const int path=careerValue(h->id,ActivePath), level=careerValue(h->id,ActiveLevel);
-    if (hasCareers() && unsigned(path)<=kMaxCareerPath && unsigned(level)<=5) {
-        state.path=path;
-        state.level=level;
-    }
-}
-
-void adventurer(const hero* who, Adventurer& info)
-{
-    info.hero=who->id;
-    int j;
-    for (j=0; j<3; ++j)
-        info.victories[j]=min(999,max(0,careerValue(who->id,SetVictories+j)));
-    for (j=0; j<6; ++j)
-        info.discoveries[j]=min(1000,max(0,careerValue(who->id,Discoveries+j)));
-    info.profession=who->hero_class;
-    info.level=who->Level;
-    info.human=unsigned(who->playerOwner)<kNumPlayers && gpGame->IsHuman(who->playerOwner);
-    const THeroSpecificAbility& a=akHeroSpecificAbilities[who->id];
-    info.specialty=a.m_type==eHeroAbilitySecondarySkill && unsigned(a.m_subject)<kNumSecSkills ? a.m_subject : -1;
-    info.spellSpecialty=a.m_type==eHeroAbilitySpell && unsigned(a.m_subject)<kNumSpells ? a.m_subject : -1;
-    currentCareer(who,info.career);
-    int i;
-    for (i=0; i<kNumArtifactSlots; ++i) {
-        int type=who->get_artifact(TArtifactSlot(i)).type;
-        if (unsigned(type)<kNumArtifactTypes)
-            info.worn[type]=1;
-    }
-    for (i=0; i<4; ++i)
-        info.primary[i]=who->GetPrimarySkill(i);
-    info.commander=careerValue(who->id,CommanderPath);
-    info.kills=max(0,careerValue(who->id,CommanderKills));
-}
-
 static bool localHero(const hero* h)
 {
     return !gbInNewGameSetup && unsigned(h->playerOwner)<kNumPlayers && gpGame->IsLocalHuman(h->playerOwner);

@@ -24,8 +24,6 @@ int chooseTownRow(const TownOptions& rows);
 bool townMenu(town& city,bool keyboard);
 // What a right click on a building of the town says.
 const char* buildingInfo(const town& city,int building);
-// The view of the towers in the guild of a faction.
-const char* mageGuildPicture(int faction);
 void showTownButtons(town& city, heroWindow* window);
 }
 #endif

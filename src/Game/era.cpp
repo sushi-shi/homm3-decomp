@@ -508,12 +508,6 @@ bool nextProvider(const char* role)
     return s_ruleMenu.session && s_ruleMenu.game->provider(s_ruleMenu.session, role) != NULL;
 }
 
-bool hasProvider(const char* role)
-{
-    return providerId(role) != NULL;
-}
-
-
 bool provider(Event event, const char* role, Listener& who)
 {
     const char* owner = providerId(role);
@@ -770,7 +764,6 @@ int skillPages() { return max(1, setting(World::SettingSkillPages)); }
 int shownSkills() { return setting(World::SettingSkills) >= 10 ? 10 : kNumSecSkillsPerHero; }
 bool tavernPreview() { return setting(World::SettingTavernPreview) != 0; }
 bool artifactInfo() { return setting(World::SettingArtifactInfo) != 0; }
-bool hasCareers() { return hasProvider("careers"); }
 int skillRanks() { return setting(World::SettingSkillRanks); }
 bool classMedia() { return running() && setting(World::SettingClassMedia) != 0; }
 bool singleSlot() { return setting(World::SettingSingleSlot) != 0; }
