@@ -139,7 +139,9 @@ impl Default for Settings {
             } else {
                 WineDisplay::Desktop
             },
-            battle_view: BattleView::Classic,
+            // Without room for the turn order the game greets every start with a
+            // warning. It falls back to 800 x 600 where the screen is too small.
+            battle_view: BattleView::Wide,
         }
     }
 }

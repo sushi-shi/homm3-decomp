@@ -75,8 +75,8 @@ RUN
 middle=800x600+240+60
 wog() {
     play wog WoG 161 '
-click 148 535; click 660 75 4                       # hide the news, New Game
-click 90 155 3; click 238 42 2; away; take generation-settings
+click 148 535 2; away; take menu
+click 660 75 4; click 90 155 3; click 238 42 2; away; take generation-settings
 click 738 572 2; click 660 75 4; click 495 555 10   # Scenario, Begin
 key Return 2; key 3 3; away; take landmarks
 key 1 2; double 640 228; away; take hero
@@ -87,6 +87,7 @@ key 2 4; key Escape 5; away; take battle'
     for name in generation-settings landmarks hero commander stack-experience; do
         keep "$work/wog/pictures/$name.png" $name $middle
     done
+    keep "$work/wog/pictures/menu.png" menu $middle
     keep "$work/wog/pictures/battle.png" battle 924x634+176+55
 }
 
@@ -129,6 +130,7 @@ sleep 3
 xdotool windowfocus "$window"
 press 350 54; take launcher
 press 528 54; press 200 110; xdotool type commander; sleep 1; press 200 354; take scripts
+press 625 54; xdotool mousemove --window "$window" 270 400; xdotool click --repeat 15 --delay 60 5; sleep 1; take installation
 kill $launcher
 STEPS
     mesa=$(paths mesa | head -1)
@@ -145,7 +147,7 @@ STEPS
         --setenv LIBGL_ALWAYS_SOFTWARE 1 --setenv WGPU_BACKEND gl \
         --setenv __EGL_VENDOR_LIBRARY_DIRS "$mesa/share/glvnd/egl_vendor.d" --setenv LIBGL_DRIVERS_PATH "$mesa/lib/dri" \
         -- timeout 90 xvfb-run -n 163 -s "-screen 0 1920x1080x24" bash /steps.sh > "$at/log" 2>&1
-    for name in launcher scripts; do keep "$at/pictures/$name.png" $name; done
+    for name in launcher scripts installation; do keep "$at/pictures/$name.png" $name; done
 }
 
 # Each has a display and a Wine prefix of its own, so they run side by side.

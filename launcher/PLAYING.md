@@ -92,10 +92,17 @@ files. The ZIP leaves the original game archives and expansion media with you.
 A preview or a cancelled offer costs nothing. A paid cast is complete
 before the catch is offered. Leaving the catch does not refund the cast.
 
+## Display
+
+The presets with rules open at 1280 × 720. The game itself stays 800 × 600
+in the middle, and battles use the sides for the turn order and your
+spells. To go back, open **Installation**, choose **Classic** under
+**ERA battles** and apply changes.
+
 ## Linux display
 
 For a black screen or a DirectDraw mode error, open **Installation**,
-choose **800 × 600 window** and apply changes. This launches a temporary
+choose **Wine desktop** and apply changes. This launches a temporary
 Wine desktop. **System / fullscreen** starts the game directly. A custom
 Wine executable selects direct launch, so a wrapper receives the game
 path. If your runner also supports Wine Explorer you can select the window

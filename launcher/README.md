@@ -38,13 +38,16 @@ paths, enter a location manually, or choose another Wine executable.
 - **Heroes III Complete** is the installed game directory containing `Data`,
   `Maps` and the media DLLs. The launcher checks the
   [required archives](../era/README.md#launcher-profiles) before Play.
-- **Wine** on Linux lets you select an [800 × 600 desktop or direct
+- **Wine** on Linux lets you select a [Wine desktop or direct
   launch](PLAYING.md#linux-display). The desktop uses
-  `wine explorer /desktop=H3ERA,800x600` and the mapped Windows executable
-  path. Direct launch passes one absolute Unix path to Wine or your wrapper.
-- **Wide panels (1280 × 720)** passes `H3ERA_WIDE_BATTLES=1` to an ERA game
-  and enlarges the Wine desktop if selected. Classic and Vanilla clear
-  that variable for the game and use the original desktop size.
+  `wine explorer /desktop=H3ERA,1280x720`, or `800x600` without wide
+  panels, and the mapped Windows executable path. Direct launch passes one absolute Unix path to Wine or your wrapper.
+- **Wide panels (1280 × 720)** is the default. It passes
+  `H3ERA_WIDE_BATTLES=1` to an ERA game and enlarges the Wine desktop if
+  selected. The game goes back to 800 × 600 where the screen has no room
+  for it. Classic and Vanilla clear that variable and use the original
+  size. With Classic and BattleQueue installed, the game says at every
+  start that the turn order needs a larger screen, as ERA does.
 - **Apply changes** saves the settings. With just the pack you can already
   inspect and edit profiles. The game requires the complete installation.
 
