@@ -422,7 +422,7 @@ end
 
 local function refuse(e: E.Visiting, r: E.VisitingResult)
     local town = if e.object then e.object.town else nil
-    local player = e.hero.owner
+    local player = if e.hero then e.hero.owner else nil
     if not town or not player or stage:get(town) ~= haunted or not shut(town, player) then return end
     r.handled = true
     if e.human then say(line.ruinBlocked) end

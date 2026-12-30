@@ -271,16 +271,19 @@ local function now(): number?
 end
 
 local function began(e: E.TurnStarted, _: E.TurnStartedResult)
-    local minute = if e.player.present then now() else nil
-    if minute then since:set(e.player, minute + 1) end
+    local player = e.player
+    local minute = if player and player.present then now() else nil
+    if player and minute then since:set(player, minute + 1) end
 end
 
 local function ended(e: E.TurnEnded, _: E.TurnEndedResult)
-    local start, minute = since:get(e.player), now()
+    local player = e.player
+    if not player then return end
+    local start, minute = since:get(player), now()
     if start == 0 or not minute then return end
-    since:set(e.player, 0)
+    since:set(player, 0)
     local spent = (minute - start + 1 + 1440) % 1440
-    if spent < 60 then minutes:set(e.player, math.min(maxStock, minutes:get(e.player) + spent)) end
+    if spent < 60 then minutes:set(player, math.min(maxStock, minutes:get(player) + spent)) end
 end
 
 return table.freeze({open = open, general = general, began = began, ended = ended})

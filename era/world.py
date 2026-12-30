@@ -438,7 +438,7 @@ get("Town", "x", INT, "Column of the entrance.")
 get("Town", "y", INT, "Row of the entrance.")
 get("Town", "z", INT, "0 on the surface, 1 underground.")
 get("Town", "goal", BOOL, "The map's victory condition depends on this town, or may depend on any town.")
-get("Town", "square", Ref("Square"), "The entrance.")
+get("Town", "square", Ref("Square", always=True), "The entrance.")
 get("Town", "named", BOOL, "A condition of victory or defeat names this very town.")
 get("Town", "decisive", BOOL, "Losing or taking this very town ends the scenario.")
 command("Town", "capture", [("player", Ref("Player"))], "Take the town for a player as in a conquest. Its troops are gone.")
@@ -453,7 +453,7 @@ command("Town", "abandon", [],
         "because somebody stands there or the owner has too many heroes.")
 var("Town", "look", INT, "How damaged it looks on the map: 0 not at all, 1 to 3 more and more, 4 a haunted house.")
 var("Town", "closed", BOOL, "Nobody gets through the gate.")
-get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
+get("Town", "army", Ref("Army", always=True), "The troops stationed there without a hero.")
 get("Town", "threatened", BOOL, "The computer sees an enemy hero who could attack the town.")
 command("Town", "hireHero", [("hero", Ref("Hero")), ("gold", INT)],
         "The owner hires a hero of the tavern for an amount of gold. Refused without the gold, a tavern, an empty gate "

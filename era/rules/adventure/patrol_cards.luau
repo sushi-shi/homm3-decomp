@@ -95,7 +95,7 @@ local function ask(hero: W.Hero, kind: number, offer: Offer): "accept" | "declin
         end
     end
     window:close()
-    if answer == "look" then hero:open("screen", false) end
+    if answer == "look" then hero:open("screen") end
     return answer
 end
 

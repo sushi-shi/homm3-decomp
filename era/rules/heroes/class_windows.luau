@@ -180,11 +180,12 @@ local function collections()
     end
     local w = ui:layout("acm_arts.txt", 570, false)
     if not w then
-        while true do
-            local row = ui:pick(title, names)
-            if not row then return end
+        local row = ui:pick(title, names)
+        while row do
             ui:message(contents[row])
+            row = ui:pick(title, names)
         end
+        return
     end
     write(w, 500, title)
     -- The table has no room for the last two sets.

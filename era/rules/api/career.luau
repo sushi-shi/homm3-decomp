@@ -81,6 +81,7 @@ local function bind(rules: Rules)
         end
     end
     local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
+        if not e.player then return end
         for _, hero in ipairs(e.player.heroes) do review(rules, hero, false) end
     end
     local function gained(e: E.LevelGained, _: E.LevelGainedResult) level(e.hero, e.setup) end

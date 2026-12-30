@@ -43,7 +43,7 @@ local function inspectHero(e: E.Clicked, r: E.ClickedResult)
         {C.picture.skill, skillPicture(rank), C.picture.mana, -cost}) then return end
     hero.mana -= cost
     r.handled = true
-    rival:open("screen", false)
+    rival:open("screen")
 end
 
 -- An Advanced Mystic gives all mana and movement to see the floors of the
