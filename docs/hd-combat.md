@@ -6,9 +6,11 @@ plays as in the original game. The settings live in
 `_HD3_Data\Settings\sod.ini`.
 
 Some parts need room: on a screen at least 664 pixels high the panel
-under the battlefield is taller and has a status line; on smaller
-screens (800 x 600 included) the original panel stays and the battle
-queue, the status line and the combat log are not offered.
+under the battlefield is taller and has a status line. On lower screens
+(800 x 600 included) the panel keeps its height, and there is no battle
+queue and no status line; it wears HD's tidier bars (`HD_CBar`,
+`HD_CoPla`), with the buttons, the messages and their arrows a pixel
+further right and up.
 
 ## Battle queue
 

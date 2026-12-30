@@ -43,30 +43,31 @@ i32 CombatPanelHeight(ECombatPanelLayout layout)
 
 namespace {
 // The seven commands of both bars, in the order they are made: where each
-// sits in the original, status line and queue layouts, panel relative.
+// sits in the original, status line, queue and tidy layouts, panel
+// relative.
 struct TPanelButton {
     i32 id;
     i32 help;
     i32 hotkey;
-    i32 x[3];
-    i32 y[3];
+    i32 x[COMBAT_PANEL_LAYOUT_COUNT];
+    i32 y[COMBAT_PANEL_LAYOUT_COUNT];
 };
 
 const TPanelButton kPanelButtons[] = {
     { TCombatWindow::COMBAT_SURRENDER_ID, COMBAT_HELP_SURRENDER, KEYCODE_S,
-      { 54, 55, 4 }, { 5, 4, 4 } },
+      { 54, 55, 4, 55 }, { 5, 4, 4, 4 } },
     { TCombatWindow::COMBAT_RETREAT_ID, COMBAT_HELP_RETREAT, KEYCODE_R,
-      { 105, 106, 51 }, { 5, 4, 4 } },
+      { 105, 106, 51, 106 }, { 5, 4, 4, 4 } },
     { TCombatWindow::COMBAT_OPTIONS_ID, COMBAT_HELP_OPTIONS, KEYCODE_O,
-      { 3, 4, 4 }, { 5, 4, 43 } },
+      { 3, 4, 4, 4 }, { 5, 4, 43, 4 } },
     { TCombatWindow::COMBAT_AUTO_COMBAT_ID, COMBAT_HELP_AUTO_COMBAT, KEYCODE_A,
-      { 156, 157, 51 }, { 5, 4, 43 } },
+      { 156, 157, 51, 157 }, { 5, 4, 43, 4 } },
     { TCombatWindow::COMBAT_CAST_SPELL_ID, COMBAT_HELP_CAST_SPELL, KEYCODE_C,
-      { 645, 646, 752 }, { 5, 4, 4 } },
+      { 645, 646, 752, 646 }, { 5, 4, 4, 4 } },
     { TCombatWindow::COMBAT_WAIT_ID, COMBAT_HELP_WAIT, KEYCODE_W,
-      { 696, 697, 705 }, { 5, 4, 43 } },
+      { 696, 697, 705, 697 }, { 5, 4, 43, 4 } },
     { TCombatWindow::COMBAT_DEFEND_ID, COMBAT_HELP_DEFEND, KEYCODE_D,
-      { 747, 748, 752 }, { 5, 4, 43 } }
+      { 747, 748, 752, 748 }, { 5, 4, 43, 4 } }
 };
 }
 
@@ -170,11 +171,11 @@ void type_combat_sub_window::DisableAllButtons()
 }
 
 namespace {
-const char* const kControlBarPicture[] = {
-    "cbar.pcx", "hd3_cbar.pcx", "hdq_cbar.pcx"
+const char* const kControlBarPicture[COMBAT_PANEL_LAYOUT_COUNT] = {
+    "cbar.pcx", "hd3_cbar.pcx", "hdq_cbar.pcx", "hd_cbar.pcx"
 };
-const char* const kPlacementBarPicture[] = {
-    "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx"
+const char* const kPlacementBarPicture[COMBAT_PANEL_LAYOUT_COUNT] = {
+    "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx", "hd_copla.pcx"
 };
 
 // The queue's cells and the status line of the queue layout, panel
@@ -195,11 +196,14 @@ const i32 QUEUE_STATUS_HEIGHT = 19;
 // the messages share the status line, and the scroll arrows are hidden.
 // The queue is left out where nobody watches the turns: in quick combat,
 // while the computer fights a battle on its own and after the battle.
+// Both arrows and the message area of the other HD layouts stand a pixel
+// further right and up than the original's.
 TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
                                                  ECombatPanelLayout layout)
     : type_combat_sub_window(parent, kControlBarPicture[layout], layout)
 {
     std::vector<widget*> new_widgets;
+    const i32 shift = layout == COMBAT_PANEL_ORIGINAL ? 0 : 1;
 
     if (layout == COMBAT_PANEL_QUEUE)
         m_rolloverWidget = new bitmapBackedTextWidget(
@@ -208,7 +212,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
             TCombatWindow::COMBAT_ROLLOVER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     else
-        m_rolloverWidget = new bitmapBackedTextWidget(214, 7, 400, 32, "",
+        m_rolloverWidget = new bitmapBackedTextWidget(214 + shift, 7 - shift, 400, 32, "",
             "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
             TCombatWindow::COMBAT_ROLLOVER_ID,
             font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
@@ -217,7 +221,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
         gCombatWindowHelp[COMBAT_HELP_ROLLOVER].RightClick, true);
     new_widgets.push_back(m_rolloverWidget);
 
-    m_logScrollUpButton = new type_func_button(624, 5, 18, 17,
+    m_logScrollUpButton = new type_func_button(624 + shift, 5 - shift, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
         "ComSlide.def", TCombatWindow::scroll_up);
     m_logScrollUpButton->set_help_text(
@@ -227,7 +231,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     m_logScrollUpButton->set_hotkey(KEYCODE_UP);
     new_widgets.push_back(m_logScrollUpButton);
 
-    m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
+    m_logScrollDownButton = new type_func_button(624 + shift, 24 - shift, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
         "ComSlide.def", TCombatWindow::scroll_down,
         SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);

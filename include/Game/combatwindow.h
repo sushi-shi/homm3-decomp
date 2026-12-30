@@ -88,7 +88,8 @@ public:
     // The layout of the panel (combatcontrolsubwindow.h) and the window's
     // height with it. The HD edition on a screen at least 664 pixels high
     // chooses between the status line and the battle queue by the
-    // UI.Battle.Queue setting.
+    // UI.Battle.Queue setting; on a lower screen it has only its tidier
+    // bars.
     static ECombatPanelLayout ChooseLayout();
     static i32 WindowHeight(ECombatPanelLayout layout);
     static void PlaceBattleWindow(ECombatPanelLayout layout);

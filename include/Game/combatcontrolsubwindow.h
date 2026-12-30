@@ -20,10 +20,12 @@ class iconWidget;
 class textWidget;
 class army;
 
-// The panel under the battlefield comes in three layouts. The original
-// one is 44 pixels high. The HD edition on a screen at least 664 pixels
-// high draws a 66-pixel panel with a status line across its foot, or,
-// with the battle queue shown, an 83-pixel one:
+// The panel under the battlefield comes in four layouts. The original
+// one is 44 pixels high; on a screen less than 664 pixels high the HD
+// edition keeps its size, with tidier bars of its own and the controls a
+// pixel further right and up. On a higher screen it draws a 66-pixel
+// panel with a status line across its foot, or, with the battle queue
+// shown, an 83-pixel one:
 //
 //   y 556 +--------+--------------------------------+--------+
 //         | 2001   |  queue: 15 cells of 38 x 54    | 2008   |
@@ -38,7 +40,9 @@ class army;
 enum ECombatPanelLayout {
     COMBAT_PANEL_ORIGINAL,
     COMBAT_PANEL_STATUS_LINE,
-    COMBAT_PANEL_QUEUE
+    COMBAT_PANEL_QUEUE,
+    COMBAT_PANEL_TIDY,
+    COMBAT_PANEL_LAYOUT_COUNT
 };
 
 // The panel's height in each layout.

@@ -190,13 +190,16 @@ bool HasPanelPictures(const char* controlBar, const char* placementBar)
 
 ECombatPanelLayout TCombatWindow::ChooseLayout()
 {
-    if (!gHDOptions.active
-        || !(HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_QUEUE))
+    if (!gHDOptions.active)
         return COMBAT_PANEL_ORIGINAL;
-    if (gHDOptions.battleQueue && HasPanelPictures("hdq_cbar.pcx", "hdq_copl.pcx"))
-        return COMBAT_PANEL_QUEUE;
-    if (HasPanelPictures("hd3_cbar.pcx", "hd3_copl.pcx"))
-        return COMBAT_PANEL_STATUS_LINE;
+    if (HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_QUEUE) {
+        if (gHDOptions.battleQueue && HasPanelPictures("hdq_cbar.pcx", "hdq_copl.pcx"))
+            return COMBAT_PANEL_QUEUE;
+        if (HasPanelPictures("hd3_cbar.pcx", "hd3_copl.pcx"))
+            return COMBAT_PANEL_STATUS_LINE;
+    }
+    if (kHDFixCosmetic && HasPanelPictures("hd_cbar.pcx", "hd_copla.pcx"))
+        return COMBAT_PANEL_TIDY;
     return COMBAT_PANEL_ORIGINAL;
 }
 
