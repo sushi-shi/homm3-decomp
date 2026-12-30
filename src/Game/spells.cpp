@@ -1343,7 +1343,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         break;
     }
 
-    // Mass Cure skips hypnotized allies.
+    // Retail bug: Expert Cure skips the caster's hypnotized troops, and they
+    // stay under the enemy's control. Cure on one stack frees it.
     case eSpellCure:
         if (target) {
             target->Cure(mastery, power, castingHero);

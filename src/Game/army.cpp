@@ -2380,6 +2380,9 @@ long army::get_total_hit_points(bool simulated) const
     if (Is(creatureClone))
         total = 1;
     else
+        // Retail bug: the product no longer fits when a stack has more than
+        // 2,147,483,647 hit points. The total is then usually negative, and
+        // the computer takes the stack for dead.
         total = numTroops * sMonInfo.hitPoints - residualDamage;
     if (simulated) {
         total -= AI_expected_damage;
