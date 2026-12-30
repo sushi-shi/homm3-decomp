@@ -1,17 +1,9 @@
 # The market's Sell Artifacts pane (docs/hd-town.md): the fifth
 # miscellaneous slot has a place and can be sold, a sale from the
 # backpack offers the next artifact, and the wheel turns the strip.
-wait window TMainMenu
-wait idle 500
-key n
-wait window TGameTypeWindow
-wait idle 500
-key s
-wait idle 1000
-key b
-wait idle 2000
-key enter
-wait idle 2000
+# Not scripted yet: selling the fifth slot's artifact and one from the
+# backpack, and the wheel. The script ends at the pane it opens.
+include common/to-map
 setup town 2
 key t
 wait idle 500

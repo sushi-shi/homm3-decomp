@@ -43,6 +43,7 @@ thread and on sixteen. The two variants must give the same frames (their \
 hashes in references/advmap.tsv agree), with the map grid and a dragged \
 map."""
 hd = true
+maps = ["Arrogance.h3m"]
 tests = ["advmap"]
 variants = [
   { name = "1024x768-32-threads-1", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 1 } },
@@ -51,8 +52,10 @@ variants = [
 
 [combat]
 description = """With the _HD3_Data folder and quick combat off: the battle \
-screen's HD features at 1024 x 768, in the 16-bit and 32-bit modes. Pictures approved by a person."""
+screen's HD features at 1024 x 768, in the 16-bit and 32-bit modes. \
+Pictures approved by a person."""
 hd = true
+maps = ["Arrogance.h3m"]
 tests = ["combat"]
 variants = [
   { name = "1024x768-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Show Combat Mouse Hex" = 1 } },
@@ -64,6 +67,7 @@ description = """With the _HD3_Data folder and the HD options that a fresh \
 installation has off turned on (UI.Tavern.InviteHero): pictures approved \
 by a person at 800 x 600."""
 hd = true
+maps = ["Arrogance.h3m"]
 tests = ["tavern-invite"]
 variants = [
   { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Tavern.InviteHero" = 1 } },

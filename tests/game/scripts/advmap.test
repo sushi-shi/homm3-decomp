@@ -1,18 +1,8 @@
 # The HD adventure map: the same screens drawn on one thread and on
 # several (the advmap suite's two variants must give identical frames),
 # the map grid from the quick menu and a map dragged with the right
-# button. From the main menu to the first scenario, Arrogance.
-wait window TMainMenu
-wait idle 500
-key n
-wait window TGameTypeWindow
-wait idle 500
-key s
-wait idle 1000
-key b
-wait idle 2000
-key enter
-wait idle 2000
+# button.
+include common/to-map
 dump frame map
 # The quick menu at the pointer (F5), then its grid button, the fourth.
 move 400 300

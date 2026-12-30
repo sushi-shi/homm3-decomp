@@ -1,16 +1,6 @@
 # The adventure spell book of the first scenario's hero (Arrogance), its
 # first page and the first page of one school.
-wait window TMainMenu
-wait idle 500
-key n
-wait window TGameTypeWindow
-wait idle 500
-key s
-wait idle 1000
-key b
-wait idle 2000
-key enter
-wait idle 2000
+include common/to-map
 key c
 wait window TSpellbookWindow
 wait idle 500

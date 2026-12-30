@@ -2,17 +2,7 @@
 # the arrows step through the free heroes, a right click on the portrait
 # shows the hero, choosing an offer starts again from a random hero, and
 # the invited hero takes the place of the hired one.
-wait window TMainMenu
-wait idle 500
-key n
-wait window TGameTypeWindow
-wait idle 500
-key s
-wait idle 1000
-key b
-wait idle 2000
-key enter
-wait idle 2000
+include common/to-map
 key t
 wait idle 500
 key enter

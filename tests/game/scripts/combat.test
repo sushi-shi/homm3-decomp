@@ -1,17 +1,7 @@
 # A battle of the first scenario's hero against the peasants south-west
 # of the starting town, with the movement shadow on: the queue, another
 # stack's range while Shift is held, the spell book and the combat log.
-wait window TMainMenu
-wait idle 500
-key n
-wait window TGameTypeWindow
-wait idle 500
-key s
-wait idle 1000
-key b
-wait idle 2000
-key enter
-wait idle 2000
+include common/to-map
 click 335 430
 wait idle 500
 click 335 430
