@@ -55,7 +55,6 @@ enum QuickCombatType { ManualCombat, QuickCombatWithSpells, QuickCombatWithoutSp
 // The values are read on first use and can be changed immediately.
 Settings& settings();
 bool saveSettings();
-void resetSettings();
 void resetHealthBar();
 // Whether the key can show the health bars: the letters, digits, signs, Ctrl, Shift and Alt.
 bool barKeyAllowed(int key);

@@ -89,7 +89,6 @@ static void reset(Settings& values, const char* part)
             values.*g_fractions[i].value = g_fractions[i].standard;
 }
 
-void resetSettings() { reset(settings(), ""); }
 void resetHealthBar() { reset(settings(), "HealthBar"); }
 
 static void refuse(const char* name, const char* found, double used)

@@ -44,11 +44,6 @@ int battleAttempt()
     return s_fight ? s_fight->m_attempt : 1;
 }
 
-bool rematchRuns()
-{
-    return battleAttempt() > 1;
-}
-
 static bool chooseArena()
 {
     return moduleSetting("development_arena")>0 && localDevelopment() && gpCombatManager &&

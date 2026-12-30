@@ -724,11 +724,6 @@ void applySchool(const DamageContext& hit, const BattleDamageResult& result, arm
         note(r.notes[i]);
 }
 
-void hitStackInfo(const army* a,HitStack& s)
-{
-    stackInfo(a,s);
-}
-
 void hitNote(const char* text)
 {
     note(text);

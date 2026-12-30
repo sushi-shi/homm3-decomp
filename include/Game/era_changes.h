@@ -29,8 +29,6 @@ bool canAdjust(const Wallet& previous, const ResourceDelta& payment);
 void applyChange(const Wallet& previous, const ResourceDelta& payment);
 // Validate both sides before applying either change. The caller chooses
 // the recipient according to the event's own rules.
-bool canTransfer(const Wallet& sender, const Wallet& receiver, const int* amount,
-                 ResourceDelta& debit, ResourceDelta& credit);
 int walletRows(const Wallet& previous, const ResourceDelta& payment);
 bool snapshotArmy(TroopSlot* slots, const hero& actor);
 bool snapshotArmy(TroopSlot* slots, const armyGroup& group);

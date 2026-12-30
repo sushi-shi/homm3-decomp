@@ -74,8 +74,6 @@ public:
     // Next to a list of which "shown" of "rows" fit. It keeps its place as far as possible.
     void place(int x, int y, int h, int rows, int shown);
     void keys(bool on) { hotKeys = on; }
-    // Other pictures than the game's: a .def with its frames, and a .pcx between the arrows.
-    void dress(const char* sprite, const char* track);
     // Moves it without telling the window.
     void put(int state)
     {
@@ -83,10 +81,6 @@ public:
         oldState = currentState;
     }
     virtual void on_state_change();
-    virtual void Draw() const;
-
-private:
-    std::string m_track;
 };
 
 // A line to write in. The keys that lead through the window go past it.

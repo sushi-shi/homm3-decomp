@@ -115,10 +115,4 @@ BattleOrigin* battleOrigin(const army& stack)
     return &s_origins[stack.group][stack.index];
 }
 
-// A changed shape keeps the ranks of the creature that came with the army.
-int rankCreature(const army& who)
-{
-    const BattleOrigin* base = battleOrigin(who);
-    return base && base->type>=0 && base->slot==who.origPos ? base->type : who.armyType;
-}
 }

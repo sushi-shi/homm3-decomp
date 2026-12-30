@@ -21,7 +21,6 @@ struct TCreatureTypeTraits;
 // Game-facing entry points. The Win32 DLL sees only the records in
 // era/schema.py. All decisions about live game state remain on this side.
 namespace Era {
-unsigned short roll16();
 // VR:T: a number from a generator that the game does not use.
 int __cdecl randomApart(int low, int high);
 int scriptSeed();
@@ -188,7 +187,6 @@ int locatorRow(const playerData* player, bool towns, int id);
 // Moves a hero or a town to a row from 1 of its owner's list.
 bool moveLocator(int owner, bool towns, int id, int row);
 int townUpgrade(const town* site, int unit, int ordinary);
-void countSkills(int player);
 void recountSkills(hero& who);
 bool allowedSaveSlot(const char* name);
 // The full name of a saved game, or false for one that is no file name.

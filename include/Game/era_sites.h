@@ -18,7 +18,6 @@ void addTown(const type_point& gate,const TownExtra& setup);
 void addTown(const type_point& gate,int faction,int owner,const char* name,int guild,int fort);
 bool editingWorld();
 void moveMonster(int id, int data, const type_point& point);
-type_point siteEntrance(const type_point& corner, int kind, int subtype, int terrain);
 // Anchor the replacement at the live gate. Exact placement also retains
 // every closed square of the old building.
 bool fitsSite(const NewmapCell& old, const type_point& point, int kind, int subtype, int terrain,

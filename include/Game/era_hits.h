@@ -56,7 +56,6 @@ int siegeStrength(const hero* defender,int damage);
 int between(const army* a,const army* b);
 // For the rules of the Master spells.
 struct HitStack;
-void hitStackInfo(const army* a,HitStack& s);
 void hitNote(const char* text);
 void hitSound(const char* name);
 void hitPicture(int effect,army* a);

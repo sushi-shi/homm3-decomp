@@ -31,7 +31,6 @@ private:
     friend bool rematchOffered();
     friend bool offerRematch();
     friend bool rematchAsked();
-    friend bool rematchRuns();
     friend int battleAttempt();
     friend int rematchTerrain();
     friend void answerResults(int);
@@ -43,7 +42,6 @@ bool offerRematch();
 bool rematchOffered();
 bool rematchAsked();
 // Whether the battle now is not the first one.
-bool rematchRuns();
 int battleAttempt();
 // Zero keeps the map and its ordinary picture rules.
 int rematchTerrain();

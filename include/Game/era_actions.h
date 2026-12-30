@@ -21,7 +21,6 @@ void clearOrigins();
 // the argument is not a registered stack of this combat manager.
 void startStack(const army& stack);
 int stackGeneration(const army& stack);
-int rankCreature(const army& stack);
 // Whether anything on the field keeps the spell of a scroll from working.
 bool scrollAllowed(const combatManager& battle, int spell);
 enum ActionStage {

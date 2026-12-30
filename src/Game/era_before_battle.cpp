@@ -494,14 +494,6 @@ enum QuickChoice {
     KeepQuick = EngagingResultQuickKeep, ShowQuickly = EngagingResultQuickYes, ShowAll = EngagingResultQuickNo
 };
 
-hero* participant(int id, int owner)
-{
-    if (unsigned(id) >= kNumHeroes || unsigned(owner) >= kNumPlayers)
-        return NULL;
-    hero* h = gpGame->GetHero(THeroID(id));
-    return h && h->id == id && h->playerOwner == owner ? h : NULL;
-}
-
 int chooseMode(int mode)
 {
     if (mode != MenuMode)

@@ -91,18 +91,6 @@ int innateSkill(const hero* who, int skill)
     return who->GetStoredPrimarySkill(skill) - equippedBonus(*who,skill);
 }
 
-// HE:C2 of the original. A stack that finds no room asks a human what to give
-// up; a computer player gives up what it values least.
-void joinArmy(hero* who, int type, int count, bool human)
-{
-    if (who->heroArmy.Add(TCreatureType(type), count, -1))
-        return;
-    if (human)
-        do_monster_join_dialog(who, TCreatureType(type), count);
-    else
-        AI_join_decision(who, TCreatureType(type), short(count > SHRT_MAX ? SHRT_MAX : count));
-}
-
 int cachedMithril(const NewmapCell* cell)
 {
     if (!cell || cell->object_type_index < 0)

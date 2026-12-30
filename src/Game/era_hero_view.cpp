@@ -111,18 +111,6 @@ void recountSkills(hero& who)
         who.SSOrder[skills[place]] = (unsigned char)(place + 1);
 }
 
-// OW:H includes garrisons. Recount all heroes of the selected player.
-void countSkills(int player)
-{
-    if (!pagedSkills() || unsigned(player) >= kNumPlayers)
-        return;
-    for (int i = 0; i < kNumHeroes; ++i) {
-        hero& who = *gpGame->GetHero(THeroID(i));
-        if (who.playerOwner == player)
-            recountSkills(who);
-    }
-}
-
 // Browsing a second page only changes this window, including in previews.
 bool changeSkillPage(int delta)
 {

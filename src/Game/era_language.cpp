@@ -541,12 +541,6 @@ const char* translatedText(const std::string& place)
     return found ? retained(*found) : NULL;
 }
 
-void reloadPlaceTexts()
-{
-    const Language& language = chosenLanguage();
-    s_language = readLanguage(language.code, language.page);
-}
-
 const char* findModText(const std::string& place)
 {
     const std::string* text = findText(place);

@@ -162,31 +162,6 @@ bool targetAt(const type_point& point, MapTarget& out)
     return true;
 }
 
-int findTarget(int kind, int value, const type_point* omit, bool covered, int pick, MapTarget& out)
-{
-    out.kind = -1;
-    int hits = 0;
-    type_point at(-1,0,0);
-    while (nextObject(kind,-1,at)) {
-        if (omit && at == *omit)
-            continue;
-        MapTarget candidate;
-        if (!targetAt(at,candidate) || (!covered && candidate.occupant >= 0))
-            continue;
-        if (kind == ARTIFACT && (unsigned(candidate.subtype) >= kNumArtifactTypes ||
-            !akArtifactTraits[candidate.subtype].m_name))
-            continue;
-        if (kind == SPELL_SCROLL && candidate.spell < 0)
-            continue;
-        if (value >= 0 && value != (kind == SPELL_SCROLL ? candidate.spell : candidate.subtype))
-            continue;
-        if (hits == pick)
-            out = candidate;
-        ++hits;
-    }
-    return hits;
-}
-
 bool closedMine(int index)
 {
     const mine& source = gpGame->minePool[index];
@@ -196,20 +171,6 @@ bool closedMine(int index)
         return false;
     const NewmapCell* gate = gpGame->get_cell(at);
     return gate->type == TAdventureObjectType(1) && !gate->is_trigger;
-}
-
-// Option 755 and the deeds of WoG 31 both enumerate type 53 with UN:U.
-// A mine's place in the ownership list need not match its entrance's
-// place on the map. A hero on the entrance still leaves the mine there.
-int nextMine(type_point& at)
-{
-    NewmapCell* cell;
-    while ((cell = nextObject(MINE, -1, at)) != NULL) {
-        const u32 id = cell->get_map_extraInfo();
-        if (id < gpGame->minePool.size() && unsigned(gpGame->minePool[id].type) < NUM_RESOURCES)
-            return int(id);
-    }
-    return -1;
 }
 
 } // namespace Era

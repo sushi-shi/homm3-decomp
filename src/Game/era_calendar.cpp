@@ -289,11 +289,6 @@ static int nextSetup(SetupKind pool)
     return -1;
 }
 
-bool canPlaceBand()
-{
-    return nextSetup(BandSetup) >= 0;
-}
-
 bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact)
 {
     const int index = nextSetup(BandSetup);

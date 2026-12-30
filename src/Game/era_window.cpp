@@ -863,21 +863,6 @@ int askFlag(const char* text, const int* colors, int count, const char* neutral)
     return answer > 0 ? players[answer - 1] : -2;
 }
 
-int askPlayer(const char* text, int me, int which)
-{
-    int colors[kNumPlayers], n = 0;
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (i == me || gpGame->playerDead[i])
-            continue;
-        const bool friendly = gpGame->sMapHeader.teamInfo[i] == gpGame->sMapHeader.teamInfo[me];
-        if (which && friendly != (which == FriendlyFlags))
-            continue;
-        colors[n++] = i;
-    }
-    const int answer = askFlag(text, colors, n, NULL);
-    return answer >= 0 ? answer : me;
-}
-
 // ------------------------------------------------------------ colours in a text
 
 std::string colorTags(const char* text)
@@ -1409,7 +1394,6 @@ void change(WindowResult& r, int op, int item, int value, const char* text)
 
 void setText(WindowResult& r, int item, const char* text) { change(r, WindowChangeText, item, 0, text); }
 void setHint(WindowResult& r, int item, const char* text) { change(r, WindowChangeHint, item, 0, text); }
-void setFrame(WindowResult& r, int item, int frame) { change(r, WindowChangeFrame, item, frame); }
 
 void setVisible(WindowResult& r, int item, bool shown)
 {
@@ -1424,20 +1408,7 @@ void setPlace(WindowResult& r, int item, int x, int y, int w, int h)
     change(r, WindowChangeHeight, item, h);
 }
 
-void setSpot(WindowResult& r, int item, int x, int y)
-{
-    change(r, WindowChangeX, item, x);
-    change(r, WindowChangeY, item, y);
-}
-
-void setSprite(WindowResult& r, int item, const char* name, int frame)
-{
-    change(r, WindowChangeSprite, item, 0, name);
-    setFrame(r, item, frame);
-}
-
 void enableItem(WindowResult& r, int item, bool on) { change(r, WindowChangeEnable, item, on); }
-void setOwner(WindowResult& r, int player) { change(r, WindowChangePlayer, WindowDriver::Frame, player); }
 
 std::string amountText(int amount)
 {

@@ -55,7 +55,6 @@ void releaseBand(int i);
 void updateGuarded(const type_point& point);
 // The widths of MonsterInfo.index and the pickup and bank indices.
 enum { MonsterSetupCount = 256, SiteSetupCount = 4096 };
-bool canPlaceBand();
 bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact);
 // The same for an object of this kind that a script puts on the map: artifacts, scrolls,
 // resources and monsters count as customized from then on. A creature bank

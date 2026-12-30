@@ -199,28 +199,6 @@ void PanelSlider::place(int left, int top, int h, int rows, int shown)
 
 void PanelSlider::on_state_change() { m_window.scrolled(*this); }
 
-void PanelSlider::dress(const char* picture, const char* track)
-{
-    if (!havePicture("of a plugin", picture, true))
-        return;
-    ResourceManager::Dispose(sliderSprite);
-    sliderSprite = ResourceManager::GetSprite(picture);
-    if (havePicture("of a plugin", track, false))
-        m_track = track;
-}
-
-void PanelSlider::Draw() const
-{
-    slider::Draw();
-    const ModPicture* track = m_track.empty() ? NULL : ResourceManager::GetModPicture(m_track.c_str());
-    if (!track)
-        return;
-    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-    track->Draw(screen, parentWindow->x + x, parentWindow->y + y + knob_start, width, length - 2 * knob_start);
-    sliderSprite->DrawInterface(SLIDER_KNOB_FRAME, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(), screen,
-                                parentWindow->x + x, parentWindow->y + y + knobPos, false);
-}
-
 PanelField::PanelField(int x, int y, int w, int h, int length, int color, int id)
     : textEntryWidget(x, y, w, h, length, "", "smalfont.fnt", color, font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                       NULL, 0, id, 0, READ_TYPE_INSET, 0, 0)

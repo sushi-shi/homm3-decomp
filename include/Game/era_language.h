@@ -17,8 +17,6 @@ enum DialogFont { SmallFont, MediumFont, BigFont };
 const char* dialogFont(DialogFont face);
 // WoG's native dialogs also read their own numbered text resource.
 const char* dialogText(unsigned row, const char* fallback);
-// Reread the Lang folders, retaining pointers already given to tables and windows.
-void reloadPlaceTexts();
 // A signed setting. On failure keep the supplied number unchanged.
 bool parseModNumber(const char* text, int& number);
 // Skip a staged mod whose rules are absent from this game.

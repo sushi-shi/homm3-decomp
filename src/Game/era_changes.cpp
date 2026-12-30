@@ -66,20 +66,6 @@ void applyChange(const Wallet& previous, const ResourceDelta& payment)
         store(Mithril, previous.player, previous.resources[NUM_RESOURCES] + payment.change[NUM_RESOURCES]);
 }
 
-bool canTransfer(const Wallet& sender, const Wallet& receiver, const int* amount,
-                 ResourceDelta& debit, ResourceDelta& credit)
-{
-    if (sender.player == receiver.player)
-        return false;
-    for (int i = 0; i <= NUM_RESOURCES; ++i) {
-        if (amount[i] < 0)
-            return false;
-        debit.change[i] = -amount[i];
-        credit.change[i] = amount[i];
-    }
-    return canAdjust(sender, debit) && canAdjust(receiver, credit);
-}
-
 // Only the extension resource has a separate saved row. Check this
 // after checking both balances, so the addition is representable.
 int walletRows(const Wallet& previous, const ResourceDelta& payment)

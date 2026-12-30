@@ -520,17 +520,6 @@ bool askLine(const char* title, const char* prompt, char* output, int capacity)
     return true;
 }
 
-bool textInput(const char* title, const char* prompt, char* output, int capacity)
-{
-    return askLine(title, prompt, output, capacity) && *output;
-}
-
-int numberInput(const char* title, const char* prompt, int maximum)
-{
-    int result = boundedInput(title,prompt,1,maximum);
-    return result < 0 ? 0 : result;
-}
-
 int boundedInput(const char* title, const char* prompt, int minimum, int maximum)
 {
     if (maximum < minimum)

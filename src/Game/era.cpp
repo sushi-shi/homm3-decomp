@@ -148,14 +148,6 @@ ObstacleRolls::~ObstacleRolls()
     --s_depth;
 }
 
-// Some port records store two bytes as one roll. Keep the order of those
-// two draws independent of the width available to a single script request.
-unsigned short roll16()
-{
-    int high = Random(0, 255);
-    return static_cast<unsigned short>(high * 256 + Random(0, 255));
-}
-
 static unsigned independentSeed()
 {
     GUID id;

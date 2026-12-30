@@ -45,14 +45,9 @@ public:
 void change(WindowResult& r, int op, int item, int value, const char* text = "");
 void setText(WindowResult& r, int item, const char* text);
 void setHint(WindowResult& r, int item, const char* text);
-void setFrame(WindowResult& r, int item, int frame);
 void setVisible(WindowResult& r, int item, bool shown);
 void setPlace(WindowResult& r, int item, int x, int y, int w, int h);
-void setSpot(WindowResult& r, int item, int x, int y);
-void setSprite(WindowResult& r, int item, const char* name, int frame);
 void enableItem(WindowResult& r, int item, bool on);
-// The colour of the frame.
-void setOwner(WindowResult& r, int player);
 
 // Opens a window by its place in the windowKind list of era/schema.py. True
 // when the player left it with OK.
@@ -85,12 +80,7 @@ int askRadio(const char* caption, const char* const* rows, int count, int start)
 // A text and a title above a line to write in, IF:D and IF:E with "line". True
 // after OK. "line" holds what was typed after Cancel too, as in the original.
 bool askText(const char* text, const char* title, char* line, int capacity, bool cancel = true);
-// WOG_SetupMultiPlayerDlg of WoG: the flags of the living players but "me" and,
-// with a name for it, the grey one first. Returns the player, -1 for the grey
-// flag and "me" after Cancel.
-enum { EnemyFlags = -1, AllFlags, FriendlyFlags };
-int askPlayer(const char* text, int me, int which = AllFlags);
-// The flags of these colors, after a neutral one if it has a name. The color,
+// WOG_SetupMultiPlayerDlg of WoG: the flags of these colors, after a neutral one if it has a name. The color,
 // -1 for the neutral flag and -2 after Cancel.
 int askFlag(const char* text, const int* colors, int count, const char* neutral);
 

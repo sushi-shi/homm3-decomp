@@ -180,13 +180,6 @@ static bool entrance(const CObjectType& shape, int& left, int& up)
     return false;
 }
 
-type_point siteEntrance(const type_point& corner, int kind, int subtype, int terrain)
-{
-    const CObjectType* shape = templateFor(kind, subtype, terrain);
-    int left, up;
-    return shape && entrance(*shape, left, up) ? type_point(corner.x - left, corner.y - up, corner.z) : corner;
-}
-
 // Offset the lower right corner C to keep entrance E fixed. New walls
 // may cover already blocked tiles (#), never a passable tile or a trigger.
 //

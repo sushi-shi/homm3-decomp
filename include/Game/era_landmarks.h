@@ -18,7 +18,6 @@ bool isMithrilPile(const NewmapCell* cell);
 extern i32 g_mapInMemory;
 int takeMithril(hero* who, NewmapCell* cell);
 void readLandmarks(NewfullMap& map);
-void joinArmy(hero* who, int type, int count, bool human);
 int innateSkill(const hero* who, int skill);
 }
 #endif
