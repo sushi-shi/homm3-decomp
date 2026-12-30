@@ -16,6 +16,10 @@ local dialog = table.freeze({
 export type Button = number
 local button = table.freeze({elsewhere = -1, close = 30720, cancel = 30721, okay = 30722})
 
+-- The frames of a box beside a choice.
+export type Box = number
+local box = table.freeze({empty = 0, marked = 1})
+
 local function text(window: W.Window, number: C.Control, words: string)
     local item = window:part(number)
     if item then item.text = words end
@@ -57,7 +61,7 @@ local function click(window: W.Window, numbers: {C.Control}): (C.Control?, boole
     for _, number in ipairs(numbers) do
         if window:part(number) == clicked then return number, window.right end
     end
-    return -1, false
+    return button.elsewhere, false
 end
 
 -- A window of texts beside the mouse, or one message if the file is missing.
@@ -83,6 +87,6 @@ local function popup(file: string, id: Dialog, first: C.Control, texts: {string}
 end
 
 return table.freeze({
-    dialog = dialog, button = button,
+    dialog = dialog, button = button, box = box,
     text = text, hint = hint, visible = visible, frame = frame, picture = picture, open = open, click = click, popup = popup,
 })
