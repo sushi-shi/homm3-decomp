@@ -23,7 +23,8 @@ which the mod runs on, plays it at 0,370; Complete, our game, at 0,0."""
 
 [[pictures]]
 files = ["1024x768-mode*/main-menu.png", "1024x768-mode*/new-game.png",
-         "1024x768-mode*/scenario-list.png", "1024x768-mode*/menus/*.png"]
+         "1024x768-mode*/scenario-list.png", "1024x768-mode*/menus/*.png",
+         "1024x768-mode*/hero-picker/*.png"]
 areas = [[112, 454, 4, 4], [112, 84, 4, 4]]
 reason = """The menus' background film is 4 x 4 pixels. Shadow of Death, \
 which the mod runs on, plays it at 0,370 of the menu; Complete, our game, \
@@ -31,7 +32,7 @@ at 0,0."""
 
 [[pictures]]
 files = ["800x600-mode*/scenario-list.png",
-         "800x600-mode*/menus/scenario-list.png",
+         "800x600-mode*/menus/scenario-list*.png",
          "800x600-mode*/menus/random-map-panel.png",
          "800x600-mode*/menus/advanced-options.png"]
 areas = [[637, 105, 128, 20], [637, 509, 128, 20]]
@@ -40,9 +41,10 @@ multiplayer rules they open are not part of our game."""
 
 [[pictures]]
 files = ["1024x768-mode*/scenario-list.png",
-         "1024x768-mode*/menus/scenario-list.png",
+         "1024x768-mode*/menus/scenario-list*.png",
          "1024x768-mode*/menus/random-map-panel.png",
-         "1024x768-mode*/menus/advanced-options.png"]
+         "1024x768-mode*/menus/advanced-options.png",
+         "1024x768-mode*/hero-picker/*.png"]
 areas = [[749, 189, 128, 20], [749, 593, 128, 20]]
 reason = """The buttons "PvP options" and "More Options...": the \
 multiplayer rules they open are not part of our game."""
@@ -56,7 +58,8 @@ multiplayer rules our game does not have, so it keeps the original's \
 panel."""
 
 [[pictures]]
-files = ["1024x768-mode*/menus/advanced-options.png"]
+files = ["1024x768-mode*/menus/advanced-options.png",
+         "1024x768-mode*/hero-picker/*.png"]
 areas = [[171, 94, 361, 72], [130, 614, 401, 61]]
 reason = """The mod's panel has the box "Wars of Mages" in place of the \
 help text and its list of turn timers under the players; both are \
@@ -111,11 +114,15 @@ reason = "Animated objects of the map, reduced, in another phase."
 files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/scenario-start.png",
          "1024x768-mode*/advmap/*.png", "1024x768-mode*/combat/*.png",
+         "1024x768-mode*/combat-spellbook/*.png",
+         "1024x768-mode*/screen-art/*.png",
+         "1024x768-mode*/smooth-movement/*.png",
+         "1024x768-mode*/spellbook-scrolls/*.png",
+         "1024x768-mode*/text-box/*.png", "1024x768-mode*/town-art/*.png",
          "1024x768-mode*/town-keys/*.png"]
-areas = [[812, 742, 210, 24]]
-reason = """The mod's bar while its online lobby is on: the date at the \
-right, without a box, and the lobby's button. Our game has no lobby and \
-shows the mod's bar without it."""
+areas = [[971, 742, 51, 24]]
+reason = """The button of the mod's online lobby at the end of the bar. Our \
+game has no lobby and leaves the place empty."""
 
 # ----------------------------------------------------------------- town
 
@@ -232,14 +239,6 @@ reason = """The Conflux's sky, fire and water round the window in another \
 phase."""
 
 [[pictures]]
-files = ["1024x768-mode*/town-art/*.png",
-         "1024x768-mode*/spellbook-scrolls/*.png",
-         "1024x768-mode*/combat-spellbook/*.png"]
-areas = [[812, 742, 210, 24]]
-reason = """The right end of the mod's bar while its online lobby is on, round \
-the window: the date without a box and the lobby's button."""
-
-[[pictures]]
 files = ["1024x768-mode*/town-art/town.png"]
 areas = [[640, 148, 112, 64], [160, 196, 32, 48], [144, 228, 48, 16],
          [384, 276, 144, 64], [816, 276, 96, 32], [208, 292, 96, 96],
@@ -329,6 +328,14 @@ files = ["1024x768-mode5-on-1600x1200/*.screen.png"]
 areas = [[800, 600, 16, 28]]
 reason = """The pointer, a Windows cursor in the middle of the display: \
 the mod's display was saved without it."""
+
+[[pictures]]
+files = ["800x600-mode5-on-1200x900/gdi-filters/filter-4.screen.png",
+         "800x600-mode5-on-1200x900/gdi-filters/filter-5.screen.png"]
+areas = [[1198, 0, 1, 1]]
+reason = """The mod reads a pixel past its enlarged picture here, and shows \
+another colour in each run. Ours takes black there, as the mod does in the \
+other rows. Filter 5 does not draw the first row and shows filter 4's."""
 
 [[pictures]]
 files = ["800x600-mode5-on-1200x900/*.screen.png"]
