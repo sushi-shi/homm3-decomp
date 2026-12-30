@@ -224,8 +224,13 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     if (Heroes[currControl])
         mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
 #else
-    TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
-                                                        m_magicTerrain);
+    // FixNoHero4SpellLevelCalc of WoG (0x767CBA): without a hero only the
+    // ground gives a rank.
+    TSkillMastery mastery = eMasteryNone;
+    if (Heroes[currControl] || !Era::plugins())
+        mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
+    else if (akSpellTraits[spellToCast].m_school & boostedSpellSchools(m_magicTerrain))
+        mastery = eMasteryExpert;
 #endif
     switch (spellToCast) {
     case eSpellQuicksand:
