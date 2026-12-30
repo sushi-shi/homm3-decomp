@@ -93,6 +93,14 @@ enum EKeyCodes {
     KEYCODE_BACKSLASH = 0x2b,
     KEYCODE_COMMA = 0x33,
     KEYCODE_PERIOD = 0x34,
+    KEYCODE_MINUS = 0x0c,
+    KEYCODE_EQUALS = 0x0d,
+    KEYCODE_LEFT_BRACKET = 0x1a,
+    KEYCODE_RIGHT_BRACKET = 0x1b,
+    KEYCODE_F9 = 0x43,
+    // The signs of the number pad.
+    KEYCODE_KP_MINUS = 0x4a,
+    KEYCODE_KP_PLUS = 0x4e,
     // The two SHIFT keys: THeroScreenWindow::WindowHandler re-evaluates its rollover
     // when either is pressed or released.
     KEYCODE_LEFT_SHIFT = 0x2a,
