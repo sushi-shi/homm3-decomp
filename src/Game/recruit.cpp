@@ -1266,14 +1266,14 @@ public:
     //     64 |                 |     |
     //        |    creature     |     |
     //    195 | left   | number |     |
-    //        | ==== slider === |     |
+    //    221 | ==== slider === |     |
     //    241 | min    |    max |     |
-    //        | cost       cost |     |
+    //    278 | icon       icon |     |
+    //    313 | cost       cost |     |
     //        +-----------------+     +---
     enum ELayout {
         HEIGHT = 512,
         SIDE_MARGIN = 22,
-        MINIMUM_COLUMNS = 2,
         CREATURE_WIDTH = 100,
         CREATURE_HEIGHT = 130,
         COLUMN_GAP = 8,
@@ -1384,8 +1384,8 @@ TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
     if (!m_builtLevels)
         return;
 
-    width = max(m_builtLevels, i32(MINIMUM_COLUMNS)) * COLUMN_PITCH - COLUMN_GAP
-        + 2 * SIDE_MARGIN;
+    // At least two columns wide, a little above the middle of the screen.
+    width = max(m_builtLevels, 2) * COLUMN_PITCH - COLUMN_GAP + 2 * SIDE_MARGIN;
     x = CenteredPopupX(width);
     y = CenteredPopupY(height) - 16;
     Widgets.reserve(200);

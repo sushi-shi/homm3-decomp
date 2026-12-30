@@ -110,8 +110,6 @@ private:
     };
     // tp_sel.def, laid over the portrait of a row.
     enum EMarkFrame { MARK_FRAME_EMPTY = 0, MARK_FRAME_MARKED = 1 };
-    // itpa.def, for a row without a town.
-    enum { EMPTY_PORTRAIT_FRAME = 0 };
     static void SliderMoved(i32 position, heroWindow* window);
     bool Reaches(const town* entry) const;
     bool Greyed(const town* entry) const;
