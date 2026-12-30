@@ -116,16 +116,14 @@
         {"rule": "dragonheart_summons.towers", "when": {"what": "towerShots"}}
       ],
       "StackNumber": [
-        {"rule": "dragonheart_summons.answer", "when": {"number": "answer"}},
+        {"rule": "dragonheart_summons.answer", "priority": 10, "when": {"number": "answer"}},
+        {"rule": "responses.answer", "when": {"number": "answer"}},
         {"rule": "dragonheart_summons.secondBlow", "when": {"number": "blows"}},
         {"rule": "dragonheart_summons.courage", "when": {"number": "morale"}}
       ],
       "StackTurn": "dragonheart_summons.call",
       "Description": "responses.describe",
-      "BattleStrike": "responses.defend",
-      "Damaging": {"rule": "responses.sidestep", "when": {"magic": true, "beside": true, "estimate": false}},
-      "BattleDamage": "responses.reduce",
-      "BattleEstimate": "responses.forecast",
+      "Damaging": {"rule": "responses.sidestep", "when": {"beside": true, "estimate": false}},
       "AdventureEnter": {"rule": "site_offers.enter", "priority": -500},
       "AdventureEnd": {"rule": "site_offers.depart", "priority": -500},
       "AdventureQuery": {"rule": "site_offers.query", "priority": -1000},

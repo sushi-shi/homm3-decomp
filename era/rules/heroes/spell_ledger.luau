@@ -105,10 +105,14 @@ local sheet = table.freeze({
     row(0, 0, 0, {0, 0, 0, 0}, {1, 1, 1, 1, 1, 1, 1, 1, 1}, {1, 1, 1, 1}), -- Acid Breath
 })
 
-local messengers = table.freeze({C.creature.fireMessenger, C.creature.earthMessenger,
-    C.creature.waterMessenger, C.creature.airMessenger})
-local orbs = table.freeze({C.item.orbOfTempestuousFire, C.item.orbOfSilt,
-    C.item.orbOfDrivingRain, C.item.orbOfTheFirmament})
+-- What an elemental spell calls in place of its elementals, and the orb that
+-- strengthens it.
+local messengers = table.freeze({
+    [spell.summonFire] = {creature = C.creature.fireMessenger, orb = C.item.orbOfTempestuousFire},
+    [spell.summonEarth] = {creature = C.creature.earthMessenger, orb = C.item.orbOfSilt},
+    [spell.summonWater] = {creature = C.creature.waterMessenger, orb = C.item.orbOfDrivingRain},
+    [spell.summonAir] = {creature = C.creature.airMessenger, orb = C.item.orbOfTheFirmament},
+})
 
 local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
     if e.source then
@@ -118,11 +122,8 @@ local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
     end
     if e.id == spell.deathRipple then r.limits.recipient = "living" end
     if e.id >= spell.summonFire and e.id <= spell.summonAir then
-        local index = e.id - spell.summonFire + 1
         r.limits.mixedSummons = true
         r.limits.fullArmyWarning = true
-        r.summon.messenger = messengers[index]
-        r.summon.orb = orbs[index]
     end
     local rule = sheet[e.id + 1]
     if not rule then return end
@@ -186,4 +187,4 @@ local function startingMagic(_: E.MapRead, _r: E.MapReadResult)
     end
 end
 
-return table.freeze({define = define, startingMagic = startingMagic})
+return table.freeze({messengers = messengers, define = define, startingMagic = startingMagic})

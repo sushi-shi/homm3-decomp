@@ -11,11 +11,11 @@ class armyGroup;
 
 namespace Era {
 enum CastStep {
-    CastPrepare = BattleCastStepPrepare, CastQuantity = BattleCastStepQuantity,
+    CastQuantity = BattleCastStepQuantity,
     CastObservation = BattleCastStepWatch, CastSummon = BattleCastStepSummon, CastBoost = BattleCastStepBoost,
     CastOffer = BattleCastStepOffer, CastStart = BattleCastStepBegin, CastResolve = BattleCastStepResolve,
     CastSetup = BattleCastStepSetup, CastVisible = BattleCastStepVisible, CastRound = BattleCastStepRound,
-    CastTurn = BattleCastStepTurn, CastOpening = BattleCastStepOpening, CastReflect = BattleCastStepReflect,
+    CastTurn = BattleCastStepTurn, CastOpening = BattleCastStepOpening,
     CastRemember = BattleCastStepRemember, CastRecall = BattleCastStepRecall
 };
 struct Listener;
@@ -45,7 +45,6 @@ bool canLayTrap(int spell, bool enemyNative);
 bool acceptsSpellTarget(int spell, unsigned attributes);
 bool spellWard(int spell, const hero* defender);
 bool reflectsSpell(const army* target, int spell, int side);
-void reflectMagic(combatManager& battle);
 struct SpellQuote {
     int cost;
     bool available, affordable;

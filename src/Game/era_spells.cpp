@@ -273,53 +273,10 @@ bool reflectsSpell(const army* target, int spell, int side)
         target->get_owning_side() != side && spell != eSpellDispel;
 }
 
-// The human targeting dialog has already resolved Magic Mirror. An AI
-// order reaches this point with its second hex still vacant.
-void reflectMagic(combatManager& battle)
-{
-    const int side = battle.currControl;
-    const int spell = battle.giNextActionExtra;
-    if (!handles(onBattleCast) || battle.giNextAction != COMBAT_ACTION_CAST_SPELL ||
-        unsigned(side) >= 2 || !combatManager::ValidHex(battle.giNextActionGridIndex) ||
-        battle.giNextActionGridIndex2 != combatManager::INVALID_HEX_INDEX ||
-        spell < eSpellFirstCombatSpell || spell >= kNumSpells ||
-        spell == eSpellSacrifice || spell == eSpellTeleport)
-        return;
-    const hero* caster = battle.Heroes[side];
-    if (!caster || unsigned(caster->id)>=kNumHeroes || gpGame->IsHuman(caster->playerOwner))
-        return;
-    const int rank = caster->get_spell_level(SpellID(spell),battle.m_magicTerrain);
-    if (unsigned(rank)>eMasteryExpert || !SpellTargetsASingleArmy(spell,rank))
-        return;
-    const army* target = battle.cell[battle.giNextActionGridIndex].get_army();
-    if (!reflectsSpell(target, spell, side) || target->get_spell_time(eSpellBacklash) <= 0)
-        return;
-    const int mastery = target->get_spell_level(eSpellBacklash);
-    if (unsigned(mastery) > eMasteryExpert)
-        return;
-
-    CastDelivery call(CastReflect,battle);
-    BattleCast& e = call.input;
-    snapshotCast(e.cast,caster,spell,battle.iSideSpellPower[side],rank);
-    snapshotStack(e.subject,target);
-    e.order.side = side;
-    e.mirrorEffect = akSpellTraits[eSpellBacklash].m_mastery_bonus[mastery];
-    if (!call.collect())
-        return;
-    const int index = call.result.target;
-    if (index >= 0 && index < battle.numArmies[side] && activeTarget(battle.Armies[side][index]))
-        battle.giNextActionGridIndex2 = battle.Armies[side][index].gridIndex;
-}
-
 static Cast* g_cast;
 
-Cast::Cast(const hero* who, int spell, const CastCharge* charge)
-    : m_who(who), m_spell(spell), m_previous(g_cast)
+Cast::Cast(const hero* who, int spell) : m_who(who), m_spell(spell), m_previous(g_cast)
 {
-    if (charge)
-        m_charge = *charge;
-    else
-        m_charge.damage = 0;
     g_cast = this;
 }
 
@@ -376,7 +333,7 @@ CastDelivery::CastDelivery(CastStep step, const combatManager& battle)
     snapshotStack(input.subject, NULL);
     result.creature = -1;
     result.target = -1;
-    if (step==CastSetup || step==CastStart || step==CastOpening || step==CastReflect ||
+    if (step==CastSetup || step==CastStart || step==CastOpening ||
         step==CastRemember || step==CastRecall)
         for (int side=0; side<2; ++side)
             for (int i=0; i<21; ++i) {
@@ -431,11 +388,8 @@ static bool validMemory(const BattleCast& e,const CastMemory& m)
 static bool validTarget(const BattleCast& e,const BattleCastResult& r)
 {
     const BattleSpell& strike=r.strike;
-    if (r.target<0 || e.step==CastReflect) {
-        if (strike.spell || strike.rank || strike.power)
-            return false;
-        return r.target<0 || e.targets[e.order.side*21+r.target].active;
-    }
+    if (r.target<0)
+        return !strike.spell && !strike.rank && !strike.power;
     if (e.step!=CastOpening || strike.spell<eSpellFirstCombatSpell || !e.learned[strike.spell])
         return false;
     const int flags=akSpellTraits[strike.spell].m_flags;
@@ -449,9 +403,7 @@ static bool validCastReply(const BattleCast& e, const BattleCastResult& r)
     const int step = e.step;
     if (!validTarget(e,r) || !validMemory(e,r.memory))
         return false;
-    if (step != CastPrepare && (r.effect || r.flashes))
-        return false;
-    if (step != CastPrepare && step != CastOffer && (r.charge || r.prompt[0]))
+    if (step != CastOffer && (r.charge || r.prompt[0]))
         return false;
     if (step != CastQuantity && step != CastSummon && (r.quantity || r.creature != -1))
         return false;
@@ -604,24 +556,18 @@ static int spellQuantity(const combatManager* battle, const CastContext& cast, i
     return amount;
 }
 
-int Cast::quantity(const combatManager& battle, int power, int level, int ordinary, const int* counts) const
-{
-    if (!handles(onBattleCast) || unsigned(level) > eMasteryExpert || unsigned(m_spell) >= kNumSpells)
-        return ordinary;
-    CastContext cast = {0};
-    snapshotCast(cast, m_who, m_spell, power, level);
-    cast.terrain = boostedSpellSchools(battle.m_magicTerrain);
-    if (counts)
-        for (int i = 0; i < 4; ++i)
-            cast.effect[i] = counts[i];
-    return spellQuantity(&battle, cast, ordinary, NULL);
-}
-
 int elemental(const hero* who, int spell, int power, int level, int& creature, const combatManager* battle)
 {
     if (unsigned(level) > eMasteryExpert || spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
         return 0;
-    const int ordinary = akSpellTraits[spell].m_mastery_bonus[level] * power;
+    // Only a hero's own cast counts as an order, not that of an artifact.
+    const bool ordered = !battle || battle->giNextAction == COMBAT_ACTION_CAST_SPELL;
+    const int chosen = spellExtent(SpellNumberCreature, who, spell, creature, creature, power, level, ordered);
+    if (unitAvailable(chosen))
+        creature = chosen;
+    const int usual = akSpellTraits[spell].m_mastery_bonus[level] * power;
+    const int asked = spellExtent(SpellNumberQuantity, who, spell, usual, creature, power, level, ordered);
+    const int ordinary = asked > 0 ? asked : usual;
     if (!handles(battle ? onBattleCast : onBattleEstimate))
         return ordinary;
     const SummonChoices& choices = s_summons[spell];
@@ -654,76 +600,6 @@ int elemental(const hero* who, int spell, int power, int level, int& creature, c
         }
     }
     return spellQuantity(battle, cast, ordinary, &creature, summoner);
-}
-
-// A single choice belongs to the player casting, even when the map turn
-// belongs to the other hero. A declined offer leaves the ordinary spell.
-CastCharge Cast::prepare(const combatManager& battle, int spell, int hex, int mastery)
-{
-    CastCharge none = {0};
-    const int side = battle.currControl;
-    if (!handles(onBattleCast) || network() || unsigned(side) > 1 ||
-        unsigned(spell) >= kNumSpells || unsigned(mastery) > eMasteryExpert)
-        return none;
-    const hero* caster = battle.Heroes[side];
-    if (!caster || unsigned(caster->id) >= kNumHeroes)
-        return none;
-    const bool human = gpGame->IsHuman(battle.iPlayer[side]);
-    if (human && (battle.IsQuickCombat() || unsigned(caster->playerOwner) >= kNumPlayers ||
-        !(iMPNetProtocol == MP_HOTSEAT ? gpGame->IsHuman(caster->playerOwner)
-                                     : gpGame->IsLocalHuman(caster->playerOwner))))
-        return none;
-    Listener who;
-    for (bool more = firstListener(onBattleCast, who); more; more = nextListener(who)) {
-        CastDelivery call(CastPrepare, battle);
-        BattleCast& e = call.input;
-        snapshotCast(e.cast, caster, spell, battle.iSideSpellPower[side], mastery);
-        e.cast.terrain = boostedSpellSchools(battle.m_magicTerrain);
-        e.hex = hex;
-        if (!call.send(who))
-            continue;
-        const BattleCastResult& r = call.result;
-        if ((r.effect != 0) != (r.flashes != 0) ||
-            (r.charge != 0) != (r.prompt[0] != 0) ||
-            (!r.charge && r.effect)) {
-            rejectRequest(who, "incomplete spell charge");
-            continue;
-        }
-        if (!r.charge)
-            continue;
-        if (human) {
-            NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_SPELL, spell,
-                         -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-                return none;
-        }
-        if (!activeListener(who) || gpCombatManager != &battle || battle.currControl != side || battle.Heroes[side] != caster ||
-            caster->id != e.cast.hero || caster->mana != e.cast.mana)
-            return none;
-        CastCharge chosen = {r.charge, r.effect, r.flashes};
-        return chosen;
-    }
-    return none;
-}
-
-// The accepted quote replaces the base before Sorcery, orbs, protection
-// and resistance. A reflected shot flashes over its actual recipient.
-bool Cast::chargeHit(const combatManager& battle, const hero* caster, int spell, const army& target, i32& damage)
-{
-    if (!active(spell) || !g_cast->m_charge.damage || !caster || caster != source() ||
-        unsigned(battle.currControl) >= 2 || battle.Heroes[battle.currControl] != caster)
-        return false;
-    const CastCharge chosen = g_cast->m_charge;
-    g_cast->m_charge.damage = 0;
-    if (damage >= chosen.damage)
-        return false;
-    damage = chosen.damage;
-    if (chosen.effect && !battle.IsQuickCombat() && combatManager::ValidHex(target.gridIndex)) {
-        combatManager& scene = const_cast<combatManager&>(battle);
-        for (int i = 0; i < chosen.flashes; ++i)
-            scene.SpellEffect(chosen.effect, const_cast<army*>(&target), 100, false);
-    }
-    return true;
 }
 
 }

@@ -5720,7 +5720,7 @@ bool hero::is_in_patrol_radius(type_point point) const
 i32 hero::modify_spell_damage(SpellID spell, i32 damage,
                               const class army* target_army) const
 {
-    float value = static_cast<float>(damage);
+    float value = static_cast<float>(Era::spellStrength(*this, spell, damage));
     i32 school = akSpellTraits[spell].m_school;
     if (((school & eSchoolAir) && IsWieldingArtifact(eArtifactOrbOfTheFirmament))
         || ((school & eSchoolEarth) && IsWieldingArtifact(eArtifactOrbOfSilt))
@@ -5730,9 +5730,9 @@ i32 hero::modify_spell_damage(SpellID spell, i32 damage,
     }
     value = GetSorceryFactor() * value;
     if (target_army)
-        value = static_cast<float>(
+        value = static_cast<float>(Era::spellSpecialty(*this, spell,
                     GetHeroSpellBonus(spell, target_army->sMonInfo.level,
-                                      static_cast<i32>(value)))
+                                      static_cast<i32>(value))))
                 + value;
     return static_cast<i32>(value);
 }

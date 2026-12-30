@@ -1301,7 +1301,8 @@ void army::range_attack()
     }
     if (combat.rage == Era::AttackRageClear || (berserk && combat.rage != Era::AttackRageRetain))
         CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
-    if (Era::strikeResponse(this, target, true)) {
+    if (armyType != eCreatureArrowTower && numTroops > 0 && target->numTroops > 0 && !target->IsIncapacitated()
+        && Era::answers(*target, *this, true) && target->can_shoot(NULL)) {
         // Option 350:68-75 and BattleStack_Shoot (9999 era:2818) aim a
         // single shot. The answer does not end the Lizard Warrior's turn.
         const bool twice = target->Is(creatureTwoAttacks);
@@ -1927,7 +1928,8 @@ void army::do_attack(ECombatDirection direction)
     if (armyToAttack->spellInfluence[eSpellParalyze])
         armyToAttack->residualParalyze = true;
     i32 ordinal = 0;
-    bool firstStrike = Era::strikeResponse(this, armyToAttack, false);
+    bool firstStrike = numTroops > 0 && armyToAttack->numTroops > 0 && !armyToAttack->IsIncapacitated()
+        && Era::answers(*armyToAttack, *this, false) == Era::ReplyBefore;
     SpellID pending = eSpellNone;
     if (firstStrike) {
         // Option 996:56-76 holds the spell meant for the Gnolls until

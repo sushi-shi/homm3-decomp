@@ -173,16 +173,13 @@ local function helpers(e: E.BattleStarted, _r: E.BattleStartedResult)
     end
 end
 
-local function snow(hit: E.DamageContext, damage: number): number
-    local group = hit.impact.source.stack
-    if hit.step == "magic" and hit.spell == C.spell.iceBolt and hit.selection == -1 and damage > 0
-        and group.unit == C.creature.santaGremlin and group.count > 0 then
-        return math.min(damage, G.measure("power", 0) * group.count)
+-- The Ice Bolt of a Santa Gremlin itself.
+local function winter(e: E.Damaging, r: E.DamagingResult)
+    local gremlin = e.source
+    if gremlin and gremlin.creature == C.creature.santaGremlin and gremlin.alive then
+        r.amount = math.min(r.amount, G.measure("power", 0) * gremlin.count)
     end
-    return damage
 end
-
-local winter = Combat.damage(snow)
 
 local wards = {C.spell.protectAir, C.spell.protectFire, C.spell.protectWater, C.spell.protectEarth}
 local function duration(e: E.StackNumber, r: E.StackNumberResult)
@@ -225,5 +222,5 @@ return table.freeze({
     formation = formation, shortcut = shortcut, quick = quick, fortification = fortification,
     health = health, medicine = medicine, healing = healing, tents = tents, lessons = lessons, packing = packing, cure = cure, rescue = rescue,
     ownLosses = ownLosses, raising = raising, taper = taper, helpers = helpers,
-    winter = winter.apply, estimate = winter.estimate, duration = duration,
+    winter = winter, duration = duration,
 })

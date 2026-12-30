@@ -655,7 +655,6 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         return;
 
     i32 mana_cost = 0;
-    Era::CastCharge charge = {0};
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->name);
@@ -676,9 +675,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         mana_cost = castingHero->GetManaCost(spellId,
                                               ArmyGroups[other_side],
                                               m_magicTerrain);
-        charge = Era::Cast::prepare(*this, spellId, targetIndex, mastery);
-        if (charge.damage)
-            mana_cost = castingHero->mana;
+        mana_cost = Era::spellPayment(*castingHero, spellId, mana_cost);
         castingHero->UseSpell(mana_cost);
         bSpellsCast[currControl] = 1;
         if (gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
@@ -782,7 +779,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         spellWorks = SpellCastWorks(spellId, currControl, target, redirected,
                                      bIsMonsterSpell);
 
-    Era::Cast cast(bIsMonsterSpell ? NULL : castingHero, spellId, spellWorks ? &charge : NULL);
+    Era::Cast cast(bIsMonsterSpell ? NULL : castingHero, spellId);
     if (spellWorks) {
         if (!IsQuickCombat())
             launch_sample(traits->m_sample);
@@ -798,7 +795,9 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     case eSpellQuicksand: {
         static const i32 hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
         const i32 fixedHex = Era::trapHex();
-        const i32 nhexes = fixedHex >= 0 ? 1 : cast.quantity(*this, power, mastery, hex_count[mastery], hex_count);
+        const i32 nhexes = fixedHex >= 0 ? 1 : max(0, min(COMBAT_GRID_CELLS,
+            Era::spellExtent(Era::SpellNumberQuantity, bIsMonsterSpell ? NULL : castingHero, eSpellQuicksand,
+                             hex_count[mastery], hex_count[mastery], power, mastery, !bIsMonsterSpell)));
         sample* sample2b;
         if (!IsQuickCombat())
             sample2b = ResourceManager::GetSample(
@@ -902,7 +901,9 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     }
 
     case eSpellStoneWall: {
-        const i32 duration = cast.quantity(*this, bIsMonsterSpell ? power : iSideSpellPower[currControl], mastery, 2);
+        const i32 strength = bIsMonsterSpell ? power : iSideSpellPower[currControl];
+        const i32 duration = max(1, min(127, Era::spellExtent(Era::SpellNumberQuantity, bIsMonsterSpell ? NULL : castingHero,
+                                                              eSpellStoneWall, 2, 2, strength, mastery, !bIsMonsterSpell)));
         // Living Scrolls check the complete wall before casting. Keep the
         // bounds check here for direct calls to the spell engine as well.
         const bool tall = mastery >= eMasteryAdvanced &&
@@ -1608,7 +1609,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         }
 
         if (numFamiliars > 0) {
-            if (charge.damage)
+            if (Era::plugins())
                 manaRecovered = min(manaRecovered, SHRT_MAX - other_hero->mana);
             other_hero->mana += manaRecovered;
             if (!IsQuickCombat()) {
@@ -3935,12 +3936,9 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
 {
     i32 damage = base_damage;
     const bool real = purpose != EstimateDamage;
-    const bool charged = real && targetArmy &&
-        Era::Cast::chargeHit(*this, castingHero, iSpellType, *targetArmy, damage);
     if (castingHero)
-        // A charged base already contains its own specialty adjustment.
         damage = castingHero->modify_spell_damage(
-            SpellID(iSpellType), damage, charged ? NULL : targetArmy);
+            SpellID(iSpellType), damage, targetArmy);
     if (targetArmy) {
         // OnMagicBasicResistance, in the order of the files.
         const hero* wearer = Era::Cast::active(iSpellType) ? Era::Cast::source() : NULL;

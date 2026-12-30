@@ -442,6 +442,7 @@ int skillBanned(const TSSkillTraits&, Call& c) { return number(c, gpGame->m_ssDi
 
 // ----------------------------------------------------------------- Spell
 
+int spellForce(const TSpellTraits& self, Call& c) { return number(c, self.m_power_factor); }
 int spellId(const TSpellTraits&, Call& c) { return number(c, c.id); }
 int spellName(const TSpellTraits& self, Call& c) { return words(c, self.m_name); }
 int spellShortName(const TSpellTraits& self, Call& c) { return words(c, self.m_abbreviated_name); }

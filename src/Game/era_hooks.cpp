@@ -879,7 +879,8 @@ static int spellNumber(SpellNumberNames what, const hero& who, int spell, int va
 {
     if (!handles(onSpellNumber) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || unsigned(spell) >= kNumSpells)
         return value;
-    SpellNumber e = { what, numbered(who), spell, value };
+    SpellNumber e = { what, numbered(who), spell, value, who.GetPrimarySkill(ePriSkillPower),
+                      max(0, min(3, int(const_cast<hero&>(who).get_spell_level(SpellID(spell))))), true };
     SpellNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }
@@ -890,6 +891,24 @@ int spellMovement(const hero& who, int spell, int points)
 {
     return max(0, spellNumber(SpellNumberMovement, who, spell, points));
 }
+
+int spellPayment(const hero& who, int spell, int points)
+{
+    return max(0, min(max(0, int(who.mana)), spellNumber(SpellNumberPayment, who, spell, points)));
+}
+
+int spellExtent(int what, const hero* who, int spell, int value, int base, int power, int rank, bool ordered)
+{
+    if (!handles(onSpellNumber) || !gpGame || !running() || unsigned(spell) >= kNumSpells || unsigned(rank) > eMasteryExpert)
+        return value;
+    SpellNumber e = { what, who ? numbered(*who) : -1, spell, base, power, rank, ordered };
+    SpellNumberResult r = { value };
+    return emit(e, r) ? r.value : value;
+}
+
+int spellStrength(const hero& who, int spell, int damage) { return max(0, spellNumber(SpellNumberStrength, who, spell, damage)); }
+
+int spellSpecialty(const hero& who, int spell, int bonus) { return spellNumber(SpellNumberSpecialty, who, spell, bonus); }
 
 int spellDamage(const hero& who, int spell, int damage) { return max(0, spellNumber(SpellNumberDamage, who, spell, damage)); }
 

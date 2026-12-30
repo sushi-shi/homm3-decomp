@@ -51,6 +51,7 @@ namespace World {
 
 // ------------------------------------------------------------------ Game
 
+int gameOnline(Call& c) { return number(c, network()); }
 int gameDay(Call& c) { return number(c, gpGame->get_current_turn()); }
 int gameWeekday(Call& c) { return number(c, gpGame->day); }
 int gameWeek(Call& c) { return number(c, gpGame->week); }

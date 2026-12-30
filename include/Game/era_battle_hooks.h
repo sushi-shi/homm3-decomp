@@ -140,7 +140,8 @@ int stackNumber(const army& stack, StackNumbers number, int value, const army* o
 // `base` when it is not the value that other rules begin with.
 int stackNumber(const army& stack, StackNumbers number, int value, int base, int spell);
 // Whether a stack strikes back at a blow, or shoots back at a shot, of another.
-bool answers(const army& stack, const army& attacker, bool ranged);
+enum Reply { NoReply, ReplyAfter, ReplyBefore };
+Reply answers(const army& stack, const army& attacker, bool ranged);
 // What an order brings beyond the blows or shots of the creature itself.
 int extraBlows(const army& source, const army& target, bool ranged);
 // How often the towers of a siege shoot in their turn.

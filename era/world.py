@@ -156,6 +156,7 @@ get("Game", "players", List(Ref("Player")), "The players still in the game, by c
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
 get("Game", "battle", Ref("Battle"), "The battle being fought.")
+get("Game", "online", BOOL, "The players sit at different computers. A question to one of them must not decide what happens in the game.")
 get("Game", "rules", Ref("Rules", always=True), "The switches and limits of the engine.")
 command("Game", "save", [("name", TEXT)],
         "Save the game under a name of letters, digits, spaces, - and _. A campaign adds its own ending to the name. "
@@ -932,6 +933,7 @@ get("Spell", "banned", BOOL, "The map forbids it.")
 get("Spell", "sold", BOOL, "Shops, schools and scrolls may offer it. Neither the map nor an option of this game forbids it.")
 get("Spell", "barred", BOOL, "An option keeps it out of scrolls and shrines, whether or not the map forbids it.")
 query("Spell", "effect", [("mastery", INT)], INT, "The number in the spell table for a mastery, 0 to 3.")
+get("Spell", "force", INT, "What the spell table adds to that for each point of the caster's Power.")
 get("Spell", "helpful", BOOL, "Meant for friends.")
 get("Spell", "hostile", BOOL, "Meant for enemies.")
 get("Spell", "damaging", BOOL, "It deals damage.")

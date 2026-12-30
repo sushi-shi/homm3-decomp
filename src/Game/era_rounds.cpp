@@ -210,8 +210,6 @@ void actionScripts(combatManager& b)
     action.requested = order;
     action.placement = b.InPlacementPhase;
     action.active = true;
-    if (fight && order == COMBAT_ACTION_CAST_SPELL)
-        reflectMagic(b);
     if (fight)
         castLots(b,strikes(b) ? actor : NULL,hex,order==COMBAT_ACTION_ARMY_SHOOT_ATTACK);
     // At 0x75C96C ERA fires BG0 during Tactics too. The commander (11795)

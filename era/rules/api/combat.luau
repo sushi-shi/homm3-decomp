@@ -104,22 +104,4 @@ local function order(def: Order)
     return table.freeze({propose = propose, perform = perform, simulate = tactical(def.units, def.computer), describe = describe})
 end
 
--- A pure modifier sees the current accumulated amount on both paths.
--- Only a committed change can supply a combat cue.
-export type Modifier = (hit: E.DamageContext, current: number) -> number
-local function damage(adjust: Modifier, cue: ((E.DamageContext, E.BattleCue) -> ())?)
-    local function apply(e: E.BattleDamage, r: E.BattleDamageResult)
-        local amount = adjust(e.hit, r.damage)
-        if amount == r.damage then return end
-        r.damage = amount
-        if cue then cue(e.hit, r.cue) end
-    end
-
-    local function estimate(e: E.BattleEstimate, r: E.BattleEstimateResult)
-        r.damage = adjust(e.hit, r.damage)
-    end
-
-    return table.freeze({apply = apply, estimate = estimate})
-end
-
-return table.freeze({order = order, played = played, tactical = tactical, damage = damage, soldier = soldier})
+return table.freeze({order = order, played = played, tactical = tactical, soldier = soldier})

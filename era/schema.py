@@ -400,12 +400,12 @@ castMemory = record("CastMemory", slots=Range(0,255), spells=Array(Range(0,69),2
 castMessage = record("CastMessage", text=Text(200), sound=Text(13))
 castFinish = record("CastFinish", recast=bool, turns=stat, arrowWins=stat, closed=Array(bool,70),
                     messages=Array(castMessage,4))
-event("BattleCast", dict(step=Choice("prepare quantity watch summon boost offer begin resolve setup visible round turn opening reflect remember recall"), battle=battleContext,
+event("BattleCast", dict(step=Choice("quantity watch summon boost offer begin resolve setup visible round turn opening remember recall"), battle=battleContext,
       cast=castContext, hex=integer, leader=adventurer, name=Text(40), known=bool,
       subject=battleStack, armies=Range(0,21), vacant=Array(bool,187), health=stock, tier=integer,
-      order=castOrder, targets=Array(castTarget,42), learned=Array(bool,70), mirrorEffect=integer,
+      order=castOrder, targets=Array(castTarget,42), learned=Array(bool,70),
       afterMorale=bool, afterTactics=bool, savedSlots=Range(0,255)),
-      dict(charge=stock, effect=Range(0,86), flashes=Range(0,8), prompt=Text(300),
+      dict(charge=stock, prompt=Text(300),
            quantity=stock, creature=creatureId, learn=bool, lessonPower=Range(0,2),
            notice=Text(220), locations=Range(0,22), hexes=Array(Range(0,186),22), summonSound=Text(32),
            bonus=castBonus, practice=spellPractice, change=castChange, finish=castFinish,
@@ -432,10 +432,10 @@ strikeCandidate = record("StrikeCandidate", stack=battleStack, disabled=bool)
 event("BattleStrike", dict(battle=battleContext, impact=battleImpact,
                            step=Range(0,8), visible=bool, teams=Array(damageTeam,2),
                            quote=strikeQuote, fired=bool, kills=Range(0,42), fresh=bool, drain=stock, slayer=bool,
-                           stage=Choice("response after contact complete"), ambush=bool, acting=bool, formation=formation,
-                           respond=bool, consumed=stock, sourceMarked=bool, targetMarked=bool,
+                           stage=Choice("after contact complete"), ambush=bool, acting=bool, formation=formation,
+                           consumed=stock, sourceMarked=bool, targetMarked=bool,
                            foes=Array(strikeCandidate,21), left=battleCells, right=battleCells),
-      dict(response=Choice("keep grant deny"), source=strikeChange, target=strikeChange,
+      dict(source=strikeChange, target=strikeChange,
            resume=Range(0,8), quote=Range(0,69), area=strikeArea,
            study=bool, credit=Range(0,4), follow=Choice("none counter shot"), followTarget=Range(-1,20),
            cast=battleSpell, extraTurn=bool, arrival=arrival,
@@ -623,8 +623,15 @@ event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=b
 # A number of a hero's spell. On the map "cost" is in spell points and
 # "movement" in movement points. In a battle "damage" is what one stack
 # would take before its resistances. The value passes through every rule.
-spellNumber = Choice("cost movement damage")
-event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer),
+# "strength" is that damage before Sorcery, orbs and "specialty", which is what
+# the hero's specialty adds to it. "payment" is what a hero gives for a spell in a battle at last, "quantity" how
+# many pits of Quicksand, rounds of a Force Field or elementals the spell makes,
+# and "creature" which of them it calls. For a "quantity" of creatures "base" is
+# the creature. "power" and "rank" are those of the caster. "ordered" tells a
+# spell that a hero casts from one of an artifact or a creature.
+spellNumber = Choice("cost movement damage strength specialty payment quantity creature")
+event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer,
+                          power=integer, rank=mastery, ordered=bool),
       dict(value=integer), preview=True)
 # A person opens the menu behind a hero's experience icon. A rule with an
 # offer gives it a title. Its ServiceChosen runs when the person picks it.
@@ -831,8 +838,9 @@ event("SpellReaches", dict(battle=theBattle, spell=Range(0,80), side=Range(0,1),
 # damage "base" of "spell" does. "friendly" tells who casts it.
 # "morale" is its morale, before a Spirit of Oppression takes away what is good
 # of it. "answer" is 1 if it strikes back at a blow of "other", or with "ranged" at a shot,
-# and 0 if not. It does so only while it has "replies" left. "blows" is how
-# many blows or shots at "other" one order brings beyond those of its kind.
+# 2 if it does so before the blow, and 0 if not. It does so only while it has
+# "replies" left. "blows" is how many blows or shots at "other" one order brings
+# beyond those of its kind.
 # Other rules may have changed the value already.
 event("StackNumber", dict(battle=theBattle, stack=aStack,
                           number=Choice("replies defense range rounds worth armor hatred stare doubleBlow parry "

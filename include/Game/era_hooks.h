@@ -194,6 +194,14 @@ void heroLeft(const hero& who, int player, bool fled);
 bool spellCasting(const hero& who, int spell);
 int spellCost(const hero& who, int spell, int points);
 int spellDamage(const hero& who, int spell, int damage);
+// The damage before Sorcery, orbs and the hero's specialty, and what that adds.
+int spellStrength(const hero& who, int spell, int damage);
+int spellSpecialty(const hero& who, int spell, int bonus);
+// What the hero pays for a spell in a battle, never more than there is.
+int spellPayment(const hero& who, int spell, int points);
+// How many things a spell makes, or which creature it calls. `who` is NULL for
+// a creature's own spell. See SpellNumber in era/schema.py.
+int spellExtent(int what, const hero* who, int spell, int value, int base, int power, int rank, bool ordered);
 int spellMovement(const hero& who, int spell, int points);
 // A town has paid for a building, whoever ordered it.
 void constructed(const town& site, int building);

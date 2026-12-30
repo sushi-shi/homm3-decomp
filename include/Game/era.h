@@ -130,26 +130,16 @@ bool singleSlot();
 bool pagedSkills();
 bool canLearnInBattle();
 int expertResistance();
-// A confirmed proposal to spend the remaining mana on a stronger hit.
-// A cast holds its own copy, including when another spell resolves inside it.
-struct CastCharge {
-    int damage;
-    int effect;
-    int flashes;
-};
+// The spell that resolves now, also when another one resolves inside it.
 class Cast {
 public:
-    static CastCharge prepare(const combatManager& battle, int spell, int hex, int mastery);
-    Cast(const hero* who, int spell, const CastCharge* charge = 0);
+    Cast(const hero* who, int spell);
     ~Cast();
-    int quantity(const combatManager& battle, int power, int level, int ordinary, const int* counts = 0) const;
     static bool active(int spell);
     static const hero* source();
-    static bool chargeHit(const combatManager& battle, const hero* caster, int spell, const army& target, i32& damage);
 private:
     const hero* m_who;
     int m_spell;
-    CastCharge m_charge;
     Cast* m_previous;
 };
 bool goodMorale(int score);
@@ -174,7 +164,6 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
 int physicalDamage(const army* attacker, const army* defender, int damage, bool ranged, bool indirect,
                    bool& lands, int* preyHp = NULL, bool* blind = NULL);
 void afterHit(army* attacker, army* defender, bool ranged, int devoured = 0);
-bool strikeResponse(army* attacker, army* defender, bool ranged);
 void afterMelee(army* attacker, army* defender);
 void meleeHit(army& attacker, army& defender);
 bool firstSpellTargetLives(const combatManager& battle, int hex);

@@ -4,7 +4,16 @@
     "messages": {
       "spendReserve": "Spend all {mana:int} spell points on a Magic Arrow with {damage:int} base damage?"
     },
-    "events": {"BattleCast": "spell_casting.manaArrow"},
+    "events": {
+      "Aiming": {"rule": "spell_casting.manaArrow", "when": {"order": "spell"}},
+      "SpellNumber": [
+        {"rule": "spell_casting.arrowPayment", "when": {"what": "payment"}},
+        {"rule": "spell_casting.arrowDamage", "priority": 1000, "when": {"what": "strength"}},
+        {"rule": "spell_casting.arrowDamage", "when": {"what": "specialty"}}
+      ],
+      "Damaging": {"rule": "spell_casting.arrowStrikes", "when": {"magic": true, "estimate": false, "spell": 15}},
+      "SpellCast": {"rule": "spell_casting.arrowSpent", "when": {"caster": "hero"}}
+    },
     "attributes": ["power"],
     "bindings": [
       {"rule": "magic_rates.arrow", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}
@@ -20,10 +29,13 @@
     "events": {
       "SpellDefinition": "spell_ledger.define",
       "MapRead": {"rule": "spell_ledger.startingMagic", "priority": 2274},
-      "SpellNumber": {"rule": "spell_casting.movement", "priority": 726},
-      "BattleCast": {"rule": "spell_casting.cast", "priority": 726},
-      "BattleEstimate": {"rule": "spell_casting.estimate", "priority": -310},
-      "BattleDamage": {"rule": "spell_casting.slayer", "priority": -310},
+      "SpellNumber": [
+        {"rule": "spell_casting.movement", "priority": 726, "when": {"what": "movement"}},
+        {"rule": "spell_casting.quantity", "priority": 726, "when": {"what": "quantity"}},
+        {"rule": "spell_casting.summons", "priority": 726, "when": {"what": "creature"}}
+      ],
+      "SpellReaches": {"rule": "spell_casting.reflect", "priority": -100, "when": {"caster": "hero"}},
+      "Damaging": {"rule": "spell_casting.finishingBlow", "priority": -20000, "when": {"magic": false}},
       "Creature": "spell_casting.slayerTargets",
       "StackNumber": {"rule": "spell_casting.cloneArmor", "priority": -726, "when": {"number": "armor"}},
       "Description": "spell_casting.slayerText"

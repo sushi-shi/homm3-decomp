@@ -565,6 +565,9 @@ int damaging(const army* source, const army& target, const hero* caster, int spe
         return amount;
     const StrikeFrame* blow = estimate ? NULL : StrikeFrame::current();
     Damaging e = {0};
+    // A creature's own spell comes from the stack whose turn it is.
+    if (!source && !estimate && gpCombatManager->giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL && Cast::active(spell))
+        source = gpCombatManager->get_current_army();
     e.source = estimate ? originalStack(source) : stackHandle(source);
     e.target = estimate ? originalStack(&target) : stackHandle(&target);
     e.hero = World::heroHandle(caster);
@@ -681,11 +684,12 @@ int stackNumber(const army& stack, StackNumbers number, int value, int base, int
     return askNumber(stack, number, value, base, NULL, false, spell, false);
 }
 
-bool answers(const army& stack, const army& attacker, bool ranged)
+Reply answers(const army& stack, const army& attacker, bool ranged)
 {
     if (stack.retaliationCount <= 0 || stack.spellInfluence[eSpellStoneGaze])
-        return false;
-    return stackNumber(stack, NumberAnswer, !ranged && stack.can_retaliate(attacker), &attacker, ranged) > 0;
+        return NoReply;
+    const int value = stackNumber(stack, NumberAnswer, !ranged && stack.can_retaliate(attacker), &attacker, ranged);
+    return value <= 0 ? NoReply : value == 1 ? ReplyAfter : ReplyBefore;
 }
 
 int extraBlows(const army& source, const army& target, bool ranged)

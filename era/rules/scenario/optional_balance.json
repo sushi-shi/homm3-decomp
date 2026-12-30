@@ -24,8 +24,7 @@
     "description": "Limit the health and shots of summoned helpers near a Santa Gremlin. Ice Bolt deals at most five damage per caster, including in forecasts.",
     "events": {
       "BattleStarted": "battle_options.helpers",
-      "BattleDamage": {"rule": "battle_options.winter", "priority": -100},
-      "BattleEstimate": {"rule": "battle_options.estimate", "priority": -100}
+      "Damaging": {"rule": "battle_options.winter", "priority": -100, "when": {"spell": 16}}
     },
     "attributes": ["power", "health"],
     "media": "wog",

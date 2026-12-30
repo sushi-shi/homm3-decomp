@@ -122,7 +122,7 @@ cannot change anything.
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins |
 | `StackNumber` | Sixteen numbers of a stack, from its morale to its resistance |
-| `SpellNumber` | Cost and damage of a hero's spell |
+| `SpellNumber` | Cost, damage and extent of a spell, and what it summons |
 | `TroopStats` | What a hero makes of a kind of creature |
 
 | Fights | When |
@@ -151,6 +151,7 @@ cannot change anything.
 | `Landing` | Damage reaches a stack, which may hold it off |
 | `Regenerating` | The first creature of a stack gets health back as its turn begins |
 | `TroopsLost` | Creatures of a stack have died |
+| `SpellReaches` | An enemy's spell is about to strike the stack it was aimed at |
 | `SpellCast` | A spell has been cast |
 | `BattleEnded` | The battle is decided, the survivors still stand |
 

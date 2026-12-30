@@ -19,6 +19,7 @@
 #include "bridge.h"
 #include "era_wog_text.h"
 #include "era_magic.h"
+#include "era_battle_hooks.h"
 #include "era_damage.h"
 #include "era_talents.h"
 #include "era_spell_hints.h"
@@ -137,6 +138,7 @@ static int previewAmount(const combatManager& battle, int spell, const army* tar
         const int original = amount;
         amount = ::modify_spell_damage(original,SpellID(spell),target->armyType);
         amount = spellShield(target,spell,original,amount);
+        amount = damaging(actor, *target, actor ? NULL : caster, spell, original, amount, false, true);
         if (traits.m_flags & SPELL_FLAG_DAMAGE)
             amount = spellImpact(battle, *target, spell, original, amount, false, actor ? NULL : caster, actor);
         amount = battle.ModifySpellDamageForSpells(amount,spell,target);

@@ -320,7 +320,7 @@ static void apply(const Listener& who, army& a, const BattleActor& actor, const 
 }
 
 enum StrikeStage {
-    Response = BattleStrikeStageResponse, After = BattleStrikeStageAfter, Contact = BattleStrikeStageContact,
+    After = BattleStrikeStageAfter, Contact = BattleStrikeStageContact,
     Complete = BattleStrikeStageComplete
 };
 
@@ -417,34 +417,33 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
     return next.step != 0;
 }
 
-static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int consumed, int drain = 0)
+static void deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int consumed, int drain = 0)
 {
     Listener who;
     if (!a || !d || a == d || !firstListener(onBattleStrike, who))
-        return false;
+        return;
     combatManager* battle = gpCombatManager;
     const int source = stackGeneration(*a);
     const int target = stackGeneration(*d);
     if (!source || !target)
-        return false;
+        return;
     if (s_blow && s_blow->source == a && s_blow->target == d &&
         (s_blow->sourceGeneration != source || s_blow->targetGeneration != target))
-        return false;
+        return;
     BattleContext start;
     snapshotBattle(start, *battle);
-    bool respond = false;
     do {
         Continuation next = {0};
         for (;;) {
             if (battle != gpCombatManager || stackGeneration(*a) != source || stackGeneration(*d) != target)
-                return false;
+                return;
             BattleStrike e = {{0}};
             snapshotBattle(e.battle, *battle);
             if (e.battle.attempt != start.attempt || e.battle.action != start.action)
-                return false;
+                return;
             snapshotImpact(e.impact, a, d, -1, ranged);
             e.stage = stage;
-            if (stage == Response || stage == Complete)
+            if (stage == Complete)
                 e.impact.ordinal = 0;
             const BattleOrigin* striker = battleOrigin(*a);
             const BattleOrigin* victim = battleOrigin(*d);
@@ -469,7 +468,6 @@ static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
                             e.foes[i].disabled = foe->IsIncapacitated();
                     }
             }
-            e.respond = respond;
             e.consumed = consumed;
             e.sourceMarked = (BattleStorage::marked(who, e.impact.source.stack) & BattleStorage::StrikeMark) != 0;
             e.targetMarked = (BattleStorage::marked(who, e.impact.target.stack) & BattleStorage::StrikeMark) != 0;
@@ -479,20 +477,20 @@ static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
             if (!emitOne(who, e, r))
                 break;
             if (!activeListener(who) || battle != gpCombatManager)
-                return false;
+                return;
             const bool edits = requested(r.source) || requested(r.target);
             const bool casts = r.cast.spell || r.cast.rank || r.cast.power;
             const bool reaction = r.resume || r.quote || r.study || r.credit || r.follow || r.followTarget >= 0 ||
                 r.area.spell || r.area.quantity || r.area.rank || r.area.hostile || wantsArrival(r.arrival);
             if (!cells.prepare(r.left, r.right))
                 break;
-            if (!edits && !r.response && !casts && !r.extraTurn && !reaction) {
+            if (!edits && !casts && !r.extraTurn && !reaction) {
                 cells.commit();
                 break;
             }
             const bool contactEdit = stage == Contact && !casts && !requested(r.source) &&
                 !r.target.endTurn && !r.target.clearAnswers && !r.target.restore && !r.target.mark;
-            if ((r.response && stage != Response) || (casts && stage != Contact) ||
+            if ((casts && stage != Contact) ||
                 (r.extraTurn && stage != Complete) || (reaction && stage != After) ||
                 (edits && !contactEdit && stage != After && !(r.extraTurn && !changesStack(r.source) && !requested(r.target)))) {
                 rejectRequest(who, "strike request at the wrong stage");
@@ -504,11 +502,8 @@ static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
                 break;
             }
             if (!matchesActor(e.impact.source, a) || !matchesActor(e.impact.target, d))
-                return false;
-            if (stage == Response) {
-                respond = r.response == BattleStrikeResultResponseGrant;
-                cells.commit();
-            } else if (stage == Contact) {
+                return;
+            if (stage == Contact) {
                 if (!validContact(r.cast, *a, *d)) {
                     rejectRequest(who, "invalid strike spell");
                     break;
@@ -530,15 +525,6 @@ static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
             break;
         }
     } while (nextListener(who));
-    return respond;
-}
-
-bool strikeResponse(army* attacker, army* defender, bool ranged)
-{
-    if (!deliverStrike(attacker, defender, ranged, Response, 0) || attacker->numTroops <= 0 ||
-        defender->numTroops <= 0 || defender->IsIncapacitated() || defender->retaliationCount <= 0)
-        return false;
-    return !ranged || (attacker->armyType != eCreatureArrowTower && defender->can_shoot(NULL));
 }
 
 // Every melee contact, including retaliation, before shape changes.
