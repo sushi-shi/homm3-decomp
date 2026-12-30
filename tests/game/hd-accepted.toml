@@ -89,6 +89,20 @@ the treasures in the west, the town's flag, the two monsters, the \
 glitter in the wood."""
 
 [[pictures]]
+files = ["800x600-mode*/dismiss-hero/map.png",
+         "800x600-mode*/dismiss-overview/map.png"]
+areas = [[112, 172, 84, 110], [284, 236, 30, 16], [217, 338, 42, 56],
+         [345, 367, 84, 98], [421, 143, 20, 17]]
+reason = "Animated objects of the map in another phase, as above."
+
+[[pictures]]
+files = ["800x600-mode*/level-up/level-up.png",
+         "800x600-mode*/level-up/left-skill.png"]
+areas = [[112, 140, 84, 110]]
+reason = """The dwelling and the treasures in the west, beside the window, in \
+another phase. The hero stands one row further south."""
+
+[[pictures]]
 files = ["800x600-mode*/adventure-screens/view-world.png"]
 areas = [[131, 108, 22, 22], [180, 126, 14, 12], [202, 170, 20, 28]]
 reason = "Animated objects of the map, reduced, in another phase."
@@ -138,6 +152,113 @@ files = ["1024x768-mode*/town-keys/tavern.png"]
 areas = [[384, 188, 256, 120]]
 reason = "The tavern's film, which plays by the real clock."
 
+# The town moves by the real clock. The areas below hold every pixel that some
+# frame of a building's sprite changes, for the buildings the town has; the
+# place of a window over the town is left out of them, so it is compared.
+
+[[pictures]]
+files = ["800x600-mode*/dismiss-hero/town.png",
+         "800x600-mode*/town-army/*.png",
+         "800x600-mode*/town-chat/*.png"]
+areas = [[48, 112, 32, 48], [32, 144, 48, 16], [96, 208, 96, 64],
+         [0, 224, 80, 16], [16, 240, 64, 16], [48, 256, 32, 32]]
+reason = """The waterfall and the hall's flags of the starting Castle in \
+another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/dismiss-hero/hero-screen.png"]
+areas = [[48, 112, 16, 48], [32, 144, 32, 16], [0, 224, 64, 16],
+         [16, 240, 48, 16], [48, 256, 16, 32]]
+reason = """What the hero screen leaves of the town's waterfall and flags \
+in another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/castle-gate/town.png"]
+areas = [[320, 0, 48, 16], [400, 0, 96, 48], [512, 0, 16, 48],
+         [544, 0, 80, 32], [624, 0, 16, 16], [336, 16, 16, 16],
+         [384, 16, 240, 16], [496, 32, 96, 16], [720, 48, 48, 112],
+         [704, 80, 64, 80], [768, 112, 16, 112], [320, 128, 48, 48],
+         [688, 144, 32, 80], [736, 160, 48, 64], [224, 192, 48, 32],
+         [272, 208, 16, 32], [640, 208, 48, 32], [256, 224, 16, 48],
+         [208, 240, 64, 32], [304, 240, 16, 48], [736, 240, 48, 48],
+         [288, 256, 32, 32], [208, 272, 32, 32], [640, 272, 48, 32]]
+reason = "The Inferno town's fires in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/castle-gate/gate.png",
+         "800x600-mode*/castle-gate/own-town-marked.png"]
+areas = [[320, 0, 48, 12], [448, 0, 16, 12], [544, 0, 14, 12],
+         [560, 0, 64, 32], [624, 0, 16, 12], [558, 12, 66, 20],
+         [558, 32, 34, 16], [720, 48, 48, 112], [704, 80, 64, 80],
+         [768, 112, 16, 112], [688, 144, 32, 80], [736, 160, 48, 64],
+         [640, 208, 48, 32], [208, 240, 25, 64], [736, 240, 48, 48],
+         [640, 272, 48, 32]]
+reason = """The Inferno town's fires round the list of towns in another \
+phase."""
+
+[[pictures]]
+files = ["800x600-mode*/transformer/town.png"]
+areas = [[16, 0, 208, 16], [64, 16, 160, 16], [96, 32, 128, 16],
+         [112, 48, 112, 16], [144, 64, 80, 16], [336, 64, 32, 48],
+         [176, 80, 32, 16], [448, 80, 64, 32], [320, 96, 48, 16],
+         [464, 112, 32, 16], [400, 240, 80, 48], [448, 288, 32, 16],
+         [672, 288, 128, 48], [656, 304, 144, 32], [688, 336, 112, 16],
+         [720, 352, 80, 16], [768, 368, 32, 6]]
+reason = "The Necropolis's smoke and lights in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/transformer/transformer.png",
+         "800x600-mode*/transformer/joined.png",
+         "800x600-mode*/transformer/moved*.png",
+         "800x600-mode*/transformer/transformed.png"]
+areas = [[16, 0, 208, 16], [64, 16, 160, 16], [100, 32, 124, 16],
+         [112, 48, 112, 16], [144, 64, 80, 3], [700, 288, 100, 64],
+         [720, 352, 80, 16], [768, 368, 32, 6]]
+reason = "The Necropolis's smoke round the window in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/university/*.png"]
+areas = [[336, 0, 96, 112], [448, 0, 64, 112], [48, 16, 160, 48],
+         [304, 16, 296, 80], [600, 16, 8, 48], [32, 32, 176, 16],
+         [656, 48, 48, 64], [96, 64, 64, 64], [640, 64, 80, 48],
+         [624, 80, 96, 16], [320, 96, 208, 16], [640, 112, 16, 16],
+         [688, 112, 16, 16], [112, 128, 24, 48], [144, 128, 16, 64],
+         [96, 144, 112, 32], [448, 144, 64, 48], [272, 160, 48, 47],
+         [128, 176, 64, 16], [320, 176, 16, 31], [688, 176, 32, 80],
+         [448, 192, 48, 15], [720, 208, 64, 48], [672, 224, 112, 16],
+         [784, 240, 16, 16], [720, 288, 80, 48], [736, 336, 16, 16],
+         [768, 336, 16, 16]]
+reason = """The Conflux's sky, fire and water round the window in another \
+phase."""
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/*.png",
+         "1024x768-mode*/spellbook-scrolls/*.png",
+         "1024x768-mode*/combat-spellbook/*.png"]
+areas = [[812, 742, 210, 24]]
+reason = """The right end of the mod's bar while its online lobby is on, round \
+the window: the date without a box and the lobby's button."""
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/town.png"]
+areas = [[640, 148, 112, 64], [160, 196, 32, 48], [144, 228, 48, 16],
+         [384, 276, 144, 64], [816, 276, 96, 32], [208, 292, 96, 96],
+         [160, 308, 32, 32], [864, 308, 48, 16], [176, 340, 16, 32]]
+reason = "The Castle's flags, lights and waterfall in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/thieves-guild.png"]
+areas = [[880, 276, 32, 48]]
+reason = "What the guild's window leaves of the town, in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/castle.png"]
+areas = [[281, 110, 100, 120], [675, 110, 100, 120], [281, 243, 100, 120],
+         [675, 243, 100, 120], [281, 376, 100, 120], [675, 376, 100, 120],
+         [477, 509, 100, 120]]
+reason = """The creatures of the seven dwellings in another phase of their \
+animation."""
+
 # --------------------------------------------------------------- battle
 
 [[pictures]]
@@ -147,6 +268,11 @@ areas = [[138, 82, 24, 22], [184, 166, 88, 116], [188, 446, 72, 88],
          [800, 186, 60, 98], [800, 440, 60, 98]]
 reason = """The hero's flag, the four stacks and the glow round the acting \
 one in another phase of their animation."""
+
+[[pictures]]
+files = ["1024x768-mode*/combat-spellbook/*.png"]
+areas = [[138, 82, 24, 24]]
+reason = "The hero's flag above the book in another phase of its animation."
 
 [[pictures]]
 files = ["1024x768-mode*/combat/log.png"]

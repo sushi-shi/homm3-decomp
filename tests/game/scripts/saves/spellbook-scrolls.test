@@ -1,0 +1,7 @@
+# The saved game of the test spellbook-scrolls: the hero with a spell book
+# and the scrolls of View Air and Magic Arrow.
+include common/to-map
+setup artifact 0 17
+setup artifact 1 9 5
+setup artifact 1 10 15
+include common/save-game

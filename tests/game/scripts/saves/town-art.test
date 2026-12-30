@@ -1,0 +1,19 @@
+# The saved game of the test town-art: a Castle with every building, visited
+# by a hero with a spell book; one without would be asked to buy it in the
+# mage guild.
+include common/to-map
+setup town 0
+setup artifact 0 17
+key t
+wait idle 500
+key enter
+# The groom of the Stables greets the visiting hero, once a week.
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/save-game

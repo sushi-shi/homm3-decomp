@@ -2,19 +2,9 @@
 # sends an artifact of the hero to the altar and an offering back to the
 # backpack, the wheel turns the backpack, All Artifacts takes the fifth
 # miscellaneous slot too, and Escape leaves with everything returned.
-include common/to-map
-# A good hero offers artifacts.
-setup class 0
-setup artifact 19 0
-setup artifact 63 18
-setup artifact 1 pack 15
-setup artifact 10 pack
-setup artifact 11 pack
-setup artifact 12 pack
-setup artifact 13 pack
-setup artifact 14 pack
-setup artifact 15 pack
-setup altar
+saved-game altar
+# The hero stands on the altar.
+key space
 wait window type_sacrifice_window
 wait idle 500
 dump frame altar

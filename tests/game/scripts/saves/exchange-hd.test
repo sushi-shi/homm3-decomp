@@ -1,0 +1,26 @@
+# The saved game of the test exchange-hd: the first hero, selected, stands
+# below the town and a second one, hired in its tavern, in its gate.
+include common/to-map
+key down
+wait idle 1500
+key t
+wait idle 300
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+# The tavern of a Castle, beside the hall at the left edge.
+click 24 324
+wait window TTavernWindow
+wait idle 500
+click 520 430
+wait window TTownScreenWindow
+wait idle 1000
+# For the new hero, who is visiting the town.
+setup artifact 1 pack 15
+setup artifact 10 pack
+key esc
+wait window TAdventureMapWindow
+wait idle 1000
+click 640 227
+wait idle 500
+include common/save-game

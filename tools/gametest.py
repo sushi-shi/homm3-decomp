@@ -16,6 +16,11 @@ approved references, which live outside the repository; their hashes
 are in tests/game/references/<suite>.tsv, so a run can tell whether
 the references it sees are the approved ones.
 
+A script can go on from a saved game that another script makes (a line
+"saved-game NAME"). The runner plays that one first, with the same game,
+and keeps the saved game among the run's results, where it can also be
+taken for the HD mod to go on from.
+
 A variant can also name a set of pictures recorded from the HD mod
 itself; every picture of the run is then compared with the mod's picture
 of the same step, outside the rectangles tests/game/hd-accepted.toml
@@ -67,6 +72,9 @@ SUITES_FILE = TESTS / "suites.toml"
 ACCEPTED_FILE = TESTS / "hd-accepted.toml"
 SCRIPTS = TESTS / "scripts"
 MANIFESTS = TESTS / "references"
+# The scripts that make saved games for others, and the suite they are.
+SAVES = SCRIPTS / "saves"
+SAVES_SUITE = "saves"
 CONFIG_FILE = Path.home() / ".config" / "homm3" / "tests.toml"
 
 # Every Wine audio driver off, no Mono or Gecko prompt, no menu entries.
@@ -115,6 +123,12 @@ SCREEN_REFUSAL = ".screen-refusal"
 SCREEN_STILL = 0.4
 SCREEN_POLL = 0.05
 SCREEN_LIMIT = 30
+
+# "saved-game NAME" in a script loads the game that saves/NAME.test left.
+# common/save-game.test types this name, which the game puts after the one
+# it proposes; the run that loads it gets it under this name as the only
+# saved game, and common/load-game.test loads it.
+SAVED_GAME = "prepared.GM1"
 
 # The status of a run whose only fault is that it differs from the HD mod.
 UNLIKE_HD = "unlike HD"
@@ -746,7 +760,7 @@ def install_fingerprint(install, folder):
 
 
 def prepare_install(run_dir, install, game, hd_data, settings, maps,
-                    hd_files):
+                    hd_files, saved_game):
     target = run_dir / "install"
     for entry in install.iterdir():
         destination = target / entry.name
@@ -764,6 +778,8 @@ def prepare_install(run_dir, install, game, hd_data, settings, maps,
             target.mkdir(parents=True, exist_ok=True)
             shutil.copy2(entry, destination)
     (target / "Games").mkdir(exist_ok=True)
+    if saved_game is not None:
+        shutil.copy2(saved_game, target / "Games" / SAVED_GAME)
     shutil.copy2(game, target / "HEROES3.EXE")
     if hd_data is not None:
         data = target / "_HD3_Data"
@@ -780,19 +796,36 @@ def prepare_install(run_dir, install, game, hd_data, settings, maps,
 
 def expand_script(path, depth=0):
     """The script with every "include NAME" line replaced by the lines of
-    scripts/NAME.test, so that scripts can share their first steps."""
+    scripts/NAME.test, so that scripts can share their first steps, and
+    "saved-game NAME" by the steps that load it."""
     if depth > 8:
         sys.exit("gametest: includes nest too deep in %s" % path)
     lines = []
     for line in Path(path).read_text().splitlines():
         words = line.split("#", 1)[0].split()
+        included = None
         if words[:1] == ["include"] and len(words) == 2:
+            included = words[1]
+        elif words[:1] == ["saved-game"] and len(words) == 2:
+            included = "common/load-game"
+        if included:
             lines.append("# " + line.strip())
-            lines.append(expand_script(SCRIPTS / (words[1] + ".test"),
+            lines.append(expand_script(SCRIPTS / (included + ".test"),
                                        depth + 1).rstrip("\n"))
         else:
             lines.append(line)
     return "\n".join(lines) + "\n"
+
+
+def saved_game_of(script):
+    """The NAME of a script's "saved-game NAME" line, or None."""
+    for line in Path(script).read_text().splitlines():
+        words = line.split("#", 1)[0].split()
+        if words[:1] == ["saved-game"]:
+            if len(words) != 2:
+                sys.exit("gametest: %s: saved-game takes one name" % script)
+            return words[1]
+    return None
 
 
 def answer_screen_request(request, display, masks, deadline):
@@ -823,6 +856,16 @@ def wait_for_game(process, display, out, masks, timeout):
             answer_screen_request(request, display, masks, deadline)
 
 
+def empty_result(job):
+    """The result record of a test that has not run."""
+    return {"suite": job["suite"], "variant": job["variant"],
+            "test": job["test"], "status": "error", "exit": None,
+            "seconds": 0, "problems": [],
+            "check_key_colour": job["key_colour"],
+            "key_colour_areas": job["key_colour_areas"],
+            "hd_set": job["hd_set"]}
+
+
 def run_test(job, prefix, timeout):
     """Run one test variant; return its result record."""
     run_dir = job["dir"]
@@ -834,17 +877,12 @@ def run_test(job, prefix, timeout):
     started = time.time()
     install = prepare_install(run_dir, job["install"], job["game"],
                               job["hd_data"], job["settings"], job["maps"],
-                              job["hd_files"])
+                              job["hd_files"], job["saved_game"])
     env = wine_environment(prefix, {
         "HOMM3_TEST_SCRIPT": windows_path(script),
         "HOMM3_TEST_OUTPUT": windows_path(out),
     })
-    result = {"suite": job["suite"], "variant": job["variant"],
-              "test": job["test"], "status": "error", "exit": None,
-              "seconds": 0, "problems": [],
-              "check_key_colour": job["key_colour"],
-              "key_colour_areas": job["key_colour_areas"],
-              "hd_set": job["hd_set"]}
+    result = empty_result(job)
     display = None
     try:
         display = Display(job["display"], run_dir / "display")
@@ -868,20 +906,43 @@ def run_test(job, prefix, timeout):
         if display:
             display.close()
     result["seconds"] = round(time.time() - started, 1)
-    collect_games(install, job["install"], out)
+    collect_games(install, job["install"], out,
+                  {Path(SAVED_GAME)} if job["saved_game"] else set())
     shutil.rmtree(install, ignore_errors=True)
     judge_exit(result, run_dir)
+    if job["makes_saved_game"]:
+        keep_saved_game(result, out, job["makes_saved_game"])
     return result
 
 
-def collect_games(install, original, out):
-    """Keep the saved games the run wrote."""
-    before = {p.name for p in (original / "Games").glob("*")} \
-        if (original / "Games").exists() else set()
-    for path in (install / "Games").glob("*"):
-        if path.is_file() and path.name not in before:
-            (out / "games").mkdir(exist_ok=True)
-            shutil.copy2(path, out / "games" / path.name)
+def collect_games(install, original, out, given):
+    """Keep the saved games the run wrote, in their folders: the HD edition
+    has one for each map. Not those the installation has or the runner has
+    given."""
+    before = given | {path.relative_to(original / "Games")
+                      for path in (original / "Games").rglob("*")}
+    for path in (install / "Games").rglob("*"):
+        name = path.relative_to(install / "Games")
+        if path.is_file() and name not in before:
+            (out / "games" / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, out / "games" / name)
+
+
+def keep_saved_game(result, out, target):
+    """Keep the saved game a script of scripts/saves made for the tests
+    that load it."""
+    if result["status"] != "ran":
+        return
+    found = [path for path in (out / "games").rglob("*")
+             if path.name.lower().endswith(SAVED_GAME.lower())]
+    if len(found) != 1:
+        result["status"] = "failed"
+        result["problems"].append(
+            "made %d saved games named ...%s, not one"
+            % (len(found), SAVED_GAME))
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(found[0], target)
 
 
 def judge_exit(result, run_dir):
@@ -1225,6 +1286,29 @@ def compare_run_with_hd(result, root, accepted, pictures, texts, shown):
         result["hd"].append(record)
 
 
+def read_saved_game(path):
+    """The contents of a saved game. Its checksum covers only the end
+    (docs/formats/saves.md), so gzip would refuse it."""
+    return zlib.decompressobj(-zlib.MAX_WBITS).decompress(
+        Path(path).read_bytes()[10:])
+
+
+def saved_game_note(ours, theirs):
+    """When the mod's pictures were made from another saved game than ours,
+    how much of it differs. A few hundred bytes are no other game: places
+    for spells a town does not have, whose memory the game never set."""
+    if not theirs.is_file():
+        return None
+    ours, theirs = read_saved_game(ours), read_saved_game(theirs)
+    if ours == theirs:
+        return None
+    if len(ours) != len(theirs):
+        return ("the mod played another saved game: %d bytes, ours %d"
+                % (len(theirs), len(ours)))
+    return ("the mod played another saved game: %d of %d bytes differ"
+            % (sum(a != b for a, b in zip(ours, theirs)), len(ours)))
+
+
 def unlike_hd(result):
     return [record for record in result.get("hd", [])
             if record["verdict"] == HD_DIFFERS]
@@ -1285,6 +1369,9 @@ def hd_index(results, note):
                     record["verdict"],
                     sum(region[0] for region in regions) or "",
                     html.escape(where)))
+        if result.get("hd_saved_game"):
+            parts.append("<tr class=none><td><td>%s<td colspan=3>%s</tr>" % (
+                html.escape(test), html.escape(result["hd_saved_game"])))
         for label, names in (("HD's picture has none of ours",
                               result["hd_not_made"]),
                              ("not recorded on HD",
@@ -1366,6 +1453,20 @@ def write_index(results_dir, results, hd_note=None):
 # Commands
 
 
+def make_job(suite, variant, test, script, maps):
+    """One run of a script with a variant's display and settings."""
+    return {"suite": suite["name"], "variant": variant["name"],
+            "test": test, "display": variant["display"],
+            "settings": variant.get("settings", {}), "hd": suite["hd"],
+            "key_colour": not suite.get("allow-key-colour", False),
+            "key_colour_areas": variant.get("key-colour-areas", []),
+            "hd_set": variant.get("hd-reference"),
+            "screen_masks": variant.get("screen-masks", []),
+            "hd_files": variant.get("hd-files", []),
+            "maps": None if maps == "all" else maps, "script": script,
+            "saved_game": None, "makes_saved_game": None}
+
+
 def plan(args, suites):
     """The (suite, variant, test) runs selected on the command line."""
     if getattr(args, "script", None):
@@ -1376,18 +1477,12 @@ def plan(args, suites):
                     if v["name"] == variant_name or not variant_name]
         if not variants:
             sys.exit("gametest: no variant %s" % args.variant)
-        variant = variants[0]
         script = Path(args.script).resolve()
-        return [{"suite": suite_name, "variant": variant["name"],
-                 "test": script.stem, "display": variant["display"],
-                 "settings": variant.get("settings", {}),
-                 "hd": suite["hd"], "key_colour": False,
-                 "key_colour_areas": [], "hd_set": None,
-                 "screen_masks": variant.get("screen-masks", []),
-                 "hd_files": variant.get("hd-files", []),
-                 "maps": None if suite.get("maps", "all") == "all"
-                 else suite["maps"],
-                 "script": script}], []
+        job = make_job(suite, variants[0], script.stem, script,
+                       suite.get("maps", "all"))
+        job.update({"key_colour": False, "key_colour_areas": [],
+                    "hd_set": None})
+        return [job], []
     names = args.suites or [name for name, suite in suites.items()
                             if suite.get("kind", "game") == "game"]
     jobs = []
@@ -1396,6 +1491,12 @@ def plan(args, suites):
         if name not in suites:
             sys.exit("gametest: no suite %s in %s" % (name, SUITES_FILE))
         suite = suites[name]
+        if name == SAVES_SUITE:
+            jobs += [save_job(suites, path.stem)
+                     for path in sorted(SAVES.glob("*.test"))
+                     if selected(args, name, suite["variants"][0]["name"],
+                                 path.stem)]
+            continue
         for variant in suite["variants"]:
             for entry in suite["tests"]:
                 # A test is a script name, or a table naming the script
@@ -1409,30 +1510,52 @@ def plan(args, suites):
                     maps = entry.get("maps", maps)
                 else:
                     test = entry
-                if test not in variant.get("tests", [test]):
+                if test not in variant.get("tests", [test]) \
+                        or not selected(args, name, variant["name"], test):
                     continue
-                label = "%s/%s/%s" % (name, variant["name"], test)
-                if args.only and not any(fnmatch.fnmatch(label, pattern)
-                                         for pattern in args.only):
-                    continue
-                jobs.append({"suite": name, "variant": variant["name"],
-                             "test": test, "display": variant["display"],
-                             "settings": variant.get("settings", {}),
-                             "hd": suite["hd"],
-                             "key_colour": not suite.get(
-                                 "allow-key-colour", False),
-                             "key_colour_areas": variant.get(
-                                 "key-colour-areas", []),
-                             "hd_set": variant.get("hd-reference"),
-                             "screen_masks": variant.get("screen-masks", []),
-                             "hd_files": variant.get("hd-files", []),
-                             "maps": None if maps == "all" else maps,
-                             "script": SCRIPTS / (test + ".test")})
+                jobs.append(make_job(suite, variant, test,
+                                     SCRIPTS / (test + ".test"), maps))
             for test, why in suite["skipped"].items():
                 skipped.append({"suite": name, "variant": variant["name"],
                                 "test": test, "status": "skipped",
                                 "problems": [why]})
     return jobs, skipped
+
+
+def selected(args, suite, variant, test):
+    label = "%s/%s/%s" % (suite, variant, test)
+    return not args.only or any(fnmatch.fnmatch(label, pattern)
+                                for pattern in args.only)
+
+
+def save_job(suites, name):
+    """The run of scripts/saves/NAME.test, which makes a saved game."""
+    suite = suites[SAVES_SUITE]
+    return make_job(suite, suite["variants"][0], name,
+                    SAVES / (name + ".test"), suite.get("maps", "all"))
+
+
+def plan_saved_games(jobs, suites, results_dir):
+    """Give each job the file of the saved game it loads or makes, and
+    return the runs that make them, which come first: those selected and
+    those the other jobs need."""
+    saves = {job["test"]: job for job in jobs
+             if job["suite"] == SAVES_SUITE and job["script"].parent == SAVES}
+    others = [job for job in jobs if saves.get(job["test"]) is not job]
+    for job in others:
+        name = saved_game_of(job["script"])
+        if not name:
+            continue
+        if not job["hd"]:
+            sys.exit("gametest: %s loads the saved game %s, but saved games"
+                     " are made with the HD data" % (job["script"], name))
+        if name not in saves:
+            saves[name] = save_job(suites, name)
+        job["saved_game"] = results_dir / "saved-games" / (name + ".GM1")
+    for name, job in saves.items():
+        job["makes_saved_game"] = results_dir / "saved-games" / (
+            name + ".GM1")
+    return list(saves.values()), others
 
 
 def command_run(args):
@@ -1446,6 +1569,12 @@ def command_run(args):
         sys.exit("gametest: no game at %s" % game)
     jobs, skipped = plan(args, suites)
     for job in jobs:
+        if not job["script"].exists():
+            sys.exit("gametest: no script %s" % job["script"])
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    results_dir = results_root(args.work) / (stamp + "-" + args.label)
+    save_jobs, jobs = plan_saved_games(jobs, suites, results_dir)
+    for job in save_jobs + jobs:
         if job["hd"] and (args.hd_data is None
                           or not args.hd_data.is_dir()):
             sys.exit("gametest: the %s suite needs the HD data folder"
@@ -1463,15 +1592,13 @@ def command_run(args):
         if hd_note:
             args.hd_references = None
             print(hd_note, file=sys.stderr)
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    results_dir = results_root(args.work) / (stamp + "-" + args.label)
     install_fingerprint(args.install, args.references or args.work)
     commit = tree_commit()
     print("Tree %s at %s; game %s, built %s" % (
         ROOT, commit, game, time.strftime(
             "%Y-%m-%d %H:%M", time.localtime(game.stat().st_mtime))),
         file=sys.stderr)
-    for job in jobs:
+    for job in save_jobs + jobs:
         job.update({"dir": results_dir / job["suite"] / job["variant"]
                     / job["test"], "game": game, "install": args.install,
                     "hd_data": args.hd_data if job["hd"] else None})
@@ -1508,14 +1635,22 @@ def command_run(args):
     manifests = {}
     results = []
     print("Running %d test runs with %d workers; results in %s"
-          % (len(jobs), workers.qsize(), results_dir), file=sys.stderr)
+          % (len(save_jobs) + len(jobs), workers.qsize(), results_dir),
+          file=sys.stderr)
 
     def work(job):
-        prefix = workers.get()
-        try:
-            result = run_test(job, prefix, args.timeout)
-        finally:
-            workers.put(prefix)
+        if job["saved_game"] and not job["saved_game"].is_file():
+            result = empty_result(job)
+            result["status"] = "failed"
+            result["problems"].append(
+                "its saved game was not made: see %s" % (
+                    results_dir / SAVES_SUITE))
+        else:
+            prefix = workers.get()
+            try:
+                result = run_test(job, prefix, args.timeout)
+            finally:
+                workers.put(prefix)
         suite = job["suite"]
         if args.command == "try":
             # Nothing to compare: keep everything for the person trying.
@@ -1529,9 +1664,14 @@ def command_run(args):
             manifests[suite] = read_manifest(suite)
         compare(result, job["dir"], args.references, manifests[suite],
                 suite, args.hd_references, accepted)
+        if job["saved_game"] and result.get("hd"):
+            result["hd_saved_game"] = saved_game_note(
+                job["saved_game"], args.hd_references / "saved-games"
+                / job["saved_game"].name)
         if result["status"] == "passed":
             # A pass keeps only the pictures beside the HD mod's that the
-            # index shows; results.json has its record.
+            # index shows; results.json has its record. A saved game it
+            # made is in saved-games.
             for path in job["dir"].iterdir():
                 if path.name == "preview" and path.is_dir():
                     continue
@@ -1542,6 +1682,7 @@ def command_run(args):
             if not any(job["dir"].iterdir()):
                 job["dir"].rmdir()
         else:
+            job["dir"].mkdir(parents=True, exist_ok=True)
             (job["dir"] / "result.json").write_text(json.dumps(result,
                                                                 indent=1))
         line = "%-10s %s/%s/%s (%.0f s)" % (
@@ -1549,6 +1690,8 @@ def command_run(args):
             result["seconds"])
         for problem in result["problems"]:
             line += "\n           " + problem
+        if result.get("hd_saved_game"):
+            line += "\n           note: " + result["hd_saved_game"]
         changed = [a["name"] for a in result.get("artifacts", [])
                    if a["state"] in ("new", "changed", "missing")]
         if changed:
@@ -1559,8 +1702,13 @@ def command_run(args):
         print(line, file=sys.stderr)
         return result
 
+    # The saved games first: list waits until all of them are made.
     with concurrent.futures.ThreadPoolExecutor(workers.qsize()) as pool:
-        results = list(pool.map(work, jobs))
+        results = list(pool.map(work, save_jobs))
+        results += list(pool.map(work, jobs))
+    if save_jobs:
+        print("Saved games: %s" % (results_dir / "saved-games"),
+              file=sys.stderr)
     if args.command == "try":
         return 0 if all(r["status"] == "ran" for r in results) else 1
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -1824,6 +1972,9 @@ def approve(results_dir, references, suite_filter, patterns,
     for result in data["results"]:
         if result.get("exit") != 0 or result["status"] in ("crashed",
                                                            "hung"):
+            continue
+        # The scripts that make saved games write nothing to approve.
+        if result["suite"] == SAVES_SUITE:
             continue
         if suite_filter and result["suite"] != suite_filter:
             continue

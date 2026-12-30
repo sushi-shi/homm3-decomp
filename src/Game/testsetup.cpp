@@ -1,14 +1,18 @@
 // The test driver's "setup" command (testdriver.h, docs/hd-testing.md):
 // puts the running game into a state a script could only reach by long
-// play, such as a hero with artifacts or a town of another type.
+// play, such as a hero with artifacts or a town of another type. All of it
+// is state a saved game keeps, except that a town's new buildings come when
+// the town is opened: the scripts that make saved games for other tests
+// use it, and both our game and the HD mod go on from what they saved.
 #include "testdriver.h"
 
 #include <stdlib.h>
 #include <string.h>
 
+#include "advmgr.h"
 #include "game.h"
 #include "hero.h"
-#include "sacrifice_window.h"
+#include "mapcell.h"
 #include "town.h"
 #include "townmgr.h"
 #include "townmgr_globals.h"
@@ -48,8 +52,7 @@ bool TestSetupIsKnown(const std::vector<std::string>& words)
         || (what == "artifact" && arguments >= 2 && arguments <= 3)
         || ((what == "army" || what == "garrison") && arguments == 3)
         || (what == "class" && arguments == 1)
-        || (what == "altar" && arguments == 0)
-        || (what == "level" && arguments == 0);
+        || (what == "place" && arguments == 1);
 }
 
 bool TestSetup(const std::vector<std::string>& words)
@@ -103,13 +106,19 @@ bool TestSetup(const std::vector<std::string>& words)
         who->hero_class = THeroClass(value[0]);
         return true;
     }
-    if (what == "level") {
-        who->GiveExperience(who->GetExperienceIncrement());
-        return true;
-    }
-    // The altar's window, as on a visit.
-    type_sacrifice_window altar(who, gpGame->GetLocalPlayerGamePos());
-    altar.CenterWindow();
-    altar.DoModal(false);
+    // The ground under the hero becomes a place of this class, the first of
+    // its kind, which the space bar visits. On the map it still looks like
+    // the ground. The hero must be the selected one: the others stand on
+    // the map as objects themselves.
+    if (who != gpGame->GetCurrHero())
+        return false;
+    gpAdvManager->MobilizeCurrHero();
+    NewmapCell* cell = gpGame->get_cell(who->get_location());
+    if (cell->is_trigger)
+        return false;
+    cell->type = TAdventureObjectType(value[0]);
+    cell->is_trigger = 1;
+    cell->objectIndex = 0;
+    cell->extraInfo = 0;
     return true;
 }

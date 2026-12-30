@@ -1,0 +1,14 @@
+# The end of a script that makes a saved game for another test: from the
+# adventure map, save under the name the runner looks for (the game puts it
+# after the name it proposes) and leave.
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+type prepared
+key enter
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+quit

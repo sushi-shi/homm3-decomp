@@ -8,7 +8,8 @@ what the script wrote with approved references. One command builds the game
 and runs it all.
 
 [Quick start](#quick-start) · [Scripts](#writing-a-script) ·
-[Suites](#suites) · [References](#references-and-approval) ·
+[Saved games](#saved-games) · [Suites](#suites) ·
+[References](#references-and-approval) ·
 [The HD mod](#comparing-with-the-hd-mod) · [Runs](#what-a-run-does) ·
 [Several copies](#several-copies-by-hand) · [Gaps](#known-gaps)
 
@@ -122,6 +123,7 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `dump screen NAME` | Save what the display shows to `NAME.screen.bmp`: the picture after the window has scaled and filtered it ([below](#what-the-display-shows)). |
 | `assert absent X Y W H RRGGBB`, `assert present ...` | Fail the script when a pixel of the rectangle has the colour, or when none has. The script goes on and ends with exit code 1. |
 | `include NAME` | Read the lines of `scripts/NAME.test` here. The runner expands this. |
+| `saved-game NAME` | Go from the start to the map of the saved game that `scripts/saves/NAME.test` makes ([below](#saved-games)). The runner expands this. |
 | `dump windows NAME` | Write the windows, bottom to top, and the managers to `NAME.txt`. |
 | `seed N` | Seed the game's random numbers now. |
 | `log TEXT` | Write a line to the driver's log. |
@@ -148,8 +150,11 @@ numbers in the game.
 | `setup army SLOT CREATURE COUNT` | Set a stack of the hero. |
 | `setup garrison SLOT CREATURE COUNT` | Set a stack of the open town's army. |
 | `setup class CLASS` | Give the hero another class (0 Knight, 2 Ranger ...), for windows that depend on it. |
-| `setup level` | Give the hero the experience for one more level. |
-| `setup altar` | Open the Altar of Sacrifice for the hero. |
+| `setup place CLASS` | Make the open ground under the selected hero a place of this class of map object (2 Altar of Sacrifice, 100 Learning Stone ...), which `key space` visits. It looks like the ground. |
+
+Only our game knows `setup`, so use it in a script that makes a
+[saved game](#saved-games): then the HD mod can go on from it too, and the
+test's pictures can be compared with the mod's.
 
 The driver checks the whole script before the game starts. The game
 exits with 0 when the script ends or quits, 1 when an assertion failed,
@@ -203,6 +208,45 @@ pointer (`hdq_sel2`; its own transparent colour is magenta). A variant's
 is allowed. At 16 bits ordinary colours near cyan round to it, so only an
 `assert` looks there. Pictures of the display are not searched: filters mix
 colours of their own.
+
+### Saved games
+
+A test that needs a state no short play reaches is two scripts. One, in
+`scripts/saves`, makes a saved game and is played by our game only; the
+other goes on from it and can be played by the HD mod too:
+
+```text
+scripts/saves/altar.test            scripts/altar.test
+  include common/to-map               saved-game altar
+  setup artifact 19 0                 key space
+  setup place 2                       wait window type_sacrifice_window
+  include common/save-game            dump frame altar
+          |                                   ^
+          |  our game                         |  our game, every variant
+          v                                   |  the HD mod
+     saved-games/altar.GM1  ------------------+
+```
+
+The runner plays a script of `scripts/saves` once in each run, before the
+tests that name it, with the game under test, the HD data, 800 x 600 and the
+16-bit mode of the suite `saves`. It keeps the file in the results as
+`saved-games/<name>.GM1` and gives it to the test's private copy of the game
+as `GAMES\prepared.GM1`, the only saved game there: the list of saved games
+then opens with it selected, whatever folder the HD edition saved it in.
+When a saved game is not made, the tests that need it fail and say so.
+
+`common/load-game` loads it, seeds the random numbers, since loading takes
+some, and puts the pointer at 400,300. The map is that of the first day,
+centred on the hero or the town that was selected. A town's new buildings
+(`setup town`) are built when it is first opened, so the script that saves
+opens it and answers the greeting of its special building, which comes once.
+
+```sh
+nix run .#check -- saves          # make all of them; the last lines of the
+                                  # run name the folder
+nix run .#gametest -- try tests/game/scripts/altar.test \
+    --variant hd-town/800x600-32 --game GAME    # makes its saved game first
+```
 
 ### What the display shows
 
@@ -261,7 +305,8 @@ of the HD mod, beside its data folder, that are copied beside the game:
 | `unchanged` | Without `_HD3_Data`, every scripted screen and window list is identical, pixel for pixel, to what the reference engine build shows. | That unscripted screens are unchanged, or anything about sound, video timing or the network. |
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved, and, where the HD mod was recorded, the mod's outside the accepted differences. | That a screen nobody recorded on the mod looks like the mod's: approval says someone looked. |
 | `advmap`, `combat`, `hd-options` | The same for the adventure map on one and on sixteen threads, the battle, and the options that are off in a fresh installation. | The same. |
-| `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
+| `saves` | The saved games the other suites need can be made. Runs by itself only when named. | That what they hold is right: the tests that load them show it. |
+| `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600, most of them from a saved game. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
 | `gdi` | What the display shows in modes 1, 2 and 5, in full screen and in a window, with each filter of modes 2 and 5. | Other sizes and scales than 1024 x 768 on 1600 x 1200 and, for mode 5, 800 x 600 on 1200 x 900. |
 | `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, the game draws the same screens, and the display shows each filter as approved. | The same picture from another graphics driver. `driver.log` says `shown with GDI` when the display has no OpenGL. A filter the graphics driver refuses is drawn as another one; the script fails then, with the driver's reason in the log. |
 
@@ -387,6 +432,13 @@ script: a changed step, or another seed, needs the mod recorded again. The
 mod runs by the real clock, so an animated object shows another phase in
 every recording.
 
+The mod plays a test with a [saved game](#saved-games) from the file our
+game made, a copy of which is kept as `saved-games/<name>.GM1` beside the
+sets. When this run's file is another, the runner adds a note with the number
+of bytes that differ. Up to a few hundred are not another game: a town's
+places for spells it does not have hold whatever was in memory. More mean
+that the state has changed and the mod must be recorded again.
+
 ## What a run does
 
 For each test and variant `tools/gametest.py`:
@@ -410,9 +462,10 @@ For each test and variant `tools/gametest.py`:
    for it;
 5. ends every process of the prefix, the Wine server included, and the
    display, whether the game quit, crashed or hung;
-6. keeps saved games the run wrote (`out/games`), deletes the install
-   copy, compares, and, when the test passed, deletes the folder but for
-   the pictures the index shows beside the HD mod's.
+6. keeps saved games the run wrote (`out/games`, in their folders), deletes
+   the install copy, compares, and, when the test passed, deletes the folder
+   but for the pictures the index shows beside the HD mod's. The saved games
+   made for tests stay in the run's `saved-games`.
 
 Sound is off three ways, and none may be dropped: the prefix has no
 audio driver (`HKCU\Software\Wine\Drivers`, `Audio` empty), the DLL
@@ -457,6 +510,6 @@ Still non-deterministic, and why:
 - Nothing plays a script on the HD mod from here: its pictures are
   recorded separately, and their folder is only read.
 
-Not yet available: state dumps, loading a save by name, and the saves
-and logic suites. See `notes/testkit/README.md` in the analysis
-workspace for the state of the work.
+Not yet available: state dumps and the logic suite. See
+`notes/testkit/README.md` in the analysis workspace for the state of the
+work.

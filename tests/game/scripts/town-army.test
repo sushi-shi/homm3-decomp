@@ -1,14 +1,12 @@
 # The army shortcuts of the HD edition in the town screen
 # (docs/hd-town.md, "Army shortcuts") between the garrison and the
 # visiting hero.
-include common/to-map
+saved-game town-army
 key t
 wait idle 500
 key enter
 wait window TTownScreenWindow
 wait idle 1000
-setup garrison 0 70 20
-setup garrison 1 72 5
 # Shift evens out the Troglodytes into a second stack, Alt joins them.
 click 334 419 shift
 wait idle 500

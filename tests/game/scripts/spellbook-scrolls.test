@@ -1,10 +1,7 @@
-# The adventure spell book with spells in it: the hero gets a book and the
+# The adventure spell book with spells in it: the hero has a book and the
 # scrolls of View Air and Magic Arrow. The first page of all spells, then
 # that of the school of air, which has both.
-include common/to-map
-setup artifact 0 17
-setup artifact 1 9 5
-setup artifact 1 10 15
+saved-game spellbook-scrolls
 key c
 wait window TSpellbookWindow
 wait idle 500

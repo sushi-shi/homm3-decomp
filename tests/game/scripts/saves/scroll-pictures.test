@@ -1,0 +1,8 @@
+# The saved game of the test scroll-pictures: the hero with a scroll on the
+# doll and two in the backpack, another artifact between them.
+include common/to-map
+setup artifact 1 9 16
+setup artifact 1 pack 15
+setup artifact 10 pack
+setup artifact 1 pack 26
+include common/save-game

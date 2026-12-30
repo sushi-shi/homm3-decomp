@@ -1,10 +1,6 @@
-# The spell book in a battle: the hero gets a book and the scrolls of
-# Magic Arrow and Bless before the battle against the peasants south-west
-# of the starting town.
-include common/to-map
-setup artifact 0 17
-setup artifact 1 9 15
-setup artifact 1 10 41
+# The spell book in a battle: a hero with a book and the scrolls of Magic
+# Arrow and Bless attacks the peasants south-west of the starting town.
+saved-game combat-spellbook
 click 335 430
 wait idle 500
 click 335 430
