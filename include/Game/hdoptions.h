@@ -7,6 +7,30 @@
 #include "fixed_ints.h"
 #include "hdini.h"
 
+// The items of the menus an edition can place anew, in the order of its
+// Pack.ini: the campaign sets, the New Game menu, the main menu; then the
+// sign "New Game" or "Load Game" of the New Game menu.
+enum EMenuItem {
+    MENU_SET_SHADOW_OF_DEATH,
+    MENU_SET_ARMAGEDDONS_BLADE,
+    MENU_SET_RESTORATION_OF_ERATHIA,
+    MENU_SET_CUSTOM,
+    MENU_SET_EXIT,
+    MENU_SINGLE_PLAYER,
+    MENU_MULTIPLAYER,
+    MENU_CAMPAIGN,
+    MENU_TUTORIAL,
+    MENU_BACK,
+    MENU_NEW_GAME,
+    MENU_LOAD_GAME,
+    MENU_HIGH_SCORES,
+    MENU_CREDITS,
+    MENU_QUIT,
+    MENU_BUTTON_COUNT,
+    MENU_NEW_LOAD_SIGN = MENU_BUTTON_COUNT,
+    MENU_ITEM_COUNT
+};
+
 // The options of the HD edition of the game. They live in the HD data
 // folder beside the executable:
 //
@@ -34,6 +58,24 @@ struct THDOptions {
     std::string dataFolder;
     // The edition folder under Compability (#com_en).
     std::string editionPack;
+
+    // What the Pack.ini of an edition, or of another resource folder,
+    // says about menus with their own pictures: the Russian Shadow of
+    // Death and the Polish gold edition have buttons of other sizes.
+    //
+    // The places of the menu items on the 800 x 600 canvas
+    // (ReplaceMainMenuItems with MainMenuItemsRects, ReplaceNewLoadGame
+    // with NewLoadGameRect). An item with a width of 0 keeps the game's.
+    struct TMenuPlace {
+        i32 x;
+        i32 y;
+        i32 width;
+        i32 height;
+    };
+    TMenuPlace menuPlaces[MENU_ITEM_COUNT];
+    // NotPlaySodCredits: there is no film behind the menus, and the
+    // credits roll without one.
+    bool noMenuFilm;
 
     // Language (player's file only): HD's text file in Lang. "#en.ini".
     std::string language;
@@ -209,6 +251,8 @@ struct THDOptions {
     // Read the player's file again: another copy of the game may have
     // changed it.
     void ReloadSettings();
+    // Take the menu places of a resource folder's Pack.ini.
+    void ReadMenuPlaces(const THDIni& pack);
     // A path in the HD data folder.
     std::string DataPath(const char* relative) const;
 
@@ -238,6 +282,11 @@ extern THDOptions gHDOptions;
 // Start-up after Load: HD's texts, the resource folders and the processor
 // choice. Called once from WinMain.
 void HDStartUp();
+
+class widget;
+// Move a menu's button or sign to the place the edition gives it
+// (THDOptions::menuPlaces), when it gives one.
+void PlaceMenuItem(widget* item, EMenuItem which);
 
 class Bitmap816;
 // One of HD's own 8-bit pictures (hd_fr_l.bmp...) from the resource

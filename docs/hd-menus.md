@@ -250,6 +250,20 @@ ends the connection.
   New Game menu opens System Options with the preferences only (no Load,
   Save, Restart, Main Menu or Quit).
 
+### Menu buttons of other editions
+
+An edition's folder `_HD3_Data\Compability\<edition>` can bring its own menu
+pictures, and its `Pack.ini` then says where the buttons go: the shipped
+Russian and Polish editions do. The Complete edition (`#com_en`) is used
+unless the command line names another, for example `<#sod_ru>`. The
+`Pack.ini` of a pack listed in `Packs` works too, a later one winning.
+
+| Key | What it holds |
+| --- | --- |
+| `ReplaceMainMenuItems` = 1 with `MainMenuItemsRects` | x, y, width and height of 15 buttons on the 800 x 600 menu: the campaign sets (Shadow of Death, Armageddon's Blade, Restoration of Erathia, custom, exit), the New Game menu (single, multi, campaign, tutorial, back), the main menu (new, load, high scores, credits, quit) |
+| `ReplaceNewLoadGame` = 1 with `NewLoadGameRect` | the same four numbers for the "New Game" or "Load Game" sign |
+| `NotPlaySodCredits` = 1 | the edition has no film behind its menus; the credits roll without it |
+
 ### Hot seat
 
 The names dialog proposes `Player2` as the second player, so OK can be
