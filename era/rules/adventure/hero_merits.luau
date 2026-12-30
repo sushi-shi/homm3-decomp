@@ -18,10 +18,12 @@ local schools = {
 }
 
 -- Whether the hero could still earn something when the visit began.
-local before = State.hero("achievements.before")
--- What the hero picked up: 1 for a chest and 2 for a pile, and what was in it.
-local find = State.hero("achievements.find")
-local resource = State.hero("achievements.resource")
+local before = State.hero("achievements.before") :: State.Saved<W.Hero, C.Flag>
+-- What the hero picked up, and what was in it.
+export type Haul = number
+local haul = table.freeze({none = 0, chest = 1, pile = 2})
+local find = State.hero("achievements.find") :: State.Saved<W.Hero, Haul>
+local resource = State.hero("achievements.resource") :: State.Saved<W.Hero, C.Resource>
 local amount = State.hero("achievements.amount")
 
 local function open(e: E.Clicked, r: E.ClickedResult)
@@ -30,7 +32,7 @@ local function open(e: E.Clicked, r: E.ClickedResult)
     Merits.board(e.hero)
 end
 
-local function chance(hero: W.Hero, place: W.Object): number
+local function chance(hero: W.Hero, place: W.Object): C.Flag
     local kind = place.site
     local open = false
     if table.find(schools, kind) then open = not place:visitedBy(hero)
@@ -77,7 +79,7 @@ local function supply(hero: W.Hero, owner: W.Player, mine: W.Object, human: bool
     local id = mine.resource
     local rank = Merits.rankOf(hero, "inspector")
     if rank == 0 or id < 0 or id > gold then return end
-    local found = math.min(rank * Goods.dailyProduction(id), 2147483647 - math.max(0, owner:resource(id)))
+    local found: C.Amount = math.min(rank * Goods.dailyProduction(id), 2147483647 - math.max(0, owner:resource(id)))
     if found <= 0 then return end
     owner:give(id, found)
     if human then W.ui:message(words.mineSupplies({hero = hero.name}), {id, found}) end

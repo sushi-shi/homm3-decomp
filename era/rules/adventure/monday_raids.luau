@@ -37,7 +37,7 @@ local function threatened(town: W.Town): boolean
     return G.roll(0, 99) < chance // 100
 end
 
-type Band = {read creature: number, read count: number}
+type Band = {read creature: C.Creature, read count: number}
 
 -- Up to as many weeks of growth as have passed, from the lowest dwellings of
 -- the hero's faction. One dwelling more joins every week.

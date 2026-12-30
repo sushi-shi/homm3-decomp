@@ -9,7 +9,7 @@ local words = T.freelancers
 local unit, gold = C.creature, C.resource.gold
 
 -- The creature of each company on offer plus one, zero for one that is gone.
-local offers = {
+local offers: {State.Global<C.Saved>} = {
     State.game("freelancers.offer.1"), State.game("freelancers.offer.2"), State.game("freelancers.offer.3"),
     State.game("freelancers.offer.4"), State.game("freelancers.offer.5"), State.game("freelancers.offer.6"),
 }
@@ -17,9 +17,9 @@ local offers = {
 -- What a hired company knows: the color that pays it plus one, and whom it
 -- hunts. A hero's number plus one with the color he served at the time, or
 -- below zero a kingdom. Zero is a company that lost its contract.
-local employer = State.band("freelancers.employer")
-local quarry = State.band("freelancers.quarry")
-local lord = State.band("freelancers.lord")
+local employer = State.band("freelancers.employer") :: State.Saved<W.Object, C.Saved>
+local quarry = State.band("freelancers.quarry") :: State.Saved<W.Object, C.Saved>
+local lord = State.band("freelancers.lord") :: State.Saved<W.Object, C.Saved>
 
 local function available(id: number): boolean
     if id >= unit.catapult and id <= unit.arrowTower then return false end
@@ -48,7 +48,10 @@ local function roster(_: E.DayStarted, _r: E.DayStartedResult)
     end
 end
 
-type Company = {read offer: State.Global, read creature: number, read count: number, read cost: number, read line: string}
+type Company = {
+    read offer: State.Global<C.Saved>, read creature: C.Creature, read count: number, read cost: number,
+    read line: string,
+}
 
 local function companies(): {Company}
     local list: {Company} = {}
@@ -164,6 +167,10 @@ local function send(square: W.Square, player: W.Player, company: Company, prey: 
     return true
 end
 
+-- Whom a company shall hunt.
+export type Aim = number
+local aim = table.freeze({hero = 1, kingdom = 2, leave = 3})
+
 local function hire(player: W.Player, square: W.Square)
     local ui = W.ui
     local foe = false
@@ -190,7 +197,7 @@ local function hire(player: W.Player, square: W.Square)
     if not ui:ask(words.confirm(), {gold, company.cost, C.picture.monster, troops}) then return end
 
     while true do
-        local hunt = ui:pick(words.target(), {words.hero(), words.kingdom(), words.leave()})
+        local hunt: Aim? = ui:pick(words.target(), {words.hero(), words.kingdom(), words.leave()})
         if hunt ~= 1 and hunt ~= 2 then return end
         local prey = if hunt == 1 then chooseHero(player, square.z) else chooseKingdom(player)
         if not prey then
@@ -213,11 +220,15 @@ local function hire(player: W.Player, square: W.Square)
     end
 end
 
+-- What brings a hero to the guild.
+export type Business = number
+local business = table.freeze({sell = 1, hire = 2, leave = 3})
+
 -- Whether the visit is over. Selling troops is the guild's own business.
 local function talk(player: W.Player, guild: W.Object): boolean
     local square = yard(guild)
     if not square then return false end
-    local choice = W.ui:pick(words.welcome(), {words.sell(), words.hire(), words.leave()})
+    local choice: Business? = W.ui:pick(words.welcome(), {words.sell(), words.hire(), words.leave()})
     if choice == 1 then return false end
     if choice == 2 then
         if square.clear and W.game.roamers < 48 then hire(player, square) else W.ui:message(words.busy()) end

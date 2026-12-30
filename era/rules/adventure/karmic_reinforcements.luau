@@ -8,7 +8,8 @@ local unit, game = C.creature, W.game
 
 -- How many bands a hero has met since the last defeat. What the die said
 -- for the fight ahead, 0 for no reinforcements, and the seed of their roster.
-local karma, die, roster = State.hero("karmic_battles.met"), State.hero("karmic_battles.die"), State.hero("karmic_battles.seed")
+local karma, die, roster = State.hero("karmic_battles.met"),
+    State.hero("karmic_battles.die") :: State.Saved<W.Hero, C.Saved>, State.hero("karmic_battles.seed")
 
 local function wandering(object: W.Object?): boolean
     return object ~= nil and object.kind == C.object.monster
@@ -24,7 +25,7 @@ local function prepare(e: E.HeroFights, _: E.HeroFightsResult)
     -- another hero. The script of the mod reads as if it wanted a fresh draw
     -- for every battle. Decided 2026-12-30: it stays as the game seeds it.
     -- For a fresh draw, mix the day and the hero into the die here.
-    local roll = G.roll(0, 9)
+    local roll: C.Amount = G.roll(0, 9)
     die:set(hero, roll)
     karma:set(hero, math.min(2147483647, math.max(1, karma:get(hero)) + (if roll == 0 then 0 else 1)))
     if roll > 0 and e.player and e.player.human then roster:set(hero, G.roll(1, 1000000000)) end
@@ -61,9 +62,9 @@ local bands = {
     {unit.phoenix, unit.gorynych},
 }
 
-local function neutral(level: number, pick: (number) -> number): number
+local function neutral(level: number, pick: (number) -> number): C.Creature
     local choices: {number} = {}
-    local function consider(id: number)
+    local function consider(id: C.Creature)
         if game:creature(id) then table.insert(choices, id) end
     end
     if level < #bands then
@@ -88,7 +89,7 @@ local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
     if roll == 0 or met <= 0 then return end
 
     local pick = draws(roster:get(hero))
-    local function add(id: number, count: number, start: number)
+    local function add(id: C.Creature, count: number, start: number)
         local creature = if id < 0 then nil else game:creature(id)
         if not creature then return end
         -- A wide defender's front hex is immediately left of its own.

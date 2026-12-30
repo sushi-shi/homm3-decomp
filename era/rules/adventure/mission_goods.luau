@@ -2,7 +2,7 @@
 local C = require("../api/catalog")
 local W = require("../api/world")
 
-local function dailyProduction(resource: number): number
+local function dailyProduction(resource: C.Resource): number
     if resource == C.resource.gold then return 1000 end
     if resource == C.resource.wood or resource == C.resource.ore then return 2 end
     return 1

@@ -1,20 +1,26 @@
 --!strict
 -- The encounters that bare land hides. Returning with enough money or loading
 -- a game never draws the price, the guards or the lesson again.
+local C = require("../api/catalog")
 local State = require("../api/state")
 local W = require("../api/world")
 
+-- What a hero can meet at night.
+export type Encounter = number
+local encounter = table.freeze({
+    none = 0, stash = 1, merchant = 2, instructor = 3, mentor = 4, spirit = 5, necromancer = 6, collector = 7,
+    conflict = 8, captives = 9,
+})
 export type Site = {
-    -- 1 stash, 2 merchant, 3 instructor, 4 mentor, 5 ghost, 6 necromancer,
-    -- 7 hoarder, 8 conflict, 9 assassins.
-    read kind: number,
+    read kind: Encounter,
     -- What the rest means depends on the kind, see patrol_routes.
-    read resource: number, read quantity: number, read unit: number, read other: number,
-    read subtype: number, read variant: number,
+    read resource: C.Resource, read quantity: C.Amount, read unit: C.Creature, read other: C.Creature,
+    read subtype: C.Amount, read variant: C.Amount,
 }
 
 local field = State.square
-local kind, resource, quantity = field("night_patrols.kind"), field("night_patrols.resource"), field("night_patrols.quantity")
+local kind, resource, quantity = field("night_patrols.kind") :: State.Saved<W.Square, Encounter>,
+    field("night_patrols.resource"), field("night_patrols.quantity")
 local unit, other = field("night_patrols.unit"), field("night_patrols.other")
 local subtype, variant = field("night_patrols.subtype"), field("night_patrols.variant")
 
@@ -38,7 +44,9 @@ local function hide(square: W.Square, site: Site)
 end
 
 local function forget(square: W.Square)
-    for _, one in ipairs({kind, resource, quantity, unit, other, subtype, variant}) do one:set(square, 0) end
+    for _, one: State.Saved<W.Square, C.Saved> in ipairs({kind, resource, quantity, unit, other, subtype, variant}) do
+        one:set(square, 0)
+    end
 end
 
-return table.freeze({at = at, hide = hide, forget = forget})
+return table.freeze({encounter = encounter, at = at, hide = hide, forget = forget})

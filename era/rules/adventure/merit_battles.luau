@@ -12,15 +12,15 @@ local trait, spell, effect = C.trait, C.spell, C.effect
 
 -- The wandering band that a hero is about to fight: its creature, counted
 -- from 1, and its size.
-local prey = State.hero("achievements.prey")
+local prey = State.hero("achievements.prey") :: State.Saved<W.Hero, C.Saved>
 local herd = State.hero("achievements.herd")
 -- The round in which the Catapult has fired twice.
 local volley = State.battle("achievements.volley")
 
 -- Three factions each have their enemy: the good, the evil and the neutral.
-local function enemy(unit: number): Merits.Kind?
+local function enemy(unit: C.Creature): Merits.Kind?
     local creature = W.game:creature(unit)
-    local faction = if creature then creature.faction else -1
+    local faction: C.Faction = if creature then creature.faction else -1
     if faction < 0 or faction > 8 then return nil end
     return if faction < 3 then "punisher" elseif faction < 6 then "inquisitor" else "ruffian"
 end

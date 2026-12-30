@@ -13,10 +13,21 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local words = require("../api/text").night_patrols
 
--- A resource, an artifact, a creature, a primary skill, experience or mana.
--- 7 stands for goods of all kinds and -1 for one of the faces.
-export type Picture = {read kind: number, read id: number}
-export type Card = {read kind: number, read id: number, read caption: string}
+-- What a picture shows: a resource, an artifact, a creature, a primary skill,
+-- experience or mana by the names of `C.picture`, or one of these two.
+export type Motif = number
+local motif = table.freeze({face = -1, goods = 7})
+-- Which artifact, creature or face it is. The other pictures need none.
+export type Detail = number
+local detail = table.freeze({none = 0})
+-- The faces, frames of opt795he.def. A merchant has one for each resource, an
+-- instructor one for each group of troops and a mentor one for each primary skill.
+export type Guest = number
+local guest = table.freeze({
+    captive = 0, collector = 1, necromancer = 2, merchant = 3, instructor = 10, mentor = 14, spirit = 18,
+})
+export type Picture = {read kind: Motif, read id: Detail}
+export type Card = {read kind: Motif, read id: Detail, read caption: string}
 export type Offer = {
     -- Whether a hero of the computer accepts.
     read pick: boolean,
@@ -29,13 +40,27 @@ export type Offer = {
 }
 
 local picture = C.picture
-local accept, decline, line, question, frame, portrait, visitor = 1, 2, 7, 8, 9, 10, 12
-local card, sign, step, title = 14, 15, 3, 30
+-- The window, by its number in the files opt795_2.txt and opt795_3.txt.
+export type Dialog = number
+local dialog = table.freeze({encounter = 77})
+-- Its items. The next card and its sign follow after `step`.
+export type Part = number
+local part = table.freeze({
+    accept = 1, decline = 2, story = 7, question = 8, border = 9, portrait = 10, visitor = 12, card = 14, sign = 15,
+    title = 30,
+})
+local step = 3
+local accept, decline, line, question, frame, portrait, visitor =
+    part.accept, part.decline, part.story, part.question, part.border, part.portrait, part.visitor
+-- The frames that do not follow from the number of a thing: experience and mana
+-- in opt795ps.def, and goods of all kinds in BoRes.def.
+export type Figure = number
+local figure = table.freeze({experience = 4, spellPoints = 5, goods = 8})
 
-local function draw(window: W.Window, number: number, kind: number, id: number)
+local function draw(window: W.Window, number: C.Control, kind: Motif, id: Detail)
     local item = window:part(number)
     if not item then return end
-    local file, index = "opt795he.def", id
+    local file, index: Figure = "opt795he.def", id
     if kind == picture.monster then file, index = "twcrport.def", id + 2
     elseif kind == picture.artifact then file = "artifact.def"
     elseif kind == picture.mana then file, index = "opt795ps.def", 5
@@ -46,19 +71,19 @@ local function draw(window: W.Window, number: number, kind: number, id: number)
     item.frame = index
 end
 
-local function write(window: W.Window, number: number, text: string)
+local function write(window: W.Window, number: C.Control, text: string)
     local item = window:part(number)
     if item then item.text = text end
 end
 
-local function hint(window: W.Window, number: number, text: string)
+local function hint(window: W.Window, number: C.Control, text: string)
     local item = window:part(number)
     if item then item.hint = text end
 end
 
 -- `kind` is the picture of the title. "look" when the player has been to the
 -- hero screen, where the army may have changed.
-local function ask(hero: W.Hero, kind: number, offer: Offer): "accept" | "decline" | "look"
+local function ask(hero: W.Hero, kind: C.Frame, offer: Offer): "accept" | "decline" | "look"
     local three = #offer.cards > 2
     local window = W.ui:layout(if three then "opt795_3.txt" else "opt795_2.txt", 77, false)
     if not window then
@@ -69,13 +94,13 @@ local function ask(hero: W.Hero, kind: number, offer: Offer): "accept" | "declin
     draw(window, visitor, offer.visitor.kind, offer.visitor.id)
     write(window, line, offer.story)
     write(window, question, offer.question)
-    local heading = window:part(title)
+    local heading = window:part(part.title)
     if heading then heading.frame = kind end
     for i, one in ipairs(offer.cards) do
         -- With two of them the place in the middle is empty.
         local place = if i == 2 and not three then 2 else i - 1
-        draw(window, card + step * place, one.kind, one.id)
-        write(window, sign + step * place, one.caption)
+        draw(window, part.card + step * place, one.kind, one.id)
+        write(window, part.sign + step * place, one.caption)
     end
     hint(window, accept, words.accept())
     hint(window, decline, words.decline())
@@ -99,4 +124,4 @@ local function ask(hero: W.Hero, kind: number, offer: Offer): "accept" | "declin
     return answer
 end
 
-return table.freeze({ask = ask})
+return table.freeze({motif = motif, detail = detail, guest = guest, ask = ask})
