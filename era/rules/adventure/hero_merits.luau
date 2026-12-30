@@ -17,8 +17,7 @@ local schools = {
     sites.schoolOfMagic, sites.mercenaryCamp, sites.schoolOfPower, sites.schoolOfWar,
 }
 
--- What the hero could still earn when the visit began: 0 for nothing, 1 for
--- something, or more with the sum of the primary skills at a school.
+-- Whether the hero could still earn something when the visit began.
 local before = State.hero("achievements.before")
 -- What the hero picked up: 1 for a chest and 2 for a pile, and what was in it.
 local find = State.hero("achievements.find")
@@ -31,17 +30,11 @@ local function open(e: E.Clicked, r: E.ClickedResult)
     Merits.board(e.hero)
 end
 
-local function lore(hero: W.Hero): number
-    local sum = 0
-    for stat = 0, 3 do sum += hero:rawPrimary(stat) end
-    return 2 + sum
-end
-
 local function chance(hero: W.Hero, place: W.Object): number
     local kind = place.site
-    if table.find(schools, kind) then return lore(hero) end
     local open = false
-    if kind == sites.dragonUtopia or (kind == sites.creatureBank and (place.variant < 13 or place.variant > 16)) then
+    if table.find(schools, kind) then open = not place:visitedBy(hero)
+    elseif kind == sites.dragonUtopia or (kind == sites.creatureBank and (place.variant < 13 or place.variant > 16)) then
         open = not place.emptied
     elseif table.find(shrines, kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
     elseif kind == sites.witchHut then open = place.lesson >= 0 and hero:skill(place.lesson) == 0
@@ -129,7 +122,7 @@ local function leave(e: E.Visited, _: E.VisitedResult)
             supply(hero, owner, place, e.human)
             Merits.credit(hero, "inspector", 1, e.human)
         end
-    elseif table.find(schools, site) and lore(hero) > was then
+    elseif table.find(schools, site) and place:visitedBy(hero) then
         study(hero, e.human)
         Merits.credit(hero, "scholar", 1, e.human)
     end
