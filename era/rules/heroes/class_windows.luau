@@ -124,7 +124,7 @@ local function promotion(hero: W.Hero, path: number, level: number, heading: str
     read(w)
 end
 
-local function class(hero: W.Hero)
+local function classPage(hero: W.Hero)
     local my = A.follow(hero)
     -- The hero screen may show a stack that is about to be split.
     ui:refresh()
@@ -286,5 +286,5 @@ local function preferences(e: E.Preferences, r: E.PreferencesResult)
 end
 
 return table.freeze({
-    points = points, promotion = promotion, class = class, sets = collections, preferences = preferences,
+    points = points, promotion = promotion, class = classPage, sets = collections, preferences = preferences,
 })

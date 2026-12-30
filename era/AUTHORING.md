@@ -437,6 +437,9 @@ beside other features with `--add era/examples/long_reach`.
 * `"setting"` gives a feature an initial integer. A `Preferences`
   handler can offer up to twelve flags with labels. The game remembers the
   selection in the profile and in the map. `G.setting(feature)` reads it.
+  The handler gives title and flags when `e.stage` is "flags". At "ask" it
+  can open a window of its own, set `r.answered` and return the new number in
+  `r.value`. Otherwise the game shows a plain list. "applied" follows a change.
 * `G.enabled("other_feature")` tells whether another feature is on.
   `G.feature()` is the current one, including inside imported helpers.
 * `G.measure(stat, base, facts)` is a number of the feature that others can
