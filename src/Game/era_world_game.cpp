@@ -31,7 +31,6 @@
 #include "expansion.h"
 #include "resourcemanager.h"
 #include "bridge.h"
-#include "module_memory.h"
 #include "state.h"
 
 #include <limits.h>

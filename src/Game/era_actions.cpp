@@ -24,7 +24,6 @@
 #include "combatwindow.h"
 #include "spelldefs.h"
 #include "bridge.h"
-#include "module_memory.h"
 #include "battle_turns.h"
 #include "state.h"
 

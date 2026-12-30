@@ -16,7 +16,6 @@
 #include "era.h"
 #include "era_changes.h"
 #include "era_skills.h"
-#include "module_memory.h"
 #include "era_factions.h"
 #include "era_cells.h"
 #include "era_calendar.h"

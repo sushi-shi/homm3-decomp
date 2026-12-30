@@ -19,7 +19,6 @@
 #include "era_gear.h"
 #include "era_changes.h"
 #include "era_relics.h"
-#include "module_memory.h"
 #include "era_skills.h"
 #include "armygrp.h"
 #include "sskilltraits.h"

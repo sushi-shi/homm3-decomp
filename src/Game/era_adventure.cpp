@@ -20,7 +20,6 @@
 #include "misc.h"
 #include "era.h"
 #include "era_arcana.h"
-#include "module_memory.h"
 #include "era_relics.h"
 #include "era_creatures.h"
 #include "era_career.h"

@@ -11,7 +11,7 @@ class NewmapCell;
 // do stands in era/rules/scenario/abyss.luau.
 namespace Era {
 const TAdventureObjectType Warehouse = TERRAIN_RIVER_4, AbyssPlace = TERRAIN_ROAD_1;
-enum { Colosseum = 2, Gazebo = 6, SpellMarket = 12 };
+enum { Colosseum = 2, Gazebo = 6 };
 
 // What a warehouse holds: from 0 to 6, or 7 for Mithril, and how much.
 bool isWarehouse(const NewmapCell* cell);

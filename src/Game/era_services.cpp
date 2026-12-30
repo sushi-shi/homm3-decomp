@@ -8,7 +8,6 @@
 #include "kb.h"
 #include "era.h"
 #include "era_actor.h"
-#include "era_dialog.h"
 #include "era_hero_view.h"
 #include "era_rule_host.h"
 #include "era_services.h"

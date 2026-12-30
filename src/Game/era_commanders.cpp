@@ -14,8 +14,8 @@
 
 namespace Era {
 
-// The rules own this record, see era/rules/heroes/commanders.luau. The class
-// system, the war machines and the editor still read it here.
+// The rules own this record, see era/rules/heroes/commanders.luau. Only the
+// trainer reads and edits it here.
 static const Store::Run s_runs[] = {
     {CommanderStatus, 1, "commander.status"}, {CommanderFaction, 1, "commander.faction"},
     {CommanderLevel, 1, "commander.level"}, {CommanderExperience, 1, "commander.experience"},

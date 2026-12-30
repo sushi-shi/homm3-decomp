@@ -51,7 +51,7 @@
 #include "bridge.h"
 #include "era_rule_host.h"
 #include "state.h"
-#include "module_memory.h"
+#include "era_actor.h"
 
 #include <limits.h>
 #include <map>
@@ -138,11 +138,10 @@ bool MemoryActor::current() const
     return h && h->id == m_actor - FirstHero && h->playerOwner == m_owner;
 }
 
-bool fitsState(int ordinaryDelta, int memoryDelta)
+bool fitsState(int change)
 {
-    const __int64 ordinary = __int64(g_state.size()) + ordinaryDelta;
-    return ordinaryDelta >= -MaxEntries && ordinaryDelta <= MaxEntries && ordinary >= 0 &&
-           ordinary + memoryDelta >= 0 && ordinary + memoryDelta <= MaxEntries;
+    const __int64 size = __int64(g_state.size()) + change;
+    return size >= 0 && size <= MaxEntries;
 }
 
 // The rules' memory before a battle that may be fought again.

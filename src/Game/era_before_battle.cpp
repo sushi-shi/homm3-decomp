@@ -9,7 +9,7 @@
 #include "era_language.h"
 #include "era_settings.h"
 #include "era_repairs.h"
-#include "module_memory.h"
+#include "era_actor.h"
 #include "battle_turns.h"
 #include "era_window.h"
 #include "game.h"

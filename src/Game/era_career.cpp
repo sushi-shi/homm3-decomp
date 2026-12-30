@@ -148,53 +148,26 @@ float raisingFactor(const hero* h, float power)
 }
 
 // Expert remains the highest rank in the original tables, icon sheets,
-// campaign records and save format. Save the two higher ranks separately.
-// They go on to the next map of a campaign (38880 to 38938). Class, lessons,
-// upgrades of the machines and all counters begin anew. A rule opens a
-// number by name, such as State.hero("careers.path").
-static const Store::Run s_runs[] = {
-    {0, kNumSecSkills, "careers.rank"}, {ChosenPath, 1, "careers.path"}, {DelayedChoice, 1, "careers.delay"},
-    {ActivePath, 1, "careers.shownPath"}, {ActiveLevel, 1, "careers.shownLevel"},
-    {CommanderPath, 1, "careers.officer"}, {CommanderKills, 1, "careers.credits"},
-    {NecroTarget, 1, "careers.undead"}, {AncientTraining, 8, "careers.ancient"},
-    {InheritedPath, 1, "careers.formerOfficer"}, {OfficerSpellId, 1, "careers.officerSpell"},
-    {SecondPassive, 1, "careers.secondPassive"}, {SpellPurchase, kNumSpells, "careers.officerBook"},
-    {MachineUpgrades, 24, "careers.machine"}, {ServiceBonus, 1, "careers.service"},
-    {ResistanceBonus, 1, "careers.resistance"}, {RelicClaims, 1, "careers.relics"},
-    {SetVictories, 3, "careers.setVictories"}, {Discoveries, 6, "careers.discoveries"},
-    {SpellProgress, kNumSpells, "careers.practice"}, {SpellUpgrade, kNumSpells, "careers.mastery"},
-    {ArrowWins, 1, "careers.arrowWins"}, {BattlesWon, 1, "careers.battlesWon"},
-    {HeroesDefeated, 1, "careers.heroesDefeated"}, {RingWins, 1, "careers.ringWins"},
-    {AncientTotal, 1, "careers.ancientTotal"}, {GearWins, 10, "careers.gearWins"},
-    {DruidRecord, 49, "careers.druid"}, {GoblinGold, 1, "careers.goblinGold"},
-    {TreatmentGold, 1, "careers.treatmentGold"}, {ChambersTaken, 1, "careers.chambersTaken"},
-    {ScoutingGold, 1, "careers.scoutingGold"}, {BruteGold, 1, "careers.bruteGold"},
-    {EstateGold, 1, "careers.estateGold"}, {WeaponDamage, 1, "careers.weaponDamage"},
-    {SpellDamage, 1, "careers.spellDamage"}, {ScoutLimit, 1, "careers.scoutLimit"},
-    {TentCapacity, 1, "careers.tentCapacity"}, {CharmLimit, 1, "careers.charmLimit"},
-};
-static const Store::Record s_record(s_runs, sizeof(s_runs) / sizeof(s_runs[0]));
+// campaign records and save format. The two higher ranks have numbers of
+// their own, which careers.luau knows as `rank`. They go on to the next map
+// of a campaign.
+static const Store::Run s_runs[] = {{0, kNumSecSkills, "careers.rank"}};
+static const Store::Record s_record(s_runs, 1);
 
-static int careerScope(int field)
+static int higherRank(int id, int skill)
 {
-    return field < kNumSecSkills ? Store::ScopeCareer : Store::ScopeHero;
+    return unsigned(id)<kNumHeroes ? s_record.get(Store::ScopeCareer,id,skill) : 0;
 }
 
-int careerValue(int id, int field)
-{
-    return unsigned(id)<kNumHeroes ? s_record.get(careerScope(field),id,field) : 0;
-}
-
-void setCareerValue(int id, int field, int n)
+static void setHigherRank(int id, int skill, int n)
 {
     if (unsigned(id)<kNumHeroes)
-        s_record.set(careerScope(field),id,field,n);
+        s_record.set(Store::ScopeCareer,id,skill,n);
 }
 
 void resetCareer(int id)
 {
-    for (int i=0; i<s_record.size(); ++i)
-        setCareerValue(id,i,0);
+    Store::expire(id);
 }
 
 // Only an uninterrupted Expert rank may carry Master or Grandmaster.
@@ -203,8 +176,8 @@ void changeSkillLevel(const hero* who, int skill, int level)
     if (skillRanks() <= 3 || !who || unsigned(skill)>=kNumSecSkills ||
         (level>=eMasteryExpert && who->SSLevel[skill]==eMasteryExpert))
         return;
-    if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(THeroID(who->id))==who && careerValue(who->id,skill))
-        setCareerValue(who->id,skill,0);
+    if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(THeroID(who->id))==who && higherRank(who->id,skill))
+        setHigherRank(who->id,skill,0);
 }
 
 int skillRank(const hero* who, int skill)
@@ -219,7 +192,7 @@ int skillRank(const hero* who, int skill)
     // Master and Grandmaster have one saved rank regardless of which
     // proficiency the player chose to display.
     skill=rankSkill(skill);
-    int extra=careerValue(who->id,skill);
+    int extra=higherRank(who->id,skill);
     return extra>0 && extra<=skillRanks()-ordinary ? ordinary+extra : ordinary;
 }
 
@@ -230,7 +203,7 @@ void setRank(hero* who, int skill, int level)
     setSkill(who,skill,min(level,3));
     skill=rankSkill(skill);
     if (skillRanks() > 3)
-        setCareerValue(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
+        setHigherRank(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
 }
 
 const char* rankName(int rank)

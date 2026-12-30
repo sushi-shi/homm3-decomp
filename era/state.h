@@ -28,5 +28,7 @@ enum { FirstExtraBan = 144, ExtraBanCount = 27 };
 int tile(const type_point& point);
 int read(Field field, int index);
 void store(Field field, int index, int value);
+// False if so many more numbers would pass the limit of a saved game.
+bool fitsState(int change);
 }
 #endif

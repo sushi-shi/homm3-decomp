@@ -18,32 +18,12 @@ int teachLevel(const hero* who);
 int learnLevel(const hero* who);
 int raisedCreature(const hero* h, int original);
 float raisingFactor(const hero* h, float power);
-enum CareerField {
-    ChosenPath=28, DelayedChoice, ActivePath=31, ActiveLevel,
-    CommanderPath, CommanderKills, NecroTarget, AncientTraining,
-    InheritedPath=AncientTraining+8, OfficerSpellId, SecondPassive,
-    SpellPurchase, MachineUpgrades=SpellPurchase+70,
-    ServiceBonus=MachineUpgrades+24, ResistanceBonus, RelicClaims, SetVictories,
-    Discoveries=SetVictories+3, SpellProgress=Discoveries+6, SpellUpgrade=SpellProgress+70,
-    // 15 free numbers behind the lessons.
-    ArrowWins=SpellUpgrade+85, BattlesWon, HeroesDefeated, RingWins,
-    AncientTotal, GearWins,
-    // Marks, then for 16 stacks the creature and the ranks of its spells.
-    DruidRecord=GearWins+10,
-    GoblinGold=DruidRecord+49, TreatmentGold, ChambersTaken, ScoutingGold, BruteGold, EstateGold,
-    // Damage the hero has dealt, by weapons and by spells.
-    WeaponDamage, SpellDamage,
-    // The last chance to find something, the tent's points of the last attack
-    // and the health of the last stack a Succubus could have charmed.
-    ScoutLimit, TentCapacity, CharmLimit, CareerSize
-};
 int skillRanks();
 bool classMedia();
 int volleyRange(const hero* who);
 int unite(const hero* who, int alignments);
 void noteStride(hero* who);
-int careerValue(int id, int field);
-void setCareerValue(int id, int field, int n);
+// A hero who is made anew has no history.
 void resetCareer(int id);
 void classTemplates(bool restore);
 void tableHeroes();
