@@ -8,7 +8,7 @@
       "Engaging": "long_reach.simulate",
       "Proposing": "long_reach.offer",
       "Performing": "long_reach.thrust",
-      "Description": "long_reach.describe"
+      "Configuring": {"rule": "long_reach.describe", "priority": -10000}
     },
     "messages": {
       "title": "Long reach",

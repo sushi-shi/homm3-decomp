@@ -41,11 +41,13 @@
 #include "era_rules.h"
 #include "bridge.h"
 #include "era_rule_host.h"
+#include "era_language.h"
 #include "era_occasion.h"
 #include "state.h"
 
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 #include <vector>
@@ -271,6 +273,41 @@ static void configureCombat(int id)
     s_combatTraits[id] = r.combat;
 }
 
+// What the features define about a creature comes after what they compute.
+static void defineCreature(int id)
+{
+    struct Trait {
+        const char* name;
+        unsigned bit;
+        bool inverse;
+    };
+    static const Trait traits[] = {
+        {"alive", creatureAlive}, {"morale", creatureNoMorale, true}, {"freeAttack", creatureFreeAttack},
+        {"undead", creatureUndead}, {"dragon", creatureDragon}, {"twice", creatureTwoAttacks},
+        {"fireImmune", creatureImmuneToFireSpells}, {"noMeleePenalty", creatureNoMeleePenalty},
+        {"shooter", creatureShootingArmy}
+    };
+    const std::string row = "creatures." + numberText(id) + ".";
+    TCreatureTypeTraits& t = creatureTable[id];
+    for (int i = 0; i < sizeof(traits) / sizeof(traits[0]); ++i)
+        if (const char* text = content(row + traits[i].name)) {
+            const bool on = (atoi(text) != 0) != traits[i].inverse;
+            t.attributes = on ? t.attributes | traits[i].bit : t.attributes & ~traits[i].bit;
+        }
+    if (const char* town = content(row + "faction"))
+        t.townType = TTownType(atoi(town));
+    if (const char* tier = content(row + "tier"))
+        t.level = atoi(tier);
+    if (const char* shots = content(row + "shots"))
+        t.numShots = atoi(shots);
+    if (const char* returns = content(row + "returnAfterAttack"))
+        s_flyBack[id] = atoi(returns) != 0;
+    if (const char* rate = content(row + "fightRate")) {
+        const __int64 value = __int64(t.baseFightValue) * (10000 + atoi(rate)) / 10000;
+        t.baseFightValue = value < 1 ? 1 : value > INT_MAX ? INT_MAX : int(value);
+    }
+}
+
 void keepTraits()
 {
     g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
@@ -283,10 +320,15 @@ void configureTraits()
 {
     int i;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+        if (!unitAvailable(i) && (i < eCreatureCatapult || i > eCreatureArrowTower))
+            continue;
         TCreatureTypeTraits& t = creatureTable[i];
         if (t.damageHighBound < t.damageLowBound)
             t.damageHighBound = t.damageLowBound;
-        if (handles(onCreature) && (unitAvailable(i) || (i >= eCreatureCatapult && i <= eCreatureArrowTower)))
+        // The keep supplies the numbers of its own towers.
+        if (i != eCreatureArrowTower)
+            defineCreature(i);
+        if (handles(onCreature))
             configureCombat(i);
     }
     configureMachines();

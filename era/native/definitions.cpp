@@ -125,31 +125,17 @@ constexpr std::initializer_list<std::string_view> creatureFields = {
     "noMeleePenalty","fightRate","tier","shots","shooter","spellImmune","walksOverCorpse","resistance","massThreshold","revivalTier"
 };
 
+// How it fights. The engine reads the other fields from the content, see
+// defineCreature in era_rules.cpp.
 void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
 {
     if (!b.data.traits.count(e.id)) return;
     const auto set = [&](int& v,const char* key) { v = b.trait(e.id,key,v); };
-    set(r.town,"faction");
-    set(r.alive,"alive");
-    set(r.morale,"morale");
-    set(r.freeAttack,"freeAttack");
-    set(r.returnAfterAttack,"returnAfterAttack");
-    set(r.undead,"undead");
-    set(r.dragon,"dragon");
-    set(r.twice,"twice");
-    set(r.fireImmune,"fireImmune");
-    set(r.noMeleePenalty,"noMeleePenalty");
     set(r.combat.spellImmune,"spellImmune");
     set(r.combat.walksOverCorpse,"walksOverCorpse");
     set(r.combat.innateResistance,"resistance");
     set(r.combat.massThreshold,"massThreshold");
     set(r.combat.revivalTier,"revivalTier");
-    set(r.tier,"tier");
-    set(r.shots,"shots");
-    set(r.shooter,"shooter");
-    const int bonus = b.trait(e.id,"fightRate");
-    if (bonus)
-        r.fight = int(std::clamp<int64_t>(int64_t(r.fight)*(10000+bonus)/10000,1,INT_MAX));
 }
 
 const auto& fields(const Node& n)
@@ -311,7 +297,8 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                         next=attribute.number;
                     }
                     assign(d.traits[id],field,next,key+"."+field);
-                    // The map generator reads the tiers before a game runs.
+                    // The map generator reads the tiers before a game runs, and the
+                    // scenario writes the numbers into the table.
                     d.content.rows["creatures"].rows[std::to_string(id)].rows[field].text=std::to_string(next);
                 }
             }
