@@ -1061,16 +1061,10 @@ void game::clear_event_records(char player_id)
     recorded_events.erase(recorded_events.begin(), recorded_events.begin() + end);
 }
 
-// The HD edition neither undoes nor replays the records without a player
-// (has_valid_player). The game replays them too, making player 8 current,
-// past the end of the player table.
-static bool is_replayed(const type_event_record& record)
-{
-    return !gHDOptions.active || record.has_valid_player();
-}
-
 // A click or key press skips the animation. Replay still applies
-// every event to restore the current map state.
+// every event to restore the current map state. Records without a player
+// (has_valid_player) are neither undone nor replayed: the original made
+// player 8 current for them, past the end of the player table.
 void game::play_recorded_events(bool ownTurn)
 {
     i32 i;
@@ -1099,7 +1093,7 @@ void game::play_recorded_events(bool ownTurn)
 
     i = recorded_events.size();
     while (i--) {
-        if (is_replayed(*recorded_events[i]))
+        if (recorded_events[i]->has_valid_player())
             recorded_events[i]->undo();
     }
 
@@ -1121,7 +1115,7 @@ void game::play_recorded_events(bool ownTurn)
     gConfig.BlackoutComputer = 0;
 
     for (i = 0; i < size; i++) {
-        if (!is_replayed(*recorded_events[i]))
+        if (!recorded_events[i]->has_valid_player())
             continue;
         draw = !cancelled
             && (recorded_events[i]->get_player_id() == current_player) == ownTurn;

@@ -25,7 +25,10 @@ public:
         COMBAT_SET = 0x2,
         SPELL_SET = 0x3,
         ARTIFACT_SET = 0x4,
-        MAX_POINTER_SETS = 0x5
+        // The spells of carried scrolls (HD edition). SetArtifactPointer
+        // (artifactpicture.h) makes the sprite and chooses the set.
+        SCROLL_SET = 0x5,
+        MAX_POINTER_SETS = 0x6
     };
 
     // crdeflt.DEF uses the same arrow for an idle pointer and a widget

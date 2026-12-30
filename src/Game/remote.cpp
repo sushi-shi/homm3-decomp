@@ -945,6 +945,21 @@ bool CChatEdit::IgnoreKey(message& msg)
     return false;
 }
 
+// A click gave a closed chat line the focus without opening it: it took
+// the keys and typed none of them until Tab opened it. The HD edition
+// ignores the click.
+i32 CGameChatEdit::Main(message& msg)
+{
+    if (gHDOptions.active && msg.id == MESSAGE_LEFT_BUTTON_DOWN && !activated
+        && !is_asleep()) {
+        const i32 hitX = msg.codeX - parentWindow->x;
+        const i32 hitY = msg.codeY - parentWindow->y;
+        if (hitX >= x && hitY >= y && hitX < x + width && hitY < y + height)
+            return MESSAGE_DISPATCH_CONSUME;
+    }
+    return CChatEdit::Main(msg);
+}
+
 // Retail bug: this wrapper ignores wasCompressed. A caller peeking
 // at compressed data cannot tell that it received a separate copy.
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer,

@@ -241,6 +241,8 @@ public:
         activated = false;
     }
 
+    virtual i32 Main(message& msg);
+
     virtual i32 OnKeyPress(message& msg)
     {
         if (activated)

@@ -272,7 +272,7 @@ public:
     void OnChatUpdate();
 private:
     void SendTradeRequestDone();
-    void update_artifact_widget(i32 id, TArtifact artifact);
+    void update_artifact_widget(i32 id, const type_artifact& artifact);
     void UpdateSlot(i32 iHero, TArtifactSlot slot);
     void update_all_slots();
     void UpdateBackpackItem(i32 iHero, i32 i);

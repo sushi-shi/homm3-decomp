@@ -91,10 +91,10 @@ private:
 
 extern THelpText gSystemOptionsHelp[48];
 
-// In the HD edition F5 in the main and new game menus opens System Options
-// for the preferences (TSystemOptionsWindow::ShowOutsideGame); the menu
-// then handles the key as before. (HD also opens it on a middle-button
-// release, which the game's input does not report yet.)
+// In the HD edition F5 or a release of the middle button in the main and
+// new game menus opens System Options for the preferences
+// (TSystemOptionsWindow::ShowOutsideGame); the menu then handles the
+// message as before.
 void OpenHDSystemOptions(const message& msg);
 
 #endif

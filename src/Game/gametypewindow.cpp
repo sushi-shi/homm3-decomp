@@ -5,6 +5,7 @@
 #include "border.h"
 #include "button.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "systemoptionswindow.h"
 #include "kb.h"
@@ -93,6 +94,13 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
         else
             MemError();
     }
+    // Without the disc only two of the buttons are there.
+    PlaceMenuItem(GetWidget(SINGLE_ID), MENU_SINGLE_PLAYER);
+    PlaceMenuItem(GetWidget(MULTIPLAYER_ID), MENU_MULTIPLAYER);
+    PlaceMenuItem(GetWidget(CAMPAIGN_ID), MENU_CAMPAIGN);
+    PlaceMenuItem(GetWidget(TUTORIAL_ID), MENU_TUTORIAL);
+    PlaceMenuItem(GetWidget(QUIT_ID), MENU_BACK);
+    PlaceMenuItem(GetWidget(NEW_LOAD_ID), MENU_NEW_LOAD_SIGN);
 }
 
 TGameTypeWindow::~TGameTypeWindow()
@@ -203,7 +211,8 @@ static i32 GameTypeWindowHandler(message& msg)
             UpdateCanvas(480, 0, 320, 600);
         else
             UpdateCanvas(526, 7, 250, 560);
-        UpdateCanvas(114, 312, 300, 48);
+        const widget* sign = g_gameTypeDlg->GetWidget(TGameTypeWindow::NEW_LOAD_ID);
+        UpdateCanvas(sign->x, sign->y, sign->width, sign->height);
         VideoDrawRects();
     }
 

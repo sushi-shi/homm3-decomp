@@ -388,7 +388,10 @@ public:
     i32 get_number_in_backpack(bool countWarMachines) const;
     void AddSpell(i32 whichSpell);
 
-    void Deallocate(bool bGameLoaded, bool remote_move);
+    // behindScreen: the hero is dismissed on a screen that covers the
+    // adventure map, which then neither selects another hero nor draws.
+    void Deallocate(bool bGameLoaded, bool remote_move,
+                    bool behindScreen = false);
     void UpdateArmies();
     void HeroScreenUpdate();
     void GetArmyStrengths(u32*);

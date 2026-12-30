@@ -1,33 +1,65 @@
 # The market's Sell Artifacts pane (docs/hd-town.md): the fifth
 # miscellaneous slot has a place and can be sold, a sale from the
 # backpack offers the next artifact, and the wheel turns the strip.
-# Not scripted yet: selling the fifth slot's artifact and one from the
-# backpack, and the wheel. The script ends at the pane it opens.
 include common/to-map
 setup town 2
 key t
 wait idle 500
 key enter
-wait idle 2000
-key t
-wait idle 1000
+# The Wall of Knowledge greets the visiting hero.
+wait window TDialogBox
+wait idle 500
 key enter
-wait idle 2000
-key enter
+wait window TTownScreenWindow
 wait idle 1000
 setup artifact 63 18
 setup artifact 50 9
+setup artifact 1 pack 15
 setup artifact 10 pack
 setup artifact 11 pack
 setup artifact 12 pack
 setup artifact 13 pack
 setup artifact 14 pack
 setup artifact 15 pack
-setup artifact 16 pack
-dump frame town
 key b
-wait idle 1000
+wait window TTradeResourceWindow
+wait idle 500
 dump frame market
+# The pane that buys from the merchants has the button of the pane that
+# sells to them in the same place.
+click 150 470
+wait window TBuyArtifactWindow
+wait idle 500
+click 150 470
+wait window TSellArtifactWindow
+wait idle 500
+dump frame sell
+# The fifth miscellaneous slot, for gold.
+click 141 365
+wait idle 500
+click 545 376
+wait idle 500
+dump frame misc5-offered
+click 400 539
+wait idle 500
+dump frame misc5-sold
+# The scroll at the front of the backpack; after it the next artifact is
+# offered for the same resource.
+click 164 436
+wait idle 500
+click 545 376
+wait idle 500
+dump frame backpack-offered
+click 400 539
+wait idle 500
+dump frame next-offered
+wheel 260 436 -1
+wait idle 500
+dump frame wheel-down
+wheel 260 436 2
+wait idle 500
+dump frame wheel-up
 dump windows market-windows
 key esc
+wait window TTownScreenWindow
 quit

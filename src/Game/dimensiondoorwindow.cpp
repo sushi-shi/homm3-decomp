@@ -3,6 +3,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "border.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "mapcell.h"
@@ -15,13 +16,15 @@
 // Whether the pointer was inside the spell's reach at the last message.
 static bool g_pointerInSpellReach = false;
 
-// Dimension Door and Scuttle Boat reach the cells the 800 x 600 view
-// shows round the hero, 19 columns and 18 rows (the last row is the strip
-// under the view's bottom edge), whatever a larger screen shows. Pointer
-// moves and clicks outside are dropped; the pointer turns back into the
-// arrow once when it leaves.
+// In the HD edition Dimension Door and Scuttle Boat reach the cells the
+// 800 x 600 view shows round the hero, 19 columns and 18 rows (the last
+// row is the strip under the view's bottom edge), whatever a larger screen
+// shows. Pointer moves and clicks outside are dropped; the pointer turns
+// back into the arrow once when it leaves.
 static bool OutsideSpellReach(const message& msg)
 {
+    if (!gHDOptions.active)
+        return false;
     if (msg.id != MESSAGE_MOUSE_MOVE
         && (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_SELECT))
         return false;

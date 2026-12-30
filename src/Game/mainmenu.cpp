@@ -9,6 +9,7 @@ static i32 MainMenuHandler(message& msg);
 #include "dxplay.h"
 #include "exec.h"
 #include "gametypewindow.h"
+#include "hdoptions.h"
 #include "systemoptionswindow.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -77,6 +78,8 @@ TMainMenu::TMainMenu()
         else
             MemError();
     }
+    for (i32 i = 0; i < 5; ++i)
+        PlaceMenuItem(Widgets[i], EMenuItem(MENU_NEW_GAME + i));
 
     if (g_lobbyLaunched) {
         if (pDPlay && pDPlay->IsHost()) {

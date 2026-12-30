@@ -1,0 +1,12 @@
+# The popup of the peasants beside the mine below the town, while the
+# right button is held, and the map after it.
+include common/to-map
+press 248 376 right
+wait window TQuickCreatureWindow
+wait idle 500
+dump frame creature-popup
+release 248 376 right
+wait window TAdventureMapWindow
+wait idle 500
+dump frame map-after-popup
+quit

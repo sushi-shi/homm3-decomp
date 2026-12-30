@@ -19,7 +19,7 @@ driver commits."""
 hd = false
 maps = ["Arrogance.h3m"]
 tests = ["start", "adventure-screens", "exchange", "battle", "save-load",
-         "end-turn"]
+         "end-turn", "advanced-options", "creature-popup"]
 variants = [{ name = "800x600", display = "800x600" }]
 
 [hd]
@@ -31,14 +31,18 @@ maps = ["Arrogance.h3m"]
 tests = [
   "start",
   { name = "menus", maps = "all" },
+  "text-box",
+  { name = "hero-picker", variants = ["1024x768-16", "1024x768-32"] },
   "town-keys",
   { name = "adventure-screens", variants = ["800x600-16"] },
   "spellbook",
   { name = "spellbook-scrolls", variants = ["800x600-16", "1024x768-32"] },
-  "market-sell",
   { name = "adventure-frame", variants = ["1024x768-32"] },
   { name = "smooth-movement", variants = ["800x600-16", "1024x768-32"] },
   { name = "save-load-hd", variants = ["800x600-16"] },
+  { name = "town-art", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "screen-art", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "campaign-brief", variants = ["1024x768-16", "1024x768-32"] },
   { name = "wide-rollover", variants = ["1024x768-16", "1024x768-32"] },
 ]
 variants = [
@@ -46,6 +50,20 @@ variants = [
   { name = "800x600-32", display = "800x600", hd-reference = "800x600-mode5", tests = ["start"], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },
   { name = "1024x768-16", display = "1024x768", hd-reference = "1024x768-mode2", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768" } },
   { name = "1024x768-32", display = "1024x768", hd-reference = "1024x768-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
+]
+
+[hd-town]
+description = """With the _HD3_Data folder: the HD features of the town, \
+hero and trade windows, played with clicks at 800 x 600 in a 16-bit and a \
+32-bit mode. Pictures approved by a person."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = ["altar", "castle-gate", "dismiss-hero", "dismiss-overview",
+         "exchange-hd", "level-up", "market-sell", "scroll-pictures",
+         "town-army", "town-chat", "transformer", "university"]
+variants = [
+  { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
+  { name = "800x600-32", display = "800x600", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },
 ]
 
 [advmap]

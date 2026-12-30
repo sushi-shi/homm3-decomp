@@ -47,6 +47,7 @@ bool TestSetupIsKnown(const std::vector<std::string>& words)
     return (what == "town" && arguments == 1)
         || (what == "artifact" && arguments >= 2 && arguments <= 3)
         || ((what == "army" || what == "garrison") && arguments == 3)
+        || (what == "class" && arguments == 1)
         || (what == "altar" && arguments == 0)
         || (what == "level" && arguments == 0);
 }
@@ -86,10 +87,20 @@ bool TestSetup(const std::vector<std::string>& words)
             artifact.spell = SpellID(value[2]);
         if (words[3] == "pack")
             return who->add_to_backpack(artifact, -1);
+        // Worn there already, as a hero's spell book may be: nothing to do.
+        if (value[1] >= 0 && value[1] < kNumArtifactSlots
+            && who->get_artifact(TArtifactSlot(value[1])).type == artifact.type)
+            return true;
         return who->equip_artifact(artifact, TArtifactSlot(value[1]));
     }
     if (what == "army") {
         SetStack(who->heroArmy, value[0], value[1], value[2]);
+        return true;
+    }
+    if (what == "class") {
+        // An evil hero offers creatures at the altar, a good one
+        // artifacts.
+        who->hero_class = THeroClass(value[0]);
         return true;
     }
     if (what == "level") {

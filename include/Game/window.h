@@ -104,6 +104,8 @@ public:
 
 protected:
     static i32 HeroWindowHandler(message& msg);
+    // Darken the screen under the window's shadow.
+    void DrawDropShadow();
 
 private:
     enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
@@ -116,7 +118,6 @@ private:
     void GetOuterRect(i32& outerX, i32& outerY, i32& outerWidth,
                       i32& outerHeight) const;
     void DrawDecorations();
-    void DrawDropShadow();
     void UpdateWindowArea();
 
 public:

@@ -7,6 +7,7 @@
 
 #include "advmgr.h"
 #include "armyshortcuts.h"
+#include "artifactpicture.h"
 #include "bitmap816.h"
 #include "border.h"
 #include "backpackwindow.h"
@@ -1398,21 +1399,19 @@ void swapManager::DrawSelector()
     }
 }
 
-void swapManager::update_artifact_widget(i32 id, TArtifact artifact)
+void swapManager::update_artifact_widget(i32 id, const type_artifact& artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    if (artifact == eArtifactNone)
+    if (artifact.type == eArtifactNone)
     {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
     else
     {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact;
-        m_parent->BroadcastMessage(msg);
+        SetArtifactIcon(*m_parent, id, artifact);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
@@ -1424,8 +1423,8 @@ void swapManager::update_artifact_widget(i32 id, TArtifact artifact)
 // underneath the highlight.
 void swapManager::UpdateSlot(i32 iHero, TArtifactSlot slot)
 {
-    TArtifact artifact = m_heroes[iHero]->get_artifact(slot).type;
-    if (artifact == eArtifactNone)
+    type_artifact artifact = m_heroes[iHero]->get_artifact(slot);
+    if (artifact.type == eArtifactNone)
     {
         i32 type = akArtifactSlotTraits[slot].m_type;
         u32 remaining = m_heroes[iHero]->getLockedSlotCount(type);
@@ -1439,7 +1438,7 @@ void swapManager::UpdateSlot(i32 iHero, TArtifactSlot slot)
                     continue;
                 if (i == slot)
                 {
-                    artifact = TArtifact(ARTIFACT_LOCKED_FRAME);
+                    artifact.type = TArtifact(ARTIFACT_LOCKED_FRAME);
                     break;
                 }
                 if (m_heroes[iHero]->get_artifact(TArtifactSlot(i)).type == eArtifactNone
@@ -1499,9 +1498,7 @@ void swapManager::UpdateBackpackItem(i32 iHero, i32 i)
     }
     else
     {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact.type;
-        m_parent->BroadcastMessage(msg);
+        SetArtifactIcon(*m_parent, msg.codeY, artifact);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
@@ -2137,9 +2134,7 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
                 holding_artifact = old_artifact;
                 ourHero->remove_artifact(slot);
                 this->Update();
-                gpMouseManager->SetPointer(
-                    holding_artifact.type,
-                    mouseManager::ARTIFACT_SET);
+                SetArtifactPointer(holding_artifact);
                 Reset();
             }
         }
@@ -2171,9 +2166,7 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact = old_artifact;
             this->Update();
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
             Reset();
         }
     }
@@ -2195,9 +2188,7 @@ void swapManager::handle_backpack_click(i32 side, i32 id, bool right_click)
         our_hero->remove_backpack_artifact(id);
         UpdateBackpack(side);
         update_all_slots();
-        gpMouseManager->SetPointer(
-            holding_artifact.type,
-            mouseManager::ARTIFACT_SET);
+        SetArtifactPointer(holding_artifact);
     } else if (!right_click) {
         if (!our_hero->add_to_backpack(holding_artifact, id)) {
             NormalDialog(
@@ -2729,6 +2720,11 @@ i32 swapManager::Main(message& msg)
             break;
 
         case MESSAGE_MOUSE_MOVE:
+            // On a larger screen the pointer can leave the window. No
+            // widget answers there, and the pointer's own coordinates
+            // would be taken for one.
+            if (!m_parent->Contains(msg.mouseX, msg.mouseY))
+                break;
             gpWindowManager->ConvertToHover(msg);
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;

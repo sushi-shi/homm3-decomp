@@ -1597,7 +1597,9 @@ public:
     i32 m_primaryTownZoneCount;
     i32 m_primaryTownZoneCountsByAlignment[kNumTownTypes];
     bool m_disabledHeroes[kNumHeroes];
-    // The players' chosen starting heroes, never put in a prison.
+    // The players' chosen starting heroes, which the HD edition never puts
+    // in a prison (pick_hero).
+    bool m_reservesStartingHeroes;
     bool m_reservedHeroes[kNumHeroes];
     // Each quest reserves its artifact so a second hut cannot ask for it.
     u8 m_usedQuestArtifacts[kNumArtifacts];
@@ -1701,6 +1703,7 @@ public:
 
     void initializeObjectGenerators();
     THeroID pick_hero();
+    THeroID pick_unreserved_hero();
     bool canPlaceZone(type_map_zone* zone);
     void create_zones(type_map_def* mapTemplate, i32 level);
 protected:

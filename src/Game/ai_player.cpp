@@ -1598,12 +1598,11 @@ TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) cons
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
-        // Retail bug: Neutral creatures have alignment -1. If checked
-        // here, they index past the end of the bitset, whose check throws
-        // and ends the game: a computer hero with the Angelic Alliance
-        // meeting neutral creatures in an army. HD+ counts them as not
-        // allied.
-        if (alignment < 0 && gHDOptions.hdPlus)
+        // Neutral creatures have alignment -1 and count as not allied. The
+        // original looked them up past the end of the bitset, whose check
+        // throws: a computer hero with the Angelic Alliance meeting
+        // neutral creatures in an army ended the game.
+        if (alignment < 0)
             return alignment;
 #if HOMM3_FIX_BUGS
         if (alignment != eTownNeutral && alliedAlignments[alignment]) {
@@ -2255,10 +2254,10 @@ static i32 split_army(armyGroup& current_army, i16 index, i16 limit,
     army_type = current_army.armies[index];
     value = akCreatureTypeTraits[army_type].AI_value
         * current_army.numTroops[index];
-    // Retail bug: a limit of zero (an enemy worth nothing after the
-    // heroes' ratio, or a product that truncates to zero) divides by
-    // zero. HD+ splits as far as the slots allow instead.
-    if (limit == 0 && gHDOptions.hdPlus)
+    // With a limit of zero (an enemy worth nothing after the heroes'
+    // ratio, or a product that truncates to zero) the stack splits as far
+    // as the slots allow. The original divided by zero.
+    if (limit == 0)
         limit = 1;
     pieces = value / limit;
     if (pieces > open_slots + 1)

@@ -39,7 +39,11 @@ public:
     };
 
 private:
+    // The hero screen from the portrait (HD edition).
+    void ShowHero(bool quickView);
+
     i32 Selected;
+    hero* m_hero;
 
     enum { NWIDGETS = 25 };
 };

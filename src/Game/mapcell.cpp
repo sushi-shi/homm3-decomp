@@ -2802,10 +2802,12 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
 // Retail bug: on a Restoration of Erathia map a Witch Hut teaches only the
 // first sixteen secondary skills, except Leadership and Necromancy. No hut
 // there has Water Magic, Earth Magic, Tactics, Offense or the others after.
+// HD+ allows every skill but Navigation, Leadership and Necromancy, as in
+// the random maps it makes.
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        tempObject->extraInfo = 0xefbf;
+        tempObject->extraInfo = gHDOptions.hdPlus ? 0xffffef9fU : 0xefbfU;
     } else {
         tempObject->extraInfo = read_ulong(infile);
     }
@@ -3744,21 +3746,16 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                     std::vector<NewmapCell::TObjectCell>& pOnMapList = testCell->ObjectCellList;
                     std::vector<NewmapCell::TObjectCell>::const_iterator pOnMapCellInfo = pOnMapList.begin();
                     // An object put back by a replay can meet a neighbor
-                    // that is missing from part of its area. The HD
-                    // edition puts it below that neighbor. The game
-                    // searches on past the end of the cell's list and
-                    // compares with whatever lies there.
-                    if (gHDOptions.active) {
-                        while (pOnMapCellInfo != pOnMapList.end()
-                               && pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
-                            ++pOnMapCellInfo;
-                        if (pOnMapCellInfo == pOnMapList.end()) {
-                            bMustCover = true;
-                            break;
-                        }
-                    } else {
-                        while (pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
-                            ++pOnMapCellInfo;
+                    // that is missing from part of its area. It goes below
+                    // that neighbor. The original searched on past the end
+                    // of the cell's list and compared with whatever lay
+                    // there.
+                    while (pOnMapCellInfo != pOnMapList.end()
+                           && pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
+                        ++pOnMapCellInfo;
+                    if (pOnMapCellInfo == pOnMapList.end()) {
+                        bMustCover = true;
+                        break;
                     }
                     i32 objOnMapHeight = pOnMapCellInfo->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {

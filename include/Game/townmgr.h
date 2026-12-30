@@ -10,6 +10,7 @@
 #include "basemgr.h"
 #include "text.h"
 #include "remote.h"
+#include "resourcedisplay.h"
 #include "terrain_type.h"
 #include "town.h"
 
@@ -22,12 +23,12 @@ class Bitmap816;
 class bitmapBorder;
 class border;
 class CSprite;
+class CTownChatEdit;
 class garrison;
 class hero;
 class iconWidget;
 class textWidget;
 class town;
-class TResourceDisplay;
 
 // A building in the town panorama. Each has a sprite, an outline, a
 // hotspot and a border.
@@ -178,8 +179,14 @@ public:
         HALL_DOWN = 181,
         HALL_UP = 182,
         GARRISON_ID = 183,
+        // Chat in the HD edition.
+        CHAT_TEXT_ID = 7000,
+        CHAT_EDIT_ID = 7001,
         NUM_TOWN_BUTTONS = 2
     };
+    // The lower part is the high-resolution interface's picture
+    // (HasFramedScreenArt in canvas.h).
+    bool m_framedArt;
     i32 topTown;  // town-list scroll offset (UpdateTownLocators)
     // One building hotspot ID per panorama pixel.
     u16* zBuffer;
@@ -202,8 +209,26 @@ public:
     void bonus_right_click(i32 id);
     void set_bonus_display(town* currTown);
 
+    // The HD edition's chat in the town: the last lines over the
+    // panorama, and a line to type in over the status line, opened with
+    // Tab as on the adventure map.
+    //
+    // Take over new lines and drop old ones; the next drawing of the
+    // window shows them.
+    void UpdateChatText();
+    // The same, and draw them on the panorama.
+    void DrawChatText();
+    // The typed line, over the status line, while the player types.
+    void DrawChatEdit() const;
+    bool IsTyping() const;
+
 private:
     void UpdateTownLocator(i32 i);
+    void AddChat();
+
+    // NULL without the HD data folder.
+    textWidget* m_chatText;
+    CTownChatEdit* m_chatEdit;
 };
 
 // The HD edition's G key (town screen, adventure map): the Thieves' Guild
@@ -230,6 +255,8 @@ public:
         CREATURE_P0 = 0x352, CREATURE_P1, CREATURE_P2, CREATURE_P3,
         CREATURE_P4, CREATURE_P5, CREATURE_P6, CREATURE_P7
     };
+    // The background is the high-resolution interface's.
+    bool m_framedArt;
     // Only the local player's column opens a hero or creature detail view.
     i32 m_owners[kNumPlayers];
     TResourceDisplay* m_resourceDisplay;
@@ -254,6 +281,8 @@ public:
 // The town hall shows building choices in a grid.
 class THallWindow : public CAdvPopup {
 public:
+    // The background is the high-resolution interface's.
+    bool m_framedArt;
     i32 m_field60;
 
     THallWindow(TTownType which);
@@ -264,6 +293,14 @@ public:
 // The Mage Guild shows twenty scrolls in five rows.
 class TMageGuildWindow : public CAdvPopup {
 public:
+    enum {
+        TITLE_BACK_ID = 400,
+        TITLE_TEXT_ID = 401
+    };
+    // The background is the high-resolution interface's: the wall with
+    // the scrolls hangs lower, below a title bar.
+    bool m_framedArt;
+
     TMageGuildWindow();
     virtual ~TMageGuildWindow();
 private:
@@ -485,6 +522,8 @@ public:
         ROW_SLOT_COUNT = ROW_SUMMONING_OFFSET + 1
     };
     bool use8;
+    // The background is the high-resolution interface's.
+    bool m_framedArt;
     // Recruit updates the resource bar after a purchase.
     TResourceDisplay* CastleBank;
     TCastleWindow();
@@ -553,7 +592,9 @@ public:
     void NewStrips();
     void ArmyCommand(strip* whichStrip, i32 i, i32 shift, bool join_dialog);
     void SwapHeroes();
-    void create_popup_bank(heroWindow* parent);
+    // The resource bar of a window over the town.
+    void create_popup_bank(heroWindow* parent,
+                           TResourceDisplay::ELayout layout);
     void handle_mage_guild_click();
     i32 objToBuild;
     // The current modal town page.
@@ -607,6 +648,8 @@ public:
     // The HD edition's keys and wheel in the town screen; returns whether
     // it took the message.
     bool HandleHDKey(message& msg);
+    // A click on a trade building that is closed now (HD+).
+    bool RefusesBuilding(const message& msg) const;
     // S (or Space): the visiting hero into the garrison, the garrison hero
     // out, or the two swapped.
     void MoveOrSwapHeroes();

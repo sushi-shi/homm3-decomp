@@ -169,12 +169,13 @@ type_university_window::type_university_window(
     Widgets.push_back(button);
     selection_widgets.push_back(button);
 
-    // The purchase page is drawn in the player's colour like the first
-    // page; the original left it in the default colours.
+    // The HD edition draws the purchase page in the player's colour like
+    // the first page; the original leaves it in the default colours.
     backgroundBorder = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers2.pcx", widget::BITMAP_BORDER);
-    backgroundBorder->SetPlayerPaletteColors(
-        gpGame->GetLocalPlayerGamePos());
+    if (gHDOptions.active)
+        backgroundBorder->SetPlayerPaletteColors(
+            gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
     purchase_widgets.push_back(backgroundBorder);
 
@@ -220,27 +221,33 @@ type_university_window::type_university_window(
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
 
-    // Learn and Cancel are 64 x 30 buttons, so their frames are the
-    // 64 x 30 frame of the first page's OK. The original used the
-    // 64 x 32 frame, leaving a gap under each button.
+    // Learn and Cancel are 64 x 30 buttons. The original uses the
+    // 64 x 32 frame, leaving a gap under each button; the HD edition uses
+    // the 64 x 30 frame of the first page's OK.
+    const i32 purchaseBoxHeight =
+        gHDOptions.active ? BUTTON_BOX_HEIGHT : TALL_BUTTON_BOX_HEIGHT;
+    const char* purchaseBoxPicture =
+        gHDOptions.active ? "box64x30.pcx" : "box64x32.pcx";
     Widgets.push_back(new bitmapBorder(
-        147, 299, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
-        NO_WIDGET_ID, "box64x30.pcx", widget::BITMAP_BORDER));
+        147, 299, BUTTON_BOX_WIDTH, purchaseBoxHeight,
+        NO_WIDGET_ID, purchaseBoxPicture, widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
-    // Enter presses Learn, as it presses OK on the first page.
+    // In the HD edition Enter presses Learn, as it presses OK on the first
+    // page.
     purchase_button = new type_func_button(
         148, 300, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
         widgetId++, "iBuy30.def", purchase_click);
-    purchase_button->set_hotkey(KEYCODE_ENTER);
+    if (gHDOptions.active)
+        purchase_button->set_hotkey(KEYCODE_ENTER);
     if (gHDOptions.active && gHDOptions.spaceAsEnter)
         purchase_button->set_hotkey(KEYCODE_SPACE);
     Widgets.push_back(purchase_button);
     purchase_widgets.push_back(purchase_button);
 
     Widgets.push_back(new bitmapBorder(
-        251, 299, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
-        NO_WIDGET_ID, "box64x30.pcx", widget::BITMAP_BORDER));
+        251, 299, BUTTON_BOX_WIDTH, purchaseBoxHeight,
+        NO_WIDGET_ID, purchaseBoxPicture, widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     button = new type_func_button(
@@ -364,6 +371,14 @@ i32 type_university_window::WindowHandler(message& msg)
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
+    // Keys 1 to 4 choose the skills as a click on their icons does (HD
+    // edition), on the purchase page too.
+    if (msg.id == MESSAGE_KEY_DOWN && gHDOptions.active
+        && msg.codeX >= KEYCODE_1
+        && msg.codeX < KEYCODE_1 + UNIVERSITY_SKILL_COUNT) {
+        skills[msg.codeX - KEYCODE_1].m_button->handle_click(true, false);
+        return MESSAGE_DISPATCH_CONSUME;
+    }
     if (msg.id == MESSAGE_MOUSE_MOVE)
         return gpWindowManager->ConvertToHover(msg);
     return 0;

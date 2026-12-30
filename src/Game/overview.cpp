@@ -7,8 +7,10 @@
 
 #include "advmgr.h"
 #include "army.h"
+#include "artifactpicture.h"
 #include "border.h"
 #include "button.h"
+#include "canvas.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
 #include "exec.h"
@@ -175,6 +177,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
         if (giOverviewType == OVERVIEW_TOWNS) {
             town* currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + row]);
+            // A town captured while a window is open over the overview
+            // leaves the list shorter than the rows.
+            if (!currTown)
+                break;
             i32 iLookup;
             hero* garrisonHero;
             i32 iOffsetToMon;
@@ -696,11 +702,12 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                     artifact = currHero->get_backpack(
                         (g_overviewBackpackStarts[iHero] + item)
                             % backpackCount);
+                    const TArtifactPicture picture = GetArtifactPicture(artifact);
                     iconWidgetDynamic[row * g_rowSlots + curIcon] = new iconWidget(
                         item * 48 + 316, row * g_rowHeight + 90,
                         ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_BACKPACK_FIRST_ID,
-                        "artifact.def", artifact.type);
+                        picture.m_sprite, picture.m_frame);
                     if (!iconWidgetDynamic[row * g_rowSlots + curIcon])
                         MemError();
                     overWin->AddWidget(
@@ -716,7 +723,9 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 }
 
                 // Insertion leaves a gap after each pair. See the cleanup loop above.
-                const i32 arrowStride = 3;
+                // The HD edition leaves none, since a hero dismissed here
+                // empties the last row.
+                const i32 arrowStride = gHDOptions.active ? g_arrowsPerRow : 3;
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
                     291, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
@@ -744,11 +753,12 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                                 * (kNumRoEArtifactSlots / 2) + item)
                             % kNumRoEArtifactSlots;
                     artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
+                    const TArtifactPicture picture = GetArtifactPicture(artifact);
                     (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                         item * 48 + 292, row * g_rowHeight + 90,
                         ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
-                        "artifact.def", artifact.type);
+                        picture.m_sprite, picture.m_frame);
                     if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
                         MemError();
                     overWin->AddWidget(
@@ -1050,7 +1060,9 @@ void game::Overview()
 
     SetWinText(overWin, WIN_TEXT_OVERVIEW);
 
-    overviewBank = new TResourceDisplay(overWin, true);
+    overviewBank = new TResourceDisplay(
+        overWin, overWin->m_framedArt ? TResourceDisplay::BAR_FRAMED_OVERVIEW
+                                      : TResourceDisplay::BAR_NARROW);
     overviewBank->Update(true, false);
 
     // Retail bug: a player with more than 127 mines of one kind sees a
@@ -1143,17 +1155,13 @@ static void UpdateBackpack(i32 iSlot)
     hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
     i32 backpackCount = currHero->get_last_backpack_index() + 1;
     type_artifact artifact;
-    message msg;
-
-    msg.id = MESSAGE_WIDGET;
-    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
 
     while (i < g_backpackSlotsShown && i < backpackCount) {
-        msg.codeY = iSlotOff + i + OVERVIEW_HERO_BACKPACK_FIRST_ID;
         artifact = currHero->get_backpack(
             (g_overviewBackpackStarts[heroNumber] + i) % backpackCount);
-        msg.extra = artifact.type;
-        overWin->BroadcastMessage(msg);
+        SetArtifactIcon(*overWin,
+                        iSlotOff + i + OVERVIEW_HERO_BACKPACK_FIRST_ID,
+                        artifact);
 
         if (artifact.type == eArtifactNone)
             overWin->WidgetClearStatus(
@@ -1227,6 +1235,31 @@ static void show_artifact(hero* currHero,
     }
 }
 
+// The hero screen of one of the player's heroes. With HD+ any of them can
+// be dismissed there and leaves the list at once with its artifact page
+// and backpack position. The original offered it for a hero in a town's
+// garrison alone.
+static void ViewListedHero(THeroID heroId, bool noDismiss)
+{
+    if (!HeroView(heroId, noDismiss && !gHDOptions.hdPlus, 1, false)
+        || !gHDOptions.hdPlus)
+        return;
+    i32& count = giOverviewItems[OVERVIEW_HEROES];
+    i32 at = 0;
+    while (at < count && g_overviewHeroesIds[at] != heroId)
+        ++at;
+    if (at < count) {
+        --count;
+        for (; at < count; ++at) {
+            g_overviewHeroesIds[at] = g_overviewHeroesIds[at + 1];
+            g_overviewBackpackStarts[at] = g_overviewBackpackStarts[at + 1];
+            g_kingdomOverviewHeroArtifactPages[at] =
+                g_kingdomOverviewHeroArtifactPages[at + 1];
+        }
+    }
+    gpGame->SetupNewOverviewType(giOverviewType, false);
+}
+
 // Decode the visible row first. Army and recruit quantities fall
 // through to the same actions as the icons above them.
 i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
@@ -1265,8 +1298,9 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
-                HeroView(g_overviewHeroesIds[giOverviewTop[giOverviewType] + iSlot],
-                         1, 1, false);
+                ViewListedHero(
+                    g_overviewHeroesIds[giOverviewTop[giOverviewType] + iSlot],
+                    true);
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true);
                 gpWindowManager->UpdateScreen();
@@ -1417,6 +1451,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
         if (giOverviewType == OVERVIEW_TOWNS) {
             currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + iSlot]);
+            if (!currTown)
+                return 0;
 
             switch (codeY) {
             case OVERVIEW_TOWN_PORTRAIT_ID:
@@ -1431,9 +1467,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->occupyingHero != eHeroNone) {
                     const THeroID heroId = currTown->occupyingHero;
                     giOverviewReturnActionExtra = heroId;
-                    // A hero in a town cannot be dismissed here.
-                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
-                        1, false);
+                    ViewListedHero(
+                        heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
                     gpWindowManager->UpdateScreen();
@@ -1444,8 +1479,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->garrisonHero != eHeroNone) {
                     const THeroID heroId = currTown->garrisonHero;
                     giOverviewReturnActionExtra = heroId;
-                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
-                        1, false);
+                    ViewListedHero(
+                        heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
                     gpWindowManager->UpdateScreen();
@@ -1665,10 +1700,13 @@ TOverviewWindow::TOverviewWindow()
     : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
                 OverviewWindowType())
 {
+    m_framedArt = HasFramedScreenArt("HD_OvCas.pcx", "HD_kResB.pcx");
+
     Widgets.reserve(100);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, "OvCast.pcx", widget::BITMAP_BORDER));
+        0, 0, width, height, 0, m_framedArt ? "HD_OvCas.pcx" : "OvCast.pcx",
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         22, 4, 702, 20, OVERVIEW_TITLE_BACK_ID,
         "OvTitle.pcx", widget::BITMAP_BORDER));
@@ -1745,12 +1783,21 @@ TOverviewWindow::TOverviewWindow()
 
     Widgets.push_back(
         new border(590, 505, 126, 57, OVERVIEW_DAILY_INCOME_ID, widget::BORDER));
-    Widgets.push_back(new bitmapBorder(
-        9, 555, 730, 19, OVERVIEW_ROLLOVER_BACK_ID,
-        "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(
-        9, 556, 730, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+    if (m_framedArt) {
+        Widgets.push_back(new bitmapBorder(
+            4, FRAMED_SCREEN_STATUS_Y, 740, 19, OVERVIEW_ROLLOVER_BACK_ID,
+            "HD_TStat.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new textWidget(
+            4, FRAMED_SCREEN_STATUS_Y, 740, 19, NULL, "smalfont.fnt",
+            font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+    } else {
+        Widgets.push_back(new bitmapBorder(
+            9, 555, 730, 19, OVERVIEW_ROLLOVER_BACK_ID,
+            "TStatBar.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new textWidget(
+            9, 556, 730, 18, NULL, "smalfont.fnt",
+            font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+    }
 
     Widgets.push_back(new button(
         733, 4, 61, 18, OVERVIEW_FLAGGABLE_HOME_ID, "OvButn4.def"));
@@ -1803,11 +1850,16 @@ TOverviewWindow::TOverviewWindow()
         if (dwelling.get_owner() != localPlayer)
             continue;
 
+        // Retail bug: opening the overview changes every owned dwelling
+        // to a single-creature generator, so the Elemental Conflux and
+        // Golem Factory show as ordinary dwellings. The HD edition keeps
+        // the class.
+#if !HOMM3_FIX_BUGS
+        if (!gHDOptions.active)
+            dwelling.genClass = CREATURE_GENERATOR_1;
+#endif
         // The four-creature dwellings have their own icons; every other
-        // class counts under its dwelling type. The original changed every
-        // owned dwelling to a single-creature generator here, so the
-        // Elemental Conflux and Golem Factory showed as ordinary
-        // dwellings.
+        // class counts under its dwelling type.
         if (dwelling.genClass == CREATURE_GENERATOR_4) {
             switch (dwelling.genType) {
             case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:

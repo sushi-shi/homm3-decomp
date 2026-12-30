@@ -20,6 +20,7 @@
 enum EKeyCodes {
     // IgnoreKey filters Escape, Tab and Enter before text entry.
     KEYCODE_ESCAPE = 0x01,
+    KEYCODE_BACKSPACE = 0x0e,
     KEYCODE_TAB = 0x0f,
     KEYCODE_ENTER = 0x1c,
     KEYCODE_A = 0x1e,
@@ -66,6 +67,7 @@ enum EKeyCodes {
     KEYCODE_END = 0x4f,
     KEYCODE_DOWN = 0x50,
     KEYCODE_PAGE_DOWN = 0x51,
+    KEYCODE_INSERT = 0x52,
     KEYCODE_DELETE = 0x53,
 
     // GetCharPressed reads the high byte for keypad digits.

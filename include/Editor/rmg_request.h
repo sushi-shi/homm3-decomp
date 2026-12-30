@@ -19,6 +19,9 @@ enum type_map_generator_error {
     RANDOM_MAP_GENERATION_FAILED = 3
 };
 
+// The seed of the last random map generated, for a report of a failure.
+extern i32 g_lastRandomMapSeed;
+
 // The player a neutral town belongs to: the town placers' player argument
 // (place_first_town, place_town).
 enum ERmgTownOwner {
@@ -61,7 +64,7 @@ public:
     // eTownNeutral (-1) selects a random town.
     TTownType m_townChoices[kNumPlayers];
     // The starting hero each player chose in the lobby; eHeroNone for a
-    // random hero. The generator keeps these heroes out of prisons.
+    // random hero. Used with m_reservesStartingHeroes only.
     THeroID m_heroChoices[kNumPlayers];
     // Map size in tiles; the lobby passes its map dimension for both.
     i32 m_width;
@@ -83,6 +86,9 @@ public:
 
     // The HD edition's choices; the constructor leaves the game's.
     //
+    // Keep the chosen starting heroes out of prisons. The draw then counts
+    // the other way, so a seed gives other prisoners.
+    bool m_reservesStartingHeroes;
     // An rmg.txt to read instead of the game's own; empty for the game's.
     std::string m_templateFile;
     // The map's one road type (a TRoadType, eRoadNone for no roads); -1

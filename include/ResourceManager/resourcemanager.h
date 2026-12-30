@@ -38,6 +38,11 @@ void SetPixelFormat(u32 red_mask, u32 green_mask,
                     u32 blue_mask);
 TGenericResource* GetResource(const char* name);
 CSprite* GetSprite(const char* name);
+// Keep a sprite made in memory under its name, at most 12 characters, for
+// GetSprite to find. It stays until the resource manager closes.
+void AddSprite(CSprite* sprite);
+// Whether a resource of the name is loaded.
+bool IsCached(const char* name);
 font* GetFont(const char* name);
 // Windows looks up palettes by name.
 TPalette16* GetPalette(const char* name);
@@ -89,6 +94,15 @@ const char* FindOverrideFile(const char* name);
 // An 8-bit .bmp of the resource folders as a picture of its own, not
 // cached and named fileName; NULL when there is none.
 Bitmap816* LoadOverrideBitmap816(const char* fileName);
+
+// The HD edition's visible corrections in the code the game shares with
+// the editors: the exchanged frames of three sprites (GetSprite), the
+// highlight of text that wraps (font::DrawBoundedString) and the decimal
+// comma in the hero class table (herodefs.cpp). The game turns them on
+// once at start-up when it has the HD data folder; the editors leave them
+// off.
+void SetHDCorrections(bool on);
+bool HDCorrections();
 }
 
 #endif

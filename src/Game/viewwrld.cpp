@@ -1535,14 +1535,18 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     // a 72 by 72 map. Larger maps are limited again below. On a 36 by 36
     // map at the closest zoom, dragging past the bottom of the radar shows
     // the top of the map instead of the bottom.
+    // The HD edition's radar has limits past the largest map's.
+    const bool exactRadar = gScreen.highResolutionLayout || TrueColorScreen();
+    const i32 limitX = exactRadar ? ADVENTURE_RADAR_SIZE : MAP_WIDTH;
+    const i32 limitY = exactRadar ? ADVENTURE_RADAR_SIZE : MAP_HEIGHT;
     if (mrx < rx)
         mrx = rx;
     if (mrx >= rx + rw)
-        mrx = rx + MAP_WIDTH * 2 - 1;
+        mrx = rx + limitX * 2 - 1;
     if (mry < ry)
         mry = ry;
     if (mry >= ry + rh)
-        mry = ry + MAP_HEIGHT * 2 - 1;
+        mry = ry + limitY * 2 - 1;
 
     i32 mapX = (mrx - rx) / fRadarDivisor;
     i32 mapY = (mry - ry) / fRadarDivisor;
