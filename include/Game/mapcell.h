@@ -883,6 +883,8 @@ public:
     int PlaceObject(int ObjectIndex, bool setExtraInfo);
 };
 
+inline int NewfullMap::GetMapSize() const { return Size; }
+
 inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
 
 // Whether a point names a cell of this map.

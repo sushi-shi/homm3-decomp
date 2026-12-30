@@ -588,10 +588,10 @@ bool type_obscuring_object::load(TAbstractFile* infile)
 // point left or right of the map still names a cell of a neighbouring row.
 static bool names_some_cell(type_point point)
 {
-    const NewfullMap& map = gpGame->worldMap;
-    const int size = map.Size;
+    NewfullMap& map = gpGame->worldMap;
+    const int size = map.GetMapSize();
     const int index = point.x + point.y * size + point.z * size * size;
-    return index >= 0 && index < size * size * (map.HasTwoLevels + 1);
+    return index >= 0 && index < size * size * map.GetNumLevels();
 }
 
 // Remember the underlying map object so it can be restored when the
