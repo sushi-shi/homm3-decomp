@@ -19,46 +19,67 @@ local building, picture, resource, ghost = C.building, C.picture, C.resource, C.
 local words = T.demolition
 
 local wrecked, haunted = 3, 4
-local stage = State.town("demolition.stage") -- 0 whole to 3 wrecked, 4 haunted
+local stage = State.town("demolition.stage") :: State.Saved<W.Town, C.TownLook>
 local date = State.town("demolition.date")
 local count = State.town("demolition.count") -- buildings torn down on that date
 local fallen = State.town("demolition.fallen") -- the day of the last building
-local culprit = State.town("demolition.culprit") -- who tore it down: color + 1
+local culprit = State.town("demolition.culprit") :: State.Saved<W.Town, C.Saved> -- who tore it down: color + 1
 local ghosts = State.town("demolition.ghosts")
 local ghostDays, ghostCount = 6, 5
 
 -- WoG's messages by their rows in zmess00.txt.
+type Line = number
 local line = table.freeze({
     warning = 1, demolish = 2, removeGhosts = 3, ghostsNotReady = 4, restoreHall = 5, restore = 6, noGhosts = 7,
     payInhabitants = 8, pay = 9, noGold = 10, fightInhabitants = 11, salvage = 12, inhabitantsWon = 13,
     chooseFaction = 14, moreSalvage = 15, dailyLimit = 16, visitorRequired = 17, noMovement = 18, armyTooWeak = 19,
     ruinClosed = 22, ruinOpen = 23, inexperienced = 30, recoverGrail = 31, packFull = 32, ruinBlocked = 33,
 })
-local function text(row: number): string
-    return game:cell("zmess00.txt", row, 0) or ""
+-- The columns of that table.
+type Message = number
+local message = table.freeze({text = 0})
+local function text(row: Line): string
+    return game:cell("zmess00.txt", row, 0 :: Message) or ""
 end
 
-local function say(row: number, pictures: {number}?)
+local function say(row: Line, pictures: {number}?)
     ui:message(text(row), pictures or {})
 end
 
-local function number(sheet: string, row: number, place: number): number
+local function number(sheet: string, row: C.TextRow, place: C.TextColumn): number
     return math.floor(tonumber(game:cell(sheet, row, place) or "") or 0)
 end
 
--- The columns of a building: six resources that are left over, then these.
-local column = table.freeze({cost = 9, needed = 10, experience = 11, army = 12})
+-- The columns of a building in ztbuild.txt: six resources that are left
+-- over, then what the work takes.
+type Column = number
+local column = table.freeze({
+    wood = 1, mercury = 2, ore = 3, sulfur = 4, crystal = 5, gems = 6,
+    cost = 9, needed = 10, experience = 11, army = 12,
+})
 local buildings, townRows = 44, 45
-local function demand(faction: number, id: number, what: number): number
+local function demand(faction: C.Faction, id: C.Building, what: Column): number
     return number("ztbuild.txt", faction * townRows + id + 2, what)
 end
 
-local function common(row: number, place: number): number
+-- The rows of ztcommn.txt: the buildings that may fall on one day, their
+-- cost, the movement for a battle and the gold for saving the Grail.
+type Term = number
+local term = table.freeze({dailyLimit = 1, cost = 2, effort = 3, grail = 4})
+-- Its columns. The cost has one for each building of a day. The other rows
+-- have the first one only.
+type Turn = number
+local turn = table.freeze({first = 1})
+local function common(row: Term, place: Turn): number
     return number("ztcommn.txt", row, place)
 end
 
+-- The columns of a dwelling in ztbatle.txt.
+type Home = number
+local home = table.freeze({cost = 5})
+
 -- Asks for the price. A refusal and an empty purse are the same.
-local function paid(player: W.Player, price: number): boolean
+local function paid(player: W.Player, price: C.Amount): boolean
     local gold = {resource.gold, price}
     if player:resource(resource.gold) < price then
         say(line.noGold, gold)
@@ -67,26 +88,26 @@ local function paid(player: W.Player, price: number): boolean
     return ui:ask(text(line.pay), gold) and player:take(resource.gold, price)
 end
 
--- The dwelling, from 1, whose creatures live in a building, or 0. Hordes
+-- The dwelling, from 1, whose creatures live in a building, or none. Hordes
 -- depend on the town. 8 to 14 are the upgraded ones.
-local hordes: {[number]: {number}} = {
+local hordes: {[C.Building]: {C.Row}} = {
     [building.horde] = {3, 2, 2, 1, 1, 1, 1, 1, 1},
     [building.hordeUpg] = {10, 9, 9, 8, 8, 8, 8, 8, 8},
     [building.horde2] = {0, 5, 0, 3, 0, 0, 0, 0, 0},
     [building.horde2Upg] = {0, 12, 0, 10, 0, 0, 0, 0, 0},
 }
-local function dwellers(faction: number, id: number): number
+local function dwellers(faction: C.Faction, id: C.Building): C.Row
     local horde = hordes[id]
     if horde then return horde[faction + 1] end
     return math.max(0, id - building.dwelling0 + 1)
 end
 
 -- The inhabitants take money or a battle. True when nobody is left.
-local function emptied(town: W.Town, hero: W.Hero, player: W.Player, dwelling: number): boolean
+local function emptied(town: W.Town, hero: W.Hero, player: W.Player, dwelling: C.Id): boolean
     local left = if dwelling >= 0 then town:recruits(dwelling) else 0
     local kind = if left > 0 then town:unit(dwelling) else -1
     if kind < 0 then return true end
-    local price = left * number("ztbatle.txt", dwelling + 2, 5)
+    local price = left * number("ztbatle.txt", dwelling + 2, 5 :: Home)
     local crowd = {picture.monster, kind + left * 65536}
     local offer = {resource.gold, price, crowd[1], crowd[2]}
     if player:resource(resource.gold) < price then
@@ -113,7 +134,7 @@ end
 
 -- What is left of a building goes to the player. Two resources at a time are
 -- shown.
-local function salvage(player: W.Player, faction: number, id: number)
+local function salvage(player: W.Player, faction: C.Faction, id: C.Building)
     local shown: {number} = {}
     local more = false
     local function show()
@@ -123,7 +144,7 @@ local function salvage(player: W.Player, faction: number, id: number)
     end
     for kind = resource.wood, resource.gems do
         local found = demand(faction, id, kind + 1)
-        local credit = math.min(found, 2147483647 - player:resource(kind))
+        local credit: C.Amount = math.min(found, 2147483647 - player:resource(kind))
         if credit <= 0 then continue end
         player:give(kind, credit)
         table.insert(shown, kind)
@@ -158,14 +179,14 @@ end
 --   |    [5] [6] [7] [8]    |
 --   |     [ OK ] [Cancel]   |
 --   +-----------------------+
-local function anyFaction(): number?
+local function anyFaction(): C.Faction?
     local window = ui:window(356, 312)
     if not window then return nil end
     window:text(20, 20, 316, 60, game:wording("dialogs.21") or words.chooseFaction())
     local towns: {W.Item}, marks: {W.Item} = {}, {}
-    for faction = 0, 8 do
-        local x = if faction < 5 then 17 + 64 * faction else 49 + 64 * (faction - 5)
-        local y = if faction < 5 then 87 else 162
+    for faction: C.Faction = 0, 8 do
+        local x = if faction < 5 :: C.Amount then 17 + 64 * faction else 49 + 64 * (faction - 5)
+        local y = if faction < 5 :: C.Amount then 87 else 162
         local town = window:picture(x + 3, y + 3, "itpt.def")
         if not town then return nil end
         town.frame = 2 * faction
@@ -179,7 +200,7 @@ local function anyFaction(): number?
     local okay = window:okay(108, 258)
     okay.enabled = false
     window:cancel(184, 258)
-    local chosen: number? = nil
+    local chosen: C.Faction? = nil
     while true do
         local item = window:wait()
         if item == okay then break end
@@ -196,13 +217,17 @@ local function anyFaction(): number?
     return chosen
 end
 
+-- Whose faction a ruin gets: its former one or that of the hero.
+type Heir = number
+local heir = table.freeze({town = 1, hero = 2})
+
 -- Another faction may move into the ruin with its hero. The choice is only a
 -- proposal until the visitor qualifies and pays.
-local function newFaction(town: W.Town, hero: W.Hero): number?
-    if hero.specialty == C.specialty.woG and hero.specialtySubject == 2 then return anyFaction() end
-    local own = hero.profession // 2
+local function newFaction(town: W.Town, hero: W.Hero): C.Faction?
+    if hero.specialty == C.specialty.woG and hero.specialtySubject == 2 :: C.Subject then return anyFaction() end
+    local own: C.Faction = hero.profession // 2
     if own == town.faction then return own end
-    local answer = ui:choose(text(line.chooseFaction), {
+    local answer: Heir? = ui:choose(text(line.chooseFaction), {
         picture.buildingTt0 + town.faction, building.villageHall, picture.buildingTt0 + own, building.villageHall,
     }, false)
     return if answer == 1 then town.faction else own
@@ -211,9 +236,9 @@ end
 -- Halls, forts and guilds fall back to the stage before. Of anything else
 -- nothing is left, neither the plain dwelling below an upgraded one nor the
 -- dwelling below a horde building.
-local function tear(town: W.Town, id: number)
+local function tear(town: W.Town, id: C.Building)
     local staged = id <= building.mageGuild5 or (id >= building.fort and id <= building.capitolHall)
-    local stood: {[number]: boolean} = {}
+    local stood: {[C.Building]: boolean} = {}
     for other = 0, buildings - 1 do stood[other] = town:built(other) end
     town:demolish(id)
     if staged then return end
@@ -241,14 +266,14 @@ local function mend(town: W.Town)
     town.closed = false
 end
 
-local function restoreHall(town: W.Town, faction: number)
+local function restoreHall(town: W.Town, faction: C.Faction)
     raze(town)
     if faction ~= town.faction then town:become(faction) end
     town:build(building.villageHall)
     mend(town)
 end
 
-local function wreck(town: W.Town, player: W.Player, id: number, before: number)
+local function wreck(town: W.Town, player: W.Player, id: C.Building, before: C.Amount)
     tear(town, id)
     if town.hall > 0 then
         stage:set(town, math.min(wrecked, stage:get(town) + 1))
@@ -268,7 +293,7 @@ local function wreck(town: W.Town, player: W.Player, id: number, before: number)
 end
 
 -- The question for a building, or nothing if other buildings need it.
-local function question(town: W.Town, id: number): string?
+local function question(town: W.Town, id: C.Building): string?
     local needed = game:cell("ztbuild.txt", town.faction * townRows + id + 2, column.needed) or ""
     if #needed < buildings then return nil end
     for other = 0, buildings - 1 do
@@ -278,7 +303,7 @@ local function question(town: W.Town, id: number): string?
 end
 
 -- What a hero must have for the work. Nobody else can do it.
-local function qualified(town: W.Town, id: number, before: number): boolean
+local function qualified(town: W.Town, id: C.Building, before: C.Amount): boolean
     local hero = town.visitor
     if not hero then
         say(line.visitorRequired)
@@ -440,7 +465,7 @@ local function repaired(e: E.Constructed, _: E.ConstructedResult)
         local hero = town.visitor or town.garrison
         if hero then
             if ghosts:on(town) then hero.army:add(ghost, ghosts:get(town)) end
-            local own = hero.profession // 2
+            local own: C.Faction = hero.profession // 2
             if own < 9 and own ~= town.faction then
                 town:demolish(building.blacksmith)
                 town:become(own)

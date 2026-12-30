@@ -5,18 +5,19 @@ local E = require("../api/events")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
+local Divine = require("./divine_dwellings")
 
 local game = W.game
 local center = State.town("tower_training.center")
 local sides = State.town("tower_training.sides")
--- The color plus two, 0 for a town that has never trained.
-local lord = State.town("tower_training.owner")
+-- A town that has never trained has no last owner.
+local lord = State.town("tower_training.owner") :: State.Saved<W.Town, Divine.LastOwner>
 -- The keep in the middle stands on this hex.
 local keepHex = 254
 
 local function train(town: W.Town)
     local owner = town.owner
-    local now, last = if owner then owner.color + 2 else 1, lord:get(town)
+    local now: Divine.LastOwner, last: Divine.LastOwner = if owner then owner.color + 2 else 1, lord:get(town)
     if not owner or last ~= 0 and last ~= now or not town:built(C.building.castle) then
         center:set(town, 0)
         sides:set(town, 0)

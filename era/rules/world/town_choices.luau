@@ -46,7 +46,7 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     if not e.human or not hero or not site or site.kind ~= C.object.dragonCity or not site.emptied then return end
     local owner = hero.owner
     if not owner or owner ~= game.current then return end
-    local faction = hero.profession // 2
+    local faction: C.Faction = hero.profession // 2
     local full = #game.towns >= 48
     if full or not site:roomForTown(faction) then
         ui:message(if full then words.townLimit() else words.noSpace(),
@@ -59,7 +59,7 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     local affordable = true
     for id = resource.wood, resource.gold do
         price[id] = G.measure("cost", 0, {
-            rank = if id == preferred[faction + 1] then 1 else 0, resource = id, high = 1000000,
+            rank = if id == preferred[faction + 1] then 1 :: C.Flag else 0 :: C.Flag, resource = id, high = 1000000,
         })
         if owner:resource(id) < price[id] then affordable = false end
         table.insert(bill, pictures.smallWood + id)
@@ -80,14 +80,18 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     if gate then hero:teleport(gate) end
 end
 
-local function allowed(mask: number, town: number): boolean
+-- A set of factions, one bit for each.
+type Selection = number
+local selection = table.freeze({none = 0, all = 511})
+
+local function allowed(mask: Selection, town: C.Faction): boolean
     return bit32.btest(mask, bit32.lshift(1, town))
 end
 
 -- The person marks the factions. The answer is offered again next time.
-local kept = State.profile("neutral_towns.allowed", 511)
-local function choose(): number
-    local last = kept:get()
+local kept = State.profile("neutral_towns.allowed", 511 :: Selection) :: State.Global<Selection>
+local function choose(): Selection
+    local last: Selection = kept:get()
     while true do
         local rows: {string}, marked: {number} = {}, {}
         for faction = castle, conflux do
@@ -97,7 +101,7 @@ local function choose(): number
         end
         local answer = ui:check(T.neutral_towns.choose(), rows, marked)
         if not answer then return 0 end
-        local mask = 0
+        local mask: Selection = 0
         for _, row in ipairs(answer) do mask += bit32.lshift(1, row - 1) end
         if mask > 0 then
             kept:set(mask)
@@ -110,7 +114,7 @@ end
 
 -- The tier of a creature and whether it is the upgraded form. The upgrades
 -- of Conflux can have another tier than their dwelling.
-local function rank(faction: number, unit: number): (number, boolean)
+local function rank(faction: C.Faction, unit: C.Creature): (C.Amount, boolean)
     for _, upgraded in ipairs({false, true}) do
         for tier = 1, 7 do
             local recruit = game.rules:bred(faction, tier + (if upgraded then 6 else -1))
@@ -122,16 +126,16 @@ local function rank(faction: number, unit: number): (number, boolean)
 end
 
 -- The garrison keeps its numbers, tiers and upgrades.
-local function convert(town: W.Town, mask: number)
+local function convert(town: W.Town, mask: Selection)
     local before, army = town.faction, town.army
     if town.owner or allowed(mask, before) or not army then return end
-    local choices: {number} = {}
+    local choices: {C.Faction} = {}
     for faction = castle, conflux do
         if allowed(mask, faction) then table.insert(choices, faction) end
     end
     local faction = choices[1 + G.roll(0, #choices - 1)]
     local troops = army.troops
-    local units: {number} = {}
+    local units: {C.Creature} = {}
     for i, troop in ipairs(troops) do
         local tier, upgraded = rank(before, troop.creature)
         local recruit = if tier >= 1 and tier <= 7 then game.rules:bred(faction, tier + (if upgraded then 6 else -1)) else nil

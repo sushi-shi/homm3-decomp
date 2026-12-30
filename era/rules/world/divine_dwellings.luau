@@ -17,10 +17,15 @@ local neighbors = {
     U.phoenix,
 }
 
--- The owner's color plus two when the dwelling was last looked at: 1 for
--- nobody, 0 for a dwelling that no hero has visited.
-local lord = State.object("divine_dwellings.owner")
-local day = State.object("divine_dwellings.captured")
+-- Who had a place when it was last looked at: nobody or the color of a player
+-- plus two. There is none before the first look.
+export type LastOwner = number
+local lastOwner = table.freeze({
+    none = 0, nobody = 1, red = 2, blue = 3, tan = 4, green = 5, orange = 6, purple = 7, teal = 8, pink = 9,
+})
+-- A dwelling that no hero has visited has no last owner.
+local lord = State.object("divine_dwellings.owner") :: State.Saved<W.Object, LastOwner>
+local day = State.object("divine_dwellings.captured") :: State.Saved<W.Object, C.Saved>
 local stock = State.object("divine_dwellings.stock")
 -- Towns ask the dwellings in the order in which they became known.
 local place, count = State.object("divine_dwellings.place"), State.game("divine_dwellings.count")
@@ -28,7 +33,8 @@ local place, count = State.object("divine_dwellings.place"), State.game("divine_
 -- dwelling that changes hands on a Monday brings no second one.
 local supplied = State.object("divine_dwellings.supplied")
 
-local function kind(home: W.Object?): number?
+-- The faction whose towns a dwelling supplies.
+local function kind(home: W.Object?): C.Faction?
     if not home or not G.enabled("divine_dwellings") or home.site ~= O.creatureGenerator1 then return nil end
     local number = home.variant - firstHome
     return if number >= 0 and number < homes then number else nil
@@ -38,7 +44,7 @@ local function week(): number
     return 1 + (game.day - 1) // 7
 end
 
-local function mark(home: W.Object): number
+local function mark(home: W.Object): LastOwner
     local owner = home.owner
     return if owner then owner.color + 2 else 1
 end
@@ -46,7 +52,7 @@ end
 -- A gift takes the creature along that waits in town. A dwelling without an
 -- owner loses it.
 local function look(home: W.Object)
-    local old, now = lord:get(home), mark(home)
+    local old: LastOwner, now = lord:get(home), mark(home)
     if old == 0 then
         count:set(count:get() + 1)
         place:set(home, count:get())
@@ -95,7 +101,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-local function tell(text: string, home: number)
+local function tell(text: string, home: C.Faction)
     ui:message(text, {C.picture.monster, U.supremeArchangel + home})
 end
 
@@ -136,7 +142,7 @@ end
 
 -- Only the first dwelling with a creature counts, so each opening of the
 -- window offers one.
-local function source(town: W.Town, creature: number): W.Object?
+local function source(town: W.Town, creature: C.Creature): W.Object?
     local owner = town.owner
     local best: W.Object? = nil
     for _, home in ipairs(all()) do
@@ -150,7 +156,7 @@ local function source(town: W.Town, creature: number): W.Object?
     return best
 end
 
-local offered = State.game("divine_dwellings.offered")
+local offered = State.game("divine_dwellings.offered") :: State.Global<C.Saved>
 local function offer(e: E.Enlisting, r: E.EnlistingResult)
     local home = source(e.town, e.creature)
     offered:set(if home then home.id + 1 else 0)
@@ -166,6 +172,7 @@ local function hired(e: E.Enlisted, _: E.EnlistedResult)
 end
 
 return table.freeze({
+    lastOwner = lastOwner,
     holds = function(home: W.Object): boolean return kind(home) ~= nil end,
     begin = begin, morning = morning, visit = visit, visited = visited, offer = offer, hired = hired,
 })

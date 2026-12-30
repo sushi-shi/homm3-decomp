@@ -7,6 +7,7 @@ local Combat = require("../api/combat")
 local W = require("../api/world")
 local Policy = require("./roster_policy")
 local Settlements = require("./settlements")
+local Prices = require("./factions_rates")
 
 local unit, skill, resource, trait = C.creature, C.skill, C.resource, C.trait
 local conflux = 8
@@ -14,7 +15,7 @@ local conflux = 8
 -- The towns breed the new lines. The old creatures keep their upgrades.
 local function configure(_: E.Configuring, _r: E.ConfiguringResult)
     if not Policy.neutralTown() then return end
-    local function train(from: number, into: number)
+    local function train(from: C.Creature, into: C.Creature)
         local creature = W.game:creature(from)
         if creature then creature:trainInto(into) end
     end
@@ -58,7 +59,7 @@ local function settle(creature: W.Creature, level: number, basic: boolean)
     local shared = level == 1 and G.enabled("masters_of_life")
     if shared or id == unit.rogue or level == 3 or level == 7 then
         creature:setCost(resource.gold, G.measure("cost", creature:cost(resource.gold), {
-            rank = if shared or basic then 1 else 2,
+            rank = if shared or basic then 1 :: Prices.Grade else 2 :: Prices.Grade,
             level = level, resource = resource.gold, creature = id, high = 1000000,
         }))
     end
