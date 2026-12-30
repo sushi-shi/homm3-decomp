@@ -10,7 +10,7 @@ set(era_root "${PROJECT_SOURCE_DIR}/era")
 set(era_gen "${PROJECT_BINARY_DIR}/era")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${era_root}/schema.py" "${era_root}/events.py" "${era_root}/world.py" "${era_root}/bridge.h" "${era_root}/rule_api.h"
-  "${era_root}/rules/catalog.json" "${era_root}/rules/api/game.luau")
+  "${era_root}/domains.py" "${era_root}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_gen}"
                 COMMAND_ERROR_IS_FATAL ANY)
 

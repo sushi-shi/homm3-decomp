@@ -30,7 +30,7 @@ local function counters(town: W.Town): {Counter}
     local list: {Counter} = {}
     for _, machine in ipairs(machines) do
         if machine == "ballista" and town.faction == stronghold then
-            table.insert(list, {machine = machine, building = C.building.extra2, shelf = yard})
+            table.insert(list, {machine = machine, building = C.building.extra1, shelf = yard})
         elseif machine == smithies[town.faction + 1] then
             table.insert(list, {machine = machine, building = C.building.blacksmith, shelf = smithy})
         end
@@ -47,7 +47,7 @@ local function fill(town: W.Town, counter: Counter, count: number)
     counter.shelf:set(town, count + 1)
 end
 
-local halls = {C.building.villageHall, C.building.townHall, C.building.cityHall, C.building.capitol}
+local halls = {C.building.villageHall, C.building.townHall, C.building.cityHall, C.building.capitolHall}
 local function working(town: W.Town, counter: Counter): boolean
     if not town:has(counter.building) then return false end
     for _, hall in ipairs(halls) do
@@ -305,7 +305,7 @@ local function evening(e: E.TurnEnded, _: E.TurnEndedResult)
     if not player or player.human or game.day % 3 ~= 0 then return end
     for _, town in ipairs(player.towns) do
         local hero = residents(town, town.visitor, town.garrison)[1]
-        if hero then serve(town, hero, C.building.extra2) end
+        if hero then serve(town, hero, C.building.extra1) end
     end
 end
 

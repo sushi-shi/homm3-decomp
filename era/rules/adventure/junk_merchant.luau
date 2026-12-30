@@ -20,7 +20,7 @@ local function gold(amount: number): Trade
 end
 
 local recipes: {read [number]: Trade?} = {
-    [item.centaurAxe] = trade("recruits", unit.centaurCaptain, 50),
+    [item.centaursAxe] = trade("recruits", unit.eliteCentaur, 50),
     [item.shieldOfTheDwarvenLords] = trade("recruits", unit.battleDwarf, 15),
     [item.bucklerOfTheGnollKing] = trade("artifact", item.targOfTheRampagingOgre, 1),
     [item.helmOfTheAlabasterUnicorn] = trade("materials", resource.gems, 5),
@@ -50,7 +50,7 @@ local recipes: {read [number]: Trade?} = {
     [item.hourglassOfTheEvilHour] = gold(500),
     [item.sphereOfPermanence] = trade("experience", 0, 2000),
     [item.orbOfVulnerability] = trade("artifact", item.orbOfTheFirmament, 1),
-    [item.pendantOfNegativity] = trade("spell", 17, 1),
+    [item.pendantOfAgitation] = trade("spell", 17, 1),
     [item.legsOfLegion] = trade("materials", resource.ore, 15),
 }
 

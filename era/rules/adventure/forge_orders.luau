@@ -66,7 +66,7 @@ type Job = {
 }
 
 local function tradable(id: number): boolean
-    return id >= item.centaurAxe and id ~= item.artifactLock and id ~= item.highlightedSlot
+    return id >= item.centaursAxe and id ~= item.artifactLock and id ~= item.highlightedSlot
 end
 
 local function worth(id: number): number

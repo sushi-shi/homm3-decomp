@@ -27,7 +27,7 @@ local fields, tally = Field.ledger()
 local tracked = tally("tracked")
 local summoned, animated, sacrificed = tally("summoned"), tally("animated"), tally("sacrificed")
 local lastCall = {}
-for id = spell.summonFire, spell.summonAir do lastCall[id] = tally("lastCall." .. tostring(id)) end
+for id = spell.summonFireElemental, spell.summonAirElemental do lastCall[id] = tally("lastCall." .. tostring(id)) end
 local berserk, spread = tally("berserk"), tally("spread")
 -- The number of the last stack of elementals that a spell has called.
 local arrived = tally("arrived")
@@ -43,10 +43,10 @@ local lent = {
 local enraged = own("enraged")
 
 local function school(mask: number): number
-    if bit32.btest(mask, 2) then return skill.fireMagic end
-    if bit32.btest(mask, 1) then return skill.airMagic end
-    if bit32.btest(mask, 4) then return skill.waterMagic end
-    return skill.earthMagic
+    if bit32.btest(mask, 2) then return skill.schoolOfFireMagic end
+    if bit32.btest(mask, 1) then return skill.schoolOfAirMagic end
+    if bit32.btest(mask, 4) then return skill.schoolOfWaterMagic end
+    return skill.schoolOfEarthMagic
 end
 
 local function every(battle: W.Battle, act: (W.Stack) -> ())
@@ -56,43 +56,43 @@ local function every(battle: W.Battle, act: (W.Stack) -> ())
 end
 
 -- An enemy's curse on a side whose Master holds up mirrors falls back.
-local reflected = {spell.curse, spell.weakness, spell.sorrow, spell.misfortune, spell.slow, spell.berserk, spell.forgetfulness}
+local reflected = {spell.curse, spell.weakness, spell.sorrow, spell.misfortune, spell.muckAndMire, spell.berserk, spell.forgetfulness}
 local function reflect(battle: W.Battle, side: number, id: number)
     local foe = Field.team(battle, 1 - side)
-    if not foe or not A.oneOf(id, reflected) or not Field.inBattle[spell.magicMirror]:on(foe.side)
-        or rank(foe, skill.airMagic) < 4 then return end
+    if not foe or not A.oneOf(id, reflected) or not Field.inBattle[spell.backlash]:on(foe.side)
+        or rank(foe, skill.schoolOfAirMagic) < 4 then return end
     local choices: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive and not Field.engine(stack.creature) then table.insert(choices, stack) end
     end
     if #choices == 0 then return end
     for _, stack in ipairs(battle:stacks(foe.side)) do
-        if stack.alive and stack:effect(spell.magicMirror) > 0 then
+        if stack.alive and stack:effect(spell.backlash) > 0 then
             choices[G.roll(1, #choices)]:affect(id, math.clamp(foe.power, 1, 1000), 3)
         end
     end
 end
 
 local remembered = {
-    spell.mirth, spell.protectAir, spell.protectFire, spell.protectWater, spell.protectEarth,
+    spell.mirth, spell.protectionFromAir, spell.protectionFromFire, spell.protectionFromWater, spell.protectionFromEarth,
     spell.prayer, spell.sorrow, spell.weakness, spell.curse, spell.shield, spell.misfortune, spell.fortune,
 }
 local function prepare(battle: W.Battle, caster: Team, id: number)
     local side, book = caster.side, W.game:spell(id)
-    if not book or id == spell.magicArrow or not caster.leader.human or rank(caster, school(book.schools)) < 4 then return end
+    if not book or id == spell.magicBolt or not caster.leader.human or rank(caster, school(book.schools)) < 4 then return end
     if not A.oneOf(id, {spell.dispel, spell.frenzy, spell.antiMagic})
         and (id ~= spell.sacrifice or not sacrificed:on(side)) then
         tracked:set(side, 1)
     end
     if A.oneOf(id, remembered) then
         Field.inBattle[id]:set(side, 1)
-    elseif id >= spell.summonFire and id <= spell.summonAir then
+    elseif id >= spell.summonFireElemental and id <= spell.summonAirElemental then
         summoned:set(side, 1)
-    elseif id == spell.landMine or (id == spell.teleport and rank(caster, skill.fireMagic) >= 4) then
+    elseif id == spell.landMine or (id == spell.teleport and rank(caster, skill.schoolOfFireMagic) >= 4) then
         kept.mines:set(0, kept.mines:get(0) + 1)
-    elseif id == spell.armageddon then
+    elseif id == spell.firestorm then
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive then stack:affect(spell.protectFire, 1, 3) end
+            if stack.alive then stack:affect(spell.protectionFromFire, 1, 3) end
         end
     elseif id == spell.berserk then
         berserk:set(0, 1)
@@ -116,11 +116,11 @@ local function order(e: E.Aiming, _: E.AimingResult)
     if battle.quick then return end
     if caster and id >= 10 and id < 70 then prepare(battle, caster, id) end
     if stack and stack.side == side then
-        if e.order == "melee" and e.target and Field.inRound[spell.bloodlust]:on(side) and stack:effect(spell.bloodlust) ~= 0
-            and rank(caster, skill.fireMagic) >= 4 then
+        if e.order == "melee" and e.target and Field.inRound[spell.bloodLust]:on(side) and stack:effect(spell.bloodLust) ~= 0
+            and rank(caster, skill.schoolOfFireMagic) >= 4 then
             enraged:set(stack, 1)
         end
-        if stack:effect(spell.mirth) ~= 0 and rank(caster, skill.waterMagic) >= 4 and stack:is(trait.morale) then
+        if stack:effect(spell.mirth) ~= 0 and rank(caster, skill.schoolOfWaterMagic) >= 4 and stack:is(trait.morale) then
             every(battle, function(one) mark.mirth:set(one, 0) end)
             mark.mirth:set(stack, battle.round + 1)
         end
@@ -135,15 +135,15 @@ end
 
 -- What a spell lends ends with it.
 local function giveBack(stack: W.Stack, id: number?)
-    if (not id or id == spell.stoneSkin) and lent.defense:on(stack) then
+    if (not id or id == spell.toughSkin) and lent.defense:on(stack) then
         stack.defense = math.max(0, stack.defense - lent.defense:get(stack))
         lent.defense:set(stack, 0)
     end
-    if (not id or id == spell.bloodlust) and lent.attack:on(stack) then
+    if (not id or id == spell.bloodLust) and lent.attack:on(stack) then
         stack.attack = math.max(0, stack.attack - lent.attack:get(stack))
         lent.attack:set(stack, 0)
     end
-    if (not id or id == spell.haste or id == spell.slow) and lent.speed:on(stack) then
+    if (not id or id == spell.tailWind or id == spell.muckAndMire) and lent.speed:on(stack) then
         stack.speed = math.max(1, stack.speed - lent.speed:get(stack))
         lent.speed:set(stack, 0)
     end
@@ -158,13 +158,13 @@ local function left(e: E.SpellLeft, _: E.SpellLeftResult)
 end
 
 local function lend(stack: W.Stack, id: number, strength: number)
-    if id == spell.stoneSkin then
+    if id == spell.toughSkin then
         stack.defense += 5
         lent.defense:set(stack, 5)
-    elseif id == spell.bloodlust then
+    elseif id == spell.bloodLust then
         stack.attack += strength
         lent.attack:set(stack, strength)
-    elseif id == spell.haste then
+    elseif id == spell.tailWind then
         stack.speed += 1
         lent.speed:set(stack, 1)
     elseif stack.speed > 1 then
@@ -176,27 +176,27 @@ end
 -- The first such spell of a round is stronger until the next one.
 local function pulse(battle: W.Battle, caster: Team, id: number)
     local side = caster.side
-    if id == spell.stoneSkin then Field.inBattle[id]:set(side, 1) end
+    if id == spell.toughSkin then Field.inBattle[id]:set(side, 1) end
     local round = Field.inRound[id]
     if not round:on(side) then
         if id == spell.deathRipple then
             kept.gloom:set(1 - side, 1)
             round:set(side, 1)
-        elseif id == spell.destroyUndead then
+        elseif id == spell.sacredBreath then
             kept.cheer:set(side, 1)
             round:set(side, 1)
         else
-            local strength = if id == spell.bloodlust then kept.strength:get(side) else 1
+            local strength = if id == spell.bloodLust then kept.strength:get(side) else 1
             every(battle, function(stack)
                 if strength == 0 or touched:get(stack) ~= id or not stack.alive or stack:effect(id) == 0 then return end
                 round:set(side, 1)
-                if (id == spell.haste or id == spell.slow) and stack:is(trait.machine) then return end
+                if (id == spell.tailWind or id == spell.muckAndMire) and stack:is(trait.siegeWeapon) then return end
                 lend(stack, id, strength)
             end)
         end
     end
-    if id == spell.haste then Field.inRound[spell.slow]:set(1 - side, 0) end
-    if id == spell.slow then Field.inRound[spell.haste]:set(1 - side, 0) end
+    if id == spell.tailWind then Field.inRound[spell.muckAndMire]:set(1 - side, 0) end
+    if id == spell.muckAndMire then Field.inRound[spell.tailWind]:set(1 - side, 0) end
 end
 
 -- A Teleport leaves mines around the stack that has moved, and Quicksand
@@ -211,7 +211,7 @@ end
 
 local function guard(battle: W.Battle, side: number)
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.alive and stack:is(trait.shooter) then
+        if stack.alive and stack:is(trait.shootingArmy) then
             lay(stack, spell.quicksand, Hex.neighbor(stack.front, if side == 1 then Hex.west else Hex.east))
         end
     end
@@ -226,7 +226,7 @@ local function minefield(battle: W.Battle, side: number)
         local before = standing:get(stack)
         if before == 0 or stack.hex == before - 1 then continue end
         for _, hex in ipairs(Hex.neighbors(stack.hex)) do lay(by, spell.landMine, hex) end
-        if stack:is(trait.wide) then
+        if stack:is(trait.doubleWide) then
             for _, hex in ipairs(Hex.neighbors(stack.hex + (if side == 1 then -1 else 1))) do lay(by, spell.landMine, hex) end
         end
     end
@@ -242,33 +242,33 @@ local function martyr(battle: W.Battle, side: number)
         one.health = math.clamp(one.health * initial // 3, 1, 2147483647)
         one.maxDamage = math.min(2147483647, one.maxDamage * initial)
         one:affect(spell.sacrifice, 10, 3)
-        one:affect(spell.haste, 3, 3)
+        one:affect(spell.tailWind, 3, 3)
         sacrificed:set(side, 1)
         return
     end
 end
 
 local gifts = {
-    spell.shield, spell.airShield, spell.fireShield, spell.protectAir, spell.protectFire,
-    spell.protectWater, spell.protectEarth, spell.magicMirror, spell.bless, spell.bloodlust,
-    spell.precision, spell.stoneSkin, spell.prayer, spell.mirth, spell.fortune, spell.haste,
-    spell.slayer, spell.counterstrike,
+    spell.shield, spell.airShield, spell.fireShield, spell.protectionFromAir, spell.protectionFromFire,
+    spell.protectionFromWater, spell.protectionFromEarth, spell.backlash, spell.bless, spell.bloodLust,
+    spell.precision, spell.toughSkin, spell.prayer, spell.mirth, spell.fortune, spell.tailWind,
+    spell.slayer, spell.counterstroke,
 }
 local walls: {State.Saved<W.Battle>} = {}
 for hex = 0, Hex.cells - 1 do walls[hex] = State.battle("classes.wall." .. tostring(hex)) end
 
 local function improve(battle: W.Battle, caster: Team, id: number, hex: number, target: W.Stack?)
-    local side, water = caster.side, rank(caster, skill.waterMagic)
-    if A.oneOf(id, {spell.stoneSkin, spell.bloodlust, spell.haste, spell.slow, spell.deathRipple, spell.destroyUndead}) then
+    local side, water = caster.side, rank(caster, skill.schoolOfWaterMagic)
+    if A.oneOf(id, {spell.toughSkin, spell.bloodLust, spell.tailWind, spell.muckAndMire, spell.deathRipple, spell.sacredBreath}) then
         pulse(battle, caster, id)
-    elseif id == spell.forceField then
+    elseif id == spell.stoneWall then
         if hex >= 0 and battle:wall(hex) == hex then walls[hex]:set(battle, 1) end
     elseif id == spell.weakness then
         every(battle, function(stack)
             if touched:get(stack) == id then mark.weakness:set(stack, 1) end
         end)
     elseif id == spell.cure then
-        Field.inRound[spell.slow]:set(1 - side, 0)
+        Field.inRound[spell.muckAndMire]:set(1 - side, 0)
     elseif id == spell.curse then
         Field.inRound[spell.bless]:set(1 - side, 0)
     elseif id == spell.bless or id == spell.precision then
@@ -276,9 +276,9 @@ local function improve(battle: W.Battle, caster: Team, id: number, hex: number, 
         for _, stack in ipairs(battle:stacks(side)) do
             if id == spell.bless then mark.bless:set(stack, 1) else mark.precision:set(stack, 1) end
         end
-    elseif A.oneOf(id, {spell.airShield, spell.magicMirror, spell.counterstrike, spell.slayer}) then
+    elseif A.oneOf(id, {spell.airShield, spell.backlash, spell.counterstroke, spell.slayer}) then
         Field.inBattle[id]:set(side, 1)
-    elseif id >= spell.summonFire and id <= spell.summonAir then
+    elseif id >= spell.summonFireElemental and id <= spell.summonAirElemental then
         lastCall[id]:set(side, battle.round)
     elseif id == spell.clone then
         every(battle, function(stack)
@@ -290,9 +290,9 @@ local function improve(battle: W.Battle, caster: Team, id: number, hex: number, 
     elseif id == spell.resurrection then
         local gift = gifts[G.roll(1, #gifts)]
         if target and target.alive then target:affect(gift, 2, 3) end
-    elseif id == spell.disruptingRay and target and target.alive then
+    elseif id == spell.disruptiveRay and target and target.alive then
         mark.ray:set(target, math.min(1000, mark.ray:get(target) + 1))
-        if target:effect(spell.stoneSkin) ~= 0 then target:dispel(spell.stoneSkin) end
+        if target:effect(spell.toughSkin) ~= 0 then target:dispel(spell.toughSkin) end
     elseif id == spell.forgetfulness and water >= 4 then
         every(battle, function(stack)
             if stack.alive and stack:effect(id) ~= 0 and G.roll(0, 99) < caster.power // 5 + (if water == 5 then 10 else 5) then
@@ -326,7 +326,7 @@ local function cure(battle: W.Battle, caster: Team)
     if not book then return end
     local h = caster.leader
     local heal = caster.power * book.force + book:effect(3)
-    if rank(caster, skill.waterMagic) == 5 then heal += 100 end
+    if rank(caster, skill.schoolOfWaterMagic) == 5 then heal += 100 end
     if h.spellSpecialty == spell.cure then heal *= if h.level >= 50 then 4 else 2 end
     for _, stack in ipairs(battle:stacks(caster.side)) do
         if stack.alive and not stack:is(trait.clone) and not stack:is(trait.summoned)
@@ -373,7 +373,7 @@ local function exhaust(battle: W.Battle, target: W.Stack?)
             if i > (if side == 0 then 10 else 9) or not stack.alive or not raging:on(stack) or stack:effect(spell.berserk) ~= 0 then
                 continue
             end
-            stack:affect(spell.slow, 2, 3)
+            stack:affect(spell.muckAndMire, 2, 3)
             stack:show(C.effect.muckAndMire)
             if target and target.alive and not spread:on(0) and not Field.engine(target.creature)
                 and target:effect(spell.berserk) == 0 and G.roll(0, 5) == 1 then
@@ -398,12 +398,12 @@ local function resolve(e: E.Ordered, _: E.OrderedResult)
         end
         -- Who loses an expert's Blind to an enemy who masters fire stays
         -- blind for one more round.
-        if (id == spell.cure or id == spell.dispel) and rank(Field.team(battle, 1 - side), skill.fireMagic) >= 4 then
+        if (id == spell.cure or id == spell.dispel) and rank(Field.team(battle, 1 - side), skill.schoolOfFireMagic) >= 4 then
             every(battle, function(one)
                 if sighted:get(one) == 4 and one.alive and one:effect(spell.blind) == 0 then one:affect(spell.blind, 1, 2) end
             end)
         end
-        if stack and stack.alive and enraged:on(stack) and target and not target.alive and not target:is(trait.noBody) then
+        if stack and stack.alive and enraged:on(stack) and target and not target.alive and not target:is(trait.sacrificed) then
             stack.attack += 3
             cue(battle, nil, {sound = "BLOODLUS.wav"})
         end
@@ -416,7 +416,7 @@ end
 -- Elementals that a Master has called change the blows of both armies while
 -- they stand.
 local function called(e: E.SpellCast, _: E.SpellCastResult)
-    if e.spell < spell.summonFire or e.spell > spell.summonAir then return end
+    if e.spell < spell.summonFireElemental or e.spell > spell.summonAirElemental then return end
     local newest: W.Stack? = nil
     for _, stack in ipairs(e.battle:stacks(e.side)) do
         if stack.alive and stack:is(trait.summoned) and (not newest or stack.id > newest.id) then newest = stack end
@@ -424,13 +424,13 @@ local function called(e: E.SpellCast, _: E.SpellCastResult)
     -- Without room on the field the spell has called nobody.
     if not newest or newest.id <= arrived:get(e.side) then return end
     arrived:set(e.side, newest.id)
-    if e.spell == spell.summonFire then newest:affect(spell.fireShield, 99, 3)
-    elseif e.spell == spell.summonAir then newest.speed += 1
+    if e.spell == spell.summonFireElemental then newest:affect(spell.fireShield, 99, 3)
+    elseif e.spell == spell.summonAirElemental then newest.speed += 1
     else Field.inBattle[e.spell]:set(e.side, 1) end
 end
 
 local function turn(e: E.StackReady, _: E.StackReadyResult)
-    local battle, water, earth = e.battle, Field.inBattle[spell.summonWater], Field.inBattle[spell.summonEarth]
+    local battle, water, earth = e.battle, Field.inBattle[spell.summonWaterElemental], Field.inBattle[spell.summonEarthElemental]
     if battle.quick or not e.stack.hero then return end
     if not (water:on(0) or water:on(1) or earth:on(0) or earth:on(1)) then return end
     for side = 0, 1 do
@@ -446,10 +446,10 @@ local function turn(e: E.StackReady, _: E.StackReadyResult)
 end
 
 local elements = {
-    {spell = spell.summonFire, school = skill.fireMagic, normal = unit.fireElemental, greater = unit.energyElemental},
-    {spell = spell.summonEarth, school = skill.earthMagic, normal = unit.earthElemental, greater = unit.magmaElemental},
-    {spell = spell.summonWater, school = skill.waterMagic, normal = unit.waterElemental, greater = unit.iceElemental},
-    {spell = spell.summonAir, school = skill.airMagic, normal = unit.airElemental, greater = unit.stormElemental},
+    {spell = spell.summonFireElemental, school = skill.schoolOfFireMagic, normal = unit.fireElemental, greater = unit.energyElemental},
+    {spell = spell.summonEarthElemental, school = skill.schoolOfEarthMagic, normal = unit.earthElemental, greater = unit.magmaElemental},
+    {spell = spell.summonWaterElemental, school = skill.schoolOfWaterMagic, normal = unit.waterElemental, greater = unit.iceElemental},
+    {spell = spell.summonAirElemental, school = skill.schoolOfAirMagic, normal = unit.airElemental, greater = unit.stormElemental},
 }
 local function settle(battle: W.Battle)
     for side = 0, 1 do
@@ -480,10 +480,10 @@ end
 
 -- Protection spells of a Master also shake off the curses of their school.
 local guards = {
-    {id = spell.protectAir, school = skill.airMagic, harmful = {spell.hypnotize}},
-    {id = spell.protectFire, school = skill.fireMagic, harmful = {spell.curse, spell.misfortune, spell.berserk, spell.blind}},
-    {id = spell.protectWater, school = skill.waterMagic, harmful = {spell.weakness, spell.forgetfulness}},
-    {id = spell.protectEarth, school = skill.earthMagic, harmful = {spell.sorrow, spell.slow}},
+    {id = spell.protectionFromAir, school = skill.schoolOfAirMagic, harmful = {spell.hypnotize}},
+    {id = spell.protectionFromFire, school = skill.schoolOfFireMagic, harmful = {spell.curse, spell.misfortune, spell.berserk, spell.blind}},
+    {id = spell.protectionFromWater, school = skill.schoolOfWaterMagic, harmful = {spell.weakness, spell.forgetfulness}},
+    {id = spell.protectionFromEarth, school = skill.schoolOfEarthMagic, harmful = {spell.sorrow, spell.muckAndMire}},
 }
 local function cleanse(battle: W.Battle)
     for side = 0, 1 do
@@ -512,7 +512,7 @@ local function burning(battle: W.Battle)
     Field.fire:set(battle, 0)
     if battle.quick then return end
     every(battle, function(stack)
-        if not stack.alive or stack.creature == unit.arrowTowers or stack:effect(spell.fireball) <= 0 then return end
+        if not stack.alive or stack.creature == unit.arrowTower or stack:effect(spell.spontaneousCombustion) <= 0 then return end
         local damage = A.amount(fire + mark.burn:get(stack))
         if damage == 0 then return end
         table.insert(burned, stack.id)
@@ -526,7 +526,7 @@ local function burning(battle: W.Battle)
     battle:show(C.effect.deathRipple, burned)
 end
 
-local once = {spell.slow, spell.haste, spell.bless, spell.stoneSkin, spell.bloodlust, spell.deathRipple, spell.destroyUndead}
+local once = {spell.muckAndMire, spell.tailWind, spell.bless, spell.toughSkin, spell.bloodLust, spell.deathRipple, spell.sacredBreath}
 local function round(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     for side = 0, 1 do
@@ -559,7 +559,7 @@ end
 
 local function morale(e: E.StackNumber, r: E.StackNumberResult)
     local stack = e.stack
-    local change = if stack:is(trait.living) then kept.cheer:get(stack.side) - kept.gloom:get(stack.side) else 0
+    local change = if stack:is(trait.alive) then kept.cheer:get(stack.side) - kept.gloom:get(stack.side) else 0
     if change == 0 then return end
     local brave = r.value >= 1 and (stack:is(trait.cheerful) or stack.creature == unit.minotaur or stack.creature == unit.minotaurKing)
     r.value += change
@@ -574,7 +574,7 @@ local function shelter(e: E.Damaging, r: E.DamagingResult)
         or not Field.inBattle[spell.shield]:on(1 - Field.commander:get(battle)) or target:is(trait.summoned)
         or mark.wardedSpell:on(target) then return end
     local caster = Field.team(battle, side)
-    local grade = rank(caster, skill.earthMagic)
+    local grade = rank(caster, skill.schoolOfEarthMagic)
     if not caster or grade < 4 then return end
     local points = if grade == 5 then caster.power * 15 + 150 else caster.power * 10 + 100
     if caster.leader.worn[C.item.dragonScaleShield] then points *= 2 end

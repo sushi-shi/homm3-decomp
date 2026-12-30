@@ -71,14 +71,14 @@ end
 -- depend on the town. 8 to 14 are the upgraded ones.
 local hordes: {[number]: {number}} = {
     [building.horde] = {3, 2, 2, 1, 1, 1, 1, 1, 1},
-    [building.upgradedHorde] = {10, 9, 9, 8, 8, 8, 8, 8, 8},
+    [building.hordeUpg] = {10, 9, 9, 8, 8, 8, 8, 8, 8},
     [building.horde2] = {0, 5, 0, 3, 0, 0, 0, 0, 0},
-    [building.upgradedHorde2] = {0, 12, 0, 10, 0, 0, 0, 0, 0},
+    [building.horde2Upg] = {0, 12, 0, 10, 0, 0, 0, 0, 0},
 }
 local function dwellers(faction: number, id: number): number
     local horde = hordes[id]
     if horde then return horde[faction + 1] end
-    return math.max(0, id - building.dwelling1 + 1)
+    return math.max(0, id - building.dwelling0 + 1)
 end
 
 -- The inhabitants take money or a battle. True when nobody is left.
@@ -87,7 +87,7 @@ local function emptied(town: W.Town, hero: W.Hero, player: W.Player, dwelling: n
     local kind = if left > 0 then town:unit(dwelling) else -1
     if kind < 0 then return true end
     local price = left * number("ztbatle.txt", dwelling + 2, 5)
-    local crowd = {picture.creature, kind + left * 65536}
+    local crowd = {picture.monster, kind + left * 65536}
     local offer = {resource.gold, price, crowd[1], crowd[2]}
     if player:resource(resource.gold) < price then
         say(line.noGold, offer)
@@ -139,7 +139,7 @@ end
 -- The Grail goes into the hero's backpack.
 local function dismantle(hero: W.Hero, player: W.Player, extra: number): "carried" | "left" | "stopped"
     local price = common(4, 1)
-    if not ui:ask(text(line.recoverGrail), {resource.gold, price, picture.artifact, C.item.grail}) then
+    if not ui:ask(text(line.recoverGrail), {resource.gold, price, picture.artifact, C.item.holyGrail}) then
         return "left"
     end
     if hero.packRoom == 0 then
@@ -147,7 +147,7 @@ local function dismantle(hero: W.Hero, player: W.Player, extra: number): "carrie
         return "stopped"
     end
     if not paid(player, price + extra) then return "stopped" end
-    return if hero:stow(C.item.grail) then "carried" else "stopped"
+    return if hero:stow(C.item.holyGrail) then "carried" else "stopped"
 end
 
 -- Any kind of town for Jeddite.
@@ -199,11 +199,11 @@ end
 -- Another faction may move into the ruin with its hero. The choice is only a
 -- proposal until the visitor qualifies and pays.
 local function newFaction(town: W.Town, hero: W.Hero): number?
-    if hero.specialty == C.specialty.wog and hero.specialtySubject == 2 then return anyFaction() end
+    if hero.specialty == C.specialty.woG and hero.specialtySubject == 2 then return anyFaction() end
     local own = hero.profession // 2
     if own == town.faction then return own end
     local answer = ui:choose(text(line.chooseFaction), {
-        picture.castleBuilding + town.faction, building.villageHall, picture.castleBuilding + own, building.villageHall,
+        picture.buildingTt0 + town.faction, building.villageHall, picture.buildingTt0 + own, building.villageHall,
     }, false)
     return if answer == 1 then town.faction else own
 end
@@ -212,7 +212,7 @@ end
 -- nothing is left, neither the plain dwelling below an upgraded one nor the
 -- dwelling below a horde building.
 local function tear(town: W.Town, id: number)
-    local staged = id <= building.mageGuild5 or (id >= building.fort and id <= building.capitol)
+    local staged = id <= building.mageGuild5 or (id >= building.fort and id <= building.capitolHall)
     local stood: {[number]: boolean} = {}
     for other = 0, buildings - 1 do stood[other] = town:built(other) end
     town:demolish(id)
@@ -308,7 +308,7 @@ local function demolish(e: E.Clicked, r: E.ClickedResult)
     local town, player, id = e.town, e.player, e.slot
     if not town or not player or not player.present or town.owner ~= player or town.faction < 0 then return end
     local faction, target = town.faction, town.faction
-    local view = {picture.castleBuilding + faction, id}
+    local view = {picture.buildingTt0 + faction, id}
     local restore = id == building.blacksmith and town.hall == 0
     local visitor = town.visitor
     local ask: string? = nil
@@ -316,7 +316,7 @@ local function demolish(e: E.Clicked, r: E.ClickedResult)
         r.handled = true
         if ghosts:on(town) then
             if game.day - fallen:get(town) >= ghostDays then
-                say(line.removeGhosts, {picture.creature, ghost})
+                say(line.removeGhosts, {picture.monster, ghost})
             else
                 say(line.ghostsNotReady)
             end
@@ -343,7 +343,7 @@ local function demolish(e: E.Clicked, r: E.ClickedResult)
     local hero = assert(town.visitor)
     local step = common(2, before + 1)
     local price = step + demand(faction, id, column.cost)
-    local grail = if id == building.grail then dismantle(hero, player, step) else "left"
+    local grail = if id == building.holyGrail then dismantle(hero, player, step) else "left"
     if grail == "stopped" then return end
     if grail == "carried" then price = 0 end
     -- Original bug: the people ask the hero to pull down the haunted house, and

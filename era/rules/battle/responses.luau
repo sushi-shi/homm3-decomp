@@ -17,7 +17,7 @@ local function answer(e: E.StackNumber, r: E.StackNumberResult)
     if e.ranged then
         if has(stack.creature, "returnShot") and (not free or stack.hero) then r.value = 1 end
     elseif has(stack.creature, "firstStrike") and not has(other.creature, "firstStrike")
-        and not free and not other:is(C.trait.machine) then
+        and not free and not other:is(C.trait.siegeWeapon) then
         r.value = 2
     end
 end

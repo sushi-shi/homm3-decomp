@@ -10,23 +10,23 @@ local a, m, spell = C.item, C.creature, Inventory.spell
 local keepSkeletons = bit32.lshift(1, 6)
 local promotions = {
     { relic = a.deadMansBoots, unit = m.skeleton, upgrade = m.skeletonWarrior, undead = true },
-    { relic = a.vampiresCowl, unit = m.vampire, upgrade = m.vampireLord, undead = true },
-    { relic = a.amuletOfTheUndertaker, unit = m.walkingDead, upgrade = m.zombie, undead = true },
-    { relic = a.centaurAxe, unit = m.centaur, upgrade = m.centaurCaptain, undead = false },
+    { relic = a.vampiresCowl, unit = m.vampire, upgrade = m.nosferatu, undead = true },
+    { relic = a.amuletOfTheUndertaker, unit = m.zombie, upgrade = m.zombieLord, undead = true },
+    { relic = a.centaursAxe, unit = m.centaur, upgrade = m.eliteCentaur, undead = false },
     { relic = a.shieldOfTheDwarvenLords, unit = m.dwarf, upgrade = m.battleDwarf, undead = false },
-    { relic = a.breastplateOfPetrifiedWood, unit = m.dendroidGuard, upgrade = m.dendroidSoldier, undead = false },
+    { relic = a.breastplateOfPetrifiedWood, unit = m.treefolk, upgrade = m.briarTreefolk, undead = false },
     { relic = a.helmOfTheAlabasterUnicorn, unit = m.unicorn, upgrade = m.warUnicorn, undead = false },
 }
 local protections = {
-    { relic = a.pendantOfDispassion, spell = spell.bloodlust },
+    { relic = a.pendantOfDispassion, spell = spell.bloodLust },
     { relic = a.pendantOfSecondSight, spell = spell.airShield },
     { relic = a.pendantOfHoliness, spell = spell.bless },
-    { relic = a.pendantOfFreeWill, spell = spell.stoneSkin },
+    { relic = a.pendantOfFreeWill, spell = spell.toughSkin },
     { relic = a.pendantOfTotalRecall, spell = spell.precision },
-    { relic = a.orbOfTheFirmament, spell = spell.protectAir },
-    { relic = a.orbOfSilt, spell = spell.protectEarth },
-    { relic = a.orbOfTempestuousFire, spell = spell.protectFire },
-    { relic = a.orbOfDrivingRain, spell = spell.protectWater },
+    { relic = a.orbOfTheFirmament, spell = spell.protectionFromAir },
+    { relic = a.orbOfSilt, spell = spell.protectionFromEarth },
+    { relic = a.orbOfTempestuousFire, spell = spell.protectionFromFire },
+    { relic = a.orbOfDrivingRain, spell = spell.protectionFromWater },
 }
 local diplomacy = { a.statesmansMedal, a.diplomatsRing, a.ambassadorsSash }
 local conjuring = {
@@ -105,7 +105,7 @@ local function aura(e: E.BattleSetup, _: E.BattleSetupResult)
         if not hero then continue end
         local function lay(group: number, id: number, livingOnly: boolean)
             for _, stack in ipairs(battle:stacks(group)) do
-                if stack.alive and (not livingOnly or stack:is(C.trait.living)) and stack:accepts(id, side) then
+                if stack.alive and (not livingOnly or stack:is(C.trait.alive)) and stack:accepts(id, side) then
                     stack:affect(id, rounds, 0)
                 end
             end

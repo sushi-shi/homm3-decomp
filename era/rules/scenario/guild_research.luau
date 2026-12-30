@@ -11,7 +11,7 @@ local Preferences = require("./preferences")
 local ui, game, words = W.ui, W.game, T.spell_research
 local resource, building = C.resource, C.building
 local tower, conflux = 2, 8
-local libraryId = building.extra2
+local libraryId = building.extra1
 
 -- A town knows its research from the first day on. The game is saved with
 -- the scroll under research, the scrolls that stay for good and the day of
@@ -463,7 +463,7 @@ local function sellBook(town: W.Town, player: W.Player)
         ui:message(game:phrase(737, {}) or "")
         return
     end
-    local cost, picture = 500, {C.picture.artifact, C.item.spellBook}
+    local cost, picture = 500, {C.picture.artifact, C.item.spellbook}
     if player:resource(resource.gold) < cost then
         ui:message(words.cannotBuyBook({cost = cost}), picture)
     elseif ui:ask(words.buyBook({cost = cost}), picture) then
@@ -568,7 +568,7 @@ end
 local function visit(e: E.Clicked, r: E.ClickedResult)
     local town, player = assert(e.town), game.current
     if e.slot > building.mageGuild1 + 4 or not player or not ready:on(town) then return end
-    if town.faction == conflux and town:has(building.grail) then return end
+    if town.faction == conflux and town:has(building.holyGrail) then return end
     -- A town that another faction has rebuilt has other spells.
     if home:get(town) ~= town.faction + 1 then prepare(town) end
     openLibrary(town)

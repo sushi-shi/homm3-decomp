@@ -192,7 +192,7 @@ end
 -- Magic skill already supplies the commander's resistance on this panel.
 local magic = {[0] = 0, 10, 15, 20, 30, 40}
 local function protection(o: Records.Officer, resistance: number): number
-    return math.clamp(o.golem + magic[o.magic] + Skills.rankValue(C.skill.resistance, resistance), 0, 100)
+    return math.clamp(o.golem + magic[o.magic] + Skills.rankValue(C.skill.magicResistance, resistance), 0, 100)
 end
 
 local function spellEffect(spell: number, power: number): number

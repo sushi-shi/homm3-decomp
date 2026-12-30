@@ -17,7 +17,7 @@ end
 
 -- The cursor, the computer and the final order all ask this same question.
 local function thrust(stack: W.Stack, target: W.Stack, _computer: boolean): Combat.Offer?
-    if H.gap(stack, target) ~= 2 or not target:is(C.trait.living) or target:is(C.trait.undead) then return nil end
+    if H.gap(stack, target) ~= 2 or not target:is(C.trait.alive) or target:is(C.trait.undead) then return nil end
     local life, count = target.life, stack.count
     local strength = if stack.creature == unit.halberdier then 2 else 1
     local damage = G.measure("power", math.min(life, count * strength), {

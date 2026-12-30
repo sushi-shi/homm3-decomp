@@ -94,12 +94,12 @@ local greater = table.freeze({C.creature.energyElemental, C.creature.magmaElemen
     C.creature.iceElemental, C.creature.stormElemental})
 
 local function define(_: E.Configuring, _r: E.ConfiguringResult)
-    local game, first = W.game, C.spell.summonFire
+    local game, first = W.game, C.spell.summonFireElemental
     local replaced = G.enabled("remagic")
     game.rules:readRumours("randtvrn.txt")
-    if not replaced then game.rules:readSpells("sptraits.txt", true, C.spell.summonAir) end
+    if not replaced then game.rules:readSpells("sptraits.txt", true, C.spell.summonAirElemental) end
     for id = 0, 80 do
-        local one = if id <= C.spell.summonAir then game:spell(id) else game:creatureSpell(id)
+        local one = if id <= C.spell.summonAirElemental then game:spell(id) else game:creatureSpell(id)
         if not one then continue end
         one.amountShown = false
         if table.find(renew, id) then one.renews = true end
@@ -107,7 +107,7 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
         if id >= C.spell.quicksand then one.resistible = true end
         if one.ward == C.item.badgeOfCourage then one.ward = -1 end
         if id == C.spell.landMine then one.trap = 2 end
-        if id >= first and id <= C.spell.summonAir then one:mixSummons(false) end
+        if id >= first and id <= C.spell.summonAirElemental then one:mixSummons(false) end
         local entry = spells[id]
         if replaced or not entry then continue end
         one.level = entry.level

@@ -29,7 +29,7 @@ local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
         local vital = round == 1 and bit32.btest(altars, vitality)
         if pools == 0 and not grown and not vital then continue end
         for _, stack in ipairs(battle:stacks(side)) do
-            if not stack.alive or stack:is(trait.siege) then continue end
+            if not stack.alive or stack:is(trait.catapult) then continue end
             for i, blessing in ipairs(journal.spells) do
                 if bit32.extract(pools, i - 1) ~= 0 then stack:affect(blessing, 255, 3) end
             end
@@ -61,13 +61,13 @@ local function aiming(e: E.Aiming, _: E.AimingResult)
     local hero = battle:hero(side)
     if not hero then return end
     local altars = journal.active(hero, journal.altars)
-    if e.order == "spell" and e.spell == spell.magicArrow and bit32.btest(altars, fork) then
+    if e.order == "spell" and e.spell == spell.magicBolt and bit32.btest(altars, fork) then
         for _, other in ipairs(battle:stacks(1 - side)) do
             if other.alive and not (target and target.id == other.id) then
-                battle:castAsHero(side, spell.magicArrow, other.hex)
+                battle:castAsHero(side, spell.magicBolt, other.hex)
             end
         end
-    elseif (e.order == "melee" or e.order == "shoot") and target and target:is(trait.living)
+    elseif (e.order == "melee" or e.order == "shoot") and target and target:is(trait.alive)
         and bit32.btest(altars, venom) then
         target:affect(spell.poison, 3, 1)
     end
@@ -81,16 +81,16 @@ local function attacked(e: E.Attacked, _: E.AttackedResult)
     local actor = battle.active
     if not actor or actor.id ~= source.id then return end
     if journal.mastered(battle:hero(source.side), journal.voodoo)
-        and (target:is(trait.flying) or target:is(trait.shooter)) then
-        target:mark(trait.flying, false)
-        target:mark(trait.shooter, false)
+        and (target:is(trait.flyingArmy) or target:is(trait.shootingArmy)) then
+        target:mark(trait.flyingArmy, false)
+        target:mark(trait.shootingArmy, false)
         if not battle.quick then
             W.ui:log(words.voodoo({target = target.name}))
             W.ui:sound("SACRIF1.wav")
             target:show(C.effect.sacrificeSlay)
         end
     end
-    if target.replies < 5000 and not target:is(trait.siege) and target.creature ~= C.creature.notUsed2
+    if target.replies < 5000 and not target:is(trait.catapult) and target.creature ~= C.creature.notUsed2
         and journal.mastered(battle:hero(target.side), journal.combat) then
         target.replies += 1
     end

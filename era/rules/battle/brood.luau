@@ -31,7 +31,7 @@ local function nest(e: E.RoundStarted, _: E.RoundStartedResult)
     for side = 0, 1 do
         for _, stack in ipairs(battle:stacks(side)) do
             if stack.creature ~= scorpicore.id or not stack.alive or stack.slot == 0 then continue end
-            local hex = landing(battle, side, stack.hex, scorpicore:is(trait.wide))
+            local hex = landing(battle, side, stack.hex, scorpicore:is(trait.doubleWide))
             local young = if hex then battle:summon(side, scorpicore.id, 2, hex) else nil
             if young then young:mark(trait.summoned, true) end
         end

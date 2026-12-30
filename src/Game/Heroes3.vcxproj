@@ -719,7 +719,7 @@
     </ProjectReference>
   </ItemGroup>
   <Target Name="WriteEraEvents" BeforeTargets="PrepareForBuild"
-          Inputs="$(Homm3Root)era\schema.py;$(Homm3Root)era\events.py;$(Homm3Root)era\world.py;$(Homm3Root)era\bridge.h;$(Homm3Root)era\rule_api.h;$(Homm3Root)era\rules\catalog.json;$(Homm3Root)era\rules\api\game.luau"
+          Inputs="$(Homm3Root)era\schema.py;$(Homm3Root)era\events.py;$(Homm3Root)era\world.py;$(Homm3Root)era\bridge.h;$(Homm3Root)era\rule_api.h;$(Homm3Root)era\domains.py;$(Homm3Root)era\rules\api\game.luau"
           Outputs="$(OutDir)era\era_events.h">
     <Exec Command="&quot;$(Homm3Root)tools\vs_inputs.cmd&quot; --era &quot;$(OutDir)era&quot;" />
   </Target>

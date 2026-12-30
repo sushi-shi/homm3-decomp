@@ -40,7 +40,7 @@ local function inspectHero(e: E.Clicked, r: E.ClickedResult)
     local reach, x, y = hero.sight + 1, hero.x - rival.x, hero.y - rival.y
     if rank < 3 or hero.z ~= rival.z or x * x + y * y >= reach * reach or hero.mana < cost then return end
     if not ui:ask(text.inspectHero({cost = cost, hero = hero.name, subject = rival.name}),
-        {C.picture.skill, skillPicture(rank), C.picture.mana, -cost}) then return end
+        {C.picture.secondarySkill, skillPicture(rank), C.picture.mana, -cost}) then return end
     hero.mana -= cost
     r.handled = true
     rival:open("screen")
@@ -60,7 +60,7 @@ local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
     -- The workshop of a class or the question to tear the guild down comes next.
     r.handled = not G.enabled("demolition") and not G.enabled("advanced_classes")
     if not ui:ask(text.inspectGuild({hero = hero.name, town = town.name}),
-        {C.picture.skill, skillPicture(rank), C.picture.castleBuilding + town.faction, limit - 1,
+        {C.picture.secondarySkill, skillPicture(rank), C.picture.buildingTt0 + town.faction, limit - 1,
             C.picture.mana, -hero.mana}) then return end
     hero.mana = 0
     hero.movement = 0
@@ -92,7 +92,7 @@ local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
             local week, picture = Weeks.foresee(player, hero)
             if week then
                 W.ui:message(text.predictWeek({forecast = week, hero = hero.name}),
-                    {C.picture.skill, skillPicture(rank), picture[1], picture[2]})
+                    {C.picture.secondarySkill, skillPicture(rank), picture[1], picture[2]})
             end
             return
         end

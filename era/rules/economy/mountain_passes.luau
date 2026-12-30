@@ -84,7 +84,7 @@ end
 local rosters = {
     {
         company(unit.powerLich,1,unit.lich,2), company(unit.wraith,6,unit.lich,2),
-        company(unit.vampireLord,2,unit.lich,2), company(unit.powerLich,1,unit.skeletonWarrior,13),
+        company(unit.nosferatu,2,unit.lich,2), company(unit.powerLich,1,unit.skeletonWarrior,13),
         company(unit.ghost,13,unit.mummy,6),
     },
     {
@@ -92,24 +92,24 @@ local rosters = {
         company(unit.sorceress,1,unit.hellSteed,1),
     },
     {
-        company(unit.marksman,4,unit.archer,9), company(unit.zealot,1,unit.monk,3),
+        company(unit.heavyCrossbowman,4,unit.lightCrossbowman,9), company(unit.zealot,1,unit.monk,3),
         company(unit.grandElf,3,unit.woodElf,6), company(unit.sharpshooter,3,unit.sharpshooter,5),
         company(unit.warZealot,1,unit.warZealot,1), company(unit.silverPegasus,3,unit.woodElf,6),
-        company(unit.royalGriffin,3,unit.archer,9), company(unit.zealot,3,unit.crusader,3),
-        company(unit.sylvanCentaur,3,unit.centaurCaptain,12),
+        company(unit.royalGriffin,3,unit.lightCrossbowman,9), company(unit.zealot,3,unit.crusader,3),
+        company(unit.sylvanCentaur,3,unit.eliteCentaur,12),
     },
     {
         company(unit.santaGremlin,5,unit.masterGremlin,6), company(unit.archMage,2,unit.mage,3),
         company(unit.arcticSharpshooter,2,unit.arcticSharpshooter,2),
         company(unit.stormElemental,3,unit.iceElemental,5), company(unit.obsidianGargoyle,12,unit.archMage,1),
-        company(unit.naga,1,unit.masterGremlin,6), company(unit.masterGenie,1,unit.masterGremlin,6),
+        company(unit.nagaSentinel,1,unit.masterGremlin,6), company(unit.caliph,1,unit.masterGremlin,6),
     },
     {
-        company(unit.lizardWarrior,5,unit.lizardman,8), company(unit.dragonFly,6,unit.lizardWarrior,5),
-        company(unit.wyvern,1,unit.lizardman,7), company(unit.lizardWarrior,6,unit.mightyGorgon,1),
+        company(unit.advancedLizardman,5,unit.primitiveLizardman,8), company(unit.dragonFly,6,unit.advancedLizardman,5),
+        company(unit.wyvern,1,unit.primitiveLizardman,7), company(unit.advancedLizardman,6,unit.bronzeGorgon,1),
     },
     {
-        company(unit.orcChieftain,4,unit.orc,6), company(-1,0,unit.cyclopsKing,1),
+        company(unit.orcChieftain,4,unit.orc,6), company(-1,0,unit.cyclopsLord,1),
         company(unit.orcChieftain,4,unit.cyclops,1), company(unit.roc,1,unit.orcChieftain,5),
         company(unit.orc,7,unit.ogreMage,1),
     },
@@ -120,7 +120,7 @@ local rosters = {
     },
     {
         company(unit.magog,4,unit.gog,6), company(unit.lavaSharpshooter,2,unit.lavaSharpshooter,2),
-        company(unit.efreetSultan,1,unit.magog,3), company(unit.hornedDemon,5,unit.gog,7),
+        company(unit.efreetSultan,1,unit.magog,3), company(unit.dualHornedDemon,5,unit.gog,7),
     },
 }
 
@@ -200,7 +200,7 @@ local function confuse(battle: W.Battle, caster: W.Stack)
     local shooters: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(0)) do
         local creature = W.game:creature(stack.creature)
-        if stack.alive and creature and creature.ordinary and stack:is(C.trait.shooter)
+        if stack.alive and creature and creature.ordinary and stack:is(C.trait.shootingArmy)
             and stack:accepts(spell.forgetfulness, 1) then table.insert(shooters, stack) end
     end
     if #shooters > 0 then caster:cast(spell.forgetfulness, shooters[G.roll(1, #shooters)].hex, 1, 3) end
@@ -225,14 +225,14 @@ local function defend(e: E.RoundStarted, _: E.RoundStartedResult)
         elseif terrain == C.terrain.snow then
             for _, place in ipairs(ice) do caster:cast(spell.frostRing, place[1], place[2], 3) end
         else
-            for i = 1, #barriers, 3 do caster:cast(spell.forceField, barriers[i], 3, 3) end
+            for i = 1, #barriers, 3 do caster:cast(spell.stoneWall, barriers[i], 3, 3) end
         end
     end
     if caster.alive then confuse(battle, caster) end
 end
 
 local treasures = {
-    item.centaurAxe, item.blackshardOfTheDeadKnight, item.shieldOfTheDwarvenLords,
+    item.centaursAxe, item.blackshardOfTheDeadKnight, item.shieldOfTheDwarvenLords,
     item.shieldOfTheYawningDead, item.helmOfTheAlabasterUnicorn, item.skullHelmet,
     item.breastplateOfPetrifiedWood, item.ribCage, item.deadMansBoots, item.bowOfElvenCherrywood,
     item.bowstringOfTheUnicornsMane, item.stoicWatchman, item.badgeOfCourage,

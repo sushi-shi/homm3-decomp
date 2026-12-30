@@ -35,7 +35,7 @@ local function strip(e: E.HeroFights, _: E.HeroFightsResult)
     local hero, band = e.hero, e.object
     if not band or band.kind ~= C.object.monster then return end
     for _, field in ipairs(stripped) do field:set(hero, 0) end
-    local rank = hero:skill(C.skill.resistance)
+    local rank = hero:skill(C.skill.magicResistance)
     if rank < 1 then return end
     local basic = basics()
     local order: {Downgrade} = {}

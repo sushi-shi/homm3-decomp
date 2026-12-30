@@ -200,7 +200,7 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
     local text = T.commanders
     local hiring = c.status == "absent"
     if hiring then c = Commanders.none(hero.profession // 2) end
-    local portrait = {C.picture.creature, C.creature.paladinA + c.faction}
+    local portrait = {C.picture.monster, C.creature.paladinA + c.faction}
     if not hiring then
         local guild = math.min(c.level // 10, 3)
         local built = 0

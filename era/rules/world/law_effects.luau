@@ -109,12 +109,12 @@ local function changeCreatures()
     end
     for _, creature in ipairs(list) do
         if Laws.holds("strikeTwice") then rules:trait(creature.id, trait.twoAttacks, true) end
-        if Laws.holds("breath") then rules:trait(creature.id, trait.breath, true) end
-        if Laws.holds("groundFlyers") and creature:is(trait.flying) then
-            rules:trait(creature.id, trait.flying, false)
+        if Laws.holds("breath") then rules:trait(creature.id, trait.hasExtendedAttack, true) end
+        if Laws.holds("groundFlyers") and creature:is(trait.flyingArmy) then
+            rules:trait(creature.id, trait.flyingArmy, false)
             rules:trait(creature.id, trait.freeAttack, true)
         end
-        if Laws.disarmed:on(creature) then rules:trait(creature.id, trait.shooter, false) end
+        if Laws.disarmed:on(creature) then rules:trait(creature.id, trait.shootingArmy, false) end
     end
 end
 
@@ -191,7 +191,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     if Laws.holds("noShooters") then disarm() end
     settle()
     for _, town in ipairs(game.towns) do
-        if Laws.holds("everyGrail") then town:build(building.grail) end
+        if Laws.holds("everyGrail") then town:build(building.holyGrail) end
         if Laws.holds("townBanners") then raiseBanner(town) end
     end
     if Laws.holds("boarDwelling") then furnishDwellings() end
@@ -338,11 +338,11 @@ end
 local lastRaid = State.player("map_laws.raid")
 local raidSites = {
     O.campfire, O.creatureGenerator1, O.flotsam, O.gardenOfRevelation,
-    O.leanTo, O.schoolOfMagic, O.mercenaryCamp, O.mine,
+    O.leanTo, O.magicSchool, O.mercCamp, O.mine,
     O.mysticalGarden, O.obelisk, O.observatory, O.pillarOfFire,
-    O.schoolOfPower, O.resource, O.seaChest, O.shrine1,
-    O.stables, O.learningStone, O.treasureChest, O.treeOfKnowledge,
-    O.university, O.wagon, O.schoolOfWar, O.waterWheel,
+    O.powerSchool, O.resource, O.seaChest, O.shrine1,
+    O.stables, O.trainingGrounds, O.treasureChest, O.treeOfKnowledge,
+    O.university, O.wagon, O.warSchool, O.waterWheel,
     O.windmill, O.witchHut,
 }
 local function ambush(e: E.Visiting, r: E.VisitingResult)
@@ -358,7 +358,7 @@ local function ambush(e: E.Visiting, r: E.VisitingResult)
     local count = G.measure("power", 0, {rank = (day - 1) // 7 + 1, level = hero.level, low = 1, high = 1000000})
     if e.human then
         W.ui:message(if water then L.waterRaid({hero = hero.name}) else L.landRaid({hero = hero.name}),
-            {C.picture.creature, enemy})
+            {C.picture.monster, enemy})
     end
     if not hero:fight(enemy, count) then
         r.handled = true

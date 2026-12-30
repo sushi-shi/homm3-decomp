@@ -45,12 +45,12 @@ end
 -- images have a wound to close.
 local function feeding(e: E.Struck): boolean
     return Contact.enemies(e) and Contact.living(e.target) and e.target.slot > 0
-        and not e.source:is(C.trait.clone) and not e.source:is(C.trait.machine)
+        and not e.source:is(C.trait.clone) and not e.source:is(C.trait.siegeWeapon)
 end
 
 local function flesh(e: E.Struck, _: E.StruckResult)
     local zombies = e.source
-    if zombies.creature ~= unit.zombie or e.target.alive or not feeding(e) then return end
+    if zombies.creature ~= unit.zombieLord or e.target.alive or not feeding(e) then return end
     local health = zombies:heal(e.lost) or 0
     if health > 0 then ui:log(T.flesheaters.recovered({unit = zombies.name, health = health})) end
 end

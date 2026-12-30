@@ -86,7 +86,7 @@ end
 local function spellNamed(name: string): W.Spell?
     for id = 0, 69 do
         local spell = game:spell(id)
-        if spell and id ~= C.spell.titanBolt and string.lower(spell.name) == name then return spell end
+        if spell and id ~= C.spell.titansLightningBolt and string.lower(spell.name) == name then return spell end
     end
     return nil
 end

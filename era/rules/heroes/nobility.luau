@@ -39,9 +39,9 @@ local function levy(town: W.Town, row: number, noble: W.Hero?): {Recruits}
     end
     for tier = 0, 6 do
         local dwelling = tier + 7
-        if not town:has(building.upgradedDwelling1 + tier) then
+        if not town:has(building.dwelling0Upg + tier) then
             dwelling = tier
-            if not town:has(building.dwelling1 + tier) then continue end
+            if not town:has(building.dwelling0 + tier) then continue end
         end
         local unit = town:unit(dwelling) or -1
         if unit < 0 then continue end
@@ -81,7 +81,7 @@ local function invite(hero: W.Hero?, town: W.Town, fort: boolean)
     if #found == 0 then return end
     local pictures: {number} = {}
     for _, one in ipairs(found) do
-        table.insert(pictures, C.picture.creature)
+        table.insert(pictures, C.picture.monster)
         table.insert(pictures, one.unit + 65536 * one.count)
     end
     if owner:ask(words.inviteRecruits({hero = hero.name}), pictures) then

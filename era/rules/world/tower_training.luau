@@ -42,7 +42,7 @@ local function man(e: E.BattleSetup, _: E.BattleSetupResult)
     local town = e.battle.town
     if not town then return end
     for _, stack in ipairs(e.battle:stacks(1)) do
-        if stack.creature ~= C.creature.arrowTowers or not stack.alive then continue end
+        if stack.creature ~= C.creature.arrowTower or not stack.alive then continue end
         local bonus = (if stack.hex == keepHex then center else sides):get(town)
         if bonus > 0 then
             stack.initial += bonus

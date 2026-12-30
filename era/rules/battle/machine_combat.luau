@@ -79,7 +79,7 @@ local function crowd(battle: W.Battle, side: number, hero: W.Hero, wild: boolean
     local health = 0
     if wild then
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and not stack:is(C.trait.machine) then health += stack.count * stack.health end
+            if stack.alive and not stack:is(C.trait.siegeWeapon) then health += stack.count * stack.health end
         end
     end
     for _, machine in ipairs(order) do
@@ -267,7 +267,7 @@ local function ignite(e: E.Attacked, _: E.AttackedResult)
     if not e.ranged or gun.creature ~= C.creature.catapult or not gun.alive or not target.alive then return end
     local hero = gun.hero
     if hero and e.battle.fort == 0 then
-        gun:cast(C.spell.fireball, target.hex, hero:skill(C.skill.ballistics), 3)
+        gun:cast(C.spell.spontaneousCombustion, target.hex, hero:skill(C.skill.siegeBallistics), 3)
     end
 end
 
@@ -277,7 +277,7 @@ local function slow(e: E.Ordered, _: E.OrderedResult)
     if e.order ~= "shoot" or not gun or gun.creature ~= C.creature.ballista or not gun.alive then return end
     local hero = gun.hero
     if not hero or not target or not target.alive then return end
-    local rank, speed = hero:skill(C.skill.artillery), target.speed
+    local rank, speed = hero:skill(C.skill.battlefieldBallistics), target.speed
     if rank == 0 or speed <= 1 then return end
     target.speed = math.max(1, speed - rank)
     W.ui:log(if target.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", target.creature)})
@@ -324,7 +324,7 @@ local function prepare(e: E.StackTurn, _: E.StackTurnResult)
         roll += count * (skill + 1) * sum // sample
     end
     if stocked then
-        local specialist = hero ~= nil and hero.specialty == C.specialty.skill and hero.specialtySubject == C.skill.firstAid
+        local specialist = hero ~= nil and hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == C.skill.firstAid
         local bonus = if hero and specialist then G.measure("power", 0, {
             of = "machine_stock", level = hero.level, high = N.maximum - 100,
         }) else 0
@@ -358,7 +358,7 @@ end
 local function treat(tent: W.Stack, patient: W.Stack, _computer: boolean): Combat.Offer?
     local power, loss = care.power:get(tent), lost(patient)
     if power == 0 or loss == 0 or patient.side ~= tent.control
-        or (patient:is(C.trait.machine) and not G.enabled("machine_stock")) then return nil end
+        or (patient:is(C.trait.siegeWeapon) and not G.enabled("machine_stock")) then return nil end
     local low, high = math.min(care.low:get(tent), loss), math.min(care.high:get(tent), loss)
     return {
         hover = W.game:phrase(420, {patient.name}) .. " " .. T.machine_stock.healing({

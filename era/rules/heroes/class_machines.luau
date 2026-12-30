@@ -60,7 +60,7 @@ local function output(h: Records.Adventurer, plan: Records.Engineering): {shots:
         rate += 15
         shots += 1
     end
-    if A.oneOf(h.hero, {C.hero.christian, C.hero.gurnisson, C.hero.pyre}) then shots += 1 + math.min(5, h.level // 20) end
+    if A.oneOf(h.hero, {C.hero.sirChristian, C.hero.gurnisson, C.hero.pyre}) then shots += 1 + math.min(5, h.level // 20) end
     rate -= 5 * shots
     if h.hero == C.hero.arlach then
         -- The cost of the bonus shots can lower the final shot count.
@@ -206,7 +206,7 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local function join(side: number, index: number, hex: number, extra: number)
         local hero, kind = battle:hero(side), game:machine(machines[index + 1])
         if not hero or not kind or not hero:wears(tools[index + 1]) or battle:at(hex) or battle:at(extra) then return end
-        if kind:is(C.trait.wide) and battle:at(hex + (if side == 0 then 1 else -1)) then return end
+        if kind:is(C.trait.doubleWide) and battle:at(hex + (if side == 0 then 1 else -1)) then return end
         battle:summon(side, kind.id, 1, hex)
     end
 
@@ -291,7 +291,7 @@ local function treat(battle: W.Battle, target: W.Stack)
 end
 
 local ailments = {
-    C.spell.curse, C.spell.weakness, C.spell.sorrow, C.spell.misfortune, C.spell.slow, C.spell.berserk, C.spell.hypnotize,
+    C.spell.curse, C.spell.weakness, C.spell.sorrow, C.spell.misfortune, C.spell.muckAndMire, C.spell.berserk, C.spell.hypnotize,
     C.spell.forgetfulness, C.spell.blind, C.spell.stoneGaze, C.spell.poison, C.spell.bind, C.spell.disease,
     C.spell.paralyze, C.spell.age,
 }

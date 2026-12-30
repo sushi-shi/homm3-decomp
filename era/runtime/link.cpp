@@ -115,8 +115,8 @@ Session::Session(std::vector<File> files) : game(*this)
     catalog = {
 #include "rule_names.inc"
     };
-    require(catalog.at("Creature").size() == Creatures && catalog.at("Item").size() == Items &&
-            catalog.at("Skill").size() == Skills && catalog.at("Resource").size() == Resources,
+    require(words("Creature").size() == Creatures && words("Item").size() == Items &&
+            words("Skill").size() == Skills && words("Resource").size() == Resources,
             "inconsistent engine catalogue");
     // A shared module is a pack-local listener group, never a global switch.
     // It accompanies only its own root and gets no entry in the launcher.

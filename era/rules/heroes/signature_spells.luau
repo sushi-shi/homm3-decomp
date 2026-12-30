@@ -28,7 +28,7 @@ local function benefit(kind: number, subject: number, level: number): Bonus?
         return {kind = "commander", mask = gifts.fly}
     elseif subject == skill.intelligence then
         return {kind = "commander", mask = gifts.stare}
-    elseif subject == skill.mysticism or subject == skill.resistance then
+    elseif subject == skill.mysticism or subject == skill.magicResistance then
         local amount = G.measure("reward", 0, {level = level, high = 1000})
         if subject == skill.mysticism then return {kind = "mana", amount = amount} end
         return {kind = "drain", amount = amount}
@@ -37,10 +37,10 @@ local function benefit(kind: number, subject: number, level: number): Bonus?
     elseif subject == skill.archery then
         return {kind = "opening", spell = spell.precision, hostile = false}
     elseif subject == skill.firstAid then
-        return {kind = "opening", spell = spell.stoneSkin, hostile = false}
+        return {kind = "opening", spell = spell.toughSkin, hostile = false}
     elseif subject == skill.sorcery then
         return {kind = "opening", spell = spell.misfortune, hostile = true}
-    elseif subject == skill.fireMagic then
+    elseif subject == skill.schoolOfFireMagic then
         return {kind = "opening", spell = spell.curse, hostile = true}
     end
     return nil
@@ -50,16 +50,16 @@ end
 -- Each has a paired effect for automatic casts. -1 for none.
 local function signature(id: number): number
     if id == spell.fireWall then return spell.shield end
-    if id == spell.fireball or id == spell.inferno then return spell.fireShield end
+    if id == spell.spontaneousCombustion or id == spell.fireblast then return spell.fireShield end
     if id == spell.precision then return spell.airShield end
-    if id == spell.resurrection or id == spell.animateDead then return spell.slow end
-    if id == spell.deathRipple then return spell.magicArrow end
-    if id < spell.quicksand or id > spell.summonAir then return -1 end
+    if id == spell.resurrection or id == spell.animateDead then return spell.muckAndMire end
+    if id == spell.deathRipple then return spell.magicBolt end
+    if id < spell.quicksand or id > spell.summonAirElemental then return -1 end
     local one = W.game:spell(id)
     if not one then return -1 end
-    if one.damaging and (one.level > 2 or one.area) then return spell.magicArrow end
+    if one.damaging and (one.level > 2 or one.area) then return spell.magicBolt end
     if one.area or id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle then
-        return spell.slow
+        return spell.muckAndMire
     end
     return id
 end
@@ -68,7 +68,7 @@ end
 local function interval(subject: number, id: number): number
     local one = assert(W.game:spell(id))
     local turns = 5 * one.level
-    if id == spell.magicArrow then
+    if id == spell.magicBolt then
         turns = if subject == id then 9 else 14
     elseif one.damaging then
         turns += 3
@@ -105,7 +105,7 @@ local function open(e: E.BattleStarted, _: E.BattleStartedResult)
             delta[1 - side] -= bonus.amount
         elseif bonus and bonus.kind == "flight" then
             for _, stack in ipairs(battle:stacks(side)) do
-                if stack.alive and stack.pace > 0 and stack.tier <= 2 then stack:mark(C.trait.flying, true) end
+                if stack.alive and stack.pace > 0 and stack.tier <= 2 then stack:mark(C.trait.flyingArmy, true) end
             end
         elseif bonus and bonus.kind == "opening" and battle.magic then
             cast(battle, side, bonus)

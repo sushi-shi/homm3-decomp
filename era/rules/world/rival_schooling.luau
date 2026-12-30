@@ -13,20 +13,20 @@ local secondary, magic = 0, 3
 -- Consider weak skills in this order. A replacement keeps the old
 -- mastery and cannot itself be traded away in this lesson.
 local weak = {
-    skill.scouting, skill.eagleEye, skill.estates, skill.scholar, skill.navigation,
-    skill.ballistics, skill.artillery, skill.firstAid, skill.learning, skill.fireMagic,
-    skill.waterMagic, skill.sorcery, skill.luck, skill.tactics, skill.resistance,
+    skill.scouting, skill.eagleEye, skill.estates, skill.magicScholar, skill.navigation,
+    skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid, skill.learning, skill.schoolOfFireMagic,
+    skill.schoolOfWaterMagic, skill.sorcery, skill.luck, skill.battleTactics, skill.magicResistance,
     skill.archery, skill.leadership, skill.diplomacy, skill.necromancy, skill.mysticism,
 }
 local strong = {
-    skill.offence, skill.earthMagic, skill.armorer, skill.archery, skill.wisdom,
-    skill.airMagic, skill.waterMagic, skill.pathfinding, skill.logistics, skill.leadership,
-    skill.diplomacy, skill.tactics, skill.resistance, skill.intelligence,
+    skill.offense, skill.schoolOfEarthMagic, skill.defense, skill.archery, skill.wisdom,
+    skill.schoolOfAirMagic, skill.schoolOfWaterMagic, skill.pathfinding, skill.logistics, skill.leadership,
+    skill.diplomacy, skill.battleTactics, skill.magicResistance, skill.intelligence,
 }
-local engines = {skill.ballistics, skill.artillery, skill.firstAid}
+local engines = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
 
 local function machine(id: number): boolean
-    return id == skill.ballistics or id == skill.artillery or id == skill.firstAid
+    return id == skill.siegeBallistics or id == skill.battlefieldBallistics or id == skill.firstAid
 end
 
 -- The heroes of living computer players, once the game has begun.
@@ -54,10 +54,10 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
         if ability == secondary and (id == subject or (joined and machine(id) and machine(subject))) then return true end
         if id == skill.leadership then return town ~= 4
         elseif id == skill.diplomacy then return rank == 1 and (ranks[skill.leadership + 1] > 0 or town == 3)
-        elseif id == skill.tactics then return combat
-        elseif id == skill.resistance then return town == 1
+        elseif id == skill.battleTactics then return combat
+        elseif id == skill.magicResistance then return town == 1
         elseif id == skill.archery then return archer
-        elseif id == skill.waterMagic then return tidal
+        elseif id == skill.schoolOfWaterMagic then return tidal
         elseif id == skill.necromancy then return town == 4 end
         return false
     end
@@ -66,11 +66,11 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
         local kind = W.game:skill(id)
         if ranks[id + 1] > 0 or not kind or kind.banned then return false end
         if id == skill.archery then return archer
-        elseif id == skill.resistance then return town == 1
-        elseif id == skill.tactics then return combat
+        elseif id == skill.magicResistance then return town == 1
+        elseif id == skill.battleTactics then return combat
         elseif id == skill.diplomacy then return ranks[skill.leadership + 1] > 0 and rank == 1
-        elseif id == skill.airMagic then return bit32.btest(schools, 1)
-        elseif id == skill.waterMagic then return tidal or bit32.btest(schools, 4)
+        elseif id == skill.schoolOfAirMagic then return bit32.btest(schools, 1)
+        elseif id == skill.schoolOfWaterMagic then return tidal or bit32.btest(schools, 4)
         elseif id == skill.leadership then return town ~= 4 end
         return true
     end
@@ -96,10 +96,10 @@ local function travel(e: E.LevelGained, _: E.LevelGainedResult)
     if not rival(hero, e.setup) or Tyranny.leads(assert(hero.owner).color) then return end
     local first = G.measure("limit", 0, {rank = 1, low = 1})
     if e.level < first then return end
-    if not hero:knows(C.spell.townPortal) and Aid.allowed(C.spell.townPortal) then hero:teach(C.spell.townPortal) end
-    if e.level >= G.measure("limit", 0, {rank = 2, low = first}) and not hero:knows(C.spell.fly)
-        and Aid.allowed(C.spell.fly) then
-        hero:teach(C.spell.fly)
+    if not hero:knows(C.spell.portal) and Aid.allowed(C.spell.portal) then hero:teach(C.spell.portal) end
+    if e.level >= G.measure("limit", 0, {rank = 2, low = first}) and not hero:knows(C.spell.flight)
+        and Aid.allowed(C.spell.flight) then
+        hero:teach(C.spell.flight)
     end
 end
 

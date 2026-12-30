@@ -83,7 +83,7 @@ end
 -- Veterans curse instead of casting area spells. Cyclopes lose the penalty
 -- of shooters in close combat.
 local function curses(id: number, lines: Lines)
-    local cyclops = id == unit.cyclops or id == unit.cyclopsKing
+    local cyclops = id == unit.cyclops or id == unit.cyclopsLord
     local sorrow = id == unit.lich or id == unit.powerLich or id == unit.nightmare
     local after = id == unit.hellSteed
     if not cyclops and not sorrow and not after and id ~= unit.magog then return end

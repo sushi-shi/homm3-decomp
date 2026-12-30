@@ -36,7 +36,7 @@ local function destinations(troop: W.Troop): Group?
         return if one then one.fightValue else 0
     end
     if not kind or kind.tier < 1 or kind.tier > 8
-        or (id >= unit.catapult and id <= unit.arrowTowers)
+        or (id >= unit.catapult and id <= unit.arrowTower)
         or (id >= unit.ghost and id <= unit.emissaryOfLore)
         or (id >= unit.paladinA and id <= unit.astralSpiritD)
         or (expanded and kind.fightValue > strength(unit.darknessDragon)) then

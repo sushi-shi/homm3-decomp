@@ -273,8 +273,8 @@ local function workshop(e: E.Clicked, r: E.ClickedResult)
     -- a guild waits until no dwelling and no Grail stands in the town.
     local asked = ruins
     if guild then
-        asked = asked and not town:built(C.building.grail)
-        for id = C.building.dwelling1, C.building.dwelling7 do asked = asked and not town:built(id) end
+        asked = asked and not town:built(C.building.holyGrail)
+        for id = C.building.dwelling0, C.building.dwelling6 do asked = asked and not town:built(id) end
     end
     r.handled = not asked
 end

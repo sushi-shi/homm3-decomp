@@ -103,7 +103,7 @@ local function ambush(hero: W.Hero, town: W.Town, _: number): (string, {number},
     if not target or amount <= 0 then return words.garrisonFailed(), {}, false end
     local unit = target.creature
     target.count -= amount
-    return words.garrisonKilled({count = amount}), {C.picture.creature, unit}, true
+    return words.garrisonKilled({count = amount}), {C.picture.monster, unit}, true
 end
 
 local function raid(hero: W.Hero, town: W.Town, level: number): (string, {number}, boolean)
@@ -135,7 +135,7 @@ local function sabotage(_: W.Hero, town: W.Town, risk: number): (string, {number
     if #targets == 0 then return words.sabotageFailed(), {}, false end
     local target = targets[G.roll(1, #targets)]
     town:demolish(target)
-    return words.sabotaged({town = town.name}), {C.picture.castleBuilding + town.faction, target}, true
+    return words.sabotaged({town = town.name}), {C.picture.buildingTt0 + town.faction, target}, true
 end
 
 -- ----------------------------------------------------------- what he tells
@@ -189,7 +189,7 @@ local function report(town: W.Town, funds: boolean)
     if funds then treasury(town) else ui:message(words.treasuryFailed()) end
     for id = 0, 43 do
         if town:built(id) and id ~= 20 and (id < 27 or id > 29) then
-            ui:message(words.completed({town = town.name}), {C.picture.castleBuilding + town.faction, id})
+            ui:message(words.completed({town = town.name}), {C.picture.buildingTt0 + town.faction, id})
         end
     end
     guild(town)

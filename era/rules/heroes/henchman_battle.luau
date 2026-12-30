@@ -41,7 +41,7 @@ end
 local function tactics(battle: W.Battle, side: number, hero: W.Hero): number
     if not G.enabled("forced_march") then return 0 end
     local enemy = battle:hero(1 - side)
-    return hero:skill(C.skill.tactics) - (if enemy then enemy:skill(C.skill.tactics) else 0)
+    return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else 0)
 end
 
 local function outfit(stack: W.Stack, h: Henchman, n: Growth.Numbers)
@@ -72,7 +72,7 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
         local kind = if h.status == "active" then game:creature(h.unit) else nil
         local n = if kind then Growth.measure(hero, h, tactics(battle, side, hero)) else nil
         if not kind or not n then continue end
-        local stack = battle:summon(side, h.unit, 1, place(battle, side, kind:is(C.trait.wide)))
+        local stack = battle:summon(side, h.unit, 1, place(battle, side, kind:is(C.trait.doubleWide)))
         if not stack then continue end
         Henchmen.post:set(side, stack.id)
         before:set(hero, hero.experience)
@@ -114,7 +114,7 @@ local function examine(e: E.Clicked, r: E.ClickedResult)
     local hero, h = serving(e.slot)
     if not hero or not h or h.unit < 0 then return end
     r.handled = true
-    ui:message(Growth.sheet(hero, h, false), {C.picture.creature, h.unit})
+    ui:message(Growth.sheet(hero, h, false), {C.picture.monster, h.unit})
 end
 
 -- ------------------------------------------------------- after a battle

@@ -471,12 +471,10 @@ void importCatalog(lua_State* L, const Catalog& catalog)
 {
     lua_createtable(L, 0, int(catalog.size()));
     for (const auto& [kind, names] : catalog) {
-        if (kind == "Pool")
-            continue;
         lua_createtable(L, 0, int(names.size()));
-        for (size_t i = 0; i < names.size(); ++i) {
-            lua_pushinteger(L, int(i));
-            lua_setfield(L, -2, names[i].c_str());
+        for (const auto& [word, number] : names) {
+            lua_pushinteger(L, number);
+            lua_setfield(L, -2, word.c_str());
         }
         lua_setreadonly(L, -1, true);
         Text label = kind;

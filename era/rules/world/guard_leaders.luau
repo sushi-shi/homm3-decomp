@@ -33,7 +33,7 @@ local function leader(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = pool[G.roll(1, #pool)]
     local growth = math.min(20, (game.day - 1) // 14)
     if game:lead(hero, 1 + 2 * growth, growth, {
-        spell.magicArrow, spell.shield, spell.bloodlust, spell.haste, spell.lightningBolt,
+        spell.magicBolt, spell.shield, spell.bloodLust, spell.tailWind, spell.lightningBolt,
     }) then class:set(hero.profession + 1) end
 end
 
@@ -47,7 +47,7 @@ local function approach(e: E.HeroFights, _: E.HeroFightsResult)
     local commander = if class:get() > 0 then U.paladinD + (class:get() - 1) // 2 else G.roll(U.paladinD, U.astralSpiritD)
     if not game:creature(commander) then return end
     visitor:set(commander)
-    W.ui:message(T.guard_champions.arrival(), {C.picture.creature, commander})
+    W.ui:message(T.guard_champions.arrival(), {C.picture.monster, commander})
 end
 
 -- A battle that is fought again meets the same visitor.

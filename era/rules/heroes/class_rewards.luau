@@ -66,7 +66,7 @@ local function attract(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
     local offer = if units > 0 then text.hireWithSupplies({
             count = number, troops = kind.plural, gold = price, amount = units, resource = materials[material + 1],
         }) else text.hireForGold({count = number, troops = kind.plural, gold = price})
-    if owner.human and not owner:ask(offer, {picture.creature, kind.id}) then return end
+    if owner.human and not owner:ask(offer, {picture.monster, kind.id}) then return end
     if price > owner:resource(gold) or units > owner:resource(material) then
         if not owner.present then return end
         owner:message(text.recruitsGift(), {gold, 1500})
@@ -126,7 +126,7 @@ local function rescue(e: E.HeroFought, h: Records.Adventurer, plan: Records.Engi
             local saved = math.min(lost, pool // kind.health)
             troop.count += saved
             local args = {hero = hero.name, count = saved, troops = kind.plural}
-            tell(hero, if i <= tent then text.firstAidRescue(args) else text.druidRescue(args), {picture.creature, kind.id})
+            tell(hero, if i <= tent then text.firstAidRescue(args) else text.druidRescue(args), {picture.monster, kind.id})
             break
         end
     end
@@ -221,7 +221,7 @@ local function spoils(e: E.HeroFought)
         if A.count(A.sets.Battle, h.worn) == 5 and A.chance(30) then
             local stat = G.roll(0, 3)
             if hero:primaryRoom(stat) > 0 then
-                tell(hero, text.battleSet(), {picture.attack + stat, 1})
+                tell(hero, text.battleSet(), {picture.primarySkillAttack + stat, 1})
                 hero:improve(stat, 1)
             end
         end
@@ -285,7 +285,7 @@ local function goblinRecruits(hero: W.Hero, grade: number): (number, number)
             end
         end
     end
-    if hero.id == C.hero.fiona and A.chance(67) then id = G.roll(46, 47) end
+    if hero.id == C.hero.fion and A.chance(67) then id = G.roll(46, 47) end
     if hero.id == C.hero.gundula and A.chance(67) then id = G.roll(84, 97) end
     if id < 0 or id >= 197 then return -1, 0 end
 
@@ -370,7 +370,7 @@ local function goblinFind(hero: W.Hero, grade: number, owner: W.Player)
     else
         local stat = G.roll(0, 3)
         if hero:primaryRoom(stat) <= 0 then return end
-        show({picture.attack + stat, 1})
+        show({picture.primarySkillAttack + stat, 1})
         hero:improve(stat, 1)
     end
 end

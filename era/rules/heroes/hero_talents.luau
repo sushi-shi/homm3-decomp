@@ -38,7 +38,7 @@ local function growth(e: E.TroopStats, r: E.TroopStatsResult)
     r.replaced = true
     r.attack += attack
     r.defense += points - attack
-    if not creature:is(C.trait.machine) then r.speed += 1 end
+    if not creature:is(C.trait.siegeWeapon) then r.speed += 1 end
 end
 
 local function troops(_: E.Configuring, _r: E.ConfiguringResult)

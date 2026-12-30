@@ -92,7 +92,7 @@ local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
         local creature = if id < 0 then nil else game:creature(id)
         if not creature then return end
         -- A wide defender's front hex is immediately left of its own.
-        local offset = if creature:is(C.trait.wide) then -1 else 0
+        local offset = if creature:is(C.trait.doubleWide) then -1 else 0
         local spaces: {number} = {}
         for hex = start, start + 7 do
             if battle:free(hex) and battle:free(hex + offset) then table.insert(spaces, hex) end

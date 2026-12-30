@@ -13,7 +13,7 @@ local game, ui, O, U = W.game, W.ui, C.object, C.creature
 local firstHome, homes = 80, 9
 -- The town offers the creature beside the best one of each faction.
 local neighbors = {
-    U.archangel, U.goldDragon, U.titan, U.archDevil, U.ghostDragon, U.blackDragon, U.ancientBehemoth, U.chaosHydra,
+    U.archangel, U.goldDragon, U.greaterTitan, U.archDevil, U.ghostDragon, U.blackDragon, U.ancientBehemoth, U.chaosHydra,
     U.phoenix,
 }
 
@@ -96,7 +96,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 local function tell(text: string, home: number)
-    ui:message(text, {C.picture.creature, U.supremeArchangel + home})
+    ui:message(text, {C.picture.monster, U.supremeArchangel + home})
 end
 
 local function visit(e: E.Visiting, r: E.VisitingResult)

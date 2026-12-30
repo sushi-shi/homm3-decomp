@@ -37,7 +37,7 @@ local since = State.hero("adventure_cave.since")
 local pools = State.hero("adventure_cave.pools")
 local altars = State.hero("adventure_cave.altars")
 -- A pool blesses the troops with the spell of the same place in this list.
-local spells = table.freeze({C.spell.bless, C.spell.haste, C.spell.shield, C.spell.bloodlust})
+local spells = table.freeze({C.spell.bless, C.spell.tailWind, C.spell.shield, C.spell.bloodLust})
 
 local function monday(): number
     return W.game.day - (W.game.day - 1) % 7
@@ -69,7 +69,7 @@ end
 
 -- An artifact that rogues trade in.
 local function tradable(id: number): boolean
-    return id >= C.item.centaurAxe and id ~= C.item.artifactLock and id ~= C.item.highlightedSlot
+    return id >= C.item.centaursAxe and id ~= C.item.artifactLock and id ~= C.item.highlightedSlot
 end
 
 local function permitted(id: number): boolean
@@ -83,8 +83,8 @@ local buyers: {[number]: {item: number, price: number}} = {
     [C.object.shrine1] = {item = 1, price = 1000}, [C.object.shrine2] = {item = 1, price = 2000},
     [C.object.shrine3] = {item = 1, price = 3000}, [C.object.windmill] = {item = 3, price = 2000},
     [C.object.witchHut] = {item = 2, price = 5000}, [C.object.town] = {item = 4, price = 1000},
-    [C.object.tavern] = {item = 5, price = 2000}, [C.object.marlettoTower] = {item = 6, price = 2000},
-    [C.object.mercenaryCamp] = {item = 7, price = 2000}, [C.object.schoolOfMagic] = {item = 8, price = 4000},
+    [C.object.tavern] = {item = 5, price = 2000}, [C.object.defenseTower] = {item = 6, price = 2000},
+    [C.object.mercCamp] = {item = 7, price = 2000}, [C.object.magicSchool] = {item = 8, price = 4000},
 }
 
 local function sell(e: E.Visiting, _: E.VisitingResult)

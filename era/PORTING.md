@@ -75,7 +75,9 @@ Add a hook or a member only when no existing one can express the need.
   call that is wrong (an id out of range). It never trusts an earlier
   read. A command that would look a hero up in the game's list belongs into
   `resident` of world.py, because a guest of a battle is not in it.
-- **Ids come from the catalog.** `C.resource.gold`, not `6`.
+- **Numbers that name something have names.** `C.resource.gold`, not `6`,
+  and `C.color.none`, not `-1`. A new member of world.py or field of
+  schema.py says which [domain](domains.py) its number belongs to.
 - **A WoG concept is a library.** Commanders, henchmen, stack
   experience, Mithril, careers and officers keep their state in saved
   fields and export functions from a Luau module. Other rules require

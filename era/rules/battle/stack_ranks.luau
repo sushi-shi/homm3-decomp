@@ -85,7 +85,7 @@ local kinds: {[string]: number} = {H = hp, A = attack, D = defense, m = low, M =
 -- part and doubles the line of the same number.
 local function bonuses(f: Fighter, stack: W.Stack, base: {number}): {number}
     local out = table.create(9, 0)
-    if stack.slot == 0 and (stack.creature == unit.arrowTowers or officer(stack.creature)) then return out end
+    if stack.slot == 0 and (stack.creature == unit.arrowTower or officer(stack.creature)) then return out end
     local flat = table.create(9, 0)
     if f.order == 1 then flat[hp] = 2
     elseif f.order == 2 then flat[attack] = 2
@@ -117,9 +117,9 @@ end
 
 -- Letters of the kind f and the trait that each of them grants.
 local letters: {[string]: number} = {
-    F = trait.flying, S = trait.shooter, B = trait.breath, L = trait.living, ["1"] = trait.king1, ["2"] = trait.king2,
-    ["3"] = trait.king3, P = trait.mindImmune, E = trait.noMeleePenalty, I = trait.fireImmune, D = trait.twoAttacks,
-    R = trait.freeAttack, M = trait.noMorale, U = trait.undead, A = trait.manyHeads, G = trait.dragon,
+    F = trait.flyingArmy, S = trait.shootingArmy, B = trait.hasExtendedAttack, L = trait.alive, ["1"] = trait.king1, ["2"] = trait.king2,
+    ["3"] = trait.king3, P = trait.immuneToMindSpells, E = trait.noMeleePenalty, I = trait.immuneToFireSpells, D = trait.twoAttacks,
+    R = trait.freeAttack, M = trait.noMorale, U = trait.undead, A = trait.multiHeaded, G = trait.dragon,
 }
 
 -- One in a line gives an ability, two leaves it and anything else takes it

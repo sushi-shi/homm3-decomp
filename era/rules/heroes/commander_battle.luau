@@ -35,12 +35,12 @@ local mana = State.side("commander.mana")
 -- Give a stack the powers of a Commander. Its numbers come before.
 local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     stack:mark(trait.unique, true)
-    stack:mark(trait.shooter, n.ranged)
+    stack:mark(trait.shootingArmy, n.ranged)
     stack:mark(trait.noMeleePenalty, n.ranged)
-    stack:mark(trait.flying, n.flight)
+    stack:mark(trait.flyingArmy, n.flight)
     stack:mark(trait.freeAttack, n.freeAttack)
-    stack:mark(trait.manyHeads, n.adjacent)
-    stack:mark(trait.breath, n.breath)
+    stack:mark(trait.multiHeaded, n.adjacent)
+    stack:mark(trait.hasExtendedAttack, n.breath)
     stack:mark(trait.dragon, n.breath)
     stack:mark(trait.twoAttacks, n.twice)
     stack:mark(trait.charge, n.charge and not n.ranged)
@@ -65,7 +65,7 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     absorb:set(stack, n.absorb)
     counters:set(stack, n.counters)
     second:set(stack, n.additional + 1)
-    local kept = if n.ward == "mirror" then spell.magicMirror elseif n.ward == "fireShield" then spell.fireShield else 0
+    local kept = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else 0
     ward:set(stack, kept)
     if kept > 0 then stack:affect(kept, 1000, 3) end
 end
@@ -200,7 +200,7 @@ local function turn(e: E.StackTurn, _: E.StackTurnResult)
     if kind == class.guardian then
         stack.spell = spell.prayer
     elseif kind == class.spirit then
-        stack.spell = G.roll(spell.summonFire, spell.summonAir)
+        stack.spell = G.roll(spell.summonFireElemental, spell.summonAirElemental)
     end
 end
 
@@ -250,7 +250,7 @@ local function strike(e: E.Attacked, r: E.AttackedResult)
         frozen = target:affect(spell.paralyze, 3, 0)
         if frozen then r.silence = true end
     end
-    if not stare:on(source) or not target:is(trait.living) then return end
+    if not stare:on(source) or not target:is(trait.alive) then return end
     local kills = stare:get(source) // math.max(1, target.tier)
     if not poison:on(source) then
         kills = math.min(kills, target.count)

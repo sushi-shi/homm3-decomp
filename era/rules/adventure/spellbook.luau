@@ -5,7 +5,7 @@ local G = require("../api/game")
 local W = require("../api/world")
 local words = require("../api/text").spellbook
 
-local book, titansBolt = C.item.spellBook, 57
+local book, titansBolt = C.item.spellbook, 57
 
 -- A book from the map holds spells of its own. Luck and Wisdom decide how
 -- high their levels go.
@@ -19,7 +19,7 @@ local function open(e: E.Taking, r: E.TakingResult)
     local lines = {words.found()}
     for level = highest, 1, -1 do
         local spells: {number} = {}
-        for id = 0, C.spell.summonAir do
+        for id = 0, C.spell.summonAirElemental do
             local one = W.game:spell(id)
             if one and one.sold and one.level == level and id ~= titansBolt and not hero:knows(id) then
                 table.insert(spells, id)

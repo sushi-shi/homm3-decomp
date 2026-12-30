@@ -50,7 +50,7 @@ local crop = State.hero("estate_income.crop")
 local drawn = State.hero("estate_income.drawn")
 
 local function specialist(hero: W.Hero): boolean
-    return hero.specialty == C.specialty.skill and hero.specialtySubject == estates
+    return hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == estates
 end
 
 -- No Luck and bad Luck count as one point.

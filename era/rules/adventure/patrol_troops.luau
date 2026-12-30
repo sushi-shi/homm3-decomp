@@ -15,9 +15,9 @@ end
 
 -- 1 for whoever walks and strikes, 2 for shooters, 3 for flyers, 4 for the living.
 local function eligible(creature: W.Creature, kind: number): boolean
-    if kind == 1 then return not creature.ranged and not creature:is(C.trait.flying) end
+    if kind == 1 then return not creature.ranged and not creature:is(C.trait.flyingArmy) end
     if kind == 2 then return creature.ranged end
-    if kind == 3 then return creature:is(C.trait.flying) end
+    if kind == 3 then return creature:is(C.trait.flyingArmy) end
     if kind == 4 then return creature.living end
     return true
 end

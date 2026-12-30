@@ -12,16 +12,16 @@ local Records = require("./class_records")
 
 local sites = C.object
 
-local reviewSites = {sites.pandorasBox, sites.event, sites.scholar, sites.seerHut, sites.university, sites.witchHut}
+local reviewSites = {sites.blackBox, sites.event, sites.scholar, sites.seer, sites.university, sites.witchHut}
 local lessonOdds = {25, 28, 33, 35, 40}
 local lessons: {[number]: {number}} = {
     [sites.arena] = {0, 1},
-    [sites.schoolOfWar] = {0, 1},
-    [sites.schoolOfMagic] = {2, 3},
-    [sites.marlettoTower] = {1, 1},
+    [sites.warSchool] = {0, 1},
+    [sites.magicSchool] = {2, 3},
+    [sites.defenseTower] = {1, 1},
     [sites.gardenOfRevelation] = {3, 3},
-    [sites.mercenaryCamp] = {0, 0},
-    [sites.schoolOfPower] = {2, 2},
+    [sites.mercCamp] = {0, 0},
+    [sites.powerSchool] = {2, 2},
     [sites.library] = {0, 3},
 }
 
@@ -51,7 +51,7 @@ local function visited(e: E.Visited, _: E.VisitedResult)
     if hero:primaryRoom(stat) < 1 then return end
     hero:improve(stat, 1)
     if e.human then
-        W.ui:message(T.advanced_classes.adventure.extraLesson({hero = hero.name}), {C.picture.attack + stat, 1})
+        W.ui:message(T.advanced_classes.adventure.extraLesson({hero = hero.name}), {C.picture.primarySkillAttack + stat, 1})
     end
 end
 

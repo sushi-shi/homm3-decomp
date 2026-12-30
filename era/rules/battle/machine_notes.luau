@@ -107,7 +107,7 @@ local function count(e: E.Clicked, r: E.ClickedResult)
     local unit = M.creatures[machine]
     local number = hero:machines(unit)
     ui:popup(T.machine_stock.inventory({count = number, hero = hero.name, machine = name(machine, number)}),
-        {C.picture.creature, unit + 65536 * math.min(number, 32767)})
+        {C.picture.monster, unit + 65536 * math.min(number, 32767)})
 end
 
 -- The button of the quest log on the map lists them all.

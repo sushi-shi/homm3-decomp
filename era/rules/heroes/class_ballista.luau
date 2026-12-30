@@ -50,7 +50,7 @@ local function volley(b: Reaction.Blow, own: Field.Team, levels: {number})
     rank = levels[14]
     if A.chance(M.gradeValue(rank, 15, 20, 50)) and a.alive and d.alive then
         local offset = G.roll(0, 6) // 2
-        a:blast(spell.magicArrow + offset, d.hex,
+        a:blast(spell.magicBolt + offset, d.hex,
             A.amount(math.max(1, own.power // M.gradeValue(rank, 4, 2, 1)) * boltPower[offset + 1]), false)
     end
 end
@@ -85,7 +85,7 @@ local function shoot(b: Reaction.Blow)
 
     local fire = if levels then levels[17] else 0
     if shot and (b.kind == "shot" or b.kind == "fireball") and b.own and fire > 0 and b.own.leader.worn[C.item.ammoCart]
-        and not A.fireproof(d.creature) and not (d:effect(spell.protectFire) > 0 and d:effectRank(spell.protectFire) == 3) then
+        and not A.fireproof(d.creature) and not (d:effect(spell.protectionFromFire) > 0 and d:effectRank(spell.protectionFromFire) == 3) then
         local rate = M.gradeValue(fire, 10, 15, 30) + (if b.own.leader.worn[C.item.orbOfTempestuousFire] then 5 else 0)
         local burn = A.percent(b.amount, rate)
         if burn > 0 then Reaction.ignite(battle, d, burn) end
@@ -95,7 +95,7 @@ local function shoot(b: Reaction.Blow)
     if trap > 0 and (d.creature == C.creature.ammoCart or (trap == 3 and Field.machine(d.creature))) and Field.played(battle)
         and (b.kind == "melee" or b.kind == "around") and d.alive and b.amount >= d.life then
         local base = a.count * a.health // 4 + M.gradeValue(trap, 2000, 2500, 3500)
-        local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.resistance))
+        local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.magicResistance))
         ui:log(T.advanced_classes.battle.boobyTrap({target = d.name}))
         ui:sound("ExplosionMine.wav")
         a:show(C.effect.fireblast)

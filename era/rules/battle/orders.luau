@@ -43,7 +43,7 @@ end
 local function prey(battle: W.Battle, stack: W.Stack, beside: boolean): W.Stack?
     local target: W.Stack?, worth, apart = nil, -1, 0
     for _, enemy in ipairs(battle:stacks(1 - stack.side)) do
-        if not enemy.alive or enemy.control == stack.side or enemy:is(trait.machine)
+        if not enemy.alive or enemy.control == stack.side or enemy:is(trait.siegeWeapon)
             or (beside and H.gap(stack, enemy) ~= 1) then continue end
         local kind, distance = W.game:creature(enemy.creature), H.distance(stack.hex, enemy.hex)
         local value = math.max(1, if kind then kind.fightValue else 0) * enemy.count
@@ -93,7 +93,7 @@ end
 -- their target.
 local function rage(e: E.Ordered, _: E.OrderedResult)
     local demons, target = e.stack, e.target
-    if e.order ~= "melee" or not demons or demons.creature ~= unit.hornedDemon or not demons.alive
+    if e.order ~= "melee" or not demons or demons.creature ~= unit.dualHornedDemon or not demons.alive
         or not target or H.gap(demons, target) ~= 1 or demons.defense <= 0 then return end
     demons.attack += 3
     demons.defense -= 1

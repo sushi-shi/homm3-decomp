@@ -31,7 +31,7 @@ end
 local function lessonInfo(hero: W.Hero, id: number): string
     local key = Book.trainingTrack(id)
     local level = lesson(hero, id)
-    if key >= spell.magicArrow and key <= spell.armageddon then return practice.damage({bonus = level}) end
+    if key >= spell.magicBolt and key <= spell.firestorm then return practice.damage({bonus = level}) end
     if Book.target(key, 0) == 0 then return "" end
     local goal = Book.target(key, level)
     if goal == 0 then return practice.maxRank({level = level}) end
@@ -92,7 +92,7 @@ end
 
 -- What the book says about a spell, or nothing to leave it to the game.
 local function explain(hero: W.Hero, id: number): string?
-    if G.enabled("remagic") or id < spell.quicksand or id > spell.summonAir then return nil end
+    if G.enabled("remagic") or id < spell.quicksand or id > spell.summonAirElemental then return nil end
     local h = Facts.leader(hero)
     local side, officer = placeOf(hero)
     local grade = gradeOf(hero, h, id)
@@ -109,7 +109,7 @@ local function explain(hero: W.Hero, id: number): string?
         local entry = Book.spells[id]
         local plain = h.primary[2] * entry.power + entry.effect[rank + 1]
         line = words.baseDamage({damage = plain + Casting.training(hero, h, side, id, rank)}) .. masteryHint(id, grade)
-    elseif id >= spell.summonFire then
+    elseif id >= spell.summonFireElemental then
         local health = {health = Power.spiritHealth(h, id, strength(), upgrade)}
         -- Original bug: a Grandmaster calls upgraded spirits only in a battle, and
         -- the book promises them on the map as well.
@@ -173,7 +173,7 @@ local function study(hero: W.Hero): boolean
     for i, page in ipairs(pages) do
         labels[i] = page.label()
         texts[i] = page.heading()
-        for id = spell.quicksand, spell.summonAir do
+        for id = spell.quicksand, spell.summonAirElemental do
             if id ~= Book.trainingTrack(id) or Magic.school(id) ~= page.mask then continue end
             local info = lessonInfo(hero, id)
             if info == "" then continue end

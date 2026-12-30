@@ -23,7 +23,7 @@ local pools: {[number]: {number}} = {
         I.axeOfSmashing, I.mithrilMail, I.swordOfSharpness, I.helmOfImmortality, I.pendantOfSorcery,
         I.bootsOfHaste, I.bowOfSeeking, I.dragonEyeRing, I.hardenedShield,
     },
-    [relics] = {I.magicWand, I.goldTowerArrow, I.monstersPower, I.dragonheart, I.gateKey},
+    [relics] = {I.diplomatsSuit, I.miredInNeutrality, I.ironfistOfTheOgre, I.dragonheart, I.gateKey},
     [majors] = {I.crimsonShieldOfRetribution, I.slavasRingOfPower},
     [minors] = {I.warlordsBanner},
     [sets] = {I.barbarianLordsAxeOfFerocity},
@@ -108,8 +108,8 @@ local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
     for i = #found, 1, -1 do
         local object = found[i]
         local old = game:artifact(object.subtype)
-        if not old or object.goal or object.custom or old.banned or old.id < I.centaurAxe
-            or old.id == I.armageddonsBlade or old.id >= I.magicWand then continue end
+        if not old or object.goal or object.custom or old.banned or old.id < I.centaursAxe
+            or old.id == I.armageddonsBlade or old.id >= I.diplomatsSuit then continue end
         -- A replacement that finds no room leaves the spacing as it was.
         local trial = table.clone(counters)
         local id, minor = choose(old, trial, stock, officer)
@@ -124,7 +124,7 @@ end
 
 -- One more Warlord's Banner for half of the banks when troops are trained,
 -- and one for every Dragon Utopia.
-local vaults = {O.creatureBank, O.derelictShip, O.dragonUtopia, O.crypt, O.shipwreck}
+local vaults = {O.creatureBank, O.derelictShip, O.dragonCity, O.sepulcher, O.shipwreck}
 local function banners(_: E.MapPrepared, _: E.MapPreparedResult)
     local banner = game:artifact(I.warlordsBanner)
     if not G.enabled("army_experience") or G.enabled("no_banners")
@@ -133,7 +133,7 @@ local function banners(_: E.MapPrepared, _: E.MapPreparedResult)
         for _, vault in ipairs(game:objects(kind)) do
             if vault.kind ~= kind or vault.emptied then continue end
             local count = if Draw.succeeds("wild_relics") then 1 else 0
-            if kind == O.dragonUtopia then count += 1 end
+            if kind == O.dragonCity then count += 1 end
             for _ = 1, count do vault:addArtifact(I.warlordsBanner) end
         end
     end

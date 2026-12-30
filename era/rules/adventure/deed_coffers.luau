@@ -36,7 +36,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     local shelf: {{number}} = {{}, {}, {}, {}, {}}
     for id = 0, 69 do
         local spell = W.game:spell(id)
-        if spell and spell.sold and id ~= C.spell.titanBolt and shelf[spell.level] then
+        if spell and spell.sold and id ~= C.spell.titansLightningBolt and shelf[spell.level] then
             table.insert(shelf[spell.level], id)
         end
     end
@@ -97,7 +97,7 @@ local function study(hero: W.Hero, human: boolean, number: number): boolean?
         for i, id in ipairs(pair) do
             local rank, name = hero:skill(id), G.name("skill", id)
             lines[i] = if rank == 1 then words.advanced({skill = name}) else words.expert({skill = name})
-            table.insert(pictures, picture.skill)
+            table.insert(pictures, picture.secondarySkill)
             table.insert(pictures, 3 * id + 3 + rank)
         end
         choice = W.ui:choose(words.chooseTome({first = lines[1], second = lines[2]}), pictures, true)

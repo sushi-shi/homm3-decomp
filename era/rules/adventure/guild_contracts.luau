@@ -22,7 +22,7 @@ local quarry = State.band("freelancers.quarry")
 local lord = State.band("freelancers.lord")
 
 local function available(id: number): boolean
-    if id >= unit.catapult and id <= unit.arrowTowers then return false end
+    if id >= unit.catapult and id <= unit.arrowTower then return false end
     if id >= unit.emissaryOfWar and id <= unit.emissaryOfLore then return false end
     if id >= unit.paladinA and id <= unit.astralSpiritD then return false end
     return id ~= unit.notUsed1 and id ~= unit.notUsed2 and id ~= unit.notUsed3 and id ~= unit.notUsed4
@@ -187,7 +187,7 @@ local function hire(player: W.Player, square: W.Square)
         return
     end
     local troops = company.count * 65536 + company.creature
-    if not ui:ask(words.confirm(), {gold, company.cost, C.picture.creature, troops}) then return end
+    if not ui:ask(words.confirm(), {gold, company.cost, C.picture.monster, troops}) then return end
 
     while true do
         local hunt = ui:pick(words.target(), {words.hero(), words.kingdom(), words.leave()})
@@ -208,7 +208,7 @@ local function hire(player: W.Player, square: W.Square)
         local hero, kingdom = prey.hero, prey.player
         local note = if hero then words.huntHero({hero = hero.name})
             elseif kingdom then words.huntKingdom({kingdom = kingdom.colorName}) else ""
-        ui:message(note, {gold, -company.cost - 100000, C.picture.creature, troops})
+        ui:message(note, {gold, -company.cost - 100000, C.picture.monster, troops})
         return
     end
 end

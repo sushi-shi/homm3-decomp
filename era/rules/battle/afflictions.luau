@@ -12,8 +12,8 @@ local poison: Affliction = {spell = spell.poison, rounds = 4, living = true, min
 local madness: Affliction = {spell = spell.berserk, rounds = 2, living = false, mind = true}
 
 local function open(stack: W.Stack, one: Affliction): boolean
-    return stack.alive and not stack:is(trait.machine) and not (one.living and not stack:is(trait.living))
-        and not (one.mind and stack:is(trait.mindImmune)) and stack:accepts(one.spell, 1 - stack.control)
+    return stack.alive and not stack:is(trait.siegeWeapon) and not (one.living and not stack:is(trait.alive))
+        and not (one.mind and stack:is(trait.immuneToMindSpells)) and stack:accepts(one.spell, 1 - stack.control)
 end
 
 local function lay(stack: W.Stack, one: Affliction)
@@ -22,7 +22,7 @@ end
 
 -- A stunned stack loses the rest of its round: its turn and its answers.
 local function conscious(stack: W.Stack): boolean
-    return stack.alive and not stack:is(trait.machine) and (not stack:is(trait.done) or stack.replies > 0)
+    return stack.alive and not stack:is(trait.siegeWeapon) and (not stack:is(trait.done) or stack.replies > 0)
 end
 
 local function stun(stack: W.Stack)

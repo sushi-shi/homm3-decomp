@@ -90,7 +90,7 @@ local function offer(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = e.hero
     local h, owner = Henchmen.of(hero), hero.owner
     if not h or h.status ~= "new" or not owner or not owner.human or #eligible(hero, h) == 0 then return end
-    if not ui:ask(T.henchmen.offerRecruit(), {C.picture.flag, owner.color}) then
+    if not ui:ask(T.henchmen.offerRecruit(), {C.picture.color, owner.color}) then
         refuse(hero, h)
     elseif enlist(hero, h) then
         ui:refresh()
@@ -133,7 +133,7 @@ local function revive(hero: W.Hero, h: Henchman, asking: boolean)
     local owner, numbers, text = hero.owner, Growth.measure(hero, h, 0), T.henchmen
     if h.status ~= "dead" or not owner or not numbers then return end
     local gold = Growth.price(hero, h, numbers.level)
-    if asking and not ui:ask(text.revive({level = numbers.level, gold = gold}), {C.picture.creature, h.unit}) then return end
+    if asking and not ui:ask(text.revive({level = numbers.level, gold = gold}), {C.picture.monster, h.unit}) then return end
     if owner:resource(C.resource.gold) < gold or (gold > 0 and not owner:take(C.resource.gold, gold)) then
         if asking then ui:message(text.needRevivalGold()) end
         return
@@ -231,7 +231,7 @@ local function crest(e: E.Clicked, r: E.ClickedResult)
         end
     elseif h.unit >= 0 then
         local offers = own and #eligible(hero, h) > 0
-        local words, picture = Growth.sheet(hero, h, offers), {C.picture.creature, h.unit}
+        local words, picture = Growth.sheet(hero, h, offers), {C.picture.monster, h.unit}
         if not offers then
             ui:message(words, picture)
         elseif ui:ask(words, picture) then

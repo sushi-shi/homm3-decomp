@@ -165,7 +165,7 @@ local function arrange(battle: W.Battle, field: number)
         for i, home in ipairs(positions[field]) do
             local stack = troops[i]
             if not stack or plan[i] then continue end
-            local step = if not stack:is(C.trait.wide) then 0 elseif i <= 7 then 1 else -1
+            local step = if not stack:is(C.trait.doubleWide) then 0 elseif i <= 7 then 1 else -1
             local place = 0
             if free(home) and free(home + step) then
                 place = home
@@ -210,7 +210,7 @@ local function prey(battle: W.Battle): W.Stack?
     local most, nearest = -1, math.huge
     for _, stack in ipairs(battle:stacks(0)) do
         local kind = W.game:creature(stack.creature)
-        if not kind or not stack.alive or stack.control ~= 0 or stack:is(C.trait.siege)
+        if not kind or not stack.alive or stack.control ~= 0 or stack:is(C.trait.catapult)
             or not stack:accepts(spell.stoneGaze, 1) then continue end
         local worth, distance = math.max(1, kind.fightValue) * stack.count, F.distance(F.homes[1], stack.hex)
         if worth > most or (worth == most and distance < nearest) then
@@ -289,12 +289,12 @@ local function threaten(e: E.RoundStarted, _: E.RoundStartedResult)
         end
         if not mage then return end
         for _, stack in ipairs(party) do
-            if stack.alive and mage.alive then mage:cast(spell.magicArrow, stack.hex, 1, 1) end
+            if stack.alive and mage.alive then mage:cast(spell.magicBolt, stack.hex, 1, 1) end
         end
     elseif field == sanctuary and harder and round == 2 then
         local poisoned = false
         for _, stack in ipairs(party) do
-            if stack:is(C.trait.living) then
+            if stack:is(C.trait.alive) then
                 stack:affect(spell.poison, 4, 3)
                 poisoned = true
             end

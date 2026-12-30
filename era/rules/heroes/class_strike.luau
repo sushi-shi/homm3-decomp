@@ -31,7 +31,7 @@ local kinds: {[string]: Field.Order} = {
 -- Both sides draw their luck before a stack walks up or shoots, also one
 -- without any if the other has some. The game's own roll finds none
 -- afterwards.
-local lame = {C.creature.catapult, C.creature.ammoCart, C.creature.firstAidTent, C.creature.arrowTowers}
+local lame = {C.creature.catapult, C.creature.ammoCart, C.creature.firstAidTent, C.creature.arrowTower}
 local function tryLuck(battle: W.Battle, stack: W.Stack): number
     local own, luck = Field.team(battle, stack.side), stack.rawLuck
     local odds = if own then Magic.fortune(luck, own.leader.career.skills[C.skill.luck], own.leader.specialty == C.skill.luck,
@@ -68,7 +68,7 @@ local function train(battle: W.Battle, stack: W.Stack, own: Field.Team, order: F
     end
     if stack.creature == C.creature.ballista and order == "shoot" then
         -- The game already grants a second shot at Advanced Artillery.
-        local usual = if own.hero:skill(C.skill.artillery) >= 2 then 2 else 1
+        local usual = if own.hero:skill(C.skill.battlefieldBallistics) >= 2 then 2 else 1
         more += math.max(0, kept.shots:get(own.side) - usual)
     end
     return math.min(20, more)
@@ -85,7 +85,7 @@ local function begin(e: E.Aiming, stack: W.Stack, order: Field.Order)
     end
     if not Magic.officer(stack.creature) then return end
     if order == "attack" and target and target.alive and Blows.gift(stack.creature, o, 3)
-        and not target:is(trait.mindImmune) and target:effect(spell.antiMagic) == 0 then
+        and not target:is(trait.immuneToMindSpells) and target:effect(spell.antiMagic) == 0 then
         local limit = A.percent(stack.health + 75 * o.level, o.traits[6])
         Careers.one("charmLimit"):set(own.hero, limit)
         if target.count * target.health < limit then
@@ -183,7 +183,7 @@ end
 
 -- A Fire Mage's blow bursts into a Fireball, or an Inferno at mastery.
 local function burst(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Team)
-    local id = if own.officer.master then spell.inferno else spell.fireball
+    local id = if own.officer.master then spell.fireblast else spell.spontaneousCombustion
     local fire = game:spell(id)
     if not fire or not a.alive or not d.alive then return end
     local upgrade = if A.enabled(A.SpellTrainer) then Careers.mastery(id):get(own.hero) else 0
@@ -199,7 +199,7 @@ end
 
 -- Slayer with Fire mastery can weaken a seventh-tier target after a strike.
 local function crush(battle: W.Battle, target: W.Stack, own: Field.Team)
-    local rank = Field.rank(own, C.skill.fireMagic)
+    local rank = Field.rank(own, C.skill.schoolOfFireMagic)
     if rank < 4 or target.tier < 7 or not target.alive or not A.chance(own.power // 2 + (if rank == 5 then 30 else 20)) then return end
     local attack, defense, speed = weaken(target, G.roll(0, 6), 5, 3, 1)
     if attack + defense + speed == 0 then return end
@@ -229,7 +229,7 @@ local function shootOn(battle: W.Battle, a: W.Stack, d: W.Stack)
     kept.follows:set(a.side, kept.follows:get(a.side) - 1)
     local choices: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(d.side)) do
-        if stack.alive and stack.creature ~= C.creature.arrowTowers and not stack.disabled then table.insert(choices, stack) end
+        if stack.alive and stack.creature ~= C.creature.arrowTower and not stack.disabled then table.insert(choices, stack) end
     end
     local target = if #choices > 0 then choices[G.roll(1, #choices)] else nil
     if target and target ~= a then a:shoot(target) end
@@ -249,7 +249,7 @@ local function after(e: E.Attacked, _: E.AttackedResult)
     if (e.ranged and A.oneOf(a.creature, clouds)) or kept.opening:on(a.side) then return end
     local own = Field.team(battle, a.side)
     local officer = own ~= nil and Magic.officer(a.creature)
-    if own and not e.ranged and (a == battle.active or e.role == "reply") and d.count > 1 and d:is(trait.living) and not d:is(trait.done)
+    if own and not e.ranged and (a == battle.active or e.role == "reply") and d.count > 1 and d:is(trait.alive) and not d:is(trait.done)
         and own.leader.worn[C.item.ogresClubOfHavoc]
         and A.chance(if A.count(A.sets.Basilisk, own.leader.worn) == 4 then 12 else 6) then
         d:mark(trait.done, true)
@@ -360,8 +360,8 @@ local function finish(e: E.Ordered, _: E.OrderedResult)
     local attack = poisons(stack) and G.roll(0, 99) < 50
     local answer = order == "attack" and poisons(target) and kept.answers:on(stack.side) and target.alive
         and not stack:is(trait.freeAttack) and G.roll(0, 99) < 50
-    if attack and target.alive and target:is(trait.living) then stack:cast(spell.poison, target.hex, 1, 3) end
-    if answer and stack.alive and stack:is(trait.living) then target:cast(spell.poison, stack.hex, 1, 3) end
+    if attack and target.alive and target:is(trait.alive) then stack:cast(spell.poison, target.hex, 1, 3) end
+    if answer and stack.alive and stack:is(trait.alive) then target:cast(spell.poison, stack.hex, 1, 3) end
 end
 
 -- The order is over, and what happens next belongs to nobody's.

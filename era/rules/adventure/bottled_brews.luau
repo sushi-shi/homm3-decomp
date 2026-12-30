@@ -35,7 +35,7 @@ end
 local brews: {Brew} = {
     {
         subtype = Site.subtypes.hydromel, also = C.object.fountainOfFortune, name = "Hydromel",
-        effect = "+2 Attack and Defense", pictures = {picture.attack, 2, picture.defense, 2}, risky = true,
+        effect = "+2 Attack and Defense", pictures = {picture.primarySkillAttack, 2, picture.primarySkillDefense, 2}, risky = true,
         title = words.fortune, doses = State.hero("potion_fountains.hydromel"),
         drink = function(hero: W.Hero)
             strengthen(hero, attack, 2, addedAttack)
@@ -45,7 +45,7 @@ local brews: {Brew} = {
     {
         subtype = Site.subtypes.berserker, name = "Berserker",
         effect = "+10 Attack, Luck 3 and no spell points",
-        pictures = {picture.attack, 10, picture.goodLuck, 3, picture.mana, 0}, risky = true,
+        pictures = {picture.primarySkillAttack, 10, picture.goodLuck, 3, picture.mana, 0}, risky = true,
         title = function(): string return words.name({brew = "Berserker"}) end,
         doses = State.hero("potion_fountains.berserker"),
         drink = function(hero: W.Hero)
@@ -137,7 +137,7 @@ local function mixture(e: E.HeroFought, _: E.HeroFoughtResult)
     -- A second mixture on the same day costs nothing more.
     if weak:get(hero) == 0 and hero:improve(power, -1) then weak:set(hero, W.game.day + 1) end
     local owner = hero.owner
-    if owner then owner:message(words.powerLost({hero = hero.name}), {picture.power, 0}) end
+    if owner then owner:message(words.powerLost({hero = hero.name}), {picture.primarySkillPower, 0}) end
 end
 
 local function dawn(_: E.DayStarted, _: E.DayStartedResult)

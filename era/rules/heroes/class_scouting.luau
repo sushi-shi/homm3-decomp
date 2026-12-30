@@ -30,7 +30,7 @@ local function wanderer(): number
 end
 
 local function strays(hero: W.Hero, human: boolean): number
-    if hero.id == C.hero.fiona and G.roll(1, 3) < 3 then
+    if hero.id == C.hero.fion and G.roll(1, 3) < 3 then
         return G.roll(46, 47)
     elseif hero.id == C.hero.gundula and G.roll(1, 3) < 3 then
         return G.roll(84, 97)
@@ -81,11 +81,11 @@ local function patrol(hero: W.Hero, pictures: {number})
     if size < 50 then size = G.roll(25, 75) end
     local troops = if size == 1 then found.name else found.plural
     if not W.ui:ask(text.scoutPatrol({hero = hero.name, count = size, troops = troops}),
-        {pictures[1], pictures[2], picture.creature, id}) then return end
+        {pictures[1], pictures[2], picture.monster, id}) then return end
     if not hero:fight(id, size) then return end
     local stat = G.roll(0, 4) - 1
     if stat >= 0 and hero:primaryRoom(stat) >= 1 then
-        W.ui:message(text.patrolLesson({hero = hero.name}), {picture.attack + stat, 1})
+        W.ui:message(text.patrolLesson({hero = hero.name}), {picture.primarySkillAttack + stat, 1})
         hero:improve(stat, 1)
     end
 end
@@ -166,7 +166,7 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
     end
     if (n == 15 or n == 16) and A.chance(50) then n = 5 end
 
-    local pictures = {picture.skill, 3 * C.skill.scouting + 2 + math.clamp(skilled, 1, 3)}
+    local pictures = {picture.secondarySkill, 3 * C.skill.scouting + 2 + math.clamp(skilled, 1, 3)}
     local function tell(words: string, kind: number?, number: number?)
         if not human then return end
         if kind and number then
@@ -209,11 +209,11 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
         tell(text.scoutArchive(name), picture.experience, xp)
         hero:addExperience(xp)
     elseif n == 9 then
-        tell(text.scoutShortcut(name), picture.castleBuilding, C.building.extra1)
+        tell(text.scoutShortcut(name), picture.buildingTt0, C.building.extra0)
         hero.movement += 400
     elseif n == 10 then
         if not human then return end
-        tell(text.scoutLookout(name), picture.towerBuilding, C.building.extra1)
+        tell(text.scoutLookout(name), picture.buildingTt2, C.building.extra0)
         owner:reveal(here, 10 + 3 * math.min(3, rank) + 3 * own)
     elseif n >= 11 and n <= 13 then
         if not human or ahead.water then return end

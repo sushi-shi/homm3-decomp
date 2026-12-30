@@ -16,8 +16,8 @@ local function send(dwelling: W.Object, slot: number, towns: {W.Town}, ceiling: 
     for _, town in ipairs(towns) do
         if town.faction ~= creature.faction then continue end
         if unit ~= town:unit(plain) and unit ~= town:unit(better) then continue end
-        local place = if town:has(C.building.upgradedDwelling1 + plain) then better
-            elseif town:has(C.building.dwelling1 + plain) and unit == town:unit(plain) then plain
+        local place = if town:has(C.building.dwelling0Upg + plain) then better
+            elseif town:has(C.building.dwelling0 + plain) and unit == town:unit(plain) then plain
             else nil
         if place then
             if town:setRecruits(place, town:recruits(place) + count) then dwelling:setRecruits(slot, 0) end

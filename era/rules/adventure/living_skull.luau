@@ -23,7 +23,7 @@ end
 
 type Kind = "artifact" | "scroll" | "box"
 type Find = {place: W.Object, kind: Kind, id: number}
-local objects: {[Kind]: number} = {artifact = C.object.artifact, scroll = C.object.spellScroll, box = C.object.pandorasBox}
+local objects: {[Kind]: number} = {artifact = C.object.artifact, scroll = C.object.spellScroll, box = C.object.blackBox}
 
 -- What lies in the open, level by level. The wanted id limits the search.
 local function find(kind: Kind, wanted: number?): {Find}
@@ -59,7 +59,7 @@ local function deliver(hero: W.Hero, owner: W.Player, target: Find)
         fee = 6
     elseif target.kind == "artifact" then
         local one = W.game:artifact(target.id)
-        if one and target.id >= item.centaurAxe and not one.banned and not one.disabled
+        if one and target.id >= item.centaursAxe and not one.banned and not one.disabled
             and one.quality >= 1 and one.quality <= 3 then
             fee = 3 * 2 ^ one.quality
         end
@@ -105,7 +105,7 @@ local function catalog(kind: Kind): {{id: number, text: string}}
             end
         end
     else
-        for id = 0, C.spell.summonAir do
+        for id = 0, C.spell.summonAirElemental do
             table.insert(rows, {id = id, text = name(kind, id)})
         end
     end

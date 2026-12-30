@@ -152,7 +152,7 @@ local function perform(hero: W.Hero, place: W.Object, human: boolean)
     end
     local power, knowledge = C.primary.power, C.primary.knowledge
     local choice: number? = if hero:rawPrimary(knowledge) < hero:rawPrimary(power) then 2 else 1
-    if human then choice = W.ui:choose(text, {picture.power, 2, picture.knowledge, 2}, true) end
+    if human then choice = W.ui:choose(text, {picture.primarySkillPower, 2, picture.primarySkillKnowledge, 2}, true) end
     if not choice then return end
     visits(hero):set(place, Site.week())
     hero:improve(if choice == 1 then power else knowledge, 2)

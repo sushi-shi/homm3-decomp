@@ -19,14 +19,14 @@ type Aim = "none" | "enemy" | "ally" | "dispel" | "teleport" | "trap" | "hex"
 -- A Living Scroll must be able to cast without another player choice.
 -- Global damage, siege magic and resurrection stay ordinary scrolls.
 local ordinary = {
-    spell.deathRipple, spell.destroyUndead, spell.armageddon, spell.resurrection, spell.animateDead, spell.sacrifice,
+    spell.deathRipple, spell.sacredBreath, spell.firestorm, spell.resurrection, spell.animateDead, spell.sacrifice,
 }
 local function aim(id: number, damaging: boolean, hostile: boolean, helpful: boolean): Aim
     if id == spell.quicksand or id == spell.landMine then return "trap" end
-    if id == spell.fireWall or id == spell.forceField or id == spell.removeObstacle then return "hex" end
+    if id == spell.fireWall or id == spell.stoneWall or id == spell.removeObstacle then return "hex" end
     if id == spell.dispel then return "dispel" end
     if id == spell.teleport then return "teleport" end
-    if id < spell.magicArrow or id >= spell.clone or table.find(ordinary, id) then return "none" end
+    if id < spell.magicBolt or id >= spell.clone or table.find(ordinary, id) then return "none" end
     if damaging or hostile then return "enemy" end
     return if helpful then "ally" else "none"
 end
@@ -41,7 +41,7 @@ local function percent(): number
 end
 
 local function scroll(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, spell.summonAir do
+    for id = 0, spell.summonAirElemental do
         local one = game:spell(id)
         if not one then continue end
         one.scrollNote = if known(id) == "none" then text.ordinary({spell = one.name})
@@ -144,7 +144,7 @@ local function release(e: E.Ordered, _: E.OrderedResult)
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive then continue end
             standing += 1
-            if not stack:is(C.trait.machine) then fighting = true end
+            if not stack:is(C.trait.siegeWeapon) then fighting = true end
         end
         if not fighting then return end
     end

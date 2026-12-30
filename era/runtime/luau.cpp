@@ -317,6 +317,7 @@ int scalarText(lua_State* L)
 
 class Evaluation {
     const Session& session;
+    const Names creatures = session.words("Creature"), resources = session.words("Resource");
     const Binding* rule = nullptr;
     const TermView* view = nullptr;
     EventFrame frame;
@@ -402,8 +403,8 @@ class Evaluation {
             } else if (name == "events" || name == "ids") {
                 lua_createtable(L, 0, 2);
                 if (name == "ids") {
-                    sequence(L, "skills", session.catalog.at("Skill"));
-                    sequence(L, "creatures", session.catalog.at("Creature"));
+                    sequence(L, "skills", session.words("Skill"));
+                    sequence(L, "creatures", session.words("Creature"));
                 }
                 lua_setreadonly(L, -1, true);
             } else fail("unknown SDK module " + name);
@@ -469,11 +470,11 @@ class Evaluation {
         number(L, "base", v.base);
         number(L, "quantity", v.amount.quantity);
         if (v.amount.creature) {
-            lua_pushstring(L, session.catalog.at("Creature").at(v.amount.creature-1).c_str());
+            lua_pushstring(L, creatures.at(v.amount.creature-1).c_str());
             lua_setfield(L, -2, "creature");
         }
         if (v.amount.resource) {
-            lua_pushstring(L, session.catalog.at("Resource").at(v.amount.resource-1).c_str());
+            lua_pushstring(L, resources.at(v.amount.resource-1).c_str());
             lua_setfield(L, -2, "resource");
         }
         number(L, "level", v.level);

@@ -85,7 +85,7 @@ local function bless(e: E.BattleSetup, _: E.BattleSetupResult)
         local spell = if hero then prayer:get(hero) else 0
         if spell == 0 then continue end
         for _, stack in ipairs(battle:stacks(side)) do
-            local machine = stack.creature >= C.creature.catapult and stack.creature <= C.creature.arrowTowers
+            local machine = stack.creature >= C.creature.catapult and stack.creature <= C.creature.arrowTower
             if stack.alive and not machine and stack:accepts(spell, side) then stack:affect(spell, rounds, expert) end
         end
     end

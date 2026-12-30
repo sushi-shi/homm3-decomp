@@ -25,7 +25,7 @@ local prizes = {State.object("trapped_chests.first"), State.object("trapped_ches
 
 -- The curses that wait for a hero's next battle, a bit for each.
 local curses = State.hero("trapped_chests.curses")
-local spells = table.freeze({C.spell.disease, C.spell.poison, C.spell.weakness, C.spell.slow})
+local spells = table.freeze({C.spell.disease, C.spell.poison, C.spell.weakness, C.spell.muckAndMire})
 local conditions = {words.disease, words.poison, words.weakness, words.slow}
 
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
@@ -97,7 +97,7 @@ local function train(hero: W.Hero, owner: W.Player, human: boolean, amount: numb
         choice = W.ui:choose(words.upgrade({
             troops = tostring(troop.count) .. " " .. G.name(if troop.count == 1 then "unit" else "units", troop.creature),
             upgrade = G.name(if troop.count == 1 then "unit" else "units", better.id),
-        }), {gold, coins, picture.creature, better.id}, true)
+        }), {gold, coins, picture.monster, better.id}, true)
     end
     if not choice then return false end
     if choice == 1 then journal.pay(owner, gold, coins) else troop:become(better.id) end
@@ -114,7 +114,7 @@ local function supply(hero: W.Hero, owner: W.Player, human: boolean, place: W.Ob
     end
     local choice: number? = if hero.level >= 5 then 2 else 1
     if human then
-        choice = W.ui:choose(words.lesson(), {resource, 2 * amount, picture.attack + stat, increase}, true)
+        choice = W.ui:choose(words.lesson(), {resource, 2 * amount, picture.primarySkillAttack + stat, increase}, true)
     end
     if not choice then return false end
     if choice == 1 then journal.pay(owner, resource, 2 * amount) else hero:improve(stat, increase) end
@@ -145,7 +145,7 @@ local function curse(e: E.BattleSetup, _: E.BattleSetupResult)
         if mask == 0 then continue end
         for _, stack in ipairs(e.battle:stacks(side)) do
             -- Machines and towers do not breathe.
-            if not stack.alive or stack:is(C.trait.siege) then continue end
+            if not stack.alive or stack:is(C.trait.catapult) then continue end
             for i, spell in ipairs(spells) do
                 if bit32.btest(mask, bit32.lshift(1, i - 1)) then stack:affect(spell, 255, 1) end
             end

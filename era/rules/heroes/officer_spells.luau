@@ -145,17 +145,17 @@ local function elemental(battle: W.Battle, side: number, o: Records.Officer, her
     local power = o.traits[5]
     local health = A.percent((30 + factor * level) * o.magic, power)
     if hero.id == C.hero.alamar or hero.id == C.hero.thunar then health = A.percent(health, 3 * level + 122) end
-    if hero:wears(C.item.monstersPower) then health += 1000 end
+    if hero:wears(C.item.ironfistOfTheOgre) then health += 1000 end
     for _, one in ipairs(battle:stacks(side)) do
         -- The spell lies on those that were called before.
         if one.creature ~= C.creature.airElemental or not one.alive or not one:is(C.trait.summoned)
-            or one:effect(spell.summonAir) > 0 then continue end
+            or one:effect(spell.summonAirElemental) > 0 then continue end
         one.count = 1
         one.health = math.clamp(health, 1, 1000000)
         one.maxDamage = math.clamp((level + 8) * o.magic * power // 100, 1, 1000000)
         one.minDamage = math.clamp((level + 2) * o.magic * power // 150, 1, 1000000)
         one.speed = 7
-        one:affect(spell.summonAir, 99, 3)
+        one:affect(spell.summonAirElemental, 99, 3)
         return
     end
 end
@@ -170,10 +170,10 @@ local function cast(e: E.Ordered, _: E.OrderedResult)
     if not c then return end
     local o = Officers.profile(hero, c)
     local id, power = stack.spell, o.traits[5]
-    if o.faction == 8 and id == spell.summonAir then elemental(e.battle, stack.side, o, hero) end
+    if o.faction == 8 and id == spell.summonAirElemental then elemental(e.battle, stack.side, o, hero) end
     if not target or not target.alive then return end
     local friend = target.side == stack.side
-    if friend and ((o.faction == 1 and id == spell.shield) or (o.faction == 6 and id == spell.bloodlust)) then
+    if friend and ((o.faction == 1 and id == spell.shield) or (o.faction == 6 and id == spell.bloodLust)) then
         charge:set(target, if target:effect(id) > 0 then id else 0)
     end
     if o.faction == 4 and friend and id ~= spell.resurrection and id ~= spell.animateDead then

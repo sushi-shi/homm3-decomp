@@ -63,7 +63,7 @@ local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
     elseif kind == skill then
         local stat = G.roll(0, 3)
         if hero:primaryRoom(stat) < 1 then return end
-        ui:message(text, {picture.attack + stat, 1})
+        ui:message(text, {picture.primarySkillAttack + stat, 1})
         hero:improve(stat, 1)
     elseif kind == 7 and hero.book then
         local spell = lesson(hero)

@@ -84,7 +84,7 @@ local function reopen(vault: W.Object): boolean
         furnish(vault, posts, 70000, 4, 7, false)
     elseif vault.site == sites.crypt then
         furnish(vault, {
-            {U.skeletonWarrior, 20}, {U.zombie, 20}, {U.wight, 20}, {U.vampire, 10}, {U.vampireLord, 6}, {U.lich, 3},
+            {U.skeletonWarrior, 20}, {U.zombieLord, 20}, {U.wight, 20}, {U.vampire, 10}, {U.nosferatu, 6}, {U.lich, 3},
         }, 6000, 2, 2, true)
     else
         -- Other banks draw their new guards and treasure from the scenario.

@@ -42,7 +42,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     if not row then return true end
     local chosen = list[row]
     if not ui:ask(words.confirm({gold = price, movement = movement, skill = chosen.name}),
-        {C.picture.skill, 3 * chosen.id + 2 + chosen.rank}) then return true end
+        {C.picture.secondarySkill, 3 * chosen.id + 2 + chosen.rank}) then return true end
     if not hero:setSkill(chosen.id, 0) then return true end
     owner:take(gold, price)
     hero.movement -= movement
@@ -55,7 +55,7 @@ end
 local function place(_: E.MapPrepared, _: E.MapPreparedResult)
     if not (G.enabled("wogify") or G.enabled("wogify_light") or G.enabled("wogify_dense")) then return end
     local sites: {W.Object} = {}
-    for _, kind in ipairs({C.object.marlettoTower, C.object.rallyFlag, C.object.creatureBank}) do
+    for _, kind in ipairs({C.object.defenseTower, C.object.rallyFlag, C.object.creatureBank}) do
         for _, one in ipairs(W.game:objects(kind)) do
             if one.kind ~= kind then continue end
             if kind ~= C.object.creatureBank or one.subtype == 2 or one.subtype == 3 then table.insert(sites, one) end

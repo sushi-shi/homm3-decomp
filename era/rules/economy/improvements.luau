@@ -228,7 +228,7 @@ local function newSpell(shrine: W.Object, balance: number): Offer?
     local choices: {number} = {}
     for id = 0, 69 do
         local spell = W.game:spell(id)
-        if spell and spell.level == level and id ~= C.spell.titanBolt and id ~= current and not spell.banned and not spell.barred then
+        if spell and spell.level == level and id ~= C.spell.titansLightningBolt and id ~= current and not spell.banned and not spell.barred then
             table.insert(choices, id)
         end
     end
@@ -243,7 +243,7 @@ end
 
 local function exits(monolith: W.Object, player: W.Player): boolean
     local game, ui = W.game, W.ui
-    local kind = if monolith.site == O.twoWayMonolith then O.twoWayMonolith else O.oneWayExit
+    local kind = if monolith.site == O.lithTwoway then O.lithTwoway else O.lithOnewayExit
     local found = false
     for _, exit in ipairs(game:objects(kind)) do
         local place = exit.square
@@ -275,7 +275,7 @@ local function quote(site: W.Object, player: W.Player, balance: number): Offer?
         return if improved:on(site) then nil else offer(balance, 5, words.boostYield(), stays(site))
     elseif kind == O.university then
         return if improved:on(site) then nil else offer(balance, 4, words.improveUniversity(), stays(site))
-    elseif kind == O.oneWayEntrance or kind == O.twoWayMonolith then
+    elseif kind == O.lithOnewayEntrance or kind == O.lithTwoway then
         local reveal = offer(balance, 1, words.revealExits(), function() return exits(site, player) end)
         if reveal then reveal.pictures = {} end
         return reveal
@@ -322,7 +322,7 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     local site, player, square = e.object, e.player, e.square
     if not site or not player or not square or not (e.right or e.ctrl) then return end
     if e.right and (site.square ~= square or site.kind ~= site.site
-        or (e.ctrl and site.site == O.twoWayMonolith)) then return end
+        or (e.ctrl and site.site == O.lithTwoway)) then return end
     local balance = player:resource(R.mithril)
     if balance < 1 then return end
     if site.site == O.town then

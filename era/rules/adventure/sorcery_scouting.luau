@@ -45,16 +45,16 @@ local site = C.object
 -- The game tells about these itself once the player knows them.
 local known = {
     site.shrine1, site.shrine2, site.shrine3, site.witchHut, site.treeOfKnowledge, site.university,
-    site.creatureBank, site.crypt, site.dragonUtopia, site.derelictShip, site.shipwreck,
+    site.creatureBank, site.sepulcher, site.dragonCity, site.derelictShip, site.shipwreck,
 }
 -- These a hero can visit from afar. 142 are the warehouses.
 local afar = {
-    site.learningStone, site.schoolOfPower, site.gardenOfRevelation,
+    site.trainingGrounds, site.powerSchool, site.gardenOfRevelation,
     site.mysticalGarden, site.waterWheel, site.windmill, 142,
 }
 local prizes = {
     site.resource, site.campfire, site.artifact, site.spellScroll, site.scholar, site.pyramid, site.shipwreckSurvivor,
-    site.flotsam, site.seaChest, site.wagon, site.corpse, site.leanTo, site.warriorsTomb,
+    site.flotsam, site.seaChest, site.wagon, site.deadGuy, site.leanTo, site.warriorTomb,
 }
 
 -- Better scouts look farther, but never to the other level of the map.
@@ -69,17 +69,17 @@ end
 -- a site that has no more to give to this hero.
 local function gain(hero: W.Hero, place: W.Object): (number, number)
     local kind = place.site
-    if kind == site.learningStone then return picture.experience, place:experience(hero) end
-    if kind == site.schoolOfPower then return picture.power, if place:visitedBy(hero) then 0 else 1 end
-    if kind == site.gardenOfRevelation then return picture.knowledge, if place:visitedBy(hero) then 0 else 1 end
+    if kind == site.trainingGrounds then return picture.experience, place:experience(hero) end
+    if kind == site.powerSchool then return picture.primarySkillPower, if place:visitedBy(hero) then 0 else 1 end
+    if kind == site.gardenOfRevelation then return picture.primarySkillKnowledge, if place:visitedBy(hero) then 0 else 1 end
     return place.resource, place.amount
 end
 
 -- Sites with a flag are worth a visit for the flag alone.
 local function claimable(owner: W.Player, place: W.Object): boolean
     local kind = place.site
-    return G.enabled("harvest_sites") and place.owner ~= owner and kind ~= site.learningStone
-        and kind ~= site.schoolOfPower and kind ~= site.gardenOfRevelation
+    return G.enabled("harvest_sites") and place.owner ~= owner and kind ~= site.trainingGrounds
+        and kind ~= site.powerSchool and kind ~= site.gardenOfRevelation
 end
 
 local function call(hero: W.Hero, owner: W.Player, place: W.Object)
@@ -104,10 +104,10 @@ end
 local function lesson(hero: W.Hero, place: W.Object, pictures: {number}): string?
     local skill, spell = place.lesson, if place.spell >= 0 then W.game:spell(place.spell) else nil
     if place.talent >= 0 then
-        table.insert(pictures, picture.attack + place.talent)
+        table.insert(pictures, picture.primarySkillAttack + place.talent)
         table.insert(pictures, 1)
     elseif skill >= 0 then
-        table.insert(pictures, picture.skill)
+        table.insert(pictures, picture.secondarySkill)
         table.insert(pictures, 3 * skill + 3 + math.min(2, hero:skill(skill)))
     elseif spell then
         table.insert(pictures, picture.spell)

@@ -9,11 +9,19 @@ import argparse
 import hashlib
 import json
 
+from domains import (
+    ABOUT_PICTURE, BUILDING, COLOR, CREATURE, FACTION, FLAG, FRAME, GROUND, HERO, HEX, ID, ITEM, KEY, LAYER, MASTERY, OBJECT,
+    PICTURE, PLACE, PRIMARY, REPLY, RESOURCE, SIDE, SKILL, SKILL_OFFER, SPELL, STANCE, STEP, SUBTYPE, TERRAIN, WEEKDAY, By,
+    domains, missing)
+
 
 @dataclass(frozen=True)
 class Range:
+    """A number. If it names something, `kind` is the domain of the name, see
+    era/domains.py. Without one it measures something."""
     low: int
     high: int
+    kind: object = None
 
 
 @dataclass(frozen=True)
@@ -74,10 +82,17 @@ amount = Range(0, 1000000)
 stock = Range(0, 2147483647)
 
 # The stock of a player and a change of it, for src/Game/era_changes.cpp.
-record("Wallet", player=Range(-1, 7), resources=Array(wrapping, 8))
+player = Range(-1, 7, COLOR)
+record("Wallet", player=player, resources=Array(wrapping, 8))
 record("ResourceDelta", change=Array(wrapping, 8))
 
-mastery = Range(0, 3)
+mastery = Range(0, 3, MASTERY)
+
+
+def named(kind):
+    """Any number of a domain."""
+    return Range(integer.low, integer.high, kind)
+
 
 # A window ERM opens with IF, drawn by src/Game/era_window.cpp. "pictures" are
 # the pictures of IF:N by their numbers there, none is -1. "start" is the row
@@ -88,7 +103,7 @@ mastery = Range(0, 3)
 # One with "zeros" writes "0" before the
 # name of a creature without a number.
 boxKind = Choice("none message question popup choose chooseOrCancel radio check line image creature")
-boxItem = record("BoxItem", kind=Range(-1, 64), number=integer)
+boxItem = record("BoxItem", kind=Range(-1, 64, PICTURE), number=named(ABOUT_PICTURE))
 box = record("Box", kind=boxKind, text=Text(1600), pictures=Array(boxItem, 8), start=Range(-1, 11),
              title=Text(128), caption=Text(128), line=Text(64), images=Array(Text(16), 4),
              hints=Array(Text(80), 4),
@@ -113,7 +128,7 @@ windowValues = Array(integer, 96)
 windowChange = record("WindowChange", item=integer, op=windowOp, value=integer, text=Text(720))
 # What happened in a window that C++ fills, and what changes in it.
 record("Window", window=windowKind, action=windowAction, item=integer, steps=integer, x=integer, y=integer,
-       shift=bool, ctrl=bool, alt=bool, player=Range(-1, 7), subject=integer, name=Text(32),
+       shift=bool, ctrl=bool, alt=bool, player=player, subject=integer, name=Text(32),
        mark=integer, reply=integer, line=Text(64), marks=Array(bool, 12), values=windowValues)
 record("WindowResult", values=windowValues, count=Range(0, 220), changes=Array(windowChange, 220), close=windowClose,
        sound=Text(24), mark=integer, box=box)
@@ -129,7 +144,7 @@ event("Configuring", dict(loading=bool), dict())
 # saved of the tables are there again. The additions of the week come later.
 event("Ready", dict(loading=bool), dict())
 
-creatureId = Range(-1, 196)
+creatureId = Range(-1, 196, CREATURE)
 gift = record("Gift", unit=creatureId, count=stock)
 
 # A hero steps onto or against a map object. "Visiting" comes before the
@@ -180,11 +195,11 @@ event("Stepping", dict(hero=Ref("Hero"), here=Ref("Square"), ahead=Ref("Square")
 # dwellings of "creature" get five recruits more, or none do at -1. A rule
 # can choose another one. Without "months" a new month brings no creature
 # and no plague.
-event("WeekDrawn", dict(creature=Range(-1,196)), dict(creature=Range(-1,196), months=bool))
+event("WeekDrawn", dict(creature=creatureId), dict(creature=creatureId, months=bool))
 # A person is told about the new week or month. "text" starts as the game's
 # own. "art" is the file of a large picture above it and "frame" one of its frames.
 event("WeekAnnounced", dict(player=Ref("Player"), text=Text(700)),
-      dict(text=Text(700), art=Text(16), frame=integer), preview=True)
+      dict(text=Text(700), art=Text(16), frame=named(FRAME)), preview=True)
 # A new week, once the towns, dwellings and sites of the map have grown and
 # before its first day dawns. The month is new too if "game.week" is 1.
 event("WeekStarted", dict(), dict())
@@ -195,7 +210,7 @@ event("PlayerLost", dict(player=Ref("Player")), dict())
 # "growth" is what the dwelling "id", 0 to 13, breeds in a week. "conquest"
 # is what the town is worth to the hero "id" of the computer, who may take it.
 townNumber = Choice("income growth conquest")
-event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=integer),
+event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=named(By("what", {"conquest": HERO})), base=integer),
       dict(value=integer), preview=True)
 # The same for something on the map. "yield" is what a mine brings its owner in
 # a day, of the resource "id". "growth" is the size of a band after a new
@@ -208,8 +223,10 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # what the window of a band says that it would do when "hero" comes: 0 it
 # flees, 1 it fights, 2 it joins for nothing, 3 it joins for gold.
 objectNumber = Choice("yield growth steadfast joins passes experience stance")
-event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), hero=Ref("Hero"), id=integer, base=integer),
-      dict(value=integer), preview=True)
+aboutObject = named(By("what", {"steadfast": FLAG, "joins": FLAG, "passes": FLAG, "stance": STANCE}))
+event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), hero=Ref("Hero"),
+                           id=named(By("what", {"yield": RESOURCE, "growth": CREATURE})), base=aboutObject),
+      dict(value=aboutObject), preview=True)
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
 event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
@@ -224,7 +241,7 @@ event("VictoryExperience", dict(hero=Ref("Hero", always=True), foe=Ref("Hero"), 
 # where the object has one. A "label" stands over the map while Alt is held: a
 # first line in braces, then the name. A popup can show up to four pictures, each
 # a kind and a number as in dialogs. "fight" makes the pointer a sword.
-glance = record("Glimpse", kind=Range(-1, 64), number=integer)
+glance = record("Glimpse", kind=Range(-1, 64, PICTURE), number=named(ABOUT_PICTURE))
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, label=bool, text=Text(768)),
       dict(text=Text(768), pictures=Array(glance, 4), fight=bool), preview=True)
 # Two heroes of one team meet, before they trade spells and troops. "hero"
@@ -253,9 +270,10 @@ event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=b
 # before troops and the multiplier of the map change it. It is what a battle
 # takes, while the map takes the game's own.
 spellNumber = Choice("cost movement damage strength specialty payment quantity creature effect force mass radius open price")
-event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer,
+aboutSpell = named(By("what", {"creature": CREATURE, "mass": FLAG, "open": FLAG}))
+event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=aboutSpell,
                           power=integer, rank=mastery, ordered=bool),
-      dict(value=integer), preview=True)
+      dict(value=aboutSpell), preview=True)
 # A person opens the menu behind a hero's experience icon. A rule with an
 # offer gives it a title. Its ServiceChosen runs when the person picks it.
 event("HeroServices", dict(hero=Ref("Hero")), dict(title=Text(100)), actions=True, preview=True)
@@ -275,7 +293,7 @@ event("BandStrikes", dict(object=Ref("Object", always=True), hero=Ref("Hero", al
 # text at first. "skill" is the name of the skill "id" on the screens of this
 # hero.
 heroText = Choice("class specialty specialtyNote skill")
-event("HeroText", dict(what=heroText, hero=Ref("Hero", always=True), id=Range(-1,27)),
+event("HeroText", dict(what=heroText, hero=Ref("Hero", always=True), id=Range(-1,27,SKILL)),
       dict(title=Text(80), text=Text(1400)), preview=True)
 # A hero is given experience. "amount" is all of it and "kept" what is left
 # under the level limit of the map. "battle" tells that the hero is in a
@@ -290,10 +308,10 @@ event("LevelGained", dict(hero=Ref("Hero", always=True), level=integer, setup=bo
 # game and -1 stays empty, see "hero:mayLearn". With "handled" the rule has
 # given the hero everything that the level brings.
 event("LevelOffered", dict(hero=Ref("Hero", always=True), level=integer, setup=bool),
-      dict(primary=Range(-1,3), offers=Array(Range(-2,27),2), words=Text(128), handled=bool))
+      dict(primary=Range(-1,3,PRIMARY), offers=Array(Range(-2,27,SKILL_OFFER),2), words=Text(128), handled=bool))
 # The level is done. "skill" is the secondary skill it brought, -1 for none,
 # and "more" the levels that follow at once.
-event("LevelSettled", dict(hero=Ref("Hero", always=True), level=integer, setup=bool, skill=Range(-1,27), more=stock), dict())
+event("LevelSettled", dict(hero=Ref("Hero", always=True), level=integer, setup=bool, skill=Range(-1,27,SKILL), more=stock), dict())
 # The game looks whether a hero has reached another level: after a visit, a
 # battle or anything else that may have brought experience. "hero.experience"
 # has it already, and the limit of the map holds. "gained" is what came since
@@ -305,14 +323,14 @@ event("Learned", dict(hero=Ref("Hero", always=True), gained=integer, setup=bool)
 # way. It is in its "place" already, 1 to 19, or gone from there. "battle"
 # tells that this is equipment for the length of a fight. What the victor
 # takes from the beaten is not. A rule that listens must not dress the hero.
-event("Equipped", dict(hero=Ref("Hero", always=True), artifact=Range(0,170), place=Range(1,19), on=bool, battle=bool), dict())
+event("Equipped", dict(hero=Ref("Hero", always=True), artifact=Range(0,170,ITEM), place=Range(1,19,PLACE), on=bool, battle=bool), dict())
 # A town is about to pay for a building that it can have today. Its owner may
 # lack something for the price, and a rule can still give it. Without it the
 # town builds nothing.
-event("Constructing", dict(town=Ref("Town", always=True), building=integer), dict())
+event("Constructing", dict(town=Ref("Town", always=True), building=named(BUILDING)), dict())
 # A town has paid for a building, which stands now. Neither a boat nor what
 # the map or a rule gives a town counts.
-event("Constructed", dict(town=Ref("Town", always=True), building=integer), dict())
+event("Constructed", dict(town=Ref("Town", always=True), building=named(BUILDING)), dict())
 # The game works out what a hero makes of the troops, for a battle or a
 # window. The result starts with the creature's own numbers. The hero's
 # skills come on top. "specialty" means that the hero's specialty covers this
@@ -344,8 +362,8 @@ event("BattleSetup", dict(battle=theBattle), dict())
 # along. "picture" is a .pcx file to show in place of the game's own, which an
 # empty text keeps.
 event("FieldChosen", dict(square=Ref("Square", always=True), rival=Ref("Hero"), town=Ref("Town"),
-                          terrain=Range(0,9), ground=Range(-1,9), quick=bool),
-      dict(terrain=Range(0,9), ground=Range(-1,9), picture=Text(24), machines=bool), preview=True)
+                          terrain=Range(0,9,TERRAIN), ground=Range(-1,9,GROUND), quick=bool),
+      dict(terrain=Range(0,9,TERRAIN), ground=Range(-1,9,GROUND), picture=Text(24), machines=bool), preview=True)
 # The field is about to get its obstacles. With "own" the rules have laid it
 # themselves and the game adds none. Without "tactics" nobody arranges the
 # troops before the battle.
@@ -385,7 +403,7 @@ event("Engaging", dict(attacker=Ref("Hero"), defender=Ref("Hero"), attackingPlay
 # for good. "army" is what stood in the hero's seven places before the fight
 # and "mana" what the hero had then.
 aFight = dict(hero=Ref("Hero", always=True), opponent=Ref("Hero"), player=Ref("Player"), enemy=Ref("Player"),
-              side=Range(0,1), object=Ref("Object"), foe=Ref("Army", always=True), human=bool, bank=bool)
+              side=Range(0,1,SIDE), object=Ref("Object"), foe=Ref("Army", always=True), human=bool, bank=bool)
 event("HeroFights", aFight, dict())
 event("HeroFought", dict(aFight, won=bool, escaped=bool, mana=stock, army=Array(gift,7)), dict())
 event("BattleStarted", dict(battle=theBattle), dict())
@@ -413,12 +431,12 @@ event("StackTurn", dict(battle=theBattle, stack=aStack, again=bool), dict())
 # game ignores a spell that the hero could not cast there. With "miss" the
 # stack goes where it was sent and strikes nobody.
 fieldOrder = Choice("none spell move defend retreat surrender melee shoot wait wall creatureSpell heal skip ability")
-event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
-                       hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool, lose=bool))
-event("Aiming", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
-                     hex=Range(-1,186), target=Ref("Stack")), dict(aim=integer, spell=Range(-1,80), miss=bool))
-event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
-                      hex=Range(-1,186), target=Ref("Stack")), dict())
+event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80,SPELL),
+                       hex=Range(-1,186,HEX), target=Ref("Stack"), computer=bool), dict(cancel=bool, lose=bool))
+event("Aiming", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80,SPELL),
+                     hex=Range(-1,186,HEX), target=Ref("Stack")), dict(aim=named(ID), spell=Range(-1,80,SPELL), miss=bool))
+event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80,SPELL),
+                      hex=Range(-1,186,HEX), target=Ref("Stack")), dict())
 # A special order of the stack whose turn it is. The game asks what it could
 # do to a stack that the player points at, "alternate" with Shift held, and
 # for the computer what it could do to every stack. "hover" is the line that
@@ -433,7 +451,7 @@ event("Performing", dict(battle=theBattle, stack=aStack, target=aStack, alternat
 # "landed" means it cost health, "lost" how much, and "base" is the damage that
 # was rolled, before all bonuses. "silence" keeps the target from striking back.
 blowRole = Choice("attack preempt reply extra")
-event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, hex=Range(0,186), ranged=bool,
+event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, hex=Range(0,186,HEX), ranged=bool,
                         role=blowRole, strike=stock), dict())
 # A blow or a shot has cost a stack health, "lost" of it. It comes at once for
 # every stack that is reached, before the blow goes on and "Attacked" tells of
@@ -454,7 +472,7 @@ event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bo
 # "role" is that of the blow. A blow or shot that is "blocked" does not even
 # wake its target, and nothing that a hit brings comes of it.
 event("Damaging", dict(battle=theBattle, source=Ref("Stack"), target=aStack, hero=Ref("Hero"),
-                       spell=Range(-1,80), magic=bool, ranged=bool, beside=bool, base=stock,
+                       spell=Range(-1,80,SPELL), magic=bool, ranged=bool, beside=bool, base=stock,
                        estimate=bool, role=blowRole),
       dict(amount=stock, blocked=bool), preview="estimate")
 # Damage reaches a stack, after everything that changes it. "blocked" holds
@@ -466,7 +484,7 @@ event("Regenerating", dict(battle=theBattle, stack=aStack), dict(amount=stock))
 # Creatures of a stack have died. The stack has fallen when none is left.
 # "source" is the stack whose blow it was.
 event("TroopsLost", dict(battle=theBattle, stack=aStack, source=Ref("Stack"), count=stock), dict())
-event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), side=Range(0,1),
+event("SpellCast", dict(battle=theBattle, spell=Range(0,80,SPELL), hex=Range(-1,186,HEX), side=Range(0,1,SIDE),
                         caster=Choice("hero creature artifact scroll"), hero=Ref("Hero"), source=Ref("Stack"),
                         rank=mastery, power=stock), dict())
 # A hero's or a creature's spell is about to strike the one enemy that it was
@@ -474,18 +492,18 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
 # take it, if the spell could be aimed there and the stack has its wits.
 # "mirror" is a stack of the caster's side to which the taker throws the spell
 # back, -1 for none. "side" is the caster's.
-event("SpellReaches", dict(battle=theBattle, spell=Range(0,80), side=Range(0,1),
+event("SpellReaches", dict(battle=theBattle, spell=Range(0,80,SPELL), side=Range(0,1,SIDE),
                            caster=Choice("hero creature artifact scroll"), target=aStack),
-      dict(taker=integer, mirror=integer))
+      dict(taker=named(ID), mirror=named(ID)))
 # A spell lies on a stack from now on, or lies on it longer or stronger than
 # before. "hero" is who cast it, nothing for a creature, an artifact or a rule.
-event("SpellTook", dict(battle=theBattle, stack=aStack, spell=Range(0,80), rank=mastery, hero=Ref("Hero")), dict())
+event("SpellTook", dict(battle=theBattle, stack=aStack, spell=Range(0,80,SPELL), rank=mastery, hero=Ref("Hero")), dict())
 # A spell is about to leave a stack, because its time is over, because it was
 # dispelled or because the stack has fallen.
-event("SpellLeft", dict(battle=theBattle, stack=aStack, spell=Range(0,80), rank=mastery), dict())
+event("SpellLeft", dict(battle=theBattle, stack=aStack, spell=Range(0,80,SPELL), rank=mastery), dict())
 # The game loads the picture of a spell that a hero or a creature casts.
 # "sprite" is a .def file and starts as the game's own.
-event("SpellPicture", dict(battle=theBattle, spell=Range(0,80)), dict(sprite=Text(24)), preview=True)
+event("SpellPicture", dict(battle=theBattle, spell=Range(0,80,SPELL)), dict(sprite=Text(24)), preview=True)
 # The game works out a number of a stack. "replies" is how often it can
 # strike back in a round. "defense" is what meets a blow or a shot of
 # "other", and "range" how far it shoots at "other" with full strength.
@@ -506,19 +524,21 @@ event("SpellPicture", dict(battle=theBattle, spell=Range(0,80)), dict(sprite=Tex
 # "spell" that fails in the end, after the resistance of its hero, and
 # "reflection" what a Fire Shield does to it for a blow of its own.
 # Other rules may have changed the value already.
+stackValue = named(By("number", {"answer": REPLY, "keepsSpells": FLAG}))
 event("StackNumber", dict(battle=theBattle, stack=aStack,
                           number=Choice("replies defense range rounds worth armor hatred stare doubleBlow parry "
-                                        "resistance keepsSpells spellDamage morale answer blows luck failure reflection"), base=integer,
-                          other=Ref("Stack"), ranged=bool, spell=Range(-1,80), friendly=bool),
-      dict(value=integer), preview=True)
+                                        "resistance keepsSpells spellDamage morale answer blows luck failure reflection"),
+                          base=stackValue,
+                          other=Ref("Stack"), ranged=bool, spell=Range(-1,80,SPELL), friendly=bool),
+      dict(value=stackValue), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
-event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, surrender=bool), dict())
+event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1,SIDE), retreat=bool, surrender=bool), dict())
 # The victor has taken the artifacts of a defeated hero who did not get away.
 # The game leaves the war machines behind. "trophies" are artifacts that the
 # player sees among the spoils because a rule handed them over.
 event("Looting", dict(winner=Ref("Hero", always=True), loser=Ref("Hero", always=True)),
-      dict(trophies=Array(Range(-1,170), 4)))
+      dict(trophies=Array(Range(-1,170,ITEM), 4)))
 
 
 editCommand = Choice("close toggle hero town more troops training gear experience bonus spells primary skills owner resources report luck morale movement mana building slot reveal hide scroll levels ranks roster selectHero selectPlayer machines book commander henchman items map tools battle day terrain event fastBuild teleport place inspect multicast damage coordinates passability clear activate deactivate scanner chooseTool selectTown removeAll spellsAll maxMachines limit artifactsAll next reset commandClass commandPower commandLevel commandAbility commandGear henchUnit henchLevel henchRank henchBanner skillTable clearSkills spellTable stack victories center")
@@ -609,8 +629,14 @@ heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerD
                     "sacrifice mastery diplomacy renown navigation boarding fallen towerShots eagleEye "
                     "march longRange factions teaching raised raising specialty company aim step "
                     "outsideTraining battlePower skillCap joinedSkill bargain rank gearSkill")
-event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
-      dict(value=integer), preview=True)
+heroSubject = By("what", dict(
+    health=CREATURE, healthBonus=CREATURE, speed=CREATURE, vortexMana=ID, resistance=HERO, spellDiscount=SPELL, ransom=CREATURE,
+    mastery=SKILL, fallen=SIDE, towerShots=SIDE, eagleEye=SPELL, step=STEP, skillCap=SKILL, rank=SKILL, gearSkill=ITEM))
+heroAmount = By("what", dict(step=MASTERY, gearSkill=PRIMARY))
+heroValue = dict(mastery=MASTERY, diplomacy=MASTERY, fallen=SIDE, raised=CREATURE, aim=FLAG, skillCap=MASTERY, rank=MASTERY)
+event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=named(heroSubject), amount=Range(0, stock.high, heroAmount),
+                         base=named(By("what", dict(heroValue, gearSkill=ITEM)))),
+      dict(value=named(By("what", heroValue))), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
 # own answer, -1 for no training. "built" tells that the town has the
 # upgraded dwelling for creatures of this level, whatever they are.
@@ -627,7 +653,7 @@ event("ScreenClosed", dict(screen=screen, player=Ref("Player"), town=Ref("Town")
 # it. The first rule that sets "handled" takes it. "key" is one of the
 # catalog's `key` list. "hero" and "town" are those the screen shows, or
 # the selected hero on the adventure map.
-event("KeyPressed", dict(screen=screen, key=Range(0,88), shift=bool, ctrl=bool, alt=bool,
+event("KeyPressed", dict(screen=screen, key=Range(0,88,KEY), shift=bool, ctrl=bool, alt=bool,
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town")),
       dict(handled=bool))
 # The player clicks something on a screen, before the game acts on it. The
@@ -640,7 +666,8 @@ event("KeyPressed", dict(screen=screen, key=Range(0,88), shift=bool, ctrl=bool, 
 # The hexes of a battle are its "field", with their numbers in "slot".
 # A "skill" has its own number there. "background" is the empty part of the
 # hero screen.
-event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,186), button=Text(24),
+screenPlace = Range(-1, 186, By("item", {"skill": SKILL, "skillLabel": SKILL, "field": HEX, "primary": PRIMARY}, ID))
+event("Clicked", dict(screen=screen, item=screenRole, slot=screenPlace, button=Text(24),
                       right=bool, shift=bool, ctrl=bool, alt=bool,
                       player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"),
                       square=Ref("Square"), object=Ref("Object")),
@@ -653,7 +680,8 @@ event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,186), button
 # For a "spell" of the spell book "id" is the spell.
 # On the "field" of a battle it is the line about the hex under the mouse, and
 # with "popup" what the window of a stack tells about its abilities.
-event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,186), id=integer, amount=integer, popup=bool,
+event("Describing", dict(screen=screen, item=screenRole, slot=screenPlace,
+                         id=named(By("item", {"training": CREATURE, "spell": SPELL})), amount=integer, popup=bool,
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(1400)),
       dict(text=Text(1400)), preview=True)
 # The next three tell of a "stack" in battle, of a "troop" in an army or,
@@ -662,17 +690,17 @@ event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,186), id=
 # The number of the troops is drawn: on the screen of a hero or a town and in
 # the window of the creature. "marks" stand in a line of their own above it.
 # A space keeps that line free.
-event("CountShown", dict(creature=integer, count=stock, stack=Ref("Stack"), troop=Ref("Troop")),
+event("CountShown", dict(creature=named(CREATURE), count=stock, stack=Ref("Stack"), troop=Ref("Troop")),
       dict(marks=Text(128)), preview=True)
 # The larger window of a creature opens. An "idle" picture stands for
 # something that the troops cannot do yet. With "details" the window has a
 # button that leads to "Inspecting".
 creaturePicture = record("CreaturePicture", file=Text(16), frame=stock, idle=bool, text=Text(768), hint=Text(512))
-event("CreatureShown", dict(creature=integer, count=stock, stack=Ref("Stack"), troop=Ref("Troop")),
+event("CreatureShown", dict(creature=named(CREATURE), count=stock, stack=Ref("Stack"), troop=Ref("Troop")),
       dict(pictures=Array(creaturePicture, 10), details=bool), preview=True)
 # The person wants to see more than that window tells. With "popup" only for
 # as long as the right button is down.
-event("Inspecting", dict(creature=integer, count=stock, stack=Ref("Stack"), troop=Ref("Troop"), popup=bool),
+event("Inspecting", dict(creature=named(CREATURE), count=stock, stack=Ref("Stack"), troop=Ref("Troop"), popup=bool),
       dict(handled=bool))
 # The player moves the slider of the split window. The troops of "source"
 # would part into "left", who stay, and "right". `source:parted` tells the
@@ -683,9 +711,9 @@ event("Dismissing", dict(troop=Ref("Troop", always=True)), dict(refused=bool))
 
 
 # The level counts from 0. Only the trainer counts from 1, as the scripts do.
-companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8),
+companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8,FACTION),
                    level=Range(0,75), experience=integer, skills=Array(Range(0,5),6),
-                   abilities=Range(0,32767), lessons=stock, equipment=Array(Range(-1,155),6),
+                   abilities=Range(0,32767), lessons=stock, equipment=Array(Range(-1,155,ITEM),6),
                    battles=Array(Range(0,32767),6),
                    # Power Stones: magic power, attack, defense, speed.
                    stones=Array(Range(0,100000),4),
@@ -696,7 +724,7 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
 
 # What the tools of developers show of a Henchman, see henchmen.luau.
 hench = record("Henchman", unit=creatureId, status=Choice("new declined active dead"),
-               experience=stock, stackXP=amount, banner=Range(-1,8))
+               experience=stock, stackXP=amount, banner=Range(-1,8,ID))
 
 # One step of the WoG cheat menu or of TrainerX. The game shows the menu, asks
 # for the text, looks the name up or changes one thing, and asks again.
@@ -705,22 +733,22 @@ hench = record("Henchman", unit=creatureId, status=Choice("new declined active d
 # has its name and its right-click text from the script.
 caption = record("Caption", kind=Range(-1,36), id=integer, own=bool, name=Text(80), text=Text(480))
 event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=integer,
-        hero=integer,level=integer,owner=integer,town=integer,active=bool,uses=stock,
+        hero=named(HERO),level=integer,owner=named(COLOR),town=named(ID),active=bool,uses=stock,
         subject=Text(80),answer=Text(96),choice=Range(-1,10),
-        x=integer,y=integer,z=integer,object=integer,subtype=integer,flags=Array(bool,6),
+        x=integer,y=integer,z=named(LAYER),object=named(OBJECT),subtype=named(SUBTYPE),flags=Array(bool,6),
         month=integer,week=integer,day=integer,units=Array(creatureId,7),counts=Array(stock,7),
         asked=bool,agreed=Range(-1,1),ctrl=bool,alt=bool,shift=bool,popup=bool,
         found=integer,name=Text(96),owned=bool,book=Range(0,2),names=Array(Text(48),10),
         mana=integer,movement=integer,primary=Array(integer,4),stocks=Array(integer,8),
-        skills=Array(Range(0,5),28),top=Range(3,5),faction=Range(0,8),
+        skills=Array(Range(0,5,MASTERY),28),top=Range(3,5,MASTERY),faction=Range(0,8,FACTION),
         mithril=bool,officers=bool,helpers=bool,mills=bool,own=bool,color=Text(40),
         current=integer,holder=Range(0,8),recipient=Range(0,8),tool=Range(0,9),
         commander=companion,henchman=hench),
       dict(action=Choice("cancel menu text apply find confirm pick popup"),command=editCommand,index=integer,
            target=Text(96),value=integer,mode=Choice("add set remove"),title=Text(1600),
            prompt=Text(256),labels=Array(Text(80),10),options=Array(editCommand,10),
-           ids=Array(integer,10),month=Range(0,65535),week=Range(0,4),day=Range(0,7),
-           object=Range(0,231),subtype=Range(-1,65535),level=Range(0,6424),
+           ids=Array(integer,10),month=Range(0,65535),week=Range(0,4),day=Range(0,7,WEEKDAY),
+           object=Range(0,231,OBJECT),subtype=Range(-1,65535,SUBTYPE),level=Range(0,6424),
            amount=stock,back=editCommand,notice=Text(400),log=bool,sound=Text(24),
            count=Range(0,5),pictures=Array(caption,5),failures=Array(Text(80),3)))
 
@@ -744,7 +772,7 @@ def choice_prefixes():
 
 
 def choices_header():
-    """Every choice and some lists of the catalog as C++ names. The game never
+    """Every choice and the names of the catalog that the engine lacks, for C++. The game never
     numbers a choice itself. An enum of its own takes its values from here, so
     that a choice which changes cannot leave a wrong number behind."""
     prefixes, done = choice_prefixes(), {}
@@ -762,13 +790,19 @@ def choices_header():
     for name, value in list(globals().items()):
         if isinstance(value, Choice):
             add(prefixes.get(id(value)) or name, value.names.split())
-    catalog = json.loads((Path(__file__).resolve().parent / "rules/catalog.json").read_bytes())
-    add("CatalogStat", catalog["Stat"])
     out = ["// Generated by era/schema.py.", "#ifndef ERA_CHOICES_H", "#define ERA_CHOICES_H", "namespace Era {"]
     # The last name counts them.
     out.extend("enum " + prefix + "Names { " + ", ".join(prefix + item[0].upper() + item[1:] for item in names)
                + ", " + prefix + "NamesCount };"
                for prefix, names in done.items())
+    # What rules read as `C.quality.relic`, where the engine has no enumerator.
+    for domain in domains.values():
+        names = missing(domain)
+        if names:
+            out.append(f"// {domain.doc}")
+            out.append(f"enum Catalog{domain.name}Names {{ " + ", ".join(
+                f"Catalog{domain.name}{call[0].upper()}{call[1:]} = {number}" for number, call in names)
+                + (f", Catalog{domain.name}NamesCount" if [n for n, _ in names] == list(range(len(names))) else "") + " };")
     return out + ["}", "#endif"]
 
 
@@ -828,10 +862,8 @@ def generate():
     # The same marker covers rule snapshots in the VC6 game, the C++17
     # interpreter, the content linker and the public declarations.
     here = Path(__file__).resolve().parent
-    catalog = json.loads((here / "rules/catalog.json").read_bytes())
-    names = []
-    for kind, ids in catalog.items():
-        names.append(f'{{"{kind}", {{{", ".join(map(json.dumps, ids))}}}}},')
+    names = [f'{{"{d.name}", {{{", ".join(f"{{{json.dumps(call)}, {number}}}" for call, number in d.names.items())}}}}},'
+             for d in domains.values() if d.names]
     manifest += ("\n".join(names)).encode()
     for path in ["bridge.h", "rule_api.h", "rules/api/game.luau"]:
         manifest += (here / path).read_bytes().replace(b"\r\n", b"\n")
@@ -845,8 +877,8 @@ def generate():
               f'const char schemaMarker[] = "H3ERA-SCHEMA:{int(version,16)}";', "}", "#endif"]
     # Declarative engine settings and the optional development tools share
     # the same typed dispatch as script-owned decisions.
-    identifiers = ["namespace " + k.lower() + " { enum { " + ", ".join(values) + " }; }"
-                   for k, values in catalog.items() if k in {"Creature", "Skill", "Resource", "Item"}]
+    identifiers = [f"namespace {d.table} {{ enum {{ " + ", ".join(f"{c} = {n}" for c, n in d.names.items()) + " }; }"
+                   for d in (CREATURE, SKILL, RESOURCE, ITEM)]
     signatures = [f"template<> struct Stage<{view}, {result}> {{ static constexpr Event key = on{name}; }};"
                   for name, (view, result) in events.items()]
     return {f: "\n".join(lines) + "\n" for f, lines in

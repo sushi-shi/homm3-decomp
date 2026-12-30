@@ -23,7 +23,7 @@ end
 
 local promotions: {[number]: number} = {
     [U.archangel] = U.supremeArchangel, [U.goldDragon] = U.diamondDragon,
-    [U.titan] = U.lordOfThunder, [U.archDevil] = U.hellBaron,
+    [U.greaterTitan] = U.lordOfThunder, [U.archDevil] = U.hellBaron,
     [U.ghostDragon] = U.bloodDragon, [U.blackDragon] = U.darknessDragon,
     [U.ancientBehemoth] = U.ghostBehemoth, [U.chaosHydra] = U.hellHydra,
     [U.phoenix] = U.sacredPhoenix,

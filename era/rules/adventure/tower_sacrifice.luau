@@ -29,16 +29,16 @@ local fees: {[Option]: {id: number, amount: number}} = {
 
 type Ability = {read name: string, read trait: number, read price: number, read major: boolean}
 local abilities: {Ability} = {
-    {name = "Flight", trait = trait.flying, price = 15, major = true},
-    {name = "Breath attack", trait = trait.breath, price = 15, major = true},
+    {name = "Flight", trait = trait.flyingArmy, price = 15, major = true},
+    {name = "Breath attack", trait = trait.hasExtendedAttack, price = 15, major = true},
     {name = "Undeath", trait = trait.undead, price = 10, major = false},
-    {name = "Life", trait = trait.living, price = 10, major = false},
+    {name = "Life", trait = trait.alive, price = 10, major = false},
     {name = "No morale", trait = trait.noMorale, price = 5, major = false},
     {name = "Two attacks", trait = trait.twoAttacks, price = 25, major = true},
-    {name = "Attack all adjacent enemies", trait = trait.manyHeads, price = 30, major = true},
+    {name = "Attack all adjacent enemies", trait = trait.multiHeaded, price = 30, major = true},
     {name = "No enemy retaliation", trait = trait.freeAttack, price = 20, major = true},
-    {name = "Immune to mind spells", trait = trait.mindImmune, price = 10, major = false},
-    {name = "Immune to fire spells", trait = trait.fireImmune, price = 10, major = false},
+    {name = "Immune to mind spells", trait = trait.immuneToMindSpells, price = 10, major = false},
+    {name = "Immune to fire spells", trait = trait.immuneToFireSpells, price = 10, major = false},
     {name = "No melee penalty", trait = trait.noMeleePenalty, price = 10, major = false},
 }
 local flight, breath, undeath, life, twice, around, sober = 1, 2, 3, 4, 6, 7, 11
@@ -108,17 +108,17 @@ end
 
 -- A stack that teleports cannot use wings, whoever gave them.
 local function ground(e: E.StackTurn, _: E.StackTurnResult)
-    if teleports(e.stack.creature) and e.stack:is(trait.flying) then e.stack:mark(trait.flying, false) end
+    if teleports(e.stack.creature) and e.stack:is(trait.flyingArmy) then e.stack:mark(trait.flyingArmy, false) end
 end
 
 local function canLearn(kind: W.Creature, id: number): boolean
     local known = lessons(kind)
     if kind:is(abilities[id].trait) or table.find(known, id) then return false end
     if id == flight then return not teleports(kind.id) end
-    if id == breath then return not kind:is(trait.manyHeads) end
+    if id == breath then return not kind:is(trait.multiHeaded) end
     if id == undeath or id == life then return not table.find(known, undeath) and not table.find(known, life) end
     if id == around then
-        return not kind:is(trait.breath) and kind.id ~= creature.vampireLord and kind.id ~= creature.ghost
+        return not kind:is(trait.hasExtendedAttack) and kind.id ~= creature.nosferatu and kind.id ~= creature.ghost
             and kind.id ~= creature.bloodDragon
     end
     return id ~= sober or kind.ranged
@@ -148,7 +148,7 @@ local function offer(kind: W.Creature, step: Steps, option: Option): string?
         return if kind.id ~= creature.ghost then words.growth({bonus = step.growth}) else nil
     elseif option == "shots" then
         local shoots = (Ranks.lasting() and Lines.has(Lines.of(kind.id), "f", string.byte("S")))
-            or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.centaurCaptain)
+            or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.eliteCentaur)
         return if kind.shots < 24 and shoots then words.ammunition() else nil
     elseif not G.enabled("mithril") then return nil
     elseif option == "charges" then return if step.bars ~= 0 then words.charge() else nil end
@@ -237,7 +237,7 @@ local function buy(hero: W.Hero, tower: W.Object, owner: W.Player, kind: W.Creat
         kind:grant(abilities[id].trait, true)
         if id == undeath then
             kind:grant(trait.noMorale, true)
-            kind:grant(trait.living, false)
+            kind:grant(trait.alive, false)
         elseif id == life then
             kind:grant(trait.undead, false)
             kind:grant(trait.noMorale, false)

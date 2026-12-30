@@ -7,7 +7,7 @@ local function minimum(stat: number): number
 end
 
 local function machine(id: number): boolean
-    return id == C.skill.ballistics or id == C.skill.artillery or id == C.skill.firstAid
+    return id == C.skill.siegeBallistics or id == C.skill.battlefieldBallistics or id == C.skill.firstAid
 end
 
 return table.freeze({

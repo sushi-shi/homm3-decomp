@@ -40,8 +40,8 @@ local function messenger(creature: W.Creature)
     creature.defense = 8
     creature.minDamage = if air then 4 else 3
     creature.maxDamage = if air then 6 else 5
-    creature:grant(trait.flying, air)
-    for _, id in ipairs({trait.mindImmune, trait.wide, trait.breath, trait.manyHeads, trait.shooter, trait.king1}) do
+    creature:grant(trait.flyingArmy, air)
+    for _, id in ipairs({trait.immuneToMindSpells, trait.doubleWide, trait.hasExtendedAttack, trait.multiHeaded, trait.shootingArmy, trait.king1}) do
         creature:grant(id, false)
     end
 end
@@ -126,9 +126,9 @@ local function start(_: E.MapRead, _: E.MapReadResult)
         local army = if hero then hero.army else nil
         if not hero or not army then continue end
         if id == C.hero.erdamon then
-            hero:setSkill(skill.tactics, 0)
+            hero:setSkill(skill.battleTactics, 0)
             hero:setSkill(skill.estates, 0)
-            hero:setSkill(skill.armorer, 2)
+            hero:setSkill(skill.defense, 2)
         end
         for _, troop in ipairs(army.troops) do
             for _, line in ipairs(Settlements.lines) do

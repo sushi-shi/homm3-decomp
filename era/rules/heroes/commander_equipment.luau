@@ -55,7 +55,7 @@ local function draw(_: E.MapPrepared, _r: E.MapPreparedResult)
     local pool: {number} = {}
     for id = 0, 27 do
         local topic = game:skill(id)
-        local machine = id == C.skill.ballistics or id == C.skill.artillery or id == C.skill.firstAid
+        local machine = id == C.skill.siegeBallistics or id == C.skill.battlefieldBallistics or id == C.skill.firstAid
         if topic and not topic.banned and not (machine and G.enabled("warfare")) then table.insert(pool, id) end
     end
     for i, piece in ipairs(pieces) do

@@ -36,12 +36,12 @@ local function skillSpecialty(hero: W.Hero): Detail?
         text ..= "\n" .. training.empower()
     elseif id == C.skill.luck then
         text ..= "\n" .. training.luckyBlow({damage = 10 + level})
-    elseif id == C.skill.sorcery or (id >= C.skill.fireMagic and id <= C.skill.earthMagic) then
+    elseif id == C.skill.sorcery or (id >= C.skill.schoolOfFireMagic and id <= C.skill.schoolOfEarthMagic) then
         text ..= "\n" .. training.regainCast({chance = math.min(level + 9, 100)})
     elseif gain ~= 0 then
         text ..= "\n" .. training.specialtyBonus({bonus = gain})
     end
-    return {text = text, picture = {C.picture.skill, 3 * id + 5}}
+    return {text = text, picture = {C.picture.secondarySkill, 3 * id + 5}}
 end
 
 local function creatureSpecialty(hero: W.Hero): Detail?
@@ -50,7 +50,7 @@ local function creatureSpecialty(hero: W.Hero): Detail?
     if id == C.creature.ballista then
         local text = if h.hero == C.hero.arlach then training.machineEfficiency({bonus = h.level + 14})
             else training.ballistaShots({shots = 1 + math.min(5, h.level // 20)})
-        return {text = text, picture = {C.picture.skill, 3 * C.skill.artillery + 5}}
+        return {text = text, picture = {C.picture.secondarySkill, 3 * C.skill.battlefieldBallistics + 5}}
     elseif G.enabled("creature_specialists") then
         return nil
     else
@@ -64,7 +64,7 @@ local function creatureSpecialty(hero: W.Hero): Detail?
             text ..= "Attack +" .. tostring(t.attack) .. ", Defense +" .. tostring(t.defense)
                 .. ", damage +" .. tostring(t.damage) .. ", health +" .. tostring(t.health) .. "%, speed +1."
         end
-        return {text = text, picture = {C.picture.creature, id}}
+        return {text = text, picture = {C.picture.monster, id}}
     end
 end
 
@@ -80,15 +80,15 @@ local function spellSpecialty(hero: W.Hero): Detail?
         text ..= "\n" .. training.spellEffect({bonus = gain})
     elseif id == C.spell.resurrection or id == C.spell.animateDead then
         text ..= "\n" .. training.recoveredHealth({health = 20 * (level + h.primary[2])})
-    elseif id == C.spell.titanBolt then
+    elseif id == C.spell.titansLightningBolt then
         text ..= "\n" .. training.criticalStrike()
     elseif h.hero == C.hero.alamar or h.hero == C.hero.thunar then
         text ..= "\n" .. training.summonedHealth({bonus = 22 + 3 * level})
-    elseif id == C.spell.cure and h.hero == C.hero.uland then
+    elseif id == C.spell.cure and h.hero == C.hero.clova then
         text ..= "\n" .. (if level >= 50 then training.quadrupleHealing() else training.doubleHealing())
-    elseif id == C.spell.visions and A.oneOf(h.hero, {C.hero.lordHaart, C.hero.torosar, C.hero.vey, C.hero.pasis}) then
+    elseif id == C.spell.identify and A.oneOf(h.hero, {C.hero.lordHaart, C.hero.torosar, C.hero.vey, C.hero.pasis}) then
         text = training.commanderSkills({hero = hero.name})
-    elseif id == C.spell.fireWall or (id >= C.spell.magicArrow and id <= C.spell.deathRipple) then
+    elseif id == C.spell.fireWall or (id >= C.spell.magicBolt and id <= C.spell.deathRipple) then
         local interval = castIntervals[id - 12]
         text ..= "\n" .. training.extraCasts({casts = level // interval, levels = interval})
     else

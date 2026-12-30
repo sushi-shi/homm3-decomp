@@ -51,8 +51,8 @@ end
 
 local function volley(h: Records.Adventurer, efficiency: number, kind: number, subject: number)
     local w, item = h.worn, C.item
-    local factor = 1 + h.career.skills[C.skill.artillery] + point(w[item.ammoCart]) + point(w[item.speculum])
-        + point(w[item.spyglass]) + point(w[item.goldTowerArrow]) + point(kind == 1 or subject == C.creature.ballista)
+    local factor = 1 + h.career.skills[C.skill.battlefieldBallistics] + point(w[item.ammoCart]) + point(w[item.speculum])
+        + point(w[item.spyglass]) + point(w[item.miredInNeutrality]) + point(kind == 1 or subject == C.creature.ballista)
     local base = h.level + 3 * h.primary[0]
     return {low = percent((base + 1) * factor, efficiency), high = percent((base + 50) * factor, efficiency)}
 end

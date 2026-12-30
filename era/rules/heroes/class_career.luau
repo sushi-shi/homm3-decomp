@@ -71,7 +71,7 @@ local function improve(hero: W.Hero, level: number)
         if count >= 3 and A.chance(25) then
             local stat = G.roll(0, 3)
             if hero:primaryRoom(stat) > 0 then
-                if owner.present then ui:message(text.honorSkill(), {C.picture.attack + stat, 1}) end
+                if owner.present then ui:message(text.honorSkill(), {C.picture.primarySkillAttack + stat, 1}) end
                 hero:improve(stat, 1)
             end
         end

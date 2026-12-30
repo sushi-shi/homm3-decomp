@@ -19,7 +19,7 @@ local schooling = State.profile("advanced_classes.notice.training", 0)
 
 local function introduction(e: E.TurnStarted, _: E.TurnStartedResult)
     if World.game.day ~= 1 or not assert(e.player).present then return end
-    local dragon = {C.picture.creature, C.creature.faerieDragon}
+    local dragon = {C.picture.monster, C.creature.faerieDragon}
     if overview:get() == 0 and World.ui:message(T.advanced_classes.career.introduction(), dragon) then overview:set(1) end
     if schooling:get() == 0 and World.ui:message(T.advanced_classes.training.introduction(), dragon) then schooling:set(1) end
 end

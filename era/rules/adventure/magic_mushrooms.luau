@@ -9,10 +9,10 @@ local words = require("../api/text").magic_mushrooms
 
 -- The day a hero's borrowed mastery ends, always a Monday, by school.
 local ends: {[number]: State.Saved<W.Hero>} = {
-    [C.skill.airMagic] = State.hero("magic_mushrooms.air"),
-    [C.skill.waterMagic] = State.hero("magic_mushrooms.water"),
-    [C.skill.earthMagic] = State.hero("magic_mushrooms.earth"),
-    [C.skill.fireMagic] = State.hero("magic_mushrooms.fire"),
+    [C.skill.schoolOfAirMagic] = State.hero("magic_mushrooms.air"),
+    [C.skill.schoolOfWaterMagic] = State.hero("magic_mushrooms.water"),
+    [C.skill.schoolOfEarthMagic] = State.hero("magic_mushrooms.earth"),
+    [C.skill.schoolOfFireMagic] = State.hero("magic_mushrooms.fire"),
 }
 
 local function active(hero: W.Hero, school: number): boolean
@@ -34,7 +34,7 @@ local function mushroom(subtype: number, school: number, name: () -> string, hin
         local monday = Site.week() * 7 + 1
         ends[school]:set(hero, monday)
         W.ui:message(words.learned({day = monday, school = G.name("skill", school)}),
-            {C.picture.skill, 3 * school + 5})
+            {C.picture.secondarySkill, 3 * school + 5})
         return true
     end
 
@@ -47,9 +47,9 @@ local function cast(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local site = Site.define("magic_mushrooms", {
-    mushroom(Site.subtypes.air, C.skill.airMagic, words.airName, words.airHint),
-    mushroom(Site.subtypes.water, C.skill.waterMagic, words.waterName, words.waterHint),
-    mushroom(Site.subtypes.earth, C.skill.earthMagic, words.earthName, words.earthHint),
-    mushroom(Site.subtypes.fire, C.skill.fireMagic, words.fireName, words.fireHint),
+    mushroom(Site.subtypes.air, C.skill.schoolOfAirMagic, words.airName, words.airHint),
+    mushroom(Site.subtypes.water, C.skill.schoolOfWaterMagic, words.waterName, words.waterHint),
+    mushroom(Site.subtypes.earth, C.skill.schoolOfEarthMagic, words.earthName, words.earthHint),
+    mushroom(Site.subtypes.fire, C.skill.schoolOfFireMagic, words.fireName, words.fireHint),
 })
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, cast = cast})

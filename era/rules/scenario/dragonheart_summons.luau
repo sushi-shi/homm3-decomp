@@ -69,10 +69,10 @@ end
 -- The Gold Tower Arrow strengthens the towers of a besieged hero. A besieger
 -- silences them with it, unless they have it too.
 local function towers(e: E.HeroNumber, r: E.HeroNumberResult)
-    local hero, arrow = e.hero, W.game:artifact(item.goldTowerArrow)
+    local hero, arrow = e.hero, W.game:artifact(item.miredInNeutrality)
     if not hero or not arrow or not arrow.finished or hero:equipped(arrow.id) == 0 or G.enabled("advanced_classes") then return end
     if e.id == 1 then
-        r.value = 2 + hero:skill(C.skill.ballistics)
+        r.value = 2 + hero:skill(C.skill.siegeBallistics)
     elseif r.value == e.base then
         r.value = 0
     end
@@ -88,7 +88,7 @@ local function answer(e: E.StackNumber, r: E.StackNumberResult)
 end
 
 local function secondBlow(e: E.StackNumber, r: E.StackNumberResult)
-    if not e.ranged and not e.stack:is(trait.shooter) and wears(e.stack, item.barbarianLordsAxeOfFerocity) then r.value += 1 end
+    if not e.ranged and not e.stack:is(trait.shootingArmy) and wears(e.stack, item.barbarianLordsAxeOfFerocity) then r.value += 1 end
 end
 
 local function courage(e: E.StackNumber, r: E.StackNumberResult)

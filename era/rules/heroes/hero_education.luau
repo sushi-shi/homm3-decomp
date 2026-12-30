@@ -22,7 +22,7 @@ end
 
 local function award(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = assert(e.hero)
-    local rank = hero:skill(skill.scholar)
+    local rank = hero:skill(skill.magicScholar)
     if rank <= 0 or e.level <= 0 then return end
     local total = tutoring:get(hero) + credit(rank, e.level)
     if total <= Chance.maximum then tutoring:set(hero, total) end
@@ -31,7 +31,7 @@ end
 -- Each hero spends one movement point per whole lesson. Unused credit
 -- stays with the tutor even after a change in rank.
 local function teach(teacher: W.Hero, student: W.Hero, balance: number, human: boolean)
-    local rank = teacher:skill(skill.scholar)
+    local rank = teacher:skill(skill.magicScholar)
     local owner = teacher.owner
     if rank < 1 or balance <= 0 or not owner or owner ~= student.owner then return end
     local size = lessonSize(rank)
@@ -64,7 +64,7 @@ local function extend(id: number, note: (rank: number) -> string)
 end
 
 local function tutoringText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.scholar, function(rank: number): string
+    extend(skill.magicScholar, function(rank: number): string
         return T.experience_exchange.tutoring({credit = credit(rank, 10), experience = lessonSize(rank)})
     end)
 end
@@ -80,7 +80,7 @@ local function candidates(hero: W.Hero, rank: number, wisdom: number): {number}
     local id = 0
     local s = W.game:spell(id)
     while s do
-        if s.level >= 1 and s.level <= highest and id ~= spell.titanBolt and not s.banned and not hero:knows(id) then
+        if s.level >= 1 and s.level <= highest and id ~= spell.titansLightningBolt and not s.banned and not hero:knows(id) then
             table.insert(pool, id)
         end
         id += 1
@@ -138,7 +138,7 @@ local function research(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = assert(e.player)
     if W.game.day <= 1 or W.game.weekday ~= 1 then return end
     for _, hero in ipairs(player.allHeroes) do
-        local rank = hero:skill(skill.scholar)
+        local rank = hero:skill(skill.magicScholar)
         if not hero.book or rank < 1 then continue end
         local pool = candidates(hero, rank, hero:skill(skill.wisdom))
         if #pool == 0 or not Chance.succeeds(chance(rank)) then continue end
@@ -149,7 +149,7 @@ local function research(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 local function scholarText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.scholar, function(rank: number): string
+    extend(skill.magicScholar, function(rank: number): string
         return T.scholar.skill({chance = Chance.percentage(chance(rank)), level = studyLimit(rank)})
     end)
 end
@@ -197,7 +197,7 @@ local function study(e: E.Clicked, r: E.ClickedResult)
         for _, piece in ipairs(pieces(hero)) do
             local id = piece.spell
             local scroll = game:spell(id)
-            if not scroll or copies[id] or scroll.banned or id == spell.titanBolt or hero:knows(id)
+            if not scroll or copies[id] or scroll.banned or id == spell.titansLightningBolt or hero:knows(id)
                 or scroll.level < 1 or scroll.level > reach then continue end
             offers[id] = G.measure("cost", scroll:mana(0))
             copies[id] = piece

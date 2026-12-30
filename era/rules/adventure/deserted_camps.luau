@@ -14,11 +14,11 @@ local most = 2147483647
 local march = 100
 
 local supplies: {[number]: number} = {
-    [U.dendroidGuard] = R.wood, [U.dendroidSoldier] = R.wood, [U.woodElf] = R.wood, [U.grandElf] = R.wood,
+    [U.treefolk] = R.wood, [U.briarTreefolk] = R.wood, [U.woodElf] = R.wood, [U.grandElf] = R.wood,
     [U.stoneGolem] = R.ore, [U.ironGolem] = R.ore, [U.dwarf] = R.ore, [U.battleDwarf] = R.ore,
-    [U.genie] = R.mercury, [U.masterGenie] = R.mercury, [U.devil] = R.mercury, [U.archDevil] = R.mercury,
+    [U.genie] = R.mercury, [U.caliph] = R.mercury, [U.devil] = R.mercury, [U.archDevil] = R.mercury,
     [U.redDragon] = R.sulfur, [U.blackDragon] = R.sulfur, [U.rustDragon] = R.sulfur,
-    [U.titan] = R.gems, [U.faerieDragon] = R.gems, [U.crystalDragon] = R.crystal,
+    [U.greaterTitan] = R.gems, [U.faerieDragon] = R.gems, [U.crystalDragon] = R.crystal,
     [U.goldGolem] = R.gold, [U.diamondGolem] = R.mithril, [U.diamondDragon] = R.mithril,
 }
 

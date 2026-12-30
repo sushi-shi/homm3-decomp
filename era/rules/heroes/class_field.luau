@@ -102,7 +102,7 @@ end
 
 -- War machines and the towers of a siege.
 local function engine(id: number): boolean
-    return machine(id) or id == C.creature.arrowTowers
+    return machine(id) or id == C.creature.arrowTower
 end
 
 -- What the First Aid Tent taught a kind of creature: attack, defense, health,

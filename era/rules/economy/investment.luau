@@ -18,7 +18,7 @@ local mostGold, mostGrowth = 1000000, 16000
 
 -- Upgraded dwellings are 7 to 13 on the town's list.
 local function standing(town: W.Town, tier: number): boolean
-    return town:has(C.building.upgradedDwelling1 + tier - 1) and town:unit(tier + 6) >= 0
+    return town:has(C.building.dwelling0Upg + tier - 1) and town:unit(tier + 6) >= 0
 end
 
 local function richTown(town: W.Town): boolean

@@ -61,7 +61,7 @@ local function shield(_: E.Configuring, _r: E.ConfiguringResult)
     if not artifact then return end
     artifact.kind = 5 -- left hand
     for stat = 0, 3 do artifact:strengthen(stat, power()) end
-    artifact:lend(Inventory.spell.dimensionDoor)
+    artifact:lend(Inventory.spell.dimensionWalk)
     artifact.freeAttack = true
 end
 

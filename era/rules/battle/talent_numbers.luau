@@ -23,7 +23,7 @@ local function armor(e: E.StackNumber, r: E.StackNumberResult)
         return
     end
     local f, full = Ranks.of(attacker), e.base
-    if attacker.creature == unit.behemoth then
+    if attacker.creature == unit.youngBehemoth then
         full = Lines.truncate(full + e.stack.defense * 0.4)
     elseif attacker.creature == unit.ancientBehemoth then
         full = Lines.truncate(full + e.stack.defense * 0.8)
@@ -51,8 +51,8 @@ local function rivals(attacker: number, enemy: number): boolean
     if angels(attacker) then return devils(enemy) end
     if devils(attacker) then return angels(enemy) end
     if attacker == unit.blackDragon or attacker == unit.darknessDragon then
-        return enemy == unit.titan or enemy == unit.lordOfThunder
-    elseif attacker == unit.titan or attacker == unit.lordOfThunder then
+        return enemy == unit.greaterTitan or enemy == unit.lordOfThunder
+    elseif attacker == unit.greaterTitan or attacker == unit.lordOfThunder then
         return enemy == unit.blackDragon or enemy == unit.darknessDragon
     end
     return false
@@ -104,16 +104,16 @@ end
 -- give maximum spell levels, separately for hostile and all casters.
 local schools: {[string]: number} = {a = 1, f = 2, w = 4, e = 8}
 local wards: {[string]: {number}} = {
-    C = {spell.iceBolt, spell.frostRing},
-    L = {spell.lightningBolt, spell.chainLightning, spell.titanBolt},
-    R = {spell.armageddon},
+    C = {spell.iceRay, spell.frostRing},
+    L = {spell.lightningBolt, spell.chainLightning, spell.titansLightningBolt},
+    R = {spell.firestorm},
     M = {spell.meteorShower},
-    I = {spell.implosion},
+    I = {spell.decay},
     B = {spell.blind},
     K = {spell.berserk},
     H = {spell.hypnotize},
-    S = {spell.slow},
-    O = {spell.fireWall, spell.fireball, spell.landMine, spell.armageddon, spell.fireShield, spell.inferno},
+    S = {spell.muckAndMire},
+    O = {spell.fireWall, spell.spontaneousCombustion, spell.landMine, spell.firestorm, spell.fireShield, spell.fireblast},
     m = {spell.blind, spell.berserk, spell.sorrow, spell.hypnotize, spell.forgetfulness},
 }
 
@@ -127,7 +127,7 @@ local function protected(code: number, id: number, friendly: boolean): boolean
     if school then return (key == lower or not friendly) and bit32.band(magic.schools, school) ~= 0 end
     if friendly then return false end
     if code >= string.byte("1") and code <= string.byte("5") then return magic.level <= code - string.byte("0") end
-    if key == "D" then return (id >= spell.magicArrow and id <= spell.meteorShower) or id == spell.armageddon end
+    if key == "D" then return (id >= spell.magicBolt and id <= spell.meteorShower) or id == spell.firestorm end
     local group = wards[key]
     return group ~= nil and table.find(group, id) ~= nil
 end

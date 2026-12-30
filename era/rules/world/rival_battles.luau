@@ -15,7 +15,7 @@ local function valuePits(_: E.Configuring, _r: E.ConfiguringResult)
     if fiend then fiend.worth = math.min(1000000, fiend.worth * 6 // 5) end
 end
 
-local demonLine = {[unit.demon] = true, [unit.hornedDemon] = true}
+local demonLine = {[unit.singleHornedDemon] = true, [unit.dualHornedDemon] = true}
 
 -- What a Pit Lord may turn into Demons: neither the best troops, nor those
 -- of the hero's specialty.
@@ -24,21 +24,21 @@ local function victim(creature: W.Creature, special: number): boolean
     local upgrade = game:creature(special)
     local better = if upgrade then upgrade.upgrade else nil
     return creature.living and creature.tier >= 1 and creature.tier <= limit and creature.id ~= special
-        and creature ~= better and not demonLine[creature.id] and creature.id ~= unit.pitLord
+        and creature ~= better and not demonLine[creature.id] and creature.id ~= unit.pitFoe
 end
 
 -- Pick one stack. If the army is full, the sacrifice must vacate its place.
 -- Otherwise spend only enough health for whole demons.
 local function sacrifice(hero: W.Hero, army: W.Army)
-    local product = game:creature(unit.demon)
+    local product = game:creature(unit.singleHornedDemon)
     if not product then return end
     local kind = hero.specialty
-    local special = if kind == C.specialty.creature or kind == C.specialty.universal then hero.specialtySubject else -1
+    local special = if kind == C.specialty.creature or kind == C.specialty.creatureUniversal then hero.specialtySubject else -1
     local troops, room, budget = army.troops, #army.troops < 7, 0
     local demons: W.Troop? = nil
     for _, troop in ipairs(troops) do
         local creature = game:creature(troop.creature)
-        if creature and creature.id == unit.pitLord then
+        if creature and creature.id == unit.pitFoe then
             budget += troop.count * G.measure("power", 0, {of = "rival_recovery", level = creature.tier})
         elseif demonLine[troop.creature] then
             room = true
@@ -64,7 +64,7 @@ local function sacrifice(hero: W.Hero, army: W.Army)
     local place = best.slot
     best.count -= payment
     if demons then demons.count += gain
-    elseif not army:add(unit.demon, gain) then army:set(place, unit.demon, gain) end
+    elseif not army:add(unit.singleHornedDemon, gain) then army:set(place, unit.singleHornedDemon, gain) end
 end
 
 -- The winner gets losses back once, before a sacrifice. Field recovery can
@@ -107,7 +107,7 @@ local crossing = {
 }
 local function passage(e: E.Visited, _: E.VisitedResult)
     local hero, gate = e.hero, e.object
-    if e.human or not hero or not gate or gate.site ~= C.object.twoWayMonolith then return end
+    if e.human or not hero or not gate or gate.site ~= C.object.lithTwoway then return end
     local here = hero.square
     if not here or here == gate.square then return end
     local from, to = math.min(gate.id, here.id), math.max(gate.id, here.id)

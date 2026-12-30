@@ -37,8 +37,8 @@ local function affinity(hero: number): {number}
     if hero == C.hero.lordHaart then return {-7, 0, 7} end
     if hero == C.hero.adela then return {5, 0, -5} end
     if hero == C.hero.terek or hero == C.hero.zubin then return {1, 1, 0} end
-    if A.oneOf(hero, {C.hero.neela, C.hero.olema, C.hero.ash, C.hero.xsi, C.hero.darkstorn, C.hero.mirlanda, C.hero.brissa, C.hero.labetha}) then return {6, -4, 0} end
-    if A.oneOf(hero, {C.hero.isra, C.hero.clavius, C.hero.vidomina, C.hero.nagash}) then return {2, -4, 2} end
+    if A.oneOf(hero, {C.hero.neelam, C.hero.olema, C.hero.ash, C.hero.xsi, C.hero.darkstorn, C.hero.mirlanda, C.hero.brissa, C.hero.labetha}) then return {6, -4, 0} end
+    if A.oneOf(hero, {C.hero.isra, C.hero.clavius, C.hero.viDomina, C.hero.nagash}) then return {2, -4, 2} end
     return {0, 0, 0}
 end
 
@@ -84,7 +84,7 @@ local function scores(hero: number, level: number, limit: number, ranks: {number
         })
     end
 
-    local machines = math.max(ranks[C.skill.ballistics], ranks[C.skill.artillery], ranks[C.skill.firstAid])
+    local machines = math.max(ranks[C.skill.siegeBallistics], ranks[C.skill.battlefieldBallistics], ranks[C.skill.firstAid])
     local bias = affinity(hero)
     local tribute = if facts.commander == 16 then facts.kills // 25 else 0
     local easy = A.enabled(A.EasierClasses)
@@ -100,7 +100,7 @@ local function scores(hero: number, level: number, limit: number, ranks: {number
         local track = bit32.lshift(1, i)
         for id = 0, 27 do
             if Skills.careerSkill(id, joined) ~= id then continue end
-            local rank = if joined and id == C.skill.artillery then machines else ranks[id]
+            local rank = if joined and id == C.skill.battlefieldBallistics then machines else ranks[id]
             if rank == 0 then continue end
             base += careers[id].points[i + 1]
             if rank >= 4 and careers[id].track == track then info.shares[i + 3] += 2 end

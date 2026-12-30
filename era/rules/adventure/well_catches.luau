@@ -49,11 +49,11 @@ end
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     local spells: {number} = {}
     local gear: {number} = {}
-    for id = 0, C.spell.summonAir do
+    for id = 0, C.spell.summonAirElemental do
         local one = W.game:spell(id)
         if one and one.sold then table.insert(spells, id) end
     end
-    for id = item.centaurAxe, 158 do
+    for id = item.centaursAxe, 158 do
         local one = W.game:artifact(id)
         if one and not one.banned and not one.disabled and id ~= item.artifactLock and id ~= item.highlightedSlot then
             table.insert(gear, id)

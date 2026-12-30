@@ -26,7 +26,7 @@ end
 local function bank(e: E.LevelOffered, r: E.LevelOfferedResult)
     local hero = e.hero
     if e.setup or r.handled or r.primary < 0 or not hero.owner or not hero.owner.human or G.enabled("third_class") then return end
-    banked:set(hero, banked:get(hero) + credits(hero:skill(C.skill.scholar)))
+    banked:set(hero, banked:get(hero) + credits(hero:skill(C.skill.magicScholar)))
     r.primary = -1
     r.words = T.custom_primary.spendHint({points = points(banked:get(hero))})
 end
@@ -38,7 +38,7 @@ local function spend(e: E.Clicked, r: E.ClickedResult)
     local credit, room = banked:get(hero), hero:primaryRoom(e.slot)
     local limit = math.min(credit // point, room)
     local balance = {points = points(credit)}
-    local picture = {C.picture.attack + e.slot, math.max(0, limit)}
+    local picture = {C.picture.primarySkillAttack + e.slot, math.max(0, limit)}
     if limit <= 0 then
         ui:message(if room == 0 then text.limitReached() else text.insufficient(balance), picture)
         return
@@ -58,7 +58,7 @@ local function necromancy(e: E.Clicked, r: E.ClickedResult)
     if not hero or not hero.owner or not hero.owner.present or e.slot ~= C.skill.necromancy or W.ui.held >= 0 then return end
     r.handled = true
     local off = resting:on(hero)
-    if W.ui:ask(if off then text.resume() else text.stop(), {C.picture.skill, 3 * C.skill.necromancy + 5}) then
+    if W.ui:ask(if off then text.resume() else text.stop(), {C.picture.secondarySkill, 3 * C.skill.necromancy + 5}) then
         resting:mark(hero, not off)
         W.ui:refresh()
     end

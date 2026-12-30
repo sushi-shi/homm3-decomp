@@ -31,7 +31,7 @@ local function open(secret: number, path: number)
     known:set(bit32.bor(known:get(), here:get()))
     ui:sound("ULTIMATEARTIFACT.wav")
     ui:message(T.advanced_classes.officers.classUnlocked({path = Roles.names[path]}),
-        {C.picture.creature, C.creature.faerieDragon + 65536})
+        {C.picture.monster, C.creature.faerieDragon + 65536})
 end
 
 -- A click in the window with the first classes, 0 for anything else in it.

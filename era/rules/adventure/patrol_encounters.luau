@@ -41,10 +41,10 @@ local function stash(hero: W.Hero, owner: W.Player, s: Site): Deal?
     if not owner.human and Troops.power(hero) // 2 < s.subtype * guard.fightValue then return nil end
     return {
         offer = {
-            pick = true, look = true, visitor = {kind = picture.creature, id = s.unit},
+            pick = true, look = true, visitor = {kind = picture.monster, id = s.unit},
             story = words.cache(), question = words.cachePrompt(),
             cards = {{kind = s.resource, id = 0, caption = tostring(s.quantity)},
-                {kind = picture.creature, id = s.unit, caption = tostring(s.subtype)}},
+                {kind = picture.monster, id = s.unit, caption = tostring(s.subtype)}},
         },
         accept = function()
             if owner.human and not hero:fight(s.unit, s.subtype) then return true end
@@ -103,7 +103,7 @@ local function instructor(hero: W.Hero, owner: W.Player, s: Site): Deal?
         offer = {
             pick = price <= purse // 2 and troop.count >= 4 * (8 - creature.tier) ^ 2, look = true,
             visitor = face(10 + s.subtype), story = words.instructor(), question = words.instructorPrompt(),
-            cards = {{kind = picture.creature, id = troop.creature, caption = tostring(troop.count)},
+            cards = {{kind = picture.monster, id = troop.creature, caption = tostring(troop.count)},
                 {kind = picture.experience, id = 0, caption = "+" .. tostring(tenth - learned)},
                 {kind = gold, id = 0, caption = "-" .. tostring(price)}},
         },
@@ -124,7 +124,7 @@ local function mentor(hero: W.Hero, owner: W.Player, s: Site): Deal?
         offer = {
             pick = s.quantity <= available // 2, look = true, visitor = face(14 + s.subtype),
             story = words.mentor({movement = movement}), question = words.mentorPrompt(),
-            cards = {{kind = picture.attack + s.subtype, id = 0, caption = "+" .. tostring(s.variant)},
+            cards = {{kind = picture.primarySkillAttack + s.subtype, id = 0, caption = "+" .. tostring(s.variant)},
                 {kind = s.resource, id = 0, caption = "-" .. tostring(s.quantity)}},
         },
         accept = function()
@@ -161,11 +161,11 @@ local function spirit(hero: W.Hero, owner: W.Player, s: Site): Deal?
 end
 
 local undead = {
-    {unit.walkingDead, unit.zombie, unit.mummy},
+    {unit.zombie, unit.zombieLord, unit.mummy},
     {unit.wight, unit.wraith, unit.ghost},
-    {unit.vampire, unit.vampireLord, unit.vampireLord},
+    {unit.vampire, unit.nosferatu, unit.nosferatu},
     {unit.lich, unit.powerLich, unit.powerLich},
-    {unit.blackKnight, unit.dreadKnight, unit.nightmare},
+    {unit.blackKnight, unit.blackLord, unit.nightmare},
     {unit.boneDragon, unit.ghostDragon, unit.ghostDragon},
     {unit.bloodDragon, unit.bloodDragon, unit.dracolich},
 }
@@ -195,8 +195,8 @@ local function necromancer(hero: W.Hero, owner: W.Player, s: Site): Deal?
         offer = {
             pick = tier >= 3, look = true, visitor = face(2),
             story = words.necromancer(), question = words.necromancerPrompt(),
-            cards = {{kind = picture.creature, id = creature.id, caption = "-" .. tostring(troop.count)},
-                {kind = picture.creature, id = risen.id, caption = "+" .. tostring(amount)}},
+            cards = {{kind = picture.monster, id = creature.id, caption = "-" .. tostring(troop.count)},
+                {kind = picture.monster, id = risen.id, caption = "+" .. tostring(amount)}},
         },
         accept = function()
             local slot = troop.slot
@@ -290,11 +290,11 @@ local function conflict(hero: W.Hero, owner: W.Player, s: Site): Deal?
     if not owner.human and own // 2 < danger then return nil end
     return {
         offer = {
-            pick = true, look = true, visitor = {kind = picture.attack, id = 0},
+            pick = true, look = true, visitor = {kind = picture.primarySkillAttack, id = 0},
             story = words.rescue({allies = many(s.unit), enemies = many(s.other)}), question = words.rescuePrompt(),
-            cards = {{kind = picture.creature, id = s.unit, caption = tostring(count)},
-                {kind = picture.attack, id = 0, caption = ""},
-                {kind = picture.creature, id = s.other, caption = tostring(enemies)}},
+            cards = {{kind = picture.monster, id = s.unit, caption = tostring(count)},
+                {kind = picture.primarySkillAttack, id = 0, caption = ""},
+                {kind = picture.monster, id = s.other, caption = tostring(enemies)}},
         },
         accept = function()
             if not owner.human then
@@ -308,7 +308,7 @@ local function conflict(hero: W.Hero, owner: W.Player, s: Site): Deal?
             if left < 1 then return true end
             local thanks = math.min(room(owner, gold), left * reward)
             if left == count and W.ui:choose(words.fullRescue(),
-                {picture.creature, count * 65536 + s.unit, gold, thanks}, false) == 1 then
+                {picture.monster, count * 65536 + s.unit, gold, thanks}, false) == 1 then
                 if not hero.army:add(s.unit, count) then hero:offerTroops(s.unit, count) end
             else
                 if left < count then W.ui:message(words.partialRescue(), {gold, thanks}) end
@@ -361,7 +361,7 @@ local function captives(hero: W.Hero, owner: W.Player, s: Site): Deal?
     return {
         offer = {
             pick = true, look = true, visitor = face(0), story = words.captives(), question = words.captivesPrompt(),
-            cards = {{kind = picture.creature, id = unit.rogue, caption = tostring(s.subtype)},
+            cards = {{kind = picture.monster, id = unit.rogue, caption = tostring(s.subtype)},
                 {kind = gold, id = 0, caption = "-" .. tostring(s.quantity)}},
         },
         accept = function()

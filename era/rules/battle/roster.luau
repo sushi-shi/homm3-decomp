@@ -27,11 +27,11 @@ type Bill = {read resource: number, read amount: number}
 local bills: {[number]: Bill} = {
     [unit.champion] = {resource = resource.ore, amount = 2},
     [unit.warUnicorn] = {resource = resource.gems, amount = 1},
-    [unit.nagaQueen] = {resource = resource.mercury, amount = 1},
+    [unit.nagaGuardian] = {resource = resource.mercury, amount = 1},
     [unit.efreetSultan] = {resource = resource.sulfur, amount = 1},
-    [unit.dreadKnight] = {resource = resource.crystal, amount = 1},
+    [unit.blackLord] = {resource = resource.crystal, amount = 1},
     [unit.scorpicore] = {resource = resource.crystal, amount = 1},
-    [unit.cyclopsKing] = {resource = resource.gems, amount = 1},
+    [unit.cyclopsLord] = {resource = resource.gems, amount = 1},
     [unit.wyvernMonarch] = {resource = resource.mercury, amount = 1},
     [unit.magicElemental] = {resource = resource.sulfur, amount = 1},
 }
@@ -70,7 +70,7 @@ local function inferno(_: E.Configuring, _r: E.ConfiguringResult)
     adjust({unit.imp, unit.familiar}, {growth = 5})
     adjust({unit.hellHound, unit.cerberus}, {growth = 1})
     adjust({unit.efreetSultan}, {defense = 1, health = 10, gold = 50})
-    adjust({unit.pitLord}, {gold = -25})
+    adjust({unit.pitFoe}, {gold = -25})
     adjust({unit.archDevil}, {gold = -600})
 end
 

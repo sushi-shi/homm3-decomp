@@ -54,7 +54,7 @@ local function mix(e: E.Ready, _r: E.ReadyResult)
         local creature = game:creature(id)
         if creature and creature:is(C.trait.dragon) then rules:trait(id, C.trait.undead, true) end
     end
-    rules:trait(C.creature.grandElf, C.trait.shooter, false)
+    rules:trait(C.creature.grandElf, C.trait.shootingArmy, false)
     local speed, slow = G.measure("power", 0, {high = 99}), game:creature(C.creature.skeleton)
     for _ = 1, 6 do
         if not slow or speed == 0 then break end
@@ -76,7 +76,7 @@ local function stray(e: E.Aiming, r: E.AimingResult)
     local side = if shooter.creature == C.creature.ballista then 1 - target.side else target.side
     local others: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.alive and stack.id ~= shooter.id and stack.creature ~= C.creature.arrowTowers then
+        if stack.alive and stack.id ~= shooter.id and stack.creature ~= C.creature.arrowTower then
             table.insert(others, stack)
         end
     end

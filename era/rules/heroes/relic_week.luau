@@ -29,9 +29,9 @@ local function trade(hero: W.Hero, relic: number, question: string): boolean
 end
 
 local ranged = {
-    [m.archer] = m.marksman, [m.woodElf] = m.grandElf, [m.gremlin] = m.masterGremlin,
+    [m.lightCrossbowman] = m.heavyCrossbowman, [m.woodElf] = m.grandElf, [m.apprenticeGremlin] = m.masterGremlin,
     [m.gog] = m.magog, [m.beholder] = m.evilEye, [m.orc] = m.orcChieftain,
-    [m.lizardman] = m.lizardWarrior, [m.airElemental] = m.stormElemental,
+    [m.primitiveLizardman] = m.advancedLizardman, [m.airElemental] = m.stormElemental,
 }
 
 local function graduate(unit: number, sight: boolean, will: boolean, doubled: boolean): number?
@@ -55,7 +55,7 @@ local function train(hero: W.Hero, factor: number)
 end
 
 local holy = {
-    { spell = spell.destroyUndead, wisdom = 1 }, { spell = spell.cure, wisdom = 0 },
+    { spell = spell.sacredBreath, wisdom = 1 }, { spell = spell.cure, wisdom = 0 },
     { spell = spell.resurrection, wisdom = 2 }, { spell = spell.bless, wisdom = 0 },
     { spell = spell.prayer, wisdom = 2 },
 }
@@ -81,7 +81,7 @@ end
 local function study(hero: W.Hero)
     if not worn(hero, a.garnitureOfInterference) then return end
     local pool: {number} = {}
-    for id = C.skill.fireMagic, C.skill.earthMagic do
+    for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do
         local rank = hero:skill(id)
         if rank < 3 and (rank > 0 or hero.freeSkills > 0) then table.insert(pool, id) end
     end

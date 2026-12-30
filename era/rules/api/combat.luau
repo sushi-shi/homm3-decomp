@@ -7,7 +7,7 @@ local unit = C.creature
 -- Army creatures exclude placeholders, siege pieces and character slots.
 local excluded = {
     unit.notUsed1, unit.notUsed2, unit.notUsed3, unit.notUsed4,
-    unit.catapult, unit.ballista, unit.firstAidTent, unit.ammoCart, unit.arrowTowers,
+    unit.catapult, unit.ballista, unit.firstAidTent, unit.ammoCart, unit.arrowTower,
     unit.emissaryOfWar, unit.emissaryOfPeace, unit.emissaryOfMana, unit.emissaryOfLore,
 }
 local function soldier(id: number): boolean

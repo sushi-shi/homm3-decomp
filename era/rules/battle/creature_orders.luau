@@ -12,7 +12,7 @@ local c = C.creature
 
 local function stare(stack: W.Stack, target: W.Stack, _computer: boolean): Combat.Offer?
     local tier, unit = target.tier, W.game:creature(target.creature)
-    if not unit or tier < 1 or tier > 7 or not target:is(C.trait.living) or target:is(C.trait.undead) then return nil end
+    if not unit or tier < 1 or tier > 7 or not target:is(C.trait.alive) or target:is(C.trait.undead) then return nil end
     local strongest = W.game:creature(c.bloodDragon)
     if tier == 7 and strongest and strongest.fightValue > 0 and unit.fightValue >= strongest.fightValue then return nil end
     if H.gap(stack, target) > G.measure("limit", stack.pace) then return nil end
@@ -36,7 +36,7 @@ local function stare(stack: W.Stack, target: W.Stack, _computer: boolean): Comba
 end
 
 local gaze = Combat.order({
-    units = {c.mightyGorgon},
+    units = {c.bronzeGorgon},
     target = "enemy",
     alternate = true,
     weigh = stare,
@@ -61,8 +61,8 @@ local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Com
     local trait = C.trait
     if charges(devil.creature) == 0 or devil.casts <= 0 or devil:is(trait.summoned) then return nil end
     -- Only a soldier of the same army has a life to give.
-    if donor.side ~= devil.side or donor.slot == 0 or donor.borrowed > 0 or donor:is(trait.noBody)
-        or donor:effect(C.spell.hypnotize) > 0 or not donor:is(trait.living) or donor:is(trait.undead) then return nil end
+    if donor.side ~= devil.side or donor.slot == 0 or donor.borrowed > 0 or donor:is(trait.sacrificed)
+        or donor:effect(C.spell.hypnotize) > 0 or not donor:is(trait.alive) or donor:is(trait.undead) then return nil end
     local count, initial, health, life = devil.count, devil.initial, devil.health, devil.life
     if count > initial then return nil end
 
@@ -90,7 +90,7 @@ local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Com
         value = value,
         cursor = "sacrifice",
         act = function(battle: W.Battle)
-            donor:mark(trait.noBody, true)
+            donor:mark(trait.sacrificed, true)
             donor:lose(donor.life, C.effect.sacrificeSlay)
             devil.count = (total + health - 1) // health
             devil.wound = devil.count * health - total
@@ -112,7 +112,7 @@ local offering = Combat.order({
 })
 
 local function crossbow(_: E.Configuring, _r: E.ConfiguringResult)
-    local marksman = W.game:creature(c.marksman)
+    local marksman = W.game:creature(c.heavyCrossbowman)
     if marksman then
         marksman.maxDamage = G.measure("power", marksman.maxDamage, {low = marksman.minDamage, high = 1000})
     end
@@ -120,7 +120,7 @@ end
 
 -- One heavy bolt in place of two shots needs a better aim and half the quiver.
 local function bow(_: E.Configuring, _r: E.ConfiguringResult)
-    local marksman = W.game:creature(c.marksman)
+    local marksman = W.game:creature(c.heavyCrossbowman)
     if not marksman then return end
     marksman.attack = math.min(255, marksman.attack + 2)
     marksman.defense = math.min(255, marksman.defense + 1)
@@ -130,9 +130,9 @@ end
 local function bolt(e: E.StackNumber, r: E.StackNumberResult)
     if e.number ~= "defense" or not e.ranged or not e.other or r.value <= 0 then return end
     local unit = e.other.creature
-    if unit == c.archer then
+    if unit == c.lightCrossbowman then
         r.value -= r.value // 10
-    elseif unit == c.marksman then
+    elseif unit == c.heavyCrossbowman then
         r.value = math.max(0, r.value - r.value // 5 - 3)
     end
 end
@@ -147,7 +147,7 @@ local behind = State.stack("piercing_shot.behind")
 
 local function sight(e: E.Attacking, _: E.AttackingResult)
     local archer, target, battle = e.source, e.target, e.battle
-    if not e.ranged or archer.creature ~= c.marksman then return end
+    if not e.ranged or archer.creature ~= c.heavyCrossbowman then return end
     behind:set(archer, 0)
     local side = archer.control
     if target:effect(C.spell.airShield) > 0 or side == target.side or side == target.control then return end
@@ -162,14 +162,14 @@ end
 
 local function pierce(e: E.Attacked, _: E.AttackedResult)
     local archer = e.source
-    if not e.ranged or archer.creature ~= c.marksman or not e.landed then return end
+    if not e.ranged or archer.creature ~= c.heavyCrossbowman or not e.landed then return end
     local rear = e.battle:stack(behind:get(archer))
     if rear and rear.alive then archer:splash(rear, math.max(1, e.base // 2), true) end
 end
 
 local function boltHint(_: E.Configuring, _r: E.ConfiguringResult)
     local text = T.piercing_shot
-    local archer, marksman = W.game:creature(c.archer), W.game:creature(c.marksman)
+    local archer, marksman = W.game:creature(c.lightCrossbowman), W.game:creature(c.heavyCrossbowman)
     if archer then
         archer.ability = text.crossbow()
         archer.name = text.singular()

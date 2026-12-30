@@ -13,8 +13,8 @@ local sites, gold = C.object, C.resource.gold
 local shrines = {sites.shrine1, sites.shrine2, sites.shrine3}
 -- Places that teach a primary skill once.
 local schools = {
-    sites.arena, sites.marlettoTower, sites.gardenOfRevelation, sites.library,
-    sites.schoolOfMagic, sites.mercenaryCamp, sites.schoolOfPower, sites.schoolOfWar,
+    sites.arena, sites.defenseTower, sites.gardenOfRevelation, sites.library,
+    sites.magicSchool, sites.mercCamp, sites.powerSchool, sites.warSchool,
 }
 
 -- Whether the hero could still earn something when the visit began.
@@ -34,12 +34,12 @@ local function chance(hero: W.Hero, place: W.Object): number
     local kind = place.site
     local open = false
     if table.find(schools, kind) then open = not place:visitedBy(hero)
-    elseif kind == sites.dragonUtopia or (kind == sites.creatureBank and (place.variant < 13 or place.variant > 16)) then
+    elseif kind == sites.dragonCity or (kind == sites.creatureBank and (place.variant < 13 or place.variant > 16)) then
         open = not place.emptied
     elseif table.find(shrines, kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
     elseif kind == sites.witchHut then open = place.lesson >= 0 and hero:skill(place.lesson) == 0
     elseif kind == sites.mine then open = place.owner == nil
-    elseif kind == sites.seerHut then open = place.quest end
+    elseif kind == sites.seer then open = place.quest end
     return if open then 1 else 0
 end
 
@@ -89,7 +89,7 @@ local function study(hero: W.Hero, human: boolean)
     local stat = G.roll(0, 3)
     if hero:primaryRoom(stat) < 1 then return end
     hero:improve(stat, 1)
-    if human then W.ui:message(words.extraLesson({hero = hero.name}), {C.picture.attack + stat, 1}) end
+    if human then W.ui:message(words.extraLesson({hero = hero.name}), {C.picture.primarySkillAttack + stat, 1}) end
 end
 
 local function leave(e: E.Visited, _: E.VisitedResult)
@@ -106,7 +106,7 @@ local function leave(e: E.Visited, _: E.VisitedResult)
     end
     if was == 0 or not place then return end
     local site = place.site
-    if site == sites.dragonUtopia then
+    if site == sites.dragonCity then
         if place.emptied then Merits.credit(hero, "dragonbane", 1, e.human) end
     elseif site == sites.creatureBank then
         if place.emptied then Merits.credit(hero, "raider", 1, e.human) end
@@ -114,7 +114,7 @@ local function leave(e: E.Visited, _: E.VisitedResult)
         if hero:knows(place.spell) then Merits.credit(hero, "wisdom", 1, e.human) end
     elseif site == sites.witchHut then
         if hero:skill(place.lesson) > 0 then Merits.credit(hero, "witcher", 1, e.human) end
-    elseif site == sites.seerHut then
+    elseif site == sites.seer then
         if not place.quest then Merits.credit(hero, "courier", 1, e.human) end
     elseif site == sites.mine then
         local lord = place.owner

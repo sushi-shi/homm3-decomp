@@ -66,11 +66,11 @@ end
 local innate: {[number]: number} = {
     [unit.lordOfThunder] = spell.airShield,
     [unit.arcticSharpshooter] = spell.airShield,
-    [unit.fireMessenger] = spell.protectFire,
-    [unit.earthMessenger] = spell.protectEarth,
-    [unit.airMessenger] = spell.protectAir,
-    [unit.waterMessenger] = spell.protectWater,
-    [unit.warZealot] = spell.magicMirror,
+    [unit.fireMessenger] = spell.protectionFromFire,
+    [unit.earthMessenger] = spell.protectionFromEarth,
+    [unit.airMessenger] = spell.protectionFromAir,
+    [unit.waterMessenger] = spell.protectionFromWater,
+    [unit.warZealot] = spell.backlash,
     [unit.sylvanCentaur] = spell.mirth,
 }
 
@@ -94,7 +94,7 @@ local function enchant(battle: W.Battle, stack: W.Stack, before: number)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "s" then continue end
         local level = Lines.at(line, f.rank)
-        if level == 0 or line.detail > spell.acidBreath or (before >= 0 and Lines.at(line, before) >= level) then continue end
+        if level == 0 or line.detail > spell.acidBreathDefense or (before >= 0 and Lines.at(line, before) >= level) then continue end
         local rank = math.min(level, 3)
         if level < 4 or level == 6 then stack:affect(line.detail, 999, rank) end
         if level < 4 then continue end
@@ -175,7 +175,7 @@ local crowd = State.stack("henchmen.guards")
 
 local function escort(battle: W.Battle, stack: W.Stack)
     local f, hero = Ranks.of(stack), stack.owner
-    local id, count = unit.gremlin, N.single(stack.initial)
+    local id, count = unit.apprenticeGremlin, N.single(stack.initial)
     if hero then
         id = hero.profession // 2 * 14
         if id == unit.centaur then
@@ -238,7 +238,7 @@ local function cast(battle: W.Battle, actor: W.Stack, target: W.Stack, order: st
         for _, line in ipairs(lines) do
             if line.kind ~= kind then continue end
             local percent = Lines.at(line, f.rank)
-            if percent == 0 or line.detail > spell.acidBreath or G.roll(1, 100) > percent then continue end
+            if percent == 0 or line.detail > spell.acidBreathDefense or G.roll(1, 100) > percent then continue end
             -- An Earthquake only shakes the walls of a town.
             if line.detail == spell.earthquake and (actor.control ~= 0 or not battle.town) then continue end
             if not actor.alive or not target.alive then return end
@@ -257,15 +257,15 @@ end
 -- Ordered pairs of spell and weight. A target's immunities can change
 -- the sum, so each row is sampled only after filtering for this strike.
 local sorcery = {
-    {{spell.weakness,25},{spell.disruptingRay,25},{spell.misfortune,25},{spell.disease,25}},
-    {{spell.slow,20},{spell.curse,20},{spell.dispelHelpful,20},{spell.misfortune,10},
-        {spell.disruptingRay,10},{spell.disease,10},{spell.weakness,10}},
-    {{spell.poison,15},{spell.sorrow,15},{spell.acidBreath,15},{spell.forgetfulness,15},
-        {spell.slow,8},{spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},
-        {spell.disruptingRay,8},{spell.disease,8},{spell.weakness,8}},
+    {{spell.weakness,25},{spell.disruptiveRay,25},{spell.misfortune,25},{spell.disease,25}},
+    {{spell.muckAndMire,20},{spell.curse,20},{spell.dispelHelpful,20},{spell.misfortune,10},
+        {spell.disruptiveRay,10},{spell.disease,10},{spell.weakness,10}},
+    {{spell.poison,15},{spell.sorrow,15},{spell.acidBreathDefense,15},{spell.forgetfulness,15},
+        {spell.muckAndMire,8},{spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},
+        {spell.disruptiveRay,8},{spell.disease,8},{spell.weakness,8}},
     {{spell.hypnotize,4},{spell.blind,4},{spell.berserk,4},{spell.age,4},{spell.poison,11},
-        {spell.sorrow,11},{spell.acidBreath,11},{spell.forgetfulness,11},{spell.slow,8},
-        {spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},{spell.disruptingRay,8},
+        {spell.sorrow,11},{spell.acidBreathDefense,11},{spell.forgetfulness,11},{spell.muckAndMire,8},
+        {spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},{spell.disruptiveRay,8},
         {spell.disease,8},{spell.weakness,8}},
 }
 
@@ -301,7 +301,7 @@ local function impact(actor: W.Stack, target: W.Stack)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "c" then continue end
         local percent = Lines.at(line, f.rank)
-        if percent == 0 or line.detail > spell.acidBreath or (percent < 100 and G.roll(1, 100) > percent) then continue end
+        if percent == 0 or line.detail > spell.acidBreathDefense or (percent < 100 and G.roll(1, 100) > percent) then continue end
         if not actor.alive or not target.alive then return end
         actor:cast(line.detail, target.hex, 0, 3)
     end
@@ -325,7 +325,7 @@ local function bite(battle: W.Battle, wolf: W.Stack, victim: W.Stack)
         wolf:affect(spell.berserk, 2, 3)
         Traits.enrage(wolf, 2)
     end
-    if not canTurn(victim.creature) or not victim:is(trait.living) or not victim.alive then return end
+    if not canTurn(victim.creature) or not victim:is(trait.alive) or not victim.alive then return end
     local chance = if moon then 40 else 20
     local kind = game:creature(wolf.creature)
     if G.roll(1, 100) > chance or not kind or kind.health <= 0 then return end
@@ -341,7 +341,7 @@ local function thunder(actor: W.Stack): Lines.Line?
     local hero = actor.owner
     if not G.enabled("advanced_classes") or not hero or actor.slot == 0 or actor.creature >= unit.catapult
         or not hero:wears(C.item.titansThunder) or #Ranks.of(actor).lines >= Lines.most then return nil end
-    return Lines.plain("k", spell.titanBolt, 25)
+    return Lines.plain("k", spell.titansLightningBolt, 25)
 end
 
 local function after(e: E.Attacked, r: E.AttackedResult)

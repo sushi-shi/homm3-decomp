@@ -29,7 +29,7 @@ local function drill(hero: W.Hero, asking: W.Player?)
     -- The computer prefers the weaker skill. So does a full one.
     local first = d == mostRanks or a <= d
     if asking and a < mostRanks and d < mostRanks then
-        local picked = asking:choose(words.drill(), {C.picture.attack, 3, C.picture.defense, 3})
+        local picked = asking:choose(words.drill(), {C.picture.primarySkillAttack, 3, C.picture.primarySkillDefense, 3})
         first = picked ~= 2
     end
     local chosen = if first then 1 else 2
@@ -79,8 +79,8 @@ local function join(e: E.BattleSetup, _: E.BattleSetupResult)
         mentor.health, mentor.speed = n.health, n.speed
         mentor.minDamage, mentor.maxDamage = n.low, n.high
         mentor.casts, mentor.shots = 0, 0
-        mentor:mark(C.trait.shooter, false)
-        mentor:mark(C.trait.flying, false)
+        mentor:mark(C.trait.shootingArmy, false)
+        mentor:mark(C.trait.flyingArmy, false)
         mentor:mark(C.trait.twoAttacks, talent:get(hero) == twice)
         mentor:mark(C.trait.freeAttack, talent:get(hero) == unanswered)
     end

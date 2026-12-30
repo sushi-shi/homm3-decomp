@@ -113,7 +113,7 @@ end
 -- Only ordinary projects with a price. The Grail, boats and the buildings that
 -- come with others have needs of their own.
 local function ordinary(building: number): boolean
-    return building ~= C.building.shipyard and (building <= C.building.blacksmith or building >= C.building.dwelling1)
+    return building ~= C.building.shipyard and (building <= C.building.blacksmith or building >= C.building.dwelling0)
 end
 
 type Loan = {read price: Tally.Bundle, read credit: Tally.Bundle, read lines: Lines}
@@ -167,7 +167,7 @@ end
 
 local function orders(town: W.Town, owner: W.Player): {Loans.Order}
     local list: {Loans.Order} = {}
-    for building = 0, C.building.upgradedDwelling7 do
+    for building = 0, C.building.dwelling6Upg do
         local order = project(town, owner, building)
         if order then table.insert(list, order) end
     end

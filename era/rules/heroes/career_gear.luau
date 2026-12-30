@@ -34,7 +34,7 @@ local sets = table.freeze({
         [6] = {4, 4, 4, 4},
     }),
     Dragon = collection("Dragon", 
-        {I.dragonboneGreaves, I.dragonWingTabard, I.necklaceOfDragonteeth, I.crownOfDragontooth,
+        {I.dragonboneGreaves, I.dragonWingTabard, I.necklaceOfDragonteeth, I.crownOfDragonTooth,
         I.dragonScaleShield, I.dragonScaleArmor}, {
         [3] = {0, 0, 3, 3},
         [4] = {4, 1, 1, 1},
@@ -47,7 +47,7 @@ local sets = table.freeze({
         [3] = {1, 1, 1, 1},
         [4] = {2, 2, 0, 0},
     }),
-    Battle = collection("Battle", {I.centaurAxe, I.targOfTheRampagingOgre, I.pendantOfDispassion, I.tunicOfTheCyclopsKing, I.helmOfChaos}, {
+    Battle = collection("Battle", {I.centaursAxe, I.targOfTheRampagingOgre, I.pendantOfDispassion, I.tunicOfTheCyclopsKing, I.helmOfTheChaos}, {
         [3] = {2, 2, 0, 0},
         [4] = {1, 1, 1, 1},
         [5] = {2, 2, 2, 2},
@@ -181,18 +181,18 @@ end
 
 local slots = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
 local quality: {{number}} = {
-    {I.inexhaustibleCartOfOre, I.inexhaustibleCartOfLumber},
+    {I.inexhaustableCartOfOre, I.inexhaustableCartOfLumber},
     {I.badgeOfCourage, I.capeOfConjuring, I.necklaceOfSwiftness, I.pendantOfLife,
         I.ambassadorsSash, I.endlessBagOfGold, I.endlessPurseOfGold, I.everflowingCrystalCloak,
         I.everpouringVialOfMercury, I.eversmokingRingOfSulfur, I.ringOfInfiniteGems, I.statesmansMedal,
-        I.garnitureOfInterference, I.necklaceOfOceanGuidance, I.goldTowerArrow},
+        I.garnitureOfInterference, I.necklaceOfOceanGuidance, I.miredInNeutrality},
     {I.crownOfTheSupremeMagi, I.redDragonFlameTongue, I.bootsOfSpeed, I.equestriansGloves,
-        I.bootsOfPolarity, I.endlessSackOfGold, I.seaCaptainsHat, I.magicWand, I.monstersPower, I.gateKey},
+        I.bootsOfPolarity, I.endlessSackOfGold, I.seaCaptainsHat, I.diplomatsSuit, I.ironfistOfTheOgre, I.gateKey},
     {I.pendantOfCourage},
 }
 local function artifact(_: E.Configuring, _r: E.ConfiguringResult)
     local spareForPeople = {I.badgeOfCourage, I.crestOfValor, I.glyphOfGallantry, I.blankHornedRing, I.blankGemmedRing}
-    for id = I.spellBook, I.blankHorn do
+    for id = I.spellbook, I.blankHorn do
         local row = World.game:artifact(id)
         if not row then continue end
         row.price = A.amount(row.price + 1000, 1000000)
@@ -350,15 +350,15 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
         skill.name = skillText(id, 0)
         for rank = 1, 5 do skill:setText(rank, skillText(id, rank)) end
     end
-    for id = I.spellBook, I.blankHorn do
+    for id = I.spellbook, I.blankHorn do
         local row = game:artifact(id)
         if not row then continue end
         local own = id >= I.blankHelmet
         local text = (if own then row.name else row.description) .. artifactNote(id)
         if #text < 640 then row.description = text end
         if own then row.name = names[id - I.blankHelmet + 1] end
-        if id == I.goldTowerArrow then row.name = "Ballista Arrow" end
-        if id == I.monstersPower then row.name = "Summoning Scroll" end
+        if id == I.miredInNeutrality then row.name = "Ballista Arrow" end
+        if id == I.ironfistOfTheOgre then row.name = "Summoning Scroll" end
     end
     game.rules:setBuildingText(C.faction.necropolis, 21, T.advanced_classes.training.amplifier())
 end

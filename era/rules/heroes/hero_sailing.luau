@@ -54,7 +54,7 @@ local function forbid(_: E.MapRead, _r: E.MapReadResult)
         local gear = game:artifact(id)
         if gear then gear:ban() end
     end
-    for _, id in ipairs({spell.summonBoat, spell.scuttleBoat, spell.waterWalk}) do
+    for _, id in ipairs({spell.summonBoat, spell.skuttleBoat, spell.waterWalk}) do
         local magic = game:spell(id)
         if magic then magic:ban() end
     end

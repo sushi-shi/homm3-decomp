@@ -4,7 +4,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 
-local elf, captain, centaur = C.creature.grandElf, C.creature.centaurCaptain, C.creature.sylvanCentaur
+local elf, captain, centaur = C.creature.grandElf, C.creature.eliteCentaur, C.creature.sylvanCentaur
 local pictures = C.picture
 
 -- They start without experience. A stack that carries banners keeps both.
@@ -37,7 +37,7 @@ local function unite(e: E.Clicked, r: E.ClickedResult)
     end
     if pairs == 0 then return end
     if not W.ui:ask(T.sylvan_centaurs.unite(), {
-        pictures.creature, captain, pictures.creature, elf, pictures.creature, centaur,
+        pictures.monster, captain, pictures.monster, elf, pictures.monster, centaur,
     }) then return end
     r.handled = true
     if pairs < chosen.count then

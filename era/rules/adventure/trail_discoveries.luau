@@ -21,7 +21,7 @@ end
 
 local function excluded(id: number): boolean
     return (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
-        or (unit.catapult <= id and id <= unit.arrowTowers)
+        or (unit.catapult <= id and id <= unit.arrowTower)
         or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
         or (unit.paladinA <= id and id <= unit.astralSpiritD)
 end
@@ -52,7 +52,7 @@ local function meet(hero: W.Hero, human: boolean, scouts: number, n: number)
     local count = if n == 5 then found.growth elseif n == 11 then found.bandLow else found.bandHigh
     if count <= 0 then return end
     local troops = if count == 1 then found.name else found.plural
-    local pictures = {picture.skill, scouts, picture.creature, found.id}
+    local pictures = {picture.secondarySkill, scouts, picture.monster, found.id}
     if n == 5 then
         if human then
             W.ui:message(words.recruits({count = count, hero = hero.name, troops = troops}), pictures)
@@ -87,7 +87,7 @@ local function find(e: E.Stepping, _: E.SteppingResult)
     end
     local function tell(text: string, kind: number?, number: number?)
         if not human then return end
-        local pictures = {picture.skill, scouts}
+        local pictures = {picture.secondarySkill, scouts}
         if kind and number then
             table.insert(pictures, kind)
             table.insert(pictures, number)

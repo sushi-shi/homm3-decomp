@@ -36,10 +36,10 @@ local function draw(window: W.Window, number: number, kind: number, id: number)
     local item = window:part(number)
     if not item then return end
     local file, index = "opt795he.def", id
-    if kind == picture.creature then file, index = "twcrport.def", id + 2
+    if kind == picture.monster then file, index = "twcrport.def", id + 2
     elseif kind == picture.artifact then file = "artifact.def"
     elseif kind == picture.mana then file, index = "opt795ps.def", 5
-    elseif kind >= picture.attack then file, index = "opt795ps.def", kind - picture.attack
+    elseif kind >= picture.primarySkillAttack then file, index = "opt795ps.def", kind - picture.primarySkillAttack
     elseif kind == picture.experience then file, index = "opt795ps.def", 4
     elseif kind >= 0 then file, index = "BoRes.def", if kind > C.resource.gold then 8 else kind end
     item.picture = file

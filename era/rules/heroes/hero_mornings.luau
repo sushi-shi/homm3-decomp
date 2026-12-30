@@ -53,7 +53,7 @@ local function stewards(e: E.TurnStarted, _: E.TurnStartedResult)
     local income = player:income(gold)
     for _, hero in ipairs(player.allHeroes) do
         if hero:skill(skill.estates) == 0 then continue end
-        local special = hero.specialty == C.specialty.skill and hero.specialtySubject == skill.estates
+        local special = hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == skill.estates
         local share = income * (Gifts.rank(hero, skill.estates) + (if special then 1 else 0)) // 20
         if share > 0 then player:give(gold, share) end
     end
@@ -74,12 +74,12 @@ end
 -- All four pieces of the forest attract a company. Who finds no place in the
 -- army stays in the woods.
 local pieces = {
-    item.centaurAxe, item.shieldOfTheDwarvenLords, item.breastplateOfPetrifiedWood, item.helmOfTheAlabasterUnicorn,
+    item.centaursAxe, item.shieldOfTheDwarvenLords, item.breastplateOfPetrifiedWood, item.helmOfTheAlabasterUnicorn,
 }
 type Company = {read creature: number, read count: number}
 local company: {Company} = {
-    {creature = unit.centaurCaptain, count = 8}, {creature = unit.battleDwarf, count = 4},
-    {creature = unit.dendroidSoldier, count = 2}, {creature = unit.warUnicorn, count = 1},
+    {creature = unit.eliteCentaur, count = 8}, {creature = unit.battleDwarf, count = 4},
+    {creature = unit.briarTreefolk, count = 2}, {creature = unit.warUnicorn, count = 1},
 }
 local function foresters(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player

@@ -20,10 +20,10 @@ local births = State.game("reborn_heroes.births")
 -- A creature and its upgrade train into another one.
 local promotions = {
     {from = unit.monk, into = unit.warZealot},
-    {from = unit.gremlin, into = unit.santaGremlin},
+    {from = unit.apprenticeGremlin, into = unit.santaGremlin},
     {from = unit.stoneGolem, into = unit.goldGolem},
-    {from = unit.walkingDead, into = unit.mummy},
-    {from = unit.cavalier, into = unit.dreadKnight},
+    {from = unit.zombie, into = unit.mummy},
+    {from = unit.cavalier, into = unit.blackLord},
     {from = unit.unicorn, into = unit.nightmare},
     {from = unit.greenDragon, into = unit.diamondDragon},
     {from = unit.redDragon, into = unit.bloodDragon},
@@ -37,9 +37,9 @@ local function promotion(from: number): number?
 end
 
 local crafts = {
-    {skill.archery, skill.offence, skill.armorer, skill.firstAid},
+    {skill.archery, skill.offense, skill.defense, skill.firstAid},
     {skill.logistics, skill.navigation, skill.eagleEye, skill.estates},
-    {skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
+    {skill.mysticism, skill.intelligence, skill.sorcery, skill.magicResistance},
 }
 local spells = {15, 16, 17, 20, 21, 23, 22, 18, 19, 26, 25}
 
@@ -154,9 +154,9 @@ local function called(hero: number, birth: number): string
 end
 
 local extras = {
-    {skill.leadership, skill.luck, skill.ballistics, skill.artillery, skill.armorer, skill.firstAid},
-    {skill.pathfinding, skill.logistics, skill.scouting, skill.diplomacy, skill.eagleEye, skill.scholar, skill.learning},
-    {skill.wisdom, skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
+    {skill.leadership, skill.luck, skill.siegeBallistics, skill.battlefieldBallistics, skill.defense, skill.firstAid},
+    {skill.pathfinding, skill.logistics, skill.scouting, skill.diplomacy, skill.eagleEye, skill.magicScholar, skill.learning},
+    {skill.wisdom, skill.mysticism, skill.intelligence, skill.sorcery, skill.magicResistance},
 }
 
 local function firstSkill(new: Talent): number
@@ -164,16 +164,16 @@ local function firstSkill(new: Talent): number
     if new.kind == SPELL then
         local spell = W.game:spell(new.subject)
         local schools = if spell then spell.schools else 0
-        if bit32.btest(schools, 4) then return skill.waterMagic end
-        if bit32.btest(schools, 8) then return skill.earthMagic end
-        if bit32.btest(schools, 2) then return skill.fireMagic end
-        if bit32.btest(schools, 1) then return skill.airMagic end
+        if bit32.btest(schools, 4) then return skill.schoolOfWaterMagic end
+        if bit32.btest(schools, 8) then return skill.schoolOfEarthMagic end
+        if bit32.btest(schools, 2) then return skill.schoolOfFireMagic end
+        if bit32.btest(schools, 1) then return skill.schoolOfAirMagic end
         return skill.diplomacy
     end
     local troop = W.game:creature(new.subject)
-    if troop and troop:is(C.trait.shooter) then return skill.archery end
-    if troop and troop:is(C.trait.flying) then return skill.tactics end
-    return skill.offence
+    if troop and troop:is(C.trait.shootingArmy) then return skill.archery end
+    if troop and troop:is(C.trait.flyingArmy) then return skill.battleTactics end
+    return skill.offense
 end
 
 -- The skills in the order the hero learns them, all at one rank.
@@ -319,7 +319,7 @@ local function aura(e: E.RoundStarted, _: E.RoundStartedResult)
         local affected: {number} = {}
         for side = 0, 1 do
             for _, stack in ipairs(battle:stacks(side)) do
-                if stack.alive and stack.creature ~= unit.arrowTowers and weaken(stack, curse) then
+                if stack.alive and stack.creature ~= unit.arrowTower and weaken(stack, curse) then
                     table.insert(affected, stack.id)
                 end
             end

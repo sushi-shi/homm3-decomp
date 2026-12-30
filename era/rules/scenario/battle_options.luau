@@ -9,7 +9,7 @@ local State = require("../api/state")
 
 -- Tactics adds speed. The definition switches the phase before a battle off.
 local function formation(e: E.HeroNumber, r: E.HeroNumberResult)
-    local rank = if e.hero then e.hero:skill(C.skill.tactics) else 0
+    local rank = if e.hero then e.hero:skill(C.skill.battleTactics) else 0
     if rank > 0 then r.value += G.measure("power", 0, {rank = rank, high = 3}) end
 end
 
@@ -25,7 +25,7 @@ local function quick(e: E.Engaging, r: E.EngagingResult)
 end
 
 local function fortification(e: E.HeroNumber, r: E.HeroNumberResult)
-    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.ballistics)}) end
+    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.siegeBallistics)}) end
 end
 
 -- The rings and the vial count as ranks. The Elixir stands for five.
@@ -118,7 +118,7 @@ local function rescue(e: E.HeroFought, _r: E.HeroFoughtResult)
     local count = math.min(1000000, saved.lost, budget // saved.health)
     saved.troop.count += count
     W.ui:message(if count == 1 then T.first_aid.rescueOne({hero = hero.name})
-        else T.first_aid.rescueMany({count = count, hero = hero.name}), {C.picture.creature, saved.troop.creature})
+        else T.first_aid.rescueMany({count = count, hero = hero.name}), {C.picture.monster, saved.troop.creature})
     W.ui:refresh()
 end
 
@@ -180,7 +180,7 @@ local function winter(e: E.Damaging, r: E.DamagingResult)
     end
 end
 
-local wards = {C.spell.protectAir, C.spell.protectFire, C.spell.protectWater, C.spell.protectEarth}
+local wards = {C.spell.protectionFromAir, C.spell.protectionFromFire, C.spell.protectionFromWater, C.spell.protectionFromEarth}
 local function duration(e: E.StackNumber, r: E.StackNumberResult)
     local spell, earthquake, summons = W.game:spell(e.spell), 14, 66
     if not spell or not spell.hostile or not spell.enchants or r.value <= 0

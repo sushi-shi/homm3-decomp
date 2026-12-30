@@ -16,8 +16,8 @@ type Change = {
 }
 
 local changes: {[number]: Change} = {
-    [c.archer] = {attack = 7, defense = 4},
-    [c.marksman] = {attack = 7, defense = 5},
+    [c.lightCrossbowman] = {attack = 7, defense = 4},
+    [c.heavyCrossbowman] = {attack = 7, defense = 5},
     [c.griffin] = {maxDamage = 7},
     [c.royalGriffin] = {hitPoints = 30, maxDamage = 7, gold = 275},
     [c.archangel] = {gems = 2},
@@ -33,21 +33,21 @@ local changes: {[number]: Change} = {
     [c.obsidianGargoyle] = {hitPoints = 20, defense = 10},
     [c.ironGolem] = {defense = 12},
     [c.genie] = {hitPoints = 45, gold = 600},
-    [c.masterGenie] = {hitPoints = 50, attack = 13, defense = 13, gold = 750},
-    [c.giant] = {hitPoints = 200, speed = 8, gold = 2500},
+    [c.caliph] = {hitPoints = 50, attack = 13, defense = 13, gold = 750},
+    [c.lesserTitan] = {hitPoints = 200, speed = 8, gold = 2500},
 
     [c.imp] = {flying = true},
     [c.familiar] = {flying = true},
     [c.gog] = {hitPoints = 15, speed = 6},
     [c.magog] = {hitPoints = 15, speed = 8},
     [c.cerberus] = {minDamage = 4},
-    [c.hornedDemon] = {attack = 12, defense = 12, gold = 300},
+    [c.dualHornedDemon] = {attack = 12, defense = 12, gold = 300},
     [c.pitFiend] = {minDamage = 8, maxDamage = 14},
-    [c.pitLord] = {hitPoints = 50, attack = 14, defense = 14, minDamage = 8, maxDamage = 14},
+    [c.pitFoe] = {hitPoints = 50, attack = 14, defense = 14, minDamage = 8, maxDamage = 14},
     [c.devil] = {hitPoints = 175},
     [c.archDevil] = {hitPoints = 225},
 
-    [c.zombie] = {attack = 6, defense = 6},
+    [c.zombieLord] = {attack = 6, defense = 6},
     [c.wight] = {hitPoints = 20},
     [c.wraith] = {hitPoints = 20, attack = 8, defense = 8, gold = 250},
     [c.boneDragon] = {defense = 20, gold = 2000},
@@ -63,16 +63,16 @@ local changes: {[number]: Change} = {
     [c.scorpicore] = {hitPoints = 90, defense = 16, maxDamage = 22, gold = 1100},
     [c.redDragon] = {hitPoints = 200, gold = 2700},
 
-    [c.wolfRider] = {hitPoints = 12},
-    [c.wolfRaider] = {hitPoints = 12, gold = 150},
+    [c.goblinWolfRider] = {hitPoints = 12},
+    [c.hobgoblinWolfRider] = {hitPoints = 12, gold = 150},
     [c.orcChieftain] = {attack = 9, defense = 6, gold = 200},
     [c.thunderbird] = {hitPoints = 75, gold = 850},
-    [c.cyclopsKing] = {hitPoints = 80},
-    [c.behemoth] = {attack = 16, defense = 18, gold = 2000},
+    [c.cyclopsLord] = {hitPoints = 80},
+    [c.youngBehemoth] = {attack = 16, defense = 18, gold = 2000},
     [c.ancientBehemoth] = {attack = 18, defense = 22, gold = 4000},
 
     [c.gnollMarauder] = {hitPoints = 7},
-    [c.lizardman] = {hitPoints = 15},
+    [c.primitiveLizardman] = {hitPoints = 15},
     [c.basilisk] = {hitPoints = 40, gold = 350},
     [c.greaterBasilisk] = {hitPoints = 50, gold = 425},
     [c.wyvern] = {hitPoints = 75},
@@ -146,12 +146,12 @@ local function rewrite(creature: W.Creature, change: Change)
     if change.crystal then creature:setCost(resource.crystal, change.crystal) end
     if change.mercury then creature:setCost(resource.mercury, change.mercury) end
     if change.sulfur then creature:setCost(resource.sulfur, change.sulfur) end
-    if change.flying ~= nil then creature:grant(trait.flying, change.flying) end
-    if change.mindImmune ~= nil then creature:grant(trait.mindImmune, change.mindImmune) end
-    if change.wide ~= nil then creature:grant(trait.wide, change.wide) end
+    if change.flying ~= nil then creature:grant(trait.flyingArmy, change.flying) end
+    if change.mindImmune ~= nil then creature:grant(trait.immuneToMindSpells, change.mindImmune) end
+    if change.wide ~= nil then creature:grant(trait.doubleWide, change.wide) end
     if change.king ~= nil then creature:grant(trait.king1, change.king) end
-    if change.breath ~= nil then creature:grant(trait.breath, change.breath) end
-    if change.around ~= nil then creature:grant(trait.manyHeads, change.around) end
+    if change.breath ~= nil then creature:grant(trait.hasExtendedAttack, change.breath) end
+    if change.around ~= nil then creature:grant(trait.multiHeaded, change.around) end
 end
 
 local function stats(_: E.Configuring, _r: E.ConfiguringResult)

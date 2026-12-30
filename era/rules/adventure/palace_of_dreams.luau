@@ -21,7 +21,7 @@ end
 -- Artifacts above the lowest class that this map lets a hero find.
 local function prizes(): {W.Artifact}
     local pool: {W.Artifact} = {}
-    for id = C.item.centaurAxe, C.item.gateKey do
+    for id = C.item.centaursAxe, C.item.gateKey do
         local one = W.game:artifact(id)
         if one and not one.banned and not one.disabled and one.quality > 0 then table.insert(pool, one) end
     end

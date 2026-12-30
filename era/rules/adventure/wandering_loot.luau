@@ -50,7 +50,7 @@ local function advertise(e: E.Visiting, _: E.VisitingResult)
     W.ui:message(if band.amount == 1
             then words.carrier({creature = G.name("unit", band.subtype), item = item})
             else words.band({creatures = G.name("units", band.subtype), item = item}),
-        {C.picture.creature, band.subtype, C.picture.artifact, band.artifact})
+        {C.picture.monster, band.subtype, C.picture.artifact, band.artifact})
 end
 
 -- The artifacts that wait for a hero with room, first the oldest, each

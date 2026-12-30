@@ -51,10 +51,10 @@ local function burdens(_: E.MapPrepared, _: E.MapPreparedResult)
 end
 
 local patrols: {[number]: {{number}}} = {
-    [R.mercury] = {{U.gog, U.hellHound, U.imp}, {U.walkingDead, U.wight, U.skeleton}},
-    [R.sulfur] = {{U.harpy, U.beholder, U.troglodyte}, {U.lizardman, U.serpentFly, U.gnoll}},
-    [R.crystal] = {{U.dwarf, U.woodElf, U.centaur}, {U.wolfRider, U.orc, U.goblin}},
-    [R.gems] = {{U.stoneGargoyle, U.stoneGolem, U.gremlin}, {U.archer, U.griffin, U.pikeman}},
+    [R.mercury] = {{U.gog, U.hellHound, U.imp}, {U.zombie, U.wight, U.skeleton}},
+    [R.sulfur] = {{U.harpy, U.beholder, U.troglodyte}, {U.primitiveLizardman, U.serpentFly, U.gnoll}},
+    [R.crystal] = {{U.dwarf, U.woodElf, U.centaur}, {U.goblinWolfRider, U.orc, U.goblin}},
+    [R.gems] = {{U.stoneGargoyle, U.stoneGolem, U.apprenticeGremlin}, {U.lightCrossbowman, U.griffin, U.pikeman}},
     [R.gold] = {{U.stormElemental, U.sprite, U.iceElemental}, {U.rogue, U.halfling, U.nomad}},
 }
 -- A mine's subtype is its resource. An abandoned mine has another one.
@@ -98,9 +98,9 @@ local function growth(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-local military = {S.archery, S.leadership, S.ballistics, S.tactics, S.artillery, S.offence, S.armorer, S.luck, S.firstAid}
-local general = {S.pathfinding, S.logistics, S.scouting, S.diplomacy, S.navigation, S.eagleEye, S.estates, S.scholar, S.learning}
-local magical = {S.wisdom, S.mysticism, S.airMagic, S.waterMagic, S.fireMagic, S.earthMagic, S.intelligence, S.sorcery, S.resistance}
+local military = {S.archery, S.leadership, S.siegeBallistics, S.battleTactics, S.battlefieldBallistics, S.offense, S.defense, S.luck, S.firstAid}
+local general = {S.pathfinding, S.logistics, S.scouting, S.diplomacy, S.navigation, S.eagleEye, S.estates, S.magicScholar, S.learning}
+local magical = {S.wisdom, S.mysticism, S.schoolOfAirMagic, S.schoolOfWaterMagic, S.schoolOfFireMagic, S.schoolOfEarthMagic, S.intelligence, S.sorcery, S.magicResistance}
 local pools = {military, general, magical}
 
 local function draw(pool: {number}, faction: number): number
@@ -113,20 +113,20 @@ end
 
 -- The skill that suits a creature specialist, by what the creature does best.
 local function drill(id: number): number
-    if id == U.ballista then return S.artillery end
+    if id == U.ballista then return S.battlefieldBallistics end
     if id == U.firstAidTent then return S.firstAid end
     local unit = game:creature(id)
-    if not unit or unit.attack == unit.defense and not unit.ranged then return S.tactics end
-    return if unit.ranged then S.archery elseif unit.attack > unit.defense then S.offence else S.armorer
+    if not unit or unit.attack == unit.defense and not unit.ranged then return S.battleTactics end
+    return if unit.ranged then S.archery elseif unit.attack > unit.defense then S.offense else S.defense
 end
 
 local function study(id: number, faction: number): number
     local spell = game:spell(id)
     local schools = if spell then spell.schools else 0
-    return if bit32.btest(schools, 4) then S.waterMagic
-        elseif bit32.btest(schools, 2) then S.fireMagic
-        elseif bit32.btest(schools, 1) then S.airMagic
-        elseif bit32.btest(schools, 8) then S.earthMagic else draw(magical, faction)
+    return if bit32.btest(schools, 4) then S.schoolOfWaterMagic
+        elseif bit32.btest(schools, 2) then S.schoolOfFireMagic
+        elseif bit32.btest(schools, 1) then S.schoolOfAirMagic
+        elseif bit32.btest(schools, 8) then S.schoolOfEarthMagic else draw(magical, faction)
 end
 
 local function banned(id: number): boolean
@@ -166,8 +166,8 @@ local function train(hero: W.Hero)
     local rank = if first == second then 2 else 1
     hero:setSkill(first, rank)
     hero:setSkill(second, rank)
-    if (first == S.scholar or second == S.scholar) and not hero:wears(C.item.spellBook) then
-        hero:equip(C.item.spellBook)
+    if (first == S.magicScholar or second == S.magicScholar) and not hero:wears(C.item.spellbook) then
+        hero:equip(C.item.spellbook)
     end
 end
 

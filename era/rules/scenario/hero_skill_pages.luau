@@ -59,7 +59,7 @@ local function hidden(e: E.Clicked, r: E.ClickedResult)
             if not at or at <= shown or slot > shown then continue end
             local current = ids[slot]
             if ui:ask(text.exchange({current = G.name("skill", current), replacement = G.name("skill", skill)}),
-                {C.picture.skill, picture(hero, skill), C.picture.skill, picture(hero, current)}) then
+                {C.picture.secondarySkill, picture(hero, skill), C.picture.secondarySkill, picture(hero, current)}) then
                 ids[slot], ids[at] = skill, current
                 hero:arrangeSkills(ids)
                 slot += 1
@@ -71,7 +71,7 @@ local function hidden(e: E.Clicked, r: E.ClickedResult)
         for first = shown + 1, #ids, 8 do
             local pictures: {number} = {}
             for i = first, math.min(#ids, first + 7) do
-                table.insert(pictures, C.picture.skill)
+                table.insert(pictures, C.picture.secondarySkill)
                 table.insert(pictures, picture(hero, ids[i]))
             end
             ui:message(text.title({hero = hero.name}), pictures)

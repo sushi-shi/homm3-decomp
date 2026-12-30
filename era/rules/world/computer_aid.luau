@@ -48,13 +48,13 @@ local function teach(hero: W.Hero, plan: Aid.Plan)
     local room = math.clamp(hero.maxMana - hero.mana, 0, 32767)
     hero.mana += G.measure("power", 0, {rank = plan.level, level = hero.level, high = room})
     if not plan.lessons then return end
-    if not hero.book then hero:equip(C.item.spellBook) end
-    for _, id in ipairs({spell.slow, spell.cure, spell.curse, spell.haste}) do
+    if not hero.book then hero:equip(C.item.spellbook) end
+    for _, id in ipairs({spell.muckAndMire, spell.cure, spell.curse, spell.tailWind}) do
         if Aid.allowed(id) then hero:teach(id) end
     end
 end
 
-local basic, upgraded = C.building.dwelling1, C.building.upgradedDwelling1
+local basic, upgraded = C.building.dwelling0, C.building.dwelling0Upg
 local function stock(town: W.Town, plan: Aid.Plan)
     for i, count in ipairs(allowances[plan.level + 1].dwelling) do
         local slot = if town:has(upgraded + i - 1) then i + 6 elseif town:has(basic + i - 1) then i - 1 else -1
@@ -64,9 +64,9 @@ end
 
 -- Dimension Door gives way to Fly.
 local function ground(hero: W.Hero)
-    if hero:knows(spell.dimensionDoor) then
-        hero:forget(spell.dimensionDoor)
-        if Aid.allowed(spell.fly) then hero:teach(spell.fly) end
+    if hero:knows(spell.dimensionWalk) then
+        hero:forget(spell.dimensionWalk)
+        if Aid.allowed(spell.flight) then hero:teach(spell.flight) end
     end
 end
 

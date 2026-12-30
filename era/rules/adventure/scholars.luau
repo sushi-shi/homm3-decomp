@@ -24,8 +24,8 @@ local function subject(scholar: W.Object): Subject?
 end
 
 local function icon(topic: Subject, rank: number): {number}
-    if topic.kind == "talent" then return {picture.attack + topic.id, 1} end
-    if topic.kind == "skill" then return {picture.skill, 3 * topic.id + 2 + math.clamp(rank, 1, 3)} end
+    if topic.kind == "talent" then return {picture.primarySkillAttack + topic.id, 1} end
+    if topic.kind == "skill" then return {picture.secondarySkill, 3 * topic.id + 2 + math.clamp(rank, 1, 3)} end
     return {picture.spell, topic.id}
 end
 

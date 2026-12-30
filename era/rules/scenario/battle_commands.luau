@@ -23,8 +23,8 @@ local standing, side, round = State.battle("orders.kind"), State.battle("orders.
 
 -- An exempt troop takes its own turn.
 local function exempt(stack: W.Stack, wait: boolean): boolean
-    return stack.creature == C.creature.arrowTowers or (wait and stack:is(C.trait.waiting))
-        or (stack:is(C.trait.machine) and Preferences.on("skipSiege"))
+    return stack.creature == C.creature.arrowTower or (wait and stack:is(C.trait.waiting))
+        or (stack:is(C.trait.siegeWeapon) and Preferences.on("skipSiege"))
 end
 
 local function obey(stack: W.Stack, wait: boolean): boolean

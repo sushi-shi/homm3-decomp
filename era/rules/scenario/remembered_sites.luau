@@ -9,8 +9,8 @@ local Preferences = require("./preferences")
 local words = T.known_sites
 local ui, kinds = W.ui, C.object
 local guarded: {[number]: boolean} = {
-    [kinds.creatureBank] = true, [kinds.dragonUtopia] = true, [kinds.derelictShip] = true,
-    [kinds.crypt] = true, [kinds.shipwreck] = true,
+    [kinds.creatureBank] = true, [kinds.dragonCity] = true, [kinds.derelictShip] = true,
+    [kinds.sepulcher] = true, [kinds.shipwreck] = true,
 }
 
 -- What a team has seen at a site. Creatures and artifacts count from 1, so
@@ -128,7 +128,7 @@ local function guards(site: W.Object, book: Notes): boolean
     local pictures: {number}, captions: {string} = {}, {}
     for _, unit in ipairs(order) do
         local creature = W.game:creature(unit)
-        table.insert(pictures, C.picture.creature)
+        table.insert(pictures, C.picture.monster)
         table.insert(pictures, unit)
         table.insert(captions, (W.game:crowd(total[unit]) or "") .. " " .. (if creature then creature.plural else ""))
     end

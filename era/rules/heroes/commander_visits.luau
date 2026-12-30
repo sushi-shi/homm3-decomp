@@ -34,7 +34,7 @@ local function sanctuary(e: E.Visited, _: E.VisitedResult)
     if owner:resource(material) < cost then material = if material == gems then crystal else gems end
     local portrait = C.creature.paladinA + c.faction
     local free = cost == 0 or owner:resource(material) < cost
-    local pictures = {C.picture.creature, 65536 + portrait}
+    local pictures = {C.picture.monster, 65536 + portrait}
     local question = text.freeRevival()
     if not free then
         if material == gems then
@@ -48,7 +48,7 @@ local function sanctuary(e: E.Visited, _: E.VisitedResult)
     if not ui:ask(question, pictures) or (not free and not owner:take(material, cost)) then return end
     c.status = "alive"
     Commanders.save(hero, c)
-    ui:message(text.revived(), {C.picture.creature, portrait})
+    ui:message(text.revived(), {C.picture.monster, portrait})
 end
 
 local function name(c: Commander?, lesson: Lesson): string

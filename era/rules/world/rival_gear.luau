@@ -69,7 +69,7 @@ local function appraise(hero: W.Hero, id: number, scroll: number, way: Purpose):
     elseif id >= item.amuletOfTheUndertaker and id <= item.deadMansBoots then
         return worth(if has(skill.necromancy) then price else 0)
     elseif id >= item.garnitureOfInterference and id <= item.bootsOfPolarity then
-        return worth(if has(skill.resistance) then price * 2 else price // 2)
+        return worth(if has(skill.magicResistance) then price * 2 else price // 2)
     elseif id >= item.bowOfElvenCherrywood and id <= item.angelFeatherArrows then
         return worth(if has(skill.archery) then price * 2 else 0)
     elseif id >= item.birdOfPerception and id <= item.emblemOfCognizance then
@@ -80,21 +80,21 @@ local function appraise(hero: W.Hero, id: number, scroll: number, way: Purpose):
 
     if id == item.spellScroll then
         if hero:knows(scroll) then return worth(0) end
-        if scroll == spell.fly or scroll == spell.dimensionDoor or scroll == spell.townPortal then
-            local tome = if scroll == spell.townPortal then item.tomeOfEarthMagic else item.tomeOfAirMagic
+        if scroll == spell.flight or scroll == spell.dimensionWalk or scroll == spell.portal then
+            local tome = if scroll == spell.portal then item.tomeOfEarthMagic else item.tomeOfAirMagic
             if wears(hero, tome) then return worth(0) end
             return swap(if way.night or way.battle then 0 else 15000)
         end
     elseif id == item.tomeOfFireMagic or id == item.tomeOfWaterMagic then
         return worth(5000)
     elseif id == item.orbOfInhibition or id == item.recantersCloak then
-        return worth(if wears(hero, item.armageddonsBlade) or has(skill.resistance) or has(skill.sorcery) then 0 else price)
+        return worth(if wears(hero, item.armageddonsBlade) or has(skill.magicResistance) or has(skill.sorcery) then 0 else price)
     elseif id == item.orbOfVulnerability then
         return worth(if wears(hero, item.armorOfTheDamned) and wears(hero, item.orbOfInhibition) then price else 0)
     elseif id == item.orbOfDrivingRain then
-        return worth(if hero.id == C.hero.adelaide then price else 2000)
+        return worth(if hero.id == C.hero.galdwyn then price else 2000)
     elseif id == item.orbOfTempestuousFire then
-        if hero:canCast(spell.armageddon) then return worth(price * 5) end
+        if hero:canCast(spell.firestorm) then return worth(price * 5) end
         return worth(if G.enabled("remagic") then price else 2000)
     elseif id == item.sphereOfPermanence then
         return worth(25000)
@@ -122,7 +122,7 @@ local function appraise(hero: W.Hero, id: number, scroll: number, way: Purpose):
         return worth(6500)
     elseif id == item.titansCuirass then
         return worth(7000)
-    elseif id == item.shacklesOfWar or id == item.magicWand then
+    elseif id == item.shacklesOfWar or id == item.diplomatsSuit then
         return worth(0)
     end
     return worth(price)

@@ -5,7 +5,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 
 local U = C.creature
-local utopia = C.object.dragonUtopia
+local utopia = C.object.dragonCity
 
 -- The stock that the game has drawn decides which four dragons guard the
 -- site, how many of them and how much gold.

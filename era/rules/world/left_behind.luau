@@ -138,7 +138,7 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     local choice: number? = if troops then 1 else 2
     if troops and relics then
         choice = ui:choose(T.left_behind.question(), {
-            pictures.creature, U.archangel, pictures.artifact, C.item.swordOfJudgement,
+            pictures.monster, U.archangel, pictures.artifact, C.item.swordOfJudgement,
         }, true)
     end
     if choice == 1 then leaveTroops(hero, player, square) elseif choice == 2 then leaveArtifact(hero, square) end
@@ -154,11 +154,11 @@ local function recall(e: E.Visiting, r: E.VisitingResult)
     local unit, count = band.subtype, band.amount
     local creature = game:creature(unit)
     if creature and loyal:on(band)
-        and ui:ask(T.left_behind.back({count = count, creatures = if count == 1 then creature.name else creature.plural}), {pictures.creature, unit}) then
+        and ui:ask(T.left_behind.back({count = count, creatures = if count == 1 then creature.name else creature.plural}), {pictures.monster, unit}) then
         local army = hero.army
         if not army or not army:add(unit, count) then hero:offerTroops(unit, count) end
     else
-        ui:message(T.left_behind.scatter(), {pictures.creature, unit})
+        ui:message(T.left_behind.scatter(), {pictures.monster, unit})
     end
     band:remove()
 end
