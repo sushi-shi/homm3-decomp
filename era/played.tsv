@@ -297,3 +297,7 @@ rampart_dragons	world	works	Rampart bred Faerie and Diamond Dragons, one a week 
 no_cheats	world	works	nwcthereisnospoon in the chat line changed nothing: 10 spell points before and after.	
 conflux_birds	world	works	Conflux with a castle bred 3 Phoenixes a week instead of 4.	
 rebalanced_factions	world	works	Wyvern Monarchs had 70 health for 1100 gold on day 1, 90 for 1125 on day 15 and 110 for 1150 on day 22, also after loading. 40 Lizard Warriors shot twice in one turn at 1500 Peasants. A Hill Fort turned Master Gremlins into Halflings for nothing.	
+dragon_towns	world	works	After a victory over a Dragon Utopia 30000 gold and supplies rebuilt it as Dragonclaw, a Castle with a tavern and three floors of the guild. The hero stood in its gate.	
+divine_dwellings	world	works	A Portal of Splendor with 3 Supreme Archangels was taken. On the next Monday it sent the hero away, and the portal in the own town offered one Supreme Archangel beside its Archangels for 10000 gold and 4 gems, once.	
+filter_guilds	world	works	With this filter 160 scrolls in the guilds of the map held none of the 11 banned spells. Without the bans it was 25.	
+filter_heroes	world	works	Gem began with Cure instead of Summon Boat and Ayden with Curse instead of View Earth.	
