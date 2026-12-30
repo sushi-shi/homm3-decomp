@@ -9,6 +9,7 @@
 --       +------------------------------ haunted house, nobody's town
 local E = require("../api/events")
 local C = require("../api/catalog")
+local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
 local State = require("../api/state")
@@ -345,6 +346,9 @@ local function demolish(e: E.Clicked, r: E.ClickedResult)
     local grail = if id == building.grail then dismantle(hero, player, step) else "left"
     if grail == "stopped" then return end
     if grail == "carried" then price = 0 end
+    -- Original bug: the people ask the hero to pull down the haunted house, and
+    -- then want to be paid for it like for a building they would rather keep.
+    if restore and G.enabled("original_fixes") then price = 0 end
     if not emptied(town, hero, player, dwellers(faction, id) - 1) then return end
     if price > 0 and not paid(player, price) then return end
 

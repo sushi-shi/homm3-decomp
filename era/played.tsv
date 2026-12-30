@@ -383,3 +383,5 @@ advanced_classes	goblins, regalia, patrols, computer's officers	not reached	Rare
 advanced_classes	a network game	not reached	Needs a second person.	
 random_laws	world	works	Without the picker the map drew Darkness and a Capitol in every town. With it, two laws were marked for the pool and both were enacted. Under Darkness one step hid 460 of 626 squares from a rival. A Learning Stone taught the same hero again in month two.	
 foundation	scenario	works	The other button of the results fought a battle again, after a victory with losses and after a defeat. Troops, ranks, mana, machines, Commander, Henchman and hero were as before the first fight, and the last fight alone gave its 3124 experience.	
+original_fixes	scenario	works	Muted messages: the Quick Combat prompt was muted after a save. With the switch off a load of that save asked again, with it on it stayed quiet.	
+original_fixes	world	works	Haunted house: with the switch off the people asked for 500 gold, with it on the smithy was gone at once and the gold stayed at 220 000.	

@@ -2,7 +2,7 @@
 
 Use the [player guide](../launcher/PLAYING.md) to start a new game or
 [write your own rule](AUTHORING.md). The shipped [content](rules)
-contains 335 selectable features. The [four profiles](../launcher/PLAYING.md#choose-a-profile)
+contains 336 selectable features. The [four profiles](../launcher/PLAYING.md#choose-a-profile)
 include Vanilla, which leaves the runtime off. The [author examples](examples)
 exercise the same public interface outside the shipped pack.
 
@@ -12,6 +12,10 @@ the implemented mechanic. Find each space-separated feature ID in the
 [content files](rules) or [development tools](development/content).
 The five additional rules `brood`, `careers`, `club_of_havoc`, `momentum`
 and `surplus_trade` are independent examples in the regular pack.
+
+The rules keep the mistakes that players of the original ERA and WoG know.
+The feature `original_fixes` repairs them, and [FIXES.md](FIXES.md) lists
+each one.
 
 Use a fresh profile and a matching game, DLL and pack. Save data belongs
 to the gameplay definitions and feature selection that created it.

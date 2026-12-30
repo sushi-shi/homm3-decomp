@@ -43,7 +43,7 @@ Omit the resources variable if that folder does not exist.
 | WoG | 206 | Commanders, henchmen, stack experience, caves, spell research and map generation |
 | Advanced Classes | 140 | Career choices, higher skill ranks, officers, equipment and war machines |
 
-The pack offers 335 features in total. Presets overlap. **Scripts** lets
+The pack offers 336 features in total. Presets overlap. **Scripts** lets
 you change individual features. Use **Duplicate** to try a different set
 with separate saves. **Rules** on the play screen shows the enabled set.
 Order has no effect. Project Credit and Market Loans are alternative

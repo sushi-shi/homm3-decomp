@@ -137,7 +137,7 @@ local topics: {Topic} = {
         kept = State.profile("MutedCombat", 0), name = T.message_settings.quickCombat},
 }
 
-local function recallMessages(_: E.MapPrepared, _r: E.MapPreparedResult)
+local function recall()
     for color = 0, 7 do
         local player = W.game:player(color)
         if not player then continue end
@@ -145,6 +145,15 @@ local function recallMessages(_: E.MapPrepared, _r: E.MapPreparedResult)
             topic.muted:mark(player, bit32.btest(topic.kept:get(), bit32.lshift(1, color)))
         end
     end
+end
+
+local function recallMessages(_: E.MapPrepared, _r: E.MapPreparedResult) recall() end
+
+-- Original bug: the choice is saved with the game and kept in the profile, and
+-- a load takes the saved one. A game saved before the choice brings the muted
+-- reports back.
+local function keepMuted(_: E.Ready, _r: E.ReadyResult)
+    if G.enabled("message_settings") then recall() end
 end
 
 local function options(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
@@ -184,5 +193,5 @@ return table.freeze({
     saveKey = saveKey, autosave = autosave, movement = movement, mana =
     mana, reorder = reorder, readSign = readSign, recallSign = recallSign, renameHero = renameHero, renameTown =
     renameTown, heroNameHint = heroNameHint, townNameHint = townNameHint, recallMessages = recallMessages,
-    options = options, openMessages = openMessages,
+    keepMuted = keepMuted, options = options, openMessages = openMessages,
 })

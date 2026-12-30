@@ -90,7 +90,36 @@ Add a hook or a member only when no existing one can express the need.
 - Do not leave a mechanic half moved. If it cannot move yet, leave it
   as it was and write in port.tsv what primitive it waits for.
 - Do not change what a player notices: numbers, odds, prices, limits,
-  texts. If the old code has a bug, keep it and note it in the commit.
+  texts. If the original has a bug, keep it, [mark it and put its fix
+  behind the switch](#mistakes-of-the-original).
+
+## Mistakes of the original
+
+A mistake that the original ERA, WoG or a mod still has stays as it is, and
+its fix goes behind the feature `original_fixes`, which every preset leaves
+off:
+
+1. Read the original script or source first. If it does not have the
+   mistake, ours does, and is repaired without a switch.
+2. Keep the old way and mark the place with a comment that starts
+   `Original bug:` and says in one or two lines what goes wrong. With this one
+   spelling `grep -rn "Original bug" era/rules src include` lists them all.
+3. Ask for the switch there and nowhere else:
+
+   ```luau
+   -- Original bug: the people ask the hero to pull down the haunted house, and
+   -- then want to be paid for it like for a building they would rather keep.
+   if restore and G.enabled("original_fixes") then price = 0 end
+   ```
+
+   If the fix needs a hook on which the rule does not listen yet, let
+   [`original_fixes`](rules/scenario/options.json) itself subscribe, and
+   leave when the repaired feature is off.
+4. Add a row to [FIXES.md](FIXES.md): how a player gets there, what the
+   original does and what the fix does.
+
+The engine never asks for the feature by name. Mistakes of Heroes III
+itself belong to the engine branch, behind [`HOMM3_FIX_BUGS`](../docs/optional-fixes.md).
 
 ## Order within an area
 

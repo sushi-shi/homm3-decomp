@@ -472,6 +472,10 @@ beside other features with `--add era/examples/long_reach`.
   [Long Reach](examples/long_reach/battle/long_reach.luau) does it this way.
 * `G.enabled("other_feature")` tells whether another feature is on.
   `G.feature()` is the current one, including inside imported helpers.
+* `G.enabled("original_fixes")` asks whether the mistakes that the original
+  ERA and WoG still have shall be repaired. [FIXES.md](FIXES.md) lists them,
+  and [PORTING.md](PORTING.md#mistakes-of-the-original) says how a rule keeps
+  one and its fix side by side.
 * `G.measure(stat, base, facts)` is a number of the feature that others can
   [adjust](TERMS.md#adjust-an-ability).
 * A listener group with `"shared": true` accompanies any enabled feature
