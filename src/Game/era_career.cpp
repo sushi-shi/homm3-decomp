@@ -32,7 +32,6 @@
 #include "era_inventory.h"
 #include "era_skills.h"
 #include "era_levels.h"
-#include "era_level_window.h"
 #include "era_window.h"
 #include "era_dialog.h"
 #include "herotraits.h"
