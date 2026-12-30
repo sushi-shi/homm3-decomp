@@ -339,6 +339,7 @@ switch("mapPictures", "Mods can give a hero and a town on the map other pictures
 switch("mapHints", "With Alt held the line below the map tells of the way, and a resource shows its income there.")
 switch("resourceBar", "The resource bar separates the thousands, and the kingdom overview shows Mithril.")
 switch("artifactPicker", "The middle mouse button on a place of a hero shows what fits there.")
+switch("backpackArrows", "Both arrows of the backpack answer a click even if it is empty.")
 switch("shortMessages", "No message for creatures that join for free, and the same question at every guarded mine.")
 switch("treasureGuards", "A treasure beside a wandering band is won only after a fight with the band.")
 switch("engineRepairs", "Mistakes of the engine that the Game Enhancement Mod corrects, see era_repairs.h.")
@@ -537,6 +538,7 @@ query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an art
 query("Hero", "canWear", [("artifact", INT)], BOOL, "Whether the hero has a free place for an artifact and may use it.")
 get("Hero", "bargain", INT, "How many percent the hero saves in the prices of teachers and merchants on the map.")
 query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or curse lies on the hero.")
+get("Hero", "sight", INT, "How many squares the hero sees around.")
 query("Hero", "sees", [("object", Ref("Object"))], BOOL, "Whether something lies within the hero's sight.")
 query("Hero", "identifies", [("object", Ref("Object"))], BOOL, "Whether the hero's Visions tell all about it.")
 command("Hero", "setSkill", [("id", INT), ("rank", INT)],
@@ -596,6 +598,10 @@ command("Hero", "teleport", [("square", Ref("Square"))],
 query("Hero", "distance", [("square", Ref("Square"))], INT,
       "The movement it takes to reach an explored square, nothing when no way leads there.")
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
+command("Hero", "open", [("page", TEXT), ("popup", BOOL)],
+        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, `merits` for the "
+        "achievements, or a page of the class system: `points`, `class`, `title`, `study`, `luck`, `mana`, `specialty`, "
+        "`bonuses` and `sets`. A popup stays while the right button is down. Refused if the page has nothing to show.")
 command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
 command("Hero", "dismiss", [], "Send the hero away for good. Refused for a prisoner or a free hero, and for the one selected.")
 command("Hero", "patrol", [("radius", INT)],
@@ -1101,7 +1107,8 @@ command("UI", "open", [("panel", TEXT)],
         "Open a panel of the engine: `load` to choose a saved game, or `townMenu` in a town. False if it is not at hand.")
 command("UI", "button", [("name", TEXT), ("sprite", TEXT), ("x", INT), ("y", INT)],
         "Add a button to the hero, town or battle screen that is opening, drawn by a .def file. `Clicked` names it. "
-        "Nothing without the file.", result=Ref("Button"))
+        "In the town menu it is a row with a `caption`, without a place of its own. Nothing without the file.",
+        result=Ref("Button"))
 command("UI", "shortcut", [("button", TEXT), ("key", INT)],
         "Let a key of the catalog stand for the button of that name while Alt is held, on the screen that is opening. "
         "It works without the button as well.")
@@ -1172,6 +1179,7 @@ var("Button", "caption", TEXT, "The text on it.")
 var("Button", "hint", TEXT, "The line below the screen while the mouse is over it.")
 var("Button", "help", TEXT, "What a right click on it explains.")
 var("Button", "key", INT, "A key of the catalog that presses it, 0 for none.")
+var("Button", "covers", TEXT, "A label of the hero screen that the button hides: `questLog` or `dismiss`.")
 var("Button", "beside", BOOL, "Only there while the town menu has its place beside the town.")
 
 entity("Item", "WindowItem", "Something in a window a rule opened.")

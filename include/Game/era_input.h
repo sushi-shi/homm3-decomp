@@ -19,14 +19,6 @@ enum Screen {
     TownMenuScreen = ScreenTownMenu, BattleMarginScreen = ScreenBattleMargin, SpellbookScreen = ScreenSpellbook,
     DialogScreen = ScreenDialog
 };
-struct Listener;
-struct ScreenCommand;
-struct ScreenCommandResult;
-void screenKey(ScreenCommand& e, unsigned key);
-void screenModifiers(ScreenCommand& e, int modifiers);
-// For targets whose host owns a live quote or map subject. The caller
-// checks that subject again before accepting a purchase or showing it.
-bool screenCommand(ScreenCommand& e, ScreenCommandResult& r, Listener& who, const Listener* controls = 0);
 bool altShortcut(unsigned key);
 // A key with Alt held that a rule waits for in a battle. True if it was taken.
 bool altKeyPressed(const message& msg);

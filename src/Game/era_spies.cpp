@@ -27,6 +27,7 @@
 #include "era_window.h"
 #include "castle.h"
 #include "spelldefs.h"
+#include "era_night.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -56,8 +57,7 @@ void resetHeroOrders(const hero& who)
     if (!gpGame || unsigned(who.id)>=kNumHeroes || gpGame->GetHero(THeroID(who.id))!=&who)
         return;
     forgetSpy(who.id);
-    if (read(AssassinsIdle,who.id))
-        store(AssassinsIdle,who.id,0);
+    rouseAssassins(who.id);
 }
 
 void forgetSpy(int id)

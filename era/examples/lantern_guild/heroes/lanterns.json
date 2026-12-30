@@ -6,7 +6,7 @@
       "HeroSheet": "lanterns.sheet",
       "HeroCommand": "lanterns.command",
       "HeroLevel": "lanterns.level",
-      "ScreenCommand": "lanterns.inspect"
+      "Clicked": {"rule": "lanterns.inspect", "when": {"screen": "hero", "right": true}}
     },
     "messages": {
       "offer": "{{The Lantern Guild}}\n\n{hero}, choose a lifelong post. A Roadwarden guards the roads. A Stargazer charts the night sky.",

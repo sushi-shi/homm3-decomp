@@ -190,75 +190,75 @@ local function introduction(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 local resourceNames = {"Wood", "Mercury", "Ore", "Sulfur", "Crystal", "Gems", "Gold"}
+-- What a player had on the evening before.
+local stock: {State.Saved<World.Player>} = {}
+for i = 1, #resourceNames do stock[i] = State.player("advanced_classes.stock" .. i) end
 
-local function controls(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen == "hero" then
-        -- Both arrows open the artifact sets even with an empty backpack.
-        r.backpackArrows = true
-    elseif e.screen == "townMenu" then
-        W.townServices(e, r)
-    end
+local function evening(e: E.TurnEnded, _: E.TurnEndedResult)
+    local player = e.player
+    if not player then return end
+    for i = 1, #resourceNames do stock[i]:set(player, player:resource(i - 1)) end
 end
 
-local function shortcuts(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if not e.down then return end
-    local right = e.device == "right"
-    if e.screen == "adventure" and right then
-        if e.role == "kingdom" then
-            local text = T.advanced_classes.career.resourceChanges()
-            for i, name in ipairs(resourceNames) do
-                text ..= "\n" .. name .. "  " .. tostring(e.stockChanges[i - 1])
-            end
-            r.action = "notice"
-            r.popup = true
-            r.notice = text
-        elseif e.role == "endTurn" then
-            local week = Calendar.weeks[e.magicWeek]
-            if not week then return end
-            r.action = "notice"
-            r.allowNative = true
-            r.picture = week.icon
-            r.item = week.item
-            r.notice = week.text()
-        end
-        return
+local function stockChanges(e: E.Clicked, r: E.ClickedResult)
+    local player = e.player
+    if not player then return end
+    local text = T.advanced_classes.career.resourceChanges()
+    for i, name in ipairs(resourceNames) do
+        text ..= "\n" .. name .. "  " .. tostring(player:resource(i - 1) - stock[i]:get(player))
     end
-    if e.hero < 0 then return end
+    r.handled = true
+    World.ui:popup(text)
+end
+
+-- The week comes first, then what the game says about the button.
+local function weekNote(_: E.Clicked, _r: E.ClickedResult)
+    local week = Calendar.weeks[Calendar.current:get()]
+    if week then World.ui:message(week.text(), {week.icon, week.item}) end
+end
+
+local function heroPage(e: E.Clicked, r: E.ClickedResult)
+    local hero, item, right = e.hero, e.item, e.right
+    if not hero then return end
     local modified = e.shift or e.ctrl or e.alt
-    local choice = -1
-    if e.screen == "meeting" and e.role == "mana" then
-        choice = 6
-    elseif e.screen == "hero" then
-        if e.device == "keyboard" then
-            if e.key == "W" then choice = 0 end
-            if e.key == "A" then choice = 1 end
-            if e.key == "E" then choice = 8 end
-            if e.key == "R" and A.enabled(A.SpellTrainer) then choice = 3 end
-        elseif e.role == "spellbook" and right and A.enabled(A.SpellTrainer) then
-            choice = 3
-        elseif e.role == "portrait" then
-            choice = if right then 1 elseif modified then -1 else 0
-        elseif e.role == "name" or e.role == "classLabel" then
-            A.career.inspect(e, r)
-        elseif e.role == "luck" then
-            choice = 5
-        elseif e.role == "experienceIcon" and right then
-            choice = 8
-        elseif e.role == "specialty" then
-            choice = 7
-        elseif e.role == "backpackArrow" and right then
-            choice = 9
-        elseif e.role == "mana" then
-            if not right and modified then r.action = "consume" else choice = 6 end
+    local page: string? = nil
+    if item == "mana" then
+        if e.screen == "hero" and not right and modified then
+            r.handled = true
+            return
         end
+        page = "mana"
+    elseif e.screen ~= "hero" then
+        return
+    elseif item == "luck" or item == "specialty" then
+        page = item
+    elseif item == "portrait" then
+        if right then page = "class" elseif not modified then page = "points" end
+    elseif not right then
+        return
+    elseif item == "name" or item == "classLabel" then
+        page = "title"
+    elseif item == "spellbook" then
+        if A.enabled(A.SpellTrainer) then page = "study" end
+    elseif item == "experienceIcon" then
+        page = "bonuses"
+    elseif item == "backpackArrow" then
+        page = "sets"
     end
-    if choice >= 0 then
-        r.action = "career"
-        r.selection = choice
-    end
+    if page and hero:open(page, right) then r.handled = true end
+end
+
+local keyPages: {[number]: string} = {
+    [C.key.w] = "points", [C.key.a] = "class", [C.key.e] = "bonuses", [C.key.r] = "study",
+}
+local function heroKey(e: E.KeyPressed, r: E.KeyPressedResult)
+    local hero, page = e.hero, keyPages[e.key]
+    if not hero or not page or (page == "study" and not A.enabled(A.SpellTrainer)) then return end
+    if hero:open(page, false) then r.handled = true end
 end
 
 return table.freeze({
     personSheet = personSheet, personControl = personControl, levelUp = levelUp,
-    introduction = introduction, controls = controls, shortcuts = shortcuts,
+    introduction = introduction, townServices = W.townServices,
+    evening = evening, stockChanges = stockChanges, weekNote = weekNote, heroPage = heroPage, heroKey = heroKey,
 })

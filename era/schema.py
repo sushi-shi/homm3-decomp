@@ -1119,48 +1119,14 @@ screen = Choice("adventure battle hero meeting town recruit hall kingdom options
 # Normalize host input before invoking a rule. Slot numbering starts at
 # zero within the named control. Only a digit has a number, only a placed
 # extension control has a button name. Logical keys never carry scan codes.
-screenDevice = Choice("keyboard left right")
-screenKey = Choice("none A B C D E F G H I J K L M N O P Q R S T U V W X Y Z "
-                   "F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 digit space tilde pageUp pageDown other")
 screenRole = Choice("none button map kingdom adventureOptions systemOptions nextHero endTurn "
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty specialtyLabel "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest")
-screenPanel = Choice("none achievements")
-screenAction = Choice("none consume notice career panel "
-                      "inspect prompt preference")
-inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
-                    hero=Text(80), female=bool, subject=Text(140), subjectFemale=bool, dist2=integer, radius=integer)
-inspectionCost = record("InspectionCost", mana=Range(0,32767), movement=bool, levels=Range(0,5), answer=Text(640))
-followers = record("Followers", count=amount, idle=bool, own=bool, held=bool, button=bool)
-# A prompt continues only the claiming listener.
-event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=screenKey, digit=Range(-1,9),
-      step=Range(0,8), reply=integer,
-      townShortcut=bool, shift=bool, ctrl=bool, alt=bool,
-      role=screenRole, slot=Range(-1,29), skillsArea=bool, button=Text(24), hero=integer, player=integer,
-      network=bool,
-      localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
-      stockChanges=Array(wrapping,7), friendly=bool, sight=inspection,
-      followers=followers, spell=Range(-1,69), tactics=bool, cast=bool, unlimited=bool),
-      dict(action=screenAction, panel=screenPanel,
-           selection=Range(-1,9), prompt=prompt,
-           notice=Text(768), popup=bool, allowNative=bool, picture=Range(-1,40), item=integer,
-           inspect=inspectionCost, pause=bool), actions=True)
 # Game Enhancement Mod. A negative flag value defers to the launcher's profile.
 townContext = record("TownContext", town=integer, faction=integer, visiting=integer,
                      garrison=integer)
-# Town menu rows carry their icon dimensions, caption and help. A row is
-# activated by name on the declaring module with a fresh city snapshot.
-# A listener declares its own controls. Coordinates belong to the requested
-# surface and options rows have only a caption and help. The native window
-# binds names to their declaring listeners and resolves keyboard shortcuts.
-controlKey = Choice("none pageUp pageDown")
-replacement = Choice("none questLabel dismissLabel")
-screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=Text(160),
-                       x=Range(0,4096), y=Range(0,4096), width=Range(0,4096), height=Range(0,4096),
-                       key=controlKey, replaces=replacement, hint=Text(200), help=Text(480), optional=bool,
-                       needsTownMenu=bool)
 # A dialog query describes one existing confirmation button by its sprite.
 # The same shortcut decision is available before a scenario starts.
 # The game works out a number that depends on a hero. "value" starts as its
@@ -1236,10 +1202,7 @@ event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), id=i
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(768)),
       dict(text=Text(768)), preview=True)
 
-event("ScreenControls", dict(screen=screen, player=integer,
-                             width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
-                             sprite=Text(64)),
-      dict(count=Range(0, 16), items=Array(screenControl, 16), backpackArrows=bool), query=True, preview=True)
+
 
 
 # Every stage selects its listeners before taking any random draws.
@@ -2267,9 +2230,7 @@ def cpp_type(t):
 # variable here, or after its record and field.
 def choice_prefixes():
     return dict((id(choice), prefix) for prefix, choice in (
-                           ("Edit", editCommand), ("Shortcut", controlKey), ("SpellNumber", spellNumber), ("Replace", replacement),
-                           ("Input", screenDevice), ("Press", screenKey), ("HeroNumber", heroNumber), ("Target", screenRole),
-                           ("Request", screenAction), ("Open", screenPanel),
+                           ("Edit", editCommand), ("SpellNumber", spellNumber), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("HeroAction", records["HeroCommandResult"]["action"]),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose), ("Visit", visitAction),

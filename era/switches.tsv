@@ -79,6 +79,7 @@ mapPictures	interface	-	-	advmgr.cpp:CompleteDraw era_enhancement.cpp:mapHero,ma
 mapHints	interface	-	-	advmgr.cpp:Main era_map_names.cpp:pathHint,resourceHint	
 resourceBar	interface	-	-	era_repairs.cpp:bankText overview.cpp:Overview	
 artifactPicker	interface	-	-	era_picker.cpp:pickerOn	
+backpackArrows	interface	-	-	era_buttons.cpp:backpackArrows	
 shortMessages	interface	-	-	events.cpp:RecruitAtDwelling,DoEventMine	
 treasureGuards	mechanic	scenario	open	advmgr.cpp:get_normal_cursor events.cpp:DispatchEvent	Waits for a command that lets a hero meet an object from beside it, and for a say in the cursor on the map.
 engineRepairs	mechanic	scenario	open	armygrp.cpp:get_creature_value drawing.cpp:get_estimated_damage dwelling_stocks.luau era_ranks.cpp:bonuses hero.cpp:get_primary_skill_total spells.cpp:InitiateSpell,find_demonic_resurrection_target	Repairs mistakes of the engine.

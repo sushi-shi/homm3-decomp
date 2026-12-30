@@ -701,7 +701,7 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
             if (e.defeated && provides(who, "followers")) {
                 const hero* fallen = participant(e.loser);
                 if (fallen && fallen->playerOwner < 0)
-                    e.followers = read(AssassinsHired, e.loser);
+                    e.followers = assassins(e.loser);
             }
             if (e.winner >= 0 && !readMemory(who, actor, e.memory))
                 break;

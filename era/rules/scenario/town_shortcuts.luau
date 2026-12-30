@@ -160,6 +160,8 @@ end
 local function vortex(e: E.Clicked, r: E.ClickedResult)
     local town, player, ui, text = e.town, e.player, W.ui, T.manual_vortex
     if not town or town.faction ~= C.faction.dungeon then return end
+    -- The right button asks to tear the building down where a player may.
+    if e.right and W.game.rules.demolition then return end
     local picture = {C.picture.dungeonBuilding, 21}
     if e.right then
         r.handled = true

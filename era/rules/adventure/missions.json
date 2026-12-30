@@ -69,7 +69,8 @@
     },
     "events": {
       "Achievement": "hero_merits.evaluate",
-      "ScreenCommand": "hero_merits.open",
+      "Clicked": {"rule": "hero_merits.open", "priority": 100,
+                  "when": {"screen": "hero", "item": "questLog", "right": false, "shift": true, "ctrl": false, "alt": false}},
       "AdventureQuote": "hero_merits.quote",
       "AdventureEnd": "hero_merits.visit",
       "BattleReward": "hero_merits.victory"
@@ -209,8 +210,13 @@
       "BattleDeploy": "patrol_encounters.rescue",
       "BattleAction": "assassin_company.ambush",
       "BattleReward": "assassin_company.capture",
-      "ScreenControls": "assassin_company.controls",
-      "ScreenCommand": "assassin_company.orders",
+      "ScreenOpened": {"rule": "assassin_company.controls", "when": {"screen": "hero"}},
+      "Clicked": [
+        {"rule": "assassin_company.orders",
+         "when": {"screen": "hero", "button": "assassins", "right": false, "shift": false, "ctrl": false, "alt": false}},
+        {"rule": "assassin_company.orders", "priority": -100,
+         "when": {"screen": "hero", "item": "portrait", "right": false, "shift": true}}
+      ],
       "Description": "patrol_routes.describe"
     },
     "attributes": ["limit", "duration", "reward"], "media": "wog",

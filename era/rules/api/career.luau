@@ -60,12 +60,8 @@ local function promote(hero: Hero, info: E.ClassInfo, chosen: number, level: num
     info.promoted = level > hero.facts.standing or (path ~= 0 and changed)
 end
 
-local function inspect(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen == "hero" and e.hero >= 0 and e.down and e.device == "right"
-        and (e.role == "name" or e.role == "classLabel") then
-        r.action = "career"
-        r.selection = 4
-    end
+local function inspect(e: E.Clicked, r: E.ClickedResult)
+    if e.hero and (e.item == "name" or e.item == "classLabel") and e.hero:open("title", true) then r.handled = true end
 end
 
 -- Bind sheet, command, level and inspect to their respective events.

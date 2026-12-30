@@ -21,30 +21,64 @@ local function replenish(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value += if owner and owner.human then bonus else 2 * bonus + limit * rank // 20
 end
 
+local mysticism = C.skill.mysticism
 local guildLevels = table.freeze({4, 5, 5, 5, 5, 5, 3, 3, 5})
+local tower = 2
 
-local function inspect(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.device ~= "right" or not e.down then return end
-    local sight = e.sight
-    if e.screen == "adventure" and e.role == "enemyHero" then
-        local range = sight.radius + 1
-        if sight.rank < 3 or sight.dist2 >= range * range then return end
-        local cost = G.measure("cost", 0, {high = 32767})
-        if sight.mana < cost then return end
-        r.inspect.mana = cost
-        r.notice = text.inspectHero({cost = cost, hero = sight.hero, subject = sight.subject})
-    elseif e.screen == "town" and e.role == "guild" then
-        local limit = guildLevels[sight.town + 1]
-        if not limit or sight.rank < 2 or sight.guild < 1 or sight.guild >= limit or sight.mana < 0 then return end
-        r.inspect.mana = sight.mana
-        r.inspect.movement = true
-        r.inspect.levels = limit
-        r.notice = text.inspectGuild({hero = sight.hero, town = sight.subject})
-        r.inspect.answer = text.revealGuild({hero = sight.hero})
-    else
-        return
+local function skillPicture(rank: number): number
+    return 3 * mysticism + 2 + rank
+end
+
+-- An Expert looks at an enemy hero nearby. Whoever declines sees what the
+-- game shows of him.
+local function inspectHero(e: E.Clicked, r: E.ClickedResult)
+    local hero, player, ui = e.hero, e.player, W.ui
+    local rival = if e.object then e.object.hero else nil
+    local enemy = if rival then rival.owner else nil
+    if not hero or not player or hero.owner ~= player or not rival or not enemy or player:allied(enemy) then return end
+    local rank, cost = hero:skill(mysticism), G.measure("cost", 0, {high = 32767})
+    local reach, x, y = hero.sight + 1, hero.x - rival.x, hero.y - rival.y
+    if rank < 3 or hero.z ~= rival.z or x * x + y * y >= reach * reach or hero.mana < cost then return end
+    if not ui:ask(text.inspectHero({cost = cost, hero = hero.name, subject = rival.name}),
+        {C.picture.skill, skillPicture(rank), C.picture.mana, -cost}) then return end
+    hero.mana -= cost
+    r.handled = true
+    rival:open("screen", false)
+end
+
+-- An Advanced Mystic gives all mana and movement to see the floors of the
+-- own guild that are still to come.
+local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
+    local town, player, ui = e.town, e.player, W.ui
+    if not town or town.owner ~= player or e.slot > 4 then return end
+    local hero = town.visitor or town.garrison
+    if not hero or hero.owner ~= player then return end
+    local built = 0
+    while built < 5 and town:has(built) do built += 1 end
+    local rank, limit = hero:skill(mysticism), guildLevels[town.faction + 1]
+    if not limit or rank < 2 or built < 1 or built >= limit then return end
+    -- The workshop of a class or the question to tear the guild down comes next.
+    r.handled = not W.game.rules.demolition and not G.enabled("advanced_classes")
+    if not ui:ask(text.inspectGuild({hero = hero.name, town = town.name}),
+        {C.picture.skill, skillPicture(rank), C.picture.castleBuilding + town.faction, limit - 1,
+            C.picture.mana, -hero.mana}) then return end
+    hero.mana = 0
+    hero.movement = 0
+    local pictures: {number} = {}
+    local answer = text.revealGuild({hero = hero.name})
+    for level = 1, limit do
+        for place = 1, 6 - level + (if town.faction == tower then 1 else 0) do
+            local id = town:scroll(level, place)
+            if id < 0 or town:withheld(level, place) then continue end
+            if #pictures == 16 then
+                ui:message(answer, pictures)
+                pictures = {}
+            end
+            table.insert(pictures, C.picture.spell)
+            table.insert(pictures, id)
+        end
     end
-    r.action = "inspect"
+    ui:message(answer, pictures)
 end
 
 -- On the second day of a week the first hero with Mysticism tells what the
@@ -58,11 +92,13 @@ local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
             local week, picture = Weeks.foresee(player, hero)
             if week then
                 W.ui:message(text.predictWeek({forecast = week, hero = hero.name}),
-                    {20, 3 * C.skill.mysticism + 2 + rank, picture[1], picture[2]})
+                    {C.picture.skill, skillPicture(rank), picture[1], picture[2]})
             end
             return
         end
     end
 end
 
-return table.freeze({replenish = replenish, inspect = inspect, forecast = forecast})
+return table.freeze({
+    replenish = replenish, inspectHero = inspectHero, inspectGuild = inspectGuild, forecast = forecast,
+})

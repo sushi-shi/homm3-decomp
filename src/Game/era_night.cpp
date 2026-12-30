@@ -42,6 +42,7 @@
 #include "inputmgr.h"
 #include "message.h"
 #include "spelldefs.h"
+#include "era_store.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -126,15 +127,17 @@ void readCompany(Company& row, hero* owner, int slot)
     row.undead = (t.attributes & creatureUndead) != 0;
 }
 
-static int assassins(int heroId)
-{
-    return read(AssassinsHired, heroId);
-}
+// The rule on the hero screen shows and changes the same fields.
+static const char Company[] = "night_patrols.company", Resting[] = "night_patrols.resting";
+
+int assassins(int heroId) { return Store::get(Company, Store::ScopeHero, heroId); }
+static bool resting(int heroId) { return Store::get(Resting, Store::ScopeHero, heroId) != 0; }
+void rouseAssassins(int heroId) { Store::set(Resting, Store::ScopeHero, heroId, 0); }
 
 static void enlist(int heroId, int count)
 {
     count += assassins(heroId);
-    store(AssassinsHired, heroId, count > 1000000 ? 1000000 : count);
+    Store::set(Company, Store::ScopeHero, heroId, min(count, 1000000));
 }
 
 // A hero page, dialog or combat can remove or replace a hero. Only
@@ -748,7 +751,7 @@ void snapshotRaid(combatManager& battle, BattleAction& e)
     if (!owner || unsigned(owner->id) >= kNumHeroes)
         return;
     e.raid.count = assassins(owner->id);
-    e.raid.idle = read(AssassinsIdle, owner->id) != 0;
+    e.raid.idle = resting(owner->id);
     if (!e.raid.count || e.raid.idle)
         return;
     for (int i = 0; i < battle.numArmies[1-side] && i <= combatManager::MAX_COMBAT_ARMIES; ++i) {
@@ -775,7 +778,7 @@ bool validRaid(combatManager& battle, const BattleAction& e, const RaidOrder& ra
     const army* stack = resolveStack(e.actor);
     const hero* owner = battle.Heroes[side];
     if (!stack || stack->numTroops != e.actor.count || !owner || owner->id != (side ? e.defender : e.attacker) ||
-        assassins(owner->id) != e.raid.count || read(AssassinsIdle, owner->id))
+        assassins(owner->id) != e.raid.count || resting(owner->id))
         return false;
     const RaidTarget& target = e.raid.targets[raid.slot];
     army& other = battle.Armies[1-side][raid.slot];
@@ -891,7 +894,7 @@ bool awardFollowers(const Listener& who, const BattleMemory& cells,
             assassins(e.loser) != e.followers || (ransom && !canAdjust(e.wallet, r.payment)))
             return false;
     }
-    store(AssassinsHired, e.loser, 0);
+    Store::set(Company, Store::ScopeHero, e.loser, 0);
     if (!ransom)
         enlist(e.winner, e.followers);
     else {

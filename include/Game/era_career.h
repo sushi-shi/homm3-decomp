@@ -54,7 +54,6 @@ bool timeMarket(town& city);
 void noteStride(hero* who);
 // Counts the minutes a player at this computer spends on a turn.
 void turnClock(int player, bool start);
-void snapshotStock(int player);
 void spoils(hero* const* sides,const int units[2][7],const int counts[2][7],int winner,bool human);
 int careerValue(int id, int field);
 void setCareerValue(int id, int field, int n);

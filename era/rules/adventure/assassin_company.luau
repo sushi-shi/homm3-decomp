@@ -3,6 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
+local W = require("../api/world")
 local Goods = require("./mission_goods")
 local words = T.night_patrols
 
@@ -79,50 +81,31 @@ local function capture(e: E.BattleReward, r: E.BattleRewardResult)
     r.payment.change[gold] = math.min(Goods.room(e.wallet, gold), e.followers * ransom)
 end
 
-local function controls(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "hero" or r.count >= e.room or r.count >= #r.items then return end
-    local button = r.items[r.count]
-    r.count += 1
-    button.name = "assassins"
-    button.sprite = "assasins.def"
+-- The assassins who follow a hero, and whether they hold still in battles.
+local hired, resting = State.hero("night_patrols.company"), State.hero("night_patrols.resting")
+
+local function controls(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
+    local button = W.ui:button("assassins", "assasins.def", 522, 430)
+    if not button then return end
     button.hint = words.assassins()
     button.help = words.assassins()
-    button.x = 522
-    button.y = 430
-    button.width = 52
-    button.height = 36
-    button.replaces = "dismissLabel"
-    button.optional = true
+    button.covers = "dismiss"
 end
 
-local function orders(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen ~= "hero" or e.device ~= "left" or e.hero < 0 then return end
-    local p = e.followers
-    local clicked = e.role == "button" and e.button == "assassins" and not e.down
-        and not e.shift and not e.ctrl and not e.alt
-    local shortcut = e.role == "portrait" and e.down and e.shift and not p.button and not p.held
-    if not clicked and not shortcut then return end
-
-    local own = p.own and p.count > 0
-    if e.step ~= 0 then
-        if own and e.reply == 1 then
-            r.action = "preference"
-            r.pause = not p.idle
-        else
-            r.action = "consume"
-        end
+local function orders(e: E.Clicked, r: E.ClickedResult)
+    local hero, ui = e.hero, W.ui
+    if not hero or (e.item == "portrait" and ui.held >= 0) then return end
+    r.handled = true
+    local count = hired:get(hero)
+    local picture, caption = {C.picture.creature, C.creature.rogue}, {company(count)}
+    local text = if count > 0 then words.ambush() else words.noAssassins()
+    if count == 0 or hero.owner ~= e.player then
+        ui:message(text, picture, caption)
         return
     end
-    r.action = "prompt"
-    local prompt = r.prompt
-    prompt.kind = if own then "question" else "notice"
-    prompt.count = 1
-    prompt.pictures[0].kind = 21
-    prompt.pictures[0].number = C.creature.rogue
-    prompt.caption = company(p.count)
-    local text = if p.count > 0 then words.ambush() else words.noAssassins()
-    if own then text ..= "\n\n" .. (if p.idle then words.resume() else words.suspend()) end
-    prompt.text = text
+    local idle = resting:get(hero) ~= 0
+    text ..= "\n\n" .. (if idle then words.resume() else words.suspend())
+    if ui:ask(text, picture, caption) then resting:set(hero, if idle then 0 else 1) end
 end
 
 return table.freeze({ambush = ambush, capture = capture, controls = controls, orders = orders})

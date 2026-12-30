@@ -67,6 +67,8 @@ bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
             (building && unsigned(number) <= DWELLING_6_UPG_ID) ||
             // Luck and morale without a word below them.
             (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE && number == -1) ||
+            // Spell points can be a price.
+            kind == RES_MANA ||
             (kind >= RES_SMALL_GOLD && kind != RES_TOWN_ICON && kind <= RES_COMMANDER_SKILL && number >= 0);
         if (!other && !validDialogPicture(kind, number))
             return false;
@@ -434,8 +436,8 @@ int uiOpen(Call& c)
 static bool copyName(ScreenButton& one, const char* name)
 {
     memset(&one, 0, sizeof(one));
-    copyText(one.item.name, sizeof(one.item.name), name);
-    return *name && strlen(name) < sizeof(one.item.name);
+    copyText(one.name, sizeof(one.name), name);
+    return *name && strlen(name) < sizeof(one.name);
 }
 
 int uiShortcut(Call& c)
@@ -452,20 +454,20 @@ int uiButton(Call& c)
 {
     const int screen = draftScreen();
     ScreenButton one;
-    if (screen != HeroScreen && screen != TownScreen && screen != BattleScreen)
+    if (screen != HeroScreen && screen != TownScreen && screen != BattleScreen && screen != TownMenuScreen)
         return refuse(c, "no screen that takes buttons is opening");
-    if (!copyName(one, c.text) || strlen(c.more) >= sizeof(one.item.sprite))
+    if (!copyName(one, c.text) || strlen(c.more) >= sizeof(one.sprite))
         return fault(c, "a button needs a name of up to 23 characters and a .def file");
     if (!ResourceManager::PointToSpriteResource(c.more))
         return refuse(c, "the picture is missing");
     CSprite* sprite = ResourceManager::GetSprite(c.more);
-    strcpy(one.item.sprite, c.more);
-    one.item.x = c.args[2];
-    one.item.y = c.args[3];
-    one.item.width = sprite->GetWidth();
-    one.item.height = sprite->GetHeight();
+    strcpy(one.sprite, c.more);
+    one.x = c.args[2];
+    one.y = c.args[3];
+    one.width = sprite->GetWidth();
+    one.height = sprite->GetHeight();
     ResourceManager::Dispose(sprite);
-    if (one.item.x < 0 || one.item.y < 0)
+    if (one.x < 0 || one.y < 0)
         return fault(c, "the button lies outside the screen");
     return number(c, addDraft(one));
 }
@@ -475,9 +477,9 @@ int uiRow(Call& c)
     ScreenButton one;
     if (draftScreen() != OptionsScreen)
         return refuse(c, "the options are not opening");
-    if (!copyName(one, c.text) || !*c.more || strlen(c.more) >= sizeof(one.item.caption))
+    if (!copyName(one, c.text) || !*c.more || strlen(c.more) >= sizeof(one.caption))
         return fault(c, "a row needs a name of up to 23 characters and a caption");
-    strcpy(one.item.caption, c.more);
+    strcpy(one.caption, c.more);
     return number(c, addDraft(one));
 }
 
@@ -492,15 +494,38 @@ static int keepText(Call& c, char* out, unsigned size)
     return Done;
 }
 
-int buttonName(ScreenButton& self, Call& c) { return words(c, self.item.name); }
-int buttonCaption(ScreenButton& self, Call& c) { return words(c, self.item.caption); }
-int buttonCaptionSet(ScreenButton& self, Call& c) { return keepText(c, self.item.caption, sizeof(self.item.caption)); }
-int buttonHint(ScreenButton& self, Call& c) { return words(c, self.item.hint); }
-int buttonHintSet(ScreenButton& self, Call& c) { return keepText(c, self.item.hint, sizeof(self.item.hint)); }
-int buttonHelp(ScreenButton& self, Call& c) { return words(c, self.item.help); }
-int buttonHelpSet(ScreenButton& self, Call& c) { return keepText(c, self.item.help, sizeof(self.item.help)); }
+int buttonName(ScreenButton& self, Call& c) { return words(c, self.name); }
+int buttonCaption(ScreenButton& self, Call& c) { return words(c, self.caption); }
+int buttonCaptionSet(ScreenButton& self, Call& c) { return keepText(c, self.caption, sizeof(self.caption)); }
+int buttonHint(ScreenButton& self, Call& c) { return words(c, self.hint); }
+int buttonHintSet(ScreenButton& self, Call& c) { return keepText(c, self.hint, sizeof(self.hint)); }
+int buttonHelp(ScreenButton& self, Call& c) { return words(c, self.help); }
+int buttonHelpSet(ScreenButton& self, Call& c) { return keepText(c, self.help, sizeof(self.help)); }
+// The labels of the hero screen that a button can hide.
+static const struct { const char* name; int id; } s_labels[] = {
+    { "", 0 }, { "questLog", THeroScreenWindow::QUEST_LABEL_ID }, { "dismiss", THeroScreenWindow::DISMISS_LABEL_ID }
+};
+
+int buttonCovers(ScreenButton& self, Call& c)
+{
+    int i = 0;
+    while (i < 2 && s_labels[i].id != self.covers)
+        ++i;
+    return words(c, s_labels[i].name);
+}
+
+int buttonCoversSet(ScreenButton& self, Call& c)
+{
+    for (int i = 0; i < 3; ++i)
+        if (!strcmp(c.text, s_labels[i].name) && (!i || draftScreen() == HeroScreen)) {
+            self.covers = s_labels[i].id;
+            return Done;
+        }
+    return fault(c, "a button covers `questLog` or `dismiss` on the hero screen");
+}
+
 int buttonKey(ScreenButton& self, Call& c) { return number(c, self.key); }
-int buttonBeside(ScreenButton& self, Call& c) { return number(c, self.item.needsTownMenu); }
+int buttonBeside(ScreenButton& self, Call& c) { return number(c, self.beside); }
 
 int buttonKeySet(ScreenButton& self, Call& c)
 {
@@ -512,7 +537,7 @@ int buttonKeySet(ScreenButton& self, Call& c)
 
 int buttonBesideSet(ScreenButton& self, Call& c)
 {
-    self.item.needsTownMenu = c.args[0] != 0;
+    self.beside = c.args[0] != 0;
     return Done;
 }
 

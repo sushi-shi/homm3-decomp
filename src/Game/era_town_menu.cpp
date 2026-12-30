@@ -359,10 +359,10 @@ bool snapshotTownCommand(TownCommand& e, const town& city, int player, const her
 
 static bool rowsOf(const town& city,TownContext& context,TownOptions& rows)
 {
-    if (!handles(onScreenControls) || !handles(onTownCommand) || !localOwner(city))
+    if (!handles(onScreenOpened) || !handles(onTownCommand) || !localOwner(city))
         return false;
     describeTown(city,context);
-    rows=townOptions(context);
+    rows=townOptions(city);
     return !rows.empty();
 }
 
@@ -725,28 +725,19 @@ bool buildingCommand(town& city,int building,bool* resumeDemolition)
 {
     if (resumeDemolition)
         *resumeDemolition=false;
-    const bool guild=unsigned(building)<=MAGE_GUILD5_ID && handles(onScreenCommand);
-    if (unsigned(building)>DWELLING_6_UPG_ID || (!guild && !handles(onTownCommand)))
+    if (unsigned(building)>DWELLING_6_UPG_ID || !handles(onTownCommand) || !localOwner(city))
         return false;
     const TownView before(city);
-    // Inspect the guild before offering the same click to the workshop.
-    // The second listener must see the hero's remaining mana and movement.
-    const bool inspected=guild && inspectGuild(city);
-    if (inspected && !before.current())
-        return true;
-    if (handles(onTownCommand) && localOwner(city)) {
-        TownCommand e={{0}};
-        describeTown(city,e.city);
-        e.origin=1;
-        e.building=building;
-        bool resume=false;
-        if (TownPanel(city,e).run(NULL,&resume)) {
-            if (resumeDemolition && resume && before.current())
-                *resumeDemolition=true;
-            return true;
-        }
-    }
-    return inspected && !demolition();
+    TownCommand e={{0}};
+    describeTown(city,e.city);
+    e.origin=1;
+    e.building=building;
+    bool resume=false;
+    if (!TownPanel(city,e).run(NULL,&resume))
+        return false;
+    if (resumeDemolition && resume && before.current())
+        *resumeDemolition=true;
+    return true;
 }
 
 bool townMenu(town& city,bool keyboard)

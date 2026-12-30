@@ -65,7 +65,5 @@ bool setUpPlaced(int kind, ExtraInfoUnion& info);
 void fillPlacedBank(NewmapCell& entrance, int row);
 // False for an artifact, a scroll or a pile with a message or with guards.
 bool plainPickup(const ExtraInfoUnion& info);
-bool inspectGuild(town& city);
-bool inspectEnemy(hero* who, int target);
 }
 #endif

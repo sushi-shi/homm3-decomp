@@ -960,7 +960,6 @@ public:
     // Index of the first hero in the list on the right.
     i32 m_topHeroIndex;
     bool m_tavernPreview;
-    bool m_backpackArrows;
     i32 m_skillPage;
     Era::SkillCard m_visibleSkills[MOST_VISIBLE_SKILLS];
     i32 m_skillHero, m_lastPage;

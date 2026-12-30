@@ -39,7 +39,6 @@
 #include "era_display.h"
 #include "era_buttons.h"
 #include "era_commanders.h"
-#include "era_achievements.h"
 #include "soundmgr.h"
 #include "era_ranks.h"
 #include "findpath.h"
@@ -197,13 +196,6 @@ static void noteEndTurn(const message& msg)
         s_endTurn = s_endTurn == EndTurnKeyDown ? NoEndTurn : EndTurnClick;
 }
 
-static void notice(const char* line, int picture = -1, int item = 0, bool popup = false)
-{
-    if (line[0])
-        NormalDialog(line, popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT, -1, -1, picture, item,
-                     -1, 0, -1, 0, -1, 0);
-}
-
 void ready(bool loading)
 {
     checkSpeed();
@@ -266,58 +258,31 @@ bool altShortcut(unsigned key)
     return false;
 }
 
-// The command adapter owns scan codes, widget IDs and hit testing. The same
-// physical keys reach scripts as logical keys on every game surface.
-void screenKey(ScreenCommand& e, unsigned key)
-{
-    enum { Tilde = 0xc0 };
-    e.digit = -1;
-    e.townShortcut = false;
-    if (e.screen == TownScreen && key) {
-        const char* configured = findModText("gem_settings.town_menu.dlg_run_bttn");
-        int shortcut = Tilde;
-        e.townShortcut = (!configured || parseModNumber(configured, shortcut)) && int(key) == shortcut;
-    }
-    if (key >= 'A' && key <= 'Z')
-        e.key = PressA + key - 'A';
-    else if (key >= VK_F1 && key <= VK_F12)
-        e.key = PressF1 + key - VK_F1;
-    else if (key >= '0' && key <= '9') {
-        e.key = PressDigit;
-        e.digit = key - '0';
-    } else if (key >= VK_NUMPAD0 && key <= VK_NUMPAD9) {
-        e.key = PressDigit;
-        e.digit = key - VK_NUMPAD0;
-    } else {
-        switch (key) {
-        case VK_SPACE: e.key = PressSpace; break;
-        case Tilde: e.key = PressTilde; break;
-        case VK_PRIOR: e.key = PressPageUp; break;
-        case VK_NEXT: e.key = PressPageDown; break;
-        default: e.key = PressOther;
-        }
-    }
-}
-
-void screenModifiers(ScreenCommand& e, int modifiers)
-{
-    // The widget replaces the qualifiers on a right press. ERA reads
-    // held keys independently (9999 era - stdlib.erm, lines 94-124).
-    if (e.device == InputRight && gpInputManager)
-        modifiers |= gpInputManager->GetCurrQuals();
-    e.shift = (modifiers & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
-    e.ctrl = (modifiers & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
-    e.alt = (modifiers & MESSAGE_MODIFIER_ALT) != 0;
-}
-
 namespace {
-int place(ScreenCommand& e, int role, int slot)
+enum Device { InputKeyboard, InputLeft, InputRight };
+
+// One press or release and the place of the screen that it hits.
+struct Press {
+    Screen screen;
+    int device, role, slot, digit;
+    bool down;
+    explicit Press(Screen where)
+        : screen(where), device(InputKeyboard), role(TargetNone), slot(-1), digit(-1), down(false) {}
+};
+
+int digitOf(unsigned key)
+{
+    return key >= '0' && key <= '9' ? int(key - '0') :
+           key >= VK_NUMPAD0 && key <= VK_NUMPAD9 ? int(key - VK_NUMPAD0) : -1;
+}
+
+int place(Press& e, int role, int slot)
 {
     e.slot = slot;
     return role;
 }
 
-int adventureRole(ScreenCommand& e, int id)
+int adventureRole(Press& e, int id)
 {
     typedef TAdventureMapWindow Map;
     switch (id) {
@@ -345,7 +310,7 @@ int adventureRole(ScreenCommand& e, int id)
     return TargetNone;
 }
 
-int heroRole(ScreenCommand& e, int id)
+int heroRole(Press& e, int id)
 {
     typedef THeroScreenWindow Card;
     switch (id) {
@@ -384,7 +349,7 @@ int heroRole(ScreenCommand& e, int id)
     return TargetNone;
 }
 
-int townRole(ScreenCommand& e, int id)
+int townRole(Press& e, int id)
 {
     typedef TTownScreenWindow City;
     switch (id) {
@@ -406,14 +371,12 @@ int townRole(ScreenCommand& e, int id)
     return TargetNone;
 }
 
-int roleOf(ScreenCommand& e, const message& msg)
+int roleOf(Press& e, const message& msg)
 {
     const int id = msg.codeY;
     switch (e.screen) {
     case AdventureScreen: return adventureRole(e, id);
     case HeroScreen:
-        // The entire skills rectangle accepts a click, even between cards.
-        e.skillsArea = msg.mouseX >= 77 && msg.mouseX <= 362 && msg.mouseY >= 283 && msg.mouseY <= 470;
         return heroRole(e, id);
     case MeetingScreen:
         if (id == kSwapLeftSpellPoints || id == kSwapRolloverSpellPointsLeft)
@@ -432,272 +395,15 @@ int roleOf(ScreenCommand& e, const message& msg)
         if (gpCombatManager && e.device == InputRight && (id == 0 || id == 1)) {
             combatManager& battle = *gpCombatManager;
             const int side = battle.lastCellIndex - combatManager::LEFT_GENERAL_GRIDINDEX;
-            if (unsigned(side) < 2 && battle.Heroes[side]) {
-                e.friendly = battle.iPlayer[side] == gpGame->GetLocalPlayerGamePos();
+            if (unsigned(side) < 2 && battle.Heroes[side])
                 return place(e, TargetGeneral, side);
-            }
         }
         break;
     }
     return TargetNone;
 }
 
-struct Gesture {
-    int widgetId;
-    hero* selected;
-    type_point position;
-    const type_point* pointer;
-    bool* quickLoad;
-    ButtonOwner owner;
-    Gesture(int id, hero* selected, const type_point* pointer, bool* quickLoad)
-        : widgetId(id), selected(selected), position(pointer ? *pointer : type_point(-1, -1, -1)),
-          pointer(pointer ? &position : NULL), quickLoad(quickLoad) {}
-};
-
-bool validNotice(const ScreenCommandResult& r, bool inspect)
-{
-    if (inspect)
-        return r.notice[0] && !r.popup && !r.allowNative && r.picture == -1 && !r.item;
-    if (r.action != RequestNotice)
-        return !r.notice[0] && !r.popup && !r.allowNative && r.picture == -1 && !r.item;
-    if (!r.notice[0] || (r.popup && r.allowNative))
-        return false;
-    switch (r.picture) {
-    case -1: return !r.item;
-    case RES_ARTIFACT: return unsigned(r.item) < kNumArtifactTypes;
-    case RES_SPELL: return unsigned(r.item) < kNumSpells;
-    case RES_SECONDARY_SKILL: return r.item >= 3 && r.item < 3 + 3 * kNumSecSkills;
-    case RES_BAD_LUCK:
-    case RES_PRIMARY_SKILL_POWER:
-    case RES_PRIMARY_SKILL_KNOWLEDGE: return !r.item;
-    case RES_BAD_MORALE: return unsigned(r.item) <= 1;
-    default: return false;
-    }
-}
-
-// One command has one operand. A malformed contribution must not suppress
-// the next listener or change even the listener's own click sequence.
-bool coherent(const ScreenCommand& e, const ScreenCommandResult& r, bool subject)
-{
-    const bool inspect = subject && r.action == RequestInspect &&
-                         (e.role == TargetEnemyHero || e.role == TargetGuild);
-    if (inspect) {
-        if (r.inspect.mana > e.sight.mana ||
-            (e.role == TargetGuild ? r.inspect.levels <= e.sight.guild : r.inspect.levels || r.inspect.movement))
-            return false;
-    } else if (r.inspect.mana || r.inspect.levels || r.inspect.movement) {
-        return false;
-    }
-    return (r.action == RequestPanel) == (r.panel != OpenNone) &&
-           (r.action == RequestCareer || !r.selection) &&
-           ((r.action == RequestPrompt) == (r.prompt.kind != PromptNone)) &&
-           validPrompt(r.prompt) &&
-           validNotice(r, inspect);
-}
-
-bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
-{
-    switch (r.panel) {
-    case OpenAchievements:
-        if (!input.selected)
-            return false;
-        achievements(input.selected);
-        return true;
-    default: return false;
-    }
-}
-
-bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
-{
-    hero* selected = input.selected;
-    switch (r.action) {
-    case RequestConsume: return true;
-    case RequestNotice: {
-        heroWindow* previous = gpWindowManager ? gpWindowManager->lastActive : NULL;
-        notice(r.notice, r.picture, r.item, r.popup);
-        // End Turn also displays native help, so long as its window is still active.
-        return !r.allowNative || !activeListener(who) || !gpWindowManager ||
-               gpWindowManager->lastActive != previous || giCurPlayer != e.player;
-    }
-    case RequestPanel: return openPanel(e, r, input);
-    case RequestCareer:
-        return selected && (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0 &&
-               careerInfo(selected, r.selection, e.device == InputRight);
-    }
-    return false;
-}
-
-// These orders belong to the hero shown in the front window, which can
-// differ from the selected hero on the adventure map. Only the module
-// owning the saved detachment receives its count and standing order.
-bool followerControl(const Listener& listener, const ScreenCommand& e)
-{
-    return e.screen == HeroScreen && e.device == InputLeft && unsigned(e.hero) < kNumHeroes &&
-           (e.role == TargetPortrait || e.role == TargetButton) && provides(listener, "followers");
-}
-
-Followers followers(const Listener& listener, const ScreenCommand& e)
-{
-    Followers view = {0};
-    if (!gpGame || !followerControl(listener, e))
-        return view;
-    const hero* h = gpGame->GetHero(THeroID(e.hero));
-    if (!h || h->id != e.hero)
-        return view;
-    view.count = read(AssassinsHired, e.hero);
-    view.idle = read(AssassinsIdle, e.hero) != 0;
-    view.own = h->playerOwner == e.player && (!heroWin || (!heroWin->m_tavernPreview && !heroWin->m_quickView));
-    view.held = holding_artifact.type != eArtifactNone;
-    view.button = hasControl(HeroScreen, listener.module, NULL);
-    return view;
-}
-
-// The hosts of these windows supply their own live targets. A stale
-// control cannot switch to an unrelated action in the same dispatch.
-bool subjectAction(const ScreenCommand& e, int action)
-{
-    if (action == RequestNone || action == RequestConsume)
-        return true;
-    return action == RequestInspect && e.device == InputRight && e.down &&
-           ((e.screen == TownScreen && e.role == TargetGuild) ||
-            (e.screen == AdventureScreen && e.role == TargetEnemyHero));
-}
-
-// Check that the screen can act on this command before it preempts another listener.
-bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
-{
-    switch (r.action) {
-    case RequestNone:
-    case RequestConsume:
-    case RequestNotice:
-    case RequestPrompt:
-    case RequestPreference: return true;
-    case RequestPanel:
-        switch (r.panel) {
-        case OpenAchievements: return e.screen == HeroScreen;
-        default: return false;
-        }
-    case RequestCareer: return (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0;
-    default: return false;
-    }
-}
-
-bool propose(const Listener& who, ScreenCommand& e, ScreenCommandResult& r, const Gesture* input,
-             int previous = PromptNone)
-{
-    memset(&r, 0, sizeof(r));
-    r.picture = -1;
-    e.followers = followers(who, e);
-    if (!emitOne(who, e, r))
-        return false;
-    const bool offered = input ? offeredHere(e, r, *input) : subjectAction(e, r.action);
-    const bool preference = previous == PromptQuestion && e.reply == 1 && e.followers.own &&
-                            e.followers.count > 0 && r.pause != e.followers.idle;
-    if (!offered || !coherent(e, r, !input) ||
-        (r.action == RequestPreference ? !preference : r.pause != 0) ||
-        (previous != PromptNone && r.action != RequestNone && r.action != RequestConsume &&
-         r.action != RequestPrompt && r.action != RequestNotice && r.action != RequestPreference)) {
-        rejectRequest(who, "inconsistent screen command");
-        return false;
-    }
-    return r.action != RequestNone;
-}
-
-// After a modal operation, only the listener that claimed this gesture
-// can continue it. A changed map, player or window cancels the command.
-bool currentScreen(const Listener& who, const ScreenCommand& e, const Gesture& input,
-                   const MemoryActor& subject, int turn, const heroWindow* window)
-{
-    if (!activeListener(who) || !subject.current() || giCurPlayer != e.player ||
-        !gpWindowManager || gpWindowManager->lastActive != window || gpGame->get_current_turn() != turn)
-        return false;
-    if (e.screen == BattleScreen) {
-        if (!gpCombatManager || unsigned(gpCombatManager->currControl) >= 2 ||
-            !gpCombatManager->IsLocalHuman[gpCombatManager->currControl])
-            return false;
-    } else if (gpGame->GetLocalPlayerGamePos() != e.player || !gpGame->IsLocalHuman(e.player))
-        return false;
-    if (e.role == TargetButton && e.screen != OptionsScreen) {
-        ButtonOwner owner;
-        if (!buttonOwner(Screen(e.screen), input.widgetId, owner) || owner.module != who.module ||
-            owner.generation != who.generation || owner.name != input.owner.name)
-            return false;
-    }
-    if (followerControl(who, e)) {
-        const Followers fresh = followers(who, e);
-        if (input.selected != gpGame->GetHero(THeroID(e.hero)) || (heroWin && heroWin->m_skillHero != e.hero) ||
-            fresh.own != e.followers.own || fresh.count != e.followers.count || fresh.idle != e.followers.idle ||
-            fresh.button != e.followers.button || fresh.held != e.followers.held)
-            return false;
-    }
-    return true;
-}
-
-void continueCommand(const Listener& who, ScreenCommand& e, ScreenCommandResult& r, const Gesture& input)
-{
-    if (!gpGame || !gpWindowManager || unsigned(e.player) >= kNumPlayers)
-        return;
-    const MemoryActor subject = e.followers.own ? MemoryActor::forHero(e.hero, e.player) :
-                                MemoryActor::forPlayer(e.player);
-    const int turn = gpGame->get_current_turn();
-    heroWindow* window = gpWindowManager ? gpWindowManager->lastActive : NULL;
-    if (!currentScreen(who, e, input, subject, turn, window))
-        return;
-    for (e.step = 1; e.step <= 8; ++e.step) {
-        const int question = r.prompt.kind;
-        e.reply = showPrompt(r.prompt);
-        if (!currentScreen(who, e, input, subject, turn, window) ||
-            !propose(who, e, r, &input, question))
-            return;
-        if (r.action == RequestPrompt)
-            continue;
-        if (r.action == RequestNotice)
-            notice(r.notice, r.picture, r.item, r.popup);
-        else if (r.action == RequestPreference)
-            store(AssassinsIdle, e.hero, r.pause);
-        return;
-    }
-    rejectRequest(who, "too many screen prompts");
-}
-
-bool deliver(ScreenCommand& e, const Gesture& input)
-{
-    const ButtonOwner& owner = input.owner;
-    if (!owner.name.empty()) {
-        if (owner.name.size() >= sizeof(e.button))
-            return false;
-        strcpy(e.button, owner.name.c_str());
-        e.role = TargetButton;
-    }
-    Listener who;
-    for (bool more = firstListener(onScreenCommand, who); more; more = nextListener(who)) {
-        if (e.role == TargetButton && (owner.generation != who.generation || owner.module != who.module))
-            continue;
-        ScreenCommandResult r;
-        if (!propose(who, e, r, &input))
-            continue;
-        if (r.action == RequestPrompt) {
-            continueCommand(who, e, r, input);
-            return true;
-        }
-        return request(who, e, r, input);
-    }
-    return e.device == InputRight && e.down && e.role == TargetButton &&
-           addedHelp(Screen(e.screen), input.widgetId);
-}
 } // namespace
-
-bool screenCommand(ScreenCommand& e, ScreenCommandResult& r, Listener& who, const Listener* controls)
-{
-    if (e.button[0] || !((e.role == TargetEnemyHero && e.screen == AdventureScreen) ||
-        (e.role == TargetGuild && e.screen == TownScreen) ||
-        (e.screen == GuildScreen && e.role == TargetSpellbook)))
-        return false;
-    for (bool more = firstListener(onScreenCommand, who); more; more = nextListener(who))
-        if ((!controls || !strcmp(who.module,controls->module)) && propose(who, e, r, NULL))
-            return true;
-    return false;
-}
 
 bool activateOption(const OptionButton& option)
 {
@@ -705,17 +411,7 @@ bool activateOption(const OptionButton& option)
         return false;
     ScreenPlace at(OptionsScreen, TargetButton);
     at.button = option.name.c_str();
-    if (clicked(at, false, 0, NULL))
-        return true;
-    Gesture input(-1, NULL, NULL, NULL);
-    input.owner = option;
-    ScreenCommand e = {0};
-    e.player = giCurPlayer;
-    e.screen = OptionsScreen;
-    e.device = InputLeft;
-    e.slot = e.digit = e.hero = e.actor = -1;
-    e.network = network();
-    return deliver(e, input);
+    return clicked(at, false, 0, NULL);
 }
 
 namespace {
@@ -735,7 +431,7 @@ int catalogKey(int scan)
 
 // Whose place on the screen it is: the hero or town of a row in a list,
 // the one at the gate or inside, else the one the screen shows.
-void findSubject(const ScreenCommand& e, hero* selected, ScreenPlace& at)
+void findSubject(const Press& e, hero* selected, ScreenPlace& at)
 {
     at.who = selected;
     if (e.screen == BattleScreen && e.role == TargetGeneral && gpCombatManager && unsigned(e.slot) < 2)
@@ -765,7 +461,8 @@ bool actsOnRelease(int role)
 {
     switch (role) {
     case TargetButton: case TargetKingdom: case TargetAdventureOptions: case TargetSystemOptions:
-    case TargetNextHero: case TargetEndTurn: case TargetBackpackArrow: case TargetSurrender: return true;
+    case TargetNextHero: case TargetEndTurn: case TargetBackpackArrow: case TargetSurrender:
+    case TargetQuestLog: return true;
     default: return false;
     }
 }
@@ -774,8 +471,7 @@ bool actsOnRelease(int role)
 // after the rule is done.
 bool s_loadAsked;
 
-// The general hooks see the input before the rules on the old event.
-bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, const type_point* pointer,
+bool offerInput(const Press& e, const message& msg, hero* selected, const type_point* pointer,
                 const std::string& button)
 {
     if (!gpGame)
@@ -815,7 +511,7 @@ bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, cons
 }
 
 // The tools of a developer come after every rule.
-static bool developerInput(const ScreenCommand& e, const message& msg, const type_point* pointer)
+static bool developerInput(const Press& e, const message& msg, const type_point* pointer)
 {
     if (!e.down)
         return false;
@@ -833,9 +529,7 @@ static bool describeItem(Screen screen, int id, hero* selected, bool popup, char
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    ScreenCommand e = {0};
-    e.screen = screen;
-    e.slot = -1;
+    Press e(screen);
     e.role = roleOf(e, msg);
     if (e.role == TargetNone)
         return false;
@@ -920,24 +614,25 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
 {
     if (screen == AdventureScreen)
         noteEndTurn(msg);
-    ScreenCommand e = {0};
-    e.screen = screen;
-    e.slot = e.digit = -1;
-    Gesture input(msg.id == MESSAGE_WIDGET ? msg.codeY : -1, selected, pointer, quickLoad);
-    const bool general = handles(onClicked) || handles(onKeyPressed);
+    Press e(screen);
+    // A rule may move the map while it runs.
+    const type_point position = pointer ? *pointer : type_point(-1, -1, -1);
+    if (pointer)
+        pointer = &position;
+    ButtonOwner owner;
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) {
         e.down = msg.id == MESSAGE_KEY_DOWN;
-        screenKey(e, MapVirtualKeyA(msg.codeX & 255, 1) & 255);
+        e.digit = digitOf(MapVirtualKeyA(msg.codeX & 255, 1) & 255);
     } else if (msg.id == MESSAGE_WIDGET && (msg.codeX == widget::WIDGET_SELECT ||
                msg.codeX == widget::WIDGET_RIGHT_SELECT || msg.codeX == widget::WIDGET_DESELECT)) {
         e.down = msg.codeX != widget::WIDGET_DESELECT;
         e.device = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) ||
                    msg.codeX == widget::WIDGET_RIGHT_SELECT ? InputRight : InputLeft;
         if (addedButton(msg.codeY)) {
-            if (!buttonOwner(screen, msg.codeY, input.owner))
+            if (!buttonOwner(screen, msg.codeY, owner))
                 return false;
-            if (screen == HeroScreen && selected && heroWin && subscribed(onHeroCommand, input.owner.module.c_str()) &&
-                heroButton(selected, input.owner, e.down != 0, e.device == InputRight, msg.qualifier))
+            if (screen == HeroScreen && selected && heroWin && subscribed(onHeroCommand, owner.module.c_str()) &&
+                heroButton(selected, owner, e.down, e.device == InputRight, msg.qualifier))
                 return true;
             e.role = TargetButton;
         } else {
@@ -946,7 +641,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     } else
         return false;
     s_loadAsked = false;
-    if (general && offerInput(e, msg, selected, input.pointer, input.owner.name)) {
+    if (offerInput(e, msg, selected, pointer, owner.name)) {
         if (s_loadAsked && quickLoad)
             *quickLoad = true;
         return true;
@@ -955,25 +650,9 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         !(msg.qualifier & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT)) &&
         switchMode(*gpCombatManager, e.digit))
         return true;
-    if (developerInput(e, msg, input.pointer))
+    if (developerInput(e, msg, pointer))
         return true;
-    if (!handles(onScreenCommand))
-        return false;
-    screenModifiers(e, msg.qualifier);
-    e.hero = selected ? selected->id : -1;
-    e.player = giCurPlayer;
-    e.localSide = screen == BattleScreen && gpCombatManager && unsigned(gpCombatManager->currControl) < 2 &&
-                  gpCombatManager->IsLocalHuman[gpCombatManager->currControl];
-    e.people = screen == BattleScreen && gpCombatManager && gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1];
-    e.actor = e.localSide ? selectedUnit(*gpCombatManager) : -1;
-    e.network = network();
-    e.magicWeek = read(CurrentMagicWeek, 0);
-    if (screen == AdventureScreen && e.device == InputRight && e.role == TargetKingdom &&
-        handles(onScreenCommand) && unsigned(giCurPlayer) < kNumPlayers) {
-        for (int i = 0; i < NUM_RESOURCES; ++i)
-            e.stockChanges[i] = int(unsigned(gpGame->player[giCurPlayer].resources[i]) -
-                                    unsigned(read(PreviousStock, giCurPlayer * 8 + i)));
-    }
-    return deliver(e, input);
+    // Nobody took a right click on the button of a rule.
+    return e.device == InputRight && e.down && e.role == TargetButton && addedHelp(screen, msg.codeY);
 }
 } // namespace Era

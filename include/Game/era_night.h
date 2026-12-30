@@ -25,6 +25,10 @@ struct BattleAction;
 struct RaidOrder;
 // Combat sounds are eight-character resource stems in the .82M archive.
 void launchCombatSample(const char* stem);
+// How many assassins follow a hero.
+int assassins(int heroId);
+// They may strike again.
+void rouseAssassins(int heroId);
 void snapshotRaid(combatManager& battle, BattleAction& e);
 bool validRaid(combatManager& battle, const BattleAction& e, const RaidOrder& raid);
 void launchRaid(combatManager& battle, const BattleAction& e, const RaidOrder& raid, BattleMemory& cells);

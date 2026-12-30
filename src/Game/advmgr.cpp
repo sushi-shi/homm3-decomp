@@ -1866,8 +1866,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         case HERO:
         {
             const THeroID target = showCurrentHero ? gpGame->GetCurrHeroId() : currCell->GetHeroId();
-            if (Era::inspectEnemy(gpGame->GetCurrHero(), target))
-                break;
             HeroQuickView(target, lastHoverX * ADV_TILE_SIZE,
                           lastHoverY * ADV_TILE_SIZE, true);
             break;

@@ -7,11 +7,11 @@ namespace Era {
 // Saved identifiers are stable. Append new fields and keep the meaning of
 // each index local to its rule. A zero value is represented by absence.
 // Gaps are retired slots. Keep each following field at its saved offset.
-enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mithril = 7,
+enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
              AITarget, MonsterLoot, SiteOwner = 14,
              CoverWeek = 16, CoverExpiry, CoverVisitors, CoverKnown,
              DragonNames = 32,
-             Achievements = 52, NightEvents, AssassinsHired, BankNoMorale = 57,
+             Achievements = 52, NightEvents, BankNoMorale = 57,
              LandmarkState, PersonalState, LandmarkDay = 61, LandmarkRoll, KarmicBattles,
              ScriptSeed, WanderingTroops = 68, Coffer, CofferSeed,
              ChestHex, AsmodeusHero, GearSeed = 75,
@@ -19,15 +19,12 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              CaveGoods = 83, CaveWeek, RoguePlans, RogueLead,
              CarriedMachine = 98, ContractsWeek = 101,
              SpyRecord = 107, RejectRogues,
-             ConstructionDay = 113, ConstructionCount,
              PrayerWeek = 117, TrainerState = 123,
              MixedFormation, AITownVisit, ScholarDate = 130,
-             OfficerUnlock = 133, TreatedUnit, CurrentMagicWeek, PreviousStock,
-             MarketTeam = 141, CampTeam,
-             CampWeek, CampQuantity, ResearchLocks, ResearchPending, ResearchDay, ResearchQueue,
+             OfficerUnlock = 133, TreatedUnit, CurrentMagicWeek,
              LevelNotice = 150, Preparation, StepStart, GatheredTroops, PrayerGroup,
              RobbedMine = 156, StackPace = 160, LastAnswer,
-             AlternateAttack, LastEscape = 164, AssassinsIdle = 168, TownGate,
+             AlternateAttack, LastEscape = 164, TownGate = 169,
              ClassPicture = 172, SpellDrift, CastPending, DruidDraw, MasterMemory,
              KeptMachines, TentHealed, BattleOwner, BankFight, EnemyLuck, SharedRank, SkeletonCount,
              MarketHero, LastShot = 187, SpellWard, TurnStart = 193, MinutesPlayed, ScoutGoods, TownRuin, EasyBuilding, MachinesBefore, ManaArrowHit,
@@ -37,7 +34,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
              ArtifactBans = 226, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
              CurseItem, RuleDawn = 234, RuleDusk, RuleCredits, RulePractice,
-             AsmodeusPower = 239, GuardSight,
+             AsmodeusPower = 239,
              AttachedState = 242, AttachedPersonal, AttachedRoll, AttachedDay, LastField };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.
 enum { FirstExtraBan = 144, ExtraBanCount = 27 };

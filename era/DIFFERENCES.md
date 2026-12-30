@@ -65,3 +65,6 @@ so that it can be judged and, if unwanted, undone.
 | Bottled brews | Two people at one computer are asked for all their brews one after the other, not in turns. Not tried. | `HeroFights` runs once for each hero. | see `git log -- era/rules/adventure/bottled_brews.luau` |
 | Temporary skills and mana of a fight | They end after the level windows that the fight brings, not before. | A hero hears of the end once, with `HeroFought`. | see `git log -- era/rules/heroes/mana_seal.luau` |
 | April shuffle | After a load, the effects of the week come on top of the changed speeds. Before, the speeds replaced them. | `Ready` comes before the additions of the week. | see `git log -- era/rules/scenario/creature_variants.luau` |
+| Assassins | Shift and a click on the hero's portrait ask about the assassins also where their button is on the screen. | A rule cannot tell whether a button found its place. | see `git log -- era/rules/adventure/assassin_company.luau` |
+| Mysticism | The spells of a guild stand in the message window that all rules share. | The message belongs to a rule. | see `git log -- era/rules/heroes/spell_insight.luau` |
+| Mana Vortex | Where a player may tear buildings down, a right click on the vortex does not explain it. | Rules see the right click before the question to tear a building down. | see `git log -- era/rules/scenario/town_shortcuts.luau` |

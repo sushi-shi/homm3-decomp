@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
+local State = require("../api/state")
 local T = require("../api/text")
 local text = T.advanced_classes.calendar
 
@@ -55,6 +56,9 @@ local weeks = {
     [46] = {text = text.strength, icon = 33, item = 0},
 }
 
+-- The week that runs, 0 for an ordinary one.
+local current = State.game("advanced_classes.week")
+
 local function forecast(e: E.Turn, r: E.TurnResult)
     if e.phase ~= "begin" or e.subject ~= "summary" or not e.first or e.day <= 1 or e.weekday ~= 1 then
         return
@@ -69,6 +73,7 @@ local function forecast(e: E.Turn, r: E.TurnResult)
         if (week >= 23 and week <= 26) or week == 28 or week == 43 then week = 0 end
         r.forecast.write = true
         r.forecast.week = week
+        current:set(week)
         if e.interactive then r.step = 1 end
     elseif e.step == 1 and e.interactive and e.reply == 1 then
         local week = weeks[e.magicWeek]
@@ -80,4 +85,4 @@ local function forecast(e: E.Turn, r: E.TurnResult)
     end
 end
 
-return table.freeze({weeks = weeks, forecast = forecast})
+return table.freeze({weeks = weeks, current = current, forecast = forecast})

@@ -154,12 +154,8 @@ local function evaluate(e: E.Achievement, r: E.AchievementResult)
     end
 end
 
-local function open(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen == "hero" and e.device == "left" and e.role == "questLog"
-        and not e.down and e.shift and not e.alt and not e.ctrl then
-        r.action = "panel"
-        r.panel = "achievements"
-    end
+local function open(e: E.Clicked, r: E.ClickedResult)
+    if e.hero and e.hero:open("merits", false) then r.handled = true end
 end
 
 local function victory(e: E.BattleReward, r: E.BattleRewardResult)

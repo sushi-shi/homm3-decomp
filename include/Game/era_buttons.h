@@ -13,7 +13,9 @@ namespace Era {
 bool spaceConfirms(int id, int hotkey, const char* image);
 // To be called before a window takes its widgets from the list.
 void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height,
-                bool* backpackArrows = 0, const hero* who = 0);
+                const hero* who = 0);
+// Whether both arrows of the backpack answer even if it is empty.
+bool backpackArrows();
 void removeButton(const widget& item);
 // The button of a rule that a key presses while Alt is held, NULL for none.
 const char* altButton(Screen screen, int key);
@@ -28,9 +30,6 @@ struct ButtonOwner {
 };
 // An inactive control or another window cannot issue a command.
 bool buttonOwner(Screen screen, int id, ButtonOwner& owner);
-// Whether the front window received an optional button, even if disabled.
-// A null name matches any control owned by the listener on this screen.
-bool hasControl(Screen screen, const char* module, const char* name);
 // Shows the text of the right click. False for other widgets.
 bool addedHelp(Screen screen, int widget);
 // Update the controls that require a nonempty town menu.
@@ -46,7 +45,6 @@ std::vector<OptionButton> optionButtons();
 bool activateOption(const OptionButton& option);
 
 // The town menu lays out icon and text rows on a scrolling sheet.
-struct TownContext;
 struct TownOption : OptionButton {
     std::string sprite;
     std::string hint;
@@ -54,6 +52,6 @@ struct TownOption : OptionButton {
     TownOption() : width(0), height(0) {}
 };
 typedef std::vector<TownOption> TownOptions;
-TownOptions townOptions(const TownContext& city);
+TownOptions townOptions(const town& city);
 }
 #endif

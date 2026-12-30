@@ -54,21 +54,14 @@ const Added* binding(int id)
 
 struct Declaration {
     Listener owner;
-    ScreenControl item;
+    ScreenButton item;
     widget* covered;
-    int key;      // of the keyboard, for the buttons of ScreenOpened
 };
 
 typedef std::vector<Declaration> Controls;
 
-widget* heroLabel(const std::vector<widget*>& widgets, int replacement)
+widget* find(const std::vector<widget*>& widgets, int id)
 {
-    int id;
-    switch (replacement) {
-    case ReplaceQuestLabel: id = THeroScreenWindow::QUEST_LABEL_ID; break;
-    case ReplaceDismissLabel: id = THeroScreenWindow::DISMISS_LABEL_ID; break;
-    default: return NULL;
-    }
     for (unsigned i = 0; i < widgets.size(); ++i)
         if (widgets[i] && widgets[i]->id == id)
             return widgets[i];
@@ -82,57 +75,43 @@ bool spriteName(const char* name)
            strspn(name, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == size - 4;
 }
 
-const char* reserve(const ScreenControls& screen, const ScreenControl& item, const Listener& owner,
+// What is wrong with a button, or NULL once it has its place.
+const char* reserve(Screen screen, int width, int height, const ScreenButton& item, const Listener& owner,
                     Controls& accepted, const std::vector<widget*>* widgets)
 {
-    widget* label = widgets && item.replaces ? heroLabel(*widgets, item.replaces) : NULL;
     if (!item.name[0])
         return "a control needs a local name";
     for (unsigned i = 0; i < accepted.size(); ++i) {
-        const ScreenControl& previous = accepted[i].item;
+        const ScreenButton& previous = accepted[i].item;
         if (!stricmp(previous.name, item.name))
             return "duplicate control name on this screen";
-        if (item.key && item.key == previous.key)
-            return "shortcut already bound on this screen";
-        if (item.replaces && item.replaces == previous.replaces)
+        if (item.covers && item.covers == previous.covers)
             return "native control already replaced";
     }
-    if (item.needsTownMenu && screen.screen != TownScreen)
+    if (item.beside && screen != TownScreen)
         return "only a town button can depend on the town menu";
-    if (screen.screen != TownMenuScreen && !subscribed(onScreenCommand, owner.module) &&
-        !subscribed(onClicked, owner.module) &&
-        !(screen.screen == HeroScreen && subscribed(onHeroCommand, owner.module)))
+    if (screen != TownMenuScreen && !subscribed(onClicked, owner.module) &&
+        !(screen == HeroScreen && subscribed(onHeroCommand, owner.module)))
         return "control needs a command handler";
-    if (screen.screen == OptionsScreen) {
-        if (!*item.caption || item.sprite[0] || item.width || item.height || item.x || item.y ||
-            item.key || item.replaces || item.hint[0] || item.optional)
-            return "an options row takes a caption and help only";
-    } else if (screen.screen == TownMenuScreen) {
+    widget* label = widgets && item.covers ? find(*widgets, item.covers) : NULL;
+    if (screen == TownMenuScreen) {
         // The template uses 30 px for margins and 128 px for the caption.
-        // Its picture is resolved against the sheet when the row scrolls in.
-        if (!*item.caption || !spriteName(item.sprite) || item.optional || item.key || item.replaces ||
-            item.x || item.y || !item.width || !item.height ||
-            item.width + 158 > screen.width || item.height > screen.height)
+        if (!*item.caption || item.key || item.x || item.y || item.width + 158 > width || item.height > height)
             return "invalid town menu row";
         if (!subscribed(onTownCommand, owner.module))
             return "town menu row needs a command handler";
-    } else {
-        if (!item.width || !item.height || item.x + item.width > screen.width || item.y + item.height > screen.height)
+    } else if (screen != OptionsScreen) {
+        if (!item.width || !item.height || item.x + item.width > width || item.y + item.height > height)
             return "control outside the window";
-        if (item.replaces && !label)
+        if (item.covers && !label)
             return "unavailable native control";
         if (!spriteName(item.sprite))
             return "invalid button sprite name";
-        // Optional artwork can be absent on a loose installation. Leave
-        // the native label visible and the shortcut free in that case.
-        if (!ResourceManager::PointToSpriteResource(item.sprite))
-            return item.optional ? NULL : "control needs an installed button sprite";
     }
     Declaration one;
     one.owner = owner;
     one.item = item;
-    one.covered = item.replaces ? label : NULL;
-    one.key = 0;
+    one.covered = label;
     accepted.push_back(one);
     return NULL;
 }
@@ -158,12 +137,14 @@ Draft* s_draft;
 const hero* s_hero;
 
 // Each listener adds its buttons in one piece. A mistake drops all of them.
-void openScreen(Screen screen, int width, int height, Controls& accepted)
+// `where` is the town of a town menu, `widgets` what the screen has so far.
+void openScreen(Screen screen, int width, int height, const town* where, const std::vector<widget*>* widgets,
+                Controls& accepted)
 {
     for (unsigned k = s_altKeys.size(); k--;)
         if (s_altKeys[k].screen == screen)
             s_altKeys.erase(s_altKeys.begin() + k);
-    if (screen == TownMenuScreen || !handles(onScreenOpened))
+    if (!handles(onScreenOpened))
         return;
     ScreenOpened e = {0};
     ScreenOpenedResult r;
@@ -172,11 +153,10 @@ void openScreen(Screen screen, int width, int height, Controls& accepted)
     e.height = height;
     e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1;
     e.hero = screen == HeroScreen && s_hero ? int(s_hero->id) : -1;
-    e.town = screen == TownScreen && gpTownManager && gpTownManager->currTown ? gpTownManager->currTown->id : -1;
-    ScreenControls place = {0};
-    place.screen = screen;
-    place.width = width;
-    place.height = height;
+    if (!where && screen == TownScreen && gpTownManager)
+        where = gpTownManager->currTown;
+    e.town = where ? int(where->id) : -1;
+    const unsigned most = screen == TownMenuScreen ? MaximumTownRows : MaximumControls;
     Listener who;
     for (bool more = firstListener(onScreenOpened, who); more; more = nextListener(who)) {
         const unsigned before = accepted.size();
@@ -187,13 +167,9 @@ void openScreen(Screen screen, int width, int height, Controls& accepted)
         s_draft = NULL;
         const char* error = NULL;
         std::list<ScreenButton>::iterator it;
-        for (it = draft.buttons.begin(); done && !error && it != draft.buttons.end(); ++it) {
-            const unsigned size = accepted.size();
-            error = accepted.size() >= MaximumControls ? "too many controls on this screen"
-                                                       : reserve(place, it->item, who, accepted, NULL);
-            if (accepted.size() > size)
-                accepted.back().key = it->key;
-        }
+        for (it = draft.buttons.begin(); done && !error && it != draft.buttons.end(); ++it)
+            error = accepted.size() >= most ? "too many controls on this screen"
+                                            : reserve(screen, width, height, *it, who, accepted, widgets);
         if (error) {
             accepted.resize(before);
             rejectRequest(who, error);
@@ -202,48 +178,6 @@ void openScreen(Screen screen, int width, int height, Controls& accepted)
                 s_altKeys.push_back(draft.keys[n]);
                 s_altKeys.back().origin = who;
             }
-    }
-}
-
-void declarations(Screen screen, int width, int height, const std::vector<widget*>* widgets, Controls& accepted,
-                  const TownContext* city = NULL, bool* backpackArrows = NULL)
-{
-    openScreen(screen, width, height, accepted);
-    Listener who;
-    for (bool more = firstListener(onScreenControls, who); more; more = nextListener(who)) {
-        const unsigned before = accepted.size();
-        ScreenControls e = {0};
-        e.screen = screen;
-        e.player = giCurPlayer;
-        e.width = width;
-        e.height = height;
-        if (city)
-            e.city = *city;
-        const int room = (city ? MaximumTownRows : MaximumControls) - int(before);
-        e.room = room < MaximumControls ? room : MaximumControls;
-        ScreenControlsResult r = {0};
-        if (!emitOne(who, e, r))
-            continue;
-        const char* error = r.backpackArrows && (screen != HeroScreen || !subscribed(onScreenCommand, who.module)) ?
-                            "backpack arrows need a hero screen command handler" :
-                            r.count > e.room ? "too many controls on this screen" : NULL;
-        for (int i = 0; !error && i < r.count; ++i)
-            error = reserve(e, r.items[i], who, accepted, widgets);
-        if (error) {
-            // Validate the entire contribution before hiding native labels.
-            accepted.resize(before);
-            rejectRequest(who, error);
-        } else if (r.backpackArrows && backpackArrows)
-            *backpackArrows = true;
-    }
-}
-
-int shortcut(int key)
-{
-    switch (key) {
-    case ShortcutPageUp: return KEYCODE_PAGE_UP;
-    case ShortcutPageDown: return KEYCODE_PAGE_DOWN;
-    default: return 0;
     }
 }
 }
@@ -260,6 +194,8 @@ bool spaceConfirms(int id, int hotkey, const char* image)
         return setting(World::SettingSpaceConfirms) != 0;
     return !network() && (menuRevision() || prepareMenu()) && menuSetting(World::SettingSpaceConfirms) != 0;
 }
+
+bool backpackArrows() { return setting(World::SettingBackpackArrows) != 0; }
 
 ScreenButton* draftButton(int number)
 {
@@ -288,19 +224,15 @@ void addDraftKey(const char* button, int key)
     s_draft->keys.push_back(one);
 }
 
-void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height, bool* backpackArrows, const hero* who)
+void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height, const hero* who)
 {
     s_hero = who;
-    if (backpackArrows)
-        *backpackArrows = false;
-    if (!handles(onScreenControls) && !handles(onScreenOpened))
-        return;
     Controls accepted;
-    declarations(screen, width, height, screen == HeroScreen ? &widgets : NULL, accepted, NULL, backpackArrows);
+    openScreen(screen, width, height, NULL, &widgets, accepted);
     int id = FirstButton;
     for (unsigned i = 0; i < accepted.size(); ++i) {
         const Declaration& one = accepted[i];
-        const ScreenControl& b = one.item;
+        const ScreenButton& b = one.item;
         while (id < DIALOG_RETURN_OK && binding(id))
             ++id;
         if (id >= DIALOG_RETURN_OK) {
@@ -313,12 +245,11 @@ void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int hei
         entry.module = one.owner.module;
         entry.generation = one.owner.generation;
         entry.screen = screen;
-        entry.needsTownMenu = b.needsTownMenu;
+        entry.needsTownMenu = b.beside;
         entry.hint = expandNames(b.hint);
         entry.help = expandNames(b.help);
         entry.control = new textButton(b.x, b.y, b.width, b.height, id, b.sprite, b.caption, "smalfont.fnt",
-                                       button::eButtonNormal, button::eButtonSelected, false,
-                                       one.key ? one.key : shortcut(b.key),
+                                       button::eButtonNormal, button::eButtonSelected, false, b.key,
                                        widget::BUTTON, font::PRIMARY);
         entry.control->set_help_text(entry.hint.c_str(), entry.help.c_str(), true);
         widgets.push_back(entry.control);
@@ -339,7 +270,7 @@ std::vector<OptionButton> optionButtons()
 {
     std::vector<OptionButton> buttons;
     Controls accepted;
-    declarations(OptionsScreen, 0, 0, NULL, accepted);
+    openScreen(OptionsScreen, 0, 0, NULL, NULL, accepted);
     for (unsigned i = 0; i < accepted.size(); ++i) {
         const Declaration& one = accepted[i];
         OptionButton row;
@@ -353,11 +284,11 @@ std::vector<OptionButton> optionButtons()
     return buttons;
 }
 
-TownOptions townOptions(const TownContext& city)
+TownOptions townOptions(const town& city)
 {
     TownOptions rows;
     Controls accepted;
-    declarations(TownMenuScreen, 222, 288, NULL, accepted, &city);
+    openScreen(TownMenuScreen, 222, 288, &city, NULL, accepted);
     for (unsigned i = 0; i < accepted.size(); ++i) {
         const Declaration& one = accepted[i];
         TownOption row;
@@ -403,17 +334,6 @@ bool buttonOwner(Screen screen, int id, ButtonOwner& owner)
         return false;
     owner = *one;
     return true;
-}
-
-bool hasControl(Screen screen, const char* module, const char* name)
-{
-    for (Bindings::const_iterator i = s_bindings.begin(); i != s_bindings.end(); ++i) {
-        const Added& item = i->second;
-        if (item.screen == screen && item.module == module && (!name || item.name == name) &&
-            activeListener(item.origin) && gpWindowManager && item.control->parentWindow == gpWindowManager->lastActive)
-            return true;
-    }
-    return false;
 }
 
 std::string addedHint(int id)

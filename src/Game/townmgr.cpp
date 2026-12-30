@@ -4151,11 +4151,16 @@ i32 townManager::Main(message& msg)
             else
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
+            // The right button may tear a building down, after the rules.
+            if (rightClick && Era::buildingClicked(*currTown, code, true)) {
+                ResetStrips();
+                break;
+            }
             if (Era::townClick(*currTown, code, rightClick,
                                rightClick && u32(code) <= DWELLING_6_UPG_ID
                                    ? GetBuildingInfo(currTown, code, true, true) : ""))
                 break;
-            if (Era::buildingClicked(*currTown, code, rightClick)) {
+            if (!rightClick && Era::buildingClicked(*currTown, code, false)) {
                 ResetStrips();
                 townBank->Update(true, true);
                 break;

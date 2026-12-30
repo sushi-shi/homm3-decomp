@@ -1,5 +1,8 @@
 #include "era_machines.h"
 #include "era_rules.h"
+#include "era_calendar.h"
+#include "era_achievements.h"
+#include "mousemgr.h"
 #include "era_world_impl.h"
 #include "era_factions.h"
 #include "era_ranks.h"
@@ -332,6 +335,31 @@ int heroShow(hero& self, Call& c)
     return watching() && showGeneral(&self) ? Done : refuse(c, "the hero cannot be shown");
 }
 
+// The panels that the engine has about a hero.
+int heroOpen(hero& self, Call& c)
+{
+    static const struct { const char* name; int view; } pages[] = {
+        { "points", 0 }, { "class", 1 }, { "study", 3 }, { "title", 4 }, { "luck", 5 }, { "mana", 6 },
+        { "specialty", 7 }, { "bonuses", 8 }, { "sets", 9 }
+    };
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    if (!strcmp(c.text, "screen")) {
+        if (gpMouseManager)
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        viewHero(&self);
+        return Done;
+    }
+    if (!strcmp(c.text, "merits")) {
+        achievements(&self);
+        return Done;
+    }
+    for (int i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
+        if (!strcmp(c.text, pages[i].name))
+            return careerInfo(&self, pages[i].view, c.args[1] != 0) ? Done : refuse(c, "the page has nothing to show");
+    return fault(c, "unknown page");
+}
+
 int heroSelect(hero& self, Call& c)
 {
     if (!watching() || self.playerOwner != giCurPlayer || !gpAdvManager || !gpAdvManager->advWindow)
@@ -636,6 +664,8 @@ int heroForgetVisits(hero& self, Call& c)
     self.LibraryFlags = self.ArenaFlags = self.MagicSchoolFlags = self.WarSchoolFlags = 0;
     return Done;
 }
+
+int heroSight(hero& self, Call& c) { return number(c, self.GetVisibility()); }
 
 int heroSees(hero& self, Call& c)
 {

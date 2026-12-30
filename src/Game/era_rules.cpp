@@ -579,7 +579,6 @@ void endTurn()
         return;
     if (!end.before(1300))
         return;
-    snapshotStock(giCurPlayer);
     if (!end.before(1200))
         return;
     if (!end.before(1100))

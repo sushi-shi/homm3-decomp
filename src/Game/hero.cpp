@@ -2369,7 +2369,7 @@ void UpdateBackpack()
     // A command can use both arrows even with no items to scroll. They
     // start active. Setting that flag again on a dimmed button paints it
     // on the map before the window saves its background.
-    if (heroWin->m_backpackArrows)
+    if (Era::backpackArrows())
         return;
     msg.codeX = gpHVHero->get_last_backpack_index() + 1
                     > THeroScreenWindow::VISIBLE_BACKPACK_SLOTS
@@ -4006,7 +4006,7 @@ THeroScreenWindow::THeroScreenWindow()
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_B));
 
     Era::layOutTenSkills(Widgets, skillArt);
-    Era::addButtons(Era::HeroScreen, Widgets, width, height, &m_backpackArrows, gpHVHero);
+    Era::addButtons(Era::HeroScreen, Widgets, width, height, gpHVHero);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);

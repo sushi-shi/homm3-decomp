@@ -291,14 +291,6 @@ bool timeMarket(town& city)
     return demolition() || driver.chosen();
 }
 
-void snapshotStock(int player)
-{
-    if (!handles(onScreenCommand))
-        return;
-    for (int i=0; i<8; ++i)
-        store(PreviousStock,player*8+i,i==7 ? read(Mithril,player) : gpGame->player[player].resources[i]);
-}
-
 // A movement quote can refund part of the cost of the current step.
 void noteStride(hero* who)
 {

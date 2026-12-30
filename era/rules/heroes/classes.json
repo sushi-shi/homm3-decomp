@@ -3,7 +3,7 @@
     "exclusive": "careers",
     "description": "Choose a career through your skills and equipment. Unlock Master and Grandmaster lessons, train spells and officers, improve war machines and collect sets. Enable Commanders for officer careers.",
     "definitions": {
-      "rules": {"classMedia": true, "skillRanks": 5, "moraleTop": 6, "goodMorale": 6, "moraleRoll": 33, "badMoraleRoll": 10, "eagleEye": false},
+      "rules": {"backpackArrows": true, "classMedia": true, "skillRanks": 5, "moraleTop": 6, "goodMorale": 6, "moraleRoll": 33, "badMoraleRoll": 10, "eagleEye": false},
       "artifacts": {"allow": ["magicWand", "goldTowerArrow", "monstersPower"]}
     },
     "media": "wog",
@@ -456,7 +456,8 @@
       "HeroSheet": "class_controls.personSheet",
       "HeroCommand": "class_controls.personControl",
       "TurnStarted": {"rule": "class_controls.introduction", "priority": 19000},
-      "ScreenCommand": {"rule": "class_controls.shortcuts", "priority": 100},
+      "TurnEnded": {"rule": "class_controls.evening", "priority": 1250},
+      "KeyPressed": {"rule": "class_controls.heroKey", "priority": -100, "when": {"screen": "hero"}},
       "BonusTable": "class_bonuses.bonusTable",
       "Preferences": "class_windows.preferences",
       "Window": "class_windows.classWindow",
@@ -464,13 +465,20 @@
       "Visiting": {"rule": "career_officers.opal", "priority": 100},
       "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},
       "AdventureQuote": {"rule": "class_adventure.quote", "priority": 100},
-      "Clicked": {"rule": "nobility.click", "priority": 30000, "when": {"screen": "town", "right": false}},
+      "Clicked": [
+        {"rule": "nobility.click", "priority": 30000, "when": {"screen": "town", "right": false}},
+        {"rule": "class_controls.stockChanges", "priority": -100,
+         "when": {"screen": "adventure", "item": "kingdom", "right": true}},
+        {"rule": "class_controls.weekNote", "priority": -100, "when": {"screen": "adventure", "item": "endTurn", "right": true}},
+        {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "hero"}},
+        {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "meeting", "item": "mana"}}
+      ],
       "TownCaptured": {"rule": "nobility.plunder", "priority": -2000},
       "Stepping": [
         {"rule": "nobility.depart", "priority": -2000},
         {"rule": "class_scouting.scout", "priority": -1000}
       ],
-      "ScreenControls": "class_controls.controls",
+      "ScreenOpened": {"rule": "class_controls.townServices", "when": {"screen": "townMenu"}},
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
       "TimeMarket": "class_adventure.timeMarket",
       "StackDescription": "class_machines.describeStack",

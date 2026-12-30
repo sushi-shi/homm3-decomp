@@ -115,7 +115,10 @@
     },
     "events": {
       "HeroNumber": {"rule": "spell_insight.replenish", "when": {"what": "nightMana"}},
-      "ScreenCommand": {"rule": "spell_insight.inspect", "priority": 430},
+      "Clicked": [
+        {"rule": "spell_insight.inspectHero", "priority": -100, "when": {"screen": "adventure", "item": "map", "right": true}},
+        {"rule": "spell_insight.inspectGuild", "priority": -100, "when": {"screen": "town", "item": "building", "right": true}}
+      ],
       "TurnStarted": {"rule": "spell_insight.forecast", "priority": 12600}
     },
     "attributes": ["power", "cost"],
