@@ -2093,12 +2093,16 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
 
-    // A right click on the equipment of a hero the player cannot change
-    // (an allied computer hero, or the other player's hero in a network
-    // trade) does nothing in the HD edition. The game offers to assemble
-    // or take apart a combination artifact of that hero too.
-    if (gHDOptions.active && right_click && !CanModHero(side))
+    // The equipment of a hero the player cannot change (an allied computer
+    // hero, or the other player's hero in a network trade) a right click only
+    // describes. The game offers to assemble or take apart a combination
+    // artifact of that hero too; the HD mod does nothing at all.
+    if (gHDOptions.active && right_click && !CanModHero(side)) {
+        if (holding_artifact.type == eArtifactNone && old_artifact.type != eArtifactNone
+            && old_artifact.type != eArtifactSpellbook)
+            ourHero->ViewArtifact(old_artifact, right_click);
         return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
