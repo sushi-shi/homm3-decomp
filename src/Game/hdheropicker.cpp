@@ -87,6 +87,7 @@ public:
         RIGHT_TEXT_WIDTH = 88,
         RIGHT_TEXT_HEIGHT = 43,
         SKILL_ROWS = 2,
+        FIRST_SKILL_Y = 53,
         SKILL_ROW_HEIGHT = 51,
         SKILL_TEXT_X = 369,
         SKILL_LINE_STEP = 21,
@@ -275,7 +276,7 @@ void TStartingHeroCard::AddSecondarySkills(const hero& startingHero)
         const i32 level = startingHero.SSLevel[skill];
         if (order < 1 || order > SKILL_ROWS || level < eMasteryBasic || level > eMasteryExpert)
             continue;
-        const i32 top = 53 + SKILL_ROW_HEIGHT * (order - 1);
+        const i32 top = FIRST_SKILL_Y + SKILL_ROW_HEIGHT * (order - 1);
         // Three pictures stand before those of the first skill.
         Add(new iconWidget(RIGHT_BOXES_X, top, SECONDARY_SKILL_ICON_SIZE,
                            SECONDARY_SKILL_ICON_SIZE, NO_WIDGET_ID, "Secskill.def",
@@ -315,11 +316,7 @@ void TStartingHeroCard::AddSpellBook(const hero& startingHero)
 
 // A panel of the picker: HD's blue dialog texture with its frame
 // (DlgBluBk, DlgBluBo), else the game's dialog texture and frame. Both
-// sprites hold the frame's pieces in the same order, as frames:
-//
-//     0 6 6 6 1
-//     4       5
-//     2 7 7 7 3
+// sprites hold the frame's pieces in the order of TDialogBox::EFramePiece.
 //
 // The panel darkens the screen under its shadow once, the first time it
 // is drawn, as a window with a shadow does when it opens.
@@ -332,17 +329,7 @@ public:
     virtual void Draw() const;
 
 private:
-    enum EFramePiece {
-        PIECE_TOP_LEFT,
-        PIECE_TOP_RIGHT,
-        PIECE_BOTTOM_LEFT,
-        PIECE_BOTTOM_RIGHT,
-        PIECE_LEFT,
-        PIECE_RIGHT,
-        PIECE_TOP,
-        PIECE_BOTTOM
-    };
-    void DrawPiece(EFramePiece piece, i32 left, i32 top) const;
+    void DrawPiece(TDialogBox::EFramePiece piece, i32 left, i32 top) const;
     void DrawShadow() const;
 
     Bitmap816* m_texture;
@@ -389,20 +376,21 @@ void TPickerPanel::Draw() const
     if (pieceWidth <= 0 || pieceHeight <= 0)
         return;
     for (left = width - 2 * pieceWidth; left > 0; left -= pieceWidth) {
-        DrawPiece(PIECE_TOP, left, 0);
-        DrawPiece(PIECE_BOTTOM, left, height - pieceHeight);
+        DrawPiece(TDialogBox::FRAME_TOP, left, 0);
+        DrawPiece(TDialogBox::FRAME_BOTTOM, left, height - pieceHeight);
     }
     for (top = height - 2 * pieceHeight; top > 0; top -= pieceHeight) {
-        DrawPiece(PIECE_LEFT, 0, top);
-        DrawPiece(PIECE_RIGHT, width - pieceWidth, top);
+        DrawPiece(TDialogBox::FRAME_LEFT, 0, top);
+        DrawPiece(TDialogBox::FRAME_RIGHT, width - pieceWidth, top);
     }
-    DrawPiece(PIECE_TOP_LEFT, 0, 0);
-    DrawPiece(PIECE_TOP_RIGHT, width - pieceWidth, 0);
-    DrawPiece(PIECE_BOTTOM_LEFT, 0, height - pieceHeight);
-    DrawPiece(PIECE_BOTTOM_RIGHT, width - pieceWidth, height - pieceHeight);
+    DrawPiece(TDialogBox::FRAME_TOP_LEFT, 0, 0);
+    DrawPiece(TDialogBox::FRAME_TOP_RIGHT, width - pieceWidth, 0);
+    DrawPiece(TDialogBox::FRAME_BOTTOM_LEFT, 0, height - pieceHeight);
+    DrawPiece(TDialogBox::FRAME_BOTTOM_RIGHT, width - pieceWidth,
+              height - pieceHeight);
 }
 
-void TPickerPanel::DrawPiece(EFramePiece piece, i32 left, i32 top) const
+void TPickerPanel::DrawPiece(TDialogBox::EFramePiece piece, i32 left, i32 top) const
 {
     m_frame->Draw(0, piece, 0, 0, m_frame->GetWidth(), m_frame->GetHeight(),
                   gpWindowManager->screenBitmap, parentWindow->x + x + left,
