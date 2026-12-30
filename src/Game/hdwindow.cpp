@@ -37,20 +37,6 @@ BOOL CALLBACK FindMonitorByName(HMONITOR monitor, HDC, LPRECT, LPARAM data)
     return TRUE;
 }
 
-POINT MonitorOrigin(HMONITOR monitor)
-{
-    MONITORINFO info;
-    info.cbSize = sizeof(info);
-    POINT origin;
-    origin.x = 0;
-    origin.y = 0;
-    if (GetMonitorInfo(monitor, &info)) {
-        origin.x = info.rcMonitor.left;
-        origin.y = info.rcMonitor.top;
-    }
-    return origin;
-}
-
 // The monitor the window opens on: the one it was last on, else the
 // primary one.
 HMONITOR OpeningMonitor()
@@ -88,6 +74,20 @@ i32 MonitorMetric(HMONITOR monitor, i32 metric)
         && SUCCEEDED(dpiForMonitor(monitor, 0, &dpiX, &dpiY)) && dpiX)
         return metricsForDpi(metric, dpiX);
     return GetSystemMetrics(metric);
+}
+
+POINT MonitorOrigin(HMONITOR monitor)
+{
+    MONITORINFO info;
+    info.cbSize = sizeof(info);
+    POINT origin;
+    origin.x = 0;
+    origin.y = 0;
+    if (GetMonitorInfo(monitor, &info)) {
+        origin.x = info.rcMonitor.left;
+        origin.y = info.rcMonitor.top;
+    }
+    return origin;
 }
 }
 
