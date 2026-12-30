@@ -17,6 +17,7 @@
 #include "mousemgr.h"
 #include "netmsg.h"
 #include "remote.h"
+#include "resourcemanager.h"
 #include "slider.h"
 #include "text.h"
 #include "terrain.h"
@@ -1011,6 +1012,19 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
         button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
+
+    // The fifth miscellaneous slot, left of the fourth: a slot picture
+    // of HD's when the player has it, the artifact and its frame.
+    if (HasHDSellPane()) {
+        if (ResourceManager::FindOverrideFile("artslot.bmp"))
+            Widgets.push_back(new bitmapBorder(18, 339, 47, 47, MARKET_MISC5_BACKGROUND_ID,
+                                               "artslot.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new iconWidget(
+            19, 340, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE, MARKET_MISC5_ICON_ID,
+            "artifact.def"));
+        Widgets.push_back(new bitmapBorder(17, 338, 48, 48, MARKET_MISC5_SLOT_ID,
+                                           "TPMrkSe3.pcx", widget::BITMAP_BORDER));
+    }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -2286,6 +2300,50 @@ void TBuyArtifactWindow::Update(bool bUpdate)
         DrawWindow(true);
 }
 
+bool TSellArtifactWindow::HasHDSellPane()
+{
+    return gHDOptions.active && (kHDArtifactMerchantExtensions & 2);
+}
+
+// The fifth miscellaneous slot's icon and frame, as
+// update_sell_artifact_widget sets the other places.
+void TSellArtifactWindow::UpdateMisc5Place()
+{
+    const type_artifact artifact = g_dealHero->get_artifact(eArtifactSlotMisc5);
+    if (artifact.type == eArtifactNone) {
+        WidgetClearStatus(MARKET_MISC5_ICON_ID, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        WidgetClearStatus(MARKET_MISC5_SLOT_ID, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        return;
+    }
+    WidgetSetStatus(MARKET_MISC5_SLOT_ID, widget::WIDGET_ACTIVE);
+    WidgetSetStatus(MARKET_MISC5_ICON_ID, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME, MARKET_MISC5_ICON_ID,
+                     artifact.type);
+    if (g_offeredSelection == MARKET_MISC5_OFFER)
+        WidgetSetStatus(MARKET_MISC5_SLOT_ID, widget::WIDGET_DRAWN);
+    else
+        WidgetClearStatus(MARKET_MISC5_SLOT_ID, widget::WIDGET_DRAWN);
+}
+
+// After a sale from a backpack place the artifact that moved into the
+// place is offered at once, for the same resource, so that Deal sells
+// it next. A strip of five or fewer artifacts goes back to its start.
+bool TSellArtifactWindow::OfferNextFromBackpack(int soldOffer)
+{
+    const long count = g_dealHero->get_number_in_backpack(true);
+    if (!HasHDSellPane() || soldOffer < kNumRoEArtifactSlots
+        || soldOffer >= MARKET_ARTIFACT_SLOTS || count == 0)
+        return false;
+    if (count <= MARKET_BACKPACK_SLOTS)
+        g_tradeBackpackScroll = 0;
+    if (soldOffer - kNumRoEArtifactSlots >= count)
+        return false;
+    g_offeredSelection = soldOffer;
+    SetupNewTrade();
+    Update(true);
+    return true;
+}
+
 void TSellArtifactWindow::Update(bool bUpdate)
 {
     HideTabsForAnotherPlayersHero(this);
@@ -2301,7 +2359,9 @@ void TSellArtifactWindow::Update(bool bUpdate)
         const int iRightQty = g_dealLeftDenom ? g_priceRatio : 1;
         int art;
         const char* word;
-        if (g_offeredSelection < kNumRoEArtifactSlots) {
+        if (g_offeredSelection == MARKET_MISC5_OFFER) {
+            art = g_dealHero->get_artifact(eArtifactSlotMisc5).type;
+        } else if (g_offeredSelection < kNumRoEArtifactSlots) {
             art = g_dealHero->get_artifact(TArtifactSlot(g_offeredSelection)).type;
         } else {
             art = g_dealHero->get_backpack(
@@ -2365,7 +2425,9 @@ void TSellArtifactWindow::Update(bool bUpdate)
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
                 msg.codeY = MARKET_OFFER_ARTIFACT_ID;
-                if (g_offeredSelection < kNumRoEArtifactSlots) {
+                if (g_offeredSelection == MARKET_MISC5_OFFER) {
+                    msg.extra = g_dealHero->get_artifact(eArtifactSlotMisc5).type;
+                } else if (g_offeredSelection < kNumRoEArtifactSlots) {
                     msg.extra = g_dealHero->get_artifact(TArtifactSlot(
                         g_offeredSelection)).type;
                 } else {
@@ -2441,6 +2503,8 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 update_sell_artifact_widget(msg, i);
                 BroadcastMessage(msg);
             }
+            if (HasHDSellPane())
+                UpdateMisc5Place();
         }
     }
 
@@ -2745,7 +2809,9 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     float result;
     type_artifact artifact;
     const long numInBackpack = g_dealHero->get_number_in_backpack(true);
-    if (inLeftResource < kNumRoEArtifactSlots)
+    if (inLeftResource == MARKET_MISC5_OFFER)
+        artifact = g_dealHero->get_artifact(eArtifactSlotMisc5);
+    else if (inLeftResource < kNumRoEArtifactSlots)
         artifact = g_dealHero->get_artifact(TArtifactSlot(inLeftResource));
     else if (gHDOptions.hdPlus && numInBackpack > 0)
         // HD+ prices the artifact shown and sold.
@@ -3306,6 +3372,16 @@ int TSellArtifactWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
+    // The wheel turns the backpack strip as its arrows do (HD edition).
+    if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
+        && (kHDArtifactMerchantExtensions & 1)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = msg.codeX > 0 ? MARKET_ARTIFACT_LEFT_ARROW_ID
+                                  : MARKET_ARTIFACT_RIGHT_ARROW_ID;
+        msg.codeX = widget::WIDGET_DESELECT;
+        msg.qualifier = 0;
+    }
+
     int exitFlag = 0;
     int updateFlag = 0;
     int slot;
@@ -3339,6 +3415,15 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                 slot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
                 if (slot != g_offeredSelection) {
                     g_offeredSelection = slot;
+                    updateFlag = 1;
+                    if (g_wantedSelection != -1)
+                        SetupNewTrade();
+                }
+                break;
+
+            case MARKET_MISC5_SLOT_ID:
+                if (g_offeredSelection != MARKET_MISC5_OFFER) {
+                    g_offeredSelection = MARKET_MISC5_OFFER;
                     updateFlag = 1;
                     if (g_wantedSelection != -1)
                         SetupNewTrade();
@@ -3381,6 +3466,9 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                 g_dealHero->ViewArtifact(artifact, 1);
                 break;
             }
+            case MARKET_MISC5_SLOT_ID:
+                g_dealHero->ViewArtifact(g_dealHero->get_artifact(eArtifactSlotMisc5), 1);
+                break;
             }
             break;
 
@@ -3392,13 +3480,17 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                 if (g_dealLeftDenom) {
                     gpCurPlayer->resources[g_wantedSelection] +=
                         g_selectedUnits * g_priceRatio;
-                    if (g_offeredSelection < kNumRoEArtifactSlots)
+                    if (g_offeredSelection == MARKET_MISC5_OFFER)
+                        g_dealHero->remove_artifact(eArtifactSlotMisc5);
+                    else if (g_offeredSelection < kNumRoEArtifactSlots)
                         g_dealHero->remove_artifact(TArtifactSlot(g_offeredSelection));
                     else
                         g_dealHero->remove_backpack_artifact(
                             (g_tradeBackpackScroll + g_offeredSelection - kNumRoEArtifactSlots)
                             % g_dealHero->get_number_in_backpack(true));
                 }
+                if (OfferNextFromBackpack(g_offeredSelection))
+                    return MESSAGE_DISPATCH_CONSUME;
                 g_dealCompleted = 1;
                 g_offeredSelection = g_wantedSelection = -1;
                 updateFlag = 1;
@@ -3443,6 +3535,10 @@ int TSellArtifactWindow::WindowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
+        // In the HD edition the status line changes only while the
+        // pointer is over the window.
+        if (HasHDSellPane() && !Contains(msg.mouseX, msg.mouseY))
+            return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->ConvertToHover(msg);
         if (msg.codeY != m_lastHoverId) {
             m_lastHoverId = msg.codeY;
@@ -3491,6 +3587,9 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
                 (slot + g_tradeBackpackScroll - kNumRoEArtifactSlots)
                 % g_dealHero->get_number_in_backpack(true));
         strcpy(gText, akArtifactTraits[artifact.type].m_name);
+        break;
+    case MARKET_MISC5_SLOT_ID:
+        strcpy(gText, akArtifactTraits[g_dealHero->get_artifact(eArtifactSlotMisc5).type].m_name);
         break;
     case MARKET_DEAL_ID: strcpy(gText, gSellArtifactWindowHelp[0].Rollover); break;
     case MARKET_TAB_TRADE_ID: strcpy(gText, gSellArtifactWindowHelp[1].Rollover); break;

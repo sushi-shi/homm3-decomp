@@ -238,7 +238,16 @@ scan codes the keyboard driver sends. Keys the game has no use for
 (Pause, the Windows keys, F13 and up, media keys, the extra key of ISO
 keyboards) are not passed to it.
 
-## Markets in an ally's town
+## Selling artifacts
+
+In the market's pane for selling artifacts:
+
+- The fifth miscellaneous place of the doll has a slot of its own, left of
+  the fourth: click it to offer the artifact, right click it for its
+  description.
+- After a sale from the backpack the artifact that moved into the place is
+  offered at once for the same resource, so Deal sells one after another.
+- The mouse wheel turns the backpack strip, as its arrows do.
 
 With `HD+` (on by default), the market of a town does not let a hero of
 another player, such as an ally's visiting hero, trade or give resources:
