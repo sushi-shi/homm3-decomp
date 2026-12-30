@@ -201,8 +201,9 @@ struct THDOptions {
     bool fullCrashDump;
     // Sound.NewerLibraries: which sound library plays. On.
     bool newerSoundLibraries;
-    // Debug.Multi.Count (player's file only): up to four copies placed in
-    // the screen corners, for testing. 0.
+    // Debug.Multi.Count (player's file only): any number above 0 runs the
+    // first four copies of the game in windows in the screen's corners,
+    // for testing (HDPlaceWindow). 0.
     i32 debugInstanceCount;
     // Sys.AutoLobbyIn (player's file only): with Debug.Multi.Count, skip
     // the intro and first-run screens. Off.
