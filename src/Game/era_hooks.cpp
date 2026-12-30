@@ -21,6 +21,7 @@
 #include "era_hooks.h"
 #include "era_map_names.h"
 #include "era_occasion.h"
+#include "era_repairs.h"
 #include "era_world_api.h"
 #include "era_world_impl.h"
 #include "era_store.h"
@@ -971,6 +972,7 @@ bool artifactPopup(const hero& who, int artifact, std::string& text)
     at.who = &who;
     if (!describing(at, true, shown, sizeof(shown)))
         return false;
+    artifactReworded(text, shown);
     text = shown;
     return true;
 }

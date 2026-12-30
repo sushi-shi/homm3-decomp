@@ -454,6 +454,12 @@ std::string artifactDetails(int id,const char* text,const hero* viewer,bool plai
     return info;
 }
 
+void artifactReworded(const std::string& before,const std::string& after)
+{
+    if (s_extraHeight && s_described==before)
+        s_described=after;
+}
+
 // The original increases both 200-pixel limits in CalculateNormalDialogSize
 // for this message only (0x4F65D6 and 0x4F6630).
 ArtifactPopup::ArtifactPopup(const char* text)

@@ -47,6 +47,8 @@ bool personalDwellingGoal(int& kind,int& subtype);
 // Only a view of a specific hero can compare gear or color components.
 // Combination prompts already name their result, so they omit the recipe.
 std::string artifactDetails(int id,const char* text,const hero* viewer=0,bool plain=false);
+// A rule has added to such a text. The box still knows it by its words.
+void artifactReworded(const std::string& before,const std::string& after);
 // Carries GEM's optional extra skill label across the game's two dialog calls.
 // A nested dialog temporarily replaces the one whose text is being displayed.
 class ArtifactPopup {
