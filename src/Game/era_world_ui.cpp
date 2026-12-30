@@ -807,7 +807,8 @@ public:
                 reveal(*item, false);
         }
         m_line = head.number(10) > 0 ? laidOut(head.number(10)) : NULL;
-        if (m_line && m_line->type != WindowItem::Text)
+        // The achievements of WoG tell their line in a field to write in.
+        if (m_line && m_line->type != WindowItem::Text && m_line->type != WindowItem::Entry)
             m_line = NULL;
         // The table has a filler where nothing is told yet.
         tellHint();
