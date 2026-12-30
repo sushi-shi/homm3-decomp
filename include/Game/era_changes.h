@@ -1,15 +1,22 @@
 #ifndef HOMM3_ERA_CHANGES_H
 #define HOMM3_ERA_CHANGES_H
 
-#include "era_ranks.h"
+#include "era_troops.h"
+
+#include <vector>
 
 class hero;
 class armyGroup;
 namespace Era {
 struct Wallet;
 struct ResourceDelta;
-struct TroopSlot;
-struct TroopChange;
+// The troops of a place, to see later whether they are still the same.
+struct TroopSlot {
+    int owner, generation, unit, count;
+    bool burdened;              // carries a number that belongs to the stack as a whole
+    std::vector<int> values;    // what rules keep with it
+    bool plain() const;         // nothing at all
+};
 // What a visit does with a stack. Adjust is a signed change, recruits fill an
 // empty slot, and a conversion starts with fresh training.
 enum VisitUnit { VisitUnitUnchanged, VisitUnitAdjust, VisitUnitRecruit, VisitUnitConvert, VisitUnitDismiss };
@@ -28,30 +35,24 @@ int walletRows(const Wallet& previous, const ResourceDelta& payment);
 bool snapshotArmy(TroopSlot* slots, const hero& actor);
 bool snapshotArmy(TroopSlot* slots, const armyGroup& group);
 bool matchesArmy(const TroopSlot* slots, const armyGroup& group);
-bool hasTroopChange(const TroopChange& edit);
-bool canAdjustArmy(int heroId, int player, const TroopSlot* slots, const TroopChange* edits);
 
 // Prepare after the last modal. Only the offered slots can change. Validation
 // precedes memory reservation and applying never runs a script.
 class PendingArmy {
-    enum Edit { Keep, Resize, Replace, Upgrade, Train, Fresh };
+    enum Edit { Keep, Resize, Fresh };
     struct Order {
         Edit edit;
-        int unit, count, experience;
+        int unit, count;
     };
     Order m_orders[7];
     int m_army;
     PendingArmy(const PendingArmy&);
     void operator=(const PendingArmy&);
     void clear();
-    void plan(int slot, Edit edit, int unit, int count, int experience = 0);
+    void plan(int slot, Edit edit, int unit, int count);
 public:
     PendingArmy() { clear(); }
-    bool prepare(int heroId, int player, const TroopSlot* slots, const TroopChange* edits);
     bool prepare(int heroId, int player, const TroopSlot* slots, const VisitStack* edits);
-    // Counts may grow or shrink in a live hero, town, garrison or mine.
-    // The caller supplies the authorized pool entry and signed deltas.
-    bool resize(armyGroup& group, const TroopSlot* slots, const int* deltas);
     void apply();
 };
 }

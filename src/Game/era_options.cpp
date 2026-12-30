@@ -71,11 +71,11 @@ void configureOptions()
 // not, -1 to leave it as it is.
 static int artifactOption(int id)
 {
-    const bool ranks=setting(World::SettingPersistentRanks) != 0;
-    if (contentRow("artifacts.ban",id) || (!ranks && contentRow("artifacts.banWithoutRanks",id)) ||
+    const bool allowed=contentRow("artifacts.allow",id) != NULL;
+    if (contentRow("artifacts.ban",id) || (!allowed && contentRow("artifacts.banUnused",id)) ||
         (!contentRow("artifacts.wornByCompanions",id) && contentRow("artifacts.banUnworn",id)))
         return 1;
-    return contentRow("artifacts.allow",id) || (ranks && contentRow("artifacts.allowWithRanks",id)) ? 0 : -1;
+    return allowed ? 0 : -1;
 }
 
 void applyArtifactRules()
@@ -297,11 +297,11 @@ static int quarter(const armyGroup& group,int unit,armyGroup& after,Troops::Merg
     if (dest>=0)
         return dest;
     for (i=1; i<7; ++i) {
-        if (before[i].experience || before[i].banners)
+        if (!before[i].plain())
             continue;
         for (int prior=0; prior<i; ++prior) {
-            if (after.numTroops[prior]<=0 || before[prior].unit!=before[i].unit || before[prior].experience ||
-                before[prior].banners || after.numTroops[prior]>INT_MAX-before[i].count)
+            if (after.numTroops[prior]<=0 || before[prior].unit!=before[i].unit || !before[prior].plain() ||
+                after.numTroops[prior]>INT_MAX-before[i].count)
                 continue;
             ranks.combine(prior,i);
             after.numTroops[prior]+=before[i].count;
@@ -332,8 +332,7 @@ int recruitPlaces(town& city)
     for (int i=0; i<7; ++i) {
         bool gone=group.armies[i]==eCreatureNone || group.numTroops[i]<=0;
         for (int prior=0; !gone && prior<i; ++prior)
-            gone=!before[i].experience && !before[i].banners && before[prior].unit==before[i].unit &&
-                 !before[prior].experience && !before[prior].banners;
+            gone=before[prior].unit==before[i].unit && before[i].plain() && before[prior].plain();
         places+=gone;
     }
     return places;

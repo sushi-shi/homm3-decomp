@@ -59,7 +59,7 @@ struct WorldOrder::Change {
         // vanish as part of a voluntary payment. A vacated slot is
         // available for a recruit in this same order.
         for (i = ArmySize - 1; i >= 0 && cost; --i) {
-            if (kind[i] != unit || slots[i].banners)
+            if (kind[i] != unit || slots[i].burdened)
                 continue;
             const int taken = min(heads[i], cost);
             heads[i] -= taken;

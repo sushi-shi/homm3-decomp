@@ -70,7 +70,6 @@
       },
       "rules": {"levelWindows": 4, "doubleClick": 300, "levelSpace": true, "levelPortrait": true, "levelCtrl": true, "levelFirst": true,
         "bankGuardList": true, "lairPictures": true},
-      "artifacts": {"allowWithRanks": ["warlordsBanner"]},
       "creatures": {
         "diamondDragon": {"spellImmune": true, "massThreshold": 100},
         "darknessDragon": {"spellImmune": true, "massThreshold": 100},

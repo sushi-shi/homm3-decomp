@@ -289,7 +289,6 @@ bool parse(const Book& b, const EditDialog& e, const Word& word, string_view arg
                           " -> " + stack(b,r.object,r.value));
     }
     case Rank: case Training: {
-        if (!e.veterans) return information(r,"Enable troop experience before editing training.");
         const auto slot = take(args);
         if (lower(slot) != "all") {
             if (!number(slot,1,7,r.index)) return false;

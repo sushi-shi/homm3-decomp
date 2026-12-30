@@ -7,7 +7,7 @@
     ],
     "definitions": {"artifacts": {
       "ban": ["blankHelmet", "blankSword", "blankShield", "blankHornedRing", "blankGemmedRing", "blankNeckBroach", "blankArmor", "blankSurcoat", "blankBoots", "blankHorn"],
-      "banWithoutRanks": ["warlordsBanner"],
+      "banUnused": ["warlordsBanner"],
       "banUnworn": [
         "axeOfSmashing", "mithrilMail", "swordOfSharpness", "helmOfImmortality", "pendantOfSorcery",
         "bootsOfHaste", "bowOfSeeking", "dragonEyeRing", "hardenedShield", "slavasRingOfPower"

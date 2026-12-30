@@ -141,7 +141,6 @@ set(era_sources
   era_skills.cpp
   era_input.cpp
   era_specialty.cpp
-  era_ranks.cpp
   era_troop_view.cpp
   era_talents.cpp
   era_rematch.cpp

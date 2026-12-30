@@ -1,5 +1,6 @@
 #ifndef HOMM3_ERA_TRAINER_H
 #define HOMM3_ERA_TRAINER_H
+class armyGroup;
 class combatManager;
 class hero;
 class town;
@@ -9,6 +10,9 @@ namespace Era {
 struct EditDialog;
 struct EditDialogResult;
 void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer);
+// The points of stack experience of a place and the most that it can hold, 0
+// without troops.
+int training(const armyGroup& group,int slot,int& maximum);
 bool canEditTile(const type_point& point,const EditDialogResult& change);
 enum TrainerOption { Coordinates, ShowEvents, Passability, Builder, Scanner, Multicast };
 // The tools belong to a local game of one person, see era/README.md.

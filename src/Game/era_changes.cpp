@@ -9,7 +9,6 @@
 #include "era_changes.h"
 #include "era_world_impl.h"
 #include "era_creatures.h"
-#include "era_ranks.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -94,18 +93,54 @@ bool snapshotArmy(TroopSlot* slots, const hero& actor)
     return snapshotArmy(slots, actor.heroArmy);
 }
 
-bool hasTroopChange(const TroopChange& edit)
+// A read never repairs or creates a saved number. Armies that nobody holds
+// have no owner and no generation, even when they match a hero exactly.
+bool snapshotArmy(TroopSlot* slots, const armyGroup& group)
 {
-    return edit.count || edit.replace || edit.unit || edit.upgrade || edit.train || edit.experience;
+    const int first = Troops::place(group, 0);
+    const int id = first < 0 ? -1 : World::holderIndex(first >> 3);
+    int owner = -1;
+    if (first >= 0) {
+        switch (World::holderOf(first >> 3)) {
+        case World::HeldByHero: owner = gpGame->heroPool[id].playerOwner; break;
+        case World::HeldByTown: owner = gpGame->townPool[id].playerOwner; break;
+        case World::HeldByGarrison: owner = gpGame->garrisonPool[id].playerOwner; break;
+        case World::HeldByMine: owner = gpGame->minePool[id].playerOwner; break;
+        default: break;
+        }
+    }
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        TroopSlot& view = slots[i];
+        view.owner = owner;
+        view.generation = Troops::occupant(first < 0 ? -1 : first + i);
+        view.unit = -1;
+        view.count = 0;
+        view.burdened = false;
+        view.values.clear();
+        if (group.armies[i] < 0 || group.numTroops[i] <= 0)
+            continue;
+        if (!unitAvailable(group.armies[i]))
+            return false;
+        view.unit = group.armies[i];
+        view.count = group.numTroops[i];
+        view.burdened = Troops::burdened(group, i);
+        view.values = Troops::look(group, i).values;
+    }
+    return true;
+}
+
+bool TroopSlot::plain() const
+{
+    for (size_t i = 0; i < values.size(); ++i)
+        if (values[i])
+            return false;
+    return true;
 }
 
 static bool sameSlot(const TroopSlot& before, const TroopSlot& now)
 {
-    return before.role == now.role && before.army == now.army && before.slot == now.slot &&
-        before.owner == now.owner && before.generation == now.generation &&
-        before.unit == now.unit && before.count == now.count && before.living == now.living &&
-        before.level == now.level && before.faction == now.faction &&
-        before.experience == now.experience && before.banner == now.banner && before.banners == now.banners;
+    return before.owner == now.owner && before.generation == now.generation &&
+        before.unit == now.unit && before.count == now.count && before.values == now.values;
 }
 
 bool matchesArmy(const TroopSlot* slots, const armyGroup& group)
@@ -117,20 +152,6 @@ bool matchesArmy(const TroopSlot* slots, const armyGroup& group)
         if (!sameSlot(slots[i], current[i]))
             return false;
     return true;
-}
-
-static bool replacement(const hero& actor, const TroopSlot& from, const TroopChange& edit)
-{
-    if (!ordinaryUnit(from.unit) || !ordinaryUnit(edit.unit) || edit.unit == from.unit)
-        return false;
-    if (!edit.upgrade)
-        return true;
-    const TCreatureType old = TCreatureType(from.unit);
-    if (edit.unit == UpgradedCreatureType(old) || edit.unit == gpGame->get_upgraded_creature_type(old))
-        return true;
-    // A Peasant can train as the first-tier upgrade of its hero's faction.
-    return old == eCreaturePeasant && unsigned(actor.hero_class)<kNumHeroClasses &&
-        edit.unit == gDwellingType[int(actor.hero_class)/2][kNumCreatureTypesPerTown];
 }
 
 static const hero* troopOwner(int heroId, int player)
@@ -147,68 +168,16 @@ static bool canResize(const TroopSlot& current, int delta)
     return current.count > 0 && after > 0 && after <= INT_MAX;
 }
 
-bool canAdjustArmy(int heroId, int player, const TroopSlot* slots, const TroopChange* edits)
-{
-    const hero* actor = troopOwner(heroId, player);
-    if (!actor)
-        return false;
-    TroopSlot current[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    bool checked = false;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        const TroopChange& edit = edits[i];
-        if (!hasTroopChange(edit))
-            continue;
-        if (!checked) {
-            if (!snapshotArmy(current, *actor))
-                return false;
-            checked = true;
-        }
-        const TroopSlot& old = slots[i];
-        if (old.count <= 0 || !old.generation || !sameSlot(old, current[i]))
-            return false;
-        if (edit.replace) {
-            if (edit.count || edit.train || edit.experience || !replacement(*actor, old, edit))
-                return false;
-        } else if (edit.unit || edit.upgrade) {
-            return false;
-        } else if (edit.train) {
-            int cap;
-            training(actor->heroArmy, i, cap);
-            if (edit.count || !cap || unsigned(edit.experience) > unsigned(cap))
-                return false;
-        } else if (edit.experience || !canResize(old, edit.count)) {
-            return false;
-        }
-    }
-    return true;
-}
-
 void PendingArmy::clear()
 {
     m_army = -1;
     memset(m_orders, 0, sizeof(m_orders));
 }
 
-void PendingArmy::plan(int slot, Edit edit, int unit, int count, int experience)
+void PendingArmy::plan(int slot, Edit edit, int unit, int count)
 {
-    const Order order = {edit, unit, count, experience};
+    const Order order = {edit, unit, count};
     m_orders[slot] = order;
-}
-
-bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const TroopChange* edits)
-{
-    clear();
-    if (!canAdjustArmy(heroId, player, slots, edits))
-        return false;
-    for (int i=0; i<7; ++i) {
-        const TroopChange& edit = edits[i];
-        if (!hasTroopChange(edit))
-            continue;
-        const Edit kind = edit.train ? Train : edit.upgrade ? Upgrade : edit.replace ? Replace : Resize;
-        plan(i, kind, edit.replace ? edit.unit : slots[i].unit, slots[i].count + edit.count, edit.experience);
-    }
-    m_army = World::armyOf(World::HeldByHero, heroId);
-    return true;
 }
 
 // A visit may consume a stack and fill its slot with fresh recruits in
@@ -253,13 +222,13 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const 
             ++total;
             break;
         case VisitUnitConvert:
-            if (!old.count || old.banners || !unitAvailable(unit) || count < 0)
+            if (!old.count || old.burdened || !unitAvailable(unit) || count < 0)
                 return false;
             if (!count)
                 count = old.count;
             break;
         case VisitUnitDismiss:
-            if (!old.count || old.banners)
+            if (!old.count || old.burdened)
                 return false;
             unit = eCreatureNone;
             count = 0;
@@ -276,49 +245,17 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const 
     return true;
 }
 
-bool PendingArmy::resize(armyGroup& group, const TroopSlot* slots, const int* deltas)
-{
-    clear();
-    const int army = World::armyNumber(group);
-    if (army < 0 || !matchesArmy(slots, group))
-        return false;
-    for (int i=0; i<7; ++i) {
-        if (!deltas[i])
-            continue;
-        if (!canResize(slots[i], deltas[i]))
-            return false;
-        plan(i, Resize, slots[i].unit, slots[i].count + deltas[i]);
-    }
-    m_army = army;
-    return true;
-}
-
 void PendingArmy::apply()
 {
     armyGroup* group = m_army < 0 ? NULL : World::findArmy(m_army);
     m_army = -1;
     for (int i=0; group && i<7; ++i) {
         const Order& order = m_orders[i];
-        switch (order.edit) {
-        case Keep:
-            break;
-        case Replace:
-            Troops::become(*group, i, order.unit, order.count);
-            break;
-        case Upgrade:
-            Troops::train(*group, i, order.unit);
-            group->armies[i] = TCreatureType(order.unit);
-            break;
-        case Train:
-            setTraining(*group, i, order.experience);
-            break;
-        case Fresh:
+        if (order.edit == Keep)
+            continue;
+        if (order.edit == Fresh)
             Troops::leave(*group, i);
-            // Fall through.
-        default:
-            Troops::put(*group, i, order.unit, order.count);
-            break;
-        }
+        Troops::put(*group, i, order.unit, order.count);
     }
 }
 

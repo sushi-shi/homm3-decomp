@@ -36,7 +36,7 @@
 #include "era_commanders.h"
 #include "era_sites.h"
 #include "era_conversion.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_calendar.h"
 #include "advmgr.h"
 #include "bitmap16.h"
@@ -357,6 +357,64 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
     }
     saveCommander(h->id,c);
     return true;
+}
+
+// Stack experience belongs to the rules too. These are the limits of
+// era/rules/battle/troop_training.luau: what a creature needs for a rank from
+// 0 to 10, and for 11 the most that it can hold.
+static const char s_points[]="ranks.experience";
+
+static int rankNeeds(int unit,int rank)
+{
+    static const int steps[]={0,1000,2000,3200,4600,6200,8000,10000,12200,14700,17500};
+    static const int reserve[]={12250,21000,26250,28000,26250,21000,12250,14700};
+    const bool elite=(unit>=eCreatureAzureDragon && unit<=eCreatureRustDragon) || unit==eCreatureDracolich ||
+        (unit>=eCreatureSupremeArchangel && unit<=eCreatureSacredPhoenix) || (unitAvailable(unit) && unit>=160 && unit<=163);
+    const int level=akCreatureTypeTraits[unit].level;
+    const int tier=elite ? 8 : unsigned(level)<7 ? level+1 : 7;
+    const int limit=elite ? 147000 : tier*steps[10];
+    return rank>10 ? limit+reserve[tier-1] : int(__int64(steps[rank])*limit/steps[10]);
+}
+
+static int rankAt(int unit,int points)
+{
+    int rank=0;
+    while (rank<11 && points>=rankNeeds(unit,rank+1))
+        ++rank;
+    return rank;
+}
+
+static int trainedPlace(const armyGroup& group,int slot)
+{
+    return unsigned(slot)<7 && group.numTroops[slot]>0 && unitAvailable(group.armies[slot]) ? Troops::place(group,slot) : -1;
+}
+
+int training(const armyGroup& group,int slot,int& maximum)
+{
+    const int place=trainedPlace(group,slot);
+    maximum=place<0 ? 0 : rankNeeds(group.armies[slot],11);
+    return place<0 ? 0 : Troops::get(place,s_points);
+}
+
+// Set or add points, or go to a rank.
+bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& changedRank)
+{
+    static const Store::Share average={Store::ShareAverage,0,75};
+    changedRank=false;
+    bool changed=false;
+    for (int i=0;who && i<7;++i) {
+        const int place=slot<0 || slot==i ? trainedPlace(who->heroArmy,i) : -1;
+        if (place<0)
+            continue;
+        const int unit=who->heroArmy.armies[i], points=Troops::get(place,s_points), old=rankAt(unit,points);
+        const int rank=max(0,min(11,value+(assign ? 0 : old)));
+        const __int64 next=ranks ? rankNeeds(unit,rank) : assign ? __int64(value) : __int64(points)+value;
+        changedRank=changedRank || (ranks && rank!=old);
+        Store::share(s_points,average);
+        Troops::set(place,s_points,int(max(__int64(0),min(next,__int64(rankNeeds(unit,11))))));
+        changed=true;
+    }
+    return changed;
 }
 
 // The record belongs to the rules, see era/rules/heroes/henchmen.luau.
@@ -1600,7 +1658,6 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     hero* active=activeHero(giCurPlayer,false);
     e.current=active && gpGame->player[giCurPlayer].currHero>=0 ? active->id : -1;
     e.mithril=hasMithril();
-    e.veterans=setting(World::SettingPersistentRanks) != 0;
     e.mills=capturesSites();
     e.top=skillRanks();
     copy(e.color,unsigned(player)<kNumPlayers ? gColors[player] : "",sizeof(e.color));
@@ -1641,16 +1698,15 @@ void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer
     e.own=true; // the local defender can use the battle editor during an AI turn
     e.uses=who ? who->experience : 0;
     e.book=who && ownsItem(who,eArtifactSpellbook);
-    e.veterans=battleRanks();
     e.mithril=hasMithril();
     // In the command view, name 0 describes the tile, 1..7 the troop
     // experience in each slot and 8..9 the hero's current battle bonuses.
     for (int i=0;i<7;++i) {
         e.names[i+1][0]=0;
-        if (who && e.veterans && e.units[i]>=0) {
+        if (who && e.units[i]>=0) {
             int maximum;
             const int xp=training(who->heroArmy,i,maximum);
-            sprintf(e.names[i+1],"  Rank %d  XP %d/%d",slotRank(who->heroArmy,i),xp,maximum);
+            sprintf(e.names[i+1],"  Rank %d  XP %d/%d",min(10,rankAt(e.units[i],xp)),xp,maximum);
         }
     }
     if (who) {

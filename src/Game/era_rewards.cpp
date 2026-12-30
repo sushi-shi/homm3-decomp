@@ -24,7 +24,6 @@
 #include "era_inventory.h"
 #include "era_engineering.h"
 #include "era_field.h"
-#include "era_ranks.h"
 #include "era_relics.h"
 #include "era_sites.h"
 #include "era_skills.h"
@@ -46,9 +45,6 @@ bool edits(const BattleRewardResult& r)
     int i;
     for (i = 0; i < 8; ++i)
         if (r.payment.change[i])
-            return true;
-    for (i = 0; i < 7; ++i)
-        if (hasTroopChange(r.troops[i]))
             return true;
     for (i = 0; i < 16; ++i)
         if (r.memory[i].write)
@@ -99,8 +95,6 @@ static void readCompany(Company& row, hero* owner, int slot)
     row.fight = t.baseFightValue;
     row.hp = t.hitPoints;
     row.price = t.cost[GOLD];
-    int maximum;
-    row.experience = training(group, slot, maximum);
     row.living = (t.attributes & creatureAlive) != 0;
     row.shooter = (t.attributes & creatureShootingArmy) != 0;
     row.flyer = (t.attributes & creatureFlyingArmy) != 0;

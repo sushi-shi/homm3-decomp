@@ -64,16 +64,6 @@ local function pointsFor(plan: Schedule, rank: number): number
     return steps[rank + 1] * plan.limit // steps[11]
 end
 
--- The windows of the engine still ask for the limits of a creature.
-local function profile(e: E.StackProfile, r: E.StackProfileResult)
-    local plan = schedule(e.creature, e.level, if e.original >= 0 and e.originalLevel >= 0 then e.originalLevel else nil)
-    for i, threshold in ipairs(steps) do r.steps[i - 1] = threshold * plan.limit // steps[11] end
-    r.steps[11] = plan.most
-    r.rank = if e.experience == plan.most then 11 else rankAt(plan, e.experience)
-    r.single = plan.single
-    r.share = plan.share
-end
-
 -- Every stack of an army learns the same lesson, `rate` is a percentage. The
 -- banner of training adds a half after the limit of one lesson.
 local function teach(army: W.Army, amount: number, rate: number)
@@ -152,7 +142,6 @@ return table.freeze({
     follow = follow,
     fallen = fallen,
     tierOf = tierOf,
-    profile = profile,
     schedule = schedule,
     rankAt = rankAt,
     pointsFor = pointsFor,

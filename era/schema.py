@@ -92,18 +92,6 @@ battleEdits = Array(memoryEdit, 32)
 # Only the host chooses a wallet or the actor whose army is in view.
 wallet = record("Wallet", player=Range(-1, 7), resources=Array(wrapping, 8))
 resourceDelta = record("ResourceDelta", change=Array(wrapping, 8))
-# Only the host chooses a roster. XP is per creature. Banner modes are
-# zero-based with -1 for no standard. No save keys cross this boundary.
-armyRole = Choice("none hero stationed town garrison mine")
-troopSlot = record("TroopSlot", unit=integer, count=stock, living=bool,
-                   level=integer, faction=integer, role=armyRole, owner=integer,
-                   army=integer, slot=Range(0,6), generation=stock,
-                   experience=wrapping, banner=Range(-1,8), banners=amount)
-# Count changes keep a live stack. Replacement and training each require
-# the whole unmodified slot, so a listener cannot consume an occupant twice.
-troopChange = record("TroopChange", count=wrapping, replace=bool,
-                     unit=Range(-1,196), upgrade=bool, train=bool, experience=amount)
-
 # A slot may be reused within one action. Predictions and absent stacks have
 # generation zero. The lifetime of a summoned stack includes its corpse.
 battleStack = record("BattleStack", side=Range(-1,1), slot=Range(-1,20), generation=stock,
@@ -840,22 +828,8 @@ event("BattleAction", dict(stage=Choice("round regroup activate modifiers acted 
 
 
 
-# Cumulative rank thresholds include zero and the reserve limit (11).
-# Levels are the raw zero-based creature levels. The original form is
-# absent when the stack has not changed shape.
-event("StackProfile", dict(creature=creatureId, level=integer, original=creatureId,
-                           originalLevel=integer, experience=wrapping),
-      dict(steps=Array(amount,12), rank=Range(0,11), single=amount,
-           share=Range(0,100)), query=True)
-
-
-
-
-
-
-
 troop = record("Company", unit=creatureId, count=stock, level=integer, fight=integer, hp=integer,
-               price=integer, experience=stock, living=bool,
+               price=integer, living=bool,
                shooter=bool, flyer=bool, undead=bool)
 
 editCommand = Choice("close toggle hero town more troops training gear experience bonus spells primary skills owner resources report luck morale movement mana building slot reveal hide scroll levels ranks roster selectHero selectPlayer machines book commander henchman items map tools battle day terrain event fastBuild teleport place inspect multicast damage coordinates passability clear activate deactivate scanner chooseTool selectTown removeAll spellsAll maxMachines limit artifactsAll next reset commandClass commandPower commandLevel commandAbility commandGear henchUnit henchLevel henchRank henchBanner skillTable clearSkills spellTable stack victories center")
@@ -1075,7 +1049,7 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
         found=integer,name=Text(96),owned=bool,book=Range(0,2),names=Array(Text(48),10),
         mana=integer,movement=integer,primary=Array(integer,4),stocks=Array(integer,8),
         skills=Array(Range(0,5),28),top=Range(3,5),faction=Range(0,8),
-        mithril=bool,veterans=bool,officers=bool,helpers=bool,mills=bool,own=bool,color=Text(40),
+        mithril=bool,officers=bool,helpers=bool,mills=bool,own=bool,color=Text(40),
         current=integer,holder=Range(0,8),recipient=Range(0,8),tool=Range(0,9),
         commander=companion,henchman=hench),
       dict(action=Choice("cancel menu text apply find confirm pick popup"),command=editCommand,index=integer,
@@ -1165,7 +1139,7 @@ event("BattleReward", dict(stage=Choice("recovery trophies supplies earnings spo
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            next=Choice("stop attacker defender creatures spells artifact"), field=fieldAward,
-           payment=resourceDelta, troops=Array(troopChange, 7), memory=memoryEdits), actions=True)
+           payment=resourceDelta, memory=memoryEdits), actions=True)
 
 # Prepare the army before deployment. At the opening volley and the first
 # stack's turn, the prepared bonuses are the initial draft again, with an
@@ -1333,7 +1307,6 @@ def choice_prefixes():
                            ("TownResponse", townResponse),
                            ("ItemGain", itemGain),
                            ("TownNumber", townNumber),
-                           ("ArmyRole", armyRole),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),))
 
 

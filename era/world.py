@@ -351,8 +351,6 @@ command("Rules", "specialtyPicture", [("hero", INT), ("frame", INT)],
 command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
         "Let a kind of creature lift the `morale` or `luck` of its own side, or sap the `enemyMorale` or `enemyLuck`, "
         "by 0 to 5. Refused for a creature this game lacks.")
-# Creatures and ranks
-switch("persistentRanks", "Troops gather experience and keep it.")
 # The Cover of Darkness and its disguises
 switch("veil", "A town building of one faction covers the land in darkness.")
 limit("veilMorale", 0, 3, 0, "Morale that the attackers of a covered town lose.")

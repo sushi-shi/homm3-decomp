@@ -36,7 +36,7 @@
 #include "era_options.h"
 #include "era_specialty.h"
 #include "era_magic.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_translation.h"
 #include "era_wallpaper.h"
 #include "era_sites.h"
@@ -630,7 +630,7 @@ void endScenario()
         pluginTables(true);
     closeRuntime();
     configureUpgrades();
-    configureRanks(false);
+    Troops::newOccupants();
 
     for (unsigned i = s_portrayed.size(); i > 0; --i) {
         const Portrayed& one = s_portrayed[i - 1];
@@ -749,7 +749,7 @@ bool beginScenario(bool loading, const std::string& savedChoice)
         Rules::loadRosterValues();
     sitePictures();
     keepSpells();
-    configureRanks(true);
+    Troops::newOccupants();
     return true;
 }
 
