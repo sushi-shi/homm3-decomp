@@ -2807,7 +2807,8 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        tempObject->extraInfo = gHDOptions.hdPlus ? 0xffffef9fU : 0xefbfU;
+        tempObject->extraInfo = gHDOptions.hdPlus ? HD_PLUS_WITCH_HUT_SKILLS
+                                                  : ROE_WITCH_HUT_SKILLS;
     } else {
         tempObject->extraInfo = read_ulong(infile);
     }
@@ -3784,7 +3785,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
         && thisCell.object_type_index < Objects.size())
         Objects[thisCell.object_type_index].extraInfo = thisCell.extraInfo;
 
-    const i32 previousTrigger = thisCell.is_trigger ? thisCell.object_type_index : -1;
+    const i32 previousTrigger = thisCell.is_trigger ? thisCell.object_type_index : NO_OBJECT_INDEX;
     thisCell.object_type_index = -1;
     thisCell.IsBlocked = 0;
     if (thisCell.GroundSet == eTerrainRock)

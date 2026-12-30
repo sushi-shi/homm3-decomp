@@ -173,6 +173,13 @@ CSprite* progDots = NULL;
 i32 progressCount = 0;
 
 static const i32 g_progressSegments = 20;
+// Where they stand on the canvas.
+enum EProgressBarLayout {
+    PROGRESS_BAR_X = 395,
+    PROGRESS_BAR_Y = 548,
+    PROGRESS_BAR_WIDTH = 358,
+    PROGRESS_BAR_HEIGHT = 16
+};
 // Prevent nested sound polling.
 i32 gbInPollSound = 0;
 // SetupCDRom and the main menu use the result of SetupCDDrive.
@@ -231,7 +238,7 @@ void IncProgressBar(bool bUpdate)
         progressCount = g_progressSegments;
     DrawProgressCount();
     if (bUpdate)
-        UpdateCanvas(395, 548, 358, 16);
+        UpdateCanvas(PROGRESS_BAR_X, PROGRESS_BAR_Y, PROGRESS_BAR_WIDTH, PROGRESS_BAR_HEIGHT);
 }
 
 void ShowProgressBar()
@@ -528,9 +535,10 @@ void CreditsWait()
         VideoDrawRects();
     // The film sets the pace. An edition without one takes 25 milliseconds
     // for each step.
+    const i32 stepTime = 25;
     while (!done && (gHDOptions.noMenuFilm || VideoPlaying())) {
         if (gHDOptions.noMenuFilm)
-            Sleep(25);
+            Sleep(stepTime);
         PollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
@@ -595,11 +603,13 @@ void CreditsWait()
 // Repaint the menu background before and after the credits scroll.
 void ShowCredits()
 {
+    // The menu's right-hand panel, in which the credits scroll.
+    const i32 panelX = 460;
     VideoDrawCurrentFrame();
-    DrawOnCanvas(mainBack, 460, 0);
+    DrawOnCanvas(mainBack, panelX, 0);
     CreditsWait();
     VideoDrawCurrentFrame();
-    DrawOnCanvas(mainBack, 460, 0);
+    DrawOnCanvas(mainBack, panelX, 0);
 }
 
 // Draw the named frame around the movie.
@@ -658,8 +668,9 @@ void LostGame()
     ClearScreenForSequence();
     VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->StartMP3("UltimateLose", MILES_PLAY_ONCE);
+    const i32 pause = 500;
     for (i32 i = 0; i < 3; i++) {
-        Sleep(gScreen.highResolutionLayout ? 0 : 500);
+        Sleep(gScreen.highResolutionLayout ? 0 : pause);
         gpSoundManager->service_sounds();
     }
     gpInputManager->Flush();
@@ -801,6 +812,10 @@ i32 oldmain()
             || BinkSummary.FrameRate == 0) {
             gConfig.PreferBink = 1;
         } else {
+            // What the video may spend of its time, in percent.
+            const i32 decompressionLimit = 40;
+            const i32 blitLimit = 25;
+            const i32 readLimit = 10;
             float numerator;
             float limit;
             numerator = static_cast<float>(BinkSummary.TotalDecompTime * 100);
@@ -816,9 +831,9 @@ i32 oldmain()
                 1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + 500);
 
             if (static_cast<float>(BinkSummary.TotalTime) <= limit
-                && giTestDecomp < 40
-                && giTestBlit < 25
-                && giTestRead < 10)
+                && giTestDecomp < decompressionLimit
+                && giTestBlit < blitLimit
+                && giTestRead < readLimit)
                 gConfig.PreferBink = 1;
         }
 
@@ -3813,10 +3828,12 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     // The high-resolution layout lets the text grow taller before it
     // scrolls: up to 456 pixels without icons, less for each icon row,
     // and half of any extra screen height more.
+    const i32 tallTextHeight = 456;
+    const i32 iconRowHeight = 128;
     i32 textHeightLimit = maxTextHeight;
     if (gScreen.highResolutionLayout)
         textHeightLimit = max(maxTextHeight,
-                              456 + gScreen.stretchY / 2 - 128 * iconRows);
+                              tallTextHeight + gScreen.stretchY / 2 - iconRowHeight * iconRows);
     if (dialog_info.text_widget_height > textHeightLimit) {
         dialog_info.text_widget_height = textHeightLimit;
         dialog_info.m_useTextScroller = true;

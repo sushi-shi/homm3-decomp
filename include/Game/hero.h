@@ -196,6 +196,7 @@ public:
         LEVEL_UP_SKILL_CHOICES = 2
     };
     // Explorers receive extra movement on higher difficulties.
+    enum { AI_PERSONALITY_WARRIOR = 0, AI_PERSONALITY_BUILDER = 1 };
     enum { AI_PERSONALITY_EXPLORER = 2, AI_PERSONALITY_HUMAN = 3 };
     i16 mana;
     THeroID id;

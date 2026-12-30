@@ -17,7 +17,7 @@
 
 TMirroredMap gMirroredMap;
 
-TMirroredMap::TMirroredMap() : m_rolls(ROLLS_FREE), m_recruit(-1)
+TMirroredMap::TMirroredMap() : m_rolls(ROLLS_FREE), m_recruit(NO_OFFER)
 {
     memset(m_noted, 0, sizeof(m_noted));
     Clear();
@@ -231,7 +231,7 @@ THeroID TMirroredMap::StartingHero(i32 player, TTownType town) const
     const TMirrorHeroPool pool = FreeHeroes(player);
     THeroID drawn = eHeroNone;
     if (IsTwin(player)) {
-        const THeroID first = gpGame->sSetup.startingHero[player - 1];
+        const THeroID first = gpGame->sSetup.startingHero[player - MIRROR_TWIN];
         if (first != eHeroNone) {
             const i32 heroClass = akHeroTraits[first].m_class;
             drawn = DrawOfClass(pool, player, heroClass);
@@ -255,7 +255,8 @@ THeroID TMirroredMap::Recruit(i32 player, i32 excludedClass, bool firstOffer,
     const TMirrorHeroPool pool = FreeHeroes(player);
     THeroID drawn = eHeroNone;
     if (IsTwin(player)) {
-        const THeroID first = gpGame->player[player - 1].recruits[firstOffer ? 0 : 1];
+        const THeroID first = gpGame->player[player - MIRROR_TWIN].recruits[
+            firstOffer ? playerData::FIRST_RECRUIT : playerData::SECOND_RECRUIT];
         if (first != eHeroNone) {
             excludedClass = ANY_CLASS;
             preferredClass = akHeroTraits[first].m_class;
@@ -293,7 +294,7 @@ THeroID TMirroredMap::Recruit(i32 player, i32 excludedClass, bool firstOffer,
 
 i32 TMirroredMap::ArmyRoll(EArmyStack stack)
 {
-    const bool noted = m_recruit >= 0 && m_recruit < 2;
+    const bool noted = m_recruit >= 0 && m_recruit < NOTED_OFFERS;
     if (m_rolls == ROLLS_REPEATED && noted)
         return m_noted[m_recruit][stack];
     const i32 roll = Random(1, 100);
@@ -305,7 +306,7 @@ i32 TMirroredMap::ArmyRoll(EArmyStack stack)
 void TMirroredMap::BeginRecruits(i32 player)
 {
     m_rolls = !active ? ROLLS_FREE : IsTwin(player) ? ROLLS_REPEATED : ROLLS_NOTED;
-    m_recruit = -1;
+    m_recruit = NO_OFFER;
 }
 
 // The rolls stay as they are, as in HD. After the last player's draw the
@@ -316,7 +317,7 @@ void TMirroredMap::EndRecruits(i32 player)
     if (!active || !IsTwin(player))
         return;
     for (i32 slot = 0; slot < playerData::TAVERN_RECRUIT_COUNT; ++slot) {
-        const THeroID first = gpGame->player[player - 1].recruits[slot];
+        const THeroID first = gpGame->player[player - MIRROR_TWIN].recruits[slot];
         const THeroID twin = gpGame->player[player].recruits[slot];
         if (first != eHeroNone && twin != eHeroNone && TownOfHero(first) == TownOfHero(twin))
             CopyTroopCounts(gpGame->heroPool[first].heroArmy, gpGame->heroPool[twin].heroArmy);
@@ -330,20 +331,20 @@ void TMirroredMap::MirrorArmy(hero& first, hero& twin)
     const THeroTraits& traits = akHeroTraits[first.id];
     const TCreatureType stacks[ROLLED_STACKS] = { traits.m_2ndStack, traits.m_3rdStack };
     for (i32 stack = 0; stack < ROLLED_STACKS; ++stack) {
-        m_noted[0][stack] = 100;
+        m_noted[FIRST_OFFER][stack] = ROLL_WITHOUT_STACK;
         for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             if (first.heroArmy.armies[slot] == stacks[stack])
-                m_noted[0][stack] = 1;
+                m_noted[FIRST_OFFER][stack] = ROLL_WITH_STACK;
         }
     }
     if ((traits.m_2ndStack == eCreatureBallista && first.IsWieldingArtifact(eArtifactBallista))
         || (traits.m_2ndStack == eCreatureFirstAidTent
             && first.IsWieldingArtifact(eArtifactFirstAidTent)))
-        m_noted[0][SECOND_STACK] = 1;
+        m_noted[FIRST_OFFER][SECOND_STACK] = ROLL_WITH_STACK;
     twin.DestroySiegeWeaponArtifact(eCreatureBallista);
     twin.DestroySiegeWeaponArtifact(eCreatureFirstAidTent);
     m_rolls = ROLLS_REPEATED;
-    m_recruit = 0;
+    m_recruit = FIRST_OFFER;
     gpGame->SetRandomHeroArmies(THeroID(twin.id), false, false);
     m_rolls = ROLLS_FREE;
     if (TownOfHero(THeroID(first.id)) == TownOfHero(THeroID(twin.id)))
@@ -352,13 +353,13 @@ void TMirroredMap::MirrorArmy(hero& first, hero& twin)
 
 void TMirroredMap::MirrorPlayers()
 {
-    for (i32 i = 0; i < kNumPlayers; i += 2) {
+    for (i32 i = 0; i < kNumPlayers; i += MIRROR_COPIES) {
         const playerData& first = gpGame->player[i];
-        playerData& twin = gpGame->player[i + 1];
+        playerData& twin = gpGame->player[i + MIRROR_TWIN];
         memcpy(twin.resources, first.resources, sizeof(twin.resources));
         twin.personality = first.personality;
         const THeroID firstHero = gpGame->sSetup.startingHero[i];
-        const THeroID twinHero = gpGame->sSetup.startingHero[i + 1];
+        const THeroID twinHero = gpGame->sSetup.startingHero[i + MIRROR_TWIN];
         if (firstHero != eHeroNone && twinHero != eHeroNone)
             MirrorArmy(gpGame->heroPool[firstHero], gpGame->heroPool[twinHero]);
     }
@@ -369,11 +370,14 @@ void TMirroredMap::MirrorPlayers()
 
 namespace {
 
+// Town Portal's level. Dimension Door and Fly are of the last one.
+const i32 PORTAL_LEVEL = 4;
+
 // Mage guilds that can have a spell of the fifth level: Castle's stops at
 // four, Stronghold's and Fortress's at three.
 bool GuildHasLevel(const town& where, i32 level)
 {
-    return where.mapZ == 0 && where.townType != eTownStronghold
+    return where.mapZ == MAP_LEVEL_SURFACE && where.townType != eTownStronghold
         && where.townType != eTownFortress
         && (level < MAGE_GUILD_LEVELS || where.townType != eTownCastle);
 }
@@ -404,14 +408,14 @@ void OfferTravelSpells()
             for (slot = 0; slot < GuildSpells(where, MAGE_GUILD_LEVELS); ++slot) {
                 if (where.townSpells[MAGE_GUILD_LEVELS - 1][slot] == eSpellDimensionWalk)
                     ++doors;
-                if (where.townSpells[4][slot] == eSpellFlight)
+                if (where.townSpells[MAGE_GUILD_LEVELS - 1][slot] == eSpellFlight)
                     ++flights;
             }
         }
-        if (GuildHasLevel(where, 4)) {
-            fourthSlots += GuildSpells(where, 4);
-            for (slot = 0; slot < GuildSpells(where, 4); ++slot) {
-                if (where.townSpells[3][slot] == eSpellPortal)
+        if (GuildHasLevel(where, PORTAL_LEVEL)) {
+            fourthSlots += GuildSpells(where, PORTAL_LEVEL);
+            for (slot = 0; slot < GuildSpells(where, PORTAL_LEVEL); ++slot) {
+                if (where.townSpells[PORTAL_LEVEL - 1][slot] == eSpellPortal)
                     portal = true;
             }
         }
@@ -420,11 +424,11 @@ void OfferTravelSpells()
     if (!portal && fourthSlots > 0) {
         i32 place = Random(0, fourthSlots - 1);
         for (i = 0; i < towns.size(); ++i) {
-            if (!GuildHasLevel(towns[i], 4))
+            if (!GuildHasLevel(towns[i], PORTAL_LEVEL))
                 continue;
-            const i32 count = GuildSpells(towns[i], 4);
+            const i32 count = GuildSpells(towns[i], PORTAL_LEVEL);
             if (place < count) {
-                towns[i].townSpells[3][place] = eSpellPortal;
+                towns[i].townSpells[PORTAL_LEVEL - 1][place] = eSpellPortal;
                 break;
             }
             place -= count;
@@ -448,8 +452,8 @@ void OfferTravelSpells()
         for (i = 0; others > 0 && i < towns.size(); ++i) {
             if (!GuildHasLevel(towns[i], MAGE_GUILD_LEVELS))
                 continue;
-            SpellID* const spells = towns[i].townSpells[4];
-            const i32 count = GuildSpells(towns[i], 5);
+            SpellID* const spells = towns[i].townSpells[MAGE_GUILD_LEVELS - 1];
+            const i32 count = GuildSpells(towns[i], MAGE_GUILD_LEVELS);
             if (passOver) {
                 for (slot = 0; slot < count; ++slot) {
                     if (spells[slot] != eSpellFlight)
@@ -467,7 +471,8 @@ void OfferTravelSpells()
             if (place + 1 >= 0)
                 spells[place + 1] = eSpellDimensionWalk;
             else
-                towns[i].townSpells[3][MAGE_GUILD_COLUMNS - 1] = eSpellDimensionWalk;
+                towns[i].townSpells[MAGE_GUILD_LEVELS - 2][MAGE_GUILD_COLUMNS - 1]
+                    = eSpellDimensionWalk;
             --others;
             break;
         }
@@ -480,8 +485,8 @@ void OfferTravelSpells()
         for (i = 0; others > 0 && i < towns.size(); ++i) {
             if (!GuildHasLevel(towns[i], MAGE_GUILD_LEVELS))
                 continue;
-            SpellID* const spells = towns[i].townSpells[4];
-            const i32 count = GuildSpells(towns[i], 5);
+            SpellID* const spells = towns[i].townSpells[MAGE_GUILD_LEVELS - 1];
+            const i32 count = GuildSpells(towns[i], MAGE_GUILD_LEVELS);
             if (passOver) {
                 for (slot = 0; slot < count; ++slot) {
                     if (spells[slot] != eSpellDimensionWalk)
@@ -503,7 +508,7 @@ void OfferTravelSpells()
 void TMirroredMap::MirrorNeutralTown(i32 townId)
 {
     const town& first = gpGame->townPool[townId];
-    const i32 twinId = gpGame->GetTownId(first.mapX, first.mapY, 1);
+    const i32 twinId = gpGame->GetTownId(first.mapX, first.mapY, MAP_LEVEL_UNDERGROUND);
     if (twinId < 0)
         return;
     town& twin = gpGame->townPool[twinId];
@@ -601,9 +606,9 @@ void TMirroredMap::MirrorObjects()
         OfferTravelSpells();
     for (size_t i = 0; i < gpGame->townPool.size(); ++i) {
         const town& first = gpGame->townPool[i];
-        if (first.mapZ != 0)
+        if (first.mapZ != MAP_LEVEL_SURFACE)
             continue;
-        const i32 id = gpGame->GetTownId(first.mapX, first.mapY, 1);
+        const i32 id = gpGame->GetTownId(first.mapX, first.mapY, MAP_LEVEL_UNDERGROUND);
         if (id < 0)
             continue;
         town& twin = gpGame->townPool[id];

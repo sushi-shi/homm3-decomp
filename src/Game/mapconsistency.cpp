@@ -47,6 +47,17 @@ const i32 kPlayersBeforeLast = kNumPlayers - 1;
 
 const i32 kHeroSlots = playerData::HERO_SLOT_COUNT;
 
+const i32 kFirstPlayer = 0;
+
+// The two values of game::playerDead the check knows.
+const i32 kPlayerInPlay = 0;
+const i32 kPlayerEliminated = 1;
+
+// A skill's place in the order of learning (hero::SSOrder), a byte.
+const i32 kNoSkillPlace = 0;
+const i32 kFirstSkillPlace = 1;
+const i32 kLastSkillPlace = 255;
+
 bool IsPlayer(i32 color)
 {
     return color >= 0 && color < kNumPlayers;
@@ -152,7 +163,7 @@ bool CompactHeroList(playerData& player, const char* check)
 {
     i32 slot;
     i32 later;
-    if (!IsPlayer(player.color) || gpGame->playerDead[player.color] == 1)
+    if (!IsPlayer(player.color) || gpGame->playerDead[player.color] == kPlayerEliminated)
         return false;
 
     THeroID before[kHeroSlots];
@@ -241,14 +252,15 @@ void AddToOwnersList(hero& listed, const char* check)
 // An eliminated player's tavern offers nobody.
 void EliminatedPlayerOffersNoHeroes(playerData& player)
 {
-    if (player.recruits[0] == eHeroNone && player.recruits[1] == eHeroNone)
+    if (player.recruits[playerData::FIRST_RECRUIT] == eHeroNone
+        && player.recruits[playerData::SECOND_RECRUIT] == eHeroNone)
         return;
     gpGame->LogMapRepair("tavern of an eliminated player",
                          "%s's offers %s and %s withdrawn", ColorName(player.color),
-                         HeroText(player.recruits[0]).c_str(),
-                         HeroText(player.recruits[1]).c_str());
-    player.recruits[1] = eHeroNone;
-    player.recruits[0] = eHeroNone;
+                         HeroText(player.recruits[playerData::FIRST_RECRUIT]).c_str(),
+                         HeroText(player.recruits[playerData::SECOND_RECRUIT]).c_str());
+    player.recruits[playerData::SECOND_RECRUIT] = eHeroNone;
+    player.recruits[playerData::FIRST_RECRUIT] = eHeroNone;
 }
 
 // Two players list the same hero. The owner's list keeps it. When neither
@@ -296,11 +308,11 @@ void HeroesListedOnce()
     i32 firstSlot;
     i32 secondSlot;
     for (firstColor = 0; firstColor < kNumPlayers; ++firstColor) {
-        if (gpGame->playerDead[firstColor] == 1)
+        if (gpGame->playerDead[firstColor] == kPlayerEliminated)
             continue;
         playerData& first = gpGame->player[firstColor];
         for (secondColor = firstColor + 1; secondColor < kNumPlayers; ++secondColor) {
-            if (gpGame->playerDead[secondColor] == 1)
+            if (gpGame->playerDead[secondColor] == kPlayerEliminated)
                 continue;
             playerData& second = gpGame->player[secondColor];
             for (firstSlot = 0; firstSlot < kHeroSlots; ++firstSlot) {
@@ -342,7 +354,8 @@ void LearnedSkillsHaveAPlace(hero& learner)
     i32 skill;
     const u8 place = static_cast<u8>(learner.numSSs);
     for (skill = 0; skill < kNumSecSkills; ++skill) {
-        if (learner.SSLevel[skill] == eMasteryNone || learner.SSOrder[skill] != 0 || place == 0)
+        if (learner.SSLevel[skill] == eMasteryNone || learner.SSOrder[skill] != kNoSkillPlace
+            || place == kNoSkillPlace)
             continue;
         gpGame->LogMapRepair("skill without a place", "%s: %s (level %d) given place %d",
                              HeroText(learner.id).c_str(), SkillText(skill).c_str(),
@@ -362,10 +375,9 @@ void OneSkillPerPlace(hero& learner)
     i32 skill;
     i32 i;
     i32 sharing[kNumSecSkills];
-    // A place is a byte.
     const i32 lastPlace =
-        static_cast<u32>(learner.numSSs) < 255 ? learner.numSSs : 255;
-    for (place = 1; place <= lastPlace; ++place) {
+        static_cast<u32>(learner.numSSs) < kLastSkillPlace ? learner.numSSs : kLastSkillPlace;
+    for (place = kFirstSkillPlace; place <= lastPlace; ++place) {
         i32 count = 0;
         for (skill = 0; skill < kNumSecSkills; ++skill) {
             if (learner.SSOrder[skill] == place)
@@ -383,13 +395,14 @@ void OneSkillPerPlace(hero& learner)
             } else {
                 dropped = sharing[i];
             }
-            if (learner.SSOrder[dropped] == 0 && learner.SSLevel[dropped] == eMasteryNone)
+            if (learner.SSOrder[dropped] == kNoSkillPlace
+                && learner.SSLevel[dropped] == eMasteryNone)
                 continue;
             gpGame->LogMapRepair("skills sharing a place",
                                  "%s: %s (level %d) shared place %d and was dropped",
                                  HeroText(learner.id).c_str(), SkillText(dropped).c_str(),
                                  learner.SSLevel[dropped], place);
-            learner.SSOrder[dropped] = 0;
+            learner.SSOrder[dropped] = kNoSkillPlace;
             learner.SSLevel[dropped] = eMasteryNone;
         }
     }
@@ -415,7 +428,7 @@ void HeroOnEntranceVisitsTown(hero& visitor)
 // position.
 void HeroOfEliminatedPlayerOffMap(hero& lost)
 {
-    if (gpGame->playerDead[lost.playerOwner] == 0)
+    if (gpGame->playerDead[lost.playerOwner] == kPlayerInPlay)
         return;
     gpGame->LogMapRepair("hero of an eliminated player", "%s of %s taken off the map at (%d, %d, %d)",
                          HeroText(lost.id).c_str(), ColorName(lost.playerOwner),
@@ -435,7 +448,7 @@ void HeroesInPlayAreTaken()
         if (gpGame->heroAllocInfo[id] != hero::HERO_AVAILABILITY_FREE)
             continue;
         for (color = 0; color < kPlayersBeforeLast; ++color) {
-            if (gpGame->playerDead[color] == 1)
+            if (gpGame->playerDead[color] == kPlayerEliminated)
                 continue;
             const playerData& player = gpGame->player[color];
             for (slot = 0; slot < player.numHeroes && slot < kHeroSlots; ++slot) {
@@ -804,8 +817,8 @@ void WithdrawListedOffers(playerData& player, const playerData& lister)
 {
     i32 slot;
     i32 offer;
-    if (!IsPlayer(lister.color) || gpGame->playerDead[player.color] == 1
-        || gpGame->playerDead[lister.color] == 1)
+    if (!IsPlayer(lister.color) || gpGame->playerDead[player.color] == kPlayerEliminated
+        || gpGame->playerDead[lister.color] == kPlayerEliminated)
         return;
     for (slot = 0; slot < kHeroSlots; ++slot) {
         const THeroID id = lister.heroes[slot];
@@ -837,10 +850,11 @@ void TavernOffersNoHeroInPlay(playerData& player)
     for (;;) {
         ++other;
         if (other >= kNumPlayers)
-            other = 0;
+            other = kFirstPlayer;
         if (other == player.color)
             break;
-        if (gpGame->playerDead[other] != 1 && teams[other] != teams[player.color])
+        if (gpGame->playerDead[other] != kPlayerEliminated
+            && teams[other] != teams[player.color])
             WithdrawListedOffers(player, gpGame->player[other]);
     }
 }
@@ -873,7 +887,7 @@ void game::RepairMapConsistency()
         return;
 
     for (color = 0; color < kPlayersBeforeLast; ++color) {
-        if (playerDead[color] == 1)
+        if (playerDead[color] == kPlayerEliminated)
             EliminatedPlayerOffersNoHeroes(player[color]);
         else
             CompactHeroList(player[color], "hero list");

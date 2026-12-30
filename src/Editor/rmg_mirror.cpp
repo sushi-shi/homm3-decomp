@@ -14,7 +14,7 @@ bool IsMirrorTemplateName(const char* name)
     if (strncmp(name, "_mir", 4) == 0 || strncmp(name, "mir", 3) == 0
             || strncmp(name, "mt", 2) == 0)
         return true;
-    return name[0] == 'h' && name[1] >= '0' && name[1] <= '9' && name[2] != 0;
+    return name[0] == 'h' && name[1] >= '0' && name[1] <= '9' && name[2] != '\0';
 }
 
 static const THeroID g_mirrorBarredFirst[] = {
@@ -73,10 +73,13 @@ void TMirrorHeroPool::BarHeroes()
     }
 }
 
+// The heroes of a town, eight of each class.
+const i32 HEROES_OF_TOWN = 16;
+
 // The sixteen heroes of each town, without the barred ones and Lord Haart.
 TMirrorPrisoners::TMirrorPrisoners()
 {
-    for (i32 hero = 0; hero < kNumTownTypes * 16; ++hero)
+    for (i32 hero = 0; hero < kNumTownTypes * HEROES_OF_TOWN; ++hero)
         m_pool.Offer(THeroID(hero));
     m_pool.BarHeroes();
     m_pool.Take(eHeroLordHaart);
@@ -108,7 +111,7 @@ THeroID TMirrorPrisoners::TwinOf(THeroID hero) const
 // for good: a prison the generator drops gives neither back.
 THeroID TMirrorPrisoners::Draw(i32 heroClass)
 {
-    const i32 kept = heroClass == kNumHeroClasses ? 3 : 2;
+    const i32 kept = heroClass == kNumHeroClasses ? HEROES_KEPT : HEROES_KEPT_FROM_TWIN;
     i32 hero;
     std::vector<THeroID> candidates;
     for (hero = 0; hero < kNumHeroes; ++hero) {
