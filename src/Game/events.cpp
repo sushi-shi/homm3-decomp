@@ -5045,7 +5045,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     while (gpCombatManager->m_replayChosen) {
         gpCombatManager->m_replayChosen = false;
         gpCombatManager->m_replayOffered = !hotSeat;
-        gConfig.QuickCombat = 0;
+        gConfig.QuickCombat = false;
         start.PutBack();
         winner = FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
                              rightTown, rightHero, rightArmyGroup, iSeed,
@@ -5192,7 +5192,7 @@ i32 advManager::FightBattle(type_point point, hero* leftHero,
     if (gpCombatManager->m_replayChosen) {
         bShowIt = bSaveShowIt;
         giCurPlayer = iSavePlayer;
-        gbInCombat = 0;
+        gbInCombat = false;
         return gpCombatManager->winner;
     }
     if (leftHero)
