@@ -125,7 +125,7 @@ void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, Bitmap16Bit* dst,
 // Source  bbbbbbbb gggggggg rrrrrrrr
 // 565     rrrrr gggggg bbbbb          (high bits of each byte)
 // 32-bit  bbbbbbbb gggggggg rrrrrrrr  (all of them)
-void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                        i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch) const
 {
     if (dx < 0) {
@@ -146,15 +146,12 @@ void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
         return;
 
     const u8* src = map + sy * GetPitch() + sx * 3;
-    dst = static_cast<u16*>(static_cast<void*>(
-        static_cast<u8*>(static_cast<void*>(dst))
-        + dy * dpitch + dx * ScreenPixelSize()));
 
     // A 32-bit pixel takes the three bytes at full depth; its unused byte
     // stays as it was.
     if (TrueColorScreen()) {
         for (i32 y = 0; y < sh; ++y) {
-            TPixel32* out = static_cast<TPixel32*>(static_cast<void*>(dst));
+            TPixel32* out = dst.At(dx, dy + y, dpitch).As32();
             const u8* in = src;
             for (i32 x = 0; x < sw; ++x) {
                 *out = (*out & 0xff000000)
@@ -163,9 +160,6 @@ void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
                 ++out;
                 in += 3;
             }
-            dst = static_cast<u16*>(static_cast<void*>(
-                static_cast<u8*>(static_cast<void*>(dst))
-                + dpitch));
             src += GetPitch();
         }
         return;
@@ -177,7 +171,7 @@ void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
     const u32 bm1 = (Bitmap16Bit::blue_mask << 1) & ~Bitmap16Bit::blue_mask;
 
     for (i32 y = 0; y < sh; ++y) {
-        u16* out = dst;
+        TPixel16* out = dst.At(dx, dy + y, dpitch).As16();
         const u8* in = src;
         for (i32 x = 0; x < sw; ++x) {
             u32 red =
@@ -189,9 +183,6 @@ void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
             *out++ = static_cast<u16>(red | green | blue);
             in += 3;
         }
-        dst = static_cast<u16*>(static_cast<void*>(
-            static_cast<u8*>(static_cast<void*>(dst))
-            + dpitch));
         src += GetPitch();
     }
 }

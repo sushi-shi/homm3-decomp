@@ -205,7 +205,7 @@ void Bitmap16Bit::import(i32 w, i32 h, const u16* data, i32 size)
     referenced = false;
 }
 
-void Bitmap16Bit::reference(i32 w, i32 h, i32 pitch, u16* data)
+void Bitmap16Bit::reference(i32 w, i32 h, i32 pitch, TScreenPixels data)
 {
     clear();
     Width = w;
@@ -213,7 +213,7 @@ void Bitmap16Bit::reference(i32 w, i32 h, i32 pitch, u16* data)
     Pitch = pitch;
     ImageSize = w * h * ScreenPixelSize();
     DataSize = ImageSize;
-    map = data;
+    map = data.As16();
     referenced = true;
 }
 
@@ -304,7 +304,7 @@ static void CopyRows(const TPixel* src, i32 spitch, TPixel* dst, i32 dpitch,
 // Clip against the destination. At the left and top edges, skip the
 // corresponding source pixels.
 void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
-                       u16* dst, i32 dx, i32 dy, i32 dw,
+                       TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                        i32 dh, i32 dpitch, bool alpha) const
 {
     if (dx < 0) {
@@ -324,16 +324,11 @@ void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
     if (sw <= 0 || sh <= 0)
         return;
 
-    const u16* src = GetMap(sx, sy);
-    dst = reinterpret_cast<u16*>(
-        reinterpret_cast<u8*>(dst) + dy * dpitch
-        + dx * ScreenPixelSize());
-    if (TrueColorScreen()) {
-        CopyRows(reinterpret_cast<const TPixel32*>(src), Pitch,
-                 reinterpret_cast<TPixel32*>(dst), dpitch, sw, sh, alpha);
-    } else {
-        CopyRows(src, Pitch, dst, dpitch, sw, sh, alpha);
-    }
+    const TScreenPixels first = dst.At(dx, dy, dpitch);
+    if (TrueColorScreen())
+        CopyRows(GetMap32(sx, sy), Pitch, first.As32(), dpitch, sw, sh, alpha);
+    else
+        CopyRows(GetMap(sx, sy), Pitch, first.As16(), dpitch, sw, sh, alpha);
 }
 
 // A negative source origin leaves the leading destination pixels alone.

@@ -55,7 +55,6 @@ public:
     enum { Size = PALETTE_COLOR_COUNT * 2 };  // Two bytes per color.
 
     TPalette16();
-    TPalette16(const u16* data);
     TPalette16(const TPalette24& p24);
     TPalette16(const TRGBA* rgba);
     TPalette16(const tagRGBQUAD* quad);
@@ -82,8 +81,8 @@ public:
     u16 Palette[PALETTE_COLOR_COUNT];
     // The same colours in the 32-bit screen format, 8 bits a channel
     // (truecolor.h), kept by every constructor and operation beside the
-    // 16-bit ones. Made from the 24-bit colours where a constructor has
-    // them, else widened from the 16-bit ones.
+    // 16-bit ones and made from the same 24-bit colours. There is no way to
+    // set only the 16-bit ones: the 32-bit ones would lose their low bits.
     TPixel32 Palette32[PALETTE_COLOR_COUNT];
 
 private:

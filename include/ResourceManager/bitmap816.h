@@ -29,12 +29,11 @@ public:
     void clear();
     void zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
         i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, i32 id) const;
-    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst, i32 dx,
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst, i32 dx,
         i32 dy, i32 dw, i32 dh, i32 dpitch, bool tblit) const;
     void Draw(i32 sx, i32 sy, i32 sw, i32 sh, Bitmap16Bit* dst, i32 dx,
         i32 dy, bool tblit) const;
     void mark_puzzle(bool* visible, i32 dest_x, i32 dest_y);
-    void SetPalette(const u16* pal);
     void SetPalette(const TPalette16& pal);
     void SetPalette(const TPalette24& pal24);
     void ResetPalette();
