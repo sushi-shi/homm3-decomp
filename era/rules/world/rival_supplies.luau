@@ -16,7 +16,7 @@ local danger = State.town("rival_supplies.danger") :: State.Saved<W.Town, C.Save
 -- owner cannot pay.
 local function bill(owner: W.Player, from: W.Creature, into: W.Creature, count: number): {number}?
     local cost: {number} = {}
-    for resource = 0, 6 do
+    for resource = C.resource.wood, C.resource.gold do
         local price = math.max(0, (into:cost(resource) or 0) - (from:cost(resource) or 0)) * count
         if price > (owner:resource(resource) or 0) then return nil end
         cost[resource + 1] = price

@@ -7,13 +7,13 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Ranks = require("./rival_ranks")
 
-local item, skill, spell = C.item, C.skill, C.spell
+local item, skill, spell, P = C.item, C.skill, C.spell, C.place
 local game = W.game
 local packRoom = 64
 -- Head to feet, the places for other items, and the last one of those. The
 -- war machines and the spell book between them stay with their hero.
-local places: {C.Place} = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19}
-local rightRing, leftRing, firstOther = 7, 8, 10
+local places: {C.Place} = {P.head, P.shoulders, P.neck, P.rightHand, P.leftHand, P.torso, P.rightRing, P.leftRing,
+    P.feet, P.misc1, P.misc2, P.misc3, P.misc4, P.misc5}
 
 -- How the day goes on: `rest` means that the night comes next, `refill` that
 -- spell points come back by themselves.
@@ -63,7 +63,7 @@ local function appraise(hero: W.Hero, id: C.Item, scroll: C.Spell, way: Purpose)
     if id >= item.everflowingCrystalCloak and id <= item.endlessPurseOfGold then
         return swap(if rest and not G.enabled("backpack") then price // 5 else 0)
     elseif id >= item.legsOfLegion and id <= item.headOfLegion then
-        return swap(if rest and game.weekday == 7 then price // 15 else 0)
+        return swap(if rest and game.weekday == C.weekday.sunday then price // 15 else 0)
     elseif id >= item.charmOfMana and id <= item.mysticOrbOfMana then
         return swap(if rest and not way.refill and hero.mana < hero.maxMana then price * 3 else 0)
     elseif id >= item.amuletOfTheUndertaker and id <= item.deadMansBoots then
@@ -138,7 +138,7 @@ local function placeFor(hero: W.Hero, id: C.Item, way: Purpose): C.Place?
     local best: C.Place?, lowest = nil, 0
     for _, place in ipairs(places) do
         if not hero:fits(id, place) then continue end
-        if place ~= rightRing and place ~= leftRing and place < firstOther then return place end
+        if place ~= P.rightRing and place ~= P.leftRing and place < P.misc1 then return place end
         local points = appraisePiece(hero, hero:holds(place), way)
         if best == nil or points < lowest then best, lowest = place, points end
     end
@@ -173,7 +173,7 @@ end
 
 -- Neither a spell book, the Grail nor a war machine.
 local function common(id: C.Item): boolean
-    return id == item.spellScroll or id >= 7
+    return id == item.spellScroll or id >= item.centaursAxe
 end
 
 local function isPart(id: C.Item): boolean
@@ -227,7 +227,7 @@ local function assemble(hero: W.Hero)
     end
     if not any then return end
     local parts: {[C.Item]: {C.Item}} = {}
-    for id = 7, 170 do
+    for id = item.centaursAxe, item.last do
         local artifact = game:artifact(id)
         if not artifact or not begun[artifact.part] then continue end
         local list = parts[artifact.part] or {}
@@ -235,7 +235,7 @@ local function assemble(hero: W.Hero)
         parts[artifact.part] = list
         if not carried[id] then begun[artifact.part] = false end
     end
-    for id = 7, 170 do
+    for id = item.centaursAxe, item.last do
         local artifact = game:artifact(id)
         if not artifact or artifact.set < 0 or not begun[artifact.set] then continue end
         for _, part in ipairs(parts[artifact.set] or {}) do
@@ -253,7 +253,7 @@ end
 -- Wear a set that lies in the pack. The first one may undress the hero, for
 -- it can lock places all over the body.
 local function wearSet(hero: W.Hero, id: C.Item, undress: boolean, way: Purpose): boolean
-    if copies(hero, id, -1, false) == 0 then return false end
+    if copies(hero, id, spell.none, false) == 0 then return false end
     if wears(hero, id) then return true end
     if undress then
         local worn: {W.Piece} = {}
@@ -281,11 +281,11 @@ local function wearSets(hero: W.Hero, way: Purpose)
         undress = false
         return true
     end
-    if way.night and game.weekday == 7 then try(item.statueOfLegion) end
+    if way.night and game.weekday == C.weekday.sunday then try(item.statueOfLegion) end
     local elixir = try(item.elixirOfLife)
     local full = hero.maxMana
     if way.night and not way.refill and full > 0 and hero.mana * 100 < full * 85 then try(item.wizardsWell) end
-    if hero.profession // 2 == 4 :: C.Faction and not way.battle then try(item.cloakOfTheUndeadKing) end
+    if hero.profession // 2 == C.faction.necropolis and not way.battle then try(item.cloakOfTheUndeadKing) end
     try(item.angelicAlliance)
     try(item.armageddonsBlade)
     -- The Dragon Father comes earlier only without the Elixir.

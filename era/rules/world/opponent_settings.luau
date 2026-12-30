@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -15,7 +16,7 @@ local function menu()
     local text = T.army_training
     local now = Rates.numbers() or Rates.preset(W.game.difficulty)
     local rows = {text.mapDifficulty(), text.noDrills(), text.normal()}
-    for i = 1, 4 do
+    for i = C.difficulty.normal, C.difficulty.impossible do
         local rate = Rates.preset(i)
         table.insert(rows, text.preset({base = rate.base, field = rate.army, garrison = rate.garrison}))
     end
@@ -41,11 +42,11 @@ local function open(e: E.Clicked, r: E.ClickedResult)
     if not e.player then return end
     r.handled = true
     local text = T.opponent_settings
-    local choice: Setting = if G.enabled("rival_difficulty") then 1 else 2
-    if choice == 1 and G.enabled("army_training") then
-        choice = ui:radio(text.title(), {text.aid(), text.training(), text.keep()}, 1 :: Setting) or 3
+    local choice: Setting = if G.enabled("rival_difficulty") then setting.aid else setting.training
+    if choice == setting.aid and G.enabled("army_training") then
+        choice = ui:radio(text.title(), {text.aid(), text.training(), text.keep()}, setting.aid) or setting.keep
     end
-    if choice == 1 then aid.settings() elseif choice == 2 then menu() end
+    if choice == setting.aid then aid.settings() elseif choice == setting.training then menu() end
 end
 
 return table.freeze({start = start, open = open})

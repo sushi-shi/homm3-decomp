@@ -20,7 +20,7 @@ local demonLine = {[unit.singleHornedDemon] = true, [unit.dualHornedDemon] = tru
 -- What a Pit Lord may turn into Demons: neither the best troops, nor those
 -- of the hero's specialty.
 local function victim(creature: W.Creature, special: C.Creature): boolean
-    local limit = if creature.faction == 3 then 2 else 5
+    local limit = if creature.faction == C.faction.inferno then 2 else 5
     local upgrade = game:creature(special)
     local better = if upgrade then upgrade.upgrade else nil
     return creature.living and creature.tier >= 1 and creature.tier <= limit and creature.id ~= special
@@ -33,7 +33,8 @@ local function sacrifice(hero: W.Hero, army: W.Army)
     local product = game:creature(unit.singleHornedDemon)
     if not product then return end
     local kind = hero.specialty
-    local special = if kind == C.specialty.creature or kind == C.specialty.creatureUniversal then hero.specialtySubject else -1
+    local special = if kind == C.specialty.creature or kind == C.specialty.creatureUniversal then hero.specialtySubject
+        else unit.none
     local troops, room, budget = army.troops, #army.troops < 7, 0
     local demons: W.Troop? = nil
     for _, troop in ipairs(troops) do
@@ -73,8 +74,8 @@ end
 local function recover(e: E.HeroFought, hero: W.Hero, army: W.Army)
     local field = G.enabled("rival_recovery")
     local plan = Aid.current()
-    local rank: Aid.Rank = if e.side == 0 and plan and plan.recovery then plan.level else 0
-    if e.side == 0 and not e.opponent and G.enabled("rival_handicaps") then hero.mana = e.mana end
+    local rank: Aid.Rank = if e.side == C.side.attacker and plan and plan.recovery then plan.level else 0
+    if e.side == C.side.attacker and not e.opponent and G.enabled("rival_handicaps") then hero.mana = e.mana end
     local now: {[number]: W.Troop} = {}
     for _, troop in ipairs(army.troops) do now[troop.slot] = troop end
     for slot = 1, 7 do

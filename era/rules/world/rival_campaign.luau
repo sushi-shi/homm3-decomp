@@ -35,7 +35,7 @@ end
 
 -- Every Monday the computer learns what lies around these towns.
 local function scout(e: E.TurnStarted, _: E.TurnStartedResult)
-    if not e.first or W.game.weekday ~= 1 or not G.enabled("town_intelligence") then return end
+    if not e.first or W.game.weekday ~= C.weekday.monday or not G.enabled("town_intelligence") then return end
     for _, town in ipairs(W.game.towns) do
         local owner, gate = town.owner, town.square
         if owner and not owner.human or not gate then continue end

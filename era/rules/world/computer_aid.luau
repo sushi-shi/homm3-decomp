@@ -39,7 +39,7 @@ local function reinforce(hero: W.Hero, plan: Aid.Plan, daily: boolean)
         if game.day == 1 and plan.opening and unit.tier <= 2 and count < 100 then
             extra = allowances[plan.level + 1].opening
         end
-        if daily and (plan.level == 5 or game.day % 2 == 0) then
+        if daily and (plan.level == Aid.rank.insane or game.day % 2 == 0) then
             extra += G.measure("growth", 0, {rank = plan.level, level = unit.tier, high = math.max(0, maxStock - count - extra)})
         end
         if extra > 0 then troop.count = math.min(maxStock, count + extra) end
@@ -84,7 +84,8 @@ end
 
 -- Once a day, for all computer players together.
 local function deliver(plan: Aid.Plan)
-    if plan.level > 0 and plan.level < 5 and plan.rise == game.day and plan.rise >= plan.first then plan.level += 1 end
+    if plan.level > 0 and plan.level < Aid.rank.insane and plan.rise == game.day
+        and plan.rise >= plan.first then plan.level += 1 end
     Aid.choose(plan)
     local daily, opening = plan.level > 0 and game.day >= plan.first, game.day == 1 and plan.level > 0 and plan.opening
     if daily or opening then
@@ -134,7 +135,7 @@ local function extraLevels(e: E.LevelGained, _: E.LevelGainedResult)
     if e.setup or not hero.owner or hero.owner.human or not hero.owner.alive or rank == 0 then return end
     for _ = 1, rank // 2 + (if rank % 2 == 1 then G.roll(0, 1) else 0) do
         local stats: {C.Primary} = {}
-        for i = 0, 3 do
+        for i = C.primary.attack, C.primary.knowledge do
             if hero:primaryRoom(i) > 0 then table.insert(stats, i) end
         end
         if #stats == 0 then return end
@@ -158,12 +159,12 @@ end
 
 local function officers(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle, plan = e.battle, Aid.current()
-    if not plan or plan.level == 0 or not battle:hero(1) then return end
-    for side = 1, 0, -1 do
+    if not plan or plan.level == 0 or not battle:hero(C.side.defender) then return end
+    for side = C.side.defender, C.side.attacker, -1 do
         -- A leader without a player counts for the player taking the turn.
         local player = battle:player(side) or game.current
         if not player or player.human then continue end
-        local first = if side == 0 then C.creature.paladinA else C.creature.paladinD
+        local first = if side == C.side.attacker then C.creature.paladinA else C.creature.paladinD
         for _, stack in ipairs(battle:stacks(side)) do
             if stack.alive and stack.creature >= first and stack.creature < first + 9 then
                 strengthen(stack, plan)
@@ -180,7 +181,7 @@ local function choose(before: Aid.Plan, opening: boolean): Aid.Plan?
     for i, row in ipairs(allowances) do names[i] = row.name end
     local row: Offer? = ui:radio(text.chooseLevel(), names, before.level + 1)
     if not row then return nil end
-    if row == 1 then return Aid.none() end
+    if row == offer.none then return Aid.none() end
     local rows = {text.recovery(), text.lessons(), text.doors()}
     if opening then table.insert(rows, text.opening()) end
     local marked: {Mark} = {}
@@ -191,9 +192,9 @@ local function choose(before: Aid.Plan, opening: boolean): Aid.Plan?
     local function on(i: Mark): boolean return table.find(options, i) ~= nil end
     local plan: Aid.Plan = {
         level = row - 1, first = 0, rise = 0,
-        recovery = on(1), lessons = on(2), doors = on(3), opening = on(4),
+        recovery = on(mark.recovery), lessons = on(mark.lessons), doors = on(mark.doors), opening = on(mark.opening),
     }
-    local rise: Aid.Day = if not opening and before.rise <= game.day then 0 else before.rise
+    local rise: Aid.Day = if not opening and before.rise <= game.day then Aid.day.never else before.rise
     local days = ui:numbers(text.days(), text.columns(), {before.first, rise}, 999)
     if days then plan.first, plan.rise = days[1], days[2] end
     if plan.first < 1 or plan.rise > 0 and (plan.rise < plan.first or not opening and plan.rise <= game.day) then
@@ -206,7 +207,7 @@ end
 local function summary(plan: Aid.Plan): string
     local text, name = T.rival_difficulty, allowances[plan.level + 1].name
     if plan.level == 0 then return text.aid({level = name}) end
-    if plan.rise > game.day and plan.level < 5 then
+    if plan.rise > game.day and plan.level < Aid.rank.insane then
         return text.increasingAid({first = plan.first, level = name, rise = plan.rise})
     end
     return text.dailyAid({first = plan.first, level = name})
@@ -214,7 +215,8 @@ end
 
 local function start(_: E.SetupReady, _r: E.SetupReadyResult)
     local plan: Aid.Plan = {
-        level = 1 + math.clamp(game.difficulty, 0 :: C.Difficulty, 4 :: C.Difficulty), first = 1, rise = 0,
+        level = 1 + math.clamp(game.difficulty, C.difficulty.easy, C.difficulty.impossible),
+        first = 1, rise = Aid.day.never,
         recovery = true, opening = true, lessons = true, doors = false,
     }
     plan = choose(plan, true) or plan
