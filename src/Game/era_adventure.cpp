@@ -309,13 +309,8 @@ void spoils(hero* const* sides,const int units[2][7],const int counts[2][7],int 
         payHits();
     if (!fieldRewards(FieldSpoils,sides,winner,human))
         return;
-    if (keptOwner(sides[0],0))
-        officerWear(sides[0]);
     if (!fieldRewards(FieldTrophies,sides,winner,human))
         return;
-    if (!fieldRewards(FieldSupplies,sides,winner,human))
-        return;
-    if (human)
-        officerSecrets(sides);
+    fieldRewards(FieldSupplies,sides,winner,human);
 }
 }

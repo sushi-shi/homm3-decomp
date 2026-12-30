@@ -216,7 +216,6 @@ void actionScripts(combatManager& b)
     // and Ballista (31531) draw even when neither is on the field.
     beginAction(b,actor,order,hex);
     if (fight) {
-        officerAuras(b,false);
         masterOrder(b,actor,order,hex,b.giNextActionExtra);
     }
     if (order!=COMBAT_ACTION_CAST_SPELL)
@@ -243,7 +242,6 @@ void actionScripts(combatManager& b)
 void actionEnds(combatManager& b)
 {
     ActionRecord& action = BattleStorage::turns().action;
-    officerTaught();
     if (action.active)
         ordered(b, action.actor.generation, action.order, action.hex, action.target.generation);
     if (action.active)
@@ -266,7 +264,6 @@ void afterAction(combatManager& b)
     action.active = false;
     henchAction(b);
     closeAction(b);
-    officerAuras(b,false);
     castEnd(b);
     action.morale = false;
     woundsSeen();

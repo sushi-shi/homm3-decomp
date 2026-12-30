@@ -437,7 +437,6 @@ void keepState(bool restore)
 void clearState()
 {
     resetMemory();
-    resetSecretClasses();
     g_state.clear();
     Store::clear();
 }
@@ -445,13 +444,12 @@ void clearState()
 void clearMapState()
 {
     resetMemory();
-    resetSecretClasses();
     Store::clearMap();
     // A campaign can change maps in memory or save after the victory screen.
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         const unsigned field = it->first >> 24;
-        if (field == CarriedMachine || field == OfficerUnlock || field == CarriedEmissary)
+        if (field == CarriedMachine || field == CarriedEmissary)
             ++it;
         else
             g_state.erase(it++);
@@ -635,7 +633,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     clearWeek();
     endSale();
     Rules::resetRosterValues();
-    resetSecretClasses();
     resetMemory();
     g_state.swap(next);
     s_slots.swap(names);

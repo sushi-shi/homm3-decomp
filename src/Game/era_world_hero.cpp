@@ -342,8 +342,7 @@ int heroShow(hero& self, Call& c)
 int heroOpen(hero& self, Call& c)
 {
     static const struct { const char* name; int view; } pages[] = {
-        { "review", 1 }, { "study", 3 }, { "title", 4 }, { "luck", 5 }, { "mana", 6 }, { "specialty", 7 },
-        { "bonuses", 8 }
+        { "review", 1 }, { "study", 3 }, { "title", 4 }, { "luck", 5 }, { "mana", 6 }, { "specialty", 7 }
     };
     if (!watching())
         return refuse(c, "nobody is watching");
@@ -689,6 +688,7 @@ int heroGiveScroll(hero& self, Call& c)
     return self.GiveArtifact(type_artifact(SpellID(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
 }
 
+int heroNecromancy(hero& self, Call& c) { return number(c, int(self.GetNecromancyFactor(false) * 100.0f)); }
 int heroFreeSkills(hero& self, Call& c) { return number(c, max(0, maxSkills() - learnedSkills(&self))); }
 int heroLevelStep(hero& self, Call& c) { return number(c, self.GetExperienceIncrement()); }
 int heroExperienceWorth(hero& self, Call& c) { return number(c, inTenThousands(self.turnExperienceToRVRatio)); }

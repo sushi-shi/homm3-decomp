@@ -419,8 +419,6 @@ bool AdventureVisit::enter()
         if (!snapshot(e.visit,*h,*cell,p,m_human,m_origin) || !readMemory(listener,m_actor,e.memory) ||
             !readMemory(listener,MemoryActor::forPlayer(m_player),e.player))
             continue;
-        if (provides(listener,"careers"))
-            e.unlock = secretClasses();
         e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
         e.water = cell->GroundSet == eTerrainWater;
         copyText(e.name,sizeof(e.name),h->name);

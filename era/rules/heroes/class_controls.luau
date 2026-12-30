@@ -4,10 +4,12 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local A = require("./class_traits")
+local Classes = require("./officer_classes")
 local D = require("./class_adventure")
 local M = require("./class_machines")
 local W = require("./class_workshop")
 local Magic = require("./class_magic")
+local Bonuses = require("./class_bonuses")
 local Calendar = require("./class_calendar")
 local Windows = require("./class_windows")
 local Mornings = require("./class_mornings")
@@ -146,9 +148,7 @@ local function details(e: E.HeroSheet, r: E.DetailNote)
 end
 
 local function personSheet(e: E.HeroSheet, r: E.HeroSheetResult)
-    if e.view == "officer" then
-        A.officerBook(e.study, r.book)
-    elseif e.view == "details" then
+    if e.view == "details" then
         details(e, r.detail)
     else
         A.career.sheet(e, r)
@@ -160,8 +160,6 @@ local function personControl(e: E.HeroCommand, r: E.HeroCommandResult)
         A.necromancy(e, r)
     elseif e.control == "artifact" then
         M.inspect(e, r)
-    elseif e.control == "officer" then
-        A.officerStudy(e, r)
     else
         A.career.command(e, r)
         if e.interactive and r.action == "advance" and r.career.promoted then
@@ -176,7 +174,8 @@ local function levelUp(e: E.HeroLevel, r: E.HeroLevelResult)
         A.prepareCareer(e, r)
     elseif e.phase == "lessons" and e.owned and not (e.setup and e.human) then
         r.action = "train"
-        A.officerLesson(e, r.officer)
+        local hero = World.game:hero(e.hero)
+        if hero and not e.human then Classes.lesson(hero, e.level) end
         W.workshopLesson(e, r.lesson)
     else
         A.career.level(e, r)
@@ -222,12 +221,14 @@ local function weekNote(_: E.Clicked, _r: E.ClickedResult)
     if week then World.ui:message(week.text(), {week.icon, week.item}) end
 end
 
--- "points", "class" and "sets" are windows of these rules, the others of the engine.
+-- "points", "class", "sets" and "bonuses" are windows of these rules, the others of the engine.
 local function show(hero: World.Hero, page: string, popup: boolean): boolean
     if page == "points" then
         Windows.points(hero)
     elseif page == "sets" then
         Windows.sets()
+    elseif page == "bonuses" then
+        return Bonuses.open(hero)
     elseif page == "class" then
         if not hero:open("review", false) then return false end
         Windows.class(hero)

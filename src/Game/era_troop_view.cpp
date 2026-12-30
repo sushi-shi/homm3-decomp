@@ -16,6 +16,8 @@
 #include "era_battle_hooks.h"
 #include "era_changes.h"
 #include "era_creatures.h"
+#include "era_hooks.h"
+#include "era_input.h"
 #include "era_settings.h"
 #include "era_troop_view.h"
 #include "era_world_impl.h"
@@ -90,6 +92,21 @@ bool inspecting(const CreatureSubject& subject, bool popup)
     const bool answered = emit(e, r);
     World::settle();
     return answered && r.handled;
+}
+
+const char* abilities(const army& stack, const char* usual)
+{
+    static char text[1400];
+    if (!battleOpen() || !combatManager::ValidHex(stack.gridIndex))
+        return usual;
+    memset(text, 0, sizeof(text));
+    if (usual)
+        strncpy(text, usual, sizeof(text) - 1);
+    ScreenPlace at(BattleScreen, TargetField, stack.gridIndex);
+    at.id = stack.armyType;
+    at.amount = stack.numTroops;
+    at.who = unsigned(stack.group) < 2 ? gpCombatManager->Heroes[stack.group] : NULL;
+    return describing(at, true, text, sizeof(text)) ? text : usual;
 }
 
 // Exp2String (crexpo.cpp:53) ends even an empty line with LF. ShowNumberMid

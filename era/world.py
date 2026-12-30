@@ -576,6 +576,7 @@ command("Hero", "setPrimary", [("stat", INT), ("value", INT)], "Set a primary sk
 command("Hero", "improve", [("stat", INT), ("amount", INT)],
         "Raise a primary skill for good, or lower it with a negative amount. Refused beyond the limits of the game.")
 query("Hero", "skill", [("id", INT)], INT, "Learned rank of a secondary skill, 0 for none to 3 expert.")
+get("Hero", "necromancy", INT, "Percent of the fallen that rise for the hero, with all bonuses.")
 get("Hero", "freeSkills", INT, "How many more secondary skills the hero can learn.")
 query("Hero", "rank", [("id", INT)], INT,
       "Effective rank of a secondary skill. Rules can raise an expert to 4 and 5.")
@@ -621,8 +622,8 @@ query("Hero", "distance", [("square", Ref("Square"))], INT,
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
 command("Hero", "open", [("page", TEXT), ("popup", BOOL)],
         "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, or a page of "
-        "the class system: `review` to choose a career that is open, `title`, `study`, `luck`, `mana`, `specialty` and "
-        "`bonuses`. A popup stays while the right button is down. Refused if the page has nothing to show.")
+        "the class system: `review` to choose a career that is open, `title`, `study`, `luck`, `mana` and "
+        "`specialty`. A popup stays while the right button is down. Refused if the page has nothing to show.")
 command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
 command("Hero", "dismiss", [], "Send the hero away for good. Refused for a prisoner or a free hero, and for the one selected.")
 command("Hero", "patrol", [("radius", INT)],
@@ -955,6 +956,7 @@ get("Battle", "round", INT, "From 1. Nothing has begun at 0, during setup and ta
 get("Battle", "attempt", INT, "1, and one more each time the battle is fought again.")
 get("Battle", "placement", BOOL, "The tactics phase is on.")
 get("Battle", "quick", BOOL, "Fought without pictures.")
+get("Battle", "automatic", BOOL, "The computer plays for a person who watches.")
 get("Battle", "terrain", INT, "The ground of the field, see the catalog.")
 get("Battle", "ground", INT, "The magical ground, see the catalog. -1 for ordinary ground.")
 get("Battle", "ships", BOOL, "Fought on the decks of two ships.")
@@ -1086,6 +1088,7 @@ command("Stack", "mark", [("trait", INT), ("on", BOOL)], "Give it a trait or tak
 var("Stack", "spell", INT, "The spell that a rule lets it cast by order, -1 for none.")
 var("Stack", "spellRank", INT, "The rank of that spell, 0 to 3 expert.")
 var("Stack", "spellPower", INT, "The spell power of that spell.")
+var("Stack", "spellEffect", INT, "What that spell does in place of the number in the game's table, 0 for the table.")
 command("Stack", "badge", [("sprite", TEXT), ("frame", INT), ("words", List(TEXT))],
         "Show a small picture above its `powers` in the creature window: a frame of a .def file with a hint and an "
         "explanation. A third text is the letter that stands for it in brackets in `powers`, and goes when the picture shows.")

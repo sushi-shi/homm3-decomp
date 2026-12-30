@@ -8,7 +8,6 @@
 #include "era_repairs.h"
 #include "era_rematch.h"
 #include "era_before_battle.h"
-#include "era_bonus_table.h"
 #include "era_enhancement.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
@@ -715,13 +714,6 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                     || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
                 if (msg.codeY == TCombatWindow::COMBAT_FIELD_ID
                         || msg.codeY == TCombatWindow::COMBAT_CHAT_TEXT_ID) {
-                    // A right press replaces the widget's qualifiers. ERA
-                    // checks the held Ctrl key for both buttons (37078).
-                    if ((msg.qualifier | gpInputManager->GetCurrQuals()) & MESSAGE_MODIFIER_CONTROL_KEYS) {
-                        if (gbThisNetHasControl && Era::officerSpells(*this, lastCellIndex))
-                            break;
-                        Era::bonusTable(*this, lastCellIndex);
-                    }
                     RightClick(lastCellIndex);
                 }
                 else if (msg.codeY != TCombatWindow::COMBAT_CAST_SPELL_ID || !Era::castSummary(*this))
@@ -745,11 +737,6 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                 mainWindow->m_creatureSubWindows[TCombatWindow::COMPACT_LEFT]->UnShow();
                 mainWindow->m_creatureSubWindows[TCombatWindow::COMPACT_RIGHT]->UnShow();
                 DrawFrame();
-                if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
-                    if (Era::officerSpells(*this, lastCellIndex))
-                        break;
-                    Era::bonusTable(*this, lastCellIndex);
-                }
                 if (!InPlacementPhase && ValidHex(lastCellIndex) &&
                     Era::clickProposal(*this, lastCellIndex)) {
                     // The order is given.

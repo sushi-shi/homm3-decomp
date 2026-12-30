@@ -647,7 +647,6 @@ void trainingRound(combatManager& b,bool afterTactics)
             openingArtillery(b,side);
     recallMagic(b,afterTactics);
     stage(b,momentFirst);
-    officerAuras(b,true);
     masterRound(b);
     stage(b,momentLast);
 }
@@ -695,7 +694,9 @@ int tentBudget(const hero* who)
 void spendTent(const hero* who,int left)
 {
     Military* m=find(who);
-    if (m)
+    if (m) {
         m->capacity=left;
+        setCareerValue(who->id,TentCapacity,left);
+    }
 }
 }

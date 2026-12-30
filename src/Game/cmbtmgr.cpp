@@ -1827,7 +1827,6 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
     currControl = stack->get_controlling_side();
     if (InPlacementPhase) {
         Era::openingRays(*this);
-        Era::officerTurn(*this);
     } else {
         Era::regainTurn(*stack);
         // A new shape keeps the actor's slot but loses its spells.
@@ -1837,9 +1836,6 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
             currControl = stack->get_controlling_side();
         Era::openingRays(*this);
         Era::battleAction(*this, Era::SelectedStack, stack);
-        // Auto Combat can start between two turns of the same creature.
-        // A morale turn skips the once-per-round work in army::new_turn.
-        Era::officerTurn(*this);
         Era::castTurn(*this);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];

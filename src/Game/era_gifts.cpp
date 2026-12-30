@@ -13,11 +13,13 @@
 #include "era.h"
 #include "era_battle_hooks.h"
 #include "era_gifts.h"
-#include "era_officers.h"
+#include "era_mastery.h"
 
 #include <map>
 #include <string>
 #include <vector>
+
+extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 
 namespace Era {
 namespace {
@@ -29,7 +31,7 @@ struct StackGifts {
     StackGifts() : caster(false)
     {
         cast.spell = -1;
-        cast.rank = cast.power = 0;
+        cast.rank = cast.power = cast.effect = 0;
     }
 };
 
@@ -103,9 +105,18 @@ void castGiven(army& stack, int hex)
     const int side = stack.get_controlling_side();
     const bool summons = cast.spell >= eSpellSummonFireElemental;
     const TCreatureType before = battle.SummonedElemental[side];
-    if (!officerCast(stack, hex, cast.spell, cast.power))
+    // 11842 the spell table changes for as long as the stack casts.
+    TSpellTraits& table = g_spellTraitsImp[cast.spell];
+    const TSpellTraits saved = table;
+    if (cast.effect) {
+        for (int rank = 1; rank < 4; ++rank)
+            table.m_mastery_bonus[rank] = cast.effect;
+        table.m_power_factor = 0;
+    }
+    if (!marked(&stack, TraitUnique) || !officerCall(stack, cast.spell))
         battle.CastSpell(SpellID(cast.spell), summons ? 0 : hex, combatManager::eCasterCreature, -1,
                          TSkillMastery(cast.rank), cast.power);
+    table = saved;
     // Only a hero's own elementals keep other kinds from the field.
     if (summons)
         battle.SummonedElemental[side] = before;

@@ -3,9 +3,12 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local A = require("./class_traits")
 local B = require("./class_blueprints")
 local cell = require("./class_cells")
+local Commanders = require("./commanders")
+local Officers = require("./career_officers")
 local World = require("../api/world")
 local Careers = require("./careers")
 local Facts = require("./class_facts")
@@ -79,7 +82,10 @@ local function healing(h: E.Adventurer, plan: E.Engineering, officer: E.Officer?
     return A.percent(hp, output(h, plan).efficiency)
 end
 
-local function machineCard(gear: E.GearDetails, index: number, battle: E.StackDescription?): string
+-- What the First Aid Tent can still do in a battle, and who helps it.
+type Tent = {officer: E.Officer?, capacity: number}
+type Gear = {read leader: E.Adventurer, read plan: E.Engineering, read mana: number, read maximum: number, read healed: number}
+local function machineCard(gear: Gear, index: number, tent: Tent?): string
     local report = T.advanced_classes.workshop
     local stats = output(gear.leader, gear.plan)
     local text: string
@@ -90,10 +96,10 @@ local function machineCard(gear: E.GearDetails, index: number, battle: E.StackDe
             efficiency = stats.efficiency,
             mana = refill(gear.leader, gear.plan, gear.mana, gear.maximum),
         })
-    elseif index == 2 and battle then
-        local high = healing(gear.leader, gear.plan, if battle.commanded then battle.officer else nil)
+    elseif index == 2 and tent then
+        local high = healing(gear.leader, gear.plan, tent.officer)
         text = report.tentInBattle({
-            efficiency = stats.efficiency, low = high // 2, high = high, remaining = battle.capacity,
+            efficiency = stats.efficiency, low = high // 2, high = high, remaining = tent.capacity,
         })
     elseif index == 2 then
         text = report.tentReport({efficiency = stats.efficiency, healed = gear.healed})
@@ -121,25 +127,21 @@ end
 
 local machinePages = {3, 0, 2, 1}
 
-local function describeStack(e: E.StackDescription, r: E.StackDescriptionResult)
-    if e.commander then
-        local o = e.officer
-        if o.path < 0 or o.path > 29 then return end
-        local officers = T.advanced_classes.officers
-        local heading = if o.master then officers.masterReport else officers.classReport
-        local text = heading({path = A.officerNames[o.path], credits = o.kills, maximum = o.maximum})
-            .. "\n" .. A.abilities[o.path]
-        if o.inherited > 0 and o.inherited < 29 then text ..= "\n" .. A.abilities[o.inherited] end
-        for i = 0, 8 do
-            if A.passive(o, i) then text ..= "\n" .. A.passives[i] end
-        end
-        if e.spell ~= "" then text ..= "\n" .. e.spell end
-        local chance = if e.chance == 0 then 100 else e.chance
-        text ..= "   Chance " .. tostring(chance) .. "%"
-        if e.distance ~= 0 then text ..= "   Distance " .. tostring(e.distance) end
-        r.text = text
-    elseif e.gear.present and machine(e.stack.unit) then
-        r.text = machineCard(e.gear, machinePages[e.stack.unit - C.creature.catapult + 1], e)
+-- The creature window tells of an officer or of a machine of the class rules.
+local function describeStack(e: E.Describing, r: E.DescribingResult)
+    local battle = W.game.battle
+    local stack = if battle then battle:at(e.slot) else nil
+    local hero = if stack then stack.owner else nil
+    if not stack or not hero then return end
+    local officer = Facts.officer(hero)
+    if Commanders.leads(stack) then
+        if officer then r.text = Officers.describe(officer, stack.side) end
+    elseif machine(stack.creature) then
+        r.text = machineCard({
+            leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana, healed = 0,
+        }, machinePages[stack.creature - C.creature.catapult + 1], {
+            officer = officer, capacity = Careers.one("tentCapacity"):get(hero),
+        })
     end
 end
 

@@ -7,12 +7,6 @@ class hero;
 class army;
 class combatManager;
 namespace Era {
-struct StackDescription;
-struct StackDescriptionResult;
-struct BonusTable;
-struct BonusTableResult;
-bool battleWords(int side, StackDescription& view, StackDescriptionResult& text);
-bool battleWords(int side, BonusTable& view, BonusTableResult& text);
 struct HitSide;
 // Physical effects can last for a hit, a whole strike or the order.
 void beginHits();
@@ -44,14 +38,6 @@ bool quoteArea(const army& source, const army& target, int spell, StrikeQuote& o
 void castArea(army& source, army& target, const StrikeArea& spell);
 void followStrike(army& source, army& target, bool shot);
 // Bind a one-hit bonus only if the intended stack receives this cast.
-class OfficerInfluence {
-    const OfficerInfluence* m_previous;
-    int m_target, m_spell;
-public:
-    OfficerInfluence(const army* target,int spell);
-    ~OfficerInfluence();
-    static void change(const army& stack,int spell,bool applied);
-};
 struct DamageContext;
 struct BattleDamageResult;
 struct PhysicalEffects;
@@ -84,6 +70,5 @@ const army* victimOf();
 // The ordered half of a wide target. An unscripted follow-up uses its front.
 int impactHex(const army* target);
 // What the class of a commander has collected in this battle.
-void officerScore(int side,StackDescription& note);
 }
 #endif

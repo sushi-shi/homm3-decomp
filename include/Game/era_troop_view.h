@@ -38,6 +38,9 @@ bool creatureShown(const CreatureSubject& subject, std::vector<ViewPicture>& pic
 // as long as the right button is down.
 bool inspecting(const CreatureSubject& subject, bool popup);
 
+// What the window of a stack in battle tells about its abilities, NULL for nothing.
+const char* abilities(const army& stack, const char* usual);
+
 // The number of a troop with the marks of the rules in a line above it. `text` holds the
 // number and takes the marks too.
 void showCount(heroWindow& window, int label, const armyGroup& group, int slot, char* text);

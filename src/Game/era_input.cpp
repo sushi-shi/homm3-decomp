@@ -391,11 +391,13 @@ int roleOf(Press& e, const message& msg)
     case BattleScreen:
         if (id == TCombatWindow::COMBAT_SURRENDER_ID)
             return TargetSurrender;
-        if (gpCombatManager && e.device == InputRight && (id == 0 || id == 1)) {
+        if (gpCombatManager && (id == TCombatWindow::COMBAT_FIELD_ID || id == TCombatWindow::COMBAT_CHAT_TEXT_ID)) {
             combatManager& battle = *gpCombatManager;
             const int side = battle.lastCellIndex - combatManager::LEFT_GENERAL_GRIDINDEX;
             if (unsigned(side) < 2 && battle.Heroes[side])
                 return place(e, TargetGeneral, side);
+            if (combatManager::ValidHex(battle.lastCellIndex))
+                return place(e, TargetField, battle.lastCellIndex);
         }
         break;
     }

@@ -160,6 +160,7 @@ int battleRound(combatManager&, Call& c) { return number(c, max(0, roundNow() + 
 int battleAttempt(combatManager&, Call& c) { return number(c, Era::battleAttempt()); }
 int battlePlacement(combatManager& self, Call& c) { return number(c, self.InPlacementPhase); }
 int battleQuick(combatManager& self, Call& c) { return number(c, self.IsQuickCombat()); }
+int battleAutomatic(combatManager& self, Call& c) { return number(c, self.autoCombatOn != 0); }
 int battleTerrain(combatManager& self, Call& c) { return number(c, self.combatTerrain); }
 int battleGround(combatManager& self, Call& c) { return number(c, self.m_magicTerrain); }
 int battleFort(combatManager& self, Call& c) { return number(c, self.fortificationLevel); }
@@ -907,7 +908,7 @@ int stackMark(army& self, Call& c)
 
 static GivenSpell spellOf(const army& self)
 {
-    GivenSpell cast = {-1, 0, 0};
+    GivenSpell cast = {-1, 0, 0, 0};
     castsGiven(self, cast);
     return cast;
 }
@@ -942,6 +943,18 @@ int stackSpellPowerSet(army& self, Call& c)
     if (cast.spell < 0 || c.args[0] < 0)
         return fault(c, "a power from 0 upward belongs to a spell, which comes first");
     cast.power = c.args[0];
+    giveSpell(self, cast);
+    return Done;
+}
+
+int stackSpellEffect(army& self, Call& c) { return number(c, spellOf(self).effect); }
+
+int stackSpellEffectSet(army& self, Call& c)
+{
+    GivenSpell cast = spellOf(self);
+    if (cast.spell < 0 || c.args[0] < 0)
+        return fault(c, "an effect from 0 upward belongs to a spell, which comes first");
+    cast.effect = c.args[0];
     giveSpell(self, cast);
     return Done;
 }

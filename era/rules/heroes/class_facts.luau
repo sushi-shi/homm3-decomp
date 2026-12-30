@@ -47,4 +47,25 @@ local function officer(hero: W.Hero): E.Officer?
     return if c then Officers.profile(hero, c) else nil
 end
 
-return table.freeze({leader = leader, plan = plan, officer = officer})
+-- Whether a Commander of the hero lives.
+local function standing(hero: W.Hero): boolean
+    return Commanders.alive(hero) ~= nil
+end
+
+-- What the damage of a hero's spells depends on beside the class. A battle
+-- can have foretold a spell.
+local function power(hero: W.Hero, foresight: E.Foresight?): E.SpellPower
+    return {
+        mana = hero.mana, maximum = hero.maxMana, arrows = math.clamp(Careers.arrowWins:get(hero), 0, 1000),
+        rings = math.clamp(Careers.ringWins:get(hero), 0, 1000), foresight = foresight or {spell = 0, power = 0},
+    }
+end
+
+-- For formulas that want an officer where a hero has none.
+local nobody: E.Officer = {
+    path = 0, kills = 0, maximum = 0, master = false, level = 0, magic = 0, faction = 0,
+    traits = {[0] = 0, 0, 0, 0, 0, 0, 0, 0}, constant = 0, dwarf = 0, golem = 0, inherited = 0, second = 0,
+    total = 0, spell = -1, hero = 0, experienceLevel = 0, reserve = false,
+}
+
+return table.freeze({leader = leader, plan = plan, officer = officer, standing = standing, power = power, nobody = nobody})

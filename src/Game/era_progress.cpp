@@ -22,7 +22,6 @@
 #include "era_engineering.h"
 #include "era_training.h"
 #include "era_spies.h"
-#include "era_officers.h"
 #include "cmbtmgr.h"
 #include "era_level_window.h"
 #include "era_dialog.h"
@@ -307,7 +306,7 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     const bool grants = r.action == HeroLevelActionGrant;
     const bool award = e.phase == HeroLevelPhaseAward;
     const bool preparing = e.phase == HeroLevelPhasePrepare;
-    if (!checkOfficer(e,r) || !checkLesson(e,r) || !validStudy(e,r))
+    if (!checkLesson(e,r) || !validStudy(e,r))
         return false;
     const int limit = preparing ? 2 : e.phase == HeroLevelPhaseLessons && e.rival.active ? 3 : 1;
     int total = 0;
@@ -364,10 +363,9 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     case HeroLevelActionGifts:
         return grantLevelGifts(who, plan, e, r);
     case HeroLevelActionTrain:
-        if (e.phase != HeroLevelPhaseLessons || (!e.career && !r.officer.train) || !e.owned ||
+        if (e.phase != HeroLevelPhaseLessons || !e.career || !e.owned ||
             (e.setup && e.human) || e.leader.hero != e.hero)
             return false;
-        applyOfficer(who, e, r);
         applyLessons(who, e, r);
         return true;
     case HeroLevelActionTravel:
@@ -433,11 +431,8 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
         if (refresh) {
             memset(&e, 0, sizeof(e));
             describeLevel(*who, plan, phase, e);
-            if (phase == HeroLevelPhaseLessons && e.owned) {
-                if (e.career)
-                    describeLessons(who, e);
-                describeOfficer(who, e);
-            }
+            if (phase == HeroLevelPhaseLessons && e.owned && e.career)
+                describeLessons(who, e);
             if (choosing)
                 e.land = landMap();
             refresh = false;

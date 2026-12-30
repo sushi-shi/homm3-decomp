@@ -131,7 +131,6 @@ set(era_sources
   era_spell_market.cpp
   era_forest.cpp
   era_town_marks.cpp
-  era_bonus_table.cpp
   era_site_battle.cpp
   era_henchmen.cpp
   era_beasts.cpp

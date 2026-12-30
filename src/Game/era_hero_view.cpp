@@ -94,17 +94,6 @@ bool validSheet(const HeroSheet& e, const HeroSheetResult& r, int learned)
             if (r.career.permitted[i] && (e.ranks[i] < 3 || e.ranks[i] >= 5))
                 return false;
     }
-    if (r.book.available) {
-        if (e.view != SheetOfficer || r.layout || r.total)
-            return false;
-        bool inBook[kNumSpells] = {false};
-        for (int j = 0; j < 14; ++j) {
-            const int spell = r.book.spells[j];
-            if (inBook[spell])
-                return false;
-            inBook[spell] = true;
-        }
-    }
     if (e.view == SheetDetails) {
         if (r.layout || r.total)
             return false;
@@ -165,14 +154,13 @@ bool projectHeroSheet(const HeroSheet& e, HeroSheetResult& result, int learned)
     do {
         HeroSheetResult next = result;
         if (emitOne(who, e, next)) {
-            if ((!result.layout || next.layout) && (!result.book.available || next.book.available) &&
-                validSheet(e, next, learned))
+            if ((!result.layout || next.layout) && validSheet(e, next, learned))
                 result = next;
             else
                 rejectRequest(who, "invalid skill order or rank");
         }
     } while (nextListener(who));
-    return e.view == SheetCareer || e.view == SheetDetails || e.view == SheetOfficer || result.layout != 0;
+    return e.view == SheetCareer || e.view == SheetDetails || result.layout != 0;
 }
 
 bool heroDetail(const hero& h, const HeroDetail& input, DetailNote& note)

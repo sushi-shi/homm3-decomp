@@ -42,6 +42,11 @@ end
 local function practice(spell: number): State.Saved<W.Hero> return one("practice." .. tostring(spell)) end
 local function mastery(spell: number): State.Saved<W.Hero> return one("mastery." .. tostring(spell)) end
 
+-- What the Prospectors of a player have found of a resource.
+local function goods(resource: number): State.Saved<W.Player>
+    return State.player("careers.goods." .. tostring(resource))
+end
+
 -- A new Commander has neither the class nor the training of the last one.
 local function dismissOfficer(hero: W.Hero)
     for _, field in ipairs({officer, credits, former, second, officerSpell, ancientTotal, opals}) do field:set(hero, 0) end
@@ -75,7 +80,7 @@ return table.freeze({
     -- What a scout has learned, in percent: spell strength, spell damage, the
     -- chance and the damage of critical spells, the same two of critical blows.
     discoveries = row("careers.discoveries", 6),
-    one = one, practice = practice, mastery = mastery,
+    one = one, practice = practice, mastery = mastery, goods = goods,
     -- Lessons of machine care and of resistance that are not improvements.
     service = one("service"), resistance = one("resistance"),
     -- The battles won in complete sets of a Warrior, a Mage and an Adventurer.

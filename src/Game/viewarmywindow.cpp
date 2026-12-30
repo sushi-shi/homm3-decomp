@@ -1,6 +1,5 @@
 #include "era.h"
 #include "era_creature_view.h"
-#include "era_officers.h"
 #include "era_rounds.h"
 #include "era_troop_view.h"
 #include "text.h"
@@ -135,9 +134,9 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
             Era::plugins() ? 21 : 75, Era::plugins() ? 235 : 237, 48, 36, CAST_SPELL_ID,
             "icm005.def", cast_spell));
     } else {
-        const char* ability = Era::stackDescription(this_army);
-        if (ability || stackTraits->special_ability)
-            Widgets.push_back(Era::abilityText(ability ? ability : stackTraits->special_ability, Era::BattleView));
+        const char* ability = Era::abilities(*this_army, stackTraits->special_ability);
+        if (ability)
+            Widgets.push_back(Era::abilityText(ability, Era::BattleView));
     }
 
     if (Era::viewEnlarged(Era::BattleView))

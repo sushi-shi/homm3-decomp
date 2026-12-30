@@ -12,6 +12,7 @@ void forgetGifts();
 // number of its casts is that of the stack.
 struct GivenSpell {
     int spell, rank, power;
+    int effect;     // in place of the number in the spell table, 0 for the table
 };
 bool castsGiven(const army& stack, GivenSpell& cast);
 void giveSpell(army& stack, const GivenSpell& cast);

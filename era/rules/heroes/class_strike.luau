@@ -3,10 +3,12 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local W = require("../api/world")
 local A = require("./class_traits")
 local M = require("./class_machines")
 local Magic = require("./class_magic")
 local Hits = require("./class_hits")
+local Growth = require("./officer_growth")
 local Slayer = require("./career_crush")
 local text = T.advanced_classes.battle
 local cell = M.cell
@@ -183,8 +185,10 @@ local function strike(e: E.BattleStrike, r: E.BattleStrikeResult)
         r.resume = learn
     elseif e.step == learn then
         -- A capped Fire Mage may still have an unclaimed promotion.
-        r.study = chief and e.fired and (o.kills < o.maximum or (o.path == 9 and o.kills >= 30)) and G.roll(0, 2) == 0
-        if chief and a.count > 0 and o.path ~= 9 then r.credit = math.min(4, e.kills) end
+        local field = W.game.battle
+        if field and chief and e.fired and (o.kills < o.maximum or (o.path == 9 and o.kills >= 30)) and G.roll(0, 2) == 0 then
+            Growth.burst(field, e.impact.source.stack.side)
+        end
         r.resume = answer
     elseif e.step == answer then
         if shot then

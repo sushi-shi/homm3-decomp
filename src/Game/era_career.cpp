@@ -21,7 +21,6 @@
 #include "era.h"
 #include "era_arcana.h"
 #include "era_rule_events.h"
-#include "era_bonus_table.h"
 #include "era_engineering.h"
 #include "era_officers.h"
 #include "era_commanders.h"
@@ -518,8 +517,7 @@ static void choiceCommand(const hero& h, int view, bool interactive, HeroCommand
 
 static bool extraChoiceAction(const HeroCommandResult& r)
 {
-    return r.mask || useRequested(r.use) || r.study.selected || r.study.sound ||
-        r.price || r.disable || r.title[0];
+    return r.mask || useRequested(r.use) || r.price || r.disable || r.title[0];
 }
 
 static bool changedClass(const HeroCommandResult& r)
@@ -708,8 +706,6 @@ bool careerInfo(hero* who, int view, bool popup)
         return showHeroNote(who,view==5 ? TopicLuck : TopicMana,popup);
     if (view==7)
         return showHeroNote(who,TopicSpecialty,popup);
-    if (view==8)
-        return bonusTable(who);
     if (view==3)
         return spellStudy(who);
     ClassInfo r;

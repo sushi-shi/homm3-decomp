@@ -4,7 +4,6 @@
 local A = require("./career_basics")
 local Gear = require("./career_gear")
 local Lessons = require("./career_lessons")
-local Officers = require("./career_officers")
 local Paths = require("./career_progression")
 local Roles = require("./career_officer_roles")
 local Roster = require("./career_roster")
@@ -39,5 +38,4 @@ return table.freeze({
     officerNames = Roles.names, abilities = Roles.abilities, passives = Roles.passives,
     officerNumbers = Roles.numbers, officerShoots = Roles.shoots, passive = Roles.passive,
     dodge = Roles.dodge, officerProtection = Roles.protection, spellEffect = Roles.spellEffect,
-    officerBook = Officers.book, officerStudy = Officers.study, officerLesson = Officers.lesson,
 })

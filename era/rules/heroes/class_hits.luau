@@ -2,12 +2,29 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local T = require("../api/text")
 local A = require("./class_traits")
+local Careers = require("./careers")
+local Officers = require("./career_officers")
+local Spells = require("./officer_spells")
 local Magic = require("./class_magic")
 local text = T.advanced_classes.battle
 local percent = A.percent
 local tell = A.tell
+
+-- A Shield or a Bloodlust that an officer cast serves for one blow.
+local function stackOf(s: E.HitStack): W.Stack?
+    local battle = W.game.battle
+    return if battle then battle:at(s.hex) else nil
+end
+local function charged(s: E.HitStack, spell: number): boolean
+    return s.turns[spell] > 0 and Spells.charged(stackOf(s), spell)
+end
+local function discharge(s: E.HitStack)
+    local stack = stackOf(s)
+    if stack then Spells.charge:set(stack, 0) end
+end
 
 local function mastery(o: E.Officer, path: number): boolean
     return (o.path == path and o.master) or o.inherited == path
@@ -65,7 +82,7 @@ local function weigh(e: E.Hit, r: E.HitResult)
         if o.path == 27 then r.damage = percent(r.damage, 100 + x.distance * math.min(5, o.kills // 50 + 1)) end
     end
     local extra = 0
-    if not e.shooting and e.sourceCharges[43] and a.turns[43] > 0 then
+    if not e.shooting and charged(a, 43) then
         extra += (50 + d.count * d.health // 50 + o.magic * o.level * 3) * o.traits[5] // 100
     end
     if h.career.path == A.Explorer and h.career.level == 5 then extra += a.count end
@@ -159,13 +176,13 @@ local function impact(e: E.Hit, r: E.HitResult)
         and y.leader.career.level >= 4 then
         absorb(r, 4 * y.leader.level)
     end
-    if usual and e.targetCharges[27] and d.turns[27] > 0 and not d.summoned then
+    if usual and charged(d, 27) and not d.summoned then
         local guard = y.officer
         local shield = percent(50 + d.count * d.health // 100 + guard.magic * guard.level * 2, guard.traits[5])
         absorb(r, shield)
-        r.targetCharge = 27
+        discharge(d)
     end
-    if usual and e.kind ~= "shot" and e.sourceCharges[43] and a.turns[43] > 0 and x.present then r.sourceCharge = 43 end
+    if usual and e.kind ~= "shot" and charged(a, 43) and x.present then discharge(a) end
     local dealt = math.min(r.damage, d.life)
     if usual and fought and chief and x.present then rewards(e, r, dealt) end
     if e.kind == "fireball" and not e.aimed and e.acting == d.side then r.blocked = true end
@@ -241,8 +258,15 @@ local function impact(e: E.Hit, r: E.HitResult)
         local chance = if x.chance == 0 then 100 else x.chance
         if o.path == 17 and r.damage > 0 and A.chance(chance) then
             local resource = G.roll(0, 5)
-            r.goods[resource] = percent(G.roll(1, 2) + (if o.master then 1 else 0), 100 + o.kills)
+            local amount = percent(G.roll(1, 2) + (if o.master then 1 else 0), 100 + o.kills)
+            r.goods[resource] = amount
+            local finder = if W.game.battle then W.game.battle:player(a.side) else nil
+            if finder then
+                local total = Careers.goods(resource)
+                total:set(finder, math.min(2147483647, total:get(finder) + amount))
+            end
             r.chance = math.max(20, chance - 10)
+            Officers.chance:set(a.side, r.chance)
             tell(r.notes, text.prospector())
         end
     end
@@ -351,10 +375,10 @@ local function start(e: E.HitStart, r: E.HitStartResult)
             local chance = resurrection[d.tier + 1] + math.modf((o.traits[5] - 100) / 4)
             if A.chance(chance) then r.resurrect = 7 - d.tier end
         end
-        if o.path ~= 0 then r.teach = A.chance(50) end
     end
     if o.path == 27 and (e.action == "move" or e.action == "attack") then
         r.distance = math.max(0, e.distance - (if e.action == "attack" then 1 else 0))
+        Officers.distance:set(a.side, Officers.distance:get(a.side) + r.distance)
     end
 end
 

@@ -575,7 +575,6 @@ void endTurn()
     Occasion rules(onTurnEnded, giCurPlayer);
     if (!rules.before(1100))
         return;
-    turnClock(giCurPlayer, false);
     rules.finish();
 }
 
@@ -614,7 +613,6 @@ void startTurn(int player)
     if (!rules.before(11800))
         return;
     // The scripts without a number follow by name.
-    turnClock(player, true);
     if (!rules.before(10000))
         return;
     doorsFor(player);

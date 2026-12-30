@@ -341,8 +341,7 @@ static bool validContact(const BattleSpell& spell, const army& a, const army& d)
 struct Continuation {
     int step;
     StrikeQuote quote;
-    bool fired, studied;
-    int credited;
+    bool fired;
 };
 
 static bool react(const Listener& who, const BattleStrike& e, const BattleStrikeResult& r,
@@ -350,14 +349,11 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
 {
     const bool deploy = wantsArrival(r.arrival);
     const bool area = r.area.spell || r.area.quantity || r.area.rank || r.area.hostile;
-    const bool experience = r.study || r.credit;
     const bool edits = requested(r.source) || requested(r.target);
     if ((r.resume && r.resume <= e.step) || (r.quote && (!r.resume || area)) ||
         (area && (!e.quote.spell || r.area.spell != e.quote.spell || !r.area.quantity ||
                   !e.impact.source.hp || !e.impact.target.hp || !combatManager::ValidHex(d.gridIndex))) ||
-        ((deploy || area) && (edits || r.follow || experience)) || (deploy && (area || r.quote)) ||
-        (experience && (officerStack(a.group) != &a || next.credited + r.credit > e.kills ||
-                        (r.study && (!e.fired || next.studied)))) ||
+        ((deploy || area) && (edits || r.follow)) || (deploy && (area || r.quote)) ||
         (r.follow == BattleStrikeResultFollowCounter && (!e.fresh || e.impact.ranged || e.impact.role != StrikeCounter)) ||
         (r.follow == BattleStrikeResultFollowShot ? !e.impact.ranged || unsigned(r.followTarget) >= 21 : r.followTarget >= 0) ||
         (r.follow && s_blow && s_blow->depth >= 24) ||
@@ -395,13 +391,6 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
     }
     next.step = r.resume;
     cells.commit();
-    if (r.study) {
-        officerLesson(a.group);
-        next.studied = true;
-    }
-    for (int i = 0; i < r.credit; ++i)
-        officerCredit(a.group);
-    next.credited += r.credit;
     if (area) {
         castArea(a, d, r.area);
         next.fired = true;
@@ -480,7 +469,7 @@ static void deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
                 return;
             const bool edits = requested(r.source) || requested(r.target);
             const bool casts = r.cast.spell || r.cast.rank || r.cast.power;
-            const bool reaction = r.resume || r.quote || r.study || r.credit || r.follow || r.followTarget >= 0 ||
+            const bool reaction = r.resume || r.quote || r.follow || r.followTarget >= 0 ||
                 r.area.spell || r.area.quantity || r.area.rank || r.area.hostile || wantsArrival(r.arrival);
             if (!cells.prepare(r.left, r.right))
                 break;

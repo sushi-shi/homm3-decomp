@@ -63,8 +63,6 @@ static HitForce s_side[2];
 // What a battle leaves for payHits.
 struct HitPay { hero* who; int gold, experience; bool survived; };
 static HitPay s_pay[2];
-// A charge follows this stack only, even when its slot is reused.
-static int s_charges[2][kSlots][kNumSpellsAndCreatureEffects];
 
 // The order of a stack and the blow it is part of.
 struct Blow {
@@ -127,7 +125,6 @@ void beginHits()
 {
     memset(s_side,0,sizeof(s_side));
     memset(s_pay,0,sizeof(s_pay));
-    memset(s_charges,0,sizeof(s_charges));
     memset(&s_blow,0,sizeof(s_blow));
     memset(&s_after,0,sizeof(s_after));
     for (int side=0; side<2; ++side) {
@@ -252,42 +249,6 @@ int between(const army* a,const army* b)
 }
 
 // Commanders' descriptions use the same subscriber's current side, and
-// always see an empty reserve outside a battle.
-template<class View, class Result>
-static bool describeSide(Event event, int side, View& e, Result& words)
-{
-    if (unsigned(side) >= 2)
-        return emit(e, words);
-    Listener listener;
-    bool accepted = false;
-    for (bool more = firstListener(event, listener); more; more = nextListener(listener)) {
-        int other[sizeof(e.reserve) / sizeof(int)];
-        BattleMemory cells(listener, side ? other : e.reserve, side ? e.reserve : other);
-        Result next = words;
-        if (emitOne(listener, e, next) && cells.current()) {
-            words = next;
-            accepted = true;
-        }
-    }
-    return accepted;
-}
-
-bool battleWords(int side, StackDescription& e, StackDescriptionResult& words)
-{
-    return describeSide(onStackDescription, side, e, words);
-}
-
-bool battleWords(int side, BonusTable& e, BonusTableResult& words)
-{
-    return describeSide(onBonusTable, side, e, words);
-}
-
-void officerScore(int side,StackDescription& note)
-{
-    note.distance=s_side[side].distance;
-    note.chance=s_side[side].chance;
-}
-
 // Present the defending officer and the distance from the victim. A
 // listener chooses whether damage can be transferred at that distance.
 static army* protector(const army* a,int& distance)
@@ -358,13 +319,6 @@ static void splash(const army* target,int damage,const ImpactNeighbor* seen,cons
     }
 }
 
-static void snapshotCharges(int* out,const army& a)
-{
-    const int generation=stackGeneration(a);
-    for (int i=0; i<kNumSpellsAndCreatureEffects; ++i)
-        out[i]=generation && s_charges[a.group][a.index][i]==generation;
-}
-
 void snapshotEffects(SpellState& out, const army& stack)
 {
     for (int i = 0; i < kNumSpellsAndCreatureEffects; ++i) {
@@ -382,8 +336,6 @@ void snapshotPhysical(DamageContext& hit, const army& a, const army& d)
     out.aimed = &d == s_blow.aim;
     if (!onField(&a) || !onField(&d))
         return;
-    snapshotCharges(out.sourceCharges,a);
-    snapshotCharges(out.targetCharges,d);
     if (hit.step == PhysicalContact) {
         bool show = false, good = false;
         out.luck = luckOf(&a, &d, show, good);
@@ -416,8 +368,6 @@ bool validatePhysical(const DamageContext& hit, const PhysicalEffects& r, bool a
         (r.track && !adjustment) || (r.trackPower && !r.track) ||
         ((r.redirect || r.cloud || r.emptyShots) && !impact) ||
         (!r.redirect && (r.transfer || r.absorbed[0])) || (!r.cloud && r.splash) ||
-        (r.targetCharge && !p.targetCharges[r.targetCharge]) ||
-        (r.sourceCharge && !p.sourceCharges[r.sourceCharge]) ||
         (r.emptyShots && !hit.impact.ranged) ||
         !changeStat(d.stack.attack, r.attack) || !changeStat(d.stack.defense, r.defense) ||
         !changeStat(d.stack.speed, r.speed))
@@ -483,9 +433,6 @@ void applyPhysical(const DamageContext& hit, const PhysicalEffects& r, army& a, 
         if (!r.goods[i])
             continue;
         give(a.group, i, r.goods[i]);
-        const int place = battle.Heroes[a.group]->playerOwner * 7 + i;
-        const int amount = read(ScoutGoods, place);
-        store(ScoutGoods, place, amount > INT_MAX - r.goods[i] ? INT_MAX : amount + r.goods[i]);
     }
     if (r.mana || r.dealt) {
         hero& caster = *battle.Heroes[hit.battle.controller];
@@ -499,10 +446,6 @@ void applyPhysical(const DamageContext& hit, const PhysicalEffects& r, army& a, 
     if (r.burn)
         burnStack(d, r.burn);
     s_blow.drained = r.drain > INT_MAX - s_blow.drained ? INT_MAX : s_blow.drained + r.drain;
-    if (r.targetCharge)
-        s_charges[d.group][d.index][r.targetCharge] = 0;
-    if (r.sourceCharge)
-        s_charges[a.group][a.index][r.sourceCharge] = 0;
     if (r.emptyShots)
         a.sMonInfo.numShots = 0;
     if (r.track) {
@@ -554,8 +497,6 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     e.constant=constant;
     e.damage=damage;
     e.blocked=blocked;
-    snapshotCharges(e.sourceCharges,*a);
-    snapshotCharges(e.targetCharges,*d);
     stackInfo(a,e.attacker);
     stackInfo(d,e.target);
     for (int side=0; side<2; ++side)
@@ -575,9 +516,7 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
         return damage;
     if (simulated)
         return r.damage;
-    if ((r.targetCharge && !e.targetCharges[r.targetCharge]) ||
-        (r.sourceCharge && !e.sourceCharges[r.sourceCharge]) ||
-        (r.transfer>=0 && (!guard || r.transfer>e.guard)) ||
+    if ((r.transfer>=0 && (!guard || r.transfer>e.guard)) ||
         (r.track && part!=partWeigh) || (r.trackPower && !r.track) ||
         (r.cloud && (!last || !ranged || !combatManager::ValidHex(impactHex(d)))) ||
         (r.spent && (!last || !ranged)) || !changeStat(e.target.attack,r.attack) ||
@@ -606,15 +545,8 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     f.gold=r.gold>INT_MAX-f.gold ? INT_MAX : f.gold+r.gold;
     f.experience=r.experience>INT_MAX-f.experience ? INT_MAX : f.experience+r.experience;
     f.chance=r.chance;
-    for (i=0; i<7; ++i) {
+    for (i=0; i<7; ++i)
         give(a->group,i,r.goods[i]);
-        const hero* finder=b.Heroes[a->group];
-        if (r.goods[i] && finder && unsigned(finder->playerOwner)<kNumPlayers) {
-            const int place=finder->playerOwner*7+i;
-            const int amount=read(ScoutGoods,place);
-            store(ScoutGoods,place,amount>INT_MAX-r.goods[i] ? INT_MAX : amount+r.goods[i]);
-        }
-    }
     hero* caster=b.Heroes[e.acting];
     // 12223
     if (caster && r.dealt)
@@ -630,10 +562,6 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     s_blow.drained=r.drain>INT_MAX-s_blow.drained ? INT_MAX : s_blow.drained+r.drain;
     if (r.hardened)
         s_side[d->group].hardened=false;
-    if (r.targetCharge)
-        s_charges[d->group][d->index][r.targetCharge]=0;
-    if (r.sourceCharge)
-        s_charges[a->group][a->index][r.sourceCharge]=0;
     if (last) {
         if (r.spent)
             source->sMonInfo.numShots=0;
@@ -993,8 +921,6 @@ void beginAction(combatManager& b,army* a,int action,int targetHex)
     s_blow.strikes=r.strikes;
     if (helped && r.resurrect && helped->numTroops>=0 && helped->numTroops<helped->origNumTroops)
         helped->numTroops+=min(int(helped->origNumTroops-helped->numTroops),r.resurrect);
-    if (r.teach)
-        officerLearns(a->group);
     HitForce& f=s_side[a->group];
     f.distance=r.distance>INT_MAX-f.distance ? INT_MAX : max(0,f.distance+r.distance);
     if (r.charmLimit && b.Heroes[a->group])
@@ -1218,30 +1144,6 @@ void payHits()
             }
         }
     memset(s_pay,0,sizeof(s_pay));
-}
-
-static const OfficerInfluence* s_cast;
-
-OfficerInfluence::OfficerInfluence(const army* target,int spell)
-    : m_previous(s_cast), m_target(target ? stackGeneration(*target) : 0), m_spell(spell)
-{
-    s_cast=this;
-}
-
-OfficerInfluence::~OfficerInfluence()
-{
-    s_cast=m_previous;
-}
-
-void OfficerInfluence::change(const army& stack,int spell,bool applied)
-{
-    if (!onField(&stack) || unsigned(spell)>=kNumSpellsAndCreatureEffects)
-        return;
-    const int generation=stackGeneration(stack);
-    if (!generation)
-        return;
-    int& mark=s_charges[stack.group][stack.index][spell];
-    mark=applied && s_cast && s_cast->m_spell==spell && s_cast->m_target==generation ? generation : 0;
 }
 
 }

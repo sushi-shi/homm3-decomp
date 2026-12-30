@@ -17,7 +17,7 @@ hero* selectedHero(const HeroAuthority& authority, const HeroCommand& command);
 enum SheetView {
     SheetHero = HeroViewHero, SheetPreview = HeroViewPreview, SheetMeeting = HeroViewMeeting,
     SheetOverview = HeroViewOverview, SheetLevel = HeroViewLevel, SheetCareer = HeroViewCareer,
-    SheetDetails = HeroViewDetails, SheetOfficer = HeroViewOfficer
+    SheetDetails = HeroViewDetails
 };
 enum HeroTopic {
     TopicSpecialty = HeroDetailTopicSpecialty, TopicLuck = HeroDetailTopicLuck, TopicMana = HeroDetailTopicMana,
@@ -28,7 +28,7 @@ enum HeroTopic {
 enum HeroControl {
     ControlSkill = HeroCommandControlSkill, ControlButton = HeroCommandControlButton,
     ControlCareer = HeroCommandControlCareer,
-    ControlArtifact = HeroCommandControlArtifact, ControlOfficer = HeroCommandControlOfficer
+    ControlArtifact = HeroCommandControlArtifact
 };
 enum CommandStep {
     CommandStart = HeroCommandPhaseStart, CommandAccept = HeroCommandPhaseAccept,
@@ -38,8 +38,7 @@ enum CommandStep {
 enum CommandAction {
     CommandPass = HeroActionPass, CommandConsume = HeroActionConsume, CommandNotice = HeroActionNotice,
     CommandConfirm = HeroActionConfirm, CommandPreference = HeroActionPreference, CommandChoose = HeroActionChoose,
-    CommandAdvance = HeroActionAdvance, CommandAssignment = HeroActionAssignment, CommandConsumeItem = HeroActionConsumeItem,
-    CommandStudy = HeroActionStudy
+    CommandAdvance = HeroActionAdvance, CommandAssignment = HeroActionAssignment, CommandConsumeItem = HeroActionConsumeItem
 };
 void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places);
 bool projectHeroSheet(const HeroSheet& e, HeroSheetResult& result, int learned);

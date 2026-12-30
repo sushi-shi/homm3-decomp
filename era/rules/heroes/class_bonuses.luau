@@ -1,13 +1,45 @@
 --!strict
+-- The table of a hero's bonuses and the windows behind its fields.
+--
+--   +-------------------------------------------+
+--   | [pic]         Bonus Table                 |
+--   | Magic        Skills        Income         |
+--   | Class bonus  Commander     Battle stats   |
+--   | Artifacts    class  class                 |
+--   |              ability               [ OK ] |
+--   +-------------------------------------------+
 local E = require("../api/events")
 local G = require("../api/game")
+local State = require("../api/state")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local A = require("./class_traits")
+local Careers = require("./careers")
 local D = require("./class_adventure")
+local Facts = require("./class_facts")
 local M = require("./class_machines")
+local Layout = require("./career_layouts")
 local Magic = require("./class_magic")
 local Hits = require("./class_spell_hits")
+local Spells = require("./officer_spells")
+local game, ui = W.game, W.ui
+local maxStock = 2147483647
+
+-- The minutes of all turns of a person.
+local minutes, since = State.player("careers.minutes"), State.player("careers.turnBegan")
+
+-- Everything that the texts ask for. The officer counts with its hero, also
+-- a second passive without anybody on the field.
+type View = {hero: W.Hero, leader: E.Adventurer, plan: E.Engineering, officer: E.Officer?, commanded: boolean, power: E.SpellPower}
+local function view(hero: W.Hero): View
+    local officer = Facts.officer(hero)
+    return {
+        hero = hero, leader = Facts.leader(hero), plan = Facts.plan(hero), officer = officer,
+        commanded = officer ~= nil and (Facts.standing(hero) or bit32.btest(officer.second, 2)),
+        power = Facts.power(hero),
+    }
+end
 
 local function subjects(): {string}
     local text = T.advanced_classes.bonuses
@@ -18,39 +50,40 @@ local function subjects(): {string}
     }
 end
 
-local function officerAbility(e: E.BonusTable, path: number): string
-    local inherited = e.side.officer.inherited
-    local ability = A.abilities[path]
-    if inherited > 0 and inherited < 29 then ability ..= "\n" .. A.abilities[inherited] end
-    if e.spell ~= "" then ability ..= "\n" .. e.spell end
+local function pathOf(o: E.Officer): number
+    return if o.path >= 0 and o.path <= 29 then o.path else 0
+end
+
+local function officerAbility(o: E.Officer): string
+    local ability = A.abilities[pathOf(o)]
+    if o.inherited > 0 and o.inherited < 29 then ability ..= "\n" .. A.abilities[o.inherited] end
+    local spell = game:spell(o.spell)
+    if spell then ability ..= "\n" .. spell.name end
     return ability
 end
 
-local function classReport(e: E.BonusTable, r: E.BonusTableResult, path: number)
-    local text, o = T.advanced_classes.bonuses, e.side.officer
+local function classReport(hero: W.Hero, o: E.Officer)
+    local text, path = T.advanced_classes.bonuses, pathOf(o)
     if path == 0 then
-        r.plain = true
-        r.more = text.earnClass()
+        ui:popup(text.earnClass())
         return
     end
-    r.text[1] = officerAbility(e, path)
-    r.text[2] = A.officerNumbers(o.traits, 0)
-    r.text[3] = A.officerNumbers(o.traits, 4)
-    r.text[4] = A.officerNames[path]
-    r.text[5] = text.credits({credits = o.kills, maximum = o.maximum})
-    if path == 17 then
-        local goods = {}
-        for i = 0, #e.goods - 1 do table.insert(goods, tostring(e.goods[i])) end
-        r.more = text.collected({goods = table.concat(goods, " ")})
-    end
+    Layout.popup("com_class.txt", 275, 1, {
+        officerAbility(o), A.officerNumbers(o.traits, 0), A.officerNumbers(o.traits, 4), A.officerNames[path],
+        text.credits({credits = o.kills, maximum = o.maximum}),
+    })
+    local owner = hero.owner
+    if path ~= 17 or not owner then return end
+    local amounts: {string} = {}
+    for i = 0, 6 do table.insert(amounts, tostring(Careers.goods(i):get(owner))) end
+    ui:popup(text.collected({goods = table.concat(amounts, " ")}))
 end
 
-local function magicReport(e: E.BonusTable): string
-    local s, text = e.side, T.advanced_classes.bonuses
-    local h, o = s.leader, s.officer
+local function magicReport(e: View): string
+    local text, h, o = T.advanced_classes.bonuses, e.leader, e.officer or Facts.nobody
     local learn = Magic.potential(h)
-    local crit = Magic.critical(h, nil, o, e.week, false)
-    local strength = Magic.strength(h, o, s.mana, s.maximum, e.week, e.area, e.boosted)
+    local crit = Magic.critical(h, nil, o, game.magicWeek, false)
+    local strength = Magic.strength(h, o, e.hero.mana, e.hero.maxMana, game.magicWeek, game.size, false)
     local result = text.magicReport({
         strength = strength,
         damage = Magic.share(h, 0, e.power, 0) + A.rankValue(C.skill.sorcery, h.career.skills[C.skill.sorcery]),
@@ -62,12 +95,12 @@ local function magicReport(e: E.BonusTable): string
     return result
 end
 
-local function gearReport(e: E.BonusTable, efficiency: number): string
-    local text, h = T.advanced_classes.bonuses, e.side.leader
-    local hp = M.healing(h, e.plan, if e.commanded then e.side.officer else nil)
-    local result = text.healing({low = hp // 2, high = hp, remaining = e.capacity})
+local function gearReport(e: View, efficiency: number): string
+    local text, h = T.advanced_classes.bonuses, e.leader
+    local hp = M.healing(h, e.plan, if e.commanded then e.officer else nil)
+    local result = text.healing({low = hp // 2, high = hp, remaining = Careers.one("tentCapacity"):get(e.hero)})
     if h.worn[C.item.ballista] and h.career.skills[C.skill.artillery] > 0 then
-        local shot = Magic.volley(h, efficiency, e.specialtyKind, e.specialtySubject)
+        local shot = Magic.volley(h, efficiency, e.hero.specialty, e.hero.specialtySubject)
         result ..= "\n" .. text.ballista({low = shot.low, high = shot.high})
     end
     if h.career.skills[C.skill.eagleEye] > 0 then
@@ -97,81 +130,157 @@ local function careerReport(h: E.Adventurer): string
     return result
 end
 
-local function commanderReport(e: E.BonusTable): string
-    local h, o = e.side.leader, e.side.officer
-    local text = T.advanced_classes.bonuses
+local function commanderReport(e: View, o: E.Officer): string
+    local h, text = e.leader, T.advanced_classes.bonuses
     local result = text.commanderReport({level = o.level, credits = o.kills, maximum = o.maximum})
     for i = 0, 8 do
         if A.passive(o, i) then result ..= "\n" .. A.passives[i] end
     end
     if o.spell >= 15 and o.spell <= 26 then
-        local upgrade = if A.enabled(A.SpellTrainer) then e.upgrade[o.spell] else 0
+        local upgrade = if A.enabled(A.SpellTrainer) then math.clamp(Careers.mastery(o.spell):get(e.hero), 0, 1000) else 0
         local multiplier = Magic.share(h, o.spell, e.power, upgrade)
-        local attack = Hits.commanderDamage(h, o, e.side.mana, multiplier, o.spell, -1, nil, false)
+        local attack = Hits.commanderDamage(h, o, e.hero.mana, multiplier, o.spell, -1, nil, false)
         result ..= "\n" .. text.spellCost({damage = attack.damage, mana = attack.cost})
     end
     return result
 end
 
--- What a field of the table means.
-local function explain(subject: number): {string}
-    local text = T.advanced_classes.bonuses
-    if subject == 1 then return {text.strengthHelp(), text.damageHelp(), text.piercingHelp(), text.trainingHelp()} end
-    if subject == 2 then return {text.recordHelp(), text.timeHelp()} end
-    if subject == 3 then return {text.efficiencyHelp(), text.machinesHelp()} end
-    if subject == 6 then return {text.artilleryHelp(), text.setsHelp()} end
-    if subject == 7 then return {text.criticalHelp(), text.growthHelp()} end
-    return if subject == 11 then {text.incomeHelp()} else {}
+-- The texts of the fields by their numbers in the window.
+local function fields(hero: W.Hero): {string}
+    local text, e = T.advanced_classes.bonuses, view(hero)
+    local function kept(name: string): number return Careers.one(name):get(hero) end
+    local owner, machine = hero.owner, M.output(e.leader, e.plan)
+    local o = if e.commanded then e.officer else nil
+    return {
+        magicReport(e),
+        text.battleReport({
+            victories = kept("battlesWon"), heroes = kept("heroesDefeated"), chambers = kept("chambersTaken"),
+            weaponDamage = kept("weaponDamage"), spellDamage = kept("spellDamage"),
+            minutes = if owner then minutes:get(owner) else 0,
+        }),
+        text.skillReport({
+            necromancy = hero.necromancy, scouting = Careers.scoutLimit:get(hero), efficiency = machine.efficiency,
+            shots = machine.shots,
+        }),
+        if o then commanderReport(e, o) else text.noCommander(),
+        text.title({hero = hero.name}),
+        gearReport(e, machine.efficiency),
+        careerReport(e.leader),
+        if o then A.officerNumbers(o.traits, 0) else "",
+        if o then A.officerNumbers(o.traits, 4) else "",
+        if o then officerAbility(o) else "",
+        text.incomeReport({
+            scouting = Careers.scoutingGold:get(hero), estates = kept("estateGold"), brute = kept("bruteGold"),
+            treatment = kept("treatmentGold"), goblin = kept("goblinGold"),
+        }),
+        if o then A.officerNames[pathOf(o)] else "",
+    }
 end
 
-local function bonusTable(e: E.BonusTable, r: E.BonusTableResult)
+-- What the right button explains of a field.
+local function explain(field: number)
     local text = T.advanced_classes.bonuses
-    local h, o = e.side.leader, e.side.officer
-    local path = if o.path >= 0 and o.path <= 29 then o.path else 0
-    if e.part == "spell" then
-        r.text[10] = officerAbility(e, path)
-        return
-    elseif e.part == "ability" then
-        if o.faction >= 0 and o.faction < 9 then r.text[1] = A.passives[o.faction] end
-        for i = 0, 8 do
-            if bit32.band(o.second, bit32.lshift(1, i)) ~= 0 then r.text[2] = A.passives[i] end
+    local help: {[number]: {string}} = {
+        [1] = {text.strengthHelp(), text.damageHelp(), text.piercingHelp(), text.trainingHelp()},
+        [2] = {text.recordHelp(), text.timeHelp()},
+        [3] = {text.efficiencyHelp(), text.machinesHelp()},
+        [6] = {text.artilleryHelp(), text.setsHelp()},
+        [7] = {text.criticalHelp(), text.growthHelp()},
+        [11] = {text.incomeHelp()},
+    }
+    local rows = {subjects()[field + 1]}
+    for _, row in ipairs(help[field] or {}) do table.insert(rows, row) end
+    Layout.popup("bonusinfo2.txt", 182, 10, rows)
+end
+
+-- The passives of an officer and its spell.
+local function ability(o: E.Officer)
+    local second = ""
+    for i = 0, 8 do
+        if bit32.btest(o.second, bit32.lshift(1, i)) then second = A.passives[i] end
+    end
+    local spell = game:spell(o.spell)
+    Layout.popup("bonusinfo.txt", 181, 10, {A.passives[o.faction], second, if spell then spell.name else ""})
+end
+
+local commander, class, portrait, line, okay = 4, {8, 9, 10, 12}, 20, 30, 30722
+local function illustrated(hero: W.Hero, window: W.Window)
+    local titles, numbers = subjects(), {okay}
+    for i = 1, 12 do
+        Layout.hint(window, i, titles[i + 1])
+        table.insert(numbers, i)
+    end
+    Layout.picture(window, portrait, hero.portrait)
+    Layout.hint(window, portrait, hero.name)
+    Layout.hint(window, line, titles[13])
+    Layout.hint(window, okay, titles[1])
+    Layout.open(window, numbers)
+    while true do
+        for i, words in ipairs(fields(hero)) do Layout.text(window, i, words) end
+        local number, right = Layout.click(window, numbers)
+        if not number or number == okay then return end
+        local o = Facts.officer(hero)
+        if table.find(class, number) then
+            if not right then Spells.study(hero) elseif o then classReport(hero, o) end
+        elseif number == commander then
+            if right and o then ability(o) end
+        elseif number > 0 and number < 12 and number ~= 5 then
+            explain(number)
         end
-        r.text[3] = e.spell
-        return
-    elseif e.part == "class" then
-        classReport(e, r, path)
-        return
-    elseif e.part == "page" then
-        r.text[1] = subjects()[e.subject + 1] or ""
-        for i, line in ipairs(explain(e.subject)) do r.text[i + 1] = line end
-        return
     end
-
-    for i, subject in ipairs(subjects()) do r.hint[i - 1] = subject end
-    r.text[1] = magicReport(e)
-    r.text[2] = text.battleReport({
-        victories = e.battles, heroes = e.heroes, chambers = e.chambers,
-        weaponDamage = e.weapons, spellDamage = e.spells, minutes = e.minutes,
-    })
-    local machine = M.output(h, e.plan)
-    r.text[3] = text.skillReport({
-        necromancy = e.necromancy, scouting = e.limit, efficiency = machine.efficiency, shots = machine.shots,
-    })
-    r.text[5] = text.title({hero = e.side.name})
-    r.text[6] = gearReport(e, machine.efficiency)
-    r.text[7] = careerReport(h)
-    r.text[11] = text.incomeReport({
-        scouting = e.found[0], estates = e.found[1], brute = e.found[2], treatment = e.found[3], goblin = e.found[4],
-    })
-    if not e.commanded then
-        r.text[4] = text.noCommander()
-        return
-    end
-    r.text[4] = commanderReport(e)
-    r.text[8] = A.officerNumbers(o.traits, 0)
-    r.text[9] = A.officerNumbers(o.traits, 4)
-    r.text[10] = officerAbility(e, path)
-    r.text[12] = A.officerNames[path]
 end
 
-return table.freeze({bonusTable = bonusTable})
+-- Without the pictures of the mod a list serves.
+local function listed(hero: W.Hero)
+    local shown, titles = {1, 2, 3, 6, 7, 11, 4}, subjects()
+    while true do
+        local texts, rows = fields(hero), {} :: {string}
+        for _, field in ipairs(shown) do table.insert(rows, titles[field + 1]) end
+        if texts[12] ~= "" then table.insert(rows, titles[11]) end
+        local row = ui:pick(texts[5], rows)
+        if not row then return end
+        if row > #shown then
+            if not Spells.study(hero) then ui:message(texts[10]) end
+        else
+            ui:message(texts[shown[row]])
+        end
+    end
+end
+
+local function open(hero: W.Hero): boolean
+    local window = ui:layout("acmlist.txt", 89, false)
+    if window then
+        illustrated(hero, window)
+        window:close()
+    else
+        listed(hero)
+    end
+    return true
+end
+
+-- Ctrl and a click on a hero beside the battlefield.
+local function general(e: E.Clicked, r: E.ClickedResult)
+    if e.ctrl and e.hero and e.hero.owner then r.handled = open(e.hero) end
+end
+
+-- The time of a person's turns. One that took an hour or more was left alone.
+local function now(): number?
+    local clock = ui.clock or ""
+    local hours, more = tonumber(string.sub(clock, 1, 2)), tonumber(string.sub(clock, 4, 5))
+    return if hours and more then 60 * hours + more else nil
+end
+
+local function began(e: E.TurnStarted, _: E.TurnStartedResult)
+    local minute = if e.player.present then now() else nil
+    if minute then since:set(e.player, minute + 1) end
+end
+
+local function ended(e: E.TurnEnded, _: E.TurnEndedResult)
+    local start, minute = since:get(e.player), now()
+    if start == 0 or not minute then return end
+    since:set(e.player, 0)
+    local spent = (minute - start + 1 + 1440) % 1440
+    if spent < 60 then minutes:set(e.player, math.min(maxStock, minutes:get(e.player) + spent)) end
+end
+
+return table.freeze({open = open, general = general, began = began, ended = ended})

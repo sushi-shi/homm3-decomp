@@ -2993,7 +2993,6 @@ void army::CancelIndividualSpell(i32 spell)
     if (spell == eSpellDisruptiveRay || Era::keepsSpell(spell))
         return;
     Era::masterCanceled(*this, spell);
-    Era::OfficerInfluence::change(*this,spell,false);
     numSpellInfluences--;
     spellInfluence[spell] = 0;
     switch (spell) {
@@ -3081,7 +3080,6 @@ void army::SetSpellInfluence(i32 spell, i32 power, TSkillMastery mastery,
     if (spellInfluence[spell]>0 && Era::recast(casting_hero,spell))
         CancelIndividualSpell(spell);
     Era::masterApplied(*this, spell, casting_hero);
-    Era::OfficerInfluence::change(*this,spell,rounds>0);
     // Retail bug: A stronger recast raises the stored mastery but skips
     // the effect setup. Slayer still tests the first cast's slayerLevel.
     if (spellInfluence[spell] > 0) {
