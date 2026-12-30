@@ -75,10 +75,10 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
         iconName = "NewDay.def";
         text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
             static_cast<u16>(gpGame->day));
-        // Retail bug: the panel plays the sound each time it is built. The
+        // Retail bug: the panel starts the sound each time it is built. The
         // start of a turn builds it, and selecting the first hero or town
-        // right afterwards builds it again, so the sound plays at least
-        // twice.
+        // right afterwards builds it again, so two copies of the sound play
+        // over each other.
 #if HOMM3_FIX_BUGS
         if (playSound)
 #endif

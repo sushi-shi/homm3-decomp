@@ -24,11 +24,11 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2028) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
-| [`mark_destinations`](../../src/Game/ai_player.cpp#L2446) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
-| [`build_path`](../../src/Game/ai_player.cpp#L3072) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
-| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3186) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
-| [`get_full_value`](../../src/Game/ai_player.cpp#L4769) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
+| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2033) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
+| [`mark_destinations`](../../src/Game/ai_player.cpp#L2451) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
+| [`build_path`](../../src/Game/ai_player.cpp#L3077) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
+| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3191) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
+| [`get_full_value`](../../src/Game/ai_player.cpp#L4774) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
 
 ## [src/Game/ai_tactical.cpp](../../src/Game/ai_tactical.cpp)
 
