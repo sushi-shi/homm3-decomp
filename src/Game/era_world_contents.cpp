@@ -509,6 +509,12 @@ int objectPrize(NewmapCell& self, Call& c)
     return number(c, store ? max(0, int(store->resources[c.args[0]])) : 0);
 }
 
+int objectAmbush(NewmapCell& self, Call& c)
+{
+    const int row = bank(self) ? bankOf(self.type, self.objectIndex) : -1;
+    return number(c, row >= 0 && bankFormation(row).isBank);
+}
+
 int objectGrade(NewmapCell& self, Call& c)
 {
     const type_creature_bank* store = bank(self);

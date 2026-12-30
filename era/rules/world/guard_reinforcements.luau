@@ -38,7 +38,7 @@ local function opening(_: E.DayStarted, _: E.DayStartedResult)
     if game.day ~= 1 then return end
     for _, kind in ipairs(vaults) do
         for _, vault in ipairs(game:objects(kind)) do
-            if vault.kind == kind and not vault.emptied then reinforce(vault.guards) end
+            if vault.kind == kind and vault.ambush and not vault.emptied then reinforce(vault.guards) end
         end
     end
 end
@@ -98,31 +98,43 @@ end
 
 -- Weeks are counted from the start of the game. A bank that has just been
 -- reopened catches up with all of them at once.
+--
+--     week 1   10 | 10 | 10 | 10 |  - |  - | -
+--     week 2   11 | 11 | 11 | 11 |  6 |  6 | Commander      half of the first and one more
+--     week 3   12 | 12 | 12 | 12 |  7 |  7 | Commander
 local function train(vault: W.Object, first: number, week: number, veteran: boolean)
     local army = vault.guards
     if not army then return end
     local units: {[number]: number}, counts: {[number]: number} = {}, {}
-    local model, officer: number? = 0, nil
+    local officer: number? = nil
     for _, troop in ipairs(army.troops) do
         units[troop.slot], counts[troop.slot] = troop.creature, troop.count
         if Guard.commander(troop.creature) then continue end
-        if model == 0 then model = troop.slot end
         local unit = game:creature(troop.creature)
         if not officer and unit and unit.faction >= 0 then officer = U.paladinD + unit.faction end
     end
-    for slot = 1, 7 do
-        local unit, count = units[slot], counts[slot] or 0
-        if count == 0 and model > 0 then
-            if slot < 7 then
-                unit, count = units[model], 1 + counts[model] // 2
-            elseif officer and G.provider("commanders") and game:creature(officer) then
-                unit, count = officer, 1
+    local function trains(slot: number): boolean
+        return (counts[slot] or 0) > 0 and not Guard.commander(units[slot])
+    end
+    for _ = first, week do
+        for slot = 1, 7 do
+            if trains(slot) then
+                counts[slot] = weekly(counts[slot], veteran)
+            elseif (counts[slot] or 0) == 0 then
+                -- An empty place is filled now and grows from the next week on.
+                local model = 1
+                while model <= 7 and not trains(model) do model += 1 end
+                if model > 7 then break end
+                if slot < 7 then
+                    units[slot], counts[slot] = units[model], 1 + counts[model] // 2
+                elseif officer and G.provider("commanders") and game:creature(officer) then
+                    units[slot], counts[slot] = officer, 1
+                end
             end
         end
-        if count > 0 and not Guard.commander(unit) then
-            for _ = first, week do count = weekly(count, veteran) end
-        end
-        if count > 0 then army:set(slot, unit, count) end
+    end
+    for slot = 1, 7 do
+        if (counts[slot] or 0) > 0 then army:set(slot, units[slot], counts[slot]) end
     end
     for id = 0, 6 do
         local funds = vault:prize(id)
@@ -190,6 +202,8 @@ local function day(_: E.DayStarted, _: E.DayStartedResult)
     local veteran = G.enabled("veteran_guards")
     for _, kind in ipairs(vaults) do
         for _, vault in ipairs(game:objects(kind)) do
+            -- The Black Tower is the lair of one dragon. It neither grows nor reopens.
+            if not vault.ambush then continue end
             if vault.emptied then
                 if reopen(vault) then train(vault, 1, week, veteran) end
             elseif monday then
