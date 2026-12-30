@@ -252,8 +252,9 @@ after the last. The status line names the hero over the row; a right
 click on the portrait shows the hero with one creature of its lowest
 stack. When the player hires, the invited hero takes the empty place
 instead of a hero drawn at random, and stays invited for later hires
-until a tavern window opens again or an offer is chosen. With no second
-offer only the random hero is listed.
+until a tavern window opens again or an offer is clicked. Choosing an
+offer with 1 or 2 keeps the invited hero, whose list was made for the
+other offer. With no second offer only the random hero is listed.
 
 Message boxes: 1 and 2 choose the first or the second option of a
 choice, and a double click on an option chooses it and closes the box;
