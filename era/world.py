@@ -402,7 +402,7 @@ query("Player", "income", [("resource", INT)], INT,
       "What towns, mines, heroes and artifacts bring of a resource on an ordinary day.")
 query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
 command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
-        "Hide the land around a square from every other team.")
+        "Hide the land around a square from every other team. Any radius will do, a large one hides the whole layer.")
 query("Player", "allied", [("other", Ref("Player"))], BOOL, "On the same team.")
 query("Player", "passage", [("color", INT)], BOOL,
       "Whether the player visited the Keymaster's Tent of a color, the subtype of a border guard.")
@@ -411,7 +411,7 @@ command("Player", "give", [("resource", INT), ("amount", INT)],
 command("Player", "take", [("resource", INT), ("amount", INT)],
         "Take from a resource. Refused if the player has less.")
 command("Player", "reveal", [("center", Ref("Square")), ("radius", INT)],
-        "Show the land around a square to the player and the allies.")
+        "Show the land around a square to the player and the allies. Any radius will do, a large one shows the whole layer.")
 
 # What a person sees outside the own turn, such as a hero who learns from a
 # defense. During the own turn the dialogs of `ui` do the same.
@@ -863,8 +863,9 @@ command("Square", "gate", [("upright", BOOL), ("warded", BOOL)],
         "Close a pass with a garrison that nobody holds. Its entrance is this square. An upright gate closes a way that "
         "runs from west to east, and no magic works in a warded one.")
 command("Square", "place", [("kind", INT), ("subtype", INT)],
-        "Put an object on open ground, its lower right corner on this square. Refused if something is in the way. A band "
-        "or a pile needs this square alone.")
+        "Put an object on open ground, its lower right corner on this square. A band or a pile needs this square alone. "
+        "Refused if something is in the way, and for a kind that the game keeps a record for, such as a mine, a dwelling, "
+        "a bank, a shipyard or a town. A dwelling and a bank can `replace` an object that covers as much.")
 command("Square", "lay", [("kind", INT), ("subtype", INT)],
         "The same for magical ground that may run under what stands beside it.")
 

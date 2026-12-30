@@ -603,12 +603,15 @@ int playerSees(playerData& self, Call& c)
     return number(c, (::GetMapExtra(at.x, at.y, at.z) & (1 << colorOf(self))) != 0);
 }
 
+// A radius that no map exceeds, from one corner to the other.
+static int wholeMap(int radius) { return min(radius, MAP_WIDTH + MAP_HEIGHT); }
+
 int playerShroud(playerData& self, Call& c)
 {
     const type_point at = squarePoint(c.args[0]);
     if (!findSquare(c.args[0]) || c.args[1] < 0)
         return fault(c, "a shroud needs a square of this map and a radius");
-    gpGame->ResetVisibility(at.x, at.y, at.z, colorOf(self), min(c.args[1], int(MAP_WIDTH)));
+    gpGame->ResetVisibility(at.x, at.y, at.z, colorOf(self), wholeMap(c.args[1]));
     gpGame->ResetAllPlayerVisibility();
     return Done;
 }
@@ -651,10 +654,10 @@ int playerTake(playerData& self, Call& c)
 
 int playerReveal(playerData& self, Call& c)
 {
-    if (!findSquare(c.args[0]) || unsigned(c.args[1]) > unsigned(MAP_WIDTH))
+    if (!findSquare(c.args[0]) || c.args[1] < 0)
         return fault(c, "a view needs a square of this map and a radius");
     const type_point at = squarePoint(c.args[0]);
-    gpGame->SetVisibility(at.x, at.y, at.z, colorOf(self), c.args[1], false);
+    gpGame->SetVisibility(at.x, at.y, at.z, colorOf(self), wholeMap(c.args[1]), false);
     return Done;
 }
 
