@@ -15,8 +15,6 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_career.h"
-#include "era_rounds.h"
 #include "era_creatures.h"
 #include "era_actions.h"
 #include "era_magic.h"

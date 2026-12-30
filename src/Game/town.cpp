@@ -4,7 +4,6 @@
 #include "era_repairs.h"
 #include "era_guild.h"
 #include "era_enhancement.h"
-#include "era_career.h"
 #include "era_options.h"
 #include "era_skills.h"
 

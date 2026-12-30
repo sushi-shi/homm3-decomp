@@ -20,8 +20,6 @@
 #include "combatwindow.h"
 #include "spelldefs.h"
 #include "era_specialist.h"
-#include "era_hero_view.h"
-#include "era_career.h"
 #include "era_arcana.h"
 #include "era_hooks.h"
 #include "bridge.h"

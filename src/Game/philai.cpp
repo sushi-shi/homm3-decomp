@@ -9,7 +9,6 @@
 #include "era_troops.h"
 #include "era_mixed.h"
 #include "era_landmarks.h"
-#include "era_hooks.h"
 #include <limits.h>
 #include "era_calendar.h"
 #include "includes.h"

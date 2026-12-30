@@ -4,9 +4,7 @@
 #include "era_beasts.h"
 #include "era_enhancement.h"
 #include "era_fate.h"
-#include "era_machines.h"
 #include "era_career.h"
-#include "era_field.h"
 #include "era_hooks.h"
 #include "objnames.h"
 

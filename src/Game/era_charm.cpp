@@ -13,8 +13,6 @@
 #include "creaturetype.h"
 #include "era.h"
 #include "era_before_battle.h"
-#include "module_memory.h"
-#include "era_landmarks.h"
 #include "era_troops.h"
 #include <limits.h>
 #include "era_language.h"

@@ -7,7 +7,6 @@
 #include "era_repairs.h"
 #include "era_spell_hints.h"
 #include "era_creatures.h"
-#include "era_machines.h"
 #include "drawing.h"
 
 #include "bitmap16.h"

@@ -23,8 +23,6 @@
 #include "customcampaign.h"
 #include "development.h"
 #include "era_dialog.h"
-#include "era_input.h"
-#include "era_landmarks.h"
 #include "era_troop_view.h"
 #include "era_skills.h"
 #include "era_inventory.h"

@@ -29,7 +29,6 @@
 #include "era_town_menu.h"
 #include "era_input.h"
 #include "advmgr.h"
-#include "era_window.h"
 #include "font.h"
 #include "resourcemanager.h"
 #include "bridge.h"

@@ -14,8 +14,6 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_career.h"
-#include "era_dialog.h"
 #include "era_window.h"
 #include "era_relics.h"
 #include "era_gear.h"

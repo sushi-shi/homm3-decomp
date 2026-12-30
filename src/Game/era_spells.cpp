@@ -19,10 +19,8 @@
 #include "era_gear.h"
 #include "era_arcana.h"
 #include "era_creatures.h"
-#include "era_career.h"
 #include "era_skills.h"
 #include "era_magic.h"
-#include "era_landmarks.h"
 #include "soundmgr.h"
 #include "era_cells.h"
 #include "mapcell.h"
@@ -35,7 +33,6 @@
 #include "era_hooks.h"
 #include "advmgr.h"
 #include "state.h"
-#include "era_options.h"
 #include <limits.h>
 
 #include <string.h>

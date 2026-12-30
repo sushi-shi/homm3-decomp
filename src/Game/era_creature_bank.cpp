@@ -20,7 +20,6 @@
 #include "cmbtmgr.h"
 #include "era_lang.h"
 #include "misc.h"
-#include "era_abyss.h"
 #include "era_profile.h"
 #include "era_window.h"
 #include "era_rules.h"

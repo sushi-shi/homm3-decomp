@@ -26,7 +26,6 @@
 #include "winmgr.h"
 #include "era_career.h"
 #include "era_levels.h"
-#include "era_training.h"
 #include "bridge.h"
 
 

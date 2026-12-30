@@ -25,7 +25,6 @@
 #include "era_creatures.h"
 #include "era_modes.h"
 #include "era_rules.h"
-#include "era_options.h"
 #include "era_repairs.h"
 #include "era_skills.h"
 #include "era_battle_hooks.h"

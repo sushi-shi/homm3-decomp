@@ -10,10 +10,8 @@
 #include "era_career.h"
 #include "era_hero_view.h"
 #include "era_hooks.h"
-#include "era_options.h"
 #include "era_repairs.h"
 #include "era_skills.h"
-#include "era_ten_skills.h"
 #include "bridge.h"
 
 #include <string.h>

@@ -20,7 +20,6 @@
 #include "era_options.h"
 #include "era_store.h"
 #include "era_rules.h"
-#include "era_career.h"
 #include "era_factions.h"
 #include "era_profile.h"
 #include "era_trainer.h"
@@ -35,7 +34,6 @@
 #include "era_rule_host.h"
 #include "state.h"
 #include "era_cells.h"
-#include "era_dialog.h"
 #include "era_window.h"
 
 #include <stdio.h>

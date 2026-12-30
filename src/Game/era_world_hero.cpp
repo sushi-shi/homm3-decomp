@@ -27,7 +27,6 @@
 #include "era_skills.h"
 #include "era_magic.h"
 #include "era_repairs.h"
-#include "era_skills.h"
 #include "era_dialog.h"
 #include "era_options.h"
 #include "era_rule_events.h"

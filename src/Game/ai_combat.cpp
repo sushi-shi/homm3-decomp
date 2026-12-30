@@ -2,7 +2,6 @@
 #include "era_relics.h"
 #include "era.h"
 #include "era_rematch.h"
-#include "era_commanders.h"
 #include "era_creatures.h"
 #include <limits.h>
 #include "includes.h"

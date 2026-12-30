@@ -11,8 +11,6 @@
 #include "era_relics.h"
 #include "era_gear.h"
 #include "era_inventory.h"
-#include "era_machines.h"
-#include "era_dialog.h"
 #include "spelldefs.h"
 #include "text.h"
 #include "bridge.h"

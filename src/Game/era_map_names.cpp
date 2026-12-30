@@ -21,7 +21,6 @@
 #include "bitmap16.h"
 #include "winmgr.h"
 #include "era.h"
-#include "era_enhancement.h"
 #include "era_rules.h"
 #include "era_language.h"
 #include "era_map_names.h"

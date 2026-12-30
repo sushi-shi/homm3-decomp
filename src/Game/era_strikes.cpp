@@ -13,7 +13,6 @@
 #include "era_actions.h"
 #include "era_battle_memory.h"
 #include "era_creatures.h"
-#include "era_rounds.h"
 #include "era_strikes.h"
 #include "bridge.h"
 #include "path.h"

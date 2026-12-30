@@ -16,7 +16,6 @@
 #include "era_wog_text.h"
 #include "era_hooks.h"
 #include "era_fate.h"
-#include "era_options.h"
 #include "era_repairs.h"
 #include <limits.h>
 #include "bridge.h"

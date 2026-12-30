@@ -4,8 +4,6 @@
 #include "era_machines.h"
 #include "era_fate.h"
 #include "era_emissary.h"
-#include "era_landmarks.h"
-#include "era_specialty.h"
 
 #include <fstream>
 #include <io.h>

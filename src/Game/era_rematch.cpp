@@ -12,7 +12,6 @@
 #include "kbwin.h"
 #include "cmbtmgr.h"
 #include "era.h"
-#include "era_difficulty.h"
 #include "era_battle_hooks.h"
 #include "era_hooks.h"
 #include "bridge.h"
@@ -23,7 +22,6 @@
 #include "era_editor.h"
 #include "era_window.h"
 #include "era_before_battle.h"
-#include "era_landmarks.h"
 #include "era_actor.h"
 
 namespace Era {

@@ -13,7 +13,6 @@
 #include "era_creatures.h"
 #include "era_calendar.h"
 #include "era_dialog.h"
-#include "era_machines.h"
 #include "era_dwelling_types.h"
 #include "era_garrison.h"
 #include "era_mixed.h"

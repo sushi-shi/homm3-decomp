@@ -12,7 +12,6 @@
 #include "era_rules.h"
 #include "era.h"
 #include "era_career.h"
-#include "era_options.h"
 #include "era_classes.h"
 #include "spelldefs.h"
 #include "cmbtmgr.h"

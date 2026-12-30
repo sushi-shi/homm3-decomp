@@ -14,7 +14,6 @@
 #include "era_display.h"
 #include "era_language.h"
 #include "era_marked_spells.h"
-#include "era_options.h"
 #include "era_rules.h"
 #include "bridge.h"
 #include "era_pixels.h"

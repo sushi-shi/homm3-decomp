@@ -38,7 +38,6 @@
 #include "era.h"
 #include "remote.h"
 #include "modpicture.h"
-#include "era_dialog.h"
 #include "era_language.h"
 #include "era_profile.h"
 #include "era_window.h"

@@ -1,8 +1,6 @@
 #include "era_hooks.h"
-#include "era_options.h"
 #include "era.h"
 #include "era_sites.h"
-#include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_troops.h"
 #include "era_fate.h"

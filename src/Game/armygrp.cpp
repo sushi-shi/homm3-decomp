@@ -7,7 +7,6 @@
 #include "era_magic.h"
 #include "era_events.h"
 #include "era_talents.h"
-#include "era_field.h"
 #include "era_mixed.h"
 #include "era_troops.h"
 #include "army.h"

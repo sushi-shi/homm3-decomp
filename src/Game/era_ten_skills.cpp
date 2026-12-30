@@ -25,7 +25,6 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "era.h"
-#include "era_career.h"
 #include "era_frame.h"
 #include "era_ten_skills.h"
 #include "era_window.h"
