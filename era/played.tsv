@@ -83,7 +83,7 @@ advanced_classes	extra spells of a Master and Grandmaster	works	Grandmaster magi
 advanced_classes	spells of a Master on troops	works	Stone Skin +15 defense (3+7+5), Bloodlust +10 attack, Haste +5 and +1 speed, Prayer +6, Bless added 866 mana to a blow of 3366, Bloodlust gave 3 attack for a kill.	
 advanced_classes	shields of a Master	works	Shield held off a blow of 155 whole, the next one of 120 went through; Fire Shield threw back 937 and 961 and called 20 Fire Elementals; Counterstrike answered with 126%.	
 advanced_classes	Clone, summons, Quicksand, Teleport	fixed	A clone of 80 has 108 creatures, but the field went on showing 80. The number is drawn anew when a rule changes it. 129 Energy Elementals came with a Fire Shield, a trap lay beside the shooters and four mines around the moved stack.	34f0d08fdb
-advanced_classes	training of spells	works	Key R lists rank and goal of every known spell; the line about shared ranks lay over the last fire spell and moved below Earth.	34f0d08fdb
+advanced_classes	training of spells	fixed	Key R lists rank and goal of every known spell. The line about shared ranks lay over the last fire spell and stands below Earth now.	34f0d08fdb
 advanced_classes	bonus page	fixed	All fields filled in; the line at the bottom said 'This is a test text' until the mouse moved.	34f0d08fdb
 advanced_classes	first class of an officer	fixed	After its first defeated stack the nine classes came up in battle, the choice Fighter was taken. The box of the secret class showed a leftover of the layout.	1c4b2055ec
 advanced_classes	Ranger	works	Shoots for 255, credits and class are on its sheet with 'Credits 90/50'; the second shot comes for one shot in three.	
@@ -365,3 +365,21 @@ hero_appearances	scenario	works	The cleric Ingham rides as a man, Adelaide as a 
 chronicles	scenario	not reached	The eight Heroes Chronicles campaigns are not in this installation.	
 town_services	scenario	works	Advanced Classes: the ~ key opened the menu with Smith, Enchanter and Market of Time, the button beside the town says 'Open town services (~)'. A rule set without any service shows no button.	
 veteran_curses	scenario	works	Magogs with 200,000 experience cast Curse on Dwarves before one of five attacks (50 percent at rank 10, before the resistance of Dwarves), and no Fireball or Death Ripple. Sorrow, Hell Steeds and Cyclopes not looked at.	
+advanced_classes	lessons of a Grandmaster Adventurer	fixed	'Coordinated atta' was cut off. 'Unified attack' fits.	95454e3d84
+advanced_classes	Battlemage	works	Before the first turn an Implosion at 1001 did 3003 and felled 180 Pikemen, and the war cry took their health from 10 to 9.	
+advanced_classes	Hunter	works	Crossbowmen had speed 57 in round one and shot first, and 6 in round two. The line said that the shooters take the first shot.	
+advanced_classes	Druid	works	Stone Skin on a Paladin in one battle came back for two rounds in the next one.	
+advanced_classes	magic artillery of Eagle Eye	works	369 and 712 damage before the first turn, with its line in the log.	
+advanced_classes	aura of a Leader	works	With 5 credits the Crusaders beside it had +5 attack, +5 defense and +2 speed, and lost them when it flew off.	
+advanced_classes	First Aid Tent	works	It healed 280, then up to 489 more, and 27 of 40 Swordsmen were 40 again. 854 were left for the battle.	
+advanced_classes	chests with Nobility and plunder	works	A Grandmaster Adventurer found 3000 extra gold in a chest.	
+advanced_classes	extra lessons with Learning	works	Two gardens taught a Grandmaster one point of knowledge each, and each time 'learns an additional lesson' gave one more.	
+advanced_classes	Market of Time	works	From the town menu Basic Necromancy was forgotten for 1000 gold.	
+advanced_classes	scouts	works	Walking back and forth at level 43 found a lookout and 7933 gold. The other finds were not seen.	
+advanced_classes	estates after a victory	works	8 gems and 1940 gold at level 43.	
+advanced_classes	Diplomacy after a victory	works	5 Medusas offered to join for 1530 gold and did, also twice more.	
+advanced_classes	gold of a Brute	works	The Brute collected 230 gold after the battle.	
+advanced_classes	secret classes of officers	works	The nine classes clicked in the order of the riddle opened the Ancient, 125 credits and a victory the Fire Mage.	
+advanced_classes	clue of an obelisk	not reached	The test map has no obelisk, and none could be placed near the hero.	
+advanced_classes	goblins, regalia, patrols, computer's officers	not reached	Rare draws that did not come up. Read against the first version, the odds and amounts are the same.	
+advanced_classes	a network game	not reached	Needs a second person.	
