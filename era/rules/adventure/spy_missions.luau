@@ -158,7 +158,7 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
         town = nil
     end
     if not town then
-        local rows = {{label = words.infiltrate(), run = function() post(hero, owner, false) end}}
+        local rows: {Row} = {{label = words.infiltrate(), run = function() post(hero, owner, false) end}}
         if hero:skill(scouting) >= 3 then
             table.insert(rows, {label = words.protect(), run = function() post(hero, owner, true) end})
         end

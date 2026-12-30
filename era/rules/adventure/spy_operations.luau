@@ -33,7 +33,8 @@ end
 -- The hero whose spy guards a town.
 local function guardian(town: W.Town): W.Hero?
     local owner = town.owner
-    for _, hero in ipairs(if owner then owner.heroes else {}) do
+    if not owner then return nil end
+    for _, hero in ipairs(owner.heroes) do
         if guards:on(hero) and place:get(hero) == town.id + 1 then return hero end
     end
     return nil

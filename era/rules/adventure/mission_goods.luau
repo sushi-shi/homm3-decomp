@@ -1,11 +1,6 @@
 --!strict
-local E = require("../api/events")
 local C = require("../api/catalog")
 local W = require("../api/world")
-
-local function room(wallet: E.Wallet, resource: number): number
-    return 2147483647 - math.max(0, wallet.resources[resource])
-end
 
 local function dailyProduction(resource: number): number
     if resource == C.resource.gold then return 1000 end
@@ -21,4 +16,4 @@ local function endow(player: W.Player, common: number, rare: number, gold: numbe
     player:give(R.gold, gold)
 end
 
-return table.freeze({endow = endow, room = room, dailyProduction = dailyProduction})
+return table.freeze({endow = endow, dailyProduction = dailyProduction})

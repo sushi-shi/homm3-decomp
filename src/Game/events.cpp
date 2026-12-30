@@ -3573,6 +3573,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         visit.finish();
         return;
     }
+    // A rule may have fought with the hero and left the visit to the game.
+    visit.resume(current_hero, cell);
     // An artifact and a pile come later, when nobody guards them any more.
     if (((event == TREASURE_CHEST && !cell->objectIndex) || event == CAMPFIRE) && visit.refresh(current_hero, cell) &&
         Era::taking(*current_hero, point, human_player)) {
@@ -4206,6 +4208,7 @@ void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
 {
     Era::AdventureVisit visit(*current_hero, *cell, point, human_player);
     if (!Era::visiting(*current_hero, point, human_player)) {
+        visit.resume(current_hero, cell);
         if (visit.use() && visit.refresh(current_hero, cell))
             DoEventWanderingMonster(cell, current_hero, point, human_player);
         Era::visited(*current_hero, point, human_player);
