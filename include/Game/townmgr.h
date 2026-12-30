@@ -62,6 +62,11 @@ public:
 
 // DoCommand handles command IDs 0 through 11. Slot 6 is unused.
 enum ETownCommand {
+    // Neither does anything: the command is cleared each time the pointer
+    // comes to something else, and is none when the screen opens and for a
+    // move that is not allowed.
+    TOWN_COMMAND_CLEARED = -2,
+    TOWN_COMMAND_NONE = -1,
     TOWN_COMMAND_SELECT_SLOT = 0,
     TOWN_COMMAND_VIEW_ARMY = 1,
     TOWN_COMMAND_MERGE_ARMY = 2,
@@ -184,14 +189,43 @@ public:
         CHAT_EDIT_ID = 7001,
         NUM_TOWN_BUTTONS = 2
     };
+    // The panorama fills the upper part. Below it lie the town's panel, the
+    // two army strips beside it and the status line:
+    //
+    //         0         241                    800
+    //       0 +--------------------------------+
+    //         |            panorama            |
+    //     374 +---------+----------------------+
+    //         |  panel  | garrison strip       | 387
+    //         |         | visiting strip       | 483
+    //     555 +---------+----------------------+
+    //         |          status line           |
+    //         +--------------------------------+
+    enum ETownScreenLayout {
+        PANORAMA_HEIGHT = 374,
+        STRIP_X = 241,
+        GARRISON_STRIP_Y = 387,
+        VISITING_STRIP_Y = 483,
+        STATUS_X = 7,
+        STATUS_Y = 555,
+        STATUS_WIDTH = 734,
+        STATUS_HEIGHT = 19,
+        // The quick views a right click opens for a town of the list and
+        // for the owner of a strip.
+        TOWN_VIEW_X = 520,
+        HERO_VIEW_X = 320,
+        QUICK_VIEW_Y = 370,
+        // Lines of chat over the panorama.
+        CHAT_LINES = 15
+    };
     // The lower part is the high-resolution interface's picture
     // (HasFramedScreenArt in canvas.h).
     bool m_framedArt;
     i32 topTown;  // town-list scroll offset (UpdateTownLocators)
     // One building hotspot ID per panorama pixel.
     u16* zBuffer;
-    // The building under a screen point, or -1 for none and for a point
-    // outside the window.
+    // The building under a screen point, or TOWN_HOTSPOT_NONE for none and
+    // for a point outside the window.
     i32 BuildingAt(i32 screenX, i32 screenY) const
     {
         if (!Contains(screenX, screenY))
@@ -255,6 +289,9 @@ public:
         CREATURE_P0 = 0x352, CREATURE_P1, CREATURE_P2, CREATURE_P3,
         CREATURE_P4, CREATURE_P5, CREATURE_P6, CREATURE_P7
     };
+    enum { BACKGROUND_ID = 0 };
+    // In place of a number of guilds: those in the local player's towns.
+    enum { OWN_GUILDS = -1 };
     // The background is the high-resolution interface's.
     bool m_framedArt;
     // Only the local player's column opens a hero or creature detail view.
@@ -272,6 +309,11 @@ private:
         GUILDS_FOR_BEST_CREATURE = 4,
         GUILDS_FOR_INCOME = 5
     };
+    enum ELayout {
+        STATUS_X = 9,
+        STATUS_Y = 556,
+        STATUS_WIDTH = 734
+    };
     void SetupThievesGuild(i32 iThievesGuilds);
     void SetRolloverText(i32 codeY);
 public:
@@ -281,6 +323,12 @@ public:
 // The town hall shows building choices in a grid.
 class THallWindow : public CAdvPopup {
 public:
+    enum { BACKGROUND_ID = 0 };
+    enum ELayout {
+        STATUS_X = 3,
+        STATUS_Y = 555,
+        STATUS_WIDTH = 741
+    };
     // The background is the high-resolution interface's.
     bool m_framedArt;
     i32 m_field60;
@@ -294,8 +342,17 @@ public:
 class TMageGuildWindow : public CAdvPopup {
 public:
     enum {
+        BACKGROUND_ID = 0,
+        ROLLOVER_BACK_ID = 2,
+        ROLLOVER_TEXT_ID = 3,
         TITLE_BACK_ID = 400,
         TITLE_TEXT_ID = 401
+    };
+    // The status line's text. Its bar is a pixel shorter on either side.
+    enum ELayout {
+        STATUS_X = 8,
+        STATUS_Y = 556,
+        STATUS_WIDTH = 736
     };
     // The background is the high-resolution interface's: the wall with
     // the scrolls hangs lower, below a title bar.
@@ -442,6 +499,8 @@ public:
     THeroID InvitedBy(i32 playerPos) const;
 
 private:
+    // m_chosen when a hero is drawn at random.
+    enum { RANDOM_HERO = -1 };
     std::vector<THeroID> m_candidates;
     i32 m_chosen;
 };
@@ -471,6 +530,14 @@ public:
         INVITE_PREVIOUS_ID = 401,
         INVITE_NEXT_ID = 402,
         INVITE_LABEL_ID = 403
+    };
+    // The portrait of the invited hero between its two arrows.
+    enum EInvitationLayout {
+        INVITE_X = 214,
+        INVITE_Y = 427,
+        INVITE_ARROW_WIDTH = 11,
+        INVITE_ARROW_HEIGHT = 24,
+        INVITE_ARROW_GAP = 2
     };
     // Index into playerData::recruits.
     i32 m_selectedRecruit;  // cleared by the constructor
@@ -520,6 +587,12 @@ public:
         // The Portal of Summoning opens a separate recruitment dialog.
         ROW_SUMMONING_OFFSET = kNumCreatureTypesPerTown,
         ROW_SLOT_COUNT = ROW_SUMMONING_OFFSET + 1
+    };
+    enum { BACKGROUND_ID = 0 };
+    enum ELayout {
+        STATUS_X = 3,
+        STATUS_Y = 555,
+        STATUS_WIDTH = 741
     };
     bool use8;
     // The background is the high-resolution interface's.
@@ -600,6 +673,8 @@ public:
     // The current modal town page.
     CAdvPopup* dialogWindow;
     heroWindow* multiWin;
+    // After a click on Split the next slot takes a part of the stack.
+    enum EDivideStatus { NOT_DIVIDING = 0, DIVIDING = 1 };
     i32 divideStatus;
     i32 recruitSelected;
     u8 currentDwellingIDOff[kNumCreatureTypesPerTown];
@@ -612,8 +687,8 @@ public:
                    type_garrison_base_window* garrisonWindow);
     bool IsCommandAllowed(i32 inCommand, bool isGarrison) const;
     // The quick army management (armyshortcuts.h) for a left click on
-    // slot (0..6, or -1 for the portrait) of a strip. Returns whether it
-    // took the click.
+    // slot (0..6, or NO_ARMY_SLOT for the portrait) of a strip. Returns
+    // whether it took the click.
     bool DoArmyShortcut(strip* clicked, i32 slot, i32 qualifier);
     // Swap the garrison and the visiting army slot by slot (Ctrl on a
     // portrait in the HD edition).
@@ -622,7 +697,8 @@ public:
     void ClearArmySelection();
     // The creature panel of the HD edition: the dwelling level (0..6) of
     // a panel slot, kNumCreatureTypesPerTown for the Portal of
-    // Summoning, -1 for an empty slot.
+    // Summoning, NO_PANEL_LEVEL for an empty slot.
+    enum { NO_PANEL_LEVEL = -1 };
     i32 GetPanelLevel(i32 slot) const;
     // Buy as many creatures of a level (or the portal) as the pool and
     // the treasury allow into the garrison; basic buys the level's
