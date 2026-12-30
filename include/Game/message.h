@@ -44,6 +44,7 @@ enum ERightButtonNotice {
 // and, in its low byte, the character the key types on the player's
 // keyboard layout, 0 for none (inputManager::AsciiConvert).
 const i32 MESSAGE_KEY_TYPED = 0x10000;
+const i32 MESSAGE_KEY_CHARACTER_MASK = 0xff;
 
 // A zero result continues dispatch to the next manager.
 enum EMessageDispatchResult {
