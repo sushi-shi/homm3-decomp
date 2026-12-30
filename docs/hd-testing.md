@@ -266,9 +266,10 @@ nix run .#gametest -- approve hd 'hd/800x600-16/start/*'
 ```
 
 Approval copies the pictures into the references folder, drops those the
-scripts no longer make and rewrites the manifest; commit the manifest with the change that made the picture
-change. A run whose reference file does not hash to the manifest says so
-in the index ("not the approved one").
+scripts no longer make and rewrites the manifest; commit the manifest
+with the change that made the picture change. A run whose reference file
+does not hash to the manifest says so in the index ("not the approved
+one").
 
 ## Comparing with the HD mod
 
