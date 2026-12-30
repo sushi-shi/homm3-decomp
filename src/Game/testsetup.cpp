@@ -271,7 +271,7 @@ bool TestSetup(const std::vector<std::string>& words)
         return false;
     const i16 firstOfItsKind = 0;
     cell->type = TAdventureObjectType(value[SETUP_PLACE_TYPE]);
-    cell->is_trigger = 1;
+    cell->is_trigger = true;
     cell->objectIndex = firstOfItsKind;
     cell->extraInfo = value[SETUP_PLACE_DATA];
     return true;

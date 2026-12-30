@@ -45,4 +45,7 @@
 #ifndef USER_DEFAULT_SCREEN_DPI
 #define USER_DEFAULT_SCREEN_DPI 96
 #endif
+
+// Windows gives no thread this id.
+const DWORD NO_THREAD_ID = 0;
 #endif
