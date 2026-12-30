@@ -11,6 +11,7 @@
 #include "bitmap816.h"
 #include "border.h"
 #include "button.h"
+#include "canvas.h"
 #include "exec.h"
 #include "difficulty.h"
 #include "game.h"
@@ -141,9 +142,13 @@ TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
 
     Widgets.reserve(NWIDGETS);
 
+    // The high-resolution interface has a picture of the dialog's height;
+    // without it the game's 800 x 600 one is cut at the bottom.
+    const char* background = gScreen.highResolutionLayout
+        && HasInterfaceArt("HD_Puzzl.pcx") ? "HD_Puzzl.pcx" : "puzzle.pcx";
     bitmapBorder* backgroundBorder =
         new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
-                         "puzzle.pcx", widget::BITMAP_BORDER);
+                         background, widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 

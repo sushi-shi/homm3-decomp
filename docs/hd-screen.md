@@ -30,3 +30,9 @@ white frame stands in on larger screens and the game's own frames at
 In View World a drag past the radar's right or bottom edge goes to the
 edge of the map on every map size. In the original it jumps back to the
 middle of a small map.
+
+## Puzzle map
+
+The puzzle opens as an 800 x 582 dialog over the adventure map, lined up
+with the map's cells, on HD's picture (`HD_Puzzl`) or on the upper part
+of the game's.
