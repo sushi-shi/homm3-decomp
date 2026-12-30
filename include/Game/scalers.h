@@ -43,7 +43,7 @@ enum EScaleStep {
 // Each function fills the rectangle out of target, which shows all of
 // source scaled to target's size, and reads only the source pixels that
 // rectangle needs. Pixels beyond the source's right and bottom edges
-// count as black.
+// repeat the edge.
 
 // Every target pixel takes the source pixel at its own position times
 // the source size over the target size, rounded down.

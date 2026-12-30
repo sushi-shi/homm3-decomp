@@ -45,9 +45,7 @@ inline i32 Mix(i32 from, i32 to, i32 weight)
 
 inline u32 SourcePixel(const TPixelPlane& source, i32 x, i32 y)
 {
-    if (x >= source.width || y >= source.height)
-        return 0;
-    return source.Row(y)[x];
+    return source.Row(min(y, source.height - 1))[min(x, source.width - 1)];
 }
 
 // The fixed-point step from one target pixel to the next.

@@ -157,8 +157,7 @@ private:
                && m_pictureRect.bottom - m_pictureRect.top == gScreen.height;
     }
     // Draw a rectangle of the screen, in screen pixels, into the window.
-    // painting: the whole window is painted, not only what the game changed.
-    void Show(HDC window, const RECT& rect, bool painting);
+    void Show(HDC window, const RECT& rect);
     void PaintBars(HDC window);
     void ShowEverything(HDC window);
     // Scale the part out of the picture into the window-sized one.
@@ -314,7 +313,7 @@ void TGdiPresenter::Fit()
     }
 }
 
-void TGdiPresenter::Show(HDC window, const RECT& requested, bool painting)
+void TGdiPresenter::Show(HDC window, const RECT& requested)
 {
     RECT rect;
     if (!m_buffers.IsOpen() || !ClipToScreen(requested, rect))
@@ -379,12 +378,6 @@ void TGdiPresenter::Show(HDC window, const RECT& requested, bool painting)
         out.bottom = scaledHeight;
 
     Scale(out);
-    // As in the HD edition, the 2xSaI filters leave the window's last column
-    // and row as they are until the window is painted.
-    if (Enlarges() && !painting) {
-        out.right = min(out.right, scaledWidth - 1);
-        out.bottom = min(out.bottom, scaledHeight - 1);
-    }
     BitBlt(window, m_pictureRect.left + out.left, m_pictureRect.top + out.top,
            out.right - out.left, out.bottom - out.top, m_scaled.dc, out.left,
            out.top, SRCCOPY);
@@ -407,7 +400,7 @@ void TGdiPresenter::ShowEverything(HDC window)
 {
     PaintBars(window);
     RECT screen = {0, 0, gScreen.width, gScreen.height};
-    Show(window, screen, true);
+    Show(window, screen);
 }
 
 void TGdiPresenter::Present(const RECT& rect)
@@ -416,7 +409,7 @@ void TGdiPresenter::Present(const RECT& rect)
     EnterCriticalSection(&m_lock);
     if (m_buffers.Take(rect, dirty)) {
         HDC window = GetDC(hwndApp);
-        Show(window, dirty, false);
+        Show(window, dirty);
         ReleaseDC(hwndApp, window);
     }
     LeaveCriticalSection(&m_lock);
@@ -441,7 +434,7 @@ void TGdiPresenter::RedrawPointer(const RECT& oldRect, const RECT& newRect)
     HDC window = GetDC(hwndApp);
     RECT both;
     UnionRect(&both, &oldRect, &newRect);
-    Show(window, both, false);
+    Show(window, both);
     ReleaseDC(hwndApp, window);
     LeaveCriticalSection(&m_lock);
 }
@@ -688,14 +681,7 @@ void TGdiPresenter::Scale(const RECT& out)
         pass.source.width = scaledWidth + 1;
         pass.source.height = scaledHeight + 1;
         pass.target = scaled;
-        // The first column and row have no pixel before them. As in the HD
-        // edition they are left out: they keep what the filter before this
-        // one drew there, or stay black.
-        RECT sharpened = out;
-        sharpened.left = max(1, sharpened.left);
-        sharpened.top = max(1, sharpened.top);
-        m_threads.Run(pass, sharpened, rows);
-        return;
+        break;
     }
     }
     m_threads.Run(pass, out, rows);
@@ -710,10 +696,5 @@ void TGdiPresenter::ChangeFilter(i32 step)
     m_enlargedCurrent = false;
     if (gpAdvManager)
         chatMan.AddChat("\x17%s}", g_32BitFilterNames[m_filter]);
-    EnterCriticalSection(&m_lock);
-    HDC window = GetDC(hwndApp);
-    const RECT screen = {0, 0, gScreen.width, gScreen.height};
-    Show(window, screen, false);
-    ReleaseDC(hwndApp, window);
-    LeaveCriticalSection(&m_lock);
+    InvalidateRect(hwndApp, NULL, FALSE);
 }
