@@ -17,8 +17,8 @@ local function temporary(battle: W.Battle): boolean
 end
 
 local function guards(battle: W.Battle, stack: W.Stack): boolean
-    return stack.side == 1 and not stack:is(trait.summoned) and not stack:is(trait.clone) and Guard.soldier(stack.creature)
-        and Guard.around(battle) ~= "other"
+    return stack.side == C.side.defender and not stack:is(trait.summoned) and not stack:is(trait.clone)
+        and Guard.soldier(stack.creature) and Guard.around(battle) ~= "other"
 end
 
 -- It never takes an earned rank away.
@@ -29,7 +29,7 @@ local function rank(battle: W.Battle, stack: W.Stack): number
     local days = G.measure("duration", 0, {
         of = "neutral_training", rank = math.max(1, stack.tier), level = 1 + game.difficulty, low = 1,
     })
-    local hero = battle:hero(0)
+    local hero = battle:hero(C.side.attacker)
     local level = if hero then hero.level else 1
     return math.min(math.max(0, game.day - 1) // days, math.clamp(level + game.difficulty, 1, 10))
 end
@@ -50,13 +50,16 @@ local talent = table.freeze({
 local function one(kind: string, detail: C.Spell | string, level: C.Amount): Lines.Line
     return Lines.plain(kind, if type(detail) == "string" then string.byte(detail) else detail, level)
 end
+local spell = C.spell
 local drawn: {Lines.Line} = {
-    one("f", "D", 1), one("L", 29 :: C.Amount, 30), one("L", 29 :: C.Amount, 30), one("j", 16, 50),
-    one("c", 78, 100), one("f", "F", 1), one("f", "c", 1), one("f", "R", 1), one("e", "=", 100),
-    one("l", 114 :: C.Creature, 25), one("f", "b", 1), one("K", 15, 75), one("f", "s", 1), one("f", "B", 1),
-    one("f", "A", 1), one("f", "E", 1), one("f", "r", 1), one("j", 15, 50), one("k", 15, 50), one("k", 21, 25),
-    one("K", 50, 50), one("j", 52, 50), one("j", 45, 50), one("w", "m", 1), one("a", 74, 20), one("K", 17, 25),
-    one("w", "E", 1), one("s", 30, 0), one("g", "%", 50), one("W", "+", 30),
+    one("f", "D", 1), one("L", 29 :: C.Amount, 30), one("L", 29 :: C.Amount, 30), one("j", spell.iceRay, 50),
+    one("c", spell.dispelHelpful, 100), one("f", "F", 1), one("f", "c", 1), one("f", "R", 1), one("e", "=", 100),
+    one("l", C.creature.fireElemental, 25), one("f", "b", 1), one("K", spell.magicBolt, 75), one("f", "s", 1),
+    one("f", "B", 1), one("f", "A", 1), one("f", "E", 1), one("f", "r", 1), one("j", spell.magicBolt, 50),
+    one("k", spell.magicBolt, 50), one("k", spell.spontaneousCombustion, 25), one("K", spell.sorrow, 50),
+    one("j", spell.misfortune, 50), one("j", spell.weakness, 50), one("w", "m", 1), one("a", spell.paralyze, 20),
+    one("K", spell.lightningBolt, 25), one("w", "E", 1),
+    one("s", spell.protectionFromAir, 0), one("g", "%", 50), one("W", "+", 30),
 }
 
 -- The draw of each place, kept for a battle that is fought again: up to four
@@ -78,8 +81,9 @@ local function draw(stack: W.Stack): number
     local own = Lines.of(stack.creature)
     local available: {Talent} = {}
     for n: Talent, line in ipairs(drawn) do
-        if n == 3 or Lines.has(own, line.kind, line.detail) or (n == 17 and stack.casts > 3)
-            or ((n == 13 or n == 16) and stack.shots <= 0) then continue end
+        if n == talent.partialBlockAgain or Lines.has(own, line.kind, line.detail)
+            or (n == talent.reborn and stack.casts > 3)
+            or ((n == talent.closeShot or n == talent.noMeleePenalty) and stack.shots <= 0) then continue end
         table.insert(available, n)
     end
     local code = 0
@@ -106,7 +110,7 @@ local function gifts(stack: W.Stack): number
     end
     -- One spell is what a reborn stack needs to rise again.
     for _, n in ipairs(numbers(code % span)) do
-        if n == 17 and stack.casts <= 0 then stack.casts = 1 end
+        if n == talent.reborn and stack.casts <= 0 then stack.casts = 1 end
     end
     return code % span
 end

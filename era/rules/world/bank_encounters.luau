@@ -40,14 +40,14 @@ end
 -- reinforcements, even when the map author supplied a different army.
 local function calm(battle: W.Battle, stack: W.Stack)
     local place = battle.place
-    if stack.side == 1 and place and place.kind == utopia
+    if stack.side == C.side.defender and place and place.kind == utopia
         and (G.enabled("dragonmaster") or G.enabled("guard_growth")) then
         stack:mark(C.trait.noMorale, true)
     end
 end
 
 local function utopiaMorale(e: E.BattleSetup, _r: E.BattleSetupResult)
-    for _, stack in ipairs(e.battle:stacks(1)) do calm(e.battle, stack) end
+    for _, stack in ipairs(e.battle:stacks(C.side.defender)) do calm(e.battle, stack) end
 end
 
 local function newcomer(e: E.StackEntered, _r: E.StackEnteredResult)
