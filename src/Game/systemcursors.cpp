@@ -28,8 +28,7 @@ const TPixel32 KEY_32 = 0x0000ffff;
 // its environment.
 bool UnderGamescope()
 {
-    HMODULE ntdll = GetModuleHandleA("ntdll.dll");
-    if (!ntdll || !GetProcAddress(ntdll, "wine_get_version"))
+    if (!UnderWine())
         return false;
     const char* const namedDesktops[] = {
         "ENABLE_GAMESCOPE_WSI", "DESKTOP_SESSION", "XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP"

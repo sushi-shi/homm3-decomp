@@ -29,9 +29,14 @@ i32 PointerDpi();
 // when the presenter shows the picture itself. A window has a client
 // area of the screen's size at winX, winY; a resizable one is no larger
 // than its monitor's work area. Full screen is a display mode at 0, 0,
-// or for a resizable window the whole monitor without a frame.
+// or for a resizable window the whole monitor without a frame, and as many
+// rows more as the presenter asks for.
 void GameWindowShape(bool fullScreen, DWORD& style, DWORD& exStyle,
                      RECT& window);
+// The monitor the game window is on.
+RECT WindowMonitorArea();
+// Give the game window that shape, and the menu bar a window has.
+void SwitchGameWindow(bool fullScreen);
 
 // Called by the window procedure before the game handles a message:
 // Shift+Esc and the keys and window states that confine the pointer.
@@ -41,5 +46,9 @@ bool HandleWindowRules(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 // Confine the pointer to the picture, or release it, by the rules of
 // UI.ClipCursor. The presenter calls it when the picture moves.
 void UpdatePointerConfinement();
+
+// The game runs under Wine, and that on a Mac.
+bool UnderWine();
+bool UnderWineOnMac();
 
 #endif

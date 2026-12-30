@@ -192,6 +192,7 @@ HD data folder, the values written to the player's settings file
 | --- | --- | --- |
 | `unchanged` | Without `_HD3_Data`, every scripted screen and window list is identical, pixel for pixel, to what the reference engine build shows. | That unscripted screens are unchanged, or anything about sound, video timing or the network. |
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved. | That they look like HD's: approval says someone looked, not that it matches the mod. |
+| `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, and the game draws the same screens. | How the window looks: the pictures are the screen buffer, before any scaling. `driver.log` says `shown with GDI` when the display has no OpenGL. |
 
 ### The reference engine build
 

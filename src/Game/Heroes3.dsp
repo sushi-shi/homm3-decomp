@@ -44,8 +44,8 @@ RSC=rc.exe
 # ADD BASE CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
 # ADD CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
 LINK32=link.exe
-# ADD BASE LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
-# ADD LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
+# ADD BASE LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib opengl32.lib comctl32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
+# ADD LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib opengl32.lib comctl32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
 # Begin Target
 
 # Name "Heroes3 - Win32 Release"
@@ -457,6 +457,30 @@ SOURCE=.\philai.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\openglcolors.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\opengldrawing.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglmenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglpresenter.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglrenderer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglshaders.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\presenter.cpp
 # End Source File
 # Begin Source File
@@ -554,6 +578,10 @@ SOURCE=.\sacrifice_window.cpp
 # Begin Source File
 
 SOURCE=.\scalers.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\screenbuffers.cpp
 # End Source File
 # Begin Source File
 
@@ -1243,6 +1271,30 @@ SOURCE=..\..\include\Game\philai.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\opengl.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\opengldrawing.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglmenu.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglrenderer.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglsettings.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglshaders.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\presenter.h
 # End Source File
 # Begin Source File
@@ -1380,6 +1432,10 @@ SOURCE=..\..\include\Game\scale2xsai.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\scalers.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\screenbuffers.h
 # End Source File
 # Begin Source File
 

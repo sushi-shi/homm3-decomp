@@ -3,7 +3,9 @@
 #include "presenter.h"
 
 #include "hdoptions.h"
+#include "hdwindow.h"
 #include "kbwin.h"
+#include "prefs.h"
 #include "truecolor.h"
 
 TPresenter* gpPresenter = NULL;
@@ -35,16 +37,25 @@ void CreatePresenter()
         gpPresenter = NewGdiPresenter(
             static_cast<EGraphicsMode>(gHDOptions.presentationMode));
         break;
-    // The OpenGL modes are shown in the GDI window of the same depth for
-    // now.
     case GRAPHICS_MODE_OPENGL:
-        gpPresenter = NewGdiPresenter(GRAPHICS_MODE_GDI_RESIZABLE);
-        break;
     case GRAPHICS_MODE_OPENGL_32:
-        gpPresenter = NewGdiPresenter(GRAPHICS_MODE_GDI_32_RESIZABLE);
+        gpPresenter = NewOpenGlPresenter();
         break;
     default:
         gpPresenter = NewDirectDrawPresenter();
         break;
     }
+}
+
+void OpenPresenter()
+{
+    if (gpPresenter->Open())
+        return;
+    delete gpPresenter;
+    gpPresenter = NewGdiPresenter(TrueColorScreen() ? GRAPHICS_MODE_GDI_32_RESIZABLE
+                                                    : GRAPHICS_MODE_GDI_RESIZABLE);
+    // Its full-screen window has not quite the same size.
+    if (gConfig.wc.bFullScreen)
+        SwitchGameWindow(true);
+    gpPresenter->Open();
 }

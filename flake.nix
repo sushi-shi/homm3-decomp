@@ -31,14 +31,49 @@
       # (GPL-2.0-or-later), for the game's "BSA" filters. It is not part of
       # this tree: the build fetches the file, puts the HD edition's colour
       # test and averages in with our own edit, and compiles it in.
-      twoXSaI = pkgs.runCommand "homm3-2xsai-hd" {
-        src = pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/visualboyadvance-m/visualboyadvance-m/09fbcbac07148ea32add848722dab34a7eb4f6b5/src/filters/2xSaI.cpp";
-          sha256 = "01y0qiak6y787r99cbgq581wqvw23jw0gpv7z9w94bgsghk1vf2y";
-        };
-      } ''
+      twoXSaISource = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/visualboyadvance-m/visualboyadvance-m/09fbcbac07148ea32add848722dab34a7eb4f6b5/src/filters/2xSaI.cpp";
+        sha256 = "01y0qiak6y787r99cbgq581wqvw23jw0gpv7z9w94bgsghk1vf2y";
+      };
+      twoXSaI = pkgs.runCommand "homm3-2xsai-hd" { src = twoXSaISource; } ''
         mkdir -p "$out"
         sed -E -f ${./cmake/2xsai-hd.sed} "$src" > "$out/2xSaI.cpp"
+      '';
+      # The same file for the OpenGL modes: its decisions as a shader, in
+      # the lines of a C array.
+      twoXSaIGlsl = pkgs.runCommand "homm3-2xsai-glsl" { src = twoXSaISource; } ''
+        mkdir -p "$out"
+        {
+          echo "static const char* const g_2xSaIGlsl[] = {"
+          sed -n -E -f ${./cmake/2xsai-glsl.sed} "$src"
+          echo "};"
+        } > "$out/2xsai_glsl.inc"
+      '';
+
+      # AMD FidelityFX Super Resolution 1.0.2 (MIT) for the filters FSR and
+      # RCAS of the OpenGL modes. Not part of this tree either: the two
+      # headers are compiled in as text, unchanged, licence included, and
+      # openglshaders.cpp puts the HD edition's exact divisions between them.
+      # PLACEHOLDER HASHES: nobody has fetched these two files yet. Build
+      # once, and put the hash that nix reports in each place.
+      fsr1File = name: hash: pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/GPUOpen-Effects/FidelityFX-FSR/v1.0.2/ffx-fsr/${name}";
+        inherit hash;
+      };
+      ffxA = fsr1File "ffx_a.h" pkgs.lib.fakeHash; # PLACEHOLDER
+      ffxFsr1 = fsr1File "ffx_fsr1.h" pkgs.lib.fakeHash; # PLACEHOLDER
+      fsr1Glsl = pkgs.runCommand "homm3-fsr1-glsl" { inherit ffxA ffxFsr1; } ''
+        mkdir -p "$out"
+        lines() {
+          echo "static const char* const $1[] = {"
+          LC_ALL=C sed -f ${./cmake/shader-lines.sed} "$2"
+          echo
+          echo "};"
+        }
+        {
+          lines g_ffxA "$ffxA"
+          lines g_ffxFsr1 "$ffxFsr1"
+        } > "$out/fsr1_glsl.inc"
       '';
 
       tools = [ pkgs.cmake pkgs.ninja pkgs.python3 ];
@@ -110,7 +145,9 @@
                    -DHOMM3_WARNINGS_AS_ERRORS=ON
                    -DHOMM3_MSVC_DIR="$HOMM3_MSVC_DIR"
                    -DHOMM3_MSVC_OVERLAYS="$HOMM3_MSVC_OVERLAYS"
-                   -DHOMM3_2XSAI_SOURCE="${twoXSaI}/2xSaI.cpp")
+                   -DHOMM3_2XSAI_SOURCE="${twoXSaI}/2xSaI.cpp"
+                   -DHOMM3_2XSAI_GLSL="${twoXSaIGlsl}/2xsai_glsl.inc"
+                   -DHOMM3_FSR1_GLSL="${fsr1Glsl}/fsr1_glsl.inc")
           targets=()
           built=()
           for key in game h3maped h3ccmped; do
@@ -150,6 +187,8 @@
           fi
           ${sdk}
           export HOMM3_2XSAI_SOURCE="${twoXSaI}/2xSaI.cpp"
+          export HOMM3_2XSAI_GLSL="${twoXSaIGlsl}/2xsai_glsl.inc"
+          export HOMM3_FSR1_GLSL="${fsr1Glsl}/fsr1_glsl.inc"
           exec python3 -I tools/${script} "$@"
         '';
       };
