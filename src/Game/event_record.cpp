@@ -379,7 +379,7 @@ type_record_show_boat::type_record_show_boat(boat* _current_boat,
     // rewind, when it has no square yet. Existing boats keep their flag.
     if (Era::plugins() && !_current_boat->allocated && _current_boat->mapX == -1 &&
         _current_boat->mapY == -1 && _current_boat->mapZ == -1)
-        m_previousOccupied = 1;
+        m_previousOccupied = true;
 }
 
 type_event_record* type_record_show_boat::create()
@@ -1025,10 +1025,13 @@ void game::ResetVisibility(i32 start_x, i32 start_y, i32 z, i32 whichPlayer,
     }
 }
 
+// For discardSiteChanges: none of the moves stays.
+enum { AllMoves = -1 };
+
 void game::clear_event_records()
 {
     if (this == gpGame)
-        Era::discardSiteChanges(-1);
+        Era::discardSiteChanges(AllMoves);
     i32 i = recorded_events.size();
     while (i-- != 0)
         delete recorded_events[i];

@@ -180,6 +180,9 @@ void army::InitClean()
 // What a feature sets for all battles, see `Rules` in era/world.py.
 static bool battleRule(Era::World::Setting which) { return Era::setting(which) != 0; }
 
+// What iLuckStatus says of a strike beside the good luck of the game, 1.
+enum { BadLuckStrike = -1, PlainStrike = 0 };
+
 // The health of all creatures of a stack, none when it has fallen.
 static i32 lifeOf(const army& stack)
 {
@@ -1216,7 +1219,7 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
     if (!blast && !gpCombatManager->IsQuickCombat())
         WaitSample(SHOOT_SAMPLE);
     if (battleRule(Era::World::SettingSharedLuck))
-        iLuckStatus = 0;
+        iLuckStatus = PlainStrike;
 }
 
 // Turn to face the target, fire, then restore the original facing.
@@ -1507,7 +1510,7 @@ void army::stare(army* target, i32 stares)
             combatManager::DEFAULT_FRAME_DELAY, false);
     }
     Era::strike(*target, damage);
-    gpCombatManager->PowEffect(eSpellEffectNone, 1);
+    gpCombatManager->PowEffect(eSpellEffectNone, true);
     if (!gpCombatManager->IsQuickCombat())
         WaitEndSample(death_stare_sample);
 }
@@ -1815,7 +1818,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     if (armyToAttack->residualBlindness && armyToAttack->blindFactor == 0.0)
         special = true;
     if (battleRule(Era::World::SettingSharedLuck))
-        iLuckStatus = 0;
+        iLuckStatus = PlainStrike;
     return special;
 }
 
@@ -2030,7 +2033,7 @@ void army::CheckLuck()
         return;
     const i32 die = Era::setting(Era::World::SettingBadLuckRoll);
     if (die && iLuck < 0 && SRandom(1, die) <= -Era::luckLimit(iLuck)) {
-        iLuckStatus = -1;
+        iLuckStatus = BadLuckStrike;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample("badluck.82m");
             sprintf(gText, (*GameText)[GENERAL_TEXT_BAD_LUCK_FORMAT], GetName());
@@ -2744,7 +2747,7 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
         Era::struck(*this, *enemy, min(dealt, before - after), bIsShot, indirect);
     }
     if (!battleRule(Era::World::SettingSharedLuck))
-        iLuckStatus = 0;
+        iLuckStatus = PlainStrike;
     return fire_damage;
 }
 

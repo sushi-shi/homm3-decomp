@@ -2985,7 +2985,7 @@ void NewfullMap::update_random_generators()
 
         if (creature == eCreatureStoneGolem) {
             if (!setObjectType(dwelling->m_object, CREATURE_GENERATOR_4,
-                               CREATURE_GENERATOR_4_GOLEM_FACTORY, -1))
+                               CREATURE_GENERATOR_4_GOLEM_FACTORY, eTerrainNone))
                 continue;
             newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = CREATURE_GENERATOR_4_GOLEM_FACTORY;
@@ -3010,7 +3010,7 @@ void NewfullMap::update_random_generators()
                 }
             }
             if (generatorType < 0 ||
-                !setObjectType(dwelling->m_object, CREATURE_GENERATOR_1, generatorType, -1))
+                !setObjectType(dwelling->m_object, CREATURE_GENERATOR_1, generatorType, eTerrainNone))
                 continue;
         }
 
@@ -4019,7 +4019,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             // Its other blocked squares retain the initial all-ones word.
             if (bSetExtraInfo)
                 thisCell.extraInfo = object_type.Type == CREATURE_BANK && Era::plugins()
-                    ? 0xffffffffU : object.extraInfo;
+                    ? u32(-1) : object.extraInfo;
             thisCell.IsBlocked = 1;
             thisCell.Passable = 0;
             return;
@@ -4068,7 +4068,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
     if (thisCell.type == GARRISON && Era::plugins())
         Era::normalizeGate(thisCell);
     if (Era::gateClosed(thisCell))
-        thisCell.IsBlocked = 1;
+        thisCell.IsBlocked = true;
 
     if (HeroIsObscuring)
         thisHero->obscure_cell();
@@ -4192,7 +4192,7 @@ bool NewfullMap::setObjectType(CObject* object, i32 objectType,
                                i32 objectIndex, i32 terrain)
 {
     if (!object || u32(objectType) >= ADVENTURE_OBJECT_TRAIT_COUNT ||
-        (terrain != -1 && u32(terrain) >= kNumTerrainTypes))
+        (terrain != eTerrainNone && u32(terrain) >= kNumTerrainTypes))
         return false;
     i32 i = m_objectTypeTemplates[objectType].size();
     while (i--) {

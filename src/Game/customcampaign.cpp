@@ -1,5 +1,6 @@
 // Campaign files, scenario bonuses and progress between maps.
 #include "era.h"
+#include "era_none.h"
 #include "era_maps.h"
 #include "era_machines.h"
 #include "era_fate.h"
@@ -621,7 +622,7 @@ void t_start_secondary_skill_bonus::read(TAbstractFile* file, bool checkFile)
     m_hero = readBonusHero(file, checkFile);
     m_skill = read_uchar(file);
     m_level = read_uchar(file);
-    if (checkFile && (m_skill >= kNumSecSkills || m_level < 1 || m_level > kNumMasteries))
+    if (checkFile && (m_skill >= kNumSecSkills || m_level < eMasteryBasic || m_level > kNumMasteries))
         throw TGzInflateBuf::TDataError();
 }
 
@@ -987,7 +988,7 @@ i32 t_start_hero_options::get_start_position(i32 which) const
     // then reads memory before the list, so the ally and enemy flags can be
     // wrong or the game can crash. The crossover list above checks for this.
     if (which == t_campaign_state::BRIEFING_CHOICE_NONE && Era::installed())
-        which = 0;
+        which = t_campaign_state::BRIEFING_CHOICE_FIRST;
     return m_choices[which].m_player;
 }
 
@@ -1120,7 +1121,7 @@ void t_scenario::copyCrossoverArmy(const armyGroup& source, armyGroup& destinati
     for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         const i32 type = source.armies[i];
         if (u32(type) < m_crossoverCreatures.size() && m_crossoverCreatures[type])
-            destination.Add(TCreatureType(type), source.numTroops[i], -1);
+            destination.Add(TCreatureType(type), source.numTroops[i], Era::NoSlot);
     }
 }
 
@@ -2323,7 +2324,7 @@ bool t_campaign_header::start_scenario(
     } catch (const TGzInflateBuf::TDataError&) {
         if (!Era::installed())
             throw;
-        gbInNewGameSetup = 0;
+        gbInNewGameSetup = false;
         Era::endScenario();
         m_fileError = CAMPAIGN_FILE_DAMAGED;
         return false;
@@ -2874,10 +2875,10 @@ bool t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
     count = read_uchar(infile);
     if (check) {
         // Several scores can share one pool. Only -1 means no pool.
-        if (m_crossoverArrayIndex < -1 || m_crossoverArrayIndex >= count)
+        if (m_crossoverArrayIndex < Era::NoRow || m_crossoverArrayIndex >= count)
             return false;
         for (i = 0; i < m_mapScores.size(); ++i)
-            if (m_mapScores[i].m_index < -1 || m_mapScores[i].m_index >= count)
+            if (m_mapScores[i].m_index < Era::NoRow || m_mapScores[i].m_index >= count)
                 return false;
     }
     carryover_pool.resize(count);

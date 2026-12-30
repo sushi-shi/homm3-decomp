@@ -260,7 +260,7 @@ void type_AI_player::calculate_demand()
     // Replacement dwellings of ERA use the full creature table.
     const i32 count = Era::plugins() ? kNumCreatureAndSiegeWeaponTypes : kNumCreatureTypes;
     std::vector<type_creature_value> creatures(kNumCreatureAndSiegeWeaponTypes);
-    for (creature.type = TCreatureType(0); creature.type < kNumCreatureAndSiegeWeaponTypes;
+    for (creature.type = eCreaturePikeman; creature.type < kNumCreatureAndSiegeWeaponTypes;
          creature.type = TCreatureType(creature.type + 1)) {
         creatures[creature.type].type = creature.type;
         creatures[creature.type].amount = 0;
@@ -282,7 +282,7 @@ void type_AI_player::calculate_demand()
         }
     }
 
-    for (creature.type = TCreatureType(0); creature.type < count;
+    for (creature.type = eCreaturePikeman; creature.type < count;
          creature.type = TCreatureType(creature.type + 1))
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;

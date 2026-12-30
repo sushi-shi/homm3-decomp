@@ -7,6 +7,7 @@
 #include "gamecontext.h"
 #include "savegame.h"
 #include "era_input.h"
+#include "era_none.h"
 #include "era_profile.h"
 #include "era_creature_bank.h"
 #include "era_options_window.h"
@@ -28,6 +29,7 @@
 
 #include <algorithm>
 #include <bitset>
+#include <fcntl.h>
 #include <io.h>
 #include <map>
 #include <process.h>
@@ -240,7 +242,7 @@ bool SavedGameExists(char* filename)
     leaf += suffix;
     if (!Era::savePath(path, leaf.c_str()))
         return false;
-    i32 file = _open(path, 0);
+    i32 file = _open(path, _O_RDONLY);
     if (file != -1) {
         _close(file);
         return true;
@@ -1813,7 +1815,7 @@ button* TSingleSelectionWindow::sizeButton(i32 x, i32 xWithMods, i32 widthWithMo
 }
 
 TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0), m_selection(netPlayerHandler)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, heroWindow::NORMAL), m_selection(netPlayerHandler)
 {
     i32 i;
     StartMouseThread();
@@ -1970,7 +1972,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     if (Era::installed())
         Widgets.push_back(new textButton(
             622, 105, 128, 20, ACTIVE_RULES_ID, "gspbut2.def", Era::ruleBookTitle(),
-            "smalfont.fnt", 0, 1, false, 0, widget::BUTTON, font::PRIMARY));
+            "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, false, 0, widget::BUTTON, font::PRIMARY));
 
     iconWidget* mapSizeIcon = new iconWidget(
         714, 28, MAP_SIZE_ICON_WIDTH, MAP_SIZE_ICON_HEIGHT, WHICHMAP_ID,
@@ -3862,17 +3864,20 @@ i32 Era::textEntryScanCode(i32 scan)
     if (!front || (front == g_scenarioSelectionWindow && g_scenarioSelectionWindow->saveGameMode) ||
         (!plugins() && !installed()))
         return scan;
+    // Bits of a key in the table of GetKeyboardState.
+    enum { ToggledOn = 1, HeldDown = 0x80 };
+    enum { NoDigit = -1 };
     BYTE keys[256];
-    if (!GetKeyboardState(keys) || !(keys[VK_NUMLOCK] & 1))
+    if (!GetKeyboardState(keys) || !(keys[VK_NUMLOCK] & ToggledOn))
         return scan;
     if (scan == KEYCODE_DELETE)
-        return keys[VK_DECIMAL] & 0x80 ? KEYCODE_PERIOD : scan;
+        return keys[VK_DECIMAL] & HeldDown ? KEYCODE_PERIOD : scan;
 
     // The keypad shares scan codes with the navigation keys. Require the
     // matching virtual key as well. Minus and plus already type normally.
-    static const i32 digits[] = { 7, 8, 9, -1, 4, 5, 6, -1, 1, 2, 3, 0 };
+    static const i32 digits[] = { 7, 8, 9, NoDigit, 4, 5, 6, NoDigit, 1, 2, 3, 0 };
     const i32 digit = digits[scan - KEYCODE_KP_7];
-    if (digit < 0 || !(keys[VK_NUMPAD0 + digit] & 0x80))
+    if (digit < 0 || !(keys[VK_NUMPAD0 + digit] & HeldDown))
         return scan;
     return KEYCODE_1 + (digit ? digit - 1 : 9);
 }
@@ -5019,7 +5024,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                 m_selection.choose(*this, pos, HasRandomHero(pos));
                 for (i32 i = 0; i < kNumPlayers; ++i)
                     if (gpGame->sSetup.playerPos[i] >= 0)
-                        DrawHeroAdvancedOption(i, true, -1);
+                        DrawHeroAdvancedOption(i, true, Era::NotSet);
             }
             return 0;
         }
@@ -5028,7 +5033,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             const i32 pos = msg.codeY - (previous ? HERO_LEFT1_ID : HERO_RITE1_ID);
             if (inAdvancedOptions && CanChooseHero(pos)) {
                 m_selection.advance(pos, previous ? -1 : 1);
-                DrawHeroAdvancedOption(pos, true, -1);
+                DrawHeroAdvancedOption(pos, true, Era::NotSet);
             }
             return 0;
         }
@@ -7050,7 +7055,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
     type_week_type iWeekType = giWeekType;
     i32 iWeekTypeExtra = giWeekTypeExtra;
 
-    i32 loaded = gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);
+    i32 loaded = gpGame->LoadGame(gpGame->sSetup.cFilename, false, false);
 
     giMonthType = iMonthType;
     giMonthTypeExtra = iMonthTypeExtra;

@@ -310,7 +310,7 @@ i32 LODFile::open(const char* filename, i32 flags)
         clear();
     numEntries = 0;
     if (strlen(filename) >= sizeof(LODFileName))
-        return 1;
+        return LOD_NOT_OPEN;
 
     if (flags & 1)
         fileptr = fopen(filename,
@@ -325,7 +325,7 @@ i32 LODFile::open(const char* filename, i32 flags)
         subindex.clear();
         fclose(fileptr);
         fileptr = NULL;
-        return 1;
+        return LOD_NOT_OPEN;
     }
     strcpy(LODFileName, filename);
     numEntries = header.numEntries;

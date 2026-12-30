@@ -8583,7 +8583,7 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
     if (!candidates.size())
         return NULL;
     if (TRmgExtension::s_observeTreasure)
-        TRmgExtension::s_observeTreasure(zoneIndex, minimum, maximum, flags, -1, 0, totalWeight);
+        TRmgExtension::s_observeTreasure(zoneIndex, minimum, maximum, flags, TRmgExtension::FinishedList, 0, totalWeight);
     totalWeight = g_rmgDraw() % totalWeight;
     for (index = 0; index < candidates.size(); ++index) {
         totalWeight -= candidates[index]->get_weight();
@@ -10053,7 +10053,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     }
     write_long(outfile, static_cast<i32>(version));
 
-    write_char(outfile, 1);
+    write_char(outfile, true);
 
     write_long(outfile, m_map.get_width());
 

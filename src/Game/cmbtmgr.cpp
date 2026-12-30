@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_none.h"
 #include "era_arcana.h"
 #include "era_system_options.h"
 #include "era_settings.h"
@@ -793,7 +794,7 @@ i32 combatManager::Open(i32 newPriority)
     i32 rightTactics = Heroes[COMBAT_DEFENDER]
         ? Heroes[COMBAT_DEFENDER]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
     if (Era::replaceTactics())
-        leftTactics = rightTactics = 0;
+        leftTactics = rightTactics = eMasteryNone;
     i32 tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded
@@ -1041,7 +1042,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             if (ArmyGroups[side]->armies[i] != eCreatureNone) {
                 army& thisArmy = Armies[side][placed];
-                const i32 hex = formation.hex[side * 7 + i];
+                const i32 hex = formation.hex[side * armyGroup::ARMY_GROUP_SLOT_COUNT + i];
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
                 thisArmy.LoadResources();
@@ -1066,12 +1067,13 @@ void combatManager::LoadArmies(bool is_surrounded)
                 {eArtifactFirstAidTent, eCreatureFirstAidTent, {LEFT_FIRSTAID_GRIDINDEX, RIGHT_FIRSTAID_GRIDINDEX}},
                 {eArtifactAmmoCart, eCreatureAmmoCart, {LEFT_AMMOCART_GRIDINDEX, RIGHT_AMMOCART_GRIDINDEX}},
             };
-            for (i = 0; i < 3; ++i) {
-                if ((i == 0 && fortificationLevel != eFortificationNone && side == COMBAT_DEFENDER)
+            enum { BallistaRow, FirstAidTentRow, AmmoCartRow, MachineRows };
+            for (i = 0; i < MachineRows; ++i) {
+                if ((i == BallistaRow && fortificationLevel != eFortificationNone && side == COMBAT_DEFENDER)
                     || !combatHero->IsWieldingArtifact(machines[i].item))
                     continue;
                 Armies[side][placed].Init(machines[i].type, 1, combatHero, side, placed,
-                                          machines[i].hex[side], -1);
+                                          machines[i].hex[side], Era::NoSlot);
                 Armies[side][placed].LoadResources();
                 placed++;
             }
@@ -1410,6 +1412,9 @@ void combatManager::GenerateMap()
     }
 }
 
+// WoG asks for this kind of a garrison too, although no gate has it.
+enum { UnusedAntiMagicGate = 4 };
+
 void combatManager::DetermineCombatTerrain()
 {
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
@@ -1462,7 +1467,7 @@ void combatManager::DetermineCombatTerrain()
         m_magicTerrain = MAGIC_TERRAIN_CLOVER_FIELD;
         break;
     case GARRISON:
-        OnAntiMagicGarrison = EventCell->objectIndex == GARRISON_ANTI_MAGIC || EventCell->objectIndex == 4;
+        OnAntiMagicGarrison = EventCell->objectIndex == GARRISON_ANTI_MAGIC || EventCell->objectIndex == UnusedAntiMagicGate;
         break;
     default: {
         // Keep the coastal backdrop when no magic terrain overrides it.
@@ -2171,7 +2176,7 @@ static void putObstacle(combatManager& battle, const combatManager::TObstacleInf
     new_obstacle.info = shape;
     new_obstacle.grid_index = static_cast<u8>(hex);
     new_obstacle.owner = -1;
-    new_obstacle.is_visible = 1;
+    new_obstacle.is_visible = true;
     new_obstacle.damage = 0;
     new_obstacle.duration = 0;
     new_obstacle.dispel_effect = eSpellEffectNone;
@@ -3650,7 +3655,7 @@ bool combatManager::check_moat_damage(
         stack->stop_sample(army::WALK_SAMPLE);
 
     i32 damage = g_moatDamage[combatTown->townType];
-    damage = Era::siegeDamage(Heroes[1], damage, true);
+    damage = Era::siegeDamage(Heroes[COMBAT_DEFENDER], damage, true);
     if (!damage)
         return false;
     i32 killed = Era::strike(*stack, damage);

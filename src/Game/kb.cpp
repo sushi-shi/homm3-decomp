@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_none.h"
 #include "era_sounds.h"
 #include "era_battle_keys.h"
 #include "era_display.h"
@@ -3328,7 +3329,7 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
             if (gpGame->GetCurrHeroId() != eHeroNone) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
                     TCreatureType(idItem - APP_MENU_ARMY_FIRST),
-                    Era::plugins() ? APP_MENU_ARMY_QUANTITY_ERA : APP_MENU_ARMY_QUANTITY, -1);
+                    Era::plugins() ? APP_MENU_ARMY_QUANTITY_ERA : APP_MENU_ARMY_QUANTITY, Era::NoSlot);
                 gpAdvManager->UpdBottomView(true, true, true);
             }
             break;
@@ -4379,10 +4380,11 @@ void extended_dialog(const char* text,
     // at 0x472818 keeps an ordinary notice when the kind is zero.
     i32 kind = NORMAL_DIALOG_DEFAULT;
     if (Era::plugins()) {
-        const i32 requested = (timeout >> 16) & 15;
+        enum { KIND_SHIFT = 16, KIND_MASK = 15, DELAY_MASK = 0xffff };
+        const i32 requested = (timeout >> KIND_SHIFT) & KIND_MASK;
         if (requested)
             kind = requested;
-        timeout &= 0xffff;
+        timeout &= DELAY_MASK;
     }
 
     i32 i = 0;

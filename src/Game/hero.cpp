@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_none.h"
 #include "era_actor.h"
 #include "era_repairs.h"
 #include "era_specialty.h"
@@ -1679,7 +1680,7 @@ void hero::disownAndKill()
 void hero::releaseBoat()
 {
     if (flags & HERO_FLAG_IN_BOAT) {
-        gpGame->GetHeroBoat(id, true)->allocated = 0;
+        gpGame->GetHeroBoat(id, true)->allocated = false;
         flags &= ~HERO_FLAG_IN_BOAT;
     }
 }
@@ -1725,7 +1726,7 @@ void hero::releaseFromPlayer(i32 oldOwner, bool bGameLoaded, bool remote_move)
             heroArmy.Dismiss(i);
     }
 
-    i32 pos = player ? player->FindHero(id) : -1;
+    i32 pos = player ? player->FindHero(id) : Era::NoRow;
     if (pos >= 0) {
         for (i = pos; i < player->numHeroes - 1; i++)
             player->heroes[i] = player->heroes[i + 1];
@@ -1913,8 +1914,9 @@ static bool isLevelUpCampaignOverride(const hero* currentHero)
 // the hero falls below that threshold or the editors are disabled.
 static i32 levelAfterExperience(const hero& who)
 {
+    enum { LAST_ORDINARY_LEVEL = Era::HighestLevel + 1, FIRST_EXTENDED_LEVEL = 88 };
     const i32 ordinary = hero::GetLevel(who.experience);
-    if (ordinary == 75 && who.Level >= 88 &&
+    if (ordinary == LAST_ORDINARY_LEVEL && who.Level >= FIRST_EXTENDED_LEVEL &&
         Era::moduleSetting("development_editor") > 0 && Era::localDevelopment() &&
         who.playerOwner == gpGame->GetLocalPlayerGamePos())
         return who.Level;
@@ -3518,7 +3520,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_topHeroIndex = 0;
     m_tavernPreview = s_viewOnly || (Era::tavernPreview() && gpHVHero->playerOwner < 0);
     m_skillPage = 0;
-    m_skillHero = m_lastPage = -1;
+    m_skillHero = m_lastPage = Era::NotSet;
     m_quickView = false;
     Widgets.reserve(123);
 #if HOMM3_FIX_BUGS
@@ -3808,9 +3810,9 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 68, artSize, artSize, ARTIFACT_SLOT_15_ID, "artifact.def"));
     if (Era::countsMachines()) {
-        Widgets.push_back(Era::machineLabel(499, 22, 0, 0));
-        Widgets.push_back(Era::machineLabel(545, 22, 0, 1));
-        Widgets.push_back(Era::machineLabel(545, 68, 0, 2));
+        Widgets.push_back(Era::machineLabel(499, 22, 0, Era::BallistaMachine));
+        Widgets.push_back(Era::machineLabel(545, 22, 0, Era::CartMachine));
+        Widgets.push_back(Era::machineLabel(545, 68, 0, Era::TentMachine));
     }
     Widgets.push_back(new iconWidget(
         545, 114, artSize, artSize, ARTIFACT_SLOT_16_ID, "artifact.def"));
@@ -4020,7 +4022,7 @@ bool Era::quickHeroScreen(hero* who)
     i32 noDismiss=gbNoDismiss;
     THeroID original=iOrigHeroViewID;
     i32 selected=g_selectedHeroIndex;
-    gbNoDismiss=1;
+    gbNoDismiss=true;
     iOrigHeroViewID=who->id;
     gpHVHero=who;
     g_selectedHeroIndex=gpGame->GetLocalPlayer()->FindHero(who->id);
@@ -4043,7 +4045,7 @@ bool Era::quickHeroScreen(hero* who)
 void Era::viewHero(hero* who)
 {
     s_viewOnly = true;
-    HeroView(who->id,1,1,false);
+    HeroView(who->id,true,true,false);
     s_viewOnly = false;
 }
 
@@ -4227,7 +4229,7 @@ void THeroScreenWindow::SetupHeroView()
     // Secondary Skills Scrolling keeps the switch while Tactics is on another
     // page; WoG's own Tactics (option 218) turns it off for good.
     if ((gpHVHero->HasSecondarySkill(eSecSkillBattleTactics)
-            || (Era::pagedSkills() && gpHVHero->SSLevel[eSecSkillBattleTactics] > 0))
+            || (Era::pagedSkills() && gpHVHero->SSLevel[eSecSkillBattleTactics] > eMasteryNone))
         && !Era::replaceTactics()) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -5033,7 +5035,7 @@ i32 hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
 
 TCreatureType hero::getNecromancyCreature()
 {
-    i32 replacement=Era::raisedCreature(this,-1);
+    i32 replacement=Era::raisedCreature(this,eCreatureNone);
     if (replacement>=0)
         return TCreatureType(replacement);
     if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
@@ -5298,9 +5300,9 @@ i32 hero::GetNavigationFactor() const
     if (SSLevel[eSecSkillNavigation] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)
-            specialty = move_constants.m_sea[0] * Level / 20;
+            specialty = move_constants.m_sea[eMasteryNone] * Level / 20;
     }
-    const i32 base = move_constants.m_sea[0];
+    const i32 base = move_constants.m_sea[eMasteryNone];
     const i32 ordinary = move_constants.m_sea[SSLevel[eSecSkillNavigation]] + specialty;
     const i32 percent = base > 0 ? (ordinary - base) * 100 / base : 0;
     const i32 bonus = Era::navigationBonus(*this, percent);

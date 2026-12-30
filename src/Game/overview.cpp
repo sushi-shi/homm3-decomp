@@ -671,7 +671,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
             const char* skillArt = Era::skillSheet("secsk32.def");
             for (item = 0; item < kNumSecSkillsPerHero; item++) {
                 const Era::SkillCard& card = overWin->m_skills[row][item];
-                if (card.skill != -1) {
+                if (card.skill != eSecSkillNone) {
                     iconWidgetDynamic[row * g_rowSlots + curIcon] = new iconWidget(
                         item * 36 + 433, row * g_rowHeight + 29,
                         SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,

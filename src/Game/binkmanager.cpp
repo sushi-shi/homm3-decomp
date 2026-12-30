@@ -231,7 +231,7 @@ void BinkManager::NextBinkFrame()
 static void closeClip(HBINK clip)
 {
     enum { STARTED = 1 };
-    BinkPause(clip, 1);
+    BinkPause(clip, true);
     if (HOMM3_FIX_BUGS || ResourceManager::ModsOpen()) {
         const volatile unsigned long& state = clip->threadcontrol;
         for (i32 i = 0; i < 1000 && state == STARTED; ++i)

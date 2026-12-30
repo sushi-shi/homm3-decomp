@@ -279,7 +279,7 @@ bool combatManager::AICheckRetreat()
     // The adjustments can lower the retreat threshold below 16%, never raise it.
     if (threshold > 0.16)
         threshold = 0.16f;
-    const i64 combined = i64(iSideFV[0]) + iSideFV[1];
+    const i64 combined = i64(iSideFV[COMBAT_ATTACKER]) + iSideFV[COMBAT_DEFENDER];
     ratio = static_cast<float>(iSideFV[currControl]) /
             (Era::plugins() ? float(combined) : float(i32(combined)));
     if (ratio < threshold)

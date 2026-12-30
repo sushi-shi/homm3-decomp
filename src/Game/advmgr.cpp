@@ -1656,7 +1656,7 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         } else {
             Era::refreshRoute();
             if (gbLowMemory)
-                SetEnvironmentOrigin(get_map_center(), 1);
+                SetEnvironmentOrigin(get_map_center(), true);
         }
         RedrawAdvScreen();
         if (bFadeIn)
@@ -3811,7 +3811,7 @@ bool advManager::ScanForHeroOrBoat(i32 srcX, i32 srcY, i32 z,
                 && srcX + cx < MAP_WIDTH && srcY + cy < MAP_HEIGHT) {
                 tempCell = GetCell(type_point(srcX + cx, srcY + cy, z));
                 if (tempCell->type == type && tempCell->is_trigger
-                    && tempCell->extraInfo != ~0U
+                    && tempCell->extraInfo != u32(-1)
                     && !Era::hiddenVisitor(tempCell,giCurWatchPlayer)) {
                     parts[partNum].IsValid = true;
                     parts[partNum].X = cx;
@@ -5338,12 +5338,13 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     //         map       view of the world: full, middle, far
     //
     // A frame without pixels stands for a map that is in view as a whole.
-    if (radarIcons->GetNumFrames(0) == 29 && MAP_HEIGHT % MAP_DIMENSION_SMALL == 0
+    enum { RadarFullView = 7, RadarMiddleView = 14, RadarFarView = 21, RadarFrames = 29 };
+    if (radarIcons->GetNumFrames(0) == RadarFrames && MAP_HEIGHT % MAP_DIMENSION_SMALL == 0
         && MAP_HEIGHT <= MAP_DIMENSION_GIANT) {
         frame = MAP_HEIGHT / MAP_DIMENSION_SMALL;
         if (gbInViewWorld)
-            frame += giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL ? 7
-                     : giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID ? 14 : 21;
+            frame += giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL ? RadarFullView
+                     : giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID ? RadarMiddleView : RadarFarView;
         bSkipMarkerDraw = !radarIcons->GetCroppedWidth(0, frame) || !radarIcons->GetCroppedHeight(0, frame);
     }
 
@@ -5415,7 +5416,8 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 i32 id = testCell->GetArtifactIndex();
                 if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_description) {
                     NormalDialog(akArtifactTraits[id].m_description, NORMAL_DIALOG_POPUP,
-                                 -1, -1, RES_ARTIFACT, id, -1, 0, -1, 0, -1, 0);
+                                 DIALOG_CENTER, DIALOG_CENTER, RES_ARTIFACT, id, const_no_resource, 0,
+                                 NORMAL_DIALOG_NO_SPECIAL, 0, const_no_resource, 0);
                     return;
                 }
             }
@@ -6311,7 +6313,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             const Era::Glance shown =
                 Era::looking(testCell, map_point, currHero, iPlayer, true, gText, sizeof(gText));
             if (shown.kinds[0] >= 0) {
-                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, shown.kinds[0], shown.numbers[0],
+                NormalDialog(gText, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER, shown.kinds[0], shown.numbers[0],
                              shown.kinds[1], shown.numbers[1], shown.kinds[2], shown.numbers[2],
                              shown.kinds[3], shown.numbers[3]);
                 return;
@@ -7494,12 +7496,12 @@ void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
     // when clearing the route too, including a failed path search.
     const i32 dimButton = !Era::plugins() || bChangeButton;
     if (gpCurPlayer->currHero == eHeroNone) {
-        HideRoute(bUpdateScreen, 0, dimButton);
+        HideRoute(bUpdateScreen, false, dimButton);
         return;
     }
     hero* curr = gpGame->GetCurrHero();
     if (curr->targetX == NO_HERO_TARGET) {
-        HideRoute(bUpdateScreen, 1, dimButton);
+        HideRoute(bUpdateScreen, true, dimButton);
         return;
     }
 
@@ -7547,7 +7549,7 @@ void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
                 widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
         }
     } else
-        HideRoute(bUpdateScreen, 1, dimButton);
+        HideRoute(bUpdateScreen, true, dimButton);
     if (bUpdateScreen) {
         CompleteDraw(false);
         UpdateScreen();

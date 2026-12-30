@@ -46,6 +46,10 @@ font::~font()
 enum { WIDGET_INK = 0x0b, TEXT_COLOR = 0x0e, TEXT_COLOR_END = 0x1f, MORE_COLORS = 2, RARE_COLOR = 0x03, RARE_COLORS = 7 };
 enum { ERA_HIGHLIGHT = 0x89, ALIGNMENT = 0x8f, ALIGNMENT_DIGIT = 0x92, ALIGNED = 0x94,
        OWN_COLOR = 0x97, OWN_COLORS = 32 };
+enum { NO_MARK = 0, MORE_COLOR = 0x01, RARE_MARK = 0x80, FIRST_RARE = 0x88, NONBREAKING_SPACE = 0xa0,
+       // What the digits behind 0x03 say. OWN_SIGN is 1 1 1 and then 1 1.
+       COLOR_DIGITS = 3, COLOR_MASK = 7, NO_COLOR = 7, SIDE_DIGITS = 2, OWN_SIGN = 0x1f, OWN_DIGITS = 5,
+       LEFT_SIDE = 0, MIDDLE_SIDE, RIGHT_SIDE };
 
 static const u8 s_textColors[TEXT_COLOR_END - TEXT_COLOR + MORE_COLORS + RARE_COLORS][3] = {
     {0xff,0x00,0x00}, {0xff,0xd7,0x00}, {0x32,0xcd,0x32}, {0x1e,0x90,0xff},
@@ -68,7 +72,7 @@ static bool isOwnColor(i32 mark) { return mark >= OWN_COLOR + OWN_COLORS - 1; }
 
 static bool isTextColor(char c)
 {
-    return (c >= TEXT_COLOR && c <= TEXT_COLOR_END) || (c >= 1 && c <= RARE_COLOR) ||
+    return (c >= TEXT_COLOR && c <= TEXT_COLOR_END) || (c >= MORE_COLOR && c <= RARE_COLOR) ||
            (c == WIDGET_INK && ResourceManager::ModsOpen());
 }
 
@@ -133,7 +137,7 @@ struct TextPicture {
     // 20 in bigfont.fnt. PictureText runs before the font is known.
     i32 padding(const font& letters) const
     {
-        const i32 space = letters.GetCharacterWidth(0xa0);
+        const i32 space = letters.GetCharacterWidth(NONBREAKING_SPACE);
         if (space <= 1)
             return 0;
         return (space - width % space) % space;
@@ -195,8 +199,8 @@ static void appendDigits(std::string& text, i32 number, i32 count)
 std::string font::AlignmentText(EJustify side)
 {
     std::string text(1, static_cast<char>(RARE_COLOR));
-    appendDigits(text, 7, 3);
-    appendDigits(text, side == CENTER_JUSTIFIED ? 1 : side == RIGHT_JUSTIFIED ? 2 : 0, 2);
+    appendDigits(text, NO_COLOR, COLOR_DIGITS);
+    appendDigits(text, side == CENTER_JUSTIFIED ? MIDDLE_SIDE : side == RIGHT_JUSTIFIED ? RIGHT_SIDE : LEFT_SIDE, SIDE_DIGITS);
     return text;
 }
 
@@ -214,8 +218,8 @@ std::string font::ColorText(u32 rgb)
         ++s_ownColorCount;
     }
     std::string text(1, static_cast<char>(RARE_COLOR));
-    appendDigits(text, 0x1f, 5);
-    appendDigits(text, at, 5);
+    appendDigits(text, OWN_SIGN, OWN_DIGITS);
+    appendDigits(text, at, OWN_DIGITS);
     return text;
 }
 
@@ -315,10 +319,10 @@ bool font::SetOldClosingBracketOpt(bool enabled)
 // is 0x81 at first and moves up with each digit, to 0x88 for the first of them.
 static bool followMarkup(std::string& open, char c)
 {
-    const i32 last = open.empty() ? 0 : static_cast<u8>(open[open.size() - 1]);
+    const i32 last = open.empty() ? NO_MARK : static_cast<u8>(open[open.size() - 1]);
     const bool digit = c == PICTURE_ZERO || c == PICTURE_ONE;
-    if (digit && last > 0x80 && last < 0x88) {
-        open[open.size() - 1] = static_cast<char>(0x80 | (last & 7) * 2 | (c == PICTURE_ONE));
+    if (digit && last > RARE_MARK && last < FIRST_RARE) {
+        open[open.size() - 1] = static_cast<char>(RARE_MARK | (last & COLOR_MASK) * 2 | (c == PICTURE_ONE));
     } else if (digit && last == ALIGNMENT) {
         open[open.size() - 1] = static_cast<char>(ALIGNMENT_DIGIT + (c == PICTURE_ONE ? 1 : 0));
     } else if (digit && (last & ~1) == ALIGNMENT_DIGIT) {
@@ -372,11 +376,11 @@ static i32 openInk(const std::string& open)
         // Rainbow.Hook_GetCharColor keeps the widget color for 00000000,
         // even inside another color. Opaque black is 000000ff instead.
         if (mark == WIDGET_INK)
-            return 0;
+            return NO_MARK;
         if (mark < ALIGNMENT || isOwnColor(mark))
             return mark == '{' && ResourceManager::ModsOpen() ? ERA_HIGHLIGHT : mark;
     }
-    return 0;
+    return NO_MARK;
 }
 
 // The color of the letters behind an open color or ERA's highlight.
@@ -385,8 +389,8 @@ static u16 inkPixel(i32 ink)
     const u8* rgb;
     if (isOwnColor(ink))
         rgb = s_ownColors[ink - OWN_COLOR - OWN_COLORS + 1];
-    else if (ink >= 0x88)
-        rgb = s_textColors[ink + TEXT_COLOR_END - TEXT_COLOR + MORE_COLORS - 0x88];
+    else if (ink >= FIRST_RARE)
+        rgb = s_textColors[ink + TEXT_COLOR_END - TEXT_COLOR + MORE_COLORS - FIRST_RARE];
     else
         rgb = s_textColors[ink + (ink < TEXT_COLOR ? TEXT_COLOR_END - TEXT_COLOR - 1 : -TEXT_COLOR)];
     return TPalette16::Pixel(rgb[0] - !!rgb[0], rgb[1] - !!rgb[1], rgb[2] - !!rgb[2]);
@@ -416,19 +420,19 @@ static u32 lineAlignment(std::string open, const char*& text, i32 count, u32 jus
 
 static void appendMark(std::string& text, i32 mark)
 {
-    if (mark < 0x80) {
+    if (mark < RARE_MARK) {
         text += static_cast<char>(mark);
         return;
     }
     text += static_cast<char>(RARE_COLOR);
     if (isOwnColor(mark)) {
-        appendDigits(text, 0x1f, 5);
-        appendDigits(text, mark - OWN_COLOR - OWN_COLORS + 1, 5);
+        appendDigits(text, OWN_SIGN, OWN_DIGITS);
+        appendDigits(text, mark - OWN_COLOR - OWN_COLORS + 1, OWN_DIGITS);
         return;
     }
-    appendDigits(text, mark < ALIGNMENT ? mark & 7 : 7, 3);
+    appendDigits(text, mark < ALIGNMENT ? mark & COLOR_MASK : NO_COLOR, COLOR_DIGITS);
     if (mark >= ALIGNMENT)
-        appendDigits(text, mark - ALIGNED, 2);
+        appendDigits(text, mark - ALIGNED, SIDE_DIGITS);
 }
 
 // The bytes that open the same marks again.
@@ -498,7 +502,8 @@ void font::DrawGlyph(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, u16 ink) const
         return;
     i32 width = fs.abc[c].abcB;
     i32 height = fs.height;
-    const u16 shadow = mixedColor(Palette.Palette[32]);
+    enum { SHADOW_INK = 32 };
+    const u16 shadow = mixedColor(Palette.Palette[SHADOW_INK]);
     u8* src = Data + fs.Offset[c];
     u8* dst = static_cast<u8*>(
                              static_cast<void*>(bmp->GetMap()))

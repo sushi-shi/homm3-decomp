@@ -70,7 +70,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill, const char* les
 
     const i32 choices[2] = {first_choice, second_choice};
     Era::SkillCard cards[2];
-    Era::offerCards(choices, 2, cards);
+    Era::offerCards(choices, hero::LEVEL_UP_SKILL_CHOICES, cards);
     const char* skillArt = first_choice >= 0 ? Era::skillSheet("secskill.def") : NULL;
     const bool banked = gained_skill == NO_SKILL_CHOICE;
     // Without a primary skill the lesson has a rule's words for it.

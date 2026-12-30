@@ -27,6 +27,16 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
+// Visual C++ 6 hides the name unless the target is Windows NT 4.
+#ifndef WM_MOUSEWHEEL
+#define WM_MOUSEWHEEL 0x020A
+#endif
+
+// What the program answers when ERA cannot start.
+enum { PROFILE_FAILED = 1, SCRIPTS_FAILED = 2 };
+// The bit of a key message for a held Alt.
+enum { ALT_HELD = KF_ALTDOWN << 16 };
+
 static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine);
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
     WPARAM wParam, LPARAM lParam);
@@ -51,7 +61,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
             "profile and check the directory permissions and path length "
             "(187 bytes maximum).",
             "ERA startup error", MB_ICONHAND);
-        return 1;
+        return PROFILE_FAILED;
     }
     gEventHandle = Era::createGameEvent();
     if (!gEventHandle) {
@@ -68,7 +78,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
             "profile directory or beside the game and verify the game, DLL and "
             "script pack versions.",
             "ERA startup error", MB_ICONHAND);
-        return 2;
+        return SCRIPTS_FAILED;
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
@@ -153,7 +163,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             GdiSetBatchLimit(1);
             return 0;
         case WM_SYSKEYDOWN:
-            if ((lParam & (1 << 29)) && Era::altShortcut(wParam) &&
+            if ((lParam & ALT_HELD) && Era::altShortcut(wParam) &&
                 KeyboardMessageHandler(hwnd, WM_KEYDOWN, wParam, lParam) == 0)
                 return 0;
             break;
@@ -177,8 +187,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             if (Era::pickerOn() && MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
             break;
-        // Visual C++ 6 hides the name unless the target is Windows NT 4.
-        case 0x020A:
+        case WM_MOUSEWHEEL:
             Era::turnWheel(static_cast<i16>(HIWORD(wParam)));
             break;
         case WM_ACTIVATEAPP:

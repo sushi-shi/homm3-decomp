@@ -1153,7 +1153,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* city
                     defeatedHero->TransferArtifacts(current_hero);
             }
 
-            if (city && winningGroup == 0)
+            if (city && winningGroup == COMBAT_WINNER_LEFT)
                 gpGame->ClaimTown(city->id, current_hero->playerOwner, false, true);
         }
     } else if (current_hero) {
@@ -1199,10 +1199,10 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
         attacker.simulate_combat(defender);
     }
     if (attacker.get_total() > 0) {
-        attacker.do_aftermath(defender, defending_town, 0);
+        attacker.do_aftermath(defender, defending_town, COMBAT_WINNER_LEFT);
         return true;
     }
-    defender.do_aftermath(attacker, defending_town, 1);
+    defender.do_aftermath(attacker, defending_town, COMBAT_WINNER_RIGHT);
     return false;
 }
 

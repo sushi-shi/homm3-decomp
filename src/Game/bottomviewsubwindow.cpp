@@ -402,8 +402,9 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         }
     }
 
+    enum { TownMarkId = 2023 };
     if (!gbAllBlack)
-        Era::markPicture(Widgets, 2023, 3, 2, which->id);
+        Era::markPicture(Widgets, TownMarkId, 3, 2, which->id);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);

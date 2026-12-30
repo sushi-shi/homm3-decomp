@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_none.h"
 #include "era_wog_text.h"
 #include "era_hooks.h"
 #include "era_arcana.h"
@@ -63,6 +64,7 @@ static i32 HandleCastTeleport(message& msg);
 static i32 HandleGetTeleportDestination(message& msg);
 static void mark_area_highlights(SpellID spell, TSkillMastery mastery, i32 hex);
 static i32 updateSpellTarget(i32 hex);
+
 
 // Teleport prompts for a destination after the first click.
 static bool bInTeleportGetDest;
@@ -405,7 +407,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
             gpWindowManager->DoDialog(NULL, HandleCastSacrifice);
         if (!giNextAction && Era::plugins()) {
             giNextActionGridIndex = giNextActionGridIndex2 = INVALID_HEX_INDEX;
-            giNextActionExtra = -1;
+            giNextActionExtra = eSpellNone;
         }
         break;
 
@@ -781,7 +783,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
 
         // "game bug fixes extended.dll" (0x5A065D): the hero of a creature that
         // casts adds Sorcery, orbs and the speciality to a harmful spell.
-        if (Era::plugins() && bIsMonsterSpell == eCasterCreature && traits->m_karma == -1)
+        if (Era::plugins() && bIsMonsterSpell == eCasterCreature && traits->m_karma == Era::HostileKarma)
             castingHero = Heroes[currControl];
 
         switch (spellId) {
@@ -3587,7 +3589,7 @@ found:
     // The gate would have to be lowered first, as it is for summoned
     // creatures.
     army* mirror = AddArmy(side, source->armyType, source->numTroops, hex,
-                           creatureClone, 0);
+                           creatureClone, false);
     if (!mirror)
         return NULL;
     mirror->sMonInfo.attributes |= creatureSummoned;
@@ -3679,7 +3681,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                 .c_str(),
             true, false);
     }
-    AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
+    AddArmy(currControl, iMonType, count, hex, creatureSummoned, true);
 }
 
 // Never called.
@@ -3965,7 +3967,7 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
         damage = Era::spellShield(targetArmy, iSpellType, original, damage);
         // OnMagicCorrectedResistance.
         const army* source = giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL &&
-            u32(currArmyGroup) < 2 && u32(currArmyIndex) < MAX_COMBAT_ARMIES ?
+            u32(currArmyGroup) < NUM_SIDES && u32(currArmyIndex) < MAX_COMBAT_ARMIES ?
             get_current_army() : NULL;
         damage = Era::damaging(source, *targetArmy, castingHero, iSpellType, original, damage, false, !real);
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
@@ -4240,7 +4242,7 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
         return 0.0f;
     // A damaging use of Fortune or Fire Shield can test hostile targeting
     // without changing the definition seen by another cast or estimate.
-    const i32 karma = hostile ? -1 : spell_traits.m_karma;
+    const i32 karma = hostile ? Era::HostileKarma : spell_traits.m_karma;
     if (!redirected && karma < 0
         && target_army->get_owning_side() == casting_side
         && spellId != eSpellBerserk)
@@ -4365,7 +4367,7 @@ bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
-    const i32 reached = target_army ? Era::World::blastReaches(*target_army, spellId) : -1;
+    const i32 reached = target_army ? Era::World::blastReaches(*target_army, spellId) : Era::NotSet;
     if (reached >= 0)
         return reached > 0;
     const i32 success = i32(SpellCastWorkChance(

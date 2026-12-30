@@ -1656,7 +1656,7 @@ i32 game::get_new_boat_id()
         newBoat.type = newBoat.facing = 0;
         newBoat.playerOwner = NO_PLAYER;
         newBoat.occupying_hero = eHeroNone;
-        newBoat.occupied = 0;
+        newBoat.occupied = false;
         // Retail bug: a growing list can move every boat in memory, but the
         // turn replay keeps pointers to the boats. A later replay or save
         // then uses freed memory.
@@ -3381,7 +3381,7 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // The chosen rules can change since startup, including between
     // campaign maps. Never continue a failed start under vanilla rules.
     if (!Era::beginScenario(false)) {
-        gbInNewGameSetup = 0;
+        gbInNewGameSetup = false;
         Era::endScenario();
         return false;
     }
@@ -3424,7 +3424,7 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // Retail bug: A map read failure does not stop new-game setup.
     // The local port must stop before scripts or AI see a partial world.
     if (!load_map(mapFile) && Era::installed()) {
-        gbInNewGameSetup = 0;
+        gbInNewGameSetup = false;
         Era::endScenario();
         return false;
     }
@@ -3452,7 +3452,7 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     if (!ProcessOnMapHeroes() ||
         (campaignContext && !campaignContext->convert_placeholders()) ||
         !CreateTownHeroes(playerHeroFaces)) {
-        gbInNewGameSetup = 0;
+        gbInNewGameSetup = false;
         Era::endScenario();
         return false;
     }
@@ -3791,12 +3791,12 @@ void RandomizeTreasure(ExtraInfoUnion* cell, bool placed)
                               : gpGame->GetRandomArtifactId(ArtifactClassTreasure);
         if (!placed || id >= 0) {
             cell->treasure_info.artifact = TArtifact(id);
-            cell->treasure_info.is_artifact = 1;
+            cell->treasure_info.is_artifact = true;
             return;
         }
         i = Random(0, 94);
     }
-    cell->treasure_info.is_artifact = 0;
+    cell->treasure_info.is_artifact = false;
     cell->treasure_info.gold_amount = i < 32 ? 2 : i < 64 ? 3 : 4;
 }
 
@@ -7399,7 +7399,7 @@ void game::InsertObject(i32 x, i32 y, i32 z, TAdventureObjectType objType, i32 o
                    static_cast<u8>(y),
                    static_cast<u8>(z), 0, extraInfo);
 
-    i32 terrain = -1;
+    i32 terrain = eTerrainNone;
     if (objType == TERRAIN_HOLE) {
         if (x >= MAP_WIDTH || y >= MAP_HEIGHT)
             return;
@@ -7461,7 +7461,7 @@ void game::ConvertObject(NewmapCell* tempCell)
         case ARTIFACT:
             // WoG (0x4C970F): "ava0128.def" is Pandora's Box, the later artifacts follow it.
             sprintf(tempText, gArtifactSpritePrefix,
-                    tempCell->objectIndex + (Era::plugins() && tempCell->objectIndex > 127));
+                    tempCell->objectIndex + (Era::plugins() && tempCell->objectIndex > eArtifactVialOfDragonBlood));
             break;
         case MONSTER:
         case RANDOM_MONSTER: {

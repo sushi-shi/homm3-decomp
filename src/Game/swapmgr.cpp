@@ -601,9 +601,9 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         707, 226, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRolloverRightArtifact15, "artifact.def"));
     for (i32 side = 0; Era::countsMachines() && side < 2; ++side) {
-        Widgets.push_back(Era::machineLabel(229 + 432 * side, 180, side, 0));
-        Widgets.push_back(Era::machineLabel(275 + 432 * side, 180, side, 1));
-        Widgets.push_back(Era::machineLabel(275 + 432 * side, 226, side, 2));
+        Widgets.push_back(Era::machineLabel(229 + 432 * side, 180, side, Era::BallistaMachine));
+        Widgets.push_back(Era::machineLabel(275 + 432 * side, 180, side, Era::CartMachine));
+        Widgets.push_back(Era::machineLabel(275 + 432 * side, 226, side, Era::TentMachine));
     }
     Widgets.push_back(new iconWidget(
         707, 272, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
@@ -905,10 +905,10 @@ void swapManager::RefreshMeeting(const heroWindow* top)
     swapManager* meeting = g_swapManager;
     if (!meeting || meeting->m_parent != top)
         return;
-    meeting->UpdateBackpack(0);
-    meeting->UpdateBackpack(1);
-    meeting->updateSkillCards(0);
-    meeting->updateSkillCards(1);
+    meeting->UpdateBackpack(kSwapSelectLeft);
+    meeting->UpdateBackpack(kSwapSelectRight);
+    meeting->updateSkillCards(kSwapSelectLeft);
+    meeting->updateSkillCards(kSwapSelectRight);
     meeting->Update();
     meeting->DrawSwapWin();
 }
@@ -1501,7 +1501,7 @@ i32 swapManager::Main(message& msg)
         m_parent->x,m_parent->y,m_parent->width,m_parent->height))
         return MESSAGE_DISPATCH_CONSUME;
     // The spell points of the second hero, picture 84 and label 114, and the artifacts there.
-    const bool second = msg.id==MESSAGE_WIDGET && (msg.codeY==84 || msg.codeY==kSwapRolloverSpellPointsRight ||
+    const bool second = msg.id==MESSAGE_WIDGET && (msg.codeY==kSwapRightSpellPoints || msg.codeY==kSwapRolloverSpellPointsRight ||
         u32(msg.codeY - kSwapRolloverRightArtifact0) < kNumArtifactSlots);
     if (Era::screenInput(Era::MeetingScreen, msg, m_heroes[second]))
         return MESSAGE_DISPATCH_CONSUME;
@@ -1514,8 +1514,8 @@ i32 swapManager::Main(message& msg)
             const Era::PickerAnswer answer = Era::pickArtifact(*m_parent, item, m_heroes[side], slot);
             if (answer == Era::PickerChanged) {
                 update_all_slots();
-                UpdateBackpack(0);
-                UpdateBackpack(1);
+                UpdateBackpack(kSwapSelectLeft);
+                UpdateBackpack(kSwapSelectRight);
                 Update();
                 if (m_humanPlayerTrade) {
                     const bool giving = m_givingToAlly;
@@ -1650,7 +1650,7 @@ i32 swapManager::Main(message& msg)
                         && IsLeftHero() && m_givingToAlly)
                     {
                         HeroView(m_heroes[0]->id, 1, 0, false);
-                        updateSkillCards(0);
+                        updateSkillCards(kSwapSelectLeft);
                         DrawSwapWin();
                         Reset();
                         SendHeroUpdate();
@@ -1662,7 +1662,7 @@ i32 swapManager::Main(message& msg)
                         && IsRightHero() && m_givingToAlly)
                     {
                         HeroView(m_heroes[1]->id, 1, 0, false);
-                        updateSkillCards(1);
+                        updateSkillCards(kSwapSelectRight);
                         DrawSwapWin();
                         Reset();
                         SendHeroUpdate();
@@ -1856,7 +1856,7 @@ i32 swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         NormalDialog(
-                            Era::specialtyNote(m_heroes[0]),
+                            Era::specialtyNote(m_heroes[kSwapSelectLeft]),
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1914,7 +1914,7 @@ i32 swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         NormalDialog(
-                            Era::specialtyNote(m_heroes[1]),
+                            Era::specialtyNote(m_heroes[kSwapSelectRight]),
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -2099,8 +2099,8 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverLeftSkill4: case kSwapRolloverLeftSkill5:
     case kSwapRolloverLeftSkill6: case kSwapRolloverLeftSkill7:
         index = codeY - kSwapRolloverLeftSkill0;
-        if (m_skills[0][index].current(m_heroes[0])) {
-            const Era::SkillCard& card = m_skills[0][index];
+        if (m_skills[kSwapSelectLeft][index].current(m_heroes[kSwapSelectLeft])) {
+            const Era::SkillCard& card = m_skills[kSwapSelectLeft][index];
             sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                     card.rankText(), card.name());
         }
@@ -2111,8 +2111,8 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverRightSkill4: case kSwapRolloverRightSkill5:
     case kSwapRolloverRightSkill6: case kSwapRolloverRightSkill7:
         index = codeY - kSwapRolloverRightSkill0;
-        if (m_skills[1][index].current(m_heroes[1])) {
-            const Era::SkillCard& card = m_skills[1][index];
+        if (m_skills[kSwapSelectRight][index].current(m_heroes[kSwapSelectRight])) {
+            const Era::SkillCard& card = m_skills[kSwapSelectRight][index];
             sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                     card.rankText(), card.name());
         }

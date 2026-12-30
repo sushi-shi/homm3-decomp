@@ -1138,9 +1138,10 @@ i32 searchArray::get_travel_time(const army* current_army, i32 hex) const
     pathCell* cell = get_hex(hex);
     i32 speed = current_army->GetSpeed();
     // Machines and stacks that cannot walk never arrive in ERA (0x4B3C80).
+    enum { NeverArrives = 99 };
     if (Era::plugins() && (current_army->sMonInfo.attributes == creatureSiegeWeapon
                            || current_army->sMonInfo.speed < 1))
-        return 99;
+        return NeverArrives;
     turns = (cell->cost + speed - 1) / speed;
 
     if (turns < 1)

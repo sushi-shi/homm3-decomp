@@ -117,7 +117,7 @@ void soundManager::SetMusicVolume()
                 ResumeStream();
         } else if (g_menuMusic) {
             // "game bug fixes extended.dll" (0x5998E2).
-            StartMP3("MainMenu", 0, false);
+            StartMP3("MainMenu", MILES_LOOP_FOREVER, false);
         } else if (gpCombatManager->status) {
             char tempName[100];
 
@@ -649,8 +649,8 @@ static void silenceMap()
     if (gbNoSound || !gpAdvManager)
         return;
     const i32 sounds = gpSoundManager->m_playSounds;
-    gpSoundManager->m_playSounds = 1;
-    gpAdvManager->SetEnvironmentOrigin(type_point(-1, 0, 0), 1);
+    gpSoundManager->m_playSounds = true;
+    gpAdvManager->SetEnvironmentOrigin(type_point(-1, 0, 0), true);
     gpSoundManager->m_playSounds = sounds;
 }
 
@@ -863,12 +863,12 @@ bool findModMusic(const char* file, std::string& path)
 {
     const std::string relative = std::string("Mods\\ERA Scripts\\") + file;
     path = relative;
-    if (GetFileAttributesA(path.c_str()) != 0xffffffff)
+    if (GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES)
         return true;
     if (!ResourceManager::ExpansionDirectory())
         return false;
     path = std::string(ResourceManager::ExpansionDirectory()) + "\\" + relative;
-    return GetFileAttributesA(path.c_str()) != 0xffffffff;
+    return GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 // A request can change while the previous track fades. Recheck the

@@ -235,7 +235,7 @@ static void DDInitGraphics(bool windowAvailable)
             // so an open battle pane or spell picker stays on the screen.
             Era::report("Cannot set 1280 x 720 in 16-bit color. Keeping the game in a window.");
             result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
-            setDisplayStyle(0);
+            setDisplayStyle(false);
         } else if (result != DD_OK && Era::s_wide) {
             Era::report("Cannot set 1280 x 720 in 16-bit color. Using 800 x 600.");
             Era::s_wide = false;
@@ -262,7 +262,7 @@ static void DDInitGraphics(bool windowAvailable)
 
     DDSetupClipper();
 
-    lpBackBuffer = DDCreateSurface(Era::displayWidth(), Era::displayHeight(), 0);
+    lpBackBuffer = DDCreateSurface(Era::displayWidth(), Era::displayHeight(), false);
 
     DDCreateMouseSurfaces();
 }
@@ -427,7 +427,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         lpClipper->Release();
         lpClipper = NULL;
 
-        setDisplayStyle(1);
+        setDisplayStyle(true);
         KBChangeMenu(NULL);
         result = lpDD->SetCooperativeLevel(hwndApp,
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
@@ -1218,7 +1218,8 @@ static bool DDSetFullScreenStatus(i32 iNewStatus)
         if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
             || savedBlue != Bitmap16Bit::blue_mask) {
             // Six green bits distinguish RGB565 from RGB555.
-            const i32 oldGreenBits = savedGreen == 0x7e0 ? BITMAP_GREEN_BITS_565 : BITMAP_GREEN_BITS_1555;
+            enum { GREEN_MASK_565 = 0x7e0 };
+            const i32 oldGreenBits = savedGreen == GREEN_MASK_565 ? BITMAP_GREEN_BITS_565 : BITMAP_GREEN_BITS_1555;
             saved_bitmap.Remap(oldGreenBits);
             Era::remapBattleBars(oldGreenBits);
             ResourceManager::RemapGraphics();

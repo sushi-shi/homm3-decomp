@@ -41,7 +41,7 @@ void __cdecl Era::seedMap(unsigned value)
 
 int __cdecl Era::mapRoll()
 {
-    return g_gameRolls.next() & 32767;
+    return g_gameRolls.next() & RAND_MAX;
 }
 
 // rand() returns only the low 15 bits (Tweaks.Hook_Rand, +71DFE).
@@ -395,27 +395,27 @@ static void SetEraDefaults()
     SetDefaultSystemOptions();
     SetDefaultCombatOptions();
     strcpy(gConfig.cNetName, "Player");
-    gConfig.AutoSave = 1;
-    gConfig.wc.bFullScreen = 1;
-    gConfig.AnimateSpellBook = 0;
-    gConfig.MoveReminder = 0;
+    gConfig.AutoSave = true;
+    gConfig.wc.bFullScreen = true;
+    gConfig.AnimateSpellBook = false;
+    gConfig.MoveReminder = false;
     gConfig.WindowScrollSpeed = SCROLL_SPEED_SLOW;
     gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
     gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
-    gConfig.PreferBink = 1;
-    gConfig.bCombatShowEntireGrid = 1;
-    gConfig.bCombatShowMouseHex = 1;
-    gConfig.iCombatGridLevel = 1;
+    gConfig.PreferBink = true;
+    gConfig.bCombatShowEntireGrid = true;
+    gConfig.bCombatShowMouseHex = true;
+    gConfig.iCombatGridLevel = true;
     gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
     gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
-    gConfig.AutoSpells = 0;
+    gConfig.AutoSpells = false;
     gConfig.lastMusicVolume = gConfig.musicOn = 1;
     gConfig.lastSoundVolume = gConfig.soundOn = 1;
-    gConfig.wc.bShowMenu = 0;
+    gConfig.wc.bShowMenu = false;
     gConfig.wc.winX = 353;
     gConfig.wc.winY = 113;
-    gbFirstTimeThrough = 0;
-    giShowIntro = 0;
+    gbFirstTimeThrough = false;
+    giShowIntro = false;
 }
 
 // Save the default value when the setting does not exist.
@@ -958,7 +958,7 @@ u32 get_available_disk_space()
         ULARGE_INTEGER available;
         if (!GetDiskFreeSpaceExA(Era::fileDirectory("games"), &available, NULL, NULL))
             return 0;
-        return available.HighPart ? 0xffffffffU : available.LowPart;
+        return available.HighPart ? MAXDWORD : available.LowPart;
     }
 
     DWORD sectorsPerCluster = 0;

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_none.h"
 #include "era_creatures.h"
 #include "era_wog_text.h"
 #include "era_repairs.h"
@@ -731,7 +732,7 @@ i32 armyGroup::GetNumArmies() const
 
 static i32 joinSlot(const armyGroup& group, TCreatureType type)
 {
-    i32 empty = -1;
+    i32 empty = Era::NoSlot;
     for (i32 i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (group.armies[i] == type)
             return i;
@@ -743,9 +744,9 @@ static i32 joinSlot(const armyGroup& group, TCreatureType type)
 
 i32 armyGroup::Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex)
 {
-    if (newIndex == -1)
+    if (newIndex == Era::NoSlot)
         newIndex = joinSlot(*this, armyType);
-    if (newIndex == -1 || !Era::Troops::recruit(*this, newIndex, armyType, newNumTroops))
+    if (newIndex == Era::NoSlot || !Era::Troops::recruit(*this, newIndex, armyType, newNumTroops))
         return 0;
     armies[newIndex] = armyType;
     if (numTroops[newIndex] < 0)
@@ -760,13 +761,13 @@ bool armyGroup::Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder)
 {
     if (u32(from)>=ARMY_GROUP_SLOT_COUNT)
         return false;
-    if (to == -1)
+    if (to == Era::NoSlot)
         to = joinSlot(target, armies[from]);
     if (u32(to)>=ARMY_GROUP_SLOT_COUNT)
         return false;
     if (Era::plugins()) {
         if (numTroops[from] <= 0 || target.numTroops[to] > INT_MAX-numTroops[from] ||
-            !Era::Troops::transfer(*this, from, target, to, target.numTroops[to]+numTroops[from], -1, incomingOrder))
+            !Era::Troops::transfer(*this, from, target, to, target.numTroops[to]+numTroops[from], eCreatureNone, incomingOrder))
             return false;
     }
     target.armies[to] = armies[from];
@@ -1170,7 +1171,7 @@ void armyGroup::merge_armies(armyGroup& source)
         }
         if (best_army >= 0) {
             if (CanJoin(source.armies[best_army])) {
-                if (!source.Combine(best_army, *this, -1, false))
+                if (!source.Combine(best_army, *this, Era::NoSlot, false))
                     break;
             } else {
                 if (!Era::Troops::swap(source, best_army, *this, worst_army))

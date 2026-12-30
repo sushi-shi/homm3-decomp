@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_none.h"
 #include "era_rounds.h"
 #include "era_battle_keys.h"
 #include "era_marked_spells.h"
@@ -688,7 +689,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                         mainWindow && mainWindow->m_chatEdit && mainWindow->m_chatEdit->focus;
     if (!typing && Era::battleBarInput(*this, msg))
         return MESSAGE_DISPATCH_CONSUME;
-    if (!typing && Era::screenInput(Era::BattleScreen, msg, u32(currControl) < 2 ? Heroes[currControl] : NULL))
+    if (!typing && Era::screenInput(Era::BattleScreen, msg, u32(currControl) < NUM_SIDES ? Heroes[currControl] : NULL))
         return MESSAGE_DISPATCH_CONSUME;
     i32 gridIndex;
     i32 mouseX = msg.mouseX;
@@ -1838,8 +1839,8 @@ i32 combatManager::get_surrender_cost()
 
 bool combatManager::canSurrender() const
 {
-    return iPlayer[0] >= 0 && iPlayer[1] >= 0 &&
-           (!Era::plugins() || (Heroes[0] && Heroes[1]));
+    return iPlayer[COMBAT_ATTACKER] >= 0 && iPlayer[COMBAT_DEFENDER] >= 0 &&
+           (!Era::plugins() || (Heroes[COMBAT_ATTACKER] && Heroes[COMBAT_DEFENDER]));
 }
 
 i32 combatManager::DoSurrender()
@@ -2688,7 +2689,7 @@ army* combatManager::placeArmyAt(ECombatSide iSide, i32 iSlot, TCreatureType iMo
     if (retainedGeneration && retainedGeneration != Era::stackGeneration(*newArmy))
         return NULL;
     newArmy->Init(iMonType, iMonQty, Heroes[iSide], iSide, iSlot, iGridIndex,
-                  -1, NULL, retainedGeneration != 0);
+                  Era::NoSlot, NULL, retainedGeneration != 0);
     newArmy->LoadResources();
     newArmy->sMonInfo.attributes |= iSetAttributes;
     if (!replaced)
