@@ -198,6 +198,9 @@
     <ClCompile Include="game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="gamefolders.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="gdipresenter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -219,10 +222,19 @@
     <ClCompile Include="gzinflatebuf.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="hdbutton.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="hdheropicker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="hdini.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="hdoptions.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="hdscenario.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="hdtext.cpp">
@@ -761,6 +773,9 @@
     <ClInclude Include="..\..\include\ResourceManager\gamecontext.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\gamefolders.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\gametypewindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -779,10 +794,19 @@
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\hdbutton.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\hdheropicker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\hdini.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\hdoptions.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\hdscenario.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\hdtext.h">
