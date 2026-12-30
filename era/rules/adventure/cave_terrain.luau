@@ -188,9 +188,12 @@ local function arrange(battle: W.Battle, field: number)
         end
     end
     local places: {number} = {}
-    for i, place in pairs(plan) do
-        table.insert(places, troops[i].id)
-        table.insert(places, place)
+    for i = 1, 14 do
+        local stack, place = troops[i], plan[i]
+        if stack and place then
+            table.insert(places, stack.id)
+            table.insert(places, place)
+        end
     end
     battle:arrange(places)
 end
