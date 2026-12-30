@@ -219,9 +219,14 @@ void bitmapBackedTextWidget::Draw() const
 {
     int drawX = parentWindow->x + x;
     int drawY = parentWindow->y + y;
-    int blitWidth = min(Background->GetWidth(), width);
     int blitHeight = min(Background->GetHeight(), height);
-    Background->Draw(0, 0, blitWidth, blitHeight,
-                gpWindowManager->screenBitmap, drawX, drawY, false);
+    // A widget wider than its picture, as the status bar on a larger
+    // screen, repeats the picture.
+    for (int left = 0; left < width && Background->GetWidth() > 0;
+         left += Background->GetWidth()) {
+        const int blitWidth = min(Background->GetWidth(), width - left);
+        Background->Draw(0, 0, blitWidth, blitHeight,
+                    gpWindowManager->screenBitmap, drawX + left, drawY, false);
+    }
     textWidget::Draw();
 }

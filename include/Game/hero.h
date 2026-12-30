@@ -47,6 +47,12 @@ public:
     // save) can be lifted from the cell it really covers.
     bool obscured_cell_on_map() const;
     void relocate_obscured_cell(type_point point) { obscured_location = point; }
+    // Change the record of the covered object without touching the map.
+    void set_obscured_object(TAdventureObjectType new_type, unsigned long new_extra_info)
+    {
+        type = new_type;
+        extra_info = new_extra_info;
+    }
     bool save(TAbstractFile* outfile);
 
     short mapX;
@@ -520,6 +526,8 @@ public:
     void AdjustPrimarySkill(int skill, int amount);
 
     int GetPrimarySkill(int skill) const;
+    // The value as stored, before GetPrimarySkill's limits.
+    signed char GetStoredPrimarySkill(int skill) const { return stats[skill]; }
 
     void SetPrimarySkill(int skill, int amount);
 

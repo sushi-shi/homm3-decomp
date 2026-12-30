@@ -24,4 +24,17 @@ public:
     void QuickWindowWait();
 };
 
+// HD: a right click on a visible artifact on the map shows its picture and
+// name, under the object's name, in a small box in the local player's
+// colours in the middle of the screen.
+class TQuickArtifactWindow : public heroWindow {
+public:
+    explicit TQuickArtifactWindow(int artifact);
+    virtual ~TQuickArtifactWindow();
+    void QuickWindowWait();
+
+private:
+    enum { SIZE = 164, SHADOW = 8 };
+};
+
 #endif

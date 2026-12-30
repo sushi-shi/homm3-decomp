@@ -87,6 +87,11 @@ void advManager::DrawCursor(int CellX, int CellY)
 
     int refX = (CellX + gScreen.heroColumn - 1) * ADV_TILE_SIZE;
     int refY = (CellY + gScreen.heroRow - 1) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    if (!bHeroMoving) {
+        // A dragged map keeps its part-cell offset (HD).
+        refX += scrollX;
+        refY += scrollY;
+    }
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -139,6 +144,10 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
 
     int refX = (CellX + gScreen.heroColumn - 1) * ADV_TILE_SIZE;
     int refY = (CellY + gScreen.heroRow - 1) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    if (!bHeroMoving) {
+        refX += scrollX;
+        refY += scrollY;
+    }
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -205,6 +214,10 @@ void advManager::DrawCursorAlpha()
                           * ADV_TILE_SIZE);
 
     hero* curr = gpGame->GetCurrHero();
+    if (!bHeroMoving) {
+        refX += scrollX;
+        refY += scrollY;
+    }
 
     boat* currBoat = curr->get_boat();
     if (currBoat) {

@@ -25,6 +25,12 @@ enum EMessageId {
     MESSAGE_MIDDLE_BUTTON_UP = 0x100,
     MESSAGE_WIDGET = 0x200,
     MESSAGE_MOUSE_WHEEL = 0x400,
+    // HD edition: the right button went down (codeX 1) or up (codeX 0)
+    // at mouseX, mouseY. It comes before the ordinary button message,
+    // which windows may turn into widget messages, so the adventure
+    // manager learns of every press; a press with Ctrl held has no
+    // other message.
+    MESSAGE_RIGHT_BUTTON_NOTICE = 0x800,
     // MainLoop tests this bit in forwarded messages before reading codeX.
     MESSAGE_EXECUTIVE = 0x4000
 };

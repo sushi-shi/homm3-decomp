@@ -12,6 +12,7 @@
 #include "exec.h"
 #include "difficulty.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "herospec.h"
 #include "kb.h"
@@ -1706,6 +1707,14 @@ bool town::is_disabled(type_building_id building) const
 
 void town::hire(hero* new_hero, long player_id)
 {
+    // The HD edition takes the hero off the map first: placing a hero
+    // still marked as on the map would leave its cell unchanged.
+    if (gHDOptions.active && kHDFixAutofixMap && new_hero->is_on_map()) {
+        gpGame->LogMapRepair("hired hero", "hero %d %s was still marked as on the map",
+                             new_hero->id, new_hero->name);
+        new_hero->forget_cell();
+    }
+
     playerData* player = &gpGame->player[player_id];
     THeroID heroId = new_hero->id;
     int recruitSlot;

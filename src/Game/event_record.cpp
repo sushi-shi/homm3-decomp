@@ -11,6 +11,7 @@
 #include "game.h"
 #include "netmsg.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -19,6 +20,7 @@
 #include "prefs.h"
 #include "systemoptionswindow.h"
 #include "textresource.h"
+#include "hdoptions.h"
 
 // Suppress recording of newly uncovered tiles during replay.
 bool gbInReplay = false;
@@ -1027,13 +1029,14 @@ void game::clear_event_records(char player_id)
 
 // A click or key press skips the animation. Replay still applies
 // every event to restore the current map state.
-void game::play_recorded_events()
+void game::play_recorded_events(bool ownTurn)
 {
     int i;
     long current_player = giCurPlayer;
     hero* currHero = gpGame->GetCurrHero();
     town* currTown;
 
+    m_replayingTurn = true;
     gbInReplay = true;
 
     if (gpCurPlayer->currTown >= 0)
@@ -1077,11 +1080,18 @@ void game::play_recorded_events()
         if (!recorded_events[i]->has_valid_player())
             continue;
         draw = !cancelled
-            && recorded_events[i]->get_player_id() != current_player;
+            && (recorded_events[i]->get_player_id() == current_player) == ownTurn;
         recorded_events[i]->replay(draw);
 
         msg = gpInputManager->GetEvent();
-        if (msg.id != MESSAGE_NONE) {
+        if (gHDOptions.active) {
+            // HD: only Escape stops the replay; the rest of it is then
+            // played without being shown.
+            if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE)
+                cancelled = true;
+            if (!cancelled)
+                Process1WindowsMessage();
+        } else if (msg.id != MESSAGE_NONE) {
             if (msg.id == MESSAGE_KEY_DOWN
                 || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                 || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
@@ -1105,6 +1115,10 @@ void game::play_recorded_events()
     gConfig.BlackoutComputer = was_blacked_out;
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen();
+    m_replayingTurn = false;
+
+    if (gHDOptions.active && kHDFixAutofixMap)
+        gpAdvManager->CheckMapAfterReplay();
 }
 
 bool game::replay_available() const

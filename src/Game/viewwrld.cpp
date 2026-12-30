@@ -19,6 +19,7 @@
 #include "mousemgr.h"
 #include "recruit.h"
 #include "resourcemanager.h"
+#include "hdoptions.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -1079,8 +1080,13 @@ TViewWorldWindow::TViewWorldWindow()
 
     Widgets.reserve(NWIDGETS);
 
+    // The HD edition draws the legend from its own taller picture, which
+    // reaches down to the taller panel's status view.
+    const bool hdLegend = gHDOptions.active
+        && ResourceManager::FindOverrideFile("HD_VWrld.bmp");
     Widgets.push_back(new bitmapBorder(
-        607, 195, 190, 381, 14, "VWorld.pcx", widget::BITMAP_BORDER));
+        607, 195, 190, hdLegend && gScreen.panelExtraHeight ? 445 : 381, 14,
+        hdLegend ? "HD_VWrld.pcx" : "VWorld.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new border(
         ADVENTURE_RADAR_LEFT, ADVENTURE_RADAR_TOP,
         ADVENTURE_RADAR_SIZE, ADVENTURE_RADAR_SIZE, RADAR_ID, widget::BORDER));

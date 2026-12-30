@@ -1,0 +1,11 @@
+# Approved references of the advmap suite: file, SHA-256 and, for
+# a picture, the screen format the hash covers (tools/gametest.py).
+
+1024x768-32-threads-1/advmap/map-dragged.png	fbb6c2818ff1d90d9bdbc7d93e19c4794196b81c2f01c267d980505359fe30d7	1024x768 32 ff0000 ff00 ff
+1024x768-32-threads-1/advmap/map-grid.png	589a198e44e2f5ed908b7b39b03372ceabe5858a0a271d7dae8ee2baed4ecaa0	1024x768 32 ff0000 ff00 ff
+1024x768-32-threads-1/advmap/map.png	edf3b0172726e1783cfd7a715dd03e06b7fc2d58986592f3183110e8099e39bd	1024x768 32 ff0000 ff00 ff
+1024x768-32-threads-1/advmap/quick-menu.png	352616d850f5849b347b2a3a00b91400a4307997f05f1868f18f74dac1f13e87	1024x768 32 ff0000 ff00 ff
+1024x768-32-threads-16/advmap/map-dragged.png	fbb6c2818ff1d90d9bdbc7d93e19c4794196b81c2f01c267d980505359fe30d7	1024x768 32 ff0000 ff00 ff
+1024x768-32-threads-16/advmap/map-grid.png	589a198e44e2f5ed908b7b39b03372ceabe5858a0a271d7dae8ee2baed4ecaa0	1024x768 32 ff0000 ff00 ff
+1024x768-32-threads-16/advmap/map.png	edf3b0172726e1783cfd7a715dd03e06b7fc2d58986592f3183110e8099e39bd	1024x768 32 ff0000 ff00 ff
+1024x768-32-threads-16/advmap/quick-menu.png	352616d850f5849b347b2a3a00b91400a4307997f05f1868f18f74dac1f13e87	1024x768 32 ff0000 ff00 ff

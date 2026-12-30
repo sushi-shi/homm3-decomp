@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 
 #include "inputmgr.h"
@@ -15,6 +16,7 @@
 #include "testdriver.h"
 #include "textntry.h"
 #include "winmgr.h"
+#include "hdoptions.h"
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
@@ -69,6 +71,51 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
     return e->id == MESSAGE_NONE;
 }
 
+// A right or middle press that may become a drag of the adventure map.
+static bool g_pointerDragArmed = false;
+static int g_pointerDragX;
+static int g_pointerDragY;
+
+void ArmPointerDrag(int x, int y)
+{
+    g_pointerDragArmed = true;
+    g_pointerDragX = x;
+    g_pointerDragY = y;
+}
+
+// The HD edition announces each right press and release first
+// (MESSAGE_RIGHT_BUTTON_NOTICE); a right press with Ctrl held has no
+// other message, so it drags the map without the right-click popup.
+// When an armed drag with the right button held goes more than
+// POINTER_DRAG_THRESHOLD pixels from its press, the popup the press
+// opened closes as if the button had been released. False when the
+// Windows message needs nothing more.
+static bool hd_mouse_message(unsigned winMsg, unsigned wParam, int x, int y)
+{
+    switch (winMsg) {
+    case WM_MOUSEMOVE:
+        if (g_pointerDragArmed && (wParam & (MK_RBUTTON | MK_MBUTTON))
+            && !(wParam & MK_LBUTTON)
+            && (abs(x - g_pointerDragX) > POINTER_DRAG_THRESHOLD
+                || abs(y - g_pointerDragY) > POINTER_DRAG_THRESHOLD)) {
+            g_pointerDragArmed = false;
+            if (wParam & MK_RBUTTON)
+                gpInputManager->Push(MESSAGE_RIGHT_BUTTON_UP, x, y, x, y);
+            SetCapture(hwndApp);
+        }
+        return true;
+    case WM_RBUTTONDOWN:
+    case WM_RBUTTONDBLCLK:
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, 1, 0, x, y);
+        return !(wParam & MK_CONTROL);
+    case WM_RBUTTONUP:
+        g_pointerDragArmed = false;
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, 0, 0, x, y);
+        return true;
+    }
+    return true;
+}
+
 int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
     message* e;
@@ -84,6 +131,11 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
         return 1;
     if (gpInputManager->bufferBusy != 0)
         return 1;
+    if (gHDOptions.active
+        && !hd_mouse_message(winMsg, wParam,
+                             static_cast<short>(LOWORD(lParam)),
+                             static_cast<short>(HIWORD(lParam))))
+        return 0;
     gpInputManager->bufferBusy = 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
@@ -430,11 +482,13 @@ int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y)
         return 1;
     switch (winMsg) {
     case WM_MBUTTONDOWN:
+    case WM_MBUTTONDBLCLK:
         SetCapture(hwndApp);
         gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_DOWN, x, y, x, y);
         return 0;
     case WM_MBUTTONUP:
         ReleaseCapture();
+        g_pointerDragArmed = false;
         gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_UP, x, y, x, y);
         return 0;
     case WM_MOUSEWHEEL: {

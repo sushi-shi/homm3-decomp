@@ -14,8 +14,10 @@
 #include "sskilltraits.h"
 #include "struct.h"
 #include "adventure_info.h"
+#include "kb.h"
 
 class TAdventureMapWindow;
+class heroWindow;
 class BlackBoxData;
 class CNetMsgHandler;
 class resource;
@@ -30,6 +32,45 @@ class playerData;
 
 #include "retailobjecttype.h"
 #include "screengeometry.h"
+
+// What the status panel shows in place of a visited object's message
+// when the player has object messages skipped (HD's "Show object
+// messages" off, UI.AdvMgr.SkipMapMsgs):
+//
+//     TEXT           ICONS, one     ICONS, two     CAPTION
+//   +----------+   +----------+   +----------+   +----------+
+//   |          |   |  line 1  |   |  line 1  |   |  line 1  |
+//   |   the    |   |          |   |          |   |          |
+//   |  whole   |   |   [  ]   |   | [ ]  [ ] |   | caption  |
+//   |   text   |   | caption  |   | cap  cap |   |          |
+//   |          |   |          |   |          |   |          |
+//   +----------+   +----------+   +----------+   +----------+
+//
+// A caption is the icon's own text: an artifact or spell name, an
+// amount, a skill.
+struct TObjectPanelMessage {
+    enum ELayout {
+        // The whole text in the tiny font, centred both ways.
+        LAYOUT_TEXT,
+        // The text over one or two icons with their captions.
+        LAYOUT_ICONS,
+        // The text over the first icon's caption, centred in the panel
+        // without the icon.
+        LAYOUT_CAPTION
+    };
+    enum { ICON_COUNT = 2 };
+
+    ELayout layout;
+    std::string text;
+    type_dialog_icon icons[ICON_COUNT];
+
+    TObjectPanelMessage();
+    TObjectPanelMessage(ELayout layout_, const char* text_,
+                        int resource1 = const_no_resource, long qualifier1 = 0,
+                        int resource2 = const_no_resource, long qualifier2 = 0);
+    // A dialog text up to its first line break.
+    static std::string FirstLine(const char* text);
+};
 
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
@@ -418,7 +459,9 @@ public:
         BVTYPE_ENEMY_TURN,
         BVTYPE_RESOURCE_MESSAGE,
         BVTYPE_MESSAGE,
-        BVTYPE_HOLD
+        BVTYPE_HOLD,
+        // A visited object's message (TObjectPanelMessage).
+        BVTYPE_OBJECT_MESSAGE
     };
     // A negative timeout selects the view's standard delay. The long
     // timeout keeps the new-turn notice up between hotseat players.
@@ -620,6 +663,11 @@ private:
     int BottomViewResource;
     int BottomViewResourceQty;
     std::string BottomViewText;
+    TObjectPanelMessage BottomViewObjectMessage;
+    // Per University, a bit for each player whose team has visited it.
+    std::vector<unsigned char> m_universityVisits;
+    // The map was checked since another window was last drawn.
+    bool m_mapChecked;
 
 public:
     int DoNetCombat(class CNetMsg* netMsg);
@@ -633,6 +681,38 @@ public:
     void BVResMsg(const char* cMsg, int iResType, int iResQty);
     void BVMessage(const char* cMsg);
 
+    // An object the local player's hero visits tells its result in a
+    // dialog with an OK button and up to two icons. With the HD setting
+    // to skip object messages the status panel shows it instead, for
+    // OBJECT_MESSAGE_TIME, and the hero walks on: the whole text when
+    // there is no icon, else its first line over the icons. A caller
+    // whose panel should differ from that gives its own.
+    enum { OBJECT_MESSAGE_TIME = 7000 };
+    static bool ObjectMessagesInPanel();
+    // HD's third adventure screen extension: movement points in the hero
+    // list, artifact names on the map.
+    static bool ShowsAdventureHints();
+    // HD+: a University a team has visited names its four skills to
+    // that team. Kept for the game being played; HD+ saves it in its
+    // own block of the saved game, which is not carried over yet.
+    void NoteUniversityVisit(const struct type_university* university,
+                             int player);
+    bool UniversityKnown(const struct type_university* university,
+                         int player) const;
+    void ForgetUniversityVisits();
+    // The HD edition checks the map (game::RepairMapConsistency) on the
+    // local player's turn when the adventure screen is about to be drawn
+    // for the first time since another window was drawn or a game was
+    // loaded; every window calls this before it draws itself.
+    void CheckMapBeforeDraw(const heroWindow* window);
+    // And once a replay of the turns is over, then redraws the screen.
+    void CheckMapAfterReplay();
+    void ObjectMessage(const char* text,
+                       int resource1 = const_no_resource, long qualifier1 = 0,
+                       int resource2 = const_no_resource, long qualifier2 = 0,
+                       const TObjectPanelMessage* panel = NULL);
+    void ShowObjectPanel(const TObjectPanelMessage& message);
+
 private:
     bool UpdBottomViewHero(bool force_update);
     bool UpdBottomViewTown(bool force_update);
@@ -641,6 +721,9 @@ private:
     bool UpdBottomViewNewTurn(bool force_update);
     bool UpdBottomViewResMsg(bool force_update);
     bool UpdBottomViewMessage(bool force_update);
+    bool UpdBottomViewObjectMessage(bool force_update);
+    static bool RecruitsWithoutAsking(TAdventureObjectType dwelling,
+                                      const class generator& creatures);
     void DoEventAnchor(class hero* current_hero, bool human_player);
     void DoEventArena(class hero* current_hero, NewmapCell* cell,
                       bool human_player);
@@ -840,6 +923,10 @@ public:
     void DrawArrow(int srcX, int srcY, int z, int destX, int destY);
     void DrawArrowShadow(int srcX, int srcY, int z, int destX, int destY);
     void DrawShroud(int srcX, int srcY, int z, int destX, int destY);
+    // HD's map grid (UI.MapGrid), switched from the quick menu; off when
+    // the game starts.
+    bool MapGridShown() const { return m_drawMapGrid; }
+    void ShowMapGrid(bool shown) { m_drawMapGrid = shown; }
     void VWDrawGround(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawRoad(int srcX, int srcY, int z, int destX, int destY);
@@ -948,6 +1035,75 @@ public:
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, int bChangeMouse);
     void CheckScreenScroll();
+
+    // HD's quick menu, at a point of the screen: the marketplace, the
+    // Thieves' Guild and the adventure map switches.
+    void QuickMenu(int x, int y);
+    // The HD edition's own adventure map keys, after the game's.
+    void ProcessHDKey(const message& msg, bool keyTaken);
+    // HD: the wheel over the town list, or over the hero list when it
+    // scrolls, moves it a row.
+    void ScrollListsWithWheel(const message& msg);
+    // HD: the army shown in the status panel can be managed there.
+    // The slot marked for a swap, merge or split, or -1.
+    int BottomArmySelection() const { return m_bottomArmySlot; }
+
+private:
+    int m_bottomArmySlot;
+    class armyGroup* BottomPanelArmy(class hero*& owner);
+    int BottomArmySlotAt(int x, int y) const;
+    bool ClickBottomArmy(const message& msg, bool rightClick);
+    void MarkBottomArmySlot(int slot);
+    void RecomputeHeroMovement(class hero* owner);
+
+public:
+
+private:
+    // HD's map drag (UI.AdvMgr.DragMap): hold the right or middle button
+    // in the map view and the map follows the pointer pixel by pixel,
+    // keeping a part-cell offset in scrollX and scrollY.
+    struct TMapDrag {
+        bool active;
+        bool middleButton;
+        // Where the button went down.
+        int pressX;
+        int pressY;
+        // The press point less the part-cell offset at the press, and the
+        // view's origin then: the map stays fixed to the pointer.
+        int anchorX;
+        int anchorY;
+        int originX;
+        int originY;
+        unsigned long lastDrawTime;
+    };
+    TMapDrag m_mapDrag;
+    // Space is being handled for its release (HD).
+    bool m_spaceReleased;
+    bool m_drawMapGrid;
+    // One draw of a cell of the view, as the passes of CompleteDraw make.
+    typedef void (advManager::*TCellDraw)(int srcX, int srcY, int z,
+                                          int destX, int destY);
+    void DrawMapGrid();
+    static int MapDrawThreadCount();
+public:
+    bool BandedDrawMatches(int threads);
+private:
+    void DrawMapInBands(int startX, int startY, int z, int columns,
+                        int rows);
+    friend class TMapDrawThreads;
+    enum { MAP_DRAG_DRAW_INTERVAL = 7 };
+
+    static bool MapDragEnabled();
+    static bool InMapView(int x, int y);
+    bool HandleMapPointer(message& msg);
+    void BeginMapDrag(int x, int y, bool middleButton);
+    void DragMapTo(int x, int y);
+    void EndMapDrag();
+    void ClampDraggedView();
+    void StampLocalHero();
+    void DrawDraggedMap();
+
+public:
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
     void LoadRemote(bool makeOrig);

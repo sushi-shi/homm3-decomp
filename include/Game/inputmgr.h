@@ -85,6 +85,7 @@ enum EKeyCodes {
     KEYCODE_NUMBER_ROW_2 = 0x03,
     KEYCODE_5 = 0x06,
     KEYCODE_8 = 0x09,
+    KEYCODE_0 = 0x0b,
     KEYCODE_SEMICOLON = 0x27,
     KEYCODE_APOSTROPHE = 0x28,
     KEYCODE_GRAVE = 0x29,
@@ -145,6 +146,14 @@ public:
 };
 
 extern inputManager* gpInputManager;
+
+// The HD adventure map can be dragged with the right or middle button
+// held (UI.AdvMgr.DragMap). The adventure manager arms a drag at the
+// press; once the pointer is more than POINTER_DRAG_THRESHOLD pixels from
+// the press point on either axis, a right-click popup the press opened
+// closes as if the button had been released. A release disarms it.
+enum { POINTER_DRAG_THRESHOLD = 23 };
+void ArmPointerDrag(int x, int y);
 
 // AppWndProc forwards keyboard and mouse events to these handlers.
 int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
