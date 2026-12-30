@@ -103,5 +103,26 @@ private:
 // Every caller then draws a fallback from the game's own pictures. The
 // picture is not cached: the caller deletes it.
 Bitmap816* GetInterfaceArt(const char* name);
+// Whether the player's copy has the picture a widget would load under
+// this .pcx name (ResourceManager::GetBitmap816, or GetBitmap16 for a
+// 24-bit one): the file itself or, as HD's pictures come, a .bmp in its
+// place.
+bool HasInterfaceArt(const char* name);
+
+// The high-resolution interface has its own pictures of the 800 x 600
+// screens that open in a frame: the town and the screens over it, the
+// thieves guild, the kingdom overview. They end with the status line, and
+// the resource bar, on the screens that show it, stands above that line:
+//
+//         game's picture             interface's picture
+//     555 | status line   |      554 | resource bar  |
+//     575 | resource bar  |      578 | status line   |
+//     600 +---------------+      600 +---------------+
+//
+// True when the screen has room for the frame and the player's copy has
+// the background, the status line's picture (HD_TStat.pcx) and, unless
+// it is NULL, the resource bar's.
+bool HasFramedScreenArt(const char* background, const char* resourceBar);
+enum { FRAMED_SCREEN_STATUS_Y = 578 };
 
 #endif

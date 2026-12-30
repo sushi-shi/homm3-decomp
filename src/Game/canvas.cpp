@@ -1,5 +1,7 @@
 #include "platform.h"
 
+#include <string>
+
 #include "canvas.h"
 
 #include "bitmap816.h"
@@ -97,6 +99,24 @@ void UpdateBattle(const SLimitData& limits)
 Bitmap816* GetInterfaceArt(const char* name)
 {
     return ResourceManager::LoadOverrideBitmap816(name);
+}
+
+bool HasInterfaceArt(const char* name)
+{
+    if (ResourceManager::FindOverrideFile(name))
+        return true;
+    std::string bmpName = name;
+    const std::string::size_type dot = bmpName.rfind('.');
+    if (dot != std::string::npos)
+        bmpName.replace(dot, bmpName.size() - dot, ".bmp");
+    return ResourceManager::FindOverrideFile(bmpName.c_str()) != NULL;
+}
+
+bool HasFramedScreenArt(const char* background, const char* resourceBar)
+{
+    return gScreen.highResolutionLayout && gScreen.HasRoomForFrames()
+        && HasInterfaceArt(background) && HasInterfaceArt("HD_TStat.pcx")
+        && (!resourceBar || HasInterfaceArt(resourceBar));
 }
 
 // The frame is drawn from eight 4 x 4 pieces: four corners, and four

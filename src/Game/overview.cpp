@@ -1050,7 +1050,7 @@ void game::Overview()
 
     SetWinText(overWin, WIN_TEXT_OVERVIEW);
 
-    overviewBank = new TResourceDisplay(overWin, true);
+    overviewBank = new TResourceDisplay(overWin, TResourceDisplay::BAR_NARROW);
     overviewBank->Update(true, false);
 
     // Retail bug: a player with more than 127 mines of one kind sees a

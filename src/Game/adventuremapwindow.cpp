@@ -504,8 +504,8 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     bottom_view = NULL;
-    ResourceDisplay = new TResourceDisplay(this, false);
     FitToScreen();
+    ResourceDisplay = new TResourceDisplay(this, TResourceDisplay::BAR_MAP);
     if (tallPanel)
         AddTallPanelButtons();
 }
@@ -564,7 +564,8 @@ void TAdventureMapWindow::AddTallPanelButtons()
 //     |      |  width  += stretchX    |            |
 //     |      |  height += stretchY    |            |
 // 556 |      +- rollover, chat entry -+            |  y += stretchY
-// 575 +-- resource bar and date -------------------+  y += stretchY
+// 575 +-- resource bar and date -------------------+  TResourceDisplay
+//                                                     places itself
 //
 // A taller panel (gScreen.panelExtraHeight) moves its button block and
 // the town list's down arrow down by as much; the hero and town lists
@@ -587,7 +588,6 @@ void TAdventureMapWindow::FitToScreen()
     if (stretchX == 0 && stretchY == 0)
         return;
     const i32 panelLeft = 600;
-    const i32 barTop = 575;
     const i32 buttonBlockLeft = 678;
     const i32 buttonBlockRight = 742;
     const i32 buttonBlockTop = 227;
@@ -605,17 +605,12 @@ void TAdventureMapWindow::FitToScreen()
         } else if (w == chatEdit || w == RolloverWidget) {
             w->width = static_cast<i16>(w->width + stretchX);
             w->y = static_cast<i16>(w->y + stretchY);
-        } else if (w->y >= barTop) {
-            w->y = static_cast<i16>(w->y + stretchY);
-            if (w->x >= panelLeft)
-                w->x = static_cast<i16>(w->x + stretchX);
         } else if (w->x >= panelLeft) {
             w->x = static_cast<i16>(w->x + stretchX);
         }
     }
     chatEdit->textWidth = static_cast<i16>(chatEdit->textWidth + stretchX);
     chatEdit->textY = static_cast<i16>(chatEdit->textY + stretchY);
-    ResourceDisplay->Y += stretchY;
 }
 
 TAdventureMapWindow::~TAdventureMapWindow()

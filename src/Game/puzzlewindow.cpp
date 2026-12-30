@@ -183,7 +183,7 @@ TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
     // The dialog has no room for the resource bar.
     puzzleResourceBar = NULL;
     if (!gScreen.highResolutionLayout)
-        puzzleResourceBar = new TResourceDisplay(this, false);
+        puzzleResourceBar = new TResourceDisplay(this, TResourceDisplay::BAR_WIDE);
     DrawWindow(false);
 }
 

@@ -1621,7 +1621,7 @@ i32 townManager::Open(i32 newPriority)
     g_activeTownSlot = gpGame->GetLocalPlayer()->FindTown(currTown->id);
     SetupExtraStuff();
 
-    townBank = new TResourceDisplay(townWindow, false);
+    townBank = new TResourceDisplay(townWindow, TResourceDisplay::BAR_WIDE);
     SetupTown(true);
     StopMouseThread();
 
@@ -3299,7 +3299,7 @@ void townManager::create_popup_bank(heroWindow* parent)
         delete townPopupBank;
         townPopupBank = NULL;
     }
-    townPopupBank = new TResourceDisplay(parent, true);
+    townPopupBank = new TResourceDisplay(parent, TResourceDisplay::BAR_NARROW);
     townPopupBank->Update(true, false);
 }
 
@@ -4627,7 +4627,7 @@ i32 townManager::Main(message& msg)
                         MemError();
                     SetupWell(castleWin);
                     castleWin->CastleBank =
-                        new TResourceDisplay(castleWin, true);
+                        new TResourceDisplay(castleWin, TResourceDisplay::BAR_NARROW);
                     castleWin->CastleBank->Update(true, false);
                     castleWin->DrawWindow(true);
                     glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
@@ -7957,7 +7957,7 @@ void TThievesGuildWindow::SetupThievesGuild(i32 iThievesGuilds)
         playerIndex++;
     }
 
-    m_resourceDisplay = new TResourceDisplay(this, true);
+    m_resourceDisplay = new TResourceDisplay(this, TResourceDisplay::BAR_NARROW);
     m_resourceDisplay->Update(false, false);
 }
 
