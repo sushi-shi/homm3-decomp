@@ -6397,14 +6397,14 @@ void game::NextPlayer()
                     ::CheckEndGame(END_GAME_FORCE_NONE);
                     // A network game that ends with the day change leaves
                     // player 8 current, past the end of the player table.
-                    // The HD edition makes the local player current.
+                    // As the HD edition does, the local player becomes
+                    // current, in every build: what follows reads the
+                    // current player's record.
                     if (gbGameOver) {
-                        if (gHDOptions.active) {
-                            giCurPlayer = giThisGamePos;
-                            gpCurPlayer = &player[giThisGamePos];
-                            g_playerTurn = giThisGamePos;
-                            giCurPlayerBit = 1 << giThisGamePos;
-                        }
+                        giCurPlayer = giThisGamePos;
+                        gpCurPlayer = &player[giThisGamePos];
+                        g_playerTurn = giThisGamePos;
+                        giCurPlayerBit = 1 << giThisGamePos;
                         return;
                     }
                 }
