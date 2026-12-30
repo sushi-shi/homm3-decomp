@@ -3442,11 +3442,18 @@ void townManager::handle_mage_guild_click()
     delete dialogWindow;
 }
 
+// The game cuts three rows off the lower edge of the window's picture;
+// the HD edition shows them.
+static i32 GarrisonWindowHeight()
+{
+    return gHDOptions.active && kHDFixCosmetic ? 395 : 392;
+}
+
 type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                                      i32 garrison_owner,
                                                      armyGroup& garrison_army)
-    : CAdvPopup(gScreen.originX + 125, gScreen.originY + 102, 549, 392,
-                SAVEBACK | DROP_SHADOW)
+    : CAdvPopup(gScreen.originX + 125, gScreen.originY + 102, 549,
+                GarrisonWindowHeight(), SAVEBACK | DROP_SHADOW)
 {
     thisHero = inHero;
     is_join_dialog = false;
