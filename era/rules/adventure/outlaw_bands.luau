@@ -7,6 +7,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 local Goods = require("./mission_goods")
 local Reborn = require("./reborn_specialties")
+local Spells = require("../heroes/hero_spells")
 local words = T.bounty_hunting
 local gold = C.resource.gold
 local U = C.creature
@@ -210,7 +211,7 @@ local function equip(hero: W.Hero, items: number)
     local knowledge = hero:primary(C.primary.knowledge)
     local specialty = Reborn.mastered(hero)
     if knowledge > 3 then hero.book = true end
-    local specialist = specialty >= C.spell.firstCombatSpell
+    local specialist = Spells.combat(specialty)
     if hero.book or specialist then
         if specialist then hero:teach(specialty) end
         local level = math.clamp(math.min(knowledge, hero:skill(C.skill.wisdom) + 2), 2, 5)

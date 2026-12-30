@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
@@ -7,6 +8,7 @@ local Traits = require("./combat_traits")
 local Lines = require("./rank_lines")
 local Ranks = require("./stack_ranks")
 local Training = require("./troop_training")
+local Spells = require("../heroes/hero_spells")
 local game, unit, spell, trait = W.game, C.creature, C.spell, C.trait
 
 -- The numbers that creatures change by their nature, with their experience
@@ -92,7 +94,7 @@ local function answers(e: E.StackNumber, r: E.StackNumberResult)
     local id = e.stack.creature
     if id == unit.ghostBehemoth then
         r.value = 2
-    elseif id >= unit.emissaryOfWar and id <= unit.emissaryOfLore then
+    elseif Combat.emissary(id) then
         r.value = 0
     end
 end
@@ -116,6 +118,12 @@ local wards: {[string]: {C.Spell}} = {
     m = {spell.blind, spell.berserk, spell.sorrow, spell.hypnotize, spell.forgetfulness},
 }
 
+-- What the ward against direct damage holds off: every spell that strikes, but
+-- not Death Ripple and Destroy Undead, which spare some kinds of troops.
+local function directDamage(id: C.Spell): boolean
+    return Spells.strike(id) and id ~= spell.deathRipple and id ~= spell.sacredBreath
+end
+
 local function protected(code: number, id: C.Spell, friendly: boolean): boolean
     local magic = game:spell(id)
     if not magic then return false end
@@ -126,7 +134,7 @@ local function protected(code: number, id: C.Spell, friendly: boolean): boolean
     if school then return (key == lower or not friendly) and bit32.band(magic.schools, school) ~= 0 end
     if friendly then return false end
     if code >= string.byte("1") and code <= string.byte("5") then return magic.level <= code - string.byte("0") end
-    if key == "D" then return (id >= spell.magicBolt and id <= spell.meteorShower) or id == spell.firestorm end
+    if key == "D" then return directDamage(id) end
     local group = wards[key]
     return group ~= nil and table.find(group, id) ~= nil
 end
@@ -226,9 +234,14 @@ local granted: {{letter: string, what: C.Trait}} = {
     {letter = "c", what = trait.charge}, {letter = "s", what = trait.closeShot}, {letter = "m", what = trait.cheerful},
     {letter = "u", what = trait.shelter}, {letter = "r", what = trait.reborn},
 }
+-- The creatures that WoG added at first, from the Supreme Archangel to the last
+-- Commander. The five that came later, from the Sylvan Centaur on, do fear.
+local function fearless(id: C.Creature): boolean
+    return id >= unit.supremeArchangel and id <= unit.astralSpiritD
+end
 local function abilities(stack: W.Stack)
     local f, id = Ranks.of(stack), stack.creature
-    stack:mark(trait.fearless, (id >= unit.supremeArchangel and id <= unit.astralSpiritD)
+    stack:mark(trait.fearless, fearless(id)
         or Lines.flag(f.lines, f.rank, "f") == Lines.grant.yes)
     stack:mark(trait.fearsome, id == unit.hellBaron or id == unit.darknessDragon
         or Lines.truncate(Lines.rate(f.lines, f.rank, "F", 0)) ~= 0)

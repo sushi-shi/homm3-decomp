@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 local words = T.freelancers
@@ -21,20 +22,13 @@ local employer = State.band("freelancers.employer") :: State.Saved<W.Object, C.S
 local quarry = State.band("freelancers.quarry") :: State.Saved<W.Object, C.Saved>
 local lord = State.band("freelancers.lord") :: State.Saved<W.Object, C.Saved>
 
-local function available(id: number): boolean
-    if id >= unit.catapult and id <= unit.arrowTower then return false end
-    if id >= unit.emissaryOfWar and id <= unit.emissaryOfLore then return false end
-    if id >= unit.paladinA and id <= unit.astralSpiritD then return false end
-    return id ~= unit.notUsed1 and id ~= unit.notUsed2 and id ~= unit.notUsed3 and id ~= unit.notUsed4
-end
-
 -- All guilds draw without replacement from the same weekly pool.
 local function roster(_: E.DayStarted, _r: E.DayStartedResult)
     if W.game.weekday ~= C.weekday.monday then return end
     local pool: {number} = {}
     for id = 0, unit.last do
         local creature = W.game:creature(id)
-        if creature and creature.wanders and available(id) then table.insert(pool, id) end
+        if creature and creature.wanders and Combat.soldier(id) then table.insert(pool, id) end
     end
     for _, offer in ipairs(offers) do
         if #pool == 0 then

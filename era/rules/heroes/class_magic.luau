@@ -1,10 +1,12 @@
 --!strict
 local G = require("../api/game")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local A = require("./class_traits")
 local M = require("./class_machines")
 local Book = require("./class_spell_table")
 local Records = require("./class_records")
+local Spells = require("./hero_spells")
 local sets = A.sets
 local count = A.count
 local percent = A.percent
@@ -30,12 +32,16 @@ local function thresholds(value: number, steps: {C.Amount}): C.Amount
     return #steps
 end
 
-local function officer(unit: C.Creature): boolean
-    return unit >= C.creature.commanderAttacker and unit <= C.creature.astralSpiritD
+local officer = Combat.commander
+
+-- The spells that strike with damage, with the one of Titan's Thunder.
+local function bolt(id: C.Spell): boolean
+    return Spells.strike(id) or id == C.spell.titansLightningBolt
 end
 
-local function bolt(id: C.Spell): boolean
-    return (id >= C.spell.magicBolt and id <= C.spell.firestorm) or id == C.spell.titansLightningBolt
+-- Every spell that hurts: a Land Mine and a Fire Wall do it later.
+local function hurts(id: C.Spell): boolean
+    return bolt(id) or id == C.spell.landMine or id == C.spell.fireWall
 end
 
 local function grandmage(h: Records.Adventurer): boolean
@@ -80,7 +86,7 @@ end
 -- Magic Arrow uses Earth for bonuses tied to one school, but its best
 -- available school for mastery, including Expert mastery from terrain.
 local function school(id: C.Spell): C.School
-    if id < 0 or id >= C.spell.stoneGaze then return 0 end
+    if not Spells.ofHeroes(id) then return 0 end
     local flags = Book.spells[id].schools
     for _, mask in ipairs({C.school.earth, C.school.water, C.school.fire, C.school.air}) do
         if bit32.btest(flags, mask) then return mask end
@@ -303,7 +309,7 @@ local function specialtyEffect(h: Records.Adventurer, id: C.Spell): number
 end
 
 return table.freeze({
-    skillAt = skillAt, thresholds = thresholds, officer = officer, bolt = bolt, grandmage = grandmage,
+    skillAt = skillAt, thresholds = thresholds, officer = officer, bolt = bolt, hurts = hurts, grandmage = grandmage,
     fortune = fortune, volley = volley, ray = ray, ground = ground,
     school = school, schoolSkill = schoolSkill, orb = orb, bestSchool = bestSchool, share = share,
     critical = critical, physicalCritical = physicalCritical, piercing = piercing, potential = potential,

@@ -441,7 +441,8 @@ local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?
     for i, stack in ipairs(battle:stacks(side)) do
         local t, alive, unit, troops = numbers(stack), stack.alive, stack.creature, troop(stack)
         if unit == C.creature.firstAidTent then tent = true end
-        if alive and (unit < C.creature.ballista or unit > C.creature.arrowTower) then total += stack.count * t.health end
+        -- The Catapult counts with the troops, the other machines and the towers do not.
+        if alive and (not Field.engine(unit) or unit == C.creature.catapult) then total += stack.count * t.health end
         if own and levels and alive then
             if unit == C.creature.ballista then
                 t.health += A.rankValue(C.skill.battlefieldBallistics,

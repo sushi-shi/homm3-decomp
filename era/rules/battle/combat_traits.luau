@@ -4,6 +4,7 @@
 -- rage of a Werewolf. Chances that the engine rolls itself, such as the life
 -- that a Blood Dragon drains, are definitions in creature_talents.json.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
@@ -74,8 +75,7 @@ end
 -- others do that.
 local function again(e: E.StackNumber, r: E.StackNumberResult)
     local stack = e.stack
-    if stack.creature >= unit.paladinA and stack.creature <= unit.astralSpiritD
-        and stack:is(trait.shootingArmy) and stack:is(trait.twoAttacks) then r.value += 1 end
+    if Combat.commander(stack.creature) and stack:is(trait.shootingArmy) and stack:is(trait.twoAttacks) then r.value += 1 end
 end
 
 -- ------------------------------------------------------- a Santa Gremlin

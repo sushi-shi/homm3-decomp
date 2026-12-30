@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 local Draw = require("./world_draws")
@@ -93,8 +94,7 @@ local function soldiers(): {W.Creature}
     local list: {W.Creature} = {}
     for id = 0, U.last do
         local creature = game:creature(id)
-        if creature and (id < U.commanderAttacker or id > U.astralSpiritD)
-            and (id < U.notUsed1 or id > U.notUsed4 or id % 2 == 1) then table.insert(list, creature) end
+        if creature and not Combat.commander(id) and not Combat.placeholder(id) then table.insert(list, creature) end
     end
     return list
 end

@@ -24,6 +24,7 @@ local Magic = require("./class_magic")
 local Hits = require("./class_spell_hits")
 local Spells = require("./officer_spells")
 local Records = require("./class_records")
+local HeroSpells = require("./hero_spells")
 local game, ui = W.game, W.ui
 local maxStock = 2147483647
 
@@ -156,7 +157,7 @@ local function commanderReport(e: View, o: Records.Officer): string
     for i = 0, 8 do
         if A.passive(o, i) then result ..= "\n" .. A.passives[i] end
     end
-    if o.spell >= C.spell.magicBolt and o.spell <= C.spell.firestorm then
+    if HeroSpells.strike(o.spell) then
         local upgrade = if A.enabled(A.choice.spellTrainer) then math.clamp(Careers.mastery(o.spell):get(e.hero), 0, 1000) else 0
         local multiplier = Magic.share(h, o.spell, e.power, upgrade)
         local attack = Hits.commanderDamage(h, o, e.hero.mana, multiplier, o.spell, C.creature.none, nil, false)

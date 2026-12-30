@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local words = T.trail_finds
 local gold, ore, wood = C.resource.gold, C.resource.ore, C.resource.wood
@@ -26,13 +27,6 @@ local function draw(chance: number): Discovery
     return G.roll(discovery.magicSpring, discovery.camp)
 end
 
-local function excluded(id: C.Creature): boolean
-    return (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
-        or (unit.catapult <= id and id <= unit.arrowTower)
-        or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
-        or (unit.paladinA <= id and id <= unit.astralSpiritD)
-end
-
 -- Any creature up to the week's tier that is weaker than a Blood Dragon.
 local function stray(): W.Creature?
     local game = W.game
@@ -42,7 +36,7 @@ local function stray(): W.Creature?
     local ceiling = if dragon and dragon.fightValue > 0 then dragon.fightValue else 12000
     local candidates: {W.Creature} = {}
     for id = unit.pikeman, unit.dracolich do
-        if excluded(id) then continue end
+        if not Combat.soldier(id) then continue end
         local one = game:creature(id)
         if one and one.bandHigh > 0 and one.tier >= 1 and one.tier <= tier
             and one.fightValue > 0 and one.fightValue < ceiling then

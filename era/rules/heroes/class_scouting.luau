@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Careers = require("./careers")
@@ -31,10 +32,7 @@ local function wanderer(): C.Creature
     local ceiling = if dragon then dragon.fightValue else 0
     local found: {C.Creature} = {}
     for id = 0, unit.last do
-        local excluded = (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
-            or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
-            or (unit.paladinA <= id and id <= unit.astralSpiritD)
-        local one = if excluded then nil else W.game:creature(id)
+        local one = if Combat.soldier(id) then W.game:creature(id) else nil
         if one and one.tier >= 1 and one.tier <= 7 and one.bandHigh > 0 and one.fightValue > 0
             and one.fightValue < ceiling then
             table.insert(found, id)
@@ -70,7 +68,7 @@ local function recruit(hero: W.Hero, human: boolean, tell: Tell)
     local count = found.growth + extra
     -- Early allies keep the weekly growth of the creature first drawn.
     local day = W.game.day
-    if (day < 30 and id >= unit.azureDragon and id <= unit.rustDragon) or (day < 20 and found.tier == 7) then
+    if (day < 30 and Combat.neutralDragon(id)) or (day < 20 and found.tier == 7) then
         id = unit.sharpshooter
     elseif day < 8 and found.tier == 6 then
         id = unit.halfling

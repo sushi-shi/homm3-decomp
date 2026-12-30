@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Spells = require("./hero_spells")
 local S = C.spell
 local air, fire, water, earth, all = C.school.air, C.school.fire, C.school.water, C.school.earth, C.school.all
 
@@ -173,20 +174,20 @@ local greater: {C.Creature} = table.freeze({C.creature.energyElemental, C.creatu
     C.creature.iceElemental, C.creature.stormElemental})
 
 local function define(_: E.Configuring, _r: E.ConfiguringResult)
-    local game, first = W.game, S.summonFireElemental
+    local game = W.game
     local replaced = G.enabled("remagic")
     game.rules:readRumours("randtvrn.txt")
     if not replaced then game.rules:readSpells("sptraits.txt", true, S.lastCombatSpell) end
     for id = 0, S.last do
-        local one = if id <= S.lastCombatSpell then game:spell(id) else game:creatureSpell(id)
+        local one = game:spell(id) or game:creatureSpell(id)
         if not one then continue end
         one.amountShown = false
         if table.find(renew, id) then one.renews = true end
         -- These combat rules also apply when another mod supplies the sheet.
-        if id >= S.firstCombatSpell then one.resistible = true end
+        if not Spells.adventure(id) then one.resistible = true end
         if one.ward == C.item.badgeOfCourage then one.ward = C.item.none end
         if id == S.landMine then one.trap = C.trap.hostile end
-        if id >= first and id <= S.summonAirElemental then one:mixSummons(false) end
+        if Spells.elemental(id) then one:mixSummons(false) end
         local entry = spells[id]
         if replaced or not entry then continue end
         one.level = entry.level
@@ -205,8 +206,8 @@ end
 -- Each threshold is the total practice needed to reach the next rank.
 -- Protections and summoning share their progress across all four schools.
 local function trainingTrack(id: C.Spell): C.Spell
-    if id >= S.protectionFromAir and id <= S.protectionFromEarth then return S.protectionFromAir end
-    if id >= S.summonFireElemental and id <= S.summonAirElemental then return S.summonFireElemental end
+    if Spells.protection(id) then return S.protectionFromAir end
+    if Spells.elemental(id) then return S.summonFireElemental end
     return id
 end
 

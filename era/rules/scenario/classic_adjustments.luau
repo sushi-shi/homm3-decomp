@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local controls = require("./enhancement_controls")
 local State = require("../api/state")
@@ -87,7 +88,7 @@ end
 local lowered = State.stack("bow.lowered") :: State.Saved<W.Stack, C.Creature>
 local function lowerBow(e: E.Ordering, r: E.OrderingResult)
     local stack = e.stack
-    if r.cancel or not stack or stack.creature < C.creature.paladinA or stack.creature > C.creature.astralSpiritD
+    if r.cancel or not stack or not Combat.commander(stack.creature)
         or not stack:is(C.trait.shootingArmy) then return end
     stack:mark(C.trait.shootingArmy, false)
     lowered:set(stack, stack.creature)
@@ -102,7 +103,7 @@ end
 
 -- A war machine counts for little in the price of a surrender.
 local function ransom(e: E.HeroNumber, r: E.HeroNumberResult)
-    if e.id < C.creature.catapult or e.id > C.creature.ammoCart or G.enabled("machine_stock") then return end
+    if not W.game:machine(e.id) or G.enabled("machine_stock") then return end
     r.value = G.measure("cost", 0, {high = 100})
 end
 

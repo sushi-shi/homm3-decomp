@@ -174,10 +174,16 @@ local function cripple(battle: W.Battle, target: W.Stack, kind: Weakness, cut: n
     })
 end
 
+-- The wide ones among the undead and the machines that come to help: the
+-- Knights and Dragons of the Necropolis, the Ballista and the Tent.
+local function fillsTwo(unit: C.Creature): boolean
+    return (unit >= C.creature.blackKnight and unit <= C.creature.ghostDragon) or unit == C.creature.ballista or unit == C.creature.firstAidTent
+end
+
 -- Choose among the six neighbors. Mounted reinforcements, the Ballista and
 -- the Tent also need the next hex toward the middle of their own side.
 local function reinforce(battle: W.Battle, by: W.Stack, unit: C.Creature, power: number): boolean
-    local wide = (unit >= C.creature.blackKnight and unit <= C.creature.ghostDragon) or unit == C.creature.ballista or unit == C.creature.firstAidTent
+    local wide = fillsTwo(unit)
     local choices: {C.Hex} = {}
     for _, hex in ipairs(Hex.neighbors(by.hex)) do
         local second = Hex.neighbor(hex, if by.side == C.side.defender then Hex.west else Hex.east)

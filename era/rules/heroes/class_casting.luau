@@ -23,6 +23,8 @@ local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
 local Records = require("./class_records")
+local Spells = require("./hero_spells")
+local Kinds = require("./skill_kinds")
 local spell, skill, kept, words = C.spell, C.skill, Field.kept, T.advanced_classes.magic
 local game, ui = W.game, W.ui
 local weeks = C.magicWeek
@@ -85,6 +87,11 @@ local intervals: {[C.Spell]: number} = {
     [spell.chainLightning] = 15, [spell.frostRing] = 10, [spell.spontaneousCombustion] = 10, [spell.fireblast] = 13,
     [spell.meteorShower] = 12, [spell.deathRipple] = 15, [spell.resurrection] = 12, [spell.animateDead] = 12,
 }
+-- The spells whose specialist casts again in a battle, more often with the
+-- level. Cure is not one of them: its specialist heals more instead.
+local function winsCasts(id: C.Spell): boolean
+    return id >= spell.fireWall and id <= spell.animateDead and id ~= spell.cure
+end
 -- For the weeks of repeatFire (37) to repeatAir (40).
 local extraSchools: {C.School} = {C.school.fire, C.school.water, C.school.earth, C.school.air}
 local openings: {[C.MagicWeek]: C.Spell} = {
@@ -110,7 +117,7 @@ local function setup(e: E.BattleSetup, _: E.BattleSetupResult)
         local needed = specialtyLevel(h.hero)
         if needed > 0 and h.level >= needed then force.special:set(side, 1) end
         local id = h.spellSpecialty
-        if id >= spell.fireWall and id <= spell.animateDead and id ~= spell.cure and own.hero:knows(id) then
+        if winsCasts(id) and own.hero:knows(id) then
             force.expert:set(side, h.level // (intervals[id] or 1))
         end
         if not played then continue end
@@ -183,10 +190,10 @@ end
 local function offer(battle: W.Battle, own: Team, id: C.Spell)
     local h, player = own.leader, own.hero.owner
     if not player or not player.present or game.network or not A.oneOf(h.specialty, {skill.mysticism, skill.intelligence})
-        or battle.automatic or battle.quick or id < spell.firstCombatSpell or id > spell.lastCombatSpell then return end
-    local direct = id >= spell.magicBolt and id <= spell.firestorm
-    local stat = (id >= spell.bless and id <= spell.tailWind) or id == spell.slayer
-    local calls = id >= spell.summonFireElemental
+        or battle.automatic or battle.quick or not Spells.combat(id) then return end
+    local direct = Spells.strike(id)
+    local stat = Power.points(id)
+    local calls = Spells.elemental(id)
     if not direct and not stat and not Power.reduction(id) and id ~= spell.backlash and not calls then return end
     local mask, row = Magic.school(id), book(id)
     local cost = row:mana(math.min(C.mastery.expert, h.career.skills[Magic.schoolSkill(mask)]))
@@ -219,7 +226,7 @@ end
 -- The weeks of Haste and Slow reach a whole army once.
 local function pace(battle: W.Battle, side: C.Side, bonus: number)
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.alive and stack.creature < C.creature.catapult then
+        if stack.alive and Combat.original(stack.creature) then
             stack.speed = math.clamp(stack.speed + bonus, if bonus < 0 then 2 else 1, 1000)
         end
     end
@@ -247,7 +254,7 @@ local function begin(e: E.Aiming, r: E.AimingResult)
     for _, field in ipairs({change.spell, change.effect, change.force, change.mass, change.lesson, change.elemental}) do
         field:set(side, 0)
     end
-    if e.order ~= "spell" or battle.placement or id < spell.firstCombatSpell or id >= spell.stoneGaze then return end
+    if e.order ~= "spell" or battle.placement or not Spells.combat(id) then return end
     local own = Field.team(battle, side)
     if not own then return end
     offer(battle, own, id)
@@ -313,7 +320,7 @@ end
 -- the computer and the lines of help expect of it.
 local function harm(e: E.SpellNumber, r: E.SpellNumberResult)
     local battle, hero, id = game.battle, e.hero, assert(e.spell).id
-    if not battle or not hero or not (Magic.bolt(id) or id == spell.landMine or id == spell.fireWall) then return end
+    if not battle or not hero or not Magic.hurts(id) then return end
     local own = Field.head(battle, if battle:hero(C.side.attacker) == hero then C.side.attacker else C.side.defender)
     if not own or own.hero ~= hero then return end
     local rank = math.min(C.mastery.expert, Magic.bestSchool(own.leader, id, Magic.ground(battle.ground)))
@@ -331,7 +338,7 @@ end
 -- A specialist who casts once more has to stay with some spells.
 local function allowed(e: E.SpellNumber, r: E.SpellNumberResult)
     local battle, id = game.battle, assert(e.spell).id
-    if not battle or not e.hero or id < spell.firstCombatSpell then return end
+    if not battle or not e.hero or Spells.adventure(id) then return end
     for side = 0, 1 do
         if battle:hero(side) == e.hero and Field.closed[id]:on(side) then r.value = C.flag.no end
     end
@@ -359,14 +366,20 @@ local function duration(h: Records.Adventurer): number
     return G.measure("duration", turns, {low = 0, high = 1000})
 end
 
+-- The spells that stay on a stack for some rounds, by the Power of the hero.
+-- Between them stand others that work at once, for the whole battle or until
+-- the next blow.
 local lasting = {
     spell.dispel, spell.cure, spell.resurrection, spell.animateDead, spell.sacrifice, spell.disruptiveRay, spell.frenzy,
     spell.titansLightningBolt, spell.berserk,
 }
+local function enchantment(id: C.Spell): boolean
+    return id >= spell.shield and id <= spell.blind and not A.oneOf(id, lasting)
+end
 local function rounds(e: E.StackNumber, r: E.StackNumberResult)
     local hero = e.battle:hero(e.battle.control)
     if hero and A.enabled(A.choice.shortSpells)
-        and e.spell >= spell.shield and e.spell <= spell.blind and not A.oneOf(e.spell, lasting) then
+        and enchantment(e.spell) then
         r.value = math.max(1, duration(Facts.leader(hero)))
     end
 end
@@ -377,7 +390,7 @@ local function watch(battle: W.Battle, id: C.Spell)
     if not own or not Field.played(battle) then return end
     local hero, h = own.hero, own.leader
     local rank, pieces = h.career.skills[skill.eagleEye], A.count(A.sets.Eagle, h.worn)
-    if (rank == 0 and pieces < 3) or not h.worn[C.item.spellbook] or id < spell.firstCombatSpell or hero:knows(id)
+    if (rank == 0 and pieces < 3) or not h.worn[C.item.spellbook] or Spells.adventure(id) or hero:knows(id)
         or h.career.skills[skill.wisdom] < book(id).level - 2 then return end
     local chance = Magic.skillAt(rank, 40, 55, 65, 75, 100)
     if h.worn[C.item.birdOfPerception] then chance += 15 end
@@ -407,11 +420,11 @@ local function improve(battle: W.Battle, own: Team, id: C.Spell)
     end
 
     local hit, struck = kept.hitSpell:get(side), battle:stack(kept.hitStack:get(side))
-    if hit < spell.magicBolt or hit > spell.firestorm or force.lessons:get(side) >= lessons.quota or not struck
+    if not Spells.strike(hit) or force.lessons:get(side) >= lessons.quota or not struck
         or not A.chance(lessons.probability) then return end
     -- Only Chain Lightning and the battlefield-wide spells can improve
     -- without killing the target.
-    if struck.alive and hit ~= spell.chainLightning and hit < spell.deathRipple then return end
+    if struck.alive and hit ~= spell.chainLightning and not Spells.fieldWide(hit) then return end
     if hit == spell.decay and struck.tier <= 3 then return end
     if (hit == spell.fireblast or hit == spell.meteorShower) and struck.tier <= 1 then return end
     if hit == spell.chainLightning and (h.career.skills[skill.schoolOfAirMagic] == 0 or not A.chance(25)) then return end
@@ -430,7 +443,7 @@ end
 -- pays for this cast, and a specialty may restrict the next spell.
 local function finish(e: E.Ordered, _: E.OrderedResult)
     local battle, side, id = e.battle, Field.commander:get(e.battle), e.spell
-    if battle.placement or id < spell.firstCombatSpell or id >= spell.stoneGaze then return end
+    if battle.placement or not Spells.combat(id) then return end
     local own = Field.team(battle, side)
     if not own then return end
     local h, hero, repeats = own.leader, own.hero, change.elemental:on(side)
@@ -482,8 +495,7 @@ local function finish(e: E.Ordered, _: E.OrderedResult)
         elseif force.expert:on(side) then
             less(force.expert)
             recast(words.spellSpecialtyCast())
-            if h.spellSpecialty >= spell.fireWall and h.spellSpecialty <= spell.animateDead
-                and id ~= h.spellSpecialty then
+            if winsCasts(h.spellSpecialty) and id ~= h.spellSpecialty then
                 close(function(other) return other == h.spellSpecialty end)
             end
         elseif h.specialty == skill.sorcery and force.sorcery:get(side) <= Magic.thresholds(h.level, {20, 40, 50, 80, 100})
@@ -491,9 +503,9 @@ local function finish(e: E.Ordered, _: E.OrderedResult)
             force.sorcery:set(side, force.sorcery:get(side) + 1)
             recast(words.sorceryCast())
             close(function(other)
-                return other < spell.shield and not A.oneOf(other, {spell.quicksand, spell.stoneWall, spell.earthquake})
+                return Magic.hurts(other) and other ~= spell.titansLightningBolt
             end)
-        elseif h.specialty >= skill.schoolOfFireMagic and h.specialty <= skill.schoolOfEarthMagic
+        elseif Kinds.school(h.specialty)
             and force.schools:get(side) <= Magic.thresholds(h.level, {25, 40, 60, 80, 100}) and A.chance(h.level + 9) then
             force.schools:set(side, force.schools:get(side) + 1)
             recast(words.schoolCast())
@@ -519,7 +531,7 @@ end
 -- An officer calls them by its magic.
 local function calls(e: E.SpellNumber): (Team?, boolean)
     local id, battle = assert(e.spell).id, game.battle
-    if G.enabled("remagic") or id < spell.summonFireElemental or id > spell.summonAirElemental or not e.hero then return nil, false end
+    if G.enabled("remagic") or not Spells.elemental(id) or not e.hero then return nil, false end
     if battle then
         local own = Field.team(battle, battle.control)
         return if own and own.hero == e.hero then own else nil, true

@@ -90,7 +90,7 @@ local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
     local kind, subject = hero.specialty, hero.specialtySubject
     local specialist = (kind == C.specialty.secondarySkill and member(subject))
         or ((kind == C.specialty.creature or kind == C.specialty.creatureUniversal)
-            and subject >= creature.catapult and subject <= creature.ammoCart)
+            and W.game:machine(subject) ~= nil)
     local points = if specialist then 1 else 0
     for _, id in ipairs(proficiencies) do points += hero:skill(id) end
     if points == 0 then return end

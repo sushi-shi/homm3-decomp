@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 local U, game = C.creature, W.game
@@ -123,9 +124,7 @@ end
 local function officer(battle: W.Battle, side: C.Side, hex: Post, commander: boolean): W.Stack?
     local stack = battle:at(hex)
     if not stack or stack.side ~= side or stack.hex ~= hex then return nil end
-    local first = if side == C.side.attacker then U.paladinA else U.paladinD
-    local found = if commander then stack.creature >= first and stack.creature < first + 9
-        else Henchmen.leads(stack)
+    local found = if commander then Combat.commander(stack.creature, side) else Henchmen.leads(stack)
     return if found then stack else nil
 end
 

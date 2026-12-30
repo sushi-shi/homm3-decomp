@@ -6,6 +6,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local A = require("./class_traits")
 local D = require("./class_adventure")
@@ -301,7 +302,7 @@ local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, 
     local found = game:creature(id)
     local tier = if found then found.tier - 1 else -1
     local number = math.clamp((if found then found.growth else 0) + G.roll(0, 2), 1, maximum)
-    if game.day < 22 and id >= C.creature.azureDragon and id <= C.creature.rustDragon then id = C.creature.halfling end
+    if game.day < 22 and Combat.neutralDragon(id) then id = C.creature.halfling end
     if tier == 6 and game.day < 16 then id = C.creature.sharpshooter end
     if tier == 5 and game.day < 8 then id = C.creature.halfling end
     return id, number

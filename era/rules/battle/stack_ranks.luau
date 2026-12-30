@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
@@ -53,9 +54,7 @@ local function lasting(): boolean
     return false
 end
 
-local function officer(creature: C.Creature): boolean
-    return creature >= unit.paladinA and creature <= unit.astralSpiritD
-end
+local officer = Combat.commander
 
 -- ------------------------------------------------------------- bonuses
 

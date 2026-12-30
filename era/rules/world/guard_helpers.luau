@@ -3,7 +3,7 @@ local Combat = require("../api/combat")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local O, U = C.object, C.creature
+local O = C.object
 
 local guardedSites = {
     O.artifact, O.blackBox, O.creatureGenerator1, O.creatureGenerator4, O.event,
@@ -36,10 +36,6 @@ local function around(battle: W.Battle): "guard" | "bank" | "chamber" | "other"
     return if place then encounter(place.kind, place.subtype) else "other"
 end
 
-local function commander(id: C.Creature): boolean
-    return id >= U.paladinA and id <= U.astralSpiritD
-end
-
 local ordinary = {20, 18, 15, 12, 8, 6, 5, 3}
 local veteran = {40, 35, 30, 25, 20, 15, 10, 8}
 local function headStart(tier: number): number
@@ -56,6 +52,6 @@ local function drawChance(points: number, faces: number): boolean
 end
 
 return table.freeze({
-    encounter = encounter, around = around, commander = commander, soldier = Combat.soldier,
+    encounter = encounter, around = around, commander = Combat.commander, soldier = Combat.soldier,
     headStart = headStart, drawChance = drawChance,
 })

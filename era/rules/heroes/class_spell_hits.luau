@@ -13,6 +13,7 @@ local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Reaction = require("./class_reaction")
 local Records = require("./class_records")
+local Spells = require("./hero_spells")
 local words, battleText = T.advanced_classes.magic, T.advanced_classes.battle
 local spell, skill, trait, kept, percent = C.spell, C.skill, C.trait, Field.kept, A.percent
 local ui = W.ui
@@ -134,31 +135,36 @@ local function masteryEffects(battle: W.Battle, own: Head, d: W.Stack, id: C.Spe
     elseif (id == spell.spontaneousCombustion or id == spell.fireblast) and fire >= C.mastery.master then
         Reaction.ignite(battle, d, 0)
         ui:log(words.targetBurns())
-    elseif A.oneOf(id, {spell.lightningBolt, spell.chainLightning, spell.titansLightningBolt})
-        and air >= C.mastery.master then
+    elseif Spells.lightning(id) and air >= C.mastery.master then
         d:affect(spell.chainLightning, 2, C.mastery.expert)
         ui:log(words.targetShocked())
     end
+end
+
+-- A hit of these can teach the hero, see `improve` of class_casting: the traps,
+-- the Fire Wall and all that strikes, not Titan's Lightning Bolt.
+local function teaches(id: C.Spell): boolean
+    return id <= spell.firestorm
 end
 
 -- The preview has no real order. Only a live hit rolls for critical damage,
 -- charges mana, leaves an influence or awards the commander credit.
 local function damage(e: E.Damaging, r: E.DamagingResult)
     local battle, d, id, live = e.battle, e.target, e.spell, not e.estimate
-    if id >= spell.stoneGaze then return end
+    if Spells.ofCreatures(id) then return end
     local side, amount = battle.control, r.amount
     local own, foe = Field.head(battle, side), Field.head(battle, Combat.enemy(side))
     local home = if d.side == side then own else foe
     local order = Field.current(battle)
     if not live then order = if e.source then "cast" elseif e.hero and battle:human(side) then "hero" else "none" end
     local a = if live then battle.active else e.source
-    local cast, officer, reduced = order == "hero" and id >= spell.firstCombatSpell, Magic.officer(d.creature), false
+    local cast, officer, reduced = order == "hero" and Spells.combat(id), Magic.officer(d.creature), false
     local function critical(o: Records.Officer)
         return Magic.critical(assert(own).leader, if foe then foe.leader else nil, o, W.game.magicWeek,
             d:effect(spell.chainLightning) > 0)
     end
     if cast then
-        if live and own and id <= spell.firestorm then
+        if live and own and teaches(id) then
             kept.hitSpell:set(side, id)
             kept.hitStack:set(side, d.id)
         end
@@ -215,7 +221,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         if own.leader.human and side ~= d.side then
             local odds = critical(Field.chief(battle, own))
             if A.chance(odds.chance) then
-                amount = percent(amount, if id >= spell.deathRipple and id <= spell.firestorm then odds.power - 25 else odds.power)
+                amount = percent(amount, if Spells.fieldWide(id) then odds.power - 25 else odds.power)
                 d:show(C.effect.poof)
             end
         end
@@ -224,7 +230,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         amount = percent(e.base, 100 - A.officerProtection(Field.chief(battle, home), home.leader.career.skills[skill.magicResistance]))
         reduced = false
     end
-    if not reduced and home and (id == spell.landMine or id == spell.fireWall or Magic.bolt(id)) then
+    if not reduced and home and Magic.hurts(id) then
         amount = Reaction.protected(amount, home.leader)
     end
     if live and foe and foe.leader.career.skills[skill.schoolOfFireMagic] >= C.mastery.master and not battle.quick

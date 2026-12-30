@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local U, S, trait = C.creature, C.spell, C.trait
 local Guard = require("./guard_helpers")
@@ -64,7 +65,7 @@ local function captainIn(battle: W.Battle): W.Stack?
         return nil
     end
     for _, stack in ipairs(battle:stacks(C.side.defender)) do
-        if stack.slot == 7 and stack.creature >= U.paladinD and stack.creature <= U.astralSpiritD then return stack end
+        if stack.slot == 7 and Combat.commander(stack.creature, C.side.defender) then return stack end
     end
     return nil
 end
@@ -153,11 +154,15 @@ end
 local supportSpells: {C.Spell} = {
     S.backlash, S.bless, S.bloodLust, S.precision, S.toughSkin, S.prayer, S.mirth, S.fortune, S.tailWind, S.slayer,
     S.frenzy, S.counterstroke}
+-- The shields, the four protections and Anti-Magic.
+local function shielding(id: C.Spell): boolean
+    return id >= S.shield and id <= S.antiMagic
+end
 local supportCasters = {U.ogreMage, U.iceElemental, U.magmaElemental, U.stormElemental, U.energyElemental}
 local function silence(stack: W.Stack)
     if stack.casts <= 0 then return end
     local spell = stack.spell
-    if (spell >= S.shield and spell <= S.antiMagic) or table.find(supportSpells, spell)
+    if shielding(spell) or table.find(supportSpells, spell)
         or table.find(supportCasters, stack.creature) then
         stack.casts = 0
     end

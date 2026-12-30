@@ -16,6 +16,7 @@ local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Field = require("./class_field")
+local Spells = require("./hero_spells")
 local spell, skill, unit, trait = C.spell, C.skill, C.creature, C.trait
 local kept, mark, rank, cue = Field.kept, Field.mark, Field.rank, Field.cue
 local ui = W.ui
@@ -93,7 +94,7 @@ local function prepare(battle: W.Battle, caster: Team, id: C.Spell)
     end
     if A.oneOf(id, remembered) then
         Field.inBattle[id]:set(side, 1)
-    elseif id >= spell.summonFireElemental and id <= spell.summonAirElemental then
+    elseif Spells.elemental(id) then
         summoned:set(side, 1)
     elseif id == spell.landMine
         or (id == spell.teleport and rank(caster, skill.schoolOfFireMagic) >= C.mastery.master) then
@@ -122,7 +123,7 @@ local function order(e: E.Aiming, _: E.AimingResult)
     end)
     if id == spell.fireShield and e.target then mark.fireShield:set(e.target, 1) end
     if battle.quick then return end
-    if caster and id >= spell.firstCombatSpell and id < spell.stoneGaze then prepare(battle, caster, id) end
+    if caster and Spells.combat(id) then prepare(battle, caster, id) end
     if stack and stack.side == side then
         if e.order == "melee" and e.target and Field.inRound[spell.bloodLust]:on(side) and stack:effect(spell.bloodLust) ~= 0
             and rank(caster, skill.schoolOfFireMagic) >= C.mastery.master then
@@ -134,7 +135,7 @@ local function order(e: E.Aiming, _: E.AimingResult)
             mark.mirth:set(stack, battle.round + 1)
         end
     end
-    if id >= spell.firstCombatSpell then reflect(battle, side, id) end
+    if Spells.combat(id) then reflect(battle, side, id) end
 end
 
 -- A spell of the present order has taken hold of a stack.
@@ -291,7 +292,7 @@ local function improve(battle: W.Battle, caster: Team, id: C.Spell, hex: C.Hex, 
         end
     elseif A.oneOf(id, {spell.airShield, spell.backlash, spell.counterstroke, spell.slayer}) then
         Field.inBattle[id]:set(side, 1)
-    elseif id >= spell.summonFireElemental and id <= spell.summonAirElemental then
+    elseif Spells.elemental(id) then
         lastCall[id]:set(side, battle.round)
     elseif id == spell.clone then
         every(battle, function(stack)
@@ -409,7 +410,7 @@ local function resolve(e: E.Ordered, _: E.OrderedResult)
     local caster = Field.team(battle, side)
     if not battle.quick then
         local id = if e.order == "spell" then e.spell else spell.none
-        if caster and tracked:on(side) and id >= spell.firstCombatSpell then
+        if caster and tracked:on(side) and Spells.combat(id) then
             improve(battle, caster, id, e.hex, target)
             if id == spell.cure then cure(battle, caster) end
         end
@@ -436,7 +437,7 @@ end
 -- Elementals that a Master has called change the blows of both armies while
 -- they stand.
 local function called(e: E.SpellCast, _: E.SpellCastResult)
-    if e.spell < spell.summonFireElemental or e.spell > spell.summonAirElemental then return end
+    if not Spells.elemental(e.spell) then return end
     local newest: W.Stack? = nil
     for _, stack in ipairs(e.battle:stacks(e.side)) do
         if stack.alive and stack:is(trait.summoned) and (not newest or stack.id > newest.id) then newest = stack end

@@ -7,7 +7,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
-local spell = require("./hero_spells").id
+local Spells = require("./hero_spells")
+local spell = Spells.id
 local unit, skill = C.creature, C.skill
 
 export type Bonus = {kind: "commander", mask: number}
@@ -49,6 +50,12 @@ local function benefit(kind: C.Specialty, subject: number, level: number): Bonus
     return nil
 end
 
+-- Sacrifice and Teleport ask for a second choice, and those from Remove
+-- Obstacle on have no enemy or friend to work on.
+local function needsAim(id: C.Spell): boolean
+    return id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle
+end
+
 -- Walls, resurrection and area spells can lack a single safe target.
 -- Each has a paired effect for automatic casts.
 local function signature(id: C.Spell): C.Spell
@@ -57,11 +64,11 @@ local function signature(id: C.Spell): C.Spell
     if id == spell.precision then return spell.airShield end
     if id == spell.resurrection or id == spell.animateDead then return spell.muckAndMire end
     if id == spell.deathRipple then return spell.magicBolt end
-    if id < spell.quicksand or id > spell.summonAirElemental then return spell.none end
+    if not Spells.combat(id) then return spell.none end
     local one = W.game:spell(id)
     if not one then return spell.none end
     if one.damaging and (one.level > 2 or one.area) then return spell.magicBolt end
-    if one.area or id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle then
+    if one.area or needsAim(id) then
         return spell.muckAndMire
     end
     return id

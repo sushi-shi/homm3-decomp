@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Site = require("../api/site")
@@ -96,13 +97,19 @@ local original: {[C.Creature]: C.Creature} = {
     [creature.sacredPhoenix] = creature.phoenix,
 }
 
+-- The upgraded creatures of the game have odd numbers, each behind its basic
+-- form. Two elementals have such a number without being one.
+local function upgraded(unit: C.Creature): boolean
+    return unit > 0 and unit < creature.azureDragon and unit % 2 == 1
+        and unit ~= creature.earthElemental and unit ~= creature.waterElemental
+end
+
 local function beforeUpgrade(unit: C.Creature): C.Creature
     if original[unit] then return original[unit] end
     if unit >= creature.supremeArchangel and unit < creature.sacredPhoenix then
         return creature.archangel + (unit - creature.supremeArchangel) * 14
     end
-    if unit > 0 and unit < creature.azureDragon and unit % 2 == 1
-        and unit ~= creature.earthElemental and unit ~= creature.waterElemental then
+    if upgraded(unit) then
         return unit - 1
     end
     return creature.none
@@ -189,7 +196,7 @@ local function oddity(hero: W.Hero, well: W.Object, owner: W.Player)
         local passengers: {number} = {}
         for id = 0, creature.troll do
             local one = W.game:creature(id)
-            if one and one.health > 0 and (id < creature.azureDragon or id > creature.rustDragon) then
+            if one and one.health > 0 and not Combat.neutralDragon(id) then
                 table.insert(passengers, id)
             end
         end

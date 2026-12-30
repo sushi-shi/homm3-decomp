@@ -12,6 +12,7 @@ local Facts = require("./class_facts")
 local Magic = require("./class_magic")
 local Mornings = require("./class_mornings")
 local Skills = require("./career_skills")
+local Kinds = require("./skill_kinds")
 
 -- "picture" is a pair as in `ui:message`, empty for none.
 type Detail = {read text: string, read picture: {number}}
@@ -36,7 +37,7 @@ local function skillSpecialty(hero: W.Hero): Detail?
         text ..= "\n" .. training.empower()
     elseif id == C.skill.luck then
         text ..= "\n" .. training.luckyBlow({damage = 10 + level})
-    elseif id == C.skill.sorcery or (id >= C.skill.schoolOfFireMagic and id <= C.skill.schoolOfEarthMagic) then
+    elseif id == C.skill.sorcery or Kinds.school(id) then
         text ..= "\n" .. training.regainCast({chance = math.min(level + 9, 100)})
     elseif gain ~= 0 then
         text ..= "\n" .. training.specialtyBonus({bonus = gain})
@@ -70,6 +71,10 @@ end
 
 -- Levels for one more cast, by spell from Fire Wall (13) to Death Ripple (24).
 local castIntervals = {10, 0, 7, 8, 10, 16, 15, 10, 10, 13, 12, 15}
+-- All of them but Earthquake.
+local function gainsCasts(id: C.Spell): boolean
+    return id == C.spell.fireWall or (id >= C.spell.magicBolt and id <= C.spell.deathRipple)
+end
 
 local function spellSpecialty(hero: W.Hero): Detail?
     local training = T.advanced_classes.training
@@ -89,7 +94,7 @@ local function spellSpecialty(hero: W.Hero): Detail?
         text ..= "\n" .. (if level >= 50 then training.quadrupleHealing() else training.doubleHealing())
     elseif id == C.spell.identify and A.oneOf(h.hero, {C.hero.lordHaart, C.hero.torosar, C.hero.vey, C.hero.pasis}) then
         text = training.commanderSkills({hero = hero.name})
-    elseif id == C.spell.fireWall or (id >= C.spell.magicBolt and id <= C.spell.deathRipple) then
+    elseif gainsCasts(id) then
         local interval = castIntervals[id - 12]
         text ..= "\n" .. training.extraCasts({casts = level // interval, levels = interval})
     else

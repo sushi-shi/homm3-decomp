@@ -4,14 +4,12 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 
 local game = W.game
 local kinds = {C.object.creatureGenerator1, C.object.creatureGenerator4}
--- The strongest dwellings of the extension offer one creature at a time
--- unless the plugin of the Game Enhancement Mod is there.
-local firstElite, lastElite = C.creature.supremeArchangel, C.creature.sacredPhoenix
 
 local recruits, posts, units = {}, {}, {}
 for slot = 1, 4 do recruits[slot] = State.object("dwelling_stocks.recruits" .. slot) end
@@ -45,7 +43,9 @@ end
 local function grow(_: E.WeekStarted, _: E.WeekStartedResult)
     each(function(home: W.Object)
         local first: C.Creature = home:unit(0) or -1
-        local elite = first >= firstElite and first <= lastElite and not game.rules.engineRepairs
+        -- The strongest dwellings of the extension offer one creature at a time
+        -- unless the plugin of the Game Enhancement Mod is there.
+        local elite = Combat.eighthLevel(first) and not game.rules.engineRepairs
         for slot, field in ipairs(recruits) do
             local before = field:get(home)
             if before > 0 and not elite and (home:unit(slot - 1) or -1) >= 0 then

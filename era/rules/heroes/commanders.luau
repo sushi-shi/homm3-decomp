@@ -7,6 +7,7 @@
 --     local c = Commanders.of(hero)
 --     if c and c.status == "alive" then ... end
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -312,10 +313,7 @@ end
 
 -- The stack of a hero's own Commander. The guards of a site and a summons
 -- have the same creatures but no record.
--- A side of the field has nine such creatures, the attacker's come first.
-local function figure(creature: C.Creature): boolean
-    return creature >= C.creature.paladinA and creature < C.creature.paladinA + 18
-end
+local figure = Combat.commander
 
 local function leads(stack: W.Stack): boolean
     return stack.slot == 0 and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)

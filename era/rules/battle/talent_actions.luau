@@ -92,6 +92,15 @@ local function ward(stack: W.Stack)
     if Rituals.blessed(id) then stack:affect(spell.prayer, 1000, C.mastery.expert) end
 end
 
+-- The detail of a line is any number that the sheet has. Not each of them is a
+-- spell or a creature.
+local function isSpell(detail: number): boolean
+    return detail <= spell.acidBreathDefense
+end
+local function isCreature(detail: number): boolean
+    return detail <= unit.dracolich
+end
+
 -- An enchantment of a rank stays for the battle. From the fourth level on it
 -- reaches the whole side, which may resist it from the fifth on. A promotion
 -- grants only what is new.
@@ -100,7 +109,7 @@ local function enchant(battle: W.Battle, stack: W.Stack, before: Training.Grade)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "s" then continue end
         local level: Lines.Enchantment = Lines.at(line, f.rank)
-        if level == 0 or line.detail > spell.acidBreathDefense or (before >= 0 and Lines.at(line, before) >= level) then continue end
+        if level == 0 or not isSpell(line.detail) or (before >= 0 and Lines.at(line, before) >= level) then continue end
         local rank = math.min(level, C.mastery.expert)
         if level < Lines.enchantment.army or level == Lines.enchantment.othersMayResist then
             stack:affect(line.detail, 999, rank)
@@ -138,7 +147,7 @@ local function reinforce(battle: W.Battle, stack: W.Stack)
     for _, line in ipairs(f.lines) do
         if (line.kind ~= "u" or round ~= 1) and (line.kind ~= "U" or round % 4 ~= 1) and line.kind ~= "l" then continue end
         local count = Lines.truncate(stack.count * Lines.at(line, f.rank) / 100 + 0.5)
-        if count < 1 or line.detail > unit.dracolich then continue end
+        if count < 1 or not isCreature(line.detail) then continue end
         local new = call(battle, stack, line.detail, count)
         if new and line.kind == "l" then new:fade() end
     end
@@ -202,7 +211,7 @@ local function escort(battle: W.Battle, stack: W.Stack)
         end
     end
     local each = N.bounded(Lines.truncate(count))
-    if each < 1 or id > unit.dracolich then return end
+    if each < 1 or not isCreature(id) then return end
     each = math.min(N.maximum, each * math.max(1, crowd:get(stack)))
     for _, direction in ipairs(around) do
         local hex = H.neighbor(stack.hex, direction)
@@ -246,7 +255,7 @@ local function cast(battle: W.Battle, actor: W.Stack, target: W.Stack, order: st
         for _, line in ipairs(lines) do
             if line.kind ~= kind then continue end
             local percent = Lines.at(line, f.rank)
-            if percent == 0 or line.detail > spell.acidBreathDefense or G.roll(1, 100) > percent then continue end
+            if percent == 0 or not isSpell(line.detail) or G.roll(1, 100) > percent then continue end
             -- An Earthquake only shakes the walls of a town.
             if line.detail == spell.earthquake and (actor.control ~= C.side.attacker or not battle.town) then continue end
             if not actor.alive or not target.alive then return end
@@ -309,18 +318,15 @@ local function impact(actor: W.Stack, target: W.Stack)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "c" then continue end
         local percent = Lines.at(line, f.rank)
-        if percent == 0 or line.detail > spell.acidBreathDefense or (percent < 100 and G.roll(1, 100) > percent) then continue end
+        if percent == 0 or not isSpell(line.detail) or (percent < 100 and G.roll(1, 100) > percent) then continue end
         if not actor.alive or not target.alive then return end
         actor:cast(line.detail, target.hex, C.mastery.none, 3)
     end
 end
 
 local function canTurn(id: C.Creature): boolean
-    if id == unit.werewolf then return false end
-    if id >= unit.azureDragon and id <= unit.rustDragon then return false end
-    if id >= unit.supremeArchangel and id <= unit.sacredPhoenix then return false end
-    if id >= unit.emissaryOfWar and id <= unit.emissaryOfLore then return false end
-    return id < unit.paladinA or id > unit.astralSpiritD
+    return id ~= unit.werewolf and not Combat.neutralDragon(id) and not Combat.eighthLevel(id)
+        and not Combat.emissary(id) and not Combat.commander(id)
 end
 
 -- The bite of a Werewolf turns the victims into Werewolves, more often under
@@ -348,7 +354,7 @@ end
 -- Titan's Thunder also strikes after a blow of trained troops.
 local function thunder(actor: W.Stack): Lines.Line?
     local hero = actor.owner
-    if not G.enabled("advanced_classes") or not hero or actor.slot == C.row.none or actor.creature >= unit.catapult
+    if not G.enabled("advanced_classes") or not hero or actor.slot == C.row.none or not Combat.original(actor.creature)
         or not hero:wears(C.item.titansThunder) or #Ranks.of(actor).lines >= Lines.most then return nil end
     return Lines.plain("k", spell.titansLightningBolt, 25)
 end

@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Site = require("../api/site")
@@ -175,7 +176,7 @@ end
 -- does at least one creature of the army.
 local function supply(hero: W.Hero, kind: W.Creature): number
     if kind.favored or times:get(kind) > 32767 or kind.growth < 0 or kind.growth > 1073741823
-        or (kind.id >= creature.emissaryOfWar and kind.id <= creature.emissaryOfLore) then return 0 end
+        or Combat.emissary(kind.id) then return 0 end
     local count, total = 0, 0
     for _, troop in ipairs(hero.army.troops) do
         total += troop.count

@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local G = require("../api/game")
 local Site = require("../api/site")
 local State = require("../api/state")
@@ -39,10 +40,7 @@ local function destinations(troop: W.Troop): Group?
         local one = game:creature(other)
         return if one then one.fightValue else 0
     end
-    if not kind or kind.tier < 1 or kind.tier > 8
-        or (id >= unit.catapult and id <= unit.arrowTower)
-        or (id >= unit.ghost and id <= unit.emissaryOfLore)
-        or (id >= unit.paladinA and id <= unit.astralSpiritD)
+    if not kind or kind.tier < 1 or kind.tier > 8 or not kind.ordinary or id == unit.ghost
         or (expanded and kind.fightValue > strength(unit.darknessDragon)) then
         return nil
     end

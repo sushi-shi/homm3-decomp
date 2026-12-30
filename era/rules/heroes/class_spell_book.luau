@@ -17,6 +17,7 @@ local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
 local Records = require("./class_records")
+local Spells = require("./hero_spells")
 local game, ui = W.game, W.ui
 local words = T.advanced_classes.magic
 local practice = T.advanced_classes.practice
@@ -32,7 +33,7 @@ end
 local function lessonInfo(hero: W.Hero, id: C.Spell): string
     local key = Book.trainingTrack(id)
     local level = lesson(hero, id)
-    if key >= spell.magicBolt and key <= spell.firestorm then return practice.damage({bonus = level}) end
+    if Spells.strike(key) then return practice.damage({bonus = level}) end
     if Book.target(key, 0) == 0 then return "" end
     local goal = Book.target(key, level)
     if goal == 0 then return practice.maxRank({level = level}) end
@@ -75,7 +76,7 @@ local function masteryHint(id: C.Spell, grade: C.Mastery): string
     if id == spell.iceRay or id == spell.frostRing then return " " .. words.slowTarget({speed = grade - 3}) end
     if id == spell.decay or id == spell.meteorShower then return " " .. words.breakArmor({defense = 2 * (grade - 3)}) end
     if id == spell.spontaneousCombustion or id == spell.fireblast then return " " .. words.igniteTarget() end
-    if id == spell.lightningBolt or id == spell.chainLightning or id == spell.titansLightningBolt then
+    if Spells.lightning(id) then
         return " " .. words.shockTarget()
     end
     return ""
@@ -93,9 +94,14 @@ local function restoration(h: Records.Adventurer, id: C.Spell, effect: number, g
     return health + Power.lessonEffect(id) * upgrade
 end
 
+-- Cure, Resurrection and Animate Dead give health back.
+local function restores(id: C.Spell): boolean
+    return id >= spell.cure and id <= spell.animateDead
+end
+
 -- What the book says about a spell, or nothing to leave it to the game.
 local function explain(hero: W.Hero, id: C.Spell): string?
-    if G.enabled("remagic") or id < spell.firstCombatSpell or id > spell.lastCombatSpell then return nil end
+    if G.enabled("remagic") or not Spells.combat(id) then return nil end
     local h = Facts.leader(hero)
     local side, officer = placeOf(hero)
     local grade = gradeOf(hero, h, id)
@@ -108,19 +114,19 @@ local function explain(hero: W.Hero, id: C.Spell): string?
             side ~= nil and Field.kept.boosted:on(side))
     end
     local line: string
-    if Magic.bolt(id) or id == spell.landMine or id == spell.fireWall then
+    if Magic.hurts(id) then
         local entry = Book.spells[id]
         local plain = h.primary[C.primary.power] * entry.power + entry.effect[rank + 1]
         line = words.baseDamage({damage = plain + Casting.training(hero, h, side, id, rank)}) .. masteryHint(id, grade)
-    elseif id >= spell.summonFireElemental then
+    elseif Spells.elemental(id) then
         local health = {health = Power.spiritHealth(h, id, strength(), upgrade)}
         -- Original bug: a Grandmaster calls upgraded spirits only in a battle, and
         -- the book promises them on the map as well.
         local plain = side == nil and assert(game:spell(id)).adventure and G.enabled("original_fixes")
         line = if grade == C.mastery.grandmaster and not plain then words.summonUpgraded(health) else words.summon(health)
-    elseif id >= spell.cure and id <= spell.animateDead then
+    elseif restores(id) then
         line = words.restore({health = restoration(h, id, effect, grade, upgrade)})
-    elseif Power.reduction(id) or id == spell.backlash or (id >= spell.bless and id <= spell.frenzy)
+    elseif Power.reduction(id) or Power.points(id) or id == spell.backlash or id == spell.frenzy
         or id == spell.counterstroke then
         local power = strength()
         local value = effect + Power.statBonus(h, id, power) + Magic.specialtyEffect(h, id) + Power.lessonEffect(id) * upgrade

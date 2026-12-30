@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 local Aid = require("./aid_plan")
@@ -164,9 +165,8 @@ local function officers(e: E.BattleSetup, _: E.BattleSetupResult)
         -- A leader without a player counts for the player taking the turn.
         local player = battle:player(side) or game.current
         if not player or player.human then continue end
-        local first = if side == C.side.attacker then C.creature.paladinA else C.creature.paladinD
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and stack.creature >= first and stack.creature < first + 9 then
+            if stack.alive and Combat.commander(stack.creature, side) then
                 strengthen(stack, plan)
                 break
             end
