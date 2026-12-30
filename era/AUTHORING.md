@@ -259,7 +259,7 @@ The names of a thing of the game come from the engine's own enumeration, so
 the way from one language to the other is always the same: `eSpellBless` is
 `C.spell.bless` and `FOUNTAIN_OF_YOUTH` is `C.object.fountainOfYouth`. Some of
 them are older than the names that the player reads, such as `C.spell.decay`
-for Implosion. The [generated table](rules/api/catalog.luau) shows both, and
+for Implosion. The generated `api/catalog.luau` shows both, and
 [renames.tsv](renames.tsv) lists them. What only the rules know is named in
 [domains.py](domains.py), where C++ gets it from as well:
 `C.quality.relic` is `CatalogQualityRelic`.

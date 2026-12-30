@@ -980,10 +980,7 @@ class Reader:
             return Value()
         self.calculated(node.left, left, right, scope)
         self.calculated(node.right, right, left, scope)
-        made = Number(Cell(MEASURE))
-        if isinstance(left, Number) and isinstance(right, Number):
-            made.parts = left, right
-        return made
+        return Number(Cell(MEASURE))
 
     @staticmethod
     def calculated(node, value, other, scope):
