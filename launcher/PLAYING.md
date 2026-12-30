@@ -17,53 +17,58 @@ None of them is part of this package.
    game and your HD mod as they are.
 2. Start `hd-launcher.exe`, or on Linux `./Play.sh`. If Linux says
    "permission denied", run `chmod +x Play.sh hd-launcher` once.
-3. The launcher looks for your game and your HD mod. If it says "Files
-   ready", go on. If not, open **Installation**:
-   - **Game build** is the folder you unpacked.
-   - **Heroes III Complete** is the installed game, the folder with `Data`
-     and `Maps`.
+3. The window is that of the HD mod's launcher. If it opens on the page
+   **Main Settings**, it has found everything. If it opens on **Launcher
+   Settings**, something is missing, and the page says what:
+   - **Game built from source** is the `HEROES3.EXE` you unpacked.
+   - **Heroes III Complete** is the folder of the installed game, with
+     `Data` and `Maps` in it.
    - **HD mod** is the folder that holds `_HD3_Data`. Often it is the same
      as the installed game.
-
-   Press **Apply changes**. The right side tells what is still missing.
-4. Choose **HD+** for everything, or **HD** for the larger screens and
-   the new windows with the rules of Complete. **Complete** is the game
-   as it was.
-5. Press **Play**. The first start copies about 30 MB from the HD mod and
+4. Press **Play**. The first start copies about 30 MB from the HD mod and
    takes a moment longer.
+
+The first time, your settings are copied from your HD mod. After that the
+two do not touch each other.
 
 ## Settings
 
-- **Screen**: the size of the game's screen, how the picture is shown, and
-  window or full screen. *Automatic* fits your monitor. A smaller size
-  makes everything larger. F4 switches between window and full screen
-  while you play.
-- **Interface**: the map, towns, battles, keys and saved games. Click a
-  line to read what it does.
-- **Colours**: brighter, darker or stronger colours. They need one of the
-  two OpenGL modes.
+- **Renderer** is how the picture reaches the screen. The resizable ones
+  scale it to a window of any size.
+- **Source size** is the size of the game's screen. A smaller one makes
+  everything larger. You can also type one.
+- **Full-screen mode**: F4 switches while you play.
+- **HD+** adds the changes to the game itself: more fixes, a changed random
+  map generator, mirrored maps. Every player of a network game needs the
+  same choice.
+- **Plugins** are folders in `_HD3_Data\Packs` of your HD mod with other
+  pictures and sounds. A lower one in the list wins.
+- **Tweaks** has all settings as text. Change only what you know;
+  **Default** brings the shipped ones back.
 
-The first time, your settings are copied from your HD mod. After that the
-two do not touch each other. Close the game before you change settings.
+Close the game before you change settings. What is grey cannot be used with
+this game; point at it to read why.
+
+**Create shortcut** makes a file that starts the game without this window.
 
 ## Saved games
 
 They are in `Games` in the folder of your installed game, together with
-those of the original. **Home > Saved games** shows the path. Every player
-of a network game needs the same choice between HD and HD+.
+those of the original.
 
 ## If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| "is not the one built from this branch" | You chose the folder of the original game as **Game build**. Choose the folder you unpacked. |
+| **Play** is grey | Point at it to read why. The page **Launcher Settings** shows it too. |
+| "is not the game built from this branch" | You chose the program of the original game. Choose the `HEROES3.EXE` you unpacked. |
 | "Read-only: ... The game must be able to write to these files in Data" | The files in `Data` are read-only, or belong to another user. Make them writable, or choose a copy of the game that belongs to you. |
-| The game starts small and without the HD windows | **Home** says "Complete". Choose **HD** or **HD+**; if that opens Installation, choose the folder of your HD mod there. |
+| The game is small and has no HD windows | The HD mod was not found. Choose its folder on the page **Launcher Settings**. |
 | Windows says that `VCRUNTIME140.dll` is missing | Install Microsoft's Visual C++ Redistributable, the x86 version. |
-| A black picture or an error about the display | Choose another graphics mode under **Screen**. On Linux also try **Wine desktop** under **Installation**. |
-| The game crashed | `HD_CRASH_LOG.TXT` lies in the folder `hd` of the launcher's own folder, which **Installation** shows. |
-| Full screen says there is no such mode | Modes 0, 1 and 4 (DirectDraw and plain GDI) change the display. Choose a scaled mode, or a size your monitor has. |
-| "Another launcher is open" | Close the other one, then press **Retry**. |
+| A black picture or an error about the display | Choose another renderer. |
+| Full screen says there is no such mode | The renderers that are not resizable change the display. Choose a resizable one, or a size from the list. |
+| The game crashed | `HD_CRASH_LOG.TXT` lies beside the program that ran: in the folder `hd` of the launcher's own folder, which is `%LOCALAPPDATA%\H3HD` on Windows and `~/.local/share/h3hd` on Linux. |
+| "Another launcher is open" | Close the other one and start again. |
 
 To start afresh, close the launcher and delete `sod.ini` in
 `hd/_HD3_Data/Settings` of the launcher's own folder. To remove everything
