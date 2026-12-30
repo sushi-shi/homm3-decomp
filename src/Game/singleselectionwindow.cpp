@@ -7538,14 +7538,18 @@ public:
     enum {
         RESTART_ID = 1,
         GENERATE_ID = 2,
-        CLOSE_ID = DIALOG_RETURN_CANCEL
+        CLOSE_ID = DIALOG_RETURN_CANCEL,
+        FRAME_FIRST_ID = 200
     };
 
     TRandomMapRestartDialog()
         : TDialogBox(SAVEBACK | DROP_SHADOW)
     {
-        Setup(gScreen.originX + (LAYOUT_WIDTH - 538) / 2,
-              gScreen.originY + (LAYOUT_HEIGHT - 108) / 2, 538, 108);
+        width = 538;
+        height = 108;
+        x = CenteredPopupX(width);
+        y = CenteredPopupY(height);
+        AddDialogBoxFrame(*this, FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
         const i32 buttonY = (height - 20) / 2;
         Add(new textButton(width / 2 - 220, buttonY, 200, 20, RESTART_ID, "gspbutt.def",
             HDText("LC_Restart", "RESTART"), "smalfont.fnt", 0, 1, true, KEYCODE_R,

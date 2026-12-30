@@ -27,12 +27,17 @@ public:
                                 i32 winWidth, i32 winHeight);
 };
 
+// The HD edition's popups, their shadow counted, stand in the middle of
+// the screen: the left and the top edge of one that size.
+enum { POPUP_SHADOW = 8 };
+i32 CenteredPopupX(i32 width);
+i32 CenteredPopupY(i32 height);
+
 // The same box at any size, for windows with a layout of their own: the
-// background and the frame in a player's colour, added to the window's
-// widgets (ids from firstId on). The last tile is cut and the last
-// frame piece of each side overlaps its neighbour. Returns the next
-// free id.
-i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player);
+// frame of AddPlayerFrame below, of the window's size, added to the window
+// and its widgets (ids from firstId on). Returns the next free id.
+i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player,
+                      bool barBelow = false);
 
 class textWidget;
 // The HD edition's status line in such a box: its bar picture
@@ -43,10 +48,15 @@ textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id);
 
 // HD's small windows: a box of any size in the dialog texture under the
 // dialog frame in a player's colours. The widgets, numbered from firstId,
-// go to the end of the list. A box with buttons below uses the frame's
-// pieces for a button bar along its bottom.
+// go to the end of the list. A box with a bar below, for a status line or
+// buttons, uses the frame's pieces for one along its bottom.
 void AddPlayerFrame(std::vector<widget*>& widgets, i32 width, i32 height,
-                    i32 player, i32 firstId, bool buttonsBelow = false);
+                    i32 player, i32 firstId, bool barBelow = false);
+// The same with HD's own blue texture and frame (DlgBluBk, DlgBluBo), the
+// box of its set-up dialogs; without them the game's box in player 1's
+// colour.
+void AddBlueFrame(std::vector<widget*>& widgets, i32 width, i32 height,
+                  i32 firstId);
 
 class CTextDialog : public TDialogBox {
 public:

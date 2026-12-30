@@ -7,6 +7,7 @@
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
+#include "resourcemanager.h"
 #include "screengeometry.h"
 #include "textwdgt.h"
 #include "widget.h"
@@ -208,58 +209,25 @@ void CTextDialog::UpdateText(const char* cNewText)
         pTextWidget->SetText(cNewText);
 }
 
-// Edge pieces sit every 64 pixels from the corners; on a side that is
-// not a multiple of 64 the last piece is drawn against the far corner.
-//
-//     0 6 6 6 6 1     corners at the four ends,
-//     4         5     the frame numbers of TDialogBox::Setup
-//     2 7 7 7 7 3
-static void AddFramePiece(heroWindow& window, i32 x, i32 y, i32& id, i32 frame,
-                          i32 player)
+i32 CenteredPopupX(i32 width)
 {
-    iconWidget* piece = new iconWidget(x, y, TDialogBox::EDGE_SIZE,
-                                       TDialogBox::EDGE_SIZE, id++,
-                                       "dialgbox.def", frame);
-    window.Widgets.push_back(piece);
-    window.AddWidget(piece, APPEND_PRIORITY);
-    window.BroadcastMessage(MESSAGE_WIDGET,
-                            widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
-                            piece->id, player);
+    return (gScreen.width - POPUP_SHADOW - width) / 2;
 }
 
-i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player)
+i32 CenteredPopupY(i32 height)
 {
-    const i32 edge = TDialogBox::EDGE_SIZE;
-    const i32 tile = TDialogBox::TILE_SIZE;
-    const i32 width = window.width;
-    const i32 height = window.height;
-    i32 id = firstId;
-    i32 x;
-    i32 y;
-    for (y = 0; y < height; y += tile) {
-        for (x = 0; x < width; x += tile) {
-            bitmapBorder* back = new bitmapBorder(
-                x, y, min(tile, width - x), min(tile, height - y), id++,
-                "diboxbck.pcx", widget::BITMAP_BORDER);
-            window.Widgets.push_back(back);
-            window.AddWidget(back, APPEND_PRIORITY);
-        }
-    }
-    for (x = edge; x < width - edge; x += edge) {
-        const i32 pieceX = min(x, width - 2 * edge);
-        AddFramePiece(window, pieceX, 0, id, 6, player);
-        AddFramePiece(window, pieceX, height - edge, id, 7, player);
-    }
-    for (y = edge; y < height - edge; y += edge) {
-        const i32 pieceY = min(y, height - 2 * edge);
-        AddFramePiece(window, 0, pieceY, id, 4, player);
-        AddFramePiece(window, width - edge, pieceY, id, 5, player);
-    }
-    AddFramePiece(window, 0, 0, id, 0, player);
-    AddFramePiece(window, width - edge, 0, id, 1, player);
-    AddFramePiece(window, 0, height - edge, id, 2, player);
-    AddFramePiece(window, width - edge, height - edge, id, 3, player);
-    return id;
+    return (gScreen.height - POPUP_SHADOW - height) / 2;
+}
+
+i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player,
+                      bool barBelow)
+{
+    const size_t first = window.Widgets.size();
+    AddPlayerFrame(window.Widgets, window.width, window.height, player,
+                   firstId, barBelow);
+    for (size_t i = first; i < window.Widgets.size(); ++i)
+        window.AddWidget(window.Widgets[i], APPEND_PRIORITY);
+    return firstId + static_cast<i32>(window.Widgets.size() - first);
 }
 
 textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id)
@@ -276,16 +244,25 @@ textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id)
     return text;
 }
 
-// The dialog texture under the dialog frame's corners and sides, in a
-// player's colours; the corners are drawn last and overlap on a box
-// smaller than two frame pieces.
-void AddPlayerFrame(std::vector<widget*>& widgets, i32 boxWidth,
-                    i32 boxHeight, i32 player, i32 firstId, bool buttonsBelow)
+// A 256-pixel texture under the corners and sides of a frame sprite, whose
+// pieces are edge pixels square. The pieces of a side are laid from its
+// far corner back, so that on a side that is not a multiple of their size
+// the first corner overlaps the last piece:
+//
+//     0 6 6 6 6 1     the frames as in TDialogBox::Setup;
+//     4         5     with a bar below 8, 10 and 9 along
+//     4         5     the bottom
+//     2 7 7 7 7 3
+//
+// The corners are drawn last and overlap on a box smaller than two frame
+// pieces. Without a player (-1) the frame keeps the sprite's colours.
+static void AddBox(std::vector<widget*>& widgets, i32 boxWidth, i32 boxHeight,
+                   i32 firstId, const char* texture, const char* sprite,
+                   i32 edge, i32 player, bool barBelow)
 {
-    const i32 bottomEdge = buttonsBelow ? 10 : 7;
-    const i32 bottomLeft = buttonsBelow ? 8 : 2;
-    const i32 bottomRight = buttonsBelow ? 9 : 3;
-    const i32 edge = TDialogBox::EDGE_SIZE;
+    const i32 bottomEdge = barBelow ? 10 : 7;
+    const i32 bottomLeft = barBelow ? 8 : 2;
+    const i32 bottomRight = barBelow ? 9 : 3;
     i32 id = firstId;
     // The texture is one tile; larger boxes repeat it.
     const i32 tile = TDialogBox::TILE_SIZE;
@@ -294,31 +271,50 @@ void AddPlayerFrame(std::vector<widget*>& widgets, i32 boxWidth,
             widgets.push_back(new bitmapBorder(x, y,
                 boxWidth - x < tile ? boxWidth - x : tile,
                 boxHeight - y < tile ? boxHeight - y : tile, id++,
-                "diboxbck.pcx", widget::BITMAP_BORDER));
+                texture, widget::BITMAP_BORDER));
         }
     }
 
     std::vector<iconWidget*> frame;
     i32 i;
-    for (i = edge; i < boxWidth - edge; i += edge) {
-        frame.push_back(new iconWidget(i, 0, edge, edge, id++, "dialgbox.def", 6));
+    for (i = boxWidth - 2 * edge; i > 0; i -= edge) {
+        frame.push_back(new iconWidget(i, 0, edge, edge, id++, sprite, 6));
         frame.push_back(new iconWidget(i, boxHeight - edge, edge, edge, id++,
-                                       "dialgbox.def", bottomEdge));
+                                       sprite, bottomEdge));
     }
-    for (i = edge; i < boxHeight - edge; i += edge) {
-        frame.push_back(new iconWidget(0, i, edge, edge, id++, "dialgbox.def", 4));
+    for (i = boxHeight - 2 * edge; i > 0; i -= edge) {
+        frame.push_back(new iconWidget(0, i, edge, edge, id++, sprite, 4));
         frame.push_back(new iconWidget(boxWidth - edge, i, edge, edge, id++,
-                                       "dialgbox.def", 5));
+                                       sprite, 5));
     }
-    frame.push_back(new iconWidget(0, 0, edge, edge, id++, "dialgbox.def", 0));
+    frame.push_back(new iconWidget(0, 0, edge, edge, id++, sprite, 0));
     frame.push_back(new iconWidget(boxWidth - edge, 0, edge, edge, id++,
-                                   "dialgbox.def", 1));
+                                   sprite, 1));
     frame.push_back(new iconWidget(0, boxHeight - edge, edge, edge, id++,
-                                   "dialgbox.def", bottomLeft));
+                                   sprite, bottomLeft));
     frame.push_back(new iconWidget(boxWidth - edge, boxHeight - edge,
-                                   edge, edge, id++, "dialgbox.def", bottomRight));
+                                   edge, edge, id++, sprite, bottomRight));
     for (i = 0; i < static_cast<i32>(frame.size()); ++i) {
-        frame[i]->SetPlayerPaletteColors(player);
+        if (player >= 0)
+            frame[i]->SetPlayerPaletteColors(player);
         widgets.push_back(frame[i]);
     }
+}
+
+void AddPlayerFrame(std::vector<widget*>& widgets, i32 boxWidth,
+                    i32 boxHeight, i32 player, i32 firstId, bool barBelow)
+{
+    AddBox(widgets, boxWidth, boxHeight, firstId, "diboxbck.pcx",
+           "dialgbox.def", TDialogBox::EDGE_SIZE, player, barBelow);
+}
+
+void AddBlueFrame(std::vector<widget*>& widgets, i32 boxWidth,
+                  i32 boxHeight, i32 firstId)
+{
+    if (ResourceManager::FindOverrideFile("DlgBluBk.bmp")
+            && ResourceManager::FindOverrideFile("DlgBluBo.def"))
+        AddBox(widgets, boxWidth, boxHeight, firstId, "DlgBluBk.pcx",
+               "DlgBluBo.def", 42, -1, false);
+    else
+        AddPlayerFrame(widgets, boxWidth, boxHeight, 0, firstId);
 }

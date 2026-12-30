@@ -691,8 +691,8 @@ namespace {
 // column's flag stands in the row of its team.
 //
 //          32     100   131   ...
-//   32  +--------------------------+
-//       |      Team Alignments     |
+//    0  +--------------------------+
+//   32  |      Team Alignments     |
 //   74  | Team 1 [ F ] [   ] [   ] |   cell 31 x 31, the flag at (11, 8)
 //  105  | Team 2 [   ] [ F ] [ F ] |
 //       |        ...               |
@@ -705,7 +705,8 @@ public:
         LABEL_WIDTH = 68,
         CELL = 31,
         FIRST_CELL_ID = 100,
-        FIRST_FLAG_ID = 200
+        FIRST_FLAG_ID = 200,
+        FIRST_FRAME_ID = 300
     };
 
     TTeamSetupDialog(const bool inPlay[kNumPlayers],
@@ -722,18 +723,20 @@ public:
         NormalizeRandomMapTeams(inPlay, m_team);
 
         const i32 cellsWidth = max(CELL * m_columns, 63);
-        const i32 dialogWidth = cellsWidth + LABEL_WIDTH + 2 * MARGIN;
-        const i32 dialogHeight = 3 * MARGIN + 108 + CELL * m_columns;
-        Setup(gScreen.originX + (LAYOUT_WIDTH - dialogWidth) / 2,
-              gScreen.originY + (LAYOUT_HEIGHT - dialogHeight) / 2,
-              dialogWidth, dialogHeight);
-        const i32 left = (width - (cellsWidth + LABEL_WIDTH)) / 2;
+        width = cellsWidth + LABEL_WIDTH + 2 * MARGIN;
+        height = 3 * MARGIN + 108 + CELL * m_columns;
+        x = CenteredPopupX(width);
+        y = CenteredPopupY(height);
+        std::vector<widget*> frame;
+        AddBlueFrame(frame, width, height, FIRST_FRAME_ID);
+        for (size_t piece = 0; piece < frame.size(); ++piece)
+            Add(frame[piece]);
+        const i32 left = MARGIN;
         m_left = left;
 
-        Add(new textWidget(MARGIN, MARGIN, width - 2 * MARGIN, 42,
+        Add(new textWidget(0, MARGIN, width, 42,
             (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION], "medfont.fnt",
-            font::PRIMARY, NO_WIDGET_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+            font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         char text[64];
         for (i32 team = 0; team < m_columns; ++team) {
             const i32 rowY = 74 + CELL * team;
