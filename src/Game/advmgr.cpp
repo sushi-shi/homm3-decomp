@@ -8727,9 +8727,7 @@ void advManager::ProcessHDKey(const message& msg, bool keyTaken)
         }
         break;
     case KEYCODE_F5:
-        // Not at the pointer: the HD mod takes the place from the key's
-        // message, which holds the key's Windows code (116) and 0 there.
-        QuickMenu(VK_F5, 0);
+        QuickMenu(x, y);
         break;
     }
 

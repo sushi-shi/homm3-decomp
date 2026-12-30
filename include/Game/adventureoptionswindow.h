@@ -36,8 +36,7 @@ private:
 
 // HD's quick menu (a middle click on the map, or F5): a column of
 // buttons in a small box framed in the local player's colours, at the
-// pointer, or by F5 at the top of the screen. A button closes the menu
-// and leaves its id in dialogReturn
+// pointer. A button closes the menu and leaves its id in dialogReturn
 // for the adventure manager to act on; a release of the right or middle
 // button closes it with NO_ITEM. Switches show their state.
 //

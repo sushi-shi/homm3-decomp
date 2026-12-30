@@ -57,10 +57,9 @@ screen also stops holding the pointer in); 0 drag off.
   and the drag goes on. Ctrl and the right button drag without the
   information. While the map is dragged it does not scroll at the
   screen's edge.
-- A middle click (press and release on the same spot) on the map opens
-  the quick menu at the pointer. With the drag off, releasing the middle
-  button anywhere opens it. **F5** opens it too, but always at the top of
-  the screen near its left end, as in the HD mod.
+- A middle click (press and release on the same spot) on the map, or
+  F5, opens the quick menu at the pointer. With the drag off, releasing
+  the middle button anywhere opens it.
 - The quick menu has buttons for the marketplace (on your own turn, if
   one of your towns has a marketplace; the rate counts your
   marketplaces), the Thieves' Guild (if one of your towns has a tavern),
@@ -125,7 +124,7 @@ line):
 | B | Opens the marketplace on your own turn, if one of your towns has a marketplace; the rate counts your marketplaces |
 | G | Opens the Thieves' Guild overview, if one of your towns has a tavern |
 | R | Shows or hides the reach of Dimension Door and Scuttle Boat (screens larger than 800 x 600) |
-| F5 | Opens the quick menu at the top of the screen, wherever the pointer is |
+| F5 | Opens the quick menu at the pointer |
 | 1 to 9 | Puts the selected hero's artifact suit 1 to 9 on, on your own turn; artifacts the suit does not use go to the backpack, or stay worn where they fit with Left Shift held |
 | 0 | Puts back the outfit worn before the last suit |
 | Space | Visits the object under the hero when the key is released, so holding it does not repeat |
