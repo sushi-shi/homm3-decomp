@@ -22,12 +22,14 @@ local function court(vault: W.Object)
     if level == 0 or not army then return end
     local counts: {number} = {}
     for i, unit in ipairs(courts[level]) do
-        local count = G.measure("power", 0, {creature = unit, quantity = 1, level = level, high = 32767})
+        local count = G.measure("power", 0, {of = "dragonmaster", creature = unit, quantity = 1, level = level, high = 32767})
         if count == 0 or not W.game:creature(unit) then return end
         counts[i] = count
     end
     for slot = 1, 7 do army:set(slot, courts[level][slot] or U.blackDragon, counts[slot] or 0) end
-    vault:setPrize(C.resource.gold, G.measure("reward", 0, {resource = C.resource.gold, quantity = 1, level = level}))
+    vault:setPrize(C.resource.gold, G.measure("reward", 0, {
+        of = "dragonmaster", resource = C.resource.gold, quantity = 1, level = level,
+    }))
 end
 
 local function dragons(_: E.MapPrepared, _r: E.MapPreparedResult)

@@ -39,7 +39,7 @@ local function sacrifice(hero: W.Hero, army: W.Army)
     for _, troop in ipairs(troops) do
         local creature = game:creature(troop.creature)
         if creature and creature.id == unit.pitLord then
-            budget += troop.count * G.measure("power", 0, {level = creature.tier})
+            budget += troop.count * G.measure("power", 0, {of = "rival_recovery", level = creature.tier})
         elseif demonLine[troop.creature] then
             room = true
             demons = demons or troop
