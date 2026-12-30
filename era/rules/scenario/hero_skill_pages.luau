@@ -28,7 +28,7 @@ local function turnPage(e: E.Clicked, r: E.ClickedResult)
     r.handled = W.ui:turnPage(if e.button == "next_skills" then 1 else -1)
 end
 
-local function picture(hero: W.Hero, id: number): number
+local function picture(hero: W.Hero, id: C.Skill): number
     return 3 * (id + 1) + math.clamp(hero:skill(id), 1, 3) - 1
 end
 

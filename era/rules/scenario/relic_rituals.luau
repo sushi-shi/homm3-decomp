@@ -10,9 +10,17 @@ local item = C.item
 
 -- The Magic Wand changes two slots according to where it is worn. Each
 -- pool is ordered by descending, inclusive thresholds on the reduced roll.
-type Choice = {minimum: number, item: number}
-type Target = {slot: number, modulus: number, choices: {Choice}}
-type Wand = {position: number, targets: {Target}}
+type Choice = {minimum: C.Amount, item: C.Item}
+type Target = {slot: Slot, modulus: C.Amount, choices: {Choice}}
+type Wand = {position: Slot, targets: {Target}}
+-- The places on the body of a hero as the engine counts them, one less than in
+-- the catalog.
+export type Slot = number
+local slot = table.freeze({
+    head = 0, shoulders = 1, neck = 2, rightHand = 3, leftHand = 4, torso = 5, rightRing = 6, leftRing = 7, feet = 8,
+    misc1 = 9, misc2 = 10, misc3 = 11, misc4 = 12, warMachine1 = 13, warMachine2 = 14, warMachine3 = 15, warMachine4 = 16,
+    spellbook = 17, misc5 = 18,
+})
 
 local heads: {Choice} = {
     {minimum = 25, item = item.helmOfTheAlabasterUnicorn},
@@ -202,7 +210,7 @@ local function week(): number
     return 1 + (W.game.day - 1) // 7
 end
 
-local function blessed(id: number): boolean
+local function blessed(id: C.Creature): boolean
     local creature = W.game:creature(id)
     return creature ~= nil and blessing:get(creature) == week()
 end
@@ -239,7 +247,7 @@ end
 local gate = T.foundation.gate
 local gateDays = 5
 local locked, resting = State.town("gate_key.locked"), State.town("gate_key.resting")
-local keeper = State.town("gate_key.keeper")
+local keeper = State.town("gate_key.keeper") :: State.Saved<W.Town, C.Hero>
 
 local function lockGate(e: E.Visiting, _: E.VisitingResult)
     local hero = e.hero
@@ -278,6 +286,6 @@ local function returnKeys(_: E.DayStarted, _r: E.DayStartedResult)
 end
 
 return table.freeze({
-    gifts = gifts, prayer = prayer, blessed = blessed, properties = properties, recipe = recipe,
+    slot = slot, gifts = gifts, prayer = prayer, blessed = blessed, properties = properties, recipe = recipe,
     lockGate = lockGate, returnKeys = returnKeys,
 })

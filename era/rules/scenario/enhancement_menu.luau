@@ -32,6 +32,10 @@ end
 
 type Option = {feature: string?, choice: Preferences.Name, name: () -> string, help: () -> string}
 
+-- The frames of checkbox.def. Those between them are for a pressed box.
+export type Checkbox = number
+local checkbox = table.freeze({empty = 0, ticked = 2})
+
 -- +--------------------------------+
 -- |        Game enhancements       |
 -- | [x] Town upgrades              |   nine rows of 28 pixels
@@ -73,7 +77,7 @@ local function menu()
             help ..= " " .. (if Preferences.on("research") then text.researchOn() else text.researchOff())
         end
         set[i] = available and Preferences.chosen(option.choice)
-        mark.frame = if set[i] then 2 else 0
+        mark.frame = if set[i] then 2 :: Checkbox else 0 :: Checkbox
         mark.enabled = available
         mark.help = help
         name.help = help
@@ -83,13 +87,13 @@ local function menu()
     window:okay(width // 2 - 32, top + pitch * #options + 12)
     while true do
         local item = window:wait()
-        local row = 0
+        local row: C.Row = 0
         for i = 1, #options do
             if item == marks[i] or item == names[i] then row = i end
         end
         if row == 0 then break end
         set[row] = not set[row]
-        marks[row].frame = if set[row] then 2 else 0
+        marks[row].frame = if set[row] then 2 :: Checkbox else 0 :: Checkbox
         Preferences.choose(options[row].choice, set[row])
     end
     apply()
@@ -100,4 +104,4 @@ local function open(_: E.Clicked, r: E.ClickedResult)
     menu()
 end
 
-return table.freeze({configure = configure, begin = begin, button = button, open = open})
+return table.freeze({checkbox = checkbox, configure = configure, begin = begin, button = button, open = open})

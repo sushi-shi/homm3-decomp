@@ -11,7 +11,7 @@ local W = require("../api/world")
 local point = 100
 local banked = State.career("custom_primary.points")
 
-local function credits(rank: number): number
+local function credits(rank: C.Mastery): number
     return G.measure("reward", point, {of = "custom_primary", rank = math.clamp(rank, 0, 3), low = 1, high = 1000})
 end
 

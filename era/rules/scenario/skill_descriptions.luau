@@ -15,7 +15,7 @@ local function resistanceBonus(): number
     return G.measure("chance", 0, {of = "resistance_set"}) // 100
 end
 
-local function skillInfo(lesson: W.Skill, n: number)
+local function skillInfo(lesson: W.Skill, n: C.Mastery)
     local skill, id = C.skill, lesson.id
     if G.enabled("warfare") and (id == skill.battlefieldBallistics or id == skill.siegeBallistics or id == skill.firstAid) then return end
 

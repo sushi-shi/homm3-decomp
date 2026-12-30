@@ -11,9 +11,20 @@ local W = require("../api/world")
 local words = require("../api/text").foundation.abyss
 
 local warehouse, abyss = 142, 144
-local colosseum, gazebo, market = 2, 6, 12
+-- What stands at the second kind of object, by its subtype.
+export type Attraction = number
+local attraction = table.freeze({colosseum = 2, gazebo = 6, market = 12})
 local gold, mithril, picture = C.resource.gold, C.resource.mithril, C.picture
 local tuition, lesson, spellPrice, soldLevel = 1000, 2000, 2000, 4
+-- The rows of advevent.txt that the rules read, by their names in the engine.
+export type EventText = number
+local eventText = table.freeze({
+    mysticalGarden = 92, shrine1Prefix = 127, shrine2Prefix = 128, shrine3Prefix = 129, shrineNoWisdomSuffix = 130,
+    shrineNoSpellbookSuffix = 131, windmillResource = 170, shrineSpellKnownSuffix = 174,
+})
+-- Its only column.
+export type Column = number
+local column = table.freeze({message = 0})
 local advent = "advevent.txt"
 
 local depots = {
@@ -23,25 +34,25 @@ local depots = {
 local stocks = {10, 6, 10, 6, 6, 6, 2000, 2}
 
 -- The two shelves of a Spell Market, each a spell counted from 1.
-local shelves = {State.object("abyss.shelf1"), State.object("abyss.shelf2")}
+local shelves: {State.Saved<W.Object, C.Saved>} = {State.object("abyss.shelf1"), State.object("abyss.shelf2")}
 -- The week, counted from 1, in which a hero has been to a place. A market
 -- receives everybody again when it has new spells.
-local function visits(hero: W.Hero): State.Saved<W.Object>
+local function visits(hero: W.Hero): State.Saved<W.Object, C.Saved>
     return State.object("abyss.visitor" .. tostring(hero.id))
 end
 local function used(hero: W.Hero, place: W.Object): boolean
     local week = visits(hero):get(place)
-    return week > 0 and (place.variant ~= market or week == Site.week())
+    return week > 0 and (place.variant ~= attraction.market or week == Site.week())
 end
 
 local function restock()
-    local list: {number} = {}
+    local list: {C.Spell} = {}
     for id = 0, 69 do
         local spell = W.game:spell(id)
         if spell and spell.level == soldLevel and not spell.banned then table.insert(list, id) end
     end
     for _, place in ipairs(W.game:objects(abyss)) do
-        if place.variant ~= market then continue end
+        if place.variant ~= attraction.market then continue end
         local left = table.clone(list)
         for _, shelf in ipairs(shelves) do
             local spell = if #left > 0 then table.remove(left, G.roll(1, #left)) else nil
@@ -60,16 +71,16 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult) restock() end
 local function week(_: E.WeekStarted, _: E.WeekStartedResult) restock() end
 
 local function wording(name: string): string
-    return W.game:wording("RMG.objectGeneration." .. tostring(abyss) .. "." .. tostring(market) .. "." .. name) or ""
+    return W.game:wording("RMG.objectGeneration." .. tostring(abyss) .. "." .. tostring(attraction.market) .. "." .. name) or ""
 end
 
 local function title(place: W.Object): string
     if place.site == warehouse then
         local name = depots[place.variant + 1]
         return if name then name() else place.name
-    elseif place.variant == colosseum then return words.colosseum()
-    elseif place.variant == gazebo then return words.gazebo()
-    elseif place.variant == market then return wording("name") end
+    elseif place.variant == attraction.colosseum then return words.colosseum()
+    elseif place.variant == attraction.gazebo then return words.gazebo()
+    elseif place.variant == attraction.market then return wording("name") end
     return place.name
 end
 
@@ -82,7 +93,7 @@ local function look(e: E.Looking, r: E.LookingResult)
     if place.site == warehouse then
         if e.player and place:known(e.player) then seen = true end
     else
-        if place.variant == market then r.text ..= (if e.popup then "\n" else " ") .. wording("text.hint") end
+        if place.variant == attraction.market then r.text ..= (if e.popup then "\n" else " ") .. wording("text.hint") end
         if hero then seen = used(hero, place) end
     end
     if seen ~= nil then r.text ..= wide .. (W.game:phrase(if seen then visited else unvisited, {}) or "") end
@@ -143,6 +154,10 @@ local function buy(hero: W.Hero, place: W.Object, owner: W.Player, human: boolea
     shelves[2]:set(place, 0)
 end
 
+-- What a hero can choose at the Colosseum.
+export type Prize = number
+local prize = table.freeze({power = 1, knowledge = 2})
+
 local function perform(hero: W.Hero, place: W.Object, human: boolean)
     local again = used(hero, place)
     local text = "{" .. title(place) .. "}" .. (if again then words.returnArena() else words.enterArena())
@@ -151,7 +166,7 @@ local function perform(hero: W.Hero, place: W.Object, human: boolean)
         return
     end
     local power, knowledge = C.primary.power, C.primary.knowledge
-    local choice: number? = if hero:rawPrimary(knowledge) < hero:rawPrimary(power) then 2 else 1
+    local choice: Prize? = if hero:rawPrimary(knowledge) < hero:rawPrimary(power) then 2 else 1
     if human then choice = W.ui:choose(text, {picture.primarySkillPower, 2, picture.primarySkillKnowledge, 2}, true) end
     if not choice then return end
     visits(hero):set(place, Site.week())
@@ -187,9 +202,9 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     if not hero or not place or not owner then return end
     if place.site == warehouse then unload(place, owner, e.human)
     elseif place.site ~= abyss then return
-    elseif place.variant == market then buy(hero, place, owner, e.human)
-    elseif place.variant == colosseum then perform(hero, place, e.human)
-    elseif place.variant == gazebo then donate(hero, place, owner, e.human)
+    elseif place.variant == attraction.market then buy(hero, place, owner, e.human)
+    elseif place.variant == attraction.colosseum then perform(hero, place, e.human)
+    elseif place.variant == attraction.gazebo then donate(hero, place, owner, e.human)
     else return end
     r.handled = true
     if e.human then W.ui:refresh() end
@@ -210,14 +225,14 @@ local function weigh(e: E.Weighing, r: E.WeighingResult)
         elseif kind == mithril then r.value = scaled(500 * amount * owner:worth(gold)) end
     elseif place.site == abyss then
         r.value = 0
-        if place.variant == market then
+        if place.variant == attraction.market then
             local list, excuse = wares(hero, place)
             local worth = 0
             for _, ware in ipairs(if excuse then {} else list) do worth += hero:spellWorth(ware.spell.id) end
             if worth > 0 then r.value = worth - scaled(owner:worth(gold) * spellPrice) end
         elseif used(hero, place) then return
-        elseif place.variant == colosseum then r.value = scaled(hero.experienceWorth * 2 * hero.levelStep)
-        elseif place.variant == gazebo and owner:resource(gold) >= tuition then
+        elseif place.variant == attraction.colosseum then r.value = scaled(hero.experienceWorth * 2 * hero.levelStep)
+        elseif place.variant == attraction.gazebo and owner:resource(gold) >= tuition then
             r.value = scaled(hero.experienceWorth * lesson - owner:worth(gold) * tuition)
         end
     end
@@ -225,7 +240,7 @@ end
 
 -- Shrines that a mod has added have texts of their own. The second kind asks
 -- for a hero of the fifteenth level.
-local shrines = {[C.object.shrine1] = 127, [C.object.shrine2] = 128, [C.object.shrine3] = 129}
+local shrines: {[C.Object]: EventText} = {[C.object.shrine1] = 127, [C.object.shrine2] = 128, [C.object.shrine3] = 129}
 local function worship(e: E.Visiting, r: E.VisitingResult)
     local hero, place = e.hero, e.object
     local owner = if hero then hero.owner else nil
@@ -237,13 +252,13 @@ local function worship(e: E.Visiting, r: E.VisitingResult)
     place:markKnown(owner)
     local game = W.game
     local base = "RMG.objectGeneration." .. tostring(place.site) .. "." .. tostring(place.variant) .. ".text."
-    local text = (game:wording(base .. "visit") or game:cell(advent, shrines[place.site], 0) or "")
+    local text = (game:wording(base .. "visit") or game:cell(advent, shrines[place.site], 0 :: Column) or "")
         .. "{" .. spell.name .. "}."
     local refusal: string? = nil
-    if hero:knows(spell.id) then refusal = game:cell(advent, 174, 0)
-    elseif not hero.book then refusal = game:cell(advent, 131, 0)
+    if hero:knows(spell.id) then refusal = game:cell(advent, 174 :: EventText, 0 :: Column)
+    elseif not hero.book then refusal = game:cell(advent, 131 :: EventText, 0 :: Column)
     elseif place.site == C.object.shrine2 and hero.level < 15 then refusal = game:wording(base .. "level")
-    elseif spell.level > hero:skill(C.skill.wisdom) + 2 then refusal = game:cell(advent, 130, 0) end
+    elseif spell.level > hero:skill(C.skill.wisdom) + 2 then refusal = game:cell(advent, 130 :: EventText, 0 :: Column) end
     if refusal then
         if e.human then W.ui:message(text .. refusal) end
         return
@@ -252,4 +267,6 @@ local function worship(e: E.Visiting, r: E.VisitingResult)
     hero:teach(spell.id)
 end
 
-return table.freeze({title = title, begin = begin, week = week, look = look, visit = visit, weigh = weigh, worship = worship})
+return table.freeze({
+    attraction = attraction, prize = prize, eventText = eventText, column = column,
+    title = title, begin = begin, week = week, look = look, visit = visit, weigh = weigh, worship = worship})

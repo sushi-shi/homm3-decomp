@@ -40,7 +40,7 @@ local function health(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 -- A specialist counts one rank higher.
-local function firstAid(hero: W.Hero): number
+local function firstAid(hero: W.Hero): C.Mastery
     local rank = hero:skill(C.skill.firstAid)
     return if rank > 0 and hero.specialty == 0 and hero.specialtySubject == C.skill.firstAid then rank + 1 else rank
 end
@@ -74,7 +74,7 @@ local function tents(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 -- A specialist casts healing spells in a battle and never loses the tent.
-local keepsTent = State.hero("hospital.tent")
+local keepsTent = State.hero("hospital.tent") :: State.Saved<W.Hero, C.Flag>
 local function lessons(e: E.HeroFights, _r: E.HeroFightsResult)
     local hero = e.hero
     if hero.guest or not healer(hero) then return end
@@ -131,7 +131,7 @@ local function raising(e: E.HeroNumber, r: E.HeroNumberResult)
     if rank > 0 then r.value = G.measure("power", 0, {rank = rank, high = 100}) end
 end
 
-local function skeleton(creature: number): boolean
+local function skeleton(creature: C.Creature): boolean
     return creature == C.creature.skeleton or creature == C.creature.skeletonWarrior
 end
 
@@ -185,7 +185,7 @@ local function duration(e: E.StackNumber, r: E.StackNumberResult)
     local spell, earthquake, summons = W.game:spell(e.spell), 14, 66
     if not spell or not spell.hostile or not spell.enchants or r.value <= 0
         or e.spell <= earthquake or e.spell >= summons then return end
-    local rank = -1
+    local rank: C.Mastery = -1
     for i, ward in ipairs(wards) do
         if bit32.btest(spell.schools, bit32.lshift(1, i - 1)) and e.stack:effect(ward) > 0 then
             rank = math.max(rank, e.stack:effectRank(ward))
@@ -197,7 +197,8 @@ local function duration(e: E.StackNumber, r: E.StackNumberResult)
 end
 
 -- A Ballista that a hero commands does not wake a blinded target.
-local asleep, sleepRank = State.stack("quiet_shots.rounds"), State.stack("quiet_shots.rank")
+local asleep, sleepRank = State.stack("quiet_shots.rounds"),
+    State.stack("quiet_shots.rank") :: State.Saved<W.Stack, C.Mastery>
 
 local function aimQuietly(e: E.Attacking, _: E.AttackingResult)
     local source, target = e.source, e.target

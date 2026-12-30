@@ -8,16 +8,18 @@ local Preferences = require("./preferences")
 
 local words = T.known_sites
 local ui, kinds = W.ui, C.object
-local guarded: {[number]: boolean} = {
+local guarded: {[C.Object]: boolean} = {
     [kinds.creatureBank] = true, [kinds.dragonCity] = true, [kinds.derelictShip] = true,
     [kinds.sepulcher] = true, [kinds.shipwreck] = true,
 }
 
 -- What a team has seen at a site. Creatures and artifacts count from 1, so
 -- that a place nobody has seen stays zero.
-type Notes = {day: State.Saved<W.Object>, item: {State.Saved<W.Object>}, count: {State.Saved<W.Object>}}
+type Notes = {
+    day: State.Saved<W.Object, C.Saved>, item: {State.Saved<W.Object, C.Saved>}, count: {State.Saved<W.Object>},
+}
 local function notes(team: number): Notes
-    local item: {State.Saved<W.Object>}, count: {State.Saved<W.Object>} = {}, {}
+    local item: {State.Saved<W.Object, C.Saved>}, count: {State.Saved<W.Object>} = {}, {}
     for slot = 1, 7 do
         item[slot] = State.object("known_sites.item" .. team .. ".s" .. slot)
         count[slot] = State.object("known_sites.count" .. team .. ".s" .. slot)
@@ -39,13 +41,13 @@ local function look(hero: W.Hero?, site: W.Object?)
     if not player or not site then return end
     local kind = site.site
     if kind == kinds.blackMarket then
-        local wares: {number} = {}
+        local wares: {C.Item} = {}
         for slot = 0, 6 do table.insert(wares, site:ware(slot)) end
         write(site, player, wares)
     elseif kind == kinds.refugeeCamp then
         write(site, player, {site:unit(0)}, {site:recruits(0)})
     elseif guarded[kind] then
-        local units: {number}, counts: {number} = {}, {}
+        local units: {C.Creature}, counts: {number} = {}, {}
         local army = site.guards
         for _, troop in ipairs(if army then army.troops else {}) do
             table.insert(units, troop.creature)
@@ -76,11 +78,19 @@ local function describe(e: E.Looking, r: E.LookingResult)
     r.text ..= (if e.label then "\n" else " ") .. (if count == 1 then words.oneArtifact() else words.stock({count = count}))
 end
 
+-- The windows of gem_blmr.txt.
+export type Dialog = number
+local dialog = table.freeze({blackMarket = 510})
+-- The items of that window. The first five are those of the first artifact, and
+-- the other six artifacts follow in the same way.
+export type Part = number
+local part = table.freeze({artifact = 1, goods = 2, wood = 3, gems = 4, gold = 5, heading = 36, lastSeen = 37})
+
 -- The window that Game Enhancement Mod draws for a market. Each artifact has
--- five items: the picture, its name and three prices.
+-- five items: the picture, that of the goods and three prices.
 local function market(site: W.Object, book: Notes)
     local seen = words.lastSeen({day = book.day:get(site)})
-    local window = ui:layout("gem_blmr.txt", 510, false)
+    local window = ui:layout("gem_blmr.txt", 510 :: Dialog, false)
     if not window then
         local wares: {number} = {}
         for slot = 1, 7 do
@@ -93,7 +103,7 @@ local function market(site: W.Object, book: Notes)
         ui:popup("{" .. words.market() .. "}\n\n" .. seen, wares)
         return
     end
-    local function text(number: number, line: string)
+    local function text(number: Part, line: string)
         local item = window:part(number)
         if item then item.text = line end
     end
@@ -117,7 +127,7 @@ local function market(site: W.Object, book: Notes)
 end
 
 local function guards(site: W.Object, book: Notes): boolean
-    local total: {[number]: number}, order: {number} = {}, {}
+    local total: {[C.Creature]: number}, order: {C.Creature} = {}, {}
     for slot = 1, 7 do
         local unit, count = book.item[slot]:get(site) - 1, book.count[slot]:get(site)
         if unit < 0 or count <= 0 then continue end
@@ -165,5 +175,5 @@ local function artifactHint(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 return table.freeze({
-    approach = approach, leave = leave, describe = describe, show = show, artifactHint = artifactHint,
+    dialog = dialog, part = part, approach = approach, leave = leave, describe = describe, show = show, artifactHint = artifactHint,
 })

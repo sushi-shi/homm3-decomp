@@ -33,7 +33,7 @@ local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- The band beside a treasure that has to be beaten first.
-local treasures: {[number]: boolean} = {
+local treasures: {[C.Object]: boolean} = {
     [C.object.artifact] = true, [C.object.blackBox] = true, [C.object.scholar] = true, [C.object.spellScroll] = true,
 }
 local around = {{-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}, {-1, -1}, {0, -1}, {1, -1}}
@@ -82,7 +82,7 @@ local function dailyBands(_: E.TurnStarted, _r: E.TurnStartedResult)
 end
 
 -- A Commander who shoots strikes at full strength when ordered to strike.
-local lowered = State.stack("bow.lowered")
+local lowered = State.stack("bow.lowered") :: State.Saved<W.Stack, C.Creature>
 local function lowerBow(e: E.Ordering, r: E.OrderingResult)
     local stack = e.stack
     if r.cancel or not stack or stack.creature < C.creature.paladinA or stack.creature > C.creature.astralSpiritD

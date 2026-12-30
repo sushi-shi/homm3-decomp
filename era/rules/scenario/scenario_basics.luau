@@ -7,7 +7,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 local Labor = require("../economy/town_labor")
 
-type Portrait = {hero: number, art: string, maps: number}
+type Portrait = {hero: C.Hero, art: string, maps: number}
 local chronicles: {[string]: Portrait} = {
     ["hc1 - warlords of the wasteland"] = {hero = 102, art = "W", maps = 8},
     ["hc2 - conquest of the underworld"] = {hero = 6, art = "U", maps = 8},
@@ -182,7 +182,7 @@ end
 -- What the features on single skills say in their definitions.
 local function installRates()
     for id = 0, 27 do
-        for rank = 1, 5 do
+        for rank: C.Mastery = 1, 5 do
             local amount = G.skillRate(id, math.min(rank, 3), -1)
             if amount > 0 then W.game.rules:skillPower(id, rank, amount) end
         end
