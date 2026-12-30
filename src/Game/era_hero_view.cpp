@@ -18,7 +18,6 @@
 #include "era_window.h"
 #include "era_career.h"
 #include "era_hero_view.h"
-#include "era_spies.h"
 #include "era_inventory.h"
 #include "era_machines.h"
 #include "era_options.h"
@@ -530,10 +529,6 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
                     return true;
                 continue;
             }
-        } else if (r.action == CommandAssignment) {
-            if (!r.price && !r.amount && !r.disable && !r.prompt[0] && !r.title[0] &&
-                !r.count && !r.cancel && !r.delay && heroAssignment(authority, e, listener))
-                return true;
         } else if ((r.action == CommandNotice || r.action == CommandConfirm) && validCommandPrompt(listener, e, r)) {
             if (exchange)
                 *exchange = useRequested(r.use) || (r.action == CommandNotice && e.control == ControlArtifact);
@@ -545,7 +540,7 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
         }
         rejectRequest(listener, "unsupported hero command");
     }
-    // A native command may own the normal click (e.g. espionage).
+    // A rule may own the normal click (e.g. espionage).
     // Ctrl-click can still reach the skill's Luau training choices,
     // even when there are no native hero commands in this profile.
     if (lesson && Rules::training(*who, e.skill)) {

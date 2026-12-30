@@ -38,7 +38,7 @@ enum CommandStep {
 enum CommandAction {
     CommandPass = HeroActionPass, CommandConsume = HeroActionConsume, CommandNotice = HeroActionNotice,
     CommandConfirm = HeroActionConfirm, CommandPreference = HeroActionPreference, CommandChoose = HeroActionChoose,
-    CommandAdvance = HeroActionAdvance, CommandAssignment = HeroActionAssignment, CommandConsumeItem = HeroActionConsumeItem
+    CommandAdvance = HeroActionAdvance, CommandConsumeItem = HeroActionConsumeItem
 };
 void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places);
 bool projectHeroSheet(const HeroSheet& e, HeroSheetResult& result, int learned);

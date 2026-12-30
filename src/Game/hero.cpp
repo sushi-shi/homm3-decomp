@@ -15,7 +15,6 @@
 #include "era_quest_log.h"
 #include "era_field.h"
 #include "era_training.h"
-#include "era_spies.h"
 #include "era_machines.h"
 #include "era_specialist.h"
 #include "era_balance.h"
@@ -1023,7 +1022,6 @@ void hero::initialize(THeroID index)
     patrolY = kPatrolNone;
     patrolX = kPatrolNone;
     id = index;
-    Era::resetHeroOrders(*this);
     Era::enableGear(id);
     Era::resetCareer(id);
     portrait = static_cast<u8>(index);

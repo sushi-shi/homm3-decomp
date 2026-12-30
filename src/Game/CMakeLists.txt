@@ -107,7 +107,6 @@ set(era_sources
   era_field.cpp
   era_training.cpp
   era_sorcery.cpp
-  era_spies.cpp
   era_garrison.cpp
   era_machines.cpp
   era_stock.cpp

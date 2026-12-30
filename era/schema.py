@@ -321,7 +321,7 @@ event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7),
                           disabled=bool, description=Text(900),
                           name=Text(16), level=integer, limit=Range(0, 28), ranks=Array(advanced,28),
                           career=classFacts, interactive=bool, artifact=artifactControl),
-      dict(action=Choice("pass consume notice confirm preference choose advance assignment consumeItem"),
+      dict(action=Choice("pass consume notice confirm preference choose advance consumeItem"),
            prompt=Text(1400), title=Text(96), amount=stock, price=stock, mask=stock, use=itemUse,
            disable=bool, career=classInfo, delay=Range(0,1000),
            count=Range(0,10), cancel=Range(0,9), choices=Array(heroChoice,10)), actions=True)
@@ -905,7 +905,8 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty specialtyLabel "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild enemyHero "
-                    "movementBar manaBar building date guilds training hall fort income growth scenery crest field")
+                    "movementBar manaBar building date guilds training hall fort income growth scenery crest field "
+                    "skill skillLabel")
 # Game Enhancement Mod. A negative flag value defers to the launcher's profile.
 townContext = record("TownContext", town=integer, faction=integer, visiting=integer,
                      garrison=integer)
@@ -997,7 +998,8 @@ event("KeyPressed", dict(screen=screen, key=Range(0,88), shift=bool, ctrl=bool, 
       dict(handled=bool))
 # The player clicks something on a screen, before the game acts on it. The
 # first rule that sets "handled" takes it. "slot" counts the places of one
-# kind from zero, "button" names a button of a rule. "hero" or "town" is
+# kind from zero, and for a secondary skill it is the skill. "button" names a
+# button of a rule. "hero" or "town" is
 # the one the item stands for, or the one the screen shows. A click on an
 # explored part of the map has its "square" and the "object" that covers it.
 # At a meeting an "artifact" belongs to the "hero" on whose side it lies.
@@ -1082,33 +1084,7 @@ hench = record("Henchman", unit=creatureId, status=Choice("new declined active d
 
 
 
-# The assignments provider owns a hero's saved posting. It sees the target
-# only after the town and access checks. A posted guard may still be traveling.
-# Attempts are the last saved count. The rule decides when to reset or record
-# it. Radio rows return stable positive keys. Zero is the Cancel row.
-townTask = Choice("none post guard withdraw report resource scroll garrison dwelling sabotage")
-townTarget = record("TownTarget", action=Choice("report resource scroll garrison dwelling sabotage"),
-                    affiliation=Range(-1,8), town=Range(0,8), fort=Range(0,3), guard=bool,
-                    guardElapsed=integer, success=amount, attempts=amount, sameDay=bool,
-                    index=Range(0,7), available=damage, units=Array(creatureId,7),
-                    tiers=Array(Range(0,10),7), counts=Array(damage,7), spell=Range(-1,69), built=Array(bool,44))
-townOutcome = record("TownOutcome", exposure=Range(0,100), lost=bool, attempts=amount, success=amount,
-                     recordAttempts=bool, copied=bool, amount=damage, left=damage, slot=Range(-1,6),
-                     resources=bool, demolish=Range(-1,43),
-                     retry=bool, note=Range(0,158087))
-townSurvey = record("TownSurvey", kind=Choice("none treasury building guild garrison visitor"),
-                    revealed=bool, building=Range(0,43), name=Text(100), values=Array(wrapping,8),
-                    guild=Range(0,5), library=bool, spells=Array(Text(40),30),
-                    skills=Array(Text(64),28), items=Array(Text(64),19))
-event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"), hero=Range(0,155),
-                             owner=Range(0,7), skills=Array(mastery,28), trained=bool, waiting=bool, guarding=bool,
-                             elapsed=integer, success=amount, city=Range(-1,71), name=Text(100), town=Range(0,8),
-                             home=bool, neutral=bool, occupied=bool, revealed=bool, spell=Range(-1,69),
-                             scrollSpace=bool, step=turnStep, reply=integer, line=Text(64),
-                             task=townTask, target=townTarget, survey=townSurvey),
-      dict(step=turnStep, box=box, keys=Array(Range(0,65535),12), caption=Text(128),
-           task=townTask, index=Range(0,69), accept=bool, outcome=townOutcome,
-           follow=Array(Text(1600),2)), actions=True)
+
 
 
 
@@ -1169,7 +1145,7 @@ levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),
 # earlier accepted changes.
 event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"),
                         name=Text(32), interactive=bool, worn=wornItems,
-                        trained=bool, representative=Range(0,27),
+                        representative=Range(0,27),
                         hero=Range(0,155), owner=Range(-1,7), profession=Range(0,17), level=integer,
                         previous=integer, target=integer, human=bool, owned=bool, setup=bool, started=bool,
                         combat=bool, lastWisdom=integer, lastSchool=integer, third=bool, selected=Range(0,2),
@@ -1178,7 +1154,7 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
                         room=Array(Range(0,255),4), forbidden=Array(bool,28), warfare=bool,
                         options=Array(Range(-2,27),3), learned=Range(-1,27), banked=bool,
                         leader=adventurer, plan=workshopPlan, rival=levelRival),
-      dict(action=Choice("pass prepare choices grant review recruit warfare gifts train travel retrain"),
+      dict(action=Choice("pass prepare choices grant review warfare gifts train travel retrain"),
            primary=Range(0,3), gains=Array(Range(0,3),4), note=Text(80), representative=Range(0,27),
            qualities=Array(Range(0,4),75), single=Text(160), multiple=Text(160),
            lesson=equipmentLesson,

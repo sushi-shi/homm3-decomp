@@ -7,7 +7,6 @@
 #include "era_enhancement.h"
 #include "era_career.h"
 #include "era_options.h"
-#include "era_spies.h"
 #include "era_skills.h"
 
 #include <algorithm>
@@ -757,7 +756,6 @@ void town::Deallocate()
         player->currTown = NO_TOWN_ID;
     player->numTowns--;
     gpAdvManager->advWindow->UpdateTownLocators(0);
-    Era::releaseCounterSpies(id);
     gpGame->townPool[id].playerOwner = NO_PLAYER;
     playerOwner = NO_PLAYER;
 }

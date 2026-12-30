@@ -17,7 +17,6 @@ enum LevelAction {
     HeroLevelActionChoices = HeroLevelResultActionChoices,
     HeroLevelActionGrant = HeroLevelResultActionGrant,
     HeroLevelActionReview = HeroLevelResultActionReview,
-    HeroLevelActionRecruit = HeroLevelResultActionRecruit,
     HeroLevelActionWarfare = HeroLevelResultActionWarfare,
     HeroLevelActionGifts = HeroLevelResultActionGifts,
     HeroLevelActionTrain = HeroLevelResultActionTrain,

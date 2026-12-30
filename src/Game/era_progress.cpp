@@ -21,7 +21,6 @@
 #include "spelldefs.h"
 #include "era_engineering.h"
 #include "era_training.h"
-#include "era_spies.h"
 #include "cmbtmgr.h"
 #include "era_level_window.h"
 #include "era_dialog.h"
@@ -127,7 +126,6 @@ void describeLevel(const hero& h, const LevelPlan& plan, int phase, HeroLevel& e
     e.career = hasCareers();
     strncpy(e.name, h.name, sizeof(e.name)-1);
     e.representative = phase == HeroLevelPhaseEnter ? warfareIcon(&h) : plan.warfare;
-    e.trained = hasSpy(e.hero);
     for (int body = 0; body < kNumArtifactSlots; ++body) {
         const int item = h.get_artifact(TArtifactSlot(body)).type;
         if (unsigned(item) < kNumArtifactTypes)
@@ -352,8 +350,6 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     }
     case HeroLevelActionGrant:
         return (entering || award || e.phase == HeroLevelPhaseLessons) && grantLevel(who, plan, e, r);
-    case HeroLevelActionRecruit:
-        return entering && !e.trained && provides(listener, "assignments") && trainSpy(e.hero);
     case HeroLevelActionWarfare:
         if (!entering || !e.warfare || !warfareMember(r.representative) ||
             (e.representative && r.representative != e.representative))

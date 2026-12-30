@@ -28,6 +28,7 @@
 #include "era_market.h"
 #include "era_input.h"
 #include "era_hero_view.h"
+#include "era_ten_skills.h"
 #include "era_actor.h"
 #include "era_dialog.h"
 #include "era_language.h"
@@ -340,6 +341,12 @@ int heroRole(Press& e, int id)
         return place(e, TargetPrimary, (id - Card::PRIMARY_VALUE_FIRST_ID) % kNumPrimarySkills);
     if (unsigned(id - Card::PRIMARY_NAME_FIRST_ID) < kNumPrimarySkills)
         return place(e, TargetPrimary, id - Card::PRIMARY_NAME_FIRST_ID);
+    int row, part;
+    if (heroWin && findSkillItem(id, row, part)) {
+        const SkillCard& card = heroWin->m_visibleSkills[row];
+        if (unsigned(card.skill) < kNumSecSkills && card.rank > 0)
+            return place(e, part == SkillPartPicture ? TargetSkill : TargetSkillLabel, card.skill);
+    }
     if (id >= Card::ARTIFACT_SLOT_0_ID && id <= Card::ARTIFACT_SLOT_18_ID)
         return place(e, TargetArtifact, id - Card::ARTIFACT_SLOT_0_ID);
     if (unsigned(id - Card::ARTIFACT_UNDERLAY_FIRST_ID) < kNumArtifactSlots)

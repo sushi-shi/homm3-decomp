@@ -217,6 +217,7 @@
       "BattleSetup": {"rule": "patrol_encounters.join", "priority": 500},
       "BattleEnded": "patrol_encounters.count",
       "StackReady": {"rule": "assassin_company.ambush", "priority": -100},
+      "HeroLeft": "assassin_company.released",
       "HeroFought": {"rule": "assassin_company.capture", "priority": -1000, "when": {"won": false}},
       "ScreenOpened": {"rule": "assassin_company.controls", "when": {"screen": "hero"}},
       "Clicked": [
@@ -235,7 +236,6 @@
     ]
   },
   "espionage": {
-    "exclusive": "assignments",
     "description": "Scouts recruit a spy on leveling. Click Scouting to infiltrate a known town, gather reports or steal. Advanced spies sabotage buildings. Experts raid troops and defend their own towns.",
     "messages": {
       "recruit": "Gain a level with Scouting to train a new spy.",
@@ -304,9 +304,13 @@
       "mithril": "Mithril"
     },
     "events": {
-      "HeroLevel": "spy_missions.train",
-      "HeroCommand": "spy_missions.orders",
-      "HeroAssignment": "spy_missions.assignment"
+      "LevelGained": "spy_missions.train",
+      "HeroLeft": "spy_missions.left",
+      "TownCaptured": "spy_missions.fallen",
+      "Clicked": {
+        "rule": "spy_missions.orders",
+        "when": {"screen": "hero", "item": "skill", "right": false, "shift": false, "ctrl": false, "alt": false}
+      }
     },
     "attributes": ["power", "growth", "duration"],
     "bindings": [

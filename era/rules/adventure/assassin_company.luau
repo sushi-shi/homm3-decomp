@@ -108,4 +108,9 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
     if ui:ask(text, picture, caption) then resting:set(hero, if idle then 0 else 1) end
 end
 
-return table.freeze({ambush = ambush, capture = capture, controls = controls, orders = orders})
+-- The next master gives his own orders. The company stays.
+local function released(e: E.HeroLeft, _: E.HeroLeftResult)
+    if e.hero and not e.fled then resting:set(e.hero, 0) end
+end
+
+return table.freeze({released = released, ambush = ambush, capture = capture, controls = controls, orders = orders})

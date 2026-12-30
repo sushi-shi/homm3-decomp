@@ -579,9 +579,6 @@
     <ClCompile Include="era_spells.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_spies.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_stock.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1488,9 +1485,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_spell_hints.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_spies.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_stock.h">

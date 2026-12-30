@@ -1,176 +1,177 @@
 --!strict
+-- Orders for spies, behind a click on the Scouting of a hero:
+--
+--     no spy -> waits -> on the way -> in a town -> waits
+--                 ^                      | caught
+--                 +---- next level <-----+
+local C = require("../api/catalog")
 local E = require("../api/events")
 local T = require("../api/text")
-local C = require("../api/catalog")
-local Operations = require("./spy_operations")
-local words = T.espionage
+local W = require("../api/world")
+local Spy = require("./spy_operations")
+local game, ui, words = W.game, W.ui, T.espionage
+local scouting = C.skill.scouting
 
-local function train(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase == "enter" and e.ranks[C.skill.scouting] > 0 and not e.trained then
-        r.action = "recruit"
+local function train(e: E.LevelGained, _: E.LevelGainedResult)
+    local hero = e.hero
+    if hero and hero:skill(scouting) > 0 then Spy.trained:mark(hero, true) end
+end
+
+local function left(e: E.HeroLeft, _: E.HeroLeftResult)
+    if e.hero and not e.fled then Spy.forget(e.hero) end
+end
+
+local function recall(hero: W.Hero)
+    Spy.place:set(hero, 0)
+    Spy.guards:set(hero, 0)
+end
+
+-- A guard has no business in a town that his side has lost.
+local function fallen(e: E.TownCaptured, _: E.TownCapturedResult)
+    local guard = if e.town then Spy.guardian(e.town) else nil
+    if guard then recall(guard) end
+end
+
+type Row = {read label: string, read run: () -> ()}
+
+-- The last row does nothing and is marked at first.
+local function menu(question: string, rows: {Row})
+    local labels: {string} = {}
+    for _, row in ipairs(rows) do table.insert(labels, row.label) end
+    table.insert(labels, words.cancel())
+    local row = rows[ui:radio(question, labels, #labels) or 0]
+    if row then row.run() end
+end
+
+-- A line without the spaces around it, nothing if that is all.
+local function line(text: string, title: string): string?
+    local answer = ui:input(text, title, 63)
+    if not answer then return nil end
+    local first, last = 1, #answer
+    while first <= last and string.byte(answer, first) <= 32 do first += 1 end
+    while last >= first and string.byte(answer, last) <= 32 do last -= 1 end
+    return if last < first then nil else string.lower(string.sub(answer, first, last))
+end
+
+-- Of towns with the same name the first on the map counts. Only towns that the
+-- player may know of are looked at.
+local function townNamed(owner: W.Player, name: string): W.Town?
+    local found: W.Town? = nil
+    for _, town in ipairs(game.towns) do
+        local lord = town.owner
+        local known = lord == owner or (owner:sees(town.square) and not (lord and owner:allied(lord)))
+        if known and string.lower(town.name) == name and (not found or town.square.id < found.square.id) then
+            found = town
+        end
     end
+    return found
 end
 
-local function orders(e: E.HeroCommand, r: E.HeroCommandResult)
-    if e.view == "hero" and e.control == "skill" and e.part == "icon" and e.phase == "start"
-        and e.down and not e.right and not e.alt and not e.ctrl and not e.shift
-        and e.skill == C.skill.scouting and e.mastery > 0 and e.held < 0
-        and e.owner >= 0 and e.owner == e.viewer then
-        r.action = "assignment"
+local function post(hero: W.Hero, owner: W.Player, guard: boolean)
+    local name = line(if guard then words.whichTown() else words.whichTarget(), words.townName())
+    if not name then return end
+    local town = townNamed(owner, name)
+    if not town or (town.owner == owner) ~= guard or (guard and Spy.guardian(town)) then
+        ui:message(if guard then words.invalidPost() else words.invalidTarget())
+        return
     end
+    Spy.place:set(hero, town.id + 1)
+    Spy.guards:mark(hero, guard)
+    Spy.departed:set(hero, game.day)
+    local days = Spy.travel(guard)
+    ui:message(if days == 1 then words.arriveTomorrow({town = town.name})
+        else words.arriveLater({days = days, town = town.name}))
 end
 
--- Menu keys remain stable when unavailable missions are omitted.
-type Job = "post" | "guard" | "withdraw" | "report" | "resource" | "scroll" | "garrison" | "dwelling" | "sabotage"
-local jobs: {Job} = {"post", "guard", "withdraw", "report", "resource", "scroll", "garrison", "dwelling", "sabotage"}
-local DISPATCH, INFILTRATE, PROTECT, MISSION, THEFT, SCROLL, RAID_DWELLING = 1, 2, 3, 4, 5, 6, 7
-
-local function remaining(e: E.HeroAssignment): number
-    local days = Operations.travel(e.guarding)
-    return math.max(0, days - math.max(0, e.elapsed))
-end
-
-local function allowed(e: E.HeroAssignment, job: string): boolean
-    local scouting = e.skills[C.skill.scouting]
-    if not e.trained or scouting == 0 or e.city < 0 then return false end
-    if e.waiting then
-        if job == "guard" then return e.home and scouting >= 3 and not e.occupied end
-        return job == "post" and not e.home and e.revealed
+local function spellNamed(name: string): W.Spell?
+    for id = 0, 69 do
+        local spell = game:spell(id)
+        if spell and id ~= C.spell.titanBolt and string.lower(spell.name) == name then return spell end
     end
-    if remaining(e) > 0 then return false end
-    if job == "withdraw" then return true end
-    if e.guarding or e.home then return false end
-    if job == "report" then return true end
-    if job == "resource" or job == "scroll" then return not e.neutral end
-    if job == "sabotage" then return scouting >= 2 end
-    return (job == "garrison" or job == "dwelling") and scouting >= 3
+    return nil
 end
 
-local function input(r: E.HeroAssignmentResult, step: number, prompt: string, title: string)
-    r.step = step
-    r.box.kind = "line"
-    r.box.cancel = true
-    r.box.text = prompt
-    r.box.title = title
-end
-
-local function menu(r: E.HeroAssignmentResult, step: number, question: string)
-    r.step = step
-    r.box.kind = "radio"
-    r.box.text = question
-end
-
-local function row(r: E.HeroAssignmentResult, key: number, text: string)
-    local slot = r.box.count
-    r.keys[slot] = key
-    r.box.rows[slot] = text
-    r.box.count = slot + 1
-end
-
-local function jobRow(r: E.HeroAssignmentResult, job: Job, text: string)
-    row(r, assert(table.find(jobs, job)), text)
-end
-
-local missions: {{job: Job, label: () -> string}} = {
-    {job = "report", label = words.requestReport},
-    {job = "resource", label = words.steal},
-    {job = "sabotage", label = words.sabotage},
-    {job = "garrison", label = words.attackGarrison},
-    {job = "dwelling", label = words.attackDwelling},
-}
-
-local function open(e: E.HeroAssignment, r: E.HeroAssignmentResult)
-    if not e.trained then
-        Operations.notice(r, words.recruit())
-    elseif e.waiting then
-        menu(r, DISPATCH, words.post())
-        jobRow(r, "post", words.infiltrate())
-        if e.skills[C.skill.scouting] >= 3 then jobRow(r, "guard", words.protect()) end
-    elseif remaining(e) > 0 then
-        Operations.notice(r, words.enRoute({days = remaining(e), town = e.name}))
-    elseif e.home and not e.guarding then
-        r.task = "withdraw"
-        Operations.notice(r, words.friendly({town = e.name}))
+local function copyScroll(hero: W.Hero, town: W.Town)
+    local name = line(words.whichSpell(), words.spellName())
+    if not name then return end
+    local spell = spellNamed(name)
+    if not spell then ui:message(words.unknownSpell())
+    elseif hero.packRoom < 1 and not hero:canWear(C.item.spellScroll) then ui:message(words.noRoom())
     else
-        menu(r, MISSION, words.operations({count = e.success, town = e.name}))
-        jobRow(r, "withdraw", words.withdraw())
-        for _, mission in ipairs(missions) do
-            if allowed(e, mission.job) then jobRow(r, mission.job, mission.label()) end
-        end
+        Spy.carryOut(hero, town, "scroll", spell.id)
+        ui:refresh()
     end
 end
 
-local function answer(e: E.HeroAssignment, r: E.HeroAssignmentResult)
-    local reply = e.reply
-    if e.step == DISPATCH then
-        if jobs[reply] == "guard" then
-            input(r, PROTECT, words.whichTown(), words.townName())
-        elseif jobs[reply] == "post" then
-            input(r, INFILTRATE, words.whichTarget(), words.townName())
-        end
-    elseif e.step == PROTECT or e.step == INFILTRATE then
-        local job: Job = if e.step == PROTECT then "guard" else "post"
-        if not allowed(e, job) then
-            Operations.notice(r, if job == "guard" then words.invalidPost() else words.invalidTarget())
-            return
-        end
-        r.task = job
-        local days = Operations.travel(job == "guard")
-        Operations.notice(r, if days == 1 then words.arriveTomorrow({town = e.name})
-            else words.arriveLater({days = days, town = e.name}))
-    elseif e.step == MISSION then
-        if reply < 1 or reply > #jobs then return end
-        local job = jobs[reply]
-        if not allowed(e, job) then return end
-        if job == "resource" then
-            menu(r, THEFT, words.whichGoods())
-            for i = 0, 7 do row(r, i + 1, Operations.resource(i)) end
-            row(r, 9, words.scroll())
-        elseif job == "dwelling" then
-            menu(r, RAID_DWELLING, words.whichDwelling())
-            for i = 1, 7 do row(r, i, words.level({level = i})) end
-        else
-            r.task = job
-            if job == "withdraw" then Operations.notice(r, words.withdrawn({town = e.name})) end
-        end
-    elseif e.step == THEFT then
-        if reply == 9 then
-            input(r, SCROLL, words.whichSpell(), words.spellName())
-        elseif reply >= 1 and reply <= 8 then
-            r.task = "resource"
-            r.index = reply - 1
-        end
-    elseif e.step == SCROLL then
-        if e.spell < 0 then
-            Operations.notice(r, words.unknownSpell())
-        elseif not e.scrollSpace then
-            Operations.notice(r, words.noRoom())
-        else
-            r.task = "scroll"
-            r.index = e.spell
-        end
-    elseif e.step == RAID_DWELLING and reply >= 1 and reply <= 7 then
-        r.task = "dwelling"
-        r.index = reply - 1
+local function theft(hero: W.Hero, town: W.Town)
+    local rows: {Row} = {}
+    for id = 0, C.resource.mithril do
+        table.insert(rows, {label = Spy.resource(id), run = function() Spy.carryOut(hero, town, "resource", id) end})
     end
+    table.insert(rows, {label = words.scroll(), run = function() copyScroll(hero, town) end})
+    menu(words.whichGoods(), rows)
 end
 
-local function assignment(e: E.HeroAssignment, r: E.HeroAssignmentResult)
-    if e.stage == "open" then
-        open(e, r)
-    elseif e.stage == "answer" then
-        answer(e, r)
-    elseif e.stage == "authorize" then
-        r.accept = allowed(e, e.task)
-    elseif e.stage == "resolve" then
-        Operations.resolve(e, r)
-    elseif e.stage == "survey" then
-        Operations.report(e, r)
+local function raid(hero: W.Hero, town: W.Town)
+    local rows: {Row} = {}
+    for level = 0, 6 do
+        table.insert(rows, {label = words.level({level = level + 1}),
+            run = function() Spy.carryOut(hero, town, "dwelling", level) end})
     end
-    if r.box.kind == "radio" then
-        r.box.start = r.box.count
-        row(r, 0, words.cancel())
-    end
+    menu(words.whichDwelling(), rows)
 end
 
-return table.freeze({train = train, orders = orders, assignment = assignment})
+local function missions(hero: W.Hero, town: W.Town)
+    local rank = hero:skill(scouting)
+    local rows: {Row} = {{label = words.withdraw(), run = function()
+        recall(hero)
+        ui:message(words.withdrawn({town = town.name}))
+    end}}
+    local function add(label: string, run: () -> ()) table.insert(rows, {label = label, run = run}) end
+    local function job(what: Spy.Job): () -> ()
+        return function() Spy.carryOut(hero, town, what, 0) end
+    end
+    if not Spy.guards:on(hero) then
+        add(words.requestReport(), job("report"))
+        if town.owner then add(words.steal(), function() theft(hero, town) end) end
+        if rank >= 2 then add(words.sabotage(), job("sabotage")) end
+        if rank >= 3 then
+            add(words.attackGarrison(), job("garrison"))
+            add(words.attackDwelling(), function() raid(hero, town) end)
+        end
+    end
+    menu(words.operations({count = Spy.successes:get(hero), town = town.name}), rows)
+end
+
+local function orders(e: E.Clicked, r: E.ClickedResult)
+    local hero = e.hero
+    local owner = if hero then hero.owner else nil
+    if e.slot ~= scouting or not hero or not owner or owner ~= e.player or ui.held >= 0 then return end
+    r.handled = true
+    if not Spy.trained:on(hero) then
+        ui:message(words.recruit())
+        return
+    end
+    local town = game:town(Spy.place:get(hero) - 1)
+    if town and Spy.guards:on(hero) and town.owner ~= owner then
+        recall(hero)
+        town = nil
+    end
+    if not town then
+        local rows = {{label = words.infiltrate(), run = function() post(hero, owner, false) end}}
+        if hero:skill(scouting) >= 3 then
+            table.insert(rows, {label = words.protect(), run = function() post(hero, owner, true) end})
+        end
+        menu(words.post(), rows)
+        return
+    end
+    local guard, lord = Spy.guards:on(hero), town.owner
+    local days = Spy.travel(guard) - Spy.waited(hero)
+    if days > 0 then ui:message(words.enRoute({days = days, town = town.name}))
+    elseif not guard and lord and (lord == owner or owner:allied(lord)) then
+        recall(hero)
+        ui:message(words.friendly({town = town.name}))
+    else missions(hero, town) end
+end
+
+return table.freeze({train = train, left = left, fallen = fallen, orders = orders})
