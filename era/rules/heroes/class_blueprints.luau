@@ -227,10 +227,4 @@ local function trained(hero: E.Adventurer, upgrade: Grade): boolean
     return true
 end
 
-local function improve(change: E.EngineeringChange, id: number, current: number)
-    change.index = id
-    change.expected = current
-    change.rank = current + 1
-end
-
-return table.freeze({design = design, trained = trained, improve = improve})
+return table.freeze({design = design, trained = trained})

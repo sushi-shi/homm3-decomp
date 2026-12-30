@@ -398,5 +398,5 @@ local function repaint(_e: E.Configuring, _: E.ConfiguringResult)
 end
 
 return table.freeze({
-    view = view, promotion = promotion, inspect = inspect, examine = examine, captain = captain, give = give, button = button, click = click, repaint = repaint,
+    promotion = promotion, examine = examine, captain = captain, button = button, click = click, repaint = repaint,
 })

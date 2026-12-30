@@ -125,6 +125,6 @@ return table.freeze({
     studied = studied, lessons = lessons, mastery = mastery, mastered = mastered,
     wealth = wealth, combat = combat, magic = magic, voodoo = voodoo,
     pools = pools, altars = altars, spells = spells, active = active, receive = receive,
-    goods = goods, load = load, pay = pay, tradable = tradable, permitted = permitted,
+    goods = goods, load = load, pay = pay, permitted = permitted,
     sell = sell, take = take,
 })

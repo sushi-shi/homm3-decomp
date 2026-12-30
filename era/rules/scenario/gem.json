@@ -82,7 +82,6 @@
       "charged": "The vortex is charged.",
       "chooseHero": "Which hero should use the Mana Vortex?",
       "used": "Used this week.",
-      "ownerOnly": "Only the town owner may use this vortex.",
       "noHero": "A hero must be in town to use the vortex.",
       "unavailable": "The vortex has already been used this week.",
       "full": "{hero} cannot gain more mana here.",

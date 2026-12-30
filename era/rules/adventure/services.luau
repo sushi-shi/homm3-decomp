@@ -9,24 +9,6 @@ local function quote(q: G.Use<nil>): G.Step<nil,G.World>
     return {effects = {{op = "resource", id = "gold", delta = -extra}}}
 end
 
--- The game reserves the posted invoice and room for the finished artifact.
--- Add a second copy of the currency price for a second job that day.
-export type Work = {read day: number, read jobs: number}
-local function craft(q: G.Use<nil>, history: Work): G.Step<Work,G.World>?
-    local used = if history.day == q.day then history.jobs else 0
-    if used >= 2 then return nil end
-    local output: {G.Resource} = {}
-    local currencies: {Id.Resource} = {"gold","mithril"}
-    for _,currency in ipairs(currencies) do
-        local extra = (q.price[currency] or 0) * used
-        if extra > 0 then
-            local surcharge: G.Resource = {op="resource",id=currency,delta=-extra}
-            output[#output+1] = surcharge
-        end
-    end
-    return {save={day=q.day,jobs=used+1},effects=output}
-end
-
 -- A defeated or departed army leaves one camp. Both the kind and value
 -- come from the original army, even when combat removed every survivor.
 type Camp = {read value: number, read material: Id.Resource}
@@ -72,6 +54,5 @@ local function search(q: G.Use<nil>, camp: Camp): G.Step<Camp,G.World>?
 end
 
 local toll: G.Rule = {initial=nil,use=quote}
-local workshop: G.Rule<Work> = {initial={day=0,jobs=0},use=craft}
 local camp: G.Rule<Camp> = {initial=empty,result=spoils,use=search}
-return table.freeze({toll=toll,workshop=workshop,camp=camp})
+return table.freeze({toll=toll,camp=camp})

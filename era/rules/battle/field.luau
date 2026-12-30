@@ -8,20 +8,6 @@ local function scorpions(f: G.Field): G.Step<nil, G.Opening>?
     return {effects = {{op = "summon", id = "scorpicore", count = 1 + f.rank}}}
 end
 
-local function graves(f: G.Field): G.Step<nil, G.Opening>?
-    if f.round < 2 or f.round > 5 then return nil end
-    return {effects = {{op = "summon", id = "ghost", count = 30}}}
-end
-
-local function ambush(_: G.Field): G.Step<nil, G.Opening>
-    return {effects = {{op = "apply", to = "target", id = "petrified"}}}
-end
-
-local function rescue(f: G.Field): G.Step<nil, G.Opening>?
-    if f.round ~= 2 then return nil end
-    return {effects = {{op = "summon", id = "crusader", count = 30}}}
-end
-
 -- Granted to eligible one-hex moves only. A granted order cannot grant another.
 local function pivot(a: G.Action): G.Step<nil, G.After>?
     if a.distance ~= 1 then return nil end
@@ -34,9 +20,6 @@ local function pursuit(a: G.Action): G.Step<nil, G.After>?
 end
 
 local nest: G.Rule = {initial = nil, round = scorpions}
-local crypt: G.Rule = {initial = nil, round = graves}
-local basilisks: G.Rule = {initial = nil, deploy = ambush, round = rescue}
 local maneuver: G.Rule = {initial = nil, acted = pivot}
 local cutthroat: G.Rule = {initial = nil, acted = pursuit}
-return table.freeze({nest = nest, crypt = crypt, basilisks = basilisks,
-    maneuver = maneuver, cutthroat = cutthroat})
+return table.freeze({nest = nest, maneuver = maneuver, cutthroat = cutthroat})

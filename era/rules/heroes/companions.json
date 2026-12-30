@@ -234,7 +234,6 @@
   "enhanced_henchmen": {
     "description": "Henchmen grow with victories, keep experience on replacement and gain spell bonuses. With troop ranks enabled, right-click the hero crest to equip or adjust a Warlord's Banner.",
     "messages": {
-      "rank": "Rank {rank:int}",
       "rankWithBanner": "Rank {rank:int}   Banner {banner}",
       "rankWithoutBanner": "Rank {rank:int}   Banner None",
       "bannerHint": "Right-click the crest to change a Warlord's Banner.",

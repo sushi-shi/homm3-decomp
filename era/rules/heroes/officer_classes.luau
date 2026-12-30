@@ -201,4 +201,4 @@ local function lesson(hero: W.Hero, level: number)
     become(hero, if old == 0 then firstClasses[1 + G.roll(0, 6)] else old, 0, kept + math.min(gain, cap - kept))
 end
 
-return table.freeze({invite = invite, become = become, lesson = lesson, about = about})
+return table.freeze({invite = invite, lesson = lesson})

@@ -353,7 +353,6 @@
       "invest": "{mana:int} mana for {mana:int}% per stack",
       "randomFactions": "No mana for random factions",
       "transform": "Transform {count:int} eligible stacks at their current tiers?",
-      "noMana": "You no longer have enough mana.",
       "faction": "{faction} ({count:int} stacks)",
       "chooseFaction": "Select a faction. Its own troops remain unchanged.",
       "result": "{count:int} stacks have changed."

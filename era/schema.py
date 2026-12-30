@@ -186,16 +186,7 @@ event("Ready", dict(loading=bool), dict())
 
 creatureId = Range(-1, 196)
 stat = Range(0, 1000)
-# Inventory positions are absolute. Empty slots have item -1 and only scrolls have a spell.
-itemSlot = record("ItemSlot", item=Range(-1,170), spell=Range(-1,69))
-# Parallel arrays avoid allocating 83 nested tables for every turn listener.
-inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-1,170),64),
-                   bodySpells=Array(Range(-1,69),19), packSpells=Array(Range(-1,69),64), switches=integer)
-
-ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
-challenge = record("Challenge", day=stock)
 gift = record("Gift", unit=creatureId, count=stock)
-turnStep = Range(0, 65535)
 advanced = Range(0,5)
 # A provider assigns its own path IDs. Zero means no path or a suspended one.
 careerPath = Range(0,255)
@@ -369,8 +360,6 @@ event("BattleEstimate", dict(hit=damageContext, cast=castContext, leader=adventu
                              resistance=spellResistance, luck=integer, artillery=artillery),
       dict(damage=damage, quantity=stock, creature=creatureId, help=Text(400), chance=Range(0,100),
            roundChance=bool, fortune=Choice("stock good bad"), radius=Range(0,2), applies=bool), query=True, preview=True)
-
-
 
 
 # A hero steps onto or against a map object. "Visiting" comes before the
@@ -718,8 +707,6 @@ event("Looting", dict(winner=Ref("Hero", always=True), loser=Ref("Hero", always=
       dict(trophies=Array(Range(-1,170), 4)))
 
 
-
-
 # ECombatAction in game order. Keep the requested order across changes of
 # controller and carry the selected action through the end of its turn.
 battleOrder = Choice("none spell move defend retreat surrender melee shoot wait catapult cast cure skip ability")
@@ -770,9 +757,6 @@ event("BattleAction", dict(stage=Choice("round regroup activate modifiers acted 
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            memory=memoryEdits, support=battleSupport, change=orderChange, recovery=orderRecovery), actions=True)
-
-
-
 
 
 troop = record("Company", unit=creatureId, count=stock, level=integer, fight=integer, hp=integer,
@@ -931,12 +915,6 @@ event("Splitting", dict(source=Ref("Troop", always=True), left=stock, right=stoc
 event("Dismissing", dict(troop=Ref("Troop", always=True)), dict(refused=bool))
 
 
-
-
-# One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
-# artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
-picture = record("Picture", kind=Range(-1,36), id=integer)
-
 # The level counts from 0. Only the trainer counts from 1, as the scripts do.
 companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8),
                    level=Range(0,75), experience=integer, skills=Array(Range(0,5),6),
@@ -947,7 +925,6 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
                    # The next experience after a survived battle pays a Brute.
                    spoils=bool,
                    resistanceRank=Range(0,5))
-wornItems = Array(Range(0,19),171)
 
 
 # What the tools of developers show of a Henchman, see henchmen.luau.
@@ -957,18 +934,8 @@ hench = record("Henchman", unit=creatureId, status=Choice("new declined active d
 # What the Freelancer's Guild says. "names" are the title of a window or the names of two pictures.
 
 
-
-
-
-
-
-
-
-
-
 # Option 231 can turn on stack experience just for this battle. These
 # queries leave the map's option 900 and permanent experience records alone.
-
 
 
 # One step of the WoG cheat menu or of TrainerX. The game shows the menu, asks
@@ -1001,10 +968,6 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 # Weights and reserves are the bits of 32-bit floats, as ERM counts them.
 
 
-
-# A zero rank requests no change. A purchase advances one selected upgrade
-# from its observed rank, at most to rank three.
-rankChange=record("EngineeringChange", index=Range(0,23), expected=mastery, rank=mastery)
 materialCost=record("MaterialCost", units=Array(stock,6))
 # Luck of an attack: chance and damage in percent. The same numbers stand in
 # the message behind the luck picture of the hero window.
@@ -1150,7 +1113,6 @@ event("HitPrize",dict(gold=stock, experience=stock, survived=bool, hero=Range(0,
       dict(gold=Text(200), experience=Text(200), pay=stock, award=stock, currentPlayer=bool))
 
 
-
 # A single read-only view for one hero or for the ordinary descriptions.
 # The hero's extra casts this round affect the mana surcharge. Each
 # spell can change one rank and label any combination of the four ranks.
@@ -1165,15 +1127,7 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target")
 # saved: the movement points before the last step or the last click on the map.
 
 
-
 # The first day of a map and each Monday. The new settings go into the save.
-
-
-
-
-
-
-
 
 
 def cpp_type(t):

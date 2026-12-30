@@ -9,7 +9,6 @@ local W = require("../api/world")
 
 -- Slots match equipment order, which differs from the creature catalogue.
 export type Machine = "ballista" | "cart" | "tent" | "catapult"
-local slots = table.freeze({ballista = 0, cart = 1, tent = 2, catapult = 3})
 local kinds: {[number]: Machine} = {
     [C.creature.ballista] = "ballista", [C.creature.ammoCart] = "cart",
     [C.creature.firstAidTent] = "tent", [C.creature.catapult] = "catapult",
@@ -123,7 +122,6 @@ local function strength(machine: Machine, level: number, hero: number, rank: num
 end
 
 return table.freeze({
-    slots = slots,
     kinds = kinds,
     creatures = creatures,
     proficiency = proficiency,

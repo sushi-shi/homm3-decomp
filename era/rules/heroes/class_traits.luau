@@ -26,11 +26,11 @@ return table.freeze({
     sets = Gear.sets, collections = Gear.collections, regalia = Gear.regalia,
     count = Gear.count, omen = Gear.omen, efficiencyBonus = Gear.efficiencyBonus,
     rankName = Skills.rankName, curves = Skills.curves, rankValue = Skills.rankValue,
-    lessonName = Skills.lessonName, warfareSkill = Skills.warfareSkill, careerSkill = Skills.careerSkill,
+    lessonName = Skills.lessonName, careerSkill = Skills.careerSkill,
     specialist = Roster.specialist,
 
     careers = Paths.careers, pathName = Paths.pathName, explorer = Paths.explorer,
-    standing = Paths.standing, title = Paths.title, careerBenefits = Paths.careerBenefits,
+    title = Paths.title, careerBenefits = Paths.careerBenefits,
     following = Paths.following, follow = Paths.follow, summary = Paths.summary,
     officerNames = Roles.names, abilities = Roles.abilities, passives = Roles.passives,
     officerNumbers = Roles.numbers, officerShoots = Roles.shoots, passive = Roles.passive,

@@ -133,6 +133,6 @@ local function leads(one: W.Stack): boolean
 end
 
 return table.freeze({
-    enabled = enabled, enhanced = enhanced, of = of, save = save, trim = trim, rates = rates, setRates = setRates,
+    enhanced = enhanced, of = of, save = save, trim = trim, rates = rates, setRates = setRates,
     limits = limits, post = post, stack = stack, leads = leads,
 })
