@@ -4573,13 +4573,9 @@ void game::RandomizeEvents()
                     break;
 
                 case LITH_ONEWAY_ENTRANCE:
-                    // HD+ lists the entrances among the exits of their
-                    // color. A hero never comes out at one, for its cell
-                    // is no exit; but an enemy hero who stands on an
-                    // entrance counts as one on an exit and is attacked
-                    // there, and the computer reckons with more exits.
-                    if (gHDOptions.active && gHDOptions.hdPlus
-                        && tempCell->objectIndex >= 0
+                    // On a mirrored map the entrances of a color can lead
+                    // to each other, so they are listed among its exits.
+                    if (gMirroredMap.active && tempCell->objectIndex >= 0
                         && tempCell->objectIndex < MONOLITH_POOL_COUNT) {
                         tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
                         lith_exits[tempCell->objectIndex].push_back(type_point(x, y, z));
