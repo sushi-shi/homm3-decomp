@@ -61,6 +61,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 | [include](include) | Headers |
 | [vendor](vendor) | Victor, zlib and SDK headers |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
+| [launcher](launcher) | The [HD launcher](launcher/README.md), in Rust |
 
 - [Bugs in the original game](docs/bugs.md) and [the ones this branch can fix](docs/optional-fixes.md)
 - [Dead code](docs/dead-code/README.md)
@@ -118,6 +119,22 @@ The Clang build also needs `VCRUNTIME140.dll`. On Windows, install the x86
 Visual C++ Redistributable. On Linux, Wine has its own version. If an error
 inside the game crashes it there, install Microsoft's DLL in your Wine prefix
 and start the game with `WINEDLLOVERRIDES="vcruntime140=n,b"`.
+
+### HD launcher
+
+The [launcher](launcher/README.md) finds the build, your installed game and
+your HD mod, edits the HD settings and starts the game. Nothing is copied
+into your game folder. Players start with [Playing the
+game](launcher/PLAYING.md).
+
+```sh
+cargo run --manifest-path launcher/Cargo.toml --release --locked
+```
+
+![The HD launcher](launcher/docs/launcher.png)
+
+By hand, the game needs HD's `_HD3_Data` folder beside its own
+`HEROES3.EXE`. Without that folder it runs as plain Complete.
 
 ## Build without Nix
 
