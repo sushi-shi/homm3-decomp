@@ -76,6 +76,11 @@ struct TObjectPanelMessage {
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
 extern i32 giCurWatchPlayer;
+// The player whose knowledge and riches the map's texts, right-click boxes
+// and panels show. The original takes the player on turn: while the
+// computer or another person moves, it tells what that player has visited,
+// owns or can afford. With HD+ it is the player at this screen.
+i32 InformedPlayer();
 extern i32 giDebugLevel;
 // Show the computer player's route during AI_AttemptMove.
 extern i32 giShowComputerRoute;

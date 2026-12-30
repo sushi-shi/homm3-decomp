@@ -1658,7 +1658,7 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case TAdventureMapWindow::END_TURN_ID:
-        if (!gpGame->is_tutorial && gpCurPlayer->HasMobileHero()
+        if (!gpGame->is_tutorial && gpGame->player[InformedPlayer()].HasMobileHero()
             && gConfig.MoveReminder) {
             NormalDialog((*GameText)[GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT],
                          NORMAL_DIALOG_YESNO);
@@ -1672,7 +1672,7 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::NEXT_HERO_ID:
         if (!waitingPlayer)
             HideRoute(1, 0, 0);
-        SetHeroContext(gpCurPlayer->NextHero(),
+        SetHeroContext(gpGame->player[InformedPlayer()].NextHero(),
                        BETWEEN_HERO_MOVES, waitingPlayer);
         break;
 
@@ -2074,6 +2074,11 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, i32 playerId,
     }
 }
 
+i32 InformedPlayer()
+{
+    return gHDOptions.hdPlus ? giCurWatchPlayer : giCurPlayer;
+}
+
 static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
 {
     char tempText[500];
@@ -2082,8 +2087,8 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
 
     strcpy(buffer, gQuickViewText[cell->type]);
     if (cell->is_trigger) {
-        knows_shrine_type = gpGame->GetInfoFlag(type, giCurPlayer);
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+        knows_shrine_type = gpGame->GetInfoFlag(type, InformedPlayer());
+        if (cell->PlayerKnowsCell(InformedPlayer())) {
             spell = cell->GetShrineSpell();
             strcat(buffer, separator_1);
             sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
@@ -2106,8 +2111,8 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
     strcpy(buffer, gQuickViewText[TREE_OF_KNOWLEDGE]);
     if (cell->is_trigger) {
         i32 infolevel =
-            gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            gpGame->GetInfoFlag(TreeOfKnowledgeInfo, InformedPlayer());
+        if (cell->PlayerKnowsCell(InformedPlayer())) {
             strcat(buffer, separator_1);
             strcat(buffer, const_wise_tree_price_text[cell->GetTreePrice()]);
         } else if (infolevel) {
@@ -2135,7 +2140,7 @@ static void set_wagon_help_text(
     strcpy(buffer, gQuickViewText[WAGON]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(giCurPlayer))
+        if (cell->PlayerKnowsCell(InformedPlayer()))
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
             strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
@@ -2148,7 +2153,7 @@ static void set_tomb_help_text(
     strcpy(buffer, gQuickViewText[WARRIOR_TOMB]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(giCurPlayer))
+        if (cell->PlayerKnowsCell(InformedPlayer()))
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
             strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
@@ -2159,7 +2164,7 @@ static void set_water_wheel_help_text(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WATER_WHEEL]);
-    if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(InformedPlayer())) {
         strcat(buffer, separator);
         if (cell->get_wheel_gold() == 0)
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -2172,7 +2177,7 @@ static void set_windmill_help_text(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WINDMILL]);
-    if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(InformedPlayer())) {
         strcat(buffer, separator);
         if (cell->get_windmill_amount() == 0)
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -2188,7 +2193,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
 
     strcpy(buffer, gQuickViewText[WITCH_HUT]);
     if (cell->is_trigger && cell->get_witch_skill() != eSecSkillNone) {
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+        if (cell->PlayerKnowsCell(InformedPlayer())) {
             skill = cell->get_witch_skill();
             strcat(buffer, separator_1);
             sprintf(tempText,
@@ -2200,7 +2205,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
                 strcat(buffer, (*GameText)[
                     GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
             }
-        } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
+        } else if (gpGame->GetInfoFlag(WitchHutInfo, InformedPlayer())) {
             strcat(buffer, separator_1);
             strcat(buffer, gExtraInfoText[WitchHutInfo]);
         }
@@ -5957,7 +5962,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     if (currHero) {
-                        visited = (gpCurPlayer->DeadGuyFlags
+                        visited = (gpGame->player[InformedPlayer()].DeadGuyFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
@@ -6190,7 +6195,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     if (currHero) {
-                        visited = gpCurPlayer->LeanToFlags
+                        visited = gpGame->player[InformedPlayer()].LeanToFlags
                             & (1U << testCell->item_id.id);
                         if (visited) {
                             sprintf(tempText,
@@ -6285,7 +6290,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = gpCurPlayer->MagicSpringFlags
+                        visited = gpGame->player[InformedPlayer()].MagicSpringFlags
                             & (1U << testCell->item_id.id);
                         if (visited && !testCell->MagicSpringIsFull()) {
                             sprintf(tempText,
@@ -6387,7 +6392,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             case MYSTICAL_GARDEN: {
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
-                    visited = gpCurPlayer->MysticalGardenFlags
+                    visited = gpGame->player[InformedPlayer()].MysticalGardenFlags
                         & (1U << testCell->GetItemId());
                     if (visited && !testCell->GardenIsFull()) {
                         sprintf(tempText,

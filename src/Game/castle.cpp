@@ -112,17 +112,22 @@ const char* GetBuildingName(TTownType townType, i32 buildingId)
     return gDwellingNames[townType][buildingId - DWELLING_0_ID];
 }
 
-i32 CanBuy(const town* currTown, i32 buildingId)
+static i32 PlayerCanBuy(i32 playerPos, const town* currTown, i32 buildingId)
 {
     i32 cost[NUM_RESOURCES];
     currTown->get_build_cost((type_building_id) buildingId, cost);
 
-    playerData* player = &gpGame->player[giCurPlayer];
+    playerData* player = &gpGame->player[playerPos];
     for (i32 resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (player->resources[resource] < cost[resource])
             return 0;
     }
     return 1;
+}
+
+i32 CanBuy(const town* currTown, i32 buildingId)
+{
+    return PlayerCanBuy(giCurPlayer, currTown, buildingId);
 }
 
 void townManager::SetupCastle(heroWindow* inCasWin, i32 bIsReset)
@@ -264,7 +269,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, i32 bIsReset)
         canBuildMask = currTown->get_buildable_mask();
 
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
-        if (CanBuy(currTown, castleSlotsUse[i]))
+        if (PlayerCanBuy(InformedPlayer(), currTown, castleSlotsUse[i]))
             canBuyMask |= bitNumber[castleSlotsUse[i]];
     }
 
