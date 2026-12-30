@@ -1,0 +1,41 @@
+# The market's Sell Artifacts pane (docs/hd-town.md): the fifth
+# miscellaneous slot has a place and can be sold, a sale from the
+# backpack offers the next artifact, and the wheel turns the strip.
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait idle 1000
+key b
+wait idle 2000
+key enter
+wait idle 2000
+setup town 2
+key t
+wait idle 500
+key enter
+wait idle 2000
+key t
+wait idle 1000
+key enter
+wait idle 2000
+key enter
+wait idle 1000
+setup artifact 63 18
+setup artifact 50 9
+setup artifact 10 pack
+setup artifact 11 pack
+setup artifact 12 pack
+setup artifact 13 pack
+setup artifact 14 pack
+setup artifact 15 pack
+setup artifact 16 pack
+dump frame town
+key b
+wait idle 1000
+dump frame market
+dump windows market-windows
+key esc
+quit
