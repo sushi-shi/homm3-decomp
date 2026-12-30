@@ -34,8 +34,6 @@ namespace {
 
 const char kReportName[] = "HD_CRASH_LOG.TXT";
 const char kDumpName[] = "hd_crash.dmp";
-// Windows gives no thread this id.
-const DWORD kNoThread = 0;
 
 char g_reportPath[MAX_PATH];
 char g_dumpPath[MAX_PATH];
@@ -44,8 +42,8 @@ HANDLE g_written = NULL;
 
 HANDLE g_report = INVALID_HANDLE_VALUE;
 EXCEPTION_POINTERS* g_failure = NULL;
-DWORD g_failedThread = kNoThread;
-DWORD g_reportThread = kNoThread;
+DWORD g_failedThread = NO_THREAD_ID;
+DWORD g_reportThread = NO_THREAD_ID;
 bool g_tellPlayer = false;
 
 void Write(const char* format, ...)
@@ -224,6 +222,7 @@ void WriteDump()
     };
     const i32 threadsAndStacks = 0;
     const i32 wholeMemory = 2;
+    const DWORD notShared = 0;
 
     const HMODULE library = LoadLibraryA("dbghelp.dll");
     if (!library)
@@ -232,8 +231,8 @@ void WriteDump()
         reinterpret_cast<TWriteDump>(GetProcAddress(library, "MiniDumpWriteDump"));
     if (!writeDump)
         return;
-    const HANDLE file = CreateFileA(g_dumpPath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
-                                    FILE_ATTRIBUTE_NORMAL, NULL);
+    const HANDLE file = CreateFileA(g_dumpPath, GENERIC_WRITE, notShared, NULL,
+                                    CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE)
         return;
     TDumpException exception;
