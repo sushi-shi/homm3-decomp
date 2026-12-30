@@ -119,7 +119,7 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `press X Y ...`, `release X Y ...` | The two halves of a click. After a release Windows reports the pointer's place again, and so does the driver: the game then looks at what lies under it now. |
 | `wheel X Y NOTCHES` | Move the pointer and turn the wheel; positive is away from the player. Only the HD edition takes the wheel and the middle button. |
 | `setup ...` | Put the running game into a state (below). |
-| `dump frame NAME [mask X Y W H]...` | Write the screen buffer to `NAME.bmp`, with the masked rectangles black: for parts that differ in every run, such as the time a file was saved. |
+| `dump frame NAME [mask X Y W H]... [layout-mask X Y W H]...` | Write the screen buffer to `NAME.bmp`, with the masked rectangles black: for parts that differ in every run, such as the time a file was saved or the tavern's film. A `layout-mask` counts from the corner of the 800 x 600 layout in the middle of a larger screen, where the game's own windows stand, so one line fits every screen size. |
 | `dump screen NAME` | Save what the display shows to `NAME.screen.bmp`: the picture after the window has scaled and filtered it ([below](#what-the-display-shows)). |
 | `assert absent X Y W H RRGGBB`, `assert present ...` | Fail the script when a pixel of the rectangle has the colour, or when none has. The script goes on and ends with exit code 1. |
 | `include NAME` | Read the lines of `scripts/NAME.test` here. The runner expands this. |

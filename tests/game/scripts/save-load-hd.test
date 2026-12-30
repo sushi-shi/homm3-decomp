@@ -34,7 +34,7 @@ click 230 135
 wait idle 1000
 click 230 135
 wait idle 1000
-dump frame load-list
+dump frame load-list layout-mask 604 28 124 16
 # The Load button.
 click 497 555
 wait window TAdventureMapWindow
@@ -51,7 +51,7 @@ key s
 wait window TSingleSelectionWindow
 wait idle 1000
 # The list opens in the folder the game was loaded from.
-dump frame load-list-again
+dump frame load-list-again layout-mask 604 28 124 16
 click 497 555 alt
 wait window TAdventureMapWindow
 wait idle 5000

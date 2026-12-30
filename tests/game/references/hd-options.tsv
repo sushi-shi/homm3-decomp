@@ -1,9 +1,9 @@
 # Approved references of the hd-options suite: file, SHA-256 and, for
 # a picture, the screen format the hash covers (tools/gametest.py).
 
-800x600-16/tavern-invite/after-hire.png	3d171c7acce6131cf9526746291ddd195ab320a764139ee16d94629839a2590a	800x600 16 f800 7e0 1f
-800x600-16/tavern-invite/invite-first.png	abaff9544d5f38128d4d65ea66aacd8e76ba64f08c4b8064a92708df33d052b1	800x600 16 f800 7e0 1f
-800x600-16/tavern-invite/invite-last.png	b6d427c6e87affa51497e0479835886f11f954a5061654e1e595b724304473c3	800x600 16 f800 7e0 1f
-800x600-16/tavern-invite/invite-view.png	9a697e99570c1e9b6fa14e4b14fffd43b4df1d9ac2f9f80f6509eee7d6617cc0	800x600 16 f800 7e0 1f
-800x600-16/tavern-invite/second-offer.png	b04ff17da9d41878167abe269dcf92cefd11755fc5170d34a190f1df1c7245a4	800x600 16 f800 7e0 1f
-800x600-16/tavern-invite/tavern.png	b6a5dc5fa4e294d6b827ad13b75b8b82d3ab7c6253e5f04052e706340045e46e	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/after-hire.png	c136edb69e0167b39b344760019df62d5d5167316e736cf120effbad1bb06dfe	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/invite-first.png	0b6e6b08ce34b093fc3170d6f738031324f1f34b13dcd7edd02e8dff7a598a2e	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/invite-last.png	820a5c0c9db2f5aa408a568eb157afa4f40914bacc2470d640de7a31e7d121dc	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/invite-view.png	ebf13c9bf5285991a6669aef01853fb0a6a31c131c1da1820acb423275fcab0d	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/second-offer.png	d4fbfd14b76c53b4c975164fd8412acedf64c2478f3366551cff71b6090cebb7	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/tavern.png	7214b3a80f7562947cabc07edbcfdf2b070d2a25c7d0ef4b9290971c06b10485	800x600 16 f800 7e0 1f

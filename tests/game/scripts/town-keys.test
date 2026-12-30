@@ -10,7 +10,7 @@ dump windows town-windows
 dump frame town
 key t
 wait idle 1000
-dump frame tavern
+dump frame tavern layout-mask 272 104 256 120
 key esc
 wait idle 1000
 key g

@@ -987,7 +987,7 @@ void TSwapWindow::ShowModifierFaces(bool keyDown, i32 qualifier)
 {
     const bool shift = (qualifier & MESSAGE_MODIFIER_SHIFT) != 0;
     const bool ctrl = (qualifier & MESSAGE_MODIFIER_CONTROL) != 0;
-    const bool any = shift || ctrl || (qualifier & MESSAGE_MODIFIER_ALT);
+    const bool any = shift || ctrl || (qualifier & MESSAGE_MODIFIER_ALT) != 0;
     if (keyDown != any)
         return;
     if (shift != ctrl || !any) {
