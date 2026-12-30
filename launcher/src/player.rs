@@ -4,7 +4,7 @@
 
 use crate::ini::{Document, Value};
 use crate::launch::HdData;
-use crate::options::{self, Mode, Screen, Setting, Size, Source};
+use crate::options::{self, Monitor, Renderer, Scaling, Setting, Size, Source};
 use crate::storage::replace;
 use std::fs;
 use std::io;
@@ -24,6 +24,7 @@ enum Change {
         key: &'static str,
         values: Vec<Value>,
     },
+    Whole(Document),
 }
 
 impl Change {
@@ -31,6 +32,7 @@ impl Change {
         match self {
             Self::Value { key, index, value } => document.set(key, *index, value.clone()),
             Self::List { key, values } => document.set_all(key, values.clone()),
+            Self::Whole(edited) => document.clone_from(edited),
         }
     }
 }
@@ -89,10 +91,18 @@ impl Player {
         })
     }
 
+    #[cfg(test)]
     pub fn path(&self) -> &Path {
         &self.path
     }
 
+    /// The name of the file, for the second page.
+    pub fn name(&self) -> String {
+        let name = self.path.file_name().unwrap_or_default();
+        name.to_string_lossy().into_owned()
+    }
+
+    /// The number the game takes: the first of the files that has one.
     pub fn number(&self, setting: &Setting) -> i32 {
         let key = setting.key;
         let found = self.document.number(key, 0);
@@ -102,61 +112,73 @@ impl Player {
                 .or_else(|| self.shipped.number(key, 0))
                 .or_else(|| self.common.number(key, 0)),
         };
-        setting
-            .kind
-            .read(found.unwrap_or_else(|| setting.kind.fresh()))
+        found.unwrap_or(setting.fresh)
     }
 
     pub fn is_on(&self, setting: &Setting) -> bool {
         self.number(setting) != 0
     }
 
+    /// Whether the player's file has the key at all.
+    pub fn has(&self, setting: &Setting) -> bool {
+        self.document.has(setting.key)
+    }
+
     pub fn set(&mut self, setting: &Setting, number: i32) {
         self.set_number(setting.key, 0, number);
     }
 
-    /// A number the game reads from this file alone, for the colours.
-    pub fn raw(&self, key: &str) -> Option<i32> {
-        self.document.number(key, 0)
-    }
-
-    pub fn set_number(&mut self, key: &'static str, index: usize, number: i32) {
+    fn set_number(&mut self, key: &'static str, index: usize, number: i32) {
         let value = Value::Number(number);
         self.change(Change::Value { key, index, value });
     }
 
-    pub fn mode(&self) -> Mode {
-        Mode::from_number(self.number(&options::MODE))
+    pub fn renderer(&self) -> Renderer {
+        Renderer::from_number(self.number(&options::RENDERER))
     }
 
-    pub fn screen(&self) -> Screen {
-        if !self.is_on(&options::HD_LAYOUT) {
-            return Screen::Original;
-        }
+    /// The filter's place in its list.
+    pub fn filter(&self, scaling: &Scaling) -> usize {
+        let number = usize::try_from(self.number(&scaling.setting)).unwrap_or(0);
+        number.min(scaling.names.len() - 1)
+    }
+
+    /// None when the game chooses the size.
+    pub fn resolution(&self) -> Option<Size> {
         let side = |index| self.document.number(options::RESOLUTION, index);
-        let size = Size::new(side(0).unwrap_or(1), side(1).unwrap_or(1));
-        size.map_or(Screen::Automatic, Screen::Fixed)
+        Size::new(side(0)?, side(1)?)
     }
 
-    pub fn set_screen(&mut self, screen: Screen) {
-        let (width, height) = match screen {
-            Screen::Original => return self.set(&options::HD_LAYOUT, 0),
-            // Any size out of range means the game's own choice. HD ships
-            // this one.
-            Screen::Automatic => (1, 1),
-            Screen::Fixed(size) => (size.width(), size.height()),
-        };
-        if !self.is_on(&options::HD_LAYOUT) {
-            self.set(&options::HD_LAYOUT, 1);
+    pub fn set_resolution(&mut self, size: Size) {
+        self.set_number(options::RESOLUTION, 0, size.width());
+        self.set_number(options::RESOLUTION, 1, size.height());
+    }
+
+    /// Put numbers in place of the shipped "not chosen", as HD's launcher
+    /// does as soon as it shows them. They are the ones the game would take.
+    pub fn settle(&mut self, monitor: Option<Monitor>, threads: usize) {
+        if self.resolution().is_none()
+            && let Some(monitor) = monitor
+        {
+            self.set_resolution(Size::automatic(monitor));
         }
-        self.set_number(options::RESOLUTION, 0, width);
-        self.set_number(options::RESOLUTION, 1, height);
+        let renderer = self.number(&options::RENDERER);
+        if !(0..Renderer::ALL.len() as i32).contains(&renderer) {
+            self.set(&options::RENDERER, Renderer::Gdi32.number());
+        }
+        const HERMITE: i32 = 3;
+        if self.number(&options::OPENGL.setting) < 0 {
+            self.set(&options::OPENGL.setting, HERMITE);
+        }
+        if self.number(&options::THREADS) == 0 {
+            self.set(&options::THREADS, threads as i32);
+        }
     }
 
     pub fn language(&self) -> String {
         let language = self.document.string(options::LANGUAGE);
         language.map_or_else(
-            || options::ENGLISH.into(),
+            || crate::words::ENGLISH.into(),
             |name| String::from_utf8_lossy(name).into_owned(),
         )
     }
@@ -168,6 +190,23 @@ impl Player {
             index: 0,
             value,
         });
+    }
+
+    /// The whole file as text, and the shipped one in the player's language.
+    pub fn text(&self) -> Vec<u8> {
+        self.document.text()
+    }
+
+    pub fn shipped_text(&self) -> Vec<u8> {
+        let mut shipped = self.shipped.clone();
+        let language = Value::Text(self.language().into_bytes());
+        shipped.set(options::LANGUAGE, 0, language);
+        shipped.text()
+    }
+
+    /// Take a text that the player has edited in place of the file.
+    pub fn set_text(&mut self, text: &[u8]) {
+        self.change(Change::Whole(Document::parse(text)));
     }
 
     /// The packs in their order, a later one winning.
@@ -231,11 +270,7 @@ impl Player {
 mod tests {
     use super::*;
     use crate::launch::tests::{Folder, hd_folder};
-    use crate::options::{HD_PLUS, INTERFACE, MODE};
-
-    fn setting(key: &str) -> &'static Setting {
-        INTERFACE.into_iter().find(|s| s.key == key).unwrap()
-    }
+    use crate::options::{BATTLE_SAVER, DAY_SAVER, FULL_SCREEN, HD_PLUS, RENDERER, THREADS};
 
     fn open(folder: &Folder, hd: &HdData) -> Player {
         Player::open(folder.path("own/Settings/sod.ini"), hd).unwrap()
@@ -244,14 +279,14 @@ mod tests {
     #[test]
     fn a_missing_file_begins_with_the_shipped_defaults() {
         let folder = Folder::new("defaults");
-        let shipped = "<UI.Battle.Queue> = 0 {of HD}\r\n<Language> = \"#en.ini\"\r\n";
+        let shipped = "<Misc.BattleSaver> = 0 {of HD}\r\n<Language> = \"#en.ini\"\r\n";
         folder.write("hd/_HD3_Data/Settings/#default#sod.ini", shipped);
         folder.write(
             "hd/_HD3_Data/Compability/#com_en/Pack.ini",
             "<Settings> = \"sod.ini\" <Language> = \"#pl.ini\"",
         );
         let mut player = open(&folder, &hd_folder(&folder));
-        assert!(!player.is_on(setting("UI.Battle.Queue")));
+        assert!(!player.is_on(&BATTLE_SAVER));
         assert_eq!(player.language(), "#pl.ini");
         // Looking at the settings does not write them.
         assert!(!folder.path("own/Settings/sod.ini").exists());
@@ -268,19 +303,20 @@ mod tests {
         folder.write("hd/_HD3_Data/Settings/#default#sod.ini", "<HD+> = 0\r\n");
         folder.write(
             "hd/_HD3_Data/Settings/#common.ini",
-            "<HD+> = 1 <Misc.BattleSaver> = 0 <Sys.AutoLobbyIn> = 1",
+            "<HD+> = 1 <Misc.BattleSaver> = 0 <Main Game Full Screen> = 1",
         );
         let hd = hd_folder(&folder);
-        folder.write("own/Settings/sod.ini", "<UI.SpaceAsEnter> = 0");
+        folder.write("own/Settings/sod.ini", "<Graphics.Threads> = 3");
         let player = open(&folder, &hd);
-        assert!(!player.is_on(setting("UI.SpaceAsEnter")));
+        assert_eq!(player.number(&THREADS), 3);
         assert!(!player.is_on(&HD_PLUS));
-        assert!(!player.is_on(setting("Misc.BattleSaver")));
+        assert!(!player.has(&HD_PLUS) && player.has(&THREADS));
+        assert!(!player.is_on(&BATTLE_SAVER));
         // This one the game reads from the player's file alone.
-        assert!(!player.is_on(setting("Sys.AutoLobbyIn")));
-        assert!(player.is_on(setting("Misc.TournamentSaver")));
-        assert_eq!(player.mode(), Mode::Automatic);
-        assert_eq!(player.screen(), Screen::Automatic);
+        assert!(!player.is_on(&FULL_SCREEN));
+        assert!(player.is_on(&DAY_SAVER));
+        assert_eq!(player.renderer(), Renderer::Gdi32);
+        assert_eq!(player.resolution(), None);
         assert_eq!(player.language(), "#en.ini");
     }
 
@@ -293,18 +329,17 @@ mod tests {
             "<HD+> = 1\r\n<Music Volume> = 5\r\n",
         );
         let mut player = open(&folder, &hd);
-        player.set(&MODE, 6);
+        player.set(&RENDERER, 6);
         folder.write(
             "own/Settings/sod.ini",
             "<HD+> = 1\r\n<Music Volume> = 9\r\n",
         );
         player.save().unwrap();
-        let text = folder.read("own/Settings/sod.ini");
         assert_eq!(
-            text,
+            folder.read("own/Settings/sod.ini"),
             "<HD+> = 1\r\n<Music Volume> = 9\r\n<Graphics.v2.Mode> = 6\r\n"
         );
-        assert_eq!(player.mode(), Mode::OpenGl32);
+        assert_eq!(player.renderer(), Renderer::OpenGl32);
     }
 
     #[test]
@@ -314,11 +349,10 @@ mod tests {
         let theirs = "<Graphics.Resolution> = 1920x1080 {mine}\r\n";
         folder.write("hd/_HD3_Data/Settings/sod.ini", theirs);
         let mut player = open(&folder, &hd);
-        let full = Size::new(1920, 1080).unwrap();
-        assert_eq!(player.screen(), Screen::Fixed(full));
+        assert_eq!(player.resolution(), Size::new(1920, 1080));
         player.create().unwrap();
         assert_eq!(folder.read("own/Settings/sod.ini"), theirs);
-        player.set_screen(Screen::Fixed(Size::ORIGINAL));
+        player.set_resolution(Size::ORIGINAL);
         player.save().unwrap();
         assert_eq!(
             folder.read("own/Settings/sod.ini"),
@@ -328,21 +362,52 @@ mod tests {
     }
 
     #[test]
-    fn screens_are_written_and_read_back() {
-        let folder = Folder::new("screens");
+    fn numbers_take_the_place_of_not_chosen() {
+        let folder = Folder::new("settle");
         let hd = hd_folder(&folder);
+        // As HD ships them, and as its launcher leaves them on this monitor.
+        folder.write(
+            "own/Settings/sod.ini",
+            "<Graphics.v2.Mode> = -1\r\n<Graphics.Resolution> = 1x1\r\n<Graphics.Threads> = 0\r\n<Graphics.OpenGL.Scaling> = -1\r\n",
+        );
         let mut player = open(&folder, &hd);
-        for screen in [
-            Screen::Original,
-            Screen::Fixed(Size::new(1366, 768).unwrap()),
-            Screen::Automatic,
-            Screen::Original,
-        ] {
-            player.set_screen(screen);
-            player.save().unwrap();
-            assert_eq!(player.screen(), screen);
-            assert_eq!(open(&folder, &hd).screen(), screen);
-        }
+        let monitor = Monitor::new(1920, 1080);
+        player.settle(None, 16);
+        assert_eq!(player.resolution(), None);
+        player.settle(monitor, 16);
+        player.save().unwrap();
+        let settled = "<Graphics.v2.Mode> = 5\r\n<Graphics.Resolution> = 1180x664\r\n<Graphics.Threads> = 16\r\n<Graphics.OpenGL.Scaling> = 3\r\n";
+        assert_eq!(folder.read("own/Settings/sod.ini"), settled);
+        // Chosen numbers stay.
+        player.settle(Monitor::new(800, 600), 2);
+        assert!(player.changes.is_empty());
+    }
+
+    #[test]
+    fn an_edited_text_replaces_the_file() {
+        let folder = Folder::new("text");
+        folder.write(
+            "hd/_HD3_Data/Settings/#default#sod.ini",
+            "<Language> = \"#en.ini\"\r\n<HD+> = 1",
+        );
+        let hd = hd_folder(&folder);
+        folder.write(
+            "own/Settings/sod.ini",
+            "<Language> = \"#ru.ini\"\r\n<HD+> = 0",
+        );
+        let mut player = open(&folder, &hd);
+        assert_eq!(player.text(), b"<Language> = \"#ru.ini\"\r\n<HD+> = 0");
+        assert_eq!(
+            player.shipped_text(),
+            b"<Language> = \"#ru.ini\"\r\n<HD+> = 1"
+        );
+        player.set_text(b"<HD+> = 1 {on}\r\n<Mine>");
+        player.save().unwrap();
+        assert!(player.is_on(&HD_PLUS));
+        assert_eq!(
+            folder.read("own/Settings/sod.ini"),
+            "<HD+> = 1 {on}\r\n<Mine>"
+        );
     }
 
     #[test]

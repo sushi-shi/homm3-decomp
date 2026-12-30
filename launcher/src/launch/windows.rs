@@ -75,6 +75,14 @@ pub(super) fn windows_path(path: &Path) -> Result<(String, usize), String> {
     Ok((name, bytes))
 }
 
+/// Whether the read-only mark is off. Windows gives an old program like the
+/// game a copy of its own of a protected file, as under Program Files, so
+/// that the launcher's own rights say nothing.
+pub(super) fn can_write(path: &Path) -> bool {
+    path.metadata()
+        .is_ok_and(|file| !file.permissions().readonly())
+}
+
 /// Windows starts the program itself.
 pub(super) fn runner(_settings: &Settings) -> Result<(), String> {
     Ok(())

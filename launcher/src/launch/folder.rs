@@ -32,11 +32,7 @@ const FOLDERS: [&str; 6] = [
 /// More than HD has, so that a folder linked into itself comes to an end.
 const DEEPEST: usize = 8;
 
-pub fn put_together(
-    folder: &Path,
-    game: &GameBuild,
-    hd: Option<&HdData>,
-) -> Result<PathBuf, String> {
+pub fn put_together(folder: &Path, game: &GameBuild, hd: &HdData) -> Result<PathBuf, String> {
     let problem = |e: io::Error| {
         format!(
             "Cannot prepare {} ({e}). Is the game still running?",
@@ -45,11 +41,7 @@ pub fn put_together(
     };
     let program = folder.join(PROGRAM);
     copy(&game.program, &program).map_err(problem)?;
-    let library = hd.and_then(|hd| hd.library.as_deref());
-    copy_or_remove(library, &folder.join(HD_LIBRARY)).map_err(problem)?;
-    let Some(hd) = hd else {
-        return Ok(program);
-    };
+    copy_or_remove(hd.library.as_deref(), &folder.join(HD_LIBRARY)).map_err(problem)?;
     let data = folder.join(HD_DATA);
     let settings = data.join("Settings");
     fs::create_dir_all(&settings).map_err(problem)?;
@@ -82,7 +74,7 @@ fn copy_or_remove(source: Option<&Path>, target: &Path) -> io::Result<()> {
 
 /// Copy a file unless the copy has its size and its time. The time is set
 /// last, so a copy that was broken off is made again.
-fn copy(source: &Path, target: &Path) -> io::Result<()> {
+pub fn copy(source: &Path, target: &Path) -> io::Result<()> {
     let from = fs::metadata(source)?;
     let time = from.modified()?;
     if let Ok(to) = fs::symlink_metadata(target)

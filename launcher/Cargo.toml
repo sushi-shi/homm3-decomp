@@ -4,15 +4,19 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 publish = false
-description = "Desktop launcher for the HD features of Heroes III Complete"
+description = "The launcher of the HD mod for Heroes III, rebuilt for the game built from source"
 
 [dependencies]
 eframe = { version = "0.33.3", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"] }
 # eframe's wgpu feature leaves native renderer backends up to the application.
 wgpu = { version = "27.0.1", default-features = false, features = ["dx12", "vulkan", "gles"] }
+# The pictures of the player's HD mod.
+image = { version = "0.25.10", default-features = false, features = ["png"] }
 rfd = "0.15.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# The display modes of the monitors, which egui does not tell.
+winit = { version = "0.30.13", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_Registry", "Win32_Globalization"] }

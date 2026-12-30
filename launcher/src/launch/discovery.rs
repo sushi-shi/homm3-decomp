@@ -1,15 +1,16 @@
-use super::{Complete, Directory, GameBuild, HD_DATA, HdData, PROGRAM, Settings};
+use super::{Complete, Directory, GameBuild, HD_DATA, HdData, Settings};
 use crate::storage::Storage;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Folders that look right, best first. Choosing one checks it in full.
+/// Programs built from this branch, and folders that look right, best first.
+/// Choosing one checks it in full.
 #[derive(Debug)]
 pub struct Discovery {
     /// The launcher's own folder, whose copies are not worth finding.
     own: PathBuf,
-    pub games: Vec<PathBuf>,
+    pub programs: Vec<PathBuf>,
     pub complete: Vec<PathBuf>,
     pub hd: Vec<PathBuf>,
 }
@@ -80,7 +81,7 @@ impl Discovery {
     pub(super) fn outside(own: &Path) -> Self {
         Self {
             own: own.to_path_buf(),
-            games: Vec::new(),
+            programs: Vec::new(),
             complete: Vec::new(),
             hd: Vec::new(),
         }
@@ -90,8 +91,8 @@ impl Discovery {
     /// after a cleaned checkout, is looked for again.
     pub fn choose(&self, settings: &mut Settings) {
         let gone = |path: &PathBuf| matches!(path.try_exists(), Ok(false));
-        if settings.game.as_os_str().is_empty() || gone(&settings.game) {
-            first(&mut settings.game, &self.games);
+        if settings.program.as_os_str().is_empty() || gone(&settings.program) {
+            first(&mut settings.program, &self.programs);
         }
         if settings.complete.as_os_str().is_empty() {
             first(&mut settings.complete, &self.complete);
@@ -99,6 +100,11 @@ impl Discovery {
         if settings.hd.as_os_str().is_empty() {
             first(&mut settings.hd, &self.hd);
         }
+    }
+
+    /// Look into a folder again, where a program may be new.
+    pub fn add(&mut self, folder: &Path) {
+        self.candidate(folder);
     }
 
     pub(super) fn candidate(&mut self, root: &Path) {
@@ -112,16 +118,17 @@ impl Discovery {
         if path.starts_with(&self.own) {
             return;
         }
-        // The original game's program has the same name as ours, and HD's
-        // folder and the installed game are often one and the same.
-        let game = folder.file(PROGRAM).is_file();
+        // HD's folder and the installed game are often one and the same.
         let hd = folder.file(HD_DATA).is_dir();
         let complete = folder
             .child("Data")
             .is_some_and(|data| data.file("H3bitmap.lod").is_file());
         let read = || Directory::read(&path).map_err(|e| e.to_string());
-        if game && !self.games.contains(&path) && read().and_then(GameBuild::read).is_ok() {
-            self.games.push(path.clone());
+        let programs = folder.names.iter();
+        for (_, program) in programs.filter(|(name, _)| name.ends_with(".exe")) {
+            if !self.programs.contains(program) && GameBuild::read(program).is_ok() {
+                self.programs.push(program.clone());
+            }
         }
         if complete && !self.complete.contains(&path) {
             self.complete.push(path.clone());

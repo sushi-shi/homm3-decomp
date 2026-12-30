@@ -61,7 +61,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 | [include](include) | Headers |
 | [vendor](vendor) | Victor, zlib and SDK headers |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
-| [launcher](launcher) | The [HD launcher](launcher/README.md), in Rust |
+| [launcher](launcher) | The [HD mod's launcher](launcher/README.md), rebuilt in Rust |
 
 - [Bugs in the original game](docs/bugs.md) and [the ones this branch can fix](docs/optional-fixes.md)
 - [Dead code](docs/dead-code/README.md)
@@ -122,9 +122,9 @@ and start the game with `WINEDLLOVERRIDES="vcruntime140=n,b"`.
 
 ### HD launcher
 
-The [launcher](launcher/README.md) finds the build, your installed game and
-your HD mod, edits the HD settings and starts the game. Nothing is copied
-into your game folder. Players start with [Playing the
+The [launcher](launcher/README.md) is that of the HD mod, rebuilt in Rust.
+It finds the build, your installed game and your HD mod, edits the HD
+settings and starts the game. Players start with [Playing the
 game](launcher/PLAYING.md).
 
 ```sh
