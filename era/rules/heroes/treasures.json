@@ -123,7 +123,7 @@
     "events": {
       "TurnStarted": {"rule": "relic_week.powers", "priority": 13100},
       "HeroCommand": {"rule": "relic_gifts.recruitment", "priority": 480},
-      "TownCommand": {"rule": "relic_gifts.medal", "priority": 310},
+      "Clicked": {"rule": "relic_gifts.medal", "priority": -10000, "when": {"screen": "town", "item": "building", "right": false}},
       "Configuring": {"rule": "relic_gifts.describe", "priority": -10000}
     },
     "attributes": ["growth", "limit", "reward", "duration"],

@@ -90,16 +90,15 @@ const char* reserve(Screen screen, int width, int height, const ScreenButton& it
     }
     if (item.beside && screen != TownScreen)
         return "only a town button can depend on the town menu";
-    if (screen != TownMenuScreen && !subscribed(onClicked, owner.module) &&
-        !(screen == HeroScreen && subscribed(onHeroCommand, owner.module)))
+    if (!subscribed(onClicked, owner.module) &&
+        !(screen == HeroScreen && subscribed(onHeroCommand, owner.module)) &&
+        !(screen == TownMenuScreen && subscribed(onTownCommand, owner.module)))
         return "control needs a command handler";
     widget* label = widgets && item.covers ? find(*widgets, item.covers) : NULL;
     if (screen == TownMenuScreen) {
         // The template uses 30 px for margins and 128 px for the caption.
         if (!*item.caption || item.key || item.x || item.y || item.width + 158 > width || item.height > height)
             return "invalid town menu row";
-        if (!subscribed(onTownCommand, owner.module))
-            return "town menu row needs a command handler";
     } else if (screen != OptionsScreen) {
         if (!item.width || !item.height || item.x + item.width > width || item.y + item.height > height)
             return "control outside the window";

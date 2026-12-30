@@ -50,7 +50,6 @@ bool classMedia();
 bool wornOnce(const hero* who,int artifact);
 int volleyRange(const hero* who);
 int unite(const hero* who, int alignments);
-bool timeMarket(town& city);
 void noteStride(hero* who);
 void spoils(hero* const* sides,const int units[2][7],const int counts[2][7],int winner,bool human);
 int careerValue(int id, int field);

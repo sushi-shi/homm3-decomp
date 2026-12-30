@@ -232,26 +232,52 @@ local function recipe(_: E.Configuring, _r: E.ConfiguringResult)
     W.game.rules:addSet(item.barbarianLordsAxeOfFerocity, axeParts)
 end
 
-local function lockGate(e: E.TownCommand, r: E.TownCommandResult)
-    if e.origin ~= "arrival" or e.arrival.locked > 0 then return end
-    local body = e.arrival.inventory.body
-    for slot = #body - 1, 0, -1 do
-        if body[slot] ~= item.gateKey then continue end
-        r.action = "secure"
-        local gate = r.gate
-        gate.slot = slot
-        gate.building = 7
-        if e.arrival.recovery > 0 then
-            gate.text = T.foundation.gate.recovering({days = e.arrival.recovery})
-        else
-            gate.days = 5
-            gate.recovery = 5
-            gate.text = T.foundation.gate.lock({days = gate.days})
-        end
+-- A Gate Key locks an own town for some days. The hero gets it back when the
+-- town has stood open for as long again.
+--
+--     lock --- 5 days ---> open --- 5 days ---> the key returns
+local gate = T.foundation.gate
+local gateDays = 5
+local locked, resting = State.town("gate_key.locked"), State.town("gate_key.resting")
+local keeper = State.town("gate_key.keeper")
+
+local function lockGate(e: E.Visiting, _: E.VisitingResult)
+    local hero = e.hero
+    local town = if e.object then e.object.town else nil
+    local owner = if hero then hero.owner else nil
+    if not hero or not town or not owner or not owner.present or town.owner ~= owner or locked:get(town) > 0 then return end
+    local key: W.Piece? = nil
+    for _, piece in ipairs(hero.worn) do
+        if piece.artifact == item.gateKey then key = piece end
+    end
+    if not key then return end
+    local pictures = {C.picture.castleBuilding + town.faction, C.building.fort, C.picture.artifact, item.gateKey}
+    if resting:get(town) > 0 then
+        W.ui:message(gate.recovering({days = resting:get(town)}), pictures)
         return
+    end
+    if not W.ui:ask(gate.lock({days = gateDays}), pictures) or not key:remove() then return end
+    town.closed = true
+    locked:set(town, gateDays)
+    resting:set(town, gateDays)
+    keeper:set(town, hero.id)
+end
+
+-- A full backpack delays the return for this town alone.
+local function returnKeys(_: E.DayStarted, _r: E.DayStartedResult)
+    for _, town in ipairs(W.game.towns) do
+        local days, rest = locked:get(town), resting:get(town)
+        if days > 0 then
+            locked:set(town, days - 1)
+            if days == 1 then town.closed = false end
+        elseif rest > 0 then
+            local hero = if rest == 1 then W.game:hero(keeper:get(town)) else nil
+            if rest > 1 or (hero and hero:stow(item.gateKey)) then resting:set(town, rest - 1) end
+        end
     end
 end
 
 return table.freeze({
-    gifts = gifts, prayer = prayer, blessed = blessed, properties = properties, recipe = recipe, lockGate = lockGate,
+    gifts = gifts, prayer = prayer, blessed = blessed, properties = properties, recipe = recipe,
+    lockGate = lockGate, returnKeys = returnKeys,
 })

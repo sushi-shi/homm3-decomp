@@ -129,45 +129,6 @@ local function diplomacyPrice(): number
     return if A.enabled(A.ClassicDiplomacy) then 250 else 200
 end
 
-local function timeMarket(e: E.TimeMarket, r: E.TimeMarketResult)
-    local text, fee = T.advanced_classes.adventure, 1000
-    r.accept = "Continue"
-    r.cancel = "Stop"
-    if e.phase == "welcome" then
-        r.text = text.marketWelcome({gold = fee})
-    elseif e.phase == "choose" then
-        r.text = text.marketChoose()
-    elseif e.phase == "forgotten" then
-        r.text = text.marketForgotten({skill = A.lessonName(e.skill)})
-        r.accept = "Done"
-    else
-        local rank, skill = A.rankName[e.rank], A.lessonName(e.skill)
-        local offer = {rank = rank, skill = skill, gold = fee}
-        if e.gold < fee then
-            r.text = text.marketPoor(offer)
-            return
-        end
-        r.go = true
-        if e.count >= 2 then
-            r.cost = fee
-            r.lower = G.roll(1, 3) == 1
-        end
-        if r.lower and e.rank == 1 then
-            r.text = text.marketLastRank({rank = rank, skill = skill})
-            r.accept = "Done"
-        else
-            if e.count < 2 then
-                r.text = text.marketOffer(offer)
-            elseif r.lower then
-                r.text = text.marketLowered(offer)
-            else
-                r.text = text.marketUnchanged(offer)
-            end
-            r.accept = text.marketPay({gold = fee})
-        end
-    end
-end
-
 local function growthRank(h: E.Adventurer): number
     if A.count(A.sets.Traveler, h.worn) ~= 3 then return 0 end
     return math.min(5, h.victories[2] // 20)
@@ -268,7 +229,7 @@ local function supplies(e: E.BattleReward, r: E.FieldAward)
 end
 
 return table.freeze({
-    visited = visited, approach = approach, take = take, timeMarket = timeMarket,
+    visited = visited, approach = approach, take = take,
     spoils = spoils, supplies = supplies,
     growthRank = growthRank, appeal = appeal, diplomacyPrice = diplomacyPrice,
 })

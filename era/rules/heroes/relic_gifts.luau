@@ -105,30 +105,37 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     append(a.bootsOfPolarity, text.boots({ movement = movement() }))
 end
 
-local function medal(e: E.TownCommand, r: E.TownCommandResult)
-    if e.origin ~= "activate" or e.step ~= "start" or e.building < 10 or e.building > 13 then return end
-    local home = Inventory.slot(e.works.garrison, a.statesmansMedal)
-    local payer = if home >= 0 then home else Inventory.slot(e.works.visitor, a.statesmansMedal)
-    if payer < 0 then return end
-    local faction = e.city.faction
-    local special = if faction == 1 or faction == 4 then 17 elseif faction == 5 then 22 else 21
-    local plan = r.construction
-    for _, id in ipairs({30, 37, special, 15}) do
-        if e.works.available[id] then
-            plan.buildings[plan.count] = id
-            plan.count += 1
+-- A click on the hall. The hero inside pays before the one at the gate. Who
+-- declines comes to the plans of the town as usual.
+local function medal(e: E.Clicked, r: E.ClickedResult)
+    local town, player = e.town, e.player
+    if not town or not player or not player.present or town.owner ~= player or e.slot < C.building.villageHall
+        or e.slot > C.building.capitol then return end
+    local function carrier(hero: W.Hero?): W.Piece?
+        if not hero or hero.owner ~= player then return nil end
+        for _, piece in ipairs(hero.worn) do
+            if piece.artifact == a.statesmansMedal then return piece end
         end
+        return nil
     end
-    if plan.count == 0 then return end
-    r.action = "construct"
-    plan.payer = if home >= 0 then "garrison" else "visitor"
-    plan.slot = payer
-    plan.prompt.kind = "question"
-    plan.prompt.count = 1
-    plan.prompt.pictures[0].kind = 8
-    plan.prompt.pictures[0].number = a.statesmansMedal
-    plan.prompt.text = if home >= 0 then text.tradeGarrisonMedal({ count = plan.count })
-        else text.tradeVisitorMedal({ count = plan.count })
+    local inside = carrier(town.garrison)
+    local payment = inside or carrier(town.visitor)
+    if not payment then return end
+    local faction, b = town.faction, C.building
+    local special = if faction == C.faction.rampart or faction == C.faction.necropolis then b.special
+        elseif faction == C.faction.dungeon then b.extra2 else b.extra1
+    local plan: {number} = {}
+    for _, id in ipairs({b.dwelling1, b.upgradedDwelling1, special, b.resourceSilo}) do
+        if not town:has(id) and town:possible(id) then table.insert(plan, id) end
+    end
+    if #plan == 0 then return end
+    local count = {count = #plan}
+    local question = if inside then text.tradeGarrisonMedal(count) else text.tradeVisitorMedal(count)
+    if not W.ui:ask(question, {C.picture.artifact, a.statesmansMedal}) then return end
+    r.handled = true
+    if not payment:remove() then return end
+    for _, id in ipairs(plan) do town:build(id, true) end
+    W.ui:refresh()
 end
 
 return table.freeze({

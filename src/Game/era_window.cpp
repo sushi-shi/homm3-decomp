@@ -1058,8 +1058,7 @@ const Template s_templates[] = {
     { "opt795_3.txt", 77 },
     { "wm_upg_d.txt", 50 },
     { "goblindl.txt", 122 },
-    { "sptr.txt", 88 },
-    { "ss_popup.txt", 233 }
+    { "sptr.txt", 88 }
 };
 typedef char CheckTemplates[sizeof(s_templates) / sizeof(*s_templates) == WindowKindNamesCount ? 1 : -1];
 

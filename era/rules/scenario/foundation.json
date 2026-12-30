@@ -128,14 +128,16 @@
       "Visiting": [
         {"rule": "visit_fates.sphinx", "priority": -1000},
         {"rule": "abyss.visit", "priority": -1000},
-        {"rule": "abyss.worship", "priority": -1000}
+        {"rule": "abyss.worship", "priority": -1000},
+        {"rule": "relic_rituals.lockGate", "priority": -10000, "when": {"human": true}}
       ],
       "Looking": {"rule": "abyss.look", "priority": 1000},
       "Weighing": {"rule": "abyss.weigh", "priority": 1000},
       "WeekStarted": {"rule": "abyss.week", "priority": 1000},
-      "TownCommand": "relic_rituals.lockGate",
       "TurnStarted": {"rule": "relic_rituals.gifts", "priority": 13500},
-      "DayStarted": {"rule": "relic_rituals.prayer", "priority": 4900},
+      "DayStarted": [
+        {"rule": "relic_rituals.prayer", "priority": 4900}, {"rule": "relic_rituals.returnKeys", "priority": 4800}
+      ],
       "Configuring": [
         {"rule": "combat_defaults.auras", "priority": 1000},
         {"rule": "hero_skill_pages.policy", "priority": 0},

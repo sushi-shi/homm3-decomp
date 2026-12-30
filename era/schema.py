@@ -154,11 +154,6 @@ box = record("Box", kind=boxKind, text=Text(1600), pictures=Array(boxItem, 8), s
              title=Text(128), caption=Text(128), line=Text(64), images=Array(Text(16), 4),
              hints=Array(Text(80), 4),
              rows=Array(Text(128), 12), marks=Array(bool, 12), count=Range(0, 12), cancel=bool, wide=bool, zeros=bool)
-# A prompt owns exactly count pictures, starting at index zero. Amounts
-# use an inclusive range, an optional title and no pictures.
-promptKind = Choice("none notice question amount")
-prompt = record("Prompt", kind=promptKind, text=Text(1600), title=Text(128), caption=Text(24),
-                count=Range(0, 8), pictures=Array(boxItem, 8), minimum=stock, maximum=stock, wide=bool)
 # "reply" is 1 for yes and 0 for no, the number of the picture or row from 1,
 # and for a line of text 5, the number of its button, or -1 after Cancel.
 record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
@@ -172,7 +167,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
                     "level nightTwo nightThree "
-                    "workshop goblinFind spellTraining timeMarket")
+                    "workshop goblinFind spellTraining")
 windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
 windowClose = Choice("stay accept cancel")
@@ -1287,11 +1282,6 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target s
       dict(cost=stat, effect=Array(integer,70), rank=Array(mastery,70),
            text=Array(Text(700),70), places=Array(Range(0,15),70), pages=Array(Text(700),6),
            labels=Array(Text(40),5)), query=True)
-# count: the blows so far and one, for the look before the first.
-event("TimeMarket",dict(phase=Choice("welcome choose blow forgotten"), skill=Range(0,27), rank=advanced, gold=stock,
-                        count=stock, helmet=bool),
-      dict(text=Text(1000), accept=Text(32), cancel=Text(32), cost=amount, lower=bool, go=bool,
-           sounds=Array(Text(40),2)))
 # saved: the movement points before the last step or the last click on the map.
 
 
@@ -1317,28 +1307,16 @@ event("AdventureLook",dict(object=integer,subtype=integer,x=integer,y=integer,z=
 # panel receives its input and close, including Escape. It can submit one
 # purchase on a click. A successful purchase returns a fresh snapshot for
 # repainting before the next click. Window.values persist within the panel.
-# Menu and building commands describe city.visiting, -1 for no visitor.
-townSource=Choice("menu building activate arrival")
+# Both origins describe city.visiting, -1 for no visitor.
+townSource=Choice("menu building")
 townStep=Choice("start input purchased closed")
-townResponse=Choice("none panel timeMarket construct secure")
-# A left click can pay for a legal set of buildings with one visible
-# artifact. Only heroes owned by the active player supply items here.
-townWorks=record("TownWorks", available=Array(bool,44), garrison=Array(Range(-1,170),19),
-                 visitor=Array(Range(-1,170),19))
-townPayer=Choice("none garrison visitor")
-townConstruction=record("TownConstruction", payer=townPayer, slot=Range(0,18), count=Range(0,4),
-                        buildings=Array(Range(0,43),4), prompt=prompt)
-# An arrival can pledge one equipped item. Locked days run first, then
-# the recovery period. Zero days is a notice and never takes the item.
-townArrival=record("TownArrival", inventory=inventory, locked=stock, recovery=stock)
-gateOffer=record("GateOffer", slot=Range(0,18), building=Range(0,43), text=Text(420),
-                 days=Range(0,365), recovery=Range(0,365))
-event("TownCommand",dict(city=townContext,origin=townSource,building=integer,works=townWorks,
-     built=Array(bool,44),arrival=townArrival,
+townResponse=Choice("none panel")
+event("TownCommand",dict(city=townContext,origin=townSource,building=integer,
+     built=Array(bool,44),
      key=Text(24),step=townStep,
      leader=adventurer,plan=workshopPlan,wallet=wallet,skillSheet=Text(16),input="Window"),
      dict(action=townResponse,view="WindowResult",payment=resourceDelta,
-          upgrade=rankChange,construction=townConstruction,gate=gateOffer),actions=True)
+          upgrade=rankChange),actions=True)
 
 
 
@@ -1362,10 +1340,10 @@ def choice_prefixes():
     return dict((id(choice), prefix) for prefix, choice in (
                            ("Edit", editCommand), ("SpellNumber", spellNumber), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("HeroAction", records["HeroCommandResult"]["action"]),
-                           ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
+                           ("Box", boxKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
                            ("TownSource", townSource), ("TownStep", townStep),
-                           ("TownResponse", townResponse), ("TownPayer", townPayer),
+                           ("TownResponse", townResponse),
                            ("ItemGain", itemGain),
                            ("TownNumber", townNumber),
                            ("ArmyRole", armyRole),

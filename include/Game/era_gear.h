@@ -23,8 +23,5 @@ private:
     bool m_previous;
 };
 void enableGear(int id);
-void offerGateKey(hero* who, town* city);
-void gateDay();
-bool gateLocked(const NewmapCell& cell);
 }
 #endif

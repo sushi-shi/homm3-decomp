@@ -4357,7 +4357,6 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             CheckEndGame(END_GAME_FORCE_NONE);
             return;
         }
-        Era::offerGateKey(currentHero, thisTown);
         if (human_player)
             thisTown->View(0);
         else

@@ -722,9 +722,6 @@ void newDay()
     if (!rules.before(5100))
         return;
     planBands();
-    if (!rules.before(4800))
-        return;
-    gateDay();
     rules.finish();
 }
 }

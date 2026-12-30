@@ -482,13 +482,16 @@ query("Town", "has", [("building", INT)], BOOL,
 query("Town", "title", [("building", INT)], TEXT, "What this town calls a building.")
 query("Town", "explain", [("building", INT)], TEXT, "What a right click on a building says.")
 query("Town", "allowed", [("building", INT)], BOOL, "Whether the map lets the town have a building.")
+query("Town", "possible", [("building", INT)], BOOL,
+      "Whether the town can build it some day: the map allows it and all that it requires.")
 command("Town", "become", [("faction", INT)],
         "Turn it into a town of another faction. It keeps what the new builders know, its bans and its troops, and "
         "draws the spells of its guild anew. A town screen that is open shows the change the next time.")
 command("Town", "forbid", [("building", INT)],
         "Take a building from the town's plans. Refused if it stands or was forbidden before.")
-command("Town", "build", [("building", INT)],
-        "Put up a building at once, for free and without what it requires. Refused if it stands or the faction "
+command("Town", "build", [("building", INT), ("shown", BOOL)],
+        "Put up a building at once, for free and without what it requires. With `shown` a person in the town screen sees "
+        "it rise. Refused if it stands or the faction "
         "has none, and for a second capitol or a shipyard without water.")
 command("Town", "permit", [("building", INT)],
         "Let the town have a building that the map forbids. Refused if its faction has none.")

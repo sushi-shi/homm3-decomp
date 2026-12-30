@@ -19,13 +19,6 @@ local function append(id: number, note: string)
     end
 end
 
-local function slot(items: {number}, id: number): number
-    for i = 0, #items - 1 do
-        if items[i] == id then return i end
-    end
-    return -1
-end
-
 -- Right-click asks for confirmation. The second call updates the preference
 -- after the game has checked the owner, physical slot and current switch.
 local function toggle(e: E.HeroCommand, r: E.HeroCommandResult, mask: number): boolean
@@ -53,4 +46,4 @@ local function monday(e: E.TurnStarted): {W.Hero}
     return if player and W.game.day > 1 and W.game.weekday == 1 then player.allHeroes else {}
 end
 
-return table.freeze({ spell = spell, append = append, slot = slot, toggle = toggle, paused = paused, monday = monday })
+return table.freeze({ spell = spell, append = append, toggle = toggle, paused = paused, monday = monday })

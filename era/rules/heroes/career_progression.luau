@@ -230,11 +230,9 @@ local function following(hero: W.Hero): {path: number, level: number}
     return follow(hero)
 end
 
--- The regalia count for a class, so it follows what the hero wears. Nobody is
--- asked: a person who chooses the classes keeps the last choice.
-local function dressed(e: E.Equipped, _: E.EquippedResult)
-    local hero = e.hero
-    if hero.guest or Careers.path:get(hero) <= 0 then return end
+-- The class follows the skills and the regalia. Nobody is asked: a person who
+-- chooses the classes keeps the last choice.
+local function review(hero: W.Hero)
     local my = follow(hero)
     local chosen = my.chosen
     local person = hero.owner ~= nil and hero.owner.human
@@ -247,13 +245,17 @@ local function dressed(e: E.Equipped, _: E.EquippedResult)
     Careers.one("shownLevel"):set(hero, now.level)
 end
 
+local function dressed(e: E.Equipped, _: E.EquippedResult)
+    if not e.hero.guest and Careers.path:get(e.hero) > 0 then review(e.hero) end
+end
+
 -- The title and the points of a hero in a few lines.
 local function summary(hero: W.Hero, my: Following): string
     return outline(hero.name, my.chosen, my.level, my)
 end
 
 return table.freeze({
-    following = following, follow = follow, dressed = dressed, summary = summary,
+    following = following, follow = follow, review = review, dressed = dressed, summary = summary,
     careers = table.freeze(careers), pathName = pathName, explorer = explorer, title = title,
     careerBenefits = careerBenefits, standing = standing, career = Career.paths(career),
 })

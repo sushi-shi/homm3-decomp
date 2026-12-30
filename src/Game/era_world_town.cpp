@@ -146,6 +146,13 @@ int townAllowed(town& self, Call& c)
     return number(c, self.is_legal_building(type_building_id(c.args[0])));
 }
 
+int townPossible(town& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= MAX_BUILDING_TYPE)
+        return fault(c, "unknown building");
+    return number(c, unsigned(self.playerOwner) < kNumPlayers && self.can_ever_build(type_building_id(c.args[0])));
+}
+
 // How high a faction builds its guild: Castle four floors, Stronghold and
 // Fortress three, the others five.
 static int guildFloors(int faction)
@@ -253,7 +260,9 @@ int townBuild(town& self, Call& c)
         (building == DOCK_ID && !self.CanBuildDock()) ||
         (building == HALL_CAPITOL_ID && owned && gpGame->player[self.playerOwner].HasCapitol()))
         return refuse(c, "the town cannot have this building or has it");
-    if (owned)
+    if (c.args[1] && watching() && gpTownManager && gpTownManager->currTown == &self && gpTownManager->townWindow)
+        gpTownManager->BuildObj(building);
+    else if (owned)
         self.BuildBuilding(building, false, true);
     else
         self.raise(building);

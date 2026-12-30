@@ -4160,8 +4160,6 @@ i32 townManager::Main(message& msg)
                 townBank->Update(true, true);
                 break;
             }
-            if (!rightClick && Era::activateBuilding(*currTown, code))
-                break;
             switch (code) {
             case TTownScreenWindow::TOWN_BOTTOM_ID:
                 if (!Era::overIncome(msg.mouseX, msg.mouseY))

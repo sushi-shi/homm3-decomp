@@ -4067,7 +4067,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
     calc_cell_extra(thisCell, bSetExtraInfo);
     if (thisCell.type == GARRISON && Era::plugins())
         Era::normalizeGate(thisCell);
-    if (Era::gateLocked(thisCell) || Era::gateClosed(thisCell))
+    if (Era::gateClosed(thisCell))
         thisCell.IsBlocked = 1;
 
     if (HeroIsObscuring)

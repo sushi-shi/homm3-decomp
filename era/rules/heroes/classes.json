@@ -492,7 +492,9 @@
          "when": {"screen": "adventure", "item": "kingdom", "right": true}},
         {"rule": "class_controls.weekNote", "priority": -100, "when": {"screen": "adventure", "item": "endTurn", "right": true}},
         {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "hero"}},
-        {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "meeting", "item": "mana"}}
+        {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "meeting", "item": "mana"}},
+        {"rule": "time_market.menu", "when": {"screen": "townMenu", "item": "button", "button": "ac.time"}},
+        {"rule": "time_market.inspect", "priority": -150, "when": {"screen": "town", "item": "building", "slot": 14, "right": true}}
       ],
       "TownCaptured": {"rule": "nobility.plunder", "priority": -2000},
       "Stepping": [
@@ -501,7 +503,6 @@
       ],
       "ScreenOpened": {"rule": "class_controls.townServices", "when": {"screen": "townMenu"}},
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
-      "TimeMarket": "class_adventure.timeMarket",
       "BattleSetup": [{"rule": "officer_growth.begin", "priority": 10000}, {"rule": "class_machines.deploy", "priority": -5000}],
       "BattleStarted": [{"rule": "class_machines.muster", "priority": -5000}, {"rule": "officer_aura.start", "priority": -9000}],
       "BattleReward": {"rule": "class_rewards.reward", "priority": 550},

@@ -336,7 +336,7 @@ static void describeTown(const town& city,TownContext& out)
     out.garrison=city.garrisonHero;
 }
 
-bool snapshotTownCommand(TownCommand& e, const town& city, int player, const hero* leader)
+static bool snapshotTownCommand(TownCommand& e, const town& city, int player, const hero* leader)
 {
     if (!snapshotWallet(e.wallet,player))
         return false;
@@ -356,7 +356,7 @@ bool snapshotTownCommand(TownCommand& e, const town& city, int player, const her
 
 static bool rowsOf(const town& city,TownContext& context,TownOptions& rows)
 {
-    if (!handles(onScreenOpened) || !handles(onTownCommand) || !localOwner(city))
+    if (!handles(onScreenOpened) || !localOwner(city))
         return false;
     describeTown(city,context);
     rows=townOptions(city);
@@ -380,103 +380,11 @@ int chooseTownRow(const TownOptions& rows)
     return showWindow(WindowKindTown,state, driver) ? driver.chosen : -1;
 }
 
-// A building order can spend only a worn artifact belonging to the
-// current town owner. The two heroes retain their physical slot numbers.
-static void townEquipment(int id, int* body)
-{
-    const hero* h=unsigned(id)<kNumHeroes ? gpGame->GetHero(THeroID(id)) : NULL;
-    for (int i=0; i<kNumArtifactSlots; ++i) {
-        body[i]=-1;
-        if (!h || h->id!=id || h->playerOwner!=giCurPlayer ||
-            (i>=eArtifactSlotWarMachine1 && i<=eArtifactSlotSpellbook))
-            continue;
-        const int item=h->get_artifact(TArtifactSlot(i)).type;
-        if (item>=7 && item<kNumArtifactTypes)
-            body[i]=item;
-    }
-}
-
-static void townWorks(const town& city, TownWorks& out)
-{
-    // An included dwelling counts as built. A prerequisite can be
-    // legal without being present on the panorama yet.
-    for (int i=0; i<MAX_BUILDING_TYPE; ++i)
-        out.available[i]=!city.HasBuilding(i,true) && city.can_ever_build(type_building_id(i));
-    townEquipment(city.garrisonHero,out.garrison);
-    townEquipment(city.occupyingHero,out.visitor);
-}
-
-bool constructionRequested(const TownCommandResult& r)
-{
-    const TownConstruction empty={0};
-    return memcmp(&r.construction,&empty,sizeof(empty))!=0;
-}
-
-static bool validConstruction(const TownCommand& e, const TownCommandResult& r)
-{
-    const TownConstruction& plan=r.construction;
-    if (!plan.count || !plan.payer || r.view.count || r.view.box.kind ||
-        r.upgrade.rank || r.upgrade.index || r.upgrade.expected)
-        return false;
-    for (int i=0; i<=NUM_RESOURCES; ++i)
-        if (r.payment.change[i])
-            return false;
-    const int item=plan.payer==TownPayerVisitor ? e.works.visitor[plan.slot] : e.works.garrison[plan.slot];
-    const Prompt& p=plan.prompt;
-    if (item<7 || p.kind!=PromptQuestion || p.count!=1 || !validPrompt(p) ||
-        p.pictures[0].kind!=RES_ARTIFACT || p.pictures[0].number!=item)
-        return false;
-    for (int b=0; b<4; ++b) {
-        const int id=plan.buildings[b];
-        if (b>=plan.count) {
-            if (id)
-                return false;
-            continue;
-        }
-        if (!e.works.available[id])
-            return false;
-        for (int j=0; j<b; ++j)
-            if (id==plan.buildings[j])
-                return false;
-    }
-    return true;
-}
-
-static bool buildOrder(town& city, const TownCommand& e, const TownConstruction& plan, const Listener& listener)
-{
-    const TownView opened(city);
-    const int id=plan.payer==TownPayerVisitor ? e.city.visiting : e.city.garrison;
-    const MemoryActor payer=MemoryActor::forHero(id,giCurPlayer);
-    if (!opened.current() || !payer.current())
-        return false;
-    const bool accepted=showPrompt(plan.prompt)==1;
-    // Do not hand a stale click to the normal building window.
-    if (!opened.current() || !payer.current() || !activeListener(listener))
-        return true;
-    if (!accepted)
-        return false;
-    TownWorks now={{0}};
-    townWorks(city,now);
-    if (memcmp(&now,&e.works,sizeof(now)))
-        return true;
-    hero* who=gpGame->GetHero(THeroID(id));
-    const TArtifactSlot slot=TArtifactSlot(plan.slot);
-    // The full order and its exact payer were checked above. Pay before
-    // opening any building dialogs, so the medal cannot fund a second order.
-    who->remove_artifact(slot);
-    for (int i=0; i<plan.count; ++i) {
-        if (!opened.current() || !payer.current() || !activeListener(listener))
-            return true;
-        gpTownManager->BuildObj(plan.buildings[i]);
-    }
-    return true;
-}
-
 // A listener owns its panel until it closes. Ask again for the state of
 // the town and visitor on every step, in particular after modal dialogs.
 class TownPanel : public WindowDriver {
     enum { Start = TownStepStart, Input = TownStepInput, Purchased = TownStepPurchased, Closed = TownStepClosed };
-    enum { Pass, Panel, Market };
+    enum { Pass, Panel };
     town& m_city;
     TownCommand& m_event;
     std::auto_ptr<TownCommandResult> m_result;
@@ -488,15 +396,13 @@ class TownPanel : public WindowDriver {
         if (!localOwner(m_city) || m_city.id!=e.city.town || m_city.occupyingHero!=e.city.visiting)
             return false;
         const hero* visitor=NULL;
-        if (e.origin!=TownSourceActivate && unsigned(e.city.visiting)<kNumHeroes) {
+        if (unsigned(e.city.visiting)<kNumHeroes) {
             visitor=gpGame->GetHero(THeroID(e.city.visiting));
             if (!visitor || visitor->id!=e.city.visiting)
                 return false;
         }
         if (!snapshotTownCommand(e,m_city,giCurPlayer,visitor))
             return false;
-        if (e.origin==TownSourceActivate)
-            townWorks(m_city,e.works);
         e.step=step;
         TownCommandResult& r=*m_result;
         memset(&r,0,sizeof(r));
@@ -504,14 +410,7 @@ class TownPanel : public WindowDriver {
         memcpy(r.view.values,e.input.values,sizeof(r.view.values));
         if (!emitOne(m_listener,e,r))
             return false;
-        if (e.origin==TownSourceActivate && step==Start && r.action==TownResponseConstruct) {
-            if (validConstruction(e,r))
-                return true;
-            rejectRequest(m_listener,"invalid town construction order");
-            return false;
-        }
-        if (constructionRequested(r) || (e.origin==TownSourceActivate && r.action!=Pass) ||
-            (r.action!=Pass && r.action!=Panel && !(step==Start && r.action==Market))) {
+        if (r.action!=Pass && r.action!=Panel) {
             rejectRequest(m_listener,"inconsistent town command");
             return false;
         }
@@ -654,15 +553,6 @@ public:
                 continue;
             if (!tell(Start) || m_result->action==Pass)
                 continue;
-            if (m_result->action==TownResponseConstruct)
-                return buildOrder(m_city,e,m_result->construction,m_listener);
-            if (m_result->action==Market) {
-                const bool handled=timeMarket(m_city);
-                if (handled && e.origin==1 && gpTownManager && gpTownManager->currTown==&m_city &&
-                    gpTownManager->townWindow)
-                    gpTownManager->ResetStrips();
-                return handled;
-            }
             WindowState state;
             state.player=giCurPlayer;
             state.subject=e.city.visiting;
@@ -671,10 +561,8 @@ public:
             WindowResult& view=m_result->view;
             bool again;
             do {
-                const int kind=view.next;
+                const int kind=WindowKindWorkshop;
                 const bool illustrated=haveWindow(kind);
-                if (!illustrated && kind!=WindowKindWorkshop)
-                    return false;
                 memcpy(state.values,view.values,sizeof(state.values));
                 if (view.sound[0])
                     launch_sample(view.sound);
@@ -695,25 +583,6 @@ public:
         return false;
     }
 };
-
-bool activateBuilding(town& city,int building)
-{
-    if (unsigned(building)>=MAX_BUILDING_TYPE || unsigned(city.townType)>=kNumTownTypes ||
-        !handles(onTownCommand) || !localOwner(city))
-        return false;
-    const TownView opened(city);
-    if (!opened.current())
-        return false;
-    TownCommand e={{0}};
-    describeTown(city,e.city);
-    e.origin=TownSourceActivate;
-    e.building=building;
-    if (!TownPanel(city,e).run())
-        return false;
-    if (opened.current() && gpTownManager->townWindow)
-        gpTownManager->RedrawTownScreen();
-    return true;
-}
 
 bool buildingCommand(town& city,int building)
 {
@@ -755,9 +624,17 @@ bool townMenu(town& city,bool keyboard)
         live.generation!=selected.generation || live.caption!=selected.caption ||
         live.sprite!=selected.sprite)
         return true;
-    strcpy(cmd.key,selected.name.c_str());
-    cmd.building=-1;
-    TownPanel(city,cmd).run(&selected);
+    // `Clicked` names the row as its button. Rules open a window of their own.
+    ScreenPlace at(TownMenuScreen,TargetButton);
+    at.button=selected.name.c_str();
+    at.where=&city;
+    at.who=unsigned(city.occupyingHero)<kNumHeroes ? gpGame->GetHero(THeroID(city.occupyingHero)) : NULL;
+    if (!clicked(at,false,gpInputManager ? gpInputManager->GetCurrQuals() : 0,NULL)) {
+        strcpy(cmd.key,selected.name.c_str());
+        cmd.building=-1;
+        TownPanel(city,cmd).run(&selected);
+    } else if (gpTownManager && gpTownManager->currTown==&city)
+        refreshTown();
     return true;
 }
 }

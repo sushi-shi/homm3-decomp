@@ -345,52 +345,6 @@ bool validDialogPicture(int kind, int number)
         (kind >= RES_PRIMARY_SKILL_ATTACK && kind <= RES_PRIMARY_SKILL_KNOWLEDGE);
 }
 
-// Inactive fields stay zero, including pictures after the stated count.
-// Gold and other resource pictures may carry a negative price.
-bool validPrompt(const Prompt& prompt)
-{
-    if (unsigned(prompt.count)>8 || (prompt.caption[0] && (prompt.count!=1 || prompt.wide)))
-        return false;
-    for (int i=0; i<8; ++i) {
-        const BoxItem& icon=prompt.pictures[i];
-        if (i<prompt.count ? !validDialogPicture(icon.kind,icon.number) : (icon.kind || icon.number))
-            return false;
-    }
-    if (prompt.kind==PromptAmount)
-        return prompt.text[0] && !prompt.count && !prompt.wide && prompt.minimum>=0 && prompt.minimum<=prompt.maximum;
-    if (prompt.title[0] || prompt.minimum || prompt.maximum)
-        return false;
-    if (prompt.kind==PromptNone)
-        return !prompt.text[0] && !prompt.count && !prompt.wide;
-    return (prompt.kind==PromptNotice || prompt.kind==PromptQuestion) && prompt.text[0];
-}
-
-// One submitted line is one reply. The listener can request another
-// attempt, subject to the same limit as every other continuation.
-int showPrompt(const Prompt& prompt)
-{
-    if (prompt.kind==PromptAmount) {
-        char line[64];
-        if (!askText(prompt.text,prompt.title,line,sizeof(line)) || !*line ||
-            line[strspn(line,"0123456789")])
-            return -1;
-        const unsigned long amount=strtoul(line,NULL,10);
-        return amount>=unsigned(prompt.minimum) && amount<=unsigned(prompt.maximum) ? int(amount) : -1;
-    }
-    std::vector<type_dialog_resource> pictures;
-    for (int i=0; i<prompt.count; ++i)
-        addPicture(pictures,prompt.pictures[i].kind,prompt.pictures[i].number);
-    if (prompt.caption[0]) {
-        const int type=prompt.kind==PromptQuestion ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT;
-        const char* caption=prompt.caption;
-        const int answer=askPictures(prompt.text,pictures,type,&caption);
-        return prompt.kind==PromptNotice || answer==DIALOG_RETURN_ACCEPT ? 1 : 0;
-    }
-    bool yes=showPictures(prompt.text,pictures,prompt.kind==PromptQuestion,
-                          prompt.wide || prompt.count>3 ? EightPictures : ThreePictures);
-    return prompt.kind==PromptNotice || yes ? 1 : 0;
-}
-
 namespace {
 // The rows of a player's heroes or towns on the adventure map. The player
 // arrays keep their order for turns and for the automatic choice of a hero.
