@@ -679,7 +679,9 @@ void TSystemOptionsWindow::ShowOutsideGame()
 
 void OpenHDSystemOptions(const message& msg)
 {
-    if (gHDOptions.active && kHDMainMenuSystemMenu && msg.id == MESSAGE_KEY_DOWN
-            && msg.codeX == KEYCODE_F5)
+    if (!gHDOptions.active || !kHDMainMenuSystemMenu)
+        return;
+    if ((msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_F5)
+            || msg.id == MESSAGE_MIDDLE_BUTTON_UP)
         TSystemOptionsWindow::ShowOutsideGame();
 }

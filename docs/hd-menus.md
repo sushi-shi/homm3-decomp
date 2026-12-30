@@ -75,6 +75,36 @@ a list of numbers, written when a game starts:
 Places 1 to 6 are written only when a random map starts. A value the
 window cannot show counts as the fresh installation's.
 
+## Lists and text boxes
+
+These hold in every window, not only in the menus.
+
+- The **mouse wheel** moves every scroll bar that is level with the
+  pointer, one step a notch: the scenario and saved-game lists with the
+  pointer over their rows, long messages, the number to buy or split, the
+  options' sliders. Two scroll bars side by side, such as the scenario
+  list's and the description's, both move.
+- Typed characters follow the player's **keyboard layout**, Caps Lock and
+  the right Alt key included, where the game knows only the American
+  layout. Cyrillic letters are typed in code page 1251, others in the
+  code page of HD's language file. An accent key followed by a letter
+  types the plain letter. Number pad digits type digits.
+- In a text box (`UI.Ext.TextEditBox`, always on):
+
+| Key | What it does |
+| --- | --- |
+| Ctrl+C, Ctrl+Insert | Copy the whole text. |
+| Ctrl+V, Shift+Insert | Paste the clipboard's first line at the cursor. What no longer fits is cut from the end of the text. The Save name box leaves out the characters it does not take. |
+| Ctrl+Backspace | Delete the word before the cursor. |
+| Ctrl+Left, Ctrl+Right | Go to the start of the word, or of the next one. |
+| Click | Put the cursor in front of the character clicked. |
+
+- The chat box of a network game's scenario window keeps the arrow and
+  page keys; they move the scenario list only while it is closed.
+- A click on a closed chat line (adventure map, battle, exchange window)
+  does nothing. In the original it gave the line the keyboard without
+  opening it, and the game's keys stopped working until Tab or Esc.
+
 ## Random maps
 
 ### Template
@@ -232,10 +262,23 @@ ends the connection.
   `HD.QuickCombat` (on for a new installation), written at once and copied
   into the game's setting when each battle starts; changing it tells no
   other player in a network game.
-- **F5** in the main menu or the New Game menu opens System Options with
-  the preferences only (no Load, Save, Restart, Main Menu or Quit).
-  (HD also opens it on a middle-button release, which this build does not
-  report yet.)
+- **F5** or a click of the **middle mouse button** in the main menu or the
+  New Game menu opens System Options with the preferences only (no Load,
+  Save, Restart, Main Menu or Quit).
+
+### Menu buttons of other editions
+
+An edition's folder `_HD3_Data\Compability\<edition>` can bring its own menu
+pictures, and its `Pack.ini` then says where the buttons go: the shipped
+Russian and Polish editions do. The Complete edition (`#com_en`) is used
+unless the command line names another, for example `<#sod_ru>`. The
+`Pack.ini` of a pack listed in `Packs` works too, a later one winning.
+
+| Key | What it holds |
+| --- | --- |
+| `ReplaceMainMenuItems` = 1 with `MainMenuItemsRects` | x, y, width and height of 15 buttons on the 800 x 600 menu: the campaign sets (Shadow of Death, Armageddon's Blade, Restoration of Erathia, custom, exit), the New Game menu (single, multi, campaign, tutorial, back), the main menu (new, load, high scores, credits, quit) |
+| `ReplaceNewLoadGame` = 1 with `NewLoadGameRect` | the same four numbers for the "New Game" or "Load Game" sign |
+| `NotPlaySodCredits` = 1 | the edition has no film behind its menus; the credits roll without it |
 
 ### Hot seat
 
@@ -252,12 +295,39 @@ of and below the screen's centre, on HD's own picture.
 ### Town and hero picker
 
 In Advanced Options of a new game, a click on a seat's town or hero
-opens a picker beside it: the towns the seat may take and "random" on the
-left, the chosen town's heroes and "random" on the right. A click on a
-town takes it and shows its heroes; a click on a hero takes it and
-closes; a click elsewhere or Esc closes. Computer seats are the host's;
-in a network game a human seat is its own player's. A hero another seat
-already has gives "random".
+opens a picker beside it: the towns the seat may take on the left, the
+chosen town's heroes on the right, "random" first in both, a yellow frame
+round the choice.
+
+- A press on a town takes it and shows its heroes. A press on a hero takes
+  it, and letting the button go closes the picker. A town closes it only
+  when the seat has no hero to choose. A press elsewhere, or Esc, closes
+  it too.
+- A right click on a town or a hero shows the same box as in the window;
+  on a hero of a random map, the card below.
+- A hero another seat already has is not offered. Computer seats are the
+  host's and have no heroes; in a network game a human seat is its own
+  player's.
+- In a network game the messages of other players wait until the picker
+  closes, as with the window's other popups. (HD handles their town and
+  hero choices while it is open.)
+
+Files: `_HD3_Data\Common\DlgBluBk.bmp` and `DlgBluBo.def` (the panels),
+`48x32bFr.bmp` (the cells); without them the panels use the game's dialog
+box and the empty cells have no frame.
+
+### Starting hero card
+
+When a random map is chosen, a right click on a hero's picture, in the
+window or in the picker, shows a card instead of the small hero box: the
+primary and secondary skills, the biography, the specialty with its
+description, the creatures the hero can start with and their numbers, the
+war machine, the spell book and its spell. The second stack joins the hero
+in 88 games of 100 and the third in 25, as always. A map from a file can
+change its heroes, so there the small box stays.
+
+File: `_HD3_Data\Common\HStInf.bmp`; without it the card stands on the
+game's dialog box.
 
 ### High scores
 

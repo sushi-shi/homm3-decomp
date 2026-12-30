@@ -27,6 +27,8 @@ maps = ["Arrogance.h3m"]
 tests = [
   "start",
   { name = "menus", maps = "all" },
+  "text-box",
+  { name = "hero-picker", variants = ["1024x768-16", "1024x768-32"] },
   "town-keys",
   "spellbook",
   { name = "adventure-frame", variants = ["1024x768-32"] },

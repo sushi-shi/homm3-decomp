@@ -6,6 +6,7 @@
 
 #include "advmgr.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "adventuremapwindow.h"
 #include "remote.h"
 #include "kbwin.h"
@@ -21,6 +22,66 @@
 // Windows build.
 i32 iLastBWOnScreenCheck;
 
+// Keys that type a character on every layout.
+static bool IsCharacterKey(u32 virtualKey)
+{
+    return virtualKey == VK_SPACE
+        || (virtualKey >= '0' && virtualKey <= '9')
+        || (virtualKey >= 'A' && virtualKey <= 'Z')
+        || (virtualKey >= VK_MULTIPLY && virtualKey <= VK_DIVIDE)
+        || (virtualKey >= 0xba && virtualKey <= 0xc0)
+        || (virtualKey >= 0xdb && virtualKey <= 0xde);
+}
+
+// The code page of the keyboard layout in use, for characters that the
+// game's texts have no place for.
+static u32 KeyboardCodePage()
+{
+    const uintptr_t layout = reinterpret_cast<uintptr_t>(GetKeyboardLayout(0));
+    const LCID locale = MAKELCID(static_cast<WORD>(layout & 0xffff), SORT_DEFAULT);
+    char number[8];
+    if (!GetLocaleInfoA(locale, LOCALE_IDEFAULTANSICODEPAGE, number, sizeof(number)))
+        return CP_ACP;
+    return static_cast<u32>(atoi(number));
+}
+
+// The extra value of a key press. In the HD edition typed characters
+// follow the player's keyboard layout, Shift, Caps Lock and the right Alt
+// key included; the game's own table (MakeScanCodeTable) is the American
+// layout. Cyrillic letters are always typed in code page 1251. A key
+// Windows cannot translate is left to the game's table.
+static i32 TypedKey(u32 virtualKey, u32 scanCode)
+{
+    // Translating the key must not change the keyboard's state (Windows 10
+    // on; older versions ignore the flag).
+    const UINT keepKeyboardState = 4;
+
+    if (!gHDOptions.active || !(kHDTextEditExtensions & 1))
+        return 0;
+    if (virtualKey == VK_BACK)
+        return MESSAGE_KEY_TYPED | KEYCODE_ASCII_DEL;
+    if (virtualKey >= VK_NUMPAD0 && virtualKey <= VK_NUMPAD9)
+        return MESSAGE_KEY_TYPED | ('0' + (virtualKey - VK_NUMPAD0));
+
+    BYTE keys[256];
+    if (!GetKeyboardState(keys))
+        return 0;
+    WCHAR typed[4];
+    const i32 count = ToUnicode(virtualKey, scanCode, keys, typed, 4, keepKeyboardState);
+    if (count == 0 && IsCharacterKey(virtualKey) && !(keys[VK_CONTROL] & 0x80))
+        return 0;
+    // Control characters are keys to the game, and an accent alone (a
+    // negative count, or two characters) types nothing.
+    if (count != 1 || typed[0] < 0x20)
+        return MESSAGE_KEY_TYPED;
+    const bool cyrillic = typed[0] >= 0x400 && typed[0] < 0x500;
+    const std::string text =
+        HDTextFromUnicode(typed, 1, cyrillic ? 1251 : KeyboardCodePage());
+    if (text.length() != 1)
+        return MESSAGE_KEY_TYPED;
+    return MESSAGE_KEY_TYPED | static_cast<u8>(text[0]);
+}
+
 i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
 {
     message* e;
@@ -35,10 +96,12 @@ i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
         return 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
+    e->extra = 0;
     switch (winMsg) {
     case WM_KEYDOWN:
         e->id = MESSAGE_KEY_DOWN;
         e->codeX = HIWORD(lParam) & 0xff;
+        e->extra = TypedKey(static_cast<u32>(wParam), e->codeX);
         break;
     case WM_KEYUP:
         e->id = MESSAGE_KEY_UP;
@@ -292,9 +355,15 @@ void inputManager::SetKeyCodeType(i32 newType)
     Flush();
 }
 
-// Windows translates scan codes here.
+// Windows translates scan codes here. The HD edition has asked Windows
+// for the character already (TypedKey); a key press the game itself made
+// has none and uses the table.
 void inputManager::AsciiConvert(message& msg)
 {
+    if (gHDOptions.active && (msg.extra & MESSAGE_KEY_TYPED)) {
+        msg.codeX = static_cast<i32>(msg.extra & 0xff);
+        return;
+    }
     if ((msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
         || msg.codeX == KEYCODE_F11 || msg.codeX == KEYCODE_F12)
         msg.codeX = scanCodeTable[msg.codeX];

@@ -56,11 +56,31 @@ public:
     virtual i32 OnKeyPress(message& msg);
     virtual bool IgnoreKey(message& msg);
     virtual void SetAutoDraw(bool b);
+    // A character the box does not take, typed or pasted.
+    virtual bool RefusesCharacter(char c) const { return false; }
 
 protected:
     bool autoDraw;  // gates SetFocus's redraw
 
     virtual void SaveBackground() const;
+
+private:
+    // The editing keys of the HD edition's text boxes:
+    //
+    //     Ctrl+C, Ctrl+Insert    copy the whole text
+    //     Ctrl+V, Shift+Insert   paste at the cursor
+    //     Ctrl+Backspace         delete the word before the cursor
+    //     Ctrl+Left, Ctrl+Right  go to the start of a word
+    //
+    // False when the key is another one.
+    bool OnEditingKey(message& msg, i32& result);
+    i32 Paste(message& msg);
+    // Put the cursor at a position with the arrow key that arrives there,
+    // so that the box redraws and tells its window as for any key.
+    i32 MoveCursor(message& msg, u32 position);
+    // The position in front of the character at a point, in window pixels;
+    // the end of the text beyond the last one.
+    u32 PositionAt(i32 windowX) const;
 };
 
 #endif

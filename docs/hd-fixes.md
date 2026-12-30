@@ -97,7 +97,9 @@ same build.
 | Empty seat | In Advanced Options of a network or hot-seat game, cycle a player into a seat, let that player leave and click the seat again. See [SetNextPlayer](../src/Game/singleselectionwindow.cpp). | Writes through the missing player. | Skips both writes. |
 | Right arrows | Open Advanced Options. See [the selection window](../src/Game/singleselectionwindow.cpp). | The town, hero and bonus right arrows look pressed until clicked. | They use the same frames as the left arrows. |
 | Starting heroes in prisons | Choose a starting hero in Advanced Options and generate a random map with prisons. See [pick_hero](../src/Editor/rmg.cpp). | The chosen hero can also sit in a prison. The draw counts downwards over the first 145 heroes (or the RoE heroes). | No chosen hero is put in a prison. The draw counts upwards over the whole table, so the same seed gives another prisoner. The map editor's generator uses the new order too. |
+| Generator failures | Generate a random map with a template or settings that make the generator fail. See [MakeMapGuarded](../src/Game/singleselectionwindow.cpp). | An access violation or an exception in the generator ends the game. | Says that an error occurred and goes back to the set-up window. The causes are not known; the unfinished file stays in `random_maps`, and with the HD data folder the [crash report](#crash-report) is written, the seed included. |
 | Free disk space | Save on a disk with 4 GiB or more free, or where the free space cannot be read. See [get_available_disk_space](../src/Game/misc.cpp). | Multiplies in 32 bits, which wraps and can refuse the save; a failed query counts as no space. | Computes in 64 bits and caps the result; a failed query does not block saving. A full disk still refuses. **HD only.** |
+| System ID | Start the game without a stored system ID on a computer up for more than eight days, or with an ID that holds a character file names cannot have. See [GenerateUniqueSystemID and ReadPrefs](../src/Game/misc.cpp). | Reads the new ID's characters from in front of the table; the files of a network transfer (`RMT<ID>RC.BIN` and the others) may be impossible to make. | The ID always comes from the table. **HD only:** in a stored ID such a character becomes `_` and spaces at the end go. |
 | Messages during popups | A network message arrives while a dialog is open over the selection window. See [CheckHandleNet](../src/Game/singleselectionwindow.cpp). | Handles chat, town and hero changes and pings inside the dialog, and leaks a copy of every compressed packet it peeks at. | Leaves the messages queued until the dialog closes; the window then handles them. |
 | Trade messages | During a network hero trade, receive a message the trade window does not handle. See [CSwapMgrNetMsgHandler](../src/Game/swapmgr.cpp). | Deletes the message twice, or frees a host change kept pending by a popup. | The base handler alone deletes or keeps it. |
 | Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Writes the flag through a null pointer. Formerly an optional fix. | Keeps the message pending and returns without writing a flag. |
@@ -127,6 +129,8 @@ same build.
 | Missing sprites | A sprite is missing from the archives (a damaged or modded install). See [GetSprite](../src/ResourceManager/resourcemanager.cpp). | Looks the missing name up twice and returns no sprite, which most callers use at once. | Shows the usual message once and uses the fallback sprite `default.def`. |
 | Missing frames | A draw asks for a sequence or frame a sprite does not have. See [CSprite](../src/ResourceManager/csprite.cpp). | Draws through whatever lies past the arrays. | Skips the draw. |
 | Swapped frames | View the View Earth and View Air spell icons, the small Wight and Wraith portraits (frames 62 and 63 of `CPRSMALL.def`), or the Kingdom Overview's dwelling icons for the Orc Tower and Wolf Pen and the Hell Hole and Fire Lake (frames 19 and 39, 14 and 40 of `FlagPort.def`). See [GetSprite](../src/ResourceManager/resourcemanager.cpp). | Each pair is in the other's place in the game's files. | Puts each pair back when the file is read, unless the file is already right. |
+| Translated general texts | Show a text whose translation in `GENRLTXT.TXT` asks for other values (`%s`, `%d`) than the game gives it. See [HDRepairTextFiles](../src/Game/hdtext.cpp). | Reads values that are not there: a crash or nonsense in the text. | Shows the line of HD's own `_HD3_Data\Common\GENRLTXT.RUS` instead. When the game's file is shorter than HD's, the one of Armageddon's Blade, the game says so and stops. **HD only.** |
+| Russian creature names | Use a Russian `CRTRAITS.TXT` with two plural names for each creature. See [HDRepairTextFiles](../src/Game/hdtext.cpp). | Takes the second name for the creature's cost in wood and every later column one place off. | Drops the first plural name and uses the second. **HD only.** |
 | Hero class aggression | Use an `HCTRAITS.TXT` that writes the aggression with a decimal comma, as some translations do. See [InitializeHeroClassTraits](../src/Game/herodefs.cpp). | Reads only the whole part, so 1,2 becomes 1. | Reads the comma as the decimal point. |
 
 ## With the HD data folder
@@ -137,6 +141,17 @@ without it the game behaves as the original.
 | Fix | Trigger | Original | Now |
 | --- | --- | --- | --- |
 | Missing archives | Start the game with one of its `.lod` archives missing. See [EarlySetup](../src/Game/kb.cpp). | Refuses to start: "Files from Heroes III are missing" or a disk problem. | Starts without that archive; its files are looked for in the HD resource folders. |
+
+### Crash report
+
+When the game crashes it writes `HD_CRASH_LOG.TXT` beside the executable
+and says so: the place of the failure and the calls that led there as
+module and offset, the registers, the map, the day and the current player,
+the seed of the last random map, the loaded modules and the player's
+`sod.ini`. `hd_crash.dmp` beside it is a minidump for a debugger; with
+`Sys.FullDump` on it holds the game's whole memory. Nothing is sent
+anywhere. Build with `HOMM3_LINK_MAP` to look an offset up. See
+[crashreport.cpp](../src/Game/crashreport.cpp).
 
 ## With HD+
 
@@ -166,6 +181,8 @@ setting.
 | Huge stacks trading places | Drag a stack of more than 32,767 creatures onto another stack in the town, garrison, hero or trade window. See [armyGroup::Swap](../src/Game/armygrp.cpp). | The count passes through 16 bits and can come out negative. | Keeps the whole count. |
 | Splitting a lone creature | Split a single creature into an empty slot. See [armyGroup::SplitArmy](../src/Game/armygrp.cpp). | Opens the split window, which can only move the creature. | Opens nothing. |
 | Trade out of turn | In a network game open your town during another player's turn, or open your town while an ally's hero visits it, and click a trade building. See [RefusesBuilding](../src/Game/townmgr.cpp). | Trades, and with the ally's hero uses that hero's goods. | Refuses: during another player's turn the Marketplace, Artifact Merchants, Freelancer's Guild, Magic University and Skeleton Transformer, and under another player's visiting hero also the Blacksmith, Ballista Yard and an Inferno's Fort. The Portal of Summoning only shows its creatures out of turn, and the recruit window takes no typed number. |
+| Witch huts of old maps | Start a Restoration of Erathia map with witch huts. See [readWitchHutData](../src/Game/mapcell.cpp). | A hut teaches one of the first sixteen skills except Leadership and Necromancy. | A hut can teach every skill but Navigation, Leadership and Necromancy, as on HD+'s own random maps. |
+| Computer players after a restart | Restart a scenario whose computer players start with a hero in their town. See [CreateTownHeroes](../src/Game/game.cpp). | They draw new heroes; a starting artifact still goes to the hero of the first game. | They start with the same heroes again, unless one of them was drawn for another place on the map meanwhile. |
 | Scrolled backpack price | In the artifact merchant's sale pane, scroll a backpack of six or more artifacts and choose one. See [ComputeTradeRatios](../src/Game/tradpost.cpp). | Prices the artifact that was in that place before scrolling. | Prices the artifact shown and sold. |
 | Another player's knowledge | While the computer or, in a network game, another player moves, point at or right-click an object, look at the kingdom panel, the Hall or a recruit window. See [InformedPlayer](../src/Game/advmgr.cpp). | Uses the player on turn: tells which objects that player has visited and knows, counts that player's towns and shows what that player can afford. End Turn and Next Hero look at that player's heroes too. | Uses the player at this screen. |
 | View All in the next game | Switch on View All in the menu of a game started with the cheat menus, then start or load another game. See [advManager::Open](../src/Game/advmgr.cpp). | Stays on for every later game, while its menu mark is gone. | Is off when a map opens. |

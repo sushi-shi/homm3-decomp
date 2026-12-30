@@ -37,6 +37,7 @@
 #include "gametypewindow.h"
 #include "global.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "herotraits.h"
 #include "hiscore.h"
 #include "iconwdgt.h"
@@ -191,6 +192,8 @@ void openCampaignVideo()
 {
     const i32 x = 0;
     const i32 y = 0;
+    if (gHDOptions.noMenuFilm)
+        return;
     VideoOpen(VIDEO_ID_CREDITS, x, y, LAYOUT_WIDTH, LAYOUT_HEIGHT,
               1, false, true);
 }
@@ -522,7 +525,11 @@ void CreditsWait()
     gpInputManager->Flush();
     if (VideoNeedsUpdate())
         VideoDrawRects();
-    while (!done && VideoPlaying()) {
+    // The film sets the pace. An edition without one takes 25 milliseconds
+    // for each step.
+    while (!done && (gHDOptions.noMenuFilm || VideoPlaying())) {
+        if (gHDOptions.noMenuFilm)
+            Sleep(25);
         PollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
@@ -536,7 +543,7 @@ void CreditsWait()
             done = 1;
             break;
         }
-        if (!done && VideoNeedsUpdate()) {
+        if (!done && (gHDOptions.noMenuFilm || VideoNeedsUpdate())) {
             TScreenView canvas;
             background->Draw(0, 0, background->GetWidth(),
                              background->GetHeight(),
@@ -3019,6 +3026,7 @@ i32 GameUnsaved()
 // twice, with the second group after the creature generator names.
 static bool LoadGameData()
 {
+    HDRepairTextFiles();
     if (!InitializeGeneralText())
         return false;
     if (!InitializeCustomCampaignText())

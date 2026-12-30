@@ -8,7 +8,8 @@ with approved references. One command builds the game and runs it all.
 
 [Quick start](#quick-start) · [Scripts](#writing-a-script) ·
 [Suites](#suites) · [References](#references-and-approval) ·
-[Runs](#what-a-run-does) · [Gaps](#known-gaps)
+[Runs](#what-a-run-does) · [Several copies](#several-copies-by-hand) ·
+[Gaps](#known-gaps)
 
 ## Quick start
 
@@ -289,6 +290,14 @@ run for a day.
 tree's latest results and failures younger than a day; `clean --all`
 deletes all of this tree's results, and the prefixes when no runner uses
 them.
+
+## Several copies by hand
+
+To try a network game on one machine, set `<Debug.Multi.Count> = 1` in the
+player's `sod.ini` and start the game up to four times: each copy opens a
+window in its own corner of the screen, in the order top left, top right,
+bottom left, bottom right. `<Sys.AutoLobbyIn> = 1` with it skips the films
+at the start. Every copy uses the same settings file.
 
 ## Known gaps
 

@@ -7634,10 +7634,17 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
                           sMapHeader.PlayerSlotAttributes[i].CastleLoc.y,
                           sMapHeader.PlayerSlotAttributes[i].CastleLoc.z));
 
+            // HD+ gives a computer player the hero chosen for it as well:
+            // on a restart that is the hero of the first game. A hero
+            // the map has given to somebody else since is not free.
+            bool chosen = startingHeroIds != NULL && startingHeroIds[i] != eHeroNone;
+            if (chosen && !player[i].IsHuman())
+                chosen = gHDOptions.hdPlus
+                    && heroAllocInfo[startingHeroIds[i]] == hero::HERO_AVAILABILITY_FREE;
+
             // The former campaign-specific choice now makes the same call
             // as a normal game.
-            if (startingHeroIds != NULL && player[i].IsHuman()
-                && startingHeroIds[i] != eHeroNone)
+            if (chosen)
                 HeroID = startingHeroIds[i];
             else if (gbInCampaign)
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);

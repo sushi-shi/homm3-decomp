@@ -3,6 +3,7 @@
 #include "campaign.h"
 
 #include "button.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "message.h"
 #include "smackmgr.h"
@@ -45,12 +46,14 @@ t_campaign_type_window::t_campaign_type_window()
         534, 8, 201, 119, widgetId++,
         "CSSsod.def", select_shadow));
     plate->set_hotkey(KEYCODE_S);
+    PlaceMenuItem(plate, MENU_SET_SHADOW_OF_DEATH);
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         Widgets.push_back(plate = new type_func_button(
             486, 242, 305, 119, widgetId++,
             "CSSarm.def", select_armageddon));
         plate->set_hotkey(KEYCODE_A);
+        PlaceMenuItem(plate, MENU_SET_ARMAGEDDONS_BLADE);
     }
 
     Widgets.push_back(plate = new type_func_button(
@@ -58,18 +61,21 @@ t_campaign_type_window::t_campaign_type_window()
         g_campaignSetRoeRect.m_width, g_campaignSetRoeRect.m_height, widgetId++,
         "CSSroe.def", select_restoration));
     plate->set_hotkey(KEYCODE_R);
+    PlaceMenuItem(plate, MENU_SET_RESTORATION_OF_ERATHIA);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetCusRect.m_x, g_campaignSetCusRect.m_y,
         g_campaignSetCusRect.m_width, g_campaignSetCusRect.m_height, widgetId++,
         "CSScus.def", select_custom));
     plate->set_hotkey(KEYCODE_C);
+    PlaceMenuItem(plate, MENU_SET_CUSTOM);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetExitRect.m_x, g_campaignSetExitRect.m_y,
         g_campaignSetExitRect.m_width, g_campaignSetExitRect.m_height, widgetId++,
         "CSSexit.def", select_exit));
     plate->set_hotkey(KEYCODE_ESCAPE);
+    PlaceMenuItem(plate, MENU_SET_EXIT);
 
     AddWidgetsToMessageStream();
 }
