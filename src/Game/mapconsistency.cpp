@@ -41,10 +41,6 @@ const char* const kColorNames[kNumPlayers] = {
     "Red", "Blue", "Tan", "Green", "Orange", "Purple", "Teal", "Pink"
 };
 
-// The checks of eliminated players' taverns and of heroes marked free
-// stop before the last player, Pink.
-const i32 kPlayersBeforeLast = kNumPlayers - 1;
-
 const i32 kHeroSlots = playerData::HERO_SLOT_COUNT;
 
 bool IsPlayer(i32 color)
@@ -434,7 +430,7 @@ void HeroesInPlayAreTaken()
     for (id = 0; id < kNumHeroes; ++id) {
         if (gpGame->heroAllocInfo[id] != hero::HERO_AVAILABILITY_FREE)
             continue;
-        for (color = 0; color < kPlayersBeforeLast; ++color) {
+        for (color = 0; color < kNumPlayers; ++color) {
             if (gpGame->playerDead[color] == 1)
                 continue;
             const playerData& player = gpGame->player[color];
@@ -552,7 +548,7 @@ void GarrisonHeroCoversTown(i32 t)
 // stops visiting. So does one at the entrance when the cell last read for
 // the town shows the town, the hero is off the map, belongs to another
 // player than the town, has exactly one creature, and the town's owner is
-// a computer player.
+// a computer player. The selected hero is off the map by rights.
 void VisitorStandsAtTown(i32 t, const NewmapCell* lastCell)
 {
     static const char check[] = "visitor away from its town";
@@ -564,6 +560,7 @@ void VisitorStandsAtTown(i32 t, const NewmapCell* lastCell)
         return;
     if (StandsAt(*visitor, visited.mapX, visited.mapY, visited.mapZ)) {
         if (lastCell == NULL || lastCell->type != TOWN || visitor->is_on_map()
+            || gpCurPlayer->currHero == visitor->id
             || visitor->playerOwner == visited.playerOwner
             || visitor->heroArmy.get_creature_total() != 1
             || gpGame->IsHuman(visited.playerOwner))
@@ -872,7 +869,7 @@ void game::RepairMapConsistency()
     if (!worldMap.has_cells() || m_replayingTurn || GetLocalPlayer() != gpCurPlayer)
         return;
 
-    for (color = 0; color < kPlayersBeforeLast; ++color) {
+    for (color = 0; color < kNumPlayers; ++color) {
         if (playerDead[color] == 1)
             EliminatedPlayerOffersNoHeroes(player[color]);
         else
