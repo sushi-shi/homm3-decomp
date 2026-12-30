@@ -1,6 +1,7 @@
 --!strict
 local C = require("../api/catalog")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 
 -- What a player set under Game enhancements in the System Options. The
@@ -30,7 +31,7 @@ local function chosen(name: Name): boolean
     local choice = choices[name]
     local menu = G.setting("gem_settings")
     if menu < 0 then return choice.usual end
-    local launcher: C.Flag = if bit32.btest(menu, bit32.lshift(1, choice.bit)) then 1 else 0
+    local launcher: C.Flag = if N.has(menu, choice.bit) then 1 else 0
     return State.profile(choice.file, launcher):get() ~= 0
 end
 

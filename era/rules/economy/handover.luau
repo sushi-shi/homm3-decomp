@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local Divine = require("../world/divine_dwellings")
@@ -12,7 +13,7 @@ local Divine = require("../world/divine_dwellings")
 local givers = State.town("transfer_owner.givers")
 
 local function returned(town: W.Town, player: W.Player): boolean
-    return bit32.btest(givers:get(town), bit32.lshift(1, player.color))
+    return N.has(givers:get(town), player.color)
 end
 
 local function captured(e: E.TownCaptured, _: E.TownCapturedResult)
@@ -39,7 +40,7 @@ local function giveTown(town: W.Town, giver: W.Player, heir: W.Player?)
         elseif list ~= "" then words.confirmRelease({heroes = list}) else words.releaseEmpty()
     if not ui:ask(question) or town.owner ~= giver then return end
     if town:transfer(heir) then
-        givers:set(town, bit32.bor(givers:get(town), bit32.lshift(1, giver.color)))
+        givers:set(town, N.with(givers:get(town), giver.color))
     else
         ui:message(words.noRoom())
     end

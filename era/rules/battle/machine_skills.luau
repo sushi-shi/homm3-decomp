@@ -74,7 +74,7 @@ local function inspectMachines(e: E.HeroFights, _: E.HeroFightsResult)
     local hero, mask = e.hero, 0
     if hero.guest then return end
     for i, machine in ipairs(repairOrder) do
-        if hero:wears(machine.item) then mask = bit32.bor(mask, bit32.lshift(1, i)) end
+        if hero:wears(machine.item) then mask = N.with(mask, i) end
     end
     brought:set(hero, mask)
 end
@@ -95,7 +95,7 @@ local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
     if points == 0 then return end
     for i, machine in ipairs(repairOrder) do
         local kept = W.game:machine(machine.unit)
-        if not kept or not bit32.btest(mask, bit32.lshift(1, i)) or hero:wears(machine.item) then continue end
+        if not kept or not N.has(mask, i) or hero:wears(machine.item) then continue end
         local fee = G.measure("cost", kept:cost(gold), {rank = points})
         if fee > player:resource(gold) or not hero:canWear(machine.item) then continue end
         local time = G.measure("duration", 200, {rank = points, high = 1000000})

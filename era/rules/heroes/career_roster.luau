@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
@@ -548,7 +549,7 @@ local function preset(_: E.MapRead, _r: E.MapReadResult)
         if change.grandmaster then Careers.rank[change.grandmaster]:set(hero, Careers.promotion.grandmaster) end
         local chief = if change.ability then Commanders.of(hero) else nil
         if chief then
-            chief.abilities = bit32.bor(chief.abilities, bit32.lshift(1, assert(change.ability)))
+            chief.abilities = N.with(chief.abilities, assert(change.ability))
             Commanders.save(hero, chief)
         end
         for _, troop in ipairs(change.troops or {}) do

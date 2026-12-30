@@ -3,6 +3,7 @@
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local E = require("../api/events")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local journal = require("./cave_journal")
@@ -34,7 +35,7 @@ local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or stack:is(trait.catapult) then continue end
             for i, blessing in ipairs(journal.spells) do
-                if bit32.extract(pools, i - 1) ~= 0 then stack:affect(blessing, 255, C.mastery.expert) end
+                if N.has(pools, i - 1) then stack:affect(blessing, 255, C.mastery.expert) end
             end
             if vital and stack.tier == 1 and stack.health <= 1000000 then stack.health *= 2 end
             if grown then

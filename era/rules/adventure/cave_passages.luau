@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -139,7 +140,7 @@ local function lesson(hero: W.Hero, cave: W.Object, at: number, subject: journal
         ui:message(if known >= 3 then words.mastered() else words.studyTomorrow())
         return
     end
-    local ill = need == wish.healing and not bit32.btest(healed:get(cave), bit32.lshift(1, at))
+    local ill = need == wish.healing and not N.has(healed:get(cave), at)
         and hero:skill(C.skill.firstAid) < C.mastery.expert
     local gift: W.Piece? = nil
     if ill then
@@ -160,7 +161,7 @@ local function lesson(hero: W.Hero, cave: W.Object, at: number, subject: journal
     if gift then text ..= "\n" .. words.offerGift({artifact = G.name("artifact", gift.artifact)}) end
     if not ui:ask(text .. "\n\n" .. words.atMastery({benefit = benefit})) then return end
     if gift then gift:remove() end
-    if need == wish.healing then healed:set(cave, bit32.bor(healed:get(cave), bit32.lshift(1, at))) end
+    if need == wish.healing then healed:set(cave, N.with(healed:get(cave), at)) end
     studied:set(hero, known + 1)
     lastLesson:set(hero, W.game.day)
     if known == 2 then
@@ -209,11 +210,11 @@ end
 
 local function wonder(hero: W.Hero, cave: W.Object, owner: W.Player, at: number, room: Behind, kind: number)
     local ui = W.ui
-    local index, flag = kind + 1, bit32.lshift(1, kind)
+    local index = kind + 1
     if room == behind.pool then
         local spell = journal.spells[index]
         local magic = W.game:spell(spell)
-        if bit32.btest(journal.active(hero, journal.pools), flag) then ui:message(words.alreadyBlessed())
+        if N.has(journal.active(hero, journal.pools), kind) then ui:message(words.alreadyBlessed())
         elseif not magic or magic.banned then ui:message(words.dormant())
         else
             journal.receive(hero, journal.pools, kind)
@@ -233,7 +234,7 @@ local function wonder(hero: W.Hero, cave: W.Object, owner: W.Player, at: number,
         ui:refresh()
     elseif room == behind.altar then
         local cost = mana[index]
-        if bit32.btest(journal.active(hero, journal.altars), flag) then ui:message(words.alreadyActive())
+        if N.has(journal.active(hero, journal.altars), kind) then ui:message(words.alreadyActive())
         elseif hero.mana < cost then ui:message(words.needMana({mana = cost}))
         elseif ui:ask(words.worship({mana = cost, power = favors[index]})) then
             hero.mana -= cost

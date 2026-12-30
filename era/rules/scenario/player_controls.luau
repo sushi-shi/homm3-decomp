@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
 
@@ -83,7 +84,7 @@ local function readSign(e: E.Visited, _: E.VisitedResult)
     local player = hero and hero.owner
     if not e.human or not player or not sign or sign.kind ~= C.object.sign then return end
     -- The visit has happened even if the player declines to write.
-    readers:set(sign, bit32.bor(readers:get(sign), bit32.lshift(1, player.color)))
+    readers:set(sign, N.with(readers:get(sign), player.color))
     if not W.ui:ask(T.signs.ask()) then return end
     local line = W.ui:input("", T.signs.title(), 63)
     if line and string.find(line, "%S") then sign:inscribe(line) end
@@ -92,7 +93,7 @@ end
 local function recallSign(e: E.Looking, r: E.LookingResult)
     local player, sign = e.player, e.object
     if player and sign and sign.kind == C.object.sign
-        and bit32.btest(readers:get(sign), bit32.lshift(1, player.color)) then
+        and N.has(readers:get(sign), player.color) then
         r.text = sign.inscription
     end
 end
@@ -142,7 +143,7 @@ local function recall()
         local player = W.game:player(color)
         if not player then continue end
         for _, topic in ipairs(topics) do
-            topic.muted:mark(player, bit32.btest(topic.kept:get(), bit32.lshift(1, color)))
+            topic.muted:mark(player, N.has(topic.kept:get(), color))
         end
     end
 end
@@ -180,12 +181,11 @@ local function openMessages(e: E.Clicked, r: E.ClickedResult)
     end
     local chosen = W.ui:check(text.title(), rows, marked)
     if not chosen then return end
-    local seat = bit32.lshift(1, player.color)
     for i, topic in ipairs(shown) do
         local mute = table.find(chosen, i) ~= nil
         topic.muted:mark(player, mute)
-        local others = bit32.band(topic.kept:get(), bit32.bnot(seat))
-        topic.kept:set(if mute then bit32.bor(others, seat) else others)
+        local kept, seat = topic.kept:get(), player.color
+        topic.kept:set(if mute then N.with(kept, seat) else N.without(kept, seat))
     end
 end
 

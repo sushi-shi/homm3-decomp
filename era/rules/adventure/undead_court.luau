@@ -56,7 +56,7 @@ end
 
 local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
     local ui = W.ui
-    known:set(chamber, bit32.bor(known:get(chamber), bit32.lshift(1, owner.color)))
+    known:set(chamber, N.with(known:get(chamber), owner.color))
     if empty:get(chamber) > 0 then return Site.refuse(words.emptyChamber({days = empty:get(chamber)})) end
     if not owner.human then return false end
     local court = math.max(1, origin:get(chamber)) + grown:get(chamber)
@@ -191,7 +191,7 @@ local site = Site.define("death_chamber", {{
     subtype = C.landmark.chamber, name = words.name, hint = words.guarded, visit = visit,
     status = function(hero: W.Hero, chamber: W.Object): string
         local owner = hero.owner
-        if not owner or not bit32.btest(known:get(chamber), bit32.lshift(1, owner.color)) then return words.guarded() end
+        if not owner or not N.has(known:get(chamber), owner.color) then return words.guarded() end
         local days = empty:get(chamber)
         return if days > 0 then words.recovery({days = days}) else words.gathered()
     end,

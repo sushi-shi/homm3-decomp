@@ -61,7 +61,7 @@ end
 
 local function study(c: Commander, lesson: Lesson)
     if lesson.kind == "ability" then
-        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson.trait))
+        c.abilities = N.with(c.abilities, lesson.trait)
         return
     end
     c.skills[lesson.trait] += 1
@@ -113,7 +113,7 @@ local function teach(e: E.Visited, _: E.VisitedResult)
     if not lesson or not c or not available(c, lesson, topic) then return end
     if e.human and not ui:ask(T.commander_witch_huts.learn({ lesson = name(c, lesson) })) then return end
     study(c, lesson)
-    if lesson.kind == "rank" then c.lessons = bit32.bor(c.lessons, bit32.lshift(1, topic)) end
+    if lesson.kind == "rank" then c.lessons = N.with(c.lessons, topic) end
     Commanders.save(hero, c)
 end
 

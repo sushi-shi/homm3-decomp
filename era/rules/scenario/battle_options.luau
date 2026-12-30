@@ -182,14 +182,17 @@ local function winter(e: E.Damaging, r: E.DamagingResult)
     end
 end
 
-local wards = {C.spell.protectionFromAir, C.spell.protectionFromFire, C.spell.protectionFromWater, C.spell.protectionFromEarth}
+local wards = {
+    {school = C.school.air, spell = C.spell.protectionFromAir}, {school = C.school.fire, spell = C.spell.protectionFromFire},
+    {school = C.school.water, spell = C.spell.protectionFromWater}, {school = C.school.earth, spell = C.spell.protectionFromEarth},
+}
 local function duration(e: E.StackNumber, r: E.StackNumberResult)
     local spell = W.game:spell(e.spell)
     if not spell or not spell.hostile or not spell.enchants or r.value <= 0 or not Spells.atTroops(e.spell) then return end
     local rank: C.Mastery = -1
-    for i, ward in ipairs(wards) do
-        if bit32.btest(spell.schools, bit32.lshift(1, i - 1)) and e.stack:effect(ward) > 0 then
-            rank = math.max(rank, e.stack:effectRank(ward))
+    for _, ward in ipairs(wards) do
+        if bit32.btest(spell.schools, ward.school) and e.stack:effect(ward.spell) > 0 then
+            rank = math.max(rank, e.stack:effectRank(ward.spell))
         end
     end
     if rank >= 0 then

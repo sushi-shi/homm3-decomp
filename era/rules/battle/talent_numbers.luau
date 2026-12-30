@@ -125,7 +125,7 @@ local function protected(code: number, id: C.Spell, friendly: boolean): boolean
     local key = string.char(code)
     local lower = string.lower(key)
     local school = schools[lower]
-    if school then return (key == lower or not friendly) and bit32.band(magic.schools, school) ~= 0 end
+    if school then return (key == lower or not friendly) and bit32.btest(magic.schools, school) end
     if friendly then return false end
     if code >= string.byte("1") and code <= string.byte("5") then return magic.level <= code - string.byte("0") end
     if key == "D" then return directDamage(id) end

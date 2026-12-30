@@ -1,6 +1,7 @@
 --!strict
 local C = require("../api/catalog")
 local E = require("../api/events")
+local N = require("../api/numbers")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -54,7 +55,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     local owner = if hero then hero.owner else nil
     if not hero or not place or not owner or place.site ~= C.object.coverOfDarkness then return end
     r.handled = true
-    known:set(place, bit32.bor(known:get(place), bit32.lshift(1, owner.color)))
+    known:set(place, N.with(known:get(place), owner.color))
     learned:mark(owner, true)
     local text = words.concealed()
     if spent:get(place) == Site.week() then text = words.spent()
@@ -70,7 +71,7 @@ local function look(e: E.Looking, r: E.LookingResult)
     local place, player = e.object, e.player
     if not place or not player or place.site ~= C.object.coverOfDarkness or e.label then return end
     r.text = if not learned:on(player) then words.name() elseif e.popup then words.description() else words.hint()
-    if bit32.btest(known:get(place), bit32.lshift(1, player.color)) then
+    if N.has(known:get(place), player.color) then
         r.text ..= " " .. (if spent:get(place) == Site.week() then words.used() else words.available())
     end
 end

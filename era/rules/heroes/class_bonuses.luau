@@ -13,6 +13,7 @@ local G = require("../api/game")
 local State = require("../api/state")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Careers = require("./careers")
@@ -43,9 +44,6 @@ local firstText = table.freeze({officerClass = 1, passives = 10, bonusHelp = 10}
 -- Some places in the list of `subjects`.
 local title = table.freeze({exit = 1, officerSpell = 11, line = 13})
 
--- The bit of `Records.passive.tentHealing` among the further passives of an officer.
-local tentHealingBit = 2
-
 -- The minutes of all turns of a person.
 local minutes, since = State.player("careers.minutes"), State.player("careers.turnBegan")
 
@@ -56,7 +54,7 @@ local function view(hero: W.Hero): View
     local officer = Facts.officer(hero)
     return {
         hero = hero, leader = Facts.leader(hero), plan = Facts.plan(hero), officer = officer,
-        commanded = officer ~= nil and (Facts.standing(hero) or bit32.btest(officer.second, tentHealingBit)),
+        commanded = officer ~= nil and (Facts.standing(hero) or N.has(officer.second, Records.passive.tentHealing)),
         power = Facts.power(hero),
     }
 end
@@ -219,7 +217,7 @@ end
 local function ability(o: Records.Officer)
     local second = ""
     for i = 0, 8 do
-        if bit32.btest(o.second, bit32.lshift(1, i)) then second = A.passives[i] end
+        if N.has(o.second, i) then second = A.passives[i] end
     end
     local spell = game:spell(o.spell)
     Layout.popup("bonusinfo.txt", Layout.dialog.passives, firstText.passives, {

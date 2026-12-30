@@ -4,6 +4,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Id = require("../api/ids")
 local Career = require("../api/career")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local A = require("./career_basics")
 local Careers = require("./careers")
@@ -150,7 +151,7 @@ local function openings(chosen: A.Path, info: Tally): {Opening}
         -- Prefer a Grandmaster specialty, then the best pair of compatible tracks.
         local weight = if option.level == mastery.grandmaster then 50000 else 0
         for i = 0, 2 do
-            if bit32.btest(path, bit32.lshift(1, i)) then weight += 10001 + info.points[i] end
+            if N.has(path, i) then weight += 10001 + info.points[i] end
         end
         table.insert(open, {path = path, level = option.level, weight = weight})
     end
@@ -230,7 +231,7 @@ local function choose(hero: W.Hero, now: Career.Standing, ask: boolean): A.Path
     for _, option in ipairs(open) do
         local line = title(option.path, option.level)
         for i = 0, 2 do
-            if bit32.btest(option.path, bit32.lshift(1, i)) then
+            if N.has(option.path, i) then
                 line ..= " " .. tostring(my.points[i]) .. "/" .. tostring(my.thresholds[threshold.master])
             end
         end
@@ -254,7 +255,7 @@ local function promotable(hero: W.Hero): number
         local rank, track = my.skills[id], careers[Skills.careerSkill(id, joined)].track
         local eligible = (track == 0 or bit32.btest(track, my.path)) and rank < my.level
         if rank >= mastery.expert and rank < mastery.grandmaster and (open or eligible) then
-            bits = bit32.bor(bits, bit32.lshift(1, id))
+            bits = N.with(bits, id)
         end
     end
     return bits

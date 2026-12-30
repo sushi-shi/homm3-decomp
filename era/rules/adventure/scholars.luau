@@ -68,7 +68,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
         if e.human then ui:message(words.refused()) end
         return
     end
-    heard:set(scholar, bit32.bor(heard:get(scholar), bit32.lshift(1, owner.color)))
+    heard:set(scholar, N.with(heard:get(scholar), owner.color))
     local cost = price(hero, topic)
     local reason = obstacle(hero, topic) or (if owner:resource(gold) < cost then words.poor() else nil)
     if e.human then
@@ -96,7 +96,7 @@ end
 local function inspect(e: E.Looking, r: E.LookingResult)
     local scholar, player = e.object, e.player
     if not e.popup or not scholar or not player or scholar.kind ~= C.object.scholar
-        or not bit32.btest(heard:get(scholar), bit32.lshift(1, player.color)) then return end
+        or not N.has(heard:get(scholar), player.color) then return end
     local topic = subject(scholar)
     if not topic then return end
     r.text = words.subject({subject = topic.name})

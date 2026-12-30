@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -322,14 +323,14 @@ local function visit(hero: W.Hero, well: W.Object, owner: W.Player): boolean
         if not ui:ask(words.castLine()) then return true end
         local deck: {number} = {}
         for i = 1, #catches do
-            if bit32.btest(left:get(well), bit32.lshift(1, i - 1)) then table.insert(deck, i) end
+            if N.has(left:get(well), i - 1) then table.insert(deck, i) end
         end
         if #deck == 0 then
             ui:message(words.emptyWell())
             return true
         end
         local drawn = deck[G.roll(1, #deck)]
-        left:set(well, bit32.bxor(left:get(well), bit32.lshift(1, drawn - 1)))
+        left:set(well, N.without(left:get(well), drawn - 1))
         pending:set(well, drawn)
         hero.movement -= math.min(5000, hero.movement)
     end

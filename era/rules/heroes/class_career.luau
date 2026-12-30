@@ -46,7 +46,7 @@ end
 
 local function cap(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
-    if bit32.btest(rising:get(hero), bit32.lshift(1, e.id)) then r.value = math.max(r.value, hero:rank(e.id) + 1) end
+    if N.has(rising:get(hero), e.id) then r.value = math.max(r.value, hero:rank(e.id) + 1) end
 end
 
 -- A level can improve a machine. The computer learns one of the first grade,

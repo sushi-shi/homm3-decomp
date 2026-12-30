@@ -67,7 +67,7 @@ local function spring(hero: W.Hero, place: W.Object, human: boolean): boolean?
     local text = words.disarmed()
     if hero:skill(C.skill.luck) < C.mastery.expert and hero:skill(C.skill.intelligence) < C.mastery.expert then
         local effect = trap:get(place)
-        curses:set(hero, bit32.bor(curses:get(hero), bit32.lshift(1, effect)))
+        curses:set(hero, N.with(curses:get(hero), effect))
         text = words.curse({condition = conditions[effect + 1]()})
     end
     if human then W.ui:message(text, {picture.artifact, first, picture.artifact, second}) end
@@ -155,7 +155,7 @@ local function curse(e: E.BattleSetup, _: E.BattleSetupResult)
             -- Machines and towers do not breathe.
             if not stack.alive or stack:is(C.trait.catapult) then continue end
             for i, spell in ipairs(spells) do
-                if bit32.btest(mask, bit32.lshift(1, i - 1)) then stack:affect(spell, 255, C.mastery.basic) end
+                if N.has(mask, i - 1) then stack:affect(spell, 255, C.mastery.basic) end
             end
         end
     end

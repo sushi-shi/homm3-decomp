@@ -87,7 +87,7 @@ type Selection = number
 local selection = table.freeze({none = 0, all = 511})
 
 local function allowed(mask: Selection, town: C.Faction): boolean
-    return bit32.btest(mask, bit32.lshift(1, town))
+    return N.has(mask, town)
 end
 
 -- The person marks the factions. The answer is offered again next time.
@@ -104,7 +104,7 @@ local function choose(): Selection
         local answer = ui:check(T.neutral_towns.choose(), rows, marked)
         if not answer then return 0 end
         local mask: Selection = 0
-        for _, row in ipairs(answer) do mask += bit32.lshift(1, row - 1) end
+        for _, row in ipairs(answer) do mask = N.with(mask, row - 1) end
         if mask > 0 then
             kept:set(mask)
             return mask

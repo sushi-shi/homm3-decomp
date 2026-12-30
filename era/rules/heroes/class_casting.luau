@@ -10,6 +10,7 @@ local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
@@ -589,7 +590,7 @@ local function remember(e: E.BattleEnded, _: E.BattleEndedResult)
             local place = G.roll(0, 7)
             if place == previous then place = G.roll(0, 7) end
             previous = place
-            places = bit32.bor(places, bit32.lshift(1, place))
+            places = N.with(places, place)
         end
         -- An empty draw still replaces what the place held before.
         for i = 0, 48 do
@@ -597,7 +598,7 @@ local function remember(e: E.BattleEnded, _: E.BattleEndedResult)
         end
         for i, stack in ipairs(battle:stacks(side)) do
             if i > 8 then break end
-            if not bit32.btest(places, bit32.lshift(1, i - 1)) or not stack.alive then continue end
+            if not N.has(places, i - 1) or not stack.alive then continue end
             local bits = {0, 0}
             for n, id in ipairs(carried) do
                 local left = stack:effect(id)
@@ -626,7 +627,7 @@ local function recall(e: E.RoundStarted, _: E.RoundStartedResult)
         for i, stack in ipairs(battle:stacks(side)) do
             if i > 8 then break end
             local first = 1 + (i - 1) * 3
-            if not stack.alive or not bit32.btest(places, bit32.lshift(1, i - 1)) or record[first]:get(hero) ~= stack.creature + 1 then
+            if not stack.alive or not N.has(places, i - 1) or record[first]:get(hero) ~= stack.creature + 1 then
                 continue
             end
             for n, id in ipairs(carried) do

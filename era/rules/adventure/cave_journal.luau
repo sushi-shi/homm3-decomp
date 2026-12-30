@@ -2,6 +2,7 @@
 -- What the chambers, the rogues and the battles of the Adventure Cave share.
 local C = require("../api/catalog")
 local E = require("../api/events")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").adventure_cave
@@ -62,7 +63,7 @@ local function receive(hero: W.Hero, gifts: State.Saved<W.Hero>, gift: number)
         pools:set(hero, 0)
         altars:set(hero, 0)
     end
-    gifts:set(hero, bit32.bor(gifts:get(hero), bit32.lshift(1, gift)))
+    gifts:set(hero, N.with(gifts:get(hero), gift))
 end
 
 local function load(hero: W.Hero, item: Ware)

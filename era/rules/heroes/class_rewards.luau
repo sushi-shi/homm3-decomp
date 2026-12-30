@@ -196,11 +196,11 @@ local function findRegalia(hero: W.Hero, h: Records.Adventurer)
         if h.worn[C.item.cardsOfProphecy] then chance += 1 end
         -- Only the first missing piece of each eligible set gets a roll.
         for _, id in ipairs(A.regalia[i]) do
-            local bit = bit32.lshift(1, id - C.item.blankHelmet)
-            if bit32.btest(relics:get(hero), bit) then continue end
+            local piece = id - C.item.blankHelmet
+            if N.has(relics:get(hero), piece) then continue end
             if not A.chance(chance) then break end
             if hero:stow(id) then
-                relics:set(hero, bit32.bor(relics:get(hero), bit))
+                relics:set(hero, N.with(relics:get(hero), piece))
                 tell(hero, text.regalia({path = A.pathName[path]}), {picture.artifact, id})
             end
             return
@@ -273,7 +273,7 @@ local function repair(e: E.HeroFought, rank: Records.Grade)
     if brought == 0 or rank == 0 then return end
     local time, service = 0, 0
     for i, tool in ipairs(tools) do
-        if bit32.btest(brought, bit32.lshift(1, i - 1)) and not hero:wears(tool) and hero:canWear(tool) and hero:equip(tool, false) then
+        if N.has(brought, i - 1) and not hero:wears(tool) and hero:canWear(tool) and hero:equip(tool, false) then
             service += 1
             if rank == Records.grade.first and e.human then time += 300 end
         end

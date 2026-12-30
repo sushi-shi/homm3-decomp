@@ -9,6 +9,7 @@
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local Artifacts = require("./artifact_kinds")
@@ -191,9 +192,7 @@ local function limit(): C.Amount
         else 4
 end
 
-local function has(bits: number, id: number): boolean
-    return bit32.btest(bits, bit32.lshift(1, id))
-end
+local has = N.has
 
 local function innate(faction: Class): number
     return bit32.lshift(1, roles[faction + 1].innate)

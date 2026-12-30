@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local T = require("../api/text")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -57,7 +58,7 @@ local function prepare(piece: Piece, value: number, lesson: C.Skill)
     row.kind = piece.slot
     if not row.banned then row.disabled = false end
     for stat = 0, 3 do
-        if bit32.btest(piece.primary, bit32.lshift(1, stat)) then row:strengthen(stat, value) end
+        if N.has(piece.primary, stat) then row:strengthen(stat, value) end
     end
     local text = words.hero({ artifact = G.name("artifact", piece.id), bonus = value, stat = piece.attribute() })
     local topic = if lesson >= 0 then W.game:skill(lesson) else nil

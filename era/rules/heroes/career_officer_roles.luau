@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local A = require("./career_basics")
 local Skills = require("./career_skills")
 local Records = require("./class_records")
@@ -171,7 +172,7 @@ end
 local function passive(o: Records.Officer, faction: Records.Passive): boolean
     -- An Arcanist's second passive can help a tent even when the officer
     -- is absent from the battlefield.
-    return (not o.reserve and o.faction == faction) or bit32.btest(o.second, bit32.lshift(1, faction))
+    return (not o.reserve and o.faction == faction) or N.has(o.second, faction)
 end
 
 local function dodge(speed: number): number

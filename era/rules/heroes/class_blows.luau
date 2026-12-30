@@ -12,6 +12,7 @@ local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Hex = require("../api/hex")
+local N = require("../api/numbers")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
@@ -36,7 +37,7 @@ end
 
 -- The gift of a faction works for its own officer and as a second passive.
 local function gift(unit: C.Creature, o: Records.Officer, town: Records.Passive): boolean
-    return Combat.commanderFaction(unit) == town or bit32.btest(o.second, bit32.lshift(1, town))
+    return Combat.commanderFaction(unit) == town or N.has(o.second, town)
 end
 
 local clouds = table.freeze({C.creature.lich, C.creature.powerLich, C.creature.dracolich})

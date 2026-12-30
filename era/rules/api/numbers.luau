@@ -65,6 +65,9 @@ end
 local function with(bits: number, one: number): number
     return bit32.bor(bits, bit32.lshift(1, one))
 end
+local function without(bits: number, one: number): number
+    return bit32.band(bits, bit32.bnot(bit32.lshift(1, one)))
+end
 
 local function percentage(points: number): string
     local text = tostring(points // 100)
@@ -88,4 +91,5 @@ return table.freeze({
     buildingPicture = buildingPicture,
     has = has,
     with = with,
+    without = without,
 })

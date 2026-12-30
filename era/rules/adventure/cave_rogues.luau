@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -190,7 +191,7 @@ local function survivor(hero: W.Hero, owner: W.Player, at: number)
     local ui, list = W.ui, obelisks()
     if #list == 0 then return end
     if ui:ask(words.survivor()) then
-        leads:set(owner, bit32.bor(leads:get(owner), bit32.lshift(1, at)))
+        leads:set(owner, N.with(leads:get(owner), at))
         local stone = list[1 + 7 * at % #list]
         owner:reveal(stone.square, 3)
         ui:look(stone.square, 1500)
@@ -302,9 +303,8 @@ local function trail(e: E.Visiting, _: E.VisitingResult)
     if known == 0 then return end
     local list = obelisks()
     for at = 0, 3 do
-        local flag = bit32.lshift(1, at)
-        if not bit32.btest(known, flag) or list[1 + 7 * at % #list].id ~= stone.id then continue end
-        leads:set(owner, bit32.band(known, bit32.bnot(flag)))
+        if not N.has(known, at) or list[1 + 7 * at % #list].id ~= stone.id then continue end
+        leads:set(owner, N.without(known, at))
         if G.roll(1, 5) == 1 then
             W.ui:message(words.falseClue())
             return

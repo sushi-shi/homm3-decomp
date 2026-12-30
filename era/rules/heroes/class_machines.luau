@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
 local A = require("./class_traits")
@@ -194,7 +195,7 @@ local function muster(e: E.BattleStarted, _: E.BattleStartedResult)
         local mask = 0
         if levels[upgrade.maintainability] > 0 then
             for i, tool in ipairs(tools) do
-                if hero:wears(tool) then mask = bit32.bor(mask, bit32.lshift(1, i - 1)) end
+                if hero:wears(tool) then mask = N.with(mask, i - 1) end
             end
         end
         Careers.brought:set(hero, mask)

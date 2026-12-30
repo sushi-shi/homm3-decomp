@@ -87,11 +87,11 @@ local function measure(e: Career, opals: number, r: Profile)
             all += 10
         end
     end
-    if path ~= role.sniper and bit32.btest(npc.abilities, bit32.lshift(1, talent.twice)) then
+    if path ~= role.sniper and Commanders.has(npc.abilities, talent.twice) then
         values[trait.attack] -= 15
         values[trait.damage] -= 15
     end
-    if Roles.shoots(path) and bit32.btest(npc.abilities, bit32.lshift(1, talent.shooting)) then
+    if Roles.shoots(path) and Commanders.has(npc.abilities, talent.shooting) then
         values[trait.damage] += 10
     end
     for i = trait.attack, trait.aura do
@@ -164,7 +164,6 @@ local function opal(e: E.Visiting, _: E.VisitingResult)
     Careers.opals:set(hero, math.min(10000, Careers.opals:get(hero) + 1))
 end
 
-local maximumDamage = 4 -- the bit of this talent
 -- The numbers of the sheet with the percentages of the class.
 local function sheet(o: Records.Officer, npc: Commanders.Commander, attack: number, defense: number, resistance: number,
     r: Numbers.Numbers)
@@ -174,7 +173,7 @@ local function sheet(o: Records.Officer, npc: Commanders.Commander, attack: numb
     r.defense = A.amount((r.defense + defense) * v[trait.defense] // 100 - defense, 1000)
     r.hp = math.clamp(A.percent(r.hp, v[trait.health]), 1, 1000000)
     r.high = math.min(1000000, A.percent(r.high, v[trait.damage]))
-    r.low = if bit32.btest(npc.abilities, maximumDamage) then r.high else r.high // 2
+    r.low = if Commanders.has(npc.abilities, talent.maximum) then r.high else r.high // 2
     r.speed = math.clamp(A.percent(r.speed, v[trait.speed]) + o.constant, 1, 99)
     r.resistance = Roles.protection(o, resistance)
     if Roles.shoots(o.path) then

@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
@@ -58,7 +59,7 @@ local function slotOf(level: number, place: number): C.Id
 end
 
 local function isLocked(town: W.Town, slot: C.Id): boolean
-    return bit32.btest(locked:get(town), bit32.lshift(1, slot))
+    return N.has(locked:get(town), slot)
 end
 
 local function openSlot(town: W.Town): C.Id
@@ -74,7 +75,7 @@ end
 
 local function seal(town: W.Town, slot: C.Id)
     if pending:get(town) - 1 == slot then release(town) end
-    locked:set(town, bit32.bor(locked:get(town), bit32.lshift(1, slot)))
+    locked:set(town, N.with(locked:get(town), slot))
 end
 
 -- A floor without other spells keeps the ones it has.

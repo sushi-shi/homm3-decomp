@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
+local N = require("../api/numbers")
 local W = require("../api/world")
 local U, S, trait = C.creature, C.spell, C.trait
 local Guard = require("./guard_helpers")
@@ -86,7 +87,7 @@ local function captains(e: E.BattleSetup, _: E.BattleSetupResult)
     local bits, info = 0, T.guard_growth.abilities()
     for i = 1, math.min(6, 1 + week // 3) do
         local power = powers[class][i]
-        bits = bit32.bor(bits, bit32.lshift(1, power))
+        bits = N.with(bits, power)
         info ..= " " .. string.sub(symbols, power + 1, power + 1)
     end
     talentsOf:set(C.side.defender, bits + 1)
