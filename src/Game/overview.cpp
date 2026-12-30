@@ -175,6 +175,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
         if (giOverviewType == OVERVIEW_TOWNS) {
             town* currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + row]);
+            // A town captured while a window is open over the overview
+            // leaves the list shorter than the rows.
+            if (!currTown)
+                break;
             i32 iLookup;
             hero* garrisonHero;
             i32 iOffsetToMon;
@@ -1417,6 +1421,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
         if (giOverviewType == OVERVIEW_TOWNS) {
             currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + iSlot]);
+            if (!currTown)
+                return 0;
 
             switch (codeY) {
             case OVERVIEW_TOWN_PORTRAIT_ID:

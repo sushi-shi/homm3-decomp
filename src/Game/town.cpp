@@ -745,12 +745,17 @@ void town::Deallocate()
     playerOwner = NO_PLAYER;
 
     // In a network game the local player can look at a town screen or
-    // Kingdom Overview during another player's turn. A town changing hands
-    // then closes both, since their town lists no longer match. The
-    // original kept using the stale lists.
+    // Kingdom Overview during another player's turn. In the HD edition a
+    // town changing hands then closes both, since their town lists no
+    // longer match. The original keeps the stale lists. An overview that
+    // lost one of its own rows closes in every build: a click on the row
+    // of a missing town or hero crashed. The town screen skips the entry of
+    // a missing town instead.
     if (gbRemoteOn && gpGame->GetLocalPlayer() != gpCurPlayer) {
-        RequestTownScreenClose();
-        RequestOverviewClose();
+        if (gHDOptions.active)
+            RequestTownScreenClose();
+        if (gHDOptions.active || player == gpGame->GetLocalPlayer())
+            RequestOverviewClose();
     }
 }
 

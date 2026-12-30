@@ -1809,9 +1809,10 @@ void townManager::SetupTown(bool fade)
     gpSoundManager->StartMP3(g_townMusic[currTown->townType]);
     NewStrips();
 
-    // Switching to another town also ends a split in progress and dims
-    // Split. The original kept the split mode, so the next click in the
-    // new town split from a stack that was no longer selected.
+    // Switching to another town also ends a split in progress. The original
+    // kept the split mode, so the next click in the new town split from a
+    // stack that was no longer selected. The HD edition dims Split too;
+    // the original leaves it lit after a stack was selected.
     loadedTownType = currTown->GetTownType();
     // Retail bug: divideStatus is not cleared here. Click Split for a stack
     // and then another town: RedrawTownScreen below reads the stack through
@@ -1826,9 +1827,10 @@ void townManager::SetupTown(bool fade)
     srcIndex = -2;
     currIndex = -2;
     divideStatus = 0;
-    townWindow->BroadcastMessage(
-        MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TTownScreenWindow::DIVIDE_ID,
-        widget::WIDGET_DIMMED);
+    if (gHDOptions.active)
+        townWindow->BroadcastMessage(
+            MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
+            TTownScreenWindow::DIVIDE_ID, widget::WIDGET_DIMMED);
 
     for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
@@ -2269,12 +2271,18 @@ void townManager::SetCommandAndText(message& msg)
         break;
     case TTownScreenWindow::TOWN_0_ID:
     case TTownScreenWindow::TOWN_1_ID:
-    case TTownScreenWindow::TOWN_2_ID:
-        sprintf(townText, cTownCommand[4],
-                gpGame->GetTownName(gpGame->GetLocalPlayer()->towns[
-                    townWindow->topTown
-                    + code - TTownScreenWindow::TOWN_0_ID]));
+    case TTownScreenWindow::TOWN_2_ID: {
+        // A town captured while the screen is open leaves an entry that
+        // names no town.
+        const i32 listedTown = gpGame->GetLocalPlayer()->towns[
+            townWindow->topTown + code - TTownScreenWindow::TOWN_0_ID];
+        if (listedTown == NO_TOWN_ID)
+            strcpy(townText, "");
+        else
+            sprintf(townText, cTownCommand[4],
+                    gpGame->GetTownName(listedTown));
         break;
+    }
     case TTownScreenWindow::BONUS_0_ID:
     case TTownScreenWindow::BONUS_1_ID:
     case TTownScreenWindow::BONUS_2_ID:
@@ -2283,6 +2291,11 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::BONUS_5_ID:
     case TTownScreenWindow::BONUS_6_ID:
     case TTownScreenWindow::BONUS_7_ID:
+        // The original has no text for the eighth.
+        if (code == TTownScreenWindow::BONUS_7_ID && !gHDOptions.active) {
+            strcpy(townText, "");
+            break;
+        }
         strcpy(townText,
                townWindow
                    ->growth_bonus_icon[code - TTownScreenWindow::BONUS_0_ID]
@@ -2298,6 +2311,11 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::BONUS_5_TEXT_ID:
     case TTownScreenWindow::BONUS_6_TEXT_ID:
     case TTownScreenWindow::BONUS_7_TEXT_ID:
+        // The original has no text for the eighth.
+        if (code == TTownScreenWindow::BONUS_7_TEXT_ID && !gHDOptions.active) {
+            strcpy(townText, "");
+            break;
+        }
         strcpy(townText,
                townWindow
                    ->growth_bonus_icon[code
@@ -3689,10 +3707,14 @@ void type_garrison_base_window::ViewArmy()
 // from here took it for a standing hero and put it down on its cell, so
 // the rest of the move worked on a map record that no longer matched
 // (crashes and stray objects). The current hero is set aside while the
-// window handles a message, and with it every adventure update keyed to
-// that hero.
+// hero screen is open (townManager::DoCommand). The HD edition does so for
+// every message the window handles, and with it every adventure update
+// keyed to that hero.
 i32 type_garrison_base_window::WindowHandler(message& msg)
 {
+    if (!gHDOptions.active)
+        return HandleMessage(msg);
+
     playerData* player = gpCurPlayer;
     const THeroID currentHero = player->currHero;
     player->currHero = eHeroNone;
@@ -4863,7 +4885,10 @@ buildingPopup:
                         townWindow
                             ->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID;
-                    if (g_activeTownSlot != index) {
+                    // A town captured while the screen is open leaves an
+                    // entry without a town.
+                    if (g_activeTownSlot != index
+                        && index < thisPlayer->numTowns) {
                         g_activeTownSlot = index;
                         currTown = gpGame->GetTown(
                             thisPlayer->towns[g_activeTownSlot]);
@@ -4871,9 +4896,9 @@ buildingPopup:
                     }
                 }
                 break;
-            // The eighth growth bonus, which can show the Portal of
-            // Summoning, has the same rollover and right-click popup as
-            // the others. The original handled only the first seven.
+            // Retail bug: the eighth growth bonus, which can show the
+            // Portal of Summoning, has no rollover or right-click popup.
+            // In the HD edition it has both, like the others.
             case TTownScreenWindow::BONUS_0_ID:
             case TTownScreenWindow::BONUS_1_ID:
             case TTownScreenWindow::BONUS_2_ID:
@@ -4882,7 +4907,9 @@ buildingPopup:
             case TTownScreenWindow::BONUS_5_ID:
             case TTownScreenWindow::BONUS_6_ID:
             case TTownScreenWindow::BONUS_7_ID:
-                if (rightClick)
+                if (rightClick
+                    && (gHDOptions.active
+                        || code != TTownScreenWindow::BONUS_7_ID))
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_ID);
                 break;
@@ -4894,7 +4921,9 @@ buildingPopup:
             case TTownScreenWindow::BONUS_5_TEXT_ID:
             case TTownScreenWindow::BONUS_6_TEXT_ID:
             case TTownScreenWindow::BONUS_7_TEXT_ID:
-                if (rightClick)
+                if (rightClick
+                    && (gHDOptions.active
+                        || code != TTownScreenWindow::BONUS_7_TEXT_ID))
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_TEXT_ID);
                 break;
@@ -5121,7 +5150,8 @@ buildingPopup:
     case MESSAGE_KEY_UP:
         switch (msg.codeX) {
         case KEYCODE_UP:
-            if (g_activeTownSlot > 0) {
+            if (g_activeTownSlot > 0
+                && g_activeTownSlot <= thisPlayer->numTowns) {
                 townWindow->DoTownKnob(true);
                 g_activeTownSlot--;
                 currTown = gpGame->GetTown(
@@ -5161,10 +5191,11 @@ buildingPopup:
 }
 
 // An allied hero can visit a town, and in a network game the local player
-// can look at a town during another player's turn. The town's owner may
-// not take over a hero of another player there: select its stacks, open
-// its hero screen, put it in the garrison or swap it in. The original
-// allowed all four, and the changes reached the other player's hero.
+// can look at a town during another player's turn. In the HD edition the
+// town's owner may not take over a hero of another player there: select
+// its stacks, open its hero screen, put it in the garrison or swap it in.
+// The original allows all four, and the changes reach the other player's
+// hero.
 //
 //   command          refused when
 //   select a slot    the strip's hero is not the local player's, or the
@@ -5237,7 +5268,7 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
 {
     i32 i;
 
-    if (!IsCommandAllowed(inCommand, isGarrison))
+    if (gHDOptions.active && !IsCommandAllowed(inCommand, isGarrison))
         return;
 
     switch (inCommand) {
@@ -5321,10 +5352,18 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
         break;
 
     case TOWN_COMMAND_VIEW_HERO:
-        // Closing the hero screen redraws only the garrison window. The
-        // original also redrew the whole adventure screen under it.
+        // Closing the hero screen in the HD edition redraws only the
+        // garrison window; the original also redraws the whole adventure
+        // screen under it. The current hero is set aside meanwhile
+        // (type_garrison_base_window::WindowHandler).
         if (isGarrison) {
+            playerData* player = gpCurPlayer;
+            const THeroID currentHero = player->currHero;
+            player->currHero = eHeroNone;
             HeroView(destStrip->m_thisHero->id, 1, 0, false);
+            player->currHero = currentHero;
+            if (!gHDOptions.active)
+                gpAdvManager->RedrawAdvScreen(false);
             garrisonWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
         } else if (!srcStrip->m_pos) {
