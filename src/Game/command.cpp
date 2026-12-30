@@ -340,6 +340,9 @@ int combatManager::Main(message& msg)
 {
     army* currentArmy;
     int result = 1;
+    // The music queued behind the opening fanfare (HD edition) starts once
+    // the fanfare has ended, unless the battle has turned quick.
+    gpSoundManager->StartQueuedMP3(!gConfig.QuickCombat);
     if (mainWindow && !IsQuickCombat() && HandleWindowKeys(msg))
         return MESSAGE_DISPATCH_CONSUME;
     do_animations();

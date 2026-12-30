@@ -95,9 +95,13 @@ Cursor Shadow).
 
 - **Another stack's range.** Holding the left **Shift** or **Ctrl** while the
   pointer is on a stack (on the battlefield or in the queue) shows that
-  stack's movement range beside the current stack's, in a shade of its
-  own. With `<UI.Battle.HighlightOnHover> = 1` it shows without a key.
-  Only on your own turn.
+  stack's movement range over the current stack's shading: the hexes it
+  reaches get a dark outline (`CCNSShd`), and those it could reach only
+  if no stack stood in its way a double one (`CCNSSh2`). On a lava
+  field or in an Inferno siege the outlines are light instead
+  (`<UI.Battle.Highlight.Lava.White> = 1`). With
+  `<UI.Battle.HighlightOnHover> = 1` it shows without a key. Only on
+  your own turn.
 - **Pointer shadow.** It shows only on hexes the current stack can
   reach, and for a two-hex creature covers both hexes it would stand on.
   When attacking, it shows where the attacker will stand.
@@ -126,6 +130,35 @@ battle's later random results from that shot on.
 
 The new-installation combat defaults (fastest speed, hex grid, movement
 and pointer shadows) come with the HD settings (see `SetGameDefaults`).
+
+## Spell book
+
+The spell book, in battle and on the adventure map, is HD's larger book
+(`SpelBk2` from the HD files): it covers the whole 800 x 600 canvas,
+framed and shadowed when the screen has room round it, and holds twelve
+spells a side, three across and four down, so 24 a page. The school
+tabs stand at its right edge, the bookmarks (combat spells, adventure
+spells, spell points, close) below the pages, and the help line runs
+along the foot. The book keeps its own colours whoever owns it, and the
+pages turn without the page-turning video, whatever "Spell book
+animation" says. Without HD's pictures the book is the original one.
+
+## Sounds
+
+Sounds never hold the game up. Where the original game waited for a
+sound to end before going on (the fanfare as a battle opens, a
+catapult's hit or miss, each patch of quicksand or each mine as it is
+laid, a shooter's shot, spell, morale and luck sounds, and on the
+adventure map the town's building sound, digging, the obelisk and the
+like), the sound plays on its own while the game goes on, and a window
+that closes no longer cuts its sound short.
+
+The battle's music starts when the opening fanfare has ended (or after
+ten seconds), with the first thing the battle does after that, and not
+at all once the battle has turned quick. Starting it stops the sound
+effects still playing, as the music always did. With HD+ the sounds
+still playing also stop before raised demons, a clone or a summoned
+elemental appear.
 
 ## Save before each battle
 

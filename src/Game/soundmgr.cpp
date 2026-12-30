@@ -9,6 +9,7 @@
 
 #include "advmgr.h"
 #include "cmbtmgr.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
@@ -150,6 +151,9 @@ soundManager::soundManager()
     InitializeCriticalSection(&section_sound_call);
     InitializeCriticalSection(&section_MP3_change);
     InitializeCriticalSection(&section_MP3_name_change);
+    m_musicCue = NULL_SAMPLE2;
+    m_musicCueDeadline = 0;
+    m_queuedMusic[0] = '\0';
 }
 
 // Prefer DirectSound. If the driver fails or reports emulation, switch
@@ -373,6 +377,8 @@ void soundManager::StopSample(HSAMPLE inSample)
 
 void soundManager::WaitSample(HSAMPLE sample, int time)
 {
+    if (SoundsPlayWithoutWaiting())
+        return;
     if (time < 0)
         time = SAMPLE_WAIT_MS;
     unsigned long deadline = GameTime::Get() + time;
@@ -567,7 +573,21 @@ void ClearMemSample(SAMPLE2 sample2)
     sample2.resSample = NULL;
 }
 
+bool SoundsPlayWithoutWaiting()
+{
+    return gHDOptions.active && kHDAsyncSounds;
+}
+
 SAMPLE2 LoadPlaySample(const char* cSampleName)
+{
+    if (SoundsPlayWithoutWaiting()) {
+        launch_sample(cSampleName);
+        return NULL_SAMPLE2;
+    }
+    return LoadPlaySampleOn(cSampleName, SOUND_CHANNEL_LOAD_PLAY);
+}
+
+SAMPLE2 LoadPlaySampleOn(const char* cSampleName, int channel)
 {
     SAMPLE2 memSample;
     if (!cSampleName)
@@ -575,9 +595,15 @@ SAMPLE2 LoadPlaySample(const char* cSampleName)
     memSample.resSample = ResourceManager::GetSample(cSampleName);
     if (!memSample.resSample)
         return NULL_SAMPLE2;
-    memSample.resSample->memSample.memCindex = SOUND_CHANNEL_LOAD_PLAY;
+    memSample.resSample->memSample.memCindex = channel;
     memSample.playSample = gpSoundManager->MemorySample(memSample.resSample);
     return memSample;
+}
+
+bool SampleIsPlaying(SAMPLE2 sample2)
+{
+    return gpSoundManager->DigitalReport(
+        sample2.playSample, soundManager::SAMPLE_INFO_PLAYING) != 0;
 }
 
 void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
@@ -888,6 +914,35 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
     } else {
         LeaveCriticalSection(&section_MP3_name_change);
     }
+}
+
+void soundManager::QueueMP3AfterSample(SAMPLE2 cue, const char* filename, int maxWaitMs)
+{
+    CancelQueuedMP3();
+    m_musicCue = cue;
+    m_musicCueDeadline = GameTime::Get() + maxWaitMs;
+    strncpy(m_queuedMusic, filename, sizeof(m_queuedMusic) - 1);
+    m_queuedMusic[sizeof(m_queuedMusic) - 1] = '\0';
+}
+
+void soundManager::StartQueuedMP3(bool play)
+{
+    if (!m_queuedMusic[0])
+        return;
+    if (SampleIsPlaying(m_musicCue) && !GameTime::IsPast(m_musicCueDeadline))
+        return;
+    char filename[sizeof(m_queuedMusic)];
+    strcpy(filename, m_queuedMusic);
+    CancelQueuedMP3();
+    if (play)
+        StartMP3(filename);
+}
+
+void soundManager::CancelQueuedMP3()
+{
+    ClearMemSample(m_musicCue);
+    m_musicCue = NULL_SAMPLE2;
+    m_queuedMusic[0] = '\0';
 }
 
 void soundManager::StopMP3()

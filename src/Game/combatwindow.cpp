@@ -517,6 +517,11 @@ int TCombatWindow::scroll_down(message& msg)
 void TCombatWindow::combat_message(const char* new_text,
                                    bool keep, bool priority)
 {
+    // A quick battle has no window: the battle calls this through its
+    // empty window pointer, so nothing here may be read before this test.
+    if (gpCombatManager->IsQuickCombat())
+        return;
+
     // The HD layouts show passing messages on the status line at once,
     // and keep each logged message on one line for the log window; with
     // the queue, the status line shows it too.
@@ -525,7 +530,7 @@ void TCombatWindow::combat_message(const char* new_text,
             SetStatusText(new_text);
             return;
         }
-        if (gpCombatManager->IsQuickCombat() || !new_text || !*new_text)
+        if (!new_text || !*new_text)
             return;
         std::string line(new_text);
         std::replace(line.begin(), line.end(), '\n', ' ');
@@ -534,8 +539,6 @@ void TCombatWindow::combat_message(const char* new_text,
             SetStatusText(line.c_str());
     }
 
-    if (gpCombatManager->IsQuickCombat())
-        return;
     if (!m_controlSubWindow->m_rolloverWidget)
         return;
     if (!gpCombatManager->bCombatShowIt)

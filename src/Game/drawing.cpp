@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <string.h>
 
 #include "drawing.h"
@@ -499,11 +500,8 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
         if (is_computer_action()
                 || !IsLocalHuman[currentArmy->get_controlling_side()])
             memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
-        else {
+        else
             SetupGridForArmy(currentArmy);
-            if (m_hoverRangeStack)
-                AddHoverRange();
-        }
     }
 
     if (bPostGridIsClean)
@@ -581,15 +579,9 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
         if (newGrid) {
             for (i = 0; i < COMBAT_GRID_CELLS; i++) {
                 if (iCurDrawGridShade[i]) {
-                    // With another stack's range shown, the HD edition's
-                    // shades tell the two apart.
-                    Bitmap816* shade = CombatCellShaded;
-                    if (m_hoverRangeStack && m_rangeShade && m_hoverRangeShade)
-                        shade = iCurDrawGridShade[i] == HOVER_RANGE_SHADE
-                            ? m_hoverRangeShade : m_rangeShade;
                     SaveScreenPostGrid->Darken(
                         cell[i].hexULX, cell[i].hexULY, COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
-                        shade, 0, 0);
+                        CombatCellShaded, 0, 0);
                     update = 1;
                 }
             }
@@ -658,6 +650,7 @@ void combatManager::DrawBackground()
                              COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT,
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
+    DrawHoverRange();
     SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT,
                      &field, 0, 0, false);
     bBackgroundDrawn = 1;
@@ -1875,10 +1868,11 @@ bool combatManager::HDHoverExtensions()
         && (HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_HOVER);
 }
 
-// The HD edition shows another stack's range beside the current stack's
+// The HD edition shows another stack's range over the current stack's
 // while the pointer is on it (on the battlefield or in the queue): always
 // with UI.Battle.HighlightOnHover, else while Shift or Ctrl is held. It
-// needs the movement shadow, and a human player's turn.
+// needs the movement shadow, and a human player's turn. The battlefield is
+// drawn again with it.
 void combatManager::ShowHoverRange(army* stack)
 {
     m_pointerStack = stack;
@@ -1892,29 +1886,75 @@ void combatManager::ShowHoverRange(army* stack)
     if (stack == m_hoverRangeStack)
         return;
     m_hoverRangeStack = stack;
-    if (UpdateGrid(0, 1))
-        DrawFrame();
+    if (stack)
+        FindHoverRange();
+    bBackgroundDrawn = 0;
+    ResetLimitCreature();
+    DrawFrame(true, false, false, 0, true, false);
 }
 
 // The other stack's search runs as on its own turn, outside the tactics
-// phase, then the current stack's again, which leaves the hexes and the
-// search as the current stack needs them. Hexes only the other stack
-// reaches get their own shade.
-void combatManager::AddHoverRange()
+// phase: once with the stacks where they stand, once with the field
+// cleared of them. Then the current stack's search runs again, which
+// leaves the hexes and the search as the current stack needs them.
+void combatManager::FindHoverRange()
 {
-    unsigned char hoverShade[COMBAT_GRID_CELLS];
     const ECombatSide savedControl = currControl;
     const bool savedPlacement = InPlacementPhase;
+    std::vector<hexcell> savedCells(cell, cell + COMBAT_GRID_CELLS);
     currControl = m_hoverRangeStack->get_controlling_side();
     InPlacementPhase = false;
+
     SetupGridForArmy(m_hoverRangeStack);
-    memcpy(hoverShade, iCurDrawGridShade, sizeof(hoverShade));
+    int i;
+    for (i = 0; i < COMBAT_GRID_CELLS; i++)
+        m_hoverRange[i] = iCurDrawGridShade[i] ? HOVER_RANGE_REACH : 0;
+    for (i = 0; i < COMBAT_GRID_CELLS; i++)
+        cell[i].armyGroup = NO_COMBAT_STACK;
+    SetupGridForArmy(m_hoverRangeStack);
+    for (i = 0; i < COMBAT_GRID_CELLS; i++) {
+        if (iCurDrawGridShade[i])
+            m_hoverRange[i] |= HOVER_RANGE_FREE_REACH;
+    }
+
+    std::copy(savedCells.begin(), savedCells.end(), cell);
     currControl = savedControl;
     InPlacementPhase = savedPlacement;
     SetupGridForArmy(get_current_army());
+}
+
+// A lava field (a lava battlefield or an Inferno siege), on which the
+// HD edition can light the other stack's range up instead of darkening it.
+static bool LavaField(const char* background)
+{
+    return background
+        && (strncmp(background + 4, "Lava", 4) == 0
+            || strncmp(background + 4, "LvSt", 4) == 0
+            || strncmp(background, "SgIn", 4) == 0);
+}
+
+// Over the current stack's shading the other stack's range darkens its
+// hexes to a quarter, in its own shade for those it reaches only past the
+// other stacks; on lava fields with UI.Battle.Highlight.Lava.White it
+// lightens them instead.
+void combatManager::DrawHoverRange()
+{
+    if (!m_hoverRangeStack || !m_rangeShade || !m_hoverRangeShade)
+        return;
+    const bool lighten = gHDOptions.battleLavaShadingWhite && LavaField(cBkgName);
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
-        if (!iCurDrawGridShade[i] && hoverShade[i])
-            iCurDrawGridShade[i] = HOVER_RANGE_SHADE;
+        if (!m_hoverRange[i])
+            continue;
+        Bitmap816* shade = (m_hoverRange[i] & HOVER_RANGE_REACH)
+            ? m_rangeShade : m_hoverRangeShade;
+        if (lighten)
+            SaveScreenPostGrid->Lighten(cell[i].hexULX, cell[i].hexULY,
+                                        COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                                        shade, 0, 0);
+        else
+            SaveScreenPostGrid->DarkenToQuarter(cell[i].hexULX, cell[i].hexULY,
+                                                COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                                                shade, 0, 0);
     }
 }
 
@@ -1933,7 +1973,7 @@ bool combatManager::PointerShadowHexes(int hex, std::vector<long>& hexes)
     const army* current = get_current_army();
     if (cell[hex].HasArmy() && cell[hex].get_army() != current)
         return false;
-    if (!iCurDrawGridShade[hex] || iCurDrawGridShade[hex] == HOVER_RANGE_SHADE)
+    if (!iCurDrawGridShade[hex])
         return true;
     if (!current->Is(creatureDoubleWide)) {
         if (!(cell[hex].attributes & hexcell::IS_BLOCKED))
@@ -1949,7 +1989,7 @@ bool combatManager::PointerShadowHexes(int hex, std::vector<long>& hexes)
             continue;
         if (cell[tail].HasArmy() && cell[tail].get_army() != current)
             continue;
-        if (!iCurDrawGridShade[tail] || iCurDrawGridShade[tail] == HOVER_RANGE_SHADE)
+        if (!iCurDrawGridShade[tail])
             continue;
         hexes.push_back(tail < hex ? tail : hex);
         hexes.push_back(tail < hex ? hex : tail);

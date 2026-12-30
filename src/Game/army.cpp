@@ -3177,9 +3177,11 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     startY = gpCombatManager->cell[gridIndex].refY
              + sMonFrameInfo.iMissileOffset[pose][1];
 
-    sample* sample2b = ResourceManager::GetSample(
-        levelsDestroyed == 0 ? "WallMiss.82m"
-                             : "WallHit.82m");
+    // The HD edition plays the hit or the miss without waiting for it.
+    const char* const hitSound = levelsDestroyed == 0 ? "WallMiss.82m"
+                                                      : "WallHit.82m";
+    sample* sample2b = SoundsPlayWithoutWaiting()
+        ? NULL : ResourceManager::GetSample(hitSound);
     gpCombatManager->ResetLimitCreature();
     gpCombatManager->MarkCreatureEffect(group, index);
     gpCombatManager->ComputeMaxExtent();
@@ -3198,7 +3200,11 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     currFrameIndex = 0;
     gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
                                            missileIcon);
-    HSAMPLE hit_sample = gpSoundManager->MemorySample(sample2b);
+    HSAMPLE hit_sample = NULL;
+    if (SoundsPlayWithoutWaiting())
+        launch_sample(hitSound);
+    else
+        hit_sample = gpSoundManager->MemorySample(sample2b);
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0
