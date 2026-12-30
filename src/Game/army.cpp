@@ -2027,7 +2027,11 @@ double army::get_unit_combat_value(i32 lowest_attack, i32 lowest_defense,
                     * akCreatureTypeTraits[armyType].baseFightValue;
     if (Is(creatureSiegeWeapon | creatureSummoned)) {
         i32 total = get_total_hit_points(false);
+#if HOMM3_FIX_BUGS
+        double sum = 0;
+#else
         i32 sum = 0;
+#endif
         i32 i;
         army* stack = gpCombatManager->Armies[group];
         for (i = 0; i < gpCombatManager->numArmies[group]; i++, stack++) {
@@ -2079,10 +2083,21 @@ i32 army::get_loss_combat_value(i32 lowest_attack, i32 lowest_defense,
 i32 army::get_total_hit_points(bool simulated) const
 {
     i32 total;
-    if (Is(creatureClone))
+    if (Is(creatureClone)) {
         total = 1;
-    else
+    } else {
+        // Retail bug: the product no longer fits when a stack has more than
+        // 2,147,483,647 hit points. The total is then usually negative, and
+        // the computer takes the stack for dead.
+#if HOMM3_FIX_BUGS
+        const i64 exactTotal = static_cast<i64>(numTroops) * sMonInfo.hitPoints
+                               - residualDamage;
+        total = exactTotal > MAX_TOTAL_HIT_POINTS
+            ? MAX_TOTAL_HIT_POINTS : static_cast<i32>(exactTotal);
+#else
         total = numTroops * sMonInfo.hitPoints - residualDamage;
+#endif
+    }
     if (simulated) {
         total -= AI_expected_damage;
         total = max(total, 0);
