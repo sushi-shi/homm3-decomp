@@ -184,7 +184,7 @@ void TLevelUpWindow::ShowHero(bool quickView)
         gpCurPlayer = &gpGame->player[giCurPlayer];
     }
     SetHeroScreenFromLevelUp(true);
-    HeroView(m_hero->id, 1, 1, quickView);
+    HeroView(m_hero->id, true, true, quickView);
     SetHeroScreenFromLevelUp(false);
     giCurPlayer = turn;
     gpCurPlayer = turnPlayer;
