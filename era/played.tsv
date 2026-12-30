@@ -1,0 +1,41 @@
+feature	area	result	seen	commit
+tower_training	world	fixed	Before a siege on day 8 the towers held 5 and 3 archers more and shot 33 and 31 damage, but the siege trained nobody. Now it does: 10 and 6 after it.	1b44588e73
+leave_troops	world	works	Ctrl and a right click left 30 Pikemen beside the hero. Two kinds at once were refused. Without Loyal Troops they scattered at the next visit.	
+loyal_troops	world	works	30 Pikemen left behind asked to return and joined again, also after saving and loading.	
+leave_artifacts	world	fixed	No artifact could be marked in the window. Now a scroll of Town Portal was left, saved, loaded and picked up again.	b48e0af838
+sylvan_centaurs	world	works	Ctrl on 7 Grand Elves beside 4 Centaur Captains asked and left 3 Grand Elves and 4 Sylvan Centaurs.	
+demolition	world	fixed	Tomb of Souls torn down for 560 gold to 7 Wights and 350 to the town, 2 wood left. Four Vampires were beaten instead of paid. A town without its hall became a haunted house, was closed until day 7, sold 5 Ghosts for 1750 gold and rose again as a Stronghold, whose picture came only after reopening the town. Now it comes at once. The window of Jeddite is out of reach: no hero of this game has his specialty.	1a25f9c5e6
+accumulating_dwellings	world	works	Over one week dwellings with 4, 15 and 8 creatures had 8, 30 and 16 to hire.	
+accumulating_guards	world	works	Over one week guards of 3, 6 and 9 grew to 6, 12 and 18.	
+wild_dwellings	world	works	Dwellings 91 to 100 appeared, such as one with 2 Sorceresses, 2 Enchanters and 2 War Zealots behind three times as many guards.	
+elite_dwellings	world	works	Dwellings 80, 83, 84 and 86 of tier eight and one of Azure Dragons stood on the converted map.	
+rich_chests	world	works	Chests of 1000 and 2000 gold held 2500 on the converted map.	
+double_neutrals	world	works	With Neutral Growth 16 Dwarves became 74 and 27 Wolf Riders 98: the opening bonus, then doubled.	
+wild_reinforcements	world	works	Together with Neutral Growth 108 Zombies and allies grew to 133 in the second week.	
+no_cartographers	world	works	The one cartographer of the map gave way to a Cover of Darkness.	
+guarded_mines	world	works	17 of 55 mines got three stacks, such as 18 Walking Dead, 11 Wights and 39 Skeletons at a mercury mine and 25 Rogues, 50 Halflings and 15 Nomads at a gold mine.	
+grounded_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+sealed_tomes	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_magic_suppression	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_shackles	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_campaign_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_rare_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_commander_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_banners	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_ferocity	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+rebalanced_heroes	world	works	Read back for all 156 heroes: Thunar has Advanced Tactics and gold each day, Sylvia Expert Navigation, Thant trains Skeletons into Skeleton Warriors, Pyre a Ballista.	
+rampart_dragons	world	works	Rampart breeds Faerie Dragons for 12000 gold and 5 crystal and Diamond Dragons for 12500 and 4.	
+mixed_skills	world	works	The second skill of the heroes came from all three groups.	
+wild_monsters	world	works	14 of 209 bands became others with a hostile temper, such as 4 Gold Dragons turned into 2 Diamond Dragons and 21 Earth Elementals into 21 Arctic Sharpshooters.	
+wild_ghosts	world	works	Two bands of Wights and Beholders, 23 and 18 strong, became 11 and 9 Ghosts.	
+neighboring_recruits	world	works	Two Sorceresses shared a dwelling with 2 Enchanters and 2 War Zealots behind 6 guards of each kind.	
+upgraded_dwellings	world	works	12 of 59 dwellings bred the upgrade, one with Archangels and 3 of them as guards.	
+higher_tiers	world	works	On day one 29 of 209 bands changed: 36 Cyclopes gave way to 12 Behemoths and 52 Horned Demons to 5 Arch Devils.	
+mixed_neutrals	world	works	74 Dwarves became 19 and 19 Sylvan Centaurs around 25 Dwarves. 160 of 209 bands had two to seven stacks and kept them for a week.	
+random_starts	world	works	Read back: skills followed specialties, 87 of 156 heroes bore 117 curses, three dwellings were forbidden in one town, growths moved by up to 40 percent in pairs.	
+extension_heroes	world	works	Read back: Adrienne, Catherine, Gelu, Mutare, Roland and five more heroes were free for the taverns.	
+no_assembly	world	works	Read back in the game: 49 parts of combinations belong to none any more.	
+wogify	world	works	Back for Revenge: 17 of 19 flags, 8 of 15 Marletto Towers and 6 of 12 idols became other sites, one of each kind stayed. 31 more dwellings stood on the map.	
+power_stones	world	works	17 chests with Commander stones lay on the map in place of rare resources.	
+wild_relics	world	works	Five of 24 artifacts became Mithril Mail, Axe of Smashing, Helm of Immortality, Dragon Eye Ring and Gate Key, and 9 of 16 banks held a Warlord's Banner.	
+wild_banks	world	works	Two Vampire banks, one bank of Battle Dwarves and three Lost Bottles at sea stood on the converted map.	
