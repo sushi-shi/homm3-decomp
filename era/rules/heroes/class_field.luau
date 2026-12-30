@@ -8,7 +8,7 @@ local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Facts = require("./class_facts")
-local game, ui = W.game, W.ui
+local ui = W.ui
 
 type PerSide = State.Saved<number>
 type PerStack = State.Saved<W.Stack>

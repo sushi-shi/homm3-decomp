@@ -7,7 +7,6 @@ local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Officers = require("./career_officers")
 local Paths = require("./career_progression")
-local game = W.game
 
 local function leader(hero: W.Hero): E.Adventurer
     local career = Paths.follow(hero)

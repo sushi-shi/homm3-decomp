@@ -218,7 +218,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
     local count = if asleep then 100 else 200
     local rows = {words.fightRogues({count = count, troops = G.name("units", rogue)})}
     local hired = signed(hero)
-    local offers = if hired:get(cave) == W.game.day then {} else contracts(hero, owner, disposition)
+    local offers: {Contract} = if hired:get(cave) == W.game.day then {} else contracts(hero, owner, disposition)
     for _, contract in ipairs(offers) do
         table.insert(rows, words.contractPrice({gold = contract.fee, job = contract.name}))
     end

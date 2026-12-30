@@ -497,8 +497,8 @@ local function cleanse(battle: W.Battle)
                 for _, id in ipairs(ward.harmful) do
                     if stack:effect(id) <= 0 or G.roll(0, 99) >= chance then continue end
                     -- It lasts for this round alone.
-                    local grade = stack:effectRank(id)
-                    if stack:effect(id) > 1 and stack:dispel(id) then stack:affect(id, 1, grade) end
+                    local held = stack:effectRank(id)
+                    if stack:effect(id) > 1 and stack:dispel(id) then stack:affect(id, 1, held) end
                     cue(battle, nil, {sound = "CURE.wav"})
                 end
             end

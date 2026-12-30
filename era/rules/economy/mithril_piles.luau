@@ -5,7 +5,6 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local W = require("../api/world")
 local goods = C.resource
 
 -- What a bar is worth to the computer, in gold.

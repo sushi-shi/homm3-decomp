@@ -21,7 +21,7 @@ local Magic = require("./class_magic")
 local Officers = require("./career_officers")
 local Reaction = require("./class_reaction")
 local text, trait, spell, kept, mark = T.advanced_classes.battle, C.trait, C.spell, Field.kept, Field.mark
-local game, ui, cue = W.game, W.ui, Field.cue
+local game, cue = W.game, Field.cue
 
 local kinds: {[string]: Field.Order} = {
     move = "move", defend = "defend", melee = "attack", shoot = "shoot", creatureSpell = "cast", spell = "hero",
@@ -81,7 +81,7 @@ local function begin(e: E.Aiming, stack: W.Stack, order: Field.Order)
     if not own then return end
     local o = own.officer
     if not battle.quick and (order == "attack" or order == "shoot") then
-        mark.strikes:set(stack, train(battle, stack, own, order))
+        mark.strikes:set(stack, train(battle, stack, own, order :: Field.Order))
     end
     if not Magic.officer(stack.creature) then return end
     if order == "attack" and target and target.alive and Blows.gift(stack.creature, o, 3)

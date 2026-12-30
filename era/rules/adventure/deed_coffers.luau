@@ -10,7 +10,7 @@ local words = require("../api/text").deed_chests
 
 local deed, tomes, scroll = 1, 2, 3
 local variant = 5
-local gold, picture, skill = C.resource.gold, C.picture, C.skill
+local gold, picture = C.resource.gold, C.picture
 
 -- What lies in the chest, 0 for nothing, and the square of the mine that a
 -- deed names, counted from 1. One number decides about the tomes and the

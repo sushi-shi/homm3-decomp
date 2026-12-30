@@ -10,7 +10,7 @@ local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Roles = require("./career_officer_roles")
-local game, ui = W.game, W.ui
+local ui = W.ui
 
 local fireMage, ancient = 1, 2
 local credits = 125

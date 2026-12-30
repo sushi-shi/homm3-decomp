@@ -2,7 +2,6 @@
 -- What a computer player gets, sells and restores without anybody's order.
 local C = require("../api/catalog")
 local E = require("../api/events")
-local W = require("../api/world")
 local Sales = require("../economy/surplus_sales")
 
 local R = C.resource

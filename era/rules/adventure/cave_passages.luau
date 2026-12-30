@@ -10,7 +10,7 @@ local rogues = require("./cave_rogues")
 local terrain = require("./cave_terrain")
 local words = require("../api/text").adventure_cave
 
-local gold, creature, picture = C.resource.gold, C.creature, C.picture
+local gold, creature = C.resource.gold, C.creature
 local archers, graves, mirror = 1, 4, 8
 local hideout, hermit, pool, orb, cache, altar = 9, 10, 11, 12, 13, 14
 local rooms = {

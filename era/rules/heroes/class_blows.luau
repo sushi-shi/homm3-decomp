@@ -23,7 +23,7 @@ local Officers = require("./career_officers")
 local Reaction = require("./class_reaction")
 local Spells = require("./officer_spells")
 local text, trait, kept, mark, percent = T.advanced_classes.battle, C.trait, Field.kept, Field.mark, A.percent
-local game, ui = W.game, W.ui
+local ui = W.ui
 
 export type Blow = Reaction.Blow
 

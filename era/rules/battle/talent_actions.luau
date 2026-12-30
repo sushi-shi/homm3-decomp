@@ -233,7 +233,7 @@ local function cast(battle: W.Battle, actor: W.Stack, target: W.Stack, order: st
     if f.rank < 0 or not (battle:human(0) or battle:human(1)) then return end
     for pass = 1, #order do
         local kind = string.sub(order, pass, pass)
-        local lines = if extra and kind == "k" then table.clone(f.lines) else f.lines
+        local lines: Lines.Lines = if extra and kind == "k" then table.clone(f.lines) else f.lines
         if extra and kind == "k" then table.insert(lines, extra) end
         for _, line in ipairs(lines) do
             if line.kind ~= kind then continue end
@@ -362,7 +362,7 @@ local function block(e: E.Landing, r: E.LandingResult)
     local stack = e.stack
     local f = Ranks.of(stack)
     local percent = if stack.creature == unit.dracolich then 20 else 0
-    local part, chance = 0, 0
+    local part: number, chance: number = 0, 0
     for _, line in ipairs(f.lines) do
         if line.kind == "B" then
             percent = Lines.truncate(Lines.modify(0, line, f.rank) + 0.5)
@@ -384,15 +384,17 @@ local function block(e: E.Landing, r: E.LandingResult)
     end
     if f.rank < 0 then return end
     local held = chance > 0 and G.roll(1, 100) <= chance
+    -- The analyzer loses the type of `part` after the loop above.
+    local share: number = part or 0
     if f.order == guarding and G.roll(1, 100) <= 25 then
-        part = if held then math.max(part, 50) else 50
+        share = if held then math.max(share, 50) else 50
         held = true
         chance = math.max(chance, 25)
     end
-    if not held or part < 1 then return end
+    if not held or share < 1 then return end
     stack:show(effect.partialBlock)
-    say("zcrexp.txt", 256, 1, {tostring(part), tostring(chance)})
-    r.amount = Lines.truncate(r.amount * (100 - math.min(100, part)) / 100)
+    say("zcrexp.txt", 256, 1, {tostring(share), tostring(chance)})
+    r.amount = Lines.truncate(r.amount * (100 - math.min(100, share)) / 100)
 end
 
 return table.freeze({

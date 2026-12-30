@@ -1,6 +1,5 @@
 --!strict
 local E = require("../api/events")
-local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local A = require("./class_traits")
@@ -101,7 +100,7 @@ local function heroPage(e: E.Clicked, r: E.ClickedResult)
     elseif item == "backpackArrow" then
         page = "sets"
     end
-    if page and show(hero, page, right) then r.handled = true end
+    if page ~= nil and show(hero, page :: string, right) then r.handled = true end
 end
 
 local keyPages: {[number]: string} = {
