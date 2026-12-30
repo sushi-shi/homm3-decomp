@@ -3410,7 +3410,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 if (msg.codeX == widget::WIDGET_SELECT
                     && TakesArmyShortcut(slot, msg.qualifier)
                     && ArmyShortcutClick(msg.qualifier, &gpHVHero->heroArmy,
-                                         slot, NULL, true, -1)) {
+                                         slot, NULL, true, NO_ARMY_SLOT)) {
                     Refresh();
                 } else if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {

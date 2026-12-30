@@ -3889,7 +3889,7 @@ void type_random_map_generator::nameMirrorPortals()
     for (i = 0; i < m_mirrorPortals.size(); ++i) {
         for (side = 0; side < 2; ++side) {
             const TRmgMirrorPortalKind& kind = m_mirrorPortals[i].m_sides[side];
-            if (kind.m_named || kind.m_colour >= 32)
+            if (kind.m_named || kind.m_colour >= TMirrorPortals::COLOUR_BITS)
                 continue;
             if (kind.m_objectType == LITH_TWOWAY)
                 m_mirrorColours.twoWay |= 1 << kind.m_colour;
@@ -9222,7 +9222,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                 break;
             case UNDERGROUND_GATE:
                 // A mirrored map's underground does not exist yet.
-                if (m_map.get_levels() == 1)
+                if (m_map.get_levels() == MAP_LEVELS_SURFACE_ONLY)
                     break;
                 nextPosition = position;
                 nextPosition.m_z = 1 - position.m_z;

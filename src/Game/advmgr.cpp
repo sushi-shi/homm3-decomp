@@ -479,7 +479,7 @@ advManager::advManager()
     m_mapDrag.active = false;
     m_spaceReleased = false;
     m_drawMapGrid = false;
-    m_bottomArmySlot = -1;
+    m_bottomArmySlot = NO_ARMY_SLOT;
     m_mapChecked = false;
     animFrame = 0;
     animCtr = 0;
@@ -1496,7 +1496,7 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         && ClickBottomArmy(msg, (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0))
         return 1;
     if (gHDOptions.active && !onPanel && m_bottomArmySlot >= 0)
-        MarkBottomArmySlot(-1);
+        MarkBottomArmySlot(NO_ARMY_SLOT);
 
     const i32 heroSlot = advWindow->HeroSlotOf(msg.codeY);
     const i32 townSlot = advWindow->TownSlotOf(msg.codeY);
@@ -8770,7 +8770,7 @@ armyGroup* advManager::BottomPanelArmy(hero*& owner)
     return NULL;
 }
 
-// The army slot under a screen point of the status panel, or -1.
+// The army slot under a screen point of the status panel, or NO_ARMY_SLOT.
 //
 //   +------------------+
 //   |   0     1     2  |  each slot: from 1 left of its icon to 34
@@ -8789,7 +8789,7 @@ i32 advManager::BottomArmySlotAt(i32 x, i32 y) const
         if (x >= slotX - 1 && x <= slotX + 34 && y >= slotY - 7 && y <= slotY + 39)
             return slot;
     }
-    return -1;
+    return NO_ARMY_SLOT;
 }
 
 void advManager::MarkBottomArmySlot(i32 slot)
@@ -8808,10 +8808,10 @@ bool advManager::ClickBottomArmy(const message& msg, bool rightClick)
 {
     hero* owner;
     armyGroup* army = BottomPanelArmy(owner);
-    const i32 slot = army ? BottomArmySlotAt(msg.mouseX, msg.mouseY) : -1;
+    const i32 slot = army ? BottomArmySlotAt(msg.mouseX, msg.mouseY) : NO_ARMY_SLOT;
     if (slot < 0) {
         if (m_bottomArmySlot >= 0)
-            MarkBottomArmySlot(-1);
+            MarkBottomArmySlot(NO_ARMY_SLOT);
         return false;
     }
 
@@ -8826,14 +8826,14 @@ bool advManager::ClickBottomArmy(const message& msg, bool rightClick)
     if (marked >= 0 && marked != slot && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)
         && (army->armies[slot] == eCreatureNone
             || army->armies[slot] == army->armies[marked])) {
-        m_bottomArmySlot = -1;
+        m_bottomArmySlot = NO_ARMY_SLOT;
         army->SplitArmy(marked, army, slot, false, false);
         UpdBottomView(true, true, true);
         return true;
     }
 
-    if (ArmyShortcutClick(msg.qualifier, army, slot, NULL, owner != NULL, -1)) {
-        m_bottomArmySlot = -1;
+    if (ArmyShortcutClick(msg.qualifier, army, slot, NULL, owner != NULL, NO_ARMY_SLOT)) {
+        m_bottomArmySlot = NO_ARMY_SLOT;
         if (owner && CurrentBottomView == BVTYPE_HERO)
             RecomputeHeroMovement(owner);
         UpdBottomView(true, true, true);
@@ -8845,7 +8845,7 @@ bool advManager::ClickBottomArmy(const message& msg, bool rightClick)
             MarkBottomArmySlot(slot);
         return true;
     }
-    m_bottomArmySlot = -1;
+    m_bottomArmySlot = NO_ARMY_SLOT;
     if (marked == slot) {
         TCreatureType before[armyGroup::ARMY_GROUP_SLOT_COUNT];
         i32 i;

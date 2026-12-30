@@ -41,10 +41,11 @@ struct TMirrorPortals {
     u32 twoWay;
 
     TMirrorPortals() : entrances(0), exits(0), twoWay(0) {}
-    // A colour from 32 on counts as one that leads across.
+    // A colour without a bit counts as one that leads across.
+    enum { COLOUR_BITS = 32 };
     static bool Has(u32 colours, i32 colour)
     {
-        return colour >= 32 || ((colours >> colour) & 1) != 0;
+        return colour >= COLOUR_BITS || ((colours >> colour) & 1) != 0;
     }
     // The entrances of a colour without exits lead to each other. The
     // templates of HD use the one-way portals this way, as eight more kinds

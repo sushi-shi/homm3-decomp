@@ -409,6 +409,10 @@ extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWea
 // Index with alignment + 1 so neutral alignment -1 selects the first entry.
 extern const char* CreatureBackgroundNames[kNumTownTypes + 1];
 
+// No slot of an army: none is free, none is chosen, or the army's portrait
+// is meant.
+#define NO_ARMY_SLOT (-1)
+
 class armyGroup {
 public:
     enum { ARMY_GROUP_SLOT_COUNT = 7 };
@@ -508,7 +512,7 @@ public:
                    bool keepLast);
     // Every stack to another army, strongest first. With keepLast the
     // army keeps one creature of keepSlot's stack (of the weakest stack
-    // when keepSlot is empty or -1). Stacks with no room stay.
+    // when keepSlot is empty or NO_ARMY_SLOT). Stacks with no room stay.
     void MoveArmy(armyGroup& destination, EStackLanding landing,
                   bool keepLast, i32 keepSlot);
     // One creature into the first empty slot of another army.

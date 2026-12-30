@@ -312,7 +312,7 @@ void TCombatControlSubWindow::ShowTurnOrder(i32 currentRound)
         } else {
             army* stack = turns[turn].stack;
             const i32 player = gpCombatManager->iPlayer[stack->group];
-            queueCell->ShowStack(stack, player < kNumPlayers ? player : -1);
+            queueCell->ShowStack(stack, player < kNumPlayers ? player : NO_PLAYER);
             turn++;
         }
     }
@@ -473,7 +473,7 @@ TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id, TQueuePortraits* portra
     m_stack = NULL;
     m_type = eCreatureNone;
     m_count = 0;
-    m_player = -1;
+    m_player = NO_PLAYER;
     m_round = 0;
     m_frame = FRAME_PLAIN;
     m_background = ResourceManager::GetBitmap816("hdq_roun.pcx");

@@ -1558,7 +1558,7 @@ bool swapManager::DoArmyShortcut(i32 iHero, i32 slot, i32 qualifier)
         || CompletesSplit(*this, iHero, slot, qualifier))
         return false;
     if (!ArmyShortcutClick(qualifier, &m_heroes[iHero]->heroArmy, slot,
-                           &m_heroes[1 - iHero]->heroArmy, true, -1))
+                           &m_heroes[1 - iHero]->heroArmy, true, NO_ARMY_SLOT))
         return false;
     Refresh();
     return true;

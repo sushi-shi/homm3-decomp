@@ -103,7 +103,7 @@ public:
     virtual ~TBattleQueueCell();
     virtual void Draw() const;
 
-    // player is the owner's colour, -1 for none.
+    // player is the owner's colour, NO_PLAYER for none.
     void ShowStack(army* stack, i32 player);
     void ShowRound(i32 round);
     void ShowNothing();

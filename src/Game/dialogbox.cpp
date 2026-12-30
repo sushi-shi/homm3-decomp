@@ -7,6 +7,7 @@
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
+#include "playercount.h"
 #include "resourcemanager.h"
 #include "screengeometry.h"
 #include "textwdgt.h"
@@ -255,7 +256,7 @@ textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id)
 //     2 7 7 7 7 3
 //
 // The corners are drawn last and overlap on a box smaller than two frame
-// pieces. Without a player (-1) the frame keeps the sprite's colours.
+// pieces. With NO_PLAYER the frame keeps the sprite's colours.
 static void AddBox(std::vector<widget*>& widgets, i32 boxWidth, i32 boxHeight,
                    i32 firstId, const char* texture, const char* sprite,
                    i32 edge, i32 player, bool barBelow)
@@ -314,7 +315,7 @@ void AddBlueFrame(std::vector<widget*>& widgets, i32 boxWidth,
     if (ResourceManager::FindOverrideFile("DlgBluBk.bmp")
             && ResourceManager::FindOverrideFile("DlgBluBo.def"))
         AddBox(widgets, boxWidth, boxHeight, firstId, "DlgBluBk.pcx",
-               "DlgBluBo.def", 42, -1, false);
+               "DlgBluBo.def", 42, NO_PLAYER, false);
     else
         AddPlayerFrame(widgets, boxWidth, boxHeight, 0, firstId);
 }

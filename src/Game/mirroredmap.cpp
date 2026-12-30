@@ -399,10 +399,10 @@ void OfferTravelSpells()
     bool portal = false;
     for (i = 0; i < towns.size(); ++i) {
         const town& where = towns[i];
-        if (GuildHasLevel(where, 5)) {
-            fifthSlots += GuildSpells(where, 5);
-            for (slot = 0; slot < GuildSpells(where, 5); ++slot) {
-                if (where.townSpells[4][slot] == eSpellDimensionWalk)
+        if (GuildHasLevel(where, MAGE_GUILD_LEVELS)) {
+            fifthSlots += GuildSpells(where, MAGE_GUILD_LEVELS);
+            for (slot = 0; slot < GuildSpells(where, MAGE_GUILD_LEVELS); ++slot) {
+                if (where.townSpells[MAGE_GUILD_LEVELS - 1][slot] == eSpellDimensionWalk)
                     ++doors;
                 if (where.townSpells[4][slot] == eSpellFlight)
                     ++flights;
@@ -446,7 +446,7 @@ void OfferTravelSpells()
         }
         i32 place = Random(0, others - 1);
         for (i = 0; others > 0 && i < towns.size(); ++i) {
-            if (!GuildHasLevel(towns[i], 5))
+            if (!GuildHasLevel(towns[i], MAGE_GUILD_LEVELS))
                 continue;
             SpellID* const spells = towns[i].townSpells[4];
             const i32 count = GuildSpells(towns[i], 5);
@@ -478,7 +478,7 @@ void OfferTravelSpells()
             others = 1;
         i32 place = Random(0, others - 1);
         for (i = 0; others > 0 && i < towns.size(); ++i) {
-            if (!GuildHasLevel(towns[i], 5))
+            if (!GuildHasLevel(towns[i], MAGE_GUILD_LEVELS))
                 continue;
             SpellID* const spells = towns[i].townSpells[4];
             const i32 count = GuildSpells(towns[i], 5);
@@ -517,16 +517,16 @@ void TMirroredMap::MirrorObjects()
 {
     if (!active)
         return;
-    if (gpGame->GetNumMapLevels() > 1) {
+    if (gpGame->GetNumMapLevels() > MAP_LEVELS_SURFACE_ONLY) {
         for (i32 y = 0; y < MAP_HEIGHT; ++y) {
             for (i32 x = 0; x < MAP_WIDTH; ++x) {
-                const NewmapCell& first = *gpGame->worldMap.cell(x, y, 0);
-                NewmapCell& twin = *gpGame->worldMap.cell(x, y, 1);
+                const NewmapCell& first = *gpGame->worldMap.cell(x, y, MAP_LEVEL_SURFACE);
+                NewmapCell& twin = *gpGame->worldMap.cell(x, y, MAP_LEVEL_UNDERGROUND);
                 if (!first.is_trigger)
                     continue;
                 // An index of none in a cell means it has no such object.
-                const bool indexed = first.extraInfo != 0xffffffff
-                    && twin.extraInfo != 0xffffffff;
+                const bool indexed = first.extraInfo != NO_EXTRA_INFO
+                    && twin.extraInfo != NO_EXTRA_INFO;
                 switch (first.type) {
                 case ARTIFACT:
                 case REFUGEE_CAMP:
@@ -590,7 +590,7 @@ void TMirroredMap::MirrorObjects()
                     break;
                 }
                 // The picture follows the artifact or resource.
-                if (twin.extraInfo != 0xffffffff
+                if (twin.extraInfo != NO_EXTRA_INFO
                     && (twin.type == ARTIFACT || twin.type == RESOURCE))
                     gpGame->ConvertObject(&twin);
             }

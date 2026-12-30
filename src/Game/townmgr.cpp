@@ -2539,11 +2539,11 @@ static bool CanUseArmyShortcut(const townManager& manager,
     return true;
 }
 
-// The strip of a town screen army widget and its slot, -1 for the
+// The strip of a town screen army widget and its slot, NO_ARMY_SLOT for the
 // portrait; NULL for the visiting hero's picture under its selector.
 strip* townManager::GetTownArmySlot(i32 id, i32& slot) const
 {
-    slot = -1;
+    slot = NO_ARMY_SLOT;
     if (id >= TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID
         && id <= TTownScreenWindow::TOWN_GARRISON_6_SELECTOR_ID) {
         slot = id - TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID;

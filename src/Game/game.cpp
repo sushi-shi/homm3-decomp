@@ -3440,7 +3440,7 @@ void game::GiveTroopsToNeutralTowns()
                 : g_neutralTownOpenReinforcementChance;
             if (Random(0, 100) >= chance)
                 continue;
-            if (gMirroredMap.active && townPool[i].mapZ == 1)
+            if (gMirroredMap.active && townPool[i].mapZ == MAP_LEVEL_UNDERGROUND)
                 continue;
             GiveTroopsToNeutralTown(i);
             if (gMirroredMap.active)
@@ -7123,12 +7123,12 @@ void game::PerWeek()
 
                 // On a mirrored map the four that change by chance change
                 // as the one above did, which a hero may stand on.
-                if (gMirroredMap.active && z == 1
+                if (gMirroredMap.active && z == MAP_LEVEL_UNDERGROUND
                     && (map_cell->type == FOUNTAIN_OF_FORTUNE
                         || map_cell->type == MYSTICAL_GARDEN
                         || map_cell->type == REFUGEE_CAMP
                         || map_cell->type == WINDMILL)) {
-                    first_cell = worldMap.cell(x, y, 0);
+                    first_cell = worldMap.cell(x, y, MAP_LEVEL_SURFACE);
                     first_hero = first_cell->is_trigger && first_cell->type == HERO
                         ? GetHero(first_cell->GetHeroId()) : NULL;
                     if (first_hero)
@@ -7303,14 +7303,15 @@ void game::PerMonth()
         const TCreatureType creature = TCreatureType(giMonthTypeExtra);
         // On a mirrored map a stack above gets a twin below, and none comes
         // where something below stands in the way of it.
-        const i32 levels = gMirroredMap.active ? 1 : GetNumMapLevels();
+        const i32 levels = gMirroredMap.active ? i32(MAP_LEVELS_SURFACE_ONLY) : GetNumMapLevels();
         for (z = 0; z < levels; ++z) {
             // Retail bug: The width bounds y and the height bounds x.
             // Maps are square.
             for (y = 0; y < MAP_WIDTH; ++y) {
                 for (x = 0; x < MAP_HEIGHT; ++x) {
                     tempCell = worldMap.cell(x, y, z);
-                    if (gMirroredMap.active && worldMap.cell(x, y, 1)->is_trigger)
+                    if (gMirroredMap.active
+                        && worldMap.cell(x, y, MAP_LEVEL_UNDERGROUND)->is_trigger)
                         continue;
                     if (tempCell->is_trigger || !tempCell->Passable)
                         continue;

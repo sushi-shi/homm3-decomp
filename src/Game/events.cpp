@@ -4379,7 +4379,7 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
 
     DemobilizeCurrHero();
     // The same battle on both levels of a mirrored map.
-    const i32 seedLevel = gMirroredMap.active ? 0 : point.z;
+    const i32 seedLevel = gMirroredMap.active ? i32(MAP_LEVEL_SURFACE) : point.z;
     i32 seed = point.x * 0x29875 + point.y * 0x36814 + seedLevel * 0x3d0b5
                + 0x14075;
     SRand(seed);

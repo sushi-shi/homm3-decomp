@@ -69,7 +69,7 @@ hero* PoolHero(i32 id)
 bool HeroHasOwner(i32 id)
 {
     const hero* listed = PoolHero(id);
-    return listed != NULL && listed->playerOwner != -1;
+    return listed != NULL && listed->playerOwner != NO_PLAYER;
 }
 
 // The hero belongs to one of the eight players.
@@ -342,7 +342,7 @@ void LearnedSkillsHaveAPlace(hero& learner)
     i32 skill;
     const u8 place = static_cast<u8>(learner.numSSs);
     for (skill = 0; skill < kNumSecSkills; ++skill) {
-        if (learner.SSLevel[skill] == 0 || learner.SSOrder[skill] != 0 || place == 0)
+        if (learner.SSLevel[skill] == eMasteryNone || learner.SSOrder[skill] != 0 || place == 0)
             continue;
         gpGame->LogMapRepair("skill without a place", "%s: %s (level %d) given place %d",
                              HeroText(learner.id).c_str(), SkillText(skill).c_str(),
@@ -383,14 +383,14 @@ void OneSkillPerPlace(hero& learner)
             } else {
                 dropped = sharing[i];
             }
-            if (learner.SSOrder[dropped] == 0 && learner.SSLevel[dropped] == 0)
+            if (learner.SSOrder[dropped] == 0 && learner.SSLevel[dropped] == eMasteryNone)
                 continue;
             gpGame->LogMapRepair("skills sharing a place",
                                  "%s: %s (level %d) shared place %d and was dropped",
                                  HeroText(learner.id).c_str(), SkillText(dropped).c_str(),
                                  learner.SSLevel[dropped], place);
             learner.SSOrder[dropped] = 0;
-            learner.SSLevel[dropped] = 0;
+            learner.SSLevel[dropped] = eMasteryNone;
         }
     }
 }
@@ -627,7 +627,7 @@ void RepairTown(i32 t)
 // A hero without an owner is off the map, unless it covers a hero cell.
 void OwnerlessHeroOffMap(hero& standing)
 {
-    if (standing.playerOwner != -1 || standing.get_obscured_type() == HERO
+    if (standing.playerOwner != NO_PLAYER || standing.get_obscured_type() == HERO
         || !standing.is_on_map())
         return;
     gpGame->LogMapRepair("ownerless hero on the map", "%s taken off the map at (%d, %d, %d)",
