@@ -25,6 +25,7 @@ maps = ["Arrogance.h3m"]
 tests = [
   "start",
   { name = "menus", maps = "all" },
+  "text-box",
   "town-keys",
   "spellbook",
   "market-sell",

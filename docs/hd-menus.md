@@ -75,6 +75,36 @@ a list of numbers, written when a game starts:
 Places 1 to 6 are written only when a random map starts. A value the
 window cannot show counts as the fresh installation's.
 
+## Lists and text boxes
+
+These hold in every window, not only in the menus.
+
+- The **mouse wheel** moves every scroll bar that is level with the
+  pointer, one step a notch: the scenario and saved-game lists with the
+  pointer over their rows, long messages, the number to buy or split, the
+  options' sliders. Two scroll bars side by side, such as the scenario
+  list's and the description's, both move.
+- Typed characters follow the player's **keyboard layout**, Caps Lock and
+  the right Alt key included, where the game knows only the American
+  layout. Cyrillic letters are typed in code page 1251, others in the
+  code page of HD's language file. An accent key followed by a letter
+  types the plain letter. Number pad digits type digits.
+- In a text box (`UI.Ext.TextEditBox`, always on):
+
+| Key | What it does |
+| --- | --- |
+| Ctrl+C, Ctrl+Insert | Copy the whole text. |
+| Ctrl+V, Shift+Insert | Paste the clipboard's first line at the cursor. What no longer fits is cut from the end of the text. The Save name box leaves out the characters it does not take. |
+| Ctrl+Backspace | Delete the word before the cursor. |
+| Ctrl+Left, Ctrl+Right | Go to the start of the word, or of the next one. |
+| Click | Put the cursor in front of the character clicked. |
+
+- The chat box of a network game's scenario window keeps the arrow and
+  page keys; they move the scenario list only while it is closed.
+- A click on a closed chat line (adventure map, battle, exchange window)
+  does nothing. In the original it gave the line the keyboard without
+  opening it, and the game's keys stopped working until Tab or Esc.
+
 ## Random maps
 
 ### Template

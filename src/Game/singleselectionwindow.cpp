@@ -1719,8 +1719,11 @@ public:
         g_scenarioSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
     }
 
+    // The HD edition's text boxes keep every key while they have the focus.
     virtual bool IgnoreKey(message& msg)
     {
+        if (gHDOptions.active && (kHDTextEditExtensions & 1))
+            return false;
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_UP:
@@ -1813,8 +1816,7 @@ public:
             }
             message typed = msg;
             gpInputManager->AsciiConvert(typed);
-            const char c = GetCharPressed(typed);
-            return c != 0 && strchr("\"*/:<>?\\|", c) != NULL;
+            return RefusesCharacter(GetCharPressed(typed));
         }
         switch (msg.codeX) {
         case KEYCODE_DELETE:
@@ -1846,6 +1848,11 @@ public:
                 return true;
         }
         return false;
+    }
+
+    virtual bool RefusesCharacter(char c) const
+    {
+        return c != 0 && strchr("\"*/:<>?\\|", c) != NULL;
     }
 
     virtual i32 OnKeyPress(message& msg)

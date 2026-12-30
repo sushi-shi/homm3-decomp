@@ -4,6 +4,13 @@
 
 #include "hdini.h"
 #include "hdoptions.h"
+#include "platform.h"
+
+#include <vector>
+
+#ifndef WC_NO_BEST_FIT_CHARS
+#define WC_NO_BEST_FIT_CHARS 0x00000400
+#endif
 
 // The oldest language file this edition reads (Version).
 static const i32 kHDOldestTextVersion = 5004385;
@@ -38,4 +45,25 @@ const char* HDText(const char* key, const char* english)
 i32 HDTextCodePage()
 {
     return g_texts.GetInt("CodePage", 0, g_englishTexts.GetInt("CodePage", 0, 1252));
+}
+
+std::string HDTextFromUnicode(const wchar_t* text, i32 length, u32 otherCodePage)
+{
+    if (length <= 0)
+        return std::string();
+    const u32 textCodePage = static_cast<u32>(HDTextCodePage());
+    // Two bytes hold any character of a Windows code page.
+    const i32 capacity = 2 * length;
+    std::vector<char> converted(capacity);
+    for (i32 attempt = 0; attempt < 2; ++attempt) {
+        BOOL missing = FALSE;
+        const i32 size = WideCharToMultiByte(
+            attempt == 0 ? textCodePage : otherCodePage, WC_NO_BEST_FIT_CHARS,
+            text, length, &converted[0], capacity, NULL, &missing);
+        if (size > 0 && !missing)
+            return std::string(&converted[0], size);
+    }
+    const i32 size = WideCharToMultiByte(textCodePage, 0, text, length,
+                                         &converted[0], capacity, NULL, NULL);
+    return std::string(&converted[0], size);
 }
