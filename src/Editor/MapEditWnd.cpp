@@ -384,8 +384,8 @@ void TMapEditWnd::setZoom(TZoom newZoom)
         _m_zoom = newZoom;
         CSize viewRectSize = _computeViewRectSize(clientRect.Width(), clientRect.Height());
         CPoint maxPos(_m_pMap->getWidth() - viewRectSize.cx, _m_pMap->getHeight() - viewRectSize.cy);
-        CPoint newPos(clamp(0, i32(_m_viewPos.x + (oldViewRectSize.cx - viewRectSize.cx) / 2), i32(maxPos.x)),
-                      clamp(0, i32(_m_viewPos.y + (oldViewRectSize.cy - viewRectSize.cy) / 2), i32(maxPos.y)));
+        CPoint newPos(::clamp(0, i32(_m_viewPos.x + (oldViewRectSize.cx - viewRectSize.cx) / 2), i32(maxPos.x)),
+                      ::clamp(0, i32(_m_viewPos.y + (oldViewRectSize.cy - viewRectSize.cy) / 2), i32(maxPos.y)));
         SCROLLINFO scrollInfo;
         scrollInfo.cbSize = sizeof(scrollInfo);
         scrollInfo.fMask = SIF_RANGE | SIF_PAGE | SIF_POS | SIF_DISABLENOSCROLL;
@@ -628,8 +628,8 @@ void TMapEditWnd::makeVisible(u32 objID)
         CSize size = viewRect.Size();
         CPoint newPos(extent.left() + i32(extent.width() - size.cx) / 2,
                       extent.top() + i32(extent.height() - size.cy) / 2);
-        newPos.x = clamp<i32>(0, newPos.x, i32(layer.getWidth() - size.cx));
-        newPos.y = clamp<i32>(0, newPos.y, i32(layer.getHeight() - size.cy));
+        newPos.x = ::clamp<i32>(0, newPos.x, i32(layer.getWidth() - size.cx));
+        newPos.y = ::clamp<i32>(0, newPos.y, i32(layer.getHeight() - size.cy));
         if (newPos != _m_viewPos)
             _m_pController->onMoveMapViewRect(this, newPos);
     }
@@ -719,7 +719,7 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
     if (_m_hAutoScrollDir != 0) {
         i32 distance = dir.x < 0 ? -dir.x : dir.x;
         u32 oldInterval = _m_hAutoScrollInterval;
-        _m_hAutoScrollInterval = clamp<u32>(TPannerCtrl::s_kMinInterval,
+        _m_hAutoScrollInterval = ::clamp<u32>(TPannerCtrl::s_kMinInterval,
             TPannerCtrl::s_kIntervalScale / (distance * distance), TPannerCtrl::s_kMaxInterval);
         if (oldHDir == 0 || (oldHDir < 0 && dir.x > 0) || (oldHDir > 0 && dir.x < 0))
             _m_hAutoScrollDelay = time - _m_autoScrollTime;
@@ -737,7 +737,7 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
     if (_m_vAutoScrollDir != 0) {
         i32 distance = dir.y < 0 ? -dir.y : dir.y;
         u32 oldInterval = _m_vAutoScrollInterval;
-        _m_vAutoScrollInterval = clamp<u32>(TPannerCtrl::s_kMinInterval,
+        _m_vAutoScrollInterval = ::clamp<u32>(TPannerCtrl::s_kMinInterval,
             TPannerCtrl::s_kIntervalScale / (distance * distance), TPannerCtrl::s_kMaxInterval);
         if (oldVDir == 0 || (oldVDir < 0 && dir.y > 0) || (oldVDir > 0 && dir.y < 0))
             _m_vAutoScrollDelay = time - _m_autoScrollTime;
@@ -1409,8 +1409,8 @@ CSize TMapEditWnd::_computeViewRectSize(i32 cx, i32 cy) const
 {
     assert(_m_pMap != NULL);
     u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
-    return CSize(clamp(1, i32(cx / tileSize), i32(_m_pMap->getWidth())),
-                 clamp(1, i32(cy / tileSize), i32(_m_pMap->getHeight())));
+    return CSize(::clamp(1, i32(cx / tileSize), i32(_m_pMap->getWidth())),
+                 ::clamp(1, i32(cy / tileSize), i32(_m_pMap->getHeight())));
 }
 
 // The brush's top left cell for a client point: the brush is centred on
@@ -1434,13 +1434,13 @@ CPoint TMapEditWnd::_computeBrushPos(const CPoint& point) const
                           ? viewRect.top + (clientRect.Height() + tileSize - 1) / tileSize
                           : _m_pMap->getHeight();
     if (_m_brushSize.cx < viewRect.Width())
-        pos.x = clamp<i32>(viewRect.left, pos.x, i32(viewRect.right - _m_brushSize.cx));
+        pos.x = ::clamp<i32>(viewRect.left, pos.x, i32(viewRect.right - _m_brushSize.cx));
     else
-        pos.x = clamp<i32>(0, pos.x, i32(_m_pMap->getWidth() - _m_brushSize.cx));
+        pos.x = ::clamp<i32>(0, pos.x, i32(_m_pMap->getWidth() - _m_brushSize.cx));
     if (_m_brushSize.cy < viewRect.Height())
-        pos.y = clamp<i32>(viewRect.top, pos.y, i32(viewRect.bottom - _m_brushSize.cy));
+        pos.y = ::clamp<i32>(viewRect.top, pos.y, i32(viewRect.bottom - _m_brushSize.cy));
     else
-        pos.y = clamp<i32>(0, pos.y, i32(_m_pMap->getHeight() - _m_brushSize.cy));
+        pos.y = ::clamp<i32>(0, pos.y, i32(_m_pMap->getHeight() - _m_brushSize.cy));
     return pos;
 }
 
@@ -1483,8 +1483,8 @@ CPoint TMapEditWnd::_computeFillRectDragPos(const CPoint& point) const
     viewRect.bottom = viewRect.top + (clientRect.Height() + tileSize - 1) / tileSize < _m_pMap->getHeight()
                           ? viewRect.top + (clientRect.Height() + tileSize - 1) / tileSize
                           : _m_pMap->getHeight();
-    pos.x = clamp<i32>(viewRect.left, pos.x, i32(viewRect.right - 1));
-    pos.y = clamp<i32>(viewRect.top, pos.y, i32(viewRect.bottom - 1));
+    pos.x = ::clamp<i32>(viewRect.left, pos.x, i32(viewRect.right - 1));
+    pos.y = ::clamp<i32>(viewRect.top, pos.y, i32(viewRect.bottom - 1));
     return pos;
 }
 
@@ -1515,8 +1515,8 @@ void TMapEditWnd::pan(i32 dx, i32 dy)
     GetScrollInfo(SB_VERT, &scrollInfo, SIF_PAGE);
     i32 vPageSize = scrollInfo.nPage;
     CPoint newPos = _m_viewPos + CPoint(dx, dy);
-    newPos.x = clamp<i32>(0, newPos.x, i32(_m_pMap->getWidth() - hPageSize));
-    newPos.y = clamp<i32>(0, newPos.y, i32(_m_pMap->getHeight() - vPageSize));
+    newPos.x = ::clamp<i32>(0, newPos.x, i32(_m_pMap->getWidth() - hPageSize));
+    newPos.y = ::clamp<i32>(0, newPos.y, i32(_m_pMap->getHeight() - vPageSize));
     if (newPos != _m_viewPos)
         _m_pController->onMoveMapViewRect(this, newPos);
 }

@@ -264,7 +264,7 @@ TRecruitWindow::TRecruitWindow(i32 x2, i32 y2, i32 altResource,
                              recruit_info->MonType1, 0);
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -274,7 +274,7 @@ TRecruitWindow::TRecruitWindow(i32 x2, i32 y2, i32 altResource,
 
 TRecruitWindow::~TRecruitWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -341,14 +341,14 @@ i32 recruitUnit::Open(i32 newPriority)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    sprintf(gText, "%ld", goldPerTroop);
+    sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     if (altResource != const_no_resource) {
@@ -356,7 +356,7 @@ i32 recruitUnit::Open(i32 newPriority)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         g_recruitWindow->BroadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
@@ -511,7 +511,7 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     numAvail = available[slot];
@@ -527,7 +527,7 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_AVAILABLE_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     i32 maxGold = gpCurPlayer->resources[GOLD] / goldPerTroop;
@@ -560,22 +560,22 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_QUANTITY_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     totalGold = numberToBuy * goldPerTroop;
-    sprintf(gText, "%ld", totalGold);
+    sprintf(gText, "%d", totalGold);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_GOLD_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    sprintf(gText, "%ld", goldPerTroop);
+    sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     if (altResource == const_no_resource)
@@ -585,14 +585,14 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_RESOURCE_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     sprintf(gText, "%d", resourcesPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_RESOURCE_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
@@ -644,7 +644,7 @@ void recruitUnit::SetRolloverText(i32 codeY)
     }
 
     g_recruitWindow->BroadcastMessage(MESSAGE_WIDGET,
-        widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<i32>(gText));
+        widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<intptr_t>(gText));
     g_recruitWindow->DrawWindow(false, RECRUIT_STATUS_BAR_ID,
         RECRUIT_STATUS_ID);
     gpWindowManager->UpdateScreen(g_recruitWindow->x + 8,
@@ -1048,7 +1048,7 @@ TRecruitQuickWindow::TRecruitQuickWindow(i32 x2, i32 y2)
 
 TRecruitQuickWindow::~TRecruitQuickWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -1161,7 +1161,7 @@ void QuickViewRecruit(TCreatureType MonType, i16* numMon)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     recruitWindow->BroadcastMessage(msg);
 
     if (altResource != const_no_resource) {
@@ -1171,7 +1171,7 @@ void QuickViewRecruit(TCreatureType MonType, i16* numMon)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         recruitWindow->BroadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;

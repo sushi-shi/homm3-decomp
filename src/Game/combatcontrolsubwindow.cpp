@@ -113,7 +113,7 @@ type_combat_sub_window::type_combat_sub_window(
         Widgets.push_back(b);
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -251,7 +251,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
         }
     }
 
-    for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         Widgets.push_back(*it);
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -503,7 +503,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
         gCombatWindowHelp[COMBAT_HELP_END_PLACEMENT].RightClick, true);
     new_widgets.push_back(new_widget);
 
-    for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         widget* w = *it;
         if (w) {
             Widgets.push_back(w);
@@ -835,11 +835,14 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
 
-        sprintf(buffer, "%d(%ld)", normal_traits.attackSkill, attack);
+        sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
         sprintf(buffer, "%d(%d)", normal_traits.defenseSkill, defense);
         m_defenseText->SetText(buffer);
 
+        // Retail bug: A Ballista's damage is shown without the hero's Attack
+        // skill, which multiplies the real damage and the figure in the
+        // creature window.
         if (info.sMonInfo.damageLowBound != info.sMonInfo.damageHighBound) {
             sprintf(buffer, "%d-%d", info.sMonInfo.damageLowBound,
                     info.sMonInfo.damageHighBound);

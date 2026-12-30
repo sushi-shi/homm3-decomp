@@ -51,12 +51,12 @@ void TSplitWindow::UpdateSplitArmy(bool bUpdate)
 
     sprintf(gText, "%d", m_sourceTroops);
     msg.codeY = SPLIT_WIDGET_SOURCE_ENTRY;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText, "%d", m_destinationTroops);
     msg.codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (bUpdate)
@@ -135,7 +135,7 @@ TSplitWindow::TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy)
         214, 263, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CANCEL,
         "iCancel.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -145,7 +145,7 @@ TSplitWindow::TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy)
 
 TSplitWindow::~TSplitWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -232,7 +232,7 @@ void TSplitWindow::SetRolloverText(i32 codeY)
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                     SPLIT_WIDGET_ROLLOVER_TEXT, i32(gText));
+                     SPLIT_WIDGET_ROLLOVER_TEXT, reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, SPLIT_WIDGET_ROLLOVER_BACK, SPLIT_WIDGET_ROLLOVER_TEXT);
     gpWindowManager->UpdateScreen(x + 8, y + 312, 282, 17);
 }
@@ -269,6 +269,11 @@ i32 TSplitWindow::WindowHandler(message& msg)
                 break;
             }
 
+            // Retail bug: a typed number ignores the two limits. Splitting a
+            // hero's only stack, you can type all of it away and the window
+            // shows 0 left, but OK keeps one. Where the other side must keep
+            // one, the slider lands one step too far. The next click on its
+            // right arrow moves two creatures, on its left arrow none.
             m_splitSlider->SetState(m_destinationTroops);
             updateArmy = 1;
             break;
@@ -924,6 +929,9 @@ i32 modify_spell_damage(i32 damage, SpellID spell, TCreatureType creature)
     case eCreatureStoneGolem:
         damage /= 2;
         break;
+    // Retail bug: the rest is rounded down, so a weak spell can do no
+    // damage at all to Gold and Diamond Golems. An ordinary attack does at
+    // least 1.
     case eCreatureGoldGolem:
         damage = damage * 15 / 100;
         break;

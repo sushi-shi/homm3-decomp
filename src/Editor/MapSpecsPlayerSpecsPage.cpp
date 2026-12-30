@@ -354,6 +354,10 @@ BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
     return TRUE;
 }
 
+// Store the players in the map being edited.
+//
+// Retail bug: they may name main towns of an underground that the general page
+// has just deleted (TMapSpecsGeneralPage::OnOK).
 void TMapSpecsPlayerSpecsPage::OnOK()
 {
     CPropertyPage::OnOK();
@@ -437,8 +441,16 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
 
 // The behaviour applies only to a computer-playable player; turning it on
 // selects the behaviour whose item data is 0, random.
+//
+// Retail bug: the check is always gray and a click does not change it, but
+// the click still sets the behaviour to random.
 void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
 {
+#if HOMM3_FIX_BUGS
+    // The check stays gray whatever the click.
+    if (_m_computerPlayableCheck.GetCheck() == BST_INDETERMINATE)
+        return;
+#endif
     if (!_m_computerPlayableCheck.GetCheck()) {
         if (!_m_humanPlayableCheck.GetCheck()) {
             _m_humanPlayableCheck.SetCheck(BST_CHECKED);

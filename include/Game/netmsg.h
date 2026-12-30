@@ -531,6 +531,11 @@ public:
 };
 
 // Mine and town IDs each use one byte. Their owner is a game position.
+//
+// Retail bug: the byte is signed, and a map can have more than 128 mines.
+// When one of the later mines changes hands in a network game, the other
+// computers get a negative number. They write the owner in front of the
+// mine list, and the mine keeps its old owner there.
 class CMCClaimMine : public CMapChange {
 public:
     i8 m_mineId;
@@ -720,16 +725,24 @@ public:
 
 // A trade request sends a copy of both heroes. The two records
 // follow the header in left-to-right order.
+// Retail bug: a hero holds its custom biography as a std::string. For a hero
+// that has one, the message carries an address in the sender's memory. The
+// receiver keeps that address as its own text (HandleTradeRequestMsg) and
+// can crash.
 class CTradeRequestMsg : public CNetMsg {
 public:
-    hero m_left;
-    hero m_right;
+    THeroRecord m_left;
+    THeroRecord m_right;
 
     CTradeRequestMsg(hero* left, hero* right)
         : CNetMsg(RS_TRADE_REQUEST, sizeof(CTradeRequestMsg))
     {
         m_left = *left;
         m_right = *right;
+#if HOMM3_FIX_BUGS && !defined(_CPPLIB_VER)
+        m_left.drop_biography();
+        m_right.drop_biography();
+#endif
     }
 };
 

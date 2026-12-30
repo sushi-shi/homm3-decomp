@@ -8,6 +8,7 @@
 #include <direct.h>
 #include <io.h>
 #include <fcntl.h>
+#include <functional>
 #include <math.h>
 #include <memory>
 #include <stdarg.h>
@@ -86,7 +87,7 @@ const TTextResource* RandomTavernText;
 
 const i32 g_campaignVictoryOverrideDays = 112;
 
-static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
+static const char gcGamePath[] = ".\\GAMES\\";
 
 // With HD+ a save holds nothing but the game: the bytes the game leaves
 // unset (reserved bytes, the ends of name buffers, the ends of the
@@ -108,7 +109,7 @@ static void ClearAfterName(char* name, size_t size)
 // A saved game in GAMES or in a folder of it.
 static std::string SavedGamePath(const char* folder, const char* fileName)
 {
-    std::string path(g_gamesDirectoryPrefix);
+    std::string path(gcGamePath);
     if (folder && folder[0]) {
         path += folder;
         path += "\\";
@@ -203,6 +204,10 @@ void HeroExtra::initialize(THeroID heroId)
     bCustomSecondarySkills = false;
     bCustomArmies = false;
     GroupFormation = 0;
+    // Retail bug: the artifacts of an earlier map stay in this record. A map
+    // with fewer backpack items, or without the fifth misc slot, replaces
+    // only the first entries. The hero then starts with the old items as
+    // well.
     bCustomArtifacts = false;
     m_hasCustomBiography = false;
     m_biography = std::string();
@@ -504,7 +509,8 @@ void game::calculate_production()
         }
     }
 
-    // Crystal dragons pay once per player each week, across all armies.
+    // Retail bug: crystal dragons left in a garrison or a mine pay nothing.
+    // Those in towns and with heroes pay once per player each week.
     for (i = 0; i < kNumPlayers; ++i) {
         if (day == DAY_OF_WEEK_MONDAY && crystalDragonIncome[i])
             player[i].ai.turnProductionResource[CRYSTAL] += 3;
@@ -1644,6 +1650,9 @@ i32 game::get_new_boat_id()
 
     if (boatPool.size() < MAX_BUILT_BOATS) {
         boat newBoat;
+        // Retail bug: a growing list can move every boat in memory, but the
+        // turn replay keeps pointers to the boats. A later replay or save
+        // then uses freed memory.
         boatPool.push_back(newBoat);
         return boatPool.size() - 1;
     }
@@ -1780,6 +1789,8 @@ THeroID game::GetStartingHeroId(TTownType alignment, i32 playerPos, i32 mapPosit
         }
     }
 
+    // Retail bug: if no hero is left for this player, the list is empty and
+    // this returns whatever was in memory. The game can crash at the start.
     return heroArray[Random(1, top) - 1];
 }
 
@@ -2032,7 +2043,7 @@ i32 game::SaveRumours(TAbstractFile* outfile)
     char bool_buffer;
     std::string current_rumour(cCurRumour);
     i32 rumour_list_size;
-    TRumour* rit;
+    std::vector<TRumour>::iterator rit;
 
     count = saveString(outfile, current_rumour);
     if (count < 0)
@@ -2082,7 +2093,7 @@ i32 game::LoadRumours(TAbstractFile* infile)
         return -1;
 
     MapRumours.resize(rumour_list_size);
-    for (TRumour* rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
+    for (std::vector<TRumour>::iterator rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         count = loadString(infile, rit->RumourText);
         if (count < 0)
             return -1;
@@ -2700,7 +2711,7 @@ i32 SGameSetupOptions::save(TAbstractFile* outfile)
         ClearAfterName(m_path, sizeof(m_path));
     }
     // Retail bug: The second write repeats the colors in place of the
-    // handicaps. Loading leaves the handicap row unchanged.
+    // handicaps. After loading a game no player has a handicap any more.
     outfile->write(color, sizeof(color));
     outfile->write(color, sizeof(handicap));
     outfile->write(alignment, sizeof(alignment));
@@ -3110,6 +3121,10 @@ void game::SetupOrigData()
 i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad,
                    const char* folder)
 {
+    // Retail bug: loading a game does not turn the town building cheat off,
+    // and neither does starting a new scenario. Only a restart, a campaign
+    // map and the tutorial do. The next town screen then builds everything,
+    // without marking its player as a cheater.
     SetupOrigData();
     if (bIsOrigData)
         return 0;
@@ -3411,6 +3426,11 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                 && sMapHeader.PlayerSlotAttributes[i].GenerateHero
                 && playerHeroFaces[i] != eHeroNone) {
                 THeroID HeroID = playerHeroFaces[i];
+                // Retail bug: load_map below fills this table again from the
+                // map header, so the hero you chose counts as free once more.
+                // A random hero of the map, or a computer player in an
+                // earlier slot (CreateTownHeroes), can then get the same
+                // hero, and both players have that hero in their lists.
                 heroAllocInfo[HeroID] = static_cast<i8>(i);
                 if (gpGame->sSetup.startingHero[i] == eHeroNone)
                     gpGame->sSetup.startingHero[i] = HeroID;
@@ -3739,8 +3759,9 @@ static void RandomizeShrine(NewmapCell* cell, const i32 level)
 static void randomize_wagon(NewmapCell* cell)
 {
     i32 i = Random(0, 99);
-    cell->SetWagon(EGameResource(Random(WOOD, GEMS)),
-        static_cast<i16>(Random(2, 5)));
+    // The amount is drawn first: Visual C++ 6.0 computes the last argument first.
+    i16 amount = static_cast<i16>(Random(2, 5));
+    cell->SetWagon(EGameResource(Random(WOOD, GEMS)), amount);
     if (i < 10) {
         cell->EmptyWagon();
     }
@@ -3832,6 +3853,8 @@ void game::randomize_university(NewmapCell* cell)
 
     i32 availableCount = availableSkills.count();
     for (i32 slot = 0; slot < UNIVERSITY_SKILL_COUNT; ++slot) {
+        // Retail bug: a map may leave fewer than four secondary skills
+        // allowed. The search then finds none and runs past the last skill.
         i32 choice = Random(0, availableCount - 1);
         for (i = 0; ; ) {
             for (; !availableSkills[i]; ++i)
@@ -4548,6 +4571,10 @@ void game::RandomizeEvents()
 
                 case WHIRLPOOL:
                     {
+                        // Retail bug: this takes the lowest object here. If
+                        // magic terrain lies under the whirlpool, the offsets
+                        // are the terrain's, the tiles get wrong IDs and the
+                        // whirlpool may not work.
                         NewmapCell::TObjectCell* thisObj = &tempCell->ObjectCellList[0];
                         // CellX and CellY count left and up from the object's
                         // bottom-right anchor. All trigger tiles share an ID
@@ -4589,9 +4616,9 @@ void game::RandomizeEvents()
 
                 case WINDMILL:
                     {
-                        tempCell->set_windmill(
-                            EGameResource(Random(MERCURY, GEMS)),
-                            Random(g_windmillMinAmount, g_windmillMaxAmount));
+                        // The amount is drawn first (see randomize_wagon).
+                        i32 amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
+                        tempCell->set_windmill(EGameResource(Random(MERCURY, GEMS)), amount);
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -4719,7 +4746,7 @@ bool game::load_map(TAbstractFile& mapFile)
         return false;
     }
     MapRumours.resize(rumour_list_size);
-    TRumour* rit;
+    std::vector<TRumour>::iterator rit;
     for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         std::string throwAway;
         hr = NewSMapHeader::readString(&mapFile, throwAway);
@@ -5025,6 +5052,9 @@ i32 NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
 
     case eVCDefeatMonster:
+        // Retail bug: the kind of monster is not saved. Load a game whose
+        // goal is to defeat a monster, and the goal's text names no monster
+        // or a wrong one.
         write_uchar(outfile, m_victoryCondition.MonsterX);
         write_uchar(outfile, m_victoryCondition.MonsterY);
         write_uchar(outfile, m_victoryCondition.MonsterZ);
@@ -5986,6 +6016,8 @@ void game::ClaimMine(i32 mineId, i32 newPlayerOwner, type_action_type action_typ
 void game::ClaimGenerator(i32 generatorId, i32 newPlayerOwner)
 {
     generator& current_generator = generatorPool[generatorId];
+    // Retail bug: the new owner is sent but not recorded. In a replay the
+    // dwelling has its new flag from the start.
     CMCClaimGenerator change(generatorId, newPlayerOwner);
     SendMapChange(&change);
 
@@ -6007,6 +6039,8 @@ void game::ClaimGarrison(i32 garrisonId, i32 newPlayerOwner)
     garrison& current_garrison = garrisonPool[garrisonId];
     type_point location(current_garrison.mapX, current_garrison.mapY,
                         current_garrison.mapZ);
+    // Retail bug: the new owner is sent but not recorded. In a replay the
+    // garrison has its new flag from the start.
     CMCClaimGarrison change(garrisonId, newPlayerOwner);
     SendMapChange(&change);
 
@@ -6047,6 +6081,8 @@ void game::ClaimShipyard(type_point location, i32 newPlayerOwner)
         }
 
         cell->shipyard_info.owner = newPlayerOwner;
+        // Retail bug: the new owner is sent but not recorded. In a replay
+        // the shipyard has its new owner from the start.
         CMCClaimShipYard change(location, newPlayerOwner);
         SendMapChange(&change);
     }
@@ -6166,6 +6202,8 @@ void StartAITheme()
 
 void game::TurnOnAIMusic()
 {
+    // Retail bug: only a new music track stops the sounds of map objects.
+    // With the music turned off they play on through the opponents' turns.
     StartAITheme();
     gpSoundManager->m_playSounds = 0;
 }
@@ -6229,6 +6267,11 @@ void game::NextPlayer()
     weekSave = false;
     do {
         while (++giCurPlayer < kNumPlayers) {
+            // Retail bug: the humans move first and then the computers, but
+            // no one records who has already moved today. If a color
+            // changes from a human to the computer, it can get a second turn
+            // on that day. This happens when a game is loaded or a player
+            // leaves a network game.
             if (!playerDead[giCurPlayer]
                 && player[giCurPlayer].IsHuman() == last_was_human)
                 break;
@@ -6886,9 +6929,9 @@ void game::PerWeek()
                 }
 
                 case WINDMILL: {
-                    map_cell->set_windmill(
-                        EGameResource(Random(MERCURY, GEMS)),
-                        Random(g_windmillMinAmount, g_windmillMaxAmount));
+                    // The amount is drawn first (see randomize_wagon).
+                    i32 amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
+                    map_cell->set_windmill(EGameResource(Random(MERCURY, GEMS)), amount);
                     break;
                 }
 
@@ -7002,6 +7045,9 @@ void game::PerMonth()
                     if (Random(1, g_monthMonsterSpawnRollMax) != 1)
                         continue;
 
+                    // Retail bug: the new monsters are not recorded. A
+                    // replay shows them from the start, before their month
+                    // begins.
                     InsertObject(x, y, z, RANDOM_MONSTER, creature, 0);
                     tempCell->monster_info.qty = 2 * GetRandomNumTroops(creature);
                     tempCell->monster_info.disposition =
@@ -7110,6 +7156,16 @@ TArtifact game::GetRandomArtifactId(i32 ArtifactClass)
         }
         if (curCount > 0)
             return GetRandomArtifactId(ArtifactClass);
+#if HOMM3_FIX_BUGS
+        if ((ArtifactClass & g_allRandomArtifactClasses) == g_allRandomArtifactClasses) {
+            // The map forbids them all. Draw from the forbidden ones.
+            for (i = 0; i < kNumArtifacts; ++i) {
+                if (!akArtifactTraits[i].m_disabled
+                    && (akArtifactTraits[i].m_class & ArtifactClass))
+                    artifactAllocInfo[i] = false;
+            }
+        }
+#endif
         return GetRandomArtifactId(g_allRandomArtifactClasses);
     }
 }
@@ -7335,7 +7391,7 @@ void game::ConvertObject(NewmapCell* tempCell)
                 continue;
             NewmapCell* newCell = worldMap.cell(object->x - Horiz,
                                                 object->y - Vert, object->z);
-            for (NewmapCell::TObjectCell* thisObj = newCell->ObjectCellList.begin();
+            for (std::vector<NewmapCell::TObjectCell>::iterator thisObj = newCell->ObjectCellList.begin();
                  thisObj != newCell->ObjectCellList.end(); thisObj++) {
                 if (thisObj->ObjectIndex == objectToConvert) {
                     object->TypeID = static_cast<u16>(
@@ -7482,6 +7538,10 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
             else
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
+            // Retail bug: after a restart the computer players draw new
+            // heroes, but this still holds the ones of the first game. A
+            // starting artifact then goes to the old hero, who may not be
+            // on the map at all.
             if (sSetup.startingHero[i] == eHeroNone)
                 sSetup.startingHero[i] = HeroID;
             heroAllocInfo[HeroID] = static_cast<i8>(i);
@@ -7812,6 +7872,10 @@ void game::ProcessOnMapHeroes()
                 player[currHero->playerOwner].heroes[numHeroes] = currHero->id;
                 ++player[currHero->playerOwner].numHeroes;
                 currHero->obscure_cell();
+                // Retail bug: this view is not recorded. If the second
+                // player of a hot seat game watches the replay on the first
+                // day, the tiles that a neighbour's town sees as well go
+                // dark again.
                 SetVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
                               currHero->playerOwner, currHero->GetVisibility(), true);
             }
@@ -8035,6 +8099,8 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
                         CDestroyPlayerMsg destroyMsg(killDPID);
                         TransmitRemoteDataDPID(&destroyMsg,
                                                NET_BROADCAST_DPID, false, true);
+                        // Retail bug: the copy of the saved game is never
+                        // freed here.
                         return 0;
                     }
                     for (i32 i = 0; i < kNumPlayers; ++i) {
@@ -8497,6 +8563,8 @@ void game::DoNewTurn()
     if (!gpCurPlayer->IsLocalHuman())
         return;
 
+    // Retail bug: these messages appear before the bar at the bottom is
+    // updated. It still shows the date and the resources of the last turn.
     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.check_time_limit();
@@ -8891,6 +8959,8 @@ void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
 
     if (gpCurPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+        // Retail bug: an event without a text or resources still shows an
+        // empty window, for example one that only adds creatures to a town.
         extended_dialog(thisEvent.Message.c_str(), rewards);
 
         if (gbInCampaign) {
@@ -9112,10 +9182,10 @@ game::~game()
 
 boat* game::GetHeroBoat(THeroID id, bool occupied)
 {
-    for (boat* i = boatPool.begin(); i != boatPool.end(); i++) {
+    for (std::vector<boat>::iterator i = boatPool.begin(); i != boatPool.end(); i++) {
         if (i->allocated && i->occupying_hero == id
             && i->occupied == static_cast<u8>(occupied))
-            return i;
+            return &*i;
     }
     return NULL;
 }

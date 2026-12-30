@@ -992,6 +992,10 @@ type_building_id town::BuildBuilding(i32 buildingId,
         || (IsCastle() && !hadFort))
     {
         NewmapCell* cell = gpGame->worldMap.cell(mapX, mapY, mapZ);
+        // Retail bug: the new look is neither recorded nor sent. A replay
+        // shows the finished fort or capitol from the start. Waiting
+        // network players see the old town until the next saved game
+        // arrives.
         gpGame->ConvertObject(cell);
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForUpgradedTown()) {
@@ -1036,7 +1040,7 @@ void town::update_shipyard()
             return;
         populationMask &= ~bitNumber[DOCK_WITH_BOAT_ID];
         update_full_building_mask();
-    } else if (!(HasBuilding(DOCK_WITH_BOAT_ID, true))) {
+    } else if (!HasBuilding(DOCK_WITH_BOAT_ID, true)) {
         create_building(DOCK_WITH_BOAT_ID);
         return;
     }

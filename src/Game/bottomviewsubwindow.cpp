@@ -107,7 +107,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
         font::WHITE, id++, font::CENTER_JUSTIFIED);
     Widgets.push_back(m_caption);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -167,7 +167,7 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
         ResourceManager::Dispose(sprite);
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -185,7 +185,7 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
         10, 10, 148, 146, message.c_str(), "smalfont.fnt", font::WHITE,
         BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -369,7 +369,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         AddArmySelection(gpAdvManager->BottomArmySelection(),
                          BOTTOM_VIEW_ARMY_SELECTION_ID);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -503,7 +503,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         AddArmySelection(gpAdvManager->BottomArmySelection(),
                          BOTTOM_VIEW_ARMY_SELECTION_ID);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -570,7 +570,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
         }
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }

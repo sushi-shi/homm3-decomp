@@ -48,6 +48,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "newgame.h"
+#include "original_sort.h"
 #include "playercount.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
@@ -2388,7 +2389,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -4157,7 +4158,8 @@ void TSingleSelectionWindow::UpdateGameVars()
         return;
     }
 
-    // Retail bug: the strict comparison admits an index equal to the size.
+    // Retail bug: the strict comparison admits an index equal to the size,
+    // one past the last map. An empty list was already handled above.
     if (SelectionHeaders.size() < static_cast<u32>(currentMap))
         return;
 
@@ -4424,7 +4426,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
     smallFont->DrawBoundedString(cDifficulty[mp->iDifficulty],
         &view, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     char sTemp[256];
-    sprintf(sTemp, "%lu%%",
+    sprintf(sTemp, "%u%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     smallFont->DrawBoundedString(sTemp,
         &view, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -4793,28 +4795,28 @@ void TSingleSelectionWindow::SortMaps(i32 how, bool sendSortMsg,
     currentMap = 0;
     switch (how) {
     case SORT_MAPS_BY_NAME:
-        std::sort(src.begin(), src.end(),
-                  f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
+        originalSort(src.begin(), src.end(),
+                     f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_PLAYERS:
-        std::sort(src.begin(), src.end(),
-                  f_number_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_number_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VERSION:
-        std::sort(src.begin(), src.end(),
-                  f_version_compare(sortDirection, saveGameMode || loadGameMode));
+        originalSort(src.begin(), src.end(),
+                     f_version_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_SIZE:
-        std::sort(src.begin(), src.end(),
-                  f_size_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_size_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VICTORY:
-        std::sort(src.begin(), src.end(),
-                  f_victory_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_victory_compare(sortDirection));
         break;
     case SORT_MAPS_BY_LOSS:
-        std::sort(src.begin(), src.end(),
-                  f_loss_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_loss_compare(sortDirection));
         break;
     }
     FillSelectionList();
@@ -5067,7 +5069,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
                 i32 saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
                 w->send_message(widget::WIDGET_SET_TEXT,
-                                i32(HandiText[player->m_handicap]));
+                                reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
                 w->status = saveStatus;
             }
         }
@@ -5715,7 +5717,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                     i32 saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
                     w->send_message(widget::WIDGET_SET_TEXT,
-                                    i32(HandiText[player->m_handicap]));
+                                    reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
                     w->status = saveStatus;
                 }
                 DrawHeroAdvancedOption(i, true, -1);
@@ -5907,8 +5909,8 @@ static std::string getRandomMapName()
     _finddata_t fileinfo;
 
     chdir("random_maps");
-    i32 findHandle = _findfirst("*.h3m",
-                                &fileinfo);
+    intptr_t findHandle = _findfirst("*.h3m",
+                                     &fileinfo);
     if (findHandle == -1) {
         chdir("..");
         return "random_map_1.h3m";
@@ -6065,6 +6067,10 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
                 break;
             case KEYCODE_PAGE_UP:
                 if (inScenarioOptions) {
+                    // Retail bug: the selection moves with the list and is
+                    // not stopped at the first map. With the first map
+                    // selected and the list dragged down, Page Up reads
+                    // before the start of the list and can crash the game.
                     i32 currentMapOff = currentMap - currentIndex;
                     i32 nextIndex = currentIndex - (g_scenarioListVisibleRows - 1);
                     if (nextIndex < 0)
@@ -7149,7 +7155,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
             pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pPlayer) {
             GetWidget(pPlayer->m_playerPos + HANDICAP1_ID)->send_message(
-                widget::WIDGET_SET_TEXT, i32(HandiText[pPlayer->m_handicap]));
+                widget::WIDGET_SET_TEXT, reinterpret_cast<intptr_t>(HandiText[pPlayer->m_handicap]));
         }
     }
     if (!receivingMaps) {
@@ -8552,12 +8558,21 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
     return true;
 }
 
+// Retail bug: on the save screen no saved game is selected while the typed
+// name belongs to none. Ctrl+Delete then asks about whatever lies in memory
+// before the list, often an empty name, and Yes crashes the game. In the name
+// field Delete alone only edits the name.
 void TSingleSelectionWindow::OnDeleteFile()
 {
     if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadGameMode && !saveGameMode)
         return;
+#if HOMM3_FIX_BUGS
+    // Typing a name that belongs to no saved game selects nothing.
+    if (currentMap == -1)
+        return;
+#endif
     // A folder is not deleted from the list.
     if (IsFolderRow(currentMap))
         return;

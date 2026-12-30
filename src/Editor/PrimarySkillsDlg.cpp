@@ -63,7 +63,7 @@ TArray<u32, kNumPrimarySkills> TPrimarySkillsDlg::getPrimarySkills() const
         _m_aSkillControls[skill].m_edit.GetWindowText(text);
         i32 value = 0;
         sscanf(text, "%d", &value);
-        value = clamp(0, value, i32(s_kMaxSkill));
+        value = ::clamp(0, value, i32(s_kMaxSkill));
         skills[skill] = value;
     }
     return skills;
@@ -77,7 +77,7 @@ void TPrimarySkillsDlg::_onKillFocusSkillEdit(u32 skill)
     i32 value = 0;
     sscanf(text, "%d", &value);
     if (value < 0 || value > s_kMaxSkill) {
-        value = clamp(0, value, i32(s_kMaxSkill));
+        value = ::clamp(0, value, i32(s_kMaxSkill));
         text.Format("%d", value);
         edit.SetWindowText(text);
     }

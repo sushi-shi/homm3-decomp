@@ -14,6 +14,8 @@ public:
     typedef std::forward_iterator_tag iterator_category;
     typedef bool value_type;
     typedef ptrdiff_t difference_type;
+    typedef void pointer;
+    typedef typename std::bitset<N>::reference reference;
 
     TBitsetIterator(std::bitset<N>& bits, size_t pos) : _m_pBits(&bits), _m_pos(pos) {}
     // A source range over a const set still reads through bitset::reference.
@@ -53,6 +55,12 @@ private:
 template<size_t N>
 class TConstBitsetIterator {
 public:
+    typedef std::forward_iterator_tag iterator_category;
+    typedef bool value_type;
+    typedef ptrdiff_t difference_type;
+    typedef void pointer;
+    typedef bool reference;
+
     TConstBitsetIterator(const std::bitset<N>& bits, size_t position)
         : m_bits(&bits), m_position(position) {}
     bool operator*() const { return (*m_bits)[m_position]; }

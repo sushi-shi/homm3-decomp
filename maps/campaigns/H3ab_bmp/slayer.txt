@@ -1,0 +1,640 @@
+# map 0
+at campaign 0x147
+scenario
+    after 3
+    colour red
+    difficulty expert
+    region "Now in search of the mighty Azure  you hear of disturbances to the North.   Burned villages and destroyed mines are causing the region to suffer.   Without the mines in full production the region will not have the resources to defend themselves against Krewlod invasions or eat.  Knowing you are the destined Dragon Slayer, it is time to follow the road north in search of ways to hone your skills."
+    prologue video 39 music 4 "Rust dragons have taken to feeding from the mines near the town of Ochre.  These uncommon beasts have chased off the peasantry and now their livelihoods are in jeopardy.  As a hero, I should do this for the town's people.  Yet, I do this to hone my skills.  Where rust dragons abound, the Azure may be nearby."
+    keeps experience, primary_skills, secondary_skills, spells
+    creatures pikeman, halberdier, archer, marksman, griffin, royal_griffin, swordsman, crusader, monk, zealot, cavalier, champion, angel, archangel, centaur, centaur_captain, dwarf, battle_dwarf, wood_elf, grand_elf, pegasus, silver_pegasus, dendroid_guard, dendroid_soldier, unicorn, war_unicorn, green_dragon, gold_dragon, gremlin, master_gremlin, stone_gargoyle, obsidian_gargoyle, stone_golem, iron_golem, mage, arch_mage, genie, master_genie, naga, naga_queen, giant, titan, imp, familiar, gog, magog, hell_hound, cerberus, demon, horned_demon, pit_fiend, pit_lord, efreeti, efreet_sultan, devil, arch_devil, skeleton, skeleton_warrior, walking_dead, zombie, wight, wraith, vampire, vampire_lord, lich, power_lich, black_knight, dread_knight, bone_dragon, ghost_dragon, troglodyte, infernal_troglodyte, harpy, harpy_hag, beholder, evil_eye, medusa, medusa_queen, minotaur, minotaur_king, manticore, scorpicore, red_dragon, black_dragon, goblin, hobgoblin, wolf_rider, wolf_raider, orc, orc_chieftain, ogre, ogre_mage, roc, thunderbird, cyclops, cyclops_king, behemoth, ancient_behemoth, gnoll, gnoll_marauder, lizardman, lizard_warrior, gorgon, mighty_gorgon, serpent_fly, dragon_fly, basilisk, greater_basilisk, wyvern, wyvern_monarch, hydra, chaos_hydra, air_elemental, earth_elemental, fire_elemental, water_elemental, gold_golem, diamond_golem, pixie, sprite, psychic_elemental, magic_elemental, ice_elemental, magma_elemental, storm_elemental, energy_elemental, firebird, phoenix, azure_dragon, crystal_dragon, faerie_dragon, rust_dragon, enchanter, sharpshooter, halfling, peasant, boar, mummy, nomad, rogue, troll
+    artifacts diplomats_ring, pendant_of_life
+    start red bonus {
+        creatures 1 titan for dracon
+        creatures 4 naga_queen for dracon
+        building dwelling_5
+    }
+
+# map 1
+at campaign 0x46b
+scenario
+    after 3
+    colour red
+    difficulty expert
+    region "Now seeking the famed and elusive Azure Dragons you hear of sightings to the west.   Following the leads you find only a mischevious Faerie Dragon playing tricks on the locals.  Disappointed at first, but soon you discover there are several such dragons and they are relocating towns, maidens and generally mucking about.  This should prove challenging enough for you."
+    prologue video 40 music 2 "I have never seen a Faerie Dragon.  Little is known about these notorious troublemakers.  What is known is found more in storybooks than magical tomes.   Some say they are invisible.  Some say they can cast spells.  Some say they are only three feet high.  Some say they are the henchmen of the Azure Dragons.   I do not know what to expect or how my skills will be tested.  Nevertheless, the more I know, the better I will be prepared for the Azure Dragons."
+    keeps experience, primary_skills, secondary_skills, spells
+    creatures pikeman, halberdier, archer, marksman, griffin, royal_griffin, swordsman, crusader, monk, zealot, cavalier, champion, angel, archangel, centaur, centaur_captain, dwarf, battle_dwarf, wood_elf, grand_elf, pegasus, silver_pegasus, dendroid_guard, dendroid_soldier, unicorn, war_unicorn, green_dragon, gold_dragon, gremlin, master_gremlin, stone_gargoyle, obsidian_gargoyle, stone_golem, iron_golem, mage, arch_mage, genie, master_genie, naga, naga_queen, giant, titan, imp, familiar, gog, magog, hell_hound, cerberus, demon, horned_demon, pit_fiend, pit_lord, efreeti, efreet_sultan, devil, arch_devil, skeleton, skeleton_warrior, walking_dead, zombie, wight, wraith, vampire, vampire_lord, lich, power_lich, black_knight, dread_knight, bone_dragon, ghost_dragon, troglodyte, infernal_troglodyte, harpy, harpy_hag, beholder, evil_eye, medusa, medusa_queen, minotaur, minotaur_king, manticore, scorpicore, red_dragon, black_dragon, goblin, hobgoblin, wolf_rider, wolf_raider, orc, orc_chieftain, ogre, ogre_mage, roc, thunderbird, cyclops, cyclops_king, behemoth, ancient_behemoth, gnoll, gnoll_marauder, lizardman, lizard_warrior, gorgon, mighty_gorgon, serpent_fly, dragon_fly, basilisk, greater_basilisk, wyvern, wyvern_monarch, hydra, chaos_hydra, air_elemental, earth_elemental, fire_elemental, water_elemental, gold_golem, diamond_golem, pixie, sprite, psychic_elemental, magic_elemental, ice_elemental, magma_elemental, storm_elemental, energy_elemental, firebird, phoenix, azure_dragon, crystal_dragon, faerie_dragon, rust_dragon, enchanter, sharpshooter, halfling, peasant, boar, mummy, nomad, rogue, troll
+    artifacts diplomats_ring, collar_of_conjuring
+    start red bonus {
+        building mage_guild_4
+        building dwelling_5
+        artifact orb_of_the_firmament for dracon
+    }
+
+# map 2
+at campaign 0x7ff
+scenario
+    after 0, 1
+    colour red
+    difficulty impossible
+    region "Finally, you have tracked down the Azure Dragons.  Now it is time to face the great dragon in their home territory.  The locals are willing to join your cause, but the paths are guarded by dragons.  Clear these paths and you can gain support.  The Azure Dragons are both mighty and elusive.  Track them down and kill them before they moves on to new territory.  You estimate in six months they will move again. Once you have gained their support you can then seek your prize.  Beware the other Dragons who guard the Azure, keeping out the fainthearted and unworthy of such a challenge."
+    prologue video 41 music 28 "I have found a nest of  mighty Azure Dragons.  I have also found my destiny.  Azure Dragons do not nest for long and commands an entourage of dragons of all colors.  The task is great, but I am determined."
+    epilogue video 42 music 37 "My victory is hollow.  I do not understand why.  I have accomplished what only the elite dream.  In my private moments, I have felt this beast would be the key to unlock a long sought personal contentment.  I was wrong.  My disatisfaction stirs and I wonder, what is next."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts celestial_necklace_of_bliss, crown_of_dragontooth
+    start red bonus {
+        creatures 2 titan for dracon
+        resource 10000 gold
+        resource 10 gems
+    }
+
+# map 3
+at campaign 0xc8f
+scenario
+    colour red
+    difficulty hard
+    region "You face the last challenge in becoming a Dragon Slayer.  You must complete the test course in six months or fail the test.  The Crystal Dragons will be well guarded, the paths watched by other creations.  Golems, Gargoyles and Elementals will try and stop you before you can kill the Crystal Dragon."
+    prologue video 38 music 8 "My mother has finished preperations for my final test.  The finest crystal, stealthly taken from the caverns of Krewlod, has been used to create a great dragon golem.   This creature's construction is a feat of magical prowess.  To destroy it... is an even greater feat.  Yet, I have heard the greatest feat a dragon slayer can accomplish is to kill the rare a mighty Azure Dragon."
+    start red bonus {
+        creatures 5 naga for dracon
+        creatures 3 titan for dracon
+        artifact tome_of_earth_magic for dracon
+    }
+
+at 0 0x1ad
+victory all_mines
+
+at 0 0x1b0
+loss last_day 168
+
+at 0 0x1fd
+rumours {}
+
+# sign at 93, 102, 0
+at 0 0x1dc89
+sign "Castle Asenius------- North\nCastle Talirind\xeb------ East"
+
+# event at 50, 69, 0
+at 0 0x1de89
+event for all once
+    message "Hidden behind an unused part of the Water Mill is what looks like a very old book. "
+    artifacts tome_of_earth_magic
+
+# seer's hut at 87, 17, 0
+at 0 0x1f1a4
+seer
+    wants artifacts angel_feather_arrows
+    reward artifact golden_bow
+
+# artifact at 1, 106, 0
+at 0 0x1f1c9
+artifact
+    message ""
+    guards 5 archer, none, 10 archer, 20 marksman, 10 archer, none, 5 archer
+
+# seer's hut at 9, 82, 0
+at 0 0x1f7e1
+seer
+    wants artifacts diplomats_ring
+    reward artifact collar_of_conjuring
+
+# sign at 98, 73, 0
+at 0 0x21aa6
+sign "Crystal Valley"
+
+# event at 16, 46, 0
+at 0 0x25643
+event for all once
+    message "As you walk towards the entrance you notice it is unusually quiet.  Then just before you enter the cave two dragons appear out of nowhere and block you from pressing on.  Then as you turn to back up a little to give yourself some fighting room you are surrounded from behind.  "
+    guards 1 rust_dragon, 2 rust_dragon, 3 rust_dragon, 4 rust_dragon, 3 rust_dragon, 2 rust_dragon, 1 rust_dragon
+
+# quest guard at 57, 103, 0
+at 0 0x25825
+quest_guard
+    wants artifacts pendant_of_life
+
+# monster at 64, 53, 0
+at 0 0x2595a
+monster 3 savage never_flees never_grows
+    identifier 1380423693
+    message "It took you all day to get to the sawmill.  Then again, the people in the nearby village said it would. The sun was just setting below the horizon when you spotted the dragons that put all the people in the nearby village out of work. After taking a hefty breath you set out to kill the dragons.  "
+
+# monster at 2, 74, 0
+at 0 0x25c6d
+monster 2 savage never_flees never_grows
+    identifier 1380423713
+    message "As you enter the crystal mine you hear death filled screams that would make any other man go mad.  You head towards a faint light that looks to be deep within the cave.   As you approach the light you see a dragons holding a man, who turns his head toward you and in a faint whisper says \"Help us\". "
+
+# monster at 32, 53, 0
+at 0 0x25e5f
+monster 2 savage never_flees never_grows
+    identifier 1380423720
+    message "On your travels you come across a very old man lying on the ground.  With a bandage over his head and a sling around his neck, he looks to be unconscious if not dead.  Closing your eyes and shaking your head you decide to rid the land of the dragons that did this. "
+
+# monster at 2, 104, 0
+at 0 0x25fde
+monster 3 savage never_flees never_grows
+    identifier 1380423725
+    message "It has been a long trek through the mountains and trees.  Up ahead of you is the gem pond that the dragons are said to have taken control of.  Just as you are about to break through the trees you feel the sting of acid on your shoulder.   You look up just in time to see that the dragons are attacking you."
+
+# monster at 82, 34, 0
+at 0 0x261f2
+monster 2 savage never_flees never_grows
+    identifier 1380423736
+    message "The smell is excruciatingly bad.  The sun is beating down on the blood covering the sulfur.   The dragons have done a number here.  It was time to find the dragons and rectify the situation. "
+
+# monster at 23, 57, 0
+at 0 0x2634b
+monster 3 savage never_flees never_grows
+    identifier 1380423741
+    message "While you are hiking through the mountains you see a glint of reddish orange in the not too distant sky.  As you walk up to the gold mine you feel a slight breeze.  Seeing the dragons land you smile at your precise timing. \" Nobody but the dragons will get hurt this time,  you tell yourself.\" "
+
+# monster at 100, 106, 0
+at 0 0x2651d
+monster 4 savage never_flees never_grows
+    identifier 1380423730
+    message "As you approach the pond you are almost run down by an avalanche of prospectors.  At a quick glance you take notice of how battered and broken the people are.  Not wanting the people to suffer any longer you quickly run in to slay the dragons who are tormenting them.     "
+
+# spell scroll at 6, 88, 0
+at 0 0x2677b
+scroll dimension_door
+    message ""
+    guards none
+
+# event at 16, 47, 0
+at 0 0x2686b
+event for all computers once
+    message "As you approach the mine you notice that it is very very quite. "
+    guards none
+
+at 0 0x26960
+timed_events {
+    event "Intro" day 1 for all humans
+        message "The people of Bracada have kept the Krewlodians at bay by controlling the mines.  Now Rust Dragons have taken control and all of this lands resources will be gone in six months.  The people are in need of help and your skills could use some sharpening. "
+    event "Collar CarryOver" day 7 for all humans
+        message "After a few drinks you and your troops start to exchange war stories.  One of the tales that was told stuck out in your head.  Unfortunately after all of the drinking you only remember some of it.  The words that stuck out in your head were \"...Collar of Conjuring...great riches.\""
+    event "Carry over of Crown" day 8 for all humans
+        message "Not wanting to make a habit of getting drunk every night you decide to go to sleep early.  Your night was anything but restful. Sometime in the night you started to have a dream.  You surprisingly remembered much of it. "
+    event "carry over of crown 2" day 8 for all humans
+        message "You remember seeing yourself fighting a Blue Dragon, awesome in size.  What really caught your eye though was the crown you were wearing.  It was the Crown of Dragontooth.  Realizing what you must do you set out in search for the crown. "
+    event "Stuff for Enemy" day 1 every 1 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives 2 wood, 1 mercury, 2 ore, 1 sulfur, 3 crystal, 1 gems, 500 gold
+        message "Here"
+}
+
+at 1 0x174
+victory defeat_monster at 6, 49, 0 computers
+
+at 1 0x17a
+loss last_day 168
+
+at 1 0x1c7
+rumours {}
+
+# Pandora's box at 104, 0, 0
+at 1 0x1b1a4
+box
+    gives 3 crystal
+
+# Pandora's box at 106, 0, 0
+at 1 0x1b1e7
+box
+    gives 7 wood
+
+# Pandora's box at 105, 0, 0
+at 1 0x1b22a
+box
+    message ""
+    guards none, none, 5 griffin, 10 royal_griffin, 5 griffin
+    gives 2000 gold
+
+# Pandora's box at 105, 1, 0
+at 1 0x1b292
+box
+    gives 6 ore
+
+# Pandora's box at 75, 34, 0
+at 1 0x1b3b9
+box
+    gives 4 mercury
+
+# Pandora's box at 74, 34, 0
+at 1 0x1b3fc
+box
+    gives 7 wood, -2 crystal
+
+# Pandora's box at 75, 35, 0
+at 1 0x1b43f
+box
+    gives 500 gold
+
+# Pandora's box at 91, 51, 0
+at 1 0x1b7a0
+box
+    gives 3 sulfur, 11 gems
+
+# quest guard at 18, 11, 0
+at 1 0x1ba2a
+quest_guard
+    wants creatures 20 naga_queen, 10 titan
+
+# event at 14, 12, 0
+at 1 0x1baaa
+event for all once
+    message "As you walk towards the town you notice it is abandoned.  Perhaps you can turn this town into something nice, you think to yourself.  Unfortunately you are so deep in thought you don't notice you are surrounded by Faerie Dragons. "
+    guards 7 faerie_dragon, 8 faerie_dragon, 9 faerie_dragon, 10 faerie_dragon, 9 faerie_dragon, 8 faerie_dragon, 7 faerie_dragon
+
+# event at 14, 11, 0
+at 1 0x1bc0b
+event for all once
+    message "After you beat the Faerie Dragons you look around you only to notice the image around, wavers.  Then just as quickly as it began, the illusion disappeared.  Looking around you again, you notice the town wasn't abandoned at all.   It was actually a prospering city."
+
+# Pandora's box at 19, 19, 0
+at 1 0x1bd88
+box
+    message "You have chosen..."
+    guards none, none, none, 1 titan
+    experience 2000
+    mana 200
+    gives 3 sulfur, 4 gems, 3500 gold
+
+# Pandora's box at 19, 18, 0
+at 1 0x1be02
+box
+    message "You have chosen..."
+    guards none, 25 master_genie, 15 naga_queen, 10 titan, 15 naga_queen, 25 master_genie
+
+# Pandora's box at 83, 68, 0
+at 1 0x1c816
+box
+    gives 10 gems, 1000 gold
+
+# Pandora's box at 81, 69, 0
+at 1 0x1c859
+box
+    message ""
+    guards 4 mage, 8 mage, 16 mage, 32 arch_mage, 16 mage, 8 mage, 4 mage
+    morale 2
+    luck 2
+
+# sign at 22, 17, 0
+at 1 0x1d5f0
+sign "One box gives you riches, the other...?"
+
+# Pandora's box at 72, 98, 0
+at 1 0x1d6f8
+box
+    message ""
+    guards 2 wood_elf, 5 wood_elf, 10 wood_elf, 20 grand_elf, 10 wood_elf, 5 wood_elf, 2 wood_elf
+    gives 25 wood, 3500 gold
+
+# seer's hut at 88, 49, 0
+at 1 0x1d760
+seer
+    wants artifacts helm_of_the_alabaster_unicorn
+    reward artifact skull_helmet
+
+# Pandora's box at 45, 59, 0
+at 1 0x1d809
+box
+    message "As you are walking through the forest you see a big box barring your entrance to the clearing up ahead.  Remembering what happened the last time you opened a box similar to this you hesitate, deciding whether to open the box or leave it alone."
+
+# event at 102, 54, 0
+at 1 0x1dc46
+event for all once
+    message "After long hours of walking down this path you approach a Redwood Observatory.  Sitting at the base of the observatory you see some Swordsmen.  As you approach them you notice their Archers have already notched their arrows and are about to fire. You wonder what you have done to upset them. "
+    guards 20 archer, 15 swordsman, 20 archer, 30 crusader, 20 archer, 15 swordsman, 20 archer
+
+# event at 104, 55, 0
+at 1 0x1dded
+event for all once
+    message "Reaching the base of the Redwood Observatory you see why these men attacked as they did.  Smacking yourself in the face you tell yourself that you should have known they were protecting something.  "
+    gives 5000 gold
+
+# Pandora's box at 93, 1, 0
+at 1 0x1e9b0
+box
+    message "Open carefully!"
+    guards none, none, none, 20 faerie_dragon
+    gives 5 sulfur, 20000 gold
+
+# artifact at 83, 3, 0
+at 1 0x1ea33
+artifact
+    message ""
+    guards none
+
+# Pandora's box at 84, 3, 0
+at 1 0x1ea71
+box
+    message "Ouch! This one's gonna hurt.  "
+    guards 8 green_dragon, 7 red_dragon, 12 black_dragon, 15 faerie_dragon, 12 black_dragon, 7 red_dragon, 8 green_dragon
+
+# event at 6, 51, 0
+at 1 0x1f1f3
+event for all once
+    message "HEY!  WHAT ARE YOU DOING? THIS ISN'T THE RIGHT ONE."
+
+# event at 8, 51, 0
+at 1 0x1f279
+event for all once
+    message "HA,HA,HA..This isn't the right one either!"
+
+# event at 11, 53, 0
+at 1 0x1f34a
+event for all once
+    message "After the disorienting feeling of the teleporter wears off you start down the path.  You come across a leprechaun sitting on the what looks to be a very old Stump.\n\"Hello again.\" Says the leprechaun with a grin on his face. \n\"Hello.\" You said wondering why he isn't mad that you tried to take his head off with your bare hands.  All of your wondering ceases when you see the leprechaun shimmer and fade away.  Where once one leprechaun sat now three sets of Faerie Dragons sit.  Realizing this dragon has been playing with you all of this time you look at the Faerie Dragons wondering which is the real one. \n"
+    morale -1
+    luck -1
+
+# event at 10, 51, 0
+at 1 0x1f5fe
+event for all once
+    message "Just as you are about to attack the dragon you think you hear the leprechaun's voice in your ear \"Are you sure this is the right one....?\""
+
+# Pandora's box at 72, 12, 0
+at 1 0x1f8e5
+box
+    message "As the wind blows through the trees you think you hear laughter, but then you shake your head figuring it is only your imagination. "
+    guards 6 faerie_dragon, 7 faerie_dragon, 8 faerie_dragon, 9 faerie_dragon, 8 faerie_dragon, 7 faerie_dragon, 6 faerie_dragon
+
+# seer's hut at 31, 84, 0
+at 1 0x220ee
+seer
+    wants primary 20 power
+    reward artifact ogres_club_of_havoc
+
+# Pandora's box at 98, 72, 0
+at 1 0x22aa4
+box
+    message "     As you are walking through the forest you come across a box.  You have seen these boxes before and quickly decide not to open it.  After you take a few steps away from the box you realize curiosity just got the better of you.  So you turn around and reach your hand out to open it. Suddenly a Leprechaun jumps out of the forest and sits on the lid, not letting you open it.  Not really understanding what just happened and having never before seen a leprechaun you just sit there and study him.  After a few long moments he breaks the silence, \"I am Erik! And who might you be?\"  While you are telling him your name you wonder what this little guy is up to.  \"I know what is going on around here.  Knowing this I just wanted to give you some advice....  Don't, under any circumstances open this box\" says the leprechaun as he pats the side of the box.  Then right before you are about to ask him why you shouldn't open the box.  The leprechaun disappears in a puff of smoke. Leaving only you and the box.\n"
+    guards none, none, none, 5 faerie_dragon
+    gives 1000 gold
+
+# event at 98, 58, 0
+at 1 0x22efe
+event for all once
+    message "Just shortly after you leave the castle you see a man lying in the ground, trying his hardest to get back to the castle.  Being the honorable person you are you decide to help him.  It takes you about an hour or so to take him back to his house, but just as soon as you are sure that he is home and safe, you turn to leave.  As you reach for the door the old man regains consciousness and tells you the reason he was so hurt.  He said he and the rest of his party who are now dead were ambushed on the road to the great Redwood Tree. "
+    experience 1000
+
+# event at 98, 73, 0
+at 1 0x2318b
+event for all once
+    message "Wanting to get as much space between you and the Faerie Dragons you hurry on down the path.  Turning your head to see how much distance is already between you and that...that...thing, you see that you are approximately 50 paces away.  As you turn your head back to the road you nearly fall to the ground with surprise as the leprechaun appears directly in front of you.  \"I told you so!\" said the leprechaun \"Come on.  What did I say? Say it with me now 'Don't under any circumstances open this box'.  Well you didn't listen to me did you?  Hehe, next time you will listen.\" The leprechaun laughs.  Again, right before you can ask the leprechaun any questions, he disappears, leaving behind a four-leaf clover.  "
+    artifacts clover_of_fortune
+
+# Pandora's box at 53, 68, 0
+at 1 0x234fc
+box
+    message "\"Okay.  Let's try this again\" Says the leprechaun as he appears a little off to your left.  It doesn't surprise you any more that the leprechaun just appears.  So you talk to him like he has been there all along, \"Let me guess.  'Don't open the box.' \"  \"Hey, you catch on quick.\" Said the leprechaun, again disappearing. As you think of how weird all of this is, you shake your head.  You decide to put up with the little leprechaun, remembering your ultimate goal is to kill the Faerie Dragons.  \n"
+    guards 10 faerie_dragon, none, none, 15 faerie_dragon, none, none, 10 faerie_dragon
+    morale 2
+    gives 10 sulfur, 5 crystal, 5 gems, 2500 gold
+
+# event at 53, 67, 0
+at 1 0x23757
+event for all once
+    message "The leprechaun appears before you shaking his head and laughing to himself.   Expecting the leprechaun about now you look at him and ask him what he is laughing at.  \"Do you purposely not pay any attention to anyone?\" said the leprechaun again laughing to himself. Not feeling like listening to him you walk right past him thinking if you ignore him he will go away.  To your dismay he doesn't go away.   He just walks with you lecturing on why you should listen to him.  After hours and hours of listening to him you come to the conclusion you are really getting tired of his antics. So you turn around angrily and attempt to take his head off with the back of your hand.  But in the instant your hand makes contact with his body, he disappears. He irritated you so much that you actually start mumbling to yourself as you continue your journey to find the Faerie Dragon.\n"
+    morale -1
+    luck -1
+
+# event at 85, 10, 0
+at 1 0x23b40
+event for all once
+    message "As you approach the garrison you notice there is no activity whatsoever.  Standing in the bushes a short distance away from the garrison, you ponder what is happening.  Finally you see the garrison gates open and two Faerie Dragons walk through the gate then disappear into thin air.  \"Ah\" you think to yourself.  You should have known.  You stride towards the garrison telling yourself it is time to rid this land of the Faerie Dragons once and for all.  Just as you start to head toward the garrison you stop and start to wonder where the sorry excuse for a leprechaun is now.   "
+
+# event at 88, 7, 0
+at 1 0x23df0
+event for all once
+    message "As you step through the garrison you see a faint shimmer just over the small hill that lies in front of you.  You know who is there.  You just wonder if there is another way around the hill.  Coming to the conclusion there isn't, you venture forth. As you top the hill you see the leprechaun and notice he is waving at you.  The leprechaun strides forward coming to a stop directly in front of you.  \"I figured that since you wouldn't listen to me anyway, I wouldn't bother to warn you about the Faerie Dragons that were guarding the garrison,\" said the leprechaun.  \"Thank you very much.  It was actually pleasant with you not there,\"  losing your patience with the leprechaun.  \"If you are going to be like that then I won't tell you that one Faerie Dragon got away and is now returning with more,\" said the leprechaun again disappearing like he wasn't here to begin with.  "
+    guards none, 4 faerie_dragon, none, 4 faerie_dragon, none, 4 faerie_dragon
+
+# seer's hut at 104, 4, 0
+at 1 0x2420c
+seer
+    wants level 20
+    reward creatures 10 titan
+
+# Pandora's box at 78, 1, 0
+at 1 0x24355
+box
+    gives 6 gems, 2364 gold
+
+# seer's hut at 107, 107, 0
+at 1 0x243da
+seer
+    wants artifacts diplomats_ring
+    reward artifact pendant_of_life
+
+# quest guard at 92, 107, 0
+at 1 0x2441f
+quest_guard
+    wants artifacts collar_of_conjuring
+
+# Pandora's box at 84, 44, 0
+at 1 0x24578
+box
+    message "As you approach the box you hear a faint whisper in your left ear.  \"Good Luck with this one....\" Shrugging the sound off as the wind, you decide to open the box. "
+    guards none, none, none, 3 faerie_dragon
+
+# Pandora's box at 93, 52, 0
+at 1 0x2475c
+box
+    gives 9 mercury
+
+at 1 0x247bb
+timed_events {
+    event "Intro" day 1 for all humans
+        message "It has come to your attention there are Faerie Dragons lurking about somewhere on the Western Border.   Feeling you could use the practice before taking on the Azure Dragons you have decided to help the people of Bracada rid themselves of the threat.  If the Faerie Dragons aren't disposed of within six months then they will destroy every village along the coast. "
+    event "Neclace" day 8 for all humans
+        message "As you are traveling down the road you and your army come across an old lady that says she can foretell your future.  Not being a spoilsport you decide to give the old lady some gold in return for a palm reading."
+    event "Neclace 2" day 8 for all humans
+        gives -2000 gold
+        message " What the old lady tells you is quite surprising, \"The Celestial Necklace of Bliss will be of great help in the near future.\"  Feeling the old lady earned her money you watch as she walks off smiling to herself."
+    event "Get pendant" day 20 for all humans
+        message "Once the Pendant of Life was used to keep evil at bay.  Recently it was stolen.  Rumor has it that the person who brings the pendant of life back to the owner will receive great riches.   "
+}
+
+at 2 0x192
+victory defeat_monster at 107, 3, 0 computers
+
+at 2 0x198
+loss last_day 168
+
+at 2 0x1e5
+rumours {}
+
+# sign at 99, 88, 0
+at 2 0x1e1c8
+sign "Beware the Foothills of the Dragon."
+
+# seer's hut at 63, 83, 0
+at 2 0x1e378
+seer
+    wants artifacts targ_of_the_rampaging_ogre
+    reward primary 7 attack
+
+# event at 38, 0, 0
+at 2 0x20377
+event for all once
+    message "As you pass by the medusa stones you become aware of some medusas that have been sleeping behind the stones awaiting some naive stranger to pass by.  "
+    guards 30 medusa, 40 medusa, 50 medusa, 115 medusa_queen, 50 medusa, 40 medusa, 30 medusa
+
+# artifact at 41, 0, 0
+at 2 0x2047c
+artifact
+    message ""
+    guards none
+
+# event at 84, 81, 0
+at 2 0x225ed
+event for all once
+    message "You close your eyes and say a prayer to your god,  realizing these might be your last steps on level ground for a long time...if ever.     "
+    morale -1
+    luck -1
+
+# event at 23, 71, 0
+at 2 0x226e0
+event for all once
+    message "Immediately after the battle you sit down for a rest.   \"This is gonna be harder than I thought,\" you think to yourself. "
+    morale -1
+
+# event at 89, 2, 0
+at 2 0x227ac
+event for all once
+    message "The journey has been a long one.  And now it is almost over.  The only thing standing between you and your destiny is the Azure Dragon.  Smiling to yourself you ride on ahead to claim the victory that has been waiting for you for so long. "
+    morale 3
+
+# quest guard at 86, 2, 0
+at 2 0x2290f
+quest_guard
+    wants artifacts still_eye_of_the_dragon
+
+# event at 26, 11, 0
+at 2 0x2297d
+event for all once
+    message "After several days up the mountain your army is getting restless.  There have been many hard battles, and many people have died. Your army's morale has been good up until now. Now they are starting to fear. The upcoming battle might be too much for them.  After some rest, they agree to go on. "
+
+# event at 41, 33, 0
+at 2 0x22af6
+event for all once
+    message "You and your army have made it this far.  Morale has not been good, but your army has a newly found confidence.  On the ground are deep blue scales coated in blood.  \"If it can bleed, then it can die\" you think to yourself, knowing everyone else must be thinking the same thing.  "
+    morale 2
+    luck 1
+
+# event at 87, 32, 0
+at 2 0x259c3
+event for all once
+    message "Your army has broken up the scales and split them between themselves.  They now wear the scale pieces on their necks and on their armor as good luck.  Everyone is still scared, but knowing something that is said to be unbeatable can be killed has brought morale up."
+    morale 2
+
+# monster at 104, 4, 0
+at 2 0x25bd0
+monster 100 savage never_flees never_grows
+    identifier 2767549114
+    message "We are the last stand against our leader.  You will not get by us. "
+
+# sign at 11, 32, 0
+at 2 0x25d01
+sign "Keep trying, you'll know when you get there."
+
+# monster at 26, 7, 0
+at 2 0x25e0b
+monster 150 savage never_flees never_grows
+    identifier 3294995424
+    message ""
+    gives 50000 gold
+
+# monster at 107, 3, 0
+at 2 0x25f22
+monster 1 savage never_flees never_grows
+    identifier 1870642233
+    message "I have been watching your progress for some time now.  Let's see what you are truly made of..."
+
+at 2 0x25fca
+timed_events {
+    event "Intro" day 1 for all humans
+        message "\"It is now time,\" you tell yourself as you prepare for the long journey.  You have been waiting for this moment for a long time.  Gathering all of the courage you can muster, you set out to face the last challenge that will make you the best Dragon Slayer of them all...the Azure Dragon. "
+    event "No Magic" day 3 for all humans
+        message "As you walk around  you notice that the towns around the base of the mountains are very primitive.  They have no mage guilds what-so-ever.  It is then that you realize that you must use your magic wisely, for you have no way of recharging your mana. "
+}
+
+at 3 0x1c9
+victory defeat_monster at 57, 61, 0 computers
+
+at 3 0x1cf
+loss last_day 56
+
+at 3 0x21b
+rumours {}
+
+# artifact at 28, 29, 0
+at 3 0xec97
+artifact
+    message ""
+    guards none, 40 obsidian_gargoyle, none, 100 obsidian_gargoyle, none, 40 obsidian_gargoyle
+
+# artifact at 24, 6, 0
+at 3 0xecd5
+artifact
+    message ""
+    guards 10 gold_golem, 5 gold_golem, 10 gold_golem, 5 gold_golem, 10 gold_golem, 5 gold_golem, 10 gold_golem
+
+# event at 65, 57, 0
+at 3 0xf7fd
+event for all once
+    message "On your way to the Black Market you stumble across a camp. As you approach,  you notice that the people in the camp aren't friendly.  Realizing only too late you aren't welcome anywhere near their camp, you look around to see that you are surrounded.  Not wanting to fight you bribe your way out."
+    gives -100 wood, -100 mercury, -100 ore, -100 sulfur, -100 crystal, -100 gems, -35000 gold
+
+# sign at 7, 48, 0
+at 3 0xfb33
+sign "Not all teleporters lead to the place you seek."
+
+# artifact at 48, 14, 0
+at 3 0xfb90
+artifact
+    message ""
+    guards 2 iron_golem, 5 stone_golem, 5 stone_gargoyle, 2 obsidian_gargoyle, 5 stone_gargoyle, 5 stone_golem, 2 iron_golem
+
+# event at 57, 11, 0
+at 3 0x10247
+event for all once
+    message "As you approach the clearing you notice there are several ways to go.  Not knowing which way is the correct way you decide to spin a bottle and go the way the bottle stops.    "
+
+# event at 6, 15, 0
+at 3 0x10356
+event for all once
+    message "Lying on the ground are small cracked shards of red crystal.   Recognizing the shards you figure the Crystal Dragons must not have been pleased that their minions failed to stop you.  Smirking to yourself, your confidence grows.  You are ready for this...so you tell yourself. "
+    morale 2
+
+# event at 59, 61, 0
+at 3 0x104ca
+event for all once
+    message "Straight ahead you see the crystal dragons.  Mother will be pleased, you think to yourself as you charge into battle.  "
+
+# event at 25, 5, 0
+at 3 0x106eb
+event for all once
+    message "Lying on the ground are small cracked shards of red crystal.   Recognizing the shards you figure the Crystal Dragons must not have been pleased that their minions failed to stop you.  Smirking to yourself, your confidence grows.  You are ready for this...so you tell yourself. "
+    morale 2
+
+# seer's hut at 68, 24, 0
+at 3 0x108b3
+seer
+    wants artifacts spellbinders_hat
+    reward artifact diplomats_ring
+
+# sign at 11, 5, 0
+at 3 0x108e4
+sign "Greed is one of the seven deadly sins."
+
+at 3 0x1098b
+timed_events {
+    event "Lost" day 8 for all humans
+        message "As you are sitting down by the morning fire you remember the words of your mother, \"If you get lost, put your right or left hand on the wall and follow the wall until you get to your destination.\""
+    event "Intro" day 1 for all humans
+        message "Your mother has been training Dragon Slayers for as long as she can remember. It is now time that she train her only son. Your mother knows how smart you are and therefore she can't give you any ordinary task.  Approximately 30 or so years ago your mother went to the Festival of Life. The events of the festival inspired her.  She took red crystal and, with the idea of a Golem in her head, created Crystal Dragons.  She then set them loose in this little valley.  The only thing going for you is your ability to train priests and mages into enchanters.  You have control of a small village.   Your task is to kill the Crystal Dragons with the troops given to you so you can prove to your mother and to everyone else you are ready to be a Dragon Slayer.  The task is great so be careful."
+    event "Diplomat's Ring" day 12 for all humans
+        message "Something came to you last night.  You couldn't sleep and so you decided to take a little walk.  On your walk you remembered the last piece of advice that your mom gave you. She said that the Ring of a Diplomat will brighten your future. "
+}

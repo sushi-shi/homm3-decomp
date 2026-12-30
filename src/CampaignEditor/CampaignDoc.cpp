@@ -105,6 +105,9 @@ struct TScenarioRecord {
     explicit TScenarioRecord(i32 numScenarios)
         : m_mapSize(0), m_prerequisites(numScenarios, false), m_regionColor(0),
           m_difficulty(TScenario::eDifficultyNormal) {}
+    // The vector of records fills itself with copies. Copying an auto_ptr
+    // member would empty the source.
+    TScenarioRecord(const TScenarioRecord& other);
 
     void read(TRawIStream& iStream, i32 version);
     void write(TRawOStream& oStream, i32 version) const;
@@ -413,7 +416,7 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, i32
         case eOptionsBonus: {
             i32 player = readValue<i8>(iStream);
             u32 numBonuses = readValue<i8>(iStream);
-            vector<auto_ptr<TScenarioStartingBonus> > bonuses;
+            vector<TStartingBonusPtr> bonuses;
             bonuses.reserve(numBonuses);
             for (u32 i = 0; i < numBonuses; i++)
                 bonuses.push_back(readStartingBonus(iStream, version));
@@ -446,6 +449,20 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, i32
             throw TAllocationFailure();
     }
     return pOptions;
+}
+
+TScenarioRecord::TScenarioRecord(const TScenarioRecord& other)
+    : m_mapFileName(other.m_mapFileName), m_mapSize(other.m_mapSize),
+      m_prerequisites(other.m_prerequisites), m_regionColor(other.m_regionColor),
+      m_difficulty(other.m_difficulty), m_regionDesc(other.m_regionDesc),
+      m_crossover(other.m_crossover)
+{
+    if (other.m_pPrologue.get() != NULL)
+        m_pPrologue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue(*other.m_pPrologue));
+    if (other.m_pEpilogue.get() != NULL)
+        m_pEpilogue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue(*other.m_pEpilogue));
+    if (other.m_pStartingOptions.get() != NULL)
+        m_pStartingOptions = other.m_pStartingOptions->clone();
 }
 
 // Files before version 2 hold only the map and the prerequisites, and a

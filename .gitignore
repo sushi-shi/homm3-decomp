@@ -7,3 +7,7 @@ retail/
 /src/Game/heroes3.ico
 /src/Editor/res/
 /src/CampaignEditor/res/
+
+# Visual Studio
+/src/.vs/
+*.vcxproj.user

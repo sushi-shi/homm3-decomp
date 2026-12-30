@@ -105,7 +105,7 @@ void TMonsterPropsGeneralPage::OnOK()
         CString text;
         _m_quantityEdit.GetWindowText(text);
         sscanf(text, "%d", &value);
-        _m_quantity = clamp(0U, u32(value), u32(TMonster::s_kMaxQuantity));
+        _m_quantity = ::clamp(0U, u32(value), u32(TMonster::s_kMaxQuantity));
     } else {
         _m_quantity = 0;
     }
@@ -117,6 +117,11 @@ void TMonsterPropsGeneralPage::OnOK()
 }
 
 // A typed 0 switches to a random quantity.
+//
+// Retail bug: showing the random quantity puts the page's other fields back
+// too. A message, disposition or flag changed since the page came to the
+// front, or since the last change between a random and a custom quantity, is
+// lost.
 void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
 {
     i32 value = 0;
@@ -124,6 +129,10 @@ void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &value);
     if (value == 0) {
+#if HOMM3_FIX_BUGS
+        // The other fields keep what was typed.
+        UpdateData(TRUE);
+#endif
         _m_quantityChoice = 0;
         UpdateData(FALSE);
         _m_quantityEdit.SetWindowText("");

@@ -170,7 +170,7 @@ void TEditTimedEventGeneralPage::OnOK()
     CString text;
     _m_firstOccurenceEdit.GetWindowText(text);
     sscanf(text, "%d", &day);
-    day = clamp<i32>(1, day, kNumDaysPerYear * 2);
+    day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
     _m_firstOccurence = day - 1;
     _m_subsequentInterval = _m_subsequentCombo.GetItemData(_m_subsequentCombo.GetCurSel());
     _m_bModified = _m_bModified
@@ -210,7 +210,7 @@ void TEditTimedEventGeneralPage::OnKillFocusFirstOccurenceEdit()
     _m_firstOccurenceEdit.GetWindowText(text);
     sscanf(text, "%d", &day);
     if (day < 1 || day > kNumDaysPerYear * 2) {
-        day = clamp<i32>(1, day, kNumDaysPerYear * 2);
+        day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
         text.Format("%d", day);
         _m_firstOccurenceEdit.SetWindowText(text);
     }

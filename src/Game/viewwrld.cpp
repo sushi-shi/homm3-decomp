@@ -62,8 +62,8 @@ bool iVWArtifacts;
 TSkillMastery eVWLevel;
 bool iVWTowns;
 // Pixel offsets that center the map inside the viewport.
-i32 g_viewWorldMapPosX;
-i32 g_viewWorldMapPosY;
+i32 iVWXPixelOffset;
+i32 iVWYPixelOffset;
 CSprite* csVWIcons;
 Bitmap16Bit* memoryBuffer;
 bool iVWHeroes;
@@ -118,6 +118,8 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, i32 frame, i32 x, i32 
     else
         frame += kNumPlayers * VW_SYMBOLS_PER_PLAYER;
 
+    // Retail bug: the picture is cut at the edge of the view but drawn from
+    // its uncut position, so symbols at the left and top edges are shifted.
     srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
                   gpWindowManager->screenBitmap, x - offset, y - offset, false,
                   true);
@@ -431,8 +433,8 @@ void advManager::VWDrawSymbols(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         bool explored =
             (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
-        i32 baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-        i32 baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+        i32 baseX = destX * giViewWorldScale + iVWXPixelOffset;
+        i32 baseY = destY * giViewWorldScale + iVWYPixelOffset;
 
         switch (thisCell->type) {
         case ARTIFACT:
@@ -453,6 +455,9 @@ void advManager::VWDrawSymbols(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
             break;
         case MINE:
             if (iVWMines || explored)
+                // Retail bug: an abandoned mine has number 7, one past the
+                // gold mine, so it gets the wood pile symbol. What it
+                // really gives is stored in its mine.
                 VWDrawSprite(csVWIcons, thisCell,
                              thisCell->objectIndex + VW_SYMBOL_MINE,
                              baseX, baseY + ADVENTURE_SCREEN_Y, z);
@@ -492,8 +497,8 @@ void advManager::VWDrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
     i32 explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
 
     i32 tilex = 0;
     i32 tiley = 0;
@@ -695,8 +700,8 @@ void advManager::VWDrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 de
 
     i32 explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
 
     i32 tilex = 0;
     i32 tiley = 0;
@@ -711,6 +716,9 @@ void advManager::VWDrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 de
     foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     i32 drewSomething = 0;
+    // Retail bug: a shadow only darkens what is already in the buffer. The
+    // buffer is empty here and empty pixels are not copied to the screen,
+    // so View World never shows the shadows of objects.
     ZeroMemory(memoryBuffer->GetMap(),
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
@@ -804,8 +812,8 @@ void advManager::VWDrawRiver(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (!thisCell->RiverSet)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     i32 tilex = 0;
     i32 tiley = 0;
     i32 tilew = ADV_TILE_SIZE;
@@ -840,8 +848,8 @@ void advManager::VWDrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (!thisCell->RoadSet)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     i32 tilex = 0;
     i32 tiley = 0;
     i32 tilew = ADV_TILE_SIZE;
@@ -870,6 +878,9 @@ void advManager::VWDrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
     i32 playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
+    // Retail bug: this leaves for every unexplored tile, so the cloud edges
+    // below are never drawn without the terrain spell. The explored part
+    // ends in hard black steps.
     if (!(GetMapExtra(srcX, srcY, z) & playerBit)) {
         if (!iVWTerrains) {
             return;
@@ -880,8 +891,8 @@ void advManager::VWDrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     bool drawShroud = false;
     bool bCloudFlip = false;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     i32 tilex = 0;
     i32 tiley = 0;
     i32 tilew = ADV_TILE_SIZE;
@@ -949,8 +960,8 @@ void advManager::VWDrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     i32 tilex = 0;
     i32 tiley = 0;
     i32 tilew = ADV_TILE_SIZE;
@@ -1004,8 +1015,8 @@ void advManager::VWDrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     i32 tilex = 0;
     i32 tiley = 0;
     i32 tilew = ADV_TILE_SIZE;
@@ -1038,7 +1049,8 @@ void advManager::VWDrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
                 frame = 20 + ((srcX + 16) & 3);
             }
         } else if (srcY == MAP_HEIGHT) {
-            // Retail bug: The bottom border uses the map height for the x bound.
+            // The bottom border tests x against the map height. All maps are
+            // square, so this makes no difference.
             if (srcX >= 0 && srcX < MAP_HEIGHT) {
                 frame = 28 + ((srcX + 16) & 3);
             }
@@ -1240,7 +1252,7 @@ TViewWorldWindow::TViewWorldWindow()
 
     // The legend panel keeps to the screen's right edge, as the
     // adventure map's panel does.
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it) {
             (*it)->x = static_cast<i16>((*it)->x + gScreen.stretchX);
             AddWidget(*it, APPEND_PRIORITY);
@@ -1263,7 +1275,10 @@ TViewWorldWindow::TViewWorldWindow()
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
         gpGame->GetLocalPlayerGamePos());
 
-    // Retail bug: The constructor reads origin.z before init sets it.
+    // Retail bug: The constructor reads origin.z before init sets it. The
+    // Surface button can stay visible on a map without an underground. A
+    // click on it brings up the Underground button, and that one draws a
+    // level that does not exist.
     if (origin.z == 1 || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
     if (origin.z == 0)
@@ -1275,7 +1290,7 @@ TViewWorldWindow::~TViewWorldWindow()
     delete memoryBuffer;
     ResourceManager::Dispose(csVWIcons);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -1415,8 +1430,8 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     //   0     8       106                 502       600   608
     //   |     |        +-------------------+         |     |
     //   |     | margin | 36 * 11 = 396 px  | margin  |     |
-    g_viewWorldMapPosX = (gScreen.MapUpdateWidth() - viewable_width * giViewWorldScale) >> 1;
-    g_viewWorldMapPosY = (gScreen.MapViewHeight() - viewable_height * giViewWorldScale) >> 1;
+    iVWXPixelOffset = (gScreen.MapUpdateWidth() - viewable_width * giViewWorldScale) >> 1;
+    iVWYPixelOffset = (gScreen.MapViewHeight() - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);
@@ -1516,8 +1531,10 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     i32 rw = gpAdvManager->advWindow->RadarWidget->width;
     i32 rh = gpAdvManager->advWindow->RadarWidget->height;
 
-    // Retail bug: The upper limits assume two radar pixels per tile.
-    // Only a 72 by 72 map uses that scale.
+    // Retail bug: the upper limits assume two radar pixels per tile, as on
+    // a 72 by 72 map. Larger maps are limited again below. On a 36 by 36
+    // map at the closest zoom, dragging past the bottom of the radar shows
+    // the top of the map instead of the bottom.
     if (mrx < rx)
         mrx = rx;
     if (mrx >= rx + rw)

@@ -291,6 +291,9 @@ bool searchArray::enter_trigger(const hero* current_hero,
         && type != BORDER_GATE)
         return false;
     switch (type) {
+    // Retail bug: the keys of the player whose turn it is are used, even if
+    // the hero belongs to someone else. When the computer looks at where an
+    // enemy can go, it opens the gates with its own keys.
     case BORDER_GUARD:
         if (search_type < const_AI_search)
             return false;
@@ -673,6 +676,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                                iPathfinding, search_type, native_terrain);
 
         // The target may be reached before the map is fully seeded.
+        // Retail bug: the first way found is not always the cheapest. The
+        // next hover or click searches on, and the route can change.
         if (target.is_valid() && get_cell(target, false)->visited) {
             if (was_on_map)
                 current_hero->obscure_cell();

@@ -173,10 +173,10 @@ static const i32 g_progressSegments = 20;
 // Prevent nested sound polling.
 i32 gbInPollSound = 0;
 // SetupCDRom and the main menu use the result of SetupCDDrive.
-i32 g_cdRomErr = 0;
+i32 iCDRomErr = 0;
 // EarlySetup initializes the managers and game data once.
 i32 bEarlySetupDone = 0;
-static i32 g_runStartEventsOnEntry = 0;
+static i32 bForceCheckTimeEvent = 0;
 i32 giNormalDialogStart = 0;
 
 static const i32 g_dialogIconMaxTextWidth = 110;
@@ -378,7 +378,7 @@ static void SetupCDRom()
 {
     i32 oldNoSound = gbNoSound;
 
-    switch (g_cdRomErr) {
+    switch (iCDRomErr) {
     case CD_ROM_DRIVE_UNAVAILABLE:
         gpMouseManager->ShowPointer(false);
         gbNoSound = 1;
@@ -448,22 +448,22 @@ i32 EarlySetup()
     AI_initialize();
     if (!InterpretCommandLine())
         return 1;
-    g_cdRomErr = SetupCDDrive();
+    iCDRomErr = SetupCDDrive();
     if (!LoadAnimHeaders())
         ShutDown("Unable to initialize resources - possible disk problem.");
     if (!LoadSoundHeaders())
         ShutDown("Unable to initialize resources - possible disk problem.");
-    if (g_cdRomErr == CD_ROM_READY) {
+    if (iCDRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
                 for (i = 0; 1; i++) {
                     if (i >= numAnim) {
-                        g_cdRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
+                        iCDRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
                         break;
                     }
                     if (!stricmp(AnimHeader[i].filename,
                                  "h3abab1.smk")) {
-                        g_cdRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
+                        iCDRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
                         break;
                     }
                 }
@@ -843,7 +843,7 @@ i32 oldmain()
             gpWindowManager->colorCyclingOn = 1;
 
         if (g_lobbyLaunched) {
-            g_runStartEventsOnEntry = 1;
+            bForceCheckTimeEvent = 1;
             gpWindowManager->UpdateScreen();
             VideoPause();
             if (!LobbyLaunchConnect()) {
@@ -906,11 +906,24 @@ i32 oldmain()
         case TMainMenu::LOAD_GAME_ID: {
             if (!DoLoadGame())
                 goto mainMenu;
-            g_runStartEventsOnEntry = 0;
+            bForceCheckTimeEvent = 0;
             break;
         }
 
         case TMainMenu::RESTART_ID: {
+#if HOMM3_FIX_BUGS
+            if (gbInCampaign) {
+                const std::string filename = gpGame->sCampaign.get_file_name();
+                t_campaign_header header(filename.c_str());
+                if (!header.open()) {
+                    NormalDialog(
+                        format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT],
+                                      filename.c_str()).c_str(),
+                        NORMAL_DIALOG_DEFAULT);
+                    goto mainMenu;
+                }
+            }
+#endif
             // HD+'s restart of a random map can make a new map instead.
             if (RandomMapRegenerationRequested()) {
                 if (!RegenerateRandomMap())
@@ -938,9 +951,9 @@ i32 oldmain()
             if (gbInCampaign) {
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
     && !HOMM3_FIX_BUGS
-                // Retail bug: the temporary string dies before the header
-                // constructor runs. Its c_str() can dangle when the copy
-                // does not share the campaign's buffer.
+                // The temporary string dies before the header constructor
+                // runs. The pointer stays valid because the copy shares the
+                // campaign's own buffer.
                 const char* campaignFilename =
                     gpGame->sCampaign.get_file_name().c_str();
                 t_campaign_header campaignHeader(
@@ -951,6 +964,9 @@ i32 oldmain()
 #endif
                 i32 briefingChoice = gpGame->sCampaign.get_bonus_choice();
                 i32 currentMap = gpGame->sCampaign.get_scenario_id();
+                // Retail bug: a missing campaign file goes unnoticed here.
+                // The header then holds no scenarios and the next lookup
+                // crashes the game.
                 campaignHeader.open();
                 gpGame->sCampaign.start_scenario(briefingChoice);
                 i32 playerPos =
@@ -1042,8 +1058,8 @@ i32 oldmain()
 
             if (command == TMainMenu::NEW_GAME_ID
                 || command == TMainMenu::RESTART_ID
-                || g_runStartEventsOnEntry) {
-                g_runStartEventsOnEntry = 0;
+                || bForceCheckTimeEvent) {
+                bForceCheckTimeEvent = 0;
                 launch_sample(
                     "newday.wav",
                     CALENDAR_SAMPLE_TIMEOUT_MS);
@@ -1090,11 +1106,21 @@ i32 oldmain()
                 if (giEndSequence != g_gameResultCampaignMapScored) {
                     t_campaign_header campaignHeader(
                         campaign.get_file_name().c_str());
+                    // Retail bug: a missing campaign file goes unnoticed
+                    // here too. The win is saved, then show_epilog crashes
+                    // the game.
+#if HOMM3_FIX_BUGS
+                    const bool campaignOpen = campaignHeader.open();
+#else
                     campaignHeader.open();
+#endif
                     // The epilogue keeps the original reference.
                     gpGame->sCampaign.set_won(campaignHeader);
                     SaveGame(true);
-                    campaign.show_epilog(campaignHeader);
+#if HOMM3_FIX_BUGS
+                    if (campaignOpen)
+#endif
+                        campaign.show_epilog(campaignHeader);
                     if ((campaign.getCurrentCampaign() == CAMPAIGN_GOOD3
                          && campaign.campaign_won())
                         || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL
@@ -1132,7 +1158,7 @@ i32 oldmain()
                     if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
                         if (DoCampaignWindow(false, campaignSet)) {
                             gbGameOver = 0;
-                            g_runStartEventsOnEntry = 1;
+                            bForceCheckTimeEvent = 1;
                             goto runGame;
                         }
                     }
@@ -1151,7 +1177,7 @@ i32 oldmain()
                     if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_CANCEL) {
                         gbGameOver = 0;
-                        g_runStartEventsOnEntry = 1;
+                        bForceCheckTimeEvent = 1;
                         goto runGame;
                     }
                 }
@@ -3793,8 +3819,11 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     //    [0] [1] [2] [3]   seven icons
     //      [4] [5] [6]
     //
-    // Measure the lower margin with the first row's caption height.
     // Leave another 50 pixels for buttons unless this is a popup.
+    //
+    // Retail bug: with two rows, the lower one is placed by the caption
+    // height of the upper one. Captions that are much taller in one row
+    // than in the other run into the icons or buttons below them.
     i32 iconY = dialog_info.height - 30 - label_height[0];
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         iconY -= 50;
@@ -3870,11 +3899,11 @@ void get_quickview_size(const char* text, i32* width, i32* height)
 }
 
 // Active dialog, saved and restored when a nested dialog opens.
-static TDialogBox* g_normalDialogWindow = NULL;
+static TDialogBox* pNormalDialogWindow = NULL;
 
 TDialogBox* GetCurrentNormalDialog()
 {
-    return g_normalDialogWindow;
+    return pNormalDialogWindow;
 }
 
 // Destroy the eight icons before releasing the dialog text.
@@ -3912,6 +3941,9 @@ void NormalDialog(const char* cText, i32 iMBType, i32 x, i32 y,
     // English editions start them at 256 by 128.
     dialog_info.width = 256;
     dialog_info.height = 128;
+    // Retail bug: the text field ends 30 pixels before the right edge but
+    // starts 20 from the left one, so the text sits 5 pixels left of the
+    // middle.
     dialog_info.text_widget_x = 20;
     dialog_info.text_widget_y = 30;
     dialog_info.iMBType = iMBType;
@@ -3965,17 +3997,17 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     i32 SaveNormalDialogType;
     i32 SaveNormalDialogSelection;
     giNormalDialogStart = GameTime::Get();
-    pSaveNormalDialogWindow = g_normalDialogWindow;
+    pSaveNormalDialogWindow = pNormalDialogWindow;
     SaveNormalDialogType = giNormalDialogMBType;
     SaveNormalDialogSelection = g_normalDialogReturnValue;
     giNormalDialogMBType = dialog_info.iMBType;
     g_normalDialogReturnValue = -1;
 
-    g_normalDialogWindow = new TDialogBox(
+    pNormalDialogWindow = new TDialogBox(
         dialog_info.x, dialog_info.y,
         dialog_info.width, dialog_info.height,
         heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
-    if (!g_normalDialogWindow) {
+    if (!pNormalDialogWindow) {
         MemError();
     }
 
@@ -3984,9 +4016,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     message msg;
     playerData* localPlayer = gpGame->GetLocalPlayer();
     if (localPlayer) {
-        for (i32 id = g_normalDialogWindow->beginID;
-             id <= g_normalDialogWindow->endID; ++id) {
-            g_normalDialogWindow->BroadcastMessage(
+        for (i32 id = pNormalDialogWindow->beginID;
+             id <= pNormalDialogWindow->endID; ++id) {
+            pNormalDialogWindow->BroadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
                 gpGame->GetLocalPlayerGamePos());
         }
@@ -4207,7 +4239,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     }
 
     for (i = 0; i < widgets.size(); ++i)
-        g_normalDialogWindow->AddWidget(widgets[i], APPEND_PRIORITY);
+        pNormalDialogWindow->AddWidget(widgets[i], APPEND_PRIORITY);
 
     mouseManager::EPointerSet oldSet = gpMouseManager->GetSet();
     i32 oldFrame = gpMouseManager->GetFrame();
@@ -4221,18 +4253,18 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     if (dialog_info.iMBType == NORMAL_DIALOG_WAIT_CANCEL
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
-        gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler);
+        gpWindowManager->DoDialog(pNormalDialogWindow, WaitHandler);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
-        gpWindowManager->DoQuickView(g_normalDialogWindow);
+        gpWindowManager->DoQuickView(pNormalDialogWindow);
     } else {
         gpWindowManager->DoDialog(
-            g_normalDialogWindow, NormalDialogHandler);
+            pNormalDialogWindow, NormalDialogHandler);
     }
     VideoResume();
 
-    delete g_normalDialogWindow;
+    delete pNormalDialogWindow;
     gpMouseManager->SetPointer(oldFrame, oldSet);
-    g_normalDialogWindow = pSaveNormalDialogWindow;
+    pNormalDialogWindow = pSaveNormalDialogWindow;
 
     for (i = 0; i < widgets.size(); ++i)
         delete widgets[i];

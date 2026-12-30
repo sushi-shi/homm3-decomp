@@ -156,8 +156,8 @@ void TMiniMapWnd::_processDrag(const CPoint& point)
     CPoint pos(point.x * i32(width) / s_kClientSize.cx, point.y * i32(height) / s_kClientSize.cy);
     pos.x -= _m_viewSize.cx / 2;
     pos.y -= _m_viewSize.cy / 2;
-    pos.x = clamp<i32>(0, pos.x, width - _m_viewSize.cx);
-    pos.y = clamp<i32>(0, pos.y, height - _m_viewSize.cy);
+    pos.x = ::clamp<i32>(0, pos.x, width - _m_viewSize.cx);
+    pos.y = ::clamp<i32>(0, pos.y, height - _m_viewSize.cy);
     if (pos != _m_viewPos)
         _m_pController->onMoveMapViewRect(this, pos);
 }

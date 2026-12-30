@@ -1,0 +1,22 @@
+at 0 0x133
+victory standard
+
+at 0 0x134
+loss town at 17, 18, 1
+
+at 0 0x181
+rumours {}
+
+# town at 6, 5, 1
+at 0 0xacc4
+town_events {
+    event "Extra gold." day 5 every 5 for all humans
+        gives 2000 gold
+        message "Citizens hoping to get a piece of the action give to the cause."
+}
+
+at 0 0xcada
+timed_events {
+    event "Day one event." day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "You must defend Fort Noxis until help arrives. An advisor states, it might be advisable for your underground hero to stay close to Fort Noxis until this help arrives. Good luck!"
+}

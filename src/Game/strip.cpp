@@ -85,7 +85,7 @@ void strip::DrawNumber(i32 i)
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = m_pos == 0 ? i + STRIP_TOP_NUMBER_ID
                              : i + STRIP_BOTTOM_NUMBER_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     m_win->BroadcastMessage(msg);
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DRAWN;
@@ -119,7 +119,7 @@ void strip::DrawOwner(i32 frame)
         } else {
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
             msg.codeX = widget::WIDGET_SET_IMAGE;
-            msg.extra = reinterpret_cast<i32>(akHeroTraits[frame].m_large_portrait_name);
+            msg.extra = reinterpret_cast<intptr_t>(akHeroTraits[frame].m_large_portrait_name);
             m_win->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
@@ -142,7 +142,7 @@ void strip::DrawOwner(i32 frame)
         m_win->BroadcastMessage(msg);
     } else {
         msg.codeX = widget::WIDGET_SET_IMAGE;
-        msg.extra = reinterpret_cast<i32>(akHeroTraits[frame].m_large_portrait_name);
+        msg.extra = reinterpret_cast<intptr_t>(akHeroTraits[frame].m_large_portrait_name);
         m_win->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;

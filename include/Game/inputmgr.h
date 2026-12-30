@@ -157,8 +157,8 @@ enum { POINTER_DRAG_THRESHOLD = 23 };
 void ArmPointerDrag(i32 x, i32 y);
 
 // AppWndProc forwards keyboard and mouse events to these handlers.
-i32 KeyboardMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam);
-i32 MouseMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam);
+i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
+i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
 // The middle button and the wheel (HD data folder only), at a game pixel.
 // Returns 0 when the message was taken.
 i32 HDMouseMessageHandler(u32 winMsg, u32 wParam, i32 x, i32 y);

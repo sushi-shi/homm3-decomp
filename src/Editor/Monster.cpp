@@ -9,6 +9,8 @@
 
 #include <assert.h>
 #include <algorithm>
+#include <istream>
+#include <ostream>
 
 #include "mapformat.h"
 #include "adventureobjecttype.h"
@@ -49,7 +51,7 @@ TMonster::TMonster(const TObjectType& objType, TRawIStream* pIStream, i32 versio
             i32 resourceQuantity;
             *pIStream >> resourceQuantity;
             setResourceQuantity(TGameResourceType(type),
-                                clamp(0, static_cast<i32>(resourceQuantity), static_cast<i32>(s_kMaxResourceQuantity)));
+                                ::clamp(0, static_cast<i32>(resourceQuantity), static_cast<i32>(s_kMaxResourceQuantity)));
         }
         if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
             i16 artifact;
@@ -83,9 +85,11 @@ void TMonster::setDisposition(TDisposition newDisposition)
     _m_disposition = newDisposition;
 }
 
+// Only the messages of a Restoration of Erathia map are limited to
+// s_kMaxMessageLen; its readers and the dialog see to that (see
+// TTreasure::setMessage).
 void TMonster::setMessage(const std::string& newMessage)
 {
-    assert(newMessage.size() <= s_kMaxMessageLen);
     _m_message = newMessage;
 }
 

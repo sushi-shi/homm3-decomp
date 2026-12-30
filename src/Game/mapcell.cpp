@@ -2574,9 +2574,10 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (owner >= 0 && owner < kNumPlayers
         && gpGame->sSetup.startingHero[owner] == eHeroNone)
 #else
-    // Retail bug: a generated prison has owner -1. This reads the four
-    // bytes before startingHero and writes the prisoner's ID there if
-    // the value is -1.
+    // Retail bug: a prison has owner -1. This reads the four bytes before
+    // startingHero and would write the prisoner's ID there if they were
+    // all 0xff. They hold other settings that are never all 0xff, so
+    // nothing is written.
     if (gpGame->sSetup.startingHero[owner] == eHeroNone)
 #endif
         gpGame->sSetup.startingHero[owner] = HeroID;
@@ -2798,8 +2799,9 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
         m_quests.push_back(questGuard.get_quest());
 }
 
-// In Restoration of Erathia a Witch Hut can teach the first sixteen
-// secondary skills except Leadership and Necromancy.
+// Retail bug: on a Restoration of Erathia map a Witch Hut teaches only the
+// first sixteen secondary skills, except Leadership and Necromancy. No hut
+// there has Water Magic, Earth Magic, Tactics, Offense or the others after.
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -3740,7 +3742,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                     NewmapCell* testCell = gpGame->worldMap.cell(
                         IX, IY, Obj->z);
                     std::vector<NewmapCell::TObjectCell>& pOnMapList = testCell->ObjectCellList;
-                    const NewmapCell::TObjectCell* pOnMapCellInfo = pOnMapList.begin();
+                    std::vector<NewmapCell::TObjectCell>::const_iterator pOnMapCellInfo = pOnMapList.begin();
                     // An object put back by a replay can meet a neighbor
                     // that is missing from part of its area. The HD
                     // edition puts it below that neighbor. The game
@@ -3822,6 +3824,10 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.is_trigger = 1;
+            // Retail bug: a Refugee Camp keeps its creature here, and its
+            // type says 0, the Pikeman. When another object that covers the
+            // entrance is added or removed, such as a monster beside it, the
+            // camp offers Pikemen until the next week.
             if (bSetExtraInfo || !sameTrigger || !gHDOptions.hdPlus)
                 thisCell.objectIndex = static_cast<i16>(object_type.Extra);
             if (bSetExtraInfo)
@@ -3953,6 +3959,10 @@ i32 NewfullMap::PlaceObject(i32 ObjectIndex, bool setExtraInfo)
             }
 
             NewmapCell::TObjectCell objCell;
+            // Retail bug: from object 65,536 on, after many holes or months
+            // of new monsters, the tile gets the number of an older object.
+            // The cell's own copy is signed: objects from 32,768 on can never
+            // be removed again.
             objCell.ObjectIndex = static_cast<u16>(ObjectIndex);
             objCell.CellX = Horiz;
             objCell.CellY = Vert;

@@ -72,6 +72,10 @@ BOOL TMapSpecsRumorsPage::OnInitDialog()
     return TRUE;
 }
 
+// List the new rumor and select it.
+//
+// Retail bug: the Edit and Remove buttons do not hear of this selection. If
+// they were off they stay off until a rumor is clicked.
 void TMapSpecsRumorsPage::OnAddRumorButton()
 {
     TEditRumorDlg dlg(this, TRumor());
@@ -81,6 +85,9 @@ void TMapSpecsRumorsPage::OnAddRumorButton()
         i32 index = _m_rumorsList.AddString(_m_rumors.back().getName().c_str());
         _m_rumorsList.SetItemData(index, newRumorNum);
         _m_rumorsList.SetCurSel(index);
+#if HOMM3_FIX_BUGS
+        OnSelChangeRumorListbox();
+#endif
         if (_m_rumorsList.GetCount() >= s_kMaxNumRumors)
             _m_addButton.EnableWindow(FALSE);
         _m_removeAllButton.EnableWindow(TRUE);

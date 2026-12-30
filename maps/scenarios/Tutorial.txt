@@ -1,0 +1,37 @@
+at 0 0xdd
+victory grail at 3, 5, 0 or_standard computers
+
+at 0 0xe3
+loss standard
+
+at 0 0x114
+rumours {}
+
+# event at 8, 33, 0
+at 0 0x5fdb
+event for red, tan, green, orange, purple, teal, pink once
+    message "Above you looms a dreaded Inferno town.  The presence of a citadel means the town has at least basic defenses, so it's a good thing you stopped at that War Machine Factory.  Anyway, just to make sure you have no trouble with this fight, a few Archangels have agreed to assist you.  Good luck!"
+    creatures 5 archangel
+
+# event at 10, 4, 0
+at 0 0x6261
+event for red, tan, green, orange, purple, teal, pink once
+    message "Wow, this place looks creepy, and with good reason - it's Cursed Ground. Any time you fight a battle on Cursed Ground, both you and your opponent lose any luck or morale bonuses currently in effect. We certainly don't want that to happen to us now, so let's follow the road east toward the waterfall."
+
+# artifact at 24, 17, 1
+at 0 0x683b
+artifact
+    message "Uh oh, as you approach you notice several Gnolls guarding this item.  Do you wish to fight them?  (Hint: say yes, you should win this fight easily)"
+    guards none, none, 5 gnoll, 1 gnoll_marauder, 5 gnoll
+
+# sign at 23, 19, 1
+at 0 0x68f9
+sign "Messages can also be placed on signs.  Ahead you will see four other types of mines.  Flag them all, then continue southwest."
+
+at 0 0x6a77
+timed_events {
+    event "Intro Part 1" day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "Welcome to the Heroes of Might and Magic III Tutorial!  Whether you're new to the Heroes series or a seasoned veteran, you've come to the right place.  Click the 'check' button when you are ready to begin."
+    event "Intro Part 2" day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "If you have not done so already, you should print out the Heroes III Tutorial document located in the folder where you installed Heroes of Might and Magic III.  You can view (and print) the document by selecting it from your Windows Start Menu."
+}

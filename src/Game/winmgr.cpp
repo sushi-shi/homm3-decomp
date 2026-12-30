@@ -20,7 +20,7 @@
 #include "wingraph.h"
 
 // The outermost dialog disables the menus until the last dialog closes.
-i32 g_dialogNestCount = 0;
+i32 iDialogNestCount = 0;
 
 // The 800 x 600 canvas. ScreenLimits includes the last pixel; NullLimits
 // is empty, the start of a rectangle that grows to cover what changes.
@@ -117,7 +117,7 @@ i32 heroWindowManager::ConvertToHover(message& msg)
     return Main(msg);
 }
 
-i32 heroWindowManager::BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, i32 msgExtra)
+i32 heroWindowManager::BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, intptr_t msgExtra)
 {
     message msg;
 
@@ -153,6 +153,8 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
         at = at->prevWindow;
 
     if (!at) {
+        // Retail bug: inserting before the head leaves the old head's
+        // previous link unchanged. A backward walk misses the new window.
         newWindow->nextWindow = headWindow;
         newWindow->prevWindow = NULL;
         headWindow = newWindow;
@@ -214,7 +216,7 @@ i32 heroWindowManager::DoDialog(heroWindow* dialogWindow,
 {
     i32 endFlag;
 
-    if (g_dialogNestCount++ == 0)
+    if (iDialogNestCount++ == 0)
         SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
@@ -277,11 +279,11 @@ i32 heroWindowManager::DoDialog(heroWindow* dialogWindow,
         }
         gbInDialog = 0;
     } catch (...) {
-        if (--g_dialogNestCount == 0)
+        if (--iDialogNestCount == 0)
             SetNoDialogMenus(1);
         throw;
     }
-    if (--g_dialogNestCount == 0)
+    if (--iDialogNestCount == 0)
         SetNoDialogMenus(1);
     return 0;
 }
@@ -296,7 +298,7 @@ i32 heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
 {
     i32 endFlag;
 
-    if (g_dialogNestCount++ == 0)
+    if (iDialogNestCount++ == 0)
         SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
@@ -366,11 +368,11 @@ i32 heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
         }
         gbInDialog = 0;
     } catch (...) {
-        if (--g_dialogNestCount == 0)
+        if (--iDialogNestCount == 0)
             SetNoDialogMenus(1);
         throw;
     }
-    if (--g_dialogNestCount == 0)
+    if (--iDialogNestCount == 0)
         SetNoDialogMenus(1);
     return 0;
 }

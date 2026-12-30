@@ -177,6 +177,12 @@ BOOL TMapSpecsGeneralPage::OnInitDialog()
 
 // Write the page into the map being edited. A new underground level covers
 // the whole map with rock, its special tiles at the sheet's frequency.
+//
+// Retail bug: the underground is deleted before the pages behind this one
+// store what they copied from the map when they were opened. A player who had
+// everything underground stays a player. A main town, or a town, hero or
+// monster of a victory or loss condition, is still named, and saving the map
+// reads the object after it was freed.
 void TMapSpecsGeneralPage::OnOK()
 {
     CPropertyPage::OnOK();
@@ -191,13 +197,15 @@ void TMapSpecsGeneralPage::OnOK()
         CString text;
         _m_heroLevelEdit.GetWindowText(text);
         sscanf(text, "%d", &level);
-        _m_newMap.setMaxHeroLevel(clamp(1, level, i32(s_kMaxHeroLevel)));
+        _m_newMap.setMaxHeroLevel(::clamp(1, level, i32(s_kMaxHeroLevel)));
     } else {
         _m_newMap.setMaxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT);
     }
     if (_m_newMap.isTwoLayer()) {
+#if !HOMM3_FIX_BUGS
         if (!_m_bTwoLevel)
             _m_newMap.removeSecondLayer();
+#endif
     } else if (_m_bTwoLevel) {
         _m_newMap.addSecondLayer();
         TTerrainPlacementMapAdapter map(&_m_newMap, true);
@@ -209,7 +217,11 @@ void TMapSpecsGeneralPage::OnOK()
                    || _m_newMap.getDesc() != _m_oldMap.getDesc()
                    || _m_newMap.getDifficulty() != _m_oldMap.getDifficulty()
                    || _m_newMap.getMaxHeroLevel() != _m_oldMap.getMaxHeroLevel()
+#if HOMM3_FIX_BUGS
+                   || isTwoLevel() != _m_oldMap.isTwoLayer();
+#else
                    || _m_newMap.isTwoLayer() != _m_oldMap.isTwoLayer();
+#endif
 }
 
 // Ask before an unchecked underground level is deleted; No keeps the sheet
@@ -231,7 +243,7 @@ void TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit()
     _m_heroLevelEdit.GetWindowText(text);
     sscanf(text, "%d", &level);
     if (level < 1 || level > s_kMaxHeroLevel) {
-        level = clamp(1, level, i32(s_kMaxHeroLevel));
+        level = ::clamp(1, level, i32(s_kMaxHeroLevel));
         text.Format("%d", level);
         _m_heroLevelEdit.SetWindowText(text);
     }

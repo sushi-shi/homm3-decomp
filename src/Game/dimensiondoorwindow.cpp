@@ -54,7 +54,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -64,7 +64,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
 
 TDimensionDoorWindow::~TDimensionDoorWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
@@ -122,6 +122,9 @@ i32 TDimensionDoorWindow::WindowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
+        // Retail bug: leaving the map does not forget the last tile. If the
+        // mouse comes back over the same tile, the pointer stays an arrow and
+        // a click does nothing.
         if (gpAdvManager->InMapArea(mouseX, mouseY)) {
             mouseX /= ADV_TILE_SIZE;
             mouseY /= ADV_TILE_SIZE;
@@ -175,7 +178,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -185,7 +188,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
 
 TSkuttleBoatWindow::~TSkuttleBoatWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
@@ -232,6 +235,8 @@ i32 TSkuttleBoatWindow::WindowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
+        // Retail bug: as in Dimension Door, coming back over the same tile
+        // leaves the arrow and a click does nothing.
         if (gpAdvManager->InMapArea(msg.mouseX, msg.mouseY)) {
             mouseX /= ADV_TILE_SIZE;
             mouseY /= ADV_TILE_SIZE;

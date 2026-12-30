@@ -1,0 +1,65 @@
+at 0 0x108
+victory creatures 500 familiar
+
+at 0 0x111
+loss standard
+
+at 0 0x16a
+rumours {}
+
+# seer's hut at 19, 19, 0
+at 0 0x6fa7
+seer
+    wants artifacts speculum
+    reward mana 100
+
+# seer's hut at 13, 5, 0
+at 0 0x6fda
+seer
+    wants primary 8 defense
+    reward experience 5000
+
+# monster at 8, 4, 0
+at 0 0x73fc
+monster 0 aggressive
+    identifier 2577545264
+    message "We guard the gateway between levels of Hell.  Beyond us lies the Lord against whom you compete for the title of Lord of the Imps.  Beware, for he is a crafty one.  Face him at your peril."
+
+# event at 2, 23, 0
+at 0 0x7f3b
+event for all once
+    message "An eerie feeling that you are being watched is unshakable here.  Why that is you do not know, but the feeling will simply not go away."
+    morale -1
+
+# seer's hut at 28, 15, 1
+at 0 0x850f
+seer
+    wants primary 8 attack
+    reward experience 5000
+
+# monster at 30, 3, 1
+at 0 0x9420
+monster 0 aggressive
+    identifier 3007543300
+    message "We guard the gateway between levels of Hell.  Beyond us lies the Lord against whom you compete for the title of Lord of the Imps.  Beware, for he is a crafty one.  Face him at your peril."
+
+# event at 32, 18, 1
+at 0 0x9515
+event for all once
+    message "You feel a shivering cold run up your spine.  You feel as though you are being watched."
+    morale -1
+
+# seer's hut at 22, 0, 1
+at 0 0x95cc
+seer
+    wants artifacts badge_of_courage
+    reward mana 100
+
+at 0 0x95f4
+timed_events {
+    event "The Challenge" day 1 for all humans
+        message "You and your opponent have been itching to fill a void in the hierarchy of Hell's armies.  There is no ruler of the lesser demonic hordes.  You have chosen to fill this role and become King of the Familiars.\n\nTo petition the Lords of Hell for such a post, you must have the support of those you wish to control.  They will not take you seriously unless you can prove half a Legion of Imps is at your disposal.  Now 500 Familiars should be easy to gather, no?"
+    event "Tribute" day 8 every 14 for all humans computers
+        gives -3000 gold
+        message "The Gods of Hell demand Tribute.  Payment is mandatory or else torment will be dispensed."
+}

@@ -21,7 +21,7 @@
 // Windows build.
 i32 iLastBWOnScreenCheck;
 
-i32 KeyboardMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam)
+i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
 {
     message* e;
 
@@ -115,7 +115,7 @@ static bool hd_mouse_message(u32 winMsg, u32 wParam, i32 x, i32 y)
     return true;
 }
 
-i32 MouseMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam)
+i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
 {
     message* e;
     i32 result;

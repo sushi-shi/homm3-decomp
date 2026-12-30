@@ -631,6 +631,9 @@ TPatterns::TPatterns()
         TGarrisonPattern(0),
         TGarrisonPattern(1)
     };
+    // Retail bug: the two Conflux classes, Planeswalker and Elementalist,
+    // are missing, so heroes cannot be searched for by these classes. The
+    // general entry for heroes still finds them.
     static const THeroClassPattern akHeroClassPatterns[] = {
         THeroClassPattern(eClassKnight),
         THeroClassPattern(eClassCleric),

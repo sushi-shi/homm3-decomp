@@ -597,7 +597,7 @@ void TAccumulateCreatureDlg::OnOK()
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_quantity = clamp<i32>(1, quantity, kMaxCreatureQuantity);
+    _m_quantity = ::clamp<i32>(1, quantity, kMaxCreatureQuantity);
 }
 
 // Clamp the typed quantity when the edit loses the focus.
@@ -608,7 +608,7 @@ void TAccumulateCreatureDlg::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > kMaxCreatureQuantity) {
-        quantity = clamp<i32>(1, quantity, kMaxCreatureQuantity);
+        quantity = ::clamp<i32>(1, quantity, kMaxCreatureQuantity);
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
@@ -676,7 +676,7 @@ void TAccumulateResourceDlg::OnOK()
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_quantity = clamp<i32>(1, quantity, kMaxResourceQuantity);
+    _m_quantity = ::clamp<i32>(1, quantity, kMaxResourceQuantity);
 }
 
 void TAccumulateResourceDlg::OnKillFocusQuantityEdit()
@@ -686,7 +686,7 @@ void TAccumulateResourceDlg::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > kMaxResourceQuantity) {
-        quantity = clamp<i32>(1, quantity, kMaxResourceQuantity);
+        quantity = ::clamp<i32>(1, quantity, kMaxResourceQuantity);
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }

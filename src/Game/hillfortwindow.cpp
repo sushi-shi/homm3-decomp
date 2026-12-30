@@ -170,7 +170,7 @@ THillFortWindow::THillFortWindow()
     newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -183,7 +183,7 @@ THillFortWindow::THillFortWindow()
 THillFortWindow::~THillFortWindow()
 {
     g_hillFortView = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -262,11 +262,11 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                         s.m_resourceIndex = r;
                     }
                 }
-                sprintf(s.m_goldCost, "%ld", s.m_cost[GOLD]);
+                sprintf(s.m_goldCost, "%d", s.m_cost[GOLD]);
                 if (s.m_resourceIndex == -1)
                     sprintf(s.m_resourceCost, "");
                 else
-                    sprintf(s.m_resourceCost, "%ld",
+                    sprintf(s.m_resourceCost, "%d",
                             s.m_cost[s.m_resourceIndex]);
             }
         } else {
@@ -291,13 +291,13 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = num_id;
-            msg.extra = reinterpret_cast<i32>(s.m_countText);
+            msg.extra = reinterpret_cast<intptr_t>(s.m_countText);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gold_cost_id;
-            msg.extra = reinterpret_cast<i32>(s.m_goldCost);
+            msg.extra = reinterpret_cast<intptr_t>(s.m_goldCost);
             BroadcastMessage(msg);
 
             if (s.m_resourceIndex == -1) {
@@ -316,7 +316,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = res_cost_id;
-                msg.extra = reinterpret_cast<i32>(s.m_resourceCost);
+                msg.extra = reinterpret_cast<intptr_t>(s.m_resourceCost);
                 BroadcastMessage(msg);
             }
 
@@ -331,7 +331,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_NAME;
             msg.codeY = button_id;
-            msg.extra = reinterpret_cast<i32>(g_upgradeIconNames[s.m_state]);
+            msg.extra = reinterpret_cast<intptr_t>(g_upgradeIconNames[s.m_state]);
             BroadcastMessage(msg);
         } else {
 #if HOMM3_FIX_BUGS
@@ -376,18 +376,18 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         i32 totalID = TOTAL_RES_COST_1_ID + i;
         char totalCostText[10];
         if (totalCost[i] > 0) {
-            sprintf(totalCostText, "%ld", totalCost[i]);
+            sprintf(totalCostText, "%d", totalCost[i]);
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
-            msg.extra = reinterpret_cast<i32>(totalCostText);
+            msg.extra = reinterpret_cast<intptr_t>(totalCostText);
             BroadcastMessage(msg);
         } else {
             strcpy(totalCostText, "");
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
-            msg.extra = reinterpret_cast<i32>(totalCostText);
+            msg.extra = reinterpret_cast<intptr_t>(totalCostText);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
@@ -408,7 +408,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_NAME;
     msg.codeY = UPGRADE_ALL_BUTTON_ID;
-    msg.extra = reinterpret_cast<i32>(g_upgradeAllIconNames[UpgradeAllButtonState]);
+    msg.extra = reinterpret_cast<intptr_t>(g_upgradeAllIconNames[UpgradeAllButtonState]);
     BroadcastMessage(msg);
 }
 
@@ -565,11 +565,11 @@ i32 THillFortWindow::HillFortWindowHandler(message& msg)
                 sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                         gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->get_class_name());
-                msg.extra = reinterpret_cast<i32>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 break;
 
             case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
-                msg.extra = reinterpret_cast<i32>((*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES]);
+                msg.extra = reinterpret_cast<intptr_t>((*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES]);
                 break;
 
             case THillFortWindow::CREATURE_PORTRAIT_1_ID:
@@ -581,7 +581,7 @@ i32 THillFortWindow::HillFortWindowHandler(message& msg)
             case THillFortWindow::CREATURE_PORTRAIT_7_ID: {
                 TCreatureType creature = g_hillFortView->GetCreatureType(
                     hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID);
-                msg.extra = reinterpret_cast<i32>(
+                msg.extra = reinterpret_cast<intptr_t>(
                     akCreatureTypeTraits[creature].m_plural_name);
                 break;
             }
@@ -597,14 +597,14 @@ i32 THillFortWindow::HillFortWindowHandler(message& msg)
                     hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID);
                 sprintf(gText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
-                msg.extra = reinterpret_cast<i32>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 break;
             }
 
             default:
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
-                msg.extra = reinterpret_cast<i32>("");
+                msg.extra = reinterpret_cast<intptr_t>("");
                 break;
             }
 

@@ -1,0 +1,11 @@
+--- orig/IFCErrors.h
++++ include/IFCErrors.h
+@@ -133,7 +133,7 @@
+ 	GetLastErrorCode()
+ 		{ return m_Err; }
+ 
+-	static void
++	static void __cdecl
+ 	SetErrorHandling(unsigned long dwFlags)
+ 		{ m_dwErrHandlingFlags = dwFlags; }
+ 

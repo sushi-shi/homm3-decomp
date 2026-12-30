@@ -1,0 +1,117 @@
+at 0 0x16a
+victory defeat_monster at 21, 82, 1 computers
+
+at 0 0x170
+loss last_day 112
+
+at 0 0x1bc
+rumours {
+    rumour "Artifacts of legion." "A full suit of the Legion artifacts is somewhere in Titan territory."
+    rumour "Where the king lives." "The king of the Titans hangs out by his castle most days."
+}
+
+# monster at 61, 45, 0
+at 0 0x3528f
+monster 6 savage never_flees never_grows
+    identifier 2023555367
+    message ""
+    gives 2000 gold
+
+# monster at 17, 44, 0
+at 0 0x352c9
+monster 6 savage never_flees never_grows
+    identifier 2023555368
+    message ""
+    gives 2000 gold
+
+# monster at 62, 72, 0
+at 0 0x35303
+monster 6 savage never_flees never_grows
+    identifier 2023555369
+    message ""
+    gives 2000 gold
+
+# seer's hut at 2, 76, 0
+at 0 0x36312
+seer
+    wants artifacts titans_gladius
+    proposal "An elderly titan greets you in the hut.  He then sits down in his chair and says \"Our family heirloom the Titan's gladius has been stolen, if you get it back for us we will join you in your quest to defeat the King who would not help.  We would do it ourselfs but the king forbids us from leaving our hut.  Please help\"."
+    completed "Thank you for bringing our family heirloom back, as promised we will join you in your quest to defeat our unjust King."
+    reward creatures 12 titan
+
+# sign at 65, 44, 0
+at 0 0x36a28
+sign "Here be the Land of Titan's, authorized entrance only, otherwise prepare to be squished."
+
+# event at 37, 86, 0
+at 0 0x36d1d
+event for all once
+    message "Titans loyal to their king ambush you."
+    guards 6 titan
+    gives 1000 gold
+
+# event at 7, 71, 0
+at 0 0x36db2
+event for all once
+    message "Titans loyal to their king ambush you."
+    guards 6 titan
+    gives 1000 gold
+
+# seer's hut at 53, 101, 0
+at 0 0x370c0
+seer
+    wants artifacts legs_of_legion, loins_of_legion, torso_of_legion, arms_of_legion, head_of_legion
+    proposal "An elderly Titan sitting on his antique chair says \"I've been looking for all the artifacts of legion for the past couple of years but I am getting to old, if you find all of them for me I'll give you the Helm of Heavenly enlightenment (I have two of them anyway)\"."
+    reward artifact helm_of_heavenly_enlightenment
+
+# event at 63, 45, 0
+at 0 0x380f5
+event for all once
+    message "You encounter a giant footprint with some blood smears at the bottom of it."
+    morale -2
+
+# sign at 15, 95, 0
+at 0 0x3859a
+sign "King Tyfus's winter castle.\nCome back next year he's not at home.\nThank you for your time and patience."
+
+# sign at 18, 40, 0
+at 0 0x3bfc9
+sign "Here be the Land of Titan's, authorized entrance only, otherwise prepare to be squished."
+
+# sign at 65, 75, 0
+at 0 0x3c035
+sign "Here be the Land of Titan's, authorized entrance only, otherwise prepare to be squished."
+
+# monster at 21, 82, 1
+at 0 0x3c47a
+monster 30 savage never_flees never_grows
+    identifier 2023555376
+    message "The king and his band of followers attack!"
+
+# artifact at 19, 92, 1
+at 0 0x3c798
+artifact
+    message "Titans and their pets guard this artifact.  Do you want to fight them?"
+    guards 8 titan, 10 black_dragon
+
+# artifact at 22, 85, 1
+at 0 0x3c810
+artifact
+    message "Titans and their pets guard this artifact.  Do you want to fight them?"
+    guards 8 titan, 10 black_dragon
+
+# sign at 12, 101, 1
+at 0 0x3cb6a
+sign "Welcome to the Home of King Tyfus of the Titans... welcome to your doom."
+
+at 0 0x3cd77
+timed_events {
+    event "Day one event." day 1 for all humans
+        message "The King of the Titans is offering up his kingdom to those who can defeat him in 5 months, but advisors say that you should probably take care of your next door neighbor first.  "
+    event "Message from the King." day 30 for all humans
+        message "A message from the Titan King arrives questioning the validity of your heritage (calling you the son of a goat).  You send back an equally scathing retort (calling him the offspring of an ugly behemoth)."
+    event "Scout report." day 14 for all humans
+        message "Scouts report that they have found a subterranean gate along the northeast stretch of the Land of Titans which might hold the key on how to get to the interior."
+    event "Report confirmed." day 21 for all humans
+        message "The scouts confirm that the gate leads to a tunnel that eventually leads up to another land that has the quest tent you need to enter the Land of Titans.  Your advisors state that you should get there as soon as possible, tarry to long and the five months will be over and the Titan king will still own his land."
+}

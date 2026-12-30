@@ -74,7 +74,7 @@ void THolyGrailPropsDlg::OnOK()
     CString text;
     _m_radiusEdit.GetWindowText(text);
     sscanf(text, "%d", &value);
-    _m_radius = clamp(0U, u32(value), u32(THolyGrail::s_kMaxRadius));
+    _m_radius = ::clamp(0U, u32(value), u32(THolyGrail::s_kMaxRadius));
     _m_bModified = _m_bModified || _m_radius != _m_pHolyGrail->getRadius();
 }
 

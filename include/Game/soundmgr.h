@@ -1,12 +1,12 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
-#include "fixed_ints.h"
 #include "platform.h"
 #include <bink.h>
 #include <dsound.h>
 #include <Mss.h>
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "kbwin.h"
 #include "sample.h"

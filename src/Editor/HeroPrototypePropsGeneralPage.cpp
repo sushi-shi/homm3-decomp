@@ -77,7 +77,7 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
 // Retail bug: isspace receives each char sign-extended, so a character
 // above 127 is looked up before the runtime's character table. A name or
 // rumor made of such characters can then count as blank: with the image's
-// data, for example, ê (0xea) reads as white space.
+// data, for example, an e with a circumflex (0xea) reads as white space.
 bool _isspace(const CString& text)
 {
     u32 i = text.GetLength();
@@ -270,6 +270,11 @@ BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
         } else
             _m_aPlayerCheck[player].EnableWindow(FALSE);
     }
+#if HOMM3_FIX_BUGS
+    // On a map without players there is nobody to check.
+    if (_m_numAvailable == 0 && _m_playersPresent.any())
+        _m_pParentSheet->onDisableOK();
+#endif
     return TRUE;
 }
 

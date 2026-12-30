@@ -989,6 +989,10 @@ public:
     // Claim a free or expendable slot on one side.
     army* AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMonQty, i32 iGridIndex,
                   i32 iSetAttributes, i32 bFizzleItIn);
+#if HOMM3_FIX_BUGS
+    // Tell whether AddArmy can find a slot.
+    bool has_army_slot(i32 side) const;
+#endif
     void ViewCastleBallista(i32 bIsQuickInfo);
     void markTowerForEffect(const army* tower);
     void demonic_resurrection(const army* caster, army* target);
@@ -1095,7 +1099,8 @@ public:
     void CastSpell(SpellID spellId, i32 targetIndex,
                    TSpellCasterType bIsMonsterSpell, i32 secondaryIndex,
                    TSkillMastery monster_skill, i32 monster_power);
-    float SpellCastWorkChance(SpellID spellId, i32 casting_side,
+    // double: the original returns the chance near a Unicorn unrounded.
+    double SpellCastWorkChance(SpellID spellId, i32 casting_side,
                               const army* target_army,
                               bool redirected,
                               bool first_target,
@@ -1349,12 +1354,12 @@ inline void combatManager::MarkCreatureEffect(i32 group, i32 index)
 extern combatManager* gpCombatManager;
 
 // The AI and combat dialog use the same offered surrender price.
-extern i32 g_surrenderCost;
+extern i32 giSurrenderCost;
 // Set while the combat action runs. A win clears it before ResetMouse.
 extern i32 gbProcessingCombatAction;
 
 // SetupCombat saves the incoming random seed.
-extern i32 g_combatSeed;
+extern i32 giSeed;
 
 // Base damage per town type. The path search also uses this damage to
 // decide whether forcing a stack into the moat is worthwhile.

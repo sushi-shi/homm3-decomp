@@ -473,7 +473,7 @@ void TMapGenerationProgressDlg::set_max_value(i32 totalSteps)
 // Advance the bar, kept between 0 and the step count.
 void TMapGenerationProgressDlg::increment(i32 amount)
 {
-    m_done = clamp<i32>(0, m_done + amount, m_steps);
+    m_done = ::clamp<i32>(0, m_done + amount, m_steps);
     if (_m_bInitialized)
         _m_progressCtrl.SetPos(m_done);
 }
@@ -960,9 +960,12 @@ TMapDoc::~TMapDoc()
 }
 
 // A document offers once. Otherwise the new map is a random map when one
-// was asked for and could be made, else an empty map of all water, with
-// all rock underground. The painting operations' updates are held back
-// while the map is made.
+// was asked for and could be made, else an empty map of all water, with all
+// rock underground. The painting operations' updates are held back while
+// the map is made.
+//
+// Retail bug: the map does not count as modified. Closing it asks nothing
+// and deletes the autosave file, the only one that has the map.
 BOOL TMapDoc::OnNewDocument()
 {
     if (_m_bOfferAutosave) {
@@ -1002,7 +1005,16 @@ BOOL TMapDoc::OnNewDocument()
     return TRUE;
 }
 
-// The new-map parameters' implicit assignment, which setNewMapParams uses.
+// The random map parameters are copied, so both sides keep their own.
+TMapDoc::TNewMapParams& TMapDoc::TNewMapParams::operator=(const TNewMapParams& other)
+{
+    TNewMapParams copy(other);
+    m_version = copy.m_version;
+    m_size = copy.m_size;
+    m_bTwoLayer = copy.m_bTwoLayer;
+    m_pRandomMapParams = copy.m_pRandomMapParams;
+    return *this;
+}
 
 // A map file is one gzip stream:
 //

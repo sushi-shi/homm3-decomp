@@ -486,6 +486,9 @@ void type_record_erase::replay(bool draw)
         else
             lifted = NULL;
     }
+    // Retail bug: this also tells the other players of a network game to
+    // remove the object. It is long gone there, so another object on the
+    // same tile can disappear from their map.
     gpAdvManager->EraseObj(cell, m_location, false);
     if (lifted)
         lifted->obscure_cell();
@@ -586,9 +589,16 @@ void type_record_hide_hero::replay(bool draw)
     }
 
     m_currentHero->playerOwner = m_newOwner;
+    // Retail bug: the dead hero stays the player's current hero. If another
+    // hero of that player picks something up next, the replay puts the dead
+    // hero back on the map without an owner, and the game can crash.
     if (giCurPlayer == m_prevOwner && !m_townGarrison) {
         gpAdvManager->cursorVisible = false;
         gpAdvManager->bCurHeroMobile = false;
+#if HOMM3_FIX_BUGS
+        if (gpCurPlayer->currHero == m_currentHero->id)
+            gpCurPlayer->currHero = eHeroNone;
+#endif
     }
     if (draw) {
         gpAdvManager->CompleteDraw(false);
@@ -814,8 +824,16 @@ void type_record_shroud::replay(bool draw)
             != (change.old_value & giCurWatchPlayerBit)) {
             changed = true;
         }
+        // Retail bug: this writes back the whole tile, not only what
+        // changed. After a replay, tiles opened without a record go dark
+        // again if an opponent saw them too. The marks of tiles next to a
+        // monster can be lost as well. Such a monster lets heroes pass
+        // until the next object is removed from the map.
         *GetMapExtraPtr(change.x, change.y, change.z) = change.new_value;
     }
+    // Retail bug: every day a Cover of Darkness closes the fog in one
+    // record, and nearby heroes and towns open it again in the next. Each
+    // record is drawn, so the fog blinks.
     if (draw && changed) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen();
@@ -1076,6 +1094,9 @@ void game::play_recorded_events(bool ownTurn)
             recorded_events[i]->undo();
     }
 
+    // Retail bug: only the map view is drawn again, here and in most of the
+    // records. The minimap keeps the newer flags and fog until the replay
+    // shows the next hero.
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen();
 

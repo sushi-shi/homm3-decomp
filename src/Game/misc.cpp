@@ -795,11 +795,15 @@ i32 FileSize(char* filename)
 }
 
 // The last seed passed to the C runtime.
-static i32 g_randomSeed = 0x08156a03;
+static i32 iLastSeed = 0x08156a03;
 
+// Retail bug: the game has only one sequence of random numbers. The puzzle
+// map, a new hero level and every fight start it again from a fixed number.
+// Whoever does the same things before the week ends can get the same week,
+// month and tavern heroes again.
 void SRand(i32 iSeed)
 {
-    g_randomSeed = iSeed;
+    iLastSeed = iSeed;
     srand(iSeed);
 }
 
@@ -863,10 +867,10 @@ void TPickANumber::MarkOut(i32 number)
 
 u32 get_available_disk_space()
 {
-    u32 sectorsPerCluster = 0;
-    u32 bytesPerSector = 0;
-    u32 numberOfFreeClusters = 0;
-    u32 totalNumberOfClusters = 0;
+    DWORD sectorsPerCluster = 0;
+    DWORD bytesPerSector = 0;
+    DWORD numberOfFreeClusters = 0;
+    DWORD totalNumberOfClusters = 0;
     u32 space = 0;
 
     BOOL ok = GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,

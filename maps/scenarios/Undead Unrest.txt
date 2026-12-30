@@ -1,0 +1,254 @@
+at 0 0x134
+victory artifact vampires_cowl or_standard computers
+
+at 0 0x139
+loss standard
+
+at 0 0x183
+rumours {}
+
+# monster at 23, 9, 0
+at 0 0x19b5f
+monster 60 savage never_flees never_grows
+    identifier 3910646914
+    message ""
+    gives 6 gold
+
+# monster at 43, 3, 0
+at 0 0x19b99
+monster 60 savage never_flees never_grows
+    identifier 3910646915
+    message ""
+    gives 7 gold
+
+# sign at 66, 13, 0
+at 0 0x19f26
+sign "Monk Retreat...shhh... keep the noise to a minimum."
+
+# sign at 6, 5, 0
+at 0 0x1a019
+sign "Griffin aryes. "
+
+# monster at 27, 17, 0
+at 0 0x1a53a
+monster 70 savage never_grows
+    identifier 3910646921
+    message "You come across a large group of skeleton (each holding a bag) held at bay by the mercenaries in the camp.."
+    gives 1100 gold
+
+# monster at 6, 6, 0
+at 0 0x1a5df
+monster 70 savage never_flees
+    identifier 3910646922
+    message "The zombies seem to be staring at the griffins hungrily."
+    gives 6 gold
+
+# monster at 66, 14, 0
+at 0 0x1a651
+monster 65 savage never_flees
+    identifier 3910646923
+    message "The zombies seem to be waiting for the monks to come out of there prayer session."
+    gives 7 gold
+
+# monster at 40, 22, 0
+at 0 0x1a740
+monster 6 aggressive
+    identifier 3910646924
+    message "A small group of liches (with robes bulging with resources) seems to be contemplating the flag."
+    gives 4 mercury, 4 sulfur, 4 crystal, 4 gems
+
+# monster at 35, 15, 0
+at 0 0x1a7d9
+monster 30 aggressive
+    identifier 3910646925
+    message ""
+    gives 5 mercury, 5 sulfur, 6 gold
+
+# monster at 51, 31, 0
+at 0 0x1a8a1
+monster 30 savage never_flees
+    identifier 3910646926
+    message ""
+    gives 3 gold
+
+# monster at 39, 30, 0
+at 0 0x1a8db
+monster 25 savage never_flees
+    identifier 3910646927
+    message "One of these vampires seems to be carrying a nice shield."
+    artifact shield_of_the_yawning_dead
+
+# monster at 44, 14, 0
+at 0 0x1a94e
+monster 55 savage never_flees
+    identifier 3910646928
+    message "Arena guards seem to be holding the zombies (who are carrying bags of something)  at bay."
+    gives 500 gold
+
+# monster at 16, 16, 0
+at 0 0x1aa59
+monster 0 savage
+    identifier 3910646929
+    message ""
+    gives 5 gold
+
+# monster at 63, 4, 0
+at 0 0x1ab76
+monster 50 savage
+    identifier 3910646932
+    message "Zombies seem to be pounding uselessly at the door to the university."
+    gives 4 gold
+
+# monster at 44, 28, 0
+at 0 0x1ac0c
+monster 70 savage never_grows
+    identifier 3910646933
+    message "A horde of skeletons seem to be chasing the faeries around the ring."
+    gives 10 gems
+
+# monster at 40, 56, 0
+at 0 0x1ae04
+monster 40 aggressive
+    identifier 3910646934
+    message "The zombies (who are holding bags of something) seem to be looking hungrily at the horses."
+    gives 10 mercury, 10 ore, 600 gold
+
+# monster at 9, 4, 0
+at 0 0x1b110
+monster 50 savage never_flees
+    identifier 3910646940
+    message "Zombies seem to be held at the gate by 10 burly halbadiers (as testament to the various body parts lying around)."
+
+# monster at 32, 34, 0
+at 0 0x1b52d
+monster 40 savage never_flees
+    identifier 3910646946
+    message "The zombies (carrying bags of something) seem to be pounding to no effect on the hill fort door."
+    gives 600 gold
+
+# monster at 28, 24, 0
+at 0 0x1b6c0
+monster 4 savage
+    identifier 3910646950
+    message "A small group of Liches seem to be milling around the Library front door, a sign next to the door reads: \"Closed for lunch, come back in an hour\" "
+    gives 4 sulfur, 10 crystal, 5 gold
+
+# monster at 56, 12, 0
+at 0 0x1c241
+monster 35 aggressive
+    identifier 3910646967
+    message ""
+    gives 4 gold
+
+# town at 36, 6, 0
+at 0 0x1c944
+town_events {
+    event "Black knights" day 14 for orange, purple, teal, pink humans computers
+        message "Black knights decide to set up shop and help with the undead problem."
+        builds dwelling_6, upgraded_dwelling_6
+        grows 5 dwelling_6
+    event "Bonus resources for castle nightmare." day 7 every 7 for all humans
+        gives 3 mercury, 3 sulfur, 3 crystal, 3 gems, 1000 gold
+        message "Castle nightmare works it's undead to the bone for extra resources."
+}
+
+# event at 46, 19, 0
+at 0 0x1cb81
+event for all once
+    message "A ghost dragon bursts out of the ground and attacks."
+    guards 1 ghost_dragon
+
+# monster at 39, 40, 0
+at 0 0x1d54c
+monster 55 savage
+    identifier 2417534838
+    message "You come across a large group of skeleton (each holding a bag) held at bay by the mercenaries in the camp.."
+    gives 1100 gold
+
+# monster at 31, 58, 1
+at 0 0x1ec42
+monster 40 savage never_flees never_grows
+    identifier 3910646976
+    message "You notice that one of the Nosferatu in the front is wearing the Vampires cowl as the battle begins."
+    artifact vampires_cowl
+
+# artifact at 44, 14, 1
+at 0 0x1f118
+artifact
+    message "Zombies dig there way out of the ground to guard this artifact; do you want to fight them for it?"
+    guards 45 walking_dead, 25 zombie
+
+# artifact at 21, 20, 1
+at 0 0x1f1ab
+artifact
+    message "Skeletons claw their way out of the ground to guard this artifact; do you want to fight them for it?"
+    guards 50 skeleton, 40 skeleton_warrior
+
+# artifact at 34, 17, 1
+at 0 0x1f241
+artifact
+    message "Zombies boil out of the ground to guard this artifact; do you want to fight them for it?"
+    guards 60 walking_dead, 15 zombie
+
+# monster at 22, 14, 1
+at 0 0x1f38b
+monster 30 savage
+    identifier 3910646982
+    message "The vampires (which are holding bags of gold) look like there afraid to enter the cavern to the right."
+    gives 2000 gold
+
+# monster at 52, 8, 1
+at 0 0x1f437
+monster 2000 savage
+    identifier 3910646983
+    message "The vampires (holding bags of gold) seem hesitant to enter the cavern to the left."
+    gives 5 gold
+
+# monster at 25, 52, 1
+at 0 0x1f612
+monster 65 hostile never_grows
+    identifier 3910646984
+    message ""
+    gives 8 gold
+
+# monster at 9, 29, 1
+at 0 0x1f6da
+monster 0 savage
+    identifier 3910646986
+    message ""
+    gives 5 mercury, 5 sulfur, 5 crystal, 5 gems, 10 gold
+
+# monster at 11, 33, 1
+at 0 0x1f72c
+monster 50 savage
+    identifier 3910646987
+    message ""
+    gives 3 gold
+
+# monster at 31, 56, 1
+at 0 0x1f79e
+monster 10 savage never_flees never_grows
+    identifier 3910646988
+    message ""
+    gives 8 mercury, 8 sulfur, 5 crystal, 10 gems, 12 gold
+
+# monster at 54, 30, 1
+at 0 0x1fb12
+monster 0 savage
+    identifier 3910646989
+    message ""
+    gives 5 crystal, 5 gems, 7 gold
+
+# artifact at 45, 1, 1
+at 0 0x1fc3c
+artifact
+    message "Skeletons claw their way out of the ground; do you want to fight them for the artifact?"
+    guards 55 skeleton, 35 skeleton_warrior
+
+at 0 0x20b18
+timed_events {
+    event "Nightmare " day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "The Lord of Castle Nightmare is a little ticked off at the disappearance of the Vampire's Cowl (not to mention the rebelling undead).  If he finds the Cowl first then all is lost."
+    event "Nosferatu goes underground." day 14 for all humans
+        message "A tip from a reliable source says that a Nosferatu was last seen with the cape, and this certain Nosferatu was most certainly going underground for a while (to escape the reaching clutches of Castle Nightmare). "
+}

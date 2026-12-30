@@ -94,7 +94,7 @@ void TAdventureMapWindow::Close(bool update)
 // The executive uses heroWindow::Sleep, which counts nested sleeps.
 void TAdventureMapWindow::SleepAllWidgets(bool put_to_sleep)
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(put_to_sleep);
 }
 
@@ -163,6 +163,10 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(nebuchadnezzarCode)
                && currentHero) {
         cheatUsed = true;
+        // Retail bug: this cheat doesn't redraw the hero's movement bar or
+        // the route arrows. They show the old movement until something else
+        // refreshes them. The level cheat above leaves the hero's old skills
+        // in the info box in the same way.
         currentHero->flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
         currentHero->currMobility = currentHero->GetMobility();
         currentHero->maxMobility = currentHero->currMobility;
@@ -178,6 +182,8 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
         for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++)
+            // Retail bug: the radius is too short for the largest map. Six
+            // tiles in the bottom right corner of each level stay hidden.
             gpGame->SetVisibility(0, 0, level, giCurPlayer, CHEAT_VISIBILITY_RADIUS, false);
         if (currentHero)
             gpAdvManager->Reseed();
@@ -206,6 +212,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;
+        // Retail bug: this lowers the points of a hero who has more.
         currentHero->mana = CHEAT_SPELL_POINTS;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             currentHero->GiveArtifact(type_artifact(eArtifactSpellbook));
@@ -869,7 +876,7 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-        ROLLOVER_ID, reinterpret_cast<i32>(rolloverText));
+        ROLLOVER_ID, reinterpret_cast<intptr_t>(rolloverText));
     DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
     gpWindowManager->UpdateScreen(RolloverWidget->x + x,
         RolloverWidget->y + y, RolloverWidget->width,
@@ -1205,7 +1212,7 @@ bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
     if (level != g_elevationToggleLevel) {
         g_elevationToggleLevel = level;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            ELEVATION_TOGGLE_ID, reinterpret_cast<i32>(g_elevationToggleSprites[level]));
+            ELEVATION_TOGGLE_ID, reinterpret_cast<intptr_t>(g_elevationToggleSprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
@@ -1239,7 +1246,7 @@ void TAdventureMapWindow::SetSleepImage(i32 image)
     if (image != current_image) {
         current_image = image;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            SLEEP_ID, reinterpret_cast<i32>(button_sprites[image]));
+            SLEEP_ID, reinterpret_cast<intptr_t>(button_sprites[image]));
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());

@@ -26,6 +26,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "objnames.h"
+#include "original_sort.h"
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
@@ -196,7 +197,7 @@ void type_garrison_purchaser::mark_town(town* our_town) const
                           player->resources, true, hasAngelicAlliance);
 }
 
-// Truncate the running total to a long after each resource.
+// Truncate the running total to an i32 after each resource.
 i32 type_AI_player::get_resource_value(i32* resources) const
 {
     i32 value = 0;
@@ -278,8 +279,8 @@ void type_AI_player::calculate_demand()
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;
 
-    std::sort(creatures.begin(), creatures.end(),
-              std::greater<type_creature_value>());
+    originalSort(creatures.begin(), creatures.end(),
+                 std::greater<type_creature_value>());
     for (i32 valuableCreature = 0;
          valuableCreature < 3 && valuableCreature < creatures.size();
          valuableCreature++) {
@@ -815,7 +816,8 @@ static i32 value_of_silo(town* current_town, playerData* player)
 static i32 value_of_horde(town* current_town, type_building_id building, bool* prohibited, i32* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
-    // Retail bug: A null horde passes this test and is dereferenced.
+    // This test never rejects anything. The callers only pass the two horde
+    // buildings, and both always have an effect.
     if (horde < static_cast<type_horde_effect*>(0))
         return -1;
     if (prohibited[horde->creature])
@@ -969,6 +971,9 @@ static i32 value_of_building(town* current_town, type_building_id building,
             if (building == const_necromancy_amplifier) {
                 value = 0;
                 for (i32 i = 0; i < player->numHeroes; ++i) {
+                    // Retail bug: this counts the heroes of the Necromancer
+                    // class, not those with the Necromancy skill. Death
+                    // Knights are left out.
                     if (gpGame->GetHero(player->heroes[i])->hero_class
                         == eClassNecromancer)
                         value += 1000;
@@ -1600,7 +1605,11 @@ TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) cons
         // allied.
         if (alignment < 0 && gHDOptions.hdPlus)
             return alignment;
+#if HOMM3_FIX_BUGS
+        if (alignment != eTownNeutral && alliedAlignments[alignment]) {
+#else
         if (alliedAlignments[alignment]) {
+#endif
             i32 firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
@@ -1684,6 +1693,9 @@ i32 type_AI_creature_swapper::do_best_swap(bool can_take_all)
                     }
                 }
             }
+            // Retail bug: for a very large army this product no longer
+            // fits. A worse swap can then look better, and the computer can
+            // go on swapping the same stacks forever.
             value = value * improvement / AI_PRIMARY_SKILL_SCALE;
             if (value > best_value) {
                 best_value = value;
@@ -2222,9 +2234,17 @@ void AI_arrange_army(armyGroup& current_army)
     }
 }
 
+#if HOMM3_FIX_BUGS
+static i32 split_army(armyGroup& current_army, i16 index, i32 limit,
+#else
 static i32 split_army(armyGroup& current_army, i16 index, i16 limit,
+#endif
                       i16 open_slots)
 {
+#if HOMM3_FIX_BUGS
+    if (limit <= 0)
+        return 0;
+#endif
     i32 slot;
     i32 per;
     i32 value;
@@ -2307,7 +2327,8 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     }
 
     // Retail bug: Five times the strongest enemy stack's value is
-    // truncated to 16 bits when passed to split_army.
+    // truncated to 16 bits when passed to split_army. If that leaves
+    // exactly 0, split_army divides by it and the game crashes.
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         type = current_army.armies[slot];
         if (type != eCreatureNone
@@ -2799,7 +2820,10 @@ static i32 net_value_of_location(hero* current_hero, HeroDestination& destinatio
     } else {
         i32 factor = Random(1, 25) + 75;
         if (value <= 0)
-            value = value * (100.0 / factor);
+            // A lost fight counts twice here, and the product can pass the range
+            // of i32. The original keeps its low 32 bits. Without the step
+            // through i64 other compilers give the smallest i32 instead.
+            value = static_cast<i32>(static_cast<i64>(value * (100.0 / factor)));
         else {
             value = value * factor / 100;
             if (value < 1)
@@ -2927,6 +2951,9 @@ i32 AI_choose_destination(hero* current_hero, i32 max_distance,
         raw_value = best_raw_value;
         if (best_point.move_cost > BASE_TERRAIN_COST)
             raw_value = best_raw_value * BASE_TERRAIN_COST / best_point.move_cost;
+        // Retail bug: the search may have been too short to reach the old
+        // target. Its cell is then empty with a cost of zero, so a far
+        // target counts as nearby and wins over better ones.
         cell = gpSearchArray->get_cell(best_point, false);
         best_point.is_nearby = (cell->last_point == start || cell->cost <= nearby_cost)
             && cell->adjusted_cost <= cell->cost
@@ -3012,7 +3039,16 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     if (path_cell.in_boat && !(current_hero->flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->type == BOAT && cell->is_trigger)) {
             gpAdvManager->StopCursor(true);
+            // Retail bug: the route does not count on Summon Boat when a
+            // boat already lies beside the hero, and plans to build a ship.
+            // Here the hero casts the spell anyway. If the boat lands off
+            // the route, the computer plans the same route again, until the
+            // mana is gone.
             if (current_hero->can_summon_boat()) {
+                // Retail bug: the spell picks any open water beside the
+                // hero, not the tile of the route. If a map event covers
+                // the only water there, no boat comes, no mana is spent and
+                // the computer tries again forever.
                 if (first_step)
                     gpAdvManager->CastSpell(eSpellSummonBoat);
                 return false;

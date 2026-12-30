@@ -88,7 +88,7 @@ void TOptionsDlg::OnOK()
         CString text;
         _m_minutesEdit.GetWindowText(text);
         sscanf(text, "%d", &minutes);
-        minutes = clamp<i32>(1, minutes, SOptions::kMaxAutosaveMinutes);
+        minutes = ::clamp<i32>(1, minutes, SOptions::kMaxAutosaveMinutes);
         _m_autosaveMinutes = minutes;
     } else {
         _m_autosaveMinutes = 0;
@@ -118,7 +118,7 @@ void TOptionsDlg::OnKillFocusMinutesEdit()
     _m_minutesEdit.GetWindowText(text);
     sscanf(text, "%d", &minutes);
     if (minutes < 1 || minutes > SOptions::kMaxAutosaveMinutes) {
-        minutes = clamp<i32>(1, minutes, SOptions::kMaxAutosaveMinutes);
+        minutes = ::clamp<i32>(1, minutes, SOptions::kMaxAutosaveMinutes);
         text.Format("%d", minutes);
         _m_minutesEdit.SetWindowText(text);
     }

@@ -329,6 +329,8 @@ void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market)
 
 static void buy_artifacts(hero* current_hero, town* current_town)
 {
+    // Retail bug: a Conflux can have Artifact Merchants too, but the
+    // computer never builds them here or buys from them.
     if (current_town->townType != eTownTower
         && current_town->townType != eTownDungeon)
         return;
@@ -427,7 +429,9 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         case eTownDungeon:
             if (current_town->can_build(const_academy_of_battle_scholars)) {
                 cost = current_town->get_build_cost_array(const_academy_of_battle_scholars);
-                if (current_hero->turnExperienceToRVRatio * 1000.0f
+                // Here and below the product is rounded to float, as the
+                // original does before it calls AI_resource_cost.
+                if (static_cast<float>(current_hero->turnExperienceToRVRatio * 1000.0f)
                     > AI_resource_cost(current_hero->playerOwner, cost))
                     current_town->buy_building(const_academy_of_battle_scholars);
             }
@@ -435,8 +439,8 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         case eTownStronghold:
             if (current_town->can_build(const_hall_of_valhalla)) {
                 cost = current_town->get_build_cost_array(const_hall_of_valhalla);
-                if (current_hero->GetExperienceIncrement()
-                    * current_hero->turnExperienceToRVRatio
+                if (static_cast<float>(current_hero->GetExperienceIncrement()
+                                       * current_hero->turnExperienceToRVRatio)
                     > AI_resource_cost(current_hero->playerOwner, cost))
                     current_town->buy_building(const_hall_of_valhalla);
             }
@@ -444,8 +448,8 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         case eTownFortress:
             if (current_town->can_build(const_defense_cage)) {
                 cost = current_town->get_build_cost_array(const_defense_cage);
-                if (current_hero->GetExperienceIncrement()
-                    * current_hero->turnExperienceToRVRatio
+                if (static_cast<float>(current_hero->GetExperienceIncrement()
+                                       * current_hero->turnExperienceToRVRatio)
                     > AI_resource_cost(current_hero->playerOwner, cost))
                     current_town->buy_building(const_defense_cage);
             }
@@ -583,6 +587,9 @@ static void mark_shipyards(playerData* player)
 
     for (i = 0; i < player->shipyards.size(); ++i) {
         shipyard = gpGame->get_cell(player->shipyards[i]);
+        // Retail bug: while a hero stands on the shipyard, the tile holds
+        // the hero's number instead of the place for the ship. The computer
+        // then plans with a wrong tile.
         if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
             continue;
 
@@ -1134,6 +1141,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
             return;
         // Retail bug: After learning the eighth skill, the AI can keep
         // choosing a zero-value offer and paying even when GiveSS fails.
+        // Nor does it ever weigh the price against the value of a skill.
         current_hero->GiveSS(bestSkill, 1);
         gpCurPlayer->resources[GOLD] -= UNIVERSITY_TUITION;
     } while (gpCurPlayer->resources[GOLD] >= UNIVERSITY_TUITION);
@@ -1585,6 +1593,9 @@ i32 type_spellvalue::get_summoning_value(i32 damage, i32 times_castable) const
 i32 type_spellvalue::get_raw_spell_value(SpellID spell) const
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
+    // Retail bug: this takes the magic of the ground the hero stands on. On
+    // Magic Plains every school already counts as Expert, so learning one
+    // looks worthless and scrolls look too good until the hero steps off.
     TSkillMastery mastery = our_hero->get_spell_level(spell);
     i32 timesCastable;
     i32 cost = our_hero->GetManaCost(spell, NULL, MAGIC_TERRAIN_INVALID);
@@ -1686,11 +1697,12 @@ i32 type_spellvalue::get_value_of_increase(i32 base_value,
     return increased - base_value;
 }
 
-float value_of_experience(const hero* current_hero, const armyGroup& current_army)
+double value_of_experience(const hero* current_hero, const armyGroup& current_army)
 {
     i32 increment = current_hero->GetExperienceIncrement();
     float armyValue = float(current_army.get_AI_value());
-    return (float(gHeroGoldCost) + armyValue) / float(increment * 40);
+    // double: the original returns the quotient unrounded.
+    return (double(float(gHeroGoldCost)) + armyValue) / float(increment * 40);
 }
 
 void AI_set_hero_bonuses(hero* our_hero)
@@ -2742,7 +2754,7 @@ i32 AI_VisitSirens(const hero* current_hero, armyGroup& army)
             }
         }
     }
-    total = static_cast<i32>(total
+    total = static_cast<i32>(static_cast<float>(total)
         * current_hero->GetExperienceBonusFactor());
     return total;
 }
@@ -2763,8 +2775,8 @@ static i32 ValueOfSirens(const hero* current_hero)
         / AI_PRIMARY_SKILL_SCALE;
     if (current_hero->turnExperienceToRVRatio == 0.0f)
         return -value;
-    return static_cast<i32>(experience
-        * value_of_experience(current_hero, army) - value);
+    return static_cast<i32>(static_cast<float>(experience)
+        * value_of_experience(current_hero, army) - static_cast<float>(value));
 }
 
 static i32 ValueOfStables(const hero* current_hero, i32& move_cost)
@@ -2828,6 +2840,9 @@ static i32 valueOfGuildVisit(const hero* visitor, const town* currentTown)
 
     i32 value = 0;
     const i32 maxLevel = visitor->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM;
+    // Retail bug: a Conflux with the Aurora Borealis teaches every spell, but
+    // only those of the Mage Guild are counted.
+    //
     // The game includes the row at mageLevel in this zero-based scan.
     for (i32 row = 0; row < maxLevel && row <= currentTown->mageLevel; ++row) {
         for (i32 slot = 0; slot < currentTown->maxTownSpellAvailable[row]; ++slot) {

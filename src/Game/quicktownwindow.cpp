@@ -119,7 +119,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     initialize_army_display(thisTown->get_army(), view_level);
     FrameQuickView(*this, Widgets, thisTown->playerOwner != NO_PLAYER
         ? thisTown->playerOwner : gpGame->GetLocalPlayerGamePos());
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -159,7 +159,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
     }
 
     initialize_army_display(this_garrison->garrisonArmy, view_level, oneRow);
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -167,7 +167,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
 
 TQuickTownWindow::~TQuickTownWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

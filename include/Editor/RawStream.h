@@ -86,7 +86,7 @@ public:
 
     explicit TRawOStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
 
-    // The scalar writer; the long instance writes the counts and the map's
+    // The scalar writer; the i32 instance writes the counts and the map's
     // dwords.
     template <class T>
     TRawOStream& operator<<(const T& value)
@@ -109,7 +109,7 @@ private:
     std::streambuf* m_pStreamBuf;
 };
 
-// A string: its length as a long, then its characters.
+// A string: its length as an i32, then its characters.
 inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 {
     i32 size = value.size();
@@ -172,7 +172,7 @@ inline TRawOStream& writeFromIter(TRawOStream& stream, InputIterator first, Inpu
     return stream;
 }
 
-// A container: its size as a long, then its items.
+// A container: its size as an i32, then its items.
 template <class T>
 void writeContainer(TRawOStream& stream, const std::vector<T>& aItem)
 {

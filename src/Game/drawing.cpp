@@ -145,7 +145,8 @@ static std::string get_estimated_damage(const army* currArmy,
                                         i32 distance)
 {
     // Retail bug: With Basic Forgetfulness the shot uses half the
-    // shooters (at least one). The preview still counts the whole stack.
+    // shooters (at least one). The preview still counts the whole stack,
+    // unless the stack is blessed or cursed.
     i32 low = currArmy->sMonInfo.damageLowBound * currArmy->numTroops;
     i32 high = currArmy->sMonInfo.damageHighBound * currArmy->numTroops;
     std::string result;
@@ -213,7 +214,7 @@ bool combatManager::show_creature_spell_error(
             && current_army->armyType == eCreatureOgreMage) {
         return false;
     }
-    if (!(targetArmy->Is(creatureDead))
+    if (!targetArmy->Is(creatureDead)
             && current_army->armyType == eCreaturePitFoe) {
         return false;
     }
@@ -259,7 +260,7 @@ bool combatManager::show_creature_spell_error(
         break;
 
     case eCreaturePitFoe:
-        if (!(targetArmy->Is(creatureAlive))) {
+        if (!targetArmy->Is(creatureAlive)) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
                     GetArmyName(eCreatureSingleHornedDemon));
             return true;
@@ -277,9 +278,12 @@ bool combatManager::show_creature_spell_error(
         break;
 
     case eCreatureArchangel:
+        // Retail bug: the Archangels themselves are not left out. If the
+        // pointer is on them and only a few are left, the game says that
+        // they lack the power to raise themselves. They never can.
         if (targetArmy->origNumTroops <= targetArmy->numTroops)
             return false;
-        if (!(targetArmy->Is(creatureAlive))) {
+        if (!targetArmy->Is(creatureAlive)) {
             strcpy(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_LIVING_ONLY]);
             return true;
         }
@@ -684,6 +688,9 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
     i32 i;
     hexcell* tcell;
     i32 iCopyHeight;
+    // Retail bug: old_hexes outlives the battle. If the other player drops
+    // out while a hex is shaded, the next battle restores that hex with
+    // background_offset at -1 and reads in front of the saved picture.
     for (i = 0; i < old_hexes.size(); ++i) {
         tcell = &cell[old_hexes[i]];
         iCopyHeight = COMBAT_HEX_HEIGHT;
@@ -819,6 +826,9 @@ void combatManager::DrawFrame(bool update,
         LimitToExtent = 0;
         bLimitCreatureEffect = bLimitDraw = false;
         if (bBackgroundDrawn) {
+            // Retail bug: Only the chat area gets a clean background, but
+            // all stacks are drawn again. Their half-transparent shadows get
+            // darker with each chat change.
             SaveScreenPostGrid->Draw(
                 mainWindow->m_chatWidget->x,
                 mainWindow->m_chatWidget->y,
@@ -1507,7 +1517,7 @@ void combatManager::ComputeMaxExtent()
     }
 
     if (Obstacles.size() > 0) {
-        for (TObstacle* obstacle = Obstacles.begin();
+        for (std::vector<TObstacle>::iterator obstacle = Obstacles.begin();
              obstacle != Obstacles.end(); obstacle++) {
             CSprite* sprite = obstacle->sprite;
             if (sprite && sprite->GetNumFrames() > 1) {

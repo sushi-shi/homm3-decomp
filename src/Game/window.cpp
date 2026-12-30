@@ -255,7 +255,7 @@ i32 heroWindow::BroadcastMessage(message& msg)
     return result;
 }
 
-i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, i32 extra)
+i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
 {
     message msg;
     msg.id = id;
@@ -639,14 +639,14 @@ i32 heroWindow::HeroWindowHandler(message& msg)
 
 void heroWindow::delete_widgets()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
     Widgets.clear();
 }
 
 void heroWindow::AddWidgetsToMessageStream()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -668,7 +668,7 @@ void heroWindow::Sleep(bool sleep)
 
 void heroWindow::OnSleep(bool goToSleep)
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(goToSleep);
 }
 
@@ -846,7 +846,7 @@ void SetWinText(heroWindow* win, i32 winId)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;
-            msg.extra = reinterpret_cast<i32>(gWinSetup[i].m_text);
+            msg.extra = reinterpret_cast<intptr_t>(gWinSetup[i].m_text);
             win->BroadcastMessage(msg);
         }
     }

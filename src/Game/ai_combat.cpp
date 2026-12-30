@@ -607,6 +607,10 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
 
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero* casting_hero, bool increase)
 {
+    // Retail bug: this changes the values of the stacks but not their
+    // total. After a curse all stacks can die while some of the total is
+    // left. An attacker then wins the calculated battle although its whole
+    // army is lost. A beaten defending hero stays on the map without one.
     i32 value;
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         value = creatures[choice.target_hex].get_enchantment_value(choice, casting_hero, current_hero);
@@ -1070,6 +1074,9 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         }
         if (total < 1)
             total = 1;
+        // Retail bug: a played battle raises fewer of the upgraded creature
+        // if the basic one finds no slot. Here all of the raised undead are
+        // lost.
         destination.Add(skeleton, total);
     }
 }
@@ -1099,7 +1106,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                 experience = gpGame->ExperienceValueOfStack(
                     defeatedArmy, defeatedHero);
             experience = static_cast<i32>(
-                experience * current_hero->GetExperienceBonusFactor());
+                static_cast<float>(experience) * current_hero->GetExperienceBonusFactor());
             current_hero->GiveExperience(experience);
 
             if (defeatedHero)
@@ -1225,10 +1232,10 @@ i32 AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 
     attacker.adjust_army(true);
     experience = static_cast<i32>(
-        gpGame->ExperienceValueOfStack(&defending_army, NULL)
+        static_cast<float>(gpGame->ExperienceValueOfStack(&defending_army, NULL))
         * attacking_hero->GetExperienceBonusFactor());
     value = static_cast<i32>(
-        experience * value_of_experience(attacking_hero, local_army));
+        static_cast<float>(experience) * value_of_experience(attacking_hero, local_army));
 
     create_skeletons(attacking_hero, &defending_army, local_army);
     originalValue = attacking_hero->heroArmy.get_AI_value();

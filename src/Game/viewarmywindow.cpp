@@ -124,7 +124,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
             font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -181,6 +181,8 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
         ArmyType, morale, this_hero, this_town,
         NULL, NULL, MAGIC_TERRAIN_INVALID, hasAngelicAlliance);
 
+    // Retail bug: This luck is already cut to 3. When the bonuses add up to
+    // more, the description lists the difference as an extra penalty.
     create_luck_widget(group.GetArmyLuck(iarmy, this_hero, this_town, MAGIC_TERRAIN_INVALID, true));
     luck_help = group.get_luck_description(
         ArmyType, luck, this_hero, this_town,
@@ -209,7 +211,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
         Influence[i] = eSpellNone;
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -270,7 +272,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
         Influence[i] = eSpellNone;
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -280,7 +282,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
 
 TViewArmyWindow::~TViewArmyWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -333,7 +335,8 @@ i32 TViewArmyWindow::convertID2HelpID(i32 id) const
     case HEALTH_REMAINING_ID:
         helpID = 7;
         break;
-    // Retail bug: The speed label shows remaining health help.
+    // This is the help for remaining health. It never shows, because the
+    // speed value covers the whole label and answers for it.
     case SPEED_LABEL_ID:
         helpID = 7;
         break;

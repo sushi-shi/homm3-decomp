@@ -19,7 +19,7 @@ public:
     virtual u32 write(const void* data, u32 size);
 
     u32 get_size() const { return m_position; }
-    CNetMsg* get_net_message() const { return (CNetMsg*)m_buffer; }
+    CNetMsg* get_net_message() const { return reinterpret_cast<CNetMsg*>(m_buffer); }
 
     bool m_ownsBuffer;
     char* m_buffer;

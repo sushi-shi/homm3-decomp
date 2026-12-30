@@ -27,9 +27,9 @@ DDPIXELFORMAT PixelFormat = {
     sizeof(DDPIXELFORMAT), DDPF_RGB
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
-static i32 g_desktopBitsPerPixel = SCREEN_BITS_PER_PIXEL;
-static i32 g_desktopWidth = LAYOUT_WIDTH;
-static i32 g_desktopHeight = LAYOUT_HEIGHT;
+static i32 giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
+static i32 giMainVideoModeWidth = LAYOUT_WIDTH;
+static i32 giMainVideoModeHeight = LAYOUT_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
 static i32 g_switchingDisplayMode = 0;
@@ -39,7 +39,7 @@ IDirectDrawSurface* lpBackBuffer = NULL;
 IDirectDrawSurface* MouseSurface = NULL;
 IDirectDrawSurface* SaveMouseSurface = NULL;
 IDirectDrawSurface* MouseWorkSurface = NULL;
-static IDirectDrawClipper* g_ddClipper = NULL;
+static IDirectDrawClipper* lpClipper = NULL;
 
 // InitWin and the window manager's screen bitmap both refer to the
 // locked back buffer. Refresh both addresses whenever it is locked again.
@@ -125,13 +125,13 @@ static void DDCreatePrimary()
     lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, 1);
 
     // Release the clipper from a previous windowed session.
-    if (g_ddClipper) {
+    if (lpClipper) {
         result = lpFrontBuffer->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
             DDSD(result,
                      __FILE__, __LINE__);
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
     }
 }
 
@@ -143,17 +143,17 @@ static void DDSetupClipper()
     if (!gConfig.wc.bFullScreen) {
         // In a window the primary is clipped to the game window, so
         // blits cannot draw over other applications.
-        result = lpDD->CreateClipper(0, &g_ddClipper, NULL);
+        result = lpDD->CreateClipper(0, &lpClipper, NULL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
 
-        result = g_ddClipper->SetHWnd(0, hwndApp);
+        result = lpClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
 
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -371,8 +371,8 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         ScreenToClient(hwndApp, &origin);
         OffsetRect(&dst_rect, origin.x, origin.y);
 
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
 
         gConfig.wc.bFullScreen = 1;
         SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
@@ -393,7 +393,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -1015,7 +1015,7 @@ static void DDCleanUpWinGraphics()
         // released.
         result = lpDD->RestoreDisplayMode();
 
-        if (g_ddClipper) {
+        if (lpClipper) {
             if (lpFrontBuffer) {
                 result = lpFrontBuffer->SetClipper(NULL);
                 if (result != DD_OK
@@ -1023,8 +1023,8 @@ static void DDCleanUpWinGraphics()
                     DDSD(result,
                              __FILE__, __LINE__);
             }
-            result = g_ddClipper->Release();
-            g_ddClipper = NULL;
+            result = lpClipper->Release();
+            lpClipper = NULL;
         }
 
         if (lpFrontBuffer) {
@@ -1195,11 +1195,11 @@ bool GetDesktopInfo()
 {
     HDC desktopDC = GetDC(NULL);
     if (desktopDC) {
-        g_desktopBitsPerPixel = GetDeviceCaps(desktopDC, BITSPIXEL);
-        g_desktopWidth = GetDeviceCaps(desktopDC, HORZRES);
-        g_desktopHeight = GetDeviceCaps(desktopDC, VERTRES);
+        giMainVideoModeColorDepth = GetDeviceCaps(desktopDC, BITSPIXEL);
+        giMainVideoModeWidth = GetDeviceCaps(desktopDC, HORZRES);
+        giMainVideoModeHeight = GetDeviceCaps(desktopDC, VERTRES);
         ReleaseDC(NULL, desktopDC);
-        return g_desktopBitsPerPixel == ScreenBitsPerPixel();
+        return giMainVideoModeColorDepth == ScreenBitsPerPixel();
     }
     return false;
 }
@@ -1230,19 +1230,19 @@ void CheckFullScreenMode()
             "Cannot run at %dx%dx%d.\r\n\r\n"
             "Change the desktop color mode to %d bit\r\n"
             "or change the game resolution.",
-            gScreen.width, gScreen.height, g_desktopBitsPerPixel,
+            gScreen.width, gScreen.height, giMainVideoModeColorDepth,
             ScreenBitsPerPixel());
     ShutDown(message);
 }
 
 i32 GetDesktopWidth()
 {
-    return g_desktopWidth;
+    return giMainVideoModeWidth;
 }
 
 i32 GetDesktopHeight()
 {
-    return g_desktopHeight;
+    return giMainVideoModeHeight;
 }
 
 void InitGraphics()

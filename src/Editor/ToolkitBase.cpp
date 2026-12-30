@@ -206,9 +206,9 @@ void TToolkitBaseToolBar::OnSysColorChange()
         if (hBitmap != NULL) {
             TBREPLACEBITMAP replace;
             replace.hInstOld = NULL;
-            replace.nIDOld = (UINT)_m_bitmap.m_hObject;
+            replace.nIDOld = (uintptr_t)_m_bitmap.m_hObject;
             replace.hInstNew = NULL;
-            replace.nIDNew = (UINT)hBitmap;
+            replace.nIDNew = (uintptr_t)hBitmap;
             replace.nButtons = _m_numBitmaps;
             if (DefWindowProc(TB_REPLACEBITMAP, 0, (LPARAM)&replace)) {
                 ::DeleteObject(_m_bitmap.Detach());

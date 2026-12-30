@@ -1053,6 +1053,8 @@ void game::Overview()
     overviewBank = new TResourceDisplay(overWin, true);
     overviewBank->Update(true, false);
 
+    // Retail bug: a player with more than 127 mines of one kind sees a
+    // negative number.
     i8 res[NUM_RESOURCES];
     memset(res, 0, sizeof(res));
 
@@ -1066,7 +1068,7 @@ void game::Overview()
 
     for (item = 0; item < NUM_RESOURCES; item++) {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         sprintf(gText, "%d",
                 res[item]);
         msg.codeY = item + OVERVIEW_MINE_COUNT_FIRST_ID;
@@ -1078,7 +1080,7 @@ void game::Overview()
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_DAILY_INCOME_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     sprintf(gText, "%d",
             ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), true));
     overWin->BroadcastMessage(msg);
@@ -1236,8 +1238,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
 
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= g_lastRowWidgetId) {
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
-        // DoRollover also accepts the first empty row. It has a
-        // background but no newly created hero or town controls.
+        // Retail bug: the first empty row passes this test. It has a
+        // background but no hero or town controls. DoRollover does the same.
         if (giOverviewTop[giOverviewType] + iSlot > giOverviewItems[giOverviewType])
             return 0;
         codeY -= OVERVIEW_ROW_FIRST_ID;
@@ -1429,8 +1431,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->occupyingHero != eHeroNone) {
                     const THeroID heroId = currTown->occupyingHero;
                     giOverviewReturnActionExtra = heroId;
-                    // The town pointer doubles as the no-dismiss flag.
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    // A hero in a town cannot be dismissed here.
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1442,7 +1444,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->garrisonHero != eHeroNone) {
                     const THeroID heroId = currTown->garrisonHero;
                     giOverviewReturnActionExtra = heroId;
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1497,6 +1499,10 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 6:
                 index = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
+                // Retail bug: Dismiss is always offered here. You can
+                // dismiss the last creatures of a hero who visits the town,
+                // and the hero is left without an army. The hero list above
+                // and the garrison check for this.
                 gpGame->ViewArmy(
                     gpGame->GetHero(currTown->occupyingHero)->heroArmy,
                     index, NULL, currTown, VIEW_ARMY_X, VIEW_ARMY_Y,
@@ -1773,7 +1779,7 @@ TOverviewWindow::TOverviewWindow()
         748, 563, 48, 32, DIALOG_RETURN_CLOSE, "OvButn1.def",
         3, 4, true, KEYCODE_ENTER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1836,7 +1842,7 @@ TOverviewWindow::TOverviewWindow()
 
 TOverviewWindow::~TOverviewWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
@@ -1877,7 +1883,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_ROLLOVER_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(cText);
+    msg.extra = reinterpret_cast<intptr_t>(cText);
     overWin->BroadcastMessage(msg);
 
     overWin->DrawWindow(true, OVERVIEW_ROLLOVER_BACK_ID,

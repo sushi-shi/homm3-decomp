@@ -41,8 +41,8 @@ extern HMENU gCombatMenu;
 extern i32 gbCheatMenus;
 extern i32 gbInSetupDialog;
 
-extern char g_windowClassName[];
-extern char g_windowTitle[];
+extern char szAppName[];
+extern char szTitle[];
 extern HANDLE gEventHandle;
 extern i32 giLimitPlayer;
 extern char gcCommandLine[61];
@@ -52,7 +52,7 @@ extern i32 gbClosingApp;
 extern bool bInShutDown;
 extern bool bWasInactive;
 extern bool g_musicWasPlaying;
-extern SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
+extern SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
 
 // The Windows hook is empty. The hero window still calls it.
 void InitVideo();

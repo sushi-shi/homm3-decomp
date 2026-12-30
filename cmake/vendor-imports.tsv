@@ -3,7 +3,8 @@
 # the DLL as the program's import table spells it, the name and its hint, the
 # export's index in the vendor's export-name table, in import-table order.
 # `imported` is `no` for a name the libraries supply that no program imports
-# (the IFC 2.0.3 SDK's enclosure overload, which a discarded caller references).
+# (the IFC 2.0.3 SDK's enclosure overload, which a discarded caller references,
+# and an inline function that a current compiler calls).
 image	dll	name	hint	imported
 game	binkw32.dll	_BinkPause@8	37	yes
 game	binkw32.dll	_BinkOpen@8	35	yes
@@ -87,3 +88,4 @@ game	IFC20.dll	?Initialize@CImmEnclosure@@QAEHPAVCImmDevice@@PBUtagRECT@@JJKKKKK
 game	IFC20.dll	??0CImmEnclosure@@QAE@XZ	20	yes
 game	IFC20.dll	??1CImmEnclosure@@UAE@XZ	50	yes
 game	IFC20.dll	?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z	124	no
+game	IFC20.dll	?SetErrorHandling@CIFCErrors@@SAXK@Z	251	no

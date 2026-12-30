@@ -337,7 +337,7 @@ void TRewardExperienceDlg::OnOK()
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_bonus);
-    _m_bonus = clamp(1, _m_bonus, i32(s_kMaxBonus));
+    _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardExperienceDlg::OnKillFocusBonusEdit()
@@ -347,7 +347,7 @@ void TRewardExperienceDlg::OnKillFocusBonusEdit()
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &bonus);
     if (bonus < 1 || bonus >= s_kMaxBonus) {
-        bonus = clamp(1, bonus, i32(s_kMaxBonus));
+        bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
         text.Format("%d", bonus);
         _m_bonusEdit.SetWindowText(text);
     }
@@ -393,7 +393,7 @@ void TRewardManaDlg::OnOK()
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_bonus);
-    _m_bonus = clamp(1, _m_bonus, i32(s_kMaxBonus));
+    _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardManaDlg::OnKillFocusBonusEdit()
@@ -403,7 +403,7 @@ void TRewardManaDlg::OnKillFocusBonusEdit()
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &bonus);
     if (bonus < 1 || bonus >= s_kMaxBonus) {
-        bonus = clamp(1, bonus, i32(s_kMaxBonus));
+        bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
         text.Format("%d", bonus);
         _m_bonusEdit.SetWindowText(text);
     }
@@ -537,7 +537,7 @@ void TRewardResourceDlg::OnOK()
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_quantity = clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
+    _m_quantity = ::clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
 }
 
 void TRewardResourceDlg::OnKillFocusQuantityEdit()
@@ -547,7 +547,7 @@ void TRewardResourceDlg::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > TSeersHut::TRewardResource::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
+        quantity = ::clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
@@ -608,7 +608,7 @@ void TRewardPrimarySkillDlg::OnOK()
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_bonus);
-    _m_bonus = clamp(1, _m_bonus, i32(s_kMaxBonus));
+    _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardPrimarySkillDlg::OnKillFocusBonusEdit()
@@ -618,7 +618,7 @@ void TRewardPrimarySkillDlg::OnKillFocusBonusEdit()
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &bonus);
     if (bonus < 1 || bonus > s_kMaxBonus) {
-        bonus = clamp(1, bonus, i32(s_kMaxBonus));
+        bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
         text.Format("%d", bonus);
         _m_bonusEdit.SetWindowText(text);
     }
@@ -836,7 +836,7 @@ void TRewardCreatureDlg::OnOK()
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_creatureStack.setQuantity(clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
+    _m_creatureStack.setQuantity(::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
 }
 
 void TRewardCreatureDlg::OnKillFocusQuantityEdit()
@@ -846,7 +846,7 @@ void TRewardCreatureDlg::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > TCreatureStack::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
+        quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }

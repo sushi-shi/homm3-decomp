@@ -133,7 +133,7 @@ class DLLIFC CIFCErrors
 	GetLastErrorCode()
 		{ return m_Err; }
 
-	static void
+	static void __cdecl
 	SetErrorHandling(unsigned long dwFlags)
 		{ m_dwErrHandlingFlags = dwFlags; }
 

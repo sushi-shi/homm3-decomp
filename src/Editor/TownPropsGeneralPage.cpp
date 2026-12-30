@@ -321,6 +321,10 @@ void TTownPropsGeneralPage::OnCustomizeCheck()
 // Give the town its new owner. An owner that cannot have the visiting hero
 // (none, or one with the most heroes) removes the hero once the user agrees;
 // otherwise the old owner is selected again.
+//
+// Retail bug: the map that the sheet edits is changed at once. If the old owner
+// is chosen again and OK confirms another change, that player has lost the main
+// town all the same, and the map what TGameMap's setTownOwner takes from it.
 void TTownPropsGeneralPage::OnSelChangePlayerCombo()
 {
     TPlayer newOwner = TPlayer(_m_playerCombo.GetItemData(_m_playerCombo.GetCurSel()));
@@ -342,6 +346,13 @@ void TTownPropsGeneralPage::OnSelChangePlayerCombo()
         OnVisitingRemoveButton();
     }
     _m_newMap.setTownOwner(newOwner, _m_bSecondLayer, _m_objectID);
+#if HOMM3_FIX_BUGS
+    // The old owner is back and gets the main town, settings and team again.
+    if (newOwner == _m_pOldTown->getOwner()) {
+        _m_newMap.setPlayers(_m_oldMap.getPlayers());
+        _m_newMap.setTeamInfo(_m_oldMap.getTeamInfo());
+    }
+#endif
     if (newOwner != ePlayerNone && _m_newMap.getAvailableHeroOwnersMask()[newOwner]) {
         if (pNewTown->getPVisitingHero())
             _m_bVisitingHeroModified = true;

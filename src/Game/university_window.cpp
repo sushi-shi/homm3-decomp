@@ -79,6 +79,8 @@ type_university_window::type_university_window(
     iconWidget* resourceIcon;
 
     current_hero = new_hero;
+    // Retail bug: the window is not in the middle. For its size that would
+    // be 167, 106.
     x = gScreen.originX + 135;
     y = gScreen.originY + 206;
     width = 465;

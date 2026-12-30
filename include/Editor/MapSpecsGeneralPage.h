@@ -16,6 +16,9 @@ public:
     virtual ~TMapSpecsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
+#if HOMM3_FIX_BUGS
+    bool isTwoLevel() const { return _m_bTwoLevel != FALSE; }
+#endif
 
     enum { IDD = IDD_MAP_SPECS_GENERAL };
     CButton _m_roeRadio;

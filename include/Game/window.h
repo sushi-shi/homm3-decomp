@@ -88,7 +88,7 @@ public:
             && pointY < y + height;
     }
     i32 BroadcastMessage(message& msg);
-    i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, i32 extra);
+    i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra);
     i32 WidgetSetStatus(i32 id, i32 status);
     i32 WidgetClearStatus(i32 id, i32 status);
     widget* findWidgetPtr(i32 mx, i32 my) const;

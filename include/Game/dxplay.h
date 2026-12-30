@@ -14,17 +14,17 @@
 // descriptor. The session name and password live in this record.
 class CDPlaySession {
 public:
-    u32 dwFlags;
+    DWORD dwFlags;
     GUID guidInstance;
     GUID guidApp;
-    u32 maxPlayers;
-    u32 playerCount;
+    DWORD maxPlayers;
+    DWORD playerCount;
     char sessionName[128];
     char password[80];
-    u32 dwUser1;
-    u32 dwUser2;
-    u32 dwUser3;
-    u32 dwUser4;
+    DWORD dwUser1;
+    DWORD dwUser2;
+    DWORD dwUser3;
+    DWORD dwUser4;
 
     CDPlaySession(const DPSESSIONDESC2* lpSession)
     {
@@ -71,9 +71,9 @@ public:
     GUID guidSP;
     u8* pConnection;
     char sName[128];
-    u32 size;
+    DWORD size;
 
-    CDPlayConnection(const GUID* lpGuid, u32 connSize, const void* lpConn,
+    CDPlayConnection(const GUID* lpGuid, DWORD connSize, const void* lpConn,
         const char* name)
     {
         guidSP = *lpGuid;
@@ -93,7 +93,7 @@ public:
 class CDPlayMsg {
 public:
     u8* pData;
-    u32 dataSize;
+    DWORD dataSize;
 
     CDPlayMsg()
     {
@@ -108,7 +108,7 @@ public:
 
     // ReceiveLobbyMsg lets DirectPlay overwrite dataSize with the
     // requested size. Equality must still allocate a new buffer.
-    bool AllocSize(u32 dSize)
+    bool AllocSize(DWORD dSize)
     {
         if (dSize < dataSize)
             return true;
@@ -130,7 +130,7 @@ public:
     }
 
     // Every system packet begins with the message type.
-    u32 GetId()
+    DWORD GetId()
     {
         if (!pData)
             return 0xFFFFFFFF;
@@ -138,13 +138,13 @@ public:
         return generic->dwType;
     }
 
-    bool SetMessage(void* data, u32 size);
+    bool SetMessage(void* data, DWORD size);
 };
 
 // UpdateCurrentPlayers reads the ID just beyond the 256-byte name.
 class CDPlayPlayer {
 public:
-    CDPlayPlayer(char* sName, u32 dpid)
+    CDPlayPlayer(char* sName, DWORD dpid)
     {
         strcpy(m_sName, sName);
         m_dpid = dpid;
@@ -152,17 +152,17 @@ public:
 
     char* GetName() { return m_sName; }
 
-    u32 GetId() { return m_dpid; }
+    DWORD GetId() { return m_dpid; }
 
 protected:
     char m_sName[0x100];
-    u32 m_dpid;
+    DWORD m_dpid;
 };
 
 // Groups use the same name and ID fields as players.
 class CDPlayGroup : public CDPlayPlayer {
 public:
-    CDPlayGroup(char* sName, u32 dpid)
+    CDPlayGroup(char* sName, DWORD dpid)
         : CDPlayPlayer(sName, dpid)
     {
     }
@@ -174,10 +174,10 @@ class CDPlayAddressElement {
 public:
     GUID m_guid;
     u8* m_pData;
-    u32 m_size;
+    DWORD m_size;
 
     CDPlayAddressElement(const GUID* lpGuid, const void* pData,
-        u32 dataSize)
+        DWORD dataSize)
     {
         m_guid = *lpGuid;
         m_size = dataSize;
@@ -201,53 +201,53 @@ public:
     virtual bool Init();
     virtual bool InitConnection(CDPlayConnection* pConnection);
     virtual bool HostSession(char* sessionName,
-        u32 dwFlags, u32 maxPlayers, char* password);
+        DWORD dwFlags, DWORD maxPlayers, char* password);
     virtual bool JoinSession(GUID* lpSessionGuid, char* pPassword);
-    virtual bool StartSession(u32 groupId);
+    virtual bool StartSession(DWORD groupId);
     virtual bool CloseSession();
-    virtual u32 CreatePlayer(char* sPlayerName, void* lpData,
-        u32 dwSize, void* hEvent);
-    virtual bool DestroyPlayer(u32 playerId);
-    virtual u32 CreateGroup(char* sGroupName, void* pGroupData,
-        u32 dwGroupDataSize, bool stagingArea);
-    virtual bool DestroyGroup(u32 groupId);
-    virtual bool DeleteGroupFromGroup(u32 dpidParent,
-        u32 dpidGroup);
-    virtual bool SetGroupName(u32 groupId, char* sShort,
-        char* sLong, u32 dwFlags);
-    virtual bool SetGroupData(u32 groupId, void* pData,
-        u32 dwDataSize, u32 dwFlags);
-    virtual bool SetPlayerName(u32 playerId,
-        char* sShort, char* sLong, u32 dwFlags);
-    virtual bool SetPlayerData(u32 playerId, void* pData,
-        u32 dwDataSize, u32 dwFlags);
-    virtual void* GetGroupData(u32 groupId, u32* pdwSize,
-        u32 dwFlags);
-    virtual bool GetGroupName(u32 groupId, char* sShort,
+    virtual DWORD CreatePlayer(char* sPlayerName, void* lpData,
+        DWORD dwSize, void* hEvent);
+    virtual bool DestroyPlayer(DWORD playerId);
+    virtual DWORD CreateGroup(char* sGroupName, void* pGroupData,
+        DWORD dwGroupDataSize, bool stagingArea);
+    virtual bool DestroyGroup(DWORD groupId);
+    virtual bool DeleteGroupFromGroup(DWORD dpidParent,
+        DWORD dpidGroup);
+    virtual bool SetGroupName(DWORD groupId, char* sShort,
+        char* sLong, DWORD dwFlags);
+    virtual bool SetGroupData(DWORD groupId, void* pData,
+        DWORD dwDataSize, DWORD dwFlags);
+    virtual bool SetPlayerName(DWORD playerId,
+        char* sShort, char* sLong, DWORD dwFlags);
+    virtual bool SetPlayerData(DWORD playerId, void* pData,
+        DWORD dwDataSize, DWORD dwFlags);
+    virtual void* GetGroupData(DWORD groupId, DWORD* pdwSize,
+        DWORD dwFlags);
+    virtual bool GetGroupName(DWORD groupId, char* sShort,
         i32 maxShort, char* sLong, i32 maxLong);
-    virtual void* GetPlayerData(u32 playerId, u32* pdwSize,
-        u32 dwFlags);
-    virtual bool GetPlayerName(u32 playerId,
+    virtual void* GetPlayerData(DWORD playerId, DWORD* pdwSize,
+        DWORD dwFlags);
+    virtual bool GetPlayerName(DWORD playerId,
         char* sShort, i32 maxShort, char* sLong, i32 maxLong);
-    virtual u32 CreateGroupInGroup(u32 dpidParent,
-        char* sGroupName, void* pGroupData, u32 dataSize,
+    virtual DWORD CreateGroupInGroup(DWORD dpidParent,
+        char* sGroupName, void* pGroupData, DWORD dataSize,
         bool stagingArea);
-    virtual bool AddPlayerToGroup(u32 groupId,
-        u32 playerId);
-    virtual bool DeletePlayerFromGroup(u32 groupId,
-        u32 playerId);
+    virtual bool AddPlayerToGroup(DWORD groupId,
+        DWORD playerId);
+    virtual bool DeletePlayerFromGroup(DWORD groupId,
+        DWORD playerId);
     virtual bool UpdateSessionDesc(DPSESSIONDESC2* lpSessionDesc);
     virtual DPSESSIONDESC2* GetCurrSession();
     virtual bool EnumConnections(
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool EnumSessions(CAutoArray<CDPlaySession>* pSessionArray,
-        u32 timeOut, u32 dwFlags);
+        DWORD timeOut, DWORD dwFlags);
     virtual bool EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray,
-        GUID* lpGuidInstance, u32 dwFlags);
+        GUID* lpGuidInstance, DWORD dwFlags);
     virtual bool EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray,
-        GUID* lpGuidInstance, u32 dwFlags);
+        GUID* lpGuidInstance, DWORD dwFlags);
     virtual bool EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray,
-        u32 dpidGroup, GUID* lpGuidInstance, u32 dwFlags);
+        DWORD dpidGroup, GUID* lpGuidInstance, DWORD dwFlags);
 
     virtual void SetGuid(GUID guid)
     {
@@ -259,14 +259,14 @@ public:
         return &m_guid;
     }
 
-    i32 GetLastError() { return m_hRes; }
-    virtual bool Send(void* lpData, u32 dwSize,
-        u32 idFrom, u32 idTo, bool guaranteed);
-    virtual bool SendChat(char* sMsg, u32 idFrom,
-        u32 idTo);
-    virtual bool Receive(u32* pFromID, u32* pToID,
-        CDPlayMsg* pMsg, u32 dwFlags);
-    virtual void GetErrorDesc(i32 error, char* sDesc);
+    HRESULT GetLastError() { return m_hRes; }
+    virtual bool Send(void* lpData, DWORD dwSize,
+        DWORD idFrom, DWORD idTo, bool guaranteed);
+    virtual bool SendChat(char* sMsg, DWORD idFrom,
+        DWORD idTo);
+    virtual bool Receive(DWORD* pFromID, DWORD* pToID,
+        CDPlayMsg* pMsg, DWORD dwFlags);
+    virtual void GetErrorDesc(HRESULT error, char* sDesc);
 
     virtual bool IsHost()
     {
@@ -274,19 +274,19 @@ public:
     }
     virtual bool FlushReceiveQueue();
     virtual u8* GetPlayerAddress(
-        u32 dpid, u32* pSize);
+        DWORD dpid, DWORD* pSize);
     virtual bool GetCaps(DPCAPS* dpCaps, bool guaranteed);
     virtual bool GetSendQueueSize(
-        u32 from, u32 to,
-        u32& numMsgs, u32& numBytes);
+        DWORD from, DWORD to,
+        DWORD& numMsgs, DWORD& numBytes);
     virtual bool GetReceiveQueueSize(
-        u32 from, u32 to,
-        u32& numMsgs, u32& numBytes);
+        DWORD from, DWORD to,
+        DWORD& numMsgs, DWORD& numBytes);
 
 protected:
     IDirectPlay4A* m_lpDP;
     GUID m_guid;
-    i32 m_hRes;
+    HRESULT m_hRes;
     CAutoArray<CDPlaySession>* m_pSessionArray;
     CAutoArray<CDPlayConnection>* m_pConnectionArray;
     CAutoArray<CDPlayGroup>* m_pGroupArray;
@@ -297,110 +297,110 @@ protected:
     u8 m_inSession;
     bool m_isHost;
 
-    virtual bool ReceiveMsg(u32 from, u32 to, CDPlayMsg* pMsg)
+    virtual bool ReceiveMsg(DWORD from, DWORD to, CDPlayMsg* pMsg)
     {
         return true;
     }
     virtual bool ReceiveSystemMsg(
-        u32 toID, CDPlayMsg* pMsg);
+        DWORD toID, CDPlayMsg* pMsg);
 
-    virtual bool SysMsgAddGroupToGroup(DPMSG_ADDGROUPTOGROUP* pSysMsg, u32 toID)
+    virtual bool SysMsgAddGroupToGroup(DPMSG_ADDGROUPTOGROUP* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgAddPlayerToGroup(
-        DPMSG_ADDPLAYERTOGROUP* pSysMsg, u32 toID)
+        DPMSG_ADDPLAYERTOGROUP* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgChat(
-        DPMSG_CHAT* pSysMsg, u32 toID)
+        DPMSG_CHAT* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgDeleteGroupFromGroup(
-        DPMSG_DELETEGROUPFROMGROUP* pSysMsg, u32 toID)
+        DPMSG_DELETEGROUPFROMGROUP* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgDeletePlayerFromGroup(
-        DPMSG_DELETEPLAYERFROMGROUP* pSysMsg, u32 toID)
+        DPMSG_DELETEPLAYERFROMGROUP* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgSecureMessage(
-        DPMSG_SECUREMESSAGE* pSysMsg, u32 toID)
+        DPMSG_SECUREMESSAGE* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgSessionLost(
-        DPMSG_SESSIONLOST* pSysMsg, u32 toID)
+        DPMSG_SESSIONLOST* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgSetPlayerOrGroupData(
-        DPMSG_SETPLAYERORGROUPDATA* pSysMsg, u32 toID)
+        DPMSG_SETPLAYERORGROUPDATA* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgSetPlayerOrGroupName(
-        DPMSG_SETPLAYERORGROUPNAME* pSysMsg, u32 toID)
+        DPMSG_SETPLAYERORGROUPNAME* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgSetSessionDesc(
-        DPMSG_SETSESSIONDESC* pSysMsg, u32 toID)
+        DPMSG_SETSESSIONDESC* pSysMsg, DWORD toID)
     {
         return true;
     }
 
     virtual bool SysMsgStartSession(
-        DPMSG_STARTSESSION* pSysMsg, u32 toID)
+        DPMSG_STARTSESSION* pSysMsg, DWORD toID)
     {
         return true;
     }
     virtual bool SysMsgHost(
-        DPMSG_HOST* pSysMsg, u32 toID);
+        DPMSG_HOST* pSysMsg, DWORD toID);
     virtual bool SysMsgCreatePlayerOrGroup(
-        DPMSG_CREATEPLAYERORGROUP* pSysMsg, u32 toID);
+        DPMSG_CREATEPLAYERORGROUP* pSysMsg, DWORD toID);
     virtual bool SysMsgDestroyPlayerOrGroup(
-        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, u32 toID);
+        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, DWORD toID);
 
 public:
     // DirectPlay passes this object back as lpContext. The callbacks
     // forward each result to the corresponding protected virtual.
     friend int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc,
-        unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext);
+        DWORD* lpdwTimeOut, DWORD dwFlags, void* lpContext);
     friend int __stdcall EnumConnectionsCallback(const GUID* lpguidSP,
-        void* lpConnection, unsigned long dwConnectionSize,
-        const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
-    friend int __stdcall EnumGroupsCallback(unsigned long dpid,
-        unsigned long dwPlayerType, const DPNAME* lpName,
-        unsigned long dwFlags, void* lpContext);
-    friend int __stdcall EnumPlayersCallback(unsigned long dpid,
-        unsigned long dwPlayerType, const DPNAME* lpName,
-        unsigned long dwFlags, void* lpContext);
+        void* lpConnection, DWORD dwConnectionSize,
+        const DPNAME* lpName, DWORD dwFlags, void* lpContext);
+    friend int __stdcall EnumGroupsCallback(DWORD dpid,
+        DWORD dwPlayerType, const DPNAME* lpName,
+        DWORD dwFlags, void* lpContext);
+    friend int __stdcall EnumPlayersCallback(DWORD dpid,
+        DWORD dwPlayerType, const DPNAME* lpName,
+        DWORD dwFlags, void* lpContext);
 
 protected:
     virtual bool AddGroupEnum(
-        u32 dpid, const DPNAME* lpName, u32 dwFlags);
+        DWORD dpid, const DPNAME* lpName, DWORD dwFlags);
     virtual bool AddPlayerEnum(
-        u32 dpid, const DPNAME* lpName, u32 dwFlags);
+        DWORD dpid, const DPNAME* lpName, DWORD dwFlags);
     virtual bool AddSessionEnum(
-        const DPSESSIONDESC2* lpDPSessionDesc, u32 dwFlags);
+        const DPSESSIONDESC2* lpDPSessionDesc, DWORD dwFlags);
     virtual bool AddConnectionEnum(
         const GUID* lpguidSP, void* lpConnection,
-        u32 dwConnectionSize, const DPNAME* lpName,
-        u32 dwFlags);
+        DWORD dwConnectionSize, const DPNAME* lpName,
+        DWORD dwFlags);
 };
 
 class CDPlayLobby : public CDPlay {
@@ -412,14 +412,14 @@ public:
         char* szAppName, char* szFile, char* szCmd,
         GUID appGuid, char* executableName);
     DPLCONNECTION* GetConnectionSettings(
-        u32 dwAppId, u32* pSize);
+        DWORD dwAppId, DWORD* pSize);
     bool SetConnectionSettings(
-        u32 dwAppId, DPLCONNECTION* pConnection);
+        DWORD dwAppId, DPLCONNECTION* pConnection);
     bool Connect();
-    bool SendStandardLobbyMsg(u32 dwAppId, void* pData,
-        u32 dwSize);
-    bool SendLobbyMsg(u32 dwAppId, void* pData, u32 dwSize);
-    bool ReceiveLobbyMsg(u32 dwAppId, CDPlayMsg* pMsg);
+    bool SendStandardLobbyMsg(DWORD dwAppId, void* pData,
+        DWORD dwSize);
+    bool SendLobbyMsg(DWORD dwAppId, void* pData, DWORD dwSize);
+    bool ReceiveLobbyMsg(DWORD dwAppId, CDPlayMsg* pMsg);
     bool TestLobbied();
     CDPlayConnection* CreateTCPIPConnection(
         char* sIPAddress, const char* sName, CDPlayConnection* pConnAppend);
@@ -432,40 +432,40 @@ public:
     virtual bool EnumLobbyConnections(
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool SetGroupConnectionSettings(
-        u32 dpidGroup, DPLCONNECTION* pConnection);
+        DWORD dpidGroup, DPLCONNECTION* pConnection);
     virtual DPLCONNECTION* GetGroupConnectionSettings(
-        u32 dpidGroup);
+        DWORD dpidGroup);
     virtual bool EnumGroupsInGroup(
         CAutoArray<CDPlayGroup>* pGroupArray,
-        u32 dpidParent, u32 dwFlags);
+        DWORD dpidParent, DWORD dwFlags);
     using CDPlay::EnumGroupPlayers;
     virtual bool EnumGroupPlayers(
         CAutoArray<CDPlayPlayer>* pPlayerArray,
-        u32 dpidGroup, u32 dwFlags);
+        DWORD dpidGroup, DWORD dwFlags);
     virtual bool EnumGroupPlayersRemote(
-        CAutoArray<CDPlayPlayer>* pPlayerArray, u32 dpidGroup,
-        GUID* lpGuidInstance, u32 dwFlags);
+        CAutoArray<CDPlayPlayer>* pPlayerArray, DWORD dpidGroup,
+        GUID* lpGuidInstance, DWORD dwFlags);
     virtual bool EnumAddress(
-        void* pConn, u32 size,
+        void* pConn, DWORD size,
         CAutoArray<CDPlayAddressElement>* pArray);
     virtual bool GetIPAddress(
-        u32 dpid, char* sIPAddress);
+        DWORD dpid, char* sIPAddress);
 
     friend int __stdcall EnumAddressCallback(const GUID& guidDataType,
-        unsigned long dwDataSize, const void* lpData, void* lpContext);
+        DWORD dwDataSize, const void* lpData, void* lpContext);
 
 protected:
     // Windows requests Lobby3A for RegisterApplication and ConnectEx.
     IDirectPlayLobby3A* m_lpLobby;
     CAutoArray<CDPlayAddressElement>* m_pAddressArray;
     virtual bool HandleSystemLobbyMsg(
-        u32 dwAppId, CDPlayMsg* pMsg);
+        DWORD dwAppId, CDPlayMsg* pMsg);
     virtual bool AddAddressEnum(
-        const GUID* guid, u32 dataSize, const void* pData);
+        const GUID* guid, DWORD dataSize, const void* pData);
 
 private:
     CDPlayConnection* CreateProviderConnection(const GUID& provider, const char* name,
-        DPCOMPOUNDADDRESSELEMENT* elements, u32 count);
+        DPCOMPOUNDADDRESSELEMENT* elements, DWORD count);
 };
 
 #endif

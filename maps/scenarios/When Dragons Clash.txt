@@ -1,0 +1,35 @@
+at 0 0xf3
+victory all_dwellings or_standard computers
+
+at 0 0xf6
+loss standard
+
+at 0 0x127
+rumours {}
+
+# event at 64, 22, 0
+at 0 0x1990e
+event for red, tan, green, orange, purple, teal, pink once
+    message "An old man is living here in the woods and decides to teach you a thing or two."
+    skills advanced pathfinding, expert mysticism
+
+# town at 60, 66, 1
+at 0 0x1b6dd
+town_events {
+    event "Fresh Troops" day 35 for red, tan, green, orange, purple, teal, pink humans
+        message "Your second-in-command informs you that reinforcements have arrived, along with a message that you are doing well."
+        grows 30 dwelling_1, 30 dwelling_2, 30 dwelling_3, 20 dwelling_4, 20 dwelling_5
+}
+
+# spell scroll at 30, 63, 1
+at 0 0x1d3f0
+scroll town_portal
+    message "An old man waits patiently for a fierce warrior.  Upon seeing you he hands you a scroll.  \"This will aid you in your battles ahead.\""
+
+at 0 0x1d622
+timed_events {
+    event "Initial Instructions - Evil" day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "The pansy do-gooders on the surface have actually gone so far as to declare war against you!  But for them to do this, they will need to gather troops.  Make sure that it is YOUR flag that flies on every creature dwelling in the land, and victory shall be yours!"
+    event "Initial Instructions - Good" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "You have always known that Evil lurks below the surface of this land, but now they have openly declared war against you.  Fly your flag on every dwelling, and deny your enemies the troops they need for victory!"
+}

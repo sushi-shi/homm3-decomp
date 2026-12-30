@@ -110,7 +110,7 @@ void TResourceDisplay::Update(bool draw, bool update)
     playerData& player = gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i) {
-        sprintf(gText, "%ld", player.resources[slot_order[i]]);
+        sprintf(gText, "%d", player.resources[slot_order[i]]);
         ResourceWidgets[i]->SetText(gText);
     }
 

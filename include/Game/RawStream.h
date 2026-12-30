@@ -46,7 +46,7 @@ private:
     std::streambuf* m_streamBuf;
 };
 
-// The map stores a long. The game converts between that width and
+// The map stores an i32. The game converts between that width and
 // the string's size type. The stream operators handle errors.
 //
 // Both conversion templates return a null pointer to the file type.

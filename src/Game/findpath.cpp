@@ -147,12 +147,18 @@ i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
         cost = magic_costs[water_walking];
     if (flying >= 0) {
         if (!cell->Passable || terrain == eTerrainWater)
+            // Retail bug: over water Fly's cost also replaces the cost of a
+            // better Water Walk.
             cost = magic_costs[flying];
         else
             cost = min(cost, magic_costs[flying]);
     }
-    // Odd directions are diagonal. T is the terrain's table cost at this
-    // Pathfinding level, ignoring roads, native terrain and spells.
+    // Retail bug: T below is the terrain's table cost at this Pathfinding
+    // level, without roads, native terrain and spells. On a road over swamp
+    // a hero with 80 points is refused a last diagonal step, although a
+    // straight one costs only 75.
+    //
+    // Odd directions are diagonal.
     //
     //   points left   0             T            T * 1.4142135
     //                 +-------------+------------+------------->
@@ -298,6 +304,10 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
     }
 
+    // Retail bug: the best point stands last, so a full queue drops the one
+    // to be searched next. On a large map a flying hero with very many
+    // movement points can then be sent on a detour, or find no way to a far
+    // tile.
     if (queue.size() >= g_searchQueueLimit)
         queue.pop_back();
 
@@ -526,6 +536,12 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             flying_required = true;
             dest.can_stop = 0;
         }
+        // A guard that the computer's hero cannot beat closes the tile. Only
+        // Fly or Dimension Door may pass over it, without a stop. Water Walk
+        // may not.
+        //
+        // Retail bug: boarding a boat or landing beside a guard starts no
+        // fight, but the computer counts one and may give up the crossing.
         if (!flying_required && !teleport_required
                 && search_type >= const_AI_search
                 && check_adjacent_monster(current_hero, dest, search_type)) {
@@ -606,6 +622,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 dest.dimension_door = 1;
                 cost = dimensionDoorCost(current_hero);
             } else if (flight_level <= water_walk_level) {
+                // Retail bug: the levels are compared even if the hero
+                // knows only one of the two spells. A hero with only Water
+                // Walk but better Air Magic gets a route by Fly, and the
+                // computer casts it although it is not in the book.
                 if (!current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
                     dest.adjusted_cost += g_travelPenalty;
                 dest.water_walking = 1;
@@ -1004,6 +1024,9 @@ bool searchArray::FindCombatPath(const army* current_army,
                 const bool heldByMoat = (oneTurn && mainInMoat) || frontHeld;
                 // Each call marks enemies even if it misses the destination.
                 bool reachedTarget = false;
+                // Retail bug: A flyer may attack from a hex it can only pass
+                // over. A fully surrounded enemy is offered as a target, but
+                // there is nowhere to land and the turn is lost.
                 if (enemyCost <= limit && !heldByMoat) {
                     reachedTarget = check_enemy_armies(adjacent, enemyCost, current_group, destination);
                     if (!reachedTarget && current_army->Is(creatureDoubleWide)) {

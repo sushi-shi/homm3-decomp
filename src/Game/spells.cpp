@@ -49,7 +49,7 @@ static void mark_area_highlights(SpellID spell, TSkillMastery mastery, i32 hex);
 static i32 updateSpellTarget(i32 hex);
 
 // Teleport prompts for a destination after the first click.
-static bool g_teleportOriginPicked;
+static bool bInTeleportGetDest;
 
 // The Orb of Inhibition prevents opening the book. Its message names
 // the holder. The Recanter's Cloak check comes after spell selection
@@ -186,6 +186,9 @@ static i32 updateSpellTargetFromMouse()
 // before the donor. Teleport selects the stack before the destination.
 void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell)
 {
+    // Retail bug: this also refuses a Faerie Dragon's spell from the F key
+    // or the Cast button once the hero has cast one. A click on the enemy
+    // works.
     if (bSpellsCast[currControl] && !DebugNoSpellLimit)
         return;
     if (spellToCast == eSpellNone)
@@ -196,8 +199,17 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     giNextActionGridIndex = INVALID_HEX_INDEX;
     giNextActionGridIndex2 = INVALID_HEX_INDEX;
 
+    // Retail bug: a Faerie Dragon can get here without a hero, for example
+    // in the garrison of a town. There is no hero to ask, and the game
+    // crashes.
+#if HOMM3_FIX_BUGS
+    TSkillMastery mastery = eMasteryNone;
+    if (Heroes[currControl])
+        mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
+#else
     TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
                                                         m_magicTerrain);
+#endif
     switch (spellToCast) {
     case eSpellQuicksand:
         giNextAction = COMBAT_ACTION_CAST_SPELL;
@@ -340,7 +352,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     }
 
     case eSpellTeleport:
-        g_teleportOriginPicked = false;
+        bInTeleportGetDest = false;
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
@@ -351,7 +363,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         gpWindowManager->DoDialog(NULL, HandleCastTeleport);
         if (!giNextAction)
             break;
-        g_teleportOriginPicked = true;
+        bInTeleportGetDest = true;
         gpWindowManager->DoDialog(NULL, HandleGetTeleportDestination);
         break;
 
@@ -361,6 +373,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                          NORMAL_DIALOG_DEFAULT);
             return;
         }
+        // Retail bug: a wounded stack passes both tests on its own. With
+        // only one stack the spell starts, but there is nobody to give up
+        // for it.
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, false, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
@@ -386,6 +401,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         break;
 
     case eSpellClone:
+        // Retail bug: numArmies never goes down. After 20 stacks no clone
+        // can be made, although AddArmy could reuse the slot of a dead
+        // summoned stack.
         if (numArmies[currControl] >= MAX_COMBAT_ARMIES) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT],
                     numArmies[currControl]);
@@ -866,6 +884,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         const TObstacleInfo* shape = &WallObstacleInfo[4];
         i32 hex = targetIndex;
         for (i32 i = SPELL_WALL_BASE_ROW; i < n_hexes; ++i) {
+            // Retail bug: the flames rise on the target hex every time, not
+            // on the hex of the wall that is placed next.
             SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
             TObstacle new_wall = {
@@ -1245,7 +1265,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
 
-            for (TObstacle* it = Obstacles.begin();
+            for (std::vector<TObstacle>::iterator it = Obstacles.begin();
                  it != Obstacles.end(); ++it) {
                 TObstacle& obstacle = *it;
                 if (obstacle.sprite
@@ -1301,6 +1321,9 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
 
     case eSpellResurrection:
     case eSpellAnimateDead:
+        // Retail bug: this searches again on the first hex of a wide body.
+        // If a small body lies there on top, the spell raises the small one
+        // instead of the one the player chose.
         Resurrect(spellId, target->gridIndex, power, mastery,
                   castingHero);
         break;
@@ -1369,6 +1392,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         RemoveArmyFromGrid(*target);
         if (target->Is(creatureDoubleWide))
             target->CanFit(targetIndex, 1, &targetIndex);
+        // Retail bug: nobody lowers the gate. A defender's stack sent into
+        // the gateway stands inside the closed gate.
         PlaceArmyInGrid(*target, targetIndex);
         target->gridIndex = targetIndex;
         target->add_aura();
@@ -1511,6 +1536,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
                 army* currentArmy = &Armies[side][index];
                 if (currentArmy->armyType == eCreatureFamiliar
                     && currentArmy->get_controlling_side() != currControl) {
+                    // Retail bug: Familiar clones whose time ran out keep
+                    // their numTroops, so they still channel mana.
                     numFamiliars += currentArmy->numTroops;
                 }
             }
@@ -1980,6 +2007,9 @@ army* combatManager::find_spell_target(SpellID spell, i32 side, i32 hex,
     switch (spell) {
     case eSpellSacrifice:
         if (first_target) {
+            // Retail bug: this looks for a target of Resurrection, a spell
+            // one level lower. Gold Dragons are immune to that, so
+            // Sacrifice cannot raise them.
             target = find_resurrection_target(side, hex, creature_spell);
         } else {
             target = cell[hex].get_army();
@@ -2030,6 +2060,8 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                         || (cell[targetIndex].attributes & hexcell::IS_FIREWALL))
                     return true;
                 break;
+            // Retail bug: the enemy's hidden Quicksand and Land Mines count
+            // too, so the pointer shows the player where they are.
             case eMasteryExpert:
                 return true;
             case eMasteryInvalid:
@@ -2093,6 +2125,9 @@ army* combatManager::find_resurrection_target(i32 iArmyGroup, i32 targetIndex,
                                     creature_spell))
             return target;
     } else {
+        // Retail bug: the gateway counts as a wall for the whole siege,
+        // even with the gate down or destroyed. Bodies there can never be
+        // raised. Animate Dead and the Pit Lords have the same test.
         if (tcell.attributes & hexcell::IS_BLOCKED)
             return NULL;
         // A wide corpse appears in both hex lists. Its part number
@@ -2149,6 +2184,10 @@ army* combatManager::find_demonic_resurrection_target(i32 iArmyGroup, i32 target
         if (slot == MAX_COMBAT_ARMIES)
             return NULL;
     }
+#if HOMM3_FIX_BUGS
+    if (!has_army_slot(iArmyGroup))
+        return NULL;
+#endif
     const hexcell& tcell = cell[targetIndex];
     if ((tcell.attributes & hexcell::IS_BLOCKED) || tcell.HasArmy())
         return NULL;
@@ -2416,6 +2455,9 @@ void combatManager::AreaEffect(i32 targetCell, SpellID iSpellType,
     mark_area_effect(iSpellType, targetCell, mastery, targets);
     i32 deaths = 0;
     i32 i;
+    // Retail bug: a Faerie Dragon's Fireball also gets the Sorcery and the
+    // artifacts of the hero on its side. So does its Chain Lightning, but
+    // not its spells that hit a single stack.
     hero* casting_hero = Heroes[currControl];
     army* target;
     army* victim = NULL;
@@ -2578,6 +2620,9 @@ void combatManager::Armageddon(i32 level, i32 power)
         MakeCreaturesVanish();
     if (bDamageDone
         && !IsQuickCombat()) {
+        // Retail bug: the damage in the log leaves out the hero's Sorcery
+        // and the Orb of Tempestuous Fire. The real damage above includes
+        // them.
         sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT],
                 ComputeSpellDamage(eSpellFirestorm, power, level,
                                    NULL, NULL, NULL, false));
@@ -2635,6 +2680,8 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     toX = psBolt->m_destX - psBolt->m_pixelX;
     toY = psBolt->m_destY - psBolt->m_pixelY;
     psBolt->m_angle = atan2(static_cast<double>(toX), static_cast<double>(toY));
+    // Retail bug: integer division. The limits are hundredths of a radian
+    // and every caller's sum is below 200, so the average is always 0.
     wobble = (psBolt->m_angleDistortMin + psBolt->m_angleDistortMax) / 200;
     wobble = wobble * ((2.5 - psBolt->m_progress) / 2.0);
     psBolt->m_distortedAngle = wobble + psBolt->m_angle;
@@ -3423,6 +3470,12 @@ void combatManager::MirrorImage(i32 targetIndex, i32 level)
                     hex = GetAdjacentCellIndexNoArmy(hex, dir);
                     if (!ValidHex(hex) || InInvisibleColumn(hex))
                         continue;
+                    // Retail bug: the hexes of the original count as free.
+                    // A two-hex stack with no room around it is found as
+                    // the place for its own copy. No copy appears. The
+                    // original is taken for it and vanishes when the spell
+                    // ends. If only the hex behind the stack is free, the
+                    // copy appears there, half on top of the original.
                     if (source->CanFit(hex, 0, NULL))
                         goto found;
                 }
@@ -3433,6 +3486,9 @@ void combatManager::MirrorImage(i32 targetIndex, i32 level)
     return;
 
 found:
+    // Retail bug: a defender's copy can be placed in the closed gateway.
+    // The gate would have to be lowered first, as it is for summoned
+    // creatures.
     // With all 20 places taken, none of them by a dead summoned stack,
     // there is no room for the copy and the spell fails. The original
     // went on with the missing stack and crashed; only the computer
@@ -3619,6 +3675,9 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     i32 raised = caster->get_resurrection_size(target);
     i32 origPosition = target->origPos;
+    // Retail bug: if the side already has 20 stacks and none of them is a
+    // dead summoned one, AddArmy returns NULL and the game crashes on the
+    // next line.
     target = AddArmy(caster->get_controlling_side(),
                      eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);
@@ -3699,6 +3758,11 @@ void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
         for (i32 i = 0; i < frames; i++) {
             gCurSpellEffectFrame = i;
             if (target_army->currFrameType == cs_death) {
+                // Retail bug: if the death animation is as long as the
+                // spell effect or longer, the else branch is never reached.
+                // The stack then keeps the first pose of its death until
+                // the next action. The game's own death animations are all
+                // shorter than the effect, so this takes changed ones.
                 if (i < deathFrames) {
                     target_army->currFrameIndex = deathFrames - i - 1;
                 } else {
@@ -3813,8 +3877,9 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
     return damage;
 }
 
-// A spell can belong to several schools. Only the first applicable
-// protection reduces its damage.
+// Retail bug: Magic Arrow belongs to all four schools, but only the first
+// protection found here lowers its damage, not the best one. A weak
+// Protection from Earth makes an Expert Protection from Air useless.
 i32 combatManager::ModifySpellDamageForSpells(i32 damage, i32 iSpellType,
                                               const army* targetArmy) const
 {
@@ -3966,7 +4031,7 @@ extern const u8 g_waveColumnOffsets[51] = {
 // resistance. A reflected spell bypasses the friendly and hostile
 // targeting rules. An aura reduces the chance of neutral or harmful
 // magic by one fifth.
-float combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
+double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
                                          const army* target_army,
                                          bool redirected,
                                          bool first_target,
@@ -4121,8 +4186,8 @@ float combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
     }
 
     if (karma <= 0 && target_army->is_in_aura())
-        return get_spell_work_chance(spellId, target_army_type,
-                                     casting_hero, targetHero)
+        return static_cast<double>(get_spell_work_chance(spellId, target_army_type,
+                                                         casting_hero, targetHero))
             * 0.8f;
     return get_spell_work_chance(spellId, target_army_type,
                                  casting_hero, targetHero);
@@ -4163,7 +4228,7 @@ void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
         mainWindow->combat_message(gText, false, false);
         return;
     case eSpellTeleport:
-        if (g_teleportOriginPicked) {
+        if (bInTeleportGetDest) {
             mainWindow->combat_message((*GameText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }
@@ -4265,6 +4330,9 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spell
                 result = format_string((*GameText)[GENERAL_TEXT_PARALYZE_MANY_FORMAT], targetName);
             break;
         default: {
+            // Retail bug: a stack that strikes back is not the current one.
+            // When Dragon Flies retaliate, the log says that their attacker
+            // cast Weakness.
             const army* caster = get_current_army();
             const char* casterName = caster->GetName();
             if (caster->numTroops == 1)
@@ -4345,6 +4413,8 @@ TCreatureType get_elemental_type(SpellID spell)
 
 bool combatManager::AbleToSummonElemental(SpellID spell, i32 side)
 {
+    // Retail bug: numArmies never goes down. After 20 stacks no elemental
+    // can be summoned, although AddArmy could reuse a dead one's slot.
     if (numArmies[side] >= MAX_COMBAT_ARMIES)
         return false;
     if (SummonedElemental[side] == eCreatureNone)

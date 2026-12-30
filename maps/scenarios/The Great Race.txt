@@ -1,0 +1,113 @@
+at 0 0x1c2
+victory capture_town at 12, 62, 0 computers
+
+at 0 0x1c8
+loss standard
+
+at 0 0x221
+rumours {
+    rumour "Go to all the Seer's Huts" "To claim the town in his name, the hero must visit all the Seer's Huts."
+}
+
+# seer's hut at 21, 36, 0
+at 0 0x11642
+seer
+    wants artifacts talisman_of_mana
+    reward creatures 35 centaur_captain
+
+# Pandora's box at 37, 49, 0
+at 0 0x11844
+box
+    creatures 25 beholder
+
+# seer's hut at 45, 37, 0
+at 0 0x11955
+seer
+    wants artifacts still_eye_of_the_dragon
+    reward creatures 10 cavalier
+
+# Pandora's box at 22, 11, 0
+at 0 0x11991
+box
+    creatures 30 monk
+
+# Pandora's box at 25, 8, 0
+at 0 0x119d8
+box
+    skills expert scouting
+    spells implosion, earth_elemental, town_portal, meteor_shower, resurrection, sorrow, force_field, earthquake, prot_from_earth, anti_magic, animate_dead, visions, quicksand, death_ripple, view_earth, magic_arrow, shield, stone_skin, slow
+
+# Pandora's box at 2, 48, 0
+at 0 0x11a9f
+box
+    experience 15000
+
+# Pandora's box at 8, 37, 0
+at 0 0x11b1b
+box
+    creatures 15 troll
+
+# seer's hut at 45, 5, 0
+at 0 0x11ef4
+seer
+    wants artifacts pendant_of_dispassion
+    reward experience 20000
+
+# seer's hut at 37, 1, 0
+at 0 0x11f1b
+seer
+    wants artifacts collar_of_conjuring
+    reward resource 20000 gold
+
+# Pandora's box at 53, 14, 0
+at 0 0x12134
+box
+    experience 10001
+
+# seer's hut at 59, 21, 0
+at 0 0x12271
+seer
+    wants artifacts pendant_of_life
+    reward artifact admirals_hat
+
+# quest guard at 26, 46, 0
+at 0 0x13786
+quest_guard
+    wants resources 25000 gold
+    proposal "The guards here are charging a toll of all travelers.  They will let you pass for 25000 gold pieces."
+
+# seer's hut at 64, 16, 0
+at 0 0x14fc0
+seer
+    wants artifacts bird_of_perception
+    reward creatures 15 troll
+
+# seer's hut at 52, 27, 0
+at 0 0x152b2
+seer
+    wants artifacts speculum, admirals_hat
+    reward artifact orb_of_inhibition
+
+# quest guard at 1, 39, 0
+at 0 0x1591d
+quest_guard
+    wants artifacts orb_of_inhibition
+
+# event at 19, 17, 0
+at 0 0x15d33
+event for all once
+    message ""
+    guards 37 pixie
+
+# quest guard at 63, 67, 0
+at 0 0x15ed8
+quest_guard
+    wants resources 37 wood
+
+at 0 0x15f4d
+timed_events {
+    event "Intro" day 1 for all humans
+        message "A worthy nobleman was betrothed to a beautiful princess whom he loved deeply.  However, an evil lord who also desired the princess's hand was desperate to prevent the wedding from taking place.  He approached the father with a dreadful (but untrue) prophecy.  If the wedding goes on as planned, the lord told the father, the princess will give birth to a child, but that child will grow up to become a powerful Warlock who will overthrow all the kingdoms in the land.\n\n\nThe Warlock's scheme to have the princess for himself backfired.  The horrified father locked the girl up in his most secure tower, decreeing that she shall forever remain alone and childless.  Despite all pleas and arguments from both the good nobleman and evil lord, the father would not be moved from his decision; so fearful was he of the prophecy.\n\nNow both the nobleman and the lord are determined to rescue the girl from her well-meaning but deceived father.  Unfortunately, the nobleman's quest to regain his princess is doubly difficult, for the evil lord has allied himself with a powerful wizard from a neighboring town.  That wizard has agreed to cast a spell to make the princess fall in love with the evil lord in exchange for her father's kingdom.\n\nNow it is a race to capture the father's town and rescue (or doom) the princess."
+    event "complete all seer's quests" day 2 for all humans
+        message "A messenger delivers a message from your trusted advisors.  It reads, \"My lord, we received news about the seer's huts scattered throughout the land.  To rescue your true love, you must complete each quest given to you at each seer hut.\""
+}

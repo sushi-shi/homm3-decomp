@@ -15,6 +15,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\invalid_parameter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="AbandonedMinePropsDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -717,6 +720,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Editor\FindDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\fixed_ints.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Editor\FlaggablePropsDlg.h">

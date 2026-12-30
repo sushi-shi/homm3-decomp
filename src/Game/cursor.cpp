@@ -28,10 +28,10 @@ enum ECursorMoveTuning {
 };
 
 // The same speed setting indexes both the pixel step and the frame delay.
-static const i32 g_walkSpeedPixels[] = {
+static const i32 giPixelsPerStep[] = {
     2, 8, CURSOR_IRREGULAR_STEP_PIXELS, 16, ADV_TILE_SIZE
 };
-static const i32 g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
+static const i32 giStepDelay[] = { 100, 50, 50, 50, 100 };
 
 // Current and queued walking sounds. The next sample starts when the
 // eight-frame walk cycle wraps.
@@ -200,6 +200,8 @@ void advManager::DrawCursorAlpha()
         clipx += shiftX;
         refX += shiftX;
     }
+    // Retail bug: the right and bottom edges leave out the scroll offset, so
+    // a see-through hero that moves there is cut off in the wrong place.
     if (map_origin.x + gScreen.heroColumn + 2 >= MAP_WIDTH)
         rightClip += abs((MAP_WIDTH - (map_origin.x + gScreen.heroColumn + 2))
                          * ADV_TILE_SIZE);
@@ -372,8 +374,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
             i32 iterations;
             static const i32 startVals[3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };
 
-            walk_speed = g_walkSpeedPixels[speedIndex];
-            iScrollDelayValue = g_scrollDelayValues[speedIndex];
+            walk_speed = giPixelsPerStep[speedIndex];
+            iScrollDelayValue = giStepDelay[speedIndex];
             iterations = ADV_TILE_SIZE / walk_speed;
 
             scrollX = startVals[xInc + 1];
@@ -455,6 +457,11 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
             eMasteryInvalid, eMasteryInvalid,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
+        // Retail bug: only the spells count here, not Angel Wings or Boots of
+        // Levitation. The cost comes out too high on cursed ground with slow
+        // terrain. It also does over an obstacle or water, if a weaker spell
+        // of the same kind is active. The hero then loses the points left
+        // and can hang there.
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
@@ -597,6 +604,10 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     if (bIsRemoteMove && !gbFollowPlayerMode)
         curr->restore_cell();
 
+    // Retail bug: the step is recorded before the tiles it opens. A replay
+    // walks the hero of an ally into the fog first and then stops to draw
+    // the opened tiles, so the hero moves in jerks. An enemy's hero opens
+    // no tiles for the viewer.
     if (!became_boat)
         gpGame->record_move(curr, direction, trigger_point);
 
@@ -630,6 +641,8 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         standEnd = true;
     }
 
+    // Retail bug: a hero with Fly or Water Walk also sets off events that it
+    // only passes over, and the move ends there.
     hasEvent = !bIsRemoteMove && destCell->HasTriggerableEvent();
     if (!bComputerMove && hasEvent)
         standEnd = true;
@@ -714,6 +727,8 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
     returnCell = end_move_hero(curr, returnCell, bIsRemoteMove,
                              iOrigX, iOrigY, standEnd, bFoughtBattle);
+    // Retail bug: a monster beside the tile is fought first. If the hero
+    // dies there, the event is still given to the dead hero.
     if (hasEvent) {
         gbHitEvent = 1;
         StopCursor(true);
@@ -737,6 +752,9 @@ void advManager::CheckAdjacentMon(i32* bFoughtBattle)
         CompleteDraw(false);
         UpdateScreen();
 
+        // Retail bug: the hero panel is not drawn again after this fight. The
+        // skills of an artifact won from the monsters are missing there until
+        // the next event or selection.
         NewmapCell* monsterCell = GetCell(monster);
         DoEventWanderingMonster(monsterCell, curr, monster,
                                 gpCurPlayer->IsLocalHuman()
@@ -894,8 +912,8 @@ void advManager::OnClaimTown(CMapChange* pMapChange)
 
 void advManager::OnBuildBoat(CMapChange* pMapChange)
 {
-    // The message carries the position and player only. Remote clients
-    // use the shipyard hull even when a spell created the boat.
+    // Retail bug: the message carries the position and player only. The
+    // other players see a shipyard boat even when a spell created it.
     CMCBuildBoat* change = static_cast<CMCBuildBoat*>(pMapChange);
     gpGame->CreateBoat(change->m_point.x, change->m_point.y, change->m_point.z,
                        change->m_playerPos, true, BOAT_TYPE_SHIPYARD);
@@ -912,7 +930,8 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
     UpdateScreen();
 }
 
-// Retail bug: the hero lookup result is stored twice in the same pointer.
+// The hero lookup result is stored twice in the same pointer. The second
+// store changes nothing.
 void advManager::OnDeadHero(CMapChange* pMapChange)
 {
     CMCDeadHero* change = static_cast<CMCDeadHero*>(pMapChange);

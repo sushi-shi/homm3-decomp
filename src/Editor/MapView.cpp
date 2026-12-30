@@ -492,21 +492,22 @@ void TMapView::resetAnimation()
 // the views opened later.
 void TMapView::setZoom(TZoom zoom)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(), std::bind2nd(std::mem_fun1(&TMapView::_setZoom), zoom));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setZoom(zoom);
     _s_zoom = zoom;
 }
 
 void TMapView::setViewGrid(bool bViewGrid)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(),
-                  std::bind2nd(std::mem_fun1(&TMapView::_setViewGrid), bViewGrid));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setViewGrid(bViewGrid);
     _s_bViewGrid = bViewGrid;
 }
 
 void TMapView::setViewPassability(bool bViewPassability)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(),
-                  std::bind2nd(std::mem_fun1(&TMapView::_setViewPassability), bViewPassability));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setViewPassability(bViewPassability);
     _s_bViewPassability = bViewPassability;
 }
 
@@ -1245,8 +1246,8 @@ void TMapView::_layout(i32 cx, i32 cy)
     _m_pToolkitWnd->MoveWindow(cx - paneWidth, miniMapSize.cy + 1, paneWidth, cy - miniMapSize.cy - 1);
 }
 
-// The shared settings, one view at a time. They return an int for
-// std::mem_fun and mem_fun1.
+// The shared settings, one view at a time. _resetAnimation returns a value
+// because Visual C++ 6.0 cannot use std::mem_fun without one.
 i32 TMapView::_resetAnimation()
 {
     assert(_m_pMapFrameWnd != NULL);
@@ -1679,6 +1680,17 @@ void TMapView::OnInitialUpdate()
 // document drops (past 32 undo steps, or redo steps cut off by a new edit)
 // leaves its mask history in memory until the tool is left or the map is
 // closed.
+//
+// Retail bug: undoing the deletion of the underground gives the map its
+// second level back, but not the mask. The deletion took it from the mask,
+// and only the obstacle tool restores an older mask. A look underground then
+// reads past the mask's levels: the view stays empty, and painting obstacles
+// there crashes the editor.
+//
+//     levels        map                 mask
+//     start         surface, under      surface, under
+//     deletion      surface             surface
+//     undo          surface, under      surface
 void TMapView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
 {
     if (_m_pMapFrameWnd == NULL)
@@ -1724,6 +1736,10 @@ void TMapView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
                 _m_pObstacleMask->clear();
         } else
             _m_revision = pNotification->m_revision;
+#if HOMM3_FIX_BUGS
+        if (getPDocument()->getPMap()->isTwoLayer() && !_m_pObstacleMask->isTwoLayer())
+            _m_pObstacleMask->addSecondLayer();
+#endif
         if (_m_bViewUnderground && !getPDocument()->getPMap()->isTwoLayer())
             _setViewUnderground(false);
         _m_pMapFrameWnd->onUndo();
@@ -1934,13 +1950,21 @@ void TMapView::OnUpdateToolsEraseFill(CCmdUI* pCmdUI)
 // up for undo, commit the copy, give the obstacle mask a second layer or
 // take it away to match the map, and leave the underground if the map
 // lost it.
+//
+// Retail bug: DoModal's result is not looked at. The page of the heroes counts
+// as modified as soon as a hero's properties were changed, so after Cancel the
+// unchanged map still gets an undo step and the question whether to save it.
 void TMapView::OnToolsMapSpecifications()
 {
     TGameMap* pMap = getPDocument()->getPMap();
     TGameMap map(*pMap);
     TMapSpecsSheet sheet(this, &map, TMapDoc::getSpecialTileFrequency());
+#if HOMM3_FIX_BUGS
+    if (sheet.DoModal() == IDOK && sheet.wasModified()) {
+#else
     sheet.DoModal();
     if (sheet.wasModified()) {
+#endif
         getPDocument()->backupMap();
         *pMap = map;
         getPDocument()->SetModifiedFlag();
@@ -2835,6 +2859,9 @@ void TMapView::OnUpdateToolsObstaclesAreaFill(CCmdUI* pCmdUI)
 // random map generator's decoration pass, at the map's version, over each
 // layer with painted tiles, replacing the objects that lie wholly in the
 // area, then clear the mask and repaint the map.
+//
+// Retail bug: the document does not count as modified. A map that was just
+// opened or saved closes without the question whether to save the obstacles.
 void TMapView::OnToolsObstaclesPlace()
 {
     if (_m_pObstacleMask.get() == NULL)
@@ -2867,6 +2894,9 @@ void TMapView::OnToolsObstaclesPlace()
             TObstaclePlacerMap placerMap(pMap, _m_pObstacleMask.get(), true);
             place_random_objects(placerMap, true, NULL, mapVersion);
         }
+#if HOMM3_FIX_BUGS
+        pDoc->SetModifiedFlag();
+#endif
         _m_pObstacleMask->clear();
         _m_pMapFrameWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));
         _m_pMiniMapWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));

@@ -1,0 +1,73 @@
+at 0 0x175
+victory capture_town at 11, 14, 0 computers
+
+at 0 0x17b
+loss town at 12, 5, 0
+
+at 0 0x1df
+rumours {}
+
+# seer's hut at 23, 18, 0
+at 0 0x64db
+seer
+    wants resources 8037 gold
+    reward artifact endless_sack_of_gold
+
+# seer's hut at 8, 33, 0
+at 0 0x662d
+seer
+    wants resources 9037 gold
+    reward artifact endless_bag_of_gold
+
+# sign at 9, 15, 0
+at 0 0x6fc4
+sign "For Sale\nby owner\n50637 gold"
+
+# quest guard at 11, 15, 0
+at 0 0x7000
+quest_guard
+    wants resources 50605 gold
+    proposal "The guards here will let no one pass unless they have enough gold to buy the castle.  They will let you pass for 50637 gold pieces."
+    progress "Since you have not brought 50605 Gold, the guards forbid your passage."
+    completed "Congratulations!  This exquisite castle is yours if you pay the price of 50605 gold.  Do you wish to buy it?"
+
+# sign at 14, 13, 0
+at 0 0x716e
+sign "For Sale\nBy Owner\n50637 Gold"
+
+# seer's hut at 27, 25, 0
+at 0 0x7a0e
+seer
+    wants resources 56 wood
+    reward resource 28000 gold
+
+# Pandora's box at 2, 1, 0
+at 0 0x7b2f
+box
+    message ""
+    guards 1537 peasant
+    gives 25000 gold
+
+# quest guard at 2, 2, 0
+at 0 0x7b97
+quest_guard
+    wants level 9
+    proposal "The contents of the box are very dangerous.  The guards eye you dubiously but agree to let you by when you have reached level 9 experience."
+    progress "The guards here simply will not permit anyone below level 9 to pass."
+    completed "The guards acknowledge that you have indeed reached level 9.  Do you wish to go to the box at this time?"
+
+at 0 0x7d8b
+timed_events {
+    event "Stole 5037 gold" day 20 for all humans computers
+        gives -5000 gold
+        message "The thieves ransacked your camp and got away with 5037 gold pieces.  Fortunately, they killed no one.  But losing that gold really hurt your towns' treasury."
+    event "Thieves strike again" day 40 every 7 for all humans computers
+        gives -4237 gold
+        message "Thieves have struck your town again.  There must be a way to stop these outlaws!"
+    event "Intro" day 1 for all humans
+        message "A rich lord has put his beautiful castle up for sale.  He has plans of ruling bigger lands and wants to get out of this tiny place.  He is asking 50637 gold pieces.  The castle is fully built.  The word is out all over the land: the first hero to bring the lord the proper amount of gold gets the castle.  There is one catch: you cannot lose your home town."
+    event "Thieves amuck" day 5 for all humans
+        message "There are rumors spreading around of a mad band of thieves roaming the area stealing gold and killing those who don't give it up.  You order you troops to keep an eye out for anything suspicious."
+    event "Thieves kill" day 13 for all humans
+        message "A messenger delivers you terrible news.  The rumor about the band of thieves is true.  They attacked and killed an entire army last night, getting away with 15037 gold!  A cold chill runs down your spine as you have a moment of silence for the deceased.  You send home a message to have more battle-ready troops available for you to hire.  In the meantime, have them stand guard around the kingdom night and day, ready for any surprise attacks."
+}

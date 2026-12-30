@@ -1,0 +1,119 @@
+at 0 0xe5
+victory capture_town at 2, 59, 0 or_standard
+
+at 0 0xeb
+loss standard
+
+at 0 0x124
+rumours {
+    rumour "Tome of Water" "Southeast of the Gate Between Worlds in the Ring of Water lies a tome of unimaginable magical power."
+    rumour "Tome of Fire" "In middle of the Ring of Fire, north of the Demon's Gate, can be found a book that contains the secrets of mystical flame."
+    rumour "Tome of Earth" "South of a windmill in the northern steppes of the Ring of Earth is buried a volume of spells blessed by Gaea's kiss."
+    rumour "Tome of Air" "West of the Harpy Loft in the Ring of Air, atop a mighty peak, is nestled a book that contains the collected wisdom of aeromancers the world over."
+}
+
+# event at 35, 29, 0
+at 0 0x35870
+event for all once
+    message "Nestled amongst the rocks are several nests of baby roc eggs.  Since you know they net a tidy price, you try to get them.  However... Mom is back and she brought friends."
+    guards 25 roc, 50 roc, 25 thunderbird, 50 thunderbird, 25 thunderbird, 50 roc, 25 roc
+    gives 5000 gold
+
+# event at 63, 13, 0
+at 0 0x36377
+event for tan, orange once
+    message "Hiding along the shore are several Water Elementals.  They appear to be guarding something."
+    guards 5 water_elemental, 10 water_elemental, none, none, none, 10 water_elemental, 5 water_elemental
+    artifacts tome_of_water_magic
+
+# event at 38, 74, 0
+at 0 0x3643b
+event for all once
+    message "Lurking in the hills are several Earth Elementals.  They appear to be guarding something."
+    guards 20 earth_elemental, 40 earth_elemental, none, none, none, 40 earth_elemental, 20 earth_elemental
+    artifacts tome_of_earth_magic
+
+# event at 23, 43, 0
+at 0 0x364fd
+event for all once
+    message "Skulking around the cliff face are several Air Elementals.  They appear to be guarding something."
+    guards 40 air_elemental, 80 air_elemental, none, none, none, 80 air_elemental, 40 air_elemental
+    artifacts tome_of_air_magic
+
+# event at 54, 56, 0
+at 0 0x365c7
+event for all once
+    message "Concealed within the burnt out trees are several Fire Elementals.  They appear to be guarding something."
+    guards 10 fire_elemental, 20 fire_elemental, none, none, none, 20 fire_elemental, 10 fire_elemental
+    artifacts tome_of_fire_magic
+
+# sign at 53, 54, 1
+at 0 0x3b5c1
+sign "Stores of the Elemental Lords.  Keep out!"
+
+# event at 64, 42, 1
+at 0 0x3b97e
+event for tan, orange once
+    message "Buried half in the ground is a small statue.  Touching it brings you a funny feeling.  Suddenly your mind is clearer."
+    primary 1 knowledge
+
+# event at 34, 41, 1
+at 0 0x3ba46
+event for all once
+    message "Standing in the center of these confluxes produces a whirlwind of mystical energies that both energize you and tear you apart.  It then dissipates as rapidly as it appeared."
+    luck -2
+    primary 1 attack, 1 defense, 1 power, 1 knowledge
+
+# event at 24, 47, 1
+at 0 0x3bb5e
+event for all once
+    message "The bones of a long dead warrior crumble at your touch and reveal a cloak that seems to tingle in your hands."
+    guards none
+    artifacts vampires_cowl
+
+# event at 75, 57, 1
+at 0 0x3bc55
+event for tan, orange, purple, teal once
+    message "An old man lies huddled amongst the trees, obviously broken and shattered.  You help him up and offer water.  He thanks you for your kindness and expires.  Just as he dies, he touches you and you feel a slight tingle."
+    spells town_portal
+
+# event at 44, 46, 1
+at 0 0x3bd8e
+event for tan, orange, purple, teal once
+    message "Hiding in the brush are some wounded Monks.  You aid them and they offer to join you."
+    creatures 25 monk
+
+# event at 45, 56, 1
+at 0 0x3be39
+event for tan, orange, purple, teal once
+    message "Something shiny catches your eye.  You realize too late that the shiny glint was not off of gold, but from the weapons of Ogres! "
+    guards 25 ogre, 25 ogre, 25 ogre, 25 ogre, 25 ogre_mage, 25 ogre_mage, 25 ogre
+
+# event at 61, 74, 1
+at 0 0x3c1e4
+event for tan, orange, purple, teal once
+    message "A voice booms out.  \"You have violated the inner sanctum of the Elemental Lords!  A pox upon thee!\""
+    mana -10
+    morale -3
+    luck -3
+
+# event at 75, 24, 1
+at 0 0x3c32a
+event for tan, orange, purple, teal once
+    message "As you approach the Gnoll hut, a squad ambushes you."
+    guards 25 gnoll_marauder, 50 gnoll, 50 gnoll
+    gives 150 gold
+
+# event at 45, 37, 1
+at 0 0x3d88f
+event for all once
+    message "Concealed carefully is a small sword.  It seems charged with energy."
+    artifacts sword_of_hellfire
+
+at 0 0x3d93f
+timed_events {
+    event "Day 1" day 1 for tan, orange humans
+        message "A mighty test has been set before you.  Five Elemental Lords have chosen our world as a new home to reshape in their image.  Only when you pass through the Five Elemental Rings of Existence: Water, Fire, Earth, Air, and Void, may you be able to defeat these insidious lords."
+    event "Tome Hint" day 15 for tan, orange, pink humans
+        message "A mage escaping the Elemental Lords hid the mighty Tomes of Elemental Magic somewhere throughout the Rings. Since he had attempted to hide them, you might try looking in places off the path. While hidden well, they will do greatly to aid you in your quest."
+}

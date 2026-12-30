@@ -4,8 +4,9 @@
 
 #include "lodfile.h"
 
-// Retail bug: clear frees dataBuffer without clearing it. The next
-// successful pointAt after reopening can free the old buffer again.
+// clear frees dataBuffer but keeps the pointer. A read, clear, open and
+// pointAt in this order would free it twice. The game and the editors open
+// their archives once at the start and clear them once at the end.
 void LODFile::clear()
 {
     if (!opened)
@@ -151,7 +152,7 @@ i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compre
         return LOD_NOT_OPEN;
 
     u8* buffer;
-    u32 size = entry.size;
+    uLongf size = entry.size;
     if (compressItem) {
         size += (size >> 4) + 12;
         buffer = new u8[size];
@@ -210,7 +211,7 @@ i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compre
     fseek(fileptr, 0, SEEK_SET);
     fwrite(&header, sizeof(header), 1, fileptr);
     fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
-    printf("%s added at file offset: %lu\n", entry.name, offset);
+    printf("%s added at file offset: %u\n", entry.name, offset);
     delete[] buffer;
     return LOD_NO_ERROR;
 }
@@ -425,8 +426,9 @@ bool LODFile::pointAt(const char* itemName)
 //   packed   fileptr -> [ csize bytes ] -> [ size bytes in memory ]
 //                                                ^ dataPos
 //
-// Retail bug: The caller must keep numBytes inside the current item.
-// A longer read can cross the file extent or overrun the unpacked buffer.
+// Retail bug: Nothing keeps numBytes inside the current item. A longer
+// read runs into the next item or past the end of the unpacked buffer. The
+// game's own archives never cause one. A damaged or edited archive can.
 i32 LODFile::read(void* dest, i32 numBytes)
 {
     if (!opened)
@@ -443,7 +445,7 @@ i32 LODFile::read(void* dest, i32 numBytes)
             dataPos = 0;
             u8* packed = new u8[indexEntry.csize];
             fread(packed, 1, indexEntry.csize, fileptr);
-            u32 bytesRead = dataBufferSize;
+            uLongf bytesRead = dataBufferSize;
             uncompress(dataBuffer, &bytesRead, packed, indexEntry.csize);
             delete[] packed;
         }

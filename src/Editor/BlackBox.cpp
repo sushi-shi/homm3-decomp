@@ -248,12 +248,12 @@ void TBlackBox::write(TRawOStream* pOStream, i32 version) const
               << _m_pContents->getResourceQuantities() << _m_pContents->getPrimarySkillBonuses();
 
     *pOStream << static_cast<i8>(_m_pContents->getSecondarySkills().size());
-    for (const TSecondarySkillRecord* pRecord = _m_pContents->getSecondarySkills().begin();
+    for (std::vector<TSecondarySkillRecord>::const_iterator pRecord = _m_pContents->getSecondarySkills().begin();
          pRecord != _m_pContents->getSecondarySkills().end(); ++pRecord)
         *pOStream << *pRecord;
 
     *pOStream << static_cast<i8>(_m_pContents->getArtifacts().size());
-    for (const TArtifact* pArtifact = _m_pContents->getArtifacts().begin();
+    for (std::vector<TArtifact>::const_iterator pArtifact = _m_pContents->getArtifacts().begin();
          pArtifact != _m_pContents->getArtifacts().end(); ++pArtifact)
         if (version >= GAME_VERSION_AB)
             *pOStream << static_cast<i16>(*pArtifact);
@@ -261,12 +261,12 @@ void TBlackBox::write(TRawOStream* pOStream, i32 version) const
             *pOStream << static_cast<i8>(*pArtifact);
 
     *pOStream << static_cast<i8>(_m_pContents->getSpells().size());
-    for (const SpellID* pSpell = _m_pContents->getSpells().begin(); pSpell != _m_pContents->getSpells().end();
-         ++pSpell)
+    for (std::vector<SpellID>::const_iterator pSpell = _m_pContents->getSpells().begin();
+         pSpell != _m_pContents->getSpells().end(); ++pSpell)
         *pOStream << static_cast<i8>(*pSpell);
 
     *pOStream << static_cast<i8>(_m_pContents->getCreatureStacks().size());
-    for (const TCreatureStack* pStack = _m_pContents->getCreatureStacks().begin();
+    for (std::vector<TCreatureStack>::const_iterator pStack = _m_pContents->getCreatureStacks().begin();
          pStack != _m_pContents->getCreatureStacks().end(); ++pStack)
         pStack->write(pOStream, version);
 

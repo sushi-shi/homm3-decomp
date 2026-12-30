@@ -127,7 +127,7 @@ bool File::Open(const char* sFilename, FileMode mode)
 
 u32 File::Write(void* pData, u32 dBytes)
 {
-    u32 dBytesWritten;
+    DWORD dBytesWritten;
 
     if (!m_hFile)
         return 0;
@@ -139,7 +139,7 @@ u32 File::Write(void* pData, u32 dBytes)
 
 u32 File::Read(void* pData, u32 dBytes)
 {
-    u32 dBytesRead;
+    DWORD dBytesRead;
 
     if (!m_hFile)
         return 0;

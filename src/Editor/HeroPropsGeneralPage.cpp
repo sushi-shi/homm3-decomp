@@ -62,6 +62,9 @@ THeroPropsGeneralPage::THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& o
 // An uncustomized experience shows the hero identity's default.
 void THeroPropsGeneralPage::_setDefaultExperience(THeroID heroID)
 {
+#if HOMM3_FIX_BUGS
+    _m_shownHeroID = heroID;
+#endif
     if (!_m_bCustomExperience)
         _m_experienceCombo.SetWindowText(TFormattedString("%d", _m_newMap.getHeroPrototype(heroID).getExperience()));
 }
@@ -99,6 +102,10 @@ void THeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 // takes digits only; an uncustomized experience shows the identity's
 // default (0 for a random hero), disabled. The patrol combo selects the
 // hero's radius.
+//
+// Retail bug: the search for the radius has no end. A radius over 10, which
+// only another program's map can have, freezes the editor. Most lists of the
+// property dialogs are searched like this.
 BOOL THeroPropsGeneralPage::OnInitDialog()
 {
     GetDlgItem(IDC_EXPERIENCE_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kExperienceStaticStr);
@@ -107,6 +114,9 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
     _m_bModified = false;
     _m_bCustomExperience = _m_pNewHero->getBCustomExperience();
     _m_experience = _m_bCustomExperience ? _m_pNewHero->getExperience() : 0;
+#if HOMM3_FIX_BUGS
+    _m_shownHeroID = _m_pNewHero->hasHeroID() ? _m_pNewHero->getHeroID() : eHeroNone;
+#endif
     CPropertyPage::OnInitDialog();
     for (const i32* pExperience = g_levelExperience;
          pExperience < g_levelExperience + sizeof(g_levelExperience) / sizeof(g_levelExperience[0]);
@@ -168,6 +178,10 @@ void THeroPropsGeneralPage::OnOK()
 
 // Customizing shows the custom experience kept so far; uncustomizing drops
 // it and shows the default, disabled.
+//
+// Retail bug: that default is the one of the hero that the page opened with.
+// If another hero was picked since, the page shows the wrong hero's
+// experience until the identity changes again.
 void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
 {
     if (_m_customizeExperienceCheck.GetCheck()) {
@@ -177,9 +191,14 @@ void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
             _m_bCustomExperience = true;
         }
     } else if (_m_bCustomExperience) {
+#if HOMM3_FIX_BUGS
+        _m_experienceCombo.SetWindowText(TFormattedString(
+            "%d", _m_shownHeroID != eHeroNone ? _m_newMap.getHeroPrototype(_m_shownHeroID).getExperience() : 0));
+#else
         _m_experienceCombo.SetWindowText(TFormattedString(
             "%d", _m_pNewHero->hasHeroID() ? _m_newMap.getHeroPrototype(_m_pNewHero->getHeroID()).getExperience()
                                            : 0));
+#endif
         _m_experienceCombo.EnableWindow(FALSE);
         _m_experience = 0;
         _m_bCustomExperience = false;
@@ -440,6 +459,10 @@ void TIdentifiedHeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 //
 // The portrait spin counts the version's portraits one at a time; before
 // Armageddon's Blade only the default gender can be chosen.
+//
+// Retail bug: a hero who opens with a blank custom name does not hold OK off,
+// as a town does. A name that is typed then takes the sheet's count below
+// zero, and OK stays enabled when the name is blank again.
 BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 {
     GetDlgItem(IDC_IDENTITY_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kIdentityStaticStr);
@@ -507,6 +530,10 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
         _m_maleRadio.EnableWindow(FALSE);
         _m_femaleRadio.EnableWindow(FALSE);
     }
+#if HOMM3_FIX_BUGS
+    if (bCustomName && _m_bNameIsSpace)
+        _m_pParentSheet->onDisableOK();
+#endif
     return TRUE;
 }
 

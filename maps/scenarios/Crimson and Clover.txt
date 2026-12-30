@@ -1,0 +1,14 @@
+at 0 0x17a
+victory standard
+
+at 0 0x17b
+loss standard
+
+at 0 0x1ac
+rumours {}
+
+at 0 0x1bffe
+timed_events {
+    event "Intro" day 1 for all humans
+        message "At night you are awakened by a tremendous crash of thunder.  Floating in the castle courtyard is the giant ghostly figure of a man with the head of a stag.  \"I have brought you and three others here to contest for the title of Lord of the Land.  Do not fail or your blood will water the clover.\""
+}

@@ -71,7 +71,7 @@ TMainMenu::TMainMenu()
         QUIT_ID, "mmenuqt.def", button::eButtonNormal, button::eButtonSelected,
         false, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -90,7 +90,7 @@ TMainMenu::TMainMenu()
 TMainMenu::~TMainMenu()
 {
     MainMenu = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
@@ -126,9 +126,9 @@ static i32 MainMenuHandler(message& msg)
         const char* requiredEdition = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
         MainMenu->DrawWindow(true);
-        if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
-            g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
-            const char* discEdition = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
+        if (iCDRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
+            iCDRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
+            const char* discEdition = iCDRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
                 ? (*GameText)[GENERAL_TEXT_RESTORATION_OF_ERATHIA]
                 : (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
             NormalDialog(format_string(

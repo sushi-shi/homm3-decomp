@@ -390,6 +390,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x,
                 --pos;
             }
             if (pos <= lineStart) {
+                // Retail bug: this is the width that did not fit. A centered
+                // or right-aligned piece of a cut word starts left of the box.
                 pos = okWidthIndex;
                 width = iOrigPixelWidth;
             }
@@ -419,6 +421,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x,
                 highlighted = false;
         }
         currY += fs.height;
+        // Retail bug: this skips the space or newline that ended the line. A
+        // word cut because it is wider than the box loses a letter instead.
         ++pos;
     }
 }
@@ -478,7 +482,8 @@ i32 font::LineLength(const char* str, i32 boxWidth) const
 }
 
 // Retail bug: A newline stops the inner loop without advancing idx,
-// so the outer loop repeats forever.
+// so the outer loop repeats forever. The game uses this only for
+// single lines, so none of its own texts gets here with a newline.
 i32 font::LineWidth(const char* text) const
 {
     i32 len = strlen(text);
@@ -491,6 +496,10 @@ i32 font::LineWidth(const char* text) const
                 width += GetCharacterWidth(str[idx]);
             idx++;
         }
+#if HOMM3_FIX_BUGS
+        if (str[idx] == '\n')
+            idx++;
+#endif
     }
     return width;
 }
@@ -616,7 +625,8 @@ void font::wrap_text(const char* str, i32 boxWidth,
             spaceCount = 0;
             spaceWidth = 0;
             // Retail bug: If a single character is wider than the box,
-            // this loop keeps appending empty lines.
+            // this loop keeps appending empty lines. The game's boxes are
+            // all wider than its widest character.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
                     charWidth = GetCharacterWidth(*p);

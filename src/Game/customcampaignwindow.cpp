@@ -16,6 +16,7 @@
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "original_sort.h"
 #include "resourcemanager.h"
 #include "screengeometry.h"
 #include "slider.h"
@@ -184,8 +185,8 @@ void t_custom_campaign_window::read_headers()
     }
     _getcwd(currentDirectory, sizeof(currentDirectory));
 
-    std::sort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
-              CampaignHeaderPointerLess());
+    originalSort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
+                 CampaignHeaderPointerLess());
     if (m_campaignHeaders.size() > CAMPAIGN_LIST_ROWS) {
         m_campaignSlider->show();
         m_campaignSlider->SetResolution(
