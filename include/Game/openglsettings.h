@@ -53,6 +53,19 @@ enum EOpenGlChildSize {
     OPENGL_CHILD_SIZE_MONITOR = 1
 };
 
+// Graphics.OpenGL.VSync: whether a picture waits for the monitor. A larger
+// number keeps it for that many of the monitor's frames.
+enum EOpenGlVSync {
+    OPENGL_VSYNC_OFF = 0,
+    OPENGL_VSYNC_ON = 1
+};
+
+// The hue, the saturation and the gamma that change nothing, and the darkest
+// and the brightest level.
+const float OPENGL_COLOR_NEUTRAL = 0.5f;
+const float OPENGL_LEVEL_BLACK = 0.0f;
+const float OPENGL_LEVEL_FULL = 1.0f;
+
 // Graphics.OpenGL.Colors.*: the colours of the scaled picture. Every value
 // is a fraction, 0 to 1; the file has thousandths. The hue is turned
 // first, then the saturation changes, then each channel goes through its
@@ -88,14 +101,14 @@ struct TOpenGlColors {
     // The colours the game draws.
     void Reset()
     {
-        hue = 0.5f;
-        saturation = 0.5f;
+        hue = OPENGL_COLOR_NEUTRAL;
+        saturation = OPENGL_COLOR_NEUTRAL;
         for (i32 channel = 0; channel < CHANNEL_COUNT; ++channel) {
-            inputLeft[channel] = 0.0f;
-            inputRight[channel] = 1.0f;
-            gamma[channel] = 0.5f;
-            outputLeft[channel] = 0.0f;
-            outputRight[channel] = 1.0f;
+            inputLeft[channel] = OPENGL_LEVEL_BLACK;
+            inputRight[channel] = OPENGL_LEVEL_FULL;
+            gamma[channel] = OPENGL_COLOR_NEUTRAL;
+            outputLeft[channel] = OPENGL_LEVEL_BLACK;
+            outputRight[channel] = OPENGL_LEVEL_FULL;
         }
     }
 };
@@ -131,7 +144,7 @@ struct TOpenGlOptions {
     TOpenGlOptions()
         : renderer(OPENGL_RENDERER_AUTO), useSingleWindow(OPENGL_WINDOW_CHILD),
           childResizeMode(OPENGL_CHILD_SIZE_AUTO), filter(OPENGL_FILTER_HERMITE),
-          keepAspect(true), vSync(1), benchmark(false), showFps(false)
+          keepAspect(true), vSync(OPENGL_VSYNC_ON), benchmark(false), showFps(false)
     {
     }
 };

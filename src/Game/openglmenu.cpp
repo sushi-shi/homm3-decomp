@@ -16,6 +16,9 @@ const char* OpenGlFilterName(i32 filter)
     return g_filterNames[filter];
 }
 
+// The command of a line between the items, and of an item that opens a menu.
+static const UINT NO_COMMAND = 0;
+
 static void AddItem(HMENU menu, i32 command, const char* text)
 {
     AppendMenuA(menu, MF_STRING, command, text);
@@ -23,7 +26,7 @@ static void AddItem(HMENU menu, i32 command, const char* text)
 
 static void AddLine(HMENU menu)
 {
-    AppendMenuA(menu, MF_SEPARATOR, 0, NULL);
+    AppendMenuA(menu, MF_SEPARATOR, NO_COMMAND, NULL);
 }
 
 static void AddMenu(HMENU menu, HMENU added, const char* text)
@@ -38,7 +41,8 @@ static void AddFilter(HMENU menu, i32 filter)
 
 static bool HasCommand(HMENU menu, i32 command)
 {
-    return GetMenuState(menu, command, MF_BYCOMMAND) != 0xffffffff;
+    const UINT noSuchItem = 0xffffffff;
+    return GetMenuState(menu, command, MF_BYCOMMAND) != noSuchItem;
 }
 
 void AddOpenGlMenus(HMENU menu)
@@ -48,7 +52,7 @@ void AddOpenGlMenus(HMENU menu)
     // The game's own File, Display and Help go, wherever they stand.
     for (i32 position = GetMenuItemCount(menu) - 1; position >= 0; --position) {
         const HMENU gameMenu = GetSubMenu(menu, position);
-        const u32 first = gameMenu ? GetMenuItemID(gameMenu, 0) : 0;
+        const u32 first = gameMenu ? GetMenuItemID(gameMenu, 0) : NO_COMMAND;
         if (first == APP_MENU_EXIT || first == KBWIN_MENU_FULLSCREEN || first == KBWIN_MENU_HELP
             || first == KBWIN_MENU_ABOUT)
             DeleteMenu(menu, position, MF_BYPOSITION);
@@ -124,7 +128,7 @@ void MarkOpenGlMenus(HMENU menu, const TOpenGlOptions& options, const TOpenGlRen
         const bool possible = renderer.UsableFilter(filter) == filter;
         Mark(menu, OPENGL_COMMAND_FILTER + filter, possible, shown == filter);
     }
-    Mark(menu, OPENGL_COMMAND_VSYNC, renderer.HasVSync(), options.vSync != 0);
+    Mark(menu, OPENGL_COMMAND_VSYNC, renderer.HasVSync(), options.vSync != OPENGL_VSYNC_OFF);
     Mark(menu, OPENGL_COMMAND_BENCHMARK, true, options.benchmark);
     Mark(menu, OPENGL_COMMAND_SHOW_FPS, true, options.showFps);
     Mark(menu, OPENGL_COMMAND_ASPECT, true, options.keepAspect);
