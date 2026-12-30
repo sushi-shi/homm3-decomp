@@ -232,8 +232,10 @@ void expansionBank(int kind, type_creature_bank_traits& bank)
         valid = valid && playable(row);
     }
     if (!valid || chances != 100) {
+        report(format_string("The creature bank %d, %s, stays off the map: %s", kind, bank.m_name.c_str(),
+                             valid ? "the chances of its levels do not add up to 100"
+                                   : "it has no guards, or this game lacks its creatures").c_str());
         bank.m_name.erase();
-        report("Invalid bank definition or combat formation");
         return;
     }
     BankFormation& positions = bankFormation(kind);
