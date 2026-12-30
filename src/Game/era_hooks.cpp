@@ -657,11 +657,11 @@ int heroNumber(int what, const hero* who, int value, int base, int id, int amoun
 
 // The computer asks for the same heroes again and again. The answer can only
 // change with a saved number, the level or the hero's own skills.
-struct Company {
+struct KnownCompany {
     unsigned revision;
     int skills, level, worth;
 };
-static Company s_company[kNumHeroes];
+static KnownCompany s_company[kNumHeroes];
 
 int companyWorth(int id)
 {
@@ -669,7 +669,7 @@ int companyWorth(int id)
         return 0;
     const hero& who = *gpGame->GetHero(THeroID(id));
     const int skills = (who.GetStoredPrimarySkill(ePriSkillAttack) & 255) | (who.GetStoredPrimarySkill(ePriSkillDefense) & 255) << 8;
-    Company& known = s_company[id];
+    KnownCompany& known = s_company[id];
     if (known.revision != Store::revision() || known.skills != skills || known.level != who.Level) {
         known.revision = Store::revision();
         known.skills = skills;
@@ -820,7 +820,7 @@ void townScreenClosed(const town* site)
 {
     if (!handles(onScreenClosed) || !gpGame || !running() || !site)
         return;
-    ScreenClosed e = { TownScreen, unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1, site->id };
+    ScreenClosed e = { ScreenTown, unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1, site->id };
     ScreenClosedResult r;
     emit(e, r);
     World::settle();

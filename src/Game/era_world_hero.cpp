@@ -34,6 +34,7 @@
 #include "era_rule_events.h"
 #include "era_input.h"
 #include "adventuremapwindow.h"
+#include "state.h"
 
 #include <limits.h>
 #include <stdio.h>
