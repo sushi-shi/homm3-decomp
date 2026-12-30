@@ -881,7 +881,7 @@ int heroMeet(hero& self, Call& c)
 {
     if (!findObject(c.args[0]))
         return fault(c, "expected an object");
-    if (!gpAdvManager || self.playerOwner != giCurPlayer || !self.is_on_map())
+    if (!gpAdvManager || self.playerOwner != giCurPlayer || !present(self))
         return refuse(c, "it is not the turn of this hero");
     gpAdvManager->meet(self, squarePoint(c.args[0]));
     return Done;
