@@ -247,7 +247,7 @@ local function describe(o: Records.Officer, side: C.Side): string
     local heading = if o.master then words.masterReport else words.classReport
     local text = heading({path = Roles.names[o.path], credits = o.kills, maximum = o.maximum})
         .. "\n" .. Roles.abilities[o.path]
-    if o.inherited > 0 and o.inherited < role.ancient then text ..= "\n" .. Roles.abilities[o.inherited] end
+    if Roles.inherits(o) then text ..= "\n" .. Roles.abilities[o.inherited] end
     for i = 0, 8 do
         if Roles.passive(o, i) then text ..= "\n" .. Roles.passives[i] end
     end

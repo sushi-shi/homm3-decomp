@@ -37,7 +37,7 @@ local function chance(hero: W.Hero, place: W.Object): C.Flag
     local open = false
     if table.find(schools, kind) then open = not place:visitedBy(hero)
     elseif kind == sites.dragonCity or (kind == sites.creatureBank
-        and (place.variant < C.bank.martialSpirit or place.variant > C.bank.legends)) then
+        and not Merits.emissaryCamp(place.variant)) then
         open = not place.emptied
     elseif table.find(shrines, kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
     elseif kind == sites.witchHut then open = place.lesson >= 0 and hero:skill(place.lesson) == 0

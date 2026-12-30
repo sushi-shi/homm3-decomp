@@ -5,6 +5,7 @@ local G = require("../api/game")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
+local Buildings = require("../economy/building_kinds")
 local game, ui, words = W.game, W.ui, T.espionage
 local B = C.building
 -- How far behind a dwelling of a town its upgrade comes.
@@ -125,17 +126,27 @@ local function raid(hero: W.Hero, town: W.Town, level: number): (string, {number
     return words.dwellingKilled({count = amount, level = level + 1}), {}, true
 end
 
+-- A Town Hall, a City Hall and a Capitol each bring a small building along in
+-- some towns, which nobody buys.
+local function annex(id: C.Building): boolean
+    return id >= B.extra3 and id <= B.extra5
+end
+-- The halls, the market and the hordes, whose next stage has the next number.
+local function hasNextStage(id: C.Building): boolean
+    return id == B.townHall or id == B.cityHall or id == B.marketplace or id == B.horde or id == B.horde2
+end
+
 local function vulnerable(town: W.Town, id: C.Building): boolean
     if not town:built(id) then return false end
     -- Protect forts, taverns, the village hall and Grail. Only remove the
     -- highest level of a guild, hall or upgraded dwelling.
-    if id < B.tavern then return id == B.mageGuild5 or not town:built(id + 1) end
-    if id == B.tavern or (id >= B.fort and id <= B.villageHall) or id == B.dockWithBoat
-        or (id >= B.holyGrail and id < B.dwelling0) then return false end
-    if id == B.townHall or id == B.cityHall or id == B.marketplace or id == B.horde or id == B.horde2 then
+    if Buildings.mageGuild(id) then return id == B.mageGuild5 or not town:built(id + 1) end
+    if id == B.tavern or Buildings.fortification(id) or id == B.villageHall or id == B.dockWithBoat
+        or id == B.holyGrail or annex(id) then return false end
+    if hasNextStage(id) then
         return not town:built(id + 1)
     end
-    if id >= B.dwelling0 and id < B.dwelling0Upg then return not town:built(id + upgraded) end
+    if Buildings.plainDwelling(id) then return not town:built(id + upgraded) end
     return true
 end
 
@@ -200,7 +211,7 @@ end
 local function report(town: W.Town, funds: boolean)
     if funds then treasury(town) else ui:message(words.treasuryFailed()) end
     for id = 0, B.last do
-        if town:built(id) and id ~= B.dockWithBoat and (id < B.extra3 or id > B.extra5) then
+        if town:built(id) and id ~= B.dockWithBoat and not annex(id) then
             ui:message(words.completed({town = town.name}), {C.picture.buildingTt0 + town.faction, id})
         end
     end

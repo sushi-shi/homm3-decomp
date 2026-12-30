@@ -171,7 +171,7 @@ local function invite(hero: W.Hero, c: Commanders.Commander): boolean
     local first = path == 0
     local function offered(to: Records.Role): boolean
         local unlock = Secrets.unlocks()
-        if first then return to <= role.fireMage and not locked(to, unlock) end
+        if first then return Roles.firstClass(to) and not locked(to, unlock) end
         return Roles.promotionFrom(path, to, unlock)
     end
     local places = layout(first)
@@ -203,8 +203,7 @@ local function lesson(hero: W.Hero, level: number)
     local c = Commanders.of(hero)
     if not c or level < 6 or level > 50 then return end
     local old, kills = Careers.officer:get(hero), math.max(0, Careers.credits:get(hero))
-    -- One of the nine first classes, from Fighter to Fire Mage.
-    if old >= 1 and old < 10 and level >= 20 and kills >= 30 and A.chance(50) then
+    if Roles.firstClass(old) and level >= 20 and kills >= 30 and A.chance(50) then
         local choices: {[Records.Role]: boolean} = {}
         for id = role.dragonslayer, role.ancient do choices[id] = Roles.promotionFrom(old, id, Roles.secret.ancient) end
         local path = A.weighted(choices, 30)

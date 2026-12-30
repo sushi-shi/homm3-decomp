@@ -5,6 +5,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
 local Inventory = require("./relic_inventory")
+local Buildings = require("../economy/building_kinds")
 
 local a, m, gift = C.item, C.creature, Inventory.gift
 local text = T.artifact_boost
@@ -109,8 +110,7 @@ end
 -- declines comes to the plans of the town as usual.
 local function medal(e: E.Clicked, r: E.ClickedResult)
     local town, player = e.town, e.player
-    if not town or not player or not player.present or town.owner ~= player or e.slot < C.building.villageHall
-        or e.slot > C.building.capitolHall then return end
+    if not town or not player or not player.present or town.owner ~= player or not Buildings.hall(e.slot) then return end
     local function carrier(hero: W.Hero?): W.Piece?
         if not hero or hero.owner ~= player then return nil end
         for _, piece in ipairs(hero.worn) do

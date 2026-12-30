@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Buildings = require("./building_kinds")
 
 -- Send one group to the first town that builds its kind. A full town
 -- leaves the entire group at the dwelling.
@@ -16,8 +17,8 @@ local function send(dwelling: W.Object, slot: number, towns: {W.Town}, ceiling: 
     for _, town in ipairs(towns) do
         if town.faction ~= creature.faction then continue end
         if unit ~= town:unit(plain) and unit ~= town:unit(better) then continue end
-        local place = if town:has(C.building.dwelling0Upg + plain) then better
-            elseif town:has(C.building.dwelling0 + plain) and unit == town:unit(plain) then plain
+        local place = if town:has(Buildings.dwelling(better)) then better
+            elseif town:has(Buildings.dwelling(plain)) and unit == town:unit(plain) then plain
             else nil
         if place then
             if town:setRecruits(place, town:recruits(place) + count) then dwelling:setRecruits(slot, 0) end

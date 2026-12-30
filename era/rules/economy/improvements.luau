@@ -8,6 +8,7 @@ local State = require("../api/state")
 local Dwellings = require("../adventure/dwelling_visits")
 local words = require("../api/text").mithril
 local R, O = C.resource, C.object
+local shrines = {O.shrine1, O.shrine2, O.shrine3}
 
 -- What Mithril has bought. Mills and universities stay improved, a mine
 -- for a number of days.
@@ -281,7 +282,7 @@ local function quote(site: W.Object, player: W.Player, balance: number): Offer?
         return reveal
     elseif kind == O.witchHut then
         return if site:known(player) then newLesson(site, balance) else nil
-    elseif kind >= O.shrine1 and kind <= O.shrine3 then
+    elseif table.find(shrines, kind) then
         return if site:known(player) then newSpell(site, balance) else nil
     end
     return nil

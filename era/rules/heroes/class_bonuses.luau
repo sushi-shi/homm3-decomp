@@ -20,6 +20,7 @@ local D = require("./class_adventure")
 local Facts = require("./class_facts")
 local M = require("./class_machines")
 local Layout = require("./career_layouts")
+local Roles = require("./career_officer_roles")
 local Magic = require("./class_magic")
 local Hits = require("./class_spell_hits")
 local Spells = require("./officer_spells")
@@ -75,7 +76,7 @@ end
 
 local function officerAbility(o: Records.Officer): string
     local ability = A.abilities[pathOf(o)]
-    if o.inherited > 0 and o.inherited < Records.role.ancient then ability ..= "\n" .. A.abilities[o.inherited] end
+    if Roles.inherits(o) then ability ..= "\n" .. A.abilities[o.inherited] end
     local spell = game:spell(o.spell)
     if spell then ability ..= "\n" .. spell.name end
     return ability

@@ -57,6 +57,9 @@ export type Enchantment = number
 local enchantment = table.freeze({
     none = 0, basic = 1, advanced = 2, expert = 3, army = 4, armyMayResist = 5, othersMayResist = 6,
 })
+local function reachesArmy(level: Enchantment): boolean
+    return level >= enchantment.army
+end
 
 -- Kinds that change a plain number. A creature has one line of each.
 local numbers = "ADHmMS"
@@ -266,7 +269,7 @@ local function flag(lines: Lines, rank: Training.Grade, letter: string): Grant
 end
 
 return table.freeze({
-    figure = figure, grant = grant, enchantment = enchantment,
+    figure = figure, grant = grant, enchantment = enchantment, reachesArmy = reachesArmy,
     most = most, at = at, plain = plain, of = of, has = has, present = present,
     modify = modify, truncate = truncate, rate = rate, flag = flag,
 })

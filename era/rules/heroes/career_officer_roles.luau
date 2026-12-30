@@ -190,9 +190,18 @@ local function creditCap(h: {read commander: Records.Role, read hero: C.Hero}, n
     return math.min(cap, 9999)
 end
 
+-- The nine classes that an officer can begin with, from Fighter to Fire Mage.
+local function firstClass(path: Records.Role): boolean
+    return path >= role.fighter and path <= role.fireMage
+end
+-- An Ancient keeps the ability of the class that it had before.
+local function inherits(o: Records.Officer): boolean
+    return o.inherited > role.none and o.inherited < role.ancient
+end
+
 local function promotionFrom(path: Records.Role, target: Records.Role, unlock: number): boolean
     if target == role.ancient then return bit32.btest(unlock, secret.ancient) end
-    if path < role.fighter or path > role.undead then return false end
+    if not firstClass(path) or path == role.fireMage then return false end
     return target == path + 10 or target == path + 20 or (path == role.undead and target == role.vampire)
 end
 
@@ -226,6 +235,6 @@ return table.freeze({
     secret = secret,
     names = names, abilities = abilities, details = details, passives = passives, factionSpell = factionSpell,
     schools = schools, canStudy = canStudy, traits = traits, shoots = shoots,
-    passive = passive, dodge = dodge, creditCap = creditCap, promotionFrom = promotionFrom,
+    passive = passive, dodge = dodge, firstClass = firstClass, inherits = inherits, creditCap = creditCap, promotionFrom = promotionFrom,
     numbers = numbers, protection = protection, spellEffect = spellEffect,
 })

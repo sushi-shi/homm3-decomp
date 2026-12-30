@@ -7,6 +7,7 @@ local Combat = require("../api/combat")
 local W = require("../api/world")
 local controls = require("./enhancement_controls")
 local State = require("../api/state")
+local Buildings = require("../economy/building_kinds")
 
 -- A Darkness Dragon, or what it was trained into, hides the way of its hero.
 local function darkness(e: E.TurnEnded, _: E.TurnEndedResult)
@@ -156,7 +157,7 @@ local function rebuilt(e: E.Constructed, _: E.ConstructedResult)
     local town = e.town
     local owner = town.owner
     if e.building ~= C.building.villageHall or not W.game.generated or not owner or not owner.present then return end
-    for level = 4, controls.guildLimit(town.faction) do town:permit(C.building.mageGuild1 + level - 1) end
+    for level = 4, controls.guildLimit(town.faction) do town:permit(Buildings.guildFor(level)) end
     town:drawSpells()
 end
 

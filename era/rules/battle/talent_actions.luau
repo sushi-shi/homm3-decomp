@@ -111,10 +111,10 @@ local function enchant(battle: W.Battle, stack: W.Stack, before: Training.Grade)
         local level: Lines.Enchantment = Lines.at(line, f.rank)
         if level == 0 or not isSpell(line.detail) or (before >= 0 and Lines.at(line, before) >= level) then continue end
         local rank = math.min(level, C.mastery.expert)
-        if level < Lines.enchantment.army or level == Lines.enchantment.othersMayResist then
+        if not Lines.reachesArmy(level) or level == Lines.enchantment.othersMayResist then
             stack:affect(line.detail, 999, rank)
         end
-        if level < Lines.enchantment.army then continue end
+        if not Lines.reachesArmy(level) then continue end
         for side = 0, 1 do
             for _, ally in ipairs(battle:stacks(side)) do
                 if not ally.alive or ally.control ~= stack.control then continue end

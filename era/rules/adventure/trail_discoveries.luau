@@ -16,6 +16,10 @@ local discovery = table.freeze({
     clover = 7, fieldManual = 8, shortcut = 9, lookout = 10, patrol = 11, camp = 12,
 })
 
+local function strangers(n: Discovery): boolean
+    return n == discovery.patrol or n == discovery.camp
+end
+
 -- Preserve the usual 1200, 800 and 600 sided dice. A custom rate can
 -- require a separate roll to keep all twelve finds equally likely.
 local function draw(chance: number): Discovery
@@ -80,10 +84,10 @@ local function find(e: E.Stepping, _: E.SteppingResult)
     if not owner or here.terrain == C.terrain.water or not here.open or rank <= 0 then return end
     local human = owner.human
     local n = draw(G.measure("chance", 0, {rank = math.min(rank, C.mastery.expert)}))
-    if n == 0 or n > discovery.camp or (not human and n > discovery.lookout) then return end
+    if n == 0 or n > discovery.camp or (not human and strangers(n)) then return end
 
     local scouts = 3 * C.skill.scouting + 2 + rank
-    if n == discovery.recruits or n > discovery.lookout then
+    if n == discovery.recruits or strangers(n) then
         meet(hero, human, scouts, n)
         return
     end

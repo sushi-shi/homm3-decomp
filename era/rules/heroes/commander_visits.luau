@@ -151,9 +151,8 @@ end
 -- The Power Stones among the treasure chests.
 local function stone(e: E.Visiting, r: E.VisitingResult)
     local hero, site = assert(e.hero), assert(e.object)
-    local kind: Commanders.Stone = site.subtype - C.chest.magicStone
-    if site.kind ~= C.object.treasureChest or site.subtype < C.chest.magicStone or site.subtype > C.chest.speedStone
-        or not Commanders.enabled() then return end
+    local kind = if site.kind == C.object.treasureChest then Commanders.stoneOf(site.subtype) else nil
+    if not kind or not Commanders.enabled() then return end
     r.handled = true
     local function tell(text: string)
         if e.human then ui:message(text) end

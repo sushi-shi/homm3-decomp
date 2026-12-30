@@ -62,16 +62,32 @@ local weeks = {
     [kind.strength] = {text = text.strength, icon = picture.primarySkillPower, item = 0},
 }
 
+-- The weeks that let a hero cast all spells of a school, and those in which a
+-- spell of a school can bring one more.
+local freeSchool: {[C.MagicWeek]: C.School} = table.freeze({
+    [kind.freeFire] = C.school.fire, [kind.freeAir] = C.school.air, [kind.freeEarth] = C.school.earth,
+    [kind.freeWater] = C.school.water,
+})
+local repeatedSchool: {[C.MagicWeek]: C.School} = table.freeze({
+    [kind.repeatFire] = C.school.fire, [kind.repeatWater] = C.school.water, [kind.repeatEarth] = C.school.earth,
+    [kind.repeatAir] = C.school.air,
+})
+-- The weeks of a single strong spell, from Implosion to Fireball. An ordinary
+-- week follows each.
+local function strongSpell(week: C.MagicWeek): boolean
+    return week >= kind.implosion and week <= kind.fireball and week % 2 == 1
+end
+
 local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
     local game = W.game
     if not e.first or game.day == 1 or game.weekday ~= C.weekday.monday then return end
     local week = G.roll(0, kind.last)
-    if week == kind.extraCasts or (week >= kind.implosion and week <= kind.fireball and week % 2 == 1) then
+    if week == kind.extraCasts or strongSpell(week) then
         week = G.roll(week, week + 1)
     end
     -- The published calendar excludes free schools, double summons and counterspell.
     if week == kind.summons then week = kind.startingMana end
-    if (week >= kind.freeFire and week <= kind.freeWater) or week == kind.block or week == kind.schools then
+    if freeSchool[week] or week == kind.block or week == kind.schools then
         week = kind.quiet
     end
     game.magicWeek = week
@@ -81,4 +97,4 @@ local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-return table.freeze({weeks = weeks, forecast = forecast})
+return table.freeze({weeks = weeks, freeSchool = freeSchool, repeatedSchool = repeatedSchool, forecast = forecast})

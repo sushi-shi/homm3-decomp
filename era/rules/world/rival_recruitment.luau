@@ -6,12 +6,14 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
+local Buildings = require("../economy/building_kinds")
 local Tyranny = require("../economy/tyranny")
 local Ranks = require("./rival_ranks")
+local Origins = require("../heroes/hero_origins")
 
 local game = W.game
 local heroCost, packRoom, rosterRoom = 2500, 64, 20
-local tavern, dwelling, upgradedDwelling = C.building.tavern, C.building.dwelling0, C.building.dwelling0Upg
+local tavern = C.building.tavern
 local spellBook, catapult = C.item.spellbook, C.item.catapult
 
 -- A hero with a poor specialty gives way to the best one of the faction that
@@ -23,8 +25,8 @@ local function founders(e: E.TurnStarted, _: E.TurnStartedResult)
         for _, hero in ipairs(player.heroes) do
             if Ranks.specialty(hero) >= 100 then continue end
             local choices: {W.Hero} = {}
-            local first: C.Hero = hero.profession // 2 * 16
-            for id = first, first + 15 do
+            local first, last = Origins.heroesOf(Origins.home(hero))
+            for id = first, last do
                 local other = game:hero(id)
                 if other and not other.owner and other.available and Ranks.specialty(other) > 99 then
                     table.insert(choices, other)
@@ -47,9 +49,8 @@ local function gate(player: W.Player): W.Town?
     for _, town in ipairs(player.towns) do
         if town.visitor or not town:built(tavern) then continue end
         local points = if town.threatened then 0 else 16
-        for tier = 0, 6 do
-            if town:has(dwelling + tier) then points += 1 end
-            if town:has(upgradedDwelling + tier) then points += 1 end
+        for dwelling = C.townDwelling.tier1, C.townDwelling.upgraded7 do
+            if town:has(Buildings.dwelling(dwelling)) then points += 1 end
         end
         if points > most then best, most = town, points end
     end

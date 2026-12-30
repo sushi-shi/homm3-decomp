@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Commanders = require("../heroes/commanders")
 local game = W.game
 
 local O, bank, dwelling, landmark, terrain = C.object, C.bank, C.dwelling, C.landmark, C.terrain
@@ -322,7 +323,7 @@ end
 
 local function applies(dest: Site, dense: string?, commanders: boolean): boolean
     if not G.enabled(dest.feature) or (not dense and dest.feature ~= "thin_hives") then return false end
-    local stones = dest.object == O.sanctuary or (dest.object == treasureChest and dest.subtype >= C.chest.magicStone)
+    local stones = dest.object == O.sanctuary or (dest.object == treasureChest and Commanders.stoneOf(dest.subtype) ~= nil)
     return commanders or not stones
 end
 

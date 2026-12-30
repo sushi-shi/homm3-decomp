@@ -424,10 +424,9 @@ local function report(s: Sheet, gives: boolean): Report
             -- From four on it is a spell of the whole army.
             local row = begin(phrase.enchantment)
             row.cells = cells(line, function(n: Lines.Enchantment): string
-                return say(if n > Lines.enchantment.expert then armyCells + n else phrase.enchantmentNone + n)
+                return say(if Lines.reachesArmy(n) then armyCells + n else phrase.enchantmentNone + n)
             end)
-            row.now = (if level :: Lines.Enchantment >= Lines.enchantment.army
-                    and level :: Lines.Enchantment <= Lines.enchantment.othersMayResist
+            row.now = (if Lines.reachesArmy(level) and level :: Lines.Enchantment <= Lines.enchantment.othersMayResist
                 then say(if level :: Lines.Enchantment == Lines.enchantment.army then phrase.enchantmentArmy
                     elseif level :: Lines.Enchantment == Lines.enchantment.armyMayResist
                     then phrase.enchantmentArmyMayResist else phrase.enchantmentOthersMayResist)

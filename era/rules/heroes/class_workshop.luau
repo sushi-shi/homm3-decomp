@@ -10,6 +10,7 @@ local Careers = require("./careers")
 local Facts = require("./class_facts")
 local Layout = require("./career_layouts")
 local Records = require("./class_records")
+local Buildings = require("../economy/building_kinds")
 
 -- The smith and the enchanter improve the war machines of a visiting hero.
 -- Each has twelve upgrades, three for one machine and three that need all of
@@ -296,7 +297,7 @@ end
 -- The right button on the smithy or the mage guild.
 local function workshop(e: E.Clicked, r: E.ClickedResult)
     local hero, town = customer(e), e.town
-    local guild = e.slot >= C.building.mageGuild1 and e.slot <= C.building.mageGuild5
+    local guild = Buildings.mageGuild(e.slot)
     if not hero or not town or not (guild or e.slot == C.building.blacksmith) then return end
     -- A town without a hall is a ruin.
     local ruins = G.enabled("demolition")

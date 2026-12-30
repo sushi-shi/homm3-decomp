@@ -72,7 +72,7 @@ local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
     -- A raider's troops are faster in creature banks, except in the four camps
     -- of Emissaries.
     if place and place.site == C.object.creatureBank
-        and (place.variant < C.bank.martialSpirit or place.variant > C.bank.legends) then
+        and not Merits.emissaryCamp(place.variant) then
         local haste = Merits.effect(battle:hero(C.side.attacker), "raider")
         for _, stack in ipairs(if haste > 0 then battle:stacks(C.side.attacker) else {}) do
             if stack.alive then stack.speed += haste end

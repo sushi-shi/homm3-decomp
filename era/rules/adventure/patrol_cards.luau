@@ -57,6 +57,10 @@ local accept, decline, line, question, frame, portrait, visitor =
 export type Figure = number
 local figure = table.freeze({experience = 4, spellPoints = 5, goods = 8})
 
+local function primary(kind: Motif): boolean
+    return kind >= picture.primarySkillAttack
+end
+
 local function draw(window: W.Window, number: C.Control, kind: Motif, id: Detail)
     local item = window:part(number)
     if not item then return end
@@ -64,7 +68,7 @@ local function draw(window: W.Window, number: C.Control, kind: Motif, id: Detail
     if kind == picture.monster then file, index = "twcrport.def", id + 2
     elseif kind == picture.artifact then file = "artifact.def"
     elseif kind == picture.mana then file, index = "opt795ps.def", figure.spellPoints
-    elseif kind >= picture.primarySkillAttack then file, index = "opt795ps.def", kind - picture.primarySkillAttack
+    elseif primary(kind) then file, index = "opt795ps.def", kind - picture.primarySkillAttack
     elseif kind == picture.experience then file, index = "opt795ps.def", figure.experience
     elseif kind >= 0 then file, index = "BoRes.def", if kind > C.resource.gold then figure.goods else kind end
     item.picture = file

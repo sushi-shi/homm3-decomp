@@ -157,8 +157,9 @@ local function weaken(target: W.Stack, kind: Weakness, cut: number, slow: number
     local defense = if A.oneOf(kind, {
         weakness.defenseOnly, weakness.attackAndDefense, weakness.defenseAndSpeed, weakness.all
     }) then math.clamp(target.defense - 1, 0, cut) else 0
-    local speed = if kind == weakness.speedOnly or kind >= weakness.attackAndSpeed
-        then math.clamp(target.speed - floor, 0, slow) else 0
+    local speed = if A.oneOf(kind, {
+        weakness.speedOnly, weakness.attackAndSpeed, weakness.defenseAndSpeed, weakness.all
+    }) then math.clamp(target.speed - floor, 0, slow) else 0
     if attack > 0 then target.attack -= attack end
     if defense > 0 then target.defense -= defense end
     if speed > 0 then target.speed -= speed end

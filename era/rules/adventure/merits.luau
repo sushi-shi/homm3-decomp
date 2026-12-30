@@ -18,6 +18,12 @@ local scores: {[string]: State.Saved<W.Hero>} = {}
 for _, kind in ipairs(kinds) do scores[kind] = State.hero("achievements." .. kind) end
 
 local highest = 9
+
+-- The four camps of Emissaries among the creature banks: Martial Spirit,
+-- Pacification, Magicians and Legends.
+local function emissaryCamp(bank: C.Bank): boolean
+    return bank >= C.bank.martialSpirit and bank <= C.bank.legends
+end
 local haste = C.fate.hastened
 
 type Track = {
@@ -270,4 +276,5 @@ end
 
 return table.freeze({
     credit = credit, effect = effect, rankOf = rankOf, strikes = strikes, notice = notice, board = board,
+    emissaryCamp = emissaryCamp,
 })

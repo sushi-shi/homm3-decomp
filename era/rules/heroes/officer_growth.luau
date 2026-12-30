@@ -7,6 +7,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local State = require("../api/state")
 local W = require("../api/world")
+local Roles = require("./career_officer_roles")
 local Careers = require("./careers")
 local Classes = require("./officer_classes")
 local Commanders = require("./commanders")
@@ -50,7 +51,7 @@ local function credit(battle: W.Battle, side: number, deed: Deed)
     end
     -- An invitation that the player declined comes again in the next battle.
     local ready = (before == 0 and o.path == 0 and kills > 0)
-        or (o.path >= role.fighter and o.path <= role.fireMage and kills >= 30 and (before == 0 or kills == 30)
+        or (Roles.firstClass(o.path) and kills >= 30 and (before == 0 or kills == 30)
             and (o.path ~= role.fireMage or bit32.btest(Secrets.unlocks(), Secrets.ancient)))
     if ready and owner.present and not waits:on(side) then
         if not Classes.invite(hero, c) then waits:mark(side, true) end

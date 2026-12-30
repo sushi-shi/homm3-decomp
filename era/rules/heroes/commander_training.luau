@@ -11,6 +11,7 @@ local W = require("../api/world")
 local Commanders = require("./commanders")
 local Service = require("./commander_service")
 local Sheet = require("./commander_sheet")
+local Buildings = require("../economy/building_kinds")
 local game, ui = W.game, W.ui
 
 type Commander = Commanders.Commander
@@ -219,8 +220,7 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
     local portrait = {C.picture.monster, C.creature.paladinA + c.faction}
     if not hiring then
         local guild = math.min(c.level // 10, 3)
-        local built = 0
-        while built < 5 and town:has(C.building.mageGuild1 + built) do built += 1 end
+        local built = Buildings.guildLevel(town)
         if built < guild then
             if asking then
                 ui:message(game:cell("znpc00.txt", Commanders.line.needsGuild + guild, Commanders.column.text) or "",

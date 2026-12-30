@@ -24,6 +24,9 @@ export type Drill = number
 local drill = table.freeze({
     mapDifficulty = 0, off = 1, normal = 2, double = 3, triple = 4, quadruple = 5, quintuple = 6, custom = 7,
 })
+local function isPreset(chosen: Drill): boolean
+    return chosen >= drill.off and chosen < drill.custom
+end
 local choice = State.game("army_training.preset") :: State.Global<Drill>
 local entered = State.game("army_training.entered") :: State.Global<C.Flag>
 local own = table.freeze({
@@ -38,7 +41,7 @@ end
 
 local function current(): Rates
     local chosen: Drill = if G.enabled("army_training") then choice:get() else drill.mapDifficulty
-    if chosen >= drill.off and chosen < drill.custom then return preset(chosen - drill.normal) end
+    if isPreset(chosen) then return preset(chosen - drill.normal) end
     return if chosen == drill.custom then numbers() or preset(W.game.difficulty) else preset(W.game.difficulty)
 end
 

@@ -18,6 +18,7 @@ local Book = require("./class_spell_table")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Gear = require("./career_gear")
+local Calendar = require("./class_calendar")
 local Facts = require("./class_facts")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
@@ -92,8 +93,6 @@ local intervals: {[C.Spell]: number} = {
 local function winsCasts(id: C.Spell): boolean
     return id >= spell.fireWall and id <= spell.animateDead and id ~= spell.cure
 end
--- For the weeks of repeatFire (37) to repeatAir (40).
-local extraSchools: {C.School} = {C.school.fire, C.school.water, C.school.earth, C.school.air}
 local openings: {[C.MagicWeek]: C.Spell} = {
     [weeks.blessed] = spell.bless, [weeks.bloodlust] = spell.bloodLust, [weeks.stoneSkin] = spell.toughSkin
 }
@@ -105,9 +104,8 @@ local function setup(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle, week = e.battle, game.magicWeek
     local played = Field.played(battle)
     for side = 0, 1 do
-        if played and week >= weeks.repeatFire and week <= weeks.repeatAir then
-            force.weekSchool:set(side, extraSchools[week - 36])
-        end
+        local repeated = Calendar.repeatedSchool[week]
+        if played and repeated then force.weekSchool:set(side, repeated) end
         local own = Field.team(battle, side)
         if not own then continue end
         local h = own.leader
@@ -136,15 +134,14 @@ local function setup(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 -- Some weeks lend a school or a little mana to those who go into battle.
--- For the weeks of freeFire (23) to freeWater (26).
-local freeSchools: {C.School} = {C.school.fire, C.school.air, C.school.earth, C.school.water}
 local function lend(e: E.HeroFights, _: E.HeroFightsResult)
     local week, hero = game.magicWeek, e.hero
     if not e.human then return end
     if week == weeks.startingMana then hero.mana = math.min(32767, hero.mana + 10) end
-    if week < weeks.freeFire or week > weeks.freeWater then return end
+    local free = Calendar.freeSchool[week]
+    if not free then return end
     for id = 0, spell.lastCombatSpell do
-        if id ~= spell.magicBolt and Magic.school(id) == freeSchools[week - 22] and not hero:canCast(id) then hero:lend(id) end
+        if id ~= spell.magicBolt and Magic.school(id) == free and not hero:canCast(id) then hero:lend(id) end
     end
 end
 
@@ -514,7 +511,7 @@ local function finish(e: E.Ordered, _: E.OrderedResult)
             end
         end
     end
-    if spent and repeats and game.magicWeek >= weeks.repeatFire and game.magicWeek <= weeks.repeatAir then
+    if spent and repeats and Calendar.repeatedSchool[game.magicWeek] then
         recast(words.weekCast())
     end
     if spent and force.week:on(side) and not force.grand:on(side) then

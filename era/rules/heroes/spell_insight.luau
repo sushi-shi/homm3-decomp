@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Buildings = require("../economy/building_kinds")
 local Weeks = require("../economy/week_forecasts")
 local text = T.mysticism
 
@@ -49,11 +50,10 @@ end
 -- own guild that are still to come.
 local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
     local town, player, ui = e.town, e.player, W.ui
-    if not town or town.owner ~= player or e.slot :: C.Building > C.building.mageGuild5 then return end
+    if not town or town.owner ~= player or not Buildings.mageGuild(e.slot) then return end
     local hero = town.visitor or town.garrison
     if not hero or hero.owner ~= player then return end
-    local built: C.Amount = 0
-    while built < 5 and town:has(built) do built += 1 end
+    local built = Buildings.guildLevel(town)
     local rank, limit = hero:skill(mysticism), guildLevels[town.faction + 1]
     if not limit or rank < C.mastery.advanced or built < 1 or built >= limit then return end
     -- The workshop of a class or the question to tear the guild down comes next.

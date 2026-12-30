@@ -55,6 +55,10 @@ local place = table.freeze({none = -1, first = 0, last = 5, full = 6})
 -- The Power Stones by what they strengthen.
 export type Stone = number
 local stone = table.freeze({magic = 0, attack = 1, defense = 2, speed = 3})
+-- They lie on the map as treasure chests of four kinds, in the same order.
+local function stoneOf(chest: C.Chest): Stone?
+    return if chest >= C.chest.magicStone and chest <= C.chest.speedStone then chest - C.chest.magicStone else nil
+end
 
 -- The rows of znpc00.txt. In znpc00a.txt enhanced Commanders have words of
 -- their own in the same rows. Where several rows belong together this is the
@@ -331,7 +335,7 @@ local function name(hero: W.Hero): string
 end
 
 return table.freeze({
-    record = record, class = class, stat = stat, talent = talent, promotion = promotion, place = place, stone = stone,
+    record = record, class = class, stat = stat, talent = talent, promotion = promotion, place = place, stone = stone, stoneOf = stoneOf,
     line = line, column = column, personalColumn = personalColumn,
     stats = stats, roles = roles,
     maxLevel = maxLevel, maxRank = maxRank, nextLevel = nextLevel,
