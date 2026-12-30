@@ -5117,6 +5117,17 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
     if (gbRemoteOn && IsHost() && mapChanged) {
         SendPlayerPositions(NET_BROADCAST_DPID);
     }
+    // When the list scrolls, its background covers the lowest row of the
+    // Begin button. With folders HD draws the button again.
+    if (bUpdate && HDScenarioExtensions() && gHDOptions.scenarioFolders
+            && (saveGameMode || (!m_randomMapMode && IsHost()))) {
+        widget* begin = GetWidget(BEGIN_ID);
+        if (begin) {
+            begin->Draw();
+            gpWindowManager->UpdateScreen(x + begin->x, y + begin->y,
+                                          begin->width, begin->height);
+        }
+    }
 }
 
 std::vector<GameSelectionHeadersStruct>& TSingleSelectionWindow::get_header_list()
