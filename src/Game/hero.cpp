@@ -1688,10 +1688,9 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move, bool behindScreen)
     }
     if (player->currHero == id) {
         player->currHero = eHeroNone;
-        // With HD+ the hero of the player at this screen, on turn or not.
-        if (InformedPlayer() == playerOwner)
+        if (giCurPlayer == playerOwner)
             gpAdvManager->cursorVisible = false;
-        if (oldOwner == InformedPlayer())
+        if (oldOwner == giCurPlayer)
             gpAdvManager->bCurHeroMobile = false;
     }
     // The map updates its hero list when it is shown again. With HD+ the
