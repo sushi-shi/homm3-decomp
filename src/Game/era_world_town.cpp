@@ -29,12 +29,19 @@ int townFaction(town& self, Call& c) { return number(c, self.townType); }
 int townOwner(town& self, Call& c) { return number(c, owner(self.playerOwner)); }
 
 // The hero whom the player moves is lifted off the map and so out of the gate.
+// The hero whom the player moves is lifted off the map, and the town does not
+// know of a guest until he stops.
+static bool selectedGuest(const town& site)
+{
+    const hero* moved = gpAdvManager && gpAdvManager->bCurHeroMobile ? gpGame->GetCurrHero() : NULL;
+    return moved && moved->id != site.garrisonHero && moved->get_location() == site.get_location();
+}
+
 int townVisitor(town& self, Call& c)
 {
     if (findHero(self.occupyingHero))
         return number(c, self.occupyingHero);
-    const hero* moved = gpAdvManager && gpAdvManager->bCurHeroMobile ? gpGame->GetCurrHero() : NULL;
-    return number(c, moved && moved->id != self.garrisonHero && moved->get_location() == self.get_location() ? moved->id : -1);
+    return number(c, selectedGuest(self) ? int(gpGame->GetCurrHeroId()) : -1);
 }
 
 int townGarrison(town& self, Call& c) { return number(c, findHero(self.garrisonHero) ? self.garrisonHero : -1); }
@@ -111,7 +118,17 @@ int townTransfer(town& self, Call& c)
     const int player = c.args[0] < 0 ? NO_PLAYER : c.args[0];
     if (player >= 0 && gpGame->playerDead[player])
         return refuse(c, "the player is out of the game");
-    return self.playerOwner != player && handTown(self, player) ? Done : refuse(c, "the player has no room for the town");
+    const bool lifted = selectedGuest(self);
+    if (lifted)
+        gpAdvManager->DemobilizeCurrHero(false, false);
+    const bool handed = self.playerOwner != player && handTown(self, player);
+    if (lifted) {
+        // He is gone with the town, so another one takes his place.
+        if (handed)
+            gpCurPlayer->currHero = eHeroNone;
+        gpAdvManager->MobilizeCurrHero(0, false, true);
+    }
+    return handed ? Done : refuse(c, "the player has no room for the town");
 }
 
 int townThreatened(town& self, Call& c) { return number(c, self.threatening_heroes != 0); }
