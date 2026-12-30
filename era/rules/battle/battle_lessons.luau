@@ -29,9 +29,9 @@ end
 -- A soldier who was brought back pays only once.
 local function loss(e: E.TroopsLost, _: E.TroopsLostResult)
     local victim, battle = e.stack, e.battle
-    if not measuring:on(battle) or victim.slot == C.row.none then return end
+    if not measuring:on(battle) or victim.slot == C.armyPlace.none then return end
     local source = e.source or battle.active
-    if not source or source.slot == C.row.none or source.side == victim.side
+    if not source or source.slot == C.armyPlace.none or source.side == victim.side
         or source.control == victim.control then return end
     local left = victim.count
     local before = if fewest:on(victim) then fewest:get(victim) - 1 else left + e.count

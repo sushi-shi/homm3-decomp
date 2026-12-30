@@ -165,7 +165,7 @@ local function helpers(e: E.BattleStarted, _r: E.BattleStartedResult)
             if gremlin.creature ~= C.creature.santaGremlin or not gremlin.alive then continue end
             for _, hex in ipairs(Hex.neighbors(gremlin.hex)) do
                 local guard = e.battle:at(hex)
-                if not guard or guard.id == gremlin.id or guard.side ~= side or guard.slot ~= 0 or guard.health >= 75 then continue end
+                if not guard or guard.id == gremlin.id or guard.side ~= side or guard.slot ~= C.armyPlace.none or guard.health >= 75 then continue end
                 guard.health = G.measure("health", guard.health, {low = 1, high = guard.health})
                 guard.shots = math.min(guard.shots, 1)
             end

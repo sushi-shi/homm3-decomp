@@ -100,7 +100,7 @@ end
 -- What a stack draws as it is formed, 0 for nothing.
 local function gifts(stack: W.Stack): number
     local battle = game.battle
-    if not battle or stack.slot == 0 or not G.enabled("guard_talents") or not guards(battle, stack) then return 0 end
+    if not battle or stack.slot == C.armyPlace.none or not G.enabled("guard_talents") or not guards(battle, stack) then return 0 end
     local field = picks[stack.slot]
     local code = field:get(battle)
     if code // span ~= stack.creature + 1 then

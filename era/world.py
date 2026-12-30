@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from domains import (
-    ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, ANSWER, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL,
+    ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, ANSWER, ARMY_PLACE, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL,
     CREATURE, DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FORT, FOR_COUNT, FRAME, GROUND, HALL, HERO, HEX, ID,
     ITEM, KEY, KEY_COLOR, LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, OWN_SPECIALTY, PATROL, PHRASE, PICTURE, PICTURES, PLACE,
     PRIMARY, PROFESSION, QUALITY, RANSOM, RECIPIENT, RESOURCE, ROW, ROW_OF_FILE, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY,
@@ -1164,7 +1164,7 @@ get("Stack", "side", SIDE, "The side it belongs to.")
 get("Stack", "control", SIDE, "The side that commands it. Hypnotize changes that.")
 get("Stack", "owner", Ref("Hero"), "The hero it belongs to.")
 get("Stack", "hero", Ref("Hero"), "The hero who commands it.")
-get("Stack", "slot", ROW, "Its place in the army, 1 to 7. 0 for machines, summons, clones and officers.")
+get("Stack", "slot", ARMY_PLACE, "Its place in the army, 1 to 7. 0 for machines, summons, clones and officers.")
 get("Stack", "troop", Ref("Troop"),
     "The place in an army that its creatures come from and go home to. Nothing for machines, summons, clones and officers, "
     "and for a band.")

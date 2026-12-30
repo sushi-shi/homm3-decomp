@@ -26,7 +26,7 @@ local brought: {[Machine]: State.Saved<number>} = {
 
 local function find(battle: W.Battle, side: C.Side, machine: Machine): W.Stack?
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.creature == M.creatures[machine] and stack.slot == C.row.none then return stack end
+        if stack.creature == M.creatures[machine] and stack.slot == C.armyPlace.none then return stack end
     end
     return nil
 end

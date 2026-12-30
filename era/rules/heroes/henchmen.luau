@@ -32,7 +32,7 @@ export type Henchman = {
 
 -- How the status is saved. `none` is a new hero, who has only zeros.
 export type Record = number
-local record = table.freeze({none = 0, declined = 1, active = 2, dead = 3})
+local record = table.freeze({new = 0, declined = 1, active = 2, dead = 3})
 local states: {Status} = {"declined", "active", "dead"}
 -- The creature is one more than its number.
 local status, unit = State.career("henchman.status") :: State.Saved<W.Hero, Record>, State.career("henchman.unit")
@@ -131,7 +131,7 @@ local function setRates(values: {[Rate]: number})
     -- Whoever has a Henchman or a banner already keeps the record.
     if not rates().free or game.day > 1 then return end
     for _, hero in ipairs(game.heroes) do
-        if status:get(hero) == record.none and banner:get(hero) == 0 then banner:set(hero, Training.order.health) end
+        if status:get(hero) == record.new and banner:get(hero) == 0 then banner:set(hero, Training.order.health) end
     end
 end
 

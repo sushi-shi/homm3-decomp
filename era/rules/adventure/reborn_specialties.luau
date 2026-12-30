@@ -10,8 +10,7 @@ local words = T.mortal_heroes
 local skill, unit, item = C.skill, C.creature, C.item
 
 -- The kinds of `Hero.specialty` that a successor can have.
-local SKILL, CREATURE, SUPPLY = C.specialty.secondarySkill, C.specialty.creature, C.specialty.resource
-local SPELL, UPGRADE = C.specialty.spell, C.specialty.creatureUpgrade
+local kinds = C.specialty
 
 -- What a new specialty is drawn from: whether the hero is between a fighter and
 -- a mage, whether it is something else than a skill, whether it is one of the
@@ -109,31 +108,31 @@ local function draft(faction: C.Faction, mage: boolean, kept: {C.Amount}?): Tale
         if id == skill.firstAid and necropolis then id = skill.necromancy end
         if id == skill.navigation and banned(id) then id = skill.logistics end
         if banned(id) then legal = false end
-        result = talent(path, SKILL, id, draws, primary)
+        result = talent(path, kinds.secondarySkill, id, draws, primary)
     elseif path < calling.between then
         local level = pick(draw.subject, 7) + 1
         if level == 8 then
-            result = talent(path, CREATURE, unit.ballista, draws, primary)
+            result = talent(path, kinds.creature, unit.ballista, draws, primary)
         else
             local recruit = W.game.rules:bred(faction, level - 1)
             if not recruit then return nil end
             local into = promotion(recruit.id)
-            result = talent(path, CREATURE, recruit.id, draws, primary)
+            result = talent(path, kinds.creature, recruit.id, draws, primary)
             if special and into and (W.game:creature(unit.dracolich) or C.creatures.original(into)) then
-                result.kind, result.other, result.into = UPGRADE, recruit.id + 1, into
+                result.kind, result.other, result.into = kinds.creatureUpgrade, recruit.id + 1, into
             end
         end
     elseif path == calling.between then
-        result = talent(path, SUPPLY, pick(draw.subject, C.resource.gold), draws, primary)
+        result = talent(path, kinds.resource, pick(draw.subject, C.resource.gold), draws, primary)
     else
         local index = pick(draw.subject, 10)
         if special and index >= 7 then
-            result = talent(path, SPELL, index - 7, draws, primary)
+            result = talent(path, kinds.spell, index - 7, draws, primary)
         else
             local id: C.Spell = if index == 10 and necropolis then C.spell.deathRipple else spells[index + 1]
             local spell = W.game:spell(id)
             if not spell or spell.banned then legal = false end
-            result = talent(path, SPELL, id, draws, primary)
+            result = talent(path, kinds.spell, id, draws, primary)
             result.spell = id
         end
     end
@@ -141,17 +140,17 @@ local function draft(faction: C.Faction, mage: boolean, kept: {C.Amount}?): Tale
 end
 
 local function same(hero: W.Hero, new: Talent): boolean
-    return hero.specialty == new.kind and hero.specialtySubject == (if new.kind == UPGRADE then new.into else new.subject)
+    return hero.specialty == new.kind and hero.specialtySubject == (if new.kind == kinds.creatureUpgrade then new.into else new.subject)
 end
 
 -- After too many failed attempts the hero brings gold every day.
 local function reserve(resource: C.Resource): Talent
-    return talent(calling.between, SUPPLY, resource, {2, 1, 0, resource}, {1, 1, 2, 2})
+    return talent(calling.between, kinds.resource, resource, {2, 1, 0, resource}, {1, 1, 2, 2})
 end
 
 local function machine(new: Talent): C.Item
-    if new.kind == SKILL and new.subject == skill.firstAid then return item.firstAidTent end
-    return if new.kind == CREATURE and new.subject == unit.ballista then item.ballista else item.none
+    if new.kind == kinds.secondarySkill and new.subject == skill.firstAid then return item.firstAidTent end
+    return if new.kind == kinds.creature and new.subject == unit.ballista then item.ballista else item.none
 end
 
 -- The words for the specialty ask for the draws, so they are saved first.
@@ -180,8 +179,8 @@ local extras = {
 }
 
 local function firstSkill(new: Talent): C.Skill
-    if new.kind == SUPPLY then return skill.estates end
-    if new.kind == SPELL then
+    if new.kind == kinds.resource then return skill.estates end
+    if new.kind == kinds.spell then
         local spell = W.game:spell(new.subject)
         local schools = if spell then spell.schools else 0
         if bit32.btest(schools, C.school.water) then return skill.waterMagic end
@@ -198,7 +197,7 @@ end
 
 -- The skills in the order the hero learns them, all at one rank.
 local function lessons(faction: C.Faction, new: Talent): ({C.Skill}, C.Mastery)
-    if new.kind == SKILL then return {new.subject}, C.mastery.advanced end
+    if new.kind == kinds.secondarySkill then return {new.subject}, C.mastery.advanced end
     local learned: {number}, choices: {number} = {}, {}
     local first = firstSkill(new)
     if not banned(first) then table.insert(learned, first) end
@@ -284,7 +283,7 @@ local curses = {
 
 -- The spell of a successor's specialty, -1 for any other hero.
 local function mastered(hero: W.Hero?): C.Spell
-    if not hero or hero.specialty ~= SPELL or drawn:get(hero) == 0 then return C.spell.none end
+    if not hero or hero.specialty ~= kinds.spell or drawn:get(hero) == 0 then return C.spell.none end
     return hero.specialtySubject
 end
 
@@ -293,13 +292,13 @@ local function describe(e: E.HeroText, r: E.HeroTextResult)
     if drawn:get(hero) == 0 then return end
     local kind, subject = hero.specialty, hero.specialtySubject
     local detail = ""
-    if kind == SKILL then
+    if kind == kinds.secondarySkill then
         detail = words.skill({skill = r.title})
-    elseif kind == CREATURE then
+    elseif kind == kinds.creature then
         detail = words.creature({troops = r.title})
-    elseif kind == SUPPLY then
+    elseif kind == kinds.resource then
         detail = words.income({resource = r.title, amount = if subject == C.resource.gold then 350 else 1})
-    elseif kind == UPGRADE then
+    elseif kind == kinds.creatureUpgrade then
         for _, row in ipairs(promotions) do
             local first, second = W.game:creature(row.from), W.game:creature(row.from + 1)
             if row.into == subject and first and second then

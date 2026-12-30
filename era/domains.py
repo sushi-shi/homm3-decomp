@@ -542,6 +542,8 @@ SAVED = own("Saved", "A saved number that nobody has written.", "none=0", measur
 ID = own("Id", "The number of one town, stack, object or set, which has no name.", "none=-1", measure=True)
 HEX = own("Hex", "A hex of the battlefield.", "none=-1", measure=True)
 ROW = own("Row", "A place in a list, from 1.", "none=0", measure=True)
+ARMY_PLACE = own("ArmyPlace", "The place of a stack in its army, 1 to 7. Machines, summons, clones and officers have none.", "none=0",
+                 measure=True)
 FRAME = own("Frame", "A frame of a .def file.", "none=-1", measure=True)
 DEADLINE = own("Deadline", "Days that a player can last without a town.", "usual=-1", measure=True)
 PATROL = own("Patrol", "How many squares a hero of the computer may go.", "anywhere=-1", measure=True)

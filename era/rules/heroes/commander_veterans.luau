@@ -27,7 +27,7 @@ end
 
 local function strike(e: E.TroopsLost, _: E.TroopsLostResult)
     local battle, stack, source = assert(e.battle), assert(e.stack), e.source
-    if not source or not Commanders.leads(source) or source.side == stack.side or stack.slot == 0 then return end
+    if not source or not Commanders.leads(source) or source.side == stack.side or stack.slot == C.armyPlace.none then return end
     local acting = battle.active
     if not acting or acting.id ~= source.id then return end
     local gain = math.min(e.count, most - earned:get(source.side))

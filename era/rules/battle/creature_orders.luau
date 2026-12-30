@@ -61,7 +61,7 @@ local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Com
     local trait = C.trait
     if charges(devil.creature) == 0 or devil.casts <= 0 or devil:is(trait.summoned) then return nil end
     -- Only a soldier of the same army has a life to give.
-    if donor.side ~= devil.side or donor.slot == C.row.none or donor.borrowed > 0 or donor:is(trait.sacrificed)
+    if donor.side ~= devil.side or donor.slot == C.armyPlace.none or donor.borrowed > 0 or donor:is(trait.sacrificed)
         or donor:effect(C.spell.hypnotize) > 0 or not donor:is(trait.alive) or donor:is(trait.undead) then return nil end
     local count, initial, health, life = devil.count, devil.initial, devil.health, devil.life
     if count > initial then return nil end

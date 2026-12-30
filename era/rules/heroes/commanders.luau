@@ -323,7 +323,7 @@ end
 local figure = C.creatures.commander
 
 local function leads(stack: W.Stack): boolean
-    return stack.slot == 0 and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)
+    return stack.slot == C.armyPlace.none and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)
 end
 
 local function stack(battle: W.Battle, side: C.Side): W.Stack?

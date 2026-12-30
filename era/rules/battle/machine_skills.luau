@@ -146,7 +146,7 @@ local function volley(e: E.BattleStarted, _: E.BattleStartedResult)
         local rank = equipped(e.battle:hero(side))
         if rank == 0 then continue end
         for _, gun in ipairs(e.battle:stacks(side)) do
-            if gun.creature == creature.ballista and gun.slot == C.row.none then
+            if gun.creature == creature.ballista and gun.slot == C.armyPlace.none then
                 if gun.control == side and gun.armed then open(e.battle, gun, rank) end
                 break
             end

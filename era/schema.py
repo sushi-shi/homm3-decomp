@@ -669,7 +669,7 @@ event("KeyPressed", dict(screen=screen, key=Range(0,88,KEY), shift=bool, ctrl=bo
 # A "skill" has its own number there. "background" is the empty part of the
 # hero screen.
 screenPlace = Range(-1, 186, By("item", {"skill": SKILL, "skillLabel": SKILL, "field": HEX, "primary": PRIMARY,
-                                       "backpackArrow": SCREEN_SIDE, "mana": SCREEN_SIDE}, ID))
+                                       "growth": TOWN_DWELLING, "backpackArrow": SCREEN_SIDE, "mana": SCREEN_SIDE}, ID))
 event("Clicked", dict(screen=screen, item=screenRole, slot=screenPlace, button=Text(24),
                       right=bool, shift=bool, ctrl=bool, alt=bool,
                       player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"),

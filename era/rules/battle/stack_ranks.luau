@@ -86,7 +86,7 @@ local kinds: {[string]: Lines.Figure} = {H = hp, A = attack, D = defense, m = lo
 -- part and doubles the line of the same number.
 local function bonuses(f: Fighter, stack: W.Stack, base: {number}): {number}
     local out = table.create(9, 0)
-    if stack.slot == C.row.none and (stack.creature == unit.arrowTower or officer(stack.creature)) then return out end
+    if stack.slot == C.armyPlace.none and (stack.creature == unit.arrowTower or officer(stack.creature)) then return out end
     local flat: {C.Amount} = table.create(9, 0)
     if f.order == Training.order.health then flat[hp] = 2
     elseif f.order == Training.order.attack then flat[attack] = 2

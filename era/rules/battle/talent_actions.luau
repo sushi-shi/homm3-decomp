@@ -144,7 +144,7 @@ end
 -- clone of its own kind that comes every round.
 local function reinforce(battle: W.Battle, stack: W.Stack)
     local f, round = Ranks.of(stack), battle.round
-    if stack.slot == C.row.none or not H.valid(stack.hex) then return end
+    if stack.slot == C.armyPlace.none or not H.valid(stack.hex) then return end
     for _, line in ipairs(f.lines) do
         if (line.kind ~= "u" or round ~= 1) and (line.kind ~= "U" or round % 4 ~= 1) and line.kind ~= "l" then continue end
         local count = Lines.truncate(stack.count * Lines.at(line, f.rank) / 100 + 0.5)
@@ -355,7 +355,7 @@ end
 -- Titan's Thunder also strikes after a blow of trained troops.
 local function thunder(actor: W.Stack): Lines.Line?
     local hero = actor.owner
-    if not G.enabled("advanced_classes") or not hero or actor.slot == C.row.none or not C.creatures.original(actor.creature)
+    if not G.enabled("advanced_classes") or not hero or actor.slot == C.armyPlace.none or not C.creatures.original(actor.creature)
         or not hero:wears(C.item.titansThunder) or #Ranks.of(actor).lines >= Lines.most then return nil end
     return Lines.plain("k", spell.titansLightningBolt, 25)
 end
