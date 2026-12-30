@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local W = require("../api/world")
 local Inventory = require("./relic_inventory")
 
 local a, m, spell = C.item, C.creature, Inventory.spell
@@ -166,17 +167,18 @@ local function skeletons(e: E.HeroCommand, r: E.HeroCommandResult)
     end
 end
 
-local function promote(e: E.Turn, r: E.TurnResult)
-    if not Inventory.weekly(e, r) then return end
-    local bag = e.hero.inventory
-    local cloak = Inventory.slot(bag.body, a.cloakOfTheUndeadKing) >= 0
-    for _, p in ipairs(promotions) do
-        if not (cloak and p.undead) and Inventory.slot(bag.body, p.relic) < 0 then continue end
-        if p.unit == m.skeleton and bit32.btest(bag.switches, keepSkeletons) then continue end
-        for i = 0, #e.army - 1 do
-            if e.army[i].unit == p.unit and e.army[i].count > 0 then Inventory.upgrade(r.army[i], p.upgrade) end
+local function promote(e: E.TurnStarted, _: E.TurnStartedResult)
+    for _, hero in ipairs(Inventory.monday(e)) do
+        local cloak = hero:equipped(a.cloakOfTheUndeadKing) > 0
+        for _, p in ipairs(promotions) do
+            if not (cloak and p.undead) and hero:equipped(p.relic) == 0 then continue end
+            if p.unit == m.skeleton and Inventory.paused(hero, keepSkeletons) then continue end
+            for _, troop in ipairs(hero.army.troops) do
+                if troop.creature == p.unit then troop:become(p.upgrade) end
+            end
         end
     end
+    W.ui:refresh()
 end
 
 return table.freeze({

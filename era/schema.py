@@ -255,73 +255,17 @@ inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-
 
 ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
 challenge = record("Challenge", day=stock)
-turnPhase = Choice("day begin ready end")
-turnSubject = Choice("summary hero afterHeroes")
-turnWalk = Choice("none heroes roster heroesThenSummary inventories actors")
 # Owners and stock belong to the same entrance. A cached award replaces
 # the visible resource, so a hero can never receive both of them.
 harvestView = record("HarvestView", active=bool, owner=Range(-1,7), defeated=bool, allied=bool,
                      resource=Range(-1,7), amount=stock, cached=bool)
 harvestClaim = Choice("keep claim release")
 harvestChange = record("HarvestChange", owner=harvestClaim, collect=bool)
-# The inventory walk reads the current artifact and spell tables for
-# each occupied slot. Other walks need only the IDs in Inventory.
-packDetails = record("PackDetails", quality=Array(integer,64), component=Array(bool,64),
-                     level=Array(integer,64))
 itemGain = Choice("none mana experience movement exchange discard")
 itemUse = record("ItemUse", gain=itemGain,
                  slot=Range(0,63), packed=bool, amount=amount, days=Range(0,50))
-turnHero = record("TurnHero", id=integer, faction=integer, level=integer, skills=Array(integer, 28),
-                  experience=wrapping, mana=integer, maxMana=Range(0, 32767), movement=wrapping,
-                  name=Text(32), female=bool, inventory=inventory, basic=creatureId, upgraded=creatureId,
-                  luck=integer, specialty=integer, details=packDetails, haste=integer, inspected=bool,
-                  raw=Array(integer,4), room=Array(Range(0,249),4), spells=Array(bool,70),
-                  full=bool, attributes=Array(wrapping,7), placed=bool)
-# A single inspected-hero operation. Stow, spell, lesson and primary take
-# an item, spell, skill or primary id. Training and encounters name a unit.
-turnPrizeKind = Choice("none stow spell lesson primary reveal encounter twice freeAttack")
-turnPrize = record("TurnPrize", kind=turnPrizeKind, id=Range(0,196), amount=amount)
-turnHeroChange = record("TurnHeroChange", experience=stock, mana=Range(0, 65535), movement=stock,
-                        capNotice=bool, prize=turnPrize)
-# A single offer of up to seven free stacks. AI_join_decision accepts a signed short.
-turnJoin = record("TurnJoin", count=Range(0,7), units=Array(Range(0,196),7),
-                  amounts=Array(Range(0,32767),7), leaveGuards=bool, individual=bool)
 gift = record("Gift", unit=creatureId, count=stock)
-# Zero starts a subject. A positive step asks for another snapshot for
-# this listener after its prompt or its successfully committed action.
-# A notice or a successful action replies 1. Questions reply 1 or 0.
-# Amounts reply with the entered value, or -1 on cancellation or bad input.
 turnStep = Range(0, 65535)
-# A zero effect represents an ordinary week, distinct from leaving the forecast alone.
-turnForecast = record("TurnForecast", write=bool, week=Range(0,46))
-# A module can schedule up to five passes over living owners' heroes or
-# towns. Tokens belong to the requesting module, never to game storage.
-turnPass = record("TurnPass", towns=bool, token=Range(0,65535))
-turnScope = Choice("player computers all")
-turnActors = record("TurnActors", scope=turnScope, count=Range(0,5), passes=Array(turnPass,5))
-# An item of zero means leave the slot alone. A transformation uses
-# the body's absolute slot number and an ordinary replacement artifact.
-turnEquip = record("TurnEquip", slot=Range(0,18), item=Range(0,128))
-searchPath = record("TurnSearch", count=Range(0,25), dx=Array(Range(-2,2),25), dy=Array(Range(-2,2),25))
-# The saved contract follows its victim. A buyer and a mine use id+1
-# so that hero zero and the first mine can both be reported.
-turnContracts = record("TurnContracts", active=bool, buyer=stock, customer=Text(32), stolen=stock, mine=stock)
-contractAction = Choice("none expire ambush theft mine")
-event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=turnStep, reply=integer,
-                   day=integer, weekday=integer, week=integer, month=integer,
-                   first=bool, firstHuman=bool, player=Range(-1, 7), players=Array(ally, 8),
-                   wallet=wallet, hero=turnHero, army=Array(troopSlot, 7), memory=memoryCells,
-                   generated=bool, options=challenge,
-                   magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
-                   solo=bool, afterActors=bool, mapOpen=bool,
-                   contracts=turnContracts),
-      dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
-           memory=memoryEdits, hero=turnHeroChange,
-           join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast,
-           refresh=bool,
-           compare=Range(0,196),
-           actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
-
 advanced = Range(0,5)
 # A provider assigns its own path IDs. Zero means no path or a suspended one.
 careerPath = Range(0,255)
@@ -331,21 +275,6 @@ adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), lev
         discoveries=Array(stat,6),
         primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
         victories=Array(stat,3))
-
-# Only the module which requested this walk receives its actor callbacks.
-# Town stocks point to the upgraded dwelling when it has been built.
-turnTown = record("TurnTown", id=integer, faction=integer, dwelling=Array(bool,7), population=Array(integer,7))
-actorSubject = Choice("hero town")
-actorAction = Choice("pass supply magic grow exchange reduce prefer stow bless")
-event("TurnActor",dict(subject=actorSubject, player=Range(0,7), token=Range(0,65535),
-                       options=challenge, levelLimit=integer, hero=turnHero, army=Array(troopSlot,7),
-                       town=turnTown, cursor=Range(0,128), leader=adventurer,
-                       day=stock, weekday=Range(1,7), memory=memoryCells),
-      dict(action=actorAction, troops=Array(stock,7), experience=stock, mana=Range(-32768,32767),
-           join=gift, goods=Array(amount,7), trackGrowth=bool, prompt=prompt, memory=memoryEdits,
-           book=bool, count=Range(0,4), spells=Array(Range(0,69),4), forget=Range(0,69),
-           primary=Array(Range(0,255),4), item=Range(0,170), previous=Range(-1,170),
-           keep=Range(0,1), cursor=Range(0,128), slot=Range(0,6)), actions=True)
 
 # A product already named in the visible description needs no second heading.
 artifactRecipe = record("ArtifactRecipe", item=Range(0,170), product=Range(-1,170), named=bool,
@@ -359,7 +288,7 @@ heroDetail = record("HeroDetail", topic=Choice("specialty luck mana diplomacy ga
                     name=Text(64), female=bool, ability=integer, subject=integer,
                     tier=integer, upgrade=creatureId, attack=integer, defense=integer,
                     base=Text(700),
-                    amount=integer, grail=bool, counts=Array(integer,7), recipe=artifactRecipe,
+                    amount=integer, grail=bool, recipe=artifactRecipe,
                     days=integer, permanent=bool)
 detailNote = record("DetailNote", text=Text(1400), picture=Range(-1,36), item=Range(0,200),
                     cup=Range(0,6), showFates=bool)
@@ -2008,12 +1937,10 @@ def choice_prefixes():
                            
                            ("Subject", lessonKind),
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
-                           ("ItemGain", itemGain), ("Prize", turnPrizeKind),
+                           ("ItemGain", itemGain),
                            ("SkillContext", skillContext),
-                           ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
-                           ("HarvestOwner", harvestClaim), ("Contract", contractAction),
-                           ("TurnScope", turnScope),
-                           ("ActorSubject", actorSubject), ("ActorAction", actorAction),
+                           ("TownNumber", townNumber),
+                           ("HarvestOwner", harvestClaim),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine),
                            ("ArmyRole", armyRole),

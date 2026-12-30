@@ -10,12 +10,13 @@ struct type_point;
 namespace Era {
 struct Listener;
 struct NightSite;
-struct TurnSearch;
 struct Company;
 void readCompany(Company& row, hero* owner, int slot);
 bool freeLand(const type_point& point);
 bool plantNight(const type_point& point, const NightSite& site);
-bool searchEncounters(const Listener& owner, hero& who, const TurnSearch& path, bool interactive);
+// Offers a hero what hides on a square. True if there was something, also if
+// the hero declined it.
+bool meetHidden(hero& who, const type_point& point);
 void joinConflict(armyGroup& enemy);
 bool openField();
 void joinBattle(combatManager& battle);

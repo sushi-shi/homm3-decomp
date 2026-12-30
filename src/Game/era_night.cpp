@@ -22,6 +22,7 @@
 #include "module_memory.h"
 #include "era_creatures.h"
 #include "era_ranks.h"
+#include "era_rule_orders.h"
 #include "era_night.h"
 #include "era_deploy.h"
 #include "era_site_battle.h"
@@ -692,22 +693,14 @@ static bool discover(const Listener& listener, hero& who, const type_point& poin
     return resolveCards(NightHero(who),listener,point,request,interactive);
 }
 
-// The visit ends after the first eligible offer, including an explicit
-// refusal. The next hero in the roster gets a fresh view of the map.
-bool searchEncounters(const Listener& owner, hero& who, const TurnSearch& path, bool interactive)
+// The hero's own square counts wherever it is.
+bool meetHidden(hero& who, const type_point& point)
 {
-    if (unsigned(who.playerOwner) >= kNumPlayers || !inside(type_point(who.mapX,who.mapY,who.mapZ)))
-        return false;
     Listener listener;
-    if (!provides(owner,"followers") || !provider(onAdventureUse,"followers",listener) ||
-        owner.generation != listener.generation)
+    if (unsigned(who.playerOwner) >= kNumPlayers || !provider(onAdventureUse, "followers", listener))
         return false;
-    for (int i = 0; i < path.count; ++i) {
-        const type_point p(who.mapX+path.dx[i], who.mapY+path.dy[i], who.mapZ);
-        if (((p.x==who.mapX && p.y==who.mapY) || freeLand(p)) && discover(listener,who,p,interactive))
-            return true;
-    }
-    return false;
+    return (point == who.get_location() || freeLand(point)) &&
+           discover(listener, who, point, !gbGoSolo && Rules::localTurn(who.playerOwner));
 }
 
 // ES_GetAvailAdjacentHexesOfStack: the open hexes around a troop, around both

@@ -68,8 +68,6 @@ set(era_sources
   era_adventure.cpp
   era_career.cpp
   era_changes.cpp
-  era_turn_order.cpp
-  era_turn_actor.cpp
   era_choice.cpp
   era_commander_window.cpp
   era_help.cpp
@@ -136,7 +134,6 @@ set(era_sources
   era_forest.cpp
   era_town_marks.cpp
   era_bonus_table.cpp
-  era_cave.cpp
   era_site_battle.cpp
   era_henchmen.cpp
   era_beasts.cpp

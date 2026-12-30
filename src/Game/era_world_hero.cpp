@@ -28,6 +28,7 @@
 #include "era_repairs.h"
 #include "era_skills.h"
 #include "era_dialog.h"
+#include "era_night.h"
 #include "era_options.h"
 #include "era_rule_events.h"
 #include "era_input.h"
@@ -177,6 +178,8 @@ int heroHasten(hero& self, Call& c)
         return fault(c, "1 to 10000 points for a number of days");
     return startBanner(&self, c.args[0], c.args[1]) ? Done : refuse(c, "too many effects are at work");
 }
+
+int heroHaste(hero& self, Call& c) { return number(c, fateValue(&self, Hastened)); }
 
 int heroBook(hero& self, Call& c) { return number(c, self.IsWieldingArtifact(eArtifactSpellbook)); }
 
@@ -752,6 +755,13 @@ int heroTeleport(hero& self, Call& c)
     settle();
     gpAdvManager->TeleportTo(&self, squarePoint(c.args[0]), NULL, false, true, false);
     return Done;
+}
+
+int heroEncounter(hero& self, Call& c)
+{
+    if (!findSquare(c.args[0]))
+        return fault(c, "expected a square of the map");
+    return meetHidden(self, squarePoint(c.args[0])) ? Done : refuse(c, "nothing hides there");
 }
 
 // The band is split like monsters that wait on the map. The engine runs the

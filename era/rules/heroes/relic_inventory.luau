@@ -1,7 +1,10 @@
 --!strict
 local E = require("../api/events")
 local State = require("../api/state")
-local lastVisit = State.record().counter()
+local W = require("../api/world")
+
+-- The weekly gifts of worn relics that a hero has stopped, one bit for each.
+local stopped = State.hero("relic_gifts.stopped")
 
 local spell = require("../api/catalog").spell
 
@@ -28,21 +31,22 @@ local function toggle(e: E.HeroCommand, r: E.HeroCommandResult, mask: number): b
     r.mask = mask
     r.disable = not bit32.btest(e.artifact.switches, mask)
     r.action = if e.phase == "start" then "confirm" else "preference"
+    local hero = W.game:hero(e.hero)
+    if e.phase == "accept" and hero then
+        local others = bit32.band(stopped:get(hero), bit32.bnot(mask))
+        stopped:set(hero, if r.disable then bit32.bor(others, mask) else others)
+    end
     return e.phase == "start"
 end
 
-local function weekly(e: E.Turn, r: E.TurnResult): boolean
-    if e.phase ~= "begin" or e.day <= 1 or e.weekday ~= 1 or e.player < 0 then return false end
-    if e.subject == "summary" and lastVisit.get(e.memory) < e.day then
-        lastVisit.set(r.memory, e.day)
-        r.walk = "inventories"
-    end
-    return e.subject == "hero" and e.hero.inspected
+local function paused(hero: W.Hero, mask: number): boolean
+    return bit32.btest(stopped:get(hero), mask)
 end
 
-local function upgrade(change: E.TroopChange, unit: number)
-    change.replace = true
-    change.unit = unit
+-- The heroes whose relics work on this first morning of a week.
+local function monday(e: E.TurnStarted): {W.Hero}
+    local player = e.player
+    return if player and W.game.day > 1 and W.game.weekday == 1 then player.allHeroes else {}
 end
 
-return table.freeze({ spell = spell, append = append, slot = slot, toggle = toggle, weekly = weekly, upgrade = upgrade })
+return table.freeze({ spell = spell, append = append, slot = slot, toggle = toggle, paused = paused, monday = monday })

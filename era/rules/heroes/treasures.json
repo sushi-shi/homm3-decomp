@@ -63,7 +63,7 @@
       "BattleSetup": "relic_enchantments.aura",
       "SpellNumber": {"rule": "relic_enchantments.magic", "when": {"what": "damage"}},
       "Description": "relic_enchantments.describe",
-      "Turn": {"rule": "relic_enchantments.promote", "priority": 4100},
+      "TurnStarted": {"rule": "relic_enchantments.promote", "priority": 14100},
       "HeroCommand": {"rule": "relic_enchantments.skeletons", "priority": 490}
     },
     "attributes": ["health", "power", "duration"],
@@ -113,9 +113,8 @@
       "tradeGarrisonMedal": "Trade the garrison's Statesman's Medal to construct {count:int} available building(s)?",
       "tradeVisitorMedal": "Trade the visitor's Statesman's Medal to construct {count:int} available building(s)?"
     },
-    "definitions": {"rules": {"speciesTraining": true}},
     "events": {
-      "Turn": {"rule": "relic_week.powers", "priority": 3100},
+      "TurnStarted": {"rule": "relic_week.powers", "priority": 13100},
       "HeroCommand": {"rule": "relic_gifts.recruitment", "priority": 480},
       "TownCommand": {"rule": "relic_gifts.medal", "priority": 310},
       "Description": "relic_gifts.describe"

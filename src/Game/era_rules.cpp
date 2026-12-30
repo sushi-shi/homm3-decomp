@@ -42,7 +42,7 @@
 #include "era_rules.h"
 #include "bridge.h"
 #include "era_rule_host.h"
-#include "era_turn_order.h"
+#include "era_occasion.h"
 #include "state.h"
 
 #include <limits.h>
@@ -333,7 +333,7 @@ void configureTraits()
     int i;
     g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
     memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
-    if (handles(onCreature) || speciesTraining()) {
+    if (handles(onCreature)) {
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureArrowTower))
                 configureCreature(i);
@@ -574,17 +574,10 @@ void endTurn()
         return;
     Rules::turn(giCurPlayer, false);
     Occasion rules(onTurnEnded, giCurPlayer);
-    TurnOrder end(TurnPhaseEnd, giCurPlayer, false, &rules);
-    if (!end.before(1500))
+    if (!rules.before(1100))
         return;
-    if (!end.before(1300))
-        return;
-    if (!end.before(1200))
-        return;
-    if (!end.before(1100))
-        return;
-    turnClock(giCurPlayer,false);
-    end.finish();
+    turnClock(giCurPlayer, false);
+    rules.finish();
 }
 
 // CalledBeforeTurnNew and CalledBeforeTurn1New of the WoG engine: the daily rules
@@ -593,64 +586,43 @@ void endTurn()
 void startTurn(int player)
 {
     const bool first = opensDay();
-    // The rules on TurnStarted with a priority above 10000 run in this
-    // phase, the others once the interest of the morning is paid.
     Occasion rules(onTurnStarted, player, first);
-    TurnOrder begin(TurnPhaseBegin, player, first, &rules, 10000);
-    const bool later = gpGame->get_current_turn() > 1;
-    if (!begin.before(4000))
+    if (!rules.before(14000))
         return;
     // The engine's own rules: DaylyCastle to DaylyAIExperience.
     // CalledBeforeTurn1New (0x7053BD) first calls DaylyAIExperience(-1).
-    if (first && !later) {
+    if (first && gpGame->get_current_turn() <= 1) {
         repairHeroLists();
-        rules.before(13990);
-    }
-    Rules::turn(player, true);
-    if (!begin.before(3900))
-        return;
-    ruinMorning(player);
-    if (!begin.before(3800))
-        return;
-    beastMorning(player);
-    if (!begin.before(3700))
-        return;
-    emissaryMorning(player);
-    if (!begin.before(3500))
-        return;
-    fatesMorning(player);
-    if (!begin.before(3400))
-        return;
-    pursueBands(player);
-    if (!begin.before(3300))
-        return;
-    repairHeroLists();
-    if (!begin.before(3200))
-        return;
-    if (!begin.before(2600))
-        return;
-    if (!begin.before(2100))
-        return;
-    if (!begin.before(1800))
-        return;
-    // The scripts without a number follow by name.
-    turnClock(player,true);
-    if (!begin.before(1500))
-        return;
-    if (first && later) {
-        if (!begin.before(1400))
+        if (!rules.before(13990))
             return;
     }
-    if (!begin.before(1000))
+    Rules::turn(player, true);
+    if (!rules.before(13900))
         return;
-    if (!begin.finish())
+    ruinMorning(player);
+    if (!rules.before(13800))
+        return;
+    beastMorning(player);
+    if (!rules.before(13700))
+        return;
+    emissaryMorning(player);
+    if (!rules.before(13500))
+        return;
+    fatesMorning(player);
+    if (!rules.before(13400))
+        return;
+    pursueBands(player);
+    if (!rules.before(13300))
+        return;
+    repairHeroLists();
+    if (!rules.before(11800))
+        return;
+    // The scripts without a number follow by name.
+    turnClock(player, true);
+    if (!rules.before(10000))
         return;
     doorsFor(player);
-    TurnOrder ready(TurnPhaseReady, player, first, &rules);
-    if (!ready.before(2900))
-        return;
-    // Option 745 promotes monsters between the mill draws and this point.
-    ready.finish();
+    rules.finish();
 }
 
 } // namespace Era

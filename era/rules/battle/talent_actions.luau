@@ -6,6 +6,7 @@ local H = require("../api/hex")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
+local Rituals = require("../scenario/relic_rituals")
 local Lines = require("./rank_lines")
 local Ranks = require("./stack_ranks")
 local Numbers = require("./talent_numbers")
@@ -87,8 +88,7 @@ local function ward(stack: W.Stack)
         stack:affect(spell.fireShield, 1000, 1)
         if id == unit.sacredPhoenix then stack:affect(spell.slayer, 1000, 3) end
     end
-    local creature = game:creature(id)
-    if creature and creature.blessed then stack:affect(spell.prayer, 1000, 3) end
+    if Rituals.blessed(id) then stack:affect(spell.prayer, 1000, 3) end
 end
 
 -- An enchantment of a rank stays for the battle. From the fourth level on it

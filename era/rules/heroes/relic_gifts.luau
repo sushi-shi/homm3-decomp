@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local W = require("../api/world")
 local Inventory = require("./relic_inventory")
 
 local a, m = C.item, C.creature
@@ -36,51 +37,33 @@ local function companySize(company: Company, wisdom: number, defense: number): n
     })
 end
 
-local function copies(items: {number}, relic: number): number
-    local count = 0
-    for i = 0, #items - 1 do
-        if items[i] == relic then count += 1 end
-    end
-    return count
-end
-
-local function recruit(e: E.Turn, join: E.TurnJoin, factor: number)
-    local h = e.hero
+-- The companies that answer the hero's relics this week.
+local function recruit(hero: W.Hero, factor: number)
+    local army = hero.army
     for _, company in ipairs(companies) do
-        if bit32.btest(h.inventory.switches, company.mask) then continue end
-        local pieces = copies(h.inventory.body, company.relic)
-        if pieces == 0 then continue end
-        local base = companySize(company, h.skills[C.skill.wisdom], h.raw[1])
-        if base == 0 then continue end
-        local amount = math.min(maxRecruits, base * pieces * factor)
-        local total = amount
-        for i = 0, #e.army - 1 do
-            if e.army[i].unit == company.unit then total += e.army[i].count end
-        end
-        if total > maxStack then continue end
-        join.units[join.count] = company.unit
-        join.amounts[join.count] = amount
-        join.count += 1
+        if Inventory.paused(hero, company.mask) then continue end
+        local base = companySize(company, hero:skill(C.skill.wisdom), hero:rawPrimary(1))
+        local amount = math.min(maxRecruits, base * hero:equipped(company.relic) * factor)
+        if amount == 0 or army:count(company.unit) + amount > maxStack then continue end
+        if not army:add(company.unit, amount) then hero:offerTroops(company.unit, amount) end
     end
-    if join.count > 0 then join.individual = true end
 end
 
-local function allowance(difficulty: number): number
-    return G.measure("limit", maxStack, { level = math.clamp(difficulty, 0, 4), low = 1 })
+local function allowance(): number
+    return G.measure("limit", maxStack, { level = W.game.difficulty, low = 1 })
 end
 
-local function earnings(e: E.Turn, factor: number): number
-    local bag = e.hero.inventory
+local function earnings(hero: W.Hero, player: W.Player, factor: number): number
     -- The standalone dividend supplies the equipped Emblem's payment.
-    local pieces = if G.enabled("weekly_dividend") then 0 else copies(bag.body, a.emblemOfCognizance)
-    if G.enabled("backpack") then pieces += copies(bag.pack, a.emblemOfCognizance) end
+    local pieces = if G.enabled("weekly_dividend") then 0 else hero:equipped(a.emblemOfCognizance)
+    if G.enabled("backpack") then pieces += hero:packed(a.emblemOfCognizance) end
     if pieces == 0 then return 0 end
     local soldiers = 0
-    for i = 0, #e.army - 1 do soldiers += e.army[i].count end
+    for _, troop in ipairs(hero.army.troops) do soldiers += troop.count end
     if soldiers == 0 then return 0 end
     local each = G.measure("reward", 0, { high = 1000000 })
-    local perCopy = math.min(soldiers * each * factor, allowance(e.difficulty) * 100)
-    local room = maxStack - math.max(0, e.wallet.resources[C.resource.gold])
+    local perCopy = math.min(soldiers * each * factor, allowance() * 100)
+    local room = maxStack - math.max(0, player:resource(C.resource.gold))
     return math.min(room, perCopy * pieces)
 end
 

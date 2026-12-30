@@ -85,25 +85,22 @@ local function intercept(e: E.BattleAction, r: E.BattleActionResult)
     end
 end
 
-local function trainRecruits(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "begin" or e.day <= 1 or e.player < 0 then return end
-    if e.subject == "summary" then
-        r.walk = "heroes"
-        r.refresh = e.players[e.player].localHuman
-        return
-    end
-    local hero = e.hero
-    if e.subject ~= "hero" or hero.faction < 0 or hero.faction > 8 or hero.faction == 4
-        or (hero.faction == 8 and Policy.neutralTown()) or not Combat.soldier(hero.upgraded) then return end
-    for i = 0, #e.army - 1 do
-        local stack = e.army[i]
-        if stack.count > 0 and stack.unit ~= hero.upgraded and (stack.unit == c.peasant or stack.unit == hero.basic) then
-            local change = r.army[i]
-            change.replace = true
-            change.unit = hero.upgraded
-            change.upgrade = true
+local function trainRecruits(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player, game = e.player, W.game
+    if not player or game.day == 1 then return end
+    for _, hero in ipairs(player.allHeroes) do
+        local faction = hero.profession // 2
+        local basic, veteran = game.rules:bred(faction, 0), game.rules:bred(faction, 7)
+        if faction == 4 or (faction == 8 and Policy.neutralTown()) or not veteran
+            or not Combat.soldier(veteran.id) then continue end
+        for _, troop in ipairs(hero.army.troops) do
+            local unit = troop.creature
+            if unit ~= veteran.id and (unit == c.peasant or (basic and unit == basic.id)) then
+                troop:train(veteran.id)
+            end
         end
     end
+    W.ui:refresh()
 end
 
 -- The first two species of a friendly line are pupil and graduate.

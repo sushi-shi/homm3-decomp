@@ -7,7 +7,6 @@
 #include "creaturetype.h"
 #include "seerhut.h"
 #include "era_calendar.h"
-#include "era_gear.h"
 #include "era_creatures.h"
 #include "era_hooks.h"
 #include "era_landmarks.h"
@@ -177,7 +176,6 @@ int creatureId(TCreatureTypeTraits&, Call& c) { return number(c, c.id); }
 int creatureName(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_name); }
 int creaturePlural(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_plural_name); }
 int creatureFaction(TCreatureTypeTraits& self, Call& c) { return number(c, self.townType); }
-int creatureBlessed(TCreatureTypeTraits&, Call& c) { return number(c, prayedFor(c.id)); }
 int creatureTier(TCreatureTypeTraits& self, Call& c) { return number(c, self.level + 1); }
 int creatureUpgrade(TCreatureTypeTraits&, Call& c)
 {

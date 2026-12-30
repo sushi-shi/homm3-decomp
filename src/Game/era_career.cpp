@@ -180,9 +180,7 @@ bool showHeroNote(const hero* who, int topic, bool popup)
                 break;
             }
         }
-    } else if (topic==TopicGathered)
-        for (int i=0; i<7; ++i)
-            e.counts[i]=read(GatheredTroops,who->id*7+i);
+    }
     if (!heroDetail(*who,e,r))
         return false;
     NormalDialog(r.text,popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,-1,-1,r.picture,r.item,-1,0,-1,0,-1,0);

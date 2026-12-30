@@ -1,8 +1,8 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
-local State = require("../api/state")
 local T = require("../api/text")
+local W = require("../api/world")
 local text = T.advanced_classes.calendar
 
 -- The same forecast serves the Monday announcement and the end-turn shortcut.
@@ -56,33 +56,21 @@ local weeks = {
     [46] = {text = text.strength, icon = 33, item = 0},
 }
 
--- The week that runs, 0 for an ordinary one.
-local current = State.game("advanced_classes.week")
-
-local function forecast(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "begin" or e.subject ~= "summary" or not e.first or e.day <= 1 or e.weekday ~= 1 then
-        return
+local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
+    local game = W.game
+    if not e.first or game.day == 1 or game.weekday ~= 1 then return end
+    local week = G.roll(0, 46)
+    if week == 41 or (week >= 11 and week <= 21 and week % 2 == 1) then
+        week = G.roll(week, week + 1)
     end
-    if e.step == 0 then
-        local week = G.roll(0, 46)
-        if week == 41 or (week >= 11 and week <= 21 and week % 2 == 1) then
-            week = G.roll(week, week + 1)
-        end
-        -- The published calendar excludes free schools, double summons and counterspell.
-        if week == 27 then week = 44 end
-        if (week >= 23 and week <= 26) or week == 28 or week == 43 then week = 0 end
-        r.forecast.write = true
-        r.forecast.week = week
-        current:set(week)
-        if e.interactive then r.step = 1 end
-    elseif e.step == 1 and e.interactive and e.reply == 1 then
-        local week = weeks[e.magicWeek]
-        r.prompt.kind = "notice"
-        r.prompt.count = 1
-        r.prompt.pictures[0].kind = week.icon
-        r.prompt.pictures[0].number = week.item
-        r.prompt.text = week.text()
+    -- The published calendar excludes free schools, double summons and counterspell.
+    if week == 27 then week = 44 end
+    if (week >= 23 and week <= 26) or week == 28 or week == 43 then week = 0 end
+    game.magicWeek = week
+    local player = e.player
+    if player and player.present then
+        W.ui:message(weeks[week].text(), {weeks[week].icon, weeks[week].item})
     end
 end
 
-return table.freeze({weeks = weeks, current = current, forecast = forecast})
+return table.freeze({weeks = weeks, forecast = forecast})

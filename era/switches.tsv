@@ -1,13 +1,12 @@
 name	kind	area	status	read by	note
 townlessDays	limit	-	-	game.cpp:NextPlayer,DoNewTurn kb.cpp:check_player_loss	The countdown of the original game.
 heroes	limit	-	-	ai_player.cpp:hire_heroes era_demolition.cpp:evacuate era_factions.cpp:editOwner,handTown,invaders,spawnRogue,bountyDay era_human_ai.cpp:describeOffers era_rewards.cpp:snapshot,legal,applyReward era_trainer.cpp:changeOwner events.cpp:DoEventPrison philai.cpp:DetermineHeroToMove,ValueOfPrison townmgr.cpp:MoveHeroFromGarrison,SetRolloverText,DoTavern	
-skills	limit	-	-	era_career.cpp:careerInfo,choiceCommand,careerPromotion era_curses.cpp:newCup era_gear.cpp:validPrize era_hero_view.cpp:heroSkills,recountSkills,sendCommand,snapshotHeroSheet era_landmarks.cpp:describeLandmark,commitVisit,snapshotStep era_party.cpp:prepareLord era_progress.cpp:describeLevel,promotion era_skills.cpp:group,setSkill era_start_options.cpp:chooseFlags era_ten_skills.cpp:findSkillItem,heroScreenPicture,layOutTenSkills,showMoraleAndLuck era_turn_order.cpp:snapshotHero era_visits.cpp:describeLesson,describeHut,commit era_world_hero.cpp:heroSetSkill events.cpp:GiveBlackBoxReward,do_event_witch_hut hero.cpp:SetupHeroView,get_skill_award,GiveSS seerhut.cpp:GiveReward university_window.cpp:atSkillLimit	
+skills	limit	-	-	era_career.cpp:careerInfo,choiceCommand,careerPromotion era_curses.cpp:newCup era_hero_view.cpp:heroSkills,recountSkills,sendCommand,snapshotHeroSheet era_landmarks.cpp:describeLandmark,commitVisit,snapshotStep era_party.cpp:prepareLord era_progress.cpp:describeLevel,promotion era_skills.cpp:group,setSkill era_start_options.cpp:chooseFlags era_ten_skills.cpp:findSkillItem,heroScreenPicture,layOutTenSkills,showMoraleAndLuck era_visits.cpp:describeLesson,describeHut,commit era_world_hero.cpp:heroSetSkill events.cpp:GiveBlackBoxReward,do_event_witch_hut hero.cpp:SetupHeroView,get_skill_award,GiveSS seerhut.cpp:GiveReward university_window.cpp:atSkillLimit	
 skillPages	interface	-	-	era_hero_view.cpp:snapshotHeroSheet,recountSkills,countSkills,changeSkillPage era_skills.cpp:group,setSkill hero.cpp:SetupHeroView,TakeSS	
 skillRanks	limit	-	-	era_career.cpp:skillValue,skillPercent,changeSkillLevel,skillRank,setRank,prepareLevel,careerPromotion era_trainer.cpp:skills,describe era_trainer_window.cpp:creatureAt era_world_hero.cpp:heroSetSkill	
 levelCap	limit	-	-	era_repairs.cpp:levelCap	
 levelCapNotice	interface	-	-	era_repairs.cpp:levelCap,limitExperience,levelNotice	unbuilt, unseen in play
 eagleEye	limit	-	-	spells.cpp:CastSpell	The original game's own skill. The switch only turns it off.
-speciesTraining	mechanic	heroes	open	era_gear.cpp:configureGear,validPrize era_rules.cpp:configureTraits	
 expertResistance	limit	-	-	hero.cpp:GetMagicResistanceFactor	
 goodMorale	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale era.cpp:goodMorale	
 badMorale	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale era.cpp:goodMorale	
@@ -43,7 +42,7 @@ levelCtrl	interface	-	-	era_levels.cpp:levelAutoConfirm
 levelFirst	interface	-	-	era_levels.cpp:skip	
 manyCapitols	limit	-	-	game.cpp:HasCapitol town.cpp:destroy_extra_capitol	One capitol for each player is the game's own limit. The switch only lifts it.
 extensionHeroes	limit	-	-	era_options.cpp:extensionHeroes	Who may be hired on a standalone map is a table of the game.
-mithril	mechanic	economy	open	era_abyss.cpp:describePlace era_bank_rewards.cpp:updateBankPicture era_field.cpp:scoutAhead era_landmarks.cpp:configureServices,configureLandmarks,prepareResourcePile,mithrilWorth,conductVisit era_night.cpp:discover era_rewards.cpp:describe era_rule_orders.cpp:snapshotDay era_trainer.cpp:supplies,describe,describeEditor era_trainer_window.cpp:creatureAt era_turn_order.cpp:calendar	
+mithril	mechanic	economy	open	era_abyss.cpp:describePlace era_bank_rewards.cpp:updateBankPicture era_field.cpp:scoutAhead era_landmarks.cpp:configureServices,configureLandmarks,prepareResourcePile,mithrilWorth,conductVisit era_night.cpp:discover era_rewards.cpp:describe era_rule_orders.cpp:snapshotDay era_trainer.cpp:supplies,describe,describeEditor era_trainer_window.cpp:creatureAt	
 mithrilValue	mechanic	economy	open	era_landmarks.cpp:mithrilWorth	
 captureSites	mechanic	economy	open	era_sites.cpp:harvestOwner,setHarvestOwner,snapshotHarvest,checkHarvest,revealSites,sitePictures,flaggedSite,siteCovers,siteHint era_trainer.cpp:canEditTile,describe	
 siteVision	mechanic	economy	open	era_sites.cpp:revealSites	

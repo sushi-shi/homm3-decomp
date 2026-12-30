@@ -192,14 +192,10 @@ void SiteScan::scatter() const
         scatterSquares(m_rules[i].who,m_rules[i].request.scatter);
 }
 
-bool scatterSite(const Listener& owner)
+bool scatterSite()
 {
     Listener rule;
-    if (provides(owner,"followers") && provider(onMapSite,"followers",rule) &&
-        owner.generation == rule.generation)
-        return scatterSquares(rule,1);
-    rejectRequest(owner,"missing matching onMapSite listener");
-    return false;
+    return provider(onMapSite,"followers",rule) && scatterSquares(rule,1);
 }
 
 void SiteScan::visit(NewmapCell& cell, const type_point& point) const

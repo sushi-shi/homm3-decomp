@@ -219,9 +219,6 @@
     <ClCompile Include="era_career.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_cave.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_cells.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -649,12 +646,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_translation.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_turn_actor.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_turn_order.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_turns.cpp">
@@ -1238,9 +1229,6 @@
     <ClInclude Include="..\..\include\Game\era_career.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_cave.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_cells.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1599,9 +1587,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_translation.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_turn_order.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_turns.h">

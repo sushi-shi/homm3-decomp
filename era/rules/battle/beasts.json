@@ -159,7 +159,7 @@
     ]
   },
   "masters_of_life": {
-    "events": {"Turn": {"rule": "army_lessons.trainRecruits", "priority": 2800}},
+    "events": {"TurnStarted": {"rule": "army_lessons.trainRecruits", "priority": 12800}},
     "description": "Starting on day two, heroes train their peasants and native first-tier recruits into upgraded first-tier troops each morning. Necropolis and the neutral town are excluded."
   },
   "metamorphs": {

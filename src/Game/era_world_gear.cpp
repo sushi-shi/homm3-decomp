@@ -128,6 +128,29 @@ int pieceWear(hero& self, Call& c)
     return worn ? Done : refuse(c, "it does not fit there");
 }
 
+int pieceBecome(hero& self, Call& c)
+{
+    const int place = c.id % PiecePlaces, type = c.args[0];
+    if (unsigned(type) >= kNumArtifactTypes || type == eArtifactSpellScroll || type == eArtifactSpellbook)
+        return fault(c, "unknown artifact");
+    if (place >= Body || (place >= eArtifactSlotWarMachine1 && place <= eArtifactSlotSpellbook))
+        return refuse(c, "only what the hero wears can change");
+    const type_artifact old = itemAt(self, place);
+    if (unsigned(old.type) >= kNumArtifactTypes)
+        return refuse(c, "the place is empty");
+    if (gpGame->reservedArtifactInfo[type])
+        return refuse(c, "the only one is spoken for");
+    if (old.type == type)
+        return Done;
+    if (!akArtifactTraits[type].m_name || !self.canReplaceArtifactInSlot(type, place))
+        return refuse(c, "it does not fit there");
+    vacate(self, place);
+    if (self.equip_artifact(type_artifact(TArtifact(type)), TArtifactSlot(place)))
+        return Done;
+    self.equip_artifact(old, TArtifactSlot(place));
+    return refuse(c, "it does not fit there");
+}
+
 int piecePass(hero& self, Call& c)
 {
     hero* other = findHero(c.args[0]);

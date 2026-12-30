@@ -46,13 +46,20 @@ bool inPlay(const hero& who)
 }
 
 Occasion::Occasion(Event hook, int player, bool first)
-    : m_player(player), m_seat(giCurPlayer), m_first(first), m_pending(firstListener(hook, m_next))
+    : m_map(MemoryActor::forMap()), m_player(player), m_seat(giCurPlayer), m_first(first),
+      m_pending(firstListener(hook, m_next)), m_running(m_map.sameMap())
 {
+}
+
+bool Occasion::current() const
+{
+    return m_seat == giCurPlayer &&
+           (!m_running || (m_map.sameMap() && (m_player < 0 || !gpGame->playerDead[m_player])));
 }
 
 bool Occasion::next(int& priority) const
 {
-    if (!m_pending || m_seat != giCurPlayer || !activeListener(m_next))
+    if (!m_pending || !current() || !activeListener(m_next))
         return false;
     priority = m_next.priority;
     return true;
@@ -99,11 +106,12 @@ void Occasion::run()
     m_pending = nextListener(m_next);
 }
 
-void Occasion::before(int priority)
+bool Occasion::before(int priority)
 {
     int waiting;
     while (next(waiting) && waiting > priority)
         run();
+    return current();
 }
 
 void Occasion::finish()

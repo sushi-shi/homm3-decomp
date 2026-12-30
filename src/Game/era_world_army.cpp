@@ -269,6 +269,17 @@ int troopJoin(armyGroup& self, Call& c)
     return Done;
 }
 
+int troopTrain(armyGroup& self, Call& c)
+{
+    const int slot = c.id & 7;
+    if (!occupied(self, slot))
+        return refuse(c, "the place is empty");
+    if (!ordinaryUnit(c.args[0]) || !Troops::train(self, slot, c.args[0]))
+        return refuse(c, "this game lacks the creature, or the stack is one already");
+    self.armies[slot] = TCreatureType(c.args[0]);
+    return keep(c.id >> 3, c);
+}
+
 int troopBecome(armyGroup& self, Call& c)
 {
     const int slot = c.id & 7;

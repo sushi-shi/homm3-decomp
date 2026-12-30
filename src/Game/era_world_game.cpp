@@ -18,6 +18,7 @@
 #include "era_cells.h"
 #include "era_hooks.h"
 #include "era_sites.h"
+#include "era_setup.h"
 #include "era_skills.h"
 #include "era_changes.h"
 #include "era_factions.h"
@@ -60,6 +61,17 @@ int gameHasPicture(Call& c)
 }
 int gameSeed(Call& c) { return number(c, scriptSeed()); }
 int gameDifficulty(Call& c) { return number(c, gpGame->sSetup.difficulty); }
+int gameHideEncounter(Call& c) { return scatterSite() ? Done : refuse(c, "nobody hides anything"); }
+int gameMagicWeek(Call& c) { return number(c, read(CurrentMagicWeek, 0)); }
+
+int gameMagicWeekSet(Call& c)
+{
+    if (c.args[0] < 0 || c.args[0] > 46)
+        return fault(c, "a week of magic is 0 to 46");
+    store(CurrentMagicWeek, 0, c.args[0]);
+    return Done;
+}
+
 int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
 int gameCampaign(Call& c) { return number(c, gbInCampaign != 0); }
 int gameSize(Call& c) { return number(c, MAP_WIDTH); }

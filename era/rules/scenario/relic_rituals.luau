@@ -1,9 +1,10 @@
 --!strict
 local E = require("../api/events")
-local Turn = require("../api/turn")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local T = require("../api/text")
+local W = require("../api/world")
+local State = require("../api/state")
 
 local item = C.item
 
@@ -154,77 +155,69 @@ local wands: {Wand} = {
     }},
 }
 
-local function wand(e: E.Turn): Wand?
-    if not e.relics[0] or G.enabled("advanced_classes") then return nil end
+local function wand(hero: W.Hero): Wand?
+    if G.enabled("advanced_classes") then return nil end
     for _, pair in ipairs(wands) do
-        if e.hero.inventory.body[pair.position] == item.magicWand then return pair end
+        local piece = hero:holds(pair.position + 1)
+        if piece and piece.artifact == item.magicWand then return pair end
     end
     return nil
 end
 
-local function gifts(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "begin" or e.player < 0 then return end
-    if e.subject == "summary" then
-        r.walk = "heroes"
-        return
-    end
-    if e.subject ~= "hero" then return end
-    local pair = wand(e)
-    local gems = e.wallet.resources[C.resource.gems]
-    if (e.step == 0 or e.step == 3) and gems < 2147483647 then
-        -- One gem per hero. A negative balance can take two signed payments to clear.
-        for i = 0, #e.army - 1 do
-            if e.army[i].unit == C.creature.diamondDragon then
-                r.payment.change[C.resource.gems] = math.clamp(-gems, 1, 2147483647)
-                r.step = if gems == -2147483648 then 3 elseif pair then 1 else 0
-                return
-            end
-        end
-    end
-    if not pair then return end
-    local first = if e.step == 2 then 2 else 1
-    for i = first, 2 do
-        local target = pair.targets[i]
-        local current = e.hero.inventory.body[target.slot]
-        if current < 0 or current > item.armageddonsBlade then continue end
-        local roll = G.roll(0, 4095) % target.modulus
-        for _, choice in ipairs(target.choices) do
-            if roll >= choice.minimum then
-                r.equip.slot = target.slot
-                r.equip.item = choice.item
-                -- A reservation can stop the first exchange. Only roll again after acceptance.
-                if i == 1 then r.step = 2 end
-                return
-            end
+-- One gem a day for each hero with Diamond Dragons, or whatever clears a debt.
+local function gem(hero: W.Hero, player: W.Player)
+    for _, troop in ipairs(hero.army.troops) do
+        if troop.creature == C.creature.diamondDragon then
+            player:give(C.resource.gems, math.clamp(-player:resource(C.resource.gems), 1, 2147483647))
+            return
         end
     end
 end
 
-local function prayer(e: E.TurnActor, r: E.TurnActorResult)
-    if e.subject ~= "hero" then return end
-    local body = e.hero.inventory.body
-    for i = 0, #body - 1 do
-        if body[i] ~= item.monstersPower then continue end
+local function gifts(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = e.player
+    if not player then return end
+    for _, hero in ipairs(player.allHeroes) do
+        gem(hero, player)
+        local pair = wand(hero)
+        for _, target in ipairs(if pair then pair.targets else {}) do
+            local piece = hero:holds(target.slot + 1)
+            if not piece or piece.artifact > item.armageddonsBlade then continue end
+            local roll = G.roll(0, 4095) % target.modulus
+            local kept = false
+            for _, choice in ipairs(target.choices) do
+                if roll < choice.minimum then continue end
+                kept = not piece:become(choice.item)
+                break
+            end
+            -- Where the first one cannot change, the second is not drawn.
+            if kept then break end
+        end
+    end
+end
+
+-- The week in which a kind of creature was last blessed.
+local blessing = State.creature("relic_rituals.week")
+local function week(): number
+    return 1 + (W.game.day - 1) // 7
+end
+
+local function blessed(id: number): boolean
+    local creature = W.game:creature(id)
+    return creature ~= nil and blessing:get(creature) == week()
+end
+
+local function prayer(_: E.DayStarted, _r: E.DayStartedResult)
+    if W.game.weekday ~= 1 or G.enabled("advanced_classes") then return end
+    for _, hero in ipairs(W.game.heroes) do
+        local owner = hero.owner
+        if not owner or not owner.alive or hero:equipped(item.monstersPower) == 0 then continue end
         -- Two stacks of one creature give it two chances.
-        local tickets: {number} = {}
-        for slot = 0, #e.army - 1 do
-            if e.army[slot].unit >= 0 then table.insert(tickets, slot) end
-        end
-        if #tickets > 0 then
-            r.action = "bless"
-            r.slot = tickets[G.roll(0, #tickets - 1) + 1]
-        end
-        return
+        local troops = hero.army.troops
+        local creature = if #troops > 0 then W.game:creature(troops[G.roll(1, #troops)].creature) else nil
+        if creature then blessing:set(creature, week()) end
     end
 end
-
-local schedule = Turn.schedule()
-local calendar = schedule.plan({time = "day", passes = {{
-    run = prayer, weekday = 1,
-    when = function(e: E.Turn): boolean
-        return e.relics[2] and not G.enabled("advanced_classes")
-    end,
-}}})
 
 local function properties(e: E.Artifact, r: E.ArtifactResult)
     if e.id == item.crimsonShieldOfRetribution then
@@ -264,5 +257,5 @@ local function lockGate(e: E.TownCommand, r: E.TownCommandResult)
 end
 
 return table.freeze({
-    gifts = gifts, calendar = calendar, prayer = schedule.apply, properties = properties, recipe = recipe, lockGate = lockGate,
+    gifts = gifts, prayer = prayer, blessed = blessed, properties = properties, recipe = recipe, lockGate = lockGate,
 })

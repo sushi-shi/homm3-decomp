@@ -134,6 +134,10 @@ get("Game", "month", INT, "From 1.")
 query("Game", "hasPicture", [("name", TEXT)], BOOL, "Whether the game or a mod has a .pcx file of this name.")
 get("Game", "seed", INT, "A number drawn once for this game. It gives a rule the same choice after loading.")
 get("Game", "difficulty", INT, "0 easy to 4 impossible.")
+# This and Hero.encounter are for the night patrols alone, whose sites the
+# engine still keeps. They go when AdventureUse and MapSite do.
+command("Game", "hideEncounter", [], "Try one random square of the map. Bare land may hide an encounter there.")
+var("Game", "magicWeek", INT, "The week of magic that the advanced classes announced, 0 for an ordinary one, up to 46.")
 get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
@@ -241,7 +245,6 @@ limit("ballistaPrice", 0, 1000000, 0, "The gold for a Ballista, 0 for the game's
 limit("cartPrice", 0, 1000000, 0, "The gold for an Ammo Cart, 0 for the game's own price.")
 limit("tentPrice", 0, 1000000, 0, "The gold for a First Aid Tent, 0 for the game's own price.")
 switch("eagleEye", "Heroes learn spells with Eagle Eye during a battle.", True)
-switch("speciesTraining", "Troops of a species learn for good from the victories of their hero.")
 limit("expertResistance", 0, 100, 20, "Percentage for Expert Resistance.")
 # Morale, luck and speed
 limit("goodMorale", 0, 24, 3, "Highest morale of a stack.")
@@ -564,6 +567,7 @@ query("Hero", "equipped", [("artifact", INT)], INT,
       "How many copies of an artifact the hero wears. An assembled one hides its parts.")
 command("Hero", "hasten", [("points", INT), ("days", INT)],
         "More movement on each of the next mornings. Several gifts add up. Refused when too many effects are at work.")
+get("Hero", "haste", INT, "The movement points that the gifts of `hasten` add this morning.")
 query("Hero", "packed", [("artifact", INT)], INT, "How many copies of an artifact lie in the backpack.")
 query("Hero", "canCast", [("spell", INT)], BOOL, "Has a spell in the book or from an item.")
 query("Hero", "mastery", [("spell", INT)], INT, "How well the hero casts a spell here, 0 to 3 expert.")
@@ -624,6 +628,8 @@ command("Hero", "meet", [("object", Ref("Object"))],
 command("Hero", "fight", [("creature", INT), ("count", INT)],
         "Fight a band where the hero stands. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
+command("Hero", "encounter", [("square", Ref("Square"))],
+        "Let the hero meet what hides on a square. True if there was something, also if the hero declined it.")
 
 entity("Piece", "hero", "An artifact that a hero wears or carries. It names a place, not the artifact.")
 get("Piece", "artifact", INT, "The artifact there, -1 once the place is empty.")
@@ -637,6 +643,9 @@ command("Piece", "stow", [], "Take it off into the backpack. Refused for a full 
 command("Piece", "wear", [("place", INT)],
         "Take it out of the backpack and wear it. What lay in that place goes into the backpack. Refused if it does "
         "not fit.")
+command("Piece", "become", [("artifact", INT)],
+        "Another artifact takes its place on the body. Refused if it does not fit there, if this game has only one of "
+        "it and that is spoken for, and in the backpack.")
 command("Piece", "pass", [("hero", Ref("Hero"))],
         "Hand it to a hero of the same player or of the pool, who wears it if a place is free. Refused for a full "
         "backpack and the spell book.")
@@ -806,6 +815,9 @@ command("Troop", "moveTo", [("army", Ref("Army"))],
         "hero and for a band of the map.")
 command("Troop", "become", [("creature", INT)],
         "Turn the stack into another creature. It keeps its count and the numbers that rules keep.")
+command("Troop", "train", [("creature", INT)],
+        "Train the stack into a better creature, as in a town but without its price. The rules that keep numbers with "
+        "the troops may lower them.")
 command("Troop", "join", [("other", Ref("Troop")), ("count", INT)],
         "Send some of its creatures to a stack of another army. They become what that stack is and bring the numbers "
         "that rules keep. Refused for a band of the map.")
@@ -846,7 +858,6 @@ command("Creature", "entitle", [("title", TEXT), ("note", TEXT)],
 get("Creature", "favored", BOOL, "The running week makes it stronger.")
 get("Creature", "archery", BOOL, "Experience teaches it to shoot.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
-get("Creature", "blessed", BOOL, "Prayers of this week lie on all of its kind.")
 get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
 get("Creature", "wanders", BOOL, "The game has a picture for a band of them on the map.")
 get("Creature", "bandLow", INT, "The smallest band that wanders the map.")
@@ -1245,7 +1256,8 @@ def _target(t):
 # A guest leads one side of a battle and is not in the game's list of heroes.
 # These would look the hero up there and change somebody else.
 resident = {"hasten", "townPortal", "offerTroops", "detach", "teleport", "select", "dismiss", "patrol", "row", "portray",
-            "fight", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience"}
+            "fight", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience",
+            "encounter"}
 
 
 def _guests(m):

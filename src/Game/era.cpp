@@ -815,7 +815,6 @@ int skillPages() { return max(1, setting(World::SettingSkillPages)); }
 int shownSkills() { return setting(World::SettingSkills) >= 10 ? 10 : kNumSecSkillsPerHero; }
 bool tavernPreview() { return setting(World::SettingTavernPreview) != 0; }
 bool artifactInfo() { return setting(World::SettingArtifactInfo) != 0; }
-bool speciesTraining() { return setting(World::SettingSpeciesTraining) != 0; }
 bool hasCareers() { return hasProvider("careers"); }
 int skillRanks() { return setting(World::SettingSkillRanks); }
 bool classMedia() { return running() && setting(World::SettingClassMedia) != 0; }

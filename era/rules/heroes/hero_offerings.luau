@@ -7,9 +7,6 @@ local W = require("../api/world")
 local spell = require("./hero_spells").id
 local item = C.item
 
--- Artifact classes are flags. Only treasure through relic have an
--- experience value, even if a special item can occupy the same slot.
-local rarity: {[number]: number} = table.freeze({[2] = 1, [4] = 2, [8] = 3, [16] = 4})
 local rates = table.freeze({80, 100, 130, 160, 200})
 
 local function scrollMana(level: number, rate: number): number
@@ -17,43 +14,26 @@ local function scrollMana(level: number, rate: number): number
     return points * rate // 100
 end
 
--- The quote covers one copy. The game rechecks the item and available
--- room before consuming it and settling the reward.
-local function exchange(use: E.ItemUse, id: number, quality: number, level: number, learning: number,
-    slot: number, packed: boolean, rate: number, room: number): boolean
-    local amount = 0
-    local days = 0
-    if id == item.spellScroll and level > 0 then
-        amount = math.min(room, scrollMana(level, rate))
-        use.gain = "mana"
+-- What one copy gives.
+type Use = {read gain: "mana" | "experience" | "movement", read amount: number, read days: number}
+local function exchange(id: number, quality: number, level: number, learning: number, rate: number, room: number): Use?
+    if id == item.spellScroll then
+        local mana = if level > 0 then math.min(room, scrollMana(level, rate)) else 0
+        return if mana > 0 then {gain = "mana", amount = mana, days = 0} else nil
     elseif id == item.warlordsBanner then
-        amount = 500 * rate // 100
-        days = G.measure("duration", 0, {low = 1, high = 50})
-        use.gain = "movement"
-    elseif id > item.firstAidTent and id ~= item.artifactLock and id ~= item.highlightedSlot then
-        local rank = rarity[quality]
-        if rank then
-            local xp = G.measure("reward", 0, {rank = learning, level = rank, high = 1000000})
-            amount = math.min(room, 1000000, xp * rate // 100)
-            use.gain = "experience"
-        end
+        return {
+            gain = "movement", amount = 500 * rate // 100, days = G.measure("duration", 0, {low = 1, high = 50}),
+        }
     end
-    if amount <= 0 then
-        use.gain = "none"
-        use.amount = 0
-        use.days = 0
-        use.slot = 0
-        use.packed = false
-        return false
-    end
-    use.amount = amount
-    use.days = days
-    use.slot = slot
-    use.packed = packed
-    return true
+    -- Only treasures, minor and major artifacts and relics have a value.
+    if id <= item.firstAidTent or id == item.artifactLock or id == item.highlightedSlot
+        or quality < 1 or quality > 4 then return nil end
+    local worth = G.measure("reward", 0, {rank = learning, level = quality, high = 1000000})
+    local amount = math.min(room, 1000000, worth * rate // 100)
+    return if amount > 0 then {gain = "experience", amount = amount, days = 0} else nil
 end
 
-type Offer = {read piece: W.Piece, read use: E.ItemUse, read label: string}
+type Offer = {read piece: W.Piece, read use: Use, read label: string}
 
 local function offer(hero: W.Hero, piece: W.Piece): Offer?
     local id, place, packed = piece.artifact, piece.place, not piece.worn
@@ -62,12 +42,10 @@ local function offer(hero: W.Hero, piece: W.Piece): Offer?
     if not artifact or (not packed and place >= 14 and place <= 18) then return nil end
     local scroll = piece.spell
     if id == item.spellScroll and (scroll < 0 or scroll > spell.summonAir) then return nil end
-    local use: E.ItemUse = {gain = "none", slot = 0, packed = false, amount = 0, days = 0}
     local room = if id == item.spellScroll then 32767 - hero.mana else hero.experienceRoom
     local level = if scroll >= 0 then assert(W.game:spell(scroll)).level else 0
-    if not exchange(use, id, 2 ^ artifact.quality, level, hero:skill(C.skill.learning), place - 1, packed, 100, room) then
-        return nil
-    end
+    local use = exchange(id, artifact.quality, level, hero:skill(C.skill.learning), 100, room)
+    if not use then return nil end
     local text = T.sacrifice
     local name = if scroll >= 0 then G.name("spell", scroll) else G.name("artifact", id)
     local gift = if use.gain == "mana" then text.mana({artifact = name, mana = use.amount})
@@ -113,58 +91,65 @@ local function sacrifice(e: E.ServiceChosen, _: E.ServiceChosenResult)
     end
 end
 
--- Spend the smallest scroll that meets the need, or the largest left.
-type Slots = {read [number]: number}
-local function scrollSlot(levels: Slots, rate: number, need: number, pack: Slots): number
-    local best, value = -1, 0
-    for slot = 0, #levels - 1 do
-        if levels[slot] <= 0 or pack[slot] ~= item.spellScroll then continue end
-        local gift = scrollMana(levels[slot], rate)
+-- The smallest scroll that meets the need, or the largest left, and the mana
+-- in it.
+local function bestScroll(hero: W.Hero, rate: number, need: number): (W.Piece?, number)
+    local best: W.Piece? = nil
+    local value = 0
+    for _, piece in ipairs(hero.pack) do
+        local scroll = if piece.artifact == item.spellScroll then W.game:spell(piece.spell) else nil
+        if not scroll or scroll.level <= 0 then continue end
+        local gift = scrollMana(scroll.level, rate)
         if (value < need and gift > value) or (gift >= need and gift < value) then
-            best, value = slot, gift
+            best, value = piece, gift
         end
     end
-    return best
+    return best, value
 end
 
-local function provisions(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "ready" or e.player < 0 or e.player >= #e.players
-        or e.players[e.player].human or e.day <= 1 then return end
-    if e.subject == "summary" then
-        r.walk = "inventories"
+local function burnScroll(hero: W.Hero, rate: number, need: number): boolean
+    local scroll, mana = bestScroll(hero, rate, need)
+    if not scroll or not scroll:remove() then return false end
+    hero.mana += math.min(32767 - hero.mana, mana)
+    return true
+end
+
+local function raiseBanner(hero: W.Hero, rate: number)
+    for _, piece in ipairs(hero.pack) do
+        if piece.artifact ~= item.warlordsBanner then continue end
+        local use = exchange(piece.artifact, 0, 0, 0, rate, 0)
+        if use and hero:hasten(use.amount, use.days) then piece:remove() end
         return
     end
-    local hero = e.hero
-    if e.subject ~= "hero" or not hero.inspected then return end
-    local rate = rates[e.difficulty + 1]
-    local pack = hero.inventory.pack
-    if e.step == 0 and hero.mana * 5 < hero.maxMana then
-        local levels = hero.details.level
-        local slot = scrollSlot(levels, rate, hero.maxMana - hero.mana, pack)
-        if slot >= 0 and exchange(r.use, item.spellScroll, 0, levels[slot], 0, slot, true, rate, 32767 - hero.mana) then
-            r.step = 1
+end
+
+-- Young heroes give up spare artifacts of low rarity. They keep what they wear
+-- and the parts of sets.
+local function giveUp(hero: W.Hero, rate: number)
+    if hero.level >= 15 then return end
+    for _, piece in ipairs(hero.pack) do
+        local id = piece.artifact
+        local artifact = W.game:artifact(id)
+        if not artifact or id <= item.firstAidTent or artifact.quality > 2 or artifact.set >= 0 or artifact.part >= 0
+            or (id >= item.axeOfSmashing and id < item.crimsonShieldOfRetribution) or id > item.gateKey then
+            continue
+        end
+        local use = exchange(id, artifact.quality, 0, hero:skill(C.skill.learning), rate, 2147483647 - hero.experience)
+        if use then
+            if piece:remove() then hero:addExperience(use.amount) end
             return
         end
     end
-    if e.step <= 1 and hero.haste < 500 then
-        for slot = 0, #pack - 1 do
-            if pack[slot] == item.warlordsBanner then
-                exchange(r.use, item.warlordsBanner, 0, 0, 0, slot, true, rate, 0)
-                r.step = 2
-                return
-            end
-        end
-    end
+end
 
-    -- Young heroes can trade spare low-rarity items. Keep equipped items
-    -- and components, including the parts of a future combination.
-    if hero.level >= 15 then return end
-    local room = 2147483647 - math.max(0, hero.experience)
-    for slot = 0, #pack - 1 do
-        local id, quality = pack[slot], hero.details.quality[slot]
-        if id <= item.firstAidTent or quality > 4 or hero.details.component[slot] then continue end
-        if id >= item.axeOfSmashing and (id < item.crimsonShieldOfRetribution or id > item.gateKey) then continue end
-        if exchange(r.use, id, quality, 0, hero.skills[C.skill.learning], slot, true, rate, room) then return end
+local function provisions(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = e.player
+    if not player or player.human or W.game.day == 1 then return end
+    local rate = rates[W.game.difficulty + 1]
+    for _, hero in ipairs(player.allHeroes) do
+        if hero.mana * 5 < hero.maxMana then burnScroll(hero, rate, hero.maxMana - hero.mana) end
+        if hero.haste < 500 then raiseBanner(hero, rate) end
+        giveUp(hero, rate)
     end
 end
 
@@ -179,19 +164,7 @@ local function supplies(e: E.HeroFights, _: E.HeroFightsResult)
         if hero.level - foe.level > 10 - step * 5 or hero.mana >= 32767 then return end
         local need = math.modf(hero.maxMana * (40 + 20 * step) / 100) - hero.mana
         if need <= 0 then continue end
-        local best: W.Piece? = nil
-        local value = 0
-        for _, piece in ipairs(hero.pack) do
-            local scroll = if piece.artifact == item.spellScroll then W.game:spell(piece.spell) else nil
-            if not scroll or scroll.level <= 0 then continue end
-            local gift = scrollMana(scroll.level, rate)
-            if (value < need and gift > value) or (gift >= need and gift < value) then
-                best, value = piece, gift
-            end
-        end
-        if not best then return end
-        best:remove()
-        hero.mana += math.min(32767 - hero.mana, value)
+        if not burnScroll(hero, rate, need) then return end
     end
 end
 

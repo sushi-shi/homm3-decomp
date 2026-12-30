@@ -131,7 +131,6 @@
     <ClCompile Include="era_buttons.cpp" />
     <ClCompile Include="era_calendar.cpp" />
     <ClCompile Include="era_career.cpp" />
-    <ClCompile Include="era_cave.cpp" />
     <ClCompile Include="era_cells.cpp" />
     <ClCompile Include="era_changes.cpp" />
     <ClCompile Include="era_charm.cpp" />
@@ -275,8 +274,6 @@
     <ClCompile Include="era_trainer.cpp" />
     <ClCompile Include="era_training.cpp" />
     <ClCompile Include="era_translation.cpp" />
-    <ClCompile Include="era_turn_actor.cpp" />
-    <ClCompile Include="era_turn_order.cpp" />
     <ClCompile Include="era_turns.cpp" />
     <ClCompile Include="era_visits.cpp" />
     <ClCompile Include="era_wallpaper.cpp" />
@@ -496,7 +493,6 @@
     <ClInclude Include="..\..\include\Game\era_buttons.h" />
     <ClInclude Include="..\..\include\Game\era_calendar.h" />
     <ClInclude Include="..\..\include\Game\era_career.h" />
-    <ClInclude Include="..\..\include\Game\era_cave.h" />
     <ClInclude Include="..\..\include\Game\era_cells.h" />
     <ClInclude Include="..\..\include\Game\era_changes.h" />
     <ClInclude Include="..\..\include\Game\era_choice.h" />
@@ -617,7 +613,6 @@
     <ClInclude Include="..\..\include\Game\era_trainer.h" />
     <ClInclude Include="..\..\include\Game\era_training.h" />
     <ClInclude Include="..\..\include\Game\era_translation.h" />
-    <ClInclude Include="..\..\include\Game\era_turn_order.h" />
     <ClInclude Include="..\..\include\Game\era_turns.h" />
     <ClInclude Include="..\..\include\Game\era_undressed.h" />
     <ClInclude Include="..\..\include\Game\era_visits.h" />

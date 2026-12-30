@@ -128,7 +128,6 @@ int skillPages();
 int shownSkills();
 bool tavernPreview();
 bool artifactInfo();
-bool speciesTraining();
 bool singleSlot();
 bool pagedSkills();
 bool canLearnInBattle();

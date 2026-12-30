@@ -9,6 +9,7 @@ local M = require("./class_machines")
 local W = require("./class_workshop")
 local Magic = require("./class_magic")
 local Calendar = require("./class_calendar")
+local Mornings = require("./class_mornings")
 local Skills = require("./career_skills")
 local State = require("../api/state")
 local World = require("../api/world")
@@ -128,9 +129,9 @@ local function details(e: E.HeroSheet, r: E.DetailNote)
         r.text = if luck < 0 then training.badLuck({luck = luck, chance = odds.chance})
             else training.goodLuck({luck = luck, chance = odds.chance, damage = odds.power})
     elseif d.topic == "gathered" and h.career.path == A.Explorer and h.career.level == 5 then
-        local text = T.advanced_classes.career.weeklyGrowth()
-        for i = 0, 6 do
-            text ..= "\nTier " .. tostring(i + 1) .. "   " .. tostring(d.counts[i])
+        local text, hero = T.advanced_classes.career.weeklyGrowth(), assert(World.game:hero(h.hero))
+        for tier = 1, 7 do
+            text ..= "\nTier " .. tostring(tier) .. "   " .. tostring(Mornings.gathered(hero, tier))
         end
         r.text = text
     elseif d.topic == "diplomacy" and h.career.skills[C.skill.diplomacy] > 0 then
@@ -213,7 +214,7 @@ end
 
 -- The week comes first, then what the game says about the button.
 local function weekNote(_: E.Clicked, _r: E.ClickedResult)
-    local week = Calendar.weeks[Calendar.current:get()]
+    local week = Calendar.weeks[World.game.magicWeek]
     if week then World.ui:message(week.text(), {week.icon, week.item}) end
 end
 

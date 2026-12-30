@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local Goods = require("./mission_goods")
 
 local function scatter(e: E.MapScan, r: E.MapScanResult)
@@ -101,32 +102,20 @@ local function range(rank: number): number
     return G.measure("limit", 5, {rank = rank, low = 1, high = #path})
 end
 
-local function search(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "ready" or e.day <= 1 or e.player < 0 or not e.players[e.player].alive then return end
-    if e.subject == "summary" then
-        if e.step == 0 then
-            r.scatter = true
-            r.step = 1
-        elseif e.step == 1 and e.reply == 1 then
-            r.walk = "roster"
+local function search(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player, game = e.player, W.game
+    if not player or game.day == 1 or not game:hideEncounter() then return end
+    for _, hero in ipairs(player.heroes) do
+        -- An encounter may have cost one of the next heroes.
+        local home = if hero.owner == player then hero.square else nil
+        if not home then continue end
+        local rank = hero:skill(C.skill.scouting)
+        if hero:wears(C.item.speculum) then rank += 1 end
+        if hero:wears(C.item.spyglass) then rank += 1 end
+        for step = 1, range(rank) do
+            local square = game:square(home.x + path[step][1], home.y + path[step][2], home.z)
+            if square and hero:encounter(square) then break end
         end
-        return
-    end
-    if e.subject ~= "hero" or e.step ~= 0 then return end
-
-    local scope, glass = false, false
-    local body = e.hero.inventory.body
-    for i = 0, #body - 1 do
-        if body[i] == C.item.speculum then scope = true end
-        if body[i] == C.item.spyglass then glass = true end
-    end
-    local rank = math.clamp(e.hero.skills[C.skill.scouting], 0, 3)
-    if scope then rank += 1 end
-    if glass then rank += 1 end
-    r.search.count = range(rank)
-    for i = 0, r.search.count - 1 do
-        r.search.dx[i] = path[i + 1][1]
-        r.search.dy[i] = path[i + 1][2]
     end
 end
 

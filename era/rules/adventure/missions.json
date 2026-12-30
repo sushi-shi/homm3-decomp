@@ -205,7 +205,7 @@
     "events": {
       "MapScan": "patrol_routes.scatter",
       "MapSite": "patrol_routes.seed",
-      "Turn": "patrol_routes.search",
+      "TurnStarted": "patrol_routes.search",
       "AdventureUse": "patrol_encounters.encounter",
       "BattleDeploy": "patrol_encounters.rescue",
       "BattleAction": "assassin_company.ambush",

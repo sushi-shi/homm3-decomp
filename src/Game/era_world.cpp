@@ -67,7 +67,6 @@
 #include "bridge.h"
 #include "era_rule_host.h"
 #include "era_setup.h"
-#include "era_turn_order.h"
 #include "state.h"
 #include "module_memory.h"
 
@@ -118,10 +117,12 @@ static State s_beforeBattle;
 static ModuleSlotsByName s_beforeNames;
 static unsigned s_mapEpoch, s_epoch, s_revision;
 static bool s_memoryReady, s_haveBattle;
+static bool s_dayOpens;
 
 static void resetMemory()
 {
-    resetTurnOrder();
+    restoreDimensionDoor();
+    s_dayOpens = false;
     ++s_epoch;
     ++s_revision;
     s_memoryReady = s_haveBattle = false;
@@ -791,44 +792,28 @@ void rememberSight(int player, bool air, int level)
         store(WorldSight, 2 * player + air, 8 * gpGame->get_current_turn() + level + 1);
 }
 
+bool opensDay()
+{
+    const bool first = s_dayOpens;
+    s_dayOpens = false;
+    return first;
+}
+
 // Before the first turn of a day, when the income of the day is paid already. The
 // scripts answer from the one with the highest number down, then by name.
 void newDay()
 {
-    beginDay();
+    s_dayOpens = true;
     Occasion rules(onDayStarted);
-    TurnOrder day(TurnPhaseDay, -1, true, &rules);
-    const bool later = gpGame->get_current_turn() > 1;
-    if (!day.before(5200))
+    if (!rules.before(5200))
         return;
     burnTrees();
-    if (!day.before(5100))
+    if (!rules.before(5100))
         return;
     planBands();
-    if (!day.before(4800))
+    if (!rules.before(4800))
         return;
     gateDay();
-    if (!day.before(4600))
-        return;
-    // OnEveryDay runs in decreasing script number. On Mondays the six
-    // freelance companies are picked between the lessons of the Battle
-    // Academy, 4350, and those of the School of Wizardry, 4150.
-    if (!day.before(4300))
-        return;
-    if (!day.before(4100))
-        return;
-    if (!day.before(3600))
-        return;
-    if (!day.before(3500))
-        return;
-    if (!day.before(3400))
-        return;
-    if (!later) {
-        // On the first day the owner is already selected. On later days
-        // the replay still belongs to the previous turn until startTurn.
-        if (!day.before(3300))
-            return;
-    }
-    day.finish();
+    rules.finish();
 }
 }

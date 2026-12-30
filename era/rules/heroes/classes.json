@@ -433,13 +433,6 @@
       "OfficerSpell": "career_officers.spell",
       "BattleDamage": "career_mastery.damage",
       "BattleEffects": "class_effects.effects",
-      "Turn": [
-        {"rule": "class_mornings.morning", "priority": 1790},
-        {"rule": "class_mornings.income", "priority": 1780},
-        {"rule": "class_mornings.followers", "priority": 1770},
-        {"rule": "class_calendar.forecast", "priority": 1700}
-      ],
-      "TurnActor": "class_mornings.grant",
       "SpellDefinition": "class_spell_table.define",
       "SpellBook": "class_spell_book.open",
       "BattleCast": {"rule": "class_casting.cast", "priority": 550},
@@ -455,7 +448,13 @@
       "HeroLevel": {"rule": "class_controls.levelUp", "priority": 550},
       "HeroSheet": "class_controls.personSheet",
       "HeroCommand": "class_controls.personControl",
-      "TurnStarted": {"rule": "class_controls.introduction", "priority": 19000},
+      "TurnStarted": [
+        {"rule": "class_controls.introduction", "priority": 19000},
+        {"rule": "class_mornings.morning", "priority": 11790},
+        {"rule": "class_mornings.income", "priority": 11780},
+        {"rule": "class_mornings.followers", "priority": 11770},
+        {"rule": "class_calendar.forecast", "priority": 11700}
+      ],
       "TurnEnded": {"rule": "class_controls.evening", "priority": 1250},
       "KeyPressed": {"rule": "class_controls.heroKey", "priority": -100, "when": {"screen": "hero"}},
       "BonusTable": "class_bonuses.bonusTable",

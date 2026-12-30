@@ -33,8 +33,8 @@ public:
     void visit(NewmapCell& cell, const type_point& point) const;
 };
 
-// One additional attempt for the same module during a player turn.
-bool scatterSite(const Listener& owner);
+// One more attempt to hide an encounter of the night patrols.
+bool scatterSite();
 
 }
 #endif
