@@ -99,7 +99,7 @@ end
 local function balance(_: E.Configuring, _r: E.ConfiguringResult)
     local inferno, enhanced = not G.enabled("inferno_muster"), G.enabled("enhanced_monsters")
     if not Policy.neutralTown() then raise(unit.halfling, {defense = 2, shots = -10, speed = 1, maxDamage = -1}) end
-    raise(unit.lizardWarrior, {maxDamage = -2})
+    raise(unit.advancedLizardman, {maxDamage = -2})
     if inferno then
         raise(unit.hellHound, {growth = 1})
         raise(unit.cerberus, {growth = 1})
@@ -109,14 +109,14 @@ local function balance(_: E.Configuring, _r: E.ConfiguringResult)
     if inferno then
         raise(unit.imp, {growth = 5})
         raise(unit.familiar, {growth = 5})
-        raise(unit.pitLord, {gold = -25})
+        raise(unit.pitFoe, {gold = -25})
         raise(unit.archDevil, {gold = -600})
     end
     raise(unit.gog, {defense = 1, health = 2, gold = 10})
     raise(unit.magog, {defense = 1, health = 2, maxDamage = 1})
     local magog = game:creature(unit.magog)
     if magog then magog:grant(C.trait.twoAttacks, true) end
-    raise(unit.hornedDemon, {health = 5, maxDamage = 1, gold = 20})
+    raise(unit.dualHornedDemon, {health = 5, maxDamage = 1, gold = 20})
     raise(unit.wyvernMonarch, {attack = 2, defense = 1})
     raise(unit.chaosHydra, {attack = 2, health = 50, speed = 2, gold = 500})
     if not Policy.birds() then raise(unit.phoenix, {health = -50}) end
@@ -125,7 +125,7 @@ end
 -- After a rule that toughens all creatures by a percentage, which counts what
 -- the game gives them.
 local function lizards(_: E.Configuring, _r: E.ConfiguringResult)
-    local lizard = game:creature(unit.lizardWarrior)
+    local lizard = game:creature(unit.advancedLizardman)
     if not lizard then return end
     lizard.attack = math.max(0, lizard.attack - 1)
     lizard.defense = math.max(0, lizard.defense - 2)
@@ -133,7 +133,7 @@ local function lizards(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 local function doubleShot(_: E.Configuring, _r: E.ConfiguringResult)
-    local lizard, magog = game:creature(unit.lizardWarrior), game:creature(unit.magog)
+    local lizard, magog = game:creature(unit.advancedLizardman), game:creature(unit.magog)
     local note = " " .. T.rebalanced_factions.doubleShot()
     if lizard then lizard.ability ..= note end
     if magog and not G.enabled("enhanced_monsters") then magog.ability ..= note end
@@ -159,5 +159,5 @@ end
 return table.freeze({
     birds = birds, dragons = dragons, dragonTraits = dragonTraits, dragonExchange = dragonExchange,
     balance = balance, lizards = lizards, doubleShot = doubleShot, mature = mature, exchanges = exchanges,
-    fight = Combat.tactical({unit.lizardWarrior}),
+    fight = Combat.tactical({unit.advancedLizardman}),
 })

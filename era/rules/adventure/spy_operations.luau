@@ -9,16 +9,22 @@ local game, ui, words = W.game, W.ui, T.espionage
 
 export type Job = "report" | "resource" | "scroll" | "garrison" | "dwelling" | "sabotage"
 
+-- What a job is about: a resource, a spell or a dwelling. The others need none.
+export type Aim = number
+local aim = table.freeze({none = 0})
+
 -- The spy of a hero: whether there is one, the town where he serves, counted
 -- from 1, whether he guards it, and the day on which he left.
-local trained, place = State.hero("espionage.trained"), State.hero("espionage.town")
-local guards, departed = State.hero("espionage.guards"), State.hero("espionage.departed")
+local trained, place = State.hero("espionage.trained"), State.hero("espionage.town") :: State.Saved<W.Hero, C.Saved>
+local guards, departed = State.hero("espionage.guards") :: State.Saved<W.Hero, C.Flag>, State.hero("espionage.departed")
 -- His successes, and how often he has dared something on one day.
 local successes = State.hero("espionage.successes")
 local attempts, last = State.hero("espionage.attempts"), State.hero("espionage.lastDay")
 
 local function forget(hero: W.Hero)
-    for _, field in ipairs({trained, place, guards, departed, successes, attempts, last}) do field:set(hero, 0) end
+    for _, field: State.Saved<W.Hero, C.Saved> in ipairs(
+        {trained, place, guards, departed, successes, attempts, last}
+    ) do field:set(hero, 0) end
 end
 
 -- Days on the way to a town, one to a town of his own side.
@@ -44,7 +50,7 @@ local goods = {
     words.wood, words.mercury, words.ore, words.sulfur,
     words.crystal, words.gems, words.gold, words.mithril,
 }
-local function resource(id: number): string
+local function resource(id: C.Resource): string
     return goods[id + 1]()
 end
 
@@ -62,12 +68,12 @@ end
 -- Every job gives the text for the player, its pictures and whether it was a
 -- success.
 
-local function steal(hero: W.Hero, town: W.Town, id: number): (string, {number}, boolean)
+local function steal(hero: W.Hero, town: W.Town, id: C.Resource): (string, {number}, boolean)
     local owner, victim = hero.owner, town.owner
     if not owner or not victim then return words.theftFailed(), {}, false end
-    local stock = math.min(math.max(0, victim:resource(id)), 2147483647 - math.max(0, owner:resource(id)))
+    local stock: C.Amount = math.min(math.max(0, victim:resource(id)), 2147483647 - math.max(0, owner:resource(id)))
     local bonus = successes:get(hero) * (if id == C.resource.gold then 100 else 1)
-    local amount = math.min(stock, (stock // 10 + bonus) // 2)
+    local amount: C.Amount = math.min(stock, (stock // 10 + bonus) // 2)
     if amount <= 0 then return words.theftFailed(), {}, false end
     victim:take(id, amount)
     owner:give(id, amount)
@@ -75,7 +81,7 @@ local function steal(hero: W.Hero, town: W.Town, id: number): (string, {number},
 end
 
 -- Whether the guild of a town has a scroll that its heroes can learn from.
-local function teaches(town: W.Town, spell: number): boolean
+local function teaches(town: W.Town, spell: C.Spell): boolean
     for level = 1, 5 do
         for shelf = 1, town:scrolls(level) do
             if town:scroll(level, shelf) == spell and not town:withheld(level, shelf) then return true end
@@ -84,13 +90,13 @@ local function teaches(town: W.Town, spell: number): boolean
     return false
 end
 
-local function copy(hero: W.Hero, _: W.Town, id: number): (string, {number}, boolean)
+local function copy(hero: W.Hero, _: W.Town, id: C.Spell): (string, {number}, boolean)
     if not hero:giveScroll(id) then return words.scrollFailed(), {}, false end
     return words.copied({spell = G.name("spell", id)}),
         {C.picture.artifact, C.item.spellScroll, C.picture.spell, id}, true
 end
 
-local function ambush(hero: W.Hero, town: W.Town, _: number): (string, {number}, boolean)
+local function ambush(hero: W.Hero, town: W.Town, _: Aim): (string, {number}, boolean)
     local slot, target = G.roll(1, 7), nil :: W.Troop?
     for _, troop in ipairs(town.army.troops) do
         if troop.slot == slot then target = troop end
@@ -103,7 +109,7 @@ local function ambush(hero: W.Hero, town: W.Town, _: number): (string, {number},
     if not target or amount <= 0 then return words.garrisonFailed(), {}, false end
     local unit = target.creature
     target.count -= amount
-    return words.garrisonKilled({count = amount}), {C.picture.creature, unit}, true
+    return words.garrisonKilled({count = amount}), {C.picture.monster, unit}, true
 end
 
 local function raid(hero: W.Hero, town: W.Town, level: number): (string, {number}, boolean)
@@ -116,7 +122,7 @@ local function raid(hero: W.Hero, town: W.Town, level: number): (string, {number
     return words.dwellingKilled({count = amount, level = level + 1}), {}, true
 end
 
-local function vulnerable(town: W.Town, id: number): boolean
+local function vulnerable(town: W.Town, id: C.Building): boolean
     if not town:built(id) then return false end
     -- Protect forts, taverns, the village hall and Grail. Only remove the
     -- highest level of a guild, hall or upgraded dwelling.
@@ -135,7 +141,7 @@ local function sabotage(_: W.Hero, town: W.Town, risk: number): (string, {number
     if #targets == 0 then return words.sabotageFailed(), {}, false end
     local target = targets[G.roll(1, #targets)]
     town:demolish(target)
-    return words.sabotaged({town = town.name}), {C.picture.castleBuilding + town.faction, target}, true
+    return words.sabotaged({town = town.name}), {C.picture.buildingTt0 + town.faction, target}, true
 end
 
 -- ----------------------------------------------------------- what he tells
@@ -189,7 +195,7 @@ local function report(town: W.Town, funds: boolean)
     if funds then treasury(town) else ui:message(words.treasuryFailed()) end
     for id = 0, 43 do
         if town:built(id) and id ~= 20 and (id < 27 or id > 29) then
-            ui:message(words.completed({town = town.name}), {C.picture.castleBuilding + town.faction, id})
+            ui:message(words.completed({town = town.name}), {C.picture.buildingTt0 + town.faction, id})
         end
     end
     guild(town)
@@ -199,9 +205,8 @@ end
 
 -- --------------------------------------------------------------- the order
 
--- `target` is a resource, a spell or a dwelling. Whoever dares more than one
--- thing on a day is easier to catch.
-local function carryOut(hero: W.Hero, town: W.Town, job: Job, target: number)
+-- Whoever dares more than one thing on a day is easier to catch.
+local function carryOut(hero: W.Hero, town: W.Town, job: Job, target: Aim)
     local tries = if last:get(hero) == game.day then attempts:get(hero) else 0
     if job ~= "report" then tries = math.min(1000000, tries + 1) end
     local risk = exposure(hero, town, tries)
@@ -228,6 +233,6 @@ local function carryOut(hero: W.Hero, town: W.Town, job: Job, target: number)
 end
 
 return table.freeze({
-    trained = trained, place = place, guards = guards, departed = departed, successes = successes,
+    aim = aim, trained = trained, place = place, guards = guards, departed = departed, successes = successes,
     forget = forget, travel = travel, waited = waited, guardian = guardian, resource = resource, carryOut = carryOut,
 })

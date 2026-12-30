@@ -7,9 +7,12 @@ from contextlib import contextmanager
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 import subprocess
+
+from domains import domains
 
 
 def directory():
@@ -82,6 +85,20 @@ class Compiler:
         flags = ["--mode=strict", "."]
         self._invoke("strict Luau", [self.analyzer, *flags], ["luau-analyze", *flags],
                      {"analyzer": tool(self.analyzer), "sources": source}, cwd=source)
+
+    def names(self, source, refuse):
+        """Numbers that stand where a name is due, see rule_names.py."""
+        tool = Path(__file__).with_name("rule_names.py")
+        command = [sys.executable, tool, "check", source]
+        inputs = {"passes": {p.name: digest(p) for p in sorted(tool.parent.glob("*.py"))}, "sources": source,
+                  "names": [domain.names for domain in domains.values()]}
+        try:
+            self._invoke("names", command, ["rule_names.py", "check"], inputs, env=os.environ.copy())
+        except ValueError as exc:
+            if refuse:
+                raise
+            lines = str(exc).count("\n") + 1
+            print(f"{lines} numbers want a name, see era/rule_names.py literals")
 
     def link(self, package, profile, features):
         selected = "".join(name + "\n" for name in sorted(features))

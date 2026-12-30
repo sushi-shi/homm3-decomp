@@ -7,7 +7,7 @@ local Divine = require("../world/divine_dwellings")
 
 local dwelling = {[C.object.creatureGenerator1] = true, [C.object.creatureGenerator4] = true}
 
-type Group = {creature: number, count: number}
+type Group = {creature: C.Creature, count: number}
 
 -- Whether the guards can take every group in, merged with their kind or in
 -- a free place.
@@ -40,7 +40,7 @@ local function release(e: E.Clicked, r: E.ClickedResult)
     for slot = 0, 3 do
         local creature, count = place:unit(slot) or -1, place:recruits(slot) or 0
         if creature < 0 then continue end
-        table.insert(pictures, C.picture.creature)
+        table.insert(pictures, C.picture.monster)
         table.insert(pictures, creature + 65536 * count)
         if count > 0 then table.insert(groups, {creature = creature, count = count}) end
     end

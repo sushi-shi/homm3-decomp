@@ -18,8 +18,12 @@ local State = require("../api/state")
 local game, ui, O, U = W.game, W.ui, C.object, C.creature
 local pictures = C.picture
 
+-- What a hero can leave on the ground.
+type Deposit = number
+local deposit = table.freeze({troops = 1, artifact = 2})
+
 -- The color of the player who left a band, plus one.
-local lord = State.band("left_behind.owner")
+local lord = State.band("left_behind.owner") :: State.Saved<W.Object, C.Saved>
 local loyal = State.band("left_behind.loyal")
 
 local function belongs(band: W.Object?, player: W.Player?): boolean
@@ -92,7 +96,7 @@ local function pickArtifact(hero: W.Hero): W.Piece?
     local okay = window:okay(127, 452)
     window:cancel(223, 452)
     okay.enabled = false
-    local marked = 0
+    local marked: C.Row = 0
     while true do
         local clicked = window:wait()
         if not clicked then
@@ -100,7 +104,7 @@ local function pickArtifact(hero: W.Hero): W.Piece?
             break
         end
         if clicked == okay then break end
-        local chosen = 0
+        local chosen: C.Row = 0
         for i, icon in ipairs(list) do if icon == clicked then chosen = i end end
         if chosen == 0 then
             marked = 0
@@ -135,10 +139,10 @@ local function click(e: E.Clicked, r: E.ClickedResult)
         or square.water or not square.open then return end
     r.handled = true
     local troops, relics = G.enabled("leave_troops") or G.enabled("loyal_troops"), G.enabled("leave_artifacts")
-    local choice: number? = if troops then 1 else 2
+    local choice: Deposit? = if troops then 1 else 2
     if troops and relics then
         choice = ui:choose(T.left_behind.question(), {
-            pictures.creature, U.archangel, pictures.artifact, C.item.swordOfJudgement,
+            pictures.monster, U.archangel, pictures.artifact, C.item.swordOfJudgement,
         }, true)
     end
     if choice == 1 then leaveTroops(hero, player, square) elseif choice == 2 then leaveArtifact(hero, square) end
@@ -154,11 +158,11 @@ local function recall(e: E.Visiting, r: E.VisitingResult)
     local unit, count = band.subtype, band.amount
     local creature = game:creature(unit)
     if creature and loyal:on(band)
-        and ui:ask(T.left_behind.back({count = count, creatures = if count == 1 then creature.name else creature.plural}), {pictures.creature, unit}) then
+        and ui:ask(T.left_behind.back({count = count, creatures = if count == 1 then creature.name else creature.plural}), {pictures.monster, unit}) then
         local army = hero.army
         if not army or not army:add(unit, count) then hero:offerTroops(unit, count) end
     else
-        ui:message(T.left_behind.scatter(), {pictures.creature, unit})
+        ui:message(T.left_behind.scatter(), {pictures.monster, unit})
     end
     band:remove()
 end

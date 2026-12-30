@@ -24,7 +24,7 @@ local function recruits(hero: W.Hero, owner: W.Player, town: W.Town): {Offer}
         if not army or not unit or count < 1 or not army:room(unit.id) then continue end
         local text = words.troops({count = count, troops = if count == 1 then unit.name else unit.plural})
         local affordable = true
-        local price: {{id: number, amount: number}} = {}
+        local price: {{id: C.Resource, amount: number}} = {}
         for id = gold, 0, -1 do
             local amount = unit:cost(id) * count
             if amount == 0 then continue end
@@ -95,6 +95,10 @@ local function spent(_: W.Hero, stones: W.Object): string?
     return if used:get(stones) == W.game.day then words.visited() else nil
 end
 
+-- Where the troops for the hero come from.
+export type Service = number
+local service = table.freeze({recruits = 1, garrison = 2})
+
 local function visit(hero: W.Hero, stones: W.Object, owner: W.Player): boolean
     local ui, today = W.ui, W.game.day
     if used:get(stones) == today then return Site.refuse(words.alreadyUsed()) end
@@ -105,7 +109,7 @@ local function visit(hero: W.Hero, stones: W.Object, owner: W.Player): boolean
         return true
     end
 
-    local way = ui:pick(words.summon(), {words.buy(), words.transfer()})
+    local way: Service? = ui:pick(words.summon(), {words.buy(), words.transfer()})
     if not way then return true end
     local transfer = way == 2
     local sources: {W.Town} = {}
@@ -135,6 +139,6 @@ local function visit(hero: W.Hero, stones: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("summoning_stones", {{
-    subtype = Site.subtypes.stones, name = words.name, hint = words.hint, spent = spent, visit = visit,
+    subtype = C.landmark.stones, name = words.name, hint = words.hint, spent = spent, visit = visit,
     worth = function(_: W.Hero, _: W.Object): number return 1000 end,
 }})

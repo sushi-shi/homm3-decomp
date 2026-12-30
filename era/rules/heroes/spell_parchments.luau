@@ -19,19 +19,19 @@ type Aim = "none" | "enemy" | "ally" | "dispel" | "teleport" | "trap" | "hex"
 -- A Living Scroll must be able to cast without another player choice.
 -- Global damage, siege magic and resurrection stay ordinary scrolls.
 local ordinary = {
-    spell.deathRipple, spell.destroyUndead, spell.armageddon, spell.resurrection, spell.animateDead, spell.sacrifice,
+    spell.deathRipple, spell.sacredBreath, spell.firestorm, spell.resurrection, spell.animateDead, spell.sacrifice,
 }
-local function aim(id: number, damaging: boolean, hostile: boolean, helpful: boolean): Aim
+local function aim(id: C.Spell, damaging: boolean, hostile: boolean, helpful: boolean): Aim
     if id == spell.quicksand or id == spell.landMine then return "trap" end
-    if id == spell.fireWall or id == spell.forceField or id == spell.removeObstacle then return "hex" end
+    if id == spell.fireWall or id == spell.stoneWall or id == spell.removeObstacle then return "hex" end
     if id == spell.dispel then return "dispel" end
     if id == spell.teleport then return "teleport" end
-    if id < spell.magicArrow or id >= spell.clone or table.find(ordinary, id) then return "none" end
+    if id < spell.magicBolt or id >= spell.clone or table.find(ordinary, id) then return "none" end
     if damaging or hostile then return "enemy" end
     return if helpful then "ally" else "none"
 end
 
-local function known(id: number): Aim
+local function known(id: C.Spell): Aim
     local traits = game:spell(id)
     return if traits then aim(id, traits.damaging, traits.hostile, traits.helpful) else "none"
 end
@@ -41,7 +41,7 @@ local function percent(): number
 end
 
 local function scroll(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, spell.summonAir do
+    for id = 0, spell.summonAirElemental do
         local one = game:spell(id)
         if not one then continue end
         one.scrollNote = if known(id) == "none" then text.ordinary({spell = one.name})
@@ -51,8 +51,8 @@ end
 
 -- The spells of the Living Scrolls that the attacker wears and that nothing
 -- on the field holds back.
-local function hand(battle: W.Battle): {number}
-    local found: {number} = {}
+local function hand(battle: W.Battle): {C.Spell}
+    local found: {C.Spell} = {}
     local hero, place = battle:hero(0), battle.place
     if not hero or battle:player(1) or not place or place.kind ~= C.object.monster
         or not battle.magic or battle.ground == C.ground.cursedGround then return found end
@@ -76,31 +76,31 @@ local function ready(e: E.RoundStarted, _: E.RoundStartedResult)
 end
 
 -- Try the choices in a random order until the spell finds a target.
-local function attempt(choices: {number}, cast: (number) -> boolean): boolean
+local function attempt(choices: {C.Hex}, cast: (C.Hex) -> boolean): boolean
     while #choices > 0 do
         if cast(table.remove(choices, G.roll(1, #choices)) or 0) then return true end
     end
     return false
 end
 
-local function members(battle: W.Battle, side: number, id: number): {number}
-    local found: {number} = {}
+local function members(battle: W.Battle, side: C.Side, id: C.Spell): {C.Hex}
+    local found: {C.Hex} = {}
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive and stack:accepts(id, 0) and (side == 0 or not stack.disabled) then table.insert(found, stack.hex) end
     end
     return found
 end
 
-local function field(battle: W.Battle, open: boolean): {number}
-    local found: {number} = {}
+local function field(battle: W.Battle, open: boolean): {C.Hex}
+    local found: {C.Hex} = {}
     for hex = 0, H.cells - 1 do
         if H.valid(hex) and (not open or battle:free(hex)) then table.insert(found, hex) end
     end
     return found
 end
 
-local function cast(battle: W.Battle, id: number): boolean
-    local function at(hex: number): boolean
+local function cast(battle: W.Battle, id: C.Spell): boolean
+    local function at(hex: C.Hex): boolean
         return battle:castScroll(0, id, hex, -1)
     end
     local way = known(id)
@@ -118,13 +118,13 @@ local function cast(battle: W.Battle, id: number): boolean
         return hero ~= nil and hero:mastery(id) >= 2 and attempt(members(battle, 1 - side, id), at)
     end
     if way == "teleport" then
-        return attempt(members(battle, 0, id), function(hex: number): boolean
-            return attempt(field(battle, true), function(landing: number): boolean
+        return attempt(members(battle, 0, id), function(hex: C.Hex): boolean
+            return attempt(field(battle, true), function(landing: C.Hex): boolean
                 return battle:castScroll(0, id, hex, landing)
             end)
         end)
     end
-    return attempt(members(battle, 1, id), function(hex: number): boolean
+    return attempt(members(battle, 1, id), function(hex: C.Hex): boolean
         if id ~= spell.frostRing then return at(hex) end
         -- Frost Ring leaves its center untouched. Aim beside the chosen
         -- stack so at least that stack lies within the ring.
@@ -144,7 +144,7 @@ local function release(e: E.Ordered, _: E.OrderedResult)
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive then continue end
             standing += 1
-            if not stack:is(C.trait.machine) then fighting = true end
+            if not stack:is(C.trait.siegeWeapon) then fighting = true end
         end
         if not fighting then return end
     end

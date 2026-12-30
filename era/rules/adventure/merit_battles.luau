@@ -12,15 +12,15 @@ local trait, spell, effect = C.trait, C.spell, C.effect
 
 -- The wandering band that a hero is about to fight: its creature, counted
 -- from 1, and its size.
-local prey = State.hero("achievements.prey")
+local prey = State.hero("achievements.prey") :: State.Saved<W.Hero, C.Saved>
 local herd = State.hero("achievements.herd")
 -- The round in which the Catapult has fired twice.
 local volley = State.battle("achievements.volley")
 
 -- Three factions each have their enemy: the good, the evil and the neutral.
-local function enemy(unit: number): Merits.Kind?
+local function enemy(unit: C.Creature): Merits.Kind?
     local creature = W.game:creature(unit)
-    local faction = if creature then creature.faction else -1
+    local faction: C.Faction = if creature then creature.faction else -1
     if faction < 0 or faction > 8 then return nil end
     return if faction < 3 then "punisher" elseif faction < 6 then "inquisitor" else "ruffian"
 end
@@ -36,7 +36,7 @@ local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
         local fear = Merits.effect(battle:hero(1 - side), "dragonbane")
         if fear == 0 then continue end
         for _, stack in ipairs(battle:stacks(side)) do
-            if not stack.alive or not stack:is(trait.dragon) or not stack:is(trait.living) then continue end
+            if not stack.alive or not stack:is(trait.dragon) or not stack:is(trait.alive) then continue end
             stack.speed = math.max(1, stack.speed - fear)
             stack.defense = math.max(0, stack.defense - fear)
             table.insert(dragons, stack.id)
@@ -109,7 +109,7 @@ end
 -- A tower's shaft poisons whoever breathes.
 local function poison(e: E.TowerShot, _: E.TowerShotResult)
     local battle, target = e.battle, e.target
-    if target:is(trait.siege) or not Merits.strikes(battle:hero(1), "defender") then return end
+    if target:is(trait.catapult) or not Merits.strikes(battle:hero(1), "defender") then return end
     W.ui:log(Merits.notice("defender"))
     target:affect(spell.poison, target:effect(spell.poison) + 1, 0)
     if not battle.quick then
@@ -126,7 +126,7 @@ local function falter(e: E.Aiming, r: E.AimingResult)
     local hero, rival = battle:hero(stack.control), battle:hero(1 - stack.control)
     local creature = W.game:creature(stack.creature)
     local dragon = W.game:creature(C.creature.bloodDragon)
-    if not hero or not rival or not creature or not stack:is(trait.living) or stack:is(trait.done) then return end
+    if not hero or not rival or not creature or not stack:is(trait.alive) or stack:is(trait.done) then return end
     if creature.fightValue >= (if dragon then dragon.fightValue else 12000) or not Merits.strikes(rival, "slayer") then
         return
     end

@@ -19,7 +19,7 @@ local attack, defense, minDamage, maxDamage, health, speed, growth, shots, casts
 type Option = "attack" | "defense" | "damage" | "health" | "speed" | "growth" | "shots" | "charges" | "ability"
 local options: {Option} = {"attack", "defense", "damage", "health", "speed", "growth", "shots", "charges", "ability"}
 -- What the wizard asks for besides seven gems.
-local fees: {[Option]: {id: number, amount: number}} = {
+local fees: {[Option]: {id: C.Resource, amount: number}} = {
     attack = {id = resource.sulfur, amount = 15}, defense = {id = resource.ore, amount = 30},
     damage = {id = resource.gems, amount = 25}, health = {id = resource.crystal, amount = 25},
     speed = {id = resource.mercury, amount = 20}, growth = {id = resource.wood, amount = 75},
@@ -27,21 +27,26 @@ local fees: {[Option]: {id: number, amount: number}} = {
     ability = {id = mithril, amount = 0},
 }
 
-type Ability = {read name: string, read trait: number, read price: number, read major: boolean}
+type Ability = {read name: string, read trait: C.Trait, read price: number, read major: boolean}
 local abilities: {Ability} = {
-    {name = "Flight", trait = trait.flying, price = 15, major = true},
-    {name = "Breath attack", trait = trait.breath, price = 15, major = true},
+    {name = "Flight", trait = trait.flyingArmy, price = 15, major = true},
+    {name = "Breath attack", trait = trait.hasExtendedAttack, price = 15, major = true},
     {name = "Undeath", trait = trait.undead, price = 10, major = false},
-    {name = "Life", trait = trait.living, price = 10, major = false},
+    {name = "Life", trait = trait.alive, price = 10, major = false},
     {name = "No morale", trait = trait.noMorale, price = 5, major = false},
     {name = "Two attacks", trait = trait.twoAttacks, price = 25, major = true},
-    {name = "Attack all adjacent enemies", trait = trait.manyHeads, price = 30, major = true},
+    {name = "Attack all adjacent enemies", trait = trait.multiHeaded, price = 30, major = true},
     {name = "No enemy retaliation", trait = trait.freeAttack, price = 20, major = true},
-    {name = "Immune to mind spells", trait = trait.mindImmune, price = 10, major = false},
-    {name = "Immune to fire spells", trait = trait.fireImmune, price = 10, major = false},
+    {name = "Immune to mind spells", trait = trait.immuneToMindSpells, price = 10, major = false},
+    {name = "Immune to fire spells", trait = trait.immuneToFireSpells, price = 10, major = false},
     {name = "No melee penalty", trait = trait.noMeleePenalty, price = 10, major = false},
 }
-local flight, breath, undeath, life, twice, around, sober = 1, 2, 3, 4, 6, 7, 11
+-- Their places in this list, which the saved game keeps.
+export type Lesson = number
+local lesson = table.freeze({
+    none = 0, flight = 1, breath = 2, undeath = 3, life = 4, noMorale = 5, twoAttacks = 6, attackAll = 7,
+    noRetaliation = 8, mindImmunity = 9, fireImmunity = 10, noMeleePenalty = 11,
+})
 
 -- Four titles per improvement, followed by four per special ability.
 local titles = {
@@ -63,7 +68,7 @@ local used = State.object("emerald_tower.day")
 -- the abilities in the order in which they were bought.
 local times = State.creature("emerald_tower.times")
 local title = State.creature("emerald_tower.title")
-local bought: {State.Saved<W.Creature>} = {}
+local bought: {State.Saved<W.Creature, Lesson>} = {}
 for i = 1, #abilities do bought[i] = State.creature("emerald_tower.ability" .. tostring(i)) end
 -- A later lesson adds as much as the first one did, although the species
 -- has grown since.
@@ -74,8 +79,8 @@ local steps = {
 }
 type Steps = {read damage: number, read health: number, read speed: number, read growth: number, read bars: number}
 
-local function lessons(kind: W.Creature): {number}
-    local list: {number} = {}
+local function lessons(kind: W.Creature): {Lesson}
+    local list: {Lesson} = {}
     for _, field in ipairs(bought) do
         local id = field:get(kind)
         if id == 0 then break end
@@ -90,7 +95,7 @@ local function label(kind: W.Creature)
     local note = ""
     for _, id in ipairs(lessons(kind)) do
         if note == "" then note = "\n\n{" .. words.name() .. "}\n" end
-        note ..= (if id == twice and kind.ranged then words.shootTwice() else abilities[id].name) .. ". "
+        note ..= (if id == lesson.twoAttacks and kind.ranged then words.shootTwice() else abilities[id].name) .. ". "
     end
     kind:entitle(titles[title:get(kind)] or "", note)
 end
@@ -102,26 +107,28 @@ local function ready(_: E.Ready, _: E.ReadyResult)
     end
 end
 
-local function teleports(id: number): boolean
+local function teleports(id: C.Creature): boolean
     return id == creature.devil or id == creature.archDevil or id == creature.hellBaron
 end
 
 -- A stack that teleports cannot use wings, whoever gave them.
 local function ground(e: E.StackTurn, _: E.StackTurnResult)
-    if teleports(e.stack.creature) and e.stack:is(trait.flying) then e.stack:mark(trait.flying, false) end
+    if teleports(e.stack.creature) and e.stack:is(trait.flyingArmy) then e.stack:mark(trait.flyingArmy, false) end
 end
 
-local function canLearn(kind: W.Creature, id: number): boolean
+local function canLearn(kind: W.Creature, id: Lesson): boolean
     local known = lessons(kind)
     if kind:is(abilities[id].trait) or table.find(known, id) then return false end
-    if id == flight then return not teleports(kind.id) end
-    if id == breath then return not kind:is(trait.manyHeads) end
-    if id == undeath or id == life then return not table.find(known, undeath) and not table.find(known, life) end
-    if id == around then
-        return not kind:is(trait.breath) and kind.id ~= creature.vampireLord and kind.id ~= creature.ghost
+    if id == lesson.flight then return not teleports(kind.id) end
+    if id == lesson.breath then return not kind:is(trait.multiHeaded) end
+    if id == lesson.undeath or id == lesson.life then
+        return not table.find(known, lesson.undeath) and not table.find(known, lesson.life)
+    end
+    if id == lesson.attackAll then
+        return not kind:is(trait.hasExtendedAttack) and kind.id ~= creature.nosferatu and kind.id ~= creature.ghost
             and kind.id ~= creature.bloodDragon
     end
-    return id ~= sober or kind.ranged
+    return id ~= lesson.noMeleePenalty or kind.ranged
 end
 
 local function measure(kind: W.Creature): Steps
@@ -148,7 +155,7 @@ local function offer(kind: W.Creature, step: Steps, option: Option): string?
         return if kind.id ~= creature.ghost then words.growth({bonus = step.growth}) else nil
     elseif option == "shots" then
         local shoots = (Ranks.lasting() and Lines.has(Lines.of(kind.id), "f", string.byte("S")))
-            or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.centaurCaptain)
+            or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.eliteCentaur)
         return if kind.shots < 24 and shoots then words.ammunition() else nil
     elseif not G.enabled("mithril") then return nil
     elseif option == "charges" then return if step.bars ~= 0 then words.charge() else nil end
@@ -176,7 +183,7 @@ local function supply(hero: W.Hero, kind: W.Creature): number
     return if count >= cost and total > cost then count else 0
 end
 
-local function bill(kind: W.Creature, step: Steps, option: Option, id: number): {number}
+local function bill(kind: W.Creature, step: Steps, option: Option, id: Lesson): {number}
     local price: {number} = {}
     for one = 0, mithril do
         local again = if one == resource.wood or one == resource.ore then 20 elseif one < resource.gold then 10 else 0
@@ -190,7 +197,9 @@ local function bill(kind: W.Creature, step: Steps, option: Option, id: number): 
 end
 
 -- False if nothing came of it. "id" is the ability to teach.
-local function buy(hero: W.Hero, tower: W.Object, owner: W.Player, kind: W.Creature, option: Option, id: number): boolean
+local function buy(
+    hero: W.Hero, tower: W.Object, owner: W.Player, kind: W.Creature, option: Option, id: Lesson
+): boolean
     local ui = W.ui
     local step = measure(kind)
     local benefit = if option == "ability" and id > 0 then abilities[id].name else offer(kind, step, option)
@@ -235,10 +244,10 @@ local function buy(hero: W.Hero, tower: W.Object, owner: W.Player, kind: W.Creat
     else
         bought[#lessons(kind) + 1]:set(kind, id)
         kind:grant(abilities[id].trait, true)
-        if id == undeath then
+        if id == lesson.undeath then
             kind:grant(trait.noMorale, true)
-            kind:grant(trait.living, false)
-        elseif id == life then
+            kind:grant(trait.alive, false)
+        elseif id == lesson.life then
             kind:grant(trait.undead, false)
             kind:grant(trait.noMorale, false)
         end
@@ -295,7 +304,7 @@ local function consult(hero: W.Hero, tower: W.Object, owner: W.Player, kinds: {W
         buy(hero, tower, owner, kind, option, 0)
         return
     end
-    local teachable: {number} = {}
+    local teachable: {Lesson} = {}
     rows = {}
     for id, one in ipairs(abilities) do
         if canLearn(kind, id) then
@@ -333,7 +342,7 @@ local function visit(hero: W.Hero, tower: W.Object, owner: W.Player): boolean
 end
 
 local site = Site.define("emerald_tower", {{
-    subtype = Site.subtypes.sacrifice, name = words.name, hint = words.hint, spent = spent, visit = visit,
+    subtype = C.landmark.sacrifice, name = words.name, hint = words.hint, spent = spent, visit = visit,
     worth = function(_: W.Hero, _: W.Object): number return 1400 end,
 }})
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, ready = ready, ground = ground})

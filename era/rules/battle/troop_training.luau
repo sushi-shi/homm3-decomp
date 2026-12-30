@@ -8,15 +8,27 @@ local State = require("../api/state")
 local Rates = require("./drill_rates")
 local game = W.game
 local c = C.creature
--- The order of a banner under which troops learn half as much again.
-local trainingOrder = 6
+
+-- The ranks of troops by the names that the player reads. There is none where
+-- nobody has ranks.
+export type Grade = number
+local grade = table.freeze({
+    none = -1, basic = 0, novice = 1, trained = 2, skilled = 3, proven = 4, veteran = 5, adept = 6, expert = 7, elite = 8,
+    master = 9, ace = 10,
+})
+
+-- What the Warlord's Banners of a stack are good for. Under the order of
+-- training troops learn half as much again.
+export type Order = number
+local order = table.freeze({
+    none = 0, health = 1, attack = 2, defense = 3, damage = 4, speed = 5, training = 6, piercing = 7, guard = 8, response = 9,
+})
 
 -- The experience of a stack, how many Warlord's Banners it carries and the
--- order of those banners from 1, 0 without one. An upgrade costs a quarter
--- of the experience.
+-- order of those banners. An upgrade costs a quarter of the experience.
 local experience = State.troop("ranks.experience", "average", {upgrade = 75})
 local banners = State.troop("ranks.banners", "total", {limit = 4})
-local banner = State.troop("ranks.banner", "first")
+local banner = State.troop("ranks.banner", "first") :: State.Saved<W.Troop, Order>
 
 local function advanced(unit: number): boolean
     return (unit >= c.azureDragon and unit <= c.rustDragon)
@@ -52,15 +64,15 @@ local function schedule(creature: number, level: number, originalLevel: number?)
     return {limit = limit, most = limit + reserve[tier], single = limit * portion[tier] // 100, share = share}
 end
 
--- The rank from 0 to 10 that experience gives a creature of a schedule.
-local function rankAt(plan: Schedule, xp: number): number
-    local rank = 0
+-- The rank that experience gives a creature of a schedule.
+local function rankAt(plan: Schedule, xp: number): Grade
+    local rank: Grade = 0
     while rank < 10 and xp >= steps[rank + 2] * plan.limit // steps[11] do rank += 1 end
     return rank
 end
 
 -- What a rank needs.
-local function pointsFor(plan: Schedule, rank: number): number
+local function pointsFor(plan: Schedule, rank: Grade): number
     return steps[rank + 1] * plan.limit // steps[11]
 end
 
@@ -72,7 +84,7 @@ local function teach(army: W.Army, amount: number, rate: number)
         if not creature then continue end
         local plan = schedule(creature.id, creature.tier - 1)
         local gain = math.min(plan.single, (math.modf(amount * rate * plan.share / 10000)))
-        if banner:get(troop) == trainingOrder then gain += math.modf(gain / 2) end
+        if banner:get(troop) == order.training then gain += math.modf(gain / 2) end
         experience:set(troop, math.clamp(experience:get(troop) + gain, 0, plan.most))
     end
 end
@@ -80,7 +92,7 @@ end
 -- The troops of a computer player learn when the next player begins, so
 -- that whatever their heroes learned on the way counts too. The saved game
 -- knows whose turn it was. DaylyAIExperience of WoG, crexpo.cpp 4543.
-local trained = State.game("ranks.trainedPlayer")
+local trained = State.game("ranks.trainedPlayer") :: State.Global<C.Saved>
 local before = State.hero("ranks.heroExperience")
 
 local function finishTurn(player: W.Player)
@@ -135,6 +147,8 @@ local function daily(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 return table.freeze({
+    grade = grade,
+    order = order,
     experience = experience,
     banners = banners,
     banner = banner,
@@ -145,5 +159,4 @@ return table.freeze({
     schedule = schedule,
     rankAt = rankAt,
     pointsFor = pointsFor,
-    trainingOrder = trainingOrder,
 })

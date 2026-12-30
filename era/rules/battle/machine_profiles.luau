@@ -18,8 +18,8 @@ local creatures: {[Machine]: number} = {
     tent = C.creature.firstAidTent, catapult = C.creature.catapult,
 }
 local proficiency: {[Machine]: number} = {
-    ballista = C.skill.artillery, cart = C.skill.firstAid,
-    tent = C.skill.firstAid, catapult = C.skill.ballistics,
+    ballista = C.skill.battlefieldBallistics, cart = C.skill.firstAid,
+    tent = C.skill.firstAid, catapult = C.skill.siegeBallistics,
 }
 
 -- Levels bought beyond the first. They stay with a hero who loses the

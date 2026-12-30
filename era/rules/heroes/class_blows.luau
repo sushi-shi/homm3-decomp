@@ -28,12 +28,12 @@ local ui = W.ui
 
 export type Blow = Reaction.Blow
 
-local function mastery(o: Records.Officer, path: number): boolean
+local function mastery(o: Records.Officer, path: Records.Role): boolean
     return (o.path == path and o.master) or o.inherited == path
 end
 
 -- The gift of a faction works for its own officer and as a second passive.
-local function gift(unit: number, o: Records.Officer, town: number): boolean
+local function gift(unit: C.Creature, o: Records.Officer, town: Records.Passive): boolean
     return (unit - C.creature.paladinA) % 9 == town or bit32.btest(o.second, bit32.lshift(1, town))
 end
 
@@ -43,7 +43,7 @@ local function kindOf(e: E.Damaging, source: W.Stack): Reaction.Kind
         return if source.creature == C.creature.magog then "fireball"
             elseif table.find(clouds, source.creature) then "cloud" else "shot"
     end
-    return if source:is(trait.manyHeads) then "around" elseif e.beside then "behind" else "melee"
+    return if source:is(trait.multiHeaded) then "around" elseif e.beside then "behind" else "melee"
 end
 
 -- What strengthens a striker before anything that needs a real blow. Only a
@@ -75,7 +75,7 @@ local function weigh(b: Blow, amount: number): number
         kept.shooting:set(a.side, if e.ranged then 1 else 0)
     end
     if officer then
-        if (o.path == 11 and d.tier >= 7) or (o.path == 21 and not d:is(trait.living)) then
+        if (o.path == 11 and d.tier >= 7) or (o.path == 21 and not d:is(trait.alive)) then
             amount = percent(amount, 110 + 2 * o.kills)
         end
         if o.path == 12 then
@@ -87,14 +87,14 @@ local function weigh(b: Blow, amount: number): number
         end
     end
     local extra = 0
-    if not e.ranged and Spells.charged(a, C.spell.bloodlust) then
+    if not e.ranged and Spells.charged(a, C.spell.bloodLust) then
         extra += (50 + d.count * d.health // 50 + o.magic * o.level * 3) * o.traits[5] // 100
     end
-    if h.career.path == A.Explorer and h.career.level == 5 then extra += a.count end
+    if h.career.path == A.path.explorer and h.career.level == 5 then extra += a.count end
     if e.ranged then
         if h.worn[C.item.bowOfElvenCherrywood] then extra += 4 * h.level end
     else
-        if d:is(trait.living) and h.worn[C.item.blackshardOfTheDeadKnight] then extra += 2 * h.level + 25 end
+        if d:is(trait.alive) and h.worn[C.item.blackshardOfTheDeadKnight] then extra += 2 * h.level + 25 end
         if d:is(trait.undead) and h.worn[C.item.greaterGnollsFlail] then extra += 2 * h.level + 30 end
     end
     local pieces = A.count(A.sets.Devil, h.worn)
@@ -150,7 +150,7 @@ local function impact(b: Blow)
         b.amount = if luck < 0 then math.max(1, b.amount // 2) else percent(b.amount, luck)
     end
     if kind == "behind" then return end
-    if usual and attack and b.answer and y and bit32.btest(y.leader.career.path, A.Warrior) and y.leader.career.level == 5 then
+    if usual and attack and b.answer and y and bit32.btest(y.leader.career.path, A.path.warrior) and y.leader.career.level == 5 then
         b.amount = b.amount // 2
         ui:sound("CRUSDFND.wav")
     end
@@ -165,7 +165,7 @@ local function impact(b: Blow)
             end
         end
     end
-    if usual and fought and y and not summoned and y.leader.career.path == A.Druid and y.leader.career.level >= 4 then
+    if usual and fought and y and not summoned and y.leader.career.path == A.path.druid and y.leader.career.level >= 4 then
         absorb(b, 4 * y.leader.level)
     end
     if usual and Spells.charged(d, C.spell.shield) and not summoned then
@@ -173,7 +173,7 @@ local function impact(b: Blow)
         if guard then absorb(b, percent(50 + d.count * d.health // 100 + guard.magic * guard.level * 2, guard.traits[5])) end
         Spells.charge:set(d, 0)
     end
-    if usual and kind ~= "shot" and Spells.charged(a, C.spell.bloodlust) and x then Spells.charge:set(a, 0) end
+    if usual and kind ~= "shot" and Spells.charged(a, C.spell.bloodLust) and x then Spells.charge:set(a, 0) end
     if usual and fought and officer and x then rewards(b, x) end
     if kind == "fireball" and b.event.beside and battle.control == d.side then b.blocked = true end
 
@@ -186,7 +186,7 @@ local function impact(b: Blow)
             d:show(C.effect.curse)
             d:affect(C.spell.curse, 2, 3)
         end
-        if worn[C.item.pendantOfFreeWill] and not d:is(trait.mindImmune)
+        if worn[C.item.pendantOfFreeWill] and not d:is(trait.immuneToMindSpells)
             and G.roll(0, if b.event.ranged then 180 else 130) <= 6 then
             ui:sound("HYPNOTIZ.wav")
             d:show(C.effect.hypnotize)
@@ -202,16 +202,16 @@ local function impact(b: Blow)
             ui:sound("CRUSDFND.wav")
         end
     end
-    if kind == "melee" and attack and not battle.quick and x and not d:is(trait.fireImmune) and not A.fireproof(d.creature) then
+    if kind == "melee" and attack and not battle.quick and x and not d:is(trait.immuneToFireSpells) and not A.fireproof(d.creature) then
         local worn = x.leader.worn
-        local pieces, ward = A.count(A.sets.Dragon, worn), d:effect(C.spell.protectFire)
+        local pieces, ward = A.count(A.sets.Dragon, worn), d:effect(C.spell.protectionFromFire)
         if ward == 0 and worn[C.item.redDragonFlameTongue] and A.chance(50) then
             local fire = G.roll(5, 105) + 2 * x.leader.level
             if pieces >= 4 then fire += 50 end
             if pieces >= 5 then fire += 100 end
             b.amount = A.amount(b.amount + fire * (if worn[C.item.orbOfTempestuousFire] then 2 else 1))
         end
-        if (ward == 0 or d:effectRank(C.spell.protectFire) ~= 3) and pieces == 6 and b.amount >= 4 then
+        if (ward == 0 or d:effectRank(C.spell.protectionFromFire) ~= 3) and pieces == 6 and b.amount >= 4 then
             Reaction.ignite(battle, d, b.amount // 4)
         end
     end
@@ -226,8 +226,8 @@ local function impact(b: Blow)
             ui:log(text.dodge())
         end
     end
-    if (kind == "melee" or kind == "around") and b.amount > 0 and d:is(trait.living)
-        and not A.oneOf(a.creature, {C.creature.vampireLord, C.creature.bloodDragon, C.creature.ghost}) then
+    if (kind == "melee" or kind == "around") and b.amount > 0 and d:is(trait.alive)
+        and not A.oneOf(a.creature, {C.creature.nosferatu, C.creature.bloodDragon, C.creature.ghost}) then
         local rate = 0
         if b.holder then
             local worn = b.holder.leader.worn
@@ -312,7 +312,7 @@ local function finish(b: Blow)
         local splash = percent(b.amount // 2, 110 + x.officer.kills)
         battle:showAt(C.effect.deathCloud, d.front)
         for _, stack in ipairs(Reaction.beside(battle, d, d.side)) do
-            if stack:is(trait.living) and splash > 0 then stack:lose(math.min(splash, stack.life), -1) end
+            if stack:is(trait.alive) and splash > 0 then stack:lose(math.min(splash, stack.life), -1) end
         end
     end
 end

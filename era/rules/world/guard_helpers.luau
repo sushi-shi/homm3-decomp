@@ -14,7 +14,7 @@ local guardedSites = {
     sites.artifact, sites.pandora, sites.dwelling, sites.multiDwelling, sites.event,
     sites.pass, sites.well, sites.monster, sites.town,
 }
-local function encounter(object: number, subtype: number): "guard" | "bank" | "chamber" | "other"
+local function encounter(object: C.Object, subtype: number): "guard" | "bank" | "chamber" | "other"
     if object == sites.pyramid then
         if subtype == 15 then return "chamber" end
         if subtype == 0 or subtype == 57 then return "guard" end
@@ -41,7 +41,7 @@ local function around(battle: W.Battle): "guard" | "bank" | "chamber" | "other"
     return if place then encounter(place.kind, place.subtype) else "other"
 end
 
-local function commander(id: number): boolean
+local function commander(id: C.Creature): boolean
     return id >= U.paladinA and id <= U.astralSpiritD
 end
 

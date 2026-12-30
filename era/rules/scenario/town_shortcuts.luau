@@ -154,12 +154,16 @@ local function vortexMana(e: E.HeroNumber, r: E.HeroNumberResult)
     end
 end
 
+-- The hero who takes the charge, if there are two.
+export type Taker = number
+local taker = table.freeze({visiting = 1, garrisoned = 2})
+
 local function vortex(e: E.Clicked, r: E.ClickedResult)
     local town, player, ui, text = e.town, e.player, W.ui, T.manual_vortex
     if not town or town.faction ~= C.faction.dungeon then return end
     -- The right button asks to tear the building down where a player may.
     if e.right and G.enabled("demolition") then return end
-    local picture = {C.picture.dungeonBuilding, 21}
+    local picture = {C.picture.buildingTt5, 21}
     if e.right then
         r.handled = true
         ui:popup(text.capacity({rate = vortexRate()}) .. "\n\n" .. (if town.vortex then text.charged() else text.used()), picture)
@@ -172,7 +176,7 @@ local function vortex(e: E.Clicked, r: E.ClickedResult)
     if governor and governor.owner ~= player then governor = nil end
     local hero = visitor or governor
     if visitor and governor and town.vortex then
-        local row = ui:pick(text.chooseHero(), {visitor.name, governor.name})
+        local row: Taker? = ui:pick(text.chooseHero(), {visitor.name, governor.name})
         if not row then return end
         hero = if row == 1 then visitor else governor
     end
@@ -210,6 +214,6 @@ local function menuKey(_: E.KeyPressed, r: E.KeyPressedResult)
 end
 
 return table.freeze({
-    trainingButton = trainingButton, trainButton = trainButton, trainStack = trainStack, trainingHint = trainingHint,
+    taker = taker, trainingButton = trainingButton, trainButton = trainButton, trainStack = trainStack, trainingHint = trainingHint,
     vortexMana = vortexMana, vortex = vortex, vortexDescription = vortexDescription, menuButton = menuButton, menuClick = menuClick, menuKey = menuKey,
 })

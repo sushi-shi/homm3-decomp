@@ -18,4 +18,5 @@ __pycache__/
 /era/rules/api/catalog.luau
 /era/rules/api/events.luau
 /era/rules/api/text.luau
+/era/rules/api/world.luau
 /era/examples/*/api/

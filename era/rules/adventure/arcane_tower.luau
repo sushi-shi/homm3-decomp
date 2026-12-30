@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 local Site = require("../api/site")
 local State = require("../api/state")
@@ -9,7 +10,7 @@ local words = require("../api/text").arcane_tower
 -- The week of the last trade in each tower, from 1.
 local used = State.object("arcane_tower.week")
 
-type Trade = {gain: number, loss: number, limit: number, text: string, gap: number}
+type Trade = {gain: C.Primary, loss: C.Primary, limit: number, text: string, gap: number}
 
 local function spent(_: W.Hero, tower: W.Object): string?
     return if used:get(tower) == Site.week() then words.visited() else nil
@@ -85,6 +86,6 @@ local function visit(hero: W.Hero, tower: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("arcane_tower", {{
-    subtype = Site.subtypes.tower, name = words.name, hint = words.hint,
+    subtype = C.landmark.tower, name = words.name, hint = words.hint,
     spent = spent, worth = worth, visit = visit,
 }})

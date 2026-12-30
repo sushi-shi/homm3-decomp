@@ -11,7 +11,7 @@ local words = require("../api/text").death_chamber
 local gold, mithril = C.resource.gold, C.resource.mithril
 local creature, picture, trait = C.creature, C.picture, C.trait
 local largest = 2147483647
-local deathRipple, aging, fireShield, counterstrike = C.spell.deathRipple, 75, C.spell.fireShield, C.spell.counterstrike
+local deathRipple, aging, fireShield, counterstrike = C.spell.deathRipple, 75, C.spell.fireShield, C.spell.counterstroke
 
 -- A court begins with a strength of 1 to 4 and grows every week. After its
 -- defeat the chamber is empty for some days.
@@ -23,13 +23,13 @@ local known = State.object("death_chamber.known")
 
 -- The strength of the court that a hero is about to fight or fights, 0 for
 -- none, and the number of its king.
-local trial = State.game("death_chamber.trial")
+local trial = State.game("death_chamber.trial") :: State.Global<C.Saved>
 local king = State.battle("death_chamber.king")
 
 local function chambers(): {W.Object}
     local list: {W.Object} = {}
     for _, one in ipairs(W.game:objects(C.object.pyramid)) do
-        if one.variant == Site.subtypes.chamber then table.insert(list, one) end
+        if one.variant == C.landmark.chamber then table.insert(list, one) end
     end
     return list
 end
@@ -58,13 +58,13 @@ local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
     if empty:get(chamber) > 0 then return Site.refuse(words.emptyChamber({days = empty:get(chamber)})) end
     if not owner.human then return false end
     local court = math.max(1, origin:get(chamber)) + grown:get(chamber)
-    if not ui:ask(words.challenge({strength = court}), {picture.creature, creature.powerLich}) then return true end
+    if not ui:ask(words.challenge({strength = court}), {picture.monster, creature.powerLich}) then return true end
     trial:set(court)
     local won = hero:fight(creature.powerLich, 1)
     trial:set(0)
     if not won then return true end
 
-    local function pay(resource: number, amount: number): number
+    local function pay(resource: C.Resource, amount: number): number
         local gain = math.min(amount, largest - math.max(0, owner:resource(resource)))
         owner:give(resource, gain)
         return gain
@@ -72,7 +72,7 @@ local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
     local treasure = pay(gold, G.measure("reward", 6000, {rank = court}))
     local spirit = if W.game:creature(creature.ghost) then creature.ghost else creature.wraith
     local count = 10 * (court + 1)
-    local pictures = {gold, treasure, picture.creature, count * 65536 + spirit}
+    local pictures = {gold, treasure, picture.monster, count * 65536 + spirit}
     if G.enabled("mithril") then
         table.insert(pictures, mithril)
         table.insert(pictures, pay(mithril, 2 + 2 * court))
@@ -108,7 +108,7 @@ local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
     end
 end
 
-local function post(battle: W.Battle, unit: number, count: number, hex: number)
+local function post(battle: W.Battle, unit: C.Creature, count: number, hex: number)
     F.post(battle, 1, unit, count, hex, 5)
 end
 
@@ -127,15 +127,15 @@ local function assemble(e: E.BattleSetup, _: E.BattleSetupResult)
     lich.minDamage += bonus
     lich:mark(trait.twoAttacks, true)
     if strength >= 3 then
-        lich:mark(trait.flying, true)
+        lich:mark(trait.flyingArmy, true)
         lich:mark(trait.noMeleePenalty, true)
     end
     if strength >= 4 then
-        lich:mark(trait.manyHeads, true)
+        lich:mark(trait.multiHeaded, true)
         lich:mark(trait.freeAttack, true)
     end
-    if strength >= 6 then lich:mark(trait.fireImmune, true) end
-    for _, hex in ipairs({41, 47, 143, 149}) do post(battle, creature.dreadKnight, strength + 1, hex) end
+    if strength >= 6 then lich:mark(trait.immuneToFireSpells, true) end
+    for _, hex in ipairs({41, 47, 143, 149}) do post(battle, creature.blackLord, strength + 1, hex) end
     for _, hex in ipairs({6, 8, 10, 176, 178, 180}) do post(battle, creature.wraith, 2 * strength + 1, hex) end
     post(battle, creature.lich, 10 * strength, 94)
 end
@@ -161,19 +161,19 @@ local function reinforce(e: E.RoundStarted, _: E.RoundStartedResult)
     end
 end
 
-local curses = {C.spell.misfortune, C.spell.disruptingRay, C.spell.weakness, C.spell.sorrow}
+local curses = {C.spell.misfortune, C.spell.disruptiveRay, C.spell.weakness, C.spell.sorrow}
 local function curse(e: E.Ordered, _: E.OrderedResult)
     local battle, actor, strength = e.battle, e.stack, trial:get()
     local lord = ruler(battle)
     if not lord or not actor or not actor.alive or e.order == "spell" then return end
     if actor.id == lord.id then
         for i = 0, math.min(3, strength) - 1 do
-            local power = math.min(200, strength + math.max(0, strength - 3) + i % 2)
+            local power: C.Amount = math.min(200, strength + math.max(0, strength - 3) + i % 2)
             lord:cast(deathRipple, lord.hex, math.min(3, power), power)
         end
         if battle.round < 2 then return end
         for _, victim in ipairs(battle:stacks(0)) do
-            if victim.alive and victim:is(trait.living) then victim:affect(aging, 5, 3) end
+            if victim.alive and victim:is(trait.alive) then victim:affect(aging, 5, 3) end
         end
     elseif actor.side == 1 then
         local power = math.min(strength, 20)
@@ -185,7 +185,7 @@ local function curse(e: E.Ordered, _: E.OrderedResult)
 end
 
 local site = Site.define("death_chamber", {{
-    subtype = Site.subtypes.chamber, name = words.name, hint = words.guarded, visit = visit,
+    subtype = C.landmark.chamber, name = words.name, hint = words.guarded, visit = visit,
     status = function(hero: W.Hero, chamber: W.Object): string
         local owner = hero.owner
         if not owner or not bit32.btest(known:get(chamber), bit32.lshift(1, owner.color)) then return words.guarded() end

@@ -6,29 +6,30 @@ local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
-local specialty = require("./hero_armies").specialty
 local spell = require("./hero_spells").id
 local unit, skill = C.creature, C.skill
 
 export type Bonus = {kind: "commander", mask: number}
-    | {kind: "opening", spell: number, hostile: boolean}
+    | {kind: "opening", spell: C.Spell, hostile: boolean}
     | {kind: "mana", amount: number}
     | {kind: "drain", amount: number}
     | {kind: "flight"}
 
+-- The talents of a Commander that a specialty teaches, by their bits in
+-- `Commanders.talent`: shooting, stare and flight.
 local gifts = table.freeze({shoot = 2 ^ 4, stare = 2 ^ 12, fly = 2 ^ 14})
 
 -- The battle and the hero sheet use the same bonus of a specialty.
-local function benefit(kind: number, subject: number, level: number): Bonus?
-    if kind == specialty.troops and subject == unit.ballista then
+local function benefit(kind: C.Specialty, subject: number, level: number): Bonus?
+    if kind == C.specialty.creature and subject == unit.ballista then
         return {kind = "commander", mask = gifts.shoot}
     end
-    if kind ~= specialty.secondary then return nil end
+    if kind ~= C.specialty.secondarySkill then return nil end
     if subject == skill.navigation then
         return {kind = "commander", mask = gifts.fly}
     elseif subject == skill.intelligence then
         return {kind = "commander", mask = gifts.stare}
-    elseif subject == skill.mysticism or subject == skill.resistance then
+    elseif subject == skill.mysticism or subject == skill.magicResistance then
         local amount = G.measure("reward", 0, {level = level, high = 1000})
         if subject == skill.mysticism then return {kind = "mana", amount = amount} end
         return {kind = "drain", amount = amount}
@@ -37,38 +38,38 @@ local function benefit(kind: number, subject: number, level: number): Bonus?
     elseif subject == skill.archery then
         return {kind = "opening", spell = spell.precision, hostile = false}
     elseif subject == skill.firstAid then
-        return {kind = "opening", spell = spell.stoneSkin, hostile = false}
+        return {kind = "opening", spell = spell.toughSkin, hostile = false}
     elseif subject == skill.sorcery then
         return {kind = "opening", spell = spell.misfortune, hostile = true}
-    elseif subject == skill.fireMagic then
+    elseif subject == skill.schoolOfFireMagic then
         return {kind = "opening", spell = spell.curse, hostile = true}
     end
     return nil
 end
 
 -- Walls, resurrection and area spells can lack a single safe target.
--- Each has a paired effect for automatic casts. -1 for none.
-local function signature(id: number): number
+-- Each has a paired effect for automatic casts.
+local function signature(id: C.Spell): C.Spell
     if id == spell.fireWall then return spell.shield end
-    if id == spell.fireball or id == spell.inferno then return spell.fireShield end
+    if id == spell.spontaneousCombustion or id == spell.fireblast then return spell.fireShield end
     if id == spell.precision then return spell.airShield end
-    if id == spell.resurrection or id == spell.animateDead then return spell.slow end
-    if id == spell.deathRipple then return spell.magicArrow end
-    if id < spell.quicksand or id > spell.summonAir then return -1 end
+    if id == spell.resurrection or id == spell.animateDead then return spell.muckAndMire end
+    if id == spell.deathRipple then return spell.magicBolt end
+    if id < spell.quicksand or id > spell.summonAirElemental then return -1 end
     local one = W.game:spell(id)
     if not one then return -1 end
-    if one.damaging and (one.level > 2 or one.area) then return spell.magicArrow end
+    if one.damaging and (one.level > 2 or one.area) then return spell.magicBolt end
     if one.area or id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle then
-        return spell.slow
+        return spell.muckAndMire
     end
     return id
 end
 
 -- The first chance is one in this many turns of the hero's stacks.
-local function interval(subject: number, id: number): number
+local function interval(subject: C.Spell, id: C.Spell): number
     local one = assert(W.game:spell(id))
     local turns = 5 * one.level
-    if id == spell.magicArrow then
+    if id == spell.magicBolt then
         turns = if subject == id then 9 else 14
     elseif one.damaging then
         turns += 3
@@ -84,7 +85,7 @@ local remaining = State.hero("specialization.next")
 local before = State.hero("specialization.mana")
 local change = State.hero("specialization.change")
 
-local function cast(battle: W.Battle, side: number, bonus: {read spell: number, read hostile: boolean})
+local function cast(battle: W.Battle, side: C.Side, bonus: {read spell: C.Spell, read hostile: boolean})
     if not battle:allows(side, bonus.spell) then return end
     for _, stack in ipairs(battle:stacks(if bonus.hostile then 1 - side else side)) do
         if stack.alive and stack:accepts(bonus.spell, side) then stack:affect(bonus.spell, 5, 3) end
@@ -92,8 +93,8 @@ local function cast(battle: W.Battle, side: number, bonus: {read spell: number, 
 end
 
 local function open(e: E.BattleStarted, _: E.BattleStartedResult)
-    local battle, delta = e.battle, {[0] = 0, 0}
-    for side = 0, 1 do
+    local battle, delta: {[C.Side]: number} = e.battle, {[0] = 0, 0}
+    for side: C.Side = 0, 1 do
         local hero = battle:hero(side)
         if not hero then continue end
         remaining:set(hero, 0)
@@ -105,18 +106,18 @@ local function open(e: E.BattleStarted, _: E.BattleStartedResult)
             delta[1 - side] -= bonus.amount
         elseif bonus and bonus.kind == "flight" then
             for _, stack in ipairs(battle:stacks(side)) do
-                if stack.alive and stack.pace > 0 and stack.tier <= 2 then stack:mark(C.trait.flying, true) end
+                if stack.alive and stack.pace > 0 and stack.tier <= 2 then stack:mark(C.trait.flyingArmy, true) end
             end
         elseif bonus and bonus.kind == "opening" and battle.magic then
             cast(battle, side, bonus)
         end
-        if hero.specialty == specialty.spell and battle.magic then
+        if hero.specialty == C.specialty.spell and battle.magic then
             local id = signature(hero.specialtySubject)
             local one = if id >= 0 then W.game:spell(id) else nil
             if one and not one.banned then remaining:set(hero, interval(hero.specialtySubject, id)) end
         end
     end
-    for side = 0, 1 do
+    for side: C.Side = 0, 1 do
         local hero = battle:hero(side)
         if not hero or delta[side] == 0 then continue end
         local mana = hero.mana

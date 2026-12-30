@@ -11,7 +11,7 @@ local chance = require("./chance")
 local unit, text = C.creature, T.enhanced_monsters
 
 type Bite = {
-    read affliction: Afflictions.Affliction, read percent: number, read living: boolean,
+    read affliction: Afflictions.Affliction, read percent: C.Amount, read living: boolean,
     read tell: (names: {read unit: string}) -> string,
 }
 local bites: {[number]: Bite} = {

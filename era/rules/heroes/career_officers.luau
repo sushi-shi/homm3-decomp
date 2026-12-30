@@ -13,26 +13,29 @@ local State = require("../api/state")
 local Secrets = require("./officer_secrets")
 local Records = require("./class_records")
 
-local specialists: {[number]: {number}} = {
+local specialists: {[C.Hero]: {number}} = {
     [4] = {0, -20, 10, -10, 0, 10, 10},
     [36] = {10, 0, -10, -20, 0, 10, 10},
     [105] = {10, 10, -10, -10, 0, 0, 10},
     [128] = {-10, -10, 10, 10, 0, 10, 0},
 }
-local weakerTraits = {2, 3, 5, 6}
+local weakerTraits: {Records.Trait} = {2, 3, 5, 6}
 local regalia = {Gear.sets.Soldier, Gear.sets.Magus, Gear.sets.Traveler}
 
 -- What the class of an officer makes of the Commander. "leader" is the hero,
 -- "ancient" what an Ancient trained, "inherited" the class before that one,
 -- "pendant" the battles with a Pendant of Sorcery, "selected" the spell the
--- player chose, -1 for that of the faction, and "opals" the Opals of Magic.
-type Leader = {read commander: number, read kills: number, read hero: number, read level: number, read worn: {boolean}}
+-- player chose, none for that of the faction, and "opals" the Opals of Magic.
+type Leader = {
+    read commander: Records.Role, read kills: number, read hero: C.Hero, read level: number, read worn: {[C.Item]: boolean},
+}
 type Career = {
-    read leader: Leader, read npc: E.Commander, read ancient: {number}, read inherited: number,
-    read pendant: number, read selected: number,
+    read leader: Leader, read npc: E.Commander, read ancient: {[Records.Trait]: number}, read inherited: Records.Role,
+    read pendant: number, read selected: C.Spell,
 }
 type Profile = {
-    maximum: number, master: boolean, traits: {number}, constant: number, dwarf: number, golem: number, spell: number,
+    maximum: number, master: boolean, traits: {[Records.Trait]: number}, constant: number, dwarf: number, golem: number,
+    spell: C.Spell,
 }
 
 -- Rebuild the live percentages from the career and confirmed stack credits.
@@ -58,7 +61,7 @@ local function measure(e: Career, opals: number, r: Profile)
         for i, n in ipairs(change) do values[i - 1] += n end
         values[8] += h.level // 20 + 1
     end
-    if A.enabled(A.WeakOfficers) then
+    if A.enabled(A.choice.weakOfficers) then
         for _, i in ipairs(weakerTraits) do values[i] -= 25 end
     end
     if h.worn[151] then
@@ -96,8 +99,8 @@ local function measure(e: Career, opals: number, r: Profile)
     r.golem = values[10]
 end
 
-local function equipped(hero: W.Hero): {boolean}
-    local worn: {boolean} = {}
+local function equipped(hero: W.Hero): {[C.Item]: boolean}
+    local worn: {[C.Item]: boolean} = {}
     for id = 0, 170 do worn[id] = false end
     for _, id in ipairs(hero.outfit) do worn[id] = true end
     return worn
@@ -108,7 +111,7 @@ local function profile(hero: W.Hero, c: Commanders.Commander): Records.Officer
     local npc = table.clone(c)
     npc.abilities = bit32.bor(npc.abilities, Commanders.gifts(hero))
     local path, kills = Careers.officer:get(hero), Careers.credits:get(hero)
-    local ancient: {number} = {}
+    local ancient: {[Records.Trait]: number} = {}
     for i = 0, 7 do ancient[i] = math.clamp(Careers.ancient[i]:get(hero), 0, 50000) end
     local chosen = Careers.officerSpell:get(hero)
     local bought = chosen > 0 and chosen <= 70 and Careers.officerBook[chosen - 1]:on(hero)
@@ -177,7 +180,7 @@ end
 
 -- What the spell of an officer does with its training, 0 for the number in
 -- the game's table. The Soul Eaters raise by their own measure.
-local healing = {[0] = 85, 100, 150, 200, 250, 350}
+local healing: {[C.Mastery]: number} = {[0] = 85, 100, 150, 200, 250, 350}
 local function spellEffect(o: Records.Officer): number
     local power = o.traits[5]
     if o.faction == 4 and (o.spell == C.spell.resurrection or o.spell == C.spell.animateDead) then
@@ -208,9 +211,9 @@ local function fit(stack: W.Stack, o: Records.Officer)
 end
 
 -- The traits of a class without any credits, for a player who chooses.
-local function preview(path: number): {number}
+local function preview(path: Records.Role): {[Records.Trait]: number}
     local values = Roles.traits(path, 0, 1, false)
-    if A.enabled(A.WeakOfficers) then
+    if A.enabled(A.choice.weakOfficers) then
         for _, i in ipairs(weakerTraits) do values[i] = math.max(1, values[i] - 25) end
     end
     if path == 25 then values[6] = values[6] // 2 end
@@ -224,7 +227,7 @@ end
 -- What the creature window tells of an officer. The way a Lancer has come
 -- and the chance of a Prospector belong to the battle.
 local distance, chance = State.side("officers.distance"), State.side("officers.chance")
-local function describe(o: Records.Officer, side: number): string
+local function describe(o: Records.Officer, side: C.Side): string
     local words = T.advanced_classes.officers
     local heading = if o.master then words.masterReport else words.classReport
     local text = heading({path = Roles.names[o.path], credits = o.kills, maximum = o.maximum})

@@ -50,17 +50,17 @@ local function advertise(e: E.Visiting, _: E.VisitingResult)
     W.ui:message(if band.amount == 1
             then words.carrier({creature = G.name("unit", band.subtype), item = item})
             else words.band({creatures = G.name("units", band.subtype), item = item}),
-        {C.picture.creature, band.subtype, C.picture.artifact, band.artifact})
+        {C.picture.monster, band.subtype, C.picture.artifact, band.artifact})
 end
 
 -- The artifacts that wait for a hero with room, first the oldest, each
 -- counted from 1.
 local waiting = State.player("monster_artifacts.waiting")
-local function held(place: number): State.Saved<W.Player>
+local function held(place: number): State.Saved<W.Player, C.Saved>
     return State.player("monster_artifacts.held" .. tostring(place))
 end
 -- What the band of the running visit carries, counted from 1, and where.
-local prize = State.hero("monster_artifacts.prize")
+local prize = State.hero("monster_artifacts.prize") :: State.Saved<W.Hero, C.Saved>
 local place = State.hero("monster_artifacts.place")
 
 -- Before a visit the player's reserve gives one artifact to a hero with room.

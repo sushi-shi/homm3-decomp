@@ -5,7 +5,7 @@ local W = require("../api/world")
 
 local R = C.resource
 
-export type Tariff = {read id: number, read reserve: number, read price: number}
+export type Tariff = {read id: C.Resource, read reserve: number, read price: number}
 
 -- Sell what lies above the reserves, each kind as far as the treasury has room
 -- for its gold.

@@ -9,7 +9,8 @@ local W = require("../api/world")
 local words, trait = T.night_patrols, C.trait
 
 -- The assassins who follow a hero, and whether they hold still in battles.
-local hired, resting = State.hero("night_patrols.company"), State.hero("night_patrols.resting")
+local hired, resting = State.hero("night_patrols.company"),
+    State.hero("night_patrols.resting") :: State.Saved<W.Hero, C.Flag>
 -- The round in which those of a side last struck, with the attempt at the battle.
 local struck = State.side("night_patrols.struck")
 
@@ -48,8 +49,8 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
     W.ui:log(words.strike())
     W.ui:sound("CLONE.82M")
     team:rename(words.assassin(), words.assassins())
-    team:mark(trait.living, false)
-    for _, id in ipairs({trait.summoned, trait.freeAttack, trait.noMorale, trait.fireImmune}) do team:mark(id, true) end
+    team:mark(trait.alive, false)
+    for _, id in ipairs({trait.summoned, trait.freeAttack, trait.noMorale, trait.immuneToFireSpells}) do team:mark(id, true) end
     team.attack = 10
     team.defense = 10
     team.health = 20
@@ -68,6 +69,10 @@ local function company(count: number): string
     return if count == 1 then words.single({count = count}) else words.company({count = count})
 end
 
+-- What the victor can take from a hero with assassins.
+export type Spoils = number
+local spoils = table.freeze({ransom = 1, company = 2})
+
 -- Bounties are settled first. A hired outlaw keeps the company.
 local function capture(e: E.HeroFought, _: E.HeroFoughtResult)
     local loser, winner = e.hero, e.opponent
@@ -77,7 +82,7 @@ local function capture(e: E.HeroFought, _: E.HeroFoughtResult)
     hired:set(loser, 0)
     local gold = C.resource.gold
     local ransom = math.min(2147483647 - math.max(0, player:resource(gold)), count * G.measure("reward", 0))
-    if player:choose(words.ransom(), {C.picture.gold, ransom, C.picture.creature, C.creature.rogue + 65536 * count}) == 1 then
+    if player:choose(words.ransom(), {C.picture.gold, ransom, C.picture.monster, C.creature.rogue + 65536 * count}) == 1 then
         player:give(gold, ransom)
     else
         hired:set(winner, math.min(1000000, hired:get(winner) + count))
@@ -97,7 +102,7 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
     if not hero or (e.item == "portrait" and ui.held >= 0) then return end
     r.handled = true
     local count = hired:get(hero)
-    local picture, caption = {C.picture.creature, C.creature.rogue}, {company(count)}
+    local picture, caption = {C.picture.monster, C.creature.rogue}, {company(count)}
     local text = if count > 0 then words.ambush() else words.noAssassins()
     if count == 0 or hero.owner ~= e.player then
         ui:message(text, picture, caption)

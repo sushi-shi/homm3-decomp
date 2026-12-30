@@ -9,15 +9,18 @@ local W = require("../api/world")
 local text = require("../api/text").long_reach
 local unit = C.creature
 
+-- What the player can switch on, a bit for each.
+export type Option = number
+local option = table.freeze({computer = 1})
 local settings = Options.of("long_reach")
 
 local function options(_: E.SetupReady, _r: E.SetupReadyResult)
-    settings.choose(text.title(), {{bit = 1, label = text.allowAI()}})
+    settings.choose(text.title(), {{bit = 1 :: Option, label = text.allowAI()}})
 end
 
 -- The cursor, the computer and the final order all ask this same question.
 local function thrust(stack: W.Stack, target: W.Stack, _computer: boolean): Combat.Offer?
-    if H.gap(stack, target) ~= 2 or not target:is(C.trait.living) or target:is(C.trait.undead) then return nil end
+    if H.gap(stack, target) ~= 2 or not target:is(C.trait.alive) or target:is(C.trait.undead) then return nil end
     local life, count = target.life, stack.count
     local strength = if stack.creature == unit.halberdier then 2 else 1
     local damage = G.measure("power", math.min(life, count * strength), {
@@ -38,10 +41,10 @@ local reach = Combat.order({
     units = {unit.pikeman, unit.halberdier},
     target = "enemy",
     alternate = true,
-    computer = function() return settings.has(1) end,
+    computer = function() return settings.has(1 :: Option) end,
     hint = function(_unit: number): string return text.hint() end,
     weigh = thrust,
 })
 
-return table.freeze({options = options, simulate = reach.simulate, offer = reach.propose, thrust = reach.perform,
-    describe = reach.describe})
+return table.freeze({option = option, options = options, simulate = reach.simulate, offer = reach.propose,
+    thrust = reach.perform, describe = reach.describe})

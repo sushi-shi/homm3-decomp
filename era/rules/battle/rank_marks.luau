@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local W = require("../api/world")
 local Ranks = require("./stack_ranks")
@@ -10,30 +11,31 @@ local ui = W.ui
 --     0x13 + n   n chevrons, for a rank from 1 to 4
 --     0x18       a sword, for five ranks
 --     0x19 + n   n + 1 banners
-local chevrons, sword, flags = 0x13, 0x18, 0x19
+type Glyph = number
+local glyph = table.freeze({chevrons = 0x13, sword = 0x18, banner = 0x19})
 
-local function letter(font: string, number: number): string
+local function letter(font: string, number: Glyph): string
     return ui:glyph(font, number) or ""
 end
 
 -- Braces make a mark golden.
-local function bannerMark(font: string, banners: number): string
+local function bannerMark(font: string, banners: C.Amount): string
     if banners < 1 then return "" end
-    local mark = letter(font, flags + math.min(3, banners - 1))
+    local mark = letter(font, glyph.banner + math.min(3, banners - 1))
     return if banners == 1 then mark else "{" .. mark .. "}"
 end
 
-local function rankMark(font: string, rank: number): string
-    local one = letter(font, sword)
+local function rankMark(font: string, rank: Training.Grade): string
+    local one = letter(font, glyph.sword)
     if rank >= 10 then return "{" .. one .. one .. "}" end
     local line = if rank >= 5 then "{" .. one .. "}" else ""
     local rest = rank % 5
-    return if rest > 0 then line .. letter(font, chevrons + rest) else line
+    return if rest > 0 then line .. letter(font, glyph.chevrons + rest) else line
 end
 
 -- The line above the number of a stack.
 local function count(e: E.CountShown, r: E.CountShownResult)
-    local font, rank, banners = "Verd10B.fnt", 0, 0
+    local font, rank: Training.Grade, banners = "Verd10B.fnt", 0, 0
     local stack, troop = e.stack, e.troop
     if stack then
         local f = Ranks.of(stack)

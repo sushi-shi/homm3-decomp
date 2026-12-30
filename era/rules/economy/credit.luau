@@ -13,11 +13,12 @@ local R, most = C.resource, Loans.most
 local usual = 4
 
 -- The interest is one part in `divisor`.
-type Line = {read owed: number, read due: number, read divisor: number, read nextDay: number}
-type Lines = {[number]: Line}
+type Line = {read owed: number, read due: number, read divisor: number, read nextDay: C.Saved}
+type Lines = {[C.Resource]: Line}
 
 local debt: {State.Saved<W.Player>}, installment: {State.Saved<W.Player>} = {}, {}
-local rate: {State.Saved<W.Player>}, payday: {State.Saved<W.Player>} = {}, {}
+-- The rate stays unwritten as long as it is the usual one.
+local rate: {State.Saved<W.Player, C.Saved>}, payday: {State.Saved<W.Player, C.Saved>} = {}, {}
 for id = 0, R.gold do
     debt[id + 1] = State.player("project_credit.debt" .. tostring(id))
     installment[id + 1] = State.player("project_credit.installment" .. tostring(id))
@@ -25,7 +26,7 @@ for id = 0, R.gold do
     payday[id + 1] = State.player("project_credit.payday" .. tostring(id))
 end
 
-local function lineOf(owner: W.Player, id: number): Line
+local function lineOf(owner: W.Player, id: C.Resource): Line
     local divisor = rate[id + 1]:get(owner)
     return {
         owed = debt[id + 1]:get(owner), due = installment[id + 1]:get(owner),
@@ -44,7 +45,7 @@ local function keep(owner: W.Player, lines: Lines)
     end
 end
 
-local shown = {R.crystal, R.gems, R.gold, R.mercury, R.ore, R.sulfur, R.wood}
+local shown: {C.Resource} = {R.crystal, R.gems, R.gold, R.mercury, R.ore, R.sulfur, R.wood}
 -- With `changed` in place of the lines that are saved.
 local function describe(owner: W.Player, changed: Lines): string
     local rows: {string} = {}
@@ -62,13 +63,13 @@ local function account(owner: W.Player): string
     return describe(owner, {})
 end
 
-local function limit(owner: W.Player, id: number): number
+local function limit(owner: W.Player, id: C.Resource): number
     return (if id == R.gold then 3000 else 6) + 2 * owner:income(id)
 end
 
 -- The line after another loan, or nothing if the lender refuses. An emergency
 -- doubles the limit and the interest.
-local function extend(owner: W.Player, id: number, principal: number, urgent: boolean): Line?
+local function extend(owner: W.Player, id: C.Resource, principal: number, urgent: boolean): Line?
     local old, today = lineOf(owner, id), W.game.day
     -- An additional loan may never defer an installment already due.
     if old.owed > 0 and old.nextDay <= today then return nil end
@@ -83,7 +84,7 @@ local function extend(owner: W.Player, id: number, principal: number, urgent: bo
     }
 end
 
-local function borrow(owner: W.Player, id: number, urgent: boolean, label: string): Loans.Order
+local function borrow(owner: W.Player, id: C.Resource, urgent: boolean, label: string): Loans.Order
     local room = (if urgent then 2 else 1) * limit(owner, id) - lineOf(owner, id).owed
     local function quote(amount: number): Loans.Terms?
         local line = extend(owner, id, amount, urgent)
@@ -96,7 +97,7 @@ local function borrow(owner: W.Player, id: number, urgent: boolean, label: strin
     return {label = label, most = math.min(room, most - owner:resource(id)), quote = quote}
 end
 
-local function repay(owner: W.Player, id: number, label: string): Loans.Order
+local function repay(owner: W.Player, id: C.Resource, label: string): Loans.Order
     local function quote(_: number): Loans.Terms?
         local old = lineOf(owner, id)
         if old.owed == 0 or owner:resource(id) < old.owed then return nil end
@@ -112,14 +113,14 @@ end
 
 -- Only ordinary projects with a price. The Grail, boats and the buildings that
 -- come with others have needs of their own.
-local function ordinary(building: number): boolean
-    return building ~= C.building.shipyard and (building <= C.building.blacksmith or building >= C.building.dwelling1)
+local function ordinary(building: C.Building): boolean
+    return building ~= C.building.shipyard and (building <= C.building.blacksmith or building >= C.building.dwelling0)
 end
 
 type Loan = {read price: Tally.Bundle, read credit: Tally.Bundle, read lines: Lines}
 
 -- What the owner lacks for a building, if the lender covers all of it.
-local function shortfall(town: W.Town, owner: W.Player, building: number): Loan?
+local function shortfall(town: W.Town, owner: W.Player, building: C.Building): Loan?
     if not ordinary(building) or not town:ready(building) then return nil end
     local price: Tally.Bundle, credit: Tally.Bundle, lines: Lines = {}, {}, {}
     local short = false
@@ -141,7 +142,7 @@ local function lend(owner: W.Player, loan: Loan)
     end
 end
 
-local function project(town: W.Town, owner: W.Player, building: number): Loans.Order?
+local function project(town: W.Town, owner: W.Player, building: C.Building): Loans.Order?
     local function quote(_: number): Loans.Terms?
         local loan = shortfall(town, owner, building)
         if not loan then return nil end
@@ -167,7 +168,7 @@ end
 
 local function orders(town: W.Town, owner: W.Player): {Loans.Order}
     local list: {Loans.Order} = {}
-    for building = 0, C.building.upgradedDwelling7 do
+    for building = 0, C.building.dwelling6Upg do
         local order = project(town, owner, building)
         if order then table.insert(list, order) end
     end

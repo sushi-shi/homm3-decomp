@@ -25,11 +25,11 @@ end
 
 local skill, spell = C.skill, C.spell
 local skills = {
-    skill.wisdom, skill.sorcery, skill.fireMagic, skill.leadership, skill.resistance,
-    skill.luck, skill.intelligence, skill.archery, skill.ballistics, skill.offence,
+    skill.wisdom, skill.sorcery, skill.schoolOfFireMagic, skill.leadership, skill.magicResistance,
+    skill.luck, skill.intelligence, skill.archery, skill.siegeBallistics, skill.offense,
 }
 local spells = {
-    spell.fireWall, spell.berserk, spell.inferno, spell.fireShield, spell.fireball, spell.sacrifice, spell.armageddon,
+    spell.fireWall, spell.berserk, spell.fireblast, spell.fireShield, spell.spontaneousCombustion, spell.sacrifice, spell.firestorm,
 }
 local power, knowledge = 2, 3
 local basis, highest = 13, 95
@@ -70,12 +70,12 @@ local function offering(e: E.HeroFought, _: E.HeroFoughtResult)
         hero.army:add(C.creature.imp, imps)
         local gift = { count = imps, hero = hero.name }
         player:message(if imps == 1 then text.oneImp(gift) else text.manyImps(gift),
-            {C.picture.creature, C.creature.imp + 65536 * imps})
+            {C.picture.monster, C.creature.imp + 65536 * imps})
     end
     local own = hero:base(power)
     if own > 1 and own <= 249 then
         hero:improve(power, -1)
-        player:message(text.payment({ hero = hero.name, power = own - 1 }), {C.picture.power, 0})
+        player:message(text.payment({ hero = hero.name, power = own - 1 }), {C.picture.primarySkillPower, 0})
         return
     end
     for _, piece in ipairs(hero.worn) do
@@ -84,7 +84,7 @@ local function offering(e: E.HeroFought, _: E.HeroFoughtResult)
             break
         end
     end
-    player:message(text.forfeiture(), {C.picture.creature, C.creature.devil})
+    player:message(text.forfeiture(), {C.picture.monster, C.creature.devil})
     hero:fight(C.creature.devil, 3)
 end
 

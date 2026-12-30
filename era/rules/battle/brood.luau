@@ -11,7 +11,7 @@ local trait = C.trait
 -- the field. The front half stands toward the enemy.
 --
 --     attacker  . # > .      defender  . < # .
-local function landing(battle: W.Battle, side: number, anchor: number, wide: boolean): number?
+local function landing(battle: W.Battle, side: C.Side, anchor: C.Hex, wide: boolean): C.Hex?
     local front = if side == 1 then -1 else 1
     local function open(hex: number): boolean
         return H.valid(hex) and battle:free(hex)
@@ -31,7 +31,7 @@ local function nest(e: E.RoundStarted, _: E.RoundStartedResult)
     for side = 0, 1 do
         for _, stack in ipairs(battle:stacks(side)) do
             if stack.creature ~= scorpicore.id or not stack.alive or stack.slot == 0 then continue end
-            local hex = landing(battle, side, stack.hex, scorpicore:is(trait.wide))
+            local hex = landing(battle, side, stack.hex, scorpicore:is(trait.doubleWide))
             local young = if hex then battle:summon(side, scorpicore.id, 2, hex) else nil
             if young then young:mark(trait.summoned, true) end
         end

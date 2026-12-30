@@ -33,8 +33,8 @@ local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- The band beside a treasure that has to be beaten first.
-local treasures: {[number]: boolean} = {
-    [C.object.artifact] = true, [C.object.pandorasBox] = true, [C.object.scholar] = true, [C.object.spellScroll] = true,
+local treasures: {[C.Object]: boolean} = {
+    [C.object.artifact] = true, [C.object.blackBox] = true, [C.object.scholar] = true, [C.object.spellScroll] = true,
 }
 local around = {{-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}, {-1, -1}, {0, -1}, {1, -1}}
 local function guardian(object: W.Object): W.Object?
@@ -82,19 +82,19 @@ local function dailyBands(_: E.TurnStarted, _r: E.TurnStartedResult)
 end
 
 -- A Commander who shoots strikes at full strength when ordered to strike.
-local lowered = State.stack("bow.lowered")
+local lowered = State.stack("bow.lowered") :: State.Saved<W.Stack, C.Creature>
 local function lowerBow(e: E.Ordering, r: E.OrderingResult)
     local stack = e.stack
     if r.cancel or not stack or stack.creature < C.creature.paladinA or stack.creature > C.creature.astralSpiritD
-        or not stack:is(C.trait.shooter) then return end
-    stack:mark(C.trait.shooter, false)
+        or not stack:is(C.trait.shootingArmy) then return end
+    stack:mark(C.trait.shootingArmy, false)
     lowered:set(stack, stack.creature)
 end
 
 local function raiseBow(e: E.Ordered, _r: E.OrderedResult)
     local stack = e.stack
     if not stack or lowered:get(stack) == 0 then return end
-    if lowered:get(stack) == stack.creature then stack:mark(C.trait.shooter, true) end
+    if lowered:get(stack) == stack.creature then stack:mark(C.trait.shootingArmy, true) end
     lowered:set(stack, 0)
 end
 
@@ -106,7 +106,7 @@ end
 
 -- Machines and stacks that have lost their wits do not strike back.
 local function ready(e: E.StackNumber, r: E.StackNumberResult)
-    if e.stack:is(C.trait.siege) or e.stack.disabled then r.value = 0 end
+    if e.stack:is(C.trait.catapult) or e.stack.disabled then r.value = 0 end
 end
 
 local function auras(_: E.Configuring, _r: E.ConfiguringResult)
@@ -123,7 +123,7 @@ end
 
 local function tactics(e: E.Aiming, r: E.AimingResult)
     local battle, target = e.battle, e.target
-    if not target or battle:human(battle.control) or (r.spell ~= C.spell.fireball and r.spell ~= C.spell.inferno
+    if not target or battle:human(battle.control) or (r.spell ~= C.spell.spontaneousCombustion and r.spell ~= C.spell.fireblast
         and r.spell ~= C.spell.meteorShower) then return end
     local rank = battle:mastery(battle.control, C.spell.berserk, target)
     if rank < 0 then return end

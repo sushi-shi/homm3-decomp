@@ -34,17 +34,29 @@ local function rank(battle: W.Battle, stack: W.Stack): number
     return math.min(math.max(0, game.day - 1) // days, math.clamp(level + game.difficulty, 1, 10))
 end
 
--- What a guard can draw: a kind, a detail and a level of the table of ranks.
--- The third entry is the second one again and is never drawn.
-local function one(kind: string, detail: string | number, level: number): Lines.Line
+-- What a guard can draw. The numbers are saved with a battle.
+type Talent = number
+local talent = table.freeze({
+    twoAttacks = 1, partialBlock = 2, partialBlockAgain = 3, iceRay = 4, dispelHelpful = 5, flight = 6, charge = 7,
+    freeAttack = 8, doubleBlow = 9, fireElementals = 10, returns = 11, advancedMagicBolt = 12, closeShot = 13,
+    extendedAttack = 14, multiHeaded = 15, noMeleePenalty = 16, reborn = 17, openingMagicBolt = 18, magicBolt = 19,
+    spontaneousCombustion = 20, sorrow = 21, misfortune = 22, weakness = 23, mindWard = 24, paralyze = 25,
+    lightningBolt = 26, earthWard = 27, protectionFromAir = 28, spellShield = 29, resistance = 30,
+})
+
+-- The line of each talent: a kind, a detail and a level of the table of
+-- ranks. The detail of most is a sign or a spell, but L wants to know how much
+-- of a blow is held off and l which creature comes.
+local function one(kind: string, detail: C.Spell | string, level: C.Amount): Lines.Line
     return Lines.plain(kind, if type(detail) == "string" then string.byte(detail) else detail, level)
 end
 local drawn: {Lines.Line} = {
-    one("f", "D", 1), one("L", 29, 30), one("L", 29, 30), one("j", 16, 50), one("c", 78, 100), one("f", "F", 1),
-    one("f", "c", 1), one("f", "R", 1), one("e", "=", 100), one("l", 114, 25), one("f", "b", 1), one("K", 15, 75),
-    one("f", "s", 1), one("f", "B", 1), one("f", "A", 1), one("f", "E", 1), one("f", "r", 1), one("j", 15, 50),
-    one("k", 15, 50), one("k", 21, 25), one("K", 50, 50), one("j", 52, 50), one("j", 45, 50), one("w", "m", 1),
-    one("a", 74, 20), one("K", 17, 25), one("w", "E", 1), one("s", 30, 0), one("g", "%", 50), one("W", "+", 30),
+    one("f", "D", 1), one("L", 29 :: C.Amount, 30), one("L", 29 :: C.Amount, 30), one("j", 16, 50),
+    one("c", 78, 100), one("f", "F", 1), one("f", "c", 1), one("f", "R", 1), one("e", "=", 100),
+    one("l", 114 :: C.Creature, 25), one("f", "b", 1), one("K", 15, 75), one("f", "s", 1), one("f", "B", 1),
+    one("f", "A", 1), one("f", "E", 1), one("f", "r", 1), one("j", 15, 50), one("k", 15, 50), one("k", 21, 25),
+    one("K", 50, 50), one("j", 52, 50), one("j", 45, 50), one("w", "m", 1), one("a", 74, 20), one("K", 17, 25),
+    one("w", "E", 1), one("s", 30, 0), one("g", "%", 50), one("W", "+", 30),
 }
 
 -- The draw of each place, kept for a battle that is fought again: up to four
@@ -53,8 +65,8 @@ local picks: {State.Saved<W.Battle>} = {}
 for slot = 1, 7 do picks[slot] = State.battle("guard_talents.picks." .. tostring(slot)) end
 local span = 31 ^ 4
 
-local function numbers(code: number): {number}
-    local list: {number} = {}
+local function numbers(code: number): {Talent}
+    local list: {Talent} = {}
     while code > 0 do
         table.insert(list, code % 31)
         code //= 31
@@ -64,8 +76,8 @@ end
 
 local function draw(stack: W.Stack): number
     local own = Lines.of(stack.creature)
-    local available: {number} = {}
-    for n, line in ipairs(drawn) do
+    local available: {Talent} = {}
+    for n: Talent, line in ipairs(drawn) do
         if n == 3 or Lines.has(own, line.kind, line.detail) or (n == 17 and stack.casts > 3)
             or ((n == 13 or n == 16) and stack.shots <= 0) then continue end
         table.insert(available, n)

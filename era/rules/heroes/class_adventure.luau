@@ -5,23 +5,22 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
-local specialty = require("./hero_armies").specialty
 local A = require("./class_traits")
 local Career = require("./class_career")
 local Records = require("./class_records")
 
 local sites = C.object
 
-local reviewSites = {sites.pandorasBox, sites.event, sites.scholar, sites.seerHut, sites.university, sites.witchHut}
+local reviewSites = {sites.blackBox, sites.event, sites.scholar, sites.seer, sites.university, sites.witchHut}
 local lessonOdds = {25, 28, 33, 35, 40}
-local lessons: {[number]: {number}} = {
+local lessons: {[C.Object]: {C.Primary}} = {
     [sites.arena] = {0, 1},
-    [sites.schoolOfWar] = {0, 1},
-    [sites.schoolOfMagic] = {2, 3},
-    [sites.marlettoTower] = {1, 1},
+    [sites.warSchool] = {0, 1},
+    [sites.magicSchool] = {2, 3},
+    [sites.defenseTower] = {1, 1},
     [sites.gardenOfRevelation] = {3, 3},
-    [sites.mercenaryCamp] = {0, 0},
-    [sites.schoolOfPower] = {2, 2},
+    [sites.mercCamp] = {0, 0},
+    [sites.powerSchool] = {2, 2},
     [sites.library] = {0, 3},
 }
 
@@ -45,13 +44,13 @@ local function visited(e: E.Visited, _: E.VisitedResult)
     end
     local learning, lesson = hero:rank(C.skill.learning), lessons[site]
     if learning == 0 or not lesson or sum(hero) <= lore:get(hero) then return end
-    local special = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.learning
+    local special = hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == C.skill.learning
     if not A.chance(lessonOdds[learning] + (if special then 15 else 0)) then return end
     local stat = G.roll(lesson[1], lesson[2])
     if hero:primaryRoom(stat) < 1 then return end
     hero:improve(stat, 1)
     if e.human then
-        W.ui:message(T.advanced_classes.adventure.extraLesson({hero = hero.name}), {C.picture.attack + stat, 1})
+        W.ui:message(T.advanced_classes.adventure.extraLesson({hero = hero.name}), {C.picture.primarySkillAttack + stat, 1})
     end
 end
 
@@ -60,7 +59,7 @@ end
 -- units of the find, 0 after a rest.
 local function plunder(hero: W.Hero, low: number, high: number): number
     local career = A.following(hero)
-    if career.level < 4 or (career.path ~= A.Explorer and career.path ~= A.Hunter) then return 0 end
+    if career.level < 4 or (career.path ~= A.path.explorer and career.path ~= A.path.hunter) then return 0 end
     if A.chance(50) then
         local cost = hero.lastStep
         local refund = if cost < 150 then cost else cost - cost // 2
@@ -133,7 +132,7 @@ local function appeal(h: Records.Adventurer): {probability: number, extra: numbe
 end
 
 local function diplomacyPrice(): number
-    return if A.enabled(A.ClassicDiplomacy) then 250 else 200
+    return if A.enabled(A.choice.classicDiplomacy) then 250 else 200
 end
 
 local function growthRank(h: Records.Adventurer): number

@@ -11,18 +11,18 @@ local Preferences = require("./preferences")
 local ui, game, words = W.ui, W.game, T.spell_research
 local resource, building = C.resource, C.building
 local tower, conflux = 2, 8
-local libraryId = building.extra2
+local libraryId = building.extra1
 
 -- A town knows its research from the first day on. The game is saved with
 -- the scroll under research, the scrolls that stay for good and the day of
 -- the last payment. A scroll is a bit from the first of floor 1, six a floor.
 local ready = State.town("spell_research.ready")
 local shown = State.town("spell_research.library")
-local pending = State.town("spell_research.pending")
+local pending = State.town("spell_research.pending") :: State.Saved<W.Town, C.Saved>
 local locked = State.town("spell_research.locks")
-local paid = State.town("spell_research.day")
+local paid = State.town("spell_research.day") :: State.Saved<W.Town, C.Saved>
 -- The faction the reserves were made for, from 1.
-local home = State.town("spell_research.faction")
+local home = State.town("spell_research.faction") :: State.Saved<W.Town, C.Saved>
 
 -- The spells still to come on a floor, in their secret order. Four of them
 -- share a number, counted from 1.
@@ -33,8 +33,8 @@ for level = 1, 5 do
     for i = 1, 18 do packs[level][i] = State.town("spell_research.deck" .. level .. "." .. i) end
 end
 
-local function loadDeck(town: W.Town, level: number): {number}
-    local deck: {number} = {}
+local function loadDeck(town: W.Town, level: number): {C.Spell}
+    local deck: {C.Spell} = {}
     for i = 0, held[level]:get(town) - 1 do
         local pack = packs[level][i // 4 + 1]:get(town)
         table.insert(deck, bit32.extract(pack, i % 4 * 7, 7))
@@ -42,7 +42,7 @@ local function loadDeck(town: W.Town, level: number): {number}
     return deck
 end
 
-local function saveDeck(town: W.Town, level: number, deck: {number})
+local function saveDeck(town: W.Town, level: number, deck: {C.Spell})
     local before = held[level]:get(town)
     held[level]:set(town, #deck)
     for i = 0, (math.max(before, #deck) + 3) // 4 - 1 do
@@ -52,15 +52,15 @@ local function saveDeck(town: W.Town, level: number, deck: {number})
     end
 end
 
-local function slotOf(level: number, place: number): number
+local function slotOf(level: number, place: number): C.Id
     return (level - 1) * 6 + place - 1
 end
 
-local function isLocked(town: W.Town, slot: number): boolean
+local function isLocked(town: W.Town, slot: C.Id): boolean
     return bit32.btest(locked:get(town), bit32.lshift(1, slot))
 end
 
-local function openSlot(town: W.Town): number
+local function openSlot(town: W.Town): C.Id
     local slot = pending:get(town) - 1
     return if slot >= 0 and not isLocked(town, slot) then slot else -1
 end
@@ -71,7 +71,7 @@ local function release(town: W.Town)
     pending:set(town, 0)
 end
 
-local function seal(town: W.Town, slot: number)
+local function seal(town: W.Town, slot: C.Id)
     if pending:get(town) - 1 == slot then release(town) end
     locked:set(town, bit32.bor(locked:get(town), bit32.lshift(1, slot)))
 end
@@ -90,10 +90,10 @@ end
 
 -- The spells a floor can still get, in a random order. A Tower without its
 -- Library offers the scroll of the Library first.
-local function shuffle(town: W.Town, level: number): {number}
+local function shuffle(town: W.Town, level: number): {C.Spell}
     local normal = 6 - level
     local library = hasLibrary(town)
-    local used: {[number]: boolean} = {}
+    local used: {[C.Spell]: boolean} = {}
     for place = 1, normal + 1 do
         local spell = town:scroll(level, place)
         if spell < 0 then continue end
@@ -101,7 +101,7 @@ local function shuffle(town: W.Town, level: number): {number}
         if required then seal(town, slotOf(level, place)) end
         if place <= normal or library or required then used[spell] = true end
     end
-    local deck: {number} = {}
+    local deck: {C.Spell} = {}
     if level > controls.guildLimit(town.faction) then return deck end
     if town.faction == tower and not library then
         local spell = town:scroll(level, normal + 1)
@@ -112,7 +112,7 @@ local function shuffle(town: W.Town, level: number): {number}
         end
     end
     local fixed = #deck
-    local id = 0
+    local id: C.Spell = 0
     local spell = game:spell(id)
     while spell do
         if spell.level == level and not used[id] and town:suits(id) then table.insert(deck, id) end
@@ -130,7 +130,7 @@ local function prepare(town: W.Town)
     release(town)
     locked:set(town, 0)
     paid:set(town, 0)
-    local decks: {{number}} = {}
+    local decks: {{C.Spell}} = {}
     for level = 1, 5 do decks[level] = shuffle(town, level) end
     for level, deck in ipairs(decks) do
         saveDeck(town, level, deck)
@@ -174,11 +174,11 @@ local function built(e: E.Constructed, _: E.ConstructedResult)
 end
 
 type Shelf = {
-    level: number, place: number, slot: number, spell: W.Spell, deck: {number}, permanent: boolean, open: boolean,
+    level: number, place: number, slot: C.Id, spell: W.Spell, deck: {C.Spell}, permanent: boolean, open: boolean,
     cost: {number}, offers: number, hint: string, notice: string,
 }
 
-local ingredients = {resource.mercury, resource.sulfur, resource.crystal, resource.gems, resource.gold}
+local ingredients: {C.Resource} = {resource.mercury, resource.sulfur, resource.crystal, resource.gems, resource.gold}
 
 -- What a scroll offers its player now. The price is for the next draw.
 local function shelf(town: W.Town, player: W.Player, level: number, place: number): Shelf?
@@ -225,7 +225,7 @@ end
 -- the spells that were not offered, followed by the one that was declined.
 local function exchange(town: W.Town, player: W.Player, s: Shelf, choice: number, finish: boolean)
     for i, id in ipairs(ingredients) do player:take(id, s.cost[i]) end
-    local deck: {number} = {}
+    local deck: {C.Spell} = {}
     for i = s.offers + 1, #s.deck do table.insert(deck, s.deck[i]) end
     table.insert(deck, s.spell.id)
     if s.offers == 2 then table.insert(deck, s.deck[3 - choice]) end
@@ -247,29 +247,78 @@ local function show(spell: W.Spell, text: string, right: boolean)
     if right then ui:popup(text, picture) else ui:message(text, picture) end
 end
 
-local function setText(window: W.Window, number: number, text: string)
+-- The windows of the research, by their numbers in the files that lay them out.
+export type Dialog = number
+local dialog = table.freeze({guild = 506, price = 507, offer = 508, remaining = 509})
+
+-- Each window counts its own items. Some have the same number, such as the two
+-- buttons with one meaning and a key for each.
+--
+-- The items of the window with the price of a draw. The prices share their
+-- numbers with the pictures of the resources.
+export type PricePart = number
+local pricePart = table.freeze({
+    state = 1, name = 2, advice = 3, status = 4, unused = 5, mercury = 6, sulfur = 7, crystal = 8, gems = 9, gold = 10,
+    scroll = 15, finishButton = 20, finishBox = 21, hintLine = 25, buttonBox = 30, cancelButton = 30721,
+    payButton = 30722,
+})
+-- Those of the window with the spells to choose from.
+export type OfferPart = number
+local offerPart = table.freeze({
+    accept = 1, keep = 2, hintLine = 3, left = 5, right = 6, buttonBox = 10, heading = 11, leftName = 12, rightName = 13,
+    leftMark = 15, rightMark = 16,
+})
+-- Those of the window with the spells still to come. The spells have their own
+-- numbers.
+export type RemainingPart = number
+local remainingPart = table.freeze({
+    firstSpell = 0, lastSpell = 116, level1 = 200, level2 = 201, level3 = 202, level4 = 203, level5 = 204,
+    heading = 210, okayBox = 30720, okayEscape = 30721, okayEnter = 30722,
+})
+-- Those of the guild itself. Each level has ten numbers for its scrolls, and
+-- the lid on a scroll that stays for good has 200 more.
+export type GuildPart = number
+local guildPart = table.freeze({
+    firstScroll = 0, emptyBack = 6, orb = 42, help = 43, view = 44, back = 45, hintLine = 46, sphere = 47, orbSpell = 48,
+    purseBack = 49, purse = 50, lid = 200, leave = 30722,
+})
+-- What `click` tells of an item that nobody asked for.
+export type Press = number
+local press = table.freeze({elsewhere = -1})
+
+-- The frames of scrollBox.def, the box around a spell of an offer.
+export type BoxFrame = number
+local boxFrame = table.freeze({plain = 0, marked = 1})
+-- Those of TPMAGES.def, a scroll without its spell.
+export type ScrollFrame = number
+local scrollFrame = table.freeze({open = 0, closed = 1})
+-- The only one of emptSpel.def.
+export type EmptyFrame = number
+local emptyFrame = table.freeze({nothing = 0})
+
+local function setText(window: W.Window, number: C.Control, text: string)
     local item = window:part(number)
     if item then item.text = text end
 end
 
-local function setHint(window: W.Window, number: number, text: string)
+local function setHint(window: W.Window, number: C.Control, text: string)
     local item = window:part(number)
     if item then item.hint = text end
 end
 
-local function setVisible(window: W.Window, number: number, on: boolean)
+local function setVisible(window: W.Window, number: C.Control, on: boolean)
     local item = window:part(number)
     if item then item.visible = on end
 end
 
-local function setEnabled(window: W.Window, number: number, on: boolean)
+local function setEnabled(window: W.Window, number: C.Control, on: boolean)
     local item = window:part(number)
     if item then item.enabled = on end
 end
 
--- Waits for a click on one of these items, by its number in the layout: -1 for
--- any other, nothing after Escape. The second result tells of the right button.
-local function click(window: W.Window, numbers: {number}): (number?, boolean)
+-- Waits for a click on one of these items, by its number in the layout. Nothing
+-- after Escape. The second result tells of the right button.
+local function click(window: W.Window, numbers: {C.Control}): (C.Control?, boolean)
     local clicked = window:wait()
     if not clicked then return nil, false end
     for _, number in ipairs(numbers) do
@@ -278,7 +327,7 @@ local function click(window: W.Window, numbers: {number}): (number?, boolean)
     return -1, false
 end
 
-local function pictures(window: W.Window, numbers: {number})
+local function pictures(window: W.Window, numbers: {C.Control})
     for _, number in ipairs(numbers) do
         local item = window:part(number)
         if item then
@@ -290,13 +339,12 @@ end
 
 -- The price of a draw: to pay for it, or to finish the open scroll for free.
 local function ask(s: Shelf): ("pay" | "finish")?
-    local window = ui:layout("srm_gm_ask", 507, false)
+    local window = ui:layout("srm_gm_ask", 507 :: Dialog, false)
     if not window then return nil end
-    local scroll, finish, box, pay, leave = 15, 20, 21, 30722, 30721
-    pictures(window, {scroll})
-    setEnabled(window, finish, s.open)
+    pictures(window, {pricePart.scroll})
+    setEnabled(window, pricePart.finishButton, s.open)
     if s.open then
-        for _, place in ipairs({{finish, 167, 446}, {box, 166, 445}}) do
+        for _, place in ipairs({{pricePart.finishButton, 167, 446}, {pricePart.finishBox, 166, 445}}) do
             local item = window:part(place[1])
             if item then
                 item.x = place[2]
@@ -304,27 +352,28 @@ local function ask(s: Shelf): ("pay" | "finish")?
             end
         end
     end
-    setEnabled(window, pay, s.offers > 0)
-    local picture = window:part(scroll)
+    setEnabled(window, pricePart.payButton, s.offers > 0)
+    local picture = window:part(pricePart.scroll)
     if picture then picture.frame = s.spell.id end
-    setText(window, 1, if s.open then words.unavailable() else words.available())
-    setText(window, 2, s.spell.name)
-    setText(window, 3, if s.open then words.continueHelp() else words.beginHelp())
-    setText(window, 4, s.notice)
+    setText(window, 1 :: PricePart, if s.open then words.unavailable() else words.available())
+    setText(window, 2 :: PricePart, s.spell.name)
+    setText(window, 3 :: PricePart, if s.open then words.continueHelp() else words.beginHelp())
+    setText(window, 4 :: PricePart, s.notice)
     for i, cost in ipairs(s.cost) do setText(window, 5 + i, tostring(cost)) end
-    setHint(window, scroll, s.spell.name)
-    setHint(window, pay, if s.open then words.payToContinue() else words.payToBegin())
-    setHint(window, finish, words.finish())
-    setHint(window, leave, words.cancel())
+    setHint(window, pricePart.scroll, s.spell.name)
+    setHint(window, pricePart.payButton, if s.open then words.payToContinue() else words.payToBegin())
+    setHint(window, pricePart.finishButton, words.finish())
+    setHint(window, pricePart.cancelButton, words.cancel())
     local answer: ("pay" | "finish")? = nil
     while true do
-        local number, right = click(window, {scroll, finish, pay, leave})
-        if number == scroll then
+        local number: PricePart?, right = click(window,
+            {pricePart.scroll, pricePart.finishButton, pricePart.payButton, pricePart.cancelButton})
+        if number == pricePart.scroll then
             show(s.spell, s.spell.text, right)
-        elseif number == finish or number == pay then
-            answer = if number == pay then "pay" else "finish"
+        elseif number == pricePart.finishButton or number == pricePart.payButton then
+            answer = if number == pricePart.payButton then "pay" else "finish"
             break
-        elseif number == nil or number == leave then
+        elseif number == nil or number == pricePart.cancelButton then
             break
         end
     end
@@ -334,50 +383,50 @@ end
 
 -- One of two spells, or the only one: which, and whether it stays for good.
 local function choose(s: Shelf): (number?, boolean)
-    local window = ui:layout("srm_gm_choice", 508, false)
+    local window = ui:layout("srm_gm_choice", 508 :: Dialog, false)
     if not window then return nil, false end
-    local accept, keep, left, right, head, name, mark = 1, 2, 5, 6, 11, 12, 15
     local chosen: number? = if s.offers == 1 then 1 else nil
     local offers: {W.Spell} = {}
     local wide = false
-    pictures(window, {left, right})
+    pictures(window, {offerPart.left, offerPart.right})
     for i = 1, s.offers do
         local spell = assert(game:spell(s.deck[i]))
         table.insert(offers, spell)
         wide = wide or #spell.shortName > 15
-        local picture = window:part(left + i - 1)
+        local picture = window:part(offerPart.left + i - 1)
         if picture then picture.frame = spell.id end
-        setText(window, name + i - 1, spell.shortName)
-        setHint(window, left + i - 1, spell.shortName)
+        setText(window, offerPart.leftName + i - 1, spell.shortName)
+        setHint(window, offerPart.left + i - 1, spell.shortName)
     end
     if s.offers == 1 then
-        for _, place in ipairs({{left, 86}, {name, 74}, {right, 86}}) do
+        for _, place in ipairs({{offerPart.left, 86}, {offerPart.leftName, 74}, {offerPart.right, 86}}) do
             local item = window:part(place[1])
             if item then item.x = place[2] end
         end
     end
     if wide then
-        for number = name, name + 1 do
+        for number = offerPart.leftName, offerPart.leftName + 1 do
             local item = window:part(number)
             if item then item.height = 44 end
         end
     end
-    setText(window, head, if s.offers == 2 then words.chooseSpell() else words.onlySpell())
-    setHint(window, accept, words.accept())
-    setHint(window, keep, words.decline())
-    setEnabled(window, accept, chosen ~= nil)
-    setEnabled(window, keep, chosen ~= nil)
+    setText(window, offerPart.heading, if s.offers == 2 then words.chooseSpell() else words.onlySpell())
+    setHint(window, offerPart.accept, words.accept())
+    setHint(window, offerPart.keep, words.decline())
+    setEnabled(window, offerPart.accept, chosen ~= nil)
+    setEnabled(window, offerPart.keep, chosen ~= nil)
     local finish = false
     while true do
-        local number, inspected = click(window, {accept, keep, left, right})
+        local number: OfferPart?, inspected = click(window,
+            {offerPart.accept, offerPart.keep, offerPart.left, offerPart.right})
         if number == nil then
             chosen = nil
             break
-        elseif number == accept or number == keep then
-            finish = number == accept
+        elseif number == offerPart.accept or number == offerPart.keep then
+            finish = number == offerPart.accept
             break
-        elseif number == left or number == right then
-            local side = number - left + 1
+        elseif number == offerPart.left or number == offerPart.right then
+            local side = number - offerPart.left + 1
             local spell = offers[side]
             if spell and (inspected or chosen == side) then
                 -- The second click on the same spell explains it.
@@ -385,11 +434,11 @@ local function choose(s: Shelf): (number?, boolean)
             elseif spell then
                 chosen = side
                 for i = 0, 1 do
-                    local frame = window:part(mark + i)
-                    if frame then frame.frame = if side == i + 1 then 1 else 0 end
+                    local frame = window:part(offerPart.leftMark + i)
+                    if frame then frame.frame = if side == i + 1 then 1 :: BoxFrame else 0 :: BoxFrame end
                 end
-                setEnabled(window, accept, true)
-                setEnabled(window, keep, true)
+                setEnabled(window, offerPart.accept, true)
+                setEnabled(window, offerPart.keep, true)
             end
         end
     end
@@ -400,18 +449,17 @@ end
 -- The spells still to come, floor by floor in the order of their numbers, so
 -- that nobody can read the next offer from it.
 local function remaining(town: W.Town, popup: boolean)
-    local window = ui:layout("gavspdlg.txt", 509, false)
+    local window = ui:layout("gavspdlg.txt", 509 :: Dialog, false)
     if not window then return end
-    local line, head, box, okay, enter = 200, 210, 30720, 30721, 30722
-    local spells: {number} = {}
-    for id = 0, 116 do setVisible(window, id, false) end
-    setText(window, head, words.remaining())
+    local spells: {RemainingPart} = {}
+    for id: RemainingPart = 0, 116 do setVisible(window, id, false) end
+    setText(window, remainingPart.heading, words.remaining())
     local y = 42
     for level = 1, 5 do
         local deck = loadDeck(town, level)
         if #deck == 0 or town:scrolls(level) == 0 then continue end
         table.sort(deck)
-        local caption = window:part(line + level - 1)
+        local caption = window:part(remainingPart.level1 + level - 1)
         if caption then
             caption.y = y
             caption.text = words.level({level = level})
@@ -436,18 +484,18 @@ local function remaining(town: W.Town, popup: boolean)
         y += 40
     end
     if popup then
-        for id = box, enter do setVisible(window, id, false) end
+        for id = remainingPart.okayBox, remainingPart.okayEnter do setVisible(window, id, false) end
         window:peek()
         window:close()
         return
     end
     pictures(window, spells)
     local numbers = table.clone(spells)
-    table.insert(numbers, okay)
-    table.insert(numbers, enter)
+    table.insert(numbers, remainingPart.okayEscape)
+    table.insert(numbers, remainingPart.okayEnter)
     while true do
         local number = click(window, numbers)
-        if number == nil or number == okay or number == enter then break end
+        if number == nil or number == remainingPart.okayEscape or number == remainingPart.okayEnter then break end
         local spell = game:spell(number)
         if spell then show(spell, spell.text, true) end
     end
@@ -463,7 +511,7 @@ local function sellBook(town: W.Town, player: W.Player)
         ui:message(game:phrase(737, {}) or "")
         return
     end
-    local cost, picture = 500, {C.picture.artifact, C.item.spellBook}
+    local cost, picture = 500, {C.picture.artifact, C.item.spellbook}
     if player:resource(resource.gold) < cost then
         ui:message(words.cannotBuyBook({cost = cost}), picture)
     elseif ui:ask(words.buyBook({cost = cost}), picture) then
@@ -491,7 +539,6 @@ local guildPictures = {
     "TPMageCs.pcx", "TPMageRm.pcx", "TPMageTw.pcx", "TPMageIn.pcx", "TPMageNc.pcx", "TPMageDn.pcx", "TPMageSt.pcx",
     "TPMageFr.pcx", "TPMageEl.pcx",
 }
-local orb, help, view, empty, orbSpell, purse, cover, leave = 42, 43, 44, 6, 48, 50, 200, 30722
 
 local function drawGuild(window: W.Window, town: W.Town, player: W.Player, own: boolean)
     local open, highest = openSlot(town), 5
@@ -500,7 +547,7 @@ local function drawGuild(window: W.Window, town: W.Town, player: W.Player, own: 
         local full = 6 - level + (if hasLibrary(town) then 1 else 0)
         for place = 1, 7 - level do
             local number = (level - 1) * 10 + place - 1
-            local item, lid = window:part(number), window:part(cover + number)
+            local item, lid = window:part(number), window:part(guildPart.lid + number)
             if not item then continue end
             if level > highest or place > full then
                 item.visible = false
@@ -509,7 +556,7 @@ local function drawGuild(window: W.Window, town: W.Town, player: W.Player, own: 
             local s = shelf(town, player, level, place)
             if not s or s.open then
                 item.picture = "TPMAGES.def"
-                item.frame = 1
+                item.frame = 1 :: ScrollFrame
                 if s then item.height = 63 end
             else
                 item.picture = "SpellScr.def"
@@ -522,22 +569,22 @@ local function drawGuild(window: W.Window, town: W.Town, player: W.Player, own: 
             if s then
                 item.hint = if s.open and not own then "Under research" else s.hint
                 if s.permanent and lid then lid.hint = s.hint end
-                if s.open and own then setHint(window, orb, s.hint) end
+                if s.open and own then setHint(window, guildPart.orb, s.hint) end
             end
         end
     end
-    local light, spell = window:part(orb), window:part(orbSpell)
+    local light, spell = window:part(guildPart.orb), window:part(guildPart.orbSpell)
     local lit = open >= 0 and own
-    setEnabled(window, orb, lit)
+    setEnabled(window, guildPart.orb, lit)
     if light then light.picture = if lit then "splsph_a.def" else "emptSpel.def" end
     if spell then
         spell.picture = if lit then "spells.def" else "emptSpel.def"
-        spell.frame = if lit then town:scroll(open // 6 + 1, open % 6 + 1) else 0
+        spell.frame = if lit then town:scroll(open // 6 + 1, open % 6 + 1) else 0 :: EmptyFrame
     end
-    for id = 0, 7 do setText(window, purse + id, short(player:resource(id))) end
+    for id = 0, 7 do setText(window, guildPart.purse + id, short(player:resource(id))) end
 end
 
-local greeted = State.profile("ResearchGreeting", 1)
+local greeted = State.profile("ResearchGreeting", 1) :: State.Global<C.Flag>
 
 local function details(s: Shelf): string
     if s.open then return words.pendingHelp() .. s.spell.text end
@@ -568,31 +615,31 @@ end
 local function visit(e: E.Clicked, r: E.ClickedResult)
     local town, player = assert(e.town), game.current
     if e.slot > building.mageGuild1 + 4 or not player or not ready:on(town) then return end
-    if town.faction == conflux and town:has(building.grail) then return end
+    if town.faction == conflux and town:has(building.holyGrail) then return end
     -- A town that another faction has rebuilt has other spells.
     if home:get(town) ~= town.faction + 1 then prepare(town) end
     openLibrary(town)
-    local window = ui:layout("srm_gm_rebuild", 506, true)
+    local window = ui:layout("srm_gm_rebuild", 506 :: Dialog, true)
     if not window then return end
     r.handled = true
     local own = town.owner == player
-    local numbers: {number} = {orb}
+    local numbers: {GuildPart} = {guildPart.orb}
     for level = 1, 5 do
         for place = 1, 7 - level do
             local number = (level - 1) * 10 + place - 1
             table.insert(numbers, number)
-            table.insert(numbers, cover + number)
+            table.insert(numbers, guildPart.lid + number)
         end
     end
     pictures(window, numbers)
-    pictures(window, {help})
-    setVisible(window, empty, false)
-    local tower = window:part(view)
+    pictures(window, {guildPart.help})
+    setVisible(window, guildPart.emptyBack, false)
+    local tower = window:part(guildPart.view)
     local scene = guildPictures[town.faction + 1]
     if tower and scene then tower.picture = scene end
-    setHint(window, leave, words.leave())
-    table.insert(numbers, help)
-    table.insert(numbers, leave)
+    setHint(window, guildPart.leave, words.leave())
+    table.insert(numbers, guildPart.help)
+    table.insert(numbers, guildPart.leave)
     drawGuild(window, town, player, own)
     window:show()
     if own and greeted:get() ~= 0 then
@@ -602,10 +649,10 @@ local function visit(e: E.Clicked, r: E.ClickedResult)
     sellBook(town, player)
     drawGuild(window, town, player, own)
     while true do
-        local number, right = click(window, numbers)
-        if number == nil or number == leave then break end
+        local number: GuildPart?, right = click(window, numbers)
+        if number == nil or number == guildPart.leave then break end
         if number < 0 then continue end
-        if number == help then
+        if number == guildPart.help then
             if own and right then
                 remaining(town, true)
             elseif own and ui:ask(words.instructions() .. "\n\n" .. words.viewRemaining()) then
@@ -614,12 +661,12 @@ local function visit(e: E.Clicked, r: E.ClickedResult)
             continue
         end
         local open = openSlot(town)
-        local scroll = number % cover
-        local slot = if number == orb then open else scroll // 10 * 6 + scroll % 10
+        local scroll = number % guildPart.lid
+        local slot = if number == guildPart.orb then open else scroll // 10 * 6 + scroll % 10
         if slot < 0 or (slot == open and not own) then continue end
         local s = shelf(town, player, slot // 6 + 1, slot % 6 + 1)
         if not s then continue end
-        if right or number >= cover or not own then
+        if right or number >= guildPart.lid or not own then
             show(s.spell, details(s), right)
         else
             research(town, player, s)
@@ -630,4 +677,7 @@ local function visit(e: E.Clicked, r: E.ClickedResult)
     town:instruct()
 end
 
-return table.freeze({begin = begin, built = built, visit = visit})
+return table.freeze({
+    dialog = dialog, pricePart = pricePart, offerPart = offerPart, remainingPart = remainingPart, guildPart = guildPart,
+    press = press, boxFrame = boxFrame, scrollFrame = scrollFrame, emptyFrame = emptyFrame,
+    begin = begin, built = built, visit = visit})

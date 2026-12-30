@@ -15,8 +15,8 @@ local jobsDone = State.object("artificer.jobs")
 
 -- Most upgrades advance one place in the artifact list. Exceptions
 -- specify the result explicitly. Prices are for the first job of the day.
-type Upgrade = {read cost: number, read bars: number?, read to: number?}
-local upgrades: {[number]: Upgrade} = {
+type Upgrade = {read cost: number, read bars: number?, read to: C.Item?}
+local upgrades: {[C.Item]: Upgrade} = {
     [7] = {cost = 1000}, [13] = {cost = 1000}, [19] = {cost = 1000},
     [25] = {cost = 1000}, [76] = {cost = 1000}, [118] = {cost = 1000},
     [8] = {cost = 1500}, [14] = {cost = 1500}, [20] = {cost = 1500}, [26] = {cost = 1500},
@@ -62,11 +62,11 @@ local recipes = {
 type Service = "improve" | "exchange" | "combine" | "craft"
 -- An order uses up worn or packed pieces and brings one artifact.
 type Job = {
-    read uses: {W.Piece}, read from: number, read to: number, read cost: number, read bars: number, read combines: boolean,
+    read uses: {W.Piece}, read from: C.Item, read to: C.Item, read cost: number, read bars: number, read combines: boolean,
 }
 
 local function tradable(id: number): boolean
-    return id >= item.centaurAxe and id ~= item.artifactLock and id ~= item.highlightedSlot
+    return id >= item.centaursAxe and id ~= item.artifactLock and id ~= item.highlightedSlot
 end
 
 local function worth(id: number): number
@@ -254,6 +254,10 @@ local function order(hero: W.Hero, workshop: W.Object, owner: W.Player, job: Job
     return true
 end
 
+-- What the Artificer pays with.
+export type Payment = number
+local payment = table.freeze({gold = 1, mithril = 2})
+
 local function sell(hero: W.Hero, owner: W.Player)
     local ui = W.ui
     local goods: {W.Piece} = {}
@@ -273,7 +277,7 @@ local function sell(hero: W.Hero, owner: W.Player)
     local id = goods[row].artifact
     local prices = {words.goldPrice({gold = G.measure("reward", worth(id))})}
     if G.enabled("mithril") then table.insert(prices, words.mithrilPrice({mithril = worth(id) // 4000 + 1})) end
-    local way = ui:pick(words.sellItem({artifact = G.name("artifact", id)}), prices)
+    local way: Payment? = ui:pick(words.sellItem({artifact = G.name("artifact", id)}), prices)
     if not way then return end
     local currency = if way == 2 then mithril else gold
     local amount = if way == 2 then worth(id) // 4000 + 1 else G.measure("reward", worth(id))
@@ -341,7 +345,7 @@ local function visit(hero: W.Hero, workshop: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("artificer", {{
-    subtype = Site.subtypes.workshop, name = words.name, visit = visit,
+    subtype = C.landmark.workshop, name = words.name, visit = visit,
     hint = function(): string return words.time({movement = G.measure("duration", 0)}) end,
     worth = function(_: W.Hero, _: W.Object): number return 1200 end,
 }})

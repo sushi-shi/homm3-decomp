@@ -28,7 +28,7 @@ local words = T.advanced_classes.officers
 local spell = C.spell
 
 local credits = {5, 10, 20, 30, 50}
-local function pick(hero: W.Hero, c: Commanders.Commander, id: number, choose: boolean)
+local function pick(hero: W.Hero, c: Commanders.Commander, id: C.Spell, choose: boolean)
     local o, owner = Officers.profile(hero, c), hero.owner
     local initial, bought = Roles.factionSpell[c.faction], Careers.officerBook[id]
     local study = game:spell(id)
@@ -53,36 +53,39 @@ local function pick(hero: W.Hero, c: Commanders.Commander, id: number, choose: b
     end
 end
 
-local box, title, okay = 40, 60, 30722
-local function illustrated(hero: W.Hero, c: Commanders.Commander, school: {number}, window: W.Window)
+-- The items of the window: the pictures of the spells, their boxes and the title.
+export type Control = number
+local control = table.freeze({picture = 1, box = 40, title = 60})
+local okay = Layout.button.okay
+local function illustrated(hero: W.Hero, c: Commanders.Commander, school: {C.Spell}, window: W.Window)
     local numbers = {okay}
     for i, id in ipairs(school) do
         local study = game:spell(id)
         Layout.frame(window, i, id)
         if study then Layout.hint(window, i, study.name) end
         table.insert(numbers, i)
-        table.insert(numbers, box + i - 1)
+        table.insert(numbers, control.box + i - 1)
     end
-    Layout.text(window, title, words.chooseSpell())
+    Layout.text(window, control.title, words.chooseSpell())
     Layout.hint(window, okay, words.confirmSpell())
     Layout.open(window, numbers)
     while true do
         local current = Officers.profile(hero, c).spell
-        for i, id in ipairs(school) do Layout.frame(window, box + i - 1, if id == current then 1 else 0) end
+        for i, id in ipairs(school) do Layout.frame(window, control.box + i - 1, if id == current then 1 else 0) end
         local number, right = Layout.click(window, numbers)
         if not number or number == okay then return end
-        local id = school[number] or school[number - box + 1]
+        local id = school[number] or school[number - control.box + 1]
         local study = if id then game:spell(id) else nil
         if right and study then
             ui:popup(study.text)
         elseif id then
-            pick(hero, c, id, number >= box)
+            pick(hero, c, id, number >= control.box)
         end
     end
 end
 
 -- Without the pictures of the mod a list serves.
-local function listed(hero: W.Hero, c: Commanders.Commander, school: {number})
+local function listed(hero: W.Hero, c: Commanders.Commander, school: {C.Spell})
     while true do
         local current, rows = Officers.profile(hero, c).spell, {} :: {string}
         for _, id in ipairs(school) do
@@ -134,28 +137,28 @@ end
 
 -- The Shield of a Hierophant and the Bloodlust of an Ogre Leader do more for
 -- one blow. The number is that of the spell, for the stack under it.
-local charge = State.stack("officers.charge")
-local function charged(stack: W.Stack?, id: number): boolean
+local charge = State.stack("officers.charge") :: State.Saved<W.Stack, C.Spell>
+local function charged(stack: W.Stack?, id: C.Spell): boolean
     return stack ~= nil and charge:get(stack) == id and stack:effect(id) > 0
 end
 
-local function elemental(battle: W.Battle, side: number, o: Records.Officer, hero: W.Hero)
+local function elemental(battle: W.Battle, side: C.Side, o: Records.Officer, hero: W.Hero)
     local level = o.level
     local factor = if level >= 55 then 25 elseif level >= 50 then 20 elseif level >= 30 then 10 else 5
     local power = o.traits[5]
     local health = A.percent((30 + factor * level) * o.magic, power)
     if hero.id == C.hero.alamar or hero.id == C.hero.thunar then health = A.percent(health, 3 * level + 122) end
-    if hero:wears(C.item.monstersPower) then health += 1000 end
+    if hero:wears(C.item.ironfistOfTheOgre) then health += 1000 end
     for _, one in ipairs(battle:stacks(side)) do
         -- The spell lies on those that were called before.
         if one.creature ~= C.creature.airElemental or not one.alive or not one:is(C.trait.summoned)
-            or one:effect(spell.summonAir) > 0 then continue end
+            or one:effect(spell.summonAirElemental) > 0 then continue end
         one.count = 1
         one.health = math.clamp(health, 1, 1000000)
         one.maxDamage = math.clamp((level + 8) * o.magic * power // 100, 1, 1000000)
         one.minDamage = math.clamp((level + 2) * o.magic * power // 150, 1, 1000000)
         one.speed = 7
-        one:affect(spell.summonAir, 99, 3)
+        one:affect(spell.summonAirElemental, 99, 3)
         return
     end
 end
@@ -170,10 +173,10 @@ local function cast(e: E.Ordered, _: E.OrderedResult)
     if not c then return end
     local o = Officers.profile(hero, c)
     local id, power = stack.spell, o.traits[5]
-    if o.faction == 8 and id == spell.summonAir then elemental(e.battle, stack.side, o, hero) end
+    if o.faction == 8 and id == spell.summonAirElemental then elemental(e.battle, stack.side, o, hero) end
     if not target or not target.alive then return end
     local friend = target.side == stack.side
-    if friend and ((o.faction == 1 and id == spell.shield) or (o.faction == 6 and id == spell.bloodlust)) then
+    if friend and ((o.faction == 1 and id == spell.shield) or (o.faction == 6 and id == spell.bloodLust)) then
         charge:set(target, if target:effect(id) > 0 then id else 0)
     end
     if o.faction == 4 and friend and id ~= spell.resurrection and id ~= spell.animateDead then

@@ -24,7 +24,7 @@ local touches: {[number]: Touch} = {
 }
 local function touch(source: W.Stack, target: W.Stack): boolean
     local gift = touches[source.creature]
-    if not gift or (gift.living and not target:is(trait.living)) or G.roll(1, 40) > 20 then return false end
+    if not gift or (gift.living and not target:is(trait.alive)) or G.roll(1, 40) > 20 then return false end
     return source:cast(gift.spell, target.hex, 0, 3) and gift.silence
 end
 
@@ -33,7 +33,7 @@ end
 local drainOne, drainMany, riseOne, riseMany = 362, 363, 364, 365
 local function devour(ghost: W.Stack, target: W.Stack, killed: number, lost: number)
     local kind, health = game:creature(ghost.creature), ghost.health
-    if lost > 0 and kind and not target:is(trait.clone) and not target:is(trait.siege)
+    if lost > 0 and kind and not target:is(trait.clone) and not target:is(trait.catapult)
         and target.creature ~= unit.ghost and not table.find(emissaries, target.creature) then
         local gained = math.min(lost, killed * health + ghost.wound)
         local rest = ghost.wound - gained
@@ -74,7 +74,7 @@ end
 local function again(e: E.StackNumber, r: E.StackNumberResult)
     local stack = e.stack
     if stack.creature >= unit.paladinA and stack.creature <= unit.astralSpiritD
-        and stack:is(trait.shooter) and stack:is(trait.twoAttacks) then r.value += 1 end
+        and stack:is(trait.shootingArmy) and stack:is(trait.twoAttacks) then r.value += 1 end
 end
 
 -- ------------------------------------------------------- a Santa Gremlin
@@ -83,7 +83,7 @@ end
 -- help.
 local function freeze(e: E.StackTurn, _: E.StackTurnResult)
     local stack = e.stack
-    if stack.creature ~= unit.santaGremlin or stack.spell ~= spell.iceBolt then return end
+    if stack.creature ~= unit.santaGremlin or stack.spell ~= spell.iceRay then return end
     local low, high = (stack.count - 1) // 2, stack.count // 2
     stack.spellPower = if low == high then low else G.roll(low, high)
 end
@@ -91,10 +91,10 @@ end
 -- Called whenever a stack is formed or has taken another shape.
 local function arm(stack: W.Stack)
     if stack.creature == unit.santaGremlin then
-        stack.spell = spell.iceBolt
+        stack.spell = spell.iceRay
         stack.spellRank = 0
         stack.spellPower = stack.count // 2
-    elseif stack.spell == spell.iceBolt then
+    elseif stack.spell == spell.iceRay then
         stack.spell = -1
     end
 end

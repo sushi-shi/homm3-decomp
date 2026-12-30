@@ -6,7 +6,6 @@ local C = require("../api/catalog")
 local Chance = require("../api/numbers")
 local W = require("../api/world")
 local Signature = require("./signature_spells")
-local specialty = require("./hero_armies").specialty
 local unit = C.creature
 
 -- Leave campaign heroes' fixed bonuses alone. Only the five elemental
@@ -15,11 +14,11 @@ local function elementals(_: E.Configuring, _r: E.ConfiguringResult)
     local game = W.game
     for id = 0, 155 do
         local hero = game:hero(id)
-        if not hero or hero.specialty ~= specialty.fixedTroops then continue end
+        if not hero or hero.specialty ~= C.specialty.creatureUniversal then continue end
         local troops = hero.specialtySubject
         if troops ~= unit.fireElemental and troops ~= unit.waterElemental and troops ~= unit.earthElemental
             and troops ~= unit.psychicElemental and troops ~= unit.airElemental then continue end
-        if game.rules:specialty(id, specialty.troops, troops, -1, -1, 0, 0, 0) then
+        if game.rules:specialty(id, C.specialty.creature, troops, -1, -1, 0, 0, 0) then
             game.rules:specialtyText(id, "", T.creature_specialists.elemental())
         end
     end
@@ -32,21 +31,21 @@ end
 -- Exactly one point per level. Defense gets what Attack leaves.
 local function growth(e: E.TroopStats, r: E.TroopStatsResult)
     local hero, creature = assert(e.hero), assert(e.creature)
-    if not e.specialty or hero.specialty ~= specialty.troops then return end
+    if not e.specialty or hero.specialty ~= C.specialty.creature then return end
     local points = math.max(0, hero.level)
     local attack = attackPoints(points)
     r.replaced = true
     r.attack += attack
     r.defense += points - attack
-    if not creature:is(C.trait.machine) then r.speed += 1 end
+    if not creature:is(C.trait.siegeWeapon) then r.speed += 1 end
 end
 
 local function troops(_: E.Configuring, _r: E.ConfiguringResult)
     local attack = attackPoints(5)
     local bonus = {attack = attack, defense = 5 - attack}
     local text, rules = T.creature_specialists, W.game.rules
-    rules:describeSpecialty(specialty.troops, -1, text.troops(bonus))
-    rules:describeSpecialty(specialty.troops, unit.ballista, text.ballista(bonus))
+    rules:describeSpecialty(C.specialty.creature, -1, text.troops(bonus))
+    rules:describeSpecialty(C.specialty.creature, unit.ballista, text.ballista(bonus))
 end
 
 local function damageBoost(tier: number): number
@@ -61,7 +60,7 @@ local function troopRules(): boolean
     return G.enabled("creature_specialists") or G.enabled("advanced_classes")
 end
 
-local function gainsHealth(id: number): boolean
+local function gainsHealth(id: C.Creature): boolean
     return id ~= unit.skeleton and id ~= unit.vampire
 end
 
@@ -73,7 +72,7 @@ end
 -- their level and health by the hero's.
 local function hardened(e: E.TroopStats, r: E.TroopStatsResult)
     local hero = assert(e.hero)
-    if not e.specialty or hero.specialty ~= specialty.troops or troopRules() then return end
+    if not e.specialty or hero.specialty ~= C.specialty.creature or troopRules() then return end
     if hero.specialtySubject == unit.ballista or not gainsHealth(hero.specialtySubject) then return end
     local damage = damageBoost(assert(e.creature).tier - 1)
     r.health += extraHealth(r.health, math.max(1, hero.level))
@@ -105,7 +104,7 @@ end
 local function describe(e: E.HeroText, r: E.HeroTextResult)
     local hero, words = e.hero, T.specialization
     local level, kind, subject = math.max(1, hero.level), hero.specialty, hero.specialtySubject
-    if kind == specialty.troops and subject ~= unit.ballista then
+    if kind == C.specialty.creature and subject ~= unit.ballista then
         local creature = W.game:creature(subject)
         if troopRules() or not creature then return end
         r.text = words.troops({creatures = creature.plural, percent = 5 * (level // creature.tier)})
@@ -114,7 +113,7 @@ local function describe(e: E.HeroText, r: E.HeroTextResult)
                 damage = damageBoost(creature.tier - 1), health = Chance.percentage(extraHealth(10000, level)),
             })
         end
-    elseif kind == specialty.spell then
+    elseif kind == C.specialty.spell then
         local id = Signature.spell(subject)
         if id < 0 then return end
         r.text ..= "\n\n" .. words.freeCast({frequency = Signature.interval(subject, id), spell = G.name("spell", id)})

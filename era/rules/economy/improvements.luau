@@ -13,15 +13,15 @@ local R, O = C.resource, C.object
 -- for a number of days.
 local improved = State.object("mithril.improved")
 local boost = State.object("mithril.days")
--- The next lesson of a Witch Hut or a shrine, plus one. It stays the same
--- until somebody buys it.
-local offered = State.object("mithril.offer")
+-- The next lesson of a Witch Hut or a shrine, by its place in the list. It
+-- stays the same until somebody buys it.
+local offered = State.object("mithril.offer") :: State.Saved<W.Object, C.Row>
 
 -- ---------------------------------------------------------- finding bars
 
 -- Mithril takes the place of the goods in some piles and fires. After a
 -- find up to 35 of the kind are passed over.
-local function seed(kind: number)
+local function seed(kind: C.Object)
     local skip = 0
     for _, site in ipairs(W.game:objects(kind)) do
         if skip > 0 then
@@ -106,7 +106,7 @@ local function dawn(_: E.DayStarted, _: E.DayStartedResult)
     end
     -- On Mondays each computer player improves one mine, gold first.
     if game.weekday ~= 1 then return end
-    local done: {[number]: boolean} = {}
+    local done: {[C.Color]: boolean} = {}
     for _, gold in ipairs({true, false}) do
         for _, mine in ipairs(mines) do
             local owner = mine.owner
@@ -205,7 +205,7 @@ local function training(home: W.Object, balance: number): Offer?
 end
 
 local function newLesson(hut: W.Object, balance: number): Offer?
-    local choices: {number} = {}
+    local choices: {C.Skill} = {}
     for id = 0, 27 do
         local skill = W.game:skill(id)
         if skill and id ~= hut.lesson and not skill.banned then table.insert(choices, id) end
@@ -225,10 +225,10 @@ local function newSpell(shrine: W.Object, balance: number): Offer?
     local taught = W.game:spell(current)
     if not taught or taught.level > 3 then return nil end
     local level = taught.level
-    local choices: {number} = {}
+    local choices: {C.Spell} = {}
     for id = 0, 69 do
         local spell = W.game:spell(id)
-        if spell and spell.level == level and id ~= C.spell.titanBolt and id ~= current and not spell.banned and not spell.barred then
+        if spell and spell.level == level and id ~= C.spell.titansLightningBolt and id ~= current and not spell.banned and not spell.barred then
             table.insert(choices, id)
         end
     end
@@ -243,7 +243,7 @@ end
 
 local function exits(monolith: W.Object, player: W.Player): boolean
     local game, ui = W.game, W.ui
-    local kind = if monolith.site == O.twoWayMonolith then O.twoWayMonolith else O.oneWayExit
+    local kind = if monolith.site == O.lithTwoway then O.lithTwoway else O.lithOnewayExit
     local found = false
     for _, exit in ipairs(game:objects(kind)) do
         local place = exit.square
@@ -275,7 +275,7 @@ local function quote(site: W.Object, player: W.Player, balance: number): Offer?
         return if improved:on(site) then nil else offer(balance, 5, words.boostYield(), stays(site))
     elseif kind == O.university then
         return if improved:on(site) then nil else offer(balance, 4, words.improveUniversity(), stays(site))
-    elseif kind == O.oneWayEntrance or kind == O.twoWayMonolith then
+    elseif kind == O.lithOnewayEntrance or kind == O.lithTwoway then
         local reveal = offer(balance, 1, words.revealExits(), function() return exits(site, player) end)
         if reveal then reveal.pictures = {} end
         return reveal
@@ -322,7 +322,7 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     local site, player, square = e.object, e.player, e.square
     if not site or not player or not square or not (e.right or e.ctrl) then return end
     if e.right and (site.square ~= square or site.kind ~= site.site
-        or (e.ctrl and site.site == O.twoWayMonolith)) then return end
+        or (e.ctrl and site.site == O.lithTwoway)) then return end
     local balance = player:resource(R.mithril)
     if balance < 1 then return end
     if site.site == O.town then
@@ -356,7 +356,7 @@ local function study(e: E.Visited, _: E.VisitedResult)
     if not hero or not school or school.site ~= O.university or not improved:on(school) then return end
     local owner = hero.owner
     if not owner then return end
-    local lessons: {number} = {}
+    local lessons: {C.Skill} = {}
     for slot = 0, 3 do
         local id = school:course(slot)
         if id >= 0 and hero:skill(id) == 1 and not table.find(lessons, id) and #lessons < 2 then table.insert(lessons, id) end

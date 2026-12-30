@@ -11,7 +11,7 @@ local c, skill, item = C.creature, C.skill, C.item
 
 local function insight(hero: W.Hero): number
     local points = hero:skill(skill.eagleEye)
-    if hero.specialty == C.specialty.skill and hero.specialtySubject == skill.eagleEye then points += 1 end
+    if hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == skill.eagleEye then points += 1 end
     if hero:wears(item.birdOfPerception) then points += 1 end
     if hero:wears(item.stoicWatchman) then points += 1 end
     if hero:wears(item.emblemOfCognizance) then points += 2 end
@@ -20,7 +20,7 @@ end
 
 local tactical = Combat.played(function(hero: W.Hero?, _: W.Army): boolean
     return hero ~= nil and (hero:skill(skill.eagleEye) > 0
-        or (hero.specialty == C.specialty.skill and hero.specialtySubject == skill.eagleEye)
+        or (hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == skill.eagleEye)
         or hero:wears(item.birdOfPerception) or hero:wears(item.stoicWatchman)
         or hero:wears(item.emblemOfCognizance))
 end)
@@ -43,7 +43,7 @@ local function suppressionHint(_: E.Configuring, _r: E.ConfiguringResult)
         eagleEye.name = text.skill()
         for rank = 1, 3 do eagleEye:setText(rank, text.training({rank = game:rankName(rank), points = rank})) end
     end
-    game.rules:describeSpecialty(C.specialty.skill, skill.eagleEye, text.specialty())
+    game.rules:describeSpecialty(C.specialty.secondarySkill, skill.eagleEye, text.specialty())
     for id = item.birdOfPerception, item.emblemOfCognizance do
         local artifact = game:artifact(id)
         if not artifact then continue end
@@ -68,7 +68,7 @@ local function intercept(e: E.SpellReaches, r: E.SpellReachesResult)
     if target.creature == c.warZealot or r.taker ~= target.id then return end
     for _, guard in ipairs(battle:stacks(1 - side)) do
         if guard.creature ~= c.warZealot or not guard.alive or guard.disabled or guard.control == side
-            or guard:effect(C.spell.magicMirror) == 0 or not guard:accepts(e.spell, side) then continue end
+            or guard:effect(C.spell.backlash) == 0 or not guard:accepts(e.spell, side) then continue end
         local chance = G.measure("chance", 0, {creature = c.warZealot, quantity = guard.count})
         if chance <= 0 or not N.succeeds(chance) then continue end
         r.taker = guard.id
@@ -77,7 +77,7 @@ local function intercept(e: E.SpellReaches, r: E.SpellReachesResult)
         if G.roll(1, 100) > guard.mirror then return end
         local choices: {number} = {}
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and stack.control == side and stack.creature ~= c.arrowTowers and stack:accepts(e.spell, 1 - side) then
+            if stack.alive and stack.control == side and stack.creature ~= c.arrowTower and stack:accepts(e.spell, 1 - side) then
                 table.insert(choices, stack.id)
             end
         end
@@ -106,48 +106,50 @@ end
 
 -- The first two species of a friendly line are pupil and graduate.
 -- Other teachers may participate on both sides.
-type Line = {number}
+type Learner = number
+local learner = table.freeze({pupil = 1, graduate = 2})
+type Line = {C.Creature}
 type Pair = {Line}
 local rivals: {Pair} = {
     {{c.angel, c.archangel, c.supremeArchangel}, {c.devil, c.archDevil, c.hellBaron}},
-    {{c.titan, c.lordOfThunder}, {c.blackDragon, c.darknessDragon}},
-    {{c.genie, c.masterGenie}, {c.efreeti, c.efreetSultan}},
+    {{c.greaterTitan, c.lordOfThunder}, {c.blackDragon, c.darknessDragon}},
+    {{c.genie, c.caliph}, {c.efreet, c.efreetSultan}},
     {{c.orc, c.orcChieftain, c.boar}, {c.woodElf, c.grandElf, c.pegasus, c.silverPegasus}},
     {{c.pixie, c.sprite}, {c.imp, c.familiar}},
     {{c.greenDragon, c.goldDragon, c.diamondDragon}, {c.boneDragon, c.ghostDragon, c.bloodDragon}},
-    {{c.rustDragon}, {c.gorgon, c.mightyGorgon}},
-    {{c.cavalier, c.champion}, {c.blackKnight, c.dreadKnight}},
+    {{c.rustDragon}, {c.copperGorgon, c.bronzeGorgon}},
+    {{c.cavalier, c.champion}, {c.blackKnight, c.blackLord}},
 }
 local schools: {Pair} = {
     {{c.mage, c.archMage, c.enchanter}, {c.monk, c.zealot, c.warZealot}},
-    {{c.archer, c.marksman, c.sharpshooter, c.arcticSharpshooter, c.lavaSharpshooter},
+    {{c.lightCrossbowman, c.heavyCrossbowman, c.sharpshooter, c.arcticSharpshooter, c.lavaSharpshooter},
         {c.woodElf, c.grandElf, c.sharpshooter, c.arcticSharpshooter, c.lavaSharpshooter}},
     {{c.griffin, c.royalGriffin, c.firebird, c.phoenix, c.sacredPhoenix},
         {c.roc, c.thunderbird, c.firebird, c.phoenix, c.sacredPhoenix}},
-    {{c.efreeti, c.efreetSultan, c.fireMessenger}, {c.fireElemental, c.energyElemental, c.fireMessenger}},
+    {{c.efreet, c.efreetSultan, c.fireMessenger}, {c.fireElemental, c.energyElemental, c.fireMessenger}},
 }
 
 -- The health of a whole line in an army, and of its pupils.
-local function health(army: W.Army, line: Line): (number, number)
-    local total, pupils = 0, 0
+local function health(army: W.Army, line: Line): (C.Amount, C.Amount)
+    local total: C.Amount, pupils: C.Amount = 0, 0
     for _, troop in ipairs(army.troops) do
         local unit = W.game:creature(troop.creature)
         if unit and table.find(line, unit.id) then
             local hp = troop.count * unit.health
             total += hp
-            if unit.id == line[1] then pupils += hp end
+            if unit.id == line[1 :: Learner] then pupils += hp end
         end
     end
     return total, pupils
 end
 
-local function teach(army: W.Army, line: Line, pupils: number, teachers: number, roll: number): string
+local function teach(army: W.Army, line: Line, pupils: C.Amount, teachers: C.Amount, roll: C.Amount): string
     if pupils <= 0 or roll > math.clamp(teachers * 5 // pupils, 1, 25) then return "" end
     for _, troop in ipairs(army.troops) do
-        if troop.creature == line[1] then troop:become(line[2]) end
+        if troop.creature == line[1 :: Learner] then troop:become(line[2 :: Learner]) end
     end
     return "\n" .. T.creature_relationships.trained({
-        pupils = G.name("units", line[1]), veterans = G.name("units", line[2]),
+        pupils = G.name("units", line[1 :: Learner]), veterans = G.name("units", line[2 :: Learner]),
     })
 end
 
@@ -167,7 +169,7 @@ local function study(hero: W.Hero, army: W.Army, pair: Pair)
     local second, secondPupils = health(army, pair[2])
     if first == 0 or second == 0 or (firstPupils == 0 and secondPupils == 0) then return end
     -- One roll for both schools. Splitting a stack never changes the odds.
-    local roll = G.roll(1, 100)
+    local roll: C.Amount = G.roll(1, 100)
     local note = teach(army, pair[1], firstPupils, second, roll)
     note ..= teach(army, pair[2], secondPupils, first, roll)
     if note ~= "" then W.ui:message(T.creature_relationships.training({hero = hero.name}) .. note) end

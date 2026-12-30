@@ -68,7 +68,7 @@ same helpers in a new pack. A mod can also use the
 
 1. [The packer](pack.py) reads strict Luau and JSON from the selected roots.
    It derives the SDK from [game types](rules/api/game.luau),
-   [hooks and events](schema.py), [handles](world.py), [catalogs](rules/catalog.json) and each
+   [hooks and events](schema.py), [handles](world.py), [names](domains.py) and each
    feature's messages. Add-ons use the same paths and permissions as WoG.
 2. [The runtime](runtime) links the selected features: their handlers, their
    definitions and the [terms](TERMS.md) that adjust numbers of others.
@@ -80,6 +80,28 @@ same helpers in a new pack. A mod can also use the
    [native adapters](native) read definitions, bind text, dispatch events
    and support the separate editor tools. The game and runtime share a
    generated record layout.
+
+## Names
+
+[domains.py](domains.py) names every number of the interface that stands for
+something: spells, sides, ranks, kinds of week, and none or nobody. Luau reads
+the names as `C.spell.decay`, and C++ has the engine's own enumerators or, for
+the rest, `CatalogQualityRelic` in the generated `era_choices.h`.
+[The authoring guide](AUTHORING.md#name-the-numbers) tells how a rule uses
+them. [renames.tsv](renames.tsv) lists every name that changed when the
+engine's enumerators became their origin.
+
+Three passes over the rules find what is left:
+
+| `python3 era/rule_names.py` | Shows |
+| --- | --- |
+| `constants` | Every value with its names and its bare uses, by domain. `--cpp` adds the names in C++ |
+| `tables` | Every table of names, those that repeat another one, in Luau or in C++, and names that nobody uses |
+| `literals` | Every number in a place where the interface or a type wants a name |
+
+`--table FILE` writes all rows. [flow.py](flow.py) follows the numbers through
+the modules, and [luau.py](luau.py) reads the language. The packer runs the
+third pass as a check.
 
 ## Build from the repository root
 

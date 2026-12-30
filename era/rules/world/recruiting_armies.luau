@@ -7,19 +7,20 @@ local W = require("../api/world")
 local unit = C.creature
 
 -- Third stack by hero, with minimum and maximum headcounts.
-local knights = {
-    {unit.marksman, 1, 1}, {unit.marksman, 1, 2}, {unit.griffin, 1, 3}, {unit.waterElemental, 1, 3},
-    {unit.halberdier, 1, 2}, {unit.halberdier, 2, 3}, {unit.archer, 1, 2}, {unit.halberdier, 1, 4},
+type Company = {C.Amount | C.Creature}
+local knights: {Company} = {
+    {unit.heavyCrossbowman, 1, 1}, {unit.heavyCrossbowman, 1, 2}, {unit.griffin, 1, 3}, {unit.waterElemental, 1, 3},
+    {unit.halberdier, 1, 2}, {unit.halberdier, 2, 3}, {unit.lightCrossbowman, 1, 2}, {unit.halberdier, 1, 4},
 }
-local rangers = {
-    {unit.marksman, 1, 2}, {unit.battleDwarf, 4, 6}, {unit.woodElf, 1, 2}, {unit.dendroidGuard, 1, 1},
+local rangers: {Company} = {
+    {unit.heavyCrossbowman, 1, 2}, {unit.battleDwarf, 4, 6}, {unit.woodElf, 1, 2}, {unit.treefolk, 1, 1},
     {unit.dwarf, 2, 4}, {unit.grandElf, 1, 1}, {unit.dwarf, 1, 4}, {unit.woodElf, 1, 1},
 }
 
 local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
     if not e.hero or W.game.generated and G.enabled("balanced_army") then return end
     local hero = e.hero.id
-    local function stack(slot: number, id: number, low: number, high: number)
+    local function stack(slot: C.Amount, id: C.Creature, low: C.Amount, high: C.Amount)
         r.creature[slot] = id
         r.low[slot] = low
         r.high[slot] = high
@@ -36,29 +37,29 @@ local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
         stack(0, unit.centaur, 13, 17)
         if hero == C.hero.ivor then stack(1, unit.woodElf, 2, 3) end
         if hero >= 24 then stack(2, -1, 0, 0) end
-    elseif hero == C.hero.josephine then
+    elseif hero == C.hero.rugard then
         stack(2, unit.ironGolem, 1, 1)
     elseif hero == C.hero.straker then
-        for i = 0, 2 do stack(i, unit.zombie, 4, 5) end
-    elseif hero == C.hero.galthran or hero == C.hero.shakti then
+        for i = 0, 2 do stack(i, unit.zombieLord, 4, 5) end
+    elseif hero == C.hero.galThran or hero == C.hero.shakti then
         stack(1, -1, 0, 0)
         stack(2, -1, 0, 0)
     elseif hero == C.hero.bron then
         stack(1, unit.gnoll, 10, 15)
         stack(2, unit.gnoll, 10, 15)
-    elseif hero == C.hero.wystan then
-        stack(0, unit.lizardman, 4, 5)
-        stack(1, unit.lizardman, 3, 5)
-        stack(2, unit.lizardWarrior, 1, 1)
+    elseif hero == C.hero.oris then
+        stack(0, unit.primitiveLizardman, 4, 5)
+        stack(1, unit.primitiveLizardman, 3, 5)
+        stack(2, unit.advancedLizardman, 1, 1)
     elseif hero == C.hero.voy then
         stack(2, unit.waterElemental, 1, 3)
     end
 end
 
 -- What the hero has in the seven places, and what the hero gets.
-type Stack = {unit: number, count: number}
-local function rearm(hero: number, army: {Stack})
-    local function put(slot: number, id: number, count: number)
+type Stack = {unit: C.Creature, count: C.Amount}
+local function rearm(hero: C.Hero, army: {Stack})
+    local function put(slot: C.Amount, id: C.Creature, count: C.Amount)
         army[slot + 1] = {unit = id, count = count}
     end
 
@@ -68,26 +69,26 @@ local function rearm(hero: number, army: {Stack})
             if id == unit.dwarf then put(i, if hero == C.hero.ufretin then unit.battleDwarf else unit.centaur, 5) end
             if id == unit.woodElf then put(i, unit.centaur, 10) end
         elseif hero >= 32 and hero <= 47 and id == unit.stoneGolem then
-            if hero == C.hero.josephine then put(i, unit.ironGolem, 2) else put(i, unit.stoneGargoyle, count) end
+            if hero == C.hero.rugard then put(i, unit.ironGolem, 2) else put(i, unit.stoneGargoyle, count) end
         elseif hero >= 48 and hero <= 63 and G.enabled("enhanced_monsters") and id == unit.gog then
             put(i, unit.gog, 3)
-        elseif hero >= 65 and hero <= 79 and id == unit.walkingDead then
+        elseif hero >= 65 and hero <= 79 and id == unit.zombie then
             put(i, unit.wight, 3)
         elseif hero == C.hero.bron and id == unit.basilisk then
             put(i, unit.gnoll, 15)
-        elseif hero == C.hero.wystan and id == unit.lizardman then
+        elseif hero == C.hero.oris and id == unit.primitiveLizardman then
             put(i, unit.gnoll, 12)
         end
     end
 
-    if hero == C.hero.valeska then
-        put(1, unit.archer, 5)
-        put(2, unit.marksman, 1)
+    if hero == C.hero.rislav then
+        put(1, unit.lightCrossbowman, 5)
+        put(2, unit.heavyCrossbowman, 1)
     elseif hero == C.hero.straker then
-        put(0, unit.zombie, 5)
-        put(1, unit.zombie, 4)
-        put(2, unit.zombie, 5)
-    elseif hero == C.hero.galthran then
+        put(0, unit.zombieLord, 5)
+        put(1, unit.zombieLord, 4)
+        put(2, unit.zombieLord, 5)
+    elseif hero == C.hero.galThran then
         put(1, -1, 0)
         put(2, -1, 0)
     elseif hero == C.hero.shakti or hero == C.hero.gretchin then
@@ -95,8 +96,8 @@ local function rearm(hero: number, army: {Stack})
     elseif hero == C.hero.drakon then
         put(2, unit.gnollMarauder, 1)
         put(3, unit.gnollMarauder, 1)
-    elseif hero == C.hero.wystan then
-        put(2, unit.lizardWarrior, 1)
+    elseif hero == C.hero.oris then
+        put(2, unit.advancedLizardman, 1)
     end
 end
 

@@ -1,6 +1,5 @@
 --!strict
--- The improvements of the war machines that show in a blow or a shot. The
--- numbers of `levels` are those of class_blueprints.luau.
+-- The improvements of the war machines that show in a blow or a shot.
 local C = require("../api/catalog")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -12,15 +11,16 @@ local Field = require("./class_field")
 local M = require("./class_machines")
 local Magic = require("./class_magic")
 local Reaction = require("./class_reaction")
+local Records = require("./class_records")
 local spell, mark, kept = C.spell, Field.mark, Field.kept
 local ui = W.ui
 
-local function levelsOf(own: Field.Team?): {number}?
+local function levelsOf(own: Field.Team?): Records.Levels?
     return if own and own.hero.owner then Facts.plan(own.hero).levels else nil
 end
 
 local boltPower = {20, 30, 50, 80}
-local function volley(b: Reaction.Blow, own: Field.Team, levels: {number})
+local function volley(b: Reaction.Blow, own: Field.Team, levels: Records.Levels)
     local battle, a, d = b.battle, b.source, b.target
     local rank = levels[12]
     if rank > 0 then
@@ -50,14 +50,14 @@ local function volley(b: Reaction.Blow, own: Field.Team, levels: {number})
     rank = levels[14]
     if A.chance(M.gradeValue(rank, 15, 20, 50)) and a.alive and d.alive then
         local offset = G.roll(0, 6) // 2
-        a:blast(spell.magicArrow + offset, d.hex,
+        a:blast(spell.magicBolt + offset, d.hex,
             A.amount(math.max(1, own.power // M.gradeValue(rank, 4, 2, 1)) * boltPower[offset + 1]), false)
     end
 end
 
-local rates = {{50, 25, 10}, {75, 30, 15}, {100, 35, 20}}
-local losses = {1, 2, 3, 4, 5, 10, 15, 25, 100, 1000}
-local function cripple(b: Reaction.Blow, levels: {number}?)
+local rates: {[Records.Grade]: {C.Amount}} = {{50, 25, 10}, {75, 30, 15}, {100, 35, 20}}
+local losses: {C.Amount} = {1, 2, 3, 4, 5, 10, 15, 25, 100, 1000}
+local function cripple(b: Reaction.Blow, levels: Records.Levels?)
     local rank, d = if levels then levels[2] else 0, b.target
     if rank == 0 then return end
     local hits = mark.crippled:get(d)
@@ -85,7 +85,7 @@ local function shoot(b: Reaction.Blow)
 
     local fire = if levels then levels[17] else 0
     if shot and (b.kind == "shot" or b.kind == "fireball") and b.own and fire > 0 and b.own.leader.worn[C.item.ammoCart]
-        and not A.fireproof(d.creature) and not (d:effect(spell.protectFire) > 0 and d:effectRank(spell.protectFire) == 3) then
+        and not A.fireproof(d.creature) and not (d:effect(spell.protectionFromFire) > 0 and d:effectRank(spell.protectionFromFire) == 3) then
         local rate = M.gradeValue(fire, 10, 15, 30) + (if b.own.leader.worn[C.item.orbOfTempestuousFire] then 5 else 0)
         local burn = A.percent(b.amount, rate)
         if burn > 0 then Reaction.ignite(battle, d, burn) end
@@ -95,7 +95,7 @@ local function shoot(b: Reaction.Blow)
     if trap > 0 and (d.creature == C.creature.ammoCart or (trap == 3 and Field.machine(d.creature))) and Field.played(battle)
         and (b.kind == "melee" or b.kind == "around") and d.alive and b.amount >= d.life then
         local base = a.count * a.health // 4 + M.gradeValue(trap, 2000, 2500, 3500)
-        local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.resistance))
+        local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.magicResistance))
         ui:log(T.advanced_classes.battle.boobyTrap({target = d.name}))
         ui:sound("ExplosionMine.wav")
         a:show(C.effect.fireblast)

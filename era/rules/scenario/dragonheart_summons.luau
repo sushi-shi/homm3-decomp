@@ -6,14 +6,14 @@ local State = require("../api/state")
 local W = require("../api/world")
 
 local unit, item, trait = C.creature, C.item, C.trait
-local allKinds = {
+local allKinds: {C.Creature} = {
     unit.greenDragon, unit.goldDragon, unit.diamondDragon, unit.redDragon, unit.blackDragon,
     unit.darknessDragon, unit.boneDragon, unit.ghostDragon, unit.bloodDragon, unit.dracolich,
     unit.gorynych, unit.faerieDragon, unit.rustDragon, unit.crystalDragon, unit.azureDragon,
 }
 
 -- Each upper bound is exclusive. The draw includes 100, so the last band ends at 101.
-type Band = {upper: number, unit: number}
+type Band = {upper: C.Amount, unit: C.Creature}
 local common: {Band} = {
     {upper = 10, unit = unit.greenDragon}, {upper = 20, unit = unit.redDragon},
     {upper = 30, unit = unit.blackDragon}, {upper = 40, unit = unit.goldDragon},
@@ -54,7 +54,7 @@ local rust: {Band} = {{upper = 101, unit = unit.rustDragon}}
 local ground = {dead, common, forest, snow, swamp, common, fire, fire, common, common}
 local enchanted = {common, faerie, dead, forest, dead, rare, common, fire, rust, faerie}
 
-local function dragon(terrain: number, magic: number): number
+local function dragon(terrain: C.Terrain, magic: C.Ground): C.Creature
     if G.roll(1, 100) > 90 then
         return allKinds[G.roll(0, #allKinds - 1) + 1]
     end
@@ -69,16 +69,16 @@ end
 -- The Gold Tower Arrow strengthens the towers of a besieged hero. A besieger
 -- silences them with it, unless they have it too.
 local function towers(e: E.HeroNumber, r: E.HeroNumberResult)
-    local hero, arrow = e.hero, W.game:artifact(item.goldTowerArrow)
+    local hero, arrow = e.hero, W.game:artifact(item.miredInNeutrality)
     if not hero or not arrow or not arrow.finished or hero:equipped(arrow.id) == 0 or G.enabled("advanced_classes") then return end
     if e.id == 1 then
-        r.value = 2 + hero:skill(C.skill.ballistics)
+        r.value = 2 + hero:skill(C.skill.siegeBallistics)
     elseif r.value == e.base then
         r.value = 0
     end
 end
 
-local function wears(stack: W.Stack, artifact: number): boolean
+local function wears(stack: W.Stack, artifact: C.Item): boolean
     local hero = stack.hero
     return hero ~= nil and hero:equipped(artifact) > 0
 end
@@ -88,7 +88,7 @@ local function answer(e: E.StackNumber, r: E.StackNumberResult)
 end
 
 local function secondBlow(e: E.StackNumber, r: E.StackNumberResult)
-    if not e.ranged and not e.stack:is(trait.shooter) and wears(e.stack, item.barbarianLordsAxeOfFerocity) then r.value += 1 end
+    if not e.ranged and not e.stack:is(trait.shootingArmy) and wears(e.stack, item.barbarianLordsAxeOfFerocity) then r.value += 1 end
 end
 
 local function courage(e: E.StackNumber, r: E.StackNumberResult)
@@ -109,7 +109,7 @@ local function call(e: E.StackTurn, _: E.StackTurnResult)
     called:set(side, battle.attempt)
     if hero:equipped(item.dragonheart) == 0 then return end
     local place = battle.place
-    local terrain = if place then place.square.terrain else -1
+    local terrain: C.Terrain = if place then place.square.terrain else -1
     local kind = W.game:creature(dragon(terrain, battle.ground))
     if not kind then return end
     local count = math.max(1, math.max(1, hero.level * 100) // kind.health)

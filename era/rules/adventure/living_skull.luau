@@ -22,16 +22,19 @@ for color = 0, 7 do
 end
 
 type Kind = "artifact" | "scroll" | "box"
-type Find = {place: W.Object, kind: Kind, id: number}
-local objects: {[Kind]: number} = {artifact = C.object.artifact, scroll = C.object.spellScroll, box = C.object.pandorasBox}
+-- The artifact or the spell of the scroll, none for a box.
+type Find = {place: W.Object, kind: Kind, id: C.Id}
+local objects: {[Kind]: C.Object} = {
+    artifact = C.object.artifact, scroll = C.object.spellScroll, box = C.object.blackBox
+}
 
 -- What lies in the open, level by level. The wanted id limits the search.
-local function find(kind: Kind, wanted: number?): {Find}
+local function find(kind: Kind, wanted: C.Id?): {Find}
     local finds: {Find} = {}
     for _, place in ipairs(W.game:objects(objects[kind])) do
         -- A hero on top of it hides a thing from the skull.
         if place.kind ~= objects[kind] then continue end
-        local id = if kind == "artifact" then place.subtype elseif kind == "scroll" then place.spell else -1
+        local id: C.Id = if kind == "artifact" then place.subtype elseif kind == "scroll" then place.spell else -1
         if kind == "artifact" and not W.game:artifact(id) then continue end
         if kind == "scroll" and id < 0 then continue end
         if not wanted or wanted == id then table.insert(finds, {place = place, kind = kind, id = id}) end
@@ -39,7 +42,7 @@ local function find(kind: Kind, wanted: number?): {Find}
     return finds
 end
 
-local function name(kind: Kind, id: number): string
+local function name(kind: Kind, id: C.Id): string
     if kind == "box" then return words.box() end
     if kind == "scroll" then return words.scroll({spell = G.name("spell", id)}) end
     return G.name("artifact", id)
@@ -59,7 +62,7 @@ local function deliver(hero: W.Hero, owner: W.Player, target: Find)
         fee = 6
     elseif target.kind == "artifact" then
         local one = W.game:artifact(target.id)
-        if one and target.id >= item.centaurAxe and not one.banned and not one.disabled
+        if one and target.id >= item.centaursAxe and not one.banned and not one.disabled
             and one.quality >= 1 and one.quality <= 3 then
             fee = 3 * 2 ^ one.quality
         end
@@ -97,7 +100,7 @@ end
 local function catalog(kind: Kind): {{id: number, text: string}}
     local rows: {{id: number, text: string}} = {}
     if kind == "artifact" then
-        for id = 0, item.gateKey do
+        for id: C.Item = 0, item.gateKey do
             local one = W.game:artifact(id)
             if one and not one.banned and not one.disabled and id ~= item.spellScroll and id ~= item.artifactLock
                 and id ~= item.highlightedSlot then
@@ -105,7 +108,7 @@ local function catalog(kind: Kind): {{id: number, text: string}}
             end
         end
     else
-        for id = 0, C.spell.summonAir do
+        for id: C.Spell = 0, C.spell.summonAirElemental do
             table.insert(rows, {id = id, text = name(kind, id)})
         end
     end
@@ -128,7 +131,7 @@ local function bearing(from: W.Object, to: W.Object): string
     return table.concat(lines, " ")
 end
 
-local function sell(hero: W.Hero, skull: W.Object, owner: W.Player, target: Find, fee: number)
+local function sell(hero: W.Hero, skull: W.Object, owner: W.Player, target: Find, fee: C.Resource)
     local ui = W.ui
     local title = name(target.kind, target.id)
     local terms = {amount = directionsCost, item = title, resource = Names.goods[fee + 1]}
@@ -146,6 +149,10 @@ local function sell(hero: W.Hero, skull: W.Object, owner: W.Player, target: Find
     show(owner, target)
     deliver(hero, owner, target)
 end
+
+-- What a hero has the skull look for.
+export type Search = number
+local search = table.freeze({artifact = 1, scroll = 2, box = 3})
 
 local function visit(hero: W.Hero, skull: W.Object, owner: W.Player): boolean
     if not owner.human then return false end
@@ -170,11 +177,11 @@ local function visit(hero: W.Hero, skull: W.Object, owner: W.Player): boolean
     if used >= limit then return Site.refuse(words.noSearches()) end
     local price = G.measure("cost", 0)
     if owner:resource(goods.gold) < price then return Site.refuse(words.cost({gold = price})) end
-    local row = ui:pick(notice .. words.search({gold = price, remaining = limit - used}),
+    local row: Search? = ui:pick(notice .. words.search({gold = price, remaining = limit - used}),
         {words.artifact(), words.spellScroll(), words.box()})
     if not row then return true end
     local kind: Kind = if row == 1 then "artifact" elseif row == 2 then "scroll" else "box"
-    local wanted: number? = nil
+    local wanted: C.Id? = nil
     if kind ~= "box" then
         wanted = choose(words.whatToFind(), catalog(kind))
         if not wanted then return true end
@@ -195,7 +202,7 @@ local function visit(hero: W.Hero, skull: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("living_skull", {{
-    subtype = Site.subtypes.skull, name = words.name, visit = visit,
+    subtype = C.landmark.skull, name = words.name, visit = visit,
     hint = function(): string return words.hint() end,
     spent = function(_: W.Hero, skull: W.Object): string?
         return if vision:get(skull) ~= Site.week() then words.freeVision() else nil

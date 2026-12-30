@@ -25,7 +25,7 @@ end
 local function toggle(hero: W.Hero)
     local name = {hero = hero.name}
     local question = if paused:on(hero) then text.resume(name) else text.stop(name)
-    if W.ui:ask(question, {C.picture.creature, C.creature.rogue}) then paused:mark(hero, not paused:on(hero)) end
+    if W.ui:ask(question, {C.picture.monster, C.creature.rogue}) then paused:mark(hero, not paused:on(hero)) end
 end
 
 -- Behind the experience icon.

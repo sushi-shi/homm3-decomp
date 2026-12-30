@@ -17,12 +17,12 @@ local recruits = 15
 -- for an ambush. The victims hear of it as their next turn begins, see
 -- cave_mornings: the number of the mine's square, the hero who paid, both
 -- counted from 1, and the artifact.
-local robbed = State.player("adventure_cave.robbed")
-local buyer = State.hero("adventure_cave.buyer")
-local stolen = State.hero("adventure_cave.stolen")
+local robbed = State.player("adventure_cave.robbed") :: State.Saved<W.Player, C.Saved>
+local buyer = State.hero("adventure_cave.buyer") :: State.Saved<W.Hero, C.Saved>
+local stolen = State.hero("adventure_cave.stolen") :: State.Saved<W.Hero, C.Item>
 
 -- An artifact that a rogue left for a hero with a full pack.
-local treasure = State.hero("adventure_cave.treasure")
+local treasure = State.hero("adventure_cave.treasure") :: State.Saved<W.Hero, C.Item>
 -- The passages, a bit for each, in which this player was told of an obelisk.
 local leads = State.player("adventure_cave.leads")
 
@@ -32,7 +32,7 @@ local function signed(hero: W.Hero): State.Saved<W.Object>
 end
 -- What still lies under an obelisk for a player whose hero could not carry
 -- it: two artifacts, each counted from 1, the second one times 256.
-local function buried(owner: W.Player): State.Saved<W.Object>
+local function buried(owner: W.Player): State.Saved<W.Object, C.Saved>
     return State.object("adventure_cave.buried" .. tostring(owner.color))
 end
 
@@ -211,6 +211,10 @@ local function collect(hero: W.Hero): boolean
     return true
 end
 
+-- What a hero answers the rogues. From the second on it is one of their contracts.
+export type Dealing = number
+local dealing = table.freeze({fight = 1, contract = 2})
+
 -- True when the rogues are gone from the passage.
 local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number, disposition: number): boolean
     local ui = W.ui
@@ -222,7 +226,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
     for _, contract in ipairs(offers) do
         table.insert(rows, words.contractPrice({gold = contract.fee, job = contract.name}))
     end
-    local row = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
+    local row: Dealing? = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
     if not row then return false end
     if row > 1 then
         local contract = offers[row - 1]

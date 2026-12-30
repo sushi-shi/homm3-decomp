@@ -12,7 +12,7 @@ local spell, skill = C.spell, C.skill
 local called = State.hero("summon_elementals.week")
 
 local function allow(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = C.spell.summonFire, C.spell.summonAir do
+    for id = C.spell.summonFireElemental, C.spell.summonAirElemental do
         local one = W.game:spell(id)
         if one then one.adventure = true end
     end
@@ -27,9 +27,9 @@ local function week(): number
     return (W.game.day - 1) // 7 + 1
 end
 
-type Allies = {read unit: number, read count: number, read cost: number, read fits: boolean}
+type Allies = {read unit: C.Creature, read count: number, read cost: number, read fits: boolean}
 
-local function allies(hero: W.Hero, id: number): Allies?
+local function allies(hero: W.Hero, id: C.Spell): Allies?
     local found = hero:summons(id)
     if #found < 2 then return nil end
     local unit = found[1]
@@ -72,8 +72,8 @@ end
 -- Terrain can qualify a spell. Prefer the highest learned school,
 -- breaking ties in Earth, Fire, Water, Air order.
 local schools = {
-    {spell = spell.summonEarth, skill = skill.earthMagic}, {spell = spell.summonFire, skill = skill.fireMagic},
-    {spell = spell.summonWater, skill = skill.waterMagic}, {spell = spell.summonAir, skill = skill.airMagic},
+    {spell = spell.summonEarthElemental, skill = skill.schoolOfEarthMagic}, {spell = spell.summonFireElemental, skill = skill.schoolOfFireMagic},
+    {spell = spell.summonWaterElemental, skill = skill.schoolOfWaterMagic}, {spell = spell.summonAirElemental, skill = skill.schoolOfAirMagic},
 }
 
 local function dusk(e: E.TurnEnded, _: E.TurnEndedResult)

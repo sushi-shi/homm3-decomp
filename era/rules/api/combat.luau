@@ -7,10 +7,10 @@ local unit = C.creature
 -- Army creatures exclude placeholders, siege pieces and character slots.
 local excluded = {
     unit.notUsed1, unit.notUsed2, unit.notUsed3, unit.notUsed4,
-    unit.catapult, unit.ballista, unit.firstAidTent, unit.ammoCart, unit.arrowTowers,
+    unit.catapult, unit.ballista, unit.firstAidTent, unit.ammoCart, unit.arrowTower,
     unit.emissaryOfWar, unit.emissaryOfPeace, unit.emissaryOfMana, unit.emissaryOfLore,
 }
-local function soldier(id: number): boolean
+local function soldier(id: C.Creature): boolean
     return id >= 0 and id <= unit.dracolich and (id < unit.paladinA or id > unit.astralSpiritD)
         and not table.find(excluded, id)
 end
@@ -24,7 +24,7 @@ local function played(test: (hero: W.Hero?, army: W.Army) -> boolean)
 end
 
 -- The same if a side brings one of these creatures.
-local function tactical(units: {number}, computer: (() -> boolean)?)
+local function tactical(units: {C.Creature}, computer: (() -> boolean)?)
     return played(function(_: W.Hero?, army: W.Army): boolean
         if computer and not computer() then return false end
         for _, troop in ipairs(army.troops) do
@@ -38,18 +38,18 @@ end
 -- wants it, and the deed itself.
 export type Offer = {
     read hover: string,
-    read value: number,
+    read value: C.Amount,
     read cursor: ("cast" | "sacrifice" | "heal")?,
     read act: (battle: W.Battle) -> (),
     -- The deed tells about itself.
     read quiet: boolean?,
 }
 export type Order = {
-    read units: {number},
+    read units: {C.Creature},
     read target: "enemy" | "ally",
     read alternate: boolean?,
     read computer: (() -> boolean)?,
-    read hint: (unit: number) -> string?,
+    read hint: (unit: C.Creature) -> string?,
     -- Officers and war machines may be the target too.
     read anyone: boolean?,
     -- The cursor, the computer and the final order all ask this. It must not

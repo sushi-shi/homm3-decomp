@@ -31,7 +31,7 @@ end
 
 -- The old Henchman joins the troops and shares what it has learned with
 -- them. With a full army the player has to make room.
-local function comeBack(hero: W.Hero, unit: number, points: number)
+local function comeBack(hero: W.Hero, unit: C.Creature, points: number)
     local counts, sums = table.create(7, 0), table.create(7, 0)
     for _, troop in ipairs(hero.army.troops) do
         if troop.creature ~= unit then continue end
@@ -90,7 +90,7 @@ local function offer(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = e.hero
     local h, owner = Henchmen.of(hero), hero.owner
     if not h or h.status ~= "new" or not owner or not owner.human or #eligible(hero, h) == 0 then return end
-    if not ui:ask(T.henchmen.offerRecruit(), {C.picture.flag, owner.color}) then
+    if not ui:ask(T.henchmen.offerRecruit(), {C.picture.color, owner.color}) then
         refuse(hero, h)
     elseif enlist(hero, h) then
         ui:refresh()
@@ -100,9 +100,9 @@ end
 -- The best shooter, or the strongest without one. The creature stays in the
 -- army as well. A Henchman of the computer never changes: a fallen one waits
 -- for the next visit to a town.
-local function appoint(battle: W.Battle, side: number, hero: W.Hero, h: Henchman)
+local function appoint(battle: W.Battle, side: C.Side, hero: W.Hero, h: Henchman)
     local best, shots, fight = -1, -1, -1
-    local function consider(unit: number)
+    local function consider(unit: C.Creature)
         local kind = if Roster.eligible(unit) then game:creature(unit) else nil
         if kind and (kind.shots > shots or (kind.shots == shots and kind.fightValue > fight)) then
             best, shots, fight = unit, kind.shots, kind.fightValue
@@ -133,7 +133,7 @@ local function revive(hero: W.Hero, h: Henchman, asking: boolean)
     local owner, numbers, text = hero.owner, Growth.measure(hero, h, 0), T.henchmen
     if h.status ~= "dead" or not owner or not numbers then return end
     local gold = Growth.price(hero, h, numbers.level)
-    if asking and not ui:ask(text.revive({level = numbers.level, gold = gold}), {C.picture.creature, h.unit}) then return end
+    if asking and not ui:ask(text.revive({level = numbers.level, gold = gold}), {C.picture.monster, h.unit}) then return end
     if owner:resource(C.resource.gold) < gold or (gold > 0 and not owner:take(C.resource.gold, gold)) then
         if asking then ui:message(text.needRevivalGold()) end
         return
@@ -150,16 +150,20 @@ end
 
 -- ------------------------------------------------------ the banner
 
--- Nine orders, back to the hero, and Cancel.
-local returned = 10
+-- The list for a banner: the nine orders, back to the hero, and Cancel.
+export type BannerRow = number
+local bannerRow = table.freeze({
+    health = 1, attack = 2, defense = 3, damage = 4, speed = 5, learning = 6, piercing = 7, guard = 8,
+    response = 9, returned = 10, cancel = 11,
+})
 local function command(hero: W.Hero, h: Henchman)
     local text = T.enhanced_henchmen
-    local row = ui:radio(text.bannerTitle(), {
+    local row: BannerRow? = ui:radio(text.bannerTitle(), {
         text.health(), text.attack(), text.defense(), text.damage(), text.speed(), text.experience(),
         text.piercing(), text.blocking(), text.retaliation(), text.returnBanner(), T.henchman_settings.cancel(),
     }, h.order)
-    if not row or row > returned or (row == returned and not hero:stow(banner)) then return end
-    h.order = if row == returned then 0 else row
+    if not row or row > bannerRow.returned or (row == bannerRow.returned and not hero:stow(banner)) then return end
+    h.order = if row == bannerRow.returned then 0 else row
     Henchmen.save(hero, h)
 end
 
@@ -231,7 +235,7 @@ local function crest(e: E.Clicked, r: E.ClickedResult)
         end
     elseif h.unit >= 0 then
         local offers = own and #eligible(hero, h) > 0
-        local words, picture = Growth.sheet(hero, h, offers), {C.picture.creature, h.unit}
+        local words, picture = Growth.sheet(hero, h, offers), {C.picture.monster, h.unit}
         if not offers then
             ui:message(words, picture)
         elseif ui:ask(words, picture) then

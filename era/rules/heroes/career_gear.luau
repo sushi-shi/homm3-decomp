@@ -12,8 +12,8 @@ local I = C.item
 
 -- Each threshold adds its four primary bonuses to the earlier tiers.
 -- Slots 161 through 170 hold the class regalia in this pack.
-export type Collection = {name: string, items: {number}, tiers: {[number]: {number}}}
-local function collection(name: string, items: {number}, tiers: {[number]: {number}}?): Collection
+export type Collection = {name: string, items: {C.Item}, tiers: {[C.Amount]: {number}}}
+local function collection(name: string, items: {C.Item}, tiers: {[C.Amount]: {number}}?): Collection
     return {name = name, items = items, tiers = tiers or {}}
 end
 
@@ -34,7 +34,7 @@ local sets = table.freeze({
         [6] = {4, 4, 4, 4},
     }),
     Dragon = collection("Dragon", 
-        {I.dragonboneGreaves, I.dragonWingTabard, I.necklaceOfDragonteeth, I.crownOfDragontooth,
+        {I.dragonboneGreaves, I.dragonWingTabard, I.necklaceOfDragonteeth, I.crownOfDragonTooth,
         I.dragonScaleShield, I.dragonScaleArmor}, {
         [3] = {0, 0, 3, 3},
         [4] = {4, 1, 1, 1},
@@ -47,7 +47,7 @@ local sets = table.freeze({
         [3] = {1, 1, 1, 1},
         [4] = {2, 2, 0, 0},
     }),
-    Battle = collection("Battle", {I.centaurAxe, I.targOfTheRampagingOgre, I.pendantOfDispassion, I.tunicOfTheCyclopsKing, I.helmOfChaos}, {
+    Battle = collection("Battle", {I.centaursAxe, I.targOfTheRampagingOgre, I.pendantOfDispassion, I.tunicOfTheCyclopsKing, I.helmOfTheChaos}, {
         [3] = {2, 2, 0, 0},
         [4] = {1, 1, 1, 1},
         [5] = {2, 2, 2, 2},
@@ -99,8 +99,8 @@ local collections: {Collection} = {
     sets.Titan, sets.Angels, sets.Magi,
 }
 
-local regalia = {[0] = sets.Soldier.items, sets.Magus.items, sets.Traveler.items}
-local personal: {[number]: {number}} = {
+local regalia: {[A.Track]: {C.Item}} = {[0] = sets.Soldier.items, sets.Magus.items, sets.Traveler.items}
+local personal: {[C.Item]: {number}} = {
     [I.surcoatOfCounterpoise] = {0, 2, 0, 0},
     [I.titansThunder] = {3, 3, 2, 2},
     [I.wizardsWell] = {0, 0, 5, 0},
@@ -123,7 +123,7 @@ local personal: {[number]: {number}} = {
     [I.slavasRingOfPower] = {0, 0, 3, 0},
 }
 
-local function count(set: Collection, worn: {boolean}): number
+local function count(set: Collection, worn: {[C.Item]: boolean}): C.Amount
     local pieces = 0
     for _, id in ipairs(set.items) do
         if worn[id] then pieces += 1 end
@@ -179,20 +179,20 @@ local function insight(e: E.HeroFought, _: E.HeroFoughtResult)
     hero:improve(power, math.min(count, hero:primaryRoom(power)))
 end
 
-local slots = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
-local quality: {{number}} = {
-    {I.inexhaustibleCartOfOre, I.inexhaustibleCartOfLumber},
+local slots: {C.Wear} = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
+local quality: {{C.Item}} = {
+    {I.inexhaustableCartOfOre, I.inexhaustableCartOfLumber},
     {I.badgeOfCourage, I.capeOfConjuring, I.necklaceOfSwiftness, I.pendantOfLife,
         I.ambassadorsSash, I.endlessBagOfGold, I.endlessPurseOfGold, I.everflowingCrystalCloak,
         I.everpouringVialOfMercury, I.eversmokingRingOfSulfur, I.ringOfInfiniteGems, I.statesmansMedal,
-        I.garnitureOfInterference, I.necklaceOfOceanGuidance, I.goldTowerArrow},
+        I.garnitureOfInterference, I.necklaceOfOceanGuidance, I.miredInNeutrality},
     {I.crownOfTheSupremeMagi, I.redDragonFlameTongue, I.bootsOfSpeed, I.equestriansGloves,
-        I.bootsOfPolarity, I.endlessSackOfGold, I.seaCaptainsHat, I.magicWand, I.monstersPower, I.gateKey},
+        I.bootsOfPolarity, I.endlessSackOfGold, I.seaCaptainsHat, I.diplomatsSuit, I.ironfistOfTheOgre, I.gateKey},
     {I.pendantOfCourage},
 }
 local function artifact(_: E.Configuring, _r: E.ConfiguringResult)
     local spareForPeople = {I.badgeOfCourage, I.crestOfValor, I.glyphOfGallantry, I.blankHornedRing, I.blankGemmedRing}
-    for id = I.spellBook, I.blankHorn do
+    for id = I.spellbook, I.blankHorn do
         local row = World.game:artifact(id)
         if not row then continue end
         row.price = A.amount(row.price + 1000, 1000000)
@@ -210,8 +210,8 @@ end
 
 -- Individual bonuses stack with every copy. Collections require distinct
 -- pieces, so only membership affects their thresholds.
-local function contribution(items: {number})
-    local worn: {boolean} = {}
+local function contribution(items: {C.Item})
+    local worn: {[C.Item]: boolean} = {}
     local stats = {0, 0, 0, 0}
     for _, id in ipairs(items) do
         worn[id] = true
@@ -234,8 +234,8 @@ local function contribution(items: {number})
 end
 
 -- What the hero wears, but for one place.
-local function wardrobe(hero: World.Hero, except: number?): {number}
-    local items: {number} = {}
+local function wardrobe(hero: World.Hero, except: C.Place?): {C.Item}
+    local items: {C.Item} = {}
     for _, piece in ipairs(hero.worn) do
         if piece.place ~= except then table.insert(items, piece.artifact) end
     end
@@ -293,7 +293,7 @@ local function surge(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value += math.clamp(native + contribution(wardrobe(hero)).stats[power + 1], 0, 249)
 end
 
-local function skillText(id: number, rank: number): string
+local function skillText(id: C.Skill, rank: C.Mastery): string
     local name = Skills.lessonName(id)
     if rank <= 0 then return name end
     local heading = "{" .. Skills.rankName[math.min(5, rank)] .. " " .. name .. "}\n"
@@ -322,12 +322,12 @@ local names = {
 }
 
 -- The line about the option for spell training, which can change in the game.
-local function trainingNote(id: number): string
-    return if id == I.ringOfTheMagi and A.enabled(A.SpellTrainer)
+local function trainingNote(id: C.Item): string
+    return if id == I.ringOfTheMagi and A.enabled(A.choice.spellTrainer)
         then "\n" .. T.advanced_classes.training.spellTraining() else ""
 end
 
-local function artifactNote(id: number): string
+local function artifactNote(id: C.Item): string
     local training, text = T.advanced_classes.training, ""
     local stats = personal[id]
     if stats then
@@ -350,21 +350,21 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
         skill.name = skillText(id, 0)
         for rank = 1, 5 do skill:setText(rank, skillText(id, rank)) end
     end
-    for id = I.spellBook, I.blankHorn do
+    for id = I.spellbook, I.blankHorn do
         local row = game:artifact(id)
         if not row then continue end
         local own = id >= I.blankHelmet
         local text = (if own then row.name else row.description) .. artifactNote(id)
         if #text < 640 then row.description = text end
         if own then row.name = names[id - I.blankHelmet + 1] end
-        if id == I.goldTowerArrow then row.name = "Ballista Arrow" end
-        if id == I.monstersPower then row.name = "Summoning Scroll" end
+        if id == I.miredInNeutrality then row.name = "Ballista Arrow" end
+        if id == I.ironfistOfTheOgre then row.name = "Summoning Scroll" end
     end
     game.rules:setBuildingText(C.faction.necropolis, 21, T.advanced_classes.training.amplifier())
 end
 
 -- Takes a line out of the text of an artifact and puts another one at its end.
-local function reword(id: number, old: string, new: string)
+local function reword(id: C.Item, old: string, new: string)
     local row = World.game:artifact(id)
     if not row then return end
     local text = row.description
@@ -381,7 +381,7 @@ local function retell()
     if not G.enabled("original_fixes") then return end
     for _, one in ipairs(conjuring) do
         local note = "\n\n" .. T.original_fixes.lengthens({power = one.power})
-        reword(one.id, note, if A.enabled(A.ShortSpells) then note else "")
+        reword(one.id, note, if A.enabled(A.choice.shortSpells) then note else "")
     end
 end
 

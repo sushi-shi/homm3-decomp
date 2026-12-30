@@ -135,7 +135,7 @@
     "definitions": {
       "creatures": {
         "stoneGargoyle": {"morale": false}, "obsidianGargoyle": {"morale": false},
-        "pitFiend": {"twice": true}, "pitLord": {"twice": true},
+        "pitFiend": {"twice": true}, "pitFoe": {"twice": true},
         "orc": {"noMeleePenalty": true}, "orcChieftain": {"noMeleePenalty": true},
         "crystalDragon": {"morale": false}, "supremeArchangel": {"freeAttack": false},
         "ghost": {"fireImmune": false, "undead": true, "alive": false},
@@ -202,7 +202,7 @@
       "crossbow": "Shots ignore 10% of Defense.",
       "marksman": "Shots ignore 20% plus three Defense. Unless stopped by Air Shield the bolt can strike an enemy directly behind the target for half base damage."
     },
-    "definitions": {"creatures": {"marksman": {"twice": false}}},
+    "definitions": {"creatures": {"heavyCrossbowman": {"twice": false}}},
     "bindings": [
       {"name": "impact", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}
     ]

@@ -42,7 +42,7 @@ end
 local function spellCost(hero: W.Hero): number
     local spell = W.game:spell(fortune)
     if not spell or spell.banned or hero:equipped(item.hourglassOfTheEvilHour) > 0 then return 0 end
-    local cost = if hero:skill(C.skill.airMagic) > 0 then 5 else 7
+    local cost = if hero:skill(C.skill.schoolOfAirMagic) > 0 then 5 else 7
     if hero.mana < cost then return 0 end
     if hero.book and (hero:knows(fortune) or hero:equipped(item.tomeOfAirMagic) > 0) then return cost end
     for _, piece in ipairs(hero.worn) do
@@ -51,12 +51,12 @@ local function spellCost(hero: W.Hero): number
     return 0
 end
 
-local function allowed(id: number): boolean
+local function allowed(id: C.Item): boolean
     local one = W.game:artifact(id)
     return one ~= nil and not one.banned and not one.disabled
 end
 
-local function collect(hero: W.Hero, owner: W.Player, amount: number, relic: number?)
+local function collect(hero: W.Hero, owner: W.Player, amount: number, relic: C.Item?)
     local taken = relic ~= nil and hero:stow(relic)
     if relic and not taken then
         local one = W.game:artifact(relic)
@@ -69,15 +69,21 @@ local function collect(hero: W.Hero, owner: W.Player, amount: number, relic: num
         else words.collect({gold = payout}))
 end
 
+-- How a game ends for the hero: the loss of half the wager or of all of it, a
+-- draw, the wager won, or more gold and an artifact. The regulars grow as much
+-- more suspicious, or less.
+export type Outcome = number
+local outcome = table.freeze({loss = -2, halfLoss = -1, draw = 0, win = 1, prize = 2})
+
 -- False if the hero lost the brawl and does not get into the tavern.
 local function play(hero: W.Hero, owner: W.Player, players: number, bet: number, mana: number): boolean
     local ui = W.ui
-    local good = luck(hero) + (if mana ~= 0 then math.max(1, hero:skill(C.skill.airMagic)) else 0)
+    local good = luck(hero) + (if mana ~= 0 then math.max(1, hero:skill(C.skill.schoolOfAirMagic)) else 0)
     local roll = G.roll(1, 100) + G.measure("power", 0, {high = 100}) * good
     hero.mana -= mana
     hero.movement -= G.measure("duration", 0, {low = 1})
     hero.luckBonus = 0
-    local change = if roll <= 30 then -2 elseif roll <= 60 then -1
+    local change: Outcome = if roll <= 30 then -2 elseif roll <= 60 then -1
         elseif roll <= 75 then 0 elseif roll <= 95 then 1 else 2
     suspected:set(hero, math.clamp(suspicion(hero) + change, 0, 10))
     played:set(hero, W.game.day)
@@ -90,7 +96,7 @@ local function play(hero: W.Hero, owner: W.Player, players: number, bet: number,
     end
 
     local amount = if change == 2 then G.measure("reward", bet, {high = largest - 5000}) else bet
-    local relic: number? = nil
+    local relic: C.Item? = nil
     if change == 2 then
         local prizes: {number} = {}
         for id = item.pendantOfDispassion, item.pendantOfCourage do
@@ -110,6 +116,10 @@ local function play(hero: W.Hero, owner: W.Player, players: number, bet: number,
     collect(hero, owner, amount, relic)
     return true
 end
+
+-- What the hero can bet.
+export type Stake = number
+local stake = table.freeze({low = 1, high = 2})
 
 -- A game of cards comes before the tavern opens.
 local function visit(e: E.Visiting, r: E.VisitingResult)
@@ -132,7 +142,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     if mana > 0 and not ui:ask(words.fortune({mana = mana}), {C.picture.spell, fortune}) then mana = 0 end
     local rows = {words.wager({gold = low})}
     if owner:resource(gold) >= high then table.insert(rows, words.wager({gold = high})) end
-    local row = ui:pick(words.chooseWager({bonus = G.measure("power", 0, {high = 100})}), rows)
+    local row: Stake? = ui:pick(words.chooseWager({bonus = G.measure("power", 0, {high = 100})}), rows)
     if not row then return end
     r.handled = not play(hero, owner, players, if row == 2 then high else low, mana)
 end

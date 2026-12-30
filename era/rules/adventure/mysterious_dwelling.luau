@@ -11,7 +11,7 @@ local largest = 2147483647
 local bought = State.hero("mysterious_dwelling.bought")
 -- The seven groups offered to a hero: one plus the dwelling, 7 added for
 -- its upgrade. The hero finds them again after declining or reloading.
-local groups: {State.Saved<W.Hero>} = {}
+local groups: {State.Saved<W.Hero, C.Saved>} = {}
 for i = 1, 7 do groups[i] = State.hero("mysterious_dwelling.group" .. tostring(i)) end
 
 local function home(hero: W.Hero, dwelling: number): W.Creature?
@@ -92,6 +92,6 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("mysterious_dwelling", {{
-    subtype = Site.subtypes.dwelling, name = words.name, hint = words.hint,
+    subtype = C.landmark.dwelling, name = words.name, hint = words.hint,
     spent = spent, worth = worth, visit = visit,
 }})

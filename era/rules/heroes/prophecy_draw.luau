@@ -16,6 +16,14 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     if cards then cards.description ..= "\n\n" .. words.effect() end
 end
 
+-- What a hero can draw. The four suits come first, one after the other with
+-- each face, and the last four are inverted.
+export type Tarot = number
+local tarot = table.freeze({
+    firstOfSuits = 0, lastOfSuits = 23, hierophant = 24, fool = 25,
+    emperor = 26, empress = 27, magician = 28, hermit = 29,
+})
+
 -- The Fool chooses uniformly among all other orders, including orders
 -- whose values happen to coincide. Keep Power and Knowledge positive.
 local function shuffled(initial: {number}): {number}
@@ -39,7 +47,7 @@ local function minimum(stat: number): number
     return if stat >= 3 then 1 else 0
 end
 
-local function project(initial: {number}, limit: number, draw: number): ({number}, string)
+local function project(initial: {number}, limit: number, draw: Tarot): ({number}, string)
     local result = table.clone(initial)
     if draw < 24 then
         local stat = draw % 4 + 1
@@ -71,7 +79,7 @@ local loans = table.freeze({
 local borrowed = State.hero("cards_of_prophecy.mana")
 local muted = State.player("messages.prophecy")
 
-local function lend(hero: W.Hero, stat: number, amount: number): number
+local function lend(hero: W.Hero, stat: C.Primary, amount: number): number
     local change = math.clamp(amount, -hero:rawPrimary(stat), hero:primaryRoom(stat))
     return if change ~= 0 and hero:improve(stat, change) then change else 0
 end

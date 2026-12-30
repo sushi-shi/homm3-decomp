@@ -17,31 +17,32 @@ local Talents = require("../battle/talent_numbers")
 local Growth = require("./henchman_growth")
 local Henchmen = require("./henchmen")
 local Recruitment = require("./henchman_recruitment")
+local Roster = require("./companion_roster")
 local game, ui = W.game, W.ui
 
 type Henchman = Henchmen.Henchman
 -- What its spells deal in addition, and how often a Santa Gremlin brings its
 -- friends, see talent_actions.luau.
 local magic, guards = State.stack("henchman.magic"), State.stack("henchmen.guards")
--- What became of it: 1 stood, 2 had fallen. And the experience of the hero
--- when the battle began.
-local fate, before = State.hero("henchman.fate"), State.hero("henchman.heroExperience")
+-- What became of it, and the experience of the hero when the battle began.
+local fate, before = State.hero("henchman.fate") :: State.Saved<W.Hero, Roster.Outcome>,
+    State.hero("henchman.heroExperience")
 -- A Henchman may attract one dead soul.
 local most = 2
 
 -- In a creature bank the third stack of the guards holds the second hex, and
 -- the attacker starts in the middle.
-local function place(battle: W.Battle, side: number, wide: boolean): number
+local function place(battle: W.Battle, side: C.Side, wide: boolean): C.Hex
     if side == 1 then return if battle.fort > 0 and wide then 31 else 30 end
     local other = battle:at(2)
     return if other and other.side == 1 then 25 else 20
 end
 
 -- More Tactics than the enemy hero make it faster if nobody arranges troops.
-local function tactics(battle: W.Battle, side: number, hero: W.Hero): number
+local function tactics(battle: W.Battle, side: C.Side, hero: W.Hero): number
     if not G.enabled("forced_march") then return 0 end
     local enemy = battle:hero(1 - side)
-    return hero:skill(C.skill.tactics) - (if enemy then enemy:skill(C.skill.tactics) else 0)
+    return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else 0)
 end
 
 local function outfit(stack: W.Stack, h: Henchman, n: Growth.Numbers)
@@ -63,7 +64,7 @@ end
 
 local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
-    for side = 0, 1 do
+    for side: C.Side = 0, 1 do
         Henchmen.post:set(side, 0)
         local hero = battle:hero(side)
         local h, owner = Henchmen.of(hero), if hero then hero.owner else nil
@@ -72,7 +73,7 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
         local kind = if h.status == "active" then game:creature(h.unit) else nil
         local n = if kind then Growth.measure(hero, h, tactics(battle, side, hero)) else nil
         if not kind or not n then continue end
-        local stack = battle:summon(side, h.unit, 1, place(battle, side, kind:is(C.trait.wide)))
+        local stack = battle:summon(side, h.unit, 1, place(battle, side, kind:is(C.trait.doubleWide)))
         if not stack then continue end
         Henchmen.post:set(side, stack.id)
         before:set(hero, hero.experience)
@@ -96,7 +97,7 @@ end
 -- ------------------------------------------------ what the player sees
 
 -- The hero whose Henchman stands on a hex, with the record.
-local function serving(hex: number): (W.Hero?, Henchman?)
+local function serving(hex: C.Hex): (W.Hero?, Henchman?)
     local battle = game.battle
     local stack = if battle then battle:at(hex) else nil
     local hero = if stack and Henchmen.leads(stack) then stack.owner else nil
@@ -114,7 +115,7 @@ local function examine(e: E.Clicked, r: E.ClickedResult)
     local hero, h = serving(e.slot)
     if not hero or not h or h.unit < 0 then return end
     r.handled = true
-    ui:message(Growth.sheet(hero, h, false), {C.picture.creature, h.unit})
+    ui:message(Growth.sheet(hero, h, false), {C.picture.monster, h.unit})
 end
 
 -- ------------------------------------------------------- after a battle

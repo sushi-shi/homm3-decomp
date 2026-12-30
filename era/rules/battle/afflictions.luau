@@ -5,15 +5,15 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local spell, trait = C.spell, C.trait
 
-export type Affliction = {read spell: number, read rounds: number, read living: boolean, read mind: boolean}
+export type Affliction = {read spell: C.Spell, read rounds: C.Amount, read living: boolean, read mind: boolean}
 local paralysis: Affliction = {spell = spell.paralyze, rounds = 2, living = false, mind = false}
 local petrification: Affliction = {spell = spell.stoneGaze, rounds = 2, living = false, mind = false}
 local poison: Affliction = {spell = spell.poison, rounds = 4, living = true, mind = false}
 local madness: Affliction = {spell = spell.berserk, rounds = 2, living = false, mind = true}
 
 local function open(stack: W.Stack, one: Affliction): boolean
-    return stack.alive and not stack:is(trait.machine) and not (one.living and not stack:is(trait.living))
-        and not (one.mind and stack:is(trait.mindImmune)) and stack:accepts(one.spell, 1 - stack.control)
+    return stack.alive and not stack:is(trait.siegeWeapon) and not (one.living and not stack:is(trait.alive))
+        and not (one.mind and stack:is(trait.immuneToMindSpells)) and stack:accepts(one.spell, 1 - stack.control)
 end
 
 local function lay(stack: W.Stack, one: Affliction)
@@ -22,7 +22,7 @@ end
 
 -- A stunned stack loses the rest of its round: its turn and its answers.
 local function conscious(stack: W.Stack): boolean
-    return stack.alive and not stack:is(trait.machine) and (not stack:is(trait.done) or stack.replies > 0)
+    return stack.alive and not stack:is(trait.siegeWeapon) and (not stack:is(trait.done) or stack.replies > 0)
 end
 
 local function stun(stack: W.Stack)

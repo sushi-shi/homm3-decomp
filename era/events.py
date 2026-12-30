@@ -1,7 +1,9 @@
 """The mod SDK and the DLL use the same event, record and catalogue declarations."""
 
 import json
+from pathlib import Path
 
+from domains import domains
 import schema
 import world
 
@@ -99,10 +101,28 @@ def declarations():
     return "\n".join(lines + ["return table.freeze({})", ""])
 
 
-def catalogue(catalog):
-    lines = ["--!strict", "-- Numeric identities for the indexed engine views.", "return table.freeze({"]
-    for kind in catalog:
-        lines.append(f"    {kind.lower()} = table.freeze({{")
-        lines.extend(f'        ["{key}"] = {i},' for i, key in enumerate(catalog[kind]))
+def catalogue():
+    """The names of numbers, `C.spell.decay`, and their types, `C.Spell`."""
+    before = former()
+    lines = ["--!strict", "-- Generated from era/domains.py. A number that names something, and all its names."]
+    for domain in domains.values():
+        lines.append(f"-- {domain.doc}")
+        lines.append(f"export type {domain.name} = number")
+    lines.append("return table.freeze({")
+    for domain in domains.values():
+        if not domain.names:
+            continue
+        lines.append(f"    -- {domain.doc}" + (f" {domain.origin}." if domain.origin else ""))
+        lines.append(f"    {domain.table} = table.freeze({{")
+        for call, number in domain.names.items():
+            old = before.get((domain.name, number))
+            note = f" -- {old}" if old and call == domain.called(number)[0] else ""
+            lines.append(f"        {field(call)} = {number},{note}")
         lines.append("    }),")
-    return "\n".join(lines + ["})", ""])
+    return "\n".join([*lines, "})", ""])
+
+
+def former():
+    """What the renamed ones were called, mostly as the player knows them."""
+    rows = Path(__file__).with_name("renames.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    return {(domain, int(number)): old for domain, number, old, _ in (row.split("\t") for row in rows)}

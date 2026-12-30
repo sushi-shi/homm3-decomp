@@ -10,7 +10,7 @@ local Abyss = require("../scenario/abyss")
 local sorcery, text = C.skill.sorcery, T.treasure_sense
 local picture, gold = C.picture, C.resource.gold
 
-local function extra(resource: number, level: number, mastery: number): number
+local function extra(resource: C.Resource, level: number, mastery: C.Mastery): number
     if mastery < 2 then return 0 end
     return G.measure("reward", 0, {
         rank = mastery, level = level, resource = resource, quantity = 1, high = 32767,
@@ -25,7 +25,7 @@ local function enrich(e: E.Taking, _: E.TakingResult)
     local hero, place = e.hero, e.object
     local owner = if hero then hero.owner else nil
     if not hero or not place or not owner then return end
-    local rank = hero:skill(sorcery)
+    local rank: C.Mastery = hero:skill(sorcery)
     if rank < 2 then return end
     if place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0 then
         place.amount = math.min(7500, place.amount + 500 * (rank - 1))
@@ -45,21 +45,21 @@ local site = C.object
 -- The game tells about these itself once the player knows them.
 local known = {
     site.shrine1, site.shrine2, site.shrine3, site.witchHut, site.treeOfKnowledge, site.university,
-    site.creatureBank, site.crypt, site.dragonUtopia, site.derelictShip, site.shipwreck,
+    site.creatureBank, site.sepulcher, site.dragonCity, site.derelictShip, site.shipwreck,
 }
 -- These a hero can visit from afar. 142 are the warehouses.
 local afar = {
-    site.learningStone, site.schoolOfPower, site.gardenOfRevelation,
+    site.trainingGrounds, site.powerSchool, site.gardenOfRevelation,
     site.mysticalGarden, site.waterWheel, site.windmill, 142,
 }
 local prizes = {
     site.resource, site.campfire, site.artifact, site.spellScroll, site.scholar, site.pyramid, site.shipwreckSurvivor,
-    site.flotsam, site.seaChest, site.wagon, site.corpse, site.leanTo, site.warriorsTomb,
+    site.flotsam, site.seaChest, site.wagon, site.deadGuy, site.leanTo, site.warriorTomb,
 }
 
 -- Better scouts look farther, but never to the other level of the map.
 local function reaches(hero: W.Hero, owner: W.Player, place: W.Object): boolean
-    local home, rank = hero.square, hero:skill(sorcery)
+    local home, rank: C.Mastery = hero.square, hero:skill(sorcery)
     if not home or rank == 0 or place.kind ~= place.site or place.z ~= home.z or not owner:sees(place.square) then return false end
     local reach = G.measure("limit", 0, {rank = rank, level = hero.level, high = 1000})
     return (home.x - place.x) ^ 2 + (home.y - place.y) ^ 2 < reach * reach
@@ -67,19 +67,19 @@ end
 
 -- What a visit would bring now: a kind of picture and its number. Nothing for
 -- a site that has no more to give to this hero.
-local function gain(hero: W.Hero, place: W.Object): (number, number)
+local function gain(hero: W.Hero, place: W.Object): (C.Picture, C.Amount)
     local kind = place.site
-    if kind == site.learningStone then return picture.experience, place:experience(hero) end
-    if kind == site.schoolOfPower then return picture.power, if place:visitedBy(hero) then 0 else 1 end
-    if kind == site.gardenOfRevelation then return picture.knowledge, if place:visitedBy(hero) then 0 else 1 end
+    if kind == site.trainingGrounds then return picture.experience, place:experience(hero) end
+    if kind == site.powerSchool then return picture.primarySkillPower, if place:visitedBy(hero) then 0 else 1 end
+    if kind == site.gardenOfRevelation then return picture.primarySkillKnowledge, if place:visitedBy(hero) then 0 else 1 end
     return place.resource, place.amount
 end
 
 -- Sites with a flag are worth a visit for the flag alone.
 local function claimable(owner: W.Player, place: W.Object): boolean
     local kind = place.site
-    return G.enabled("harvest_sites") and place.owner ~= owner and kind ~= site.learningStone
-        and kind ~= site.schoolOfPower and kind ~= site.gardenOfRevelation
+    return G.enabled("harvest_sites") and place.owner ~= owner and kind ~= site.trainingGrounds
+        and kind ~= site.powerSchool and kind ~= site.gardenOfRevelation
 end
 
 local function call(hero: W.Hero, owner: W.Player, place: W.Object)
@@ -88,7 +88,7 @@ local function call(hero: W.Hero, owner: W.Player, place: W.Object)
 end
 
 local function visit(hero: W.Hero, owner: W.Player, place: W.Object): boolean
-    local kind, amount = gain(hero, place)
+    local kind, amount: C.Amount = gain(hero, place)
     if amount <= 0 and place.site == site.mysticalGarden then place:markKnown(owner) end
     if amount <= 0 and not claimable(owner, place) then return false end
     local name = if place.site == 142 then Abyss.title(place) else place.name
@@ -104,10 +104,10 @@ end
 local function lesson(hero: W.Hero, place: W.Object, pictures: {number}): string?
     local skill, spell = place.lesson, if place.spell >= 0 then W.game:spell(place.spell) else nil
     if place.talent >= 0 then
-        table.insert(pictures, picture.attack + place.talent)
+        table.insert(pictures, picture.primarySkillAttack + place.talent)
         table.insert(pictures, 1)
     elseif skill >= 0 then
-        table.insert(pictures, picture.skill)
+        table.insert(pictures, picture.secondarySkill)
         table.insert(pictures, 3 * skill + 3 + math.min(2, hero:skill(skill)))
     elseif spell then
         table.insert(pictures, picture.spell)
@@ -160,7 +160,7 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
         r.handled = true
         W.ui:popup(place.inscription, {})
     elseif kind == site.treasureChest and place.variant == 0 then
-        local artifact, amount = place.artifact, place.amount
+        local artifact: C.Item, amount: C.Amount = place.artifact, place.amount
         local pictures = if artifact >= 0 then {picture.artifact, artifact}
             else {gold, amount, picture.experience, amount - 500}
         if artifact < 0 and amount <= 500 then return end

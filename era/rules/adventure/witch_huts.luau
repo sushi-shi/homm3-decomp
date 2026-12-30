@@ -9,9 +9,9 @@ local gold, picture = C.resource.gold, C.picture
 
 -- The second rank costs a fee. A person can also ask to forget the skill.
 -- True if the hero has learned a rank.
-local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: number): boolean
+local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: C.Skill): boolean
     local ui, rank, name = W.ui, hero:skill(skill), G.name("skill", skill)
-    local pictures = {picture.skill, 3 * skill + 2 + math.clamp(if rank == 1 then 2 else rank, 1, 3)}
+    local pictures = {picture.secondarySkill, 3 * skill + 2 + math.clamp(if rank == 1 then 2 else rank, 1, 3)}
     if rank == 0 then
         if hero.freeSkills < 1 then
             if human then ui:message(words.full({skill = name}), pictures) end

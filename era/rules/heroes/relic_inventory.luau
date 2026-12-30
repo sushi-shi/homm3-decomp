@@ -4,14 +4,19 @@ local E = require("../api/events")
 local State = require("../api/state")
 local W = require("../api/world")
 
--- The weekly gifts of worn relics that a hero has stopped, one bit for each.
+-- The weekly gifts of worn relics, each by its bit in `stopped`.
+export type Gift = number
+local gift = table.freeze({
+    skeletonWarriors = 6, royalGriffins = 7, bronzeGorgons = 8, archMages = 9, sprites = 10, zombieLords = 11,
+})
+-- Those that a hero has stopped, one bit for each.
 local stopped = State.hero("relic_gifts.stopped")
 
 local spell = C.spell
 
 -- A note of a rule below what the game says about an artifact, once and only
 -- as long as there is room.
-local function append(id: number, note: string)
+local function append(id: C.Item, note: string)
     local artifact = W.game:artifact(id)
     if not artifact then return end
     local text = artifact.description
@@ -22,7 +27,7 @@ end
 
 -- A right click on a worn relic asks whether its weekly gift shall stop, or
 -- begin again. `prompt` gets the text for either way.
-local function toggle(e: E.Clicked, r: E.ClickedResult, relic: number, mask: number,
+local function toggle(e: E.Clicked, r: E.ClickedResult, relic: C.Item, mask: number,
     prompt: (stop: boolean, description: string) -> string)
     local hero = e.hero
     local piece = if hero then hero:holds(e.slot + 1) else nil
@@ -46,4 +51,4 @@ local function monday(e: E.TurnStarted): {W.Hero}
     return if player and W.game.day > 1 and W.game.weekday == 1 then player.allHeroes else {}
 end
 
-return table.freeze({ spell = spell, append = append, toggle = toggle, paused = paused, monday = monday })
+return table.freeze({ gift = gift, spell = spell, append = append, toggle = toggle, paused = paused, monday = monday })

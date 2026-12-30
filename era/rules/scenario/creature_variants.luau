@@ -8,16 +8,16 @@ local W = require("../api/world")
 -- Set for the rest of a map whose dwellings are shuffled. Two numbers for
 -- each town keep the original town of its basic and its upgraded creatures,
 -- one digit to base nine for each tier.
-local festival = State.game("festival")
+local festival = State.game("festival") :: State.Global<C.Flag>
 local tiers, towns = 7, 9
 local seeds: {State.Global} = {}
 for row = 1, 2 * towns do seeds[row] = State.game("festival." .. tostring(row)) end
 
 local function draw()
-    local sources: {{number}} = {}
+    local sources: {{C.Faction}} = {}
     -- Each of the fourteen dwellings has its own permutation of the towns.
     for dwelling = 1, 2 * tiers do
-        local order = {0, 1, 2, 3, 4, 5, 6, 7, 8}
+        local order: {C.Faction} = {0, 1, 2, 3, 4, 5, 6, 7, 8}
         for i = #order, 2, -1 do
             local j = G.roll(0, i - 1) + 1
             order[i], order[j] = order[j], order[i]
@@ -39,7 +39,7 @@ local function mix(e: E.Ready, _r: E.ReadyResult)
         draw()
         festival:set(1)
     end
-    local bred: {{creature: number, town: number, dwelling: number}} = {}
+    local bred: {{creature: C.Creature, town: C.Faction, dwelling: number}} = {}
     for row, seed in ipairs(seeds) do
         local code = seed:get()
         for tier = 0, tiers - 1 do
@@ -54,7 +54,7 @@ local function mix(e: E.Ready, _r: E.ReadyResult)
         local creature = game:creature(id)
         if creature and creature:is(C.trait.dragon) then rules:trait(id, C.trait.undead, true) end
     end
-    rules:trait(C.creature.grandElf, C.trait.shooter, false)
+    rules:trait(C.creature.grandElf, C.trait.shootingArmy, false)
     local speed, slow = G.measure("power", 0, {high = 99}), game:creature(C.creature.skeleton)
     for _ = 1, 6 do
         if not slow or speed == 0 then break end
@@ -63,8 +63,11 @@ local function mix(e: E.Ready, _r: E.ReadyResult)
     end
 end
 
--- 0 for a shot, 1 for a hero's spell, 2 for a sacrifice.
-local function happens(rank: number): boolean
+-- What can happen by chance, in the order of the chances in gem_rates.
+export type Prank = number
+local prank = table.freeze({strayShot = 0, cheer = 1, weakSacrifice = 2})
+
+local function happens(rank: Prank): boolean
     local chance = G.measure("chance", 0, {rank = rank})
     return chance > 0 and G.roll(1, 10000) <= chance
 end
@@ -76,7 +79,7 @@ local function stray(e: E.Aiming, r: E.AimingResult)
     local side = if shooter.creature == C.creature.ballista then 1 - target.side else target.side
     local others: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.alive and stack.id ~= shooter.id and stack.creature ~= C.creature.arrowTowers then
+        if stack.alive and stack.id ~= shooter.id and stack.creature ~= C.creature.arrowTower then
             table.insert(others, stack)
         end
     end
@@ -88,9 +91,9 @@ local function stray(e: E.Aiming, r: E.AimingResult)
 end
 
 -- The next spell that kills a whole stack has its own sound.
-local cheer = State.battle("festival.cheer")
+local cheer = State.battle("festival.cheer") :: State.Saved<W.Battle, C.Flag>
 -- And a Sacrifice may bring back a single hit point.
-local weak = State.battle("festival.weak")
+local weak = State.battle("festival.weak") :: State.Saved<W.Battle, C.Flag>
 local function cast(e: E.Aiming, r: E.AimingResult)
     if festival:get() == 0 then return end
     cheer:set(e.battle, if happens(1) then 1 else 0)
@@ -117,6 +120,6 @@ local function sacrifice(_: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 return table.freeze({
-    mix = mix, stray = stray, cast = cast, cheers = cheers, calm = calm, sacrifice = sacrifice,
+    prank = prank, mix = mix, stray = stray, cast = cast, cheers = cheers, calm = calm, sacrifice = sacrifice,
     discount = discount,
 })

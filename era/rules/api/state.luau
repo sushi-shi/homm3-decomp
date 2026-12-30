@@ -8,15 +8,18 @@ local W = require("./world")
 --
 --     local visits = State.hero("vault.visits")
 --     visits:set(hero, visits:get(hero) + 1)
-export type Saved<Owner> = {
-    read get: (self: Saved<Owner>, owner: Owner) -> number,
-    read set: (self: Saved<Owner>, owner: Owner, value: number) -> (),
-    read on: (self: Saved<Owner>, owner: Owner) -> boolean,
-    read mark: (self: Saved<Owner>, owner: Owner, on: boolean) -> (),
+--
+-- If the number names something, say what: `State.hero("careers.path") ::
+-- State.Saved<W.Hero, Path>`. It is `C.saved.none` until something is written.
+export type Saved<Owner, Value = number> = {
+    read get: (self: Saved<Owner, Value>, owner: Owner) -> Value,
+    read set: (self: Saved<Owner, Value>, owner: Owner, value: Value) -> (),
+    read on: (self: Saved<Owner, Value>, owner: Owner) -> boolean,
+    read mark: (self: Saved<Owner, Value>, owner: Owner, on: boolean) -> (),
 }
-export type Global = {
-    read get: (self: Global) -> number,
-    read set: (self: Global, value: number) -> (),
+export type Global<Value = number> = {
+    read get: (self: Global<Value>) -> Value,
+    read set: (self: Global<Value>, value: Value) -> (),
 }
 
 local function saved<Owner>(name: string, scope: number, id: (Owner) -> number): Saved<Owner>

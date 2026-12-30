@@ -7,7 +7,7 @@ local W = require("../api/world")
 local Inventory = require("./relic_inventory")
 
 local item = C.item
-local function income(id: number): boolean
+local function income(id: C.Item): boolean
     return (id >= item.everflowingCrystalCloak and id <= item.endlessPurseOfGold) or id == item.cornucopia
 end
 
@@ -25,7 +25,7 @@ local function travel(e: E.HeroNumber, r: E.HeroNumberResult)
     local water = e.what == "sailing"
     if water and hero:wears(item.admiralsHat) then return end
     local admiral = water and hero:packed(item.admiralsHat) > 0
-    local function available(id: number): boolean
+    local function available(id: C.Item): boolean
         return not hero:wears(id) and (admiral or hero:packed(id) > 0)
     end
     local ordinary = if water then 500 else 300
@@ -61,7 +61,7 @@ local function shield(_: E.Configuring, _r: E.ConfiguringResult)
     if not artifact then return end
     artifact.kind = 5 -- left hand
     for stat = 0, 3 do artifact:strengthen(stat, power()) end
-    artifact:lend(Inventory.spell.dimensionDoor)
+    artifact:lend(Inventory.spell.dimensionWalk)
     artifact.freeAttack = true
 end
 

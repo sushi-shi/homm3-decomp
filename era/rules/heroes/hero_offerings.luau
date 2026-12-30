@@ -16,7 +16,8 @@ end
 
 -- What one copy gives.
 type Use = {read gain: "mana" | "experience" | "movement", read amount: number, read days: number}
-local function exchange(id: number, quality: number, level: number, learning: number, rate: number, room: number): Use?
+local function exchange(id: C.Item, quality: C.Quality, level: number, learning: C.Mastery, rate: number,
+    room: number): Use?
     if id == item.spellScroll then
         local mana = if level > 0 then math.min(room, scrollMana(level, rate)) else 0
         return if mana > 0 then {gain = "mana", amount = mana, days = 0} else nil
@@ -41,7 +42,7 @@ local function offer(hero: W.Hero, piece: W.Piece): Offer?
     -- War machines and the spell book stay.
     if not artifact or (not packed and place >= 14 and place <= 18) then return nil end
     local scroll = piece.spell
-    if id == item.spellScroll and (scroll < 0 or scroll > spell.summonAir) then return nil end
+    if id == item.spellScroll and (scroll < 0 or scroll > spell.summonAirElemental) then return nil end
     local room = if id == item.spellScroll then 32767 - hero.mana else hero.experienceRoom
     local level = if scroll >= 0 then assert(W.game:spell(scroll)).level else 0
     local use = exchange(id, artifact.quality, level, hero:skill(C.skill.learning), 100, room)

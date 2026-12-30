@@ -177,7 +177,7 @@
       "skill": "Warfare",
       "explanation": "{{Warfare}}\n\nArtillery, Ballistics and First Aid share one rank and one skill slot. Improving or forgetting any of them affects all three. Choose which icon to display."
     },
-    "definitions": {"joinedSkills": {"skills": ["ballistics", "artillery", "firstAid"], "shown": "artillery"}},
+    "definitions": {"joinedSkills": {"skills": ["siegeBallistics", "battlefieldBallistics", "firstAid"], "shown": "battlefieldBallistics"}},
     "events": {
       "Clicked": {"rule": "machine_skills.choose", "priority": -1000, "when": {"screen": "hero", "item": "skill"}},
       "HeroNumber": {"rule": "machine_skills.offer", "when": {"what": "joinedSkill"}},

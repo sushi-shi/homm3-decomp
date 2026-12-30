@@ -22,21 +22,23 @@ local neutral = {
     {unit.faerieDragon},
 }
 
--- What a troop can become. Each faction has one column even if the
--- neutral column offers several units.
-type Group = {troop: W.Troop, faction: number, factions: number, columns: {{number}}}
+-- What a troop can become. Each faction has the column of its own number, and
+-- one more is for the neutral troops, even if it offers several units.
+export type Column = number
+local column = table.freeze({none = -1, neutral = 9})
+type Group = {troop: W.Troop, faction: Column, factions: number, columns: {{C.Creature}}}
 
 local function destinations(troop: W.Troop): Group?
     local game = W.game
     local id = troop.creature
     local kind = game:creature(id)
     local expanded = game:creature(unit.dracolich) ~= nil
-    local function strength(other: number): number
+    local function strength(other: C.Creature): number
         local one = game:creature(other)
         return if one then one.fightValue else 0
     end
     if not kind or kind.tier < 1 or kind.tier > 8
-        or (id >= unit.catapult and id <= unit.arrowTowers)
+        or (id >= unit.catapult and id <= unit.arrowTower)
         or (id >= unit.ghost and id <= unit.emissaryOfLore)
         or (id >= unit.paladinA and id <= unit.astralSpiritD)
         or (expanded and kind.fightValue > strength(unit.darknessDragon)) then
@@ -47,14 +49,14 @@ local function destinations(troop: W.Troop): Group?
     local columns: {{number}} = {}
     local factions = 0
     for i = 1, #Names.towns do columns[i] = {} end
-    local function add(town: number, target: number)
+    local function add(town: Column, target: C.Creature)
         local one = game:creature(target)
         if not one or one.health <= 0 then return end
         local options = columns[town + 1]
         if #options == 0 then factions += 1 end
         table.insert(options, target)
     end
-    for town = 0, 8 do
+    for town: C.Faction = 0, 8 do
         if tier == 7 then
             add(town, unit.supremeArchangel + town)
         elseif tier == 6 and town == 1 and G.enabled("rampart_dragons") then
@@ -94,10 +96,10 @@ local function invest(hero: W.Hero, human: boolean, available: number, count: nu
 end
 
 -- The faction all stacks shall turn to. The computer prefers its own.
-local function chooseFaction(hero: W.Hero, human: boolean, groups: {Group}): number?
-    local factions: {number} = {}
+local function chooseFaction(hero: W.Hero, human: boolean, groups: {Group}): Column?
+    local factions: {Column} = {}
     local rows: {string} = {}
-    local best: number? = nil
+    local best: Column? = nil
     local most = 0
     for i, town in ipairs(Names.towns) do
         local count = 0
@@ -121,7 +123,7 @@ local function chooseFaction(hero: W.Hero, human: boolean, groups: {Group}): num
     return if row then factions[row] else nil
 end
 
-local function draw(group: Group, chosen: number, chance: number): number
+local function draw(group: Group, chosen: Column, chance: number): C.Creature
     -- Six tickets split evenly among one, two or three units. A paid
     -- miss is distributed only among the other eligible factions.
     local others = group.factions - 1
@@ -154,7 +156,7 @@ local function visit(hero: W.Hero, altar: W.Object, owner: W.Player): boolean
     local limit = G.measure("limit", 0, {low = 1, high = 100})
     local chance = invest(hero, human, math.clamp(hero.mana, 0, limit), #groups)
     if not chance then return true end
-    local chosen = -1
+    local chosen: Column = -1
     if chance > 0 then
         local town = chooseFaction(hero, human, groups)
         if not town then return human end
@@ -176,6 +178,6 @@ local function visit(hero: W.Hero, altar: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("transformation_altar", {{
-    subtype = Site.subtypes.altar, name = words.name, hint = words.hint, spent = spent, visit = visit,
+    subtype = C.landmark.altar, name = words.name, hint = words.hint, spent = spent, visit = visit,
     worth = function(_: W.Hero, _: W.Object): number return 400 end,
 }})

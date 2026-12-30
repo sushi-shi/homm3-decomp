@@ -7,11 +7,17 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
-local specialty = require("./hero_armies").specialty
 local item, building = C.item, C.building
 local words = T.advanced_classes.adventure
 
-local growth = {
+-- How many come: by the rank of a noble, and to an Adventurer of the fourth
+-- and of the fifth level who has conquered the town.
+export type Company = number
+local company = table.freeze({
+    basic = 1, advanced = 2, expert = 3, master = 4, grandmaster = 5, plunder = 6, greatPlunder = 7,
+})
+-- For each of them the recruits of the seven tiers.
+local growth: {[Company]: {number}} = {
     {6, 4, 3, 2, 1, 0, 0},
     {9, 5, 4, 3, 2, 1, 0},
     {14, 6, 5, 4, 3, 2, 1},
@@ -26,11 +32,11 @@ local nextLevy = State.hero("nobility.next")
 local declinedUntil = State.hero("nobility.declined")
 local nextPlunder = State.town("nobility.plunder")
 
-type Recruits = {read dwelling: number, read unit: number, read count: number}
+type Recruits = {read dwelling: number, read unit: C.Creature, read count: number}
 
 -- Who comes to the best dwelling of each tier. A noble's own gifts and
 -- clothes count for a levy.
-local function levy(town: W.Town, row: number, noble: W.Hero?): {Recruits}
+local function levy(town: W.Town, row: Company, noble: W.Hero?): {Recruits}
     local found: {Recruits} = {}
     local sash, vestments = false, false
     if noble then
@@ -39,15 +45,15 @@ local function levy(town: W.Town, row: number, noble: W.Hero?): {Recruits}
     end
     for tier = 0, 6 do
         local dwelling = tier + 7
-        if not town:has(building.upgradedDwelling1 + tier) then
+        if not town:has(building.dwelling0Upg + tier) then
             dwelling = tier
-            if not town:has(building.dwelling1 + tier) then continue end
+            if not town:has(building.dwelling0 + tier) then continue end
         end
         local unit = town:unit(dwelling) or -1
         if unit < 0 then continue end
         local n = growth[row][tier + 1]
         if noble then
-            if noble.specialty == specialty.secondary and noble.specialtySubject == C.skill.navigation then
+            if noble.specialty == C.specialty.secondarySkill and noble.specialtySubject == C.skill.navigation then
                 n = A.percent(n, 100 + 3 * noble.level)
             end
             if sash then n += 6 - tier end
@@ -74,14 +80,14 @@ end
 local function invite(hero: W.Hero?, town: W.Town, fort: boolean)
     local owner = if hero then hero.owner else nil
     if not hero or not owner or not owner.human then return end
-    local rank, day = hero:rank(C.skill.navigation), W.game.day
+    local rank: C.Mastery, day = hero:rank(C.skill.navigation), W.game.day
     if rank == 0 or day < nextLevy:get(hero) then return end
     if not fort and day < declinedUntil:get(hero) then return end
     local found = levy(town, rank, hero)
     if #found == 0 then return end
     local pictures: {number} = {}
     for _, one in ipairs(found) do
-        table.insert(pictures, C.picture.creature)
+        table.insert(pictures, C.picture.monster)
         table.insert(pictures, one.unit + 65536 * one.count)
     end
     if owner:ask(words.inviteRecruits({hero = hero.name}), pictures) then
@@ -122,7 +128,7 @@ local function depart(e: E.Stepping, _: E.SteppingResult)
         if declinedUntil:get(hero) > 0 and townOf(hero, owner) then declinedUntil:set(hero, 0) end
         return
     end
-    local rank = hero:rank(C.skill.navigation)
+    local rank: C.Mastery = hero:rank(C.skill.navigation)
     if rank == 0 or W.game.day < nextLevy:get(hero) then return end
     local town = townOf(hero, owner)
     local lord = if town then town.owner else nil
@@ -141,8 +147,8 @@ local function plunder(e: E.TownCaptured, _: E.TownCapturedResult)
     local day = W.game.day
     if day < nextPlunder:get(town) then return end
     local career = A.following(hero)
-    if career.path ~= A.Explorer or career.level < 4 then return end
-    local row = if career.level == 5 then 7 else 6
+    if career.path ~= A.path.explorer or career.level < 4 then return end
+    local row: Company = if career.level == 5 then 7 else 6
     local gold = if row == 7 then 15000 else 8000
     nextPlunder:set(town, day + 14)
     settle(town, levy(town, row, nil))

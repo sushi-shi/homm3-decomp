@@ -27,8 +27,32 @@ local Service = require("./commander_service")
 local game, ui = W.game, W.ui
 
 type Commander = Commanders.Commander
-type Picture = {frame: number, hint: string, text: string}
-export type Answer = {choice: number, skip: boolean, dismissed: boolean, give: number}
+
+-- Where each kind of picture begins in Dlg_NPC2.def. The skills go by rank,
+-- those that Slava's Ring has raised stand alone. The marked choice of a new
+-- level has five ranks, a talent has one frame and one for the mark.
+export type FirstFrame = number
+local firstFrame = table.freeze({skill = 0, ringSkill = 36, markedSkill = 42, talent = 72})
+
+-- The words of WoG's dialogs that this window has, `dialogs.52` and so on.
+export type Wording = number
+local wording = table.freeze({
+    dismiss = 52, attack = 53, defense = 54, health = 55, speed = 56, damage = 57, magicPower = 58, resistance = 59,
+    shots = 60, askToDismiss = 61, enterName = 62, withHero = 63, class = 64, dead = 65, level = 66, owner = 67,
+    skills = 68, talents = 69, experience = 70, nextLevel = 71, choose = 72, name = 73, rename = 74, moveWindow = 75,
+    classSkills = 76, artifacts = 77, askToPass = 78, askToLeave = 79, passed = 80,
+})
+
+-- The two powers of a class. A frame of Dlg_NPC1.def and a column of the
+-- texts belong to each.
+export type ClassPower = number
+local classPower = table.freeze({passive = 0, spell = 1})
+
+type Picture = {frame: C.Frame, hint: string, text: string}
+export type Answer = {
+    choice: Commanders.Promotion, skip: boolean, dismissed: boolean,
+    give: Commanders.Place,  -- of the artifact that goes back to the hero
+}
 local white, yellow, red = 1, 7, 27
 
 -- What the sheet shows of the Commander of a hero.
@@ -36,26 +60,26 @@ local function view(hero: W.Hero, c: Commander): Numbers.Numbers
     local attack, defense = hero:primary(0), hero:primary(1)
     local r = Numbers.measure(c, attack, defense)
     if G.enabled("advanced_classes") then
-        Officers.sheet(Officers.profile(hero, c), c, attack, defense, hero:rank(C.skill.resistance), r)
+        Officers.sheet(Officers.profile(hero, c), c, attack, defense, hero:rank(C.skill.magicResistance), r)
     end
     return r
 end
 
 -- A cell of the texts of WoG, which an enhanced Commander has its own of.
-local function cell(row: number, column: number?, values: {string}?): string
+local function cell(row: Commanders.Line, column: Commanders.Column?, values: {string}?): string
     local enhanced = Commanders.enhanced() and not game.rules.classMedia
     return game:cell(if enhanced then "znpc00a.txt" else "znpc00.txt", row, column or 1, values) or ""
 end
 
-local function notice(row: number): string
+local function notice(row: Commanders.Line): string
     return game:cell("znpc00.txt", row, 1) or ""
 end
 
-local function label(row: number, fallback: string): string
+local function label(row: Wording, fallback: string): string
     return game:wording("dialogs." .. tostring(row)) or fallback
 end
 
-local function basic(id: number, rank: number, ring: boolean): Picture
+local function basic(id: Commanders.Stat, rank: C.Mastery, ring: boolean): Picture
     local offset = 6 * id + (if ring then 2 else rank)
     return {
         frame = if ring then 36 + id else 6 * id + rank,
@@ -63,16 +87,16 @@ local function basic(id: number, rank: number, ring: boolean): Picture
     }
 end
 
-local function extra(id: number, frame: number, open: boolean): Picture
+local function extra(id: Commanders.Talent, frame: C.Frame, open: boolean): Picture
     local a, b = Commanders.parents(id)
     return {frame = frame, hint = cell(28 + 6 * a + b, if open then 2 else 1), text = cell(64 + 6 * a + b)}
 end
 
-local bows = {
+local bows: {[string]: Commanders.Line} = {
     archer = 244, archerTrained = 245, trainee = 246, ranged = 247, walls = 248, trained = 249,
 }
-local function gearText(item: number, p: Numbers.Gear): string
-    local function row(at: number, values: {number}): string
+local function gearText(item: C.Item, p: Numbers.Gear): string
+    local function row(at: Commanders.Line, values: {number}): string
         local words: {string} = {}
         for _, value in ipairs(values) do table.insert(words, tostring(value)) end
         return cell(at, 1, words)
@@ -86,7 +110,8 @@ local function gearText(item: number, p: Numbers.Gear): string
 end
 
 -- The captain of a creature bank has no hero.
-local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: boolean, choices: {number}?, many: boolean): Answer
+local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: boolean, choices: {Commanders.Promotion}?,
+    many: boolean): Answer
     local answer: Answer = {choice = -1, skip = false, dismissed = false, give = -1}
     local height = if choices and #choices > 0 then 600 else 505
     local owner = if hero then hero.owner else nil
@@ -101,7 +126,8 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     local figure = w:creature(20, 70, C.creature.paladinA + c.faction)
     figure.hint, figure.help = cell(215), if hero then game:cell("znpc01.txt", hero.id, 1) or "" else ""
 
-    local function text(x: number, y: number, width: number, words: string, color: number, side: "left" | "right" | "middle"): W.Item
+    local function text(x: number, y: number, width: number, words: string, color: C.TextColor,
+        side: "left" | "right" | "middle"): W.Item
         local item = w:text(x, y, width, 20, words)
         item.color = color
         if side == "left" then item.centered = false elseif side == "right" then item.flush = true end
@@ -135,7 +161,7 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     heading(133, 343, 366, label(69, "Extra skills set of your Commander (may have 6 out of 15)"))
     heading(377, 159, 192, label(77, "Artifacts"))
 
-    local function led(stat: number, own: number): string
+    local function led(stat: C.Primary, own: number): string
         local bonus = if hero then hero:primary(stat) else 0
         return tostring(own) .. " (" .. tostring(own + bonus + bonus * r.share // 100) .. ")"
     end
@@ -156,7 +182,7 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     -- Original bug: an Archmage or Warden can choose another spell for the
     -- Commander, and the sheet still shows and explains that of its class.
     local spell = if r.taught and G.enabled("original_fixes") then game:spell(r.spell) else nil
-    for i = 0, if spell then 0 else 1 do
+    for i: ClassPower = 0, if spell then 0 else 1 do
         picture(395 + 109 * i, 113, "Dlg_NPC1.def", {
             frame = 2 * c.faction + i, hint = cell(10 + c.faction, i + 1),
             text = if i == 0 and r.classText ~= "" then r.classText else cell(19 + c.faction, i + 1),
@@ -167,8 +193,8 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
             frame = spell.id + 1, hint = T.original_fixes.casts({spell = spell.name}), text = spell:described(r.spellRank),
         })
     end
-    local worn: {{item: W.Item, place: number}} = {}
-    for i = 0, 5 do
+    local worn: {{item: W.Item, place: Commanders.Place}} = {}
+    for i: Commanders.Place = 0, 5 do
         local id = c.equipment[i]
         local item = if id >= 0 then w:icon(330 + 48 * i, 184, C.picture.artifact, id) else nil
         if item then
@@ -218,7 +244,7 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     end
     if #extras > 6 then scroll(0) end
 
-    local offers: {{item: W.Item, lesson: number, frame: number}} = {}
+    local offers: {{item: W.Item, lesson: Commanders.Promotion, frame: C.Frame}} = {}
     local marked = 1
     local function mark(i: number)
         marked = i
@@ -310,20 +336,20 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     return answer
 end
 
-local function promotion(hero: W.Hero, c: Commander, choices: {number}, many: boolean): Answer
+local function promotion(hero: W.Hero, c: Commander, choices: {Commanders.Promotion}, many: boolean): Answer
     return open(hero, c, view(hero, c), true, choices, many)
 end
 
 -- The hero hands an artifact over. True when the Commander has taken it.
-local function give(hero: W.Hero, item: number): boolean
+local function give(hero: W.Hero, item: C.Item): boolean
     local c = Commanders.of(hero)
     if not c then
         ui:message(notice(if Commanders.enabled() then 181 else 182))
         return false
     end
-    local place = 0
+    local place: Commanders.Place = 0
     while place < 6 and c.equipment[place] >= 0 do place += 1 end
-    local reason = if not Commanders.wearable(item) then 210 elseif Commanders.wearing(c, item) then 243
+    local reason: Commanders.Line? = if not Commanders.wearable(item) then 210 elseif Commanders.wearing(c, item) then 243
         elseif place == 6 then 212 else nil
     if reason then
         ui:message(notice(reason))
@@ -401,7 +427,7 @@ local pictures = {
 local function repaint(_e: E.Configuring, _: E.ConfiguringResult)
     if not Commanders.enhanced() then return end
     for _, one in ipairs(pictures) do
-        game.rules:repaint(one[1] :: string, one[2] :: number, one[3] :: string)
+        game.rules:repaint(one[1] :: string, one[2] :: C.Frame, one[3] :: string)
     end
 end
 

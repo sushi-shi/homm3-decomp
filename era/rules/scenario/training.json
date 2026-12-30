@@ -4,9 +4,9 @@
     "definitions": {
       "fort": {
         "halberdier": "crusader",
-        "marksman": "sharpshooter",
+        "heavyCrossbowman": "sharpshooter",
         "crusader": "cavalier",
-        "centaurCaptain": "sylvanCentaur",
+        "eliteCentaur": "sylvanCentaur",
         "grandElf": "sharpshooter",
         "warUnicorn": "hellSteed",
         "archMage": "enchanter",
@@ -37,9 +37,9 @@
         "masterGremlin": "santaGremlin",
         "ironGolem": "goldGolem",
         "goldGolem": "diamondGolem",
-        "titan": "lordOfThunder",
+        "greaterTitan": "lordOfThunder",
         "archDevil": "hellBaron",
-        "zombie": "mummy",
+        "zombieLord": "mummy",
         "ghostDragon": "bloodDragon",
         "blackDragon": "darknessDragon",
         "ancientBehemoth": "ghostBehemoth",
@@ -105,7 +105,7 @@
   },
   "return_fire": {
     "description": "Lizard Warriors can retaliate against shots while a response is available.",
-    "definitions": {"creatures": {"lizardWarrior": {"traits": {"returnShot": true}, "fightRate": 500}}},
+    "definitions": {"creatures": {"advancedLizardman": {"traits": {"returnShot": true}, "fightRate": 500}}},
     "messages": {
       "hint": "Can answer a ranged attack."
     }

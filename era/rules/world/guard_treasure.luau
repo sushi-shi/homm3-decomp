@@ -33,9 +33,21 @@ local function experience(e: E.VictoryExperience, r: E.VictoryExperienceResult)
 end
 
 local picture = C.picture
+
+-- What guards leave behind, and the trophy of a Commander, by the roll for it.
+-- Several rolls in a row can mean the same, each name is the first of them.
+--
+--                0        1        2        3       4          5  6  7      8
+--     treasure   resource .        .        skill   experience .  .  spell  artifact
+--     trophy     resource .        skill    experience .
+type Treasure = number
+local treasure = table.freeze({resource = 0, skill = 3, experience = 4, lastExperience = 6, spell = 7, artifact = 8})
+type Trophy = number
+local trophy = table.freeze({resource = 0, skill = 2, experience = 3, lastExperience = 4})
+
 -- Any spell of a level the hero understands and does not know yet.
-local function lesson(hero: W.Hero): number?
-    local choices: {number} = {}
+local function lesson(hero: W.Hero): C.Spell?
+    local choices: {C.Spell} = {}
     for id = 0, 69 do
         local spell = game:spell(id)
         if spell and not spell.banned and spell.level >= 1 and spell.level <= math.min(4, hero:skill(C.skill.wisdom) + 2)
@@ -49,12 +61,14 @@ local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
     if not commander and not Guard.drawChance(chance, 100) then return end
     local text = if commander then T.guard_champions.trophy({hero = hero.name}) else T.guard_rewards.reward({hero = hero.name})
     local level = hero.level
-    local kind = G.roll(0, if commander then 4 elseif chance >= 7500 then 8 elseif chance >= 6000 then 7 else 6)
-    local skill = if commander then 2 else 3
+    local kind: Treasure = G.roll(0, if commander then 4 :: Trophy elseif chance >= 7500 then 8
+        elseif chance >= 6000 then 7 else 6)
+    local skill: Treasure = if commander then 2 :: Trophy else 3
     if kind < skill then
         local base = 1 + level // (if commander then 5 else 8)
         local id = G.roll(0, 6)
-        local amount = if id == C.resource.gold then base * (if commander then 750 else 500) + G.roll(100, 1500)
+        local amount: C.Amount = if id == C.resource.gold
+            then base * (if commander then 750 else 500) + G.roll(100, 1500)
             else base + G.roll(0, if commander then 4 else 2)
         amount = math.min(amount, 2147483647 - math.max(0, owner:resource(id)))
         if amount <= 0 then return end
@@ -63,7 +77,7 @@ local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
     elseif kind == skill then
         local stat = G.roll(0, 3)
         if hero:primaryRoom(stat) < 1 then return end
-        ui:message(text, {picture.attack + stat, 1})
+        ui:message(text, {picture.primarySkillAttack + stat, 1})
         hero:improve(stat, 1)
     elseif kind == 7 and hero.book then
         local spell = lesson(hero)

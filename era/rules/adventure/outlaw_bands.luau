@@ -12,13 +12,13 @@ local gold = C.resource.gold
 
 -- The color of the outlaws plus one, zero while there are none, and the day
 -- from which the next one may come.
-local gang = State.game("bounty_hunting.color")
+local gang = State.game("bounty_hunting.color") :: State.Global<C.Saved>
 local due = State.game("bounty_hunting.next_day")
 -- The gold for a wanted leader. Nobody pays for a hero at zero.
 local price = State.hero("bounty_hunting.price")
 -- What a player still has to hear: a new leader's number plus one or, below
 -- zero, the color of a gang that founded a kingdom.
-local poster = State.player("bounty_hunting.poster")
+local poster = State.player("bounty_hunting.poster") :: State.Saved<W.Player, C.Saved>
 
 local function outlaws(): W.Player?
     return W.game:player(gang:get() - 1)
@@ -38,7 +38,7 @@ local function places(): number
     return math.clamp(game.size * game.size * game.layers // 5000 + 1, 1, 8)
 end
 
-local function post(notice: number)
+local function post(notice: C.Saved)
     for color = 0, 7 do
         local player = W.game:player(color)
         if player then poster:set(player, if player.alive and (notice > 0 or player.human) then notice else 0) end
@@ -52,7 +52,7 @@ end
 
 -- ------------------------------------------------------------ the windows
 
-type Sheet = {read window: W.Window, read ink: number}
+type Sheet = {read window: W.Window, read ink: C.TextColor}
 
 -- All windows of the bounties are the same sheet of paper.
 local function sheet(): Sheet?
@@ -64,8 +64,9 @@ local function sheet(): Sheet?
     return {window = window, ink = if ground then 23 else 1}
 end
 
--- `size` is 1 for small letters, 2 for the usual and 3 for large ones.
-local function line(paper: Sheet, x: number, y: number, width: number, height: number, text: string, size: number): W.Item
+local function line(
+    paper: Sheet, x: number, y: number, width: number, height: number, text: string, size: C.TextSize
+): W.Item
     local item = paper.window:text(x, y, width, height, text)
     item.size = size
     item.color = paper.ink
@@ -97,7 +98,7 @@ local function showWanted(hero: W.Hero)
     line(paper, 92, 134, 192, 20, hero.name, 3).centered = false
     window:outline(27, 144, 60, 66)
     window:picture(28, 145, hero.portrait)
-    for stat = 0, 3 do
+    for stat: C.Primary = 0, 3 do
         local x = 91 + 46 * stat
         window:outline(x - 1, 157, 44, 44)
         local picture = window:picture(x, 158, "PSKIL42.def")
@@ -118,7 +119,7 @@ local function showWanted(hero: W.Hero)
     okay(window, 230, 317)
 end
 
-local function showKingdom(color: number)
+local function showKingdom(color: C.Color)
     local paper = sheet()
     if not paper then return end
     local window = paper.window
@@ -171,7 +172,7 @@ local extraTroops = {
     {137, 138, 139, 140, 141, 142, 143, 144, 125, 129},
 }
 
-type Band = {read creature: number, read count: number}
+type Band = {read creature: C.Creature, read count: number}
 
 -- Four stacks for a budget of fight value. Nothing if this game lacks one.
 local function muster(day: number): {Band}?
@@ -385,6 +386,10 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 -- ------------------------------------------------------------- the reward
+
+-- What the victor can take from a beaten leader.
+export type Spoils = number
+local spoils = table.freeze({bounty = 1, leader = 2})
 
 -- A beaten leader can enter the service of the victor who caught him.
 local function claim(e: E.HeroFought, _: E.HeroFoughtResult)

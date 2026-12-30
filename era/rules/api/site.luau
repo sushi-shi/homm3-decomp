@@ -8,9 +8,9 @@ local State = require("./state")
 local W = require("./world")
 
 export type Building = {
-    read subtype: number,
+    read subtype: C.Landmark,
     -- An object of the game itself that is the same building.
-    read also: number?,
+    read also: C.Object?,
     -- The game's own visit to that object takes place too. The rule comes
     -- `first` or after it. What it is worth to the computer adds to `worth`.
     -- With `hint` it is described as the building, without as the game does.
@@ -26,13 +26,6 @@ export type Building = {
     -- The visit itself. After false a computer's hero stays away today.
     read visit: (W.Hero, W.Object, W.Player) -> boolean,
 }
-
-local subtypes = table.freeze({
-    venus = 2, dwelling = 3, merchant = 8, tower = 9, air = 14, chamber = 15, water = 18,
-    altar = 20, stones = 21, shrine = 22, earth = 23, alms = 24, fire = 29, hydromel = 30,
-    academy = 32, palace = 33, berserker = 48, well = 49, skull = 50, market = 51,
-    workshop = 52, cave = 57, school = 62, sacrifice = 65, mirror = 66,
-})
 
 -- Weeks since the start, from 1.
 local function week(): number
@@ -54,7 +47,7 @@ local function define(feature: string, buildings: {Building})
         if not place then return nil, nil end
         -- The visitor may stand on the entrance.
         local kind = place.site
-        local subtype = if kind == C.object.pyramid then place.variant else -1
+        local subtype: C.Landmark = if kind == C.object.pyramid then place.variant else -1
         for _, one in ipairs(buildings) do
             if one.subtype == subtype or one.also == kind then return one, place end
         end
@@ -127,4 +120,4 @@ local function refuse(text: string): boolean
     return false
 end
 
-return table.freeze({define = define, refuse = refuse, subtypes = subtypes, week = week})
+return table.freeze({define = define, refuse = refuse, week = week})

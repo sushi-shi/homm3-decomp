@@ -88,7 +88,7 @@ the file and the exported function. The files a handler needs:
 | --- | --- |
 | `../api/events` | The types of each hook, `E.TownCaptured` and `E.TownCapturedResult` |
 | `../api/world` | `W.game` and `W.ui`, and the types of all handles |
-| `../api/catalog` | Names for numbers: `C.creature.pikeman`, `C.item.collarOfConjuring`, `C.object.mine` |
+| `../api/catalog` | [Names for numbers](#name-the-numbers): `C.creature.pikeman`, `C.item.collarOfConjuring`, `C.object.mine` |
 | `../api/state` | Numbers that are saved with the game |
 | `../api/text` | A typed function for every message of a feature |
 | `../api/game` | `G.roll`, `G.measure`, `G.enabled`, `G.keep` and the types for [terms](TERMS.md) |
@@ -162,7 +162,7 @@ strengthens the towers and the moat of a hero who knows Ballistics:
 
 ```luau
 local function fortification(e: E.HeroNumber, r: E.HeroNumberResult)
-    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.ballistics)}) end
+    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.siegeBallistics)}) end
 end
 ```
 
@@ -197,7 +197,7 @@ answer, so one handler serves people and computer players.
 | `ui:shop(hero, {creature, count, ...})` | The recruitment window with up to four pages | How many of each |
 
 `pictures` is a list of pairs, a kind from `C.picture` and a number:
-`{C.picture.artifact, C.item.centaurAxe, C.picture.gold, 500}`. After them
+`{C.picture.artifact, C.item.centaursAxe, C.picture.gold, 500}`. After them
 `message`, `ask` and `popup` take a list of captions, a text for each
 picture. An empty one keeps the text that the game shows there.
 `ui:popup` shows a text while the right button is down, `ui:sound` plays
@@ -238,6 +238,67 @@ items keep their numbers: `w:part(36)` finds one. An item that is
 which button it was. `w:peek()` shows the window beside the mouse for as
 long as the right button is down. See
 [the known sites](rules/scenario/remembered_sites.luau).
+
+## Name the numbers
+
+A number that measures something is written as it is: an amount, a level, a
+percentage. A number that names something is written as its name: a spell, a
+side of the battle, a rank, a kind of object, and also nobody, none and not
+set. `../api/catalog` has the names, `C.spell.bless` or `C.side.attacker`,
+and the types that say which names a number takes:
+
+```luau
+local function bless(stack: W.Stack, rank: C.Mastery)
+    if stack.side == C.side.attacker then stack:affect(C.spell.bless, 3, rank) end
+end
+
+for id = C.skill.first, C.skill.last do ... end
+```
+
+The names of a thing of the game come from the engine's own enumeration, so
+the way from one language to the other is always the same: `eSpellBless` is
+`C.spell.bless` and `FOUNTAIN_OF_YOUTH` is `C.object.fountainOfYouth`. Some of
+them are older than the names that the player reads, such as `C.spell.decay`
+for Implosion. The generated `api/catalog.luau` shows both, and
+[renames.tsv](renames.tsv) lists them. What only the rules know is named in
+[domains.py](domains.py), where C++ gets it from as well:
+`C.quality.relic` is `CatalogQualityRelic`.
+
+A kind of thing that only your mod knows gets a type and a table of the same
+name in the module that owns it. Use the type wherever such a number goes:
+
+```luau
+-- What a lantern keeper can be.
+export type Path = number
+local path = table.freeze({none = 0, warden = 1, scholar = 2})
+
+local function title(standing: {read path: Path}): string?
+    return if standing.path == path.warden then "Warden" else nil
+end
+
+return table.freeze({path = path, title = title})
+```
+
+The packer follows every number to where it goes and names each one that
+stands bare in such a place. It judges by the place, not by the number: 0 and
+-1 have names too. The type `C.Amount` tells it that a number measures
+something after all, for instance in a table whose rows mean different things.
+If a single number has to stay bare, say why, in the line or above it:
+
+```luau
+local shape = 3 -- bare number: the picture file counts from there
+```
+
+[rule_names.py](rule_names.py) finds these numbers without packing, writes
+the names that are beyond doubt, and compares two states of the rules:
+
+```sh
+python3 era/rule_names.py literals adventure        # the numbers that need a name
+python3 era/rule_names.py fix era/rules/adventure   # write those that are certain
+python3 era/rule_names.py constants 54 -1           # who is 54, and who is -1
+python3 era/rule_names.py tables Path               # one table and how often each name is used
+python3 era/rule_names.py same HEAD                 # nothing but names has changed since a commit
+```
 
 ## Save numbers
 
@@ -299,7 +360,7 @@ how heroes begin. They hold for the scenario and are not saved either:
 
 ```luau
 local function crossbows(_: E.Configuring, _: E.ConfiguringResult)
-    local archer = game:creature(C.creature.archer)
+    local archer = game:creature(C.creature.lightCrossbowman)
     if not archer then return end
     archer.attack = 7
     archer.ability ..= " They ignore a tenth of the target's defense."
@@ -443,7 +504,7 @@ it does:
 
 ```luau
 local function thrust(stack: W.Stack, target: W.Stack, _computer: boolean): Combat.Offer?
-    if H.gap(stack, target) ~= 2 or not target:is(C.trait.living) or target:is(C.trait.undead) then return nil end
+    if H.gap(stack, target) ~= 2 or not target:is(C.trait.alive) or target:is(C.trait.undead) then return nil end
     ...
     return {
         hover = text.strike({attacker = stack.name, defender = target.name, damage = damage}),

@@ -18,7 +18,7 @@ local mostGold, mostGrowth = 1000000, 16000
 
 -- Upgraded dwellings are 7 to 13 on the town's list.
 local function standing(town: W.Town, tier: number): boolean
-    return town:has(C.building.upgradedDwelling1 + tier - 1) and town:unit(tier + 6) >= 0
+    return town:has(C.building.dwelling0Upg + tier - 1) and town:unit(tier + 6) >= 0
 end
 
 local function richTown(town: W.Town): boolean
@@ -90,11 +90,11 @@ local function dawn(_: E.DayStarted, _: E.DayStartedResult)
     end
 end
 
-local rares = {R.mercury, R.sulfur, R.crystal, R.gems}
-local rareByFaction = {R.gems, R.crystal, R.gems, R.mercury, R.mercury,
+local rares: {C.Resource} = {R.mercury, R.sulfur, R.crystal, R.gems}
+local rareByFaction: {C.Resource} = {R.gems, R.crystal, R.gems, R.mercury, R.mercury,
     R.sulfur, R.crystal, R.sulfur, R.mercury}
 
-local function rareMaterial(unit: W.Creature?): number?
+local function rareMaterial(unit: W.Creature?): C.Resource?
     if unit then
         for _, id in ipairs(rares) do
             if unit:cost(id) > 0 then return id end
@@ -103,7 +103,7 @@ local function rareMaterial(unit: W.Creature?): number?
     return nil
 end
 
-type Bill = {[number]: number}
+type Bill = {[C.Resource]: number}
 
 local function hallPrice(town: W.Town, spent: number, gain: number): Bill
     local price = G.measure("cost", 0, {rank = spent // gain, low = 1, high = 2147483})
@@ -137,13 +137,13 @@ local function dwellingPrice(unit: W.Creature, spent: number, gain: number): Bil
 end
 
 -- Show the offer and take the payment. True once it is paid.
-local function sell(owner: W.Player, text: string, bill: Bill, order: {number}, pictures: {number}): boolean
+local function sell(owner: W.Player, text: string, bill: Bill, order: {C.Resource}, pictures: {number}): boolean
     local ui = W.ui
     local affordable = true
     for _, id in ipairs(order) do
         local price = bill[id] or 0
         if price > 0 then
-            table.insert(pictures, 38 + id)
+            table.insert(pictures, 38 :: C.Picture + id)
             table.insert(pictures, price)
             if price > owner:resource(id) then affordable = false end
         end

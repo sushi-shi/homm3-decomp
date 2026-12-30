@@ -9,7 +9,7 @@ local Hex = require("../api/hex")
 
 -- Every skeleton on the map lies on an artifact.
 local function burial(_: E.MapPrepared, _: E.MapPreparedResult)
-    for _, grave in ipairs(W.game:objects(C.object.corpse)) do
+    for _, grave in ipairs(W.game:objects(C.object.deadGuy)) do
         local roll = G.roll(1, 100)
         local quality = if roll <= 50 then 1 elseif roll <= 85 then 2 else 3
         local id = W.game:drawArtifact(quality)
@@ -21,7 +21,7 @@ end
 -- ------------------------------------------------------------ the guard
 
 -- The artifact of the skeleton whose guard a hero fights, plus one.
-local prize = State.hero("skeleton_artifacts.prize")
+local prize = State.hero("skeleton_artifacts.prize") :: State.Saved<W.Hero, C.Saved>
 -- Marks the guard among the stacks of a battle.
 local guard = State.stack("skeleton_artifacts.guard")
 local warrior = C.creature.skeletonWarrior
@@ -29,9 +29,9 @@ local warrior = C.creature.skeletonWarrior
 type Powers = {read twice: boolean, read around: boolean, read text: string}
 
 -- The better the prize, the more its guard can do.
-local function powers(artifact: number): Powers
+local function powers(artifact: C.Item): Powers
     local item, text = W.game:artifact(artifact), T.skeleton_artifacts
-    local quality = if item then item.quality else 0
+    local quality: C.Quality = if item then item.quality else 0
     local twice, around = quality == 2 or quality == 3, quality == 3
     local list = text.powers()
     if twice then list ..= " " .. text.twice() end
@@ -42,7 +42,7 @@ end
 -- The skeleton gives up its treasure only to a hero who beats the guard.
 local function challenge(e: E.Visiting, r: E.VisitingResult)
     local hero, object, ui = e.hero, e.object, W.ui
-    if not hero or not object or object.site ~= C.object.corpse or object.artifact < 0 then return end
+    if not hero or not object or object.site ~= C.object.deadGuy or object.artifact < 0 then return end
     if not W.game:creature(warrior) then return end
     local artifact, text = object.artifact, T.skeleton_artifacts
     r.handled = true
@@ -51,7 +51,7 @@ local function challenge(e: E.Visiting, r: E.VisitingResult)
         return
     end
     if e.human and not ui:ask(text.challenge({powers = powers(artifact).text}),
-        {C.picture.creature, 65536 + warrior, C.picture.artifact, artifact}) then return end
+        {C.picture.monster, 65536 + warrior, C.picture.artifact, artifact}) then return end
     prize:set(hero, artifact + 1)
     local won = hero:fight(warrior, 1)
     prize:set(hero, 0)
@@ -79,7 +79,7 @@ local function sentinel(e: E.BattleSetup, _: E.BattleSetupResult)
     stack.casts = math.min(3 * scale // 100, 5)
     stack:mark(C.trait.freeAttack, true)
     stack:mark(C.trait.twoAttacks, able.twice)
-    stack:mark(C.trait.manyHeads, able.around)
+    stack:mark(C.trait.multiHeaded, able.around)
     stack.powers ..= " " .. able.text
 end
 
@@ -106,7 +106,7 @@ local function reinforce(e: E.StackTurn, _: E.StackTurnResult)
     local risen = battle:summon(stack.side, C.creature.skeleton, count, hex)
     if not risen then return end
     stack.casts -= 1
-    for _, trait in ipairs({C.trait.freeAttack, C.trait.twoAttacks, C.trait.manyHeads}) do
+    for _, trait in ipairs({C.trait.freeAttack, C.trait.twoAttacks, C.trait.multiHeaded}) do
         if stack:is(trait) then risen:mark(trait, true) end
     end
     risen.powers = stack.powers

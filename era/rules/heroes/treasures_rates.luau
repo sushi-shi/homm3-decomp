@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 
 -- The Pendant of Life follows creature tier, starting at one. Top-tier
@@ -15,10 +16,11 @@ local function recruits(q: G.Value): G.Term
 end
 
 -- The Ring limits the number of troops copied per stack. The Emblem
--- uses the same difficulty allowance in hundreds of gold per item.
+-- uses the same allowance in hundreds of gold per item. The level is the
+-- difficulty of the game.
 local function allowance(q: G.Value): G.Term?
-    if q.level == 0 then return nil end
-    local limit = if q.level == 4 then 100 else 1000 // (2 ^ (q.level - 1))
+    if q.level :: C.Difficulty == 0 then return nil end
+    local limit = if q.level :: C.Difficulty == 4 then 100 else 1000 // (2 ^ (q.level - 1))
     return {op = "cap", n = limit}
 end
 

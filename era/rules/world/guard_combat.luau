@@ -23,7 +23,7 @@ local powers = {
     {2, 0, 1, 9, 13, 4}, {7, 1, 6, 11, 10, 4}, {14, 5, 13, 6, 11, 3},
 }
 local symbols = "DOMNSEAIB2PRGCF"
-local talentsOf = State.side("guard.captain") -- the talents of the captain, plus 1
+local talentsOf = State.side("guard.captain") :: State.Saved<C.Side, C.Saved> -- the talents of the captain, plus 1
 local function captainOf(class: number, bits: number): Numbers.Numbers
     local week = math.clamp((W.game.day - 1) // 7, 1, 120)
     local veteran = G.enabled("veteran_guards")
@@ -102,16 +102,16 @@ local airShield = {
     U.skeleton, U.skeletonWarrior, U.wight, U.wraith, U.ghost, U.boneDragon,
     U.ghostDragon, U.airElemental, U.stormElemental,
 }
-local antiMagic = {U.genie, U.masterGenie, U.efreeti, U.efreetSultan, U.ogreMage, U.santaGremlin}
+local antiMagic = {U.genie, U.caliph, U.efreet, U.efreetSultan, U.ogreMage, U.santaGremlin}
 local fireShield = {U.fireElemental, U.firebird}
 local strongFireShield = {U.energyElemental, U.phoenix}
 local function enchant(stack: W.Stack, creature: W.Creature)
     local id, rounds = stack.creature, 100
     local highest = creature.tier == 7
-    if highest then stack:mark(trait.mindImmune, true) end
-    if (highest and creature.faction == C.faction.inferno) or id == U.hellBaron then stack:mark(trait.fireImmune, true) end
+    if highest then stack:mark(trait.immuneToMindSpells, true) end
+    if (highest and creature.faction == C.faction.inferno) or id == U.hellBaron then stack:mark(trait.immuneToFireSpells, true) end
     if creature.living then stack:affect(C.spell.bless, rounds, 3) end
-    if stack:is(trait.shooter) then stack:affect(C.spell.precision, rounds, 3) end
+    if stack:is(trait.shootingArmy) then stack:affect(C.spell.precision, rounds, 3) end
     if table.find(airShield, id) then
         stack:affect(C.spell.airShield, rounds, 3)
     elseif table.find(antiMagic, id) then
@@ -137,7 +137,7 @@ local function harden(stack: W.Stack)
     if creature then enchant(stack, creature) end
 end
 
-local supportSpells = {36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
+local supportSpells: {C.Spell} = {36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
 local supportCasters = {U.ogreMage, U.iceElemental, U.magmaElemental, U.stormElemental, U.energyElemental}
 local function silence(stack: W.Stack)
     if stack.casts <= 0 then return end
@@ -178,7 +178,7 @@ local function buffs(e: E.RoundStarted, _: E.RoundStartedResult)
     if battle.round ~= 1 or not battle:hero(0) or battle:player(1) then return end
     local stacks: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(1)) do
-        if stack.alive and not stack:is(trait.summoned) and not stack:is(trait.clone) and not stack:is(trait.siege) then
+        if stack.alive and not stack:is(trait.summoned) and not stack:is(trait.clone) and not stack:is(trait.catapult) then
             table.insert(stacks, stack)
         end
     end
@@ -189,7 +189,7 @@ local function buffs(e: E.RoundStarted, _: E.RoundStartedResult)
         deck[i], deck[pos] = deck[pos], deck[i]
         for _, stack in ipairs(stacks) do
             local spell = deck[i]
-            if spell == 43 and stack:is(trait.shooter) then spell = 44 end
+            if spell == 43 and stack:is(trait.shootingArmy) then spell = 44 end
             if stack:is(trait.undead) then
                 if spell == 41 then spell = 46 end
                 if spell == 48 then spell = 51 end

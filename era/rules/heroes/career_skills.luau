@@ -7,18 +7,18 @@ local State = require("../api/state")
 local W = require("../api/world")
 local A = require("./career_basics")
 local Careers = require("./careers")
-local specialty = require("./hero_armies").specialty
+local Records = require("./class_records")
 local skill, item = C.skill, C.item
 
-local rankName = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
+local rankName: {[C.Mastery]: string} = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
 
-type Curve = {name: string, value: {number}, effect: string}
-local function curve(name: string, value: {number}, effect: string): Curve
+type Curve = {name: string, value: {C.Amount}, effect: string}
+local function curve(name: string, value: {C.Amount}, effect: string): Curve
     return {name = name, value = value, effect = effect}
 end
 
 -- Values run from Basic to Grandmaster. School specialties apply in combat.
-local curves: {Curve} = {
+local curves: {[C.Skill]: Curve} = {
     [skill.pathfinding] = curve("Pathfinding", {25, 60, 75, 75, 75}, "Reduces terrain penalties and raises first-round speed."),
     [skill.archery] = curve("Archery", {10, 25, 50, 65, 75}, "Increases ranged damage."),
     [skill.logistics] = curve("Logistics", {15, 20, 25, 30, 35}, "Increases movement over land."),
@@ -29,46 +29,46 @@ local curves: {Curve} = {
     [skill.wisdom] = curve("Wisdom", {3, 4, 5, 5, 5}, "Allows study of higher-level spells."),
     [skill.mysticism] = curve("Mysticism", {5, 10, 15, 20, 25}, "Restores flat mana plus a share of maximum mana."),
     [skill.luck] = curve("Luck", {1, 2, 3, 4, 5}, "Improves luck and the damage of lucky blows."),
-    [skill.ballistics] = curve("Ballistics", {50, 75, 100, 150, 200}, "Improves siege engines and accuracy."),
+    [skill.siegeBallistics] = curve("Ballistics", {50, 75, 100, 150, 200}, "Improves siege engines and accuracy."),
     [skill.eagleEye] = curve("Eagle Eye", {50, 65, 75, 85, 100}, "Learns opposing spells and powers magic artillery."),
     [skill.necromancy] = curve("Necromancy", {10, 20, 30, 40, 50}, "Raises fallen troops. The final percentage including equipment is halved."),
     [skill.estates] = curve("Estates", {250, 500, 750, 1000, 2000}, "Provides daily gold and a chance for resources after battle."),
-    [skill.fireMagic] = curve("Fire Magic", {}, "Improves Fire spells. High mastery adds battlefield effects."),
-    [skill.airMagic] = curve("Air Magic", {}, "Improves Air spells. High mastery adds battlefield effects."),
-    [skill.waterMagic] = curve("Water Magic", {}, "Improves Water spells. High mastery adds battlefield effects."),
-    [skill.earthMagic] = curve("Earth Magic", {}, "Improves Earth spells. High mastery adds battlefield effects."),
-    [skill.scholar] = curve("Scholar", {3, 4, 5, 7, 10}, "Teaches spells and shares mana between heroes."),
-    [skill.tactics] = curve("Warfare", {1, 1, 2, 3, 4}, "Improves troop positioning and battle statistics."),
-    [skill.artillery] = curve("Artillery", {50, 100, 150, 250, 500}, "Improves the ballista."),
+    [skill.schoolOfFireMagic] = curve("Fire Magic", {}, "Improves Fire spells. High mastery adds battlefield effects."),
+    [skill.schoolOfAirMagic] = curve("Air Magic", {}, "Improves Air spells. High mastery adds battlefield effects."),
+    [skill.schoolOfWaterMagic] = curve("Water Magic", {}, "Improves Water spells. High mastery adds battlefield effects."),
+    [skill.schoolOfEarthMagic] = curve("Earth Magic", {}, "Improves Earth spells. High mastery adds battlefield effects."),
+    [skill.magicScholar] = curve("Scholar", {3, 4, 5, 7, 10}, "Teaches spells and shares mana between heroes."),
+    [skill.battleTactics] = curve("Warfare", {1, 1, 2, 3, 4}, "Improves troop positioning and battle statistics."),
+    [skill.battlefieldBallistics] = curve("Artillery", {50, 100, 150, 250, 500}, "Improves the ballista."),
     [skill.learning] = curve("Learning", {20, 30, 40, 60, 75}, "Increases experience and can grant extra lessons at training sites."),
-    [skill.offence] = curve("Offense", {10, 20, 30, 35, 40}, "Increases melee damage."),
-    [skill.armorer] = curve("Armorer", {5, 10, 15, 20, 25}, "Reduces physical damage."),
+    [skill.offense] = curve("Offense", {10, 20, 30, 35, 40}, "Increases melee damage."),
+    [skill.defense] = curve("Armorer", {5, 10, 15, 20, 25}, "Reduces physical damage."),
     [skill.intelligence] = curve("Intelligence", {25, 50, 75, 100, 125}, "Increases maximum mana."),
     [skill.sorcery] = curve("Sorcery", {10, 20, 30, 40, 50}, "Improves spell damage."),
-    [skill.resistance] = curve("Resistance", {10, 15, 20, 25, 30}, "Improves resistance to hostile magic."),
+    [skill.magicResistance] = curve("Resistance", {10, 15, 20, 25, 30}, "Improves resistance to hostile magic."),
     [skill.firstAid] = curve("First Aid", {30, 50, 75, 150, 250}, "Improves tent healing and rescues survivors after battle."),
 }
 
-local function rankValue(id: number, rank: number): number
+local function rankValue(id: C.Skill, rank: C.Mastery): C.Amount
     if rank <= 0 then return 0 end
     return curves[id].value[math.min(5, rank)] or 0
 end
 
-local machineSkills = {skill.ballistics, skill.artillery, skill.firstAid}
-local function warfareSkill(id: number): boolean
+local machineSkills = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
+local function warfareSkill(id: C.Skill): boolean
     return A.oneOf(id, machineSkills)
 end
 
 -- When Warfare joins the three machine skills, Artillery carries their
 -- career weight and saved promotion regardless of the visible icon.
-local function careerSkill(id: number, joined: boolean): number
-    return if joined and warfareSkill(id) then skill.artillery else id
+local function careerSkill(id: C.Skill, joined: boolean): C.Skill
+    return if joined and warfareSkill(id) then skill.battlefieldBallistics else id
 end
 
-local function lessonName(id: number): string
+local function lessonName(id: C.Skill): string
     if G.enabled("warfare") then
         if warfareSkill(id) then return "Warfare" end
-        if id == skill.tactics then return "Tactics" end
+        if id == skill.battleTactics then return "Tactics" end
     end
     return curves[id].name
 end
@@ -94,23 +94,25 @@ local function artillery(e: E.StackNumber, r: E.StackNumberResult)
     if e.stack.creature == C.creature.ballista then r.value = 0 end
 end
 
--- Slot zero keeps the hero's usual undead creature.
-local undead = {C.creature.walkingDead, C.creature.wight, C.creature.vampire, C.creature.lich, C.creature.blackKnight}
-local rates = {80, 55, 30, 25, 15}
-local function canRaise(rank: number, index: number): boolean
+-- What a hero can raise by choice, in the order of `Careers.raised`.
+local undead: {[Careers.Raised]: C.Creature} = {
+    C.creature.zombie, C.creature.wight, C.creature.vampire, C.creature.lich, C.creature.blackKnight
+}
+local rates: {[Careers.Raised]: number} = {80, 55, 30, 25, 15}
+local function canRaise(rank: C.Mastery, index: Careers.Raised): boolean
     return index >= 1 and index <= #undead and rank >= math.min(5, index + 2)
 end
 
--- The choice of a hero, 0 without one. A rank that is lost takes it along.
-local function chosenUndead(hero: W.Hero): number
+-- The choice of a hero. A rank that is lost takes it along.
+local function chosenUndead(hero: W.Hero): Careers.Raised
     local index = Careers.undead:get(hero)
-    return if A.enabled(A.UndeadChoices) and canRaise(hero:rank(skill.necromancy), index) then index else 0
+    return if A.enabled(A.choice.undeadChoices) and canRaise(hero:rank(skill.necromancy), index) then index else 0
 end
 
-local function usualUndead(hero: W.Hero): number
+local function usualUndead(hero: W.Hero): C.Creature
     if not hero:wears(item.cloakOfTheUndeadKing) then return C.creature.skeleton end
     local rank = hero:rank(skill.necromancy)
-    return if rank == 1 then C.creature.zombie elseif rank == 2 then C.creature.wight else C.creature.lich
+    return if rank == 1 then C.creature.zombieLord elseif rank == 2 then C.creature.wight else C.creature.lich
 end
 
 local function raised(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -130,7 +132,7 @@ end
 local function chooseUndead(e: E.Clicked, r: E.ClickedResult)
     local hero = e.hero
     if not hero or not hero.owner or not hero.owner.present or e.slot ~= skill.necromancy or W.ui.held >= 0
-        or (e.ctrl and G.provider("raising_preference") ~= nil) or not A.enabled(A.UndeadChoices) then return end
+        or (e.ctrl and G.provider("raising_preference") ~= nil) or not A.enabled(A.choice.undeadChoices) then return end
     r.handled = true
     local text, rank = T.advanced_classes.training, hero:rank(skill.necromancy)
     local current = chosenUndead(hero)
@@ -149,16 +151,16 @@ end
 
 -- Percent a specialty adds to its skill per hero level.
 local specialtyRate = 3
-local manaPercent = {[0] = 0, 5, 6, 7, 8, 10}
-local manaSupply = {[0] = 0, 2, 5, 20}
+local manaPercent: {[C.Mastery]: number} = {[0] = 0, 5, 6, 7, 8, 10}
+local manaSupply: {[Records.Grade]: number} = {[0] = 0, 2, 5, 20}
 
 local function levelBonus(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
-    if hero.specialty == specialty.secondary and hero.specialtySubject == skill.estates then
+    if hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == skill.estates then
         -- Estates keeps its five percent growth, with the increase
         -- rounded to whole gold before the hero receives it.
         r.value = e.base + math.modf(e.base * hero.level * 5 / 100)
-    elseif hero.specialty == specialty.spell then
+    elseif hero.specialty == C.specialty.spell then
         -- Level-scaled spells grant three percent per level at every tier.
         -- The original integer product precedes the floating-point rate.
         local product = (e.base * hero.level + 2147483648) % 4294967296 - 2147483648
@@ -176,7 +178,7 @@ local function installRates()
     rules.skillSpecialty = specialtyRate
     rules.grailNecromancy = 40 -- Halved with the rest.
     rules.orbPower = 25
-    rules.tacticsPhase = A.enabled(A.Deployment)
+    rules.tacticsPhase = A.enabled(A.choice.deployment)
 end
 -- Each game draws the pictures of its class window once.
 local picture, frame = State.game("advanced_classes.picture"), State.game("advanced_classes.frame")
@@ -189,7 +191,7 @@ local function loadedRates(_: E.Ready, _r: E.ReadyResult) installRates() end
 
 -- High Pathfinding makes up for slow troops, and a cart that the hero has
 -- improved carries supplies.
-local cart = 3
+local cart = Records.upgrade.supplyCart
 local function march(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
     local rank = hero:rank(skill.pathfinding)
@@ -198,11 +200,11 @@ local function march(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 -- Master and Grandmaster shoot farther and unite more factions.
-local function mastered(hero: W.Hero, id: number): number
+local function mastered(hero: W.Hero, id: C.Skill): number
     return math.max(0, hero:rank(id) - 2)
 end
 local function longRange(e: E.HeroNumber, r: E.HeroNumberResult)
-    r.value += mastered(assert(e.hero), skill.ballistics)
+    r.value += mastered(assert(e.hero), skill.siegeBallistics)
 end
 local function factions(e: E.HeroNumber, r: E.HeroNumberResult)
     local less = mastered(assert(e.hero), skill.leadership)
@@ -210,12 +212,12 @@ local function factions(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local function teaching(e: E.HeroNumber, r: E.HeroNumberResult)
-    local rank = assert(e.hero):rank(skill.scholar)
+    local rank = assert(e.hero):rank(skill.magicScholar)
     r.value = if rank == 5 then 5 elseif rank > 0 then math.min(4, rank + 1) else 0
 end
 
-local function specialist(hero: W.Hero, id: number): boolean
-    return hero.specialty == specialty.secondary and hero.specialtySubject == id
+local function specialist(hero: W.Hero, id: C.Skill): boolean
+    return hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == id
 end
 
 -- The two Scholars share the better rank. Both specialties contribute,
@@ -228,12 +230,12 @@ local function meeting(e: E.HeroesMeet, _: E.HeroesMeetResult)
     local last = Careers.shared[second.id]
     if last:get(first) == W.game.day then return end
     local function strength(who: W.Hero): number
-        return rankValue(skill.scholar, who:rank(skill.scholar))
+        return rankValue(skill.magicScholar, who:rank(skill.magicScholar))
     end
     local amount = math.max(strength(hero), strength(other))
     if amount == 0 then return end
     for _, who in ipairs({hero, other}) do
-        if specialist(who, skill.scholar) then amount += 1 + who.level // 5 end
+        if specialist(who, skill.magicScholar) then amount += 1 + who.level // 5 end
     end
     last:set(first, W.game.day)
     for _, who in ipairs({hero, other}) do
@@ -304,7 +306,7 @@ end
 -- and lava less than others.
 local function terrain(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = e.hero
-    if not hero or e.amount < 3 or hero:skill(skill.pathfinding) < 3 or hero.specialty ~= specialty.secondary
+    if not hero or e.amount < 3 or hero:skill(skill.pathfinding) < 3 or hero.specialty ~= C.specialty.secondarySkill
         or hero.specialtySubject ~= skill.pathfinding then return end
     if A.oneOf(e.id, {3, 4, 5, 7}) then r.value = math.max(1, 95 - hero.level // 2) end
 end
@@ -317,7 +319,7 @@ end
 
 -- Without the classic Diplomacy only bands who join at once do so.
 local function disposition(_: E.MapPrepared, _: E.MapPreparedResult)
-    if A.enabled(A.ClassicDiplomacy) then return end
+    if A.enabled(A.choice.classicDiplomacy) then return end
     for _, band in ipairs(W.game:objects(C.object.monster)) do
         if band.mood ~= 0 then band.mood = 10 end
     end

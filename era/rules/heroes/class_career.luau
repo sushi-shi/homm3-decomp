@@ -18,7 +18,7 @@ local Windows = require("./class_windows")
 local rules: Career.Rules = {
     stand = Paths.stand, choose = Paths.choose,
     -- Losing one of two tracks is no promotion.
-    promoted = function(hero: W.Hero, now: Career.Standing, before: {read path: number, read level: number})
+    promoted = function(hero: W.Hero, now: Career.Standing, before: {read path: A.Path, read level: C.Mastery})
         if now.level > before.level or bit32.btest(now.path, bit32.bnot(before.path)) then
             Windows.promotion(hero, now.path, now.level, now.about)
         end
@@ -71,7 +71,7 @@ local function improve(hero: W.Hero, level: number)
         if count >= 3 and A.chance(25) then
             local stat = G.roll(0, 3)
             if hero:primaryRoom(stat) > 0 then
-                if owner.present then ui:message(text.honorSkill(), {C.picture.attack + stat, 1}) end
+                if owner.present then ui:message(text.honorSkill(), {C.picture.primarySkillAttack + stat, 1}) end
                 hero:improve(stat, 1)
             end
         end

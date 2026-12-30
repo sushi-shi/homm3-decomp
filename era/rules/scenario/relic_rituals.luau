@@ -10,19 +10,27 @@ local item = C.item
 
 -- The Magic Wand changes two slots according to where it is worn. Each
 -- pool is ordered by descending, inclusive thresholds on the reduced roll.
-type Choice = {minimum: number, item: number}
-type Target = {slot: number, modulus: number, choices: {Choice}}
-type Wand = {position: number, targets: {Target}}
+type Choice = {minimum: C.Amount, item: C.Item}
+type Target = {slot: Slot, modulus: C.Amount, choices: {Choice}}
+type Wand = {position: Slot, targets: {Target}}
+-- The places on the body of a hero as the engine counts them, one less than in
+-- the catalog.
+export type Slot = number
+local slot = table.freeze({
+    head = 0, shoulders = 1, neck = 2, rightHand = 3, leftHand = 4, torso = 5, rightRing = 6, leftRing = 7, feet = 8,
+    misc1 = 9, misc2 = 10, misc3 = 11, misc4 = 12, warMachine1 = 13, warMachine2 = 14, warMachine3 = 15, warMachine4 = 16,
+    spellbook = 17, misc5 = 18,
+})
 
 local heads: {Choice} = {
     {minimum = 25, item = item.helmOfTheAlabasterUnicorn},
-    {minimum = 19, item = item.helmOfChaos},
+    {minimum = 19, item = item.helmOfTheChaos},
     {minimum = 16, item = item.skullHelmet},
     {minimum = 13, item = item.crownOfTheSupremeMagi},
     {minimum = 10, item = item.hellstormHelmet},
     {minimum = 7, item = item.seaCaptainsHat},
     {minimum = 5, item = item.thunderHelmet},
-    {minimum = 3, item = item.crownOfDragontooth},
+    {minimum = 3, item = item.crownOfDragonTooth},
     {minimum = 1, item = item.spellbindersHat},
     {minimum = 0, item = item.helmOfHeavenlyEnlightenment},
 }
@@ -34,7 +42,7 @@ local necks: {Choice} = {
     {minimum = 29, item = item.pendantOfDeath},
     {minimum = 26, item = item.pendantOfCourage},
     {minimum = 23, item = item.pendantOfFreeWill},
-    {minimum = 20, item = item.pendantOfNegativity},
+    {minimum = 20, item = item.pendantOfAgitation},
     {minimum = 17, item = item.pendantOfLife},
     {minimum = 14, item = item.pendantOfDispassion},
     {minimum = 11, item = item.pendantOfTotalRecall},
@@ -46,7 +54,7 @@ local necks: {Choice} = {
     {minimum = 0, item = item.celestialNecklaceOfBliss},
 }
 local weapons: {Choice} = {
-    {minimum = 27, item = item.centaurAxe},
+    {minimum = 27, item = item.centaursAxe},
     {minimum = 21, item = item.greaterGnollsFlail},
     {minimum = 17, item = item.blackshardOfTheDeadKnight},
     {minimum = 13, item = item.ogresClubOfHavoc},
@@ -108,11 +116,11 @@ local cloaks: {Choice} = {
     {minimum = 0, item = item.angelWings},
 }
 local trinkets: {Choice} = {
-    {minimum = 83, item = item.inexhaustibleCartOfLumber},
+    {minimum = 83, item = item.inexhaustableCartOfLumber},
     {minimum = 79, item = item.endlessSackOfGold},
     {minimum = 75, item = item.endlessBagOfGold},
     {minimum = 71, item = item.endlessPurseOfGold},
-    {minimum = 67, item = item.inexhaustibleCartOfOre},
+    {minimum = 67, item = item.inexhaustableCartOfOre},
     {minimum = 63, item = item.orbOfVulnerability},
     {minimum = 59, item = item.sphereOfPermanence},
     {minimum = 55, item = item.goldenBow},
@@ -159,7 +167,7 @@ local function wand(hero: W.Hero): Wand?
     if G.enabled("advanced_classes") then return nil end
     for _, pair in ipairs(wands) do
         local piece = hero:holds(pair.position + 1)
-        if piece and piece.artifact == item.magicWand then return pair end
+        if piece and piece.artifact == item.diplomatsSuit then return pair end
     end
     return nil
 end
@@ -202,7 +210,7 @@ local function week(): number
     return 1 + (W.game.day - 1) // 7
 end
 
-local function blessed(id: number): boolean
+local function blessed(id: C.Creature): boolean
     local creature = W.game:creature(id)
     return creature ~= nil and blessing:get(creature) == week()
 end
@@ -211,7 +219,7 @@ local function prayer(_: E.DayStarted, _r: E.DayStartedResult)
     if W.game.weekday ~= 1 or G.enabled("advanced_classes") then return end
     for _, hero in ipairs(W.game.heroes) do
         local owner = hero.owner
-        if not owner or not owner.alive or hero:equipped(item.monstersPower) == 0 then continue end
+        if not owner or not owner.alive or hero:equipped(item.ironfistOfTheOgre) == 0 then continue end
         -- Two stacks of one creature give it two chances.
         local troops = hero.army.troops
         local creature = if #troops > 0 then W.game:creature(troops[G.roll(1, #troops)].creature) else nil
@@ -239,7 +247,7 @@ end
 local gate = T.foundation.gate
 local gateDays = 5
 local locked, resting = State.town("gate_key.locked"), State.town("gate_key.resting")
-local keeper = State.town("gate_key.keeper")
+local keeper = State.town("gate_key.keeper") :: State.Saved<W.Town, C.Hero>
 
 local function lockGate(e: E.Visiting, _: E.VisitingResult)
     local hero = e.hero
@@ -251,7 +259,7 @@ local function lockGate(e: E.Visiting, _: E.VisitingResult)
         if piece.artifact == item.gateKey then key = piece end
     end
     if not key then return end
-    local pictures = {C.picture.castleBuilding + town.faction, C.building.fort, C.picture.artifact, item.gateKey}
+    local pictures = {C.picture.buildingTt0 + town.faction, C.building.fort, C.picture.artifact, item.gateKey}
     if resting:get(town) > 0 then
         W.ui:message(gate.recovering({days = resting:get(town)}), pictures)
         return
@@ -278,6 +286,6 @@ local function returnKeys(_: E.DayStarted, _r: E.DayStartedResult)
 end
 
 return table.freeze({
-    gifts = gifts, prayer = prayer, blessed = blessed, properties = properties, recipe = recipe,
+    slot = slot, gifts = gifts, prayer = prayer, blessed = blessed, properties = properties, recipe = recipe,
     lockGate = lockGate, returnKeys = returnKeys,
 })

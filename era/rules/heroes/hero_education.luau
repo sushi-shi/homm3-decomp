@@ -9,20 +9,28 @@ local W = require("../api/world")
 local spell = require("./hero_spells").id
 local skill = C.skill
 
+-- What a hero with Eagle Eye takes home, by the pictures of the question.
+export type Discovery = number
+local discovery = table.freeze({first = 1, second = 2})
+
+-- The list of study_scrolls: into the guild, or a lesson from a scroll.
+export type Desk = number
+local desk = table.freeze({guild = 1, firstLesson = 2})
+
 -- Experience a hero has learned to teach and has not taught yet.
 local tutoring = State.career("experience_exchange.credit")
 
-local function credit(rank: number, level: number): number
+local function credit(rank: C.Mastery, level: number): number
     return G.measure("reward", 0, {rank = rank, level = level})
 end
 
-local function lessonSize(rank: number): number
+local function lessonSize(rank: C.Mastery): number
     return G.measure("power", 0, {rank = rank, low = 1})
 end
 
 local function award(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = assert(e.hero)
-    local rank = hero:skill(skill.scholar)
+    local rank = hero:skill(skill.magicScholar)
     if rank <= 0 or e.level <= 0 then return end
     local total = tutoring:get(hero) + credit(rank, e.level)
     if total <= Chance.maximum then tutoring:set(hero, total) end
@@ -31,7 +39,7 @@ end
 -- Each hero spends one movement point per whole lesson. Unused credit
 -- stays with the tutor even after a change in rank.
 local function teach(teacher: W.Hero, student: W.Hero, balance: number, human: boolean)
-    local rank = teacher:skill(skill.scholar)
+    local rank = teacher:skill(skill.magicScholar)
     local owner = teacher.owner
     if rank < 1 or balance <= 0 or not owner or owner ~= student.owner then return end
     local size = lessonSize(rank)
@@ -57,30 +65,30 @@ local function meet(e: E.HeroesMeet, _: E.HeroesMeetResult)
 end
 
 -- Add a line to what the game says about each rank of a skill.
-local function extend(id: number, note: (rank: number) -> string)
+local function extend(id: C.Skill, note: (rank: C.Mastery) -> string)
     local lesson = W.game:skill(id)
     if not lesson then return end
-    for rank = 1, 3 do lesson:setText(rank, lesson:text(rank) .. "\n" .. note(rank)) end
+    for rank: C.Mastery = 1, 3 do lesson:setText(rank, lesson:text(rank) .. "\n" .. note(rank)) end
 end
 
 local function tutoringText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.scholar, function(rank: number): string
+    extend(skill.magicScholar, function(rank: C.Mastery): string
         return T.experience_exchange.tutoring({credit = credit(rank, 10), experience = lessonSize(rank)})
     end)
 end
 
-local function studyLimit(rank: number): number
+local function studyLimit(rank: C.Mastery): number
     return G.measure("limit", 0, {rank = rank, high = 4})
 end
 
 -- Both Scholar and Eagle Eye draw from the spells this map allows.
-local function candidates(hero: W.Hero, rank: number, wisdom: number): {number}
+local function candidates(hero: W.Hero, rank: C.Mastery, wisdom: C.Mastery): {C.Spell}
     local highest = math.min(studyLimit(rank), wisdom + 2)
-    local pool: {number} = {}
+    local pool: {C.Spell} = {}
     local id = 0
     local s = W.game:spell(id)
     while s do
-        if s.level >= 1 and s.level <= highest and id ~= spell.titanBolt and not s.banned and not hero:knows(id) then
+        if s.level >= 1 and s.level <= highest and id ~= spell.titansLightningBolt and not s.banned and not hero:knows(id) then
             table.insert(pool, id)
         end
         id += 1
@@ -89,7 +97,7 @@ local function candidates(hero: W.Hero, rank: number, wisdom: number): {number}
     return pool
 end
 
-local function takeOne(pool: {number}): number
+local function takeOne(pool: {C.Spell}): C.Spell
     local index = 1 + G.roll(0, #pool - 1)
     local id = pool[index]
     pool[index] = pool[#pool]
@@ -115,7 +123,7 @@ local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
     local learned = takeOne(pool)
     if owner.present and #pool > 0 then
         local second = takeOne(pool)
-        local choice = owner:choose(text.chooseSpell(), {C.picture.spell, learned, C.picture.spell, second})
+        local choice: Discovery? = owner:choose(text.chooseSpell(), {C.picture.spell, learned, C.picture.spell, second})
         if not choice then return end
         if choice == 2 then learned = second end
     else
@@ -125,12 +133,12 @@ local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
 end
 
 local function eagleText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.eagleEye, function(rank: number): string
+    extend(skill.eagleEye, function(rank: C.Mastery): string
         return T.eagle_eye_lessons.skill({level = studyLimit(rank)})
     end)
 end
 
-local function chance(rank: number): number
+local function chance(rank: C.Mastery): number
     return G.measure("chance", 0, {rank = rank})
 end
 
@@ -138,7 +146,7 @@ local function research(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = assert(e.player)
     if W.game.day <= 1 or W.game.weekday ~= 1 then return end
     for _, hero in ipairs(player.allHeroes) do
-        local rank = hero:skill(skill.scholar)
+        local rank = hero:skill(skill.magicScholar)
         if not hero.book or rank < 1 then continue end
         local pool = candidates(hero, rank, hero:skill(skill.wisdom))
         if #pool == 0 or not Chance.succeeds(chance(rank)) then continue end
@@ -149,7 +157,7 @@ local function research(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 local function scholarText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.scholar, function(rank: number): string
+    extend(skill.magicScholar, function(rank: C.Mastery): string
         return T.scholar.skill({chance = Chance.percentage(chance(rank)), level = studyLimit(rank)})
     end)
 end
@@ -158,7 +166,7 @@ local function learn(e: E.LevelGained, r: E.LevelGainedResult)
     local hero = assert(e.hero)
     local rank = hero:rank(skill.learning)
     if e.setup or not hero.owner or rank < 1 then return end
-    local eligible: {number} = {}
+    local eligible: {C.Primary} = {}
     for stat = 0, 3 do
         if hero:primaryRoom(stat) > 0 then table.insert(eligible, stat) end
     end
@@ -169,7 +177,7 @@ local function learn(e: E.LevelGained, r: E.LevelGainedResult)
 end
 
 local function learningText(_: E.Configuring, _r: E.ConfiguringResult)
-    extend(skill.learning, function(rank: number): string
+    extend(skill.learning, function(rank: C.Mastery): string
         return T.learning.skill({chance = Chance.percentage(chance(rank))})
     end)
 end
@@ -192,12 +200,12 @@ local function study(e: E.Clicked, r: E.ClickedResult)
     while reach > 0 and town:scrolls(reach) == 0 do reach -= 1 end
     local learned = false
     while true do
-        local offers: {[number]: number}, copies: {[number]: W.Piece} = {}, {}
-        local order: {number}, rows: {string} = {}, {words.visit()}
+        local offers: {[C.Spell]: number}, copies: {[C.Spell]: W.Piece} = {}, {}
+        local order: {C.Spell}, rows: {string} = {}, {words.visit()}
         for _, piece in ipairs(pieces(hero)) do
             local id = piece.spell
             local scroll = game:spell(id)
-            if not scroll or copies[id] or scroll.banned or id == spell.titanBolt or hero:knows(id)
+            if not scroll or copies[id] or scroll.banned or id == spell.titansLightningBolt or hero:knows(id)
                 or scroll.level < 1 or scroll.level > reach then continue end
             offers[id] = G.measure("cost", scroll:mana(0))
             copies[id] = piece
@@ -211,7 +219,7 @@ local function study(e: E.Clicked, r: E.ClickedResult)
             r.handled = learned
             return
         end
-        local row = ui:pick(words.title(), rows)
+        local row: Desk? = ui:pick(words.title(), rows)
         if row == 1 then
             r.handled = false
             return

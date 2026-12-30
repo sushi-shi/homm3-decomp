@@ -25,7 +25,7 @@ local function lock(hero: W.Hero, rival: W.Hero, first: W.Hero, second: W.Hero)
     local points = mana - G.measure("power", mana, {rank = rank, high = mana})
     if points <= 0 then return end
     tell(first, second, T.mana_seal.sealed({hero = hero.name, mana = points, rival = rival.name}),
-        {C.picture.skill, 3 * mysticism + 2 + rank})
+        {C.picture.secondarySkill, 3 * mysticism + 2 + rank})
     if not rival.guest then sealed:set(rival, points) end
     rival.mana = mana - points
 end

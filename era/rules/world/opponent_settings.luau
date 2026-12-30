@@ -7,6 +7,10 @@ local Rates = require("../battle/drill_rates")
 local aid = require("./computer_aid")
 local ui = W.ui
 
+-- What a right click on the system options can change.
+type Setting = number
+local setting = table.freeze({aid = 1, training = 2, keep = 3})
+
 local function menu()
     local text = T.army_training
     local now = Rates.numbers() or Rates.preset(W.game.difficulty)
@@ -37,9 +41,9 @@ local function open(e: E.Clicked, r: E.ClickedResult)
     if not e.player then return end
     r.handled = true
     local text = T.opponent_settings
-    local choice = if G.enabled("rival_difficulty") then 1 else 2
+    local choice: Setting = if G.enabled("rival_difficulty") then 1 else 2
     if choice == 1 and G.enabled("army_training") then
-        choice = ui:radio(text.title(), {text.aid(), text.training(), text.keep()}, 1) or 3
+        choice = ui:radio(text.title(), {text.aid(), text.training(), text.keep()}, 1 :: Setting) or 3
     end
     if choice == 1 then aid.settings() elseif choice == 2 then menu() end
 end

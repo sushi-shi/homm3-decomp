@@ -8,10 +8,12 @@
 --
 --     local h = Henchmen.of(hero)
 --     if h and h.status == "active" then ... end
+local C = require("../api/catalog")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
 local Ranks = require("../battle/stack_ranks")
+local Training = require("../battle/troop_training")
 local game = W.game
 
 --     new ----- chosen -----> active ----- falls -----> dead
@@ -19,18 +21,23 @@ local game = W.game
 --      | refused       chosen  |  | dismissed            | dismissed
 --      '----------> declined --'  '-----> declined <-----'
 export type Status = "new" | "declined" | "active" | "dead"
+
 export type Henchman = {
     status: Status,
-    unit: number,          -- the creature, -1 without a Henchman
+    unit: C.Creature,
     experience: number,    -- of its own battles
     training: number,      -- its points of stack experience
-    order: number,         -- of its Warlord's Banner from 1, 0 without one
+    order: Training.Order,          -- of its Warlord's Banner
 }
 
--- A new hero has only zeros. The creature is one more than its number.
+-- How the status is saved. `none` is a new hero, who has only zeros.
+export type Record = number
+local record = table.freeze({none = 0, declined = 1, active = 2, dead = 3})
 local states: {Status} = {"declined", "active", "dead"}
-local status, unit = State.career("henchman.status"), State.career("henchman.unit")
-local experience, banner = State.career("henchman.experience"), State.career("henchman.banner")
+-- The creature is one more than its number.
+local status, unit = State.career("henchman.status") :: State.Saved<W.Hero, Record>, State.career("henchman.unit")
+local experience, banner = State.career("henchman.experience"),
+    State.career("henchman.banner") :: State.Saved<W.Hero, Training.Order>
 local training = State.hero("henchman.training")
 
 local function enabled(): boolean
@@ -76,6 +83,13 @@ end
 
 -- ------------------------------------------------------------- the rates
 
+-- The rates in the order in which they are saved. The last three are yes or
+-- no, `C.flag`.
+export type Rate = number
+local rate = table.freeze({
+    victory = 1, random = 2, share = 3, level = 4, day = 5, computer = 6, ranks = 7, free = 8, anywhere = 9,
+})
+
 -- How a Henchman grows. The player can set the rates of an enhanced one for a
 -- map, see henchman_settings.luau.
 export type Rates = {
@@ -89,15 +103,15 @@ export type Rates = {
     free: boolean,      -- and starts with one
     anywhere: boolean,  -- the hero revives it anywhere and not only in a town
 }
-local limits = table.freeze({1000, 1000, 100, 1000, 1000, 1000, 1, 1, 1})
-local usual = table.freeze({6, 4, 5, 10, 1, 100, 1, 0, 0})
+local limits: {[Rate]: number} = table.freeze({1000, 1000, 100, 1000, 1000, 1000, 1, 1, 1})
+local usual: {[Rate]: number} = table.freeze({6, 4, 5, 10, 1, 100, 1, 0, 0})
 -- The rates of this map, each one more than its number. Zero is the usual one.
 local kept: {State.Global} = {}
 for i = 1, #limits do kept[i] = State.game("henchman.rate." .. tostring(i)) end
 
 local function rates(): Rates
     local better = enhanced()
-    local values = table.clone(usual)
+    local values: {[Rate]: number} = table.clone(usual)
     for i, field in ipairs(kept) do
         local value = if better then field:get() - 1 else -1
         if value >= 0 and value <= limits[i] then values[i] = value end
@@ -110,7 +124,7 @@ local function rates(): Rates
     }
 end
 
-local function setRates(values: {number})
+local function setRates(values: {[Rate]: number})
     for i, field in ipairs(kept) do field:set(1 + math.clamp(values[i], 0, limits[i])) end
     -- Whoever has a Henchman or a banner already keeps the record.
     if not rates().free or game.day > 1 then return end
@@ -121,10 +135,10 @@ end
 
 -- ------------------------------------------------------------ in a battle
 
--- The number of its stack, 0 without one.
+-- The number of its stack, `C.saved.none` without one.
 local post = State.side("henchman.stack")
 
-local function stack(battle: W.Battle, side: number): W.Stack?
+local function stack(battle: W.Battle, side: C.Side): W.Stack?
     return if post:get(side) > 0 then battle:stack(post:get(side)) else nil
 end
 
@@ -133,6 +147,7 @@ local function leads(one: W.Stack): boolean
 end
 
 return table.freeze({
+    record = record, rate = rate,
     enhanced = enhanced, of = of, save = save, trim = trim, rates = rates, setRates = setRates,
     limits = limits, post = post, stack = stack, leads = leads,
 })

@@ -16,7 +16,7 @@ local function wild(e: E.HeroFights): boolean
 end
 
 -- The class of the hero who leads the band of this battle, plus one.
-local class = State.game("neutral_leadership.class")
+local class = State.game("neutral_leadership.class") :: State.Global<C.Saved>
 local spell = C.spell
 -- Any hero who still waits for work may lead a band for one battle. He gets
 -- better every two weeks, but no more than twenty times.
@@ -33,12 +33,12 @@ local function leader(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = pool[G.roll(1, #pool)]
     local growth = math.min(20, (game.day - 1) // 14)
     if game:lead(hero, 1 + 2 * growth, growth, {
-        spell.magicArrow, spell.shield, spell.bloodlust, spell.haste, spell.lightningBolt,
+        spell.magicBolt, spell.shield, spell.bloodLust, spell.tailWind, spell.lightningBolt,
     }) then class:set(hero.profession + 1) end
 end
 
--- A wandering Commander who joins the guards, 0 for none.
-local visitor = State.game("guard_champions.visitor")
+-- A wandering Commander who joins the guards.
+local visitor = State.game("guard_champions.visitor") :: State.Global<C.Creature>
 local function approach(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = e.hero
     if e.side == 0 then visitor:set(0) end
@@ -47,13 +47,19 @@ local function approach(e: E.HeroFights, _: E.HeroFightsResult)
     local commander = if class:get() > 0 then U.paladinD + (class:get() - 1) // 2 else G.roll(U.paladinD, U.astralSpiritD)
     if not game:creature(commander) then return end
     visitor:set(commander)
-    W.ui:message(T.guard_champions.arrival(), {C.picture.creature, commander})
+    W.ui:message(T.guard_champions.arrival(), {C.picture.monster, commander})
 end
 
 -- A battle that is fought again meets the same visitor.
 local speedDie, lowDie, highDie = State.battle("guard_champions.speed"), State.battle("guard_champions.low"), State.battle("guard_champions.high")
-local shieldDie = State.battle("guard_champions.shield")
-local wardDice = {State.battle("guard_champions.ward1"), State.battle("guard_champions.ward2"), State.battle("guard_champions.ward3")}
+-- Which shields the Commander has against a strong hero.
+type Shelter = number
+local shelter = table.freeze({shield = 0, both = 1, airShield = 2})
+local shieldDie = State.battle("guard_champions.shield") :: State.Saved<W.Battle, Shelter>
+-- The places in the list of wards that change with the first ones.
+local wardDice: {State.Saved<W.Battle, C.Row>} = {
+    State.battle("guard_champions.ward1"), State.battle("guard_champions.ward2"), State.battle("guard_champions.ward3")
+}
 local function roll(battle: W.Battle, level: number)
     speedDie:set(battle, G.roll(0, 1))
     lowDie:set(battle, G.roll(0, 30))
@@ -92,12 +98,12 @@ local function reinforce(e: E.BattleSetup, _: E.BattleSetupResult)
 
     local wards, rounds, ranks = {30, 31, 32, 33}, {5, 3, 7}, {2, 2, 3}
     for i, die in ipairs(wardDice) do
-        local pos = die:get(battle)
+        local pos: C.Row = die:get(battle)
         if pos == 0 then break end
         wards[i], wards[pos] = wards[pos], wards[i]
         guest:affect(wards[i], rounds[i], ranks[i])
     end
-    local shield = shieldDie:get(battle)
+    local shield: Shelter = shieldDie:get(battle)
     if level >= 25 and shield >= 1 then guest:affect(28, 10, 2) end
     if level >= 30 and shield <= 1 then guest:affect(27, 10, 2) end
 end
@@ -108,7 +114,7 @@ end
 
 -- The Commander and the Henchman of the guards learn from those of the
 -- person in the first round, if all still stand where they were placed.
-local function officer(battle: W.Battle, side: number, hex: number, commander: boolean): W.Stack?
+local function officer(battle: W.Battle, side: C.Side, hex: C.Hex, commander: boolean): W.Stack?
     local stack = battle:at(hex)
     if not stack or stack.side ~= side or stack.hex ~= hex then return nil end
     local first = if side == 0 then U.paladinA else U.paladinD

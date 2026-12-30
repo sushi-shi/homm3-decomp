@@ -11,18 +11,24 @@ local W = require("../api/world")
 local weights = require("./weights")
 local text = T.careers
 
-type Path = {read axes: {number}, read name: () -> string}
-local paths: {Path} = {
+-- What a hero can become, in the order of the rows below.
+export type Career = number
+local career = table.freeze({none = 0, warrior = 1, mage = 2, adventurer = 3, battlemage = 4, hunter = 5, druid = 6})
+-- The columns of the points.
+export type Axis = number
+local axis = table.freeze({warrior = 1, mage = 2, adventurer = 3})
+
+type Path = {read axes: {Axis}, read name: () -> string}
+local paths: {[Career]: Path} = {
     {axes = {1}, name = text.warrior}, {axes = {2}, name = text.mage}, {axes = {3}, name = text.adventurer},
     {axes = {1, 2}, name = text.battlemage}, {axes = {1, 3}, name = text.hunter}, {axes = {2, 3}, name = text.druid},
 }
 local master, grandmaster = 35, 58
 
--- The row of the path, 0 before the choice.
-local chosen = State.hero("career.choice")
+local chosen = State.hero("career.choice") :: State.Saved<W.Hero, Career>
 
 -- What the learned skills say for each axis. A Badge of Courage adds a point.
-local function scores(hero: W.Hero): {number}
+local function scores(hero: W.Hero): {[Axis]: number}
     local badge = if hero:equipped(C.item.badgeOfCourage) > 0 then 1 else 0
     local totals = {badge, badge, badge}
     for i, name in ipairs(Id.skills) do
@@ -37,8 +43,8 @@ local function scores(hero: W.Hero): {number}
 end
 
 -- A career goes on only to one that contains it.
-local function open(hero: W.Hero): {number}
-    local rows: {number}, score = {}, scores(hero)
+local function open(hero: W.Hero): {Career}
+    local rows: {Career}, score = {}, scores(hero)
     local now = chosen:get(hero)
     for row, path in ipairs(paths) do
         local fits = row ~= now

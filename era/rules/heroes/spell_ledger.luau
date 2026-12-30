@@ -6,11 +6,11 @@ local W = require("../api/world")
 local spell = require("./hero_spells").id
 
 type SpellRow = {
-    level: number, schools: number, power: number,
+    level: number, schools: C.School, power: number,
     effect: {number}?, probability: {number}, value: {number},
 }
 
-local function row(level: number, schools: number, power: number,
+local function row(level: number, schools: C.School, power: number,
     effect: {number}?, probability: {number}, value: {number}): SpellRow
     return {
         level = level, schools = schools, power = power,
@@ -108,10 +108,10 @@ local sheet = table.freeze({
 -- What an elemental spell calls in place of its elementals, and the orb that
 -- strengthens it.
 local messengers = table.freeze({
-    [spell.summonFire] = {creature = C.creature.fireMessenger, orb = C.item.orbOfTempestuousFire},
-    [spell.summonEarth] = {creature = C.creature.earthMessenger, orb = C.item.orbOfSilt},
-    [spell.summonWater] = {creature = C.creature.waterMessenger, orb = C.item.orbOfDrivingRain},
-    [spell.summonAir] = {creature = C.creature.airMessenger, orb = C.item.orbOfTheFirmament},
+    [spell.summonFireElemental] = {creature = C.creature.fireMessenger, orb = C.item.orbOfTempestuousFire},
+    [spell.summonEarthElemental] = {creature = C.creature.earthMessenger, orb = C.item.orbOfSilt},
+    [spell.summonWaterElemental] = {creature = C.creature.waterMessenger, orb = C.item.orbOfDrivingRain},
+    [spell.summonAirElemental] = {creature = C.creature.airMessenger, orb = C.item.orbOfTheFirmament},
 })
 
 local function define(_: E.Configuring, _r: E.ConfiguringResult)
@@ -119,10 +119,10 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
     game.rules:readSpells("opt726.txt", false, #sheet - 1)
     for i, rule in ipairs(sheet) do
         local id = i - 1
-        local one = if id <= spell.summonAir then game:spell(id) else game:creatureSpell(id)
+        local one = if id <= spell.summonAirElemental then game:spell(id) else game:creatureSpell(id)
         if not one then continue end
         if id == spell.deathRipple then one.victims = 1 end
-        if id >= spell.summonFire and id <= spell.summonAir then
+        if id >= spell.summonFireElemental and id <= spell.summonAirElemental then
             one:mixSummons(true)
             one.amountShown = false
         end
@@ -130,8 +130,8 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
         one.schools = rule.schools
         one.force = rule.power
         local fixed = rule.effect
-        for rank = 0, 3 do
-            local free = id > spell.summonAir or id == spell.titanBolt
+        for rank: C.Mastery = 0, 3 do
+            local free = id > spell.summonAirElemental or id == spell.titansLightningBolt
             one:setMana(rank, if free then 0
                 else G.measure("cost", one:mana(rank), {rank = rank, level = rule.level, low = 1, high = 1000}))
             one:setEffect(rank, if fixed then fixed[rank + 1] else G.measure("power", rule.power, {rank = rank}))
@@ -143,7 +143,7 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- Attack, Defense, Power and Knowledge by hero.
-local presets: {[number]: {number}} = table.freeze({
+local presets: {[C.Hero]: {number}} = table.freeze({
     [11] = {0, 0, 2, 3},
     [14] = {0, 0, 1, 4},
     [24] = {0, 0, 2, 3},

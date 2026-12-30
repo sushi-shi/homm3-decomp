@@ -9,9 +9,13 @@ local words = require("../api/text").junk_merchant
 local item, unit, resource = C.item, C.creature, C.resource
 
 type Reward = "materials" | "recruits" | "artifact" | "spell" | "power" | "vision" | "mana" | "experience"
-type Trade = {read reward: Reward, read id: number, read amount: number}
+-- Which resource, creature, artifact, spell or skill the reward is. The other
+-- rewards need none.
+export type Thing = number
+local thing = table.freeze({none = 0})
+type Trade = {read reward: Reward, read id: Thing, read amount: number}
 
-local function trade(reward: Reward, id: number, amount: number): Trade
+local function trade(reward: Reward, id: Thing, amount: number): Trade
     return {reward = reward, id = id, amount = amount}
 end
 
@@ -19,8 +23,8 @@ local function gold(amount: number): Trade
     return trade("materials", resource.gold, amount)
 end
 
-local recipes: {read [number]: Trade?} = {
-    [item.centaurAxe] = trade("recruits", unit.centaurCaptain, 50),
+local recipes: {read [C.Item]: Trade?} = {
+    [item.centaursAxe] = trade("recruits", unit.eliteCentaur, 50),
     [item.shieldOfTheDwarvenLords] = trade("recruits", unit.battleDwarf, 15),
     [item.bucklerOfTheGnollKing] = trade("artifact", item.targOfTheRampagingOgre, 1),
     [item.helmOfTheAlabasterUnicorn] = trade("materials", resource.gems, 5),
@@ -50,7 +54,7 @@ local recipes: {read [number]: Trade?} = {
     [item.hourglassOfTheEvilHour] = gold(500),
     [item.sphereOfPermanence] = trade("experience", 0, 2000),
     [item.orbOfVulnerability] = trade("artifact", item.orbOfTheFirmament, 1),
-    [item.pendantOfNegativity] = trade("spell", 17, 1),
+    [item.pendantOfAgitation] = trade("spell", 17, 1),
     [item.legsOfLegion] = trade("materials", resource.ore, 15),
 }
 
@@ -174,7 +178,7 @@ local function visit(hero: W.Hero, merchant: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("junk_merchant", {{
-    subtype = Site.subtypes.merchant, name = words.name, hint = words.hint, visit = visit,
+    subtype = C.landmark.merchant, name = words.name, hint = words.hint, visit = visit,
     worth = function(hero: W.Hero, _: W.Object): number
         return if #hero.pack > 0 then 250 else 0
     end,

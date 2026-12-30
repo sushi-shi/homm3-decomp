@@ -8,7 +8,7 @@ local words = require("../api/text").obelisk_runes
 
 local flight, waterWalk, lastMapSpell = 6, 7, 9
 -- The spell of each rune, 0 for a bare obelisk.
-local rune = State.object("obelisk_runes.spell")
+local rune = State.object("obelisk_runes.spell") :: State.Saved<W.Object, C.Spell>
 
 local function carve(_: E.MapPrepared, _: E.MapPreparedResult)
     local spells: {number} = {}

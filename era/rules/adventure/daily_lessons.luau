@@ -14,19 +14,19 @@ local Names = require("./landmark_sites")
 local skill, item, gold = C.skill, C.item, C.resource.gold
 local tuition = 3000
 local martial = {
-    skill.archery, skill.leadership, skill.luck, skill.ballistics,
-    skill.tactics, skill.artillery, skill.offence, skill.armorer,
+    skill.archery, skill.leadership, skill.luck, skill.siegeBallistics,
+    skill.battleTactics, skill.battlefieldBallistics, skill.offense, skill.defense,
 }
 -- Wisdom and each school of magic have two chances in the daily draw.
 local arcane = {
-    skill.wisdom, skill.mysticism, skill.eagleEye, skill.fireMagic, skill.airMagic,
-    skill.waterMagic, skill.earthMagic, skill.scholar, skill.intelligence, skill.sorcery,
-    skill.wisdom, skill.fireMagic, skill.airMagic, skill.waterMagic, skill.earthMagic,
+    skill.wisdom, skill.mysticism, skill.eagleEye, skill.schoolOfFireMagic, skill.schoolOfAirMagic,
+    skill.schoolOfWaterMagic, skill.schoolOfEarthMagic, skill.magicScholar, skill.intelligence, skill.sorcery,
+    skill.wisdom, skill.schoolOfFireMagic, skill.schoolOfAirMagic, skill.schoolOfWaterMagic, skill.schoolOfEarthMagic,
 }
 local weapons = {
-    item.centaurAxe, item.blackshardOfTheDeadKnight, item.greaterGnollsFlail, item.ogresClubOfHavoc,
+    item.centaursAxe, item.blackshardOfTheDeadKnight, item.greaterGnollsFlail, item.ogresClubOfHavoc,
     item.swordOfHellfire, item.sentinelsShield, item.helmOfTheAlabasterUnicorn, item.skullHelmet,
-    item.helmOfChaos, item.crownOfTheSupremeMagi, item.armorOfWonder, item.redDragonFlameTongue,
+    item.helmOfTheChaos, item.crownOfTheSupremeMagi, item.armorOfWonder, item.redDragonFlameTongue,
     item.dragonScaleShield, item.dragonScaleArmor, item.bowOfElvenCherrywood, item.goldenBow,
     item.axeOfSmashing, item.mithrilMail, item.swordOfSharpness, item.bowOfSeeking, item.hardenedShield,
 }
@@ -44,7 +44,7 @@ local function spellTier(): number
     return (W.game.day * 11 // 7) % 4 + 1
 end
 
-local function primaryCost(stat: number, base: number): number
+local function primaryCost(stat: C.Primary, base: number): number
     return G.measure("cost", 0, {rank = math.max(0, base - Names.minimum(stat))})
 end
 
@@ -55,13 +55,13 @@ end
 type Words = typeof(T.battle_academy)
 type Course = {text: string, price: number, score: number, buy: () -> boolean, last: boolean}
 
-local function school(feature: string, subtype: number, magic: boolean, words: Words)
+local function school(feature: string, subtype: C.Landmark, magic: boolean, words: Words)
     -- One plus the number of today's skill, spell or artifact in a building.
-    local todaysSkill = State.object(feature .. ".skill")
-    local todaysStock = State.object(feature .. ".stock")
+    local todaysSkill = State.object(feature .. ".skill") :: State.Saved<W.Object, C.Saved>
+    local todaysStock = State.object(feature .. ".stock") :: State.Saved<W.Object, C.Saved>
     local studied = State.hero(feature .. ".studied")
     local copied = State.hero("school_of_wizardry.copied")
-    local first = if magic then 2 else 0
+    local first: C.Primary = if magic then 2 else 0
     local wizardry = T.school_of_wizardry
 
     local function restock(_: E.DayStarted, _: E.DayStartedResult)
@@ -127,7 +127,7 @@ local function school(feature: string, subtype: number, magic: boolean, words: W
         end
 
         if magic and not book then
-            offer(wizardry.buySpellbook(), 250, 100, false, function() return hero:equip(item.spellBook) end)
+            offer(wizardry.buySpellbook(), 250, 100, false, function() return hero:equip(item.spellbook) end)
         end
         if not spent(hero, place) then
             local gain = primaryGain()
@@ -139,14 +139,14 @@ local function school(feature: string, subtype: number, magic: boolean, words: W
                     math.max(5, 90 - cost // 100), true, function() return hero:improve(stat, gain) end)
             end
             local id = todaysSkill:get(place) - 1
-            local rank = if id >= 0 then hero:skill(id) else 3
+            local rank: C.Mastery = if id >= 0 then hero:skill(id) else 3
             if rank < 3 and (rank > 0 or hero.freeSkills > 0) then
                 local title = if Names.machine(id) and G.enabled("warfare") then words.warfare() else G.name("skill", id)
                 local name = if rank == 0 then words.basic({skill = title})
                     elseif rank == 1 then words.advanced({skill = title}) else words.expert({skill = title})
                 offer(name, tuition, 75 + rank, true, function() return hero:setSkill(id, rank + 1) end)
             end
-            local stock = todaysStock:get(place) - 1
+            local stock: C.Id = todaysStock:get(place) - 1
             if magic then
                 local spell = if stock >= 0 then W.game:spell(stock) else nil
                 if spell and spell.sold and book and not hero:knows(stock) and wisdom + 2 >= spellTier() then

@@ -10,17 +10,38 @@ local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Gear = require("./career_gear")
+local Layout = require("./career_layouts")
 
 local ui = W.ui
-local okay = 30722
+local okay = Layout.button.okay
 local picture, frame = State.game("advanced_classes.picture"), State.game("advanced_classes.frame")
 
-local function write(w: W.Window, number: number, text: string)
+-- The items of the windows, by their numbers in the files. Of several in a row
+-- it is the first one.
+export type PointsItem = number
+local pointsItem = table.freeze({
+    path = 11, standing = 20, bonuses = 21, total = 22, benefits = 26, warriorSkill = 41, lastMageSkill = 61,
+    lastExplorerSkill = 63, mageSkill = 71, explorerSkill = 91,
+})
+export type PortraitItem = number
+local portraitItem = table.freeze({
+    portrait = 19, firstLesson = 50, secondLesson = 51, thirdLesson = 52, fourthLesson = 53, lessonName = 60,
+})
+export type PromotionItem = number
+local promotionItem = table.freeze({heading = 1, abilities = 2, benefits = 3, title = 4})
+export type ClassItem = number
+local classItem = table.freeze({title = 20, points = 33, face = 45})
+export type SetsItem = number
+local setsItem = table.freeze({artifact = 0, set = 400, title = 500})
+export type OptionsItem = number
+local optionsItem = table.freeze({option = 1, name = 20, mark = 40, title = 60})
+
+local function write(w: W.Window, number: C.Control, text: string)
     local item = w:part(number)
     if item then item.text = text end
 end
 
-local function explain(w: W.Window, number: number, text: string)
+local function explain(w: W.Window, number: C.Control, text: string)
     local item = w:part(number)
     if item then item.help = text end
 end
@@ -33,11 +54,11 @@ local function read(w: W.Window)
     w:close()
 end
 
-local tracks = {A.Warrior, A.Mage, A.Explorer, A.Hunter, A.Druid, A.Battlemage}
-local start = {41, 71, 91}
+local tracks: {A.Path} = {A.path.warrior, A.path.mage, A.path.explorer, A.path.hunter, A.path.druid, A.path.battlemage}
+local start: {PointsItem} = {41, 71, 91}
 -- The skills that the hero has stand in the color of their track.
 local learned = {"{~Red}", "{~DodgerBlue}", "{~LimeGreen}"}
-local skills = {
+local skills: {{C.Skill}} = {
     {22, 23, 1, 19, 6, 9, 20, 10, 26, 12},
     {25, 24, 7, 8, 18, 14, 15, 16, 17, 12},
     {27, 0, 3, 2, 4, 11, 21, 13, 5, 12},
@@ -80,8 +101,14 @@ local function points(hero: W.Hero)
     read(w)
 end
 
-type Portrait = {file: string, icons: {number}, lessons: {string}}
-local portraits: {Portrait} = {
+-- How a class looks. One track has a second picture for a Grandmaster.
+export type Look = number
+local look = table.freeze({
+    warrior = 1, mage = 2, battlemage = 3, explorer = 4, hunter = 5, druid = 6, grandWarrior = 7, grandMage = 8,
+    grandExplorer = 9,
+})
+type Portrait = {file: string, icons: {C.Amount}, lessons: {string}}
+local portraits: {[Look]: Portrait} = {
     {file = "MWar", icons = {1, 36}, lessons = {"Training", "Critical hits"}},
     {file = "MMage", icons = {53, 70}, lessons = {"Extra cast", "Resistance"}},
     {file = "BM", icons = {53, 1, 75, 37}, lessons = {"Extra cast", "Training", "Precast", "Intimidation"}},
@@ -92,17 +119,17 @@ local portraits: {Portrait} = {
     {file = "GMMage", icons = {56, 70, 47, 55}, lessons = {"Extra cast", "Resistance", "Foresight", "Channeling"}},
     {file = "GMAdv", icons = {81, 11, 49, 43}, lessons = {"Plunder", "Landlord", "Growth", "Unified attack"}},
 }
-local specialPortraits: {[number]: string} = {[152] = "Roland.pcx", [146] = "Catherin.pcx", [74] = "Sandro.pcx"}
+local specialPortraits: {[C.Hero]: string} = {[152] = "Roland.pcx", [146] = "Catherin.pcx", [74] = "Sandro.pcx"}
 
 -- The picture of the class and those of its lessons, which the right button explains.
-local function paint(w: W.Window, hero: W.Hero, path: number, level: number)
+local function paint(w: W.Window, hero: W.Hero, path: A.Path, level: C.Mastery)
     if path == 0 then return end
-    local index = path
-    if level == 5 then index = if path == A.Warrior then 7 elseif path == A.Mage then 8 else 9 end
+    local index: Look = path
+    if level == 5 then index = if path == A.path.warrior then 7 elseif path == A.path.mage then 8 else 9 end
     local row = portraits[index]
     local variant = math.max(1, (if level == 5 or #row.icons > 2 then frame else picture):get())
     local file = row.file .. tostring(variant) .. (if hero.female then "w.pcx" else "m.pcx")
-    local suffix = if A.enabled(A.ClassicIcons) then "C.pcx" else ".pcx"
+    local suffix = if A.enabled(A.choice.classicIcons) then "C.pcx" else ".pcx"
     local large = w:part(19)
     if large then large.picture = specialPortraits[hero.id] or file end
     for i, icon in ipairs(row.icons) do
@@ -113,7 +140,7 @@ local function paint(w: W.Window, hero: W.Hero, path: number, level: number)
     for _, number in ipairs({19, 50, 51, 52, 53}) do explain(w, number, A.careerBenefits(path)) end
 end
 
-local function promotion(hero: W.Hero, path: number, level: number, heading: string)
+local function promotion(hero: W.Hero, path: A.Path, level: C.Mastery, heading: string)
     local w = ui:layout("adv_clas.txt", 266, false)
     if not w then
         ui:message(heading)
@@ -202,29 +229,29 @@ local function collections()
     read(w)
 end
 
-type Option = {bit: number, name: () -> string, hint: () -> string}
+type Option = {bit: A.Choice, name: () -> string, hint: () -> string}
 
 local function classChoices(): {Option}
     local text = T.advanced_classes.guide
     return {
-        {bit = A.SpellTrainer, name = text.spellTrainer, hint = text.spellTrainerHint},
+        {bit = A.choice.spellTrainer, name = text.spellTrainer, hint = text.spellTrainerHint},
         {bit = 0, name = text.tenSkills, hint = text.tenSkillsHint},
-        {bit = A.EasierClasses, name = text.easierClasses, hint = text.easierClassesHint},
-        {bit = A.ClassicIcons, name = text.classicIcons, hint = text.classicIconsHint},
-        {bit = A.UndeadChoices, name = text.chooseUndead, hint = text.chooseUndeadHint},
-        {bit = A.ShortSpells, name = text.shorterSpells, hint = text.shorterSpellsHint},
-        {bit = A.ChooseCareer, name = text.chooseCareer, hint = text.chooseCareerHint},
-        {bit = A.OpenMastery, name = text.openMastery, hint = text.openMasteryHint},
-        {bit = A.OpenMastery, name = text.classMastery, hint = text.classMasteryHint},
-        {bit = A.Deployment, name = text.tactics, hint = text.tacticsHint},
-        {bit = A.WeakOfficers, name = text.weakerCommanders, hint = text.weakerCommandersHint},
-        {bit = A.ClassicDiplomacy, name = text.classicDiplomacy, hint = text.classicDiplomacyHint},
+        {bit = A.choice.easierClasses, name = text.easierClasses, hint = text.easierClassesHint},
+        {bit = A.choice.classicIcons, name = text.classicIcons, hint = text.classicIconsHint},
+        {bit = A.choice.undeadChoices, name = text.chooseUndead, hint = text.chooseUndeadHint},
+        {bit = A.choice.shortSpells, name = text.shorterSpells, hint = text.shorterSpellsHint},
+        {bit = A.choice.chooseCareer, name = text.chooseCareer, hint = text.chooseCareerHint},
+        {bit = A.choice.openMastery, name = text.openMastery, hint = text.openMasteryHint},
+        {bit = A.choice.openMastery, name = text.classMastery, hint = text.classMasteryHint},
+        {bit = A.choice.deployment, name = text.tactics, hint = text.tacticsHint},
+        {bit = A.choice.weakOfficers, name = text.weakerCommanders, hint = text.weakerCommandersHint},
+        {bit = A.choice.classicDiplomacy, name = text.classicDiplomacy, hint = text.classicDiplomacyHint},
     }
 end
 
 -- The seventh name and picture of the mod's table stand over the eighth mark
 -- and the other way round. The marks have the order of the choices.
-local over = {1, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12}
+local over: {C.Row} = {1, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12}
 
 -- Nothing without the layout. The options are a plain list then.
 local function askOptions(before: number): number?

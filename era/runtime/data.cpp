@@ -115,11 +115,24 @@ const std::vector<Node>& Node::list(size_t maximum, size_t minimum) const
 
 int Session::id(const Text& kind, const Text& name) const
 {
-    const auto& names = catalog.at(kind);
-    auto it = std::find(names.begin(), names.end(), name);
-    if (it == names.end())
-        fail("unknown " + kind + " " + name);
-    return int(it - names.begin());
+    for (const auto& [word, number] : catalog.at(kind).names)
+        if (word == name && number >= 0)
+            return number;
+    fail("unknown " + kind + " " + name);
+}
+
+Names Session::words(const Text& kind) const
+{
+    Names out;
+    for (const auto& [word, number] : catalog.at(kind).names) {
+        if (number < 0)
+            continue;
+        if (size_t(number) >= out.size())
+            out.resize(number + 1);
+        if (out[number].empty())
+            out[number] = word;
+    }
+    return out;
 }
 
 // FNV-1a is a deterministic version and identity tag. No reliance on the

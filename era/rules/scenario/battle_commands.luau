@@ -17,14 +17,16 @@ local function orderButtons(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
     if defend then defend.hint, defend.help = text.defendHint(), text.defendHint() end
 end
 
--- The order that goes on for the next stacks of the same side in this round:
--- 0 for none, 1 to wait, 2 to defend.
-local standing, side, round = State.battle("orders.kind"), State.battle("orders.side"), State.battle("orders.round")
+-- The order that goes on for the next stacks of the same side in this round.
+export type Order = number
+local order = table.freeze({none = 0, wait = 1, defend = 2})
+local standing, side, round = State.battle("orders.kind") :: State.Saved<W.Battle, Order>,
+    State.battle("orders.side") :: State.Saved<W.Battle, C.Side>, State.battle("orders.round")
 
 -- An exempt troop takes its own turn.
 local function exempt(stack: W.Stack, wait: boolean): boolean
-    return stack.creature == C.creature.arrowTowers or (wait and stack:is(C.trait.waiting))
-        or (stack:is(C.trait.machine) and Preferences.on("skipSiege"))
+    return stack.creature == C.creature.arrowTower or (wait and stack:is(C.trait.waiting))
+        or (stack:is(C.trait.siegeWeapon) and Preferences.on("skipSiege"))
 end
 
 local function obey(stack: W.Stack, wait: boolean): boolean
@@ -74,6 +76,6 @@ local function portraits(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 return table.freeze({
-    orderButtons = orderButtons,
+    order = order, orderButtons = orderButtons,
     issueOrders = issueOrders, nextOrder = nextOrder, portraits = portraits,
 })

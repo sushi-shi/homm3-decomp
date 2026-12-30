@@ -11,25 +11,30 @@ local skill, unit, item = C.skill, C.creature, C.item
 -- The kinds of `Hero.specialty` that a successor can have.
 local SKILL, CREATURE, SUPPLY, SPELL, UPGRADE = 0, 1, 2, 3, 6
 
+-- What a new specialty is drawn from: whether the hero is between a fighter and
+-- a mage, whether it is something else than a skill, whether it is one of the
+-- rarer kind, and what it is about.
+export type Draw = number
+local draw = table.freeze({path = 1, alternate = 2, special = 3, subject = 4})
 -- The four draws of a new specialty, a digit to the base 16 for each and a
 -- one before them. They travel with the hero to the next map of a campaign.
 -- Zero is a hero with a specialty of the game.
-local drawn = State.career("reborn_heroes.draws")
+local drawn = State.career("reborn_heroes.draws") :: State.Saved<W.Hero, C.Saved>
 local births = State.game("reborn_heroes.births")
 
 -- A creature and its upgrade train into another one.
 local promotions = {
     {from = unit.monk, into = unit.warZealot},
-    {from = unit.gremlin, into = unit.santaGremlin},
+    {from = unit.apprenticeGremlin, into = unit.santaGremlin},
     {from = unit.stoneGolem, into = unit.goldGolem},
-    {from = unit.walkingDead, into = unit.mummy},
-    {from = unit.cavalier, into = unit.dreadKnight},
+    {from = unit.zombie, into = unit.mummy},
+    {from = unit.cavalier, into = unit.blackLord},
     {from = unit.unicorn, into = unit.nightmare},
     {from = unit.greenDragon, into = unit.diamondDragon},
     {from = unit.redDragon, into = unit.bloodDragon},
 }
 
-local function promotion(from: number): number?
+local function promotion(from: C.Creature): C.Creature?
     for _, row in ipairs(promotions) do
         if row.from == from then return row.into end
     end
@@ -37,35 +42,42 @@ local function promotion(from: number): number?
 end
 
 local crafts = {
-    {skill.archery, skill.offence, skill.armorer, skill.firstAid},
+    {skill.archery, skill.offense, skill.defense, skill.firstAid},
     {skill.logistics, skill.navigation, skill.eagleEye, skill.estates},
-    {skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
+    {skill.mysticism, skill.intelligence, skill.sorcery, skill.magicResistance},
 }
-local spells = {15, 16, 17, 20, 21, 23, 22, 18, 19, 26, 25}
+local spells: {C.Spell} = {15, 16, 17, 20, 21, 23, 22, 18, 19, 26, 25}
 
--- `path` is -1 for a fighter, 1 for a mage and 0 for one between them. A
--- curse has the number of an adventure spell, 0 to 3, and teaches nothing.
+-- What a successor is.
+export type Calling = number
+local calling = table.freeze({fighter = -1, between = 0, mage = 1})
+-- The curses of a mage, which have the numbers of adventure spells.
+export type Affliction = number
+local affliction = table.freeze({halfAttack = 0, halfDefense = 1, leastDamage = 2, halfSpeed = 3})
+
+-- `subject` is a skill, a creature, a resource, a spell or a curse, by the
+-- kind of the specialty. A curse teaches no spell.
 type Talent = {
-    path: number, kind: number, subject: number, other: number, into: number,
-    spell: number, draws: {number}, primary: {number},
+    path: Calling, kind: C.Specialty, subject: C.Id, other: C.Creature, into: C.Creature,
+    spell: C.Spell, draws: {C.Amount}, primary: {number},
 }
 
-local function talent(path: number, kind: number, subject: number, draws: {number}, primary: {number}): Talent
+local function talent(path: Calling, kind: C.Specialty, subject: C.Id, draws: {C.Amount}, primary: {number}): Talent
     return {path = path, kind = kind, subject = subject, other = -1, into = -1, spell = -1, draws = draws, primary = primary}
 end
 
-local function banned(id: number): boolean
+local function banned(id: C.Skill): boolean
     local kind = W.game:skill(id)
     return kind == nil or kind.banned
 end
 
 -- One attempt, with new draws or those of an earlier map. Nothing if this
 -- map has no such skill, spell or creature.
-local function draft(faction: number, mage: boolean, kept: {number}?): Talent?
+local function draft(faction: C.Faction, mage: boolean, kept: {C.Amount}?): Talent?
     local legal = true
     local draws = {0, 0, 0, 0}
-    local function pick(slot: number, maximum: number): number
-        local value = if kept then kept[slot] else G.roll(0, maximum)
+    local function pick(slot: Draw, maximum: C.Amount): C.Amount
+        local value: C.Amount = if kept then kept[slot] else G.roll(0, maximum)
         if value > maximum then
             legal = false
             return 0
@@ -75,7 +87,7 @@ local function draft(faction: number, mage: boolean, kept: {number}?): Talent?
     end
 
     local necropolis = faction == 4
-    local path = if pick(1, 2) == 2 then 0 elseif mage then 1 else -1
+    local path: Calling = if pick(1, 2) == 2 then 0 elseif mage then 1 else -1
     local primary = {0, 0, 0, 0}
     if not kept then
         for i = 1, 2 do primary[i] = G.roll(1, 2) - path end
@@ -110,7 +122,7 @@ local function draft(faction: number, mage: boolean, kept: {number}?): Talent?
         if special and index >= 7 then
             result = talent(path, SPELL, index - 7, draws, primary)
         else
-            local id = if index == 10 and necropolis then 24 else spells[index + 1]
+            local id: C.Spell = if index == 10 and necropolis then 24 else spells[index + 1]
             local spell = W.game:spell(id)
             if not spell or spell.banned then legal = false end
             result = talent(path, SPELL, id, draws, primary)
@@ -125,11 +137,11 @@ local function same(hero: W.Hero, new: Talent): boolean
 end
 
 -- After too many failed attempts the hero brings gold every day.
-local function reserve(resource: number): Talent
+local function reserve(resource: C.Resource): Talent
     return talent(0, SUPPLY, resource, {2, 1, 0, resource}, {1, 1, 2, 2})
 end
 
-local function machine(new: Talent): number
+local function machine(new: Talent): C.Item
     if new.kind == SKILL and new.subject == skill.firstAid then return item.firstAidTent end
     return if new.kind == CREATURE and new.subject == unit.ballista then item.ballista else -1
 end
@@ -154,30 +166,30 @@ local function called(hero: number, birth: number): string
 end
 
 local extras = {
-    {skill.leadership, skill.luck, skill.ballistics, skill.artillery, skill.armorer, skill.firstAid},
-    {skill.pathfinding, skill.logistics, skill.scouting, skill.diplomacy, skill.eagleEye, skill.scholar, skill.learning},
-    {skill.wisdom, skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
+    {skill.leadership, skill.luck, skill.siegeBallistics, skill.battlefieldBallistics, skill.defense, skill.firstAid},
+    {skill.pathfinding, skill.logistics, skill.scouting, skill.diplomacy, skill.eagleEye, skill.magicScholar, skill.learning},
+    {skill.wisdom, skill.mysticism, skill.intelligence, skill.sorcery, skill.magicResistance},
 }
 
-local function firstSkill(new: Talent): number
+local function firstSkill(new: Talent): C.Skill
     if new.kind == SUPPLY then return skill.estates end
     if new.kind == SPELL then
         local spell = W.game:spell(new.subject)
         local schools = if spell then spell.schools else 0
-        if bit32.btest(schools, 4) then return skill.waterMagic end
-        if bit32.btest(schools, 8) then return skill.earthMagic end
-        if bit32.btest(schools, 2) then return skill.fireMagic end
-        if bit32.btest(schools, 1) then return skill.airMagic end
+        if bit32.btest(schools, 4) then return skill.schoolOfWaterMagic end
+        if bit32.btest(schools, 8) then return skill.schoolOfEarthMagic end
+        if bit32.btest(schools, 2) then return skill.schoolOfFireMagic end
+        if bit32.btest(schools, 1) then return skill.schoolOfAirMagic end
         return skill.diplomacy
     end
     local troop = W.game:creature(new.subject)
-    if troop and troop:is(C.trait.shooter) then return skill.archery end
-    if troop and troop:is(C.trait.flying) then return skill.tactics end
-    return skill.offence
+    if troop and troop:is(C.trait.shootingArmy) then return skill.archery end
+    if troop and troop:is(C.trait.flyingArmy) then return skill.battleTactics end
+    return skill.offense
 end
 
 -- The skills in the order the hero learns them, all at one rank.
-local function lessons(faction: number, new: Talent): ({number}, number)
+local function lessons(faction: C.Faction, new: Talent): ({C.Skill}, C.Mastery)
     if new.kind == SKILL then return {new.subject}, 2 end
     local learned: {number}, choices: {number} = {}, {}
     local first = firstSkill(new)
@@ -261,7 +273,7 @@ local curses = {
 }
 
 -- The spell of a successor's specialty, -1 for any other hero.
-local function mastered(hero: W.Hero?): number
+local function mastered(hero: W.Hero?): C.Spell
     if not hero or hero.specialty ~= SPELL or drawn:get(hero) == 0 then return -1 end
     return hero.specialtySubject
 end
@@ -294,7 +306,7 @@ local function describe(e: E.HeroText, r: E.HeroTextResult)
 end
 
 -- Halve a number of the stack, or bring its damage down to the least.
-local function weaken(stack: W.Stack, curse: number): boolean
+local function weaken(stack: W.Stack, curse: Affliction): boolean
     if curse == 0 and stack.attack > 0 then
         stack.attack //= 2
     elseif curse == 1 and stack.defense > 0 then
@@ -319,7 +331,7 @@ local function aura(e: E.RoundStarted, _: E.RoundStartedResult)
         local affected: {number} = {}
         for side = 0, 1 do
             for _, stack in ipairs(battle:stacks(side)) do
-                if stack.alive and stack.creature ~= unit.arrowTowers and weaken(stack, curse) then
+                if stack.alive and stack.creature ~= unit.arrowTower and weaken(stack, curse) then
                     table.insert(affected, stack.id)
                 end
             end

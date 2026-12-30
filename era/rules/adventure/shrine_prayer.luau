@@ -10,7 +10,7 @@ local words = require("../api/text").forgotten_shrine
 local blessings = {27, 28, 29, 30, 31, 32, 33, 34, 36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
 local expert = 3
 -- The spell that waits for the next battle, 0 for none.
-local prayer = State.hero("forgotten_shrine.spell")
+local prayer = State.hero("forgotten_shrine.spell") :: State.Saved<W.Hero, C.Spell>
 
 local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     local ui = W.ui
@@ -85,7 +85,7 @@ local function bless(e: E.BattleSetup, _: E.BattleSetupResult)
         local spell = if hero then prayer:get(hero) else 0
         if spell == 0 then continue end
         for _, stack in ipairs(battle:stacks(side)) do
-            local machine = stack.creature >= C.creature.catapult and stack.creature <= C.creature.arrowTowers
+            local machine = stack.creature >= C.creature.catapult and stack.creature <= C.creature.arrowTower
             if stack.alive and not machine and stack:accepts(spell, side) then stack:affect(spell, rounds, expert) end
         end
     end
@@ -96,7 +96,7 @@ local function part(e: E.HeroFought, _: E.HeroFoughtResult)
 end
 
 local site = Site.define("forgotten_shrine", {{
-    subtype = Site.subtypes.shrine, name = words.name, hint = words.hint, visit = visit,
+    subtype = C.landmark.shrine, name = words.name, hint = words.hint, visit = visit,
     spent = function(hero: W.Hero, _: W.Object): string?
         local spell = prayer:get(hero)
         return if spell ~= 0 then words.awaiting({spell = G.name("spell", spell)}) else nil

@@ -158,15 +158,25 @@ local function card(hero: W.Hero, index: number): Card
     }
 end
 
-local function write(window: W.Window, number: number, text: string)
+local function write(window: W.Window, number: C.Control, text: string)
     local item = window:part(number)
     if item then item.text = text end
 end
 
-local function frame(window: W.Window, number: number, index: number)
+local function frame(window: W.Window, number: C.Control, index: C.Frame)
     local item = window:part(number)
     if item then item.frame = index end
 end
+
+-- The windows, by their numbers in the files opt760_1.txt and opt760_2.txt.
+export type Dialog = number
+local dialog = table.freeze({board = 79, award = 79})
+-- The items of the board. The pictures and their ranks go on from the first.
+export type BoardPart = number
+local boardPart = table.freeze({okay = 1, line = 2, heading = 4, advice = 5, pictures = 10, ranks = 30})
+-- The items of the window for a new rank.
+export type AwardPart = number
+local awardPart = table.freeze({heading = 4, portrait = 5, story = 7, sign = 8, grade = 9})
 
 -- +--------------------------------------+
 -- |        Achievements of hero          |
@@ -179,7 +189,6 @@ end
 -- A click on a picture changes between what an achievement gives and what it
 -- takes to earn it.
 local function board(hero: W.Hero)
-    local okay, line, heading, advice, pictures, ranks = 1, 2, 4, 5, 10, 30
     local window = W.ui:layout("opt760_1.txt", 79, false)
     if not window then return end
     local cards: {Card} = {}
@@ -189,33 +198,33 @@ local function board(hero: W.Hero)
             if one.rank == rank then table.insert(cards, one) end
         end
     end
-    write(window, heading, words.panel({hero = hero.name}))
-    write(window, advice, words.hint())
+    write(window, boardPart.heading, words.panel({hero = hero.name}))
+    write(window, boardPart.advice, words.hint())
     local goals = false
     local function label()
         for place, one in ipairs(cards) do
-            local item = window:part(pictures + place - 1)
+            local item = window:part(boardPart.pictures + place - 1)
             if item then item.hint = if goals then one.goal else one.text end
         end
     end
     for place, one in ipairs(cards) do
-        local item = window:part(pictures + place - 1)
+        local item = window:part(boardPart.pictures + place - 1)
         if not item then continue end
         item.clickable = true
         if one.rank > 0 then
             item.picture = one.picture
-            frame(window, ranks + place - 1, one.rank)
+            frame(window, boardPart.ranks + place - 1, one.rank)
         end
     end
     label()
     while true do
         local item = window:wait()
-        if not item or item == window:part(okay) then break end
+        if not item or item == window:part(boardPart.okay) then break end
         for place, one in ipairs(cards) do
-            if item == window:part(pictures + place - 1) then
+            if item == window:part(boardPart.pictures + place - 1) then
                 goals = not goals
                 label()
-                write(window, line, if goals then one.goal else one.text)
+                write(window, boardPart.line, if goals then one.goal else one.text)
                 break
             end
         end
@@ -224,7 +233,8 @@ local function board(hero: W.Hero)
 end
 
 local function award(hero: W.Hero, one: Card)
-    local heading, portrait, text, picture, rank = 4, 5, 7, 8, 9
+    local heading, portrait, text, picture, rank =
+        awardPart.heading, awardPart.portrait, awardPart.story, awardPart.sign, awardPart.grade
     local title = words.promotion({hero = hero.name})
     local window = W.ui:layout("opt760_2.txt", 79, false)
     if not window then
@@ -242,7 +252,7 @@ local function award(hero: W.Hero, one: Card)
 end
 
 -- A find on the map, which does not stop the player.
-export type Find = {read resource: number, read amount: number}
+export type Find = {read resource: C.Resource, read amount: number}
 
 -- A deed counts after it has had its effect, so the one that earns a rank
 -- still resolves at the old one.

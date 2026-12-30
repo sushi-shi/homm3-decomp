@@ -13,7 +13,7 @@ local gold = C.resource.gold
 local vaults = {sites.bank, sites.derelict, sites.utopia, sites.crypt, sites.wreck}
 
 -- The strongest creatures of tier seven count as a tier of their own.
-local function rank(unit: W.Creature): number
+local function rank(unit: W.Creature): C.Amount
     local blood = game:creature(U.bloodDragon)
     local tier = unit.tier - 1
     return if tier == 6 and unit.fightValue >= (if blood then blood.fightValue else 10000) then 7 else tier
@@ -50,7 +50,8 @@ local function weekly(count: number, veteran: boolean): number
     })
 end
 
-local function furnish(vault: W.Object, posts: {{number}}, loot: number, quality: number, items: number, reverse: boolean)
+local function furnish(vault: W.Object, posts: {{number}}, loot: C.Amount, quality: C.Quality, items: C.Amount,
+    reverse: boolean)
     local army = vault.guards
     if not army then return end
     for slot = 1, 7 do
@@ -84,7 +85,7 @@ local function reopen(vault: W.Object): boolean
         furnish(vault, posts, 70000, 4, 7, false)
     elseif vault.site == sites.crypt then
         furnish(vault, {
-            {U.skeletonWarrior, 20}, {U.zombie, 20}, {U.wight, 20}, {U.vampire, 10}, {U.vampireLord, 6}, {U.lich, 3},
+            {U.skeletonWarrior, 20}, {U.zombieLord, 20}, {U.wight, 20}, {U.vampire, 10}, {U.nosferatu, 6}, {U.lich, 3},
         }, 6000, 2, 2, true)
     else
         -- Other banks draw their new guards and treasure from the scenario.
@@ -105,8 +106,8 @@ end
 local function train(vault: W.Object, first: number, week: number, veteran: boolean)
     local army = vault.guards
     if not army then return end
-    local units: {[number]: number}, counts: {[number]: number} = {}, {}
-    local officer: number? = nil
+    local units: {[number]: C.Creature}, counts: {[number]: C.Amount} = {}, {}
+    local officer: C.Creature? = nil
     for _, troop in ipairs(army.troops) do
         units[troop.slot], counts[troop.slot] = troop.creature, troop.count
         if Guard.commander(troop.creature) then continue end
@@ -172,11 +173,11 @@ local function muster(town: W.Town, week: number, veteran: boolean)
     if town.owner or leader and leader.owner then return end
     local army = if leader then leader.army else town.army
     if not army then return end
-    local units: {[number]: number}, counts: {[number]: number} = {}, {}
+    local units: {[number]: C.Creature}, counts: {[number]: C.Amount} = {}, {}
     for _, troop in ipairs(army.troops) do units[troop.slot], counts[troop.slot] = troop.creature, troop.count end
     local added = false
     for slot = 1, 7 do
-        local id: number = units[slot] or -1
+        local id: C.Creature = units[slot] or -1
         local count: number = counts[slot] or 0
         local unit = if count > 0 then game:creature(id) else nil
         local tier = if unit then unit.tier else math.min(week + 1, slot)

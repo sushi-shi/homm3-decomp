@@ -7,7 +7,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 local Labor = require("../economy/town_labor")
 
-type Portrait = {hero: number, art: string, maps: number}
+type Portrait = {hero: C.Hero, art: string, maps: number}
 local chronicles: {[string]: Portrait} = {
     ["hc1 - warlords of the wasteland"] = {hero = 102, art = "W", maps = 8},
     ["hc2 - conquest of the underworld"] = {hero = 6, art = "U", maps = 8},
@@ -78,10 +78,10 @@ local function room(town: W.Town, tier: number, growth: number): number
     local has, faction = C.building, town.faction
     local scale = if town:has(has.castle) then 4 elseif town:has(has.citadel) then 3 else 2
     local weekly = growth * scale // 2
-    if tier == hordeTier[faction + 1] and (town:has(has.horde) or town:has(has.upgradedHorde)) then
+    if tier == hordeTier[faction + 1] and (town:has(has.horde) or town:has(has.hordeUpg)) then
         weekly += hordeGrowth[faction + 1]
     end
-    if town:has(has.horde2) or town:has(has.upgradedHorde2) then
+    if town:has(has.horde2) or town:has(has.horde2Upg) then
         if faction == C.faction.rampart and tier == 5 then weekly += 2 end
         if faction == C.faction.inferno and tier == 3 then weekly += 3 end
     end
@@ -97,8 +97,8 @@ local function storage(e: E.TurnStarted, _: E.TurnStartedResult)
         local owner = town.owner
         if owner and owner ~= player then continue end
         for tier = 1, 7 do
-            if not town:has(C.building.dwelling1 + tier - 1) then continue end
-            local better = town:has(C.building.upgradedDwelling1 + tier - 1)
+            if not town:has(C.building.dwelling0 + tier - 1) then continue end
+            local better = town:has(C.building.dwelling0Upg + tier - 1)
             local plain = game:creature(town:unit(tier - 1))
             local unit = if better then game:creature(town:unit(tier + 6)) else plain
             if not plain or not unit then continue end
@@ -182,7 +182,7 @@ end
 -- What the features on single skills say in their definitions.
 local function installRates()
     for id = 0, 27 do
-        for rank = 1, 5 do
+        for rank: C.Mastery = 1, 5 do
             local amount = G.skillRate(id, math.min(rank, 3), -1)
             if amount > 0 then W.game.rules:skillPower(id, rank, amount) end
         end

@@ -5,8 +5,8 @@ local W = require("../api/world")
 local C = require("../api/catalog")
 local text = require("../api/text")
 
-local function has(unit: number, tag: string): boolean
-    return G.trait(unit, tag) ~= 0
+local function has(unit: C.Creature, tag: string): boolean
+    return G.trait(unit, tag) :: C.Flag ~= 0
 end
 
 -- An answer before the blow or to a shot spends an ordinary retaliation.
@@ -17,7 +17,7 @@ local function answer(e: E.StackNumber, r: E.StackNumberResult)
     if e.ranged then
         if has(stack.creature, "returnShot") and (not free or stack.hero) then r.value = 1 end
     elseif has(stack.creature, "firstStrike") and not has(other.creature, "firstStrike")
-        and not free and not other:is(C.trait.machine) then
+        and not free and not other:is(C.trait.siegeWeapon) then
         r.value = 2
     end
 end

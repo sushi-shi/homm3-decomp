@@ -24,14 +24,14 @@ local spell = C.spell
 local ward = Field.kept.ward
 
 -- What practice has added to a spell.
-local function lesson(hero: W.Hero, id: number): number
+local function lesson(hero: W.Hero, id: C.Spell): number
     return math.clamp(Careers.mastery(Book.trainingTrack(id)):get(hero), 0, 1000)
 end
 
-local function lessonInfo(hero: W.Hero, id: number): string
+local function lessonInfo(hero: W.Hero, id: C.Spell): string
     local key = Book.trainingTrack(id)
     local level = lesson(hero, id)
-    if key >= spell.magicArrow and key <= spell.armageddon then return practice.damage({bonus = level}) end
+    if key >= spell.magicBolt and key <= spell.firestorm then return practice.damage({bonus = level}) end
     if Book.target(key, 0) == 0 then return "" end
     local goal = Book.target(key, level)
     if goal == 0 then return practice.maxRank({level = level}) end
@@ -40,7 +40,7 @@ end
 
 -- The side that the hero leads in the present battle, and the officer with
 -- the hero there or on the map.
-local function placeOf(hero: W.Hero): (number?, Records.Officer)
+local function placeOf(hero: W.Hero): (C.Side?, Records.Officer)
     local battle = game.battle
     for side = 0, 1 do
         local own = if battle and battle:hero(side) == hero then Field.team(battle, side) else nil
@@ -62,13 +62,13 @@ local function price(e: E.SpellNumber, r: E.SpellNumberResult)
 end
 
 -- The rank of the class in the best school of a spell here.
-local function gradeOf(hero: W.Hero, h: Records.Adventurer, id: number): number
+local function gradeOf(hero: W.Hero, h: Records.Adventurer, id: C.Spell): C.Mastery
     local battle = game.battle
     if battle then return Magic.bestSchool(h, id, Magic.ground(battle.ground)) end
     return math.max(Magic.bestSchool(h, id), hero:mastery(id))
 end
 
-local function masteryHint(id: number, grade: number): string
+local function masteryHint(id: C.Spell, grade: C.Mastery): string
     if grade < 4 then return "" end
     if id == 15 then return " " .. words.arrowPractice() end
     if id == 16 or id == 20 then return " " .. words.slowTarget({speed = grade - 3}) end
@@ -78,7 +78,7 @@ local function masteryHint(id: number, grade: number): string
     return ""
 end
 
-local function restoration(h: Records.Adventurer, id: number, effect: number, grade: number, upgrade: number): number
+local function restoration(h: Records.Adventurer, id: C.Spell, effect: number, grade: C.Mastery, upgrade: number): number
     local sp = h.primary[2]
     local health = sp * Power.revivePower(h, id, assert(game:spell(id)).force) + effect
     if id == spell.cure then
@@ -91,13 +91,13 @@ local function restoration(h: Records.Adventurer, id: number, effect: number, gr
 end
 
 -- What the book says about a spell, or nothing to leave it to the game.
-local function explain(hero: W.Hero, id: number): string?
-    if G.enabled("remagic") or id < spell.quicksand or id > spell.summonAir then return nil end
+local function explain(hero: W.Hero, id: C.Spell): string?
+    if G.enabled("remagic") or id < spell.quicksand or id > spell.summonAirElemental then return nil end
     local h = Facts.leader(hero)
     local side, officer = placeOf(hero)
     local grade = gradeOf(hero, h, id)
     local rank = math.min(3, grade)
-    local trainer = A.enabled(A.SpellTrainer)
+    local trainer = A.enabled(A.choice.spellTrainer)
     local upgrade = if trainer then lesson(hero, id) else 0
     local effect = assert(game:spell(id)):effect(rank)
     local function strength(): number
@@ -109,7 +109,7 @@ local function explain(hero: W.Hero, id: number): string?
         local entry = Book.spells[id]
         local plain = h.primary[2] * entry.power + entry.effect[rank + 1]
         line = words.baseDamage({damage = plain + Casting.training(hero, h, side, id, rank)}) .. masteryHint(id, grade)
-    elseif id >= spell.summonFire then
+    elseif id >= spell.summonFireElemental then
         local health = {health = Power.spiritHealth(h, id, strength(), upgrade)}
         -- Original bug: a Grandmaster calls upgraded spirits only in a battle, and
         -- the book promises them on the map as well.
@@ -156,7 +156,8 @@ end
 
 -- ------------------------------------------------------- the pages of training
 
-local pages = {
+type Page = {mask: C.School, heading: () -> string, label: () -> string}
+local pages: {Page} = {
     {mask = 2, heading = practice.fire, label = practice.fireLabel},
     {mask = 8, heading = practice.earth, label = practice.earthLabel},
     {mask = 1, heading = practice.air, label = practice.airLabel},
@@ -166,14 +167,14 @@ local pages = {
 -- Whether there was something to show. The window of the mod has the four
 -- schools in the items 1 to 4, then the title and a line about shared ranks.
 local function study(hero: W.Hero): boolean
-    if not A.enabled(A.SpellTrainer) then return false end
+    if not A.enabled(A.choice.spellTrainer) then return false end
     local limits = Magic.potential(Facts.leader(hero))
     local title = words.trainingLimit({quota = limits.quota, chance = limits.probability})
     local texts: {string}, labels: {string} = {}, {}
     for i, page in ipairs(pages) do
         labels[i] = page.label()
         texts[i] = page.heading()
-        for id = spell.quicksand, spell.summonAir do
+        for id = spell.quicksand, spell.summonAirElemental do
             if id ~= Book.trainingTrack(id) or Magic.school(id) ~= page.mask then continue end
             local info = lessonInfo(hero, id)
             if info == "" then continue end

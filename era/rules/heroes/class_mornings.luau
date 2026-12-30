@@ -22,10 +22,10 @@ local limits = {
 }
 
 -- The battles that an Adventurer has won in the complete set.
-local victories = State.hero("careers.setVictories.2")
+local victories = State.hero("careers.setVictories.2") :: State.Saved<W.Hero, C.Amount>
 -- What the troops of each tier have gained by themselves, for the note about
 -- the hero's class.
-local gains: {State.Saved<W.Hero>} = {}
+local gains: {State.Saved<W.Hero, C.Amount>} = {}
 for tier = 1, 7 do gains[tier] = State.hero("class_mornings.gathered" .. tier) end
 
 local function reinforce(troop: W.Troop, amount: number): number
@@ -43,7 +43,7 @@ end
 
 local function gather(hero: W.Hero)
     local career = A.following(hero)
-    if career.path ~= A.Explorer or career.level ~= 5 then return end
+    if career.path ~= A.path.explorer or career.level ~= 5 then return end
     local rank = growthRank(hero)
     for _, troop in ipairs(hero.army.troops) do
         local creature = game:creature(troop.creature)
@@ -64,9 +64,9 @@ local production = {
     [I.everflowingCrystalCloak] = {kind = R.crystal, yield = 1},
     [I.ringOfInfiniteGems] = {kind = R.gems, yield = 1},
     [I.everpouringVialOfMercury] = {kind = R.mercury, yield = 1},
-    [I.inexhaustibleCartOfOre] = {kind = R.ore, yield = 2},
+    [I.inexhaustableCartOfOre] = {kind = R.ore, yield = 2},
     [I.eversmokingRingOfSulfur] = {kind = R.sulfur, yield = 1},
-    [I.inexhaustibleCartOfLumber] = {kind = R.wood, yield = 2},
+    [I.inexhaustableCartOfLumber] = {kind = R.wood, yield = 2},
     [I.endlessSackOfGold] = {kind = R.gold, yield = 1000},
     [I.endlessBagOfGold] = {kind = R.gold, yield = 750},
     [I.endlessPurseOfGold] = {kind = R.gold, yield = 500},
@@ -89,7 +89,7 @@ local function collect(hero: W.Hero, owner: W.Player)
 end
 
 local estateHolders = {
-    C.hero.caitlin, C.hero.jenova, C.hero.aine, C.hero.octavia, C.hero.nagash, C.hero.sephinroth, C.hero.grindan,
+    C.hero.engle, C.hero.alagar, C.hero.aine, C.hero.xyron, C.hero.nagash, C.hero.sephinroth, C.hero.grindan,
 }
 local function estates(hero: W.Hero, owner: W.Player)
     if not A.oneOf(hero.id, estateHolders) then return end

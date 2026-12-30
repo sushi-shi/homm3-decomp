@@ -20,17 +20,17 @@ local items: {[Machine]: number} = {
 
 -- A counter in a town. It keeps one more than its stock. Zero stands for a
 -- counter that nobody has filled yet, as in a new town. It has one machine.
-type Counter = {read machine: Machine, read building: number, read shelf: State.Saved<W.Town>}
+type Counter = {read machine: Machine, read building: C.Building, read shelf: State.Saved<W.Town, C.Saved>}
 local smithies: {Machine} = {"ballista", "tent", "cart", "cart", "tent", "ballista", "cart", "tent", "ballista"}
-local smithy = State.town("machine_stock.smithy")
-local yard = State.town("machine_stock.yard")
+local smithy = State.town("machine_stock.smithy") :: State.Saved<W.Town, C.Saved>
+local yard = State.town("machine_stock.yard") :: State.Saved<W.Town, C.Saved>
 local stronghold = 6
 
 local function counters(town: W.Town): {Counter}
     local list: {Counter} = {}
     for _, machine in ipairs(machines) do
         if machine == "ballista" and town.faction == stronghold then
-            table.insert(list, {machine = machine, building = C.building.extra2, shelf = yard})
+            table.insert(list, {machine = machine, building = C.building.extra1, shelf = yard})
         elseif machine == smithies[town.faction + 1] then
             table.insert(list, {machine = machine, building = C.building.blacksmith, shelf = smithy})
         end
@@ -47,7 +47,7 @@ local function fill(town: W.Town, counter: Counter, count: number)
     counter.shelf:set(town, count + 1)
 end
 
-local halls = {C.building.villageHall, C.building.townHall, C.building.cityHall, C.building.capitol}
+local halls = {C.building.villageHall, C.building.townHall, C.building.cityHall, C.building.capitolHall}
 local function working(town: W.Town, counter: Counter): boolean
     if not town:has(counter.building) then return false end
     for _, hall in ipairs(halls) do
@@ -62,7 +62,7 @@ local shelves: {[Machine]: State.Saved<W.Object>} = {
     cart = State.object("machine_stock.cart"),
     tent = State.object("machine_stock.tent"),
 }
-local customer = State.object("machine_stock.customer")
+local customer = State.object("machine_stock.customer") :: State.Saved<W.Object, C.Saved>
 
 -- Town stock carries forward. Factories receive a fresh batch.
 local function batch(left: number): number
@@ -127,8 +127,11 @@ local function browse(hero: W.Hero, kinds: {Machine}, left: {number}): {number}
     return W.ui:shop(hero, rows)
 end
 
-local function serve(town: W.Town, hero: W.Hero, first: number)
-    for pass = 1, 2 do
+-- A hero of the computer looks at one building first and then at the others.
+type Turn = number
+local turn = table.freeze({chosen = 1, others = 2})
+local function serve(town: W.Town, hero: W.Hero, first: C.Building)
+    for pass: Turn = 1, 2 do
         for _, counter in ipairs(counters(town)) do
             if (counter.building == first) ~= (pass == 1) or not working(town, counter) then continue end
             local left = stock(town, counter)
@@ -140,7 +143,7 @@ end
 
 -- An allied shop does not sell. An empty counter sells nothing either, not
 -- even the machine that the game itself would offer.
-local function trade(town: W.Town, hero: W.Hero, building: number): boolean
+local function trade(town: W.Town, hero: W.Hero, building: C.Building): boolean
     for _, counter in ipairs(counters(town)) do
         if counter.building ~= building then continue end
         if not town.owner or town.owner ~= hero.owner then return true end
@@ -235,7 +238,7 @@ local function improveAll(town: W.Town, hero: W.Hero)
 end
 
 -- Another quote follows every confirmed one until something is missing.
-local function forge(town: W.Town, hero: W.Hero, building: number): boolean
+local function forge(town: W.Town, hero: W.Hero, building: C.Building): boolean
     if not town.owner or town.owner ~= hero.owner then return false end
     local text, first = T.machine_upgrades, true
     for _, counter in ipairs(counters(town)) do
@@ -245,7 +248,7 @@ local function forge(town: W.Town, hero: W.Hero, building: number): boolean
         while true do
             local owner = hero.owner
             if not owner then return true end
-            local level, left = M.level(hero, machine) + 1, math.max(0, daily - used(town))
+            local level, left: C.Amount = M.level(hero, machine) + 1, math.max(0, daily - used(town))
             local cost = price(unit, machine, level)
             local reason = if left == 0 then text.dailyLimit()
                 elseif level > hero.level then text.heroLimit()
@@ -305,7 +308,7 @@ local function evening(e: E.TurnEnded, _: E.TurnEndedResult)
     if not player or player.human or game.day % 3 ~= 0 then return end
     for _, town in ipairs(player.towns) do
         local hero = residents(town, town.visitor, town.garrison)[1]
-        if hero then serve(town, hero, C.building.extra2) end
+        if hero then serve(town, hero, C.building.extra1) end
     end
 end
 

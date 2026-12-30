@@ -8,18 +8,18 @@ local Encounters = require("./patrol_encounters")
 local Goods = require("./mission_goods")
 local Sites = require("./patrol_sites")
 
-local function bundle(resource: number): number
+local function bundle(resource: C.Resource): number
     return if resource == C.resource.gold then 200 else Goods.dailyProduction(resource)
 end
 
 -- One of the fourteen creatures of a faction: a level from 0 and the upgrade.
-local function townsman(faction: number, tier: number, upgraded: number): number
+local function townsman(faction: C.Faction, tier: number, upgraded: number): C.Creature
     local creature = W.game.rules:bred(faction, tier + 7 * upgraded)
     return if creature then creature.id else -1
 end
 
 -- A merchant has a treasure or a minor artifact, each as likely as another.
-local function ware(): number
+local function ware(): C.Quality
     local treasures, minor = 0, 0
     for id = 7, 143 do
         local artifact = W.game:artifact(id)
@@ -32,8 +32,9 @@ end
 -- The terms are drawn once, when somebody hides. Nothing for a merchant
 -- without an artifact or for creatures that this game lacks.
 local function terms(): Sites.Site?
-    local kind = G.roll(1, 9)
-    local resource, quantity, unit, other, subtype, variant = 0, 0, -1, -1, 0, 0
+    local kind: Sites.Encounter = G.roll(1, 9)
+    local resource: C.Resource, quantity: C.Amount, unit: C.Creature, other: C.Creature, subtype: C.Amount,
+        variant: C.Amount = 0, 0, -1, -1, 0, 0
     if kind == 1 then
         resource = G.roll(0, 6)
         local size = G.roll(5, 13)

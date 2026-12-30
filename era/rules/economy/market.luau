@@ -10,7 +10,7 @@ local function hint(_: E.Describing, r: E.DescribingResult)
 end
 
 -- "5 Wood, 200 Gold"
-local function list(bundle: {[number]: number}): string
+local function list(bundle: {[C.Resource]: number}): string
     local parts: {string} = {}
     for id = 0, C.resource.mithril do
         if (bundle[id] or 0) > 0 then table.insert(parts, bundle[id] .. " " .. W.game:resourceName(id)) end
@@ -19,9 +19,9 @@ local function list(bundle: {[number]: number}): string
 end
 
 -- The recipient gets the whole bundle or nothing.
-local function send(owner: W.Player, bundle: {[number]: number})
+local function send(owner: W.Player, bundle: {[C.Resource]: number})
     local ui = W.ui
-    local others: {number} = {}
+    local others: {C.Color} = {}
     for _, player in ipairs(W.game.players) do
         if player ~= owner then table.insert(others, player.color) end
     end
@@ -51,8 +51,8 @@ local function open(e: E.Clicked, r: E.ClickedResult)
         return
     end
     local rows: {string} = {}
-    local goods: {number} = {}
-    local all: {[number]: number} = {}
+    local goods: {C.Resource} = {}
+    local all: {[C.Resource]: number} = {}
     local last = if G.enabled("mithril") then C.resource.mithril else C.resource.gold
     if #W.game.players > 1 then
         for id = 0, last do

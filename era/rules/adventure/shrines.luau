@@ -6,7 +6,7 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").mana_shrines
 
-local limits: {[number]: number} = {[C.object.shrine1] = 5, [C.object.shrine2] = 10, [C.object.shrine3] = 15}
+local limits: {[C.Object]: number} = {[C.object.shrine1] = 5, [C.object.shrine2] = 10, [C.object.shrine3] = 15}
 -- The day on which a shrine gave its spell points last.
 local spent = State.object("mana_shrines.day")
 

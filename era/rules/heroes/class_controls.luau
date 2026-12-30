@@ -14,12 +14,13 @@ local State = require("../api/state")
 local World = require("../api/world")
 
 -- Each introduction is shown once in a profile.
-local overview = State.profile("advanced_classes.notice.careers", 0)
-local schooling = State.profile("advanced_classes.notice.training", 0)
+type Shown = State.Global<C.Flag>
+local overview = State.profile("advanced_classes.notice.careers", 0) :: Shown
+local schooling = State.profile("advanced_classes.notice.training", 0) :: Shown
 
 local function introduction(e: E.TurnStarted, _: E.TurnStartedResult)
     if World.game.day ~= 1 or not assert(e.player).present then return end
-    local dragon = {C.picture.creature, C.creature.faerieDragon}
+    local dragon = {C.picture.monster, C.creature.faerieDragon}
     if overview:get() == 0 and World.ui:message(T.advanced_classes.career.introduction(), dragon) then overview:set(1) end
     if schooling:get() == 0 and World.ui:message(T.advanced_classes.training.introduction(), dragon) then schooling:set(1) end
 end
@@ -94,7 +95,7 @@ local function heroPage(e: E.Clicked, r: E.ClickedResult)
     elseif item == "skill" and e.slot == C.skill.diplomacy then
         page = "diplomacy"
     elseif item == "spellbook" then
-        if A.enabled(A.SpellTrainer) then page = "study" end
+        if A.enabled(A.choice.spellTrainer) then page = "study" end
     elseif item == "experienceIcon" then
         page = "bonuses"
     elseif item == "backpackArrow" then
@@ -103,12 +104,12 @@ local function heroPage(e: E.Clicked, r: E.ClickedResult)
     if page ~= nil and show(hero, page :: string, right) then r.handled = true end
 end
 
-local keyPages: {[number]: string} = {
+local keyPages: {[C.Key]: string} = {
     [C.key.w] = "points", [C.key.a] = "class", [C.key.e] = "bonuses", [C.key.r] = "study",
 }
 local function heroKey(e: E.KeyPressed, r: E.KeyPressedResult)
     local hero, page = e.hero, keyPages[e.key]
-    if not hero or not page or (page == "study" and not A.enabled(A.SpellTrainer)) then return end
+    if not hero or not page or (page == "study" and not A.enabled(A.choice.spellTrainer)) then return end
     if show(hero, page, false) then r.handled = true end
 end
 

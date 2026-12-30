@@ -11,24 +11,32 @@ local gold, mithril = C.resource.gold, C.resource.mithril
 local item, creature, picture = C.item, C.creature, C.picture
 local largest = 2147483647
 
+-- What the chest of a well holds.
+export type Content = number
+local content = table.freeze({
+    reinforcements = 1, gold = 2, resources = 3, artifact = 4, retraining = 5, trap = 6, scroll = 7,
+})
 -- What a well holds is drawn once, when the map begins. Numbers that can be
 -- missing are kept one higher.
-local hoard = State.object("fishing_well.hoard")
+local hoard = State.object("fishing_well.hoard") :: State.Saved<W.Object, Content>
 local unlucky = State.object("fishing_well.place")
-local lore = State.object("fishing_well.lore")
-local relic = State.object("fishing_well.artifact")
-local parchment = State.object("fishing_well.scroll")
-local quantity = State.object("fishing_well.quantity")
-local material = State.object("fishing_well.resource")
+local lore = State.object("fishing_well.lore") :: State.Saved<W.Object, C.Saved>
+local relic = State.object("fishing_well.artifact") :: State.Saved<W.Object, C.Saved>
+local parchment = State.object("fishing_well.scroll") :: State.Saved<W.Object, C.Saved>
+local quantity = State.object("fishing_well.quantity") :: State.Saved<W.Object, C.Amount>
+local material = State.object("fishing_well.resource") :: State.Saved<W.Object, C.Resource>
 local severity = State.object("fishing_well.severity")
 
 -- Every well has its own catches for a month. `left` has a bit for each one
 -- that is still in the water, `pending` names the one on the line.
 type Catch = "oddity" | "beast" | "chest" | "tunnel"
 local catches: {Catch} = {"oddity", "beast", "chest", "tunnel"}
+-- What is in the water at first. Only the wells of a generated map have a tunnel.
+export type Stock = number
+local stock = table.freeze({fixedMap = 7, randomMap = 15})
 local month = State.object("fishing_well.month")
-local left = State.object("fishing_well.left")
-local pending = State.object("fishing_well.pending")
+local left = State.object("fishing_well.left") :: State.Saved<W.Object, Stock>
+local pending = State.object("fishing_well.pending") :: State.Saved<W.Object, C.Row>
 
 local function thisMonth(): number
     return (W.game.day - 1) // 28 + 1
@@ -38,10 +46,10 @@ local function pick(list: {number}): number
     return if #list == 0 then -1 else list[1 + G.roll(0, #list - 1)]
 end
 
-local function wells(kind: number): {W.Object}
+local function wells(kind: C.Object): {W.Object}
     local list: {W.Object} = {}
     for _, one in ipairs(W.game:objects(kind)) do
-        if one.site ~= C.object.pyramid or one.variant == Site.subtypes.well then table.insert(list, one) end
+        if one.site ~= C.object.pyramid or one.variant == C.landmark.well then table.insert(list, one) end
     end
     return list
 end
@@ -49,11 +57,11 @@ end
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     local spells: {number} = {}
     local gear: {number} = {}
-    for id = 0, C.spell.summonAir do
+    for id = 0, C.spell.summonAirElemental do
         local one = W.game:spell(id)
         if one and one.sold then table.insert(spells, id) end
     end
-    for id = item.centaurAxe, 158 do
+    for id = item.centaursAxe, 158 do
         local one = W.game:artifact(id)
         if one and not one.banned and not one.disabled and id ~= item.artifactLock and id ~= item.highlightedSlot then
             table.insert(gear, id)
@@ -73,7 +81,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-local original: {[number]: number} = {
+local original: {[C.Creature]: C.Creature} = {
     [creature.iceElemental] = creature.waterElemental,
     [creature.magmaElemental] = creature.earthElemental,
     [creature.stormElemental] = creature.airElemental,
@@ -88,7 +96,7 @@ local original: {[number]: number} = {
     [creature.sacredPhoenix] = creature.phoenix,
 }
 
-local function beforeUpgrade(unit: number): number
+local function beforeUpgrade(unit: C.Creature): C.Creature
     if original[unit] then return original[unit] end
     if unit >= creature.supremeArchangel and unit < creature.sacredPhoenix then
         return creature.archangel + (unit - creature.supremeArchangel) * 14
@@ -99,7 +107,7 @@ local function beforeUpgrade(unit: number): number
     return -1
 end
 
-local function count(number: number, unit: number): string
+local function count(number: number, unit: C.Creature): string
     return G.name(if number == 1 then "unit" else "units", unit)
 end
 
@@ -111,12 +119,19 @@ local function victim(hero: W.Hero, well: W.Object): W.Troop?
     return nil
 end
 
-local function collect(owner: W.Player, resource: number, amount: number): number
+local function collect(owner: W.Player, resource: C.Resource, amount: number): number
     local gain = math.min(amount, largest - math.max(0, owner:resource(resource)))
     owner:give(resource, gain)
     return gain
 end
 
+-- What hangs on the line. The junk goes by the list below, and where nothing
+-- comes of a catch there is a bowl as well.
+export type Curiosity = number
+local curiosity = table.freeze({
+    junk = 0, lastJunk = 17, tent = 18, supper = 19, bowl = 20, lostGold = 21, storm = 22, secondBowl = 23,
+    spell = 24, gnome = 25, lastGnome = 27, passenger = 28, lastPassenger = 30,
+})
 local finds = {
     "a soggy sandwich", "a single boot", "a rusty sword", "a lamb chop", "a fistful of mud",
     "a mossy stone", "a tiny trout", "a bucket with no bottom", "a mermaid's comb",
@@ -145,7 +160,7 @@ end
 
 local function oddity(hero: W.Hero, well: W.Object, owner: W.Player)
     local ui = W.ui
-    local kind = G.roll(0, 30)
+    local kind: Curiosity = G.roll(0, 30)
     local spell = lore:get(well) - 1
     local magic = if spell >= 0 then W.game:spell(spell) else nil
     if kind < #finds then
@@ -193,7 +208,7 @@ local function chest(hero: W.Hero, well: W.Object, owner: W.Player)
     local troop = victim(hero, well)
     local base = if troop then beforeUpgrade(troop.creature) else -1
     if kind == 5 and base < 0 then kind = 6 end
-    local id, scroll, amount = relic:get(well) - 1, parchment:get(well) - 1, math.max(3, quantity:get(well))
+    local id, scroll, amount: C.Amount = relic:get(well) - 1, parchment:get(well) - 1, math.max(3, quantity:get(well))
     local magic = if scroll >= 0 then W.game:spell(scroll) else nil
     if kind == 1 and troop and troop.count < largest then
         local more = G.measure("growth", troop.count, {low = troop.count}) - troop.count
@@ -238,7 +253,7 @@ end
 local function deadEnd(hero: W.Hero, owner: W.Player)
     local expanded = W.game:creature(creature.supremeArchangel) ~= nil
     local unit = if expanded then G.roll(creature.supremeArchangel, creature.sacredPhoenix) else creature.blackDragon
-    local mineral, spoils, coins = G.roll(0, 5), G.roll(4, 8), G.roll(2000, 4000)
+    local mineral: C.Resource, spoils: C.Amount, coins: C.Amount = G.roll(0, 5), G.roll(4, 8), G.roll(2000, 4000)
     if not W.ui:ask(words.challenge({guardian = G.name("unit", unit)})) or not hero:fight(unit, 1) then return end
     local stones, money = collect(owner, mineral, spoils), collect(owner, gold, coins)
     W.ui:refresh()
@@ -314,7 +329,7 @@ local function visit(hero: W.Hero, well: W.Object, owner: W.Player): boolean
 end
 
 local site = Site.define("fishing_well", {{
-    subtype = Site.subtypes.well, also = C.object.magicWell, shared = {first = false, hint = true},
+    subtype = C.landmark.well, also = C.object.magicWell, shared = {first = false, hint = true},
     name = words.name, visit = visit,
     hint = function(): string return if W.game.generated then words.randomMap() else words.fixedMap() end,
 }})

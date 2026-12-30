@@ -86,7 +86,7 @@ end
 local function spellNamed(name: string): W.Spell?
     for id = 0, 69 do
         local spell = game:spell(id)
-        if spell and id ~= C.spell.titanBolt and string.lower(spell.name) == name then return spell end
+        if spell and id ~= C.spell.titansLightningBolt and string.lower(spell.name) == name then return spell end
     end
     return nil
 end
@@ -105,7 +105,7 @@ end
 
 local function theft(hero: W.Hero, town: W.Town)
     local rows: {Row} = {}
-    for id = 0, C.resource.mithril do
+    for id: C.Resource = 0, C.resource.mithril do
         table.insert(rows, {label = Spy.resource(id), run = function() Spy.carryOut(hero, town, "resource", id) end})
     end
     table.insert(rows, {label = words.scroll(), run = function() copyScroll(hero, town) end})
@@ -114,7 +114,7 @@ end
 
 local function raid(hero: W.Hero, town: W.Town)
     local rows: {Row} = {}
-    for level = 0, 6 do
+    for level: C.Amount = 0, 6 do
         table.insert(rows, {label = words.level({level = level + 1}),
             run = function() Spy.carryOut(hero, town, "dwelling", level) end})
     end

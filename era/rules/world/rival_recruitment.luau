@@ -11,7 +11,7 @@ local Ranks = require("./rival_ranks")
 
 local game = W.game
 local heroCost, packRoom, rosterRoom = 2500, 64, 20
-local tavern, dwelling, upgradedDwelling = C.building.tavern, C.building.dwelling1, C.building.upgradedDwelling1
+local tavern, dwelling, upgradedDwelling = C.building.tavern, C.building.dwelling0, C.building.dwelling0Upg
 local spellBook, catapult = 0, 3
 
 -- A hero with a poor specialty gives way to the best one of the faction that
@@ -23,7 +23,7 @@ local function founders(e: E.TurnStarted, _: E.TurnStartedResult)
         for _, hero in ipairs(player.heroes) do
             if Ranks.specialty(hero) >= 100 then continue end
             local choices: {W.Hero} = {}
-            local first = hero.profession // 2 * 16
+            local first: C.Hero = hero.profession // 2 * 16
             for id = first, first + 15 do
                 local other = game:hero(id)
                 if other and not other.owner and other.available and Ranks.specialty(other) > 99 then

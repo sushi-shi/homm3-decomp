@@ -29,7 +29,7 @@ end
 local function richChests(_: E.MapPrepared, _r: E.MapPreparedResult)
     for _, chest in ipairs(game:objects(C.object.treasureChest)) do
         if chest.subtype ~= 0 or (chest.artifact or -1) >= 0 or chest.amount > 2000 then continue end
-        local rank = Draw.prizeRank(2)
+        local rank: C.Row = Draw.prizeRank(2)
         if rank > 0 then
             -- Each chest stores its purse in multiples of 500 gold.
             chest.amount = G.measure("reward", 0, {rank = rank, low = 500, high = 7500}) // 500 * 500
@@ -50,7 +50,7 @@ local guarded = {
     U.warZealot, U.hellSteed, U.nightmare, U.troll,
 }
 
-local function lives(home: W.Object, unit: number): boolean
+local function lives(home: W.Object, unit: C.Creature): boolean
     for slot = 0, 3 do
         if home:unit(slot) == unit then return true end
     end
@@ -59,18 +59,18 @@ end
 
 -- A relative moves into a free place. The dangerous ones bring guards, who
 -- need a free place among the defenders.
-local function invite(home: W.Object, unit: number)
+local function invite(home: W.Object, unit: C.Creature)
     if lives(home, unit) or not game:creature(unit) then return end
     local count = G.measure("growth", 0, {
         of = "neighboring_recruits", creature = unit, quantity = 1, high = 32767,
     })
-    local empty = 0
+    local empty: C.Row = 0
     for slot = 3, 1, -1 do
         if home:unit(slot) == -1 then empty = slot end
     end
     if count == 0 or empty == 0 then return end
 
-    local army, defenders, place = home.guards, 0, 0
+    local army, defenders, place: C.Row = home.guards, 0, 0
     if army and table.find(guarded, unit) then
         defenders = G.measure("power", count, {
             of = "neighboring_recruits", creature = unit, quantity = count, high = 32767,
@@ -87,7 +87,7 @@ local function invite(home: W.Object, unit: number)
     if army and place > 0 then army:set(place, unit, defenders) end
 end
 
-local function improve(home: W.Object, host: W.Creature): number
+local function improve(home: W.Object, host: W.Creature): C.Creature
     local better = if Policy.neutralTown() then host.nativeUpgrade else host.upgrade
     if not better or host.goal or lives(home, better.id) or host.tier ~= better.tier
         or better.fightValue >= G.measure("limit", 0, {of = "upgraded_dwellings"})

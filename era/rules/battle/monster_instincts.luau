@@ -8,32 +8,32 @@ local W = require("../api/world")
 local State = require("../api/state")
 local c, spell = C.creature, C.spell
 
-type Ward = {spell: number, rank: number}
+type Ward = {spell: C.Spell, rank: C.Mastery}
 local wards: {[number]: Ward} = {
     [c.firebird] = {spell = spell.fireShield, rank = 1},
     [c.phoenix] = {spell = spell.fireShield, rank = 1},
-    [c.giant] = {spell = spell.protectAir, rank = 2},
-    [c.titan] = {spell = spell.protectAir, rank = 2},
-    [c.lordOfThunder] = {spell = spell.protectAir, rank = 2},
-    [c.thunderbird] = {spell = spell.protectAir, rank = 2},
-    [c.devil] = {spell = spell.protectFire, rank = 2},
-    [c.archDevil] = {spell = spell.protectFire, rank = 2},
-    [c.hellBaron] = {spell = spell.protectFire, rank = 2},
-    [c.angel] = {spell = spell.protectWater, rank = 2},
-    [c.archangel] = {spell = spell.protectWater, rank = 2},
-    [c.supremeArchangel] = {spell = spell.protectWater, rank = 2},
-    [c.behemoth] = {spell = spell.protectEarth, rank = 2},
-    [c.ancientBehemoth] = {spell = spell.protectEarth, rank = 2},
-    [c.ghostBehemoth] = {spell = spell.protectEarth, rank = 2},
+    [c.lesserTitan] = {spell = spell.protectionFromAir, rank = 2},
+    [c.greaterTitan] = {spell = spell.protectionFromAir, rank = 2},
+    [c.lordOfThunder] = {spell = spell.protectionFromAir, rank = 2},
+    [c.thunderbird] = {spell = spell.protectionFromAir, rank = 2},
+    [c.devil] = {spell = spell.protectionFromFire, rank = 2},
+    [c.archDevil] = {spell = spell.protectionFromFire, rank = 2},
+    [c.hellBaron] = {spell = spell.protectionFromFire, rank = 2},
+    [c.angel] = {spell = spell.protectionFromWater, rank = 2},
+    [c.archangel] = {spell = spell.protectionFromWater, rank = 2},
+    [c.supremeArchangel] = {spell = spell.protectionFromWater, rank = 2},
+    [c.youngBehemoth] = {spell = spell.protectionFromEarth, rank = 2},
+    [c.ancientBehemoth] = {spell = spell.protectionFromEarth, rank = 2},
+    [c.ghostBehemoth] = {spell = spell.protectionFromEarth, rank = 2},
     [c.battleDwarf] = {spell = spell.slayer, rank = 3},
     [c.champion] = {spell = spell.shield, rank = 1},
     [c.silverPegasus] = {spell = spell.airShield, rank = 1},
-    [c.unicorn] = {spell = spell.magicMirror, rank = 1},
-    [c.warUnicorn] = {spell = spell.magicMirror, rank = 1},
+    [c.unicorn] = {spell = spell.backlash, rank = 1},
+    [c.warUnicorn] = {spell = spell.backlash, rank = 1},
 }
 
 local function extraCounter(id: number): boolean
-    return id == c.behemoth or id == c.ancientBehemoth or id == c.rustDragon or id == c.rogue or id == c.gorynych
+    return id == c.youngBehemoth or id == c.ancientBehemoth or id == c.rustDragon or id == c.rogue or id == c.gorynych
 end
 
 local function longReach(id: number): boolean
@@ -114,9 +114,9 @@ local function decay(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-local fire = table.freeze({spell.landMine, spell.fireWall, spell.fireball, spell.inferno, spell.armageddon, spell.fireShield})
-local destructive = table.freeze({spell.iceBolt, spell.frostRing, spell.lightningBolt, spell.chainLightning,
-    spell.titanBolt, spell.implosion, spell.meteorShower})
+local fire = table.freeze({spell.landMine, spell.fireWall, spell.spontaneousCombustion, spell.fireblast, spell.firestorm, spell.fireShield})
+local destructive = table.freeze({spell.iceRay, spell.frostRing, spell.lightningBolt, spell.chainLightning,
+    spell.titansLightningBolt, spell.decay, spell.meteorShower})
 
 -- A vulnerability multiplies the damage that immunity and resistance left.
 local function exposure(e: E.Damaging, r: E.DamagingResult)
@@ -132,24 +132,24 @@ end
 -- Positive factors give spell power per attacker. Negative factors divide
 -- the stack size. Spells without a factor use the duration for their rank.
 -- "hold" keeps the victim from striking back if the reaction took hold.
-type Reaction = {spell: number, chance: number, factor: number?, living: boolean?, hold: boolean?}
+type Reaction = {spell: C.Spell, chance: C.Amount, factor: C.Amount?, living: boolean?, hold: boolean?}
 local blows: {[number]: Reaction} = {
-    [c.walkingDead] = {spell = spell.disease, chance = 20, living = true},
-    [c.redDragon] = {spell = spell.fireball, chance = 20, factor = 1, hold = true},
-    [c.azureDragon] = {spell = spell.iceBolt, chance = 20, factor = 4, hold = true},
-    [c.crystalDragon] = {spell = spell.magicArrow, chance = 20, factor = 6, hold = true},
-    [c.giant] = {spell = spell.lightningBolt, chance = 20, factor = 1, hold = true},
-    [c.blackDragon] = {spell = spell.acidBreath, chance = 20, hold = true},
+    [c.zombie] = {spell = spell.disease, chance = 20, living = true},
+    [c.redDragon] = {spell = spell.spontaneousCombustion, chance = 20, factor = 1, hold = true},
+    [c.azureDragon] = {spell = spell.iceRay, chance = 20, factor = 4, hold = true},
+    [c.crystalDragon] = {spell = spell.magicBolt, chance = 20, factor = 6, hold = true},
+    [c.lesserTitan] = {spell = spell.lightningBolt, chance = 20, factor = 1, hold = true},
+    [c.blackDragon] = {spell = spell.acidBreathDefense, chance = 20, hold = true},
     [c.wyvern] = {spell = spell.poison, chance = 20, living = true, hold = true},
     [c.boneDragon] = {spell = spell.sorrow, chance = 20, hold = true},
 }
 local shots: {[number]: Reaction} = {
     [c.beholder] = {spell = spell.weakness, chance = 10},
     [c.evilEye] = {spell = spell.weakness, chance = 20},
-    [c.lizardman] = {spell = spell.disease, chance = 10, living = true},
-    [c.lizardWarrior] = {spell = spell.disease, chance = 20, living = true},
+    [c.primitiveLizardman] = {spell = spell.disease, chance = 10, living = true},
+    [c.advancedLizardman] = {spell = spell.disease, chance = 20, living = true},
     [c.arcticSharpshooter] = {spell = spell.dispelHelpful, chance = 100},
-    [c.lavaSharpshooter] = {spell = spell.fireball, chance = 100, factor = -2},
+    [c.lavaSharpshooter] = {spell = spell.spontaneousCombustion, chance = 100, factor = -2},
 }
 
 local function able(stack: W.Stack): boolean
@@ -157,15 +157,15 @@ local function able(stack: W.Stack): boolean
 end
 
 local function suitable(stack: W.Stack): boolean
-    return stack.alive and not stack:is(C.trait.machine) and not stack:is(C.trait.clone)
+    return stack.alive and not stack:is(C.trait.siegeWeapon) and not stack:is(C.trait.clone)
 end
 
-local function lasting(rank: number, high: number): number
+local function lasting(rank: C.Mastery, high: number): number
     return G.measure("duration", 1, {rank = rank, low = 1, high = high})
 end
 
 -- The spell takes hold without a cast, unless the stack resists it.
-local function touch(source: W.Stack, target: W.Stack, id: number, rounds: number, rank: number): boolean
+local function touch(source: W.Stack, target: W.Stack, id: C.Spell, rounds: number, rank: C.Mastery): boolean
     return not target:resist(id, source.control) and target:affect(id, rounds, rank)
 end
 
@@ -173,12 +173,12 @@ end
 -- holds. It counts as a hit when the target lost health or, for acid, defense.
 local function react(source: W.Stack, target: W.Stack, reaction: Reaction?): boolean
     if not reaction or not able(source) or not suitable(target) then return false end
-    if reaction.living and (not target:is(C.trait.living) or target:is(C.trait.undead)) then return false end
+    if reaction.living and (not target:is(C.trait.alive) or target:is(C.trait.undead)) then return false end
     if reaction.chance < 100 and G.roll(1, 100) > reaction.chance then return false end
     local unit, id, count = source.creature, reaction.spell, source.count
     local factor = reaction.factor or 0
     local hold = reaction.hold == true
-    local acid = id == spell.acidBreath
+    local acid = id == spell.acidBreathDefense
     if acid and target.defense <= 0 then
         -- Nothing is left to dissolve. The acid only burns.
         if target:resist(id, source.control) then return false end
@@ -229,10 +229,10 @@ local function hit(e: E.Attacked, r: E.AttackedResult)
 end
 
 local elements = table.freeze({
-    {base = c.airElemental, upgrade = c.stormElemental, boon = spell.haste, shield = spell.airShield},
-    {base = c.fireElemental, upgrade = c.energyElemental, boon = spell.bloodlust, shield = spell.fireShield},
-    {base = c.waterElemental, upgrade = c.iceElemental, boon = spell.bless, shield = spell.magicMirror},
-    {base = c.earthElemental, upgrade = c.magmaElemental, boon = spell.stoneSkin, shield = spell.shield},
+    {base = c.airElemental, upgrade = c.stormElemental, boon = spell.tailWind, shield = spell.airShield},
+    {base = c.fireElemental, upgrade = c.energyElemental, boon = spell.bloodLust, shield = spell.fireShield},
+    {base = c.waterElemental, upgrade = c.iceElemental, boon = spell.bless, shield = spell.backlash},
+    {base = c.earthElemental, upgrade = c.magmaElemental, boon = spell.toughSkin, shield = spell.shield},
 })
 
 local function activate(e: E.StackReady, _: E.StackReadyResult)
@@ -249,10 +249,10 @@ local function activate(e: E.StackReady, _: E.StackReadyResult)
     else
         for _, element in ipairs(elements) do
             if unit ~= element.base and unit ~= element.upgrade then continue end
-            local roll = G.roll(1, 100)
+            local roll: C.Amount = G.roll(1, 100)
             if roll > 30 then return end
             local id = if roll <= 15 then element.boon else element.shield
-            local rank = if unit == element.base then 1 else 2
+            local rank: C.Mastery = if unit == element.base then 1 else 2
             touch(stack, stack, id, lasting(rank, if id == spell.airShield then 3 else 255), rank)
             return
         end

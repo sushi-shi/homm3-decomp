@@ -9,7 +9,7 @@ local State = require("../api/state")
 local H = require("../api/hex")
 local W = require("../api/world")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
-local proficiencies = table.freeze({skill.ballistics, skill.artillery, skill.firstAid})
+local proficiencies = table.freeze({skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid})
 
 local function member(id: number): boolean
     return table.find(proficiencies, id) ~= nil
@@ -23,7 +23,7 @@ local function choose(e: E.Clicked, r: E.ClickedResult)
     r.handled = true
     local pictures: {number} = {}
     for _, id in ipairs(proficiencies) do
-        table.insert(pictures, C.picture.skill)
+        table.insert(pictures, C.picture.secondarySkill)
         table.insert(pictures, 3 * (id + 1) + math.clamp(hero:skill(id), 1, 3) - 1)
     end
     if e.right then
@@ -37,14 +37,14 @@ end
 -- The one of the three that a level offers to a hero without any.
 local function offer(_: E.HeroNumber, r: E.HeroNumberResult)
     if member(r.value) then return end
-    for _, id in ipairs({skill.artillery, skill.ballistics, skill.firstAid}) do
+    for _, id in ipairs({skill.battlefieldBallistics, skill.siegeBallistics, skill.firstAid}) do
         local kind = W.game:skill(id)
         if kind and not kind.banned then
             r.value = id
             return
         end
     end
-    r.value = skill.artillery
+    r.value = skill.battlefieldBallistics
 end
 
 local function skillName(_: E.Configuring, _r: E.ConfiguringResult)
@@ -63,7 +63,7 @@ local function repairHint(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- Repair the catapult first, then the ballista, cart and tent.
-type Machine = {unit: number, item: number}
+type Machine = {unit: C.Creature, item: C.Item}
 local repairOrder: {Machine} = {
     {unit = creature.catapult, item = C.item.catapult}, {unit = creature.ballista, item = C.item.ballista},
     {unit = creature.ammoCart, item = C.item.ammoCart}, {unit = creature.firstAidTent, item = C.item.firstAidTent},
@@ -101,7 +101,7 @@ local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
         local time = G.measure("duration", 200, {rank = points, high = 1000000})
         if player.human and not player:ask(T.field_repairs.offer({
             gold = fee, hero = hero.name, machine = kept.name, movement = time,
-        }), {C.picture.creature, machine.unit, C.picture.gold, fee}) then continue end
+        }), {C.picture.monster, machine.unit, C.picture.gold, fee}) then continue end
         if player:take(gold, fee) and hero:equip(machine.item) then hero.movement = math.max(0, hero.movement - time) end
         W.ui:refresh()
     end
@@ -115,12 +115,12 @@ end
 -- One equipped Ballista fires before the first turn, at the most valuable
 -- casualties. Break ties by distance and then by formation order. Keep the
 -- high and low parts exact even for a very large army.
-local function open(battle: W.Battle, gun: W.Stack, rank: number)
+local function open(battle: W.Battle, gun: W.Stack, rank: C.Mastery)
     local power = rank * 100
     local best: W.Stack? = nil
-    local high, low, distance = -1, 0, 0
+    local high: C.Amount, low: C.Amount, distance: C.Amount = -1, 0, 0
     for _, target in ipairs(battle:stacks(1 - gun.side)) do
-        if not target.alive or target.control == gun.side or target:is(C.trait.machine) then continue end
+        if not target.alive or target.control == gun.side or target:is(C.trait.siegeWeapon) then continue end
         local unit = W.game:creature(target.creature)
         local value = if unit then unit.fightValue else 0
         if value <= 0 then continue end
@@ -138,8 +138,8 @@ local function open(battle: W.Battle, gun: W.Stack, rank: number)
     end
 end
 
-local function equipped(hero: W.Hero?): number
-    return if hero and hero:wears(C.item.ballista) then hero:skill(skill.artillery) else 0
+local function equipped(hero: W.Hero?): C.Mastery
+    return if hero and hero:wears(C.item.ballista) then hero:skill(skill.battlefieldBallistics) else 0
 end
 
 local function volley(e: E.BattleStarted, _: E.BattleStartedResult)

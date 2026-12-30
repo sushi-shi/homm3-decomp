@@ -45,7 +45,7 @@ set_source_files_properties("${era_allocator}" TARGET_DIRECTORY Luau.VM PROPERTI
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/events.py" "${CMAKE_CURRENT_SOURCE_DIR}/world.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
-  "${CMAKE_CURRENT_SOURCE_DIR}/rules/catalog.json" "${CMAKE_CURRENT_SOURCE_DIR}/rules/api/game.luau")
+  "${CMAKE_CURRENT_SOURCE_DIR}/domains.py" "${CMAKE_CURRENT_SOURCE_DIR}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
                 "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)
 

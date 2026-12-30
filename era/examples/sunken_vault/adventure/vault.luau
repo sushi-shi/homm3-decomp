@@ -23,6 +23,10 @@ local function look(e: E.Looking, r: E.LookingResult)
     r.text = r.text .. (if e.popup then "\n\n" else " ") .. note
 end
 
+-- What the guardians offer.
+export type Deal = number
+local deal = table.freeze({trade = 1, fight = 2})
+
 -- Runs after the buoy's own visit. The handler waits for the answer and
 -- for the battle, then pays out.
 local function visit(e: E.Visited, _: E.VisitedResult)
@@ -40,7 +44,7 @@ local function visit(e: E.Visited, _: E.VisitedResult)
 
     local reward = small
     if e.human then
-        local choice = ui:pick(words.offer(), {words.trade({gold = toll, gems = small}),
+        local choice: Deal? = ui:pick(words.offer(), {words.trade({gold = toll, gems = small}),
             words.fight({count = guards, gems = large})})
         if choice == 2 then
             if not hero:fight(C.creature.waterElemental, guards) then return end
@@ -60,4 +64,4 @@ local function visit(e: E.Visited, _: E.VisitedResult)
     ui:message(words.reward({gems = reward}), {gems, reward})
 end
 
-return table.freeze({look = look, visit = visit})
+return table.freeze({deal = deal, look = look, visit = visit})

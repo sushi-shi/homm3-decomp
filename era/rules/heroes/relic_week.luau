@@ -15,12 +15,12 @@ local game, ui = W.game, W.ui
 local text = T.artifact_boost
 local maxStack = 2147483647
 
-local function worn(hero: W.Hero, id: number): boolean
+local function worn(hero: W.Hero, id: C.Item): boolean
     return hero:equipped(id) > 0
 end
 
 -- The price of a trade is the worn copy.
-local function trade(hero: W.Hero, relic: number, question: string): boolean
+local function trade(hero: W.Hero, relic: C.Item, question: string): boolean
     if not ui:ask(question, {C.picture.artifact, relic}) then return false end
     for _, piece in ipairs(hero.worn) do
         if piece.artifact == relic then return piece:remove() end
@@ -29,12 +29,12 @@ local function trade(hero: W.Hero, relic: number, question: string): boolean
 end
 
 local ranged = {
-    [m.archer] = m.marksman, [m.woodElf] = m.grandElf, [m.gremlin] = m.masterGremlin,
+    [m.lightCrossbowman] = m.heavyCrossbowman, [m.woodElf] = m.grandElf, [m.apprenticeGremlin] = m.masterGremlin,
     [m.gog] = m.magog, [m.beholder] = m.evilEye, [m.orc] = m.orcChieftain,
-    [m.lizardman] = m.lizardWarrior, [m.airElemental] = m.stormElemental,
+    [m.primitiveLizardman] = m.advancedLizardman, [m.airElemental] = m.stormElemental,
 }
 
-local function graduate(unit: number, sight: boolean, will: boolean, doubled: boolean): number?
+local function graduate(unit: C.Creature, sight: boolean, will: boolean, doubled: boolean): C.Creature?
     if sight and ranged[unit] then return ranged[unit] end
     if will then
         if unit == m.peasant then return m.rogue end
@@ -55,13 +55,13 @@ local function train(hero: W.Hero, factor: number)
 end
 
 local holy = {
-    { spell = spell.destroyUndead, wisdom = 1 }, { spell = spell.cure, wisdom = 0 },
+    { spell = spell.sacredBreath, wisdom = 1 }, { spell = spell.cure, wisdom = 0 },
     { spell = spell.resurrection, wisdom = 2 }, { spell = spell.bless, wisdom = 0 },
     { spell = spell.prayer, wisdom = 2 },
 }
 local function pray(hero: W.Hero)
     if not worn(hero, a.pendantOfHoliness) or not hero.book then return end
-    local pool: {number} = {}
+    local pool: {C.Spell} = {}
     for _, lesson in ipairs(holy) do
         if not hero:knows(lesson.spell) and hero:skill(C.skill.wisdom) >= lesson.wisdom then
             table.insert(pool, lesson.spell)
@@ -80,8 +80,8 @@ end
 
 local function study(hero: W.Hero)
     if not worn(hero, a.garnitureOfInterference) then return end
-    local pool: {number} = {}
-    for id = C.skill.fireMagic, C.skill.earthMagic do
+    local pool: {C.Skill} = {}
+    for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do
         local rank = hero:skill(id)
         if rank < 3 and (rank > 0 or hero.freeSkills > 0) then table.insert(pool, id) end
     end

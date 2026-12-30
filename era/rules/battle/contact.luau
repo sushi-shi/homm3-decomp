@@ -17,7 +17,7 @@ local function byOrder(e: E.Struck): boolean
 end
 
 local function living(stack: W.Stack): boolean
-    return stack:is(trait.living) and not stack:is(trait.undead) and not stack:is(trait.machine)
+    return stack:is(trait.alive) and not stack:is(trait.undead) and not stack:is(trait.siegeWeapon)
 end
 
 -- The leader of a band serves no player and lends the troops nothing.

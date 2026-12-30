@@ -27,7 +27,7 @@ export type Lender = {
 }
 
 -- The lists of both lenders are in the order of these names.
-local names: {[number]: string} = {
+local names: {[C.Resource]: string} = {
     [R.wood] = "wood", [R.mercury] = "mercury", [R.ore] = "ore", [R.sulfur] = "sulfur", [R.crystal] = "crystal",
     [R.gems] = "gems", [R.gold] = "gold", [R.mithril] = "mithril",
 }

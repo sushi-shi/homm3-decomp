@@ -40,19 +40,19 @@ local weights: {{number}} = {
 -- Up to six lessons for the next level: basic skills 0 to 5 and talents from
 -- 6 on. A pair at the fourth rank opens one talent. "first" is the first of
 -- those, which the computer prefers.
-local function lessons(c: Commander): ({number}, number)
-    local known, advanced = Commanders.trained(c.skills, 1), Commanders.trained(c.skills, 2)
-    local choices: {number} = {}
-    for i = 0, 5 do
-        local rank = c.skills[i]
+local function lessons(c: Commander): ({Commanders.Promotion}, Commanders.Promotion)
+    local known: C.Amount, advanced: C.Amount = Commanders.trained(c.skills, 1), Commanders.trained(c.skills, 2)
+    local choices: {Commanders.Promotion} = {}
+    for i: Commanders.Stat = 0, 5 do
+        local rank: C.Mastery = c.skills[i]
         if rank >= Commanders.maxRank then continue end
         local allowed = if rank == 0 then known < Commanders.limit()
             elseif rank < 4 then known > rank else rank == 4 and advanced >= 4
         if allowed then table.insert(choices, i) end
     end
-    local first, id = -1, 0
-    for a = 0, 4 do
-        for b = a + 1, 5 do
+    local first: Commanders.Promotion, id: Commanders.Talent = -1, 0
+    for a: Commanders.Stat = 0, 4 do
+        for b: Commanders.Stat = a + 1, 5 do
             if c.skills[a] >= 4 and c.skills[b] >= 4 and not Commanders.has(c.abilities, id) then
                 if first < 0 then first = 6 + id end
                 if #choices < 6 then table.insert(choices, 6 + id) end
@@ -63,7 +63,8 @@ local function lessons(c: Commander): ({number}, number)
     return choices, first
 end
 
-local function automatic(hero: W.Hero, choices: {number}, first: number): number
+local function automatic(hero: W.Hero, choices: {Commanders.Promotion},
+    first: Commanders.Promotion): Commanders.Promotion
     if first >= 0 then return first end
     local weight, total = weights[hero.profession + 1], 0
     for _, choice in ipairs(choices) do total += weight[choice + 1] end
@@ -76,7 +77,7 @@ local function automatic(hero: W.Hero, choices: {number}, first: number): number
     return -1
 end
 
-local function learn(c: Commander, lesson: number)
+local function learn(c: Commander, lesson: Commanders.Promotion)
     if lesson >= 6 then
         c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson - 6))
     elseif lesson >= 0 then
@@ -99,7 +100,7 @@ local function train(hero: W.Hero, c: Commander, asking: boolean)
     local many = false
     while due(c, 1) do
         local choices, first = lessons(c)
-        local pick = -1
+        local pick: Commanders.Promotion = -1
         if asking then
             many = many or due(c, 4)
             c.level += 1
@@ -180,15 +181,26 @@ local function gifts(_e: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-local function chooseClass(): number?
+-- The list of the classes for a new Commander. The last but one keeps the
+-- class that goes with the hero.
+export type ClassRow = number
+local classRow = table.freeze({
+    paladin = 1, hierophant = 2, guardian = 3, succubus = 4, soulEater = 5, brute = 6, ogre = 7, shaman = 8, spirit = 9,
+    automatic = 10, cancel = 11,
+})
+-- What comes of it, a class or this.
+export type ClassChoice = number
+local classChoice = table.freeze({automatic = 9})
+
+local function chooseClass(): ClassChoice?
     local text = T.commander_class
     local rows: {string} = {}
-    for faction = 0, 8 do
+    for faction: Commanders.Class = 0, 8 do
         table.insert(rows, assert(game:creature(C.creature.paladinA + faction)).name)
     end
     table.insert(rows, text.automatic())
     table.insert(rows, text.cancel())
-    local row = ui:radio(text.title(), rows, 1)
+    local row: ClassRow? = ui:radio(text.title(), rows, 1)
     return if row and row <= 10 then row - 1 else nil
 end
 
@@ -200,7 +212,7 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
     local text = T.commanders
     local hiring = c.status == "absent"
     if hiring then c = Commanders.none(hero.profession // 2) end
-    local portrait = {C.picture.creature, C.creature.paladinA + c.faction}
+    local portrait = {C.picture.monster, C.creature.paladinA + c.faction}
     if not hiring then
         local guild = math.min(c.level // 10, 3)
         local built = 0
@@ -211,7 +223,7 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
         end
     end
 
-    local cost = if hiring then 1000 else G.measure("cost", 0, {level = c.level + 1})
+    local cost: C.Amount = if hiring then 1000 else G.measure("cost", 0, {level = c.level + 1})
     if owner:resource(gold) < cost then
         if asking then
             ui:message(if hiring then text.needHireGold({gold = cost}) else text.needRevivalGold({gold = cost}),
@@ -232,7 +244,7 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
 
     if asking and not ui:ask(text.hire({gold = cost}), {gold, cost}) then return true end
     if asking and Commanders.chosen() then
-        local class = chooseClass()
+        local class: ClassChoice? = chooseClass()
         if not class then return true end
         if class < 9 then c.faction = class end
     elseif Commanders.enhanced() and not Commanders.chosen() then
@@ -269,7 +281,7 @@ local function dress(e: E.Visited, _: E.VisitedResult)
     if e.human or not hero.owner or #hero.pack == 0 then return end
     local c = Commanders.alive(hero)
     if not c then return end
-    local changed, place = false, 0
+    local changed, place: Commanders.Place = false, 0
     for _, piece in ipairs(hero.pack) do
         local item = piece.artifact
         if not Commanders.wearable(item) or Commanders.wearing(c, item) then continue end

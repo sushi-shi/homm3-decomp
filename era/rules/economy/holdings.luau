@@ -13,14 +13,14 @@ local function commonDivisor(a: number, b: number): number
 end
 
 -- Four in five wares are treasures and the rest minor artifacts.
-local function quality(): number
+local function quality(): C.Quality
     local minor = G.measure("chance", 0)
     local step = commonDivisor(minor, 10000)
     return if G.roll(1, 10000 // step) * step > 10000 - minor then 2 else 1
 end
 
 -- A slot stays empty when the map allows no artifact of the quality drawn.
-local function refill(ware: (number) -> number, stock: (number, number) -> boolean)
+local function refill(ware: (number) -> C.Item, stock: (number, C.Item) -> boolean)
     for slot = 0, 6 do
         if ware(slot) >= 0 then continue end
         local class = quality()
@@ -42,9 +42,11 @@ local function market(_: E.DayStarted, _: E.DayStartedResult)
     end
 end
 
--- Days of ore under each mine, -1 once it has run dry. A mine that appears
--- later has no entry and never runs out.
-local ore = State.object("finite_mines.days")
+-- How long a mine lasts: the days of ore under it, or one of these. A mine that
+-- appears later has no entry and never runs out.
+export type Seam = number
+local seam = table.freeze({dry = -1, endless = 0, lastDay = 1})
+local ore = State.object("finite_mines.days") :: State.Saved<W.Object, Seam>
 
 local function dig(_: E.DayStarted, _: E.DayStartedResult)
     local game = W.game
@@ -103,7 +105,7 @@ local function harvest(e: E.Visiting, r: E.VisitingResult)
     end
 end
 
-local weekly = {55, 109, 112, 142} -- Garden, wheel, mill and warehouse.
+local weekly: {C.Object} = {55, 109, 112, 142} -- Garden, wheel, mill and warehouse.
 local function sites(visit: (W.Object, W.Player) -> ())
     for _, kind in ipairs(weekly) do
         for _, site in ipairs(W.game:objects(kind)) do
@@ -135,6 +137,6 @@ local function delivery(_: E.WeekStarted, _: E.WeekStartedResult)
 end
 
 return table.freeze({
-    market = market, dig = dig, oreLeft = oreLeft,
+    seam = seam, market = market, dig = dig, oreLeft = oreLeft,
     harvest = harvest, delivery = delivery, watch = watch, release = release, commonDivisor = commonDivisor,
 })

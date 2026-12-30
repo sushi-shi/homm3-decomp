@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local C = require("../api/catalog")
 local G = require("../api/game")
 local W = require("../api/world")
 local State = require("../api/state")
@@ -49,7 +50,7 @@ end
 -- the morning, it tops up the first ally who needs help. It gives only what
 -- it can spare, so the next ally cannot send the same supplies back.
 local reserve = {20, 10, 20, 10, 10, 10, 5000, 10}
-local giver = State.game("team_funds.giver")
+local giver = State.game("team_funds.giver") :: State.Global<C.Saved> -- the color plus one
 local function finished(e: E.TurnEnded, _: E.TurnEndedResult)
     giver:set(if e.player then e.player.color + 1 else 0)
 end

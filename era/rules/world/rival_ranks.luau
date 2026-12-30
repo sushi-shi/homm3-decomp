@@ -13,32 +13,32 @@ local Ranks = {}
 -- What the specialty of a hero is worth, 100 for an ordinary one.
 function Ranks.specialty(hero: W.Hero): number
     local kind, subject = hero.specialty, hero.specialtySubject
-    if kind == kinds.skill then
+    if kind == kinds.secondarySkill then
         if subject == skill.navigation or subject == skill.mysticism or subject == skill.eagleEye
-            or subject == skill.estates or subject == skill.artillery or subject == skill.intelligence then
+            or subject == skill.estates or subject == skill.battlefieldBallistics or subject == skill.intelligence then
             return 30
-        elseif subject == skill.logistics or subject == skill.armorer or subject == skill.offence
-            or subject == skill.resistance or subject == skill.necromancy then
+        elseif subject == skill.logistics or subject == skill.defense or subject == skill.offense
+            or subject == skill.magicResistance or subject == skill.necromancy then
             return 120
         end
-    elseif kind == kinds.creature or kind == kinds.universal then
+    elseif kind == kinds.creature or kind == kinds.creatureUniversal then
         if subject == unit.ballista or subject == unit.troglodyte or subject == unit.imp
-            or subject == unit.gnoll or subject == unit.dwarf or subject == unit.walkingDead
+            or subject == unit.gnoll or subject == unit.dwarf or subject == unit.zombie
             or subject == unit.goblin then
             return if kind == kinds.creature then 35 else 65
-        elseif subject == unit.demon or subject == unit.skeleton then
+        elseif subject == unit.singleHornedDemon or subject == unit.skeleton then
             return if kind == kinds.creature then 120 else 150
         end
-        if kind == kinds.universal and G.enabled("specialization") then return 115 end
+        if kind == kinds.creatureUniversal and G.enabled("specialization") then return 115 end
     elseif kind == kinds.resource then
         return 25
     elseif kind == kinds.spell then
-        if not G.enabled("remagic") and (subject == spell.chainLightning or subject == spell.haste
-            or subject == spell.meteorShower or subject == spell.stoneSkin) then return 35 end
+        if not G.enabled("remagic") and (subject == spell.chainLightning or subject == spell.tailWind
+            or subject == spell.meteorShower or subject == spell.toughSkin) then return 35 end
         return 65
-    elseif kind == kinds.speed and subject == 2 then
+    elseif kind == kinds.speed and subject == 2 :: C.Amount then
         return 150
-    elseif kind == kinds.wog and subject == 1 then
+    elseif kind == kinds.woG and subject == 1 :: C.Subject then
         return 35
     end
     return 100
@@ -69,8 +69,8 @@ function Ranks.list(player: W.Player): {W.Hero}
     return heroes
 end
 
--- The hero's place in that list from 1, or 0.
-function Ranks.position(hero: W.Hero): number
+-- The hero's place in that list from 1, or none.
+function Ranks.position(hero: W.Hero): C.Row
     local owner = hero.owner
     if not owner then return 0 end
     for i, other in ipairs(Ranks.list(owner)) do

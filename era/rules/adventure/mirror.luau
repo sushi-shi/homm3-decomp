@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -40,7 +41,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("mirror", {{
-    subtype = Site.subtypes.mirror, name = words.name, hint = words.hint, visit = visit,
+    subtype = C.landmark.mirror, name = words.name, hint = words.hint, visit = visit,
     worth = function(hero: W.Hero, _: W.Object): number
         return if destination(hero) then 450 else 0
     end,

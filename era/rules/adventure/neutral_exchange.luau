@@ -13,8 +13,8 @@ local function rate(output: number, input: number): number
 end
 
 local unit = C.creature
-type Exchange = {read product: number, read prices: {[number]: number?}}
-local exchanges: {[number]: Exchange?} = {
+type Exchange = {read product: C.Creature, read prices: {[C.Creature]: number?}}
+local exchanges: {[C.Dwelling]: Exchange?} = {
     [73] = {product = unit.halfling, prices = {[unit.peasant] = rate(15, 25)}},
     [78] = {product = unit.rogue, prices = {[unit.peasant] = rate(5, 25), [unit.halfling] = rate(5, 15)}},
     [77] = {product = unit.nomad, prices = {[unit.rogue] = rate(4, 8), [unit.boar] = rate(6, 8)}},
@@ -27,7 +27,7 @@ local exchanges: {[number]: Exchange?} = {
     }},
 }
 
-local function troops(unit: number, count: number): string
+local function troops(unit: C.Creature, count: number): string
     return tostring(count) .. " " .. G.name(if count == 1 then "unit" else "units", unit)
 end
 
@@ -51,7 +51,7 @@ local function barter(e: E.Visiting, _: E.VisitingResult)
     if #given == 0 or count == 0 or count > 2147483647 then return end
     if e.human and not W.ui:ask(words.exchange({
         offered = table.concat(offered, "\n"), reward = troops(exchange.product, count),
-    }), {C.picture.creature, exchange.product}) then return end
+    }), {C.picture.monster, exchange.product}) then return end
     -- The recruits take the first place that was given up, even in a full army.
     hero.army:set(given[1].slot, exchange.product, count)
     for i = 2, #given do given[i].count = 0 end

@@ -11,8 +11,9 @@ local State = require("../api/state")
 local game, ui, words = W.game, W.ui, T.adventure_cave
 -- The hero who pays for an ambush plus one, the artifact that a thief took,
 -- and the square of a lost mine plus one. 0 for none.
-local buyer, stolen = State.hero("adventure_cave.buyer"), State.hero("adventure_cave.stolen")
-local robbed = State.player("adventure_cave.robbed")
+local buyer, stolen = State.hero("adventure_cave.buyer") :: State.Saved<W.Hero, C.Saved>,
+    State.hero("adventure_cave.stolen") :: State.Saved<W.Hero, C.Item>
+local robbed = State.player("adventure_cave.robbed") :: State.Saved<W.Player, C.Saved>
 
 local function ambush(hero: W.Hero)
     local payer = game:hero(buyer:get(hero) - 1)

@@ -11,6 +11,14 @@ local game, ui = W.game, W.ui
 local maxStock = 2147483647
 local spell, resource = C.spell, C.resource
 
+-- The rows of the list from which a person chooses the rank of the aid.
+type Offer = number
+local offer = table.freeze({none = 1, easy = 2, normal = 3, hard = 4, extreme = 5, insane = 6})
+
+-- What a person can mark in the window with the options.
+type Mark = number
+local mark = table.freeze({recovery = 1, lessons = 2, doors = 3, opening = 4})
+
 -- Starting troops and dwelling stock are separate from daily growth.
 local allowances = {
     {name = "None", gold = 0, supplies = 0, opening = 0, dwelling = {0, 0, 0}, attack = 0},
@@ -48,25 +56,25 @@ local function teach(hero: W.Hero, plan: Aid.Plan)
     local room = math.clamp(hero.maxMana - hero.mana, 0, 32767)
     hero.mana += G.measure("power", 0, {rank = plan.level, level = hero.level, high = room})
     if not plan.lessons then return end
-    if not hero.book then hero:equip(C.item.spellBook) end
-    for _, id in ipairs({spell.slow, spell.cure, spell.curse, spell.haste}) do
+    if not hero.book then hero:equip(C.item.spellbook) end
+    for _, id in ipairs({spell.muckAndMire, spell.cure, spell.curse, spell.tailWind}) do
         if Aid.allowed(id) then hero:teach(id) end
     end
 end
 
-local basic, upgraded = C.building.dwelling1, C.building.upgradedDwelling1
+local basic, upgraded = C.building.dwelling0, C.building.dwelling0Upg
 local function stock(town: W.Town, plan: Aid.Plan)
     for i, count in ipairs(allowances[plan.level + 1].dwelling) do
-        local slot = if town:has(upgraded + i - 1) then i + 6 elseif town:has(basic + i - 1) then i - 1 else -1
+        local slot: C.Id = if town:has(upgraded + i - 1) then i + 6 elseif town:has(basic + i - 1) then i - 1 else -1
         if slot >= 0 then town:setRecruits(slot, math.min(32767, town:recruits(slot) + count)) end
     end
 end
 
 -- Dimension Door gives way to Fly.
 local function ground(hero: W.Hero)
-    if hero:knows(spell.dimensionDoor) then
-        hero:forget(spell.dimensionDoor)
-        if Aid.allowed(spell.fly) then hero:teach(spell.fly) end
+    if hero:knows(spell.dimensionWalk) then
+        hero:forget(spell.dimensionWalk)
+        if Aid.allowed(spell.flight) then hero:teach(spell.flight) end
     end
 end
 
@@ -125,7 +133,7 @@ local function extraLevels(e: E.LevelGained, _: E.LevelGainedResult)
     local hero, rank = e.hero, Aid.paid()
     if e.setup or not hero.owner or hero.owner.human or not hero.owner.alive or rank == 0 then return end
     for _ = 1, rank // 2 + (if rank % 2 == 1 then G.roll(0, 1) else 0) do
-        local stats: {number} = {}
+        local stats: {C.Primary} = {}
         for i = 0, 3 do
             if hero:primaryRoom(i) > 0 then table.insert(stats, i) end
         end
@@ -136,7 +144,7 @@ end
 
 -- The Commanders of the computer, in a battle between two heroes.
 local function strengthen(stack: W.Stack, plan: Aid.Plan)
-    local rank, divisor = plan.level, if Aid.paid() > 0 then 1 else 2
+    local rank: Aid.Rank, divisor = plan.level, if Aid.paid() > 0 then 1 else 2
     local function increase(value: number, percent: number): number
         return math.min(maxStock, math.max(0, value) * (100 + percent // divisor) // 100)
     end
@@ -170,22 +178,22 @@ local function choose(before: Aid.Plan, opening: boolean): Aid.Plan?
     local text = T.rival_difficulty
     local names: {string} = {}
     for i, row in ipairs(allowances) do names[i] = row.name end
-    local row = ui:radio(text.chooseLevel(), names, before.level + 1)
+    local row: Offer? = ui:radio(text.chooseLevel(), names, before.level + 1)
     if not row then return nil end
     if row == 1 then return Aid.none() end
     local rows = {text.recovery(), text.lessons(), text.doors()}
     if opening then table.insert(rows, text.opening()) end
-    local marked: {number} = {}
+    local marked: {Mark} = {}
     for i, on in ipairs({before.recovery, before.lessons, before.doors, before.opening and opening}) do
         if on then table.insert(marked, i) end
     end
     local options = ui:check(text.options(), rows, marked) or {}
-    local function on(i: number): boolean return table.find(options, i) ~= nil end
+    local function on(i: Mark): boolean return table.find(options, i) ~= nil end
     local plan: Aid.Plan = {
         level = row - 1, first = 0, rise = 0,
         recovery = on(1), lessons = on(2), doors = on(3), opening = on(4),
     }
-    local rise = if not opening and before.rise <= game.day then 0 else before.rise
+    local rise: Aid.Day = if not opening and before.rise <= game.day then 0 else before.rise
     local days = ui:numbers(text.days(), text.columns(), {before.first, rise}, 999)
     if days then plan.first, plan.rise = days[1], days[2] end
     if plan.first < 1 or plan.rise > 0 and (plan.rise < plan.first or not opening and plan.rise <= game.day) then
@@ -206,7 +214,7 @@ end
 
 local function start(_: E.SetupReady, _r: E.SetupReadyResult)
     local plan: Aid.Plan = {
-        level = 1 + math.clamp(game.difficulty, 0, 4), first = 1, rise = 0,
+        level = 1 + math.clamp(game.difficulty, 0 :: C.Difficulty, 4 :: C.Difficulty), first = 1, rise = 0,
         recovery = true, opening = true, lessons = true, doors = false,
     }
     plan = choose(plan, true) or plan

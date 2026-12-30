@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 local State = require("../api/state")
 
@@ -20,14 +21,16 @@ local choices: {[Name]: Choice} = {
     artifactParts = {file = "ArtifactParts", bit = 7, usual = true},
     mapLabels = {file = "MapLabels", bit = 8, usual = true},
 }
--- Research was settled when the guilds of this map were filled: 1 off, 2 on.
-local settled = State.game("gem_settings.research")
+-- Research was settled when the guilds of this map were filled.
+export type Research = number
+local research = table.freeze({none = 0, off = 1, on = 2})
+local settled = State.game("gem_settings.research") :: State.Global<Research>
 
 local function chosen(name: Name): boolean
     local choice = choices[name]
     local menu = G.setting("gem_settings")
     if menu < 0 then return choice.usual end
-    local launcher = if bit32.btest(menu, bit32.lshift(1, choice.bit)) then 1 else 0
+    local launcher: C.Flag = if bit32.btest(menu, bit32.lshift(1, choice.bit)) then 1 else 0
     return State.profile(choice.file, launcher):get() ~= 0
 end
 
@@ -44,4 +47,4 @@ local function settle()
     settled:set(if chosen("research") then 2 else 1)
 end
 
-return table.freeze({on = on, chosen = chosen, choose = choose, settle = settle})
+return table.freeze({research = research, on = on, chosen = chosen, choose = choose, settle = settle})

@@ -21,7 +21,12 @@
 namespace Era::Rules {
 using Text = std::string;
 using Names = std::vector<Text>;
-using Catalog = std::map<Text, Names>;
+// The names of numbers, `C.spell.decay`. The first of a number is the usual one.
+// The ends are the first, the last and the count of a list.
+struct NamedNumbers {
+    std::vector<std::pair<Text, int>> names, ends;
+};
+using Catalog = std::map<Text, NamedNumbers>;
 
 [[noreturn]] inline void fail(const Text& message) { throw std::runtime_error(message); }
 inline void require(bool test, const Text& message) { if (!test) fail(message); }
@@ -100,6 +105,8 @@ struct Session {
 
     explicit Session(std::vector<File> files);
     int id(const Text& kind, const Text& name) const;
+    // The usual names of a kind, by number from 0.
+    Names words(const Text& kind) const;
     Api api();
     std::optional<Term> evaluate(const Binding& binding, const TermView& view) const;
 };

@@ -19,7 +19,7 @@ local function atHome(hero: W.Hero, owner: W.Player): boolean
     return false
 end
 
-type Group = {read creature: number, read count: number, read pay: number}
+type Group = {read creature: C.Creature, read count: number, read pay: number}
 
 -- All troops of a kind retire together. Those with a banner cannot, and
 -- somebody has to stay.
@@ -27,7 +27,7 @@ local function groups(hero: W.Hero, owner: W.Player): {Group}
     local found: {Group} = {}
     if atHome(hero, owner) then return found end
     local army, now = hero.army, wages:get(owner)
-    local troops, kinds: {number} = army.troops, {}
+    local troops, kinds: {C.Creature} = army.troops, {}
     for _, troop in ipairs(troops) do
         if not table.find(kinds, troop.creature) then table.insert(kinds, troop.creature) end
     end

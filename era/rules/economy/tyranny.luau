@@ -8,10 +8,10 @@ local State = require("../api/state")
 local R, O = C.resource, C.object
 
 -- The color of the Tyrant plus one, zero without one.
-local seat = State.game("tyrant.color")
+local seat = State.game("tyrant.color") :: State.Global<C.Saved>
 
 -- Other rules leave the Tyrant alone. It neither trades nor retrains.
-local function leads(color: number): boolean
+local function leads(color: C.Color): boolean
     return color >= 0 and seat:get() == color + 1
 end
 

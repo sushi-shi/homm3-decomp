@@ -6,10 +6,11 @@ local State = require("../api/state")
 local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
+local Roster = require("./companion_roster")
 local Veterans = require("./commander_veterans")
 
--- What became of the Commander in the last battle: 1 stood, 2 had fallen.
-local fate = State.hero("commander.fate")
+-- What became of the Commander in the last battle.
+local fate = State.hero("commander.fate") :: State.Saved<W.Hero, Roster.Outcome>
 
 -- The training of a Commander outside of the levels: the class and the
 -- credits. A revived Commander keeps them.
@@ -34,7 +35,7 @@ local function settle(hero: W.Hero)
     if not c then return end
     c.spoils = last == 1
     if last == 1 then
-        for i = 0, 5 do
+        for i: Commanders.Place = 0, 5 do
             if c.equipment[i] >= 0 and c.battles[i] < 10000 then c.battles[i] += 1 end
         end
     elseif not Commanders.wearing(c, C.item.helmOfImmortality) then
