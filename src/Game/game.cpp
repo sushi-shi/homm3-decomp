@@ -3132,8 +3132,13 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     try {
         TGzFile outfile(cBuf.c_str(), compression);
         // Retail bug: An open failure is reported, but a failed write
-        // returned by Save still counts as a successful save.
-        Save(&outfile);
+        // returned by Save still counts as a successful save. HD+ tells the
+        // player and goes on the same way.
+        if (Save(&outfile) == -1 && gHDOptions.hdPlus)
+            NormalDialog(
+                format_string("Save file %s was written with errors",
+                              cBuf.c_str()).c_str(),
+                NORMAL_DIALOG_DEFAULT);
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
             format_string(
@@ -3252,7 +3257,11 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad,
         m_monsterLinks.clear();
 
         // Retail bug: A failed Load still reports success if the file opened.
-        Load(&infile);
+        // HD+ tells the player.
+        if (Load(&infile) == -1 && gHDOptions.hdPlus)
+            NormalDialog(
+                format_string("Save file %s was read with errors", cBuf).c_str(),
+                NORMAL_DIALOG_DEFAULT);
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
