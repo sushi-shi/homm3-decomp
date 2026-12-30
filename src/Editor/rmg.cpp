@@ -3721,6 +3721,7 @@ type_random_map_generator::type_random_map_generator(
       m_mapName(request.m_mapName),
       m_teamsByColour(request.m_teamsByColour),
       m_hdPlusRules(request.m_hdPlusRules),
+      m_leftOutObjects(request.m_leftOutObjects),
       m_hiddenSeed(0)
 {
     memcpy(m_teamOfColour, request.m_teamOfColour, sizeof(m_teamOfColour));
@@ -4035,7 +4036,9 @@ void type_random_map_generator::loadTemplates()
 // Pandora's boxes, the keymaster's tents of every colour, the creature
 // dwellings, prisons, random artifacts and resources, the seer huts of every
 // seer prototype, shrines, scrolls and the witch hut. RoE maps get only the
-// RoE creatures and dwellings.
+// RoE creatures and dwellings. HD+'s requests leave some objects out
+// (m_leftOutObjects); none of them comes onto the map in another way, but
+// for the tents of the template's border guards.
 void type_random_map_generator::initializeObjectGenerators()
 {
     m_objectGenerators.push_back(new type_treasure_def(ALTAR_OF_SACRIFICE, 0, 100, 20));
@@ -4082,6 +4085,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_disabledKeyTents.resize(i);
     while (i--) {
         m_disabledKeyTents[i] = false;
+        if (m_leftOutObjects & RMG_LEAVE_OUT_TREASURE_TENTS)
+            continue;
         m_objectGenerators.push_back(new type_key_tent_def(i, 5000));
         m_objectGenerators.push_back(new type_key_tent_def(i, 7500));
         m_objectGenerators.push_back(new type_key_tent_def(i, 10000));
@@ -4092,9 +4097,11 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(BLACK_MARKET, 0, 8000, 20));
     m_objectGenerators.push_back(new type_treasure_def(BUOY, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(CAMPFIRE, 0, 2000, 500));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_WATER, 5000, 20));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_LAND, 10000, 20));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_UNDERGROUND, 7500, 20));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_CARTOGRAPHERS)) {
+        m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_WATER, 5000, 20));
+        m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_LAND, 10000, 20));
+        m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_UNDERGROUND, 7500, 20));
+    }
     m_objectGenerators.push_back(new type_treasure_def(CLOVER_FIELD, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_cyclops_bank, 3000, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_dwarf_bank, 2000, 100));
@@ -4119,7 +4126,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(FOUNTAIN_OF_FORTUNE, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(FOUNTAIN_OF_YOUTH, 0, 100, 50));
     m_objectGenerators.push_back(new type_treasure_def(GARDEN_OF_REVELATION, 0, 1500, 100));
-    m_objectGenerators.push_back(new type_treasure_def(HILL_FORT, 0, 7000, 20));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_HILL_FORTS))
+        m_objectGenerators.push_back(new type_treasure_def(HILL_FORT, 0, 7000, 20));
     m_objectGenerators.push_back(new type_treasure_def(IDOL_OF_FORTUNE, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(LEAN_TO, 0, 500, 100));
     m_objectGenerators.push_back(new type_treasure_def(LIBRARY, 0, 12000, 20));
@@ -4130,7 +4138,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(MERMAID, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(MYSTICAL_GARDEN, 0, 500, 50));
     m_objectGenerators.push_back(new type_treasure_def(OASIS, 0, 100, 50));
-    m_objectGenerators.push_back(new type_treasure_def(OBELISK, 0, 3500, 200));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_OBELISKS))
+        m_objectGenerators.push_back(new type_treasure_def(OBELISK, 0, 3500, 200));
     m_objectGenerators.push_back(new type_treasure_def(OBSERVATORY, 0, 750, 100));
     m_objectGenerators.push_back(new type_treasure_def(PILLAR_OF_FIRE, 0, 750, 100));
     m_objectGenerators.push_back(new type_treasure_def(POWER_SCHOOL, 0, 1500, 100));
@@ -4204,7 +4213,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(TAVERN, 0, 100, 20));
     m_objectGenerators.push_back(new type_treasure_def(TEMPLE, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(THIEVES_DEN, 0, 100, 100));
-    m_objectGenerators.push_back(new type_treasure_def(TRADING_POST, 0, 100, 100));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_TRADING_POSTS))
+        m_objectGenerators.push_back(new type_treasure_def(TRADING_POST, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(TRAINING_GROUNDS, 0, 1500, 200));
     m_objectGenerators.push_back(new type_treasure_def(TREASURE_CHEST, 0, 1500, 1000));
     m_objectGenerators.push_back(new type_treasure_def(TREE_OF_KNOWLEDGE, 0, 2500, 50));
@@ -10635,6 +10645,7 @@ type_map_generator::type_map_generator(i32 width, i32 height, i32 levels)
     m_teamsByColour = false;
     memset(m_teamOfColour, 0, sizeof(m_teamOfColour));
     m_hdPlusRules = false;
+    m_leftOutObjects = 0;
     for (i32 player = 0; player < kNumPlayers; ++player) {
         m_townChoices[player] = eTownNeutral;
         m_heroChoices[player] = eHeroNone;

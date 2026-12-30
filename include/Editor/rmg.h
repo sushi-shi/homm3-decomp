@@ -1616,6 +1616,8 @@ public:
     bool m_teamsByColour;
     u8 m_teamOfColour[kNumPlayers];
     bool m_hdPlusRules;
+    // The objects kept off the map (ERmgLeftOutObjects).
+    u32 m_leftOutObjects;
     // With HD+'s rules, the seed the description hides.
     i32 m_hiddenSeed;
     std::vector<type_map_def*> m_templates;

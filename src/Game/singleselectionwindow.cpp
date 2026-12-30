@@ -5222,6 +5222,18 @@ static bool MakeMapGuarded(type_map_generator& request, const char* path,
     return true;
 }
 
+// What HD+ keeps off a random map of a size. Keymaster's tents given as
+// treasures never come. Small and medium maps, with an underground or not,
+// have no obelisks, cartographers, hill forts and trading posts either.
+static u32 HDPlusLeftOutObjects(i32 mapSize)
+{
+    if (mapSize > MAP_DIMENSION_MEDIUM)
+        return RMG_LEAVE_OUT_TREASURE_TENTS;
+    return RMG_LEAVE_OUT_OBELISKS | RMG_LEAVE_OUT_CARTOGRAPHERS
+        | RMG_LEAVE_OUT_HILL_FORTS | RMG_LEAVE_OUT_TREASURE_TENTS
+        | RMG_LEAVE_OUT_TRADING_POSTS;
+}
+
 bool TSingleSelectionWindow::make_random_map(const char* name,
                                              const std::string& mapName)
 {
@@ -5311,6 +5323,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             memcpy(request.m_teamOfColour, m_teamOfColour, sizeof(m_teamOfColour));
             request.m_mapName = mapName;
             request.m_hdPlusRules = gHDOptions.hdPlus;
+            if (gHDOptions.hdPlus)
+                request.m_leftOutObjects = HDPlusLeftOutObjects(m_mapSize);
         }
 
         for (i32 i = 0; i < kNumPlayers; ++i) {
