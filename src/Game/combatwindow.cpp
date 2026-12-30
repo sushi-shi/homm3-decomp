@@ -729,25 +729,21 @@ bool TCombatWindow::WheelScrollsMessages() const
 }
 
 namespace {
-// The log window's scroller, while it is open, until it has been moved
-// to the newest line.
+enum { COMBAT_LOG_FRAME_ID = 200 };
+
+// The log window's scroller, from the window's opening to its first
+// message.
 type_text_scroller* g_combatLogScroller = NULL;
 
 i32 CombatLogHandler(message& msg)
 {
     if (g_combatLogScroller) {
-        type_text_scroller* scroller = g_combatLogScroller;
+        // The lines follow the bar to the end. A text that fits has hidden
+        // its bar; here the bar stays in sight, dimmed.
+        slider* bar = g_combatLogScroller->m_textSlider;
         g_combatLogScroller = NULL;
-        const i32 last = static_cast<i32>(scroller->m_textLines.size())
-            - static_cast<i32>(scroller->m_lineWidgets.size());
-        if (last > 0) {
-            scroller->m_textSlider->SetState(last);
-            scroller->scroll_to(last);
-            scroller->m_textSlider->Draw();
-            gpWindowManager->UpdateScreen(
-                scroller->parentWindow->x + scroller->x, scroller->parentWindow->y + scroller->y,
-                scroller->width, scroller->height);
-        }
+        bar->show();
+        bar->on_state_change();
     }
     if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_DESELECT
         && msg.codeY == DIALOG_RETURN_CANCEL) {
@@ -764,10 +760,11 @@ i32 CombatLogHandler(message& msg)
 // player's colours. The 44-pixel panels show the lines the panel itself
 // has shown.
 //
-//    32,32 +---------------------------------+ CombaLog.pcx 576 x 355
-//          | the messages, scrolled to the   |
-//          | end                             |
-//          +---------------------------------+
+//    32,32 +-----------------------------+---+ CombaLog.pcx 576 x 355
+//          | the messages, scrolled to   | ^ |
+//          | the end                     | # | the bar, dimmed when all
+//          |                             | v | the messages fit
+//          +-----------------------------+---+
 //                    [ cancel ]  287,402
 void TCombatWindow::ShowCombatLog()
 {
@@ -791,11 +788,13 @@ void TCombatWindow::ShowCombatLog()
 
     const i32 width = 640;
     const i32 height = 464;
-    TDialogBox log((gScreen.width - width) / 2, (gScreen.height - height) / 2,
-                   width, height, heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
-    const i32 player = gpGame->GetLocalPlayerGamePos();
-    for (i32 frame = log.beginID; frame <= log.endID; frame++)
-        static_cast<iconWidget*>(log.GetWidget(frame))->SetPlayerPaletteColors(player);
+    // The game's dialog box would round the height up to 512.
+    TDialogBox log(heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
+    log.x = CenteredPopupX(width);
+    log.y = CenteredPopupY(height);
+    log.width = width;
+    log.height = height;
+    AddDialogBoxFrame(log, COMBAT_LOG_FRAME_ID, gpGame->GetLocalPlayerGamePos());
 
     std::vector<widget*> widgets;
     widgets.push_back(new bitmapBorder(32, 32, 576, 355, NO_WIDGET_ID, "CombaLog.pcx",
@@ -811,6 +810,9 @@ void TCombatWindow::ShowCombatLog()
     widgets.push_back(close);
     for (u32 added = 0; added < widgets.size(); added++)
         log.AddWidget(widgets[added], APPEND_PRIORITY);
+    slider* bar = scroller->m_textSlider;
+    bar->SetState(bar->get_maximum());
+    bar->enable(bar->get_maximum() > 0);
 
     g_combatLogScroller = scroller;
     gpWindowManager->DoDialog(&log, CombatLogHandler);

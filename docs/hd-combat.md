@@ -60,7 +60,8 @@ shows each new log message, on one line; without it, the panel keeps the
 original two-line log with its scroll arrows.
 
 The combat log window lists every message of the battle, newest at the
-bottom. It opens with **H**, with the log button at the right of the
+bottom; its scroll bar is dimmed while they all fit. It opens with **H**,
+with the log button at the right of the
 queue panel, or by clicking the message area (the status line with the
 queue shown). It is there on every screen size, not in the tactics phase
 by a click.
