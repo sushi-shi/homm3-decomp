@@ -55,9 +55,14 @@ i32 DisplayRandom(i32 min, i32 max)
         return max;
     if (max < min)
         return min;
+    // The C library's rand multiplies its state, adds to it and answers
+    // the bits from the 16th up.
+    const u32 multiplier = 214013U;
+    const u32 increment = 2531011U;
+    const i32 answerShift = 16;
     static u32 state = GameTime::Get();
-    state = state * 214013U + 2531011U;
-    const i32 value = static_cast<i32>((state >> 16) & RAND_MAX);
+    state = state * multiplier + increment;
+    const i32 value = static_cast<i32>((state >> answerShift) & RAND_MAX);
     return value % (max - min + 1) + min;
 }
 
