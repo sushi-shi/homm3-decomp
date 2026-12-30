@@ -1,0 +1,2 @@
+# The game's settings files have Windows line ends.
+tests/sod.ini -text
