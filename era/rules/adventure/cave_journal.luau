@@ -18,6 +18,12 @@ end
 -- the trade goods in the hero's bags.
 local studied = fields("adventure_cave.studied", 4)
 local cargo = fields("adventure_cave.cargo", 8)
+-- What a hero can carry for a buyer.
+export type Ware = number
+local ware = table.freeze({
+    rareBooks = 1, mandrakeRoots = 2, tulipBulbs = 3, toys = 4, wine = 5, dogArmor = 6, threeHandedSwords = 7,
+    spentWands = 8,
+})
 local goods = table.freeze({
     "rare books", "mandrake roots", "tulip bulbs", "toys", "wine", "dog armor", "three-handed swords", "spent wands",
 })
@@ -26,9 +32,11 @@ local mastery = table.freeze({
     "Double gold from treasure chests.", "Your troops can retaliate repeatedly.",
     "Cast twice in the first round.", "Melee attacks strip flight and shooting.",
 })
-local wealth, combat, magic, voodoo = 1, 2, 3, 4
+-- What the hermits teach.
+export type Discipline = number
+local discipline = table.freeze({wealth = 1, combat = 2, magic = 3, voodoo = 4})
 
-local function mastered(hero: W.Hero?, lesson: number): boolean
+local function mastered(hero: W.Hero?, lesson: Discipline): boolean
     return hero ~= nil and studied[lesson]:get(hero) >= 3
 end
 
@@ -56,30 +64,30 @@ local function receive(hero: W.Hero, gifts: State.Saved<W.Hero>, gift: number)
     gifts:set(hero, bit32.bor(gifts:get(hero), bit32.lshift(1, gift)))
 end
 
-local function load(hero: W.Hero, item: number)
+local function load(hero: W.Hero, item: Ware)
     cargo[item]:set(hero, math.min(largest - 1, cargo[item]:get(hero)) + 1)
 end
 
 -- Pay as much as the treasury has room for. How much that was.
-local function pay(owner: W.Player, resource: number, amount: number): number
+local function pay(owner: W.Player, resource: C.Resource, amount: number): number
     local gain = math.min(amount, largest - math.max(0, owner:resource(resource)))
     owner:give(resource, gain)
     return gain
 end
 
 -- An artifact that rogues trade in.
-local function tradable(id: number): boolean
+local function tradable(id: C.Item): boolean
     return id >= C.item.centaursAxe and id ~= C.item.artifactLock and id ~= C.item.highlightedSlot
 end
 
-local function permitted(id: number): boolean
+local function permitted(id: C.Item): boolean
     local artifact = W.game:artifact(id)
     return tradable(id) and artifact ~= nil and not artifact.banned and not artifact.disabled
 end
 
 -- Each buyer takes all lots of one kind at once. A town only buys toys if it
 -- has a marketplace.
-local buyers: {[number]: {item: number, price: number}} = {
+local buyers: {[C.Object]: {item: Ware, price: number}} = {
     [C.object.shrine1] = {item = 1, price = 1000}, [C.object.shrine2] = {item = 1, price = 2000},
     [C.object.shrine3] = {item = 1, price = 3000}, [C.object.windmill] = {item = 3, price = 2000},
     [C.object.witchHut] = {item = 2, price = 5000}, [C.object.town] = {item = 4, price = 1000},
@@ -116,14 +124,15 @@ end
 local function take(e: E.Taking, _: E.TakingResult)
     local place = e.object
     if place and place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0
-        and mastered(e.hero, wealth) then
+        and mastered(e.hero, discipline.wealth) then
         place.amount = math.min(7500, 2 * place.amount)
     end
 end
 
 return table.freeze({
     studied = studied, lessons = lessons, mastery = mastery, mastered = mastered,
-    wealth = wealth, combat = combat, magic = magic, voodoo = voodoo,
+    discipline = discipline, wealth = discipline.wealth, combat = discipline.combat, magic = discipline.magic,
+    voodoo = discipline.voodoo, ware = ware,
     pools = pools, altars = altars, spells = spells, active = active, receive = receive,
     goods = goods, load = load, pay = pay, permitted = permitted,
     sell = sell, take = take,

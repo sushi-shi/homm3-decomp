@@ -8,7 +8,9 @@ local journal = require("./cave_journal")
 local words = require("../api/text").adventure_cave
 
 local spell, trait = C.spell, C.trait
-local venom, fork, vitality, growth = 1, 2, 4, 8
+-- What the altars give, a bit for each.
+export type Favor = number
+local favor = table.freeze({venom = 1, fork = 2, vitality = 4, growth = 8})
 
 -- The second spell of the first round has been given away.
 local recast = State.side("adventure_cave.recast")
@@ -25,8 +27,8 @@ local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
         if not hero then continue end
         local altars = journal.active(hero, journal.altars)
         local pools = if round == 1 then journal.active(hero, journal.pools) else 0
-        local grown = round > 1 and bit32.btest(altars, growth)
-        local vital = round == 1 and bit32.btest(altars, vitality)
+        local grown = round > 1 and bit32.btest(altars, favor.growth)
+        local vital = round == 1 and bit32.btest(altars, favor.vitality)
         if pools == 0 and not grown and not vital then continue end
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or stack:is(trait.catapult) then continue end
@@ -61,14 +63,14 @@ local function aiming(e: E.Aiming, _: E.AimingResult)
     local hero = battle:hero(side)
     if not hero then return end
     local altars = journal.active(hero, journal.altars)
-    if e.order == "spell" and e.spell == spell.magicBolt and bit32.btest(altars, fork) then
+    if e.order == "spell" and e.spell == spell.magicBolt and bit32.btest(altars, favor.fork) then
         for _, other in ipairs(battle:stacks(1 - side)) do
             if other.alive and not (target and target.id == other.id) then
                 battle:castAsHero(side, spell.magicBolt, other.hex)
             end
         end
     elseif (e.order == "melee" or e.order == "shoot") and target and target:is(trait.alive)
-        and bit32.btest(altars, venom) then
+        and bit32.btest(altars, favor.venom) then
         target:affect(spell.poison, 3, 1)
     end
 end

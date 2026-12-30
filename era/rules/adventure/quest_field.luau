@@ -6,11 +6,13 @@ local Hex = require("../api/hex")
 local W = require("../api/world")
 
 -- Where a side has its back: the middle row, one hex from the edge.
-local homes = table.freeze({[0] = 87, [1] = 99})
+local homes: {read [C.Side]: C.Hex} = table.freeze({[0] = 87, [1] = 99})
 
 -- A new stack takes the nearest open hex if somebody stands on its own. The
 -- one it gets among hexes of the same distance is drawn.
-local function post(battle: W.Battle, side: number, unit: number, count: number, hex: number, radius: number): boolean
+local function post(
+    battle: W.Battle, side: C.Side, unit: C.Creature, count: number, hex: number, radius: number
+): boolean
     if battle:summon(side, unit, count, hex) then return true end
     for ring = 1, radius do
         local open: {number} = {}
@@ -27,7 +29,7 @@ end
 -- Reinforcements appear as near to the home of their side as they can, at
 -- the side's own edge first. They leave after the battle and do not count
 -- among the fallen.
-local function join(battle: W.Battle, side: number, unit: number, count: number): boolean
+local function join(battle: W.Battle, side: C.Side, unit: C.Creature, count: number): boolean
     local home = homes[side]
     for ring = 0, Hex.columns + Hex.rows do
         for i = 0, Hex.cells - 1 do
