@@ -1007,6 +1007,20 @@ static int spellNumber(SpellNumberNames what, const hero& who, int spell, int va
 
 int spellCost(const hero& who, int spell, int points) { return max(0, spellNumber(SpellNumberCost, who, spell, points)); }
 
+// The book of this hero is open.
+static const hero* s_reader;
+void readBook(const hero* who) { s_reader = who; }
+
+bool pricesListed(const hero& who)
+{
+    if (&who == s_reader)
+        return true;
+    const combatManager* battle = battleOpen() ? gpCombatManager : NULL;
+    return battle && !battle->InPlacementPhase && (battle->Heroes[0] == &who || battle->Heroes[1] == &who);
+}
+
+int spellPrice(const hero& who, int spell, int points) { return max(0, spellNumber(SpellNumberPrice, who, spell, points)); }
+
 int spellMovement(const hero& who, int spell, int points)
 {
     return max(0, spellNumber(SpellNumberMovement, who, spell, points));

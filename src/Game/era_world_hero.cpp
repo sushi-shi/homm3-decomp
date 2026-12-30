@@ -16,7 +16,6 @@
 #include "spells.h"
 #include "artifact.h"
 #include "secondaryskill.h"
-#include "era_arcana.h"
 #include "era_career.h"
 #include "era_classes.h"
 #include "adventureobjecttype.h"
@@ -232,7 +231,9 @@ int heroSpellCost(hero& self, Call& c)
 {
     if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
-    const int points = summonPrice(self, c.args[0], self.get_location_special_terrain());
+    int points = self.GetManaCost(SpellID(c.args[0]), NULL, self.get_location_special_terrain());
+    if (points && !pricesListed(self))
+        points = spellPrice(self, c.args[0], points);
     return number(c, spellCost(self, c.args[0], points));
 }
 

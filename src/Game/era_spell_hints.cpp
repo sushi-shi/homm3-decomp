@@ -19,6 +19,7 @@
 #include "bridge.h"
 #include "era_wog_text.h"
 #include "era_magic.h"
+#include "era_arcana.h"
 #include "era_battle_hooks.h"
 #include "era_talents.h"
 #include "era_spell_hints.h"
@@ -167,7 +168,7 @@ static int previewAmount(const combatManager& battle, int spell, const army* tar
 {
     const hero* caster = battle.Heroes[battle.currControl];
     const TSpellTraits& traits = akSpellTraits[spell];
-    int amount = traits.m_power_factor*strength + traits.m_mastery_bonus[mastery];
+    int amount = traits.m_power_factor*strength + spellEffect(spell, mastery);
     if (caster) {
         if (traits.m_flags & SPELL_FLAG_DAMAGE)
             amount = caster->modify_spell_damage(SpellID(spell),amount,target);

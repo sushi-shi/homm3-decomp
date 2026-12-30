@@ -18,7 +18,6 @@
 #include "era_random.h"
 #include <objbase.h>
 #include "armygrp.h"
-#include "era_arcana.h"
 #include "era_repairs.h"
 #include "era_window.h"
 #include "era_career.h"
@@ -733,7 +732,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     if (!loading)
         Rules::loadRosterValues();
     sitePictures();
-    keepSpells();
     Troops::newOccupants();
     return true;
 }

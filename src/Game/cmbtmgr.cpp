@@ -8,7 +8,6 @@
 #include "era_repairs.h"
 #include "era_enhancement.h"
 #include "era_relics.h"
-#include "era_arcana.h"
 #include "era_career.h"
 #include "era_modes.h"
 #include "era_training.h"
@@ -1817,7 +1816,6 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
         Era::stackTurn(*this, *stack, in_second_phase || stack->Is(creatureMorale));
         if (stack->armyType != before)
             currControl = stack->get_controlling_side();
-        Era::castTurn(*this);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {

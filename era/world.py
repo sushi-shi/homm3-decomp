@@ -1176,6 +1176,8 @@ query("Stack", "effect", [("spell", INT)], INT, "Rounds left of a spell on it, 0
 query("Stack", "effectRank", [("spell", INT)], INT, "The rank of a spell on it, 0 to 3.")
 query("Stack", "accepts", [("spell", INT), ("side", INT)], BOOL,
       "Whether a side may aim a spell at it: right kind of target and not immune.")
+query("Stack", "resistance", [("spell", INT), ("side", INT)], INT,
+      "The chance in percent that a spell of the hero of a side fails on it.")
 command("Stack", "resist", [("spell", INT), ("side", INT)],
         "Try its immunities and magic resistance against a spell of a side. True if it resists.")
 command("Stack", "damage", [("amount", INT), ("source", TEXT)],

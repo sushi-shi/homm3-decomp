@@ -709,7 +709,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                         || msg.codeY == TCombatWindow::COMBAT_CHAT_TEXT_ID) {
                     RightClick(lastCellIndex);
                 }
-                else if (msg.codeY != TCombatWindow::COMBAT_CAST_SPELL_ID || !Era::castSummary(*this))
+                else
                     mainWindow->ProcessRightSelect(msg);
             }
             break;

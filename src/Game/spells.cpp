@@ -3910,7 +3910,7 @@ i32 combatManager::ComputeSpellDamage(SpellID id, i32 power, i32 spell_level,
                                       DamagePurpose purpose) const
 {
     i32 damage = akSpellTraits[id].m_power_factor * power
-        + akSpellTraits[id].m_mastery_bonus[spell_level];
+        + Era::spellEffect(id, spell_level);
     damage = Era::World::blastDamage(id, damage);
     damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
                                target_army, purpose);
@@ -4347,7 +4347,6 @@ bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
         return reached > 0;
     const i32 success = i32(SpellCastWorkChance(
         spellId, casting_side, target_army, redirected, true, creature_spell) * 100.0f);
-    Era::noteSpellChance(*this, casting_side, target_army, spellId, success);
     return SRandom(1, 100) <= success;
 }
 
@@ -4412,7 +4411,6 @@ void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
                 target->GetName());
     else
         sprintf(gText, (*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT], akSpellTraits[spellId].m_name);
-    Era::castHint(*this, spellId, target, first_target, gText);
     Era::Rules::forecastSpell(*this, spellId, target, gText, sizeof(gText));
     mainWindow->combat_message(gText, false, false);
 }

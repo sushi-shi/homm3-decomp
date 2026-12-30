@@ -1,7 +1,6 @@
 #include "era_hooks.h"
 #include "era_emissary.h"
 #include "era_dwellings.h"
-#include "era_arcana.h"
 #include "era.h"
 #include "era_actor.h"
 #include "era_town_menu.h"
@@ -2997,7 +2996,6 @@ void townManager::create_popup_bank(heroWindow* parent)
 // for the hero who refuses magic, as in hero::CheckLevel.
 void townManager::handle_mage_guild_click()
 {
-    Era::plainSpells(true);
     hero* currentHero = NULL;
     if (currTown->occupyingHero != eHeroNone)
         currentHero = gpGame->GetHero(currTown->occupyingHero);

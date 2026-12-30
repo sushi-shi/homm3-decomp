@@ -281,10 +281,14 @@ event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=b
 # the creature. "power" and "rank" are those of the caster. "ordered" tells a
 # spell that a hero casts from one of an artifact or a creature. "effect" and
 # "force" are the numbers of the spell table for the time that a hero casts the
-# spell in a battle, see `spell:effect` and `spell.force`. "mass" is 1 if an
-# expert's spell reaches the whole army, "radius" how far a Berserk does, and
-# "open" 0 for a spell that a hero cannot cast in this battle now.
-spellNumber = Choice("cost movement damage strength specialty payment quantity creature effect force mass radius open")
+# spell in a battle, see `spell:effect` and `spell.force`. The computer and the
+# lines of help ask for the "effect" as well, without "ordered", of the hero
+# whose troops act. "mass" is 1 if an expert's spell reaches the whole army,
+# "radius" how far a Berserk does, and "open" 0 for a spell that a hero cannot
+# cast in this battle now. "price" is what the spell book asks for a spell,
+# before troops and the multiplier of the map change it. It is what a battle
+# takes, while the map takes the game's own.
+spellNumber = Choice("cost movement damage strength specialty payment quantity creature effect force mass radius open price")
 event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer,
                           power=integer, rank=mastery, ordered=bool),
       dict(value=integer), preview=True)
@@ -559,7 +563,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty specialtyLabel "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest field "
-                    "skill skillLabel background")
+                    "skill skillLabel background spell")
 # The game works out a number that depends on a hero. "value" starts as its
 # own result and ends as what the rules make of it. "base" is what the
 # number is measured by, "id" the creature it is about and "amount" how many
@@ -667,6 +671,7 @@ event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,186), button
 # empty where the game says nothing. For "training", the line of the town
 # about better troops, "id" is the creature and "amount" how many there are.
 # The "growth" of a town has the place of the dwelling in "slot", 0 to 13.
+# For a "spell" of the spell book "id" is the spell.
 # On the "field" of a battle it is the line about the hex under the mouse, and
 # with "popup" what the window of a stack tells about its abilities.
 event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,186), id=integer, amount=integer, popup=bool,
@@ -746,28 +751,6 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
            object=Range(0,231),subtype=Range(-1,65535),level=Range(0,6424),
            amount=stock,back=editCommand,notice=Text(400),log=bool,sound=Text(24),
            count=Range(0,5),pictures=Array(caption,5),failures=Array(Text(80),3)))
-
-
-# Weights and reserves are the bits of 32-bit floats, as ERM counts them.
-
-
-# Luck of an attack: chance and damage in percent. The same numbers stand in
-# the message behind the luck picture of the hero window.
-
-# A single read-only view for one hero or for the ordinary descriptions.
-# The hero's extra casts this round affect the mana surcharge. Each
-# spell can change one rank and label any combination of the four ranks.
-event("SpellBook", dict(view=Choice("hero guild commander price summary target"),
-                        leader=adventurer, name=Text(36), hint=Text(300),
-                        ward=Range(-1,100), spent=bool, week=Range(0,46), area=integer, terrain=Range(0,15),
-                        effect=Array(integer,280), revive=Array(integer,2),
-                        upgrade=Array(stat,70), progress=Array(stock,70)),
-      dict(cost=stat, effect=Array(integer,70), rank=Array(mastery,70),
-           text=Array(Text(700),70), places=Array(Range(0,15),70), page=Text(700)), query=True)
-# saved: the movement points before the last step or the last click on the map.
-
-
-# The first day of a map and each Monday. The new settings go into the save.
 
 
 def cpp_type(t):

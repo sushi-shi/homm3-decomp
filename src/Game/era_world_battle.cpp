@@ -799,6 +799,15 @@ int stackAccepts(army& self, Call& c)
                                                            combatManager::eCasterCreature));
 }
 
+int stackResistance(army& self, Call& c)
+{
+    if (!combatSpell(c.args[0]) || !validSide(c.args[1]))
+        return fault(c, "expected a battle spell and a side");
+    const float chance = gpCombatManager->SpellCastWorkChance(SpellID(c.args[0]), c.args[1], &self, false, true,
+                                                              combatManager::eCasterHero);
+    return number(c, 100 - min(100, max(0, int(chance * 100.0f))));
+}
+
 int stackResist(army& self, Call& c)
 {
     if (!combatSpell(c.args[0]) || !validSide(c.args[1]))

@@ -211,6 +211,10 @@ void heroLeft(const hero& who, int player, bool fled);
 // Before the game's own adventure spell. True if a rule took it over.
 bool spellCasting(const hero& who, int spell);
 int spellCost(const hero& who, int spell, int points);
+// Prices of the spell book hold while the hero reads it and in a battle.
+void readBook(const hero* who);
+bool pricesListed(const hero& who);
+int spellPrice(const hero& who, int spell, int points);
 int spellDamage(const hero& who, int spell, int damage);
 // The damage before Sorcery, orbs and the hero's specialty, and what that adds.
 int spellStrength(const hero& who, int spell, int damage);

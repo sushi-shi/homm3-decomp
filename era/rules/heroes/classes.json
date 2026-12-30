@@ -472,14 +472,17 @@
         {"rule": "class_casting.rounds", "priority": -10000, "when": {"number": "rounds"}}
       ],
       "SpellNumber": [
+        {"rule": "class_casting.harm", "priority": 100, "when": {"what": "effect"}},
         {"rule": "class_casting.effect", "when": {"what": "effect"}},
         {"rule": "class_casting.strong", "when": {"what": "force"}},
         {"rule": "class_casting.mass", "when": {"what": "mass"}},
         {"rule": "class_casting.allowed", "when": {"what": "open"}},
         {"rule": "class_casting.quantity", "when": {"what": "quantity"}},
         {"rule": "class_casting.summons", "when": {"what": "creature"}},
-        {"rule": "class_masteries.reach", "when": {"what": "radius"}}
+        {"rule": "class_masteries.reach", "when": {"what": "radius"}},
+        {"rule": "class_spell_book.price", "when": {"what": "price"}}
       ],
+      "SpellReaches": {"rule": "class_spell_book.meet", "when": {"caster": "hero"}},
       "SpellTook": "class_masteries.took",
       "SpellLeft": "class_masteries.left",
       "SpellCast": [
@@ -508,9 +511,9 @@
       ],
       "Describing": [
         {"rule": "class_machines.describeStack", "when": {"screen": "battle", "item": "field", "popup": true}},
-        {"rule": "class_details.artifact", "when": {"screen": "hero", "item": "artifact", "popup": true}}
+        {"rule": "class_details.artifact", "when": {"screen": "hero", "item": "artifact", "popup": true}},
+        {"rule": "class_spell_book.describe", "when": {"screen": "spellbook", "item": "spell"}}
       ],
-      "SpellBook": "class_spell_book.open",
       "BattleEnded": [
         {"rule": "class_opening.count", "priority": 20000},
         "career_gear.overhear", "class_casting.remember", "class_rewards.collect"
@@ -551,6 +554,7 @@
       "Visited": {"rule": "class_adventure.visited", "priority": 1000},
       "Clicked": [
         {"rule": "officer_spells.click", "when": {"screen": "battle", "item": "field", "ctrl": true}},
+        {"rule": "class_spell_book.summary", "when": {"screen": "battle", "item": "spellbook", "right": true}},
         {"rule": "class_bonuses.general", "priority": 100, "when": {"screen": "battle", "item": "general", "ctrl": true}},
         {"rule": "nobility.click", "priority": 30000, "when": {"screen": "town", "right": false}},
         {"rule": "class_controls.stockChanges", "priority": -100,

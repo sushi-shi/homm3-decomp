@@ -5522,6 +5522,8 @@ i32 hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
         return 0;
     TSkillMastery mastery = this->get_spell_level(iWhichSpell, magicTerrain);
     i32 cost = akSpellTraits[iWhichSpell].m_manaCost[mastery];
+    if (Era::pricesListed(*this))
+        cost = Era::spellPrice(*this, iWhichSpell, cost);
     // Adventure summons quote a combat cast without an opposing army.
     // The caster's Mages and discounts still count.
     if (enemy || (iWhichSpell >= eSpellSummonFireElemental && iWhichSpell <= eSpellSummonAirElemental &&

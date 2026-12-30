@@ -1,7 +1,8 @@
 #include "era.h"
 #include "era_magic.h"
-#include "era_arcana.h"
 #include "era_spell_hints.h"
+#include "era_hooks.h"
+#include "era_input.h"
 
 #include <algorithm>
 #include <string.h>
@@ -115,7 +116,7 @@ std::string TSpellbookWindow::get_spell_description(
         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
         result += gText;
     }
-    return result;
+    return current_hero ? Era::bookText(*current_hero, spell, !rollover, result) : result;
 }
 
 TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context,
@@ -134,7 +135,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         LastHero = Hero.id;
     }
     g_spellbook = this;
-    Era::bookOpened(Hero, magicTerrain);
+    Era::readBook(&Hero);
 
     Widgets.reserve(NWIDGETS);
 
@@ -375,8 +376,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 TSpellbookWindow::~TSpellbookWindow()
 {
     g_spellbook = NULL;
-    if (AllowedContext != eContextCombat)
-        Era::bookClosed();
+    Era::readBook(NULL);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }

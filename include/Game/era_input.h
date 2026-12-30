@@ -43,6 +43,9 @@ void itemHint(Screen screen, int id, hero* selected, char* text, unsigned size);
 bool itemPopup(Screen screen, int id, hero* selected);
 // The box that lists what adds to the growth of a town's dwelling.
 std::string growthHint(const town& where, int slot, const std::string& text);
+// What the spell book of a hero says about a spell, in the line below it or
+// with `popup` in the box of the right button.
+std::string bookText(const hero& who, int spell, bool popup, const std::string& text);
 bool quickHeroScreen(hero* who);
 std::string dateHelp(const char* original);
 void ready(bool loading);

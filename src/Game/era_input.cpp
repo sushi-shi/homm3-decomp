@@ -412,6 +412,8 @@ int roleOf(Press& e, const message& msg)
     case BattleScreen:
         if (id == TCombatWindow::COMBAT_SURRENDER_ID)
             return TargetSurrender;
+        if (id == TCombatWindow::COMBAT_CAST_SPELL_ID)
+            return TargetSpellbook;
         if (gpCombatManager && (id == TCombatWindow::COMBAT_FIELD_ID || id == TCombatWindow::COMBAT_CHAT_TEXT_ID)) {
             combatManager& battle = *gpCombatManager;
             const int side = battle.lastCellIndex - combatManager::LEFT_GENERAL_GRIDINDEX;
@@ -575,6 +577,18 @@ std::string growthHint(const town& where, int slot, const std::string& text)
     ScreenPlace at(TownScreen, TargetGrowth, slot);
     at.where = &where;
     return describing(at, true, shown, sizeof(shown)) ? std::string(shown) : text;
+}
+
+std::string bookText(const hero& who, int spell, bool popup, const std::string& text)
+{
+    char shown[768];
+    if (text.size() >= sizeof(shown))
+        return text;
+    strcpy(shown, text.c_str());
+    ScreenPlace at(SpellbookScreen, TargetSpell);
+    at.who = &who;
+    at.id = spell;
+    return describing(at, popup, shown, sizeof(shown)) ? std::string(shown) : text;
 }
 
 bool itemPopup(Screen screen, int id, hero* selected)

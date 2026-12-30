@@ -47,6 +47,19 @@ local function trained(hero: W.Hero, id: number): number
     return math.clamp(Careers.mastery(id):get(hero), 0, 1000)
 end
 
+-- What the class adds to the damage of a spell, before Sorcery and the orbs.
+local function training(hero: W.Hero, h: E.Adventurer, side: number?, id: number, rank: number): number
+    if G.enabled("remagic") then return 0 end
+    local upgrade = if A.enabled(A.SpellTrainer) then trained(hero, Book.trainingTrack(id)) else 0
+    if id == spell.landMine then return 50 * upgrade end
+    if id == spell.fireWall then return 35 * upgrade end
+    if not Magic.bolt(id) then return 0 end
+    local entry = Book.spells[id]
+    local plain = h.primary[2] * entry.power + entry.effect[rank + 1]
+    local power = if side then Field.power(side, hero) else Facts.power(hero)
+    return A.percent(plain, Magic.share(h, id, power, upgrade)) - plain
+end
+
 local function strengthOf(own: Team, boosted: boolean): number
     return Magic.strength(own.leader, own.officer, own.hero.mana, own.hero.maxMana, game.magicWeek, game.size, boosted)
 end
@@ -161,7 +174,8 @@ local function offer(battle: W.Battle, own: Team, id: number)
     if cost <= 0 or 2 * cost >= own.hero.mana then return end
     local gain: number
     if direct then
-        local damage = h.primary[2] * row.force + row:effect(math.min(3, Magic.bestSchool(h, id)))
+        local rank = math.min(3, Magic.bestSchool(h, id))
+        local damage = h.primary[2] * row.force + row:effect(rank) + training(own.hero, h, own.side, id, rank)
         damage = A.percent(damage, 100 + 10 * h.career.skills[skill.sorcery])
         if h.worn[Magic.orb(mask)] then damage = A.percent(damage, 125) end
         gain = damage // 4
@@ -273,8 +287,18 @@ local function present(e: E.SpellNumber): number?
     return if change.spell:get(battle.control) == id then battle.control else nil
 end
 local function effect(e: E.SpellNumber, r: E.SpellNumberResult)
-    local side = present(e)
+    local side = if e.ordered then present(e) else nil
     if side then r.value += change.effect:get(side) end
+end
+-- The training of the class counts for every spell that harms, and for what
+-- the computer and the lines of help expect of it.
+local function harm(e: E.SpellNumber, r: E.SpellNumberResult)
+    local battle, hero, id = game.battle, e.hero, assert(e.spell).id
+    if not battle or not hero or not (Magic.bolt(id) or id == spell.landMine or id == spell.fireWall) then return end
+    local own = Field.team(battle, if battle:hero(0) == hero then 0 else 1)
+    if not own or own.hero ~= hero then return end
+    local rank = math.min(3, Magic.bestSchool(own.leader, id, Magic.ground(battle.ground)))
+    if e.rank == rank then r.value += training(hero, own.leader, own.side, id, rank) end
 end
 local function strong(e: E.SpellNumber, r: E.SpellNumberResult)
     local side = present(e)
@@ -577,7 +601,8 @@ local function recall(e: E.RoundStarted, _: E.RoundStartedResult)
 end
 
 return table.freeze({
-    force = force, restart = restart, setup = setup, lend = lend, round = round, open = open, begin = begin, effect = effect, strong = strong,
+    force = force, training = training, harm = harm, restart = restart,
+    setup = setup, lend = lend, round = round, open = open, begin = begin, effect = effect, strong = strong,
     mass = mass, allowed = allowed, picture = picture, rounds = rounds, seen = seen, finish = finish, summons = summons,
     quantity = quantity, remember = remember, recall = recall,
 })

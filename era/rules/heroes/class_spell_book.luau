@@ -1,36 +1,151 @@
 --!strict
+-- What the advanced classes change in the spell book: the price and the
+-- explanation of each spell, the pages about training, and the summary behind
+-- the right button on the book in a battle.
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
+local Book = require("./class_spell_table")
 local Careers = require("./careers")
+local Casting = require("./class_casting")
 local Facts = require("./class_facts")
+local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
-local Book = require("./class_spell_table")
-local Casting = require("./class_casting")
-local Field = require("./class_field")
-local ui = W.ui
+local game, ui = W.game, W.ui
 local words = T.advanced_classes.magic
 local practice = T.advanced_classes.practice
 local spell = C.spell
 
--- What practice has added to a spell, with the lessons on the way to more.
-local function lessonInfo(id: number, level: number, progress: number): string
+-- The resistance that a spell of a side has met last, plus one.
+local ward = Field.side("ward")
+
+-- What practice has added to a spell.
+local function lesson(hero: W.Hero, id: number): number
+    return math.clamp(Careers.mastery(Book.trainingTrack(id)):get(hero), 0, 1000)
+end
+
+local function lessonInfo(hero: W.Hero, id: number): string
     local key = Book.trainingTrack(id)
-    if key >= 15 and key <= 26 then return practice.damage({bonus = level}) end
+    local level = lesson(hero, id)
+    if key >= spell.magicArrow and key <= spell.armageddon then return practice.damage({bonus = level}) end
     if Book.target(key, 0) == 0 then return "" end
     local goal = Book.target(key, level)
     if goal == 0 then return practice.maxRank({level = level}) end
-    return practice.rank({level = level, progress = progress, goal = goal})
+    return practice.rank({level = level, progress = math.max(0, Careers.practice(key):get(hero)), goal = goal})
 end
 
-local function studied(hero: W.Hero, id: number): string
-    local key = Book.trainingTrack(id)
-    return lessonInfo(id, math.clamp(Careers.mastery(key):get(hero), 0, 1000), math.max(0, Careers.practice(key):get(hero)))
+-- The side that the hero leads in the present battle, and the officer with
+-- the hero there or on the map.
+local function placeOf(hero: W.Hero): (number?, E.Officer)
+    local battle = game.battle
+    for side = 0, 1 do
+        local own = if battle and battle:hero(side) == hero then Field.team(battle, side) else nil
+        if own then return side, own.officer end
+    end
+    return nil, Facts.officer(hero) or Facts.nobody
 end
+
+local surcharge = {0, 5, 15, 30, 50, 70, 90, 110, 130, 150, 170}
+-- Sorcery has its price, and so has each further spell of a round.
+local function price(e: E.SpellNumber, r: E.SpellNumberResult)
+    local hero = e.hero
+    if not hero then return end
+    local side = placeOf(hero)
+    local casts = if side then Casting.force.casts:get(side) else 0
+    r.value += hero:rank(C.skill.sorcery) + surcharge[1 + math.clamp(casts, 0, 10)]
+end
+
+-- The rank of the class in the best school of a spell here.
+local function gradeOf(hero: W.Hero, h: E.Adventurer, id: number): number
+    local battle = game.battle
+    if battle then return Magic.bestSchool(h, id, Magic.ground(battle.ground)) end
+    return math.max(Magic.bestSchool(h, id), hero:mastery(id))
+end
+
+local function masteryHint(id: number, grade: number): string
+    if grade < 4 then return "" end
+    if id == 15 then return " " .. words.arrowPractice() end
+    if id == 16 or id == 20 then return " " .. words.slowTarget({speed = grade - 3}) end
+    if id == 18 or id == 23 then return " " .. words.breakArmor({defense = 2 * (grade - 3)}) end
+    if id == 21 or id == 22 then return " " .. words.igniteTarget() end
+    if id == 17 or id == 19 or id == 57 then return " " .. words.shockTarget() end
+    return ""
+end
+
+local function restoration(h: E.Adventurer, id: number, effect: number, grade: number, upgrade: number): number
+    local sp = h.primary[2]
+    local health = sp * Power.revivePower(h, id, assert(game:spell(id)).force) + effect
+    if id == spell.cure then
+        if grade == 5 then health += 100 end
+        if h.spellSpecialty == id then health *= if h.level >= 50 then 4 else 2 end
+    elseif h.spellSpecialty == id then
+        health += 20 * (sp + h.level)
+    end
+    return health + Power.lessonEffect(id) * upgrade
+end
+
+-- What the book says about a spell, or nothing to leave it to the game.
+local function explain(hero: W.Hero, id: number): string?
+    if G.enabled("remagic") or id < spell.quicksand or id > spell.summonAir then return nil end
+    local h = Facts.leader(hero)
+    local side, officer = placeOf(hero)
+    local grade = gradeOf(hero, h, id)
+    local rank = math.min(3, grade)
+    local trainer = A.enabled(A.SpellTrainer)
+    local upgrade = if trainer then lesson(hero, id) else 0
+    local effect = assert(game:spell(id)):effect(rank)
+    local function strength(): number
+        return Magic.strength(h, officer, hero.mana, hero.maxMana, game.magicWeek, game.size,
+            side ~= nil and Field.kept.boosted:on(side))
+    end
+    local line: string
+    if Magic.bolt(id) or id == spell.landMine or id == spell.fireWall then
+        local entry = Book.spells[id]
+        local plain = h.primary[2] * entry.power + entry.effect[rank + 1]
+        line = words.baseDamage({damage = plain + Casting.training(hero, h, side, id, rank)}) .. masteryHint(id, grade)
+    elseif id >= spell.summonFire then
+        local health = {health = Power.spiritHealth(h, id, strength(), upgrade)}
+        line = if grade == 5 then words.summonUpgraded(health) else words.summon(health)
+    elseif id >= spell.cure and id <= spell.animateDead then
+        line = words.restore({health = restoration(h, id, effect, grade, upgrade)})
+    elseif Power.reduction(id) or id == 36 or (id >= 41 and id <= 56) or id == 58 then
+        local power = strength()
+        local value = effect + Power.statBonus(h, id, power) + Magic.specialtyEffect(h, id) + Power.lessonEffect(id) * upgrade
+        line = if Power.reduction(id) then words.reduction({strength = power, reduction = 100 - value})
+            else words.effect({strength = power, effect = value})
+    elseif id == spell.hypnotize then
+        line = words.hypnotize({health = h.primary[2] * Book.spells[id].power + effect})
+    elseif id == spell.fireShield then
+        line = words.fireShield({strength = strength()})
+    else
+        return nil
+    end
+    local text = "{" .. G.name("spell", id) .. "}  " .. (if grade > 0 then A.rankName[grade] else practice.untrained()) .. "\n" .. line
+    if trainer then
+        local info = lessonInfo(hero, id)
+        if info ~= "" then text ..= "\n" .. practice.training({info = info}) end
+    end
+    return text
+end
+
+local function describe(e: E.Describing, r: E.DescribingResult)
+    local text = if e.hero then explain(e.hero, e.id) else nil
+    if not text then return end
+    if e.popup then
+        r.text = text
+        return
+    end
+    -- The line below the book ends with the level of the spell in brackets.
+    local heading = string.sub(text, 1, (string.find(text, "\n", 1, true) or #text + 1) - 1)
+    local level = string.find(e.text, " (", 1, true)
+    r.text = if level then heading .. string.sub(e.text, level) else heading
+end
+
+-- ------------------------------------------------------- the pages of training
 
 local pages = {
     {mask = 2, heading = practice.fire, label = practice.fireLabel},
@@ -51,7 +166,7 @@ local function study(hero: W.Hero): boolean
         texts[i] = page.heading()
         for id = spell.quicksand, spell.summonAir do
             if id ~= Book.trainingTrack(id) or Magic.school(id) ~= page.mask then continue end
-            local info = studied(hero, id)
+            local info = lessonInfo(hero, id)
             if info == "" then continue end
             local name = if id == 30 then practice.protection() elseif id == 66 then practice.summoning() else G.name("spell", id)
             texts[i] ..= "\n" .. name .. "  " .. info
@@ -80,131 +195,38 @@ local function study(hero: W.Hero): boolean
     return true
 end
 
--- The side that the hero leads in the present battle, and the officer with
--- the hero there or on the map.
-local function placeOf(hero: W.Hero): (number?, E.Officer)
-    local battle = W.game.battle
-    for side = 0, 1 do
-        local own = if battle and battle:hero(side) == hero then Field.team(battle, side) else nil
-        if own then return side, own.officer end
+-- ------------------------------------------------------- the summary in a battle
+
+local function meet(e: E.SpellReaches, _: E.SpellReachesResult)
+    local row = game:spell(e.spell)
+    if row and row.hostile and e.target.control ~= e.side then
+        ward:set(e.side, e.target:resistance(e.spell, e.side) + 1)
     end
-    return nil, Facts.officer(hero) or Facts.nobody
 end
 
-local function castHelp(e: E.SpellBook): string
-    local h, hero, f = e.leader, assert(W.game:hero(e.leader.hero)), Casting.force
-    local side, officer = placeOf(hero)
-    local odds = Magic.critical(h, nil, officer, e.week, false)
-    local text = if e.view == "target" then e.hint else e.name
-    if e.view == "summary" and side then
-        local total = 0
-        for _, field in ipairs({f.week, f.expert, f.master, f.grand, f.tomes, f.special}) do total += field:get(side) end
-        text ..= "\n" .. (if e.spent then words.castSpent({remaining = total}) else words.castReady({remaining = total}))
-        if Magic.grandmage(h) and hero.mana >= A.percent(hero.maxMana, 95) then text ..= "\n" .. words.channeling() end
-        local foreseen = W.game:spell(Field.kept.foreseen:get(side))
-        if foreseen and Field.kept.foreseen:on(side) then
-            text ..= "\n" .. words.foresight({spell = foreseen.name, bonus = Field.kept.foresight:get(side)})
-        end
+local function summary(e: E.Clicked, r: E.ClickedResult)
+    local battle = game.battle
+    local own = if battle then Field.team(battle, battle.control) else nil
+    if not battle or not own then return end
+    local h, hero, side, force = own.leader, own.hero, own.side, Casting.force
+    local odds = Magic.critical(h, nil, own.officer, game.magicWeek, false)
+    local total = 0
+    for _, field in ipairs({force.week, force.expert, force.master, force.grand, force.tomes, force.special}) do
+        total += field:get(side)
     end
+    local text = hero.name .. "\n"
+        .. (if battle:spent(side) then words.castSpent({remaining = total}) else words.castReady({remaining = total}))
+    if Magic.grandmage(h) and hero.mana >= A.percent(hero.maxMana, 95) then text ..= "\n" .. words.channeling() end
+    local foreseen = if Field.kept.foreseen:on(side) then game:spell(Field.kept.foreseen:get(side)) else nil
+    if foreseen then text ..= "\n" .. words.foresight({spell = foreseen.name, bonus = Field.kept.foresight:get(side)}) end
     text ..= "\n" .. words.criticalOdds({chance = odds.chance, damage = odds.power})
     local piercing = Magic.piercing(h)
-    if e.ward < 0 then return text .. "\n" .. words.noHostileSpell({piercing = piercing}) end
-    return text .. "\n" .. words.resistance({piercing = piercing, resistance = e.ward})
+    text ..= "\n" .. (if ward:on(side) then words.resistance({piercing = piercing, resistance = ward:get(side) - 1})
+        else words.noHostileSpell({piercing = piercing}))
+    r.handled = true
+    ui:message(text)
 end
 
-local function masteryHint(id: number, grade: number): string
-    if grade < 4 then return "" end
-    if id == 15 then return " " .. words.arrowPractice() end
-    if id == 16 or id == 20 then return " " .. words.slowTarget({speed = grade - 3}) end
-    if id == 18 or id == 23 then return " " .. words.breakArmor({defense = 2 * (grade - 3)}) end
-    if id == 21 or id == 22 then return " " .. words.igniteTarget() end
-    if id == 17 or id == 19 or id == 57 then return " " .. words.shockTarget() end
-    return ""
-end
-
-local function restoration(e: E.SpellBook, id: number, effect: number, grade: number, upgrade: number): number
-    local h = e.leader
-    local sp = h.primary[2]
-    local power = if id == 37 then Book.spells[id].power else e.revive[id - 38]
-    local health = sp * Power.revivePower(h, id, power) + effect
-    if id == 37 then
-        if grade == 5 then health += 100 end
-        if h.spellSpecialty == 37 then health *= if h.level >= 50 then 4 else 2 end
-    elseif h.spellSpecialty == id then
-        health += 20 * (sp + h.level)
-    end
-    return health + Power.lessonEffect(id) * upgrade
-end
-
-local surcharge = {0, 5, 15, 30, 50, 70, 90, 110, 130, 150, 170}
-
-local function open(e: E.SpellBook, r: E.SpellBookResult)
-    if e.view == "summary" or e.view == "target" then
-        r.page = castHelp(e)
-        return
-    elseif e.view == "guild" or e.view == "commander" then
-        return
-    end
-
-    local h, hero = e.leader, W.game:hero(e.leader.hero)
-    if not hero then return end
-    local side, officer = placeOf(hero)
-    local casts = if side and e.view ~= "price" then Casting.force.casts:get(side) else 0
-    r.cost = h.career.skills[25] + surcharge[1 + math.clamp(casts, 0, 10)]
-    if e.view == "price" or G.enabled("remagic") then return end
-
-    local power = if side then Field.power(side, hero) else Facts.power(hero)
-    local strength = Magic.strength(h, officer, power.mana, power.maximum, e.week, e.area,
-        side ~= nil and Field.kept.boosted:on(side))
-    local trainer = A.enabled(A.SpellTrainer)
-    for id = 10, 69 do
-        local entry = Book.spells[id]
-        local grade = Magic.bestSchool(h, id, e.terrain)
-        local rank = math.min(3, grade)
-        local upgrade = if trainer then e.upgrade[Book.trainingTrack(id)] else 0
-        local effect = e.effect[4 * id + rank]
-        local line: string
-        if Magic.bolt(id) or id == 11 or id == 13 then
-            local plain = h.primary[2] * entry.power + entry.effect[rank + 1]
-            r.rank[id] = rank
-            r.effect[id] = if id == 11 then 50 * upgrade elseif id == 13 then 35 * upgrade
-                else A.percent(plain, Magic.share(h, id, power, upgrade)) - plain
-            line = words.baseDamage({damage = plain + r.effect[id]}) .. masteryHint(id, grade)
-        elseif id >= 66 then
-            local total = Power.spiritHealth(h, id, strength, upgrade)
-            line = if grade == 5 then words.summonUpgraded({health = total}) else words.summon({health = total})
-        elseif id >= 37 and id <= 39 then
-            line = words.restore({health = restoration(e, id, effect, grade, upgrade)})
-        elseif Power.reduction(id) or id == 36 or (id >= 41 and id <= 56) or id == 58 then
-            local value = effect + Power.statBonus(h, id, strength) + Magic.specialtyEffect(h, id)
-                + Power.lessonEffect(id) * upgrade
-            line = if Power.reduction(id) then words.reduction({strength = strength, reduction = 100 - value})
-                else words.effect({strength = strength, effect = value})
-        elseif id == 60 then
-            line = words.hypnotize({health = h.primary[2] * entry.power + effect})
-        elseif id == 29 then
-            line = words.fireShield({strength = strength})
-        else
-            continue
-        end
-        local rankName = if grade > 0 then A.rankName[grade] else practice.untrained()
-        local text = "{" .. G.name("spell", id) .. "}  " .. rankName .. "\n" .. line
-        if trainer then
-            local key = Book.trainingTrack(id)
-            local info = lessonInfo(id, e.upgrade[key], e.progress[key])
-            if info ~= "" then text ..= "\n" .. practice.training({info = info}) end
-        end
-        -- Magic Arrow can appear on four tabs, each at a different rank.
-        if id == 15 then
-            for _, mask in ipairs({1, 2, 4, 8}) do
-                local n = if bit32.btest(e.terrain, mask) then 3 else math.min(3, h.career.skills[Magic.schoolSkill(mask)])
-                r.places[id] = bit32.bor(r.places[id], bit32.lshift(1, n))
-            end
-        else
-            r.places[id] = bit32.lshift(1, rank)
-        end
-        r.text[id] = text
-    end
-end
-
-return table.freeze({open = open, study = study})
+return table.freeze({
+    price = price, describe = describe, study = study, meet = meet, summary = summary,
+})

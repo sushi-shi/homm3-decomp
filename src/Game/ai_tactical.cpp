@@ -541,7 +541,7 @@ type_enchant_data::type_enchant_data(SpellID new_spell, TSkillMastery new_master
 
 i32 type_enchant_data::get_mastery_value() const
 {
-    return akSpellTraits[spell].m_mastery_bonus[mastery];
+    return Era::spellEffect(spell, mastery);
 }
 
 type_spell_choice::type_spell_choice()
@@ -773,7 +773,7 @@ i32 type_AI_spellcaster::get_chain_lightning_value(i32 power, TSkillMastery mast
     i32 damage;
     gpCombatManager->ClearEffects();
     damage = power * akSpellTraits[eSpellChainLightning].m_power_factor
-             + akSpellTraits[eSpellChainLightning].m_mastery_bonus[mastery];
+             + Era::spellEffect(eSpellChainLightning, mastery);
     while (affected--) {
         if (target->group == our_group)
             friendlyDamage += get_damage_value(eSpellChainLightning, damage,
@@ -1420,7 +1420,7 @@ i32 type_AI_spellcaster::get_protection_value(const army* our_army,
             SpellID(i), enemy_army_group, gpCombatManager->m_magicTerrain);
         if (manaCost > enemy_hero->mana)
             continue;
-        damage = akSpellTraits[i].m_mastery_bonus[enemy_mastery]
+        damage = Era::spellEffect(i, enemy_mastery)
             + akSpellTraits[i].m_power_factor * enemy_power;
         // Retail bug: The enemy supplies the spell and power, but the
         // protected side's hero supplies the damage modifiers.
