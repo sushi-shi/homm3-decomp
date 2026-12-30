@@ -8,6 +8,7 @@ local W = require("../api/world")
 local Ranks = require("../battle/stack_ranks")
 local Henchmen = require("./henchmen")
 local game, ui = W.game, W.ui
+local rate = Henchmen.rate
 
 -- The rows of the window. The first six are numbers and the same as in
 -- `Henchmen.rate`. Then come the ranks, which are none, with banners that
@@ -29,11 +30,12 @@ local function edit()
     while true do
         local rows: {string} = {}
         for i: Row, label in ipairs(labels) do
-            table.insert(rows, label .. "    " .. tostring(values[i]) .. (if i == 3 or i == 6 then "%" else ""))
+            table.insert(rows, label .. "    " .. tostring(values[i])
+                .. (if i == row.share or i == row.computer then "%" else ""))
         end
-        table.insert(rows, if values[7] == 0 then text.ranksOff() elseif values[8] == 1 then text.freeBanners()
-            else text.earnedBanners())
-        table.insert(rows, if values[9] == 1 then text.anywhere() else text.inTown())
+        table.insert(rows, if values[rate.ranks] == 0 then text.ranksOff()
+            elseif values[rate.free] == 1 then text.freeBanners() else text.earnedBanners())
+        table.insert(rows, if values[rate.anywhere] == 1 then text.anywhere() else text.inTown())
         table.insert(rows, text.apply())
         table.insert(rows, text.cancel())
         marked = ui:radio(text.title(), rows, marked or row.apply)
@@ -42,16 +44,16 @@ local function edit()
             Henchmen.setRates(values)
             return
         elseif marked == row.places then
-            values[9] = 1 - values[9]
+            values[rate.anywhere] = 1 - values[rate.anywhere]
         elseif marked == row.ranks then
             if not Ranks.lasting() then
                 ui:message(text.needRanks())
-            elseif values[7] == 0 then
-                values[7], values[8] = 1, 0
-            elseif values[8] == 0 then
-                values[8] = 1
+            elseif values[rate.ranks] == 0 then
+                values[rate.ranks], values[rate.free] = 1, 0
+            elseif values[rate.free] == 0 then
+                values[rate.free] = 1
             else
-                values[7], values[8] = 0, 0
+                values[rate.ranks], values[rate.free] = 0, 0
             end
         else
             local limit = Henchmen.limits[marked]

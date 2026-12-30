@@ -126,7 +126,7 @@ local skillPairs: {{Commanders.Stat}} = {
 -- skill from the others.
 local function stoneLesson(c: Commander, kind: Commanders.Stone): Lesson?
     local pool: {number} = {}
-    if kind == 0 then
+    if kind == Commanders.stone.magic then
         for id: Commanders.Talent = 0, 14 do
             if not Commanders.has(c.abilities, id) then table.insert(pool, id) end
         end
@@ -145,7 +145,7 @@ local function stoneLesson(c: Commander, kind: Commanders.Stone): Lesson?
     end
     if #pool == 0 then return nil end
     local selected = pool[G.roll(0, #pool - 1) + 1]
-    return if kind == 0 then ability(selected) else rank(selected)
+    return if kind == Commanders.stone.magic then ability(selected) else rank(selected)
 end
 
 -- The Power Stones among the treasure chests.

@@ -22,7 +22,7 @@ end
 
 local mysticism = C.skill.mysticism
 local guildLevels: {C.Amount} = table.freeze({4, 5, 5, 5, 5, 5, 3, 3, 5})
-local tower = 2
+local tower = C.faction.tower
 
 local function skillPicture(rank: C.Mastery): number
     return 3 * mysticism + 2 + rank
@@ -37,7 +37,7 @@ local function inspectHero(e: E.Clicked, r: E.ClickedResult)
     if not hero or not player or hero.owner ~= player or not rival or not enemy or player:allied(enemy) then return end
     local rank, cost = hero:skill(mysticism), G.measure("cost", 0, {high = 32767})
     local reach, x, y = hero.sight + 1, hero.x - rival.x, hero.y - rival.y
-    if rank < 3 or hero.z ~= rival.z or x * x + y * y >= reach * reach or hero.mana < cost then return end
+    if rank < C.mastery.expert or hero.z ~= rival.z or x * x + y * y >= reach * reach or hero.mana < cost then return end
     if not ui:ask(text.inspectHero({cost = cost, hero = hero.name, subject = rival.name}),
         {C.picture.secondarySkill, skillPicture(rank), C.picture.mana, -cost}) then return end
     hero.mana -= cost
@@ -49,13 +49,13 @@ end
 -- own guild that are still to come.
 local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
     local town, player, ui = e.town, e.player, W.ui
-    if not town or town.owner ~= player or e.slot :: C.Building > 4 then return end
+    if not town or town.owner ~= player or e.slot :: C.Building > C.building.mageGuild5 then return end
     local hero = town.visitor or town.garrison
     if not hero or hero.owner ~= player then return end
     local built: C.Amount = 0
     while built < 5 and town:has(built) do built += 1 end
     local rank, limit = hero:skill(mysticism), guildLevels[town.faction + 1]
-    if not limit or rank < 2 or built < 1 or built >= limit then return end
+    if not limit or rank < C.mastery.advanced or built < 1 or built >= limit then return end
     -- The workshop of a class or the question to tear the guild down comes next.
     r.handled = not G.enabled("demolition") and not G.enabled("advanced_classes")
     if not ui:ask(text.inspectGuild({hero = hero.name, town = town.name}),
@@ -84,7 +84,7 @@ end
 -- next one brings.
 local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
-    if not player or not player.human or W.game.weekday ~= 2 or not G.provider("calendar") then return end
+    if not player or not player.human or W.game.weekday ~= C.weekday.tuesday or not G.provider("calendar") then return end
     for _, hero in ipairs(player.heroes) do
         local rank = hero:skill(C.skill.mysticism)
         if rank > 0 then

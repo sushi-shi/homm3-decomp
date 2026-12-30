@@ -55,9 +55,9 @@ local function train(hero: W.Hero, factor: number)
 end
 
 local holy = {
-    { spell = spell.sacredBreath, wisdom = 1 }, { spell = spell.cure, wisdom = 0 },
-    { spell = spell.resurrection, wisdom = 2 }, { spell = spell.bless, wisdom = 0 },
-    { spell = spell.prayer, wisdom = 2 },
+    { spell = spell.sacredBreath, wisdom = C.mastery.basic }, { spell = spell.cure, wisdom = 0 },
+    { spell = spell.resurrection, wisdom = C.mastery.advanced }, { spell = spell.bless, wisdom = 0 },
+    { spell = spell.prayer, wisdom = C.mastery.advanced },
 }
 local function pray(hero: W.Hero)
     if not worn(hero, a.pendantOfHoliness) or not hero.book then return end
@@ -83,7 +83,7 @@ local function study(hero: W.Hero)
     local pool: {C.Skill} = {}
     for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do
         local rank = hero:skill(id)
-        if rank < 3 and (rank > 0 or hero.freeSkills > 0) then table.insert(pool, id) end
+        if rank < C.mastery.expert and (rank > 0 or hero.freeSkills > 0) then table.insert(pool, id) end
     end
     if #pool == 0 then return end
     local lesson = pool[G.roll(1, #pool)]

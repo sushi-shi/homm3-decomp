@@ -16,7 +16,8 @@ export type Bonus = {kind: "commander", mask: number}
     | {kind: "flight"}
 
 -- The talents of a Commander that a specialty teaches, by their bits in
--- `Commanders.talent`: shooting, stare and flight.
+-- `Commanders.talent`: shooting, stare and flight. That module requires this
+-- one, so the bits are numbers here.
 local gifts = table.freeze({shoot = 2 ^ 4, stare = 2 ^ 12, fly = 2 ^ 14})
 
 -- The battle and the hero sheet use the same bonus of a specialty.
@@ -55,9 +56,9 @@ local function signature(id: C.Spell): C.Spell
     if id == spell.precision then return spell.airShield end
     if id == spell.resurrection or id == spell.animateDead then return spell.muckAndMire end
     if id == spell.deathRipple then return spell.magicBolt end
-    if id < spell.quicksand or id > spell.summonAirElemental then return -1 end
+    if id < spell.quicksand or id > spell.summonAirElemental then return spell.none end
     local one = W.game:spell(id)
-    if not one then return -1 end
+    if not one then return spell.none end
     if one.damaging and (one.level > 2 or one.area) then return spell.magicBolt end
     if one.area or id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle then
         return spell.muckAndMire
@@ -88,7 +89,7 @@ local change = State.hero("specialization.change")
 local function cast(battle: W.Battle, side: C.Side, bonus: {read spell: C.Spell, read hostile: boolean})
     if not battle:allows(side, bonus.spell) then return end
     for _, stack in ipairs(battle:stacks(if bonus.hostile then 1 - side else side)) do
-        if stack.alive and stack:accepts(bonus.spell, side) then stack:affect(bonus.spell, 5, 3) end
+        if stack.alive and stack:accepts(bonus.spell, side) then stack:affect(bonus.spell, 5, C.mastery.expert) end
     end
 end
 

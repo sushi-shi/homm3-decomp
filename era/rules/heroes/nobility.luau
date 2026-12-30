@@ -32,7 +32,7 @@ local nextLevy = State.hero("nobility.next")
 local declinedUntil = State.hero("nobility.declined")
 local nextPlunder = State.town("nobility.plunder")
 
-type Recruits = {read dwelling: number, read unit: C.Creature, read count: number}
+type Recruits = {read dwelling: C.TownDwelling, read unit: C.Creature, read count: number}
 
 -- Who comes to the best dwelling of each tier. A noble's own gifts and
 -- clothes count for a levy.
@@ -44,7 +44,7 @@ local function levy(town: W.Town, row: Company, noble: W.Hero?): {Recruits}
         vestments = sash and noble:wears(item.statesmansMedal) and noble:wears(item.diplomatsRing)
     end
     for tier = 0, 6 do
-        local dwelling = tier + 7
+        local dwelling = tier + C.townDwelling.upgraded1
         if not town:has(building.dwelling0Upg + tier) then
             dwelling = tier
             if not town:has(building.dwelling0 + tier) then continue end
@@ -147,9 +147,9 @@ local function plunder(e: E.TownCaptured, _: E.TownCapturedResult)
     local day = W.game.day
     if day < nextPlunder:get(town) then return end
     local career = A.following(hero)
-    if career.path ~= A.path.explorer or career.level < 4 then return end
-    local row: Company = if career.level == 5 then 7 else 6
-    local gold = if row == 7 then 15000 else 8000
+    if career.path ~= A.path.explorer or career.level < C.mastery.master then return end
+    local row: Company = if career.level == C.mastery.grandmaster then company.greatPlunder else company.plunder
+    local gold = if row == company.greatPlunder then 15000 else 8000
     nextPlunder:set(town, day + 14)
     settle(town, levy(town, row, nil))
     incoming:give(C.resource.gold, gold)

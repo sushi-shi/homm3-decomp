@@ -30,7 +30,7 @@ local function board(e: E.HeroNumber, r: E.HeroNumberResult)
     if G.enabled("advanced_classes") then
         -- Original bug: Advanced Classes only takes the bonus of the skill away,
         -- but the fixed price goes with it, and boarding costs the whole day.
-        if G.enabled("original_fixes") then r.value = math.max(0, hero.movement - boarding(0)) end
+        if G.enabled("original_fixes") then r.value = math.max(0, hero.movement - boarding(C.mastery.none)) end
         return
     end
     local rank = hero:skill(skill.navigation)
@@ -69,7 +69,7 @@ local function replacement(knows: (C.Skill) -> boolean): C.Skill?
     for _, id in ipairs({skill.logistics, skill.pathfinding, skill.scouting, skill.learning}) do
         if free(id) then return id end
     end
-    for id = 0, 27 do
+    for id = skill.first, skill.last do
         if id ~= skill.navigation and free(id) then return id end
     end
     return nil
@@ -113,7 +113,8 @@ local function specialize()
     local example = if other == skill.logistics then nil else master(other)
     for _, hero in ipairs(game.heroes) do
         if hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= skill.navigation then continue end
-        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, -1, -1, 0, 0, 0) then continue end
+        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, C.creature.none, C.creature.none,
+            0, 0, 0) then continue end
         if other == skill.logistics then
             game.rules:specialtyText(hero.id, "", T.land_navigation.logistics())
         elseif example then

@@ -25,14 +25,14 @@ end
 local function stand(hero: W.Hero, post: Path): Career.Standing
     local watch, chart = scores(hero)
     local score = if post == path.roadwarden then watch elseif post == path.stargazer then chart else 0
-    local rank: Grade = math.min(2, score // 2)
+    local rank: Grade = math.min(grade.senior, score // 2)
     local title = if post == path.roadwarden then words.warden() elseif post == path.stargazer then words.reader() else ""
-    if title ~= "" and rank ~= 1 then
-        title = if rank == 0 then words.suspended({title = title}) else words.veteran({title = title})
+    if title ~= "" and rank ~= grade.full then
+        title = if rank == grade.suspended then words.suspended({title = title}) else words.veteran({title = title})
     end
     local status = words.status({hero = hero.name, title = if title == "" then words.unpledged() else title})
     return {
-        chosen = post, path = if rank == 0 then 0 else post, level = rank, title = title,
+        chosen = post, path = if rank == grade.suspended then 0 else post, level = rank, title = title,
         about = words.book({status = status, watch = watch, chart = chart}),
     }
 end
@@ -56,7 +56,7 @@ local function lesson(e: E.LevelGained, r: E.LevelGainedResult)
     local now = Career.stand(rules, hero)
     if e.setup or not hero.owner or now.path == 0 then return end
     local stat = if now.path == path.roadwarden then defense else knowledge
-    if e.level % (if now.level == 2 :: Grade then 2 else 4) == 0 and hero:improve(stat, 1) then
+    if e.level % (if now.level == grade.senior then 2 else 4) == 0 and hero:improve(stat, 1) then
         r.note = "  " .. (if stat == defense then words.watch() else words.chart())
     end
 end

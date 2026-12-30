@@ -134,7 +134,7 @@ local function manaArrow(e: E.Aiming, r: E.AimingResult)
         or W.game.network then return end
     local rank = battle:mastery(side, spell.magicBolt, target)
     if rank < 0 then return end
-    local learned, power = 0, math.max(1, hero:primary(2))
+    local learned, power = 0, math.max(1, hero:primary(C.primary.power))
     for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do learned = math.max(learned, hero:skill(id)) end
     local hit = G.measure("power", hero.mana, {rank = learned, level = power})
     if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicBolt then hit += hit * hero.level // 20 end

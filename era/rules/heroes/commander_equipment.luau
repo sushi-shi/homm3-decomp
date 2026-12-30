@@ -9,23 +9,33 @@ local W = require("../api/world")
 -- One assignment per artifact type for the entire map. A place on the body
 -- records a separate loan whenever a copy is worn there.
 local words = T.commander_gear
-local I = C.item
+local I, wear = C.item, C.wear
 
 -- The primary skills that a piece raises, one bit for each.
 export type Raised = number
 local raised = table.freeze({attack = 1, defense = 2, power = 4, knowledge = 8, powerAndKnowledge = 12, all = 15})
 
 local pieces = {
-    { id = I.axeOfSmashing, slot = 4, primary = 1, attribute = words.attack, effect = words.axe },
-    { id = I.mithrilMail, slot = 6, primary = 2, attribute = words.defense, effect = words.mail },
-    { id = I.swordOfSharpness, slot = 4, primary = 1, attribute = words.attack, effect = words.sword },
-    { id = I.helmOfImmortality, slot = 1, primary = 2, attribute = words.defense, effect = words.helm },
-    { id = I.pendantOfSorcery, slot = 3, primary = 4, attribute = words.power, effect = words.pendant },
-    { id = I.bootsOfHaste, slot = 8, primary = 8, attribute = words.knowledge, effect = words.boots },
-    { id = I.bowOfSeeking, slot = 5, primary = 1, attribute = words.attack, effect = words.bow },
-    { id = I.dragonEyeRing, slot = 7, primary = 12, attribute = words.powerAndKnowledge, effect = words.dragonEye },
-    { id = I.hardenedShield, slot = 5, primary = 2, attribute = words.defense, effect = words.shield },
-    { id = I.slavasRingOfPower, slot = 7, primary = 15, attribute = words.allPrimarySkills, effect = words.ring },
+    { id = I.axeOfSmashing, slot = wear.rightHand, primary = raised.attack,
+        attribute = words.attack, effect = words.axe },
+    { id = I.mithrilMail, slot = wear.torso, primary = raised.defense,
+        attribute = words.defense, effect = words.mail },
+    { id = I.swordOfSharpness, slot = wear.rightHand, primary = raised.attack,
+        attribute = words.attack, effect = words.sword },
+    { id = I.helmOfImmortality, slot = wear.head, primary = raised.defense,
+        attribute = words.defense, effect = words.helm },
+    { id = I.pendantOfSorcery, slot = wear.neck, primary = raised.power,
+        attribute = words.power, effect = words.pendant },
+    { id = I.bootsOfHaste, slot = wear.feet, primary = raised.knowledge,
+        attribute = words.knowledge, effect = words.boots },
+    { id = I.bowOfSeeking, slot = wear.leftHand, primary = raised.attack,
+        attribute = words.attack, effect = words.bow },
+    { id = I.dragonEyeRing, slot = wear.finger, primary = raised.powerAndKnowledge,
+        attribute = words.powerAndKnowledge, effect = words.dragonEye },
+    { id = I.hardenedShield, slot = wear.leftHand, primary = raised.defense,
+        attribute = words.defense, effect = words.shield },
+    { id = I.slavasRingOfPower, slot = wear.finger, primary = raised.all,
+        attribute = words.allPrimarySkills, effect = words.ring },
 }
 
 type Piece = {id: C.Item, slot: C.Wear, primary: Raised, attribute: () -> string, effect: () -> string}
@@ -58,7 +68,7 @@ local function draw(_: E.MapPrepared, _r: E.MapPreparedResult)
     local game = W.game
     if not game:artifact(I.axeOfSmashing) then return end
     local pool: {C.Skill} = {}
-    for id = 0, 27 do
+    for id = C.skill.first, C.skill.last do
         local topic = game:skill(id)
         local machine = id == C.skill.siegeBallistics or id == C.skill.battlefieldBallistics or id == C.skill.firstAid
         if topic and not topic.banned and not (machine and G.enabled("warfare")) then table.insert(pool, id) end
@@ -66,7 +76,7 @@ local function draw(_: E.MapPrepared, _r: E.MapPreparedResult)
     for i, piece in ipairs(pieces) do
         -- A map can leave fewer than ten skills. The other pieces only grant
         -- their primary bonus.
-        local value, lesson = G.roll(1, 5), -1
+        local value, lesson = G.roll(1, 5), C.skill.none
         if #pool > 0 then
             local chosen = G.roll(0, #pool - 1) + 1
             lesson = pool[chosen]
@@ -96,7 +106,7 @@ local function lend(e: E.Equipped, _: E.EquippedResult)
     local debt = loan(e.place)
     local skill = debt:get(hero) - 1
     if e.on then
-        skill = -1
+        skill = C.skill.none
         for i, piece in ipairs(pieces) do
             if piece.id == e.artifact then skill = drawn("skill", i):get() - 1 end
         end
@@ -104,8 +114,8 @@ local function lend(e: E.Equipped, _: E.EquippedResult)
     debt:set(hero, 0)
     if skill < 0 then return end
     local rank = hero:skill(skill)
-    if rank >= 3 or (rank == 0 and not e.on) then return end
-    if e.on and rank < 2 then debt:set(hero, skill + 1) end
+    if rank >= C.mastery.expert or (rank == 0 and not e.on) then return end
+    if e.on and rank < C.mastery.advanced then debt:set(hero, skill + 1) end
     hero:setSkill(skill, if e.on then rank + 1 else rank - 1, true)
     W.ui:refresh()
 end

@@ -12,7 +12,7 @@ local spell, skill = C.spell, C.skill
 local called = State.hero("summon_elementals.week")
 
 local function allow(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = C.spell.summonFireElemental, C.spell.summonAirElemental do
+    for id = spell.summonFireElemental, spell.summonAirElemental do
         local one = W.game:spell(id)
         if one then one.adventure = true end
     end
@@ -84,7 +84,7 @@ local function dusk(e: E.TurnEnded, _: E.TurnEndedResult)
         local best: Allies? = nil
         local rank = -1
         for _, school in ipairs(schools) do
-            if hero:mastery(school.spell) ~= 3 or not hero:canCast(school.spell) then continue end
+            if hero:mastery(school.spell) ~= C.mastery.expert or not hero:canCast(school.spell) then continue end
             local group = allies(hero, school.spell)
             if group and group.fits and group.cost <= hero.mana and hero:skill(school.skill) > rank then
                 best, rank = group, hero:skill(school.skill)

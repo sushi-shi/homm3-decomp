@@ -92,15 +92,15 @@ local personalColumn = table.freeze({name = 0, biography = 1})
 
 -- "spell" is what the class casts, "second" what an enhanced one adds.
 local roles = table.freeze({
-    { name = "Paladin", spell = 37, second = 41, innate = talent.unlimited },
-    { name = "Hierophant", spell = 27, second = 49, innate = talent.shield },
-    { name = "Temple Guardian", spell = 44, second = -1, innate = talent.shooting },
-    { name = "Succubus", spell = 29, second = 43, innate = talent.flight },
-    { name = "Soul Eater", spell = 39, second = -1, innate = talent.fear },
-    { name = "Brute", spell = 43, second = 46, innate = talent.freeAttack },
-    { name = "Ogre Leader", spell = 46, second = 58, innate = talent.block },
-    { name = "Shaman", spell = 53, second = 51, innate = talent.stare },
-    { name = "Astral Spirit", spell = 58, second = -1, innate = talent.pierce },
+    { name = "Paladin", spell = C.spell.cure, second = C.spell.bless, innate = talent.unlimited },
+    { name = "Hierophant", spell = C.spell.shield, second = C.spell.mirth, innate = talent.shield },
+    { name = "Temple Guardian", spell = C.spell.precision, second = C.spell.none, innate = talent.shooting },
+    { name = "Succubus", spell = C.spell.fireShield, second = C.spell.bloodLust, innate = talent.flight },
+    { name = "Soul Eater", spell = C.spell.animateDead, second = C.spell.none, innate = talent.fear },
+    { name = "Brute", spell = C.spell.bloodLust, second = C.spell.toughSkin, innate = talent.freeAttack },
+    { name = "Ogre Leader", spell = C.spell.toughSkin, second = C.spell.counterstroke, innate = talent.block },
+    { name = "Shaman", spell = C.spell.tailWind, second = C.spell.fortune, innate = talent.stare },
+    { name = "Astral Spirit", spell = C.spell.counterstroke, second = C.spell.none, innate = talent.pierce },
 })
 
 -- The experience for each level. The saved level begins at zero, the sheet
@@ -213,7 +213,7 @@ end
 
 local function read(hero: W.Hero): Commander
     local state = kept:get(hero)
-    if state == 0 then return fresh(hero) end
+    if state == record.none then return fresh(hero) end
     local c = none(single.faction:get(hero))
     c.status = states[state]
     c.level, c.experience = single.level:get(hero), single.experience:get(hero)
@@ -233,7 +233,7 @@ end
 local function save(hero: W.Hero, c: Commander)
     if c.status == "absent" then
         Careers.dismissOfficer(hero)
-    elseif kept:get(hero) ~= 0 and single.faction:get(hero) ~= c.faction then
+    elseif kept:get(hero) ~= record.none and single.faction:get(hero) ~= c.faction then
         Careers.changeFaction(hero)
     end
     kept:set(hero, assert(table.find(states, c.status)))
@@ -275,7 +275,7 @@ end
 -- Whether it could learn a basic skill or improve it.
 local function canStudy(c: Commander, id: Stat): boolean
     local rank: C.Mastery = c.skills[id]
-    return rank < maxRank and (rank > 0 or trained(c.skills, 1) < limit())
+    return rank < maxRank and (rank > 0 or trained(c.skills, C.mastery.basic) < limit())
 end
 
 -- The two basic skills that a talent belongs to.
@@ -330,7 +330,7 @@ end
 
 -- Its name in the tables of WoG, one for each hero.
 local function name(hero: W.Hero): string
-    local text = game:cell("znpc01.txt", hero.id, 0)
+    local text = game:cell("znpc01.txt", hero.id, personalColumn.name)
     return if text then string.sub(text, 1, 31) else ""
 end
 

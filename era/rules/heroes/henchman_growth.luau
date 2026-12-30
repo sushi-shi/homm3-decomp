@@ -52,8 +52,9 @@ local function measure(hero: W.Hero, h: Henchman, tactics: number): Numbers?
         health = G.measure("health", growth(kind.health, 0, damage), {of = "wog_henchmen", high = 1000000}),
         low = growth(kind.minDamage, 1, damage), high = growth(kind.maxDamage, 2, damage),
         speed = math.min(99, growth(kind.speed, xp // 1000, 100 + xp // 50) + math.max(0, tactics)),
-        casts = if enhanced and kind.casts > 0 then math.min(1000000, math.max(0, hero:primary(3) - 1) // 30) else 0,
-        magic = if enhanced then math.min(N.maximum, math.max(0, hero:primary(2) - 1) * 10) else 0,
+        casts = if enhanced and kind.casts > 0
+            then math.min(1000000, math.max(0, hero:primary(C.primary.knowledge) - 1) // 30) else 0,
+        magic = if enhanced then math.min(N.maximum, math.max(0, hero:primary(C.primary.power) - 1) * 10) else 0,
         guards = if enhanced and h.unit == unit.santaGremlin then math.min(1000000, level) else 1,
         training = points,
     }

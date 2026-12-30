@@ -88,12 +88,12 @@ local function meet(e: E.HeroFights, _: E.HeroFightsResult)
     local c = Commanders.alive(hero)
     if not c or not player then return end
     local n = Numbers.measure(c, 0, 0)
-    if e.side == 0 and not opponent and not e.enemy and n.bribe > 0 then
+    if e.side == C.side.attacker and not opponent and not e.enemy and n.bribe > 0 then
         local kinds, take = levy(foe, n.bribe)
         if not player.present then fit(hero.army, kinds, take) end
-        hero:winOver(foe, take, game:cell("znpc00.txt", 172, 1) or "")
+        hero:winOver(foe, take, game:cell("znpc00.txt", Commanders.line.charmed, Commanders.column.text) or "")
     elseif opponent and not opponent.guest and n.lure > 0 then
-        local attacker = if e.side == 0 then player else e.enemy
+        local attacker = if e.side == C.side.attacker then player else e.enemy
         if attacker and attacker.present then lure(opponent, foe, n.lure) end
     end
 end

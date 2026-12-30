@@ -9,10 +9,6 @@ local W = require("../api/world")
 local spell = require("./hero_spells").id
 local skill = C.skill
 
--- What a hero with Eagle Eye takes home, by the pictures of the question.
-export type Discovery = number
-local discovery = table.freeze({first = 1, second = 2})
-
 -- The list of study_scrolls: into the guild, or a lesson from a scroll.
 export type Desk = number
 local desk = table.freeze({guild = 1, firstLesson = 2})
@@ -123,7 +119,7 @@ local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
     local learned = takeOne(pool)
     if owner.present and #pool > 0 then
         local second = takeOne(pool)
-        local choice: Discovery? = owner:choose(text.chooseSpell(), {C.picture.spell, learned, C.picture.spell, second})
+        local choice = owner:choose(text.chooseSpell(), {C.picture.spell, learned, C.picture.spell, second})
         if not choice then return end
         if choice == 2 then learned = second end
     else
@@ -144,7 +140,7 @@ end
 
 local function research(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = assert(e.player)
-    if W.game.day <= 1 or W.game.weekday ~= 1 then return end
+    if W.game.day <= 1 or W.game.weekday ~= C.weekday.monday then return end
     for _, hero in ipairs(player.allHeroes) do
         local rank = hero:skill(skill.magicScholar)
         if not hero.book or rank < 1 then continue end
@@ -207,7 +203,7 @@ local function study(e: E.Clicked, r: E.ClickedResult)
             local scroll = game:spell(id)
             if not scroll or copies[id] or scroll.banned or id == spell.titansLightningBolt or hero:knows(id)
                 or scroll.level < 1 or scroll.level > reach then continue end
-            offers[id] = G.measure("cost", scroll:mana(0))
+            offers[id] = G.measure("cost", scroll:mana(C.mastery.none))
             copies[id] = piece
             table.insert(order, id)
         end
@@ -220,7 +216,7 @@ local function study(e: E.Clicked, r: E.ClickedResult)
             return
         end
         local row: Desk? = ui:pick(words.title(), rows)
-        if row == 1 then
+        if row == desk.guild then
             r.handled = false
             return
         end

@@ -54,7 +54,7 @@ local function vision(e: E.RoundStarted, _: E.RoundStartedResult)
                 target, best = enemy, value
             end
         end
-        if target then chief:cast(C.spell.magicBolt, target.hex, 1, 1) end
+        if target then chief:cast(C.spell.magicBolt, target.hex, C.mastery.basic, 1) end
     end
 end
 

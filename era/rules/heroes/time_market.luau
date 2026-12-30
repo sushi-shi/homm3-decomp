@@ -24,7 +24,7 @@ local window = table.freeze({market = 233})
 export type Control = number
 local control = table.freeze({
     shaman = 1, speech = 2, acceptText = 3, stopText = 4, iconMark = 5, nameMark = 6, acceptBox = 9,
-    firstIcon = 10, lastIcon = 19, firstName = 20, lastName = 29, stopBox = 39, stop = 30721, accept = 30722,
+    firstIcon = 10, lastIcon = 19, firstName = 20, lastName = 29, stopBox = 39,
 })
 
 local onwards, stop, done = "Continue", "Stop", "Done"
@@ -50,7 +50,7 @@ local function try(hero: W.Hero, skill: C.Skill, blow: boolean): Answer
     if not lowered then return answer(words.marketUnchanged(offer), pay, true, false) end
     hero:setSkill(skill, rank - 1)
     Career.review(hero, false)
-    if rank == 1 then
+    if rank == C.mastery.basic then
         return answer(words.marketLastRank({rank = A.rankName[rank], skill = name}), done, true, false)
     end
     return answer(words.marketLowered(offer), pay, true, false)
@@ -66,9 +66,9 @@ end
 --    |    [OK]     [Stop]   |
 --    +----------------------+
 local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
-    local hit, leave = w:part(30722), w:part(30721)
+    local hit, leave = w:part(C.control.ok), w:part(C.control.cancel)
     -- A place counts from 1, so `names` and `icons` are one less than the first.
-    local marks: {Control}, names, icons = {5, 6}, 19, 9
+    local marks: {Control}, names, icons = {control.iconMark, control.nameMark}, 19, 9
     local function write(number: Control, text: string)
         local item = w:part(number)
         if item then item.text = text end
@@ -103,9 +103,9 @@ local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
         if item then item.clickable = true end
     end
     clear()
-    write(2, words.marketWelcome({gold = fee}))
-    write(3, onwards)
-    write(4, stop)
+    write(control.speech, words.marketWelcome({gold = fee}))
+    write(control.acceptText, onwards)
+    write(control.stopText, stop)
 
     local skill: C.Skill? = nil
     local looked, over, chosen = false, false, false
@@ -123,13 +123,13 @@ local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
         if picked then
             skill, looked = known[picked], false
             local x, y = corner(picked)
-            move(5, x - 5, y - 2)
-            move(6, x + 119, y - 2)
+            move(control.iconMark, x - 5, y - 2)
+            move(control.nameMark, x + 119, y - 2)
             for _, mark in ipairs(marks) do reveal(mark, true) end
             if hit then hit.enabled = true end
         elseif not skill then
             if hit then hit.enabled = false end
-            write(2, words.marketChoose())
+            write(control.speech, words.marketChoose())
             for place, id in ipairs(known) do
                 local x, y = corner(place)
                 local icon = w:part(icons + place)
@@ -146,8 +146,8 @@ local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
             local answer = try(hero, skill, looked)
             chosen, over = true, answer.over
             looked = looked or answer.more
-            write(2, answer.text)
-            write(3, answer.accept)
+            write(control.speech, answer.text)
+            write(control.acceptText, answer.accept)
         end
     end
     return chosen
@@ -190,7 +190,7 @@ local function open(hero: W.Hero): boolean
     local known = table.clone(hero.skillOrder)
     table.sort(known)
     ui:sound("Warlock Bank 01.wav")
-    local w = if #known <= places then ui:layout("ss_popup.txt", 233, false) else nil
+    local w = if #known <= places then ui:layout("ss_popup.txt", window.market, false) else nil
     local chosen = if w then counter(w, hero, known) else plain(hero, known)
     if w then w:close() end
     ui:refresh()

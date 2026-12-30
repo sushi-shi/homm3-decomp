@@ -49,7 +49,7 @@ end
 
 local function choose(hero: W.Hero, h: Henchman, troop: W.Troop): boolean
     local enhanced = Henchmen.enhanced()
-    local old = {unit = if enhanced and h.status == "active" then h.unit else -1, points = h.training}
+    local old = {unit = if enhanced and h.status == "active" then h.unit else C.creature.none, points = h.training}
     -- The last of a stack leaves its banners with the hero.
     if troop.count == 1 and Training.banners:get(troop) > hero.packRoom then return false end
     h.unit, h.status = troop.creature, "active"
@@ -67,7 +67,7 @@ local function refuse(hero: W.Hero, h: Henchman)
     if h.unit >= 0 and h.order > 0 and not hero:stow(banner) then return end
     -- Whoever refuses at once keeps the banner that comes for free.
     if h.status ~= "new" then h.order = 0 end
-    h.status, h.unit, h.experience, h.training = "declined", -1, 0, 0
+    h.status, h.unit, h.experience, h.training = "declined", C.creature.none, 0, 0
     Henchmen.save(hero, h)
 end
 
@@ -101,7 +101,7 @@ end
 -- army as well. A Henchman of the computer never changes: a fallen one waits
 -- for the next visit to a town.
 local function appoint(battle: W.Battle, side: C.Side, hero: W.Hero, h: Henchman)
-    local best, shots, fight = -1, -1, -1
+    local best, shots, fight = C.creature.none, -1, -1
     local function consider(unit: C.Creature)
         local kind = if Roster.eligible(unit) then game:creature(unit) else nil
         if kind and (kind.shots > shots or (kind.shots == shots and kind.fightValue > fight)) then
@@ -181,7 +181,7 @@ local function equip(hero: W.Hero, h: Henchman)
     if not piece then
         ui:message(text.noBanner(), {C.picture.artifact, banner})
     elseif ui:ask(text.giveBanner(), {C.picture.artifact, banner}) and piece:remove() then
-        h.order = 1
+        h.order = Training.order.health
         Henchmen.save(hero, h)
     end
 end
@@ -229,7 +229,7 @@ local function crest(e: E.Clicked, r: E.ClickedResult)
     elseif own and ui.held == banner and h.unit >= 0 and h.order == 0 and Henchmen.rates().ranks then
         -- The banner on the mouse pointer goes over to the Henchman.
         if ui:release() then
-            h.order = 1
+            h.order = Training.order.health
             Henchmen.save(hero, h)
             command(hero, h)
         end

@@ -41,21 +41,23 @@ local weights: {{number}} = {
 -- 6 on. A pair at the fourth rank opens one talent. "first" is the first of
 -- those, which the computer prefers.
 local function lessons(c: Commander): ({Commanders.Promotion}, Commanders.Promotion)
-    local known: C.Amount, advanced: C.Amount = Commanders.trained(c.skills, 1), Commanders.trained(c.skills, 2)
+    local known: C.Amount, advanced: C.Amount = Commanders.trained(c.skills, C.mastery.basic),
+        Commanders.trained(c.skills, C.mastery.advanced)
     local choices: {Commanders.Promotion} = {}
     for i: Commanders.Stat = 0, 5 do
         local rank: C.Mastery = c.skills[i]
         if rank >= Commanders.maxRank then continue end
         local allowed = if rank == 0 then known < Commanders.limit()
-            elseif rank < 4 then known > rank else rank == 4 and advanced >= 4
+            elseif rank < C.mastery.master then known > rank else rank == C.mastery.master and advanced >= 4
         if allowed then table.insert(choices, i) end
     end
     local first: Commanders.Promotion, id: Commanders.Talent = -1, 0
     for a: Commanders.Stat = 0, 4 do
         for b: Commanders.Stat = a + 1, 5 do
-            if c.skills[a] >= 4 and c.skills[b] >= 4 and not Commanders.has(c.abilities, id) then
-                if first < 0 then first = 6 + id end
-                if #choices < 6 then table.insert(choices, 6 + id) end
+            if c.skills[a] >= C.mastery.master and c.skills[b] >= C.mastery.master
+                and not Commanders.has(c.abilities, id) then
+                if first < 0 then first = Commanders.promotion.talent + id end
+                if #choices < 6 then table.insert(choices, Commanders.promotion.talent + id) end
             end
             id += 1
         end
@@ -78,8 +80,8 @@ local function automatic(hero: W.Hero, choices: {Commanders.Promotion},
 end
 
 local function learn(c: Commander, lesson: Commanders.Promotion)
-    if lesson >= 6 then
-        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson - 6))
+    if lesson >= Commanders.promotion.talent then
+        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson - Commanders.promotion.talent))
     elseif lesson >= 0 then
         c.skills[lesson] += 1
         if lesson == Commanders.stat.magic and c.resistanceRank < Commanders.maxRank then c.resistanceRank += 1 end
@@ -135,7 +137,7 @@ end
 local function learned(e: E.Learned, _: E.LearnedResult)
     local hero = assert(e.hero)
     Service.settle(hero)
-    if e.gained == 0 and Commanders.kept:get(hero) == 0 then return end
+    if e.gained == 0 and Commanders.kept:get(hero) == Commanders.record.none then return end
     local c = Commanders.alive(hero)
     if not c then return end
     local owner = hero.owner
@@ -144,7 +146,9 @@ local function learned(e: E.Learned, _: E.LearnedResult)
         Commanders.save(hero, c)
         if owner and pay > 0 then
             pay = math.min(pay, maxValue - owner:resource(gold))
-            if owner:give(gold, pay) then ui:found(game:cell("znpc00.txt", 175, 1) or "", gold, pay) end
+            if owner:give(gold, pay) then
+                ui:found(game:cell("znpc00.txt", Commanders.line.bodiesSold, Commanders.column.text) or "", gold, pay)
+            end
         end
     end
     train(hero, c, not e.setup and owner ~= nil and owner.present)
@@ -154,7 +158,7 @@ end
 local function found(_e: E.MapRead, _: E.MapReadResult)
     if not Commanders.starts() then return end
     for _, hero in ipairs(game.heroes) do
-        if Commanders.kept:get(hero) ~= 0 then continue end
+        if Commanders.kept:get(hero) ~= Commanders.record.none then continue end
         local c = Commanders.fresh(hero)
         if hero.experience ~= 0 then credit(hero, c, hero.experience, true) end
         Commanders.save(hero, c)
@@ -165,7 +169,7 @@ end
 local function restored(e: E.Ready, _: E.ReadyResult)
     if not e.loading or not Commanders.starts() then return end
     for _, hero in ipairs(game.heroes) do
-        if Commanders.kept:get(hero) == 0 then Commanders.save(hero, Commanders.fresh(hero)) end
+        if Commanders.kept:get(hero) == Commanders.record.none then Commanders.save(hero, Commanders.fresh(hero)) end
     end
 end
 
@@ -201,7 +205,7 @@ local function chooseClass(): ClassChoice?
     table.insert(rows, text.automatic())
     table.insert(rows, text.cancel())
     local row: ClassRow? = ui:radio(text.title(), rows, 1)
-    return if row and row <= 10 then row - 1 else nil
+    return if row and row <= classRow.automatic then row - 1 else nil
 end
 
 -- A town of the hero's side hires a Commander or revives the fallen one. True
@@ -218,7 +222,10 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
         local built = 0
         while built < 5 and town:has(C.building.mageGuild1 + built) do built += 1 end
         if built < guild then
-            if asking then ui:message(game:cell("znpc00.txt", 182 + guild, 1) or "", portrait) end
+            if asking then
+                ui:message(game:cell("znpc00.txt", Commanders.line.needsGuild + guild, Commanders.column.text) or "",
+                    portrait)
+            end
             return true
         end
     end
@@ -246,7 +253,7 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
     if asking and Commanders.chosen() then
         local class: ClassChoice? = chooseClass()
         if not class then return true end
-        if class < 9 then c.faction = class end
+        if class < classChoice.automatic then c.faction = class end
     elseif Commanders.enhanced() and not Commanders.chosen() then
         c.faction = town.faction
     end
@@ -285,8 +292,8 @@ local function dress(e: E.Visited, _: E.VisitedResult)
     for _, piece in ipairs(hero.pack) do
         local item = piece.artifact
         if not Commanders.wearable(item) or Commanders.wearing(c, item) then continue end
-        while place < 6 and c.equipment[place] >= 0 do place += 1 end
-        if place == 6 then break end
+        while place < Commanders.place.full and c.equipment[place] >= 0 do place += 1 end
+        if place == Commanders.place.full then break end
         if piece:remove() then
             c.equipment[place], c.battles[place] = item, 0
             changed = true

@@ -11,7 +11,7 @@ local gold = C.resource.gold
 local game = W.game
 
 local function newWeek(): boolean
-    return game.weekday == 1 and game.day > 1
+    return game.weekday == C.weekday.monday and game.day > 1
 end
 
 -- Each week two in a hundred of every living kind for a rank of Leadership.

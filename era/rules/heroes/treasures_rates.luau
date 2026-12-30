@@ -19,8 +19,8 @@ end
 -- uses the same allowance in hundreds of gold per item. The level is the
 -- difficulty of the game.
 local function allowance(q: G.Value): G.Term?
-    if q.level :: C.Difficulty == 0 then return nil end
-    local limit = if q.level :: C.Difficulty == 4 then 100 else 1000 // (2 ^ (q.level - 1))
+    if q.level :: C.Difficulty == C.difficulty.easy then return nil end
+    local limit = if q.level :: C.Difficulty == C.difficulty.impossible then 100 else 1000 // (2 ^ (q.level - 1))
     return {op = "cap", n = limit}
 end
 

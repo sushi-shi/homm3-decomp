@@ -37,7 +37,7 @@ local function overnight(hero: W.Hero): number
 end
 
 -- The row of the general texts about the spell points of a hero.
-local spellPoints = 206
+local spellPoints = C.phrase.heroSpellPointsDetailsFormat
 
 local function forecast(e: E.Clicked, r: E.ClickedResult)
     local hero, ui = e.hero, W.ui

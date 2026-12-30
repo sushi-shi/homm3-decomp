@@ -120,7 +120,7 @@ local function offered(e: E.HeroOffered, _: E.HeroOfferedResult)
 end
 
 local function weekly(e: E.TurnStarted, _: E.TurnStartedResult)
-    if W.game.weekday ~= 1 then return end
+    if W.game.weekday ~= C.weekday.monday then return end
     for _, hero in ipairs(assert(e.player).tavern) do recruit(hero) end
 end
 

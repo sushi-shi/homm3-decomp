@@ -43,25 +43,26 @@ local function shuffled(initial: {number}): {number}
     return choices[1 + G.roll(0, #choices - 1)]
 end
 
+-- By the place in the lists, where Power is the third and Knowledge the fourth.
 local function minimum(stat: number): number
     return if stat >= 3 then 1 else 0
 end
 
 local function project(initial: {number}, limit: number, draw: Tarot): ({number}, string)
     local result = table.clone(initial)
-    if draw < 24 then
+    if draw < tarot.hierophant then
         local stat = draw % 4 + 1
         local face = draw // 4
         result[stat] = G.measure("power", initial[stat], {rank = face, low = minimum(stat), high = limit})
         return result, words.suit({face = faces[face + 1](), suit = suits[stat]()})
-    elseif draw == 24 then
+    elseif draw == tarot.hierophant then
         local average = (initial[1] + initial[2] + initial[3] + initial[4] + 3) // 4
         return {average, average, average, average}, words.hierophant()
-    elseif draw == 25 then
+    elseif draw == tarot.fool then
         return shuffled(initial), words.fool()
     end
 
-    local sacrificed = draw - 26 + 1
+    local sacrificed = draw - tarot.emperor + 1
     local floor = minimum(sacrificed)
     local share = G.measure("reward", initial[sacrificed] - floor, {high = limit})
     for stat = 1, 4 do
@@ -95,7 +96,8 @@ local function draw(e: E.HeroFights, _: E.HeroFightsResult)
         local value = hero:rawPrimary(stat - 1)
         initial[stat] = if value > 0 and (limit == 99 or value <= limit) then math.min(value, limit) else minimum(stat)
     end
-    local projected, card = project(initial, limit, G.roll(0, if W.game.difficulty <= 1 then 25 else 29))
+    local projected, card = project(initial, limit, G.roll(0,
+        if W.game.difficulty <= C.difficulty.normal then tarot.fool else tarot.hermit))
     local capacity = hero.maxMana
     for stat = 1, 4 do
         projected[stat] = math.clamp(projected[stat], minimum(stat), limit)

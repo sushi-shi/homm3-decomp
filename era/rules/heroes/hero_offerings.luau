@@ -28,7 +28,7 @@ local function exchange(id: C.Item, quality: C.Quality, level: number, learning:
     end
     -- Only treasures, minor and major artifacts and relics have a value.
     if id <= item.firstAidTent or id == item.artifactLock or id == item.highlightedSlot
-        or quality < 1 or quality > 4 then return nil end
+        or quality < C.quality.treasure or quality > C.quality.relic then return nil end
     local worth = G.measure("reward", 0, {rank = learning, level = quality, high = 1000000})
     local amount = math.min(room, 1000000, worth * rate // 100)
     return if amount > 0 then {gain = "experience", amount = amount, days = 0} else nil
@@ -40,7 +40,7 @@ local function offer(hero: W.Hero, piece: W.Piece): Offer?
     local id, place, packed = piece.artifact, piece.place, not piece.worn
     local artifact = W.game:artifact(id)
     -- War machines and the spell book stay.
-    if not artifact or (not packed and place >= 14 and place <= 18) then return nil end
+    if not artifact or (not packed and place >= C.place.warMachine1 and place <= C.place.spellbook) then return nil end
     local scroll = piece.spell
     if id == item.spellScroll and (scroll < 0 or scroll > spell.summonAirElemental) then return nil end
     local room = if id == item.spellScroll then 32767 - hero.mana else hero.experienceRoom
@@ -131,7 +131,8 @@ local function giveUp(hero: W.Hero, rate: number)
     for _, piece in ipairs(hero.pack) do
         local id = piece.artifact
         local artifact = W.game:artifact(id)
-        if not artifact or id <= item.firstAidTent or artifact.quality > 2 or artifact.set >= 0 or artifact.part >= 0
+        if not artifact or id <= item.firstAidTent or artifact.quality > C.quality.minor
+            or artifact.set >= 0 or artifact.part >= 0
             or (id >= item.axeOfSmashing and id < item.crimsonShieldOfRetribution) or id > item.gateKey then
             continue
         end

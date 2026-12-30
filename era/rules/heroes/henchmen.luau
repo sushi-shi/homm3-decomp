@@ -58,7 +58,7 @@ local function of(hero: W.Hero?): Henchman?
     }
     -- The next map of a campaign can be one of an edition without the creature.
     if h.unit >= 0 and not game:creature(h.unit) then
-        h.status, h.unit, h.experience, h.training = "new", -1, 0, 0
+        h.status, h.unit, h.experience, h.training = "new", C.creature.none, 0, 0
     end
     return h
 end
@@ -116,11 +116,13 @@ local function rates(): Rates
         local value = if better then field:get() - 1 else -1
         if value >= 0 and value <= limits[i] then values[i] = value end
     end
-    local ranks = better and Ranks.lasting() and values[7] == 1
+    local ranks = better and Ranks.lasting() and values[rate.ranks] == 1
     return {
-        victory = values[1], random = values[2], share = if better then values[3] else 0, level = values[4],
-        day = values[5], computer = values[6], ranks = ranks, free = ranks and values[8] == 1,
-        anywhere = better and values[9] == 1,
+        victory = values[rate.victory], random = values[rate.random],
+        share = if better then values[rate.share] else 0, level = values[rate.level],
+        day = values[rate.day], computer = values[rate.computer],
+        ranks = ranks, free = ranks and values[rate.free] == 1,
+        anywhere = better and values[rate.anywhere] == 1,
     }
 end
 
@@ -129,13 +131,13 @@ local function setRates(values: {[Rate]: number})
     -- Whoever has a Henchman or a banner already keeps the record.
     if not rates().free or game.day > 1 then return end
     for _, hero in ipairs(game.heroes) do
-        if status:get(hero) == 0 and banner:get(hero) == 0 then banner:set(hero, 1) end
+        if status:get(hero) == record.none and banner:get(hero) == 0 then banner:set(hero, Training.order.health) end
     end
 end
 
 -- ------------------------------------------------------------ in a battle
 
--- The number of its stack, `C.saved.none` without one.
+-- The number of its stack, 0 without one.
 local post = State.side("henchman.stack")
 
 local function stack(battle: W.Battle, side: C.Side): W.Stack?

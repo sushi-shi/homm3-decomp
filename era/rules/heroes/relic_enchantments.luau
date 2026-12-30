@@ -7,7 +7,7 @@ local W = require("../api/world")
 local Inventory = require("./relic_inventory")
 
 local a, m, spell = C.item, C.creature, Inventory.spell
-local keepSkeletons = bit32.lshift(1, 6)
+local keepSkeletons = bit32.lshift(1, Inventory.gift.skeletonWarriors)
 local promotions = {
     { relic = a.deadMansBoots, unit = m.skeleton, upgrade = m.skeletonWarrior, undead = true },
     { relic = a.vampiresCowl, unit = m.vampire, upgrade = m.nosferatu, undead = true },
@@ -55,7 +55,7 @@ local function rarity(_: E.MapPrepared, _r: E.MapPreparedResult)
             if artifact then artifact.quality = quality end
         end
     end
-    classify(diplomacy, 1)
+    classify(diplomacy, C.quality.treasure)
     for quality, items in ipairs(classes) do classify(items, quality) end
 end
 
@@ -70,7 +70,7 @@ local function regalia(e: E.HeroNumber, r: E.HeroNumberResult)
         if hero:equipped(id) > 0 then points += 1 end
     end
     if e.what == "diplomacy" then
-        r.value = math.min(3, r.value + points)
+        r.value = math.min(C.mastery.expert, r.value + points)
     elseif points == 3 then
         -- An army beyond counting stays beyond counting.
         r.value = if r.value < 0 then 2147483647 else math.min(2147483647, 3 * r.value)
@@ -106,7 +106,7 @@ local function aura(e: E.BattleSetup, _: E.BattleSetupResult)
         local function lay(group: C.Side, id: C.Spell, livingOnly: boolean)
             for _, stack in ipairs(battle:stacks(group)) do
                 if stack.alive and (not livingOnly or stack:is(C.trait.alive)) and stack:accepts(id, side) then
-                    stack:affect(id, rounds, 0)
+                    stack:affect(id, rounds, C.mastery.none)
                 end
             end
         end

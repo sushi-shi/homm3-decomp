@@ -62,16 +62,16 @@ end
 
 local function reveal(e: E.BattleStarted, _: E.BattleStartedResult)
     local battle = e.battle
-    local hero = battle:hero(0)
+    local hero = battle:hero(C.side.attacker)
     if not hero or battle.quick then return end
     local reduced: {number} = {}
-    for _, stack in ipairs(battle:stacks(1)) do
+    for _, stack in ipairs(battle:stacks(C.side.defender)) do
         if stack.alive and stack.slot > 0 and stripped[stack.slot]:get(hero) > 0 then table.insert(reduced, stack.id) end
     end
     if #reduced == 0 then return end
     W.ui:sound("Resurect.wav")
     battle:show(C.effect.landMineExplosion, reduced)
-    local defender = battle:hero(1)
+    local defender = battle:hero(C.side.defender)
     W.ui:log(if defender
         then T.disarm.enemyArmy({defender = defender.name, hero = hero.name})
         else T.disarm.wanderingMonsters({hero = hero.name}))

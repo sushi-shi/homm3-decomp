@@ -4,7 +4,7 @@ local G = require("../api/game")
 
 -- Wider skill lists require more points for the same career grade.
 local function progression(q: G.Value): G.Term
-    return {op = "add", n = if q.rank == 5 then 14 else 10}
+    return {op = "add", n = if q.rank == C.mastery.grandmaster then 14 else 10}
 end
 
 -- Extra points for heroes who chose easier careers.

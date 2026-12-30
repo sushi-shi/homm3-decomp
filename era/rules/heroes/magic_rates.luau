@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 
 -- A charged Arrow starts with one damage per unspent mana. The cast's
@@ -24,7 +25,7 @@ end
 export type Face = number
 local face = table.freeze({invertedAce = 0, ace = 1, page = 2, knight = 3, queen = 4, king = 5})
 local function suit(q: G.Value): G.Term
-    return {op = "add", n = if q.rank :: Face == 0 then -1 else q.rank}
+    return {op = "add", n = if q.rank :: Face == face.invertedAce then -1 else q.rank}
 end
 
 -- An inverted face divides the sacrificed points among three other stats.
@@ -43,7 +44,7 @@ end
 
 -- Compute the remaining mana first so fractional sealed points round up.
 local function available(q: G.Value): G.Term
-    return {op = "scale", n = 9000 - 1000 * math.min(3, q.rank)}
+    return {op = "scale", n = 9000 - 1000 * math.min(C.mastery.expert, q.rank)}
 end
 
 local function disarm(q: G.Value): G.Term

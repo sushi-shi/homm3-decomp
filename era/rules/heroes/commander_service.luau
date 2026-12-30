@@ -33,8 +33,8 @@ local function settle(hero: W.Hero)
     fate:set(hero, 0)
     local c = Commanders.alive(hero)
     if not c then return end
-    c.spoils = last == 1
-    if last == 1 then
+    c.spoils = last == Roster.outcome.stood
+    if last == Roster.outcome.stood then
         for i: Commanders.Place = 0, 5 do
             if c.equipment[i] >= 0 and c.battles[i] < 10000 then c.battles[i] += 1 end
         end

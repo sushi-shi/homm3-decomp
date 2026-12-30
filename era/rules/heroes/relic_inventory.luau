@@ -48,7 +48,7 @@ end
 -- The heroes whose relics work on this first morning of a week.
 local function monday(e: E.TurnStarted): {W.Hero}
     local player = e.player
-    return if player and W.game.day > 1 and W.game.weekday == 1 then player.allHeroes else {}
+    return if player and W.game.day > 1 and W.game.weekday == C.weekday.monday then player.allHeroes else {}
 end
 
 return table.freeze({ gift = gift, spell = spell, append = append, toggle = toggle, paused = paused, monday = monday })
