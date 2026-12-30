@@ -31,7 +31,7 @@ namespace {
 enum Stage {
     FormationStage = BattleDeployStageFormation, RescueStage = BattleDeployStageRescue,
     OpeningStage = BattleDeployStageOpening, FieldStage = BattleDeployStageField,
-    OpenedStage = BattleDeployStageOpened, ReinforceStage = BattleDeployStageReinforce
+    OpenedStage = BattleDeployStageOpened
 };
 enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1 };
 
@@ -72,10 +72,7 @@ void field(BattleDeploy& e, const combatManager& battle)
     e.fortified = battle.fortificationLevel > eFortificationNone;
     int i;
     for (i = 0; i < COMBAT_GRID_CELLS; ++i)
-        e.blocked[i] = battle.cell[i].HasArmy() ||
-            (e.stage == ReinforceStage && (battle.cell[i].attributes & hexcell::IS_OBSTACLIZED)) ||
-            (e.stage == ReinforceStage &&
-             (battle.cell[i].obstacleIndex >= 0 || combatManager::InInvisibleColumn(i) || battle.HexIsBlocked(i)));
+        e.blocked[i] = battle.cell[i].HasArmy();
     for (i = 0; i < 3; ++i)
         e.wide[i] = (akCreatureTypeTraits[eCreatureBallista + i].attributes & creatureDoubleWide) != 0;
     describeLeaders(e, battle);
@@ -152,7 +149,7 @@ bool validField(const BattleDeploy& e, const BattleDeployResult& r, combatManage
             gap[i / Slots] = true;
         if (!edit.unit && !edit.hex && !edit.extra && !edit.morale && !edit.health && !edit.attack && !edit.defense)
             continue;
-        if (!battle || gpCombatManager != battle || e.stage == ReinforceStage)
+        if (!battle || gpCombatManager != battle)
             return false;
         const int side = i / Slots;
         const army& old = battle->Armies[side][i % Slots];
@@ -203,36 +200,6 @@ void applyField(const BattleDeployResult& r, combatManager* battle)
     }
 }
 
-// The script chooses the final cells from the current board. Check the
-// whole wave before adding any of its stacks.
-bool validArrivals(const BattleDeploy& e, const GuardHex* stacks)
-{
-    int i;
-    if (e.stage != ReinforceStage) {
-        for (i = 0; i < 15; ++i)
-            if (stacks[i].count)
-                return false;
-        return true;
-    }
-    if (!validReinforcements(stacks))
-        return false;
-    bool occupied[COMBAT_GRID_CELLS] = {false};
-    int room[2] = {0, 0};
-    for (i = 0; i < 2 * Slots; ++i)
-        if (e.vacant[i])
-            ++room[i / Slots];
-    for (i = 0; i < 15; ++i) {
-        const GuardHex& stack = stacks[i];
-        if (!stack.count)
-            continue;
-        const int side = stack.ally ? 0 : 1;
-        if (!room[side]-- || !reserve(e, occupied, stack.hex) ||
-            (e.footprint[stack.unit] == 2 && !reserve(e, occupied, stack.hex + (side ? -1 : 1))))
-            return false;
-    }
-    return true;
-}
-
 // Positions are provisional until all subscribers finish. A rejected
 // edit leaves the previous complete plan for the next subscriber.
 bool accept(BattleDeploy& e, const BattleDeployResult& r, combatManager* battle)
@@ -253,7 +220,7 @@ bool accept(BattleDeploy& e, const BattleDeployResult& r, combatManager* battle)
         if (e.stage != OpeningStage || leader.id < 0 || level < eMasteryNone || level > eMasteryExpert)
             return false;
     }
-    if (!validArrivals(e, r.arrivals) || !validField(e, r, battle))
+    if (!validField(e, r, battle))
         return false;
     if (e.stage == OpeningStage) {
         for (i = 0; i < 2 * kNumSecSkills; ++i)
@@ -294,8 +261,6 @@ static void deploy(BattleDeploy& e, combatManager* battle = NULL)
         }
         cells.commit();
         applyField(r, battle);
-        if (battle && e.stage == ReinforceStage)
-            placeArrivals(*battle, r.arrivals);
     }
 }
 
@@ -425,22 +390,6 @@ void fieldDeployment(combatManager& battle)
         return;
     BattleDeploy e = {0};
     e.stage = FieldStage;
-    deploy(e, &battle);
-}
-
-void reinforce(combatManager& battle)
-{
-    BattleDeploy e = {0};
-    if (!BattlePreparation::wandering(e.encounter))
-        return;
-    e.stage = ReinforceStage;
-    challenge(e.options);
-    int i;
-    for (i = 0; i < 112; ++i)
-        e.roster[i] = gDwellingType[i / 14][i % 14];
-    for (i = 0; i < 197; ++i)
-        if (unitAvailable(i))
-            e.footprint[i] = (akCreatureTypeTraits[i].attributes & creatureDoubleWide) ? 2 : 1;
     deploy(e, &battle);
 }
 

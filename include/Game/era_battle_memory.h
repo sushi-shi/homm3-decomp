@@ -52,7 +52,6 @@ public:
     // The numbers that rules keep for this battle, NULL outside of one.
     static Store::BattleValues* fields() { return s_active ? &s_active->m_fields : 0; }
     void retry();
-    bool deferRewards(BattleStorage& pending);
 };
 
 // Snapshot, preflight and commit use the same listener and attempt. The

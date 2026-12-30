@@ -356,9 +356,9 @@
     "description": "Track each hero's encounters, deploy reinforcements and settle victories and defeats.",
     "shared": ["karmic_battles", "tougher_karma"],
     "events": {
-      "BattlePrepare": "karmic_reinforcements.prepare",
-      "BattleDeploy": "karmic_reinforcements.deploy",
-      "BattleReward": "karmic_reinforcements.settle"
+      "HeroFights": {"rule": "karmic_reinforcements.prepare", "priority": 9000, "when": {"side": 0}},
+      "BattleStarted": {"rule": "karmic_reinforcements.deploy", "priority": 3000},
+      "HeroFought": {"rule": "karmic_reinforcements.settle", "when": {"side": 0}}
     }
   },
   "karmic_battles": {

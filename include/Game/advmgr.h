@@ -16,7 +16,7 @@
 #include "struct.h"
 #include "adventure_info.h"
 
-namespace Era { class AdventureVisit; class MonsterEncounter; }
+namespace Era { class AdventureVisit; }
 class TAdventureMapWindow;
 class BlackBoxData;
 class CNetMsgHandler;
@@ -540,7 +540,7 @@ public:
                            type_point point, enum TCreatureType monType2,
                            i32 numMons2, i32 numGroups2,
                            enum TCreatureType monType3, i32 numMons3,
-                           i32 numGroups3, Era::MonsterEncounter* encounter = 0);
+                           i32 numGroups3, bool band = false);
     void DoWhirlpool(class hero* who);
     bool DoSystemOptions();
     void HeroLoses(class hero* who, i32 vanish_sound);
@@ -571,7 +571,7 @@ public:
                  class town* rightTown, class hero* rightHero,
                  armyGroup* rightArmyGroup, i32 iSeed = RANDOM_COMBAT_SEED,
                  bool bFinishHeroes = true, bool alternate_layout = false,
-                 Era::MonsterEncounter* encounter = 0);
+                 bool band = false);
     // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;
     type_point map_origin;

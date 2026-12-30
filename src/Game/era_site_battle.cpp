@@ -101,30 +101,4 @@ int summonPosition(const combatManager& battle,int proposed,int side,int unit,in
     return -1;
 }
 
-bool validReinforcements(const GuardHex* stacks)
-{
-    for (int i = 0; i < 15; ++i) {
-        const GuardHex& stack = stacks[i];
-        if (!stack.count) {
-            if (stack.hex || stack.unit || stack.ally)
-                return false;
-        } else if (!unitAvailable(stack.unit) || combatManager::InInvisibleColumn(stack.hex))
-            return false;
-    }
-    return true;
-}
-
-// The script has chosen free hexes. A wide stack needs both of its own.
-void placeArrivals(combatManager& battle, const GuardHex* stacks)
-{
-    for (int i = 0; i < 15; ++i) {
-        const GuardHex& stack = stacks[i];
-        const int side = stack.ally ? 0 : 1;
-        if (!stack.count || !unitAvailable(stack.unit))
-            continue;
-        const int hex = summonPosition(battle, stack.hex, side, stack.unit, 0);
-        if (hex >= 0)
-            battle.AddArmy(ECombatSide(side), TCreatureType(stack.unit), stack.count, hex, 0, 0);
-    }
-}
 } // namespace Era

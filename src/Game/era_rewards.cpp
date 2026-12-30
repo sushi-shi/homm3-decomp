@@ -17,7 +17,6 @@
 #include "era_achievements.h"
 #include "era_changes.h"
 #include "era_dialog.h"
-#include "era_difficulty.h"
 #include "era_night.h"
 #include "era_ranks.h"
 #include "era_rewards.h"
@@ -548,7 +547,7 @@ struct FieldDelivery {
 }
 
 bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
-                  const int units[2][7], const int counts[2][7], const BattleEncounter* encounter, bool simulated)
+                  const int units[2][7], const int counts[2][7])
 {
     if (!handles(onBattleReward))
         return true;
@@ -568,7 +567,6 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             memset(&e, 0, sizeof(e));
             memset(&r, 0, sizeof(r));
             e.stage = stage;
-            e.simulated = simulated;
             e.step = step;
             e.request = request;
             e.side = unsigned(winner) < 2 ? winner : -1;
@@ -578,23 +576,7 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             e.loser = e.side < 0 ? -1 : ids[1 - winner];
             e.human = human;
             e.interactive = unsigned(giCurPlayer) < kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
-            if (stage == FieldDefeat) {
-                // HeroLoses can already have released this hero. Keep only
-                // the original identity and defeat counter, never a wallet.
-                e.recipient.id = e.attacker;
-                e.recipient.owner = e.wallet.player = -1;
-                e.encounter.unit = -1;
-                e.encounter.human = human;
-                if (unsigned(e.attacker) < kNumHeroes)
-                    e.encounter.counter = read(KarmicBattles, e.attacker);
-                challenge(e.options);
-            } else {
-                if (encounter) {
-                    e.encounter = *encounter;
-                    challenge(e.options);
-                }
-                describe(e, actor.h, side, units ? units[side] : NULL, counts ? counts[side] : NULL);
-            }
+            describe(e, actor.h, side, units ? units[side] : NULL, counts ? counts[side] : NULL);
             BattleMemory cells(who, e.left, e.right);
             if (!emitOne(who, e, r))
                 break;
@@ -603,8 +585,6 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             if (((progress || r.field.token) && (stage != FieldSpoils || !provides(who,"careers") ||
                  !e.recipient.retained || ask || (posted[side] & progress) ||
                  !roomForProgress(e.recipient, progress, r.field.token))) ||
-                (r.setCounter && (stage != FieldDefeat || unsigned(e.attacker) >= kNumHeroes)) ||
-                (r.counter && !r.setCounter) || (stage == FieldDefeat && (r.next || r.field.kind)) ||
                 edits(r) || r.followers || r.followerUnit || r.more || r.merits[0].gain || r.merits[1].gain ||
                 (ask && (request != DirectAward || r.field.kind || e.recipient.owner < 0)) ||
                 (r.next == ArtifactDraw && r.field.quality != 2 && r.field.quality != 4) ||
@@ -622,8 +602,6 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
                 break;
             }
             cells.commit();
-            if (r.setCounter)
-                store(KarmicBattles, e.attacker, r.counter);
             if (progress) {
                 advanceProgress(actor.id, progress);
                 posted[side] |= progress;
@@ -715,7 +693,7 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
                 rejectRequest(who, "invalid follower transfer or payment");
                 break;
             }
-            if (r.setCounter || r.counter || r.next || r.field.kind || r.field.token || progressBits(r.field.progress) ||
+            if (r.next || r.field.kind || r.field.token || progressBits(r.field.progress) ||
                 (step == 3 && r.more) || int(award) + int(edit) > 1 ||
                 (award && (e.winner < 0 || !handles(onAchievement)))) {
                 rejectRequest(who, "incompatible battle rewards or too many steps");

@@ -3,6 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
+local W = require("../api/world")
 local words = T.cards_of_prophecy
 
 local faces = table.freeze({words.invertedAce, words.ace, words.page, words.knight, words.queen, words.king})
@@ -61,33 +63,59 @@ local function project(initial: {number}, limit: number, draw: number): ({number
     return result, words.inverted({card = inverted[sacrificed]()})
 end
 
-local function draw(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "effects" or not e.worn[C.item.cardsOfProphecy] or e.remote then return end
-    local limit = if e.unsignedStats then 249 else 99
-    local initial: {number} = {}
-    for stat = 1, 4 do
-        local value = e.power[stat - 1]
-        initial[stat] = if value > 0 and (not e.unsignedStats or value <= limit)
-            then math.min(value, limit) else minimum(stat)
-    end
-    local projected, card = project(initial, limit, G.roll(0, if e.difficulty <= 1 then 25 else 29))
-    for stat = 1, 4 do
-        projected[stat] = math.clamp(projected[stat], minimum(stat), limit)
-        if projected[stat] ~= initial[stat] then
-            r.change[stat - 1] = projected[stat] - e.power[stat - 1]
-        end
-    end
+-- What the cards have added to a hero for the fight. The player may have
+-- asked not to hear of it.
+local loans = table.freeze({
+    State.hero("cards_of_prophecy.attack"), State.hero("cards_of_prophecy.defense"),
+    State.hero("cards_of_prophecy.power"), State.hero("cards_of_prophecy.knowledge"),
+})
+local borrowed = State.hero("cards_of_prophecy.mana")
+local muted = State.player("messages.prophecy")
 
-    -- The draw happens once per encounter. An opposing mana seal releases
-    -- its own share before this Knowledge loan is settled.
-    local gained = e.capacityByKnowledge[projected[4]] - e.capacityByKnowledge[initial[4]]
-    r.mana = math.clamp(gained, -math.max(0, e.mana), 32767 - e.mana)
-    r.borrowed = r.mana
-    r.artifact = C.item.cardsOfProphecy
-    r.notice = words.draw({
-        card = card, hero = e.hero, attack = projected[1], defense = projected[2],
-        power = projected[3], knowledge = projected[4],
-    })
+local function lend(hero: W.Hero, stat: number, amount: number): number
+    local change = math.clamp(amount, -hero:rawPrimary(stat), hero:primaryRoom(stat))
+    return if change ~= 0 and hero:improve(stat, change) then change else 0
 end
 
-return table.freeze({draw = draw, describe = describe})
+local function draw(e: E.HeroFights, _: E.HeroFightsResult)
+    local hero, player, enemy = e.hero, e.player, e.enemy
+    if hero.guest or not player or not hero:wears(C.item.cardsOfProphecy) then return end
+    -- No cards are drawn if one of the two players sits at another computer.
+    if player.human and enemy and enemy.human and not (player.present and enemy.present) then return end
+    local limit = W.game.rules.primaryTop
+    local initial: {number} = {}
+    for stat = 1, 4 do
+        local value = hero:rawPrimary(stat - 1)
+        initial[stat] = if value > 0 and (limit == 99 or value <= limit) then math.min(value, limit) else minimum(stat)
+    end
+    local projected, card = project(initial, limit, G.roll(0, if W.game.difficulty <= 1 then 25 else 29))
+    local capacity = hero.maxMana
+    for stat = 1, 4 do
+        projected[stat] = math.clamp(projected[stat], minimum(stat), limit)
+        local change = if projected[stat] == initial[stat] then 0 else projected[stat] - hero:rawPrimary(stat - 1)
+        loans[stat]:set(hero, lend(hero, stat - 1, change))
+    end
+
+    -- New Knowledge brings its spell points at once and takes them away again.
+    local mana = math.clamp(hero.maxMana - capacity, -hero.mana, 32767 - hero.mana)
+    hero.mana += mana
+    borrowed:set(hero, mana)
+    if muted:on(player) then return end
+    player:message(words.draw({
+        card = card, hero = hero.name, attack = projected[1], defense = projected[2],
+        power = projected[3], knowledge = projected[4],
+    }), {C.picture.artifact, C.item.cardsOfProphecy})
+end
+
+local function giveBack(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero = e.hero
+    if hero.guest then return end
+    for stat = 1, 4 do
+        lend(hero, stat - 1, -loans[stat]:get(hero))
+        loans[stat]:set(hero, 0)
+    end
+    hero.mana = math.clamp(hero.mana - borrowed:get(hero), 0, 32767)
+    borrowed:set(hero, 0)
+end
+
+return table.freeze({draw = draw, giveBack = giveBack, describe = describe})

@@ -129,7 +129,6 @@ int roundNow()
 // _NoMoreTactic (0x75D04A), then the scripts by the number of their file.
 void endTactics(combatManager& battle)
 {
-    reinforce(battle);
     clearResumedTurn();
     guardsPlaced(battle);
     deployTraining(battle);

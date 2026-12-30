@@ -10,8 +10,6 @@ class combatManager;
 
 // What ERA_SystemOptionsExtension does before a battle.
 namespace Era {
-struct BattlePrepare;
-struct BattlePrepareResult;
 struct Listener;
 class LandmarkBattle;
 // The way of a hero that the player moves, with the event at its end. A battle in it comes
@@ -39,26 +37,7 @@ i32 eventsToSave(i32 count);
 // On committing the pre-battle save, highlight the full slot in Load Game.
 void savedBattleSlot(const char* slot);
 
-struct BattleEncounter;
-
-// A wandering troop can cause several attempts, but there is only one
-// draw and one adventure reward. An unrelated fight has no such caller.
-class MonsterEncounter {
-    BattleStorage m_storage;
-    MemoryActor m_map;
-    int m_id, m_owner, m_unit, m_count, m_counter, m_roll, m_seed;
-    bool m_human, m_simulated, m_started, m_ready;
-    void describe(BattleEncounter& out) const;
-    MonsterEncounter(const MonsterEncounter&);
-    void operator=(const MonsterEncounter&);
-    friend class BattlePreparation;
-public:
-    MonsterEncounter(const hero& attacker, int unit, int count);
-    bool settle(bool won, bool human);
-};
-
-// One encounter may contain multiple attempts. Only its final attempt
-// returns temporary primary skills and unused mana.
+// One encounter may contain multiple attempts.
 class BattlePreparation {
     BattleStorage m_storage;
     MemoryActor m_map;
@@ -68,12 +47,8 @@ class BattlePreparation {
         bool retreated, surrendered;
     } m_return;
     void startAttempt();
-    struct Loan {
-        int id, owner, stats[4], mana;
-    } m_loan[2];
     BattlePreparation* m_outer;
     LandmarkBattle* m_frame;
-    MonsterEncounter* m_monsters;
     static BattlePreparation* s_current;
     friend bool unseenBattle();
     const int m_quick, m_spells, m_attacker, m_defender;
@@ -82,19 +57,14 @@ class BattlePreparation {
 
     BattlePreparation(const BattlePreparation&);
     void operator=(const BattlePreparation&);
-    void phase(int stage, const hero* left, const hero* right);
     void engage(const hero* left, const hero* right, const armyGroup* a, const armyGroup* b);
 
 public:
-    BattlePreparation(const hero* left, int defender, MonsterEncounter* monsters = 0);
+    BattlePreparation(const hero* left, int defender);
     ~BattlePreparation();
     void route(const hero* left, const hero* right, armyGroup* a, armyGroup* b);
     bool fullBattle() const { return m_full; }
     int shortcut() const { return m_shortcut; }
-    void effects(const hero* left, const hero* right);
-    void encounter(const hero* left, const hero* right, bool human, bool simulated);
-    static bool wandering(BattleEncounter& out);
-    void restore();
     void byHand();
     void retry();
 };

@@ -27,7 +27,6 @@ struct OpeningFormation {
 
 struct BattleDeploy;
 void rescueDeployment(BattleDeploy& e);
-void reinforce(combatManager& battle);
 // After initial field effects, before the first turn.
 void fieldDeployment(combatManager& battle);
 // After NextArmy, including quick combat. Simulated battles skip this stage.

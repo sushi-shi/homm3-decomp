@@ -140,19 +140,6 @@ void BattleStorage::retry()
     m_id = ++s_attemptId;
 }
 
-// The map reward happens after DoCombat returns. Carry just the final
-// attempt's cells back to the waiting encounter, never to a parent battle.
-bool BattleStorage::deferRewards(BattleStorage& pending)
-{
-    if (s_active != this || m_outer != &pending || pending.m_rows)
-        return false;
-    pending.m_fields.swap(m_fields);
-    pending.m_rows = m_rows;
-    m_rows = NULL;
-    pending.m_id = ++s_attemptId;
-    return true;
-}
-
 BattleRow* BattleStorage::find(const Listener& who) const
 {
     for (BattleRow* row = m_rows; row; row = row->next)
@@ -516,45 +503,6 @@ hero* participant(int id, int owner)
     return h && h->id == id && h->playerOwner == owner ? h : NULL;
 }
 
-void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
-{
-    e.id = h.id;
-    e.human = person(h.playerOwner);
-    e.rival = rival ? int(rival->id) : -1;
-    e.enemyHuman = rival && person(rival->playerOwner);
-    e.mana = h.mana;
-    sprintf(e.hero, "%.15s", h.name);
-    if (e.stage == PrepareStageEffects) {
-        for (int item = 0; item < kNumArtifactTypes && item < sizeof(e.worn)/sizeof(e.worn[0]); ++item)
-            e.worn[item] = h.IsWieldingArtifact(TArtifact(item));
-        for (int i = 0; i < 4; ++i)
-            e.power[i] = h.GetStoredPrimarySkill(i);
-        e.unsignedStats = highSkills();
-        const float factor = h.GetIntelligenceFactor();
-        // Use the same single-precision rounding for every proposed change.
-        for (int n = 0; n < sizeof(e.capacityByKnowledge)/sizeof(e.capacityByKnowledge[0]); ++n) {
-            const float capacity = n * 10 * factor;
-            e.capacityByKnowledge[n] = int(capacity);
-        }
-    }
-}
-
-bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
-{
-    if (r.setEncounter) {
-        if (e.stage != PrepareStageEncounter || e.attacker < 0 || (!r.roll && r.seed))
-            return false;
-    } else if (r.counter || r.roll || r.seed)
-        return false;
-    const bool effect = r.borrowed || r.change[0] || r.change[1] || r.change[2] || r.change[3] || r.notice[0];
-    if (effect && e.stage != PrepareStageEffects)
-        return false;
-    if (r.mana && (e.stage != PrepareStageEffects || e.mana + r.mana > SHRT_MAX ||
-                   (r.mana < 0 && e.mana + r.mana < 0)))
-        return false;
-    return r.borrowed >= min(0, r.mana) && r.borrowed <= max(0, r.mana);
-}
-
 int chooseMode(int mode)
 {
     if (mode != MenuMode)
@@ -595,15 +543,13 @@ void BattlePreparation::startAttempt()
 
 // Prompts and consumables belong to the encounter. Retrying it only
 // changes control, so no attempt can spend the same item or draw again.
-BattlePreparation::BattlePreparation(const hero* left, int defender, MonsterEncounter* monsters)
+BattlePreparation::BattlePreparation(const hero* left, int defender)
     : m_map(MemoryActor::forMap()), m_board(gpCombatManager),
-      m_outer(s_current), m_frame(LandmarkBattle::enter()), m_monsters(monsters),
+      m_outer(s_current), m_frame(LandmarkBattle::enter()),
       m_quick(gConfig.QuickCombat), m_spells(gConfig.AutoSpells),
       m_attacker(left ? int(left->playerOwner) : NO_PLAYER), m_defender(defender),
       m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(1)
 {
-    memset(m_loan, 0, sizeof m_loan);
-    m_loan[0].id = m_loan[1].id = -1;
     memset(&m_return, 0, sizeof m_return);
     if (m_outer && m_outer->m_map.sameMap()) {
         m_return.inCombat = gbInCombat;
@@ -617,81 +563,6 @@ BattlePreparation::BattlePreparation(const hero* left, int defender, MonsterEnco
     }
     startAttempt();
     s_current = this;
-}
-
-void BattlePreparation::phase(int stage, const hero* left, const hero* right)
-{
-    if (!handles(onBattlePrepare))
-        return;
-    const int id[2] = {left ? int(left->id) : -1, right ? int(right->id) : -1};
-    const int owner[2] = {left ? int(left->playerOwner) : -1, right ? int(right->playerOwner) : -1};
-    const MemoryActor map = MemoryActor::forMap();
-    const bool individual = stage == PrepareStageEffects;
-    for (int side = 0; side < (individual ? 2 : 1); ++side) {
-        hero* lead = participant(id[side], owner[side]);
-        if (individual && !lead)
-            continue;
-        Listener listener;
-        for (bool more = firstListener(onBattlePrepare, listener); more; more = nextListener(listener)) {
-            if (!map.current() || !activeListener(listener))
-                return;
-            BattlePrepare e = {0};
-            e.stage = stage;
-            e.side = individual ? side : -1;
-            e.id = e.rival = -1;
-            e.attacker = id[0];
-            e.defender = id[1];
-            e.difficulty = gpGame->sSetup.difficulty;
-            e.localAttacker = person(m_attacker) && gpGame->IsLocalHuman(m_attacker);
-            e.defendingPlayer = m_defender;
-            e.remote = person(m_attacker) && person(m_defender) &&
-                (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
-            if (individual) {
-                const hero* h = participant(id[side], owner[side]);
-                if (!h)
-                    return;
-                describeHero(e, *h, participant(id[1-side], owner[1-side]));
-            }
-            if (stage == PrepareStageEncounter) {
-                m_monsters->describe(e.encounter);
-                challenge(e.options);
-            }
-            BattlePrepareResult r = {{0}};
-            if (!emitOne(listener, e, r))
-                continue;
-            if (!allowed(e, r)) {
-                rejectRequest(listener, "invalid battle preparation or phase");
-                continue;
-            }
-            if (stage == PrepareStageEncounter) {
-                if (r.setEncounter && map.current() && activeListener(listener) && left &&
-                    left->id == e.attacker && left->playerOwner == owner[0]) {
-                    store(KarmicBattles, e.attacker, r.counter);
-                    m_monsters->m_counter = r.counter;
-                    m_monsters->m_roll = r.roll;
-                    m_monsters->m_seed = r.seed;
-                }
-            } else {
-                hero* h = participant(e.id, owner[side]);
-                if (!h || h->mana != e.mana)
-                    return;
-                h->mana = short(h->mana + r.mana);
-                if (stage == PrepareStageEffects && (r.borrowed || r.change[0] || r.change[1] ||
-                                         r.change[2] || r.change[3])) {
-                    Loan& loan = m_loan[side];
-                    loan.id = e.id;
-                    loan.owner = owner[side];
-                    for (int i = 0; i < 4; ++i) {
-                        loan.stats[i] += r.change[i];
-                        h->AdjustPrimarySkill(i, r.change[i]);
-                    }
-                    loan.mana += r.borrowed;
-                }
-                if (r.notice[0] && gpGame->IsLocalHuman(owner[side]) && showMessage(owner[side], CardsNotice))
-                    NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, r.artifact);
-            }
-        }
-    }
 }
 
 // Whose side starts how, and whether the battle is fought at all.
@@ -731,65 +602,6 @@ void BattlePreparation::engage(const hero* left, const hero* right, const armyGr
         m_shortcut = a->HasCreatures() ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
 }
 
-MonsterEncounter::MonsterEncounter(const hero& attacker, int unit, int count)
-    : m_map(MemoryActor::forMap()), m_id(attacker.id), m_owner(attacker.playerOwner),
-      m_unit(unit), m_count(count), m_counter(0), m_roll(0), m_seed(0),
-      m_human(false), m_simulated(false), m_started(false), m_ready(false)
-{}
-
-void MonsterEncounter::describe(BattleEncounter& out) const
-{
-    out.unit = m_unit;
-    out.count = m_count;
-    out.human = m_human;
-    out.counter = m_counter;
-    out.roll = m_roll;
-    out.seed = m_seed;
-}
-
-void BattlePreparation::encounter(const hero* left, const hero* right, bool human, bool simulated)
-{
-    if (!m_monsters || !plugins() || m_monsters->m_started || !left || unsigned(left->id) >= kNumHeroes)
-        return;
-    m_monsters->m_started = true;
-    m_monsters->m_human = human;
-    m_monsters->m_simulated = simulated;
-    m_monsters->m_counter = read(KarmicBattles, left->id);
-    phase(PrepareStageEncounter, left, right);
-}
-
-bool BattlePreparation::wandering(BattleEncounter& out)
-{
-    if (!s_current || !s_current->m_storage.active() || !s_current->m_monsters ||
-        !s_current->m_monsters->m_started)
-        return false;
-    s_current->m_monsters->describe(out);
-    return true;
-}
-
-bool MonsterEncounter::settle(bool won, bool human)
-{
-    if (!m_started)
-        return true;
-    if (!m_map.sameMap())
-        return false;
-    if (!m_ready)
-        return true;
-    m_ready = false;
-    if (!won)
-        return true;
-    if (!m_storage.active())
-        return false;
-    hero* lead = participant(m_id, m_owner);
-    if (!lead)
-        return false;
-    BattleEncounter encounter;
-    describe(encounter);
-    hero* sides[] = {lead, NULL};
-    return fieldRewards(FieldAdventure, sides, 0, human, NULL, NULL, &encounter, m_simulated) &&
-           m_map.sameMap() && participant(m_id, m_owner) == lead;
-}
-
 void BattlePreparation::route(const hero* left, const hero* right, armyGroup* a, armyGroup* b)
 {
     engage(left, right, a, b);
@@ -801,37 +613,8 @@ void BattlePreparation::route(const hero* left, const hero* right, armyGroup* a,
         m_full = true;
 }
 
-void BattlePreparation::effects(const hero* left, const hero* right)
-{
-    if (!handles(onBattlePrepare))
-        return;
-    phase(PrepareStageEffects, left, right);
-}
-
-void BattlePreparation::restore()
-{
-    if (!m_map.sameMap())
-        return;
-    for (int side = 0; side < 2; ++side) {
-        Loan& loan = m_loan[side];
-        if (loan.id < 0)
-            continue;
-        hero* h = gpGame->GetHero(THeroID(loan.id));
-        if (h && h->id == loan.id && (h->playerOwner < 0 || h->playerOwner == loan.owner)) {
-            for (int i = 0; i < 4; ++i)
-                h->AdjustPrimarySkill(i, -loan.stats[i]);
-            h->mana = short(max(0, min(SHRT_MAX, h->mana - loan.mana)));
-        }
-        memset(&loan, 0, sizeof loan);
-        loan.id = -1;
-    }
-}
-
 BattlePreparation::~BattlePreparation()
 {
-    restore();
-    if (m_monsters && m_monsters->m_started)
-        m_monsters->m_ready = m_storage.deferRewards(m_monsters->m_storage);
     if (m_storage.hasTurns())
         keepBattleSettings();
     if (m_map.sameMap()) {

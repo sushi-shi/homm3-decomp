@@ -1239,29 +1239,6 @@ event("AdventureQuery", dict(offer=adventureOffer, purpose=queryPurpose, hint=Te
                              upgrades=Array(creatureId,7), difficulty=integer, discount=Range(0,90)),
       dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool, mood=Range(0,31),
            stay=bool, upgrades=Array(bool,7)), query=True)
-# The map encounter survives a rematch. The rolled seed belongs to this
-# encounter only. The roster and board are read afresh after placement.
-battleEncounter = record("BattleEncounter", unit=creatureId, count=stock, human=bool,
-                         counter=stock, roll=Range(0,9), seed=stock)
-
-
-# System options precede supplies. Route selection follows reseeding.
-# The two effect stages describe one hero at a time, in side order.
-prepareStage = Choice("effects encounter")
-event("BattlePrepare", dict(stage=prepareStage,
-                            encounter=battleEncounter, options=challenge,
-                            attacker=integer, defender=integer, remote=bool,
-                            localAttacker=bool, defendingPlayer=integer,
-                            side=Range(-1,1), id=integer, hero=Text(16), human=bool, rival=integer,
-                            enemyHuman=bool, difficulty=Range(0,4),
-                            mana=integer, worn=Array(bool,171), power=Array(integer,4),
-                            capacityByKnowledge=Array(stock,256), unsignedStats=bool),
-      dict(prompt=Text(700),
-           setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
-           mana=Range(-32767,32767),
-           change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400)), actions=True)
-
-
 
 # The level counts from 0. Only the trainer counts from 1, as the scripts do.
 companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8),
@@ -1351,16 +1328,14 @@ deployLeader = record("DeployLeader", id=integer, specialty=integer, skills=Arra
 # even for a single-hex tent. Stat changes apply to the resulting stack.
 deployChange = record("DeployChange", unit=Range(0,148), hex=Range(0,186), extra=Range(0,186),
                       morale=bool, health=stat, attack=stat, defense=stat)
-event("BattleDeploy", dict(stage=Choice("formation rescue opening field opened reinforce"),
-                           encounter=battleEncounter, options=challenge,
-                           footprint=Array(Range(0,2),197), roster=Array(creatureId,112),
+event("BattleDeploy", dict(stage=Choice("formation rescue opening field opened"),
                            leaders=Array(deployLeader,2), human=Array(bool,2), wide=Array(bool,3),
                            stacks=Array(battleStack,42), vacant=Array(bool,42),
                            surrounded=bool, fortified=bool,
                            slots=Array(deploySlot,14), blocked=Array(bool,187),
                            enemy=integer, enemies=stock, groups=Range(0,7), rescueHex=Range(0,186),
                            left=battleCells, right=battleCells),
-      dict(left=battleEdits, right=battleEdits, arrivals=Array(reinforcementHex,15),
+      dict(left=battleEdits, right=battleEdits,
            positions=Array(Range(0,186),14),
            groups=Range(0,7), rescueHex=Range(0,186), skillChanges=Array(Range(-3,3),56),
            stacks=Array(deployChange,42)), actions=True)
@@ -1545,8 +1520,7 @@ fieldAward = record("FieldAward", kind=Choice("none offer recover restore mana r
                     hint=Text(200), text=Text(300))
 # Final runs after recovery. Outcomes there use the original participants
 # even after a hire. The wallet and army are the winning map hero's.
-event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnings defeat adventure spoils"), recipient=recipient,
-                           encounter=battleEncounter, options=challenge,
+event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnings spoils"), recipient=recipient,
                            request=Choice("direct creatures spells artifact"), simulated=bool, finishHeroes=bool, surrendered=bool, retreated=bool,
                            town=bool, fortified=bool, side=Range(-1, 1),
                            attacker=integer, defender=integer, winner=integer, loser=integer,
@@ -1558,7 +1532,6 @@ event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnin
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            next=Choice("stop attacker defender creatures spells artifact"), field=fieldAward,
-           setCounter=bool, counter=stock,
            payment=resourceDelta, troops=Array(troopChange, 7), memory=memoryEdits,
            offer=Choice("none question"), followers=Choice("none enlist offer"),
            followerUnit=Range(0,196),
@@ -1856,7 +1829,6 @@ def choice_prefixes():
                            ("Aim", spellAim), ("BookLine", bookLine),
                            ("ArmyRole", armyRole),
                            ("BattleCredit", battleCredit),
-                           ("PrepareStage", prepareStage),
                            ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),
                            ("HourglassScope", hourglassScope), ("StrikeOutcome", strikeOutcome),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),))

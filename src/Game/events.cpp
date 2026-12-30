@@ -2934,13 +2934,10 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     type = cell->GetCreatureType();
     i32 amount = cell->monster_info.qty;
     i32 initial = amount;
-    Era::MonsterEncounter encounter(*current_hero, type, initial);
     i32 winner = CombatMonsterEvent(current_hero, type, &amount,
                                     cell, point,
                                     eCreatureNone, 0, 0,
-                                    eCreatureNone, 0, 0, &encounter);
-    if (!encounter.settle(winner == COMBAT_WINNER_LEFT, human_player))
-        return;
+                                    eCreatureNone, 0, 0, true);
     cell->monster_info.qty = amount;
 
     // Retail bug: if both sides destroy each other, no one wins but the
@@ -4857,7 +4854,7 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
                                    NewmapCell* eventCell, type_point point,
                                    TCreatureType monType2, i32 numMons2,
                                    i32 numGroups2, TCreatureType monType3,
-                                   i32 numMons3, i32 numGroups3, Era::MonsterEncounter* encounter)
+                                   i32 numMons3, i32 numGroups3, bool band)
 {
     // The number of monster stacks, before the random step below, from
     // the hero's army value over the monsters':
@@ -5040,9 +5037,9 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
 
     Era::MixedBattle mix;
     bool mixed=monType2==eCreatureNone && monType3==eCreatureNone &&
-        who && encounter && mix.begin(eventCell,point,army_group);
+        who && band && mix.begin(eventCell,point,army_group);
     result = DoCombat(point, who, &who->heroArmy, NO_PLAYER, NULL, NULL,
-                      &army_group, event_seed, true, false, encounter);
+                      &army_group, event_seed, true, false, band);
     *numMons = mixed ? mix.finish(eventCell,point,army_group) : army_group.get_creature_total(monType);
     // "game bug fixes extended.dll" (0x4AC5F5) also counts the upgraded stack.
     const TCreatureType upgraded = Era::plugins() && !mixed ? UpgradedCreatureType(monType) : eCreatureNone;
@@ -5291,7 +5288,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
                          town* rightTown, hero* rightHero,
                          armyGroup* rightArmyGroup, i32 iSeed,
                          bool bFinishHeroes, bool alternate_layout,
-                         Era::MonsterEncounter* encounter)
+                         bool band)
 {
     // WoG's G2B_Prepare sees the map before DoCombat puts the hero
     // back on it for the battle save and rematch (Monsters.cpp 2301).
@@ -5300,12 +5297,12 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::saveBeforeBattle(leftHero);
     Era::Rules::Battle ruleBattle;
     Era::BattleEmissaries emissaries(leftHero, rightHero);
-    Era::BattlePreparation preparation(leftHero, iRightPlayer, encounter);
+    Era::BattlePreparation preparation(leftHero, iRightPlayer);
     // A rule may give the band a leader when it hears of the fight.
-    const bool band = leftHero && leftHero->playerOwner >= 0 && gpGame->IsHuman(leftHero->playerOwner) &&
-        !rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup && encounter &&
+    const bool wild = leftHero && leftHero->playerOwner >= 0 && gpGame->IsHuman(leftHero->playerOwner) &&
+        !rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup && band &&
         gpGame->get_cell(point)->type == MONSTER;
-    Era::WanderingLeader visitor(band);
+    Era::WanderingLeader visitor(wild);
     hero* guest = NULL;
     hero* summoner = NULL;
     bool abandoned = false;
@@ -5348,16 +5345,13 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         rewards.borrowedAttacker();
         leftHero = encountered.deputy();
     }
-    // OnBeforeBattle, OnBeforeBattleUniversal, OnAfterBattleSetup and NPCAttack.
-    preparation.effects(leftHero, rightHero);
     if (leftHero && leftArmyGroup == &leftHero->heroArmy)
         Era::askHench(leftHero,leftHuman);
-    preparation.encounter(leftHero, rightHero, leftHuman, !people && !computers);
     if (rightArmyGroup)
         Era::joinConflict(*rightArmyGroup);
     encountered.fights(COMBAT_ATTACKER, leftHero);
     // A rule may just have given the band a leader.
-    if (band)
+    if (wild)
         guest = visitor.take(*rightArmyGroup);
     if (guest)
         rightHero = guest;
@@ -5376,7 +5370,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             leftHero, rightHero, *rightArmyGroup, rightTown, target);
         if (Era::plugins() && gpCombatManager)
             gpCombatManager->winner = leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
-        preparation.restore();
         const i32 winningPlayer = leftWon ? iLeftPlayer : iRightPlayer;
         const hero* loser = leftWon ? rightHero : leftHero;
         if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
@@ -5385,10 +5378,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         MobilizeCurrHero();
         // G2B_After follows the whole estimate too. Human AI (AMER)
         // restores losses before 725 can hire a defeated hero.
-        if (!leftWon && leftHero) {
-            hero* sides[] = { leftHero, rightHero };
-            Era::fieldRewards(Era::FieldDefeat, sides, 1, false, NULL, NULL, NULL, true);
-        }
         Era::trainHenchmen(leftHero, rightHero);
         encountered.fought(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, false);
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
@@ -5520,7 +5509,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         }
     }
     Era::finishRescue();
-    preparation.restore();
     if (guest) {
         encountered.leave(COMBAT_DEFENDER);
         visitor.release();
@@ -5660,10 +5648,6 @@ combatFinished:
     // the scripts come last: the potions, then the numbered files from the highest number
     // down, then the others by name.
     const bool leftWon = iWinner == COMBAT_WINNER_LEFT, rightWon = iWinner == COMBAT_WINNER_RIGHT;
-    if (bFinishHeroes && !escaped && !summoner && !leftWon && leftHero) {
-        hero* sides[] = { leftHero, rightHero };
-        Era::fieldRewards(Era::FieldDefeat, sides, rightWon ? 1 : -1, leftHuman);
-    }
     Era::trainHenchmen(leftHero, rightHero);
     // The victor hears of it first, the beaten hero once everything is paid. Who led the army
     // for another hero comes last in any case, since the price can be another fight.

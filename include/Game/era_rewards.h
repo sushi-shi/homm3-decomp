@@ -7,19 +7,16 @@ class hero;
 class town;
 
 namespace Era {
-struct BattleEncounter;
 
 // Checkpoints for each participant, in the order of the rules.
 // Only recovery has an original army for casualty comparisons.
 enum RewardStage {
     FieldRecovery = BattleRewardStageRecovery, FieldTrophies = BattleRewardStageTrophies,
     FieldSupplies = BattleRewardStageSupplies, FieldEarnings = BattleRewardStageEarnings,
-    FieldDefeat = BattleRewardStageDefeat, FieldAdventure = BattleRewardStageAdventure,
     FieldSpoils = BattleRewardStageSpoils
 };
 bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
-                  const int units[2][7] = 0, const int counts[2][7] = 0,
-                  const BattleEncounter* encounter = 0, bool simulated = false);
+                  const int units[2][7] = 0, const int counts[2][7] = 0);
 
 // One snapshot per encounter, outside the rematch loop. The fate of one
 // battle never supplies the defender, walls or equipment for another.

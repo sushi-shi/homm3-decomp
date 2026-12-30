@@ -62,7 +62,8 @@
       "hermit": "Hermit"
     },
     "events": {
-      "BattlePrepare": {"rule": "prophecy_draw.draw", "priority": 440},
+      "HeroFights": {"rule": "prophecy_draw.draw", "priority": 10000},
+      "HeroFought": {"rule": "prophecy_draw.giveBack", "priority": 19000},
       "Description": "prophecy_draw.describe"
     },
     "attributes": ["power", "reward"],

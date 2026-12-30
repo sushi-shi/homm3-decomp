@@ -10,7 +10,5 @@ int rescueFight(hero& who, const type_point& point, int enemy, int count,
                 int ally, int aided, int& survivors);
 int summonPosition(const combatManager& battle,int proposed,int side,int unit,int distance);
 struct GuardHex;
-bool validReinforcements(const GuardHex* stacks);
-void placeArrivals(combatManager& battle, const GuardHex* stacks);
 }
 #endif
