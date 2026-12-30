@@ -3,7 +3,6 @@
 -- any die is cast, so that nothing is drawn against the immune.
 local C = require("../api/catalog")
 local W = require("../api/world")
-local Contact = require("./contact")
 local spell, trait = C.spell, C.trait
 
 export type Affliction = {read spell: number, read rounds: number, read living: boolean, read mind: boolean}
