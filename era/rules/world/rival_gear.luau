@@ -12,7 +12,7 @@ local game = W.game
 local packRoom = 64
 -- Head to feet, the places for other items, and the last one of those. The
 -- war machines and the spell book between them stay with their hero.
-local places = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19}
+local places: {C.Place} = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19}
 local rightRing, leftRing, firstOther = 7, 8, 10
 
 -- How the day goes on: `rest` means that the night comes next, `refill` that
@@ -22,11 +22,11 @@ type Purpose = {night: boolean, battle: boolean, refill: boolean}
 -- it is worth nothing now.
 type Worth = {points: number, swap: boolean}
 
-local function wears(hero: W.Hero, id: number): boolean
+local function wears(hero: W.Hero, id: C.Item): boolean
     return (hero:equipped(id) or 0) > 0
 end
 
-local function copies(hero: W.Hero, id: number, scroll: number, wornOnly: boolean): number
+local function copies(hero: W.Hero, id: C.Item, scroll: C.Spell, wornOnly: boolean): C.Amount
     if id ~= item.spellScroll then
         return (hero:equipped(id) or 0) + (if wornOnly then 0 else hero:packed(id) or 0)
     end
@@ -48,14 +48,14 @@ local function leadsDragons(hero: W.Hero): boolean
     return false
 end
 
-local function appraise(hero: W.Hero, id: number, scroll: number, way: Purpose): Worth
+local function appraise(hero: W.Hero, id: C.Item, scroll: C.Spell, way: Purpose): Worth
     local artifact = game:artifact(id)
     if not artifact then return {points = -1, swap = false} end
     local price = math.max(0, artifact.price)
     local rest = way.night and not way.battle
-    local function worth(points: number): Worth return {points = points, swap = false} end
-    local function swap(points: number): Worth return {points = points, swap = true} end
-    local function has(id: number): boolean return (hero:skill(id) or 0) > 0 end
+    local function worth(points: C.Amount): Worth return {points = points, swap = false} end
+    local function swap(points: C.Amount): Worth return {points = points, swap = true} end
+    local function has(id: C.Skill): boolean return (hero:skill(id) or 0) > 0 end
 
     if copies(hero, id, scroll, true) > 1 then return worth(0) end
     if artifact.set >= 0 or id == item.armageddonsBlade then return worth(price * 5) end
@@ -134,8 +134,8 @@ end
 
 -- The only place for an artifact, or among rings and other items the place
 -- with the least useful one. An empty place is best.
-local function placeFor(hero: W.Hero, id: number, way: Purpose): number?
-    local best: number?, lowest = nil, 0
+local function placeFor(hero: W.Hero, id: C.Item, way: Purpose): C.Place?
+    local best: C.Place?, lowest = nil, 0
     for _, place in ipairs(places) do
         if not hero:fits(id, place) then continue end
         if place ~= rightRing and place ~= leftRing and place < firstOther then return place end
@@ -146,8 +146,8 @@ local function placeFor(hero: W.Hero, id: number, way: Purpose): number?
 end
 
 -- Would this artifact serve a hero better than the one in its place?
-type Offer = {better: boolean, swap: boolean, place: number?}
-local function compare(hero: W.Hero, id: number, scroll: number, way: Purpose): Offer
+type Offer = {better: boolean, swap: boolean, place: C.Place?}
+local function compare(hero: W.Hero, id: C.Item, scroll: C.Spell, way: Purpose): Offer
     local place = placeFor(hero, id, way)
     -- Some are kept in the pack only.
     if not place then return {better = false, swap = true, place = nil} end
@@ -157,7 +157,7 @@ local function compare(hero: W.Hero, id: number, scroll: number, way: Purpose): 
     return {better = better, swap = own.swap, place = place}
 end
 
-local function makeRoom(hero: W.Hero, place: number?): boolean
+local function makeRoom(hero: W.Hero, place: C.Place?): boolean
     local worn = if place then hero:holds(place) else nil
     return not worn or worn:stow()
 end
@@ -172,17 +172,17 @@ local function everything(hero: W.Hero): {W.Piece}
 end
 
 -- Neither a spell book, the Grail nor a war machine.
-local function common(id: number): boolean
+local function common(id: C.Item): boolean
     return id == item.spellScroll or id >= 7
 end
 
-local function isPart(id: number): boolean
+local function isPart(id: C.Item): boolean
     local artifact = game:artifact(id)
     return artifact ~= nil and artifact.part >= 0
 end
 
 -- How many copies of an artifact a hero keeps.
-local function most(id: number): number
+local function most(id: C.Item): C.Amount
     -- Original bug: a hero shall have a Warlord's Banner for each of its stacks,
     -- but the best one hands all but one of them to the second, and none is
     -- offered to a hero who has one.
@@ -214,8 +214,8 @@ end
 
 -- Every set whose parts the hero carries is put together.
 local function assemble(hero: W.Hero)
-    local carried: {[number]: boolean} = {}
-    local begun: {[number]: boolean} = {}
+    local carried: {[C.Item]: boolean} = {}
+    local begun: {[C.Item]: boolean} = {}
     local any = false
     for _, piece in ipairs(everything(hero)) do
         local artifact = game:artifact(piece.artifact)
@@ -226,7 +226,7 @@ local function assemble(hero: W.Hero)
         end
     end
     if not any then return end
-    local parts: {[number]: {number}} = {}
+    local parts: {[C.Item]: {C.Item}} = {}
     for id = 7, 170 do
         local artifact = game:artifact(id)
         if not artifact or not begun[artifact.part] then continue end
@@ -252,7 +252,7 @@ end
 
 -- Wear a set that lies in the pack. The first one may undress the hero, for
 -- it can lock places all over the body.
-local function wearSet(hero: W.Hero, id: number, undress: boolean, way: Purpose): boolean
+local function wearSet(hero: W.Hero, id: C.Item, undress: boolean, way: Purpose): boolean
     if copies(hero, id, -1, false) == 0 then return false end
     if wears(hero, id) then return true end
     if undress then
@@ -276,7 +276,7 @@ end
 
 local function wearSets(hero: W.Hero, way: Purpose)
     local undress = true
-    local function try(id: number): boolean
+    local function try(id: C.Item): boolean
         if not wearSet(hero, id, undress, way) then return false end
         undress = false
         return true
@@ -285,7 +285,7 @@ local function wearSets(hero: W.Hero, way: Purpose)
     local elixir = try(item.elixirOfLife)
     local full = hero.maxMana
     if way.night and not way.refill and full > 0 and hero.mana * 100 < full * 85 then try(item.wizardsWell) end
-    if hero.profession // 2 == 4 and not way.battle then try(item.cloakOfTheUndeadKing) end
+    if hero.profession // 2 == 4 :: C.Faction and not way.battle then try(item.cloakOfTheUndeadKing) end
     try(item.angelicAlliance)
     try(item.armageddonsBlade)
     -- The Dragon Father comes earlier only without the Elixir.
@@ -298,7 +298,8 @@ end
 
 -- What nobody needs goes from the strongest hero to the second one, or is
 -- sold for two fifths of its price. As many of a useful one stay as a hero keeps.
-local function spare(heroes: {W.Hero}, rank: number, hero: W.Hero, piece: W.Piece, seen: number, useful: boolean, way: Purpose)
+local function spare(heroes: {W.Hero}, rank: C.Row, hero: W.Hero, piece: W.Piece, seen: C.Amount,
+    useful: boolean, way: Purpose)
     local id, scroll = piece.artifact, piece.spell
     local artifact, owner = game:artifact(id), hero.owner
     if not artifact or not owner or useful and copies(hero, id, scroll, false) <= most(id) then return end
@@ -317,12 +318,12 @@ local function spare(heroes: {W.Hero}, rank: number, hero: W.Hero, piece: W.Piec
     if price > 0 and owner:give(C.resource.gold, price) then piece:remove() end
 end
 
-local function dress(heroes: {W.Hero}, rank: number, hero: W.Hero, way: Purpose)
+local function dress(heroes: {W.Hero}, rank: C.Row, hero: W.Hero, way: Purpose)
     wearSets(hero, way)
     local current = game.current
     local owner = hero.owner
     local trades = current ~= nil and owner ~= nil and current.color == owner.color
-    local seen: {[number]: number} = {}
+    local seen: {[C.Item]: C.Amount} = {}
     for _, piece in ipairs(hero.pack) do
         local id, scroll = piece.artifact, piece.spell
         local artifact = game:artifact(id)

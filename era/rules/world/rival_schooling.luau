@@ -25,7 +25,7 @@ local strong = {
 }
 local engines = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
 
-local function machine(id: number): boolean
+local function machine(id: C.Skill): boolean
     return id == skill.siegeBallistics or id == skill.battlefieldBallistics or id == skill.firstAid
 end
 
@@ -45,12 +45,12 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
     local joined, ability, subject = G.enabled("warfare"), hero.specialty, hero.specialtySubject
     local spell = if ability == magic then W.game:spell(subject) else nil
     local schools = if spell then spell.schools else 0
-    local town = hero.profession // 2
+    local town: C.Faction = hero.profession // 2
     local combat = town == 4 or town == 6 or town == 7
     local archer = town == 2 or town == 6
     local tidal = G.enabled("remagic")
 
-    local function keep(id: number): boolean
+    local function keep(id: C.Skill): boolean
         if ability == secondary and (id == subject or (joined and machine(id) and machine(subject))) then return true end
         if id == skill.leadership then return town ~= 4
         elseif id == skill.diplomacy then return rank == 1 and (ranks[skill.leadership + 1] > 0 or town == 3)
@@ -62,15 +62,15 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
         return false
     end
 
-    local function useful(id: number): boolean
+    local function useful(id: C.Skill): boolean
         local kind = W.game:skill(id)
         if ranks[id + 1] > 0 or not kind or kind.banned then return false end
         if id == skill.archery then return archer
         elseif id == skill.magicResistance then return town == 1
         elseif id == skill.battleTactics then return combat
         elseif id == skill.diplomacy then return ranks[skill.leadership + 1] > 0 and rank == 1
-        elseif id == skill.schoolOfAirMagic then return bit32.btest(schools, 1)
-        elseif id == skill.schoolOfWaterMagic then return tidal or bit32.btest(schools, 4)
+        elseif id == skill.schoolOfAirMagic then return bit32.btest(schools, 1 :: C.School)
+        elseif id == skill.schoolOfWaterMagic then return tidal or bit32.btest(schools, 4 :: C.School)
         elseif id == skill.leadership then return town ~= 4 end
         return true
     end
@@ -91,13 +91,17 @@ local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
     end
 end
 
+-- What a hero learns for travelling, the rank of the level it takes.
+type Lesson = number
+local lesson = table.freeze({townPortal = 1, fly = 2})
+
 local function travel(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = e.hero
     if not rival(hero, e.setup) or Tyranny.leads(assert(hero.owner).color) then return end
-    local first = G.measure("limit", 0, {rank = 1, low = 1})
+    local first = G.measure("limit", 0, {rank = 1 :: Lesson, low = 1})
     if e.level < first then return end
     if not hero:knows(C.spell.portal) and Aid.allowed(C.spell.portal) then hero:teach(C.spell.portal) end
-    if e.level >= G.measure("limit", 0, {rank = 2, low = first}) and not hero:knows(C.spell.flight)
+    if e.level >= G.measure("limit", 0, {rank = 2 :: Lesson, low = first}) and not hero:knows(C.spell.flight)
         and Aid.allowed(C.spell.flight) then
         hero:teach(C.spell.flight)
     end

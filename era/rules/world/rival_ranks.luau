@@ -36,9 +36,9 @@ function Ranks.specialty(hero: W.Hero): number
         if not G.enabled("remagic") and (subject == spell.chainLightning or subject == spell.tailWind
             or subject == spell.meteorShower or subject == spell.toughSkin) then return 35 end
         return 65
-    elseif kind == kinds.speed and subject == 2 then
+    elseif kind == kinds.speed and subject == 2 :: C.Amount then
         return 150
-    elseif kind == kinds.woG and subject == 1 then
+    elseif kind == kinds.woG and subject == 1 :: C.Subject then
         return 35
     end
     return 100
@@ -69,8 +69,8 @@ function Ranks.list(player: W.Player): {W.Hero}
     return heroes
 end
 
--- The hero's place in that list from 1, or 0.
-function Ranks.position(hero: W.Hero): number
+-- The hero's place in that list from 1, or none.
+function Ranks.position(hero: W.Hero): C.Row
     local owner = hero.owner
     if not owner then return 0 end
     for i, other in ipairs(Ranks.list(owner)) do

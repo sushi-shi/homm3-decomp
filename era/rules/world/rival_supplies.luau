@@ -3,13 +3,14 @@
 -- from the garrison of a safe town to one of its two best heroes.
 local E = require("../api/events")
 local G = require("../api/game")
+local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
 local Ranks = require("./rival_ranks")
 
 local game = W.game
 -- The day on which an enemy was last seen near a town.
-local danger = State.town("rival_supplies.danger")
+local danger = State.town("rival_supplies.danger") :: State.Saved<W.Town, C.Saved>
 
 -- What `count` creatures cost more after their training, or nothing if the
 -- owner cannot pay.

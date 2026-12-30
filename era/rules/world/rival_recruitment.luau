@@ -23,7 +23,7 @@ local function founders(e: E.TurnStarted, _: E.TurnStartedResult)
         for _, hero in ipairs(player.heroes) do
             if Ranks.specialty(hero) >= 100 then continue end
             local choices: {W.Hero} = {}
-            local first = hero.profession // 2 * 16
+            local first: C.Hero = hero.profession // 2 * 16
             for id = first, first + 15 do
                 local other = game:hero(id)
                 if other and not other.owner and other.available and Ranks.specialty(other) > 99 then

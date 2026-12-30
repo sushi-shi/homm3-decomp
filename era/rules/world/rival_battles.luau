@@ -19,7 +19,7 @@ local demonLine = {[unit.singleHornedDemon] = true, [unit.dualHornedDemon] = tru
 
 -- What a Pit Lord may turn into Demons: neither the best troops, nor those
 -- of the hero's specialty.
-local function victim(creature: W.Creature, special: number): boolean
+local function victim(creature: W.Creature, special: C.Creature): boolean
     local limit = if creature.faction == 3 then 2 else 5
     local upgrade = game:creature(special)
     local better = if upgrade then upgrade.upgrade else nil
@@ -73,7 +73,7 @@ end
 local function recover(e: E.HeroFought, hero: W.Hero, army: W.Army)
     local field = G.enabled("rival_recovery")
     local plan = Aid.current()
-    local rank = if e.side == 0 and plan and plan.recovery then plan.level else 0
+    local rank: Aid.Rank = if e.side == 0 and plan and plan.recovery then plan.level else 0
     if e.side == 0 and not e.opponent and G.enabled("rival_handicaps") then hero.mana = e.mana end
     local now: {[number]: W.Troop} = {}
     for _, troop in ipairs(army.troops) do now[troop.slot] = troop end
