@@ -25,6 +25,7 @@
 #include "basemgr.h"
 #include "bitmap16.h"
 #include "exec.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
@@ -829,6 +830,14 @@ void DeliverPointer(const TStep& step)
     g_injecting = true;
     MouseMessageHandler(hwndApp, message, static_cast<u32>(buttons),
                         MAKELPARAM(step.x, step.y));
+    // The game captures the mouse while a button is down. Windows sends a
+    // move after the capture ends, though the pointer stands still, and with
+    // it the window that a press has opened names what is under the pointer.
+    // Only with the HD folder: the references of the suite "unchanged" come
+    // from a build whose driver does not send it.
+    if (gHDOptions.active && step.kind == TStep::BUTTON_UP)
+        MouseMessageHandler(hwndApp, WM_MOUSEMOVE, static_cast<u32>(buttons),
+                            MAKELPARAM(step.x, step.y));
     g_injecting = false;
 }
 

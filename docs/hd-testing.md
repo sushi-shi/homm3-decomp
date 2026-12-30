@@ -82,6 +82,10 @@ With a script:
   through the window procedure as Windows sends them; its mouse events
   enter the game's input queue where the window procedure puts them, in
   screen pixels, whatever the presenter does with the picture.
+- After a button is released the game gets one more move to the same place,
+  as Windows sends one when the game lets go of the mouse. A window opened
+  by a press names what is under the pointer because of it. (Not without
+  the HD folder: the references of `unchanged` were made without it.)
 - `GetKeyState` sees the keys and buttons the driver holds, so code that
   asks for Shift or Ctrl directly sees them too.
 - The game's clock, `GameTime::Get`, counts virtual milliseconds: one
