@@ -71,8 +71,8 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`valid_move_adjacent (hex)`](../../src/Game/findpath.cpp#L667) | Never called | SoD 3.1 | Checks the six neighbors for a legal move. Only the unused enemy overload calls this one. |
-| [`valid_move_adjacent (enemy)`](../../src/Game/findpath.cpp#L689) | Never called | SoD 3.1 | Tries both occupied hexes of a wide enemy when looking for somewhere to stand next to it. |
+| [`valid_move_adjacent (hex)`](../../src/Game/findpath.cpp#L669) | Never called | SoD 3.1 | Checks the six neighbors for a legal move. Only the unused enemy overload calls this one. |
+| [`valid_move_adjacent (enemy)`](../../src/Game/findpath.cpp#L691) | Never called | SoD 3.1 | Tries both occupied hexes of a wide enemy when looking for somewhere to stand next to it. |
 
 ## [src/Game/path.cpp](../../src/Game/path.cpp)
 
