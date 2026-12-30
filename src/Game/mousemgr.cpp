@@ -450,7 +450,7 @@ void mouseManager::DrawOver(Bitmap16Bit& picture, const RECT& clip) const
     RECT pointerRect;
     if (!IntersectRect(&pointerRect, &clip, &LastDraw))
         return;
-    Sprite->Draw(0, Frame,
+    Sprite->Draw(CSprite::FIRST_SEQUENCE, Frame,
                  pointerRect.left - ImageX, pointerRect.top - ImageY,
                  pointerRect.right - pointerRect.left,
                  pointerRect.bottom - pointerRect.top,
