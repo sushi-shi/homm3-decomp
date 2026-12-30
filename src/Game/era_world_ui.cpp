@@ -1445,7 +1445,7 @@ int itemText(WindowItem& self, Call& c)
 int itemTextSet(WindowItem& self, Call& c)
 {
     if (self.type == WindowItem::List) {
-        splitRows(c.text, self.rows);
+        splitRows(c.text, self.rows, '\n');
         self.window->fillList(self);
         return Done;
     }

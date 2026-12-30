@@ -269,7 +269,8 @@ class LineWindow : public FrameWindow {
 
 public:
 
-    LineWindow(const Box& box)
+    // The line holds less than `capacity` characters.
+    LineWindow(const Box& box, int capacity)
         : FrameWindow(-1, -1, Width, heightFor(box)), m_chosen(0), m_buttons(box.count), m_field(NULL),
           m_title(box.title)
     {
@@ -291,7 +292,7 @@ public:
             const int fieldWidth = span > 250 ? 220 : span;
             const int fieldLeft = span > 250 ? Width / 2 - 110 : left;
             outline(fieldLeft, row + 26, fieldWidth + 1, 20, 8, dull());
-            m_field = new textEntryWidget(fieldLeft + 2, row + 27, fieldWidth - 2, 18, 64, box.line, "medfont.fnt",
+            m_field = new textEntryWidget(fieldLeft + 2, row + 27, fieldWidth - 2, 18, capacity, box.line, "medfont.fnt",
                                           font::PRIMARY, font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                                           "WoGTextEdit.pcx", 0, FieldId, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
             append(m_field);
@@ -785,7 +786,7 @@ int showBox(const Box& box, BoxResult& result)
         rowsBox(box, result);
         break;
     case BoxLine: {
-        LineWindow window(box);
+        LineWindow window(box, sizeof(box.line));
         result.reply = window.run(result);
         break;
     }
@@ -836,7 +837,9 @@ bool askText(const char* text, const char* title, char* line, int capacity, bool
     beginBox(box, BoxLine, text);
     strncpy(box.title, title, sizeof(box.title) - 1);
     box.cancel = cancel;
-    const bool answered = showBox(box, result) >= 0;
+    memset(&result, 0, sizeof(result));
+    LineWindow window(box, min(capacity, int(sizeof(box.line))));
+    const bool answered = window.run(result) >= 0;
     strncpy(line, result.line, capacity - 1);
     line[capacity - 1] = 0;
     return answered;

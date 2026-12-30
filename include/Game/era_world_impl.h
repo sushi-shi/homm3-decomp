@@ -42,7 +42,7 @@ int gone(Call& c, const char* kind);
 // Results.
 int number(Call& c, int value);
 int words(Call& c, const char* text);
-void splitRows(const char* text, std::vector<std::string>& rows);
+void splitRows(const char* text, std::vector<std::string>& rows, char separator = '\x1e');
 // A list that outgrows the call is a fault, never a shorter list.
 void append(Call& c, int value);
 // A handle, or nothing for a negative id.

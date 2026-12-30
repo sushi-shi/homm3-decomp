@@ -49,13 +49,13 @@ int words(Call& c, const char* text)
 
 // A list of texts arrives as one text with a record separator between the
 // rows. A row may hold line breaks.
-void splitRows(const char* text, std::vector<std::string>& rows)
+void splitRows(const char* text, std::vector<std::string>& rows, char separator)
 {
     rows.clear();
     if (!text || !*text)
         return;
     for (;;) {
-        const char* end = strchr(text, '\x1e');
+        const char* end = strchr(text, separator);
         rows.push_back(end ? std::string(text, end - text) : std::string(text));
         if (!end)
             return;
