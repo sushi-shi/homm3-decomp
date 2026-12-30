@@ -167,7 +167,7 @@ enum {
     FALLBACK_RIGHT = TSingleSelectionWindow::INFO_PANEL_WIDTH - TScreenGeometry::SCREEN_FRAME_WIDTH,
     FALLBACK_BOTTOM = TSingleSelectionWindow::PICTURE_HEIGHT - TScreenGeometry::SCREEN_FRAME_WIDTH
 };
-const i32 kFallbackFramePieces[FRAME_PIECE_COUNT][2] = {
+const POINT kFallbackFramePieces[FRAME_PIECE_COUNT] = {
     { 0, 0 }, { FALLBACK_ALONG_SIDE, 0 }, { FALLBACK_RIGHT, 0 },
     { 0, FALLBACK_ALONG_SIDE }, { FALLBACK_RIGHT, FALLBACK_ALONG_SIDE },
     { 0, FALLBACK_BOTTOM }, { FALLBACK_ALONG_SIDE, FALLBACK_BOTTOM },
@@ -209,8 +209,8 @@ TFrameArt::TFrameArt()
             m_piece[i].y = 0;
         } else {
             m_piece[i].bitmap = m_fallback;
-            m_piece[i].x = kFallbackFramePieces[i][0];
-            m_piece[i].y = kFallbackFramePieces[i][1];
+            m_piece[i].x = kFallbackFramePieces[i].x;
+            m_piece[i].y = kFallbackFramePieces[i].y;
         }
     }
 }
@@ -358,7 +358,7 @@ void TPressedArea::Press(i32 x, i32 y, i32 width, i32 height)
     m_y = y;
 
     Bitmap16Bit pressed(width, height);
-    pressed.FillRect(0, 0, width, height, 0);
+    pressed.FillRect(0, 0, width, height, kBlackPixel);
     m_saved->Draw(0, 0, width - 1, height - 1, &pressed, 1, 1, false);
     pressed.Darken(0, 1, width, 1);
     pressed.Darken(1, 0, 1, height);

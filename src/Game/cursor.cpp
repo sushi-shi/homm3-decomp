@@ -42,6 +42,9 @@ sample* newWalkSample = NULL;
 // HD's walk at 60 frames a second (UI.AdvMgr.HigherFPS). The frames one
 // step of a hero takes, by speed setting: a walk and a gallop last as long
 // as in the original, 200 and 100 ms, a canter 133 ms instead of 150.
+//
+//     setting    0   walk   canter   gallop
+//     frames    24     12        8        6
 static const i32 g_smoothStepFrames[] = { 24, 12, 8, 6 };
 // The walk cycle keeps its pace: it moves on with every third frame.
 const i32 SMOOTH_FRAMES_PER_WALK_FRAME = 3;
@@ -691,7 +694,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
             oldBoat->mapZ = curr->mapZ;
             oldBoat->obscure_cell();
             oldBoat->facing = curr->facing;
-            oldBoat->occupied = 0;
+            oldBoat->occupied = false;
         }
         cursorVisible = false;
         became_boat = true;
