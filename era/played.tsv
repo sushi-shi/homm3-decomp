@@ -214,67 +214,6 @@ stewards	heroes	works	Expert Estates added 225 to an income of 1500.
 scouts	heroes	works	Advanced Scouting with a Spyglass brought 4 Rogues in the morning. The experience icon stops it.	
 weekly_dividend	heroes	works	An Emblem and 142 soldiers brought about 2100 gold on Monday.	
 enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. The spells of pendants and orbs in battle were not looked at.	
-attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
-disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
-ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
-quick_savings	scenario	works	S wrote 'P1 Day 3' with a line on the map, a click on End Turn wrote 'P1 End 3', the E key the ordinary autosave. F5 does not reach the test display.	
-movement_bar	scenario	works	Right button: 'Gurnisson, Movement remaining: 1560, Has not visited the Stables this week.'	
-mana_bar	scenario	works	Right button: 'Spell points remaining: 10, Has not used a Magic Well today.'	
-list_reordering	scenario	works	Three heroes: Shift put the second first, Alt exchanged the third with the first. Towns use the same code, not tried.	
-message_settings	scenario	works	The row Messages in the options opened a list of the three reports with check marks.	
-rename_hero	scenario	works	A click on the name asked, 'Bronislaw th' stood on the screen, and the line stops at 12 letters now. The hint shows.	
-rename_town	scenario	works	A click on the name asked, a name of 41 letters was typed and kept.	
-skill_text	scenario	works	Tactics reads 'Army speed +1 instead of deployment', Necromancy names 20 percent and the Ctrl-click.	
-town_training	scenario	works	Hold A: '20 Wood Elves -> Grand Elves 500 gold'; A-click trained 20 Skeletons for 200; the button listed garrison and visitor and took 8610 gold and 5 crystal.	
-manual_vortex	scenario	works	Asked to give 170 points to a hero with 50 of 110, hero then had 220, second click: already used this week.	
-portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Underground (0, 27)', the choice moved the view there.	
-group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
-gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
-spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	7d9b0ba3b9
-battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
-universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
-artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
-open_map	scenario	works	A list of the four colours before the first day, only Red marked; the whole map lay open afterwards.	
-endowment	scenario	works	Every seat began with 20 wood and ore, 10 of each rare material and 12,000 gold more: Red 40/20/40/20/25/20/32000.	
-unfortified_towns	scenario	works	No town of the map had a fort on day one, 7 is missing among the buildings of all eight; towns that a map names not tried.	
-secondary_skills	scenario	works	A hero learned twelve skills, the screen showed ten and the other two on the next page; the thirteenth was refused.	
-secondary_skills_scrolling	scenario	works	Page Down showed the last two of twelve skills, Page Up went back, the two arrows stand beside the skills.	
-hidden_skills	scenario	works	Alt listed the two further skills, Shift put the last one first, Ctrl offered Wisdom for Luck and then the next pair. Closing a question goes on to the next.	
-custom_primary	scenario	works	With Advanced Scholar a level banked 1.50 points, two levels 3.00; Shift and a click on Attack spent 2 and raised it from 1 to 3.	
-compact_skill_text	scenario	works	'Negotiate with weaker armies. Surrender cost -60%.' for Expert Diplomacy.	
-terrain_costs	scenario	works	One step over dirt costs 130, 120, 110 and 100 from no Pathfinding to Expert.	
-forced_march	scenario	works	Expert Tactics: Dwarves 6 for 3, Green Dragons 13 for 10, Walking Dead 7 for 4, and no tactics phase.	
-medicine	scenario	works	Expert First Aid: Dwarves 23 health for 20, Green Dragons 183 for 180, Walking Dead unchanged; a tent took 88 to 100 points off a dragon's wound.	
-field_hospital	scenario	works	Expert First Aid without a tent of its own brings one, at level 3 with an own tent two, at level 15 five. The spells of a specialist not tried.	
-first_aid	scenario	works	20 Dwarves fell, 'Xyron saves 12 soldiers', and 92 of 100 stood after the battle.	
-life_relics	scenario	works	Both rings and the vial: Dwarves 24 for 20, Angels 240 for 200, Walking Dead unchanged.	
-elemental_protection	scenario	works	A Curse of a hero with 10 Power lasted 5 rounds on a stack under Advanced Protection from Fire, 10 without.	
-elusive_halflings	scenario	works	A Fireball cast beside 34 Halflings hurt none of them. A spell that a rule casts still reaches them.	
-quiet_shots	scenario	works	A Ballista killed 10 of 34 blinded Halflings, and Blind stayed for its 5 rounds.	
-raising_limit	scenario	works	With 900 Skeleton Warriors exactly 90 Skeletons rose from 4,000 Peasants, a tenth of what stood; 700 with heavy losses raised 198.	
-first_strike	scenario	works	30 Gnoll Marauders struck Angels before their blow ('preempt'). They fell to that blow, so whether they answer once more was not to be seen.	
-return_fire	scenario	works	15 Lizard Warriors shot back at the volley of 40 Wood Elves, and not at the shots of a Ballista.	
-marching	scenario	works	Dwarves alone: 1500 movement without Pathfinding, 1700 with Basic and 1830 with Expert, the numbers of speed 6 and 8.	
-dwelling_limits	scenario	works	900 Pikemen waiting in a town with a citadel were 63 on Monday, three weeks of 21.	
-affiliations	scenario	works	The Enchanter belongs to Tower and the Sharpshooter to Rampart, the Nomad to nobody.	
-extended_training	scenario	works	The Archangel, Titan, Zealot and Sharpshooter have an upgrade now: Supreme Archangel, Lord of Thunder, War Zealot, Arctic Sharpshooter. The training itself only seen for ordinary ones.	
-hero_limit	scenario	works	Red reached five heroes, every further one was refused. The tavern itself not tried.	
-armorer	scenario	works	Pikemen did 1.18 for each of them to Dwarves of a hero with Expert Armorer, 1.5 without the skill.	
-creature_auras	scenario	works	A Hell Baron, a Blood Dragon and a Ghost Behemoth: enemy luck 0 to -2, enemy morale 1 to -1, own luck 0 to 2. On the map not looked at.	
-lone_heroes	scenario	works	A hero gave up the last troop, had 1500 movement the next day (speed 3), and an attack on a band ended at once without a battle, the hero still there.	
-single_slot	scenario	works	The Angelic Alliance and five of its six parts were worn at the same time.	
-resistance_set	scenario	works	The three pieces alone gave 50 percent, 30 of their own and 20 for the set; Expert Resistance reads 30 in its text.	
-signs	scenario	works	The visit asked for a new message, 'Beware of the dragon' was written and came back with the right button.	
-nomads	scenario	works	A player with one hero and no town was still there on day 10 without a warning; without the feature the count of six days began on day 2.	
-extremes	scenario	works	With 24 more of each Green Dragons got a second turn ('High morale enables ...') and a lucky blow in one round; not every blow was lucky. The windows show 3 at most, as before the move.	
-quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
-balanced_army	scenario	fixed	On a random map seven heroes had armies worth 3,934 to 4,000, one 3,192 beside a tent for 750. A founder replaced on day one kept 5,850 worth of Skeletons before. Fleeing and the tavern not tried.	e35a85d649
-summon_elementals	scenario	works	Air Elemental cost 250 points on the map, ten times its price in battle, and 10 Air Elementals joined for good. The second one in a week not tried.	
-april_chaos	scenario	works	Goblins belonged to Rampart and Gold Dragons to Inferno, Skeletons have speed 2 and so has what they are trained into now (Sprites), Grand Elves with 24 shots only struck. Stray shots, sounds and the weak Sacrifice not met.	
-computer_battles	scenario	works	Battles of computers were fought out unseen in 1 to 11 rounds in every turn, in a pack where no other rule asks for it.	
-fallen_allies	scenario	works	Of 150 own Pikemen lost 75 rose with Expert and 22 with Basic Necromancy, the 30 dead Peasants did not count.	
-random_wallpaper	scenario	works	Three starts showed other pictures behind the menu and the scenario list, with the ERA logo.	
-spell_bar	scenario	works	In the wide window a click pinned Meteor Shower to place 1, the right button explained it, key 1 cast it for 15 dead Pikemen, Ctrl and a click cleared it. At 800 by 600 there is no room for it.	
 neutral_growth	world	works	Opening bands gained 15 to 40 creatures by tier. A mixed band of 3900 led by Royal Griffins grew to 4676, 5605 and 6719 in three weeks, beyond the game's 4,000.	
 rebalanced_armies	world	works	Later tavern hires brought the new troops: Shakti 39 Troglodytes alone, Malcom 14 Centaurs and 4 Dwarves without Elves. The random map is noted under world_generation.	
 dragonmaster	world	works	A Dragon Utopia drew the third court: 2 Dracoliches, 5 Blood, 7 Ghost and 10 Bone Dragons with the opening guards of Guard Growth. The victor got 70000 gold.	
@@ -370,3 +309,83 @@ pass_garrisons	economy	fixed	All passes closed: 18 garrisons on Arrogance. Ghost
 mithril	economy	fixed	A Witch Hut never offered its change of skill. Seen now, with a mine, a mill, a university with its advanced lesson for 3,000 gold, Champions for Cavaliers, a monolith, Clover before a town and the price list. A shrine changed Haste to Summon Boat for 1 bar. Not seen: the lighthouse.	2de449218b
 transfer_owner	economy	fixed	A sawmill went to Teal. The selected hero at the gate stayed behind when the town was given away; now the hero went along to Blue, and was dismissed when the town was released.	2d98e7c001
 workforce	economy	works	2 Stone Golems in town work for 13 gold a day and the income shows 2,013; 100 Peasants retired in the field for 500 a day, paid the next morning and kept after loading.	
+rampart_dragons	world	works	Rampart breeds Faerie Dragons for 12000 gold and 5 crystal and Diamond Dragons for 12500 and 4.	
+maneuver	battle	works	Sharpshooters moved one hex, "Sharpshooters   Extra shot", 217 damage, 32 shots became 31.	
+enhanced_monsters	battle	works	50 blows of each kind: Wights paralyzed 5, Wraiths 10, Manticores 12, Green Dragons poisoned 10, Gold Dragons petrified 9, Wyverns poisoned 8, Mummies cursed every living attacker, Boars went into Frenzy 9 of 30 times; fire hurt Mummies and any bolt Ghosts twice as much; Hydras healed 20 and 30; Trolls got one back; 520 Ghosts became 495, then 479.	
+field_repairs	battle	fixed	The offer ended in a script error. Now: "Christian can repair the Ammo Cart for 150 gold and 40 movement points", then the tent, 300 gold and 80 movement points gone, one of each back.	c3ef0513ea
+attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
+disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
+ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
+quick_savings	scenario	works	S wrote 'P1 Day 3' with a line on the map, a click on End Turn wrote 'P1 End 3', the E key the ordinary autosave. F5 does not reach the test display.	
+movement_bar	scenario	works	Right button: 'Gurnisson, Movement remaining: 1560, Has not visited the Stables this week.'	
+mana_bar	scenario	works	Right button: 'Spell points remaining: 10, Has not used a Magic Well today.'	
+list_reordering	scenario	works	Three heroes: Shift put the second first, Alt exchanged the third with the first. Towns use the same code, not tried.	
+message_settings	scenario	works	The row Messages in the options opened a list of the three reports with check marks.	
+rename_hero	scenario	works	A click on the name asked, 'Bronislaw th' stood on the screen, and the line stops at 12 letters now. The hint shows.	
+rename_town	scenario	works	A click on the name asked, a name of 41 letters was typed and kept.	
+skill_text	scenario	works	Tactics reads 'Army speed +1 instead of deployment', Necromancy names 20 percent and the Ctrl-click.	
+town_training	scenario	works	Hold A: '20 Wood Elves -> Grand Elves 500 gold'; A-click trained 20 Skeletons for 200; the button listed garrison and visitor and took 8610 gold and 5 crystal.	
+manual_vortex	scenario	works	Asked to give 170 points to a hero with 50 of 110, hero then had 220, second click: already used this week.	
+portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Underground (0, 27)', the choice moved the view there.	
+group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
+gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
+spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	7d9b0ba3b9
+battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
+universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
+artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
+open_map	scenario	works	A list of the four colours before the first day, only Red marked; the whole map lay open afterwards.	
+endowment	scenario	works	Every seat began with 20 wood and ore, 10 of each rare material and 12,000 gold more: Red 40/20/40/20/25/20/32000.	
+unfortified_towns	scenario	works	No town of the map had a fort on day one, 7 is missing among the buildings of all eight; towns that a map names not tried.	
+secondary_skills	scenario	works	A hero learned twelve skills, the screen showed ten and the other two on the next page; the thirteenth was refused.	
+secondary_skills_scrolling	scenario	works	Page Down showed the last two of twelve skills, Page Up went back, the two arrows stand beside the skills.	
+hidden_skills	scenario	works	Alt listed the two further skills, Shift put the last one first, Ctrl offered Wisdom for Luck and then the next pair. Closing a question goes on to the next.	
+custom_primary	scenario	works	With Advanced Scholar a level banked 1.50 points, two levels 3.00; Shift and a click on Attack spent 2 and raised it from 1 to 3.	
+compact_skill_text	scenario	works	'Negotiate with weaker armies. Surrender cost -60%.' for Expert Diplomacy.	
+terrain_costs	scenario	works	One step over dirt costs 130, 120, 110 and 100 from no Pathfinding to Expert.	
+forced_march	scenario	works	Expert Tactics: Dwarves 6 for 3, Green Dragons 13 for 10, Walking Dead 7 for 4, and no tactics phase.	
+medicine	scenario	works	Expert First Aid: Dwarves 23 health for 20, Green Dragons 183 for 180, Walking Dead unchanged; a tent took 88 to 100 points off a dragon's wound.	
+field_hospital	scenario	works	Expert First Aid without a tent of its own brings one, at level 3 with an own tent two, at level 15 five. The spells of a specialist not tried.	
+first_aid	scenario	works	20 Dwarves fell, 'Xyron saves 12 soldiers', and 92 of 100 stood after the battle.	
+life_relics	scenario	works	Both rings and the vial: Dwarves 24 for 20, Angels 240 for 200, Walking Dead unchanged.	
+elemental_protection	scenario	works	A Curse of a hero with 10 Power lasted 5 rounds on a stack under Advanced Protection from Fire, 10 without.	
+elusive_halflings	scenario	works	A Fireball cast beside 34 Halflings hurt none of them. A spell that a rule casts still reaches them.	
+quiet_shots	scenario	works	A Ballista killed 10 of 34 blinded Halflings, and Blind stayed for its 5 rounds.	
+raising_limit	scenario	works	With 900 Skeleton Warriors exactly 90 Skeletons rose from 4,000 Peasants, a tenth of what stood; 700 with heavy losses raised 198.	
+first_strike	scenario	works	30 Gnoll Marauders struck Angels before their blow ('preempt'). They fell to that blow, so whether they answer once more was not to be seen.	
+return_fire	scenario	works	15 Lizard Warriors shot back at the volley of 40 Wood Elves, and not at the shots of a Ballista.	
+marching	scenario	works	Dwarves alone: 1500 movement without Pathfinding, 1700 with Basic and 1830 with Expert, the numbers of speed 6 and 8.	
+dwelling_limits	scenario	works	900 Pikemen waiting in a town with a citadel were 63 on Monday, three weeks of 21.	
+affiliations	scenario	works	The Enchanter belongs to Tower and the Sharpshooter to Rampart, the Nomad to nobody.	
+extended_training	scenario	works	The Archangel, Titan, Zealot and Sharpshooter have an upgrade now: Supreme Archangel, Lord of Thunder, War Zealot, Arctic Sharpshooter. The training itself only seen for ordinary ones.	
+hero_limit	scenario	works	Red reached five heroes, every further one was refused. The tavern itself not tried.	
+armorer	scenario	works	Pikemen did 1.18 for each of them to Dwarves of a hero with Expert Armorer, 1.5 without the skill.	
+creature_auras	scenario	works	A Hell Baron, a Blood Dragon and a Ghost Behemoth: enemy luck 0 to -2, enemy morale 1 to -1, own luck 0 to 2. On the map not looked at.	
+lone_heroes	scenario	works	A hero gave up the last troop, had 1500 movement the next day (speed 3), and an attack on a band ended at once without a battle, the hero still there.	
+single_slot	scenario	works	The Angelic Alliance and five of its six parts were worn at the same time.	
+resistance_set	scenario	works	The three pieces alone gave 50 percent, 30 of their own and 20 for the set; Expert Resistance reads 30 in its text.	
+signs	scenario	works	The visit asked for a new message, 'Beware of the dragon' was written and came back with the right button.	
+nomads	scenario	works	A player with one hero and no town was still there on day 10 without a warning; without the feature the count of six days began on day 2.	
+extremes	scenario	works	With 24 more of each Green Dragons got a second turn ('High morale enables ...') and a lucky blow in one round; not every blow was lucky. The windows show 3 at most, as before the move.	
+quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
+balanced_army	scenario	fixed	On a random map seven heroes had armies worth 3,934 to 4,000, one 3,192 beside a tent for 750. A founder replaced on day one kept 5,850 worth of Skeletons before. Fleeing and the tavern not tried.	e35a85d649
+summon_elementals	scenario	works	Air Elemental cost 250 points on the map, ten times its price in battle, and 10 Air Elementals joined for good. The second one in a week not tried.	
+april_chaos	scenario	works	Goblins belonged to Rampart and Gold Dragons to Inferno, Skeletons have speed 2 and so has what they are trained into now (Sprites), Grand Elves with 24 shots only struck. Stray shots, sounds and the weak Sacrifice not met.	
+computer_battles	scenario	works	Battles of computers were fought out unseen in 1 to 11 rounds in every turn, in a pack where no other rule asks for it.	
+fallen_allies	scenario	works	Of 150 own Pikemen lost 75 rose with Expert and 22 with Basic Necromancy, the 30 dead Peasants did not count.	
+random_wallpaper	scenario	works	Three starts showed other pictures behind the menu and the scenario list, with the ERA logo.	
+spell_bar	scenario	works	In the wide window a click pinned Meteor Shower to place 1, the right button explained it, key 1 cast it for 15 dead Pikemen, Ctrl and a click cleared it. At 800 by 600 there is no room for it.	
+mobile_darkness	scenario	works	Two Darkness Dragons and an end of turn: of 81 squares around the hero the blue player saw 60 after having seen all, the 21 within two squares were gone. Red still saw them.	
+construction	scenario	works	Town Hall and Fort were bought on the same day for 2,500 and 5,000 gold, then everything was red.	
+tavern_preview	scenario	works	The right button on Rion in the tavern showed the sheet with tent, spell book, skills and troops.	
+known_sites	scenario	works	A visited Black Market showed its seven wares with three prices and 'Last seen on day 1', a camp its 2 Naga Queens, a university its four skills, a crypt its three kinds of guards.	
+gem_fixes	scenario	works	Taking a club with 12 Pikemen beside it met the Pikemen first, the pointer was a sword over it; border guards tell whether the tent was visited. Exchange of sets, guild limits and Griffin Cliff not tried.	
+hill_training	scenario	works	The Hill Fort made Sharpshooters of 20 Marksmen for 3,750 gold and of 5 Grand Elves for 656, and offered them the next step.	
+seamanship	scenario	works	On a boat Green Dragons had 27 attack and 21 defense with Expert Navigation, 24 and 18 without; on land nothing was added.	
+sorcery	scenario	works	A Magic Arrow of the same hero did 120 points without the skill and 156 with Expert Sorcery, 30 percent more.	
+winter_guard	scenario	works	The Pikemen around 5 Santa Gremlins had 2 health each, and the line under the mouse forecast 25 damage for their Ice Bolt, five for each.	
+tactical_berserk	scenario	works	A computer's hero with Expert Fire Magic cast Inferno on a stack and Berserk on the same place in the next round. An Inferno aimed between two stacks is never replaced, as before the move.	
+siege_mastery	scenario	works	With Expert Ballistics the keep hit for 24 to 35, 30.9 on average, and the towers for 15.5; the plain numbers are 16 to 32 with 24 and 12. The moat not tried.	
+hero_appearances	scenario	works	The cleric Ingham rides as a man, Adelaide as a woman, with the extra artwork installed.	
+chronicles	scenario	not reached	The eight Heroes Chronicles campaigns are not in this installation.	
+town_services	scenario	works	Advanced Classes: the ~ key opened the menu with Smith, Enchanter and Market of Time, the button beside the town says 'Open town services (~)'. A rule set without any service shows no button.	
+veteran_curses	scenario	works	Magogs with 200,000 experience cast Curse on Dwarves before one of five attacks (50 percent at rank 10, before the resistance of Dwarves), and no Fireball or Death Ripple. Sorrow, Hell Steeds and Cyclopes not looked at.	
