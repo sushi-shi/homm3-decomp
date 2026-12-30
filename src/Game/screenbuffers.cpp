@@ -41,6 +41,7 @@ void TScreenBuffers::Open()
     m_back = new Bitmap16Bit(gScreen.width, gScreen.height);
     m_front = new Bitmap16Bit(gScreen.width, gScreen.height);
     m_shown = new Bitmap16Bit(gScreen.width, gScreen.height);
+    // All black.
     m_back->FillRect(0, 0, gScreen.width, gScreen.height, 0);
     m_front->FillRect(0, 0, gScreen.width, gScreen.height, 0);
     m_shown->FillRect(0, 0, gScreen.width, gScreen.height, 0);

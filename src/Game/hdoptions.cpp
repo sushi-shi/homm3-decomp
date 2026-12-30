@@ -95,14 +95,14 @@ public:
     {
     }
 
-    i32 Number(const char* key, i32 index, i32 fallback) const
+    i32 Number(const char* key, i32 fallback) const
     {
-        const i32 common = m_common.GetInt(key, index, fallback);
-        return m_player.GetInt(key, index, m_defaults.GetInt(key, index, common));
+        const i32 common = m_common.GetInt(key, ONLY_VALUE, fallback);
+        return m_player.GetInt(key, ONLY_VALUE, m_defaults.GetInt(key, ONLY_VALUE, common));
     }
     bool Flag(const char* key, bool fallback) const
     {
-        return Number(key, 0, fallback ? 1 : 0) != 0;
+        return Number(key, fallback) != 0;
     }
     // Options read from the player's file alone.
     i32 PlayerNumber(const char* key, i32 index, i32 fallback) const
@@ -111,7 +111,7 @@ public:
     }
     const char* PlayerString(const char* key, const char* fallback) const
     {
-        return m_player.GetString(key, 0, fallback);
+        return m_player.GetString(key, ONLY_VALUE, fallback);
     }
 
 private:
@@ -215,7 +215,7 @@ void THDOptions::LoadEdition(THDIni& defaults, THDIni& common)
 
     THDIni pack;
     pack.Load(DataPath(("Compability\\" + editionPack + "\\Pack.ini").c_str()).c_str());
-    const std::string settingsName = pack.GetString("Settings", 0, "sod.ini");
+    const std::string settingsName = pack.GetString("Settings", ONLY_VALUE, "sod.ini");
     const std::string settingsFolder = DataPath("Settings");
     defaults.Load((settingsFolder + "\\#default#" + settingsName).c_str());
     common.Load((settingsFolder + "\\#common.ini").c_str());
@@ -226,9 +226,9 @@ void THDOptions::LoadEdition(THDIni& defaults, THDIni& common)
         return;
     }
     m_settings = defaults;
-    const char* packLanguage = pack.GetString("Language", 0, NULL);
+    const char* packLanguage = pack.GetString("Language", ONLY_VALUE, NULL);
     if (packLanguage)
-        m_settings.SetString("Language", 0, packLanguage);
+        m_settings.SetString("Language", ONLY_VALUE, packLanguage);
     CreateDirectoryA(settingsFolder.c_str(), NULL);
     SaveSettings();
 }
@@ -242,33 +242,33 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
                                       RESOLUTION_NOT_CHOSEN);
     resolutionY = source.PlayerNumber("Graphics.Resolution", RESOLUTION_HEIGHT,
                                       RESOLUTION_NOT_CHOSEN);
-    hiRezCore = source.PlayerNumber("UI.HiRezCore", 0, true) != 0;
-    const i32 mode = source.Number("Graphics.v2.Mode", 0, GRAPHICS_MODE_NOT_CHOSEN);
+    hiRezCore = source.PlayerNumber("UI.HiRezCore", ONLY_VALUE, true) != 0;
+    const i32 mode = source.Number("Graphics.v2.Mode", GRAPHICS_MODE_NOT_CHOSEN);
     if (mode >= 0 && mode < GRAPHICS_MODE_COUNT)
         presentationMode = static_cast<EGraphicsMode>(mode);
     else
         presentationMode = SteamCopy() ? GRAPHICS_MODE_OPENGL_32 : GRAPHICS_MODE_GDI_32_RESIZABLE;
     maximizedMode = source.Flag("Graphics.MaximizedMode", false);
     fullscreenMinimize = source.Flag("Graphics.Fullscreen.Minimize", false);
-    windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, WINDOW_SCALING_2X_SHARPER);
-    gdiScalingFilter = source.Number("Graphics.GDI.Scaling", 0, GDI_SCALING_2X_SHARPER);
-    LoadOpenGlOptions(source.Number("Graphics.OpenGL.Scaling", 0, OPENGL_FILTER_NOT_CHOSEN));
-    scalingThreads = source.Number("Graphics.Threads", 0, SCALING_THREADS_AUTOMATIC);
-    newTrue32 = source.Number("Graphics.NewTrue32", 0, 0);
+    windowScalingFilter = source.Number("Graphics.DD.Scaling", WINDOW_SCALING_2X_SHARPER);
+    gdiScalingFilter = source.Number("Graphics.GDI.Scaling", GDI_SCALING_2X_SHARPER);
+    LoadOpenGlOptions(source.Number("Graphics.OpenGL.Scaling", OPENGL_FILTER_NOT_CHOSEN));
+    scalingThreads = source.Number("Graphics.Threads", SCALING_THREADS_AUTOMATIC);
+    newTrue32 = source.Number("Graphics.NewTrue32", 0);
     systemCursors = source.Flag("Graphics.SystemCursors", true);
-    adventureMapThreads = source.Number("Graphics.AdvMap.Threads", 0, MAP_THREADS_PER_PROCESSOR);
+    adventureMapThreads = source.Number("Graphics.AdvMap.Threads", MAP_THREADS_PER_PROCESSOR);
     adventureMapShowFps = source.Flag("Graphics.AdvMap.ShowFPS", false);
 
-    higherFps = source.PlayerNumber("UI.AdvMgr.HigherFPS", 0, HIGHER_FPS_WHEN_FAST);
-    dragMap = source.Number("UI.AdvMgr.DragMap", 0, DRAG_MAP_ON);
-    clipCursor = source.Number("UI.ClipCursor", 0, CLIP_CURSOR_WHILE_CTRL);
+    higherFps = source.PlayerNumber("UI.AdvMgr.HigherFPS", ONLY_VALUE, HIGHER_FPS_WHEN_FAST);
+    dragMap = source.Number("UI.AdvMgr.DragMap", DRAG_MAP_ON);
+    clipCursor = source.Number("UI.ClipCursor", CLIP_CURSOR_WHILE_CTRL);
     darkTransitions = source.Flag("UI.DarkTransitions", true);
     battleHighlightOnHover = source.Flag("UI.Battle.HighlightOnHover", false);
     battleLavaShadingWhite = source.Flag("UI.Battle.Highlight.Lava.White", true);
     scenarioFolders = source.Flag("UI.Ext.ScenarioMgr.Folders", true);
     townShowsAvailableCreatures = source.Flag("UI.Ext.TownMgr.AvailableInsteadGrowth", true);
     quickArmyManagementMode
-        = source.Number("UI.QuickArmyManagementMode", 0, QUICK_ARMY_SAME_CREATURE);
+        = source.Number("UI.QuickArmyManagementMode", QUICK_ARMY_SAME_CREATURE);
     recruitAutoSet = source.Flag("UI.RecruitDlg.AutoSet", true);
     recruitAutoSetMax = source.Flag("UI.RecruitDlg.AutoSet.Max", false);
     tavernInviteHero = source.Flag("UI.Tavern.InviteHero", false);
@@ -279,11 +279,11 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     hdPlus = source.Flag("HD+", true);
     tournamentSaver = source.Flag("Misc.TournamentSaver", true);
     battleSaver = source.Flag("Misc.BattleSaver", true);
-    memoryMod = source.Number("Memory.Mod", 0, 0);
-    hackyHack = source.Number("Hacky.Hack", 0, 0);
+    memoryMod = source.Number("Memory.Mod", 0);
+    hackyHack = source.Number("Hacky.Hack", 0);
 
     noCD = source.Flag("Sys.NoCD", true);
-    cpuIdleMode = source.Number("Sys.CPU.SmartReduceUsage", 0, CPU_IDLE_UNLESS_INPUT);
+    cpuIdleMode = source.Number("Sys.CPU.SmartReduceUsage", CPU_IDLE_UNLESS_INPUT);
     preferencesInSettingsFile = source.Flag("Sys.WriteToIniInsteadRegistry", true);
     useSingleCpuCore = source.Flag("Sys.UseSingleCpuCore", false);
     unlockGogOverlay = source.Flag("Sys.UnlockGogOverlay", false);
@@ -300,8 +300,8 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     }
     fullCrashDump = source.Flag("Sys.FullDump", false);
     newerSoundLibraries = source.Flag("Sound.NewerLibraries", true);
-    debugInstanceCount = source.PlayerNumber("Debug.Multi.Count", 0, 0);
-    autoLobbyIn = source.PlayerNumber("Sys.AutoLobbyIn", 0, false) != 0;
+    debugInstanceCount = source.PlayerNumber("Debug.Multi.Count", ONLY_VALUE, 0);
+    autoLobbyIn = source.PlayerNumber("Sys.AutoLobbyIn", ONLY_VALUE, false) != 0;
     scalingThreads = ScalingThreadCount(scalingThreads);
     if (useSingleCpuCore) {
         adventureMapThreads = MAP_THREADS_OFF;
@@ -348,11 +348,6 @@ std::string OpenGlColorKey(i32 channel, const char* name)
 // How many thousandths make a whole.
 const u32 THOUSANDTHS = 1000;
 
-// The colours the game draws: hue and saturation as they are, and in
-// thousandths a gamma that is a straight line (TOpenGlColors::Reset).
-const float UNCHANGED_COLOR = 0.5f;
-const i32 UNCHANGED_GAMMA = 500;
-
 float FromThousandths(u32 value)
 {
     return value > THOUSANDTHS
@@ -384,10 +379,12 @@ i32 JoinThousandths(float first, float second)
 // left one is the smaller.
 void ReadLevelEnds(const THDIni& settings, const std::string& key, float& left, float& right)
 {
-    SplitThousandths(settings.GetInt(key.c_str(), 0, JoinThousandths(0.0f, 1.0f)), left, right);
+    SplitThousandths(settings.GetInt(key.c_str(), ONLY_VALUE,
+                                     JoinThousandths(OPENGL_LEVEL_BLACK, OPENGL_LEVEL_FULL)),
+                     left, right);
     if (left >= right) {
-        left = 0.0f;
-        right = 1.0f;
+        left = OPENGL_LEVEL_BLACK;
+        right = OPENGL_LEVEL_FULL;
     }
 }
 }
@@ -401,51 +398,53 @@ void THDOptions::LoadOpenGlOptions(i32 filter)
         SaveOpenGlOption("Scaling", filter);
     }
     openGl.filter = filter < OPENGL_FILTER_COUNT ? filter : OPENGL_FILTER_HERMITE;
-    openGl.renderer = m_settings.GetInt(OpenGlKey("Renderer").c_str(), 0, OPENGL_RENDERER_AUTO);
+    openGl.renderer
+        = m_settings.GetInt(OpenGlKey("Renderer").c_str(), ONLY_VALUE, OPENGL_RENDERER_AUTO);
     if (openGl.renderer < OPENGL_RENDERER_AUTO || openGl.renderer > OPENGL_RENDERER_3)
         openGl.renderer = OPENGL_RENDERER_AUTO;
     openGl.useSingleWindow
-        = m_settings.GetInt(OpenGlKey("UseSingleWindow").c_str(), 0, OPENGL_WINDOW_CHILD);
+        = m_settings.GetInt(OpenGlKey("UseSingleWindow").c_str(), ONLY_VALUE, OPENGL_WINDOW_CHILD);
     openGl.childResizeMode
-        = m_settings.GetInt(OpenGlKey("ChildResizeMode").c_str(), 0, OPENGL_CHILD_SIZE_AUTO);
-    openGl.keepAspect = m_settings.GetInt(OpenGlKey("Aspect").c_str(), 0, true) != 0;
-    openGl.vSync = m_settings.GetInt(OpenGlKey("VSync").c_str(), 0, 1);
-    openGl.benchmark = m_settings.GetInt(OpenGlKey("Benchmark").c_str(), 0, false) != 0;
-    openGl.showFps = m_settings.GetInt(OpenGlKey("ShowFPS").c_str(), 0, false) != 0;
+        = m_settings.GetInt(OpenGlKey("ChildResizeMode").c_str(), ONLY_VALUE,
+                            OPENGL_CHILD_SIZE_AUTO);
+    openGl.keepAspect = m_settings.GetInt(OpenGlKey("Aspect").c_str(), ONLY_VALUE, true) != 0;
+    openGl.vSync = m_settings.GetInt(OpenGlKey("VSync").c_str(), ONLY_VALUE, OPENGL_VSYNC_ON);
+    openGl.benchmark = m_settings.GetInt(OpenGlKey("Benchmark").c_str(), ONLY_VALUE, false) != 0;
+    openGl.showFps = m_settings.GetInt(OpenGlKey("ShowFPS").c_str(), ONLY_VALUE, false) != 0;
 
     TOpenGlColors& colors = openGl.colors;
-    SplitThousandths(m_settings.GetInt(OpenGlKey("Colors.HueSat").c_str(), 0,
-                                       JoinThousandths(UNCHANGED_COLOR, UNCHANGED_COLOR)),
+    SplitThousandths(m_settings.GetInt(OpenGlKey("Colors.HueSat").c_str(), ONLY_VALUE,
+                                       JoinThousandths(OPENGL_COLOR_NEUTRAL, OPENGL_COLOR_NEUTRAL)),
                      colors.hue, colors.saturation);
     for (i32 channel = 0; channel < TOpenGlColors::CHANNEL_COUNT; ++channel) {
         ReadLevelEnds(m_settings, OpenGlColorKey(channel, "Input"), colors.inputLeft[channel],
                       colors.inputRight[channel]);
         ReadLevelEnds(m_settings, OpenGlColorKey(channel, "Output"), colors.outputLeft[channel],
                       colors.outputRight[channel]);
-        const i32 gamma = m_settings.GetInt(OpenGlColorKey(channel, "Gamma").c_str(), 0,
-                                            UNCHANGED_GAMMA);
+        const i32 gamma = m_settings.GetInt(OpenGlColorKey(channel, "Gamma").c_str(), ONLY_VALUE,
+                                            ToThousandths(OPENGL_COLOR_NEUTRAL));
         colors.gamma[channel] = gamma < 0 ? 0.0f : FromThousandths(static_cast<u32>(gamma));
     }
 }
 
 void THDOptions::SaveOpenGlOption(const char* name, i32 value)
 {
-    m_settings.SetInt(OpenGlKey(name).c_str(), 0, value);
+    m_settings.SetInt(OpenGlKey(name).c_str(), ONLY_VALUE, value);
     SaveSettings();
 }
 
 void THDOptions::SaveOpenGlColors()
 {
     const TOpenGlColors& colors = openGl.colors;
-    m_settings.SetInt(OpenGlKey("Colors.HueSat").c_str(), 0,
+    m_settings.SetInt(OpenGlKey("Colors.HueSat").c_str(), ONLY_VALUE,
                       JoinThousandths(colors.hue, colors.saturation));
     for (i32 channel = 0; channel < TOpenGlColors::CHANNEL_COUNT; ++channel) {
-        m_settings.SetInt(OpenGlColorKey(channel, "Input").c_str(), 0,
+        m_settings.SetInt(OpenGlColorKey(channel, "Input").c_str(), ONLY_VALUE,
                           JoinThousandths(colors.inputLeft[channel],
                                           colors.inputRight[channel]));
-        m_settings.SetInt(OpenGlColorKey(channel, "Gamma").c_str(), 0,
+        m_settings.SetInt(OpenGlColorKey(channel, "Gamma").c_str(), ONLY_VALUE,
                           ToThousandths(colors.gamma[channel]));
-        m_settings.SetInt(OpenGlColorKey(channel, "Output").c_str(), 0,
+        m_settings.SetInt(OpenGlColorKey(channel, "Output").c_str(), ONLY_VALUE,
                           JoinThousandths(colors.outputLeft[channel],
                                           colors.outputRight[channel]));
     }
@@ -472,7 +471,7 @@ void THDOptions::ReadMenuPlaces(const THDIni& pack)
     static const char sign[] = "NewLoadGameRect";
     // No other number is a yes here.
     const i32 replaced = 1;
-    if (pack.GetInt("ReplaceMainMenuItems", 0, false) == replaced
+    if (pack.GetInt("ReplaceMainMenuItems", ONLY_VALUE, false) == replaced
         && pack.ValueCount(buttons) >= PLACE_VALUES * MENU_BUTTON_COUNT) {
         for (i32 item = 0; item < MENU_BUTTON_COUNT; ++item) {
             TMenuPlace& place = menuPlaces[item];
@@ -482,7 +481,7 @@ void THDOptions::ReadMenuPlaces(const THDIni& pack)
             place.height = pack.GetInt(buttons, PLACE_VALUES * item + PLACE_HEIGHT, 0);
         }
     }
-    if (pack.GetInt("ReplaceNewLoadGame", 0, false) == replaced
+    if (pack.GetInt("ReplaceNewLoadGame", ONLY_VALUE, false) == replaced
         && pack.ValueCount(sign) >= PLACE_VALUES) {
         TMenuPlace& place = menuPlaces[MENU_NEW_LOAD_SIGN];
         place.x = pack.GetInt(sign, PLACE_X, 0);
@@ -490,7 +489,7 @@ void THDOptions::ReadMenuPlaces(const THDIni& pack)
         place.width = pack.GetInt(sign, PLACE_WIDTH, 0);
         place.height = pack.GetInt(sign, PLACE_HEIGHT, 0);
     }
-    if (pack.GetInt("NotPlaySodCredits", 0, false) != 0)
+    if (pack.GetInt("NotPlaySodCredits", ONLY_VALUE, false) != 0)
         noMenuFilm = true;
 }
 
@@ -513,28 +512,28 @@ std::string THDOptions::DataPath(const char* relative) const
 void THDOptions::SetSkipMapMessages(bool skip)
 {
     skipMapMessages = skip;
-    m_settings.SetInt("UI.AdvMgr.SkipMapMsgs", 0, skip ? 1 : 0);
+    m_settings.SetInt("UI.AdvMgr.SkipMapMsgs", ONLY_VALUE, skip);
     SaveSettings();
 }
 
 void THDOptions::SetBattleQueue(bool shown)
 {
     battleQueue = shown;
-    m_settings.SetInt("UI.Battle.Queue", 0, shown ? 1 : 0);
+    m_settings.SetInt("UI.Battle.Queue", ONLY_VALUE, shown);
     SaveSettings();
 }
 
 void THDOptions::SetBattleHeroInfoAlways(bool shown)
 {
     battleHeroInfoAlways = shown;
-    m_settings.SetInt("UI.Battle.ShowAlwaysHeroInfo", 0, shown ? 1 : 0);
+    m_settings.SetInt("UI.Battle.ShowAlwaysHeroInfo", ONLY_VALUE, shown);
     SaveSettings();
 }
 
 void THDOptions::SetQuickCombat(bool on)
 {
     quickCombat = on;
-    m_settings.SetInt("HD.QuickCombat", 0, on ? 1 : 0);
+    m_settings.SetInt("HD.QuickCombat", ONLY_VALUE, on);
     SaveSettings();
 }
 
@@ -578,7 +577,7 @@ void THDOptions::SetWindowPlace(i32 x, i32 y, const char* monitor)
     m_settings.SetInt("Window.Position", POSITION_Y, y);
     if (monitor) {
         windowMonitor = monitor;
-        m_settings.SetString("Window.Monitor", 0, monitor);
+        m_settings.SetString("Window.Monitor", ONLY_VALUE, monitor);
     }
     SaveSettings();
 }
