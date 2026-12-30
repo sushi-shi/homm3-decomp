@@ -524,6 +524,7 @@ void HDStartUp()
     HDLoadTexts();
     HDInstallCrashReport();
     AddResourceFolders();
+    ResourceManager::SetHDCorrections(true);
 }
 
 Bitmap816* HDRequiredPicture(const char* fileName)

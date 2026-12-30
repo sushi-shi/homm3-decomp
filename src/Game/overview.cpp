@@ -177,6 +177,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
         if (giOverviewType == OVERVIEW_TOWNS) {
             town* currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + row]);
+            // A town captured while a window is open over the overview
+            // leaves the list shorter than the rows.
+            if (!currTown)
+                break;
             i32 iLookup;
             hero* garrisonHero;
             i32 iOffsetToMon;
@@ -1447,6 +1451,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
         if (giOverviewType == OVERVIEW_TOWNS) {
             currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + iSlot]);
+            if (!currTown)
+                return 0;
 
             switch (codeY) {
             case OVERVIEW_TOWN_PORTRAIT_ID:
@@ -1844,11 +1850,16 @@ TOverviewWindow::TOverviewWindow()
         if (dwelling.get_owner() != localPlayer)
             continue;
 
+        // Retail bug: opening the overview changes every owned dwelling
+        // to a single-creature generator, so the Elemental Conflux and
+        // Golem Factory show as ordinary dwellings. The HD edition keeps
+        // the class.
+#if !HOMM3_FIX_BUGS
+        if (!gHDOptions.active)
+            dwelling.genClass = CREATURE_GENERATOR_1;
+#endif
         // The four-creature dwellings have their own icons; every other
-        // class counts under its dwelling type. The original changed every
-        // owned dwelling to a single-creature generator here, so the
-        // Elemental Conflux and Golem Factory showed as ordinary
-        // dwellings.
+        // class counts under its dwelling type.
         if (dwelling.genClass == CREATURE_GENERATOR_4) {
             switch (dwelling.genType) {
             case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:

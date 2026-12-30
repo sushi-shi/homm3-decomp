@@ -94,6 +94,15 @@ const char* FindOverrideFile(const char* name);
 // An 8-bit .bmp of the resource folders as a picture of its own, not
 // cached and named fileName; NULL when there is none.
 Bitmap816* LoadOverrideBitmap816(const char* fileName);
+
+// The HD edition's visible corrections in the code the game shares with
+// the editors: the exchanged frames of three sprites (GetSprite), the
+// highlight of text that wraps (font::DrawBoundedString) and the decimal
+// comma in the hero class table (herodefs.cpp). The game turns them on
+// once at start-up when it has the HD data folder; the editors leave them
+// off.
+void SetHDCorrections(bool on);
+bool HDCorrections();
 }
 
 #endif

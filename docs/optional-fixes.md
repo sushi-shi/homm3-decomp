@@ -3,8 +3,8 @@
 [`HOMM3_FIX_BUGS`](../CMakeLists.txt) enables the fixes below together
 for the game, both editors and their libraries. Its default is `OFF`.
 The [physical CD check](disc.md) is independent and also defaults to `OFF`.
-The [HD fixes](hd-fixes.md) do not depend on it; fixes that moved there are
-no longer listed here.
+The [HD fixes](hd-fixes.md) do not depend on it. A fix that is in every
+build now is listed only there.
 
 In `nix develop` or with the [toolchains configured](../README.md#build-without-nix),
 use two build directories to compare the same trigger with fixes off and on.
@@ -31,9 +31,8 @@ use the same setting because fixes can change game state and AI decisions.
 | --- | --- | --- | --- |
 | Tavern portrait | [Tavern](../src/Game/townmgr.cpp) with only the second offer left. Hover over Hire, click the empty portrait, then hover again. | The portrait can be blank and the hint uses the empty slot. | Both show the remaining recruit when hiring is available. Clicking the empty slot keeps the selection. |
 | Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 shows an empty rumour ([HD fixes](hd-fixes.md#text-and-graphics)). | Shows the marked row, 2 or 255 respectively, with one draw. |
+| Dwelling icons | Open [Kingdom Overview](../src/Game/overview.cpp) while owning a Golem Factory or Elemental Conflux. | Opening the window overwrites the dwelling class and uses a single-creature icon. | Keeps the four-creature class and shows its own icon, as the [HD edition](hd-fixes.md#towns-and-markets) does. |
 | Unowned prisons | [Load a map](../src/Game/mapcell.cpp) containing a prison with a fixed hero and owner −1. | Reads the four bytes before `startingHero` and overwrites them if they encode −1. | Leaves the player array and preceding bytes untouched. The prisoner stays reserved. |
-| Town screen | Click Split for a stack in a [town](../src/Game/townmgr.cpp), then click another town. | Reads the stack through a null pointer and crashes. | Cancels the split. |
-| Artifact Merchants | Put one artifact into the third backpack slot and leave the first two empty. Open the [Artifact Merchants](../src/Game/tradpost.cpp) and point at it. | Looks up the wrong slot and crashes, or names and sells another artifact. | Closes the gaps in the backpack when the window opens. The order stays. |
 | Forbidden artifacts | Start a map that forbids every artifact a random draw can give ([GetRandomArtifactId](../src/Game/game.cpp)). | Never stops searching. | Draws from the forbidden artifacts. |
 
 ## Armies and AI
@@ -46,15 +45,14 @@ use the same setting because fixes can change game state and AI decisions.
 | Hero recruitment | [AI hiring](../src/Game/ai_player.cpp) when only the first offer remains and the AI meets the hiring limits. | A stale second score can skip the first hero. | Evaluates the first hero for hire. |
 | Reserve ranking | Inspect [calculate_reserve](../src/Game/ai_player.cpp) with one Castle offering 1 Pikeman, 1 Archer and 4 Archangels. | The Archangels score −30,432 and the AI reserves 160 gold. | Their score is 35,104 and the AI reserves 20,100 gold. |
 | Single-stack reserve | Repeat with just 1 Pikeman. | Unsigned subtraction skips the town, reserving zero. | Reserves 60 gold. An empty town still contributes zero. |
-| Angelic Alliance | Let a computer hero with the Angelic Alliance [weigh up a neutral stack](../src/Game/ai_player.cpp). | Asks for town −1 and crashes. | Leaves neutral creatures out of the alliance. |
-| Splitting shooters | The [AI splits its shooters](../src/Game/ai_player.cpp) against a stack worth a multiple of 65,536 when taken five times. | Cuts the value to 16 bits and divides by zero. | Uses the whole value, so the AI also splits differently against strong enemies. |
+| Splitting shooters | The [AI splits its shooters](../src/Game/ai_player.cpp) against a stack worth a multiple of 65,536 when taken five times. | Cuts the value to 16 bits, and a zero splits the stack as far as the slots allow ([HD fixes](hd-fixes.md#computer-players)). The original divided by it. | Uses the whole value, so the AI also splits differently against strong enemies. |
 
 ## Battles
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Removed obstacles | [Remove](../src/Game/cmbtmgr.cpp) a Force Field or Fire Wall with a spell and cast a new one on the same hexes. | The old one still counts down. When its time is up, the new one lets everyone through. | Stops the countdown when the obstacle goes. |
-| Pit Lords | Let a side have 20 stacks, none of them a dead summoned one, and [raise Demons](../src/Game/spells.cpp). | Crashes. | Refuses, as with a corpse that cannot be raised. |
+| Pit Lords | Let a side have 20 stacks, none of them a dead summoned one, and [raise Demons](../src/Game/spells.cpp). | Spends the turn and raises nothing ([HD fixes](hd-fixes.md#combat)). The original crashed. | Refuses, as with a corpse that cannot be raised. |
 | Faerie Dragons without a hero | Press F with a Faerie Dragon in a garrison without a hero ([InitiateSpell](../src/Game/spells.cpp)). | Checks the targets as with an advanced magic skill ([HD fixes](hd-fixes.md#combat)). The original asked a hero who is not there and crashed. | Checks the targets as without any magic skill, like the rest of the spell. |
 | Faerie Dragon sound | Let a Faerie Dragon [cast its spell](../src/Game/army.cpp). | Never loads the sound that belongs to it. | Plays it. |
 | First Aid Tent | Point at an enemy beside a [First Aid Tent](../src/Game/command.cpp) under your control. | Offers a strike the tent has no pictures for. | Offers nothing. |

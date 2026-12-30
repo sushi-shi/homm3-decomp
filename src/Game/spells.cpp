@@ -3697,9 +3697,6 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     i32 raised = caster->get_resurrection_size(target);
     i32 origPosition = target->origPos;
-    // Retail bug: if the side already has 20 stacks and none of them is a
-    // dead summoned one, AddArmy returns NULL and the game crashes on the
-    // next line.
     target = AddArmy(caster->get_controlling_side(),
                      eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);

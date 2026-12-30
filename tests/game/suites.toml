@@ -16,7 +16,7 @@ driver commits."""
 hd = false
 maps = ["Arrogance.h3m"]
 tests = ["start", "adventure-screens", "exchange", "battle", "save-load",
-         "end-turn"]
+         "end-turn", "advanced-options", "creature-popup"]
 variants = [{ name = "800x600", display = "800x600" }]
 
 [hd]

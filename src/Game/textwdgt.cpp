@@ -7,6 +7,7 @@
 #include "csprite.h"
 #include "message.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -225,9 +226,11 @@ void bitmapBackedTextWidget::Draw() const
     i32 drawX = parentWindow->x + x;
     i32 drawY = parentWindow->y + y;
     i32 blitHeight = min(Background->GetHeight(), height);
-    // A widget wider than its picture, as the status bar on a larger
-    // screen, repeats the picture.
-    for (i32 left = 0; left < width && Background->GetWidth() > 0;
+    // On a larger screen a widget wider than its picture, as the status
+    // bar, repeats the picture. The original draws it once.
+    const i32 backEnd = gScreen.highResolutionLayout
+        ? static_cast<i32>(width) : min(Background->GetWidth(), static_cast<i32>(width));
+    for (i32 left = 0; left < backEnd && Background->GetWidth() > 0;
          left += Background->GetWidth()) {
         const i32 blitWidth = min(Background->GetWidth(), width - left);
         Background->Draw(0, 0, blitWidth, blitHeight,

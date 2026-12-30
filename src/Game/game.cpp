@@ -4693,8 +4693,10 @@ void game::RandomizeEvents()
                         // A whirlpool can hang over the map edge. The HD
                         // edition moves the cell it reads back onto the map:
                         // the anchor first, then the shared tile. The game
-                        // reads the cell its sum gives, on the far side of
-                        // the next row or outside the map cells.
+                        // reads the cell its sum gives, which can lie on the
+                        // far side of the next row. Where the sum falls
+                        // outside the map cells, which the original read
+                        // past, every build moves the cell.
                         if (thisObj->CellX == g_whirlpoolTriggerXOffset
                             && thisObj->CellY == g_whirlpoolTriggerYOffset) {
                             tempCell->extraInfo = numWhirlpool++;
@@ -4702,7 +4704,10 @@ void game::RandomizeEvents()
                         else {
                             i32 cellX = thisObj->CellX;
                             i32 cellY = thisObj->CellY;
-                            if (gHDOptions.active) {
+                            if (gHDOptions.active
+                                || !worldMap.names_cell(
+                                       x + cellX - g_whirlpoolTriggerXOffset,
+                                       y + cellY - g_whirlpoolTriggerYOffset, z)) {
                                 if (x + cellX >= MAP_WIDTH)
                                     cellX = MAP_WIDTH - 1 - x;
                                 if (y + cellY >= MAP_HEIGHT)
