@@ -304,7 +304,7 @@ def check(folder):
 
 def foreign(root=ROOT):
     """The names of the C++ side, from the passes over the ERA C++."""
-    for path in (root / "build/names/cpp-constants.tsv", root.parent / "h3-era-names-cpp/build/names/cpp-constants.tsv"):
+    for path in (root / "build/names/cpp-constants.tsv",):
         if path.is_file():
             with path.open(encoding="utf-8", newline="") as rows:
                 return list(csv.DictReader(rows, delimiter="\t"))
