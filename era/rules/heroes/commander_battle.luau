@@ -125,8 +125,9 @@ local function outfit(stack: W.Stack, hero: W.Hero, c: Commander, n: Numbers.Num
     stack.defense = math.max(0, n.defense + defense + defense * n.share // 100)
     stack.health = math.max(1, n.hp + stack.health - kind.health)
     stack.speed = math.max(0, n.speed + stack.speed - kind.speed)
-    stack.minDamage = math.max(0, n.low + stack.minDamage - kind.minDamage)
-    stack.maxDamage = math.max(0, n.high + stack.maxDamage - kind.maxDamage)
+    -- The least damage pushes the most up, so read both before writing.
+    local low, high = n.low + stack.minDamage - kind.minDamage, n.high + stack.maxDamage - kind.maxDamage
+    stack.maxDamage, stack.minDamage = math.max(0, high), math.max(0, low)
     empower(stack, n, c.level + 1)
     if hero:wears(C.item.elixirOfLife) and not stack:is(trait.undead) then regenerates:mark(stack, true) end
 end
