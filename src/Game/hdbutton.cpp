@@ -188,13 +188,17 @@ void WriteCaption(TWritingPlane& plane, i32 width, i32 height, const char* capti
     if (!font)
         return;
     const std::vector<wchar_t> text = ToUnicode(caption);
+    const COLORREF lightEdge = RGB(240, 240, 232);
+    const COLORREF softInk = RGB(35, 35, 35);
+    const COLORREF ink = RGB(0, 0, 0);
+    const i32 smallLetters = 20;
     const i32 margin = CAPTION_MARGIN;
     const i32 roomWidth = width - 2 * margin;
     const i32 roomHeight = height - 2 * margin;
-    plane.Write(text, font, margin + 1, margin + 1, roomWidth, roomHeight, RGB(240, 240, 232));
-    if (captionHeight <= 20)
-        plane.Write(text, font, margin, margin, roomWidth, roomHeight, RGB(35, 35, 35));
-    plane.Write(text, font, margin, margin, roomWidth, roomHeight, RGB(0, 0, 0));
+    plane.Write(text, font, margin + 1, margin + 1, roomWidth, roomHeight, lightEdge);
+    if (captionHeight <= smallLetters)
+        plane.Write(text, font, margin, margin, roomWidth, roomHeight, softInk);
+    plane.Write(text, font, margin, margin, roomWidth, roomHeight, ink);
     DeleteObject(font);
 }
 
@@ -211,6 +215,7 @@ void PressPlate(TWritingPlane& plane, i32 width, i32 height)
 {
     const u32 pressed = 155;
     const u32 line = 100;
+    const TPixel32 black = 0;
     i32 x;
     i32 y;
     for (y = 0; y < height; ++y) {
@@ -226,12 +231,12 @@ void PressPlate(TWritingPlane& plane, i32 width, i32 height)
         plane.Row(y)[width - 2] = Shade(plane.Row(y)[width - 2], line);
     }
     for (x = 0; x < width; ++x) {
-        plane.Row(0)[x] = 0;
-        plane.Row(height - 1)[x] = 0;
+        plane.Row(0)[x] = black;
+        plane.Row(height - 1)[x] = black;
     }
     for (y = 0; y < height; ++y) {
-        plane.Row(y)[0] = 0;
-        plane.Row(y)[width - 1] = 0;
+        plane.Row(y)[0] = black;
+        plane.Row(y)[width - 1] = black;
     }
 }
 
@@ -246,7 +251,8 @@ void CopyPlane(TWritingPlane& plane, Bitmap16Bit& bitmap)
 
 THDButton::THDButton(i32 x, i32 y, i32 width, i32 height, i32 id, const char* caption,
                      EFace face, i32 captionHeight)
-    : button(x, y, width, height, id, "default.def", 0, 0, true, 0, widget::BUTTON),
+    : button(x, y, width, height, id, "default.def", eButtonNormal, eButtonNormal, true,
+             KEYCODE_NONE, widget::BUTTON),
       m_up(width, height), m_down(width, height)
 {
     m_up.FillRect(0, 0, width, height, 0);

@@ -16,6 +16,27 @@ public:
         TILE_SIZE = 256
     };
 
+    // The pieces of a box's frame in dialgbox.def, and in the sprites the
+    // HD edition draws the same way. The last three make the bottom of a
+    // box with a bar below.
+    //
+    //     0 6 6 6 1      0 6 6 6 1
+    //     4       5      4       5
+    //     2 7 7 7 3      8 10  10 9
+    enum EFramePiece {
+        FRAME_TOP_LEFT,
+        FRAME_TOP_RIGHT,
+        FRAME_BOTTOM_LEFT,
+        FRAME_BOTTOM_RIGHT,
+        FRAME_LEFT,
+        FRAME_RIGHT,
+        FRAME_TOP,
+        FRAME_BOTTOM,
+        FRAME_BAR_LEFT,
+        FRAME_BAR_RIGHT,
+        FRAME_BAR
+    };
+
     TDialogBox(i32 winX, i32 winY, i32 winWidth, i32 winHeight,
                u32 winType);
     TDialogBox(u32 winType);

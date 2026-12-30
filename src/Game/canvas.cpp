@@ -7,6 +7,7 @@
 #include "bitmap816.h"
 #include "resourcemanager.h"
 #include "screengeometry.h"
+#include "singleselectionwindow.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -161,9 +162,16 @@ const char* const kFramePieceNames[FRAME_PIECE_COUNT] = {
 // Without them, the gold edge of the scenario information panel: its
 // corners and a piece of each side.
 const char kFallbackFramePicture[] = "GSelPop1.pcx";
+enum {
+    FALLBACK_ALONG_SIDE = 100,
+    FALLBACK_RIGHT = TSingleSelectionWindow::INFO_PANEL_WIDTH - TScreenGeometry::SCREEN_FRAME_WIDTH,
+    FALLBACK_BOTTOM = TSingleSelectionWindow::PICTURE_HEIGHT - TScreenGeometry::SCREEN_FRAME_WIDTH
+};
 const i32 kFallbackFramePieces[FRAME_PIECE_COUNT][2] = {
-    { 0, 0 }, { 100, 0 }, { 366, 0 }, { 0, 100 },
-    { 366, 100 }, { 0, 581 }, { 100, 581 }, { 366, 581 }
+    { 0, 0 }, { FALLBACK_ALONG_SIDE, 0 }, { FALLBACK_RIGHT, 0 },
+    { 0, FALLBACK_ALONG_SIDE }, { FALLBACK_RIGHT, FALLBACK_ALONG_SIDE },
+    { 0, FALLBACK_BOTTOM }, { FALLBACK_ALONG_SIDE, FALLBACK_BOTTOM },
+    { FALLBACK_RIGHT, FALLBACK_BOTTOM }
 };
 
 // The frame's pictures, held while a frame is drawn.
