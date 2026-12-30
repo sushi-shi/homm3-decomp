@@ -189,7 +189,7 @@ static int __cdecl drawNumber(int low, int high)
 static const char* __cdecl nameOf(int kind, int id)
 {
     static const int sizes[] = { kNumCreatureAndSiegeWeaponTypes, kNumCreatureAndSiegeWeaponTypes,
-                                 kNumArtifactTypes, kNumSpells, kNumSecSkills };
+                                 kNumArtifactTypes, kNumSpellsAndCreatureEffects, kNumSecSkills };
     if (unsigned(kind) >= thingKinds || unsigned(id) >= unsigned(sizes[kind]))
         return "";
     switch (kind) {
