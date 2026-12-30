@@ -218,7 +218,8 @@ static bool locked(const hero& who, int place)
         group = FeetLocks;
     else if (Catalog::placeKit(place))
         return false;
-    int locks = reservedSlots(&who, group);
+    // The game counts its kinds of place from 1, for the head.
+    int locks = reservedSlots(&who, group + 1);
     if (!locks)
         return false;
     if (group != RingLocks && group != OtherLocks)
