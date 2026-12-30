@@ -1690,9 +1690,10 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
     if (player->currHero == id) {
         player->currHero = eHeroNone;
-        if (giCurPlayer == playerOwner)
+        // With HD+ the hero of the player at this screen, on turn or not.
+        if (InformedPlayer() == playerOwner)
             gpAdvManager->cursorVisible = false;
-        if (oldOwner == giCurPlayer)
+        if (oldOwner == InformedPlayer())
             gpAdvManager->bCurHeroMobile = false;
     }
     gpAdvManager->advWindow->UpdateHeroLocators(0);
