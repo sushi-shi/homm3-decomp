@@ -30,7 +30,7 @@ local function stare(stack: W.Stack, target: W.Stack, _computer: boolean): Comba
         act = function(battle: W.Battle)
             W.ui:sound("deathstr.wav")
             target:show(C.effect.deathStare)
-            target:lose(damage, -1)
+            target:lose(damage, C.effect.none)
         end,
     }
 end
@@ -40,12 +40,12 @@ local gaze = Combat.order({
     target = "enemy",
     alternate = true,
     weigh = stare,
-    hint = function(_unit: number): string
+    hint = function(_unit: C.Creature): string
         return T.death_stare.hint({range = G.measure("limit", 0)})
     end,
 })
 
-local function charges(unit: number): number
+local function charges(unit: C.Creature): number
     if unit ~= c.archDevil and unit ~= c.hellBaron then return 0 end
     return G.measure("limit", if unit == c.hellBaron then 1 else 0)
 end
@@ -61,7 +61,7 @@ local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Com
     local trait = C.trait
     if charges(devil.creature) == 0 or devil.casts <= 0 or devil:is(trait.summoned) then return nil end
     -- Only a soldier of the same army has a life to give.
-    if donor.side ~= devil.side or donor.slot == 0 or donor.borrowed > 0 or donor:is(trait.sacrificed)
+    if donor.side ~= devil.side or donor.slot == C.row.none or donor.borrowed > 0 or donor:is(trait.sacrificed)
         or donor:effect(C.spell.hypnotize) > 0 or not donor:is(trait.alive) or donor:is(trait.undead) then return nil end
     local count, initial, health, life = devil.count, devil.initial, devil.health, devil.life
     if count > initial then return nil end
@@ -105,7 +105,7 @@ local offering = Combat.order({
     units = {c.archDevil, c.hellBaron},
     target = "ally",
     weigh = sacrifice,
-    hint = function(id: number): string?
+    hint = function(id: C.Creature): string?
         local uses = charges(id)
         return if uses > 0 then T.devils_sacrifice.hint({charges = uses}) else nil
     end,
@@ -151,7 +151,7 @@ local function sight(e: E.Attacking, _: E.AttackingResult)
     behind:set(archer, 0)
     local side = archer.control
     if target:effect(C.spell.airShield) > 0 or side == target.side or side == target.control then return end
-    local direction = H.toward(archer.hex, e.hex, archer.side == 0)
+    local direction = H.toward(archer.hex, e.hex, archer.side == C.side.attacker)
     local next = H.neighbor(e.hex, direction)
     if next and battle:at(next) == target then next = H.neighbor(next, direction) end
     local rear = if next then battle:at(next) else nil

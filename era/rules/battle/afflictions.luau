@@ -17,7 +17,7 @@ local function open(stack: W.Stack, one: Affliction): boolean
 end
 
 local function lay(stack: W.Stack, one: Affliction)
-    stack:affect(one.spell, one.rounds, 1)
+    stack:affect(one.spell, one.rounds, C.mastery.basic)
 end
 
 -- A stunned stack loses the rest of its round: its turn and its answers.

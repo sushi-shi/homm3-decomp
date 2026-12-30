@@ -88,13 +88,13 @@ local kinds: {[string]: Lines.Figure} = {H = hp, A = attack, D = defense, m = lo
 -- part and doubles the line of the same number.
 local function bonuses(f: Fighter, stack: W.Stack, base: {number}): {number}
     local out = table.create(9, 0)
-    if stack.slot == 0 and (stack.creature == unit.arrowTower or officer(stack.creature)) then return out end
+    if stack.slot == C.row.none and (stack.creature == unit.arrowTower or officer(stack.creature)) then return out end
     local flat: {C.Amount} = table.create(9, 0)
-    if f.order == 1 then flat[hp] = 2
-    elseif f.order == 2 then flat[attack] = 2
-    elseif f.order == 3 then flat[defense] = 2
-    elseif f.order == 4 then flat[low], flat[high] = 1, 1
-    elseif f.order == 5 then flat[speed] = 1 end
+    if f.order == Training.order.health then flat[hp] = 2
+    elseif f.order == Training.order.attack then flat[attack] = 2
+    elseif f.order == Training.order.defense then flat[defense] = 2
+    elseif f.order == Training.order.damage then flat[low], flat[high] = 1, 1
+    elseif f.order == Training.order.speed then flat[speed] = 1 end
     for i, amount in ipairs(flat) do out[i] = amount end
     if Lines.present() then
         local creature = game:creature(f.origin)
@@ -114,12 +114,12 @@ local function bonuses(f: Fighter, stack: W.Stack, base: {number}): {number}
         out[high] = increase(0, "+", f.rank * best[3] // 10, flat[high])
         out[low] = increase(0, "+", f.rank * best[4] // 10, flat[low])
     end
-    if f.order == 9 then out[replies] += 2 end
+    if f.order == Training.order.response then out[replies] += 2 end
     return out
 end
 
 -- Letters of the kind f and the trait that each of them grants.
-local letters: {[string]: number} = {
+local letters: {[string]: C.Trait} = {
     F = trait.flyingArmy, S = trait.shootingArmy, B = trait.hasExtendedAttack, L = trait.alive, ["1"] = trait.king1, ["2"] = trait.king2,
     ["3"] = trait.king3, P = trait.immuneToMindSpells, E = trait.noMeleePenalty, I = trait.immuneToFireSpells, D = trait.twoAttacks,
     R = trait.freeAttack, M = trait.noMorale, U = trait.undead, A = trait.multiHeaded, G = trait.dragon,
@@ -136,9 +136,9 @@ local function abilities(f: Fighter, stack: W.Stack, previous: Training.Grade)
         if not granted or (disarmed and (letter == "S" or letter == "E")) then continue end
         local now: Lines.Grant = Lines.at(line, f.rank)
         if previous >= 0 and Lines.at(line, previous) == now then continue end
-        if now == 1 then
+        if now == Lines.grant.yes then
             stack:mark(granted, true)
-        elseif now ~= 2 and not game.rules.engineRepairs then
+        elseif now ~= Lines.grant.unset and not game.rules.engineRepairs then
             stack:mark(granted, false)
         end
     end
@@ -234,7 +234,7 @@ local function handed(stack: W.Stack, troop: W.Troop): Training.Order?
     if left <= 0 then return nil end
     -- The first five orders for a defender. An attacker can draw those after the
     -- one of training as well.
-    local drawn: C.Amount = G.roll(1, if stack.side == 0 then 8 else 5)
+    local drawn: C.Amount = G.roll(1, if stack.side == C.side.attacker then 8 else 5)
     return if drawn > 5 then drawn + 1 else drawn
 end
 
@@ -245,7 +245,7 @@ local function enlist(battle: W.Battle, stack: W.Stack, joins: boolean)
     ranks:set(stack, 0)
     gifts:set(stack, 0)
     if officer(origin) then return end
-    local rank: Training.Grade = -1
+    local rank: Training.Grade = Training.grade.none
     if lasting() or Guards.temporary(battle) then
         local troop = stack.troop
         if troop then
@@ -265,7 +265,7 @@ local function enlist(battle: W.Battle, stack: W.Stack, joins: boolean)
     ranks:set(stack, rank + 1)
     -- Whoever joins later fights as he is, unless he guards something.
     local f = known(stack)
-    if f and rank >= 0 and (not joins or rank > 0) then count(f, stack, -1) end
+    if f and rank >= 0 and (not joins or rank > 0) then count(f, stack, Training.grade.none) end
 end
 
 local function formed(e: E.StackFormed, _: E.StackFormedResult)
@@ -278,7 +278,7 @@ local function formed(e: E.StackFormed, _: E.StackFormedResult)
     -- A new shape has its own numbers and keeps the rank and the lines of
     -- the creature that came with the army.
     measure(stack)
-    if f.rank >= 0 then count(f, stack, -1) end
+    if f.rank >= 0 then count(f, stack, Training.grade.none) end
 end
 
 local function entered(e: E.StackEntered, _: E.StackEnteredResult)
@@ -298,7 +298,7 @@ end
 
 -- The lines of a stack, its rank and the order of its banner. No lines and
 -- no rank when it has none in this battle.
-local none: Fighter = {origin = -1, lines = {}, rank = -1, order = 0}
+local none: Fighter = {origin = unit.none, lines = {}, rank = Training.grade.none, order = 0}
 local function of(stack: W.Stack): Fighter
     return if ranks:on(stack) then known(stack) or none else none
 end

@@ -30,7 +30,7 @@ end)
 local function suppress(e: E.HeroNumber, r: E.HeroNumberResult)
     local battle, hero = W.game.battle, e.hero
     if not battle or not hero then return end
-    local first, second = battle:hero(0), battle:hero(1)
+    local first, second = battle:hero(C.side.attacker), battle:hero(C.side.defender)
     if not first or not second or (hero ~= first and hero ~= second) then return end
     local margin = insight(if hero == first then second else first) - insight(hero)
     if margin > 0 then r.value = math.max(0, r.value - margin) end
@@ -91,8 +91,9 @@ local function trainRecruits(e: E.TurnStarted, _: E.TurnStartedResult)
     if not player or game.day == 1 then return end
     for _, hero in ipairs(player.allHeroes) do
         local faction = hero.profession // 2
-        local basic, veteran = game.rules:bred(faction, 0), game.rules:bred(faction, 7)
-        if faction == 4 or (faction == 8 and Policy.neutralTown()) or not veteran
+        local basic, veteran =
+            game.rules:bred(faction, C.townDwelling.tier1), game.rules:bred(faction, C.townDwelling.upgraded1)
+        if faction == C.faction.necropolis or (faction == C.faction.conflux and Policy.neutralTown()) or not veteran
             or not Combat.soldier(veteran.id) then continue end
         for _, troop in ipairs(hero.army.troops) do
             local unit = troop.creature
@@ -137,7 +138,7 @@ local function health(army: W.Army, line: Line): (C.Amount, C.Amount)
         if unit and table.find(line, unit.id) then
             local hp = troop.count * unit.health
             total += hp
-            if unit.id == line[1 :: Learner] then pupils += hp end
+            if unit.id == line[learner.pupil] then pupils += hp end
         end
     end
     return total, pupils
@@ -146,10 +147,10 @@ end
 local function teach(army: W.Army, line: Line, pupils: C.Amount, teachers: C.Amount, roll: C.Amount): string
     if pupils <= 0 or roll > math.clamp(teachers * 5 // pupils, 1, 25) then return "" end
     for _, troop in ipairs(army.troops) do
-        if troop.creature == line[1 :: Learner] then troop:become(line[2 :: Learner]) end
+        if troop.creature == line[learner.pupil] then troop:become(line[learner.graduate]) end
     end
     return "\n" .. T.creature_relationships.trained({
-        pupils = G.name("units", line[1 :: Learner]), veterans = G.name("units", line[2 :: Learner]),
+        pupils = G.name("units", line[learner.pupil]), veterans = G.name("units", line[learner.graduate]),
     })
 end
 

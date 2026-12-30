@@ -11,7 +11,7 @@ local W = require("../api/world")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
 local proficiencies = table.freeze({skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid})
 
-local function member(id: number): boolean
+local function member(id: C.Skill): boolean
     return table.find(proficiencies, id) ~= nil
 end
 
@@ -48,14 +48,14 @@ local function offer(_: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local function skillName(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, 27 do
+    for id = 0, skill.last do
         local skill = if member(id) then W.game:skill(id) else nil
         if skill then skill.name = T.warfare.skill() end
     end
 end
 
 local function repairHint(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, 27 do
+    for id = 0, skill.last do
         local skill = if member(id) then W.game:skill(id) else nil
         if not skill then continue end
         for rank = 1, 3 do skill:setText(rank, skill:text(rank) .. "\n" .. T.field_repairs.hint()) end
@@ -88,8 +88,9 @@ local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
     local player = hero.owner
     if not e.won or not player or (player.human and not player.present) then return end
     local kind, subject = hero.specialty, hero.specialtySubject
-    local specialist = (kind == 0 and member(subject))
-        or ((kind == 1 or kind == 4) and subject >= creature.catapult and subject <= creature.ammoCart)
+    local specialist = (kind == C.specialty.secondarySkill and member(subject))
+        or ((kind == C.specialty.creature or kind == C.specialty.creatureUniversal)
+            and subject >= creature.catapult and subject <= creature.ammoCart)
     local points = if specialist then 1 else 0
     for _, id in ipairs(proficiencies) do points += hero:skill(id) end
     if points == 0 then return end
@@ -147,7 +148,7 @@ local function volley(e: E.BattleStarted, _: E.BattleStartedResult)
         local rank = equipped(e.battle:hero(side))
         if rank == 0 then continue end
         for _, gun in ipairs(e.battle:stacks(side)) do
-            if gun.creature == creature.ballista and gun.slot == 0 then
+            if gun.creature == creature.ballista and gun.slot == C.row.none then
                 if gun.control == side and gun.armed then open(e.battle, gun, rank) end
                 break
             end

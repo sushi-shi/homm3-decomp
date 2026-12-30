@@ -15,10 +15,10 @@ local function answer(e: E.StackNumber, r: E.StackNumberResult)
     if not other then return end
     local free = other:is(C.trait.freeAttack)
     if e.ranged then
-        if has(stack.creature, "returnShot") and (not free or stack.hero) then r.value = 1 end
+        if has(stack.creature, "returnShot") and (not free or stack.hero) then r.value = C.reply.after end
     elseif has(stack.creature, "firstStrike") and not has(other.creature, "firstStrike")
         and not free and not other:is(C.trait.siegeWeapon) then
-        r.value = 2
+        r.value = C.reply.before
     end
 end
 

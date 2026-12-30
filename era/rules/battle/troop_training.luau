@@ -30,7 +30,7 @@ local experience = State.troop("ranks.experience", "average", {upgrade = 75})
 local banners = State.troop("ranks.banners", "total", {limit = 4})
 local banner = State.troop("ranks.banner", "first") :: State.Saved<W.Troop, Order>
 
-local function advanced(unit: number): boolean
+local function advanced(unit: C.Creature): boolean
     return (unit >= c.azureDragon and unit <= c.rustDragon)
         or (unit >= c.supremeArchangel and unit <= c.sacredPhoenix)
         or (unit >= c.emissaryOfWar and unit <= c.emissaryOfLore)
@@ -51,7 +51,7 @@ local portion = table.freeze({50, 45, 40, 35, 30, 25, 20, 20})
 -- extra reserve at rank ten absorbs recruits without granting new abilities.
 export type Schedule = {read limit: number, read most: number, read single: number, read share: number}
 
-local function schedule(creature: number, level: number, originalLevel: number?): Schedule
+local function schedule(creature: C.Creature, level: number, originalLevel: number?): Schedule
     local current = if advanced(creature) then 8 else tierOf(level)
     local tier = if originalLevel then tierOf(originalLevel) else current
     local limit = if tier == 8 then 147000 else tier * steps[11]

@@ -7,12 +7,12 @@ local c, skill, item = C.creature, C.skill, C.item
 -- A battle that the game works out on paper has no activations, spell targets
 -- or special orders and strikes no single blow. A side whose troops or hero
 -- have something to do there needs a real one, also between computers.
-local function wearing(artifact: number)
+local function wearing(artifact: C.Item)
     return Combat.played(function(hero: W.Hero?): boolean
         return hero ~= nil and hero:equipped(artifact) > 0
     end)
 end
-local function learned(id: number)
+local function learned(id: C.Skill)
     return Combat.played(function(hero: W.Hero?): boolean
         return hero ~= nil and hero:skill(id) > 0
     end)

@@ -24,20 +24,20 @@ local brought: {[Machine]: State.Saved<number>} = {
     tent = State.side("machine_combat.tent"),
 }
 
-local function find(battle: W.Battle, side: number, machine: Machine): W.Stack?
+local function find(battle: W.Battle, side: C.Side, machine: Machine): W.Stack?
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.creature == M.creatures[machine] and stack.slot == 0 then return stack end
+        if stack.creature == M.creatures[machine] and stack.slot == C.row.none then return stack end
     end
     return nil
 end
 
-local function rank(hero: W.Hero, machine: Machine): number
+local function rank(hero: W.Hero, machine: Machine): C.Mastery
     return hero:skill(M.proficiency[machine])
 end
 
 -- A hero brings a Catapult to a battle in the open. One among the troops
 -- is used before a new one takes a place.
-local function battery(battle: W.Battle, side: number, hero: W.Hero)
+local function battery(battle: W.Battle, side: C.Side, hero: W.Hero)
     local field, skill = G.enabled("field_artillery"), rank(hero, "catapult")
     if battle.fort > 0 or not battle.machines or M.absent(hero, "catapult") then return end
     local gun: W.Stack? = nil
@@ -53,15 +53,17 @@ local function battery(battle: W.Battle, side: number, hero: W.Hero)
     end
     if not gun then return end
     gun.minDamage = 5
-    gun.maxDamage = if field then math.clamp(10 + hero:rawPrimary(0) + hero:rawPrimary(1), 5, 1000) else 200
+    gun.maxDamage = if field
+        then math.clamp(10 + hero:rawPrimary(C.primary.attack) + hero:rawPrimary(C.primary.defense), 5, 1000) else 200
     gun.shots = M.ammunition(skill)
 end
 
 -- A leader of wild creatures comes with one machine of each kind.
-local function supply(battle: W.Battle, side: number)
+local function supply(battle: W.Battle, side: C.Side)
     if not battle.machines then return end
     for _, machine in ipairs(order) do
-        if not (machine == "ballista" and battle.fort > 0 and side == 1) and not find(battle, side, machine) then
+        if not (machine == "ballista" and battle.fort > 0 and side == C.side.defender)
+            and not find(battle, side, machine) then
             battle:summon(side, M.creatures[machine], 1, places[machine][side + 1])
         end
     end
@@ -75,7 +77,7 @@ local function single(battle: W.Battle): boolean
 end
 
 -- All copies of a machine stand together.
-local function crowd(battle: W.Battle, side: number, hero: W.Hero, wild: boolean)
+local function crowd(battle: W.Battle, side: C.Side, hero: W.Hero, wild: boolean)
     local health = 0
     if wild then
         for _, stack in ipairs(battle:stacks(side)) do
@@ -99,7 +101,7 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
         local hero = battle:hero(side)
         if not hero then continue end
         mana:set(side, hero.mana)
-        local wild = side == 1 and not battle:player(side)
+        local wild = side == C.side.defender and not battle:player(side)
         local stocked = stock and not single(battle)
         for _, machine in ipairs(order) do
             local gun = find(battle, side, machine)
@@ -171,7 +173,6 @@ end
 
 -- The winner takes the machines that survived, as many as there is room for,
 -- and keeps the level of the own workshop.
-local items: {[Machine]: number} = {ballista = C.item.ballista, tent = C.item.firstAidTent, cart = C.item.ammoCart}
 local function capture(e: E.Looting, r: E.LootingResult)
     local winner, loser, shown = e.winner, e.loser, 0
     for _, machine in ipairs(order) do
@@ -180,7 +181,7 @@ local function capture(e: E.Looting, r: E.LootingResult)
         local take = math.min(left, W.game.rules.machines - held)
         if take <= 0 or not winner:setMachines(unit, held + take) then continue end
         loser:setMachines(unit, left - take)
-        r.trophies[shown] = items[machine]
+        r.trophies[shown] = M.items[machine]
         shown += 1
     end
 end
@@ -295,7 +296,7 @@ local care: Care = {
     high = State.stack("machine_combat.high"),
 }
 
-local function wounded(battle: W.Battle, side: number): boolean
+local function wounded(battle: W.Battle, side: C.Side): boolean
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive and (stack.initial > stack.count or stack.wound > 0) then return true end
     end
@@ -314,7 +315,7 @@ local function prepare(e: E.StackTurn, _: E.StackTurnResult)
         fixed += power + (count - 1) * power // 10
     end
     if G.enabled("field_artillery") and wounded(e.battle, tent.control) then
-        fixed += count * (if hero then math.max(0, hero:primary(1)) else 0)
+        fixed += count * (if hero then math.max(0, hero:primary(C.primary.defense)) else 0)
         low += count * (skill + 1)
         high += 25 * count * (skill + 1)
         -- Sample large stacks the same way regular attacks estimate damage.
@@ -361,7 +362,7 @@ local function treat(tent: W.Stack, patient: W.Stack, _computer: boolean): Comba
         or (patient:is(C.trait.siegeWeapon) and not G.enabled("machine_stock")) then return nil end
     local low, high = math.min(care.low:get(tent), loss), math.min(care.high:get(tent), loss)
     return {
-        hover = W.game:phrase(420, {patient.name}) .. " " .. T.machine_stock.healing({
+        hover = W.game:phrase(C.phrase.applyFirstAidToFormat, {patient.name}) .. " " .. T.machine_stock.healing({
             health = range(low, high), count = range(revived(patient, low), revived(patient, high)),
         }),
         value = loss,
@@ -375,7 +376,7 @@ local function treat(tent: W.Stack, patient: W.Stack, _computer: boolean): Comba
             patient.wound = wound
             care.power:set(tent, 0)
             W.ui:sound("Regener.wav")
-            W.ui:log(W.game:phrase(415, {tent.name, patient.name, tostring(healed)}))
+            W.ui:log(W.game:phrase(C.phrase.firstAidHealFormat, {tent.name, patient.name, tostring(healed)}))
             patient:show(C.effect.regenerate)
         end,
     }
@@ -386,7 +387,7 @@ local healing = Combat.order({
     target = "ally",
     anyone = true,
     weigh = treat,
-    hint = function(_unit: number): string? return nil end,
+    hint = function(_unit: C.Creature): string? return nil end,
 })
 
 return table.freeze({

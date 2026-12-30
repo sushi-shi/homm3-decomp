@@ -16,8 +16,8 @@ local emissaries = {unit.emissaryOfWar, unit.emissaryOfPeace, unit.emissaryOfMan
 
 -- Half of the blows of these carry a spell. Who is blinded or turned to stone
 -- does not strike back.
-type Touch = {read spell: number, read living: boolean, read silence: boolean}
-local touches: {[number]: Touch} = {
+type Touch = {read spell: C.Spell, read living: boolean, read silence: boolean}
+local touches: {[C.Creature]: Touch} = {
     [unit.bloodDragon] = {spell = spell.age, living = true, silence = false},
     [unit.diamondDragon] = {spell = spell.blind, living = false, silence = true},
     [unit.hellBaron] = {spell = spell.stoneGaze, living = false, silence = true},
@@ -25,12 +25,13 @@ local touches: {[number]: Touch} = {
 local function touch(source: W.Stack, target: W.Stack): boolean
     local gift = touches[source.creature]
     if not gift or (gift.living and not target:is(trait.alive)) or G.roll(1, 40) > 20 then return false end
-    return source:cast(gift.spell, target.hex, 0, 3) and gift.silence
+    return source:cast(gift.spell, target.hex, C.mastery.none, 3) and gift.silence
 end
 
 -- The health that a blow takes closes the wound of a Ghost first. Then new
 -- Ghosts rise, no more than there were dead, and stay for good.
-local drainOne, drainMany, riseOne, riseMany = 362, 363, 364, 365
+local drainOne, drainMany = C.phrase.lifeDrainOneFormat, C.phrase.lifeDrainManyFormat
+local riseOne, riseMany = C.phrase.lifeDrainRaiseOneSuffix, C.phrase.lifeDrainRaiseManySuffixFormat
 local function devour(ghost: W.Stack, target: W.Stack, killed: number, lost: number)
     local kind, health = game:creature(ghost.creature), ghost.health
     if lost > 0 and kind and not target:is(trait.clone) and not target:is(trait.catapult)
@@ -95,7 +96,7 @@ local function arm(stack: W.Stack)
         stack.spellRank = 0
         stack.spellPower = stack.count // 2
     elseif stack.spell == spell.iceRay then
-        stack.spell = -1
+        stack.spell = spell.none
     end
 end
 
@@ -113,7 +114,7 @@ local function rage(e: E.Ordered, _: E.OrderedResult)
     if not stack or not fury:on(stack) then return end
     local rounds = fury:get(stack)
     fury:set(stack, 0)
-    if stack.alive and stack:effect(spell.berserk) == 0 then stack:affect(spell.berserk, rounds, 3) end
+    if stack.alive and stack:effect(spell.berserk) == 0 then stack:affect(spell.berserk, rounds, C.mastery.expert) end
 end
 
 return table.freeze({again = again, freeze = freeze, arm = arm, struck = struck, enrage = enrage, rage = rage})

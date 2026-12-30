@@ -9,15 +9,18 @@ local W = require("../api/world")
 
 -- Slots match equipment order, which differs from the creature catalogue.
 export type Machine = "ballista" | "cart" | "tent" | "catapult"
-local kinds: {[number]: Machine} = {
+local kinds: {[C.Creature]: Machine} = {
     [C.creature.ballista] = "ballista", [C.creature.ammoCart] = "cart",
     [C.creature.firstAidTent] = "tent", [C.creature.catapult] = "catapult",
 }
-local creatures: {[Machine]: number} = {
+local creatures: {[Machine]: C.Creature} = {
     ballista = C.creature.ballista, cart = C.creature.ammoCart,
     tent = C.creature.firstAidTent, catapult = C.creature.catapult,
 }
-local proficiency: {[Machine]: number} = {
+local items: {[Machine]: C.Item} = {
+    ballista = C.item.ballista, cart = C.item.ammoCart, tent = C.item.firstAidTent, catapult = C.item.catapult,
+}
+local proficiency: {[Machine]: C.Skill} = {
     ballista = C.skill.battlefieldBallistics, cart = C.skill.firstAid,
     tent = C.skill.firstAid, catapult = C.skill.siegeBallistics,
 }
@@ -88,11 +91,11 @@ local function fieldHint(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- The workshop quote, equipment panel and battle use the same profile.
-local function efficiency(rank: number, level: number): number
+local function efficiency(rank: C.Mastery, level: number): number
     return G.measure("power", 100, {of = "machine_upgrades", rank = rank, level = level, low = 100, high = N.maximum // 4})
 end
 
-local function health(machine: Machine, level: number, hero: number, rank: number): number
+local function health(machine: Machine, level: number, hero: number, rank: C.Mastery): number
     if machine == "ballista" then return 200 + level * 50 end
     if machine == "cart" then return 90 + level * 10 end
     if machine == "tent" then return 125 + level * 25 end
@@ -100,11 +103,11 @@ local function health(machine: Machine, level: number, hero: number, rank: numbe
     return G.measure("health", 450, {of = "machine_upgrades", rank = rank, level = hero, low = 1})
 end
 
-local function ammunition(rank: number): number
+local function ammunition(rank: C.Mastery): number
     return if G.enabled("machine_upgrades") and rank > 0 then bit32.lshift(1, rank) else 24
 end
 
-local function strength(machine: Machine, level: number, hero: number, rank: number): string
+local function strength(machine: Machine, level: number, hero: number, rank: C.Mastery): string
     local hint = T.machine_upgrades
     if machine == "catapult" and rank == 0 then return hint.siege() end
     local text = hint.durability({health = health(machine, level, hero, rank)}) .. " "
@@ -124,6 +127,7 @@ end
 return table.freeze({
     kinds = kinds,
     creatures = creatures,
+    items = items,
     proficiency = proficiency,
     level = level,
     absent = absent,

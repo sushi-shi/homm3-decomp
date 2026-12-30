@@ -8,7 +8,7 @@ local function hint(_: E.Describing, r: E.DescribingResult)
     r.text = T.buy_all.hint()
 end
 
-type Order = {dwelling: number, count: number}
+type Order = {dwelling: C.TownDwelling, count: number}
 
 -- What can be bought for one purse and one garrison, highest tier first, and
 -- the list for the question. A new kind takes a place that the next one
@@ -66,7 +66,7 @@ local function recruit(e: E.Clicked, r: E.ClickedResult)
         price ..= tostring(spent[id + 1]) .. " " .. names[id + 1]
         if id ~= C.resource.gold then rare = id end
     end
-    local pictures = {C.resource.gold, spent[C.resource.gold + 1]}
+    local pictures = {C.picture.gold, spent[C.resource.gold + 1]}
     if rare >= 0 then
         table.insert(pictures, rare)
         table.insert(pictures, spent[rare + 1])

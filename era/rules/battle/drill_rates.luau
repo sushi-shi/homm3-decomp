@@ -37,8 +37,8 @@ local function numbers(): Rates?
 end
 
 local function current(): Rates
-    local chosen: Drill = if G.enabled("army_training") then choice:get() else 0
-    if chosen >= 1 and chosen < drill.custom then return preset(chosen - 2) end
+    local chosen: Drill = if G.enabled("army_training") then choice:get() else drill.mapDifficulty
+    if chosen >= drill.off and chosen < drill.custom then return preset(chosen - drill.normal) end
     return if chosen == drill.custom then numbers() or preset(W.game.difficulty) else preset(W.game.difficulty)
 end
 

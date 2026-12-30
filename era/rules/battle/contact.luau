@@ -27,12 +27,12 @@ end
 
 -- Whether the hero who commands a stack wears an artifact. An assembled one
 -- does not count for its parts.
-local function gear(stack: W.Stack, artifact: number): boolean
+local function gear(stack: W.Stack, artifact: C.Item): boolean
     local hero = serving(stack.hero)
     return hero ~= nil and hero:equipped(artifact) > 0
 end
 
-local function rank(hero: W.Hero?, skill: number): number
+local function rank(hero: W.Hero?, skill: C.Skill): C.Mastery
     local leader = serving(hero)
     return if leader then leader:rank(skill) else 0
 end

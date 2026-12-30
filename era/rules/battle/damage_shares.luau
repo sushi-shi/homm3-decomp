@@ -19,7 +19,7 @@ local function add(r: E.DamagingResult, percent: number)
 end
 
 -- Percent that the new Sharpshooters shrug off.
-local armor: {[number]: number} = {[unit.arcticSharpshooter] = 15, [unit.lavaSharpshooter] = 20}
+local armor: {[C.Creature]: number} = {[unit.arcticSharpshooter] = 15, [unit.lavaSharpshooter] = 20}
 local function blow(e: E.Damaging, r: E.DamagingResult)
     local source, percent = e.source, 0
     if source and G.enabled("momentum") then percent += 2 * Orders.ridden(source) end

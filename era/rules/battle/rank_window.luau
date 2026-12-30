@@ -11,8 +11,8 @@ local game, ui, say = W.game, W.ui, Reports.say
 
 -- The windows about the experience of a stack, as the native dialogs of WoG
 -- draw them (0x1000B970 of "wog native dialogs.era").
-local white, yellow, red = 1, 7, 27
-local small, large = 1, 3
+local white, yellow, red = C.textColor.primary, C.textColor.heading, C.textColor.red
+local small, large = C.textSize.small, C.textSize.large
 local pictures = "DlgCrExp.def"
 
 -- The pictures of PSKILL.def.
@@ -45,13 +45,13 @@ local function details(s: Reports.Sheet, popup: boolean)
     local w = ui:window(width, height)
     if not w then return end
     local figure = w:picture(width // 2 - 41, 26, "PSKILL.def")
-    if figure then figure.frame = 4 :: Emblem end
+    if figure then figure.frame = emblem.experience end
     local title = w:text(20, 126, width - 40, 20, wording("wnd.dlg_crexpo.line0"))
     title.size, title.color = large, white
     local kind, plan, next = game:creature(s.creature), s.plan, Reports.need(s, s.rank + 1)
     local values = {
         if kind then kind.name else "",
-        say(s.rank + 1) .. " (" .. tostring(s.rank) .. ")",
+        say(s.rank + Reports.phrase.basicRank) .. " (" .. tostring(s.rank) .. ")",
         tostring(s.points),
         tostring(math.max(0, next - s.points)),
         tostring(plan.single * 100 // math.max(plan.limit, 1)) .. "% (" .. tostring(plan.single) .. ")",
@@ -82,12 +82,12 @@ end
 local function chooseBonus(troop: W.Troop?)
     local order: Training.Order = if troop then Training.banner:get(troop) else 0
     if not troop or order == 0 then
-        ui:popup(say(454))
+        ui:popup(say(Reports.phrase.bannerFixed))
         return
     end
     local rows: {string} = {}
-    for i: Training.Order = 1, 9 do table.insert(rows, say(339 :: Reports.Phrase + i)) end
-    local row = ui:radio(say(339), rows, order)
+    for i: Training.Order = 1, 9 do table.insert(rows, say(Reports.phrase.orders + i)) end
+    local row = ui:radio(say(Reports.phrase.orders), rows, order)
     if row and Training.banner:on(troop) then Training.banner:set(troop, row) end
 end
 
@@ -95,7 +95,7 @@ end
 local function giveBack(troop: W.Troop?)
     local hero = if troop then troop.hero else nil
     if not troop or not hero then
-        ui:message(say(454))
+        ui:message(say(Reports.phrase.bannerFixed))
         return
     end
     local question = wording("dialogs.102")
@@ -136,7 +136,7 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
         item.hint, item.clickable, item.inspectable = hint, true, true
     end
 
-    local title = w:text(150, 14, 500, 30, say(13))
+    local title = w:text(150, 14, 500, 30, say(Reports.phrase.title))
     title.size, title.color = large, yellow
     local about = w:text(18, height - 76, 600, 44, r.about)
     about.color, about.centered = red, false
@@ -144,17 +144,17 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
 
     local portrait = w:picture(18, 35, "TwCrPort.def")
     if portrait then
-        portrait.frame = s.creature + 2 :: CreatureFrame
-        part(portrait, say(455))
+        portrait.frame = s.creature + creatureFrame.creatures
+        part(portrait, say(Reports.phrase.details))
     end
     local edge = w:picture(18, 35, "TwCrPort.def")
     if edge then
-        edge.frame = 1 :: CreatureFrame
-        part(edge, say(455))
+        edge.frame = creatureFrame.edge
+        part(edge, say(Reports.phrase.details))
     end
-    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", 615 :: C.Phrase, 0) or "")
+    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", C.phrase.viewWorldArtifact, 0) or "")
     local box = w:picture(22, 116, pictures)
-    if box then box.frame, box.hint = 159 :: Reports.Picture, r.banner end
+    if box then box.frame, box.hint = Reports.picture.place, r.banner end
     local flag: W.Item? = nil
     if s.order > 0 then
         flag = w:picture(25, 119, "Artifact.def")
@@ -165,7 +165,9 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
     end
 
     w:outline(164 + s.rank * step, tableTop, step, tall)
-    for rank: Training.Grade = 0, 10 do part(text(168 + rank * step, 34, 58, 16, say(rank + 1), yellow), say(122)) end
+    for rank: Training.Grade = 0, 10 do
+        part(text(168 + rank * step, 34, 58, 16, say(rank + Reports.phrase.basicRank), yellow), say(Reports.phrase.ranks))
+    end
     for i, row in ipairs(r.rows) do
         local top = tableTop + (i - 1) * rowHeight
         part(text(80, top, 80, 16, row.caption, yellow), row.about)
@@ -194,7 +196,7 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
     ok:press(C.key.escape)
     ok.hint = "OK"
     local change = if other then w:button(648, height - 70, "DlgExpUp.def", C.key.u) else nil
-    if change then change.hint = say(106) end
+    if change then change.hint = say(Reports.phrase.upgrade) end
     while true do
         local item = w:wait()
         if not item or item == ok then return "done" end
@@ -243,7 +245,7 @@ local function show(e: E.CreatureShown, r: E.CreatureShownResult)
     local n = 0
     for _, tile in ipairs(report.tiles) do
         -- The tile of the banner has no picture of its own.
-        if tile.frame == 0 or n >= #r.pictures then continue end
+        if tile.frame == Reports.picture.warlordsBanner or n >= #r.pictures then continue end
         local one = r.pictures[n]
         one.file, one.frame, one.idle, one.text, one.hint = pictures, tile.frame, tile.idle, tile.text, tile.hint
         n += 1

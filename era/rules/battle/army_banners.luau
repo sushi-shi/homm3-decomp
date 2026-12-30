@@ -21,7 +21,7 @@ local saved: {Saved} = {}
 for slot = 1, 7 do saved[slot] = State.hero("banner_orders.saved." .. tostring(slot)) end
 
 local function refusal(row: Reports.Phrase): string
-    return W.game:cell("zcrexp.txt", row, 1 :: Reports.Column) or ""
+    return W.game:cell("zcrexp.txt", row, Reports.column.text) or ""
 end
 
 -- One banner goes back to its hero. The last one takes its order along.
@@ -80,16 +80,16 @@ local function hoist(e: E.Clicked, r: E.ClickedResult)
     if held < 0 or not hero or hero.owner ~= e.player then return end
     r.handled = true
     if held ~= C.item.warlordsBanner then
-        ui:message(refusal(358))
+        ui:message(refusal(Reports.phrase.wrongArtifact))
         return
     end
     for _, troop in ipairs(hero.army.troops) do
         if troop.slot ~= e.slot + 1 then continue end
         if banners:on(troop) then
-            ui:message(refusal(359))
+            ui:message(refusal(Reports.phrase.bannerThere))
         elseif ui:release() then
             banners:set(troop, 1)
-            order:set(troop, 1)
+            order:set(troop, Training.order.health)
             ui:refresh()
         end
         return
@@ -146,7 +146,7 @@ local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
             if N.succeeds(chance) then
                 stack.attack += 2
                 stack.defense += 2
-                if stack:accepts(C.spell.fortune, side) then stack:affect(C.spell.fortune, 100, 0, hero) end
+                if stack:accepts(C.spell.fortune, side) then stack:affect(C.spell.fortune, 100, C.mastery.none, hero) end
             end
         end
     end

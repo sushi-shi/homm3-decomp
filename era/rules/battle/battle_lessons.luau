@@ -23,15 +23,16 @@ local function begin(e: E.Ordering, _: E.OrderingResult)
     local battle, stack = e.battle, e.stack
     local fights = e.order == "melee" or e.order == "shoot" or e.order == "creatureSpell"
     measuring:mark(battle, fights and G.enabled("battle_training") and not battle.placement and stack ~= nil and stack.alive
-        and (battle:human(0) or battle:human(1)))
+        and (battle:human(C.side.attacker) or battle:human(C.side.defender)))
 end
 
 -- A soldier who was brought back pays only once.
 local function loss(e: E.TroopsLost, _: E.TroopsLostResult)
     local victim, battle = e.stack, e.battle
-    if not measuring:on(battle) or victim.slot == 0 then return end
+    if not measuring:on(battle) or victim.slot == C.row.none then return end
     local source = e.source or battle.active
-    if not source or source.slot == 0 or source.side == victim.side or source.control == victim.control then return end
+    if not source or source.slot == C.row.none or source.side == victim.side
+        or source.control == victim.control then return end
     local left = victim.count
     local before = if fewest:on(victim) then fewest:get(victim) - 1 else left + e.count
     if left >= before then return end

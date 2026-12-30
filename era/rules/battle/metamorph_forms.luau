@@ -46,7 +46,7 @@ end
 
 -- Only its own body can change, not a copy or one with borrowed creatures.
 local function free(stack: W.Stack): W.Creature?
-    if not home:on(stack) or not stack.alive or stack.slot == 0 or stack.borrowed > 0 then return nil end
+    if not home:on(stack) or not stack.alive or stack.slot == C.row.none or stack.borrowed > 0 then return nil end
     return W.game:creature(stack.creature)
 end
 

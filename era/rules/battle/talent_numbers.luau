@@ -38,15 +38,15 @@ local function armor(e: E.StackNumber, r: E.StackNumberResult)
     r.value = math.min(r.value, Lines.truncate(full * (100 - percent) / 100))
 end
 
-local function angels(id: number): boolean
+local function angels(id: C.Creature): boolean
     return id == unit.angel or id == unit.archangel or id == unit.supremeArchangel
 end
 
-local function devils(id: number): boolean
+local function devils(id: C.Creature): boolean
     return id == unit.devil or id == unit.archDevil or id == unit.hellBaron
 end
 
-local function rivals(attacker: number, enemy: number): boolean
+local function rivals(attacker: C.Creature, enemy: C.Creature): boolean
     if angels(attacker) then return devils(enemy) end
     if devils(attacker) then return angels(enemy) end
     if attacker == unit.blackDragon or attacker == unit.darknessDragon then
@@ -101,8 +101,8 @@ end
 
 -- Lowercase school wards also stop helpful magic. The digit ranges
 -- give maximum spell levels, separately for hostile and all casters.
-local schools: {[string]: C.School} = {a = 1, f = 2, w = 4, e = 8}
-local wards: {[string]: {number}} = {
+local schools: {[string]: C.School} = {a = C.school.air, f = C.school.fire, w = C.school.water, e = C.school.earth}
+local wards: {[string]: {C.Spell}} = {
     C = {spell.iceRay, spell.frostRing},
     L = {spell.lightningBolt, spell.chainLightning, spell.titansLightningBolt},
     R = {spell.firestorm},
@@ -116,7 +116,7 @@ local wards: {[string]: {number}} = {
     m = {spell.blind, spell.berserk, spell.sorrow, spell.hypnotize, spell.forgetfulness},
 }
 
-local function protected(code: number, id: number, friendly: boolean): boolean
+local function protected(code: number, id: C.Spell, friendly: boolean): boolean
     local magic = game:spell(id)
     if not magic then return false end
     if code >= string.byte("6") and code <= string.byte(":") then return magic.level <= code - string.byte("5") end
@@ -137,7 +137,7 @@ local function resistance(e: E.StackNumber, r: E.StackNumberResult)
     if f.rank < 0 then return end
     if not e.friendly then r.value = Lines.truncate(Lines.rate(f.lines, f.rank, "W", r.value)) end
     for _, line in ipairs(f.lines) do
-        if line.kind ~= "w" or Lines.at(line, f.rank) :: Lines.Grant ~= 1 then continue end
+        if line.kind ~= "w" or Lines.at(line, f.rank) :: Lines.Grant ~= Lines.grant.yes then continue end
         if e.friendly and line.detail == string.byte("0") then
             r.value = 0
         elseif protected(line.detail, e.spell, e.friendly) then
@@ -150,11 +150,11 @@ end
 local function preserve(e: E.StackNumber, r: E.StackNumberResult)
     local f = Ranks.of(e.stack)
     for _, line in ipairs(f.lines) do
-        if line.kind ~= "w" or Lines.at(line, f.rank) :: Lines.Grant ~= 1 then continue end
+        if line.kind ~= "w" or Lines.at(line, f.rank) :: Lines.Grant ~= Lines.grant.yes then continue end
         local key = string.char(line.detail)
         if (e.spell == spell.dispel and (key == "P" or (key == "p" and not e.friendly)))
             or (e.spell == spell.dispelHelpful and key == "N") then
-            r.value = 1
+            r.value = C.flag.yes
             return
         end
     end
@@ -165,7 +165,7 @@ end
 local function shield(e: E.StackNumber, r: E.StackNumberResult)
     local f, absorb = Ranks.of(e.stack), nil :: number?
     for _, line in ipairs(f.lines) do
-        if e.spell == spell.fireShield and line.kind == "w" and Lines.at(line, f.rank) :: Lines.Grant == 1
+        if e.spell == spell.fireShield and line.kind == "w" and Lines.at(line, f.rank) :: Lines.Grant == Lines.grant.yes
             and string.find("9:45ODFf", string.char(line.detail), 1, true) then
             r.value = 0
             return
@@ -197,7 +197,7 @@ end
 local function strongest(): number
     local total = 0
     for faction = 0, 8 do
-        local best = game.rules:bred(faction, 13)
+        local best = game.rules:bred(faction, C.townDwelling.upgraded7)
         if best then total += best.health end
     end
     return total
@@ -222,19 +222,20 @@ end
 
 -- What a stack can do at all. The engine asks for these traits where a
 -- creature of the game has the ability by its nature.
-local granted: {{letter: string, what: number}} = {
+local granted: {{letter: string, what: C.Trait}} = {
     {letter = "c", what = trait.charge}, {letter = "s", what = trait.closeShot}, {letter = "m", what = trait.cheerful},
     {letter = "u", what = trait.shelter}, {letter = "r", what = trait.reborn},
 }
 local function abilities(stack: W.Stack)
     local f, id = Ranks.of(stack), stack.creature
-    stack:mark(trait.fearless, (id >= unit.supremeArchangel and id <= unit.astralSpiritD) or Lines.flag(f.lines, f.rank, "f") == 1)
+    stack:mark(trait.fearless, (id >= unit.supremeArchangel and id <= unit.astralSpiritD)
+        or Lines.flag(f.lines, f.rank, "f") == Lines.grant.yes)
     stack:mark(trait.fearsome, id == unit.hellBaron or id == unit.darknessDragon
         or Lines.truncate(Lines.rate(f.lines, f.rank, "F", 0)) ~= 0)
-    stack:mark(trait.returns, Lines.flag(f.lines, f.rank, "b") ~= 0)
+    stack:mark(trait.returns, Lines.flag(f.lines, f.rank, "b") ~= Lines.grant.no)
     stack:mark(trait.farShot, Lines.rate(f.lines, f.rank, "i", 0) > 0.5)
     stack:mark(trait.overWalls, Lines.truncate(Lines.rate(f.lines, f.rank, "o", 0)) ~= 0)
-    for _, gift in ipairs(granted) do stack:mark(gift.what, Lines.flag(f.lines, f.rank, gift.letter) == 1) end
+    for _, gift in ipairs(granted) do stack:mark(gift.what, Lines.flag(f.lines, f.rank, gift.letter) == Lines.grant.yes) end
 end
 
 local function formed(e: E.StackFormed, _: E.StackFormedResult)

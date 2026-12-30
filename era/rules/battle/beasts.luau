@@ -14,7 +14,7 @@ type Bite = {
     read affliction: Afflictions.Affliction, read percent: C.Amount, read living: boolean,
     read tell: (names: {read unit: string}) -> string,
 }
-local bites: {[number]: Bite} = {
+local bites: {[C.Creature]: Bite} = {
     [unit.wight] = {affliction = Afflictions.paralysis, percent = 10, living = true, tell = text.paralyzed},
     [unit.wraith] = {affliction = Afflictions.paralysis, percent = 20, living = true, tell = text.paralyzed},
     [unit.manticore] = {affliction = Afflictions.paralysis, percent = 20, living = true, tell = text.paralyzed},
