@@ -72,11 +72,9 @@ void LevelPlan::read(const hero* who)
         if (rises && ranks[i] >= 3 && ranks[i] < skillRanks() && heroNumber(HeroNumberSkillCap, who, 3, 3, i) > ranks[i])
             levels[i] = 2;
     }
-    if (handles(onWarfare)) {
-        const int icon = warfareIcon(who);
-        const int offered = heroNumber(HeroNumberJoinedSkill, who, icon, icon);
-        joined = warfareMember(offered) ? offered : icon;
-    }
+    const int icon = joinedIcon(who);
+    const int offered = heroNumber(HeroNumberJoinedSkill, who, icon, icon);
+    joined = joinedSkill(offered) ? offered : icon;
 }
 
 bool LevelPlan::current(const hero* who) const
@@ -98,7 +96,7 @@ bool LevelPlan::unchanged(const hero* who) const
 bool LevelPlan::mayOffer(const hero* who, int skill) const
 {
     if (unsigned(skill) >= kNumSecSkills || levels[skill] >= 3 || ranks[skill] >= 5 ||
-        (joined && warfareMember(skill) && skill != joined))
+        (joined && joinedSkill(skill) && skill != joined))
         return false;
     return ranks[skill] || (!forbidden[skill] && learnedSkills(who) < maxSkills());
 }

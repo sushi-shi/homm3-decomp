@@ -15,22 +15,23 @@ local function member(id: number): boolean
     return table.find(proficiencies, id) ~= nil
 end
 
-local function warfare(e: E.Warfare, r: E.WarfareResult)
-    if e.change == "members" then
-        for i, id in ipairs(proficiencies) do r.members[i - 1] = id end
-        r.representative = skill.artillery
-        r.prompt = T.warfare.explanation()
-        return
+-- The picture that stands for all three shows the others at a click, and the
+-- owner of the hero can pick another. The right button only explains.
+local function choose(e: E.Clicked, r: E.ClickedResult)
+    local ui, hero = W.ui, e.hero
+    if not hero or not member(e.slot) or ui.held >= 0 then return end
+    r.handled = true
+    local pictures: {number} = {}
+    for _, id in ipairs(proficiencies) do
+        table.insert(pictures, C.picture.skill)
+        table.insert(pictures, 3 * (id + 1) + math.clamp(hero:skill(id), 1, 3) - 1)
     end
-    r.level = if e.change == "set" then e.level else math.max(e.mastery[0], e.mastery[1], e.mastery[2])
-    local icon = if member(e.current) then e.current else skill.artillery
-    if e.change == "choose" and member(e.skill) then
-        icon = e.skill
-    elseif e.change == "cycle" then
-        icon = if icon == skill.artillery then skill.firstAid
-            elseif icon == skill.firstAid then skill.ballistics else skill.artillery
+    if e.right then
+        ui:popup(T.warfare.explanation(), pictures)
+    elseif hero.owner == e.player then
+        local picked = ui:choose(T.warfare.explanation(), pictures, true)
+        if picked then hero:showSkill(proficiencies[picked]) end
     end
-    r.representative = if r.level > 0 then icon else -1
 end
 
 -- The one of the three that a level offers to a hero without any.
@@ -156,7 +157,7 @@ end
 local volleyBattle = Combat.played(function(hero: W.Hero?, _: W.Army): boolean return equipped(hero) > 0 end)
 
 return table.freeze({
-    warfare = warfare,
+    choose = choose,
     offer = offer,
     skillName = skillName,
     repairHint = repairHint,

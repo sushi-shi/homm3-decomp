@@ -618,7 +618,7 @@ void readInstructions()
     for (int id = 0; id < kNumHeroes; ++id)
         store(UnsettledExperience, id, 0);
     Occasion rules(onMapRead);
-    joinWarfare(false);
+    joinSkills(false);
     rules.before(9400);                // 78 wog, line 539
     rules.finish();
 }
@@ -627,7 +627,7 @@ void readInstructions()
 // Its heroes begin the first day with the movement that the game's own numbers give.
 void mapComplete()
 {
-    joinWarfare(true);
+    joinSkills(true);
 }
 
 // The rules on MapPrepared run between these steps. The numbers are the

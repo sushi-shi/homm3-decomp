@@ -48,12 +48,12 @@ bool pagedSkills()
 // follow by number. One skill stands for the joined machine skills.
 static int listSkills(const hero& who, int* skills)
 {
-    const int icon = warfareIcon(&who);
+    const int icon = joinedIcon(&who);
     int count = 0;
     for (int place = 1; place <= kNumSecSkills + 1; ++place)
         for (int id = 0; id < kNumSecSkills; ++id) {
             const int own = who.SSOrder[id] && who.SSOrder[id] <= kNumSecSkills ? who.SSOrder[id] : kNumSecSkills + 1;
-            if (own == place && who.SSLevel[id] && (!icon || !warfareMember(id) || id == icon))
+            if (own == place && who.SSLevel[id] && (!icon || !joinedSkill(id) || id == icon))
                 skills[count++] = id;
         }
     return count;

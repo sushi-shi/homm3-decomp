@@ -416,6 +416,16 @@ int heroArrangeSkills(hero& self, Call& c)
     return Done;
 }
 
+int heroShowSkill(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumSecSkills)
+        return fault(c, "unknown secondary skill");
+    if (!showSkill(self, c.args[0]))
+        return refuse(c, "the hero has no joined skill of this number");
+    refreshDialog();
+    return Done;
+}
+
 int heroRename(hero& self, Call& c)
 {
     if (!validName(c.text, sizeof(self.name) - 1))
@@ -724,11 +734,11 @@ int heroRetrain(hero& self, Call& c)
         return fault(c, "unknown secondary skill");
     const Undressed bare(&self);
     const int rank = min(3, int(self.SSLevel[from]));
-    const bool joined = handles(onWarfare) && warfareMember(from);
-    if (!rank || self.SSLevel[into] || from == into || (joined && warfareMember(into)))
+    const bool joined = joinedSkill(from);
+    if (!rank || self.SSLevel[into] || from == into || (joined && joinedSkill(into)))
         return refuse(c, "the hero has to know the one skill and lack the other");
     for (int i = 0; i < kNumSecSkills; ++i)
-        if (i == from || (joined && warfareMember(i)))
+        if (i == from || (joined && joinedSkill(i)))
             setSkill(&self, i, 0);
     setSkill(&self, into, rank);
     return Done;

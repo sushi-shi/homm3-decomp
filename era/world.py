@@ -679,10 +679,13 @@ query("Hero", "blessed", [("object", INT)], BOOL,
       "Whether the hero still carries the effect of a visit to a kind of map object, such as the Stables "
       "until the week ends or a Magic Well until the day ends.")
 get("Hero", "skillOrder", List(INT),
-    "The secondary skills as the hero screen shows them. War machine skills that share a picture count once.")
+    "The secondary skills as the hero screen shows them. Joined skills count once.")
 command("Hero", "arrangeSkills", [("skills", List(INT))],
         "Show the secondary skills in another order. Names each skill of `skillOrder` once. The game remembers ten places.")
 get("Hero", "trains", BOOL, "A click on the experience icon of the hero screen offers training.")
+command("Hero", "showSkill", [("skill", INT)],
+        "Let one of the skills that a feature joins stand for all of them on the hero screen. Refused if the hero has "
+        "not learned them.")
 command("Hero", "rename", [("name", TEXT)],
         "Give the hero another name of 1 to 12 characters. Refused for a blank name or one with a percent sign.")
 var("Hero", "row", INT, "The row in the owner's list on the adventure map, from 1. Assignment moves the hero there, "

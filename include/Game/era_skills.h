@@ -10,20 +10,23 @@ class combatManager;
 
 namespace Era {
 bool hasMithril();
-bool hasMithril();
 int protectedDuration(const army* target, int spell, int rounds);
 bool fliesBack(int creature);
-bool warfareMember(int skill);
-int warfareRankSkill();
-int warfareIcon(const hero* who);
+// Skills that a feature joins take one place on the hero screen and share
+// their rank. The one that stands for them is 0 for a hero without any.
+bool joinedSkill(int skill);
+int joinedIcon(const hero* who);
+// Lets another of them stand for all.
+bool showSkill(hero& who, int skill);
+// The skill that keeps a rank above expert: for joined skills always the same.
+int rankSkill(int skill);
 // Includes learned skills hidden by paging or a lower campaign limit.
 int learnedSkills(const hero* who);
 void organizeSkills();
-void joinWarfare(bool join);
-bool adjustWarfare(hero* who, int skill, int level);
+void joinSkills(bool join);
+bool adjustJoined(hero* who, int skill, int level);
 // The rank of a skill as WoG scripts set it (HE:S). A ninth skill has no place.
 void setSkill(hero* who, int skill, int level);
-bool chooseWarfareSkill(hero* who, int skill, bool right);
 // An eligible computer visitor takes the ordinary lesson without a prompt.
 void offerHutLesson(hero* who, int skill, const char* prompt);
 // Puts more First Aid Tents beside the hero's own or behind all other stacks.

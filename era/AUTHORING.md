@@ -515,6 +515,10 @@ my_mod/
   game, see [restrictions.json](rules/world/restrictions.json). A banned
   spell names the one a hero starts with instead. `spells.only` limits the
   bans to one source: `guilds`, `shrines`, `scholars`, `scrolls` or `heroes`.
+* `joinedSkills` in `definitions` lets heroes learn two to eight `skills` as
+  one. They take one place and share their rank, and `shown` stands for them
+  until a rule calls `hero:showSkill`. See Warfare in
+  [machines.json](rules/battle/machines.json).
 * `banks` in `definitions` describes creature banks: the guards, where
   they stand, and four levels with their prizes, see
   [foundation.json](rules/scenario/foundation.json).

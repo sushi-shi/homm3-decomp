@@ -29,182 +29,163 @@
 #include "spelldefs.h"
 #include "era_battle_hooks.h"
 #include "era_hooks.h"
+#include "era_rule_host.h"
 #include "bridge.h"
 #include "state.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <limits.h>
 #include <string.h>
 #include <string>
 
 namespace Era {
 
-static int s_war[3];
-static int s_rankSkill;
-
-// What the choice of a picture for the three skills says.
-static std::string s_prompt;
+// The skills that a feature joins, see "joinedSkills" in definitions.cpp, and
+// the one that stands for them until a player picks another.
+static int s_joined[8];
+static int s_joinedCount, s_usualIcon;
 
 static void configureGroup()
 {
-    if (s_rankSkill || !handles(onWarfare))
+    if (s_joinedCount)
         return;
-    Warfare e = { 4 };
-    WarfareResult r = { -1 };
-    if (!emit(e,r))
-        return;
-    bool represented = false;
-    for (int i = 0; i < 3; ++i) {
-        int id = r.members[i];
-        if (id <= 0 || id >= kNumSecSkills)
-            return;
-        for (int j = 0; j < i; ++j)
-            if (r.members[j] == id)
-                return;
-        if (r.representative == id)
-            represented = true;
-    }
-    if (represented) {
-        memcpy(s_war, r.members, sizeof(s_war));
-        s_rankSkill = r.representative;
-        s_prompt = r.prompt;
-    }
+    const char* id;
+    while (s_joinedCount < sizeof(s_joined) / sizeof(s_joined[0]) &&
+           (id = contentRow("joinedSkills.skills", s_joinedCount)) != NULL)
+        s_joined[s_joinedCount++] = atoi(id);
+    if (const char* shown = content("joinedSkills.shown"))
+        s_usualIcon = atoi(shown);
 }
 
-// Until the map is complete these are three ordinary skills, also for the levels that the map
+// Until the map is complete these are ordinary skills, also for the levels that the map
 // gives its heroes ("14 wog - tobyn's scripts.erm", lines 32 and 1198, OnAfterErmInstructions).
 static bool s_apart;
 
-void joinWarfare(bool join)
+void joinSkills(bool join)
 {
     configureGroup();
     s_apart = !join;
 }
 
-int warfareRankSkill()
+bool joinedSkill(int skill)
 {
-    return s_rankSkill;
-}
-
-bool warfareMember(int skill)
-{
-    return s_rankSkill && (skill == s_war[0] || skill == s_war[1] || skill == s_war[2]);
-}
-
-static int warfareSlot(const hero* who)
-{
-    if (s_rankSkill)
-        for (int i = 0; i < 3; ++i)
-            if (who->SSOrder[s_war[i]])
-                return s_war[i];
-    return 0;
-}
-
-// The skill that stands for all three. It has no slot while the hero window
-// shows another page.
-int warfareIcon(const hero* who)
-{
-    int icon = warfareSlot(who);
-    if (!icon && s_rankSkill) {
-        if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(who->id)==who) {
-            const int saved=read(WarfareShown,who->id);
-            if (warfareMember(saved) && who->SSLevel[saved])
-                return saved;
-        }
-        for (int i = 0; i < 3 && !icon; ++i)
-            if (who->SSLevel[s_war[i]])
-                icon = s_war[i];
-    }
-    return icon;
+    for (int i = 0; i < s_joinedCount; ++i)
+        if (s_joined[i] == skill)
+            return true;
+    return false;
 }
 
 // Script 14 keeps its chosen icon in w48 even when a hero is initialized
 // again, independently of the visible slot. A temporary copy, such as the
 // one used to plan a level-up, must not change the hero's choice.
-static bool ownsWarfare(const hero* who)
+static bool ownsChoice(const hero* who)
 {
     return gpGame && unsigned(who->id) < kNumHeroes && gpGame->GetHero(who->id) == who;
 }
 
-static int preferredWarfare(const hero* who, int current)
+int rankSkill(int skill)
 {
-    if (current || !ownsWarfare(who))
+    return joinedSkill(skill) ? s_usualIcon : skill;
+}
+
+// The skill that stands for all of them. It has no slot while the hero window
+// shows another page.
+int joinedIcon(const hero* who)
+{
+    int i;
+    for (i = 0; i < s_joinedCount; ++i)
+        if (who->SSOrder[s_joined[i]])
+            return s_joined[i];
+    if (s_joinedCount && ownsChoice(who)) {
+        const int saved = read(JoinedSkillShown, who->id);
+        if (joinedSkill(saved) && who->SSLevel[saved])
+            return saved;
+    }
+    for (i = 0; i < s_joinedCount; ++i)
+        if (who->SSLevel[s_joined[i]])
+            return s_joined[i];
+    return 0;
+}
+
+static int preferredIcon(const hero* who, int current)
+{
+    if (current)
         return current;
-    const int icon = read(WarfareShown, who->id);
-    return warfareMember(icon) ? icon : 0;
+    const int saved = ownsChoice(who) ? read(JoinedSkillShown, who->id) : 0;
+    return joinedSkill(saved) ? saved : s_usualIcon;
 }
 
-static void rememberWarfare(const hero* who, int icon)
+// The best rank of the joined skills, for a hero who learned them apart.
+static int bestRank(const hero* who)
 {
-    if (ownsWarfare(who))
-        store(WarfareShown, who->id, icon);
+    int best = 0;
+    for (int i = 0; i < s_joinedCount; ++i)
+        best = max(best, int(who->SSLevel[s_joined[i]]));
+    return best;
 }
 
-// One learned entry owns the ordinal. The engine reads the three native
-// proficiency bytes directly, so update them together from that entry.
-static int group(hero* who, int change, int skill, int level)
+// One learned entry owns the ordinal. The engine reads the proficiency bytes
+// of the single skills directly, so update them together from that entry.
+static void setJoined(hero* who, int level, int icon)
 {
-    const int current = warfareIcon(who);
-    Warfare e = { change, preferredWarfare(who, current), skill, level };
-    WarfareResult r = { -1, 0 };
-    memcpy(r.members, s_war, sizeof(s_war));
+    const int current = joinedIcon(who);
+    if (!icon)
+        icon = preferredIcon(who, current);
+    if (level && !current && who->numSSs >= maxSkills())
+        return;
     int order = kNumSecSkills + 1;
     int i;
-    for (i = 0; i < 3; ++i) {
-        e.mastery[i] = who->SSLevel[s_war[i]];
-        int old = who->SSOrder[s_war[i]];
+    for (i = 0; i < s_joinedCount; ++i) {
+        const int old = who->SSOrder[s_joined[i]];
         if (old && old < order)
             order = old;
     }
-    if (!emit(e, r) || (r.level && !warfareMember(r.representative)))
-        return 0;
-    if (r.level && !current && who->numSSs >= maxSkills())
-        return -1;
     int count = 0;
     for (int pos = 1; pos <= kNumSecSkills; ++pos) {
-        if (pos == order && r.level)
+        if (pos == order && level)
             ++count;
         for (i = 0; i < kNumSecSkills; ++i)
-            if (!warfareMember(i) && who->SSOrder[i] == pos)
+            if (!joinedSkill(i) && who->SSOrder[i] == pos)
                 who->SSOrder[i] = ++count;
     }
-    if (r.level && order > kNumSecSkills)
+    if (level && order > kNumSecSkills)
         order = current ? 0 : ++count;
-    for (i = 0; i < 3; ++i) {
-        changeSkillLevel(who,s_war[i],r.level);
-        who->SSLevel[s_war[i]] = (signed char)r.level;
-        who->SSOrder[s_war[i]] = r.level && s_war[i] == r.representative ? (signed char)order : 0;
+    for (i = 0; i < s_joinedCount; ++i) {
+        const int skill = s_joined[i];
+        changeSkillLevel(who, skill, level);
+        who->SSLevel[skill] = (signed char)level;
+        who->SSOrder[skill] = level && skill == icon ? (signed char)order : 0;
     }
     who->numSSs = count;
     // A gain also restores the recorded choice from older saves that
     // retained the icon only in the hero's visible skill order.
-    if (r.level || current)
-        rememberWarfare(who, r.level ? r.representative : 0);
+    if ((level || current) && ownsChoice(who))
+        store(JoinedSkillShown, who->id, level ? icon : 0);
     if (pagedSkills())
         recountSkills(*who);
-    return r.level ? r.representative : -1;
 }
 
 void organizeSkills()
 {
-    if (!s_rankSkill)
+    if (!s_joinedCount)
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
-        store(WarfareShown, i, 0);
-        // Also a hero whose machine skill has no place in the hero window.
-        if (who->id != i || !warfareIcon(who))
-            continue;
+        store(JoinedSkillShown, i, 0);
         // Fold map-granted skills into their earliest slot, at the best rank.
-        group(who, 0, -1, 0);
+        // Also for a hero whose skill has no place in the hero window.
+        if (who->id == i && joinedIcon(who))
+            setJoined(who, bestRank(who), 0);
     }
 }
 
-bool adjustWarfare(hero* who, int skill, int level)
+bool adjustJoined(hero* who, int skill, int level)
 {
-    if (s_apart || !warfareMember(skill) || !handles(onWarfare))
+    if (s_apart || !joinedSkill(skill))
         return false;
-    return group(who, 1, skill, level < 0 ? 0 : level > 3 ? 3 : level) != 0;
+    setJoined(who, level < 0 ? 0 : level > 3 ? 3 : level, 0);
+    return true;
 }
 
 // Set a skill as the original's scripts do. A skill that is taken away leaves its place
@@ -212,7 +193,7 @@ bool adjustWarfare(hero* who, int skill, int level)
 // works, but the hero screen does not show it.
 void setSkill(hero* who, int skill, int level)
 {
-    if (adjustWarfare(who,skill,level))
+    if (adjustJoined(who, skill, level))
         return;
     const bool removing = !level && who->SSLevel[skill] != 0;
     changeSkillLevel(who, skill, level);
@@ -229,50 +210,25 @@ void setSkill(hero* who, int skill, int level)
         --who->numSSs;
     }
     // A paged skill can have no slot at all, even when it counted at the
-    // learning limit. Recount after the whole Warfare group has been updated.
-    if (removing && pagedSkills() && (!s_apart || !handles(onWarfare)))
+    // learning limit. Recount after the whole group has been updated.
+    if (removing && pagedSkills() && (!s_apart || !s_joinedCount))
         recountSkills(*who);
 }
 
 int learnedSkills(const hero* who)
 {
     int count = 0;
-    bool war = false;
     for (int i = 0; i < kNumSecSkills; ++i)
-        if (who->SSLevel[i]) {
-            if (warfareMember(i) && handles(onWarfare))
-                war = true;
-            else
-                ++count;
-        }
-    return war ? count + 1 : count;
+        if (who->SSLevel[i] && !joinedSkill(i))
+            ++count;
+    return bestRank(who) > 0 ? count + 1 : count;
 }
 
-// Every member shows its own level. The left button picks the one in the hero's slot.
-bool chooseWarfareSkill(hero* who, int skill, bool right)
+bool showSkill(hero& who, int skill)
 {
-    if (!warfareMember(skill))
+    if (!joinedSkill(skill) || !who.SSLevel[skill])
         return false;
-    if (!right && who->playerOwner != gpGame->GetLocalPlayerGamePos())
-        return true;
-    const int rank = who->SSLevel[skill];
-    if (right) {
-        std::vector<type_dialog_resource> pictures;
-        for (int i = 0; i < 3; ++i)
-            addPicture(pictures, RES_SECONDARY_SKILL, s_war[i]*3+2+rank);
-        showPictures(s_prompt.c_str(), pictures, NORMAL_DIALOG_POPUP);
-        return true;
-    }
-    Box box;
-    beginBox(box, BoxChooseOrCancel, s_prompt.c_str());
-    box.wide = true;
-    for (int i = 0; i < 3; ++i)
-        boxPicture(box, RES_SECONDARY_SKILL, s_war[i]*3+2+rank);
-    const int picked = showBox(box);
-    if (picked > 0) {
-        group(who, 3, s_war[picked-1], 0);
-        refreshDialog();
-    }
+    setJoined(&who, bestRank(&who), skill);
     return true;
 }
 
@@ -419,7 +375,7 @@ void configureRoster()
 
 void restoreRoster()
 {
-    s_rankSkill = 0;
+    s_joinedCount = s_usualIcon = 0;
     memset(s_lines, 0, sizeof(s_lines));
     s_changed = false;
     if (s_swapped) {

@@ -1902,7 +1902,7 @@ void hero::ApplyBattleLossTemps()
 static TSecondarySkill get_skill_award(const hero* current_hero,
                                 TSkillMastery min_level,
                                 TSkillMastery max_level,
-                                TSecondarySkill excluded, i32 warfare, const i8* levels,
+                                TSecondarySkill excluded, i32 joined, const i8* levels,
                                 const i32* offers);
 
 // The campaign uses Solmyr's hero slot for Yog.
@@ -1970,7 +1970,7 @@ void hero::CheckLevel()
         }
 
         // Enter the level before checking career eligibility. Learning,
-        // new spells and Warfare can affect the offers for this level.
+        // new spells and joined skills can affect the offers for this level.
         Era::LevelPlan plan(this, stat, isLevelUpCampaignOverride(this) ? g_campaignDisabledSkills : NULL);
         Era::levelGained(*this, plan);
         if (!plan.current(this))
@@ -1984,7 +1984,7 @@ void hero::CheckLevel()
                 return;
             continue;
         }
-        const i32 warfare = plan.joined;
+        const i32 joined = plan.joined;
         char note[sizeof(plan.note) + sizeof(plan.words)];
         plan.lines(note);
         // The dialogs of the scripts use the same buffer.
@@ -2002,10 +2002,10 @@ void hero::CheckLevel()
         const i8* offerLevels = plan.levels;
         const i32* offers = plan.offers;
         iSSSkillChoice[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
-                                    eSecSkillNone, warfare, offerLevels, offers);
+                                    eSecSkillNone, joined, offerLevels, offers);
         if (iSSSkillChoice[0] == eSecSkillNone)
             iSSSkillChoice[0] = get_skill_award(this, eMasteryNone,
-                                        eMasteryExpert, eSecSkillNone, warfare, offerLevels, offers);
+                                        eMasteryExpert, eSecSkillNone, joined, offerLevels, offers);
         if (iSSSkillChoice[0] == eSecSkillSchoolOfFireMagic ||
             iSSSkillChoice[0] == eSecSkillSchoolOfAirMagic ||
             iSSSkillChoice[0] == eSecSkillSchoolOfWaterMagic ||
@@ -2013,10 +2013,10 @@ void hero::CheckLevel()
             last_magic_school_level = Level;
 
         iSSSkillChoice[1] = get_skill_award(this, eMasteryNone, eMasteryBasic,
-                                    iSSSkillChoice[0], warfare, offerLevels, offers);
+                                    iSSSkillChoice[0], joined, offerLevels, offers);
         if (iSSSkillChoice[1] == eSecSkillNone)
             iSSSkillChoice[1] = get_skill_award(this, eMasteryNone,
-                                        eMasteryExpert, iSSSkillChoice[0], warfare, offerLevels, offers);
+                                        eMasteryExpert, iSSSkillChoice[0], joined, offerLevels, offers);
 
         for (i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
             if (iSSSkillChoice[i] == eSecSkillWisdom)
@@ -2127,7 +2127,7 @@ void hero::CheckLevel()
 // like the Might classes.
 static TSecondarySkill get_skill_award(const hero* current_hero,
                                       TSkillMastery min_level, TSkillMastery max_level,
-                                      TSecondarySkill excluded, i32 warfare,
+                                      TSecondarySkill excluded, i32 joined,
                                       const i8* levels, const i32* offers)
 {
     // A script's own offer. Without a skill on the left both places take the first.
@@ -2212,22 +2212,22 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
         }
     }
 
-    // Warfare is one possible award. Use the best permitted proficiency
+    // Joined skills are one possible award. Use the best permitted proficiency
     // weight for this class, independently of the displayed icon.
-    i32 warfareChance = 0;
-    if (warfare)
+    i32 joinedChance = 0;
+    if (joined)
         for (i = 0; i < kNumSecSkills; ++i)
-            if (Era::warfareMember(i) && !skillDisabled[i] &&
-                classTraits.m_gainSecondarySkillChance[i] > warfareChance)
-                warfareChance = classTraits.m_gainSecondarySkillChance[i];
+            if (Era::joinedSkill(i) && !skillDisabled[i] &&
+                classTraits.m_gainSecondarySkillChance[i] > joinedChance)
+                joinedChance = classTraits.m_gainSecondarySkillChance[i];
     total = 0;
     for (skill = 0; skill < kNumSecSkills; skill++) {
         if (levels[skill] >= max_level ||
             levels[skill] < min_level)
             continue;
-        if (skill == excluded || (warfare && skill != warfare && Era::warfareMember(skill)))
+        if (skill == excluded || (joined && skill != joined && Era::joinedSkill(skill)))
             continue;
-        chance = warfare && skill == warfare ? warfareChance : !skillDisabled[skill]
+        chance = joined && skill == joined ? joinedChance : !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
         if (chance == 0 && levels[skill] > eMasteryNone)
             chance = 1;
@@ -2241,9 +2241,9 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
         if (levels[skill] >= max_level ||
             levels[skill] < min_level)
             continue;
-        if (skill == excluded || (warfare && skill != warfare && Era::warfareMember(skill)))
+        if (skill == excluded || (joined && skill != joined && Era::joinedSkill(skill)))
             continue;
-        chance = warfare && skill == warfare ? warfareChance : !skillDisabled[skill]
+        chance = joined && skill == joined ? joinedChance : !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
         if (chance == 0 && levels[skill] > eMasteryNone)
             chance = 1;
@@ -3485,10 +3485,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     m_visibleSkills[skillIndex].current(gpHVHero)) {
                     const bool icon = skillPart == Era::SkillPartPicture;
                     i32 skill = m_visibleSkills[skillIndex].skill;
-                    if (icon && Era::chooseWarfareSkill(gpHVHero, skill, rightMouse)) {
-                        SetupHeroView();
-                        break;
-                    }
                     // The services of the hero can train the skill.
                     if (icon && !rightMouse && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_ALT)) &&
                         gpHVHero->playerOwner == gpGame->GetLocalPlayerGamePos() &&
@@ -4365,7 +4361,7 @@ void THeroScreenWindow::SetupHeroView()
 
 void hero::SetSS(i32 iWhichSS, i32 iLevelToSet)
 {
-    if (Era::adjustWarfare(this, iWhichSS, iLevelToSet))
+    if (Era::adjustJoined(this, iWhichSS, iLevelToSet))
         return;
     if (iLevelToSet == eMasteryNone) {
         TakeSS(iWhichSS, kNumMasteries);
@@ -4382,7 +4378,7 @@ void hero::SetSS(i32 iWhichSS, i32 iLevelToSet)
 i32 hero::TakeSS(i32 iWhichSS, i32 iNumLevelsToTake)
 {
     i32 oldLevel = SSLevel[iWhichSS];
-    if (Era::adjustWarfare(this, iWhichSS, oldLevel - iNumLevelsToTake))
+    if (Era::adjustJoined(this, iWhichSS, oldLevel - iNumLevelsToTake))
         return oldLevel - SSLevel[iWhichSS];
     if (SSLevel[iWhichSS] > eMasteryNone) {
         Era::changeSkillLevel(this, iWhichSS, oldLevel - iNumLevelsToTake);
@@ -4413,7 +4409,7 @@ i32 hero::GiveSS(i32 iWhichSS, i32 iNumLevelsToGive)
     assert(iWhichSS >= 0
         && iWhichSS < sizeof(SSLevel) / sizeof(SSLevel[0]));
     i32 oldLevel = SSLevel[iWhichSS];
-    if (Era::adjustWarfare(this, iWhichSS, oldLevel + iNumLevelsToGive))
+    if (Era::adjustJoined(this, iWhichSS, oldLevel + iNumLevelsToGive))
         return SSLevel[iWhichSS] - oldLevel;
     Era::changeSkillLevel(this, iWhichSS, oldLevel + iNumLevelsToGive);
     if (SSLevel[iWhichSS] > eMasteryNone) {
@@ -4462,7 +4458,7 @@ i32 hero::GetNthSS(i32 iWhich)
 
 bool hero::HasSecondarySkill(i32 iWhich)
 {
-    return SSOrder[iWhich] > 0 || (Era::warfareMember(iWhich) && Era::warfareIcon(this));
+    return SSOrder[iWhich] > 0 || (Era::joinedSkill(iWhich) && Era::joinedIcon(this));
 }
 
 void hero::TransferArtifacts(hero* src)

@@ -374,11 +374,11 @@ bool recruitAt(town& city,int dwelling,int count)
 std::vector<int> skillsInOrder(const hero& who)
 {
     std::vector<int> skills;
-    const int shared = warfareIcon(&who);
+    const int shared = joinedIcon(&who);
     for (int place = 1; place <= kNumSecSkills + 1; ++place)
         for (int i = 0; i < kNumSecSkills; ++i) {
             const int at = who.SSOrder[i] && who.SSOrder[i] <= kNumSecSkills ? who.SSOrder[i] : kNumSecSkills + 1;
-            if (at == place && who.SSLevel[i] && (!shared || !warfareMember(i) || i == shared))
+            if (at == place && who.SSLevel[i] && (!shared || !joinedSkill(i) || i == shared))
                 skills.push_back(i);
         }
     return skills;

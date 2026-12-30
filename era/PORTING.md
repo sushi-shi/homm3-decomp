@@ -2,7 +2,8 @@
 
 [DESIGN.md](DESIGN.md) says where the interface is going. This page says
 how one mechanic gets there. [port.tsv](port.tsv) lists every old event
-with its owning area and whether it is still open.
+with its owning area and whether it is still `open`, has `moved`, or stays
+with the `engine` because it belongs to the developer tools.
 
 ## What "moved" means
 

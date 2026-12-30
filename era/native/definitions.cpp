@@ -44,6 +44,27 @@ void spells(Book::Content& to,const Rules::Session& s,const Node& root)
     }
 }
 
+// Skills that the heroes of this game learn together. They take one place on
+// the hero screen and share their rank.
+//   skills   up to eight of them, never Pathfinding, whose number is 0
+//   shown    the one that stands for all until a rule picks another
+void joinedSkills(Book::Content& to,const Rules::Session& s,const Node& root)
+{
+    root.record({"skills","shown"});
+    Book::Content& group=to.rows["joinedSkills"];
+    require(group.rows.empty(),"two features join skills");
+    std::set<int> taken;
+    int place=0;
+    for (const Node& name : root.at("skills").list(8,2)) {
+        const int id=s.id("Skill",name.string());
+        require(id>0 && taken.insert(id).second,"this skill cannot join others: "+name.string());
+        group.rows["skills"].rows[std::to_string(place++)].text=std::to_string(id);
+    }
+    const int shown=s.id("Skill",root.at("shown").string());
+    require(taken.count(shown)!=0,"the skill shown is not one of the joined");
+    group.rows["shown"].text=std::to_string(shown);
+}
+
 // The banks with guards. The counts, chances and prizes of a bank without
 // `levels` are those of zcrbank.txt.
 //   kind                  its number in the table of the game
@@ -194,7 +215,7 @@ void Book::settings(int* values) const
 // number, a switch belongs to the first that moves it, and grants add up.
 void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 {
-    root.record({"content","artifacts","spells","banks","rules","skillRates","upgrades","fort","creatures"});
+    root.record({"content","artifacts","spells","banks","rules","skillRates","joinedSkills","upgrades","fort","creatures"});
     Data isolated;
     Data& d=enabled ? data : isolated;
     for (const auto& [group,map] : fields(root)) {
@@ -221,6 +242,10 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
         }
         if (group=="banks") {
             banks(d.content,s,map);
+            continue;
+        }
+        if (group=="joinedSkills") {
+            joinedSkills(d.content,s,map);
             continue;
         }
         for (const auto& [key,value] : fields(map)) {

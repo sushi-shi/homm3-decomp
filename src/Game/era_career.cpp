@@ -241,8 +241,7 @@ int skillRank(const hero* who, int skill)
         return Rules::mastery(*who, ordinary);
     // Master and Grandmaster have one saved rank regardless of which
     // proficiency the player chose to display.
-    if (warfareMember(skill) && handles(onWarfare))
-        skill=warfareRankSkill();
+    skill=rankSkill(skill);
     int extra=careerValue(who->id,skill);
     return extra>0 && extra<=skillRanks()-ordinary ? ordinary+extra : ordinary;
 }
@@ -252,8 +251,7 @@ void setRank(hero* who, int skill, int level)
     if (!who || unsigned(skill)>=kNumSecSkills || unsigned(level)>unsigned(skillRanks()))
         return;
     setSkill(who,skill,min(level,3));
-    if (warfareMember(skill) && handles(onWarfare))
-        skill=warfareRankSkill();
+    skill=rankSkill(skill);
     if (skillRanks() > 3)
         setCareerValue(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
 }

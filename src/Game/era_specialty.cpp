@@ -160,7 +160,7 @@ static void clearHistory(int id)
         api->expire(api->session, Rules::Hero, id);
     }
     Store::expire(id);
-    static const Field single[] = {RuleCredits, RulePractice, WarfareShown};
+    static const Field single[] = {RuleCredits, RulePractice, JoinedSkillShown};
     int i;
     for (i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
         store(single[i], id, 0);

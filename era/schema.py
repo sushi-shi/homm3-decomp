@@ -933,17 +933,6 @@ event("Dismissing", dict(troop=Ref("Troop", always=True)), dict(refused=bool))
 
 
 
-# The displayed skill, the saved rank and the three original proficiencies
-# share a single skill slot. Zero is reserved for an empty slot.
-event("Warfare", dict(change=Choice("initialize set cycle choose members"),
-                      current=integer, skill=integer, level=mastery,
-                      mastery=Array(mastery, 3)),
-      dict(representative=Range(-1, 27), level=mastery, members=Array(Range(0, 27), 3), prompt=Text(1024)))
-
-
-
-
-
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
 picture = record("Picture", kind=Range(-1,36), id=integer)
