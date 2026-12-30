@@ -35,7 +35,7 @@ end
 
 -- The fork, the rogue hideout, then the eight monster chambers.
 -- Each pair gives an obstacle and its anchor on the 17 by 11 field.
-local walls: {{{number}}} = {
+local walls = {
     {
         {O.suS11b, 36}, {O.suS11b, 155}, {O.suS11b, 146}, {O.suS02, 92}, {O.suS02, 178}, {O.suS01, 63},
         {O.rgS05, 43}, {O.rgS05, 103}, {O.gRk01, 99}, {O.fFs00, 160}, {O.suS01, 184}, {O.fFs01, 14},
