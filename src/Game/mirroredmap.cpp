@@ -500,8 +500,13 @@ void OfferTravelSpells()
 
 } // namespace
 
-void MirrorNeutralTown(const town& first, town& twin)
+void TMirroredMap::MirrorNeutralTown(i32 townId)
 {
+    const town& first = gpGame->townPool[townId];
+    const i32 twinId = gpGame->GetTownId(first.mapX, first.mapY, 1);
+    if (twinId < 0)
+        return;
+    town& twin = gpGame->townPool[twinId];
     if (first.playerOwner >= 0 || twin.playerOwner >= 0)
         return;
     memcpy(twin.population, first.population, sizeof(twin.population));
@@ -602,7 +607,7 @@ void TMirroredMap::MirrorObjects()
         if (id < 0)
             continue;
         town& twin = gpGame->townPool[id];
-        MirrorNeutralTown(first, twin);
+        MirrorNeutralTown(i);
         memcpy(twin.townSpells, first.townSpells, sizeof(twin.townSpells));
     }
 }

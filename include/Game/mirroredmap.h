@@ -19,7 +19,6 @@
 #include "town_type.h"
 
 class hero;
-class town;
 
 struct TMirroredMap {
     TMirroredMap();
@@ -63,6 +62,8 @@ struct TMirroredMap {
     // all objects and towns of the underground.
     void MirrorPlayers();
     void MirrorObjects();
+    // Gives the town below an unowned one its growth and garrison.
+    void MirrorNeutralTown(i32 townId);
 
 private:
     // The rolls are free, noted for the twin, or the ones noted. The last
@@ -76,8 +77,5 @@ private:
 };
 
 extern TMirroredMap gMirroredMap;
-
-// Gives an unowned town the growth and the garrison of the one above.
-void MirrorNeutralTown(const town& first, town& twin);
 
 #endif

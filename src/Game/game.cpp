@@ -3371,10 +3371,6 @@ void game::GiveTroopsToNeutralTown(i32 iTownId)
     i32 iRoll;
     i32 week_number = get_current_turn() / DAYS_PER_WEEK;
     town* current_town = &townPool[iTownId];
-    // On a mirrored map the troops of a town above are those of its twin,
-    // which gets none of its own (MirrorNeutralTown).
-    if (gMirroredMap.active && current_town->mapZ == 1)
-        return;
 
     week_number = min(week_number, 8) + 1;
     iRoll = Random(0, week_number) + Random(0, week_number)
@@ -3433,19 +3429,22 @@ void game::GiveTroopsToNeutralTown(i32 iTownId)
     }
 }
 
+// On a mirrored map a town below gets the troops of the one above when that
+// gets some, and none of its own; the chance is rolled all the same.
 void game::GiveTroopsToNeutralTowns()
 {
     for (i32 i = 0; i < townPool.size(); ++i) {
         if (townPool[i].playerOwner < 0) {
-            if (townPool[i].IsCastle()) {
-                if (Random(0, 100)
-                    < g_neutralTownFortifiedReinforcementChance)
-                    GiveTroopsToNeutralTown(i);
-            } else {
-                if (Random(0, 100)
-                    < g_neutralTownOpenReinforcementChance)
-                    GiveTroopsToNeutralTown(i);
-            }
+            const i32 chance = townPool[i].IsCastle()
+                ? g_neutralTownFortifiedReinforcementChance
+                : g_neutralTownOpenReinforcementChance;
+            if (Random(0, 100) >= chance)
+                continue;
+            if (gMirroredMap.active && townPool[i].mapZ == 1)
+                continue;
+            GiveTroopsToNeutralTown(i);
+            if (gMirroredMap.active)
+                gMirroredMap.MirrorNeutralTown(i);
         }
     }
 }
