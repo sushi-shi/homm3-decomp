@@ -1,10 +1,15 @@
 # The HD adventure map: the same screens drawn on one thread and on
 # several (the advmap suite's two variants must give identical frames),
-# the map grid from the quick menu and a map dragged with the right
-# button.
+# the quick menu, the map grid and a map dragged with the right button.
+#
+# The HD mod has pictures of the first part, up to map-dragged. They were
+# made for a quick menu at the pointer, but F5 opens it at the top of the
+# screen: the click misses the grid button, and the menu, still open,
+# swallows the drag. The second part does both with a menu opened by the
+# middle button.
 include common/to-map
 dump frame map
-# The quick menu at the pointer (F5), then its grid button, the fourth.
+# The quick menu by F5, away from the pointer.
 move 400 300
 key f5
 wait idle 500
@@ -21,4 +26,19 @@ move 600 470
 release 600 470 right
 wait idle 1000
 dump frame map-dragged
+# The quick menu at the pointer, then its grid button, the fourth.
+click 400 300 middle
+wait idle 500
+dump frame quick-menu-pointer
+click 452 438
+wait idle 1000
+dump frame map-grid-on
+press 500 420 right
+wait idle 500
+move 520 430
+move 560 450
+move 600 470
+release 600 470 right
+wait idle 1000
+dump frame map-grid-dragged
 quit
