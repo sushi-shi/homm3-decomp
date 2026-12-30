@@ -1553,7 +1553,7 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
 }
 
 // Other parts of the computer's decisions add their own values to this one.
-static i32 limit_troop_value(type_AI_troop_value value)
+static i32 limit_troop_value(ai_troop_value_t value)
 {
 #if HOMM3_FIX_BUGS
     const i32 MAX_TROOP_VALUE = 0x3fffffff;
@@ -1564,10 +1564,10 @@ static i32 limit_troop_value(type_AI_troop_value value)
 }
 
 static void move_creatures(armyGroup* army, TCreatureType type,
-                           type_AI_troop_count amount)
+                           ai_troop_count_t amount)
 {
-    type_AI_troop_value value;
-    type_AI_troop_value weakestValue;
+    ai_troop_value_t value;
+    ai_troop_value_t weakestValue;
     i16 weakestSlot;
     i16 candidate;
     const TCreatureTypeTraits* traits;
@@ -1578,13 +1578,13 @@ static void move_creatures(armyGroup* army, TCreatureType type,
     if (army->Add(type, amount))
         return;
     weakestSlot = -1;
-    weakestValue = -static_cast<type_AI_troop_value>(amount)
+    weakestValue = -static_cast<ai_troop_value_t>(amount)
         * akCreatureTypeTraits[type].AI_value;
     for (candidate = 0;
          candidate < armyGroup::ARMY_GROUP_SLOT_COUNT; ++candidate) {
         creature = army->armies[candidate];
         traits = &akCreatureTypeTraits[creature];
-        value = -static_cast<type_AI_troop_value>(traits->AI_value)
+        value = -static_cast<ai_troop_value_t>(traits->AI_value)
             * army->numTroops[candidate];
         if (value > weakestValue) {
             weakestValue = value;
@@ -1651,11 +1651,11 @@ void type_AI_creature_swapper::compute_alignments()
 }
 
 void type_AI_creature_swapper::add_creatures(
-    TCreatureType type, type_AI_troop_count amount, i16 slot)
+    TCreatureType type, ai_troop_count_t amount, i16 slot)
 {
     TCreatureType oldType = army->armies[slot];
-    type_AI_troop_count oldAmount;
-    type_AI_troop_value value;
+    ai_troop_count_t oldAmount;
+    ai_troop_value_t value;
 
     value = akCreatureTypeTraits[type].AI_value;
     army_value_increase += amount * value;
@@ -1669,19 +1669,19 @@ void type_AI_creature_swapper::add_creatures(
     army->Add(type, amount, slot);
 }
 
-type_AI_troop_value type_AI_creature_swapper::do_best_swap(bool can_take_all)
+ai_troop_value_t type_AI_creature_swapper::do_best_swap(bool can_take_all)
 {
     i16 source;
     i16 slot;
     i16 alternate_slot;
-    type_AI_troop_value best_value = 0;
+    ai_troop_value_t best_value = 0;
     i16 best_slot = -1;
     i16 best_source_slot = -1;
-    type_AI_troop_count bestAmount = 0;
-    type_AI_troop_value value;
-    type_AI_troop_value reducedValue;
+    ai_troop_count_t bestAmount = 0;
+    ai_troop_value_t value;
+    ai_troop_value_t reducedValue;
     TCreatureType type;
-    type_AI_troop_count count;
+    ai_troop_count_t count;
     compute_alignments();
 
     for (source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
@@ -1758,7 +1758,7 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     AI_consolidate_army(*army);
     dump_extra_creature();
 // Keep swapping until no trade improves the army.
-    type_AI_troop_value swap;
+    ai_troop_value_t swap;
     do {
         swap = do_best_swap(adjacent_army->GetNumArmies() > 1);
     } while (swap > 0);
@@ -1769,8 +1769,8 @@ i32 type_AI_creature_swapper::get_swap_value(
     const hero* current_hero, const armyGroup* source_army,
     const hero* second_hero, bool newHasAngelicAlliance)
 {
-    type_AI_troop_value value = 0;
-    type_AI_troop_value swapValue;
+    ai_troop_value_t value = 0;
+    ai_troop_value_t swapValue;
     armyGroup local_army(current_hero->heroArmy);
     armyGroup local_source(*source_army);
 
@@ -1850,8 +1850,8 @@ i32 type_AI_creature_swapper::choose_weakest_army(
     bool replaceShooter = is_shooter && shooter_count > 3;
     bool preserveShooter = !is_shooter && shooter_count == 1;
     i32 weakestSlot = -1;
-    type_AI_troop_value value;
-    type_AI_troop_value weakestValue = 0;
+    ai_troop_value_t value;
+    ai_troop_value_t weakestValue = 0;
 
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (army->armies[slot] == eCreatureNone)
@@ -1868,7 +1868,7 @@ i32 type_AI_creature_swapper::choose_weakest_army(
         if (preserveShooter && (traits.attributes & creatureShootingArmy))
             continue;
 
-        value = static_cast<type_AI_troop_value>(traits.AI_value)
+        value = static_cast<ai_troop_value_t>(traits.AI_value)
             * army->numTroops[slot];
         if (weakestSlot >= 0 && value >= weakestValue)
             continue;
@@ -1880,22 +1880,22 @@ i32 type_AI_creature_swapper::choose_weakest_army(
 
 // Charge the incoming stack for lost movement and morale. Try to merge
 // it first, then use an empty slot, then consider replacing a stack.
-type_AI_troop_value type_AI_creature_swapper::value_of_adding_army(
-    TCreatureType type, type_AI_troop_count count, i16& slot,
+ai_troop_value_t type_AI_creature_swapper::value_of_adding_army(
+    TCreatureType type, ai_troop_count_t count, i16& slot,
     bool must_replace_creature)
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[type];
-    type_AI_troop_value value =
-        static_cast<type_AI_troop_value>(count) * traits->AI_value;
+    ai_troop_value_t value =
+        static_cast<ai_troop_value_t>(count) * traits->AI_value;
     bool badMorale = false;
-    type_AI_troop_value moraleArmyValue = 0;
+    ai_troop_value_t moraleArmyValue = 0;
     i32 index;
     i32 newMorale;
     i32 minimumMorale;
     i32 slowestSpeed;
     i32 old_move;
     i32 newMove;
-    type_AI_troop_value armyValue;
+    ai_troop_value_t armyValue;
 
     if (alignments[normalizeAlignment(gpGame->get_creature_alignment(type)) + 1] == 0
         && army->GetNumArmies() > 0) {
@@ -1920,7 +1920,7 @@ type_AI_troop_value type_AI_creature_swapper::value_of_adding_army(
                     || army->armies[index] == eCreatureMinotaurKing)
                     continue;
                 moraleArmyValue +=
-                    static_cast<type_AI_troop_value>(army->numTroops[index])
+                    static_cast<ai_troop_value_t>(army->numTroops[index])
                     * akCreatureTypeTraits[army->armies[index]].AI_value;
             }
             if (!(traits->attributes & creatureNoMorale)
@@ -1947,13 +1947,13 @@ type_AI_troop_value type_AI_creature_swapper::value_of_adding_army(
         for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
             if (army->armies[index] != eCreatureNone)
                 armyValue +=
-                    static_cast<type_AI_troop_value>(army->numTroops[index])
+                    static_cast<ai_troop_value_t>(army->numTroops[index])
                     * akCreatureTypeTraits[army->armies[index]].AI_value;
         }
 #else
         armyValue = army->get_AI_value() + 500;
 #endif
-        armyValue = static_cast<type_AI_troop_value>(
+        armyValue = static_cast<ai_troop_value_t>(
             static_cast<double>(armyValue) * newMove / old_move - armyValue);
         value += armyValue;
     }
@@ -1984,7 +1984,7 @@ type_AI_troop_value type_AI_creature_swapper::value_of_adding_army(
     if (slot < 0)
         return 0;
     return value
-        - static_cast<type_AI_troop_value>(
+        - static_cast<ai_troop_value_t>(
               akCreatureTypeTraits[army->armies[slot]].AI_value)
             * army->numTroops[slot];
 }
@@ -2045,20 +2045,20 @@ void type_AI_creature_purchaser::set(TCreatureType type,
 // Paid recruits can cost at most three quarters of their value in this
 // comparison. Both paid and free recruits reduce the chosen source's
 // stock.
-type_AI_troop_value type_AI_creature_purchaser::do_best_purchase(
+ai_troop_value_t type_AI_creature_purchaser::do_best_purchase(
     bool trade_allowed)
 {
     i16 sourceIndex;
     i32 number;
-    type_AI_troop_value best_value = 0;
+    ai_troop_value_t best_value = 0;
     i16 bestNumber = 0;
     i16 bestSource = -1;
     i16 best_slot = -1;
     i16 slot;
-    type_AI_troop_value value;
+    ai_troop_value_t value;
     TCreatureType type;
     i32 resource_cost[NUM_RESOURCES];
-    type_AI_troop_value costValue;
+    ai_troop_value_t costValue;
 
     // Redundant.
     // Both variables already hold -1.
@@ -2130,7 +2130,7 @@ void type_AI_creature_purchaser::do_purchase(
 
     AI_consolidate_army(*army);
     dump_extra_creature();
-    type_AI_troop_value purchase;
+    ai_troop_value_t purchase;
     do {
         purchase = do_best_purchase(allow_trade);
     } while (purchase > 0);
@@ -2149,7 +2149,7 @@ i32 type_AI_creature_purchaser::get_purchase_value(
     armyGroup local_army(*new_army);
     armyGroup local_adjacent_army;
     i32 local_funds[NUM_RESOURCES];
-    type_AI_troop_value value = 0;
+    ai_troop_value_t value = 0;
     memcpy(local_funds, new_funds, sizeof local_funds);
 
     army = &local_army;
@@ -2166,7 +2166,7 @@ i32 type_AI_creature_purchaser::get_purchase_value(
 
     AI_consolidate_army(*army);
     dump_extra_creature();
-    type_AI_troop_value purchase;
+    ai_troop_value_t purchase;
     do {
         purchase = do_best_purchase(false);
         value += purchase;
@@ -2206,7 +2206,7 @@ void AI_arrange_army(armyGroup& current_army)
         if (current_army.armies[i] != eCreatureNone) {
             creature_info.type = current_army.armies[i];
             creature_info.amount =
-                static_cast<type_AI_troop_count>(current_army.numTroops[i]);
+                static_cast<ai_troop_count_t>(current_army.numTroops[i]);
             creature_info.value = akCreatureTypeTraits[creature_info.type].speed;
             creatures.push_back(creature_info);
             current_army.Dismiss(i);

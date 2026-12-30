@@ -133,7 +133,7 @@ protected:
     i16 morale;
     i16 alignment_count;
     u8 alignments[kNumTownTypes + 1];
-    type_AI_troop_value army_value_increase;
+    ai_troop_value_t army_value_increase;
     i16 improvement;
     TTownType normalizeAlignment(TTownType alignment) const;
     void compute_alignments();
@@ -142,12 +142,12 @@ public:
     type_AI_creature_swapper();
 
 protected:
-    void add_creatures(TCreatureType type, type_AI_troop_count amount, i16 slot);
+    void add_creatures(TCreatureType type, ai_troop_count_t amount, i16 slot);
     i32 choose_weakest_army(bool is_shooter, bool check_alignments);
-    type_AI_troop_value do_best_swap(bool can_take_all);
+    ai_troop_value_t do_best_swap(bool can_take_all);
     void dump_extra_creature();
-    type_AI_troop_value value_of_adding_army(TCreatureType type,
-                                             type_AI_troop_count count,
+    ai_troop_value_t value_of_adding_army(TCreatureType type,
+                                             ai_troop_count_t count,
                                              i16& slot,
                                              bool must_replace_creature);
 
@@ -160,7 +160,7 @@ public:
                        const hero* second_hero,
                        bool newHasAngelicAlliance);
 
-    type_AI_troop_value get_army_increase() const { return army_value_increase; }
+    ai_troop_value_t get_army_increase() const { return army_value_increase; }
 };
 
 class type_AI_creature_purchaser : public type_AI_creature_swapper {
@@ -174,7 +174,7 @@ public:
     void set(TCreatureType type, i16* amount);
 
 protected:
-    type_AI_troop_value do_best_purchase(bool trade_allowed);
+    ai_troop_value_t do_best_purchase(bool trade_allowed);
     i32 player_id;
     i32* funds;
     bool subtract_cost_mode;
