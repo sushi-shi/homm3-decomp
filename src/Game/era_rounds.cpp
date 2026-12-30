@@ -13,7 +13,6 @@
 #include "era_talents.h"
 #include "era_training.h"
 #include "era_trainer.h"
-#include "era_site_battle.h"
 #include "era_repairs.h"
 #include "era_actions.h"
 #include "era_battle_hooks.h"
@@ -130,7 +129,6 @@ int roundNow()
 // _NoMoreTactic (0x75D04A), then the scripts by the number of their file.
 void endTactics(combatManager& battle)
 {
-    addSiteTroops(battle, true);
     reinforce(battle);
     clearResumedTurn();
     guardsPlaced(battle);

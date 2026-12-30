@@ -14,7 +14,6 @@
 #include "era_damage.h"
 #include "era_field.h"
 #include "era_machines.h"
-#include "era_site_battle.h"
 #include "era_battle.h"
 #include "era_battle_hooks.h"
 #include "era_henchmen.h"
@@ -3655,7 +3654,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     if (!IsQuickCombat()) {
         mainWindow->combat_message(
             format_string((*GameText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
-                          Era::casterTitle(Heroes[currControl]), count,
+                          Heroes[currControl] ? Heroes[currControl]->name : "", count,
                           GetArmyName(iMonType, count))
                 .c_str(),
             true, false);
@@ -4513,7 +4512,7 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spell
         break;
     }
     default: {
-        const char* heroName = Era::casterTitle(Heroes[currControl]);
+        const char* heroName = Heroes[currControl] ? Heroes[currControl]->name : "";
         if (targetName)
             result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
                                     heroName, spellName,

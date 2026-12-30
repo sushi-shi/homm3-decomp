@@ -263,7 +263,6 @@
     <ClCompile Include="era_spell_hints.cpp" />
     <ClCompile Include="era_spell_market.cpp" />
     <ClCompile Include="era_spells.cpp" />
-    <ClCompile Include="era_sphinx.cpp" />
     <ClCompile Include="era_spies.cpp" />
     <ClCompile Include="era_start_options.cpp" />
     <ClCompile Include="era_stock.cpp" />
@@ -606,7 +605,6 @@
     <ClInclude Include="..\..\include\Game\era_specialist.h" />
     <ClInclude Include="..\..\include\Game\era_spell_hints.h" />
     <ClInclude Include="..\..\include\Game\era_spell_market.h" />
-    <ClInclude Include="..\..\include\Game\era_sphinx.h" />
     <ClInclude Include="..\..\include\Game\era_spies.h" />
     <ClInclude Include="..\..\include\Game\era_start_options.h" />
     <ClInclude Include="..\..\include\Game\era_stock.h" />

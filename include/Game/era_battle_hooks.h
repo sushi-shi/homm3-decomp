@@ -54,10 +54,11 @@ int regenerated(const army& stack, int amount);
 
 // Both armies stand on the field, before anybody is moved.
 void battleSetup(combatManager& battle);
-// The place of the battle is known. Rules may change its magical ground and
-// name another picture for it.
+// The place of the battle is known. Rules may change its ground, name another
+// picture for it and keep the war machines out.
 void fieldChosen(combatManager& battle, const type_point& at);
 const char* fieldPicture(const char* standard);
+bool fieldWithoutMachines();
 // The field is about to get its obstacles. True if the rules laid it.
 bool fieldLaid(const combatManager& battle);
 bool layingField();

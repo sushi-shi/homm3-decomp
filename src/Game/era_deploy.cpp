@@ -18,6 +18,7 @@
 #include "era_difficulty.h"
 #include "era_engineering.h"
 #include "era_rounds.h"
+#include "era_battle_hooks.h"
 #include "era_site_battle.h"
 #include "bridge.h"
 
@@ -31,8 +32,7 @@ enum Stage {
     FormationStage = BattleDeployStageFormation, CommanderStage = BattleDeployStageCommander,
     RescueStage = BattleDeployStageRescue, OpeningStage = BattleDeployStageOpening,
     FieldStage = BattleDeployStageField, OpenedStage = BattleDeployStageOpened,
-    ArenaStage = BattleDeployStageArena, GuardsStage = BattleDeployStageGuards,
-    PlacedStage = BattleDeployStagePlaced, ReinforceStage = BattleDeployStageReinforce
+    ReinforceStage = BattleDeployStageReinforce
 };
 enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1 };
 
@@ -71,12 +71,11 @@ void field(BattleDeploy& e, const combatManager& battle)
 {
     e.surrounded = battle.IsSurrounded != 0;
     e.fortified = battle.fortificationLevel > eFortificationNone;
-    siteDeployment(e);
     int i;
     for (i = 0; i < COMBAT_GRID_CELLS; ++i)
         e.blocked[i] = battle.cell[i].HasArmy() ||
             (e.stage == ReinforceStage && (battle.cell[i].attributes & hexcell::IS_OBSTACLIZED)) ||
-            ((e.stage == GuardsStage || e.stage == PlacedStage || e.stage == ReinforceStage) &&
+            (e.stage == ReinforceStage &&
              (battle.cell[i].obstacleIndex >= 0 || combatManager::InInvisibleColumn(i) || battle.HexIsBlocked(i)));
     for (i = 0; i < 3; ++i)
         e.wide[i] = (akCreatureTypeTraits[eCreatureBallista + i].attributes & creatureDoubleWide) != 0;
@@ -95,7 +94,6 @@ void board(BattleDeploy& e, const combatManager& battle, bool surrounded)
 {
     e.surrounded = surrounded;
     e.fortified = battle.fortificationLevel > eFortificationNone;
-    siteDeployment(e);
     for (int i = 0; i < COMBAT_GRID_CELLS; ++i) {
         const hexcell& cell = battle.cell[i];
         e.blocked[i] = combatManager::InInvisibleColumn(i) || cell.HasArmy() ||
@@ -103,7 +101,7 @@ void board(BattleDeploy& e, const combatManager& battle, bool surrounded)
     }
     // Carts alone stand in the visible area. The other siege weapons
     // and towers have reserved positions outside it.
-    if (!surrounded && !skipMachines()) {
+    if (!surrounded && !fieldWithoutMachines()) {
         e.blocked[combatManager::LEFT_AMMOCART_GRIDINDEX] = true;
         e.blocked[combatManager::RIGHT_AMMOCART_GRIDINDEX] = true;
     }
@@ -155,8 +153,7 @@ bool validField(const BattleDeploy& e, const BattleDeployResult& r, combatManage
             gap[i / Slots] = true;
         if (!edit.unit && !edit.hex && !edit.extra && !edit.morale && !edit.health && !edit.attack && !edit.defense)
             continue;
-        if (!battle || gpCombatManager != battle || e.stage == GuardsStage || e.stage == PlacedStage ||
-            e.stage == ReinforceStage)
+        if (!battle || gpCombatManager != battle || e.stage == ReinforceStage)
             return false;
         const int side = i / Slots;
         const army& old = battle->Armies[side][i % Slots];
@@ -207,69 +204,33 @@ void applyField(const BattleDeployResult& r, combatManager* battle)
     }
 }
 
-bool validTerrain(const BattleDeploy& e, const BattleDeployResult& r)
+// The script chooses the final cells from the current board. Check the
+// whole wave before adding any of its stacks.
+bool validArrivals(const BattleDeploy& e, const GuardHex* stacks)
 {
-    static const BattleTerrain empty = {0};
-    if (!r.setTerrain)
-        return !memcmp(&r.terrain, &empty, sizeof empty);
-    const BattleChampion& c = r.terrain.champion;
-    if (e.stage != ArenaStage || c.slot % Slots == combatManager::MAX_COMBAT_ARMIES ||
-        (c.unit && !unitAvailable(c.unit)))
-        return false;
-    bool end = false;
-    int i, total = 0;
-    for (i = 0; i < 7; ++i) {
-        const int n = r.terrain.guards[i];
-        if (n > INT_MAX - total)
-            return false;
-        total += n;
-    }
-    // BF:O permits overlaps and edge cells. The engine reads a dense
-    // list and stops at the first missing obstacle.
-    for (i = 0; i < 90; ++i) {
-        const Obstacle& wall = r.terrain.walls[i];
-        if (!wall.hex)
-            end = true;
-        if (end && (wall.id || wall.hex))
-            return false;
-    }
-    return true;
-}
-
-bool validArrivals(const BattleDeploy& e, const BattleArrivals& plan)
-{
-    static const BattleArrivals empty = {{{0}}};
-    if (e.stage != GuardsStage && e.stage != PlacedStage && e.stage != ReinforceStage)
-        return !memcmp(&plan, &empty, sizeof empty);
-    if (!validReinforcements(plan.stacks))
-        return false;
     int i;
-    if (e.stage == ReinforceStage) {
-        // The script chooses the final cells from the current board.
-        // Check the whole wave before adding any of its stacks.
-        bool occupied[COMBAT_GRID_CELLS] = {false};
-        int room[2] = {0, 0};
-        for (i = 0; i < 2 * Slots; ++i)
-            if (e.vacant[i])
-                ++room[i / Slots];
-        for (i = 0; i < 15; ++i) {
-            const GuardHex& stack = plan.stacks[i];
-            if (!stack.count)
-                continue;
-            const int side = stack.ally ? 0 : 1;
-            if (!room[side]-- || !reserve(e, occupied, stack.hex) ||
-                (e.footprint[stack.unit] == 2 && !reserve(e, occupied, stack.hex + (side ? -1 : 1))))
+    if (e.stage != ReinforceStage) {
+        for (i = 0; i < 15; ++i)
+            if (stacks[i].count)
                 return false;
-        }
-        if (plan.radius)
+        return true;
+    }
+    if (!validReinforcements(stacks))
+        return false;
+    bool occupied[COMBAT_GRID_CELLS] = {false};
+    int room[2] = {0, 0};
+    for (i = 0; i < 2 * Slots; ++i)
+        if (e.vacant[i])
+            ++room[i / Slots];
+    for (i = 0; i < 15; ++i) {
+        const GuardHex& stack = stacks[i];
+        if (!stack.count)
+            continue;
+        const int side = stack.ally ? 0 : 1;
+        if (!room[side]-- || !reserve(e, occupied, stack.hex) ||
+            (e.footprint[stack.unit] == 2 && !reserve(e, occupied, stack.hex + (side ? -1 : 1))))
             return false;
     }
-    for (i = 0; i < 20; ++i)
-        if (plan.mines[i] && combatManager::InInvisibleColumn(plan.mines[i]))
-            return false;
-    for (i = 0; i < 10; ++i)
-        if (plan.sand[i] && combatManager::InInvisibleColumn(plan.sand[i]))
-            return false;
     return true;
 }
 
@@ -295,10 +256,8 @@ bool accept(BattleDeploy& e, const BattleDeployResult& r, combatManager* battle)
         if (e.stage != OpeningStage || leader.id < 0 || level < eMasteryNone || level > eMasteryExpert)
             return false;
     }
-    if (!validTerrain(e, r) || !validArrivals(e, r.arrivals) || !validField(e, r, battle))
+    if (!validArrivals(e, r.arrivals) || !validField(e, r, battle))
         return false;
-    if (r.setTerrain)
-        e.terrain = r.terrain;
     if (e.stage == OpeningStage) {
         for (i = 0; i < 2 * kNumSecSkills; ++i)
             e.leaders[i / kNumSecSkills].skills[i % kNumSecSkills] += r.skillChanges[i];
@@ -348,7 +307,7 @@ static void deploy(BattleDeploy& e, combatManager* battle = NULL)
         }
         cells.commit();
         applyField(r, battle);
-        if (battle && (e.stage == GuardsStage || e.stage == PlacedStage || e.stage == ReinforceStage))
+        if (battle && e.stage == ReinforceStage)
             placeArrivals(*battle, r.arrivals);
     }
 }
@@ -362,7 +321,7 @@ BattleSkills::BattleSkills(hero* left, hero* right)
         return;
     BattleDeploy e = {0};
     e.stage = OpeningStage;
-    e.site = e.side = e.hero = -1;
+    e.side = e.hero = -1;
     int side;
     for (side = 0; side < 2; ++side)
         describeLeader(m_owner[side], e.leaders[side]);
@@ -494,23 +453,6 @@ void fieldDeployment(combatManager& battle)
     deploy(e, &battle);
 }
 
-void planArena(BattleDeploy& e)
-{
-    e.stage = ArenaStage;
-    deploy(e);
-}
-
-void addSiteTroops(combatManager& battle, bool placed)
-{
-    BattleDeploy e = {0};
-    siteDeployment(e);
-    if (e.site < 0)
-        return;
-    e.stage = placed ? PlacedStage : GuardsStage;
-    e.side = e.hero = -1;
-    deploy(e, &battle);
-}
-
 void reinforce(combatManager& battle)
 {
     BattleDeploy e = {0};
@@ -534,7 +476,7 @@ void openedDeployment(const combatManager& battle)
         return;
     BattleDeploy e = {0};
     e.stage = OpenedStage;
-    e.site = e.side = e.hero = -1;
+    e.side = e.hero = -1;
     describeLeaders(e, battle);
     deploy(e);
 }
@@ -542,7 +484,7 @@ void openedDeployment(const combatManager& battle)
 void rescueDeployment(BattleDeploy& e)
 {
     e.stage = RescueStage;
-    e.site = e.side = e.hero = -1;
+    e.side = e.hero = -1;
     e.groups = 1;
     deploy(e);
 }

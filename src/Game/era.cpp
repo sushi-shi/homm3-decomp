@@ -32,6 +32,7 @@
 #include "era_calendar.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
+#include "era_abyss.h"
 #include "era_skills.h"
 #include "era_options.h"
 #include "era_neutral.h"
@@ -759,7 +760,7 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     configureRoster();
     if (!loading)
         Rules::loadRosterValues();
-    configureLandmarks();
+    configureAbyss();
     sitePictures();
     configureSpells();
     keepSpells();

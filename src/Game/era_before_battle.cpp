@@ -141,19 +141,6 @@ void BattleStorage::retry()
     m_id = ++s_attemptId;
 }
 
-// The site may already have described its terrain to listeners before
-// CombatMonsterEvent splits the guards and calls DoCombat.
-void BattleStorage::takeOpening(BattleStorage& pending)
-{
-    if (m_outer == &pending)
-        m_fields.swap(pending.m_fields);
-    if (m_outer == &pending && !m_rows && pending.m_rows) {
-        m_rows = pending.m_rows;
-        pending.m_rows = NULL;
-        pending.m_id = ++s_attemptId;
-    }
-}
-
 // The map reward happens after DoCombat returns. Carry just the final
 // attempt's cells back to the waiting encounter, never to a parent battle.
 bool BattleStorage::deferRewards(BattleStorage& pending)
@@ -641,8 +628,6 @@ BattlePreparation::BattlePreparation(const hero* left, int defender, MonsterEnco
     }
     startAttempt();
     s_current = this;
-    if (m_frame && m_frame == LandmarkBattle::site())
-        m_storage.takeOpening(m_frame->m_opening);
 }
 
 void BattlePreparation::phase(int stage, const hero* left, const hero* right,

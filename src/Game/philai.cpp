@@ -3365,9 +3365,10 @@ static i32 valueOfMapEvent(const hero* current_hero, type_point point,
         case PRISON:
             return ValueOfPrison(cell, player);
         case PYRAMID: {
-            i32 value;
-            if (Era::landmarkValue(value, *current_hero, *cell, point))
-                return value;
+            // WoG's buildings stand on the map as Pyramids. Nobody finds
+            // guards and spells in them, except at a Sphinx.
+            if (Era::plugins() && cell->objectIndex && !Era::isSphinx(cell))
+                return 0;
             return value_of_pyramid(current_hero, cell);
         }
         case RALLY_FLAG:
@@ -3473,28 +3474,10 @@ static i32 valueOfMapEvent(const hero* current_hero, type_point point,
     return 0;
 }
 
-static i32 ownValueOfEvent(const hero* current_hero, type_point point, i32& move_cost)
-{
-    NewmapCell* cell = gpAdvManager->GetCell(point);
-    if (cell->is_trigger) {
-        const bool replace = Era::attachedLandmark(cell->type,true);
-        i32 service;
-        if ((replace || Era::attachedLandmark(cell->type,false)) &&
-            Era::landmarkValue(service,*current_hero,*cell,point)) {
-            if (replace && cell->type != MAGIC_WELL)
-                return service;
-            // A well still refills mana when its extra service changes.
-            const i32 ordinary = replace ? get_value_of_well(current_hero,static_cast<u16>(move_cost)) :
-                valueOfMapEvent(current_hero,point,move_cost,cell);
-            return ordinary <= LONG_MAX - service ? ordinary + service : LONG_MAX;
-        }
-    }
-    return valueOfMapEvent(current_hero,point,move_cost,cell);
-}
-
 i32 AI_value_of_event(const hero* current_hero, type_point point, i32& move_cost)
 {
-    return Era::weighed(*current_hero, point, ownValueOfEvent(current_hero, point, move_cost));
+    return Era::weighed(*current_hero, point,
+                        valueOfMapEvent(current_hero, point, move_cost, gpAdvManager->GetCell(point)));
 }
 
 void AI_examine_map()

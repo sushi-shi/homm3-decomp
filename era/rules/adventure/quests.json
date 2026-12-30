@@ -1,23 +1,30 @@
 {
   "adventure_cave": {
-    "exclusive": "contracts",
     "media": "wog",
     "events": {
-      "Landmark": "cave_passages.name",
-      "SiteStart": "cave_passages.found",
-      "AdventureQuery": "cave_passages.query",
-      "Visit": "cave_passages.visit",
-      "RogueTarget": "cave_rogues.target",
-      "AdventureEnter": {"rule": "cave_journal.enter", "priority": 480},
-      "CaveTrail": "cave_rogues.trail",
-      "Turn": {"rule": "cave_rogues.morning", "priority": 2700},
+      "Looking": "cave_passages.look",
+      "Weighing": "cave_passages.weigh",
+      "MapPrepared": {"rule": "cave_passages.begin", "priority": 480},
+      "Visiting": [
+        {"rule": "cave_passages.visit", "priority": 0},
+        {"rule": "cave_rogues.trail", "priority": 490},
+        {"rule": "cave_journal.sell", "priority": 480}
+      ],
       "AdventureQuote": {"rule": "cave_journal.quote", "priority": 480},
-      "BattleDeploy": {"rule": "cave_terrain.deploy", "priority": 300},
-      "BattleAction": {"rule": "cave_powers.battle", "priority": 900},
-      "BattleStrike": {"rule": "cave_powers.strike", "priority": 930}
+      "FieldChosen": {"rule": "cave_terrain.descend", "priority": -1000},
+      "FieldLaid": {"rule": "cave_terrain.furnish", "priority": -1000},
+      "HeroFights": {"rule": "cave_terrain.muster", "priority": 1000, "when": {"side": 0}},
+      "BattleSetup": {"rule": "cave_terrain.assemble", "priority": 1000},
+      "BattleStarted": {"rule": "cave_terrain.begin", "priority": 300},
+      "RoundStarted": [
+        {"rule": "cave_terrain.threaten", "priority": 910},
+        {"rule": "cave_powers.begin", "priority": 900}
+      ],
+      "Aiming": {"rule": "cave_powers.aiming", "priority": 900},
+      "Ordered": {"rule": "cave_powers.ordered", "priority": 900},
+      "Attacked": {"rule": "cave_powers.attacked", "priority": 930}
     },
     "attributes": ["cost"],
-    "staged": true,
     "description": "Defeat the entrance guards and explore a cave one passage at a time. Meet rogues and hermits, fight prepared ambushes, uncover treasure and carry new powers into battle.",
     "messages": {
       "name": "Adventure Cave",
@@ -68,6 +75,7 @@
       "sellCargo": "Sell your {goods} for {gold:int} gold?",
       "payment": "Your buyer hands you the gold.",
       "keptGoods": "You keep the goods.",
+      "stillBuried": "Your pack is full. What you found stays under this stone.",
       "falseClue": "The rogue lied. There is nothing under this stone.",
       "trueClue": "The rogue spoke the truth! You find a buried treasure.",
       "ambush": "{customer} hired rogues to ambush {hero}!",
@@ -76,39 +84,7 @@
       "poison": "Poison seeps from the walls.",
       "voodoo": "Voodoo strips {target} of special abilities."
     },
-    "encounters": {
-      "fork": {"infernalTroglodyte": 70},
-      "basilisks": {"greaterBasilisk": 84},
-      "graves": {"ghost": 210}
-    },
     "bindings": [
-      {
-        "name": "rooms", "rule": "cave.rooms",
-        "at": [{
-          "on": "visit", "object": "pyramid", "subtype": 57, "title": "Adventure Cave",
-          "choices": {"fork": "Defeat the entrance guards", "basilisks": "Enter the basilisk den", "graves": "Descend into the graves"},
-          "allow": {"fight": ["fork", "basilisks", "graves"]}
-        }]
-      },
-      {
-        "rule": "field.crypt",
-        "at": [{"on": "round", "encounter": "graves", "side": "defender", "allow": {"summon": ["ghost"]}}]
-      },
-      {
-        "rule": "field.basilisks",
-        "at": [
-          {"on": "deploy", "encounter": "basilisks", "side": "defender", "allow": {"apply": {"target": ["petrified"]}}},
-          {"on": "round", "encounter": "basilisks", "allow": {"summon": ["crusader"]}}
-        ]
-      },
-      {
-        "rule": "cave.den", "owner": "site", "state": ["hidden", "taken"],
-        "at": [{"on": "result", "encounter": "basilisks", "allow": {"save": true, "resource": ["gold", "mercury"]}}]
-      },
-      {
-        "rule": "cave.crypt", "owner": "site", "state": ["hidden", "taken"],
-        "at": [{"on": "result", "encounter": "graves", "allow": {"save": true, "resource": ["gold", "crystal"]}}]
-      },
       {"rule":"quests_rates.contract","at":[{"on":"attribute","stat":"cost","allow":{"scale":true}}]}
     ]
   },

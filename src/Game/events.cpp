@@ -30,7 +30,6 @@
 #include "era_specialist.h"
 #include "era_dialog.h"
 #include "era_mithril.h"
-#include "era_cave.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
@@ -45,7 +44,6 @@
 #include "era_maps.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
-#include "era_site_battle.h"
 #include "era_skills.h"
 #include "era_night.h"
 #include "era_achievements.h"
@@ -5042,7 +5040,6 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
         }
     }
 
-    Era::spreadGuards(army_group);
     Era::MixedBattle mix;
     bool mixed=monType2==eCreatureNone && monType3==eCreatureNone &&
         who && encounter && mix.begin(eventCell,point,army_group);

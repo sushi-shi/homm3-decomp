@@ -89,20 +89,27 @@ static int original(const army* stack)
 }
 
 static char s_picture[24];
+static bool s_noMachines;
+
+bool fieldWithoutMachines() { return s_noMachines; }
 
 // The picture is loaded a little later, so it stays here.
 void fieldChosen(combatManager& battle, const type_point& at)
 {
     s_picture[0] = 0;
+    s_noMachines = false;
     if (!handles(onFieldChosen) || !at.is_valid())
         return;
     const int terrain = gpGame->get_cell(at)->GroundSet;
     FieldChosen e = { World::squareOf(at.x, at.y, at.z), randomLeader() ? -1 : World::heroHandle(battle.Heroes[1]),
                       battle.combatTown ? int(battle.combatTown->id) : -1, terrain,
                       battle.m_magicTerrain, battle.IsQuickCombat() };
-    FieldChosenResult r = { battle.m_magicTerrain };
+    FieldChosenResult r = { battle.combatTerrain, battle.m_magicTerrain };
+    r.machines = true;
     if (!emit(e, r))
         return;
+    battle.combatTerrain = r.terrain;
+    s_noMachines = !r.machines;
     battle.m_magicTerrain = TSpecialTerrainType(r.ground);
     strncpy(s_picture, r.picture, sizeof(s_picture) - 1);
 }

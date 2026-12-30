@@ -602,9 +602,6 @@ static bool validStateValue(Field field, int value)
     switch (field) {
     case ForestFire:
         return validFire(value);
-    case CaveTreasure:
-        // One byte per unclaimed trail artifact, stored as its index plus one.
-        return (value & 255) <= kNumArtifactTypes && (unsigned(value) >> 8) <= kNumArtifactTypes;
     default:
         return true;
     }
@@ -786,7 +783,6 @@ static void beginMap()
     scatterSites();
     rules.before(6940);
     seedChests();
-    seedEarlySites();
     rules.before(6900);
     if (hasCareers())
         for (int c=0; c<kNumHeroes; ++c) {
@@ -854,7 +850,6 @@ void newDay()
     gateDay();
     if (!day.before(4600))
         return;
-    reopenLandmarks();
     // OnEveryDay runs in decreasing script number. On Mondays the six
     // freelance companies are picked between the lessons of the Battle
     // Academy, 4350, and those of the School of Wizardry, 4150.
@@ -862,8 +857,6 @@ void newDay()
         return;
     if (!day.before(4100))
         return;
-    if (!later)
-        startSites();                    // 48, Adventure Cave
     if (!day.before(3600))
         return;
     if (!day.before(3500))

@@ -1,19 +1,41 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
-local C = require("../api/catalog")
-local V = require("../api/visit")
+local Site = require("../api/site")
+local State = require("../api/state")
+local W = require("../api/world")
 local journal = require("./cave_journal")
+local terrain = require("./cave_terrain")
+local words = require("../api/text").adventure_cave
 
-local words = T.adventure_cave
-local saved = journal.record
-local step = journal.step
 local gold, gems = C.resource.gold, C.resource.gems
-local rogue = C.creature.rogue
+local rogue, picture = C.creature.rogue, C.picture
 local recruits = 15
-local recruit, seize, attack, steal, challenge = 0, 1, 2, 3, 4
-local prices = {1350, 7500, 4000, 3000}
+
+-- What the rogues have been paid for. The deed itself is done at once, except
+-- for an ambush. The victims hear of it as their next turn begins, see
+-- cave_mornings: the number of the mine's square, the hero who paid, both
+-- counted from 1, and the artifact.
+local robbed = State.player("adventure_cave.robbed")
+local buyer = State.hero("adventure_cave.buyer")
+local stolen = State.hero("adventure_cave.stolen")
+
+-- An artifact that a rogue left for a hero with a full pack.
+local treasure = State.hero("adventure_cave.treasure")
+-- The passages, a bit for each, in which this player was told of an obelisk.
+local leads = State.player("adventure_cave.leads")
+
+-- The day on which a hero last signed a contract in this cave.
+local function signed(hero: W.Hero): State.Saved<W.Object>
+    return State.object("adventure_cave.hired" .. tostring(hero.id))
+end
+-- What still lies under an obelisk for a player whose hero could not carry
+-- it: two artifacts, each counted from 1, the second one times 256.
+local function buried(owner: W.Player): State.Saved<W.Object>
+    return State.object("adventure_cave.buried" .. tostring(owner.color))
+end
+
 -- In increasing order of the rogues' interest. Each group of ten
 -- increases the price of theft by the base fee.
 local booty = {
@@ -23,242 +45,263 @@ local booty = {
 local pockets = {8, 14, 20, 26, 37, 45, 105, 107, 56, 52}
 local prizes = {{9, 17, 22, 27, 31, 38, 41, 97, 69, 91}, {56, 57, 63, 65, 100, 107, 59, 66, 67, 92}}
 
-local function priority(id: number): number
-    return table.find(booty, id) or 0
+-- War machines and the spell book have these places.
+local function carried(piece: W.Piece): boolean
+    return piece.place < 14 or piece.place > 18
 end
 
-local function target(e: E.RogueTarget, r: E.RogueTargetResult)
-    if e.subject == "journal" then
-        r.site = V.sites.cave
-        return
+-- The heroes of the other players, by number.
+local function strangers(owner: W.Player): {W.Hero}
+    local list: {W.Hero} = {}
+    for _, other in ipairs(W.game.heroes) do
+        local lord = other.owner
+        if lord and lord.color ~= owner.color then table.insert(list, other) end
     end
-    if e.site ~= V.sites.cave then return end
-    if e.subject == "mine" then
-        -- Pick the last rival gold mine in map order, including tile zero.
-        if e.resource == gold then r.mine = e.position + 1 end
-        return
+    return list
+end
+
+-- The last gold mine on the map that belongs to another player.
+local function richest(owner: W.Player): W.Object?
+    local best: W.Object? = nil
+    for _, mine in ipairs(W.game:objects(C.object.mine)) do
+        local lord = mine.owner
+        if mine.resource == gold and lord and lord.color ~= owner.color and robbed:get(lord) == 0
+            and (not best or mine.id > best.id) then best = mine end
     end
-    -- Ambush the weakest army below the cutoff. Round each stack separately.
-    local strength = 0
-    for i = 0, #e.army - 1 do
-        local t = e.army[i]
-        strength += t.health * t.count // 10
+    return best
+end
+
+-- The hero with the weakest army. Each stack is rounded for itself.
+local function weakest(owner: W.Player): W.Hero?
+    local best: W.Hero? = nil
+    local least = 32767
+    for _, other in ipairs(strangers(owner)) do
+        local strength = 0
+        for _, troop in ipairs(other.army.troops) do
+            local creature = W.game:creature(troop.creature)
+            if creature then strength += creature.health * troop.count // 10 end
+        end
+        if strength < least and buyer:get(other) == 0 then best, least = other, strength end
     end
-    if strength < 32767 then
-        r.ambush = 32767 - strength
-        r.strength = strength
-    end
-    for _, slot in ipairs(V.wornSlots) do
-        local value = priority(e.items[slot])
-        if value > r.priority then
-            r.slot = slot
-            r.priority = value
+    return best
+end
+
+-- The hero who wears what the rogues like best.
+local function loot(owner: W.Player): (W.Hero?, W.Piece?, number)
+    local victim: W.Hero? = nil
+    local prey: W.Piece? = nil
+    local best = 0
+    for _, other in ipairs(strangers(owner)) do
+        if stolen:get(other) ~= 0 then continue end
+        for _, piece in ipairs(other.worn) do
+            local interest = table.find(booty, piece.artifact) or 0
+            if carried(piece) and interest > best then victim, prey, best = other, piece, interest end
         end
     end
+    return victim, prey, best
 end
 
-local function rating(e: E.Visit, disposition: number): number
-    local hp = 0
-    local friends = false
-    for i = 0, #e.troops - 1 do
-        local t = e.troops[i]
-        if t.unit < 0 or t.count == 0 then continue end
-        if t.unit == rogue then friends = true end
-        hp += e.health[t.unit] * t.count
+type Contract = {name: string, fee: number, sign: () -> boolean}
+
+local function contracts(hero: W.Hero, owner: W.Player, disposition: number): {Contract}
+    local health = 0
+    for _, troop in ipairs(hero.army.troops) do
+        local creature = W.game:creature(troop.creature)
+        if creature then health += creature.health * troop.count end
     end
-    return disposition + (if friends then 1 else 0) + (if hp > 2000 then 1 else 0)
-end
-
-local function fee(e: E.Visit, service: number, disposition: number): number
-    local sum = prices[service + 1]
-    if service == steal then sum *= 1 + math.max(0, priority(e.loot) - 1) // 10 end
-    return G.measure("cost", sum, {rank = rating(e, disposition)})
-end
-
-local function recruitSlot(e: E.Visit): number
-    local empty = -1
-    for i = 0, #e.troops - 1 do
-        local t = e.troops[i]
-        if t.unit == rogue and t.count <= 2147483647 - recruits then return i end
-        if t.count == 0 and empty < 0 then empty = i end
+    local favor = disposition + (if hero.army:count(rogue) > 0 then 1 else 0) + (if health > 2000 then 1 else 0)
+    local list: {Contract} = {}
+    local function offer(name: string, price: number, sign: () -> boolean)
+        table.insert(list, {name = name, fee = G.measure("cost", price, {rank = favor}), sign = sign})
     end
-    return empty
-end
-
-local function available(e: E.Visit, service: number): boolean
-    if service == recruit then return recruitSlot(e) >= 0
-    elseif service == seize then return e.mine >= 0
-    elseif service == attack then return e.victim >= 0
-    elseif service == steal then return e.thief >= 0 and e.loot >= 7 and V.hasRoom(e) end
-    return false
-end
-
-local function hideout(e: E.Visit, r: E.VisitResult, at: number, disposition: number)
-    local hired = saved.lastHire.get(e.personal) == e.day
-    if e.phase == step.passage then
-        local asleep = G.roll(0, 5) == 5
-        local count = if asleep then 100 else 200
-        saved.guards.set(r.memo, count)
-        V.menu(r, step.bargain, if asleep then words.sleepingRogues() else words.rogueContract())
-        V.row(r, 0, words.fightRogues({count = count, troops = V.troopName(rogue, count)}), challenge)
-        if hired then return end
-        local names = {
-            words.recruitRogues({count = recruits}), words.seizeMine(), words.orderAmbush({hero = e.victimName}),
-            words.orderTheft({artifact = e.lootName, hero = e.thiefName}),
-        }
-        local n = 1
-        for service = recruit, steal do
-            if available(e, service) then
-                local cost = fee(e, service, disposition)
-                V.row(r, n, words.contractPrice({gold = cost, job = names[service + 1]}), service)
-                n += 1
+    if hero.army:room(rogue) then
+        offer(words.recruitRogues({count = recruits}), 1350, function()
+            return hero.army:add(rogue, recruits)
+        end)
+    end
+    local mine = richest(owner)
+    if mine then
+        local site: W.Object = mine
+        offer(words.seizeMine(), 7500, function()
+            local lord, guards = site.owner, site.guards
+            if not lord then return false end
+            if guards then
+                for slot = 1, 7 do guards:set(slot, 0, 0) end
             end
-        end
-    elseif e.phase == step.bargain then
-        local order = e.selection.id - 1
-        if order == challenge then
-            V.fight(r, step.rogueVictory, rogue, saved.guards.get(e.memo), 2)
-            r.settleChoice = "cancel"
-            return
-        elseif hired or not available(e, order) then
-            r.reply = "refuse"
-            return
-        end
-        local amount = fee(e, order, disposition)
-        if e.wallet.resources[gold] < amount then
-            r.reply = "refuse"
-            r.prompt = words.advancePayment()
-            return
-        end
-        r.payment.change[gold] = -amount
-        saved.lastHire.set(r.personal, e.day)
-        if order == recruit then
-            -- Reserve a stack with the payment so a full army cannot lose the recruits.
-            r.job = "none"
-            local slot = recruitSlot(e)
-            r.stacks[slot].kind = if e.troops[slot].count > 0 then "adjust" else "recruit"
-            r.stacks[slot].unit = rogue
-            r.stacks[slot].count = recruits
-        elseif order == seize then
-            r.job = "takeMine"
-            r.radius = 3
-            r.refresh = "afterMessage"
-        elseif order == attack then r.job = "attack"
-        elseif order == steal then r.job = "steal" end
-        r.prompt = words.contractSigned()
-    elseif e.phase == step.rogueVictory and e.victory then
-        saved.passage[at].set(r.state, 0)
-        r.payment.change[gold] = V.credit(e, gold, 2000 + 100 * G.roll(0, 20))
-        r.payment.change[gems] = V.credit(e, gems, G.roll(3, 8))
-        V.picture(r.pictures[0], gold, r.payment.change[gold])
-        V.picture(r.pictures[1], gems, r.payment.change[gems])
-        V.again(r, step.search, words.robRogues())
+            site:claim(owner)
+            robbed:set(lord, site.id + 1)
+            owner:reveal(site.square, 3)
+            return true
+        end)
     end
+    local target = weakest(owner)
+    if target then
+        local victim: W.Hero = target
+        offer(words.orderAmbush({hero = victim.name}), 4000, function()
+            buyer:set(victim, hero.id + 1)
+            return true
+        end)
+    end
+    local wearer, prey, interest = loot(owner)
+    if wearer and prey and hero.packRoom > 0 then
+        local victim: W.Hero = wearer
+        local piece: W.Piece = prey
+        local item = piece.artifact
+        offer(words.orderTheft({artifact = G.name("artifact", item), hero = victim.name}),
+            3000 * (1 + (interest - 1) // 10), function()
+                if not hero:stow(item) then return false end
+                piece:remove()
+                stolen:set(victim, item)
+                return true
+            end)
+    end
+    return list
 end
 
-local function survivor(e: E.Visit, r: E.VisitResult, at: number)
-    if e.phase == step.search then
-        r.action = "find"
-        r.phase = step.survivor
-        r.pick = 7 * at
-        r.wrapPick = true
-        r.search = "obelisk"
-    elseif e.phase == step.survivor and e.found then
-        V.ask(r, step.fate, words.survivor())
-    elseif e.phase == step.fate and e.found then
-        if e.choice == 1 then
-            r.job = "trail"
-            r.lead = at
-            r.expose = 3
-            r.look = 1500
-            r.returnView = true
-            r.prompt = words.treasureClue()
-            return
-        end
-        r.morale = if e.hero < 48 then -2 elseif e.hero < 96 then 2 else 0
-        r.moraleLimit = 3
-        r.prompt = words.abandoned()
-        if e.hero >= 48 and G.roll(1, 4) == 1 then
-            local item = pockets[1 + G.roll(0, #pockets - 1)]
-            if not V.canBuy(e, item) then return end
-            if V.hasRoom(e) then
-                r.artifact = item
-                r.stow = true
-                V.picture(r.pictures[0], V.icon.artifact, item)
+local function obelisks(): {W.Object}
+    local list = W.game:objects(C.object.obelisk)
+    table.sort(list, function(a: W.Object, b: W.Object): boolean return a.id < b.id end)
+    return list
+end
+
+-- The last rogue begs for his life and tells of a treasure at an obelisk.
+local function survivor(hero: W.Hero, owner: W.Player, at: number)
+    local ui, list = W.ui, obelisks()
+    if #list == 0 then return end
+    if ui:ask(words.survivor()) then
+        leads:set(owner, bit32.bor(leads:get(owner), bit32.lshift(1, at)))
+        local stone = list[1 + 7 * at % #list]
+        owner:reveal(stone.square, 3)
+        ui:look(stone.square, 1500)
+        local home = hero.square
+        if home then ui:look(home, 0) end
+        ui:message(words.treasureClue())
+        return
+    end
+    local mood = if hero.id < 48 then -2 elseif hero.id < 96 then 2 else 0
+    if mood ~= 0 then hero.moraleBonus = math.clamp(hero.moraleBonus + mood, -3, 3) end
+    if hero.id >= 48 and G.roll(1, 4) == 1 then
+        local item = pockets[1 + G.roll(0, #pockets - 1)]
+        if journal.permitted(item) then
+            if hero.packRoom > 0 then
+                ui:message(words.abandoned(), {picture.artifact, item})
+                hero:stow(item)
             else
-                saved.treasure.set(r.personal, item)
-                r.prompt = words.foundArtifact()
+                treasure:set(hero, item)
+                ui:message(words.foundArtifact())
             end
+            return
         end
     end
+    ui:message(words.abandoned())
 end
 
-local function trail(e: E.CaveTrail, r: E.CaveTrailResult)
-    if e.obelisks == 0 or e.here == 0 then return end
+-- What a rogue left for this hero. False while the pack is full.
+local function collect(hero: W.Hero): boolean
+    local item = treasure:get(hero)
+    if item == 0 then return true end
+    if hero.packRoom < 1 then return Site.refuse(words.fullBackpack()) end
+    treasure:set(hero, 0)
+    if journal.permitted(item) then
+        W.ui:message(words.collectTreasure(), {picture.artifact, item})
+        hero:stow(item)
+    else
+        W.ui:message(words.collectTreasure())
+    end
+    return true
+end
+
+-- True when the rogues are gone from the passage.
+local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number, disposition: number): boolean
+    local ui = W.ui
+    local asleep = G.roll(0, 5) == 5
+    local count = if asleep then 100 else 200
+    local rows = {words.fightRogues({count = count, troops = G.name("units", rogue)})}
+    local hired = signed(hero)
+    local offers = if hired:get(cave) == W.game.day then {} else contracts(hero, owner, disposition)
+    for _, contract in ipairs(offers) do
+        table.insert(rows, words.contractPrice({gold = contract.fee, job = contract.name}))
+    end
+    local row = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
+    if not row then return false end
+    if row > 1 then
+        local contract = offers[row - 1]
+        if owner:resource(gold) < contract.fee then
+            ui:message(words.advancePayment())
+        elseif contract.sign() then
+            owner:take(gold, contract.fee)
+            hired:set(cave, W.game.day)
+            ui:message(words.contractSigned())
+            ui:refresh()
+        end
+        return false
+    end
+    if not terrain.fight(hero, rogue, count, terrain.camp) then return false end
+    local coins = journal.pay(owner, gold, 2000 + 100 * G.roll(0, 20))
+    local stones = journal.pay(owner, gems, G.roll(3, 8))
+    ui:message(words.robRogues(), {gold, coins, gems, stones})
+    survivor(hero, owner, at)
+    return true
+end
+
+-- Dig out what lies under an obelisk. What does not fit stays there.
+local function dig(hero: W.Hero, stone: W.Object, owner: W.Player, pending: number, tell: boolean)
+    local left, full = 0, false
+    for i = 0, 1 do
+        local item = bit32.extract(pending, 8 * i, 8) - 1
+        if item < 0 then continue end
+        if hero.packRoom > 0 and hero:stow(item) then
+            if tell then W.ui:message(G.name("artifact", item), {picture.artifact, item}) end
+        else
+            left += bit32.lshift(item + 1, 8 * i)
+            full = true
+        end
+    end
+    buried(owner):set(stone, left)
+    if full then W.ui:message(words.stillBuried()) end
+end
+
+-- A rogue who begged for his life told of a treasure at an obelisk. The
+-- passage in the cave says at which one.
+local function trail(e: E.Visiting, _: E.VisitingResult)
+    local hero, stone = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not e.human or not hero or not stone or not owner or stone.site ~= C.object.obelisk then return end
+    local pending = buried(owner):get(stone)
+    if pending ~= 0 then
+        dig(hero, stone, owner, pending, true)
+        return
+    end
+    local known = leads:get(owner)
+    if known == 0 then return end
+    local list = obelisks()
     for at = 0, 3 do
         local flag = bit32.lshift(1, at)
-        if bit32.band(e.leads, flag) == 0 or 1 + at * 7 % e.obelisks ~= e.here then continue end
-        r.leads = bit32.band(r.leads, bit32.bnot(flag))
+        if not bit32.btest(known, flag) or list[1 + 7 * at % #list].id ~= stone.id then continue end
+        leads:set(owner, bit32.band(known, bit32.bnot(flag)))
         if G.roll(1, 5) == 1 then
-            r.prompt = words.falseClue()
-        else
-            local coins = 2500 + 500 * G.roll(0, 5)
-            for i, list in ipairs(prizes) do
-                local item = list[1 + G.roll(0, #list - 1)]
-                if e.allowed[item] then r.prizes[i - 1] = item else coins += 1000 end
-            end
-            r.gold = math.min(coins, e.goldLimit)
-            r.prompt = words.trueClue()
+            W.ui:message(words.falseClue())
+            return
         end
+        local coins, found = 2500 + 500 * G.roll(0, 5), 0
+        local pictures: {number} = {}
+        for i, choices in ipairs(prizes) do
+            local item = choices[1 + G.roll(0, #choices - 1)]
+            if journal.permitted(item) then
+                found += bit32.lshift(item + 1, 8 * (i - 1))
+                table.insert(pictures, picture.artifact)
+                table.insert(pictures, item)
+            else
+                coins += 1000
+            end
+        end
+        table.insert(pictures, 1, gold)
+        table.insert(pictures, 2, journal.pay(owner, gold, coins))
+        W.ui:message(words.trueClue(), pictures)
+        dig(hero, stone, owner, found, false)
+        W.ui:refresh()
         return
     end
 end
 
-local function notice(r: E.TurnResult, resume: number, text: string)
-    r.prompt.kind = "notice"
-    r.prompt.text = text
-    r.step = resume
-end
-
-local function morning(e: E.Turn, r: E.TurnResult)
-    local plans = e.contracts
-    if e.phase ~= "begin" or not plans.active then return end
-    if e.subject == "summary" then
-        if e.weekday == 1 and e.step == 0 then
-            r.resolve = "expire"
-            r.step = 1
-        else
-            r.walk = "heroesThenSummary"
-        end
-    elseif e.subject == "hero" and plans.buyer ~= 0 then
-        if e.interactive and e.step == 0 then
-            notice(r, 1, words.ambush({customer = plans.customer, hero = e.hero.name}))
-            return
-        end
-        r.resolve = "ambush"
-        r.step = 2
-        if not e.hero.placed then return end
-        for i = 0, #e.army - 1 do
-            local t = e.army[i]
-            if t.unit >= 0 and t.count > 0 then
-                r.hero.prize.kind = "encounter"
-                r.hero.prize.id = rogue
-                r.hero.prize.amount = 210
-                break
-            end
-        end
-    elseif e.subject == "hero" and plans.stolen ~= 0 then
-        if e.interactive and e.step ~= 3 then
-            notice(r, 3, words.theft({artifact = G.name("artifact", plans.stolen), hero = e.hero.name}))
-            r.prompt.count = 1
-            r.prompt.pictures[0].kind = V.icon.artifact
-            r.prompt.pictures[0].number = plans.stolen
-        else
-            r.resolve = "theft"
-        end
-    elseif e.subject == "afterHeroes" and plans.mine ~= 0 then
-        if e.interactive and e.step == 0 then notice(r, 1, words.mineSeized()) else r.resolve = "mine" end
-    end
-end
-
-return table.freeze({target = target, hideout = hideout, survivor = survivor, trail = trail, morning = morning})
+return table.freeze({hideout = hideout, collect = collect, trail = trail})

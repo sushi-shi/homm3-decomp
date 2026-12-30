@@ -28,7 +28,6 @@
 #include "era_gear.h"
 #include "era_neutral.h"
 #include "era_repairs.h"
-#include "era_site_battle.h"
 #include "terrain.h"
 #include "struct.h"
 #include "includes.h"
@@ -133,9 +132,6 @@ void army::set_retaliation_count()
         retaliationCount++;
     if (armyType == eCreatureRoyalGriffin)
         retaliationCount = 5000;
-    i32 counters = Era::siteRetaliations(*this);
-    if (counters)
-        retaliationCount = counters;
     if (spellInfluence[eSpellCounterstroke])
         retaliationCount += counterstrokeBonus;
     retaliationCount = Era::stackNumber(*this, Era::NumberReplies, retaliationCount);
@@ -1319,8 +1315,7 @@ void army::range_attack()
         target->targetCellIndex = gridIndex;
         target->range_attack(this, Era::StrikeCounter);
         target->targetCellIndex = aim;
-        if (!Era::siteRetaliations(*target))
-            target->retaliationCount--;
+        target->retaliationCount--;
         if (twice)
             target->sMonInfo.attributes |= creatureTwoAttacks;
     }
@@ -1969,7 +1964,7 @@ void army::do_attack(ECombatDirection direction)
         joustBonus = 0;
     }
     // A stun on the return blow can already have spent every response.
-    if (firstStrike && armyToAttack->retaliationCount > 0 && !Era::siteRetaliations(*armyToAttack))
+    if (firstStrike && armyToAttack->retaliationCount > 0)
         armyToAttack->retaliationCount--;
     const Era::CreatureCombat& combat = Era::combatTraits(armyType);
     // A fire shield may have killed the attacker before the answer.
@@ -1989,8 +1984,7 @@ void army::do_attack(ECombatDirection direction)
             armyToAttack->do_attack(this, counter_direction, Era::StrikeCounter);
         }
         gpCombatManager->currControl = opposite_combat_side(gpCombatManager->currControl);
-        if (!Era::siteRetaliations(*armyToAttack))
-            armyToAttack->retaliationCount--;
+        armyToAttack->retaliationCount--;
     }
     armyToAttack->residualBlindness = false;
     armyToAttack->residualParalyze = false;

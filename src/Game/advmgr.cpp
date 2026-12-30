@@ -24,6 +24,7 @@
 #include "era_calendar.h"
 #include "era_magic.h"
 #include "era_landmarks.h"
+#include "era_rule_sites.h"
 #include "era_map_names.h"
 #include "era_maps.h"
 #include "era_input.h"
@@ -1977,7 +1978,7 @@ void set_pyramid_help(
     char* buffer, const NewmapCell* cell, const hero* current_hero,
     const char* separator)
 {
-    if (Era::landmarkHint(buffer, cell, current_hero, separator))
+    if (Era::Rules::siteName(buffer, *cell))
         return;
     const char* name = Era::plugins() && cell->type == PYRAMID && !cell->objectIndex
         ? Era::wogText(Era::Wog::PyramidName) : "";
@@ -2775,7 +2776,7 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
         break;
     }
     case MAGIC_WELL: {
-        if (Era::landmarkHint(gText, testCell, currHero, " "))
+        if (Era::Rules::siteName(gText, *testCell))
             break;
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
@@ -5935,7 +5936,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 break;
             }
             case MAGIC_WELL: {
-                if (Era::landmarkHint(gText, testCell, currHero, "\n\n"))
+                if (Era::Rules::siteName(gText, *testCell))
                     break;
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {

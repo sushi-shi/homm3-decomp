@@ -18,7 +18,6 @@
 #include "era_demolition.h"
 #include "era_rounds.h"
 #include "era_ranks.h"
-#include "era_site_battle.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_creatures.h"
@@ -26,6 +25,7 @@
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "spelldefs.h"
+#include "era_battle_hooks.h"
 #include "era_machines.h"
 #include "era_rule_settings.h"
 #include "era_rules.h"
@@ -35,7 +35,6 @@
 #include "era_actions.h"
 #include "era_stock.h"
 #include "era_store.h"
-#include "era_cave.h"
 #include "era_commanders.h"
 #include "era_strikes.h"
 #include "castle.h"
@@ -449,7 +448,7 @@ int addMachines(combatManager& battle, hero* h, int side, int index, int type, i
 bool fieldCatapult(const army* a)
 {
     return a && a->armyType==eCreatureCatapult && gpCombatManager &&
-        gpCombatManager->fortificationLevel==eFortificationNone && !gpCombatManager->IsSurrounded && !skipMachines();
+        gpCombatManager->fortificationLevel==eFortificationNone && !gpCombatManager->IsSurrounded && !fieldWithoutMachines();
 }
 
 static char s_notes[2][combatManager::MAX_COMBAT_ARMIES+1][1001];

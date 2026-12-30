@@ -121,7 +121,7 @@
       "AdventureQuery": {"rule": "site_offers.query", "priority": -1000},
       "AdventureUse": {"rule": "site_offers.use", "priority": -1000},
       "Landmark": {"rule": "site_offers.landmark", "priority": -1000},
-      "Visit": {"rule": "visit_fates.sphinx", "priority": -1000},
+      "Visiting": {"rule": "visit_fates.sphinx", "priority": -1000},
       "BattleRelic": "dragonheart_summons.relic",
       "Artifact": "relic_rituals.properties",
       "Combination": "relic_rituals.recipe",

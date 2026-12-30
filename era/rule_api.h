@@ -71,9 +71,6 @@ struct Trigger {
     // A single status reaction first checks immunity on its recipient.
     int status;
     Direction recipient;
-    // A native site can choose the command before asking the rule for
-    // a quote. Ordinary visits expose their commands on the public menu.
-    int staged;
     int low, high, choiceCount;
     // A party selection quotes a quantity of the chosen kind. A negative
     // growth rate means all of that kind.

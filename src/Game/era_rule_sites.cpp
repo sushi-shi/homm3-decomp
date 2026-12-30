@@ -30,7 +30,6 @@
 #include "era_creatures.h"
 #include "era_rule_sites.h"
 #include "era_rule_world.h"
-#include "era_site_battle.h"
 
 namespace Era {
 namespace Rules {
@@ -67,9 +66,9 @@ void forgetSite(const type_point& p)
         api->expire(api->session, Site, tile(p));
 }
 
-static bool attached(const Trigger& t, int type, int subtype, bool staged = false)
+static bool attached(const Trigger& t, int type, int subtype)
 {
-    return (t.staged != 0) == staged && t.object == type && (t.subtype < 0 || t.subtype == subtype);
+    return t.object == type && (t.subtype < 0 || t.subtype == subtype);
 }
 
 // A title discloses no private quest, account or visit state.
@@ -412,102 +411,6 @@ struct Location {
 static bool authorized(int player, bool human)
 {
     return human ? localTurn(player) : giCurPlayer == player && !gpGame->IsHuman(player);
-}
-
-struct StagedFight {
-    int id, binding;
-    armyGroup guards;
-    i32 worth;
-};
-
-// A staged visit has already selected a command. Resolve it without
-// presenting the same service a second time on the ordinary site menu.
-static bool command(hero& h, const type_point& point, const char* choice,
-                    StagedFight* fight = NULL, bool inspect = false)
-{
-    const Api* api = active();
-    Facts view = {0};
-    Wallet wallet;
-    if (!api || !snapshotHero(h,view) || !snapshotDay(h.playerOwner,wallet,view.day))
-        return false;
-    const NewmapCell& cell = *gpGame->get_cell(point);
-    const int type = cell.type == HERO && cell.GetHeroId() == h.id ? h.get_obscured_type() : cell.type;
-    const Controller controller = gpGame->IsHuman(h.playerOwner) ? HumanController : ComputerController;
-    for (unsigned i = 0; i < api->triggerCount; ++i) {
-        const Trigger& t = api->triggers[i];
-        if (t.source != Visit || !attached(t, type, cell.objectIndex, true) || !eligible(t,view) ||
-            (t.controller != EitherController && t.controller != controller))
-            continue;
-        Call c = request(i,h,point,view);
-        c.view.day.quantity = 1;
-        int& row = c.view.day.choice;
-        while (row < t.choiceCount && strcmp(t.choices[row],choice))
-            ++row;
-        if (row == t.choiceCount)
-            return false;
-        std::vector<Call> calls(1,c);
-        WorldOrder order(h.playerOwner,h.id);
-        if (!order.prepare(calls,wallet,c.view.day.price,fight != NULL || inspect))
-            return false;
-        if (inspect)
-            return true;
-        if (fight) {
-            // Staged fights already have one chosen opponent. Validate
-            // that army before committing any entry fee or reservation.
-            const Decision& offer = order.decision();
-            if (offer.count() != 1)
-                return false;
-            const Branch& branch = offer.branch(0);
-            fight->id = -1;
-            fight->binding = t.binding;
-            for (unsigned j = 0; j < branch.count; ++j)
-                if (branch.effects[j].op == Fight)
-                    fight->id = branch.effects[j].id;
-            if (!opposition(fight->id,fight->guards,fight->worth,NULL))
-                return false;
-        }
-        return order.accept(calls,wallet,c.view.day.price,fight != NULL);
-    }
-    return false;
-}
-
-bool stage(hero& h, const type_point& point, bool human, const char* choice, bool inspect)
-{
-    if (!choice[0] || encounter() >= 0 || !authorized(h.playerOwner,human) ||
-        !MemoryActor::forHero(h.id,h.playerOwner).current())
-        return false;
-    return command(h,point,choice,NULL,inspect);
-}
-
-bool challenge(hero& h, const type_point& point, bool human, const char* choice, int unit, int count)
-{
-    const unsigned session = generation();
-    const THeroID id = h.id;
-    const int player = h.playerOwner, day = gpGame->get_current_turn();
-    const MemoryActor actor = MemoryActor::forHero(id,player);
-    const Location site(*gpGame->get_cell(point),point);
-    StagedFight battle;
-    if (encounter() >= 0 || !actor.current() || !authorized(player,human) ||
-        !command(h,point,choice,&battle))
-        return false;
-    // Only redistribute a matching single column into the prepared room.
-    armyGroup& guards = battle.guards;
-    if (guards.armies[0] == unit && guards.numTroops[0] == count && guards.numTroops[1] <= 0)
-        spreadGuards(guards);
-    Outcome result;
-    int winner;
-    {
-        Challenge attached(battle.id,point,id);
-        winner = gpAdvManager->DoCombat(point,&h,&h.heroArmy,NO_PLAYER,NULL,NULL,&guards);
-        result = winner == COMBAT_WINNER_LEFT ? Win : attached.departure;
-    }
-    if (session != generation() || !actor.sameMap() || !site.present(id) ||
-        day != gpGame->get_current_turn() ||
-        (winner != COMBAT_WINNER_LEFT && winner != COMBAT_WINNER_RIGHT))
-        return false;
-    finish(battle.binding,battle.id,player,id,point,result,battle.worth,human);
-    return result == Win && session == generation() && actor.sameMap() && site.present(id) &&
-        MemoryActor::forHero(id,player).current();
 }
 
 static bool offer(hero& h, const NewmapCell& object, const type_point& point, bool human,

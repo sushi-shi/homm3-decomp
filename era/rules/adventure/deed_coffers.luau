@@ -5,6 +5,8 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Site = require("./site_codes")
 local A = require("./site_offers")
+local W = require("../api/world")
+local journal = require("./cave_journal")
 
 local deed, tomes, scroll = 1, 2, 3
 
@@ -90,7 +92,7 @@ local function documents(e: E.AdventureUse, r: E.AdventureUseResult)
     local chance = 1 + seed[1] % 10 + visit.level % 5
     local bonus = if chance >= 14 then 2 elseif chance >= 10 then 1 else 0
     local tier = math.clamp(visit.level // 10 + 1 + bonus, 1, 5)
-    local gold = seed[8] * (if cache.lessons[0] >= 3 then 2 else 1)
+    local gold = seed[8] * (if journal.mastered(W.game:hero(visit.hero), journal.wealth) then 2 else 1)
     local mana = G.measure("power", 0, {level = tier, high = 32767})
     -- The mana alternative keeps the full tier even if no scroll qualifies.
     local rank = tier

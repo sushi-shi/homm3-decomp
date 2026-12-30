@@ -754,11 +754,13 @@ theBattle, aStack = Ref("Battle", always=True), Ref("Stack", always=True)
 event("BattleSetup", dict(battle=theBattle), dict())
 # The place of a battle is known, and its picture is about to be chosen.
 # "rival" is the hero who defends, and "town" is under siege. "ground" is the
-# magical ground, -1 for none. "picture" is a .pcx file to show in place of
-# the game's own, which an empty text keeps.
+# magical ground, -1 for none. The results start as the game's own: "terrain"
+# is what the armies fight on, and without "machines" no war machine comes
+# along. "picture" is a .pcx file to show in place of the game's own, which an
+# empty text keeps.
 event("FieldChosen", dict(square=Ref("Square", always=True), rival=Ref("Hero"), town=Ref("Town"),
                           terrain=Range(0,9), ground=Range(-1,9), quick=bool),
-      dict(ground=Range(-1,9), picture=Text(24)), preview=True)
+      dict(terrain=Range(0,9), ground=Range(-1,9), picture=Text(24), machines=bool), preview=True)
 # The field is about to get its obstacles. With "own" the rules have laid it
 # themselves and the game adds none. Without "tactics" nobody arranges the
 # troops before the battle.
@@ -911,32 +913,6 @@ battleScrolls = record("BattleScrolls", seed=integer, x=integer, y=integer, z=in
                        scrolls=Range(0,5), spells=Array(Range(0,69),5),
                        chance=Range(0,200), stacks=Range(0,42), targets=Range(0,187))
 reinforcementHex = record("GuardHex", unit=creatureId, count=amount, hex=Range(0,186), ally=bool)
-# The current living stacks use the same side * 21 + slot addressing as
-# deployment. A zero generation never grants authority over that slot.
-sceneMember = record("SceneMember", unit=integer, generation=stock, hex=integer, tier=integer, health=integer,
-                     living=bool, fireShield=bool, counterstrike=bool)
-battleStudy = record("BattleStudy", lessons=Array(integer,4), pools=Range(0,15), altars=Range(0,15))
-# Services use the same entrance name from placement through combat.
-siteAttach = Choice("none magicWell fountainOfFortune marketOfTime arena blackMarket buoy marlettoTower "
-                    "faerieRing fountainOfYouth gardenOfRevelation hillFort hutOfMagi idolOfFortune library "
-                    "schoolOfMagic magicSpring mercenaryCamp mermaid mysticalGarden oasis observatory "
-                    "pillarOfFire schoolOfPower rallyFlag stables temple thievesDen tradingPost "
-                    "learningStone treeOfKnowledge university schoolOfWar waterWheel wateringHole windmill")
-battleScene = record("BattleScene", site=Range(-1,99), severity=amount, human=bool, level=integer,
-                     seed=integer, place=Array(integer,3), expanded=bool, champion=stock,
-                     study=Array(battleStudy,2), mana=integer, spent=bool,
-                     members=Array(sceneMember,42), attach=siteAttach)
-sceneEffect = record("SceneEffect", op=Choice("none activate influence cast attempt ground"),
-                     source=Range(0,41), target=Range(0,41), hex=Range(0,186),
-                     spell=Range(0,80), rank=mastery, power=Range(0,200))
-# Per-side stat and spell proposals. The script chooses the recipients by
-# physical slot. Temporary spell payments are restored after the last echo.
-sceneGroup = record("SceneGroup", units=Array(bool,21), health=Array(stock,21), spells=Array(battleSpell,4),
-                    attack=stat, defense=stat, speed=stat)
-scenePlan = record("ScenePlan", effects=Array(sceneEffect,24), title=Text(40), redraw=bool,
-                   focus=Range(0,41), cue=battleCue, stacks=Array(reinforcementHex,15),
-                   clear=bool, message=Text(160), timing=Choice("after before arrival"),
-                   groups=Array(sceneGroup,2), echo=Array(bool,21), loan=Range(0,100), refresh=bool)
 # Effects run in request order. Resume requests fresh stack identities and
 # active spells after the preceding batch has finished. The history is public
 # combat state, while left and right are private to the listener.
@@ -992,14 +968,14 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
                            requested=battleOrder, order=battleOrder, spell=integer,
                            attacker=integer, defender=integer, guards=Array(redirectStack,21),
                            receivers=Array(stock,21),
-                           hand=battleScrolls, scene=battleScene, memory=memoryCells, options=battleReadiness, raid=raidParty,
+                           hand=battleScrolls, memory=memoryCells, options=battleReadiness, raid=raidParty,
                            previous=battleStack, human=bool, army=orderArmy, spent=Array(bool,2), allies=Array(orderAlly,21),
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            attack=Range(-10000,10000), defense=Range(-10000,10000), frenzy=bool,
            notice=Text(256), command=Choice("keep cancel defend skip"),
            redirect=bool, through=Range(0,20), reflect=bool, destination=Range(0,20), redirectCue=battleCue,
-           scene=scenePlan, memory=memoryEdits, support=battleSupport,
+           memory=memoryEdits, support=battleSupport,
            change=orderChange, recovery=orderRecovery, raid=raidOrder,
            scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
            index=Range(0,4), target=Range(0,186)), actions=True)
@@ -1189,22 +1165,13 @@ event("Warfare", dict(change=Choice("initialize set cycle choose members"),
 
 
 
-# An id of zero describes an ordinary map object by object and subtype.
 # A store holds up to 1023 bundles. Its AI value is expressed in units of
 # a resource the game can price. An empty bundle size leaves the store idle.
 siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), size=Range(0,1000),
                     currency=Range(0,6), worth=Range(0,1000), stocked=Text(400), empty=Text(400))
-# A named service can use a lasting map entrance without allocating a
-# Pyramid subtype. Only ordinary visits with an intact trigger are offered.
-# early sites initialize with chests during conversion, in reverse map order.
-# A localSlot of 1..8 makes that personal cell specific to this entrance
-# and hero. A zero value keeps all personal cells shared across copies.
-# Artifact orders are invoiced against the staged service for this site.
-event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,65535), mithril=bool,
-                       attach=siteAttach),
-      dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
-           riddles=bool, supply=siteSupply, attach=siteAttach, early=bool,
-           replace=bool))
+# The places of the abyss and the warehouses, by object and subtype.
+event("Landmark", dict(object=Range(0,231), subtype=Range(0,65535), mithril=bool),
+      dict(name=Text(84), hint=Text(240), weekly=bool, supply=siteSupply))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
 picture = record("Picture", kind=Range(-1,36), id=integer)
@@ -1243,7 +1210,7 @@ adventureOffer = record("AdventureOffer", visit=adventure, used=bool, book=bool,
                         spells=Array(lesson,2), primary=Array(integer,4), experienceFactor=integer,
                         experienceIncrement=integer, experienceValue=integer, goldValue=integer)
 # Chest seeds belong to the map. Only an accepted cache award retires them.
-adventureCache = record("AdventureCache", lessons=Array(integer,4), available=integer, warfare=Range(0,27),
+adventureCache = record("AdventureCache", available=integer, warfare=Range(0,27),
                         mastery=Array(mastery,28), prices=Array(integer,7), upgrades=Array(creatureId,7),
                         rolls=Array(integer,9), mine=integer, mineKind=integer, mineIncome=integer,
                         mineName=Text(60), full=Text(256),
@@ -1274,13 +1241,12 @@ adventureOption = record("AdventureOption", id=Range(0,255), change=adventureCha
                          proceed=bool, again=bool, after=Text(400), denied=Text(256), receipt=picture)
 adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
-entryTask = Choice("none trail monsters deliver")
+entryTask = Choice("none monsters deliver")
 event("AdventureEnter", dict(visit=adventure, memory=memoryCells,
-                             obelisk=integer, unlock=stock, player=memoryCells,
-                             classes=bool, market=bool, cargo=Array(stock,8),
+                             unlock=stock, player=memoryCells, classes=bool,
                              water=bool, name=Text(32)),
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
-           task=entryTask, ask=bool, declined=Text(300), item=Range(0,7), cargo=stock,
+           task=entryTask, ask=bool, declined=Text(300),
            player=memoryEdits, payment=resourceDelta, memory=memoryEdits), actions=True)
 event("AdventureUse", dict(offer=adventureOffer, cache=adventureCache, goods=adventureGoods,
                            harvest=harvestView,
@@ -1311,12 +1277,6 @@ event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventur
                            room=Array(integer,4), town=integer, progress=adventureProgress),
       dict(change=adventureChange, task=visitTask, forget=bool, merit=achievement, gain=Range(-1,1),
            gift=bool, text=Text(480), picture=picture, held=Text(240)), actions=True)
-# site is a map-authored WoG subtype. Ordinary services use attach instead.
-# An unregistered object has site zero and no attachment.
-landmarkView = record("LandmarkView", site=Range(0,99), state=Array(integer,8), personal=Array(integer,8),
-                      day=integer, week=integer, seen=bool, guarded=bool, randomMap=bool,
-                      backpack=Range(0,64), base=Array(integer,4),
-                      mastery=Array(mastery,28), freeSlots=stock, attach=siteAttach)
 # Access is queried only for a visitor carrying restrictions or a haunted town.
 # The same answer governs path planning, map passability and entry.
 adventureAccess = record("AdventureAccess", fates=Array(bool,63), haunted=bool, owner=integer,
@@ -1325,108 +1285,12 @@ dwellingView = record("DwellingView", site=Text(100), owner=integer, ally=bool, 
                       heroOnSite=bool, recruits=Array(gift,4))
 band = record("AdventureBand", count=stock, name=Text(96), item=Text(128))
 queryPurpose = Choice("value hint popup experience access join terms upgrade disposition notice")
-event("AdventureQuery", dict(offer=adventureOffer, landmark=landmarkView, purpose=queryPurpose, hint=Text(512), access=adventureAccess,
+event("AdventureQuery", dict(offer=adventureOffer, purpose=queryPurpose, hint=Text(512), access=adventureAccess,
                              stock=dwellingView, disposition=integer,
                              mastery=mastery, artifacts=Range(0,3), band=band,
                              upgrades=Array(creatureId,7), difficulty=integer, discount=Range(0,90)),
       dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool, mood=Range(0,31),
            stay=bool, upgrades=Array(bool,7)), query=True)
-itemInPack = record("PackItem", id=integer, scroll=integer)
-# The contracts provider chooses a journal site and a period start. Expiry
-# keeps the effects already recorded for the current day.
-caveJournal = record("CaveJournal", cargo=Array(stock,8), pools=Range(0,15), altars=Range(0,15), since=stock)
-visitJob = Choice("none takeMine attack steal trail revealHeroes revealTowns hideHeroes hideTowns")
-caveSearch = Choice("artifact scroll box well obelisk")
-# Row positions may change after the game resumes. Keep the last quoted
-# identity and optional source slot through confirmation. Zero means no key.
-visitKey = record("VisitKey", id=Range(0,52767), slot=Range(-19,2147483647))
-visitReply = Choice("pass claim refuse cancel")
-# Only an answered riddle may award a duration and one native hero fate.
-sphinxFate = record("SphinxFate", kind=Range(0,65), value=Range(-1,500), days=Range(0,7))
-# The question sheet is localized game data. The rule compares query with
-# its accepted answers, requesting another page only while more is true.
-question = record("VisitQuestion", answers=Array(Text(256),8), more=bool, caption=Text(128),
-                  refused=Text(512), right=Text(512), wrong=Text(512))
-visitAction = Choice("finish menu again battle input find travel ask offer choose pick box riddle fate answers stage inspect")
-visitRefresh = Choice("none locators dialog afterMessage")
-visitSettlement = Choice("none cancel refuse")
-event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z=integer, terrain=integer,
-                    hero=integer, player=integer, human=bool, day=integer, week=integer,
-                    level=integer, experience=integer, movement=integer, mana=integer,
-                    maxMana=integer, luck=integer, freeSlots=integer, power=Array(integer,4),
-                    base=Array(integer,4), mastery=Array(mastery,28), wallet=wallet,
-                    state=Array(integer,8), personal=Array(integer,8),
-                    phase=integer, choice=integer, selection=visitKey, riddles=stock, question=question,
-                    expanded=bool, mithril=bool,
-                    warfare=Range(0,27), daily=integer, spellbook=bool,
-                    troops=Array(troopSlot,7),
-                    # A site offering species lessons gets its current roster.
-                    # Other sites have speciesCount = -1.
-                    costs=Array(integer,197), health=Array(integer,197),
-                    items=Array(itemInPack,64), prices=Array(integer,171),
-                    learned=Array(bool,70), allowed=Array(bool,70), rarity=Array(integer,171),
-                    randomMap=bool, victory=bool, guarded=bool, hazard=bool, difficulty=Range(0,4),
-                    contracts=bool, journal=caveJournal, mine=integer, victim=integer, thief=integer, loot=integer,
-                    mineResource=Range(-1,6), thiefOwner=Range(-1,7), lootSlot=Range(-1,18),
-                    victimName=Text(32), thiefName=Text(32),
-                    worn=Array(Range(-1,170),19),
-                    seed=integer, query=Text(84), found=bool, targetX=integer, targetY=integer, targetZ=integer,
-                    targetInstance=integer, targetSubtype=integer, targetCovered=bool,
-                    match=integer, search=caveSearch, heroName=Text(32),
-                    memo=Array(integer,4), helped=bool, mineOwner=integer, victimOwner=integer, victimSex=Range(0,1),
-                    victimStrength=integer, lootName=Text(64), female=bool,
-                    wornSpells=Array(Range(-1,69),19), hits=integer,
-                    # Artifacts: the base price also of a banned one, and the kind of place on
-                    # the body (1 head to 6 torso, 7 ring, 8 feet, 9 the five others).
-                    worth=Array(integer,171), places=Array(integer,171), banned=Array(bool,171)),
-      # "battle" shows its prompt only to a hero who loses, "travel" on arrival.
-      # "stow" sends the artifact straight to the backpack.
-      # "ask" is a yes or no. Accepting a hazard with it permits casualties
-      # on the next step. "offer" is a menu that also goes on after Cancel.
-      # "choose" a choice between two pictures. "pick" is the same with Cancel, which
-      # comes back as -1. Pictures of artifacts, skills and creatures take their names from
-      # choices[0..2] and what a right click tells from choices[3..5].
-      # "memo" reaches the next steps of the visit. "joiner" is a stack that asks
-      # what to do when the army is full. "look" shows the target for milliseconds.
-      # "seen" marks the site even on refusal. Only a claim can close it to computers.
-      # "consume" takes artifacts from the body and "discard" from the backpack. "doff"
-      # puts a worn one into the backpack before the new one comes.
-      # "box" is any window of ERM's IF. Its choice is the row or picture from 0, and
-      # -1 after Cancel; a line of text comes as query.
-      # A riddle can specify prompt and caption, or request a row of the
-      # installed question sheet. The player's text comes back in query.
-      # "stage" commits a named choice bound to this map object. "inspect"
-      # only requests its quote. Continue at phase on success or at otherwise
-      # on failure. Use command for a named battle or an invoiced lesson too.
-      # settleChoice keeps the accepted selection when a later choice is
-      # cancelled. "refuse" keeps it even if the later offer becomes invalid.
-      dict(reply=visitReply, action=visitAction, keys=Array(visitKey,12), box=box, prompt=Text(4608), memo=Array(integer,4),
-           riddle=stock, caption=Text(128), fate=sphinxFate, command=Text(33), otherwise=Range(0,10000),
-           settleChoice=visitSettlement, returnView=bool, requireArmy=bool, hazard=bool, moraleLimit=Range(0,127),
-           refresh=visitRefresh,
-           joiner=creatureId, joining=stock, stow=bool, look=Range(0,5000), pictures=Array(picture,3), choices=Array(Text(114),11),
-           phase=Range(0,10000), state=Array(integer,8), personal=Array(integer,8),
-           payment=resourceDelta, power=Array(Range(-99,99),4), experience=stock,
-           mana=integer, movement=integer, skill=Range(-1,27), rank=mastery,
-           stacks=Array(visitStack,7), refreshFunds=bool, remove=Range(-1,63),
-           artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
-           enemy=creatureId, quantity=amount, severity=amount,
-           search=caveSearch, target=Range(-1,170), pick=stock,
-           includeSelf=bool, underVisitors=bool, wrapPick=bool,
-           journal=caveJournal, job=visitJob, lead=Range(0,3), radius=Range(0,60),
-           # "returnPrize" gives back the last award. "hire" opens the window in which the
-           # player moves these stacks into the army. "daily" goes back to the site.
-           returnPrize=bool, hire=Array(creatureId,7), hired=Array(stock,7), daily=integer, expose=Range(0,32767), scroll=Range(-1,69), consume=Array(bool,19), discard=Array(bool,64), doff=Range(-1,18),
-           morale=Range(-3,3), luck=integer, seen=bool, closed=bool), actions=True)
-
-
-# The level of a banned spell is 0.
-siteGuard = Choice("keep clear set")
-event("SiteStart", dict(site=Range(0,99), level=Array(Range(0,5),70), prices=Array(integer,171),
-                        attach=siteAttach, x=integer, y=integer, z=integer),
-      dict(state=Array(integer,8), guard=siteGuard))
-
-
 # The map encounter survives a rematch. The rolled seed belongs to this
 # encounter only. The roster and board are read afresh after placement.
 battleEncounter = record("BattleEncounter", unit=creatureId, count=stock, human=bool,
@@ -1575,18 +1439,9 @@ deployLeader = record("DeployLeader", id=integer, specialty=integer, skills=Arra
 # even for a single-hex tent. Stat changes apply to the resulting stack.
 deployChange = record("DeployChange", unit=Range(0,148), hex=Range(0,186), extra=Range(0,186),
                       morale=bool, health=stat, attack=stat, defense=stat)
-blocker = record("Obstacle", id=Range(0,90), hex=Range(0,186))
-champion = record("BattleChampion", slot=Range(0,41), unit=creatureId, hp=amount, speed=Range(0,99),
-                  bonus=stat, counters=amount, twice=bool, flying=bool, melee=bool,
-                  adjacent=bool, freeAttack=bool, fire=bool)
-terrain = record("BattleTerrain", cavern=bool, fog=bool, noTactics=bool, noMachines=bool,
-                 walls=Array(blocker,90), guards=Array(stock,7), champion=champion)
-arrivals = record("BattleArrivals", stacks=Array(reinforcementHex,15), radius=Range(0,19),
-                  mines=Array(Range(0,186),20), sand=Array(Range(0,186),10))
-event("BattleDeploy", dict(stage=Choice("formation commander rescue opening field opened arena guards placed reinforce"),
+event("BattleDeploy", dict(stage=Choice("formation commander rescue opening field opened reinforce"),
                            encounter=battleEncounter, options=challenge,
                            footprint=Array(Range(0,2),197), roster=Array(creatureId,112),
-                           site=integer, severity=amount, terrain=terrain,
                            leaders=Array(deployLeader,2), human=Array(bool,2), wide=Array(bool,3),
                            stacks=Array(battleStack,42), vacant=Array(bool,42),
                            surrounded=bool, fortified=bool, side=Range(-1,1), hero=integer,
@@ -1594,31 +1449,11 @@ event("BattleDeploy", dict(stage=Choice("formation commander rescue opening fiel
                            level=integer, faction=integer, limit=amount,
                            commanderHex=Range(0,186), support=support, number=amount,
                            enemy=integer, enemies=stock, groups=Range(0,7), rescueHex=Range(0,186),
-                           left=battleCells, right=battleCells, attach=siteAttach),
-      dict(left=battleEdits, right=battleEdits,
-           setTerrain=bool, terrain=terrain, arrivals=arrivals,
+                           left=battleCells, right=battleCells),
+      dict(left=battleEdits, right=battleEdits, arrivals=Array(reinforcementHex,15),
            positions=Array(Range(0,186),14), commanderHex=Range(0,186), support=support, number=amount,
            groups=Range(0,7), rescueHex=Range(0,186), skillChanges=Array(Range(-3,3),56),
            stacks=Array(deployChange,42)), actions=True)
-
-
-
-# The contracts provider selects the site whose first four personal cells
-# are the journal lessons. Each legal target is offered separately. Highest
-# positive score wins, with ties going to the first candidate in pool order.
-contractSubject = Choice("journal mine hero")
-contractTroop = record("ContractTroop", unit=creatureId, count=stock, health=stock)
-event("RogueTarget", dict(subject=contractSubject, site=Range(0,99), visitor=integer, player=integer,
-                          candidate=integer, owner=integer, resource=Range(-1,6), position=stock,
-                          army=Array(contractTroop,7), items=Array(Range(-1,170),19)),
-      dict(site=Range(0,99), mine=stock, ambush=stock, strength=stock, slot=Range(-1,18), priority=stock),
-      actions=True)
-# "leads" has a bit for each chamber whose rogue spoke of a treasure. "here" is
-# the number of the visited obelisk, counted from one.
-event("CaveTrail",dict(obelisks=amount, here=amount, leads=Range(0,15), hero=integer, player=Range(0,7),
-                       allowed=Array(bool,171), goldLimit=stock),
-      dict(leads=Range(0,15),gold=stock,prizes=Array(Range(-1,170),2),prompt=Text(400)), actions=True)
-# Lines for the quest log about one hero.
 
 
 
@@ -1749,7 +1584,7 @@ event("SkillRules",dict(rank=advanced, phase=skillContext,
 # Each listener sees the previous accepted quantity. No award or travel
 # refund is committed until the visitor takes the offer.
 event("AdventureQuote", dict(visit=adventure, goods=adventureGoods, leader=adventurer, classes=bool,
-                             name=Text(32), month=integer, sorcery=mastery, notices=bool, lessons=Array(integer,4),
+                             name=Text(32), month=integer, sorcery=mastery, notices=bool,
                              progress=stock, computer=bool, difficulty=integer, follow=bool),
       dict(increase=stock, atPickup=stock, refund=amount, prompt=Text(420), notice=Text(600)), actions=True)
 # A zero rank requests no change. Both purchases and lessons advance one
@@ -2165,10 +2000,8 @@ def choice_prefixes():
                            ("Edit", editCommand), ("SpellNumber", spellNumber), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("HeroAction", records["HeroCommandResult"]["action"]),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
-                           ("WindowChange", windowOp), ("WindowClose", windowClose), ("Visit", visitAction),
-                           ("VisitReply", visitReply), ("VisitUnit", visitOperation), ("VisitJob", visitJob),
-                           ("SiteGuard", siteGuard), ("SiteAttach", siteAttach), ("ContractSubject", contractSubject),
-                           ("VisitRefresh", visitRefresh), ("VisitSettlement", visitSettlement),
+                           ("WindowChange", windowOp), ("WindowClose", windowClose),
+                           ("VisitUnit", visitOperation),
                            ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome), ("Cache", cachePrize),
                            ("VisitMark", adventureMark), ("Goods", goodsKind),
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
@@ -2179,7 +2012,7 @@ def choice_prefixes():
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),
                            ("Hidden", nightKind),
                            
-                           ("Subject", lessonKind), ("Lookup", caveSearch),
+                           ("Subject", lessonKind),
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),
                            ("SkillContext", skillContext),

@@ -32,7 +32,6 @@
 #include "era_actions.h"
 #include "era_mastery.h"
 #include "era_officers.h"
-#include "era_site_battle.h"
 #include "hexcell.h"
 #include "path.h"
 #include "soundmgr.h"

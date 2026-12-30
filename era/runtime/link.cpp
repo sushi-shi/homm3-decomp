@@ -601,7 +601,6 @@ Session::Session(std::vector<File> files) : game(*this)
     std::set<Text> keys;
     auto& exclusive = game.providers;
     std::map<std::pair<int, int>, Text> titles;
-    std::map<int, std::set<int>> staged;
     std::vector<Handler> handlers;
     std::vector<Modifier> modifiers;
     for (const auto& f : files) {
@@ -613,7 +612,7 @@ Session::Session(std::vector<File> files) : game(*this)
                 data.record({"with", "events", "messages", "exclusive", "bindings", "attributes", "definitions"});
             else
                 data.record({"bindings", "exclusive", "definitions", "events", "attributes",
-                             "messages", "setting", "staged", "tool"});
+                             "messages", "setting", "tool"});
             require(data.has("bindings") || data.has("definitions") || data.has("events") ||
                     data.has("setting") || data.has("attributes") || data.has("tool") || switches.count(f.name), "empty feature");
             const bool editor = f.name == "development_arena" || f.name == "development_tiles" ||
@@ -641,9 +640,6 @@ Session::Session(std::vector<File> files) : game(*this)
                     if (handlers[i].channel == onPreferences)
                         data.at("setting").integer(0, (1 << 30) - 1);
             }
-            if (data.has("staged"))
-                require(data.at("staged").flag() && data.has("bindings") && data.has("events"),
-                        "staged visit requires a visit rule and event handler");
             if (data.has("definitions"))
                 game.read(*this, data.at("definitions"), f.enabled);
             if (data.has("exclusive")) {
@@ -663,13 +659,6 @@ Session::Session(std::vector<File> files) : game(*this)
                 for (size_t j = installed; j < triggers.size(); ++j) {
                     auto& t = triggers[j];
                     if (t.source == Visit) {
-                        if (data.has("staged")) {
-                            auto& sites = staged[t.object];
-                            require(sites.empty() || (t.subtype >= 0 && !sites.count(-1) && !sites.count(t.subtype)),
-                                    "ambiguous staged visit at " + Text(t.title));
-                            sites.insert(t.subtype);
-                            t.staged = 1;
-                        }
                         auto [position, fresh] = titles.emplace(std::make_pair(t.object, t.subtype), t.title);
                         require(fresh || position->second == t.title, "inconsistent site titles for " + position->second);
                     }

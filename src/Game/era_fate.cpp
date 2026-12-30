@@ -299,7 +299,7 @@ void apply(hero* who, int kind, int value)
 }
 
 bool setFate(hero* who, int kind, int value, int days) { return lay(who, kind, value, days, false); }
-void addFate(hero* who, int kind, int value, int days) { lay(who, kind, value, days, true); }
+bool addFate(hero* who, int kind, int value, int days) { return lay(who, kind, value, days, true); }
 
 bool startBanner(hero* who, int value, int days) { return lay(who, BannerHaste, value, days, false); }
 

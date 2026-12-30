@@ -165,7 +165,6 @@ set(era_sources
   era_ten_skills.cpp
   era_wallpaper.cpp
   era_fate.cpp
-  era_sphinx.cpp
   era_factions.cpp
   era_setup.cpp
   era_sites.cpp

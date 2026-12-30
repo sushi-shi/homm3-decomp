@@ -54,7 +54,6 @@ class AdventureVisit {
     AdventureVisit(const AdventureVisit&);
     AdventureVisit& operator=(const AdventureVisit&);
     bool same(const NewmapCell& cell) const;
-    void extraService();
     bool offer(const Listener* again);
     bool commit(const Listener& listener, const AdventureOffer& offer, const int* memory,
                 const AdventureChange& change, const AdventureUse* use = 0);

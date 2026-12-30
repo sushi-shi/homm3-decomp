@@ -30,7 +30,6 @@
 #include "era_mithril.h"
 #include "era_profile.h"
 #include "era_choice.h"
-#include "era_cave.h"
 #include "era_gear.h"
 #include "era_calendar.h"
 #include "era_cells.h"

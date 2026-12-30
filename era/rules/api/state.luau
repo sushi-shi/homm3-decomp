@@ -42,14 +42,7 @@ local function layout<Draft>(capacity: number, store: (Draft, number, number) ->
         })
     end
 
-    local function counters(count: number): {Field<number, Draft>}
-        assert(count > 0 and count % 1 == 0, "counter count must be a positive integer")
-        local fields: {Field<number, Draft>} = {}
-        for i = 0, count - 1 do fields[i] = counter() end
-        return table.freeze(fields)
-    end
-
-    return table.freeze({counter = counter, counters = counters, flag = flag})
+    return table.freeze({counter = counter, flag = flag})
 end
 
 local function record()
@@ -57,13 +50,6 @@ local function record()
         local edit = edits[slot]
         edit.value = value
         edit.write = true
-    end)
-end
-
--- Sites and personal visit records already carry the last accepted values.
-local function slots(capacity: number)
-    return layout(capacity, function(draft: {number}, slot: number, value: number)
-        draft[slot] = value
     end)
 end
 
@@ -159,8 +145,6 @@ end
 
 return table.freeze({
     record = record,
-    slots = function() return slots(8) end,
-    memo = function() return slots(4) end,
     game = global,
     player = function(name: string): Saved<W.Player>
         return saved(name, 1, function(p: W.Player) return p.color end)

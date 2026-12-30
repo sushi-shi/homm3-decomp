@@ -21,7 +21,6 @@
 #include "era_mastery.h"
 #include "era_rematch.h"
 #include "era_rounds.h"
-#include "era_site_battle.h"
 #include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_talents.h"
@@ -188,7 +187,7 @@ int battleLate(combatManager& self, Call& c) { return number(c, self.is_in_secon
 int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : -1); }
 
 int battleSurrounded(combatManager& self, Call& c) { return number(c, self.IsSurrounded); }
-int battleMachines(combatManager& self, Call& c) { return number(c, !self.IsSurrounded && !skipMachines()); }
+int battleMachines(combatManager& self, Call& c) { return number(c, !self.IsSurrounded && !fieldWithoutMachines()); }
 
 int battlePlace(combatManager& self, Call& c)
 {
@@ -272,6 +271,55 @@ int battleFree(combatManager& self, Call& c)
     return number(c, openHex(self, c.args[0]));
 }
 
+static bool vacantCell(const combatManager& battle, int hex)
+{
+    return combatManager::ValidHex(hex) && !combatManager::InInvisibleColumn(hex) && battle.cell[hex].obstacleIndex < 0;
+}
+
+// Every stack leaves its hexes before the first one stands on its new ones.
+int battleArrange(combatManager& self, Call& c)
+{
+    if (roundNow() >= 0 || layingField())
+        return refuse(c, "the battle has begun");
+    if (c.listc % 2)
+        return fault(c, "expected pairs of a stack and a hex");
+    bool used[COMBAT_GRID_CELLS] = {false};
+    army* stacks[32];
+    int i, side, slot;
+    for (i = 0; i < c.listc; i += 2) {
+        army* stack = findStack(c.list[i]);
+        const int hex = c.list[i + 1];
+        for (int j = 0; j < i; j += 2)
+            if (c.list[j] == c.list[i])
+                return fault(c, "a stack has two places");
+        if (!stack || !combatManager::ValidHex(stack->gridIndex))
+            return refuse(c, "a stack is not on the field");
+        const int front = stack->Is(creatureDoubleWide) ? hex + stack->OffsetToFront() : hex;
+        if (!vacantCell(self, hex) || !vacantCell(self, front) ||
+            front / COMBAT_GRID_ROW_STRIDE != hex / COMBAT_GRID_ROW_STRIDE || used[hex] || used[front])
+            return refuse(c, "a hex is blocked, taken twice or at the edge");
+        used[hex] = used[front] = true;
+        stacks[i / 2] = stack;
+    }
+    for (side = 0; side < 2; ++side)
+        for (slot = 0; slot < self.numArmies[side]; ++slot) {
+            const army& stack = self.Armies[side][slot];
+            for (i = 0; i < c.listc && stacks[i / 2] != &stack; i += 2) {}
+            if (i >= c.listc && stack.numTroops > 0 && combatManager::ValidHex(stack.gridIndex) &&
+                (used[stack.gridIndex] ||
+                 (stack.Is(creatureDoubleWide) && used[stack.gridIndex + stack.OffsetToFront()])))
+                return refuse(c, "somebody else stands on a hex");
+        }
+    for (i = 0; i < c.listc; i += 2)
+        self.RemoveArmyFromGrid(*stacks[i / 2]);
+    for (i = 0; i < c.listc; i += 2) {
+        army& stack = *stacks[i / 2];
+        stack.gridIndex = c.list[i + 1];
+        self.PlaceArmyInGrid(stack, stack.gridIndex);
+    }
+    return Done;
+}
+
 int battleObstruct(combatManager& self, Call& c)
 {
     if (!layingField())
@@ -308,6 +356,18 @@ int battleTargets(combatManager& self, Call& c)
                 self.ValidSpellTargetArmy(SpellID(spell), side, &stack, true, combatManager::eCasterHero))
                 append(c, stackHandle(&stack));
         }
+    return Done;
+}
+
+int battleRecast(combatManager& self, Call& c)
+{
+    const int side = c.args[0];
+    if (!validSide(side) || !self.Heroes[side])
+        return refuse(c, "no hero leads this side");
+    self.bSpellsCast[side] = 0;
+    if (visible(self) && side == self.currControl && self.IsLocalHuman[side])
+        self.mainWindow->WidgetClearStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
+                                           widget::WIDGET_DIMMED | widget::WIDGET_DIMMED_NODRAW);
     return Done;
 }
 
@@ -391,8 +451,10 @@ static bool aimed(combatManager& battle, int side, SpellID spell, int hex, int r
     case eSpellSpontaneousCombustion:
     case eSpellFireblast:
     case eSpellMeteorShower:
-    case eSpellRemoveObstacle:
         return combatManager::ValidHex(hex);
+    case eSpellRemoveObstacle:
+        return combatManager::ValidHex(hex) &&
+            unsigned(battle.cell[hex].obstacleIndex) < battle.Obstacles.size();
     default:
         return true;
     }
@@ -965,6 +1027,17 @@ int stackDismiss(army& self, Call& c)
     // Nobody misses it, and another stack may take the place in the list.
     self.numTroops = self.origNumTroops = 0;
     self.sMonInfo.attributes |= creatureDead | creatureSummoned | creatureDone;
+    return Done;
+}
+
+int stackActivate(army& self, Call& c)
+{
+    combatManager& battle = *gpCombatManager;
+    if (!standing(self) || battle.InPlacementPhase)
+        return refuse(c, "the stack cannot act");
+    self.new_turn();
+    if (gpCombatManager == &battle && findStack(c.id) == &self && standing(self))
+        battle.SetNextArmy(ECombatSide(self.group), self.index);
     return Done;
 }
 

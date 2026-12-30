@@ -1,8 +1,8 @@
 --!strict
 local C = require("../api/catalog")
 local E = require("../api/events")
+local F = require("./quest_field")
 local G = require("../api/game")
-local Hex = require("../api/hex")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -108,18 +108,8 @@ local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
     end
 end
 
--- A guard takes the nearest open hex if somebody stands on its own.
 local function post(battle: W.Battle, unit: number, count: number, hex: number)
-    if battle:summon(1, unit, count, hex) then return end
-    for ring = 1, 5 do
-        local open: {number} = {}
-        for at = 0, 186 do
-            if Hex.valid(at) and Hex.distance(hex, at) == ring and battle:free(at) then table.insert(open, at) end
-        end
-        while #open > 0 do
-            if battle:summon(1, unit, count, table.remove(open, G.roll(1, #open)) or hex) then return end
-        end
-    end
+    F.post(battle, 1, unit, count, hex, 5)
 end
 
 local function assemble(e: E.BattleSetup, _: E.BattleSetupResult)

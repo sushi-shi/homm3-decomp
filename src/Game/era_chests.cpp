@@ -17,7 +17,6 @@
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
-#include "era_cave.h"
 #include "era_visits.h"
 #include "era_skills.h"
 #include "era_ranks.h"
@@ -136,7 +135,6 @@ static bool scrollAvailable(int spell)
 
 void describeCache(AdventureCache& e, const hero& who, const NewmapCell& cell, const type_point& point)
 {
-    journalLessons(who.id,e.lessons);
     e.available = HERO_BACKPACK_CAPACITY - who.get_number_in_backpack(true);
     e.warfare = warfareIcon(&who);
     const int key = tile(point)*ChestNumbers;
@@ -177,10 +175,7 @@ void describeCache(AdventureCache& e, const hero& who, const NewmapCell& cell, c
 bool checkCache(const AdventureCache& e, const Adventure& site, const AdventureChange& change,
                 const hero& who, int& rows)
 {
-    int lessons[4];
-    journalLessons(who.id,lessons);
-    if (site.object != TREASURE_CHEST || (site.subtype != 1 && site.subtype != 5) || e.rolls[0] <= 0 ||
-        memcmp(e.lessons,lessons,sizeof lessons))
+    if (site.object != TREASURE_CHEST || (site.subtype != 1 && site.subtype != 5) || e.rolls[0] <= 0)
         return false;
     const int key = tile(type_point(site.x,site.y,site.z))*ChestNumbers;
     for (int i = 0; i < ChestRolls; ++i) {

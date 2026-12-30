@@ -3,7 +3,6 @@
 #include "era_repairs.h"
 #include "era_emissary.h"
 #include "era_machines.h"
-#include "era_cave.h"
 #include "era_gear.h"
 #include "era_specialist.h"
 #include "era_input.h"

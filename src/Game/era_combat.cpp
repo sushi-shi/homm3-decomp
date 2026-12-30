@@ -13,7 +13,6 @@
 #include "era.h"
 #include "era_factions.h"
 #include "era_field.h"
-#include "era_site_battle.h"
 #include "era_repairs.h"
 #include "era_dialog.h"
 #include "era_difficulty.h"

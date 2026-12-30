@@ -29,7 +29,6 @@
 #include "era_abyss.h"
 #include "era_achievements.h"
 #include "era_career.h"
-#include "era_cave.h"
 #include "era_officers.h"
 #include "era_beasts.h"
 #include "era_cells.h"
@@ -359,7 +358,6 @@ bool quoteAdventure(AdventureGoods& out, const hero& h, const NewmapCell& cell, 
     e.computer = !gpGame->IsHuman(h.playerOwner);
     e.difficulty = gpGame->sSetup.difficulty;
     e.sorcery = h.SSLevel[eSecSkillSorcery];
-    journalLessons(h.id,e.lessons);
     e.month = max(1,int(gpGame->month));
     e.notices = human && goods.kind == GoodsPile && showMessage(h.playerOwner,SorceryNotice);
     e.follow = follow;
@@ -537,12 +535,6 @@ void AdventureVisit::refuse()
 }
 
 namespace {
-bool marketplace(const NewmapCell& cell)
-{
-    return cell.type == TOWN && unsigned(cell.extraInfo) < gpGame->townPool.size() &&
-        gpGame->GetTown(cell.extraInfo)->HasBuilding(MARKETPLACE_ID,true);
-}
-
 bool paymentRequested(const ResourceDelta& payment)
 {
     for (int i = 0; i <= NUM_RESOURCES; ++i)
@@ -572,27 +564,19 @@ bool AdventureVisit::enter()
         if (!snapshot(e.visit,*h,*cell,p,m_human,m_origin) || !readMemory(listener,m_actor,e.memory) ||
             !readMemory(listener,MemoryActor::forPlayer(m_player),e.player))
             continue;
-        e.obelisk = m_kind == OBELISK ? int(cell->extraInfo) : -1;
         if (provides(listener,"careers"))
             e.unlock = secretClasses();
         e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
-        e.market = marketplace(*cell);
-        const bool contracts = provides(listener,"contracts");
-        if (contracts)
-            for (int item = 0; item < 8; ++item)
-                e.cargo[item] = max(0,read(CaveGoods,m_id*8+item));
         e.water = cell->GroundSet == eTerrainWater;
         copyText(e.name,sizeof(e.name),h->name);
         if (!emitOne(listener,e,r))
             continue;
         const bool fight = r.count != 0;
         if ((fight && (r.block || !gpAdvManager || !unitAvailable(r.enemy))) ||
-            (!fight && r.enemy != -1) || (r.block && (r.cargo || paymentRequested(r.payment))) ||
-            (r.ask && (fight || r.block || !r.text[0])) || r.cargo > e.cargo[r.item] ||
+            (!fight && r.enemy != -1) || (r.block && paymentRequested(r.payment)) ||
+            (r.ask && (fight || r.block || !r.text[0])) ||
             (r.task && (fight || r.block)) ||
-            (r.task == EntryTaskDeliver && (delivered || r.ask || r.cargo || paymentRequested(r.payment))) ||
-            ((r.cargo || r.task == EntryTaskTrail) && !contracts) ||
-            (r.task == EntryTaskTrail && (m_kind != OBELISK || !m_human)) ||
+            (r.task == EntryTaskDeliver && (delivered || r.ask || paymentRequested(r.payment))) ||
             (r.task == EntryTaskMonsters && m_kind != MONSTER) ||
             !canAdjust(e.visit.wallet,r.payment)) {
             rejectRequest(listener,"inconsistent encounter or payment");
@@ -619,15 +603,13 @@ bool AdventureVisit::enter()
             if (!resume(h,cell) || !activeListener(listener))
                 return false;
         }
-        const int cargo = m_id*8 + r.item;
         if (gpGame->get_current_turn() != e.visit.day ||
-            (r.cargo && (read(CaveGoods,cargo) != e.cargo[r.item] || marketplace(*cell) != (e.market != 0))) ||
             !canAdjust(e.visit.wallet,r.payment)) {
             rejectRequest(listener,"encounter changed before settlement");
             continue;
         }
         PendingMemory pending;
-        const int rows = walletRows(e.visit.wallet,r.payment) - int(r.cargo && r.cargo == e.cargo[r.item]);
+        const int rows = walletRows(e.visit.wallet,r.payment);
         // A rematch creates a fresh attempt. Settle the original player's
         // record against the survivor and compare all proposed cells.
         const MemoryActor player = MemoryActor::forPlayer(m_player);
@@ -637,8 +619,6 @@ bool AdventureVisit::enter()
         };
         if (!pending.prepare(listener,edits,sizeof(edits)/sizeof(edits[0]),rows))
             continue;
-        if (r.cargo)
-            store(CaveGoods,cargo,e.cargo[r.item] - r.cargo);
         applyChange(e.visit.wallet,r.payment);
         commitMemory(pending);
         if (r.block) {
@@ -660,7 +640,6 @@ bool AdventureVisit::enter()
                 return false;
         }
         switch (r.task) {
-        case EntryTaskTrail: caveTrail(h,p); break;
         case EntryTaskMonsters:
             m_unit = cell->objectIndex;
             m_count = cell->monster_info.qty;
@@ -923,9 +902,6 @@ bool AdventureVisit::use(bool collecting)
         return false;
     if (!m_active || (!collecting && (m_kind == ARTIFACT || m_kind == SANCTUARY)))
         return true;
-    // Magic wells always refill first, even when replacing their service.
-    if (!collecting && m_kind != MAGIC_WELL && m_instance >= 0 && attachedLandmark(m_kind,true))
-        return landmark();
     if (!collecting && m_kind != MAGIC_WELL && !shrineKind(m_kind) && Rules::available(Rules::Visit)) {
         hero* current;
         NewmapCell* object;
@@ -1077,9 +1053,7 @@ bool AdventureVisit::offer(const Listener* again)
         }
         return option.proceed;
     }
-    if (m_kind == PYRAMID || m_kind == MARKET_OF_TIME || m_kind == FOUNTAIN_OF_FORTUNE)
-        return landmark();
-    return true;
+    return m_kind != PYRAMID || landmark();
 }
 
 void AdventureVisit::readProgress(AdventureEnd& e, const hero& h, NewmapCell& cell) const
@@ -1251,9 +1225,6 @@ void AdventureVisit::finish()
         if (commit(listener,offer,e.memory,r.change))
             complete(r);
     }
-    if (arrived && !m_pickup && (m_outcome == OutcomeNormal || m_outcome == OutcomeAccepted) &&
-        attachedLandmark(m_kind,false))
-        extraService();
 }
 
 // Like the Learning Stone visit, the AI and Sorcery ask for the award
@@ -1306,9 +1277,6 @@ bool answerQuery(const AdventureQuery& e, AdventureQueryResult& r)
 {
     Listener listener;
     for (bool more = firstListener(onAdventureQuery,listener); more; more = nextListener(listener)) {
-        if (e.landmark.attach && (e.purpose == QueryPurposeValue || e.purpose == QueryPurposeHint ||
-            e.purpose == QueryPurposePopup) && !ownsAttachment(e.landmark.attach,listener.module))
-            continue;
         AdventureQueryResult answer = {0};
         if (!emitOne(listener,e,answer) || !answer.handled)
             continue;
@@ -1456,7 +1424,6 @@ bool queryAdventure(AdventureQuery& e, AdventureQueryResult& r, const hero* visi
             view.army[i].unit = -1;
         e.offer.spells[0].id = e.offer.spells[1].id = -1;
     }
-    describeLandmark(e.landmark,cell,visitor,point);
     return answerQuery(e,r);
 }
 
@@ -1502,10 +1469,6 @@ void adventureHint(const hero* h, const NewmapCell* cell, const type_point& p, b
 {
     if (!plugins() || !cell)
         return;
-    if (cell->type != MAGIC_WELL && cell->type != MARKET_OF_TIME &&
-        (attachedLandmark(cell->type,false) || attachedLandmark(cell->type,true)) &&
-        landmarkHint(gText,cell,h,popup ? "\n\n" : " "))
-        return;
     if (!popup && cell->type == WITCH_HUT) {
         AdventureQueryResult result = {0};
         if (hutText(h,cell,p,mapInfoPlayer(),false,result))
@@ -1525,6 +1488,27 @@ void adventureHint(const hero* h, const NewmapCell* cell, const type_point& p, b
     copyText(e.hint,sizeof(e.hint),gText);
     if (queryAdventure(e,r,h,*cell,p,observer))
         copyText(gText,sizeof(gText),r.hint);
+}
+
+// The Magic Well has refilled the hero's mana already. What it teaches is a
+// second decision and cannot take that back.
+bool AdventureVisit::landmark()
+{
+    if (!m_active)
+        return true;
+    if (m_phase == Finished || m_outcome != OutcomeNormal)
+        return false;
+    hero* visitor;
+    NewmapCell* cell;
+    if (!refresh(visitor,cell))
+        return false;
+    if (m_kind == MAGIC_WELL && Rules::visit(*visitor, *cell, type_point(m_x,m_y,m_z), m_human))
+        return false;
+    if (m_kind != PYRAMID || !m_subtype)
+        return true;
+    // A building whose feature is off never becomes an ordinary Pyramid.
+    refuse();
+    return false;
 }
 
 } // namespace Era

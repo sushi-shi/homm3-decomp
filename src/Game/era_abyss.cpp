@@ -46,7 +46,7 @@ void describePlace(LandmarkResult& place, int object, int subtype)
     memset(&place,0,sizeof place);
     if (!handles(onLandmark))
         return;
-    Landmark e = {0, object, subtype, hasMithril()};
+    Landmark e = {object, subtype, hasMithril()};
     if (!emit(e,place))
         memset(&place,0,sizeof place);
 }
@@ -133,7 +133,7 @@ void refillAbyss(NewmapCell* cell)
     if (cell->type == AbyssPlace && cell->objectIndex == SpellMarket)
         stockMarket(cell);
     const LandmarkResult* place = depot(cell);
-    if (place && (place->weekly || (place->monthly && gpGame->week == 1)))
+    if (place && place->weekly)
         cell->extraInfo = (cell->extraInfo & Kept) | (place->supply.bundles << AmountShift);
 }
 

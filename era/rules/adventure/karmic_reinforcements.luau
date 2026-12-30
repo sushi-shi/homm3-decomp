@@ -93,7 +93,7 @@ local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
         local hex = spaces[pick(#spaces) + 1]
         taken[hex] = true
         taken[hex + offset] = true
-        local stack = r.arrivals.stacks[used]
+        local stack = r.arrivals[used]
         stack.unit = id
         stack.count = math.min(1000000, count)
         stack.hex = hex

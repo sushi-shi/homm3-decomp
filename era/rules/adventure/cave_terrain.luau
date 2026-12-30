@@ -1,8 +1,31 @@
 --!strict
-local E = require("../api/events")
+-- The battles in the Adventure Cave: ten underground fields with their own
+-- walls, starting places, guards and dangers.
 local C = require("../api/catalog")
-local V = require("../api/visit")
+local E = require("../api/events")
 local F = require("./quest_field")
+local State = require("../api/state")
+local W = require("../api/world")
+local words = require("../api/text").adventure_cave
+
+local creature, spell = C.creature, C.spell
+
+-- The field of the battle that a hero fights in a cave, 1 to 10, or 11 to 20
+-- for its harder form. 0 outside of a cave.
+local trial = State.game("adventure_cave.trial")
+local fork, camp, archers, den, graves, vault, sanctuary, mirror = 1, 2, 3, 4, 6, 7, 8, 10
+
+local function layout(): number
+    local field = trial:get()
+    return if field > 0 then 1 + (field - 1) % 10 else 0
+end
+
+local function fight(hero: W.Hero, unit: number, count: number, field: number): boolean
+    trial:set(field)
+    local won = hero:fight(unit, count)
+    trial:set(0)
+    return won
+end
 
 -- The fork, the rogue hideout, then the eight monster chambers.
 -- Each pair gives an obstacle and its anchor on the 17 by 11 field.
@@ -67,6 +90,7 @@ local positions = {
     {74, 76, 91, 93, 95, 108, 110, 57, 59, 61, 90, 97, 125, 129},
     {39, 72, 105, 138, 130, 97, 64, 42, 75, 108, 141, 128, 95, 62},
 }
+-- Guards who come once the troops are arranged.
 type Wave = {unit: number, count: number, hexes: {number}}
 local arrivals: {[number]: {Wave}} = {
     [1] = {{unit = C.creature.troglodyte, count = 10, hexes = {4, 31, 48, 173, 165}}},
@@ -80,27 +104,71 @@ local arrivals: {[number]: {Wave}} = {
         {unit = C.creature.magog, count = 30, hexes = {38, 45, 164}},
     },
 }
+-- Land Mines for the archers and Quicksand for the Liches.
 local mines = {40, 42, 82, 83, 116, 117, 141, 143, 145, 57, 58, 59, 60, 124, 125, 126, 127, 128, 129}
 local sand = {76, 77, 93, 94, 95, 110, 111}
 
-local function formation(e: E.BattleDeploy, r: E.BattleDeployResult, layout: number)
-    local used: {[number]: boolean} = {}
-    local plan: {number} = table.create(14, 0)
-    local function free(hex: number): boolean
-        return hex > 0 and hex < 186 and hex % 17 ~= 0 and hex % 17 ~= 16 and not used[hex] and not e.blocked[hex]
-    end
+local function descend(e: E.FieldChosen, r: E.FieldChosenResult)
+    if trial:get() == 0 then return end
+    r.terrain = C.terrain.subterranean
+    if e.ground == C.ground.coast then r.ground = -1 end
+    r.picture = "CmBkSub.pcx"
+    r.machines = false
+end
 
-    -- Positions are the rear hexes, with the other half facing the enemy.
-    -- Left  [rear][+] --->       <--- [-][rear]  Right
-    -- Give every stack its legal home before relocating displaced stacks.
+local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
+    local field = layout()
+    if field == 0 then return end
+    r.own = true
+    r.tactics = false
+    for _, wall in ipairs(walls[field]) do e.battle:obstruct(wall[1], wall[2]) end
+end
+
+-- The guards stand in seven groups. In the mirror chamber each is as large
+-- as the group of the hero that it faces.
+local function muster(e: E.HeroFights, _: E.HeroFightsResult)
+    local field = layout()
+    local first = e.foe.troops[1]
+    if field == 0 or not first then return end
+    local unit, total = first.creature, 0
+    for _, troop in ipairs(e.foe.troops) do total += troop.count end
+    local counts: {number} = table.create(7, 0)
+    if field == mirror then
+        for _, troop in ipairs(e.hero.army.troops) do counts[troop.slot] = troop.count end
+    else
+        for i = 1, 7 do counts[i] = total // 7 + (if i <= total % 7 then 1 else 0) end
+    end
+    for i, count in ipairs(counts) do e.foe:set(i, unit, math.max(1, count)) end
+end
+
+-- Positions are the rear hexes, with the other half facing the enemy.
+-- Left  [rear][+] --->       <--- [-][rear]  Right
+-- Give every stack its legal home before relocating displaced stacks.
+local function arrange(battle: W.Battle, field: number)
+    local used: {[number]: boolean} = {}
+    local troops: {[number]: W.Stack} = {}
+    for side = 0, 1 do
+        for _, stack in ipairs(battle:stacks(side)) do
+            if stack.slot > 0 then
+                troops[7 * side + stack.slot] = stack
+            elseif stack.alive then
+                used[stack.hex] = true
+                used[stack.front] = true
+            end
+        end
+    end
+    local function free(hex: number): boolean
+        return hex > 0 and hex < 186 and hex % 17 ~= 0 and hex % 17 ~= 16 and not used[hex]
+    end
+    local plan: {[number]: number} = {}
     for pass = 1, 2 do
-        for i, home in ipairs(positions[layout]) do
-            local slot = e.slots[i - 1]
-            if slot.unit < 0 or plan[i] ~= 0 then continue end
-            local step = if not slot.wide then 0 elseif i <= 7 then 1 else -1
-            local pos = 0
+        for i, home in ipairs(positions[field]) do
+            local stack = troops[i]
+            if not stack or plan[i] then continue end
+            local step = if not stack:is(C.trait.wide) then 0 elseif i <= 7 then 1 else -1
+            local place = 0
             if free(home) and free(home + step) then
-                pos = home
+                place = home
             elseif pass == 1 then
                 continue
             else
@@ -110,64 +178,129 @@ local function formation(e: E.BattleDeploy, r: E.BattleDeployResult, layout: num
                     local dx = 2 * (hex % 17 - home % 17) + home // 17 % 2 - hex // 17 % 2
                     local dy = hex // 17 - home // 17
                     local distance = dx * dx + 3 * dy * dy
-                    if distance < best then
-                        best, pos = distance, hex
-                    end
+                    if distance < best then best, place = distance, hex end
                 end
             end
-            if pos == 0 then return end
-            plan[i] = pos
-            used[pos] = true
-            used[pos + step] = true
+            if place == 0 then return end
+            plan[i] = place
+            used[place] = true
+            used[place + step] = true
         end
     end
-    for i, pos in ipairs(plan) do r.positions[i - 1] = pos end
+    local places: {number} = {}
+    for i, place in pairs(plan) do
+        table.insert(places, troops[i].id)
+        table.insert(places, place)
+    end
+    battle:arrange(places)
 end
 
-local function arena(e: E.BattleDeploy, r: E.BattleDeployResult, layout: number)
-    local terrain = r.terrain
-    r.setTerrain = true
-    terrain.cavern = true
-    terrain.noTactics = true
-    terrain.noMachines = true
-    local obstacles = walls[layout]
-    for i = 1, 64 do
-        local obstacle = obstacles[i]
-        terrain.walls[i - 1].id = if obstacle then obstacle[1] else 0
-        terrain.walls[i - 1].hex = if obstacle then obstacle[2] else 0
+local function assemble(e: E.BattleSetup, _: E.BattleSetupResult)
+    local field = layout()
+    if field > 0 then arrange(e.battle, field) end
+end
+
+-- The strongest of the hero's stacks that a Basilisk could petrify, the one
+-- nearest to the guards among equals.
+local function prey(battle: W.Battle): W.Stack?
+    local chosen: W.Stack? = nil
+    local most, nearest = -1, math.huge
+    for _, stack in ipairs(battle:stacks(0)) do
+        local kind = W.game:creature(stack.creature)
+        if not kind or not stack.alive or stack.control ~= 0 or stack:is(C.trait.siege)
+            or not stack:accepts(spell.stoneGaze, 1) then continue end
+        local worth, distance = math.max(1, kind.fightValue) * stack.count, F.distance(F.homes[1], stack.hex)
+        if worth > most or (worth == most and distance < nearest) then
+            chosen, most, nearest = stack, worth, distance
+        end
     end
-    for i = 0, 6 do
-        local count = if layout == 10 then e.slots[i].count else e.enemies // 7 + (if i < e.enemies % 7 then 1 else 0)
-        terrain.guards[i] = math.max(1, count)
+    return chosen
+end
+
+local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
+    local field, battle = layout(), e.battle
+    if field == 0 then return end
+    for _, wave in ipairs(arrivals[field] or {}) do
+        for _, hex in ipairs(wave.hexes) do F.post(battle, 1, wave.unit, wave.count, hex, 19) end
+    end
+    local first = battle:stacks(1)[1]
+    if first and field == archers then
+        for _, hex in ipairs(mines) do first:trap(spell.landMine, hex) end
+    elseif first and field == sanctuary then
+        for _, hex in ipairs(sand) do first:trap(spell.quicksand, hex) end
+    elseif field == den then
+        local victim = prey(battle)
+        if victim then
+            victim:affect(spell.stoneGaze, 2, 1)
+            W.ui:log(victim.name .. "   Petrified")
+        end
     end
 end
 
-local function placed(r: E.BattleDeployResult, layout: number)
-    local extra = arrivals[layout]
-    if extra then
-        local n = 0
-        r.arrivals.radius = 19
-        for _, wave in ipairs(extra) do
-            for _, hex in ipairs(wave.hexes) do
-                F.guard(r.arrivals.stacks[n], wave.unit, wave.count, hex)
-                n += 1
+-- The last guard of a kind that still stands.
+local function guard(battle: W.Battle, unit: number): W.Stack?
+    local last: W.Stack? = nil
+    for _, stack in ipairs(battle:stacks(1)) do
+        if stack.alive and stack.creature == unit then last = stack end
+    end
+    return last
+end
+
+-- The dangers of the place, once a round.
+local function threaten(e: E.RoundStarted, _: E.RoundStartedResult)
+    local field, battle = layout(), e.battle
+    if field == 0 then return end
+    local round, harder = battle.round, trial:get() > 10
+    local party: {W.Stack} = {}
+    for _, stack in ipairs(battle:stacks(0)) do
+        if stack.alive then table.insert(party, stack) end
+    end
+    if field == archers and harder and round > 1 then
+        local archer = guard(battle, creature.sharpshooter)
+        if not archer then return end
+        for _, hex in ipairs({63, 148}) do archer:cast(spell.fireWall, hex, 1, 1) end
+    elseif field == den and round == 2 then
+        local basilisk = guard(battle, creature.greaterBasilisk)
+        if basilisk then
+            basilisk:activate()
+            for _, stack in ipairs(party) do
+                if stack.alive then stack:affect(spell.stoneGaze, 3, 0) end
+            end
+            if not battle.quick then W.ui:sound("PARALYZE.wav") end
+        end
+        -- Crusaders come to the rescue.
+        F.join(battle, 0, creature.crusader, 30)
+    elseif field == graves and round >= 2 and round <= 5 and W.game:creature(creature.ghost) then
+        F.join(battle, 1, creature.ghost, 30)
+    elseif field == vault then
+        local mage = guard(battle, creature.archMage)
+        if round == 1 then
+            if mage then mage:affect(spell.antiMagic, 3, 3) end
+            return
+        end
+        if round == 2 then
+            local sapper = mage or guard(battle, creature.goldGolem)
+            if sapper then
+                for _, hex in ipairs({25, 93, 161}) do sapper:cast(spell.removeObstacle, hex, 3, 3) end
             end
         end
-        for i = n, 11 do F.guard(r.arrivals.stacks[i], 0, 0, 0) end
-    end
-    if layout == 3 then
-        for i, hex in ipairs(mines) do r.arrivals.mines[i - 1] = hex end
-    elseif layout == 8 then
-        for i, hex in ipairs(sand) do r.arrivals.sand[i - 1] = hex end
+        if not mage then return end
+        for _, stack in ipairs(party) do
+            if stack.alive and mage.alive then mage:cast(spell.magicArrow, stack.hex, 1, 1) end
+        end
+    elseif field == sanctuary and harder and round == 2 then
+        local poisoned = false
+        for _, stack in ipairs(party) do
+            if stack:is(C.trait.living) then
+                stack:affect(spell.poison, 4, 3)
+                poisoned = true
+            end
+        end
+        if poisoned and battle:human(0) then W.ui:message(words.poison()) end
     end
 end
 
-local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
-    if e.site ~= V.sites.cave or e.severity <= 0 then return end
-    local layout = 1 + (e.severity - 1) % 10
-    if e.stage == "arena" then arena(e, r, layout)
-    elseif e.stage == "placed" then placed(r, layout)
-    elseif e.stage == "formation" then formation(e, r, layout) end
-end
-
-return table.freeze({deploy = deploy})
+return table.freeze({
+    fight = fight, fork = fork, camp = camp, descend = descend, furnish = furnish, muster = muster,
+    assemble = assemble, begin = begin, threaten = threaten,
+})

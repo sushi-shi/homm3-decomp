@@ -231,7 +231,7 @@ def collect(roots, *, development=False, packages=None):
                 require(type(content) is dict and "description" in content
                         and content.keys() <= {"description", "bindings", "exclusive", "encounters", "media", "group",
                                               "definitions", "messages", "events", "attributes", "setting",
-                                              "staged", "shared", "tool"}, f"{key} feature fields")
+                                              "shared", "tool"}, f"{key} feature fields")
                 require(key.startswith("development_") == editor, "reserved editor feature " + key)
                 if "tool" in content:
                     require(editor and content["tool"] is True, "only developer tools may open the editor")

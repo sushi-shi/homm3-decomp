@@ -22,7 +22,6 @@
 #include "era_rematch.h"
 #include "era_editor.h"
 #include "era_window.h"
-#include "era_site_battle.h"
 #include "era_commanders.h"
 #include "era_before_battle.h"
 #include "era_landmarks.h"
@@ -55,7 +54,7 @@ static bool chooseArena()
 {
     return moduleSetting("development_arena")>0 && localDevelopment() && gpCombatManager &&
         !gpCombatManager->combatTown && !gpCombatManager->OnBoats && !gpCombatManager->OnAntiMagicGarrison &&
-        !siteFog() && (gpCombatManager->IsLocalHuman[0] || gpCombatManager->IsLocalHuman[1]) &&
+        (gpCombatManager->IsLocalHuman[0] || gpCombatManager->IsLocalHuman[1]) &&
         !(gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1]);
 }
 

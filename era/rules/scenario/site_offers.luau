@@ -18,9 +18,7 @@ local depots = {
 local bundles = {10, 6, 10, 6, 6, 6, 4, 2}
 
 local function landmark(e: E.Landmark, r: E.LandmarkResult)
-    if e.object == 63 and e.id >= 10 and e.id <= 13 then
-        r.riddles = true
-    elseif e.object == warehouse and e.subtype < #depots then
+    if e.object == warehouse and e.subtype < #depots then
         r.name = depots[e.subtype + 1]()
         r.weekly = true
         local supply = r.supply

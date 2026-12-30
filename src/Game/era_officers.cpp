@@ -36,7 +36,6 @@
 #include "era_relics.h"
 #include "era_specialist.h"
 #include "soundmgr.h"
-#include "era_site_battle.h"
 #include "era_creatures.h"
 #include "army.h"
 #include "cmbtmgr.h"

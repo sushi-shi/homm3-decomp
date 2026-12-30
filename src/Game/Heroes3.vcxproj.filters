@@ -615,9 +615,6 @@
     <ClCompile Include="era_spells.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_sphinx.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_spies.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1566,9 +1563,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_spell_market.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_sphinx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_spies.h">

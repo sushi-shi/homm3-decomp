@@ -4,19 +4,12 @@
 #include "fixed_ints.h"
 
 class hero;
-class town;
 class combatManager;
 class NewmapCell;
-class army;
 class NewfullMap;
-struct type_point;
 
 namespace Era {
-struct LandmarkView;
-struct Visit;
-struct VisitResult;
-void locate(Visit& e, const VisitResult& r);
-bool matchesTarget(const Visit& e);
+bool isSphinx(const NewmapCell* cell);
 bool visitArtifactBan(int id);
 int cachedMithril(const NewmapCell* cell);
 bool prepareResourcePile(NewmapCell* cell);
@@ -25,27 +18,9 @@ extern i32 g_mapInMemory;
 i32 mithrilWorth(const NewmapCell* cell, const double* weights, i32 fight);
 int takeMithril(hero* who, NewmapCell* cell);
 void readLandmarks(NewfullMap& map);
-void configureLandmarks();
-void clearLandmarkHistory(int heroId);
-bool attachedLandmark(int object, bool replace);
-bool ownsAttachment(int attach, const char* module);
 void seedChests();
-void seedEarlySites();
-void startSites();
 void joinArmy(hero* who, int type, int count, bool human);
-void reopenLandmarks();
 void applyChestCurses(combatManager& battle);
 int innateSkill(const hero* who, int skill);
-bool visitStep(hero* who, Visit& e, VisitResult& r);
-// Only the awarding visit can ask to give a prize back. The host tracks
-// the actual destination through the question, never a saved slot index.
-struct VisitPrize {
-    int id, slot;
-    bool worn;
-};
-bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize = 0);
-void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, const type_point& point);
-bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, const type_point& point);
-bool landmarkHint(char* buffer, const NewmapCell* cell, const hero* who, const char* separator);
 }
 #endif

@@ -16,7 +16,6 @@
 #include "era_achievements.h"
 #include "sskilltraits.h"
 #include "era_specialty.h"
-#include "era_landmarks.h"
 #include "era_rule_host.h"
 #include "era_fate.h"
 #include "era_hooks.h"
@@ -170,14 +169,6 @@ static void clearHistory(int id)
         store(single[i], id, 0);
     for (i = 0; i < MeritCount; ++i)
         store(Achievements, id*16+i, 0);
-    clearLandmarkHistory(id);
-    store(CaveWeek, id*3, 0);
-    for (i = 0; i < 2; ++i) {
-        store(RoguePlans, id*2+i, 0);
-        store(CaveWeek, id*3+i+1, 0);
-    }
-    for (i = 0; i < 8; ++i)
-        store(CaveGoods, id*8+i, 0);
     resetMachineHistory(id);
     liftFates(gpGame->GetHero(THeroID(id)));
     resetHench(id);

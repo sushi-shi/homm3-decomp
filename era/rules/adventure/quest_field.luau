@@ -1,24 +1,46 @@
 --!strict
-local E = require("../api/events")
+-- How guards and friends come onto the field of a prepared battle.
+local C = require("../api/catalog")
+local G = require("../api/game")
+local Hex = require("../api/hex")
+local W = require("../api/world")
 
-local function guard(stack: E.GuardHex, unit: number, count: number, hex: number)
-    stack.unit = unit
-    stack.count = count
-    stack.hex = hex
-    stack.ally = false
+-- Where a side has its back: the middle row, one hex from the edge.
+local homes = table.freeze({[0] = 87, [1] = 99})
+
+-- A new stack takes the nearest open hex if somebody stands on its own. The
+-- one it gets among hexes of the same distance is drawn.
+local function post(battle: W.Battle, side: number, unit: number, count: number, hex: number, radius: number): boolean
+    if battle:summon(side, unit, count, hex) then return true end
+    for ring = 1, radius do
+        local open: {number} = {}
+        for at = 0, Hex.cells - 1 do
+            if Hex.valid(at) and Hex.distance(hex, at) == ring and battle:free(at) then table.insert(open, at) end
+        end
+        while #open > 0 do
+            if battle:summon(side, unit, count, table.remove(open, G.roll(1, #open)) or hex) then return true end
+        end
+    end
+    return false
 end
 
-type Operation = "activate" | "influence" | "cast" | "attempt" | "ground"
-local function effect(action: E.SceneEffect, op: Operation, source: number, target: number,
-    hex: number, spell: number, rank: number, power: number)
-    action.op = op
-    action.source = source
-    action.target = target
-    action.hex = hex
-    action.spell = spell
-    action.rank = rank
-    action.power = power
+-- Reinforcements appear as near to the home of their side as they can, at
+-- the side's own edge first. They leave after the battle and do not count
+-- among the fallen.
+local function join(battle: W.Battle, side: number, unit: number, count: number): boolean
+    local home = homes[side]
+    for ring = 0, Hex.columns + Hex.rows do
+        for i = 0, Hex.cells - 1 do
+            local at = if side == 0 then i else Hex.cells - 1 - i
+            if not Hex.valid(at) or Hex.distance(home, at) ~= ring or not battle:free(at) then continue end
+            local stack = battle:summon(side, unit, count, at)
+            if stack then
+                stack:mark(C.trait.summoned, true)
+                return true
+            end
+        end
+    end
+    return false
 end
 
--- A side owns 21 contiguous physical slots, including the fallen.
-return table.freeze({guard = guard, effect = effect, sideSlots = 21})
+return table.freeze({homes = homes, distance = Hex.distance, post = post, join = join})

@@ -20,7 +20,6 @@
 #include "era_machines.h"
 #include "era_deploy.h"
 #include "era_specialist.h"
-#include "era_site_battle.h"
 #include "era_rematch.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
@@ -810,7 +809,11 @@ i32 combatManager::Open(i32 newPriority)
     i32 tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded
-        && !Era::skipTactics(Heroes[tacticsSide]);
+        && !Era::fieldWithoutTactics()
+        // At 0x462847 WoG tests the stronger hero's switch even for the
+        // computer and in quick combat, before the game's human-only test.
+        && (!Era::plugins() || !Heroes[tacticsSide]
+            || (Heroes[tacticsSide]->formation & hero::PlacementFormation));
     if (InPlacementPhase && !IsQuickCombat() && IsHuman[tacticsSide]
             && !(Heroes[tacticsSide]->formation & hero::PlacementFormation))
         InPlacementPhase = false;
@@ -1057,7 +1060,7 @@ void combatManager::LoadArmies(bool is_surrounded)
                 placed++;
             }
         }
-        if (combatHero && !is_surrounded && !Era::skipMachines()) {
+        if (combatHero && !is_surrounded && !Era::fieldWithoutMachines()) {
             if (fortificationLevel > eFortificationNone && side == COMBAT_ATTACKER) {
                 Armies[side][placed].Init(eCreatureCatapult, 1, combatHero,
                                           side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
@@ -1118,12 +1121,11 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
     Era::guardBattle(*this,map_point);
-    Era::deploySite(*this);
     Era::battleSetup(*this);
     Era::describeMachines(*this);
     Era::fieldTraining(*this);
     // The guards of a creature bank leave no room for more tents.
-    if (!is_surrounded && !Era::skipMachines())
+    if (!is_surrounded && !Era::fieldWithoutMachines())
         Era::pitchTents(*this);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
@@ -1205,12 +1207,9 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
         combatTown = NULL;
     }
     DetermineCombatTerrain();
-    if (Era::siteFog())
-        m_magicTerrain = MAGIC_TERRAIN_EVIL_FOG;
-    else if (Era::rematchTerrain())
+    Era::fieldChosen(*this, map_point);
+    if (Era::rematchTerrain())
         m_magicTerrain = TSpecialTerrainType(Era::rematchTerrain());
-    else
-        Era::fieldChosen(*this, map_point);
     IsSurrounded = is_surrounded;
     cBkgName = GetBackgroundName();
 }
@@ -1440,9 +1439,7 @@ void combatManager::DetermineCombatTerrain()
     OnAntiMagicGarrison = false;
 
     TTerrainType terrain;
-    if (Era::cavernFight()) {
-        terrain = eTerrainSubterranean;
-    } else if (combatTown) {
+    if (combatTown) {
         terrain = combatTown->GetNativeTerrain();
     } else if ((Era::waterBattle(Heroes[COMBAT_DEFENDER]) && EventCell->GroundSet==eTerrainWater)
             || (Heroes[COMBAT_ATTACKER] && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT))
@@ -1552,7 +1549,7 @@ const char* combatManager::GetBackgroundName()
     combatFringe = -1;
     if (Era::rematchTerrain())
         return background;
-    return Era::fieldPicture(Era::arenaPicture(background));
+    return Era::fieldPicture(background);
 }
 
 i32 combatManager::GetGridIndex(i32 x, i32 y) const
@@ -2292,19 +2289,6 @@ void combatManager::SetupAndLoadObstacles()
     iElevationOverlay = -1;
     if (Era::fieldLaid(*this) || Era::openField())
         return;
-    i32 anchor;
-    if (Era::arenaObstacle(0,anchor) >= 0) {
-        for (i32 index = 0; index < 90; ++index) {
-            i32 id = Era::arenaObstacle(index,anchor);
-            if (id < 0)
-                break;
-            // BF:O asks for no room (common.cpp:4143): obstacles may lie over one another
-            // and reach into the columns at the edge.
-            if (ValidHex(anchor))
-                putObstacle(*this, &ObstacleInfo[id], anchor);
-        }
-        return;
-    }
     // BF:C replaces this entire call in PrepareBF, including the seed
     // and discarded draw at the start of the default obstacle generator.
     Era::ObstacleRolls rolls;

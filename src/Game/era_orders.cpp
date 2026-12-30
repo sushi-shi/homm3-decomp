@@ -17,7 +17,6 @@
 #include "misc.h"
 #include "era_night.h"
 #include "era_rounds.h"
-#include "era_site_battle.h"
 #include "era_ranks.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
@@ -346,7 +345,7 @@ bool valid(combatManager& b, const BattleAction& e, const BattleActionResult& r)
     if (wantsSupport(r.support) && (r.command || r.attack || r.defense || r.frenzy ||
                                    r.notice[0] || r.redirect || r.scroll))
         return false;
-    if (!validScroll(e, r) || !validEffects(b, e, r) || !validScene(b, e, r.scene))
+    if (!validScroll(e, r) || !validEffects(b, e, r))
         return false;
     if (r.command || r.attack || r.defense || r.frenzy || r.notice[0]) {
         const army* stack = resolveStack(e.actor);
@@ -555,7 +554,6 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         army* acting = resolveStack(source);
         snapshotStack(e.actor, acting);
         snapshotStack(e.target, resolveStack(aim));
-        snapshotScene(b, e);
         if (stage == ReadyStack && provides(who, "followers"))
             snapshotRaid(b, e);
         if (acting)
@@ -610,7 +608,6 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         cells.commit();
         commitMemory(pending);
         applyEffects(b, who, e, r);
-        applyScene(b, e, r.scene, cells, map);
         if (r.scroll)
             useScrolls(b, who, e, r);
     } while (nextListener(who));

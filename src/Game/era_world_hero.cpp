@@ -730,7 +730,9 @@ int heroAfflict(hero& self, Call& c)
 {
     if (c.args[0] <= 0 || c.args[0] >= FateKinds || c.args[2] <= 0)
         return fault(c, "unknown blessing or curse, or no days");
-    return setFate(&self, c.args[0], c.args[1], c.args[2]) ? Done : refuse(c, "nothing is left to seal");
+    const bool laid = c.args[3] ? addFate(&self, c.args[0], c.args[1], c.args[2])
+                                : setFate(&self, c.args[0], c.args[1], c.args[2]);
+    return laid ? Done : refuse(c, "nothing is left to seal");
 }
 
 int heroX(hero& self, Call& c) { return number(c, self.mapX); }

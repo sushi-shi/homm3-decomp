@@ -12,12 +12,11 @@ enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
              CoverWeek = 16, CoverExpiry, CoverVisitors, CoverKnown,
              DragonNames = 32,
              Achievements = 52, NightEvents, BankNoMorale = 57,
-             LandmarkState, PersonalState, LandmarkDay = 61, LandmarkRoll, KarmicBattles,
+             KarmicBattles = 63,
              ScriptSeed, WanderingTroops = 68, Coffer, CofferSeed,
              ChestHex, GearSeed = 75,
              GearDisabled, TrainedType, HenchState, HenchOverride, CarriedHench, MithrilCache,
-             CaveGoods = 83, CaveWeek, RoguePlans, RogueLead,
-             CarriedMachine = 98, ContractsWeek = 101,
+             CaveWeek = 84, RoguePlans, CarriedMachine = 98, ContractsWeek = 101,
              SpyRecord = 107, RejectRogues,
              PrayerWeek = 117, TrainerState = 123,
              MixedFormation, AITownVisit, ScholarDate = 130,
@@ -32,9 +31,9 @@ enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
              Fates = 207, PlaceLocks, TrainingBegun, EmissaryPoints = 211, CarriedEmissary, AbyssVisit,
              MarketSpell, MarketVisit, ForestFire, BattleBookmark, WarfareShown = 219,
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
-             ArtifactBans = 226, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
+             ArtifactBans = 226, ModuleName, ModuleValue, MachineStockpile = 231,
              CurseItem, RuleDawn = 234, RuleDusk, RuleCredits, RulePractice,
-             AttachedState = 242, AttachedPersonal, AttachedRoll, AttachedDay, LastField };
+             LastField = 246 };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.
 enum { FirstExtraBan = 144, ExtraBanCount = 27 };
 int tile(const type_point& point);

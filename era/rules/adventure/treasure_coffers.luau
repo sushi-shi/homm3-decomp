@@ -5,6 +5,8 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Site = require("./site_codes")
 local A = require("./site_offers")
+local W = require("../api/world")
+local journal = require("./cave_journal")
 
 local trapped, upgrade, materials = 1, 2, 3
 local rare = table.freeze({C.resource.mercury, C.resource.sulfur, C.resource.crystal, C.resource.gems})
@@ -100,7 +102,7 @@ local function treasure(e: E.AdventureUse, r: E.AdventureUseResult)
         return
     end
     if seed[0] == trapped and trap(e.cache, r) then return end
-    local amount = seed[1] * (if e.cache.lessons[0] >= 3 then 2 else 1)
+    local amount = seed[1] * (if journal.mastered(W.game:hero(visit.hero), journal.wealth) then 2 else 1)
     if seed[0] == upgrade and trainingOffer(e, r, amount) then return end
 
     local material, stat = seed[2], seed[3]

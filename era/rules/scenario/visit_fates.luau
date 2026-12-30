@@ -1,6 +1,8 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local W = require("../api/world")
 
 -- Map object ID to the fate recorded on the hero. All shrines and dwellings
 -- share their respective bans, while each cartographer chart has its own.
@@ -116,47 +118,51 @@ local function words(text: string): string
     return string.upper(table.concat(parts, " "))
 end
 
-local function accepted(e: E.Visit): boolean?
-    if not e.human then return true end
-    if e.choice ~= 1 then return false end
-    local answer = words(e.query)
+-- The riddles of the Sphinx with their answers, one in each row, and the
+-- texts around them.
+local riddles, texts = "zsphinx0.txt", "zmess00.txt"
+local tired, caption, right, wrong = 18, 122, 190, 191
+
+local function known(row: number, answer: string): boolean
     if answer == "" then return false end
-    for i = 0, #e.question.answers - 1 do
-        if words(e.question.answers[i]) == answer then return true end
+    local column = 1
+    local text = W.game:cell(riddles, row, column)
+    while text do
+        if words(text) == answer then return true end
+        column += 1
+        text = W.game:cell(riddles, row, column)
     end
-    if e.question.more then return nil end
     return false
 end
 
-local function sphinx(e: E.Visit, r: E.VisitResult)
-    if e.site < 10 or e.site > 13 or e.riddles == 0 then return end
-    r.reply = "claim"
-    if e.phase == 0 then
-        local effort = 1280
-        r.action = "riddle"
-        r.caption = e.question.caption
-        r.phase = 1
-        r.riddle = G.roll(0, e.riddles - 1)
-        if e.human and e.movement < effort then
-            r.reply = "refuse"
-            r.prompt = e.question.refused
-        else
-            r.movement = math.max(0, e.movement - effort)
-        end
+-- WoG has four Sphinxes on Pyramids. An answer takes effort, and right or
+-- wrong the visitor meets a fate. The computer knows all the answers.
+local function sphinx(e: E.Visiting, r: E.VisitingResult)
+    local hero, place = e.hero, e.object
+    if not hero or not place or place.site ~= C.object.pyramid or place.variant < 10 or place.variant > 13 then return end
+    local ui, game, effort = W.ui, W.game, 1280
+    local count = 0
+    while game:cell(riddles, count, 0) do count += 1 end
+    if count == 0 then return end
+    r.handled = true
+    local row = G.roll(0, count - 1)
+    if e.human and hero.movement < effort then
+        ui:message(game:cell(texts, tired, 0) or "")
         return
     end
-    local correct = accepted(e)
-    if correct == nil then
-        r.action = "answers"
-        r.phase = 1
-        return
+    hero.movement = math.max(0, hero.movement - effort)
+    local correct = true
+    if e.human then
+        local answer = ui:input(game:cell(riddles, row, 0) or "", game:cell(texts, caption, 0) or "", 63)
+        correct = answer ~= nil and known(row, words(answer))
     end
     local gift = fate(correct)
-    r.action = "fate"
-    r.prompt = if correct then e.question.right else e.question.wrong
-    r.fate.kind = gift.kind
-    r.fate.value = G.roll(gift.low, gift.high)
-    r.fate.days = G.roll(1, 7)
+    local value = G.roll(gift.low, gift.high)
+    hero:afflict(gift.kind, value, G.roll(1, 7), true)
+    if e.human then
+        ui:message(game:cell(texts, if correct then right else wrong, 0) or "")
+        ui:refresh()
+    end
 end
 
 return table.freeze({blocked = blocked, sphinx = sphinx})

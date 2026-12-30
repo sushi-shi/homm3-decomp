@@ -548,8 +548,9 @@ get("Hero", "worn", List(Ref("Piece")), "The artifacts the hero wears, by their 
 get("Hero", "pack", List(Ref("Piece")), "The artifacts in the backpack, from the first to the last.")
 get("Hero", "packRoom", INT, "Free places in the backpack.")
 command("Hero", "stow", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
-command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],
-        "Lay one of the 65 timed blessings and curses on the hero. A second one of a kind renews the first.")
+command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT), ("more", BOOL)],
+        "Lay one of the 65 timed blessings and curses on the hero. A second one of a kind renews the first, or adds to it "
+        "with `more`.")
 query("Hero", "base", [("stat", INT)], INT, "A primary skill without worn artifacts.")
 query("Hero", "primaryRoom", [("stat", INT)], INT, "How much a primary skill can still rise.")
 command("Hero", "setPrimary", [("stat", INT), ("value", INT)], "Set a primary skill without the help of artifacts, 0 to 127.")
@@ -940,6 +941,10 @@ query("Battle", "stacks", [("side", INT)], List(Ref("Stack")), "The stacks of a 
 query("Battle", "stack", [("id", INT)], Ref("Stack"), "The stack with this number, nothing when it is gone.")
 query("Battle", "at", [("hex", INT)], Ref("Stack"), "The living stack on a hex.")
 query("Battle", "free", [("hex", INT)], BOOL, "No stack, obstacle, wall or moat on this hex.")
+command("Battle", "arrange", [("places", List(INT))],
+        "Let stacks stand elsewhere when the battle begins: the number of a stack, its hex, the next stack and so on. A wide "
+        "one has its front hex before it. They move at once, so they can change places. For a handler of `BattleSetup`. "
+        "Refused if two would share a hex or one is not free.")
 command("Battle", "obstruct", [("kind", INT), ("hex", INT)],
         "Lay an obstacle of the game's list, its lower left corner on this hex. For a handler of `FieldLaid`.")
 command("Battle", "show", [("effect", INT), ("stacks", List(INT))],
@@ -952,6 +957,7 @@ query("Battle", "targets", [("side", INT), ("spell", INT)], List(Ref("Stack")),
 command("Battle", "castAsHero", [("side", INT), ("spell", INT), ("hex", INT)],
         "The hero of a side casts a spell with all skill and power, whether or not it is in the book. It costs nothing and "
         "is not the hero's spell of this round.")
+command("Battle", "recast", [("side", INT)], "The hero of a side may cast one more spell in this round.")
 query("Battle", "spellCost", [("side", INT), ("spell", INT)], INT,
       "The spell points that a spell takes from the hero of a side in this battle.")
 command("Battle", "showAt", [("effect", INT), ("hex", INT)], "Play a picture effect of the catalog at a hex.")
@@ -1044,6 +1050,7 @@ command("Stack", "defend", [], "Let the stack defend on its turn. Refused like `
 command("Stack", "shoot", [("target", Ref("Stack"))], "One more shot. It costs ammunition.")
 command("Stack", "move", [("hex", INT)], "Go to a hex within its reach.")
 command("Stack", "dismiss", [], "Take it off the field, before anybody has acted.")
+command("Stack", "activate", [], "Its turn comes next. For a handler of `RoundStarted`.")
 command("Stack", "become", [("creature", INT), ("count", INT)],
         "Take another shape. Refused if that does not fit where it stands.")
 command("Stack", "settle", [("creature", INT), ("count", INT), ("initial", INT)],
