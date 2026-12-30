@@ -263,8 +263,7 @@ bool combatManager::HandleWindowKeys(message& msg)
     // Another stack's movement range follows the pointer, and the left
     // Shift or Ctrl key (ShowHoverRange).
     if (HDHoverExtensions()) {
-        const bool keyHeld = (GetKeyState(VK_LSHIFT) & 0x8000) != 0
-            || (GetKeyState(VK_LCONTROL) & 0x8000) != 0;
+        const bool keyHeld = KeyHeld(VK_LSHIFT) || KeyHeld(VK_LCONTROL);
         if (msg.id == MESSAGE_MOUSE_MOVE || keyHeld != m_rangeKeyHeld) {
             m_rangeKeyHeld = keyHeld;
             ShowHoverRange(msg.id == MESSAGE_MOUSE_MOVE ? StackUnderPointer(msg) : m_pointerStack);

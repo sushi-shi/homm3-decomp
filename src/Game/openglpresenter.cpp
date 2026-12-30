@@ -10,6 +10,7 @@
 #include "bitmap16.h"
 #include "hdoptions.h"
 #include "hdwindow.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "openglmenu.h"
@@ -130,9 +131,9 @@ static bool WantsSingleWindow(i32 setting)
 
 static bool WantsMonitorSize(i32 setting)
 {
-    if (setting == -1)
-        return LOBYTE(LOWORD(GetVersion())) >= 6;
-    return setting > 0;
+    if (setting == OPENGL_CHILD_SIZE_AUTO)
+        return WindowsVistaOrLater();
+    return setting > OPENGL_CHILD_SIZE_CLIENT;
 }
 
 TOpenGlPresenter::TOpenGlPresenter()
@@ -154,9 +155,6 @@ TOpenGlPresenter::~TOpenGlPresenter()
 // keyboard, the mouse and the cursor.
 static LRESULT CALLBACK SurfaceWndProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    // The last mouse message before Windows Vista, WM_XBUTTONDBLCLK, which
-    // the SDK of the original build does not name.
-    const UINT lastMouseMessage = 0x020d;
     RECT client;
     switch (msg) {
     case WM_KEYDOWN:
@@ -175,7 +173,8 @@ static LRESULT CALLBACK SurfaceWndProc(HWND window, UINT msg, WPARAM wParam, LPA
         gpPresenter->Paint(client);
         return 0;
     }
-    if (msg >= WM_MOUSEFIRST && msg <= lastMouseMessage)
+    // Up to the last mouse message before Windows Vista.
+    if (msg >= WM_MOUSEFIRST && msg <= WM_XBUTTONDBLCLK)
         return SendMessageA(GetParent(window), msg, wParam, lParam);
     return DefWindowProcA(window, msg, wParam, lParam);
 }
@@ -405,7 +404,7 @@ bool TOpenGlPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRE
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
         // Older versions of OpenGL have only the menu.
-        if ((GetKeyState(VK_CONTROL) & 0x8000) && m_renderer.Version() >= 0x300
+        if (KeyHeld(VK_CONTROL) && m_renderer.Version() >= OPENGL_VERSION_3_0
             && (wParam == VK_ADD || wParam == VK_SUBTRACT)) {
             StepFilter(wParam == VK_ADD ? 1 : -1);
             return true;

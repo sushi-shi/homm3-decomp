@@ -1505,7 +1505,7 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         THeroID hero_id = thisPlayer->heroes[pos];
         if (heroSlot >= thisPlayer->numHeroes) {
             // An empty row.
-        } else if (gHDOptions.active && (GetKeyState(VK_MENU) & 0x8000)) {
+        } else if (gHDOptions.active && KeyHeld(VK_MENU)) {
             // HD: Alt and a click trade places with the first hero.
             swap_list_entries(thisPlayer->heroes, pos, 0);
             RedrawAdvScreen(true, false);
@@ -1521,11 +1521,11 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         // HD: Left Shift moves a town up the list, Left Ctrl down, Alt
         // trades places with the first town.
         i32 other = -1;
-        if (gHDOptions.active && (GetKeyState(VK_LSHIFT) & 0x8000))
+        if (gHDOptions.active && KeyHeld(VK_LSHIFT))
             other = pos > 0 ? pos - 1 : pos;
-        else if (gHDOptions.active && (GetKeyState(VK_LCONTROL) & 0x8000))
+        else if (gHDOptions.active && KeyHeld(VK_LCONTROL))
             other = pos + 1 < thisPlayer->numTowns ? pos + 1 : pos;
-        else if (gHDOptions.active && (GetKeyState(VK_MENU) & 0x8000))
+        else if (gHDOptions.active && KeyHeld(VK_MENU))
             other = 0;
         if (other >= 0) {
             if (pos < thisPlayer->numTowns && other != pos) {
@@ -8502,8 +8502,7 @@ void advManager::CheckScreenScroll()
     if (MapDragEnabled()) {
         if (gHDOptions.dragMap == DRAG_MAP_NO_EDGE_SCROLL)
             return;
-        if (m_mapDrag.active
-            && ((GetKeyState(VK_RBUTTON) | GetKeyState(VK_MBUTTON)) & 0x8000))
+        if (m_mapDrag.active && (KeyHeld(VK_RBUTTON) || KeyHeld(VK_MBUTTON)))
             return;
     }
 
@@ -8586,9 +8585,9 @@ bool advManager::HandleMapPointer(message& msg)
             || msg.id == MESSAGE_RIGHT_BUTTON_NOTICE;
     }
     const bool pressed = msg.id == MESSAGE_MIDDLE_BUTTON_DOWN
-        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX != 0);
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX != RIGHT_BUTTON_NOTICE_UP);
     const bool released = msg.id == MESSAGE_MIDDLE_BUTTON_UP
-        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == 0);
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == RIGHT_BUTTON_NOTICE_UP);
     if (pressed) {
         if (InMapView(msg.mouseX, msg.mouseY))
             BeginMapDrag(msg.mouseX, msg.mouseY,
@@ -8608,7 +8607,7 @@ bool advManager::HandleMapPointer(message& msg)
 
     if (msg.id == MESSAGE_MOUSE_MOVE && m_mapDrag.active) {
         // A release that a popup took ends the drag too.
-        if ((GetKeyState(VK_RBUTTON) | GetKeyState(VK_MBUTTON)) & 0x8000)
+        if (KeyHeld(VK_RBUTTON) || KeyHeld(VK_MBUTTON))
             DragMapTo(msg.mouseX, msg.mouseY);
         else
             EndMapDrag();
@@ -8738,9 +8737,9 @@ void advManager::ProcessHDKey(const message& msg, bool keyTaken)
     // Left Shift held, artifacts the suit does not use stay worn.
     if (kHDArtifactSuits && msg.codeX >= KEYCODE_1 && msg.codeX <= KEYCODE_0
         && player == gpCurPlayer && player->currHero != eHeroNone
-        && !(GetKeyState(VK_LCONTROL) & 0x8000)) {
-        gpGame->GetHero(player->currHero)->PutOnSuit(
-            msg.codeX - KEYCODE_1, (GetKeyState(VK_LSHIFT) & 0x8000) != 0);
+        && !KeyHeld(VK_LCONTROL)) {
+        gpGame->GetHero(player->currHero)->PutOnSuit(msg.codeX - KEYCODE_1,
+                                                     KeyHeld(VK_LSHIFT));
         UpdBottomViewHero(true);
         advWindow->draw_bottom_view(true);
         button::PlayClickSound();

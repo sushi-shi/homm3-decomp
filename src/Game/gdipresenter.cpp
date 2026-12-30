@@ -12,6 +12,7 @@
 #include "bitmap16.h"
 #include "hdwindow.h"
 #include "hdoptions.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "remote.h"
@@ -526,7 +527,7 @@ bool TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM, LRESULT&)
     switch (msg) {
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
-        if (m_32BitFilters && (GetKeyState(VK_CONTROL) & 0x8000)) {
+        if (m_32BitFilters && KeyHeld(VK_CONTROL)) {
             if (wParam == VK_ADD)
                 ChangeFilter(1);
             else if (wParam == VK_SUBTRACT)

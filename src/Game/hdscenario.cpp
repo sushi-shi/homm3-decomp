@@ -141,7 +141,7 @@ void ListTemplates()
             TRandomMapTemplate entry;
             entry.name = name;
             entry.file = folder + "\\" + name + "\\rmg.txt";
-            if (GetFileAttributesA(entry.file.c_str()) != 0xFFFFFFFF)
+            if (GetFileAttributesA(entry.file.c_str()) != INVALID_FILE_ATTRIBUTES)
                 found.push_back(entry);
         } while (search.FindNext());
     }

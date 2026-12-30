@@ -16,7 +16,7 @@
 namespace {
 // A cursor is at most this many pixels across and down.
 const i32 MAX_CURSOR_SIZE = 128;
-const i32 STANDARD_DPI = 96;
+
 
 // The pixels the frame is drawn over, which the cursor leaves
 // transparent: cyan in RGB565, and a value no palette colour has at 32
@@ -64,9 +64,9 @@ void PointerScale(i32& acrossOver, i32& acrossUnder, i32& downOver, i32& downUnd
         downOver = gScreen.height;
     }
     const i32 dpi = PointerDpi();
-    if (dpi > STANDARD_DPI) {
-        acrossOver = gScreen.width * dpi / STANDARD_DPI;
-        downOver = gScreen.height * dpi / STANDARD_DPI;
+    if (dpi > USER_DEFAULT_SCREEN_DPI) {
+        acrossOver = gScreen.width * dpi / USER_DEFAULT_SCREEN_DPI;
+        downOver = gScreen.height * dpi / USER_DEFAULT_SCREEN_DPI;
     }
 }
 

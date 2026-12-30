@@ -302,7 +302,7 @@ static std::string ClipboardText()
             const WCHAR* wide = static_cast<const WCHAR*>(contents);
             while (length < limit && wide[length])
                 ++length;
-            text = HDTextFromUnicode(wide, length, 1251);
+            text = HDTextFromUnicode(wide, length, CODE_PAGE_CYRILLIC);
         } else {
             const char* narrow = static_cast<const char*>(contents);
             while (length < limit && narrow[length])

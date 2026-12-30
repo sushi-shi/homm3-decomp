@@ -3136,12 +3136,12 @@ bool THeroScreenWindow::OnHDMessage(message& msg)
         // a number stores one.
         if (ownTurn && msg.codeX >= KEYCODE_1 && msg.codeX < KEYCODE_1 + 10) {
             const i32 suit = msg.codeX - KEYCODE_1;
-            if (GetKeyState(VK_LCONTROL) & 0x8000) {
+            if (KeyHeld(VK_LCONTROL)) {
                 if (suit < 9)
                     gpHVHero->StoreSuit(suit);
                 return false;
             }
-            if (gpHVHero->PutOnSuit(suit, (GetKeyState(VK_LSHIFT) & 0x8000) != 0)) {
+            if (gpHVHero->PutOnSuit(suit, KeyHeld(VK_LSHIFT))) {
                 Refresh();
                 button::PlayClickSound();
             }

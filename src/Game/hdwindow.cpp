@@ -11,6 +11,7 @@
 
 #include "button.h"
 #include "hdoptions.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "prefs.h"
@@ -211,11 +212,6 @@ bool g_confinementToggled = false;
 bool g_ctrlHeld = false;
 bool g_enterHeld = false;
 bool g_sizingOrMoving = false;
-
-bool KeyHeld(i32 key)
-{
-    return (GetKeyState(key) & 0x8000) != 0;
-}
 }
 
 // Windows 8.1 and 10 have the per-monitor calls; on older systems the
@@ -261,10 +257,9 @@ SIZE OpeningMonitorRoom(bool maximized)
 
 i32 PointerDpi()
 {
-    const i32 STANDARD_DPI = 96;
     if (!gHDOptions.active || gpPresenter->Resizable())
-        return STANDARD_DPI;
-    i32 dpi = STANDARD_DPI;
+        return USER_DEFAULT_SCREEN_DPI;
+    i32 dpi = USER_DEFAULT_SCREEN_DPI;
     HDC screen = GetDC(NULL);
     if (screen) {
         dpi = GetDeviceCaps(screen, LOGPIXELSX);
@@ -331,6 +326,12 @@ void SwitchGameWindow(bool fullScreen)
     SetWindowPos(hwndApp, exStyle & WS_EX_TOPMOST ? HWND_TOPMOST : HWND_NOTOPMOST,
                  window.left, window.top, window.right - window.left,
                  window.bottom - window.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+}
+
+bool WindowsVistaOrLater()
+{
+    const i32 vista = 6;
+    return LOBYTE(LOWORD(GetVersion())) >= vista;
 }
 
 bool UnderWine()

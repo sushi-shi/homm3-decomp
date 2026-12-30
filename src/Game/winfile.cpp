@@ -334,7 +334,7 @@ void CFindFile::UseOpenableName()
     char path[MAX_PATH * 2];
     strcpy(path, m_folder);
     strcat(path, m_findData.cFileName);
-    if (GetFileAttributesA(path) != 0xFFFFFFFF)
+    if (GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES)
         return;
     strcpy(m_findData.cFileName, m_findData.cAlternateFileName);
 }

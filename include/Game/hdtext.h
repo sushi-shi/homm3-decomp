@@ -19,6 +19,8 @@ const char* HDText(const char* key, const char* english);
 i32 HDTextNumber(const char* key);
 // The Windows code page the texts are written in (1252 for English).
 i32 HDTextCodePage();
+// The Windows code page of the Cyrillic letters.
+enum { CODE_PAGE_CYRILLIC = 1251 };
 // Unicode text from a key or the clipboard in that code page. When the
 // page lacks one of the characters the whole text is written in the other
 // page, if that has them all, else with the nearest characters there are.

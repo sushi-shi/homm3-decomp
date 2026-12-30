@@ -8,6 +8,7 @@
 #include "creaturetype.h"
 #include "hdoptions.h"
 #include "iconwdgt.h"
+#include "inputmgr.h"
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
@@ -1063,7 +1064,7 @@ void type_sacrifice_window::offering_click(
 
 bool type_sacrifice_window::takes_quick_move(const type_artifact& artifact) const
 {
-    return gHDOptions.active && (GetKeyState(VK_CONTROL) & 0x8000) != 0
+    return gHDOptions.active && KeyHeld(VK_CONTROL)
         && holding_artifact.type == eArtifactNone
         && artifact.type != eArtifactNone;
 }
@@ -1927,8 +1928,8 @@ bool type_skeleton_window::quick_creature_click(i32 side, i32 slot)
 {
     if (!gHDOptions.active)
         return false;
-    const bool move = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
-    if (!move && !(GetKeyState(VK_MENU) & 0x8000))
+    const bool move = KeyHeld(VK_CONTROL);
+    if (!move && !KeyHeld(VK_MENU))
         return false;
 
     armyGroup& army = *armies[side];

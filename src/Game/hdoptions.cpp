@@ -7,6 +7,7 @@
 
 #include "crashreport.h"
 #include "hdtext.h"
+#include "hdwindow.h"
 #include "presenter.h"
 #include "resourcemanager.h"
 #include "scalers.h"
@@ -108,7 +109,7 @@ private:
 
 bool FileExists(const std::string& path)
 {
-    return GetFileAttributesA(path.c_str()) != 0xFFFFFFFF;
+    return GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 bool FileBesideExecutable(const char* name)
@@ -150,8 +151,7 @@ i32 ScalingThreadCount(i32 setting)
         processors = TScalerThreads::MAX_THREADS;
     if (setting == SCALING_THREADS_AUTOMATIC) {
         setting = processors;
-        const i32 windowsMajor = LOBYTE(LOWORD(GetVersion()));
-        if (windowsMajor < 6 && setting > 4)
+        if (!WindowsVistaOrLater() && setting > 4)
             setting = 4;
     }
     if (setting < 1)
@@ -175,7 +175,7 @@ void THDOptions::Load()
         path[0] = '\0';
     const std::string folder = std::string(path) + "_HD3_Data";
     const DWORD attributes = GetFileAttributesA(folder.c_str());
-    if (attributes == 0xFFFFFFFF || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
+    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
         return;
 
     active = true;

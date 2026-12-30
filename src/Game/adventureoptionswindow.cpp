@@ -260,7 +260,7 @@ i32 TQuickMenuWindow::WindowHandler(message& msg)
     i32 chosen = NO_ITEM;
     bool close = false;
     if (msg.id == MESSAGE_MIDDLE_BUTTON_UP
-        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == 0)) {
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == RIGHT_BUTTON_NOTICE_UP)) {
         close = true;
     } else if (msg.id == MESSAGE_WIDGET
                && msg.codeX == widget::WIDGET_DESELECT) {

@@ -2671,7 +2671,7 @@ i32 game::Load(TAbstractFile* infile)
     saved.setup();
     // HD's hidden switch: with Alt held while the game loads, red's turn
     // becomes blue's and blue's red's. The seats stay as they were saved.
-    if (gHDOptions.active && !gbRemoteOn && (GetKeyState(VK_MENU) & 0x8000)
+    if (gHDOptions.active && !gbRemoteOn && KeyHeld(VK_MENU)
         && (giCurPlayer == 0 || giCurPlayer == 1))
         giCurPlayer = 1 - giCurPlayer;
 

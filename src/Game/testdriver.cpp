@@ -97,28 +97,27 @@ struct TKey {
 };
 
 // Scan codes of the first set, as Windows passes them in WM_KEYDOWN, and
-// the virtual keys of a US keyboard. The punctuation keys go by number:
-// the SDK of the original build does not name them.
+// the virtual keys of a US keyboard.
 const TKey kKeys[] = {
     {"esc", VK_ESCAPE, 0x01, false},
     {"escape", VK_ESCAPE, 0x01, false},
-    {"minus", 0xbd, 0x0c, false},
-    {"equals", 0xbb, 0x0d, false},
+    {"minus", VK_OEM_MINUS, 0x0c, false},
+    {"equals", VK_OEM_PLUS, 0x0d, false},
     {"backspace", VK_BACK, 0x0e, false},
     {"tab", VK_TAB, 0x0f, false},
-    {"lbracket", 0xdb, 0x1a, false},
-    {"rbracket", 0xdd, 0x1b, false},
+    {"lbracket", VK_OEM_4, 0x1a, false},
+    {"rbracket", VK_OEM_6, 0x1b, false},
     {"enter", VK_RETURN, 0x1c, false},
     {"return", VK_RETURN, 0x1c, false},
     {"ctrl", VK_CONTROL, 0x1d, false},
-    {"semicolon", 0xba, 0x27, false},
-    {"apostrophe", 0xde, 0x28, false},
-    {"grave", 0xc0, 0x29, false},
+    {"semicolon", VK_OEM_1, 0x27, false},
+    {"apostrophe", VK_OEM_7, 0x28, false},
+    {"grave", VK_OEM_3, 0x29, false},
     {"shift", VK_SHIFT, 0x2a, false},
-    {"backslash", 0xdc, 0x2b, false},
-    {"comma", 0xbc, 0x33, false},
-    {"period", 0xbe, 0x34, false},
-    {"slash", 0xbf, 0x35, false},
+    {"backslash", VK_OEM_5, 0x2b, false},
+    {"comma", VK_OEM_COMMA, 0x33, false},
+    {"period", VK_OEM_PERIOD, 0x34, false},
+    {"slash", VK_OEM_2, 0x35, false},
     {"rshift", VK_SHIFT, 0x36, false},
     {"alt", VK_MENU, 0x38, false},
     {"space", VK_SPACE, 0x39, false},

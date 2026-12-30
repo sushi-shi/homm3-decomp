@@ -53,6 +53,7 @@ bool HandleWindowRules(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 // UI.ClipCursor. The presenter calls it when the picture moves.
 void UpdatePointerConfinement();
 
+bool WindowsVistaOrLater();
 // The game runs under Wine, and that on a Mac.
 bool UnderWine();
 bool UnderWineOnMac();

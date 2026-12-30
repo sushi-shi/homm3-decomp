@@ -6,14 +6,12 @@
 #include "platform.h"
 #include "message.h"
 
-// The wheel arrived with Windows 98 and NT 4; older headers lack it.
-#ifndef WM_MOUSEWHEEL
-#define WM_MOUSEWHEEL 0x020a
-#endif
-#ifndef WHEEL_DELTA
-#define WHEEL_DELTA 120
-#endif
-
+// Whether a key or a mouse button (VK_*) is held down, by the messages
+// read so far.
+inline bool KeyHeld(i32 key)
+{
+    return (GetKeyState(key) & 0x8000) != 0;
+}
 // KeyboardMessageHandler copies the low byte of the Windows scan code
 // into codeX. AsciiConvert replaces it with a character or an extended
 // code when the input manager switches to text entry.

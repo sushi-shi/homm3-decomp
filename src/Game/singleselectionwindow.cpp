@@ -8411,7 +8411,7 @@ void TSingleSelectionWindow::ListFolders()
     m_folderRows.clear();
     if (!m_folder.empty()
             && (GetFolderPath().size() >= GAME_DIRECTORY_SIZE
-                || GetFileAttributesA(GetFolderPath().c_str()) == 0xFFFFFFFF))
+                || GetFileAttributesA(GetFolderPath().c_str()) == INVALID_FILE_ATTRIBUTES))
         m_folder.erase();
     const std::string folderPath = GetFolderPath();
     GameSelectionHeadersStruct row;
