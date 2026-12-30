@@ -17,6 +17,17 @@ The rules keep the mistakes that players of the original ERA and WoG know.
 The feature `original_fixes` repairs them, and [FIXES.md](FIXES.md) lists
 each one.
 
+Three records say what was checked and how:
+
+- [played.tsv](played.tsv): every feature as it was seen in the game.
+- [reports.tsv](reports.tsv): the 724 posts of the ERA project's two bug
+  forums up to 30 December 2026, each read against these rules. `verdict`
+  is what the rules were found to do then, `now` what became of a mistake
+  that they shared. `post` is the number of the post in the forum.
+- [engine-fixes.tsv](engine-fixes.tsv): the 151 repairs of Heroes III that
+  ERA and its plugins make, and where this engine makes each of them when
+  the rules run.
+
 Use a fresh profile and a matching game, DLL and pack. Save data belongs
 to the gameplay definitions and feature selection that created it.
 Network games use Complete rules. A map cannot execute arbitrary code.
