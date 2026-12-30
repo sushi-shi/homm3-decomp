@@ -280,11 +280,12 @@ local function canStudy(c: Commander, id: Stat): boolean
     return rank < maxRank and (rank > C.mastery.none or trained(c.skills, C.mastery.basic) < limit())
 end
 
--- The two basic skills that a talent belongs to.
+-- The two basic skills that a talent belongs to. Each skill `a` shares one with
+-- every skill after it.
 local function parents(id: Talent): (Stat, Stat)
     local a = stat.attack
-    while id >= 5 - a do
-        id -= 5 - a
+    while id >= stat.speed - a do
+        id -= stat.speed - a
         a += 1
     end
     return a, a + 1 + id

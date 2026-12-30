@@ -34,7 +34,7 @@ local function levy(army: W.Army, percent: number): ({C.Creature}, {number})
     for i = 1, 7 do
         local unit = kinds[i]
         if unit < C.creature.first or (table.find(kinds, unit) or i) < i then continue end
-        local sum = 0
+        local sum: C.Amount = 0
         for j = i, 7 do
             if kinds[j] == unit then sum += fractions[j] end
         end
@@ -54,7 +54,7 @@ end
 -- The computer takes only what fits: a stack of the kind or a free place.
 local function fit(army: W.Army, kinds: {C.Creature}, take: {number})
     local held: {[C.Creature]: boolean} = {}
-    local free = 7
+    local free: C.Amount = 7
     for _, troop in ipairs(army.troops) do
         held[troop.creature] = true
         free -= 1

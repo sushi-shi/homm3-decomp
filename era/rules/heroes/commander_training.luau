@@ -68,7 +68,7 @@ end
 local function automatic(hero: W.Hero, choices: {Commanders.Promotion},
     first: Commanders.Promotion): Commanders.Promotion
     if first >= Commanders.promotion.skill then return first end
-    local weight, total = weights[hero.profession + 1], 0
+    local weight, total: C.Amount = weights[hero.profession + 1], 0
     for _, choice in ipairs(choices) do total += weight[choice + 1] end
     if total == 0 then return Commanders.promotion.none end
     local roll = G.roll(1, total)

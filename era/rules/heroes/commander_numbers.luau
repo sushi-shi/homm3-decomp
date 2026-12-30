@@ -50,7 +50,7 @@ export type Numbers = {
     additional: C.Spell, casts: number, spellRank: C.Mastery, shots: number,
     ranged: boolean, flight: boolean, twice: boolean, freeAttack: boolean, adjacent: boolean, breath: boolean,
     charge: boolean, fear: boolean, regeneration: boolean, overWalls: boolean, longShot: boolean, closeShot: boolean,
-    block: number, penetration: number, paralyze: number, absorb: number,  -- in percent
+    block: C.Amount, penetration: number, paralyze: number, absorb: number,  -- in percent
     deathStare: boolean, poison: boolean,
     ward: "none" | "fireShield" | "mirror",
     counters: number,
