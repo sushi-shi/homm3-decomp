@@ -94,6 +94,24 @@ private:
         MARK_ID = 300,
         SLIDER_ID = 1000
     };
+    // m_marked while no town is marked.
+    enum { NO_MARK = -1 };
+    // The rows with a stripe above and below each, and the buttons under
+    // them.
+    enum ELayout {
+        ROWS_X = 32,
+        ROWS_Y = 163,
+        SLIDER_X = 277,
+        // Rows a click beside the slider's box moves the list.
+        SLIDER_PAGE = 18,
+        OK_X = ROWS_X,
+        CANCEL_X = 228,
+        BUTTONS_Y = 483
+    };
+    // tp_sel.def, laid over the portrait of a row.
+    enum EMarkFrame { MARK_FRAME_EMPTY = 0, MARK_FRAME_MARKED = 1 };
+    // itpa.def, for a row without a town.
+    enum { EMPTY_PORTRAIT_FRAME = 0 };
     static void SliderMoved(i32 position, heroWindow* window);
     bool Reaches(const town* entry) const;
     bool Greyed(const town* entry) const;
