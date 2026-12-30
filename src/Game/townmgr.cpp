@@ -967,6 +967,9 @@ void townObject::Draw(i32 incFrame, bool drawHotspots)
                     currFrame = GUILD_LIT_FIRST_FRAME;
             }
         } else {
+            // A rule can tear the guild down while the town is on the screen.
+            if (currFrame >= GUILD_LIT_FIRST_FRAME)
+                currFrame -= GUILD_LIT_FIRST_FRAME;
             objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
                           objIcon->GetHeight(),
                           gpWindowManager->screenBitmap, x, y, false, true);
