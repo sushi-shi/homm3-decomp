@@ -43,7 +43,7 @@ end
 
 local function gather(hero: W.Hero)
     local career = A.following(hero)
-    if career.path ~= A.path.explorer or career.level ~= 5 then return end
+    if career.path ~= A.path.explorer or career.level ~= C.mastery.grandmaster then return end
     local rank = growthRank(hero)
     for _, troop in ipairs(hero.army.troops) do
         local creature = game:creature(troop.creature)
@@ -143,12 +143,12 @@ end
 local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
     if not player or game.day == 1 then return end
-    if game.weekday == 1 then
+    if game.weekday == C.weekday.monday then
         each(player, gather)
         each(player, companion)
     end
     each(player, estates)
-    if game.weekday == 1 then
+    if game.weekday == C.weekday.monday then
         each(player, statue)
         each(player, pendant)
     end
@@ -166,7 +166,7 @@ end
 
 local function followers(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
-    if player and game.day > 1 and game.weekday == 1 then each(player, glyph) end
+    if player and game.day > 1 and game.weekday == C.weekday.monday then each(player, glyph) end
 end
 
 local function gathered(hero: W.Hero, tier: number): number

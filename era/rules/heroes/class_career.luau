@@ -13,6 +13,7 @@ local Careers = require("./careers")
 local Facts = require("./class_facts")
 local Officers = require("./officer_classes")
 local Paths = require("./career_progression")
+local Records = require("./class_records")
 local Windows = require("./class_windows")
 
 local rules: Career.Rules = {
@@ -57,10 +58,10 @@ local function improve(hero: W.Hero, level: number)
         local count = A.count(A.sets.Honor, leader.worn)
         if count < 2 then return end
         if A.chance(if count == 4 then 50 else 20) then
-            local id = G.roll(0, 23)
+            local id = G.roll(0, Records.upgrade.last)
             local grade = Careers.machine[id]
             local old = grade:get(hero)
-            if old == 0 or (old == 1 and A.chance(50)) then
+            if old == 0 or (old == Records.grade.first and A.chance(50)) then
                 local design = B.design(id)
                 grade:set(hero, old + 1)
                 if owner.present then
@@ -69,7 +70,7 @@ local function improve(hero: W.Hero, level: number)
             end
         end
         if count >= 3 and A.chance(25) then
-            local stat = G.roll(0, 3)
+            local stat = G.roll(C.primary.attack, C.primary.knowledge)
             if hero:primaryRoom(stat) > 0 then
                 if owner.present then ui:message(text.honorSkill(), {C.picture.primarySkillAttack + stat, 1}) end
                 hero:improve(stat, 1)
@@ -77,9 +78,9 @@ local function improve(hero: W.Hero, level: number)
         end
     elseif level > 5 and level <= 50 then
         for _ = 1, level do
-            local id = G.roll(0, 23)
-            if Careers.machine[id]:get(hero) == 0 and B.trained(leader, B.design(id).grades[1]) then
-                Careers.machine[id]:set(hero, 1)
+            local id = G.roll(0, Records.upgrade.last)
+            if Careers.machine[id]:get(hero) == 0 and B.trained(leader, B.design(id).grades[Records.grade.first]) then
+                Careers.machine[id]:set(hero, Records.grade.first)
                 break
             end
         end
