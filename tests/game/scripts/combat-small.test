@@ -8,13 +8,10 @@ wait idle 1500
 key down
 wait idle 1500
 key kp1
-wait window TDialogBox
-wait idle 500
-key enter
 wait window TCombatWindow
 wait idle 2000
 dump frame panel
-# Two rounds in which every stack of ours defends fill the log.
+# Two rounds in which both stacks of ours defend fill the log.
 key d
 wait idle 3000
 key d
