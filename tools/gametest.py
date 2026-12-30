@@ -76,6 +76,9 @@ MANIFESTS = TESTS / "references"
 # The scripts that make saved games for others, and the suite they are.
 SAVES = SCRIPTS / "saves"
 SAVES_SUITE = "saves"
+# "saved-game mod/NAME" loads the game the HD mod saved at the end of the
+# test NAME, from the folder saved-games/mod of the mod's pictures.
+MOD_SAVES = "mod/"
 CONFIG_FILE = Path.home() / ".config" / "homm3" / "tests.toml"
 
 # Every Wine audio driver off, no Mono or Gecko prompt, no menu entries.
@@ -1560,20 +1563,31 @@ def save_job(suites, name):
                     SAVES / (name + ".test"), maps)
 
 
-def plan_saved_games(jobs, suites, results_dir):
+def plan_saved_games(jobs, skipped, suites, results_dir, hd_references):
     """Give each job the file of the saved game it loads or makes, and
     return the runs that make them, which come first: those selected and
-    those the other jobs need."""
+    those the other jobs need. A job whose saved game the HD mod should have
+    made, and which is not there, goes to the skipped ones."""
     saves = {job["test"]: job for job in jobs
              if job["suite"] == SAVES_SUITE and job["script"].parent == SAVES}
     others = [job for job in jobs if saves.get(job["test"]) is not job]
-    for job in others:
+    for job in list(others):
         name = saved_game_of(job["script"])
         if not name:
             continue
         if not job["hd"]:
             sys.exit("gametest: %s loads the saved game %s, but saved games"
                      " are made with the HD data" % (job["script"], name))
+        if name.startswith(MOD_SAVES):
+            job["saved_game"] = hd_references and hd_references \
+                / "saved-games" / (name + ".GM1")
+            if not job["saved_game"] or not job["saved_game"].is_file():
+                others.remove(job)
+                skipped.append({
+                    "suite": job["suite"], "variant": job["variant"],
+                    "test": job["test"], "status": "skipped", "problems": [
+                        "no saved game %s of the HD mod's" % name]})
+            continue
         if name not in saves:
             saves[name] = save_job(suites, name)
         job["saved_game"] = results_dir / "saved-games" / (name + ".GM1")
@@ -1598,7 +1612,8 @@ def command_run(args):
             sys.exit("gametest: no script %s" % job["script"])
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     results_dir = results_root(args.work) / (stamp + "-" + args.label)
-    save_jobs, jobs = plan_saved_games(jobs, suites, results_dir)
+    save_jobs, jobs = plan_saved_games(jobs, skipped, suites, results_dir,
+                                       args.hd_references)
     for job in save_jobs + jobs:
         if job["hd"] and (args.hd_data is None
                           or not args.hd_data.is_dir()):
@@ -1689,7 +1704,8 @@ def command_run(args):
             manifests[suite] = read_manifest(suite)
         compare(result, job["dir"], args.references, manifests[suite],
                 suite, args.hd_references, accepted)
-        if job["saved_game"] and result.get("hd"):
+        if job["saved_game"] and result.get("hd") \
+                and results_dir in job["saved_game"].parents:
             result["hd_saved_game"] = saved_game_note(
                 job["saved_game"], args.hd_references / "saved-games"
                 / job["saved_game"].name)

@@ -244,6 +244,11 @@ When a saved game is not made, the tests that need it fail and say so.
 The suite's `script-maps` name the scenarios of a script that needs others
 than Arrogance; its test in another suite has its own `maps`.
 
+`saved-game mod/NAME` loads a game the HD mod itself saved: the one it wrote
+at the end of its recording of the test `NAME` (`include common/save-game`),
+kept as `saved-games/mod/NAME.GM1` beside the mod's pictures. Without that
+file the test is skipped.
+
 `common/load-game` loads it, seeds the random numbers, since loading takes
 some, and puts the pointer at 400,300. The map is that of the first day,
 centred on the hero or the town that was selected. A town's new buildings
