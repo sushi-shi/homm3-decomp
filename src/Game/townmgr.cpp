@@ -6665,10 +6665,16 @@ void townManager::DoTownTavern()
     }
 }
 
-// An Inferno gate can send the visitor to another friendly Inferno
-// with a gate and an empty visiting slot.
-void townManager::DoTownGate()
+// The town an Inferno gate can send the visitor to: another friendly
+// Inferno with a gate and an empty visiting slot. The HD edition lists
+// them as Town Portal does, with HD+ the allies' too.
+static i32 ChooseGateTown(const town* currTown)
 {
+    if (gHDOptions.active && kHDTownPortalWindow) {
+        TTownPortalWindow gates(NULL);
+        return gates.Choose();
+    }
+
     TTownGateWindow* gateWindow = new TTownGateWindow(false);
     if (gateWindow == NULL)
         MemError();
@@ -6688,10 +6694,15 @@ void townManager::DoTownGate()
 
     gateWindow->DoModal();
     delete gateWindow;
+    return gpWindowManager->dialogReturn;
+}
 
-    if (gpWindowManager->dialogReturn != NO_TOWN_ID) {
+void townManager::DoTownGate()
+{
+    const i32 destination = ChooseGateTown(currTown);
+    if (destination != NO_TOWN_ID) {
         town* fromTown = currTown;
-        currTown = gpGame->GetTown(gpWindowManager->dialogReturn);
+        currTown = gpGame->GetTown(destination);
         MoveHero(fromTown, currTown);
 
         // Retail bug: g_activeTownSlot keeps the old town. The list on the
