@@ -4072,7 +4072,9 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
         MemError();
     SetWinText(heroWin, WIN_TEXT_HERO);
 
-    if (gpCurPlayer->IsLocalHuman()
+    // A dismissed hero must stand on its cell. The level-up window's hero
+    // cannot be dismissed, and may be in the middle of a visit.
+    if (!g_heroScreenFromLevelUp && gpCurPlayer->IsLocalHuman()
         && gpCurPlayer->currHero == gpHVHero->id) {
         NewmapCell* cell = gpAdvManager->GetCell(gpHVHero->get_location());
         if (cell->type != HERO || !cell->is_trigger)
