@@ -10,6 +10,7 @@
 #include "button.h"
 #include "creaturetype.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
@@ -43,11 +44,12 @@ const float hill_fort_discount[kNumCreatureLevels] = {
     0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f
 };
 
-// The window casts the usual drop shadow and its background is drawn in
-// the player's colour, like the other dialogs. The original had neither.
+// In the HD edition the window casts the usual drop shadow and its
+// background is drawn in the player's colour, like the other dialogs. The
+// original has neither.
 THillFortWindow::THillFortWindow()
     : heroWindow(gScreen.originX + 50, gScreen.originY + 50, 652, 348,
-                 SAVEBACK | DROP_SHADOW)
+                 gHDOptions.active ? SAVEBACK | DROP_SHADOW : SAVEBACK)
 {
     g_hillFortView = this;
     hero* currentHero = gpGame->GetCurrHero();
@@ -58,7 +60,8 @@ THillFortWindow::THillFortWindow()
         0, 0, 652, 348, BACKGROUND_ID,
         "APhlftBk.pcx",
         widget::BITMAP_BORDER);
-    background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
+    if (gHDOptions.active)
+        background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
     Widgets.push_back(new textWidget(
         0, 20, 652, 348, gQuickViewText[HILL_FORT],

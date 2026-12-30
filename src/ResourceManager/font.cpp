@@ -4,6 +4,7 @@
 #include "font.h"
 
 #include "bitmap16.h"
+#include "resourcemanager.h"
 
 // Never called.
 // An empty font has no glyph data to count.
@@ -314,8 +315,8 @@ static i32 bearingGlyphIndex(char glyph)
 
 // Align the block vertically, then fit and align each line. Braces
 // affect the color but take no space in the line measurement.
-// A highlighted run that wraps stays highlighted on the next line. The
-// original started every line unhighlighted.
+// In the HD edition a highlighted run that wraps stays highlighted on the
+// next line; the original starts every line unhighlighted.
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x,
                              i32 y, i32 boxWidth, i32 boxHeight,
                              font::TColor color_scheme, u32 justification,
@@ -414,11 +415,13 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x,
                           pos - lineStart, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos, highlighted);
-        for (i32 brace = lineStart; brace <= pos && brace < limit; ++brace) {
-            if (str[brace] == '{')
-                highlighted = true;
-            else if (str[brace] == '}')
-                highlighted = false;
+        if (ResourceManager::HDCorrections()) {
+            for (i32 brace = lineStart; brace <= pos && brace < limit; ++brace) {
+                if (str[brace] == '{')
+                    highlighted = true;
+                else if (str[brace] == '}')
+                    highlighted = false;
+            }
         }
         currY += fs.height;
         // Retail bug: this skips the space or newline that ended the line. A

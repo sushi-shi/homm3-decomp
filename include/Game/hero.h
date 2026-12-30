@@ -388,7 +388,10 @@ public:
     i32 get_number_in_backpack(bool countWarMachines) const;
     void AddSpell(i32 whichSpell);
 
-    void Deallocate(bool bGameLoaded, bool remote_move);
+    // behindScreen: the hero is dismissed on a screen that covers the
+    // adventure map, which then neither selects another hero nor draws.
+    void Deallocate(bool bGameLoaded, bool remote_move,
+                    bool behindScreen = false);
     void UpdateArmies();
     void HeroScreenUpdate();
     void GetArmyStrengths(u32*);
@@ -477,6 +480,9 @@ public:
     void rotate_backpack_right();
     void ApplyBattleWinTemps();
     void ApplyBattleLossTemps();
+    // Take back from a copy made before a battle what the battle changed:
+    // artifacts, spells, spell points, experience, level and skills.
+    void UndoBattle(const hero& before);
     void remove_artifact(TArtifactSlot slot);
     // A negative slot selects the first legal position.
     bool equip_artifact(const type_artifact& artifact, TArtifactSlot slot);

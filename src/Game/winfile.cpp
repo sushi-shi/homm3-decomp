@@ -7,6 +7,8 @@
 
 #include "winfile.h"
 
+#include "hdoptions.h"
+
 File::File()
 {
     Init();
@@ -320,10 +322,13 @@ bool CFindFile::FindNext()
 }
 
 // A long name with characters outside the ANSI code page comes back with
-// question marks and cannot be opened under that name. Such an entry
-// takes its short name instead. The name is tested in the folder searched.
+// question marks and cannot be opened under that name. In the HD edition
+// such an entry takes its short name instead. The name is tested in the
+// folder searched.
 void CFindFile::UseOpenableName()
 {
+    if (!gHDOptions.active)
+        return;
     if (m_findData.cAlternateFileName[0] == 0)
         return;
     char path[MAX_PATH * 2];

@@ -35,6 +35,11 @@ enum EMessageId {
     MESSAGE_EXECUTIVE = 0x4000
 };
 
+// With the HD data folder the extra value of a key press holds this bit
+// and, in its low byte, the character the key types on the player's
+// keyboard layout, 0 for none (inputManager::AsciiConvert).
+const i32 MESSAGE_KEY_TYPED = 0x10000;
+
 // A zero result continues dispatch to the next manager.
 enum EMessageDispatchResult {
     MESSAGE_DISPATCH_CONSUME = 0x1,

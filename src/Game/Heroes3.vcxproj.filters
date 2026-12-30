@@ -57,6 +57,9 @@
     <ClCompile Include="artifact.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="artifactpicture.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="basemgr.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -573,6 +576,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\artifact.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\artifactpicture.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\artifact_type.h">

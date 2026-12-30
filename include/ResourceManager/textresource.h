@@ -793,6 +793,10 @@ public:
 
     const char* operator[](i32 i) const { return GetText(i); }
 
+    // Show a line of another text in place of this one's. The other text
+    // must stay loaded.
+    void ShowLineOf(const TTextResource& other, i32 row) { Text[row] = other.Text[row]; }
+
 private:
     TTextVector Text;
     char* Data;
@@ -829,6 +833,19 @@ public:
     {
         assert((r >= 0) && (r < Spreadsheet.size()));
         return *Spreadsheet[r];
+    }
+
+    // Move a column behind all others, so that the ones after it move up.
+    void MoveColumnToEnd(u32 column)
+    {
+        for (u32 r = 0; r < Spreadsheet.size(); ++r) {
+            TStringVector& row = *Spreadsheet[r];
+            for (u32 c = column; c + 1 < row.size(); ++c) {
+                char* const moved = row[c];
+                row[c] = row[c + 1];
+                row[c + 1] = moved;
+            }
+        }
     }
 
 private:

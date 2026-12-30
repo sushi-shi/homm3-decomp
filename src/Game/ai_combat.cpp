@@ -1111,8 +1111,15 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
 
             if (defeatedHero)
                 defeatedHero->remove_artifact(eArtifactHolyGrail);
-            if (!retreated && defeatedHero)
-                defeatedHero->TransferArtifacts(current_hero);
+            // Retail bug: the artifacts go the wrong way, from the winner to
+            // the loser, who is then gone with them. With HD+ the winner
+            // takes the loser's.
+            if (!retreated && defeatedHero) {
+                if (gHDOptions.hdPlus)
+                    current_hero->TransferArtifacts(defeatedHero);
+                else
+                    defeatedHero->TransferArtifacts(current_hero);
+            }
 
             if (enemy_town)
                 gpGame->ClaimTown(enemy_town->id, current_hero->playerOwner, false, true);
@@ -1187,14 +1194,12 @@ i32 AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         0.5, 0.5, 1.0, 1.25, 1.25
     };
     // A creature id past the last war machine (a map made for another
-    // edition, or damaged data) has no traits to simulate. In the HD
-    // edition the computer never attacks such an army; otherwise the
-    // estimate reads past the creature tables, as the game always did.
-    if (gHDOptions.active) {
-        for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            if (defending_army.armies[slot] > eCreatureArrowTower)
-                return AI_INVALID_ARMY_VALUE;
-        }
+    // edition, or damaged data) has no traits to simulate: the computer
+    // never attacks such an army. The original's estimate read past the
+    // creature tables.
+    for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+        if (defending_army.armies[slot] > eCreatureArrowTower)
+            return AI_INVALID_ARMY_VALUE;
     }
     armyGroup local_army = attacking_hero->heroArmy;
     armyGroup local_defender = defending_army;

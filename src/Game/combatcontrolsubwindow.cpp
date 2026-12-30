@@ -3,6 +3,7 @@
 #include "combatcontrolsubwindow.h"
 
 #include "advmgr.h"
+#include "bitmap16.h"
 #include "bitmap816.h"
 #include "border.h"
 #include "button.h"
@@ -16,9 +17,11 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "resourcemanager.h"
+#include "scalers.h"
 #include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
+#include "town.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "widget.h"
@@ -40,30 +43,31 @@ i32 CombatPanelHeight(ECombatPanelLayout layout)
 
 namespace {
 // The seven commands of both bars, in the order they are made: where each
-// sits in the original, status line and queue layouts, panel relative.
+// sits in the original, status line, queue and tidy layouts, panel
+// relative.
 struct TPanelButton {
     i32 id;
     i32 help;
     i32 hotkey;
-    i32 x[3];
-    i32 y[3];
+    i32 x[COMBAT_PANEL_LAYOUT_COUNT];
+    i32 y[COMBAT_PANEL_LAYOUT_COUNT];
 };
 
 const TPanelButton kPanelButtons[] = {
     { TCombatWindow::COMBAT_SURRENDER_ID, COMBAT_HELP_SURRENDER, KEYCODE_S,
-      { 54, 55, 4 }, { 5, 4, 4 } },
+      { 54, 55, 4, 55 }, { 5, 4, 4, 4 } },
     { TCombatWindow::COMBAT_RETREAT_ID, COMBAT_HELP_RETREAT, KEYCODE_R,
-      { 105, 106, 51 }, { 5, 4, 4 } },
+      { 105, 106, 51, 106 }, { 5, 4, 4, 4 } },
     { TCombatWindow::COMBAT_OPTIONS_ID, COMBAT_HELP_OPTIONS, KEYCODE_O,
-      { 3, 4, 4 }, { 5, 4, 43 } },
+      { 3, 4, 4, 4 }, { 5, 4, 43, 4 } },
     { TCombatWindow::COMBAT_AUTO_COMBAT_ID, COMBAT_HELP_AUTO_COMBAT, KEYCODE_A,
-      { 156, 157, 51 }, { 5, 4, 43 } },
+      { 156, 157, 51, 157 }, { 5, 4, 43, 4 } },
     { TCombatWindow::COMBAT_CAST_SPELL_ID, COMBAT_HELP_CAST_SPELL, KEYCODE_C,
-      { 645, 646, 752 }, { 5, 4, 4 } },
+      { 645, 646, 752, 646 }, { 5, 4, 4, 4 } },
     { TCombatWindow::COMBAT_WAIT_ID, COMBAT_HELP_WAIT, KEYCODE_W,
-      { 696, 697, 705 }, { 5, 4, 43 } },
+      { 696, 697, 705, 697 }, { 5, 4, 43, 4 } },
     { TCombatWindow::COMBAT_DEFEND_ID, COMBAT_HELP_DEFEND, KEYCODE_D,
-      { 747, 748, 752 }, { 5, 4, 43 } }
+      { 747, 748, 752, 748 }, { 5, 4, 43, 4 } }
 };
 }
 
@@ -167,11 +171,11 @@ void type_combat_sub_window::DisableAllButtons()
 }
 
 namespace {
-const char* const kControlBarPicture[] = {
-    "cbar.pcx", "hd3_cbar.pcx", "hdq_cbar.pcx"
+const char* const kControlBarPicture[COMBAT_PANEL_LAYOUT_COUNT] = {
+    "cbar.pcx", "hd3_cbar.pcx", "hdq_cbar.pcx", "hd_cbar.pcx"
 };
-const char* const kPlacementBarPicture[] = {
-    "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx"
+const char* const kPlacementBarPicture[COMBAT_PANEL_LAYOUT_COUNT] = {
+    "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx", "hd_copla.pcx"
 };
 
 // The queue's cells and the status line of the queue layout, panel
@@ -192,11 +196,14 @@ const i32 QUEUE_STATUS_HEIGHT = 19;
 // the messages share the status line, and the scroll arrows are hidden.
 // The queue is left out where nobody watches the turns: in quick combat,
 // while the computer fights a battle on its own and after the battle.
+// Both arrows and the message area of the other HD layouts stand a pixel
+// further right and up than the original's.
 TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
                                                  ECombatPanelLayout layout)
     : type_combat_sub_window(parent, kControlBarPicture[layout], layout)
 {
     std::vector<widget*> new_widgets;
+    const i32 shift = layout == COMBAT_PANEL_ORIGINAL ? 0 : 1;
 
     if (layout == COMBAT_PANEL_QUEUE)
         m_rolloverWidget = new bitmapBackedTextWidget(
@@ -205,7 +212,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
             TCombatWindow::COMBAT_ROLLOVER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     else
-        m_rolloverWidget = new bitmapBackedTextWidget(214, 7, 400, 32, "",
+        m_rolloverWidget = new bitmapBackedTextWidget(214 + shift, 7 - shift, 400, 32, "",
             "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
             TCombatWindow::COMBAT_ROLLOVER_ID,
             font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
@@ -214,7 +221,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
         gCombatWindowHelp[COMBAT_HELP_ROLLOVER].RightClick, true);
     new_widgets.push_back(m_rolloverWidget);
 
-    m_logScrollUpButton = new type_func_button(624, 5, 18, 17,
+    m_logScrollUpButton = new type_func_button(624 + shift, 5 - shift, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
         "ComSlide.def", TCombatWindow::scroll_up);
     m_logScrollUpButton->set_help_text(
@@ -224,7 +231,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     m_logScrollUpButton->set_hotkey(KEYCODE_UP);
     new_widgets.push_back(m_logScrollUpButton);
 
-    m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
+    m_logScrollDownButton = new type_func_button(624 + shift, 24 - shift, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
         "ComSlide.def", TCombatWindow::scroll_down,
         SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);
@@ -245,7 +252,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
         for (i32 cell = 0; cell < QUEUE_CELL_COUNT; cell++) {
             TBattleQueueCell* queueCell = new TBattleQueueCell(
                 QUEUE_CELL_X + cell * QUEUE_CELL_STEP, QUEUE_CELL_Y,
-                FIRST_QUEUE_CELL_ID + cell);
+                FIRST_QUEUE_CELL_ID + cell, &m_queuePortraits);
             m_queueCells.push_back(queueCell);
             new_widgets.push_back(queueCell);
         }
@@ -366,7 +373,100 @@ void TCombatControlSubWindow::FrameQueueStack(const army* stack)
     FrameQueueCell(framed);
 }
 
-TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id)
+namespace {
+// A pixel of a screen format picture as 0x00RRGGBB, and back.
+u32 GetPictureColor(const Bitmap16Bit& picture, i32 x, i32 y)
+{
+    if (TrueColorScreen())
+        return *picture.GetMap32(x, y) & 0xffffff;
+    const u32 pixel = *picture.GetMap(x, y);
+    if (Bitmap16Bit::green_mask == 0x7e0)
+        return Pixel32FromRGB565(pixel);
+    return ((pixel & 0x7c00) << 9) | ((pixel & 0x3e0) << 6) | ((pixel & 0x1f) << 3);
+}
+
+void SetPictureColor(Bitmap16Bit& picture, i32 x, i32 y, u32 color)
+{
+    if (TrueColorScreen())
+        *picture.GetMap32(x, y) = color;
+    else if (Bitmap16Bit::green_mask == 0x7e0)
+        *picture.GetMap(x, y) = static_cast<u16>(((color >> 8) & 0xf800)
+            | ((color >> 5) & 0x7e0) | ((color >> 3) & 0x1f));
+    else
+        *picture.GetMap(x, y) = static_cast<u16>(((color >> 9) & 0x7c00)
+            | ((color >> 6) & 0x3e0) | ((color >> 3) & 0x1f));
+}
+
+// A frame of one of the game's portrait sets at the queue's size, or NULL
+// when the set has no such frame.
+Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
+{
+    CSprite* sprite = ResourceManager::GetSprite(spriteName);
+    if (!sprite)
+        return NULL;
+    Bitmap16Bit* portrait = NULL;
+    if (frame >= 0 && frame < sprite->GetNumFrames()) {
+        const i32 width = sprite->GetWidth();
+        const i32 height = sprite->GetHeight();
+        Bitmap16Bit full(width, height);
+        full.FillRect(0, 0, width, height, 0);
+        sprite->Draw(0, frame, 0, 0, width, height, &full, 0, 0, false, true);
+
+        std::vector<u32> from(width * height);
+        std::vector<u32> to(TQueuePortraits::WIDTH * TQueuePortraits::HEIGHT);
+        TPixelPlane source = { &from[0], width, height, width };
+        TPixelPlane target = {
+            &to[0], TQueuePortraits::WIDTH, TQueuePortraits::HEIGHT, TQueuePortraits::WIDTH
+        };
+        i32 x;
+        i32 y;
+        for (y = 0; y < height; y++) {
+            for (x = 0; x < width; x++)
+                source.Row(y)[x] = GetPictureColor(full, x, y);
+        }
+        ReducePicture(source, target, !TrueColorScreen());
+        portrait = new Bitmap16Bit(target.width, target.height);
+        for (y = 0; y < target.height; y++) {
+            for (x = 0; x < target.width; x++)
+                SetPictureColor(*portrait, x, y, target.Row(y)[x]);
+        }
+    }
+    ResourceManager::Dispose(sprite);
+    return portrait;
+}
+}
+
+TQueuePortraits::TQueuePortraits()
+    : m_town(NULL)
+{
+}
+
+TQueuePortraits::~TQueuePortraits()
+{
+    for (u32 creature = 0; creature < m_creatures.size(); creature++)
+        delete m_creatures[creature];
+    delete m_town;
+}
+
+const Bitmap16Bit* TQueuePortraits::Get(i32 creature)
+{
+    if (creature == eCreatureArrowTower) {
+        const town* besieged = gpCombatManager->combatTown;
+        if (!m_town && besieged)
+            m_town = MakeQueuePortrait("itpt.def", besieged->townType * 2);
+        return m_town;
+    }
+    if (creature < 0)
+        return NULL;
+    if (static_cast<u32>(creature) >= m_creatures.size())
+        m_creatures.resize(creature + 1, NULL);
+    if (!m_creatures[creature])
+        m_creatures[creature] = MakeQueuePortrait(
+            "TwCrPort.def", creature + CREATURE_PORTRAIT_FIRST_FRAME);
+    return m_creatures[creature];
+}
+
+TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id, TQueuePortraits* portraits)
 {
     initialize(x, y, WIDTH, HEIGHT, id, widget::BORDER);
     m_stack = NULL;
@@ -381,7 +481,7 @@ TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id)
     m_frames[FRAME_PLAIN] = ResourceManager::GetBitmap816("hdq_frm0.pcx");
     m_frames[FRAME_CURRENT] = ResourceManager::GetBitmap816("hdq_sel1.pcx");
     m_frames[FRAME_OTHER] = ResourceManager::GetBitmap816("hdq_sel2.pcx");
-    m_portraits = ResourceManager::GetSprite("cprsmall.def");
+    m_portraits = portraits;
 }
 
 TBattleQueueCell::~TBattleQueueCell()
@@ -391,7 +491,6 @@ TBattleQueueCell::~TBattleQueueCell()
     ResourceManager::Dispose(m_neutralStrip);
     for (i32 frame = 0; frame < 3; frame++)
         ResourceManager::Dispose(m_frames[frame]);
-    ResourceManager::Dispose(m_portraits);
 }
 
 void TBattleQueueCell::ShowStack(army* stack, i32 player)
@@ -420,13 +519,12 @@ void TBattleQueueCell::ShowNothing()
 
 //   +--------------------------------------+  38 x 54, the frame on top
 //   | +----------------------------------+ |
-//   | | portrait, or the round's number  | |  background 36 x 50 at 1, 2
-//   | | and the word "round"             | |
+//   | | portrait, or the round's number  | |  background 36 x 50 at 1, 2,
+//   | | and the word "round"             | |  portrait 37 x 39 over it
 //   | +----------------------------------+ |
 //   | count on the owner's colour, 38 x 13 |  at 0, 40
 //   +--------------------------------------+
 //
-// Small portraits (32 x 32) stand centred in the place of the picture.
 // A tower shows a count of one: it shoots as one archer.
 void TBattleQueueCell::Draw() const
 {
@@ -439,9 +537,10 @@ void TBattleQueueCell::Draw() const
     m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
                        screen, left + 1, top + 2, true);
     if (m_stack) {
-        m_portraits->Draw(0, m_type + CREATURE_PORTRAIT_FIRST_FRAME, 0, 0,
-                          m_portraits->GetWidth(), m_portraits->GetHeight(),
-                          screen, left + 3, top + 5, false, true);
+        const Bitmap16Bit* portrait = m_portraits->Get(m_type);
+        if (portrait)
+            portrait->Draw(0, 0, portrait->GetWidth(), portrait->GetHeight(),
+                           screen, left + 1, top + 2, false);
         Bitmap816* strip = m_neutralStrip;
         if (m_player >= 0) {
             strip = m_ownerStrip;

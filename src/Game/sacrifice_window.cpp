@@ -2,6 +2,7 @@
 #include "game.h"
 #include "sacrifice_window.h"
 
+#include "artifactpicture.h"
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
@@ -76,7 +77,8 @@ bool type_doll_slot_widget::handle_click(
 {
     if (down_click) {
         type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
-        window->artifact_click(m_slot, right_click);
+        if (right_click || !window->offer_from_doll(m_slot))
+            window->artifact_click(m_slot, right_click);
         return true;
     }
     return false;
@@ -104,7 +106,8 @@ bool type_backpack_slot_widget::handle_click(
 {
     if (down_click) {
         type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
-        window->backpack_click(m_slot, right_click);
+        if (right_click || !window->offer_from_backpack(m_slot))
+            window->backpack_click(m_slot, right_click);
         return true;
     }
     return false;
@@ -134,7 +137,8 @@ bool type_artifact_offering_widget::handle_click(
 {
     if (down_click) {
         type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
-        window->offering_click(m_itemNumber, right_click);
+        if (right_click || !window->take_offering_back(m_itemNumber))
+            window->offering_click(m_itemNumber, right_click);
         return true;
     }
     return false;
@@ -222,6 +226,9 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, i32 cur_player)
         widget_id++, "iOkay.def", exit_click);
     new_widget = exitButton;
     exitButton->set_hotkey(KEYCODE_ENTER);
+    // The HD edition's Escape leaves too.
+    if (gHDOptions.active)
+        exitButton->set_hotkey(KEYCODE_ESCAPE);
     new_widget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].Rollover, NULL, true);
     Widgets.push_back(new_widget);
@@ -687,7 +694,7 @@ static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifa
         slot_widget->set_visible(false);
         slot_widget->set_help_text(NULL, NULL, true);
     } else {
-        slot_widget->SetIconFrame(artifact.type);
+        SetArtifactIcon(*slot_widget, artifact);
         slot_widget->set_visible(true);
         slot_widget->set_help_text(
             akArtifactTraits[artifact.type].m_name, NULL, true);
@@ -725,7 +732,8 @@ void type_sacrifice_window::update_slot(TArtifactSlot slot)
         update_artifact_widget(slot_back_widgets[slot], artifact);
 
         slot_widgets[slot]->set_visible(true);
-        slot_widgets[slot]->SetIconFrame(ARTIFACT_HIGHLIGHT_FRAME);
+        SetArtifactIcon(*slot_widgets[slot],
+                        TArtifact(ARTIFACT_HIGHLIGHT_FRAME));
         slot_widgets[slot]->set_help_text(
             slot_back_widgets[slot]->get_help_text(), NULL, true);
     } else {
@@ -900,8 +908,7 @@ void type_sacrifice_window::pick_up_artifact(
     }
     update_offering(current_artifact_widget, current_artifact_value,
                     holding_artifact);
-    gpMouseManager->SetPointer(holding_artifact.type,
-                               mouseManager::ARTIFACT_SET);
+    SetArtifactPointer(holding_artifact);
     update_all_slots();
     DrawWindow(true);
 }
@@ -1049,6 +1056,61 @@ void type_sacrifice_window::offering_click(
     }
 }
 
+bool type_sacrifice_window::takes_quick_move(const type_artifact& artifact) const
+{
+    return gHDOptions.active && (GetKeyState(VK_CONTROL) & 0x8000) != 0
+        && holding_artifact.type == eArtifactNone
+        && artifact.type != eArtifactNone;
+}
+
+i32 type_sacrifice_window::find_free_offering() const
+{
+    for (u32 i = 0; i < artifact_offerings.size(); ++i) {
+        if (artifact_offerings[i].type == eArtifactNone)
+            return i;
+    }
+    return -1;
+}
+
+bool type_sacrifice_window::offer_from_doll(TArtifactSlot slot)
+{
+    if (!takes_quick_move(current_hero->get_artifact(slot)))
+        return false;
+    const i32 place = find_free_offering();
+    if (place < 0
+        || (slot >= eArtifactSlotWarMachine1 && slot <= eArtifactSlotSpellbook))
+        return true;
+    artifact_click(slot, false);
+    offering_click(place, false);
+    button::PlayClickSound();
+    return true;
+}
+
+bool type_sacrifice_window::offer_from_backpack(i32 slot)
+{
+    if (!takes_quick_move(current_hero->get_backpack(slot)))
+        return false;
+    const i32 place = find_free_offering();
+    if (place < 0)
+        return true;
+    backpack_click(slot, false);
+    offering_click(place, false);
+    button::PlayClickSound();
+    return true;
+}
+
+bool type_sacrifice_window::take_offering_back(i32 slot)
+{
+    if (!takes_quick_move(artifact_offerings[slot]))
+        return false;
+    if (current_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
+        return true;
+    offering_click(slot, false);
+    backpack_click(0, false);
+    button::PlayClickSound();
+    return true;
+}
+
 i32 type_sacrifice_window::scroll_backpack_left(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1098,11 +1160,8 @@ i32 type_sacrifice_window::scroll_backpack_right(message& msg)
 bool type_sacrifice_window::add_artifact(
     type_artifact artifact, TArtifactSlot source)
 {
-    i32 i;
-    for (i = 0; i < artifact_offerings.size(); ++i)
-        if (artifact_offerings[i].type == eArtifactNone)
-            break;
-    if (i == artifact_offerings.size())
+    const i32 i = find_free_offering();
+    if (i < 0)
         return false;
 
     artifact_offerings[i].set(artifact, source, current_hero);
@@ -1152,7 +1211,8 @@ i32 type_sacrifice_window::empty_backpack(message& msg)
 
 // Retail bug: All Artifacts checks slots 0 through 15, then the
 // backpack. It skips the fifth miscellaneous slot added in Shadow
-// of Death along with the catapult and spellbook.
+// of Death along with the catapult and spellbook. The HD edition offers
+// the fifth miscellaneous slot too, before the others.
 i32 type_sacrifice_window::all_artifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1167,6 +1227,14 @@ i32 type_sacrifice_window::all_artifacts(message& msg)
         type_artifact artifact;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
+        if (gHDOptions.active && gpGame->iGameType >= GAME_TYPE_SOD) {
+            artifact = window->current_hero->get_artifact(eArtifactSlotMisc5);
+            if (artifact.type != eArtifactNone
+                && window->add_artifact(artifact, eArtifactSlotMisc5)) {
+                window->current_hero->remove_artifact(eArtifactSlotMisc5);
+                window->update_slot(eArtifactSlotMisc5);
+            }
+        }
         for (slot = 0; slot < eArtifactSlotWarMachine4; ++slot) {
             artifact = window->current_hero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone) {
@@ -1237,10 +1305,27 @@ i32 type_sacrifice_window::sacrifice(message& msg)
             window->total_experience);
         window->total_experience = 0;
         window->update_experience();
+        // A new level's window can open the hero screen (HD edition),
+        // where the artifacts and the army change.
+        if (gHDOptions.active)
+            window->show_hero_again();
         window->DrawWindow(true);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
+}
+
+void type_sacrifice_window::show_hero_again()
+{
+    if (sacrificing_artifacts) {
+        update_all_slots();
+        update_backpack();
+        return;
+    }
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+        update_creature_offering(creature_offerings[i]);
+    all_creatures_button->enable(
+        current_hero->heroArmy.get_creature_total() > 1);
 }
 
 i32 type_sacrifice_window::sacrifice_creatures(message& msg)
@@ -1535,6 +1620,22 @@ i32 type_sacrifice_window::WindowHandler(message& msg)
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
+    // The wheel turns the backpack strip as its arrows do (HD edition).
+    if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
+        && (kHDArtifactMerchantExtensions & 1)) {
+        if (sacrificing_artifacts
+            && current_hero->get_number_in_backpack(true)
+                > i32(backpack_widgets.size())) {
+            const bool left = msg.codeX > 0;
+            msg.codeX = widget::WIDGET_DESELECT;
+            msg.qualifier = 0;
+            if (left)
+                scroll_backpack_left(msg);
+            else
+                scroll_backpack_right(msg);
+        }
+        return MESSAGE_DISPATCH_CONSUME;
+    }
     if (msg.id == MESSAGE_MOUSE_MOVE)
         return gpWindowManager->ConvertToHover(msg);
     return 0;
@@ -1802,9 +1903,53 @@ void type_skeleton_window::update(i32 group, i32 index)
     army_label[group][index]->set_help_text(result.c_str(), NULL, true);
 }
 
+// A stack moved with Ctrl takes the same slot across, or the first empty
+// one, and never joins a stack there. With no empty slot nothing moves.
+bool type_skeleton_window::quick_creature_click(i32 side, i32 slot)
+{
+    if (!gHDOptions.active)
+        return false;
+    const bool move = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+    if (!move && !(GetKeyState(VK_MENU) & 0x8000))
+        return false;
+
+    armyGroup& army = *armies[side];
+    if (move) {
+        armyGroup& other = *armies[1 - side];
+        const i32 target = other.armies[slot] == eCreatureNone
+            ? slot : other.GetFirstEmptySlot();
+        if (target < 0)
+            return true;
+        if (army.armies[slot] != eCreatureNone) {
+            other.armies[target] = army.armies[slot];
+            other.numTroops[target] = army.numTroops[slot];
+            army.Dismiss(slot);
+            button::PlayClickSound();
+        }
+    } else {
+        army.Combine(slot);
+    }
+
+    selected_group = -1;
+    selected_index = -1;
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        select_border[0][i]->set_visible(false);
+        select_border[1][i]->set_visible(false);
+        update(0, i);
+        update(1, i);
+    }
+    update_buttons();
+    widget::clear_hover_widget();
+    DrawWindow(true);
+    return true;
+}
+
 void type_skeleton_window::creature_click(
     i32 side, i32 slot, bool right_click)
 {
+    if (quick_creature_click(side, slot))
+        return;
+
     TCreatureType type = armies[side]->armies[slot];
 
     if (right_click

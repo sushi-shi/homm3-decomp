@@ -711,6 +711,11 @@ public:
     i32 ExperienceValueOfStack(i32 whichGroup);
     void MakeCreaturesVanish();
     bool IsQuickCombat() const;
+    // HD+: the results window offers to fight the battle again by hand
+    // (advManager::DoCombat says for which battles), and whether the
+    // player took the offer.
+    bool m_replayOffered;
+    bool m_replayChosen;
 
 private:
     void FreeArmies();

@@ -396,8 +396,10 @@ TAdventureMapWindow::TAdventureMapWindow()
     // This string lives through widget creation but stays empty.
     std::string unusedText;
 
+    // Without scroll arrows the taller panel's hero list starts higher.
+    const i32 heroListTop = tallPanel ? TALL_PANEL_HERO_SLOT_Y : LOCATOR_TOP;
     buttonX = HERO_PORTRAIT_LEFT;
-    buttonY = LOCATOR_TOP;
+    buttonY = heroListTop;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_PORTRAIT_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
@@ -410,7 +412,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
-    buttonY = LOCATOR_TOP;
+    buttonY = heroListTop;
     for (i = 0; i < m_heroSlots; ++i) {
         m_heroLocators[i] = new bitmapBorder(
             buttonX, buttonY, buttonWidth, buttonHeight,
@@ -420,7 +422,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     buttonX = HERO_STRIP_LEFT + 1;
-    buttonY = LOCATOR_TOP + 1;
+    buttonY = heroListTop + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
@@ -434,7 +436,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     buttonX = HERO_PORTRAIT_LEFT + LOCATOR_PORTRAIT_WIDTH + 1;
-    buttonY = LOCATOR_TOP + 1;
+    buttonY = heroListTop + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
@@ -504,8 +506,8 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     bottom_view = NULL;
-    ResourceDisplay = new TResourceDisplay(this, false);
     FitToScreen();
+    ResourceDisplay = new TResourceDisplay(this, TResourceDisplay::BAR_MAP);
     if (tallPanel)
         AddTallPanelButtons();
 }
@@ -564,7 +566,8 @@ void TAdventureMapWindow::AddTallPanelButtons()
 //     |      |  width  += stretchX    |            |
 //     |      |  height += stretchY    |            |
 // 556 |      +- rollover, chat entry -+            |  y += stretchY
-// 575 +-- resource bar and date -------------------+  y += stretchY
+// 575 +-- resource bar and date -------------------+  TResourceDisplay
+//                                                     places itself
 //
 // A taller panel (gScreen.panelExtraHeight) moves its button block and
 // the town list's down arrow down by as much; the hero and town lists
@@ -587,7 +590,6 @@ void TAdventureMapWindow::FitToScreen()
     if (stretchX == 0 && stretchY == 0)
         return;
     const i32 panelLeft = 600;
-    const i32 barTop = 575;
     const i32 buttonBlockLeft = 678;
     const i32 buttonBlockRight = 742;
     const i32 buttonBlockTop = 227;
@@ -605,17 +607,12 @@ void TAdventureMapWindow::FitToScreen()
         } else if (w == chatEdit || w == RolloverWidget) {
             w->width = static_cast<i16>(w->width + stretchX);
             w->y = static_cast<i16>(w->y + stretchY);
-        } else if (w->y >= barTop) {
-            w->y = static_cast<i16>(w->y + stretchY);
-            if (w->x >= panelLeft)
-                w->x = static_cast<i16>(w->x + stretchX);
         } else if (w->x >= panelLeft) {
             w->x = static_cast<i16>(w->x + stretchX);
         }
     }
     chatEdit->textWidth = static_cast<i16>(chatEdit->textWidth + stretchX);
     chatEdit->textY = static_cast<i16>(chatEdit->textY + stretchY);
-    ResourceDisplay->Y += stretchY;
 }
 
 TAdventureMapWindow::~TAdventureMapWindow()
@@ -1068,7 +1065,8 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
         if (update)
             gpWindowManager->UpdateScreen(
                 gScreen.stretchX + HERO_STRIP_LEFT,
-                LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                LOCATOR_ROW_HEIGHT * which
+                    + (TallPanel() ? TALL_PANEL_HERO_SLOT_Y : LOCATOR_TOP),
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
 }

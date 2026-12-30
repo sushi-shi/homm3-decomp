@@ -760,6 +760,7 @@ public:
     i32 GetNumLevels();
     bool contains(i32 x, i32 y, i32 z) const;
     bool contains(type_point point) const;
+    bool names_cell(i32 x, i32 y, i32 z) const;
 
 private:
     const NewmapCell* zCell(i32 x, i32 y, i32 z) const;
@@ -898,6 +899,15 @@ inline bool NewfullMap::contains(i32 x, i32 y, i32 z) const
 inline bool NewfullMap::contains(type_point point) const
 {
     return contains(point.x, point.y, point.z);
+}
+
+// Whether the sum that finds a place's cell stays inside the map cells. A
+// place left or right of the map still names a cell of a neighbouring row.
+inline bool NewfullMap::names_cell(i32 x, i32 y, i32 z) const
+{
+    const i32 levels = HasTwoLevels ? 2 : 1;
+    const i32 index = x + y * Size + z * Size * Size;
+    return index >= 0 && index < Size * Size * levels;
 }
 
 inline const NewmapCell* NewfullMap::zCell(i32 x, i32 y, i32 z) const

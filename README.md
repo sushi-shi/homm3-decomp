@@ -72,7 +72,8 @@ A change starts on the branch that owns it and follows the solid arrows from the
 - [HD fixes](docs/hd-fixes.md)
 - The HD edition's additions: the [menus](docs/hd-menus.md), the
   [adventure map](docs/hd-adventure.md), the [town, hero and trade
-  windows](docs/hd-town.md), the [battle](docs/hd-combat.md) and the
+  windows](docs/hd-town.md), the [battle](docs/hd-combat.md), the
+  [screen size and pictures](docs/hd-screen.md) and the
   [graphics modes](docs/hd-graphics.md)
 
 ## Build

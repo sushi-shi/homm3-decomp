@@ -1,0 +1,26 @@
+# The Castle Gate of an Inferno town in the HD edition (docs/hd-town.md):
+# the list of the towns with a gate. The hero's own town, the only one
+# here, is greyed, and OK stays disabled when it is marked.
+include common/to-map
+setup town 3
+key t
+wait idle 500
+key enter
+# The Order of Fire greets the visiting hero.
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+click 276 219
+wait window TTownPortalWindow
+wait idle 500
+dump frame gate
+click 333 191
+wait idle 500
+dump frame own-town-marked
+key esc
+wait window TTownScreenWindow
+wait idle 1000
+dump frame town
+quit

@@ -8,7 +8,8 @@ with approved references. One command builds the game and runs it all.
 
 [Quick start](#quick-start) · [Scripts](#writing-a-script) ·
 [Suites](#suites) · [References](#references-and-approval) ·
-[Runs](#what-a-run-does) · [Gaps](#known-gaps)
+[Runs](#what-a-run-does) · [Several copies](#several-copies-by-hand) ·
+[Gaps](#known-gaps)
 
 ## Quick start
 
@@ -135,6 +136,7 @@ numbers in the game.
 | `setup artifact ID SLOT [SPELL]` | Put an artifact on the hero's doll; `pack` for the slot puts it in the backpack. SPELL is a scroll's spell. |
 | `setup army SLOT CREATURE COUNT` | Set a stack of the hero. |
 | `setup garrison SLOT CREATURE COUNT` | Set a stack of the open town's army. |
+| `setup class CLASS` | Give the hero another class (0 Knight, 2 Ranger ...), for windows that depend on it. |
 | `setup level` | Give the hero the experience for one more level. |
 | `setup altar` | Open the Altar of Sacrifice for the hero. |
 
@@ -178,8 +180,12 @@ whatever order a feature gives it; `maps = "all"` keeps every map.
 runs one script, compares nothing and keeps what it wrote.
 
 Every 32-bit picture also fails its test when it shows pure cyan, the
-sprites' transparent colour, which the game never draws. At 16 bits
-ordinary colours near cyan round to it, so only an `assert` looks there.
+sprites' transparent colour, which the game draws on purpose in one place
+only: HD's frame round the battle queue's cell of the stack under the
+pointer (`hdq_sel2`; its own transparent colour is magenta). A variant's
+`key-colour-areas` in `suites.toml` names the rectangles where the colour
+is allowed. At 16 bits ordinary colours near cyan round to it, so only an
+`assert` looks there.
 
 ## Suites
 
@@ -192,6 +198,7 @@ HD data folder, the values written to the player's settings file
 | --- | --- | --- |
 | `unchanged` | Without `_HD3_Data`, every scripted screen and window list is identical, pixel for pixel, to what the reference engine build shows. | That unscripted screens are unchanged, or anything about sound, video timing or the network. |
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved. | That they look like HD's: approval says someone looked, not that it matches the mod. |
+| `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
 | `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, and the game draws the same screens. | How the window looks: the pictures are the screen buffer, before any scaling. `driver.log` says `shown with GDI` when the display has no OpenGL. |
 
 ### The reference engine build
@@ -284,6 +291,14 @@ run for a day.
 tree's latest results and failures younger than a day; `clean --all`
 deletes all of this tree's results, and the prefixes when no runner uses
 them.
+
+## Several copies by hand
+
+To try a network game on one machine, set `<Debug.Multi.Count> = 1` in the
+player's `sod.ini` and start the game up to four times: each copy opens a
+window in its own corner of the screen, in the order top left, top right,
+bottom left, bottom right. `<Sys.AutoLobbyIn> = 1` with it skips the films
+at the start. Every copy uses the same settings file.
 
 ## Known gaps
 

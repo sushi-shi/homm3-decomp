@@ -687,6 +687,8 @@ combatManager::combatManager()
     fortificationLevel = eFortificationNone;
     bCombatShowIt = 0;
     netMsgHandlerPause = NULL;
+    m_replayOffered = false;
+    m_replayChosen = false;
 }
 
 // The archer owns two sprite handles. Their constructors and destructors
@@ -3169,15 +3171,14 @@ void combatManager::PlaceArmyInGrid(const army& a, i32 hex)
 // Its 311-pixel window can cover the top 30 pixels of the controls.
 //
 // An arrow tower stands off the hex grid. A defending hero with Artillery
-// controls the towers, so T in battle can ask for one. In the HD edition
-// a tower shows the castle's tower report. Otherwise its window is placed
-// by a hex looked up past the end of the grid, as the game always did,
-// which can crash.
+// controls the towers, so T in battle can ask for one. It shows the
+// castle's tower report, as a right click on the keep does. The original
+// placed a creature window by a hex looked up past the end of the grid.
 void combatManager::ViewArmy(army* thisArmy, i32 isQuickView)
 {
     if (!thisArmy)
         return;
-    if (gHDOptions.active && thisArmy->armyType == eCreatureArrowTower) {
+    if (thisArmy->armyType == eCreatureArrowTower) {
         ViewCastleBallista(isQuickView);
         return;
     }

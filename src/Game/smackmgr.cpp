@@ -10,6 +10,7 @@
 
 #include "binkmanager.h"
 #include "bitmap16.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
@@ -573,14 +574,33 @@ std::string get_video_file_name()
     return path;
 }
 
+// An archive of the game disc, heroes3.vid or heroes3.snd. Only a build
+// that checks the disc reads it there. The HD edition also looks in its
+// folder _HD3_Data\CD Data, where a player can keep a copy. Neither
+// archive is needed: the game asks them for what its own DATA folder lacks.
+static HANDLE OpenDiscArchive(const std::string& discPath)
+{
+    HANDLE file = INVALID_HANDLE_VALUE;
+#if HOMM3_CHECK_GAME_DISC
+    file = CreateFileA(discPath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL,
+        OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+#endif
+    if (file == INVALID_HANDLE_VALUE && gHDOptions.active) {
+        // Without a backslash find_last_of returns npos, and npos + 1 is 0.
+        const std::string name =
+            "CD Data\\" + discPath.substr(discPath.find_last_of('\\') + 1);
+        file = CreateFileA(gHDOptions.DataPath(name.c_str()).c_str(), GENERIC_READ,
+            FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    }
+    return file;
+}
+
 bool LoadAnimHeaders()
 {
     DWORD nread;
 
-#if HOMM3_CHECK_GAME_DISC
-    AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
-        FILE_SHARE_READ, NULL, OPEN_EXISTING,
-        FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    AnimFile = OpenDiscArchive(get_video_file_name());
     if (AnimFile != INVALID_HANDLE_VALUE) {
         ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
         AnimHeader = new AnimHeaderStruct[numAnim + 2];
@@ -588,7 +608,6 @@ bool LoadAnimHeaders()
     } else {
         AnimFile = NULL;
     }
-#endif
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -664,20 +683,17 @@ bool LoadSoundHeaders()
         ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
     }
 
-#if HOMM3_CHECK_GAME_DISC
     char path[52];
     strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
-    g_discSoundFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
-        OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    g_discSoundFile = OpenDiscArchive(path);
     if (g_discSoundFile != INVALID_HANDLE_VALUE) {
         ReadFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread, NULL);
         g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
         ReadFile(g_discSoundFile, g_discSoundHeaders,
             sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
     }
-#endif
     return true;
 }
 

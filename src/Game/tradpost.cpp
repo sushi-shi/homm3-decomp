@@ -10,6 +10,7 @@
 #include "game.h"
 #include "hdoptions.h"
 #include "advmgr.h"
+#include "artifactpicture.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -1563,6 +1564,7 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, i32 i)
 
     if (artifact.type == eArtifactNone) {
         msg.codeY = i + MARKET_ARTIFACT_ICON_FIRST_ID;
+        BroadcastMessage(msg);
     } else {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_ACTIVE;
@@ -1571,10 +1573,8 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, i32 i)
         msg.codeY = i + MARKET_ARTIFACT_ICON_FIRST_ID;
         msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         BroadcastMessage(msg);
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact.type;
+        SetArtifactIcon(*this, msg.codeY, artifact);
     }
-    BroadcastMessage(msg);
     if (leftResource == i)
         msg.codeX = widget::WIDGET_SET_STATUS;
     else
@@ -2317,8 +2317,7 @@ void TSellArtifactWindow::UpdateMisc5Place()
     }
     WidgetSetStatus(MARKET_MISC5_SLOT_ID, widget::WIDGET_ACTIVE);
     WidgetSetStatus(MARKET_MISC5_ICON_ID, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME, MARKET_MISC5_ICON_ID,
-                     artifact.type);
+    SetArtifactIcon(*this, MARKET_MISC5_ICON_ID, artifact);
     if (leftResource == MARKET_MISC5_OFFER)
         WidgetSetStatus(MARKET_MISC5_SLOT_ID, widget::WIDGET_DRAWN);
     else
@@ -2429,18 +2428,17 @@ void TSellArtifactWindow::Update(bool bUpdate)
         if (leftResource != -1 && rightResource != -1) {
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
-                msg.codeY = MARKET_OFFER_ARTIFACT_ID;
+                type_artifact offered;
                 if (leftResource == MARKET_MISC5_OFFER) {
-                    msg.extra = g_dealHero->get_artifact(eArtifactSlotMisc5).type;
+                    offered = g_dealHero->get_artifact(eArtifactSlotMisc5);
                 } else if (leftResource < kNumRoEArtifactSlots) {
-                    msg.extra = g_dealHero->get_artifact(TArtifactSlot(
-                        leftResource)).type;
+                    offered = g_dealHero->get_artifact(TArtifactSlot(leftResource));
                 } else {
-                    msg.extra = g_dealHero->get_backpack(
+                    offered = g_dealHero->get_backpack(
                         (leftResource + g_tradeBackpackScroll - kNumRoEArtifactSlots)
-                        % g_dealHero->get_number_in_backpack(true)).type;
+                        % g_dealHero->get_number_in_backpack(true));
                 }
-                BroadcastMessage(msg);
+                SetArtifactIcon(*this, MARKET_OFFER_ARTIFACT_ID, offered);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_OFFER_TEXT_ID;
                 msg.extra = reinterpret_cast<intptr_t>(gText);
@@ -2929,14 +2927,10 @@ void TSellArtifactWindow::UpdateMarketBackpack()
 {
     i32 k = 0;
     i32 numInBackpack = g_dealHero->get_number_in_backpack(true);
-    message msg;
-    msg.id = MESSAGE_WIDGET;
-    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     while (k < MARKET_BACKPACK_SLOTS && k < numInBackpack) {
-        msg.codeY = k + MARKET_BACKPACK_ICON_FIRST_ID;
-        msg.extra = g_dealHero->get_backpack(
-            (g_tradeBackpackScroll + k) % numInBackpack).type;
-        BroadcastMessage(msg);
+        SetArtifactIcon(*this, k + MARKET_BACKPACK_ICON_FIRST_ID,
+                        g_dealHero->get_backpack(
+                            (g_tradeBackpackScroll + k) % numInBackpack));
         k++;
     }
 }

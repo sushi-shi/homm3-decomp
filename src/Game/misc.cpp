@@ -10,6 +10,7 @@
 #include "misc.h"
 
 #include "combatoptionswindow.h"
+#include "gamefolders.h"
 #include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -77,7 +78,10 @@ void GenerateUniqueSystemID()
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    i32 value = 0;
+    // The original added the clock three times into a signed number. On a
+    // computer up for more than eight days that turned negative, and the
+    // characters were read from in front of the table.
+    u32 value = 0;
     value += Random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[2] = characters[value % numCharacters];
     value += Random(1, 999999) + GameTime::Get();
@@ -574,6 +578,10 @@ void ReadPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
     ReadPrefsFromRegistry();
+    // The HD edition replaces what a file name cannot hold in the stored
+    // ID, so that the transfer files can always be made.
+    if (gHDOptions.active)
+        strcpy(gConfig.cUniqueSystemID, FileSystemName(gConfig.cUniqueSystemID).c_str());
     sprintf(gConfig.cCurRemoteReceive,
         "RMT%sRC.BIN",
         gConfig.cUniqueSystemID);

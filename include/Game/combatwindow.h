@@ -88,7 +88,8 @@ public:
     // The layout of the panel (combatcontrolsubwindow.h) and the window's
     // height with it. The HD edition on a screen at least 664 pixels high
     // chooses between the status line and the battle queue by the
-    // UI.Battle.Queue setting.
+    // UI.Battle.Queue setting; on a lower screen it has only its tidier
+    // bars.
     static ECombatPanelLayout ChooseLayout();
     static i32 WindowHeight(ECombatPanelLayout layout);
     static void PlaceBattleWindow(ECombatPanelLayout layout);
@@ -121,17 +122,20 @@ public:
     // highlighted on the battlefield.
     bool m_queueHovered;
 
-    // The HD layouts' status line under the panel: help for what the
-    // pointer is on and, with the queue, the latest message (combat_message
-    // without keep, handle_widget_hover). NULL in the original layout.
+    // The status line of the taller panels: help for what the pointer is
+    // on and, with the queue, the latest message (combat_message without
+    // keep, handle_widget_hover). NULL in the 44-pixel panels.
     bitmapBackedTextWidget* m_statusLine;
     // Each logged message of the battle as one line, for the log window.
     std::vector<std::string> m_combatLog;
     void SetStatusText(const char* text);
     // The combat log window: H, the log button of the queue layout, or a
-    // click on the message area. HD layouts only.
-    bool HasCombatLog() const { return m_statusLine != NULL; }
+    // click on the message area. The HD edition has it on every screen.
+    bool HasCombatLog() const;
     void ShowCombatLog();
+    // On a screen too low for the taller panels the mouse wheel moves the
+    // panel's two message lines.
+    bool WheelScrollsMessages() const;
     // The message area, the panel's or the status line with the queue,
     // as a button that opens the log (COMBAT_LOG_AREA_ID).
     border* m_messageArea;

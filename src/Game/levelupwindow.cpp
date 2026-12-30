@@ -9,12 +9,14 @@
 #include "exec.h"
 #include "game.h"
 #include "advmgr.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "netgame.h"
 #include "recruit.h"
 #include "remote.h"
 #include "soundmgr.h"
@@ -31,7 +33,8 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill,
                                i32 first_choice, i32 second_choice)
     : CAdvPopup(gScreen.originX + 205, gScreen.originY + 65, 385, 470,
                 SAVEBACK | DROP_SHADOW),
-      left_skill(first_choice), right_skill(second_choice), Selected(0)
+      left_skill(first_choice), right_skill(second_choice), Selected(0),
+      m_hero(thisHero)
 {
     Widgets.reserve(NWIDGETS);
 
@@ -168,8 +171,80 @@ TLevelUpWindow::~TLevelUpWindow()
     delete_widgets();
 }
 
+// The full hero screen, or its quick view, without Dismiss. In a hot-seat
+// game the hero may belong to another player than the one whose turn it
+// is, a defender who won for instance, so the hero's owner is the current
+// player while the screen is open.
+void TLevelUpWindow::ShowHero(bool quickView)
+{
+    const i32 turn = giCurPlayer;
+    playerData* const turnPlayer = gpCurPlayer;
+    if (iMPNetProtocol == MP_HOTSEAT && m_hero->playerOwner >= 0) {
+        giCurPlayer = m_hero->playerOwner;
+        gpCurPlayer = &gpGame->player[giCurPlayer];
+    }
+    SetHeroScreenFromLevelUp(true);
+    HeroView(m_hero->id, 1, 1, quickView);
+    SetHeroScreenFromLevelUp(false);
+    giCurPlayer = turn;
+    gpCurPlayer = turnPlayer;
+}
+
+// Two presses on a skill within SKILL_DOUBLE_CLICK_MS accept the window's
+// choice (HD edition). The presses on the left and on the right skill are
+// told apart, and the times outlive the window, as in HD.
+const u32 SKILL_DOUBLE_CLICK_MS = 300;
+
+struct TSkillPress {
+    bool m_pending;
+    u32 m_time;
+
+    bool IsSecond();
+};
+
+static TSkillPress g_leftSkillPress;
+static TSkillPress g_rightSkillPress;
+
+bool TSkillPress::IsSecond()
+{
+    const u32 now = GameTime::Get();
+    if (m_pending && now - m_time < SKILL_DOUBLE_CLICK_MS) {
+        m_pending = false;
+        return true;
+    }
+    m_pending = true;
+    m_time = now;
+    return false;
+}
+
 i32 TLevelUpWindow::WindowHandler(message& msg)
 {
+    if (gHDOptions.active && kHDLevelUpExtensions && msg.id == MESSAGE_WIDGET) {
+        if (msg.codeY == PORTRAIT_ID
+            && (msg.codeX == widget::WIDGET_SELECT
+                || msg.codeX == widget::WIDGET_RIGHT_SELECT)) {
+            ShowHero(msg.codeX == widget::WIDGET_RIGHT_SELECT);
+        } else if (msg.codeX == widget::WIDGET_SELECT) {
+            bool accept = false;
+            switch (msg.codeY) {
+            case SKILLICON_1_ID:
+            case SKILLBORDER_1_ID:
+                accept = g_leftSkillPress.IsSecond();
+                break;
+            case SKILLICON_2_ID:
+            case SKILLBORDER_2_ID:
+                accept = g_rightSkillPress.IsSecond();
+                break;
+            }
+            // As the release of OK.
+            if (accept) {
+                msg.codeX = widget::WIDGET_DESELECT;
+                msg.codeY = DIALOG_RETURN_OK;
+                msg.qualifier = 0;
+            }
+        }
+    }
+
     if (!giDialogTimeout) {
         i32 result = CAdvPopup::WindowHandler(msg);
         if (result) {

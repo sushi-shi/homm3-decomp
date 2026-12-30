@@ -5,15 +5,18 @@
 
 #include "hdoptions.h"
 
+#include "crashreport.h"
 #include "hdtext.h"
 #include "presenter.h"
 #include "resourcemanager.h"
+#include "widget.h"
 
 THDOptions gHDOptions;
 
 // Without the HD data folder: the game as it always was.
 THDOptions::THDOptions()
     : active(false),
+      noMenuFilm(false),
       resolutionX(800),
       resolutionY(600),
       hiRezCore(false),
@@ -63,6 +66,7 @@ THDOptions::THDOptions()
       windowX(0),
       windowY(0)
 {
+    memset(menuPlaces, 0, sizeof(menuPlaces));
 }
 
 namespace {
@@ -424,6 +428,44 @@ void THDOptions::ReloadSettings()
         m_settings.Load(m_settingsPath.c_str());
 }
 
+// MainMenuItemsRects has four numbers for each button; the names between
+// them are free text.
+void THDOptions::ReadMenuPlaces(const THDIni& pack)
+{
+    static const char buttons[] = "MainMenuItemsRects";
+    static const char sign[] = "NewLoadGameRect";
+    if (pack.GetInt("ReplaceMainMenuItems", 0, 0) == 1
+        && pack.ValueCount(buttons) >= 4 * MENU_BUTTON_COUNT) {
+        for (i32 item = 0; item < MENU_BUTTON_COUNT; ++item) {
+            TMenuPlace& place = menuPlaces[item];
+            place.x = pack.GetInt(buttons, 4 * item, 0);
+            place.y = pack.GetInt(buttons, 4 * item + 1, 0);
+            place.width = pack.GetInt(buttons, 4 * item + 2, 0);
+            place.height = pack.GetInt(buttons, 4 * item + 3, 0);
+        }
+    }
+    if (pack.GetInt("ReplaceNewLoadGame", 0, 0) == 1 && pack.ValueCount(sign) >= 4) {
+        TMenuPlace& place = menuPlaces[MENU_NEW_LOAD_SIGN];
+        place.x = pack.GetInt(sign, 0, 0);
+        place.y = pack.GetInt(sign, 1, 0);
+        place.width = pack.GetInt(sign, 2, 0);
+        place.height = pack.GetInt(sign, 3, 0);
+    }
+    if (pack.GetInt("NotPlaySodCredits", 0, 0) != 0)
+        noMenuFilm = true;
+}
+
+void PlaceMenuItem(widget* item, EMenuItem which)
+{
+    const THDOptions::TMenuPlace& place = gHDOptions.menuPlaces[which];
+    if (!item || place.width <= 0 || place.height <= 0)
+        return;
+    item->x = static_cast<i16>(place.x);
+    item->y = static_cast<i16>(place.y);
+    item->width = static_cast<i16>(place.width);
+    item->height = static_cast<i16>(place.height);
+}
+
 std::string THDOptions::DataPath(const char* relative) const
 {
     return dataFolder + "\\" + relative;
@@ -507,6 +549,10 @@ namespace {
 // short has them registered from the list, present or not.
 void AddResourceFolder(const std::string& folder)
 {
+    THDIni pack;
+    if (pack.Load((folder + "\\Pack.ini").c_str()))
+        gHDOptions.ReadMenuPlaces(pack);
+
     const i32 listed = ResourceManager::AddOverrideFolder(folder.c_str());
     THDIni files;
     if (!files.Load((folder + "\\Files.ini").c_str()))
@@ -585,7 +631,9 @@ void HDStartUp()
     if (gHDOptions.useSingleCpuCore)
         UseSingleProcessor();
     HDLoadTexts();
+    HDInstallCrashReport();
     AddResourceFolders();
+    ResourceManager::SetHDCorrections(true);
 }
 
 Bitmap816* HDRequiredPicture(const char* fileName)

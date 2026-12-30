@@ -66,7 +66,7 @@ public:
     virtual i32 Main(message& msg);
     void SetPalette(const char* palette_name);
     void SetImage(const char* bitmap_name);
-    void SetPlayerPaletteColors(i32 whichPlayer);
+    virtual void SetPlayerPaletteColors(i32 whichPlayer);
 };
 
 class Bitmap16Bit;

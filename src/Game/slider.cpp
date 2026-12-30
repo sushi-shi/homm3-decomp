@@ -316,10 +316,61 @@ i32 slider::Main(message& msg)
         if (status & WIDGET_SELECTED)
             return Deselect(msg);
         goto passOn;
+
+    // Every slider level with the pointer takes the turn, and the window
+    // may use it too.
+    case MESSAGE_MOUSE_WHEEL:
+        TurnWheel(msg);
+        return 0;
     }
 
 passOn:
     return widget::Main(msg);
+}
+
+// The mouse wheel (HD edition) moves the slider by a state for each
+// notch, away from the player towards the start. The pointer need not be
+// on the slider, only level with it, so a list scrolls with the pointer
+// over its rows:
+//
+//     +----------------------+---+
+//     | row                  | ^ |
+//     | row        *         | # |   * the pointer, between the top and
+//     | row                  | v |     the bottom of a vertical slider
+//     +----------------------+---+
+//
+// A horizontal slider asks the same of its left and right ends.
+void slider::TurnWheel(const message& msg)
+{
+    if (!(status & WIDGET_DRAWN) || (status & WIDGET_DIMMED))
+        return;
+    i32 along;
+    i32 extent;
+    if (width > height) {
+        along = msg.mouseX - parentWindow->x - x;
+        extent = width;
+    } else {
+        along = msg.mouseY - parentWindow->y - y;
+        extent = height;
+    }
+    if (along < 0 || along > extent)
+        return;
+
+    i32 state = currentState - msg.codeX;
+    if (state >= numStates)
+        state = numStates - 1;
+    if (state < 0)
+        state = 0;
+    if (state == currentState)
+        return;
+    SetState(state);
+    oldState = currentState;
+    Draw();
+    gpWindowManager->UpdateScreen(
+        parentWindow->x + x, parentWindow->y + y, width, height);
+    on_state_change();
+    if (sliderFunction)
+        sliderFunction(currentState, parentWindow);
 }
 
 i32 slider::Select(message& msg, bool dragging)

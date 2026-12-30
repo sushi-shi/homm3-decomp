@@ -64,7 +64,9 @@
 #include "winfile.h"
 #include "winmgr.h"
 #include "canvas.h"
+#include "crashreport.h"
 #include "gamefolders.h"
+#include "hdheropicker.h"
 #include "hdoptions.h"
 #include "hdscenario.h"
 #include "hdtext.h"
@@ -1719,8 +1721,11 @@ public:
         g_scenarioSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
     }
 
+    // The HD edition's text boxes keep every key while they have the focus.
     virtual bool IgnoreKey(message& msg)
     {
+        if (gHDOptions.active && (kHDTextEditExtensions & 1))
+            return false;
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_UP:
@@ -1813,8 +1818,7 @@ public:
             }
             message typed = msg;
             gpInputManager->AsciiConvert(typed);
-            const char c = GetCharPressed(typed);
-            return c != 0 && strchr("\"*/:<>?\\|", c) != NULL;
+            return RefusesCharacter(GetCharPressed(typed));
         }
         switch (msg.codeX) {
         case KEYCODE_DELETE:
@@ -1846,6 +1850,11 @@ public:
                 return true;
         }
         return false;
+    }
+
+    virtual bool RefusesCharacter(char c) const
+    {
+        return c != 0 && strchr("\"*/:<>?\\|", c) != NULL;
     }
 
     virtual i32 OnKeyPress(message& msg)
@@ -2215,27 +2224,31 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
             }
             Widgets.push_back(w);
 
-            // The right arrows use the same normal and pressed frames
-            // as the left ones. The original swapped them, so they
-            // looked pressed until clicked.
+            // The original swaps the normal and pressed frames of the
+            // right arrows, so they look pressed until clicked. The HD
+            // edition gives them the frames of the left ones.
+            const i32 rightNormal = gHDOptions.active
+                ? button::eButtonNormal : button::eButtonSelected;
+            const i32 rightPressed = gHDOptions.active
+                ? button::eButtonSelected : button::eButtonNormal;
             Widgets.push_back(new button(
                 164, (133 + i * 50), 11, 24, TOWN_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 225, (133 + i * 50), 11, 24, TOWN_RITE1_ID + i,
-                "adoprta.def"));
+                "adoprta.def", rightNormal, rightPressed));
             Widgets.push_back(new button(
                 240, (133 + i * 50), 11, 24, HERO_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 301, (133 + i * 50), 11, 24, HERO_RITE1_ID + i,
-                "adoprta.def"));
+                "adoprta.def", rightNormal, rightPressed));
             Widgets.push_back(new button(
                 316, (133 + i * 50), 11, 24, RES_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 377, (133 + i * 50), 11, 24, RES_RITE1_ID + i,
-                "adoprta.def"));
+                "adoprta.def", rightNormal, rightPressed));
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) - 3, 97, 17, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME),
@@ -3816,13 +3829,19 @@ bool TSingleSelectionWindow::ProcessRightSelect(i32 id)
                 i32 heroNbr = GetHeroInPos(id - FACE_ID_1);
                 if (heroNbr != eHeroNone) {
                     hero* theHero = &gpGame->heroPool[heroNbr];
-                    CHeroDlg dlg(!saveGameMode && !loadGameMode);
-                    dlg.CreateWin(HeroPix[displayFace],
-                                  GetHeroName(id - FACE_ID_1),
-                                  heroSpecificAbility, heroNbr,
-                                  theHero->GetSpecificAbilityTextShort(),
-                                  theHero->get_class_name());
-                    dlg.DoModal(false);
+                    // On a random map every hero starts as the game's
+                    // tables have it, so the HD edition can show all of it.
+                    if (HasHDRandomMapPanel() && m_randomMapSelected) {
+                        ShowStartingHeroCard(*theHero);
+                    } else {
+                        CHeroDlg dlg(!saveGameMode && !loadGameMode);
+                        dlg.CreateWin(HeroPix[displayFace],
+                                      GetHeroName(id - FACE_ID_1),
+                                      heroSpecificAbility, heroNbr,
+                                      theHero->GetSpecificAbilityTextShort(),
+                                      theHero->get_class_name());
+                        dlg.DoModal(false);
+                    }
                 }
             }
         }
@@ -5154,6 +5173,23 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 }
 
 // Resolve random player and team counts before building the request.
+// The generator can fail on some templates and settings with an access
+// violation or an exception, which ended the game. False when it does; the
+// map file is then left unfinished, and the HD edition writes its crash
+// report with the seed. The guard needs a function without objects of its
+// own.
+static bool MakeMapGuarded(type_map_generator& request, const char* path,
+                           type_progress_bar* progress,
+                           type_map_generator_error& result)
+{
+    __try {
+        result = request.make_map(path, progress);
+    } __except (HDReportFailure(GetExceptionInformation())) {
+        return false;
+    }
+    return true;
+}
+
 bool TSingleSelectionWindow::make_random_map(const char* name,
                                              const std::string& mapName)
 {
@@ -5214,7 +5250,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         mapVersion = RMG_MAP_ARMAGEDDONS_BLADE;
     else
         mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
-    type_map_generator_error result;
+    type_map_generator_error result = RANDOM_MAP_GENERATION_FAILED;
+    bool finished;
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     StartMouseThread();
@@ -5228,6 +5265,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         request.set_water_level(static_cast<type_map_water>(waterContent));
         request.set_monster_level(monsterStrength);
         request.set_release_version(mapVersion);
+        request.m_reservesStartingHeroes = gHDOptions.active;
 
         // The HD edition's template, road type, teams, map name and, with
         // HD+, generator rules.
@@ -5250,7 +5288,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             if (player->IsHuman())
                 request.set_human(i);
             request.set_town(i, player->m_townType);
-            // The generator keeps a chosen starting hero out of prisons.
+            // In the HD edition the generator keeps a chosen starting hero
+            // out of prisons.
             if (player->m_heroIndex >= 0
                 && player->m_heroIndex < MAX_AVAILABLE_HEROES)
                 request.set_hero(i, player->m_availableHeroes[player->m_heroIndex]);
@@ -5259,13 +5298,24 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         std::string path("random_maps\\");
         path += name;
 
-        result = request.make_map(path.c_str(), &progress);
+        finished = MakeMapGuarded(request, path.c_str(), &progress, result);
         progress.increment(1);
     }
 
     StopMouseThread();
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
+
+    if (!finished) {
+        // HD's text goes on to ask for a crash report by e-mail.
+        std::string text = HDText("RMG.UnknownError",
+                                  "An error occurred while generating a map.");
+        const std::string::size_type end = text.find_first_of("\r\n");
+        if (end != std::string::npos)
+            text.erase(end);
+        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT);
+        return false;
+    }
 
     switch (result) {
     case RANDOM_MAP_OK:
@@ -7386,129 +7436,37 @@ void TSingleSelectionWindow::RememberGameChoices()
     gHDOptions.SetScenarioSettings(values);
 }
 
-namespace {
+void TSingleSelectionWindow::TakeTown(i32 pos, TTownType town)
+{
+    CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
+    if (!player)
+        player = netPlayerHandler.GetCompPlayerInPos(pos);
+    if (!player || player->m_townType == town)
+        return;
+    UpdateTown(pos, town, true);
+    CTownUpdateMsg netMsg(pos, player->m_townType);
+    TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+}
 
-// HD's town and hero picker: every town a seat may take, and the heroes
-// of the chosen town, as cells of 52 x 36 with "random" first.
-//
-//     0   18                  188 215                         428
-//   0 +------------------------+-----------------------------+
-//  18 |  [?]                   |  [?]                         |
-//  54 |  [T] [T] [T]           |  [H] [H] [H] [H]             |
-//     |  [T] [T] [T]  towns    |  [H] ...         heroes      |
-//     +------------------------+-----------------------------+ 212
-//
-// A press on a town takes it (and shows its heroes), on a hero takes it
-// and closes; a press elsewhere closes.
-class TTownHeroPicker : public TDialogBox {
-public:
-    enum {
-        CELL_WIDTH = 52,
-        CELL_HEIGHT = 36,
-        TOWN_PANEL = 188,
-        RANDOM_TOWN_ID = 999,
-        FIRST_TOWN_ID = 1000,
-        RANDOM_HERO_ID = 2999,
-        FIRST_HERO_ID = 3000
-    };
-    enum EResult { CLOSED, TOWN_CHOSEN, HERO_CHOSEN };
-
-    TTownHeroPicker(i32 screenX, i32 screenY, u16 towns,
-                    const CNetPlayerHandlerPlayer& player, bool heroes)
-        : TDialogBox(SAVEBACK | DROP_SHADOW), m_result(CLOSED), m_choice(-1)
-    {
-        Setup(screenX, screenY, heroes ? 428 : TOWN_PANEL, 212);
-        i32 cell = 0;
-        Add(new bitmapBorder(18, 18, 48, 32, RANDOM_TOWN_ID, "HPSRAND0.pcx",
-                             widget::BITMAP_BORDER));
-        i32 count = 0;
-        i32 town;
-        for (town = 0; town < kNumTownTypes; ++town)
-            count += (towns >> town) & 1;
-        cell = count == 1 ? 1 : 3;
-        for (town = 0; town < kNumTownTypes; ++town) {
-            if (!((towns >> town) & 1))
-                continue;
-            Add(new iconWidget(18 + CELL_WIDTH * (cell % 3), 18 + CELL_HEIGHT * (cell / 3),
-                               48, 32, FIRST_TOWN_ID + town, "itpa.def", town * 2 + 2));
-            ++cell;
-        }
-        if (heroes) {
-            Add(new bitmapBorder(215, 18, 48, 32, RANDOM_HERO_ID, "HPSRAND1.pcx",
-                                 widget::BITMAP_BORDER));
-            for (i32 i = 0; i < player.m_availableHeroesCount; ++i) {
-                Add(new bitmapBorder(215 + CELL_WIDTH * (i % 4), 54 + CELL_HEIGHT * (i / 4),
-                    48, 32, FIRST_HERO_ID + i,
-                    akHeroTraits[player.m_availableHeroes[i]].m_small_portrait_name,
-                    widget::BITMAP_BORDER));
-            }
-        }
-    }
-
-    virtual ~TTownHeroPicker()
-    {
-        for (size_t w = 0; w < m_widgets.size(); ++w)
-            delete m_widgets[w];
-    }
-
-    EResult Result() const { return m_result; }
-    // The town (-1 random) or the hero's place in the list (-1 random).
-    i32 Choice() const { return m_choice; }
-
-    virtual i32 handle_message(message& msg)
-    {
-        if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_SELECT) {
-            if (msg.codeY == RANDOM_TOWN_ID
-                    || (msg.codeY >= FIRST_TOWN_ID && msg.codeY < FIRST_TOWN_ID + kNumTownTypes)) {
-                m_result = TOWN_CHOSEN;
-                m_choice = msg.codeY == RANDOM_TOWN_ID ? eTownNeutral : msg.codeY - FIRST_TOWN_ID;
-                return Finish(msg);
-            }
-            if (msg.codeY == RANDOM_HERO_ID
-                    || (msg.codeY >= FIRST_HERO_ID && msg.codeY < FIRST_HERO_ID + MAX_AVAILABLE_HEROES)) {
-                m_result = HERO_CHOSEN;
-                m_choice = msg.codeY == RANDOM_HERO_ID ? DEFAULT_HERO_INDEX
-                                                      : msg.codeY - FIRST_HERO_ID;
-                return Finish(msg);
-            }
-        }
-        if (msg.id == MESSAGE_LEFT_BUTTON_DOWN && !Contains(msg.codeX, msg.codeY))
-            return Finish(msg);
-        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE)
-            return Finish(msg);
-        return TDialogBox::handle_message(msg);
-    }
-
-private:
-    void Add(widget* w)
-    {
-        m_widgets.push_back(w);
-        AddWidget(w, APPEND_PRIORITY);
-    }
-
-    i32 Finish(message& msg)
-    {
-        if (m_result != CLOSED)
-            button::PlayClickSound();
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
-        return MESSAGE_DISPATCH_FORWARD;
-    }
-
-    std::vector<widget*> m_widgets;
-    EResult m_result;
-    i32 m_choice;
-};
-
-} // namespace
+// A client's choice goes out as the host's reply to the arrows would.
+void TSingleSelectionWindow::TakeHero(i32 pos, i32 heroIndex)
+{
+    CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
+    if (!player || player->m_heroIndex == heroIndex)
+        return;
+    if (heroIndex != DEFAULT_HERO_INDEX
+            && netPlayerHandler.IsFaceTaken(player->m_availableHeroes[heroIndex], pos))
+        heroIndex = DEFAULT_HERO_INDEX;
+    player->m_heroIndex = heroIndex;
+    CRequestHeroFaceReplyMsg netMsg(pos, player->m_heroIndex);
+    TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+}
 
 // A click on a seat's town or hero in Advanced Options opens the picker
 // next to the seat (the HD edition, New Game only). Computer seats are the
-// host's; in a network game a human seat only its own player's. A town
-// choice keeps the picker open for the heroes when the seat has them.
-// (HD also lets the picker read the network while it is open and sends a
-// client's hero choice as the host's reply; here the window's own
-// messages, the arrows', are sent.)
+// host's; in a network game a human seat is only its own player's. (HD's
+// picker also reads the network while it is open; here messages wait
+// until it closes, as with the window's other popups.)
 bool TSingleSelectionWindow::PickTownOrHero(i32 pos, i32 mouseY)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
@@ -7532,39 +7490,17 @@ bool TSingleSelectionWindow::PickTownOrHero(i32 pos, i32 mouseY)
         }
     }
     const bool heroes = human && (slot.GenerateHero || slot.hasRandomHero);
-    if (townCount < 2 && !heroes)
+    if (townCount < 2 && (!heroes || player->m_availableHeroesCount == 0))
         return false;
-    if (townCount == 1 && player->m_townType == eTownNeutral) {
-        UpdateTown(pos, TTownType(onlyTown), true);
-        CTownUpdateMsg netMsg(pos, player->m_townType);
-        TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-    }
+    // The only town is the seat's already; the hero chosen from it stays.
+    if (townCount == 1 && player->m_townType == eTownNeutral)
+        player->m_townType = TTownType(onlyTown);
 
     i32 pickerY = mouseY - 54;
     if (gScreen.height < mouseY + 167)
         pickerY = gScreen.height - 221;
-    while (true) {
-        TTownHeroPicker picker(x + 48, pickerY, towns, *player, heroes);
-        picker.DoModal(false);
-        if (picker.Result() == TTownHeroPicker::TOWN_CHOSEN) {
-            if (picker.Choice() != player->m_townType) {
-                UpdateTown(pos, TTownType(picker.Choice()), true);
-                CTownUpdateMsg netMsg(pos, player->m_townType);
-                TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-            }
-            if (heroes)
-                continue;
-        } else if (picker.Result() == TTownHeroPicker::HERO_CHOSEN) {
-            i32 index = picker.Choice();
-            if (index != DEFAULT_HERO_INDEX
-                    && netPlayerHandler.IsFaceTaken(player->m_availableHeroes[index], pos))
-                index = DEFAULT_HERO_INDEX;
-            player->m_heroIndex = index;
-            CRequestHeroFaceReplyMsg netMsg(pos, player->m_heroIndex);
-            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-        }
-        break;
-    }
+    PickTownAndHero(*this, pos, towns, heroes, x + 48, pickerY);
+
     for (i32 seat = 0; seat < kNumPlayers; ++seat) {
         if (gpGame->sSetup.playerPos[seat] >= 0)
             DrawHeroAdvancedOption(seat, true, -1);
@@ -8613,23 +8549,31 @@ CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
     m_wasCompressed = false;
 }
 
-// A popup over the selection window leaves the network messages queued.
-// The window's own loop handles them once the popup closes, so chat,
-// town and hero changes and set-up pings wait until then.
+// Peek before dispatch. The popup consumes only the messages it handles.
+// In the HD edition a popup leaves every message queued: the window's own
+// loop handles them once the popup closes, so chat, town and hero changes
+// and set-up pings wait until then.
 //
-// The original peeked at each message and handled the known ones inside
-// the popup. A peek at a compressed packet leaked its decoded copy:
-// taking the packet decoded it again and freed only the second copy, and
-// a packet left queued was not freed at all because GetRemoteData
-// ignores the output argument.
+// A peek at a compressed packet returns a decoded copy, while taking the
+// packet decodes it again and frees only that second copy. The first one
+// is freed here; the original leaked it.
 CNetMsg* CSingleSelectionNetMsgHandler::CheckHandleNet(bool inPopup, bool* msgReceived)
 {
-    if (msgReceived)
-        *msgReceived = false;
-    return NULL;
+    if (gHDOptions.active) {
+        if (msgReceived)
+            *msgReceived = false;
+        return NULL;
+    }
+    bool decoded = false;
+    CNetMsg* pNetMsg = pDPlay->GetRemoteData(false, &decoded);
+    if (!pNetMsg)
+        return NULL;
+    CNetMsg* result = HandleNetMsg(pNetMsg);
+    if (decoded)
+        DestroyMsg(pNetMsg);
+    return result;
 }
 
-// Never called. CheckHandleNet no longer reads messages.
 CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType) {

@@ -162,6 +162,8 @@ struct t_file_name_less {
 typedef std::map<std::string, std::string, t_file_name_less> TOverrideMap;
 TOverrideMap g_overrideFiles;
 
+bool g_hdCorrections = false;
+
 // The path of a resource's loose file: the file a resource folder has
 // for the name, else the one in the Data folder.
 std::string loose_file_path(const char* name)
@@ -337,6 +339,16 @@ const char* ResourceManager::FindOverrideFile(const char* name)
     const char* slash = strrchr(name, '\\');
     TOverrideMap::const_iterator found = g_overrideFiles.find(slash ? slash + 1 : name);
     return found == g_overrideFiles.end() ? NULL : found->second.c_str();
+}
+
+void ResourceManager::SetHDCorrections(bool on)
+{
+    g_hdCorrections = on;
+}
+
+bool ResourceManager::HDCorrections()
+{
+    return g_hdCorrections;
 }
 
 HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
@@ -1916,20 +1928,34 @@ CSprite* ResourceManager::GetSprite(const char* name)
 
     // Three files of the game have two frames of their first sequence in
     // each other's place: the View Earth and View Air spell icons, two
-    // small creature portraits and two pairs of port flags. Each pair is
-    // put back when the file is read, unless the file is already right.
-    if (stricmp(name, "spells.def") == 0)
-        sprite->SwapFrames(0, 3, 5, "Sp04VwEr.pcx");
-    if (stricmp(name, "CPRSMALL.def") == 0)
-        sprite->SwapFrames(0, 62, 63, "CPrS060N.pcx");
-    if (stricmp(name, "FlagPort.def") == 0) {
-        sprite->SwapFrames(0, 19, 39, "Flag088S.pcx");
-        sprite->SwapFrames(0, 14, 40, "Flag050I.pcx");
+    // small creature portraits and two pairs of port flags. The HD edition
+    // puts each pair back when the file is read, unless the file is already
+    // right.
+    if (HDCorrections()) {
+        if (stricmp(name, "spells.def") == 0)
+            sprite->SwapFrames(0, 3, 5, "Sp04VwEr.pcx");
+        if (stricmp(name, "CPRSMALL.def") == 0)
+            sprite->SwapFrames(0, 62, 63, "CPrS060N.pcx");
+        if (stricmp(name, "FlagPort.def") == 0) {
+            sprite->SwapFrames(0, 19, 39, "Flag088S.pcx");
+            sprite->SwapFrames(0, 14, 40, "Flag050I.pcx");
+        }
     }
 
     delete[] fileData;
     add_to_cache(sprite);
     return sprite;
+}
+
+void ResourceManager::AddSprite(CSprite* sprite)
+{
+    add_to_cache(sprite);
+}
+
+bool ResourceManager::IsCached(const char* name)
+{
+    TCacheLock lock;
+    return g_resourceCacheMap.find(name) != g_resourceCacheMap.end();
 }
 
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)

@@ -1,0 +1,19 @@
+# Advanced Options of the first scenario, Arrogance: the panel, whose
+# right arrows the original draws pressed, and the first player's right
+# bonus arrow while it is held and after the click.
+wait window TMainMenu
+key n
+wait window TGameTypeWindow
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key a
+wait idle 1000
+dump frame advanced-options
+press 382 145
+wait idle 300
+dump frame arrow-held
+release 382 145
+wait idle 500
+dump frame bonus-chosen
+quit
