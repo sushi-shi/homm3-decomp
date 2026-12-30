@@ -1,71 +1,79 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
-local text = T.advanced_classes.calendar
+local text, kind = T.advanced_classes.calendar, C.magicWeek
+local picture, spell = C.picture, C.spell
+
+-- The pictures of the schools of magic, each a secondary skill at expert rank.
+export type SchoolPicture = number
+local school = table.freeze({fire = 47, air = 50, water = 53, earth = 56})
 
 -- The same forecast serves the Monday announcement and the end-turn shortcut.
 local weeks = {
-    [0] = {text = text.quiet, icon = 13, item = 0},
-    [1] = {text = text.earth, icon = 20, item = 56},
-    [2] = {text = text.air, icon = 20, item = 50},
-    [3] = {text = text.water, icon = 20, item = 53},
-    [4] = {text = text.fire, icon = 20, item = 47},
-    [5] = {text = text.criticalChance, icon = 9, item = 19},
-    [6] = {text = text.criticalDamage, icon = 9, item = 57},
-    [7] = {text = text.weaker, icon = 16, item = 1},
-    [8] = {text = text.discount, icon = 34, item = 0},
-    [9] = {text = text.doubleArrow, icon = 9, item = 15},
-    [10] = {text = text.stronger, icon = 33, item = 0},
-    [11] = {text = text.implosion, icon = 9, item = 18},
-    [12] = {text = text.earth, icon = 20, item = 56},
-    [13] = {text = text.tripleArrow, icon = 9, item = 15},
-    [14] = {text = text.air, icon = 20, item = 50},
-    [15] = {text = text.quintupleArrow, icon = 9, item = 15},
-    [16] = {text = text.water, icon = 20, item = 53},
-    [17] = {text = text.lightning, icon = 9, item = 17},
-    [18] = {text = text.fire, icon = 20, item = 47},
-    [19] = {text = text.iceBolt, icon = 9, item = 16},
-    [20] = {text = text.quiet, icon = 13, item = 0},
-    [21] = {text = text.fireball, icon = 9, item = 21},
-    [22] = {text = text.quiet, icon = 13, item = 0},
-    [23] = {text = text.freeFire, icon = 8, item = 86},
-    [24] = {text = text.freeAir, icon = 8, item = 87},
-    [25] = {text = text.freeEarth, icon = 8, item = 89},
-    [26] = {text = text.freeWater, icon = 8, item = 88},
-    [27] = {text = text.summons, icon = 9, item = 66},
-    [28] = {text = text.block, icon = 9, item = 34},
-    [29] = {text = text.slow, icon = 9, item = 54},
-    [30] = {text = text.haste, icon = 9, item = 53},
-    [31] = {text = text.blessed, icon = 9, item = 41},
-    [32] = {text = text.bloodlust, icon = 9, item = 43},
-    [33] = {text = text.stoneSkin, icon = 9, item = 46},
-    [34] = {text = text.extraCast, icon = 33, item = 0},
-    [35] = {text = text.artifactPower, icon = 33, item = 0},
-    [36] = {text = text.manaDamage, icon = 34, item = 0},
-    [37] = {text = text.repeatFire, icon = 20, item = 47},
-    [38] = {text = text.repeatWater, icon = 20, item = 53},
-    [39] = {text = text.repeatEarth, icon = 20, item = 56},
-    [40] = {text = text.repeatAir, icon = 20, item = 50},
-    [41] = {text = text.extraCasts, icon = 33, item = 0},
-    [42] = {text = text.power, icon = 33, item = 0},
-    [43] = {text = text.schools, icon = 33, item = 0},
-    [44] = {text = text.startingMana, icon = 34, item = 0},
-    [45] = {text = text.level, icon = 33, item = 0},
-    [46] = {text = text.strength, icon = 33, item = 0},
+    [kind.quiet] = {text = text.quiet, icon = picture.badLuck, item = 0},
+    [kind.earth] = {text = text.earth, icon = picture.secondarySkill, item = school.earth},
+    [kind.air] = {text = text.air, icon = picture.secondarySkill, item = school.air},
+    [kind.water] = {text = text.water, icon = picture.secondarySkill, item = school.water},
+    [kind.fire] = {text = text.fire, icon = picture.secondarySkill, item = school.fire},
+    [kind.criticalChance] = {text = text.criticalChance, icon = picture.spell, item = spell.chainLightning},
+    [kind.criticalDamage] = {text = text.criticalDamage, icon = picture.spell, item = spell.titansLightningBolt},
+    [kind.weaker] = {text = text.weaker, icon = picture.badMorale, item = 1},
+    [kind.discount] = {text = text.discount, icon = picture.primarySkillKnowledge, item = 0},
+    [kind.doubleArrow] = {text = text.doubleArrow, icon = picture.spell, item = spell.magicBolt},
+    [kind.stronger] = {text = text.stronger, icon = picture.primarySkillPower, item = 0},
+    [kind.implosion] = {text = text.implosion, icon = picture.spell, item = spell.decay},
+    [kind.earthAgain] = {text = text.earth, icon = picture.secondarySkill, item = school.earth},
+    [kind.tripleArrow] = {text = text.tripleArrow, icon = picture.spell, item = spell.magicBolt},
+    [kind.airAgain] = {text = text.air, icon = picture.secondarySkill, item = school.air},
+    [kind.quintupleArrow] = {text = text.quintupleArrow, icon = picture.spell, item = spell.magicBolt},
+    [kind.waterAgain] = {text = text.water, icon = picture.secondarySkill, item = school.water},
+    [kind.lightning] = {text = text.lightning, icon = picture.spell, item = spell.lightningBolt},
+    [kind.fireAgain] = {text = text.fire, icon = picture.secondarySkill, item = school.fire},
+    [kind.iceBolt] = {text = text.iceBolt, icon = picture.spell, item = spell.iceRay},
+    [kind.quietAgain] = {text = text.quiet, icon = picture.badLuck, item = 0},
+    [kind.fireball] = {text = text.fireball, icon = picture.spell, item = spell.spontaneousCombustion},
+    [kind.quietAfterwards] = {text = text.quiet, icon = picture.badLuck, item = 0},
+    [kind.freeFire] = {text = text.freeFire, icon = picture.artifact, item = C.item.tomeOfFireMagic},
+    [kind.freeAir] = {text = text.freeAir, icon = picture.artifact, item = C.item.tomeOfAirMagic},
+    [kind.freeEarth] = {text = text.freeEarth, icon = picture.artifact, item = C.item.tomeOfEarthMagic},
+    [kind.freeWater] = {text = text.freeWater, icon = picture.artifact, item = C.item.tomeOfWaterMagic},
+    [kind.summons] = {text = text.summons, icon = picture.spell, item = spell.summonFireElemental},
+    [kind.block] = {text = text.block, icon = picture.spell, item = spell.antiMagic},
+    [kind.slow] = {text = text.slow, icon = picture.spell, item = spell.muckAndMire},
+    [kind.haste] = {text = text.haste, icon = picture.spell, item = spell.tailWind},
+    [kind.blessed] = {text = text.blessed, icon = picture.spell, item = spell.bless},
+    [kind.bloodlust] = {text = text.bloodlust, icon = picture.spell, item = spell.bloodLust},
+    [kind.stoneSkin] = {text = text.stoneSkin, icon = picture.spell, item = spell.toughSkin},
+    [kind.extraCast] = {text = text.extraCast, icon = picture.primarySkillPower, item = 0},
+    [kind.artifactPower] = {text = text.artifactPower, icon = picture.primarySkillPower, item = 0},
+    [kind.manaDamage] = {text = text.manaDamage, icon = picture.primarySkillKnowledge, item = 0},
+    [kind.repeatFire] = {text = text.repeatFire, icon = picture.secondarySkill, item = school.fire},
+    [kind.repeatWater] = {text = text.repeatWater, icon = picture.secondarySkill, item = school.water},
+    [kind.repeatEarth] = {text = text.repeatEarth, icon = picture.secondarySkill, item = school.earth},
+    [kind.repeatAir] = {text = text.repeatAir, icon = picture.secondarySkill, item = school.air},
+    [kind.extraCasts] = {text = text.extraCasts, icon = picture.primarySkillPower, item = 0},
+    [kind.power] = {text = text.power, icon = picture.primarySkillPower, item = 0},
+    [kind.schools] = {text = text.schools, icon = picture.primarySkillPower, item = 0},
+    [kind.startingMana] = {text = text.startingMana, icon = picture.primarySkillKnowledge, item = 0},
+    [kind.level] = {text = text.level, icon = picture.primarySkillPower, item = 0},
+    [kind.strength] = {text = text.strength, icon = picture.primarySkillPower, item = 0},
 }
 
 local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
     local game = W.game
-    if not e.first or game.day == 1 or game.weekday ~= 1 then return end
-    local week = G.roll(0, 46)
-    if week == 41 or (week >= 11 and week <= 21 and week % 2 == 1) then
+    if not e.first or game.day == 1 or game.weekday ~= C.weekday.monday then return end
+    local week = G.roll(0, kind.last)
+    if week == kind.extraCasts or (week >= kind.implosion and week <= kind.fireball and week % 2 == 1) then
         week = G.roll(week, week + 1)
     end
     -- The published calendar excludes free schools, double summons and counterspell.
-    if week == 27 then week = 44 end
-    if (week >= 23 and week <= 26) or week == 28 or week == 43 then week = 0 end
+    if week == kind.summons then week = kind.startingMana end
+    if (week >= kind.freeFire and week <= kind.freeWater) or week == kind.block or week == kind.schools then
+        week = kind.quiet
+    end
     game.magicWeek = week
     local player = e.player
     if player and player.present then
