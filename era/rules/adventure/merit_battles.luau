@@ -2,6 +2,7 @@
 -- What the achievements of the two heroes do in a battle, and the battles
 -- that count for them.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
@@ -34,7 +35,7 @@ local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
     -- Living dragons fear a hero who has emptied Dragon Utopias.
     local dragons: {number} = {}
     for side = 0, 1 do
-        local fear = Merits.effect(battle:hero(1 - side), "dragonbane")
+        local fear = Merits.effect(battle:hero(Combat.enemy(side)), "dragonbane")
         if fear == 0 then continue end
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or not stack:is(trait.dragon) or not stack:is(trait.alive) then continue end
@@ -82,7 +83,7 @@ end
 local function curse(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     for side = 0, 1 do
-        if not Merits.strikes(battle:hero(1 - side), "witcher") then continue end
+        if not Merits.strikes(battle:hero(Combat.enemy(side)), "witcher") then continue end
         local able: {W.Stack} = {}
         for _, stack in ipairs(battle:stacks(side)) do
             if stack.alive then table.insert(able, stack) end
@@ -126,7 +127,7 @@ end
 local function falter(e: E.Aiming, r: E.AimingResult)
     local battle, stack = e.battle, e.stack
     if (e.order ~= "melee" and e.order ~= "shoot") or not stack or battle.placement then return end
-    local hero, rival = battle:hero(stack.control), battle:hero(1 - stack.control)
+    local hero, rival = battle:hero(stack.control), battle:hero(Combat.enemy(stack.control))
     local creature = W.game:creature(stack.creature)
     local dragon = W.game:creature(C.creature.bloodDragon)
     if not hero or not rival or not creature or not stack:is(trait.alive) or stack:is(trait.done) then return end

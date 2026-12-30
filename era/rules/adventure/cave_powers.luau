@@ -1,6 +1,7 @@
 --!strict
 -- What the hermits, pools and altars of the Adventure Cave give a hero in battle.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -64,7 +65,7 @@ local function aiming(e: E.Aiming, _: E.AimingResult)
     if not hero then return end
     local altars = journal.active(hero, journal.altars)
     if e.order == "spell" and e.spell == spell.magicBolt and bit32.btest(altars, favor.fork) then
-        for _, other in ipairs(battle:stacks(1 - side)) do
+        for _, other in ipairs(battle:stacks(Combat.enemy(side))) do
             if other.alive and not (target and target.id == other.id) then
                 battle:castAsHero(side, spell.magicBolt, other.hex)
             end

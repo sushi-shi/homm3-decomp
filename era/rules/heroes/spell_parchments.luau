@@ -2,6 +2,7 @@
 -- Living Scrolls: a scroll that a hero wears may cast its spell for free in a
 -- battle against wandering monsters.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local H = require("../api/hex")
@@ -117,7 +118,7 @@ local function cast(battle: W.Battle, id: C.Spell): boolean
         local hero = battle:hero(C.side.attacker)
         local side = if hero and hero:mastery(id) >= C.mastery.advanced then G.roll(0, 1) else C.side.attacker
         if attempt(members(battle, side, id), at) then return true end
-        return hero ~= nil and hero:mastery(id) >= C.mastery.advanced and attempt(members(battle, 1 - side, id), at)
+        return hero ~= nil and hero:mastery(id) >= C.mastery.advanced and attempt(members(battle, Combat.enemy(side), id), at)
     end
     if way == "teleport" then
         return attempt(members(battle, C.side.attacker, id), function(hex: C.Hex): boolean

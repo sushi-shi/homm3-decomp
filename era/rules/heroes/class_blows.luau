@@ -8,6 +8,7 @@
 --     machine    a Ballista, a cart full of oil and a trapped machine
 --     finish     what an officer turns aside, takes over or spreads
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -350,7 +351,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
     local b: Blow = {
         battle = battle, event = e, source = a, target = d, kind = kind, amount = r.amount, blocked = false,
         own = teams[a.side], foe = teams[d.side], acting = teams[battle.control], holder = teams[a.control],
-        rival = teams[1 - a.side],
+        rival = teams[Combat.enemy(a.side)],
         usual = kind == "melee" or kind == "shot" or kind == "around", fought = fought,
         reply = e.role == "reply" or e.role == "extra",
         answer = fought and not e.ranged and (e.role == "reply" or (e.role == "extra" and a.id ~= Field.actor:get(battle))),

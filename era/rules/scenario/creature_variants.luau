@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local State = require("../api/state")
 local W = require("../api/world")
 
@@ -76,7 +77,7 @@ end
 local function stray(e: E.Aiming, r: E.AimingResult)
     local battle, shooter, target = e.battle, e.stack, e.target
     if festival:get() == 0 or not shooter or not target or not battle:human(battle.control) then return end
-    local side = if shooter.creature == C.creature.ballista then 1 - target.side else target.side
+    local side = if shooter.creature == C.creature.ballista then Combat.enemy(target.side) else target.side
     local others: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive and stack.id ~= shooter.id and stack.creature ~= C.creature.arrowTower then

@@ -8,6 +8,7 @@
 --     first turn     the ray of an Eagle Eye
 --     round 2        the opening pace is over
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -195,7 +196,7 @@ local function prepare(e: E.BattleSetup, _: E.BattleSetupResult)
         if own then train(own) end
     end
     for side = 0, 1 do
-        local own, foe = teams[side], teams[1 - side]
+        local own, foe = teams[side], teams[Combat.enemy(side)]
         if own then
             equip(battle, own, foe)
         elseif foe then
@@ -345,7 +346,7 @@ end
 -- unused elemental slot. The whole volley shares the first target.
 local function victim(battle: W.Battle, side: C.Side): W.Stack?
     local tickets: {W.Stack} = {}
-    for _, stack in ipairs(battle:stacks(1 - side)) do
+    for _, stack in ipairs(battle:stacks(Combat.enemy(side))) do
         if stack.alive and stack.creature ~= C.creature.notUsed3 and troop(stack) then table.insert(tickets, stack) end
     end
     return if #tickets > 0 then tickets[G.roll(1, #tickets)] else nil
@@ -356,7 +357,7 @@ end
 local lost = State.stack("classes.volleyLosses")
 local function volley(battle: W.Battle, side: C.Side)
     local least, most = kept.volleyMin:get(side), kept.volleyMax:get(side)
-    local hero, rival = battle:hero(side), battle:hero(1 - side)
+    local hero, rival = battle:hero(side), battle:hero(Combat.enemy(side))
     if not hero or most == 0 or least > most or (rival and rival:wears(C.item.emblemOfCognizance)) then return end
     for _, ballista in ipairs(battle:stacks(side)) do
         if ballista.creature ~= C.creature.ballista or not ballista.alive then continue end
@@ -386,7 +387,7 @@ local function ray(e: E.StackTurn, _: E.StackTurnResult)
         kept.rayed:set(side, 1)
         local own = Field.team(battle, side)
         if not own or kept.boltTimes:get(side) == 0 then continue end
-        local rival = battle:hero(1 - side)
+        local rival = battle:hero(Combat.enemy(side))
         if rival and rival:wears(C.item.emblemOfCognizance) then
             ui:log(text.blockArtillery({hero = rival.name}))
             continue
@@ -421,7 +422,7 @@ local function treatment(hero: W.Hero, stack: W.Stack, t: Numbers)
 end
 
 local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?)
-    local enemy, played = 1 - side, Field.played(battle)
+    local enemy, played = Combat.enemy(side), Field.played(battle)
     local chief, rival = Commanders.stack(battle, side), Commanders.stack(battle, enemy)
     local commanded = own ~= nil and chief ~= nil and chief.alive
     local o = if own then own.officer else Facts.nobody
@@ -623,7 +624,7 @@ local function assemble(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     if battle.round ~= 1 then return end
     local teams: {[C.Side]: Team?} = {[0] = Field.team(battle, C.side.attacker), Field.team(battle, C.side.defender)}
-    for side = 0, 1 do firstRound(battle, side, teams[side], teams[1 - side]) end
+    for side = 0, 1 do firstRound(battle, side, teams[side], teams[Combat.enemy(side)]) end
 end
 
 local function strengthen(e: E.RoundStarted, _: E.RoundStartedResult)
@@ -640,7 +641,7 @@ local function count(e: E.BattleEnded, _: E.BattleEndedResult)
 end
 
 local function luck(e: E.StackNumber, r: E.StackNumberResult)
-    r.value -= kept.omen:get(1 - e.stack.side)
+    r.value -= kept.omen:get(Combat.enemy(e.stack.side))
 end
 
 return table.freeze({

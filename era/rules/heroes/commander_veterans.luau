@@ -3,6 +3,7 @@
 -- earns credits, up to four in a battle. At thirty the player makes a Seer or
 -- a Warden of the Commander.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local Hex = require("../api/hex")
 local State = require("../api/state")
@@ -45,7 +46,7 @@ local function vision(e: E.RoundStarted, _: E.RoundStartedResult)
         if not chief or not chief.alive or chief.disabled or chief.control ~= side
             or path:get(assert(chief.owner)) ~= calling.seer then continue end
         local target: W.Stack?, best = nil, -1
-        for _, enemy in ipairs(battle:stacks(1 - side)) do
+        for _, enemy in ipairs(battle:stacks(Combat.enemy(side))) do
             local kind = game:creature(enemy.creature)
             if not enemy.alive or not kind or enemy.control == side or not enemy:accepts(C.spell.magicBolt, side) then continue end
             local value = math.max(1, kind.fightValue) * enemy.count

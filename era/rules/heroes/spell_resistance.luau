@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local W = require("../api/world")
 
@@ -25,7 +26,7 @@ local function counterspell(e: E.Ordering, r: E.OrderingResult)
     local battle, caster = e.battle, e.stack
     if r.cancel or battle.placement or not caster or (e.order ~= "spell" and e.order ~= "creatureSpell") then return end
     local side = battle.control
-    local hero, owner = battle:hero(1 - side), battle:hero(side)
+    local hero, owner = battle:hero(Combat.enemy(side)), battle:hero(side)
     if not hero or not helps(e, side) then return end
     local rank = hero:skill(C.skill.eagleEye)
     if rank <= 0 then return end

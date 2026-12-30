@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -113,7 +114,7 @@ local function aura(e: E.BattleSetup, _: E.BattleSetupResult)
         for _, effect in ipairs(protections) do
             if hero:equipped(effect.relic) > 0 then lay(side, effect.spell, false) end
         end
-        if hero:equipped(a.orbOfVulnerability) > 0 then lay(1 - side, spell.disease, true) end
+        if hero:equipped(a.orbOfVulnerability) > 0 then lay(Combat.enemy(side), spell.disease, true) end
     end
 end
 

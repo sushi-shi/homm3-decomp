@@ -7,6 +7,7 @@
 --     SpellCast    the enemy may learn it
 --     Ordered      lessons, and another spell from a career, tomes or the week
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
@@ -169,7 +170,7 @@ local function open(e: E.StackReady, _: E.StackReadyResult)
     end
     if id == 0 then return end
     local targets: {W.Stack} = {}
-    for i, stack in ipairs(battle:stacks(1 - side)) do
+    for i, stack in ipairs(battle:stacks(Combat.enemy(side))) do
         if i <= 7 and stack.alive and not Field.engine(stack.creature) then table.insert(targets, stack) end
     end
     if #targets == 0 then return end
@@ -231,7 +232,7 @@ local function renew(battle: W.Battle, side: C.Side, id: C.Spell, rank: C.Master
         return
     end
     local curse = A.oneOf(id, {spell.curse, spell.misfortune, spell.weakness, spell.sorrow, spell.muckAndMire})
-    for _, stack in ipairs(battle:stacks(if curse then 1 - side else side)) do
+    for _, stack in ipairs(battle:stacks(if curse then Combat.enemy(side) else side)) do
         if stack:effect(id) > 0 then stack:dispel(id) end
     end
 end
@@ -267,7 +268,7 @@ local function begin(e: E.Aiming, r: E.AimingResult)
         pace(battle, side, 1)
     elseif week == weeks.slow and id == spell.muckAndMire and not force.slowed:on(side) then
         force.slowed:set(side, 1)
-        pace(battle, 1 - side, -1)
+        pace(battle, Combat.enemy(side), -1)
     end
     if force.weekSchool:on(side) and not force.grand:on(side) and Magic.school(id) == force.weekSchool:get(side) and A.chance(25) then
         change.elemental:set(side, 1)
@@ -372,7 +373,7 @@ end
 
 -- The enemy hero watches with Eagle Eye.
 local function watch(battle: W.Battle, id: C.Spell)
-    local own = Field.team(battle, 1 - battle.control)
+    local own = Field.team(battle, Combat.enemy(battle.control))
     if not own or not Field.played(battle) then return end
     local hero, h = own.hero, own.leader
     local rank, pieces = h.career.skills[skill.eagleEye], A.count(A.sets.Eagle, h.worn)

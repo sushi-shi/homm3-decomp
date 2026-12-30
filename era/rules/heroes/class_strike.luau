@@ -6,6 +6,7 @@
 --     Ordered         skeletons, fear, poison, another turn
 --     RoundStarted    an officer reloads, returns or gets new helpers
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -346,7 +347,7 @@ end
 local function general(battle: W.Battle, stack: W.Stack, order: Field.Order, target: W.Stack?, own: Field.Team)
     local o = own.officer
     if (order == "move" or order == "defend" or order == "attack") and A.chance(o.kills // 10 + 20) then
-        for _, foe in ipairs(battle:stacks(1 - stack.side)) do
+        for _, foe in ipairs(battle:stacks(Combat.enemy(stack.side))) do
             if not foe.alive or Hex.distance(stack.front, foe.front) > 2 then continue end
             cue(battle, foe, {sound = "Fear.wav", effect = C.effect.fear})
             foe:mark(trait.done, true)

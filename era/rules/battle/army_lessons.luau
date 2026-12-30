@@ -66,7 +66,7 @@ end
 local function intercept(e: E.SpellReaches, r: E.SpellReachesResult)
     local battle, target, side = e.battle, e.target, e.side
     if target.creature == c.warZealot or r.taker ~= target.id then return end
-    for _, guard in ipairs(battle:stacks(1 - side)) do
+    for _, guard in ipairs(battle:stacks(Combat.enemy(side))) do
         if guard.creature ~= c.warZealot or not guard.alive or guard.disabled or guard.control == side
             or guard:effect(C.spell.backlash) == 0 or not guard:accepts(e.spell, side) then continue end
         local chance = G.measure("chance", 0, {creature = c.warZealot, quantity = guard.count})
@@ -77,7 +77,7 @@ local function intercept(e: E.SpellReaches, r: E.SpellReachesResult)
         if G.roll(1, 100) > guard.mirror then return end
         local choices: {number} = {}
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and stack.control == side and stack.creature ~= c.arrowTower and stack:accepts(e.spell, 1 - side) then
+            if stack.alive and stack.control == side and stack.creature ~= c.arrowTower and stack:accepts(e.spell, Combat.enemy(side)) then
                 table.insert(choices, stack.id)
             end
         end

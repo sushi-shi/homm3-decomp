@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local H = require("../api/hex")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -35,7 +36,7 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
     if count < 1 or resting:on(hero) or struck:get(side) == now then return end
 
     local targets: {{stack: W.Stack, hexes: {number}}} = {}
-    for _, enemy in ipairs(battle:stacks(1 - side)) do
+    for _, enemy in ipairs(battle:stacks(Combat.enemy(side))) do
         if not enemy.alive or enemy.disabled or enemy.speed <= 0 or not W.game:creature(enemy.creature) then continue end
         local hexes = landings(battle, enemy)
         if #hexes > 0 then table.insert(targets, {stack = enemy, hexes = hexes}) end

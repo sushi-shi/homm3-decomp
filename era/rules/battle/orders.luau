@@ -3,6 +3,7 @@
 -- drive of Cavaliers, one more shot or one more blow.
 local E = require("../api/events")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local H = require("../api/hex")
 local T = require("../api/text")
 local W = require("../api/world")
@@ -42,7 +43,7 @@ end
 -- among equals the nearest. A follow-up blow reaches only who stands beside.
 local function prey(battle: W.Battle, stack: W.Stack, beside: boolean): W.Stack?
     local target: W.Stack?, worth: C.Amount, apart: C.Amount = nil, -1, 0
-    for _, enemy in ipairs(battle:stacks(1 - stack.side)) do
+    for _, enemy in ipairs(battle:stacks(Combat.enemy(stack.side))) do
         if not enemy.alive or enemy.control == stack.side or enemy:is(trait.siegeWeapon)
             or (beside and H.gap(stack, enemy) ~= 1) then continue end
         local kind, distance = W.game:creature(enemy.creature), H.distance(stack.hex, enemy.hex)

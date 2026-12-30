@@ -4,6 +4,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
@@ -146,7 +147,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
     local battle, d, id, live = e.battle, e.target, e.spell, not e.estimate
     if id >= spell.stoneGaze then return end
     local side, amount = battle.control, r.amount
-    local own, foe = Field.head(battle, side), Field.head(battle, 1 - side)
+    local own, foe = Field.head(battle, side), Field.head(battle, Combat.enemy(side))
     local home = if d.side == side then own else foe
     local order = Field.current(battle)
     if not live then order = if e.source then "cast" elseif e.hero and battle:human(side) then "hero" else "none" end
@@ -258,7 +259,7 @@ local machines = {C.creature.ammoCart, C.creature.ballista, C.creature.firstAidT
 -- The percentage of spells that fail in the end.
 local function resistance(e: E.StackNumber, r: E.StackNumberResult)
     local battle, d, chance = e.battle, e.stack, r.value
-    local home, foe = Field.head(battle, d.side), Field.head(battle, 1 - d.side)
+    local home, foe = Field.head(battle, d.side), Field.head(battle, Combat.enemy(d.side))
     if foe and not e.friendly and not Field.engine(d.creature) and (e.spell ~= spell.forgetfulness or d:is(trait.shootingArmy)) then
         chance = math.max(0, chance - Magic.piercing(foe.leader))
     end

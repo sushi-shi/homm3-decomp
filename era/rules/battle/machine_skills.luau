@@ -120,7 +120,7 @@ local function open(battle: W.Battle, gun: W.Stack, rank: C.Mastery)
     local power = rank * 100
     local best: W.Stack? = nil
     local high: C.Amount, low: C.Amount, distance: C.Amount = -1, 0, 0
-    for _, target in ipairs(battle:stacks(1 - gun.side)) do
+    for _, target in ipairs(battle:stacks(Combat.enemy(gun.side))) do
         if not target.alive or target.control == gun.side or target:is(C.trait.siegeWeapon) then continue end
         local unit = W.game:creature(target.creature)
         local value = if unit then unit.fightValue else 0

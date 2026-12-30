@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local H = require("../api/hex")
@@ -50,7 +51,7 @@ local function auras(e: E.BattleSetup, _: E.BattleSetupResult)
     if G.enabled("creature_auras") then return end
     local battle = e.battle
     for side = 0, 1 do
-        local ours, theirs = battle:hero(side), battle:hero(1 - side)
+        local ours, theirs = battle:hero(side), battle:hero(Combat.enemy(side))
         if ours then
             if holds(battle, side, unit.supremeArchangel) then ours.moraleBonus = signedByte(ours.moraleBonus + 1) end
             if holds(battle, side, unit.ghostBehemoth) then ours.luckBonus = signedByte(ours.luckBonus + 2) end

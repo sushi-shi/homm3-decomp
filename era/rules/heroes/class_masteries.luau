@@ -7,6 +7,7 @@
 --     SpellTook      a stack is under the hero's spell
 --     Ordered        the gifts of the spell, walls that shelter, rage
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -63,7 +64,7 @@ end
 -- An enemy's curse on a side whose Master holds up mirrors falls back.
 local reflected = {spell.curse, spell.weakness, spell.sorrow, spell.misfortune, spell.muckAndMire, spell.berserk, spell.forgetfulness}
 local function reflect(battle: W.Battle, side: C.Side, id: C.Spell)
-    local foe = Field.team(battle, 1 - side)
+    local foe = Field.team(battle, Combat.enemy(side))
     if not foe or not A.oneOf(id, reflected) or not Field.inBattle[spell.backlash]:on(foe.side)
         or rank(foe, skill.schoolOfAirMagic) < C.mastery.master then return end
     local choices: {W.Stack} = {}
@@ -188,7 +189,7 @@ local function pulse(battle: W.Battle, caster: Team, id: C.Spell)
     local round = Field.inRound[id]
     if not round:on(side) then
         if id == spell.deathRipple then
-            kept.gloom:set(1 - side, 1)
+            kept.gloom:set(Combat.enemy(side), 1)
             round:set(side, 1)
         elseif id == spell.sacredBreath then
             kept.cheer:set(side, 1)
@@ -203,8 +204,8 @@ local function pulse(battle: W.Battle, caster: Team, id: C.Spell)
             end)
         end
     end
-    if id == spell.tailWind then Field.inRound[spell.muckAndMire]:set(1 - side, 0) end
-    if id == spell.muckAndMire then Field.inRound[spell.tailWind]:set(1 - side, 0) end
+    if id == spell.tailWind then Field.inRound[spell.muckAndMire]:set(Combat.enemy(side), 0) end
+    if id == spell.muckAndMire then Field.inRound[spell.tailWind]:set(Combat.enemy(side), 0) end
 end
 
 -- A Teleport leaves mines around the stack that has moved, and Quicksand
@@ -280,9 +281,9 @@ local function improve(battle: W.Battle, caster: Team, id: C.Spell, hex: C.Hex, 
             if touched:get(stack) == id then mark.weakness:set(stack, 1) end
         end)
     elseif id == spell.cure then
-        Field.inRound[spell.muckAndMire]:set(1 - side, 0)
+        Field.inRound[spell.muckAndMire]:set(Combat.enemy(side), 0)
     elseif id == spell.curse then
-        Field.inRound[spell.bless]:set(1 - side, 0)
+        Field.inRound[spell.bless]:set(Combat.enemy(side), 0)
     elseif id == spell.bless or id == spell.precision then
         if id == spell.bless then Field.inRound[id]:set(side, 1) end
         for _, stack in ipairs(battle:stacks(side)) do
@@ -319,7 +320,7 @@ local function improve(battle: W.Battle, caster: Team, id: C.Spell, hex: C.Hex, 
     elseif id == spell.teleport then
         minefield(battle, side)
     elseif id == spell.earthquake then
-        for _, stack in ipairs(battle:stacks(1 - side)) do
+        for _, stack in ipairs(battle:stacks(Combat.enemy(side))) do
             if not stack.alive then continue end
             if G.roll(0, 99) < math.min(30, caster.power * 3 // 10 + 15) then
                 stack:affect(spell.paralyze, 1, C.mastery.none)
@@ -415,7 +416,7 @@ local function resolve(e: E.Ordered, _: E.OrderedResult)
         -- Who loses an expert's Blind to an enemy who masters fire stays
         -- blind for one more round.
         if (id == spell.cure or id == spell.dispel)
-            and rank(Field.team(battle, 1 - side), skill.schoolOfFireMagic) >= C.mastery.master then
+            and rank(Field.team(battle, Combat.enemy(side)), skill.schoolOfFireMagic) >= C.mastery.master then
             every(battle, function(one)
                 if sighted:get(one) == expertBlind and one.alive and one:effect(spell.blind) == 0 then
                     one:affect(spell.blind, 1, C.mastery.advanced)
@@ -480,7 +481,7 @@ local function settle(battle: W.Battle)
             if not caster or not stack.alive or not stack:is(trait.summoned) or not summoned:on(side) then continue end
             for _, kind in ipairs(elements) do
                 local last = lastCall[kind.spell]:get(side)
-                if last == 0 and not lastCall[kind.spell]:on(1 - side) then continue end
+                if last == 0 and not lastCall[kind.spell]:on(Combat.enemy(side)) then continue end
                 -- The call of the last round, or a first one of either side.
                 if battle.round > math.max(1, last) + 1 then continue end
                 local grand = rank(caster, kind.school) == C.mastery.grandmaster

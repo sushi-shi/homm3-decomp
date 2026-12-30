@@ -2,6 +2,7 @@
 -- What a specialty does in battle: more or less mana, wings for low tiers,
 -- an opening spell, and a signature spell that is cast for free now and then.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
@@ -88,7 +89,7 @@ local change = State.hero("specialization.change")
 
 local function cast(battle: W.Battle, side: C.Side, bonus: {read spell: C.Spell, read hostile: boolean})
     if not battle:allows(side, bonus.spell) then return end
-    for _, stack in ipairs(battle:stacks(if bonus.hostile then 1 - side else side)) do
+    for _, stack in ipairs(battle:stacks(if bonus.hostile then Combat.enemy(side) else side)) do
         if stack.alive and stack:accepts(bonus.spell, side) then stack:affect(bonus.spell, 5, C.mastery.expert) end
     end
 end
@@ -104,7 +105,7 @@ local function open(e: E.BattleStarted, _: E.BattleStartedResult)
         if bonus and bonus.kind == "mana" then
             delta[side] += bonus.amount
         elseif bonus and bonus.kind == "drain" then
-            delta[1 - side] -= bonus.amount
+            delta[Combat.enemy(side)] -= bonus.amount
         elseif bonus and bonus.kind == "flight" then
             for _, stack in ipairs(battle:stacks(side)) do
                 if stack.alive and stack.pace > 0 and stack.tier <= 2 then stack:mark(C.trait.flyingArmy, true) end

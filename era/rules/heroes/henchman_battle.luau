@@ -7,6 +7,7 @@
 --     |                31 30   |     stack. Behind walls a wide one has its
 --                                    front on 30
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
@@ -41,7 +42,7 @@ end
 -- More Tactics than the enemy hero make it faster if nobody arranges troops.
 local function tactics(battle: W.Battle, side: C.Side, hero: W.Hero): number
     if not G.enabled("forced_march") then return 0 end
-    local enemy = battle:hero(1 - side)
+    local enemy = battle:hero(Combat.enemy(side))
     return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else 0)
 end
 

@@ -3,6 +3,7 @@
 -- blow. A stack can carry an enchantment from a creature, so most of them
 -- ask whether a hero has cast it with mastery in this battle.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -118,7 +119,7 @@ local ailments = {spell.weakness, spell.disruptiveRay, spell.sorrow, spell.misfo
 -- What spells on either stack change in a plain blow or shot.
 local function exchange(b: Blow)
     local battle, a, d, own, foe = b.battle, b.source, b.target, b.own, b.foe
-    local side, other = a.side, 1 - a.side
+    local side, other = a.side, Combat.enemy(a.side)
     local air, water = rank(own, skill.schoolOfAirMagic), rank(own, skill.schoolOfWaterMagic)
     local fireGuard, earthGuard = rank(foe, skill.schoolOfFireMagic), rank(foe, skill.schoolOfEarthMagic)
     local kind = Field.current(battle)

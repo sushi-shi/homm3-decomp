@@ -2,6 +2,7 @@
 -- What a blow can bring over a stack. Ask whether it is open to that before
 -- any die is cast, so that nothing is drawn against the immune.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local W = require("../api/world")
 local spell, trait = C.spell, C.trait
 
@@ -13,7 +14,7 @@ local madness: Affliction = {spell = spell.berserk, rounds = 2, living = false, 
 
 local function open(stack: W.Stack, one: Affliction): boolean
     return stack.alive and not stack:is(trait.siegeWeapon) and not (one.living and not stack:is(trait.alive))
-        and not (one.mind and stack:is(trait.immuneToMindSpells)) and stack:accepts(one.spell, 1 - stack.control)
+        and not (one.mind and stack:is(trait.immuneToMindSpells)) and stack:accepts(one.spell, Combat.enemy(stack.control))
 end
 
 local function lay(stack: W.Stack, one: Affliction)
