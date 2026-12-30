@@ -181,7 +181,7 @@ struct TStep {
     EKind kind;
     TKey key;
     // 0 for the left button, 1 for the right, 2 for the middle one; the
-    // notches of a wheel step, positive away from the user.
+    // notch of a wheel step, 1 away from the user, -1 towards the user.
     i32 button;
     i32 x;
     i32 y;
@@ -968,8 +968,11 @@ bool Execute(const TWords& words, bool run)
         if (words.size() != 4 || !ParseNumber(words[1], x)
             || !ParseNumber(words[2], y) || !ParseNumber(words[3], value))
             return false;
+        // A wheel sends one message for each notch, and the game answers
+        // each of them before the next, as with a wheel turned by hand.
         g_steps.push_back(PointerStep(TStep::MOVE, x, y, 0));
-        g_steps.push_back(PointerStep(TStep::WHEEL, x, y, value));
+        for (i32 notch = abs(value); notch > 0; --notch)
+            g_steps.push_back(PointerStep(TStep::WHEEL, x, y, value > 0 ? 1 : -1));
         return true;
     }
     if (command == "setup") {
