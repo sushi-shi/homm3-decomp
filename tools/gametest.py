@@ -36,6 +36,7 @@ import html
 import json
 import os
 import queue
+import re
 import select
 import shutil
 import signal
@@ -516,11 +517,15 @@ class Display:
 def write_hd_settings(settings_folder, overrides):
     """The player's settings file: the shipped defaults, the game's
     preferences (the HD edition keeps them in this file) and the
-    variant's values."""
+    variant's values. Only numbers, and numbers joined by x, may stand
+    without quotes: another word reads as a comment."""
     defaults = settings_folder / "#default#sod.ini"
     lines = defaults.read_text(encoding="latin-1").splitlines()
-    values = {name: str(value) for name, value in GAME_PREFERENCES.items()}
-    values.update({name: str(value) for name, value in overrides.items()})
+    values = {name: str(value)
+              for name, value in {**GAME_PREFERENCES, **overrides}.items()}
+    for name, value in values.items():
+        if not re.fullmatch(r"-?\d+(x\d+)*", value):
+            values[name] = '"%s"' % value
     out = []
     for line in lines:
         if line.startswith("<") and ">" in line:
@@ -532,10 +537,7 @@ def write_hd_settings(settings_folder, overrides):
                     comment = " " + line[line.index("{"):]
                 line = "<%s> = %s%s" % (name, value, comment)
         out.append(line)
-    for name, value in values.items():
-        if not value.lstrip("-").isdigit():
-            value = '"%s"' % value
-        out.append("<%s> = %s" % (name, value))
+    out += ["<%s> = %s" % item for item in values.items()]
     (settings_folder / "sod.ini").write_text("\r\n".join(out) + "\r\n",
                                              encoding="latin-1")
 
