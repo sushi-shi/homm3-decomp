@@ -5,7 +5,7 @@
       "search": "{{Deserted Camp}}\n\nSearch the camp\n{goods}\n-{march:int} movement\n\nContinue?"
     },
     "events": {
-      "Visiting": {"rule": "deserted_camps.meet", "priority": 100000},
+      "Visiting": {"rule": "deserted_camps.meet", "priority": 60000},
       "Visited": {"rule": "deserted_camps.search", "priority": -10000}
     }
   }

@@ -47,7 +47,7 @@
   "letting_go": {
     "description": "Spare a fleeing band to gain experience based on its health and your Learning bonus. The award starts at 100% on Easy and falls by 20 percentage points per difficulty step.",
     "events": {
-      "Visiting": {"rule": "mercy.meet", "priority": 100000},
+      "Visiting": {"rule": "mercy.meet", "priority": 60000},
       "Visited": {"rule": "mercy.release", "priority": -10000}
     }
   },
