@@ -35,6 +35,8 @@ end
 
 local tracks = {A.Warrior, A.Mage, A.Explorer, A.Hunter, A.Druid, A.Battlemage}
 local start = {41, 71, 91}
+-- The skills that the hero has stand in the color of their track.
+local learned = {14, 17, 16} -- red, blue and green
 local skills = {
     {22, 23, 1, 19, 6, 9, 20, 10, 26, 12},
     {25, 24, 7, 8, 18, 14, 15, 16, 17, 12},
@@ -49,7 +51,7 @@ local function points(hero: W.Hero)
         return
     end
     local text, shares = T.advanced_classes.guide, my.shares
-    write(w, 20, text.standing({hero = hero.name, master = my.thresholds[2], grandmaster = my.thresholds[3]}))
+    write(w, 20, text.standing({hero = hero.name}))
     for i, path in ipairs(tracks) do
         write(w, 10 + i, A.pathName[path])
         explain(w, 10 + i, A.careerBenefits(path))
@@ -63,16 +65,18 @@ local function points(hero: W.Hero)
             local last = j == 10 and i > 1
             local item = if last then 59 + 2 * (i - 1) else start[i] + j - 1
             local name = A.lessonName(id)
-            write(w, item, if hero:rank(id) ~= 0 then "{" .. name .. "}" else name)
+            write(w, item, name)
+            local line = w:part(item)
+            if line and hero:rank(id) ~= 0 then line.color = learned[i] end
             local worth = ""
             for _, value in ipairs(A.careers[id].points) do worth ..= tostring(value) .. " " end
             write(w, item + (if last then 1 else 10), worth)
         end
     end
     write(w, 21, text.careerBonuses({
-        warrior = A.pathName[A.Warrior], warriorPoints = shares[0], warriorMastery = shares[3],
-        mage = A.pathName[A.Mage], magePoints = shares[1], mageMastery = shares[4],
-        adventurer = A.pathName[A.Explorer], adventurerPoints = shares[2], adventurerMastery = shares[5],
+        master = my.thresholds[2], grandmaster = my.thresholds[3],
+        warriorPoints = shares[0], magePoints = shares[1], adventurerPoints = shares[2],
+        warriorMastery = shares[3], mageMastery = shares[4], adventurerMastery = shares[5],
         levels = shares[6], badge = shares[8],
     }))
     read(w)
@@ -220,19 +224,23 @@ local function classChoices(): {Option}
     }
 end
 
+-- The seventh name and picture of the mod's table stand over the eighth mark
+-- and the other way round. The marks have the order of the choices.
+local over = {1, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12}
+
 -- Nothing without the layout. The options are a plain list then.
 local function askOptions(before: number): number?
     local w = ui:layout("gameop.txt", 271, false)
     if not w then return nil end
     local text, choices = T.advanced_classes.guide, classChoices()
     for i, choice in ipairs(choices) do
-        local shown = w:part(i)
+        local shown = w:part(over[i])
         if shown then
-            shown.picture = "Opt_" .. tostring(i) .. ".pcx"
+            shown.picture = "Opt_" .. tostring(over[i]) .. ".pcx"
             shown.hint = choice.hint()
             shown.help = choice.hint()
         end
-        write(w, 19 + i, choice.name())
+        write(w, 19 + over[i], choice.name())
         local mark = w:part(39 + i)
         if mark then mark.clickable = true end
     end

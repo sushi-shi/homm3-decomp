@@ -34,7 +34,7 @@ local function about(path: number, former: number)
     if locked(path, Secrets.unlocks()) then
         Layout.popup("com_class.txt", 275, 1, {
             if path == 9 then words.earnCredits({credits = Secrets.credits}) else words.solveRiddle(),
-            "", "", words.secretClass(),
+            "", "", words.secretClass(), "",
         })
         return
     end
