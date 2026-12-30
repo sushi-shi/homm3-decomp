@@ -91,7 +91,8 @@ local function stacks(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
--- Four offset patches on the surface. The two large grounds need one.
+-- Four offset patches on the surface. The two large grounds need one. They
+-- run under trees and buildings, only the corner of each patch must be open.
 --     . B . D
 --     A . C .
 local fields = {
@@ -111,7 +112,7 @@ local function grounds(_: E.MapPrepared, _: E.MapPreparedResult)
         for j = 0, if single then 0 else 3 do
             local square = game:square(x + j, y - j % 2, 0)
             if square and square.water == water then
-                square:place(if water then O.favorableWinds else field, 0)
+                square:lay(if water then O.favorableWinds else field, 0)
             end
         end
     end
