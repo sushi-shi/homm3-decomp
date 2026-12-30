@@ -27,8 +27,7 @@ local growth: {[Company]: {number}} = {
     {80, 40, 35, 30, 25, 15, 4},
 }
 
--- The first day of the next levy, and of the next offer after a refusal, or
--- `C.saved.none`.
+-- The first day of the next levy, and of the next offer after a refusal.
 local nextLevy = State.hero("nobility.next")
 local declinedUntil = State.hero("nobility.declined")
 local nextPlunder = State.town("nobility.plunder")
@@ -44,14 +43,14 @@ local function levy(town: W.Town, row: Company, noble: W.Hero?): {Recruits}
         sash = noble:wears(item.ambassadorsSash)
         vestments = sash and noble:wears(item.statesmansMedal) and noble:wears(item.diplomatsRing)
     end
-    for tier = C.townDwelling.first, C.townDwelling.tier7 do
+    for tier = 0, 6 do
         local dwelling = tier + C.townDwelling.upgraded1
         if not town:has(building.dwelling0Upg + tier) then
             dwelling = tier
             if not town:has(building.dwelling0 + tier) then continue end
         end
-        local unit = town:unit(dwelling) or C.creature.none
-        if unit < C.creature.first then continue end
+        local unit = town:unit(dwelling) or -1
+        if unit < 0 then continue end
         local n = growth[row][tier + 1]
         if noble then
             if noble.specialty == C.specialty.secondarySkill and noble.specialtySubject == C.skill.navigation then
@@ -82,7 +81,7 @@ local function invite(hero: W.Hero?, town: W.Town, fort: boolean)
     local owner = if hero then hero.owner else nil
     if not hero or not owner or not owner.human then return end
     local rank: C.Mastery, day = hero:rank(C.skill.navigation), W.game.day
-    if rank == C.mastery.none or day < nextLevy:get(hero) then return end
+    if rank == 0 or day < nextLevy:get(hero) then return end
     if not fort and day < declinedUntil:get(hero) then return end
     local found = levy(town, rank, hero)
     if #found == 0 then return end
@@ -94,7 +93,7 @@ local function invite(hero: W.Hero?, town: W.Town, fort: boolean)
     if owner:ask(words.inviteRecruits({hero = hero.name}), pictures) then
         settle(town, found)
         nextLevy:set(hero, monday())
-        declinedUntil:set(hero, C.saved.none)
+        declinedUntil:set(hero, 0)
     else
         declinedUntil:set(hero, monday())
     end
@@ -126,11 +125,11 @@ local function depart(e: E.Stepping, _: E.SteppingResult)
     local owner = if hero then hero.owner else nil
     if not hero or not owner then return end
     if owner.human then
-        if declinedUntil:get(hero) > C.saved.none and townOf(hero, owner) then declinedUntil:set(hero, C.saved.none) end
+        if declinedUntil:get(hero) > 0 and townOf(hero, owner) then declinedUntil:set(hero, 0) end
         return
     end
     local rank: C.Mastery = hero:rank(C.skill.navigation)
-    if rank == C.mastery.none or W.game.day < nextLevy:get(hero) then return end
+    if rank == 0 or W.game.day < nextLevy:get(hero) then return end
     local town = townOf(hero, owner)
     local lord = if town then town.owner else nil
     if not town or not lord or lord.human then return end
@@ -138,7 +137,7 @@ local function depart(e: E.Stepping, _: E.SteppingResult)
     if #found == 0 then return end
     settle(town, found)
     nextLevy:set(hero, monday())
-    declinedUntil:set(hero, C.saved.none)
+    declinedUntil:set(hero, 0)
 end
 
 local function plunder(e: E.TownCaptured, _: E.TownCapturedResult)

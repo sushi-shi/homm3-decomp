@@ -18,7 +18,7 @@ end
 local function armor(e: E.LevelSettled, _: E.LevelSettledResult)
     local hero = e.hero
     if e.level % 5 ~= 0 or hero.guest or not hero.owner or hero:equipped(C.item.armorOfTheDamned) == 0 then return end
-    for stat = C.primary.attack, C.primary.knowledge do Growth.raise(hero, stat, 1) end
+    for stat = 0, 3 do Growth.raise(hero, stat, 1) end
 end
 
 -- The guild floors of the town where the hero is, and its Library, its Academy

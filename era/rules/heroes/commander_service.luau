@@ -29,14 +29,14 @@ end
 -- battle. Its artifacts keep what they have learned.
 local function settle(hero: W.Hero)
     local last = fate:get(hero)
-    if last == Roster.outcome.none then return end
-    fate:set(hero, Roster.outcome.none)
+    if last == 0 then return end
+    fate:set(hero, 0)
     local c = Commanders.alive(hero)
     if not c then return end
     c.spoils = last == Roster.outcome.stood
     if last == Roster.outcome.stood then
-        for i: Commanders.Place = Commanders.place.first, Commanders.place.last do
-            if c.equipment[i] >= C.item.first and c.battles[i] < 10000 then c.battles[i] += 1 end
+        for i: Commanders.Place = 0, 5 do
+            if c.equipment[i] >= 0 and c.battles[i] < 10000 then c.battles[i] += 1 end
         end
     elseif not Commanders.wearing(c, C.item.helmOfImmortality) then
         c.status = "dead"

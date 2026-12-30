@@ -42,13 +42,13 @@ local function offer(hero: W.Hero, piece: W.Piece): Offer?
     -- War machines and the spell book stay.
     if not artifact or (not packed and place >= C.place.warMachine1 and place <= C.place.spellbook) then return nil end
     local scroll = piece.spell
-    if id == item.spellScroll and (scroll < spell.first or scroll > spell.summonAirElemental) then return nil end
+    if id == item.spellScroll and (scroll < 0 or scroll > spell.summonAirElemental) then return nil end
     local room = if id == item.spellScroll then 32767 - hero.mana else hero.experienceRoom
-    local level = if scroll >= spell.first then assert(W.game:spell(scroll)).level else 0
+    local level = if scroll >= 0 then assert(W.game:spell(scroll)).level else 0
     local use = exchange(id, artifact.quality, level, hero:skill(C.skill.learning), 100, room)
     if not use then return nil end
     local text = T.sacrifice
-    local name = if scroll >= spell.first then G.name("spell", scroll) else G.name("artifact", id)
+    local name = if scroll >= 0 then G.name("spell", scroll) else G.name("artifact", id)
     local gift = if use.gain == "mana" then text.mana({artifact = name, mana = use.amount})
         elseif use.gain == "experience" then text.experience({artifact = name, experience = use.amount})
         else text.movement({artifact = name, movement = use.amount, days = use.days})
@@ -118,7 +118,7 @@ end
 local function raiseBanner(hero: W.Hero, rate: number)
     for _, piece in ipairs(hero.pack) do
         if piece.artifact ~= item.warlordsBanner then continue end
-        local use = exchange(piece.artifact, C.quality.special, 0, C.mastery.none, rate, 0)
+        local use = exchange(piece.artifact, 0, 0, 0, rate, 0)
         if use and hero:hasten(use.amount, use.days) then piece:remove() end
         return
     end

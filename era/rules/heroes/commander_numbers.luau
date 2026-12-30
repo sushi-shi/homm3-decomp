@@ -50,7 +50,7 @@ export type Numbers = {
     additional: C.Spell, casts: number, spellRank: C.Mastery, shots: number,
     ranged: boolean, flight: boolean, twice: boolean, freeAttack: boolean, adjacent: boolean, breath: boolean,
     charge: boolean, fear: boolean, regeneration: boolean, overWalls: boolean, longShot: boolean, closeShot: boolean,
-    block: C.Amount, penetration: number, paralyze: number, absorb: number,  -- in percent
+    block: number, penetration: number, paralyze: number, absorb: number,  -- in percent
     deathStare: boolean, poison: boolean,
     ward: "none" | "fireShield" | "mirror",
     counters: number,
@@ -66,14 +66,13 @@ export type Numbers = {
 
 local function blank(): Numbers
     local gear: {[Traits.Place]: Gear} = {}
-    for i = Traits.place.first, Traits.place.last do
+    for i = 0, 5 do
         gear[i] = {bonus = 0, nextBonus = 0, winsToNext = 0, bow = "ordinary",
             winsToShoot = 0, winsToClearWalls = 0, winsToLongShot = 0}
     end
     return {
         attack = 0, defense = 0, hp = 1, low = 0, high = 0, speed = 1, resistance = 0, power = 0, displayPower = 0,
-        spell = C.spell.none, taught = false, additional = C.spell.none, casts = 0, spellRank = C.mastery.none,
-        shots = 0,
+        spell = C.spell.none, taught = false, additional = C.spell.none, casts = 0, spellRank = 0, shots = 0,
         ranged = false, flight = false, twice = false, freeAttack = false, adjacent = false, breath = false,
         charge = false, fear = false, regeneration = false, overWalls = false, longShot = false, closeShot = false,
         block = 0, penetration = 0, paralyze = 0, absorb = 0, deathStare = false, poison = false,
@@ -93,7 +92,7 @@ local function trainedValues(e: Facts, ring: boolean, classes: boolean): {number
     for i = stat.attack, resistance do
         local rank: C.Mastery = if i == resistance then c.resistanceRank else c.skills[i]
         if ring then rank = math.max(C.mastery.advanced, rank) end
-        if rank == C.mastery.none then continue end
+        if rank == 0 then continue end
         local curve = if e.enhanced then enhanced[i + 1] else ordinary[i + 1]
         if classes and not e.enhanced then
             if i == stat.attack or i == stat.defense then curve = careerArmor end
@@ -135,7 +134,7 @@ local growth = {
 local function equipment(c: Traits.Commander, r: Numbers, values: {number})
     local archer = Traits.has(c.abilities, talent.shooting)
     r.ranged = archer
-    for i = Traits.place.first, #c.equipment - 1 do
+    for i = 0, #c.equipment - 1 do
         local id = c.equipment[i]
         local won = c.battles[i]
         if id == item.bowOfSeeking then bow(r, r.gear[i], won, archer) end

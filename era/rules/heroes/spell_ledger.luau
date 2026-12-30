@@ -132,20 +132,20 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
         one.schools = rule.schools
         one.force = rule.power
         local fixed = rule.effect
-        for rank: C.Mastery = C.mastery.none, C.mastery.expert do
+        for rank: C.Mastery = 0, 3 do
             local free = id > spell.summonAirElemental or id == spell.titansLightningBolt
             one:setMana(rank, if free then 0
                 else G.measure("cost", one:mana(rank), {rank = rank, level = rule.level, low = 1, high = 1000}))
             one:setEffect(rank, if fixed then fixed[rank + 1] else G.measure("power", rule.power, {rank = rank}))
             one:setWorth(rank, rule.value[rank + 1])
         end
-        for faction = C.faction.first, C.faction.last do one:setOdds(faction, rule.probability[faction + 1]) end
+        for faction = 0, 8 do one:setOdds(faction, rule.probability[faction + 1]) end
         if id == spell.landMine or id == spell.fireWall then one.damaging = true end
     end
 end
 
--- Attack, Defense, Power and Knowledge by hero, and the place of Knowledge.
-local H, knowledge = C.hero, 4
+-- Attack, Defense, Power and Knowledge by hero.
+local H = C.hero
 local presets: {[C.Hero]: {number}} = table.freeze({
     [H.galdwyn :: C.Hero] = {0, 0, 2, 3},
     [H.loynis :: C.Hero] = {0, 0, 1, 4},
@@ -182,8 +182,8 @@ local function startingMagic(_: E.MapRead, _r: E.MapReadResult)
     for id = H.first, H.last do
         local primary, hero = presets[id], W.game:hero(id)
         if not primary or not hero then continue end
-        for stat = C.primary.attack, C.primary.knowledge do hero:setPrimary(stat, primary[stat + 1]) end
-        hero.mana = primary[knowledge] * 10
+        for stat = 0, 3 do hero:setPrimary(stat, primary[stat + 1]) end
+        hero.mana = primary[4] * 10
     end
 end
 

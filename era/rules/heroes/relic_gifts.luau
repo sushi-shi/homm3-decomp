@@ -31,7 +31,7 @@ end
 local function companySize(company: Company, wisdom: C.Mastery, defense: number): number
     if company.unit ~= m.archMage and company.unit ~= m.bronzeGorgon then return company.count end
     return G.measure("growth", company.count, {
-        rank = if company.unit == m.archMage then wisdom else C.mastery.none,
+        rank = if company.unit == m.archMage then wisdom else 0,
         level = if company.unit == m.bronzeGorgon and defense > 0 and defense <= 249 then defense else 0,
         high = maxRecruits, creature = company.unit, quantity = company.count,
     })
@@ -90,7 +90,7 @@ local effects: {[C.Item]: () -> string} = {
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local append = Inventory.append
     for _, company in ipairs(companies) do
-        local count = companySize(company, C.mastery.none, 0)
+        local count = companySize(company, 0, 0)
         local unit = if count == 1 then G.name("unit", company.unit) else G.name("units", company.unit)
         local args = { count = count, unit = unit }
         append(company.relic, if company.unit == m.archMage then text.wisdomRecruits(args)

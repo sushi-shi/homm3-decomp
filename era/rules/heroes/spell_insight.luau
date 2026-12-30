@@ -13,7 +13,7 @@ local function replenish(e: E.HeroNumber, r: E.HeroNumberResult)
     if G.enabled("advanced_classes") then return end
     local hero = assert(e.hero)
     local rank, limit = hero:skill(C.skill.mysticism), hero.maxMana
-    if rank < C.mastery.basic or limit <= 0 then return end
+    if rank < 1 or limit <= 0 then return end
     local specialist = hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == C.skill.mysticism
     local bonus = if specialist then G.measure("power", limit, {level = hero.level, high = 32767}) else 0
     local owner = hero.owner
@@ -68,7 +68,7 @@ local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
     for level = 1, limit do
         for place = 1, 6 - level + (if town.faction == tower then 1 else 0) do
             local id = town:scroll(level, place)
-            if id < C.spell.first or town:withheld(level, place) then continue end
+            if id < 0 or town:withheld(level, place) then continue end
             if #pictures == 16 then
                 ui:message(answer, pictures)
                 pictures = {}
@@ -84,12 +84,10 @@ end
 -- next one brings.
 local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
-    if not player or not player.human or W.game.weekday ~= C.weekday.tuesday or not G.provider("calendar") then
-        return
-    end
+    if not player or not player.human or W.game.weekday ~= C.weekday.tuesday or not G.provider("calendar") then return end
     for _, hero in ipairs(player.heroes) do
         local rank = hero:skill(C.skill.mysticism)
-        if rank > C.mastery.none then
+        if rank > 0 then
             local week, picture = Weeks.foresee(player, hero)
             if week then
                 W.ui:message(text.predictWeek({forecast = week, hero = hero.name}),

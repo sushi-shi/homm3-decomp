@@ -1,7 +1,6 @@
 --!strict
 -- How Henchmen grow on this map, chosen by the player. Nothing changes until
 -- the row that applies the choice.
-local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -9,7 +8,7 @@ local W = require("../api/world")
 local Ranks = require("../battle/stack_ranks")
 local Henchmen = require("./henchmen")
 local game, ui = W.game, W.ui
-local rate, yes, no = Henchmen.rate, C.flag.yes, C.flag.no
+local rate = Henchmen.rate
 
 -- The rows of the window. The first six are numbers and the same as in
 -- `Henchmen.rate`. Then come the ranks, which are none, with banners that
@@ -24,7 +23,7 @@ local function edit()
     local text, rates = T.henchman_settings, Henchmen.rates()
     local values: {[Henchmen.Rate]: number} = {
         rates.victory, rates.random, rates.share, rates.level, rates.day, rates.computer,
-        if rates.ranks then yes else no, if rates.free then yes else no, if rates.anywhere then yes else no,
+        if rates.ranks then 1 else 0, if rates.free then 1 else 0, if rates.anywhere then 1 else 0,
     }
     local labels = {text.victory(), text.random(), text.share(), text.perLevel(), text.perDay(), text.computer()}
     local marked: Row? = row.apply
@@ -34,9 +33,9 @@ local function edit()
             table.insert(rows, label .. "    " .. tostring(values[i])
                 .. (if i == row.share or i == row.computer then "%" else ""))
         end
-        table.insert(rows, if values[rate.ranks] == no then text.ranksOff()
-            elseif values[rate.free] == yes then text.freeBanners() else text.earnedBanners())
-        table.insert(rows, if values[rate.anywhere] == yes then text.anywhere() else text.inTown())
+        table.insert(rows, if values[rate.ranks] == 0 then text.ranksOff()
+            elseif values[rate.free] == 1 then text.freeBanners() else text.earnedBanners())
+        table.insert(rows, if values[rate.anywhere] == 1 then text.anywhere() else text.inTown())
         table.insert(rows, text.apply())
         table.insert(rows, text.cancel())
         marked = ui:radio(text.title(), rows, marked or row.apply)
@@ -49,12 +48,12 @@ local function edit()
         elseif marked == row.ranks then
             if not Ranks.lasting() then
                 ui:message(text.needRanks())
-            elseif values[rate.ranks] == no then
-                values[rate.ranks], values[rate.free] = yes, no
-            elseif values[rate.free] == no then
-                values[rate.free] = yes
+            elseif values[rate.ranks] == 0 then
+                values[rate.ranks], values[rate.free] = 1, 0
+            elseif values[rate.free] == 0 then
+                values[rate.free] = 1
             else
-                values[rate.ranks], values[rate.free] = no, no
+                values[rate.ranks], values[rate.free] = 0, 0
             end
         else
             local limit = Henchmen.limits[marked]

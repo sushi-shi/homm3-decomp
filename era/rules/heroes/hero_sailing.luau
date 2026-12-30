@@ -7,7 +7,6 @@ local Chance = require("../api/numbers")
 local W = require("../api/world")
 local spell = require("./hero_spells").id
 local skill, item = C.skill, C.item
-local nobody = C.creature.none
 
 local function boarding(rank: C.Mastery): number
     return G.measure("duration", 600, {rank = rank, high = 20000})
@@ -114,9 +113,8 @@ local function specialize()
     local example = if other == skill.logistics then nil else master(other)
     for _, hero in ipairs(game.heroes) do
         if hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= skill.navigation then continue end
-        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, nobody, nobody, 0, 0, 0) then
-            continue
-        end
+        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, C.creature.none, C.creature.none,
+            0, 0, 0) then continue end
         if other == skill.logistics then
             game.rules:specialtyText(hero.id, "", T.land_navigation.logistics())
         elseif example then
@@ -129,10 +127,10 @@ local function navigators(_: E.MapPrepared, _r: E.MapPreparedResult)
     if not dry() then return end
     for _, hero in ipairs(W.game.heroes) do
         local rank = hero:skill(skill.navigation)
-        if rank == C.mastery.none then continue end
-        local other = replacement(function(id: C.Skill): boolean return hero:skill(id) > C.mastery.none end)
+        if rank == 0 then continue end
+        local other = replacement(function(id: C.Skill): boolean return hero:skill(id) > 0 end)
         if not other then continue end
-        hero:setSkill(skill.navigation, C.mastery.none)
+        hero:setSkill(skill.navigation, 0)
         hero:setSkill(other, rank)
     end
     specialize()
@@ -146,7 +144,7 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local text, game = T.land_navigation, W.game
     local navigation = game:skill(skill.navigation)
     if G.enabled("advanced_classes") or not navigation then return end
-    for rank: C.Mastery = C.mastery.basic, C.mastery.expert do
+    for rank: C.Mastery = 1, 3 do
         local description = text.sailing({
             bonus = Chance.percentage(rank * 50 * navigationRate()), cost = boarding(rank), rank = game:rankName(rank),
         })

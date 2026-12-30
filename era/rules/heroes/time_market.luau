@@ -38,7 +38,7 @@ local function try(hero: W.Hero, skill: C.Skill, blow: boolean): Answer
         return {text = text, accept = accept, more = more, over = over}
     end
     local owner, rank: C.Mastery, name = hero.owner, hero:rank(skill), A.lessonName(skill)
-    if rank == C.mastery.none then return answer(words.marketForgotten({skill = name}), done, false, true) end
+    if rank == 0 then return answer(words.marketForgotten({skill = name}), done, false, true) end
     local offer = {rank = A.rankName[rank], skill = name, gold = fee}
     if not owner or owner:resource(C.resource.gold) < fee then
         return answer(words.marketPoor(offer), onwards, false, false)
@@ -176,7 +176,7 @@ local function plain(hero: W.Hero, known: {C.Skill}): boolean
     while skill do
         local answer = try(hero, skill, looked)
         looked = true
-        if not answer.more or hero:rank(skill) == C.mastery.none then
+        if not answer.more or hero:rank(skill) == 0 then
             ui:message(answer.text)
             break
         end

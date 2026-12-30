@@ -16,7 +16,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
     if not player or W.game.day == 1 then return end
     for _, hero in ipairs(player.allHeroes) do
-        if hero:skill(scouting) == C.mastery.none or paused:on(hero) then continue end
+        if hero:skill(scouting) == 0 or paused:on(hero) then continue end
         hero.army:add(C.creature.rogue, 2 * Gifts.rank(hero, scouting) - 1
             + hero:equipped(item.speculum) + hero:equipped(item.spyglass))
     end
@@ -31,9 +31,7 @@ end
 -- Behind the experience icon.
 local function offer(e: E.HeroServices, r: E.HeroServicesResult)
     local hero = e.hero
-    if hero and hero:skill(scouting) > C.mastery.none then
-        r.title = if paused:on(hero) then text.disabled() else text.enabled()
-    end
+    if hero and hero:skill(scouting) > 0 then r.title = if paused:on(hero) then text.disabled() else text.enabled() end
 end
 
 local function choose(e: E.ServiceChosen, _: E.ServiceChosenResult)
@@ -43,8 +41,7 @@ end
 -- And with a click on the skill.
 local function click(e: E.Clicked, r: E.ClickedResult)
     local hero = e.hero
-    if e.slot ~= scouting or not hero or not hero.trains or hero:skill(scouting) == C.mastery.none
-        or W.ui.held >= item.first then return end
+    if e.slot ~= scouting or not hero or not hero.trains or hero:skill(scouting) == 0 or W.ui.held >= 0 then return end
     r.handled = true
     toggle(hero)
 end

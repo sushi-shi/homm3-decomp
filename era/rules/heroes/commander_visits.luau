@@ -53,7 +53,7 @@ end
 
 local function name(c: Commander?, lesson: Lesson): string
     if lesson.kind == "ability" then return Commanders.talentName(lesson.trait, Commanders.enhanced()) end
-    local known: C.Mastery = if c then c.skills[lesson.trait] else C.mastery.none
+    local known: C.Mastery = if c then c.skills[lesson.trait] else 0
     return Commanders.stats[lesson.trait + 1] .. " " .. tostring(math.min(Commanders.maxRank, known + 1))
 end
 
@@ -127,7 +127,7 @@ local skillPairs: {{Commanders.Stat}} = {
 local function stoneLesson(c: Commander, kind: Commanders.Stone): Lesson?
     local pool: {number} = {}
     if kind == Commanders.stone.magic then
-        for id: Commanders.Talent = talent.pierce, talent.flight do
+        for id: Commanders.Talent = 0, 14 do
             if not Commanders.has(c.abilities, id) then table.insert(pool, id) end
         end
     else

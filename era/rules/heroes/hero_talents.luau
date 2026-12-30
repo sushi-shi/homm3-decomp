@@ -115,7 +115,7 @@ local function describe(e: E.HeroText, r: E.HeroTextResult)
         end
     elseif kind == C.specialty.spell then
         local id = Signature.spell(subject)
-        if id < C.spell.first then return end
+        if id < 0 then return end
         r.text ..= "\n\n" .. words.freeCast({frequency = Signature.interval(subject, id), spell = G.name("spell", id)})
         local chance = Signature.nextCast(hero)
         if chance > 0 then r.text ..= " " .. words.nextCast({chance = chance}) end

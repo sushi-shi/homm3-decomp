@@ -45,8 +45,7 @@ local function drawn(kind: string, i: number): State.Global
     return State.game("commander_gear." .. kind .. "." .. tostring(i))
 end
 
--- The skill plus one that the hero owes to the artifact in a place, or
--- `C.saved.none`.
+-- The skill plus one that the hero owes to the artifact in a place.
 local function loan(place: C.Place): State.Saved<W.Hero>
     return State.hero("commander_gear.loan." .. tostring(place))
 end
@@ -56,11 +55,11 @@ local function prepare(piece: Piece, value: number, lesson: C.Skill)
     if not row then return end
     row.kind = piece.slot
     if not row.banned then row.disabled = false end
-    for stat = C.primary.attack, C.primary.knowledge do
+    for stat = 0, 3 do
         if bit32.btest(piece.primary, bit32.lshift(1, stat)) then row:strengthen(stat, value) end
     end
     local text = words.hero({ artifact = G.name("artifact", piece.id), bonus = value, stat = piece.attribute() })
-    local topic = if lesson >= C.skill.first then W.game:skill(lesson) else nil
+    local topic = if lesson >= 0 then W.game:skill(lesson) else nil
     if topic then text ..= " " .. words.skill({ skill = topic.name }) end
     row.description = text .. "\n\n" .. words.commander({ effect = piece.effect() })
 end
@@ -112,10 +111,10 @@ local function lend(e: E.Equipped, _: E.EquippedResult)
             if piece.id == e.artifact then skill = drawn("skill", i):get() - 1 end
         end
     end
-    debt:set(hero, C.saved.none)
-    if skill < C.skill.first then return end
+    debt:set(hero, 0)
+    if skill < 0 then return end
     local rank = hero:skill(skill)
-    if rank >= C.mastery.expert or (rank == C.mastery.none and not e.on) then return end
+    if rank >= C.mastery.expert or (rank == 0 and not e.on) then return end
     if e.on and rank < C.mastery.advanced then debt:set(hero, skill + 1) end
     hero:setSkill(skill, if e.on then rank + 1 else rank - 1, true)
     W.ui:refresh()

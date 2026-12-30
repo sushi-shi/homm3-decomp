@@ -18,8 +18,6 @@ local credits, path = State.career("veterans.credits"), State.career("veterans.p
 local earned = State.side("veterans.earned")
 local titles = {"Become a Seer", "Become a Warden"}
 local needed, most = 30, 4
--- Less than any stack is worth.
-local worthless = -1
 
 local function reset(hero: W.Hero)
     credits:set(hero, 0)
@@ -28,9 +26,7 @@ end
 
 local function strike(e: E.TroopsLost, _: E.TroopsLostResult)
     local battle, stack, source = assert(e.battle), assert(e.stack), e.source
-    if not source or not Commanders.leads(source) or source.side == stack.side or stack.slot == C.row.none then
-        return
-    end
+    if not source or not Commanders.leads(source) or source.side == stack.side or stack.slot == 0 then return end
     local acting = battle.active
     if not acting or acting.id ~= source.id then return end
     local gain = math.min(e.count, most - earned:get(source.side))
@@ -44,11 +40,11 @@ end
 local function vision(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = assert(e.battle)
     if battle.round ~= 1 or not battle.magic then return end
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local chief = Commanders.stack(battle, side)
         if not chief or not chief.alive or chief.disabled or chief.control ~= side
             or path:get(assert(chief.owner)) ~= calling.seer then continue end
-        local target: W.Stack?, best = nil, worthless
+        local target: W.Stack?, best = nil, -1
         for _, enemy in ipairs(battle:stacks(1 - side)) do
             local kind = game:creature(enemy.creature)
             if not enemy.alive or not kind or enemy.control == side or not enemy:accepts(C.spell.magicBolt, side) then continue end

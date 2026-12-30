@@ -48,7 +48,7 @@ local function bargain(e: E.Engaging, r: E.EngagingResult)
     local lord = hero:appoint(text.demon(), likeness, C.profession.heretic, 31, false)
     if not lord then return end
     pact:mark(hero, true)
-    for stat = C.primary.attack, C.primary.knowledge do lord:setPrimary(stat, basis + growth:get()) end
+    for stat = 0, 3 do lord:setPrimary(stat, basis + growth:get()) end
     for _, id in ipairs(skills) do lord:setSkill(id, C.mastery.expert) end
     for _, id in ipairs(spells) do lord:teach(id) end
     lord.mana = 20 * lord:primary(knowledge)

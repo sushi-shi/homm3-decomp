@@ -82,7 +82,7 @@ local function dusk(e: E.TurnEnded, _: E.TurnEndedResult)
     for _, hero in ipairs(player.allHeroes) do
         if not hero.square or hero.cursedGround or called:get(hero) == week() then continue end
         local best: Allies? = nil
-        local rank = C.mastery.invalid
+        local rank = -1
         for _, school in ipairs(schools) do
             if hero:mastery(school.spell) ~= C.mastery.expert or not hero:canCast(school.spell) then continue end
             local group = allies(hero, school.spell)

@@ -28,7 +28,7 @@ local function counterspell(e: E.Ordering, r: E.OrderingResult)
     local hero, owner = battle:hero(1 - side), battle:hero(side)
     if not hero or not helps(e, side) then return end
     local rank = hero:skill(C.skill.eagleEye)
-    if rank <= C.mastery.none then return end
+    if rank <= 0 then return end
     local bird = hero:wears(C.item.birdOfPerception)
     local watchman = hero:wears(C.item.stoicWatchman)
     local emblem = hero:wears(C.item.emblemOfCognizance)

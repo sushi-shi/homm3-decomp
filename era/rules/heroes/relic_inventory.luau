@@ -32,7 +32,7 @@ local function toggle(e: E.Clicked, r: E.ClickedResult, relic: C.Item, mask: num
     local hero = e.hero
     local piece = if hero then hero:holds(e.slot + 1) else nil
     if r.handled or not hero or not hero.owner or not hero.owner.present or not piece or piece.artifact ~= relic
-        or W.ui.held >= C.item.first then return end
+        or W.ui.held >= 0 then return end
     r.handled = true
     local bits = stopped:get(hero)
     local stop = not bit32.btest(bits, mask)

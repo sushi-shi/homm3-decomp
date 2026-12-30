@@ -115,7 +115,7 @@ local levels = {
     140979298, 169174736, 203009261, 243610691, 292332407, 350798469, 420957739, 505148863, 606178211, 727413428,
     872895688, 1047474816, 1256969772, 1508363724, 1810036464,
 }
-local maxLevel, maxRank = #levels - 1, C.mastery.last
+local maxLevel, maxRank = #levels - 1, 5
 
 export type Status = "absent" | "alive" | "dead"
 export type Commander = {
@@ -193,13 +193,11 @@ local function gifts(hero: W.Hero): number
 end
 
 local function none(faction: Class): Commander
-    local unlearned, nothing = C.mastery.none, C.item.none
     return {
         status = "absent", faction = faction, level = 0, experience = 0, abilities = 0, lessons = 0,
-        skills = {[stat.attack] = unlearned, unlearned, unlearned, unlearned, unlearned, unlearned},
-        equipment = {[place.first] = nothing, nothing, nothing, nothing, nothing, nothing},
-        battles = {[place.first] = 0, 0, 0, 0, 0, 0}, stones = {[stone.magic] = 0, 0, 0, 0},
-        spoils = false, resistanceRank = unlearned,
+        skills = {[0] = 0, 0, 0, 0, 0, 0}, equipment = {[0] = -1, -1, -1, -1, -1, -1},
+        battles = {[0] = 0, 0, 0, 0, 0, 0}, stones = {[0] = 0, 0, 0, 0},
+        spoils = false, resistanceRank = 0,
     }
 end
 
@@ -226,7 +224,7 @@ local function read(hero: W.Hero): Commander
         c.equipment[i] = equipment[i]:get(hero) - 1
         c.battles[i] = battles[i]:get(hero)
     end
-    for i: Stone = stone.magic, stone.speed do c.stones[i] = stones[i]:get(hero) end
+    for i: Stone = 0, 3 do c.stones[i] = stones[i]:get(hero) end
     return c
 end
 
@@ -251,7 +249,7 @@ local function save(hero: W.Hero, c: Commander)
         equipment[i]:set(hero, c.equipment[i] + 1)
         battles[i]:set(hero, c.battles[i])
     end
-    for i: Stone = stone.magic, stone.speed do stones[i]:set(hero, c.stones[i]) end
+    for i: Stone = 0, 3 do stones[i]:set(hero, c.stones[i]) end
 end
 
 -- The Commander of a hero, dead or alive. Nothing without one.
@@ -268,7 +266,7 @@ end
 
 local function trained(ranks: {[Stat]: C.Mastery}, threshold: C.Mastery): C.Amount
     local count = 0
-    for i: Stat = stat.attack, stat.speed do
+    for i: Stat = 0, 5 do
         if ranks[i] >= threshold then count += 1 end
     end
     return count
@@ -277,22 +275,21 @@ end
 -- Whether it could learn a basic skill or improve it.
 local function canStudy(c: Commander, id: Stat): boolean
     local rank: C.Mastery = c.skills[id]
-    return rank < maxRank and (rank > C.mastery.none or trained(c.skills, C.mastery.basic) < limit())
+    return rank < maxRank and (rank > 0 or trained(c.skills, C.mastery.basic) < limit())
 end
 
--- The two basic skills that a talent belongs to. Each skill `a` shares one with
--- every skill after it.
+-- The two basic skills that a talent belongs to.
 local function parents(id: Talent): (Stat, Stat)
-    local a = stat.attack
-    while id >= stat.speed - a do
-        id -= stat.speed - a
+    local a = 0
+    while id >= 5 - a do
+        id -= 5 - a
         a += 1
     end
     return a, a + 1 + id
 end
 
 local function wearing(c: {read equipment: {[Place]: C.Item}}, item: C.Item): boolean
-    for i: Place = place.first, place.last do
+    for i: Place = 0, 5 do
         if c.equipment[i] == item then return true end
     end
     return false
@@ -321,8 +318,7 @@ local function figure(creature: C.Creature): boolean
 end
 
 local function leads(stack: W.Stack): boolean
-    return stack.slot == C.row.none and stack.owner ~= nil and enabled() and figure(stack.creature)
-        and stack:is(C.trait.unique)
+    return stack.slot == 0 and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)
 end
 
 local function stack(battle: W.Battle, side: C.Side): W.Stack?

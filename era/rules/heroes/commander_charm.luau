@@ -9,7 +9,6 @@ local W = require("../api/world")
 local Commanders = require("./commanders")
 local Numbers = require("./commander_numbers")
 local game, ui = W.game, W.ui
-local nobody = C.creature.none
 
 type Row = {State.Saved<W.Hero>}
 local function row(name: string): Row
@@ -18,13 +17,13 @@ local function row(name: string): Row
     return table.freeze(fields)
 end
 -- What waits for a hero at home, by the place it left. The unit is one more
--- than its number, `C.saved.none` for nobody.
+-- than its number, 0 for nobody.
 local units, counts = row("commander.lured"), row("commander.luredCount")
 
 -- Splitting a species among several stacks must preserve its total levy.
 -- Give out the whole shares, then the largest fractions in army order.
 local function levy(army: W.Army, percent: number): ({C.Creature}, {number})
-    local kinds, take = {nobody, nobody, nobody, nobody, nobody, nobody, nobody}, {0, 0, 0, 0, 0, 0, 0}
+    local kinds, take = {-1, -1, -1, -1, -1, -1, -1}, {0, 0, 0, 0, 0, 0, 0}
     local fractions = {0, 0, 0, 0, 0, 0, 0}
     for _, troop in ipairs(army.troops) do
         local scaled = troop.count * percent
@@ -33,8 +32,8 @@ local function levy(army: W.Army, percent: number): ({C.Creature}, {number})
     end
     for i = 1, 7 do
         local unit = kinds[i]
-        if unit < C.creature.first or (table.find(kinds, unit) or i) < i then continue end
-        local sum: C.Amount = 0
+        if unit < 0 or (table.find(kinds, unit) or i) < i then continue end
+        local sum = 0
         for j = i, 7 do
             if kinds[j] == unit then sum += fractions[j] end
         end
@@ -54,7 +53,7 @@ end
 -- The computer takes only what fits: a stack of the kind or a free place.
 local function fit(army: W.Army, kinds: {C.Creature}, take: {number})
     local held: {[C.Creature]: boolean} = {}
-    local free: C.Amount = 7
+    local free = 7
     for _, troop in ipairs(army.troops) do
         held[troop.creature] = true
         free -= 1
@@ -103,7 +102,7 @@ end
 local headings = {"wnd.combat.army_decreased_defender", "wnd.combat.army_decreased_attacker"}
 local function tell(e: E.BattleStarted, _: E.BattleStartedResult)
     local battle = e.battle
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero = battle:hero(side)
         if not hero or hero.guest then continue end
         local names: {string} = {}
@@ -126,8 +125,8 @@ local function part(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
     for i = 1, 7 do
         local unit, count = units[i]:get(hero) - 1, counts[i]:get(hero)
-        if unit < C.creature.first then continue end
-        units[i]:set(hero, C.saved.none)
+        if unit < 0 then continue end
+        units[i]:set(hero, 0)
         counts[i]:set(hero, 0)
         if not e.won or not hero.owner then continue end
         local home: W.Troop? = nil

@@ -94,8 +94,8 @@ local function cast(battle: W.Battle, side: C.Side, bonus: {read spell: C.Spell,
 end
 
 local function open(e: E.BattleStarted, _: E.BattleStartedResult)
-    local battle, delta: {[C.Side]: number} = e.battle, {[C.side.attacker] = 0, 0}
-    for side: C.Side = C.side.attacker, C.side.defender do
+    local battle, delta: {[C.Side]: number} = e.battle, {[0] = 0, 0}
+    for side: C.Side = 0, 1 do
         local hero = battle:hero(side)
         if not hero then continue end
         remaining:set(hero, 0)
@@ -114,11 +114,11 @@ local function open(e: E.BattleStarted, _: E.BattleStartedResult)
         end
         if hero.specialty == C.specialty.spell and battle.magic then
             local id = signature(hero.specialtySubject)
-            local one = if id >= spell.first then W.game:spell(id) else nil
+            local one = if id >= 0 then W.game:spell(id) else nil
             if one and not one.banned then remaining:set(hero, interval(hero.specialtySubject, id)) end
         end
     end
-    for side: C.Side = C.side.attacker, C.side.defender do
+    for side: C.Side = 0, 1 do
         local hero = battle:hero(side)
         if not hero or delta[side] == 0 then continue end
         local mana = hero.mana
@@ -137,7 +137,7 @@ local function turn(e: E.StackTurn, _: E.StackTurnResult)
     local left = remaining:get(hero)
     if left <= 0 or not battle.magic or not hero.book then return end
     local id = signature(hero.specialtySubject)
-    local one = if id >= spell.first then W.game:spell(id) else nil
+    local one = if id >= 0 then W.game:spell(id) else nil
     if not one or not battle:allows(side, id) then return end
     local enemy = one.damaging or one.hostile
     local targets: {W.Stack} = {}
@@ -156,7 +156,7 @@ end
 
 -- What was gained goes first. What was lost comes back.
 local function close(e: E.BattleEnded, _: E.BattleEndedResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero = e.battle:hero(side)
         if not hero then continue end
         local gain, start, mana = change:get(hero), before:get(hero), hero.mana

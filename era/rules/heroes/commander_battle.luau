@@ -54,7 +54,7 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     if n.ranged then stack.shots = n.shots end
     stack.casts = n.casts
     stack.spell = n.spell
-    if n.spell >= spell.first then
+    if n.spell >= 0 then
         stack.spellRank = n.spellRank
         stack.spellPower = n.power
     end
@@ -66,10 +66,9 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     absorb:set(stack, n.absorb)
     counters:set(stack, n.counters)
     second:set(stack, n.additional + 1)
-    local kept: C.Saved = if n.ward == "mirror" then spell.backlash
-        elseif n.ward == "fireShield" then spell.fireShield else C.saved.none
+    local kept: C.Saved = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else 0
     ward:set(stack, kept)
-    if kept > C.saved.none then stack:affect(kept, 1000, C.mastery.expert) end
+    if kept > 0 then stack:affect(kept, 1000, C.mastery.expert) end
 end
 
 local function cell(row: Commanders.Line, values: {string}): string
@@ -120,9 +119,7 @@ local function support(battle: W.Battle, side: C.Side, hero: W.Hero, c: Commande
             return
         end
     end
-    if battle.surrounded or (machine == "ballista" and side == C.side.defender and battle.fort > C.fort.none) then
-        return
-    end
+    if battle.surrounded or (machine == "ballista" and side == C.side.defender and battle.fort > 0) then return end
     local places: {C.Hex} = if machine == "tent" then {153, 169} else {51, 67}
     battle:summon(side, unit, number, places[side + 1])
 end
@@ -144,7 +141,7 @@ end
 
 local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero = battle:hero(side)
         local c = Commanders.alive(hero)
         if not hero or not c or not hero.owner then continue end
@@ -191,7 +188,7 @@ end
 
 local function round(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(battle:stacks(side)) do
             if stack.alive and ward:on(stack) then stack:affect(ward:get(stack), 1000, C.mastery.expert) end
         end
@@ -206,7 +203,7 @@ end
 local function turn(e: E.StackTurn, _: E.StackTurnResult)
     local stack = e.stack
     if not Commanders.enhanced() or G.enabled("advanced_classes") or not Commanders.figure(stack.creature)
-        or stack.spell < spell.first then return end
+        or stack.spell < 0 then return end
     local kind: Commanders.Class = (stack.creature - C.creature.paladinA) % 9
     if kind == class.guardian then
         stack.spell = spell.prayer
@@ -299,13 +296,13 @@ end
 
 local function aim(e: E.HeroNumber, r: E.HeroNumberResult)
     local c = Commanders.alive(e.hero)
-    if c and c.faction == class.ogre then r.value = math.max(C.flag.yes, r.value) end
+    if c and c.faction == class.ogre then r.value = math.max(1, r.value) end
 end
 
 -- The survivors still stand. If the battle is fought again this is undone.
 local function decide(e: E.BattleEnded, _: E.BattleEndedResult)
     local battle = e.battle
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local stack, hero = Commanders.stack(battle, side), battle:hero(side)
         if stack and hero then
             Service.fate:set(hero, if stack.alive then Roster.outcome.stood else Roster.outcome.fell)

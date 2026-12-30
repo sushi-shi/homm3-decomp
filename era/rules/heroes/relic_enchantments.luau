@@ -73,7 +73,6 @@ local function regalia(e: E.HeroNumber, r: E.HeroNumberResult)
         r.value = math.min(C.mastery.expert, r.value + points)
     elseif points == 3 then
         -- An army beyond counting stays beyond counting.
-        -- bare number: these are strengths of an army
         r.value = if r.value < 0 then 2147483647 else math.min(2147483647, 3 * r.value)
     end
 end
@@ -101,7 +100,7 @@ end
 local function aura(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle, rounds = e.battle, G.measure("duration", 0, { high = 100 })
     if rounds == 0 then return end
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero = battle:hero(side)
         if not hero then continue end
         local function lay(group: C.Side, id: C.Spell, livingOnly: boolean)

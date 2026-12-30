@@ -55,8 +55,8 @@ local function train(hero: W.Hero, factor: number)
 end
 
 local holy = {
-    { spell = spell.sacredBreath, wisdom = C.mastery.basic }, { spell = spell.cure, wisdom = C.mastery.none },
-    { spell = spell.resurrection, wisdom = C.mastery.advanced }, { spell = spell.bless, wisdom = C.mastery.none },
+    { spell = spell.sacredBreath, wisdom = C.mastery.basic }, { spell = spell.cure, wisdom = 0 },
+    { spell = spell.resurrection, wisdom = C.mastery.advanced }, { spell = spell.bless, wisdom = 0 },
     { spell = spell.prayer, wisdom = C.mastery.advanced },
 }
 local function pray(hero: W.Hero)
@@ -83,7 +83,7 @@ local function study(hero: W.Hero)
     local pool: {C.Skill} = {}
     for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do
         local rank = hero:skill(id)
-        if rank < C.mastery.expert and (rank > C.mastery.none or hero.freeSkills > 0) then table.insert(pool, id) end
+        if rank < C.mastery.expert and (rank > 0 or hero.freeSkills > 0) then table.insert(pool, id) end
     end
     if #pool == 0 then return end
     local lesson = pool[G.roll(1, #pool)]
@@ -127,7 +127,7 @@ local function inspire(hero: W.Hero)
 end
 
 local function serve(hero: W.Hero, player: W.Player)
-    local factor: C.Amount = if worn(hero, a.surcoatOfCounterpoise) then 2 else 1
+    local factor = if worn(hero, a.surcoatOfCounterpoise) then 2 else 1
     local here = hero.square
     Gifts.recruit(hero, factor)
     if worn(hero, a.deadMansBoots) and hero.packRoom > 0 and hero:packed(a.deadMansBoots) == 0 then

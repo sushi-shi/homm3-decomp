@@ -14,7 +14,6 @@ local T = require("../api/text")
 local W = require("../api/world")
 local Ranks = require("../battle/stack_ranks")
 local Talents = require("../battle/talent_numbers")
-local Training = require("../battle/troop_training")
 local Growth = require("./henchman_growth")
 local Henchmen = require("./henchmen")
 local Recruitment = require("./henchman_recruitment")
@@ -34,7 +33,7 @@ local most = 2
 -- In a creature bank the third stack of the guards holds the second hex, and
 -- the attacker starts in the middle.
 local function place(battle: W.Battle, side: C.Side, wide: boolean): C.Hex
-    if side == C.side.defender then return if battle.fort > C.fort.none and wide then 31 else 30 end
+    if side == C.side.defender then return if battle.fort > 0 and wide then 31 else 30 end
     local other = battle:at(2)
     return if other and other.side == C.side.defender then 25 else 20
 end
@@ -43,7 +42,7 @@ end
 local function tactics(battle: W.Battle, side: C.Side, hero: W.Hero): number
     if not G.enabled("forced_march") then return 0 end
     local enemy = battle:hero(1 - side)
-    return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else C.mastery.none)
+    return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else 0)
 end
 
 local function outfit(stack: W.Stack, h: Henchman, n: Growth.Numbers)
@@ -59,14 +58,14 @@ local function outfit(stack: W.Stack, h: Henchman, n: Growth.Numbers)
     guards:set(stack, n.guards)
     -- Disguise does nothing in a battle. It colors the number of the stack.
     stack:affect(C.spell.disguise, 1000, C.mastery.none)
-    Ranks.join(stack, n.training, if Henchmen.rates().ranks then h.order else Training.order.none)
+    Ranks.join(stack, n.training, if Henchmen.rates().ranks then h.order else 0)
     Talents.abilities(stack)
 end
 
 local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
-    for side: C.Side = C.side.attacker, C.side.defender do
-        Henchmen.post:set(side, C.saved.none)
+    for side: C.Side = 0, 1 do
+        Henchmen.post:set(side, 0)
         local hero = battle:hero(side)
         local h, owner = Henchmen.of(hero), if hero then hero.owner else nil
         if not hero or not h or not owner then continue end
@@ -83,7 +82,7 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 local function limit(e: E.Ordered, _: E.OrderedResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local stack = Henchmen.stack(e.battle, side)
         if not stack or stack.count <= most then continue end
         stack.count = most
@@ -107,14 +106,14 @@ end
 
 local function hint(e: E.Describing, r: E.DescribingResult)
     local hero, h = serving(e.slot)
-    local n = if hero and h and h.unit >= C.creature.first then Growth.measure(hero, h, 0) else nil
+    local n = if hero and h and h.unit >= 0 then Growth.measure(hero, h, 0) else nil
     if n then r.text ..= " " .. T.henchmen.hint({level = n.level}) end
 end
 
 -- The right button shows the creature, with Ctrl its sheet.
 local function examine(e: E.Clicked, r: E.ClickedResult)
     local hero, h = serving(e.slot)
-    if not hero or not h or h.unit < C.creature.first then return end
+    if not hero or not h or h.unit < 0 then return end
     r.handled = true
     ui:message(Growth.sheet(hero, h, false), {C.picture.monster, h.unit})
 end
@@ -123,7 +122,7 @@ end
 
 -- The survivors still stand. If the battle is fought again this is undone.
 local function decide(e: E.BattleEnded, _: E.BattleEndedResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local stack, hero = Henchmen.stack(e.battle, side), e.battle:hero(side)
         if stack and hero then fate:set(hero, if stack.alive then Roster.outcome.stood else Roster.outcome.fell) end
     end
@@ -132,9 +131,9 @@ end
 -- Both heroes come here, also one who has fled or fallen.
 local function settle(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
-    local last = if hero.guest then Roster.outcome.none else fate:get(hero)
-    if last == Roster.outcome.none then return end
-    fate:set(hero, Roster.outcome.none)
+    local last = if hero.guest then 0 else fate:get(hero)
+    if last == 0 then return end
+    fate:set(hero, 0)
     local h = Henchmen.of(hero)
     if not h or h.status ~= "active" then return end
     if last == Roster.outcome.stood then

@@ -41,7 +41,7 @@ local function percent(): number
 end
 
 local function scroll(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = spell.first, spell.summonAirElemental do
+    for id = 0, spell.summonAirElemental do
         local one = game:spell(id)
         if not one then continue end
         one.scrollNote = if known(id) == "none" then text.ordinary({spell = one.name})
@@ -57,7 +57,7 @@ local function hand(battle: W.Battle): {C.Spell}
     if not hero or battle:player(C.side.defender) or not place or place.kind ~= C.object.monster
         or not battle.magic or battle.ground == C.ground.cursedGround then return found end
     local cloaked = false
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local one = battle:hero(side)
         if one and one:wears(C.item.recantersCloak) then cloaked = true end
     end
@@ -115,8 +115,7 @@ local function cast(battle: W.Battle, id: C.Spell): boolean
     if way == "dispel" then
         -- An Advanced caster can also free an enemy from a blessing.
         local hero = battle:hero(C.side.attacker)
-        local side = if hero and hero:mastery(id) >= C.mastery.advanced
-            then G.roll(C.side.attacker, C.side.defender) else C.side.attacker
+        local side = if hero and hero:mastery(id) >= C.mastery.advanced then G.roll(0, 1) else C.side.attacker
         if attempt(members(battle, side, id), at) then return true end
         return hero ~= nil and hero:mastery(id) >= C.mastery.advanced and attempt(members(battle, 1 - side, id), at)
     end
@@ -142,7 +141,7 @@ local function release(e: E.Ordered, _: E.OrderedResult)
     local chance = charge:get(battle)
     if chance == 0 or battle.placement or not e.stack or not table.find(orders, e.order) then return end
     local standing = 0
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local fighting = false
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive then continue end

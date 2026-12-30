@@ -9,7 +9,7 @@ end
 
 -- Extra points for heroes who chose easier careers.
 local function allowance(q: G.Value): G.Term
-    local points: C.Amount = 0
+    local points = 0
     for _, level in ipairs({20, 22, 25, 27, 30}) do
         if q.level >= level then points += 1 end
     end
@@ -17,7 +17,7 @@ local function allowance(q: G.Value): G.Term
 end
 
 -- Gold above the cost of a first-level commander spell.
-local prices: {C.Amount} = {0, 3000, 5000, 10000, 15000}
+local prices = {0, 3000, 5000, 10000, 15000}
 local function lessons(q: G.Value): G.Term
     return {op = "add", n = prices[q.level] or 0}
 end
@@ -28,19 +28,19 @@ local function recruits(q: G.Value): G.Term
 end
 
 -- Shared by actual casts, the hero's book and the boost quote.
-local schoolPower: {C.Amount} = {2, 3, 4, 6, 8}
+local schoolPower = {2, 3, 4, 6, 8}
 local function strength(q: G.Value): G.Term
     return {op = "add", n = schoolPower[q.rank] or 0}
 end
 
-local summonHealth: {C.Amount} = {100, 200, 300, 500, 750, 1000}
+local summonHealth = {100, 200, 300, 500, 750, 1000}
 local function summoning(q: G.Value): G.Term
     return {op = "add", n = summonHealth[1 + q.rank] or 0}
 end
 
 -- Scholar improves the chance that practice counts toward an upgrade.
 local function training(q: G.Value): G.Term?
-    if q.rank :: C.Mastery == C.mastery.none then return nil end
+    if q.rank :: C.Mastery == 0 then return nil end
     return {op = "add", n = 2500}
 end
 

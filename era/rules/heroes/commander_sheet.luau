@@ -27,6 +27,7 @@ local Service = require("./commander_service")
 local game, ui = W.game, W.ui
 
 type Commander = Commanders.Commander
+local L = Commanders.line
 
 -- Where each kind of picture begins in Dlg_NPC2.def. The skills go by rank,
 -- those that Slava's Ring has raised stand alone. The marked choice of a new
@@ -68,8 +69,7 @@ end
 -- A cell of the texts of WoG, which an enhanced Commander has its own of.
 local function cell(row: Commanders.Line, column: Commanders.Column?, values: {string}?): string
     local enhanced = Commanders.enhanced() and not game.rules.classMedia
-    return game:cell(if enhanced then "znpc00a.txt" else "znpc00.txt", row, column or Commanders.column.text, values)
-        or ""
+    return game:cell(if enhanced then "znpc00a.txt" else "znpc00.txt", row, column or Commanders.column.text, values) or ""
 end
 
 local function notice(row: Commanders.Line): string
@@ -84,8 +84,7 @@ local function basic(id: Commanders.Stat, rank: C.Mastery, ring: boolean): Pictu
     local offset = 6 * id + (if ring then C.mastery.advanced else rank)
     return {
         frame = if ring then firstFrame.ringSkill + id else 6 * id + rank,
-        hint = cell(Commanders.line.skillHint + offset),
-        text = cell(if ring then Commanders.line.ringSkillText + id else Commanders.line.skillText + offset),
+        hint = cell(L.skillHint + offset), text = cell(if ring then L.ringSkillText + id else L.skillText + offset),
     }
 end
 
@@ -93,16 +92,15 @@ local function extra(id: Commanders.Talent, frame: C.Frame, open: boolean): Pict
     local a, b = Commanders.parents(id)
     return {
         frame = frame,
-        hint = cell(Commanders.line.talentHint + 6 * a + b,
+        hint = cell(L.talentHint + 6 * a + b,
             if open then Commanders.column.other else Commanders.column.text),
-        text = cell(Commanders.line.talentText + 6 * a + b),
+        text = cell(L.talentText + 6 * a + b),
     }
 end
 
 local bows: {[string]: Commanders.Line} = {
-    archer = Commanders.line.bowArcher, archerTrained = Commanders.line.bowArcherTrained,
-    trainee = Commanders.line.bowTrainee, ranged = Commanders.line.bowRanged,
-    walls = Commanders.line.bowWalls, trained = Commanders.line.bowTrained,
+    archer = L.bowArcher, archerTrained = L.bowArcherTrained, trainee = L.bowTrainee, ranged = L.bowRanged,
+    walls = L.bowWalls, trained = L.bowTrained,
 }
 local function gearText(item: C.Item, p: Numbers.Gear): string
     local function row(at: Commanders.Line, values: {number}): string
@@ -111,7 +109,7 @@ local function gearText(item: C.Item, p: Numbers.Gear): string
         return cell(at, Commanders.column.text, words)
     end
     if p.bow == "ordinary" then
-        return row(Commanders.line.artifactText + item - C.item.axeOfSmashing, {p.bonus, p.nextBonus, p.winsToNext})
+        return row(L.artifactText + item - C.item.axeOfSmashing, {p.bonus, p.nextBonus, p.winsToNext})
     end
     local values = if p.bow == "trainee" then {p.winsToShoot, p.winsToClearWalls, p.winsToLongShot}
         elseif p.bow == "ranged" then {p.winsToClearWalls, p.winsToLongShot} else {p.winsToLongShot}
@@ -121,9 +119,7 @@ end
 -- The captain of a creature bank has no hero.
 local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: boolean, choices: {Commanders.Promotion}?,
     many: boolean): Answer
-    local answer: Answer = {
-        choice = Commanders.promotion.none, skip = false, dismissed = false, give = Commanders.place.none,
-    }
+    local answer: Answer = {choice = -1, skip = false, dismissed = false, give = -1}
     local height = if choices and #choices > 0 then 600 else 505
     local owner = if hero then hero.owner else nil
     local w = if owner and owner.present then owner:window(634, height) else ui:window(634, height)
@@ -135,7 +131,7 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     local back = w:picture(0, 0, if height == 600 then "Dlg_NPCu.pcx" else "Dlg_NPCn.pcx")
     if back then back.flag = if owner then owner.color else assert(game.current).color end
     local figure = w:creature(20, 70, C.creature.paladinA + c.faction)
-    figure.hint, figure.help = cell(Commanders.line.biographyHint),
+    figure.hint, figure.help = cell(L.biographyHint),
         if hero then game:cell("znpc01.txt", hero.id, Commanders.personalColumn.biography) or "" else ""
 
     local function text(x: number, y: number, width: number, words: string, color: C.TextColor,
@@ -158,15 +154,15 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
         text(131, 18, 370, dead, red, "left")
         text(131, 18, 370, dead, red, "right")
     end
-    local name = if hero then Commanders.name(hero) else cell(Commanders.line.spellName + c.faction)
+    local name = if hero then Commanders.name(hero) else cell(L.spellName + c.faction)
     local title = text(131, 18, 370, if choices
-        then cell(Commanders.line.levelReached, Commanders.column.text, {name, tostring(c.level + 1)})
+        then cell(L.levelReached, Commanders.column.text, {name, tostring(c.level + 1)})
         else name, yellow, "middle")
     title.hint, title.help = label(wording.name, "The Name of your Commander"), figure.help
     line(22, 46, 96, label(wording.level, "Level:"), tostring(c.level + 1))
     text(16, 205, 110, label(wording.class, "Commander Class:"), yellow, "middle")
-    local class = text(16, 220, 110, cell(Commanders.line.className + c.faction), white, "middle")
-    class.hint, class.help = cell(Commanders.line.classNameHint), cell(Commanders.line.biography + c.faction)
+    local class = text(16, 220, 110, cell(L.className + c.faction), white, "middle")
+    class.hint, class.help = cell(L.classNameHint), cell(L.biography + c.faction)
     line(128, 46, 192, label(wording.owner, "Hero owner:"), if hero then hero.name else "")
     line(330, 46, 284, label(wording.experience, "Experience:"), tostring(c.experience))
     line(330, 68, 284, label(wording.nextLevel, "Next Level At:"), tostring(r.next))
@@ -202,9 +198,8 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
     local spell = if r.taught and G.enabled("original_fixes") then game:spell(r.spell) else nil
     for i: ClassPower = classPower.passive, if spell then classPower.passive else classPower.spell do
         picture(395 + 109 * i, 113, "Dlg_NPC1.def", {
-            frame = 2 * c.faction + i, hint = cell(Commanders.line.classHint + c.faction, i + Commanders.column.text),
-            text = if i == classPower.passive and r.classText ~= "" then r.classText
-                else cell(Commanders.line.classText + c.faction, i + Commanders.column.text),
+            frame = 2 * c.faction + i, hint = cell(L.classHint + c.faction, i + 1),
+            text = if i == classPower.passive and r.classText ~= "" then r.classText else cell(L.classText + c.faction, i + 1),
         })
     end
     if spell then
@@ -213,28 +208,28 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
         })
     end
     local worn: {{item: W.Item, place: Commanders.Place}} = {}
-    for i: Commanders.Place = Commanders.place.first, Commanders.place.last do
+    for i: Commanders.Place = 0, 5 do
         local id = c.equipment[i]
-        local item = if id >= C.item.first then w:icon(330 + 48 * i, 184, C.picture.artifact, id) else nil
+        local item = if id >= 0 then w:icon(330 + 48 * i, 184, C.picture.artifact, id) else nil
         if item then
-            item.hint, item.help, item.pictured = cell(Commanders.line.artifactHint), gearText(id, r.gear[i]), true
+            item.hint, item.help, item.pictured = cell(L.artifactHint), gearText(id, r.gear[i]), true
             item.clickable = commands and not choices
             table.insert(worn, {item = item, place = i})
         end
     end
 
     local ring = Commanders.wearing(c, C.item.slavasRingOfPower)
-    for i = Commanders.stat.attack, Commanders.stat.speed do
+    for i = 0, 5 do
         picture(40 + 96 * i, 270, "Dlg_NPC2.def", basic(i, c.skills[i], ring and c.skills[i] < C.mastery.advanced))
     end
     -- First the talents it has, then those that its skills could open.
     local extras: {Picture} = {}
-    for id = Commanders.talent.pierce, Commanders.talent.flight do
+    for id = 0, 14 do
         if Commanders.has(c.abilities, id) then table.insert(extras, extra(id, 2 * id + 1, false)) end
     end
-    for id = Commanders.talent.pierce, Commanders.talent.flight do
+    for id = 0, 14 do
         local a, b = Commanders.parents(id)
-        if not Commanders.has(c.abilities, id) and c.skills[a] > C.mastery.none and c.skills[b] > C.mastery.none then
+        if not Commanders.has(c.abilities, id) and c.skills[a] > 0 and c.skills[b] > 0 then
             table.insert(extras, extra(id, 2 * id + 2, true))
         end
     end
@@ -367,14 +362,14 @@ end
 local function give(hero: W.Hero, item: C.Item): boolean
     local c = Commanders.of(hero)
     if not c then
-        ui:message(notice(if Commanders.enabled() then Commanders.line.noCommander else Commanders.line.notForHire))
+        ui:message(notice(if Commanders.enabled() then L.noCommander else L.notForHire))
         return false
     end
-    local place: Commanders.Place = Commanders.place.first
-    while place < Commanders.place.full and c.equipment[place] >= C.item.first do place += 1 end
-    local reason: Commanders.Line? = if not Commanders.wearable(item) then Commanders.line.unknownArtifact
-        elseif Commanders.wearing(c, item) then Commanders.line.sameArtifact
-        elseif place == Commanders.place.full then Commanders.line.placesFull else nil
+    local place: Commanders.Place = 0
+    while place < Commanders.place.full and c.equipment[place] >= 0 do place += 1 end
+    local reason: Commanders.Line? = if not Commanders.wearable(item) then L.unknownArtifact
+        elseif Commanders.wearing(c, item) then L.sameArtifact
+        elseif place == Commanders.place.full then L.placesFull else nil
     if reason then
         ui:message(notice(reason))
         return false
@@ -391,12 +386,12 @@ local function inspect(hero: W.Hero, commands: boolean)
         if not c then return end
         local answer = open(hero, c, view(hero, c), commands, nil, false)
         if answer.dismissed then Service.dismiss(hero, c) end
-        if answer.give < Commanders.place.first then return end
+        if answer.give < 0 then return end
         if hero:stow(c.equipment[answer.give]) then
             c.equipment[answer.give], c.battles[answer.give] = C.item.none, 0
             Commanders.save(hero, c)
         else
-            ui:message(notice(Commanders.line.backpackFull))
+            ui:message(notice(L.backpackFull))
         end
     end
 end
@@ -425,39 +420,30 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     if not hero or e.button ~= buttonName then return end
     r.handled = true
     if e.right then
-        ui:popup(notice(if Commanders.of(hero) then Commanders.line.about
-            elseif Commanders.enabled() then Commanders.line.noCommander else Commanders.line.notForHire))
+        ui:popup(notice(if Commanders.of(hero) then L.about
+            elseif Commanders.enabled() then L.noCommander else L.notForHire))
         return
     end
-    if ui.held >= C.item.first then
+    if ui.held >= 0 then
         if give(hero, ui.held) then ui:release() end
     elseif Commanders.of(hero) then
         local owner = hero.owner
         inspect(hero, owner ~= nil and owner.present and owner.color == assert(game.current).color)
     else
-        ui:message(notice(if Commanders.enabled() then Commanders.line.noCommander else Commanders.line.notForHire))
+        ui:message(notice(if Commanders.enabled() then L.noCommander else L.notForHire))
     end
     ui:refresh()
 end
 
 -- The pictures of the two talents and the two spells that enhanced
--- Commanders have in place of the ordinary ones. A talent has a choice of a
--- new level and its marked form in Dlg_NPC2.def, and in Dlg_NPC3.def a picture
--- for who has it and one for who could learn it. The spells are in Dlg_NPC1.def.
-export type Repainted = number
-local repainted = table.freeze({
-    mirrorChoice = 86, markedMirrorChoice = 87, poisonChoice = 96, markedPoisonChoice = 97,
-    mirror = 15, openMirror = 16, poison = 25, openPoison = 26,
-    summons = 17, prayer = 5,
-})
+-- Commanders have in place of the ordinary ones: a file, one of its frames and
+-- the picture for it.
 local pictures = {
-    {"dlg_npc2.def", repainted.mirrorChoice, "mirror2d.pcx"},
-    {"dlg_npc2.def", repainted.markedMirrorChoice, "mirror2l.pcx"},
-    {"dlg_npc2.def", repainted.poisonChoice, "poison2d.pcx"},
-    {"dlg_npc2.def", repainted.markedPoisonChoice, "poison2l.pcx"},
-    {"dlg_npc3.def", repainted.mirror, "mirror3l.pcx"}, {"dlg_npc3.def", repainted.openMirror, "mirror3d.pcx"},
-    {"dlg_npc3.def", repainted.poison, "poison3l.pcx"}, {"dlg_npc3.def", repainted.openPoison, "poison3d.pcx"},
-    {"dlg_npc1.def", repainted.summons, "summon44.pcx"}, {"dlg_npc1.def", repainted.prayer, "prayer44.pcx"},
+    {"dlg_npc2.def", 86, "mirror2d.pcx"}, {"dlg_npc2.def", 87, "mirror2l.pcx"},
+    {"dlg_npc2.def", 96, "poison2d.pcx"}, {"dlg_npc2.def", 97, "poison2l.pcx"},
+    {"dlg_npc3.def", 15, "mirror3l.pcx"}, {"dlg_npc3.def", 16, "mirror3d.pcx"},
+    {"dlg_npc3.def", 25, "poison3l.pcx"}, {"dlg_npc3.def", 26, "poison3d.pcx"},
+    {"dlg_npc1.def", 17, "summon44.pcx"}, {"dlg_npc1.def", 5, "prayer44.pcx"},
 }
 local function repaint(_e: E.Configuring, _: E.ConfiguringResult)
     if not Commanders.enhanced() then return end

@@ -11,8 +11,7 @@ local W = require("../api/world")
 
 local gold = C.resource.gold
 
--- By place in the band: the number of the upgraded creature and one, or
--- `C.saved.none`.
+-- By place in the band: the number of the upgraded creature and one.
 local stripped: {State.Saved<W.Hero>} = {}
 for place = 1, 7 do stripped[place] = State.hero("disarm.place." .. tostring(place)) end
 
@@ -20,7 +19,7 @@ for place = 1, 7 do stripped[place] = State.hero("disarm.place." .. tostring(pla
 -- have the same upgrade, the first one counts.
 local function basics(): {[C.Creature]: W.Creature}
     local found: {[C.Creature]: W.Creature} = {}
-    for id = C.creature.first, C.creature.dracolich do
+    for id = 0, C.creature.dracolich do
         local base = W.game:creature(id)
         local up = base and base.upgrade
         if base and up and up.id ~= id and not found[up.id] and (up:cost(gold) or 0) > (base:cost(gold) or 0) then
@@ -35,9 +34,9 @@ type Downgrade = {troop: W.Troop, base: C.Creature, high: number, low: number}
 local function strip(e: E.HeroFights, _: E.HeroFightsResult)
     local hero, band = e.hero, e.object
     if not band or band.kind ~= C.object.monster then return end
-    for _, field in ipairs(stripped) do field:set(hero, C.saved.none) end
+    for _, field in ipairs(stripped) do field:set(hero, 0) end
     local rank = hero:skill(C.skill.magicResistance)
-    if rank < C.mastery.basic then return end
+    if rank < 1 then return end
     local basic = basics()
     local order: {Downgrade} = {}
     for _, troop in ipairs(e.foe.troops) do
@@ -67,9 +66,7 @@ local function reveal(e: E.BattleStarted, _: E.BattleStartedResult)
     if not hero or battle.quick then return end
     local reduced: {number} = {}
     for _, stack in ipairs(battle:stacks(C.side.defender)) do
-        if stack.alive and stack.slot > C.row.none and stripped[stack.slot]:get(hero) > C.saved.none then
-            table.insert(reduced, stack.id)
-        end
+        if stack.alive and stack.slot > 0 and stripped[stack.slot]:get(hero) > 0 then table.insert(reduced, stack.id) end
     end
     if #reduced == 0 then return end
     W.ui:sound("Resurect.wav")
@@ -87,10 +84,10 @@ local function restore(e: E.HeroFought, _: E.HeroFoughtResult)
         local original = stripped[troop.slot]:get(hero) - 1
         local unit = W.game:creature(troop.creature)
         local up = unit and unit.upgrade
-        if original >= C.creature.first and up and up.id == original then troop:become(original) end
+        if original >= 0 and up and up.id == original then troop:become(original) end
     end
     for _, field in ipairs(stripped) do
-        if field:get(hero) > C.saved.none then field:set(hero, C.saved.none) end
+        if field:get(hero) > 0 then field:set(hero, 0) end
     end
 end
 

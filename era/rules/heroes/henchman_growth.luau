@@ -36,9 +36,7 @@ local function measure(hero: W.Hero, h: Henchman, tactics: number): Numbers?
     local human = owner ~= nil and owner.human
     local fight = if kind.fightValue >= 13 then kind.fightValue elseif kind.worth >= 13 then kind.worth else 650
     local strength = if enhanced then math.floor(N.single(N.single(fight) ^ N.single(0.6))) else fight
-    local step = G.measure("limit", strength, {
-        of = "wog_henchmen", low = 3, rank = if enhanced then C.flag.yes else C.flag.no,
-    })
+    local step = G.measure("limit", strength, {of = "wog_henchmen", low = 3, rank = if enhanced then 1 else 0})
     local xp = math.clamp(h.experience + math.max(0, hero.level - 1) * rates.level
         + math.max(0, game.day - 1) * rates.day, 0, N.maximum)
     local level, damage = xp // step + 1, 100 + xp * 100 // step
@@ -87,8 +85,7 @@ local function sheet(hero: W.Hero, h: Henchman, offer: boolean): string
     if Henchmen.rates().ranks then
         local ranked = T.enhanced_henchmen
         local rank = Training.rankAt(Training.schedule(h.unit, kind.tier - 1), h.training)
-        info ..= "\n" .. (if h.order > Training.order.none
-            then ranked.rankWithBanner({rank = rank, banner = banners[h.order]})
+        info ..= "\n" .. (if h.order > 0 then ranked.rankWithBanner({rank = rank, banner = banners[h.order]})
             else ranked.rankWithoutBanner({rank = rank}))
     end
     if h.status == "dead" then info ..= "\n" .. text.fallen() end
