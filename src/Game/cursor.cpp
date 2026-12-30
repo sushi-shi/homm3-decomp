@@ -18,6 +18,7 @@
 #include "systemoptionswindow.h"
 #include "terrain.h"
 #include "textresource.h"
+#include "town.h"
 #include "winmgr.h"
 
 enum ECursorMoveTuning {
@@ -1121,6 +1122,13 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
     UpdateScreen();
 }
 
+// The town in whose gate the hero stands, or NULL.
+static town* TownAtHero(const hero* who)
+{
+    const i32 townId = gpGame->GetTownId(who->mapX, who->mapY, who->mapZ);
+    return townId >= 0 ? gpGame->GetTown(townId) : NULL;
+}
+
 // In the HD edition the other machines add a placed hero to its player's
 // hero list and select it, as the sending machine did. The game only puts
 // the hero on the map, so their copy of that player's list stays stale
@@ -1150,6 +1158,12 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
     currentHero->flags = 0;
     currentHero->facing = MAP_DIRECTION_EAST;
     currentHero->playerOwner = static_cast<i8>(change->m_playerPos);
+    if (gHDOptions.active) {
+        // The hero came out of this town's garrison.
+        town* here = TownAtHero(currentHero);
+        if (here && here->garrisonHero == currentHero->id)
+            here->garrisonHero = eHeroNone;
+    }
     currentHero->obscure_cell();
 }
 
@@ -1185,8 +1199,8 @@ void advManager::OnClaimShipYard(CMapChange* pMapChange)
 }
 
 // In the HD edition a hero hidden in a garrison leaves its owner's hero
-// list on the other machines too, and the owner has no hero selected. The
-// game only takes the hero off the map.
+// list on the other machines too, the owner has no hero selected and the
+// town knows its garrison hero. The game only takes the hero off the map.
 void advManager::OnHideHero(CMapChange* pMapChange)
 {
     CMCHideHero* change = static_cast<CMCHideHero*>(pMapChange);
@@ -1204,6 +1218,11 @@ void advManager::OnHideHero(CMapChange* pMapChange)
             owner->numHeroes--;
         }
         owner->currHero = eHeroNone;
+    }
+    if (gHDOptions.active) {
+        town* here = TownAtHero(currentHero);
+        if (here)
+            here->garrisonHero = currentHero->id;
     }
     currentHero->restore_cell();
 }
