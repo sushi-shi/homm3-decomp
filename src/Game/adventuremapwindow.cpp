@@ -396,8 +396,10 @@ TAdventureMapWindow::TAdventureMapWindow()
     // This string lives through widget creation but stays empty.
     std::string unusedText;
 
+    // Without scroll arrows the taller panel's hero list starts higher.
+    const i32 heroListTop = tallPanel ? TALL_PANEL_HERO_SLOT_Y : LOCATOR_TOP;
     buttonX = HERO_PORTRAIT_LEFT;
-    buttonY = LOCATOR_TOP;
+    buttonY = heroListTop;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_PORTRAIT_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
@@ -410,7 +412,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
-    buttonY = LOCATOR_TOP;
+    buttonY = heroListTop;
     for (i = 0; i < m_heroSlots; ++i) {
         m_heroLocators[i] = new bitmapBorder(
             buttonX, buttonY, buttonWidth, buttonHeight,
@@ -420,7 +422,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     buttonX = HERO_STRIP_LEFT + 1;
-    buttonY = LOCATOR_TOP + 1;
+    buttonY = heroListTop + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
@@ -434,7 +436,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     buttonX = HERO_PORTRAIT_LEFT + LOCATOR_PORTRAIT_WIDTH + 1;
-    buttonY = LOCATOR_TOP + 1;
+    buttonY = heroListTop + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
@@ -1063,7 +1065,8 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
         if (update)
             gpWindowManager->UpdateScreen(
                 gScreen.stretchX + HERO_STRIP_LEFT,
-                LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                LOCATOR_ROW_HEIGHT * which
+                    + (TallPanel() ? TALL_PANEL_HERO_SLOT_Y : LOCATOR_TOP),
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
 }
