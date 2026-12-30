@@ -3560,11 +3560,11 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     SetMarketArtifacts();
 
     // Setting up the map (random objects, events, the starting heroes)
-    // records events of its own. They are not moves of any player, so
-    // they are dropped before play starts. The original cleared the
-    // records only before the set-up, and the first replay and save
-    // carried them.
-    clear_event_records();
+    // records events of its own, which are not moves of any player. The
+    // HD edition drops them before play starts; in the game the first
+    // replay and save carry them.
+    if (gHDOptions.active)
+        clear_event_records();
 
     gbInNewGameSetup = 0;
 }
@@ -6229,14 +6229,16 @@ void game::NextPlayer()
                 if (gbRemoteOn) {
                     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
                     ::CheckEndGame(END_GAME_FORCE_NONE);
-                    // A network game that ends with the day change
-                    // leaves the local player current. The original left
+                    // A network game that ends with the day change leaves
                     // player 8 current, past the end of the player table.
+                    // The HD edition makes the local player current.
                     if (gbGameOver) {
-                        giCurPlayer = giThisGamePos;
-                        gpCurPlayer = &player[giThisGamePos];
-                        g_playerTurn = giThisGamePos;
-                        giCurPlayerBit = 1 << giThisGamePos;
+                        if (gHDOptions.active) {
+                            giCurPlayer = giThisGamePos;
+                            gpCurPlayer = &player[giThisGamePos];
+                            g_playerTurn = giThisGamePos;
+                            giCurPlayerBit = 1 << giThisGamePos;
+                        }
                         return;
                     }
                 }

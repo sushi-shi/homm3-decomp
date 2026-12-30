@@ -19,6 +19,7 @@
 #include "creaturetype.h"
 #include "game.h"
 #include "findpath.h"
+#include "hdoptions.h"
 #include "bitmap816.h"
 #include "netmsg.h"
 #include "remote.h"
@@ -720,10 +721,11 @@ int advManager::Open(int newPriority)
         pNetMsgHandler = new CAdvMgrNetMsgHandler();
         pDPlay->SetNetMsgHandler(pNetMsgHandler);
     }
-    // Only a hero in the list is selected. The original trusted the first
-    // slot alone, which can still hold a hero the player no longer has.
-    if (gpCurPlayer && gpCurPlayer->numHeroes > 0
-        && gpCurPlayer->heroes[0] != eHeroNone)
+    // The HD edition selects only a hero in the list. The game trusts the
+    // first slot alone, which can still name a hero the player no longer
+    // has, for example in another player's stale copy of the list.
+    if (gpCurPlayer && gpCurPlayer->heroes[0] != eHeroNone
+        && (!gHDOptions.active || gpCurPlayer->numHeroes > 0))
         SetHeroContext(gpCurPlayer->heroes[0]);
     return 0;
 }
