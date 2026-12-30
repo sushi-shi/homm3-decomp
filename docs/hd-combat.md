@@ -62,7 +62,12 @@ original two-line log with its scroll arrows.
 The combat log window lists every message of the battle, newest at the
 bottom. It opens with **H**, with the log button at the right of the
 queue panel, or by clicking the message area (the status line with the
-queue shown).
+queue shown). It is there on every screen size, not in the tactics phase
+by a click.
+
+On a screen under 664 rows the **mouse wheel**, anywhere over the battle,
+moves the panel's two message lines back and forth, as the scroll arrows
+do.
 
 ## Leaving a battle
 
@@ -72,8 +77,8 @@ options on the adventure map: **Load Game**, **Restart Scenario** and
 leaving a game always does, then leaves the battle and the game: nothing
 of the battle is kept. Load Game and Restart Scenario are not offered in
 network games, and Restart Scenario needs the scenario's file (always
-there for a campaign). In the larger panels **L** in battle asks to load
-a game, as on the adventure map (not in network games).
+there for a campaign). **L** in battle asks to load a game, as on the
+adventure map (not in network games).
 
 ## Quick finish and the quick combat setting
 
