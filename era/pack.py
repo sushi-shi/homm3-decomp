@@ -10,6 +10,7 @@ from compiler import Compiler
 import domains
 import events
 import messages
+import rule_names
 import schema
 import world
 
@@ -19,6 +20,9 @@ ID = re.compile(r"[a-z][a-zA-Z_0-9]{0,31}")
 FILE = re.compile(r"[a-z][a-z_0-9]{0,63}")
 MAX_SOURCE = 1024 * 1024
 PRESETS = ("Era", "WoG", "AdvancedClasses")
+# Whether a bare number in place of a name stops the build. Until all rules
+# have their names it only says how many are left.
+REFUSE = False
 # These are ordinary source modules bundled once, even with multiple add-ons.
 LIBRARIES = ("career", "combat", "hex", "numbers", "options", "site", "state")
 
@@ -357,8 +361,10 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         path = staged / (name + ".luau")
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(src)
+    (staged / "subscriptions.json").write_text(json.dumps(rule_names.subscriptions(modules)), encoding="utf-8")
     if compiler:
         compiler.analyze(staged)
+        compiler.names(staged, REFUSE)
     for name in LIBRARIES:
         programs[f"sdk/api/{name}"] = generated[name]
     pack = bundle(programs, modules, profiles)
