@@ -7,7 +7,7 @@ lists and the same rules. It is a native program (egui, eframe and wgpu)
 for Windows and Linux. For players there is [Playing the
 game](PLAYING.md).
 
-![The first page](docs/launcher.png)
+![The first page](screenshots/launcher.png)
 
 [Build and run](#build-and-run) · [The window](#the-window) ·
 [What differs from the original](#what-differs-from-the-original) ·
@@ -46,8 +46,8 @@ does.
 Its words are the HD mod's own. The launcher reads them from the language
 files in your `_HD3_Data\Lang`, and the banner and the other pictures from
 the `HD_LauncherNative.dll` beside it. That file is only read, never run.
-Neither is part of this repository. Without them the window has plain
-English labels and a banner of our own, as in the picture above.
+Neither file is part of this repository. The picture above shows the window
+with them; without them it has plain English labels and a banner of our own.
 
 | Page | What it does |
 | --- | --- |

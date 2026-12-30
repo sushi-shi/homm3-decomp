@@ -131,7 +131,7 @@ game](launcher/PLAYING.md).
 cargo run --manifest-path launcher/Cargo.toml --release --locked
 ```
 
-![The HD launcher](launcher/docs/launcher.png)
+![The HD launcher](launcher/screenshots/launcher.png)
 
 By hand, the game needs HD's `_HD3_Data` folder beside its own
 `HEROES3.EXE`. Without that folder it runs as plain Complete.

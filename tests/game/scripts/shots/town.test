@@ -1,0 +1,40 @@
+# The town on a wide screen (docs/hd-town.md, docs/hd-screen.md): a Castle
+# with every building in a frame over the map, with its own resource bar, the
+# creatures for hire under their portraits, a line of the chat and another
+# being typed.
+include shots/to-map
+setup army 2 4 14
+setup army 3 6 8
+setup town 0
+# Through the gate.
+key up
+# The groom of the Stables greets the visiting hero, once.
+wait window TDialogBox timeout 5000
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+setup garrison 0 3 24
+setup garrison 1 5 9
+setup garrison 2 9 6
+setup garrison 3 11 2
+# Out and in again: the window shows the garrison when it opens.
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+key tab
+wait idle 200
+type The garrison is ready
+key enter
+wait idle 500
+key tab
+wait idle 200
+type We march tomorrow
+wait idle 500
+dump frame town
+quit

@@ -1,0 +1,29 @@
+# A mirrored random map of the template mt_Diamond (docs/hd-menus.md,
+# "Mirrored maps") in View World: the surface and the underground.
+wait window TMainMenu
+map-seed 77777777
+include common/to-random-map
+setup see 0
+setup see 1
+# To the top of the map. Where the view cuts the map, the symbols at its top
+# and left edges are drawn over the frame, in the original game too.
+click 1182 27
+wait idle 500
+key v
+wait window TViewWorldWindow
+wait idle 1000
+click 1118 235
+wait idle 1000
+dump frame mirrored-surface
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+key u
+wait idle 500
+key v
+wait window TViewWorldWindow
+wait idle 1000
+click 1118 235
+wait idle 1000
+dump frame mirrored-underground
+quit
