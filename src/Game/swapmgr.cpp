@@ -2275,9 +2275,10 @@ i32 swapManager::Main(message& msg)
             m_parent->ShowModifierFaces(msg.id == MESSAGE_KEY_DOWN, msg.qualifier);
     }
     // Q exchanges the armies and the artifacts (Shift: the backpacks
-    // only, Ctrl: the dolls only), when it is let go: in a line of chat too.
+    // only, Ctrl: the dolls only).
     if (msg.id == MESSAGE_KEY_UP && msg.codeX == KEYCODE_Q
-        && TSwapWindow::HasHDControls() && CanModBoth())
+        && TSwapWindow::HasHDControls() && !m_parent->m_chatEdit->focus
+        && CanModBoth())
     {
         m_heroes[0]->heroArmy.SwapArmies(m_heroes[1]->heroArmy);
         ExchangeArtifacts(msg.qualifier);
