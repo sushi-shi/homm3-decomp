@@ -276,3 +276,19 @@ computer_battles	scenario	works	Battles of computers were fought out unseen in 1
 fallen_allies	scenario	works	Of 150 own Pikemen lost 75 rose with Expert and 22 with Basic Necromancy, the 30 dead Peasants did not count.	
 random_wallpaper	scenario	works	Three starts showed other pictures behind the menu and the scenario list, with the ERA logo.	
 spell_bar	scenario	works	In the wide window a click pinned Meteor Shower to place 1, the right button explained it, key 1 cast it for 15 dead Pikemen, Ctrl and a click cleared it. At 800 by 600 there is no room for it.	
+neutral_growth	world	works	Opening bands gained 15 to 40 creatures by tier. A mixed band of 3900 led by Royal Griffins grew to 4676, 5605 and 6719 in three weeks, beyond the game's 4,000.	
+rebalanced_armies	world	works	Later tavern hires brought the new troops: Shakti 39 Troglodytes alone, Malcom 14 Centaurs and 4 Dwarves without Elves. The random map is noted under world_generation.	
+dragonmaster	world	works	A Dragon Utopia drew the third court: 2 Dracoliches, 5 Blood, 7 Ghost and 10 Bone Dragons with the opening guards of Guard Growth. The victor got 70000 gold.	
+guard_rewards	world	works	Level 17 won 5100 experience as a reward among the defeated guards of a Dragon Utopia, level 14 won 4200 in a town dwelling.	
+guard_enchantments	world	works	All four stacks of undead dragons in a Dragon Utopia began the first round under Protection from Fire and Fortune for 50 rounds.	
+hardened_guards	world	works	On day 1 the guards of a Dragon Utopia had one attack and defense and 5 percent health more, 157 for a Bone Dragon. Ghost Dragons had Air Shield and a Dracolich Precision for 100 rounds.	
+led_neutrals	world	works	On day 29 Rashka led 25 Magogs and 37 Infernal Troglodytes at level 5 with Haste, Shield, Bloodlust and more, two machines of each kind and called 6 Fire Elementals.	
+veteran_guards	world	works	The experience window of 4 Darkness Dragons in a Dragon Utopia said Ace, rank 10. They had 945 health instead of 600 and four enchantments.	
+guard_talents	world	works	Ace Darkness Dragons had drawn Resistance, Deflect 30% and Attack and Return, and Black Dragons dispelled the good spells of what they bit. The same battle fought again kept them.	
+neutral_training	world	works	On day 29 of a normal map wild Magogs, Troglodytes and Pikemen fought with ranks: 8 Pikemen had 13 health instead of 10 and 4 more defense than their leader and the days gave.	
+guard_growth	world	fixed	In a week guards and prizes of banks grew by a tenth and a sixth stack and a captain joined, neutral towns got a new tier. A cleared Dragon Utopia failed to reopen after 28 days with an error in era.log. Now it does, with 49500 gold and seven stacks.	9c51eab2f9
+relentless_bands	world	works	50 Skeletons, Harpies and Troglodytes stood against 900 Archangels without a word. Without the option 7 Sylvan Centaurs fled from them. The tempers rose by 1 to 3.	
+guard_champions	world	works	The arrival was forced. A Temple Guardian with 15950 health and three wards joined 6 Grand Elves and 4 Peasants against a hero of level 33. The victor got 33012 experience as its trophy.	
+scouting_reports	world	works	Without Scouting a band read Lots of troops led by Ogre Magi, Advanced told 47 and 6000 Pikemen, Expert listed 30 Ogre Magi, 12 Master Genies and 5 Enchanters.	
+silence_guards	world	works	30 Ogre Magi and 5 Enchanters who guarded with 12 Master Genies had no spells left. The Genies still cast Haste, as in the original script, which leaves out creatures with random spells.	
+choose_laws	world	fixed	Two windows marked 19 of the laws: double movement, half prices on Sunday, Rogues who ambush, Magic Plains behind the heroes, mines that change on Monday, 4 percent more troops a day, gifts for levels, second copies, no fliers, no shooters, turned speeds. The Quest Log lists them. After loading the Sunday sale went on all week for a person. Now it does not.	dd9e7bb8f2
