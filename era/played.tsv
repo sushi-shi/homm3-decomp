@@ -24,7 +24,6 @@ no_commander_relics	world	works	Read back in the game: the artifacts of the desc
 no_banners	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
 no_ferocity	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
 rebalanced_heroes	world	works	Read back for all 156 heroes: Thunar has Advanced Tactics and gold each day, Sylvia Expert Navigation, Thant trains Skeletons into Skeleton Warriors, Pyre a Ballista.	
-rampart_dragons	world	works	Rampart breeds Faerie Dragons for 12000 gold and 5 crystal and Diamond Dragons for 12500 and 4.	
 mixed_skills	world	works	The second skill of the heroes came from all three groups.	
 wild_monsters	world	works	14 of 209 bands became others with a hostile temper, such as 4 Gold Dragons turned into 2 Diamond Dragons and 21 Earth Elementals into 21 Arctic Sharpshooters.	
 wild_ghosts	world	works	Two bands of Wights and Beholders, 23 and 18 strong, became 11 and 9 Ghosts.	
@@ -292,3 +291,9 @@ guard_champions	world	works	The arrival was forced. A Temple Guardian with 15950
 scouting_reports	world	works	Without Scouting a band read Lots of troops led by Ogre Magi, Advanced told 47 and 6000 Pikemen, Expert listed 30 Ogre Magi, 12 Master Genies and 5 Enchanters.	
 silence_guards	world	works	30 Ogre Magi and 5 Enchanters who guarded with 12 Master Genies had no spells left. The Genies still cast Haste, as in the original script, which leaves out creatures with random spells.	
 choose_laws	world	fixed	Two windows marked 19 of the laws: double movement, half prices on Sunday, Rogues who ambush, Magic Plains behind the heroes, mines that change on Monday, 4 percent more troops a day, gifts for levels, second copies, no fliers, no shooters, turned speeds. The Quest Log lists them. After loading the Sunday sale went on all week for a person. Now it does not.	dd9e7bb8f2
+neutral_towns	world	works	Only the Neutral Town stayed marked, and all four towns without an owner took it with their garrisons, such as 9 Halflings, 4 Fire Messengers and 2 Werewolves.	
+neutral_town	world	works	Conflux bred Halflings to Gorynyches and Rogues to Rust Dragons, 28, 14, 14, 8, 6, 4 and 2 a week with a castle, in a town with their portraits. Its heroes, bands and guards had them too. Lizard Warriors aside, prices ran from 40 gold to 3200.	
+rampart_dragons	world	works	Rampart bred Faerie and Diamond Dragons, one a week with a castle. A Hill Fort trained 2 Faerie Dragons for 1000 gold, took 2 crystals to turn 2 Diamond Dragons back and still made Gold Dragons.	
+no_cheats	world	works	nwcthereisnospoon in the chat line changed nothing: 10 spell points before and after.	
+conflux_birds	world	works	Conflux with a castle bred 3 Phoenixes a week instead of 4.	
+rebalanced_factions	world	works	Wyvern Monarchs had 70 health for 1100 gold on day 1, 90 for 1125 on day 15 and 110 for 1150 on day 22, also after loading. 40 Lizard Warriors shot twice in one turn at 1500 Peasants. A Hill Fort turned Master Gremlins into Halflings for nothing.	
