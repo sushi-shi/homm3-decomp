@@ -67,6 +67,8 @@ private:
         OK_BORDER_ID = 225
     };
     enum {
+        WINDOW_WIDTH = 298,
+        WINDOW_HEIGHT = 311,
         NWIDGETS = 28,
         VIEW_ARMY_DELAY = 100,
         NSPELLS = ACTIVE_SPELL_ICON_COUNT
