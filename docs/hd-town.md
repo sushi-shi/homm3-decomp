@@ -221,7 +221,9 @@ map is shown again.
 ## Level-up window
 
 - A click on the hero's portrait opens the hero screen, without Dismiss;
-  a right click shows it while the button is held.
+  a right click shows it while the button is held. Back on the map the hero
+  has to be selected again: the first Enter does that, the second opens the
+  hero screen.
 - A double click on a skill takes it and closes the window. The second
   press must follow the first within 0.3 seconds.
 
@@ -309,10 +311,9 @@ turn and under another player's visiting hero; see
 
 The lines of the chat are shown over the town as on the adventure map.
 Tab opens a line to type in over the status line, Enter sends it and
-Escape closes it; meanwhile the town's keys are off. The closed line
-empties the status line whenever the whole town is drawn again, for
-instance after another window has closed; the text comes back when the
-pointer moves on to something else.
+Escape closes it. Meanwhile the town's keys are only letters, but for H,
+which also opens the town hall. A redraw of the whole town, or a key, clears
+the status line until the pointer reaches something else.
 
 ## Building outline and kingdom overview
 

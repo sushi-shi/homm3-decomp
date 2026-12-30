@@ -374,6 +374,8 @@ void TCombatControlSubWindow::FrameQueueStack(const army* stack)
 }
 
 namespace {
+const double PORTRAIT_SHARPENING = 0.14;
+
 // A frame of one of the game's portrait sets at the queue's size, or NULL
 // when the set has no such frame. The HD mod reduces a whole set in one
 // go, drawing each frame over the ones before it, so a portrait's few
@@ -405,7 +407,8 @@ Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
             for (x = 0; x < width; x++)
                 source.Row(y)[x] = full.GetColor(x, y);
         }
-        ReducePicture(source, target, !TrueColorScreen());
+        ReduceSoftly(source, target, !TrueColorScreen());
+        SharpenInside(target, PORTRAIT_SHARPENING, !TrueColorScreen());
         portrait = new Bitmap16Bit(target.width, target.height);
         for (y = 0; y < target.height; y++) {
             for (x = 0; x < target.width; x++)

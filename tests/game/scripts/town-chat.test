@@ -1,7 +1,7 @@
 # Chat in the town screen of the HD edition (docs/hd-town.md): Tab opens
-# a line over the status line, the letters of the town's keys (T, G, B,
-# H, S) are only typed, Enter shows the line over the town, and Escape
-# closes the line.
+# a line over the status line, the letters of the town's keys (T, G, B, S)
+# are only typed, Enter shows the line over the town, and Escape closes
+# the line. An H also opens the hall, which leaves the line open.
 include common/to-map
 key t
 wait idle 500
@@ -10,7 +10,7 @@ wait window TTownScreenWindow
 wait idle 1000
 key tab
 wait idle 200
-type the big ghosts
+type big guests
 wait idle 500
 dump frame typing
 dump windows typing-windows
@@ -19,7 +19,14 @@ wait idle 500
 dump frame sent
 key tab
 wait idle 200
-type h
+type th
+wait window THallWindow
+wait idle 500
+dump frame hall
+key esc
+wait window TTownScreenWindow
+wait idle 500
+dump frame still-typing
 key esc
 wait idle 500
 dump frame closed

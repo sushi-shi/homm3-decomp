@@ -1091,10 +1091,9 @@ static u32 TownScreenWindowType()
     return heroWindow::BACKDROP | heroWindow::SCREEN_BACKDROP;
 }
 
-// The town's chat line (HD edition) lies over the status line and waits
-// for Tab. Closed, it is an empty line: drawn with the whole town, as after
-// a window over it has closed, it hides the status line's text until the
-// pointer names something else.
+// The town's chat line (HD edition) lies over the status line and waits for
+// Tab. Closed, it is an empty strip: a redraw of the whole town or a key
+// clears the status line until the pointer reaches something else.
 class CTownChatEdit : public CGameChatEdit {
 public:
     CTownChatEdit(const bitmapBackedTextWidget& statusLine, i32 id)
@@ -4745,11 +4744,8 @@ i32 townManager::Main(message& msg)
         DrawTown(1, 1, false);
     }
 
-    // While the player types a chat line the keys are no commands. The
-    // line reports each letter as a click on itself.
-    if ((msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
-        || ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
-            && townWindow->IsTyping()))
+    // The chat line reports each key pressed in it as a click on itself.
+    if (msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
         return MESSAGE_DISPATCH_CONSUME;
     if (HandlePanelButton(msg))
         return MESSAGE_DISPATCH_CONSUME;
@@ -8464,8 +8460,11 @@ bool townManager::HandleHDKey(message& msg)
         DoHall();
         return true;
     }
-    if (msg.codeX == KEYCODE_S
-        || (msg.codeX == KEYCODE_SPACE && !gHDOptions.townSpaceAsEnter)) {
+    // The chat line takes the letters of the other keys, which act when they
+    // are pressed. These act when they are let go: typing an H opens the hall.
+    if (!townWindow->IsTyping()
+        && (msg.codeX == KEYCODE_S
+            || (msg.codeX == KEYCODE_SPACE && !gHDOptions.townSpaceAsEnter))) {
         if (ownTurn)
             MoveOrSwapHeroes();
         ClearArmySelection();

@@ -7,6 +7,9 @@ wait idle 500
 key enter
 wait window TTownScreenWindow
 wait idle 1000
+# The outline the gate gets under the pointer stays beside the list.
+move 276 219
+wait idle 500
 click 276 219
 wait window TTownPortalWindow
 wait idle 500

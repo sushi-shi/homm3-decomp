@@ -747,10 +747,6 @@ bool TSwapWindow::HasTallLayout()
         && HDSwapWindowExtensions(gScreen.height) == 2;
 }
 
-// The faces the move and artifact buttons show now; a new window starts
-// with the plain ones.
-static i32 g_swapButtonFaces;
-
 static button* NewHDButton(i32 x, i32 y, i32 id, const char* image,
                            i32 hotkey = 0)
 {
@@ -780,7 +776,6 @@ static button* NewHDButton(i32 x, i32 y, i32 id, const char* image,
 // and the bottom row move down by 25 pixels.
 void TSwapWindow::ArrangeHDLayout(hero* heroes[], bool tall)
 {
-    g_swapButtonFaces = 0;
     struct TPlace {
         i32 id;
         i16 x;
@@ -974,41 +969,36 @@ void TSwapWindow::EnableGiveButtons(i32 side, bool enable)
                                  : kSwapRightBackpackButton, enable);
 }
 
-// Shift alone shows the backpack face of the artifact buttons, Ctrl
-// alone the doll face; any modifier shows the move buttons' second face.
-// Returns whether a face changed.
-bool TSwapWindow::ShowModifierFaces(i32 qualifier)
+void TSwapWindow::ShowButtonFace(i32 id, i32 face)
+{
+    button* control = static_cast<button*>(GetWidget(id));
+    if (!control)
+        return;
+    control->SetFrames(face, face + 1);
+    control->send_message(widget::WIDGET_DRAW, 0);
+    control->force_update();
+}
+
+// Shift alone shows the backpack face of the artifact buttons, Ctrl alone
+// the doll face, and any modifier the move buttons' second face. The plain
+// faces come back when the last modifier is let go. Only the buttons are
+// drawn: the status line stays.
+void TSwapWindow::ShowModifierFaces(bool keyDown, i32 qualifier)
 {
     const bool shift = (qualifier & MESSAGE_MODIFIER_SHIFT) != 0;
     const bool ctrl = (qualifier & MESSAGE_MODIFIER_CONTROL) != 0;
-    const bool any = (qualifier & (MESSAGE_MODIFIER_SHIFT
-                                   | MESSAGE_MODIFIER_CONTROL
-                                   | MESSAGE_MODIFIER_ALT)) != 0;
-    i32 artifactFace = 0;
-    if (shift && !ctrl)
-        artifactFace = 6;
-    else if (ctrl && !shift)
-        artifactFace = 3;
-    const i32 faces = artifactFace + (any ? 1 : 0);
-    if (faces == g_swapButtonFaces)
-        return false;
-    g_swapButtonFaces = faces;
-    const i32 ids[] = { kSwapGiveArtifactsRight, kSwapGiveArtifactsLeft };
-    i32 i;
-    for (i = 0; i < 2; ++i) {
-        button* control = static_cast<button*>(GetWidget(ids[i]));
-        if (control)
-            control->SetFrames(artifactFace, artifactFace + 1);
+    const bool any = shift || ctrl || (qualifier & MESSAGE_MODIFIER_ALT);
+    if (keyDown != any)
+        return;
+    if (shift != ctrl || !any) {
+        const i32 face = shift ? 6 : ctrl ? 3 : 0;
+        ShowButtonFace(kSwapGiveArtifactsRight, face);
+        ShowButtonFace(kSwapGiveArtifactsLeft, face);
     }
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        button* left = static_cast<button*>(GetWidget(kSwapMoveLeftStack0 + i));
-        button* right = static_cast<button*>(GetWidget(kSwapMoveRightStack0 + i));
-        if (left)
-            left->SetFrames(any ? 3 : 0, any ? 4 : 1);
-        if (right)
-            right->SetFrames(any ? 3 : 0, any ? 4 : 1);
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        ShowButtonFace(kSwapMoveLeftStack0 + i, any ? 3 : 0);
+        ShowButtonFace(kSwapMoveRightStack0 + i, any ? 3 : 0);
     }
-    return true;
 }
 
 TSwapWindow::~TSwapWindow()
@@ -1945,6 +1935,25 @@ bool swapManager::OnHDMiddleRelease(const message& msg)
     return true;
 }
 
+// The texts of the HD edition's buttons depend on the modifiers, so every
+// move of the pointer and every key writes the one under the pointer again.
+// SetRolloverText knows nothing of these buttons and clears the line at the
+// first move onto one: the text stays from the second on.
+void swapManager::ShowHDRolloverText(const message& msg)
+{
+    i32 x = msg.mouseX;
+    i32 y = msg.mouseY;
+    if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+        gpMouseManager->MouseCoords(x, y);
+    else if (msg.id != MESSAGE_MOUSE_MOVE)
+        return;
+    if (!m_parent->Contains(x, y))
+        return;
+    const char* text = GetHDRolloverText(m_parent->findWidget(x, y), msg.qualifier);
+    if (text)
+        ShowRolloverText(text);
+}
+
 const char* swapManager::GetHDRolloverText(i32 codeY, i32 qualifier) const
 {
     static std::string text;
@@ -1961,7 +1970,7 @@ const char* swapManager::GetHDRolloverText(i32 codeY, i32 qualifier) const
         const armyGroup& army = m_heroes[side]->heroArmy;
         i32 slot = codeY - (side == 0 ? kSwapMoveLeftStack0 : kSwapMoveRightStack0);
         if (army.armies[slot] == eCreatureNone)
-            return "";
+            return NULL;
         if (qualifier & MESSAGE_MODIFIER_ALT)
             text = format_string(HDText("SwapMgr.TransferOneAlt",
                                         "Transfer all creatures except 1 %s"),
@@ -2259,21 +2268,16 @@ i32 swapManager::Main(message& msg)
         }
     }
 
-    // The status line and the button faces follow the modifier keys.
-    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
-        && gHDOptions.active && IsArmyShortcutKey(msg.codeX))
+    if (TSwapWindow::HasHDControls())
     {
-        gpWindowManager->lastHover = NO_WIDGET_ID;
-        gpInputManager->ForceMouseMove();
-        if (TSwapWindow::HasHDControls()
-            && m_parent->ShowModifierFaces(msg.qualifier))
-            DrawSwapWin();
+        ShowHDRolloverText(msg);
+        if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+            m_parent->ShowModifierFaces(msg.id == MESSAGE_KEY_DOWN, msg.qualifier);
     }
     // Q exchanges the armies and the artifacts (Shift: the backpacks
-    // only, Ctrl: the dolls only).
+    // only, Ctrl: the dolls only), when it is let go: in a line of chat too.
     if (msg.id == MESSAGE_KEY_UP && msg.codeX == KEYCODE_Q
-        && TSwapWindow::HasHDControls() && !m_parent->m_chatEdit->focus
-        && CanModBoth())
+        && TSwapWindow::HasHDControls() && CanModBoth())
     {
         m_heroes[0]->heroArmy.SwapArmies(m_heroes[1]->heroArmy);
         ExchangeArtifacts(msg.qualifier);
@@ -2729,7 +2733,7 @@ i32 swapManager::Main(message& msg)
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
             gpWindowManager->lastHover = msg.codeY;
-            SetRolloverText(msg.codeY, msg.qualifier);
+            SetRolloverText(msg.codeY);
             break;
         }
     }
@@ -2754,7 +2758,7 @@ i32 swapManager::ExitSwapManager(message& msg)
 
 // The status line and the chat editor occupy the same rectangle.
 // Leave the line alone while the player types a message.
-void swapManager::SetRolloverText(i32 codeY, i32 qualifier)
+void swapManager::SetRolloverText(i32 codeY)
 {
     i32 index;
     if (m_parent->m_chatEdit->focus)
@@ -2923,16 +2927,17 @@ void swapManager::SetRolloverText(i32 codeY, i32 qualifier)
         break;
     }
 
-    default: {
-        const char* hdText = TSwapWindow::HasHDControls()
-            ? GetHDRolloverText(codeY, qualifier) : NULL;
-        strcpy(gText, hdText ? hdText : "");
+    default:
+        strcpy(gText, "");
         break;
     }
-    }
+    ShowRolloverText(gText);
+}
 
+void swapManager::ShowRolloverText(const char* text)
+{
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                             kSwapStatusText, reinterpret_cast<intptr_t>(gText));
+                             kSwapStatusText, reinterpret_cast<intptr_t>(text));
     m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
     widget* bar = m_parent->GetWidget(kSwapStatusBar);
     gpWindowManager->UpdateScreen(m_parent->x + bar->x, m_parent->y + bar->y,

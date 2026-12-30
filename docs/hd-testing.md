@@ -82,10 +82,6 @@ With a script:
   through the window procedure as Windows sends them; its mouse events
   enter the game's input queue where the window procedure puts them, in
   screen pixels, whatever the presenter does with the picture.
-- After a button is released the game gets one more move to the same place,
-  as Windows sends one when the game lets go of the mouse. A window opened
-  by a press names what is under the pointer because of it. (Not without
-  the HD folder: the references of `unchanged` were made without it.)
 - `GetKeyState` sees the keys and buttons the driver holds, so code that
   asks for Shift or Ctrl directly sees them too.
 - The game's clock, `GameTime::Get`, counts virtual milliseconds: one
@@ -120,8 +116,8 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `type TEXT` | Type letters, digits, spaces, `-` and `.`; capitals with Shift. |
 | `move X Y` | Move the pointer. It starts in the middle of the screen. |
 | `click X Y [right\|middle] [shift] [ctrl] [alt] [hold MS]` | Move, press and release a button, with modifiers held around it and an optional pause between press and release. |
-| `press X Y ...`, `release X Y ...` | The two halves of a click. |
-| `wheel X Y NOTCHES` | Move the pointer and turn the wheel, one message for each notch; positive is away from the player. Only the HD edition takes the wheel and the middle button. |
+| `press X Y ...`, `release X Y ...` | The two halves of a click. After a release Windows reports the pointer's place again, and so does the driver: the game then looks at what lies under it now. |
+| `wheel X Y NOTCHES` | Move the pointer and turn the wheel; positive is away from the player. Only the HD edition takes the wheel and the middle button. |
 | `setup ...` | Put the running game into a state (below). |
 | `dump frame NAME [mask X Y W H]...` | Write the screen buffer to `NAME.bmp`, with the masked rectangles black: for parts that differ in every run, such as the time a file was saved. |
 | `dump screen NAME` | Save what the display shows to `NAME.screen.bmp`: the picture after the window has scaled and filtered it ([below](#what-the-display-shows)). |
