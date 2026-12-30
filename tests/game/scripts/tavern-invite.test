@@ -22,7 +22,7 @@ wait idle 500
 dump frame invite-last layout-mask 272 104 256 120
 press 440 491 right
 wait idle 500
-dump frame invite-view layout-mask 272 104 256 120
+dump frame invite-view
 release 440 491 right
 wait idle 500
 # Key 2 chooses the second offer; the invited hero stays, as in the HD mod
