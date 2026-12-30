@@ -669,7 +669,6 @@ void firstDay()
     gbInNewGameSetup = 1;
     beginMap();
     newDay();
-    disguiseHeroes();
     gbInNewGameSetup = 0;
     ready(false);
 }

@@ -5048,7 +5048,7 @@ i32 hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
         }
     }
 
-    morale += moraleBonus + Era::siegePenalty(this);
+    morale += moraleBonus;
     if (flags & HERO_FLAG_CHEAT_MORALE)
         morale += g_moraleLuckCheatBonus;
     return apply_limits

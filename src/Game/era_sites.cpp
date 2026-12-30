@@ -62,24 +62,6 @@
 extern const TTextResource* AdventureEventText;
 
 namespace Era {
-static const hero* g_intruder;
-
-void startSiege(hero* attacker, const town* site)
-{
-    g_intruder = veil() && site && site->townType == veilTown() &&
-        unsigned(veilBuilding()) < MAX_BUILDING_TYPE && site->HasBuilding(veilBuilding(), false) ? attacker : NULL;
-}
-
-void endSiege()
-{
-    g_intruder = NULL;
-}
-
-int siegePenalty(const hero* who)
-{
-    return who && who == g_intruder ? veilMorale() : 0;
-}
-
 int concealedDays(const hero& who)
 {
     return unsigned(who.id) < kNumHeroes ? max(0, read(CoverExpiry, who.id) - gpGame->get_current_turn()) : 0;
@@ -109,23 +91,6 @@ bool hiddenVisitor(const NewmapCell* cell, int observer)
 {
     return cell && cell->type == HERO && cell->extraInfo < kNumHeroes &&
            hiddenByCover(gpGame->GetHero(cell->GetHeroId()),observer);
-}
-
-void disguiseHeroes()
-{
-    const int unit = disguiseUnit();
-    const int computer = disguiseLevel(false);
-    const int human = disguiseLevel(true);
-    if ((!computer && !human) || !unitAvailable(unit))
-        return;
-    for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (who->id != i || unsigned(who->playerOwner) >= kNumPlayers)
-            continue;
-        const int level = gpGame->IsHuman(who->playerOwner) ? human : computer;
-        if (level > 0 && level <= eMasteryExpert && who->heroArmy.get_creature_total(TCreatureType(unit)) > 0)
-            who->disguiseLevel = TSkillMastery(level);
-    }
 }
 
 // Terrain -1 accepts any template. If no template suits the terrain, take
@@ -822,24 +787,6 @@ bool collectHarvest(const HarvestView& e, NewmapCell& cell, int receiver)
     else
         cell.set_windmill(cell.get_windmill_resource(),0);
     return true;
-}
-
-// Refresh owners' sight after the Cover of Darkness has grown.
-void revealSites()
-{
-    const int radius = siteVision();
-    if (!capturesSites() || radius <= 0)
-        return;
-    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-        for (int y = 0; y < MAP_HEIGHT; ++y)
-            for (int x = 0; x < MAP_WIDTH; ++x) {
-                const NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
-                if (!cell->is_trigger || cell->object_type_index < 0 || siteKind(cell) < 0)
-                    continue;
-                const int owner = read(SiteOwner, cell->object_type_index) - 1;
-                if (owner >= 0 && owner < kNumPlayers)
-                    gpGame->SetVisibility(x, y, z, owner, radius, false);
-            }
 }
 
 // Option 879, lines 43 to 106. Water wheels in the snow and two of the warehouses have one picture.

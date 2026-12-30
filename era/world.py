@@ -290,13 +290,12 @@ switch("levelPortrait", "A click on the portrait in the level window opens the h
 switch("levelCtrl", "Ctrl with a click on a skill in the level window describes it.")
 switch("levelFirst", "The first level that is taken without a window still shows it.")
 # Economy and map
-switch("mithril", "Mithril is a resource with a place in the windows.")
-limit("mithrilValue", 0, 1000000, 0, "Gold that one mithril is worth to the computer.")
-switch("captureSites", "Heroes fly flags on sites that nobody could own.")
-limit("siteVision", 0, 12, 0, "How far a flagged site sees.")
+switch("mithril", "The game has an eighth resource, Mithril.")
+switch("captureSites", "Mills, water wheels, mystical gardens and warehouses fly the flag of an owner, see `object:claim`.")
 switch("upgradeLoops", "A hero may train a creature into one that a town trains back into it.", True)
 switch("manyCapitols", "Every town of a player may have a capitol.")
 switch("extensionHeroes", "The special heroes of the extension wait in the taverns of a standalone map.")
+switch("coverOfDarkness", "The Cover of Darkness of a Necropolis hides the land around it.", True)
 switch("rivalDoors", "The heroes of the computer cast Dimension Door.", True)
 switch("cheats", "The game accepts cheat codes.", True)
 limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
@@ -351,14 +350,6 @@ command("Rules", "specialtyPicture", [("hero", INT), ("frame", INT)],
 command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
         "Let a kind of creature lift the `morale` or `luck` of its own side, or sap the `enemyMorale` or `enemyLuck`, "
         "by 0 to 5. Refused for a creature this game lacks.")
-# The Cover of Darkness and its disguises
-switch("veil", "A town building of one faction covers the land in darkness.")
-limit("veilMorale", 0, 3, 0, "Morale that the attackers of a covered town lose.")
-limit("veilTown", 0, 8, 0, "The faction whose building makes the cover.")
-limit("veilBuilding", 0, 43, 0, "The building that makes the cover.")
-limit("disguiseUnit", 0, 196, 0, "The creature that disguises its hero.")
-limit("disguiseHuman", 0, 3, 0, "Rank of the disguise against a person.")
-limit("disguiseComputer", 0, 3, 0, "Rank of the disguise against the computer.")
 # Computer players
 limit("searchDistance", 0, 65535, 32000, "How far the computer looks for its next goal.")
 # Repairs of the game's own oversights
@@ -608,6 +599,7 @@ get("Hero", "worn", List(Ref("Piece")), "The artifacts the hero wears, by their 
 get("Hero", "pack", List(Ref("Piece")), "The artifacts in the backpack, from the first to the last.")
 get("Hero", "packRoom", INT, "Free places in the backpack.")
 command("Hero", "stow", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
+var("Hero", "disguise", INT, "The rank of the spell Disguise that hides the hero's troops from the other players today, 0 to 3, -1 without it.")
 get("Hero", "concealed", INT,
     "For how many more days the other teams do not see the hero on the map, today included.")
 command("Hero", "conceal", [("days", INT)],
@@ -805,6 +797,7 @@ query("Object", "course", [("slot", INT)], INT, "The skill a university teaches 
 command("Object", "setCourse", [("slot", INT), ("skill", INT)], "Let a university teach another skill in a slot 0 to 3.")
 command("Object", "fill", [("resource", INT), ("amount", INT)],
         "Put other goods into a campfire, a windmill, a water wheel, a mystical garden or a warehouse, or Mithril into a pile. "
+        "A pile of Mithril can turn into anything as a hero picks it up. "
         "Refused for a pile with guards or a message, and for goods the object cannot hold.")
 get("Object", "canLight", BOOL, "A shipyard with room for a lighthouse on its left.")
 command("Object", "light", [], "Build a lighthouse beside a shipyard, under the same flag.")

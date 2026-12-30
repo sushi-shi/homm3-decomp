@@ -120,6 +120,14 @@ local function release(_: E.PlayerLost, _: E.PlayerLostResult)
     end)
 end
 
+-- The people under a flag look out for its owner.
+local sight = 3
+local function watch(_: E.DayStarted, _: E.DayStartedResult)
+    sites(function(site: W.Object, owner: W.Player)
+        if owner.alive then owner:reveal(site.square, sight) end
+    end)
+end
+
 local function delivery(_: E.WeekStarted, _: E.WeekStartedResult)
     sites(function(site: W.Object, owner: W.Player)
         if owner.alive then site:collect(owner) else site:claim(nil) end
@@ -128,5 +136,5 @@ end
 
 return table.freeze({
     market = market, dig = dig, oreLeft = oreLeft,
-    harvest = harvest, delivery = delivery, release = release, commonDivisor = commonDivisor,
+    harvest = harvest, delivery = delivery, watch = watch, release = release, commonDivisor = commonDivisor,
 })

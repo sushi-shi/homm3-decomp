@@ -2021,9 +2021,10 @@ static i32 value_of_bank(const hero* current_hero, NewmapCell* cell)
 // Campfire size determines both the gold and the other resources.
 static i32 ValueOfCampfire(playerData* player, NewmapCell* cell)
 {
-    if (Era::cachedMithril(cell))
-        return Era::mithrilWorth(cell, player->ai.resource_value, 0);
     i16 size = cell->GetCampfireSize();
+    // The bars of a fire are worth what a rule on Weighing makes of them.
+    if (Era::cachedMithril(cell))
+        return static_cast<i32>(size * CAMPFIRE_GOLD_PER_RESOURCE * player->ai.resource_value[GOLD]);
     return static_cast<i32>(
         size * CAMPFIRE_GOLD_PER_RESOURCE * player->ai.resource_value[GOLD]
         + size * player->ai.resource_value[cell->GetCampfireResource()]);
@@ -2735,7 +2736,7 @@ static i32 ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDat
                 treasure->Guardians, NULL, cell);
     }
     if (mithril)
-        return Era::mithrilWorth(cell, player->ai.resource_value, combatValue);
+        return combatValue;
     if (type == GOLD)
         amount *= GOLD_PER_PILE_UNIT;
     combatValue += amount * player->ai.resource_value[type];

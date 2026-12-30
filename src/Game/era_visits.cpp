@@ -103,10 +103,10 @@ bool AdventureVisit::resume(hero*& h, NewmapCell*& cell, bool requireObject)
 
 bool AdventureVisit::preparePile(hero*& h, NewmapCell*& cell)
 {
-    if (!refresh(h,cell) || cell->type != RESOURCE || !prepareResourcePile(cell))
+    if (!refresh(h,cell,false) || cell->type != RESOURCE || !prepareResourcePile(cell))
         return false;
-    // A hand-placed Mithril pickup is converted to another resource
-    // when the option is off. This is the one authorized type change.
+    // A rule can put other goods into the pile. This is the one authorized
+    // type change.
     m_subtype = cell->objectIndex;
     return true;
 }

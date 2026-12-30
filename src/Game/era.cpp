@@ -773,19 +773,8 @@ bool manyCapitols() { return setting(World::SettingManyCapitols) != 0; }
 int townlessDays() { return setting(World::SettingTownlessDays); }
 
 bool hasMithril() { return setting(World::SettingMithril) != 0; }
-int mithrilValue() { return hasMithril() ? setting(World::SettingMithrilValue) : 0; }
 bool transfers() { return Rules::available(Rules::Market) || Rules::available(Rules::Project); }
-bool veil() { return setting(World::SettingVeil) != 0; }
 bool capturesSites() { return setting(World::SettingCaptureSites) != 0; }
-int siteVision() { return setting(World::SettingSiteVision); }
-int veilTown() { return setting(World::SettingVeilTown); }
-int veilBuilding() { return setting(World::SettingVeilBuilding); }
-int disguiseUnit() { return veil() ? setting(World::SettingDisguiseUnit) : -1; }
-int disguiseLevel(bool human)
-{
-    return setting(human ? World::SettingDisguiseHuman : World::SettingDisguiseComputer);
-}
-int veilMorale() { return -setting(World::SettingVeilMorale); }
 int maxHeroes() { return setting(World::SettingHeroes); }
 std::string guildProgress(int player, int guilds)
 {

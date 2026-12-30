@@ -40,21 +40,11 @@ bool placeMithril(NewmapCell* cell, const type_point& point, int bars);
 // H3Quests_RefreshData: quests to defeat a monster follow a change of its kind.
 void refreshQuests();
 int randomArtifact(int category);
-bool veil();
-int disguiseUnit();
-int disguiseLevel(bool human);
-int veilTown();
-int veilBuilding();
-void disguiseHeroes();
-int veilMorale();
 bool covered(const hero* who);
 int concealedDays(const hero& who);
 void conceal(hero& who, int days);
 bool hiddenByCover(const hero* who, int observer);
 bool hiddenVisitor(const NewmapCell* cell, int observer);
-void startSiege(hero* attacker, const town* site);
-void endSiege();
-int siegePenalty(const hero* who);
 struct JoinPreview {
     int disposition, diplomacy;
     bool free, neverFlee;
@@ -67,11 +57,9 @@ struct HarvestView {
     bool active, cached;
 };
 bool capturesSites();
-int siteVision();
 void snapshotHarvest(HarvestView& site, const NewmapCell& cell);
 // Hand the stock to a player and leave the site empty until its next week.
 bool collectHarvest(const HarvestView& site, NewmapCell& cell, int receiver);
-void revealSites();
 // ERA Scripts 879 draws mills and gardens with the flag of their owner.
 void sitePictures();
 bool flaggedSite(int type);

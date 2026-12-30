@@ -4,6 +4,7 @@
 #include "creature_bank.h"
 #include "university_window.h"
 #include "era_rules.h"
+#include "events.h"
 #include "adventureobjecttype.h"
 #include "era_abyss.h"
 #include "advmgr.h"
@@ -162,6 +163,18 @@ int objectFill(NewmapCell& self, Call& c)
         return refuse(c, "nothing here holds goods");
     switch (self.type) {
     case RESOURCE:
+        if (!bars && self.objectIndex == NUM_RESOURCES) {
+            // The picture stays that of the bars.
+            const int units = goods == GOLD ? amount / GOLD_PER_PILE_UNIT : amount;
+            if (units < 1 || units > 0x7ffff)
+                return refuse(c, "a pile holds 1 to 524287 units, a hundred gold each");
+            self.objectIndex = goods;
+            if (self.IsCustomized())
+                self.custom_resource_info.qty = units;
+            else
+                self.extraInfo = units;
+            break;
+        }
         if (!bars || self.objectIndex == NUM_RESOURCES || (self.IsCustomized() &&
             (unsigned(self.get_custom_index()) >= gpGame->worldMap.CustomTreasureList.size() || !plainPickup(self))) ||
             !placeMithril(&self, squarePoint(c.id), amount))

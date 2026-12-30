@@ -2217,7 +2217,7 @@ static void receiveResource(advManager& manager, NewmapCell* cell, hero* current
     if (!visit.preparePile(current_hero, cell))
         return;
     const bool taken = Era::taking(*current_hero, point, human_player);
-    if (!visit.refresh(current_hero, cell))
+    if (!visit.preparePile(current_hero, cell))
         return;
     if (taken) {
         manager.EraseAndFizzle(cell, point, advManager::FIZZLE_SOUND_PICKUP);
@@ -5268,7 +5268,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
     Era::BattleGear gear;
-    Era::startSiege(leftHero, rightTown);
     Era::Encounter encountered(leftHero, rightHero, leftArmyGroup, rightArmyGroup, iRightPlayer, point);
     Era::SpellLoans loans;
     Era::FieldSkills skills;
@@ -5494,7 +5493,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
 combatFinished:
     ruleBattle.settle();
     loans.end();
-    Era::endSiege();
     const i32 iWinner = gpCombatManager->winner;
     const bool retreated = gbRetreatWin, surrendered = gbSurrenderWin;
     Era::Rules::battleExit(point, leftHero, retreated, surrendered);

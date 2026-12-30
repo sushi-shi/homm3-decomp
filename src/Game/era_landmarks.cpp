@@ -113,22 +113,12 @@ int cachedMithril(const NewmapCell* cell)
     return read(MithrilCache, cell->object_type_index);
 }
 
-// A hand-placed 79/7 keeps its original quantity and custom guardians
-// if option 170 did not replace it. The disabled branch at 0x705F7F
-// draws mercury through gems, exchanging an ore result for sulfur.
+// A pile of Mithril that the map's author placed counts its bars when a hero
+// has beaten the guards. A rule may put other goods into it then.
 bool prepareResourcePile(NewmapCell* cell)
 {
     if (cell->objectIndex != 7 || !plugins())
         return unsigned(cell->objectIndex) < NUM_RESOURCES;
-    if (!hasMithril()) {
-        // The Living Skull can leave bars even when this option is off.
-        // On a crystal roll the old cache must not turn them back into bars.
-        if (cachedMithril(cell))
-            store(MithrilCache, cell->object_type_index, 0);
-        const int resource = Random(MERCURY, GEMS);
-        cell->objectIndex = resource == ORE ? SULFUR : resource;
-        return true;
-    }
     if (cell->object_type_index < 0)
         return false;
     if (!cachedMithril(cell))
@@ -146,24 +136,6 @@ bool isMithrilPile(const NewmapCell* cell)
 
 // The reference observer still supplies a historical map base with "cells".
 i32 g_mapInMemory = 0;
-
-// Use the scenario's price and leave room for the route search's percentage multipliers.
-i32 mithrilWorth(const NewmapCell* cell, const double* weights, i32 fight)
-{
-    int bars = cachedMithril(cell);
-    double price = mithrilValue() * weights[GOLD];
-    if (cell->type == RESOURCE && cell->objectIndex == 7) {
-        if (!bars)
-            bars = cell->custom_resource_info.qty;
-        if (!hasMithril()) {
-            // The visit draws one of five resources and turns ore into sulfur.
-            price = (weights[MERCURY] + 2 * weights[SULFUR] + weights[CRYSTAL] + weights[GEMS]) / 5;
-        }
-    }
-    const int gold = cell->type == CAMPFIRE ? cell->GetCampfireSize() * CAMPFIRE_GOLD_PER_RESOURCE : 0;
-    const double value = fight + bars * price + gold * weights[GOLD];
-    return value > INT_MAX / 100 ? INT_MAX / 100 : i32(value);
-}
 
 // Returns the bars the hero found, zero for a pile or a fire without Mithril.
 int takeMithril(hero* who, NewmapCell* cell)

@@ -12,11 +12,13 @@
       "used": "Spent this week.",
       "available": "Available."
     },
-    "definitions": {"rules": {"veil": true, "veilMorale": 1, "veilTown": 4, "veilBuilding": 17, "disguiseUnit": 155, "disguiseComputer": 3}},
+    "definitions": {"rules": {"coverOfDarkness": false}},
     "events": {
       "Visiting": "veil_visits.visit",
       "Looking": "veil_visits.look",
       "HeroFought": "veil_visits.reveal",
+      "BattleSetup": {"rule": "veil_visits.daunt", "priority": 20000},
+      "DayStarted": {"rule": "veil_visits.disguise", "priority": 30000},
       "Configuring": {"rule": "veil_visits.shroud", "priority": -10000}
     }
   },

@@ -20,10 +20,21 @@
     "shared": ["harvest_sites", "mithril", "living_skull"],
     "events": {"Visiting": {"rule": "holdings.harvest", "priority": 10}}
   },
+  "mithril_piles": {
+    "description": "What becomes of Mithril that lies on the map, with or without the option for it.",
+    "shared": true,
+    "events": {
+      "Taking": {"rule": "mithril_piles.find", "priority": 30000},
+      "Weighing": {"rule": "mithril_piles.weigh", "priority": 30000}
+    }
+  },
   "harvest_sites": {
     "description": "Flag windmills, water wheels, mystical gardens and warehouses by visiting them. Collect their weekly stock automatically. Allies may take the current stock without changing the flag.",
-    "definitions": {"rules": {"captureSites": true, "siteVision": 3}},
-    "events": {"WeekStarted": "holdings.delivery", "PlayerLost": "holdings.release"}
+    "definitions": {"rules": {"captureSites": true}},
+    "events": {
+      "WeekStarted": "holdings.delivery", "PlayerLost": "holdings.release",
+      "DayStarted": {"rule": "holdings.watch", "priority": 30000}
+    }
   },
   "treasury_spoils": {
     "description": "Conquer a town to seize its share of the former owner's resources, weighted by hall size. Harder settings reduce human spoils. Allied transfers, gifts and taking a gift back yield nothing.",
@@ -191,7 +202,7 @@
       "plains": "Magic Plains",
       "cursed": "Cursed Ground"
     },
-    "definitions": {"rules": {"mithril": true, "mithrilValue": 500}},
+    "definitions": {"rules": {"mithril": true}},
     "events": {
       "MapPrepared": {"rule": "improvements.prepare", "priority": 8600},
       "WeekStarted": {"rule": "improvements.week", "priority": 100},

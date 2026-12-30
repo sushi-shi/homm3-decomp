@@ -811,6 +811,19 @@ int heroLastStep(hero& self, Call& c)
     return number(c, max(0, read(StepStart, self.id) - max(0, int(self.currMobility))));
 }
 
+int heroDisguise(hero& self, Call& c)
+{
+    return number(c, unsigned(self.disguiseLevel) <= eMasteryExpert ? int(self.disguiseLevel) : -1);
+}
+
+int heroDisguiseSet(hero& self, Call& c)
+{
+    if (c.args[0] < -1 || c.args[0] > eMasteryExpert)
+        return fault(c, "a rank of Disguise is 0 to 3, or -1 without it");
+    self.disguiseLevel = c.args[0] < 0 ? eMasteryInvalid : TSkillMastery(c.args[0]);
+    return Done;
+}
+
 int heroConcealed(hero& self, Call& c) { return number(c, concealedDays(self)); }
 
 int heroConceal(hero& self, Call& c)

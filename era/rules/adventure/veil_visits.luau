@@ -21,6 +21,22 @@ local function shroud(_: E.Configuring, _r: E.ConfiguringResult)
     W.game.rules:setBuildingText(necropolis, shroudGenerator, words.morale())
 end
 
+-- Whoever besieges a covered Necropolis fights with less courage.
+local function daunt(e: E.BattleSetup, _: E.BattleSetupResult)
+    local town, hero = e.battle.town, e.battle:hero(0)
+    if town and hero and town.faction == necropolis and town:built(shroudGenerator) then
+        hero.moraleBonus = math.max(-128, hero.moraleBonus - 1)
+    end
+end
+
+-- The heroes of the computer hide behind their Darkness Dragons all day.
+local function disguise(_: E.DayStarted, _r: E.DayStartedResult)
+    for _, hero in ipairs(W.game.heroes) do
+        local owner = hero.owner
+        if owner and not owner.human and hero.army:count(C.creature.darknessDragon) > 0 then hero.disguise = 3 end
+    end
+end
+
 local function visit(e: E.Visiting, r: E.VisitingResult)
     local hero, place = e.hero, e.object
     local owner = if hero then hero.owner else nil
@@ -52,4 +68,4 @@ local function reveal(e: E.HeroFought, _: E.HeroFoughtResult)
     if e.hero.concealed > 0 then e.hero:conceal(0) end
 end
 
-return table.freeze({shroud = shroud, visit = visit, look = look, reveal = reveal})
+return table.freeze({shroud = shroud, daunt = daunt, disguise = disguise, visit = visit, look = look, reveal = reveal})

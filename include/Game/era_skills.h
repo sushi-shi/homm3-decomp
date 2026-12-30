@@ -10,7 +10,6 @@ class combatManager;
 
 namespace Era {
 bool hasMithril();
-int mithrilValue();
 bool hasMithril();
 int protectedDuration(const army* target, int spell, int rounds);
 bool fliesBack(int creature);

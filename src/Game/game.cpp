@@ -1,5 +1,6 @@
 #include "era.h"
 #include "era_hooks.h"
+#include "era_rules.h"
 #include "era_bank_rewards.h"
 #include "era_dwelling_types.h"
 #include "era_town_looks.h"
@@ -6548,7 +6549,7 @@ i32 game::ComputeDailyGold(i32 iWhichPlayer, bool include_silo)
 
 bool game::GrowCoverOfDarkness()
 {
-    if (Era::veil())
+    if (!Era::setting(Era::World::SettingCoverOfDarkness))
         return false;
     bool changed = false;
     for (i32 i = 0; i < townPool.size(); ++i) {
@@ -6681,7 +6682,6 @@ void game::PerDay()
         currHero.set_identify_level(eMasteryInvalid);
         currHero.dWalkSpellsCast = 0;
     }
-    Era::disguiseHeroes();
 
     if (GrowCoverOfDarkness())
         ResetAllPlayerVisibility();
@@ -6700,7 +6700,6 @@ void game::PerDay()
         }
     }
 
-    Era::revealSites();
     calculate_production();
     for (i = 0; i < kNumPlayers; ++i) {
         if (!playerDead[i]) {
