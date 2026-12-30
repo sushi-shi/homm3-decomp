@@ -488,7 +488,12 @@ public:
         HERO_VIEW_TILE_X = ADV_TILE_COLUMNS / 2,
         HERO_VIEW_TILE_Y = ADV_TILE_ROWS / 2,
         DIMENSION_DOOR_REACH_X = HERO_VIEW_TILE_X,
-        DIMENSION_DOOR_REACH_Y = HERO_VIEW_TILE_Y
+        DIMENSION_DOOR_REACH_Y = HERO_VIEW_TILE_Y,
+        // For the player the row that shows under the view's bottom edge
+        // counts too, so the reach covers 19 x 18 cells.
+        DIMENSION_DOOR_REACH_DOWN = DIMENSION_DOOR_REACH_Y + 1,
+        DIMENSION_DOOR_COLUMNS = 2 * DIMENSION_DOOR_REACH_X + 1,
+        DIMENSION_DOOR_ROWS = DIMENSION_DOOR_REACH_Y + 1 + DIMENSION_DOOR_REACH_DOWN
     };
     // The moving hero occupies the middle tile of the lower row. The map
     // view draws it round gScreen's hero cell; View World keeps these.
@@ -1058,6 +1063,9 @@ public:
     i32 ProcessWaitingHover(i32 mouseX, i32 mouseY);
     i32 ProcessHover(i32 mouseX, i32 mouseY);
     void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
+    // Dig on a square, or with SEARCH_AT_HERO where the selected hero
+    // stands.
+    enum { SEARCH_AT_HERO = -1 };
     i32 ProcessSearch(i32 x, i32 y, i32 z);
     void UpdBottomView(bool force_update, bool bDrawWindow,
                        bool bUpdate);
@@ -1121,7 +1129,7 @@ private:
     void DrawMapGrid();
     void DrawMapGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
     void DrawBorderGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
-    // 0 for the original draw.
+    // MAP_THREADS_OFF for the original draw.
     static i32 MapDrawThreadCount();
 public:
     bool BandedDrawMatches(i32 threads);
@@ -1202,6 +1210,8 @@ public:
     void OnClaimGarrison(class CMapChange* pMapChange);
     void OnClaimShipYard(class CMapChange* pMapChange);
     void OnHideHero(class CMapChange* pMapChange);
+    // View World opened without a spell marks nothing on its map.
+    enum { VIEW_WORLD_NO_SPELL = 0 };
     void ViewWorld(i32 iWhatToDraw, TSkillMastery level);
     i32 InMapArea(i32 x, i32 y);
     u16* GetRouteArrayPtr(i32 x, i32 y, i32 z);

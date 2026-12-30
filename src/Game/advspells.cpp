@@ -368,9 +368,10 @@ void advManager::DimensionDoor(TSkillMastery level)
 static i32 TownPortalDistanceSquared(const type_point& hero_loc,
                                      const type_point& town_loc)
 {
+    const i32 otherLevelDistance = 3;
     i32 distance_2 = hero_loc.DistanceSquared(town_loc);
     if (gHDOptions.active && gHDOptions.hdPlus && town_loc.z != hero_loc.z)
-        distance_2 += 3;
+        distance_2 += otherLevelDistance;
     return distance_2;
 }
 
