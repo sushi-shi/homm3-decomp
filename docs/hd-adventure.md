@@ -177,6 +177,15 @@ worked out again.
 - The quick menu's replay button (`UI.ReplayOwnTurn`, on your own turn)
   replays your own moves of this turn.
 
+## Processor use
+
+Setting: `Sys.CPU.SmartReduceUsage`, everywhere in the game: 1 (default)
+gives the processor away while the game waits, except for 10 ms after a
+key or a movement of the mouse; 2 always (a network game as 1); 0 keeps a
+processor busy as the original does. A pause ends with the next message
+and lasts a millisecond at most. The smooth walk and scrolling do not
+pause.
+
 ## Map consistency check
 
 Always on in the HD edition; there is no setting. The game keeps some

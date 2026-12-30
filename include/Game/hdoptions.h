@@ -142,8 +142,9 @@ struct THDOptions {
 
     // Sys.NoCD: the game does not look for its disc. On.
     bool noCD;
-    // Sys.CPU.SmartReduceUsage: how the message loop waits when idle,
-    // 0..2. 1.
+    // Sys.CPU.SmartReduceUsage: how the message loop waits when idle: 0
+    // not at all, 1 unless the player has just used the mouse or the
+    // keyboard, 2 always (Process1WindowsMessage). 1.
     i32 cpuIdleMode;
     // Sys.WriteToIniInsteadRegistry: the game's own preferences (volumes,
     // speeds, combat options...) are kept in the player's settings file
