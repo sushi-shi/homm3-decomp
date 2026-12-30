@@ -255,7 +255,7 @@ void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
                     + (Channel(current[x + 1], shift) >> drop)
                     + (Channel(above[x], shift) >> drop) + (Channel(below[x], shift) >> drop);
                 const i32 value = (Channel(current[x], shift) >> drop) * 156 - around * 14;
-                i32 level = value <= 0 ? 0 : (value + 50) / 100;
+                i32 level = value <= 0 ? 0 : value / 100;
                 if (level > (255 >> drop))
                     level = 255 >> drop;
                 result |= static_cast<u32>(level << drop) << shift;
