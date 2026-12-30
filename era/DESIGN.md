@@ -233,9 +233,23 @@ handles and the Luau types are generated from it.
 
 ## What is left
 
-1. The events that [port.tsv](port.tsv) lists as open, the largest first by
-   subscribers: visits, turns, battle preparation, rewards and training.
-2. The switches of kind `mechanic` in [switches.tsv](switches.tsv).
-3. The calls from engine files into `Era::`, which the hook points replace.
+[engine.tsv](engine.tsv) has a row for each file `src/Game/era*.cpp`. It says
+what the file is, judged by its content and not by its name:
 
-Progress is measured by what is left. Feature counts say nothing about it.
+| Kind | Files | Lines | What it is |
+| --- | --- | --- | --- |
+| general | 71 | 24,787 | The hooks, the members of the handles, saved fields, limits |
+| feature | 54 | 21,667 | Windows, help, translation, the map generator, developer tools |
+| mechanic | 9 | 2,707 | Gameplay that by [PORTING.md](PORTING.md) should be a rule |
+
+The rows of `era_sites.cpp` and `era_repairs.cpp` name small pieces of gameplay
+in files of another kind. A change that adds, moves or removes code of these
+files updates the rows and this table.
+
+1. The files of kind `mechanic`. Their rows name the hook or the member that
+   each one waits for.
+2. The calls from engine files into `Era::`, which the hook points replace.
+
+No event of [port.tsv](port.tsv) and no switch of [switches.tsv](switches.tsv)
+is open any more. Progress is measured by what is left. Feature counts say
+nothing about it.
