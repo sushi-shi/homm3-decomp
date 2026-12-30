@@ -39,8 +39,8 @@ void TestDriverFrame();
 // The game asked for input and found none queued.
 void TestDriverInputIdle();
 
-// The seed the script gave the random maps made from now on, or 0 for the
-// time.
+// The seed the script gave the random maps made from now on, or RMG_NO_SEED
+// (rmg_request.h) for the time.
 i32 TestDriverMapSeed();
 
 // Input from the desktop is dropped while a script runs; the driver's own
