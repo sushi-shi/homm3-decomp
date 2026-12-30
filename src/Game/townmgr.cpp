@@ -6123,7 +6123,8 @@ void townManager::CycleOutline(const i32 objectIndex, const i32 x, const i32 y,
     const i32 kFirstCycleColor = 128;
     const i32 kEndCycleColor = 135;
     const i32 kOutlineColor = 96;
-    u16 saved = pal.Palette[kOutlineColor];
+    const u16 saved = pal.Palette[kOutlineColor];
+    const u32 saved32 = pal.Palette32[kOutlineColor];
     // The HD edition shows each colour for two passes of 50 ms instead of
     // one of 100 ms, and a key or mouse button pressed meanwhile ends the
     // cycle at once (the input stays queued for the town screen).
@@ -6148,10 +6149,8 @@ void townManager::CycleOutline(const i32 objectIndex, const i32 x, const i32 y,
         }
     }
 
-    // With 32-bit pixels the outline keeps the last colour of the cycle:
-    // only its 16-bit colour is put back. The HD edition's true colour
-    // does so, and the game keeps that look.
     pal.Palette[kOutlineColor] = saved;
+    pal.Palette32[kOutlineColor] = saved32;
 
     DrawTown(0, 1, true);
 
