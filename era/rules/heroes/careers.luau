@@ -40,7 +40,7 @@ local function lasting(name: string, count: number): Row
     return table.freeze(fields)
 end
 
-local officer, credits = State.hero("careers.officer") :: Officer, State.hero("careers.credits")
+local officer, credits = State.hero("careers.officer") :: Officer, State.hero("careers.credits") :: Count
 -- The class an Ancient had before, a second passive as a bit for each
 -- faction, the spell it chose from 1 and the spells it bought.
 local former, second = State.hero("careers.formerOfficer") :: Officer, State.hero("careers.secondPassive")
@@ -69,16 +69,18 @@ end
 
 -- A new Commander has neither the class nor the training of the last one.
 local function dismissOfficer(hero: W.Hero)
-    for _, field in ipairs({officer, credits, former, second, officerSpell, ancientTotal, opals}) do field:set(hero, 0) end
-    for i = 0, 7 do ancient[i]:set(hero, 0) end
-    for i = 0, 69 do officerBook[i]:set(hero, 0) end
+    for _, field in ipairs({officer, credits, former, second, officerSpell, ancientTotal, opals}) do
+        field:set(hero, C.saved.none)
+    end
+    for i = Records.trait.attack, Records.trait.aura do ancient[i]:set(hero, C.saved.none) end
+    for i = C.spell.first, C.spell.lastCombatSpell do officerBook[i]:set(hero, C.flag.no) end
 end
 
 -- The spell of the old faction was free. One that was bought stays.
 local function changeFaction(hero: W.Hero)
     local spell = officerSpell:get(hero)
-    if spell > 0 and G.enabled("advanced_classes") and not officerBook[spell - 1]:on(hero) then
-        officerSpell:set(hero, 0)
+    if spell > C.saved.none and G.enabled("advanced_classes") and not officerBook[spell - 1]:on(hero) then
+        officerSpell:set(hero, C.saved.none)
     end
 end
 
@@ -88,7 +90,7 @@ return table.freeze({
     officerBook = officerBook, ancient = ancient, ancientTotal = ancientTotal, opals = opals, gearWins = gearWins,
     dismissOfficer = dismissOfficer, changeFaction = changeFaction,
     -- Master or Grandmaster of each secondary skill, once it is Expert.
-    rank = lasting("careers.rank", 28) :: Promotions,
+    rank = lasting("careers.rank", C.skill.count) :: Promotions,
     -- What the hero chose, also while the points for it are missing.
     path = State.hero("careers.path") :: State.Saved<W.Hero, Basics.Path>,
     undead = State.hero("careers.undead") :: State.Saved<W.Hero, Raised>,
@@ -111,5 +113,5 @@ return table.freeze({
     scoutLimit = State.hero("careers.scoutLimit"),
     scoutingGold = State.hero("careers.scoutingGold"),
     -- The last day two heroes shared mana, kept by the one with the lower number.
-    shared = row("careers.shared", 156) :: {[C.Hero]: Count},
+    shared = row("careers.shared", C.hero.count) :: {[C.Hero]: Count},
 })

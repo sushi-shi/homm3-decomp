@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local G = require("../api/game")
 local Options = require("../api/options")
+local U = C.creature
 
 -- What a hero can become. The first three tracks have a bit each, and the
 -- others join two of them.
@@ -12,6 +13,11 @@ local path = table.freeze({none = 0, warrior = 1, mage = 2, battlemage = 3, expl
 -- `1 << track` for each of its tracks.
 export type Track = number
 local track = table.freeze({warrior = 0, mage = 1, explorer = 2})
+
+-- The columns of weights.luau: the points for each track, and the path that
+-- the skill belongs to.
+export type Column = number
+local column = table.freeze({warrior = 1, mage = 2, explorer = 3, path = 4})
 
 -- The options of the window before the first day, as bits.
 export type Choice = number
@@ -50,15 +56,15 @@ local function tickets(weight: number | boolean | nil): number
 end
 
 local function weighted(weights: {number} | {boolean}, count: C.Amount): C.Id
-    local total = 0
+    local total: C.Amount = 0
     for id = 0, count - 1 do total += tickets(weights[id]) end
-    if total == 0 then return -1 end
+    if total == 0 then return C.id.none end
     local ticket = G.roll(1, total)
     for id = 0, count - 1 do
         ticket -= tickets(weights[id])
         if ticket <= 0 then return id end
     end
-    return -1
+    return C.id.none
 end
 
 local function tell(rows: {string}, text: string)
@@ -70,9 +76,11 @@ local function tell(rows: {string}, text: string)
     end
 end
 
+-- The first free place of a list of effects gets another one.
+local free = 0
 local function show(pictures: {number}, effect: number)
     for i = 0, #pictures - 1 do
-        if pictures[i] == 0 then
+        if pictures[i] == free then
             pictures[i] = effect
             return
         end
@@ -80,15 +88,19 @@ local function show(pictures: {number}, effect: number)
 end
 
 local function siegeUnit(unit: C.Creature): boolean
-    return unit >= 145 and unit <= 149
+    return unit >= U.catapult and unit <= U.arrowTower
 end
 
 local function fireproof(unit: C.Creature): boolean
-    return oneOf(unit, {33, 52, 53, 82, 83, 114, 116, 117, 121, 125, 129, 130, 131, 155, 158, 164, 195})
+    return oneOf(unit, {
+        U.ironGolem, U.efreet, U.efreetSultan, U.redDragon, U.blackDragon, U.fireElemental, U.goldGolem, U.diamondGolem,
+        U.magicElemental, U.magmaElemental, U.energyElemental, U.firebird, U.phoenix, U.darknessDragon, U.sacredPhoenix,
+        U.fireMessenger, U.hellSteed
+    })
 end
 
 return table.freeze({
-    path = path, track = track, choice = choice,
+    path = path, track = track, column = column, choice = choice,
     options = options, enabled = enabled, oneOf = oneOf, amount = amount, percent = percent,
     chance = chance, weighted = weighted, tell = tell, show = show,
     siegeUnit = siegeUnit, fireproof = fireproof,
