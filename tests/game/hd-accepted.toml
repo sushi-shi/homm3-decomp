@@ -179,6 +179,14 @@ and the mod lights it. Ours goes by the test driver's pointer, which stays \
 in the middle of the game's picture."""
 
 [[pictures]]
+files = ["1024x768-mode3-on-1600x1200/window/full-screen.screen.png",
+         "1024x768-mode6-on-1600x1200/window/full-screen.screen.png"]
+areas = [[1092, 857, 180, 166]]
+reason = """The Back button again: the mod lit it when the window became \
+full screen, by the pointer's place in the window, and nothing has moved the \
+pointer since."""
+
+[[pictures]]
 files = ["1024x768-mode1/window/main-menu.screen.png",
          "1024x768-mode1/window/new-game.screen.png",
          "1024x768-mode1/window/full-screen.screen.png"]
