@@ -22,6 +22,8 @@
 //   (GetEvent, empty)                        the script runs until it
 //                                            waits or queues input
 #if HOMM3_TEST_DRIVER
+#include <string>
+#include <vector>
 
 // A script is running.
 bool TestDriverActive();
@@ -42,6 +44,11 @@ bool TestDriverRejectsInput();
 // The pointer's position on the screen, in screen pixels, while a script
 // runs.
 bool TestDriverPointer(int& x, int& y);
+
+// The "setup" command (testsetup.cpp): whether the words are one, and
+// carry it out. A window it opens stays open until the script closes it.
+bool TestSetupIsKnown(const std::vector<std::string>& words);
+bool TestSetup(const std::vector<std::string>& words);
 
 #endif
 

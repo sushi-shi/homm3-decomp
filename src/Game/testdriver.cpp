@@ -160,12 +160,16 @@ struct TStep {
         MOVE,
         BUTTON_DOWN,
         BUTTON_UP,
+        WHEEL,
+        // Carry out g_setup.
+        SETUP,
         // Let virtual time pass with the keys and buttons as they are.
         HOLD
     };
     EKind kind;
     TKey key;
-    // 0 for the left button, 1 for the right.
+    // 0 for the left button, 1 for the right, 2 for the middle one; the
+    // notches of a wheel step, positive away from the user.
     int button;
     int x;
     int y;
@@ -197,6 +201,7 @@ unsigned long g_waitTimeout = 0;
 std::string g_waitName;
 
 std::vector<TStep> g_steps;
+TWords g_setup;
 size_t g_nextStep = 0;
 
 // The last time the game asked for input with none queued, and the start
@@ -541,6 +546,8 @@ bool AddPointerCommand(const TWords& words)
             button = 1;
         } else if (words[at] == "left") {
             button = 0;
+        } else if (words[at] == "middle") {
+            button = 2;
         } else if (words[at] == "hold" && at + 1 < words.size()
                    && ParseNumber(words[at + 1], span) && span >= 0) {
             hold = static_cast<unsigned long>(span);
@@ -624,6 +631,18 @@ void DeliverPointer(const TStep& step)
     g_pointerX = step.x;
     g_pointerY = step.y;
     UINT message = WM_MOUSEMOVE;
+    if (step.kind == TStep::WHEEL || (step.kind != TStep::MOVE && step.button == 2)) {
+        if (step.kind == TStep::WHEEL)
+            message = WM_MOUSEWHEEL;
+        else
+            message = step.kind == TStep::BUTTON_DOWN ? WM_MBUTTONDOWN : WM_MBUTTONUP;
+        g_injecting = true;
+        HDMouseMessageHandler(message, step.kind == TStep::WHEEL
+                              ? MAKEWPARAM(0, step.button * WHEEL_DELTA) : 0,
+                              step.x, step.y);
+        g_injecting = false;
+        return;
+    }
     if (step.kind == TStep::BUTTON_DOWN || step.kind == TStep::BUTTON_UP) {
         const bool down = step.kind == TStep::BUTTON_DOWN;
         if (step.button == 0) {
@@ -659,8 +678,15 @@ void Deliver(const TStep& step)
     case TStep::MOVE:
     case TStep::BUTTON_DOWN:
     case TStep::BUTTON_UP:
+    case TStep::WHEEL:
         DeliverPointer(step);
         break;
+    case TStep::SETUP: {
+        const TWords words = g_setup;
+        if (!TestSetup(words))
+            Fail(EXIT_SCRIPT_ERROR, "setup %s failed", words[1].c_str());
+        break;
+    }
     case TStep::HOLD:
         break;
     }
@@ -763,6 +789,23 @@ bool Execute(const TWords& words, bool run)
     if (command == "move" || command == "click" || command == "press"
         || command == "release")
         return AddPointerCommand(words);
+    if (command == "wheel") {
+        long x;
+        long y;
+        if (words.size() != 4 || !ParseNumber(words[1], x)
+            || !ParseNumber(words[2], y) || !ParseNumber(words[3], value))
+            return false;
+        g_steps.push_back(PointerStep(TStep::MOVE, x, y, 0));
+        g_steps.push_back(PointerStep(TStep::WHEEL, x, y, value));
+        return true;
+    }
+    if (command == "setup") {
+        if (!TestSetupIsKnown(words))
+            return false;
+        g_setup = words;
+        g_steps.push_back(PointerStep(TStep::SETUP, 0, 0, 0));
+        return true;
+    }
     if (command == "dump") {
         if (words.size() != 3
             || (words[1] != "frame" && words[1] != "windows"))
