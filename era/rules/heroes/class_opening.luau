@@ -22,6 +22,7 @@ local M = require("./class_machines")
 local Magic = require("./class_magic")
 local Records = require("./class_records")
 local text, trait, kept = T.advanced_classes.battle, C.trait, Field.kept
+local grade, upgrade = Records.grade, Records.upgrade
 local game, ui = W.game, W.ui
 local sets, percent = A.sets, A.percent
 type Team = Field.Team
@@ -54,7 +55,7 @@ end
 
 local function hybrid(own: Team, path: A.Path): boolean
     local career = own.leader.career
-    return career.path == path and career.level >= 4
+    return career.path == path and career.level >= C.mastery.master
 end
 
 type Scope = "machines" | "army" | "troops"
@@ -108,9 +109,9 @@ end
 local function slowBy(foe: Team?): number
     if not foe then return 0 end
     local worn, loss = foe.leader.worn, 0
-    if worn[164] then loss += 1 end
-    if worn[169] then loss += 1 end
-    if worn[168] then loss += 1 end
+    if worn[C.item.blankHornedRing] then loss += 1 end
+    if worn[C.item.blankBoots] then loss += 1 end
+    if worn[C.item.blankSurcoat] then loss += 1 end
     return loss
 end
 
@@ -123,44 +124,47 @@ local function equip(battle: W.Battle, own: Team, foe: Team?)
     local side, h, o, hero = own.side, own.leader, own.officer, own.hero
     local w, s, played = h.worn, h.career.skills, Field.played(battle)
     local scouting: Field.Report, bonus = 0, 0
-    if played and w[52] and w[53] and s[3] > 0 then
-        scouting = G.roll(1, 4)
-        bonus = if scouting == 3 then G.roll(3, 7) + h.level // 7
-            elseif scouting == 4 then G.roll(1, 2) + h.level // 20 else G.roll(1, 4) + h.level // 10
+    if played and w[C.item.speculum] and w[C.item.spyglass] and s[C.skill.scouting] > 0 then
+        scouting = G.roll(Field.report.attack, Field.report.speed)
+        bonus = if scouting == Field.report.health then G.roll(3, 7) + h.level // 7
+            elseif scouting == Field.report.speed then G.roll(1, 2) + h.level // 20 else G.roll(1, 4) + h.level // 10
         kept.scouted:set(side, scouting)
         kept.scoutBonus:set(side, bonus)
     end
-    local aid = 100 + 2 * s[27]
-    if h.specialty == 27 then aid += (h.level + 10) // 15 + 1 end
+    local aid = 100 + 2 * s[C.skill.firstAid]
+    if h.specialty == C.skill.firstAid then aid += (h.level + 10) // 15 + 1 end
     local power = if A.count(sets.Soldier, w) >= 2 then 105 else 100
-    if bit32.btest(h.career.path, A.path.warrior) and h.career.level >= 4 then
-        power += if h.career.path ~= A.path.warrior then 10 elseif h.career.level == 5 then 20 else 15
+    if bit32.btest(h.career.path, A.path.warrior) and h.career.level >= C.mastery.master then
+        power += if h.career.path ~= A.path.warrior then 10
+            elseif h.career.level == C.mastery.grandmaster then 20 else 15
     end
     local angels = if played then A.count(sets.Angels, w) else 0
     local slow, life = slowBy(foe), 100
-    if w[94] then life += 2 end
-    if w[95] then life += 4 end
-    if w[96] then life += 6 end
+    if w[C.item.ringOfVitality] then life += 2 end
+    if w[C.item.ringOfLife] then life += 4 end
+    if w[C.item.vialOfLifeblood] then life += 6 end
     local gunner = hero.specialty == C.specialty.creature and hero.specialtySubject == C.creature.ballista
     for _, stack in ipairs(battle:stacks(side)) do
         local t, alive, troops = numbers(stack), stack.alive, troop(stack)
         local living, undead, tier = stack:is(trait.alive), stack:is(trait.undead), stack.tier
         if troops and alive then
-            if scouting == 1 then t.attack += bonus
-            elseif scouting == 2 then t.defense += bonus
-            elseif scouting == 3 then t.health += math.max(1, percent(t.health, bonus))
-            elseif scouting == 4 then t.speed += bonus end
-            if s[27] > 0 then t.health = math.max(t.health + 1, percent(t.health, aid)) end
+            if scouting == Field.report.attack then t.attack += bonus
+            elseif scouting == Field.report.defense then t.defense += bonus
+            elseif scouting == Field.report.health then t.health += math.max(1, percent(t.health, bonus))
+            elseif scouting == Field.report.speed then t.speed += bonus end
+            if s[C.skill.firstAid] > 0 then t.health = math.max(t.health + 1, percent(t.health, aid)) end
         end
         if t.high > 0 and power > 100 then t.high = math.max(t.high + 1, percent(t.high, power)) end
         if gunner and alive and stack.creature == C.creature.ballista then
             t.low += h.level // 8
             t.high += h.level // 8
         end
-        if alive and Commanders.leads(stack) and A.passive(o, 7) then
-            local rate = percent(25, o.traits[6])
-            t.attack += percent(h.primary[0], rate) - (if o.faction == 7 then h.primary[0] // 2 else 0)
-            t.defense += percent(h.primary[1], rate) - (if o.faction == 7 then h.primary[1] // 2 else 0)
+        if alive and Commanders.leads(stack) and A.passive(o, Records.passive.attackAndDefense) then
+            local rate = percent(25, o.traits[Records.trait.passive])
+            t.attack += percent(h.primary[C.primary.attack], rate)
+                - (if o.faction == C.faction.fortress then h.primary[C.primary.attack] // 2 else 0)
+            t.defense += percent(h.primary[C.primary.defense], rate)
+                - (if o.faction == C.faction.fortress then h.primary[C.primary.defense] // 2 else 0)
         end
         if troops then
             if angels >= 5 and alive then
@@ -168,15 +172,15 @@ local function equip(battle: W.Battle, own: Team, foe: Team?)
                 t.speed += angels - 4
             end
             slowed(t, slow)
-            if w[162] and alive then t.high += 1 end
-            if w[167] then t.health = percent(t.health, 110) end
-            if w[103] and living then t.health += 2 end
-            if w[104] and undead then
+            if w[C.item.blankSword] and alive then t.high += 1 end
+            if w[C.item.blankArmor] then t.health = percent(t.health, 110) end
+            if w[C.item.pendantOfLife] and living then t.health += 2 end
+            if w[C.item.pendantOfDeath] and undead then
                 t.attack += 1
                 t.defense += 1
                 t.speed += 1
             end
-            if w[13] and tier <= 2 then t.health += tier end
+            if w[C.item.shieldOfTheDwarvenLords] and tier <= 2 then t.health += tier end
             if life > 100 and living then t.health = percent(t.health, life) end
         end
         outfit(stack, t)
@@ -185,7 +189,7 @@ end
 
 local function prepare(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
-    local teams: {[C.Side]: Team?} = {[0] = Field.team(battle, 0), Field.team(battle, 1)}
+    local teams: {[C.Side]: Team?} = {[0] = Field.team(battle, C.side.attacker), Field.team(battle, C.side.defender)}
     for side = 0, 1 do
         local own = teams[side]
         if own then train(own) end
@@ -218,30 +222,30 @@ local function commander(own: Team, stack: W.Stack, t: Numbers)
     local v = o.traits
     if t.casts > 0 then t.casts -= 1 end
     if A.enabled(A.choice.weakOfficers) then
-        t.attack -= h.primary[0] - h.primary[0] // 4
-        t.defense -= h.primary[1] - h.primary[1] // 4
+        t.attack -= h.primary[C.primary.attack] - h.primary[C.primary.attack] // 4
+        t.defense -= h.primary[C.primary.defense] - h.primary[C.primary.defense] // 4
     end
-    t.attack = percent(t.attack, v[0])
-    t.defense = percent(t.defense, v[1])
-    t.speed = math.max(1, percent(t.speed, v[4]) + o.constant)
-    t.low = percent(t.low, v[2])
-    t.high = percent(t.high, v[2])
-    t.health = math.max(1, percent(t.health, v[3]))
+    t.attack = percent(t.attack, v[Records.trait.attack])
+    t.defense = percent(t.defense, v[Records.trait.defense])
+    t.speed = math.max(1, percent(t.speed, v[Records.trait.speed]) + o.constant)
+    t.low = percent(t.low, v[Records.trait.damage])
+    t.high = percent(t.high, v[Records.trait.damage])
+    t.health = math.max(1, percent(t.health, v[Records.trait.health]))
     if A.officerShoots(o.path) then
         stack:mark(trait.shootingArmy, true)
         stack.shots = 24
     end
-    if A.oneOf(o.path, {4, 14, 24}) then t.casts += 1 end
-    if A.oneOf(o.path, {8, 18, 28}) then
+    if A.oneOf(o.path, {Records.role.caster, Records.role.archMage, Records.role.warden}) then t.casts += 1 end
+    if A.oneOf(o.path, {Records.role.undead, Records.role.lich, Records.role.necromant}) then
         stack:mark(trait.undead, true)
         stack:mark(trait.noMorale, true)
     end
-    if o.path == 9 then
+    if o.path == Records.role.fireMage then
         stack:mark(trait.multiHeaded, false)
         stack:mark(trait.shootingArmy, false)
         stack.shots = 0
     end
-    if o.path == 16 and o.master then stack:mark(trait.noMorale, true) end
+    if o.path == Records.role.king and o.master then stack:mark(trait.noMorale, true) end
 end
 
 -- The speed of the first round, taken back in the second.
@@ -249,9 +253,12 @@ type Pace = {read pace: number, read supply: number, read hunter: boolean}
 local function opening(own: Team, second: boolean): Pace
     local h = own.leader
     local s, pace = h.career.skills, 0
-    if s[0] > 0 then pace = if h.specialty == 0 then h.level // 15 + 2 else 1 end
-    if s[2] == 4 or (not second and s[2] == 5) then pace += 1 end
-    local supply = if h.worn[5] then M.gradeValue(Facts.plan(own.hero).levels[3], 1, 1, 2) else 0
+    if s[C.skill.pathfinding] > 0 then pace = if h.specialty == C.skill.pathfinding then h.level // 15 + 2 else 1 end
+    if s[C.skill.logistics] == C.mastery.master or (not second and s[C.skill.logistics] == C.mastery.grandmaster) then
+        pace += 1
+    end
+    local supply = if h.worn[C.item.ammoCart]
+        then M.gradeValue(Facts.plan(own.hero).levels[upgrade.supplyCart], 1, 1, 2) else 0
     return {pace = pace, supply = supply, hunter = hybrid(own, A.path.hunter)}
 end
 
@@ -261,9 +268,9 @@ end
 
 local function deploy(battle: W.Battle, own: Team)
     local side, h = own.side, own.leader
-    local fast, rank = opening(own, false), h.career.skills[19]
-    local skill, speed = A.rankValue(19, rank), Magic.skillAt(rank, 0, 1, 1, 2, 2)
-    local damage = if rank == 5 then 1 else 0
+    local fast, rank = opening(own, false), h.career.skills[C.skill.battleTactics]
+    local skill, speed = A.rankValue(C.skill.battleTactics, rank), Magic.skillAt(rank, 0, 1, 1, 2, 2)
+    local damage = if rank == C.mastery.grandmaster then 1 else 0
     if rank > 0 and (h.hero == C.hero.gerwulf or h.hero == C.hero.lacus) then
         skill += h.level // 7
         if h.level >= 10 then damage += 1 end
@@ -279,7 +286,7 @@ local function deploy(battle: W.Battle, own: Team)
             t.defense += skill
             t.high += damage
         end
-        if i <= 11 and h.career.path == A.path.warrior and h.career.level == 5
+        if i <= 11 and h.career.path == A.path.warrior and h.career.level == C.mastery.grandmaster
             and (Magic.officer(stack.creature) or stack.hex == 20 + 10 * side) then
             amplify(t, 120)
         end
@@ -291,7 +298,9 @@ local function deploy(battle: W.Battle, own: Team)
         outfit(stack, t)
     end
     -- The mirror lasts for the first round. A round ends with the tactics phase.
-    if h.worn[15] then enchant(battle, side, "troops", C.spell.backlash, if battle.arranged then 2 else 1, 3) end
+    if h.worn[C.item.bucklerOfTheGnollKing] then
+        enchant(battle, side, "troops", C.spell.backlash, if battle.arranged then 2 else 1, C.mastery.expert)
+    end
 end
 
 local function start(e: E.BattleStarted, _: E.BattleStartedResult)
@@ -319,11 +328,13 @@ local function slowDown(battle: W.Battle, own: Team)
 end
 
 local function siege(battle: W.Battle, own: Team)
-    local rank = own.leader.career.skills[10]
+    local rank = own.leader.career.skills[C.skill.siegeBallistics]
     if rank == 0 then return end
     for _, stack in ipairs(battle:stacks(own.side)) do
         local t = numbers(stack)
-        if Field.machine(stack.creature) and stack.alive then t.health = percent(t.health, 100 + A.rankValue(10, rank)) end
+        if Field.machine(stack.creature) and stack.alive then
+            t.health = percent(t.health, 100 + A.rankValue(C.skill.siegeBallistics, rank))
+        end
         if battle.fort > 0 then t.attack += Magic.skillAt(rank, 2, 3, 4, 6, 8) end
         if stack:is(trait.shootingArmy) then t.high += Magic.skillAt(rank, 1, 1, 2, 2, 3) end
         outfit(stack, t)
@@ -398,12 +409,12 @@ local function treatment(hero: W.Hero, stack: W.Stack, t: Numbers)
     local function got(stat: Field.Treatment): number
         return math.clamp(Field.treated(stack.creature, stat):get(hero), 0, 1000)
     end
-    t.attack += got(0)
-    t.defense += got(1)
-    t.speed += got(4)
+    t.attack += got(Field.treatment.attack)
+    t.defense += got(Field.treatment.defense)
+    t.speed += got(Field.treatment.speed)
     if stack.tier >= 1 and stack.tier <= 7 then
-        t.health += got(2) * taughtHealth[stack.tier]
-        local bonus = got(3) * taughtDamage[stack.tier]
+        t.health += got(Field.treatment.health) * taughtHealth[stack.tier]
+        local bonus = got(Field.treatment.damage) * taughtDamage[stack.tier]
         t.low += bonus
         t.high += bonus
     end
@@ -416,8 +427,9 @@ local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?
     local o = if own then own.officer else Facts.nobody
     local levels: Records.Levels? = if own then Facts.plan(own.hero).levels else nil
     local warcry = foe ~= nil and hybrid(foe, A.path.battlemage)
-    local peace = foe ~= nil and rival ~= nil and rival.alive and A.passive(foe.officer, 8)
-    local rate = if foe then math.clamp(99 - foe.officer.level // 5 - foe.officer.traits[6] // 20, 1, 100) else 100
+    local peace = foe ~= nil and rival ~= nil and rival.alive and A.passive(foe.officer, Records.passive.weakenEnemies)
+    local rate = if foe
+        then math.clamp(99 - foe.officer.level // 5 - foe.officer.traits[Records.trait.passive] // 20, 1, 100) else 100
     local worn = if own then own.leader.worn else nil
     local function complete(set: typeof(sets.Battle)): boolean
         return worn ~= nil and played and A.count(set, worn) == #set.items
@@ -430,16 +442,20 @@ local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?
         if unit == C.creature.firstAidTent then tent = true end
         if alive and (unit < C.creature.ballista or unit > C.creature.arrowTower) then total += stack.count * t.health end
         if own and levels and alive then
-            if unit == C.creature.ballista then t.health += A.rankValue(20, own.leader.career.skills[20]) end
-            if levels[8] == 3 then treatment(own.hero, stack, t) end
+            if unit == C.creature.ballista then
+                t.health += A.rankValue(C.skill.battlefieldBallistics,
+                    own.leader.career.skills[C.skill.battlefieldBallistics])
+            end
+            if levels[upgrade.treatment] == grade.ultimate then treatment(own.hero, stack, t) end
         end
         if troops and alive and warcry then t.health = math.max(1, percent(t.health, 90)) end
         if commanded and i <= 11 and alive then
-            if (unit == C.creature.firstAidTent and A.passive(o, 1)) or (unit == C.creature.ballista and A.passive(o, 6)) then
-                t.health += percent(o.level * 15, o.traits[6])
+            if (unit == C.creature.firstAidTent and A.passive(o, Records.passive.tentHealing))
+                or (unit == C.creature.ballista and A.passive(o, Records.passive.ballista)) then
+                t.health += percent(o.level * 15, o.traits[Records.trait.passive])
             end
-            if unit == C.creature.ballista and A.passive(o, 6) then
-                local bonus = percent(o.level // 9 + 1, o.traits[6])
+            if unit == C.creature.ballista and A.passive(o, Records.passive.ballista) then
+                local bonus = percent(o.level // 9 + 1, o.traits[Records.trait.passive])
                 t.low += bonus
                 t.high += bonus
             end
@@ -449,13 +465,14 @@ local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?
             if t.low > 2 then t.low = math.max(1, percent(t.low, rate)) end
             if t.high > 3 then t.high = math.max(t.low, percent(t.high, rate)) end
         end
-        if commanded and battle:human(1) and o.faction == 8 and o.magic > 0 and Commanders.leads(stack) then
+        if commanded and battle:human(C.side.defender) and o.faction == C.faction.conflux and o.magic > 0
+            and Commanders.leads(stack) then
             t.casts = math.max(0, t.casts - o.magic + 1)
         end
         if (not own or not battle:human(side)) and Magic.officer(unit) then t.casts = 0 end
         if troops then
             if armed and alive then t.health += 5 end
-            if worn and worn[100] then
+            if worn and worn[C.item.pendantOfDispassion] then
                 t.low += 1
                 t.high += 1
             end
@@ -468,25 +485,29 @@ local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?
     if not own or not levels then return end
     if tent then
         local h = own.leader
-        local budget = total // 50 + Magic.skillAt(h.career.skills[27], 100, 250, 400, 600, 1000)
-        if levels[7] > 0 then
-            budget = (budget + M.gradeValue(levels[7], 300, 600, 1000)) * M.gradeValue(levels[7], 110, 115, 125) // 100
+        local budget = total // 50 + Magic.skillAt(h.career.skills[C.skill.firstAid], 100, 250, 400, 600, 1000)
+        if levels[upgrade.healCapacity] > 0 then
+            budget = (budget + M.gradeValue(levels[upgrade.healCapacity], 300, 600, 1000))
+                * M.gradeValue(levels[upgrade.healCapacity], 110, 115, 125) // 100
         end
         local helper = Field.nurse(battle, side)
-        if helper and A.passive(helper, 1) then budget += percent(helper.level * 30, helper.traits[6]) end
+        if helper and A.passive(helper, Records.passive.tentHealing) then
+            budget += percent(helper.level * 30, helper.traits[Records.trait.passive])
+        end
         M.supply(own.hero, side, A.amount(budget))
     else
         M.supply(own.hero, side, 0)
     end
     if hybrid(own, A.path.hunter) then ui:log(text.firstShot({hero = own.hero.name})) end
-    if complete(sets.Light) then enchant(battle, side, "troops", C.spell.bless, 50, 1) end
+    if complete(sets.Light) then enchant(battle, side, "troops", C.spell.bless, 50, C.mastery.basic) end
     if complete(sets.Basilisk) then
-        enchant(battle, enemy, "troops", C.spell.poison, 2, 1)
+        enchant(battle, enemy, "troops", C.spell.poison, 2, C.mastery.basic)
         ui:sound("POISON.wav")
     end
-    if complete(sets.Dark) then enchant(battle, enemy, "troops", C.spell.curse, 50, 1) end
+    if complete(sets.Dark) then enchant(battle, enemy, "troops", C.spell.curse, 50, C.mastery.basic) end
     if complete(sets.Veil) then
-        enchant(battle, side, "troops", G.roll(C.spell.protectionFromAir, C.spell.protectionFromEarth), 50, 1)
+        enchant(battle, side, "troops", G.roll(C.spell.protectionFromAir, C.spell.protectionFromEarth), 50,
+            C.mastery.basic)
     end
     if complete(sets.Pegasus) and slowest then slowest.speed += 5 end
 end
@@ -496,9 +517,14 @@ end
 --        #  #
 --      # [o] #
 --        #  #
-local posts: {[C.Side]: {{number}}} = {
-    [0] = {{18, 18, C.creature.ammoCart}, {51, 52, C.creature.ballista}, {153, 154, C.creature.firstAidTent}},
-    [1] = {{32, 32, C.creature.ammoCart}, {67, 67, C.creature.ballista}, {169, 169, C.creature.firstAidTent}},
+type Post = typeof({0 :: C.Hex, 0 :: C.Hex, C.creature.ballista :: C.Creature})
+local posts: {[C.Side]: {Post}} = {
+    [C.side.attacker] = {
+        {18, 18, C.creature.ammoCart}, {51, 52, C.creature.ballista}, {153, 154, C.creature.firstAidTent}
+    },
+    [C.side.defender] = {
+        {32, 32, C.creature.ammoCart}, {67, 67, C.creature.ballista}, {169, 169, C.creature.firstAidTent}
+    },
 }
 local wards = {C.spell.shield, C.spell.airShield, C.spell.fireShield}
 local function machineBuffs(battle: W.Battle, own: Team)
@@ -507,35 +533,37 @@ local function machineBuffs(battle: W.Battle, own: Team)
     for i, stack in ipairs(battle:stacks(side)) do
         local t, engine = numbers(stack), Field.machine(stack.creature)
         if engine then t.health = percent(t.health, rate) end
-        if h.worn[50] and i <= 11 and stack.hex == 20 + 10 * side then amplify(t, 115) end
-        if levels[9] > 0 and engine then
-            t.defense += M.gradeValue(levels[9], 5, 10, 20)
-            t.health += M.gradeValue(levels[9], 250, 500, 1000)
+        if h.worn[C.item.crestOfValor] and i <= 11 and stack.hex == 20 + 10 * side then amplify(t, 115) end
+        if levels[upgrade.fortification] > 0 and engine then
+            t.defense += M.gradeValue(levels[upgrade.fortification], 5, 10, 20)
+            t.health += M.gradeValue(levels[upgrade.fortification], 250, 500, 1000)
         end
-        if h.worn[5] and levels[5] > 0 and (stack.creature == C.creature.ballista or troop(stack)) then
-            if levels[5] == 3 then t.low += 3 end
-            t.high += levels[5]
+        if h.worn[C.item.ammoCart] and levels[upgrade.enhancedArrows] > 0
+            and (stack.creature == C.creature.ballista or troop(stack)) then
+            if levels[upgrade.enhancedArrows] == grade.ultimate then t.low += 3 end
+            t.high += levels[upgrade.enhancedArrows]
         end
-        if h.worn[6] and levels[20] > 0 and stack:is(trait.alive) then
-            t.health = math.max(t.health + 1, percent(t.health, 100 + 5 * levels[20]))
+        if h.worn[C.item.firstAidTent] and levels[upgrade.lifeAura] > 0 and stack:is(trait.alive) then
+            t.health = math.max(t.health + 1, percent(t.health, 100 + 5 * levels[upgrade.lifeAura]))
         end
         outfit(stack, t)
     end
-    local shields = levels[21]
+    local shields = levels[upgrade.shieldEnchantment]
     if shields > 0 then
-        local pick = if shields == 3 then 0 else G.roll(1, 3)
+        local pick = if shields == grade.ultimate then 0 else G.roll(1, 3)
         for i, spell in ipairs(wards) do
             -- 33% for Fire Shield and two thirds of the damage for the others.
             local strength = if spell == C.spell.fireShield then 33 else 66
             for _, stack in ipairs(battle:stacks(side)) do
                 local engine = Field.machine(stack.creature)
-                local rounds = if engine and (shields == 3 or (shields == 1) == (i == pick)) then 99
-                    elseif not engine and shields == 3 then 1 else 0
-                if rounds > 0 and stack.alive then stack:imbue(spell, rounds, 3, strength) end
+                local rounds = if engine
+                        and (shields == grade.ultimate or (shields == grade.first) == (i == pick)) then 99
+                    elseif not engine and shields == grade.ultimate then 1 else 0
+                if rounds > 0 and stack.alive then stack:imbue(spell, rounds, C.mastery.expert, strength) end
             end
         end
     end
-    if levels[23] ~= 3 then return end
+    if levels[upgrade.resistanceAura] ~= grade.ultimate then return end
     -- Even the same stack can receive the aura more than once.
     for _, post in ipairs(posts[side]) do
         local source = battle:at(post[1])
@@ -594,7 +622,7 @@ end
 local function assemble(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     if battle.round ~= 1 then return end
-    local teams: {[C.Side]: Team?} = {[0] = Field.team(battle, 0), Field.team(battle, 1)}
+    local teams: {[C.Side]: Team?} = {[0] = Field.team(battle, C.side.attacker), Field.team(battle, C.side.defender)}
     for side = 0, 1 do firstRound(battle, side, teams[side], teams[1 - side]) end
 end
 

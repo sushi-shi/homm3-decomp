@@ -14,9 +14,9 @@ local function leader(hero: W.Hero): Records.Adventurer
     local career = Paths.follow(hero)
     local worn: {[C.Item]: boolean}, discoveries: {[Records.Discovery]: number},
         primary: {[C.Primary]: number}, victories: {[Basics.Track]: number} = {}, {}, {}, {}
-    for id = 0, 170 do worn[id] = false end
+    for id = 0, C.item.last do worn[id] = false end
     for _, id in ipairs(hero.outfit) do
-        if id <= 170 then worn[id] = true end
+        if id <= C.item.last then worn[id] = true end
     end
     for i = 0, 5 do discoveries[i] = math.clamp(Careers.discoveries[i]:get(hero), 0, 1000) end
     for i = 0, 3 do primary[i] = hero:primary(i) end
@@ -25,8 +25,9 @@ local function leader(hero: W.Hero): Records.Adventurer
     return {
         hero = hero.id, profession = hero.profession, level = hero.level,
         human = hero.owner ~= nil and hero.owner.human,
-        specialty = if kind == 0 and subject <= 27 then subject else -1,
-        spellSpecialty = if kind == 3 and subject <= 69 then subject else -1,
+        specialty = if kind == C.specialty.secondarySkill and subject <= C.skill.last then subject else C.skill.none,
+        spellSpecialty = if kind == C.specialty.spell and subject <= C.spell.lastCombatSpell then subject
+            else C.spell.none,
         career = {path = career.path, level = career.level, skills = career.skills},
         worn = worn, discoveries = discoveries, primary = primary, points = career.points,
         commander = Careers.officer:get(hero), kills = math.max(0, Careers.credits:get(hero)), victories = victories,
@@ -36,7 +37,9 @@ end
 -- The improvements of the war machines.
 local function plan(hero: W.Hero): Records.Engineering
     local levels: Records.Levels = {}
-    for i = 0, 23 do levels[i] = math.clamp(Careers.machine[i]:get(hero), 0, 3) end
+    for i = 0, Records.upgrade.last do
+        levels[i] = math.clamp(Careers.machine[i]:get(hero), 0, Records.grade.ultimate)
+    end
     return {
         levels = levels, maintained = math.clamp(Careers.service:get(hero), 0, 1000),
         resisted = math.clamp(Careers.resistance:get(hero), 0, 1000),

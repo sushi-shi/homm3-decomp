@@ -16,10 +16,10 @@ end
 local function skillAt(rank: C.Mastery, basic: C.Amount, advanced: C.Amount, expert: C.Amount, master: C.Amount,
     grand: C.Amount): C.Amount
     if rank <= 0 then return 0 end
-    if rank == 1 then return basic end
-    if rank == 2 then return advanced end
-    if rank == 3 then return expert end
-    if rank == 4 then return master end
+    if rank == C.mastery.basic then return basic end
+    if rank == C.mastery.advanced then return advanced end
+    if rank == C.mastery.expert then return expert end
+    if rank == C.mastery.master then return master end
     return grand
 end
 
@@ -31,15 +31,15 @@ local function thresholds(value: number, steps: {C.Amount}): C.Amount
 end
 
 local function officer(unit: C.Creature): boolean
-    return unit >= 174 and unit <= 191
+    return unit >= C.creature.commanderAttacker and unit <= C.creature.astralSpiritD
 end
 
 local function bolt(id: C.Spell): boolean
-    return (id >= 15 and id <= 26) or id == 57
+    return (id >= C.spell.magicBolt and id <= C.spell.firestorm) or id == C.spell.titansLightningBolt
 end
 
 local function grandmage(h: Records.Adventurer): boolean
-    return h.career.path == A.path.mage and h.career.level == 5
+    return h.career.path == A.path.mage and h.career.level == C.mastery.grandmaster
 end
 
 local function fortune(luck: number, rank: C.Mastery, specialist: boolean, level: number, complete: boolean)
@@ -53,8 +53,9 @@ end
 local function volley(h: Records.Adventurer, efficiency: number, kind: C.Specialty, subject: number)
     local w, item = h.worn, C.item
     local factor = 1 + h.career.skills[C.skill.battlefieldBallistics] + point(w[item.ammoCart]) + point(w[item.speculum])
-        + point(w[item.spyglass]) + point(w[item.miredInNeutrality]) + point(kind == 1 or subject == C.creature.ballista)
-    local base = h.level + 3 * h.primary[0]
+        + point(w[item.spyglass]) + point(w[item.miredInNeutrality])
+        + point(kind == C.specialty.creature or subject == C.creature.ballista)
+    local base = h.level + 3 * h.primary[C.primary.attack]
     return {low = percent((base + 1) * factor, efficiency), high = percent((base + 50) * factor, efficiency)}
 end
 
@@ -63,13 +64,14 @@ local function ray(h: Records.Adventurer)
     local times = 1 + h.career.skills[C.skill.eagleEye] + point(w[item.ammoCart])
         + point(w[item.birdOfPerception]) + point(w[item.stoicWatchman])
     if count(sets.Eagle, w) == 3 then times += 3 end
-    return {base = 1 + 4 * h.primary[2], multiplier = times}
+    return {base = 1 + 4 * h.primary[C.primary.power], multiplier = times}
 end
 
 -- The schools that a magical ground strengthens.
 local grounds: {[C.Ground]: C.School} = {
-    [C.ground.magicPlains] = 15, [C.ground.lucidPools] = 4, [C.ground.fieryFields] = 2, [C.ground.rocklands] = 8,
-    [C.ground.magicClouds] = 1,
+    [C.ground.magicPlains] = C.school.all, [C.ground.lucidPools] = C.school.water,
+    [C.ground.fieryFields] = C.school.fire, [C.ground.rocklands] = C.school.earth,
+    [C.ground.magicClouds] = C.school.air,
 }
 local function ground(id: C.Ground): C.School
     return grounds[id] or 0
@@ -78,28 +80,32 @@ end
 -- Magic Arrow uses Earth for bonuses tied to one school, but its best
 -- available school for mastery, including Expert mastery from terrain.
 local function school(id: C.Spell): C.School
-    if id < 0 or id >= 70 then return 0 end
+    if id < 0 or id >= C.spell.stoneGaze then return 0 end
     local flags = Book.spells[id].schools
-    for _, mask in ipairs({8, 4, 2, 1}) do
+    for _, mask in ipairs({C.school.earth, C.school.water, C.school.fire, C.school.air}) do
         if bit32.btest(flags, mask) then return mask end
     end
     return 0
 end
 
 local function schoolSkill(mask: C.School): C.Skill
-    return if mask == 1 then 15 elseif mask == 2 then 14 elseif mask == 4 then 16 else 17
+    return if mask == C.school.air then C.skill.schoolOfAirMagic
+        elseif mask == C.school.fire then C.skill.schoolOfFireMagic
+        elseif mask == C.school.water then C.skill.schoolOfWaterMagic else C.skill.schoolOfEarthMagic
 end
 
 local function orb(mask: C.School): C.Item
-    return if mask == 1 then 79 elseif mask == 2 then 81 elseif mask == 4 then 82 else 80
+    return if mask == C.school.air then C.item.orbOfTheFirmament
+        elseif mask == C.school.fire then C.item.orbOfTempestuousFire
+        elseif mask == C.school.water then C.item.orbOfDrivingRain else C.item.orbOfSilt
 end
 
 local function bestSchool(h: Records.Adventurer, id: C.Spell, terrain: C.School?): C.Mastery
     local rank = 0
-    for _, mask in ipairs({1, 2, 4, 8}) do
+    for _, mask in ipairs({C.school.air, C.school.fire, C.school.water, C.school.earth}) do
         if bit32.btest(Book.spells[id].schools, mask) then
             rank = math.max(rank, h.career.skills[schoolSkill(mask)])
-            if bit32.btest(terrain or 0, mask) then rank = math.max(rank, 3) end
+            if bit32.btest(terrain or 0, mask) then rank = math.max(rank, C.mastery.expert) end
         end
     end
     return rank
@@ -107,32 +113,38 @@ end
 
 local function share(h: Records.Adventurer, id: C.Spell, p: Records.SpellPower, upgrade: number): number
     local w = h.worn
-    local rate = 100 + 15 * (point(w[124]) + point(w[128])) + 4 * point(w[76]) + 6 * point(w[77]) + 10 * point(w[78])
-    if id == 17 and w[106] then rate += 25 end
-    if id == 19 and w[106] then rate += 20 end
-    if id == 21 and w[127] then rate += 35 end
-    if id == 22 and w[127] then rate += 25 end
-    if (id == 16 or id == 20) and w[22] then rate += 30 end
-    if id == 23 and w[28] then rate += 30 end
-    if id == 18 and w[28] then rate += 20 end
-    if id == 15 then rate += 25 * (point(w[20]) + point(w[26])) end
+    local rate = 100 + 15 * (point(w[C.item.spellbindersHat]) + point(w[C.item.armageddonsBlade]))
+        + 4 * point(w[C.item.collarOfConjuring]) + 6 * point(w[C.item.ringOfConjuring])
+        + 10 * point(w[C.item.capeOfConjuring])
+    if id == C.spell.lightningBolt and w[C.item.pendantOfAgitation] then rate += 25 end
+    if id == C.spell.chainLightning and w[C.item.pendantOfAgitation] then rate += 20 end
+    if id == C.spell.spontaneousCombustion and w[C.item.vialOfDragonBlood] then rate += 35 end
+    if id == C.spell.fireblast and w[C.item.vialOfDragonBlood] then rate += 25 end
+    if (id == C.spell.iceRay or id == C.spell.frostRing) and w[C.item.crownOfTheSupremeMagi] then rate += 30 end
+    if id == C.spell.meteorShower and w[C.item.tunicOfTheCyclopsKing] then rate += 30 end
+    if id == C.spell.decay and w[C.item.tunicOfTheCyclopsKing] then rate += 20 end
+    if id == C.spell.magicBolt then rate += 25 * (point(w[C.item.skullHelmet]) + point(w[C.item.ribCage])) end
     if count(sets.Dragon, w) == 6 then rate += 20 end
-    if A.oneOf(id, {21, 22, 26, 13, 11}) and count(sets.Devil, w) >= 4 then rate += 20 end
-    if A.oneOf(id, {23, 24, 18}) and count(sets.Battle, w) >= 4 then rate += 20 end
-    if count(sets.Light, w) == 6 then rate += if id == 25 then 70 else 20 end
-    if count(sets.Dark, w) == 6 then rate += if id == 24 then 70 else 20 end
+    if A.oneOf(id, {
+        C.spell.spontaneousCombustion, C.spell.fireblast, C.spell.firestorm, C.spell.fireWall, C.spell.landMine
+    }) and count(sets.Devil, w) >= 4 then rate += 20 end
+    if A.oneOf(id, {C.spell.meteorShower, C.spell.deathRipple, C.spell.decay}) and count(sets.Battle, w) >= 4 then
+        rate += 20
+    end
+    if count(sets.Light, w) == 6 then rate += if id == C.spell.sacredBreath then 70 else 20 end
+    if count(sets.Dark, w) == 6 then rate += if id == C.spell.deathRipple then 70 else 20 end
     if count(sets.Angels, w) == 6 then rate += 10 end
     local orbs = count(sets.Orbs, w)
     rate += if orbs == 4 then 25 elseif orbs == 3 then 10 else 0
-    if w[139] then rate += 25 + p.rings // 3 end
+    if w[C.item.ringOfTheMagi] then rate += 25 + p.rings // 3 end
     if grandmage(h) and p.mana >= percent(p.maximum, 95) then rate += 15 end
-    rate += h.discoveries[1]
+    rate += h.discoveries[Records.discovery.spellDamage]
     if id == 0 then return rate end -- bare number: 0 asks for what every spell gets
 
     local skill = schoolSkill(school(id))
     if h.specialty == skill then rate += 15 end
     rate += skillAt(h.career.skills[skill], 0, 0, 0, 10, 25)
-    if id == 15 then rate += 2 * p.arrows end
+    if id == C.spell.magicBolt then rate += 2 * p.arrows end
     if id == p.foresight.spell then rate += p.foresight.power end
     return rate + upgrade
 end
@@ -140,17 +152,20 @@ end
 local function critical(h: Records.Adventurer, other: Records.Adventurer?, o: Records.Officer, week: C.MagicWeek,
     shocked: boolean)
     local s, w = h.career.skills, h.worn
-    local chance = skillAt(s[7], 0, 0, 0, 5, 10) + skillAt(s[8], 3, 4, 5, 7, 10)
-        + skillAt(s[18], 6, 8, 10, 15, 20) + s[24] + 2 * s[25]
-    local power = 125 + skillAt(s[7], 0, 0, 0, 10, 20) + skillAt(s[8], 6, 8, 10, 15, 20)
-        + 5 * s[18] + skillAt(s[24], 6, 8, 10, 15, 20) + 5 * s[25]
-    chance += 10 * point(w[170]) + 5 * count(sets.Tomes, w) + 4 * point(w[21]) + 6 * point(w[22])
-        + 8 * point(w[23]) + 15 * point(w[24]) + 3 * (point(w[48]) + point(w[46])) + 15 * point(w[135])
-    power += 20 * point(w[170]) + 5 * point(w[27]) + 10 * point(w[28]) + 15 * point(w[29])
-        + 20 * point(w[30]) + 20 * point(w[135])
+    local chance = skillAt(s[C.skill.wisdom], 0, 0, 0, 5, 10) + skillAt(s[C.skill.mysticism], 3, 4, 5, 7, 10)
+        + skillAt(s[C.skill.magicScholar], 6, 8, 10, 15, 20) + s[C.skill.intelligence] + 2 * s[C.skill.sorcery]
+    local power = 125 + skillAt(s[C.skill.wisdom], 0, 0, 0, 10, 20) + skillAt(s[C.skill.mysticism], 6, 8, 10, 15, 20)
+        + 5 * s[C.skill.magicScholar] + skillAt(s[C.skill.intelligence], 6, 8, 10, 15, 20) + 5 * s[C.skill.sorcery]
+    chance += 10 * point(w[C.item.blankHorn]) + 5 * count(sets.Tomes, w) + 4 * point(w[C.item.helmOfTheChaos])
+        + 6 * point(w[C.item.crownOfTheSupremeMagi])
+        + 8 * point(w[C.item.hellstormHelmet]) + 15 * point(w[C.item.thunderHelmet])
+        + 3 * (point(w[C.item.ladybirdOfLuck]) + point(w[C.item.cloverOfFortune])) + 15 * point(w[C.item.titansThunder])
+    power += 20 * point(w[C.item.blankHorn]) + 5 * point(w[C.item.scalesOfTheGreaterBasilisk])
+        + 10 * point(w[C.item.tunicOfTheCyclopsKing]) + 15 * point(w[C.item.breastplateOfBrimstone])
+        + 20 * point(w[C.item.titansCuirass]) + 20 * point(w[C.item.titansThunder])
     if count(sets.Fortune, w) >= 3 then chance += 10 end
-    if week == 5 then chance += 15 end
-    if week == 6 then power += 25 end
+    if week == C.magicWeek.criticalChance then chance += 15 end
+    if week == C.magicWeek.criticalDamage then power += 25 end
     local dragons = count(sets.Dragon, w)
     if dragons >= 4 then chance += 5 end
     if dragons >= 5 then power += 20 end
@@ -167,46 +182,51 @@ local function critical(h: Records.Adventurer, other: Records.Adventurer?, o: Re
     local magus = count(sets.Magus, w)
     if magus >= 2 then power += 10 end
     if magus == 3 then
-        chance += h.victories[1] // 2
-        power += h.victories[1] // 2
+        chance += h.victories[A.track.mage] // 2
+        power += h.victories[A.track.mage] // 2
     end
-    if (o.master and o.path == 4) or o.inherited == 4 then chance += 15 end
-    if o.master and o.path == 14 then chance += 10 end
+    if (o.master and o.path == Records.role.caster) or o.inherited == Records.role.caster then chance += 15 end
+    if o.master and o.path == Records.role.archMage then chance += 10 end
     if shocked then
         chance += 10
         power += 20
     end
     if other then
-        power -= A.rankValue(26, other.career.skills[26])
+        power -= A.rankValue(C.skill.magicResistance, other.career.skills[C.skill.magicResistance])
         local veil = count(sets.Veil, other.worn)
         chance -= 5 * veil
         power -= M.gradeValue(veil, 5, 10, 20)
     end
-    if h.specialty == 7 then
+    if h.specialty == C.skill.wisdom then
         chance = math.modf((chance + h.level) * 3 / 2)
         power = math.modf((power - 100) / 2) + 100 + math.max(0, chance - 100)
-    elseif h.specialty == 18 then
+    elseif h.specialty == C.skill.magicScholar then
         chance += 10
         power += 10
     end
-    if h.spellSpecialty == 57 then
+    if h.spellSpecialty == C.spell.titansLightningBolt then
         power = (power + h.level - 100) * 2 + 100
         chance = math.modf(chance / 2)
     end
-    return {chance = chance + h.discoveries[2], power = power + h.discoveries[3]}
+    return {
+        chance = chance + h.discoveries[Records.discovery.spellCriticalChance],
+        power = power + h.discoveries[Records.discovery.spellCriticalDamage]
+    }
 end
 
 local function physicalCritical(h: Records.Adventurer)
     local chance, power = 0, 120
     if bit32.btest(h.career.path, A.path.warrior) then
-        chance = if h.career.level == 5 then 20 elseif h.career.level >= 4 then 10 else 0
+        chance = if h.career.level == C.mastery.grandmaster then 20
+            elseif h.career.level >= C.mastery.master then 10 else 0
     end
     local w = h.worn
     if count(sets.Soldier, w) == 3 then
-        chance += h.victories[0] // 3
-        power += h.victories[0] // 3
+        chance += h.victories[A.track.warrior] // 3
+        power += h.victories[A.track.warrior] // 3
     end
-    chance += 5 * point(w[7]) + 3 * point(w[48]) + 3 * point(w[46])
+    chance += 5 * point(w[C.item.centaursAxe]) + 3 * point(w[C.item.ladybirdOfLuck])
+        + 3 * point(w[C.item.cloverOfFortune])
     if count(sets.Fortune, w) >= 3 then chance += 5 end
     if count(sets.Light, w) >= 4 then
         chance += 5
@@ -216,14 +236,17 @@ local function physicalCritical(h: Records.Adventurer)
     local dragons = count(sets.Dragon, w)
     if dragons >= 4 then chance += 5 end
     if dragons >= 5 then power += 20 end
-    return {chance = chance + h.discoveries[4], power = power + h.discoveries[5]}
+    return {
+        chance = chance + h.discoveries[Records.discovery.physicalCriticalChance],
+        power = power + h.discoveries[Records.discovery.physicalCriticalDamage]
+    }
 end
 
 local function piercing(h: Records.Adventurer): number
-    local rate = 5 * point(h.worn[141]) + 10 * point(h.worn[150])
+    local rate = 5 * point(h.worn[C.item.diplomatsSuit]) + 10 * point(h.worn[C.item.pendantOfSorcery])
     if count(sets.Orbs, h.worn) == 4 then rate += 5 end
-    if bit32.btest(h.career.path, A.path.mage) and h.career.level >= 4 then
-        rate += if h.career.level == 5 then 25 else 15
+    if bit32.btest(h.career.path, A.path.mage) and h.career.level >= C.mastery.master then
+        rate += if h.career.level == C.mastery.grandmaster then 25 else 15
     end
     return rate
 end
@@ -232,44 +255,51 @@ local function potential(h: Records.Adventurer)
     local s = h.career.skills
     local adventure = A.explorer(h.hero)
     local mage = not adventure and h.profession % 2 == 1
-    local chance = h.points[1] + (if mage then 40 elseif adventure then 25 else 10)
-    local quota = point(mage) + thresholds(s[18], {1, 3, 5})
-    if h.worn[77] or h.worn[139] then chance += 15 end
-    if h.worn[76] or h.worn[139] then quota += 1 end
+    local chance = h.points[A.track.mage] + (if mage then 40 elseif adventure then 25 else 10)
+    local quota = point(mage) + thresholds(s[C.skill.magicScholar], {
+        C.mastery.basic, C.mastery.expert, C.mastery.grandmaster
+    })
+    if h.worn[C.item.ringOfConjuring] or h.worn[C.item.ringOfTheMagi] then chance += 15 end
+    if h.worn[C.item.collarOfConjuring] or h.worn[C.item.ringOfTheMagi] then quota += 1 end
     if A.oneOf(h.career.path, {A.path.battlemage, A.path.druid}) or grandmage(h) then quota += 1 end
-    if math.max(s[14], s[15], s[16], s[17]) < 2 then chance -= 25 end
-    return {quota = quota, probability = G.measure("chance", 100 * chance, {rank = s[18]}) // 100}
+    if math.max(s[C.skill.schoolOfFireMagic], s[C.skill.schoolOfAirMagic], s[C.skill.schoolOfWaterMagic],
+        s[C.skill.schoolOfEarthMagic]) < C.mastery.advanced then chance -= 25 end
+    return {quota = quota, probability = G.measure("chance", 100 * chance, {rank = s[C.skill.magicScholar]}) // 100}
 end
 
 local function strength(h: Records.Adventurer, o: Records.Officer, mana: number, maximum: number, week: C.MagicWeek,
     area: number, boosted: boolean): number
     local s, w = h.career.skills, h.worn
     local orbs = count(sets.Orbs, w)
-    local power = h.primary[2] + 20 * point(week == 46) + 20 * point(boosted) + 5 * point(w[57])
-        + 20 * point(w[141]) + 3 * point(orbs >= 3) + 7 * point(orbs == 4)
+    local power = h.primary[C.primary.power] + 20 * point(week == C.magicWeek.strength) + 20 * point(boosted)
+        + 5 * point(w[C.item.garnitureOfInterference])
+        + 20 * point(w[C.item.diplomatsSuit]) + 3 * point(orbs >= 3) + 7 * point(orbs == 4)
     if grandmage(h) and mana >= percent(maximum, 95) then power += 15 end
-    if o.master then power += if o.path == 5 then 10 elseif o.path == 24 then 15 else 0 end
-    if o.inherited == 5 then power += 10 end
-    power += skillAt(s[25], 4, 6, 8, 12, 16)
-    for i = 14, 17 do
+    if o.master then
+        power += if o.path == Records.role.supporter then 10 elseif o.path == Records.role.warden then 15 else 0
+    end
+    if o.inherited == Records.role.supporter then power += 10 end
+    power += skillAt(s[C.skill.sorcery], 4, 6, 8, 12, 16)
+    for i = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do
         if s[i] > 0 then power += G.measure("power", 0, {rank = s[i], low = 0, high = 1000}) end
     end
-    power += skillAt(s[18], 3, 4, 5, 6, 8) + skillAt(s[7], 1, 2, 3, 5, 7)
-        + skillAt(s[24], 1, 2, 3, 5, 7) + skillAt(s[8], 2, 3, 4, 5, 7) + skillAt(s[11], 0, 0, 0, 2, 3)
+    power += skillAt(s[C.skill.magicScholar], 3, 4, 5, 6, 8) + skillAt(s[C.skill.wisdom], 1, 2, 3, 5, 7)
+        + skillAt(s[C.skill.intelligence], 1, 2, 3, 5, 7) + skillAt(s[C.skill.mysticism], 2, 3, 4, 5, 7)
+        + skillAt(s[C.skill.eagleEye], 0, 0, 0, 2, 3)
     if count(sets.Basilisk, w) >= 3 then power += 5 end
     local rate = if area <= 36 then 120 elseif area <= 72 then 110 elseif area <= 108 then 100 elseif area <= 144 then 85 else 80
-    power = percent(power + h.discoveries[0], rate)
+    power = percent(power + h.discoveries[Records.discovery.spellStrength], rate)
     if A.enabled(A.choice.spellTrainer) then power = percent(power, 75) end
     return math.max(1, power)
 end
 
 local function specialtyEffect(h: Records.Adventurer, id: C.Spell): number
     if h.spellSpecialty ~= id then return 0 end
-    local base = h.level + h.primary[2]
-    if A.oneOf(id, {43, 45, 46}) then return base // 10 end
-    if A.oneOf(id, {44, 47, 55}) then return (base + 5) // 10 end
-    if A.oneOf(id, {41, 42, 48}) then return base // 25 end
-    return if id == 53 then base // 20 else 0
+    local base = h.level + h.primary[C.primary.power]
+    if A.oneOf(id, {C.spell.bloodLust, C.spell.weakness, C.spell.toughSkin}) then return base // 10 end
+    if A.oneOf(id, {C.spell.precision, C.spell.disruptiveRay, C.spell.slayer}) then return (base + 5) // 10 end
+    if A.oneOf(id, {C.spell.bless, C.spell.curse, C.spell.prayer}) then return base // 25 end
+    return if id == C.spell.tailWind then base // 20 else 0
 end
 
 return table.freeze({

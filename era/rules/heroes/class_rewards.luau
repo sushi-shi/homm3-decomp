@@ -15,6 +15,7 @@ local Commanders = require("./commanders")
 local Facts = require("./class_facts")
 local Field = require("./class_field")
 local Scout = require("./class_scouting")
+local Layout = require("./career_layouts")
 local Records = require("./class_records")
 local text, gold, picture = T.advanced_classes.adventure, C.resource.gold, C.picture
 local game = W.game
@@ -61,8 +62,8 @@ local function attract(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
     if level <= 1 and number <= 5 then number = G.roll(5, 10) end
     if number > maximum - troop.count then return end
 
-    local material: C.Resource = 0
-    for id = 0, 5 do
+    local material: C.Resource = C.resource.wood
+    for id = 0, C.resource.gems do
         if kind:cost(id) > 0 then material = id end
     end
     local units = kind:cost(material) * number * terms.rate // 100
@@ -90,14 +91,15 @@ local function estates(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
     if rank == 0 then return end
     local good = G.roll(0, 9)
     if good >= 8 then return end
-    if good == 7 then good = gold end
+    if good == C.resource.mithril then good = gold end
     if G.enabled("mithril") and A.chance(4) then good = C.resource.mithril end
     local bonus, amount = h.level // 10 + math.max(0, rank - 2), 1
     if good == gold then
-        amount = bonus * 250 + G.roll(0, if rank == 1 then 300 elseif rank == 2 then 400 else 250)
+        amount = bonus * 250 + G.roll(0,
+            if rank == C.mastery.basic then 300 elseif rank == C.mastery.advanced then 400 else 250)
         count("estateGold", hero, amount)
     elseif good < gold then
-        amount = bonus + (if rank == 1 then 1 else G.roll(if rank == 2 then 1 else 0, 2))
+        amount = bonus + (if rank == C.mastery.basic then 1 else G.roll(if rank == C.mastery.advanced then 1 else 0, 2))
     end
     pay(owner, good, amount)
     if game.current == owner then tell(hero, text.estates({hero = hero.name}), {good, amount}) end
@@ -108,7 +110,7 @@ local function relief(h: Records.Adventurer, plan: Records.Engineering, rank: C.
     if h.worn[C.item.ammoCart] then factor += 1 end
     if h.specialty == C.skill.firstAid then factor += 1 end
     local pool = A.percent((G.roll(5, 40) + 2 * h.level) * factor, M.output(h, plan).efficiency)
-    return if plan.levels[7] == 3 then 2 * pool else pool
+    return if plan.levels[Records.upgrade.healCapacity] == Records.grade.ultimate then 2 * pool else pool
 end
 
 -- The tent and a Druid look after the wounded, each of them after one stack.
@@ -118,7 +120,7 @@ local function rescue(e: E.HeroFought, h: Records.Adventurer, plan: Records.Engi
         tent = if h.specialty == C.skill.firstAid and h.level >= 20 then 2 else 1
     end
     for i = 1, tent + (if h.career.path == A.path.druid then 1 else 0) do
-        local pool = relief(h, plan, if i <= tent then rank else math.max(rank, 3))
+        local pool = relief(h, plan, if i <= tent then rank else math.max(rank, C.mastery.expert))
         local first = G.roll(0, 6)
         local places: {[number]: W.Troop} = {}
         for _, troop in ipairs(hero.army.troops) do places[troop.slot - 1] = troop end
@@ -139,7 +141,7 @@ local function rescue(e: E.HeroFought, h: Records.Adventurer, plan: Records.Engi
 end
 
 local function treatment(hero: W.Hero, h: Records.Adventurer, plan: Records.Engineering, owner: W.Player)
-    local rank, healed = plan.levels[8], M.healed:get(hero)
+    local rank, healed = plan.levels[Records.upgrade.treatment], M.healed:get(hero)
     if not owner.present or rank == 0 or not h.worn[C.item.firstAidTent] or healed == 0 then return end
     local amount = A.amount(healed * M.gradeValue(rank, 1, 3, 5))
     pay(owner, gold, amount)
@@ -183,10 +185,10 @@ local function findRegalia(hero: W.Hero, h: Records.Adventurer)
     local fortune = A.count(A.sets.Fortune, h.worn) >= 4
     for i = 0, 2 do
         local path = bit32.lshift(1, i)
-        local own = h.career.path == path and h.career.level >= 4
+        local own = h.career.path == path and h.career.level >= C.mastery.master
         if not own and not fortune then continue end
         local chance = 2
-        if own and h.career.level == 5 then chance += 1 end
+        if own and h.career.level == C.mastery.grandmaster then chance += 1 end
         if h.worn[C.item.cardsOfProphecy] then chance += 1 end
         -- Only the first missing piece of each eligible set gets a roll.
         for _, id in ipairs(A.regalia[i]) do
@@ -210,13 +212,13 @@ local function spoils(e: E.HeroFought)
         local h = Facts.leader(hero)
         if e.won and h.worn[C.item.ringOfTheMagi] and Careers.ringWins:get(hero) < h.level then count("ringWins", hero, 1) end
         if h.worn[C.item.cornucopia] then
-            local n, good = h.level // 10 + 1, G.roll(0, gold)
+            local n, good = h.level // 10 + 1, G.roll(C.resource.wood, gold)
             local amount = if good < gold then n + G.roll(0, 3) else n * 500 + 1000 + G.roll(0, 1500)
             pay(owner, good, amount)
             if h.human then tell(hero, text.cornucopia({hero = hero.name}), {good, amount}) end
         end
     end
-    if e.side ~= 0 then return end
+    if e.side ~= C.side.attacker then return end
     if e.human then
         local h = Facts.leader(hero)
         if A.count(A.sets.Tomes, h.worn) == 4 then
@@ -225,7 +227,7 @@ local function spoils(e: E.HeroFought)
             hero:addExperience(amount, false)
         end
         if A.count(A.sets.Battle, h.worn) == 5 and A.chance(30) then
-            local stat = G.roll(0, 3)
+            local stat = G.roll(C.primary.attack, C.primary.knowledge)
             if hero:primaryRoom(stat) > 0 then
                 tell(hero, text.battleSet(), {picture.primarySkillAttack + stat, 1})
                 hero:improve(stat, 1)
@@ -269,7 +271,7 @@ local function repair(e: E.HeroFought, rank: Records.Grade)
     for i, tool in ipairs(tools) do
         if bit32.btest(brought, bit32.lshift(1, i - 1)) and not hero:wears(tool) and hero:canWear(tool) and hero:equip(tool, false) then
             service += 1
-            if rank == 1 and e.human then time += 300 end
+            if rank == Records.grade.first and e.human then time += 300 end
         end
     end
     if time > 0 then hero.movement -= math.min(time, hero.movement) end
@@ -278,9 +280,9 @@ end
 
 local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, number)
     local id = Scout.wanderer()
-    if grade == 3 or A.chance(if grade == 2 then 44 else 33) then
+    if grade == Records.grade.ultimate or A.chance(if grade == Records.grade.second then 44 else 33) then
         id = hero.profession // 2 * 14 + G.roll(0, 13)
-        if id == 122 or id == 124 then id = 127 end
+        if id == C.creature.notUsed1 or id == C.creature.notUsed2 then id = C.creature.stormElemental end
         local places: {[number]: W.Troop} = {}
         for _, troop in ipairs(hero.army.troops) do places[troop.slot - 1] = troop end
         for _ = 1, 2 do
@@ -291,9 +293,9 @@ local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, 
             end
         end
     end
-    if hero.id == C.hero.fion and A.chance(67) then id = G.roll(46, 47) end
-    if hero.id == C.hero.gundula and A.chance(67) then id = G.roll(84, 97) end
-    if id < 0 or id >= 197 then return -1, 0 end
+    if hero.id == C.hero.fion and A.chance(67) then id = G.roll(C.creature.hellHound, C.creature.cerberus) end
+    if hero.id == C.hero.gundula and A.chance(67) then id = G.roll(C.creature.goblin, C.creature.ancientBehemoth) end
+    if id < 0 or id >= C.creature.count then return C.creature.none, 0 end
 
     -- Early substitutions keep the growth of the creature first found.
     local found = game:creature(id)
@@ -306,22 +308,24 @@ local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, 
 end
 
 local function goblinSpell(hero: W.Hero, grade: Records.Grade): C.Spell
-    if not hero.book then return -1 end
-    local low, high = if grade == 3 then 3 else 1, math.min(if grade == 3 then 5 else 4, 2 + hero:skill(C.skill.wisdom))
+    if not hero.book then return C.spell.none end
+    local low, high = if grade == Records.grade.ultimate then 3 else 1,
+        math.min(if grade == Records.grade.ultimate then 5 else 4, 2 + hero:skill(C.skill.wisdom))
     local eligible: {boolean} = {}
-    for id = 0, 69 do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = game:spell(id)
         eligible[id] = spell ~= nil and not spell.banned and not hero:knows(id) and spell.level >= low and spell.level <= high
     end
     return A.weighted(eligible, 70)
 end
 
--- The mod has a window for them, with the text in its fourth item.
+-- The mod has a window for them. This is the item with the text.
+local goblinText = 4
 local function announce(owner: W.Player)
     if not owner.present then return end
-    local window = W.ui:layout("goblindl.txt", 122, false)
+    local window = W.ui:layout("goblindl.txt", Layout.dialog.goblins, false)
     if not window then return end
-    local line, okay = window:part(4), window:part(30722)
+    local line, okay = window:part(goblinText), window:part(C.control.ok)
     if line then line.text = text.goblinSupport() end
     local item: W.Item?
     repeat item = window:wait() until not item or item == okay
@@ -335,24 +339,26 @@ local function goblinFind(hero: W.Hero, grade: Records.Grade, owner: W.Player)
         announce(owner)
         tell(hero, text.goblinDiscovery(), pictures)
     end
-    local pick: Loot, late, level = G.roll(0, if grade == 1 then 15 else 16), game.day > 170, hero.level
-    if pick <= 3 then
+    local pick: Loot, late, level = G.roll(0, if grade == Records.grade.first then loot.spell else loot.lesson),
+        game.day > 170, hero.level
+    if pick <= loot.gold then
         local amount = G.roll(1, level + 1) * 300 + 200 + G.roll(0, 5000)
             + (if late then 2000 else 0) + M.gradeValue(grade, 0, 2000, 5000)
         show({gold, amount})
         pay(owner, gold, amount)
         count("goblinGold", hero, amount)
-    elseif pick <= 7 then
-        local good, n = G.roll(0, 5), G.roll(1, 13) + (if late then 2 else 0) + M.gradeValue(grade, 0, 2, 5)
+    elseif pick <= loot.supplies then
+        local good, n = G.roll(C.resource.wood, C.resource.gems),
+            G.roll(1, 13) + (if late then 2 else 0) + M.gradeValue(grade, 0, 2, 5)
         if good == C.resource.wood or good == C.resource.ore then n = n * 3 // 2 end
         show({good, n})
         pay(owner, good, n)
-    elseif pick <= 10 then
+    elseif pick <= loot.recruits then
         local id, number = goblinRecruits(hero, grade)
         if id < 0 then return end
         announce(owner)
         hero:offerTroops(id, number)
-    elseif pick <= 13 then
+    elseif pick <= loot.experience then
         local amount = level * 150 + G.roll(0, 1000) + (if late then G.roll(0, 2000) else 0) + M.gradeValue(grade, 0, 10000, 20000)
         for _, threshold in ipairs({15, 20, 40, 50}) do
             if level > threshold then amount *= 2 end
@@ -360,21 +366,22 @@ local function goblinFind(hero: W.Hero, grade: Records.Grade, owner: W.Player)
         amount = A.amount(amount)
         show({picture.experience, amount})
         hero:addExperience(amount, false)
-    elseif pick == 14 then
+    elseif pick == loot.artifact then
         if hero.packRoom == 0 then return end
-        local quality, n = if G.roll(0, 2) == 2 then 2 else 1, G.roll(0, 5)
-        if (grade == 2 and n == 3) or (grade >= 2 and n == 4) then quality = 3
-        elseif grade >= 2 and n == 5 then quality = 4 end
+        local quality, n = if G.roll(0, 2) == 2 then C.quality.minor else C.quality.treasure, G.roll(0, 5)
+        if (grade == Records.grade.second and n == 3) or (grade >= Records.grade.second and n == 4) then
+            quality = C.quality.major
+        elseif grade >= Records.grade.second and n == 5 then quality = C.quality.relic end
         local item = game:drawArtifact(quality)
         if not item or not hero:stow(item) then return end
         show({picture.artifact, item})
-    elseif pick == 15 then
+    elseif pick == loot.spell then
         local id = goblinSpell(hero, grade)
         if id < 0 then return end
         show({picture.spell, id})
         hero:teach(id)
     else
-        local stat = G.roll(0, 3)
+        local stat = G.roll(C.primary.attack, C.primary.knowledge)
         if hero:primaryRoom(stat) <= 0 then return end
         show({picture.primarySkillAttack + stat, 1})
         hero:improve(stat, 1)
@@ -388,25 +395,27 @@ local function reward(e: E.HeroFought, _: E.HeroFoughtResult)
     -- A hero who lost the fight and escaped has left the service.
     if not owner or owner ~= e.player then
         earnings(hero)
-        repair(e, plan.levels[10])
+        repair(e, plan.levels[Records.upgrade.maintainability])
         return
     end
-    if e.side == 0 and game.current == owner then attract(hero, h, owner) end
+    if e.side == C.side.attacker and game.current == owner then attract(hero, h, owner) end
     if e.human then
-        if e.side == 0 then estates(hero, h, owner) end
+        if e.side == C.side.attacker then estates(hero, h, owner) end
         rescue(e, h, plan)
         treatment(hero, h, plan, owner)
     end
     earnings(hero)
     spoils(e)
     h, plan = Facts.leader(hero), Facts.plan(hero)
-    if e.side == 0 then
+    if e.side == C.side.attacker then
         local mana = M.refill(h, plan, hero.mana, hero.maxMana)
         if mana > 0 then hero.mana = math.min(32767, hero.mana + mana) end
         supplies(e, h)
     end
-    repair(e, plan.levels[10])
-    if e.side == 0 and e.human then goblinFind(hero, plan.levels[4], owner) end
+    repair(e, plan.levels[Records.upgrade.maintainability])
+    if e.side == C.side.attacker and e.human then
+        goblinFind(hero, plan.levels[Records.upgrade.goblinSupport], owner)
+    end
     W.ui:refresh()
 end
 

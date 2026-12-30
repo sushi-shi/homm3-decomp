@@ -43,12 +43,14 @@ local lent = {
     attack = own("lentAttack"), defense = own("lentDefense"), speed = own("lentSpeed"),
     health = own("wallHealth"), damage = own("wallDamage"),
 }
+-- An expert's Blind in `sighted`, which keeps one more than the rank.
+local expertBlind = 4
 local enraged = own("enraged") :: Field.Mark
 
 local function school(mask: C.School): C.Skill
-    if bit32.btest(mask, 2) then return skill.schoolOfFireMagic end
-    if bit32.btest(mask, 1) then return skill.schoolOfAirMagic end
-    if bit32.btest(mask, 4) then return skill.schoolOfWaterMagic end
+    if bit32.btest(mask, C.school.fire) then return skill.schoolOfFireMagic end
+    if bit32.btest(mask, C.school.air) then return skill.schoolOfAirMagic end
+    if bit32.btest(mask, C.school.water) then return skill.schoolOfWaterMagic end
     return skill.schoolOfEarthMagic
 end
 
@@ -63,7 +65,7 @@ local reflected = {spell.curse, spell.weakness, spell.sorrow, spell.misfortune, 
 local function reflect(battle: W.Battle, side: C.Side, id: C.Spell)
     local foe = Field.team(battle, 1 - side)
     if not foe or not A.oneOf(id, reflected) or not Field.inBattle[spell.backlash]:on(foe.side)
-        or rank(foe, skill.schoolOfAirMagic) < 4 then return end
+        or rank(foe, skill.schoolOfAirMagic) < C.mastery.master then return end
     local choices: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive and not Field.engine(stack.creature) then table.insert(choices, stack) end
@@ -71,7 +73,7 @@ local function reflect(battle: W.Battle, side: C.Side, id: C.Spell)
     if #choices == 0 then return end
     for _, stack in ipairs(battle:stacks(foe.side)) do
         if stack.alive and stack:effect(spell.backlash) > 0 then
-            choices[G.roll(1, #choices)]:affect(id, math.clamp(foe.power, 1, 1000), 3)
+            choices[G.roll(1, #choices)]:affect(id, math.clamp(foe.power, 1, 1000), C.mastery.expert)
         end
     end
 end
@@ -82,7 +84,8 @@ local remembered = {
 }
 local function prepare(battle: W.Battle, caster: Team, id: C.Spell)
     local side, book = caster.side, W.game:spell(id)
-    if not book or id == spell.magicBolt or not caster.leader.human or rank(caster, school(book.schools)) < 4 then return end
+    if not book or id == spell.magicBolt or not caster.leader.human
+        or rank(caster, school(book.schools)) < C.mastery.master then return end
     if not A.oneOf(id, {spell.dispel, spell.frenzy, spell.antiMagic})
         and (id ~= spell.sacrifice or not sacrificed:on(side)) then
         tracked:set(side, 1)
@@ -91,21 +94,22 @@ local function prepare(battle: W.Battle, caster: Team, id: C.Spell)
         Field.inBattle[id]:set(side, 1)
     elseif id >= spell.summonFireElemental and id <= spell.summonAirElemental then
         summoned:set(side, 1)
-    elseif id == spell.landMine or (id == spell.teleport and rank(caster, skill.schoolOfFireMagic) >= 4) then
-        kept.mines:set(0, kept.mines:get(0) + 1)
+    elseif id == spell.landMine
+        or (id == spell.teleport and rank(caster, skill.schoolOfFireMagic) >= C.mastery.master) then
+        kept.mines:set(C.side.attacker, kept.mines:get(C.side.attacker) + 1)
     elseif id == spell.firestorm then
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive then stack:affect(spell.protectionFromFire, 1, 3) end
+            if stack.alive then stack:affect(spell.protectionFromFire, 1, C.mastery.expert) end
         end
     elseif id == spell.berserk then
-        berserk:set(0, 1)
+        berserk:set(C.side.attacker, 1)
     end
 end
 
 local function order(e: E.Aiming, _: E.AimingResult)
     local battle, stack = e.battle, e.stack
     if battle.placement then return end
-    local side, id = battle.control, if e.order == "spell" then e.spell else -1
+    local side, id = battle.control, if e.order == "spell" then e.spell else spell.none
     local caster = Field.team(battle, side)
     tracked:set(side, 0)
     every(battle, function(one)
@@ -117,18 +121,19 @@ local function order(e: E.Aiming, _: E.AimingResult)
     end)
     if id == spell.fireShield and e.target then mark.fireShield:set(e.target, 1) end
     if battle.quick then return end
-    if caster and id >= 10 and id < 70 then prepare(battle, caster, id) end
+    if caster and id >= spell.firstCombatSpell and id < spell.stoneGaze then prepare(battle, caster, id) end
     if stack and stack.side == side then
         if e.order == "melee" and e.target and Field.inRound[spell.bloodLust]:on(side) and stack:effect(spell.bloodLust) ~= 0
-            and rank(caster, skill.schoolOfFireMagic) >= 4 then
+            and rank(caster, skill.schoolOfFireMagic) >= C.mastery.master then
             enraged:set(stack, 1)
         end
-        if stack:effect(spell.mirth) ~= 0 and rank(caster, skill.schoolOfWaterMagic) >= 4 and stack:is(trait.morale) then
+        if stack:effect(spell.mirth) ~= 0 and rank(caster, skill.schoolOfWaterMagic) >= C.mastery.master
+            and stack:is(trait.morale) then
             every(battle, function(one) mark.mirth:set(one, 0) end)
             mark.mirth:set(stack, battle.round + 1)
         end
     end
-    if id >= 10 then reflect(battle, side, id) end
+    if id >= spell.firstCombatSpell then reflect(battle, side, id) end
 end
 
 -- A spell of the present order has taken hold of a stack.
@@ -215,7 +220,8 @@ end
 local function guard(battle: W.Battle, side: C.Side)
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive and stack:is(trait.shootingArmy) then
-            lay(stack, spell.quicksand, Hex.neighbor(stack.front, if side == 1 then Hex.west else Hex.east))
+            lay(stack, spell.quicksand,
+                Hex.neighbor(stack.front, if side == C.side.defender then Hex.west else Hex.east))
         end
     end
 end
@@ -225,12 +231,14 @@ local function minefield(battle: W.Battle, side: C.Side)
     if not by then return end
     for i, stack in ipairs(battle:stacks(side)) do
         -- On the attacking side the original looks at eleven stacks only.
-        if side == 0 and i > 11 then break end
+        if side == C.side.attacker and i > 11 then break end
         local before = standing:get(stack)
         if before == 0 or stack.hex == before - 1 then continue end
         for _, hex in ipairs(Hex.neighbors(stack.hex)) do lay(by, spell.landMine, hex) end
         if stack:is(trait.doubleWide) then
-            for _, hex in ipairs(Hex.neighbors(stack.hex + (if side == 1 then -1 else 1))) do lay(by, spell.landMine, hex) end
+            for _, hex in ipairs(Hex.neighbors(stack.hex + (if side == C.side.defender then -1 else 1))) do
+                lay(by, spell.landMine, hex)
+            end
         end
     end
 end
@@ -244,8 +252,8 @@ local function martyr(battle: W.Battle, side: C.Side)
         if not one then return end
         one.health = math.clamp(one.health * initial // 3, 1, 2147483647)
         one.maxDamage = math.min(2147483647, one.maxDamage * initial)
-        one:affect(spell.sacrifice, 10, 3)
-        one:affect(spell.tailWind, 3, 3)
+        one:affect(spell.sacrifice, 10, C.mastery.expert)
+        one:affect(spell.tailWind, 3, C.mastery.expert)
         sacrificed:set(side, 1)
         return
     end
@@ -287,20 +295,21 @@ local function improve(battle: W.Battle, caster: Team, id: C.Spell, hex: C.Hex, 
     elseif id == spell.clone then
         every(battle, function(stack)
             if not stack.alive or not stack:is(trait.clone) then return end
-            local count = A.amount((stack.count * (if water == 5 then 135 else 125) + 99) // 100)
+            local count = A.amount((stack.count * (if water == C.mastery.grandmaster then 135 else 125) + 99) // 100)
             stack.initial = math.max(stack.initial, count)
             stack.count = count
         end)
     elseif id == spell.resurrection then
         local gift = gifts[G.roll(1, #gifts)]
-        if target and target.alive then target:affect(gift, 2, 3) end
+        if target and target.alive then target:affect(gift, 2, C.mastery.expert) end
     elseif id == spell.disruptiveRay and target and target.alive then
         mark.ray:set(target, math.min(1000, mark.ray:get(target) + 1))
         if target:effect(spell.toughSkin) ~= 0 then target:dispel(spell.toughSkin) end
-    elseif id == spell.forgetfulness and water >= 4 then
+    elseif id == spell.forgetfulness and water >= C.mastery.master then
         every(battle, function(stack)
-            if stack.alive and stack:effect(id) ~= 0 and G.roll(0, 99) < caster.power // 5 + (if water == 5 then 10 else 5) then
-                stack:affect(spell.berserk, 1, 3)
+            if stack.alive and stack:effect(id) ~= 0
+                and G.roll(0, 99) < caster.power // 5 + (if water == C.mastery.grandmaster then 10 else 5) then
+                stack:affect(spell.berserk, 1, C.mastery.expert)
             end
         end)
     elseif id == spell.sacrifice then
@@ -312,7 +321,9 @@ local function improve(battle: W.Battle, caster: Team, id: C.Spell, hex: C.Hex, 
     elseif id == spell.earthquake then
         for _, stack in ipairs(battle:stacks(1 - side)) do
             if not stack.alive then continue end
-            if G.roll(0, 99) < math.min(30, caster.power * 3 // 10 + 15) then stack:affect(spell.paralyze, 1, 0) end
+            if G.roll(0, 99) < math.min(30, caster.power * 3 // 10 + 15) then
+                stack:affect(spell.paralyze, 1, C.mastery.none)
+            end
             if stack.shots > 0 and G.roll(0, 1) == 1 then
                 stack.shots = math.max(0, stack.shots - 3)
                 stack:show(C.effect.misfortune)
@@ -329,8 +340,8 @@ local function cure(battle: W.Battle, caster: Team)
     local book = W.game:spell(spell.cure)
     if not book then return end
     local h = caster.leader
-    local heal = caster.power * book.force + book:effect(3)
-    if rank(caster, skill.schoolOfWaterMagic) == 5 then heal += 100 end
+    local heal = caster.power * book.force + book:effect(C.mastery.expert)
+    if rank(caster, skill.schoolOfWaterMagic) == C.mastery.grandmaster then heal += 100 end
     if h.spellSpecialty == spell.cure then heal *= if h.level >= 50 then 4 else 2 end
     for _, stack in ipairs(battle:stacks(caster.side)) do
         if stack.alive and not stack:is(trait.clone) and not stack:is(trait.summoned)
@@ -374,16 +385,17 @@ end
 local function exhaust(battle: W.Battle, target: W.Stack?)
     for side = 0, 1 do
         for i, stack in ipairs(battle:stacks(side)) do
-            if i > (if side == 0 then 10 else 9) or not stack.alive or not raging:on(stack) or stack:effect(spell.berserk) ~= 0 then
+            if i > (if side == C.side.attacker then 10 else 9) or not stack.alive or not raging:on(stack)
+                or stack:effect(spell.berserk) ~= 0 then
                 continue
             end
-            stack:affect(spell.muckAndMire, 2, 3)
+            stack:affect(spell.muckAndMire, 2, C.mastery.expert)
             stack:show(C.effect.muckAndMire)
-            if target and target.alive and not spread:on(0) and not Field.engine(target.creature)
+            if target and target.alive and not spread:on(C.side.attacker) and not Field.engine(target.creature)
                 and target:effect(spell.berserk) == 0 and G.roll(0, 5) == 1 then
-                target:affect(spell.berserk, 2, 3)
+                target:affect(spell.berserk, 2, C.mastery.expert)
                 target:show(C.effect.berserk)
-                spread:set(0, 1)
+                spread:set(C.side.attacker, 1)
             end
         end
     end
@@ -395,16 +407,19 @@ local function resolve(e: E.Ordered, _: E.OrderedResult)
     local side = Field.commander:get(battle)
     local caster = Field.team(battle, side)
     if not battle.quick then
-        local id = if e.order == "spell" then e.spell else -1
-        if caster and tracked:on(side) and id >= 10 then
+        local id = if e.order == "spell" then e.spell else spell.none
+        if caster and tracked:on(side) and id >= spell.firstCombatSpell then
             improve(battle, caster, id, e.hex, target)
             if id == spell.cure then cure(battle, caster) end
         end
         -- Who loses an expert's Blind to an enemy who masters fire stays
         -- blind for one more round.
-        if (id == spell.cure or id == spell.dispel) and rank(Field.team(battle, 1 - side), skill.schoolOfFireMagic) >= 4 then
+        if (id == spell.cure or id == spell.dispel)
+            and rank(Field.team(battle, 1 - side), skill.schoolOfFireMagic) >= C.mastery.master then
             every(battle, function(one)
-                if sighted:get(one) == 4 and one.alive and one:effect(spell.blind) == 0 then one:affect(spell.blind, 1, 2) end
+                if sighted:get(one) == expertBlind and one.alive and one:effect(spell.blind) == 0 then
+                    one:affect(spell.blind, 1, C.mastery.advanced)
+                end
             end)
         end
         if stack and stack.alive and enraged:on(stack) and target and not target.alive and not target:is(trait.sacrificed) then
@@ -412,7 +427,7 @@ local function resolve(e: E.Ordered, _: E.OrderedResult)
             cue(battle, nil, {sound = "BLOODLUS.wav"})
         end
         entrench(battle)
-        if berserk:on(0) then exhaust(battle, target) end
+        if berserk:on(C.side.attacker) then exhaust(battle, target) end
     end
     tracked:set(side, 0)
 end
@@ -428,7 +443,7 @@ local function called(e: E.SpellCast, _: E.SpellCastResult)
     -- Without room on the field the spell has called nobody.
     if not newest or newest.id <= arrived:get(e.side) then return end
     arrived:set(e.side, newest.id)
-    if e.spell == spell.summonFireElemental then newest:affect(spell.fireShield, 99, 3)
+    if e.spell == spell.summonFireElemental then newest:affect(spell.fireShield, 99, C.mastery.expert)
     elseif e.spell == spell.summonAirElemental then newest.speed += 1
     else Field.inBattle[e.spell]:set(e.side, 1) end
 end
@@ -468,7 +483,7 @@ local function settle(battle: W.Battle)
                 if last == 0 and not lastCall[kind.spell]:on(1 - side) then continue end
                 -- The call of the last round, or a first one of either side.
                 if battle.round > math.max(1, last) + 1 then continue end
-                local grand = rank(caster, kind.school) == 5
+                local grand = rank(caster, kind.school) == C.mastery.grandmaster
                 if stack.creature == (if grand then kind.greater else kind.normal) then
                     local count = A.percent(stack.count, caster.power // 2 + (if grand then 120 else 110))
                     if count > 0 then
@@ -495,10 +510,11 @@ local function cleanse(battle: W.Battle)
         if not caster then continue end
         for _, ward in ipairs(guards) do
             local grade = rank(caster, ward.school)
-            if not Field.inBattle[ward.id]:on(side) or grade < 4 then continue end
-            local chance = math.min(75, caster.power // 2 + (if grade == 5 then 30 else 10))
+            if not Field.inBattle[ward.id]:on(side) or grade < C.mastery.master then continue end
+            local chance = math.min(75, caster.power // 2 + (if grade == C.mastery.grandmaster then 30 else 10))
             for _, stack in ipairs(battle:stacks(side)) do
-                if not stack.alive or stack:effect(ward.id) <= 0 or stack:effectRank(ward.id) ~= 3 then continue end
+                if not stack.alive or stack:effect(ward.id) <= 0
+                    or stack:effectRank(ward.id) ~= C.mastery.expert then continue end
                 for _, id in ipairs(ward.harmful) do
                     if stack:effect(id) <= 0 or G.roll(0, 99) >= chance then continue end
                     -- It lasts for this round alone.
@@ -523,7 +539,7 @@ local function burning(battle: W.Battle)
         ui:log(T.advanced_classes.magic.burningDamage({damage = damage}))
         -- Nothing is left of a stack that burns to death.
         if damage >= stack.life then stack:fade() end
-        stack:lose(math.min(damage, stack.life), -1)
+        stack:lose(math.min(damage, stack.life), C.effect.none)
     end)
     if #burned == 0 then return end
     ui:sound("Fireblst.wav")
@@ -539,7 +555,7 @@ local function round(e: E.RoundStarted, _: E.RoundStartedResult)
     end
     if not battle.quick then
         if battle.round > 1 then settle(battle) end
-        spread:set(0, 0)
+        spread:set(C.side.attacker, 0)
         for side = 0, 1 do
             for _, id in ipairs(once) do Field.inRound[id]:set(side, 0) end
         end
@@ -579,8 +595,8 @@ local function shelter(e: E.Damaging, r: E.DamagingResult)
         or mark.wardedSpell:on(target) then return end
     local caster = Field.team(battle, side)
     local grade = rank(caster, skill.schoolOfEarthMagic)
-    if not caster or grade < 4 then return end
-    local points = if grade == 5 then caster.power * 15 + 150 else caster.power * 10 + 100
+    if not caster or grade < C.mastery.master then return end
+    local points = if grade == C.mastery.grandmaster then caster.power * 15 + 150 else caster.power * 10 + 100
     if caster.leader.worn[C.item.dragonScaleShield] then points *= 2 end
     local taken = math.min(r.amount, points)
     if taken <= 0 then return end
@@ -591,7 +607,7 @@ end
 
 -- A Berserk of a Master takes in fewer hexes and more rage.
 local function reach(e: E.SpellNumber, r: E.SpellNumberResult)
-    if assert(e.spell).id == spell.berserk then r.value = if e.rank == 3 then 1 else 0 end
+    if assert(e.spell).id == spell.berserk then r.value = if e.rank == C.mastery.expert then 1 else 0 end
 end
 
 return table.freeze({

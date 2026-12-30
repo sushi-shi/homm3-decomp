@@ -31,9 +31,18 @@ local maxStock = 2147483647
 -- the same order, one place later.
 export type Control = number
 local control = table.freeze({
-    magic = 1, battleRecord = 2, skills = 3, commander = 4, name = 5, equipment = 6, career = 7, firstTraits = 8,
-    lastTraits = 9, officerAbility = 10, income = 11, class = 12, portrait = 20, line = 30,
+    magic = 1, battleRecord = 2, skills = 3, commander = 4, name = 5, equipment = 6, career = 7,
+    firstTraits = 8, lastTraits = 9, officerAbility = 10, income = 11, class = 12, portrait = 20, line = 30,
 })
+
+-- The first text of each small window that explains a field.
+local firstText = table.freeze({officerClass = 1, passives = 10, bonusHelp = 10})
+
+-- Some places in the list of `subjects`.
+local title = table.freeze({exit = 1, officerSpell = 11, line = 13})
+
+-- The bit of `Records.passive.tentHealing` among the further passives of an officer.
+local tentHealingBit = 2
 
 -- The minutes of all turns of a person.
 local minutes, since = State.player("careers.minutes"), State.player("careers.turnBegan")
@@ -45,7 +54,7 @@ local function view(hero: W.Hero): View
     local officer = Facts.officer(hero)
     return {
         hero = hero, leader = Facts.leader(hero), plan = Facts.plan(hero), officer = officer,
-        commanded = officer ~= nil and (Facts.standing(hero) or bit32.btest(officer.second, 2)),
+        commanded = officer ~= nil and (Facts.standing(hero) or bit32.btest(officer.second, tentHealingBit)),
         power = Facts.power(hero),
     }
 end
@@ -60,12 +69,12 @@ local function subjects(): {string}
 end
 
 local function pathOf(o: Records.Officer): Records.Role
-    return if o.path >= 0 and o.path <= 29 then o.path else 0
+    return if o.path >= 0 and o.path <= Records.role.ancient then o.path else 0
 end
 
 local function officerAbility(o: Records.Officer): string
     local ability = A.abilities[pathOf(o)]
-    if o.inherited > 0 and o.inherited < 29 then ability ..= "\n" .. A.abilities[o.inherited] end
+    if o.inherited > 0 and o.inherited < Records.role.ancient then ability ..= "\n" .. A.abilities[o.inherited] end
     local spell = game:spell(o.spell)
     if spell then ability ..= "\n" .. spell.name end
     return ability
@@ -77,14 +86,15 @@ local function classReport(hero: W.Hero, o: Records.Officer)
         ui:popup(text.earnClass())
         return
     end
-    Layout.popup("com_class.txt", 275, 1, {
-        officerAbility(o), A.officerNumbers(o.traits, 0), A.officerNumbers(o.traits, 4), A.officerNames[path],
+    Layout.popup("com_class.txt", Layout.dialog.officerClass, firstText.officerClass, {
+        officerAbility(o), A.officerNumbers(o.traits, Records.trait.attack),
+        A.officerNumbers(o.traits, Records.trait.speed), A.officerNames[path],
         text.credits({credits = o.kills, maximum = o.maximum}),
     })
     local owner = hero.owner
-    if path ~= 17 or not owner then return end
+    if path ~= Records.role.prospector or not owner then return end
     local amounts: {string} = {}
-    for i = 0, 6 do table.insert(amounts, tostring(Careers.goods(i):get(owner))) end
+    for i = 0, C.resource.gold do table.insert(amounts, tostring(Careers.goods(i):get(owner))) end
     ui:popup(text.collected({goods = table.concat(amounts, " ")}))
 end
 
@@ -133,7 +143,7 @@ local function careerReport(h: Records.Adventurer): string
         career = A.title(h.career.path, h.career.level),
         criticalChance = critical.chance, criticalDamage = critical.power,
     })
-    if h.career.path == A.path.explorer and h.career.level == 5 then
+    if h.career.path == A.path.explorer and h.career.level == C.mastery.grandmaster then
         local growth = G.measure("growth", 100, {rank = D.growthRank(h)})
         result ..= "\n" .. text.weeklyGrowth({growth = growth})
     end
@@ -146,10 +156,10 @@ local function commanderReport(e: View, o: Records.Officer): string
     for i = 0, 8 do
         if A.passive(o, i) then result ..= "\n" .. A.passives[i] end
     end
-    if o.spell >= 15 and o.spell <= 26 then
+    if o.spell >= C.spell.magicBolt and o.spell <= C.spell.firestorm then
         local upgrade = if A.enabled(A.choice.spellTrainer) then math.clamp(Careers.mastery(o.spell):get(e.hero), 0, 1000) else 0
         local multiplier = Magic.share(h, o.spell, e.power, upgrade)
-        local attack = Hits.commanderDamage(h, o, e.hero.mana, multiplier, o.spell, -1, nil, false)
+        local attack = Hits.commanderDamage(h, o, e.hero.mana, multiplier, o.spell, C.creature.none, nil, false)
         result ..= "\n" .. text.spellCost({damage = attack.damage, mana = attack.cost})
     end
     return result
@@ -176,8 +186,8 @@ local function fields(hero: W.Hero): {[Control]: string}
         text.title({hero = hero.name}),
         gearReport(e, machine.efficiency),
         careerReport(e.leader),
-        if o then A.officerNumbers(o.traits, 0) else "",
-        if o then A.officerNumbers(o.traits, 4) else "",
+        if o then A.officerNumbers(o.traits, Records.trait.attack) else "",
+        if o then A.officerNumbers(o.traits, Records.trait.speed) else "",
         if o then officerAbility(o) else "",
         text.incomeReport({
             scouting = Careers.scoutingGold:get(hero), estates = kept("estateGold"), brute = kept("bruteGold"),
@@ -191,16 +201,16 @@ end
 local function explain(field: Control)
     local text = T.advanced_classes.bonuses
     local help: {[Control]: {string}} = {
-        [1] = {text.strengthHelp(), text.damageHelp(), text.piercingHelp(), text.trainingHelp()},
-        [2] = {text.recordHelp(), text.timeHelp()},
-        [3] = {text.efficiencyHelp(), text.machinesHelp()},
-        [6] = {text.artilleryHelp(), text.setsHelp()},
-        [7] = {text.criticalHelp(), text.growthHelp()},
-        [11] = {text.incomeHelp()},
+        [control.magic] = {text.strengthHelp(), text.damageHelp(), text.piercingHelp(), text.trainingHelp()},
+        [control.battleRecord] = {text.recordHelp(), text.timeHelp()},
+        [control.skills] = {text.efficiencyHelp(), text.machinesHelp()},
+        [control.equipment] = {text.artilleryHelp(), text.setsHelp()},
+        [control.career] = {text.criticalHelp(), text.growthHelp()},
+        [control.income] = {text.incomeHelp()},
     }
     local rows = {subjects()[field + 1]}
     for _, row in ipairs(help[field] or {}) do table.insert(rows, row) end
-    Layout.popup("bonusinfo2.txt", 182, 10, rows)
+    Layout.popup("bonusinfo2.txt", Layout.dialog.bonusHelp, firstText.bonusHelp, rows)
 end
 
 -- The passives of an officer and its spell.
@@ -210,20 +220,24 @@ local function ability(o: Records.Officer)
         if bit32.btest(o.second, bit32.lshift(1, i)) then second = A.passives[i] end
     end
     local spell = game:spell(o.spell)
-    Layout.popup("bonusinfo.txt", 181, 10, {A.passives[o.faction], second, if spell then spell.name else ""})
+    Layout.popup("bonusinfo.txt", Layout.dialog.passives, firstText.passives, {
+        A.passives[o.faction], second, if spell then spell.name else ""
+    })
 end
 
-local commander, class, portrait, line, okay = 4, {8, 9, 10, 12}, 20, 30, 30722
+local commander, class, portrait, line, okay = control.commander,
+    {control.firstTraits, control.lastTraits, control.officerAbility, control.class},
+    control.portrait, control.line, C.control.ok
 local function illustrated(hero: W.Hero, window: W.Window)
     local titles, numbers = subjects(), {okay}
-    for i = 1, 12 do
+    for i = control.magic, control.class do
         Layout.hint(window, i, titles[i + 1])
         table.insert(numbers, i)
     end
     Layout.picture(window, portrait, hero.portrait)
     Layout.hint(window, portrait, hero.name)
-    Layout.hint(window, line, titles[13])
-    Layout.hint(window, okay, titles[1])
+    Layout.hint(window, line, titles[title.line])
+    Layout.hint(window, okay, titles[title.exit])
     Layout.open(window, numbers)
     while true do
         for i, words in ipairs(fields(hero)) do Layout.text(window, i, words) end
@@ -234,7 +248,7 @@ local function illustrated(hero: W.Hero, window: W.Window)
             if not right then Spells.study(hero) elseif o then classReport(hero, o) end
         elseif number == commander then
             if right and o then ability(o) end
-        elseif number > 0 and number < 12 and number ~= 5 then
+        elseif number > 0 and number < control.class and number ~= control.name then
             explain(number)
         end
     end
@@ -242,15 +256,18 @@ end
 
 -- Without the pictures of the mod a list serves.
 local function listed(hero: W.Hero)
-    local shown: {Control}, titles = {1, 2, 3, 6, 7, 11, 4}, subjects()
+    local shown: {Control}, titles = {
+        control.magic, control.battleRecord, control.skills, control.equipment, control.career, control.income,
+        control.commander
+    }, subjects()
     while true do
         local texts, rows = fields(hero), {} :: {string}
         for _, field in ipairs(shown) do table.insert(rows, titles[field + 1]) end
-        if texts[12] ~= "" then table.insert(rows, titles[11]) end
-        local row = ui:pick(texts[5], rows)
+        if texts[control.class] ~= "" then table.insert(rows, titles[title.officerSpell]) end
+        local row = ui:pick(texts[control.name], rows)
         if not row then return end
         if row > #shown then
-            if not Spells.study(hero) then ui:message(texts[10]) end
+            if not Spells.study(hero) then ui:message(texts[control.officerAbility]) end
         else
             ui:message(texts[shown[row]])
         end
@@ -258,7 +275,7 @@ local function listed(hero: W.Hero)
 end
 
 local function open(hero: W.Hero): boolean
-    local window = ui:layout("acmlist.txt", 89, false)
+    local window = ui:layout("acmlist.txt", Layout.dialog.bonuses, false)
     if window then
         illustrated(hero, window)
         window:close()

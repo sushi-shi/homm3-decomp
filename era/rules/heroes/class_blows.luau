@@ -24,6 +24,7 @@ local Reaction = require("./class_reaction")
 local Spells = require("./officer_spells")
 local Records = require("./class_records")
 local text, trait, kept, mark, percent = T.advanced_classes.battle, C.trait, Field.kept, Field.mark, A.percent
+local role, passive = Records.role, Records.passive
 local ui = W.ui
 
 export type Blow = Reaction.Blow
@@ -68,29 +69,29 @@ local function weigh(b: Blow, amount: number): number
     if not x then return amount end
     if a.creature == C.creature.ballista and e.ranged then amount = percent(amount, kept.efficiency:get(a.side)) end
     local o, h, officer = x.officer, x.leader, Magic.officer(a.creature)
-    if live and officer and Commanders.leads(a) and gift(a.creature, o, 4) then
+    if live and officer and Commanders.leads(a) and gift(a.creature, o, passive.skeletons) then
         kept.prey:set(a.side, d.id)
         kept.herd:set(a.side, d.count)
-        kept.souls:set(a.side, o.traits[6])
+        kept.souls:set(a.side, o.traits[Records.trait.passive])
         kept.shooting:set(a.side, if e.ranged then 1 else 0)
     end
     if officer then
-        if (o.path == 11 and d.tier >= 7) or (o.path == 21 and not d:is(trait.alive)) then
+        if (o.path == role.dragonslayer and d.tier >= 7) or (o.path == role.paladin and not d:is(trait.alive)) then
             amount = percent(amount, 110 + 2 * o.kills)
         end
-        if o.path == 12 then
+        if o.path == role.sniper then
             local share = math.min(50, 7 + o.kills // 7)
             amount = A.amount(amount + d.count * d.health * share // (if d.health > 5000 then 200 else 100))
         end
-        if o.path == 27 then
+        if o.path == role.lancer then
             amount = percent(amount, 100 + Officers.distance:get(a.side) * math.min(5, o.kills // 50 + 1))
         end
     end
     local extra = 0
     if not e.ranged and Spells.charged(a, C.spell.bloodLust) then
-        extra += (50 + d.count * d.health // 50 + o.magic * o.level * 3) * o.traits[5] // 100
+        extra += (50 + d.count * d.health // 50 + o.magic * o.level * 3) * o.traits[Records.trait.spell] // 100
     end
-    if h.career.path == A.path.explorer and h.career.level == 5 then extra += a.count end
+    if h.career.path == A.path.explorer and h.career.level == C.mastery.grandmaster then extra += a.count end
     if e.ranged then
         if h.worn[C.item.bowOfElvenCherrywood] then extra += 4 * h.level end
     else
@@ -118,23 +119,24 @@ end
 local function rewards(b: Blow, own: Field.Team)
     local a, acting, o = b.source, b.acting, own.officer
     local dealt = math.min(b.amount, b.target.life)
-    if acting and gift(a.creature, acting.officer, 2) then
+    if acting and gift(a.creature, acting.officer, passive.mana) then
         local level = acting.officer.level
         local base = if level >= 50 then 6 elseif level >= 35 then 4 elseif level >= 20 then 3 else 2
         local room = math.min(acting.hero.maxMana, 32767) - acting.hero.mana
-        local gain = math.min(percent(base, acting.officer.traits[6]), room)
+        local gain = math.min(percent(base, acting.officer.traits[Records.trait.passive]), room)
         if gain > 0 then acting.hero.mana += gain end
     end
     if dealt <= 0 then return end
     local gold, experience = kept.gold:get(a.side), kept.experience:get(a.side)
-    if gift(a.creature, o, 5) and gold < 1000000 then
+    if gift(a.creature, o, passive.gold) and gold < 1000000 then
         local found = percent(dealt, 80)
         if b.kind == "around" then found = percent(found, 80) end
-        kept.gold:set(a.side, math.min(1000000, gold + percent(found, o.traits[6])))
+        kept.gold:set(a.side, math.min(1000000, gold + percent(found, o.traits[Records.trait.passive])))
     end
-    if gift(a.creature, o, 0) and experience < 10000000 then
+    if gift(a.creature, o, passive.experience) and experience < 10000000 then
         local base = if b.event.ranged then dealt // 2 else dealt
-        kept.experience:set(a.side, experience + A.amount(base * (200 + 5 * o.level) * o.traits[6] // 10000, 10000000 - experience))
+        kept.experience:set(a.side, experience + A.amount(
+            base * (200 + 5 * o.level) * o.traits[Records.trait.passive] // 10000, 10000000 - experience))
     end
 end
 
@@ -150,7 +152,8 @@ local function impact(b: Blow)
         b.amount = if luck < 0 then math.max(1, b.amount // 2) else percent(b.amount, luck)
     end
     if kind == "behind" then return end
-    if usual and attack and b.answer and y and bit32.btest(y.leader.career.path, A.path.warrior) and y.leader.career.level == 5 then
+    if usual and attack and b.answer and y and bit32.btest(y.leader.career.path, A.path.warrior)
+        and y.leader.career.level == C.mastery.grandmaster then
         b.amount = b.amount // 2
         ui:sound("CRUSDFND.wav")
     end
@@ -165,12 +168,16 @@ local function impact(b: Blow)
             end
         end
     end
-    if usual and fought and y and not summoned and y.leader.career.path == A.path.druid and y.leader.career.level >= 4 then
+    if usual and fought and y and not summoned and y.leader.career.path == A.path.druid
+        and y.leader.career.level >= C.mastery.master then
         absorb(b, 4 * y.leader.level)
     end
     if usual and Spells.charged(d, C.spell.shield) and not summoned then
         local guard = if y then y.officer else nil
-        if guard then absorb(b, percent(50 + d.count * d.health // 100 + guard.magic * guard.level * 2, guard.traits[5])) end
+        if guard then
+            absorb(b, percent(50 + d.count * d.health // 100 + guard.magic * guard.level * 2,
+                guard.traits[Records.trait.spell]))
+        end
         Spells.charge:set(d, 0)
     end
     if usual and kind ~= "shot" and Spells.charged(a, C.spell.bloodLust) and x then Spells.charge:set(a, 0) end
@@ -184,13 +191,13 @@ local function impact(b: Blow)
         if worn[C.item.pendantOfHoliness] and not d:is(trait.undead) and d:effect(C.spell.curse) < 3 and A.chance(20) then
             ui:sound("CURSE.wav")
             d:show(C.effect.curse)
-            d:affect(C.spell.curse, 2, 3)
+            d:affect(C.spell.curse, 2, C.mastery.expert)
         end
         if worn[C.item.pendantOfFreeWill] and not d:is(trait.immuneToMindSpells)
             and G.roll(0, if b.event.ranged then 180 else 130) <= 6 then
             ui:sound("HYPNOTIZ.wav")
             d:show(C.effect.hypnotize)
-            d:affect(C.spell.hypnotize, 1, 3)
+            d:affect(C.spell.hypnotize, 1, C.mastery.expert)
         end
     end
     if y and not Magic.officer(d.creature) and not Field.engine(d.creature) and not summoned then
@@ -211,7 +218,8 @@ local function impact(b: Blow)
             if pieces >= 5 then fire += 100 end
             b.amount = A.amount(b.amount + fire * (if worn[C.item.orbOfTempestuousFire] then 2 else 1))
         end
-        if (ward == 0 or d:effectRank(C.spell.protectionFromFire) ~= 3) and pieces == 6 and b.amount >= 4 then
+        if (ward == 0 or d:effectRank(C.spell.protectionFromFire) ~= C.mastery.expert) and pieces == 6
+            and b.amount >= 4 then
             Reaction.ignite(battle, d, b.amount // 4)
         end
     end
@@ -235,7 +243,7 @@ local function impact(b: Blow)
                 rate = if worn[C.item.amuletOfTheUndertaker] and worn[C.item.deadMansBoots] then 5 else 1
             end
         end
-        if officer and x and x.officer.path == 19 then rate += 25 end
+        if officer and x and x.officer.path == role.vampire then rate += 25 end
         mark.drained:set(a, mark.drained:get(a) + percent(b.amount, rate))
     end
     if kind == "around" and officer and b.event.beside then
@@ -244,15 +252,15 @@ local function impact(b: Blow)
         if scaled > 0 then b.amount = scaled end
     end
     if not (usual and fought and officer and x) then return end
-    if mastery(x.officer, 3) and A.chance(50) then
+    if mastery(x.officer, role.defender) and A.chance(50) then
         local cut = G.roll(1, 2)
         d.speed -= math.clamp(d.speed - 3, 0, cut)
         d.attack -= math.clamp(d.attack - 1, 0, cut)
     end
     local chance = Officers.chance:get(a.side)
     if chance == 0 then chance = 100 end
-    if x.officer.path == 17 and b.amount > 0 and A.chance(chance) then
-        local resource = G.roll(0, 5)
+    if x.officer.path == role.prospector and b.amount > 0 and A.chance(chance) then
+        local resource = G.roll(C.resource.wood, C.resource.gems)
         local found = percent(G.roll(1, 2) + (if x.officer.master then 1 else 0), 100 + x.officer.kills)
         local finder = battle:player(a.side)
         if finder then
@@ -269,7 +277,8 @@ end
 local function protect(b: Blow, own: Field.Team)
     local d, o = b.target, own.officer
     local guard = Commanders.stack(b.battle, d.side)
-    if o.path ~= 23 or not guard or guard == d or not guard.alive or Hex.distance(d.front, guard.front) > 2 then return end
+    if o.path ~= role.avenger or not guard or guard == d or not guard.alive
+        or Hex.distance(d.front, guard.front) > 2 then return end
     local taken = math.min(guard.life, percent(b.amount, math.max(10, 95 - o.kills // 4)))
     if taken == guard.life and o.master and not kept.rescued:on(d.side) then
         kept.rescued:set(d.side, 1)
@@ -278,7 +287,7 @@ local function protect(b: Blow, own: Field.Team)
     end
     b.amount = 1
     ui:log(text.avengerDamage({damage = taken}))
-    if taken > 0 then guard:lose(taken, -1) end
+    if taken > 0 then guard:lose(taken, C.effect.none) end
 end
 
 local function finish(b: Blow)
@@ -296,23 +305,28 @@ local function finish(b: Blow)
             end
         end
     end
-    if b.fought and victim and y and a.tier >= 7 and y.officer.path == 11 and y.officer.master then b.amount = b.amount // 2 end
+    if b.fought and victim and y and a.tier >= 7 and y.officer.path == role.dragonslayer and y.officer.master then
+        b.amount = b.amount // 2
+    end
     -- A Sniper has one shot in each round.
-    if b.kind == "shot" and b.fought and Commanders.leads(a) and x and x.officer.path == 12 then a.shots = 0 end
-    if b.answer and attack and b.fought and officer and x and x.officer.path == 13 then
+    if b.kind == "shot" and b.fought and Commanders.leads(a) and x and x.officer.path == role.sniper then
+        a.shots = 0
+    end
+    if b.answer and attack and b.fought and officer and x and x.officer.path == role.retaliator then
         b.amount = percent(b.amount, 105 + x.officer.kills)
     end
     if b.fought and y then protect(b, y) end
-    if b.fought and victim and y and y.officer.path == 7 and A.chance(A.dodge(d.speed)) then
+    if b.fought and victim and y and y.officer.path == role.scout and A.chance(A.dodge(d.speed)) then
         ui:sound("AIRSHELD.wav")
         b.amount = 0
         b.blocked = true
     end
-    if b.kind == "shot" and b.fought and not b.answer and officer and x and x.officer.path == 18 and b.amount > 0 then
+    if b.kind == "shot" and b.fought and not b.answer and officer and x and x.officer.path == role.lich
+        and b.amount > 0 then
         local splash = percent(b.amount // 2, 110 + x.officer.kills)
         battle:showAt(C.effect.deathCloud, d.front)
         for _, stack in ipairs(Reaction.beside(battle, d, d.side)) do
-            if stack:is(trait.alive) and splash > 0 then stack:lose(math.min(splash, stack.life), -1) end
+            if stack:is(trait.alive) and splash > 0 then stack:lose(math.min(splash, stack.life), C.effect.none) end
         end
     end
 end
@@ -330,7 +344,7 @@ end
 local function damage(e: E.Damaging, r: E.DamagingResult)
     local a, d, battle = e.source, e.target, e.battle
     if not a or (e.estimate and not concerns(e, a, d)) then return end
-    local kind, teams = kindOf(e, a), {[0] = Field.team(battle, 0), Field.team(battle, 1)}
+    local kind, teams = kindOf(e, a), {[0] = Field.team(battle, C.side.attacker), Field.team(battle, C.side.defender)}
     -- The volley before the first round is no order of a stack.
     local fought = not kept.opening:on(a.side)
     local b: Blow = {

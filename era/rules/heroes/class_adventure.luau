@@ -14,14 +14,14 @@ local sites = C.object
 local reviewSites = {sites.blackBox, sites.event, sites.scholar, sites.seer, sites.university, sites.witchHut}
 local lessonOdds = {25, 28, 33, 35, 40}
 local lessons: {[C.Object]: {C.Primary}} = {
-    [sites.arena] = {0, 1},
-    [sites.warSchool] = {0, 1},
-    [sites.magicSchool] = {2, 3},
-    [sites.defenseTower] = {1, 1},
-    [sites.gardenOfRevelation] = {3, 3},
-    [sites.mercCamp] = {0, 0},
-    [sites.powerSchool] = {2, 2},
-    [sites.library] = {0, 3},
+    [sites.arena] = {C.primary.attack, C.primary.defense},
+    [sites.warSchool] = {C.primary.attack, C.primary.defense},
+    [sites.magicSchool] = {C.primary.power, C.primary.knowledge},
+    [sites.defenseTower] = {C.primary.defense, C.primary.defense},
+    [sites.gardenOfRevelation] = {C.primary.knowledge, C.primary.knowledge},
+    [sites.mercCamp] = {C.primary.attack, C.primary.attack},
+    [sites.powerSchool] = {C.primary.power, C.primary.power},
+    [sites.library] = {C.primary.attack, C.primary.knowledge},
 }
 
 -- The sum of the primary skills when a visit began.
@@ -38,7 +38,7 @@ local function visited(e: E.Visited, _: E.VisitedResult)
     local site, town = place.site, place.town
     -- A visit to the Market of Time, a building of WoG or one of the game.
     local market = G.enabled("market_of_time")
-        and (site == sites.marketOfTime or (site == sites.pyramid and place.variant == 51))
+        and (site == sites.marketOfTime or (site == sites.pyramid and place.variant == C.landmark.market))
     if market or (e.human and (A.oneOf(site, reviewSites) or (town and town.faction == C.faction.conflux))) then
         Career.review(hero, hero.owner ~= nil and hero.owner.present)
     end
@@ -59,7 +59,9 @@ end
 -- units of the find, 0 after a rest.
 local function plunder(hero: W.Hero, low: number, high: number): number
     local career = A.following(hero)
-    if career.level < 4 or (career.path ~= A.path.explorer and career.path ~= A.path.hunter) then return 0 end
+    if career.level < C.mastery.master or (career.path ~= A.path.explorer and career.path ~= A.path.hunter) then
+        return 0
+    end
     if A.chance(50) then
         local cost = hero.lastStep
         local refund = if cost < 150 then cost else cost - cost // 2
@@ -81,7 +83,7 @@ local function approach(e: E.Visiting, _: E.VisitingResult)
         local extra = plunder(hero, 0, month)
         if extra > 0 then place.amount += extra end
     elseif site == sites.artifact or site == sites.mine
-        or (site == sites.monster and A.following(hero).level == 5) then
+        or (site == sites.monster and A.following(hero).level == C.mastery.grandmaster) then
         plunder(hero, 0, 0)
     end
 end
@@ -93,10 +95,10 @@ local function take(e: E.Taking, _: E.TakingResult)
     if place.site == sites.resource then
         local extra = plunder(hero, 0, W.game.month)
         if extra > 0 then place.amount += extra * (if place.resource == C.resource.gold then 100 else 1) end
-    elseif place.site == sites.treasureChest and place.variant == 0 and place.artifact < 0 then
+    elseif place.site == sites.treasureChest and place.variant == C.chest.ordinary and place.artifact < 0 then
         local navigation, increase = hero:rank(C.skill.navigation), 0
         if navigation > 0 then
-            increase = if navigation >= 5 then 3 elseif navigation >= 3 then 2 else 1
+            increase = if navigation >= C.mastery.grandmaster then 3 elseif navigation >= C.mastery.expert then 2 else 1
             if hero:wears(C.item.diplomatsRing) then increase += 1 end
             local pieces = 0
             for _, id in ipairs(A.sets.Diplomats.items) do
@@ -137,7 +139,7 @@ end
 
 local function growthRank(h: Records.Adventurer): number
     if A.count(A.sets.Traveler, h.worn) ~= 3 then return 0 end
-    return math.min(5, h.victories[2] // 20)
+    return math.min(5, h.victories[A.track.explorer] // 20)
 end
 
 return table.freeze({

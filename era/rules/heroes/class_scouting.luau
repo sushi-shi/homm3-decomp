@@ -30,7 +30,7 @@ local function wanderer(): C.Creature
     local dragon = W.game:creature(unit.bloodDragon)
     local ceiling = if dragon then dragon.fightValue else 0
     local found: {C.Creature} = {}
-    for id = 0, 196 do
+    for id = 0, unit.last do
         local excluded = (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
             or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
             or (unit.paladinA <= id and id <= unit.astralSpiritD)
@@ -40,14 +40,14 @@ local function wanderer(): C.Creature
             table.insert(found, id)
         end
     end
-    return if #found == 0 then -1 else found[G.roll(1, #found)]
+    return if #found == 0 then unit.none else found[G.roll(1, #found)]
 end
 
 local function strays(hero: W.Hero, human: boolean): C.Creature
     if hero.id == C.hero.fion and G.roll(1, 3) < 3 then
-        return G.roll(46, 47)
+        return G.roll(unit.hellHound, unit.cerberus)
     elseif hero.id == C.hero.gundula and G.roll(1, 3) < 3 then
-        return G.roll(84, 97)
+        return G.roll(unit.goblin, unit.ancientBehemoth)
     elseif not human or G.roll(1, 3) == 1 then
         local troops = hero.army.troops
         local id = if #troops > 0 then troops[G.roll(1, #troops)].creature
@@ -63,7 +63,7 @@ type Tell = (words: string, kind: C.Picture?, number: number?) -> ()
 
 local function recruit(hero: W.Hero, human: boolean, tell: Tell)
     local id = strays(hero, human)
-    if id < 0 or id >= 197 then return end
+    if id < 0 or id >= unit.count then return end
     local extra = G.roll(0, 2)
     local found = W.game:creature(id)
     if not found then return end
@@ -91,7 +91,7 @@ local function patrol(hero: W.Hero, pictures: {number})
         elseif group < 10 then G.roll(4, 6)
         elseif group < 12 then G.roll(2, 3)
         else G.roll(1, 2)
-    local size = A.amount(hero.level * hero:primary(0) * scale // 3, 1000000)
+    local size = A.amount(hero.level * hero:primary(C.primary.attack) * scale // 3, 1000000)
     if size < 50 then size = G.roll(25, 75) end
     local troops = if size == 1 then found.name else found.plural
     if not W.ui:ask(text.scoutPatrol({hero = hero.name, count = size, troops = troops}),
@@ -105,7 +105,7 @@ local function patrol(hero: W.Hero, pictures: {number})
 end
 
 local function treasure(hero: W.Hero, tell: Tell)
-    local quality = if G.roll(0, 2) == 2 then 2 else 1
+    local quality = if G.roll(0, 2) == 2 then C.quality.minor else C.quality.treasure
     -- A draw consumes a place in the map's artifact pool.
     local id = if hero.packRoom > 0 then W.game:drawArtifact(quality) else nil
     if id and hero:stow(id) then tell(text.scoutTreasure({hero = hero.name}), picture.artifact, id) end
@@ -114,7 +114,7 @@ end
 local function study(hero: W.Hero, tell: Tell)
     if not hero.book then return end
     local spells: {W.Spell} = {}
-    for id = 0, 69 do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = W.game:spell(id)
         if spell and spell.level >= 1 and spell.level <= 4 and not spell.banned and not hero:knows(id) then
             table.insert(spells, spell)
@@ -134,11 +134,12 @@ local insights = {
 }
 
 local function insight(hero: W.Hero, tell: Tell)
-    local reward: Improvement = G.roll(1, 6)
+    local reward: Improvement = G.roll(improvement.spellStrength, improvement.physicalCriticalDamage)
     local field = Careers.discoveries[reward - 1]
     local known = field:get(hero)
     tell(insights[reward]({hero = hero.name}))
-    field:set(hero, math.min(1000, known + (if reward == 3 or reward == 5 then 1 else 2)))
+    field:set(hero, math.min(1000, known + (if reward == improvement.spellCriticalChance
+        or reward == improvement.physicalCriticalChance then 1 else 2)))
 end
 
 local thresholds = {925, 875, 825, 725, 650}
@@ -169,8 +170,8 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
     if ahead.blocked or ahead.entrance then return end
 
     local n: Find = G.roll(0, limit)
-    if n == 0 or n > 18 then return end
-    if n == 18 then
+    if n == 0 or n > find.insight then return end
+    if n == find.insight then
         local lenses = 0
         for _, piece in ipairs(hero.worn) do
             local id = piece.artifact
@@ -178,9 +179,10 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
         end
         if lenses < G.roll(1, 4) then return end
     end
-    if (n == 15 or n == 16) and A.chance(50) then n = 5 end
+    if (n == find.treasure or n == find.spell) and A.chance(50) then n = find.allies end
 
-    local pictures = {picture.secondarySkill, 3 * C.skill.scouting + 2 + math.clamp(skilled, 1, 3)}
+    local pictures = {picture.secondarySkill,
+        3 * C.skill.scouting + 2 + math.clamp(skilled, C.mastery.basic, C.mastery.expert)}
     local function tell(words: string, kind: C.Picture?, number: number?)
         if not human then return end
         if kind and number then
@@ -190,30 +192,30 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
         end
     end
     local name = {hero = hero.name}
-    if n == 1 then
+    if n == find.spring then
         local mana = G.roll(10, 20) + own * 5
         tell(text.scoutSpring(name), picture.mana, mana)
         hero.mana = math.min(32767, hero.mana + mana)
-    elseif n == 2 then
+    elseif n == find.gold then
         local gold = G.roll(1, hero.level + 1) * 200 + 500 + G.roll(0, 1000) + 1000 * own
         tell(text.scoutGold(name), picture.gold, gold)
         owner:give(C.resource.gold, gold)
         Careers.scoutingGold:set(hero, Careers.scoutingGold:get(hero) + gold)
-    elseif n == 3 or n == 4 then
-        local kind = G.roll(0, 5)
-        local quantity = (if n == 3 then G.roll(1, 4) else G.roll(3, 8)) + 2 * own
+    elseif n == find.supplies or n == find.largeSupplies then
+        local kind = G.roll(C.resource.wood, C.resource.gems)
+        local quantity = (if n == find.supplies then G.roll(1, 4) else G.roll(3, 8)) + 2 * own
         if kind == C.resource.wood or kind == C.resource.ore then quantity = quantity * 3 // 2 end
         tell(text.scoutSupplies(name), kind, quantity)
         owner:give(kind, quantity)
-    elseif n == 5 or n == 17 then
+    elseif n == find.allies or n == find.moreAllies then
         recruit(hero, human, tell)
-    elseif n == 6 then
+    elseif n == find.morale then
         tell(text.scoutOmen(name), picture.goodMorale, 1)
         hero.moraleBonus = math.min(127, hero.moraleBonus + 1)
-    elseif n == 7 then
+    elseif n == find.luck then
         tell(text.scoutOmen(name), picture.goodLuck, 1)
         hero.luckBonus = math.min(127, hero.luckBonus + 1)
-    elseif n == 8 then
+    elseif n == find.archive then
         local xp = 150 * hero.level + G.roll(0, 500)
         if special then xp += G.roll(0, 1000) end
         for _, level in ipairs({15, 22, 42, 50}) do
@@ -222,23 +224,23 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
         xp = math.min(xp, 1000000)
         tell(text.scoutArchive(name), picture.experience, xp)
         hero:addExperience(xp)
-    elseif n == 9 then
+    elseif n == find.shortcut then
         tell(text.scoutShortcut(name), picture.buildingTt0, C.building.extra0)
         hero.movement += 400
-    elseif n == 10 then
+    elseif n == find.lookout then
         if not human then return end
         tell(text.scoutLookout(name), picture.buildingTt2, C.building.extra0)
-        owner:reveal(here, 10 + 3 * math.min(3, rank) + 3 * own)
-    elseif n >= 11 and n <= 13 then
+        owner:reveal(here, 10 + 3 * math.min(C.mastery.expert, rank) + 3 * own)
+    elseif n >= find.firstPatrol and n <= find.lastPatrol then
         if not human or ahead.water then return end
         patrol(hero, pictures)
-    elseif n == 14 then
+    elseif n == find.mithril then
         if not W.game.rules.mithril then return end
         tell(text.scoutMithril(name), picture.mithril, 1 + own)
         owner:give(C.resource.mithril, 1 + own)
-    elseif n == 15 then
+    elseif n == find.treasure then
         treasure(hero, tell)
-    elseif n == 16 then
+    elseif n == find.spell then
         study(hero, tell)
     else
         insight(hero, tell)

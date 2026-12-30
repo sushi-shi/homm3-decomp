@@ -20,7 +20,9 @@ local Growth = require("./officer_growth")
 local Magic = require("./class_magic")
 local Officers = require("./career_officers")
 local Reaction = require("./class_reaction")
+local Records = require("./class_records")
 local text, trait, spell, kept, mark = T.advanced_classes.battle, C.trait, C.spell, Field.kept, Field.mark
+local role, passive = Records.role, Records.passive
 local game, cue = W.game, Field.cue
 
 local kinds: {[string]: Field.Order} = {
@@ -36,12 +38,12 @@ local function tryLuck(battle: W.Battle, stack: W.Stack): number
     local own, luck = Field.team(battle, stack.side), stack.rawLuck
     local odds = if own then Magic.fortune(luck, own.leader.career.skills[C.skill.luck], own.leader.specialty == C.skill.luck,
             own.leader.level, A.count(A.sets.Fortune, own.leader.worn) == 4)
-        else Magic.fortune(luck, 0, false, 0, false)
+        else Magic.fortune(luck, C.mastery.none, false, 0, false)
     local roll = G.roll(0, 99)
     if luck == 0 then return 0 end
     stack.luck = 0
     if roll >= odds.chance then return 0 end
-    return if luck > 0 then math.min(1000, odds.power) else -1
+    return if luck > 0 then math.min(1000, odds.power) else Field.fortune.bad
 end
 
 local function draw(battle: W.Battle, stack: W.Stack, target: W.Stack, ranged: boolean)
@@ -57,10 +59,11 @@ end
 local function train(battle: W.Battle, stack: W.Stack, own: Field.Team, order: Field.Order): number
     local o, more, chief = own.officer, 0, Magic.officer(stack.creature)
     if chief then
-        if (Blows.mastery(o, if order == "attack" then 1 else 2) or o.inherited == 7) and G.roll(0, 2) == 1 then more += 1 end
-        if (o.path == 11 or o.path == 21) and A.chance(25) then more += 1 end
-        if o.path == 17 then more += 1 end
-        if o.master and A.oneOf(o.path, {7, 17, 27}) then more += 1 end
+        if (Blows.mastery(o, if order == "attack" then role.fighter else role.ranger) or o.inherited == role.scout)
+            and G.roll(0, 2) == 1 then more += 1 end
+        if (o.path == role.dragonslayer or o.path == role.paladin) and A.chance(25) then more += 1 end
+        if o.path == role.prospector then more += 1 end
+        if o.master and A.oneOf(o.path, {role.scout, role.prospector, role.lancer}) then more += 1 end
     end
     if (stack.creature == C.creature.ballista or not Field.engine(stack.creature))
         and A.count(A.sets.Devil, own.leader.worn) == 5 and A.chance(25) then
@@ -68,7 +71,7 @@ local function train(battle: W.Battle, stack: W.Stack, own: Field.Team, order: F
     end
     if stack.creature == C.creature.ballista and order == "shoot" then
         -- The game already grants a second shot at Advanced Artillery.
-        local usual = if own.hero:skill(C.skill.battlefieldBallistics) >= 2 then 2 else 1
+        local usual = if own.hero:skill(C.skill.battlefieldBallistics) >= C.mastery.advanced then 2 else 1
         more += math.max(0, kept.shots:get(own.side) - usual)
     end
     return math.min(20, more)
@@ -84,24 +87,24 @@ local function begin(e: E.Aiming, stack: W.Stack, order: Field.Order)
         mark.strikes:set(stack, train(battle, stack, own, order :: Field.Order))
     end
     if not Magic.officer(stack.creature) then return end
-    if order == "attack" and target and target.alive and Blows.gift(stack.creature, o, 3)
+    if order == "attack" and target and target.alive and Blows.gift(stack.creature, o, passive.charm)
         and not target:is(trait.immuneToMindSpells) and target:effect(spell.antiMagic) == 0 then
-        local limit = A.percent(stack.health + 75 * o.level, o.traits[6])
+        local limit = A.percent(stack.health + 75 * o.level, o.traits[Records.trait.passive])
         Careers.one("charmLimit"):set(own.hero, limit)
         if target.count * target.health < limit then
-            target:affect(spell.hypnotize, 2, 3)
+            target:affect(spell.hypnotize, 2, C.mastery.expert)
             cue(battle, target, {
                 text = text.charm({source = stack.name, target = target.name}),
                 sound = "hypnotiz.wav", effect = C.effect.hypnotize,
             })
         end
     end
-    if order == "cast" and target and (stack.creature - C.creature.paladinA) % 9 == 0
+    if order == "cast" and target and (stack.creature - C.creature.paladinA) % 9 == C.faction.castle
         and target.count < target.initial and target.tier >= 1 and target.tier <= 7 then
-        local chance = resurrection[target.tier] + math.modf((o.traits[5] - 100) / 4)
+        local chance = resurrection[target.tier] + math.modf((o.traits[Records.trait.spell] - 100) / 4)
         if A.chance(chance) then target.count += math.min(target.initial - target.count, 8 - target.tier) end
     end
-    if o.path == 27 and e.hex >= 0 and (order == "move" or order == "attack") then
+    if o.path == role.lancer and e.hex >= 0 and (order == "move" or order == "attack") then
         local way = Hex.distance(stack.hex, e.hex) - (if order == "attack" then 1 else 0)
         Officers.distance:set(stack.side, Officers.distance:get(stack.side) + math.max(0, way))
     end
@@ -147,9 +150,14 @@ local weakness = table.freeze({
 
 -- Lower some of a stack's numbers. How much each has lost.
 local function weaken(target: W.Stack, kind: Weakness, cut: number, slow: number, floor: number): (number, number, number)
-    local attack = if A.oneOf(kind, {0, 3, 4, 6}) then math.clamp(target.attack - 1, 0, cut) else 0
-    local defense = if A.oneOf(kind, {1, 3, 5, 6}) then math.clamp(target.defense - 1, 0, cut) else 0
-    local speed = if kind == 2 or kind >= 4 then math.clamp(target.speed - floor, 0, slow) else 0
+    local attack = if A.oneOf(kind, {
+        weakness.attackOnly, weakness.attackAndDefense, weakness.attackAndSpeed, weakness.all
+    }) then math.clamp(target.attack - 1, 0, cut) else 0
+    local defense = if A.oneOf(kind, {
+        weakness.defenseOnly, weakness.attackAndDefense, weakness.defenseAndSpeed, weakness.all
+    }) then math.clamp(target.defense - 1, 0, cut) else 0
+    local speed = if kind == weakness.speedOnly or kind >= weakness.attackAndSpeed
+        then math.clamp(target.speed - floor, 0, slow) else 0
     if attack > 0 then target.attack -= attack end
     if defense > 0 then target.defense -= defense end
     if speed > 0 then target.speed -= speed end
@@ -171,7 +179,7 @@ local function reinforce(battle: W.Battle, by: W.Stack, unit: C.Creature, power:
     local wide = (unit >= C.creature.blackKnight and unit <= C.creature.ghostDragon) or unit == C.creature.ballista or unit == C.creature.firstAidTent
     local choices: {C.Hex} = {}
     for _, hex in ipairs(Hex.neighbors(by.hex)) do
-        local second = Hex.neighbor(hex, if by.side == 1 then Hex.west else Hex.east)
+        local second = Hex.neighbor(hex, if by.side == C.side.defender then Hex.west else Hex.east)
         if battle:free(hex) and (not wide or (second and battle:free(second))) then table.insert(choices, hex) end
     end
     if #choices == 0 then return false end
@@ -194,19 +202,23 @@ local function burst(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Team)
     local upgrade = if A.enabled(A.choice.spellTrainer) then Careers.mastery(id):get(own.hero) else 0
     local rate = Magic.share(own.leader, id, Field.power(own.side, own.hero), upgrade)
     if own.hero:equipped(C.item.orbOfTempestuousFire) == 1 then rate += 25 end
-    local extra = A.percent(A.percent(5 * own.power, rate), own.officer.traits[5]) - (if own.officer.master then 90 else 60)
+    local extra = A.percent(A.percent(5 * own.power, rate), own.officer.traits[Records.trait.spell])
+        - (if own.officer.master then 90 else 60)
     local damage = A.amount(fire.force * 3 + math.max(0, extra))
     if damage == 0 or not a:blast(id, d.hex, damage, true) then return end
     local o = own.officer
     -- A capped Fire Mage may still have an unclaimed promotion.
-    if (o.kills < o.maximum or (o.path == 9 and o.kills >= 30)) and G.roll(0, 2) == 0 then Growth.burst(battle, own.side) end
+    if (o.kills < o.maximum or (o.path == role.fireMage and o.kills >= 30)) and G.roll(0, 2) == 0 then
+        Growth.burst(battle, own.side)
+    end
 end
 
 -- Slayer with Fire mastery can weaken a seventh-tier target after a strike.
 local function crush(battle: W.Battle, target: W.Stack, own: Field.Team)
     local rank = Field.rank(own, C.skill.schoolOfFireMagic)
-    if rank < 4 or target.tier < 7 or not target.alive or not A.chance(own.power // 2 + (if rank == 5 then 30 else 20)) then return end
-    local attack, defense, speed = weaken(target, G.roll(0, 6), 5, 3, 1)
+    if rank < C.mastery.master or target.tier < 7 or not target.alive
+        or not A.chance(own.power // 2 + (if rank == C.mastery.grandmaster then 30 else 20)) then return end
+    local attack, defense, speed = weaken(target, G.roll(weakness.attackOnly, weakness.all), 5, 3, 1)
     if attack + defense + speed == 0 then return end
     cue(battle, target, {
         text = text.crushingBlow({target = target.name}), sound = "DWRFDFND.wav", effect = C.effect.disruptiveRayBurst,
@@ -215,7 +227,7 @@ end
 
 local function raiseDead(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Team)
     local side, o = own.side, own.officer
-    if battle.quick or o.path ~= 28 or not kept.summons:on(side) then return end
+    if battle.quick or o.path ~= role.necromant or not kept.summons:on(side) then return end
     local standing = 0
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive then standing += 1 end
@@ -225,7 +237,7 @@ local function raiseDead(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Te
     local unit = C.creature.skeleton + (if o.master then G.roll(0, 13) else 2 * G.roll(0, tier))
     local level = own.leader.level
     local power = 20 * (d.tier - 1) + (if level >= 50 then 2 * level else level) + 2 * o.kills + a.maxDamage // 10
-        + 10 * o.magic + o.traits[5]
+        + 10 * o.magic + o.traits[Records.trait.spell]
     if reinforce(battle, a, unit, power) then kept.summons:set(side, kept.summons:get(side) - 1) end
 end
 
@@ -246,7 +258,7 @@ local function after(e: E.Attacked, _: E.AttackedResult)
     if mark.blinds:on(a) then
         mark.blinds:set(a, 0)
         if e.landed and d.alive then
-            d:affect(spell.blind, 2, 3)
+            d:affect(spell.blind, 2, C.mastery.expert)
             cue(battle, d, {sound = "BLIND.wav", effect = C.effect.blind})
         end
     end
@@ -261,9 +273,14 @@ local function after(e: E.Attacked, _: E.AttackedResult)
         d.replies = 0
         cue(battle, d, {sound = "wood vs metal01l.wav", effect = C.effect.lightningDust})
     end
-    if own and officer and not e.ranged and (own.officer.path == 9 or own.officer.inherited == 9) then burst(battle, a, d, own) end
+    if own and officer and not e.ranged
+        and (own.officer.path == role.fireMage or own.officer.inherited == role.fireMage) then
+        burst(battle, a, d, own)
+    end
     if e.ranged then
-        if own and officer and not battle.quick and own.officer.path == 22 and kept.follows:on(a.side) then shootOn(battle, a, d) end
+        if own and officer and not battle.quick and own.officer.path == role.marksman and kept.follows:on(a.side) then
+            shootOn(battle, a, d)
+        end
     else
         local drained = mark.drained:get(a)
         mark.drained:set(a, 0)
@@ -273,20 +290,23 @@ local function after(e: E.Attacked, _: E.AttackedResult)
             a:mend(gain)
             a:show(C.effect.drainLife)
         end
-        if own and officer and e.role == "reply" and not battle.quick and own.officer.path == 13 and own.officer.master
+        if own and officer and e.role == "reply" and not battle.quick and own.officer.path == role.retaliator
+            and own.officer.master
             and kept.fresh:on(a.side) and A.chance(50) and a.alive and d.alive then
             kept.fresh:set(a.side, 0)
             a:strike(d)
         end
     end
-    if own and officer and d.alive and Blows.gift(a.creature, own.officer, 7) and (d.attack > 1 or d.defense > 1 or d.speed > 3)
-        and A.chance(A.percent(own.officer.level // 2 + 40, own.officer.traits[6])) then
+    if own and officer and d.alive and Blows.gift(a.creature, own.officer, passive.attackAndDefense)
+        and (d.attack > 1 or d.defense > 1 or d.speed > 3)
+        and A.chance(A.percent(own.officer.level // 2 + 40, own.officer.traits[Records.trait.passive])) then
         local level = own.officer.level
-        cripple(battle, d, G.roll(0, 6), 2 + Magic.thresholds(level, {30, 45, 55}), if level >= 25 then 2 else 1, 1)
+        cripple(battle, d, G.roll(weakness.attackOnly, weakness.all), 2 + Magic.thresholds(level, {30, 45, 55}),
+            if level >= 25 then 2 else 1, 1)
     end
     local holder = a.hero
     if d.alive and holder and holder:wears(if e.ranged then C.item.bowOfSeeking else C.item.axeOfSmashing) and A.chance(10) then
-        cripple(battle, d, 6, 4, 1, 3)
+        cripple(battle, d, weakness.all, 4, 1, 3)
     end
     if own and Reaction.castOnce(a.side, spell.slayer) and a:effect(spell.slayer) ~= 0 then crush(battle, d, own) end
     if own and officer then raiseDead(battle, a, d, own) end
@@ -353,9 +373,9 @@ local function finish(e: E.Ordered, _: E.OrderedResult)
     gather(battle)
     local own = Field.team(battle, stack.side)
     if own and Magic.officer(stack.creature) then
-        if own.officer.path == 26 then general(battle, stack, order, target, own) end
-        if own.officer.path == 16 and own.officer.master and stack.alive and order ~= "none" and order ~= "defend"
-            and order ~= "hero" and kept.repeated:get(stack.side) ~= battle.round then
+        if own.officer.path == role.general then general(battle, stack, order, target, own) end
+        if own.officer.path == role.king and own.officer.master and stack.alive and order ~= "none"
+            and order ~= "defend" and order ~= "hero" and kept.repeated:get(stack.side) ~= battle.round then
             kept.repeated:set(stack.side, battle.round)
             stack:mark(trait.done, false)
         end
@@ -365,8 +385,12 @@ local function finish(e: E.Ordered, _: E.OrderedResult)
     local attack = poisons(stack) and G.roll(0, 99) < 50
     local answer = order == "attack" and poisons(target) and kept.answers:on(stack.side) and target.alive
         and not stack:is(trait.freeAttack) and G.roll(0, 99) < 50
-    if attack and target.alive and target:is(trait.alive) then stack:cast(spell.poison, target.hex, 1, 3) end
-    if answer and stack.alive and stack:is(trait.alive) then target:cast(spell.poison, stack.hex, 1, 3) end
+    if attack and target.alive and target:is(trait.alive) then
+        stack:cast(spell.poison, target.hex, C.mastery.basic, 3)
+    end
+    if answer and stack.alive and stack:is(trait.alive) then
+        target:cast(spell.poison, stack.hex, C.mastery.basic, 3)
+    end
 end
 
 -- The order is over, and what happens next belongs to nobody's.
@@ -391,15 +415,16 @@ local function regroup(e: E.RoundStarted, _: E.RoundStartedResult)
         local own, chief = Field.team(battle, side), Commanders.stack(battle, side)
         if not own or not chief then continue end
         local o = own.officer
-        kept.follows:set(side, if o.path == 22 then o.kills // 50 + (if o.master then 2 else 1) else 0)
+        kept.follows:set(side, if o.path == role.marksman then o.kills // 50 + (if o.master then 2 else 1) else 0)
         kept.called:set(side, 0)
         kept.closedWound:set(side, 0)
         if battle.round == 1 then
-            kept.summons:set(side, if o.path == 28 then o.kills // 10 + 3 else 0)
-            kept.machines:set(side, if o.path == 15 then o.kills // 40 + 1 else 0)
+            kept.summons:set(side, if o.path == role.necromant then o.kills // 10 + 3 else 0)
+            kept.machines:set(side, if o.path == role.constructor then o.kills // 40 + 1 else 0)
         end
-        if o.path == 12 and chief.alive then chief.shots = 1 end
-        if battle.round > 1 and not kept.risen:on(side) and Blows.mastery(o, 8) and not chief.alive and chief.health >= 4
+        if o.path == role.sniper and chief.alive then chief.shots = 1 end
+        if battle.round > 1 and not kept.risen:on(side) and Blows.mastery(o, role.undead)
+            and not chief.alive and chief.health >= 4
             and not chief:is(trait.dragon) and chief:raise(chief.health // 4, true) then
             kept.risen:set(side, 1)
             cue(battle, chief, {text = text.commanderRises(), sound = "Resurect.wav"})
@@ -428,7 +453,7 @@ local function construct(e: E.StackReady, _: E.StackReadyResult)
         return
     end
     local own = Field.team(battle, side)
-    if not own or own.officer.path ~= 15 then return end
+    if not own or own.officer.path ~= role.constructor then return end
     local o = own.officer
     if reinforce(battle, stack, G.roll(C.creature.ballista, C.creature.ammoCart), if o.master then 100 + o.kills else 0) then
         kept.machines:set(side, kept.machines:get(side) - 1)

@@ -12,6 +12,7 @@ local Book = require("./class_spell_table")
 local Careers = require("./careers")
 local Casting = require("./class_casting")
 local Facts = require("./class_facts")
+local Layout = require("./career_layouts")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
@@ -69,20 +70,22 @@ local function gradeOf(hero: W.Hero, h: Records.Adventurer, id: C.Spell): C.Mast
 end
 
 local function masteryHint(id: C.Spell, grade: C.Mastery): string
-    if grade < 4 then return "" end
-    if id == 15 then return " " .. words.arrowPractice() end
-    if id == 16 or id == 20 then return " " .. words.slowTarget({speed = grade - 3}) end
-    if id == 18 or id == 23 then return " " .. words.breakArmor({defense = 2 * (grade - 3)}) end
-    if id == 21 or id == 22 then return " " .. words.igniteTarget() end
-    if id == 17 or id == 19 or id == 57 then return " " .. words.shockTarget() end
+    if grade < C.mastery.master then return "" end
+    if id == spell.magicBolt then return " " .. words.arrowPractice() end
+    if id == spell.iceRay or id == spell.frostRing then return " " .. words.slowTarget({speed = grade - 3}) end
+    if id == spell.decay or id == spell.meteorShower then return " " .. words.breakArmor({defense = 2 * (grade - 3)}) end
+    if id == spell.spontaneousCombustion or id == spell.fireblast then return " " .. words.igniteTarget() end
+    if id == spell.lightningBolt or id == spell.chainLightning or id == spell.titansLightningBolt then
+        return " " .. words.shockTarget()
+    end
     return ""
 end
 
 local function restoration(h: Records.Adventurer, id: C.Spell, effect: number, grade: C.Mastery, upgrade: number): number
-    local sp = h.primary[2]
+    local sp = h.primary[C.primary.power]
     local health = sp * Power.revivePower(h, id, assert(game:spell(id)).force) + effect
     if id == spell.cure then
-        if grade == 5 then health += 100 end
+        if grade == C.mastery.grandmaster then health += 100 end
         if h.spellSpecialty == id then health *= if h.level >= 50 then 4 else 2 end
     elseif h.spellSpecialty == id then
         health += 20 * (sp + h.level)
@@ -92,11 +95,11 @@ end
 
 -- What the book says about a spell, or nothing to leave it to the game.
 local function explain(hero: W.Hero, id: C.Spell): string?
-    if G.enabled("remagic") or id < spell.quicksand or id > spell.summonAirElemental then return nil end
+    if G.enabled("remagic") or id < spell.firstCombatSpell or id > spell.lastCombatSpell then return nil end
     local h = Facts.leader(hero)
     local side, officer = placeOf(hero)
     local grade = gradeOf(hero, h, id)
-    local rank = math.min(3, grade)
+    local rank = math.min(C.mastery.expert, grade)
     local trainer = A.enabled(A.choice.spellTrainer)
     local upgrade = if trainer then lesson(hero, id) else 0
     local effect = assert(game:spell(id)):effect(rank)
@@ -107,23 +110,24 @@ local function explain(hero: W.Hero, id: C.Spell): string?
     local line: string
     if Magic.bolt(id) or id == spell.landMine or id == spell.fireWall then
         local entry = Book.spells[id]
-        local plain = h.primary[2] * entry.power + entry.effect[rank + 1]
+        local plain = h.primary[C.primary.power] * entry.power + entry.effect[rank + 1]
         line = words.baseDamage({damage = plain + Casting.training(hero, h, side, id, rank)}) .. masteryHint(id, grade)
     elseif id >= spell.summonFireElemental then
         local health = {health = Power.spiritHealth(h, id, strength(), upgrade)}
         -- Original bug: a Grandmaster calls upgraded spirits only in a battle, and
         -- the book promises them on the map as well.
         local plain = side == nil and assert(game:spell(id)).adventure and G.enabled("original_fixes")
-        line = if grade == 5 and not plain then words.summonUpgraded(health) else words.summon(health)
+        line = if grade == C.mastery.grandmaster and not plain then words.summonUpgraded(health) else words.summon(health)
     elseif id >= spell.cure and id <= spell.animateDead then
         line = words.restore({health = restoration(h, id, effect, grade, upgrade)})
-    elseif Power.reduction(id) or id == 36 or (id >= 41 and id <= 56) or id == 58 then
+    elseif Power.reduction(id) or id == spell.backlash or (id >= spell.bless and id <= spell.frenzy)
+        or id == spell.counterstroke then
         local power = strength()
         local value = effect + Power.statBonus(h, id, power) + Magic.specialtyEffect(h, id) + Power.lessonEffect(id) * upgrade
         line = if Power.reduction(id) then words.reduction({strength = power, reduction = 100 - value})
             else words.effect({strength = power, effect = value})
     elseif id == spell.hypnotize then
-        line = words.hypnotize({health = h.primary[2] * Book.spells[id].power + effect})
+        line = words.hypnotize({health = h.primary[C.primary.power] * Book.spells[id].power + effect})
     elseif id == spell.clone and G.enabled("original_fixes") then
         -- Original bug: the text promises creatures up to level 5 to a hero without
         -- Water Magic, who can copy those up to level 4.
@@ -158,10 +162,10 @@ end
 
 type Page = {mask: C.School, heading: () -> string, label: () -> string}
 local pages: {Page} = {
-    {mask = 2, heading = practice.fire, label = practice.fireLabel},
-    {mask = 8, heading = practice.earth, label = practice.earthLabel},
-    {mask = 1, heading = practice.air, label = practice.airLabel},
-    {mask = 4, heading = practice.water, label = practice.waterLabel},
+    {mask = C.school.fire, heading = practice.fire, label = practice.fireLabel},
+    {mask = C.school.earth, heading = practice.earth, label = practice.earthLabel},
+    {mask = C.school.air, heading = practice.air, label = practice.airLabel},
+    {mask = C.school.water, heading = practice.water, label = practice.waterLabel},
 }
 
 -- Whether there was something to show. The window of the mod has the four
@@ -174,15 +178,16 @@ local function study(hero: W.Hero): boolean
     for i, page in ipairs(pages) do
         labels[i] = page.label()
         texts[i] = page.heading()
-        for id = spell.quicksand, spell.summonAirElemental do
+        for id = spell.firstCombatSpell, spell.lastCombatSpell do
             if id ~= Book.trainingTrack(id) or Magic.school(id) ~= page.mask then continue end
             local info = lessonInfo(hero, id)
             if info == "" then continue end
-            local name = if id == 30 then practice.protection() elseif id == 66 then practice.summoning() else G.name("spell", id)
+            local name = if id == spell.protectionFromAir then practice.protection()
+                elseif id == spell.summonFireElemental then practice.summoning() else G.name("spell", id)
             texts[i] ..= "\n" .. name .. "  " .. info
         end
     end
-    local w = ui:layout("sptr.txt", 88, false)
+    local w = ui:layout("sptr.txt", Layout.dialog.training, false)
     if not w then
         table.insert(labels, practice.done())
         local row = ui:radio(title, labels, 1)
@@ -202,7 +207,7 @@ local function study(hero: W.Hero): boolean
     -- last line. Below the shorter one of Earth there is room.
     local shared = w:part(#texts)
     if shared then shared.x = 272 end
-    local done = w:part(30722)
+    local done = w:part(C.control.ok)
     local item: W.Item?
     repeat item = w:wait() until not item or item == done
     w:close()
