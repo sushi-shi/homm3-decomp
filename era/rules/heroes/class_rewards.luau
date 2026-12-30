@@ -19,6 +19,12 @@ local Records = require("./class_records")
 local text, gold, picture = T.advanced_classes.adventure, C.resource.gold, C.picture
 local game = W.game
 
+-- What the goblins bring, by the highest draw for it.
+export type Loot = number
+local loot = table.freeze({
+    first = 0, gold = 3, supplies = 7, recruits = 10, experience = 13, artifact = 14, spell = 15, lesson = 16,
+})
+
 local maximum = 2147483647
 local materials = {"wood", "mercury", "ore", "sulfur", "crystal", "gems"}
 
@@ -33,7 +39,7 @@ local function tell(hero: W.Hero, words: string, pictures: {number})
     if hero.owner and hero.owner.present then hero.owner:message(words, pictures) end
 end
 
-local function pay(owner: W.Player, resource: number, amount: number)
+local function pay(owner: W.Player, resource: C.Resource, amount: number)
     owner:give(resource, math.min(amount, maximum - owner:resource(resource)))
 end
 
@@ -55,7 +61,7 @@ local function attract(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
     if level <= 1 and number <= 5 then number = G.roll(5, 10) end
     if number > maximum - troop.count then return end
 
-    local material = 0
+    local material: C.Resource = 0
     for id = 0, 5 do
         if kind:cost(id) > 0 then material = id end
     end
@@ -97,7 +103,7 @@ local function estates(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
     if game.current == owner then tell(hero, text.estates({hero = hero.name}), {good, amount}) end
 end
 
-local function relief(h: Records.Adventurer, plan: Records.Engineering, rank: number): number
+local function relief(h: Records.Adventurer, plan: Records.Engineering, rank: C.Mastery): number
     local factor = 1 + rank
     if h.worn[C.item.ammoCart] then factor += 1 end
     if h.specialty == C.skill.firstAid then factor += 1 end
@@ -111,7 +117,7 @@ local function rescue(e: E.HeroFought, h: Records.Adventurer, plan: Records.Engi
     if h.worn[C.item.firstAidTent] and rank > 0 then
         tent = if h.specialty == C.skill.firstAid and h.level >= 20 then 2 else 1
     end
-    for i = 1, tent + (if h.career.path == A.Druid then 1 else 0) do
+    for i = 1, tent + (if h.career.path == A.path.druid then 1 else 0) do
         local pool = relief(h, plan, if i <= tent then rank else math.max(rank, 3))
         local first = G.roll(0, 6)
         local places: {[number]: W.Troop} = {}
@@ -255,7 +261,7 @@ end
 
 -- The maintenance crew repairs what the enemy has destroyed.
 local tools = {C.item.ballista, C.item.ammoCart, C.item.firstAidTent}
-local function repair(e: E.HeroFought, rank: number)
+local function repair(e: E.HeroFought, rank: Records.Grade)
     local hero, brought = e.hero, Careers.brought:get(e.hero)
     Careers.brought:set(hero, 0)
     if brought == 0 or rank == 0 then return end
@@ -270,7 +276,7 @@ local function repair(e: E.HeroFought, rank: number)
     if service > 0 then Careers.service:set(hero, math.min(1000, Careers.service:get(hero) + service)) end
 end
 
-local function goblinRecruits(hero: W.Hero, grade: number): (number, number)
+local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, number)
     local id = Scout.wanderer()
     if grade == 3 or A.chance(if grade == 2 then 44 else 33) then
         id = hero.profession // 2 * 14 + G.roll(0, 13)
@@ -299,7 +305,7 @@ local function goblinRecruits(hero: W.Hero, grade: number): (number, number)
     return id, number
 end
 
-local function goblinSpell(hero: W.Hero, grade: number): number
+local function goblinSpell(hero: W.Hero, grade: Records.Grade): C.Spell
     if not hero.book then return -1 end
     local low, high = if grade == 3 then 3 else 1, math.min(if grade == 3 then 5 else 4, 2 + hero:skill(C.skill.wisdom))
     local eligible: {boolean} = {}
@@ -323,13 +329,13 @@ local function announce(owner: W.Player)
 end
 
 -- The goblins that follow an army bring what they found on the field.
-local function goblinFind(hero: W.Hero, grade: number, owner: W.Player)
+local function goblinFind(hero: W.Hero, grade: Records.Grade, owner: W.Player)
     if grade == 0 or not owner.human or not A.chance(M.gradeValue(grade, 15, 20, 35)) then return end
     local function show(pictures: {number})
         announce(owner)
         tell(hero, text.goblinDiscovery(), pictures)
     end
-    local pick, late, level = G.roll(0, if grade == 1 then 15 else 16), game.day > 170, hero.level
+    local pick: Loot, late, level = G.roll(0, if grade == 1 then 15 else 16), game.day > 170, hero.level
     if pick <= 3 then
         local amount = G.roll(1, level + 1) * 300 + 200 + G.roll(0, 5000)
             + (if late then 2000 else 0) + M.gradeValue(grade, 0, 2000, 5000)

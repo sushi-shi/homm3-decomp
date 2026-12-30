@@ -14,7 +14,7 @@ local sites = C.object
 
 local reviewSites = {sites.blackBox, sites.event, sites.scholar, sites.seer, sites.university, sites.witchHut}
 local lessonOdds = {25, 28, 33, 35, 40}
-local lessons: {[number]: {number}} = {
+local lessons: {[C.Object]: {C.Primary}} = {
     [sites.arena] = {0, 1},
     [sites.warSchool] = {0, 1},
     [sites.magicSchool] = {2, 3},
@@ -60,7 +60,7 @@ end
 -- units of the find, 0 after a rest.
 local function plunder(hero: W.Hero, low: number, high: number): number
     local career = A.following(hero)
-    if career.level < 4 or (career.path ~= A.Explorer and career.path ~= A.Hunter) then return 0 end
+    if career.level < 4 or (career.path ~= A.path.explorer and career.path ~= A.path.hunter) then return 0 end
     if A.chance(50) then
         local cost = hero.lastStep
         local refund = if cost < 150 then cost else cost - cost // 2
@@ -133,7 +133,7 @@ local function appeal(h: Records.Adventurer): {probability: number, extra: numbe
 end
 
 local function diplomacyPrice(): number
-    return if A.enabled(A.ClassicDiplomacy) then 250 else 200
+    return if A.enabled(A.choice.classicDiplomacy) then 250 else 200
 end
 
 local function growthRank(h: Records.Adventurer): number

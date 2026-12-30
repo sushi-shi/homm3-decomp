@@ -27,6 +27,14 @@ local Records = require("./class_records")
 local game, ui = W.game, W.ui
 local maxStock = 2147483647
 
+-- The fields of the table and its other items. The titles of `subjects` have
+-- the same order, one place later.
+export type Control = number
+local control = table.freeze({
+    magic = 1, battleRecord = 2, skills = 3, commander = 4, name = 5, equipment = 6, career = 7, firstTraits = 8,
+    lastTraits = 9, officerAbility = 10, income = 11, class = 12, portrait = 20, line = 30,
+})
+
 -- The minutes of all turns of a person.
 local minutes, since = State.player("careers.minutes"), State.player("careers.turnBegan")
 
@@ -51,7 +59,7 @@ local function subjects(): {string}
     }
 end
 
-local function pathOf(o: Records.Officer): number
+local function pathOf(o: Records.Officer): Records.Role
     return if o.path >= 0 and o.path <= 29 then o.path else 0
 end
 
@@ -87,10 +95,11 @@ local function magicReport(e: View): string
     local strength = Magic.strength(h, o, e.hero.mana, e.hero.maxMana, game.magicWeek, game.size, false)
     local result = text.magicReport({
         strength = strength,
+        -- bare number: 0 asks for what every spell gets
         damage = Magic.share(h, 0, e.power, 0) + A.rankValue(C.skill.sorcery, h.career.skills[C.skill.sorcery]),
         criticalChance = crit.chance, criticalDamage = crit.power, piercing = Magic.piercing(h),
     })
-    if A.enabled(A.SpellTrainer) then
+    if A.enabled(A.choice.spellTrainer) then
         result ..= "\n" .. text.training({quota = learn.quota, chance = learn.probability})
     end
     return result
@@ -124,7 +133,7 @@ local function careerReport(h: Records.Adventurer): string
         career = A.title(h.career.path, h.career.level),
         criticalChance = critical.chance, criticalDamage = critical.power,
     })
-    if h.career.path == A.Explorer and h.career.level == 5 then
+    if h.career.path == A.path.explorer and h.career.level == 5 then
         local growth = G.measure("growth", 100, {rank = D.growthRank(h)})
         result ..= "\n" .. text.weeklyGrowth({growth = growth})
     end
@@ -138,7 +147,7 @@ local function commanderReport(e: View, o: Records.Officer): string
         if A.passive(o, i) then result ..= "\n" .. A.passives[i] end
     end
     if o.spell >= 15 and o.spell <= 26 then
-        local upgrade = if A.enabled(A.SpellTrainer) then math.clamp(Careers.mastery(o.spell):get(e.hero), 0, 1000) else 0
+        local upgrade = if A.enabled(A.choice.spellTrainer) then math.clamp(Careers.mastery(o.spell):get(e.hero), 0, 1000) else 0
         local multiplier = Magic.share(h, o.spell, e.power, upgrade)
         local attack = Hits.commanderDamage(h, o, e.hero.mana, multiplier, o.spell, -1, nil, false)
         result ..= "\n" .. text.spellCost({damage = attack.damage, mana = attack.cost})
@@ -147,7 +156,7 @@ local function commanderReport(e: View, o: Records.Officer): string
 end
 
 -- The texts of the fields by their numbers in the window.
-local function fields(hero: W.Hero): {string}
+local function fields(hero: W.Hero): {[Control]: string}
     local text, e = T.advanced_classes.bonuses, view(hero)
     local function kept(name: string): number return Careers.one(name):get(hero) end
     local owner, machine = hero.owner, M.output(e.leader, e.plan)
@@ -179,9 +188,9 @@ local function fields(hero: W.Hero): {string}
 end
 
 -- What the right button explains of a field.
-local function explain(field: number)
+local function explain(field: Control)
     local text = T.advanced_classes.bonuses
-    local help: {[number]: {string}} = {
+    local help: {[Control]: {string}} = {
         [1] = {text.strengthHelp(), text.damageHelp(), text.piercingHelp(), text.trainingHelp()},
         [2] = {text.recordHelp(), text.timeHelp()},
         [3] = {text.efficiencyHelp(), text.machinesHelp()},
@@ -233,7 +242,7 @@ end
 
 -- Without the pictures of the mod a list serves.
 local function listed(hero: W.Hero)
-    local shown, titles = {1, 2, 3, 6, 7, 11, 4}, subjects()
+    local shown: {Control}, titles = {1, 2, 3, 6, 7, 11, 4}, subjects()
     while true do
         local texts, rows = fields(hero), {} :: {string}
         for _, field in ipairs(shown) do table.insert(rows, titles[field + 1]) end

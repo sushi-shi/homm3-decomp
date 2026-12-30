@@ -10,12 +10,27 @@ local specialty = require("./hero_armies").specialty
 local unit, item, picture = C.creature, C.item, C.picture
 local text = T.advanced_classes.adventure
 
+-- What a step can bring. Some finds have several draws.
+export type Find = number
+local find = table.freeze({
+    none = 0, spring = 1, gold = 2, supplies = 3, largeSupplies = 4, allies = 5, morale = 6, luck = 7, archive = 8,
+    shortcut = 9, lookout = 10, firstPatrol = 11, secondPatrol = 12, lastPatrol = 13, mithril = 14, treasure = 15,
+    spell = 16, moreAllies = 17, insight = 18,
+})
+
+-- What the rarest find improves, in the order of `Records.discovery`.
+export type Improvement = number
+local improvement = table.freeze({
+    spellStrength = 1, spellDamage = 2, spellCriticalChance = 3, spellCriticalDamage = 4, physicalCriticalChance = 5,
+    physicalCriticalDamage = 6,
+})
+
 -- Patrols, wanderers and the goblin crew draw from the same live roster:
 -- all creatures that wander the map and are weaker than a Blood Dragon.
-local function wanderer(): number
+local function wanderer(): C.Creature
     local dragon = W.game:creature(unit.bloodDragon)
     local ceiling = if dragon then dragon.fightValue else 0
-    local found: {number} = {}
+    local found: {C.Creature} = {}
     for id = 0, 196 do
         local excluded = (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
             or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
@@ -29,7 +44,7 @@ local function wanderer(): number
     return if #found == 0 then -1 else found[G.roll(1, #found)]
 end
 
-local function strays(hero: W.Hero, human: boolean): number
+local function strays(hero: W.Hero, human: boolean): C.Creature
     if hero.id == C.hero.fion and G.roll(1, 3) < 3 then
         return G.roll(46, 47)
     elseif hero.id == C.hero.gundula and G.roll(1, 3) < 3 then
@@ -45,7 +60,7 @@ local function strays(hero: W.Hero, human: boolean): number
 end
 
 -- Tells the owner of a find. Computer heroes find things in silence.
-type Tell = (words: string, kind: number?, number: number?) -> ()
+type Tell = (words: string, kind: C.Picture?, number: number?) -> ()
 
 local function recruit(hero: W.Hero, human: boolean, tell: Tell)
     local id = strays(hero, human)
@@ -120,7 +135,7 @@ local insights = {
 }
 
 local function insight(hero: W.Hero, tell: Tell)
-    local reward = G.roll(1, 6)
+    local reward: Improvement = G.roll(1, 6)
     local field = Careers.discoveries[reward - 1]
     local known = field:get(hero)
     tell(insights[reward]({hero = hero.name}))
@@ -147,14 +162,14 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
     local special = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.scouting
     local own = if special then 1 else 0
     if human then owner:reveal(ahead, 5 + rank) end
-    local limit = thresholds[rank] - own * (75 + 4 * hero.level)
+    local limit: C.Amount = thresholds[rank] - own * (75 + 4 * hero.level)
     if traveler then limit -= 100 end
     if pendant then limit -= 75 end
     limit = math.max(100, limit)
     if Careers.scoutLimit:get(hero) ~= limit then Careers.scoutLimit:set(hero, limit) end
     if ahead.blocked or ahead.entrance then return end
 
-    local n = G.roll(0, limit)
+    local n: Find = G.roll(0, limit)
     if n == 0 or n > 18 then return end
     if n == 18 then
         local lenses = 0
@@ -167,7 +182,7 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
     if (n == 15 or n == 16) and A.chance(50) then n = 5 end
 
     local pictures = {picture.secondarySkill, 3 * C.skill.scouting + 2 + math.clamp(skilled, 1, 3)}
-    local function tell(words: string, kind: number?, number: number?)
+    local function tell(words: string, kind: C.Picture?, number: number?)
         if not human then return end
         if kind and number then
             W.ui:message(words, {pictures[1], pictures[2], kind, number})

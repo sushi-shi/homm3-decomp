@@ -22,10 +22,10 @@ local limits = {
 }
 
 -- The battles that an Adventurer has won in the complete set.
-local victories = State.hero("careers.setVictories.2")
+local victories = State.hero("careers.setVictories.2") :: State.Saved<W.Hero, C.Amount>
 -- What the troops of each tier have gained by themselves, for the note about
 -- the hero's class.
-local gains: {State.Saved<W.Hero>} = {}
+local gains: {State.Saved<W.Hero, C.Amount>} = {}
 for tier = 1, 7 do gains[tier] = State.hero("class_mornings.gathered" .. tier) end
 
 local function reinforce(troop: W.Troop, amount: number): number
@@ -43,7 +43,7 @@ end
 
 local function gather(hero: W.Hero)
     local career = A.following(hero)
-    if career.path ~= A.Explorer or career.level ~= 5 then return end
+    if career.path ~= A.path.explorer or career.level ~= 5 then return end
     local rank = growthRank(hero)
     for _, troop in ipairs(hero.army.troops) do
         local creature = game:creature(troop.creature)

@@ -12,23 +12,32 @@ local Records = require("./class_records")
 
 -- The smith and the enchanter improve the war machines of a visiting hero.
 -- Each has twelve upgrades, three for one machine and three that need all of
--- them. The smith's are 0 to 11, the enchanter's 12 to 23.
-local smith, enchanter = 0, 1
+-- them.
+export type Artisan = number
+local artisan = table.freeze({smith = 0, enchanter = 1})
+
+-- The frame around an upgrade tells whether the hero can have it, and a sign
+-- on it why not.
+export type Shade = number
+local shade = table.freeze({available = 0, complete = 1, blocked = 2, onlyOneUltimate = 3})
+export type Sign = number
+local sign = table.freeze({complete = 0, locked = 1, tooExpensive = 2})
+
 local machines = {C.item.ballista, C.item.ammoCart, C.item.firstAidTent}
 local resources = {"wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold"}
 
-local function shopName(shop: number): string
+local function shopName(shop: Artisan): string
     local text = T.advanced_classes.workshop
-    return if shop == enchanter then text.enchanter() else text.smith()
+    return if shop == artisan.enchanter then text.enchanter() else text.smith()
 end
 
 -- What the workshop says about an upgrade. "shade" is the color of its frame
 -- and "sign" the mark on it, nothing if the hero can have it.
-type Quote = {available: boolean, shade: number, sign: number?, notice: string}
+type Quote = {available: boolean, shade: Shade, sign: Sign?, notice: string}
 
-local function quote(hero: World.Hero, leader: Records.Adventurer, id: number): Quote
+local function quote(hero: World.Hero, leader: Records.Adventurer, id: Records.Upgrade): Quote
     local text, player = T.advanced_classes.workshop, hero.owner
-    local function refuse(shade: number, sign: number, notice: string): Quote
+    local function refuse(shade: Shade, sign: Sign, notice: string): Quote
         return {available = false, shade = shade, sign = sign, notice = notice}
     end
     local rank, machine = Careers.machine[id]:get(hero), id % 12 // 3
@@ -54,7 +63,7 @@ local function quote(hero: World.Hero, leader: Records.Adventurer, id: number): 
     return {available = true, shade = 0, sign = nil, notice = text.purchaseUpgrade()}
 end
 
-local function buy(hero: World.Hero, id: number)
+local function buy(hero: World.Hero, id: Records.Upgrade)
     local player, field, ui = hero.owner, Careers.machine[id], World.ui
     local answer = quote(hero, Facts.leader(hero), id)
     if not player or not answer.available then
@@ -66,11 +75,11 @@ local function buy(hero: World.Hero, id: number)
         if cost > 0 then player:take(i - 1, cost) end
     end
     field:set(hero, rank + 1)
-    ui:sound(if id // 12 == enchanter then "Enchant Item.wav" else "fixit.wav")
+    ui:sound(if id // 12 == artisan.enchanter then "Enchant Item.wav" else "fixit.wav")
 end
 
 -- What the next grade asks for: the skills, one a line, and the price.
-local function terms(id: number, rank: number): (string, string)
+local function terms(id: Records.Upgrade, rank: Records.Grade): (string, string)
     local grade = B.design(id).grades[math.min(3, rank + 1)]
     local skills, cost: {string} = "", {}
     for _, need in ipairs(grade.needs) do
@@ -92,38 +101,49 @@ end
 --     60 to 62    whether the hero has the machine
 --     100 to 104  the pages of the machines and the other workshop
 --     30720 to 30723  leave twice, buy twice
-local function part(w: World.Window, number: number, change: (World.Item) -> ())
+export type Control = number
+local control = table.freeze({
+    room = 0, upgrade = 1, name = 4, border = 7, level = 10, sign = 13, lastSign = 15,
+    ballista = 23, ammoCart = 24, firstAidTent = 25, allMachines = 26, otherWorkshop = 27, exit = 28,
+    firstDetail = 37, needs = 40, chosenUpgrade = 41, chosenName = 42, chosenBorder = 43, cost = 44, lesson = 45,
+    chosenLevel = 48, notice = 49,
+    workshop = 50, workshopName = 51, workshopTitle = 52, owned = 60,
+    firstPage = 100, allMachinesPage = 103, otherWorkshopPage = 104,
+    leave = 30720, leaveToo = 30721, buy = 30722, buyToo = 30723,
+})
+
+local function part(w: World.Window, number: C.Control, change: (World.Item) -> ())
     local item = w:part(number)
     if item then change(item) end
 end
 
-local function write(w: World.Window, number: number, text: string)
+local function write(w: World.Window, number: C.Control, text: string)
     part(w, number, function(item) item.text = text end)
 end
 
-local function reveal(w: World.Window, number: number, on: boolean)
+local function reveal(w: World.Window, number: C.Control, on: boolean)
     part(w, number, function(item) item.visible = on end)
 end
 
-local function draw(w: World.Window, number: number, frame: number, file: string?)
+local function draw(w: World.Window, number: C.Control, frame: C.Frame, file: string?)
     part(w, number, function(item)
         if file then item.picture = file end
         item.frame = frame
     end)
 end
 
-local function explain(w: World.Window, number: number, text: string)
+local function explain(w: World.Window, number: C.Control, text: string)
     part(w, number, function(item) item.help = text end)
 end
 
-local function hit(w: World.Window, item: World.Item, first: number, last: number): number?
+local function hit(w: World.Window, item: World.Item, first: C.Control, last: C.Control): C.Control?
     for number = first, last do
         if item == w:part(number) then return number end
     end
     return nil
 end
 
-local function furnish(w: World.Window, shop: number)
+local function furnish(w: World.Window, shop: Artisan)
     local text = T.advanced_classes.workshop
     draw(w, 50, shop)
     for number = 51, 52 do write(w, number, shopName(shop)) end
@@ -131,7 +151,7 @@ local function furnish(w: World.Window, shop: number)
     write(w, 26, text.allMachines())
     write(w, 27, shopName(1 - shop))
     write(w, 28, text.exit())
-    if shop == enchanter then
+    if shop == artisan.enchanter then
         part(w, 0, function(item) item.picture = "dl_wm_1.pcx" end)
         for _, number in ipairs({1, 2, 3, 41}) do draw(w, number, 0, "wm_ench.def") end
         draw(w, 103, 0, "enchant.def")
@@ -142,7 +162,7 @@ local function furnish(w: World.Window, shop: number)
     for number = 100, 104 do part(w, number, function(item) item.clickable = true end) end
 end
 
-local function paint(w: World.Window, hero: World.Hero, shop: number, page: number, chosen: number?)
+local function paint(w: World.Window, hero: World.Hero, shop: Artisan, page: B.Machine, chosen: Records.Upgrade?)
     local text, leader = T.advanced_classes.workshop, Facts.leader(hero)
     for i = 0, 2 do
         local id = shop * 12 + page * 3 + i
@@ -182,8 +202,8 @@ local function paint(w: World.Window, hero: World.Hero, shop: number, page: numb
 end
 
 -- True if the player goes on to the other workshop.
-local function counter(w: World.Window, hero: World.Hero, shop: number): boolean
-    local page, chosen: number? = 0, nil
+local function counter(w: World.Window, hero: World.Hero, shop: Artisan): boolean
+    local page: B.Machine, chosen: Records.Upgrade? = 0, nil
     furnish(w, shop)
     while true do
         paint(w, hero, shop, page, chosen)
@@ -203,7 +223,7 @@ local function counter(w: World.Window, hero: World.Hero, shop: number): boolean
 end
 
 -- The same with the dialogs of the game, without the files of the mod.
-local function plain(hero: World.Hero, shop: number): boolean
+local function plain(hero: World.Hero, shop: Artisan): boolean
     local text, ui = T.advanced_classes.workshop, World.ui
     local pages: {string} = {}
     for _, item in ipairs(machines) do table.insert(pages, G.name("artifact", item)) end
@@ -233,7 +253,7 @@ local function plain(hero: World.Hero, shop: number): boolean
     end
 end
 
-local function visit(hero: World.Hero, first: number)
+local function visit(hero: World.Hero, first: Artisan)
     local ui, shop = World.ui, first
     while true do
         local w = ui:layout("wm_upg_d.txt", 50, false)
@@ -257,7 +277,7 @@ local function service(e: E.Clicked, r: E.ClickedResult)
     local hero = customer(e)
     if not hero then return end
     r.handled = true
-    visit(hero, if e.button == "ac.enchanter" then enchanter else smith)
+    visit(hero, if e.button == "ac.enchanter" then artisan.enchanter else artisan.smith)
 end
 
 -- The right button on the smithy or the mage guild.
@@ -268,7 +288,7 @@ local function workshop(e: E.Clicked, r: E.ClickedResult)
     -- A town without a hall is a ruin.
     local ruins = G.enabled("demolition")
     if ruins and town.hall == 0 then return end
-    visit(hero, if guild then enchanter else smith)
+    visit(hero, if guild then artisan.enchanter else artisan.smith)
     -- The question whether to tear the building down may come next. That for
     -- a guild waits until no dwelling and no Grail stands in the town.
     local asked = ruins

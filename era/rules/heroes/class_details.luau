@@ -134,7 +134,7 @@ end
 -- What the troops of an Explorer have gained by themselves.
 local function gathered(hero: W.Hero): Detail?
     local career = A.following(hero)
-    if career.path ~= A.Explorer or career.level ~= 5 then return nil end
+    if career.path ~= A.path.explorer or career.level ~= 5 then return nil end
     local text = T.advanced_classes.career.weeklyGrowth()
     for tier = 1, 7 do text ..= "\nTier " .. tostring(tier) .. "   " .. tostring(Mornings.gathered(hero, tier)) end
     return {text = text, picture = {}}
