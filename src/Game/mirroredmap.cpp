@@ -384,117 +384,76 @@ i32 GuildSpells(const town& where, i32 level)
     return MAGE_GUILD_LEVELS + 1 - level + (where.townType == eTownTower ? 1 : 0);
 }
 
-// Somewhere on a large mirrored map a mage guild has Town Portal, one
-// Dimension Door and one Fly. A spell none has takes the place of another
-// in a guild above, which that below copies.
-void OfferTravelSpells()
+// A level's places in the guilds above, and how many of them hold a spell.
+i32 CountGuildPlaces(i32 level)
+{
+    const std::vector<town>& towns = gpGame->townPool;
+    i32 places = 0;
+    for (size_t i = 0; i < towns.size(); ++i) {
+        if (GuildHasLevel(towns[i], level))
+            places += GuildSpells(towns[i], level);
+    }
+    return places;
+}
+
+i32 CountGuildSpell(i32 level, SpellID spell)
+{
+    const std::vector<town>& towns = gpGame->townPool;
+    i32 found = 0;
+    for (size_t i = 0; i < towns.size(); ++i) {
+        for (i32 slot = 0; GuildHasLevel(towns[i], level) && slot < GuildSpells(towns[i], level);
+             ++slot) {
+            if (towns[i].townSpells[level - 1][slot] == spell)
+                ++found;
+        }
+    }
+    return found;
+}
+
+// Puts a spell on one of the level's places, counted from 0 over those that
+// do not hold the spell to spare.
+void PutGuildSpell(i32 level, i32 place, SpellID spell, SpellID spared)
 {
     std::vector<town>& towns = gpGame->townPool;
-    size_t i;
-    i32 slot;
-    i32 fourthSlots = 0;
-    i32 fifthSlots = 0;
-    i32 doors = 0;
-    i32 flights = 0;
-    bool portal = false;
-    for (i = 0; i < towns.size(); ++i) {
-        const town& where = towns[i];
-        if (GuildHasLevel(where, 5)) {
-            fifthSlots += GuildSpells(where, 5);
-            for (slot = 0; slot < GuildSpells(where, 5); ++slot) {
-                if (where.townSpells[4][slot] == eSpellDimensionWalk)
-                    ++doors;
-                if (where.townSpells[4][slot] == eSpellFlight)
-                    ++flights;
+    for (size_t i = 0; i < towns.size(); ++i) {
+        for (i32 slot = 0; GuildHasLevel(towns[i], level) && slot < GuildSpells(towns[i], level);
+             ++slot) {
+            SpellID& taught = towns[i].townSpells[level - 1][slot];
+            if (taught == spared)
+                continue;
+            if (place == 0) {
+                taught = spell;
+                return;
             }
-        }
-        if (GuildHasLevel(where, 4)) {
-            fourthSlots += GuildSpells(where, 4);
-            for (slot = 0; slot < GuildSpells(where, 4); ++slot) {
-                if (where.townSpells[3][slot] == eSpellPortal)
-                    portal = true;
-            }
+            --place;
         }
     }
+}
 
-    if (!portal && fourthSlots > 0) {
-        i32 place = Random(0, fourthSlots - 1);
-        for (i = 0; i < towns.size(); ++i) {
-            if (!GuildHasLevel(towns[i], 4))
-                continue;
-            const i32 count = GuildSpells(towns[i], 4);
-            if (place < count) {
-                towns[i].townSpells[3][place] = eSpellPortal;
-                break;
-            }
-            place -= count;
-        }
-    }
+// Somewhere on a large mirrored map a mage guild has Town Portal, one
+// Dimension Door and one Fly. A spell none has takes the place of another
+// in a guild above, which that below copies. Dimension Door and Fly do not
+// take each other's place while there is any other.
+void OfferTravelSpells()
+{
+    const i32 fourth = CountGuildPlaces(4);
+    if (fourth > 0 && CountGuildSpell(4, eSpellPortal) == 0)
+        PutGuildSpell(4, Random(0, fourth - 1), eSpellPortal, eSpellNone);
 
-    if (fifthSlots == 0)
-        return;
-    // The places counted are those of other spells. Where a guild has one
-    // of the two next to another spell, HD's arithmetic can hit the wrong
-    // one of the Tower's two places, or none; kept as it is.
-    i32 others = fifthSlots - doors - flights;
-    if (doors == 0) {
-        const bool passOver = others > 0 && flights > 0;
-        if (others == 0) {
-            others = 1;
-            if (flights > 0)
-                --flights;
-        }
-        i32 place = Random(0, others - 1);
-        for (i = 0; others > 0 && i < towns.size(); ++i) {
-            if (!GuildHasLevel(towns[i], 5))
-                continue;
-            SpellID* const spells = towns[i].townSpells[4];
-            const i32 count = GuildSpells(towns[i], 5);
-            if (passOver) {
-                for (slot = 0; slot < count; ++slot) {
-                    if (spells[slot] != eSpellFlight)
-                        --place;
-                }
-            } else {
-                place -= count;
-            }
-            if (place >= 0)
-                continue;
-            if (spells[place + count] == eSpellFlight)
-                --flights;
-            // One place too low in a Tower; the lowest is then the unused
-            // sixth of the level below.
-            if (place + 1 >= 0)
-                spells[place + 1] = eSpellDimensionWalk;
-            else
-                towns[i].townSpells[3][MAGE_GUILD_COLUMNS - 1] = eSpellDimensionWalk;
-            --others;
-            break;
-        }
+    const i32 fifth = CountGuildPlaces(5);
+    if (fifth > 0 && CountGuildSpell(5, eSpellDimensionWalk) == 0) {
+        const i32 others = fifth - CountGuildSpell(5, eSpellFlight);
+        if (others > 0)
+            PutGuildSpell(5, Random(0, others - 1), eSpellDimensionWalk, eSpellFlight);
+        else
+            PutGuildSpell(5, 0, eSpellDimensionWalk, eSpellNone);
     }
-    if (flights == 0) {
-        const bool passOver = others > 0;
-        if (others == 0 && doors > 1)
-            others = 1;
-        i32 place = Random(0, others - 1);
-        for (i = 0; others > 0 && i < towns.size(); ++i) {
-            if (!GuildHasLevel(towns[i], 5))
-                continue;
-            SpellID* const spells = towns[i].townSpells[4];
-            const i32 count = GuildSpells(towns[i], 5);
-            if (passOver) {
-                for (slot = 0; slot < count; ++slot) {
-                    if (spells[slot] != eSpellDimensionWalk)
-                        --place;
-                }
-            } else {
-                place -= count;
-            }
-            if (place < 0) {
-                spells[place + count] = eSpellFlight;
-                break;
-            }
-        }
+    if (fifth > 0 && CountGuildSpell(5, eSpellFlight) == 0) {
+        const i32 doors = CountGuildSpell(5, eSpellDimensionWalk);
+        if (fifth > doors)
+            PutGuildSpell(5, Random(0, fifth - doors - 1), eSpellFlight, eSpellDimensionWalk);
+        else if (doors > 1)
+            PutGuildSpell(5, 0, eSpellFlight, eSpellNone);
     }
 }
 
