@@ -326,6 +326,7 @@ bool visiting(const hero& who, const type_point& at, bool human)
         return false;
     Visiting e = { who.id, square(at), human };
     VisitingResult r = {0};
+    const World::Reception reception(human);
     return taken(onVisiting, e, r);
 }
 
@@ -335,6 +336,7 @@ bool taking(const hero& who, const type_point& at, bool human)
         return false;
     Taking e = { who.id, square(at), human };
     TakingResult r = {0};
+    const World::Reception reception(human);
     return taken(onTaking, e, r);
 }
 

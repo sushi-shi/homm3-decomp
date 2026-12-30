@@ -167,6 +167,22 @@ bool watching()
     return unsigned(giCurPlayer) < kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
 }
 
+static bool s_visitor;
+Reception::Reception(bool human) : m_before(s_visitor) { s_visitor = human; }
+Reception::~Reception() { s_visitor = m_before; }
+
+bool facing()
+{
+    if (!watching())
+        return false;
+    if (s_visitor) {
+        s_visitor = false;
+        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, advManager::BOTTOM_VIEW_DEFAULT_TIME);
+        gpAdvManager->UpdBottomView(false, true, true);
+    }
+    return true;
+}
+
 bool validName(const char* name, unsigned longest)
 {
     return name[strspn(name, " \t\r\n")] && strlen(name) <= longest && !strchr(name, '%');

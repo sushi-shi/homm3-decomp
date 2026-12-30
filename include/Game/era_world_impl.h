@@ -117,6 +117,16 @@ int spellMastery(combatManager& battle, int side, int spell, const army* target)
 void endTimedChanges();
 // Dialogs belong to the person at this computer during their own turn.
 bool watching();
+// The same before a dialog opens. In a person's visit to a place of the map
+// the first one puts the hero back into the panel at the lower right, where a
+// message or the day may still hide the skills that the dialog is about.
+bool facing();
+class Reception {
+    bool m_before;
+public:
+    explicit Reception(bool human);
+    ~Reception();
+};
 // A person plays this color at this computer, whoever has the turn.
 bool present(const playerData& self);
 

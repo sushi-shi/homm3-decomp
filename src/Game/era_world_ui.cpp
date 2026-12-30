@@ -116,8 +116,8 @@ int show(Call& c, bool ask, bool seen)
 
 // -------------------------------------------------------------- UI, dialogs
 
-int uiMessage(Call& c) { return show(c, false, watching()); }
-int uiAsk(Call& c) { return show(c, true, watching()); }
+int uiMessage(Call& c) { return show(c, false, facing()); }
+int uiAsk(Call& c) { return show(c, true, facing()); }
 int playerMessage(playerData& self, Call& c) { return show(c, false, present(self)); }
 int playerAsk(playerData& self, Call& c) { return show(c, true, present(self)); }
 
@@ -138,7 +138,7 @@ int uiChoose(Call& c)
     std::vector<type_dialog_resource> shown;
     if (!pictures(c, shown) || shown.empty())
         return fault(c, badPictures);
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     std::auto_ptr<Box> box(new Box);
     if (strlen(c.text) >= sizeof(box->text))
@@ -162,7 +162,7 @@ int uiFlag(Call& c)
     for (int i = 0; i < c.listc; ++i)
         if (unsigned(c.list[i]) >= kNumPlayers)
             return fault(c, "a color is 0 red to 7 pink");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     const int color = askFlag(c.text ? c.text : "", c.list, c.listc, c.more && *c.more ? c.more : NULL);
     return color >= -1 ? number(c, color) : refuse(c, "cancelled");
@@ -174,7 +174,7 @@ int uiPick(Call& c)
     splitRows(c.more, lines);
     if (lines.empty() || lines.size() > 256)
         return fault(c, "a list needs 1 to 256 rows");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     const int row = pickRow(c.text, lines);
     return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
@@ -187,7 +187,7 @@ int uiRadio(Call& c)
     splitRows(c.more, rows);
     if (rows.empty() || rows.size() > Most || c.args[2] < 1 || c.args[2] > int(rows.size()))
         return fault(c, "a list with one mark needs 1 to 12 rows, and the mark is on one of them");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     const char* lines[Most];
     for (unsigned i = 0; i < rows.size(); ++i)
@@ -236,7 +236,7 @@ int uiNumbers(Call& c)
     int i;
     if (c.listc < 1 || c.listc > 4 || c.args[3] < 0)
         return fault(c, "a line holds one to four numbers from 0");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     for (i = 0; i < c.listc; ++i)
         values[i] = c.list[i];
@@ -258,7 +258,7 @@ int uiCheck(Call& c)
         return fault(c, "a list with check marks needs 1 to 12 rows");
     if (strlen(c.text) >= sizeof(box->text))
         return fault(c, "the text is too long");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     beginBox(*box, BoxCheck, c.text);
     box->count = rows.size();
@@ -283,7 +283,7 @@ int uiAmount(Call& c)
     const int low = c.args[2], high = c.args[3];
     if (low < 0 || high < low)
         return fault(c, "an amount needs a range from 0 upward");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     for (;;) {
         char line[64];
@@ -300,7 +300,7 @@ int uiInput(Call& c)
     char line[64];
     if (c.args[2] < 1 || c.args[2] >= int(sizeof(line)))
         return fault(c, "a line holds 1 to 63 characters");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     // The window has no line to write into without words above it.
     const char* prompt = *c.more ? c.more : " ";
@@ -344,7 +344,7 @@ int uiShop(Call& c)
         choice.add(c.list[i], c.list[i + 1]);
     }
     const playerData* payer = findPlayer(buyer->playerOwner);
-    if (!payer || !watching())
+    if (!payer || !facing())
         return refuse(c, "nobody can choose");
     chooseStock(*buyer, *payer, choice);
     for (int page = 0; page < choice.pages(); ++page)
@@ -1134,7 +1134,7 @@ static int openWindow(Call& c, const playerData* player)
     enum { Least = 128 };
     if (c.args[0] < Least || c.args[1] < Least || c.args[0] > SCREEN_WIDTH || c.args[1] > SCREEN_HEIGHT)
         return fault(c, "a window has at least 128 by 128 pixels and at most 800 by 600");
-    if (player ? !present(*player) : !watching())
+    if (player ? !present(*player) : !facing())
         return refuse(c, "nobody is watching");
     if (s_windows.size() >= MostWindows)
         return refuse(c, "too many windows are open");
@@ -1150,7 +1150,7 @@ int uiLayout(Call& c)
 {
     if (!plainName(c.text))
         return fault(c, "a layout is the name of a file without a folder");
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody is watching");
     if (s_windows.size() >= MostWindows)
         return refuse(c, "too many windows are open");

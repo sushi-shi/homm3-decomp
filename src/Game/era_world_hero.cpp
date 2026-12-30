@@ -498,7 +498,7 @@ int heroDetach(hero& self, Call& c)
 {
     if (c.listc % 2 || c.listc > 2 * armyGroup::ARMY_GROUP_SLOT_COUNT)
         return fault(c, "expected up to seven pairs of a creature and a number");
-    if (!gpGame->IsLocalHuman(self.playerOwner) || !watching())
+    if (!gpGame->IsLocalHuman(self.playerOwner) || !facing())
         return refuse(c, "nobody can answer");
     armyGroup away;
     int slot;
@@ -551,7 +551,7 @@ int heroOfferTroops(hero& self, Call& c)
         AI_join_decision(&self, TCreatureType(unit), short(min(count, int(SHRT_MAX))));
         return Done;
     }
-    if (!watching())
+    if (!facing())
         return refuse(c, "nobody can answer");
     do_monster_join_dialog(&self, TCreatureType(unit), count);
     return Done;
