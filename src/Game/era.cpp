@@ -43,6 +43,7 @@
 #include "kbwin.h"
 #include "winmgr.h"
 #include "text.h"
+#include "townmgr_globals.h"
 #include "era_hooks.h"
 #include "era_input.h"
 #include "era_rules.h"
@@ -583,8 +584,12 @@ void endScenario()
     restoreSpells();
     restoreBalance();
     classTemplates(true);
-    if (s_ruleGame.session)
+    if (s_ruleGame.session) {
         pluginTables(true);
+        // "game bug fixes extended.dll" (0x10006120): the cheat that builds
+        // whole towns ends with the game in which it was typed.
+        townCheat = false;
+    }
     closeRuntime();
     configureUpgrades();
     Troops::newOccupants();

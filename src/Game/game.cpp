@@ -3103,7 +3103,8 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
     // Retail bug: loading a game does not turn the town building cheat off,
     // and neither does starting a new scenario. Only a restart, a campaign
     // map and the tutorial do. The next town screen then builds everything,
-    // without marking its player as a cheater.
+    // without marking its player as a cheater. With ERA Era::endScenario
+    // ends it.
     SetupOrigData();
     if (bIsOrigData)
         return 0;
