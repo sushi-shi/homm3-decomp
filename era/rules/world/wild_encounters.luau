@@ -10,7 +10,7 @@ local game, ui = W.game, W.ui
 
 -- A band replaces another with a fresh temper. It can flee and grow but
 -- never joins anybody.
-local function replace(band: W.Object, count: number, level: number, unit: number, promotion: number)
+local function replace(band: W.Object, count: C.Amount, level: C.Amount, unit: C.Creature, promotion: Draw.Promotion)
     local size = if promotion == 0 then math.min(4095, count) else G.measure("power", count, {
         of = if unit == U.ghost then "wild_ghosts" else "wild_monsters",
         rank = promotion, level = level, low = 1, high = 4095, creature = unit, quantity = count,
@@ -21,14 +21,14 @@ local function replace(band: W.Object, count: number, level: number, unit: numbe
     end
 end
 
-local recruits: {[number]: {number}} = {
+local recruits: {[number]: {C.Creature}} = {
     [3] = {U.santaGremlin, U.sylvanCentaur},
     [4] = {U.fireMessenger, U.earthMessenger, U.airMessenger, U.waterMessenger},
     [5] = {U.warZealot, U.arcticSharpshooter, U.lavaSharpshooter, U.werewolf},
     [6] = {U.nightmare, U.gorynych, U.hellSteed, U.sorceress},
 }
 
-local function draw(band: W.Object, unit: number, level: number, count: number)
+local function draw(band: W.Object, unit: C.Creature, level: C.Amount, count: C.Amount)
     local monsters = G.enabled("wild_monsters")
     local ghosts = level == 3 and G.enabled("wild_ghosts")
     if not monsters and not ghosts then return end
@@ -64,7 +64,8 @@ local function draw(band: W.Object, unit: number, level: number, count: number)
             })
             local share = math.min(remaining, weight * chance)
             if ticket < share then
-                local promotion = if candidate == U.sylvanCentaur or candidate == U.gorynych then 1 else 0
+                local promotion: Draw.Promotion =
+                    if candidate == U.sylvanCentaur or candidate == U.gorynych then 1 else 0
                 replace(band, count, level, candidate, promotion)
                 return
             end
@@ -118,6 +119,11 @@ local function grounds(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
+-- What a scroll becomes: a pile of gold, or a chest with a purse of three
+-- sizes or with an artifact.
+type Prize = number
+local prize = table.freeze({none = 0, pile = 1, smallPurse = 2, fairPurse = 3, largePurse = 4, artifactChest = 5})
+
 local treasureClass = 1
 local function scrolls(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, scroll in ipairs(game:objects(O.spellScroll)) do
@@ -125,7 +131,7 @@ local function scrolls(_: E.MapPrepared, _: E.MapPreparedResult)
         if not spell then continue end
         local level = spell.level
         if level < 1 or level > G.measure("limit", 0, {high = 5}) then continue end
-        local rank = Draw.prizeRank(5)
+        local rank: Prize = Draw.prizeRank(5)
         if rank == 1 then
             local base = G.roll(0, 5) * 100
             local gold = G.measure("reward", base, {rank = rank, level = level, low = 100, high = 1000000})

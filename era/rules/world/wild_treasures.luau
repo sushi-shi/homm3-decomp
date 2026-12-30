@@ -14,38 +14,40 @@ local function rarities(_: E.Configuring, _r: E.ConfiguringResult)
     end
 end
 
--- The first five counters measure spacing between drops. The last three
--- count rare items across the whole map, regardless of spacing.
-local officers, relics, majors, minors, sets = 0, 1, 2, 3, 4
-local shields, rings, axes = 5, 6, 7
-local pools: {[number]: {number}} = {
-    [officers] = {
+-- What is counted. The first five measure the spacing between drops. The last
+-- three count rare items across the whole map, regardless of spacing.
+type Tally = number
+local tally = table.freeze({
+    officers = 0, relics = 1, majors = 2, minors = 3, sets = 4, shields = 5, rings = 6, axes = 7,
+})
+local pools: {[Tally]: {C.Item}} = {
+    [tally.officers] = {
         I.axeOfSmashing, I.mithrilMail, I.swordOfSharpness, I.helmOfImmortality, I.pendantOfSorcery,
         I.bootsOfHaste, I.bowOfSeeking, I.dragonEyeRing, I.hardenedShield,
     },
-    [relics] = {I.diplomatsSuit, I.miredInNeutrality, I.ironfistOfTheOgre, I.dragonheart, I.gateKey},
-    [majors] = {I.crimsonShieldOfRetribution, I.slavasRingOfPower},
-    [minors] = {I.warlordsBanner},
-    [sets] = {I.barbarianLordsAxeOfFerocity},
+    [tally.relics] = {I.diplomatsSuit, I.miredInNeutrality, I.ironfistOfTheOgre, I.dragonheart, I.gateKey},
+    [tally.majors] = {I.crimsonShieldOfRetribution, I.slavasRingOfPower},
+    [tally.minors] = {I.warlordsBanner},
+    [tally.sets] = {I.barbarianLordsAxeOfFerocity},
 }
-local limits: {[number]: number} = {
-    [I.crimsonShieldOfRetribution] = shields, [I.slavasRingOfPower] = rings,
-    [I.barbarianLordsAxeOfFerocity] = axes,
+local limits: {[C.Item]: Tally} = {
+    [I.crimsonShieldOfRetribution] = tally.shields, [I.slavasRingOfPower] = tally.rings,
+    [I.barbarianLordsAxeOfFerocity] = tally.axes,
 }
 
-local function interval(counter: number): number
+local function interval(counter: Tally): C.Amount
     return G.measure("limit", 0, {rank = counter + 1, low = 1, high = 32767})
 end
 
-type Counters = {[number]: number}
-local function due(counters: Counters, counter: number): boolean
+type Counters = {[Tally]: C.Amount}
+local function due(counters: Counters, counter: Tally): boolean
     counters[counter] = math.min(2147483647, counters[counter] + 1)
     return counters[counter] >= interval(counter)
 end
 
-local function draw(counters: Counters, counter: number, stock: {[number]: boolean}): number?
+local function draw(counters: Counters, counter: Tally, stock: {[C.Item]: boolean}): C.Item?
     local cap = G.measure("limit", 0)
-    local valid: {number} = {}
+    local valid: {C.Item} = {}
     for _, id in ipairs(pools[counter]) do
         local limit = limits[id]
         if stock[id] and (not limit or counters[limit] < cap) then table.insert(valid, id) end
@@ -60,19 +62,24 @@ end
 
 -- The replacement of one artifact, and whether it counts as a minor one
 -- for the rest of the game.
-local function choose(old: W.Artifact, counters: Counters, stock: {[number]: boolean}, officer: boolean): (number?, boolean)
+local function choose(old: W.Artifact, counters: Counters, stock: {[C.Item]: boolean},
+    officer: boolean): (C.Item?, boolean)
     local id, quality = old.id, old.quality
     if id >= I.angelicAlliance then
-        if due(counters, sets) and not G.enabled("no_ferocity") then return draw(counters, sets, stock), false end
+        if due(counters, tally.sets) and not G.enabled("no_ferocity") then
+            return draw(counters, tally.sets, stock), false
+        end
         return nil, false
     elseif quality == 4 then
-        return if due(counters, relics) then draw(counters, relics, stock) else nil, false
+        return if due(counters, tally.relics) then draw(counters, tally.relics, stock) else nil, false
     end
-    local item: number? = nil
-    if quality == 3 and due(counters, majors) then item = draw(counters, majors, stock) end
-    if quality == 2 and due(counters, minors) then item = draw(counters, minors, stock) end
-    if item or not officer or quality < 1 or quality > 3 or not due(counters, officers) then return item, false end
-    item = draw(counters, officers, stock)
+    local item: C.Item? = nil
+    if quality == 3 and due(counters, tally.majors) then item = draw(counters, tally.majors, stock) end
+    if quality == 2 and due(counters, tally.minors) then item = draw(counters, tally.minors, stock) end
+    if item or not officer or quality < 1 or quality > 3 or not due(counters, tally.officers) then
+        return item, false
+    end
+    item = draw(counters, tally.officers, stock)
     return item, item ~= nil
 end
 
@@ -80,7 +87,7 @@ end
 -- the victory condition asks for stays, and none is placed as a shortcut.
 local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
     local found: {W.Object} = {}
-    local copies: {[number]: number} = {}
+    local copies: {[C.Item]: C.Amount} = {}
     for _, object in ipairs(game:objects(O.artifact)) do
         if object.kind == O.artifact then
             table.insert(found, object)
@@ -92,12 +99,12 @@ local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
     local commanders = G.provider("commanders") ~= nil and game:creature(C.creature.paladinA) ~= nil
     local officer = commanders or G.enabled("commander_gear")
     local counters: Counters = {}
-    for i = officers, sets do counters[i] = G.roll(0, interval(i) - 1) end
-    counters[shields] = copies[I.crimsonShieldOfRetribution] or 0
-    counters[rings] = copies[I.slavasRingOfPower] or 0
-    counters[axes] = copies[I.barbarianLordsAxeOfFerocity] or 0
-    local stock: {[number]: boolean} = {}
-    for counter = officers, sets do
+    for i = tally.officers, tally.sets do counters[i] = G.roll(0, interval(i) - 1) end
+    counters[tally.shields] = copies[I.crimsonShieldOfRetribution] or 0
+    counters[tally.rings] = copies[I.slavasRingOfPower] or 0
+    counters[tally.axes] = copies[I.barbarianLordsAxeOfFerocity] or 0
+    local stock: {[C.Item]: boolean} = {}
+    for counter = tally.officers, tally.sets do
         for _, id in ipairs(pools[counter]) do
             local item = game:artifact(id)
             stock[id] = item ~= nil and not item.goal and not item.disabled and not item.banned

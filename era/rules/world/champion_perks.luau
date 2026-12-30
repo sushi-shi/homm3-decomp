@@ -11,11 +11,11 @@ local text = T.rebalanced_heroes
 
 -- A portrait and the hero it describes use the same specialty.
 type Talent = {
-    kind: number, target: number, title: string, detail: string,
-    attack: number?, defense: number?, damage: number?, alternate: number?, upgrade: number?,
+    kind: C.Specialty, target: number, title: string, detail: string,
+    attack: number?, defense: number?, damage: number?, alternate: C.Creature?, upgrade: C.Creature?,
 }
 
-local function apply(hero: number, talent: Talent)
+local function apply(hero: C.Hero, talent: Talent)
     local rules = W.game.rules
     if not rules:specialty(hero, talent.kind, talent.target, talent.alternate or -1, talent.upgrade or -1,
         talent.attack or 0, talent.defense or 0, talent.damage or 0) then return end
@@ -23,12 +23,12 @@ local function apply(hero: number, talent: Talent)
     rules:specialtyPicture(hero, -1)
 end
 
-local function specialty(id: number): Talent
+local function specialty(id: C.Skill): Talent
     local name = G.name("skill", id)
     return {kind = C.specialty.secondarySkill, target = id, title = name, detail = text.skillBonus({skill = name})}
 end
 
-local function fixed(id: number, attack: number, defense: number, damage: number): Talent
+local function fixed(id: C.Creature, attack: C.Amount, defense: C.Amount, damage: C.Amount): Talent
     local name = G.name("units", id)
     return {
         kind = C.specialty.creatureUniversal, target = id, title = name,
@@ -37,14 +37,14 @@ local function fixed(id: number, attack: number, defense: number, damage: number
     }
 end
 
-local function training(id: number, upgrade: number, other: number?): Talent
+local function training(id: C.Creature, upgrade: C.Creature, other: C.Creature?): Talent
     local from, to = G.name("units", id), G.name("units", upgrade)
     local detail = if other then text.jointTraining({first = from, second = G.name("units", other), to = to})
         else text.training({from = from, to = to})
     return {kind = C.specialty.creatureUpgrade, target = id, alternate = other or id, upgrade = upgrade, title = to, detail = detail}
 end
 
-local function ability(hero: number): Talent?
+local function ability(hero: C.Hero): Talent?
     if G.enabled("specialization") and hero ~= C.hero.thant then return nil end
     if Policy.neutralTown() and hero >= C.hero.pasis and hero <= C.hero.kalt then return nil end
     if hero == C.hero.ufretin then return training(unit.dwarf, unit.battleDwarf)
@@ -92,7 +92,8 @@ local function neutral(_: E.Configuring, _r: E.ConfiguringResult)
     apply(hero.pasis, fixed(unit.werewolf, 2, 1, 2))
     apply(hero.thunar, specialty(skill.estates))
     apply(hero.ignissa, specialty(skill.battlefieldBallistics))
-    apply(hero.lacus, {kind = C.specialty.speed, target = 2, title = note.speed(), detail = note.speedBonus()})
+    apply(hero.lacus, {kind = C.specialty.speed, target = 2 :: C.Amount,
+        title = note.speed(), detail = note.speedBonus()})
     apply(hero.monere, fixed(unit.sorceress, 3, 3, 3))
     apply(hero.erdamon, specialty(skill.defense))
     apply(hero.fiur, {kind = C.specialty.creature, target = unit.fireMessenger, title = note.messengers(),

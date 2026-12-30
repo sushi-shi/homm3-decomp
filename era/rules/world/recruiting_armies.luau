@@ -7,11 +7,12 @@ local W = require("../api/world")
 local unit = C.creature
 
 -- Third stack by hero, with minimum and maximum headcounts.
-local knights = {
+type Company = {C.Amount | C.Creature}
+local knights: {Company} = {
     {unit.heavyCrossbowman, 1, 1}, {unit.heavyCrossbowman, 1, 2}, {unit.griffin, 1, 3}, {unit.waterElemental, 1, 3},
     {unit.halberdier, 1, 2}, {unit.halberdier, 2, 3}, {unit.lightCrossbowman, 1, 2}, {unit.halberdier, 1, 4},
 }
-local rangers = {
+local rangers: {Company} = {
     {unit.heavyCrossbowman, 1, 2}, {unit.battleDwarf, 4, 6}, {unit.woodElf, 1, 2}, {unit.treefolk, 1, 1},
     {unit.dwarf, 2, 4}, {unit.grandElf, 1, 1}, {unit.dwarf, 1, 4}, {unit.woodElf, 1, 1},
 }
@@ -19,7 +20,7 @@ local rangers = {
 local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
     if not e.hero or W.game.generated and G.enabled("balanced_army") then return end
     local hero = e.hero.id
-    local function stack(slot: number, id: number, low: number, high: number)
+    local function stack(slot: C.Amount, id: C.Creature, low: C.Amount, high: C.Amount)
         r.creature[slot] = id
         r.low[slot] = low
         r.high[slot] = high
@@ -56,9 +57,9 @@ local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
 end
 
 -- What the hero has in the seven places, and what the hero gets.
-type Stack = {unit: number, count: number}
-local function rearm(hero: number, army: {Stack})
-    local function put(slot: number, id: number, count: number)
+type Stack = {unit: C.Creature, count: C.Amount}
+local function rearm(hero: C.Hero, army: {Stack})
+    local function put(slot: C.Amount, id: C.Creature, count: C.Amount)
         army[slot + 1] = {unit = id, count = count}
     end
 

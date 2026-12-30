@@ -17,7 +17,7 @@ local courts = {
 }
 
 local function court(vault: W.Object)
-    local level = if vault.kind == utopia then vault.grade else 0
+    local level: C.Row = if vault.kind == utopia then vault.grade else 0
     local army = vault.guards
     if level == 0 or not army then return end
     local counts: {number} = {}

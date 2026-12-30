@@ -9,8 +9,17 @@ local game = W.game
 
 -- Higher difficulties burden a person more.
 local function burdened(owner: W.Player?): boolean
-    return Draw.succeeds("random_starts", if owner and owner.human then 1 else 0, game.difficulty)
+    return Draw.succeeds("random_starts", if owner and owner.human then 1 :: Draw.Owner else 0 :: Draw.Owner,
+        game.difficulty)
 end
+
+-- What a town cannot build: the highest level of its guild, the resource silo,
+-- in a Fortress the Glyphs of Fear, or the upgrade of the dwelling of a tier.
+type Ban = number
+local ban = table.freeze({
+    guild = 0, silo = 1,
+    tierOne = 2, tierTwo = 3, tierThree = 4, tierFour = 5, tierFive = 6, tierSix = 7, tierSeven = 8,
+})
 
 -- Three passes over all towns. A building that stands, or that the town
 -- cannot have anyway, wastes the draw.
@@ -21,7 +30,7 @@ local function buildings(_: E.MapPrepared, _: E.MapPreparedResult)
             local town = object.town
             if not town or town.goal or not burdened(town.owner) then continue end
             local faction = town.faction
-            local pick = G.roll(0, 8)
+            local pick: Ban = G.roll(0, 8)
             if pick == 0 then
                 town:forbid(if faction == 0 then 3 elseif faction == 6 or faction == 7 then 2 else 4)
             elseif pick == 1 then
@@ -34,11 +43,11 @@ local function buildings(_: E.MapPrepared, _: E.MapPreparedResult)
 end
 
 -- Visit prohibitions leave compulsory routes, prisons and resources accessible.
-local curses = {
+local curses: {C.Fate} = {
     2, 4, 6, 10, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 37,
     39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53, 55, 56, 57, 58, 59, 60, 61,
 }
-local penalties: {[number]: number} = {[2] = -1, [4] = 50, [6] = 3, [10] = 50}
+local penalties: {[C.Fate]: C.Amount} = {[2] = -1, [4] = 50, [6] = 3, [10] = 50}
 local function burdens(_: E.MapPrepared, _: E.MapPreparedResult)
     if game.campaign then return end
     for _ = 1, 3 do
@@ -50,7 +59,7 @@ local function burdens(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-local patrols: {[number]: {{number}}} = {
+local patrols: {[C.Resource]: {{C.Creature}}} = {
     [R.mercury] = {{U.gog, U.hellHound, U.imp}, {U.zombie, U.wight, U.skeleton}},
     [R.sulfur] = {{U.harpy, U.beholder, U.troglodyte}, {U.primitiveLizardman, U.serpentFly, U.gnoll}},
     [R.crystal] = {{U.dwarf, U.woodElf, U.centaur}, {U.goblinWolfRider, U.orc, U.goblin}},
@@ -103,7 +112,7 @@ local general = {S.pathfinding, S.logistics, S.scouting, S.diplomacy, S.navigati
 local magical = {S.wisdom, S.mysticism, S.schoolOfAirMagic, S.schoolOfWaterMagic, S.schoolOfFireMagic, S.schoolOfEarthMagic, S.intelligence, S.sorcery, S.magicResistance}
 local pools = {military, general, magical}
 
-local function draw(pool: {number}, faction: number): number
+local function draw(pool: {C.Skill}, faction: C.Faction): C.Skill
     local skill = pool[1 + G.roll(0, #pool - 1)]
     if faction == 4 and (skill == S.leadership or skill == S.diplomacy or skill == S.wisdom) then
         return S.necromancy
@@ -112,7 +121,7 @@ local function draw(pool: {number}, faction: number): number
 end
 
 -- The skill that suits a creature specialist, by what the creature does best.
-local function drill(id: number): number
+local function drill(id: C.Creature): C.Skill
     if id == U.ballista then return S.battlefieldBallistics end
     if id == U.firstAidTent then return S.firstAid end
     local unit = game:creature(id)
@@ -120,24 +129,24 @@ local function drill(id: number): number
     return if unit.ranged then S.archery elseif unit.attack > unit.defense then S.offense else S.defense
 end
 
-local function study(id: number, faction: number): number
+local function study(id: C.Spell, faction: C.Faction): C.Skill
     local spell = game:spell(id)
     local schools = if spell then spell.schools else 0
-    return if bit32.btest(schools, 4) then S.schoolOfWaterMagic
-        elseif bit32.btest(schools, 2) then S.schoolOfFireMagic
-        elseif bit32.btest(schools, 1) then S.schoolOfAirMagic
-        elseif bit32.btest(schools, 8) then S.schoolOfEarthMagic else draw(magical, faction)
+    return if bit32.btest(schools, 4 :: C.School) then S.schoolOfWaterMagic
+        elseif bit32.btest(schools, 2 :: C.School) then S.schoolOfFireMagic
+        elseif bit32.btest(schools, 1 :: C.School) then S.schoolOfAirMagic
+        elseif bit32.btest(schools, 8 :: C.School) then S.schoolOfEarthMagic else draw(magical, faction)
 end
 
-local function banned(id: number): boolean
+local function banned(id: C.Skill): boolean
     local skill = game:skill(id)
     return skill == nil or skill.banned
 end
 
 local function train(hero: W.Hero)
-    local faction, kind, subject = hero.profession // 2, hero.specialty, hero.specialtySubject
+    local faction: C.Faction, kind, subject = hero.profession // 2, hero.specialty, hero.specialtySubject
     local pool = general
-    local first: number
+    local first: C.Skill
     if kind == 0 and game:skill(subject) then
         first = subject
         for _, group in ipairs(pools) do

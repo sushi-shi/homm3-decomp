@@ -8,7 +8,10 @@ local Policy = require("./roster_policy")
 local perks = require("./champion_perks")
 
 local skill = C.skill
-local ballista, tent = 0, 2
+
+-- A war machine that a hero starts with.
+type Machine = number
+local machine = table.freeze({ballista = 0, tent = 2})
 local spell = C.spell
 
 local function configure(_: E.Configuring, _r: E.ConfiguringResult)
@@ -19,13 +22,15 @@ local function configure(_: E.Configuring, _r: E.ConfiguringResult)
     if not Policy.neutralTown() and not Policy.estates() then game:setBiography(C.hero.thunar, note.thunar()) end
 end
 
--- Skills are listed in portrait order as pairs of skill and mastery.
--- Rank zero removes the skill before the scenario applies its own choices.
+-- A skill and its mastery. Without mastery the skill goes away before the
+-- scenario applies its own choices.
+type Lesson = {C.Mastery | C.Skill}
+-- Skills are listed in portrait order.
 type Opening = {
-    stats: {number}?, skills: {{number}}, spells: {number}, remove: number?, machine: number?,
+    stats: {C.Amount}?, skills: {Lesson}, spells: {C.Spell}, remove: C.Spell?, machine: Machine?,
 }
 
-local function opening(id: number): Opening
+local function opening(id: C.Hero): Opening
     local h: Opening = {skills = {}, spells = {}}
     local ordinary = not G.enabled("specialization")
     local estatesChanged, neutral = Policy.estates(), Policy.neutralTown()
@@ -36,9 +41,9 @@ local function opening(id: number): Opening
         if not estatesChanged then h.skills = {{skill.estates, 2}} end
     elseif id == C.hero.sirChristian then
         h.stats = {3, 1, 1, 1}
-        h.machine = ballista
+        h.machine = machine.ballista
     elseif id == C.hero.rion or id == C.hero.verdish then
-        h.machine = tent
+        h.machine = machine.tent
     elseif id == C.hero.adela or id == C.hero.cyra then
         h.skills = {{skill.diplomacy, 0}, {skill.leadership, 1}}
     elseif id == C.hero.hester then
@@ -65,7 +70,7 @@ local function opening(id: number): Opening
     elseif id == C.hero.clova then
         h.skills = {{skill.siegeBallistics, 0}, {skill.schoolOfWaterMagic, 2}, {skill.wisdom, 1}}
     elseif id == C.hero.gem then
-        h.machine = tent
+        h.machine = machine.tent
         h.remove = spell.summonBoat
         h.spells = {spell.bless}
     elseif id == C.hero.melodia then
@@ -77,7 +82,7 @@ local function opening(id: number): Opening
             h.spells = {spell.identify, spell.cure}
         end
     elseif id == C.hero.torosar then
-        h.machine = ballista
+        h.machine = machine.ballista
         h.skills = {{skill.battlefieldBallistics, 1}, {skill.mysticism, 0}}
     elseif id == C.hero.astral then
         h.skills = {{skill.wisdom, 1}, {skill.schoolOfAirMagic, 1}}
@@ -89,7 +94,7 @@ local function opening(id: number): Opening
         h.skills = {{skill.magicScholar, 0}, {skill.offense, 1}}
     elseif id == C.hero.pyre then
         h.skills = {{skill.logistics, 0}, {skill.battlefieldBallistics, 2}}
-        h.machine = ballista
+        h.machine = machine.ballista
     elseif id == C.hero.rashka then
         h.skills = {{skill.magicScholar, 0}, {skill.schoolOfFireMagic, 1}}
         h.spells = {spell.magicBolt}
@@ -103,7 +108,7 @@ local function opening(id: number): Opening
         end
         h.stats = {1, 1, 1, 2}
     elseif id == C.hero.vokial then
-        h.machine = ballista
+        h.machine = machine.ballista
         h.stats = {2, 1, 2, 1}
     elseif id == C.hero.septienna then
         h.spells = {spell.identify, spell.stoneWall}
@@ -120,7 +125,7 @@ local function opening(id: number): Opening
     elseif id == C.hero.xsi then
         h.stats = {0, 1, 2, 2}
     elseif id == C.hero.arlach or id == C.hero.pasis or id == C.hero.ignissa then
-        h.machine = ballista
+        h.machine = machine.ballista
     elseif id == C.hero.alamar then
         h.stats = {0, 0, 1, 2}
         h.skills = {{skill.magicScholar, 0}, {skill.wisdom, 2}}
@@ -134,9 +139,9 @@ local function opening(id: number): Opening
     elseif id == C.hero.vey then
         if ordinary then h.skills = {{skill.wisdom, 2}, {skill.leadership, 2}} end
     elseif id == C.hero.zubin then
-        if ordinary then h.machine = ballista end
+        if ordinary then h.machine = machine.ballista end
     elseif id == C.hero.gerwulf then
-        h.machine = ballista
+        h.machine = machine.ballista
         if ordinary then h.stats = {3, 1, 1, 1} end
     elseif id == C.hero.mirlanda then
         if ordinary then
@@ -170,7 +175,7 @@ local function opening(id: number): Opening
 end
 
 -- The settings of the map for its heroes follow.
-local machines = {[ballista] = C.item.ballista, [tent] = C.item.firstAidTent}
+local machines: {[Machine]: C.Item} = {[machine.ballista] = C.item.ballista, [machine.tent] = C.item.firstAidTent}
 local function prepare(_: E.MapRead, _: E.MapReadResult)
     if not Policy.heroes() then return end
     for _, hero in ipairs(W.game.heroes) do
@@ -193,7 +198,7 @@ end
 
 type Bonus = {gold: number, experience: number, mana: number, movement: number}
 
-local function daily(hero: number): Bonus
+local function daily(hero: C.Hero): Bonus
     local neutral = Policy.neutralTown()
     local b = {gold = 0, experience = 0, mana = 0, movement = 0}
     if hero == C.hero.cuthbert or hero == C.hero.voy then
@@ -223,7 +228,9 @@ local function daily(hero: number): Bonus
         elseif (hero == C.hero.thunar or hero == C.hero.erdamon) and not neutral then
             b.gold = 150
         elseif hero == C.hero.kalt and not neutral then
-            b.experience = G.measure("reward", 0, {rank = if G.enabled("daily_learning") then 1 else 0, high = 1000000})
+            b.experience = G.measure("reward", 0, {
+                rank = if G.enabled("daily_learning") then 1 :: C.Flag else 0 :: C.Flag, high = 1000000
+            })
         end
     end
     return b
@@ -258,14 +265,14 @@ local function notice(e: E.Clicked, r: E.ClickedResult)
     end
     for _, pair in ipairs(h.skills) do
         local name = G.name("skill", pair[1])
-        local rank = pair[2]
+        local rank: C.Mastery = pair[2]
         local line = if rank == 0 then note.removeSkill({skill = name})
             elseif rank == 1 then note.basic({skill = name})
             elseif rank == 2 then note.advanced({skill = name})
             else note.expert({skill = name})
         changes ..= "\n" .. line
     end
-    if h.machine then changes ..= "\n" .. (if h.machine == ballista then note.ballista() else note.tent()) end
+    if h.machine then changes ..= "\n" .. (if h.machine == machine.ballista then note.ballista() else note.tent()) end
     if h.remove then changes ..= "\n" .. note.forget({spell = G.name("spell", h.remove)}) end
     for _, id in ipairs(h.spells) do
         changes ..= "\n" .. note.learn({spell = G.name("spell", id)})

@@ -48,7 +48,7 @@ end
 -- the laws that a draw chooses from.
 local function ask(): {Laws.Law}
     local marked: {Laws.Law} = {}
-    for page = 1, 2 do
+    for page: C.Row = 1, 2 do
         local first, last = if page == 1 then 1 else 11, if page == 1 then 10 else #Laws.all
         local rows: {string} = {}
         for i = first, last do
@@ -129,8 +129,8 @@ end
 
 -- ------------------------------------------------------------ the first day
 
-local pair = State.object("map_laws.pair")
-local standard = State.object("map_laws.standard")
+local pair = State.object("map_laws.pair") :: State.Saved<W.Object, C.Saved>
+local standard = State.object("map_laws.standard") :: State.Saved<W.Object, C.Saved>
 
 -- A banner lies before the gate, or beside it if the way is blocked:
 --
@@ -197,7 +197,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     if Laws.holds("boarDwelling") then furnishDwellings() end
     if Laws.holds("doubleArtifacts") then
         for _, object in ipairs(game:objects(O.artifact)) do
-            if object.subtype >= 7 then pair:set(object, object.subtype) end
+            if object.subtype >= 7 :: C.Item then pair:set(object, object.subtype) end
         end
     end
     if Laws.holds("changeMines") then
@@ -254,7 +254,8 @@ local function growArmies()
             if better then troop:become(better) end
             if Laws.holds("dailyGrowth") then
                 troop.count = math.max(count, G.measure("growth", count, {
-                    rank = 1, level = creature.tier - 1, low = count, creature = creature.id, quantity = count,
+                    rank = 1 :: Laws.Growth, level = creature.tier - 1, low = count, creature = creature.id,
+                    quantity = count,
                 }))
             end
         end
@@ -287,7 +288,9 @@ local function day(_: E.DayStarted, _: E.DayStartedResult)
 end
 
 local function travel(e: E.HeroNumber, r: E.HeroNumberResult)
-    if (e.what == "movement" or e.what == "sailing") and r.value > 0 and Laws.holds("doubleMovement") then r.value *= 2 end
+    if (e.what == "movement" or e.what == "sailing") and r.value > 0 :: C.Amount and Laws.holds("doubleMovement") then
+        r.value *= 2
+    end
 end
 
 -- The other teams lose sight of the whole land with every step.
@@ -304,8 +307,8 @@ end
 
 -- A hero who picks up an artifact that the map's author placed finds a
 -- second one, but never a third.
-local before = State.hero("map_laws.copies")
-local function owned(hero: W.Hero, id: number): number
+local before = State.hero("map_laws.copies") :: State.Saved<W.Hero, C.Saved>
+local function owned(hero: W.Hero, id: C.Item): number
     return (hero:equipped(id) or 0) + (hero:packed(id) or 0)
 end
 
@@ -317,7 +320,7 @@ end
 local function pickUp(e: E.Visited, _: E.VisitedResult)
     local hero, object = e.hero, e.object
     if not hero or not object then return end
-    local id, had = pair:get(object), before:get(hero) - 1
+    local id: C.Saved, had = pair:get(object), before:get(hero) - 1
     before:set(hero, 0)
     if id == 0 or had < 0 or object.kind == O.artifact or owned(hero, id) <= had then return end
     pair:set(object, 0)
@@ -351,7 +354,7 @@ local function ambush(e: E.Visiting, r: E.VisitingResult)
     if not hero or not place or not owner or not Laws.holds("rogueAmbush") then return end
     local day = game.day
     if lastRaid:get(owner) == day or not table.find(raidSites, place.site)
-        or not Draw.succeeds(G.feature(), if e.human then 1 else 0) then return end
+        or not Draw.succeeds(G.feature(), if e.human then 1 :: Draw.Owner else 0 :: Draw.Owner) then return end
     lastRaid:set(owner, day)
     local water = place.square.water
     local enemy = if water then U.waterElemental else U.rogue
@@ -371,13 +374,14 @@ local function ambush(e: E.Visiting, r: E.VisitingResult)
 end
 
 -- A person's hero gets the gifts of several levels together at the end.
-local giftFrom = State.hero("laws.giftFrom")
+local giftFrom = State.hero("laws.giftFrom") :: State.Saved<W.Hero, C.Saved>
 local function award(hero: W.Hero, from: number, to: number)
     local owner = hero.owner
     local human = owner ~= nil and owner.human
-    local found: {number} = {}
+    local found: {C.Item} = {}
     for level = from, to do
-        local id = game:drawArtifact(G.measure("limit", 0, {rank = if human then 1 else 0, level = level, low = 1, high = 4}))
+        local id = game:drawArtifact(G.measure("limit", 0,
+            {rank = if human then 1 :: Draw.Owner else 0 :: Draw.Owner, level = level, low = 1, high = 4}))
         if id and hero:equip(id) then table.insert(found, id) end
     end
     if not owner or not owner.present then return end
@@ -401,7 +405,7 @@ local function levelGained(e: E.LevelGained, _: E.LevelGainedResult)
 end
 
 local function levelSettled(e: E.LevelSettled, _: E.LevelSettledResult)
-    local from = giftFrom:get(e.hero)
+    local from: C.Saved = giftFrom:get(e.hero)
     if from == 0 or e.more > 0 then return end
     giftFrom:set(e.hero, 0)
     award(e.hero, from, e.level)

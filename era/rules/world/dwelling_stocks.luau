@@ -44,7 +44,7 @@ end
 
 local function grow(_: E.WeekStarted, _: E.WeekStartedResult)
     each(function(home: W.Object)
-        local first = home:unit(0) or -1
+        local first: C.Creature = home:unit(0) or -1
         local elite = first >= firstElite and first <= lastElite and not game.rules.engineRepairs
         for slot, field in ipairs(recruits) do
             local before = field:get(home)

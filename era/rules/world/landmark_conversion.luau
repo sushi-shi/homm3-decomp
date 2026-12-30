@@ -11,26 +11,30 @@ local sanctuary, seaChest, crypt, shrineOne, shrineTwo, shrineThree, scroll = 80
 local tavern, temple, thieves, learningStone, chest, factory, warSchool, windmill, witchHut, guild =
     95, 96, 97, 100, 101, 106, 107, 112, 113, 213
 local any, sand, grass, snow, underground = -1, 1, 2, 3, 6
+local every = -1 -- the subtype of a source that takes all objects of its kind
 
-type Source = {object: number, subtype: number, percent: number}
+type Source = {object: C.Object, subtype: number, percent: C.Amount}
 type Footprint = "single" | "left" | "right" | "both" | "dreams" | "academy"
-type Site = {feature: string, object: number, subtype: number, footprint: Footprint, terrain: number, wall: number}
+-- The closed ground that a site needs.
+type Wall = number
+local wall = table.freeze({none = 0, behind = 1, beside = 2})
+type Site = {feature: string, object: C.Object, subtype: number, footprint: Footprint, terrain: C.Terrain, wall: Wall}
 type Pass = {sources: {Source}, sites: {Site}, afterGeneration: boolean?}
 
-local function from(object: number, subtype: number, percent: number): Source
+local function from(object: C.Object, subtype: number, percent: C.Amount): Source
     return {object = object, subtype = subtype, percent = percent}
 end
 
 -- The entrance E stays in place when replacing single (E), left (#E),
 -- right (E#) and both (#E#) sites. A Utopia has two special footprints.
--- Wall 1 asks for closed ground (#) behind the entrance, as wide as the
--- footprint. The Junk Merchant, wall 2, needs J instead.
+-- A wall behind asks for closed ground (#) behind the entrance, as wide as
+-- the footprint. The Junk Merchant needs J beside it instead.
 --
 --   single     left      right      both
 --     #        # #        # #      # # #
 --     E          E        E          E      J . E
-local function site(feature: string, object: number, subtype: number, footprint: Footprint,
-                    terrain: number, wall: number): Site
+local function site(feature: string, object: C.Object, subtype: number, footprint: Footprint,
+                    terrain: C.Terrain, wall: Wall): Site
     return {
         feature = feature, object = object, subtype = subtype, footprint = footprint,
         terrain = terrain, wall = wall,
@@ -39,7 +43,10 @@ end
 
 local passes: {Pass} = {
     {
-        sources = {from(shrineOne, any, 60), from(learningStone, any, 20), from(witchHut, any, 15), from(windmill, any, 10)},
+        sources = {
+            from(shrineOne, every, 60), from(learningStone, every, 20), from(witchHut, every, 15),
+            from(windmill, every, 10)
+        },
         sites = {
             site("arcane_tower", landmark, 9, "single", any, 0),
             site("magic_mushrooms", landmark, 14, "single", any, 0),
@@ -67,7 +74,7 @@ local passes: {Pass} = {
         },
     },
     {
-        sources = {from(bank, 3, 70), from(bank, 2, 70), from(flag, any, 75), from(marletto, any, 25)},
+        sources = {from(bank, 3, 70), from(bank, 2, 70), from(flag, every, 75), from(marletto, every, 25)},
         sites = {
             site("wild_banks", bank, 11, "left", any, 1),
             site("school_of_wizardry", landmark, 62, "left", any, 0),
@@ -79,7 +86,7 @@ local passes: {Pass} = {
         },
     },
     {
-        sources = {from(bank, 3, 40), from(bank, 2, 40), from(flag, any, 50), from(marletto, any, 10)},
+        sources = {from(bank, 3, 40), from(bank, 2, 40), from(flag, every, 50), from(marletto, every, 10)},
         sites = {
             site("elite_dwellings", dwelling, 80, "left", any, 0),
             site("elite_dwellings", dwelling, 82, "left", any, 1),
@@ -91,8 +98,8 @@ local passes: {Pass} = {
     },
     {
         sources = {
-            from(bank, 4, 70), from(bank, 0, 70), from(bank, 5, 70), from(temple, any, 75),
-            from(factory, any, 75), from(faerieRing, any, 75), from(pond, any, 80),
+            from(bank, 4, 70), from(bank, 0, 70), from(bank, 5, 70), from(temple, every, 75),
+            from(factory, every, 75), from(faerieRing, every, 75), from(pond, every, 80),
         },
         sites = {
             site("wild_dwellings", dwelling, 89, "right", underground, 0),
@@ -113,7 +120,10 @@ local passes: {Pass} = {
         },
     },
     {
-        sources = {from(bank, 4, 25), from(bank, 0, 25), from(bank, 5, 25), from(faerieRing, any, 40), from(pond, any, 60)},
+        sources = {
+            from(bank, 4, 25), from(bank, 0, 25), from(bank, 5, 25),
+            from(faerieRing, every, 40), from(pond, every, 60)
+        },
         sites = {
             site("elite_dwellings", dwelling, 81, "right", any, 0),
             site("elite_dwellings", dwelling, 84, "right", any, 0),
@@ -121,26 +131,26 @@ local passes: {Pass} = {
         },
     },
     {
-        sources = {from(leanTo, any, 10)},
+        sources = {from(leanTo, every, 10)},
         sites = {site("elite_dwellings", dwelling, 62, "left", snow, 0)},
     },
     {
-        sources = {from(refugeeCamp, any, 10), from(thieves, any, 30)},
+        sources = {from(refugeeCamp, every, 10), from(thieves, every, 30)},
         sites = {site("elite_dwellings", dwelling, 63, "left", any, 0)},
     },
     {
-        sources = {from(seaChest, any, 20)},
+        sources = {from(seaChest, every, 20)},
         sites = {site("wild_banks", bank, 19, "single", any, 0)},
     },
     {
-        sources = {from(utopia, any, 40)},
+        sources = {from(utopia, every, 40)},
         sites = {
             site("palace_of_dreams", landmark, 33, "dreams", any, 0),
             site("battle_academy", landmark, 32, "academy", any, 0),
         },
     },
     {
-        sources = {from(warSchool, any, 60)},
+        sources = {from(warSchool, every, 60)},
         sites = {
             site("summoning_stones", landmark, 21, "both", any, 1),
             site("mirror", landmark, 66, "left", any, 1),
@@ -156,7 +166,7 @@ local passes: {Pass} = {
     },
     {
         afterGeneration = true,
-        sources = {from(scroll, any, 10)},
+        sources = {from(scroll, every, 10)},
         sites = {site("spellbook", artifact, 0, "single", any, 0)},
     },
     {
@@ -170,7 +180,10 @@ local passes: {Pass} = {
     },
     {
         afterGeneration = true,
-        sources = {from(resource, 1, 10), from(resource, 3, 10), from(resource, 4, 10), from(resource, 5, 10), from(scroll, any, 20)},
+        sources = {
+            from(resource, 1, 10), from(resource, 3, 10), from(resource, 4, 10),
+            from(resource, 5, 10), from(scroll, every, 20)
+        },
         sites = {
             site("power_stones", chest, 7, "single", any, 0),
             site("power_stones", chest, 8, "single", any, 0),
@@ -179,7 +192,7 @@ local passes: {Pass} = {
         },
     },
     {
-        sources = {from(shrineTwo, any, 40), from(shrineThree, any, 40), from(idol, any, 50)},
+        sources = {from(shrineTwo, every, 40), from(shrineThree, every, 40), from(idol, every, 50)},
         sites = {site("forgotten_shrine", landmark, 22, "single", any, 0)},
     },
 }
@@ -219,7 +232,7 @@ local function bottleFits(chest: W.Object): boolean
     return (sailable(x - 1, y, z) and (middle or left)) or (sailable(x + 1, y, z) and (middle or right))
 end
 
-local function suits(old: W.Object, source: number, dest: Site): boolean
+local function suits(old: W.Object, source: C.Object, dest: Site): boolean
     local ground = old.square
     if not ground or dest.terrain >= 0 and dest.terrain ~= ground.terrain then return false end
     if source == utopia and ground.water then return false end
@@ -238,7 +251,7 @@ end
 --     . . + . + +        . . + . + +
 --     + + . . . .        + . . . . .
 --     . . . . E .        . . + . E .
-local gaps: {[string]: {{number}}} = {
+local gaps: {[string]: {{C.Amount}}} = {
     dreams = {{-4, -1}, {-3, -1}, {-2, -2}, {0, -2}, {1, -2}},
     academy = {{-4, -1}, {-2, 0}, {-2, -2}, {0, -2}, {1, -2}},
 }
@@ -261,7 +274,7 @@ local function fill(square: W.Square)
 end
 
 -- What the replacement holds.
-local function furnish(new: W.Object, lessons: {number})
+local function furnish(new: W.Object, lessons: {C.Skill})
     if new.kind == windmill or new.kind == campfire then
         new.resource = G.roll(C.resource.wood, C.resource.gems)
         new.amount = if new.kind == windmill then 3 + G.roll(0, 3) else 6
@@ -278,7 +291,7 @@ local function replaceable(old: W.Object): boolean
 end
 
 local dwellingsWin = 8 -- the victory condition of flagging every dwelling
-local function replaceSource(old: W.Object, chance: number, sites: {Site}, lessons: {number})
+local function replaceSource(old: W.Object, chance: C.Amount, sites: {Site}, lessons: {C.Skill})
     if not replaceable(old) or G.roll(0, 99) >= chance then return end
     -- Draw from the legal candidates. A single missing picture or a different
     -- wall does not prevent other conversions on this square.
@@ -313,7 +326,7 @@ local function run(first: number, last: number)
     local commanders = G.provider("commanders") ~= nil and game:creature(C.creature.paladinA) ~= nil
     -- The generator of random maps has already placed the extra sites.
     local placed = game.generated and G.enabled("world_generation")
-    local lessons: {number} = {}
+    local lessons: {C.Skill} = {}
     for id = 0, 27 do
         local skill = game:skill(id)
         if skill and not skill.banned and id ~= C.skill.necromancy then table.insert(lessons, id) end
