@@ -132,7 +132,7 @@ static void DDCreatePrimary()
 {
     HRESULT result;
 
-    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, TRUE);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, true);
 
     // Release the clipper from a previous windowed session.
     if (lpClipper) {
@@ -217,7 +217,7 @@ static void DDInitGraphics()
 
     DDSetupClipper();
 
-    lpBackBuffer = DDCreateSurface(gScreen.width, gScreen.height, FALSE);
+    lpBackBuffer = DDCreateSurface(gScreen.width, gScreen.height, false);
 
     DDCreateMouseSurfaces();
 }
@@ -399,7 +399,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
                      __FILE__, __LINE__);
     }
 
-    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, TRUE);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, true);
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
@@ -1232,7 +1232,7 @@ void CheckFullScreenMode()
     if (FullScreenModeAvailable())
         return;
     if (gpPresenter->DesktopShowsWindow()) {
-        gConfig.wc.bFullScreen = FALSE;
+        gConfig.wc.bFullScreen = false;
         return;
     }
     char message[256];
