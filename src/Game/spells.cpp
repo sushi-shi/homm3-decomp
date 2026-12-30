@@ -199,16 +199,18 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     giNextActionGridIndex = INVALID_HEX_INDEX;
     giNextActionGridIndex2 = INVALID_HEX_INDEX;
 
-    // Retail bug: a Faerie Dragon can get here without a hero, for example
-    // in the garrison of a town. There is no hero to ask, and the game
-    // crashes.
+    // A Faerie Dragon can get here without a hero, for example in the
+    // garrison of a town. The original asked the missing hero for the
+    // skill and crashed; the HD edition takes it as advanced. The spells a
+    // dragon casts come out the same with either skill.
 #if HOMM3_FIX_BUGS
     TSkillMastery mastery = eMasteryNone;
     if (Heroes[currControl])
         mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
 #else
-    TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
-                                                        m_magicTerrain);
+    TSkillMastery mastery = eMasteryAdvanced;
+    if (Heroes[currControl])
+        mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
 #endif
     switch (spellToCast) {
     case eSpellQuicksand:
@@ -3411,6 +3413,25 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
     checkRebirth();
 }
 
+// Whether the copy of a stack can stand with its rear hex on hex. The
+// stack's own hexes count as free to CanFit, so HD+ rules out the hexes
+// where the copy would share one with the stack:
+//
+//     facing right    . b s s .      s  the stack, rear hex first
+//                                    b  the hex behind it
+static bool CopyFits(const army* source, i32 hex)
+{
+    if (gHDOptions.hdPlus) {
+        if (hex == source->gridIndex)
+            return false;
+        if (source->Is(creatureDoubleWide)
+            && (hex == source->gridIndex + source->OffsetToFront()
+                || hex == source->gridIndex - source->OffsetToFront()))
+            return false;
+    }
+    return source->CanFit(hex, 0, NULL) != 0;
+}
+
 // Find room along a ray from either occupied hex. Try the directions in
 // reverse order when facing left. The copy slides out from the original
 // over sixteen frames.
@@ -3476,7 +3497,8 @@ void combatManager::MirrorImage(i32 targetIndex, i32 level)
                     // original is taken for it and vanishes when the spell
                     // ends. If only the hex behind the stack is free, the
                     // copy appears there, half on top of the original.
-                    if (source->CanFit(hex, 0, NULL))
+                    // Not with HD+ (CopyFits).
+                    if (CopyFits(source, hex))
                         goto found;
                 }
             }

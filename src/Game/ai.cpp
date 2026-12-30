@@ -2180,8 +2180,9 @@ bool combatManager::DoSpellAI()
         || get_current_army()->Is(creatureSiegeWeapon))
         return false;
     if (iPlayer[currControl] >= 0 && gpGame->IsHuman(iPlayer[currControl])) {
-        // After Q a human player's hero casts nothing.
-        if (m_quickFinish)
+        // After Q a human player's hero casts nothing, nor in a quick
+        // battle that the player can still fight again by hand (HD+).
+        if (m_quickFinish || (m_replayOffered && IsQuickCombat()))
             return false;
         const bool autoCast = (autoCombatOn || gbGoSolo) && gConfig.AutoSpells;
         if (!autoCast && !IsQuickCombat())

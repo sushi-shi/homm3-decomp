@@ -178,8 +178,12 @@ whatever order a feature gives it; `maps = "all"` keeps every map.
 runs one script, compares nothing and keeps what it wrote.
 
 Every 32-bit picture also fails its test when it shows pure cyan, the
-sprites' transparent colour, which the game never draws. At 16 bits
-ordinary colours near cyan round to it, so only an `assert` looks there.
+sprites' transparent colour, which the game draws on purpose in one place
+only: HD's frame round the battle queue's cell of the stack under the
+pointer (`hdq_sel2`; its own transparent colour is magenta). A variant's
+`key-colour-areas` in `suites.toml` names the rectangles where the colour
+is allowed. At 16 bits ordinary colours near cyan round to it, so only an
+`assert` looks there.
 
 ## Suites
 

@@ -6,9 +6,11 @@ plays as in the original game. The settings live in
 `_HD3_Data\Settings\sod.ini`.
 
 Some parts need room: on a screen at least 664 pixels high the panel
-under the battlefield is taller and has a status line; on smaller
-screens (800 x 600 included) the original panel stays and the battle
-queue, the status line and the combat log are not offered.
+under the battlefield is taller and has a status line. On lower screens
+(800 x 600 included) the panel keeps its height, and there is no battle
+queue and no status line; it wears HD's tidier bars (`HD_CBar`,
+`HD_CoPla`), with the buttons, the messages and their arrows a pixel
+further right and up.
 
 ## Battle queue
 
@@ -43,8 +45,9 @@ stacks will still do to each other.
 
 Pictures: the panel, cells and frames come from the HD files
 (`hdq_cbar`, `hdq_roun`, `hdq_colr`, `hdq_gray`, `hdq_frm0`, `hdq_sel1`,
-`hdq_sel2`, `icm001q`..`icm007q`); the portraits are the game's small
-creature portraits.
+`hdq_sel2`, `icm001q`..`icm007q`). The portraits are the town screen's
+large ones (`TwCrPort.def`), reduced to 37 x 39 and sharpened as the panel
+shows them; an arrow tower has the besieged town's picture (`itpt.def`).
 
 ## Status line and combat log
 
@@ -59,7 +62,12 @@ original two-line log with its scroll arrows.
 The combat log window lists every message of the battle, newest at the
 bottom. It opens with **H**, with the log button at the right of the
 queue panel, or by clicking the message area (the status line with the
-queue shown).
+queue shown). It is there on every screen size, not in the tactics phase
+by a click.
+
+On a screen under 664 rows the **mouse wheel**, anywhere over the battle,
+moves the panel's two message lines back and forth, as the scroll arrows
+do.
 
 ## Leaving a battle
 
@@ -69,8 +77,8 @@ options on the adventure map: **Load Game**, **Restart Scenario** and
 leaving a game always does, then leaves the battle and the game: nothing
 of the battle is kept. Load Game and Restart Scenario are not offered in
 network games, and Restart Scenario needs the scenario's file (always
-there for a campaign). In the larger panels **L** in battle asks to load
-a game, as on the adventure map (not in network games).
+there for a campaign). **L** in battle asks to load a game, as on the
+adventure map (not in network games).
 
 ## Quick finish and the quick combat setting
 
@@ -83,10 +91,31 @@ are counted from 1 again. The quick combat setting comes back as it was
 when the battle ends.
 
 The HD edition keeps quick combat in a setting of its own,
-`<HD.QuickCombat>`, which a new installation has on: every battle with
-a human player then starts as a quick battle. The system options'
-"Quick Combat" box changes it. (HD also lets a quick battle be fought
-again by hand; that part of HD+ is not done yet.)
+`<HD.QuickCombat>`, which a new installation has on: every battle of a
+player against the computer or neutral creatures then starts as a quick
+battle. The system options' "Quick Combat" box changes it. Two players at
+one computer always fight theirs by hand.
+
+## Fighting a battle again
+
+With HD+ the results window asks whether the result stands: "Apply battle
+result", with a cancel button at the left (**Esc**) beside the usual one
+at the right (**Enter**). Cancel puts both sides back as they were before
+the battle, and the same battle is fought again, by hand; its results
+window offers the same. Put back are both armies, the heroes' artifacts,
+spells, spell points, experience, level, skills and movement points, the
+gold a surrender cost, and the mark a cheat code left. Nothing else of the
+first result has been applied by then.
+
+- A quick battle offers it always; a battle fought by hand only in a
+  single-player game. In a hot-seat game a battle can be fought again
+  once.
+- A hero of yours casts no spells in a quick battle that can be fought
+  again, whatever "Auto Combat Spells" says.
+- In network games the offer is not made; HD makes it there when the game
+  was set up so.
+- A hero of yours who stands in an ally's town when it is attacked is
+  commanded by you, not by the town's owner.
 
 ## Movement range, pointer shadow and tactics
 

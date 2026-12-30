@@ -246,12 +246,19 @@ army* combatManager::StackUnderPointer(const message& msg)
 }
 
 // The battle window's own controls, on every player's turn: the queue's
-// hover and right click, and Z, which shows or hides the queue in the HD
-// layouts.
+// hover and right click, the mouse wheel over the panel's messages, and Z,
+// which shows or hides the queue in the HD layouts.
 bool combatManager::HandleWindowKeys(message& msg)
 {
     if (mainWindow->HandleQueueMessage(msg))
         return true;
+
+    // Anywhere over the battle, a line back for each turn of the wheel
+    // away from the player and a line on for each turn towards them.
+    if (msg.id == MESSAGE_MOUSE_WHEEL && mainWindow->WheelScrollsMessages()) {
+        mainWindow->scroll_rollover(msg.codeX > 0 ? -1 : 1);
+        return true;
+    }
 
     // Another stack's movement range follows the pointer, and the left
     // Shift or Ctrl key (ShowHoverRange).
@@ -1828,6 +1835,11 @@ void combatManager::DoVictory(i32 winningGroup)
                 combatMusicFile[combatMusic], MILES_PLAY_ONCE);
             results_window.DoModal();
         }
+        if (m_replayOffered
+            && gpWindowManager->dialogReturn == TCombatResultsWindow::REPLAY_BATTLE_ID) {
+            m_replayChosen = true;
+            return;
+        }
         if (Heroes[winningGroup]) {
             Heroes[winningGroup]->GiveExperience(
                 iExperience, !IsLocalHuman[winningGroup]);
@@ -1842,6 +1854,9 @@ void combatManager::DoVictory(i32 winningGroup)
         gpSoundManager->StartMP3(
             combatMusicFile[combatMusic], MILES_PLAY_ONCE);
         results_window.DoModal();
+        if (m_replayOffered
+            && gpWindowManager->dialogReturn == TCombatResultsWindow::REPLAY_BATTLE_ID)
+            m_replayChosen = true;
     }
 
     giDialogTimeout = 0;

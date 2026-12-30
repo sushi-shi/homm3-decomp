@@ -11,6 +11,7 @@
 class bitmapBackedTextWidget;
 struct message;
 class bitmapBorder;
+class Bitmap16Bit;
 class Bitmap816;
 class CSprite;
 class hero;
@@ -19,10 +20,12 @@ class iconWidget;
 class textWidget;
 class army;
 
-// The panel under the battlefield comes in three layouts. The original
-// one is 44 pixels high. The HD edition on a screen at least 664 pixels
-// high draws a 66-pixel panel with a status line across its foot, or,
-// with the battle queue shown, an 83-pixel one:
+// The panel under the battlefield comes in four layouts. The original
+// one is 44 pixels high; on a screen less than 664 pixels high the HD
+// edition keeps its size, with tidier bars of its own and the controls a
+// pixel further right and up. On a higher screen it draws a 66-pixel
+// panel with a status line across its foot, or, with the battle queue
+// shown, an 83-pixel one:
 //
 //   y 556 +--------+--------------------------------+--------+
 //         | 2001   |  queue: 15 cells of 38 x 54    | 2008   |
@@ -37,11 +40,38 @@ class army;
 enum ECombatPanelLayout {
     COMBAT_PANEL_ORIGINAL,
     COMBAT_PANEL_STATUS_LINE,
-    COMBAT_PANEL_QUEUE
+    COMBAT_PANEL_QUEUE,
+    COMBAT_PANEL_TIDY,
+    COMBAT_PANEL_LAYOUT_COUNT
 };
 
 // The panel's height in each layout.
 i32 CombatPanelHeight(ECombatPanelLayout layout);
+
+// The battle queue's portraits: the town screen's 58 x 64 pictures of the
+// creatures, reduced to 37 x 39. Each is made when it is first shown and
+// kept as long as the panel.
+class TQueuePortraits {
+public:
+    enum {
+        WIDTH = 37,
+        HEIGHT = 39
+    };
+
+    TQueuePortraits();
+    ~TQueuePortraits();
+
+    // The creature's portrait; for an arrow tower the picture of the
+    // besieged town. NULL when there is none.
+    const Bitmap16Bit* Get(i32 creature);
+
+private:
+    TQueuePortraits(const TQueuePortraits&);
+    TQueuePortraits& operator=(const TQueuePortraits&);
+
+    std::vector<Bitmap16Bit*> m_creatures;
+    Bitmap16Bit* m_town;
+};
 
 // One place of the battle queue: a stack, with its portrait, its count on
 // its owner's colour (grey for neutral stacks) and a frame, or the start
@@ -60,7 +90,8 @@ public:
         FRAME_OTHER
     };
 
-    TBattleQueueCell(i32 x, i32 y, i32 id);
+    // The cells of a panel share its portraits.
+    TBattleQueueCell(i32 x, i32 y, i32 id, TQueuePortraits* portraits);
     virtual ~TBattleQueueCell();
     virtual void Draw() const;
 
@@ -84,7 +115,7 @@ private:
     Bitmap816* m_ownerStrip;
     Bitmap816* m_neutralStrip;
     Bitmap816* m_frames[3];
-    CSprite* m_portraits;
+    TQueuePortraits* m_portraits;
 };
 
 // The combat controls and the placement bar share seven commands. Only
@@ -119,6 +150,7 @@ public:
     type_func_button* m_logScrollDownButton;
     // The battle queue, empty in the other layouts.
     std::vector<TBattleQueueCell*> m_queueCells;
+    TQueuePortraits m_queuePortraits;
 
     TCombatControlSubWindow(heroWindow* parent,
                             ECombatPanelLayout layout = COMBAT_PANEL_ORIGINAL);

@@ -55,7 +55,7 @@ use the same setting because fixes can change game state and AI decisions.
 | --- | --- | --- | --- |
 | Removed obstacles | [Remove](../src/Game/cmbtmgr.cpp) a Force Field or Fire Wall with a spell and cast a new one on the same hexes. | The old one still counts down. When its time is up, the new one lets everyone through. | Stops the countdown when the obstacle goes. |
 | Pit Lords | Let a side have 20 stacks, none of them a dead summoned one, and [raise Demons](../src/Game/spells.cpp). | Crashes. | Refuses, as with a corpse that cannot be raised. |
-| Faerie Dragons without a hero | Press F with a Faerie Dragon in a garrison without a hero ([InitiateSpell](../src/Game/spells.cpp)). | Asks a hero who is not there and crashes. | Checks the targets as without any magic skill, like the rest of the spell. |
+| Faerie Dragons without a hero | Press F with a Faerie Dragon in a garrison without a hero ([InitiateSpell](../src/Game/spells.cpp)). | Checks the targets as with an advanced magic skill ([HD fixes](hd-fixes.md#combat)). The original asked a hero who is not there and crashed. | Checks the targets as without any magic skill, like the rest of the spell. |
 | Faerie Dragon sound | Let a Faerie Dragon [cast its spell](../src/Game/army.cpp). | Never loads the sound that belongs to it. | Plays it. |
 | First Aid Tent | Point at an enemy beside a [First Aid Tent](../src/Game/command.cpp) under your control. | Offers a strike the tent has no pictures for. | Offers nothing. |
 | Defending twice | Raise a stack that defended last round and died before its turn, while others still wait ([Defend](../src/Game/command.cpp)). | Defend does nothing, and the computer orders it forever. | Ends the old defence first. |

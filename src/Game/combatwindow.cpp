@@ -190,13 +190,16 @@ bool HasPanelPictures(const char* controlBar, const char* placementBar)
 
 ECombatPanelLayout TCombatWindow::ChooseLayout()
 {
-    if (!gHDOptions.active
-        || !(HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_QUEUE))
+    if (!gHDOptions.active)
         return COMBAT_PANEL_ORIGINAL;
-    if (gHDOptions.battleQueue && HasPanelPictures("hdq_cbar.pcx", "hdq_copl.pcx"))
-        return COMBAT_PANEL_QUEUE;
-    if (HasPanelPictures("hd3_cbar.pcx", "hd3_copl.pcx"))
-        return COMBAT_PANEL_STATUS_LINE;
+    if (HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_QUEUE) {
+        if (gHDOptions.battleQueue && HasPanelPictures("hdq_cbar.pcx", "hdq_copl.pcx"))
+            return COMBAT_PANEL_QUEUE;
+        if (HasPanelPictures("hd3_cbar.pcx", "hd3_copl.pcx"))
+            return COMBAT_PANEL_STATUS_LINE;
+    }
+    if (kHDFixCosmetic && HasPanelPictures("hd_cbar.pcx", "hd_copla.pcx"))
+        return COMBAT_PANEL_TIDY;
     return COMBAT_PANEL_ORIGINAL;
 }
 
@@ -656,9 +659,13 @@ void TCombatWindow::OnChatActivate(bool active)
     }
 }
 
-// Original layout: none. Status line layout: across the panel's foot,
+// The 44-pixel panels: none. Status line layout: across the panel's foot,
 // under the two-line message area. Queue layout: in the panel, under the
 // queue, where the panel's own message area (hidden) also sits.
+//
+// Over the message area lies a button that opens the combat log. It is
+// left out of the tactics phase, whose buttons stand in the area's place,
+// except in the queue layout, where the status line has room of its own.
 void TCombatWindow::PlaceStatusLine()
 {
     if (m_statusLine) {
@@ -681,12 +688,17 @@ void TCombatWindow::PlaceStatusLine()
             103, 616, 594, 19, "", "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
             COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
             widget::TEXT_WIDGET);
-    if (m_layout == COMBAT_PANEL_STATUS_LINE)
-        m_messageArea = new border(214, 563, 400, 32, TCombatControlSubWindow::COMBAT_LOG_AREA_ID,
-                                   widget::BORDER);
-    else if (m_layout == COMBAT_PANEL_QUEUE)
+    if (m_layout == COMBAT_PANEL_QUEUE) {
         m_messageArea = new border(103, 616, 594, 19, TCombatControlSubWindow::COMBAT_LOG_AREA_ID,
                                    widget::BORDER);
+    } else if (HasCombatLog() && m_controlSubWindow && m_controlSubWindow->m_rolloverWidget) {
+        const widget* messages = m_controlSubWindow->m_rolloverWidget;
+        m_messageArea = new border(messages->x, messages->y, messages->width, messages->height,
+                                   TCombatControlSubWindow::COMBAT_LOG_AREA_ID, widget::BORDER);
+        m_messageArea->set_help_text(
+            gCombatWindowHelp[COMBAT_HELP_ROLLOVER].Rollover,
+            gCombatWindowHelp[COMBAT_HELP_ROLLOVER].RightClick, true);
+    }
     // The last widget added takes the clicks where widgets overlap.
     if (m_statusLine)
         AddWidget(m_statusLine, APPEND_PRIORITY);
@@ -703,6 +715,17 @@ void TCombatWindow::SetStatusText(const char* text)
         m_statusLine->Draw();
         m_statusLine->force_update();
     }
+}
+
+bool TCombatWindow::HasCombatLog() const
+{
+    return m_statusLine != NULL || (gHDOptions.active && gHDOptions.hiRezCore);
+}
+
+bool TCombatWindow::WheelScrollsMessages() const
+{
+    return gHDOptions.active && gHDOptions.hiRezCore
+        && !(HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_QUEUE);
 }
 
 namespace {
@@ -738,7 +761,8 @@ i32 CombatLogHandler(message& msg)
 }
 
 // Every message of the battle, newest last, in a 640 x 464 window in the
-// player's colours:
+// player's colours. The 44-pixel panels show the lines the panel itself
+// has shown.
 //
 //    32,32 +---------------------------------+ CombaLog.pcx 576 x 355
 //          | the messages, scrolled to the   |
@@ -753,9 +777,16 @@ void TCombatWindow::ShowCombatLog()
                                mouseManager::DEFAULT_SET);
 
     std::string text;
-    for (u32 i = 0; i < m_combatLog.size(); i++) {
-        text += m_combatLog[i];
-        text += '\n';
+    if (m_statusLine) {
+        for (u32 i = 0; i < m_combatLog.size(); i++) {
+            text += m_combatLog[i];
+            text += '\n';
+        }
+    } else {
+        for (u32 line = 0; line < m_combatMessages.size(); line++) {
+            text += *m_combatMessages[line];
+            text += '\n';
+        }
     }
 
     const i32 width = 640;

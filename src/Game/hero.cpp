@@ -1841,6 +1841,40 @@ void hero::ApplyBattleLossTemps()
     ApplyBattleWinTemps();
 }
 
+// The army is not the hero's to put back: it may have fought for a town.
+// The flags that name the map visits behind the morale and luck bonuses
+// stay cleared, as in the HD edition; the bonuses themselves return.
+void hero::UndoBattle(const hero& before)
+{
+    i32 i;
+    for (i = 0; i < kNumArtifactSlots; i++)
+        equipped[i] = before.equipped[i];
+    for (i = 0; i < kNumArtifactSlotClasses; i++)
+        m_lockedSlotCounts[i] = before.m_lockedSlotCounts[i];
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; i++)
+        backpack[i] = before.backpack[i];
+    backpack_count = before.backpack_count;
+    for (i = 0; i < kNumSpells; i++) {
+        in_spellbook[i] = before.in_spellbook[i];
+        available_spells[i] = before.available_spells[i];
+    }
+    for (i = 0; i < kNumPrimarySkills; i++)
+        stats[i] = before.stats[i];
+    for (i = 0; i < kNumSecSkills; i++) {
+        SSLevel[i] = before.SSLevel[i];
+        SSOrder[i] = before.SSOrder[i];
+    }
+    numSSs = before.numSSs;
+    experience = before.experience;
+    Level = before.Level;
+    mana = before.mana;
+    maxMobility = before.maxMobility;
+    currMobility = before.currMobility;
+    waterWalkLevel = before.waterWalkLevel;
+    moraleBonus = before.moraleBonus;
+    luckBonus = before.luckBonus;
+}
+
 static TSecondarySkill get_skill_award(const hero* current_hero,
                                 TSkillMastery min_level,
                                 TSkillMastery max_level,

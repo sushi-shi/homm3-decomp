@@ -32,6 +32,7 @@
 #include "map_io.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "netgame.h"
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
@@ -4925,18 +4926,69 @@ public:
     }
 };
 
-// Quick combat resolves locally. In a network battle the other player
-// may send back the result. Close the waiting dialog before joining the
-// normal victory and defeat handling at combatFinished.
+// Both sides as they were before a battle, to have it fought again.
+class TBattleStart {
+public:
+    TBattleStart()
+        : m_cheater(gpGame->bIsCheater), m_campaignCheater(gpGame->sCampaign.is_cheater())
+    {
+    }
+
+    void Remember(ECombatSide side, hero* who, armyGroup* army, i32 player)
+    {
+        m_hero[side] = who;
+        if (who)
+            m_heroBefore[side] = *who;
+        m_army[side] = army;
+        if (army)
+            m_armyBefore[side] = *army;
+        m_player[side] = player;
+        m_gold[side] = player >= 0 ? gpGame->player[player].resources[GOLD] : 0;
+    }
+
+    // Gold changes hands when a hero surrenders.
+    void PutBack() const
+    {
+        for (i32 side = 0; side < combatManager::NUM_SIDES; side++) {
+            if (m_hero[side])
+                m_hero[side]->UndoBattle(m_heroBefore[side]);
+            if (m_army[side])
+                *m_army[side] = m_armyBefore[side];
+            if (m_player[side] >= 0)
+                gpGame->player[m_player[side]].resources[GOLD] = m_gold[side];
+        }
+        gpGame->bIsCheater = m_cheater;
+        gpGame->sCampaign.bIsCheater = m_campaignCheater;
+    }
+
+private:
+    hero* m_hero[combatManager::NUM_SIDES];
+    hero m_heroBefore[combatManager::NUM_SIDES];
+    armyGroup* m_army[combatManager::NUM_SIDES];
+    armyGroup m_armyBefore[combatManager::NUM_SIDES];
+    i32 m_player[combatManager::NUM_SIDES];
+    i32 m_gold[combatManager::NUM_SIDES];
+    i8 m_cheater;
+    bool m_campaignCheater;
+};
+
+// With HD+ a battle of a player's against the computer or neutrals can be
+// fought again, by hand, from the results window:
+//
+//   quick battle ----> results ----> take the result
+//                         |  ^
+//              cancel     v  |
+//               both sides put back, the battle fought by hand
+//
+// Without a quick battle first, the offer is made in a single-player game
+// only; in a hot-seat game it is made once. Network games are left out:
+// there HD offers it by a rule of the lobby.
 i32 advManager::DoCombat(type_point point, hero* leftHero,
                          armyGroup* leftArmyGroup, i32 iRightPlayer,
                          town* rightTown, hero* rightHero,
                          armyGroup* rightArmyGroup, i32 iSeed,
                          bool bFinishHeroes, bool alternate_layout)
 {
-    i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
-    bool rightHuman;
-    bool leftHuman;
     CTurnDurationPause turnDurationPause;
     TBattleSaver::BattleStarts();
     // The HD edition shows the attacking local hero's panel on the
@@ -4948,8 +5000,77 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         UpdBottomView(false, true, true);
     }
 
-    rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
-    leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
+    gpCombatManager->m_replayOffered = false;
+    gpCombatManager->m_replayChosen = false;
+    if (!gHDOptions.hdPlus || gbRemoteOn)
+        return FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                           rightTown, rightHero, rightArmyGroup, iSeed,
+                           bFinishHeroes, alternate_layout);
+
+    // A hero who stands in an ally's town defends it for the hero's own
+    // player. The original gave the battle to the town's owner, so a
+    // player's hero in a computer ally's town was played by the computer.
+    const i32 leftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
+    if (rightHero)
+        iRightPlayer = rightHero->playerOwner;
+    // Between computers, such a hero fights without the town's walls while
+    // the town keeps creatures that found no place in the hero's army.
+    if (rightTown && rightTown->occupyingHero >= 0) {
+        hero* visitor = gpGame->GetHero(rightTown->occupyingHero);
+        if (visitor != leftHero && visitor->playerOwner != rightTown->playerOwner
+            && !gpGame->IsLocalHuman(visitor->playerOwner)
+            && !gpGame->IsLocalHuman(leftPlayer)) {
+            rightHero = visitor;
+            iRightPlayer = visitor->playerOwner;
+            if (rightTown->get_army().GetNumArmies() > 0)
+                rightTown = NULL;
+        }
+    }
+
+    // The HD edition starts every battle from its own quick combat setting,
+    // but two players at one computer fight theirs by hand.
+    const bool leftIsHuman = leftPlayer >= 0 && gpGame->IsHuman(leftPlayer);
+    const bool rightIsHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
+    gConfig.QuickCombat = gHDOptions.quickCombat && !(leftIsHuman && rightIsHuman);
+
+    const bool hotSeat = iMPNetProtocol == MP_HOTSEAT;
+    if (leftIsHuman == rightIsHuman || gbGoSolo || (hotSeat && !gConfig.QuickCombat))
+        return FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                           rightTown, rightHero, rightArmyGroup, iSeed,
+                           bFinishHeroes, alternate_layout);
+
+    TBattleStart start;
+    start.Remember(COMBAT_ATTACKER, leftHero, leftArmyGroup, leftPlayer);
+    start.Remember(COMBAT_DEFENDER, rightHero, rightArmyGroup, iRightPlayer);
+    gpCombatManager->m_replayOffered = true;
+    i32 winner = FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                             rightTown, rightHero, rightArmyGroup, iSeed,
+                             bFinishHeroes, alternate_layout);
+    while (gpCombatManager->m_replayChosen) {
+        gpCombatManager->m_replayChosen = false;
+        gpCombatManager->m_replayOffered = !hotSeat;
+        gConfig.QuickCombat = 0;
+        start.PutBack();
+        winner = FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                             rightTown, rightHero, rightArmyGroup, iSeed,
+                             bFinishHeroes, alternate_layout);
+    }
+    gpCombatManager->m_replayOffered = false;
+    return winner;
+}
+
+// Quick combat resolves locally. In a network battle the other player
+// may send back the result. Close the waiting dialog before joining the
+// normal victory and defeat handling at combatFinished.
+i32 advManager::FightBattle(type_point point, hero* leftHero,
+                            armyGroup* leftArmyGroup, i32 iRightPlayer,
+                            town* rightTown, hero* rightHero,
+                            armyGroup* rightArmyGroup, i32 iSeed,
+                            bool bFinishHeroes, bool alternate_layout)
+{
+    i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
+    const bool rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
+    const bool leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
     if (iSeed == RANDOM_COMBAT_SEED)
         iSeed = Random(1, 1000);
     DemobilizeCurrHero();
@@ -5055,12 +5176,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     }
 
     bShowIt = 1;
-    // The HD edition starts every battle from its own quick combat setting.
-    // Network games: HD settles it per side and tells the other player;
-    // that belongs to the network rules still to be done. A quick battle can
-    // be fought again by hand in HD (HD+ replayable quick combat): not done.
-    if (gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn)
-        gConfig.QuickCombat = gHDOptions.quickCombat;
     gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
                                  rightTown, rightHero, rightArmyGroup,
                                  point.x, point.y, iSeed, alternate_layout);
@@ -5078,6 +5193,12 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
+    if (gpCombatManager->m_replayChosen) {
+        bShowIt = bSaveShowIt;
+        giCurPlayer = iSavePlayer;
+        gbInCombat = 0;
+        return gpCombatManager->winner;
+    }
     if (leftHero)
         leftHero->CheckLevel();
     if (rightHero) {

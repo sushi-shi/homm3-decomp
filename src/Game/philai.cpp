@@ -22,6 +22,7 @@
 #include "game.h"
 #include "seerhut.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "hillfortwindow.h"
 #include "kbwin.h"
 #include "mousemgr.h"
@@ -2523,11 +2524,15 @@ static i32 value_of_move_source(const hero* current_hero, i32 flag,
 
 // Retail bug: If a bonus would exceed +3, the AI replaces the hero's
 // current luck with the room left under the cap. A hero already at +3
-// gets credit for a gain from zero.
+// gets credit for a gain from zero. With HD+ the hero's own luck counts,
+// and AI_value_of_luck applies the cap: nothing at +3.
 i32 hero::get_value_of_luck(i32 value) const
 {
     i32 luck = GetLuck(NULL, false, true);
-    if (value + luck > MORALE_LUCK_LIMIT) {
+    if (gHDOptions.hdPlus) {
+        if (value <= 0)
+            return 0;
+    } else if (value + luck > MORALE_LUCK_LIMIT) {
         luck = MORALE_LUCK_LIMIT - luck;
         if (value <= 0)
             return 0;

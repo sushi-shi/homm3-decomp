@@ -10,6 +10,7 @@
 #include "cmbtmgr.h"
 #include "font.h"
 #include "game.h"
+#include "hdtext.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
@@ -290,6 +291,23 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
+    // HD+ asks whether the result stands. The cancel button at the left
+    // fights the battle again; Escape then belongs to it, the widget added
+    // last.
+    if (gpCombatManager->m_replayOffered) {
+        Widgets.push_back(new textWidget(
+            92, 506, 286, 32, HDText("ApplyQBattleResult", "Apply battle result"),
+            "medfont.fnt", font::PRIMARY, BACKGROUND_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+        Widgets.push_back(new bitmapBorder(
+            20, 506, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+            BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new button(
+            21, 507, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, REPLAY_BATTLE_ID,
+            "iCancel.def", button::eButtonNormal, button::eButtonSelected, false,
+            KEYCODE_ESCAPE));
+    }
+
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -342,6 +360,7 @@ static i32 CombatResultsWindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case DIALOG_RETURN_OK:
+            case TCombatResultsWindow::REPLAY_BATTLE_ID:
                 exitFlag = true;
                 break;
             }

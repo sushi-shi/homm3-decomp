@@ -159,11 +159,20 @@ class Frame:
         hasher.update(self.pixels)
         return hasher.hexdigest()
 
-    def key_pixels(self):
+    def key_pixels(self, areas=()):
         """How many pixels show the sprites' transparent colour, pure cyan
-        (0, 255, 255), which the game never draws; and the first one."""
+        (0, 255, 255), outside the given areas (x, y, width, height), and
+        the first one. The game draws that colour on purpose only where a
+        suite says so (key-colour-areas)."""
         key = self.masks[1] | self.masks[2]
         values = array.array("I" if self.bits == 32 else "H", self.pixels)
+        for x, y, width, height in areas:
+            right = min(x + width, self.width)
+            for row in range(y, min(y + height, self.height)):
+                start = row * self.width
+                for index in range(start + x, start + right):
+                    if values[index] == key:
+                        values[index] = 0
         count = values.count(key)
         if not count:
             return 0, None
@@ -659,7 +668,8 @@ def run_test(job, prefix, timeout):
     result = {"suite": job["suite"], "variant": job["variant"],
               "test": job["test"], "status": "error", "exit": None,
               "seconds": 0, "problems": [],
-              "check_key_colour": job["key_colour"]}
+              "check_key_colour": job["key_colour"],
+              "key_colour_areas": job["key_colour_areas"]}
     display = None
     try:
         display = Display(job["display"], run_dir / "display")
@@ -745,7 +755,8 @@ def compare(result, run_dir, references, manifest, suite):
             frame = read_bmp(path)
             # Only at 32 bits: 16-bit pixels round art near cyan to it.
             if result.get("check_key_colour") and frame.bits == 32:
-                count, first = frame.key_pixels()
+                count, first = frame.key_pixels(
+                    result.get("key_colour_areas", ()))
                 if count:
                     result["problems"].append(
                         "%s: %d pixels of the transparent colour 00ffff,"
@@ -886,6 +897,7 @@ def plan(args, suites):
                  "test": script.stem, "display": variant["display"],
                  "settings": variant.get("settings", {}),
                  "hd": suite["hd"], "key_colour": False,
+                 "key_colour_areas": [],
                  "maps": None if suite.get("maps", "all") == "all"
                  else suite["maps"],
                  "script": script}], []
@@ -920,6 +932,8 @@ def plan(args, suites):
                              "hd": suite["hd"],
                              "key_colour": not suite.get(
                                  "allow-key-colour", False),
+                             "key_colour_areas": variant.get(
+                                 "key-colour-areas", []),
                              "maps": None if maps == "all" else maps,
                              "script": SCRIPTS / (test + ".test")})
             for test, why in suite["skipped"].items():
