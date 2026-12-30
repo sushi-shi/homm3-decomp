@@ -1206,8 +1206,14 @@ void combatManager::ResetRound()
 
     if (!InPlacementPhase
             && !IsQuickCombat()) {
-        mainWindow->combat_message(
-            (*GameText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
+        std::string text = (*GameText)[GENERAL_TEXT_COMBAT_ROUND];
+        // HD+ adds the number of the round, highlighted.
+        if (gHDOptions.active && gHDOptions.hdPlus) {
+            char number[24];
+            sprintf(number, " {(%d)}", turn_number + 1);
+            text += number;
+        }
+        mainWindow->combat_message(text.c_str(), true, false);
     }
     m_selectorArmy = NULL;
 }

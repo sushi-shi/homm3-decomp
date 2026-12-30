@@ -59,6 +59,9 @@ message of the battle log. With the queue shown, the status line also
 shows each new log message, on one line; without it, the panel keeps the
 original two-line log with its scroll arrows.
 
+With `HD+` the message at the start of a round says its number: "Next round
+begins. (2)".
+
 The combat log window lists every message of the battle, newest at the
 bottom; its scroll bar is dimmed while they all fit. It opens with **H**,
 with the log button at the right of the
