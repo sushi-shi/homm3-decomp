@@ -73,8 +73,9 @@ branch can fix some of them with a build option. A second page lists
 - **A hero can start with artifacts of an earlier map.** They stay in memory
   when the next map gives the hero fewer. (`HeroExtra::initialize`,
   [game.cpp](../src/Game/game.cpp))
-- **The sound of a new day plays twice.** The game builds the panel with the
-  day again when it selects your first hero. (`TBottomViewNewTurn`,
+- **The sound of a new day is started twice.** The game builds the panel with
+  the day again when it selects your first hero, and the two copies play over
+  each other. (`TBottomViewNewTurn`,
   [bottomviewsubwindow.cpp](../src/Game/bottomviewsubwindow.cpp))
 - **A new point of Knowledge shows the wrong picture.** The level-up window
   has the one for spell points. (`TLevelUpWindow`,
