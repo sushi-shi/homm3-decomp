@@ -225,8 +225,8 @@ void drawSpells(const combatManager& battle)
         numbers->DrawBoundedString(key, &image, 7, y, 47, 36, font::PRIMARY,
                                    font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED);
     }
-    image.Draw(0, 0, SpellWidth, BarHeight, battleDisplay(), fieldLeft() + SpellLeft, fieldTop() + BarTop, false);
-    updateMargin(SpellLeft, BarTop, SpellWidth, BarHeight);
+    image.Draw(0, 0, SpellWidth, BarHeight, battleDisplay(), fieldLeft() + SpellBarLeft, fieldTop() + BarTop, false);
+    updateMargin(SpellBarLeft, BarTop, SpellWidth, BarHeight);
 }
 }
 

@@ -411,7 +411,9 @@ bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& chan
         const __int64 next=ranks ? rankNeeds(unit,rank) : assign ? __int64(value) : __int64(points)+value;
         changedRank=changedRank || (ranks && rank!=old);
         Store::share(s_points,average);
-        Troops::set(place,s_points,int(max(__int64(0),min(next,__int64(rankNeeds(unit,11))))));
+        const __int64 most=rankNeeds(unit,11);
+        const __int64 kept=next<0 ? 0 : next>most ? most : next;
+        Troops::set(place,s_points,int(kept));
         changed=true;
     }
     return changed;

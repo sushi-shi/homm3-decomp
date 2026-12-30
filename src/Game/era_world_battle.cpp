@@ -885,7 +885,9 @@ int stackMend(army& self, Call& c)
         return fault(c, "mending needs a positive amount of health");
     if (!standing(self) || self.origNumTroops < before || hp < 1)
         return refuse(c, "the stack has fallen or outgrown its initial number");
-    const __int64 life = min(__int64(before) * hp - self.residualDamage + c.args[0], __int64(self.origNumTroops) * hp);
+    const __int64 wanted = __int64(before) * hp - self.residualDamage + c.args[0];
+    const __int64 whole = __int64(self.origNumTroops) * hp;
+    const __int64 life = wanted < whole ? wanted : whole;
     // Rounding up once leaves no wound for whole creatures.
     self.numTroops = 1 + int((life - 1) / hp);
     self.residualDamage = int(__int64(self.numTroops) * hp - life);

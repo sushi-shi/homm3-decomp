@@ -718,7 +718,7 @@ int heroGiveScroll(hero& self, Call& c)
     return self.GiveArtifact(type_artifact(SpellID(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
 }
 
-int heroTitle(hero& self, Call& c) { return text(c, self.get_class_name()); }
+int heroTitle(hero& self, Call& c) { return words(c, self.get_class_name()); }
 
 int heroMayLearn(hero& self, Call& c)
 {

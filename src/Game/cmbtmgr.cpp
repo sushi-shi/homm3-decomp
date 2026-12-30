@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_arcana.h"
 #include "era_system_options.h"
 #include "era_settings.h"
 #include "era_rounds.h"

@@ -2027,7 +2027,8 @@ void hero::CheckLevel()
                 last_magic_school_level = Level;
         }
 
-        if (Era::rankedLevel(this, plan, note, iSSSkillChoice)) {
+        const int offered[2] = { iSSSkillChoice[0], iSSSkillChoice[1] };
+        if (Era::rankedLevel(this, plan, note, offered)) {
             if (!plan.current(this))
                 return;
             Era::levelSettled(*this, plan, new_level - Level);
@@ -2131,7 +2132,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
 {
     // A script's own offer. Without a skill on the left both places take the first.
     const i32 set = offers[excluded == eSecSkillNone ? 0 : 1];
-    if (set != Era::GameOffer)
+    if (set != Era::LevelPlan::GameOffer)
         return TSecondarySkill(set);
     static TSecondarySkill schools[kNumSpellSchools] = {
         eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,

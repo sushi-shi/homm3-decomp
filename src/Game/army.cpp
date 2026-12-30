@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_arcana.h"
 #include "era_wog_text.h"
 #include "bridge.h"
 #include "era_attack_choice.h"

@@ -33,7 +33,7 @@ namespace Era {
 int spellSlotAt(int x, int y)
 {
     // Only the 47 x 36 key label above the icon takes input.
-    if (x < SpellLeft + 7 || x >= SpellLeft + 54 || y < SpellFirstY || y >= SpellFirstY + SpellSlots * SpellStep)
+    if (x < SpellBarLeft + 7 || x >= SpellBarLeft + 54 || y < SpellFirstY || y >= SpellFirstY + SpellSlots * SpellStep)
         return -1;
     const int row = y - SpellFirstY;
     return row % SpellStep < 36 ? row / SpellStep : -1;

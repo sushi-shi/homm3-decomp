@@ -46,6 +46,9 @@
 namespace Era {
 namespace World {
 namespace {
+// The name of a file without a folder, defined below.
+bool plainName(const char* name);
+
 
 // Dialogs hold texts of fixed size.
 void copyText(char* out, unsigned size, const char* text)

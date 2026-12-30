@@ -8,7 +8,7 @@ class hero;
 struct message;
 
 namespace Era {
-enum { SpellSlots = 10, SpellLeft = -63, SpellWidth = 60, SpellFirstY = 23, SpellStep = 60 };
+enum { SpellSlots = 10, SpellBarLeft = -63, SpellWidth = 60, SpellFirstY = 23, SpellStep = 60 };
 int spellSlotAt(int x, int y);
 int spellPanelSide(const combatManager& battle, int player);
 SpellID markedSpell(int player, int slot);
