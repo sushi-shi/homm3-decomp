@@ -654,7 +654,7 @@ static void ClearScreenForSequence()
     if (!gScreen.highResolutionLayout)
         return;
     gpWindowManager->screenBitmap->FillRect(0, 0, gScreen.width,
-                                            gScreen.height, 0);
+                                            gScreen.height, kBlackPixel);
     DrawScreenBackdrop();
     gpWindowManager->UpdateScreen();
 }
@@ -810,12 +810,14 @@ i32 oldmain()
 
         if (gHDOptions.active || BinkSummary.TotalTime == 0
             || BinkSummary.FrameRate == 0) {
-            gConfig.PreferBink = 1;
+            gConfig.PreferBink = true;
         } else {
-            // What the video may spend of its time, in percent.
+            // What the video may spend of its time, in percent, and how many
+            // milliseconds it may take beyond its own length.
             const i32 decompressionLimit = 40;
             const i32 blitLimit = 25;
             const i32 readLimit = 10;
+            const i32 delayLimit = 500;
             float numerator;
             float limit;
             numerator = static_cast<float>(BinkSummary.TotalDecompTime * 100);
@@ -828,13 +830,13 @@ i32 oldmain()
             giTestRead = static_cast<i32>(
                 numerator / static_cast<float>(BinkSummary.TotalTime));
             limit = static_cast<float>(
-                1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + 500);
+                1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + delayLimit);
 
             if (static_cast<float>(BinkSummary.TotalTime) <= limit
                 && giTestDecomp < decompressionLimit
                 && giTestBlit < blitLimit
                 && giTestRead < readLimit)
-                gConfig.PreferBink = 1;
+                gConfig.PreferBink = true;
         }
 
         if (g_lobbyLaunched)
@@ -842,7 +844,7 @@ i32 oldmain()
     }
 
     gpWindowManager->screenBitmap->FillRect(
-        0, 0, gScreen.width, gScreen.height, 0);
+        0, 0, gScreen.width, gScreen.height, kBlackPixel);
     DrawScreenBackdrop();
     gpWindowManager->UpdateScreen();
 
@@ -1124,7 +1126,7 @@ i32 oldmain()
                 // main menu; the battle and the adventure in memory are
                 // dropped.
                 gGameCommand = leave.command;
-                gbInCombat = 0;
+                gbInCombat = false;
             }
             gpSoundManager->m_playSounds = 1;
             gbGoSolo = false;
