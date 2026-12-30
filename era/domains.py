@@ -232,6 +232,10 @@ BUILDING = engine("Building", "Game/town.h", "type_building_id", "*_ID const_*",
                   prefer="fort citadel castle villageHall townHall cityHall capitolHall shipyard resourceSilo")
 OBJECT = engine("Object", "Game/adventureobjecttype.h", "TAdventureObjectType", "*", "A kind of object on the map.",
                 more="unused1=1 unused40=40")
+# Two places of Horn of the Abyss use numbers of the scenery (era_abyss.h).
+for _word, _kind in (("Warehouse", 142), ("AbyssPlace", 144)):
+    OBJECT.names = {_plain(_word): _kind, **OBJECT.names}
+    OBJECT.cpp[_plain(_word)] = _word
 GROUND = engine("Ground", "Game/armygrp.h", "TSpecialTerrainType", "MAGIC_TERRAIN_*", "The magical ground of a battle.")
 PICTURE = engine(
     "Picture", "Game/armygrp.h", "EGameResource", "RES_* * !const_* !ABANDONED",
@@ -253,6 +257,7 @@ FORT = engine("Fort", "Game/cmbtmgr.h", "TFortificationLevel", "eFortification*"
 SCHOOL = engine("School", "Game/spellschool.h", "TSpellSchool", "const_*_school eSchool*",
                 "A school of magic. A spell of several schools has their sum.")
 KEY_COLOR = engine("KeyColor", "Game/keycolor.h", "EKeyColor", "KEY_*", "The color of a Keymaster's Tent and its gates.")
+EVENT_TEXT = engine("EventText", "Game/events.h", "EAdventureEventText", "ADV_EVENT_TEXT_*", "A row of advevent.txt.")
 PHRASE = engine("Phrase", "ResourceManager/textresource.h", "EGeneralTextIndex", "GENERAL_TEXT_*", "A row of the game's general texts.")
 TEXT_COLOR = engine("TextColor", "ResourceManager/font.h", "TColor", "*", "A color of a text.", more="ink=23 red=27")
 BANK = engine(
@@ -376,7 +381,8 @@ CHEST = own("Chest", "A kind of treasure chest, a subtype of `C.object.treasureC
             "ordinary=0 trapped deed=5 magicStone=7 attackStone defenseStone speedStone")
 
 TEXT_ROW = described("TextRow", "A row of a table of texts.")
-TEXT_COLUMN = described("TextColumn", "A column of a table of texts.")
+TEXT_COLUMN = described("TextColumn", "A column of a table of texts.", "first=0")
+ROW_OF_FILE = By("file", {"advevent.txt": EVENT_TEXT}, TEXT_ROW)
 WINDOW = described("WindowNumber", "A window in the file of a layout.")
 CONTROL = engine("Control", "Game/winmgr.h", "EDialogReturnType", "DIALOG_RETURN_*",
                  "An item of a window that a file has laid out. The file numbers its own, these are the usual buttons.", open=True)
@@ -394,7 +400,8 @@ ABOUT_PICTURE = By("kind", {
 _subtypes = {
     "creatureBank": BANK, "creatureGenerator1": DWELLING, "garrison": GARRISON, "garrison2": GARRISON, "mine": MINE, "abandonedMine": MINE,
     "pyramid": LANDMARK, "treasureChest": CHEST,
-    "resource": RESOURCE, "artifact": ITEM, "monster": CREATURE, "borderGuard": KEY_COLOR, "borderTent": KEY_COLOR,
+    "resource": RESOURCE, "warehouse": RESOURCE, "artifact": ITEM,
+    "monster": CREATURE, "borderGuard": KEY_COLOR, "borderTent": KEY_COLOR,
     "borderGate": KEY_COLOR, "town": FACTION, "hero": HERO, "prison": HERO, "spellScroll": SPELL}
 ABOUT_OBJECT = By("kind", _subtypes, SUBTYPE, OBJECT)
 ABOUT_SITE = By("site", _subtypes, SUBTYPE, OBJECT)

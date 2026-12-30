@@ -206,11 +206,18 @@ def flow(source, target, seen=None):
     source, target = shape(source), shape(target)
     if source is target:
         return
+    # A number gets a place of its own, for others can come there later.
     if isinstance(target, Unknown):
         target.now = source
+        if isinstance(source, Number):
+            target.now = Number(value=source.value, call=source.call)
+            source.cell.to(target.now.cell)
         return
     if isinstance(source, Unknown):
         source.now = target
+        if isinstance(target, Number):
+            source.now = Number()
+            source.now.cell.to(target.cell)
         return
     if isinstance(source, Number) and isinstance(target, Number):
         source.cell.to(target.cell)
@@ -1157,6 +1164,8 @@ class Reader:
         self.meet(args)
         calls = {}
         for (name, kind), arg in zip(member.args, args):
+            if isinstance(arg, Value):
+                calls[name] = arg.text
             if isinstance(arg, Number):
                 call = arg.call
                 if call is None and arg.value is not None and isinstance(kind, Domain):
@@ -1293,6 +1302,8 @@ class Reader:
             cell.known = known
         value = Number(cell)
         lone = call in ("game", "profile")
+        if call == "profile" and len(args) > 1:
+            flow(args[1], value)
         owner = [] if lone else [owner or (Number(Cell(domains.SIDE)) if call == "side" else Unknown())]
         return Saved({"get": Function([Unknown(), *owner], [value]), "set": Function([Unknown(), *owner, value], []),
                       "on": Function([Unknown(), *owner], [Value()]), "mark": Function([Unknown(), *owner, Value()], [])})

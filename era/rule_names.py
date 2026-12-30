@@ -93,6 +93,10 @@ class Rules:
         # An amount whose few names do not meet this number leaves the word to others.
         named = [k for k in kinds if isinstance(k, By) or not k.measure or k.called(site.value)]
         kinds = named or kinds[:1]
+        # What a mod declares is meant more closely than what the interface says.
+        close = [k for k in kinds if isinstance(k, Domain) and k.origin in self.reader.modules]
+        defined = next((k for k in close if k.origin == site.module and site.how == "field" and site.name in k.names), None)
+        kinds = [defined] if defined else close if len(close) == 1 else kinds
         found.domain = " or ".join(sorted(label(kind) for kind in kinds))
         value = site.value if isinstance(site.value, int) else None
         if not kinds:

@@ -13,8 +13,8 @@ from domains import (
     ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, ANSWER, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL,
     CREATURE, DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FORT, FOR_COUNT, FRAME, GROUND, HALL, HERO, HEX, ID,
     ITEM, KEY, KEY_COLOR, LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, OWN_SPECIALTY, PATROL, PHRASE, PICTURE, PICTURES, PLACE,
-    PRIMARY, PROFESSION, QUALITY, RANSOM, RECIPIENT, RESOURCE, ROW, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY,
-    SPECIALTY_PICTURE, SPELL, STAT, TEAM, TERRAIN, TEXT_COLOR, TEXT_COLUMN, TEXT_ROW, TEXT_SIZE, TOWN_DWELLING, TOWN_LOOK,
+    PRIMARY, PROFESSION, QUALITY, RANSOM, RECIPIENT, RESOURCE, ROW, ROW_OF_FILE, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY,
+    SPECIALTY_PICTURE, SPELL, STAT, TEAM, TERRAIN, TEXT_COLOR, TEXT_COLUMN, TEXT_SIZE, TOWN_DWELLING, TOWN_LOOK,
     TRAIT, TRAP, TROOPS, VICTORY, WEAR, WEEK, WEEKDAY, WINDOW, By, Domain, Pairs)
 
 # A plain INT measures something. A number that names something says so with
@@ -204,7 +204,7 @@ query("Game", "creatureSpell", [("id", SPELL)], Ref("Spell"), "An effect that on
 query("Game", "primaryName", [("stat", PRIMARY)], TEXT, "The name of a primary skill, 0 attack to 3 knowledge.")
 query("Game", "phrase", [("row", PHRASE), ("values", List(TEXT))], TEXT,
       "A row of the game's general texts. The values take the places of its %s and %d in turn.")
-query("Game", "cell", [("file", TEXT), ("row", TEXT_ROW), ("column", TEXT_COLUMN), ("values", List(TEXT, True))], TEXT,
+query("Game", "cell", [("file", TEXT), ("row", ROW_OF_FILE), ("column", TEXT_COLUMN), ("values", List(TEXT, True))], TEXT,
       "A cell of a text table of the game or a mod, such as `znpc00.txt`. Rows and columns count from 0. Values take the "
       "places of its %s and %d in turn. Nothing if there is no such table or cell.")
 query("Game", "wording", [("place", TEXT)], TEXT,
