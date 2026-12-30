@@ -391,6 +391,17 @@ void TCampaignBrief::update_difficulty()
 //     | pBr_l|                 |                |
 // 582 |      +                 |                |
 // 600 +-------- CampBr_d ------+----------------+
+enum EBriefingLayout {
+    BRIEFING_PANEL_X = 456,
+    FRAMED_BRIEFING_WIDTH = 791,
+    FRAMED_MAP_WIDTH = 512,
+    FRAME_PIECE_WIDTH = 466,
+    FRAME_PIECE_THICKNESS = 18
+};
+
+// The region map's picture of the regions holds this outside all of them.
+static const i32 NO_REGION = 0;
+
 static bool HasFramedBriefingArt()
 {
     return gScreen.highResolutionLayout && HasInterfaceArt("CampBr_u.pcx")
@@ -409,7 +420,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     i32 i;
     const bool framedArt = HasFramedBriefingArt();
     if (framedArt)
-        width = 791;
+        width = FRAMED_BRIEFING_WIDTH;
 
     g_campaignBriefViewFromGame = bViewFromGame;
 
@@ -490,7 +501,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     i32 regionMap = m_campaign->getRegionMap();
     const TCampaignMapTraits& mapTraits = akCampaignMapTraits[regionMap];
     Widgets.push_back(new bitmapBorder16(
-                    0, 0, framedArt ? 512 : LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                    0, 0, framedArt ? i32(FRAMED_MAP_WIDTH) : i32(LAYOUT_WIDTH), LAYOUT_HEIGHT,
                     BACKGROUND_ID,
                     mapTraits.m_imageName, widget::BITMAP_BORDER));
 
@@ -528,12 +539,12 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     if (framedArt)
         Widgets.push_back(new bitmapBorder(
-                        456, 0, 335, LAYOUT_HEIGHT, BACKGROUND_ID,
-                        "CampBr_r.pcx",
+                        BRIEFING_PANEL_X, 0, FRAMED_BRIEFING_WIDTH - BRIEFING_PANEL_X,
+                        LAYOUT_HEIGHT, BACKGROUND_ID, "CampBr_r.pcx",
                         widget::BITMAP_BORDER));
     else
         Widgets.push_back(new bitmapBorder(
-                        456, 6, 330, 585, BACKGROUND_ID,
+                        BRIEFING_PANEL_X, 6, 330, 585, BACKGROUND_ID,
                         "campbrf.pcx",
                         widget::BITMAP_BORDER));
 
@@ -635,13 +646,14 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     if (framedArt) {
         Widgets.push_back(new bitmapBorder(
-                        0, 0, 466, 18, BACKGROUND_ID, "CampBr_u.pcx",
-                        widget::BITMAP_BORDER));
+                        0, 0, FRAME_PIECE_WIDTH, FRAME_PIECE_THICKNESS, BACKGROUND_ID,
+                        "CampBr_u.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new bitmapBorder(
-                        0, 0, 18, LAYOUT_HEIGHT, BACKGROUND_ID, "CampBr_l.pcx",
-                        widget::BITMAP_BORDER));
+                        0, 0, FRAME_PIECE_THICKNESS, LAYOUT_HEIGHT, BACKGROUND_ID,
+                        "CampBr_l.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new bitmapBorder(
-                        0, 582, 466, 18, BACKGROUND_ID, "CampBr_d.pcx",
+                        0, LAYOUT_HEIGHT - FRAME_PIECE_THICKNESS, FRAME_PIECE_WIDTH,
+                        FRAME_PIECE_THICKNESS, BACKGROUND_ID, "CampBr_d.pcx",
                         widget::BITMAP_BORDER));
     }
 
@@ -807,7 +819,7 @@ i32 TCampaignBrief::message_handler(message& msg)
             // outside it on a larger screen.
             const i32 mapX = msg.mouseX - brief->x;
             const i32 mapY = msg.mouseY - brief->y;
-            i32 regionId = 0;
+            i32 regionId = NO_REGION;
             if (mapX >= 0 && mapX < brief->width && mapY >= 0
                 && mapY < brief->height)
                 regionId = brief->zBuffer[LAYOUT_WIDTH * mapY + mapX];
