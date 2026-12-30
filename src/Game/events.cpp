@@ -1936,6 +1936,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     cell->type = NOTHING;
     cell->is_trigger = 0;
     prisoner->obscure_cell();
+    prisoner->UncoverSurroundings();
 
     FizzleCenter(FIZZLE_SOUND_PICKUP);
     animCtrPaused = OldAnimCtrPaused;

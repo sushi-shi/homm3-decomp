@@ -530,6 +530,10 @@ public:
                        bool show_cap_window = true);
     void GiveResource(i32 whichRes, i32 howMuch);
     i32 GetVisibility() const;
+    // HD+: uncover the map round the hero now, when the radius may have
+    // grown or the hero has just come onto the map. Nothing for a hero
+    // without an owner or off the map.
+    void UncoverSurroundings() const;
     double GetMagicResistanceFactor() const;
     float GetArcheryFactor() const;
     float GetEagleEyeChance() const;
