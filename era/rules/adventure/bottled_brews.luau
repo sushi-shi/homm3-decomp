@@ -11,8 +11,9 @@ local words = T.potion_fountains
 local attack, defense, power = 0, 1, 2
 local picture = C.picture
 
+-- `pictures` goes by twos, a kind of picture and its amount.
 type Brew = {
-    subtype: number, also: number?, name: string, effect: string, pictures: {number}, risky: boolean,
+    subtype: Site.Landmark, also: C.Object?, name: string, effect: string, pictures: {C.Amount}, risky: boolean,
     title: () -> string, doses: State.Saved<W.Hero>, drink: (W.Hero) -> (),
 }
 
@@ -26,7 +27,7 @@ local risks = State.hero("potion_fountains.risks")
 -- One more than the day on which the hero lacks a point of Power.
 local weak = State.hero("potion_fountains.weak")
 
-local function strengthen(hero: W.Hero, stat: number, amount: number, added: State.Saved<W.Hero>)
+local function strengthen(hero: W.Hero, stat: C.Primary, amount: number, added: State.Saved<W.Hero>)
     local gain = math.min(amount, hero:primaryRoom(stat))
     if gain > 0 and hero:improve(stat, gain) then added:set(hero, added:get(hero) + gain) end
 end

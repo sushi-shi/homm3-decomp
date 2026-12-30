@@ -10,7 +10,7 @@ local words = require("../api/text").forgotten_shrine
 local blessings = {27, 28, 29, 30, 31, 32, 33, 34, 36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
 local expert = 3
 -- The spell that waits for the next battle, 0 for none.
-local prayer = State.hero("forgotten_shrine.spell")
+local prayer = State.hero("forgotten_shrine.spell") :: State.Saved<W.Hero, C.Spell>
 
 local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     local ui = W.ui

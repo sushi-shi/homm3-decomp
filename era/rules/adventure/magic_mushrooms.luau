@@ -8,14 +8,14 @@ local W = require("../api/world")
 local words = require("../api/text").magic_mushrooms
 
 -- The day a hero's borrowed mastery ends, always a Monday, by school.
-local ends: {[number]: State.Saved<W.Hero>} = {
+local ends: {[C.Skill]: State.Saved<W.Hero>} = {
     [C.skill.schoolOfAirMagic] = State.hero("magic_mushrooms.air"),
     [C.skill.schoolOfWaterMagic] = State.hero("magic_mushrooms.water"),
     [C.skill.schoolOfEarthMagic] = State.hero("magic_mushrooms.earth"),
     [C.skill.schoolOfFireMagic] = State.hero("magic_mushrooms.fire"),
 }
 
-local function active(hero: W.Hero, school: number): boolean
+local function active(hero: W.Hero, school: C.Skill): boolean
     return ends[school]:get(hero) > W.game.day
 end
 
@@ -23,7 +23,9 @@ local function worth(hero: W.Hero, _: W.Object): number
     return if hero.book then 800 else 0
 end
 
-local function mushroom(subtype: number, school: number, name: () -> string, hint: () -> string): Site.Building
+local function mushroom(
+    subtype: Site.Landmark, school: C.Skill, name: () -> string, hint: () -> string
+): Site.Building
     local function spent(hero: W.Hero, _: W.Object): string?
         return if active(hero, school) then words.active() else nil
     end

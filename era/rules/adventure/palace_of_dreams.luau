@@ -49,7 +49,7 @@ local function draw(pool: {W.Artifact}?): {number}
     return reels
 end
 
-local function award(hero: W.Hero, owner: W.Player, artifacts: boolean, prize: number): string
+local function award(hero: W.Hero, owner: W.Player, artifacts: boolean, prize: C.Id): string
     if artifacts and hero:stow(prize) then
         return words.wonArtifact({artifact = G.name("artifact", prize)})
     end
@@ -68,6 +68,10 @@ local function award(hero: W.Hero, owner: W.Player, artifacts: boolean, prize: n
     return words.wonResources({amount = amount, resource = Names.goods[resource + 1]})
 end
 
+-- The machines on which a hero can play.
+export type Slots = number
+local slots = table.freeze({resource = 1, artifact = 2})
+
 local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     local human, ui = owner.human, W.ui
     local stake = G.measure("cost", 0, {low = 1})
@@ -80,7 +84,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     local artifacts = #pool > 0 and hero.packRoom > 0
     if human then
         local rows = if #pool > 0 then {words.resources(), words.artifacts()} else {words.resources()}
-        local machine = ui:pick(words.enter({movement = fee, stake = stake}), rows)
+        local machine: Slots? = ui:pick(words.enter({movement = fee, stake = stake}), rows)
         if not machine then return true end
         artifacts = machine == 2
     else

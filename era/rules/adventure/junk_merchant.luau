@@ -9,9 +9,13 @@ local words = require("../api/text").junk_merchant
 local item, unit, resource = C.item, C.creature, C.resource
 
 type Reward = "materials" | "recruits" | "artifact" | "spell" | "power" | "vision" | "mana" | "experience"
-type Trade = {read reward: Reward, read id: number, read amount: number}
+-- Which resource, creature, artifact, spell or skill the reward is. The other
+-- rewards need none.
+export type Thing = number
+local thing = table.freeze({none = 0})
+type Trade = {read reward: Reward, read id: Thing, read amount: number}
 
-local function trade(reward: Reward, id: number, amount: number): Trade
+local function trade(reward: Reward, id: Thing, amount: number): Trade
     return {reward = reward, id = id, amount = amount}
 end
 
@@ -19,7 +23,7 @@ local function gold(amount: number): Trade
     return trade("materials", resource.gold, amount)
 end
 
-local recipes: {read [number]: Trade?} = {
+local recipes: {read [C.Item]: Trade?} = {
     [item.centaursAxe] = trade("recruits", unit.eliteCentaur, 50),
     [item.shieldOfTheDwarvenLords] = trade("recruits", unit.battleDwarf, 15),
     [item.bucklerOfTheGnollKing] = trade("artifact", item.targOfTheRampagingOgre, 1),

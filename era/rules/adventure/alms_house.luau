@@ -32,7 +32,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     if movement <= 0 then return Site.refuse(words.comeBack()) end
 
     local list: {string} = {}
-    local goods: {{id: number, amount: number}} = {}
+    local goods: {{id: C.Resource, amount: number}} = {}
     for i = 0, gold do
         if owner:resource(i) == 0 then
             local amount = if i == gold then 100 else 1
@@ -41,7 +41,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
         end
     end
     local lesson = G.measure("power", 0, {low = 1, high = 99})
-    local lessons: {number} = {}
+    local lessons: {C.Primary} = {}
     for i = 0, 3 do
         local base = hero:base(i)
         if base == Names.minimum(i) and math.max(base, hero:primary(i)) <= 99 - lesson then

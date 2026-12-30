@@ -23,7 +23,7 @@ local known = State.object("death_chamber.known")
 
 -- The strength of the court that a hero is about to fight or fights, 0 for
 -- none, and the number of its king.
-local trial = State.game("death_chamber.trial")
+local trial = State.game("death_chamber.trial") :: State.Global<C.Saved>
 local king = State.battle("death_chamber.king")
 
 local function chambers(): {W.Object}
@@ -64,7 +64,7 @@ local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
     trial:set(0)
     if not won then return true end
 
-    local function pay(resource: number, amount: number): number
+    local function pay(resource: C.Resource, amount: number): number
         local gain = math.min(amount, largest - math.max(0, owner:resource(resource)))
         owner:give(resource, gain)
         return gain
@@ -108,7 +108,7 @@ local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
     end
 end
 
-local function post(battle: W.Battle, unit: number, count: number, hex: number)
+local function post(battle: W.Battle, unit: C.Creature, count: number, hex: number)
     F.post(battle, 1, unit, count, hex, 5)
 end
 
@@ -168,7 +168,7 @@ local function curse(e: E.Ordered, _: E.OrderedResult)
     if not lord or not actor or not actor.alive or e.order == "spell" then return end
     if actor.id == lord.id then
         for i = 0, math.min(3, strength) - 1 do
-            local power = math.min(200, strength + math.max(0, strength - 3) + i % 2)
+            local power: C.Amount = math.min(200, strength + math.max(0, strength - 3) + i % 2)
             lord:cast(deathRipple, lord.hex, math.min(3, power), power)
         end
         if battle.round < 2 then return end

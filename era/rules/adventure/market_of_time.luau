@@ -9,7 +9,7 @@ local words = require("../api/text").market_of_time
 
 local gold = C.resource.gold
 
-type Lesson = {id: number, rank: number, name: string}
+type Lesson = {id: C.Skill, rank: C.Mastery, name: string}
 
 -- Every learned skill. Warfare stands for the three war machine skills.
 local function learned(hero: W.Hero): {Lesson}
