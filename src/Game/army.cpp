@@ -3,7 +3,6 @@
 #include "era_wog_text.h"
 #include "bridge.h"
 #include "era_attack_choice.h"
-#include "era_henchmen.h"
 #include "era_creatures.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
@@ -2990,7 +2989,9 @@ void army::CancelIndividualSpell(i32 spell)
 {
     if (spellInfluence[spell] <= 0)
         return;
-    if (spell == eSpellDisruptiveRay || Era::keepsSpell(spell))
+    // Only a rule puts the effect of a spell of the map on a stack, and no
+    // spell of a battle lifts it.
+    if (spell == eSpellDisruptiveRay || spell < eSpellFirstCombatSpell)
         return;
     Era::masterCanceled(*this, spell);
     numSpellInfluences--;

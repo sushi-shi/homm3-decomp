@@ -20,7 +20,6 @@
 #include "era_deploy.h"
 #include "era_specialist.h"
 #include "era_rematch.h"
-#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_gifts.h"
 #include "era_beasts.h"
@@ -1113,7 +1112,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     // OnSetupBattlefield, from the file with the highest number to those without one.
     Era::armiesFormed(*this);
     Era::towersFree();
-    Era::putHenchmen(*this);
     Era::battleSetup(*this);
     Era::bindOfficers(*this);
     Era::describeMachines(*this);

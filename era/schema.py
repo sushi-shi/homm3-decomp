@@ -759,10 +759,10 @@ event("TowerShot", dict(battle=theBattle, target=aStack), dict())
 event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
                        role=blowRole, strike=stock, killed=stock, landed=bool, base=stock), dict(silence=bool))
 # Damage of a blow, a shot or a spell, once for each stack it reaches.
-# "magic" tells a spell from a blow and "beside" is a stack that the order
-# was not aimed at. "base" is the damage before
-# resistances and "amount" what other rules have made of it. The game also
-# asks for the forecast that a player sees and for the computer's plans.
+# "magic" tells a spell from a blow. Then "source" is the stack that casts it
+# by order. "beside" is a stack that the order was not aimed at. "base" is the
+# damage before resistances and "amount" what other rules have made of it. The
+# game also asks for the forecast that a player sees and for the computer's plans.
 # Then "estimate" is set and a rule can neither change anything nor draw.
 event("Damaging", dict(battle=theBattle, source=Ref("Stack"), target=aStack, hero=Ref("Hero"),
                        spell=Range(-1,80), magic=bool, ranged=bool, beside=bool, base=stock,
@@ -1031,8 +1031,8 @@ event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,186), button
 # empty where the game says nothing. For "training", the line of the town
 # about better troops, "id" is the creature and "amount" how many there are.
 # The "growth" of a town has the place of the dwelling in "slot", 0 to 13.
-# On the "field" of a battle it is what the window of a stack tells about its
-# abilities.
+# On the "field" of a battle it is the line about the hex under the mouse, and
+# with "popup" what the window of a stack tells about its abilities.
 event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,186), id=integer, amount=integer, popup=bool,
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(1400)),
       dict(text=Text(1400)), preview=True)
@@ -1229,53 +1229,9 @@ event("Equipment", dict(phase=equipmentPhase, hero=integer, owner=integer, human
            rank=equipmentRank, skill=Range(0,27), review=bool), actions=True)
 
 
-henchRules = record("HenchSettings", enhanced=bool, minimum=amount, maximum=amount,
-                    base=amount, random=amount, battlePercent=Range(0,100), perLevel=amount,
-                    level=amount, daily=amount, ai=Range(0,1000), loss=Range(0,100),
-                    ranks=bool, banners=bool, free=bool, magic=Range(0,100), extra=Range(0,100),
-                    returnUnit=bool, scaled=bool, guards=bool, revive=bool,
-                    startingBanner=Range(0,9))
+# What the tools of developers show of a Henchman, see henchmen.luau.
 hench = record("Henchman", unit=creatureId, status=Choice("new declined active dead"),
                experience=stock, stackXP=amount, banner=Range(-1,8))
-# Nine map preferences. A missing value is -1. The script interprets the
-# saved numbers and decides which ranks, banners and bonuses are active.
-event("HenchRules", dict(hero=integer, day=integer, saved=Array(Range(-1,1000000),9)), dict(settings=henchRules))
-
-# Settings edits stay in the local preview until an explicit save. The
-# request starts at row -1. Row -2 redraws after a number was entered.
-henchMenu = record("HenchMenu", title=Text(100), rows=Array(Text(120),10), values=Array(amount,9),
-                   action=Choice("close show edit save"), limit=amount,
-                   caption=Text(100), prompt=Text(160), warning=Text(200))
-event("HenchTexts", dict(settings=henchRules, configuring=bool, row=Range(-2,9), values=Array(amount,9)),
-      dict(help=Text(900), cannot=Text(80), ask=Text(420), choose=Text(80), dismiss=Text(40),
-           decline=Text(40), poor=Text(80), title=Text(80), give=Text(100), none=Text(160),
-           effects=Array(Text(100),11), menu=henchMenu))
-henchField = record("HenchField", unit=creatureId, shots=integer, fight=integer)
-event("HenchSelect", dict(settings=henchRules, npc=hench, troops=Array(troop,7),
-                          shots=Array(integer,7), field=Array(henchField,21), human=bool,
-                          slot=Range(-2,6), empty=bool, hasBanner=bool),
-      dict(npc=hench, slots=Array(bool,7), remove=Range(-1,6), give=creatureId, banner=bool))
-event("HenchStats", dict(settings=henchRules, npc=hench, day=amount, level=integer,
-                         spells=integer, power=integer, knowledge=integer,
-                         attack=integer, defense=integer, speed=integer, low=integer, high=integer,
-                         health=integer, fight=integer, ai=integer, gold=integer,
-                         difficulty=integer, human=bool, faction=integer, tier=integer,
-                         rank=Range(0,10), tactics=integer, offer=bool,
-                         deploying=bool, side=Range(0,1), wide=bool, fortified=bool, defenderAtTwo=bool,
-                         enemyTactics=integer), dict(level=stock, experience=stock,
-                         requirement=stock, price=stock, info=Text(700), revive=Text(180),
-                         hint=Text(80), attack=amount, defense=amount, speed=Range(0,99),
-                         low=amount, high=amount, health=amount, stackXP=amount,
-                         bonusCasts=amount, bonusDamage=integer, guards=amount,
-                         hex=Range(0,186), troopLimit=amount))
-event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=integer, tier=integer,
-                          alive=bool, gain=stock), dict(npc=hench))
-
-
-# Original army slot and ordinal among occupied slots are distinct. A
-# proposal uses side * 7 + slot and zero means leave the current hex alone.
-
-
 
 machine = Choice("ballista cart tent catapult")
 # The number of machines in a popup. title: the machine's name.

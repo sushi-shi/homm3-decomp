@@ -1,0 +1,70 @@
+--!strict
+-- How Henchmen grow on this map, chosen by the player. Nothing changes until
+-- the row that applies the choice.
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local W = require("../api/world")
+local Ranks = require("../battle/stack_ranks")
+local Henchmen = require("./henchmen")
+local game, ui = W.game, W.ui
+
+-- The first six rows are numbers. Then come the ranks: none, with banners
+-- that have to be found, with a banner for everybody.
+local ranks, places, apply, cancel = 7, 8, 9, 10
+
+local function edit()
+    local text, rates = T.henchman_settings, Henchmen.rates()
+    local values = {
+        rates.victory, rates.random, rates.share, rates.level, rates.day, rates.computer,
+        if rates.ranks then 1 else 0, if rates.free then 1 else 0, if rates.anywhere then 1 else 0,
+    }
+    local labels = {text.victory(), text.random(), text.share(), text.perLevel(), text.perDay(), text.computer()}
+    local marked: number? = apply
+    while true do
+        local rows: {string} = {}
+        for i, label in ipairs(labels) do
+            table.insert(rows, label .. "    " .. tostring(values[i]) .. (if i == 3 or i == 6 then "%" else ""))
+        end
+        table.insert(rows, if values[7] == 0 then text.ranksOff() elseif values[8] == 1 then text.freeBanners()
+            else text.earnedBanners())
+        table.insert(rows, if values[9] == 1 then text.anywhere() else text.inTown())
+        table.insert(rows, text.apply())
+        table.insert(rows, text.cancel())
+        marked = ui:radio(text.title(), rows, marked or apply)
+        if not marked or marked == cancel then return end
+        if marked == apply then
+            Henchmen.setRates(values)
+            return
+        elseif marked == places then
+            values[9] = 1 - values[9]
+        elseif marked == ranks then
+            if not Ranks.lasting() then
+                ui:message(text.needRanks())
+            elseif values[7] == 0 then
+                values[7], values[8] = 1, 0
+            elseif values[8] == 0 then
+                values[8] = 1
+            else
+                values[7], values[8] = 0, 0
+            end
+        else
+            local limit = Henchmen.limits[marked]
+            local line = ui:input(text.enter({limit = limit}), labels[marked], 63)
+            local number = if line then tonumber(line) else nil
+            if number then values[marked] = math.clamp((math.modf(number)), 0, limit) end
+        end
+    end
+end
+
+-- The last question before a new map begins.
+local function ask(_: E.SetupReady, _r: E.SetupReadyResult)
+    if G.enabled("henchman_settings") and not game.network then edit() end
+end
+
+-- Heroes of the last map of a campaign come with what they had there.
+local function arrive(_: E.SetupReady, _r: E.SetupReadyResult)
+    for _, hero in ipairs(game.heroes) do Henchmen.trim(hero) end
+end
+
+return table.freeze({edit = edit, ask = ask, arrive = arrive})

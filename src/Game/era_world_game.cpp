@@ -80,6 +80,7 @@ int gameMagicWeekSet(Call& c)
 }
 
 int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
+int gameNetwork(Call& c) { return number(c, network()); }
 int gameCampaign(Call& c) { return number(c, gbInCampaign != 0); }
 int gameSize(Call& c) { return number(c, MAP_WIDTH); }
 int gameLayers(Call& c) { return number(c, gpGame->GetNumMapLevels()); }

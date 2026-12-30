@@ -21,7 +21,6 @@
 #include "era_factions.h"
 #include "era_field.h"
 #include "era_machines.h"
-#include "era_henchmen.h"
 #include "era_gifts.h"
 #include "era_hooks.h"
 #include "era_actions.h"
@@ -1455,9 +1454,7 @@ i32 combatManager::RightClick(i32 newIndex)
         // left button does the same for those.
         const bool popup = !Era::plugins()
             || (stack->get_owning_side() == currControl && IsLocalHuman[currControl]);
-        if (!(gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) ||
-            !Era::henchHint(stack))
-            ViewArmy(stack, popup);
+        ViewArmy(stack, popup);
         ResetMouse();
         return 0;
     }
@@ -1813,7 +1810,6 @@ void combatManager::DoVictory(i32 winningGroup)
             EndResultMusic();
     }
 
-    Era::finishHenchmen(*this);
     giDialogTimeout = 0;
 }
 

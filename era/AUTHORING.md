@@ -560,7 +560,8 @@ my_mod/
   a campaign. `BattleSetup` summons it with the numbers of its level.
 * WoG's Commanders are such a companion as well. A rule that needs one
   requires [commanders.luau](rules/heroes/commanders.luau): `Commanders.of(hero)`
-  is the record, `Commanders.save` keeps a changed one.
+  is the record, `Commanders.save` keeps a changed one. The Henchman is built
+  the same way, in [henchmen.luau](rules/heroes/henchmen.luau).
 
 Each example directory is a complete content root. Use
 `--source era/examples/lantern_guild --enable lantern_guild` with the

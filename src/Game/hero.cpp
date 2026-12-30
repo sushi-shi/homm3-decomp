@@ -21,7 +21,6 @@
 #include "era_balance.h"
 #include "era_curses.h"
 #include "era_ten_skills.h"
-#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_levels.h"
 #include "era_actions.h"
@@ -3292,24 +3291,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                                             rightMouse);
                 break;
 
-            case OWNER_CREST_ID:
-                if (!m_tavernPreview && !rightMouse && holding_artifact.type==eArtifactWarlordsBanner &&
-                    !(msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) && Era::handBanner(gpHVHero)) {
-                    holding_artifact.type = eArtifactNone;
-                    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
-                                               mouseManager::DEFAULT_SET);
-                    SetupHeroView();
-                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
-                    break;
-                }
-                if (!m_tavernPreview &&
-                    (rightMouse || !(msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)) &&
-                    Era::henchPanel(gpHVHero,rightMouse,
-                                    (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)!=0)) {
-                    SetupHeroView();
-                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
-                }
-                break;
             case PORTRAIT_ID:
                 if (holding_artifact.type == eArtifactNone) {
                     const char* story = gpHVHero->get_biography();

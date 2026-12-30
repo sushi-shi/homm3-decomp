@@ -10,7 +10,6 @@
 #include "text.h"
 #include "misc.h"
 #include "era.h"
-#include "era_henchmen.h"
 #include "era_machines.h"
 #include "era_commanders.h"
 #include "sskilltraits.h"

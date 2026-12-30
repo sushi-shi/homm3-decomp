@@ -10,7 +10,6 @@ struct EditDialog;
 struct EditDialogResult;
 void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer);
 bool canEditTile(const type_point& point,const EditDialogResult& change);
-struct Henchman;
 enum TrainerOption { Coordinates, ShowEvents, Passability, Builder, Scanner, Multicast };
 // The tools belong to a local game of one person, see era/README.md.
 void startTrainer(bool active);
@@ -27,7 +26,6 @@ public:
     explicit TrainerOverlay(int level);
     void showMapFlags(int x,int y,int left,int top) const;
 };
-void saveHenchman(int id,const Henchman& teammate);
 bool trainerAction(hero* who,town* city,const type_point* point,const EditDialogResult& change,bool ask,int owner=-1);
 }
 

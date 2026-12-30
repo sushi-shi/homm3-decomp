@@ -17,7 +17,7 @@ local game, unit, trait = W.game, C.creature, C.trait
 --                     numbers of the stack, traits, spells and summons
 
 -- Other rules and the window of a stack read these. A stack without an army
--- place, such as a Henchman, brings its points and its banner in them.
+-- place, such as a Henchman, brings its own through `join`.
 local points = State.stack("ranks.points")
 local banner = State.stack("ranks.banner")
 local shown = State.battle("ranks.shown")
@@ -254,6 +254,17 @@ local function entered(e: E.StackEntered, _: E.StackEnteredResult)
     enlist(e.battle, e.stack, true)
 end
 
+-- A stack that comes from no place of an army brings its points and the order
+-- of its banner itself, once it has all its other numbers.
+local function join(stack: W.Stack, xp: number, order: number)
+    points:set(stack, xp)
+    banner:set(stack, order)
+    enlist(assert(game.battle), stack, false)
+    -- The game has counted out how often it strikes back in the first round.
+    local more = numberOf("gain", replies):get(stack)
+    if more ~= 0 then stack.replies = math.max(0, stack.replies + more) end
+end
+
 -- The lines of a stack, its rank and the order of its banner. No lines and
 -- a rank of -1 when it has none in this battle.
 local none: Fighter = {origin = -1, lines = {}, rank = -1, order = 0}
@@ -281,6 +292,6 @@ local function raise(stack: W.Stack, rank: number): number?
 end
 
 return table.freeze({
-    formed = formed, entered = entered, answers = answers, of = of, rankOf = rankOf, raise = raise,
+    formed = formed, entered = entered, join = join, answers = answers, of = of, rankOf = rankOf, raise = raise,
     lasting = lasting, officer = officer, points = points, ranks = ranks,
 })

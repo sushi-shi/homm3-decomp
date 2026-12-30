@@ -742,7 +742,7 @@ static void fill(Input& e, const ScreenPlace& place)
 {
     e.screen = place.screen;
     e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1;
-    e.hero = place.who ? place.who->id : -1;
+    e.hero = World::heroHandle(place.who);
     e.town = place.where ? place.where->id : -1;
 }
 

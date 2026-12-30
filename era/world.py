@@ -141,6 +141,7 @@ var("Game", "magicWeek", INT, "The week of magic that the advanced classes annou
 get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "fastBuilding", BOOL, "With WoG's trainer the towns of the player build as often as they like.")
 query("Game", "rankName", [("rank", INT)], TEXT, "What the game calls a rank 1 to 5 of a secondary skill.")
+get("Game", "network", BOOL, "Some of the players sit at other computers.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
@@ -1129,7 +1130,8 @@ command("Stack", "raise", [("health", INT), ("lasting", BOOL)],
         "Heal it and bring back creatures up to its initial number, for this battle or for good. "
         "How many rose.", result=INT)
 command("Stack", "affect", [("spell", INT), ("rounds", INT), ("rank", INT), ("caster", Ref("Hero", optional=True))],
-        "Put the effect of a spell on it, without a cast and without resistance. "
+        "Put the effect of a spell on it, without a cast and without resistance. One of the map does nothing there, but "
+        "its number shows it and nothing lifts it. "
         "A caster adds what a specialist's spell gains.")
 command("Stack", "dispel", [("spell", INT)], "Take a spell off it. Refused if it has none.")
 command("Stack", "change", [("stat", INT), ("amount", INT), ("rounds", INT)],

@@ -15,7 +15,6 @@
 #include "era_profile.h"
 #include "era_start_options.h"
 #include "era_factions.h"
-#include "era_henchmen.h"
 #include "kbwin.h"
 #include "era_window.h"
 #include "era_world_api.h"

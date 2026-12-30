@@ -4,7 +4,7 @@
 #include "era.h"
 #include "era_rule_battle.h"
 #include "era_language.h"
-#include "era_henchmen.h"
+#include "era_input.h"
 #include "era_hits.h"
 #include "era_repairs.h"
 #include "era_spell_hints.h"
@@ -485,7 +485,8 @@ void combatManager::CombatMessage(i32 command)
         if (show_creature_spell_error(gText, currentArmy))
             highPriority = true;
     }
-    Era::henchHover(*this, lastCellIndex, gText);
+    Era::itemHint(Era::BattleScreen, TCombatWindow::COMBAT_FIELD_ID, u32(currControl) < 2 ? Heroes[currControl] : NULL,
+                  gText, sizeof(gText));
     Era::machineHover(*this, lastCellIndex, gText);
     mainWindow->combat_message(gText, false, highPriority);
 }

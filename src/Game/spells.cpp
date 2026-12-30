@@ -16,7 +16,6 @@
 #include "era_machines.h"
 #include "era_battle.h"
 #include "era_battle_hooks.h"
-#include "era_henchmen.h"
 #include "era_talents.h"
 #include "era_gear.h"
 #include "era_gifts.h"
@@ -3950,16 +3949,14 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
         damage = ::modify_spell_damage(damage, static_cast<SpellID>(iSpellType), targetArmy->armyType);
         damage = Era::spellShield(targetArmy, iSpellType, original, damage);
         // OnMagicCorrectedResistance.
-        damage = Era::henchDamage(*this,damage);
-        damage = Era::damaging(NULL, *targetArmy, castingHero, iSpellType, original, damage, false, !real);
+        const army* source = giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL &&
+            u32(currArmyGroup) < 2 && u32(currArmyIndex) < MAX_COMBAT_ARMIES ?
+            get_current_army() : NULL;
+        damage = Era::damaging(source, *targetArmy, castingHero, iSpellType, original, damage, false, !real);
         damage = Era::spellImpact(*this, *targetArmy, iSpellType, original, damage, real, castingHero);
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
-        if (u32(iSpellType) < kNumSpells && (akSpellTraits[iSpellType].m_flags & SPELL_FLAG_DAMAGE)) {
-            const army* source = giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL &&
-                u32(currArmyGroup) < 2 && u32(currArmyIndex) < MAX_COMBAT_ARMIES ?
-                get_current_army() : NULL;
+        if (u32(iSpellType) < kNumSpells && (akSpellTraits[iSpellType].m_flags & SPELL_FLAG_DAMAGE))
             damage = Era::Rules::spell(*this, source ? NULL : castingHero, source, *targetArmy, damage, !real);
-        }
         if (purpose == ReportDamage && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;

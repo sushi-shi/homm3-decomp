@@ -29,7 +29,6 @@
 #include "era_specialist.h"
 #include "era_dialog.h"
 #include "era_mithril.h"
-#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_actions.h"
 #include "era_calendar.h"
@@ -4374,9 +4373,6 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             CheckEndGame(END_GAME_FORCE_NONE);
             return;
         }
-        if (thisTown->playerOwner==giCurPlayer) {
-            Era::raiseHench(currentHero,human_player);
-        }
         Era::offerGateKey(currentHero, thisTown);
         if (human_player)
             thisTown->View(0);
@@ -5319,8 +5315,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         summoner = leftHero;
         leftHero = encountered.deputy();
     }
-    if (leftHero && leftArmyGroup == &leftHero->heroArmy)
-        Era::askHench(leftHero,leftHuman);
     if (rightArmyGroup)
         Era::joinConflict(*rightArmyGroup);
     encountered.fights(COMBAT_ATTACKER, leftHero);
@@ -5352,7 +5346,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         MobilizeCurrHero();
         // G2B_After follows the whole estimate too. Human AI (AMER)
         // restores losses before 725 can hire a defeated hero.
-        Era::trainHenchmen(leftHero, rightHero);
         encountered.fought(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, false);
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
         // A simulated loss dismisses the hero even without bFinishHeroes.
@@ -5620,7 +5613,6 @@ combatFinished:
     // the scripts come last: the potions, then the numbered files from the highest number
     // down, then the others by name.
     const bool leftWon = iWinner == COMBAT_WINNER_LEFT, rightWon = iWinner == COMBAT_WINNER_RIGHT;
-    Era::trainHenchmen(leftHero, rightHero);
     // The victor hears of it first, the beaten hero once everything is paid. Who led the army
     // for another hero comes last in any case, since the price can be another fight.
     if (leftWon && !summoner)

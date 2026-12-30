@@ -12,7 +12,6 @@
 #include "era_emissary.h"
 #include "era_officers.h"
 #include "era_commanders.h"
-#include "era_henchmen.h"
 #include "era_hooks.h"
 #include "era_career.h"
 #include "era_repairs.h"
@@ -3598,7 +3597,6 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // difficulty, line 4099). The players and their holdings are known,
     // but NewMap has not returned and the adventure map is not drawn yet.
     Era::setupReady();
-    Era::configureHenchmen();
     Era::chooseRuleSettings();
 
     gbInNewGameSetup = 0;

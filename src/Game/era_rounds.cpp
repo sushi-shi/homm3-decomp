@@ -27,7 +27,6 @@
 #include "era_magic.h"
 #include "era_arcana.h"
 #include "era_gifts.h"
-#include "era_henchmen.h"
 #include "era_mastery.h"
 #include "era_officers.h"
 #include "era_sites.h"
@@ -262,7 +261,6 @@ void afterAction(combatManager& b)
         return;
     }
     action.active = false;
-    henchAction(b);
     closeAction(b);
     castEnd(b);
     action.morale = false;

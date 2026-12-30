@@ -34,7 +34,6 @@
 #include "era_window.h"
 #include "era_factions.h"
 #include "era_commanders.h"
-#include "era_henchmen.h"
 #include "era_sites.h"
 #include "era_conversion.h"
 #include "era_ranks.h"
@@ -51,6 +50,7 @@
 #include "creature_bank.h"
 #include "seerhut.h"
 #include "era_rules.h"
+#include "era_store.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -359,6 +359,21 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
     return true;
 }
 
+// The record belongs to the rules, see era/rules/heroes/henchmen.luau.
+static const char* const s_hench[]={"henchman.unit","henchman.status","henchman.experience","henchman.banner"};
+
+static bool henchState(int id,Henchman& n)
+{
+    if (!providerId("henchmen"))
+        return false;
+    n.unit=Store::get(s_hench[0],Store::ScopeCareer,id)-1;
+    n.status=Store::get(s_hench[1],Store::ScopeCareer,id);
+    n.experience=Store::get(s_hench[2],Store::ScopeCareer,id);
+    n.banner=Store::get(s_hench[3],Store::ScopeCareer,id)-1;
+    n.stackXP=Store::get("henchman.training",Store::ScopeHero,id);
+    return true;
+}
+
 static bool trainHench(hero* h,const EditDialogResult& r)
 {
     Henchman n;
@@ -367,11 +382,10 @@ static bool trainHench(hero* h,const EditDialogResult& r)
     if (r.command==EditHenchUnit) {
         if (!unitAvailable(r.value))
             return false;
-        n.unit=r.value;
-        n.status=2;
+        Store::set(s_hench[0],Store::ScopeCareer,h->id,r.value+1);
+        Store::set(s_hench[1],Store::ScopeCareer,h->id,HenchmanStatusActive);
     } else
-        n.experience=r.value;
-    saveHenchman(h->id,n);
+        Store::set(s_hench[2],Store::ScopeCareer,h->id,r.value);
     return true;
 }
 

@@ -43,7 +43,6 @@
 #include "era_officers.h"
 #include "era_night.h"
 #include "era_input.h"
-#include "era_henchmen.h"
 #include "era_commanders.h"
 #include "era_gear.h"
 #include "era_calendar.h"

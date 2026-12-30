@@ -435,7 +435,7 @@
         {"rule": "officer_growth.cast", "when": {"order": "creatureSpell"}},
         {"rule": "officer_aura.ordered", "priority": -9000}
       ],
-      "Describing": {"rule": "class_machines.describeStack", "when": {"screen": "battle", "item": "field"}},
+      "Describing": {"rule": "class_machines.describeStack", "when": {"screen": "battle", "item": "field", "popup": true}},
       "BattleDamage": "career_mastery.damage",
       "BattleEffects": "class_effects.effects",
       "SpellDefinition": "class_spell_table.define",

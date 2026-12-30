@@ -45,12 +45,22 @@
     "shared": ["henchmen", "enhanced_henchmen", "henchman_settings"],
     "exclusive": "henchmen",
     "events": {
-      "SetupReady": {"rule": "henchman_recruitment.arrive", "priority": 30000},
-      "HenchRules": "henchman_recruitment.rules",
-      "HenchTexts": "henchman_recruitment.texts",
-      "HenchSelect": "henchman_recruitment.enroll",
-      "HenchStats": "henchman_growth.stats",
-      "HenchReward": "henchman_growth.reward"
+      "SetupReady": [
+        {"rule": "henchman_settings.arrive", "priority": 30000},
+        {"rule": "henchman_settings.ask", "priority": -30000}
+      ],
+      "HeroFights": {"rule": "henchman_recruitment.offer", "priority": 440, "when": {"side": 0}},
+      "Visiting": "henchman_recruitment.arrive",
+      "Clicked": [
+        {"rule": "henchman_recruitment.crest", "when": {"screen": "hero", "item": "crest"}},
+        {"rule": "henchman_battle.examine", "when": {"screen": "battle", "item": "field", "right": true, "ctrl": true}}
+      ],
+      "Describing": {"rule": "henchman_battle.hint", "when": {"screen": "battle", "item": "field", "popup": false}},
+      "BattleSetup": {"rule": "henchman_battle.deploy", "priority": 20000},
+      "Ordered": {"rule": "henchman_battle.limit", "priority": -10000},
+      "Damaging": {"rule": "henchman_battle.cast", "priority": 1000, "when": {"magic": true}},
+      "BattleEnded": "henchman_battle.decide",
+      "HeroFought": {"rule": "henchman_battle.settle", "priority": 9500}
     },
     "attributes": ["cost", "health", "limit", "reward"],
     "bindings": [

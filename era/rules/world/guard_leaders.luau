@@ -7,6 +7,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 local U, game = C.creature, W.game
 local maxStock = 2147483647
+local Henchmen = require("../heroes/henchmen")
 local Guard = require("./guard_helpers")
 
 -- A person's hero attacks wild creatures.
@@ -112,7 +113,7 @@ local function officer(battle: W.Battle, side: number, hex: number, commander: b
     if not stack or stack.side ~= side or stack.hex ~= hex then return nil end
     local first = if side == 0 then U.paladinA else U.paladinD
     local found = if commander then stack.creature >= first and stack.creature < first + 9
-        else stack:effect(C.spell.disguise) > 0
+        else Henchmen.leads(stack)
     return if found then stack else nil
 end
 

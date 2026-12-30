@@ -856,8 +856,8 @@ int stackRaise(army& self, Call& c)
 
 int stackAffect(army& self, Call& c)
 {
-    if (!combatSpell(c.args[0]) || c.args[1] < 1 || unsigned(c.args[2]) > eMasteryExpert)
-        return fault(c, "an effect needs a battle spell, a number of rounds and a rank from 0 to 3");
+    if (unsigned(c.args[0]) >= kNumSpellsAndCreatureEffects || c.args[1] < 1 || unsigned(c.args[2]) > eMasteryExpert)
+        return fault(c, "an effect needs a spell, a number of rounds and a rank from 0 to 3");
     if (!standing(self))
         return refuse(c, "the stack has fallen");
     self.SetSpellInfluence(c.args[0], c.args[1], TSkillMastery(c.args[2]), findHero(c.args[3]));

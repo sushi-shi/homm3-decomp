@@ -167,7 +167,6 @@
     <ClCompile Include="era_health_bars.cpp" />
     <ClCompile Include="era_help.cpp" />
     <ClCompile Include="era_help_objects.cpp" />
-    <ClCompile Include="era_henchmen.cpp" />
     <ClCompile Include="era_hero_view.cpp" />
     <ClCompile Include="era_hits.cpp" />
     <ClCompile Include="era_human_ai.cpp" />
@@ -523,7 +522,6 @@
     <ClInclude Include="..\..\include\Game\era_health_bars.h" />
     <ClInclude Include="..\..\include\Game\era_help.h" />
     <ClInclude Include="..\..\include\Game\era_help_objects.h" />
-    <ClInclude Include="..\..\include\Game\era_henchmen.h" />
     <ClInclude Include="..\..\include\Game\era_hero_view.h" />
     <ClInclude Include="..\..\include\Game\era_hits.h" />
     <ClInclude Include="..\..\include\Game\era_human_ai.h" />
