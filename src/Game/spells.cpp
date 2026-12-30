@@ -3415,8 +3415,8 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
 // stack's own hexes count as free to CanFit, so HD+ rules out the hexes
 // where the copy would share one with the stack:
 //
-//     facing right    . x X X .      X  the stack, rear hex first
-//                                    x  the hex behind it
+//     facing right    . b s s .      s  the stack, rear hex first
+//                                    b  the hex behind it
 static bool CopyFits(const army* source, i32 hex)
 {
     if (gHDOptions.hdPlus) {
