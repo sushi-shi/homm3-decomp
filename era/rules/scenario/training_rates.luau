@@ -40,7 +40,7 @@ local function rescue(q: G.Value): G.Term
 end
 
 local function raising(q: G.Value): G.Term
-    return {op = "add", n = if q.rank >= 3 :: C.Mastery then 50 else 15 * q.rank}
+    return {op = "add", n = if q.rank >= C.mastery.expert then 50 else 15 * q.rank}
 end
 
 -- Limit new skeletons only. Reduce marginal growth as the army expands.
@@ -53,13 +53,13 @@ local function allowance(q: G.Value): G.Term
 end
 
 local function ward(q: G.Value): G.Term
-    local percent = if q.rank == 0 :: C.Mastery then 80 elseif q.rank == 1 :: C.Mastery then 67 else 50
+    local percent = if q.rank == 0 then 80 elseif q.rank == C.mastery.basic then 67 else 50
     return {op = "add", n = (q.base + 1) * percent // 100 - q.base}
 end
 
 -- Primary credit is stored in hundredths and spent in whole points.
 local function study(q: G.Value): G.Term
-    return {op = "add", n = if q.rank >= 3 :: C.Mastery then 100 else 25 * q.rank}
+    return {op = "add", n = if q.rank >= C.mastery.expert then 100 else 25 * q.rank}
 end
 
 -- Scouting chances per committed step, in basis points.
@@ -75,7 +75,7 @@ end
 local function cargo(q: G.Value): G.Term
     local bulk = q.resource == "wood" or q.resource == "ore" or q.resource == "gold"
     local bonus = math.max(1, q.level // (if bulk then 4 else 6))
-    return {op = "add", n = bonus + (if q.rank >= 3 :: C.Mastery then 1 else 0)}
+    return {op = "add", n = bonus + (if q.rank >= C.mastery.expert then 1 else 0)}
 end
 
 local function formula(fn: (G.Value, nil) -> G.Term): G.Rule

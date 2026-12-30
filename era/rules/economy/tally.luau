@@ -8,7 +8,7 @@ export type Bundle = {[C.Resource]: number}
 
 local function list(goods: Bundle, signed: boolean): string
     local parts: {string} = {}
-    for id = 0, 7 do
+    for id = 0, C.resource.mithril do
         local amount = goods[id] or 0
         if amount == 0 then continue end
         local sign = if signed and amount > 0 then "+" else ""

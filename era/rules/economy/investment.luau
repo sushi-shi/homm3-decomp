@@ -22,7 +22,7 @@ local function standing(town: W.Town, tier: number): boolean
 end
 
 local function richTown(town: W.Town): boolean
-    return town.hall >= 3
+    return town.hall >= C.hall.city
 end
 
 local function number(e: E.TownNumber, r: E.TownNumberResult)
@@ -30,13 +30,13 @@ local function number(e: E.TownNumber, r: E.TownNumberResult)
     if not town then return end
     if e.what == "income" then
         r.value = math.min(2147483647, r.value + reserve:get(town))
-    elseif e.what == "growth" and e.id >= 7 then
+    elseif e.what == "growth" and e.id >= C.townDwelling.upgraded1 then
         r.value += breeding[e.id - 6]:get(town)
     end
 end
 
 local function hint(e: E.Describing, r: E.DescribingResult)
-    if e.item == "growth" and e.town and e.slot >= 7 then
+    if e.item == "growth" and e.town and e.slot >= C.townDwelling.upgraded1 then
         local more = breeding[e.slot - 6]:get(e.town)
         if more > 0 then r.text ..= "\n" .. words.growthBonus({growth = more}) end
     elseif e.popup then
@@ -112,7 +112,7 @@ local function hallPrice(town: W.Town, spent: number, gain: number): Bill
         bill[R.mithril] = price
     else
         bill[R.wood], bill[R.ore] = price, price
-        bill[rareMaterial(W.game:creature(town:unit(13))) or rareByFaction[town.faction + 1]] = price
+        bill[rareMaterial(W.game:creature(town:unit(C.townDwelling.upgraded7))) or rareByFaction[town.faction + 1]] = price
     end
     return bill
 end
@@ -143,7 +143,7 @@ local function sell(owner: W.Player, text: string, bill: Bill, order: {C.Resourc
     for _, id in ipairs(order) do
         local price = bill[id] or 0
         if price > 0 then
-            table.insert(pictures, 38 :: C.Picture + id)
+            table.insert(pictures, C.picture.smallResource + id)
             table.insert(pictures, price)
             if price > owner:resource(id) then affordable = false end
         end
@@ -153,7 +153,7 @@ local function sell(owner: W.Player, text: string, bill: Bill, order: {C.Resourc
         return false
     end
     if not ui:ask(text .. "\n\n" .. words.confirm(), pictures) then return false end
-    for id = 0, 7 do
+    for id = 0, R.mithril do
         if (bill[id] or 0) > 0 and not owner:take(id, bill[id]) then return false end
     end
     ui:sound("buildtwn.82M")
@@ -184,7 +184,7 @@ local function expandDwelling(town: W.Town, owner: W.Player)
     for tier = 1, 7 do
         if standing(town, tier) then
             table.insert(tiers, tier)
-            table.insert(pictures, 21)
+            table.insert(pictures, C.picture.monster)
             table.insert(pictures, town:unit(tier + 6) + 65536 * breeding[tier]:get(town))
         end
     end
@@ -211,7 +211,7 @@ local function expandDwelling(town: W.Town, owner: W.Player)
     end
     local offer = words.dwellingOffer({current = spent, increase = more, units = G.name("units", unit.id)})
     if sell(owner, offer, bill, {R.wood, R.ore, R.gold, R.mercury, R.sulfur, R.crystal, R.gems, R.mithril},
-        {21, unit.id}) then
+        {C.picture.monster, unit.id}) then
         breeding[tier]:set(town, spent + more)
         lastDay:set(town, W.game.day)
     end

@@ -35,7 +35,7 @@ local function chosen(name: Name): boolean
 end
 
 local function on(name: Name): boolean
-    if name == "research" and settled:get() ~= 0 then return settled:get() == 2 end
+    if name == "research" and settled:get() ~= research.none then return settled:get() == research.on end
     return chosen(name)
 end
 
@@ -44,7 +44,7 @@ local function choose(name: Name, value: boolean)
 end
 
 local function settle()
-    settled:set(if chosen("research") then 2 else 1)
+    settled:set(if chosen("research") then research.on else research.off)
 end
 
 return table.freeze({research = research, on = on, chosen = chosen, choose = choose, settle = settle})

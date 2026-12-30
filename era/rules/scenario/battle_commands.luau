@@ -39,10 +39,10 @@ local function issueOrders(e: E.Clicked, r: E.ClickedResult)
     r.handled = true
     local stack = battle.active
     if not stack or not stack.awaits or (wait and battle.late) or exempt(stack, wait) then return end
-    if ((battle:human(0) and battle:human(1)) or Preferences.on("confirmOrders"))
+    if ((battle:human(C.side.attacker) and battle:human(C.side.defender)) or Preferences.on("confirmOrders"))
         and not W.ui:ask(if wait then T.group_orders.waitAll() else T.group_orders.defendAll()) then return end
     if not obey(stack, wait) then return end
-    standing:set(battle, if wait then 1 else 2)
+    standing:set(battle, if wait then order.wait else order.defend)
     side:set(battle, battle.control)
     round:set(battle, battle.round)
 end
@@ -51,12 +51,12 @@ end
 local function nextOrder(e: E.StackTurn, _r: E.StackTurnResult)
     local battle, stack = e.battle, e.stack
     local kind = standing:get(battle)
-    if kind == 0 then return end
+    if kind == order.none then return end
     if battle.control ~= side:get(battle) or battle.round ~= round:get(battle) or not stack.awaits
-        or (kind == 1 and battle.late) then
-        standing:set(battle, 0)
-    elseif not exempt(stack, kind == 1) and not obey(stack, kind == 1) then
-        standing:set(battle, 0)
+        or (kind == order.wait and battle.late) then
+        standing:set(battle, order.none)
+    elseif not exempt(stack, kind == order.wait) and not obey(stack, kind == order.wait) then
+        standing:set(battle, order.none)
     end
 end
 

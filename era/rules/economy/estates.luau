@@ -32,10 +32,10 @@ local function land(e: E.TurnStarted, _: E.TurnStartedResult)
     local owner, day = e.player, W.game.day
     if not owner or day <= 1 then return end
     for _, hero in ipairs(owner.allHeroes) do
-        local rank: C.Mastery = math.min(3, hero:skill(estates))
+        local rank: C.Mastery = math.min(C.mastery.expert, hero:skill(estates))
         if rank == 0 then continue end
         owner:give(R.gold, hero.level * rank * 5)
-        if W.game.weekday == 1 then harvest(hero, owner, rank) end
+        if W.game.weekday == C.weekday.monday then harvest(hero, owner, rank) end
     end
 end
 
@@ -47,7 +47,7 @@ export type Estate = number
 local estate = table.freeze({
     drawn = -1, none = 0, timber = 1, mercury = 2, sulfur = 3, crystal = 4, gems = 5, gold = 6, rotate = 7, dig = 8,
 })
-local produce: {C.Resource} = {R.wood, R.mercury, R.sulfur, R.crystal, R.gems, R.gold, -1}
+local produce: {C.Resource} = {R.wood, R.mercury, R.sulfur, R.crystal, R.gems, R.gold, R.noResource}
 -- A junior's single estate is drawn, and only a specialist keeps it after
 -- level ten. Everything else is an order.
 local crop = State.hero("estate_income.crop") :: State.Saved<W.Hero, Estate>
@@ -92,17 +92,17 @@ local function deliver(hero: W.Hero, owner: W.Player, rank: C.Mastery)
         ship(owner, kind, coins)
         return
     end
-    if kind == 0 and hero.level < 10 then
-        local lot: Estate = G.roll(1, 6)
+    if kind == estate.none and hero.level < 10 then
+        local lot: Estate = G.roll(estate.timber, estate.gold)
         crop:set(hero, lot)
         drawn:mark(hero, true)
         ship(owner, lot, coins)
         return
     end
-    if kind == 0 or single then
+    if kind == estate.none or single then
         -- From level ten on a hero with Expert Estates digs for Mithril. A
         -- specialist and everybody else rotates.
-        kind = if rank == 3 and mithril and not expert then estate.dig else estate.rotate
+        kind = if rank == C.mastery.expert and mithril and not expert then estate.dig else estate.rotate
         crop:set(hero, kind)
         drawn:mark(hero, false)
     end
@@ -123,13 +123,14 @@ local function income(e: E.TurnStarted, _: E.TurnStartedResult)
     local owner = e.player
     if not owner or W.game.day <= 1 then return end
     for _, hero in ipairs(owner.allHeroes) do
-        local rank: C.Mastery = math.min(3, hero:skill(estates))
+        local rank: C.Mastery = math.min(C.mastery.expert, hero:skill(estates))
         if rank > 0 then deliver(hero, owner, rank) end
     end
 end
 
 -- The list of an expert, in the order of the English names.
-local orders: {Estate} = {4, 5, estate.gold, 2, estate.dig, estate.rotate, 3, estate.timber}
+local orders: {Estate} = {estate.crystal, estate.gems, estate.gold, estate.mercury,
+    estate.dig, estate.rotate, estate.sulfur, estate.timber}
 local names = {
     words.timber, words.mercury, words.sulfur, words.crystal, words.gems, words.gold, words.rotate,
 }
@@ -140,8 +141,8 @@ end
 
 local function choices(hero: W.Hero): {Estate}
     local found: {Estate} = {}
-    if hero:skill(estates) < 3 or (hero.level < 10 and not specialist(hero)) then return found end
-    local current: Estate = if drawn:on(hero) then -1 else crop:get(hero)
+    if hero:skill(estates) < C.mastery.expert or (hero.level < 10 and not specialist(hero)) then return found end
+    local current: Estate = if drawn:on(hero) then estate.drawn else crop:get(hero)
     for _, kind in ipairs(orders) do
         if kind ~= current and (kind ~= estate.dig or W.game.rules.mithril) then table.insert(found, kind) end
     end

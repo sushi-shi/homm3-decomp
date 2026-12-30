@@ -16,7 +16,7 @@ end
 local function quality(): C.Quality
     local minor = G.measure("chance", 0)
     local step = commonDivisor(minor, 10000)
-    return if G.roll(1, 10000 // step) * step > 10000 - minor then 2 else 1
+    return if G.roll(1, 10000 // step) * step > 10000 - minor then C.quality.minor else C.quality.treasure
 end
 
 -- A slot stays empty when the map allows no artifact of the quality drawn.
@@ -33,7 +33,7 @@ end
 -- The merchants of all towns share one set of wares.
 local function market(_: E.DayStarted, _: E.DayStartedResult)
     local game = W.game
-    if game.weekday ~= 1 then return end
+    if game.weekday ~= C.weekday.monday then return end
     refill(function(slot) return game:ware(slot) end,
         function(slot, item) return game:setWare(slot, item) end)
     for _, shop in ipairs(game:objects(C.object.blackMarket)) do
@@ -65,7 +65,7 @@ local function dig(_: E.DayStarted, _: E.DayStartedResult)
         if days > 1 then
             ore:set(mine, days - 1)
         elseif days == 1 then
-            ore:set(mine, -1)
+            ore:set(mine, seam.dry)
             mine:close()
         end
     end
@@ -89,7 +89,7 @@ local function harvest(e: E.Visiting, r: E.VisitingResult)
     if not place or not owner then return end
     local site, lord = place.site, place.owner
     local garden, mill = site == C.object.mysticalGarden, site == C.object.windmill
-    if not garden and not mill and site ~= C.object.waterWheel and site ~= 142 then return end
+    if not garden and not mill and site ~= C.object.waterWheel and site ~= C.object.warehouse then return end
     if G.enabled("harvest_sites") and not (lord and lord.color == owner.color)
         and (not lord or not lord.alive or not owner:allied(lord)) then
         place:claim(owner)
@@ -100,12 +100,14 @@ local function harvest(e: E.Visiting, r: E.VisitingResult)
         r.handled = true
         if bars > 0 then place:collect(owner) end
         if e.human then
-            W.ui:message(W.game:cell("advevent.txt", if garden then 92 else 170, 0) or "", {C.resource.mithril, bars})
+            W.ui:message(W.game:cell("advevent.txt",
+                if garden then C.eventText.mysticalGarden else C.eventText.windmillResource, 0) or "",
+                {C.resource.mithril, bars})
         end
     end
 end
 
-local weekly: {C.Object} = {55, 109, 112, 142} -- Garden, wheel, mill and warehouse.
+local weekly: {C.Object} = {C.object.mysticalGarden, C.object.waterWheel, C.object.windmill, C.object.warehouse}
 local function sites(visit: (W.Object, W.Player) -> ())
     for _, kind in ipairs(weekly) do
         for _, site in ipairs(W.game:objects(kind)) do

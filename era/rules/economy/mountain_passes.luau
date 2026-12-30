@@ -6,7 +6,8 @@ local W = require("../api/world")
 local State = require("../api/state")
 local words = require("../api/text").pass_garrisons
 local unit, item, material, spell = C.creature, C.item, C.resource, C.spell
-local garrison = C.object.garrison
+local garrison, rock = C.object.garrison, C.obstacle
+local basic, expert = C.mastery.basic, C.mastery.expert
 
 -- What this rule knows of a gate on a square: it put the gate there and
 -- nobody has beaten the garrison yet, or the garrison was beaten once.
@@ -49,14 +50,14 @@ end
 local function close(density: Spacing)
     local game = W.game
     local period = math.min(7, math.max(1, game.size // 36)) + 5
-    local first = if density == 1 then period elseif density == 2 then period - 3 else 1
+    local first = if density == spacing.few then period elseif density == spacing.several then period - 3 else 1
     local ordinal, built = 0, 0
     for z = 0, game.layers - 1 do
         for y = 2, game.size - 3 do
             local done = {false, false}
             for x = 2, game.size - 3 do
                 if not clear(x, y, z) then continue end
-                for way: Direction = 1, 2 do
+                for way: Direction = direction.across, direction.upright do
                     local dx, dy = 2 - way, way - 1
                     if done[way] or not narrow(x, y, z, dx, dy) then continue end
                     done[way] = true
@@ -64,7 +65,7 @@ local function close(density: Spacing)
                     if ordinal >= first then
                         local square = game:square(x, y, z)
                         -- One in three gates lies under an anti-magic field.
-                        if square and square:gate(way == 2, G.roll(0, 2) == 2) then
+                        if square and square:gate(way == direction.upright, G.roll(0, 2) == 2) then
                             built += 1
                             local gate = square.object
                             if gate then gates:set(gate, standing.wild) end
@@ -81,7 +82,7 @@ end
 
 local function plan(_: E.MapRead, _: E.MapReadResult)
     local choice: Answer? = W.ui:pick(words.density(), {words.none(), words.few(), words.several(), words.all()})
-    if choice and choice > 1 then close(choice - 1) end
+    if choice and choice > answer.none then close(choice - 1) end
 end
 
 -- ----------------------------------------------------------- the troops
@@ -120,7 +121,7 @@ local rosters = {
         company(unit.wyvern,1,unit.primitiveLizardman,7), company(unit.advancedLizardman,6,unit.bronzeGorgon,1),
     },
     {
-        company(unit.orcChieftain,4,unit.orc,6), company(-1,0,unit.cyclopsLord,1),
+        company(unit.orcChieftain,4,unit.orc,6), company(unit.none,0,unit.cyclopsLord,1),
         company(unit.orcChieftain,4,unit.cyclops,1), company(unit.roc,1,unit.orcChieftain,5),
         company(unit.orc,7,unit.ogreMage,1),
     },
@@ -152,14 +153,14 @@ end
 
 local function dawn(_: E.DayStarted, _: E.DayStartedResult)
     local game = W.game
-    if game.weekday ~= 1 then return end
+    if game.weekday ~= C.weekday.monday then return end
     for _, gate in ipairs(game:objects(garrison)) do
         local army = gate.guards
         if gates:get(gate) ~= standing.wild or not army then continue end
         if game.day == 1 then
             if not gate.owner and #army.troops == 0 then man(gate, army) end
         elseif gate.owner then
-            gates:set(gate, 0)
+            gates:set(gate, standing.none)
         else
             for _, troop in ipairs(army.troops) do
                 troop.count += G.measure("growth", troop.count, {low = 1, high = 1000000})
@@ -173,11 +174,12 @@ end
 -- The gate whose defenders a person fights with or against.
 local function defended(battle: W.Battle): W.Object?
     local gate = battle.place
-    if not gate or gate.site ~= garrison or gates:get(gate) == 0 then return nil end
-    return if battle:human(0) or battle:human(1) then gate else nil
+    if not gate or gate.site ~= garrison or gates:get(gate) == standing.none then return nil end
+    return if battle:human(C.side.attacker) or battle:human(C.side.defender) then gate else nil
 end
 
-local rocks: {C.Obstacle} = {84,75,21,75,66,75,84,79}
+local rocks: {C.Obstacle} = {rock.rLs00, rock.lPs00, rock.gSt01, rock.lPs00,
+    rock.eFs00, rock.lPs00, rock.rLs00, rock.fFs00}
 local posts: {C.Hex} = {10,13,30,44,47,61,64,78,81,95,112,115,129,132,146,149,166,180,183}
 local function field(e: E.FieldLaid, r: E.FieldLaidResult)
     local gate = defended(e.battle)
@@ -188,11 +190,13 @@ local function field(e: E.FieldLaid, r: E.FieldLaidResult)
     for _, hex in ipairs(posts) do e.battle:obstruct(obstacle, hex) end
 end
 
-local fire = {{45,3},{46,3},{79,1},{97,3},{98,1},{113,1},{147,3},{148,3},{181,1},{182,1}}
-local ice = {{29,3},{79,3},{131,1},{181,1}}
+-- A hex and how well the spell is cast there.
+local fire = {{45, expert}, {46, expert}, {79, basic}, {97, expert}, {98, basic},
+    {113, basic}, {147, expert}, {148, expert}, {181, basic}, {182, basic}}
+local ice = {{29, expert}, {79, expert}, {131, basic}, {181, basic}}
 local barriers: {C.Hex} = {43,27,9,179,163,145,114,98,80}
 local function leader(battle: W.Battle): W.Stack?
-    for _, stack in ipairs(battle:stacks(1)) do
+    for _, stack in ipairs(battle:stacks(C.side.defender)) do
         if stack.alive then return stack end
     end
     return nil
@@ -209,12 +213,12 @@ end
 -- One shooter of the attacker forgets how to shoot.
 local function confuse(battle: W.Battle, caster: W.Stack)
     local shooters: {W.Stack} = {}
-    for _, stack in ipairs(battle:stacks(0)) do
+    for _, stack in ipairs(battle:stacks(C.side.attacker)) do
         local creature = W.game:creature(stack.creature)
         if stack.alive and creature and creature.ordinary and stack:is(C.trait.shootingArmy)
-            and stack:accepts(spell.forgetfulness, 1) then table.insert(shooters, stack) end
+            and stack:accepts(spell.forgetfulness, C.side.defender) then table.insert(shooters, stack) end
     end
-    if #shooters > 0 then caster:cast(spell.forgetfulness, shooters[G.roll(1, #shooters)].hex, 1, 3) end
+    if #shooters > 0 then caster:cast(spell.forgetfulness, shooters[G.roll(1, #shooters)].hex, basic, 3) end
 end
 
 local function defend(e: E.RoundStarted, _: E.RoundStartedResult)
@@ -222,21 +226,21 @@ local function defend(e: E.RoundStarted, _: E.RoundStartedResult)
     local gate = defended(battle)
     local ground = if gate then gate.square else nil
     local caster = leader(battle)
-    if not ground or not caster or ground.terrain > 7 then return end
+    if not ground or not caster or ground.terrain > C.terrain.lava then return end
     if battle.round == 1 then
         mines(caster)
         return
     end
     local terrain = ground.terrain
     if terrain == C.terrain.sand or terrain == C.terrain.swamp then
-        caster:cast(spell.quicksand, 32, 3, 3)
+        caster:cast(spell.quicksand, 32, expert, 3)
     elseif battle.round % 2 == 0 then
         if terrain == C.terrain.lava then
             for _, place in ipairs(fire) do caster:cast(spell.fireWall, place[1], place[2], 3) end
         elseif terrain == C.terrain.snow then
             for _, place in ipairs(ice) do caster:cast(spell.frostRing, place[1], place[2], 3) end
         else
-            for i = 1, #barriers, 3 do caster:cast(spell.stoneWall, barriers[i], 3, 3) end
+            for i = 1, #barriers, 3 do caster:cast(spell.stoneWall, barriers[i], expert, 3) end
         end
     end
     if caster.alive then confuse(battle, caster) end
@@ -251,7 +255,7 @@ local treasures: {C.Item} = {
 }
 
 local function bundle(low: number, high: number): (C.Resource, number)
-    local kind = G.roll(0, if G.enabled("mithril") then 6 else 5)
+    local kind = G.roll(material.wood, if G.enabled("mithril") then material.gold else material.gems)
     if kind == material.gold then kind = material.mithril end
     local common = kind == material.wood or kind == material.ore
     return kind, if common then G.roll(low, high) else G.roll(2, 4)
@@ -273,23 +277,23 @@ local function loot(e: E.Visited, _: E.VisitedResult)
     local first, count = bundle(5, 8)
     local minimum = G.measure("reward", 0, {low = 1, high = 536870911})
     local gold = G.roll(minimum, 2 * minimum)
-    local second: C.Resource, more, artifact: C.Item = -1, 0, -1
+    local second: C.Resource, more, artifact: C.Item = material.noResource, 0, item.none
     local bonus: Extra = G.roll(1, 5)
-    if bonus == 1 then count *= 2
-    elseif bonus == 2 then gold *= 2
-    elseif bonus == 3 then second, more = bundle(3, 7)
-    elseif bonus == 4 then artifact = treasures[G.roll(1, #treasures)] end
+    if bonus == extra.moreGoods then count *= 2
+    elseif bonus == extra.moreGold then gold *= 2
+    elseif bonus == extra.otherGoods then second, more = bundle(3, 7)
+    elseif bonus == extra.treasure then artifact = treasures[G.roll(1, #treasures)] end
     if artifact >= 0 then
         local kind = W.game:artifact(artifact)
         if not kind or kind.banned or kind.disabled then
-            artifact = -1
+            artifact = item.none
             gold *= 2
         end
     end
     if e.human then
         local pictures = {material.gold, gold, first, count}
         if artifact >= 0 or second >= 0 then
-            table.insert(pictures, if artifact >= 0 then 8 else second)
+            table.insert(pictures, if artifact >= 0 then C.picture.artifact else second)
             table.insert(pictures, if artifact >= 0 then artifact else more)
         end
         W.ui:message(words.loot(), pictures)

@@ -28,6 +28,8 @@ for stat: Gain = 1, 7 do bonuses[stat] = State.game("week.bonus" .. stat) end
 local factor, supplies = State.game("week.factor"), State.game("week.supplies")
 
 local words = T.monster_weeks
+-- Beside a picture of luck: without a word below it.
+local wordless = -1
 
 -- One of several numbers, or none of them.
 local function sample(choices: {number}): C.Id
@@ -60,7 +62,7 @@ local function deployed(ceiling: number): C.Creature
         if #heroes > 0 then table.insert(seats, seat) end
     end
     local seat = sample(seats)
-    if seat < 0 then return -1 end
+    if seat < 0 then return C.creature.none end
     local heroes = leaders[seat]
     return sample(heroes[1 + G.roll(0, #heroes - 1)])
 end
@@ -79,7 +81,7 @@ local function drawCreature(fromArmy: boolean, last: C.Creature): C.Creature
         ceiling = strength(C.creature.bloodDragon, 12000) - 1
     end
     local choices: {C.Creature} = {}
-    for id = 0, 196 do
+    for id = 0, C.creature.last do
         if id ~= last and eligible(W.game:creature(id), ceiling) then table.insert(choices, id) end
     end
     if #choices == 0 and last >= 0 and eligible(W.game:creature(last), ceiling) then table.insert(choices, last) end
@@ -106,7 +108,7 @@ end
 local function schedule(kind: Theme, last: C.Creature): boolean
     local follows = if grail() then theme.inferno elseif kind == theme.monster then theme.resource
         elseif kind == theme.resource then theme.army else theme.monster
-    local subject = if follows == theme.resource then G.roll(0 :: C.Resource, 6 :: C.Resource)
+    local subject = if follows == theme.resource then G.roll(C.resource.wood, C.resource.gold)
         elseif follows == theme.inferno then C.creature.imp else drawCreature(follows == theme.army, last)
     if subject < 0 or not valid(follows, subject) then return false end
     coming.kind:set(follows)
@@ -115,7 +117,7 @@ local function schedule(kind: Theme, last: C.Creature): boolean
 end
 
 local function lastCreature(kind: Theme, subject: number): C.Creature
-    return if creatureWeek(kind) then subject else -1
+    return if creatureWeek(kind) then subject else C.creature.none
 end
 
 -- A Grail built or lost since the last draw changes what comes.
@@ -202,7 +204,7 @@ local function creatureStarts(kind: Theme, subject: C.Creature, week: number)
     local before = {unit.attack, unit.defense, unit.minDamage, unit.maxDamage, unit.health, unit.speed, unit.growth}
     for stat: Gain, value in ipairs(before) do
         if value <= 0 then continue end
-        local bonus = G.measure(if stat == 7 then "growth" else "power", value,
+        local bonus = G.measure(if stat == gain.growth then "growth" else "power", value,
             {level = week, high = 1000000, creature = subject, quantity = 1})
         if bonus > 0 and unit:boost(stat - 1, bonus) then
             bonuses[stat]:set(bonus)
@@ -238,7 +240,8 @@ local function foresee(owner: W.Player, hero: W.Hero): (string?, {number})
     seen.hero:set(owner, hero.id + 1)
     seen.kind:set(owner, kind)
     seen.subject:set(owner, subject)
-    return title(kind, subject), if kind == theme.resource then {subject, 0 :: C.Amount} else {21 :: C.Picture, subject}
+    return title(kind, subject),
+        if kind == theme.resource then {subject, 0 :: C.Amount} else {C.picture.monster, subject}
 end
 
 local function reminder(owner: W.Player?): string?
@@ -250,13 +253,13 @@ local function reminder(owner: W.Player?): string?
 end
 
 local function prepare(_: E.MapPrepared, _: E.MapPreparedResult)
-    if coming.kind:get() == theme.ordinary then schedule(theme.ordinary, -1) end
+    if coming.kind:get() == theme.ordinary then schedule(theme.ordinary, C.creature.none) end
 end
 
 -- The new week begins before anything grows, so the bands of its first day
 -- grow once with the others.
 local function begin(_: E.WeekDrawn, r: E.WeekDrawnResult)
-    r.months, r.creature = false, -1
+    r.months, r.creature = false, C.creature.none
     running:set(0)
     if not refresh() then return end
     running:set(1)
@@ -317,11 +320,11 @@ local function endTurn(_: E.Clicked, r: E.ClickedResult)
     -- A hero with Mysticism has told this player what comes next.
     local seer = reminder(W.game.current)
     if seer then text ..= "\n\n" .. seer end
-    local picture = if first then {12, -1}
-        elseif kind == theme.inferno then {25, C.building.holyGrail}
+    local picture = if first then {C.picture.neutralLuck, wordless}
+        elseif kind == theme.inferno then {C.picture.buildingTt3, C.building.holyGrail}
         elseif kind == theme.resource then {subject, -(if subject == C.resource.gold then 1000
             elseif subject == C.resource.wood or subject == C.resource.ore then 2 else 1) * math.max(1, factor:get())}
-        else {21 :: C.Picture, subject}
+        else {C.picture.monster, subject}
     r.handled = true
     W.ui:popup(text, picture)
 end

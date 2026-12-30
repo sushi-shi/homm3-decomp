@@ -31,7 +31,7 @@ end
 
 local function costOf(from: W.Creature, into: W.Creature, count: number): {number}
     local costs: {number} = {}
-    for resource = 0, 6 do
+    for resource = 0, C.resource.gold do
         table.insert(costs, count * from:trainingCost(into.id, resource))
     end
     return costs
@@ -140,7 +140,7 @@ local function vortexRate(): number
 end
 
 local function vortexDescription(_: E.Configuring, _r: E.ConfiguringResult)
-    W.game.rules:setBuildingText(C.faction.dungeon, 21, T.manual_vortex.capacity({rate = vortexRate()}))
+    W.game.rules:setBuildingText(C.faction.dungeon, C.building.manaVortex, T.manual_vortex.capacity({rate = vortexRate()}))
 end
 
 -- The charge waits for a person's choice. The computer takes it by itself.
@@ -163,7 +163,7 @@ local function vortex(e: E.Clicked, r: E.ClickedResult)
     if not town or town.faction ~= C.faction.dungeon then return end
     -- The right button asks to tear the building down where a player may.
     if e.right and G.enabled("demolition") then return end
-    local picture = {C.picture.buildingTt5, 21}
+    local picture = {C.picture.buildingTt5, C.building.manaVortex}
     if e.right then
         r.handled = true
         ui:popup(text.capacity({rate = vortexRate()}) .. "\n\n" .. (if town.vortex then text.charged() else text.used()), picture)
@@ -178,7 +178,7 @@ local function vortex(e: E.Clicked, r: E.ClickedResult)
     if visitor and governor and town.vortex then
         local row: Taker? = ui:pick(text.chooseHero(), {visitor.name, governor.name})
         if not row then return end
-        hero = if row == 1 then visitor else governor
+        hero = if row == taker.visiting then visitor else governor
     end
     if not hero then
         ui:message(text.noHero(), picture)

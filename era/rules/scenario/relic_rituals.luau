@@ -146,20 +146,21 @@ local trinkets: {Choice} = {
 }
 
 local wands: {Wand} = {
-    {position = 9, targets = {
-        {slot = 0, modulus = 35, choices = heads}, {slot = 2, modulus = 44, choices = necks},
+    {position = slot.misc1, targets = {
+        {slot = slot.head, modulus = 35, choices = heads}, {slot = slot.neck, modulus = 44, choices = necks},
     }},
-    {position = 10, targets = {
-        {slot = 3, modulus = 33, choices = weapons}, {slot = 4, modulus = 31, choices = shields},
+    {position = slot.misc2, targets = {
+        {slot = slot.rightHand, modulus = 33, choices = weapons},
+        {slot = slot.leftHand, modulus = 31, choices = shields},
     }},
-    {position = 11, targets = {
-        {slot = 6, modulus = 27, choices = rings}, {slot = 7, modulus = 27, choices = rings},
+    {position = slot.misc3, targets = {
+        {slot = slot.rightRing, modulus = 27, choices = rings}, {slot = slot.leftRing, modulus = 27, choices = rings},
     }},
-    {position = 12, targets = {
-        {slot = 5, modulus = 17, choices = armor}, {slot = 8, modulus = 17, choices = boots},
+    {position = slot.misc4, targets = {
+        {slot = slot.torso, modulus = 17, choices = armor}, {slot = slot.feet, modulus = 17, choices = boots},
     }},
-    {position = 18, targets = {
-        {slot = 1, modulus = 25, choices = cloaks}, {slot = 12, modulus = 87, choices = trinkets},
+    {position = slot.misc5, targets = {
+        {slot = slot.shoulders, modulus = 25, choices = cloaks}, {slot = slot.misc4, modulus = 87, choices = trinkets},
     }},
 }
 
@@ -216,7 +217,7 @@ local function blessed(id: C.Creature): boolean
 end
 
 local function prayer(_: E.DayStarted, _r: E.DayStartedResult)
-    if W.game.weekday ~= 1 or G.enabled("advanced_classes") then return end
+    if W.game.weekday ~= C.weekday.monday or G.enabled("advanced_classes") then return end
     for _, hero in ipairs(W.game.heroes) do
         local owner = hero.owner
         if not owner or not owner.alive or hero:equipped(item.ironfistOfTheOgre) == 0 then continue end
@@ -229,7 +230,7 @@ end
 
 local function properties(_: E.Configuring, _r: E.ConfiguringResult)
     local shield = W.game:artifact(item.crimsonShieldOfRetribution)
-    if shield then shield:strengthen(1, 2) end
+    if shield then shield:strengthen(C.primary.defense, 2) end
 end
 
 local axeParts = {

@@ -10,27 +10,27 @@ local lock = table.freeze({any = -1})
 
 type Fate = {kind: C.Fate, low: number, high: number}
 local blessings: {Fate} = {
-    {kind = 5, low = 1, high = 3},      -- Rare resources
-    {kind = 7, low = 1, high = 3},      -- Mana
-    {kind = 9, low = 50, high = 200},   -- Experience
-    {kind = 15, low = 1, high = 6},     -- Wood
-    {kind = 16, low = 1, high = 6},     -- Ore
-    {kind = 17, low = 1, high = 2},     -- Gems
-    {kind = 18, low = 1, high = 2},     -- Mercury
-    {kind = 19, low = 1, high = 2},     -- Sulfur
-    {kind = 20, low = 1, high = 2},     -- Crystal
-    {kind = 21, low = 100, high = 500}, -- Gold
-    {kind = 64, low = 1, high = 4},     -- Wood and ore
-    {kind = 65, low = 100, high = 500}, -- Haste
+    {kind = C.fate.gainsRare, low = 1, high = 3},
+    {kind = C.fate.gainsMana, low = 1, high = 3},
+    {kind = C.fate.gainsExperience, low = 50, high = 200},
+    {kind = C.fate.gainsWood, low = 1, high = 6},
+    {kind = C.fate.gainsOre, low = 1, high = 6},
+    {kind = C.fate.gainsGems, low = 1, high = 2},
+    {kind = C.fate.gainsMercury, low = 1, high = 2},
+    {kind = C.fate.gainsSulfur, low = 1, high = 2},
+    {kind = C.fate.gainsCrystal, low = 1, high = 2},
+    {kind = C.fate.gainsGold, low = 100, high = 500},
+    {kind = C.fate.gainsWoodAndOre, low = 1, high = 4},
+    {kind = C.fate.hastened, low = 100, high = 500},
 }
 local curses: {Fate} = {
-    {kind = 1, low = 0, high = 0},      -- Dazzled
-    {kind = 2, low = -1, high = -1},    -- Locked slot
-    {kind = 3, low = 0, high = 0},      -- No followers
-    {kind = 4, low = 100, high = 500},  -- Lose gold
-    {kind = 6, low = 1, high = 3},      -- Lose mana
-    {kind = 8, low = 0, high = 0},      -- Short sight
-    {kind = 10, low = 100, high = 300}, -- Slow
+    {kind = C.fate.dazzled, low = 0, high = 0},
+    {kind = C.fate.lockedPlace, low = lock.any, high = lock.any},
+    {kind = C.fate.noFollowers, low = 0, high = 0},
+    {kind = C.fate.losesGold, low = 100, high = 500},
+    {kind = C.fate.losesMana, low = 1, high = 3},
+    {kind = C.fate.shortSighted, low = 0, high = 0},
+    {kind = C.fate.slowed, low = 100, high = 300},
 }
 
 local function fate(correct: boolean): Fate
@@ -38,7 +38,7 @@ local function fate(correct: boolean): Fate
     -- Each of the 41 banned visits has the weight of an ordinary curse.
     local index = G.roll(0, #curses + 40)
     if index < #curses then return curses[index + 1] end
-    return {kind = 22 :: C.Fate + index - #curses, low = 0, high = 0}
+    return {kind = C.fate.waterWheelForbidden + index - #curses, low = 0, high = 0}
 end
 
 -- Compare words case-insensitively. Any run of whitespace separates two
@@ -71,7 +71,7 @@ local message = table.freeze({tired = 18, caption = 122, right = 190, wrong = 19
 
 local function known(row: C.Amount, answer: string): boolean
     if answer == "" then return false end
-    local column: RiddleColumn = 1
+    local column: RiddleColumn = riddleColumn.answer
     local text = W.game:cell(riddles, row, column)
     while text do
         if words(text) == answer then return true end
@@ -85,11 +85,11 @@ end
 -- wrong the visitor meets a fate. The computer knows all the answers.
 local function sphinx(e: E.Visiting, r: E.VisitingResult)
     local hero, place = e.hero, e.object
-    if not hero or not place or place.site ~= C.object.pyramid or place.variant < 10
-        or place.variant > 13 then return end
+    if not hero or not place or place.site ~= C.object.pyramid or place.variant < C.landmark.firstSphinx
+        or place.variant > C.landmark.fourthSphinx then return end
     local ui, game, effort = W.ui, W.game, 1280
     local count: C.Amount = 0
-    while game:cell(riddles, count, 0 :: RiddleColumn) do count += 1 end
+    while game:cell(riddles, count, riddleColumn.question) do count += 1 end
     if count == 0 then return end
     r.handled = true
     local row: C.Amount = G.roll(0, count - 1)
@@ -100,7 +100,7 @@ local function sphinx(e: E.Visiting, r: E.VisitingResult)
     hero.movement = math.max(0, hero.movement - effort)
     local correct = true
     if e.human then
-        local answer = ui:input(game:cell(riddles, row, 0 :: RiddleColumn) or "",
+        local answer = ui:input(game:cell(riddles, row, riddleColumn.question) or "",
             game:cell(texts, message.caption, 0) or "", 63)
         correct = answer ~= nil and known(row, words(answer))
     end

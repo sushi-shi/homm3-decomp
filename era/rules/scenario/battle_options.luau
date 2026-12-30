@@ -42,7 +42,8 @@ end
 -- A specialist counts one rank higher.
 local function firstAid(hero: W.Hero): C.Mastery
     local rank = hero:skill(C.skill.firstAid)
-    return if rank > 0 and hero.specialty == 0 and hero.specialtySubject == C.skill.firstAid then rank + 1 else rank
+    return if rank > 0 and hero.specialty == C.specialty.secondarySkill
+        and hero.specialtySubject == C.skill.firstAid then rank + 1 else rank
 end
 
 local function medicine(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -61,7 +62,7 @@ end
 
 local healingSpells = table.freeze({C.spell.cure, C.spell.resurrection, C.spell.animateDead})
 local function healer(hero: W.Hero): boolean
-    return hero.specialty == 0 and hero.specialtySubject == C.skill.firstAid
+    return hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == C.skill.firstAid
 end
 
 local function tents(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -93,7 +94,7 @@ end
 local function cure(e: E.Ordering, _r: E.OrderingResult)
     local tent, target = e.stack, e.target
     local hero = if tent then tent.owner else nil
-    local rank = if hero then math.min(hero:skill(C.skill.firstAid), 3) else 0
+    local rank = if hero then math.min(hero:skill(C.skill.firstAid), C.mastery.expert) else 0
     if tent and target and rank > 0 then tent:cast(C.spell.cure, target.hex, rank, tent.count) end
 end
 
@@ -182,7 +183,7 @@ end
 
 local wards = {C.spell.protectionFromAir, C.spell.protectionFromFire, C.spell.protectionFromWater, C.spell.protectionFromEarth}
 local function duration(e: E.StackNumber, r: E.StackNumberResult)
-    local spell, earthquake, summons = W.game:spell(e.spell), 14, 66
+    local spell, earthquake, summons = W.game:spell(e.spell), C.spell.earthquake, C.spell.summonFireElemental
     if not spell or not spell.hostile or not spell.enchants or r.value <= 0
         or e.spell <= earthquake or e.spell >= summons then return end
     local rank: C.Mastery = -1

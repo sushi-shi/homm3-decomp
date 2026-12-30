@@ -58,7 +58,7 @@ local function menu()
     local width, pitch, top = 384, 28, 56
     local window = W.ui:window(width, top + pitch * #options + 64)
     if not window then return end
-    window:text(20, 20, width - 40, 24, text.title()).color = 2
+    window:text(20, 20, width - 40, 24, text.title()).color = C.textColor.primaryHighlight
     local marks: {W.Item} = {}
     local names: {W.Item} = {}
     local set: {boolean} = {}
@@ -77,7 +77,7 @@ local function menu()
             help ..= " " .. (if Preferences.on("research") then text.researchOn() else text.researchOff())
         end
         set[i] = available and Preferences.chosen(option.choice)
-        mark.frame = if set[i] then 2 :: Checkbox else 0 :: Checkbox
+        mark.frame = if set[i] then checkbox.ticked else checkbox.empty
         mark.enabled = available
         mark.help = help
         name.help = help
@@ -93,7 +93,7 @@ local function menu()
         end
         if row == 0 then break end
         set[row] = not set[row]
-        marks[row].frame = if set[row] then 2 :: Checkbox else 0 :: Checkbox
+        marks[row].frame = if set[row] then checkbox.ticked else checkbox.empty
         Preferences.choose(options[row].choice, set[row])
     end
     apply()

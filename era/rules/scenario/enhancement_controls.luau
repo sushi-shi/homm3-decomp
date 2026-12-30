@@ -2,8 +2,8 @@
 local C = require("../api/catalog")
 
 local function guildLimit(faction: C.Faction): number
-    if faction == 0 then return 4 end -- Castle
-    if faction == 6 or faction == 7 then return 3 end -- Stronghold and Fortress
+    if faction == C.faction.castle then return 4 end
+    if faction == C.faction.stronghold or faction == C.faction.fortress then return 3 end
     return 5
 end
 

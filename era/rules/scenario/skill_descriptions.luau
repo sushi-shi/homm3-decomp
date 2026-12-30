@@ -42,7 +42,8 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
             add(T.marching.skillHint({speed = speed}))
         end
     elseif id == skill.archery then
-        brief = text.archery({rate = rate(if n == 1 then 10 elseif n == 2 then 25 else 50)})
+        brief = text.archery({rate = rate(if n == C.mastery.basic then 10
+            elseif n == C.mastery.advanced then 25 else 50)})
     elseif id == skill.logistics then
         brief = text.logistics({rate = rate(10 * n)})
     elseif id == skill.scouting then
@@ -51,8 +52,8 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         if G.enabled("espionage") then
             local spy = T.espionage
             local hint = spy.scoutingHint()
-            if n >= 2 then hint ..= " " .. spy.sabotageHint() end
-            if n >= 3 then hint ..= " " .. spy.raidHint() end
+            if n >= C.mastery.advanced then hint ..= " " .. spy.sabotageHint() end
+            if n >= C.mastery.expert then hint ..= " " .. spy.raidHint() end
             add(hint)
         end
         if G.enabled("night_patrols") then add(T.night_patrols.scoutingHint({sectors = 4 * n})) end
@@ -78,8 +79,8 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         if G.enabled("mysticism") then
             local mystic = T.mysticism
             local hint = mystic.forecastHint()
-            if n >= 2 then hint ..= " " .. mystic.guildHint() end
-            if n == 3 then
+            if n >= C.mastery.advanced then hint ..= " " .. mystic.guildHint() end
+            if n == C.mastery.expert then
                 local cost = G.measure("cost", 0, {of = "mysticism", high = 32767})
                 hint ..= " " .. mystic.inspectHint({cost = cost})
             end
@@ -97,7 +98,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
             add(T.lucky_troops.skillHint({stacks = stacks, chance = percentage(chance)}))
         end
     elseif id == skill.siegeBallistics then
-        brief = if n == 1 then text.catapultOne() else text.catapultTwo()
+        brief = if n == C.mastery.basic then text.catapultOne() else text.catapultTwo()
         if G.enabled("siege_mastery") then
             local percent = G.measure("power", 10000, {of = "siege_mastery", rank = n})
             add(T.siege_mastery.skillHint({rate = percentage(percent)}))
@@ -121,7 +122,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         brief = text.estates({gold = 125 * 2 ^ (n - 1)})
         if G.enabled("stewards") then add(text.stewards({rate = rate(n * 5)})) end
     elseif id == skill.schoolOfFireMagic or id == skill.schoolOfAirMagic or id == skill.schoolOfWaterMagic or id == skill.schoolOfEarthMagic then
-        brief = if n == 1 then text.school() else text.mastery({rank = W.game:rankName(n)})
+        brief = if n == C.mastery.basic then text.school() else text.mastery({rank = W.game:rankName(n)})
     elseif id == skill.magicScholar then
         brief = text.scholar({level = n + 1})
         if not G.enabled("third_class") and G.enabled("custom_primary") then
@@ -137,7 +138,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         end
     elseif id == skill.battlefieldBallistics then
         local odds = {rate = rate(25 + 25 * n)}
-        brief = if n == 1 then text.ballistaOne(odds) else text.ballistaTwo(odds)
+        brief = if n == C.mastery.basic then text.ballistaOne(odds) else text.ballistaTwo(odds)
         if G.enabled("opening_artillery") then add(T.opening_artillery.skillHint()) end
     elseif id == skill.learning then
         brief = text.learning({rate = rate(5 * n)})
@@ -153,7 +154,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
         if G.enabled("critical_sorcery") then add(text.critical({percent = 10 * n})) end
         if G.enabled("treasure_sense") then
             local hint = T.treasure_sense.inspectHint()
-            if n >= 2 then hint ..= " " .. T.treasure_sense.rewardHint() end
+            if n >= C.mastery.advanced then hint ..= " " .. T.treasure_sense.rewardHint() end
             add(hint)
         end
     elseif id == skill.magicResistance then
@@ -225,7 +226,7 @@ local function artifactInfo(artifact: W.Artifact)
 end
 
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, if G.enabled("advanced_classes") then -1 else 27 do
+    for id = 0, if G.enabled("advanced_classes") then -1 else C.skill.last do
         local skill = W.game:skill(id)
         if not skill then continue end
         for rank = 1, 3 do skillInfo(skill, rank) end

@@ -28,7 +28,9 @@ local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
     local rules = game.rules
     -- Griffin Cliff, the third scenario of the first campaign, asks for
     -- every Griffin Tower. Towers of an ally do not count.
-    if game.campaignNumber == 0 and game.chapter == 3 then rules.dwellingGoal = 26 end
+    if game.campaignNumber == C.campaign.good1 and game.chapter == 3 then
+        rules.dwellingGoal = C.dwelling.griffin + 1
+    end
     if game.generated then rules.levelCap = G.measure("limit", 0, {high = 74}) end
 end
 
@@ -106,7 +108,7 @@ end
 
 -- Machines and stacks that have lost their wits do not strike back.
 local function ready(e: E.StackNumber, r: E.StackNumberResult)
-    if e.stack:is(C.trait.catapult) or e.stack.disabled then r.value = 0 end
+    if e.stack:is(C.trait.catapult) or e.stack.disabled then r.value = C.reply.no end
 end
 
 local function auras(_: E.Configuring, _r: E.ConfiguringResult)

@@ -71,7 +71,7 @@ end
 local function towers(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero, arrow = e.hero, W.game:artifact(item.miredInNeutrality)
     if not hero or not arrow or not arrow.finished or hero:equipped(arrow.id) == 0 or G.enabled("advanced_classes") then return end
-    if e.id == 1 then
+    if e.id == C.side.defender then
         r.value = 2 + hero:skill(C.skill.siegeBallistics)
     elseif r.value == e.base then
         r.value = 0
@@ -84,7 +84,7 @@ local function wears(stack: W.Stack, artifact: C.Item): boolean
 end
 
 local function answer(e: E.StackNumber, r: E.StackNumberResult)
-    if not e.ranged and wears(e.stack, item.crimsonShieldOfRetribution) then r.value = 1 end
+    if not e.ranged and wears(e.stack, item.crimsonShieldOfRetribution) then r.value = C.reply.after end
 end
 
 local function secondBlow(e: E.StackNumber, r: E.StackNumberResult)
@@ -109,13 +109,14 @@ local function call(e: E.StackTurn, _: E.StackTurnResult)
     called:set(side, battle.attempt)
     if hero:equipped(item.dragonheart) == 0 then return end
     local place = battle.place
-    local terrain: C.Terrain = if place then place.square.terrain else -1
+    local terrain: C.Terrain = if place then place.square.terrain else C.terrain.none
     local kind = W.game:creature(dragon(terrain, battle.ground))
     if not kind then return end
     local count = math.max(1, math.max(1, hero.level * 100) // kind.health)
     local hex = battle:landing(side, kind.id)
     if not hex then return end
-    W.ui:log(W.game:phrase(676, {hero.name, tostring(count), if count == 1 then kind.name else kind.plural}) or "")
+    W.ui:log(W.game:phrase(C.phrase.summonCreaturesFormat,
+        {hero.name, tostring(count), if count == 1 then kind.name else kind.plural}) or "")
     local stack = battle:summon(side, kind.id, count, hex)
     if stack then stack:mark(trait.summoned, true) end
 end

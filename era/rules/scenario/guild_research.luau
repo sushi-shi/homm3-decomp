@@ -10,7 +10,7 @@ local Preferences = require("./preferences")
 
 local ui, game, words = W.ui, W.game, T.spell_research
 local resource, building = C.resource, C.building
-local tower, conflux = 2, 8
+local tower, conflux = C.faction.tower, C.faction.conflux
 local libraryId = building.extra1
 
 -- A town knows its research from the first day on. The game is saved with
@@ -292,9 +292,6 @@ local boxFrame = table.freeze({plain = 0, marked = 1})
 -- Those of TPMAGES.def, a scroll without its spell.
 export type ScrollFrame = number
 local scrollFrame = table.freeze({open = 0, closed = 1})
--- The only one of emptSpel.def.
-export type EmptyFrame = number
-local emptyFrame = table.freeze({nothing = 0})
 
 local function setText(window: W.Window, number: C.Control, text: string)
     local item = window:part(number)
@@ -324,7 +321,7 @@ local function click(window: W.Window, numbers: {C.Control}): (C.Control?, boole
     for _, number in ipairs(numbers) do
         if window:part(number) == clicked then return number, window.right end
     end
-    return -1, false
+    return press.elsewhere, false
 end
 
 local function pictures(window: W.Window, numbers: {C.Control})
@@ -339,7 +336,7 @@ end
 
 -- The price of a draw: to pay for it, or to finish the open scroll for free.
 local function ask(s: Shelf): ("pay" | "finish")?
-    local window = ui:layout("srm_gm_ask", 507 :: Dialog, false)
+    local window = ui:layout("srm_gm_ask", dialog.price, false)
     if not window then return nil end
     pictures(window, {pricePart.scroll})
     setEnabled(window, pricePart.finishButton, s.open)
@@ -355,10 +352,11 @@ local function ask(s: Shelf): ("pay" | "finish")?
     setEnabled(window, pricePart.payButton, s.offers > 0)
     local picture = window:part(pricePart.scroll)
     if picture then picture.frame = s.spell.id end
-    setText(window, 1 :: PricePart, if s.open then words.unavailable() else words.available())
-    setText(window, 2 :: PricePart, s.spell.name)
-    setText(window, 3 :: PricePart, if s.open then words.continueHelp() else words.beginHelp())
-    setText(window, 4 :: PricePart, s.notice)
+    setText(window, pricePart.state, if s.open then words.unavailable() else words.available())
+    setText(window, pricePart.name, s.spell.name)
+    setText(window, pricePart.advice, if s.open then words.continueHelp() else words.beginHelp())
+    setText(window, pricePart.status, s.notice)
+    -- From pricePart.mercury on, in the order of the ingredients.
     for i, cost in ipairs(s.cost) do setText(window, 5 + i, tostring(cost)) end
     setHint(window, pricePart.scroll, s.spell.name)
     setHint(window, pricePart.payButton, if s.open then words.payToContinue() else words.payToBegin())
@@ -383,7 +381,7 @@ end
 
 -- One of two spells, or the only one: which, and whether it stays for good.
 local function choose(s: Shelf): (number?, boolean)
-    local window = ui:layout("srm_gm_choice", 508 :: Dialog, false)
+    local window = ui:layout("srm_gm_choice", dialog.offer, false)
     if not window then return nil, false end
     local chosen: number? = if s.offers == 1 then 1 else nil
     local offers: {W.Spell} = {}
@@ -435,7 +433,7 @@ local function choose(s: Shelf): (number?, boolean)
                 chosen = side
                 for i = 0, 1 do
                     local frame = window:part(offerPart.leftMark + i)
-                    if frame then frame.frame = if side == i + 1 then 1 :: BoxFrame else 0 :: BoxFrame end
+                    if frame then frame.frame = if side == i + 1 then boxFrame.marked else boxFrame.plain end
                 end
                 setEnabled(window, offerPart.accept, true)
                 setEnabled(window, offerPart.keep, true)
@@ -449,10 +447,10 @@ end
 -- The spells still to come, floor by floor in the order of their numbers, so
 -- that nobody can read the next offer from it.
 local function remaining(town: W.Town, popup: boolean)
-    local window = ui:layout("gavspdlg.txt", 509 :: Dialog, false)
+    local window = ui:layout("gavspdlg.txt", dialog.remaining, false)
     if not window then return end
     local spells: {RemainingPart} = {}
-    for id: RemainingPart = 0, 116 do setVisible(window, id, false) end
+    for id: RemainingPart = remainingPart.firstSpell, remainingPart.lastSpell do setVisible(window, id, false) end
     setText(window, remainingPart.heading, words.remaining())
     local y = 42
     for level = 1, 5 do
@@ -507,8 +505,8 @@ local function sellBook(town: W.Town, player: W.Player)
     local hero = town.visitor or town.garrison
     if not hero or hero.owner ~= player or town.owner ~= player or hero.book then return end
     -- Birth of a Barbarian assigns Yog to Solmyr's place.
-    if game.campaignNumber == 14 and hero.id == C.hero.solmyr then
-        ui:message(game:phrase(737, {}) or "")
+    if game.campaignNumber == C.campaign.yog and hero.id == C.hero.solmyr then
+        ui:message(game:phrase(C.phrase.yogRejectsMagic, {}) or "")
         return
     end
     local cost, picture = 500, {C.picture.artifact, C.item.spellbook}
@@ -556,7 +554,7 @@ local function drawGuild(window: W.Window, town: W.Town, player: W.Player, own: 
             local s = shelf(town, player, level, place)
             if not s or s.open then
                 item.picture = "TPMAGES.def"
-                item.frame = 1 :: ScrollFrame
+                item.frame = scrollFrame.closed
                 if s then item.height = 63 end
             else
                 item.picture = "SpellScr.def"
@@ -579,9 +577,9 @@ local function drawGuild(window: W.Window, town: W.Town, player: W.Player, own: 
     if light then light.picture = if lit then "splsph_a.def" else "emptSpel.def" end
     if spell then
         spell.picture = if lit then "spells.def" else "emptSpel.def"
-        spell.frame = if lit then town:scroll(open // 6 + 1, open % 6 + 1) else 0 :: EmptyFrame
+        spell.frame = if lit then town:scroll(open // 6 + 1, open % 6 + 1) else 0
     end
-    for id = 0, 7 do setText(window, guildPart.purse + id, short(player:resource(id))) end
+    for id = 0, resource.mithril do setText(window, guildPart.purse + id, short(player:resource(id))) end
 end
 
 local greeted = State.profile("ResearchGreeting", 1) :: State.Global<C.Flag>
@@ -619,7 +617,7 @@ local function visit(e: E.Clicked, r: E.ClickedResult)
     -- A town that another faction has rebuilt has other spells.
     if home:get(town) ~= town.faction + 1 then prepare(town) end
     openLibrary(town)
-    local window = ui:layout("srm_gm_rebuild", 506 :: Dialog, true)
+    local window = ui:layout("srm_gm_rebuild", dialog.guild, true)
     if not window then return end
     r.handled = true
     local own = town.owner == player
@@ -679,5 +677,5 @@ end
 
 return table.freeze({
     dialog = dialog, pricePart = pricePart, offerPart = offerPart, remainingPart = remainingPart, guildPart = guildPart,
-    press = press, boxFrame = boxFrame, scrollFrame = scrollFrame, emptyFrame = emptyFrame,
+    press = press, boxFrame = boxFrame, scrollFrame = scrollFrame,
     begin = begin, built = built, visit = visit})

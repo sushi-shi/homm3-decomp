@@ -15,7 +15,7 @@ local option = table.freeze({computer = 1})
 local settings = Options.of("long_reach")
 
 local function options(_: E.SetupReady, _r: E.SetupReadyResult)
-    settings.choose(text.title(), {{bit = 1 :: Option, label = text.allowAI()}})
+    settings.choose(text.title(), {{bit = option.computer :: Option, label = text.allowAI()}})
 end
 
 -- The cursor, the computer and the final order all ask this same question.
@@ -32,7 +32,7 @@ local function thrust(stack: W.Stack, target: W.Stack, _computer: boolean): Comb
         -- The computer finishes off the weakest.
         value = math.max(0, 1000000 - (life - damage)),
         act = function(_battle: W.Battle)
-            target:lose(damage, -1)
+            target:lose(damage, C.effect.none)
         end,
     }
 end
@@ -41,7 +41,7 @@ local reach = Combat.order({
     units = {unit.pikeman, unit.halberdier},
     target = "enemy",
     alternate = true,
-    computer = function() return settings.has(1 :: Option) end,
+    computer = function() return settings.has(option.computer :: Option) end,
     hint = function(_unit: number): string return text.hint() end,
     weigh = thrust,
 })

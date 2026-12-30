@@ -65,7 +65,7 @@ local function unite(_: E.MapPrepared, _: E.MapPreparedResult)
     local hosts = false
     for _, town in ipairs(towns) do hosts = hosts or tavern(town) end
     local queue, common = recruits(ruler)
-    if not hosts or #queue == 0 or not ruler:enter(-1) then return end
+    if not hosts or #queue == 0 or not ruler:enter(C.deadline.usual) then return end
     seat:set(ruler.color + 1)
     endow(ruler, #towns)
 
@@ -100,7 +100,7 @@ local function proclaim(e: E.TurnStarted, _: E.TurnStartedResult)
     local player, ruler = e.player, W.game:player(seat:get() - 1)
     if not player or not player.human or not ruler or W.game.day ~= 1 then return end
     W.ui:sound("Graveyard.wav")
-    W.ui:message(T.tyrant.united({color = ruler.colorName}), {10, ruler.color})
+    W.ui:message(T.tyrant.united({color = ruler.colorName}), {C.picture.color, ruler.color})
 end
 
 return table.freeze({unite = unite, proclaim = proclaim, leads = leads})

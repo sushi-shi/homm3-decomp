@@ -1,4 +1,5 @@
 --!strict
+local C = require("./catalog")
 local W = require("./world")
 
 -- Saved numbers that belong to something in the game. Name a field once,
@@ -22,7 +23,7 @@ export type Global<Value = number> = {
     read set: (self: Global<Value>, value: Value) -> (),
 }
 
-local function saved<Owner>(name: string, scope: number, id: (Owner) -> number): Saved<Owner>
+local function saved<Owner>(name: string, scope: C.Scope, id: (Owner) -> number): Saved<Owner>
     local game = W.game
     local field = {}
     function field.get(_: Saved<Owner>, owner: Owner): number
@@ -58,7 +59,8 @@ export type SharingOptions = {
     limit: number?,     -- the most a stack holds; troops who would bring more cannot join
     upgrade: number?,   -- the percentage left after the troops were upgraded, 100 without it
 }
-local ways: {[Sharing]: number} = {average = 0, divide = 1, total = 2, first = 3}
+local ways: {[Sharing]: C.Sharing} = {average = C.sharing.average, divide = C.sharing.divide,
+    total = C.sharing.total, first = C.sharing.first}
 
 local function troop(name: string, sharing: Sharing, options: SharingOptions?): Saved<W.Troop>
     local game = W.game
@@ -67,11 +69,11 @@ local function troop(name: string, sharing: Sharing, options: SharingOptions?): 
     local upgrade = if options and options.upgrade then options.upgrade else 100
     local field = {}
     function field.get(_: Saved<W.Troop>, owner: W.Troop): number
-        return game:stored(name, 9, owner.id) or 0
+        return game:stored(name, C.scope.troop, owner.id) or 0
     end
     function field.set(_: Saved<W.Troop>, owner: W.Troop, value: number)
         assert(game:share(name, way, limit, upgrade), "this field of troops is shared in another way elsewhere")
-        assert(game:store(name, 9, owner.id, value), "the troops cannot carry this number")
+        assert(game:store(name, C.scope.troop, owner.id, value), "the troops cannot carry this number")
     end
     function field.on(self: Saved<W.Troop>, owner: W.Troop): boolean
         return self:get(owner) ~= 0
@@ -86,10 +88,10 @@ local function global(name: string): Global
     local game = W.game
     local field = {}
     function field.get(_: Global): number
-        return game:stored(name, 0, 0) or 0
+        return game:stored(name, C.scope.game, 0) or 0
     end
     function field.set(_: Global, value: number)
-        assert(game:store(name, 0, 0, value), "the saved game is full")
+        assert(game:store(name, C.scope.game, 0, value), "the saved game is full")
     end
     return table.freeze(field)
 end
@@ -97,17 +99,17 @@ end
 return table.freeze({
     game = global,
     player = function(name: string): Saved<W.Player>
-        return saved(name, 1, function(p: W.Player) return p.color end)
+        return saved(name, C.scope.player, function(p: W.Player) return p.color end)
     end,
     hero = function(name: string): Saved<W.Hero>
-        return saved(name, 2, function(h: W.Hero) return h.id end)
+        return saved(name, C.scope.hero, function(h: W.Hero) return h.id end)
     end,
     -- As `hero`, and the hero keeps the number on the next map of a campaign.
     career = function(name: string): Saved<W.Hero>
-        return saved(name, 6, function(h: W.Hero) return h.id end)
+        return saved(name, C.scope.career, function(h: W.Hero) return h.id end)
     end,
     town = function(name: string): Saved<W.Town>
-        return saved(name, 3, function(t: W.Town) return t.id end)
+        return saved(name, C.scope.town, function(t: W.Town) return t.id end)
     end,
     -- A number that the troops of an army carry with them when stacks split
     -- and join, when armies trade, in a battle and into a town. It is gone
@@ -117,7 +119,7 @@ return table.freeze({
     troop = troop,
     -- One number per kind of creature.
     creature = function(name: string): Saved<W.Creature>
-        return saved(name, 5, function(c: W.Creature) return c.id end)
+        return saved(name, C.scope.row, function(c: W.Creature) return c.id end)
     end,
     -- A number of the player's profile. It outlives the game and belongs to
     -- no saved one. `missing` counts until something was kept.
@@ -133,27 +135,27 @@ return table.freeze({
     end,
     -- One number per map square. It stays with the square when the object goes.
     object = function(name: string): Saved<W.Object>
-        return saved(name, 4, function(o: W.Object) return o.id end)
+        return saved(name, C.scope.square, function(o: W.Object) return o.id end)
     end,
     -- The same for a square without an object.
     square = function(name: string): Saved<W.Square>
-        return saved(name, 4, function(s: W.Square) return s.id end)
+        return saved(name, C.scope.square, function(s: W.Square) return s.id end)
     end,
     -- One number per band of the map. It goes along when the band wanders and
     -- is forgotten when the band is gone.
     band = function(name: string): Saved<W.Object>
-        return saved(name, 8, function(o: W.Object) return o.id end)
+        return saved(name, C.scope.band, function(o: W.Object) return o.id end)
     end,
     -- The next three belong to the current battle and are forgotten when it
     -- ends. If the player fights it again, those of the battle and of a side
     -- keep their numbers. The stacks are new ones and begin at zero.
     battle = function(name: string): Saved<W.Battle>
-        return saved(name, 16, function(_: W.Battle) return 0 end)
+        return saved(name, C.scope.battle, function(_: W.Battle) return 0 end)
     end,
     side = function(name: string): Saved<number>
-        return saved(name, 17, function(side: number) return side end)
+        return saved(name, C.scope.side, function(side: number) return side end)
     end,
     stack = function(name: string): Saved<W.Stack>
-        return saved(name, 18, function(s: W.Stack) return s.id end)
+        return saved(name, C.scope.stack, function(s: W.Stack) return s.id end)
     end,
 })

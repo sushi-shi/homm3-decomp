@@ -90,7 +90,7 @@ local part = table.freeze({artifact = 1, goods = 2, wood = 3, gems = 4, gold = 5
 -- five items: the picture, that of the goods and three prices.
 local function market(site: W.Object, book: Notes)
     local seen = words.lastSeen({day = book.day:get(site)})
-    local window = ui:layout("gem_blmr.txt", 510 :: Dialog, false)
+    local window = ui:layout("gem_blmr.txt", dialog.blackMarket, false)
     if not window then
         local wares: {number} = {}
         for slot = 1, 7 do
@@ -107,8 +107,8 @@ local function market(site: W.Object, book: Notes)
         local item = window:part(number)
         if item then item.text = line end
     end
-    text(36, words.market())
-    text(37, seen)
+    text(part.heading, words.market())
+    text(part.lastSeen, seen)
     for slot = 1, 7 do
         local first = 5 * slot - 4
         local artifact = W.game:artifact(book.item[slot]:get(site) - 1)
@@ -142,7 +142,8 @@ local function guards(site: W.Object, book: Notes): boolean
         table.insert(pictures, unit)
         table.insert(captions, (W.game:crowd(total[unit]) or "") .. " " .. (if creature then creature.plural else ""))
     end
-    ui:popup("{" .. words.lastGuards({site = site.name}) .. "}\n\n" .. (W.game:phrase(203, {}) or ""), pictures, captions)
+    ui:popup("{" .. words.lastGuards({site = site.name}) .. "}\n\n"
+        .. (W.game:phrase(C.phrase.armyHelpPrefix, {}) or ""), pictures, captions)
     return true
 end
 

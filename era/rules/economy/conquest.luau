@@ -8,7 +8,7 @@ local Handover = require("./handover")
 local Tyranny = require("./tyranny")
 
 -- The conqueror takes the town's share of the former owner's treasury.
--- Towns weigh by hall size. Mithril, resource 7, counts like the others.
+-- Towns weigh by hall size. Mithril counts like the others.
 local function capture(e: E.TownCaptured, _: E.TownCapturedResult)
     local town, former, incoming = e.town, e.former, e.incoming
     if not town or not former or not incoming or former == incoming then return end
@@ -27,7 +27,7 @@ local function capture(e: E.TownCaptured, _: E.TownCapturedResult)
         then G.measure("reward", full, {rank = W.game.difficulty, high = full})
         else full
     local pictures: {number} = {}
-    for id = 0, 7 do
+    for id = 0, C.resource.mithril do
         local stock = math.max(0, former:resource(id))
         local room = 2147483647 - math.max(0, incoming:resource(id))
         local amount = math.min(room, stock * share // (total * 10000))
