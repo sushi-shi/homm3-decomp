@@ -234,8 +234,8 @@ TBottomViewObjectMessage::TBottomViewObjectMessage(
     } else if (message.layout == TObjectPanelMessage::LAYOUT_ICONS) {
         const i32 iconDrop = 8;
         const i32 singleIconLift = 12;
-        const i32 count = message.icons[1].m_resource == const_no_resource
-            ? 1 : i32(TObjectPanelMessage::ICON_COUNT);
+        const i32 count =
+            message.icons[1].m_resource == const_no_resource ? 1 : 2;
         i32 width[TObjectPanelMessage::ICON_COUNT];
         i32 height[TObjectPanelMessage::ICON_COUNT];
         i32 i;
