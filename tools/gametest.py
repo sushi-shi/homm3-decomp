@@ -1639,8 +1639,9 @@ def print_summary(results):
 def approve(results_dir, references, suite_filter, patterns,
             replace=False):
     """Make the new and changed results of the runs whose script passed
-    the approved references. With replace (record) every test run gets
-    exactly the results it produced; references it no longer makes go."""
+    the approved references, and drop those the script no longer makes.
+    With replace (record) every test run gets exactly the results it
+    produced."""
     data = json.loads((results_dir / "results.json").read_text())
     by_suite = {}
     dropped = {}
@@ -1655,7 +1656,7 @@ def approve(results_dir, references, suite_filter, patterns,
                 "%s/%s/" % (result["variant"], result["test"]))
             by_suite.setdefault(result["suite"], [])
         for item in result.get("artifacts", []):
-            if item["state"] not in ("new", "changed"):
+            if item["state"] not in ("new", "changed", "missing"):
                 continue
             label = "%s/%s" % (result["suite"], item["key"])
             if patterns and not any(fnmatch.fnmatch(label, p)
@@ -1677,6 +1678,12 @@ def approve(results_dir, references, suite_filter, patterns,
                 print("dropped %s/%s" % (suite, key), file=sys.stderr)
         for item in items:
             target = references / suite / item["key"]
+            if item["state"] == "missing":
+                if manifest.pop(item["key"], None):
+                    target.unlink(missing_ok=True)
+                    print("dropped %s/%s" % (suite, item["key"]),
+                          file=sys.stderr)
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             if item["format"] == "text":
                 shutil.copy2(item["source"], target)
