@@ -124,8 +124,8 @@ i32 Bitmap816::importPCXFile(const char* filename, i32 rbits, i32 rshift,
                 ((pcxfile.palette[i].rgbGreen >> (8 - gbits)) << gshift) |
                 ((pcxfile.palette[i].rgbBlue >> (8 - bbits)) << bshift));
         Palette.Palette32[i] = kPixel32PaletteBits
-            | (pcxfile.palette[i].rgbRed << 16)
-            | (pcxfile.palette[i].rgbGreen << 8) | pcxfile.palette[i].rgbBlue;
+            | MakePixel32(pcxfile.palette[i].rgbRed, pcxfile.palette[i].rgbGreen,
+                          pcxfile.palette[i].rgbBlue);
     }
 
     freeimage(&pcxfile);
@@ -256,7 +256,7 @@ void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
                             i32 id) const
 {
     zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy,
-                LAYOUT_WIDTH, LAYOUT_HEIGHT, LAYOUT_WIDTH * 2, id);
+                LAYOUT_WIDTH, LAYOUT_HEIGHT, LAYOUT_WIDTH * i32(sizeof(*zBuffer)), id);
 }
 
 i32 Bitmap816::get_memory_usage() const

@@ -375,8 +375,8 @@ bool searchArray::enter_trigger(const hero* current_hero,
                        cell, limit, search_type);
         else
             enter_lith(current_hero, gpGame->get_lith_exits(mapCell->objectIndex),
-                       LITH_ONEWAY_EXIT, mapCell->objectIndex, -1, cell, limit,
-                       search_type);
+                       LITH_ONEWAY_EXIT, mapCell->objectIndex, i32(NO_EXTRA_INFO),
+                       cell, limit, search_type);
         return false;
     case LITH_TWOWAY:
         if (search_type < const_AI_enemy_search)

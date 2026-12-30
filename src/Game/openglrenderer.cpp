@@ -16,9 +16,11 @@
 template <class T>
 static bool LoadFunction(T& function, const char* name)
 {
+    const intptr_t lowestAnswer = -1;
+    const intptr_t highestAnswer = 3;
     const PROC address = wglGetProcAddress(name);
     const intptr_t number = reinterpret_cast<intptr_t>(address);
-    if (number >= -1 && number <= 3) {
+    if (number >= lowestAnswer && number <= highestAnswer) {
         function = NULL;
         return false;
     }
@@ -60,14 +62,25 @@ public:
             --m_count;
         }
         const u32 span = now - m_times[m_first];
-        return span ? (m_count - 1) * 1000 / span : 0;
+        return span ? (m_count - 1) * MS_PER_SECOND / span : 0;
     }
 
 private:
-    enum { SPAN_MS = 2000, MAX_FRAMES = 20000 };
+    enum { MS_PER_SECOND = 1000, SPAN_MS = 2 * MS_PER_SECOND, MAX_FRAMES = 20000 };
     std::vector<u32> m_times;
     u32 m_first;
     u32 m_count;
+};
+
+// The counter's digits, and the place of its first one in the picture.
+enum {
+    DIGIT_COUNT = 10,
+    DIGIT_BARS = 7,
+    DIGIT_WIDTH = 12,
+    DIGIT_HEIGHT = 20,
+    DIGIT_PITCH = 16,
+    FRAME_RATE_X = 10,
+    FRAME_RATE_Y = 10
 };
 
 // A digit drawn as on a pocket calculator, 12 x 20 pixels:
@@ -80,19 +93,24 @@ private:
 // The colour is a pixel of the picture's format, a 16-bit one in the low half.
 void DrawDigit(const TOpenGlPicture& picture, i32 left, i32 top, u32 digit, u32 color)
 {
-    static const u8 bars[10] = {
+    static const u8 bars[DIGIT_COUNT] = {
         0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f
     };
-    // Left, top, right and bottom of each bar.
-    static const i32 places[7][4] = {
+    struct TBar {
+        i32 left;
+        i32 top;
+        i32 right;
+        i32 bottom;
+    };
+    static const TBar places[DIGIT_BARS] = {
         {1, 0, 11, 3}, {9, 1, 12, 10}, {9, 10, 12, 19}, {1, 17, 11, 20},
         {0, 10, 3, 19}, {0, 1, 3, 10}, {1, 8, 11, 11}
     };
-    for (i32 bar = 0; bar < 7; ++bar) {
+    for (i32 bar = 0; bar < DIGIT_BARS; ++bar) {
         if (!(bars[digit] & (1 << bar)))
             continue;
-        for (i32 y = places[bar][1]; y < places[bar][3]; ++y) {
-            for (i32 x = places[bar][0]; x < places[bar][2]; ++x)
+        for (i32 y = places[bar].top; y < places[bar].bottom; ++y) {
+            for (i32 x = places[bar].left; x < places[bar].right; ++x)
                 memcpy(picture.At(left + x, top + y), &color, picture.PixelSize());
         }
     }
@@ -101,26 +119,31 @@ void DrawDigit(const TOpenGlPicture& picture, i32 left, i32 top, u32 digit, u32 
 // The number at the picture's top left corner.
 void DrawFrameRate(const TOpenGlPicture& picture, u32 framesPerSecond, bool benchmark)
 {
-    u32 color = 0xffffff;
+    // White has all bits in either format, light blue a number in each.
+    const u32 white = 0xffffff;
+    const u32 lightBlue32 = 0x00ffff;
+    const u32 lightBlue16 = 0x07ff;
+    u32 color = white;
     if (benchmark)
-        color = picture.trueColor ? 0x00ffff : 0x07ff;
+        color = picture.trueColor ? lightBlue32 : lightBlue16;
     char digits[16];
     sprintf(digits, "%u", framesPerSecond);
-    i32 x = 10;
+    i32 x = FRAME_RATE_X;
     for (const char* digit = digits; *digit; ++digit) {
-        if (x + 12 > picture.width || 10 + 20 > picture.height)
+        if (x + DIGIT_WIDTH > picture.width || FRAME_RATE_Y + DIGIT_HEIGHT > picture.height)
             return;
-        DrawDigit(picture, x, 10, static_cast<u32>(*digit - '0'), color);
-        x += 16;
+        DrawDigit(picture, x, FRAME_RATE_Y, static_cast<u32>(*digit - '0'), color);
+        x += DIGIT_PITCH;
     }
 }
 }
 
 TOpenGlRenderer::TOpenGlRenderer()
-    : m_window(NULL), m_width(0), m_height(0), m_context(NULL), m_driverVersion(0),
-      m_version(0), m_coreProfile(false), m_thread(NULL), m_wake(NULL), m_firstRow(0),
-      m_endRow(0), m_surfaceWidth(0), m_surfaceHeight(0), m_visible(true), m_changed(true),
-      m_stopping(false), m_framesBegun(0), m_framesShown(0), m_frameRequested(0)
+    : m_window(NULL), m_width(0), m_height(0), m_context(NULL),
+      m_driverVersion(OPENGL_VERSION_NONE), m_version(OPENGL_VERSION_NONE), m_coreProfile(false),
+      m_thread(NULL), m_wake(NULL), m_firstRow(0), m_endRow(0), m_surfaceWidth(0),
+      m_surfaceHeight(0), m_visible(true), m_changed(true), m_stopping(false), m_framesBegun(0),
+      m_framesShown(0), m_frameRequested(0)
 {
     memset(&m_gl, 0, sizeof(m_gl));
     memset(&m_picture, 0, sizeof(m_picture));
@@ -214,10 +237,13 @@ bool TOpenGlRenderer::MakeContext(HDC dc, i32 renderer)
         PIXELFORMATDESCRIPTOR given;
         memset(&given, 0, sizeof(given));
         // Fewer colours than RGB565 or a palette do not show the game.
+        const i32 redBits565 = 5;
+        const i32 greenBits565 = 6;
+        const i32 blueBits565 = 5;
         if (!format || !DescribePixelFormat(dc, format, sizeof(given), &given)
             || given.iPixelType != PFD_TYPE_RGBA || (given.dwFlags & PFD_NEED_PALETTE)
-            || given.cRedBits < 5 || given.cGreenBits < 6 || given.cBlueBits < 5
-            || !SetPixelFormat(dc, format, &given))
+            || given.cRedBits < redBits565 || given.cGreenBits < greenBits565
+            || given.cBlueBits < blueBits565 || !SetPixelFormat(dc, format, &given))
             return false;
     }
 
@@ -228,7 +254,9 @@ bool TOpenGlRenderer::MakeContext(HDC dc, i32 renderer)
     // The newest version of these that the driver has. 3.2 keeps the
     // functions of the versions before it, except under Wine on a Mac,
     // which has them only up to 2.1.
-    static const int versions[][2] = {{3, 2}, {3, 0}, {2, 0}, {1, 4}};
+    static const i32 versions[] = {
+        OPENGL_VERSION_3_2, OPENGL_VERSION_3_0, OPENGL_VERSION_2_0, OPENGL_VERSION_1_4
+    };
     const i32 versionCount = sizeof(versions) / sizeof(versions[0]);
     m_coreProfile = false;
     TWglCreateContextAttribs createContext;
@@ -236,23 +264,27 @@ bool TOpenGlRenderer::MakeContext(HDC dc, i32 renderer)
         const bool withVersion32
             = renderer == OPENGL_RENDERER_AUTO || renderer == OPENGL_RENDERER_3;
         for (i32 i = withVersion32 ? 0 : 1; i < versionCount; ++i) {
-            const bool core = i == 0 && UnderWineOnMac();
-            int attributes[9];
+            const bool version32 = versions[i] == OPENGL_VERSION_3_2;
+            const bool core = version32 && UnderWineOnMac();
+            // Each a name and its value, and the end of the list.
+            const i32 mostAttributes = 4;
+            const int endOfAttributes = 0;
+            int attributes[2 * mostAttributes + 1];
             i32 count = 0;
             attributes[count++] = WGL_CONTEXT_MAJOR_VERSION_ARB;
-            attributes[count++] = versions[i][0];
+            attributes[count++] = versions[i] >> OPENGL_VERSION_MAJOR_SHIFT;
             attributes[count++] = WGL_CONTEXT_MINOR_VERSION_ARB;
-            attributes[count++] = versions[i][1];
+            attributes[count++] = versions[i] & OPENGL_VERSION_MINOR_MASK;
             if (core) {
                 attributes[count++] = WGL_CONTEXT_FLAGS_ARB;
                 attributes[count++] = WGL_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB;
             }
-            if (i == 0) {
+            if (version32) {
                 attributes[count++] = WGL_CONTEXT_PROFILE_MASK_ARB;
                 attributes[count++] = core ? WGL_CONTEXT_CORE_PROFILE_BIT_ARB
                                            : WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB;
             }
-            attributes[count] = 0;
+            attributes[count] = endOfAttributes;
             const HGLRC newer = createContext(dc, NULL, attributes);
             if (!newer)
                 continue;
@@ -328,23 +360,35 @@ bool HasVersion3(const TOpenGlFunctions& gl)
         && gl.FramebufferTexture2D && gl.CheckFramebufferStatus;
 }
 
-// The version for the #version line, 110 to 460. A driver's own is taken
+// Versions of the shader language: the major number in hundreds and the
+// minor one, 460 for 4.60.
+enum EShaderVersion {
+    // The driver did not tell.
+    SHADER_VERSION_NONE = 0,
+    SHADER_VERSION_1_10 = 110,
+    SHADER_VERSION_1_30 = 130,
+    SHADER_VERSION_1_50 = 150,
+    SHADER_VERSION_4_60 = 460
+};
+const i32 SHADER_VERSION_MAJOR = 100;
+
+// The version for the #version line, 1.10 to 4.60. A driver's own is taken
 // from OpenGL 3 on, but not less than what that OpenGL comes with.
 i32 ShaderVersion(i32 version)
 {
-    if (version < 0x300)
-        return 110;
+    if (version < OPENGL_VERSION_3_0)
+        return SHADER_VERSION_1_10;
     i32 major = 0;
     i32 minor = 0;
-    i32 shaders = 0;
+    i32 shaders = SHADER_VERSION_NONE;
     if (ReadVersion(GlString(GL_SHADING_LANGUAGE_VERSION), major, minor))
-        shaders = major * 100 + (minor < 10 ? minor * 10 : minor);
-    if (shaders < 130)
-        shaders = 130;
-    if (version >= 0x302 && shaders < 150)
-        shaders = 150;
-    if (shaders > 460)
-        shaders = 460;
+        shaders = major * SHADER_VERSION_MAJOR + (minor < 10 ? minor * 10 : minor);
+    if (shaders < SHADER_VERSION_1_30)
+        shaders = SHADER_VERSION_1_30;
+    if (version >= OPENGL_VERSION_3_2 && shaders < SHADER_VERSION_1_50)
+        shaders = SHADER_VERSION_1_50;
+    if (shaders > SHADER_VERSION_4_60)
+        shaders = SHADER_VERSION_4_60;
     return shaders;
 }
 }
@@ -354,26 +398,26 @@ void TOpenGlRenderer::ReadVersions(i32 renderer)
     i32 major = 1;
     i32 minor = 1;
     ReadVersion(GlString(GL_VERSION), major, minor);
-    m_driverVersion = (major << 8) | minor;
+    m_driverVersion = (major << OPENGL_VERSION_MAJOR_SHIFT) | minor;
     // A version that lacks its functions, or cannot have the picture on
     // one texture with a power of two for its side, counts as an older one.
-    if (m_driverVersion >= 0x300 && !HasVersion3(m_gl))
-        m_driverVersion = 0x201;
-    if (m_driverVersion >= 0x200 && !HasVersion2(m_gl))
-        m_driverVersion = 0x104;
+    if (m_driverVersion >= OPENGL_VERSION_3_0 && !HasVersion3(m_gl))
+        m_driverVersion = OPENGL_VERSION_2_1;
+    if (m_driverVersion >= OPENGL_VERSION_2_0 && !HasVersion2(m_gl))
+        m_driverVersion = OPENGL_VERSION_1_4;
     GLint largest = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largest);
     i32 side = 1;
     while (side < m_width || side < m_height)
         side *= 2;
     if (largest < side)
-        m_driverVersion = 0x101;
+        m_driverVersion = OPENGL_VERSION_1_1;
 
     m_version = m_driverVersion;
-    if (renderer == OPENGL_RENDERER_1 && m_version > 0x102)
-        m_version = 0x102;
-    else if (renderer == OPENGL_RENDERER_2 && m_version > 0x200)
-        m_version = 0x200;
+    if (renderer == OPENGL_RENDERER_1 && m_version > OPENGL_VERSION_1_2)
+        m_version = OPENGL_VERSION_1_2;
+    else if (renderer == OPENGL_RENDERER_2 && m_version > OPENGL_VERSION_2_0)
+        m_version = OPENGL_VERSION_2_0;
 
     char text[512];
     const i32 shaders = ShaderVersion(m_version);
@@ -381,19 +425,20 @@ void TOpenGlRenderer::ReadVersions(i32 renderer)
     m_shaderVersion = text;
     _snprintf(text, sizeof(text) - 1, "OpenGL %s%s\n%s\nDrawing with OpenGL %d.%d, GLSL %d.%02d",
               GlString(GL_VERSION), m_coreProfile ? " (core profile)" : "",
-              GlString(GL_RENDERER), m_version >> 8, m_version & 0xff, shaders / 100,
-              shaders % 100);
+              GlString(GL_RENDERER), m_version >> OPENGL_VERSION_MAJOR_SHIFT,
+              m_version & OPENGL_VERSION_MINOR_MASK, shaders / SHADER_VERSION_MAJOR,
+              shaders % SHADER_VERSION_MAJOR);
     text[sizeof(text) - 1] = '\0';
     m_description = text;
 }
 
 EOpenGlFilter TOpenGlRenderer::LastFilter() const
 {
-    if (m_version < 0x101)
+    if (m_version < OPENGL_VERSION_1_1)
         return OPENGL_FILTER_NONE;
-    if (m_version < 0x200)
+    if (m_version < OPENGL_VERSION_2_0)
         return OPENGL_FILTER_LINEAR;
-    if (m_version < 0x300)
+    if (m_version < OPENGL_VERSION_3_0)
         return OPENGL_FILTER_LANCZOS;
     return OPENGL_FILTER_CUSTOM;
 }
@@ -411,7 +456,8 @@ EOpenGlFilter TOpenGlRenderer::UsableFilter(i32 setting) const
     const EOpenGlFilter choices[] = {
         filter, filter > OPENGL_FILTER_FSR ? OPENGL_FILTER_FSR : filter
     };
-    for (i32 choice = 0; choice < 2; ++choice) {
+    const i32 choiceCount = sizeof(choices) / sizeof(choices[0]);
+    for (i32 choice = 0; choice < choiceCount; ++choice) {
         const TOpenGlPasses& passes = OpenGlPasses(choices[choice]);
         if ((passes.first == OPENGL_SHADER_COUNT || m_texts.Has(passes.first))
             && m_texts.Has(passes.last))
@@ -522,7 +568,7 @@ TOpenGlDrawing* TOpenGlRenderer::OpenDrawing()
     TOpenGlDrawing* drawing = NULL;
     // Graphics.OpenGL.Renderer 1 takes less from a newer driver, but still
     // draws with programs, as the HD edition does, so the colours apply.
-    if (m_driverVersion >= 0x200)
+    if (m_driverVersion >= OPENGL_VERSION_2_0)
         drawing = NewShaderOpenGlDrawing(m_gl, m_texts, m_shaderVersion, m_version, m_width,
                                          m_height, m_picture.trueColor);
     if (!drawing && !m_coreProfile)
@@ -543,10 +589,12 @@ void TOpenGlRenderer::DrawFrames(HDC dc)
     frame.picture = m_picture;
     frame.picture.bits = &pixels[0];
     TOpenGlOptions options;
-    i32 vSync = 0;
+    i32 vSync = OPENGL_VSYNC_OFF;
     if (m_gl.SwapInterval)
         m_gl.SwapInterval(vSync);
-    // The frames shown since the view or the options changed.
+    // The frames shown since the view or the options changed, until both
+    // buffers of the window have the picture.
+    const i32 windowBuffers = 2;
     i32 shown = 0;
 
     for (;;) {
@@ -603,9 +651,9 @@ void TOpenGlRenderer::DrawFrames(HDC dc)
         EnterCriticalSection(&m_lock);
         m_framesShown = m_framesBegun;
         LeaveCriticalSection(&m_lock);
-        if (shown < 2)
+        if (shown < windowBuffers)
             ++shown;
-        if (shown == 2 && !options.benchmark)
+        if (shown == windowBuffers && !options.benchmark)
             WaitForSingleObject(m_wake, INFINITE);
     }
     delete drawing;

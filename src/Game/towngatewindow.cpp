@@ -266,11 +266,10 @@ void TTownGateWindow::TownGateSliderCallback(i32 state, heroWindow* parent_windo
 static TTownPortalWindow* g_townPortalWindow;
 
 TTownPortalWindow::TTownPortalWindow(const hero* caster)
-    : CAdvPopup((gScreen.width - 8 - WIDTH) / 2,
-                (gScreen.height - 8 - HEIGHT) / 2, WIDTH, HEIGHT,
+    : CAdvPopup(CenteredPopupX(WIDTH), CenteredPopupY(HEIGHT), WIDTH, HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       m_castleGate(caster == NULL), m_heroTown(NO_TOWN_ID), m_top(0),
-      m_marked(-1)
+      m_marked(NO_MARK)
 {
     g_townPortalWindow = this;
 
@@ -296,7 +295,7 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
         m_heroTown = gpGame->GetTownId(at.x, at.y, at.z);
     }
 
-    AddPlayerFrame(Widgets, WIDTH, HEIGHT, local, 200, true);
+    AddPlayerFrame(Widgets, WIDTH, HEIGHT, local, POPUP_FRAME_FIRST_ID, true);
     Widgets.push_back(new textWidget(0, 32, WIDTH, 30,
         m_castleGate ? GetBuildingName(eTownInferno, CASTLE_GATE_ID)
                      : akSpellTraits[eSpellPortal].m_name,
@@ -312,46 +311,47 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
         (*GameText)[GENERAL_TEXT_SELECT_DESTINATION], "smalfont.fnt",
         font::PRIMARY, SELECT_TEXT_ID, font::CENTER_JUSTIFIED));
     for (i = 0; i <= ROWS; ++i) {
-        Widgets.push_back(new bitmapBorder(32, 162 + i * ROW_HEIGHT, 261, 2,
+        Widgets.push_back(new bitmapBorder(ROWS_X, ROWS_Y - 1 + i * ROW_HEIGHT, 261, 2,
             NO_WIDGET_ID, "stripe3d.pcx", widget::BITMAP_BORDER));
     }
     CSprite* portrait = ResourceManager::GetSprite("itpa.def");
     CSprite* mark = ResourceManager::GetSprite("tp_sel.def");
     for (i = 0; i < ROWS; ++i) {
-        const i32 y = 163 + i * ROW_HEIGHT;
-        m_portraits[i] = new iconWidget(32, y, portrait->GetWidth(),
-            portrait->GetHeight(), PORTRAIT_ID + i, "itpa.def", 0);
+        const i32 y = ROWS_Y + i * ROW_HEIGHT;
+        m_portraits[i] = new iconWidget(ROWS_X, y, portrait->GetWidth(),
+            portrait->GetHeight(), PORTRAIT_ID + i, "itpa.def", EMPTY_PORTRAIT_FRAME);
         Widgets.push_back(m_portraits[i]);
         m_names[i] = new textWidget(86, y, 200, ROW_HEIGHT, "",
             "smalfont.fnt", font::PRIMARY, NAME_ID + i,
             font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         Widgets.push_back(m_names[i]);
-        m_marks[i] = new iconWidget(32, y, mark->GetWidth(), mark->GetHeight(),
-            MARK_ID + i, "tp_sel.def", 0);
+        m_marks[i] = new iconWidget(ROWS_X, y, mark->GetWidth(), mark->GetHeight(),
+            MARK_ID + i, "tp_sel.def", MARK_FRAME_EMPTY);
         Widgets.push_back(m_marks[i]);
     }
     ResourceManager::Dispose(portrait);
     ResourceManager::Dispose(mark);
 
     const i32 count = static_cast<i32>(m_towns.size());
-    slider* scroll = new slider(277, 163, SLIDER_FRAME_SIZE, ROWS * ROW_HEIGHT,
-        SLIDER_ID, count - ROWS + 1, SliderMoved, slider::BROWN, 18);
+    slider* scroll = new slider(SLIDER_X, ROWS_Y, SLIDER_FRAME_SIZE, ROWS * ROW_HEIGHT,
+        SLIDER_ID, count - ROWS + 1, SliderMoved, slider::BROWN, SLIDER_PAGE);
     Widgets.push_back(scroll);
 
     Bitmap816* box = ResourceManager::GetBitmap816("Box64x30.pcx");
-    const i32 boxWidth = box ? box->GetWidth() : 66;
-    const i32 boxHeight = box ? box->GetHeight() : 32;
+    const i32 boxWidth = box ? box->GetWidth() : BUTTON_BOX_WIDTH;
+    const i32 boxHeight = box ? box->GetHeight() : BUTTON_BOX_HEIGHT;
     ResourceManager::Dispose(box);
-    Widgets.push_back(new bitmapBorder(31, 482, boxWidth, boxHeight,
+    Widgets.push_back(new bitmapBorder(OK_X - 1, BUTTONS_Y - 1, boxWidth, boxHeight,
         NO_WIDGET_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(227, 482, boxWidth, boxHeight,
+    Widgets.push_back(new bitmapBorder(CANCEL_X - 1, BUTTONS_Y - 1, boxWidth, boxHeight,
         NO_WIDGET_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
-    button* ok = new button(32, 483, 64, 30, DIALOG_RETURN_OK, "iOkay.def",
-        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+    button* ok = new button(OK_X, BUTTONS_Y, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        DIALOG_RETURN_OK, "iOkay.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ENTER);
     Widgets.push_back(ok);
-    Widgets.push_back(new button(228, 483, 64, 30, DIALOG_RETURN_CANCEL,
-        "iCancel.def", button::eButtonNormal, button::eButtonSelected, false,
-        KEYCODE_ESCAPE));
+    Widgets.push_back(new button(CANCEL_X, BUTTONS_Y, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal,
+        button::eButtonSelected, false, KEYCODE_ESCAPE));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         AddWidget(*it, APPEND_PRIORITY);
@@ -393,9 +393,9 @@ void TTownPortalWindow::ShowRows()
 {
     const i32 count = static_cast<i32>(m_towns.size());
     for (i32 i = 0; i < ROWS; ++i) {
-        m_marks[i]->SetIconFrame(0);
+        m_marks[i]->SetIconFrame(MARK_FRAME_EMPTY);
         if (m_top + i >= count) {
-            m_portraits[i]->SetIconFrame(0);
+            m_portraits[i]->SetIconFrame(EMPTY_PORTRAIT_FRAME);
             m_names[i]->SetText("");
             continue;
         }
@@ -405,7 +405,7 @@ void TTownPortalWindow::ShowRows()
         m_names[i]->SetColor(Greyed(entry) ? font::HEADING_HIGHLIGHT
                                            : font::PRIMARY);
         if (m_top + i == m_marked)
-            m_marks[i]->SetIconFrame(1);
+            m_marks[i]->SetIconFrame(MARK_FRAME_MARKED);
     }
     DrawWindow(true);
 }
@@ -449,7 +449,7 @@ i32 TTownPortalWindow::WindowHandler(message& msg)
             if (!m_castleGate)
                 gpAdvManager->UpdateRadar(gpAdvManager->map_origin, true,
                                           true, false, false, false);
-            m_marked = -1;
+            m_marked = NO_MARK;
             return ExitDialog(msg);
         }
         if (msg.codeY == DIALOG_RETURN_OK)

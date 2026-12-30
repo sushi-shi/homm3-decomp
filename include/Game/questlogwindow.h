@@ -6,6 +6,8 @@
 
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
+#include "armygrp.h"
+#include "primaryskill.h"
 #include "struct.h"
 
 class bitmapBackedTextWidget;
@@ -75,10 +77,10 @@ public:
         ROWS_SHORT_SCREEN = 4,
         ROWS_TALL_SCREEN = 5,
         MAX_ROWS = ROWS_TALL_SCREEN,
-        SKILL_SLOTS = 4,
+        SKILL_SLOTS = kNumPrimarySkills,
         ARTIFACT_SLOTS = 8,
-        CREATURE_SLOTS = 7,
-        RESOURCE_SLOTS = 7,
+        CREATURE_SLOTS = armyGroup::ARMY_GROUP_SLOT_COUNT,
+        RESOURCE_SLOTS = NUM_RESOURCES,
         // A row's widgets are numbered from ROW_ID_STEP * (row + 1).
         ROW_ID_STEP = 1000,
         PLACE_ID = 0,

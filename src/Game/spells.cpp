@@ -2727,8 +2727,10 @@ u8 g_boltSpectrumColors[15][3] = {
 static u16 BoltColor(i32 r, i32 g, i32 b)
 {
     if (TrueColorScreen()) {
-        return static_cast<u16>(((r * 0xf800 / 255) & 0xf800)
-            | ((g * 0x7e0 / 255) & 0x7e0) | ((b * 0x1f / 255) & 0x1f));
+        const i32 full = kPixel32ChannelMask;
+        return static_cast<u16>(((r * i32(RED_MASK_565) / full) & RED_MASK_565)
+            | ((g * i32(GREEN_MASK_565) / full) & GREEN_MASK_565)
+            | ((b * i32(BLUE_MASK_565) / full) & BLUE_MASK_565));
     }
     return static_cast<u16>(RGBto16(r, g, b));
 }
@@ -3429,7 +3431,7 @@ static bool CopyFits(const army* source, i32 hex)
                 || hex == source->gridIndex - source->OffsetToFront()))
             return false;
     }
-    return source->CanFit(hex, 0, NULL) != 0;
+    return source->CanFit(hex, false, NULL) != 0;
 }
 
 // Find room along a ray from either occupied hex. Try the directions in
@@ -3516,7 +3518,7 @@ found:
     // went on with the missing stack and crashed; only the computer
     // could get here.
     if (!AddArmy(currControl, source->armyType, source->numTroops, hex,
-                 creatureClone, 0)) {
+                 creatureClone, false)) {
         NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED], NORMAL_DIALOG_DEFAULT);
         return;
     }

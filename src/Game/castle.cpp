@@ -472,7 +472,8 @@ i32 THallWindow::WindowHandler(message& msg)
             false, CASTLE_ROLLOVER_DRAW_FIRST_ID,
             CASTLE_ROLLOVER_TEXT_ID);
         gpWindowManager->UpdateScreen(
-            x + 8, y + (m_framedArt ? FRAMED_SCREEN_STATUS_Y : 556), 734, 18);
+            x + 8, y + (m_framedArt ? FRAMED_SCREEN_STATUS_Y : 556), 734,
+            STATUS_BAR_HEIGHT);
         return MESSAGE_DISPATCH_CONSUME;
     }
 

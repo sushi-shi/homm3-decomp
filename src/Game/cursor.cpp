@@ -99,14 +99,19 @@ private:
 //        3 more than 16 ms
 class TSmoothMovement {
 public:
+    // How many of the latest frames each measurement looks at.
+    enum { SPARE_FRAMES = 40, LATE_FRAMES = 30 };
+
     TSmoothMovement()
-        : m_on(false), m_firstFrame(true), m_measuring(false), m_spare(40), m_late(30)
+        : m_on(false), m_firstFrame(true), m_measuring(false), m_spare(SPARE_FRAMES),
+          m_late(LATE_FRAMES)
     {
     }
 
     bool IsOn() const
     {
-        return gHDOptions.higherFps == 1 || (gHDOptions.higherFps == 2 && m_on);
+        return gHDOptions.higherFps == HIGHER_FPS_ON
+            || (gHDOptions.higherFps == HIGHER_FPS_WHEN_FAST && m_on);
     }
     // A frame of the old walk, shown until deadline, has been drawn.
     void OldFrameDrawn(u32 deadline);
@@ -133,7 +138,7 @@ void TSmoothMovement::OldFrameDrawn(u32 deadline)
 {
     const i32 enoughSpare = 33;
     const i32 enoughFrames = 30;
-    if (gHDOptions.higherFps != 2 || m_on)
+    if (gHDOptions.higherFps != HIGHER_FPS_WHEN_FAST || m_on)
         return;
     const i32 spare = GameTime::Elapsed(deadline, GameTime::Get());
     if (!m_measuring) {
@@ -161,8 +166,10 @@ void TSmoothMovement::OldFrameDrawn(u32 deadline)
 void TSmoothMovement::SmoothFrameDrawn(u32 deadline)
 {
     const i32 slightlyLate = 3;
+    const i32 tooManySlightlyLate = 10;
     const i32 frameLate = 16;
-    if (gHDOptions.higherFps != 2 || !m_on)
+    const i32 tooManyFrameLate = 3;
+    if (gHDOptions.higherFps != HIGHER_FPS_WHEN_FAST || !m_on)
         return;
     const i32 late = GameTime::Elapsed(GameTime::Get(), deadline);
     if (!m_measuring) {
@@ -173,7 +180,7 @@ void TSmoothMovement::SmoothFrameDrawn(u32 deadline)
     }
     m_late.Add(late > 0 ? late : 0);
     const i32 lateFrames = m_late.CountOver(slightlyLate);
-    if (m_late.CountOver(frameLate) >= 3 || lateFrames >= 10)
+    if (m_late.CountOver(frameLate) >= tooManyFrameLate || lateFrames >= tooManySlightlyLate)
         Switch(false);
     else if (m_late.IsFull() && lateFrames == 0)
         m_measuring = false;

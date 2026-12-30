@@ -4,32 +4,8 @@
 #include <string>
 
 #include "fixed_ints.h"
+#include "hdoptions.h"
 #include "platform.h"
-
-// Graphics.v2.Mode: how the picture the game draws reaches the window.
-//
-//   mode  shown with                pixels  window          full screen
-//   0     DirectDraw, the original  16      fixed size      display mode
-//   1     GDI, pixel for pixel      16      fixed size      display mode
-//   2     GDI, scaled               16      resizable       covers the monitor
-//   3     OpenGL, scaled            16      resizable       covers the monitor
-//   4     DirectDraw                32      fixed size      display mode
-//   5     GDI, scaled               32      resizable       covers the monitor
-//   6     OpenGL, scaled            32      resizable       covers the monitor
-//
-// A resizable window keeps the picture's proportions and fills the rest
-// of its client area with black bars. Its filter is Graphics.DD.Scaling
-// in mode 2, Graphics.GDI.Scaling in mode 5 and Graphics.OpenGL.Scaling in
-// modes 3 and 6. Without OpenGL modes 3 and 6 are shown as 2 and 5.
-enum EGraphicsMode {
-    GRAPHICS_MODE_DIRECTDRAW = 0,
-    GRAPHICS_MODE_GDI = 1,
-    GRAPHICS_MODE_GDI_RESIZABLE = 2,
-    GRAPHICS_MODE_OPENGL = 3,
-    GRAPHICS_MODE_DIRECTDRAW_32 = 4,
-    GRAPHICS_MODE_GDI_32_RESIZABLE = 5,
-    GRAPHICS_MODE_OPENGL_32 = 6
-};
 
 // The game draws every picture into the screen buffer and then names the
 // rectangle that changed (heroWindowManager::UpdateScreen calls
@@ -124,7 +100,7 @@ public:
 
 extern TPresenter* gpPresenter;
 
-// Make the presenter of gHDOptions.graphicsMode. Call once at start-up,
+// Make the presenter of gHDOptions.presentationMode. Call once at start-up,
 // after the options are read.
 void CreatePresenter();
 // Open the presenter for the game window. Where OpenGL cannot show it the

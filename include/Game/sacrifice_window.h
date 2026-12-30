@@ -111,7 +111,8 @@ public:
 
 private:
     bool add_artifact(type_artifact artifact, TArtifactSlot source);
-    // The first free place on the altar, or -1.
+    enum { NO_FREE_OFFERING = -1 };
+    // The first free place on the altar, or NO_FREE_OFFERING.
     i32 find_free_offering() const;
     bool takes_quick_move(const type_artifact& artifact) const;
     void clear();
@@ -200,6 +201,12 @@ public:
     virtual void handle_widget_hover(widget* current_widget);
 
 private:
+    // Which of the two armies, armies[] and the widgets' first index.
+    enum EGroup {
+        NO_GROUP = -1,
+        LEFT_GROUP = 0,
+        RIGHT_GROUP = 1
+    };
     void create_creature_icons(
         i32 icon_x, i32 icon_y, i32 columns, i32 rows,
         i32 group_number, i32 item_number, i32& widget_id,

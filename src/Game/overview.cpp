@@ -1705,8 +1705,8 @@ TOverviewWindow::TOverviewWindow()
     Widgets.reserve(100);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, m_framedArt ? "HD_OvCas.pcx" : "OvCast.pcx",
-        widget::BITMAP_BORDER));
+        0, 0, width, height, OVERVIEW_BACKGROUND_ID,
+        m_framedArt ? "HD_OvCas.pcx" : "OvCast.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         22, 4, 702, 20, OVERVIEW_TITLE_BACK_ID,
         "OvTitle.pcx", widget::BITMAP_BORDER));
@@ -1784,18 +1784,21 @@ TOverviewWindow::TOverviewWindow()
     Widgets.push_back(
         new border(590, 505, 126, 57, OVERVIEW_DAILY_INCOME_ID, widget::BORDER));
     if (m_framedArt) {
+        const i32 statusWidth = 740;
+        const i32 statusHeight = 19;
         Widgets.push_back(new bitmapBorder(
-            4, FRAMED_SCREEN_STATUS_Y, 740, 19, OVERVIEW_ROLLOVER_BACK_ID,
-            "HD_TStat.pcx", widget::BITMAP_BORDER));
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, statusWidth, statusHeight,
+            OVERVIEW_ROLLOVER_BACK_ID, "HD_TStat.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
-            4, FRAMED_SCREEN_STATUS_Y, 740, 19, NULL, "smalfont.fnt",
-            font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, statusWidth, statusHeight,
+            NULL, "smalfont.fnt", font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID,
+            font::CENTER_JUSTIFIED));
     } else {
         Widgets.push_back(new bitmapBorder(
             9, 555, 730, 19, OVERVIEW_ROLLOVER_BACK_ID,
             "TStatBar.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
-            9, 556, 730, 18, NULL, "smalfont.fnt",
+            9, 556, 730, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
             font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
     }
 
@@ -1822,9 +1825,11 @@ TOverviewWindow::TOverviewWindow()
     Widgets.push_back(new button(
         748, 528, 48, 32, OVERVIEW_SELECT_TOWNS_ID, "OvButn6.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_T));
+    const i32 closeFrame = 3;
+    const i32 closePressedFrame = 4;
     button* closeButton = new button(
         748, 563, 48, 32, DIALOG_RETURN_CLOSE, "OvButn1.def",
-        3, 4, true, KEYCODE_ENTER);
+        closeFrame, closePressedFrame, true, KEYCODE_ENTER);
     // HD+ closes the overview with Esc too.
     if (gHDOptions.active && gHDOptions.hdPlus)
         closeButton->set_hotkey(KEYCODE_ESCAPE);

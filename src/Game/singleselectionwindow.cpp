@@ -136,6 +136,76 @@ enum {
     HD_POPUP_HEIGHT = 591
 };
 
+// The list of scenarios or saved games: rows of a name between icons.
+enum EMapListLayout {
+    LIST_Y = 122,
+    LIST_ROW_HEIGHT = 25,
+    LIST_ROWS = 18,
+    LIST_LAST_ROW = LIST_ROWS - 1,
+    VERSION_COLUMN_X = 91,
+    VICTORY_COLUMN_X = 309,
+    LOSS_COLUMN_X = 342,
+    // The first and the last row of the folders' strip are a pixel taller.
+    FOLDER_END_ROW_HEIGHT = LIST_ROW_HEIGHT + 1
+};
+
+// A seat's row in Advanced Options: its panel, and on it the pictures of
+// the town, the hero and the bonus with a caption under each. A picture
+// stands in the middle over its caption.
+enum ESeatRowLayout {
+    SEAT_ROW_HEIGHT = 50,
+    SEAT_PANEL_X = 57,
+    SEAT_PICTURE_Y = 130,
+    SEAT_CAPTION_Y = SEAT_PICTURE_Y + SMALL_HERO_PORTRAIT_HEIGHT,
+    SEAT_CAPTION_WIDTH = 71,
+    SEAT_CAPTION_HEIGHT = 16,
+    TOWN_CAPTION_X = 164,
+    HERO_CAPTION_X = 240,
+    BONUS_CAPTION_X = 316,
+    SEAT_PICTURE_INSET = 12,
+    TOWN_PICTURE_X = TOWN_CAPTION_X + SEAT_PICTURE_INSET,
+    HERO_PICTURE_X = HERO_CAPTION_X + SEAT_PICTURE_INSET,
+    BONUS_PICTURE_X = BONUS_CAPTION_X + SEAT_PICTURE_INSET
+};
+
+// The random map's panel. A row for players or teams has a label, then
+// eight numbers and the random choice below it. The HD edition puts its
+// own rows in the places of some of them and the template above all.
+enum ERandomMapPanelLayout {
+    RMG_LABEL_X = 71,
+    RMG_LABEL_WIDTH = 250,
+    RMG_LABEL_HEIGHT = 16,
+    RMG_HUMAN_TEAMS_Y = 199,
+    RMG_COMPUTER_PLAYERS_Y = 265,
+    RMG_COMPUTER_TEAMS_Y = 331,
+    RMG_BUTTONS_BELOW_LABEL = 20,
+    RMG_BUTTON_HEIGHT = 32,
+    RMG_NUMBER_X = 70,
+    RMG_NUMBER_WIDTH = 30,
+    RMG_NUMBER_PITCH = 32,
+    RMG_RANDOM_X = RMG_NUMBER_X + kNumPlayers * RMG_NUMBER_PITCH,
+    RMG_RANDOM_WIDTH = 55,
+    TEMPLATE_LABEL_X = 57,
+    TEMPLATE_LABEL_Y = 55,
+    TEMPLATE_LABEL_WIDTH = 102,
+    TEMPLATE_BOX_X = 161,
+    TEMPLATE_BOX_Y = 56,
+    TEMPLATE_BOX_WIDTH = 232,
+    TEMPLATE_BOX_HEIGHT = 20,
+    // From one road type to the next.
+    ROAD_PITCH = 103
+};
+
+// The frames of a road type's check box, and the piece of road beside it.
+enum ERoadChoiceFrame {
+    ROAD_BOX_EMPTY_FRAME = 0,
+    ROAD_BOX_TICKED_FRAME = 1,
+    ROAD_PICTURE_FRAME = 13
+};
+
+// A mirrored map needs a human on each half, and no template holds fewer.
+const i32 FEWEST_MAP_PLAYERS = 2;
+
 bool UsesHDLayout()
 {
     return gScreen.highResolutionLayout
@@ -219,7 +289,10 @@ type_map_creation_bar::type_map_creation_bar(i32 totalSteps)
     m_barSprite = ResourceManager::GetSprite(
         "loadprog.def");
     m_drawnPosition = 0;
-    m_window = new TDialogBox(gScreen.originX + 240, gScreen.originY + 236, 320, 128,
+    const i32 windowWidth = 320;
+    const i32 windowHeight = 128;
+    m_window = new TDialogBox(gScreen.originX + (LAYOUT_WIDTH - windowWidth) / 2,
+        gScreen.originY + (LAYOUT_HEIGHT - windowHeight) / 2, windowWidth, windowHeight,
         heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
 
     textWidget* captionWidget;
@@ -1770,7 +1843,7 @@ public:
     // The HD edition's text boxes keep every key while they have the focus.
     virtual bool IgnoreKey(message& msg)
     {
-        if (gHDOptions.active && (kHDTextEditExtensions & 1))
+        if (gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT))
             return false;
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
@@ -1851,7 +1924,7 @@ public:
     // Ctrl+Del reaches the box.
     virtual bool IgnoreKey(message& msg)
     {
-        if (gHDOptions.active && (kHDTextEditExtensions & 1)) {
+        if (gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT)) {
             switch (msg.codeX) {
             case KEYCODE_ESCAPE:
             case KEYCODE_TAB:
@@ -1900,7 +1973,7 @@ public:
 
     virtual bool RefusesCharacter(char c) const
     {
-        return c != 0 && strchr("\"*/:<>?\\|", c) != NULL;
+        return c != '\0' && strchr("\"*/:<>?\\|", c) != NULL;
     }
 
     virtual i32 OnKeyPress(message& msg)
@@ -1944,7 +2017,7 @@ public:
 //     |  +-------------------+ |                    |
 //     +---------------------------------------------+ 591
 TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
-    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0),
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL),
       m_folderStrip(NULL),
       m_folderIcon(NULL),
       m_hdLayout(UsesHDLayout())
@@ -2007,7 +2080,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         m_teamOfColour[i] = static_cast<u8>(i);
     if (HDScenarioExtensions()
             && RandomMapChoices().templateIndex >= static_cast<i32>(RandomMapTemplates().size()))
-        RandomMapChoices().templateIndex = 0;
+        RandomMapChoices().templateIndex = GAME_TEMPLATE_INDEX;
 
     logFile.Log(
         "TSingleSelectionWindow::IsHost()=%d",
@@ -2067,10 +2140,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     bitmapBorder* tempBack;
     if (m_hdLayout)
         tempBack = new bitmapBorder(
-            3, 6, 763, 585, BACKGROUND_ID, "hd_gselp.pcx", widget::BITMAP_BORDER);
+            PICTURE_X, PICTURE_Y, PICTURE_WIDTH, PICTURE_HEIGHT, BACKGROUND_ID,
+            "hd_gselp.pcx", widget::BITMAP_BORDER);
     else
         tempBack = new bitmapBorder(
-            396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
+            PICTURE_X + PICTURE_WIDTH - INFO_PANEL_WIDTH, PICTURE_Y, INFO_PANEL_WIDTH,
+            PICTURE_HEIGHT, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(tempBack);
     tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
         tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
@@ -2192,7 +2267,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
 
     if (saveGameMode) {
         Widgets.push_back(new bitmapBorder(
-            3, 520, 399, 65, SAVE_GAME_STRIP, "gsstrip.pcx", widget::BITMAP_BORDER));
+            PICTURE_X, 520, 399, 65, SAVE_GAME_STRIP, "gsstrip.pcx", widget::BITMAP_BORDER));
         strtok(lastSaveName,
                ".");
         saveGameEdit = new CSaveGameEdit(
@@ -2251,7 +2326,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         for (i = 0; i < kNumPlayers; ++i) {
             sprintf(flagName, "AOFLGB%c.DEF", flagColors[i]);
             Widgets.push_back(new button(
-                14, 130 + i * 50, 42, 50, HERO_POSITION_1_ID + i, flagName));
+                14, SEAT_PICTURE_Y + i * SEAT_ROW_HEIGHT, 42, SEAT_ROW_HEIGHT,
+                HERO_POSITION_1_ID + i, flagName));
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) + 18, 46, 24, GameText->GetText(GENERAL_TEXT_HUMAN),
@@ -2565,7 +2641,7 @@ void TSingleSelectionWindow::RestoreRandomMapChoices()
     m_mapSize = size;
 
     const i32 levels = ScenarioSetting(SCENARIO_SETTING_MAP_LEVELS);
-    m_mapLevels = levels == 1 || levels == 2
+    m_mapLevels = levels == MAP_LEVELS_SURFACE_ONLY || levels == MAP_LEVELS_WITH_UNDERGROUND
         ? levels : ScenarioSettingDefault(SCENARIO_SETTING_MAP_LEVELS);
     const i32 humans = ScenarioSetting(SCENARIO_SETTING_HUMAN_PLAYERS);
     m_humanPlayerCount = humans == RMG_RANDOM_COUNT || (humans >= 1 && humans <= kNumPlayers)
@@ -2575,10 +2651,11 @@ void TSingleSelectionWindow::RestoreRandomMapChoices()
             || (computers >= 0 && computers < kNumPlayers)
         ? computers : ScenarioSettingDefault(SCENARIO_SETTING_COMPUTER_PLAYERS);
     const i32 water = ScenarioSetting(SCENARIO_SETTING_WATER);
-    m_waterContent = water >= 0 && water <= RMG_WATER_RANDOM
+    m_waterContent = water >= RMG_WATER_NONE && water <= RMG_WATER_RANDOM
         ? water : ScenarioSettingDefault(SCENARIO_SETTING_WATER);
     const i32 monsters = ScenarioSetting(SCENARIO_SETTING_MONSTERS);
-    m_monsterStrength = monsters >= RANDOM_MONSTER_STRENGTH && monsters <= 2
+    m_monsterStrength = monsters >= RANDOM_MONSTER_STRENGTH
+            && monsters < RMG_MONSTER_STRENGTH_COUNT
         ? monsters : ScenarioSettingDefault(SCENARIO_SETTING_MONSTERS);
 }
 
@@ -2675,28 +2752,38 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     // The HD edition's panel moves the computer players up to the place
     // of the human teams.
-    const i32 computerRowY = HasHDRandomMapPanel() ? 199 : 265;
+    const i32 computerRowY = HasHDRandomMapPanel() ? RMG_HUMAN_TEAMS_Y : RMG_COMPUTER_PLAYERS_Y;
     Widgets.push_back(new textWidget(
-        71, computerRowY, 250, 16, (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_PLAYERS], "smalfont.fnt",
+        RMG_LABEL_X, computerRowY, RMG_LABEL_WIDTH, RMG_LABEL_HEIGHT,
+        (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_PLAYERS], "smalfont.fnt",
         font::PRIMARY, const_computer_positions_label, font::LEFT_JUSTIFIED));
     m_computerPlayerButtons[0] = new button(
-        70, computerRowY + 20, 30, 32, const_no_computers, "RanNum0.def");
+        RMG_NUMBER_X, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_no_computers, "RanNum0.def");
     m_computerPlayerButtons[1] = new button(
-        102, computerRowY + 20, 30, 32, const_1_computer, "RanNum1.def");
+        RMG_NUMBER_X + 1 * RMG_NUMBER_PITCH, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_1_computer, "RanNum1.def");
     m_computerPlayerButtons[2] = new button(
-        134, computerRowY + 20, 30, 32, const_2_computers, "RanNum2.def");
+        RMG_NUMBER_X + 2 * RMG_NUMBER_PITCH, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_2_computers, "RanNum2.def");
     m_computerPlayerButtons[3] = new button(
-        166, computerRowY + 20, 30, 32, const_3_computers, "RanNum3.def");
+        RMG_NUMBER_X + 3 * RMG_NUMBER_PITCH, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_3_computers, "RanNum3.def");
     m_computerPlayerButtons[4] = new button(
-        198, computerRowY + 20, 30, 32, const_4_computers, "RanNum4.def");
+        RMG_NUMBER_X + 4 * RMG_NUMBER_PITCH, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_4_computers, "RanNum4.def");
     m_computerPlayerButtons[5] = new button(
-        230, computerRowY + 20, 30, 32, const_5_computers, "RanNum5.def");
+        RMG_NUMBER_X + 5 * RMG_NUMBER_PITCH, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_5_computers, "RanNum5.def");
     m_computerPlayerButtons[6] = new button(
-        262, computerRowY + 20, 30, 32, const_6_computers, "RanNum6.def");
+        RMG_NUMBER_X + 6 * RMG_NUMBER_PITCH, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_6_computers, "RanNum6.def");
     m_computerPlayerButtons[7] = new button(
-        294, computerRowY + 20, 30, 32, const_7_computers, "RanNum7.def");
+        RMG_NUMBER_X + 7 * RMG_NUMBER_PITCH, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_NUMBER_WIDTH, RMG_BUTTON_HEIGHT, const_7_computers, "RanNum7.def");
     m_computerPlayerButtons[8] = new button(
-        326, computerRowY + 20, 55, 32, const_random_computers, "RanRand.def");
+        RMG_RANDOM_X, computerRowY + RMG_BUTTONS_BELOW_LABEL,
+        RMG_RANDOM_WIDTH, RMG_BUTTON_HEIGHT, const_random_computers, "RanRand.def");
     for (i = 0; i < const_random_computers - const_no_computers + 1; ++i) {
         m_computerPlayerButtons[i]->set_highlighted_frame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
@@ -2792,49 +2879,56 @@ void TSingleSelectionWindow::CreateHDRandomMapWidgets()
 {
     std::vector<widget*> added;
     if (ResourceManager::FindOverrideFile("RmgTTBk.bmp"))
-        added.push_back(new bitmapBorder(57, 55, 102, 22, RMG_TEMPLATE_BACKGROUND_ID,
+        added.push_back(new bitmapBorder(TEMPLATE_LABEL_X, TEMPLATE_LABEL_Y,
+                                         TEMPLATE_LABEL_WIDTH, 22, RMG_TEMPLATE_BACKGROUND_ID,
                                          "RmgTTBk.pcx", widget::BITMAP_BORDER));
     added.push_back(new textWidget(
-        57, 55, 102, 20, HDText("Template", "Template:"), "smalfont.fnt",
-        font::PRIMARY, RMG_TEMPLATE_LABEL_ID,
+        TEMPLATE_LABEL_X, TEMPLATE_LABEL_Y, TEMPLATE_LABEL_WIDTH, 20,
+        HDText("Template", "Template:"), "smalfont.fnt", font::PRIMARY, RMG_TEMPLATE_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     if (ResourceManager::FindOverrideFile("DrDoCoBk.bmp"))
-        added.push_back(new bitmapBorder(161, 56, 232, 20, RMG_TEMPLATE_BOX_ID,
+        added.push_back(new bitmapBorder(TEMPLATE_BOX_X, TEMPLATE_BOX_Y, TEMPLATE_BOX_WIDTH,
+                                         TEMPLATE_BOX_HEIGHT, RMG_TEMPLATE_BOX_ID,
                                          "DrDoCoBk.pcx", widget::BITMAP_BORDER));
     added.push_back(new textWidget(
-        164, 56, 220, 20, "", "smalfont.fnt", font::PRIMARY, RMG_TEMPLATE_TEXT_ID,
+        TEMPLATE_BOX_X + 3, TEMPLATE_BOX_Y, 220, TEMPLATE_BOX_HEIGHT, "", "smalfont.fnt",
+        font::PRIMARY, RMG_TEMPLATE_TEXT_ID,
         font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    added.push_back(new CHotspotWidget(161, 56, 232, 20, RMG_TEMPLATE_HOTSPOT_ID));
+    added.push_back(new CHotspotWidget(TEMPLATE_BOX_X, TEMPLATE_BOX_Y, TEMPLATE_BOX_WIDTH,
+                                       TEMPLATE_BOX_HEIGHT, RMG_TEMPLATE_HOTSPOT_ID));
 
     // Both of these texts stand in braces. HD draws them in the colour
     // before the first, so that the braces' highlight, the next colour,
     // is the ordinary white.
     const font::TColor whiteInBraces = font::TColor(font::PRIMARY - 1);
     added.push_back(new textWidget(
-        71, 265, 250, 16, (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION],
+        RMG_LABEL_X, RMG_COMPUTER_PLAYERS_Y, RMG_LABEL_WIDTH, RMG_LABEL_HEIGHT,
+        (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION],
         "smalfont.fnt", whiteInBraces, RMG_TEAMS_LABEL_ID,
         font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     added.push_back(new textButton(
         75, 291, 128, 20, RMG_TEAMS_SETUP_ID, "GSPBUT2.DEF",
-        HDText("TeamsSetup", "{Setup...}"), "smalfont.fnt", 0, 1, false, 0,
-        widget::BUTTON, whiteInBraces));
+        HDText("TeamsSetup", "{Setup...}"), "smalfont.fnt", button::eButtonNormal,
+        button::eButtonSelected, false, 0, widget::BUTTON, whiteInBraces));
 
     added.push_back(new textWidget(
-        71, 331, 250, 16, HDText("RoadType", "Road Type"), "smalfont.fnt",
-        font::PRIMARY, RMG_ROADS_LABEL_ID,
+        RMG_LABEL_X, RMG_COMPUTER_TEAMS_Y, RMG_LABEL_WIDTH, RMG_LABEL_HEIGHT,
+        HDText("RoadType", "Road Type"), "smalfont.fnt", font::PRIMARY, RMG_ROADS_LABEL_ID,
         font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     const char* checkBox = ResourceManager::FindOverrideFile("ChkBlue.def")
         ? "ChkBlue.def" : "sysopchk.def";
     static const char* const roadPictures[RANDOM_MAP_ROAD_KINDS] = {
         "dirtrd.def", "gravrd.def", "cobbrd.def"
     };
+    const i32 roadY = RMG_COMPUTER_TEAMS_Y + RMG_BUTTONS_BELOW_LABEL;
     for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
         added.push_back(new iconWidget(
-            72 + 103 * road, 354, 32, 24, RMG_DIRT_ROADS_ID + road, checkBox,
-            RandomMapChoices().roads[road] ? 1 : 0));
+            72 + ROAD_PITCH * road, roadY + 3, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+            RMG_DIRT_ROADS_ID + road, checkBox,
+            RandomMapChoices().roads[road] ? ROAD_BOX_TICKED_FRAME : ROAD_BOX_EMPTY_FRAME));
         added.push_back(new iconWidget(
-            110 + 103 * road, 351, 32, 32, RMG_DIRT_PICTURE_ID + road,
-            roadPictures[road], 13));
+            110 + ROAD_PITCH * road, roadY, ADV_TILE_SIZE, ADV_TILE_SIZE,
+            RMG_DIRT_PICTURE_ID + road, roadPictures[road], ROAD_PICTURE_FRAME));
     }
 
     for (size_t i = 0; i < added.size(); ++i) {
@@ -2885,7 +2979,8 @@ void TSingleSelectionWindow::UpdateTemplateText(bool draw)
     text->SetText(caption.c_str());
     if (draw && m_inRandomMapOptions) {
         DrawWindow(false, RMG_TEMPLATE_BOX_ID, RMG_TEMPLATE_TEXT_ID);
-        gpWindowManager->UpdateScreen(x + 161, y + 56, 232, 20);
+        gpWindowManager->UpdateScreen(x + TEMPLATE_BOX_X, y + TEMPLATE_BOX_Y,
+                                      TEMPLATE_BOX_WIDTH, TEMPLATE_BOX_HEIGHT);
     }
 }
 
@@ -2898,7 +2993,8 @@ void TSingleSelectionWindow::ChooseTemplate()
     button::PlayClickSound();
     TRandomMapChoices& choices = RandomMapChoices();
     choices.templateIndex = ChooseRandomMapTemplate(
-        x + 161 - 1, y + 56 + 20, choices.templateIndex, RandomMapIslands());
+        x + TEMPLATE_BOX_X - 1, y + TEMPLATE_BOX_Y + TEMPLATE_BOX_HEIGHT,
+        choices.templateIndex, RandomMapIslands());
     DrawWindow(false);
     UpdateTemplateText(true);
     PairRandomMapPlayers();
@@ -2931,12 +3027,13 @@ void TSingleSelectionWindow::PairRandomMapPlayers()
         return;
     const i32 computers = m_computerPlayerCount == RMG_RANDOM_COUNT
         ? m_computerPlayerCount : m_computerPlayerCount & ~1;
-    const i32 humans = max(m_humanPlayerCount, 2) & ~1;
-    if (computers == m_computerPlayerCount && humans == m_humanPlayerCount && m_mapLevels == 1)
+    const i32 humans = max(m_humanPlayerCount, FEWEST_MAP_PLAYERS) & ~1;
+    if (computers == m_computerPlayerCount && humans == m_humanPlayerCount
+        && m_mapLevels == MAP_LEVELS_SURFACE_ONLY)
         return;
     m_computerPlayerCount = computers;
     m_humanPlayerCount = humans;
-    m_mapLevels = 1;
+    m_mapLevels = MAP_LEVELS_SURFACE_ONLY;
     if (m_inRandomMapOptions)
         update_random_map();
     if (m_randomMapSelected)
@@ -2964,7 +3061,8 @@ void TSingleSelectionWindow::ToggleRoadType(i32 road)
     allowed = !allowed;
     widget* box = GetWidget(RMG_DIRT_ROADS_ID + road);
     if (box) {
-        static_cast<iconWidget*>(box)->SetIconFrame(allowed ? 1 : 0);
+        static_cast<iconWidget*>(box)->SetIconFrame(
+            allowed ? ROAD_BOX_TICKED_FRAME : ROAD_BOX_EMPTY_FRAME);
         DrawWindow(false, box->id, box->id);
         gpWindowManager->UpdateScreen(x + box->x, y + box->y, box->width, box->height);
     }
@@ -2976,11 +3074,13 @@ namespace {
 // A size in level units as the window's width and levels.
 void SizeOfUnits(i32 units, i32& width, i32& levels)
 {
-    levels = (units == 2 || units == 8 || units == 18 || units == 32) ? 2 : 1;
+    levels = units == RANDOM_MAP_UNITS_S_U || units == RANDOM_MAP_UNITS_M_U
+            || units == RANDOM_MAP_UNITS_L_U || units == RANDOM_MAP_UNITS_XL_U
+        ? MAP_LEVELS_WITH_UNDERGROUND : MAP_LEVELS_SURFACE_ONLY;
     const i32 flat = units / levels;
-    width = flat >= 16 ? MAP_DIMENSION_EXTRA_LARGE
-        : flat >= 9 ? MAP_DIMENSION_LARGE
-        : flat >= 4 ? MAP_DIMENSION_MEDIUM : MAP_DIMENSION_SMALL;
+    width = flat >= RANDOM_MAP_UNITS_XL ? MAP_DIMENSION_EXTRA_LARGE
+        : flat >= RANDOM_MAP_UNITS_L ? MAP_DIMENSION_LARGE
+        : flat >= RANDOM_MAP_UNITS_M ? MAP_DIMENSION_MEDIUM : MAP_DIMENSION_SMALL;
 }
 
 } // namespace
@@ -3013,7 +3113,7 @@ void TSingleSelectionWindow::FitRandomMapToTemplate(bool adjustPlayers)
 
     bool playersChanged = false;
     if (adjustPlayers && m_humanPlayerCount != RMG_RANDOM_COUNT) {
-        const i32 most = max(range.players, 2);
+        const i32 most = max(range.players, FEWEST_MAP_PLAYERS);
         if (m_humanPlayerCount > most) {
             m_humanPlayerCount = most;
             playersChanged = true;
@@ -3034,22 +3134,23 @@ void TSingleSelectionWindow::FitRandomMapToTemplate(bool adjustPlayers)
         SizeOfUnits(range.minimumSize, limitWidth, limitLevels);
         if (width < limitWidth)
             width = limitWidth;
-        if (limitLevels == 2)
-            levels = 2;
+        if (limitLevels == MAP_LEVELS_WITH_UNDERGROUND)
+            levels = MAP_LEVELS_WITH_UNDERGROUND;
     } else if (units > range.maximumSize) {
-        if (!range.Fits(RandomMapSizeUnits(width, 1))) {
+        if (!range.Fits(RandomMapSizeUnits(width, MAP_LEVELS_SURFACE_ONLY))) {
             SizeOfUnits(range.maximumSize, limitWidth, limitLevels);
             if (limitWidth < width)
                 width = limitWidth;
-            if (limitLevels == 1)
-                levels = 1;
+            if (limitLevels == MAP_LEVELS_SURFACE_ONLY)
+                levels = MAP_LEVELS_SURFACE_ONLY;
         } else {
-            levels = 1;
+            levels = MAP_LEVELS_SURFACE_ONLY;
         }
     }
-    if (levels == 2 && !range.Fits(2) && !range.Fits(8) && !range.Fits(18)
-            && !range.Fits(32))
-        levels = 1;
+    if (levels == MAP_LEVELS_WITH_UNDERGROUND
+            && !range.Fits(RANDOM_MAP_UNITS_S_U) && !range.Fits(RANDOM_MAP_UNITS_M_U)
+            && !range.Fits(RANDOM_MAP_UNITS_L_U) && !range.Fits(RANDOM_MAP_UNITS_XL_U))
+        levels = MAP_LEVELS_SURFACE_ONLY;
     m_mapSize = width;
     m_mapLevels = levels;
 
@@ -3668,7 +3769,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         townPrev = GetWidget(i + TOWN_LEFT1_ID);
         townNext = GetWidget(i + TOWN_RITE1_ID);
         townNext->y = townPrev->y = nextColor * 50 + 133;
-        flagButton->y = 130 + nextColor * 50;
+        flagButton->y = SEAT_PICTURE_Y + nextColor * SEAT_ROW_HEIGHT;
 
         heroPrev = GetWidget(i + HERO_LEFT1_ID);
         bonusPrev = GetWidget(i + RES_LEFT1_ID);
@@ -4522,7 +4623,8 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         (loadGameMode == 0 && saveGameMode == 0) ? GetMapName(currentMap)
                                              : GetFileName(currentMap),
         &view,
-        422, hdFont ? 52 : 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
+        INFO_TEXT_X, hdFont ? INFO_NAME_HD_Y : INFO_NAME_Y, INFO_NAME_WIDTH, INFO_NAME_HEIGHT,
+        font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
     // The game shows the date only for saved games and saved random maps,
     // and takes it from the unsorted list of scenarios or saves, so the
     // date can belong to another file. A row past the end of that list
@@ -4534,7 +4636,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         if (currentMap >= 0 && currentMap < static_cast<i32>(SelectionHeaders.size())
                 && !m_randomMapSelected)
             fileTime = &SelectionHeaders[currentMap].m_fileTime;
-    } else if (currentMap != -1
+    } else if (currentMap != NO_LIST_ROW
                && (loadGameMode || saveGameMode || m_randomMapMode)
                && currentMap >= 0
                && currentMap < static_cast<i32>(m_fileHeaders.size())) {
@@ -4550,42 +4652,47 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
                 "%d/%d/%d - %d:%02d",
                 sTime.wMonth, sTime.wDay, sTime.wYear, sTime.wHour, sTime.wMinute);
         smallFont->DrawBoundedString(tempText,
-            &view, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+            &view, INFO_TEXT_X, 27, 278, 18, font::WHITE,
+            font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     }
     smallFont->DrawBoundedString(cDifficulty[mp->iDifficulty],
-        &view, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        &view, 414, DIFFICULTY_TEXT_Y, 89, DIFFICULTY_TEXT_HEIGHT, font::WHITE,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     char sTemp[256];
     sprintf(sTemp, "%u%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     smallFont->DrawBoundedString(sTemp,
-        &view, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        &view, 666, DIFFICULTY_TEXT_Y, 83, DIFFICULTY_TEXT_HEIGHT, font::WHITE,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     if (chatShowing == 0) {
         char lcText[256];
         char vcText[256];
         GetVCText(vc, vcText);
         GetLCText(lc, lcText);
         smallFont->DrawBoundedString(vcText,
-            &view, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED);
+            &view, CONDITION_TEXT_X, VICTORY_TEXT_Y, CONDITION_TEXT_WIDTH, CONDITION_TEXT_HEIGHT,
+            font::WHITE, font::VERT_CENTER_JUSTIFIED);
         smallFont->DrawBoundedString(lcText,
-            &view, 456, 364, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED);
+            &view, CONDITION_TEXT_X, LOSS_TEXT_Y, CONDITION_TEXT_WIDTH, CONDITION_TEXT_HEIGHT,
+            font::WHITE, font::VERT_CENTER_JUSTIFIED);
         // Each sprite has one frame per editor condition and a final
         // frame for the standard rule. Victory type 11 shares that frame.
         if (vc->Type >= 0 && vc->Type <= kNumVictoryConditionTypes)
             VictoryIcon->Draw(0, vc->Type, 0, 0,
                 VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
-                &view, 420, 308, false, true);
+                &view, CONDITION_ICON_X, VICTORY_ICON_Y, false, true);
         else
             VictoryIcon->Draw(0, kNumVictoryConditionTypes, 0, 0,
                 VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
-                &view, 420, 308, false, true);
+                &view, CONDITION_ICON_X, VICTORY_ICON_Y, false, true);
         if (lc->Type >= 0)
             LossIcon->Draw(0, lc->Type, 0, 0,
                 LossIcon->GetWidth(), LossIcon->GetHeight(),
-                &view, 420, 365, false, true);
+                &view, CONDITION_ICON_X, LOSS_ICON_Y, false, true);
         else
             LossIcon->Draw(0, kNumLossConditionTypes, 0, 0,
                 LossIcon->GetWidth(), LossIcon->GetHeight(),
-                &view, 420, 365, false, true);
+                &view, CONDITION_ICON_X, LOSS_ICON_Y, false, true);
     }
 }
 
@@ -4703,7 +4810,7 @@ i32 TSingleSelectionWindow::Update()
                 if (frame >= 0)
                     m_versionIcon->Draw(0, frame, 0, 0,
                         m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
-                        &view, 91, y + 1, false, true);
+                        &view, VERSION_COLUMN_X, y + 1, false, true);
                 smallFont->DrawBoundedString(
                     GetMapName(i + currentIndex),
                     &view,
@@ -4711,19 +4818,19 @@ i32 TSingleSelectionWindow::Update()
                 if (vc->Type >= 0 && vc->Type <= kNumVictoryConditionTypes)
                     VictoryIcon->Draw(0, vc->Type, 0, 0,
                         VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
-                        &view, 309, y + 1, false, true);
+                        &view, VICTORY_COLUMN_X, y + 1, false, true);
                 else
                     VictoryIcon->Draw(0, kNumVictoryConditionTypes, 0, 0,
                         VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
-                        &view, 309, y + 1, false, true);
+                        &view, VICTORY_COLUMN_X, y + 1, false, true);
                 if (lc->Type >= 0)
                     LossIcon->Draw(0, lc->Type, 0, 0,
                         LossIcon->GetWidth(), LossIcon->GetHeight(),
-                        &view, 342, y + 1, false, true);
+                        &view, LOSS_COLUMN_X, y + 1, false, true);
                 else
                     LossIcon->Draw(0, kNumLossConditionTypes, 0, 0,
                         LossIcon->GetWidth(), LossIcon->GetHeight(),
-                        &view, 342, y + 1, false, true);
+                        &view, LOSS_COLUMN_X, y + 1, false, true);
             }
         }
     }
@@ -4991,7 +5098,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     }
 
     if (!flagBack->IsSaved())
-        flagBack->Save(x + 456, y + 402);
+        flagBack->Save(x + FLAGS_X, y + FLAGS_Y);
     else if (update)
         flagBack->Restore(false);
 
@@ -5007,12 +5114,13 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     }
 
     // A folder's row counts as a map for the first player alone.
+    const i32 firstPlayer = 0;
     const bool folder = !m_randomMapSelected && IsFolderRow(currentMap);
     for (i32 i = 0; i < kNumPlayers; ++i) {
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
 
-        if (folder ? i != 0 : gpGame->sSetup.playerPos[i] < 0)
+        if (folder ? i != firstPlayer : gpGame->sSetup.playerPos[i] < 0)
             continue;
 
         if (folder || gpGame->OnSameTeam(i, playerPos)) {
@@ -5031,7 +5139,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     if (update) {
         DrawWindow(false, ALLY_FLAG1_ID, ENEMY_FLAG8_ID);
         DrawWindow(false, ENEMY_TEXT_ID, ENEMY_TEXT_ID);
-        gpWindowManager->UpdateScreen(x + 456, y + 402, 290, 25);
+        gpWindowManager->UpdateScreen(x + FLAGS_X, y + FLAGS_Y, FLAGS_WIDTH, FLAGS_HEIGHT);
     }
 }
 
@@ -5055,7 +5163,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
         if (loadGameMode || saveGameMode)
             SetDifficultyHiLite();
         if (saveGameMode) {
-            lastSaveName[0] = 0;
+            lastSaveName[0] = '\0';
             saveGameEdit->SetText(lastSaveName);
             saveGameEdit->Draw();
         }
@@ -5445,7 +5553,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         if (HasHDRandomMapPanel()) {
             const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
             const i32 chosen = RandomMapChoices().templateIndex;
-            if (chosen > 0 && chosen < static_cast<i32>(templates.size()))
+            if (chosen > GAME_TEMPLATE_INDEX && chosen < static_cast<i32>(templates.size()))
                 request.m_templateFile = templates[chosen].file;
             request.m_roadType = RandomMapRoadType();
             request.m_teamsByColour = true;
@@ -6243,7 +6351,7 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
             && (IsHost() || saveGameMode)) {
         EnterFolder(SelectionHeaders[currentMap].m_folder);
         msg.id = MESSAGE_NONE;
-        return 1;
+        return MESSAGE_DISPATCH_CONSUME;
     }
 
     if (loadGameMode && notifyNoSaved) {
@@ -7404,7 +7512,7 @@ void TSingleSelectionWindow::OnNameClick(i32 pos)
         if (w) {
             Panels[pos]->Draw(w->x - 57, w->y - (128 + colorPos * 50),
                               w->width, w->height,
-                              &view, 57,
+                              &view, SEAT_PANEL_X,
                               128 + colorPos * 50, true);
             w->SetText(player->sName);
             w->show();
@@ -7612,11 +7720,12 @@ bool TSingleSelectionWindow::OnBeginGame()
             const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
             i32 chosen = RandomMapChoices().templateIndex;
             if (chosen < 0 || chosen >= static_cast<i32>(templates.size()))
-                chosen = 0;
+                chosen = GAME_TEMPLATE_INDEX;
             MakeRandomMapNames(players, templates[chosen].name, name, mapName);
             // The name must fit a game's set-up with its extension.
-            if (name.size() > GAME_FILENAME_SIZE - 5)
-                name.erase(GAME_FILENAME_SIZE - 5);
+            const size_t longestName = GAME_FILENAME_SIZE - sizeof(".h3m");
+            if (name.size() > longestName)
+                name.erase(longestName);
             name += ".h3m";
         } else {
             name = getRandomMapName();
@@ -7738,7 +7847,7 @@ void TSingleSelectionWindow::RememberGameChoices()
         values[SCENARIO_SETTING_WATER] = m_waterContent;
         values[SCENARIO_SETTING_MONSTERS] = m_monsterStrength;
     }
-    for (i32 unused = 0; unused < 3; ++unused)
+    for (i32 unused = 0; unused < SCENARIO_UNUSED_SETTINGS; ++unused)
         values[SCENARIO_SETTING_UNUSED + unused] = 0;
     const TRandomMapChoices& choices = RandomMapChoices();
     values[SCENARIO_SETTING_TEMPLATE] = choices.templateIndex;
@@ -7818,14 +7927,18 @@ bool TSingleSelectionWindow::PickTownOrHero(i32 pos, i32 mouseY)
     if (mirrored && TMirroredMap::IsTwin(pos))
         towns = 0;
 
-    i32 pickerY = mouseY - 54;
-    if (gScreen.height < mouseY + 167)
-        pickerY = gScreen.height - 221;
+    // The picker opens with its second row of choices at the pointer,
+    // higher when it would leave the screen.
+    const i32 pickerAbovePointer = 54;
+    const i32 pickerHeight = 221;
+    i32 pickerY = mouseY - pickerAbovePointer;
+    if (gScreen.height < mouseY + (pickerHeight - pickerAbovePointer))
+        pickerY = gScreen.height - pickerHeight;
     PickTownAndHero(*this, pos, towns, heroes, x + 48, pickerY);
 
     for (i32 seat = 0; seat < kNumPlayers; ++seat) {
         if (gpGame->sSetup.playerPos[seat] >= 0)
-            DrawHeroAdvancedOption(seat, true, -1);
+            DrawHeroAdvancedOption(seat, true, SEAT_POSITION_AUTOMATIC);
     }
     return true;
 }
@@ -7851,39 +7964,59 @@ public:
     enum {
         RESTART_ID = 1,
         GENERATE_ID = 2,
-        CLOSE_ID = DIALOG_RETURN_CANCEL,
-        FRAME_FIRST_ID = 200
+        CLOSE_ID = DIALOG_RETURN_CANCEL
+    };
+    enum ERestartLayout {
+        MARGIN = 37,
+        PLATE_WIDTH = 200,
+        PLATE_HEIGHT = 32,
+        PLATE_GAP = 8,
+        CLOSE_PLATE_WIDTH = 48,
+        GENERATE_X = MARGIN + PLATE_WIDTH + PLATE_GAP,
+        CLOSE_X = GENERATE_X + PLATE_WIDTH + PLATE_GAP,
+        DIALOG_WIDTH = CLOSE_X + CLOSE_PLATE_WIDTH + MARGIN,
+        DIALOG_HEIGHT = 108,
+        // The game's text buttons.
+        TEXT_BUTTON_WIDTH = 200,
+        TEXT_BUTTON_HEIGHT = 20,
+        // From the middle to a button, and from the close button to the edge.
+        TEXT_BUTTON_INSET = 20,
+        CLOSE_BUTTON_WIDTH = 40
     };
 
     TRandomMapRestartDialog()
         : TDialogBox(SAVEBACK | DROP_SHADOW)
     {
-        width = 538;
-        height = 108;
+        width = DIALOG_WIDTH;
+        height = DIALOG_HEIGHT;
         x = CenteredPopupX(width);
         y = CenteredPopupY(height);
-        AddDialogBoxFrame(*this, FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
+        AddDialogBoxFrame(*this, POPUP_FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
         const char* const restart = HDText("LC_Restart", "RESTART");
         const char* const generate = HDText("LC_Regen", "GENERATE NEW");
         if (THDButton::HasPlate()) {
             const i32 captionHeight = THDButton::CaptionHeight();
-            Add(new THDButton(37, 37, 200, 32, RESTART_ID, restart, THDButton::TEXT_FACE,
-                              captionHeight, KEYCODE_R));
-            Add(new THDButton(245, 37, 200, 32, GENERATE_ID, generate, THDButton::TEXT_FACE,
-                              captionHeight, KEYCODE_G));
-            Add(new THDButton(453, 37, 48, 32, CLOSE_ID, "1", THDButton::SYMBOL_FACE,
-                              THDButton::SYMBOL_HEIGHT, KEYCODE_ESCAPE));
+            Add(new THDButton(MARGIN, MARGIN, PLATE_WIDTH, PLATE_HEIGHT, RESTART_ID, restart,
+                              THDButton::TEXT_FACE, captionHeight, KEYCODE_R));
+            Add(new THDButton(GENERATE_X, MARGIN, PLATE_WIDTH, PLATE_HEIGHT, GENERATE_ID, generate,
+                              THDButton::TEXT_FACE, captionHeight, KEYCODE_G));
+            Add(new THDButton(CLOSE_X, MARGIN, CLOSE_PLATE_WIDTH, PLATE_HEIGHT, CLOSE_ID, "1",
+                              THDButton::SYMBOL_FACE, THDButton::SYMBOL_HEIGHT, KEYCODE_ESCAPE));
             return;
         }
-        const i32 buttonY = (height - 20) / 2;
-        Add(new textButton(width / 2 - 220, buttonY, 200, 20, RESTART_ID, "gspbutt.def",
-            restart, "smalfont.fnt", 0, 1, true, KEYCODE_R,
+        const i32 buttonY = (height - TEXT_BUTTON_HEIGHT) / 2;
+        Add(new textButton(width / 2 - (TEXT_BUTTON_INSET + TEXT_BUTTON_WIDTH), buttonY,
+            TEXT_BUTTON_WIDTH, TEXT_BUTTON_HEIGHT, RESTART_ID, "gspbutt.def",
+            restart, "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, true,
+            KEYCODE_R, widget::BUTTON, font::WHITE));
+        Add(new textButton(width / 2 + TEXT_BUTTON_INSET, buttonY,
+            TEXT_BUTTON_WIDTH, TEXT_BUTTON_HEIGHT, GENERATE_ID, "gspbutt.def",
+            generate, "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, true,
+            KEYCODE_G, widget::BUTTON, font::WHITE));
+        Add(new textButton(width - (TEXT_BUTTON_INSET + CLOSE_BUTTON_WIDTH), 18,
+            CLOSE_BUTTON_WIDTH, TEXT_BUTTON_HEIGHT, CLOSE_ID, "GSPBUT2.DEF", "X",
+            "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ESCAPE,
             widget::BUTTON, font::WHITE));
-        Add(new textButton(width / 2 + 20, buttonY, 200, 20, GENERATE_ID, "gspbutt.def",
-            generate, "smalfont.fnt", 0, 1, true, KEYCODE_G,
-            widget::BUTTON, font::WHITE));
-        Add(new textButton(width - 60, 18, 40, 20, CLOSE_ID, "GSPBUT2.DEF", "X",
-            "smalfont.fnt", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON, font::WHITE));
     }
 
     virtual ~TRandomMapRestartDialog()
@@ -7932,7 +8065,7 @@ bool RegenerateRandomMap()
 {
     if (iMPNetProtocol == MP_HOTSEAT && !pHotSeatMan)
         pHotSeatMan = new CHotSeatMan;
-    TSingleSelectionWindow window(0);
+    TSingleSelectionWindow window(SINGLE_SELECTION_NEW_GAME);
     return window.Regenerate();
 }
 
@@ -8416,7 +8549,7 @@ void TSingleSelectionWindow::ListFolders()
     m_folderRows.clear();
     if (!m_folder.empty()
             && (GetFolderPath().size() >= GAME_DIRECTORY_SIZE
-                || GetFileAttributesA(GetFolderPath().c_str()) == 0xFFFFFFFF))
+                || GetFileAttributesA(GetFolderPath().c_str()) == INVALID_FILE_ATTRIBUTES))
         m_folder.erase();
     const std::string folderPath = GetFolderPath();
     GameSelectionHeadersStruct row;
@@ -8480,7 +8613,7 @@ void TSingleSelectionWindow::FillSelectionList()
         SelectionHeaders.insert(SelectionHeaders.end(), m_folderRows.begin(),
                                 m_folderRows.end());
     for (size_t x = 0; x < files.size(); ++x) {
-        if (filterSize == 0 || filterSize == files[x].m_header.Size)
+        if (filterSize == ALL_MAP_SIZES || filterSize == files[x].m_header.Size)
             SelectionHeaders.push_back(files[x]);
     }
     if (folders && sortDirection)
@@ -8529,22 +8662,22 @@ void TSingleSelectionWindow::RememberRow()
 i32 TSingleSelectionWindow::RememberedRow() const
 {
     if (SelectionHeaders.empty())
-        return -1;
+        return NO_LIST_ROW;
     std::map<std::string, i32>::const_iterator found =
         g_folderRows.find(GetFolderPath());
     if (found != g_folderRows.end()
             && found->second < static_cast<i32>(SelectionHeaders.size()))
         return found->second;
-    i32 newest = -1;
+    i32 newest = NO_LIST_ROW;
     for (i32 row = 0; row < static_cast<i32>(SelectionHeaders.size()); ++row) {
         if (SelectionHeaders[row].IsFolder())
             continue;
-        if (newest == -1
+        if (newest == NO_LIST_ROW
                 || CompareFileTime(&SelectionHeaders[row].m_fileTime,
                                    &SelectionHeaders[newest].m_fileTime) > 0)
             newest = row;
     }
-    return newest == -1 ? 0 : newest;
+    return newest == NO_LIST_ROW ? 0 : newest;
 }
 
 // A folder's row: a strip across the columns, a folder icon and the
@@ -8561,18 +8694,18 @@ void TSingleSelectionWindow::DrawFolderRow(
     Bitmap16Bit* view, i32 visibleRow, const GameSelectionHeadersStruct& row,
     bool selected)
 {
-    const i32 rowY = 122 + visibleRow * 25;
+    const i32 rowY = LIST_Y + visibleRow * LIST_ROW_HEIGHT;
     if (m_folderStrip) {
-        i32 sourceY = 26 + (visibleRow - 1) * 25;
+        i32 sourceY = FOLDER_END_ROW_HEIGHT + (visibleRow - 1) * LIST_ROW_HEIGHT;
         i32 destinationY = rowY;
-        i32 stripHeight = 25;
+        i32 stripHeight = LIST_ROW_HEIGHT;
         if (visibleRow == 0) {
             sourceY = 0;
-            destinationY = 121;
-            stripHeight = 26;
-        } else if (visibleRow == 17) {
-            sourceY = 426;
-            stripHeight = 26;
+            destinationY = LIST_Y - 1;
+            stripHeight = FOLDER_END_ROW_HEIGHT;
+        } else if (visibleRow == LIST_LAST_ROW) {
+            sourceY = FOLDER_END_ROW_HEIGHT + (LIST_LAST_ROW - 1) * LIST_ROW_HEIGHT;
+            stripHeight = FOLDER_END_ROW_HEIGHT;
         }
         m_folderStrip->Draw(0, sourceY, m_folderStrip->GetWidth(), stripHeight,
                             view, 23, destinationY, false);
@@ -8580,7 +8713,8 @@ void TSingleSelectionWindow::DrawFolderRow(
     if (m_folderIcon)
         m_folderIcon->Draw(0, 0, m_folderIcon->GetWidth(), m_folderIcon->GetHeight(),
                            view, 33, rowY + 6, true);
-    const i32 nameWidth = (m_folderStrip ? m_folderStrip->GetWidth() : 352) - 33;
+    const i32 usualStripWidth = 352;
+    const i32 nameWidth = (m_folderStrip ? m_folderStrip->GetWidth() : usualStripWidth) - 33;
     smallFont->DrawBoundedString(
         row.m_folder.c_str(), view, 57, rowY, nameWidth, 26,
         selected ? font::HEADING : font::PRIMARY,
@@ -8594,7 +8728,7 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
 {
     if (ShowsFolders()) {
         currentMap = RememberedRow();
-        if (currentMap == -1)
+        if (currentMap == NO_LIST_ROW)
             return false;
         currentIndex = currentMap - g_scenarioListVisibleRows + 1;
         if (currentIndex < 0)
@@ -8633,7 +8767,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
     b->Draw();
     Panels[playerPos]->Draw(0, 0, Panels[0]->GetWidth(),
                                  Panels[0]->GetHeight(),
-                                 &view, 57,
+                                 &view, SEAT_PANEL_X,
                                  position * 50 + 128, true);
     GetWidget(playerPos + HUMAN_CPU1_ID)->Draw();
     GetWidget(playerPos + HANDICAP1_ID)->Draw();
@@ -8646,7 +8780,9 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
                         TownPix->GetHeight(), &view,
                         176, position * 50 + 130, false, true);
         tinyFont->DrawBoundedString(townManager::GetTownTypeName(townType),
-            &view, 164, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+            &view, TOWN_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+            SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
+            font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         THeroID heroFace = GetDisplayFace(playerPos);
         if (heroFace != eHeroNone) {
             HeroPix[heroFace]->Draw(0, 0, HeroPix[0]->GetWidth(),
@@ -8654,12 +8790,16 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
                 252, position * 50 + 130, false);
             const char* faceName = GetHeroName(playerPos);
             tinyFont->DrawBoundedString(faceName,
-                &view, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                &view, HERO_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
+                font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         } else {
             noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
-                &view, 252, position * 50 + 130, false);
+                &view, HERO_PICTURE_X, position * SEAT_ROW_HEIGHT + SEAT_PICTURE_Y, false);
             tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_NONE],
-                &view, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                &view, HERO_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
+                font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         }
         i32 sprite;
         i32 agr = gpGame->sSetup.startingBonus[playerPos];
@@ -8682,13 +8822,18 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
         }
         Resource->Draw(0, sprite, 0, 0, Resource->GetWidth(),
                          Resource->GetHeight(),
-                         &view, 328, position * 50 + 130, false, true);
+                         &view, BONUS_PICTURE_X, position * SEAT_ROW_HEIGHT + SEAT_PICTURE_Y,
+                         false, true);
         if (agr == NEW_MAP_BONUS_RANDOM)
             tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_RANDOM],
-                &view, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                &view, BONUS_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
+                font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         else
             tinyFont->DrawBoundedString(AGRText[agr],
-                &view, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                &view, BONUS_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
+                font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     } else {
         TTownType townType = GetDisplayTown(playerPos);
         widget* left = GetWidget(playerPos + TOWN_LEFT1_ID);
@@ -8715,14 +8860,16 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
                 randomHero->GetHeight(), &view,
                 176, position * 50 + 130, false);
             tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_RANDOM],
-                &view, 164, position * 50 + 162, 71, 16,
+                &view, TOWN_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         } else {
             TownPix->Draw(0, townType * 2 + 2, 0, 0, TownPix->GetWidth(),
-                TownPix->GetHeight(), &view, 176,
+                TownPix->GetHeight(), &view, TOWN_PICTURE_X,
                 position * 50 + 130, false, true);
             tinyFont->DrawBoundedString(townManager::GetTownTypeName(townType),
-                &view, 164, position * 50 + 162, 71, 16,
+                &view, TOWN_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         }
         THeroID heroFace = GetDisplayFace(playerPos);
@@ -8750,18 +8897,20 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
                     || HasRandomHero(playerPos)) {
                 randomHero->Draw(0, 0, randomHero->GetWidth(),
                     randomHero->GetHeight(),
-                    &view, 252, position * 50 + 130, false);
+                    &view, HERO_PICTURE_X, position * SEAT_ROW_HEIGHT + SEAT_PICTURE_Y, false);
                 tinyFont->DrawBoundedString(
                     (*GameText)[GENERAL_TEXT_SETUP_RANDOM],
-                    &view, 240, position * 50 + 162, 71,
-                    16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                    &view, HERO_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                    SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
+                    font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
             } else {
                 noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
-                    &view, 252, position * 50 + 130, false);
+                    &view, HERO_PICTURE_X, position * SEAT_ROW_HEIGHT + SEAT_PICTURE_Y, false);
                 tinyFont->DrawBoundedString(
                     (*GameText)[GENERAL_TEXT_SETUP_NONE],
-                    &view, 240, position * 50 + 162, 71,
-                    16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                    &view, HERO_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                    SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
+                    font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
             }
         } else {
             const char* faceName = GetHeroName(playerPos);
@@ -8769,7 +8918,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
                 HeroPix[0]->GetHeight(), &view,
                 252, position * 50 + 130, false);
             tinyFont->DrawBoundedString(faceName,
-                &view, 240, position * 50 + 162, 71, 16,
+                &view, HERO_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         }
         left = GetWidget(playerPos + RES_LEFT1_ID);
@@ -8802,14 +8952,16 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
         }
         if (agr == NEW_MAP_BONUS_RANDOM)
             tinyFont->DrawBoundedString((*GameText)[GENERAL_TEXT_SETUP_RANDOM],
-                &view, 316, position * 50 + 162, 71, 16,
+                &view, BONUS_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         else
             tinyFont->DrawBoundedString(AGRText[agr],
-                &view, 316, position * 50 + 162, 71, 16,
+                &view, BONUS_CAPTION_X, position * SEAT_ROW_HEIGHT + SEAT_CAPTION_Y,
+                SEAT_CAPTION_WIDTH, SEAT_CAPTION_HEIGHT,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         Resource->Draw(0, sprite, 0, 0, Resource->GetWidth(),
-            Resource->GetHeight(), &view, 328,
+            Resource->GetHeight(), &view, BONUS_PICTURE_X,
             position * 50 + 130, false, true);
         bool hasTown = true;
         if (townType == eTownNeutral)
@@ -8838,7 +8990,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
     if (!IsMultiPlayer() && GetWidget(playerPos + PLAYER_NAME_EDIT_1))
         GetWidget(playerPos + PLAYER_NAME_EDIT_1)->Draw();
     if (update)
-        view.Update(13, position * 50 + 127, 382, 54);
+        view.Update(13, position * SEAT_ROW_HEIGHT + 127, 382, 54);
 }
 
 // Count visible seats before this one. Saved games also skip dead players.

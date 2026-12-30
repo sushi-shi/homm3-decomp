@@ -33,15 +33,27 @@ i32 CombatPanelHeight(ECombatPanelLayout layout)
 {
     switch (layout) {
     case COMBAT_PANEL_STATUS_LINE:
-        return 66;
+        return STATUS_LINE_PANEL_HEIGHT;
     case COMBAT_PANEL_QUEUE:
-        return 83;
+        return QUEUE_PANEL_HEIGHT;
     default:
         return LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT;
     }
 }
 
 namespace {
+// The bars' buttons: those of the original panel, and the narrower and
+// taller ones of the queue layout. The placement bar's two are wider.
+enum {
+    COMMAND_COUNT = 7,
+    PANEL_BUTTON_WIDTH = 48,
+    PANEL_BUTTON_HEIGHT = 36,
+    QUEUE_BUTTON_WIDTH = 46,
+    QUEUE_BUTTON_HEIGHT = 38,
+    PLACEMENT_BUTTON_WIDTH = 198,
+    QUEUE_PLACEMENT_BUTTON_HEIGHT = 48
+};
+
 // The seven commands of both bars, in the order they are made: where each
 // sits in the original, status line, queue and tidy layouts, panel
 // relative.
@@ -53,7 +65,7 @@ struct TPanelButton {
     i32 y[COMBAT_PANEL_LAYOUT_COUNT];
 };
 
-const TPanelButton kPanelButtons[] = {
+const TPanelButton kPanelButtons[COMMAND_COUNT] = {
     { TCombatWindow::COMBAT_SURRENDER_ID, COMBAT_HELP_SURRENDER, KEYCODE_S,
       { 54, 55, 4, 55 }, { 5, 4, 4, 4 } },
     { TCombatWindow::COMBAT_RETREAT_ID, COMBAT_HELP_RETREAT, KEYCODE_R,
@@ -97,16 +109,18 @@ type_combat_sub_window::type_combat_sub_window(
 
     // The HD layouts draw the original buttons a pixel further right and
     // up, or the narrower ones of the queue layout in two columns.
-    for (i32 i = 0; i < 7; i++) {
+    for (i32 i = 0; i < COMMAND_COUNT; i++) {
         const TPanelButton& place = kPanelButtons[i];
         char spriteName[16];
         button* b;
         if (layout == COMBAT_PANEL_QUEUE) {
             sprintf(spriteName, "icm00%dq.def", i + 1);
-            b = new button(place.x[layout], place.y[layout], 46, 38, place.id, spriteName);
+            b = new button(place.x[layout], place.y[layout], QUEUE_BUTTON_WIDTH,
+                           QUEUE_BUTTON_HEIGHT, place.id, spriteName);
         } else {
             sprintf(spriteName, "icm00%d.def", i + 1);
-            b = new button(place.x[layout], place.y[layout], 48, 36, place.id, spriteName);
+            b = new button(place.x[layout], place.y[layout], PANEL_BUTTON_WIDTH,
+                           PANEL_BUTTON_HEIGHT, place.id, spriteName);
         }
         b->set_help_text(
             gCombatWindowHelp[place.help].Rollover,
@@ -178,15 +192,19 @@ const char* const kPlacementBarPicture[COMBAT_PANEL_LAYOUT_COUNT] = {
     "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx", "hd_copla.pcx"
 };
 
-// The queue's cells and the status line of the queue layout, panel
-// relative.
+// The queue's cells, panel relative.
 const i32 QUEUE_CELL_X = 101;
 const i32 QUEUE_CELL_Y = 1;
 const i32 QUEUE_CELL_STEP = 40;
-const i32 QUEUE_STATUS_X = 103;
-const i32 QUEUE_STATUS_Y = 60;
-const i32 QUEUE_STATUS_WIDTH = 594;
-const i32 QUEUE_STATUS_HEIGHT = 19;
+
+// The two arrows of the message area, panel relative.
+enum {
+    LOG_ARROW_X = 624,
+    LOG_UP_ARROW_Y = 5,
+    LOG_DOWN_ARROW_Y = 24,
+    LOG_ARROW_WIDTH = 18,
+    LOG_ARROW_HEIGHT = 17
+};
 }
 
 // Keep even null entries in Widgets, but register only live widgets.
@@ -212,7 +230,9 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
             TCombatWindow::COMBAT_ROLLOVER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     else
-        m_rolloverWidget = new bitmapBackedTextWidget(214 + shift, 7 - shift, 400, 32, "",
+        m_rolloverWidget = new bitmapBackedTextWidget(
+            MESSAGE_AREA_X + shift, MESSAGE_AREA_Y - shift, MESSAGE_AREA_WIDTH,
+            MESSAGE_AREA_HEIGHT, "",
             "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
             TCombatWindow::COMBAT_ROLLOVER_ID,
             font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
@@ -221,7 +241,8 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
         gCombatWindowHelp[COMBAT_HELP_ROLLOVER].RightClick, true);
     new_widgets.push_back(m_rolloverWidget);
 
-    m_logScrollUpButton = new type_func_button(624 + shift, 5 - shift, 18, 17,
+    m_logScrollUpButton = new type_func_button(
+        LOG_ARROW_X + shift, LOG_UP_ARROW_Y - shift, LOG_ARROW_WIDTH, LOG_ARROW_HEIGHT,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
         "ComSlide.def", TCombatWindow::scroll_up);
     m_logScrollUpButton->set_help_text(
@@ -231,7 +252,8 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     m_logScrollUpButton->set_hotkey(KEYCODE_UP);
     new_widgets.push_back(m_logScrollUpButton);
 
-    m_logScrollDownButton = new type_func_button(624 + shift, 24 - shift, 18, 17,
+    m_logScrollDownButton = new type_func_button(
+        LOG_ARROW_X + shift, LOG_DOWN_ARROW_Y - shift, LOG_ARROW_WIDTH, LOG_ARROW_HEIGHT,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
         "ComSlide.def", TCombatWindow::scroll_down,
         SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);
@@ -243,7 +265,8 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     new_widgets.push_back(m_logScrollDownButton);
 
     if (layout == COMBAT_PANEL_QUEUE) {
-        button* log = new button(705, 4, 46, 38, COMBAT_LOG_ID, "icm00Lq.def");
+        button* log = new button(705, 4, QUEUE_BUTTON_WIDTH, QUEUE_BUTTON_HEIGHT,
+                                 COMBAT_LOG_ID, "icm00Lq.def");
         new_widgets.push_back(log);
     }
 
@@ -317,7 +340,7 @@ void TCombatControlSubWindow::ShowTurnOrder(i32 currentRound)
         } else {
             army* stack = turns[turn].stack;
             const i32 player = gpCombatManager->iPlayer[stack->group];
-            queueCell->ShowStack(stack, player < kNumPlayers ? player : -1);
+            queueCell->ShowStack(stack, player < kNumPlayers ? player : NO_PLAYER);
             turn++;
         }
     }
@@ -338,7 +361,7 @@ i32 TCombatControlSubWindow::QueueCellAt(i32 x, i32 y) const
             && y >= queueCell->y && y < queueCell->y + queueCell->height)
             return cell;
     }
-    return -1;
+    return NO_QUEUE_CELL;
 }
 
 // The first cell is the stack whose turn it is.
@@ -363,7 +386,7 @@ void TCombatControlSubWindow::FrameQueueCell(i32 framed)
 
 void TCombatControlSubWindow::FrameQueueStack(const army* stack)
 {
-    i32 framed = -1;
+    i32 framed = NO_QUEUE_CELL;
     for (i32 cell = 0; stack && cell < static_cast<i32>(m_queueCells.size()); cell++) {
         if (m_queueCells[cell]->GetStack() == stack) {
             framed = cell;
@@ -375,6 +398,8 @@ void TCombatControlSubWindow::FrameQueueStack(const army* stack)
 
 namespace {
 const double PORTRAIT_SHARPENING = 0.14;
+// A town has two portraits: before and after something was built today.
+const i32 PORTRAITS_PER_TOWN = 2;
 
 // A frame of one of the game's portrait sets at the queue's size, or NULL
 // when the set has no such frame.
@@ -433,7 +458,7 @@ const Bitmap16Bit* TQueuePortraits::Get(i32 creature)
     if (creature == eCreatureArrowTower) {
         const town* besieged = gpCombatManager->combatTown;
         if (!m_town && besieged)
-            m_town = MakeQueuePortrait("itpt.def", besieged->townType * 2);
+            m_town = MakeQueuePortrait("itpt.def", besieged->townType * PORTRAITS_PER_TOWN);
         return m_town;
     }
     if (creature < 0)
@@ -452,8 +477,8 @@ TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id, TQueuePortraits* portra
     m_stack = NULL;
     m_type = eCreatureNone;
     m_count = 0;
-    m_player = -1;
-    m_round = 0;
+    m_player = NO_PLAYER;
+    m_round = NO_ROUND;
     m_frame = FRAME_PLAIN;
     m_background = ResourceManager::GetBitmap816("hdq_roun.pcx");
     m_ownerStrip = ResourceManager::GetBitmap816("hdq_colr.pcx");
@@ -469,7 +494,7 @@ TBattleQueueCell::~TBattleQueueCell()
     ResourceManager::Dispose(m_background);
     ResourceManager::Dispose(m_ownerStrip);
     ResourceManager::Dispose(m_neutralStrip);
-    for (i32 frame = 0; frame < 3; frame++)
+    for (i32 frame = 0; frame < FRAME_COUNT; frame++)
         ResourceManager::Dispose(m_frames[frame]);
 }
 
@@ -479,7 +504,7 @@ void TBattleQueueCell::ShowStack(army* stack, i32 player)
     m_type = stack->armyType;
     m_count = stack->numTroops;
     m_player = player;
-    m_round = 0;
+    m_round = NO_ROUND;
     m_frame = FRAME_PLAIN;
 }
 
@@ -493,7 +518,7 @@ void TBattleQueueCell::ShowRound(i32 round)
 void TBattleQueueCell::ShowNothing()
 {
     m_stack = NULL;
-    m_round = 0;
+    m_round = NO_ROUND;
     m_frame = FRAME_PLAIN;
 }
 
@@ -511,27 +536,31 @@ void TBattleQueueCell::Draw() const
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     const i32 left = parentWindow->x + x;
     const i32 top = parentWindow->y + y;
-    if (!m_stack && !m_round)
+    const i32 insideX = 1;
+    const i32 insideY = 2;
+    const i32 stripY = 40;
+    const i32 countMargin = 2;
+    if (!m_stack && m_round == NO_ROUND)
         return;
 
     m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
-                       screen, left + 1, top + 2, true);
+                       screen, left + insideX, top + insideY, true);
     if (m_stack) {
         const Bitmap16Bit* portrait = m_portraits->Get(m_type);
         if (portrait)
             portrait->Draw(0, 0, portrait->GetWidth(), portrait->GetHeight(),
-                           screen, left + 1, top + 2, false);
+                           screen, left + insideX, top + insideY, false);
         Bitmap816* strip = m_neutralStrip;
         if (m_player >= 0) {
             strip = m_ownerStrip;
             ::SetPlayerPaletteColors(strip->GetPalette(), m_player);
         }
         strip->Draw(0, 0, strip->GetWidth(), strip->GetHeight(), screen,
-                    left, top + 40, true);
+                    left, top + stripY, true);
         char count[16];
         sprintf(count, "%d", m_type == eCreatureArrowTower ? 1 : m_count);
-        tinyFont->DrawBoundedString(count, screen, left - 2, top + 39, 42, 16,
-                                    font::PRIMARY,
+        tinyFont->DrawBoundedString(count, screen, left - countMargin, top + stripY - 1,
+                                    WIDTH + 2 * countMargin, 16, font::PRIMARY,
                                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     } else {
         char number[16];
@@ -559,10 +588,10 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
 
     // Ending placement uses the same number as DIALOG_RETURN_OK.
     widget* new_widget = queueLayout
-        ? new button(103, 4, 296, 48,
+        ? new button(QUEUE_STATUS_X, 4, 296, QUEUE_PLACEMENT_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "icm011qe.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE)
-        : new button(213, 4, 198, 36,
+        : new button(213, 4, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE);
     new_widget->set_help_text(
@@ -571,10 +600,10 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
     new_widgets.push_back(new_widget);
 
     new_widget = queueLayout
-        ? new button(402, 4, 295, 48,
+        ? new button(402, 4, 295, QUEUE_PLACEMENT_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_END_PLACEMENT_ID, "icm012qe.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER)
-        : new button(419, 4, 198, 36,
+        : new button(419, 4, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
     new_widget->set_help_text(
@@ -611,7 +640,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
     Widgets.reserve(12);
 
     m_backgroundWidget = new bitmapBorder(
-        0, 0, 78, 202, 0x834, background, widget::BITMAP_BORDER);
+        0, 0, PANEL_WIDTH, PANEL_HEIGHT, BACKGROUND_ID, background, widget::BITMAP_BORDER);
     Widgets.push_back(m_backgroundWidget);
     m_portrait = new bitmapBorder(
         10, 6, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,

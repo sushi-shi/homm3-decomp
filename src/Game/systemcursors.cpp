@@ -16,13 +16,17 @@
 namespace {
 // A cursor is at most this many pixels across and down.
 const i32 MAX_CURSOR_SIZE = 128;
-const i32 STANDARD_DPI = 96;
+
 
 // The pixels the frame is drawn over, which the cursor leaves
 // transparent: cyan in RGB565, and a value no palette colour has at 32
 // bits.
 const u16 KEY_565 = 0x07ff;
 const TPixel32 KEY_32 = 0x0000ffff;
+
+// How opaque a pixel of the cursor is.
+const u32 OPACITY_NONE = 0;
+const u32 OPACITY_FULL = kPixel32ChannelMask;
 
 // Wine running inside gamescope (the Steam Deck's compositor), told by
 // its environment.
@@ -36,13 +40,15 @@ bool UnderGamescope()
     const char* const presentOnly[] = {
         "SteamGamepadUI", "SteamTenfoot", "GAMESCOPE_WAYLAND_DISPLAY"
     };
+    const i32 namedCount = sizeof(namedDesktops) / sizeof(namedDesktops[0]);
+    const i32 presentCount = sizeof(presentOnly) / sizeof(presentOnly[0]);
     char value[256];
-    for (i32 i = 0; i < 4; ++i) {
+    for (i32 i = 0; i < namedCount; ++i) {
         const DWORD length = GetEnvironmentVariableA(namedDesktops[i], value, sizeof(value));
         if (length > 0 && length < sizeof(value) && strstr(value, "gamescope"))
             return true;
     }
-    for (i32 j = 0; j < 3; ++j) {
+    for (i32 j = 0; j < presentCount; ++j) {
         if (GetEnvironmentVariableA(presentOnly[j], value, sizeof(value)) > 0)
             return true;
     }
@@ -64,9 +70,9 @@ void PointerScale(i32& acrossOver, i32& acrossUnder, i32& downOver, i32& downUnd
         downOver = gScreen.height;
     }
     const i32 dpi = PointerDpi();
-    if (dpi > STANDARD_DPI) {
-        acrossOver = gScreen.width * dpi / STANDARD_DPI;
-        downOver = gScreen.height * dpi / STANDARD_DPI;
+    if (dpi > USER_DEFAULT_SCREEN_DPI) {
+        acrossOver = gScreen.width * dpi / USER_DEFAULT_SCREEN_DPI;
+        downOver = gScreen.height * dpi / USER_DEFAULT_SCREEN_DPI;
     }
 }
 
@@ -95,15 +101,13 @@ void DrawFrame(CSprite& sprite, i32 frame, TPixelPlane& color, TPixelPlane& alph
             if (TrueColorScreen()) {
                 const TPixel32 pixel = picture.GetMap32(0, row)[x];
                 key = pixel == KEY_32;
-                to[x] = pixel & 0xffffff;
+                to[x] = pixel & kPixel32ColorMask;
             } else {
                 const u16 pixel = picture.GetMap(0, row)[x];
                 key = pixel == KEY_565;
-                to[x] = (static_cast<u32>(pixel & 0xf800) << 8)
-                        | (static_cast<u32>(pixel & 0x07e0) << 5)
-                        | (static_cast<u32>(pixel & 0x001f) << 3);
+                to[x] = Pixel32FromRGB565(pixel);
             }
-            opacity[x] = key ? 0 : 0xff;
+            opacity[x] = key ? OPACITY_NONE : OPACITY_FULL;
             if (key)
                 to[x] = 0;
         }
@@ -119,14 +123,14 @@ void UndoOpacityWeights(TPixelPlane& color, const TPixelPlane& alpha)
         u32* pixels = color.Row(y);
         const u32* opacity = alpha.Row(y);
         for (i32 x = 0; x < color.width; ++x) {
-            const u32 a = opacity[x] & 0xff;
-            if (a == 0 || a == 0xff)
+            const u32 a = opacity[x] & kPixel32ChannelMask;
+            if (a == OPACITY_NONE || a == OPACITY_FULL)
                 continue;
             u32 result = 0;
-            for (i32 shift = 0; shift < 24; shift += 8) {
-                u32 channel = ((pixels[x] >> shift) & 0xff) * 0xff / a;
-                if (channel > 0xff)
-                    channel = 0xff;
+            for (i32 shift = 0; shift < kPixel32ColorBits; shift += kPixel32ChannelBits) {
+                u32 channel = ((pixels[x] >> shift) & kPixel32ChannelMask) * OPACITY_FULL / a;
+                if (channel > kPixel32ChannelMask)
+                    channel = kPixel32ChannelMask;
                 result |= channel << shift;
             }
             pixels[x] = result;
@@ -177,8 +181,8 @@ HCURSOR MakeCursor(CSprite& sprite, i32 frame, POINT hotSpot)
         DrawFrame(sprite, frame, color, alpha);
         RECT all = {0, 0, width, height};
         if (width == frameWidth && height == frameHeight) {
-            memcpy(scaledColor.bits, color.bits, static_cast<size_t>(width) * height * 4);
-            memcpy(scaledAlpha.bits, alpha.bits, static_cast<size_t>(width) * height * 4);
+            memcpy(scaledColor.bits, color.bits, static_cast<size_t>(width) * height * sizeof(u32));
+            memcpy(scaledAlpha.bits, alpha.bits, static_cast<size_t>(width) * height * sizeof(u32));
         } else {
             // Colour and opacity are scaled apart with the bilinear filter.
             ScaleBilinear(color, scaledColor, all, SHARPEN_NONE);
@@ -194,7 +198,7 @@ HCURSOR MakeCursor(CSprite& sprite, i32 frame, POINT hotSpot)
         info.bmiHeader.biWidth = width;
         info.bmiHeader.biHeight = height;
         info.bmiHeader.biPlanes = 1;
-        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biBitCount = kPixel32Bits;
         info.bmiHeader.biCompression = BI_RGB;
         void* memory = NULL;
         HBITMAP picture = CreateDIBSection(NULL, &info, DIB_RGB_COLORS, &memory, NULL, 0);
@@ -206,7 +210,8 @@ HCURSOR MakeCursor(CSprite& sprite, i32 frame, POINT hotSpot)
                 const u32* opacity = scaledAlpha.Row(height - 1 - y);
                 u32* to = pixels + static_cast<size_t>(y) * width;
                 for (i32 x = 0; x < width; ++x)
-                    to[x] = (from[x] & 0xffffff) | ((opacity[x] & 0xff) << 24);
+                    to[x] = (from[x] & kPixel32ColorMask)
+                        | ((opacity[x] & kPixel32ChannelMask) << kPixel32ColorBits);
             }
             GdiFlush();
             ICONINFO icon;

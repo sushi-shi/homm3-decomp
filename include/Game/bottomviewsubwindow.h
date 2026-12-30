@@ -12,6 +12,14 @@ class textWidget;
 // the selection, turn or message changes.
 class type_bottom_view_window : public TSubWindow {
 public:
+    // The panel on the 800 x 600 screen. It keeps to the right edge of a
+    // larger one, and a taller right-hand panel moves it down.
+    enum EPlace {
+        BOTTOM_VIEW_X = 614,
+        BOTTOM_VIEW_Y = 400,
+        BOTTOM_VIEW_WIDTH = 176,
+        BOTTOM_VIEW_HEIGHT = 166
+    };
     // Where a hero panel shows army slot 0..6, from the panel's corner;
     // the HD edition's town panel uses the same places.
     static void ArmySlotPosition(i32 slot, i32& x, i32& y);

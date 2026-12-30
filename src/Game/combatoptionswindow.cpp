@@ -12,6 +12,7 @@
 #include "mainmenu.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "platform.h"
 #include "prefs.h"
 #include "sample.h"
 #include "screengeometry.h"
@@ -37,6 +38,19 @@ const i32 OPTIONS_WIDTH = 481;
 const i32 OPTIONS_HEIGHT = 431;
 const i32 LEAVE_OPTIONS_HEIGHT = 491;
 const i32 LEAVE_BUTTONS_Y = 418;
+const i32 OPTIONS_BUTTONS_Y = 359;
+const i32 LOAD_BUTTON_X = 24;
+const i32 RESTART_BUTTON_X = 135;
+const i32 MAIN_MENU_BUTTON_X = 246;
+const i32 RETURN_BUTTON_X = 357;
+const i32 OPTIONS_BUTTON_WIDTH = 100;
+const i32 OPTIONS_BUTTON_HEIGHT = 48;
+// The pressed frame comes first in the images of these buttons.
+const i32 PRESSED_FRAME = 0;
+const i32 RELEASED_FRAME = 1;
+
+// convertID2HelpID's answer for a widget without a help text.
+const i32 NO_HELP_ROW = -1;
 
 bool HasLeaveButtons()
 {
@@ -58,12 +72,12 @@ bool CanRestartScenario()
     std::string path = gpGame->sSetup.m_path;
     path += '\\';
     path += gpGame->sSetup.cFilename;
-    return GetFileAttributesA(path.c_str()) != static_cast<DWORD>(-1);
+    return GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 }
 
 TCombatOptionsWindow::TCombatOptionsWindow()
-    : heroWindow(gScreen.originX + 159,
+    : heroWindow(gScreen.originX + (LAYOUT_WIDTH - OPTIONS_WIDTH) / 2,
                  gScreen.originY + (LAYOUT_HEIGHT - OptionsHeight()) / 2,
                  OPTIONS_WIDTH, OptionsHeight(),
                  SAVEBACK | DROP_SHADOW),
@@ -85,21 +99,30 @@ TCombatOptionsWindow::TCombatOptionsWindow()
 
     // As in System Options, the pressed frame comes first in both images.
     Widgets.push_back(new button(
-        leaveButtons ? 357 : 246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0));
+        leaveButtons ? RETURN_BUTTON_X : MAIN_MENU_BUTTON_X, OPTIONS_BUTTONS_Y,
+        OPTIONS_BUTTON_WIDTH, OPTIONS_BUTTON_HEIGHT, DEFAULT_ID, "codefaul.def",
+        RELEASED_FRAME, PRESSED_FRAME));
 
     button* accept = new button(
-        357, leaveButtons ? LEAVE_BUTTONS_Y : 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
+        RETURN_BUTTON_X, leaveButtons ? LEAVE_BUTTONS_Y : OPTIONS_BUTTONS_Y,
+        OPTIONS_BUTTON_WIDTH, OPTIONS_BUTTON_HEIGHT, DIALOG_RETURN_OK, "soretrn.def",
         1, 0, false, KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
     if (leaveButtons) {
-        Widgets.push_back(new button(24, LEAVE_BUTTONS_Y, 100, 48, TMainMenu::LOAD_GAME_ID,
-                                     "soload.def", 1, 0, false, KEYCODE_L));
-        Widgets.push_back(new button(135, LEAVE_BUTTONS_Y, 100, 48, TMainMenu::RESTART_ID,
-                                     "sorstrt.def", 1, 0, false, KEYCODE_R));
-        Widgets.push_back(new button(246, LEAVE_BUTTONS_Y, 100, 48, TMainMenu::MAIN_MENU_ID,
-                                     "somain.def", 1, 0, false, KEYCODE_M));
+        Widgets.push_back(new button(LOAD_BUTTON_X, LEAVE_BUTTONS_Y, OPTIONS_BUTTON_WIDTH,
+                                     OPTIONS_BUTTON_HEIGHT, TMainMenu::LOAD_GAME_ID,
+                                     "soload.def", RELEASED_FRAME, PRESSED_FRAME, false,
+                                     KEYCODE_L));
+        Widgets.push_back(new button(RESTART_BUTTON_X, LEAVE_BUTTONS_Y, OPTIONS_BUTTON_WIDTH,
+                                     OPTIONS_BUTTON_HEIGHT, TMainMenu::RESTART_ID,
+                                     "sorstrt.def", RELEASED_FRAME, PRESSED_FRAME, false,
+                                     KEYCODE_R));
+        Widgets.push_back(new button(MAIN_MENU_BUTTON_X, LEAVE_BUTTONS_Y, OPTIONS_BUTTON_WIDTH,
+                                     OPTIONS_BUTTON_HEIGHT, TMainMenu::MAIN_MENU_ID,
+                                     "somain.def", RELEASED_FRAME, PRESSED_FRAME, false,
+                                     KEYCODE_M));
     }
 
     i32 i;
@@ -346,18 +369,21 @@ i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
             i32 helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
             // The leaving buttons have the help of the system options'.
             if (msg.codeY == TMainMenu::MAIN_MENU_ID)
-                NormalDialog(gSystemOptionsHelp[0].RightClick, NORMAL_DIALOG_POPUP);
+                NormalDialog(gSystemOptionsHelp[SYSTEM_HELP_MAIN_MENU].RightClick,
+                             NORMAL_DIALOG_POPUP);
             else if (msg.codeY == TMainMenu::LOAD_GAME_ID)
-                NormalDialog(gSystemOptionsHelp[1].RightClick, NORMAL_DIALOG_POPUP);
+                NormalDialog(gSystemOptionsHelp[SYSTEM_HELP_LOAD_GAME].RightClick,
+                             NORMAL_DIALOG_POPUP);
             else if (msg.codeY == TMainMenu::RESTART_ID)
-                NormalDialog(gSystemOptionsHelp[3].RightClick, NORMAL_DIALOG_POPUP);
+                NormalDialog(gSystemOptionsHelp[SYSTEM_HELP_RESTART].RightClick,
+                             NORMAL_DIALOG_POPUP);
             if (msg.codeY == TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
                 && g_combatOptionsScreen->m_queueSwitch) {
                 NormalDialog(HDText("BQ_bq_descr",
                                     "{Creatures Queue}\n\nAdds a queue of stacks awaiting their turn"
                                     " to the combat interface."),
                              NORMAL_DIALOG_POPUP);
-                helpID = -1;
+                helpID = NO_HELP_ROW;
             }
             if (helpID >= 0)
                 NormalDialog(gCombatOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);

@@ -48,8 +48,11 @@ public:
     // Zero leaves the destination alone. Any nonzero value other than
     // solid selects the shadow color.
     enum EGlyphPixel {
+        GLYPH_PIXEL_EMPTY = 0,
         GLYPH_PIXEL_SOLID = 0xff
     };
+    // The cursor's position in a text drawn without one.
+    enum { NO_CURSOR = -1 };
     // Combine one horizontal and one vertical alignment.
     enum EJustify {
         LEFT_JUSTIFIED = 0,

@@ -546,24 +546,30 @@ void heroWindowManager::SaveFizzleSourceX(i32 startX, i32 startY, i32 width,
 //   cross-fade  new 1/8 .. 7/8            seven frames of iFadeTime ms,
 //                                         then the new picture
 //
+enum {
+    FADE_SHIFT = 2,
+    FADE_FULL_WEIGHT = 1 << FADE_SHIFT,
+    CROSS_FADE_SHIFT = 3,
+    CROSS_FADE_FULL_WEIGHT = 1 << CROSS_FADE_SHIFT
+};
+
 // Every channel of a pixel is scaled by weight / 2^shift; the unused byte
 // is cleared.
 static inline TPixel32 ScalePixel32(TPixel32 pixel, u32 weight,
                                     i32 shift)
 {
-    return ((((pixel >> 16) & 0xff) * weight >> shift) << 16)
-        | ((((pixel >> 8) & 0xff) * weight >> shift) << 8)
-        | ((pixel & 0xff) * weight >> shift);
+    return MakePixel32(RedOfPixel32(pixel) * weight >> shift,
+                       GreenOfPixel32(pixel) * weight >> shift,
+                       BlueOfPixel32(pixel) * weight >> shift);
 }
 
 static inline TPixel32 MixPixel32(TPixel32 to, u32 toWeight,
                                   TPixel32 from, u32 fromWeight)
 {
-    return ((((to >> 16) & 0xff) * toWeight
-             + ((from >> 16) & 0xff) * fromWeight) >> 3 << 16)
-        | ((((to >> 8) & 0xff) * toWeight
-            + ((from >> 8) & 0xff) * fromWeight) >> 3 << 8)
-        | (((to & 0xff) * toWeight + (from & 0xff) * fromWeight) >> 3);
+    return MakePixel32(
+        (RedOfPixel32(to) * toWeight + RedOfPixel32(from) * fromWeight) >> CROSS_FADE_SHIFT,
+        (GreenOfPixel32(to) * toWeight + GreenOfPixel32(from) * fromWeight) >> CROSS_FADE_SHIFT,
+        (BlueOfPixel32(to) * toWeight + BlueOfPixel32(from) * fromWeight) >> CROSS_FADE_SHIFT);
 }
 
 static void ScaleScreen32(Bitmap16Bit* screen, const Bitmap16Bit& source,
@@ -573,17 +579,18 @@ static void ScaleScreen32(Bitmap16Bit* screen, const Bitmap16Bit& source,
         TPixel32* out = screen->GetMap32(0, y);
         const TPixel32* in = source.GetMap32(0, y);
         for (i32 x = 0; x < screen->GetWidth(); ++x)
-            out[x] = ScalePixel32(in[x], quarters, 2);
+            out[x] = ScalePixel32(in[x], quarters, FADE_SHIFT);
     }
 }
 
 void heroWindowManager::FadeScreen32(bool toBlack, bool expect_fadein)
 {
+    const u32 framePause = 1;
     Bitmap16Bit bmpFadeSource(gScreen.width, gScreen.height);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
-    for (i32 step = 0; step <= 4; ++step) {
-        u32 next_fade_time = GameTime::Get() + 1;
-        ScaleScreen32(screenBitmap, bmpFadeSource, toBlack ? 4 - step : step);
+    for (i32 step = 0; step <= FADE_FULL_WEIGHT; ++step) {
+        u32 next_fade_time = GameTime::Get() + framePause;
+        ScaleScreen32(screenBitmap, bmpFadeSource, toBlack ? FADE_FULL_WEIGHT - step : step);
         BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
         GameTime::DelayTil(next_fade_time);
     }
@@ -634,7 +641,7 @@ void heroWindowManager::FizzleForwardX(i32 startX, i32 startY, i32 width,
     Bitmap16Bit bmpFizzleTarget(width, height);
     bmpFizzleTarget.Grab(screenBitmap, startX, startY);
 
-    for (frame = TrueColorScreen() ? 1 : 0; frame < 8; frame++) {
+    for (frame = TrueColorScreen() ? 1 : 0; frame < CROSS_FADE_FULL_WEIGHT; frame++) {
         u32 next_frame_time = GameTime::Get() + iFadeTime;
         if (TrueColorScreen()) {
             for (i32 y = 0; y < height; y++) {
@@ -642,7 +649,7 @@ void heroWindowManager::FizzleForwardX(i32 startX, i32 startY, i32 width,
                 const TPixel32* od = bmpFizzleSource->GetMap32(0, y);
                 TPixel32* d = screenBitmap->GetMap32(startX, startY + y);
                 for (i32 x = 0; x < width; x++)
-                    d[x] = MixPixel32(s[x], frame, od[x], 8 - frame);
+                    d[x] = MixPixel32(s[x], frame, od[x], CROSS_FADE_FULL_WEIGHT - frame);
             }
             PollSound();
             BlitToScreenWithPointer(startX, startY, width, height);

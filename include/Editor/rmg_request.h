@@ -20,6 +20,9 @@ enum type_map_generator_error {
     RANDOM_MAP_GENERATION_FAILED = 3
 };
 
+// In place of a seed. A request without one takes the time.
+const i32 RMG_NO_SEED = 0;
+
 // The seed of the last random map generated, for a report of a failure.
 extern i32 g_lastRandomMapSeed;
 
@@ -34,6 +37,9 @@ enum ERmgTownOwner {
 // a team of their own.
 const i32 RMG_RANDOM_COUNT = -1;
 const i32 RMG_NO_TEAMS = 0;
+
+// In place of a road type: the generator draws one.
+const i32 RMG_RANDOM_ROAD_TYPE = -1;
 
 // Weak, normal and strong adjust the generator's strength by -1, 0 and +1.
 const i32 RMG_MONSTER_STRENGTH_COUNT = 3;
@@ -104,8 +110,8 @@ public:
     bool m_reservesStartingHeroes;
     // An rmg.txt to read instead of the game's own; empty for the game's.
     std::string m_templateFile;
-    // The map's one road type (a TRoadType, eRoadNone for no roads); -1
-    // draws one as the game does.
+    // The map's one road type (a TRoadType, eRoadNone for no roads);
+    // RMG_RANDOM_ROAD_TYPE draws one as the game does.
     i32 m_roadType;
     // The map's name; empty for "Random Map".
     std::string m_mapName;
@@ -126,7 +132,7 @@ public:
     bool m_mirrored;
     // After make_map, the portals of a mirrored map that lead across.
     TMirrorPortals m_mirrorPortals;
-    // The seed to generate from; 0 takes the time.
+    // The seed to generate from; RMG_NO_SEED takes the time.
     i32 m_seed;
 
     type_map_generator(i32 width, i32 height, i32 levels);

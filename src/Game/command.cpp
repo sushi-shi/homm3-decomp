@@ -263,8 +263,7 @@ bool combatManager::HandleWindowKeys(message& msg)
     // Another stack's movement range follows the pointer, and the left
     // Shift or Ctrl key (ShowHoverRange).
     if (HDHoverExtensions()) {
-        const bool keyHeld = (GetKeyState(VK_LSHIFT) & 0x8000) != 0
-            || (GetKeyState(VK_LCONTROL) & 0x8000) != 0;
+        const bool keyHeld = KeyHeld(VK_LSHIFT) || KeyHeld(VK_LCONTROL);
         if (msg.id == MESSAGE_MOUSE_MOVE || keyHeld != m_rangeKeyHeld) {
             m_rangeKeyHeld = keyHeld;
             ShowHoverRange(msg.id == MESSAGE_MOUSE_MOVE ? StackUnderPointer(msg) : m_pointerStack);
@@ -281,7 +280,7 @@ bool combatManager::HandleWindowKeys(message& msg)
                      NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             m_quickCombatBeforeFinish = gConfig.QuickCombat;
-            gConfig.QuickCombat = 1;
+            gConfig.QuickCombat = true;
             m_quickFinish = true;
             giNextAction = COMBAT_ACTION_NONE;
         } else {
@@ -711,7 +710,7 @@ bool combatManager::TacticsSelect(i32 hex)
         return false;
     SetNextArmy(stack->group, stack->index);
     CheckChangeSelector();
-    UpdateGrid(0, 1);
+    UpdateGrid(false, true);
     DrawFrame();
     ResetMouse();
     return true;
@@ -1246,8 +1245,9 @@ void combatManager::auto_resolve_combat()
 
 i32 combatManager::CheckWin(message* msg)
 {
+    const i32 quickCombatRounds = 30;
     if (IsQuickCombat()
-            && turn_number > 30) {
+            && turn_number > quickCombatRounds) {
         // A battle finished with Q gives control back instead, and counts
         // its rounds from 1 again.
         if (m_quickFinish) {
@@ -1255,7 +1255,7 @@ i32 combatManager::CheckWin(message* msg)
             m_quickFinish = false;
             turn_number = 1;
             if (mainWindow) {
-                bBackgroundDrawn = 0;
+                bBackgroundDrawn = false;
                 DrawFrame();
                 mainWindow->DrawWindow(true);
             }
@@ -1713,7 +1713,7 @@ void combatManager::DoVictory(i32 winningGroup)
             if (stack->armyType == eCreatureNone)
                 continue;
             if (gHDOptions.hdPlus
-                    && (stack->origPos == -1 || stack->Is(creatureDead)
+                    && (stack->origPos == NO_ARMY_SLOT || stack->Is(creatureDead)
                         || stack->Is(creatureClone)))
                 continue;
             if (stack->numTroops > 0) {
@@ -2335,7 +2335,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
             giNextAction = COMBAT_ACTION_NONE;
             ResetMouse();
-            return 1;
+            return MESSAGE_DISPATCH_CONSUME;
         }
     }
     // A shown second movement range ends with the action.
@@ -2739,7 +2739,8 @@ army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMon
     ComputeMaxExtent();
     gpWindowManager->SaveFizzleSourceX(OnBattleScreen(Extent));
     DrawFrame(false);
-    gpWindowManager->FizzleForwardX(OnBattleScreen(Extent), 75);
+    const i32 summonFadeTime = 75;
+    gpWindowManager->FizzleForwardX(OnBattleScreen(Extent), summonFadeTime);
     return newArmy;
 }
 

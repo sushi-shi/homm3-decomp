@@ -244,6 +244,7 @@ public:
         ROLLOVER_ID = 507,
         LAST_WIDGET = 506
     };
+    enum { WINDOW_WIDTH = 232, WINDOW_HEIGHT = 212 };
 
     CMPInputEdit* field1;
     CMPInputEdit* field2;
@@ -252,9 +253,9 @@ public:
     textWidget* rollover;
 
     CMPInputDlg(i32 maxChars1, i32 maxChars2)
-        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - 232) / 2,
-                        gScreen.originY + (LAYOUT_HEIGHT - 212) / 2, 232, 212,
-                        SAVEBACK | DROP_SHADOW)
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - WINDOW_WIDTH) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - WINDOW_HEIGHT) / 2,
+                        WINDOW_WIDTH, WINDOW_HEIGHT, SAVEBACK | DROP_SHADOW)
     {
         Widgets.reserve(6);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
@@ -391,14 +392,15 @@ public:
         BACK_ID = 520,
         LAST_WIDGET = 520
     };
+    enum { WINDOW_WIDTH = 363, WINDOW_HEIGHT = 407 };
     CHotSeatEdit* edit[kNumPlayers];
     textWidget* m_rollover;
     THelpText gHotSeatHelp[20];
 
     CHotSeatDlg()
-        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - 363) / 2,
-                        gScreen.originY + (LAYOUT_HEIGHT - 407) / 2, 363, 407,
-                        SAVEBACK | DROP_SHADOW)
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - WINDOW_WIDTH) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - WINDOW_HEIGHT) / 2,
+                        WINDOW_WIDTH, WINDOW_HEIGHT, SAVEBACK | DROP_SHADOW)
     {
         i32 i = 0;
         Widgets.reserve(19);
@@ -568,7 +570,7 @@ const i32 g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
 //    363    Online
 //    424    Back            Back            Back
 TMultiPlayerWindow::TMultiPlayerWindow()
-    : CHeroWindowEx(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CHeroWindowEx(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     x = gScreen.originX + 173;
     y = gScreen.originY + 55;
@@ -603,12 +605,16 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE);
 
+    // The headers of the list's two columns.
+    const i32 headerY = 146;
+    const i32 headerWidth = 127;
+    const i32 headerHeight = 18;
     sessNameHeader = new textWidget(gScreen.originX + 216 - x,
-                                    gScreen.originY + 146 - y, 127, 18,
+                                    gScreen.originY + headerY - y, headerWidth, headerHeight,
                                     (*GameText)[GENERAL_TEXT_SESSION_NAME], "smalfont.fnt",
                                     font::PRIMARY, SESS_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     userNameHeader = new textWidget(gScreen.originX + 346 - x,
-                                    gScreen.originY + 146 - y, 127, 18,
+                                    gScreen.originY + headerY - y, headerWidth, headerHeight,
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,

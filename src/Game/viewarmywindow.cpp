@@ -38,7 +38,7 @@ const i32 g_luckHelpIndex = 10;
 // values with the base creature traits.
 TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
                                  bool show_ok)
-    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, WINDOW_WIDTH, WINDOW_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(this_army->armyType),
       ArmySize(this_army->numTroops),
@@ -143,7 +143,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
                                  bool show_dismiss,
                                  bool show_ok,
                                  bool hasAngelicAlliance)
-    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, WINDOW_WIDTH, WINDOW_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(group.armies[iarmy]),
       ArmySize(group.numTroops[iarmy]),
@@ -236,7 +236,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
 
 TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
                                  bool show_ok)
-    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, WINDOW_WIDTH, WINDOW_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(army_type),
       ShowingUpgradeButton(false),

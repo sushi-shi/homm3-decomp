@@ -19,8 +19,8 @@
 #include "winmgr.h"
 
 TAdventureOptionsWindow::TAdventureOptionsWindow()
-    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - 289) / 2,
-                gScreen.originY + (LAYOUT_HEIGHT - 387) / 2, 289, 387,
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - WIDTH) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - HEIGHT) / 2, WIDTH, HEIGHT,
                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);
@@ -230,11 +230,12 @@ TQuickMenuWindow::TQuickMenuWindow(i32 x, i32 y)
                 WIDTH, Height(Items().size()), SAVEBACK | DROP_SHADOW)
 {
     const std::vector<TItem> items = Items();
-    AddPlayerFrame(Widgets, WIDTH, height, gpGame->GetLocalPlayerGamePos(), 200);
+    AddPlayerFrame(Widgets, WIDTH, height, gpGame->GetLocalPlayerGamePos(), POPUP_FRAME_FIRST_ID);
     for (size_t i = 0; i < items.size(); ++i) {
         Widgets.push_back(new button(MARGIN, MARGIN + i * BUTTON_STEP,
             BUTTON_WIDTH, BUTTON_HEIGHT, items[i].id, items[i].sprite,
-            items[i].on ? 2 : button::eButtonNormal, button::eButtonSelected));
+            items[i].on ? i32(SWITCH_ON_FRAME) : button::eButtonNormal,
+            button::eButtonSelected));
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -260,7 +261,7 @@ i32 TQuickMenuWindow::WindowHandler(message& msg)
     i32 chosen = NO_ITEM;
     bool close = false;
     if (msg.id == MESSAGE_MIDDLE_BUTTON_UP
-        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == 0)) {
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == RIGHT_BUTTON_NOTICE_UP)) {
         close = true;
     } else if (msg.id == MESSAGE_WIDGET
                && msg.codeX == widget::WIDGET_DESELECT) {

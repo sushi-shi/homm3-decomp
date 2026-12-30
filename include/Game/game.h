@@ -203,6 +203,8 @@ public:
     enum {
         HERO_SLOT_COUNT = kMaxHeroesPerPlayer,
         TAVERN_RECRUIT_COUNT = 2,
+        FIRST_RECRUIT = 0,
+        SECOND_RECRUIT = 1,
         // Number of town IDs stored per player in a save.
         TOWN_SLOT_COUNT = 72
     };

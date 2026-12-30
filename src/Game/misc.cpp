@@ -57,7 +57,7 @@ i32 DisplayRandom(i32 min, i32 max)
         return min;
     static u32 state = GameTime::Get();
     state = state * 214013U + 2531011U;
-    const i32 value = static_cast<i32>((state >> 16) & 0x7fff);
+    const i32 value = static_cast<i32>((state >> 16) & RAND_MAX);
     return value % (max - min + 1) + min;
 }
 
@@ -381,14 +381,14 @@ void SetGameDefaults()
     // creature panel and no automatic spells. It skips the first-run
     // video speed test and the compulsory intro.
     if (gHDOptions.active) {
-        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen, 0, 0);
+        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen, 0, false);
         gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
-        gConfig.AutoSpells = 0;
+        gConfig.AutoSpells = false;
         gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
-        gConfig.iCombatGridLevel = 1;
-        gConfig.bCombatShowMouseHex = 1;
-        gConfig.bCombatShowEntireGrid = 1;
-        gbFirstTimeThrough = 0;
+        gConfig.iCombatGridLevel = COMBAT_SHADE_MOVEMENT;
+        gConfig.bCombatShowMouseHex = true;
+        gConfig.bCombatShowEntireGrid = true;
+        gbFirstTimeThrough = false;
     }
 }
 
@@ -466,9 +466,9 @@ static void ReadPrefsFromRegistry()
         ReadPreference(key, g_prefLastSoundVolume, &type,
             &gConfig.lastSoundVolume, &cbData);
         ReadPreference(key, g_prefWalkSpeed, &type,
-            &gConfig.walkSpeed[1], &cbData);
+            &gConfig.walkSpeed[WALK_SPEED_HUMAN], &cbData);
         ReadPreference(key, g_prefComputerWalkSpeed, &type,
-            &gConfig.walkSpeed[0], &cbData);
+            &gConfig.walkSpeed[WALK_SPEED_COMPUTER], &cbData);
         ReadPreference(key, g_prefShowRoute, &type,
             &gConfig.ShowRoute, &cbData);
         ReadPreference(key, g_prefMoveReminder, &type,
@@ -601,77 +601,77 @@ void WritePrefsToRegistry()
     result = OpenPreferences(false, KEY_ALL_ACCESS, &key);
     if (result == ERROR_SUCCESS) {
         WritePreference(key, g_prefMusicVolume, REG_DWORD,
-            &gConfig.musicOn, 4);
+            &gConfig.musicOn, sizeof(DWORD));
         WritePreference(key, g_prefSoundVolume, REG_DWORD,
-            &gConfig.soundOn, 4);
+            &gConfig.soundOn, sizeof(DWORD));
         WritePreference(key, g_prefLastMusicVolume, REG_DWORD,
-            &gConfig.lastMusicVolume, 4);
+            &gConfig.lastMusicVolume, sizeof(DWORD));
         WritePreference(key, g_prefLastSoundVolume, REG_DWORD,
-            &gConfig.lastSoundVolume, 4);
+            &gConfig.lastSoundVolume, sizeof(DWORD));
         WritePreference(key, g_prefWalkSpeed, REG_DWORD,
-            &gConfig.walkSpeed[1], 4);
+            &gConfig.walkSpeed[WALK_SPEED_HUMAN], sizeof(DWORD));
         WritePreference(key, g_prefComputerWalkSpeed, REG_DWORD,
-            &gConfig.walkSpeed[0], 4);
+            &gConfig.walkSpeed[WALK_SPEED_COMPUTER], sizeof(DWORD));
         WritePreference(key, g_prefShowRoute, REG_DWORD,
-            &gConfig.ShowRoute, 4);
+            &gConfig.ShowRoute, sizeof(DWORD));
         WritePreference(key, g_prefMoveReminder, REG_DWORD,
-            &gConfig.MoveReminder, 4);
+            &gConfig.MoveReminder, sizeof(DWORD));
         WritePreference(key, g_prefQuickCombat, REG_DWORD,
-            &gConfig.QuickCombat, 4);
+            &gConfig.QuickCombat, sizeof(DWORD));
         WritePreference(key, g_prefVideoSubtitles, REG_DWORD,
-            &gConfig.VideoSubtitles, 4);
+            &gConfig.VideoSubtitles, sizeof(DWORD));
         WritePreference(key, g_prefTownOutlines, REG_DWORD,
-            &gConfig.TownOutlines, 4);
+            &gConfig.TownOutlines, sizeof(DWORD));
         WritePreference(key, g_prefAnimateSpellBook, REG_DWORD,
-            &gConfig.AnimateSpellBook, 4);
+            &gConfig.AnimateSpellBook, sizeof(DWORD));
         WritePreference(key, g_prefWindowScrollSpeed, REG_DWORD,
-            &gConfig.WindowScrollSpeed, 4);
+            &gConfig.WindowScrollSpeed, sizeof(DWORD));
         WritePreference(key, g_prefBinkVideo, REG_DWORD,
-            &gConfig.PreferBink, 4);
+            &gConfig.PreferBink, sizeof(DWORD));
         WritePreference(key, g_prefBlackoutComputer, REG_DWORD,
-            &gConfig.BlackoutComputer, 4);
+            &gConfig.BlackoutComputer, sizeof(DWORD));
         WritePreference(key, g_prefFirstTime, REG_DWORD,
-            &gbFirstTimeThrough, 4);
+            &gbFirstTimeThrough, sizeof(DWORD));
         WritePreference(key, g_prefTestDecomp, REG_DWORD,
-            &giTestDecomp, 4);
+            &giTestDecomp, sizeof(DWORD));
         WritePreference(key, g_prefTestRead, REG_DWORD,
-            &giTestRead, 4);
+            &giTestRead, sizeof(DWORD));
         WritePreference(key, g_prefTestBlit, REG_DWORD,
-            &giTestBlit, 4);
+            &giTestBlit, sizeof(DWORD));
         WritePreference(key, g_prefUniqueSystemId, REG_SZ,
             gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
         WritePreference(key, g_prefNetworkDefaultName, REG_SZ,
             gConfig.cNetName, kNetworkNameBytes);
         WritePreference(key, g_prefAutosave, REG_DWORD,
-            &gConfig.AutoSave, 4);
+            &gConfig.AutoSave, sizeof(DWORD));
         WritePreference(key, g_prefShowCombatGrid, REG_DWORD,
-            &gConfig.bCombatShowEntireGrid, 4);
+            &gConfig.bCombatShowEntireGrid, sizeof(DWORD));
         WritePreference(key, g_prefShowCombatMouseHex, REG_DWORD,
-            &gConfig.bCombatShowMouseHex, 4);
+            &gConfig.bCombatShowMouseHex, sizeof(DWORD));
         WritePreference(key, g_prefCombatShadeLevel, REG_DWORD,
-            &gConfig.iCombatGridLevel, 4);
+            &gConfig.iCombatGridLevel, sizeof(DWORD));
         WritePreference(key, g_prefCombatArmyInfoLevel, REG_DWORD,
-            &gConfig.iCombatViewArmy, 4);
+            &gConfig.iCombatViewArmy, sizeof(DWORD));
         WritePreference(key, g_prefCombatAutoCreatures, REG_DWORD,
-            &gConfig.AutoCreatures, 4);
+            &gConfig.AutoCreatures, sizeof(DWORD));
         WritePreference(key, g_prefCombatAutoSpells, REG_DWORD,
-            &gConfig.AutoSpells, 4);
+            &gConfig.AutoSpells, sizeof(DWORD));
         WritePreference(key, g_prefCombatCatapult, REG_DWORD,
-            &gConfig.AutoCatapult, 4);
+            &gConfig.AutoCatapult, sizeof(DWORD));
         WritePreference(key, g_prefCombatBallista, REG_DWORD,
-            &gConfig.AutoBallista, 4);
+            &gConfig.AutoBallista, sizeof(DWORD));
         WritePreference(key, g_prefCombatFirstAidTent, REG_DWORD,
-            &gConfig.AutoFirstAidTent, 4);
+            &gConfig.AutoFirstAidTent, sizeof(DWORD));
         WritePreference(key, g_prefCombatSpeed, REG_DWORD,
-            &gConfig.iCombatSpeed, 4);
+            &gConfig.iCombatSpeed, sizeof(DWORD));
         WritePreference(key, g_prefMainGameShowMenu, REG_DWORD,
-            &gConfig.wc.bShowMenu, 4);
+            &gConfig.wc.bShowMenu, sizeof(DWORD));
         WritePreference(key, g_prefMainGameX, REG_DWORD,
-            &gConfig.wc.winX, 4);
+            &gConfig.wc.winX, sizeof(DWORD));
         WritePreference(key, g_prefMainGameY, REG_DWORD,
-            &gConfig.wc.winY, 4);
+            &gConfig.wc.winY, sizeof(DWORD));
         WritePreference(key, g_prefMainGameFullScreen, REG_DWORD,
-            &gConfig.wc.bFullScreen, 4);
+            &gConfig.wc.bFullScreen, sizeof(DWORD));
         ClosePreferences(key);
     }
 }

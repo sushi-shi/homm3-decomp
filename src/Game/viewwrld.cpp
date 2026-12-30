@@ -1083,7 +1083,7 @@ void advManager::VWDrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 }
 
 TViewWorldWindow::TViewWorldWindow()
-    : CAdvPopup(0, 0, gScreen.width, gScreen.height, 0)
+    : CAdvPopup(0, 0, gScreen.width, gScreen.height, NORMAL)
 {
     x = 0;
     y = 0;
@@ -1096,9 +1096,13 @@ TViewWorldWindow::TViewWorldWindow()
     // reaches down to the taller panel's status view.
     const bool hdLegend = gHDOptions.active
         && ResourceManager::FindOverrideFile("HD_VWrld.bmp");
+    const i32 legendHeight = 381;
+    const i32 tallLegendHeight = 445;
     Widgets.push_back(new bitmapBorder(
-        607, 195, 190, hdLegend && gScreen.panelExtraHeight ? 445 : 381, 14,
-        hdLegend ? "HD_VWrld.pcx" : "VWorld.pcx", widget::BITMAP_BORDER));
+        607, 195, 190,
+        hdLegend && gScreen.panelExtraHeight ? tallLegendHeight : legendHeight,
+        LEGEND_ID, hdLegend ? "HD_VWrld.pcx" : "VWorld.pcx",
+        widget::BITMAP_BORDER));
     Widgets.push_back(new border(
         ADVENTURE_RADAR_LEFT, ADVENTURE_RADAR_TOP,
         ADVENTURE_RADAR_SIZE, ADVENTURE_RADAR_SIZE, RADAR_ID, widget::BORDER));

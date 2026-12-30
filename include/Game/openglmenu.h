@@ -42,9 +42,9 @@ void MarkOpenGlMenus(HMENU menu, const TOpenGlOptions& options, const TOpenGlRen
 
 // How often each value, 0 to 255, occurs in each channel of the picture.
 struct TColorCounts {
+    enum EColor { RED, GREEN, BLUE, COLOR_COUNT };
     enum { VALUES = 256 };
-    // Red, green and blue.
-    u32 count[3][VALUES];
+    u32 count[COLOR_COUNT][VALUES];
     u32 pixels;
 };
 

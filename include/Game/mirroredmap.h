@@ -34,7 +34,7 @@ struct TMirroredMap {
 
     void Clear();
     // The surface colour's twin is the next one.
-    static bool IsTwin(i32 player) { return (player & 1) != 0; }
+    static bool IsTwin(i32 player) { return (player & MIRROR_TWIN) != 0; }
 
     // Whether a portal of a type (LITH_ONEWAY_EXIT ...) and colour leads
     // from one level to the other. Off a mirrored map all do; on one only
@@ -68,8 +68,14 @@ private:
     // The rolls are free, noted for the twin, or the ones noted.
     enum EArmyRolls { ROLLS_FREE, ROLLS_NOTED, ROLLS_REPEATED };
     EArmyRolls m_rolls;
+    // The tavern's offer whose rolls are asked for now. MirrorArmy notes its
+    // hero's in the first offer's place.
+    enum { NO_OFFER = -1, FIRST_OFFER, NOTED_OFFERS = 2 };
     i32 m_recruit;
-    i32 m_noted[2][ROLLED_STACKS];
+    i32 m_noted[NOTED_OFFERS][ROLLED_STACKS];
+    // What is noted for a hero whose army is there already: the lowest and
+    // the highest number a roll can give.
+    enum { ROLL_WITH_STACK = 1, ROLL_WITHOUT_STACK = 100 };
 
     void MirrorArmy(hero& first, hero& twin);
 };

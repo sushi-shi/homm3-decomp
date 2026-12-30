@@ -81,6 +81,9 @@ private:
     CSprite();
 
 public:
+    // The draws that take no sequence show the frames of this one.
+    enum { FIRST_SEQUENCE = 0 };
+
     CSprite(const char* name, i32 sprtype, i32 w, i32 h);
     virtual ~CSprite();
 

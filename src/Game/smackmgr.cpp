@@ -236,8 +236,8 @@ static void SmackToScreen(Smack* smk, i32 x, i32 y)
         g_smackPixels16 =
             new u16[g_smackPixels16Width * g_smackPixels16Height];
     }
-    SmackToBuffer(smk, x, y, g_smackPixels16Width * 2, g_smackPixels16Height,
-                  g_smackPixels16,
+    SmackToBuffer(smk, x, y, g_smackPixels16Width * i32(sizeof(TPixel16)),
+                  g_smackPixels16Height, g_smackPixels16,
                   SmackManager::g_playingSmackState.m_bufferFlags);
 }
 

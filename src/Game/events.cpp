@@ -1064,10 +1064,11 @@ bool advManager::RecruitsWithoutAsking(TAdventureObjectType dwelling,
         return false;
     if (dwelling != CREATURE_GENERATOR_1 && dwelling != CREATURE_GENERATOR_4)
         return false;
+    const i32 lowestLevel = 0;
     const TCreatureType first = creatures.type[0];
     if (first < 0 || first >= kNumCreatureAndSiegeWeaponTypes)
         return false;
-    return akCreatureTypeTraits[first].level != 0
+    return akCreatureTypeTraits[first].level != lowestLevel
         || creatures.population[0] == 0;
 }
 
@@ -3133,7 +3134,7 @@ void advManager::do_event_warrior_tomb(hero* current_hero, NewmapCell* cell,
         TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
             format_string("{%s}", gQuickViewText[WARRIOR_TOMB]).c_str(),
             RES_BAD_MORALE, 0);
-        panel.icons[0].m_spriteFrameIndex = 0;
+        panel.icons[0].m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME - MORALE_LUCK_LIMIT;
         ShowObjectPanel(panel);
     } else if (human_player) {
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WARRIOR_TOMB_EMPTY],
@@ -4367,7 +4368,7 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
 
     DemobilizeCurrHero();
     // The same battle on both levels of a mirrored map.
-    const i32 seedLevel = gMirroredMap.active ? 0 : point.z;
+    const i32 seedLevel = gMirroredMap.active ? i32(MAP_LEVEL_SURFACE) : point.z;
     i32 seed = point.x * 0x29875 + point.y * 0x36814 + seedLevel * 0x3d0b5
                + 0x14075;
     SRand(seed);
@@ -4583,7 +4584,7 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
     // The same battle on both levels of a mirrored map, fought on the
     // surface.
     if (gMirroredMap.active)
-        point.z = 0;
+        point.z = MAP_LEVEL_SURFACE;
     const i32 event_seed = point.x * 0x3c907 + point.y * 0x4386d
                            + point.z * 0x4bb5f + 0x25ea7;
     SRand(event_seed);
@@ -4757,13 +4758,15 @@ void advManager::FizzleCenter(i32 whichSound)
     launch_sample(gText);
     gpMouseManager->HidePointer();
     // Seven cells square, with the hero in the middle one.
-    const i32 fizzleSize = 7 * ADV_TILE_SIZE;
-    const i32 fizzleX = (gScreen.heroColumn - 3) * ADV_TILE_SIZE;
-    const i32 fizzleY = (gScreen.heroRow - 3) * ADV_TILE_SIZE;
+    const i32 fizzleReach = 3;
+    const i32 fizzleSize = (2 * fizzleReach + 1) * ADV_TILE_SIZE;
+    const i32 fizzleTime = 0x41;
+    const i32 fizzleX = (gScreen.heroColumn - fizzleReach) * ADV_TILE_SIZE;
+    const i32 fizzleY = (gScreen.heroRow - fizzleReach) * ADV_TILE_SIZE;
     gpWindowManager->SaveFizzleSourceX(fizzleX, fizzleY, fizzleSize, fizzleSize);
     CompleteDraw(false);
     gpWindowManager->FizzleForwardX(fizzleX, fizzleY, fizzleSize, fizzleSize,
-                                    0x41);
+                                    fizzleTime);
     gpMouseManager->ShowPointer(false);
 }
 
@@ -5490,10 +5493,12 @@ void SaveEarly()
     SaveBeforeBattle(kPendingBattleSaveName, false);
 }
 
+const i32 kNoMobilitySaved = -1;
+
 i32& SavedMobility(const hero* who)
 {
     if (g_battleSaverMobility.size() <= static_cast<u32>(who->id))
-        g_battleSaverMobility.resize(who->id + 1, -1);
+        g_battleSaverMobility.resize(who->id + 1, kNoMobilitySaved);
     return g_battleSaverMobility[who->id];
 }
 }

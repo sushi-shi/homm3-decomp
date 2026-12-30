@@ -21,6 +21,8 @@
 
 namespace {
 
+const i32 BAR_HEIGHT = 22;
+
 // The high-resolution layout's bar with a date, as wide as the screen on
 // the adventure map. The interface has it in three pictures, the middle
 // one repeated:
@@ -75,7 +77,7 @@ private:
 };
 
 TWideBar::TWideBar(i32 barWidth, i32 id)
-    : bitmapBorder(0, 0, barWidth, 22, id,
+    : bitmapBorder(0, 0, barWidth, BAR_HEIGHT, id,
                    HasOwnPictures() ? "aresbar2_l.pcx" : "aresbar.pcx",
                    widget::BITMAP_BORDER),
       m_hasDateBox(HasDateBox())
@@ -182,7 +184,6 @@ const TBarLayout kBarLayouts[] = {
 TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
     : BackgroundWidget(NULL), DayWidget(NULL)
 {
-    const i32 barHeight = 22;
     const i32 textY = 3;
     const i32 textHeight = 18;
     const i32 amountWidth = 50;
@@ -210,14 +211,14 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
             dayJustification = font::RIGHT_JUSTIFIED;
         }
     }
-    initialize(bar.x, bar.y, bar.width, barHeight, parent);
+    initialize(bar.x, bar.y, bar.width, BAR_HEIGHT, parent);
 
     if (gScreen.highResolutionLayout
         && (layout == BAR_WIDE || layout == BAR_MAP))
         BackgroundWidget = new TWideBar(bar.width, BACKGROUND_ID);
     else
         BackgroundWidget = new bitmapBorder(
-            0, bar.backgroundY, bar.width, barHeight, BACKGROUND_ID,
+            0, bar.backgroundY, bar.width, BAR_HEIGHT, BACKGROUND_ID,
             bar.background, widget::BITMAP_BORDER);
     // The interface's own bars reach two pixels past the bar's width.
     if (layout == BAR_FRAMED_TOWN || layout == BAR_FRAMED_OVERVIEW)

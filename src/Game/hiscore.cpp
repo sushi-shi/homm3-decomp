@@ -297,6 +297,7 @@ public:
         ROLLOVER_ID = 504,
         LAST_WIDGET = 503
     };
+    enum { WINDOW_WIDTH = 232, WINDOW_HEIGHT = 212 };
 
     CHighScoreEdit* field1;
     textWidget* header1;
@@ -304,9 +305,9 @@ public:
 
     // Type the player's name directly into the score dialog.
     CHSInputDlg(i32 maxChars1)
-        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - 232) / 2,
-                        gScreen.originY + (LAYOUT_HEIGHT - 212) / 2, 232, 212,
-                        SAVEBACK | DROP_SHADOW)
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - WINDOW_WIDTH) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - WINDOW_HEIGHT) / 2,
+                        WINDOW_WIDTH, WINDOW_HEIGHT, SAVEBACK | DROP_SHADOW)
     {
         Widgets.reserve(3);
         Widgets.push_back(new bitmapBorder(
@@ -544,7 +545,7 @@ static const char* highScoreCreatureImageName(i32 index, i32 scoreType)
 
 // Build both lists up front. Only the selected list starts visible.
 THighScoreWindow::THighScoreWindow()
-    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     button* okay;
     i32 i;

@@ -7,8 +7,11 @@
 
 #include "crashreport.h"
 #include "hdtext.h"
+#include "hdwindow.h"
 #include "presenter.h"
 #include "resourcemanager.h"
+#include "scalers.h"
+#include "screen.h"
 #include "widget.h"
 
 THDOptions gHDOptions;
@@ -17,28 +20,28 @@ THDOptions gHDOptions;
 THDOptions::THDOptions()
     : active(false),
       noMenuFilm(false),
-      resolutionX(800),
-      resolutionY(600),
+      resolutionX(LAYOUT_WIDTH),
+      resolutionY(LAYOUT_HEIGHT),
       hiRezCore(false),
-      presentationMode(0),
+      presentationMode(GRAPHICS_MODE_DIRECTDRAW),
       maximizedMode(false),
       fullscreenMinimize(false),
-      windowScalingFilter(2),
-      gdiScalingFilter(2),
-      scalingThreads(0),
+      windowScalingFilter(WINDOW_SCALING_2X_SHARPER),
+      gdiScalingFilter(GDI_SCALING_2X_SHARPER),
+      scalingThreads(SCALING_THREADS_AUTOMATIC),
       newTrue32(0),
       systemCursors(false),
-      adventureMapThreads(0),
+      adventureMapThreads(MAP_THREADS_OFF),
       adventureMapShowFps(false),
-      higherFps(0),
-      dragMap(0),
-      clipCursor(0),
+      higherFps(HIGHER_FPS_OFF),
+      dragMap(DRAG_MAP_OFF),
+      clipCursor(CLIP_CURSOR_NEVER),
       darkTransitions(true),
       battleHighlightOnHover(false),
       battleLavaShadingWhite(false),
       scenarioFolders(false),
       townShowsAvailableCreatures(false),
-      quickArmyManagementMode(0),
+      quickArmyManagementMode(QUICK_ARMY_SAME_CREATURE),
       recruitAutoSet(false),
       recruitAutoSetMax(false),
       tavernInviteHero(false),
@@ -51,7 +54,7 @@ THDOptions::THDOptions()
       memoryMod(0),
       hackyHack(0),
       noCD(false),
-      cpuIdleMode(0),
+      cpuIdleMode(CPU_IDLE_NEVER),
       preferencesInSettingsFile(false),
       useSingleCpuCore(false),
       unlockGogOverlay(false),
@@ -70,6 +73,19 @@ THDOptions::THDOptions()
 }
 
 namespace {
+// The places of the values in the keys that hold several.
+//
+// Graphics.Resolution, whose 1 x 1 chooses no size.
+enum { RESOLUTION_WIDTH, RESOLUTION_HEIGHT };
+const i32 RESOLUTION_NOT_CHOSEN = 1;
+// Window.Position.
+enum { POSITION_X, POSITION_Y };
+// NewLoadGameRect, and MainMenuItemsRects button after button.
+enum { PLACE_X, PLACE_Y, PLACE_WIDTH, PLACE_HEIGHT, PLACE_VALUES };
+
+// Graphics.OpenGL.Scaling: the filter follows from the copy of the game.
+const i32 OPENGL_FILTER_NOT_CHOSEN = -1;
+
 // Where an option's value comes from: the player's file, then the
 // shipped defaults, then #common.ini, then the default given.
 class TOptionSource {
@@ -106,7 +122,7 @@ private:
 
 bool FileExists(const std::string& path)
 {
-    return GetFileAttributesA(path.c_str()) != 0xFFFFFFFF;
+    return GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 bool FileBesideExecutable(const char* name)
@@ -135,8 +151,8 @@ bool GogCopy()
 }
 
 // Graphics.Threads 0 means "not chosen": one thread a processor, at most
-// 16, and at most 4 before Windows Vista. Any count is then held to 1..16
-// and to the processors there are.
+// TScalerThreads::MAX_THREADS, and at most 4 before Windows Vista. Any count
+// is then held to at least one and to the processors there are.
 i32 ScalingThreadCount(i32 setting)
 {
     SYSTEM_INFO system;
@@ -144,13 +160,13 @@ i32 ScalingThreadCount(i32 setting)
     i32 processors = static_cast<i32>(system.dwNumberOfProcessors);
     if (processors < 1)
         processors = 1;
-    if (processors > 16)
-        processors = 16;
-    if (setting == 0) {
+    if (processors > TScalerThreads::MAX_THREADS)
+        processors = TScalerThreads::MAX_THREADS;
+    if (setting == SCALING_THREADS_AUTOMATIC) {
+        const i32 mostBeforeVista = 4;
         setting = processors;
-        const i32 windowsMajor = LOBYTE(LOWORD(GetVersion()));
-        if (windowsMajor < 6 && setting > 4)
-            setting = 4;
+        if (!WindowsVistaOrLater() && setting > mostBeforeVista)
+            setting = mostBeforeVista;
     }
     if (setting < 1)
         setting = 1;
@@ -173,7 +189,7 @@ void THDOptions::Load()
         path[0] = '\0';
     const std::string folder = std::string(path) + "_HD3_Data";
     const DWORD attributes = GetFileAttributesA(folder.c_str());
-    if (attributes == 0xFFFFFFFF || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
+    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
         return;
 
     active = true;
@@ -222,32 +238,37 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     const TOptionSource source(m_settings, defaults, common);
 
     language = source.PlayerString("Language", "#en.ini");
-    resolutionX = source.PlayerNumber("Graphics.Resolution", 0, 1);
-    resolutionY = source.PlayerNumber("Graphics.Resolution", 1, 1);
-    hiRezCore = source.PlayerNumber("UI.HiRezCore", 0, 1) != 0;
-    presentationMode = source.Number("Graphics.v2.Mode", 0, -1);
-    if (presentationMode < 0 || presentationMode >= 7)
-        presentationMode = SteamCopy() ? 6 : 5;
+    resolutionX = source.PlayerNumber("Graphics.Resolution", RESOLUTION_WIDTH,
+                                      RESOLUTION_NOT_CHOSEN);
+    resolutionY = source.PlayerNumber("Graphics.Resolution", RESOLUTION_HEIGHT,
+                                      RESOLUTION_NOT_CHOSEN);
+    hiRezCore = source.PlayerNumber("UI.HiRezCore", 0, true) != 0;
+    const i32 mode = source.Number("Graphics.v2.Mode", 0, GRAPHICS_MODE_NOT_CHOSEN);
+    if (mode >= 0 && mode < GRAPHICS_MODE_COUNT)
+        presentationMode = static_cast<EGraphicsMode>(mode);
+    else
+        presentationMode = SteamCopy() ? GRAPHICS_MODE_OPENGL_32 : GRAPHICS_MODE_GDI_32_RESIZABLE;
     maximizedMode = source.Flag("Graphics.MaximizedMode", false);
     fullscreenMinimize = source.Flag("Graphics.Fullscreen.Minimize", false);
-    windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, 2);
-    gdiScalingFilter = source.Number("Graphics.GDI.Scaling", 0, 2);
-    LoadOpenGlOptions(source.Number("Graphics.OpenGL.Scaling", 0, -1));
-    scalingThreads = source.Number("Graphics.Threads", 0, 0);
+    windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, WINDOW_SCALING_2X_SHARPER);
+    gdiScalingFilter = source.Number("Graphics.GDI.Scaling", 0, GDI_SCALING_2X_SHARPER);
+    LoadOpenGlOptions(source.Number("Graphics.OpenGL.Scaling", 0, OPENGL_FILTER_NOT_CHOSEN));
+    scalingThreads = source.Number("Graphics.Threads", 0, SCALING_THREADS_AUTOMATIC);
     newTrue32 = source.Number("Graphics.NewTrue32", 0, 0);
     systemCursors = source.Flag("Graphics.SystemCursors", true);
-    adventureMapThreads = source.Number("Graphics.AdvMap.Threads", 0, -1);
+    adventureMapThreads = source.Number("Graphics.AdvMap.Threads", 0, MAP_THREADS_PER_PROCESSOR);
     adventureMapShowFps = source.Flag("Graphics.AdvMap.ShowFPS", false);
 
-    higherFps = source.PlayerNumber("UI.AdvMgr.HigherFPS", 0, 2);
-    dragMap = source.Number("UI.AdvMgr.DragMap", 0, 1);
-    clipCursor = source.Number("UI.ClipCursor", 0, 1);
+    higherFps = source.PlayerNumber("UI.AdvMgr.HigherFPS", 0, HIGHER_FPS_WHEN_FAST);
+    dragMap = source.Number("UI.AdvMgr.DragMap", 0, DRAG_MAP_ON);
+    clipCursor = source.Number("UI.ClipCursor", 0, CLIP_CURSOR_WHILE_CTRL);
     darkTransitions = source.Flag("UI.DarkTransitions", true);
     battleHighlightOnHover = source.Flag("UI.Battle.HighlightOnHover", false);
     battleLavaShadingWhite = source.Flag("UI.Battle.Highlight.Lava.White", true);
     scenarioFolders = source.Flag("UI.Ext.ScenarioMgr.Folders", true);
     townShowsAvailableCreatures = source.Flag("UI.Ext.TownMgr.AvailableInsteadGrowth", true);
-    quickArmyManagementMode = source.Number("UI.QuickArmyManagementMode", 0, 0);
+    quickArmyManagementMode
+        = source.Number("UI.QuickArmyManagementMode", 0, QUICK_ARMY_SAME_CREATURE);
     recruitAutoSet = source.Flag("UI.RecruitDlg.AutoSet", true);
     recruitAutoSetMax = source.Flag("UI.RecruitDlg.AutoSet.Max", false);
     tavernInviteHero = source.Flag("UI.Tavern.InviteHero", false);
@@ -262,7 +283,7 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     hackyHack = source.Number("Hacky.Hack", 0, 0);
 
     noCD = source.Flag("Sys.NoCD", true);
-    cpuIdleMode = source.Number("Sys.CPU.SmartReduceUsage", 0, 1);
+    cpuIdleMode = source.Number("Sys.CPU.SmartReduceUsage", 0, CPU_IDLE_UNLESS_INPUT);
     preferencesInSettingsFile = source.Flag("Sys.WriteToIniInsteadRegistry", true);
     useSingleCpuCore = source.Flag("Sys.UseSingleCpuCore", false);
     unlockGogOverlay = source.Flag("Sys.UnlockGogOverlay", false);
@@ -272,18 +293,18 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     if (unlockGogOverlay && GogCopy() && presentationMode != GRAPHICS_MODE_OPENGL
             && presentationMode != GRAPHICS_MODE_OPENGL_32)
         presentationMode = GRAPHICS_MODE_OPENGL_32;
-    if (higherFps > 1) {
+    if (higherFps > HIGHER_FPS_ON) {
         const bool openGl = presentationMode == GRAPHICS_MODE_OPENGL
             || presentationMode == GRAPHICS_MODE_OPENGL_32;
-        higherFps = openGl ? 1 : 2;
+        higherFps = openGl ? HIGHER_FPS_ON : HIGHER_FPS_WHEN_FAST;
     }
     fullCrashDump = source.Flag("Sys.FullDump", false);
     newerSoundLibraries = source.Flag("Sound.NewerLibraries", true);
     debugInstanceCount = source.PlayerNumber("Debug.Multi.Count", 0, 0);
-    autoLobbyIn = source.PlayerNumber("Sys.AutoLobbyIn", 0, 0) != 0;
+    autoLobbyIn = source.PlayerNumber("Sys.AutoLobbyIn", 0, false) != 0;
     scalingThreads = ScalingThreadCount(scalingThreads);
     if (useSingleCpuCore) {
-        adventureMapThreads = 0;
+        adventureMapThreads = MAP_THREADS_OFF;
         scalingThreads = 1;
     }
 
@@ -303,8 +324,8 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     const i32 settingCount = m_settings.ValueCount("UI.Ext.ScenarioMgr.Settings");
     for (i32 setting = 0; setting < settingCount; ++setting)
         scenarioSettings.push_back(m_settings.GetInt("UI.Ext.ScenarioMgr.Settings", setting, 0));
-    windowX = source.PlayerNumber("Window.Position", 0, 0);
-    windowY = source.PlayerNumber("Window.Position", 1, 0);
+    windowX = source.PlayerNumber("Window.Position", POSITION_X, 0);
+    windowY = source.PlayerNumber("Window.Position", POSITION_Y, 0);
     windowMonitor = source.PlayerString("Window.Monitor", "");
 }
 
@@ -324,27 +345,39 @@ std::string OpenGlColorKey(i32 channel, const char* name)
     return OpenGlKey("Colors.") + kOpenGlChannelNames[channel] + name;
 }
 
+// How many thousandths make a whole.
+const u32 THOUSANDTHS = 1000;
+
+// The colours the game draws: hue and saturation as they are, and in
+// thousandths a gamma that is a straight line (TOpenGlColors::Reset).
+const float UNCHANGED_COLOR = 0.5f;
+const i32 UNCHANGED_GAMMA = 500;
+
 float FromThousandths(u32 value)
 {
-    return value > 1000 ? 1.0f : static_cast<float>(value) / 1000.0f;
+    return value > THOUSANDTHS
+        ? 1.0f : static_cast<float>(value) / static_cast<float>(THOUSANDTHS);
 }
 
 i32 ToThousandths(float value)
 {
-    return static_cast<i32>(value * 1000.0f + 0.5f);
+    return static_cast<i32>(value * static_cast<float>(THOUSANDTHS) + 0.5f);
 }
 
 // Two thousandths in one number: the first in the low 16 bits.
+const u32 FIRST_VALUE_MASK = 0xffff;
+const i32 SECOND_VALUE_SHIFT = 16;
+
 void SplitThousandths(i32 both, float& first, float& second)
 {
     const u32 bits = static_cast<u32>(both);
-    first = FromThousandths(bits & 0xffff);
-    second = FromThousandths(bits >> 16);
+    first = FromThousandths(bits & FIRST_VALUE_MASK);
+    second = FromThousandths(bits >> SECOND_VALUE_SHIFT);
 }
 
 i32 JoinThousandths(float first, float second)
 {
-    return ToThousandths(first) | (ToThousandths(second) << 16);
+    return ToThousandths(first) | (ToThousandths(second) << SECOND_VALUE_SHIFT);
 }
 
 // The left and right end of a channel's levels, which only count when the
@@ -371,23 +404,26 @@ void THDOptions::LoadOpenGlOptions(i32 filter)
     openGl.renderer = m_settings.GetInt(OpenGlKey("Renderer").c_str(), 0, OPENGL_RENDERER_AUTO);
     if (openGl.renderer < OPENGL_RENDERER_AUTO || openGl.renderer > OPENGL_RENDERER_3)
         openGl.renderer = OPENGL_RENDERER_AUTO;
-    openGl.useSingleWindow = m_settings.GetInt(OpenGlKey("UseSingleWindow").c_str(), 0, 0);
-    openGl.childResizeMode = m_settings.GetInt(OpenGlKey("ChildResizeMode").c_str(), 0, -1);
-    openGl.keepAspect = m_settings.GetInt(OpenGlKey("Aspect").c_str(), 0, 1) != 0;
+    openGl.useSingleWindow
+        = m_settings.GetInt(OpenGlKey("UseSingleWindow").c_str(), 0, OPENGL_WINDOW_CHILD);
+    openGl.childResizeMode
+        = m_settings.GetInt(OpenGlKey("ChildResizeMode").c_str(), 0, OPENGL_CHILD_SIZE_AUTO);
+    openGl.keepAspect = m_settings.GetInt(OpenGlKey("Aspect").c_str(), 0, true) != 0;
     openGl.vSync = m_settings.GetInt(OpenGlKey("VSync").c_str(), 0, 1);
-    openGl.benchmark = m_settings.GetInt(OpenGlKey("Benchmark").c_str(), 0, 0) != 0;
-    openGl.showFps = m_settings.GetInt(OpenGlKey("ShowFPS").c_str(), 0, 0) != 0;
+    openGl.benchmark = m_settings.GetInt(OpenGlKey("Benchmark").c_str(), 0, false) != 0;
+    openGl.showFps = m_settings.GetInt(OpenGlKey("ShowFPS").c_str(), 0, false) != 0;
 
     TOpenGlColors& colors = openGl.colors;
     SplitThousandths(m_settings.GetInt(OpenGlKey("Colors.HueSat").c_str(), 0,
-                                       JoinThousandths(0.5f, 0.5f)),
+                                       JoinThousandths(UNCHANGED_COLOR, UNCHANGED_COLOR)),
                      colors.hue, colors.saturation);
     for (i32 channel = 0; channel < TOpenGlColors::CHANNEL_COUNT; ++channel) {
         ReadLevelEnds(m_settings, OpenGlColorKey(channel, "Input"), colors.inputLeft[channel],
                       colors.inputRight[channel]);
         ReadLevelEnds(m_settings, OpenGlColorKey(channel, "Output"), colors.outputLeft[channel],
                       colors.outputRight[channel]);
-        const i32 gamma = m_settings.GetInt(OpenGlColorKey(channel, "Gamma").c_str(), 0, 500);
+        const i32 gamma = m_settings.GetInt(OpenGlColorKey(channel, "Gamma").c_str(), 0,
+                                            UNCHANGED_GAMMA);
         colors.gamma[channel] = gamma < 0 ? 0.0f : FromThousandths(static_cast<u32>(gamma));
     }
 }
@@ -434,24 +470,27 @@ void THDOptions::ReadMenuPlaces(const THDIni& pack)
 {
     static const char buttons[] = "MainMenuItemsRects";
     static const char sign[] = "NewLoadGameRect";
-    if (pack.GetInt("ReplaceMainMenuItems", 0, 0) == 1
-        && pack.ValueCount(buttons) >= 4 * MENU_BUTTON_COUNT) {
+    // No other number is a yes here.
+    const i32 replaced = 1;
+    if (pack.GetInt("ReplaceMainMenuItems", 0, false) == replaced
+        && pack.ValueCount(buttons) >= PLACE_VALUES * MENU_BUTTON_COUNT) {
         for (i32 item = 0; item < MENU_BUTTON_COUNT; ++item) {
             TMenuPlace& place = menuPlaces[item];
-            place.x = pack.GetInt(buttons, 4 * item, 0);
-            place.y = pack.GetInt(buttons, 4 * item + 1, 0);
-            place.width = pack.GetInt(buttons, 4 * item + 2, 0);
-            place.height = pack.GetInt(buttons, 4 * item + 3, 0);
+            place.x = pack.GetInt(buttons, PLACE_VALUES * item + PLACE_X, 0);
+            place.y = pack.GetInt(buttons, PLACE_VALUES * item + PLACE_Y, 0);
+            place.width = pack.GetInt(buttons, PLACE_VALUES * item + PLACE_WIDTH, 0);
+            place.height = pack.GetInt(buttons, PLACE_VALUES * item + PLACE_HEIGHT, 0);
         }
     }
-    if (pack.GetInt("ReplaceNewLoadGame", 0, 0) == 1 && pack.ValueCount(sign) >= 4) {
+    if (pack.GetInt("ReplaceNewLoadGame", 0, false) == replaced
+        && pack.ValueCount(sign) >= PLACE_VALUES) {
         TMenuPlace& place = menuPlaces[MENU_NEW_LOAD_SIGN];
-        place.x = pack.GetInt(sign, 0, 0);
-        place.y = pack.GetInt(sign, 1, 0);
-        place.width = pack.GetInt(sign, 2, 0);
-        place.height = pack.GetInt(sign, 3, 0);
+        place.x = pack.GetInt(sign, PLACE_X, 0);
+        place.y = pack.GetInt(sign, PLACE_Y, 0);
+        place.width = pack.GetInt(sign, PLACE_WIDTH, 0);
+        place.height = pack.GetInt(sign, PLACE_HEIGHT, 0);
     }
-    if (pack.GetInt("NotPlaySodCredits", 0, 0) != 0)
+    if (pack.GetInt("NotPlaySodCredits", 0, false) != 0)
         noMenuFilm = true;
 }
 
@@ -535,8 +574,8 @@ void THDOptions::SetWindowPlace(i32 x, i32 y, const char* monitor)
 {
     windowX = x;
     windowY = y;
-    m_settings.SetInt("Window.Position", 0, x);
-    m_settings.SetInt("Window.Position", 1, y);
+    m_settings.SetInt("Window.Position", POSITION_X, x);
+    m_settings.SetInt("Window.Position", POSITION_Y, y);
     if (monitor) {
         windowMonitor = monitor;
         m_settings.SetString("Window.Monitor", 0, monitor);
@@ -588,23 +627,26 @@ void AddResourceFolders()
 {
     const THDOptions& options = gHDOptions;
     AddResourceFolder(options.DataPath("Common"));
+    // The folder of "#en.ini" is "#en".
     std::string languageFolder = options.language;
-    if (languageFolder.size() == 7)
-        languageFolder.erase(3);
+    if (languageFolder.size() == sizeof("#en.ini") - 1)
+        languageFolder.erase(sizeof("#en") - 1);
     AddResourceFolder(options.DataPath(("Lang\\" + languageFolder).c_str()));
     const std::string cosmetic = options.DataPath("Common\\Fix.Cosmetic");
     if (kHDFixCosmetic && FileExists(cosmetic))
         AddResourceFolder(cosmetic);
     const std::string russianFonts = options.DataPath("Common\\Rus.Fonts");
-    if ((strnicmp(options.language.c_str(), "#ru", 3) == 0 || RussianWindows())
+    if ((strnicmp(options.language.c_str(), "#ru", sizeof("#ru") - 1) == 0 || RussianWindows())
         && FileExists(russianFonts))
         AddResourceFolder(russianFonts);
     AddResourceFolder(options.DataPath(("Compability\\" + options.editionPack).c_str()));
     // This edition leaves out packs whose names begin SuperFix_Common.
+    const size_t skippedLength = sizeof("SuperFix_Common") - 1;
     for (size_t pack = 0; pack < options.packs.size(); ++pack) {
         const std::string& packName = options.packs[pack];
         const std::string packFolder = options.DataPath(("Packs\\" + packName).c_str());
-        if (FileExists(packFolder) && strnicmp(packName.c_str(), "SuperFix_Common", 15) != 0)
+        if (FileExists(packFolder)
+            && strnicmp(packName.c_str(), "SuperFix_Common", skippedLength) != 0)
             AddResourceFolder(packFolder);
     }
 }
@@ -617,7 +659,8 @@ void UseSingleProcessor()
     HANDLE process = GetCurrentProcess();
     if (!GetProcessAffinityMask(process, &processMask, &systemMask) || systemMask == 0)
         return;
-    DWORD last = 0x80000000;
+    const DWORD highestProcessor = 0x80000000;
+    DWORD last = highestProcessor;
     while (!(systemMask & last))
         last >>= 1;
     SetProcessAffinityMask(process, last);
@@ -640,10 +683,11 @@ Bitmap816* HDRequiredPicture(const char* fileName)
 {
     Bitmap816* picture = ResourceManager::LoadOverrideBitmap816(fileName);
     if (!picture) {
-        char message[MAX_PATH + 64];
+        const i32 roomForText = 64;
+        char message[MAX_PATH + roomForText];
         sprintf(message, "File %.*s not found. Please, reinstall HoMM3 HD+.", MAX_PATH, fileName);
         MessageBoxA(NULL, message, "Error", MB_ICONHAND);
-        exit(0);
+        exit(EXIT_SUCCESS);
     }
     return picture;
 }

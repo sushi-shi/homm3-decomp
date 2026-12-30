@@ -34,6 +34,8 @@ namespace {
 
 const char kReportName[] = "HD_CRASH_LOG.TXT";
 const char kDumpName[] = "hd_crash.dmp";
+// Windows gives no thread this id.
+const DWORD kNoThread = 0;
 
 char g_reportPath[MAX_PATH];
 char g_dumpPath[MAX_PATH];
@@ -42,8 +44,8 @@ HANDLE g_written = NULL;
 
 HANDLE g_report = INVALID_HANDLE_VALUE;
 EXCEPTION_POINTERS* g_failure = NULL;
-DWORD g_failedThread = 0;
-DWORD g_reportThread = 0;
+DWORD g_failedThread = kNoThread;
+DWORD g_reportThread = kNoThread;
 bool g_tellPlayer = false;
 
 void Write(const char* format, ...)
@@ -79,12 +81,18 @@ void WriteAddress(const char* label, const void* address)
 
 void WriteException()
 {
+    // What Windows adds to an access violation: not 0 when the memory was
+    // to be written, and the address that could not be reached.
+    enum { ACCESS_WRITES, ACCESS_ADDRESS, ACCESS_PARAMETERS };
+
     const EXCEPTION_RECORD& record = *g_failure->ExceptionRecord;
     Write("  code 0x%08X, thread %u\r\n", record.ExceptionCode, g_failedThread);
     WriteAddress("  at ", record.ExceptionAddress);
-    if (record.ExceptionCode == EXCEPTION_ACCESS_VIOLATION && record.NumberParameters >= 2)
-        Write("  %s 0x%08X\r\n", record.ExceptionInformation[0] ? "writing" : "reading",
-              record.ExceptionInformation[1]);
+    if (record.ExceptionCode == EXCEPTION_ACCESS_VIOLATION
+        && record.NumberParameters >= ACCESS_PARAMETERS)
+        Write("  %s 0x%08X\r\n",
+              record.ExceptionInformation[ACCESS_WRITES] ? "writing" : "reading",
+              record.ExceptionInformation[ACCESS_ADDRESS]);
 }
 
 void WriteRegisters()
@@ -104,13 +112,14 @@ void WriteRegisters()
 //                  +--> | its caller's ebp | return address |
 void WriteStack()
 {
+    enum { CALLERS_FRAME, RETURN_ADDRESS, FRAME_WORDS };
     const i32 deepest = 100;
     const DWORD* frame = reinterpret_cast<const DWORD*>(g_failure->ContextRecord->Ebp);
     for (i32 depth = 0; depth < deepest; ++depth) {
-        if (IsBadReadPtr(frame, 2 * sizeof(DWORD)))
+        if (IsBadReadPtr(frame, FRAME_WORDS * sizeof(DWORD)))
             break;
-        WriteAddress("  ", reinterpret_cast<const void*>(frame[1]));
-        const DWORD* caller = reinterpret_cast<const DWORD*>(frame[0]);
+        WriteAddress("  ", reinterpret_cast<const void*>(frame[RETURN_ADDRESS]));
+        const DWORD* caller = reinterpret_cast<const DWORD*>(frame[CALLERS_FRAME]);
         if (caller <= frame)
             break;
         frame = caller;
@@ -250,12 +259,13 @@ DWORD WINAPI ReportThread(void*)
 
 void ReportFailure(EXCEPTION_POINTERS* failure, bool tellPlayer)
 {
-    static LONG reporting = 0;
+    enum { NOT_REPORTING, REPORTING };
+    static LONG reporting = NOT_REPORTING;
     // A thread that cannot start, because the failure holds a lock of
     // Windows, must not keep the game from ending.
     const DWORD patience = 60000;
 
-    if (InterlockedExchange(&reporting, 1)) {
+    if (InterlockedExchange(&reporting, REPORTING)) {
         // The report itself failed: the process ends. Another thread waits
         // for the process to end.
         if (GetCurrentThreadId() != g_reportThread)
@@ -272,7 +282,7 @@ void ReportFailure(EXCEPTION_POINTERS* failure, bool tellPlayer)
             WaitForSingleObject(thread, INFINITE);
         CloseHandle(thread);
     }
-    InterlockedExchange(&reporting, 0);
+    InterlockedExchange(&reporting, NOT_REPORTING);
 }
 
 LONG WINAPI CrashFilter(EXCEPTION_POINTERS* failure)

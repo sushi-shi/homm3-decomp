@@ -9,6 +9,7 @@
 #include "button.h"
 #include "dialogbox.h"
 #include "border.h"
+#include "canvas.h"
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
 #include "combatcontrolsubwindow.h"
@@ -176,7 +177,8 @@ namespace {
 bool HasHDPicture(const char* name)
 {
     std::string bmpName = name;
-    bmpName.replace(bmpName.size() - 3, 3, "bmp");
+    const u32 extensionLength = 3;
+    bmpName.replace(bmpName.size() - extensionLength, extensionLength, "bmp");
     return ResourceManager::FindOverrideFile(name)
         || ResourceManager::FindOverrideFile(bmpName.c_str());
 }
@@ -186,6 +188,20 @@ bool HasPanelPictures(const char* controlBar, const char* placementBar)
 {
     return HasHDPicture(controlBar) && HasHDPicture(placementBar);
 }
+
+// The hero and creature panels. On the battlefield they stand at its left
+// and right edges. Beside the battle window they stand a gap away from it,
+// the hero panels at its top and the creature panels a little lower than
+// on the battlefield.
+enum ESidePanelLayout {
+    SIDE_PANEL_EDGE = 1,
+    SIDE_PANEL_GAP = 6,
+    HERO_PANEL_Y = 135,
+    HERO_PANEL_BESIDE_Y = -4,
+    VERBOSE_PANEL_Y = 267,
+    COMPACT_PANEL_Y = 429,
+    CREATURE_PANEL_BESIDE_DROP = 4
+};
 }
 
 ECombatPanelLayout TCombatWindow::ChooseLayout()
@@ -209,9 +225,11 @@ void TCombatWindow::PlaceBattleWindow(ECombatPanelLayout layout)
 {
     gScreen.battleHeight = WindowHeight(layout);
     if (layout == COMBAT_PANEL_QUEUE)
-        gScreen.battleY = (gScreen.height - kHDFullExtensionsHeight) / 2 + 12;
+        gScreen.battleY = (gScreen.height - kHDFullExtensionsHeight) / 2
+            + (kHDFullExtensionsHeight - (COMBAT_AREA_HEIGHT + QUEUE_PANEL_HEIGHT)) / 2;
     else if (layout == COMBAT_PANEL_STATUS_LINE)
-        gScreen.battleY = gScreen.originY - 11;
+        gScreen.battleY = gScreen.originY
+            - (COMBAT_AREA_HEIGHT + STATUS_LINE_PANEL_HEIGHT - LAYOUT_HEIGHT) / 2;
     else
         gScreen.battleY = gScreen.originY;
 }
@@ -282,32 +300,43 @@ TCombatWindow::TCombatWindow(bool do_placement)
     //   | C | |                              | | C |
     //   +---+ +------------------------------+ +---+
     const bool beside = HeroPanelsBeside();
-    const i32 panelWidth = 78;
-    const i32 leftX = beside ? max(1 - (panelWidth + 6), -gScreen.battleX) : 1;
+    const i32 panelWidth = TCombatHeroSubWindow::PANEL_WIDTH;
+    const i32 rightEdge = LAYOUT_WIDTH - SIDE_PANEL_EDGE;
+    const i32 leftX = beside
+        ? max(SIDE_PANEL_EDGE - (panelWidth + SIDE_PANEL_GAP), -gScreen.battleX)
+        : i32(SIDE_PANEL_EDGE);
     const i32 rightX = beside
-        ? min(panelWidth + 727, LAYOUT_WIDTH - panelWidth + gScreen.battleX) : 721;
-    const i32 heroY = beside ? max(-gScreen.battleY, -4) : 135;
-    const i32 lift = beside ? 4 : 0;
+        ? min(rightEdge + SIDE_PANEL_GAP, LAYOUT_WIDTH - panelWidth + gScreen.battleX)
+        : rightEdge - panelWidth;
+    const i32 heroY = beside
+        ? max(-gScreen.battleY, i32(HERO_PANEL_BESIDE_Y)) : i32(HERO_PANEL_Y);
+    const i32 lift = beside ? i32(CREATURE_PANEL_BESIDE_DROP) : 0;
     m_heroSubWindows[COMBAT_ATTACKER] =
-        new TCombatHeroSubWindow(leftX, heroY, panelWidth, 202, this);
+        new TCombatHeroSubWindow(leftX, heroY, panelWidth, TCombatHeroSubWindow::PANEL_HEIGHT,
+                                 this);
     m_heroSubWindows[COMBAT_DEFENDER] =
-        new TCombatHeroSubWindow(rightX, heroY, panelWidth, 202, this,
+        new TCombatHeroSubWindow(rightX, heroY, panelWidth, TCombatHeroSubWindow::PANEL_HEIGHT,
+                                 this,
                                  beside && HasHDPicture("CHrPo2.pcx") ? "CHrPo2.pcx" : "CHrPop.pcx");
     m_creatureSubWindows[VERBOSE_LEFT] =
         new TCombatCreatureSubWindow(
-            leftX, 267 + lift, panelWidth, 288, this,
+            leftX, VERBOSE_PANEL_Y + lift, panelWidth,
+            TCombatCreatureSubWindow::VERBOSE_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[VERBOSE_RIGHT] =
         new TCombatCreatureSubWindow(
-            rightX, 267 + lift, panelWidth, 288, this,
+            rightX, VERBOSE_PANEL_Y + lift, panelWidth,
+            TCombatCreatureSubWindow::VERBOSE_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[COMPACT_LEFT] =
         new TCombatCreatureSubWindow(
-            leftX, 429 + lift, panelWidth, 126, this,
+            leftX, COMPACT_PANEL_Y + lift, panelWidth,
+            TCombatCreatureSubWindow::COMPACT_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
     m_creatureSubWindows[COMPACT_RIGHT] =
         new TCombatCreatureSubWindow(
-            rightX, 429 + lift, panelWidth, 126, this,
+            rightX, COMPACT_PANEL_Y + lift, panelWidth,
+            TCombatCreatureSubWindow::COMPACT_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
 
     m_recentMessageLines = 0;
@@ -680,17 +709,20 @@ void TCombatWindow::PlaceStatusLine()
     }
     if (m_layout == COMBAT_PANEL_STATUS_LINE)
         m_statusLine = new bitmapBackedTextWidget(
-            4, 600, 792, 18, "", "smalfont.fnt", "hd_tstat.pcx", font::PRIMARY,
+            FRAMED_SCREEN_STATUS_X, LAYOUT_HEIGHT, FRAMED_SCREEN_STATUS_WIDTH,
+            STATUS_BAR_HEIGHT, "", "smalfont.fnt", "hd_tstat.pcx", font::PRIMARY,
             COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
             widget::TEXT_WIDGET);
     else if (m_layout == COMBAT_PANEL_QUEUE)
         m_statusLine = new bitmapBackedTextWidget(
-            103, 616, 594, 19, "", "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
+            QUEUE_STATUS_X, COMBAT_AREA_HEIGHT + QUEUE_STATUS_Y, QUEUE_STATUS_WIDTH,
+            QUEUE_STATUS_HEIGHT, "", "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
             COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
             widget::TEXT_WIDGET);
     if (m_layout == COMBAT_PANEL_QUEUE) {
-        m_messageArea = new border(103, 616, 594, 19, TCombatControlSubWindow::COMBAT_LOG_AREA_ID,
-                                   widget::BORDER);
+        m_messageArea = new border(QUEUE_STATUS_X, COMBAT_AREA_HEIGHT + QUEUE_STATUS_Y,
+                                   QUEUE_STATUS_WIDTH, QUEUE_STATUS_HEIGHT,
+                                   TCombatControlSubWindow::COMBAT_LOG_AREA_ID, widget::BORDER);
     } else if (HasCombatLog() && m_controlSubWindow && m_controlSubWindow->m_rolloverWidget) {
         const widget* messages = m_controlSubWindow->m_rolloverWidget;
         m_messageArea = new border(messages->x, messages->y, messages->width, messages->height,
@@ -729,8 +761,6 @@ bool TCombatWindow::WheelScrollsMessages() const
 }
 
 namespace {
-enum { COMBAT_LOG_FRAME_ID = 200 };
-
 // The log window's scroller, from the window's opening to its first
 // message.
 type_text_scroller* g_combatLogScroller = NULL;
@@ -788,24 +818,30 @@ void TCombatWindow::ShowCombatLog()
 
     const i32 width = 640;
     const i32 height = 464;
+    const i32 pictureMargin = 32;
+    const i32 closeX = (width - DIALOG_BUTTON_WIDTH) / 2;
+    const i32 closeY = 403;
     // The game's dialog box would round the height up to 512.
     TDialogBox log(heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
     log.x = CenteredPopupX(width);
     log.y = CenteredPopupY(height);
     log.width = width;
     log.height = height;
-    AddDialogBoxFrame(log, COMBAT_LOG_FRAME_ID, gpGame->GetLocalPlayerGamePos());
+    AddDialogBoxFrame(log, POPUP_FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
 
     std::vector<widget*> widgets;
-    widgets.push_back(new bitmapBorder(32, 32, 576, 355, NO_WIDGET_ID, "CombaLog.pcx",
+    widgets.push_back(new bitmapBorder(pictureMargin, pictureMargin, width - 2 * pictureMargin,
+                                       355, NO_WIDGET_ID, "CombaLog.pcx",
                                        widget::BITMAP_BORDER));
     type_text_scroller* scroller = new type_text_scroller(
         text.c_str(), 38, 34, 567, 350, "medfont.fnt", font::PRIMARY, slider::BROWN);
     widgets.push_back(scroller);
-    widgets.push_back(new bitmapBorder(287, 402, 66, 32, NO_WIDGET_ID, "Box64x30.pcx",
+    widgets.push_back(new bitmapBorder(closeX - 1, closeY - 1, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+                                       NO_WIDGET_ID, "Box64x30.pcx",
                                        widget::BITMAP_BORDER));
-    button* close = new button(288, 403, 64, 30, DIALOG_RETURN_CANCEL, "iCancel.def",
-                               0, 1, false, KEYCODE_ENTER);
+    button* close = new button(closeX, closeY, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+                               DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal,
+                               button::eButtonSelected, false, KEYCODE_ENTER);
     close->set_hotkey(KEYCODE_ESCAPE);
     widgets.push_back(close);
     for (u32 added = 0; added < widgets.size(); added++)
@@ -834,13 +870,14 @@ void TCombatWindow::DrawWindow(bool update, i32 low, i32 high)
 void TCombatWindow::PlaceChatEdit()
 {
     const bool statusLine = m_layout == COMBAT_PANEL_QUEUE;
-    m_chatEdit->x = statusLine ? 103 : 214;
-    m_chatEdit->y = statusLine ? 616 : 563;
-    m_chatEdit->width = statusLine ? 594 : 400;
-    m_chatEdit->height = statusLine ? 19 : 32;
-    m_chatEdit->textX = m_chatEdit->x + 3;
+    const i32 textMargin = 3;
+    m_chatEdit->x = statusLine ? QUEUE_STATUS_X : MESSAGE_AREA_X;
+    m_chatEdit->y = COMBAT_AREA_HEIGHT + (statusLine ? QUEUE_STATUS_Y : MESSAGE_AREA_Y);
+    m_chatEdit->width = statusLine ? QUEUE_STATUS_WIDTH : MESSAGE_AREA_WIDTH;
+    m_chatEdit->height = statusLine ? QUEUE_STATUS_HEIGHT : MESSAGE_AREA_HEIGHT;
+    m_chatEdit->textX = m_chatEdit->x + textMargin;
     m_chatEdit->textY = m_chatEdit->y;
-    m_chatEdit->textWidth = m_chatEdit->width - 6;
+    m_chatEdit->textWidth = m_chatEdit->width - 2 * textMargin;
     m_chatEdit->textHeight = m_chatEdit->height;
     ResourceManager::Dispose(m_chatEdit->textBack);
     m_chatEdit->textBack = ResourceManager::GetBitmap816(
@@ -887,7 +924,7 @@ void TCombatWindow::SetBattleQueueShown(bool shown)
     PlaceStatusLine();
     gScreen.battleHeight = WindowHeight(layout);
     SetHeight(gScreen.battleHeight);
-    gpCombatManager->bBackgroundDrawn = 0;
+    gpCombatManager->bBackgroundDrawn = false;
     gpCombatManager->DrawFrame();
     gpCombatManager->SetControlButtons();
     UpdateBattleQueue();
@@ -911,7 +948,7 @@ bool TCombatWindow::HandleQueueMessage(message& msg)
 
     if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN && stack) {
         if (stack->gridIndex >= 0 && stack->gridIndex < COMBAT_GRID_CELLS)
-            gpCombatManager->ViewArmy(stack, 1);
+            gpCombatManager->ViewArmy(stack, true);
         return true;
     }
     if (msg.id != MESSAGE_MOUSE_MOVE)
@@ -949,7 +986,8 @@ army* TCombatWindow::QueueStackAt(i32 windowX, i32 windowY) const
 
 bool TCombatWindow::HeroPanelsBeside()
 {
-    return gHDOptions.active && gScreen.width >= LAYOUT_WIDTH + 2 * 78;
+    return gHDOptions.active
+        && gScreen.width >= LAYOUT_WIDTH + 2 * TCombatHeroSubWindow::PANEL_WIDTH;
 }
 
 // Not in quick combat or the tutorial, nor with the creature information

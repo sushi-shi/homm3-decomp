@@ -416,8 +416,7 @@ const char* const kRcasSharpen[] = {
 // library is only opened as a file with resources, never run.
 std::string ReadHdProgram(HMODULE library, i32 id)
 {
-    const HRSRC resource = FindResourceA(library, MAKEINTRESOURCEA(id),
-                                         MAKEINTRESOURCEA(10)); // RT_RCDATA
+    const HRSRC resource = FindResourceA(library, MAKEINTRESOURCEA(id), RT_RCDATA);
     if (!resource)
         return std::string();
     const HGLOBAL memory = LoadResource(library, resource);

@@ -16,6 +16,9 @@
 // random map's template, roads and teams, names on a right click.
 bool HDScenarioExtensions();
 
+// The places of the list below that are written as 0 and never read.
+const i32 SCENARIO_UNUSED_SETTINGS = 3;
+
 // The choices of the new game window kept in the settings file,
 // UI.Ext.ScenarioMgr.Settings, as a list of numbers in this order. The
 // difficulty is written whenever a game starts, the random map's
@@ -30,9 +33,8 @@ enum EScenarioSetting {
     SCENARIO_SETTING_WATER,
     SCENARIO_SETTING_MONSTERS,
     SCENARIO_SETTING_TEMPLATE,
-    // Three places written as 0 and never read.
     SCENARIO_SETTING_UNUSED,
-    SCENARIO_SETTING_DIRT_ROADS = SCENARIO_SETTING_UNUSED + 3,
+    SCENARIO_SETTING_DIRT_ROADS = SCENARIO_SETTING_UNUSED + SCENARIO_UNUSED_SETTINGS,
     SCENARIO_SETTING_GRAVEL_ROADS,
     SCENARIO_SETTING_COBBLESTONE_ROADS,
     SCENARIO_SETTING_COUNT
@@ -60,11 +62,26 @@ struct TRandomMapTemplate {
     std::string file;
 };
 const std::vector<TRandomMapTemplate>& RandomMapTemplates();
+// The place of the game's own rmg.txt in that list.
+const i32 GAME_TEMPLATE_INDEX = 0;
+
+// The size of a random map in units of a level as large as a small map: the
+// square of its side in small maps, times its levels. These are the maps the
+// window offers, S to XL, each also with an underground (U).
+enum ERandomMapSizeUnits {
+    RANDOM_MAP_UNITS_S = 1,
+    RANDOM_MAP_UNITS_S_U = 2 * RANDOM_MAP_UNITS_S,
+    RANDOM_MAP_UNITS_M = 2 * 2,
+    RANDOM_MAP_UNITS_M_U = 2 * RANDOM_MAP_UNITS_M,
+    RANDOM_MAP_UNITS_L = 3 * 3,
+    RANDOM_MAP_UNITS_L_U = 2 * RANDOM_MAP_UNITS_L,
+    RANDOM_MAP_UNITS_XL = 4 * 4,
+    RANDOM_MAP_UNITS_XL_U = 2 * RANDOM_MAP_UNITS_XL
+};
 
 // What a template allows: the most human players (rows marked as a
-// human start in one template of the file) and the map sizes, in units
-// of a 36 x 36 level (S 1, S+U 2, M 4, M+U 8, L 9, XL 16, L+U 18,
-// XL+U 32), rounded to the sizes the window offers. Islands double the
+// human start in one template of the file) and the map sizes, in the units
+// above, rounded to the sizes the window offers. Islands double the
 // template's sizes, as the generator halves the map for them.
 struct TRandomMapTemplateRange {
     i32 players;

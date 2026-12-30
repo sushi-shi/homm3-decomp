@@ -40,9 +40,9 @@ static TChannelMasks ScreenChannels()
 {
     TChannelMasks masks;
     if (TrueColorScreen()) {
-        masks.red = 0xff0000;
-        masks.green = 0xff00;
-        masks.blue = 0xff;
+        masks.red = kPixel32RedMask;
+        masks.green = kPixel32GreenMask;
+        masks.blue = kPixel32BlueMask;
     } else {
         masks.red = Bitmap16Bit::red_mask;
         masks.green = Bitmap16Bit::green_mask;
@@ -561,15 +561,20 @@ static u32 QuarteringMask()
         | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 2));
 }
 
+const u32 LIGHTEN_COLOR_EIGHTHS = 5;
+const u32 LIGHTEN_WHITE_EIGHTHS = 3;
+const i32 LIGHTEN_EIGHTHS_SHIFT = 3;
+
 static u16 LightenedPixel(u32 pixel)
 {
-    const u32 masks[3] = {
+    const u32 masks[kColorChannels] = {
         Bitmap16Bit::red_mask, Bitmap16Bit::green_mask, Bitmap16Bit::blue_mask
     };
     u32 result = 0;
-    for (i32 channel = 0; channel < 3; ++channel) {
+    for (i32 channel = 0; channel < kColorChannels; ++channel) {
         const u32 mask = masks[channel];
-        result |= (((pixel & mask) * 5 + mask * 3) >> 3) & mask;
+        result |= (((pixel & mask) * LIGHTEN_COLOR_EIGHTHS + mask * LIGHTEN_WHITE_EIGHTHS)
+                   >> LIGHTEN_EIGHTHS_SHIFT) & mask;
     }
     return static_cast<u16>(result);
 }
@@ -577,9 +582,11 @@ static u16 LightenedPixel(u32 pixel)
 static TPixel32 LightenedPixel32(TPixel32 pixel)
 {
     TPixel32 result = 0;
-    for (i32 shift = 0; shift < 24; shift += 8) {
-        const TPixel32 channel = (pixel >> shift) & 0xff;
-        result |= ((channel * 5 + 0xff * 3) >> 3) << shift;
+    for (i32 shift = 0; shift < kPixel32ColorBits; shift += kPixel32ChannelBits) {
+        const TPixel32 channel = (pixel >> shift) & kPixel32ChannelMask;
+        result |= ((channel * LIGHTEN_COLOR_EIGHTHS
+                    + kPixel32ChannelMask * LIGHTEN_WHITE_EIGHTHS)
+                   >> LIGHTEN_EIGHTHS_SHIFT) << shift;
     }
     return result;
 }
@@ -589,7 +596,7 @@ static void ShadeMaskedRows(TPixel* row, i32 pitch, i32 w, i32 h,
                             const u8* maskRow, i32 maskPitch,
                             bool lighten)
 {
-    const u32 quarterMask = sizeof(TPixel) == 4
+    const u32 quarterMask = sizeof(TPixel) == sizeof(TPixel32)
         ? kPixel32QuarterMask : QuarteringMask();
     for (i32 iy = 0; iy < h; ++iy) {
         const u8* maskPixel = maskRow;
@@ -598,7 +605,7 @@ static void ShadeMaskedRows(TPixel* row, i32 pitch, i32 w, i32 h,
             if (*maskPixel) {
                 if (!lighten)
                     *pixel = static_cast<TPixel>((*pixel >> 2) & quarterMask);
-                else if (sizeof(TPixel) == 4)
+                else if (sizeof(TPixel) == sizeof(TPixel32))
                     *pixel = static_cast<TPixel>(LightenedPixel32(*pixel));
                 else
                     *pixel = static_cast<TPixel>(LightenedPixel(*pixel));
@@ -851,6 +858,9 @@ static inline void AddSample(TPixel color, const TChannelMasks& mask,
     b += color & mask.blue;
 }
 
+// The samples of a whole cross, see below.
+const u32 BLUR_SAMPLES = 16;
+
 // Average the four neighbors in each direction, skipping the center and
 // any samples beyond the source edges.
 //
@@ -894,9 +904,9 @@ static void BlurRows(TPixel* dst_row, i32 pitch, const TPixel* src_row,
                 AddSample(s[spp * 2], mask, r, g, b);
                 AddSample(s[spp * 3], mask, r, g, b);
                 AddSample(s[spp * 4], mask, r, g, b);
-                r = (r / 16) & mask.red;
-                g = (g / 16) & mask.green;
-                b = (b / 16) & mask.blue;
+                r = (r / BLUR_SAMPLES) & mask.red;
+                g = (g / BLUR_SAMPLES) & mask.green;
+                b = (b / BLUR_SAMPLES) & mask.blue;
             } else {
                 i32 count = 0;
                 if (sx + x - 4 >= 0) {

@@ -20,6 +20,10 @@ enum EPrimaryIconFrame {
     PRIMARY_ICON_MANA
 };
 
+// PSkil42.def shows the spell points in the place of Knowledge, and
+// Knowledge last.
+#define PSKIL42_KNOWLEDGE_FRAME 5
+
 struct type_dialog_icon {
     EGameResource m_resource;
     i32 m_qualifier;

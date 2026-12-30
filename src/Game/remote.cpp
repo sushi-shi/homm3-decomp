@@ -82,9 +82,10 @@ void DPSD(i32 iDPErr, const char* cFile, i32 iLine)
 
 i32 NetElapsedSince(u32 time)
 {
+    const i32 longestTime = 0x7fffffff;
     const i32 elapsed = GameTime::ElapsedSince(time);
     if (elapsed < 0 && gHDOptions.hdPlus)
-        return 0x7fffffff;
+        return longestTime;
     return elapsed;
 }
 
@@ -1232,8 +1233,9 @@ i32 CAnimatedDlg::handle_message(message& msg)
 
 void CAnimatedDlg::TickAnimation()
 {
+    const i32 frameTime = 200;
     u32 currentTime = GameTime::Get();
-    if (NetElapsedSince(m_lastTick) < 200)
+    if (NetElapsedSince(m_lastTick) < frameTime)
         return;
     m_spriteFrame = (m_spriteFrame + 1) % m_pSprite->GetNumFrames(m_seq);
     m_lastTick = currentTime;
@@ -1303,7 +1305,9 @@ public:
         CAnimatedDlg::handle_message(msg);
         PollSound();
 
-        if (NetElapsedSince(lastMsg) > 1000) {
+        const i32 announceInterval = 1000;
+        const i32 readingDelay = 3000;
+        if (NetElapsedSince(lastMsg) > announceInterval) {
             if (!pDPlay->IsHost()) {
                 CReadyToPlayMsg ready;
                 TransmitRemoteData(&ready,
@@ -1314,7 +1318,7 @@ public:
 
         // Guests can announce readiness immediately, but the modal
         // leaves incoming messages queued for the first three seconds.
-        if (NetElapsedSince(startTime) < 3000)
+        if (NetElapsedSince(startTime) < readingDelay)
             return 0;
 
         CNetMsg* netMsg = GetRemoteData(true, NULL);
@@ -1495,7 +1499,7 @@ bool TestIfLobbyLaunched()
             appNameStart = strrchr(cDPLAY_REGISTRY_KEY, '\\') + 1;
             strcpy(szAppName, appNameStart);
             strcpy(szFile, g_icdName);
-            szCmd[0] = 0;
+            szCmd[0] = '\0';
             strcpy(executableName, cEXECUTABLE_NAME);
 
             pDPlay->RegisterApp(

@@ -31,17 +31,19 @@ public:
     // with the screen's right edge: eight hero slots and seven town
     // slots 32 pixels apart, and a block of buttons 32 pixels apart under
     // Kingdom Overview, where the panel's button block was before it
-    // moved down.
+    // moved down. The town slots start where the original's do.
     enum ETallPanelLayout {
         TALL_PANEL_HERO_SLOTS = 8,
-        TALL_PANEL_HERO_SLOT_X = 617,
         TALL_PANEL_HERO_SLOT_Y = 196,
         TALL_PANEL_TOWN_SLOTS = 7,
-        TALL_PANEL_TOWN_SLOT_X = 747,
-        TALL_PANEL_TOWN_SLOT_Y = 212,
         TALL_PANEL_BUTTONS_X = 679,
         TALL_PANEL_BUTTONS_Y = 228,
-        TALL_PANEL_STEP = 32
+        TALL_PANEL_BUTTON_SIZE = 32,
+        TALL_PANEL_STEP = 32,
+        // Where the Adventure Options button stands before it moves down.
+        OPTIONS_BUTTON_Y = 292,
+        // Where the lists and the buttons end and the views below them begin.
+        PANEL_LISTS_BOTTOM = 389
     };
     enum EWidgetIDs {
         MAP_ID = 0,
@@ -154,6 +156,11 @@ public:
     class bitmapBorder* m_heroPortraits[TALL_PANEL_HERO_SLOTS];
     class bitmapBorder* m_heroLocators[TALL_PANEL_HERO_SLOTS];
 
+    // A row of a list as it stands on the panel, counted from the top.
+    enum EListSlot {
+        NO_LIST_SLOT = -1,
+        FIRST_LIST_SLOT = 0
+    };
     // Rows in the hero and town lists: five each, or eight heroes and seven
     // towns on the taller panel, which has no hero arrows.
     i32 HeroSlots() const { return m_heroSlots; }
@@ -173,8 +180,8 @@ public:
     {
         return (TallPanel() ? TALL_TOWN_0_ID : TOWN_0_ID) + slot;
     }
-    // The list row a widget belongs to, or -1: a portrait or its marker;
-    // with bars, also the movement and mana bars; a town.
+    // The list row a widget belongs to, or NO_LIST_SLOT: a portrait or its
+    // marker; with bars, also the movement and mana bars; a town.
     i32 HeroSlotOf(i32 id, bool withBars = false) const;
     i32 TownSlotOf(i32 id) const;
 

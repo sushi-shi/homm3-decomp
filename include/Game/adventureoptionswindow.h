@@ -23,6 +23,18 @@ public:
         ROLLOVER_ID = 201
     };
 
+    // Rows in gAdventureOptionsHelp. The buttons of the adventure map's
+    // taller panel show the same help.
+    enum EHelpRow {
+        HELP_VIEW_WORLD = 0,
+        HELP_VIEW_PUZZLE,
+        HELP_VIEW_SCENARIO,
+        HELP_DIG,
+        HELP_REPLAY
+    };
+
+    // The size of AdvOpts.pcx.
+    enum { WIDTH = 289, HEIGHT = 387 };
     enum { NWIDGETS = 8 };
 
     TAdventureOptionsWindow();
@@ -69,6 +81,8 @@ private:
         BUTTON_WIDTH = 64,
         BUTTON_HEIGHT = 32,
         BUTTON_STEP = 34,
+        // The picture of a switch that is on, after a button's two.
+        SWITCH_ON_FRAME = 2,
         // The menu keeps this far from the screen's right and bottom edges.
         CLEAR_RIGHT = 112,
         CLEAR_BOTTOM = 246
@@ -76,7 +90,7 @@ private:
     struct TItem {
         i32 id;
         const char* sprite;
-        // A switch shows frame 2 when on.
+        // A switch shows SWITCH_ON_FRAME when on.
         bool on;
     };
     static std::vector<TItem> Items();

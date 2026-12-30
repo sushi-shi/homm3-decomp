@@ -154,11 +154,9 @@ void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
             TPixel32* out = dst.At(dx, dy + y, dpitch).As32();
             const u8* in = src;
             for (i32 x = 0; x < sw; ++x) {
-                *out = (*out & 0xff000000)
-                    | (static_cast<TPixel32>(in[2]) << 16)
-                    | (static_cast<TPixel32>(in[1]) << 8) | in[0];
+                *out = (*out & ~kPixel32ColorMask) | MakePixel32(in[2], in[1], in[0]);
                 ++out;
-                in += 3;
+                in += PixelSize;
             }
             src += GetPitch();
         }

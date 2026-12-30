@@ -34,7 +34,9 @@
 TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     const hero* defender, i32 my_side, i32 winning_side,
     bool is_siege, i32 experience)
-    : heroWindow(gScreen.originX + 165, gScreen.originY + 19, 470, 561,
+    : heroWindow(gScreen.originX + (LAYOUT_WIDTH - WINDOW_WIDTH) / 2,
+                 gScreen.originY + (LAYOUT_HEIGHT - WINDOW_HEIGHT) / 2,
+                 WINDOW_WIDTH, WINDOW_HEIGHT,
                  DROP_SHADOW)
 {
     const hero* const my_hero = my_side == COMBAT_ATTACKER ? attacker : defender;
@@ -295,15 +297,18 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     // fights the battle again; Escape then belongs to it, the widget added
     // last.
     if (gpCombatManager->m_replayOffered) {
+        const i32 replayX = 21;
+        const i32 replayY = 507;
         Widgets.push_back(new textWidget(
-            92, 506, 286, 32, HDText("ApplyQBattleResult", "Apply battle result"),
+            92, replayY - 1, 286, BUTTON_BOX_HEIGHT,
+            HDText("ApplyQBattleResult", "Apply battle result"),
             "medfont.fnt", font::PRIMARY, BACKGROUND_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         Widgets.push_back(new bitmapBorder(
-            20, 506, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+            replayX - 1, replayY - 1, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new button(
-            21, 507, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, REPLAY_BATTLE_ID,
+            replayX, replayY, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, REPLAY_BATTLE_ID,
             "iCancel.def", button::eButtonNormal, button::eButtonSelected, false,
             KEYCODE_ESCAPE));
     }

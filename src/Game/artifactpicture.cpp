@@ -43,6 +43,7 @@ const char* const SPELL_SPRITE = "SpellScr.def";
 //         |  transparent                 |
 //     44  +------------------------------+
 const i32 FRAME_SIZE = ARTIFACT_ICON_SIZE;
+const i32 PICTURE_LEFT = 0;
 const i32 PICTURE_TOP = 5;
 const i32 REDUCED_WIDTH = 45;
 const i32 PICTURE_HEIGHT = 34;
@@ -50,6 +51,9 @@ const i32 SKIPPED_LEFT = 3;
 const i32 SKIPPED_RIGHT = 41;
 const i32 PICTURE_WIDTH = REDUCED_WIDTH - 2;
 const double SCROLL_SHARPENING = 0.18;
+
+// Where both sprites have the pictures, one frame a spell.
+const i32 PICTURE_SEQUENCE = 0;
 
 // What shows through the holes of a spell's picture, as 0x00RRGGBB.
 const u32 HOLE_COLOR = 0x201010;
@@ -79,7 +83,7 @@ Bitmap16Bit* MakeScrollPicture(CSprite& spells, i32 spell)
         for (x = 0; x < width; ++x)
             full.SetColor(x, y, HOLE_COLOR);
     }
-    spells.Draw(0, spell, 0, 0, width, height, &full, 0, 0, false, true);
+    spells.Draw(PICTURE_SEQUENCE, spell, 0, 0, width, height, &full, 0, 0, false, true);
     std::vector<u32> source(width * height);
     for (y = 0; y < height; ++y) {
         for (x = 0; x < width; ++x)
@@ -112,17 +116,17 @@ void MakeScrollSprite()
     CSprite* spells = ResourceManager::GetSprite(SPELL_SPRITE);
     if (!spells)
         return;
-    const i32 count = spells->GetNumFrames(0);
+    const i32 count = spells->GetNumFrames(PICTURE_SEQUENCE);
     if (count > 0 && spells->GetWidth() > 0 && spells->GetHeight() > 0) {
         CSprite* scrolls = new CSprite(SCROLL_SPRITE, RType_interface,
                                        FRAME_SIZE, FRAME_SIZE);
-        scrolls->AllocateSeq(0, count);
+        scrolls->AllocateSeq(PICTURE_SEQUENCE, count);
         scrolls->SetPalette(spells->GetPalette24());
         scrolls->ResetPalette();
         for (i32 spell = 0; spell < count; ++spell)
-            scrolls->AddFrame(0, new CSpriteFrame(
+            scrolls->AddFrame(PICTURE_SEQUENCE, new CSpriteFrame(
                 SCROLL_SPRITE, FRAME_SIZE, FRAME_SIZE,
-                MakeScrollPicture(*spells, spell), 0, PICTURE_TOP));
+                MakeScrollPicture(*spells, spell), PICTURE_LEFT, PICTURE_TOP));
         ResourceManager::AddSprite(scrolls);
     }
     ResourceManager::Dispose(spells);
@@ -137,7 +141,7 @@ i32 CountScrollPictures()
             return 0;
     }
     CSprite* scrolls = ResourceManager::GetSprite(SCROLL_SPRITE);
-    const i32 count = scrolls->GetNumFrames(0);
+    const i32 count = scrolls->GetNumFrames(PICTURE_SEQUENCE);
     ResourceManager::Dispose(scrolls);
     return count;
 }

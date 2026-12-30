@@ -10,6 +10,7 @@
 #include "bitmap16.h"
 #include "hdoptions.h"
 #include "hdwindow.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "openglmenu.h"
@@ -17,6 +18,7 @@
 #include "remote.h"
 #include "screenbuffers.h"
 #include "screengeometry.h"
+#include "truecolor.h"
 #include "wingraph.h"
 
 // The window class of the child window that OpenGL draws into.
@@ -49,10 +51,7 @@ public:
     virtual bool DesktopShowsWindow();
     virtual bool ChangesDisplayMode() const { return false; }
     virtual bool Resizable() const { return true; }
-    // A row more than the monitor has, so that Windows does not take the
-    // window for a display mode of its own and the menus and messages of
-    // other programs can still lie over it.
-    virtual i32 FullScreenExtraRows() const { return 1; }
+    virtual i32 FullScreenExtraRows() const { return EXTRA_ROWS; }
     virtual void Resize();
     virtual bool WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRESULT& result);
     virtual void PrepareMenu(HMENU menu);
@@ -72,6 +71,11 @@ public:
     virtual std::string Description() const { return m_renderer.Description(); }
 
 private:
+    // A full screen has a row more than the monitor, so that Windows does
+    // not take the window for a display mode of its own and the menus and
+    // messages of other programs can still lie over it.
+    enum { EXTRA_ROWS = 1 };
+
     virtual void ShowColors(const TOpenGlColors& colors);
 
     // The window OpenGL draws into, and the renderer for it.
@@ -119,20 +123,20 @@ TPresenter* NewOpenGlPresenter()
 
 static bool WantsSingleWindow(i32 setting)
 {
-    if (setting == -10)
+    if (setting == OPENGL_WINDOW_CHILD_ALWAYS)
         return false;
-    if (setting == -11)
+    if (setting == OPENGL_WINDOW_GAME_ALWAYS)
         return true;
     if (UnderWine())
         return !UnderWineOnMac();
-    return setting != 0;
+    return setting != OPENGL_WINDOW_CHILD;
 }
 
 static bool WantsMonitorSize(i32 setting)
 {
-    if (setting == -1)
-        return LOBYTE(LOWORD(GetVersion())) >= 6;
-    return setting > 0;
+    if (setting == OPENGL_CHILD_SIZE_AUTO)
+        return WindowsVistaOrLater();
+    return setting > OPENGL_CHILD_SIZE_CLIENT;
 }
 
 TOpenGlPresenter::TOpenGlPresenter()
@@ -154,9 +158,6 @@ TOpenGlPresenter::~TOpenGlPresenter()
 // keyboard, the mouse and the cursor.
 static LRESULT CALLBACK SurfaceWndProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    // The last mouse message before Windows Vista, WM_XBUTTONDBLCLK, which
-    // the SDK of the original build does not name.
-    const UINT lastMouseMessage = 0x020d;
     RECT client;
     switch (msg) {
     case WM_KEYDOWN:
@@ -168,14 +169,15 @@ static LRESULT CALLBACK SurfaceWndProc(HWND window, UINT msg, WPARAM wParam, LPA
     case WM_SETCURSOR:
         return SendMessageA(GetParent(window), msg, wParam, lParam);
     case WM_ERASEBKGND:
-        return 1;
+        return TRUE;
     case WM_PAINT:
         ValidateRect(window, NULL);
         GetClientRect(window, &client);
         gpPresenter->Paint(client);
         return 0;
     }
-    if (msg >= WM_MOUSEFIRST && msg <= lastMouseMessage)
+    // Up to the last mouse message before Windows Vista.
+    if (msg >= WM_MOUSEFIRST && msg <= WM_XBUTTONDBLCLK)
         return SendMessageA(GetParent(window), msg, wParam, lParam);
     return DefWindowProcA(window, msg, wParam, lParam);
 }
@@ -253,7 +255,7 @@ void TOpenGlPresenter::FitSurface(i32 clientWidth, i32 clientHeight)
     if (!m_singleWindow && m_monitorSize) {
         const RECT monitor = WindowMonitorArea();
         const i32 monitorWidth = monitor.right - monitor.left;
-        const i32 monitorHeight = monitor.bottom - monitor.top + 1;
+        const i32 monitorHeight = monitor.bottom - monitor.top + EXTRA_ROWS;
         width = max(max(width, m_surfaceWidth), monitorWidth);
         height = max(max(height, m_surfaceHeight), monitorHeight);
     }
@@ -387,7 +389,7 @@ bool TOpenGlPresenter::OverPicture() const
     POINT pointer;
     GetCursorPos(&pointer);
     ScreenToClient(hwndApp, &pointer);
-    return PtInRect(&m_pictureRect, pointer) != 0;
+    return PtInRect(&m_pictureRect, pointer) != FALSE;
 }
 
 void TOpenGlPresenter::PrepareMenu(HMENU menu)
@@ -405,7 +407,7 @@ bool TOpenGlPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRE
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
         // Older versions of OpenGL have only the menu.
-        if ((GetKeyState(VK_CONTROL) & 0x8000) && m_renderer.Version() >= 0x300
+        if (KeyHeld(VK_CONTROL) && m_renderer.Version() >= OPENGL_VERSION_3_0
             && (wParam == VK_ADD || wParam == VK_SUBTRACT)) {
             StepFilter(wParam == VK_ADD ? 1 : -1);
             return true;
@@ -424,13 +426,17 @@ bool TOpenGlPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRE
         return true;
     case WM_GETMINMAXINFO:
         if (!gConfig.wc.bFullScreen) {
-            RECT smallest = {0, 0, 240, 180};
+            // The picture's smallest size, and the largest window there is.
+            const i32 smallestWidth = 240;
+            const i32 smallestHeight = 180;
+            const i32 largestSize = 0x7fff;
+            RECT smallest = {0, 0, smallestWidth, smallestHeight};
             AdjustWindowRect(&smallest, GetWindowLongA(hwndApp, GWL_STYLE), TRUE);
             MINMAXINFO* sizes = reinterpret_cast<MINMAXINFO*>(lParam);
             sizes->ptMinTrackSize.x = smallest.right - smallest.left;
             sizes->ptMinTrackSize.y = smallest.bottom - smallest.top;
-            sizes->ptMaxTrackSize.x = 0x7fff;
-            sizes->ptMaxTrackSize.y = 0x7fff;
+            sizes->ptMaxTrackSize.x = largestSize;
+            sizes->ptMaxTrackSize.y = largestSize;
             return true;
         }
         break;
@@ -528,7 +534,7 @@ bool TOpenGlPresenter::Command(i32 command)
         Resize();
         return true;
     case OPENGL_COMMAND_VSYNC:
-        options.vSync = options.vSync ? 0 : 1;
+        options.vSync = options.vSync ? OPENGL_VSYNC_OFF : OPENGL_VSYNC_ON;
         gHDOptions.SaveOpenGlOption("VSync", options.vSync);
         OptionsChanged();
         return true;
@@ -581,9 +587,9 @@ static void CountColors(const Bitmap16Bit& picture, TColorCounts& counts)
         for (i32 x = 0; x < picture.GetWidth(); ++x) {
             const TPixel32 pixel
                 = TrueColorScreen() ? row32[x] : Pixel32FromRGB565(row16[x]);
-            ++counts.count[0][(pixel >> 16) & 0xff];
-            ++counts.count[1][(pixel >> 8) & 0xff];
-            ++counts.count[2][pixel & 0xff];
+            ++counts.count[TColorCounts::RED][RedOfPixel32(pixel)];
+            ++counts.count[TColorCounts::GREEN][GreenOfPixel32(pixel)];
+            ++counts.count[TColorCounts::BLUE][BlueOfPixel32(pixel)];
         }
     }
 }

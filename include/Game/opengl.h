@@ -10,6 +10,26 @@
 // and the functions, which only the driver has and which are asked for by
 // name once a context exists.
 
+// The versions the game asks for: the major number in the high byte, the
+// minor one in the low byte.
+enum EOpenGlVersion {
+    // No context yet.
+    OPENGL_VERSION_NONE = 0,
+    OPENGL_VERSION_1_1 = 0x101,
+    OPENGL_VERSION_1_2 = 0x102,
+    OPENGL_VERSION_1_4 = 0x104,
+    OPENGL_VERSION_2_0 = 0x200,
+    OPENGL_VERSION_2_1 = 0x201,
+    OPENGL_VERSION_3_0 = 0x300,
+    OPENGL_VERSION_3_2 = 0x302
+};
+enum { OPENGL_VERSION_MAJOR_SHIFT = 8, OPENGL_VERSION_MINOR_MASK = 0xff };
+
+// OpenGL numbers its textures, buffers, shaders, programs and framebuffers
+// from 1 on. 0 is none of them, and as a framebuffer the window itself.
+const GLuint NO_OPENGL_OBJECT = 0;
+const GLuint OPENGL_WINDOW_FRAMEBUFFER = 0;
+
 #ifndef GL_VERSION_1_2
 #define GL_CLAMP_TO_EDGE 0x812F
 #define GL_TEXTURE_BASE_LEVEL 0x813C

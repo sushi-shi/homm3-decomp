@@ -32,6 +32,16 @@
 // The slider starts at 0..10. Selecting an offer resets it to 0..iMaxUnitsToTrade.
 static const i32 MARKET_INITIAL_SLIDER_STEPS = 11;
 
+// No offer or no payment is selected yet: leftResource, rightResource.
+static const i32 MARKET_NO_SELECTION = -1;
+
+// The frame round the HD edition's fifth miscellaneous slot.
+enum EMarketMisc5Layout {
+    MARKET_MISC5_FRAME_X = 17,
+    MARKET_MISC5_FRAME_Y = 338,
+    MARKET_MISC5_FRAME_SIZE = 48
+};
+
 static void DoMarket();
 
 // DoMarket owns the active dialog. Each slider callback records the
@@ -1018,13 +1028,18 @@ TSellArtifactWindow::TSellArtifactWindow(i32 x2, i32 y2)
     // of HD's when the player has it, the artifact and its frame.
     if (HasHDSellPane()) {
         if (ResourceManager::FindOverrideFile("artslot.bmp"))
-            Widgets.push_back(new bitmapBorder(18, 339, 47, 47, MARKET_MISC5_BACKGROUND_ID,
-                                               "artslot.pcx", widget::BITMAP_BORDER));
+            Widgets.push_back(new bitmapBorder(
+                MARKET_MISC5_FRAME_X + 1, MARKET_MISC5_FRAME_Y + 1,
+                ARTIFACT_SLOT_SIZE, ARTIFACT_SLOT_SIZE,
+                MARKET_MISC5_BACKGROUND_ID, "artslot.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new iconWidget(
-            19, 340, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE, MARKET_MISC5_ICON_ID,
+            MARKET_MISC5_FRAME_X + 2, MARKET_MISC5_FRAME_Y + 2,
+            ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE, MARKET_MISC5_ICON_ID,
             "artifact.def"));
-        Widgets.push_back(new bitmapBorder(17, 338, 48, 48, MARKET_MISC5_SLOT_ID,
-                                           "TPMrkSe3.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+            MARKET_MISC5_FRAME_X, MARKET_MISC5_FRAME_Y, MARKET_MISC5_FRAME_SIZE,
+            MARKET_MISC5_FRAME_SIZE, MARKET_MISC5_SLOT_ID, "TPMrkSe3.pcx",
+            widget::BITMAP_BORDER));
     }
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -2302,7 +2317,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
 
 bool TSellArtifactWindow::HasHDSellPane()
 {
-    return gHDOptions.active && (kHDArtifactMerchantExtensions & 2);
+    return gHDOptions.active && (kHDArtifactMerchantExtensions & HD_MERCHANT_SALE);
 }
 
 // The fifth miscellaneous slot's icon and frame, as
@@ -3373,7 +3388,7 @@ i32 TSellArtifactWindow::WindowHandler(message& msg)
 
     // The wheel turns the backpack strip as its arrows do (HD edition).
     if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
-        && (kHDArtifactMerchantExtensions & 1)) {
+        && (kHDArtifactMerchantExtensions & HD_MERCHANT_WHEEL)) {
         msg.id = MESSAGE_WIDGET;
         msg.codeY = msg.codeX > 0 ? MARKET_ARTIFACT_LEFT_ARROW_ID
                                   : MARKET_ARTIFACT_RIGHT_ARROW_ID;
@@ -3424,7 +3439,7 @@ i32 TSellArtifactWindow::WindowHandler(message& msg)
                 if (leftResource != MARKET_MISC5_OFFER) {
                     leftResource = MARKET_MISC5_OFFER;
                     updateFlag = 1;
-                    if (rightResource != -1)
+                    if (rightResource != MARKET_NO_SELECTION)
                         SetupNewTrade();
                 }
                 break;
@@ -3466,7 +3481,7 @@ i32 TSellArtifactWindow::WindowHandler(message& msg)
                 break;
             }
             case MARKET_MISC5_SLOT_ID:
-                g_dealHero->ViewArtifact(g_dealHero->get_artifact(eArtifactSlotMisc5), 1);
+                g_dealHero->ViewArtifact(g_dealHero->get_artifact(eArtifactSlotMisc5), true);
                 break;
             }
             break;
@@ -3505,14 +3520,14 @@ i32 TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_ARTIFACT_LEFT_ARROW_ID:
                 decrement_backpack_start();
                 updateFlag = 1;
-                if (leftResource != -1)
+                if (leftResource != MARKET_NO_SELECTION)
                     SetupNewTrade();
                 break;
 
             case MARKET_ARTIFACT_RIGHT_ARROW_ID:
                 increment_backpack_start();
                 updateFlag = 1;
-                if (leftResource != -1)
+                if (leftResource != MARKET_NO_SELECTION)
                     SetupNewTrade();
                 break;
 

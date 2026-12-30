@@ -52,6 +52,7 @@ enum {
 };
 
 enum ESwapSelectSide {
+    kSwapSelectNone = -1,
     kSwapSelectLeft = 0,
     kSwapSelectRight = 1,
 };
@@ -65,6 +66,8 @@ enum ESwapArmySelection {
 // Equipment slots have a second icon underneath the clickable one.
 // UpdateSlot uses both layers to highlight a legal drop target.
 enum ESwapWidgetId {
+    // The background and the trade arrows, which nothing looks up.
+    kSwapDecoration = 0,
     kSwapLeftExperience = 0x51,
     kSwapRightExperience,
     kSwapLeftSpellPoints,

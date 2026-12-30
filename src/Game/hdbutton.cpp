@@ -84,7 +84,7 @@ TWritingPlane::TWritingPlane(i32 width, i32 height)
     info.bmiHeader.biWidth = width;
     info.bmiHeader.biHeight = -height;
     info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biBitCount = kPixel32Bits;
     info.bmiHeader.biCompression = BI_RGB;
     void* memory = NULL;
     m_bitmap = CreateDIBSection(m_dc, &info, DIB_RGB_COLORS, &memory, NULL, 0);
@@ -188,23 +188,25 @@ void WriteCaption(TWritingPlane& plane, i32 width, i32 height, const char* capti
     if (!font)
         return;
     const std::vector<wchar_t> text = ToUnicode(caption);
+    const COLORREF lightEdge = RGB(240, 240, 232);
+    const COLORREF softInk = RGB(35, 35, 35);
+    const COLORREF ink = RGB(0, 0, 0);
+    const i32 smallLetters = 20;
     const i32 margin = CAPTION_MARGIN;
     const i32 roomWidth = width - 2 * margin;
     const i32 roomHeight = height - 2 * margin;
-    plane.Write(text, font, margin + 1, margin + 1, roomWidth, roomHeight, RGB(240, 240, 232));
-    if (captionHeight <= 20)
-        plane.Write(text, font, margin, margin, roomWidth, roomHeight, RGB(35, 35, 35));
-    plane.Write(text, font, margin, margin, roomWidth, roomHeight, RGB(0, 0, 0));
+    plane.Write(text, font, margin + 1, margin + 1, roomWidth, roomHeight, lightEdge);
+    if (captionHeight <= smallLetters)
+        plane.Write(text, font, margin, margin, roomWidth, roomHeight, softInk);
+    plane.Write(text, font, margin, margin, roomWidth, roomHeight, ink);
     DeleteObject(font);
 }
 
 // Every channel at so many 256ths.
 u32 Shade(u32 color, u32 level)
 {
-    const u32 red = ((color >> 16) & 0xff) * level >> 8;
-    const u32 green = ((color >> 8) & 0xff) * level >> 8;
-    const u32 blue = (color & 0xff) * level >> 8;
-    return (red << 16) | (green << 8) | blue;
+    return MakePixel32(RedOfPixel32(color) * level >> 8, GreenOfPixel32(color) * level >> 8,
+                       BlueOfPixel32(color) * level >> 8);
 }
 
 // The pressed button: darker, a dark line along the inside of the edge and
@@ -213,6 +215,7 @@ void PressPlate(TWritingPlane& plane, i32 width, i32 height)
 {
     const u32 pressed = 155;
     const u32 line = 100;
+    const TPixel32 black = 0;
     i32 x;
     i32 y;
     for (y = 0; y < height; ++y) {
@@ -228,12 +231,12 @@ void PressPlate(TWritingPlane& plane, i32 width, i32 height)
         plane.Row(y)[width - 2] = Shade(plane.Row(y)[width - 2], line);
     }
     for (x = 0; x < width; ++x) {
-        plane.Row(0)[x] = 0;
-        plane.Row(height - 1)[x] = 0;
+        plane.Row(0)[x] = black;
+        plane.Row(height - 1)[x] = black;
     }
     for (y = 0; y < height; ++y) {
-        plane.Row(y)[0] = 0;
-        plane.Row(y)[width - 1] = 0;
+        plane.Row(y)[0] = black;
+        plane.Row(y)[width - 1] = black;
     }
 }
 
@@ -248,7 +251,8 @@ void CopyPlane(TWritingPlane& plane, Bitmap16Bit& bitmap)
 
 THDButton::THDButton(i32 x, i32 y, i32 width, i32 height, i32 id, const char* caption,
                      EFace face, i32 captionHeight, i32 hotkey)
-    : button(x, y, width, height, id, "default.def", 0, 0, true, hotkey, widget::BUTTON),
+    : button(x, y, width, height, id, "default.def", eButtonNormal, eButtonNormal, true,
+             hotkey, widget::BUTTON),
       m_up(width, height), m_down(width, height)
 {
     m_up.FillRect(0, 0, width, height, 0);

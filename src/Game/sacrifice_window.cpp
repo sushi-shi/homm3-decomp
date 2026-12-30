@@ -8,6 +8,7 @@
 #include "creaturetype.h"
 #include "hdoptions.h"
 #include "iconwdgt.h"
+#include "inputmgr.h"
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
@@ -182,7 +183,7 @@ bool type_army_slot_widget::handle_click(
 // Good heroes can offer artifacts and evil heroes can offer creatures.
 // Neutral heroes can offer either and start with artifacts.
 type_sacrifice_window::type_sacrifice_window(hero* new_hero, i32 cur_player)
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     current_hero = new_hero;
     x = 100;
@@ -1058,7 +1059,7 @@ void type_sacrifice_window::offering_click(
 
 bool type_sacrifice_window::takes_quick_move(const type_artifact& artifact) const
 {
-    return gHDOptions.active && (GetKeyState(VK_CONTROL) & 0x8000) != 0
+    return gHDOptions.active && KeyHeld(VK_CONTROL)
         && holding_artifact.type == eArtifactNone
         && artifact.type != eArtifactNone;
 }
@@ -1069,7 +1070,7 @@ i32 type_sacrifice_window::find_free_offering() const
         if (artifact_offerings[i].type == eArtifactNone)
             return i;
     }
-    return -1;
+    return NO_FREE_OFFERING;
 }
 
 bool type_sacrifice_window::offer_from_doll(TArtifactSlot slot)
@@ -1106,7 +1107,7 @@ bool type_sacrifice_window::take_offering_back(i32 slot)
     if (current_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return true;
     offering_click(slot, false);
-    backpack_click(0, false);
+    backpack_click(hero::FIRST_BACKPACK_PLACE, false);
     button::PlayClickSound();
     return true;
 }
@@ -1622,7 +1623,7 @@ i32 type_sacrifice_window::WindowHandler(message& msg)
         return result;
     // The wheel turns the backpack strip as its arrows do (HD edition).
     if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
-        && (kHDArtifactMerchantExtensions & 1)) {
+        && (kHDArtifactMerchantExtensions & HD_MERCHANT_WHEEL)) {
         if (sacrificing_artifacts
             && current_hero->get_number_in_backpack(true)
                 > i32(backpack_widgets.size())) {
@@ -1909,8 +1910,8 @@ bool type_skeleton_window::quick_creature_click(i32 side, i32 slot)
 {
     if (!gHDOptions.active)
         return false;
-    const bool move = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
-    if (!move && !(GetKeyState(VK_MENU) & 0x8000))
+    const bool move = KeyHeld(VK_CONTROL);
+    if (!move && !KeyHeld(VK_MENU))
         return false;
 
     armyGroup& army = *armies[side];
@@ -1930,13 +1931,13 @@ bool type_skeleton_window::quick_creature_click(i32 side, i32 slot)
         army.Combine(slot);
     }
 
-    selected_group = -1;
-    selected_index = -1;
+    selected_group = NO_GROUP;
+    selected_index = NO_ARMY_SLOT;
     for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        select_border[0][i]->set_visible(false);
-        select_border[1][i]->set_visible(false);
-        update(0, i);
-        update(1, i);
+        select_border[LEFT_GROUP][i]->set_visible(false);
+        select_border[RIGHT_GROUP][i]->set_visible(false);
+        update(LEFT_GROUP, i);
+        update(RIGHT_GROUP, i);
     }
     update_buttons();
     widget::clear_hover_widget();

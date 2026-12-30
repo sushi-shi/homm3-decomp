@@ -32,6 +32,108 @@ enum EMenuItem {
     MENU_ITEM_COUNT
 };
 
+// Graphics.v2.Mode: how the picture the game draws reaches the window.
+//
+//   mode  shown with                pixels  window          full screen
+//   0     DirectDraw, the original  16      fixed size      display mode
+//   1     GDI, pixel for pixel      16      fixed size      display mode
+//   2     GDI, scaled               16      resizable       covers the monitor
+//   3     OpenGL, scaled            16      resizable       covers the monitor
+//   4     DirectDraw                32      fixed size      display mode
+//   5     GDI, scaled               32      resizable       covers the monitor
+//   6     OpenGL, scaled            32      resizable       covers the monitor
+//
+// A resizable window keeps the picture's proportions and fills the rest
+// of its client area with black bars. Its filter is Graphics.DD.Scaling
+// in mode 2, Graphics.GDI.Scaling in mode 5 and Graphics.OpenGL.Scaling in
+// modes 3 and 6. Without OpenGL modes 3 and 6 are shown as 2 and 5.
+enum EGraphicsMode {
+    GRAPHICS_MODE_DIRECTDRAW = 0,
+    GRAPHICS_MODE_GDI = 1,
+    GRAPHICS_MODE_GDI_RESIZABLE = 2,
+    GRAPHICS_MODE_OPENGL = 3,
+    GRAPHICS_MODE_DIRECTDRAW_32 = 4,
+    GRAPHICS_MODE_GDI_32_RESIZABLE = 5,
+    GRAPHICS_MODE_OPENGL_32 = 6,
+    GRAPHICS_MODE_COUNT
+};
+// The mode follows from the copy of the game.
+const i32 GRAPHICS_MODE_NOT_CHOSEN = -1;
+
+// Graphics.DD.Scaling: the filter of the resizable 16-bit window.
+enum EWindowScaling {
+    WINDOW_SCALING_LINEAR = 0,
+    WINDOW_SCALING_SHARPER = 1,
+    WINDOW_SCALING_2X_SHARPER = 2,
+    WINDOW_SCALING_3X_SHARPER = 3,
+    WINDOW_SCALING_COUNT
+};
+
+// Graphics.GDI.Scaling: the filter of the 32-bit window. "BSA" is 2xSaI
+// (scalers.h). Custom is not made in HD either.
+enum EGdiScaling {
+    GDI_SCALING_NONE = 0,
+    GDI_SCALING_SHARPER = 1,
+    GDI_SCALING_2X_SHARPER = 2,
+    GDI_SCALING_LINEAR_SHARPEN = 3,
+    GDI_SCALING_BSA_2X_SHARPER = 4,
+    GDI_SCALING_BSA_SHARPEN = 5,
+    GDI_SCALING_CUSTOM = 6,
+    GDI_SCALING_COUNT
+};
+
+// Graphics.Threads: one thread a processor, at most 4 before Windows Vista.
+const i32 SCALING_THREADS_AUTOMATIC = 0;
+
+// Graphics.AdvMap.Threads: no threads, or one a processor.
+enum EMapThreads {
+    MAP_THREADS_PER_PROCESSOR = -1,
+    MAP_THREADS_OFF = 0
+};
+
+// UI.AdvMgr.HigherFPS: map scrolling and hero movement at 60 frames a
+// second, or only while the game draws fast enough (cursor.cpp).
+enum EHigherFps {
+    HIGHER_FPS_OFF = 0,
+    HIGHER_FPS_ON = 1,
+    HIGHER_FPS_WHEN_FAST = 2
+};
+
+// UI.AdvMgr.DragMap: drag the adventure map with the right or middle
+// button, a middle click opening the quick menu. NO_EDGE_SCROLL also stops
+// the map scrolling at the screen's edge and leaves the pointer free at
+// the edge of a full screen. Without dragging a middle release opens the
+// menu.
+enum EDragMap {
+    DRAG_MAP_OFF = 0,
+    DRAG_MAP_ON = 1,
+    DRAG_MAP_NO_EDGE_SCROLL = 2
+};
+
+// UI.ClipCursor: when the pointer is kept in the picture of a window.
+// TOGGLED: Ctrl+Enter switches it.
+enum EClipCursor {
+    CLIP_CURSOR_NEVER = 0,
+    CLIP_CURSOR_WHILE_CTRL = 1,
+    CLIP_CURSOR_TOGGLED = 2
+};
+
+// UI.QuickArmyManagementMode: where a stack moved with the quick army
+// management keys lands first (armyGroup::EStackLanding).
+enum EQuickArmyMode {
+    QUICK_ARMY_SAME_CREATURE = 0,
+    QUICK_ARMY_SAME_SLOT = 1
+};
+
+// Sys.CPU.SmartReduceUsage: whether an idle message loop waits
+// (Process1WindowsMessage). UNLESS_INPUT: not when the player has just
+// used the mouse or the keyboard.
+enum ECpuIdleMode {
+    CPU_IDLE_NEVER = 0,
+    CPU_IDLE_UNLESS_INPUT = 1,
+    CPU_IDLE_ALWAYS = 2
+};
+
 // The options of the HD edition of the game. They live in the HD data
 // folder beside the executable:
 //
@@ -89,11 +191,10 @@ struct THDOptions {
     // UI.HiRezCore (player's file only). Off keeps the 800 x 600 screen
     // and every window in its original place. On.
     bool hiRezCore;
-    // Graphics.v2.Mode: how the picture reaches the screen, 0..6 (-1 and
-    // values from 7 up choose 5, or 6 in a Steam copy; with
-    // Sys.UnlockGogOverlay a GOG copy takes 6 unless 3 was chosen;
-    // presenter.h). 5.
-    i32 presentationMode;
+    // Graphics.v2.Mode: how the picture reaches the screen (-1 and values
+    // from 7 up choose 5, or 6 in a Steam copy; with Sys.UnlockGogOverlay a
+    // GOG copy takes 6 unless 3 was chosen). 5.
+    EGraphicsMode presentationMode;
     // Graphics.MaximizedMode: resizable windows start maximised, and the
     // automatic screen size fits the work area. Off.
     bool maximizedMode;
@@ -101,9 +202,10 @@ struct THDOptions {
     // game. On: Shift+Esc reaches the game, and the full-screen game
     // minimises when it loses the focus. Off.
     bool fullscreenMinimize;
-    // Graphics.DD.Scaling: filter of the resizable 16-bit window, 0..3. 2.
+    // Graphics.DD.Scaling, an EWindowScaling; the presenter brings other
+    // values into its range. 2.
     i32 windowScalingFilter;
-    // Graphics.GDI.Scaling: filter of the 32-bit window, 0..6. 2.
+    // Graphics.GDI.Scaling, an EGdiScaling, as above. 2.
     i32 gdiScalingFilter;
     // Graphics.OpenGL.*: the OpenGL window of modes 3 and 6. All of them are
     // read from the player's file only, but for the filter.
@@ -125,19 +227,13 @@ struct THDOptions {
     // testing. Off.
     bool adventureMapShowFps;
 
-    // UI.AdvMgr.HigherFPS (player's file only): map scrolling and hero
-    // movement at 60 frames a second; 0 off, 1 on, 2 on while the game
-    // draws fast enough (cursor.cpp). In the OpenGL modes 3 and 6 a 2
-    // counts as 1. 2.
+    // UI.AdvMgr.HigherFPS (player's file only), an EHigherFps. In the
+    // OpenGL modes 3 and 6 a 2 counts as 1. 2.
     i32 higherFps;
-    // UI.AdvMgr.DragMap: drag the adventure map with the right or middle
-    // button, a middle click opening the quick menu; 2 also stops the map
-    // scrolling at the screen's edge and leaves the pointer free at the
-    // edge of a full screen. 0: no drag, a middle release opens the menu. 1.
+    // UI.AdvMgr.DragMap, an EDragMap; other values drag as 1 does. 1.
     i32 dragMap;
-    // UI.ClipCursor: keep the pointer in the picture. 0 never in a window,
-    // 1 while Ctrl is held, 2 Ctrl+Enter switches it. A full screen keeps
-    // it unless UI.AdvMgr.DragMap is 2. 1.
+    // UI.ClipCursor, an EClipCursor. A full screen keeps the pointer unless
+    // UI.AdvMgr.DragMap is 2. 1.
     i32 clipCursor;
     // UI.DarkTransitions: on a screen smaller than 808 x 608 the screen
     // fades between windows, except when a battle closes. Off, or on a
@@ -156,8 +252,7 @@ struct THDOptions {
     // UI.Ext.TownMgr.AvailableInsteadGrowth: the town screen shows the
     // creatures for hire instead of the weekly growth. On.
     bool townShowsAvailableCreatures;
-    // UI.QuickArmyManagementMode: variant of the quick army management
-    // keys. 0.
+    // UI.QuickArmyManagementMode, an EQuickArmyMode. 0.
     i32 quickArmyManagementMode;
     // UI.RecruitDlg.AutoSet: the recruit window starts with a number
     // already chosen. On.
@@ -189,9 +284,7 @@ struct THDOptions {
 
     // Sys.NoCD: the game does not look for its disc. On.
     bool noCD;
-    // Sys.CPU.SmartReduceUsage: how the message loop waits when idle: 0
-    // not at all, 1 unless the player has just used the mouse or the
-    // keyboard, 2 always (Process1WindowsMessage). 1.
+    // Sys.CPU.SmartReduceUsage, an ECpuIdleMode. 1.
     i32 cpuIdleMode;
     // Sys.WriteToIniInsteadRegistry: the game's own preferences (volumes,
     // speeds, combat options...) are kept in the player's settings file
@@ -337,20 +430,13 @@ const bool kHDRenameRandomMap = true;                  // Misc.RenameRandMap
 const bool kHDAsyncSounds = true;                      // Sound.Async
 const bool kHDStereoMusic44kHz = true;                 // Sound.Stereo44Music
 const bool kHDMultipleInstances = true;                // Sys.MultiInstance
-// UI.*: interface extensions. Some are bit sets.
+// UI.*: interface extensions.
 const bool kHDCombatCursorShadowAlwaysOn = true;       // UI.CombatMgr.CursorShadowAlwaysOn
-const i32 kHDAdventureScreenExtensions = 7;            // UI.Ext.AdvMgr
-const i32 kHDArtifactMerchantExtensions = 3;           // UI.Ext.ArtMerchantDlg
-const i32 kHDCombatScreenExtensions = 7;               // UI.Ext.CombatMgr
 const bool kHDCombatOptionsExtensions = true;          // UI.Ext.CombatOptionsDlg
 const bool kHDHeroWindowExtensions = true;             // UI.Ext.HeroDlg
 const bool kHDLevelUpExtensions = true;                // UI.Ext.LvlUpDlg
-const i32 kHDScenarioWindowExtensions = 1;             // UI.Ext.ScenarioMgr
 const bool kHDSpellBookExtensions = true;              // UI.Ext.SpellBook
 const bool kHDSpellScrollExtensions = true;            // UI.Ext.SpellScroll
-const i32 kHDSwapWindowExtensions = 2;                 // UI.Ext.SwapMgr
-const i32 kHDTextEditExtensions = 3;                   // UI.Ext.TextEditBox
-const i32 kHDTownScreenExtensions = 3;                 // UI.Ext.TownMgr
 const bool kHDTownPortalWindow = true;                 // UI.Ext.TownPortalDlg
 const bool kHDDialogExtraFlags = true;                 // UI.HiRezCore.DlgExtraFlags
 const bool kHDMainMenuSystemMenu = true;               // UI.MainMenu.ShowSysMenu
@@ -360,24 +446,62 @@ const bool kHDReplayOwnTurn = true;                    // UI.ReplayOwnTurn
 const bool kHDShowTimer = true;                        // UI.ShowTimer
 const bool kHDArtifactSuits = true;                    // UI.Suits
 
-// Screens shorter than 664 rows have no room for some extensions: the
-// adventure screen loses bit 2 (7 -> 5), the swap window drops to 1 and
-// the combat screen loses bits 1 and 4 (7 -> 2).
-const i32 kHDFullExtensionsHeight = 664;
+// UI.Ext.*: extensions made of parts, each a bit of the key's number.
+//
+// UI.Ext.AdvMgr, the adventure screen.
+enum {
+    // The army in the status panel, the wheel, the letter keys, the quick
+    // menu and Alt in the hero and town lists.
+    HD_ADVENTURE_CONTROLS = 1,
+    // Eight heroes and seven towns in the right-hand panel.
+    HD_ADVENTURE_TALL_PANEL = 2,
+    // Movement points in the hero list, artifact names on the map.
+    HD_ADVENTURE_HINTS = 4
+};
+const i32 kHDAdventureScreenExtensions
+    = HD_ADVENTURE_CONTROLS | HD_ADVENTURE_TALL_PANEL | HD_ADVENTURE_HINTS;
 
-inline i32 HDAdventureScreenExtensions(i32 screenHeight)
-{
-    return screenHeight < kHDFullExtensionsHeight
-        ? kHDAdventureScreenExtensions & ~2 : kHDAdventureScreenExtensions;
-}
+// UI.Ext.ArtMerchantDlg, the sale of artifacts and the altar.
+enum {
+    // The wheel turns the backpack.
+    HD_MERCHANT_WHEEL = 1,
+    // The fifth miscellaneous slot, and a selection that stays after a sale.
+    HD_MERCHANT_SALE = 2
+};
+const i32 kHDArtifactMerchantExtensions = HD_MERCHANT_WHEEL | HD_MERCHANT_SALE;
 
-inline i32 HDSwapWindowExtensions(i32 screenHeight)
-{
-    return screenHeight < kHDFullExtensionsHeight && kHDSwapWindowExtensions == 2
-        ? 1 : kHDSwapWindowExtensions;
-}
+// UI.Ext.ScenarioMgr, the new game window: folders, remembered choices, the
+// random map's template, roads and teams, names on a right click.
+enum { HD_SCENARIO_CHOICES = 1 };
+const i32 kHDScenarioWindowExtensions = HD_SCENARIO_CHOICES;
 
-// The parts of the battle screen extensions.
+// UI.Ext.TextEditBox, the text boxes.
+enum {
+    // Keys follow the player's keyboard layout.
+    HD_TEXT_KEYBOARD_LAYOUT = 1,
+    // Editing keys, the clipboard, a click that places the cursor.
+    HD_TEXT_EDITING = 2
+};
+const i32 kHDTextEditExtensions = HD_TEXT_KEYBOARD_LAYOUT | HD_TEXT_EDITING;
+
+// UI.Ext.TownMgr, the town screen.
+enum {
+    // The army shortcuts, buying from the panel, the wheel, the letter keys.
+    HD_TOWN_CONTROLS = 1,
+    HD_TOWN_CHAT = 2
+};
+const i32 kHDTownScreenExtensions = HD_TOWN_CONTROLS | HD_TOWN_CHAT;
+
+// UI.Ext.SwapMgr, the exchange window: the game's own, the buttons of the
+// HD edition in it, or a taller window with them.
+enum {
+    HD_SWAP_ORIGINAL = 0,
+    HD_SWAP_CONTROLS = 1,
+    HD_SWAP_TALL = 2
+};
+const i32 kHDSwapWindowExtensions = HD_SWAP_TALL;
+
+// UI.Ext.CombatMgr, the battle screen.
 enum {
     // The status line under the panel and the log of one-line messages it
     // shows. The combat log window, H and L are on every screen.
@@ -388,11 +512,32 @@ enum {
     // The battle queue and the layouts that make room for it.
     HD_COMBAT_QUEUE = 4
 };
+const i32 kHDCombatScreenExtensions
+    = HD_COMBAT_STATUS_LINE | HD_COMBAT_HOVER | HD_COMBAT_QUEUE;
+
+// The height of a screen with room for every extension. A shorter one has
+// no tall panel, no taller exchange window, and in battle no status line
+// and no queue.
+const i32 kHDFullExtensionsHeight = 664;
+
+inline i32 HDAdventureScreenExtensions(i32 screenHeight)
+{
+    return screenHeight < kHDFullExtensionsHeight
+        ? kHDAdventureScreenExtensions & ~HD_ADVENTURE_TALL_PANEL
+        : kHDAdventureScreenExtensions;
+}
+
+inline i32 HDSwapWindowExtensions(i32 screenHeight)
+{
+    return screenHeight < kHDFullExtensionsHeight && kHDSwapWindowExtensions == HD_SWAP_TALL
+        ? HD_SWAP_CONTROLS : kHDSwapWindowExtensions;
+}
 
 inline i32 HDCombatScreenExtensions(i32 screenHeight)
 {
     return screenHeight < kHDFullExtensionsHeight
-        ? kHDCombatScreenExtensions & ~(1 | 4) : kHDCombatScreenExtensions;
+        ? kHDCombatScreenExtensions & ~(HD_COMBAT_STATUS_LINE | HD_COMBAT_QUEUE)
+        : kHDCombatScreenExtensions;
 }
 
 #endif

@@ -5,6 +5,7 @@
 #include "fixed_ints.h"
 #include "heroclass.h"
 #include "heroid.h"
+#include "mapformat.h"
 #include "town_type.h"
 
 // A template whose folder and own name both start with one of these words
@@ -30,6 +31,11 @@
 // guard column names what stands above and what stands below.
 bool IsMirrorTemplateName(const char* name);
 
+// How often a mirrored map has its level, each object and each player the
+// generator makes. A player's twin is the next colour, always an odd one.
+const i32 MIRROR_COPIES = 2;
+const i32 MIRROR_TWIN = 1;
+
 // One-way portals and two-way ones have eight colours each.
 const i32 kNumMirrorPortalColours = 8;
 
@@ -41,10 +47,11 @@ struct TMirrorPortals {
     u32 twoWay;
 
     TMirrorPortals() : entrances(0), exits(0), twoWay(0) {}
-    // A colour from 32 on counts as one that leads across.
+    // A colour without a bit counts as one that leads across.
+    enum { COLOUR_BITS = 32 };
     static bool Has(u32 colours, i32 colour)
     {
-        return colour >= 32 || ((colours >> colour) & 1) != 0;
+        return colour >= COLOUR_BITS || ((colours >> colour) & 1) != 0;
     }
     // The entrances of a colour without exits lead to each other. The
     // templates of HD use the one-way portals this way, as eight more kinds
@@ -102,6 +109,9 @@ public:
     THeroID TwinOf(THeroID hero) const;
 
 private:
+    // What a class keeps of its heroes, before the hero above is drawn and
+    // before his twin is.
+    enum { HEROES_KEPT = 3, HEROES_KEPT_FROM_TWIN = HEROES_KEPT - 1 };
     THeroID Draw(i32 heroClass);
 
     TMirrorHeroPool m_pool;

@@ -22,6 +22,20 @@
 // Windows build.
 i32 iLastBWOnScreenCheck;
 
+// GetKeyboardState gives a byte for each virtual key; its high bit is set
+// while the key is down.
+enum EKeyboardState {
+    KEYBOARD_STATE_DOWN = 0x80,
+    KEYBOARD_STATE_SIZE = 256
+};
+
+// A key message's lParam holds the scan code in the low byte of its upper
+// word.
+enum EKeyMessageParam {
+    SCAN_CODE_SHIFT = 16,
+    SCAN_CODE_MASK = 0xff
+};
+
 // Keys that type a character on every layout.
 static bool IsCharacterKey(u32 virtualKey)
 {
@@ -29,16 +43,17 @@ static bool IsCharacterKey(u32 virtualKey)
         || (virtualKey >= '0' && virtualKey <= '9')
         || (virtualKey >= 'A' && virtualKey <= 'Z')
         || (virtualKey >= VK_MULTIPLY && virtualKey <= VK_DIVIDE)
-        || (virtualKey >= 0xba && virtualKey <= 0xc0)
-        || (virtualKey >= 0xdb && virtualKey <= 0xde);
+        || (virtualKey >= VK_OEM_1 && virtualKey <= VK_OEM_3)
+        || (virtualKey >= VK_OEM_4 && virtualKey <= VK_OEM_7);
 }
 
 // The code page of the keyboard layout in use, for characters that the
 // game's texts have no place for.
 static u32 KeyboardCodePage()
 {
-    const uintptr_t layout = reinterpret_cast<uintptr_t>(GetKeyboardLayout(0));
-    const LCID locale = MAKELCID(static_cast<WORD>(layout & 0xffff), SORT_DEFAULT);
+    const DWORD thisThread = 0;
+    const uintptr_t layout = reinterpret_cast<uintptr_t>(GetKeyboardLayout(thisThread));
+    const LCID locale = MAKELCID(LOWORD(layout), SORT_DEFAULT);
     char number[8];
     if (!GetLocaleInfoA(locale, LOCALE_IDEFAULTANSICODEPAGE, number, sizeof(number)))
         return CP_ACP;
@@ -55,28 +70,34 @@ static i32 TypedKey(u32 virtualKey, u32 scanCode)
     // Translating the key must not change the keyboard's state (Windows 10
     // on; older versions ignore the flag).
     const UINT keepKeyboardState = 4;
+    // Room for what one key types: a character, or an accent and the
+    // character it does not go with.
+    const i32 typedRoom = 4;
+    // The Cyrillic letters of Unicode, up to the first character after them.
+    const WCHAR cyrillicFirst = 0x400;
+    const WCHAR cyrillicEnd = 0x500;
 
-    if (!gHDOptions.active || !(kHDTextEditExtensions & 1))
+    if (!gHDOptions.active || !(kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT))
         return 0;
     if (virtualKey == VK_BACK)
         return MESSAGE_KEY_TYPED | KEYCODE_ASCII_DEL;
     if (virtualKey >= VK_NUMPAD0 && virtualKey <= VK_NUMPAD9)
         return MESSAGE_KEY_TYPED | ('0' + (virtualKey - VK_NUMPAD0));
 
-    BYTE keys[256];
+    BYTE keys[KEYBOARD_STATE_SIZE];
     if (!GetKeyboardState(keys))
         return 0;
-    WCHAR typed[4];
-    const i32 count = ToUnicode(virtualKey, scanCode, keys, typed, 4, keepKeyboardState);
-    if (count == 0 && IsCharacterKey(virtualKey) && !(keys[VK_CONTROL] & 0x80))
+    WCHAR typed[typedRoom];
+    const i32 count = ToUnicode(virtualKey, scanCode, keys, typed, typedRoom, keepKeyboardState);
+    if (count == 0 && IsCharacterKey(virtualKey) && !(keys[VK_CONTROL] & KEYBOARD_STATE_DOWN))
         return 0;
     // Control characters are keys to the game, and an accent alone (a
     // negative count, or two characters) types nothing.
-    if (count != 1 || typed[0] < 0x20)
+    if (count != 1 || typed[0] < ' ')
         return MESSAGE_KEY_TYPED;
-    const bool cyrillic = typed[0] >= 0x400 && typed[0] < 0x500;
+    const bool cyrillic = typed[0] >= cyrillicFirst && typed[0] < cyrillicEnd;
     const std::string text =
-        HDTextFromUnicode(typed, 1, cyrillic ? 1251 : KeyboardCodePage());
+        HDTextFromUnicode(typed, 1, cyrillic ? CODE_PAGE_CYRILLIC : KeyboardCodePage());
     if (text.length() != 1)
         return MESSAGE_KEY_TYPED;
     return MESSAGE_KEY_TYPED | static_cast<u8>(text[0]);
@@ -90,7 +111,7 @@ i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
         return 1;
 #if HOMM3_TEST_DRIVER
     if (TestDriverRejectsInput())
-        return 1;
+        return INPUT_MESSAGE_PASSED_ON;
 #endif
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
@@ -168,11 +189,11 @@ static bool hd_mouse_message(u32 winMsg, u32 wParam, i32 x, i32 y)
         return true;
     case WM_RBUTTONDOWN:
     case WM_RBUTTONDBLCLK:
-        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, 1, 0, x, y);
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, RIGHT_BUTTON_NOTICE_DOWN, 0, x, y);
         return !(wParam & MK_CONTROL);
     case WM_RBUTTONUP:
         g_pointerDragArmed = false;
-        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, 0, 0, x, y);
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, RIGHT_BUTTON_NOTICE_UP, 0, x, y);
         return true;
     }
     return true;
@@ -187,7 +208,7 @@ i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
         return 1;
 #if HOMM3_TEST_DRIVER
     if (TestDriverRejectsInput())
-        return 1;
+        return INPUT_MESSAGE_PASSED_ON;
 #endif
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
@@ -197,7 +218,7 @@ i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
         && !hd_mouse_message(winMsg, wParam,
                              static_cast<i16>(LOWORD(lParam)),
                              static_cast<i16>(HIWORD(lParam))))
-        return 0;
+        return INPUT_MESSAGE_TAKEN;
     gpInputManager->bufferBusy = 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
@@ -361,7 +382,7 @@ void inputManager::SetKeyCodeType(i32 newType)
 void inputManager::AsciiConvert(message& msg)
 {
     if (gHDOptions.active && (msg.extra & MESSAGE_KEY_TYPED)) {
-        msg.codeX = static_cast<i32>(msg.extra & 0xff);
+        msg.codeX = static_cast<i32>(msg.extra & MESSAGE_KEY_CHARACTER_MASK);
         return;
     }
     if ((msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
@@ -547,29 +568,29 @@ i32 HDMouseMessageHandler(u32 winMsg, u32 wParam, i32 x, i32 y)
     static i32 wheelTurn = 0;
 
     if (!gHDOptions.active || gpInputManager == NULL)
-        return 1;
+        return INPUT_MESSAGE_PASSED_ON;
     switch (winMsg) {
     case WM_MBUTTONDOWN:
     case WM_MBUTTONDBLCLK:
         SetCapture(hwndApp);
         gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_DOWN, x, y, x, y);
-        return 0;
+        return INPUT_MESSAGE_TAKEN;
     case WM_MBUTTONUP:
         ReleaseCapture();
         g_pointerDragArmed = false;
         gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_UP, x, y, x, y);
-        return 0;
+        return INPUT_MESSAGE_TAKEN;
     case WM_MOUSEWHEEL: {
         wheelTurn += static_cast<i16>(HIWORD(wParam));
         const i32 notches = wheelTurn / WHEEL_DELTA;
         if (notches == 0)
-            return 0;
+            return INPUT_MESSAGE_TAKEN;
         wheelTurn -= notches * WHEEL_DELTA;
         gpInputManager->Push(MESSAGE_MOUSE_WHEEL, notches, 0, x, y);
-        return 0;
+        return INPUT_MESSAGE_TAKEN;
     }
     }
-    return 1;
+    return INPUT_MESSAGE_PASSED_ON;
 }
 
 // The keys the HD edition passes to the game; every other key is held
@@ -591,8 +612,8 @@ static bool IsHDGameKey(u32 virtualKey)
         || (virtualKey >= 'A' && virtualKey <= 'Z')
         || (virtualKey >= VK_NUMPAD0 && virtualKey <= VK_NUMPAD9)
         || (virtualKey >= VK_F1 && virtualKey <= VK_F12)
-        || (virtualKey >= 0xba && virtualKey <= 0xc0)
-        || (virtualKey >= 0xdb && virtualKey <= 0xde);
+        || (virtualKey >= VK_OEM_1 && virtualKey <= VK_OEM_3)
+        || (virtualKey >= VK_OEM_4 && virtualKey <= VK_OEM_7);
 }
 
 static void PushKey(i32 msgId, i32 scanCode)
@@ -619,34 +640,37 @@ void HDPushKeyPress(i32 scanCode)
 // held back.
 i32 HDKeyboardMessageHandler(u32 winMsg, u32 wParam, LPARAM& lParam)
 {
+    const i32 noScanCode = -1;
+
     if (!gHDOptions.active)
-        return 1;
+        return INPUT_MESSAGE_PASSED_ON;
     const bool down = winMsg == WM_KEYDOWN || winMsg == WM_SYSKEYDOWN;
     if (wParam == VK_MENU || wParam == VK_F10) {
         if (gpInputManager && gpInputManager->status == baseManager::STATUS_ACTIVE)
-            PushKey(down ? MESSAGE_KEY_DOWN : MESSAGE_KEY_UP, HIWORD(lParam) & 0xff);
-        return 0;
+            PushKey(down ? MESSAGE_KEY_DOWN : MESSAGE_KEY_UP, HIWORD(lParam) & SCAN_CODE_MASK);
+        return INPUT_MESSAGE_TAKEN;
     }
     if (!IsHDGameKey(wParam))
-        return 0;
-    i32 scanCode = -1;
+        return INPUT_MESSAGE_TAKEN;
+    i32 scanCode = noScanCode;
     switch (wParam) {
     case VK_LEFT: scanCode = KEYCODE_LEFT; break;
     case VK_UP: scanCode = KEYCODE_UP; break;
     case VK_RIGHT: scanCode = KEYCODE_RIGHT; break;
     case VK_DOWN: scanCode = KEYCODE_DOWN; break;
     }
-    if (GetKeyState(VK_NUMLOCK) & 1) {
+    if (GetKeyState(VK_NUMLOCK) & KEY_STATE_TOGGLED) {
         if (wParam == VK_NUMPAD0)
-            scanCode = 0x0b;
+            scanCode = KEYCODE_0;
         else if (wParam >= VK_NUMPAD1 && wParam <= VK_NUMPAD9)
             scanCode = KEYCODE_1 + i32(wParam - VK_NUMPAD1);
         else if (wParam == VK_DECIMAL)
             scanCode = KEYCODE_PERIOD;
     }
-    if (scanCode != -1)
-        lParam = (lParam & ~LPARAM(0x00ff0000)) | (LPARAM(scanCode) << 16);
-    return 1;
+    if (scanCode != noScanCode)
+        lParam = (lParam & ~(LPARAM(SCAN_CODE_MASK) << SCAN_CODE_SHIFT))
+            | (LPARAM(scanCode) << SCAN_CODE_SHIFT);
+    return INPUT_MESSAGE_PASSED_ON;
 }
 
 // UI.CapsAsEnter: Caps Lock presses Enter and never locks. A keyboard
@@ -668,21 +692,23 @@ typedef struct tagKBDLLHOOKSTRUCT {
 
 static LRESULT CALLBACK CapsAsEnterHook(int code, WPARAM wParam, LPARAM lParam)
 {
+    // The answer that keeps the key from Windows and every other program.
+    const LRESULT keyTaken = 1;
     const KBDLLHOOKSTRUCT* key = reinterpret_cast<const KBDLLHOOKSTRUCT*>(lParam);
     if (code == HC_ACTION && g_gameInFront && key->vkCode == VK_CAPITAL) {
         if (gpInputManager && (wParam == WM_KEYDOWN || wParam == WM_KEYUP))
             gpInputManager->Push(wParam == WM_KEYDOWN ? MESSAGE_KEY_DOWN : MESSAGE_KEY_UP,
                                  KEYCODE_ENTER, 0, 0, 0);
-        return 1;
+        return keyTaken;
     }
     return CallNextHookEx(g_capsHook, code, wParam, lParam);
 }
 
 static void SwitchCapsLockOff()
 {
-    if (GetKeyState(VK_CAPITAL) & 1) {
-        keybd_event(VK_CAPITAL, 0x3a, 0, 0);
-        keybd_event(VK_CAPITAL, 0x3a, KEYEVENTF_KEYUP, 0);
+    if (GetKeyState(VK_CAPITAL) & KEY_STATE_TOGGLED) {
+        keybd_event(VK_CAPITAL, KEYCODE_CAPS_LOCK, 0, 0);
+        keybd_event(VK_CAPITAL, KEYCODE_CAPS_LOCK, KEYEVENTF_KEYUP, 0);
     }
 }
 
@@ -690,10 +716,11 @@ void HDStartCapsAsEnter()
 {
     if (!gHDOptions.active || !gHDOptions.capsAsEnter || g_capsHook)
         return;
+    const DWORD everyThread = 0;
     SwitchCapsLockOff();
     g_gameInFront = GetForegroundWindow() == hwndApp;
     g_capsHook = SetWindowsHookExA(WH_KEYBOARD_LL, CapsAsEnterHook,
-                                   GetModuleHandleA(NULL), 0);
+                                   GetModuleHandleA(NULL), everyThread);
 }
 
 void HDGameWindowActivated(bool active)

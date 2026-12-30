@@ -2,6 +2,7 @@
 
 #include "hdtext.h"
 
+#include "creaturetablerows.h"
 #include "hdini.h"
 #include "hdoptions.h"
 #include "kb.h"
@@ -53,7 +54,8 @@ i32 HDTextNumber(const char* key)
 
 i32 HDTextCodePage()
 {
-    return g_texts.GetInt("CodePage", 0, g_englishTexts.GetInt("CodePage", 0, 1252));
+    return g_texts.GetInt("CodePage", 0,
+                          g_englishTexts.GetInt("CodePage", 0, CODE_PAGE_WESTERN));
 }
 
 std::string HDTextFromUnicode(const wchar_t* text, i32 length, u32 otherCodePage)
@@ -61,13 +63,15 @@ std::string HDTextFromUnicode(const wchar_t* text, i32 length, u32 otherCodePage
     if (length <= 0)
         return std::string();
     const u32 textCodePage = static_cast<u32>(HDTextCodePage());
-    // Two bytes hold any character of a Windows code page.
-    const i32 capacity = 2 * length;
+    // Enough for any character of a Windows code page.
+    const i32 bytesPerCharacter = 2;
+    const i32 capacity = bytesPerCharacter * length;
     std::vector<char> converted(capacity);
-    for (i32 attempt = 0; attempt < 2; ++attempt) {
+    enum { TRY_TEXT_CODE_PAGE, TRY_OTHER_CODE_PAGE, ATTEMPTS };
+    for (i32 attempt = TRY_TEXT_CODE_PAGE; attempt < ATTEMPTS; ++attempt) {
         BOOL missing = FALSE;
         const i32 size = WideCharToMultiByte(
-            attempt == 0 ? textCodePage : otherCodePage, WC_NO_BEST_FIT_CHARS,
+            attempt == TRY_TEXT_CODE_PAGE ? textCodePage : otherCodePage, WC_NO_BEST_FIT_CHARS,
             text, length, &converted[0], capacity, NULL, &missing);
         if (size > 0 && !missing)
             return std::string(&converted[0], size);
@@ -100,8 +104,10 @@ static bool TakesValuesOf(const char* line, const char* reference)
 
 static bool HasNationalLetters(const char* line)
 {
+    // The characters below are ASCII in every code page.
+    const u8 firstNational = 0x80;
     for (; *line; ++line) {
-        if (static_cast<u8>(*line) >= 0x80)
+        if (static_cast<u8>(*line) >= firstNational)
             return true;
     }
     return false;
@@ -148,12 +154,15 @@ static void RepairGeneralText()
 static void RepairCreatureTraits()
 {
     const i32 columns = 25;  // of the game's own file
+    enum { TITLE_ROW, HEADING_ROW };
 
     TSpreadsheetResource* traits = ResourceManager::GetSpreadsheet("crtraits.txt");
-    if (!traits || traits->GetNumberOfRows() < 2 || traits->GetNumberOfColumns(0) <= columns)
+    if (!traits || traits->GetNumberOfRows() < CREATURE_SHEET_HEADER_ROWS
+        || traits->GetNumberOfColumns(TITLE_ROW) <= columns)
         return;
-    for (i32 column = 1; column < traits->GetNumberOfColumns(1); ++column) {
-        if (strnicmp(traits->GetSpreadsheet(1, column), "Plural2", 7) == 0) {
+    for (i32 column = 1; column < traits->GetNumberOfColumns(HEADING_ROW); ++column) {
+        if (strnicmp(traits->GetSpreadsheet(HEADING_ROW, column), "Plural2",
+                     sizeof("Plural2") - 1) == 0) {
             traits->MoveColumnToEnd(column - 1);
             return;
         }

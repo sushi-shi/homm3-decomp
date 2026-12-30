@@ -3,6 +3,14 @@
 
 #include "hdini.h"
 
+enum {
+    // The place of an item that is not there: a key the file does not have,
+    // or the item before the first one.
+    NO_ITEM = -1,
+    // ValueCount of a key the file does not have.
+    NO_KEY = -1
+};
+
 static bool IsDigit(char c)
 {
     return c >= '0' && c <= '9';
@@ -65,18 +73,20 @@ static u32 TextRun(const char* text, u32 size,
 static u32 ReadNumber(const char* text, u32 size,
                       u32 start, i32& value, bool& hex)
 {
+    // 0x
+    const u32 prefixLength = 2;
     u32 number = 0;
     u32 i;
     if (start + 1 < size && text[start] == '0' && text[start + 1] == 'x') {
         static const char digits[] = "0123456789ABCDEF";
         hex = true;
-        for (i = start + 2; i < size; ++i) {
+        for (i = start + prefixLength; i < size; ++i) {
             const char* digit = text[i] ? strchr(digits, text[i]) : NULL;
             if (!digit)
                 break;
             number = number * 16 + static_cast<u32>(digit - digits);
         }
-        if (i == start + 2) {
+        if (i == start + prefixLength) {
             value = 0;
             return 1;
         }
@@ -123,9 +133,9 @@ void THDIni::Parse(const char* text, u32 size)
     while (length < size && text[length] != '\0')
         ++length;
 
-    i32 key = -1;
+    i32 key = NO_ITEM;
     // The item the next free text belongs to.
-    i32 last = -1;
+    i32 last = NO_ITEM;
     u32 p = 0;
     while (p < length) {
         const char c = text[p];
@@ -196,7 +206,7 @@ std::string THDIni::Text() const
 {
     std::string text;
     const i32 count = static_cast<i32>(m_items.size());
-    i32 key = -1;
+    i32 key = NO_ITEM;
     for (i32 i = 0; i < count; ++i) {
         const TItem& item = m_items[i];
         if (item.kind == TItem::kindKey) {
@@ -248,7 +258,7 @@ bool THDIni::HasKey(const char* key) const
 i32 THDIni::ValueCount(const char* key) const
 {
     const i32 found = Find(key);
-    return found < 0 ? -1 : m_items[found].count;
+    return found < 0 ? i32(NO_KEY) : m_items[found].count;
 }
 
 i32 THDIni::GetInt(const char* key, i32 index, i32 defaultValue) const
@@ -297,7 +307,7 @@ i32 THDIni::Find(const char* key) const
         if (m_items[i].kind == TItem::kindKey && SameKey(m_items[i].text, key))
             return i;
     }
-    return -1;
+    return NO_ITEM;
 }
 
 // A new key goes to the end, the nameless one to the front.

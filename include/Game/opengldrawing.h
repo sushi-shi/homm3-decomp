@@ -6,6 +6,7 @@
 #include "opengl.h"
 #include "openglsettings.h"
 #include "openglshaders.h"
+#include "truecolor.h"
 
 // A picture as the game draws it, row after row without a gap: pixels of 32
 // bits with blue in the lowest byte, or RGB565 ones. The graphics card gets
@@ -16,7 +17,10 @@ struct TOpenGlPicture {
     i32 height;
     bool trueColor;
 
-    i32 PixelSize() const { return trueColor ? 4 : 2; }
+    i32 PixelSize() const
+    {
+        return trueColor ? i32(sizeof(TPixel32)) : i32(sizeof(TPixel16));
+    }
     size_t Size() const { return static_cast<size_t>(height) * width * PixelSize(); }
     // Where a pixel lies in memory.
     u8* At(i32 x, i32 y) const

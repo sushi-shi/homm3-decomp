@@ -46,7 +46,7 @@ i32 GetDesktopHeight();
 enum { SCREEN_BITS_PER_PIXEL = 16 };
 inline i32 ScreenBitsPerPixel()
 {
-    return TrueColorScreen() ? 32 : SCREEN_BITS_PER_PIXEL;
+    return TrueColorScreen() ? kPixel32Bits : i32(SCREEN_BITS_PER_PIXEL);
 }
 bool GetDesktopInfo();
 i32 DDRestoreSurfaces();

@@ -9,6 +9,9 @@ class Bitmap16Bit;
 
 // Each row holds three bytes per pixel with no extra alignment.
 class Bitmap24Bit : public resource {
+public:
+    enum { PixelSize = 3 };
+
 private:
     u32 DataSize;
     i32 ImageSize;

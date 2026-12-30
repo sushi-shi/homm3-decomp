@@ -148,7 +148,7 @@ i32 mouseManager::Open(i32 newPriority)
             m_cursors = new TSystemCursors;
         SystemPointerIsOn = true;
     } else {
-        ShowCursor(0);
+        ShowCursor(FALSE);
         SystemPointerIsOn = false;
     }
     id = 0x40;
@@ -531,7 +531,9 @@ void mouseManager::CheckUpdate()
     TCSLock lock(&CriticalSection);
     // Poll movement every 33 ms, HD's drawn pointer every 16 ms, and
     // animate spell pointers every 100 ms.
-    const i32 kUpdatePeriod = gHDOptions.active && !m_systemCursors ? 16 : 33;
+    const i32 kOriginalPeriod = 33;
+    const i32 kHDPeriod = 16;
+    const i32 kUpdatePeriod = gHDOptions.active && !m_systemCursors ? kHDPeriod : kOriginalPeriod;
     const i32 kAnimatePeriod = 100;
     static u32 update_time = GameTime::Get() + kUpdatePeriod;
     static u32 animate_time = GameTime::Get() + kAnimatePeriod;
@@ -612,12 +614,12 @@ void mouseManager::ShowSystemCursor(bool show_it)
 {
     if (show_it) {
         if (!m_systemCursors)
-            ShowCursor(1);
+            ShowCursor(TRUE);
         HidePointer();
     } else {
         ShowPointer(false);
         if (!m_systemCursors)
-            ShowCursor(0);
+            ShowCursor(FALSE);
     }
 }
 
@@ -632,7 +634,7 @@ void mouseManager::SelectSystemCursor()
         m_systemCursors = false;
         m_cursors->Clear();
         m_cursor = NULL;
-        ShowCursor(0);
+        ShowCursor(FALSE);
         SystemPointerIsOn = false;
         return;
     }

@@ -70,11 +70,14 @@ enum EGlyphShadow {
     GLYPH_SHADOW_OUTLINE
 };
 
-const TPixel32 kGlyphOutlineColor = 0;
+// Black: the outline, and the shadow pixels that do not darken what lies
+// under them.
+const TPixel32 kGlyphShadowColor = 0;
 
 static bool FontNameStarts(const char* name, const char* prefix)
 {
-    for (i32 i = 0; i < 4; ++i) {
+    const i32 prefixLength = 4;
+    for (i32 i = 0; i < prefixLength; ++i) {
         char letter = name[i];
         if (letter >= 'a' && letter <= 'z')
             letter = static_cast<char>(letter - 'a' + 'A');
@@ -105,6 +108,7 @@ void font::DrawCharacter32(const u8* src, i32 width, i32 height,
                            Bitmap16Bit* bmp, i32 x, i32 y,
                            TPixel32 color) const
 {
+    const i32 pixelSize = i32(sizeof(TPixel32));
     const i32 pitch = bmp->GetPitch();
     u8* const begin = static_cast<u8*>(
         static_cast<void*>(bmp->GetMap32(0, 0)));
@@ -112,7 +116,7 @@ void font::DrawCharacter32(const u8* src, i32 width, i32 height,
     u8* dst = static_cast<u8*>(
         static_cast<void*>(bmp->GetMap32(x, y)));
     if (width <= 0 || height <= 0 || dst < begin
-        || dst + (height - 1) * pitch + width * 4 > end)
+        || dst + (height - 1) * pitch + width * pixelSize > end)
         return;
 
     const EGlyphShadow shadow = GlyphShadow(get_Name());
@@ -123,14 +127,15 @@ void font::DrawCharacter32(const u8* src, i32 width, i32 height,
             for (i32 col = 0; col < width; ++col) {
                 if (*in++ != GLYPH_PIXEL_SOLID)
                     continue;
-                u8* pixel = line + col * 4;
-                u8* const neighbor[4] = {
-                    pixel - pitch, pixel + pitch, pixel - 4, pixel + 4
+                const i32 neighborCount = 4;
+                u8* pixel = line + col * pixelSize;
+                u8* const neighbor[neighborCount] = {
+                    pixel - pitch, pixel + pitch, pixel - pixelSize, pixel + pixelSize
                 };
-                for (i32 i = 0; i < 4; ++i) {
+                for (i32 i = 0; i < neighborCount; ++i) {
                     if (neighbor[i] >= begin && neighbor[i] < end) {
                         *static_cast<TPixel32*>(static_cast<void*>(
-                            neighbor[i])) = kGlyphOutlineColor;
+                            neighbor[i])) = kGlyphShadowColor;
                     }
                 }
             }
@@ -144,24 +149,24 @@ void font::DrawCharacter32(const u8* src, i32 width, i32 height,
         for (i32 col = 0; col < width; ++col) {
             u8 pix = *in++;
             if (shadow == GLYPH_SHADOW_GLYPH) {
-                if (pix != 0)
-                    out[col] = pix == GLYPH_PIXEL_SOLID ? color : 0;
+                if (pix != GLYPH_PIXEL_EMPTY)
+                    out[col] = pix == GLYPH_PIXEL_SOLID ? color : kGlyphShadowColor;
                 continue;
             }
             if (pix != GLYPH_PIXEL_SOLID)
                 continue;
             u8* cast = static_cast<u8*>(
-                static_cast<void*>(out + col)) + pitch + 4;
+                static_cast<void*>(out + col)) + pitch + pixelSize;
             if (shadow != GLYPH_SHADOW_OUTLINE && cast < end) {
                 TPixel32* below = static_cast<TPixel32*>(
                     static_cast<void*>(cast));
                 if (shadow == GLYPH_SHADOW_SEVEN_EIGHTHS) {
                     *below = QuarterPixel32(*below)
-                        + ((*below >> 3) & 0x1f1f1f) + HalfPixel32(*below);
+                        + EighthPixel32(*below) + HalfPixel32(*below);
                 } else if (shadow == GLYPH_SHADOW_HALF) {
                     *below = HalfPixel32(*below);
                 } else {
-                    *below = 0;
+                    *below = kGlyphShadowColor;
                 }
             }
             out[col] = color;
@@ -302,7 +307,7 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 {
     DrawStringExecute(reinterpret_cast<const u8*>(text), strlen(text),
                       bitmap, x, y, color,
-                      0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1, false);
+                      0, 0, bitmap->GetWidth(), bitmap->GetHeight(), NO_CURSOR, false);
 }
 
 // The leading abcA and backtracked abcC adjustments look up the same

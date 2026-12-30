@@ -208,7 +208,7 @@ static i32 GameTypeWindowHandler(message& msg)
         // The high-resolution layout refreshes the whole right-hand
         // column of the menu.
         if (gScreen.highResolutionLayout)
-            UpdateCanvas(480, 0, 320, 600);
+            UpdateMenuColumn();
         else
             UpdateCanvas(526, 7, 250, 560);
         const widget* sign = g_gameTypeDlg->GetWidget(TGameTypeWindow::NEW_LOAD_ID);

@@ -3,6 +3,7 @@
 
 #include "fixed_ints.h"
 #include "bitmap16.h"
+#include "screen.h"
 #include "struct.h"
 
 class Bitmap816;
@@ -48,6 +49,8 @@ private:
 
 // Show a rectangle of the canvas, in canvas coordinates.
 void UpdateCanvas(i32 x, i32 y, i32 width, i32 height);
+// Show the right-hand column of the menus, which holds their buttons.
+void UpdateMenuColumn();
 
 // The battle window's rectangle of the screen: the battlefield and the
 // control bar below it, 800 pixels wide. Combat draws into it with the
@@ -65,9 +68,6 @@ SLimitData OnBattleScreen(i32 x, i32 y, i32 width, i32 height);
 void UpdateBattle(i32 x, i32 y, i32 width, i32 height);
 void UpdateBattle(const SLimitData& limits);
 
-// The width of the frame drawn round the canvas and round framed
-// windows.
-enum { SCREEN_FRAME_WIDTH = 4 };
 
 // Fill the screen round the canvas with the backdrop: a leather texture,
 // a frame along the screen's edges when there is room for frames, and a
@@ -123,6 +123,12 @@ bool HasInterfaceArt(const char* name);
 // the background, the status line's picture (HD_TStat.pcx) and, unless
 // it is NULL, the resource bar's.
 bool HasFramedScreenArt(const char* background, const char* resourceBar);
-enum { FRAMED_SCREEN_STATUS_Y = 578 };
+// The status line there runs across the screen; on the town's screens it
+// ends before the button in the corner.
+enum {
+    FRAMED_SCREEN_STATUS_X = 4,
+    FRAMED_SCREEN_STATUS_Y = 578,
+    FRAMED_SCREEN_STATUS_WIDTH = LAYOUT_WIDTH - 2 * FRAMED_SCREEN_STATUS_X
+};
 
 #endif

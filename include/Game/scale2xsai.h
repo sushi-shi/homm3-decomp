@@ -2,6 +2,7 @@
 #define HOMM3_SCALE2XSAI_H
 
 #include "fixed_ints.h"
+#include "truecolor.h"
 
 // What 2xSaI.cpp needs from its program. The file comes from
 // VisualBoyAdvance-M 2.1.4 (GPL, never kept in this tree: flake.nix
@@ -22,26 +23,28 @@ void hq2x_init(u32);
 // The length of every 24-bit colour (scalers.h, MakeColorLengths).
 extern u32* g_colorLengths;
 
-// Two colours count as one when the first one's length lies from 0x5a5a5a
-// below the second one's to just under 0x5a5a5a above it, about 15 of
+// Two colours count as one when the first one's length lies from this much
+// below the second one's to just under this much above it, about 15 of
 // 255. Colours of other hues but nearly the same length count as one.
+const u32 SAME_COLOR_DISTANCE = 0x5a5a5a;
+
 inline bool SameColor(uint32_t a, uint32_t b)
 {
-    return g_colorLengths[a & 0xffffff] - g_colorLengths[b & 0xffffff] + 0x5a5a5aU
-           < 0xb4b4b4U;
+    return g_colorLengths[a & kPixel32ColorMask] - g_colorLengths[b & kPixel32ColorMask]
+               + SAME_COLOR_DISTANCE
+           < 2 * SAME_COLOR_DISTANCE;
 }
 
 // The average of two or four colours, each channel's own bits shifted out
 // before adding: the result can be a step darker than the exact one.
 inline uint32_t Average2Colors(uint32_t a, uint32_t b)
 {
-    return ((a >> 1) & 0x7f7f7f) + ((b >> 1) & 0x7f7f7f);
+    return HalfPixel32(a) + HalfPixel32(b);
 }
 
 inline uint32_t Average4Colors(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    return ((a >> 2) & 0x3f3f3f) + ((b >> 2) & 0x3f3f3f) + ((c >> 2) & 0x3f3f3f)
-           + ((d >> 2) & 0x3f3f3f);
+    return QuarterPixel32(a) + QuarterPixel32(b) + QuarterPixel32(c) + QuarterPixel32(d);
 }
 
 // width x height pixels from srcPtr, whose rows are srcPitch bytes apart

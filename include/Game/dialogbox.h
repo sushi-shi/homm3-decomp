@@ -16,6 +16,27 @@ public:
         TILE_SIZE = 256
     };
 
+    // The pieces of a box's frame in dialgbox.def, and in the sprites the
+    // HD edition draws the same way. The last three make the bottom of a
+    // box with a bar below.
+    //
+    //     0 6 6 6 1      0 6 6 6 1
+    //     4       5      4       5
+    //     2 7 7 7 3      8 10  10 9
+    enum EFramePiece {
+        FRAME_TOP_LEFT,
+        FRAME_TOP_RIGHT,
+        FRAME_BOTTOM_LEFT,
+        FRAME_BOTTOM_RIGHT,
+        FRAME_LEFT,
+        FRAME_RIGHT,
+        FRAME_TOP,
+        FRAME_BOTTOM,
+        FRAME_BAR_LEFT,
+        FRAME_BAR_RIGHT,
+        FRAME_BAR
+    };
+
     TDialogBox(i32 winX, i32 winY, i32 winWidth, i32 winHeight,
                u32 winType);
     TDialogBox(u32 winType);
@@ -29,7 +50,6 @@ public:
 
 // The HD edition's popups, their shadow counted, stand in the middle of
 // the screen: the left and the top edge of one that size.
-enum { POPUP_SHADOW = 8 };
 i32 CenteredPopupX(i32 width);
 i32 CenteredPopupY(i32 height);
 
@@ -38,6 +58,10 @@ i32 CenteredPopupY(i32 height);
 // and its widgets (ids from firstId on). Returns the next free id.
 i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player,
                       bool barBelow = false);
+
+// The first id for the frame of a small window whose own widgets have lower
+// ones or start far enough above it.
+enum { POPUP_FRAME_FIRST_ID = 200 };
 
 class textWidget;
 // The HD edition's status line in such a box: its bar picture

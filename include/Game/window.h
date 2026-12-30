@@ -108,7 +108,6 @@ protected:
     void DrawDropShadow();
 
 private:
-    enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
     i32 SaveBackground();
     void RestoreBackground(bool update);
 
@@ -121,6 +120,9 @@ private:
     void UpdateWindowArea();
 
 public:
+    // The drop shadow's width beside the window and height below it.
+    enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
+
     void Sleep(bool sleep);
     // The window manager skips sleeping windows.
     bool IsAsleep() const { return m_sleepCount > 0; }

@@ -6,18 +6,25 @@
 #include "platform.h"
 #include "message.h"
 
-// The wheel arrived with Windows 98 and NT 4; older headers lack it.
-#ifndef WM_MOUSEWHEEL
-#define WM_MOUSEWHEEL 0x020a
-#endif
-#ifndef WHEEL_DELTA
-#define WHEEL_DELTA 120
-#endif
+// The bits of GetKeyState's answer: a key that locks is switched on, and
+// the key is held down.
+enum EKeyState {
+    KEY_STATE_TOGGLED = 0x1,
+    KEY_STATE_DOWN = 0x8000
+};
 
+// Whether a key or a mouse button (VK_*) is held down, by the messages
+// read so far.
+inline bool KeyHeld(i32 key)
+{
+    return (GetKeyState(key) & KEY_STATE_DOWN) != 0;
+}
 // KeyboardMessageHandler copies the low byte of the Windows scan code
 // into codeX. AsciiConvert replaces it with a character or an extended
 // code when the input manager switches to text entry.
 enum EKeyCodes {
+    // No key: a button without a hotkey.
+    KEYCODE_NONE = 0,
     // IgnoreKey filters Escape, Tab and Enter before text entry.
     KEYCODE_ESCAPE = 0x01,
     KEYCODE_BACKSPACE = 0x0e,
@@ -95,6 +102,14 @@ enum EKeyCodes {
     KEYCODE_BACKSLASH = 0x2b,
     KEYCODE_COMMA = 0x33,
     KEYCODE_PERIOD = 0x34,
+    KEYCODE_MINUS = 0x0c,
+    KEYCODE_EQUALS = 0x0d,
+    KEYCODE_LEFT_BRACKET = 0x1a,
+    KEYCODE_RIGHT_BRACKET = 0x1b,
+    KEYCODE_F9 = 0x43,
+    // The signs of the number pad.
+    KEYCODE_KP_MINUS = 0x4a,
+    KEYCODE_KP_PLUS = 0x4e,
     // The two SHIFT keys: THeroScreenWindow::WindowHandler re-evaluates its rollover
     // when either is pressed or released.
     KEYCODE_LEFT_SHIFT = 0x2a,
@@ -102,6 +117,7 @@ enum EKeyCodes {
     // Both Ctrl keys and both Alt keys share a scan code.
     KEYCODE_CONTROL = 0x1d,
     KEYCODE_ALT = 0x38,
+    KEYCODE_CAPS_LOCK = 0x3a,
     KEYCODE_SLASH = 0x35,
     // MakeScanCodeTable maps Backspace (scan code 14) to ASCII DEL.
     // After AsciiConvert, textEntryWidget::OnKeyPress uses that byte to
@@ -158,15 +174,21 @@ extern inputManager* gpInputManager;
 enum { POINTER_DRAG_THRESHOLD = 23 };
 void ArmPointerDrag(i32 x, i32 y);
 
+// What the handlers below answer the window procedure: a message they took
+// goes no further, any other one is passed on.
+enum EInputHandlerResult {
+    INPUT_MESSAGE_TAKEN = 0,
+    INPUT_MESSAGE_PASSED_ON = 1
+};
+
 // AppWndProc forwards keyboard and mouse events to these handlers.
 i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
 i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
 // The middle button and the wheel (HD data folder only), at a game pixel.
-// Returns 0 when the message was taken.
 i32 HDMouseMessageHandler(u32 winMsg, u32 wParam, i32 x, i32 y);
 // The keyboard of the HD edition (Alt and F10 as keys, arrow and number
 // pad scan codes, the game's key list); may rewrite the scan code in
-// lParam. Returns 0 when the message was taken.
+// lParam.
 i32 HDKeyboardMessageHandler(u32 winMsg, u32 wParam, LPARAM& lParam);
 // Queue a key press and release.
 void HDPushKeyPress(i32 scanCode);

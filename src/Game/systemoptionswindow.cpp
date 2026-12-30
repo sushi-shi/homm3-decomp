@@ -26,6 +26,9 @@
 #include "screengeometry.h"
 #include "smackmgr.h"
 
+static const i32 OPTIONS_WIDTH = 481;
+static const i32 OPTIONS_HEIGHT = 487;
+
 // The options menu applies changes as the player makes them. DoModal
 // writes the preferences when the window closes and sends any change
 // to Quick Combat to the other players.
@@ -43,7 +46,9 @@ static i32 QuickCombatShown()
 }
 
 TSystemOptionsWindow::TSystemOptionsWindow()
-    : CAdvPopup(gScreen.originX + 159, gScreen.originY + 56, 481, 487,
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - OPTIONS_WIDTH) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - OPTIONS_HEIGHT) / 2,
+                OPTIONS_WIDTH, OPTIONS_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       bPrefsChanged(false)
 {
@@ -322,7 +327,7 @@ static bool RestartMapMissing()
     if (!gHDOptions.active || !kHDMiscChecks || gbInCampaign)
         return false;
     const std::string map = FolderPath(gpGame->sSetup.m_path, gpGame->sSetup.cFilename);
-    return GetFileAttributesA(map.c_str()) == 0xFFFFFFFF;
+    return GetFileAttributesA(map.c_str()) == INVALID_FILE_ATTRIBUTES;
 }
 
 // The local prefsChanged requests an immediate redraw. bPrefsChanged
