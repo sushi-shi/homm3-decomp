@@ -2,6 +2,7 @@
 #define HOMM3_ERA_BATTLE_HOOKS_H
 
 #include "era_choices.h"
+#include "spell_type.h"
 #include <string>
 #include <vector>
 
@@ -48,6 +49,7 @@ enum StackTrait {
     TraitFearless = 32, TraitFearsome, TraitReborn, TraitFarShot, TraitOverWalls, TraitCloseShot, TraitCharge,
     TraitCheerful, TraitShelter, TraitReturns, TraitRevivable, TraitUnique, TraitEnd
 };
+inline bool addedTrait(int trait) { return trait >= TraitFearless && trait < TraitEnd; }
 bool marked(const army* stack, StackTrait trait);
 void markStack(const army& stack, int trait, bool on);
 // Damage reaches a stack. False if the rules hold all of it off.
@@ -152,8 +154,8 @@ enum StackNumbers {
     NumberMorale = StackNumberNumberMorale, NumberLuck = StackNumberNumberLuck,
     NumberFailure = StackNumberNumberFailure, NumberReflection = StackNumberNumberReflection, NumberAnswer = StackNumberNumberAnswer, NumberBlows = StackNumberNumberBlows
 };
-int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false,
-                int spell = -1, bool friendly = false);
+int stackNumber(const army& stack, StackNumbers number, int value, const army* other = NULL, bool ranged = false,
+                int spell = eSpellNone, bool friendly = false);
 // `base` when it is not the value that other rules begin with.
 int stackNumber(const army& stack, StackNumbers number, int value, int base, int spell);
 // A spell takes hold of a stack or leaves it.

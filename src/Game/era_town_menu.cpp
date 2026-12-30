@@ -80,7 +80,8 @@ static void upgradeHint(town& city,int widget)
     typedef TTownScreenWindow TownPanelIds;
     const bool guest = widget >= TownPanelIds::HERO_ARMY_0_SELECTOR_ID && widget <= TownPanelIds::HERO_ARMY_6_SELECTOR_ID;
     const int first = guest ? TownPanelIds::HERO_ARMY_0_SELECTOR_ID : TownPanelIds::TOWN_GARRISON_0_SELECTOR_ID;
-    if (widget < first || widget > first + 6 || (guest && unsigned(city.occupyingHero) >= kNumHeroes))
+    if (widget < first || widget > first + (armyGroup::ARMY_GROUP_SLOT_COUNT - 1) ||
+        (guest && unsigned(city.occupyingHero) >= kNumHeroes))
         return;
     armyGroup& group = guest ? gpGame->GetHero(city.occupyingHero)->heroArmy : city.defenders();
     const int slot = widget - first, count = group.numTroops[slot];
@@ -240,7 +241,7 @@ class TownRows : public WindowDriver {
 
     void pull(WindowResult& r,int mouseY)
     {
-        const int off=limit(TrackTop,mouseY,304)-m_handle;
+        const int off=limit(TrackTop,mouseY,TrackTop+TrackHeight)-m_handle;
         if (off>4)
             scroll(r,1);
         else if (off<-4)

@@ -30,6 +30,7 @@
 namespace Era {
 
 // The two blocks of SpDescr.txt have the same order.
+enum { FirstBlock = 0, SecondBlock = 17 };
 enum SpellLine {
     NoLine, HitLine, RiseLine, HealLine, LossLine, SacrificeLine,
     DamageInBook = 7, HealInBook, HypnotizeInBook, MineInBook, RiseInBook,
@@ -45,7 +46,7 @@ static bool hasSpellDescriptions()
         if (!ResourceManager::PointToBitmapResource("SpDescr.txt"))
             return false;
         TTextResource* table = ResourceManager::GetText("SpDescr.txt");
-        const int offset = Wog::russianSpellDescriptions() ? 17 : 0;
+        const int offset = Wog::russianSpellDescriptions() ? SecondBlock : FirstBlock;
         if (table && table->GetNumberOfStrings() >= offset + SpellLines)
             for (int i = 0; i < SpellLines; ++i)
                 s_spellLines.push_back((*table)[offset + i]);
@@ -132,7 +133,7 @@ static int bookLineOf(int spell)
     case eSpellResurrection: case eSpellAnimateDead: return BookLineRise;
     case eSpellHypnotize: return BookLineHypnotize;
     }
-    return spell >= eSpellSummonFireElemental ? BookLineSummon
+    return summonsElemental(spell) ? BookLineSummon
         : akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE ? BookLineDamage : BookLinePlain;
 }
 
@@ -292,7 +293,7 @@ bool bookNote(const hero& who, int spell, int mastery, std::string& text)
     };
     int points;
     if (note == BookLineSummon) {
-        if (spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
+        if (!summonsElemental(spell))
             return false;
         int creature = get_elemental_type(SpellID(spell));
         points = elemental(&who, spell, who.GetPrimarySkill(ePriSkillPower), mastery, creature);

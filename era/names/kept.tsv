@@ -1,0 +1,36 @@
+# position	declaration	value	file	reason
+cmp	Era::setting|Era::numberOf|combatManager::giNextActionExtra	0	*	a yes or no that is kept in a number
+cmp	hero::SSOrder[]	0	*	whether the hero window shows the skill
+cmp	army::index	0	src/Game/cmbtmgr.cpp	the first stack, where a tower without an archer points
+cmp	armyGroup::GetNumArmies	1	*	how many stacks there are
+cmp	Era::bankOf::subtype	0	src/Game/era_creature_bank.cpp	an object of its own kind has no other subtype
+cmp	Era::Store::validOwner::owner	0	src/Game/era_store.cpp	the game and the battle are one owner each
+cmp	game::day	1	src/Game/era_trainer.cpp	the first day of the first week of the first month
+arg	Era::World::number(value)|Era::World::handle(id)	-1	*	a rule reads nothing here
+arg	type_point::type_point(*)	-1	*	a place off the map, or before its first square
+arg	Era::read(index)|Era::store(index)	0	*	the only number of the field
+arg	Era::Store::set(value)	0	*	an absent number is zero
+arg	Era::heroNumber(value)|Era::heroNumber(base)	0|1	*	the amount that the rules begin with
+arg	ExtraInfoUnion::SetScholar(*)	0	*	a scholar teaches one thing, and the bits of the others are empty
+arg	game::GetHero(which)	0	src/Game/era_hooks.cpp	the first hero, where all of them begin in memory
+arg	combatManager::SpellEffect(iDelay)	100	src/Game/era_world_battle.cpp	milliseconds
+arg	Era::PanelWindow::icon(frame)	1	src/Game/era_language_window.cpp	the box with a mark, 0 is the empty one
+arg	TSpreadsheetResource::GetSpreadsheet(c)	0	src/Game/era_spells.cpp	the only column
+arg	Era::setField(value)	0	src/Game/era_roamers.cpp	the number of the target, which nobody reads then
+arg	*(1)	0	src/Game/smackmgr.cpp	the byte that ends a text
+arg	exchangeValue(value)	-1	src/Game/ai_player.cpp	a value below nothing
+arg	type_flaggable_def::type_flaggable_def(value)	-1	src/Editor/rmg.cpp	less than any value, get_value finds it
+arg	font::DrawStringExecute(cursorPos)	-1	src/ResourceManager/font.cpp	no cursor, as the engine writes it
+index	configStruct::walkSpeed[#]	1	src/Game/adventuremapwindow.cpp|src/Game/misc.cpp	the speed of the player's heroes, as the engine writes it
+index	TPalette16::Palette[#]	32	include/Game/era_frame.h	the function names the color
+return	hero::GetAdventurePrimarySkill	1	include/Game/hero.h	the lowest amount of a skill
+return	Era::shownSkills	10	src/Game/era.cpp	how many skills the window has room for
+store	type_artifact::spell	0	src/Game/hero.cpp	an empty place without a spell
+store	combatManager::CastSpell::nhexes	1	src/Game/spells.cpp	how many hexes
+store	type_AI_combat_data::get_catagory::speed	1	src/Game/ai_combat.cpp	a speed, at least one
+limit	Era::Rematch::*::i|Era::Store::validOwner::owner	2	*	the two sides
+limit	Era::heroCard::i	2|3	src/Game/era_help_objects.cpp	how many skills and stacks the lists above it have
+limit	Era::townMark::i	32	src/Game/era_town_marks.cpp	the counts included buildings only in the upper 32 bits
+limit	Era::World::rulesSpecialty::a[]	50	src/Game/era_world_rules.cpp	the largest bonus of a specialty
+limit	HandleCastWallSpell::i	2	src/Game/spells.cpp	how many hexes a wall has
+mask	THeroTraits::m_class	1	src/Game/era_help_objects.cpp	the second of the two classes of a town

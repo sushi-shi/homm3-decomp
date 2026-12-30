@@ -10,6 +10,9 @@
 #include "text.h"
 #include "kb.h"
 #include "era.h"
+#include "era_creature_bank.h"
+#include "era_dwelling_types.h"
+#include "era_garrison.h"
 #include "era_landmarks.h"
 #include "era_sites.h"
 #include "era_creatures.h"
@@ -38,11 +41,26 @@
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 namespace Era {
-// WoG's buildings stand on the map as Pyramids. Four of its numbers are
-// Sphinxes, which ask a riddle.
+// WoG's buildings stand on the map as Pyramids of kinds above 0. Four of them
+// are Sphinxes, which ask a riddle.
+enum { LandmarkKinds = 100 };
+// The bits of a campfire that hold its resource.
+enum { CampfireResource = 15 };
+
 bool isSphinx(const NewmapCell* cell)
 {
-    return cell && cell->type == PYRAMID && cell->objectIndex >= 10 && cell->objectIndex <= 13;
+    return cell && cell->type == PYRAMID && cell->objectIndex >= CatalogLandmarkFirstSphinx && cell->objectIndex <= CatalogLandmarkFourthSphinx;
+}
+
+// The kinds of chests that WoG adds. The last four are the Power Stones.
+static bool addedChest(int id) { return id >= CatalogChestTrapped && id <= CatalogChestSpeedStone; }
+
+// Complete starts with the Centaur's Axe. WoG also places the spellbook
+// (script 78), the Grail and war machines on the map.
+static bool placedByWog(int id)
+{
+    return id == eArtifactSpellbook || (id >= eArtifactHolyGrail && id <= eArtifactFirstAidTent) ||
+        (addedArtifact(id) && id < kNumArtifactTypes);
 }
 
 // These are the object types that the game and WoGify can initialize.
@@ -58,18 +76,13 @@ void readLandmarks(NewfullMap& map)
         const char* line = rows->GetRow(i)[0];
         int kind, id;
         if (sscanf(line, "%*s %*s %*s %*s %*s %d %d", &kind, &id) != 2 ||
-            !((kind == PYRAMID && id > 0 && id < 100) || (kind == GARRISON && (id == 2 || id == 3)) ||
-              (kind == CREATURE_GENERATOR_1 && id>=80 && id<=100) ||
-              (kind == CREATURE_BANK && id>=11 && id<=20) ||
-              (kind == TREASURE_CHEST && id>=1 && id<=10) || (kind == RESOURCE && id == ABANDONED) ||
-              // Complete starts with the Centaur's Axe. WoG also places the
-              // spellbook (script 78), the Grail and war machines on the map.
-              (kind == ARTIFACT && (id == eArtifactSpellbook ||
-                  (id >= eArtifactHolyGrail && id <= eArtifactFirstAidTent) ||
-                  (id >= 141 && id < kNumArtifactTypes))) ||
-              (kind == MONSTER && id>=150 && id<kNumCreatureAndSiegeWeaponTypes)))
+            !((kind == PYRAMID && id > 0 && id < LandmarkKinds) || (kind == GARRISON && (id == UprightGate || id == UprightAntiMagicGate)) ||
+              (kind == CREATURE_GENERATOR_1 && addedDwelling(id)) ||
+              (kind == CREATURE_BANK && wogBank(id)) ||
+              (kind == TREASURE_CHEST && addedChest(id)) || (kind == RESOURCE && id == ABANDONED) ||
+              (kind == ARTIFACT && placedByWog(id)) || (kind == MONSTER && addedUnit(id) && id<kNumCreatureAndSiegeWeaponTypes)))
             continue;
-        if (kind == PYRAMID && id == 66 && !mirror.empty())
+        if (kind == PYRAMID && id == CatalogLandmarkMirror && !mirror.empty())
             line = mirror.c_str();
         TObjectType object;
         std::istrstream input(line);
@@ -90,7 +103,7 @@ int cachedMithril(const NewmapCell* cell)
     if (!cell || cell->object_type_index < 0)
         return 0;
     if (cell->type != CAMPFIRE &&
-        (cell->type != RESOURCE || (cell->objectIndex != CRYSTAL && cell->objectIndex != 7)))
+        (cell->type != RESOURCE || (cell->objectIndex != CRYSTAL && cell->objectIndex != CatalogResourceMithril)))
         return 0;
     return read(MithrilCache, cell->object_type_index);
 }
@@ -99,7 +112,7 @@ int cachedMithril(const NewmapCell* cell)
 // has beaten the guards. A rule may put other goods into it then.
 bool prepareResourcePile(NewmapCell* cell)
 {
-    if (cell->objectIndex != 7 || !plugins())
+    if (cell->objectIndex != CatalogResourceMithril || !plugins())
         return unsigned(cell->objectIndex) < NUM_RESOURCES;
     if (cell->object_type_index < 0)
         return false;
@@ -113,7 +126,7 @@ bool prepareResourcePile(NewmapCell* cell)
 // subtype 7 as an index into Complete's seven resource names or icons.
 bool isMithrilPile(const NewmapCell* cell)
 {
-    return cell && cell->type == RESOURCE && ((cell->objectIndex == 7 && plugins()) || cachedMithril(cell));
+    return cell && cell->type == RESOURCE && ((cell->objectIndex == CatalogResourceMithril && plugins()) || cachedMithril(cell));
 }
 
 // Returns the bars the hero found, zero for a pile or a fire without Mithril.
@@ -129,9 +142,9 @@ int takeMithril(hero* who, NewmapCell* cell)
     // the square. A fire packs the kind below its quantity. A second
     // object uncovered by the pickup will supply its own subtype.
     if (cell->type == RESOURCE)
-        cell->objectIndex = 7;
+        cell->objectIndex = CatalogResourceMithril;
     else if (cell->type == CAMPFIRE)
-        cell->extraInfo = (cell->extraInfo & ~15) | 7;
+        cell->extraInfo = (cell->extraInfo & ~CampfireResource) | CatalogResourceMithril;
     return amount;
 }
 

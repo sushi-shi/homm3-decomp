@@ -95,6 +95,8 @@ struct HeroPicture {
     bool loaded;
     CSprite* sprite;
 
+    static bool standing(int seq) { return seq < hs_walk_n; }
+
     void load(const std::string& field)
     {
         const char* name=findModText("gem_plugin.map_item_view.54."+field);
@@ -102,7 +104,7 @@ struct HeroPicture {
         // DrawHero, DrawHeroShadow and DrawHeroAlpha index the original
         // standing and walking sequences even on a replacement sprite.
         for (int seq=hs_stand_n; sprite && seq<=hs_walk_s; ++seq)
-            if (!sprite->HasFrame(seq,seq<hs_walk_n ? 0 : 7))
+            if (!sprite->HasFrame(seq,standing(seq) ? 0 : 7))
                 clear();
         loaded=true;
     }
@@ -116,8 +118,8 @@ struct HeroPicture {
     }
 };
 
-enum { HeroImages=1024, ClassImages=128 };
-static HeroPicture s_heroes[HeroImages], s_classes[2][ClassImages];
+enum { HeroImages=1024, ClassImages=128, Sexes=eSexFemale+1 };
+static HeroPicture s_heroes[HeroImages], s_classes[Sexes][ClassImages];
 
 // 0x1000B630 checks a valid hero ID before falling back to class and sex.
 CSprite* mapHero(const hero& h, CSprite* man)
@@ -132,7 +134,7 @@ CSprite* mapHero(const hero& h, CSprite* man)
             return named.sprite;
     }
     const int sex=h.get_sex();
-    if (unsigned(sex)>=2 || unsigned(h.hero_class)>=ClassImages)
+    if (unsigned(sex)>=Sexes || unsigned(h.hero_class)>=ClassImages)
         return man;
     HeroPicture& group=s_classes[sex][h.hero_class];
     if (!group.loaded)
@@ -146,7 +148,7 @@ void releaseMapHeroes()
     for (i=0; i<HeroImages; ++i)
         s_heroes[i].clear();
     for (i=0; i<ClassImages; ++i)
-        for (int sex=0; sex<2; ++sex)
+        for (int sex=0; sex<Sexes; ++sex)
             s_classes[sex][i].clear();
 }
 

@@ -20,8 +20,8 @@ namespace Era {
 // normal and anti-magic subtypes for either orientation.
 void normalizeGate(NewmapCell& cell)
 {
-    if (cell.objectIndex==2 || cell.objectIndex==3)
-        cell.objectIndex-=2;
+    if (cell.objectIndex==UprightGate || cell.objectIndex==UprightAntiMagicGate)
+        cell.objectIndex-=UprightGate;
 }
 
 // The drawing names the kind of a gate, also under a hero.
@@ -49,7 +49,7 @@ void loadGarrisons()
 bool buildGate(const type_point& at, bool upright, bool antiMagic)
 {
     const int x=at.x, y=at.y, z=at.z, dx=upright ? 0 : 1, dy=upright ? 1 : 0;
-    const int row=(dy ? 2 : 0)+(antiMagic ? 1 : 0);
+    const int row=(dy ? UprightGate : 0)+(antiMagic ? GARRISON_ANTI_MAGIC : GARRISON_NORMAL);
     if (!hasTemplate(GARRISON,row))
         return false;
     NewfullMap& map=gpGame->worldMap;
@@ -60,8 +60,8 @@ bool buildGate(const type_point& at, bool upright, bool antiMagic)
         (shape.m_mapTypeId<0 && !ResourceManager::PointToSpriteResource(shape.ImageName.c_str())))
         return false;
     garrison post;
-    post.playerOwner=-1;
-    post.m_removableTroops=1;
+    post.playerOwner=NO_PLAYER;
+    post.m_removableTroops=true;
     post.mapX=x;
     post.mapY=y;
     post.mapZ=z;

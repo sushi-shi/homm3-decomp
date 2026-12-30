@@ -1,7 +1,9 @@
 #ifndef HOMM3_ERA_SITES_H
 #define HOMM3_ERA_SITES_H
 
+#include "adventureobjecttype.h"
 #include "secondaryskill.h"
+#include "terrain_type.h"
 #include <bitset>
 
 class hero;
@@ -13,6 +15,16 @@ struct type_point;
 struct TownExtra;
 
 namespace Era {
+inline bool shrine(int kind) { return kind >= SHRINE1 && kind <= SHRINE3; }
+// Trees, rocks, lakes and the like. Horn of the Abyss uses two of their
+// numbers for places that heroes visit, see era_abyss.h.
+inline bool scenery(int kind)
+{
+    return (kind >= TERRAIN_BRUSH && kind <= TERRAIN_REEF) || (kind >= TERRAIN_BRUSH_2 && kind <= TERRAIN_SWAMP_FOLIAGE);
+}
+// Any ground but water and rock.
+inline bool dryLand(int terrain) { return terrain < eTerrainWater; }
+
 bool hasTemplate(int kind, int subtype);
 void addTown(const type_point& gate,const TownExtra& setup);
 void addTown(const type_point& gate,int faction,int owner,const char* name,int guild,int fort);

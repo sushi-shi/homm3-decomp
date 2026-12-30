@@ -33,7 +33,7 @@
 
 namespace Era {
 
-static const BattleTurns s_beforePlacement = {-1, -1};
+static const BattleTurns s_beforePlacement = {BeforeFirstRound, BeforeFirstRound};
 static unsigned s_attemptId;
 BattleStorage* BattleStorage::s_active;
 
@@ -288,18 +288,13 @@ void savedBattleSlot(const char* slot)
 }
 
 namespace {
-enum StartMode {
-    KeepMode = EngagingResultModeKeep, ManualMode = EngagingResultModeManual,
-    SpellsMode = EngagingResultModeSpells, ConserveMode = EngagingResultModeConserve,
-    MenuMode = EngagingResultModeMenu
-};
 enum QuickChoice {
     KeepQuick = EngagingResultQuickKeep, ShowQuickly = EngagingResultQuickYes, ShowAll = EngagingResultQuickNo
 };
 
 int chooseMode(int mode)
 {
-    if (mode != MenuMode)
+    if (mode != StartModeMenu)
         return mode;
     static int answer = ManualCombat;
     const char* const rows[] = { modText("era.opt.map.quickCombatManual.menu"),
@@ -307,7 +302,7 @@ int chooseMode(int mode)
                                  modText("era.opt.map.quickCombatManaFree.menu") };
     const int selected = askRadio(modText("era.opt.map.quickCombat.menu"), rows, 3, answer);
     answer = selected < 0 ? ManualCombat : selected;
-    return ManualMode + answer;
+    return StartModeManual + answer;
 }
 } // namespace
 
@@ -327,7 +322,7 @@ void BattlePreparation::startAttempt()
         return;
     gbRetreatWin = gbSurrenderWin = false;
     if (m_attempt == 1)
-        gbInCombat = 0;
+        gbInCombat = false;
     if (m_board && m_board == gpCombatManager) {
         m_board->winner = COMBAT_WINNER_NONE;
         m_board->SkeletonsCreated = 0;
@@ -367,26 +362,26 @@ void BattlePreparation::engage(const hero* left, const hero* right, const armyGr
     const MemoryActor map = MemoryActor::forMap();
     const bool attacks = person(m_attacker), defends = person(m_defender);
     Engaging e = {0};
-    e.attacker = left ? int(left->id) : -1;
-    e.defender = right ? int(right->id) : -1;
-    e.attackingPlayer = unsigned(m_attacker) < kNumPlayers ? m_attacker : -1;
-    e.defendingPlayer = unsigned(m_defender) < kNumPlayers ? m_defender : -1;
-    e.army = Encounter::troops(0);
-    e.foe = Encounter::troops(1);
+    e.attacker = left ? int(left->id) : eHeroNone;
+    e.defender = right ? int(right->id) : eHeroNone;
+    e.attackingPlayer = unsigned(m_attacker) < kNumPlayers ? m_attacker : NO_PLAYER;
+    e.defendingPlayer = unsigned(m_defender) < kNumPlayers ? m_defender : NO_PLAYER;
+    e.army = Encounter::troops(COMBAT_ATTACKER);
+    e.foe = Encounter::troops(COMBAT_DEFENDER);
     e.people = attacks + defends;
     e.empty = a && b && (!a->HasCreatures() || !b->HasCreatures());
     e.tutorial = gpGame->is_tutorial;
     e.remote = attacks && defends && (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
-    e.preference = ManualMode + settings().quickCombatType;
+    e.preference = StartModeManual + settings().quickCombatType;
     EngagingResult r = {0};
     if (!emit(e, r) || !map.current())
         return;
     if (e.people) {
         const int mode = chooseMode(r.mode);
-        if (mode != KeepMode) {
-            m_chosen = mode != ManualMode;
+        if (mode != StartModeKeep) {
+            m_chosen = mode != StartModeManual;
             gConfig.QuickCombat = m_chosen;
-            gConfig.AutoSpells = m_chosen ? mode == SpellsMode : m_spells;
+            gConfig.AutoSpells = m_chosen ? mode == StartModeSpells : m_spells;
         }
         if (r.quick)
             gConfig.QuickCombat = r.quick == ShowQuickly;
@@ -430,7 +425,7 @@ void BattlePreparation::retry()
 
 void BattlePreparation::byHand()
 {
-    gConfig.QuickCombat = 0;
+    gConfig.QuickCombat = false;
     if (m_chosen)
         gConfig.AutoSpells = m_spells;
     m_chosen = false;

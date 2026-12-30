@@ -1288,11 +1288,11 @@ TTownScreenWindow::TTownScreenWindow()
         font::PRIMARY, TOWN_NAME_ID, Era::plugins() ? font::VERT_CENTER_JUSTIFIED : font::LEFT_JUSTIFIED));
 
     Era::addButtons(Era::TownScreen, Widgets, width, height);
-    if (Era::plugins() && Era::modNumber("wnd.dlg_town.hms_button.enabled", 0)
+    if (Era::plugins() && Era::modNumber("wnd.dlg_town.hms_button.enabled", false)
         && Era::havePicture("of a town", "Townhrtr.pcx", false)
         && Era::havePicture("of a town", "townhrtd.def", true)) {
         // "wog native dialogs.era" (0x5C5C57): the two heroes of a town meet here.
-        Widgets.push_back(new bitmapBorder(239, 455, 61, 22, -1, "Townhrtr.pcx",
+        Widgets.push_back(new bitmapBorder(239, 455, 61, 22, NO_WIDGET_ID, "Townhrtr.pcx",
                                            widget::BITMAP_BORDER));
         Widgets.push_back(new button(240, 456, 59, 20, EXCHANGE_ID, "townhrtd.def",
                                      button::eButtonNormal, button::eButtonSelected,
@@ -2366,7 +2366,7 @@ void townManager::SetCommandAndText(message& msg)
 
     Era::itemHint(Era::TownScreen, code, NULL, townText, sizeof(townText));
     ShowText();
-    if (currTown && code>=115 && code<=146)
+    if (currTown && code>=TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID && code<=TTownScreenWindow::HERO_ARMY_6_SELECTOR_ID)
         Era::upgradeHover(*currTown,code);
 }
 
@@ -2543,7 +2543,7 @@ TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
         widget* line = GetWidget(ROLLOVER_TEXT_ID);
         if (!label.empty() && line) {
             textWidget* count = new textWidget(line->x, height - 45, line->width, 20, label.c_str(),
-                "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
             Widgets.push_back(count);
             AddWidget(count, APPEND_PRIORITY);
         }
@@ -4872,7 +4872,7 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
             HeroView(destStrip->m_thisHero->id, 1, 0, false);
             // "game bug fixes extended.dll" (0x5D52CA) picks the hero up again.
             if (Era::plugins())
-                gpAdvManager->MobilizeCurrHero(0, false, false);
+                gpAdvManager->MobilizeCurrHero(BETWEEN_HERO_MOVES, false, false);
             gpAdvManager->RedrawAdvScreen(false);
             garrisonWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
@@ -5393,10 +5393,10 @@ void townManager::ShowBuildings()
 {
     for (i32 i = 0; i < numObjects; i++) {
         if (currTown->HasBuilding(objects[i]->objId, false)) {
-            objects[i]->visible = 1;
+            objects[i]->visible = true;
             objects[i]->objBorder->status |= widget::WIDGET_ACTIVE;
         } else {
-            objects[i]->visible = 0;
+            objects[i]->visible = false;
             objects[i]->objBorder->status &= ~widget::WIDGET_ACTIVE;
         }
     }
@@ -5804,7 +5804,7 @@ i32 TTavernWindow::WindowHandler(message& msg)
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                         VideoPause();
-                        HeroView(thisPlayer->recruits[m_selectedRecruit], 1, 0, !Era::tavernPreview());
+                        HeroView(thisPlayer->recruits[m_selectedRecruit], true, false, !Era::tavernPreview());
                         VideoResume();
                     }
                 }

@@ -23,6 +23,8 @@
 #include "textscroller.h"
 #include "textwdgt.h"
 #include "era.h"
+#include "era_choices.h"
+#include "era_none.h"
 #include "era_calendar.h"
 #include "era_frame.h"
 #include "era_dwelling_types.h"
@@ -45,7 +47,7 @@ namespace Era {
 
 void updateBoxCategory(button& category, bool expanded)
 {
-    category.SetFrames(expanded ? 0 : 1, 1);
+    category.SetFrames(expanded ? button::eButtonNormal : button::eButtonSelected, button::eButtonSelected);
     category.set_help_text(modText(expanded ? "RMG.text.dlg.pandora.category.expanded.hint" :
                                             "RMG.text.dlg.pandora.category.collapsed.hint"),NULL,true);
 }
@@ -158,6 +160,8 @@ int channel(unsigned short pixel, unsigned mask)
     return ((pixel & mask) / lowestBit(mask) * 255 + most / 2) / most;
 }
 
+enum Channel { Red, Green, Blue, Channels };
+
 struct Area {
     int left, top, width, height;
 };
@@ -179,19 +183,19 @@ void drawScaled(const Bitmap16Bit& from, const Area& area, Bitmap16Bit& to, cons
             double horizontal[4];
             for (int dx = -1; dx <= 2; ++dx)
                 horizontal[dx + 1] = spline(dx - (across - column));
-            int sums[3] = { 0, 0, 0 };
+            int sums[Channels] = { 0, 0, 0 };
             for (int j = -1; j <= 2; ++j)
                 for (int i = -1; i <= 2; ++i) {
                     const unsigned short pixel = *from.GetMap(
                         area.left + limit(0, column + i, area.width - 1),
                         area.top + limit(0, row + j, area.height - 1));
                     const double weight = horizontal[i + 1] * vertical[j + 1];
-                    for (int k = 0; k < 3; ++k)
+                    for (int k = 0; k < Channels; ++k)
                         sums[k] += int(channel(pixel, masks[k]) * weight);
                 }
             *to.GetMap(place.left + x, place.top + y) = TPalette16::Pixel(
-                static_cast<unsigned char>(sums[0]), static_cast<unsigned char>(sums[1]),
-                static_cast<unsigned char>(sums[2]));
+                static_cast<unsigned char>(sums[Red]), static_cast<unsigned char>(sums[Green]),
+                static_cast<unsigned char>(sums[Blue]));
         }
     }
 }
@@ -320,8 +324,10 @@ void addCreatures(std::string& text, const TCreatureType* creatures, int count)
 // 0x1003B0E1: the spells of a box, seven in a line. Returns the number of lines.
 int addSpells(std::string& text, int variant)
 {
+    // The variant of the box, as in era_generation_settings.cpp.
     enum { InLine = 7 };
-    const int least = variant >> 8 & 15, most = variant >> 4 & 15, schools = variant & 15;
+    const int least = variant >> LeastLevelShift & LevelMask, most = variant >> MostLevelShift & LevelMask,
+              schools = variant & eSchoolAll;
     int count = 0;
     text += std::string("\n\n") + modText("RMG.text.dlg.pandora.spells.title") + "\n\n";
     for (int i = 0; i < kNumSpells; ++i) {
@@ -380,7 +386,7 @@ void openLink(const char* address)
         return;
     }
     const int result = reinterpret_cast<int>(ShellExecuteA(hwndApp, "open", address, NULL, NULL, SW_SHOWNORMAL));
-    if (result > 32)
+    if (result > HINSTANCE_ERROR)
         return;
     char reason[400] = "";
     FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, result, 0, reason,
@@ -602,16 +608,17 @@ public:
 // +------------------------------------------------------------+
 class GenerationWindow : public FrameWindow {
     enum {
-        Width = 800, Height = 600,
+        Width = SCREEN_WIDTH, Height = SCREEN_HEIGHT,
         Rows = 8, BoxRows = 7, RowTop = 100, BoxRowTop = 155, RowPitch = 55, RowHeight = 50,
-        PictureTime = 2500
+        TabsInLine = 5, PictureTime = 2500
     };
+    enum Arrow { ArrowUp = 0, ArrowDown = 2 };      // frames of SlideBuV.def
     enum Ids {
         HintId = 10, BarId = 100, TitleId = 200, TabId = 300, CategoryId = 400,
         CancelId = 500, OkId, StandardId, DiceId, HelpId,
         FirstRowId = 1000, IdsOfRow = 20
     };
-    enum Part { CheckPart = 1, PicturePart, NamePart, StandardPart, FieldPart = 10 };
+    enum Part { NoPart, CheckPart, PicturePart, NamePart, StandardPart, FieldPart = 10 };
 
     struct Row {
         std::vector<widget*> items;
@@ -621,7 +628,7 @@ class GenerationWindow : public FrameWindow {
         textWidget* name;
         NumberField* fields[Columns];
         int top;
-        int entry;      // -1 for an empty row
+        int entry;      // -1 if it is empty
 
         Row() : check(NULL), picture(NULL), name(NULL), top(0), entry(-1) {}
     };
@@ -689,8 +696,9 @@ class GenerationWindow : public FrameWindow {
             m_tabs[i] = NULL;
             if (m_lists[i].order.empty())
                 continue;
-            m_tabs[i] = new textButton(32 + count % 5 * 138, 9 + count / 5 * 21, 128, 20, TabId + i, "GSPBUT2.DEF",
-                                       pageText(i, "name").c_str(), "smalfont.fnt", 0, 1, false,
+            m_tabs[i] = new textButton(32 + count % TabsInLine * 138, 9 + count / TabsInLine * 21, 128, 20, TabId + i,
+                                       "GSPBUT2.DEF", pageText(i, "name").c_str(), "smalfont.fnt",
+                                       button::eButtonNormal, button::eButtonSelected, false,
                                        KEYCODE_1 + i, widget::BUTTON, font::HEADING);
             append(m_tabs[i]);
             if (m_work.editable(i))
@@ -726,7 +734,7 @@ class GenerationWindow : public FrameWindow {
             m_titles[i] = new textWidget(x, 57, wide[i], 34, "", "smalfont.fnt", font::PRIMARY, TitleId + i, Centered);
             append(m_titles[i]);
             help(last(), format_string("RMG.text.dlg.header.%d", i));
-            m_marks[i] = new iconWidget(x + wide[i] - inset[i], 70, 16, 16, TitleId + i, "SlideBuV.def", 2);
+            m_marks[i] = new iconWidget(x + wide[i] - inset[i], 70, 16, 16, TitleId + i, "SlideBuV.def", ArrowDown);
             append(m_marks[i]);
             help(last(), format_string("RMG.text.dlg.header.%d", i));
         }
@@ -743,7 +751,8 @@ class GenerationWindow : public FrameWindow {
             const std::string name = modText(format_string("RMG.text.dlg.pandora.category.%d.name", i).c_str());
             m_categories[i] = new textButton(24 + 188 * i, 96, 180, 24, CategoryId + i, "ecptsml1.def",
                                              format_string("%s (%d)", name.c_str(), counts[i]).c_str(),
-                                             "smalfont.fnt", 0, 1, false, 0, widget::BUTTON, font::HEADING);
+                                             "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, false,
+                                             CatalogKeyNone, widget::BUTTON, font::HEADING);
             append(m_categories[i]);
             updateBoxCategory(*m_categories[i], m_open[i]);
         }
@@ -828,9 +837,9 @@ class GenerationWindow : public FrameWindow {
         const EntryList& list = m_lists[m_work.page];
         const int first = list.bar ? list.bar->currentState : 0;
         for (int i = 0; i < Rows; ++i)
-            fillRow(m_rows[i], i < rowCount() && first + i < m_shown.size() ? m_shown[first + i] : -1);
+            fillRow(m_rows[i], i < rowCount() && first + i < m_shown.size() ? m_shown[first + i] : NoRow);
         for (int k = 0; k < Columns; ++k)
-            m_marks[k]->SetIconFrame(list.rising == k ? 0 : 2);
+            m_marks[k]->SetIconFrame(list.rising == k ? ArrowUp : ArrowDown);
     }
 
     // The boxes stand in the order of the categories, without the closed ones.
@@ -1046,13 +1055,13 @@ class GenerationWindow : public FrameWindow {
     Row& rowOf(int id) { return m_rows[(id - FirstRowId) / IdsOfRow]; }
     static int partOf(int id)
     {
-        return id >= FirstRowId && id < FirstRowId + Rows * IdsOfRow ? (id - FirstRowId) % IdsOfRow : 0;
+        return id >= FirstRowId && id < FirstRowId + Rows * IdsOfRow ? (id - FirstRowId) % IdsOfRow : NoPart;
     }
 
 public:
     GenerationWindow(GenerationSettings& settings, int initialPage)
         : FrameWindow(-1, -1, Width, Height), m_saved(settings), m_work(settings),
-          m_player(running() ? gpGame->GetLocalPlayerGamePos() : 0), m_hovered(NULL), m_lastTurn(0),
+          m_player(running() ? gpGame->GetLocalPlayerGamePos() : CatalogColorRed), m_hovered(NULL), m_lastTurn(0),
           m_pictureIndex(settings.entries.size(), 0)
     {
         int i;
@@ -1077,9 +1086,9 @@ public:
         addTabs();
         addButton(720, 550, 55, 32, CancelId, "rmg_cncl.def", "cancel", KEYCODE_ESCAPE, KEYCODE_S);
         addButton(657, 550, 55, 32, OkId, "rmg_okay.def", "ok", KEYCODE_ENTER, KEYCODE_SPACE);
-        addButton(88, 550, 55, 32, StandardId, "rmg_dflt.def", "default", KEYCODE_D, 0);
-        addButton(25, 550, 55, 32, DiceId, "RanRand.def", "random", KEYCODE_R, 0);
-        addButton(720, 13, 55, 32, HelpId, "rmg_help.def", "help", KEYCODE_H, 0);
+        addButton(88, 550, 55, 32, StandardId, "rmg_dflt.def", "default", KEYCODE_D, CatalogKeyNone);
+        addButton(25, 550, 55, 32, DiceId, "RanRand.def", "random", KEYCODE_R, CatalogKeyNone);
+        addButton(720, 13, 55, 32, HelpId, "rmg_help.def", "help", KEYCODE_H, CatalogKeyNone);
         // The plugin creates the status bar at 0x100374CF without
         // assigning the available RMG.text.dlg.hintBar.rmc translation.
         picture(151, 549, 498, 34, HintId, "rmghntbr.pcx");

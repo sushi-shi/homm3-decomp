@@ -1668,6 +1668,7 @@ struct TRmgExtension {
     // the draw from the finished list.
     typedef void (*TreasureObserver)(i32 zone, i32 minimum, i32 maximum, i32 flags,
                                      i32 definition, i32 value, i32 weight);
+    enum { FinishedList = -1 };
     static TreasureObserver s_observeTreasure;
 
     const TRmgKindRule* findRule(const TRmgKind& kind) const;

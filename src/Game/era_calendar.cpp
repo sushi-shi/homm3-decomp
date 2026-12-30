@@ -48,7 +48,7 @@ extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 // changes and those of the week never mix.
 //
 //   creatureTable[unit] = lasting value + s_boost[unit]
-enum { WeekHealth = 4, WeekGrowth = 6, WeekStats };
+enum { WeekStats = CatalogBoostGrowth + 1 };
 static int s_boost[kNumCreatureAndSiegeWeaponTypes][WeekStats];
 static const char* const s_boostColumns[WeekStats] = {
     "week.attack", "week.defense", "week.min_damage", "week.max_damage", "week.health", "week.speed", "week.growth"
@@ -74,12 +74,12 @@ bool weekBonus(int unit)
 
 int weekGrowth(int unit)
 {
-    return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][WeekGrowth] : 0;
+    return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][CatalogBoostGrowth] : 0;
 }
 
 int weekHealth(int unit)
 {
-    return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][WeekHealth] : 0;
+    return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][CatalogBoostHealth] : 0;
 }
 
 bool boostCreature(int unit, int stat, int amount)
@@ -171,7 +171,7 @@ void updateGuarded(const type_point& point)
 {
     if (!gpAdvManager)
         return;
-    type_point excluded(255,255,255), monster;
+    type_point excluded(NO_MAP_COORDINATE,NO_MAP_COORDINATE,NO_MAP_COORDINATE), monster;
     for (int dy=-1; dy<=1; ++dy)
         for (int dx=-1; dx<=1; ++dx) {
             type_point p(point.x+dx,point.y+dy,point.z);
@@ -300,7 +300,7 @@ bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact)
     else
         list[index] = words;
     info.monster_info.index = index;
-    info.monster_info.custom = 1;
+    info.monster_info.custom = true;
     return true;
 }
 
@@ -315,7 +315,7 @@ static bool setUpPile(ExtraInfoUnion& info)
     else
         list[index] = TreasureData();
     info.custom_resource_info.index = index;
-    info.custom_resource_info.custom = 1;
+    info.custom_resource_info.custom = true;
     return true;
 }
 
@@ -330,7 +330,7 @@ bool setUpPlaced(int kind, ExtraInfoUnion& info)
         info.extraInfo = 0xffffffffUL;
         info.creature_bank_info.visited_bits = 0;
         info.creature_bank_info.index = index;
-        info.creature_bank_info.empty = 0;
+        info.creature_bank_info.empty = false;
     } else if (!info.IsCustomized()) {
         if (kind == MONSTER)
             return setUpBand(info,"",eArtifactNone);

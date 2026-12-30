@@ -38,8 +38,8 @@
 | [`DDBlitFromFront`](../../src/Game/wingraph.cpp#L499) | Debug only | SoD 3.1 | Traces the same failures while copying from the front surface. |
 | [`DDBlit`](../../src/Game/wingraph.cpp#L541) | Debug only | SoD 3.1 | Reports a lost surface during a general blit. |
 | [`DDRestoreSurfaces`](../../src/Game/wingraph.cpp#L1096) | Debug only | SoD 3.1 | Prints the name of each lost surface before restoring it. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1277) | Never read | SoD 3.1 | Stores the device context returned by BeginPaint in hdc. The paint path ignores the handle. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1278) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
+| [`AppPaint`](../../src/Game/wingraph.cpp#L1278) | Never read | SoD 3.1 | Stores the device context returned by BeginPaint in hdc. The paint path ignores the handle. |
+| [`AppPaint`](../../src/Game/wingraph.cpp#L1279) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
 
 ## [src/ResourceManager/csprite.cpp](../../src/ResourceManager/csprite.cpp)
 
@@ -64,12 +64,12 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L1022) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L2054) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
-| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L2113) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
-| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L2133) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L2150) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L2162) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
+| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L1025) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L2057) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L2116) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
+| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L2136) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L2153) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L2165) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
 
 ## [src/ResourceManager/textresource.cpp](../../src/ResourceManager/textresource.cpp)
 

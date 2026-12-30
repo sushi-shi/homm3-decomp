@@ -11,6 +11,7 @@
 #include "misc.h"
 #include "spelldefs.h"
 #include "era.h"
+#include "era_magic.h"
 #include "era_battle_hooks.h"
 #include "era_gifts.h"
 
@@ -29,7 +30,7 @@ struct StackGifts {
     std::vector<Badge> badges;
     StackGifts() : caster(false)
     {
-        cast.spell = -1;
+        cast.spell = eSpellNone;
         cast.rank = cast.power = cast.effect = 0;
     }
 };
@@ -77,7 +78,7 @@ void giveSpell(army& stack, const GivenSpell& cast)
 int givenSpell(const army& stack)
 {
     GivenSpell cast;
-    return castsGiven(stack, cast) && stack.sMonInfo.m_numSpells > 0 ? cast.spell : -1;
+    return castsGiven(stack, cast) && stack.sMonInfo.m_numSpells > 0 ? cast.spell : eSpellNone;
 }
 
 bool canCastGiven(const army& stack, int hex)
@@ -102,17 +103,17 @@ void castGiven(army& stack, int hex)
         return;
     combatManager& battle = *gpCombatManager;
     const int side = stack.get_controlling_side();
-    const bool summons = cast.spell >= eSpellSummonFireElemental;
+    const bool summons = summonsElemental(cast.spell);
     const TCreatureType before = battle.SummonedElemental[side];
     // 11842 the spell table changes for as long as the stack casts.
     TSpellTraits& table = g_spellTraitsImp[cast.spell];
     const TSpellTraits saved = table;
     if (cast.effect) {
-        for (int rank = 1; rank < 4; ++rank)
+        for (int rank = eMasteryBasic; rank < kNumMasteries + 1; ++rank)
             table.m_mastery_bonus[rank] = cast.effect;
         table.m_power_factor = 0;
     }
-    battle.CastSpell(SpellID(cast.spell), summons ? 0 : hex, combatManager::eCasterCreature, -1,
+    battle.CastSpell(SpellID(cast.spell), summons ? 0 : hex, combatManager::eCasterCreature, combatManager::INVALID_HEX_INDEX,
                      TSkillMastery(cast.rank), cast.power);
     table = saved;
     // Only a hero's own elementals keep other kinds from the field.

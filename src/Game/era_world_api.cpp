@@ -97,14 +97,14 @@ hero* findHero(int id)
 int heroHandle(const hero* who)
 {
     if (!who || !gpGame)
-        return -1;
+        return eHeroNone;
     if (unsigned(who->id) < kNumHeroes && &gpGame->heroPool[who->id] == who)
         return who->id;
     int side = Encounter::sideOf(who);
     for (int i = 0; side < 0 && battleOpen() && i < 2; ++i)
         if (gpCombatManager->Heroes[i] == who)
             side = i;
-    return side < 0 ? -1 : kNumHeroes + side;
+    return side < 0 ? eHeroNone : kNumHeroes + side;
 }
 
 town* findTown(int id)
@@ -114,20 +114,20 @@ town* findTown(int id)
 
 type_point squarePoint(int id)
 {
-    return type_point(id & 255, (id >> 8) & 255, (id >> 16) & 1);
+    return type_point(id & SquareMask, (id >> SquareBits) & SquareMask, (id >> LayerShift) & LayerMask);
 }
 
 int squareOf(int x, int y, int z)
 {
     if (!gpGame || unsigned(x) >= unsigned(MAP_WIDTH) || unsigned(y) >= unsigned(MAP_HEIGHT) ||
-        unsigned(z) >= unsigned(gpGame->GetNumMapLevels()) || x > 255 || y > 255)
+        unsigned(z) >= unsigned(gpGame->GetNumMapLevels()) || x > SquareMask || y > SquareMask)
         return -1;
-    return x | (y << 8) | (z << 16);
+    return x | (y << SquareBits) | (z << LayerShift);
 }
 
 NewmapCell* findObject(int id)
 {
-    if (id < 0 || id > 0x1ffff)
+    if (id < 0 || id > LastSquare)
         return NULL;
     const type_point at = squarePoint(id);
     return squareOf(at.x, at.y, at.z) == id ? gpGame->get_cell(at) : NULL;
@@ -152,7 +152,7 @@ int inTenThousands(double value)
 
 int owner(int color)
 {
-    return unsigned(color) < kNumPlayers ? color : -1;
+    return unsigned(color) < kNumPlayers ? color : NO_PLAYER;
 }
 
 static bool s_questions;

@@ -50,7 +50,7 @@ int townScroll(town& self, Call& c)
         return fault(c, noShelf);
     const int row = c.args[0] - 1, column = c.args[1] - 1;
     const int spell = column <= gSpellLimits[row] ? int(self.townSpells[row][column]) : -1;
-    return number(c, unsigned(spell) < kNumSpells ? spell : -1);
+    return number(c, unsigned(spell) < kNumSpells ? spell : eSpellNone);
 }
 
 int townSetScroll(town& self, Call& c)

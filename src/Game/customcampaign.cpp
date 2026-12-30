@@ -1,5 +1,6 @@
 // Campaign files, scenario bonuses and progress between maps.
 #include "era.h"
+#include "era_none.h"
 #include "era_maps.h"
 #include "era_machines.h"
 #include "era_fate.h"
@@ -621,7 +622,7 @@ void t_start_secondary_skill_bonus::read(TAbstractFile* file, bool checkFile)
     m_hero = readBonusHero(file, checkFile);
     m_skill = read_uchar(file);
     m_level = read_uchar(file);
-    if (checkFile && (m_skill >= kNumSecSkills || m_level < 1 || m_level > kNumMasteries))
+    if (checkFile && (m_skill >= kNumSecSkills || m_level < eMasteryBasic || m_level > kNumMasteries))
         throw TGzInflateBuf::TDataError();
 }
 
@@ -987,7 +988,7 @@ i32 t_start_hero_options::get_start_position(i32 which) const
     // then reads memory before the list, so the ally and enemy flags can be
     // wrong or the game can crash. The crossover list above checks for this.
     if (which == t_campaign_state::BRIEFING_CHOICE_NONE && Era::installed())
-        which = 0;
+        which = t_campaign_state::BRIEFING_CHOICE_FIRST;
     return m_choices[which].m_player;
 }
 
@@ -1120,7 +1121,7 @@ void t_scenario::copyCrossoverArmy(const armyGroup& source, armyGroup& destinati
     for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         const i32 type = source.armies[i];
         if (u32(type) < m_crossoverCreatures.size() && m_crossoverCreatures[type])
-            destination.Add(TCreatureType(type), source.numTroops[i], -1);
+            destination.Add(TCreatureType(type), source.numTroops[i], Era::NoSlot);
     }
 }
 
@@ -2323,7 +2324,7 @@ bool t_campaign_header::start_scenario(
     } catch (const TGzInflateBuf::TDataError&) {
         if (!Era::installed())
             throw;
-        gbInNewGameSetup = 0;
+        gbInNewGameSetup = false;
         Era::endScenario();
         m_fileError = CAMPAIGN_FILE_DAMAGED;
         return false;
@@ -2366,6 +2367,11 @@ t_campaign_state::t_campaign_state()
     memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
 }
 
+static bool shadowOfDeathCampaign(i32 campaign)
+{
+    return campaign >= CAMPAIGN_CRAG && campaign < CAMPAIGN_CUSTOM;
+}
+
 void t_campaign_state::selectCampaign(i32 campaignIndex, const char* filename)
 {
     i32 scenarioIndex;
@@ -2375,7 +2381,7 @@ void t_campaign_state::selectCampaign(i32 campaignIndex, const char* filename)
     iCurMap = 0;
     iCurrentCampaign = campaignIndex;
     m_crossoverArrayIndex = -1;
-    if (campaignIndex >= CAMPAIGN_CRAG && campaignIndex < CAMPAIGN_CUSTOM &&
+    if (shadowOfDeathCampaign(campaignIndex) &&
         Era::installed() && stricmp(filename, campaignMapNames[campaignIndex]) == 0)
         filename = wogCampaignNames[campaignIndex - CAMPAIGN_CRAG];
     CampaignFilename = filename;

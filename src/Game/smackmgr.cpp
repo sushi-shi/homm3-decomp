@@ -561,7 +561,7 @@ static bool readMediaIndex(HANDLE file, Entry*& index, i32& count)
     DWORD bytes, high;
     DWORD size = GetFileSize(file, &high);
     i32 entries;
-    if (size == (DWORD)-1 || high || size < sizeof(entries)
+    if (size == INVALID_FILE_SIZE || high || size < sizeof(entries)
         || !ReadFile(file, &entries, sizeof(entries), &bytes, NULL)
         || bytes != sizeof(entries) || entries <= 0
         || u32(entries) > (size - sizeof(entries)) / sizeof(Entry))

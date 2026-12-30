@@ -64,7 +64,7 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
     // A rule can fix the damage of a shot before all that changes it.
     if (!simulated && World::fixedShot())
         damage = World::fixedShot();
-    return damaging(attacker, *defender, attacker->get_controller(), -1, damage, damage, ranged, simulated);
+    return damaging(attacker, *defender, attacker->get_controller(), eSpellNone, damage, damage, ranged, simulated);
 }
 
 // BM:C and BH:C ask about the live occupant. The cell names the same
@@ -94,7 +94,8 @@ void castAs(const army& who, int spell, int hex, int mastery, int power, bool lo
     const unsigned attempt = BattleStorage::serial();
     b.currArmyGroup = ECombatSide(who.group);
     b.currArmyIndex = who.index;
-    b.CastSpell(SpellID(spell), hex, combatManager::eCasterCreature, -1, TSkillMastery(mastery), power);
+    b.CastSpell(SpellID(spell), hex, combatManager::eCasterCreature, combatManager::INVALID_HEX_INDEX,
+                TSkillMastery(mastery), power);
     if (gpCombatManager == &b && BattleStorage::serial() == attempt) {
         b.currArmyGroup = group;
         b.currArmyIndex = index;

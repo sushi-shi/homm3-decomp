@@ -108,10 +108,12 @@ bool InitializeCreatureAnimationTraitsTable()
     }
     ResourceManager::Dispose(sheet);
     sheet = ResourceManager::ExpansionSheet("cranim.txt");
+    // Behind the header and eleven gaps.
+    enum { EXPANSION_ROW_OFFSET = 35, ANIMATION_SHEET_COLUMNS = 24 };
     if (sheet) {
         for (id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
-            row = id + 35;
-            if (row < sheet->GetNumberOfRows() && sheet->GetNumberOfColumns(row) >= 24)
+            row = id + EXPANSION_ROW_OFFSET;
+            if (row < sheet->GetNumberOfRows() && sheet->GetNumberOfColumns(row) >= ANIMATION_SHEET_COLUMNS)
                 InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         }
         delete sheet;

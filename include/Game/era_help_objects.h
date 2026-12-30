@@ -9,15 +9,19 @@ class type_text_scroller;
 namespace Era {
 // With the numbers that the help uses in its search and its settings.
 enum HelpTable {
+    HelpNoTable = 0,
     HelpCreatures = 102, HelpArtifacts = 103, HelpTowns = 104, HelpHeroes = 107, HelpSkills = 108, HelpSpells = 109
 };
 
+enum { BattleSpells = 1, AdventureSpells, SpellsOfCreatures };   // the options of the first filter of the spells
+
 struct HelpObject {
+    enum { Facets = 2 };
     int id;
     std::string name;
     unsigned categories;    // a bit for each, category 1 is bit 0. A spell can have two schools
     int level;              // from 0, -1 for none
-    int facets[2];          // the options it has in the two filters, from 1
+    int facets[Facets];     // the options it has in the two filters, from 1
     int town;               // of a creature
     const char* sprite;     // its small picture
     int frame;

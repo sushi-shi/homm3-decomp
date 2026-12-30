@@ -53,7 +53,7 @@ namespace Era {
 //   Basic         2500      -1
 //   ...
 //   Grandmaster   7500      -1
-enum { SkillGrades = 6, Untouched = -1 };
+enum { SkillGrades = CatalogMasteryGrandmaster+1, Untouched = -1 };
 static int s_power[SkillGrades][kNumSecSkills];
 static bool s_changed;
 
@@ -67,7 +67,7 @@ void plainSkillPower()
 
 bool setSkillPower(int skill, int rank, int amount)
 {
-    if (unsigned(skill)>=kNumSecSkills || rank<1 || rank>=SkillGrades || amount<0)
+    if (unsigned(skill)>=kNumSecSkills || rank<eMasteryBasic || rank>=SkillGrades || amount<0)
         return false;
     s_power[rank][skill]=amount;
     s_changed=true;
@@ -81,7 +81,7 @@ static int power(const hero* who, int skill)
 {
     if (!s_changed || !who || unsigned(skill)>=kNumSecSkills)
         return Untouched;
-    const int rank=skillRanks() > 3 ? skillRank(who,skill) : who->SSLevel[skill];
+    const int rank=skillRanks() > eMasteryExpert ? skillRank(who,skill) : who->SSLevel[skill];
     return unsigned(rank)<SkillGrades ? s_power[rank][skill] : Untouched;
 }
 
@@ -173,7 +173,7 @@ void resetCareer(int id)
 // Only an uninterrupted Expert rank may carry Master or Grandmaster.
 void changeSkillLevel(const hero* who, int skill, int level)
 {
-    if (skillRanks() <= 3 || !who || unsigned(skill)>=kNumSecSkills ||
+    if (skillRanks() <= eMasteryExpert || !who || unsigned(skill)>=kNumSecSkills ||
         (level>=eMasteryExpert && who->SSLevel[skill]==eMasteryExpert))
         return;
     if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(THeroID(who->id))==who && higherRank(who->id,skill))
@@ -183,11 +183,11 @@ void changeSkillLevel(const hero* who, int skill, int level)
 int skillRank(const hero* who, int skill)
 {
     if (!who || unsigned(skill)>=kNumSecSkills)
-        return 0;
+        return eMasteryNone;
     int ordinary=who->SSLevel[skill];
     if (ordinary != eMasteryExpert)
         return ordinary;
-    if (skillRanks() <= 3)
+    if (skillRanks() <= eMasteryExpert)
         return expertRank(*who, skill);
     // Master and Grandmaster have one saved rank regardless of which
     // proficiency the player chose to display.
@@ -200,19 +200,19 @@ void setRank(hero* who, int skill, int level)
 {
     if (!who || unsigned(skill)>=kNumSecSkills || unsigned(level)>unsigned(skillRanks()))
         return;
-    setSkill(who,skill,min(level,3));
+    setSkill(who,skill,min(level,int(eMasteryExpert)));
     skill=rankSkill(skill);
-    if (skillRanks() > 3)
-        setHigherRank(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
+    if (skillRanks() > eMasteryExpert)
+        setHigherRank(who->id,skill,level>eMasteryExpert && who->SSLevel[skill]==eMasteryExpert ? level-eMasteryExpert : 0);
 }
 
 const char* rankName(int rank)
 {
-    if (rank==4)
+    if (rank==CatalogMasteryMaster)
         return "Master";
-    if (rank==5)
+    if (rank==CatalogMasteryGrandmaster)
         return "Grandmaster";
-    return rank>0 && rank<=3 ? gSecondarySkillLevels[rank-1] : "";
+    return rank>eMasteryNone && rank<=eMasteryExpert ? gSecondarySkillLevels[rank-1] : "";
 }
 
 static THeroTraits s_templates[kNumHeroes];
@@ -260,26 +260,27 @@ static bool localHero(const hero* h)
 //
 //     0..2    3 .. 86               87 .. 142
 //     empty   Basic Advanced Expert  Master Grandmaster
+enum { OrdinaryRanks = 3, HigherRanks = 2, BeforeBasic = 2, ExpertOffer = BeforeBasic+eMasteryExpert, HigherOffers = 87 };
 int skillOffer(int skill, int rank)
 {
-    return rank>3 ? 87+2*skill+rank-4 : 3*skill+2+rank;
+    return rank>eMasteryExpert ? HigherOffers+HigherRanks*skill+rank-CatalogMasteryMaster : OrdinaryRanks*skill+BeforeBasic+rank;
 }
 
 int offeredSkill(int offer)
 {
-    return offer<87 ? offer/3-1 : (offer-87)/2;
+    return offer<HigherOffers ? offer/OrdinaryRanks-1 : (offer-HigherOffers)/HigherRanks;
 }
 
 int offeredRank(int offer)
 {
-    return offer<87 ? offer%3+1 : (offer-87)%2+4;
+    return offer<HigherOffers ? offer%OrdinaryRanks+eMasteryBasic : (offer-HigherOffers)%HigherRanks+CatalogMasteryMaster;
 }
 
 // The frame that shows an offer. Without the original's archive the higher
 // ranks look like Expert.
 int offeredFrame(int offer)
 {
-    return offer<87 || (classMedia() && ResourceManager::OpenClassSheets()) ? offer : 3*offeredSkill(offer)+5;
+    return offer<HigherOffers || (classMedia() && ResourceManager::OpenClassSheets()) ? offer : OrdinaryRanks*offeredSkill(offer)+ExpertOffer;
 }
 
 const char* skillSheet(const char* name)
@@ -292,17 +293,17 @@ const char* skillSheet(const char* name)
 // With ranks above Expert the game's own dialog does not know what it offers.
 bool rankedLevel(hero* who, LevelPlan& plan, const char* note, const int* offered)
 {
-    if (skillRanks()<=3 || gbInNewGameSetup || who->playerOwner<0)
+    if (skillRanks()<=eMasteryExpert || gbInNewGameSetup || who->playerOwner<0)
         return false;
-    int options[2], n=0;
-    for (int i=0; i<2; ++i)
+    int options[hero::LEVEL_UP_SKILL_CHOICES], n=0;
+    for (int i=0; i<hero::LEVEL_UP_SKILL_CHOICES; ++i)
         if (plan.mayOffer(who,offered[i]) && (!n || offered[i]!=options[0]))
             options[n++]=offered[i];
     const bool local=localHero(who);
     int choice=0;
     bool judged=!local && n>1;
     if (local && LevelBatch::beginLevel(who)) {
-        int offers[2]={NO_SKILL_CHOICE,NO_SKILL_CHOICE};
+        int offers[hero::LEVEL_UP_SKILL_CHOICES]={NO_SKILL_CHOICE,NO_SKILL_CHOICE};
         for (int j=0; j<n; ++j)
             offers[j]=skillOffer(options[j],plan.ranks[options[j]]+1);
         TLevelUpWindow window(who,plan.primary<0 ? NO_SKILL_CHOICE : plan.primary,note,offers[0],offers[1]);

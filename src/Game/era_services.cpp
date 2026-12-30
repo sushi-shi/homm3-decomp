@@ -41,6 +41,9 @@ public:
     }
 };
 
+// The most that choose() has room for.
+enum { MostAnswers = 11 };
+
 int pickRow(const char* question, const std::vector<std::string>& rows)
 {
     const int player = giCurPlayer;
@@ -49,9 +52,9 @@ int pickRow(const char* question, const std::vector<std::string>& rows)
     const Seat seat(MemoryActor::forPlayer(player), player);
     int base = 0;
     for (;;) {
-        const char* labels[11];
+        const char* labels[MostAnswers];
         const int left = int(rows.size()) - base;
-        const int page = left <= 11 ? left : 10;
+        const int page = left <= MostAnswers ? left : MostAnswers - 1;
         int n = 0;
         while (n < page) {
             labels[n] = rows[base + n].c_str();

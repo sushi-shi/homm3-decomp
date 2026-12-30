@@ -11,6 +11,7 @@
 #include "expansion.h"
 #include "font.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_sale.h"
 #include "era_world_api.h"
 #include "era_schema.h"
@@ -115,7 +116,7 @@ bool findProfile(char (&folder)[MAX_PATH], char (&config)[MAX_PATH])
         return true;
     }
     sprintf(config, "%sera.cfg", folder);
-    return GetFileAttributesA(config) != (DWORD)-1;
+    return GetFileAttributesA(config) != INVALID_FILE_ATTRIBUTES;
 }
 
 unsigned ObstacleRolls::s_depth;
@@ -343,7 +344,7 @@ bool handles(Event event)
     return s_ruleGame.session && s_ruleGame.game->handles(s_ruleGame.session, event) != 0;
 }
 
-int moduleSetting(const char* module) { return s_ruleGame.session ? s_ruleGame.setting(s_ruleGame.session, module) : -1; }
+int moduleSetting(const char* module) { return s_ruleGame.session ? s_ruleGame.setting(s_ruleGame.session, module) : NotSet; }
 
 int chosenModule(const char* module)
 {
@@ -622,7 +623,7 @@ bool bitmapAvailable(const char* name)
     if (!safeName(stem))
         return false;
     sprintf(path, "DATA\\%s", name);
-    return GetFileAttributesA(path) != (DWORD)-1 || ResourceManager::PointToBitmapResource(name) != NULL;
+    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES || ResourceManager::PointToBitmapResource(name) != NULL;
 }
 
 // Other portraits for the time of the scenario. The names live as long.
@@ -771,11 +772,11 @@ int nextSetting(const char* module, int standard)
     // Initial resource loading can precede preflight.
     char folder[MAX_PATH], config[MAX_PATH];
     if (!findProfile(folder, config))
-        return -1;
+        return NotSet;
     FILE* file = fopen(config, "rt");
     if (!file)
-        return -1;
-    int setting = -1;
+        return NotSet;
+    int setting = NotSet;
     char line[256], name[256];
     while (fgets(line, sizeof(line), file)) {
         char* remark = strchr(line, '#');
@@ -833,6 +834,9 @@ bool allowedSaveSlot(const char* name)
              (!strnicmp(name, "com", 3) || !strnicmp(name, "lpt", 3)));
 }
 
+// The numbers of the FNV-1a hash.
+static const unsigned HashStart = 2166136261u, HashFactor = 16777619u;
+
 // Each campaign keeps its own files, since its scenarios share their days.
 static void campaignSlot(std::string& name)
 {
@@ -842,16 +846,16 @@ static void campaignSlot(std::string& name)
         sprintf(suffix, " Campaign %d", id + 1);
     } else {
         const char* file = gpGame->sCampaign.CampaignFilename.c_str();
-        unsigned value = 2166136261u;
+        unsigned value = HashStart;
         for (; *file; ++file) {
             unsigned char ch = *file;
             if (ch == '/' || ch == '\\') {
-                value = 2166136261u;
+                value = HashStart;
                 continue;
             }
             if (ch >= 'A' && ch <= 'Z')
                 ch += 'a' - 'A';
-            value = (value ^ ch) * 16777619u;
+            value = (value ^ ch) * HashFactor;
         }
         sprintf(suffix, " Map %08X", value);
     }

@@ -27,7 +27,7 @@ AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type
       m_band(BandEndNone), m_id(h.id), m_player(h.playerOwner),
       m_x(point.x), m_y(point.y), m_z(point.z), m_kind(cell.type), m_subtype(cell.objectIndex),
       m_instance(cell.is_trigger ? int(cell.object_type_index) : -1),
-      m_number(cell.type == LITH_TWOWAY ? cell.extraInfo : -1), m_skill(-1),
+      m_number(cell.type == LITH_TWOWAY ? cell.extraInfo : -1), m_skill(eSecSkillNone),
       m_day(gpGame ? gpGame->get_current_turn() : 0),
       m_active(plugins() && unsigned(h.id) < kNumHeroes && unsigned(h.playerOwner) < kNumPlayers)
 {

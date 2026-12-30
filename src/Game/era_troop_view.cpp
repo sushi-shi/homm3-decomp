@@ -84,7 +84,7 @@ bool inspecting(const CreatureSubject& subject, bool popup)
         return false;
     // CrExpBon::ShowInfo falls through at 0x724B49 for the figure of a hero
     // that nobody leads.
-    if (!subject.fighter && figureUnit(e.creature))
+    if (!subject.fighter && commanderUnit(e.creature))
         return true;
     if (!handles(onInspecting) || (subject.fighter && e.stack <= 0))
         return false;
@@ -173,7 +173,8 @@ bool dismissing(const armyGroup& group, int slot)
 }
 
 StackSelection::StackSelection(const armyGroup* group, int slot)
-    : m_group(group), m_slot(slot), m_place(-1), m_owner(-1), m_generation(0), m_unit(eCreatureNone), m_count(0)
+    : m_group(group), m_slot(slot), m_place(-1), m_owner(NO_PLAYER), m_generation(0),
+      m_unit(eCreatureNone), m_count(0)
 {
     if (!group || unsigned(slot) >= armyGroup::ARMY_GROUP_SLOT_COUNT || !plugins())
         return;
@@ -225,7 +226,7 @@ void SplitHint::show(heroWindow& window, int label, int left, int right) const
         return;
     SplittingResult r;
     memset(&r, 0, sizeof(r));
-    Troops::Load parts[2];
+    Troops::Load parts[Troops::Ends];
     if (handles(onSplitting) && m_left.place() >= 0 &&
         Troops::split(m_from, m_to, left, right, m_left.unit(), false, parts)) {
         Splitting e = {0};

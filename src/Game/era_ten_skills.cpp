@@ -47,9 +47,9 @@ const Place s_places[] = {
     { Items::PRIMARY_SKILL_2_ID, 114, 97 },
     { Items::PRIMARY_SKILL_3_ID, 162, 97 },
     { Items::PRIMARY_VALUE_FIRST_ID, 20, 142 },
-    { Items::PRIMARY_VALUE_FIRST_ID + 1, 67, 142 },
-    { Items::PRIMARY_VALUE_FIRST_ID + 2, 114, 142 },
-    { Items::PRIMARY_VALUE_FIRST_ID + 3, 162, 142 },
+    { Items::PRIMARY_VALUE_FIRST_ID + ePriSkillDefense, 67, 142 },
+    { Items::PRIMARY_VALUE_FIRST_ID + ePriSkillPower, 114, 142 },
+    { Items::PRIMARY_VALUE_FIRST_ID + ePriSkillKnowledge, 162, 142 },
     { Items::MORALE_ID, 209, 98 },
     { Items::LUCK_ID, 255, 98 },
     { Items::SPECIALTY_ICON_ID, 250, 30 },
@@ -73,9 +73,9 @@ bool leftOut(int id)
 {
     switch (id) {
     case Items::PRIMARY_NAME_FIRST_ID:
-    case Items::PRIMARY_NAME_FIRST_ID + 1:
-    case Items::PRIMARY_NAME_FIRST_ID + 2:
-    case Items::PRIMARY_NAME_FIRST_ID + 3:
+    case Items::PRIMARY_NAME_FIRST_ID + ePriSkillDefense:
+    case Items::PRIMARY_NAME_FIRST_ID + ePriSkillPower:
+    case Items::PRIMARY_NAME_FIRST_ID + ePriSkillKnowledge:
     case Items::EXPERIENCE_LABEL_ID:
     case Items::EXPERIENCE_TEXT_ID:
         return true;

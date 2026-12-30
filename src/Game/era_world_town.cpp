@@ -1,7 +1,9 @@
 #include "era_world_impl.h"
+#include "era_buildings.h"
 #include "adventureobjecttype.h"
 #include "era_sites.h"
 #include "castle.h"
+#include "cmbtmgr.h"
 #include "era_cells.h"
 #include "era_creatures.h"
 #include "era_factions.h"
@@ -41,21 +43,23 @@ int townVisitor(town& self, Call& c)
 {
     if (findHero(self.occupyingHero))
         return number(c, self.occupyingHero);
-    return number(c, selectedGuest(self) ? int(gpGame->GetCurrHeroId()) : -1);
+    return number(c, selectedGuest(self) ? int(gpGame->GetCurrHeroId()) : eHeroNone);
 }
 
-int townGarrison(town& self, Call& c) { return number(c, findHero(self.garrisonHero) ? self.garrisonHero : -1); }
+int townGarrison(town& self, Call& c) { return number(c, findHero(self.garrisonHero) ? self.garrisonHero : eHeroNone); }
 
 int townHall(town& self, Call& c)
 {
-    return number(c, self.HasBuilding(HALL_CAPITOL_ID, false) ? 4 : self.HasBuilding(HALL_CITY_ID, false) ? 3
-                     : self.HasBuilding(HALL_TOWN_ID, false) ? 2 : !lacksHall(self));
+    return number(c, self.HasBuilding(HALL_CAPITOL_ID, false) ? CatalogHallCapitol
+                     : self.HasBuilding(HALL_CITY_ID, false) ? CatalogHallCity
+                     : self.HasBuilding(HALL_TOWN_ID, false) ? CatalogHallTown : !lacksHall(self));
 }
 
 int townFort(town& self, Call& c)
 {
-    return number(c, self.HasBuilding(CASTLE_CASTLE_ID, false) ? 3 : self.HasBuilding(CASTLE_CITADEL_ID, false) ? 2
-                     : self.HasBuilding(CASTLE_FORT_ID, false) ? 1 : 0);
+    return number(c, self.HasBuilding(CASTLE_CASTLE_ID, false) ? eFortificationCastle
+                     : self.HasBuilding(CASTLE_CITADEL_ID, false) ? eFortificationCitadel
+                     : self.HasBuilding(CASTLE_FORT_ID, false) ? eFortificationFort : eFortificationNone);
 }
 
 int townX(town& self, Call& c) { return number(c, self.mapX); }
@@ -70,7 +74,7 @@ int townGoal(town& self, Call& c)
     const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
     switch (win.Type) {
     case eVCAccumulateCreature:
-        return number(c, 1);
+        return number(c, true);
     case eVCUpgradeTown:
     case eVCBuildHolyGrailStruct:
     case eVCCaptureTown:
@@ -78,7 +82,7 @@ int townGoal(town& self, Call& c)
         return number(c, win.TownX < 0 ||
             (win.TownX == self.mapX && win.TownY == self.mapY && win.TownZ == self.mapZ));
     default:
-        return number(c, 0);
+        return number(c, false);
     }
 }
 
@@ -126,7 +130,7 @@ int townTransfer(town& self, Call& c)
         // He is gone with the town, so another one takes his place.
         if (handed)
             gpCurPlayer->currHero = eHeroNone;
-        gpAdvManager->MobilizeCurrHero(0, false, true);
+        gpAdvManager->MobilizeCurrHero(BETWEEN_HERO_MOVES, false, true);
     }
     return handed ? Done : refuse(c, "the player has no room for the town");
 }
@@ -160,7 +164,7 @@ int townQuarters(town& self, Call& c) { return number(c, recruitPlaces(self) >= 
 
 int townHire(town& self, Call& c)
 {
-    if (unsigned(c.args[0]) >= 14 || c.args[1] < 1)
+    if (unsigned(c.args[0]) >= TOWN_DWELLING_SLOTS || c.args[1] < 1)
         return fault(c, "hiring needs a dwelling 0 to 13 and a positive count");
     return recruitAt(self, c.args[0], c.args[1]) ? Done : refuse(c, "too few recruits, resources or places");
 }
@@ -325,6 +329,11 @@ int townBuild(town& self, Call& c)
     return Done;
 }
 
+static bool magicalGround(int kind)
+{
+    return kind == MAGIC_PLAINS || kind == CURSED_GROUND || (kind >= CLOVER_FIELD_2 && kind <= ROCKLANDS);
+}
+
 // Two patches of ground with their lower right corners in front of the town. They cover its entrance T,
 // so sieges take place on this ground, and so do battles around the town.
 //
@@ -335,7 +344,7 @@ int townLayGround(town& self, Call& c)
 {
     const int kind = c.args[0];
     const bool large = kind == MAGIC_PLAINS || kind == CURSED_GROUND;
-    if (!large && (kind < 222 || kind > 231))
+    if (!magicalGround(kind))
         return fault(c, "this is no magical ground");
     if (!hasTemplate(TAdventureObjectType(kind), 0))
         return refuse(c, "this game lacks the picture of the ground");
@@ -365,9 +374,9 @@ int townDemolish(town& self, Call& c)
             break;
         }
     self.update_full_building_mask();
-    if (building >= DWELLING_0_ID && building <= DWELLING_6_UPG_ID)
+    if (dwellingBuilding(building))
         self.population[building - DWELLING_0_ID] = 0;
-    if (building <= MAGE_GUILD5_ID) {
+    if (mageGuild(building)) {
         self.mageLevel = static_cast<signed char>(building);
         for (int floor = building; floor < MAGE_GUILD_LEVELS; ++floor)
             self.maxTownSpellAvailable[floor] = 0;
@@ -381,7 +390,7 @@ int townLook(town& self, Call& c) { return number(c, Era::townLook(self)); }
 
 int townLookSet(town& self, Call& c)
 {
-    if (unsigned(c.args[0]) > 4)
+    if (unsigned(c.args[0]) > CatalogTownLookHaunted)
         return fault(c, "a look is 0 to 4");
     return setTownLook(self, c.args[0]) ? Done : refuse(c, "the saved game is full");
 }
@@ -426,7 +435,7 @@ int townUnit(town& self, Call& c)
     if (!dwelling(c))
         return fault(c, "a town has dwellings 0 to 13");
     const int unit = gDwellingType[self.townType][c.args[0]];
-    return number(c, unitAvailable(unit) ? unit : -1);
+    return number(c, unitAvailable(unit) ? unit : eCreatureNone);
 }
 
 int townRecruits(town& self, Call& c)
@@ -464,7 +473,7 @@ int townTraining(town& self, Call& c)
     if (!unitAvailable(c.args[0]))
         return fault(c, "this game lacks the creature");
     const int next = upgradeTarget(&self, NULL, TCreatureType(c.args[0]));
-    return number(c, unitAvailable(next) && next != c.args[0] ? next : -1);
+    return number(c, unitAvailable(next) && next != c.args[0] ? next : eCreatureNone);
 }
 
 int townRename(town& self, Call& c)

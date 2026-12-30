@@ -4,13 +4,14 @@
 #include "adventureobjecttype.h"
 #include "text.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_lang.h"
 
 namespace Era {
 std::string placeKey(int type, int subtype)
 {
     std::string key = "RMG.objectGeneration." + numberText(type);
-    if (subtype != -1)
+    if (subtype != CatalogSubtypeAny)
         key += "." + numberText(subtype);
     return key;
 }

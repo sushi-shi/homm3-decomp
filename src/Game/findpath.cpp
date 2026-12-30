@@ -967,8 +967,7 @@ bool searchArray::FindCombatPath(const army* current_army,
 
     // "game bug fixes extended.dll" (0x4B3309): war machines go nowhere, and no
     // enemy stands beside them.
-    if (!Era::plugins() || !(current_army->Is(creatureSiegeWeapon)
-            || (current_army->armyType >= eCreatureCatapult && current_army->armyType <= eCreatureAmmoCart)))
+    if (!Era::plugins() || !(current_army->Is(creatureSiegeWeapon) || IsSiegeWeapon(current_army->armyType)))
         PushCombatPoint(start_hex, current_army->facing ? COMBAT_DIRECTION_EAST
                                                         : COMBAT_DIRECTION_WEST,
                         0, 0, limit);
@@ -1138,9 +1137,10 @@ i32 searchArray::get_travel_time(const army* current_army, i32 hex) const
     pathCell* cell = get_hex(hex);
     i32 speed = current_army->GetSpeed();
     // Machines and stacks that cannot walk never arrive in ERA (0x4B3C80).
+    enum { NeverArrives = 99 };
     if (Era::plugins() && (current_army->sMonInfo.attributes == creatureSiegeWeapon
                            || current_army->sMonInfo.speed < 1))
-        return 99;
+        return NeverArrives;
     turns = (cell->cost + speed - 1) / speed;
 
     if (turns < 1)

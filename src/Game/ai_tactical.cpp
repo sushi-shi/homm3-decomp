@@ -2009,7 +2009,7 @@ i32 type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_data
         return 0;
     // ERA keeps the AI from cloning on a side with no place for a stack.
     if (Era::plugins()
-        && gpCombatManager->numArmies[gpCombatManager->currControl] >= 20)
+        && gpCombatManager->numArmies[gpCombatManager->currControl] >= combatManager::MAX_COMBAT_ARMIES)
         return 0;
     const army* target = our_army->get_AI_target();
     if (target == NULL

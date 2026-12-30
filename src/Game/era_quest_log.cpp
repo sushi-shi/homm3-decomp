@@ -147,7 +147,8 @@ void explain(const Task& task, int player)
         sprintf(place, ".\n\n %s %d/%d/%d", (*GameText)[GENERAL_TEXT_CREATURES],
                 target->m_position.x, target->m_position.y, target->m_position.z);
         text += place;
-        text += "\n\n" + font::PictureText("TwCrPort.def", 0, target->m_creatureType + 2, "block");
+        text += "\n\n" + font::PictureText("TwCrPort.def", 0,
+                                           target->m_creatureType + CREATURE_PORTRAIT_FIRST_FRAME, "block");
         NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP);
         break;
     }

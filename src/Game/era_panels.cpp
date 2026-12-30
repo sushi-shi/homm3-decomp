@@ -6,6 +6,7 @@
 #include "border.h"
 #include "csprite.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_input.h"
 #include "era_language.h"
 #include "era_panels.h"
@@ -14,6 +15,7 @@
 #include "era_sounds.h"
 #include "era_window.h"
 #include "game.h"
+#include "hsv.h"
 #include "inputmgr.h"
 
 #include <algorithm>
@@ -51,11 +53,11 @@ static unsigned short shiftedColor(unsigned short pixel, int step)
     const int rising = value * (255 - ((255 - fraction) * saturation >> 8)) >> 8;
     Rgb result;
     switch (sector) {
-    case 0: result.red = value; result.green = rising; result.blue = low; break;
-    case 1: result.red = falling; result.green = value; result.blue = low; break;
-    case 2: result.red = low; result.green = value; result.blue = rising; break;
-    case 3: result.red = low; result.green = falling; result.blue = value; break;
-    case 4: result.red = rising; result.green = low; result.blue = value; break;
+    case HSV_RED_SECTOR: result.red = value; result.green = rising; result.blue = low; break;
+    case HSV_YELLOW_SECTOR: result.red = falling; result.green = value; result.blue = low; break;
+    case HSV_GREEN_SECTOR: result.red = low; result.green = value; result.blue = rising; break;
+    case HSV_CYAN_SECTOR: result.red = low; result.green = falling; result.blue = value; break;
+    case HSV_BLUE_SECTOR: result.red = rising; result.green = low; result.blue = value; break;
     default: result.red = value; result.green = low; result.blue = falling; break;
     }
     return joinColor(result);
@@ -225,8 +227,9 @@ bool PanelField::IgnoreKey(message& msg)
 }
 
 PanelWindow::PanelWindow(int left, int top, int w, int h, bool shadow, Border border)
-    : FrameWindow(left, top, w, h, shadow), m_pressed(-1), m_pressedKey(0), m_mouseX(-1), m_mouseY(-1), m_over(-1),
-      m_leaving(false), m_result(-1), m_border(border)
+    : FrameWindow(left, top, w, h, shadow), m_pressed(-1), m_pressedKey(0),
+      m_mouseX(-1), m_mouseY(-1), m_over(-1),
+      m_leaving(false), m_result(NoRow), m_border(border)
 {
     if (border == BoxFrame) {
         // ERA_SystemOptionsExtension.era FrameRegion (0x10006430).
@@ -244,7 +247,7 @@ PanelWindow::PanelWindow(int left, int top, int w, int h, bool shadow, Border bo
         }
         corners(false);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, FrameWidget,
-                         running() ? gpGame->GetLocalPlayerGamePos() : 0);
+                         running() ? gpGame->GetLocalPlayerGamePos() : CatalogColorRed);
     }
     append(new PanelPainter(*this));
 }
@@ -296,8 +299,8 @@ Part& PanelWindow::part(Part::Kind kind, int x, int y, int w, int h)
     made.letters = "smalfont.fnt";
     made.canvas = NULL;
     made.group = made.frame = made.light = 0;
-    made.down = 1;
-    made.dim = 2;
+    made.down = button::eButtonSelected;
+    made.dim = button::eButtonDisabled;
     made.glows = made.marked = made.useless = made.atOnce = made.keepHover = false;
     made.action = made.value = 0;
     m_parts.push_back(made);
@@ -398,7 +401,7 @@ void PanelWindow::paint(const Part& part, bool pressed)
         if (part.kind == Part::Press) {
             frame = part.useless ? part.dim : pressed ? part.down : part.frame;
             if (used && !used->HasFrame(part.group, frame))
-                frame = 0;
+                frame = button::eButtonNormal;
         }
         if (used && used->HasFrame(part.group, frame))
             used->Draw(part.group, frame, 0, 0, min(part.w, used->GetWidth()), min(part.h, used->GetHeight()), screen, left,
@@ -619,7 +622,7 @@ void PanelWindow::leave(int result)
 int PanelWindow::run()
 {
     m_leaving = false;
-    m_result = -1;
+    m_result = NoRow;
     takeWheel();
     refresh();
     show();
@@ -681,7 +684,7 @@ protected:
         const int rowWidth = width - (m_list.rows.size() > Most ? SLIDER_FRAME_SIZE : 0);
         if (px < 0 || py < 0 || px >= width || py >= height ||
             (px < rowWidth && py % m_list.pitch() >= m_list.rowHeight()))
-            leave(-1);
+            leave(NoRow);
     }
     // The scrollbar hears the release first. ModListDlg::DialogProc
     // (0x1003a390) and ChoiceListDlg::DialogProc (0x10025990) then
@@ -691,7 +694,7 @@ protected:
         const int last = m_list.rows.size() - 1;
         const int before = m_row;
         switch (code) {
-        case KEYCODE_ESCAPE: leave(-1); return;
+        case KEYCODE_ESCAPE: leave(NoRow); return;
         case KEYCODE_ENTER: act(Choose, m_row); return;
         case KEYCODE_UP: m_row = max(0, m_row - 1); break;
         case KEYCODE_DOWN: m_row = min(last, m_row + 1); break;
@@ -714,7 +717,7 @@ protected:
             m_slider->put(m_row);
         else if (m_row >= m_slider->currentState + count)
             m_slider->put(m_row - count + 1);
-        m_framed = m_row == m_list.disabled ? -1 : m_row - m_slider->currentState;
+        m_framed = m_row == m_list.disabled ? NoRow : m_row - m_slider->currentState;
         refresh();
     }
 
@@ -736,7 +739,7 @@ public:
             keyUp(msg.codeX);
         // A right press outside the rows dismisses the dropdown.
         if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN)
-            leave(-1);
+            leave(NoRow);
         const int result = PanelWindow::handle_message(msg);
         if (msg.id == MESSAGE_MOUSE_MOVE) {
             const Part* item = partUnderMouse();

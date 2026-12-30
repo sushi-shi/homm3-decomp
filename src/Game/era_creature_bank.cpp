@@ -60,7 +60,7 @@ static bool askWithPictures(const char* text, const armyGroup& guards)
         words.add(RES_MONSTER, type, name.c_str());
         boxPicture(box, RES_MONSTER, type);
     }
-    return showBox(box) == 1;
+    return showBox(box) == CatalogFlagYes;
 }
 
 // Objects_CreatureBanksExtender 0x1000BF90 and 0x1000BA60 copy custom visit
@@ -248,9 +248,11 @@ void expansionBank(int kind, type_creature_bank_traits& bank)
 // and the first WoG bank under their map object types.
 static const int g_bankObjects[] = { SHIPWRECK, DERELICT_SHIP, SEPULCHER, DRAGON_CITY };
 
+static bool ownObject(int kind) { return kind >= const_shipwreck_bank && kind <= const_dragon_bank; }
+
 int bankObject(int kind)
 {
-    if (kind >= const_shipwreck_bank && kind <= const_dragon_bank)
+    if (ownObject(kind))
         return g_bankObjects[kind - const_shipwreck_bank];
     return CREATURE_BANK;
 }

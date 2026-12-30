@@ -15,6 +15,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_creatures.h"
 #include "era_actions.h"
 #include "era_magic.h"
@@ -41,7 +42,7 @@ void startStack(const army& stack)
     if (!slot)
         return;
     sequence = sequence==INT_MAX ? 1 : sequence+1;
-    const BattleOrigin fresh = {sequence,-1,-1};
+    const BattleOrigin fresh = {sequence,eCreatureNone,NoSlot};
     *slot = fresh;
 }
 

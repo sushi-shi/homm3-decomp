@@ -75,9 +75,9 @@ static TSpellTraits* g_spells;
 // when they cannot appear in a hero's spellbook.
 static const SpellLimits& ordinaryLimits(int spell)
 {
-    static const SpellLimits ordinary = {-1, SpellRecipientAny, SpellTrapOrdinary, false, false, false, false, true};
+    static const SpellLimits ordinary = {eArtifactNone, SpellRecipientAny, SpellTrapOrdinary, false, false, false, false, true};
     static const SpellLimits mind = {eArtifactBadgeOfCourage, SpellRecipientAny, SpellTrapOrdinary, false, false, false, false, true};
-    static const SpellLimits mine = {-1, SpellRecipientAny, SpellTrapHidden, false, false, false, false, true};
+    static const SpellLimits mine = {eArtifactNone, SpellRecipientAny, SpellTrapHidden, false, false, false, false, true};
     if (spell == eSpellLandMine)
         return mine;
     return unsigned(spell)<kNumSpellsAndCreatureEffects && IsMindSpell(spell) ? mind : ordinary;
@@ -162,6 +162,10 @@ bool readRumours(const char* sheet)
 // Table row by spell. The sheet has titles above each part.
 //
 //     0..9 on the map: 5     10..69 in battles: 8     70..80 of creatures: 11
+enum { MapSpellsRow = 5, BattleSpellsRow = 8, EffectsRow = 11 };
+// The descriptions for the four ranks are the last of the columns.
+enum { NameColumn, ShortNameColumn, TextColumn = 29, SpellColumns = TextColumn + kNumMasteries + 1 };
+
 bool readSpells(const char* name, bool classes, int last)
 {
     if (!resourceName(name, ".txt"))
@@ -171,14 +175,14 @@ bool readSpells(const char* name, bool classes, int last)
         return false;
     g_spellTexts.push_back(sheet);
     for (int id = 0; id <= last && id < kNumSpellsAndCreatureEffects; ++id) {
-        const int row = id + (id < kNumAdventureSpells ? 5 : id < kNumSpells ? 8 : 11);
-        if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < 33)
+        const int row = id + (adventureSpell(id) ? MapSpellsRow : combatSpell(id) ? BattleSpellsRow : EffectsRow);
+        if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < SpellColumns)
             continue;
         TSpellTraits& t = g_spellTraitsImp[id];
-        t.m_name = sheet->GetSpreadsheet(row, 0);
-        t.m_abbreviated_name = sheet->GetSpreadsheet(row, 1);
-        for (int i = 0; i < 4; ++i)
-            t.m_description[i] = sheet->GetSpreadsheet(row, 29 + i);
+        t.m_name = sheet->GetSpreadsheet(row, NameColumn);
+        t.m_abbreviated_name = sheet->GetSpreadsheet(row, ShortNameColumn);
+        for (int i = 0; i < kNumMasteries + 1; ++i)
+            t.m_description[i] = sheet->GetSpreadsheet(row, TextColumn + i);
     }
     return true;
 }
@@ -240,12 +244,12 @@ const hero* Cast::source()
 
 int Cast::present()
 {
-    return g_cast ? g_cast->m_spell : -1;
+    return g_cast ? g_cast->m_spell : eSpellNone;
 }
 
 int elemental(const hero* who, int spell, int power, int level, int& creature, const combatManager* battle)
 {
-    if (unsigned(level) > eMasteryExpert || spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
+    if (unsigned(level) > eMasteryExpert || !summonsElemental(spell))
         return 0;
     // Only a hero's own cast counts as an order, not that of an artifact.
     const bool ordered = !battle || battle->giNextAction == COMBAT_ACTION_CAST_SPELL;

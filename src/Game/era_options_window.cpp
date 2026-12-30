@@ -1,6 +1,7 @@
 #include "platform.h"
 #include "includes.h"
 #include "bridge.h"
+#include "era.h"
 #include "era_frame.h"
 #include "era_options_window.h"
 #include "era_profile.h"
@@ -57,18 +58,21 @@ std::string ruleBookText(unsigned& count)
 // |   Selection guidance             [OK]    |
 // +------------------------------------------+
 class RuleBook : public FrameWindow {
+    enum { Title = 1, Help };
+
 public:
     RuleBook(const std::string& text, unsigned count) : FrameWindow(-1, -1, 608, 504)
     {
-        frame(0, false);
+        frame(CatalogColorRed, false);
         char title[80];
         sprintf(title, "%s  (%u)", running() ? "Rules of this scenario" : ruleBookTitle(), count);
-        append(new textWidget(30, 22, 548, 32, title, "bigfont.fnt", font::HEADING, 1,
+        append(new textWidget(30, 22, 548, 32, title, "bigfont.fnt", font::HEADING, Title,
                               font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         append(new type_text_scroller(text.c_str(), 36, 68, 536, 350, "medfont.fnt", font::PRIMARY, slider::BROWN));
         const char* help = running() ? "These rules stay with this save." :
             "Choose rules in the launcher before starting a new game.";
-        append(new textWidget(36, 444, 440, 32, help, "smalfont.fnt", font::PRIMARY, 2, font::VERT_CENTER_JUSTIFIED));
+        append(new textWidget(36, 444, 440, 32, help, "smalfont.fnt", font::PRIMARY, Help,
+                              font::VERT_CENTER_JUSTIFIED));
         okay(504, 444, DIALOG_RETURN_ACCEPT, "iOKAY.def", KEYCODE_ESCAPE);
         static_cast<button*>(GetWidget(DIALOG_RETURN_ACCEPT))->set_hotkey(KEYCODE_ENTER);
     }

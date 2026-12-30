@@ -254,11 +254,11 @@ void Era::enterSolo()
         giCurWatchPlayerBit = ALL_PLAYERS_MASK;
     gbGoSolo = true;
     giSoloPos = gpGame->GetLocalPlayerGamePos();
-    gConfig.AutoBallista = 1;
-    gConfig.AutoCatapult = 1;
-    gConfig.AutoCreatures = 1;
-    gConfig.AutoFirstAidTent = 1;
-    gConfig.AutoSpells = 1;
+    gConfig.AutoBallista = true;
+    gConfig.AutoCatapult = true;
+    gConfig.AutoCreatures = true;
+    gConfig.AutoFirstAidTent = true;
+    gConfig.AutoSpells = true;
     gConfig.iCombatSpeed = Era::plugins() ? COMBAT_SPEED_ERA_FASTEST : COMBAT_SPEED_FAST;
     gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
     gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;

@@ -1,5 +1,6 @@
 #ifndef ERA_REPAIRS_H
 #define ERA_REPAIRS_H
+#include <stddef.h>
 #include <string>
 class hero;
 class army;
@@ -52,7 +53,7 @@ bool blockVisit(const hero& h);
 bool personalDwellingGoal(int& kind,int& subtype);
 // Only a view of a specific hero can compare gear or color components.
 // Combination prompts already name their result, so they omit the recipe.
-std::string artifactDetails(int id,const char* text,const hero* viewer=0,bool plain=false);
+std::string artifactDetails(int id,const char* text,const hero* viewer=NULL,bool plain=false);
 // A rule has added to such a text. The box still knows it by its words.
 void artifactReworded(const std::string& before,const std::string& after);
 // Carries GEM's optional extra skill label across the game's two dialog calls.
@@ -72,7 +73,7 @@ void regainTurn(army& stack);
 bool freeAttackHex(int hex);
 bool hasAttackSpace(const army& stack, int target);
 enum Influence { MoraleAura, MoralePenalty, LuckAura, LuckPenalty };
-int influence(const armyGroup* group,Influence kind,int* creature=0);
+int influence(const armyGroup* group,Influence kind,int* creature=NULL);
 bool describeInfluence(const armyGroup* group,Influence kind,std::string& line);
 bool expandedEquipment();
 bool checkOwner();

@@ -5,6 +5,8 @@
 #include "global.h"
 #include "hero.h"
 #include "mapcell.h"
+#include "era.h"
+#include "era_choices.h"
 #include "era_cells.h"
 #include "artifact.h"
 #include "spelldefs.h"
@@ -153,7 +155,7 @@ bool targetAt(const type_point& point, MapTarget& out)
     ExtraInfoUnion info;
     info.extraInfo = cell->get_map_extraInfo();
     out.pool = poolIndex(out,info);
-    out.spell = -1;
+    out.spell = eSpellNone;
     if (kind == SPELL_SCROLL) {
         int spell = info.IsCustomized() ? int(info.custom_spell_scroll_info.spell) : int(info.extraInfo);
         if (unsigned(spell) < kNumSpells)
@@ -170,7 +172,7 @@ bool closedMine(int index)
     if (unsigned(source.type) >= NUM_RESOURCES || !onMap(at))
         return false;
     const NewmapCell* gate = gpGame->get_cell(at);
-    return gate->type == TAdventureObjectType(1) && !gate->is_trigger;
+    return gate->type == TAdventureObjectType(CatalogObjectUnused1) && !gate->is_trigger;
 }
 
 } // namespace Era

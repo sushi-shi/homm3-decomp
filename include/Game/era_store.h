@@ -32,6 +32,7 @@ enum Scope { ScopeGame, ScopePlayer, ScopeHero, ScopeTown, ScopeSquare, ScopeRow
              ScopeBand, ScopeTroop, ScopeCount, ScopeSpan = 16,
              // Those of a battle come after all that are saved.
              ScopeBattle = ScopeSpan, ScopeSide, ScopeStack };
+inline bool battleScope(int scope) { return scope >= ScopeBattle; }
 struct BattleKey {
     std::string name;
     int scope, owner;

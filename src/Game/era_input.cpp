@@ -16,6 +16,7 @@
 #include "window.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_repairs.h"
 #include "era_modes.h"
 #include "era_creatures.h"
@@ -84,7 +85,7 @@ static void queueCharacter(int code)
     message key;
     key.id = MESSAGE_KEY_DOWN;
     key.codeX = code;
-    key.mouseX = 1;
+    key.mouseX = true;
     input.iBuffer[input.iTail] = key;
     input.iTail = (input.iTail + 1) % inputManager::MAX_NUM_MESSAGES;
     if (input.iTail == input.iHead)
@@ -239,7 +240,7 @@ bool altShortcut(unsigned key)
         return false;
     heroWindow* top = gpWindowManager->lastActive;
     if (top == gpCombatManager->mainWindow &&
-        altButton(BattleScreen, catalogKey(MapVirtualKeyA(key, 0)))) {
+        altButton(BattleScreen, catalogKey(MapVirtualKeyA(key, MAPVK_VK_TO_VSC)))) {
         combatManager& battle = *gpCombatManager;
         return unsigned(battle.currControl) < 2 && battle.IsLocalHuman[battle.currControl] &&
                (!battle.mainWindow->m_chatEdit || !battle.mainWindow->m_chatEdit->focus);
@@ -249,6 +250,7 @@ bool altShortcut(unsigned key)
 
 namespace {
 enum Device { InputKeyboard, InputLeft, InputRight };
+enum { BackpackViewId = 8000 };
 
 // One press or release and the place of the screen that it hits.
 struct Press {
@@ -310,9 +312,9 @@ int heroRole(Press& e, int id)
     case Card::HERO_NAME_ID: return TargetName;
     case Card::HERO_LEVEL_CLASS_ID: return TargetClassLabel;
     case Card::ARTIFACT_SLOT_17_ID: return TargetSpellbook;
-    case Card::BACKPACK_SCROLL_LEFT_ID: return place(e, TargetBackpackArrow, 0);
-    case Card::BACKPACK_SCROLL_RIGHT_ID: return place(e, TargetBackpackArrow, 1);
-    case 8000: return TargetBackpackView;
+    case Card::BACKPACK_SCROLL_LEFT_ID: return place(e, TargetBackpackArrow, CatalogScreenSideLeft);
+    case Card::BACKPACK_SCROLL_RIGHT_ID: return place(e, TargetBackpackArrow, CatalogScreenSideRight);
+    case BackpackViewId: return TargetBackpackView;
     case Card::EXPERIENCE_TEXT_ID:
     case Card::EXPERIENCE_LABEL_ID: return TargetExperience;
     case Card::EXPERIENCE_ICON_ID: return TargetExperienceIcon;
@@ -334,7 +336,7 @@ int heroRole(Press& e, int id)
     int row, part;
     if (heroWin && findSkillItem(id, row, part)) {
         const SkillCard& card = heroWin->m_visibleSkills[row];
-        if (unsigned(card.skill) < kNumSecSkills && card.rank > 0)
+        if (unsigned(card.skill) < kNumSecSkills && card.rank > eMasteryNone)
             return place(e, part == SkillPartPicture ? TargetSkill : TargetSkillLabel, card.skill);
     }
     if (id >= Card::ARTIFACT_SLOT_0_ID && id <= Card::ARTIFACT_SLOT_18_ID)
@@ -387,9 +389,9 @@ int roleOf(Press& e, const message& msg)
         return heroRole(e, id);
     case MeetingScreen:
         if (id == kSwapLeftSpellPoints || id == kSwapRolloverSpellPointsLeft)
-            return place(e, TargetMana, 0);
+            return place(e, TargetMana, CatalogScreenSideLeft);
         if (id == kSwapRightSpellPoints || id == kSwapRolloverSpellPointsRight)
-            return place(e, TargetMana, 1);
+            return place(e, TargetMana, CatalogScreenSideRight);
         if (unsigned(id - kSwapRolloverLeftArtifact0) < kNumArtifactSlots)
             return place(e, TargetArtifact, id - kSwapRolloverLeftArtifact0);
         if (unsigned(id - kSwapRolloverRightArtifact0) < kNumArtifactSlots)
@@ -436,7 +438,7 @@ namespace {
 // of an American keyboard. The letters go by what the player's layout prints.
 int catalogKey(int scan)
 {
-    const unsigned key = MapVirtualKeyA(scan, 1) & 255;
+    const unsigned key = MapVirtualKeyA(scan, MAPVK_VSC_TO_VK) & 255;
     if (key < 'A' || key > 'Z')
         return scan <= KEYCODE_F12 ? scan : 0;
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
@@ -517,7 +519,7 @@ bool offerInput(const Press& e, const message& msg, hero* selected, const type_p
         return false;
     // Whatever the rule did there may change the way and the line below.
     if (map && gpAdvManager && gpAdvManager->advWindow) {
-        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
+        gpAdvManager->advWindow->UpdateHeroLocators(KEEP_LOCATOR_TOP, true, true);
         gpAdvManager->ForceNewHover();
         gpAdvManager->Reseed(0, 0);
     }
@@ -615,11 +617,11 @@ bool heldKey(int key)
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
     const unsigned at = key - KEYCODE_Q;
     // A letter is looked for by what the player's layout prints.
-    int code = at < sizeof(rows) && rows[at] ? int(rows[at]) : int(MapVirtualKeyA(key, 1));
+    int code = at < sizeof(rows) && rows[at] ? int(rows[at]) : int(MapVirtualKeyA(key, MAPVK_VSC_TO_VK));
     // The scan code of Control is that of the left one.
     if (code == VK_CONTROL)
         code = VK_LCONTROL;
-    return code && (GetKeyState(code) & 0x8000) != 0;
+    return code && (GetKeyState(code) & KEY_IS_DOWN) != 0;
 }
 
 bool altKeyPressed(const message& msg)
@@ -658,7 +660,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     ButtonOwner owner;
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) {
         e.down = msg.id == MESSAGE_KEY_DOWN;
-        e.digit = digitOf(MapVirtualKeyA(msg.codeX & 255, 1) & 255);
+        e.digit = digitOf(MapVirtualKeyA(msg.codeX & 255, MAPVK_VSC_TO_VK) & 255);
     } else if (msg.id == MESSAGE_WIDGET && (msg.codeX == widget::WIDGET_SELECT ||
                msg.codeX == widget::WIDGET_RIGHT_SELECT || msg.codeX == widget::WIDGET_DESELECT)) {
         e.down = msg.codeX != widget::WIDGET_DESELECT;

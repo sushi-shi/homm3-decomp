@@ -163,6 +163,9 @@ bool validName(const char* name)
     return word;
 }
 
+// How many owners there can be.
+enum { SquareNumbers = 0x20000, RowNumbers = 1024 };
+
 bool validOwner(int scope, int owner)
 {
     switch (scope) {
@@ -173,8 +176,8 @@ bool validOwner(int scope, int owner)
     case ScopeTown: return gpGame && unsigned(owner) < gpGame->townPool.size();
     // A square is x + y * 256 + z * 65536.
     case ScopeSquare:
-    case ScopeBand: return unsigned(owner) < 0x20000;
-    case ScopeRow: return unsigned(owner) < 1024;
+    case ScopeBand: return unsigned(owner) < SquareNumbers;
+    case ScopeRow: return unsigned(owner) < RowNumbers;
     case ScopeTroop: return Troops::keeps(owner);
     case ScopeBattle: return BattleStorage::fields() && owner == 0;
     case ScopeSide: return BattleStorage::fields() && unsigned(owner) < 2;
@@ -201,7 +204,7 @@ static BattleKey battleKey(const char* name, int scope, int owner)
 
 int get(const char* name, int scope, int owner)
 {
-    if (scope >= ScopeBattle) {
+    if (battleScope(scope)) {
         if (!validName(name) || !validOwner(scope, owner))
             return 0;
         const BattleValues& fields = *BattleStorage::fields();
@@ -217,7 +220,7 @@ int get(const char* name, int scope, int owner)
 
 bool set(const char* name, int scope, int owner, int value)
 {
-    if (scope >= ScopeBattle) {
+    if (battleScope(scope)) {
         if (!validName(name) || !validOwner(scope, owner))
             return false;
         BattleValues& fields = *BattleStorage::fields();

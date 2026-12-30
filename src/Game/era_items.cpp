@@ -88,7 +88,7 @@ void resetRecipes()
     s_recipes = 0;
     int i;
     for (i = 0; i < kNumArtifactTypes; ++i)
-        g_effects[i].spell = -1;
+        g_effects[i].spell = eSpellNone;
     for (i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i)
         recipeTable[i] = TArtifactComboTraits();
 }
@@ -112,7 +112,7 @@ static bool install(int slot, int result, const int* items, int count)
 
     std::bitset<kNumArtifactTypes> parts;
     bool slotCovered = false;
-    int capacities[15] = {0};
+    int capacities[CatalogWearSpellbook + 1] = {0};
     int i;
     for (i = 0; i < count; ++i) {
         int id = items[i];

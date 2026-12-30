@@ -451,6 +451,14 @@ TCreatureType get_base_creature(TCreatureType type)
     return gDwellingType[townType][creatureIndex - kNumCreatureTypesPerTown];
 }
 
+enum {
+    ABILITY_COLUMN = 23,
+    CREATURE_SHEET_COLUMNS = 24,
+    EXPANSION_SHEET_MIN_ROWS = 232,
+    // The header and the eleven gaps before the row of a new creature.
+    EXPANSION_ROW_OFFSET = 35
+};
+
 // Additional CRTRAITS rows carry the same numeric fields as the original
 // sheet. The game installs their visual and combat traits after this read.
 static void wogAbilities();
@@ -462,10 +470,10 @@ static void initializeExpansionUnits()
     TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("crtraits.txt");
     if (!sheet)
         return;
-    if (sheet->GetNumberOfRows() >= 232) {
+    if (sheet->GetNumberOfRows() >= EXPANSION_SHEET_MIN_ROWS) {
         for (i32 id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
-            i32 row = id + 35;
-            if (sheet->GetNumberOfColumns(row) < 24)
+            i32 row = id + EXPANSION_ROW_OFFSET;
+            if (sheet->GetNumberOfColumns(row) < CREATURE_SHEET_COLUMNS)
                 continue;
             TCreatureTypeTraits& t = g_creatureTypeTraitsStorage[id];
             InitializeCreatureTypeTraits(id, sheet->GetRow(row));
@@ -612,9 +620,9 @@ static void wogAbilities()
         const i32 gaps = id < neutral ? id / TOWN_CREATURE_ROWS : id < conflux ? 8 : id < newer ? 9
             : id < newer + EXPANSION_NEUTRAL_CREATURE_ROWS ? 10 : 11;
         const i32 row = id + CREATURE_SHEET_HEADER_ROWS + gaps * CREATURE_SHEET_GROUP_GAP;
-        if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < 24)
+        if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < CREATURE_SHEET_COLUMNS)
             continue;
-        const char* text = wogAbility(id, sheet->GetRow(row)[23]);
+        const char* text = wogAbility(id, sheet->GetRow(row)[ABILITY_COLUMN]);
         texts[id].set(strcpy(new char[strlen(text) + 1], text));
         g_creatureTypeTraitsStorage[id].special_ability = texts[id].get();
     }

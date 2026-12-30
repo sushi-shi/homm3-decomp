@@ -217,6 +217,7 @@ const TModArchive g_modSounds[] = {
     { "WoG", "wog_objects.snd" },
     { "WoG", "wog.snd" }
 };
+enum { classSounds = 0 };
 enum { modSoundCount = sizeof(g_modSounds) / sizeof(g_modSounds[0]) };
 struct TModSoundFile {
     FILE* file;
@@ -407,6 +408,8 @@ void add_to_cache(resource* r)
     r->AddRef();
 }
 
+enum { LOD_READ_ONLY = 1 };    // the flags of LODFile::open
+
 bool open_lod(t_lod_id archiveIndex)
 {
     const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
@@ -414,7 +417,7 @@ bool open_lod(t_lod_id archiveIndex)
     // Loading assets needs read access only, even when saves live on a
     // different drive and the installed game directory is read-only.
     std::string path = LODPath + archiveName;
-    if (path.size() >= 256 || file->open(path.c_str(), 1) != 0)
+    if (path.size() >= 256 || file->open(path.c_str(), LOD_READ_ONLY) != LODFile::LOD_NO_ERROR)
         return false;
     // The installation needs populated resource archives. An empty
     // directory is still valid for editable LODs and optional PACs.
@@ -835,15 +838,15 @@ namespace ResourceManager {
 static bool openModFile(LODFile& file, const char* mod, const char* name)
 {
     std::string path = LODPath + name;
-    if (file.open(path.c_str(), 1) == 0)
+    if (file.open(path.c_str(), LOD_READ_ONLY) == LODFile::LOD_NO_ERROR)
         return true;
     std::string relative = std::string("Mods\\") + mod + "\\Data\\" + name;
-    if (file.open(relative.c_str(), 1) == 0)
+    if (file.open(relative.c_str(), LOD_READ_ONLY) == LODFile::LOD_NO_ERROR)
         return true;
     if (g_expansionDirectory.empty())
         return false;
     path = g_expansionDirectory + "\\" + relative;
-    return file.open(path.c_str(), 1) == 0;
+    return file.open(path.c_str(), LOD_READ_ONLY) == LODFile::LOD_NO_ERROR;
 }
 
 static void openModSounds(i32 index)
@@ -909,7 +912,7 @@ void ResourceManager::OpenMods()
             g_modOpen[i] = openModFile(g_mods[i], g_modArchives[i].mod, g_modArchives[i].name);
     if (!g_tenSkillsOpen)
         g_tenSkillsOpen = openModFile(g_tenSkills, "10SSkills", "10SSkills.pac");
-    for (i32 k = 1; k < modSoundCount; ++k)
+    for (i32 k = classSounds + 1; k < modSoundCount; ++k)
         openModSounds(k);
     if (g_modPicturesOpen)
         return;
@@ -927,7 +930,7 @@ bool ResourceManager::OpenClassSheets()
     if (!g_classesOpen)
         g_classesOpen = openModFile(g_classes, "Advanced Classes Mod", "advanced classes mod.pac");
     if (g_classesOpen)
-        openModSounds(0);
+        openModSounds(classSounds);
     return g_classesOpen;
 }
 

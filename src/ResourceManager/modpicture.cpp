@@ -28,6 +28,19 @@ static TModPictures g_pictures;
 static std::map<std::string, const unsigned short*> g_playerColors;
 static const unsigned char* g_blues;    // the colours of the second player, red, green, blue
 
+// The records of a .zip by their signatures. The last of them can stand before a
+// comment of 65535 bytes.
+enum { fileSignature = 0x04034b50, rowSignature = 0x02014b50, endSignature = 0x06054b50 };
+enum { rowBytes = 46, endBytes = 22, longestEnd = 65557 };
+enum { stored = 0, deflated = 8 };      // TZipEntry::method
+
+// The kinds of a PNG and the filters of its lines.
+enum { gray = 0, trueColor = 2, indexed = 3, grayAlpha = 4, trueColorAlpha = 6 };
+enum { signatureBytes = 8 };             // of the file
+enum { filterNone, filterLeft, filterAbove, filterAverage, filterPaeth };
+
+enum { playerColors = 32 };     // of one player in the palette of the players
+
 static unsigned low16(const unsigned char* p) { return p[0] | p[1] << 8; }
 static unsigned long low32(const unsigned char* p) { return low16(p) | static_cast<unsigned long>(low16(p + 2)) << 16; }
 static unsigned long high32(const unsigned char* p)
@@ -119,12 +132,12 @@ bool ResourceManager::OpenModPictures(const char* path, TPictureOwner owner)
         return false;
     fseek(file, 0, SEEK_END);
     const long length = ftell(file);
-    const long tail = length < 65557 ? length : 65557;
+    const long tail = length < longestEnd ? length : longestEnd;
     Bytes data(tail + 1);
     fseek(file, length - tail, SEEK_SET);
     fread(&data[0], 1, tail, file);
-    long end = tail - 22;
-    while (end >= 0 && low32(&data[end]) != 0x06054b50)
+    long end = tail - endBytes;
+    while (end >= 0 && low32(&data[end]) != endSignature)
         --end;
     if (end < 0) {
         fclose(file);
@@ -143,13 +156,13 @@ bool ResourceManager::OpenModPictures(const char* path, TPictureOwner owner)
     const int archive = g_archives.size();
     g_archives.push_back(path);
     unsigned long at = 0;
-    while (at + 46 <= bytes && low32(&data[at]) == 0x02014b50) {
+    while (at + rowBytes <= bytes && low32(&data[at]) == rowSignature) {
         const unsigned char* row = &data[at];
         const unsigned letters = low16(row + 28);
-        const unsigned long next = at + 46 + letters + low16(row + 30) + low16(row + 32);
+        const unsigned long next = at + rowBytes + letters + low16(row + 30) + low16(row + 32);
         if (next > bytes)
             break;
-        std::string name = pictureName(std::string(reinterpret_cast<const char*>(row + 46), letters));
+        std::string name = pictureName(std::string(reinterpret_cast<const char*>(row + rowBytes), letters));
         if (owner == PicturesOfTenSkills)
             name = tenSkillPictureName(name);
         else if (owner == PicturesOfMenus)
@@ -203,7 +216,7 @@ static bool readEntry(const TZipEntry& entry, Bytes& result)
         return false;
     unsigned char head[30];
     fseek(file, entry.at, SEEK_SET);
-    bool good = fread(head, 1, sizeof(head), file) == sizeof(head) && low32(head) == 0x04034b50;
+    bool good = fread(head, 1, sizeof(head), file) == sizeof(head) && low32(head) == fileSignature;
     // zlib 1.1.3 wants one more byte behind a stream without a header.
     Bytes packed(entry.packed + 1);
     if (good) {
@@ -213,11 +226,11 @@ static bool readEntry(const TZipEntry& entry, Bytes& result)
     fclose(file);
     if (!good)
         return false;
-    if (entry.method == 0) {
+    if (entry.method == stored) {
         result.assign(packed.begin(), packed.end() - 1);
         return true;
     }
-    if (entry.method != 8)
+    if (entry.method != deflated)
         return false;
     result.assign(entry.size + 1, 0);
     z_stream stream;
@@ -248,14 +261,14 @@ static int paeth(int a, int b, int c)
 // IDAT begins with the number of its filter. No mod uses interlaced ones.
 static ModPicture* decode(const Bytes& data, ResourceManager::TPictureOwner owner)
 {
-    if (data.size() < 45 || memcmp(&data[0], "\x89PNG\r\n\x1a\n", 8))
+    if (data.size() < 45 || memcmp(&data[0], "\x89PNG\r\n\x1a\n", signatureBytes))
         return NULL;
     const int width = high32(&data[16]);
     const int height = high32(&data[20]);
     const int depth = data[24];
     const int kind = data[25];
-    static const int channelsOf[7] = {1, 0, 3, 1, 2, 0, 4};
-    if (width <= 0 || height <= 0 || width > 4096 || height > 4096 || kind > 6 || !channelsOf[kind] || data[28])
+    static const int channelsOf[trueColorAlpha + 1] = {1, 0, 3, 1, 2, 0, 4};
+    if (width <= 0 || height <= 0 || width > 4096 || height > 4096 || kind > trueColorAlpha || !channelsOf[kind] || data[28])
         return NULL;
     const int channels = channelsOf[kind];
     Bytes packed;
@@ -263,7 +276,7 @@ static ModPicture* decode(const Bytes& data, ResourceManager::TPictureOwner owne
     memset(colors, 255, sizeof(colors));
     bool keyed = false;
     int key[3] = {0, 0, 0};     // the color of a gray or true-color picture that is not drawn
-    unsigned long at = 8;
+    unsigned long at = signatureBytes;
     while (at + 12 <= data.size()) {
         const unsigned long size = high32(&data[at]);
         const unsigned char* part = &data[at + 4];
@@ -276,7 +289,7 @@ static ModPicture* decode(const Bytes& data, ResourceManager::TPictureOwner owne
         } else if (!memcmp(part, "tRNS", 4)) {
             keyed = true;
             for (i = 0; i < size && i < 256; ++i) {
-                if (kind == 3)
+                if (kind == indexed)
                     colors[i][3] = part[4 + i];
                 else if (i < 6)
                     key[i / 2] = (key[i / 2] << 8 & 0xff00) | part[4 + i];
@@ -295,7 +308,7 @@ static ModPicture* decode(const Bytes& data, ResourceManager::TPictureOwner owne
     ModPicture* result = new ModPicture;
     result->width = width;
     result->height = height;
-    if (kind >= 4 || keyed)
+    if (kind >= grayAlpha || keyed)
         result->blend = owner == ResourceManager::PicturesOfMenus ? ModPicture::MenuAlpha : ModPicture::EraAlpha;
     result->pixels.resize(width * height * 4);
     unsigned char* out = &result->pixels[0];
@@ -307,13 +320,13 @@ static ModPicture* decode(const Bytes& data, ResourceManager::TPictureOwner owne
             const int a = i >= step ? row[i - step] : 0;
             const int b = above ? above[i] : 0;
             const int c = above && i >= step ? above[i - step] : 0;
-            if (filter == 1)
+            if (filter == filterLeft)
                 row[i] += a;
-            else if (filter == 2)
+            else if (filter == filterAbove)
                 row[i] += b;
-            else if (filter == 3)
+            else if (filter == filterAverage)
                 row[i] += (a + b) / 2;
-            else if (filter == 4)
+            else if (filter == filterPaeth)
                 row[i] += paeth(a, b, c);
         }
         for (int x = 0; x < width; ++x, out += 4) {
@@ -321,17 +334,17 @@ static ModPicture* decode(const Bytes& data, ResourceManager::TPictureOwner owne
             for (int n = 0; n < channels; ++n) {
                 const int bit = (x * channels + n) * depth;
                 v[n] = depth >= 8 ? row[bit / 8] : row[bit / 8] >> (8 - depth - bit % 8) & (1 << depth) - 1;
-                if (depth < 8 && kind == 0)
+                if (depth < 8 && kind == gray)
                     v[n] = v[n] * 255 / ((1 << depth) - 1);
             }
-            if (kind == 3) {
+            if (kind == indexed) {
                 memcpy(out, colors[v[0]], 4);
             } else {
                 out[0] = v[0];
-                out[1] = v[kind == 2 || kind == 6 ? 1 : 0];
-                out[2] = v[kind == 2 || kind == 6 ? 2 : 0];
-                out[3] = kind == 4 ? v[1] : kind == 6 ? v[3] : 255;
-                if (keyed && (kind == 0 ? v[0] == key[0] : kind == 2 && v[0] == key[0] && v[1] == key[1] && v[2] == key[2]))
+                out[1] = v[kind == trueColor || kind == trueColorAlpha ? 1 : 0];
+                out[2] = v[kind == trueColor || kind == trueColorAlpha ? 2 : 0];
+                out[3] = kind == grayAlpha ? v[1] : kind == trueColorAlpha ? v[3] : 255;
+                if (keyed && (kind == gray ? v[0] == key[0] : kind == trueColor && v[0] == key[0] && v[1] == key[1] && v[2] == key[2]))
                     out[3] = 0;
             }
         }
@@ -400,17 +413,17 @@ static unsigned playerColorKey(const unsigned char* rgb, bool solid)
 static void findBlues(ModPicture& picture)
 {
     const bool solid = picture.blend == ModPicture::Solid;
-    unsigned blues[32];
-    for (int i = 0; i < 32; ++i)
+    unsigned blues[playerColors];
+    for (int i = 0; i < playerColors; ++i)
         blues[i] = playerColorKey(g_blues + i * 3, solid);
     for (size_t at = 0; at < picture.pixels.size(); at += 4) {
         const unsigned char* pixel = &picture.pixels[at];
         if (pixel[3] != 255 || pixel[2] <= pixel[1])
             continue;
         const unsigned color = playerColorKey(pixel, solid);
-        for (int i = 0; i < 32; ++i)
+        for (int i = 0; i < playerColors; ++i)
             if (blues[i] == color) {
-                picture.colored.push_back(at / 4 * 32 + i);
+                picture.colored.push_back(at / 4 * playerColors + i);
                 break;
             }
     }
@@ -426,8 +439,8 @@ static const ModPicture* inPlayerColors(ModPicture* picture, const std::string& 
         findBlues(*picture);
     picture->colors = found->second;
     for (size_t i = 0; i < picture->colored.size(); ++i) {
-        const unsigned color = picture->colors[picture->colored[i] % 32];
-        unsigned char* pixel = &picture->pixels[picture->colored[i] / 32 * 4];
+        const unsigned color = picture->colors[picture->colored[i] % playerColors];
+        unsigned char* pixel = &picture->pixels[picture->colored[i] / playerColors * 4];
         pixel[0] = static_cast<unsigned char>(channel(color, Bitmap16Bit::red_mask));
         pixel[1] = static_cast<unsigned char>(channel(color, Bitmap16Bit::green_mask));
         pixel[2] = static_cast<unsigned char>(channel(color, Bitmap16Bit::blue_mask));

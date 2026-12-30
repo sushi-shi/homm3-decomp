@@ -27,9 +27,9 @@ The adventure window asks for more information than it displays. Some queries st
 | [`USMsg`](../../src/Game/advmgr.cpp#L3537) | Never read | Complete | Constructs a message at startup that no handler reads. |
 | [`DrawAdvObj`](../../src/Game/advmgr.cpp#L4148) | Never read | SoD 3.1 | Initializes both scan results to false before the object scan assigns the values it needs. |
 | [`DrawAdvObjShadow`](../../src/Game/advmgr.cpp#L4364) | Never read | SoD 3.1 | Does the same before the shadow scan. |
-| [`QuickInfo`](../../src/Game/advmgr.cpp#L5656) | Never read | SoD 3.1 | Reads the general fountain information level, then uses the individual fountain's state. |
-| [`OverrideBottomView`](../../src/Game/advmgr.cpp#L6355) | Never read | SoD 3.1 | Copies the delay constants to locals that the view switch never consults. |
-| [`SetInitialMapOrigin`](../../src/Game/advmgr.cpp#L7753) | Unreachable | Complete | Tries to fall back to the current player after the earlier cases have already handled local humans. |
+| [`QuickInfo`](../../src/Game/advmgr.cpp#L5658) | Never read | SoD 3.1 | Reads the general fountain information level, then uses the individual fountain's state. |
+| [`OverrideBottomView`](../../src/Game/advmgr.cpp#L6357) | Never read | SoD 3.1 | Copies the delay constants to locals that the view switch never consults. |
+| [`SetInitialMapOrigin`](../../src/Game/advmgr.cpp#L7755) | Unreachable | Complete | Tries to fall back to the current player after the earlier cases have already handled local humans. |
 
 ## [src/Game/bottomviewsubwindow.cpp](../../src/Game/bottomviewsubwindow.cpp)
 
@@ -62,6 +62,6 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`iVWPlayerColor`](../../src/Game/viewwrld.cpp#L53) | Unused | Complete | Reserves a single color for the world view. Each object's owner determines its actual color. |
-| [`eVWLevel`](../../src/Game/viewwrld.cpp#L63) | Unused | Complete | Reserves a mastery level. ViewWorld uses the level passed by its caller. |
-| [`VWDrawGround`](../../src/Game/viewwrld.cpp#L1024) | Unreachable | Complete | Would draw a border for off-map positions. The entry guard has already rejected those coordinates. |
+| [`iVWPlayerColor`](../../src/Game/viewwrld.cpp#L54) | Unused | Complete | Reserves a single color for the world view. Each object's owner determines its actual color. |
+| [`eVWLevel`](../../src/Game/viewwrld.cpp#L64) | Unused | Complete | Reserves a mastery level. ViewWorld uses the level passed by its caller. |
+| [`VWDrawGround`](../../src/Game/viewwrld.cpp#L1025) | Unreachable | Complete | Would draw a border for off-map positions. The entry guard has already rejected those coordinates. |

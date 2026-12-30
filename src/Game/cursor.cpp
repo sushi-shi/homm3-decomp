@@ -630,7 +630,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         const bool gone = !Era::stepping(*curr, ahead);
         if (gone) {
             if (bFoughtBattle)
-                *bFoughtBattle = 1;
+                *bFoughtBattle = true;
             return NULL;
         }
         Era::noteStride(curr);

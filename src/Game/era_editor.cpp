@@ -11,6 +11,8 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
+#include "era_buildings.h"
+#include "era_career.h"
 #include "era_editor.h"
 #include "era_actor.h"
 #include "era_options.h"
@@ -50,7 +52,7 @@ bool localDevelopment()
 
 void markDevelopmentEdit()
 {
-    gpGame->bIsCheater=1;
+    gpGame->bIsCheater=true;
     if (gbInCampaign)
         gpGame->sCampaign.set_cheated(true);
 }
@@ -74,14 +76,14 @@ static void removeBuilding(town& city,int id)
     for (int j=0;j<MAX_BUILDING_TYPE;++j)
         if (previous & bitNumber[j])
             city.mark(type_building_id(j));
-    if (id>=DWELLING_0_ID) {
+    if (dwellingBuilding(id)) {
         const int slot=id-DWELLING_0_ID;
-        if (id>=DWELLING_0_UPG_ID)
+        if (upgradedDwelling(id))
             city.population[slot-kNumCreatureTypesPerTown]=city.population[slot];
         city.population[slot]=0;
     }
     city.update_full_building_mask();
-    if (id<=MAGE_GUILD5_ID || (city.townType==eTownTower && id==LIBRARY_ID)) {
+    if (mageGuild(id) || (city.townType==eTownTower && id==LIBRARY_ID)) {
         int level=MAGE_GUILD_LEVELS;
         while (level && !city.HasBuilding(level-1,false))
             --level;
@@ -233,12 +235,12 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
 {
     if (battle)
         return r.command==EditMulticast || r.command==EditDamage ||
-               (r.command==EditSpellsAll && r.value==1 && who);
+               (r.command==EditSpellsAll && r.value==CatalogFlagYes && who);
     switch (r.command) {
     case EditBuilding:
         if (!city || unsigned(city->townType)>=kNumTownTypes)
             return false;
-        if (r.index==-1)
+        if (r.index==AllBuildings)
             return true;
         if (unsigned(r.index)>=MAX_BUILDING_TYPE || r.index==HALL_VILLAGE_ID)
             return false;
@@ -249,7 +251,7 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
                (r.index!=LIGHTHOUSE_ID || city->townType!=eTownCastle || city->HasBuilding(DOCK_ID,true));
     case EditReveal: case EditHide: return mapExtra!=NULL;
     case EditMap:
-        return pointer && canEditTile(*pointer,r) && (r.index!=1 || (who && who==gpGame->GetCurrHero()));
+        return pointer && canEditTile(*pointer,r) && (r.index!=JumpHere || (who && who==gpGame->GetCurrHero()));
     case EditResources: case EditDay: case EditFastBuild: case EditEvent: case EditPassability:
     case Development::Supplies: case Development::Puzzle:
     case Development::Victory: case Development::Defeat: case Development::Autoplay:
@@ -265,11 +267,11 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
     case EditTroops:
         if (!creatureAllowed(r.index))
             return false;
-        for (i=0;i<7;++i)
+        for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
             if (group.armies[i]==r.index)
                 return group.numTroops[i]<=INT_MAX-r.value;
         // A full army never opens a second, unquoted exchange.
-        for (i=0;i<7;++i)
+        for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
             if (group.armies[i]==eCreatureNone)
                 return true;
         return false;
@@ -278,7 +280,7 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
             return false;
         if (r.value)
             return true;
-        for (i=0;i<7;++i)
+        for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
             if (i!=r.index && group.armies[i]!=eCreatureNone && group.numTroops[i]>0)
                 return true;
         return false;
@@ -286,7 +288,7 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
         return creatureAllowed(r.value);
     case EditTraining: case EditRanks: {
         int count=0;
-        for (i=0;i<7;++i)
+        for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
             if ((r.index<0 || r.index==i) && group.armies[i]!=eCreatureNone) {
                 int maximum=0;
                 training(group,i,maximum);
@@ -306,7 +308,7 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
                (item.type!=eArtifactSpellbook || !hasItem(*who,item));
     }
     case Development::FillSlots:
-        for (i=0;i<7;++i)
+        for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
             if (group.armies[i]==eCreatureNone)
                 return true;
         return false;
@@ -328,7 +330,7 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
         who->CheckLevel();
         return true;
     case EditLevels: {
-        const int target=hero::GetExperience(min(r.level,75));
+        const int target=hero::GetExperience(min(r.level,HighestLevel+1));
         who->experience=target;
         who->CheckLevel();
         if (who->experience==target)
@@ -349,7 +351,7 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
         return editTraining(who,r.index,r.value,r.command==EditRanks,true,changed);
     }
     case Development::FillSlots:
-        for (i=0;i<7;++i)
+        for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
             if (who->heroArmy.armies[i]==eCreatureNone)
                 who->heroArmy.Add(TCreatureType(r.index),r.value,i);
         return true;
@@ -377,9 +379,9 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
         return true;
     case EditResources:
         for (i=0;i<NUM_RESOURCES;++i)
-            if (r.index==8 || r.index==i)
+            if (r.index==AllResources || r.index==i)
                 gpGame->player[e.owner].resources[i]=r.value;
-        if (e.mithril && (r.index==7 || r.index==8))
+        if (e.mithril && (r.index==CatalogResourceMithril || r.index==AllResources))
             store(Mithril,e.owner,r.value);
         return true;
     case Development::Supplies: cheatResources(e.owner); return true;
@@ -422,7 +424,7 @@ bool edit(hero* selected,const type_point* pointer,int entry,int selection)
     if ((who && who->playerOwner!=player) || (city && city->playerOwner!=player))
         return false;
     const int townId=city ? city->id : -1;
-    const int heroId=who ? who->id : -1;
+    const int heroId=who ? who->id : eHeroNone;
     EditDialog e={0};
     e.trainer=true;
     e.command=entry;

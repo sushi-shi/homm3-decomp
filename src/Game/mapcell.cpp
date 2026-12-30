@@ -1063,7 +1063,7 @@ void convert_extra_info(NewmapCell* cell, i32 saveVersion)
 // before it narrows to a short on the square.
 static bool validPileSubtype(i32 id)
 {
-    return u32(id) < NUM_RESOURCES || (id == 7 && Era::plugins());
+    return u32(id) < NUM_RESOURCES || (id == Era::CatalogResourceMithril && Era::plugins());
 }
 
 i32 NewfullMap::loadMapLayer(TAbstractFile* infile, i32 size, i32 layer,
@@ -2985,7 +2985,7 @@ void NewfullMap::update_random_generators()
 
         if (creature == eCreatureStoneGolem) {
             if (!setObjectType(dwelling->m_object, CREATURE_GENERATOR_4,
-                               CREATURE_GENERATOR_4_GOLEM_FACTORY, -1))
+                               CREATURE_GENERATOR_4_GOLEM_FACTORY, eTerrainNone))
                 continue;
             newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = CREATURE_GENERATOR_4_GOLEM_FACTORY;
@@ -3010,7 +3010,7 @@ void NewfullMap::update_random_generators()
                 }
             }
             if (generatorType < 0 ||
-                !setObjectType(dwelling->m_object, CREATURE_GENERATOR_1, generatorType, -1))
+                !setObjectType(dwelling->m_object, CREATURE_GENERATOR_1, generatorType, eTerrainNone))
                 continue;
         }
 
@@ -4068,7 +4068,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
     if (thisCell.type == GARRISON && Era::plugins())
         Era::normalizeGate(thisCell);
     if (Era::gateClosed(thisCell))
-        thisCell.IsBlocked = 1;
+        thisCell.IsBlocked = true;
 
     if (HeroIsObscuring)
         thisHero->obscure_cell();
@@ -4192,7 +4192,7 @@ bool NewfullMap::setObjectType(CObject* object, i32 objectType,
                                i32 objectIndex, i32 terrain)
 {
     if (!object || u32(objectType) >= ADVENTURE_OBJECT_TRAIT_COUNT ||
-        (terrain != -1 && u32(terrain) >= kNumTerrainTypes))
+        (terrain != eTerrainNone && u32(terrain) >= kNumTerrainTypes))
         return false;
     i32 i = m_objectTypeTemplates[objectType].size();
     while (i--) {

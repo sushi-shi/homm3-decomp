@@ -33,7 +33,8 @@ namespace Era {
 namespace {
 enum {
     BarTop = -4, BarHeight = 630,
-    QueueLeft = 803, QueueWidth = 54, CellLeft = 809, CellWidth = 42, CellHeight = 50, Step = 52
+    QueueLeft = 803, QueueWidth = 54, CellLeft = 809, CellWidth = 42, CellHeight = 50, Step = 52,
+    AttackDigits = 3        // 1 to 3 choose how the stack attacks, see switchMode
 };
 
 static void panelGround(Bitmap16Bit& image, const char* name)
@@ -102,13 +103,13 @@ class TurnBar {
         const int x = CellLeft - QueueLeft;
         const int y = Step * i - BarTop;
         const army* stack = at(i);
-        int player = stack ? battle.iPlayer[stack->group] : -1;
-        drawIcon(*frames, unsigned(player) < 8 ? player : 8, image, x, y);
+        int player = stack ? battle.iPlayer[stack->group] : NO_PLAYER;
+        drawIcon(*frames, unsigned(player) < kNumPlayers ? player : kNumPlayers, image, x, y);
         bool tower = stack && stack->armyType == eCreatureArrowTower;
         if (tower && turret.get())
             turret->Draw(0, 0, 32, 32, &image, x + 5, y + 4, false);
         else
-            drawIcon(*portraits, stack && !tower ? stack->armyType + 2 : 0, image, x + 5, y + 4);
+            drawIcon(*portraits, stack && !tower ? stack->armyType + CREATURE_PORTRAIT_FIRST_FRAME : 0, image, x + 5, y + 4);
         if (!stack)
             return;
         char troops[16];
@@ -221,7 +222,7 @@ void drawSpells(const combatManager& battle)
     for (int i = 0; i < SpellSlots; ++i) {
         int y = SpellFirstY + SpellStep * i - BarTop;
         int spell = markedSpell(battle.iPlayer[s_spellSide], i);
-        drawIcon(*pictures, spell + 1, image, 6, y);
+        drawIcon(*pictures, spell + ACTIVE_SPELL_FIRST_FRAME, image, 6, y);
         char key[2] = { char('0' + (i + 1) % SpellSlots), 0 };
         numbers->DrawBoundedString(key, &image, 7, y, 47, 36, font::PRIMARY,
                                    font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED);
@@ -326,7 +327,7 @@ bool battleBarInput(combatManager& battle, const message& msg)
             // indexed by the digit printed on the key.
             const int slot = msg.codeX - KEYCODE_1;
             const bool mode = (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) && unsigned(slot) < SpellSlots &&
-                slot < 3 && setting(World::SettingAttackDigits);
+                slot < AttackDigits && setting(World::SettingAttackDigits);
             if (!mode && markedSpellKey(battle, s_spellSide, msg.codeX))
                 return true;
         }
@@ -351,7 +352,7 @@ bool battleBarInput(combatManager& battle, const message& msg)
     army* stack = s_queue->at(queueCellAt(msg.mouseX, msg.mouseY));
     if (!stack || !combatManager::ValidHex(stack->gridIndex))
         return false;
-    battle.ViewArmy(stack, 1);
+    battle.ViewArmy(stack, true);
     battle.ResetMouse();
     return true;
 }

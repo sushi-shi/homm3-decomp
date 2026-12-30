@@ -32,7 +32,7 @@
 #include <string.h>
 
 namespace Era {
-static int s_conqueror = -1;
+static int s_conqueror = eHeroNone;
 
 void treasury(town& site, int newOwner, bool visible)
 {
@@ -42,8 +42,8 @@ void treasury(town& site, int newOwner, bool visible)
     // The rule reads both treasuries and moves the spoils itself.
     TownCaptured e = {0};
     e.town = site.id;
-    e.former = unsigned(former) < kNumPlayers ? former : -1;
-    e.incoming = unsigned(newOwner) < kNumPlayers ? newOwner : -1;
+    e.former = unsigned(former) < kNumPlayers ? former : NO_PLAYER;
+    e.incoming = unsigned(newOwner) < kNumPlayers ? newOwner : NO_PLAYER;
     e.hero = s_conqueror;
     e.visible = visible;
     e.gift = handover();

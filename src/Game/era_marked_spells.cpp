@@ -13,6 +13,7 @@
 #include "era_buttons.h"
 #include "era_rules.h"
 #include "bridge.h"
+#include "era.h"
 #include "era_marked_spells.h"
 #include "game.h"
 #include "global.h"
@@ -41,8 +42,8 @@ int spellSlotAt(int x, int y)
 
 int spellPanelSide(const combatManager& battle, int player)
 {
-    if (unsigned(player) >= kNumPlayers || (!battle.IsHuman[0] && !battle.IsHuman[1])
-        || (battle.IsLocalHuman[0] && battle.IsLocalHuman[1]) || !setting(World::SettingSpellBar))
+    if (unsigned(player) >= kNumPlayers || (!battle.IsHuman[COMBAT_ATTACKER] && !battle.IsHuman[COMBAT_DEFENDER])
+        || (battle.IsLocalHuman[COMBAT_ATTACKER] && battle.IsLocalHuman[COMBAT_DEFENDER]) || !setting(World::SettingSpellBar))
         return -1;
     for (int side = 0; side < 2; ++side)
         if (battle.IsLocalHuman[side] && battle.iPlayer[side] == player && battle.Heroes[side]
@@ -56,14 +57,14 @@ SpellID markedSpell(int player, int slot)
     if (unsigned(player) >= kNumPlayers || unsigned(slot) >= SpellSlots)
         return eSpellNone;
     int spell = read(BattleBookmark, player * SpellSlots + slot);
-    return spell < eSpellFirstCombatSpell || spell >= kNumSpells ? eSpellNone : SpellID(spell);
+    return combatSpell(spell) ? SpellID(spell) : eSpellNone;
 }
 
 void markSpell(int player, int slot, SpellID spell)
 {
     if (unsigned(player) >= kNumPlayers || unsigned(slot) >= SpellSlots)
         return;
-    if (spell == eSpellNone || (spell >= eSpellFirstCombatSpell && spell < kNumSpells))
+    if (spell == eSpellNone || combatSpell(spell))
         store(BattleBookmark, player * SpellSlots + slot, spell == eSpellNone ? 0 : int(spell));
 }
 
@@ -108,7 +109,7 @@ SpellID spellOnKey(const combatManager& battle, int side, int key)
 // and the actual cast. A pending order can outlive its original quote.
 bool canPayBattleSpell(const combatManager& battle, int side, SpellID spell)
 {
-    if (unsigned(side) >= 2 || !battle.Heroes[side] || spell < eSpellFirstCombatSpell || spell >= kNumSpells)
+    if (unsigned(side) >= 2 || !battle.Heroes[side] || !combatSpell(spell))
         return false;
     const hero* caster = battle.Heroes[side];
     const SpellQuote quote=spellQuote(*caster,spell,battle.ArmyGroups[1-side],battle.m_magicTerrain,false);
@@ -166,6 +167,7 @@ void description(const combatManager& battle, int side, SpellID spell, int x, in
 //   |         spell name            |
 //   +-------------------------------+
 class SpellChooser : public FrameWindow {
+    enum { Columns = 8, HintId = 4 };
     const combatManager& m_battle;
     int m_side;
     textWidget* m_hint;
@@ -174,7 +176,7 @@ class SpellChooser : public FrameWindow {
 
 public:
     SpellChooser(const combatManager& battle, int side, int left, int top, const SpellID* spells, int count)
-        : FrameWindow(0, 0, 38 + 50 * min(count, 8), 96 + 38 * (count / 8)),
+        : FrameWindow(0, 0, 38 + 50 * min(count, int(Columns)), 96 + 38 * (count / Columns)),
           m_battle(battle), m_side(side), m_hovered(NO_WIDGET_ID), m_choice(eSpellNone)
     {
         x = left;
@@ -185,12 +187,12 @@ public:
         if (ResourceManager::PointToBitmapResource("HD_TStat.pcx"))
             append(new bitmapBorder(8, height - 26, width - 16, 18, NO_WIDGET_ID,
                                     "HD_TStat.pcx", widget::BITMAP_BORDER));
-        m_hint = new textWidget(8, height - 26, width - 16, 18, "", "smalfont.fnt", font::PRIMARY, 4,
+        m_hint = new textWidget(8, height - 26, width - 16, 18, "", "smalfont.fnt", font::PRIMARY, HintId,
                                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         append(m_hint);
         for (int i = 0; i < count; ++i)
-            append(new iconWidget(20 + 50 * (i % 8), 20 + 38 * (i / 8), 48, 36, spells[i],
-                                  "spellint.def", spells[i] + 1));
+            append(new iconWidget(20 + 50 * (i % Columns), 20 + 38 * (i / Columns), 48, 36, spells[i],
+                                  "spellint.def", spells[i] + ACTIVE_SPELL_FIRST_FRAME));
     }
 
     virtual int handle_message(message& msg)
@@ -203,10 +205,10 @@ public:
             int item = findWidget(msg.mouseX, msg.mouseY);
             if (item != m_hovered) {
                 m_hovered = item;
-                m_hint->SetText(item >= eSpellFirstCombatSpell && item < kNumSpells ? akSpellTraits[item].m_name : "");
+                m_hint->SetText(combatSpell(item) ? akSpellTraits[item].m_name : "");
                 DrawWindow(true);
             }
-        } else if (msg.id == MESSAGE_WIDGET && msg.codeY >= eSpellFirstCombatSpell && msg.codeY < kNumSpells) {
+        } else if (msg.id == MESSAGE_WIDGET && combatSpell(msg.codeY)) {
             SpellID spell = SpellID(msg.codeY);
             if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
                 description(m_battle, m_side, spell, DIALOG_CENTER, DIALOG_CENTER);

@@ -26,7 +26,7 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`type_skeleton_window::unselect`](../../src/Game/sacrifice_window.cpp#L1744) | Never called | SoD 3.1 | Hides the selection border and clears the choice. The click handler also refreshes both slots and hover state. |
+| [`type_skeleton_window::unselect`](../../src/Game/sacrifice_window.cpp#L1745) | Never called | SoD 3.1 | Hides the selection border and clears the choice. The click handler also refreshes both slots and hover state. |
 
 ## [src/Game/swapmgr.cpp](../../src/Game/swapmgr.cpp)
 

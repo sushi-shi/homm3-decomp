@@ -260,7 +260,7 @@ static const char* stateText(const army& stack)
 
 static void fillNumbers(PanelParts& parts, const army& stack, const hero* owner)
 {
-    int player = owner ? owner->playerOwner : -1;
+    int player = owner ? owner->playerOwner : NO_PLAYER;
     if (unsigned(player) >= kNumPlayers && gpCombatManager && unsigned(stack.group) < 2)
         player = gpCombatManager->iPlayer[stack.group];
     if (unsigned(player) >= kNumPlayers && gpGame)

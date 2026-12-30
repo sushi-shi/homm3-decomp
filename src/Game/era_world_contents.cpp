@@ -6,6 +6,7 @@
 #include "adventuremapwindow.h"
 #include "advmgr.h"
 #include "artifact.h"
+#include "cmbtmgr.h"
 #include "creature_bank.h"
 #include "era_bank_rewards.h"
 #include "era_cells.h"
@@ -77,15 +78,19 @@ void settle()
 
 // ----------------------------------------------------- the word of a kind
 
+// A pile counts its gold in hundreds and a chest in five hundreds. The number
+// of a pile that a map's author has changed has PileBits.
+enum { PileGold = 100, ChestGold = 500, PileBits = 19 };
+
 int objectAmount(NewmapCell& self, Call& c)
 {
     switch (self.type) {
     case RESOURCE: {
         const int count = self.IsCustomized() ? int(self.custom_resource_info.qty) : int(self.extraInfo);
-        return number(c, self.objectIndex == GOLD ? count * 100 : count);
+        return number(c, self.objectIndex == GOLD ? count * PileGold : count);
     }
-    case CAMPFIRE: return number(c, int(self.extraInfo) >> 4);
-    case TREASURE_CHEST: return number(c, self.treasure_info.is_artifact ? 0 : self.treasure_info.gold_amount * 500);
+    case CAMPFIRE: return number(c, int(self.extraInfo) >> CampfireBits);
+    case TREASURE_CHEST: return number(c, self.treasure_info.is_artifact ? 0 : self.treasure_info.gold_amount * ChestGold);
     case MONSTER: return number(c, bandSize(self, squarePoint(c.id)));
     default: {
         int resource, amount;
@@ -101,8 +106,8 @@ int objectAmountSet(NewmapCell& self, Call& c)
         return fault(c, "an amount cannot be negative");
     switch (self.type) {
     case RESOURCE: {
-        const int unit = self.objectIndex == GOLD ? 100 : 1;
-        if (amount % unit || amount / unit >= 1 << 19)
+        const int unit = self.objectIndex == GOLD ? PileGold : 1;
+        if (amount % unit || amount / unit >= 1 << PileBits)
             return refuse(c, "a pile of gold holds hundreds, and no pile more than 524287 units");
         self.custom_resource_info.qty = amount / unit;
         // Bars of mithril are also counted beside the map, see takeMithril.
@@ -113,7 +118,7 @@ int objectAmountSet(NewmapCell& self, Call& c)
     case CAMPFIRE:
         if (amount > 0xffff)
             return refuse(c, "too much for a campfire");
-        self.extraInfo = unsigned(amount) << 4 | (self.extraInfo & 15);
+        self.extraInfo = unsigned(amount) << CampfireBits | (self.extraInfo & CampfireGoods);
         return keep(self);
     case WINDMILL:
         if (amount > 15)
@@ -121,10 +126,10 @@ int objectAmountSet(NewmapCell& self, Call& c)
         self.wind_mill_info.amount = amount;
         return keep(self);
     case TREASURE_CHEST:
-        if (amount % 500 || amount > 7500)
+        if (amount % ChestGold || amount > 7500)
             return refuse(c, "a chest holds up to 7500 gold in steps of 500");
         self.treasure_info.is_artifact = false;
-        self.treasure_info.gold_amount = amount / 500;
+        self.treasure_info.gold_amount = amount / ChestGold;
         return keep(self);
     case MONSTER:
         if (!amount)
@@ -140,11 +145,11 @@ int objectResource(NewmapCell& self, Call& c)
 {
     switch (self.type) {
     case RESOURCE: return number(c, self.objectIndex);
-    case CAMPFIRE: return number(c, self.extraInfo & 15);
+    case CAMPFIRE: return number(c, self.extraInfo & CampfireGoods);
     default: {
         const mine* source = mineAt(c);
         int resource, amount;
-        return number(c, source ? source->type : siteStock(self, resource, amount) ? resource : -1);
+        return number(c, source ? source->type : siteStock(self, resource, amount) ? resource : const_no_resource);
     }
     }
 }
@@ -160,7 +165,7 @@ int objectResourceSet(NewmapCell& self, Call& c)
         reassignMine(self.extraInfo, c.args[0]);
         return Done;
     case CAMPFIRE:
-        self.extraInfo = (self.extraInfo & ~15u) | unsigned(c.args[0]);
+        self.extraInfo = (self.extraInfo & ~unsigned(CampfireGoods)) | unsigned(c.args[0]);
         return keep(self);
     case WINDMILL:
         self.set_windmill(EGameResource(c.args[0]), short(self.wind_mill_info.amount));
@@ -180,12 +185,12 @@ int objectHolds(NewmapCell& self, Call& c)
     switch (self.type) {
     case RESOURCE:
         kind = cachedMithril(&self) ? int(NUM_RESOURCES) : int(self.objectIndex);
-        amount = pileSize(&self) * (kind == GOLD ? 100 : 1);
+        amount = pileSize(&self) * (kind == GOLD ? PileGold : 1);
         break;
     case CAMPFIRE:
         kind = cachedMithril(&self) ? int(NUM_RESOURCES) : int(self.GetCampfireResource());
         amount = pileSize(&self);
-        gold = 100 * amount;
+        gold = PileGold * amount;
         break;
     case TREASURE_CHEST:
         gold = self.objectIndex || self.TreasureIsArtifact() ? 0 : int(self.GetTreasureSize());
@@ -221,15 +226,15 @@ int objectArtifact(NewmapCell& self, Call& c)
     const Uncovered below(&self);
     switch (self.type) {
     case ARTIFACT: return number(c, self.objectIndex);
-    case TREASURE_CHEST: return number(c, self.TreasureIsArtifact() ? int(self.treasure_info.artifact) : -1);
+    case TREASURE_CHEST: return number(c, self.TreasureIsArtifact() ? int(self.treasure_info.artifact) : eArtifactNone);
     case SEA_CHEST:
-        return number(c, self.GetSeaChestReward() == const_sea_chest_artifact ? int(self.sea_chest_info.artifact) : -1);
-    case DEAD_GUY: return number(c, self.SkeletonHasTreasure() ? int(self.GetSkeletonArtifact()) : -1);
+        return number(c, self.GetSeaChestReward() == const_sea_chest_artifact ? int(self.sea_chest_info.artifact) : eArtifactNone);
+    case DEAD_GUY: return number(c, self.SkeletonHasTreasure() ? int(self.GetSkeletonArtifact()) : eArtifactNone);
     case SHIPWRECK_SURVIVOR: return number(c, int(self.extraInfo));
-    case WAGON: return number(c, self.WagonIsFull() && self.WagonHasArtifact() ? int(self.GetWagonArtifact()) : -1);
-    case WARRIOR_TOMB: return number(c, self.tomb_is_full() ? int(self.get_tomb_artifact()) : -1);
+    case WAGON: return number(c, self.WagonIsFull() && self.WagonHasArtifact() ? int(self.GetWagonArtifact()) : eArtifactNone);
+    case WARRIOR_TOMB: return number(c, self.tomb_is_full() ? int(self.get_tomb_artifact()) : eArtifactNone);
     case MONSTER: return number(c, read(MonsterLoot, tile(squarePoint(c.id))) - 1);
-    default: return number(c, -1);
+    default: return number(c, eArtifactNone);
     }
 }
 
@@ -255,19 +260,19 @@ int objectArtifactSet(NewmapCell& self, Call& c)
 int objectSpell(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
-    if (self.type >= SHRINE1 && self.type <= SHRINE3)
+    if (shrine(self.type))
         return number(c, self.GetShrineSpell());
     if (self.type == SCHOLAR && self.GetScholarAward() == const_scholar_spell)
-        return number(c, unsigned(self.GetScholarSpell()) < kNumSpells ? int(self.GetScholarSpell()) : -1);
+        return number(c, unsigned(self.GetScholarSpell()) < kNumSpells ? int(self.GetScholarSpell()) : eSpellNone);
     if (self.type == PYRAMID)
-        return number(c, !self.objectIndex && self.pyramid_is_guarded() ? int(self.get_pyramid_spell()) : -1);
+        return number(c, !self.objectIndex && self.pyramid_is_guarded() ? int(self.get_pyramid_spell()) : eSpellNone);
     if (self.type != SPELL_SCROLL)
-        return number(c, -1);
+        return number(c, eSpellNone);
     // A scroll whose author's record is missing has no known spell.
     if (self.IsCustomized() && unsigned(self.get_custom_index()) >= gpGame->worldMap.CustomTreasureList.size())
-        return number(c, -1);
+        return number(c, eSpellNone);
     const int spell = self.IsCustomized() ? int(self.custom_spell_scroll_info.spell) : int(self.extraInfo);
-    return number(c, unsigned(spell) < kNumSpells ? spell : -1);
+    return number(c, unsigned(spell) < kNumSpells ? spell : eSpellNone);
 }
 
 int objectSpellSet(NewmapCell& self, Call& c)
@@ -277,7 +282,7 @@ int objectSpellSet(NewmapCell& self, Call& c)
     const Uncovered below(&self);
     if (self.type == SPELL_SCROLL && !self.IsCustomized())
         self.custom_spell_scroll_info.spell = SpellID(c.args[0]);
-    else if (self.type >= SHRINE1 && self.type <= SHRINE3)
+    else if (shrine(self.type))
         self.shrine_info.spell = SpellID(c.args[0]);
     else
         return refuse(c, "only a shrine or a scroll can have another spell");
@@ -290,7 +295,7 @@ int objectLesson(NewmapCell& self, Call& c)
     const int skill = self.type == WITCH_HUT ? int(self.witch_hut_info.skill) :
         self.type == SCHOLAR && self.GetScholarAward() == const_scholar_secondary_skill ?
         int(self.GetScholarSecondarySkill()) : -1;
-    return number(c, unsigned(skill) < kNumSecSkills ? skill : -1);
+    return number(c, unsigned(skill) < kNumSecSkills ? skill : eSecSkillNone);
 }
 
 int objectTalent(NewmapCell& self, Call& c)
@@ -333,7 +338,7 @@ int objectMood(NewmapCell& self, Call& c) { return number(c, self.type == MONSTE
 
 int objectMoodSet(NewmapCell& self, Call& c)
 {
-    if (unsigned(c.args[0]) > 10)
+    if (unsigned(c.args[0]) > CatalogMoodFights)
         return fault(c, "a mood is 0 to 10");
     if (self.type != MONSTER)
         return refuse(c, "only a band has a mood");
@@ -448,9 +453,9 @@ int objectGoal(NewmapCell& self, Call& c)
         MapTarget it;
         if (targetAt(squarePoint(c.id), it) && findTown(it.pool))
             return townGoal(gpGame->townPool[it.pool], c);
-        return number(c, 0);
+        return number(c, false);
     }
-    default: return number(c, 0);
+    default: return number(c, false);
     }
 }
 
@@ -463,7 +468,7 @@ int objectCustom(NewmapCell& self, Call& c)
             (unsigned(self.get_custom_index()) >= gpGame->worldMap.CustomTreasureList.size() || !plainPickup(self)));
     case ARTIFACT: return number(c, self.IsCustomized() || self.GetArtifactPrice() != const_free_artifact);
     case MONSTER: return number(c, self.IsCustomized());
-    default: return number(c, 0);
+    default: return number(c, false);
     }
 }
 
@@ -495,7 +500,7 @@ int objectEmptiedSet(NewmapCell& self, Call& c)
         return refuse(c, "no bank stands here");
     if (c.args[0])
         return self.creature_bank_info.empty ? Done : refuse(c, "only a fight empties a bank");
-    self.creature_bank_info.empty = 0;
+    self.creature_bank_info.empty = false;
     self.creature_bank_info.visited_bits = 0;
     updateBankPicture(self);
     return keep(self);
@@ -539,7 +544,7 @@ int objectSetPrize(NewmapCell& self, Call& c)
 int objectPrizeCreature(NewmapCell& self, Call& c)
 {
     const type_creature_bank* store = bank(self);
-    return number(c, store && store->reward_creatures > 0 ? int(store->reward_creature) : -1);
+    return number(c, store && store->reward_creatures > 0 ? int(store->reward_creature) : eCreatureNone);
 }
 
 int objectPrizeCount(NewmapCell& self, Call& c)
@@ -589,11 +594,17 @@ int objectPost(NewmapCell& self, Call& c)
     return keep(self);
 }
 
+// One of the game's own banks, or one that a mod has filled in.
+static bool knownBank(int row)
+{
+    return row >= 0 && (row < const_creature_bank_types || !bankTraits(row).m_name.empty());
+}
+
 int objectRestock(NewmapCell& self, Call& c)
 {
     type_creature_bank* store = bank(self);
     const int row = bankOf(self.type, self.objectIndex);
-    if (!store || row < 0 || (row >= 11 && bankTraits(row).m_name.empty()))
+    if (!store || !knownBank(row))
         return refuse(c, "no bank stands here");
     store->artifacts.clear();
     initialize_creature_bank(*store, row, self.creature_bank_info.index);
@@ -658,9 +669,7 @@ static bool selfContained(int kind)
     case ROCKLANDS:
         return true;
     default:
-        // Trees, rocks and other scenery.
-        return (kind >= TERRAIN_BRUSH && kind <= TERRAIN_REEF) ||
-            (kind >= TERRAIN_BRUSH_2 && kind <= TERRAIN_SWAMP_FOLIAGE);
+        return scenery(kind);
     }
 }
 
@@ -673,7 +682,7 @@ static bool supplied(int kind, int subtype)
     }
     if (kind == CREATURE_BANK) {
         const int row = bankOf(kind, subtype);
-        return row >= 0 && (row < 11 || !bankTraits(row).m_name.empty());
+        return knownBank(row);
     }
     if (kind == MONSTER)
         return unitAvailable(subtype);
@@ -713,7 +722,7 @@ int objectReplace(NewmapCell& self, Call& c)
         next.mapX = gate.x;
         next.mapY = gate.y;
         next.mapZ = gate.z;
-        next.Initialize(-1);
+        next.Initialize(NO_PLAYER);
         if (!placeSite(&self, corner, kind, subtype, ground, gpGame->generatorPool.size(), EraseAndPlace))
             return refuse(c, "the map is full");
         gpGame->generatorPool.push_back(next);
@@ -785,7 +794,7 @@ int objectFoundTown(NewmapCell& self, Call& c)
     const int color = c.args[0], faction = c.args[1], guild = c.args[3], fort = c.args[4];
     const int id = gpGame->townPool.size();
     if (unsigned(color) >= kNumPlayers || unsigned(faction) >= kNumTownTypes || !c.text || !*c.text ||
-        strlen(c.text) > 31 || unsigned(guild) > MAGE_GUILD_LEVELS || unsigned(fort) > 3)
+        strlen(c.text) > 31 || unsigned(guild) > MAGE_GUILD_LEVELS || unsigned(fort) > eFortificationCastle)
         return fault(c, "a town needs an owner, a faction, a name, a guild of 0 to 5 floors and a fort of 0 to 3");
     type_point gate;
     if (id >= MaxTowns || gpGame->player[color].numTowns >= MaxTowns || !self.is_trigger ||
@@ -824,9 +833,9 @@ int squareMagic(NewmapCell& self, Call& c) { return number(c, self.get_special_t
 int squareBlocked(NewmapCell& self, Call& c) { return number(c, self.IsBlocked || !self.Passable); }
 int squareEntrance(NewmapCell& self, Call& c) { return number(c, self.is_trigger); }
 int squareId(NewmapCell&, Call& c) { return number(c, c.id); }
-int squareX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
-int squareY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
-int squareZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
+int squareX(NewmapCell&, Call& c) { return number(c, c.id & SquareMask); }
+int squareY(NewmapCell&, Call& c) { return number(c, (c.id >> SquareBits) & SquareMask); }
+int squareZ(NewmapCell&, Call& c) { return number(c, (c.id >> LayerShift) & LayerMask); }
 
 // A hero covers the entrance below and remembers whether there was one.
 int squareOpen(NewmapCell& self, Call& c)

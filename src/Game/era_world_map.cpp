@@ -23,9 +23,9 @@ namespace World {
 int objectKind(NewmapCell& self, Call& c) { return number(c, self.type); }
 int objectSite(NewmapCell& self, Call& c) { return number(c, canUncover(&self) ? self.get_map_object() : self.type); }
 int objectSubtype(NewmapCell& self, Call& c) { return number(c, self.objectIndex); }
-int objectX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
-int objectY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
-int objectZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
+int objectX(NewmapCell&, Call& c) { return number(c, c.id & SquareMask); }
+int objectY(NewmapCell&, Call& c) { return number(c, (c.id >> SquareBits) & SquareMask); }
+int objectZ(NewmapCell&, Call& c) { return number(c, (c.id >> LayerShift) & LayerMask); }
 int objectId(NewmapCell&, Call& c) { return number(c, c.id); }
 int objectSquare(NewmapCell&, Call& c) { return handle(c, c.id); }
 
@@ -140,7 +140,7 @@ int objectOwner(NewmapCell& self, Call& c)
 {
     MapTarget it;
     const bool rider = self.type == HERO && unsigned(self.extraInfo) < kNumHeroes;
-    const int lord = rider ? owner(gpGame->heroPool[self.extraInfo].playerOwner) : -1;
+    const int lord = rider ? owner(gpGame->heroPool[self.extraInfo].playerOwner) : NO_PLAYER;
     if (!targetAt(squarePoint(c.id), it))
         return handle(c, lord);
     if (it.kind == SHIPYARD || it.kind == LIGHTHOUSE) {
@@ -148,7 +148,8 @@ int objectOwner(NewmapCell& self, Call& c)
         info.extraInfo = gpGame->get_cell(type_point(it.x, it.y, it.z))->get_map_extraInfo();
         if (it.kind == SHIPYARD)
             return number(c, owner(info.shipyard_info.owner));
-        return number(c, info.extraInfo < gpGame->minePool.size() ? owner(gpGame->minePool[info.extraInfo].playerOwner) : -1);
+        return number(c, info.extraInfo < gpGame->minePool.size()
+                         ? owner(gpGame->minePool[info.extraInfo].playerOwner) : NO_PLAYER);
     }
     if (flaggedSite(it.kind)) {
         const Uncovered below(&self);
@@ -173,7 +174,7 @@ static Sign* writing(const NewmapCell& self)
         &gpGame->signPool[self.extraInfo] : NULL;
 }
 
-int objectHero(NewmapCell& self, Call& c) { return number(c, self.type == HERO ? int(self.GetHeroId()) : -1); }
+int objectHero(NewmapCell& self, Call& c) { return number(c, self.type == HERO ? int(self.GetHeroId()) : eHeroNone); }
 
 int objectEntrance(NewmapCell& self, Call& c)
 {

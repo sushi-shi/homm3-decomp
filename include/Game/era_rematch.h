@@ -7,6 +7,8 @@ class hero;
 class town;
 class armyGroup;
 namespace Era {
+// Behind the armies of the two sides.
+enum { CityArmy = 2, Armies };
 class BattlePreparation;
 // The plugin Combat_BattleReplay.era: the results window of a battle against
 // the computer has a second button that takes everything back and fights again.
@@ -20,8 +22,8 @@ public:
 private:
     hero* m_leaders[2];
     hero* m_leadersBefore[2];
-    armyGroup* m_armies[3];
-    armyGroup* m_armiesBefore[3];
+    armyGroup* m_armies[Armies];
+    armyGroup* m_armiesBefore[Armies];
     int m_players[2], m_speed;
     i32 m_resources[2][NUM_RESOURCES];
     Rematch* m_outer;

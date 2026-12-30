@@ -27,6 +27,7 @@
 #include "misc.h"
 #include "prefs.h"
 #include "soundmgr.h"
+#include "systemoptionswindow.h"
 #include "text.h"
 #include "textresource.h"
 
@@ -44,6 +45,8 @@ namespace {
 // What stands on the leather and the other half of a carved line.
 enum { EdgeColor = 0x7b29, GrooveColor = 0x3102 };
 const char ListSprite[] = "gspsys0.def";
+// The two of gConfig.walkSpeed.
+enum { ComputerSpeed, PlayerSpeed };
 
 std::string words(const std::string& place) { return modText("era.opt." + place); }
 
@@ -73,7 +76,7 @@ class Audible {
     int m_saved;
 
 public:
-    Audible() : m_saved(gpSoundManager->m_playSounds) { gpSoundManager->m_playSounds = 1; }
+    Audible() : m_saved(gpSoundManager->m_playSounds) { gpSoundManager->m_playSounds = true; }
     ~Audible() { gpSoundManager->m_playSounds = m_saved; }
 };
 
@@ -102,7 +105,10 @@ void mapSoundsChanged(int) { switchMapSounds(); }
 
 void clicksChanged(int) { switchClickSounds(); }
 void dragChanged(int) { mapScrollingChanged(); }
-void enemySpeedChanged(int) { gConfig.BlackoutComputer = gConfig.walkSpeed[0] == 5; }
+void enemySpeedChanged(int)
+{
+    gConfig.BlackoutComputer = gConfig.walkSpeed[ComputerSpeed] == TSystemOptionsWindow::AI_SPEED_BLACKOUT_VALUE;
+}
 void quickCombatChanged(int) { gConfig.QuickCombat = settings().quickCombatType != ManualCombat; }
 
 //          18            168            318
@@ -121,6 +127,7 @@ class SystemOptionsWindow : public PanelWindow {
     enum { Width = 481, Height = 487, Left = 28, Right = 258, Column = 195, Row = 30, ListRows = 5 };
     enum Page { GeneralPage, MapPage, CombatPage, PageCount };
     enum Action { ShowPage = 1, Change, Press, Leave, Explain };
+    enum { List = 1, HealthBarEntry = -1 };   // the slider, and a button that is no row of m_entries
 
     // What a click on a part of the page does.
     struct Setting {
@@ -223,9 +230,10 @@ class SystemOptionsWindow : public PanelWindow {
 
     void command(int column, int row, const char* sprite, int result, const char* hint, int key, bool useless)
     {
+        enum { Lowered, Raised };   // the frames of these buttons
         Part& one = pressable(245 + 113 * column, 301 + 58 * row, 100, 48, sprite, "", "smalfont.fnt", font::PRIMARY);
-        one.frame = 1;
-        one.down = 0;
+        one.frame = Raised;
+        one.down = Lowered;
         one.useless = useless;
         one.does(Leave, result).says(mended(words(std::string("common.") + hint + ".hint"))).key(key);
         if (result == DIALOG_RETURN_OK)
@@ -255,7 +263,7 @@ public:
           m_page(place == FromMenu ? GeneralPage : place == FromMap ? MapPage : CombatPage), m_changed(false)
     {
         collect();
-        append(m_list = new PanelSlider(*this, 1, true));
+        append(m_list = new PanelSlider(*this, List, true));
         ready();
     }
     bool changed() const { return m_changed; }
@@ -291,7 +299,7 @@ void SystemOptionsWindow::collect()
 void SystemOptionsWindow::general()
 {
     static const char* const quality[] = { "sysob13.def", "sysob12.def" };
-    buttons(Left, 62, "system.videoQuality", quality, 2, 94, gConfig.PreferBink, 0);
+    buttons(Left, 62, "system.videoQuality", quality, 2, 94, gConfig.PreferBink, false);
     check(Left, 152, "system.videoSubtitles", gConfig.VideoSubtitles);
     check(Left, 182, "system.buildingOutlines", gConfig.TownOutlines);
     check(Left, 212, "system.spellBookAnimation", gConfig.AnimateSpellBook);
@@ -319,9 +327,11 @@ void SystemOptionsWindow::adventure()
     static const char* const battles[] = { "map.quickCombatManual", "map.quickCombatMana", "map.quickCombatManaFree",
                                            "map.quickCombatAsk" };
     const bool tutorial = running() && gpGame->is_tutorial;
-    buttons(Left, 62, "map.playerSpeed", own, 4, 46, gConfig.walkSpeed[1], 1);
-    buttons(Left, 132, "map.enemySpeed", others, 4, 46, gConfig.walkSpeed[0], 2, enemySpeedChanged);
-    buttons(Left, 202, "map.scrollSpeed", scroll, 3, 62, gConfig.WindowScrollSpeed, 0);
+    buttons(Left, 62, "map.playerSpeed", own, 4, 46, gConfig.walkSpeed[PlayerSpeed],
+            TSystemOptionsWindow::HERO_SPEED_WALK);
+    buttons(Left, 132, "map.enemySpeed", others, 4, 46, gConfig.walkSpeed[ComputerSpeed],
+            TSystemOptionsWindow::HERO_SPEED_CANTER, enemySpeedChanged);
+    buttons(Left, 202, "map.scrollSpeed", scroll, 3, 62, gConfig.WindowScrollSpeed, SCROLL_SPEED_SLOW);
     check(Left, 272, "map.showRoute", gConfig.ShowRoute);
     check(Left, 302, "map.moveReminder", gConfig.MoveReminder, NULL, tutorial);
     check(Left, 332, "map.autoSave", gConfig.AutoSave);
@@ -356,7 +366,7 @@ void SystemOptionsWindow::combat()
         queue.does(Explain).says(words("combat.battleQueue.hint") + "\n\n" +
                                  words("combat.battleQueue.name") + " >= 1076 x 630");
     check(Right, 212, "combat.healthBar", settings().healthBar);
-    listed(Right, 242, words("combat.healthBar.button"), words("combat.healthBar.hint"), -1);
+    listed(Right, 242, words("combat.healthBar.button"), words("combat.healthBar.hint"), HealthBarEntry);
 }
 
 void SystemOptionsWindow::commands()

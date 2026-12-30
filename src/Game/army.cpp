@@ -349,14 +349,14 @@ static const char* missileSpriteName(TCreatureType type)
     case eCreatureIceElemental:
         return "PiceE.def";
     default:
-        if (type >= eCreatureCommanderAttacker && type < eCreatureCommanderAttacker + 2 * kNumTownTypes) {
+        if (Era::commanderUnit(type)) {
             static const char* const missiles[kNumTownTypes] = {
                 "plcbowx.def", "cprzeax.def", "pmedusx.def", "cprgogx.def", "cprzeax.def",
                 "cprgogx.def", "pelfx.def", "cprgogx.def", "pmagex.def" };
-            return missiles[(type - eCreatureCommanderAttacker) % kNumTownTypes];
+            return missiles[Era::commanderTown(type)];
         }
         // Expansion ranged stacks without a dedicated missile use an arrow.
-        if (type >= eCreatureSupremeArchangel)
+        if (Era::addedUnit(type))
             return "plcbowx.def";
         // Arrow towers shoot through KeepAttack and have no stack missile.
         return NULL;
@@ -451,7 +451,7 @@ void army::LoadResources()
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
     // A figure of the extension has one at hand: it may learn to shoot later (0x43DA74).
-    const char* missileName = Is(creatureShootingArmy) || Era::figureUnit(armyType)
+    const char* missileName = Is(creatureShootingArmy) || Era::commanderUnit(armyType)
         ? missileSpriteName(armyType) : NULL;
     missileIcon = missileName ? ResourceManager::GetSprite(missileName) : NULL;
 }
@@ -1507,7 +1507,7 @@ void army::stare(army* target, i32 stares)
             combatManager::DEFAULT_FRAME_DELAY, false);
     }
     Era::strike(*target, damage);
-    gpCombatManager->PowEffect(eSpellEffectNone, 1);
+    gpCombatManager->PowEffect(eSpellEffectNone, true);
     if (!gpCombatManager->IsQuickCombat())
         WaitEndSample(death_stare_sample);
 }
@@ -2906,7 +2906,7 @@ void army::CancelIndividualSpell(i32 spell)
         return;
     // Only a rule puts the effect of a spell of the map on a stack, and no
     // spell of a battle lifts it.
-    if (spell == eSpellDisruptiveRay || spell < eSpellFirstCombatSpell)
+    if (spell == eSpellDisruptiveRay || Era::adventureSpell(spell))
         return;
     Era::spellLeft(*this, spell);
     numSpellInfluences--;

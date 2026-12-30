@@ -23,6 +23,7 @@
 #include "winmgr.h"
 #include "mousemgr.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_skills.h"
 #include "era_classes.h"
 #include "era_dialog.h"
@@ -59,7 +60,7 @@ protected:
     void append(widget* item)
     {
         Widgets.push_back(item);
-        AddWidget(item, -1);
+        AddWidget(item, APPEND_PRIORITY);
     }
 
     // The frame is built from whole 64-pixel tiles. Size it before
@@ -88,14 +89,15 @@ protected:
             append(new type_text_scroller(text, Margin, top, span, space, "medfont.fnt", color, slider::BROWN));
         else
             append(new textWidget(Margin, top, span, space, text, "medfont.fnt", color, id,
-                                  font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+                                  font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 
     void cancelButton(int center)
     {
         append(new button(center - ButtonWidth / 2, height - Footer + RowSpace + 1,
-                          ButtonWidth, 30, DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, true,
-                          KEYCODE_ESCAPE, 2));
+                          ButtonWidth, 30, DIALOG_RETURN_CANCEL, "iCancel.def",
+                          button::eButtonNormal, button::eButtonSelected, true,
+                          KEYCODE_ESCAPE, widget::BUTTON));
     }
 };
 
@@ -106,6 +108,7 @@ class ChoiceDialog : public MenuDialog {
 public:
     // Eleven rows of one line each fill the tallest frame.
     enum { MaxRows = 11 };
+    enum { QuestionId = 100, FirstLabel = 101, FirstButton = 500 };
 
     ChoiceDialog(const char* question, const char* const* options, int count,
                  const char* const* details)
@@ -136,17 +139,18 @@ public:
         int rows = count * rowHeight;
         centerFrame(panelWidth, textHeight + RowSpace + rows);
         int first = height - Footer - rows;
-        messageText(question, Margin, first - Margin - RowSpace, textHeight, font::HEADING, 100);
+        messageText(question, Margin, first - Margin - RowSpace, textHeight, font::HEADING, QuestionId);
 
         int buttonX = max(Margin, (panelWidth - rowWidth) / 2);
         int labelX = buttonX + ButtonWidth + Gap;
         for (int row = 0; row < count; ++row) {
             int top = first + rowHeight * row;
             append(new button(buttonX, top + (rowHeight - ButtonHeight) / 2, ButtonWidth, ButtonHeight,
-                              500 + row, "iOk6432.def", 0, 1, true, 2 + row, 2));
+                              FirstButton + row, "iOk6432.def", button::eButtonNormal, button::eButtonSelected, true,
+                              KEYCODE_1 + row, widget::BUTTON));
             append(new textWidget(labelX, top, panelWidth - Margin - labelX, rowHeight,
-                                  options[row], "medfont.fnt", font::PRIMARY, 101 + row,
-                                  font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+                                  options[row], "medfont.fnt", font::PRIMARY, FirstLabel + row,
+                                  font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         }
         cancelButton(width / 2);
     }
@@ -154,15 +158,16 @@ public:
     virtual int handle_message(message& msg)
     {
         if (m_details && msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int index = msg.codeY - (msg.codeY >= 500 ? 500 : 101);
+            int index = msg.codeY - (msg.codeY >= FirstButton ? FirstButton : FirstLabel);
             if (index >= 0 && index < m_count && m_details[index]) {
                 NormalDialog(m_details[index], NORMAL_DIALOG_POPUP, -1, -1,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                             const_no_resource, 0, const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, 0,
+                             const_no_resource, 0);
                 return MESSAGE_DISPATCH_CONSUME;
             }
         }
         if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_DESELECT ||
-            (msg.codeY != DIALOG_RETURN_CANCEL && (msg.codeY < 500 || msg.codeY >= 500 + m_count)))
+            (msg.codeY != DIALOG_RETURN_CANCEL && (msg.codeY < FirstButton || msg.codeY >= FirstButton + m_count)))
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->dialogReturn = msg.codeY;
         msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
@@ -183,7 +188,7 @@ int chooseDetails(const char* question, const char* const* choices, int count, c
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
     ArrowCursor cursor;
     dialog.DoModal(false);
-    int id = gpWindowManager->dialogReturn - 500;
+    int id = gpWindowManager->dialogReturn - ChoiceDialog::FirstButton;
     return id >= 0 && id < count ? id : -1;
 }
 
@@ -240,7 +245,7 @@ void refreshDialog()
         refreshHero();
     else if (gpCombatManager && top == gpCombatManager->mainWindow) {
         if (!gpCombatManager->IsQuickCombat())
-            gpCombatManager->PowEffect(eSpellEffectNone, 0);
+            gpCombatManager->PowEffect(eSpellEffectNone, false);
     } else
         swapManager::RefreshMeeting(top);
 }
@@ -268,6 +273,7 @@ void addPicture(std::vector<type_dialog_resource>& pictures, int kind, int numbe
 }
 
 // Bars of mithril. Without WoG's pictures the game has only small ones.
+enum { SmallBar = 8 };   // its picture in BoRes.def
 static void useBars(type_dialog_icon& icon, int number)
 {
     icon.set(ABANDONED, number);
@@ -277,7 +283,7 @@ static void useBars(type_dialog_icon& icon, int number)
     if (large)
         return;
     icon.m_spriteName = "BoRes.def";
-    icon.m_spriteFrameIndex = 8;
+    icon.m_spriteFrameIndex = SmallBar;
     sprite = ResourceManager::GetSprite(icon.m_spriteName.c_str());
     icon.m_spriteWidth = sprite->GetWidth() + 2;
     icon.m_spriteHeight = sprite->GetHeight() + 2;
@@ -301,7 +307,7 @@ int askPictures(const char* text, const std::vector<type_dialog_resource>& pictu
     for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; ++i) {
         type_dialog_icon& icon = info.icons[i];
         if (i >= pictures.size()) {
-            icon.set(const_no_resource, -1);
+            icon.set(const_no_resource, NotSet);
             continue;
         }
         const int number = pictures[i].qualifier;
@@ -341,16 +347,14 @@ bool validDialogPicture(int kind, int number)
     if (kind == RES_ARTIFACT)
         return unsigned(number) < kNumArtifactTypes;
     if (kind == RES_MONSTER)
-        return unitAvailable(number & 0xffff) ||
-            ((number & 0xffff) >= eCreatureCatapult && (number & 0xffff) <= eCreatureAmmoCart);
+        return unitAvailable(number & 0xffff) || IsSiegeWeapon(TCreatureType(number & 0xffff));
     if (kind == RES_SECONDARY_SKILL)
-        return number >= 3 && number < 3 + 3 * kNumSecSkills;
+        return number >= kNumMasteries && number < kNumMasteries + kNumMasteries * kNumSecSkills;
     if (kind == RES_MANA)
         return number >= 0;
-    if (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE)
-        return unsigned(number) <= 3;
-    return unsigned(kind) <= NUM_RESOURCES || kind == RES_EXPERIENCE ||
-        (kind >= RES_PRIMARY_SKILL_ATTACK && kind <= RES_PRIMARY_SKILL_KNOWLEDGE);
+    if (luckOrMoralePicture(kind))
+        return unsigned(number) <= MORALE_LUCK_LIMIT;
+    return unsigned(kind) <= NUM_RESOURCES || kind == RES_EXPERIENCE || primarySkillPicture(kind);
 }
 
 namespace {
@@ -365,12 +369,14 @@ struct LocatorList {
     int owner;
     bool towns;
 
+    enum { OwnerShift = 8, RowMask = 255 };   // the two parts of the saved number
+
     static const char* name() { return "list.row"; }
     int scope() const { return towns ? Store::ScopeTown : Store::ScopeHero; }
     int saved(int id) const
     {
         const int value = Store::get(name(), scope(), id);
-        return value >> 8 == owner + 1 ? value & 255 : 0;
+        return value >> OwnerShift == owner + 1 ? value & RowMask : 0;
     }
 
     LocatorList(const playerData& p, bool ofTowns) : count(0), owner(p.color), towns(ofTowns)
@@ -400,7 +406,7 @@ struct LocatorList {
         for (int id = 0; id < all; ++id) {
             const int row = find(id);
             if ((row >= 0 || saved(id)) &&
-                !Store::set(name(), scope(), id, row < 0 ? 0 : (owner + 1) << 8 | (row + 1)))
+                !Store::set(name(), scope(), id, row < 0 ? 0 : (owner + 1) << OwnerShift | (row + 1)))
                 return false;
         }
         return true;
@@ -467,6 +473,7 @@ bool moveLocator(int owner, bool towns, int id, int row)
 }
 
 class InputDialog : public MenuDialog {
+    enum { FieldId = 100, TitleId, PromptId };
     textEntryWidget* field;
 
 public:
@@ -482,8 +489,8 @@ public:
         centerFrame(panelWidth, titleHeight + RowSpace + promptHeight + Gap + ButtonHeight + RowSpace);
         int fieldTop = height - Footer - RowSpace - ButtonHeight;
         int promptTop = Margin + titleHeight + RowSpace;
-        messageText(title, Margin, titleHeight, titleHeight, font::HEADING, 101);
-        messageText(prompt, promptTop, fieldTop - Gap - promptTop, promptHeight, font::PRIMARY, 102);
+        messageText(title, Margin, titleHeight, titleHeight, font::HEADING, TitleId);
+        messageText(prompt, promptTop, fieldTop - Gap - promptTop, promptHeight, font::PRIMARY, PromptId);
 
         append(new coloredBorderFrame(Margin, fieldTop, span, ButtonHeight, NO_WIDGET_ID,
                                       gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR],
@@ -491,14 +498,15 @@ public:
         field = new textEntryWidget(Margin + RowSpace, fieldTop + 1, span - 2 * RowSpace, ButtonHeight - 2,
                                     limit + 1, "", "medfont.fnt", font::WHITE,
                                     font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
-                                    NULL, 0, 100, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
+                                    NULL, 0, FieldId, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
         field->type = textEntryWidget::DISPLAY_TYPE_SCROLLED;
         append(field);
         append(new button(width / 2 - Gap - ButtonWidth, height - Footer + RowSpace,
-                          ButtonWidth, ButtonHeight, DIALOG_RETURN_OK, "iOk6432.def", 0, 1, true,
-                          KEYCODE_ENTER, 2));
+                          ButtonWidth, ButtonHeight, DIALOG_RETURN_OK, "iOk6432.def",
+                          button::eButtonNormal, button::eButtonSelected, true,
+                          KEYCODE_ENTER, widget::BUTTON));
         cancelButton(width / 2 + Gap + ButtonWidth / 2);
-        SetFocus(100);
+        SetFocus(FieldId);
         field->SetAutoDraw(true);
     }
 

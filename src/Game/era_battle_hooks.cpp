@@ -46,10 +46,10 @@ typedef char CheckOrders[ORDER_AGREES(COMBAT_ACTION_NONE, None) && ORDER_AGREES(
     ORDER_AGREES(COMBAT_ACTION_FIRST_AID_TENT_CURE, Heal) && ORDER_AGREES(COMBAT_ACTION_SKIP_TURN, Skip) &&
     ORDER_AGREES(COMBAT_ACTION_STACK_ABILITY, Ability) ? 1 : -1];
 #undef ORDER_AGREES
-typedef char CheckCasters[int(combatManager::eCasterHero) == SpellCastCasterHero &&
-    int(combatManager::eCasterCreature) == SpellCastCasterCreature &&
-    int(combatManager::eCasterArtifact) == SpellCastCasterArtifact &&
-    int(combatManager::eCasterScroll) == SpellCastCasterScroll ? 1 : -1];
+typedef char CheckCasters[int(combatManager::eCasterHero) == SpellCasterHero &&
+    int(combatManager::eCasterCreature) == SpellCasterCreature &&
+    int(combatManager::eCasterArtifact) == SpellCasterArtifact &&
+    int(combatManager::eCasterScroll) == SpellCasterScroll ? 1 : -1];
 typedef char CheckBlows[int(StrikeOrdinary) == BlowRoleAttack && int(StrikePreemptive) == BlowRolePreempt &&
     int(StrikeCounter) == BlowRoleReply && int(StrikeExtraCounter) == BlowRoleExtra ? 1 : -1];
 
@@ -102,7 +102,8 @@ void fieldChosen(combatManager& battle, const type_point& at)
     if (!handles(onFieldChosen) || !at.is_valid())
         return;
     const int terrain = gpGame->get_cell(at)->GroundSet;
-    FieldChosen e = { World::squareOf(at.x, at.y, at.z), randomLeader() ? -1 : World::heroHandle(battle.Heroes[1]),
+    FieldChosen e = { World::squareOf(at.x, at.y, at.z),
+                      randomLeader() ? eHeroNone : World::heroHandle(battle.Heroes[COMBAT_DEFENDER]),
                       battle.combatTown ? int(battle.combatTown->id) : -1, terrain,
                       battle.m_magicTerrain, battle.IsQuickCombat() };
     FieldChosenResult r = { battle.combatTerrain, battle.m_magicTerrain };
@@ -142,7 +143,7 @@ int raisedSide(const hero& who, int side)
 void looting(const hero& winner, const hero& loser, std::vector<type_artifact>& trophies)
 {
     Looting e = {World::heroHandle(&winner), World::heroHandle(&loser)};
-    LootingResult r = {{-1, -1, -1, -1}};
+    LootingResult r = {{eArtifactNone, eArtifactNone, eArtifactNone, eArtifactNone}};
     if (!handles(onLooting) || e.winner < 0 || e.loser < 0)
         return;
     const bool answered = emit(e, r);
@@ -169,14 +170,14 @@ void battleOpens(combatManager& battle)
 bool permanent(const army& stack)
 {
     return unsigned(stack.origPos) < armyGroup::ARMY_GROUP_SLOT_COUNT &&
-           !stack.Is(creatureSummoned | creatureClone | creatureSiegeWeapon) && !figureUnit(stack.armyType);
+           !stack.Is(creatureSummoned | creatureClone | creatureSiegeWeapon) && !commanderUnit(stack.armyType);
 }
 
 void stackFormed(const army& stack, bool again)
 {
     if (!battleOpen() || !handles(onStackFormed))
         return;
-    StackFormed e = {0, stackHandle(&stack), again};
+    StackFormed e = {World::RunningBattle, stackHandle(&stack), again};
     StackFormedResult r;
     if (e.stack > 0)
         emit(e, r);
@@ -206,7 +207,7 @@ bool landing(army& target, int& damage)
 {
     if (damage <= 0 || !battleOpen() || !handles(onLanding))
         return true;
-    Landing e = {0, stackHandle(&target)};
+    Landing e = {World::RunningBattle, stackHandle(&target)};
     LandingResult r = {damage, false};
     if (e.stack <= 0 || !emit(e, r))
         return true;
@@ -219,7 +220,7 @@ int regenerated(const army& stack, int amount)
 {
     if (!battleOpen() || !handles(onRegenerating))
         return amount;
-    Regenerating e = {0, stackHandle(&stack)};
+    Regenerating e = {World::RunningBattle, stackHandle(&stack)};
     RegeneratingResult r = {amount};
     return e.stack > 0 && emit(e, r) ? r.amount : amount;
 }
@@ -280,7 +281,7 @@ void stackEntered(const army& stack)
         stackFormed(stack, false);
     if (!battleOpen() || !s_placed || !handles(onStackEntered))
         return;
-    StackEntered e = {0, stackHandle(&stack)};
+    StackEntered e = {World::RunningBattle, stackHandle(&stack)};
     StackEnteredResult r;
     if (e.stack > 0)
         emit(e, r);
@@ -290,7 +291,7 @@ void stackReady(const army& stack)
 {
     if (!battleOpen() || !handles(onStackReady))
         return;
-    StackReady e = {0, stackHandle(&stack)};
+    StackReady e = {World::RunningBattle, stackHandle(&stack)};
     StackReadyResult r;
     if (e.stack > 0)
         emit(e, r);
@@ -301,7 +302,7 @@ void stackTurn(combatManager&, const army& stack, bool again)
 {
     if (!battleOpen() || !handles(onStackTurn))
         return;
-    StackTurn e = {0, stackHandle(&stack), again};
+    StackTurn e = {World::RunningBattle, stackHandle(&stack), again};
     StackTurnResult r;
     s_waitingFor = -1;
     s_turning = true;
@@ -341,7 +342,7 @@ void takeOrder(combatManager& battle)
 static int spellOf(const combatManager& battle, int order)
 {
     return order == COMBAT_ACTION_CAST_SPELL && unsigned(battle.giNextActionExtra) < kNumSpellsAndCreatureEffects
-        ? battle.giNextActionExtra : -1;
+        ? battle.giNextActionExtra : eSpellNone;
 }
 
 bool ordering(combatManager& battle)
@@ -361,7 +362,7 @@ bool ordering(combatManager& battle)
     if (!emit(e, r) || !r.cancel)
         return true;
     if (e.order == COMBAT_ACTION_CAST_SPELL && unsigned(battle.currControl) < 2) {
-        battle.bSpellsCast[battle.currControl] = 1;
+        battle.bSpellsCast[battle.currControl] = true;
         battle.giNextAction = COMBAT_ACTION_SKIP_TURN;
         keepTurn(battle.get_current_army());
         if (!battle.IsQuickCombat() && battle.mainWindow)
@@ -440,7 +441,7 @@ static bool proposed(combatManager& battle, const army* target, bool alternate, 
         !combatManager::ValidHex(stack->gridIndex) || battle.cell[stack->gridIndex].get_army() != stack ||
         !combatManager::ValidHex(target->gridIndex) || battle.cell[target->gridIndex].get_army() != target)
         return false;
-    Proposing e = {0, stackHandle(stack), stackHandle(target), alternate, computer};
+    Proposing e = {World::RunningBattle, stackHandle(stack), stackHandle(target), alternate, computer};
     memset(&r, 0, sizeof(r));
     if (e.stack <= 0 || e.target <= 0 || !emit(e, r))
         return false;
@@ -512,7 +513,7 @@ bool performing(combatManager& battle, const army* target)
     const bool alternate = battle.giNextActionExtra != 0, computer = battle.is_computer_action();
     if (!proposed(battle, target, alternate, computer, proposal))
         return false;
-    Performing e = {0, stackHandle(battle.get_current_army()), stackHandle(target), alternate, computer};
+    Performing e = {World::RunningBattle, stackHandle(battle.get_current_army()), stackHandle(target), alternate, computer};
     PerformingResult r = {0};
     Listener who;
     for (bool more = firstListener(onPerforming, who); more; more = nextListener(who))
@@ -562,7 +563,7 @@ void towerShot(const army& target)
 {
     if (!battleOpen() || !handles(onTowerShot))
         return;
-    TowerShot e = {0, stackHandle(&target)};
+    TowerShot e = {World::RunningBattle, stackHandle(&target)};
     TowerShotResult r;
     if (e.target > 0)
         emit(e, r);
@@ -592,7 +593,8 @@ SpellTaken::~SpellTaken()
     if (!battleOpen() || !handles(onSpellTook) || unsigned(m_spell) >= kNumSpellsAndCreatureEffects ||
         m_stack.spellInfluence[m_spell] == 0)
         return;
-    SpellTook e = {0, stackHandle(&m_stack), m_spell, max(0, min(3, m_rank)), World::heroHandle(m_caster)};
+    SpellTook e = {World::RunningBattle, stackHandle(&m_stack), m_spell,
+                   max(0, min(int(eMasteryExpert), m_rank)), World::heroHandle(m_caster)};
     SpellTookResult r;
     if (e.stack > 0)
         emit(e, r);
@@ -602,7 +604,8 @@ void spellLeft(const army& stack, int spell)
 {
     if (!battleOpen() || !handles(onSpellLeft) || unsigned(spell) >= kNumSpellsAndCreatureEffects)
         return;
-    SpellLeft e = {0, stackHandle(&stack), spell, max(0, min(3, int(stack.spell_level[spell])))};
+    SpellLeft e = {World::RunningBattle, stackHandle(&stack), spell,
+                   max(0, min(int(eMasteryExpert), int(stack.spell_level[spell])))};
     SpellLeftResult r;
     if (e.stack > 0)
         emit(e, r);
@@ -615,7 +618,7 @@ const char* spellPicture(int effect, const char* standard)
     if (!standard || !battleOpen() || !handles(onSpellPicture) || unsigned(spell) >= kNumSpellsAndCreatureEffects ||
         akSpellTraits[spell].m_effect != effect || strlen(standard) >= sizeof(s_file))
         return standard;
-    SpellPicture e = {0, spell};
+    SpellPicture e = {World::RunningBattle, spell};
     SpellPictureResult r = {""};
     strcpy(r.sprite, standard);
     if (!emit(e, r) || !strcmp(r.sprite, standard) || !ResourceManager::PointToSpriteResource(r.sprite))
@@ -649,7 +652,7 @@ int damaging(const army* source, const army& target, const hero* caster, int spe
     e.source = estimate ? originalStack(source) : stackHandle(source);
     e.target = estimate ? originalStack(&target) : stackHandle(&target);
     e.hero = World::heroHandle(caster);
-    e.spell = unsigned(spell) < kNumSpellsAndCreatureEffects ? spell : -1;
+    e.spell = unsigned(spell) < kNumSpellsAndCreatureEffects ? spell : eSpellNone;
     e.magic = e.spell >= 0;
     e.ranged = ranged;
     // The blast of a shot, a breath or a cloud reaches others than its target.
@@ -731,7 +734,7 @@ army* spellReaches(combatManager& battle, army& target, int spell, int caster, i
     e.side = side;
     e.caster = caster;
     e.target = stackHandle(&target);
-    SpellReachesResult r = {e.target, -1};
+    SpellReachesResult r = {e.target, CatalogIdNone};
     if (e.target <= 0 || !emit(e, r) || battle.bBattleOver)
         return &target;
     army* taker = World::findStack(r.taker);
@@ -752,7 +755,7 @@ static int askNumber(const army& stack, StackNumbers number, int value, int base
 {
     if (!battleOpen() || !handles(onStackNumber))
         return value;
-    StackNumber e = {0, originalStack(&stack), number, base, originalStack(other), ranged, spell, friendly};
+    StackNumber e = {World::RunningBattle, originalStack(&stack), number, base, originalStack(other), ranged, spell, friendly};
     StackNumberResult r = {value};
     return e.stack > 0 && emit(e, r) ? r.value : value;
 }
@@ -772,7 +775,7 @@ Reply answers(const army& stack, const army& attacker, bool ranged)
     if (stack.retaliationCount <= 0 || stack.spellInfluence[eSpellStoneGaze])
         return NoReply;
     const int value = stackNumber(stack, NumberAnswer, !ranged && stack.can_retaliate(attacker), &attacker, ranged);
-    return value <= 0 ? NoReply : value == 1 ? ReplyAfter : ReplyBefore;
+    return value <= 0 ? NoReply : value == ReplyAfter ? ReplyAfter : ReplyBefore;
 }
 
 int failure(const army& stack, int spell, int percent, bool friendly)
@@ -800,7 +803,7 @@ void battleEnds(combatManager&, int winner, bool retreat, bool surrender)
         return;
     if (handles(onBattleEnded)) {
         BattleEnded e = {0};
-        e.winner = unsigned(winner) < 2 ? winner : -1;
+        e.winner = unsigned(winner) < 2 ? winner : COMBAT_WINNER_NONE;
         e.retreat = retreat;
         e.surrender = surrender;
         BattleEndedResult r;

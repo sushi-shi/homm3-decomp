@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_none.h"
 #include "era_creatures.h"
 #include "era_wog_text.h"
 #include "era_repairs.h"
@@ -766,7 +767,7 @@ bool armyGroup::Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder)
         return false;
     if (Era::plugins()) {
         if (numTroops[from] <= 0 || target.numTroops[to] > INT_MAX-numTroops[from] ||
-            !Era::Troops::transfer(*this, from, target, to, target.numTroops[to]+numTroops[from], -1, incomingOrder))
+            !Era::Troops::transfer(*this, from, target, to, target.numTroops[to]+numTroops[from], eCreatureNone, incomingOrder))
             return false;
     }
     target.armies[to] = armies[from];
@@ -1170,7 +1171,7 @@ void armyGroup::merge_armies(armyGroup& source)
         }
         if (best_army >= 0) {
             if (CanJoin(source.armies[best_army])) {
-                if (!source.Combine(best_army, *this, -1, false))
+                if (!source.Combine(best_army, *this, Era::NoSlot, false))
                     break;
             } else {
                 if (!Era::Troops::swap(source, best_army, *this, worst_army))

@@ -60,13 +60,13 @@ int heroOutfit(hero& self, Call& c)
 int pieceArtifact(hero& self, Call& c)
 {
     const int type = pieceAt(self, c.id).type;
-    return number(c, unsigned(type) < kNumArtifactTypes ? type : -1);
+    return number(c, unsigned(type) < kNumArtifactTypes ? type : eArtifactNone);
 }
 
 int pieceSpell(hero& self, Call& c)
 {
     const type_artifact piece = pieceAt(self, c.id);
-    return number(c, piece.type == eArtifactSpellScroll && unsigned(piece.spell) < kNumSpells ? int(piece.spell) : -1);
+    return number(c, piece.type == eArtifactSpellScroll && unsigned(piece.spell) < kNumSpells ? int(piece.spell) : eSpellNone);
 }
 
 int pieceName(hero& self, Call& c)
@@ -110,11 +110,17 @@ int pieceStow(hero& self, Call& c)
     const type_artifact item = itemAt(self, place);
     if (unsigned(item.type) >= kNumArtifactTypes)
         return refuse(c, "the place is empty");
-    if (item.type == eArtifactSpellbook || !self.add_to_backpack(item, -1))
+    if (item.type == eArtifactSpellbook || !self.add_to_backpack(item, eArtifactSlotAny))
         return refuse(c, "the pack is full or cannot hold it");
     vacate(self, place);
     return Done;
 }
+
+static bool miscPlace(int place)
+{
+    return place == eArtifactSlotMisc5 || (place >= eArtifactSlotMisc1 && place < eArtifactSlotWarMachine1);
+}
+static bool machineOrBookPlace(int place) { return place >= eArtifactSlotWarMachine1 && place <= eArtifactSlotSpellbook; }
 
 // The two change places, so a full pack is no obstacle.
 int pieceWear(hero& self, Call& c)
@@ -122,7 +128,7 @@ int pieceWear(hero& self, Call& c)
     const int place = c.id % PiecePlaces, to = c.args[0] - 1;
     if (unsigned(to) >= Body)
         return fault(c, "a place is 1 to 19");
-    if (place < Body || (to >= eArtifactSlotWarMachine1 && to <= eArtifactSlotSpellbook))
+    if (place < Body || machineOrBookPlace(to))
         return refuse(c, "it is worn already, or the place is for war machines and the spell book");
     const type_artifact item = itemAt(self, place), old = itemAt(self, to);
     if (unsigned(item.type) >= kNumArtifactTypes)
@@ -143,7 +149,7 @@ int pieceBecome(hero& self, Call& c)
     const int place = c.id % PiecePlaces, type = c.args[0];
     if (unsigned(type) >= kNumArtifactTypes || type == eArtifactSpellScroll || type == eArtifactSpellbook)
         return fault(c, "unknown artifact");
-    if (place >= Body || (place >= eArtifactSlotWarMachine1 && place <= eArtifactSlotSpellbook))
+    if (place >= Body || machineOrBookPlace(place))
         return refuse(c, "only what the hero wears can change");
     const type_artifact old = itemAt(self, place);
     if (unsigned(old.type) >= kNumArtifactTypes)
@@ -193,26 +199,30 @@ int heroHolds(hero& self, Call& c)
     return handle(c, itemAt(self, place).type == eArtifactNone ? -1 : c.id * PiecePlaces + place);
 }
 
+// The groups of places after the first six, which have the numbers of their
+// places. Counted from 0, as in era_fate.cpp.
+enum { RingLocks = 6, FeetLocks, OtherLocks };
+
 // The parts of a set and some curses lock places. Rings and the places for
 // other items share a number of locks, which cover the free places from the
 // last one down.
 static bool locked(const hero& who, int place)
 {
     int last = place, group = place;
-    if (place == eArtifactSlotMisc5 || (place >= eArtifactSlotMisc1 && place < eArtifactSlotWarMachine1)) {
+    if (miscPlace(place)) {
         last = eArtifactSlotMisc5;
-        group = 8;
+        group = OtherLocks;
     } else if (place == eArtifactSlotRightRing || place == eArtifactSlotLeftRing) {
         last = eArtifactSlotLeftRing;
-        group = 6;
+        group = RingLocks;
     } else if (place == eArtifactSlotFeet)
-        group = 7;
-    else if (place >= eArtifactSlotWarMachine1)
+        group = FeetLocks;
+    else if (machineOrBookPlace(place))
         return false;
     int locks = reservedSlots(&who, group);
     if (!locks)
         return false;
-    if (group != 6 && group != 8)
+    if (group != RingLocks && group != OtherLocks)
         return true;
     if (itemAt(who, place).type != eArtifactNone)
         return false;
@@ -241,14 +251,14 @@ static bool handOver(hero& from, hero& to)
     for (place = 0; place < AllPlaces; ++place) {
         const type_artifact item = itemAt(from, place);
         if (item.type != eArtifactNone && item.type != eArtifactSpellbook && item.type != eArtifactCatapult &&
-            !preview.add_to_backpack(item, -1))
+            !preview.add_to_backpack(item, eArtifactSlotAny))
             return false;
     }
     for (place = AllPlaces - 1; place >= 0; --place) {
         const type_artifact item = itemAt(from, place);
         if (item.type == eArtifactNone || item.type == eArtifactSpellbook || item.type == eArtifactCatapult)
             continue;
-        to.add_to_backpack(item, -1);
+        to.add_to_backpack(item, eArtifactSlotAny);
         vacate(from, place);
     }
     return true;
@@ -264,13 +274,15 @@ static bool standsAlone(const hero& who)
     return cell->type == HERO && cell->GetHeroId() == who.id;
 }
 
+enum { TownClasses = 2 };       // a fighter and a caster for each kind of town
+
 int heroGiveWay(hero& self, Call& c)
 {
     hero* next = findHero(c.args[0]);
     if (!next)
         return fault(c, "expected a hero");
     const int color = self.playerOwner;
-    if (!standsAlone(self) || self.m_mapIdentifier > 0 || self.hero_class / 2 != next->hero_class / 2 ||
+    if (!standsAlone(self) || self.m_mapIdentifier > 0 || self.hero_class / TownClasses != next->hero_class / TownClasses ||
         !freeHero(*next, color) || !next->heroArmy.HasCreatures())
         return refuse(c, "one of the two heroes is not free to change places");
     if (!handOver(self, *next))

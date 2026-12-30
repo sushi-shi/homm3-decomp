@@ -1,4 +1,5 @@
 #include "era_battle_hooks.h"
+#include "era_none.h"
 #include "recruit.h"
 #include "era_world_impl.h"
 #include "townmgr.h"
@@ -56,22 +57,23 @@ void copyText(char* out, unsigned size, const char* text)
     out[size - 1] = 0;
 }
 
+enum { MostPictures = 8 };      // of a dialog
+
 // Pairs of a kind and a number. False for an odd list or an unknown picture.
 bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
 {
-    if (c.listc % 2 || c.listc > 16)
+    if (c.listc % 2 || c.listc > 2 * MostPictures)
         return false;
     for (int i = 0; i < c.listc; i += 2) {
         const int kind = c.list[i], number = c.list[i + 1];
-        const bool building = kind >= RES_BUILDING_TT_0 && kind <= RES_BUILDING_TT_8;
         const bool other = (kind == RES_COLOR && unsigned(number) <= kNumPlayers) ||
             (kind == RES_HERO && unsigned(number) < kNumHeroes) ||
             (kind == RES_TOWN_ICON && unsigned(number) < kNumTownTypes) ||
-            (building && unsigned(number) <= DWELLING_6_UPG_ID) ||
+            (buildingPicture(kind) && unsigned(number) <= DWELLING_6_UPG_ID) ||
             // Luck and morale without a word below them.
-            (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE && number == -1) ||
+            (luckOrMoralePicture(kind) && number == NORMAL_DIALOG_NO_SPECIAL) ||
             // The war machines of a hero have numbers like creatures.
-            (kind == RES_MONSTER && LOWORD(number) >= eCreatureCatapult && LOWORD(number) <= eCreatureAmmoCart) ||
+            (kind == RES_MONSTER && IsSiegeWeapon(TCreatureType(LOWORD(number)))) ||
             // Spell points can be a price.
             kind == RES_MANA ||
             (kind >= RES_SMALL_GOLD && kind != RES_TOWN_ICON && kind <= RES_COMMANDER_SKILL && number >= 0);
@@ -89,8 +91,8 @@ int present(Call& c, const std::vector<type_dialog_resource>& shown, int type)
 {
     std::vector<std::string> lines;
     splitRows(c.more, lines);
-    const char* captions[8] = {0};
-    for (unsigned i = 0; i < lines.size() && i < 8; ++i)
+    const char* captions[MostPictures] = {0};
+    for (unsigned i = 0; i < lines.size() && i < MostPictures; ++i)
         if (!lines[i].empty())
             captions[i] = lines[i].c_str();
     return askPictures(c.text ? c.text : "", shown, type, captions, EightPictures);
@@ -165,7 +167,7 @@ int uiFlag(Call& c)
     if (!facing())
         return refuse(c, "nobody can answer");
     const int color = askFlag(c.text ? c.text : "", c.list, c.listc, c.more && *c.more ? c.more : NULL);
-    return color >= -1 ? number(c, color) : refuse(c, "cancelled");
+    return color >= NO_PLAYER ? number(c, color) : refuse(c, "cancelled");
 }
 
 int uiPick(Call& c)
@@ -196,6 +198,8 @@ int uiRadio(Call& c)
     return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
 }
 
+enum { MostNumbers = 4 };       // in one line
+
 // Keep a custom set atomic. Cancelling or entering only part of a line
 // leaves all of the current values in force.
 static bool enterRates(const char* prompt, const char* title, int* values, int count, int maximum)
@@ -204,8 +208,8 @@ static bool enterRates(const char* prompt, const char* title, int* values, int c
     beginBox(box, BoxLine, prompt);
     box.cancel = true;
     strncpy(box.title, title, sizeof(box.title) - 1);
-    int i, entered[4];
-    if (count < 1 || count > 4)
+    int i, entered[MostNumbers];
+    if (count < 1 || count > MostNumbers)
         return false;
     for (i = 0; i < count; ++i)
         sprintf(box.line + strlen(box.line), "%s%d", i ? " " : "", values[i]);
@@ -232,9 +236,9 @@ static bool enterRates(const char* prompt, const char* title, int* values, int c
 
 int uiNumbers(Call& c)
 {
-    int values[4];
+    int values[MostNumbers];
     int i;
-    if (c.listc < 1 || c.listc > 4 || c.args[3] < 0)
+    if (c.listc < 1 || c.listc > MostNumbers || c.args[3] < 0)
         return fault(c, "a line holds one to four numbers from 0");
     if (!facing())
         return refuse(c, "nobody can answer");
@@ -551,22 +555,23 @@ int buttonHint(ScreenButton& self, Call& c) { return words(c, self.hint); }
 int buttonHintSet(ScreenButton& self, Call& c) { return keepText(c, self.hint, sizeof(self.hint)); }
 int buttonHelp(ScreenButton& self, Call& c) { return words(c, self.help); }
 int buttonHelpSet(ScreenButton& self, Call& c) { return keepText(c, self.help, sizeof(self.help)); }
+enum { CoversNothing = 0, Labels = 3 };
 // The labels of the hero screen that a button can hide.
-static const struct { const char* name; int id; } s_labels[] = {
-    { "", 0 }, { "questLog", THeroScreenWindow::QUEST_LABEL_ID }, { "dismiss", THeroScreenWindow::DISMISS_LABEL_ID }
+static const struct { const char* name; int id; } s_labels[Labels] = {
+    { "", CoversNothing }, { "questLog", THeroScreenWindow::QUEST_LABEL_ID }, { "dismiss", THeroScreenWindow::DISMISS_LABEL_ID }
 };
 
 int buttonCovers(ScreenButton& self, Call& c)
 {
     int i = 0;
-    while (i < 2 && s_labels[i].id != self.covers)
+    while (i < Labels - 1 && s_labels[i].id != self.covers)
         ++i;
     return words(c, s_labels[i].name);
 }
 
 int buttonCoversSet(ScreenButton& self, Call& c)
 {
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < Labels; ++i)
         if (!strcmp(c.text, s_labels[i].name) && (!i || draftScreen() == HeroScreen)) {
             self.covers = s_labels[i].id;
             return Done;
@@ -721,7 +726,6 @@ class ScriptWindow : public FrameWindow {
 
     int finishWait(message& msg, WindowItem* item, bool mouse = true, bool right = false)
     {
-        enum { DoubleClick = 300 };
         const u32 now = GameTime::Get();
         m_doubled = mouse && item && item == m_recent && now - m_recently < DoubleClick;
         m_recent = mouse ? item : NULL;
@@ -780,14 +784,15 @@ public:
 
     // No window is higher than the screen. What lies below its end is hidden.
     ScriptWindow(const char* file, const TSpreadsheetResource* sheet, int at, bool shadow, int number)
-        : FrameWindow(SheetRow(sheet, at).number(3), SheetRow(sheet, at).number(4), SheetRow(sheet, at).number(5),
-                      min(SheetRow(sheet, at).number(6), int(SCREEN_HEIGHT)), shadow),
+        : FrameWindow(SheetRow(sheet, at).number(SheetRow::Left), SheetRow(sheet, at).number(SheetRow::Top),
+                      SheetRow(sheet, at).number(SheetRow::Width),
+                      min(SheetRow(sheet, at).number(SheetRow::Height), int(SCREEN_HEIGHT)), shadow),
           m_clicked(NULL), m_hovered(NULL), m_line(NULL), m_recent(NULL), m_recently(0),
           m_changed(false), m_asleep(true), m_cancel(false), m_doubled(false), m_right(false), serial(number),
           player(NULL)
     {
         const SheetRow head(sheet, at);
-        background(file, head.text(9), head.number(8));
+        background(file, head.text(SheetRow::WindowPicture), head.number(SheetRow::WindowColor));
         for (int i = at + 1; i < sheet->GetNumberOfRows() && m_items.size() < MostLaidOut; ++i) {
             const SheetRow row(sheet, i);
             if (row.kind() == '#')
@@ -795,18 +800,19 @@ public:
             widget* one = layoutWidget(file, row, WindowItem::First + m_items.size() * WindowItem::Parts);
             if (!one)
                 continue;
-            WindowItem* item = add(typeOf(row.kind()), row.number(3), row.number(4), row.number(5), row.number(6));
-            item->layout = row.number(2);
+            WindowItem* item = add(typeOf(row.kind()), row.number(SheetRow::Left), row.number(SheetRow::Top),
+                                   row.number(SheetRow::Width), row.number(SheetRow::Height));
+            item->layout = row.number(SheetRow::Id);
             item->hint = layoutHint(row);
             if (item->type == WindowItem::Text)
-                item->color = row.number(9);
+                item->color = row.number(SheetRow::TextColor);
             else
-                item->picture = row.text(7);
+                item->picture = row.text(SheetRow::Content);
             append(one);
             if (item->y + item->height > height && height == SCREEN_HEIGHT)
                 reveal(*item, false);
         }
-        m_line = head.number(10) > 0 ? laidOut(head.number(10)) : NULL;
+        m_line = head.number(SheetRow::WindowHintItem) > 0 ? laidOut(head.number(SheetRow::WindowHintItem)) : NULL;
         // The achievements of WoG tell their line in a field to write in.
         if (m_line && m_line->type != WindowItem::Text && m_line->type != WindowItem::Entry)
             m_line = NULL;
@@ -863,13 +869,13 @@ public:
         item->width = w;
         item->height = h;
         item->color = font::PRIMARY;
-        item->letters = 2;
+        item->letters = CatalogTextSizeMedium;
         item->clickable = type == WindowItem::Label || type == WindowItem::Button || type == WindowItem::List;
         item->visible = item->enabled = true;
         item->inspectable = false;
-        item->layout = -1;
+        item->layout = NotSet;
         item->marked = item->top = 0;
-        item->flag = -1;
+        item->flag = NO_PLAYER;
         item->pictured = false;
         m_items.push_back(item);
         m_changed = true;
@@ -1360,7 +1366,7 @@ int windowCreature(ScriptWindow& self, Call& c)
     WindowItem* item = self.add(WindowItem::Figure, c.args[0], c.args[1], Width, Height);
     if (item) {
         const TCreatureTypeTraits& t = akCreatureTypeTraits[c.args[2]];
-        const int town = figureUnit(c.args[2]) ? (c.args[2] - eCreatureCommanderAttacker) % kNumTownTypes : int(t.townType);
+        const int town = commanderUnit(c.args[2]) ? commanderTown(c.args[2]) : int(t.townType);
         self.part(new bitmapBorder(item->x, item->y, Width, Height, item->id(WindowItem::Edge),
                                    CreatureBackgroundNames[town + 1], widget::BITMAP_BORDER));
         self.part(new iconWidget(item->x, item->y, Width, Height, item->id(WindowItem::Main), t.m_sprite_name, 0, cs_walk,
@@ -1581,7 +1587,7 @@ int itemSize(WindowItem& self, Call& c)
 int itemSizeSet(WindowItem& self, Call& c)
 {
     textWidget* text = textOf(self);
-    if (!text || c.args[0] < 1 || c.args[0] > int(sizeof(s_letters) / sizeof(s_letters[0])))
+    if (!text || c.args[0] < CatalogTextSizeSmall || c.args[0] > int(sizeof(s_letters) / sizeof(s_letters[0])))
         return fault(c, "a text has the size 1 to 3");
     self.letters = c.args[0];
     font* before = text->Font;

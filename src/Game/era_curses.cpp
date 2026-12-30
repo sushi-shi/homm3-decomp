@@ -44,6 +44,7 @@ namespace {
 //   +---------------------------------------+
 class CurseWindow : public HintWindow {
     enum { Line = 2, Rule = 3, First = 11, Row = 13, Step = 45, Margin = 18, Width = 620 };
+    enum { OkayText = 84 };   // the row of the hint in the texts of WoG's dialogs
 
 public:
     explicit CurseWindow(const std::vector<FateLine>& all)
@@ -62,7 +63,7 @@ public:
         }
         okay(520, height - 53, DIALOG_RETURN_OK, "iOkay.def", KEYCODE_ENTER);
         static_cast<button*>(GetWidget(DIALOG_RETURN_OK))->set_hotkey(KEYCODE_ESCAPE);
-        hint(DIALOG_RETURN_OK, dialogText(84, "OK"));
+        hint(DIALOG_RETURN_OK, dialogText(OkayText, "OK"));
     }
 
     virtual int handle_message(message& msg)
@@ -104,10 +105,13 @@ widget* newCup(Cup cup, int id)
     return new iconWidget(x, moved ? 171 : 180, 44, 44, id, "ZGodBon.def");
 }
 
+// The frames of ZGodBon.def after those of the Emissaries.
+enum { CurseFrame = 5, EmptyFrame = 6 };
+
 int cupFrame(const hero* who, Cup cup)
 {
     const int skill = who ? emissary(who) : -1;
-    return cup == CurseCup ? 5 : skill < 0 ? 6 : skill;
+    return cup == CurseCup ? CurseFrame : skill < 0 ? EmptyFrame : skill;
 }
 
 bool openCup(const hero* who, Cup cup, bool popup)

@@ -32,6 +32,7 @@ typedef std::vector<Load> Loads;
 
 // The places of the army of an open window follow those of all others.
 enum { ShelterPlace = 0x40000000 };
+bool inShelter(int place) { return place >= ShelterPlace; }
 Shelter* s_shelter;
 
 // So many go from one place of an operation to another.
@@ -96,7 +97,7 @@ bool better(int from, int to)
 // What the place noted last, whoever stands there now.
 Load noted(int place)
 {
-    if (place >= ShelterPlace)
+    if (inShelter(place))
         return s_shelter ? s_shelter->at(place - ShelterPlace) : bare(eCreatureNone, 0);
     Load load = bare(place < 0 ? int(eCreatureNone) : Store::get(s_kind, Store::ScopeTroop, place) - 1,
                      place < 0 ? 0 : Store::get(s_count, Store::ScopeTroop, place));
@@ -124,7 +125,7 @@ bool write(int place, const Load& load)
 {
     if (place < 0)
         return true;
-    if (place >= ShelterPlace) {
+    if (inShelter(place)) {
         if (s_shelter)
             s_shelter->at(place - ShelterPlace) = load;
         return true;
@@ -158,7 +159,7 @@ int another()
 
 void replaced(int place)
 {
-    if (place >= 0 && place < ShelterPlace)
+    if (place >= 0 && !inShelter(place))
         s_occupants[place] = another();
 }
 
@@ -264,7 +265,7 @@ void add(Flows& flows, int from, int to, int count)
 int place(const armyGroup& group, int slot)
 {
     const int army = unsigned(slot) < Places ? World::armyNumber(group) : -1;
-    return army < 0 ? -1 : army * 8 + slot;
+    return army < 0 ? -1 : army * World::SlotRange + slot;
 }
 
 // The same, or the place that an open window has for its army.
@@ -295,7 +296,7 @@ Shelter::~Shelter()
 static int home(int name)
 {
     const armyGroup* group = World::findTroop(name);
-    return group ? place(*group, name & 7) : -1;
+    return group ? place(*group, name & World::SlotMask) : -1;
 }
 
 bool keeps(int name) { return home(name) >= 0; }
@@ -303,7 +304,8 @@ bool keeps(int name) { return home(name) >= 0; }
 int heroOf(int name)
 {
     const int here = home(name);
-    return here >= 0 && World::holderOf(here >> 3) == World::HeldByHero ? World::holderIndex(here >> 3) : -1;
+    return here >= 0 && World::holderOf(here >> World::SlotBits) == World::HeldByHero
+        ? World::holderIndex(here >> World::SlotBits) : eHeroNone;
 }
 
 static Load at(int name)
@@ -312,7 +314,7 @@ static Load at(int name)
     if (here < 0)
         return bare(eCreatureNone, 0);
     const armyGroup& group = *World::findTroop(here);
-    return read(here, group.armies[here & 7], group.numTroops[here & 7]);
+    return read(here, group.armies[here & World::SlotMask], group.numTroops[here & World::SlotMask]);
 }
 
 int valueOf(const Load& load, const char* name)
@@ -414,7 +416,7 @@ bool recruit(armyGroup& group, int slot, int type, int count)
     return true;
 }
 
-bool split(const Load& from, const Load& to, int left, int right, int type, bool guestsFirst, Load after[2])
+bool split(const Load& from, const Load& to, int left, int right, int type, bool guestsFirst, Load after[Ends])
 {
     if (left < 0 || right < 0 || __int64(left) + right != __int64(from.count) + to.count)
         return false;
@@ -423,7 +425,7 @@ bool split(const Load& from, const Load& to, int left, int right, int type, bool
     before.push_back(to);
     results.push_back(bare(from.unit, left));
     results.push_back(bare(type, right));
-    const int giver = left < from.count ? 0 : 1, taker = 1 - giver;
+    const int giver = left < from.count ? From : To, taker = 1 - giver;
     const int moving = before[giver].count - results[giver].count;
     Flows flows;
     add(flows, giver, giver, results[giver].count);
@@ -434,8 +436,8 @@ bool split(const Load& from, const Load& to, int left, int right, int type, bool
         add(flows, giver, taker, moving);
     if (!pour(before, results, flows, true))
         return false;
-    after[0] = results[0];
-    after[1] = results[1];
+    after[From] = results[From];
+    after[To] = results[To];
     return true;
 }
 
@@ -457,12 +459,12 @@ bool transfer(armyGroup& from, int slot, armyGroup& to, int other, int size, int
     if (here < 0 && there < 0)
         return true;
     const Load giver = look(from, slot), taker = look(to, other);
-    Load after[2];
-    if (!split(giver, taker, int(left), size, type, guestsFirst, after) || (here < 0 && burdened(after[0])) ||
-        (there < 0 && burdened(after[1])))
+    Load after[Ends];
+    if (!split(giver, taker, int(left), size, type, guestsFirst, after) || (here < 0 && burdened(after[From])) ||
+        (there < 0 && burdened(after[To])))
         return false;
-    change(here, giver, after[0]);
-    change(there, taker, after[1]);
+    change(here, giver, after[From]);
+    change(there, taker, after[To]);
     return true;
 }
 

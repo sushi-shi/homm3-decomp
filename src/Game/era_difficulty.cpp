@@ -40,12 +40,12 @@ namespace Era {
 // The effect of Dimension Door is gone while a computer player moves.
 static void closeDoors(bool closed)
 {
-    static int s_effect[4];
+    static int s_effect[kNumMasteries + 1];
     static bool s_closed;
     if (closed==s_closed)
         return;
     int* effect=const_cast<TSpellTraits&>(akSpellTraits[eSpellDimensionWalk]).m_mastery_bonus;
-    for (int i=0;i<4;++i) {
+    for (int i=0;i<kNumMasteries + 1;++i) {
         if (closed)
             s_effect[i]=effect[i];
         effect[i]=closed ? 0 : s_effect[i];

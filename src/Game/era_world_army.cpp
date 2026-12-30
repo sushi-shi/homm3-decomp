@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_none.h"
 #include "era_changes.h"
 #include "creature_bank.h"
 #include "creaturetype.h"
@@ -119,7 +120,7 @@ armyGroup* findArmy(int id)
 
 armyGroup* findTroop(int id)
 {
-    return id >= 0 && (id & 7) < Places ? findArmy(id >> 3) : NULL;
+    return id >= 0 && (id & SlotMask) < Places ? findArmy(id >> SlotBits) : NULL;
 }
 
 static bool occupied(const armyGroup& group, int slot)
@@ -133,7 +134,7 @@ int armyTroops(armyGroup& self, Call& c)
 {
     for (int i = 0; i < Places; ++i)
         if (occupied(self, i))
-            append(c, c.id * 8 + i);
+            append(c, c.id * SlotRange + i);
     return Done;
 }
 
@@ -191,7 +192,7 @@ int armySet(armyGroup& self, Call& c)
         return keep(c.id, c);
     }
     // Banks and events may hold a commander among their guards.
-    if (!unitAvailable(unit) || (!ordinaryUnit(unit) && !figureUnit(unit)))
+    if (!unitAvailable(unit) || (!ordinaryUnit(unit) && !commanderUnit(unit)))
         return refuse(c, "this game lacks the creature");
     Troops::put(self, slot, unit, count);
     return keep(c.id, c);
@@ -200,14 +201,14 @@ int armySet(armyGroup& self, Call& c)
 // ----------------------------------------------------------------- Troop
 
 int troopId(armyGroup&, Call& c) { return number(c, c.id); }
-int troopSlot(armyGroup&, Call& c) { return number(c, (c.id & 7) + 1); }
+int troopSlot(armyGroup&, Call& c) { return number(c, (c.id & SlotMask) + 1); }
 
 int troopHero(armyGroup&, Call& c) { return handle(c, Troops::heroOf(c.id)); }
 
 int troopCreature(armyGroup& self, Call& c)
 {
-    const int slot = c.id & 7;
-    return number(c, occupied(self, slot) ? int(self.armies[slot]) : -1);
+    const int slot = c.id & SlotMask;
+    return number(c, occupied(self, slot) ? int(self.armies[slot]) : eCreatureNone);
 }
 
 int troopParted(armyGroup&, Call& c)
@@ -215,25 +216,25 @@ int troopParted(armyGroup&, Call& c)
     const Troops::Load* parts = splitParts();
     if (!parts || !Store::validName(c.text))
         return fault(c, "only a split that a player is choosing has parts");
-    return number(c, Troops::valueOf(parts[c.args[1] ? 1 : 0], c.text));
+    return number(c, Troops::valueOf(parts[c.args[1] ? Troops::To : Troops::From], c.text));
 }
 
 int troopFree(armyGroup& self, Call& c)
 {
-    const int slot = c.id & 7;
+    const int slot = c.id & SlotMask;
     return number(c, occupied(self, slot) && !Troops::burdened(self, slot));
 }
 
 int troopCount(armyGroup& self, Call& c)
 {
-    const int slot = c.id & 7;
+    const int slot = c.id & SlotMask;
     return number(c, occupied(self, slot) ? self.numTroops[slot] : 0);
 }
 
 int troopCountSet(armyGroup& self, Call& c)
 {
-    const int holder = c.id >> 3;
-    const int slot = c.id & 7;
+    const int holder = c.id >> SlotBits;
+    const int slot = c.id & SlotMask;
     if (c.args[0] < 0)
         return fault(c, "a count cannot be negative");
     if (!occupied(self, slot))
@@ -242,29 +243,29 @@ int troopCountSet(armyGroup& self, Call& c)
         Troops::put(self, slot, self.armies[slot], c.args[0]);
     else
         clearPlace(self, slot, holder);
-    return keep(c.id >> 3, c);
+    return keep(c.id >> SlotBits, c);
 }
 
 int troopMoveTo(armyGroup& self, Call& c)
 {
-    const int slot = c.id & 7;
+    const int slot = c.id & SlotMask;
     // A band is an army for one call only, and two of them would be the same.
-    if (c.id >> 3 >> HolderShift == HeldByBand || c.args[0] >> HolderShift == HeldByBand)
+    if (c.id >> SlotBits >> HolderShift == HeldByBand || c.args[0] >> HolderShift == HeldByBand)
         return refuse(c, "a band of the map keeps to itself");
     armyGroup* target = findArmy(c.args[0]);
     if (!target)
         return fault(c, "a troop needs another army to join");
     if (!occupied(self, slot) || target == &self)
         return refuse(c, "there is nobody to move");
-    if ((c.id >> 23) == HeldByHero && self.GetNumArmies() <= 1)
+    if ((c.id >> (SlotBits + HolderShift)) == HeldByHero && self.GetNumArmies() <= 1)
         return refuse(c, "a hero needs an army");
-    return self.Combine(slot, *target, -1) ? Done : refuse(c, "the army has no room");
+    return self.Combine(slot, *target, NoSlot) ? Done : refuse(c, "the army has no room");
 }
 
 int troopJoin(armyGroup& self, Call& c)
 {
-    const int slot = c.id & 7, to = c.args[0] & 7, count = c.args[1];
-    if (c.id >> 3 >> HolderShift == HeldByBand || c.args[0] >> 3 >> HolderShift == HeldByBand)
+    const int slot = c.id & SlotMask, to = c.args[0] & SlotMask, count = c.args[1];
+    if (c.id >> SlotBits >> HolderShift == HeldByBand || c.args[0] >> SlotBits >> HolderShift == HeldByBand)
         return refuse(c, "a band of the map keeps to itself");
     armyGroup* other = findTroop(c.args[0]);
     if (!other || !occupied(*other, to) || count < 1)
@@ -284,24 +285,24 @@ int troopJoin(armyGroup& self, Call& c)
 
 int troopTrain(armyGroup& self, Call& c)
 {
-    const int slot = c.id & 7;
+    const int slot = c.id & SlotMask;
     if (!occupied(self, slot))
         return refuse(c, "the place is empty");
     if (!ordinaryUnit(c.args[0]) || !Troops::train(self, slot, c.args[0]))
         return refuse(c, "this game lacks the creature, or the stack is one already");
     self.armies[slot] = TCreatureType(c.args[0]);
-    return keep(c.id >> 3, c);
+    return keep(c.id >> SlotBits, c);
 }
 
 int troopBecome(armyGroup& self, Call& c)
 {
-    const int slot = c.id & 7;
+    const int slot = c.id & SlotMask;
     if (!occupied(self, slot))
         return refuse(c, "the place is empty");
     if (!ordinaryUnit(c.args[0]))
         return refuse(c, "this game lacks the creature");
     Troops::become(self, slot, c.args[0]);
-    return self.armies[slot] == c.args[0] ? keep(c.id >> 3, c) : refuse(c, "the stack cannot change");
+    return self.armies[slot] == c.args[0] ? keep(c.id >> SlotBits, c) : refuse(c, "the stack cannot change");
 }
 
 }

@@ -18,6 +18,7 @@
 #include "era_gear.h"
 #include "creaturetype.h"
 #include "cmbtmgr.h"
+#include "quickinfowindow.h"
 #include "era_hooks.h"
 #include "era_map_names.h"
 #include "era_occasion.h"
@@ -211,7 +212,7 @@ static int numberOf(const type_point& at, int what, int id, int value, int base,
 {
     if (!handles(onObjectNumber))
         return value;
-    ObjectNumber e = { what, square(at), who && inPlay(*who) ? int(who->id) : -1, id, base };
+    ObjectNumber e = { what, square(at), who && inPlay(*who) ? int(who->id) : eHeroNone, id, base };
     ObjectNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }
@@ -235,25 +236,25 @@ bool standsGround(const NewmapCell& band, const type_point& at)
 
 bool joinsFree(const NewmapCell& band, const type_point& at, const hero* who)
 {
-    return !who || band.type != MONSTER || numberOf(at, ObjectNumberJoins, band.objectIndex, 1, 1, who) != 0;
+    return !who || band.type != MONSTER || numberOf(at, ObjectNumberJoins, band.objectIndex, true, true, who) != 0;
 }
 
 int bandStance(const NewmapCell& band, const type_point& at, const hero* who, int stance)
 {
     return !who || band.type != MONSTER ? stance :
-           max(0, min(3, numberOf(at, ObjectNumberStance, band.objectIndex, stance, stance, who)));
+           max(0, min(int(TQuickCreatureWindow::JoinPrice), numberOf(at, ObjectNumberStance, band.objectIndex, stance, stance, who)));
 }
 
 bool passes(const NewmapCell& gate, const type_point& at, const hero& who)
 {
-    return numberOf(at, ObjectNumberPasses, gate.objectIndex, 1, 1, &who) != 0;
+    return numberOf(at, ObjectNumberPasses, gate.objectIndex, true, true, &who) != 0;
 }
 
 int adventureExperience(const hero& who, const NewmapCell& cell, const type_point& at)
 {
     if (cell.type != TRAINING_GROUNDS || (who.TrainingGroundFlags & (1UL << cell.GetItemId())))
         return 0;
-    return min(10000000, max(0, numberOf(at, ObjectNumberExperience, -1, 1000, 1000, &who)));
+    return min(10000000, max(0, numberOf(at, ObjectNumberExperience, CatalogIdNone, 1000, 1000, &who)));
 }
 
 void weekStarted()
@@ -408,7 +409,7 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
     Glance shown;
     int i;
     for (i = 0; i < Glance::Pictures; ++i) {
-        shown.kinds[i] = -1;
+        shown.kinds[i] = const_no_resource;
         shown.numbers[i] = 0;
     }
     if (!popup)
@@ -418,14 +419,14 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
     Looking e = {0};
     LookingResult r = {{0}};
     e.object = entrance(*cell, at);
-    e.hero = who && inPlay(*who) ? who->id : -1;
+    e.hero = who && inPlay(*who) ? who->id : eHeroNone;
     e.player = player;
     e.popup = popup;
     e.label = namingMap();
     strncpy(e.text, text, sizeof(e.text) - 1);
     strncpy(r.text, text, sizeof(r.text) - 1);
     for (i = 0; i < Glance::Pictures; ++i)
-        r.pictures[i].kind = -1;
+        r.pictures[i].kind = const_no_resource;
     if (!emit(e, r))
         return shown;
     r.text[sizeof(r.text) - 1] = 0;
@@ -448,10 +449,10 @@ Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, arm
       m_yields(left && attack == &left->heroArmy), m_deputy(NULL), m_outer(s_current)
 {
     const hero* leaders[2] = { left, right };
-    m_armies[0] = attack;
-    m_armies[1] = defense;
-    m_players[0] = left ? int(left->playerOwner) : -1;
-    m_players[1] = defender;
+    m_armies[COMBAT_ATTACKER] = attack;
+    m_armies[COMBAT_DEFENDER] = defense;
+    m_players[COMBAT_ATTACKER] = left ? int(left->playerOwner) : NO_PLAYER;
+    m_players[COMBAT_DEFENDER] = defender;
     for (int side = 0; side < 2; ++side) {
         m_standIns[side] = NULL;
         m_came[side] = m_heroes[side] = World::heroHandle(leaders[side]);
@@ -459,7 +460,7 @@ Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, arm
         if (m_armies[side])
             m_before[side] = *m_armies[side];
         if (unsigned(m_players[side]) >= kNumPlayers)
-            m_players[side] = -1;
+            m_players[side] = NO_PLAYER;
         else if (gpGame->IsHuman(m_players[side]))
             m_human = true;
     }
@@ -530,7 +531,7 @@ int Encounter::sideOf(const hero* who)
 bool Encounter::fighting(int hero)
 {
     for (const Encounter* one = s_current; one; one = one->m_outer)
-        if (hero >= 0 && (one->m_came[0] == hero || one->m_came[1] == hero))
+        if (hero >= 0 && (one->m_came[COMBAT_ATTACKER] == hero || one->m_came[COMBAT_DEFENDER] == hero))
             return true;
     return false;
 }
@@ -577,7 +578,7 @@ void Encounter::fights(int side, hero* leader)
 void Encounter::leave(int side)
 {
     m_standIns[side] = NULL;
-    m_heroes[side] = -1;
+    m_heroes[side] = eHeroNone;
 }
 
 void Encounter::fought(int side, bool won, bool escaped)
@@ -596,7 +597,7 @@ void Encounter::fought(int side, bool won, bool escaped)
     const bool own = m_armies[side] == &who->heroArmy;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         const bool filled = own && m_before[side].armies[slot] != eCreatureNone && m_before[side].numTroops[slot] > 0;
-        e.army[slot].unit = filled ? int(m_before[side].armies[slot]) : -1;
+        e.army[slot].unit = filled ? int(m_before[side].armies[slot]) : eCreatureNone;
         e.army[slot].count = filled ? int(m_before[side].numTroops[slot]) : 0;
     }
     emit(e, r);
@@ -678,14 +679,14 @@ void scenarioReady(bool loading)
 static int numbered(const hero& who)
 {
     const int side = Encounter::sideOf(&who);
-    return side >= 0 ? kNumHeroes + side : unsigned(who.id) < kNumHeroes ? int(who.id) : -1;
+    return side >= 0 ? kNumHeroes + side : unsigned(who.id) < kNumHeroes ? int(who.id) : eHeroNone;
 }
 
 int heroNumber(int what, const hero* who, int value, int base, int id, int amount)
 {
     if (!handles(onHeroNumber) || !gpGame || !running())
         return value;
-    HeroNumber e = { what, who ? numbered(*who) : -1, id, amount, base };
+    HeroNumber e = { what, who ? numbered(*who) : eHeroNone, id, amount, base };
     HeroNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }
@@ -781,7 +782,7 @@ template <class Input>
 static void fill(Input& e, const ScreenPlace& place)
 {
     e.screen = place.screen;
-    e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1;
+    e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : NO_PLAYER;
     e.hero = World::heroHandle(place.who);
     e.town = place.where ? place.where->id : -1;
 }
@@ -855,7 +856,7 @@ void townScreenClosed(const town* site)
 {
     if (!handles(onScreenClosed) || !gpGame || !running() || !site)
         return;
-    ScreenClosed e = { ScreenTown, unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1, site->id };
+    ScreenClosed e = { ScreenTown, unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : NO_PLAYER, site->id };
     ScreenClosedResult r;
     emit(e, r);
     World::settle();
@@ -916,7 +917,7 @@ int nightMana(const hero& who, int points)
 
 int expertRank(const hero& who, int skill)
 {
-    return min(5, max(int(eMasteryExpert), heroNumber(HeroNumberRank, &who, eMasteryExpert, eMasteryExpert, skill)));
+    return min(int(CatalogMasteryGrandmaster), max(int(eMasteryExpert), heroNumber(HeroNumberRank, &who, eMasteryExpert, eMasteryExpert, skill)));
 }
 
 int discount(const hero* who) { return who ? min(90, max(0, heroNumber(HeroNumberBargain, who, 0))) : 0; }
@@ -927,7 +928,7 @@ static void copyText(char* out, unsigned size, const char* text)
     out[size - 1] = 0;
 }
 
-static bool heroText(const hero& who, int what, HeroTextResult& r, int id = -1)
+static bool heroText(const hero& who, int what, HeroTextResult& r, int id = eSecSkillNone)
 {
     if (!handles(onHeroText) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
         return false;
@@ -1027,7 +1028,7 @@ static int spellNumber(SpellNumberNames what, const hero& who, int spell, int va
     if (!handles(onSpellNumber) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || unsigned(spell) >= kNumSpells)
         return value;
     SpellNumber e = { what, numbered(who), spell, value, who.GetPrimarySkill(ePriSkillPower),
-                      max(0, min(3, int(const_cast<hero&>(who).get_spell_level(SpellID(spell))))), true };
+                      max(0, min(int(eMasteryExpert), int(const_cast<hero&>(who).get_spell_level(SpellID(spell))))), true };
     SpellNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }
@@ -1043,7 +1044,7 @@ bool pricesListed(const hero& who)
     if (&who == s_reader)
         return true;
     const combatManager* battle = battleOpen() ? gpCombatManager : NULL;
-    return battle && !battle->InPlacementPhase && (battle->Heroes[0] == &who || battle->Heroes[1] == &who);
+    return battle && !battle->InPlacementPhase && (battle->Heroes[COMBAT_ATTACKER] == &who || battle->Heroes[COMBAT_DEFENDER] == &who);
 }
 
 int spellPrice(const hero& who, int spell, int points) { return max(0, spellNumber(SpellNumberPrice, who, spell, points)); }
@@ -1062,7 +1063,7 @@ int spellExtent(int what, const hero* who, int spell, int value, int base, int p
 {
     if (!handles(onSpellNumber) || !gpGame || !running() || unsigned(spell) >= kNumSpells || unsigned(rank) > eMasteryExpert)
         return value;
-    SpellNumber e = { what, who ? numbered(*who) : -1, spell, base, power, rank, ordered };
+    SpellNumber e = { what, who ? numbered(*who) : eHeroNone, spell, base, power, rank, ordered };
     SpellNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }

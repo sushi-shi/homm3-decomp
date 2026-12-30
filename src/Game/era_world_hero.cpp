@@ -253,7 +253,7 @@ int heroSpellCost(hero& self, Call& c)
 int heroSummons(hero& self, Call& c)
 {
     const int id = c.args[0];
-    if (id < eSpellSummonFireElemental || id > eSpellSummonAirElemental)
+    if (!summonsElemental(id))
         return fault(c, "this spell summons nothing");
     int unit = get_elemental_type(SpellID(id));
     const int count = elemental(&self, id, self.GetPrimarySkill(ePriSkillPower), self.get_spell_level(SpellID(id)), unit);
@@ -289,7 +289,7 @@ static bool present(const hero& who)
 int heroCast(hero& self, Call& c)
 {
     const int spell = c.args[0], owner = self.playerOwner, mana = self.mana;
-    if (unsigned(spell) >= kNumAdventureSpells)
+    if (!adventureSpell(spell))
         return fault(c, "expected a spell of the adventure map");
     if (unsigned(owner) >= kNumPlayers || !present(self))
         return refuse(c, "the hero is not on the map");
@@ -351,6 +351,7 @@ int heroBlessed(hero& self, Call& c)
     return fault(c, "a visit to this kind of object leaves no mark on the hero");
 }
 
+
 int heroDistance(hero& self, Call& c)
 {
     const int cost = c.args[0] < 0 ? -1 : distanceTo(self, squarePoint(c.args[0]));
@@ -380,7 +381,7 @@ int heroSelect(hero& self, Call& c)
 {
     if (!watching() || self.playerOwner != giCurPlayer || !gpAdvManager || !gpAdvManager->advWindow)
         return refuse(c, "the hero serves somebody else");
-    gpAdvManager->SetHeroContext(THeroID(self.id), 0, false, true);
+    gpAdvManager->SetHeroContext(THeroID(self.id), BETWEEN_HERO_MOVES, false, true);
     return Done;
 }
 
@@ -393,7 +394,7 @@ int heroDismiss(hero& self, Call& c)
     if (watching() && gpAdvManager->advWindow) {
         gpAdvManager->Reseed(0, 0);
         gpAdvManager->UpdateRadar(true, true, false, false, false);
-        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
+        gpAdvManager->advWindow->UpdateHeroLocators(KEEP_LOCATOR_TOP, true, true);
         gpAdvManager->RedrawAdvScreen(true, true);
     }
     return Done;
@@ -608,7 +609,7 @@ int heroStandsFor(hero&, Call& c) { return number(c, heroHandle(Encounter::repre
 int heroAppoint(hero& self, Call& c)
 {
     const hero* likeness = findHero(c.args[1]);
-    if (!likeness || unsigned(c.args[2]) >= kNumHeroClasses || c.args[3] < 1 || c.args[3] > 74)
+    if (!likeness || unsigned(c.args[2]) >= kNumHeroClasses || c.args[3] < 1 || c.args[3] > HighestLevel)
         return fault(c, "expected a hero for the portrait, a class and a level of 1 to 74");
     if (!validName(c.text, sizeof(self.name) - 1))
         return refuse(c, "a hero's name has 1 to 12 characters without %");
@@ -673,9 +674,12 @@ int heroSetSkill(hero& self, Call& c)
     return Done;
 }
 
+// The numbers of the machines in era_machines.cpp.
+
 static int machineSlot(int creature)
 {
-    return creature == eCreatureBallista ? 0 : creature == eCreatureAmmoCart ? 1 : creature == eCreatureFirstAidTent ? 2 : -1;
+    return creature == eCreatureBallista ? BallistaMachine : creature == eCreatureAmmoCart ? CartMachine
+        : creature == eCreatureFirstAidTent ? TentMachine : -1;
 }
 
 int heroMachines(hero& self, Call& c)
@@ -736,7 +740,7 @@ int heroBareSkills(hero& self, Call& c)
 {
     const Undressed bare(&self);
     for (int i = 0; i < kNumSecSkills; ++i)
-        append(c, min(3, int(self.SSLevel[i])));
+        append(c, min(int(eMasteryExpert), int(self.SSLevel[i])));
     return Done;
 }
 
@@ -746,13 +750,13 @@ int heroRetrain(hero& self, Call& c)
     if (unsigned(from) >= kNumSecSkills || unsigned(into) >= kNumSecSkills)
         return fault(c, "unknown secondary skill");
     const Undressed bare(&self);
-    const int rank = min(3, int(self.SSLevel[from]));
+    const int rank = min(int(eMasteryExpert), int(self.SSLevel[from]));
     const bool joined = joinedSkill(from);
     if (!rank || self.SSLevel[into] || from == into || (joined && joinedSkill(into)))
         return refuse(c, "the hero has to know the one skill and lack the other");
     for (int i = 0; i < kNumSecSkills; ++i)
         if (i == from || (joined && joinedSkill(i)))
-            setSkill(&self, i, 0);
+            setSkill(&self, i, eMasteryNone);
     setSkill(&self, into, rank);
     return Done;
 }
@@ -836,12 +840,12 @@ int heroLastStep(hero& self, Call& c)
 
 int heroDisguise(hero& self, Call& c)
 {
-    return number(c, unsigned(self.disguiseLevel) <= eMasteryExpert ? int(self.disguiseLevel) : -1);
+    return number(c, unsigned(self.disguiseLevel) <= eMasteryExpert ? int(self.disguiseLevel) : eMasteryInvalid);
 }
 
 int heroDisguiseSet(hero& self, Call& c)
 {
-    if (c.args[0] < -1 || c.args[0] > eMasteryExpert)
+    if (c.args[0] < eMasteryInvalid || c.args[0] > eMasteryExpert)
         return fault(c, "a rank of Disguise is 0 to 3, or -1 without it");
     self.disguiseLevel = c.args[0] < 0 ? eMasteryInvalid : TSkillMastery(c.args[0]);
     return Done;
@@ -887,7 +891,7 @@ int heroTeleport(hero& self, Call& c)
     if (self.playerOwner != giCurPlayer) {
         gpAdvManager->DemobilizeCurrHero(false, true);
         gpCurPlayer->currHero = eHeroNone;
-        gpAdvManager->SetHeroContext(shown, 0, false, true);
+        gpAdvManager->SetHeroContext(shown, BETWEEN_HERO_MOVES, false, true);
     }
     return Done;
 }

@@ -1,5 +1,6 @@
 #ifndef HOMM3_ERA_WALLPAPER_H
 #define HOMM3_ERA_WALLPAPER_H
+#include "era_choices.h"
 #include "era_menu_list.h"
 class Bitmap16Bit;
 class widget;
@@ -26,6 +27,6 @@ void showScenarioLogo(heroWindow* window, bool visible);
 
 // ERA's buttons and titles have soft edges. Before one is drawn again, the background of the
 // menu comes back below it. A picture without a frame is not from a .def.
-void restoreMenu(const widget& part, const char* picture, int frame = -1);
+void restoreMenu(const widget& part, const char* picture, int frame = CatalogFrameNone);
 }
 #endif

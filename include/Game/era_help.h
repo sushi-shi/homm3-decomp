@@ -3,6 +3,9 @@
 #include <string>
 #include <vector>
 
+#include "era_choices.h"
+#include "town_type.h"
+
 class heroWindow;
 
 // The help of the mods, "ERA_HelpDialog.era": what they write about themselves, their keys,
@@ -16,14 +19,14 @@ class HelpQuery {
 
 public:
     explicit HelpQuery(const std::string& query);
-    bool matches(const std::string& title, int id = -1) const;
+    bool matches(const std::string& title, int id = CatalogIdNone) const;
 };
 
 // Opens it over the window that is open. Does nothing while it is open already.
 void helpWindow();
 // A quick view belongs to a town or a garrison. F1 uses the town type
 // only while a quick view of this kind is on top.
-void helpAboutTown(const heroWindow* view, int townType = -1);
+void helpAboutTown(const heroWindow* view, int townType = eTownNeutral);
 int townForHelp(const heroWindow* top);
 }
 #endif

@@ -6,6 +6,7 @@
 #include "mapcell.h"
 #include "resourcemanager.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_cells.h"
 #include "era_store.h"
 #include "era_town_looks.h"
@@ -20,7 +21,10 @@ const char lookColumn[] = "town.look", closedColumn[] = "town.closed";
 enum { Looks = 4 };
 }
 
-int townLook(const town& city) { return plugins() ? Store::get(lookColumn, Store::ScopeTown, city.id) : 0; }
+int townLook(const town& city)
+{
+    return plugins() ? Store::get(lookColumn, Store::ScopeTown, city.id) : CatalogTownLookWhole;
+}
 bool townClosed(const town& city) { return plugins() && Store::get(closedColumn, Store::ScopeTown, city.id) != 0; }
 
 void redrawTown(town& city)

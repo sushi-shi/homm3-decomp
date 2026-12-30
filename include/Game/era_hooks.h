@@ -2,6 +2,8 @@
 #define HOMM3_ERA_HOOKS_H
 
 #include "armygrp.h"
+#include "era_choices.h"
+#include "era_none.h"
 #include "era_actor.h"
 
 #include <limits.h>
@@ -163,8 +165,8 @@ struct ScreenPlace {
     const char* button;   // of a rule, empty for the game's own
     const hero* who;
     const town* where;
-    ScreenPlace(int screen, int item, int slot = -1)
-        : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(0), where(0) {}
+    ScreenPlace(int screen, int item, int slot = NoRow)
+        : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(NULL), where(NULL) {}
 };
 // The player leaves the town screen, which is still there.
 void townScreenClosed(const town* site);
@@ -175,7 +177,7 @@ bool homeFight();
 bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at);
 bool keyPressed(const ScreenPlace& place, int key, int modifiers);
 // A number that depends on a hero, see `heroNumber` in era/schema.py.
-int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, int amount = 1);
+int heroNumber(int what, const hero* who, int value, int base = 0, int id = CatalogIdNone, int amount = 1);
 // What fights beside the troops of a hero is worth to the computer, 0 for
 // nobody. Such a hero defends a town without any troops.
 int companyWorth(int hero);

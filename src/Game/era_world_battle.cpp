@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_none.h"
 #include "era_gifts.h"
 #include "era_troops.h"
 #include "era_factions.h"
@@ -42,7 +43,7 @@ namespace World {
 // so a handle dies with its stack and never reaches the next one in the slot.
 combatManager* findBattle(int id)
 {
-    return id == 0 && battleOpen() ? gpCombatManager : NULL;
+    return id == RunningBattle && battleOpen() ? gpCombatManager : NULL;
 }
 
 army* findStack(int id)
@@ -60,11 +61,6 @@ army* findStack(int id)
 }
 
 static bool validSide(int side) { return unsigned(side) < 2; }
-
-static bool combatSpell(int spell)
-{
-    return spell >= eSpellFirstCombatSpell && spell < kNumSpellsAndCreatureEffects;
-}
 
 static bool standing(const army& stack)
 {
@@ -176,7 +172,7 @@ void endTimedChanges()
 
 // ---------------------------------------------------------------- Battle
 
-int gameBattle(Call& c) { return handle(c, battleOpen() ? 0 : -1); }
+int gameBattle(Call& c) { return handle(c, battleOpen() ? int(RunningBattle) : -1); }
 int battleRound(combatManager&, Call& c) { return number(c, max(0, roundNow() + 1)); }
 int battleAttempt(combatManager&, Call& c) { return number(c, Era::battleAttempt()); }
 int battlePlacement(combatManager& self, Call& c) { return number(c, self.InPlacementPhase); }
@@ -190,8 +186,9 @@ int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown 
 int battleMaySurrender(combatManager& self, Call& c)
 {
     const int side = self.currControl;
-    const bool heroes = validSide(side) && self.Heroes[0] && self.Heroes[1] && unsigned(self.iPlayer[0]) < kNumPlayers &&
-                        unsigned(self.iPlayer[1]) < kNumPlayers && !randomLeader();
+    const bool heroes = validSide(side) && self.Heroes[COMBAT_ATTACKER] && self.Heroes[COMBAT_DEFENDER] &&
+                        unsigned(self.iPlayer[COMBAT_ATTACKER]) < kNumPlayers &&
+                        unsigned(self.iPlayer[COMBAT_DEFENDER]) < kNumPlayers && !randomLeader();
     const widget* button = self.mainWindow ? self.mainWindow->GetWidget(TCombatWindow::COMBAT_SURRENDER_ID) : NULL;
     return number(c, heroes && !(self.combatTown && side == COMBAT_DEFENDER) &&
                      !(button && (button->status & widget::WIDGET_DIMMED)));
@@ -199,7 +196,8 @@ int battleMaySurrender(combatManager& self, Call& c)
 
 int battleRansom(combatManager& self, Call& c)
 {
-    return number(c, validSide(self.currControl) && self.Heroes[0] && self.Heroes[1] ? self.get_surrender_cost() : -1);
+    return number(c, validSide(self.currControl) && self.Heroes[COMBAT_ATTACKER] && self.Heroes[COMBAT_DEFENDER]
+                     ? self.get_surrender_cost() : -1);
 }
 
 int battleOfferRematch(combatManager&, Call& c)
@@ -255,17 +253,17 @@ int spellMastery(combatManager& battle, int side, int spell, const army* target)
 {
     hero* caster = battle.Heroes[side];
     const SpellID id = SpellID(spell);
-    if (!caster || !combatSpell(spell) || !caster->is_in_spellbook(id) ||
+    if (!caster || !combatEffect(spell) || !caster->is_in_spellbook(id) ||
         caster->GetManaCost(id, battle.ArmyGroups[1 - side], battle.m_magicTerrain) > caster->mana ||
         !battle.ValidSpellTargetArmy(id, side, target, true, combatManager::eCasterHero))
-        return -1;
+        return eMasteryInvalid;
     return caster->get_spell_level(id, battle.m_magicTerrain);
 }
 
 int battleMastery(combatManager& self, Call& c)
 {
     const army* target = findStack(c.args[2]);
-    if (!validSide(c.args[0]) || !combatSpell(c.args[1]) || !target)
+    if (!validSide(c.args[0]) || !combatEffect(c.args[1]) || !target)
         return fault(c, "expected a side, a battle spell and a stack");
     return number(c, spellMastery(self, c.args[0], c.args[1], target));
 }
@@ -388,7 +386,7 @@ int battleAllows(combatManager& self, Call& c)
 int battleTargets(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1];
-    if (!validSide(side) || !combatSpell(spell))
+    if (!validSide(side) || !combatEffect(spell))
         return fault(c, "expected a side and a battle spell");
     for (int group = 0; group < 2 && self.Heroes[side]; ++group)
         for (int slot = 0; slot < self.numArmies[group] && slot < combatManager::MAX_COMBAT_ARMIES; ++slot) {
@@ -405,7 +403,7 @@ int battleRecast(combatManager& self, Call& c)
     const int side = c.args[0];
     if (!validSide(side) || !self.Heroes[side])
         return refuse(c, "no hero leads this side");
-    self.bSpellsCast[side] = 0;
+    self.bSpellsCast[side] = false;
     if (visible(self) && side == self.currControl && self.IsLocalHuman[side])
         self.mainWindow->WidgetClearStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
                                            widget::WIDGET_DIMMED | widget::WIDGET_DIMMED_NODRAW);
@@ -415,7 +413,7 @@ int battleRecast(combatManager& self, Call& c)
 int battleSpellCost(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1];
-    if (!validSide(side) || !combatSpell(spell))
+    if (!validSide(side) || !combatEffect(spell))
         return fault(c, "expected a side and a battle spell");
     if (!self.Heroes[side])
         return refuse(c, "no hero can cast it");
@@ -452,7 +450,7 @@ int battleSummon(combatManager& self, Call& c)
 {
     const int side = c.args[0], unit = c.args[1], count = c.args[2], hex = c.args[3];
     if (!validSide(side) || count < 1 ||
-        (!ordinaryUnit(unit) && !figureUnit(unit) && (unit < eCreatureCatapult || unit > eCreatureAmmoCart)))
+        (!ordinaryUnit(unit) && !commanderUnit(unit) && !IsSiegeWeapon(TCreatureType(unit))))
         return fault(c, "a summons needs a side, a creature of this map and a positive count");
     const TCreatureTypeTraits& t = akCreatureTypeTraits[unit];
     if (count > INT_MAX / max(1, int(t.hitPoints)))
@@ -524,7 +522,7 @@ static bool twoTargets(int spell) { return spell == eSpellTeleport || spell == e
 int battleCast(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1], hex = c.args[2], rank = c.args[3], power = c.args[4];
-    if (!validSide(side) || !combatSpell(spell) || twoTargets(spell) || unsigned(rank) > eMasteryExpert || power < 0)
+    if (!validSide(side) || !combatEffect(spell) || twoTargets(spell) || unsigned(rank) > eMasteryExpert || power < 0)
         return fault(c, "a spell needs a side, a battle spell with one target, a rank from 0 to 3 and its power");
     if (!self.Heroes[side])
         return refuse(c, "no hero can cast it");
@@ -544,7 +542,7 @@ int battleCast(combatManager& self, Call& c)
 int battleCastScroll(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1], hex = c.args[2], landing = c.args[3];
-    if (!validSide(side) || unsigned(spell) >= kNumSpells || !combatSpell(spell) || spell == eSpellSacrifice ||
+    if (!validSide(side) || !combatSpell(spell) || spell == eSpellSacrifice ||
         (spell == eSpellTeleport) != combatManager::ValidHex(landing))
         return fault(c, "expected a side, a battle spell, its hex and for Teleport alone another one");
     if (!self.Heroes[side] || !scrollAllowed(self, spell))
@@ -574,7 +572,7 @@ int battleCastScroll(combatManager& self, Call& c)
 int battleCastAsHero(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1], hex = c.args[2];
-    if (!validSide(side) || unsigned(spell) >= kNumSpells || !combatSpell(spell) || twoTargets(spell))
+    if (!validSide(side) || !combatSpell(spell) || twoTargets(spell))
         return fault(c, "expected a side and a hero's battle spell with one target");
     if (!self.can_cast_spells(ECombatSide(side), true))
         return refuse(c, "no hero can cast it");
@@ -759,7 +757,7 @@ int stackRepliesSet(army& self, Call& c) { return writeStat(self, c, StatReplies
 
 int stackIs(army& self, Call& c)
 {
-    if (c.args[0] >= TraitFearless && c.args[0] < TraitEnd)
+    if (addedTrait(c.args[0]))
         return number(c, marked(&self, StackTrait(c.args[0])));
     if (unsigned(c.args[0]) >= 32)
         return fault(c, "unknown trait");
@@ -815,7 +813,7 @@ int stackEffects(army& self, Call& c)
 
 int stackAccepts(army& self, Call& c)
 {
-    if (!combatSpell(c.args[0]) || !validSide(c.args[1]))
+    if (!combatEffect(c.args[0]) || !validSide(c.args[1]))
         return fault(c, "expected a battle spell and a side");
     return number(c, gpCombatManager->ValidSpellTargetArmy(SpellID(c.args[0]), c.args[1], &self, true,
                                                            combatManager::eCasterCreature));
@@ -823,7 +821,7 @@ int stackAccepts(army& self, Call& c)
 
 int stackResistance(army& self, Call& c)
 {
-    if (!combatSpell(c.args[0]) || !validSide(c.args[1]))
+    if (!combatEffect(c.args[0]) || !validSide(c.args[1]))
         return fault(c, "expected a battle spell and a side");
     const float chance = gpCombatManager->SpellCastWorkChance(SpellID(c.args[0]), c.args[1], &self, false, true,
                                                               combatManager::eCasterHero);
@@ -832,7 +830,7 @@ int stackResistance(army& self, Call& c)
 
 int stackResist(army& self, Call& c)
 {
-    if (!combatSpell(c.args[0]) || !validSide(c.args[1]))
+    if (!combatEffect(c.args[0]) || !validSide(c.args[1]))
         return fault(c, "expected a battle spell and a side");
     return gpCombatManager->SpellCastWorks(SpellID(c.args[0]), c.args[1], &self, false,
                                            combatManager::eCasterCreature) ? refuse(c, "the spell takes hold") : Done;
@@ -850,21 +848,21 @@ int stackDamage(army& self, Call& c)
     if (*c.text)
         gpCombatManager->damage_message(c.text, 1, damage, &self, killed);
     if (damage > 0)
-        gpCombatManager->PowEffect(eSpellEffectNone, 1);
+        gpCombatManager->PowEffect(eSpellEffectNone, true);
     return number(c, killed);
 }
 
 int stackLose(army& self, Call& c)
 {
     const int effect = c.args[1];
-    if (c.args[0] < 1 || effect < -1 || effect >= kNumSpellEffects)
+    if (c.args[0] < 1 || effect < eSpellEffectNone || effect >= kNumSpellEffects)
         return fault(c, "a loss needs a positive amount and a picture effect or -1");
     if (!standing(self))
         return refuse(c, "the stack has fallen");
     const int before = self.numTroops;
     self.Damage(min(c.args[0], Era::stackHealth(self.numTroops, self.sMonInfo.hitPoints, self.residualDamage)));
     self.bShowPowEffect = effect >= 0;
-    gpCombatManager->PowEffect(TSpellEffectID(effect), 1);
+    gpCombatManager->PowEffect(TSpellEffectID(effect), true);
     gpCombatManager->checkRebirth();
     return number(c, before - max(0, int(self.numTroops)));
 }
@@ -949,7 +947,7 @@ int stackImbue(army& self, Call& c)
 
 int stackDispel(army& self, Call& c)
 {
-    if (!combatSpell(c.args[0]))
+    if (!combatEffect(c.args[0]))
         return fault(c, "unknown spell");
     if (!self.spellInfluence[c.args[0]])
         return refuse(c, "the spell is not on the stack");
@@ -974,7 +972,7 @@ int stackChange(army& self, Call& c)
 
 int stackMark(army& self, Call& c)
 {
-    if (c.args[0] >= TraitFearless && c.args[0] < TraitEnd) {
+    if (addedTrait(c.args[0])) {
         markStack(self, c.args[0], c.args[1] != 0);
         return Done;
     }
@@ -991,7 +989,7 @@ int stackMark(army& self, Call& c)
 
 static GivenSpell spellOf(const army& self)
 {
-    GivenSpell cast = {-1, 0, 0, 0};
+    GivenSpell cast = {eSpellNone, eMasteryNone, 0, 0};
     castsGiven(self, cast);
     return cast;
 }
@@ -1002,7 +1000,7 @@ int stackSpellPower(army& self, Call& c) { return number(c, spellOf(self).power)
 
 int stackSpellSet(army& self, Call& c)
 {
-    if (c.args[0] != -1 && (!combatSpell(c.args[0]) || c.args[0] >= kNumSpells))
+    if (c.args[0] != eSpellNone && !combatSpell(c.args[0]))
         return fault(c, "a stack casts a battle spell of a hero, or -1 for none");
     GivenSpell cast = spellOf(self);
     cast.spell = c.args[0];
@@ -1042,19 +1040,22 @@ int stackSpellEffectSet(army& self, Call& c)
     return Done;
 }
 
+// The texts of a badge. The last one can be left out.
+enum { HintWord, TextWord, LetterWord, Words };
+
 int stackBadge(army& self, Call& c)
 {
     std::vector<std::string> words;
     splitRows(c.more, words);
     Badge badge;
-    if (!strlen(c.text) || c.args[1] < 0 || words.size() < 2 || words.size() > 3)
+    if (!strlen(c.text) || c.args[1] < 0 || words.size() < LetterWord || words.size() > Words)
         return fault(c, "a badge needs a .def file, a frame, a hint and an explanation");
     badge.sprite = c.text;
     badge.frame = c.args[1];
-    badge.hint = words[0];
-    badge.text = words[1];
-    if (words.size() == 3)
-        badge.letter = words[2];
+    badge.hint = words[HintWord];
+    badge.text = words[TextWord];
+    if (words.size() == Words)
+        badge.letter = words[LetterWord];
     giveBadge(self, badge);
     return Done;
 }
@@ -1082,10 +1083,10 @@ int stackTrap(army& self, Call& c)
         return fault(c, "only Quicksand and Land Mine lie in hiding");
     combatManager& battle = *gpCombatManager;
     if (!standing(self) || !combatManager::ValidHex(hex) || combatManager::InInvisibleColumn(hex) ||
-        (battle.cell[hex].attributes & 0x3F) || battle.cell[hex].HasArmy() || battle.cell[hex].iBodiesInHex)
+        (battle.cell[hex].attributes & hexcell::IS_OBSTACLIZED) || battle.cell[hex].HasArmy() || battle.cell[hex].iBodiesInHex)
         return refuse(c, "something is there");
     const int previous = s_trap, quick = gConfig.QuickCombat;
-    gConfig.QuickCombat = 1;
+    gConfig.QuickCombat = true;
     s_trap = hex + 1;
     castAs(self, spell, hex, eMasteryExpert, 3, false);
     s_trap = previous;
@@ -1117,7 +1118,7 @@ int blastDamage(int spell, int usual)
 int blastReaches(const army& target, int spell)
 {
     const army* caster = s_blast && s_blast->spares && s_blast->casts(spell) ? findStack(s_blast->stack) : NULL;
-    return caster ? &target != caster && target.group != caster->get_controlling_side() : -1;
+    return caster ? &target != caster && target.group != caster->get_controlling_side() : NotSet;
 }
 
 int stackBlast(army& self, Call& c)
@@ -1138,7 +1139,7 @@ int stackBlast(army& self, Call& c)
 int stackCast(army& self, Call& c)
 {
     const int spell = c.args[0], hex = c.args[1], rank = c.args[2], power = c.args[3];
-    if (!combatSpell(spell) || twoTargets(spell) || unsigned(rank) > eMasteryExpert || power < 0)
+    if (!combatEffect(spell) || twoTargets(spell) || unsigned(rank) > eMasteryExpert || power < 0)
         return fault(c, "a spell needs a battle spell with one target, a rank from 0 to 3 and its power");
     if (!standing(self))
         return refuse(c, "the stack has fallen");
@@ -1206,7 +1207,7 @@ int stackSplash(army& self, Call& c)
         return fault(c, "a splash needs a positive base damage");
     i32 damage = 0, killed = 0;
     self.DamageEnemy(target, &damage, &killed, c.args[2] != 0, true, NULL, c.args[1]);
-    gpCombatManager->PowEffect(eSpellEffectNone, 1);
+    gpCombatManager->PowEffect(eSpellEffectNone, true);
     gpCombatManager->damage_message(self.GetName(), self.numTroops, damage, target, killed);
     return Done;
 }
@@ -1368,7 +1369,7 @@ int stackDismiss(army& self, Call& c)
         self.sMonInfo.attributes |= creatureSacrificed | creatureGreyColoring;
         self.bAllUnitsKilled = true;
         self.numTroops = self.origNumTroops = 0;
-        battle.PowEffect(eSpellEffectSacrifice_Slay, 1);
+        battle.PowEffect(eSpellEffectSacrifice_Slay, true);
         return Done;
     }
     self.remove_aura();

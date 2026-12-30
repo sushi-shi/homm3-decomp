@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_creatures.h"
 #include "era_troops.h"
 
 #include "terrain.h"
@@ -1646,7 +1647,7 @@ static TCreatureType transformation(TCreatureType type)
     case eCreatureEmissaryOfLore:
         return type;
     default:
-        return type < eCreatureSupremeArchangel ? type : eCreatureSkeleton;
+        return Era::addedUnit(type) ? eCreatureSkeleton : type;
     }
 }
 

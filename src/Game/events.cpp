@@ -1183,7 +1183,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
     currentGenerator = &gpGame->generatorPool[generatorId];
     if (currentGenerator->get_owner() == giCurPlayer) {
         Era::UpgradeVisit visit = { generator_name };
-        for (i32 offer = 0; offer < 4; ++offer)
+        for (i32 offer = 0; offer < GENERATOR_CREATURE_SLOTS; ++offer)
             visit.creatures[offer] = currentGenerator->type[offer];
         visit.offer(current_hero, human_player);
     }
@@ -2161,7 +2161,7 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
     if (!human_player && cell->extraInfo == 0)
         return;
     if (cell->extraInfo) {
-        Era::UpgradeVisit visit = { gQuickViewText[cell->type], {cell->objectIndex, -1, -1, -1} };
+        Era::UpgradeVisit visit = { gQuickViewText[cell->type], {cell->objectIndex, eCreatureNone, eCreatureNone, eCreatureNone} };
         visit.offer(current_hero, human_player);
     }
     if (human_player) {
@@ -2188,7 +2188,7 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
 static void resourceNotice(advManager& manager, i32 type, i32 amount)
 {
     char prompt[200];
-    strcpy(prompt, type == 7 ? "Mithril" : gResourceNames[type]);
+    strcpy(prompt, type == Era::CatalogResourceMithril ? "Mithril" : gResourceNames[type]);
     prompt[0] = tolower(prompt[0]);
     sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT], prompt);
     manager.BVResMsg(gText, type, amount);
@@ -2978,7 +2978,7 @@ static void receiveBand(hero* h, armyGroup& band, bool human)
         if (type == eCreatureNone || count <= 0 || h->heroArmy.Add(type, count))
             continue;
         // The AI purchaser accepts one signed short per offer.
-        const i32 first = min(32767, count);
+        const i32 first = min(SHRT_MAX, count);
         AI_join_decision(h, type, i16(first));
         if (count > first && h->heroArmy.IsMember(type))
             h->heroArmy.Add(type, count - first);
@@ -5292,7 +5292,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     loans.close();
     Era::forgetPlacement(leftHero, rightHero);
     if (computers)
-        gConfig.QuickCombat = 1;
+        gConfig.QuickCombat = true;
     if (!rightHuman && !leftHuman && !replay && !computers) {
         NewmapCell* target = gpGame->get_cell(point);
         // Retail bug: a battle without a human player leaves before the
@@ -5402,7 +5402,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         Era::Rematch rematch(leftHero, leftArmyGroup, iRightPlayer, rightTown, rightHero,
                              rightArmyGroup);
         for (;;) {
-            bShowIt = 1;
+            bShowIt = true;
             {
                 gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
                                              rightTown, rightHero, rightArmyGroup,

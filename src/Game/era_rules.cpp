@@ -107,15 +107,15 @@ void restoreTraits()
 
 // The higher ranks share the base skill name. Their descriptions belong
 // to the same scenario as the ordinary ranks, never to the last hero viewed.
-static const char* s_masterSkills[kNumSecSkills][2];
+static const char* s_masterSkills[kNumSecSkills][CatalogMasteryGrandmaster - eMasteryExpert];
 
 static const char* skillDescription(int skill, int rank)
 {
-    if (unsigned(skill) >= kNumSecSkills || rank < 1 || rank > 5)
+    if (unsigned(skill) >= kNumSecSkills || rank < eMasteryBasic || rank > CatalogMasteryGrandmaster)
         return "";
-    if (rank > kNumMasteries && s_masterSkills[skill][rank-4])
-        return s_masterSkills[skill][rank-4];
-    return aSecSkillTable[skill].m_levelDescriptions[min(rank,3)-1];
+    if (rank > kNumMasteries && s_masterSkills[skill][rank-CatalogMasteryMaster])
+        return s_masterSkills[skill][rank-CatalogMasteryMaster];
+    return aSecSkillTable[skill].m_levelDescriptions[min(rank,int(eMasteryExpert))-eMasteryBasic];
 }
 
 const char* skillText(const hero* who, int skill)
@@ -166,7 +166,8 @@ static const char** textCell(int kind, int id, int rank, unsigned& longest)
             return &aSecSkillTable[id].m_name;
         }
         // The higher ranks have texts of their own beside the three rows.
-        return rank > kNumMasteries ? &s_masterSkills[id][rank - 4] : &aSecSkillTable[id].m_levelDescriptions[rank - 1];
+        return rank > kNumMasteries ? &s_masterSkills[id][rank - CatalogMasteryMaster]
+                                    : &aSecSkillTable[id].m_levelDescriptions[rank - eMasteryBasic];
     case TextBuilding:
         return &gBuildingInfoSpecial[id][rank];
     }
@@ -282,7 +283,7 @@ void configureTraits()
 {
     int i;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
-        if (!unitAvailable(i) && (i < eCreatureCatapult || i > eCreatureArrowTower))
+        if (!unitAvailable(i) && !machineOrTower(i))
             continue;
         TCreatureTypeTraits& t = creatureTable[i];
         if (t.damageHighBound < t.damageLowBound)

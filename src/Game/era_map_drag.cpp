@@ -199,7 +199,7 @@ void dragMap(const message& msg)
         // The drag begins with a logical right-click. GetAsyncKeyState
         // checks physical mouse buttons even when their functions are swapped.
         const int button = dragButton(GetSystemMetrics(SM_SWAPBUTTON) != 0);
-        const bool down = (GetAsyncKeyState(button) & 0x8000) != 0;
+        const bool down = (GetAsyncKeyState(button) & KEY_IS_DOWN) != 0;
         follow(s_last.x, s_last.y, !down);
         if (!down)
             release();

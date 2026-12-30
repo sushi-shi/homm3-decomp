@@ -474,7 +474,7 @@ void combatManager::CombatMessage(i32 command)
         if (show_creature_spell_error(gText, currentArmy))
             highPriority = true;
     }
-    Era::itemHint(Era::BattleScreen, TCombatWindow::COMBAT_FIELD_ID, u32(currControl) < 2 ? Heroes[currControl] : NULL,
+    Era::itemHint(Era::BattleScreen, TCombatWindow::COMBAT_FIELD_ID, u32(currControl) < NUM_SIDES ? Heroes[currControl] : NULL,
                   gText, sizeof(gText));
     mainWindow->combat_message(gText, false, highPriority);
 }

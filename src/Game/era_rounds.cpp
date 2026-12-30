@@ -37,7 +37,7 @@ namespace Era {
 void clearRounds()
 {
     BattleTurns& turns = BattleStorage::turns();
-    turns.round = turns.turn = -1;
+    turns.round = turns.turn = BeforeFirstRound;
     memset(&turns.action, 0, sizeof turns.action);
     clearAttackOrders();
     emissaryBattle();

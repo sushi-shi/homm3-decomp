@@ -377,11 +377,12 @@ event("FieldLaid", dict(battle=theBattle), dict(own=bool, tactics=bool))
 # The game works out a battle between computers on paper. A rule whose
 # creatures or heroes would change it sets "play" for a real one, unseen.
 # "decided" gives a battle against nobody to the side with troops.
+startMode = Choice("keep manual spells conserve menu")
 event("Engaging", dict(attacker=Ref("Hero"), defender=Ref("Hero"), attackingPlayer=Ref("Player"),
                        defendingPlayer=Ref("Player"), army=Ref("Army", always=True),
                        foe=Ref("Army", always=True), people=Range(0,2), empty=bool, tutorial=bool,
-                       remote=bool, preference=Choice("keep manual spells conserve menu")),
-      dict(mode=Choice("keep manual spells conserve menu"), quick=Choice("keep yes no"), play=bool, decided=bool))
+                       remote=bool, preference=startMode),
+      dict(mode=startMode, quick=Choice("keep yes no"), play=bool, decided=bool))
 # A hero goes into a fight, when both armies are complete and the map still
 # shows, and has come out of it. This is the only pair around a fight. It is
 # called for the attacker and then for the defender, in a battle and also when
@@ -484,8 +485,9 @@ event("Regenerating", dict(battle=theBattle, stack=aStack), dict(amount=stock))
 # Creatures of a stack have died. The stack has fallen when none is left.
 # "source" is the stack whose blow it was.
 event("TroopsLost", dict(battle=theBattle, stack=aStack, source=Ref("Stack"), count=stock), dict())
+spellCaster = Choice("hero creature artifact scroll")
 event("SpellCast", dict(battle=theBattle, spell=Range(0,80,SPELL), hex=Range(-1,186,HEX), side=Range(0,1,SIDE),
-                        caster=Choice("hero creature artifact scroll"), hero=Ref("Hero"), source=Ref("Stack"),
+                        caster=spellCaster, hero=Ref("Hero"), source=Ref("Stack"),
                         rank=mastery, power=stock), dict())
 # A hero's or a creature's spell is about to strike the one enemy that it was
 # aimed at. "taker" is the stack that it strikes. Another number lets that one
@@ -493,7 +495,7 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80,SPELL), hex=Range(-1,
 # "mirror" is a stack of the caster's side to which the taker throws the spell
 # back, -1 for none. "side" is the caster's.
 event("SpellReaches", dict(battle=theBattle, spell=Range(0,80,SPELL), side=Range(0,1,SIDE),
-                           caster=Choice("hero creature artifact scroll"), target=aStack),
+                           caster=spellCaster, target=aStack),
       dict(taker=named(ID), mirror=named(ID)))
 # A spell lies on a stack from now on, or lies on it longer or stronger than
 # before. "hero" is who cast it, nothing for a creature, an artifact or a rule.

@@ -5,6 +5,7 @@
 #include "includes.h"
 #include "adventureobjecttype.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_config_export.h"
 #include "era_creature_bank.h"
 #include "era_dwelling_types.h"
@@ -124,7 +125,7 @@ bool directory(const std::string& name)
     if (CreateDirectoryA(name.c_str(), NULL))
         return true;
     const DWORD attributes = GetFileAttributesA(name.c_str());
-    return attributes != (DWORD)-1 && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
 std::string runtimeDirectory()
@@ -227,7 +228,7 @@ void ConfigurationExport::mapObject(int type, int subtype, int lastOriginal,
     if (category == ExportObjects)
         row.original = subtype <= originalLimit("objectSubtypes." + numberText(type), lastOriginal);
 
-    const std::string parent = placeKey(type, -1) + ".";
+    const std::string parent = placeKey(type, TRmgExtension::AnyVariant) + ".";
     const std::string prefix = placeKey(type, subtype) + ".";
     row.objectText(prefix);
     int i;
@@ -262,18 +263,20 @@ void ConfigurationExport::mapObject(int type, int subtype, int lastOriginal,
         for (i = 0; i < kNumSecSkills; ++i) {
             const std::string key = prefix + "skills.allowed." + numberText(i);
             if (hasModText(key))
-                row.number(key, modNumber(key, -1));
+                row.number(key, modNumber(key, NotSet));
         }
     }
 
     // PutRmgOverrides (0x1001ae30) emits configured changes at their
     // original scope. The full view also writes inherited values.
     static const char* const fields[] = { "enabled", "map", "zone", "value", "density" };
+    enum { MapLimit = 1, ZoneLimit, Value };
     // The limits of the last generated map may already include the
     // player's changes. Compare a type override to the original rule.
     int map, zone;
     TRmgObjectLimit::defaults(type, map, zone);
-    const TRmgKindRule fallback = { true, map, zone, -1, type == CREATURE_GENERATOR_1 ? 40 : -1 };
+    const TRmgKindRule fallback = { true, map, zone, TRmgKindRule::OfGame,
+                                    type == CREATURE_GENERATOR_1 ? 40 : TRmgKindRule::OfGame };
     const TRmgKindRule& chosen = entry ? entry->chosen : fallback;
     const TRmgKindRule& standard = entry ? entry->standard : fallback;
     const int current[] = { chosen.m_enabled, chosen.m_mapLimit, chosen.m_zoneLimit, chosen.m_value, chosen.m_weight };
@@ -283,23 +286,23 @@ void ConfigurationExport::mapObject(int type, int subtype, int lastOriginal,
         const std::string typeKey = parent + fields[i];
         const std::string key = prefix + fields[i];
         if (hasModText(global))
-            row.number(global, modNumber(global, -1));
+            row.number(global, modNumber(global, NotSet));
         // GetExportOverrides at 0x10034358 omits inherited limits.
         if (hasModText(typeKey)) {
-            const int limit = modNumber(typeKey, -1);
-            if ((i != 1 && i != 2) || limit != modNumber(global, i == 1 ? map : zone))
+            const int limit = modNumber(typeKey, NotSet);
+            if ((i != MapLimit && i != ZoneLimit) || limit != modNumber(global, i == MapLimit ? map : zone))
                 row.number(typeKey, limit);
         }
         const bool configured = hasModText(key);
         int value = entry ? current[i] : modNumber(key, modNumber(typeKey, modNumber(global, current[i])));
         bool changed = configured || current[i] != defaults[i];
-        if (i == 1)
+        if (i == MapLimit)
             map = value;
-        if (i == 2 && map >= 0 && value > map)
+        if (i == ZoneLimit && map >= 0 && value > map)
             value = map;
-        if (dwelling && i == 3) {
+        if (dwelling && i == Value) {
             // 0x1001bbb7. A computed AI value is not a fixed price.
-            value = modNumber(key, modNumber(typeKey, -1));
+            value = modNumber(key, modNumber(typeKey, NotSet));
             changed = configured;
         }
         row.number(key, value, !changed);

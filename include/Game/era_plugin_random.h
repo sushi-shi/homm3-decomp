@@ -7,6 +7,8 @@ namespace Era {
 // RMG_CustomizeObjectProperties 0x1004F530, 0x1004E1E7.
 // Objects_CreatureBanksExtender 0x10013DB3, 0x10012A26.
 class PluginRandom {
+    enum { Highest = 32767 };
+
 public:
     explicit PluginRandom(unsigned value = 1) : m_seed(value) {}
 
@@ -14,7 +16,7 @@ public:
     int next()
     {
         m_seed = m_seed * 214013u + 2531011u;
-        return (m_seed >> 16) & 32767;
+        return (m_seed >> 16) & Highest;
     }
 
     // The battle generators take a remainder (game bug fixes extended.dll,
@@ -25,14 +27,14 @@ public:
             return low;
         const unsigned span = unsigned(high) - unsigned(low);
         const int roll = next();
-        return low + (span < 32767 ? roll % (int(span) + 1) : roll);
+        return low + (span < Highest ? roll % (int(span) + 1) : roll);
     }
 
     // Both spell draws divide the range into count equal buckets and
     // retry the short tail, even for the last spell in a shuffle.
     int choose(int count)
     {
-        const int width = 32768 / count;
+        const int width = (Highest + 1) / count;
         int roll;
         do {
             roll = next();

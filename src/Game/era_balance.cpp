@@ -61,7 +61,7 @@ static void keepSpecialties()
 static bool allowed(int kind, int subject, int other, int into)
 {
     switch (kind) {
-    case -1: return true;
+    case CatalogSpecialtyNone: return true;
     case eHeroAbilitySecondarySkill: return unsigned(subject) < kNumSecSkills;
     case eHeroAbilityCreature:
     case eHeroAbilityCreatureUniversal: return subject == eCreatureBallista || unitAvailable(subject);
@@ -114,9 +114,15 @@ void drawSpecialty(int id, int frame)
     s_pictures[id] = frame;
 }
 
+// Frames of un32.def and un44.def.
+enum { FirstWogPicture = 155, AdventureSpellPicture = 353 };
+
 // ES 788:107 clears the old picture. WoG's FindHeroSpecIcon then looks up
 // the new specialty in the same order in un32.def and un44.def. An upgrade
 // specialist shows the creature that the two starting kinds become.
+static bool rebirthCurse(unsigned subject) { return subject <= eSpellViewEarth; }
+static bool rebirthSpell(unsigned subject) { return subject >= eSpellMagicBolt && subject <= eSpellFirestorm; }
+
 static int newPicture(const THeroSpecificAbility& a, int fallback)
 {
     // h3era.exe 0x799448, 0x7994B8, 0x7997CC and 0x7997F8. The game bug
@@ -157,9 +163,9 @@ static int newPicture(const THeroSpecificAbility& a, int fallback)
     case eHeroAbilityResource:
         return subject < sizeof(resources)/sizeof(*resources) ? resources[subject] : fallback;
     case eHeroAbilitySpell:
-        if (subject <= 3)
-            return 353;
-        return subject >= 15 && subject <= 26 ? spells[subject - 15] : fallback;
+        if (rebirthCurse(subject))
+            return AdventureSpellPicture;
+        return rebirthSpell(subject) ? spells[subject - eSpellMagicBolt] : fallback;
     }
     return fallback;
 }
@@ -171,7 +177,7 @@ int championPicture(int id)
         return newPicture(a, id);
     if (s_kept && s_pictures[id]>=0)
         return s_pictures[id];
-    return a.m_type==eHeroAbilityWoG ? 155+a.m_subject : id;
+    return a.m_type==eHeroAbilityWoG ? FirstWogPicture+a.m_subject : id;
 }
 
 // Advanced Classes brings its own names and descriptions of the specialties.
@@ -180,17 +186,17 @@ static void classTalents()
     static TSpreadsheetResource* s_sheet;
     if (!s_sheet)
         s_sheet = ResourceManager::ClassTable("HeroSpec.txt");
-    if (!s_sheet || s_sheet->GetNumberOfRows() < kNumHeroes+2) {
+    if (!s_sheet || s_sheet->GetNumberOfRows() < kNumHeroes+FirstTalent) {
         report("Advanced Classes: HeroSpec.txt is missing from the mod's archive");
         return;
     }
     for (int i=0; i<kNumHeroes; ++i) {
-        const TSpreadsheetResource::TStringVector& row = s_sheet->GetRow(i+2);
-        if (row.size() < 3)
+        const TSpreadsheetResource::TStringVector& row = s_sheet->GetRow(i+FirstTalent);
+        if (row.size() < TalentColumns)
             continue;
-        g_heroSpecificAbilitiesImp[i].m_shortText = row[0];
-        g_heroSpecificAbilitiesImp[i].m_mediumText = row[1];
-        g_heroSpecificAbilitiesImp[i].m_longText = row[2];
+        g_heroSpecificAbilitiesImp[i].m_shortText = row[ShortText];
+        g_heroSpecificAbilitiesImp[i].m_mediumText = row[MediumText];
+        g_heroSpecificAbilitiesImp[i].m_longText = row[LongText];
     }
 }
 

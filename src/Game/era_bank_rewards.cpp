@@ -41,6 +41,9 @@ namespace Era {
 namespace {
 
 enum { Slots = 4, BankCount = 4096 };
+enum { StoredFields = 16 };                     // the room of one bank in the saved state
+enum { LeastFortune = -3, MostFortune = 3 };    // of luck and of morale
+enum { AllLevels = 62, AllFlags = -1 };         // the bits of the spell levels 1 to 5, any trait
 struct BankSpell {
     int id, schools, levels, flags;
     bool random;
@@ -67,7 +70,7 @@ static int amount(const std::string& key, int low = 0, int high = INT_MAX, int f
 static int drawSpell(const BankSpell& choice, const int* selected, int count)
 {
     if (!choice.random)
-        return std::find(selected, selected + count, choice.id) == selected + count ? choice.id : -1;
+        return std::find(selected, selected + count, choice.id) == selected + count ? choice.id : eSpellNone;
     int candidates[kNumSpells], total = 0;
     for (int i = 0; i < kNumSpells; ++i) {
         const TSpellTraits& spell = akSpellTraits[i];
@@ -78,7 +81,7 @@ static int drawSpell(const BankSpell& choice, const int* selected, int count)
             candidates[total++] = i;
     }
     if (!total)
-        return -1;
+        return eSpellNone;
     static PluginRandom lottery;
     return candidates[lottery.choose(total)];
 }
@@ -93,13 +96,13 @@ enum PrizeField {
 static int prize(int index, int field)
 {
     return unsigned(index) < BankCount && unsigned(field) < Fields ?
-        read(BankRewardState, index * 16 + field) : 0;
+        read(BankRewardState, index * StoredFields + field) : 0;
 }
 
 static void keep(int index, int field, int value)
 {
     if (unsigned(index) < BankCount && unsigned(field) < Fields)
-        store(BankRewardState, index * 16 + field, value);
+        store(BankRewardState, index * StoredFields + field, value);
 }
 
 static const Prizes* chosen(const NewmapCell& cell)
@@ -129,29 +132,29 @@ void loadBankPrizes(int kind, int state)
     p.bars = amount(key + "resources.7");
     p.experience = amount(key + "experience");
     p.points = amount(key + "spellPoints", 0, REWARD_MANA_CAP);
-    p.luck = amount(key + "luck", -3, 3);
-    p.morale = amount(key + "morale", -3, 3);
+    p.luck = amount(key + "luck", LeastFortune, MostFortune);
+    p.morale = amount(key + "morale", LeastFortune, MostFortune);
     p.radius = amount(key + "revealRadius");
     p.present = p.picture || p.bars || p.experience || p.points || p.luck || p.morale || p.radius;
     for (int i = 0; i < Slots; ++i) {
         const std::string at = numberText(i);
-        p.artifacts[i] = amount(key + "artifactIds." + at, -1, kNumArtifactTypes - 1, -1);
+        p.artifacts[i] = amount(key + "artifactIds." + at, eArtifactNone, kNumArtifactTypes - 1, eArtifactNone);
         p.primary[i] = amount(key + "skills.primary." + at, 0, 255);
         const std::string prefix = key + "spells." + at + ".";
         BankSpell& spell = p.spells[i];
-        spell.id = -1;
+        spell.id = eSpellNone;
         spell.random = false;
         if (parseModNumber(findModText(prefix + "id"), spell.id)) {
             if (unsigned(spell.id) >= kNumSpells)
-                spell.id = -1;
+                spell.id = eSpellNone;
         } else {
             const int schools = amount(prefix + "bits.schools", INT_MIN);
             const int levels = amount(prefix + "bits.levels", INT_MIN);
             const int flags = amount(prefix + "bits.flags", INT_MIN);
             spell.random = schools || levels || flags;
-            spell.schools = schools ? schools & 15 : 15;
-            spell.levels = levels ? levels & 62 : 62;
-            spell.flags = flags ? flags : -1;
+            spell.schools = schools ? schools & eSchoolAll : eSchoolAll;
+            spell.levels = levels ? levels & AllLevels : AllLevels;
+            spell.flags = flags ? flags : AllFlags;
         }
         if (p.artifacts[i] >= 0 || p.primary[i] || spell.id >= 0 || spell.random)
             p.present = true;
@@ -280,8 +283,8 @@ BankPrizes::BankPrizes(hero& who, const NewmapCell& cell, const type_point& poin
         m_points = min(REWARD_MANA_CAP - who.mana, max(0, prize(index, Points)));
         who.mana += m_points;
     }
-    m_luck = max(-3, min(3, prize(index, Fortune)));
-    m_morale = max(-3, min(3, prize(index, Spirit)));
+    m_luck = max(int(LeastFortune), min(int(MostFortune), prize(index, Fortune)));
+    m_morale = max(int(LeastFortune), min(int(MostFortune), prize(index, Spirit)));
     who.moraleBonus += m_morale;
     who.luckBonus += m_luck;
     if (who.IsWieldingArtifact(eArtifactSpellbook)) {

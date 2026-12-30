@@ -51,10 +51,17 @@ struct Settings {
     Settings()
     {
         static const unsigned char byDefault[] = {
-            4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 20, 22, 23, 24, 25, 29, 30, 32, 35, 41, 42,
-            43, 44, 45, 47, 48, 49, 51, 52, 53, 54, 55, 57, 58, 60, 61, 63, 64, 79, 81, 82, 83, 84, 85, 86, 87,
-            88, 89, 90, 92, 93, 94, 95, 100, 101, 102, 104, 105, 106, 107, 108, 109, 112, 113, 142, 144, 145,
-            146, 212, 215};
+            ARENA, ARTIFACT, BLACK_BOX, BLACK_MARKET, BOAT, BORDER_GUARD, BORDER_TENT, BUOY, CAMPFIRE, CARTOGRAPHER,
+            CLOVER_FIELD, CREATURE_BANK, CREATURE_GENERATOR_1, CREATURE_GENERATOR_4, DEAD_GUY, DEFENSE_TOWER,
+            DERELICT_SHIP, DRAGON_CITY, FLOTSAM, FOUNTAIN_OF_FORTUNE, GARDEN_OF_REVELATION, HILL_FORT, LIBRARY,
+            LIGHTHOUSE, LITH_ONEWAY_ENTRANCE, LITH_ONEWAY_EXIT, LITH_TWOWAY, MAGIC_SCHOOL, MAGIC_SPRING, MAGIC_WELL,
+            MERC_CAMP, MERMAID, MINE, MONSTER, MYSTICAL_GARDEN, OBELISK, OBSERVATORY, PILLAR_OF_FIRE, POWER_SCHOOL,
+            PYRAMID, RALLY_FLAG, RESOURCE, SCHOLAR, SEA_CHEST, SEER, SEPULCHER, SHIPWRECK, SHIPWRECK_SURVIVOR,
+            SHIPYARD, SHRINE1, SHRINE2, SHRINE3, SIREN, SPELL_SCROLL, STABLES, TAVERN, TRAINING_GROUNDS,
+            TREASURE_CHEST, TREE_OF_KNOWLEDGE, UNIVERSITY, WAGON, WAR_MACHINE_FACTORY, WAR_SCHOOL, WARRIOR_TOMB,
+            WATER_WHEEL, WINDMILL, WITCH_HUT, TERRAIN_RIVER_4, TERRAIN_ROAD_1, TERRAIN_ROAD_2, TERRAIN_ROAD_3,
+            BORDER_GATE, QUEST_GUARD
+        };
         int i;
         for (i = 0; i < Kinds; ++i)
             named[i] = false;
@@ -64,7 +71,7 @@ struct Settings {
 
         const char* folder = profileDirectory();
         const std::string path = std::string(folder ? folder : ".") + "\\gem_AdventureMapHints.ini";
-        if (GetFileAttributesA(path.c_str()) == 0xffffffff) {
+        if (GetFileAttributesA(path.c_str()) == INVALID_FILE_ATTRIBUTES) {
             write(path.c_str());
             return;
         }
@@ -196,10 +203,10 @@ bool middleOf(const CObjectType& kind, int x, int y, int z, int left, int top, i
     int sumY = 0;
     for (int row = 0; row < kind.Height; ++row)
         for (int column = 0; column < kind.Width; ++column) {
-            const int x0 = max(left + column * 32, int(ADVENTURE_VIEW_LEFT));
-            const int y0 = max(top + row * 32, int(ADVENTURE_VIEW_TOP));
-            const int x1 = min(left + column * 32 + 32, int(ADVENTURE_VIEW_RIGHT));
-            const int y1 = min(top + row * 32 + 32, int(ADVENTURE_VIEW_BOTTOM));
+            const int x0 = max(left + column * ADV_TILE_SIZE, int(ADVENTURE_VIEW_LEFT));
+            const int y0 = max(top + row * ADV_TILE_SIZE, int(ADVENTURE_VIEW_TOP));
+            const int x1 = min(left + column * ADV_TILE_SIZE + ADV_TILE_SIZE, int(ADVENTURE_VIEW_RIGHT));
+            const int y1 = min(top + row * ADV_TILE_SIZE + ADV_TILE_SIZE, int(ADVENTURE_VIEW_BOTTOM));
             const unsigned fromRight = kind.Width - column - 1;
             const unsigned fromBottom = kind.Height - row - 1;
             if (x0 >= x1 || y0 >= y1 || fromRight >= OBJECT_MASK_WIDTH || fromBottom >= OBJECT_MASK_HEIGHT ||
@@ -234,7 +241,7 @@ void drawName(NewmapCell& cell, int x, int y, int z, int left, int top, int obje
     if (text.empty() || !tinyFont)
         return;
     int width = tinyFont->LongestLineWidth(text.c_str());
-    const int widest = (columns(cell) + 1) * 32;
+    const int widest = (columns(cell) + 1) * ADV_TILE_SIZE;
     if (widest < width) {
         std::vector<std::string> lines;
         tinyFont->wrap_text(text.c_str(), widest, lines);
@@ -365,7 +372,7 @@ void addSteps(char* text, int size, int id)
 bool changePathHint(const message& msg, bool typing, const type_point& where)
 {
     const bool key = (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) && msg.codeX == KEYCODE_ALT;
-    const bool held = key ? msg.id == MESSAGE_KEY_DOWN : GetFocus() == hwndApp && (GetKeyState(AltKey) & 0x8000);
+    const bool held = key ? msg.id == MESSAGE_KEY_DOWN : GetFocus() == hwndApp && (GetKeyState(AltKey) & KEY_IS_DOWN);
     const bool before = s_showPath;
     s_showPath = !typing && held;
     // ProcessWaitingHover remembers the square even in the shroud. Alt
@@ -452,7 +459,7 @@ void beginNames()
     s_shown.clear();
     s_named.clear();
     s_drawing = setting(World::SettingMapLabels) && !gbAllBlack && GetFocus() == hwndApp &&
-        (GetKeyState(settings().key) & 0x8000) != 0;
+        (GetKeyState(settings().key) & KEY_IS_DOWN) != 0;
     s_player = gpGame->GetLocalPlayerGamePos();
 }
 
@@ -488,8 +495,8 @@ void drawNames(int x, int y, int z, int left, int top)
         NewmapCell* const gate = gpGame->worldMap.cell(gateX, gateY, gateZ);
         if (!gate->is_trigger || !named(gate->type) || gate->type != kind->Type)
             continue;
-        const int gateLeft = left + (gateX - x) * 32;
-        const int gateTop = top + (gateY - y) * 32;
+        const int gateLeft = left + (gateX - x) * ADV_TILE_SIZE;
+        const int gateTop = top + (gateY - y) * ADV_TILE_SIZE;
         if (kind->Type == HERO || kind->Type == MONSTER || kind->Type == BOAT) {
             drawName(*gate, gateX, gateY, z, gateLeft, gateTop, object, NULL);
             continue;
@@ -497,8 +504,8 @@ void drawNames(int x, int y, int z, int left, int top)
         const int fromLeft = kind->Width - fromRight - 1;
         const int fromTop = kind->Height - fromBottom - 1;
         int middle[2];
-        if (!middleOf(*kind, x - fromLeft, y - fromTop, z, left - fromLeft * 32,
-                      top + ADVENTURE_VIEW_TOP - fromTop * 32, middle[0], middle[1]))
+        if (!middleOf(*kind, x - fromLeft, y - fromTop, z, left - fromLeft * ADV_TILE_SIZE,
+                      top + ADVENTURE_VIEW_TOP - fromTop * ADV_TILE_SIZE, middle[0], middle[1]))
             continue;
         middle[1] -= 8;
         drawName(*gate, gateX, gateY, z, gateLeft, gateTop, object, middle);

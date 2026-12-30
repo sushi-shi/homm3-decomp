@@ -19,6 +19,7 @@
 #include "era_skills.h"
 #include "era_machines.h"
 #include "era_career.h"
+#include "era_classes.h"
 #include "era_window.h"
 #include "sskilltraits.h"
 #include "army.h"
@@ -102,21 +103,21 @@ int joinedIcon(const hero* who)
     for (i = 0; i < s_joinedCount; ++i)
         if (who->SSLevel[s_joined[i]])
             return s_joined[i];
-    return 0;
+    return NoJoinedSkill;
 }
 
 static int preferredIcon(const hero* who, int current)
 {
     if (current)
         return current;
-    const int saved = ownsChoice(who) ? read(JoinedSkillShown, who->id) : 0;
+    const int saved = ownsChoice(who) ? read(JoinedSkillShown, who->id) : NoJoinedSkill;
     return joinedSkill(saved) ? saved : s_usualIcon;
 }
 
 // The best rank of the joined skills, for a hero who learned them apart.
 static int bestRank(const hero* who)
 {
-    int best = 0;
+    int best = eMasteryNone;
     for (int i = 0; i < s_joinedCount; ++i)
         best = max(best, int(who->SSLevel[s_joined[i]]));
     return best;
@@ -158,7 +159,7 @@ static void setJoined(hero* who, int level, int icon)
     // A gain also restores the recorded choice from older saves that
     // retained the icon only in the hero's visible skill order.
     if ((level || current) && ownsChoice(who))
-        store(JoinedSkillShown, who->id, level ? icon : 0);
+        store(JoinedSkillShown, who->id, level ? icon : NoJoinedSkill);
     if (pagedSkills())
         recountSkills(*who);
 }
@@ -169,11 +170,11 @@ void organizeSkills()
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
-        store(JoinedSkillShown, i, 0);
+        store(JoinedSkillShown, i, NoJoinedSkill);
         // Fold map-granted skills into their earliest slot, at the best rank.
         // Also for a hero whose skill has no place in the hero window.
         if (who->id == i && joinedIcon(who))
-            setJoined(who, bestRank(who), 0);
+            setJoined(who, bestRank(who), NoJoinedSkill);
     }
 }
 
@@ -181,7 +182,7 @@ bool adjustJoined(hero* who, int skill, int level)
 {
     if (s_apart || !joinedSkill(skill))
         return false;
-    setJoined(who, level < 0 ? 0 : level > 3 ? 3 : level, 0);
+    setJoined(who, level < 0 ? 0 : level > eMasteryExpert ? eMasteryExpert : level, NoJoinedSkill);
     return true;
 }
 
@@ -192,7 +193,7 @@ void setSkill(hero* who, int skill, int level)
 {
     if (adjustJoined(who, skill, level))
         return;
-    const bool removing = !level && who->SSLevel[skill] != 0;
+    const bool removing = !level && who->SSLevel[skill] != eMasteryNone;
     changeSkillLevel(who, skill, level);
     who->SSLevel[skill] = (signed char)level;
     unsigned char& place = who->SSOrder[skill];
@@ -277,7 +278,7 @@ void pitchTents(combatManager& battle)
             }
         }
         if (hex >= 0)
-            battle.AddArmy(ECombatSide(side), eCreatureFirstAidTent, count, hex, 0, 0);
+            battle.AddArmy(ECombatSide(side), eCreatureFirstAidTent, count, hex, 0, false);
     }
 }
 

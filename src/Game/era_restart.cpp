@@ -6,6 +6,7 @@
 #include "kb.h"
 #include "kbwin.h"
 
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 
@@ -29,7 +30,7 @@ void restartGame()
 int startAgain()
 {
     if (!s_again)
-        return 0;
+        return EXIT_SUCCESS;
     s_again = false;
     if (hwndApp) {
         // Nothing is left that the game's own procedure could tell about it.
@@ -51,13 +52,13 @@ int startAgain()
     if (!size || size >= sizeof(program) ||
         !CreateProcessA(program, &line[0], NULL, NULL, FALSE, 0, NULL, NULL, &start, &made)) {
         MessageBoxA(NULL, "The game could not start again. Please start it yourself.", "Heroes III", MB_ICONHAND);
-        return 1;
+        return EXIT_FAILURE;
     }
     CloseHandle(made.hThread);
-    DWORD code = 0;
+    DWORD code = EXIT_SUCCESS;
     if (followed && (WaitForSingleObject(made.hProcess, INFINITE) != WAIT_OBJECT_0 ||
                      !GetExitCodeProcess(made.hProcess, &code)))
-        code = 1;
+        code = EXIT_FAILURE;
     CloseHandle(made.hProcess);
     return static_cast<int>(code);
 }

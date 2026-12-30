@@ -433,10 +433,12 @@ void TViewArmyWindow::DoModal()
 //     Upgrade creatures (Gold: 500, Gems: 1)
 std::string TViewArmyWindow::helpText(i32 row, bool rightClick) const
 {
-    if (row == 15 && Era::plugins())
+    // The rows of the help for the upgrade and, past the end of the table, for the spell.
+    enum { UpgradeHelp = 13, SpellHelp = 15 };
+    if (row == SpellHelp && Era::plugins())
         return gCombatWindowHelp[COMBAT_HELP_CAST_SPELL].Rollover;
     std::string text = rightClick ? gViewArmyHelp[row].RightClick : gViewArmyHelp[row].Rollover;
-    if (row != 13 || !Era::plugins() || (ArmyType < 0 && Upgrade < 0 && ArmySize < 1))
+    if (row != UpgradeHelp || !Era::plugins() || (ArmyType < 0 && Upgrade < 0 && ArmySize < 1))
         return text;
     i32 cost[NUM_RESOURCES];
     get_upgrade_cost(ArmyType, Upgrade, ArmySize, cost);

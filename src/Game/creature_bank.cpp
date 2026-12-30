@@ -61,7 +61,7 @@ static void initialize_creature_bank_level(
 namespace Era {
 type_creature_bank_traits& bankTraits(i32 kind)
 {
-    if (kind >= const_expanded_creature_bank_types || kind == 22 || kind == 23) {
+    if (freeBank(kind)) {
         if (type_creature_bank_traits* extra = addedBank(kind))
             return *extra;
     }
@@ -72,19 +72,20 @@ type_creature_bank_traits& bankTraits(i32 kind)
 static void expansionBanks()
 {
     TSpreadsheetResource* sheet=ResourceManager::ExpansionSheet("zcrbank.txt");
+    enum { HeaderRows = 2, NameColumn = 0, ColumnCount = 26 };
     if (!sheet)
         return;
     // Keep Complete's own rewards, including sulfur at Naga Banks.
     // WoG's zcrbank.txt adds four levels for each expansion bank.
     for (i32 kind=const_creature_bank_types; kind<const_wog_creature_bank_types; ++kind) {
-        i32 row=2+kind*4;
-        if (row+4>sheet->GetNumberOfRows())
+        i32 row=HeaderRows+kind*CREATURE_BANK_LEVEL_COUNT;
+        if (row+CREATURE_BANK_LEVEL_COUNT>sheet->GetNumberOfRows())
             break;
         type_creature_bank_traits& t=g_creatureBankTypesImp[kind];
         i32 total=0;
         i32 level;
-        for (level=0; level<4; ++level) {
-            if (sheet->GetNumberOfColumns(row+level)<26)
+        for (level=0; level<CREATURE_BANK_LEVEL_COUNT; ++level) {
+            if (sheet->GetNumberOfColumns(row+level)<ColumnCount)
                 break;
             type_creature_bank_level& dst=t.m_levels[level];
             dst.m_guards.Initialize();
@@ -94,8 +95,8 @@ static void expansionBanks()
                 break;
             total+=dst.m_chance;
         }
-        if (total==100 && level==4)
-            t.m_name=sheet->GetRow(row)[0];
+        if (total==100 && level==CREATURE_BANK_LEVEL_COUNT)
+            t.m_name=sheet->GetRow(row)[NameColumn];
     }
     delete sheet;
 }

@@ -12,6 +12,7 @@
 #include "townmgr.h"
 #include "creaturetype.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_before_battle.h"
 #include "era_troops.h"
 #include <limits.h>
@@ -92,7 +93,7 @@ bool winOver(hero& who, armyGroup& from, const int* counts, const char* heading)
         // Check every incoming stack before touching either army.
         armyGroup next = who.heroArmy;
         for (i = 0; i < Slots; ++i)
-            if (taken[i] && !receive(next, from.armies[i], taken[i], -1))
+            if (taken[i] && !receive(next, from.armies[i], taken[i], NoSlot))
                 return false;
         who.heroArmy = next;
         Troops::settle(who.heroArmy);

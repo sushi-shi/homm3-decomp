@@ -50,6 +50,7 @@
 
 namespace Era {
 
+// A hero can have several of the first three. The Catapult comes after them.
 static const int s_type[] = {eCreatureBallista,eCreatureAmmoCart,eCreatureFirstAidTent,eCreatureCatapult};
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 
@@ -62,21 +63,21 @@ bool countsMachines() { return mostMachines() > 1; }
 
 void resetMachineHistory(int id)
 {
-    for (int i=0; i<3; ++i)
-        store(MachineStockpile,3*id+i,0);
+    for (int i=0; i<StockedMachines; ++i)
+        store(MachineStockpile,StockedMachines*id+i,0);
 }
 
 void configureMachines()
 {
     static const World::Setting prices[] = {World::SettingBallistaPrice, World::SettingCartPrice, World::SettingTentPrice};
-    for (int i=0; i<3; ++i)
+    for (int i=0; i<StockedMachines; ++i)
         if (setting(prices[i]) > 0)
             creatureTable[s_type[i]].cost[GOLD] = setting(prices[i]);
 }
 
 static int machineIndex(int type)
 {
-    for (int i=0; i<4; ++i)
+    for (int i=0; i<AllMachines; ++i)
         if (s_type[i]==type)
             return i;
     return -1;
@@ -84,7 +85,7 @@ static int machineIndex(int type)
 
 static bool equipped(const hero* h, int index)
 {
-    return h && unsigned(h->id)<kNumHeroes && unsigned(index)<3 &&
+    return h && unsigned(h->id)<kNumHeroes && unsigned(index)<StockedMachines &&
            h->get_artifact(TArtifactSlot(eArtifactSlotWarMachine1+index)).type==eArtifactBallista+index;
 }
 
@@ -94,7 +95,7 @@ int machineAmount(const hero* h, int index)
 {
     if (!equipped(h,index))
         return 0;
-    int extra = countsMachines() ? read(MachineStockpile,3*h->id+index) : 0;
+    int extra = countsMachines() ? read(MachineStockpile,StockedMachines*h->id+index) : 0;
     return 1+(unsigned(extra)<unsigned(mostMachines()) ? extra : 0);
 }
 
@@ -103,17 +104,17 @@ int machineAmount(const hero* h, int index)
 // there in the same place is another one.
 void carryMachines(const hero& source)
 {
-    for (int i=0; i<3; ++i)
-        store(CarriedMachine,3*source.id+i,max(0,machineAmount(&source,i)-1));
+    for (int i=0; i<StockedMachines; ++i)
+        store(CarriedMachine,StockedMachines*source.id+i,max(0,machineAmount(&source,i)-1));
 }
 
 void transferMachines(const hero& source, const hero& recipient, int retained)
 {
     if (!running() || !countsMachines() || recipient.playerOwner<0 || recipient.id!=source.id)
         return;
-    for (int i=0; i<3; ++i) {
+    for (int i=0; i<StockedMachines; ++i) {
         const bool kept = (retained & (1<<i)) && equipped(&recipient,i);
-        store(MachineStockpile,3*recipient.id+i,kept ? read(CarriedMachine,3*source.id+i) : 0);
+        store(MachineStockpile,StockedMachines*recipient.id+i,kept ? read(CarriedMachine,StockedMachines*source.id+i) : 0);
     }
 }
 
@@ -136,7 +137,7 @@ bool deployedMachine(const army& stack)
 
 bool setMachines(hero* h, int index, int count)
 {
-    if (!h || unsigned(h->id)>=kNumHeroes || unsigned(index)>=3 || unsigned(count)>unsigned(mostMachines()))
+    if (!h || unsigned(h->id)>=kNumHeroes || unsigned(index)>=StockedMachines || unsigned(count)>unsigned(mostMachines()))
         return false;
     TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1+index);
     if (!count) {
@@ -145,22 +146,22 @@ bool setMachines(hero* h, int index, int count)
     } else if (!equipped(h,index) && (h->get_artifact(slot).type!=eArtifactNone ||
                    !h->equip_artifact(TArtifact(eArtifactBallista+index),slot)))
         return false;
-    store(MachineStockpile,3*h->id+index,count ? count-1 : 0);
+    store(MachineStockpile,StockedMachines*h->id+index,count ? count-1 : 0);
     return true;
 }
 
 // A lost artifact can no longer carry extra copies. Never change its level.
 static void recount(const hero* h)
 {
-    for (int i=0; i<3; ++i)
+    for (int i=0; i<StockedMachines; ++i)
         if (!equipped(h,i))
-            store(MachineStockpile,3*h->id+i,0);
+            store(MachineStockpile,StockedMachines*h->id+i,0);
 }
 
 bool collectExtraMachine(hero* h, int artifact)
 {
     int index = artifact-eArtifactBallista;
-    if (!countsMachines() || !h || unsigned(index)>=3)
+    if (!countsMachines() || !h || unsigned(index)>=StockedMachines)
         return false;
     recount(h);
     if (!equipped(h,index))
@@ -171,7 +172,7 @@ bool collectExtraMachine(hero* h, int artifact)
 // A negative number brings machines from the second hero to the first.
 static bool splitMachine(hero* src, hero* dest, int index, int count)
 {
-    if (!countsMachines() || !src || !dest || src->id==dest->id || unsigned(index)>=3 ||
+    if (!countsMachines() || !src || !dest || src->id==dest->id || unsigned(index)>=StockedMachines ||
         unsigned(src->id)>=kNumHeroes || unsigned(dest->id)>=kNumHeroes ||
         unsigned(src->playerOwner)>=kNumPlayers || unsigned(dest->playerOwner)>=kNumPlayers ||
         !count || count < -mostMachines() || count > mostMachines())
@@ -196,10 +197,10 @@ static bool splitMachine(hero* src, hero* dest, int index, int count)
 bool offerMachines(hero* h, hero* other, int slot)
 {
     const int index = slot-eArtifactSlotWarMachine1;
-    if (!countsMachines() || !h || !other || unsigned(index)>=3 || unsigned(h->id)>=kNumHeroes)
+    if (!countsMachines() || !h || !other || unsigned(index)>=StockedMachines || unsigned(h->id)>=kNumHeroes)
         return false;
     const int left = h->playerOwner, right = other->playerOwner;
-    if (unsigned(left)>=8 || unsigned(right)>=8 || left!=gpGame->GetLocalPlayerGamePos() ||
+    if (unsigned(left)>=kNumPlayers || unsigned(right)>=kNumPlayers || left!=gpGame->GetLocalPlayerGamePos() ||
         (left!=right && (!gpGame->OnSameTeam(left,right) || gpGame->IsHuman(left)==gpGame->IsHuman(right))))
         return true;
     const int owned = machineAmount(h,index);
@@ -241,7 +242,7 @@ textWidget* machineLabel(int x, int y, int side, int index)
 {
     const int size = 20;
     textWidget* label = new textWidget(x+ARTIFACT_ICON_SIZE-size-2,y+ARTIFACT_ICON_SIZE-size,size,size,"",
-                                       "medfont.fnt",font::PRIMARY,MachineLabel+3*side+index,
+                                       "medfont.fnt",font::PRIMARY,MachineLabel+StockedMachines*side+index,
                                        font::RIGHT_JUSTIFIED|font::BOTTOM_JUSTIFIED);
     label->status &= ~widget::WIDGET_ACTIVE;
     return label;
@@ -251,12 +252,12 @@ void labelMachines(heroWindow* window, int side, const hero* h)
 {
     if (!countsMachines() || !window || !h)
         return;
-    for (int i=0; i<3; ++i) {
+    for (int i=0; i<StockedMachines; ++i) {
         char text[16];
         sprintf(text,"%d",machineAmount(h,i));
         // These labels are inactive so clicks reach the artifact underneath.
         // Inactive textWidget::Main ignores WIDGET_SET_TEXT (5 WoG:78 calls SetText).
-        textWidget* label = static_cast<textWidget*>(window->GetWidget(MachineLabel+3*side+i));
+        textWidget* label = static_cast<textWidget*>(window->GetWidget(MachineLabel+StockedMachines*side+i));
         if (label)
             label->SetText(text);
     }
