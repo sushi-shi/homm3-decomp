@@ -52,6 +52,7 @@
 #include "era_rule_host.h"
 #include "state.h"
 #include "era_actor.h"
+#include "savegame.h"
 
 #include <limits.h>
 #include <map>
@@ -263,6 +264,27 @@ static bool validStateValue(Field field, int value)
 }
 
 
+// The seats are given out after a load, in the window that began it. Until then the rules see the people who
+// played when the game was saved. Nobody can answer them yet.
+class SavedPeople {
+public:
+    SavedPeople()
+    {
+        for (int color = 0; color < kNumPlayers; ++color) {
+            m_human[color] = gpGame->player[color].isHuman;
+            gpGame->player[color].isHuman = g_wasHuman[color] != 0;
+        }
+    }
+    ~SavedPeople()
+    {
+        for (int color = 0; color < kNumPlayers; ++color)
+            gpGame->player[color].isHuman = m_human[color];
+    }
+
+private:
+    bool m_human[kNumPlayers];
+};
+
 bool loadState(TAbstractFile* in, bool allowModules)
 {
     unsigned header[3];
@@ -328,7 +350,10 @@ bool loadState(TAbstractFile* in, bool allowModules)
     World::restoreCatalog();
     loadArtifactLocks();
     loadGarrisons();
-    scenarioReady(true);
+    {
+        const SavedPeople people;
+        scenarioReady(true);
+    }
     loadWeek();
     loadSpecialties();
     return true;
