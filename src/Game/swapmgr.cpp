@@ -2720,6 +2720,11 @@ i32 swapManager::Main(message& msg)
             break;
 
         case MESSAGE_MOUSE_MOVE:
+            // On a larger screen the pointer can leave the window. No
+            // widget answers there, and the pointer's own coordinates
+            // would be taken for one.
+            if (!m_parent->Contains(msg.mouseX, msg.mouseY))
+                break;
             gpWindowManager->ConvertToHover(msg);
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
