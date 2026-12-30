@@ -199,6 +199,10 @@ impl Document {
             .collect()
     }
 
+    pub fn has(&self, key: &str) -> bool {
+        self.find(key).is_some()
+    }
+
     pub fn values(&self, key: &str) -> Vec<&Value> {
         let places = self.find(key).map(|key| self.places(key));
         let places = places.unwrap_or_default().into_iter();

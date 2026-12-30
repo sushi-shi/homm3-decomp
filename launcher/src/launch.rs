@@ -1,7 +1,7 @@
 //! Find and check the three folders a game needs, and start it.
 //!
 //! ```text
-//! this branch's build       HEROES3.EXE
+//! this branch's build       HEROES3.EXE, or whatever it is called
 //! Heroes III Complete       Data, Maps, the media DLLs: the folder the
 //!                           game runs in, where it also keeps its saves
 //! the player's HD mod       _HD3_Data: art, texts, templates, defaults
@@ -11,9 +11,9 @@
 //! (`THDOptions::Load`). When the build does not lie there, the launcher
 //! puts both together in a folder of its own (`launch/folder.rs`).
 
-use crate::options::{Screen, Size};
+use crate::options::Size;
 use crate::player::{self, Player};
-use crate::storage::{Edition, Settings, Storage, WineDisplay};
+use crate::storage::{Settings, Storage};
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom};
@@ -31,6 +31,7 @@ pub use discovery::{Discovery, discover};
 pub const PROGRAM: &str = "HEROES3.EXE";
 pub const HD_DATA: &str = "_HD3_Data";
 const HD_LIBRARY: &str = "HD_VGL2.dll";
+const HD_LAUNCHER: &str = "HD_LauncherNative.dll";
 
 /// A folder of the player's: none yet, one that will not do and why, or
 /// one that has been checked.
@@ -43,17 +44,14 @@ pub enum Found<T> {
 pub type State<'a> = Result<Option<&'a Path>, &'a str>;
 
 impl<T> Found<T> {
-    fn check(path: &Path, read: impl FnOnce(Directory) -> Result<T, String>) -> Self {
+    fn check(path: &Path, read: impl FnOnce(&Path) -> Result<T, String>) -> Self {
         if path.as_os_str().is_empty() {
             return Self::Missing;
         }
         if !path.is_absolute() {
-            return Self::Unusable("Enter the whole path of the folder.".into());
+            return Self::Unusable("Enter the whole path.".into());
         }
-        let folder = Directory::read(path)
-            .map_err(|e| format!("Cannot open {} ({e}).", path.display()))
-            .and_then(read);
-        match folder {
+        match read(path) {
             Ok(folder) => Self::Ready(folder),
             Err(reason) => Self::Unusable(reason),
         }
@@ -86,6 +84,7 @@ struct Directory {
 impl Directory {
     fn read(path: &Path) -> io::Result<Self> {
         let path = fs::canonicalize(path)?;
+        // The game does not know the long spelling of a path.
         #[cfg(windows)]
         let path = path
             .to_str()
@@ -101,6 +100,10 @@ impl Directory {
         Ok(Self { path, names })
     }
 
+    fn open(path: &Path) -> Result<Self, String> {
+        Self::read(path).map_err(|e| format!("Cannot open {} ({e}).", path.display()))
+    }
+
     fn file(&self, name: &str) -> PathBuf {
         self.names
             .get(&name.to_ascii_lowercase())
@@ -113,21 +116,12 @@ impl Directory {
     }
 }
 
-/// The library a build of the game needs beside the game's own.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Runtime {
-    /// Visual C++ 6.0 links its library into the game.
-    Inside,
-    /// The Clang build takes VCRUNTIME140.dll from the system.
-    VisualCpp140,
-}
-
-/// A `HEROES3.EXE` built from this branch. The original has the same name.
+/// A program built from this branch. The original's has the same name.
 pub struct GameBuild {
     pub folder: PathBuf,
-    program: PathBuf,
-    pub runtime: Runtime,
-    /// `_HD3_Data` lies beside it, so the game finds that one.
+    pub program: PathBuf,
+    /// `_HD3_Data` lies beside it, so it is an HD program that starts
+    /// without the launcher.
     has_hd_data: bool,
 }
 
@@ -158,29 +152,41 @@ fn holds(bytes: &[u8], text: &[u8]) -> bool {
 }
 
 impl GameBuild {
-    fn read(folder: Directory) -> Result<Self, String> {
-        let program = folder.file(PROGRAM);
-        let bytes = image(&program, false).map_err(|e| match e.kind() {
-            io::ErrorKind::NotFound => format!("There is no {PROGRAM} in this folder."),
+    pub fn read(program: &Path) -> Result<Self, String> {
+        let bytes = image(program, false).map_err(|e| match e.kind() {
+            io::ErrorKind::NotFound => format!("There is no {}.", program.display()),
             _ => format!("Cannot use {} ({e}).", program.display()),
         })?;
         // Two names that only this branch's game asks for.
         if !holds(&bytes, b"_HD3_Data\0") || !holds(&bytes, b"Graphics.v2.Mode\0") {
             return Err(format!(
-                "The {PROGRAM} in this folder is not the one built from this branch."
+                "{} is not the game built from this branch.",
+                program.display()
             ));
         }
-        let runtime = if holds(&bytes, b"VCRUNTIME140.dll\0") {
-            Runtime::VisualCpp140
-        } else {
-            Runtime::Inside
-        };
+        let folder = program.parent().unwrap_or(Path::new(""));
+        let folder = Directory::read(folder)
+            .map_err(|e| format!("Cannot open {} ({e}).", folder.display()))?;
         Ok(Self {
             has_hd_data: folder.file(HD_DATA).is_dir(),
+            program: folder
+                .path
+                .join(program.file_name().unwrap_or(PROGRAM.as_ref())),
             folder: folder.path,
-            program,
-            runtime,
         })
+    }
+
+    /// The program that the player has chosen: a file, or a folder that
+    /// holds one under the usual name.
+    fn choose(path: &Path) -> Result<Self, String> {
+        match Directory::read(path) {
+            Ok(folder) => Self::read(&folder.file(PROGRAM)),
+            Err(_) => Self::read(path),
+        }
+    }
+
+    pub fn is_hd_program(&self) -> bool {
+        self.has_hd_data
     }
 }
 
@@ -200,7 +206,6 @@ const MEDIA: [&str; 4] = ["binkw32.dll", "smackw32.dll", "mss32.dll", "IFC20.dll
 /// without.
 pub struct Complete {
     pub folder: PathBuf,
-    pub has_maps: bool,
 }
 
 // The game takes the number of entries as it stands and reads that many.
@@ -256,7 +261,7 @@ impl Complete {
             .collect();
         if !locked.is_empty() {
             damaged.push(format!(
-                "The game cannot open {} in Data without the right to write there. Change the rights, or choose a copy of the game that you own.",
+                "Read-only: {}. The game must be able to write to these files in Data.",
                 locked.join(", ")
             ));
         }
@@ -265,7 +270,6 @@ impl Complete {
         }
         windows_folder(&folder.path, COMPLETE_PATH)?;
         Ok(Self {
-            has_maps: folder.file("Maps").is_dir(),
             folder: folder.path,
         })
     }
@@ -278,11 +282,13 @@ pub struct HdData {
     settings: Directory,
     /// `HD_VGL2.dll`, from which the game reads two filters.
     library: Option<PathBuf>,
+    /// The library of HD's launcher, which holds the pictures of its window.
+    pub launcher: Option<PathBuf>,
     settings_name: String,
     /// The language the edition starts with, when it names one.
     pub edition_language: Option<Vec<u8>>,
-    /// The files in `Lang`, as sod.ini names them.
-    pub languages: Vec<String>,
+    /// The files in `Lang`: their names, as sod.ini has them, and places.
+    pub languages: Vec<(String, PathBuf)>,
     /// The folders in `Packs`.
     pub packs: Vec<String>,
 }
@@ -301,8 +307,7 @@ impl HdData {
         if name.eq_ignore_ascii_case(HD_DATA)
             && let Some(above) = folder.path.parent()
         {
-            folder = Directory::read(above)
-                .map_err(|e| format!("Cannot open {} ({e}).", above.display()))?;
+            folder = Directory::open(above)?;
         }
         let data = folder.child(HD_DATA).ok_or_else(|| {
             format!("There is no {HD_DATA} in this folder. Choose the folder with the HD mod.")
@@ -337,7 +342,7 @@ impl HdData {
             .filter(|(name, path)| {
                 name.starts_with('#') && name.ends_with(".ini") && path.is_file()
             })
-            .filter_map(|(_, path)| spelled(path))
+            .filter_map(|(_, path)| Some((spelled(path)?, path.clone())))
             .collect();
         let packs = listed("Packs")
             .values()
@@ -346,6 +351,7 @@ impl HdData {
             .collect();
         Ok(Self {
             library: Some(folder.file(HD_LIBRARY)).filter(|path| path.is_file()),
+            launcher: Some(folder.file(HD_LAUNCHER)).filter(|path| path.is_file()),
             settings_name: settings_name(&edition).unwrap_or_else(|| "sod.ini".into()),
             edition_language: edition.string("Language").map(<[u8]>::to_vec),
             languages,
@@ -368,11 +374,6 @@ impl HdData {
     /// The file the HD mod itself uses.
     pub fn player_settings(&self) -> PathBuf {
         self.settings.file(&self.settings_name)
-    }
-
-    /// The filters FSR Heroic and Custom come from HD's own library.
-    pub fn has_own_filters(&self) -> bool {
-        self.library.is_some()
     }
 }
 
@@ -402,93 +403,51 @@ fn windows_folder(path: &Path, limit: usize) -> Result<String, String> {
 }
 
 /// What the player's folders hold. They are read when the launcher starts,
-/// when the player asks for it, and before a game starts.
+/// when one of them changes, and before a game starts.
 pub struct Installation {
     pub game: Found<GameBuild>,
     pub complete: Found<Complete>,
+    /// Without it the game is plain Complete.
     pub hd: Found<HdData>,
-}
-
-/// The game's program and the HD data it will find.
-enum Place<'a> {
-    /// Start the build where it lies.
-    Here(&'a GameBuild),
-    /// Start a copy from a folder that the launcher puts together.
-    Together {
-        folder: PathBuf,
-        game: &'a GameBuild,
-        hd: Option<&'a HdData>,
-    },
 }
 
 impl Installation {
     pub fn inspect(storage: &Storage, settings: &Settings) -> Self {
-        // The folders put together here are made of the chosen ones.
+        // The folder put together here is made of the chosen ones.
         let own = |folder: &Path| {
             if folder.starts_with(storage.root()) {
-                return Err("This is the launcher's own copy. Choose the original folder.");
+                return Err("This is the launcher's own copy. Choose the original.");
             }
             Ok(())
         };
-        let game = Found::check(&settings.game, |folder| {
-            own(&folder.path)?;
-            GameBuild::read(folder)
+        let game = Found::check(&settings.program, |path| {
+            let game = GameBuild::choose(path)?;
+            own(&game.folder)?;
+            Ok(game)
         });
-        // The HD data beside the game is the one the game finds by itself.
-        let beside = match &game {
+        // The HD data beside the program is what the game finds by itself.
+        let hd = match &game {
             Found::Ready(game) if game.has_hd_data => game.folder.as_path(),
-            _ => Path::new(""),
-        };
-        let hd = if settings.hd.as_os_str().is_empty() {
-            beside
-        } else {
-            &settings.hd
+            _ => &settings.hd,
         };
         Self {
-            complete: Found::check(&settings.complete, Complete::read),
-            hd: Found::check(hd, |folder| {
-                own(&folder.path)?;
-                HdData::read(folder)
+            complete: Found::check(&settings.complete, |path| {
+                Complete::read(Directory::open(path)?)
+            }),
+            hd: Found::check(hd, |path| {
+                let hd = HdData::read(Directory::open(path)?)?;
+                own(&hd.folder)?;
+                Ok(hd)
             }),
             game,
         }
     }
 
-    /// Without the HD data the game is plain Complete, whatever was asked.
-    /// A folder that was chosen and will not do is a mistake to repair.
-    pub fn edition(&self, wanted: Edition) -> Edition {
-        match (wanted, &self.hd) {
-            (Edition::Hd, Found::Missing) => Edition::Complete,
-            (wanted, _) => wanted,
-        }
-    }
-
-    fn place<'a>(
-        &'a self,
-        storage: &Storage,
-        wanted: Edition,
-        game: &'a GameBuild,
-    ) -> Result<Place<'a>, String> {
-        let together = |name: &str, hd| Place::Together {
-            folder: storage.root().join(name),
-            game,
-            hd,
-        };
-        Ok(match (self.edition(wanted), &self.hd) {
-            (Edition::Complete, _) if game.has_hd_data => together("complete", None),
-            (Edition::Complete, _) => Place::Here(game),
-            (Edition::Hd, Found::Ready(hd)) if hd.folder == game.folder => Place::Here(game),
-            (Edition::Hd, Found::Ready(hd)) => together("hd", Some(hd)),
-            (Edition::Hd, Found::Unusable(reason)) => return Err(reason.clone()),
-            (Edition::Hd, Found::Missing) => return Err("The HD data is missing.".into()),
-        })
-    }
-
-    /// The settings file of the HD edition, once the HD data is there.
+    /// The player's settings file, once the HD data is there.
     pub fn player(&self, storage: &Storage) -> Option<Result<Player, String>> {
         let hd = self.hd.ready()?;
         let path = match &self.game {
-            Found::Ready(game) if game.folder == hd.folder => hd.player_settings(),
+            Found::Ready(game) if game.has_hd_data => hd.player_settings(),
             _ => storage
                 .root()
                 .join("hd")
@@ -502,28 +461,65 @@ impl Installation {
     /// Everything that keeps the game from starting.
     pub fn problems(&self, settings: &Settings) -> Vec<String> {
         let mut problems = Vec::new();
-        match &self.game {
-            Found::Missing => problems.push("Choose the folder of the game's build.".into()),
-            Found::Unusable(reason) => problems.push(reason.clone()),
-            Found::Ready(_) => {}
+        match self.game.state(|game| &game.folder) {
+            Ok(None) => problems.push("Choose the game built from this branch.".into()),
+            Err(reason) => problems.push(reason.into()),
+            Ok(Some(_)) => {}
         }
-        match &self.complete {
-            Found::Missing => {
-                problems.push("Choose the folder of Heroes III Complete.".into());
-            }
-            Found::Unusable(reason) => problems.push(reason.clone()),
-            Found::Ready(_) => {}
+        match self.complete.state(|complete| &complete.folder) {
+            Ok(None) => problems.push("Choose the folder of Heroes III Complete.".into()),
+            Err(reason) => problems.push(reason.into()),
+            Ok(Some(_)) => {}
         }
-        if self.edition(settings.edition) == Edition::Hd
-            && let Found::Unusable(reason) = &self.hd
-        {
-            problems.push(reason.clone());
+        if let Err(reason) = self.hd.state(|hd| &hd.folder) {
+            problems.push(reason.into());
         }
         if let Err(reason) = platform::runner(settings) {
             problems.push(reason);
         }
         problems
     }
+
+    /// The folder in which a copy of the build is an HD program: that of the
+    /// installed game with the HD mod in it.
+    pub fn hd_program_folder(&self) -> Option<&Path> {
+        let (hd, complete) = (self.hd.ready()?, self.complete.ready()?);
+        let game = self.game.ready()?;
+        (hd.folder == complete.folder && !game.has_hd_data).then_some(hd.folder.as_path())
+    }
+
+    /// Copy the build beside `_HD3_Data`, where it starts without the
+    /// launcher. The HD mod patches a copy of the original for this.
+    pub fn create_hd_program(&self, target: &Path) -> Result<PathBuf, String> {
+        let (Some(folder), Some(game)) = (self.hd_program_folder(), self.game.ready()) else {
+            return Err("The HD mod must be in the folder of the installed game.".into());
+        };
+        let own = target.parent().and_then(|own| fs::canonicalize(own).ok());
+        let Some(name) = target
+            .file_name()
+            .filter(|_| own.is_some() && own == fs::canonicalize(folder).ok())
+        else {
+            return Err("The file must be saved in the folder of the game.".into());
+        };
+        // Wine and Windows would take "HEROES3.exe" and "Heroes3.EXE" for one.
+        let name = Path::new(name).with_extension("exe");
+        let target = Directory::open(folder)?.file(&name.to_string_lossy());
+        if target.exists() && GameBuild::read(&target).is_err() {
+            return Err(format!(
+                "{} is another program. Choose another name.",
+                target.display()
+            ));
+        }
+        folder::copy(&game.program, &target)
+            .map_err(|e| format!("Cannot write {} ({e}).", target.display()))?;
+        Ok(target)
+    }
+}
+
+/// The Wine that would run, for the player to see.
+#[cfg(not(windows))]
+pub fn runner(settings: &Settings) -> Result<PathBuf, String> {
+    platform::runner(settings)
 }
 
 /// Start the game. The player's settings are written first, and the folder
@@ -542,25 +538,17 @@ pub fn play(
     ) else {
         return Err(problems.join("\n"));
     };
-    let edition = installation.edition(settings.edition);
-    // Complete reads no settings file, so it does not get one either.
-    let player = player.filter(|_| edition == Edition::Hd);
-    let screen = player
-        .as_ref()
-        .map_or(Screen::Original, |player| player.screen());
-    let program = match installation.place(storage, settings.edition, game)? {
-        Place::Here(game) => {
-            let limit = match edition {
-                Edition::Complete => COMPLETE_PATH,
-                Edition::Hd => HD_PATH,
-            };
-            windows_folder(&game.folder, limit)?;
+    let (program, desktop) = match installation.hd.ready() {
+        // HD's own windows and full screen need nothing from Wine.
+        Some(_) if game.has_hd_data => {
+            windows_folder(&game.folder, HD_PATH)?;
             if let Some(player) = player {
                 player.save()?;
             }
-            game.program.clone()
+            (game.program.clone(), None)
         }
-        Place::Together { folder, game, hd } => {
+        Some(hd) => {
+            let folder = storage.root().join("hd");
             fs::create_dir_all(&folder)
                 .map_err(|e| format!("Cannot create {} ({e}).", folder.display()))?;
             windows_folder(&folder, HD_PATH)?;
@@ -568,28 +556,19 @@ pub fn play(
             if let Some(player) = player {
                 player.create()?;
             }
-            program
+            (program, None)
         }
-    };
-    let desktop = match (settings.wine_display, edition) {
-        (WineDisplay::System, _) | (WineDisplay::Automatic, Edition::Hd) => None,
-        (WineDisplay::Desktop, Edition::Hd) => Some(desktop_size(screen)),
-        (_, Edition::Complete) => Some(Size::ORIGINAL),
+        // Without the HD data the game changes the display to 16 bits, which
+        // few Linux desktops can do, so it gets a desktop of its own.
+        None => {
+            windows_folder(&game.folder, COMPLETE_PATH)?;
+            (game.program.clone(), Some(Size::ORIGINAL))
+        }
     };
     platform::command(settings, desktop, &program)?
         .current_dir(&complete.folder)
         .spawn()
-        .map_err(|e| format!("Cannot start {PROGRAM} ({e})."))
-}
-
-/// A Wine desktop that holds the game's screen. The game takes the shape
-/// of the desktop when it chooses the size itself.
-fn desktop_size(screen: Screen) -> Size {
-    match screen {
-        Screen::Original => Size::ORIGINAL,
-        Screen::Automatic => Size::nearest(1280, 720),
-        Screen::Fixed(size) => size,
-    }
+        .map_err(|e| format!("Cannot start {} ({e}).", program.display()))
 }
 
 #[cfg(test)]

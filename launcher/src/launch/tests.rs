@@ -1,5 +1,5 @@
 use super::*;
-use crate::options::MODE;
+use crate::options::RENDERER;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// A folder for one test, removed when the test ends.
@@ -39,7 +39,9 @@ impl Drop for Folder {
 /// An HD mod in `hd`, with what the test has written there already.
 pub fn hd_folder(folder: &Folder) -> HdData {
     folder.write("hd/_HD3_Data/Common/picture.pcx", "a picture");
-    folder.write("hd/_HD3_Data/Lang/#en.ini", "<Version> = 5008201");
+    if !folder.path("hd/_HD3_Data/Lang/#en.ini").exists() {
+        folder.write("hd/_HD3_Data/Lang/#en.ini", "<Version> = 5008201");
+    }
     if !folder.path("hd/_HD3_Data/Settings").exists() {
         fs::create_dir(folder.path("hd/_HD3_Data/Settings")).unwrap();
     }
@@ -82,7 +84,7 @@ fn complete_folder(folder: &Folder) {
 
 fn settings(folder: &Folder) -> Settings {
     Settings {
-        game: folder.path("build"),
+        program: folder.path("build/HEROES3.EXE"),
         complete: folder.path("game"),
         hd: folder.path("hd"),
         ..Settings::default()
@@ -93,15 +95,16 @@ fn settings(folder: &Folder) -> Settings {
 fn only_this_branchs_build_is_the_game() {
     let folder = Folder::new("build");
     folder.write("build/heroes3.exe", windows_file(false, "Heroes III"));
-    let read = || GameBuild::read(Directory::read(&folder.path("build")).unwrap());
-    assert!(read().err().unwrap().contains("not the one built"));
+    let read = || GameBuild::read(&folder.path("build/heroes3.exe"));
+    assert!(read().err().unwrap().contains("not the game built"));
     folder.write("build/heroes3.exe", windows_file(false, OURS));
-    assert_eq!(read().unwrap().runtime, Runtime::Inside);
-    let clang = format!("{OURS}VCRUNTIME140.dll\0");
-    folder.write("build/heroes3.exe", windows_file(false, &clang));
-    assert_eq!(read().unwrap().runtime, Runtime::VisualCpp140);
+    assert!(!read().unwrap().is_hd_program());
+    // The folder will do when the program has its usual name.
+    let chosen = GameBuild::choose(&folder.path("build")).unwrap();
+    assert_eq!(chosen.program, folder.path("build/heroes3.exe"));
     folder.write("build/heroes3.exe", "no program");
     assert!(read().is_err());
+    assert!(GameBuild::choose(&folder.path("nothing")).is_err());
 }
 
 #[test]
@@ -109,7 +112,7 @@ fn a_damaged_or_missing_archive_is_named() {
     let folder = Folder::new("complete");
     complete_folder(&folder);
     let read = || Complete::read(Directory::read(&folder.path("game")).unwrap());
-    assert!(!read().unwrap().has_maps);
+    assert!(read().is_ok());
     folder.write("game/data/H3SPRITE.LOD", "LOD");
     fs::remove_file(folder.path("game/mss32.dll")).unwrap();
     let reason = read().err().unwrap();
@@ -136,7 +139,7 @@ fn archives_that_the_game_may_not_write_are_named() {
     assert!(read().is_ok());
     lock("game/data/H3SPRITE.LOD", true);
     let reason = read().err().unwrap();
-    assert!(reason.contains("cannot open H3sprite.lod"), "{reason}");
+    assert!(reason.contains("Read-only: H3sprite.lod."), "{reason}");
     lock("game/data/H3SPRITE.LOD", false);
     lock("game/data/HEROES3.SND", false);
     assert!(read().is_ok());
@@ -149,8 +152,9 @@ fn the_hd_data_may_be_chosen_itself() {
     let data = folder.path("hd/_HD3_Data");
     let hd = HdData::read(Directory::read(&data).unwrap()).unwrap();
     assert_eq!(hd.folder, folder.path("hd"));
-    assert_eq!(hd.languages, ["#en.ini"]);
-    assert!(!hd.has_own_filters());
+    assert_eq!(hd.languages.len(), 1);
+    assert_eq!(hd.languages[0].0, "#en.ini");
+    assert_eq!(hd.launcher, None);
     fs::remove_dir_all(data.join("Common")).unwrap();
     let reason = HdData::read(Directory::read(&data).unwrap()).err().unwrap();
     assert!(reason.contains("lacks Common"), "{reason}");
@@ -172,62 +176,82 @@ fn without_hd_data_the_game_is_plain_complete() {
     folder.write("build/HEROES3.EXE", windows_file(false, OURS));
     let store = Storage::at(folder.path("home")).unwrap();
     let mut chosen = settings(&folder);
+    let wrong = |found: &Installation, chosen: &Settings| {
+        found.problems(chosen).join("\n").contains("no _HD3_Data")
+    };
     chosen.hd = PathBuf::new();
     let found = Installation::inspect(&store, &chosen);
-    assert_eq!(found.edition(Edition::Hd), Edition::Complete);
     assert!(found.player(&store).is_none());
-    let game = found.game.ready().unwrap();
-    let place = found.place(&store, Edition::Hd, game).unwrap();
-    assert!(matches!(place, Place::Here(_)));
+    assert!(!wrong(&found, &chosen));
 
     // A chosen folder without the data is a mistake, not a wish for Complete.
     chosen.hd = folder.path("game");
     let found = Installation::inspect(&store, &chosen);
-    assert_eq!(found.edition(Edition::Hd), Edition::Hd);
-    assert!(found.problems(&chosen).join("\n").contains("no _HD3_Data"));
-    chosen.edition = Edition::Complete;
-    assert!(!found.problems(&chosen).join("\n").contains("no _HD3_Data"));
+    assert!(wrong(&found, &chosen));
 }
 
 #[test]
-fn the_game_starts_where_it_finds_the_data_it_is_meant_to() {
+fn the_settings_lie_where_the_game_will_look() {
     let folder = Folder::new("places");
     complete_folder(&folder);
     hd_folder(&folder);
     folder.write("build/HEROES3.EXE", windows_file(false, OURS));
     let store = Storage::at(folder.path("home")).unwrap();
     let mut chosen = settings(&folder);
-    let found = Installation::inspect(&store, &chosen);
-    let place = |found: &Installation, edition| {
-        let game = found.game.ready().unwrap();
-        match found.place(&store, edition, game).unwrap() {
-            Place::Here(game) => game.program.clone(),
-            Place::Together { folder, .. } => folder,
-        }
+    let place = |chosen: &Settings| {
+        let found = Installation::inspect(&store, chosen);
+        let player = found.player(&store).unwrap().unwrap();
+        assert_eq!(player.name(), "sod.ini");
+        player.path().to_path_buf()
     };
-    assert_eq!(place(&found, Edition::Hd), folder.path("home/hd"));
     assert_eq!(
-        place(&found, Edition::Complete),
-        folder.path("build/HEROES3.EXE")
-    );
-    let player = found.player(&store).unwrap().unwrap();
-    assert_eq!(
-        player.path(),
+        place(&chosen),
         folder.path("home/hd/_HD3_Data/Settings/sod.ini")
     );
-
-    // The build copied into the folder of the HD mod, as the README says.
+    // The build copied into the folder of the HD mod, as the README says. It
+    // finds the data there whatever folder was chosen.
     folder.write("hd/HEROES3.EXE", windows_file(false, OURS));
-    chosen.game = folder.path("hd");
-    chosen.hd = PathBuf::new();
+    chosen.program = folder.path("hd/HEROES3.EXE");
+    chosen.hd = folder.path("elsewhere");
+    assert_eq!(place(&chosen), folder.path("hd/_HD3_Data/Settings/sod.ini"));
+}
+
+#[test]
+fn an_hd_program_is_a_copy_in_the_games_folder() {
+    let folder = Folder::new("hd-program");
+    complete_folder(&folder);
+    hd_folder(&folder);
+    folder.write("build/HEROES3.EXE", windows_file(false, OURS));
+    let store = Storage::at(folder.path("home")).unwrap();
+    let mut chosen = settings(&folder);
+    // The HD mod in a folder without the game would leave it without Data.
     let found = Installation::inspect(&store, &chosen);
-    assert_eq!(place(&found, Edition::Hd), folder.path("hd/HEROES3.EXE"));
-    assert_eq!(
-        place(&found, Edition::Complete),
-        folder.path("home/complete")
+    assert_eq!(found.hd_program_folder(), None);
+    assert!(found.create_hd_program(&folder.path("hd/A.exe")).is_err());
+
+    fs::rename(folder.path("hd/_HD3_Data"), folder.path("game/_HD3_Data")).unwrap();
+    chosen.hd = folder.path("game");
+    let found = Installation::inspect(&store, &chosen);
+    assert_eq!(found.hd_program_folder(), Some(&*folder.path("game")));
+    assert!(
+        found
+            .create_hd_program(&folder.path("build/A.exe"))
+            .is_err()
     );
-    let player = found.player(&store).unwrap().unwrap();
-    assert_eq!(player.path(), folder.path("hd/_HD3_Data/Settings/sod.ini"));
+    let original = fs::read(folder.path("game/HEROES3.EXE")).unwrap();
+    assert!(
+        found
+            .create_hd_program(&folder.path("game/HEROES3.EXE"))
+            .is_err()
+    );
+    assert_eq!(fs::read(folder.path("game/HEROES3.EXE")).unwrap(), original);
+    let program = found.create_hd_program(&folder.path("game/Mine")).unwrap();
+    assert_eq!(program, folder.path("game/Mine.exe"));
+
+    chosen.program = program;
+    let found = Installation::inspect(&store, &chosen);
+    assert!(found.game.ready().unwrap().is_hd_program());
+    assert_eq!(found.hd_program_folder(), None);
 }
 
 #[test]
@@ -239,10 +263,10 @@ fn the_folder_for_the_game_follows_its_sources() {
     folder.write("hd/_HD3_Data/Settings/sod.ini", "<HD+> = 0");
     folder.write("hd/_HD3_Data/Packs/Mine/a.pcx", "a");
     folder.write("hd/_HD3_Data/HD3_Update.exe", "not for the game");
-    let game = GameBuild::read(Directory::read(&folder.path("build")).unwrap()).unwrap();
+    let game = GameBuild::read(&folder.path("build/HEROES3.EXE")).unwrap();
     let target = folder.path("home/hd");
     fs::create_dir_all(&target).unwrap();
-    let program = folder::put_together(&target, &game, Some(&hd_folder(&folder))).unwrap();
+    let program = folder::put_together(&target, &game, &hd_folder(&folder)).unwrap();
     assert_eq!(program, target.join("HEROES3.EXE"));
     assert_eq!(fs::read(&program).unwrap(), windows_file(false, OURS));
     assert_eq!(folder.read("home/hd/HD_VGL2.dll"), "filters");
@@ -263,7 +287,7 @@ fn the_folder_for_the_game_follows_its_sources() {
     fs::remove_file(folder.path("hd/_HD3_Data/Common/picture.pcx")).unwrap();
     fs::remove_file(folder.path("hd/HD_VGL2.dll")).unwrap();
     let hd = HdData::read(Directory::read(&folder.path("hd")).unwrap()).unwrap();
-    folder::put_together(&target, &game, Some(&hd)).unwrap();
+    folder::put_together(&target, &game, &hd).unwrap();
     assert_eq!(folder.read("home/hd/_HD3_Data/Packs/Mine/a.pcx"), "another");
     assert_eq!(folder.read("home/hd/_HD3_Data/Packs/New/b.pcx"), "b");
     assert_eq!(folder.read("home/hd/_HD3_Data/Common/deep/c.pcx"), "c");
@@ -291,17 +315,17 @@ fn folders_are_found_and_told_apart() {
     }
     found.whole_first();
     // The original HEROES3.EXE in the game's folder is not a build.
-    assert_eq!(found.games, [folder.path("build")]);
+    assert_eq!(found.programs, [folder.path("build/HEROES3.EXE")]);
     assert_eq!(found.complete, [folder.path("game"), folder.path("half")]);
     assert_eq!(found.hd, [folder.path("hd")]);
 
     let mut chosen = Settings {
         complete: folder.path("half"),
-        game: folder.path("cleaned away"),
+        program: folder.path("cleaned away"),
         ..Settings::default()
     };
     found.choose(&mut chosen);
-    assert_eq!(chosen.game, folder.path("build"));
+    assert_eq!(chosen.program, folder.path("build/HEROES3.EXE"));
     assert_eq!(chosen.complete, folder.path("half"));
     assert_eq!(chosen.hd, folder.path("hd"));
 }
@@ -349,15 +373,16 @@ mod wine {
         let store = Storage::at(folder.path("home")).unwrap();
         let mut chosen = settings(&folder);
         chosen.wine = stand_in(&folder);
-        let found = Installation::inspect(&store, &chosen);
-        assert_eq!(found.problems(&chosen), Vec::<String>::new());
-        let mut player = found.player(&store).unwrap().unwrap();
-        player.set(&MODE, 6);
         let start = |chosen: &Settings, player: Option<&mut Player>| {
+            let found = Installation::inspect(&store, chosen);
+            assert_eq!(found.problems(chosen), Vec::<String>::new());
             let child = play(&store, chosen, &found, player);
             assert!(child.unwrap().wait().unwrap().success());
             folder.read("log")
         };
+        let found = Installation::inspect(&store, &chosen);
+        let mut player = found.player(&store).unwrap().unwrap();
+        player.set(&RENDERER, 6);
         let program = folder.path("home/hd/HEROES3.EXE");
         let expected = format!("{}\n{}\n", folder.path("game").display(), program.display());
         assert_eq!(start(&chosen, Some(&mut player)), expected);
@@ -366,13 +391,9 @@ mod wine {
             "<Graphics.v2.Mode> = 6\r\n"
         );
 
-        // Complete runs in a small desktop, straight from the build, and
-        // the settings are none of its business.
-        let own = folder.path("home/hd/_HD3_Data/Settings/sod.ini");
-        fs::remove_file(&own).unwrap();
-        chosen.edition = Edition::Complete;
-        let log = start(&chosen, Some(&mut player));
-        assert!(!own.exists());
+        // Complete runs in a small desktop, straight from the build.
+        chosen.hd = PathBuf::new();
+        let log = start(&chosen, None);
         assert!(log.contains("explorer\n/desktop=H3HD,800x600\n"), "{log}");
         assert!(log.trim_end().ends_with("build\\HEROES3.EXE"), "{log}");
     }

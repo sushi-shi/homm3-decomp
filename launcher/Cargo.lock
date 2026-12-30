@@ -1231,11 +1231,13 @@ name = "hd-launcher"
 version = "0.1.0"
 dependencies = [
  "eframe",
+ "image",
  "rfd",
  "serde",
  "serde_json",
  "wgpu",
  "windows-sys 0.61.2",
+ "winit",
 ]
 
 [[package]]

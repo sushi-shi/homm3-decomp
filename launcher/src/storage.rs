@@ -2,10 +2,9 @@
 //! folders it puts together for the game:
 //!
 //! ```text
-//! launcher.json   the folders, Wine and the edition
-//! launcher.lock   held while a launcher runs
+//! launcher.json   the folders and the launcher's own setting
+//! launcher.lock   held while its window is open
 //! hd/             the game with the HD data (launch/folder.rs)
-//! complete/       the game without it
 //! ```
 
 use serde::{Deserialize, Serialize};
@@ -17,44 +16,26 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 const SETTINGS: &str = "launcher.json";
 
-/// Complete is the game as it was. HD is the game with the HD data, whose
-/// settings file says whether HD+ is on.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Edition {
-    Complete,
-    #[default]
-    Hd,
-}
-
-/// HD's own windows and full screen need nothing from Wine. Without the HD
-/// data the game changes the display to 16 bits, which few Linux desktops
-/// can do, so it gets a desktop of its own.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum WineDisplay {
-    #[default]
-    Automatic,
-    System,
-    Desktop,
-}
-
-/// An empty path is a folder that has not been found or chosen.
+/// An empty path has not been found or chosen.
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(default)]
 pub struct Settings {
-    pub edition: Edition,
-    pub game: PathBuf,
+    /// The build of the game.
+    pub program: PathBuf,
+    /// The installed Heroes III Complete.
     pub complete: PathBuf,
+    /// The folder that holds `_HD3_Data`.
     pub hd: PathBuf,
+    /// Empty is the `wine` of the search path. Windows has no use for it.
     pub wine: PathBuf,
-    pub wine_display: WineDisplay,
+    pub close_after_launch: bool,
 }
 
 pub struct Storage {
     root: PathBuf,
-    // Two launchers would overwrite each other's choices.
-    _lock: File,
+    // Two windows would overwrite each other's choices. A game started from
+    // a shortcut changes none and holds no lock.
+    _lock: Option<File>,
 }
 
 fn home() -> Option<PathBuf> {
@@ -81,6 +62,12 @@ impl Storage {
         Self::at(root)
     }
 
+    /// For a start without a window, which may happen beside one.
+    pub fn open_to_play() -> Result<Self, String> {
+        let root = home().ok_or("Set H3HD_HOME to a folder the launcher can write to.")?;
+        Ok(Self { root, _lock: None })
+    }
+
     pub fn at(root: PathBuf) -> Result<Self, String> {
         if !root.is_absolute() {
             return Err("H3HD_HOME must be an absolute path.".into());
@@ -98,7 +85,10 @@ impl Storage {
             fs::TryLockError::WouldBlock => "Another launcher is open.".to_owned(),
             fs::TryLockError::Error(e) => format!("Cannot lock {} ({e}).", root.display()),
         })?;
-        Ok(Self { root, _lock: lock })
+        Ok(Self {
+            root,
+            _lock: Some(lock),
+        })
     }
 
     pub fn root(&self) -> &Path {
@@ -151,9 +141,8 @@ mod tests {
         let store = Storage::at(folder.path("home")).unwrap();
         assert_eq!(store.load().unwrap(), Settings::default());
         let settings = Settings {
-            edition: Edition::Complete,
             complete: "/games/heroes".into(),
-            wine_display: WineDisplay::Desktop,
+            close_after_launch: true,
             ..Settings::default()
         };
         store.save(&settings).unwrap();
@@ -165,9 +154,9 @@ mod tests {
     #[test]
     fn a_damaged_file_is_reported_and_left_alone() {
         let folder = Folder::new("damaged");
-        folder.write("home/launcher.json", "{ \"edition\": 7 }");
+        folder.write("home/launcher.json", "{ \"complete\": 7 }");
         let store = Storage::at(folder.path("home")).unwrap();
         assert!(store.load().is_err());
-        assert_eq!(folder.read("home/launcher.json"), "{ \"edition\": 7 }");
+        assert_eq!(folder.read("home/launcher.json"), "{ \"complete\": 7 }");
     }
 }
