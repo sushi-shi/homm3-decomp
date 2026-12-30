@@ -69,7 +69,8 @@ public:
     bool Choose(type_point& origin);
     virtual i32 WindowHandler(message& msg);
 
-private:
+    // Public: TRow sizes its arrays with these, and Visual C++ 6.0 gives
+    // a nested class no access to its outer class's private names.
     enum {
         ROWS_SHORT_SCREEN = 4,
         ROWS_TALL_SCREEN = 5,
@@ -91,6 +92,8 @@ private:
         STATUS_ID = 11,
         FRAME_FIRST_ID = 100
     };
+
+private:
 
     // A quest and the hut or guard that gives it.
     struct TEntry {
