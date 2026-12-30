@@ -36,3 +36,22 @@ middle of a small map.
 The puzzle opens as an 800 x 582 dialog over the adventure map, lined up
 with the map's cells, on HD's picture (`HD_Puzzl`) or on the upper part
 of the game's.
+
+## Town, guilds and kingdom overview
+
+On a screen of at least 808 x 608 pixels these windows open in a frame.
+They then use HD's pictures, whose last rows hold the status line, and
+with it move:
+
+| Screen | Picture | Resource bar |
+| --- | --- | --- |
+| Town | `HD_TownS` | Above the status line, without the date (`HD_kRes4`) |
+| Town hall | `HD_THBCs`, `HD_THBRm`, `HD_THBTw` | As in the town |
+| Fort, citadel, castle | `HD_TPCa7`, `HD_TPCa8` | As in the town |
+| Mage guild | `HD_TPMag`, with a title bar | None |
+| Thieves' guild | `HD_TPRan` | None |
+
+The status line's own picture is `HD_TStat`; the garrison window uses it
+at every screen size. The scrolls of the mage guild hang 22 pixels lower,
+below the title. With the pointer outside the window of either guild the
+status line keeps its text.
