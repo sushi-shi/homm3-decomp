@@ -1,18 +1,15 @@
 #ifndef HOMM3_ERA_STRIKES_H
 #define HOMM3_ERA_STRIKES_H
 
-#include "era_choices.h"
-
 class army;
 
 namespace Era {
 bool validSample(const char* wave, unsigned size);
 int stackHealth(int count, int hp, int lost);
 
-enum StrikeRole {
-    StrikeOrdinary = BlowRoleAttack, StrikePreemptive = BlowRolePreempt,
-    StrikeCounter = BlowRoleReply, StrikeExtraCounter = BlowRoleExtra
-};
+// army.h includes this file, so it stays free of generated headers. The
+// numbers are those of the choice "blow role"; era_strikes.cpp checks them.
+enum StrikeRole { StrikeOrdinary, StrikePreemptive, StrikeCounter, StrikeExtraCounter };
 
 // One call of the inner melee or ranged attack. A child blow temporarily
 // replaces the contact, independently of whose turn or action it is.

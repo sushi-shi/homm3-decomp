@@ -14,6 +14,7 @@
 #include "era_battle_memory.h"
 #include "era_creatures.h"
 #include "era_strikes.h"
+#include "era_choices.h"
 #include "bridge.h"
 #include "path.h"
 
@@ -22,6 +23,9 @@
 #include <vector>
 
 namespace Era {
+typedef char CheckStrikeRoles[int(StrikeOrdinary) == int(BlowRoleAttack) &&
+    int(StrikePreemptive) == int(BlowRolePreempt) && int(StrikeCounter) == int(BlowRoleReply) &&
+    int(StrikeExtraCounter) == int(BlowRoleExtra) ? 1 : -1];
 
 static const StrikeFrame* s_blow;
 

@@ -45,7 +45,6 @@ if(HOMM3_CXX17)
     tests/engine_types.cpp tests/record_layouts.cpp)
   homm3_cpp(EngineTypeChecks)
   target_compile_options(EngineTypeChecks PRIVATE /Gr)
-  target_include_directories(EngineTypeChecks PRIVATE "${PROJECT_BINARY_DIR}/era")
   add_dependencies(Heroes3 EngineTypeChecks)
 
   add_library(EditorTypeChecks OBJECT tests/editor_types.cpp)
