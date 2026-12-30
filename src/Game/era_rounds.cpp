@@ -97,7 +97,7 @@ void battleRound(combatManager& battle)
     Rules::startRound(turns.round + 1);
     roundStart(battle);
     // The stack that was about to move may be gone.
-    if (bombarded())
+    if (World::bombarded())
         battle.NextArmy(false);
     Rules::field(battle, false);
 }

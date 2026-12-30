@@ -174,8 +174,6 @@
         "learnSpell": "Learn {spell} for {gold:int} gold? Requires {credits:int} credits."
       },
       "magic": {
-        "armyFull": "There is no room in this army.",
-        "noSummonSpace": "There is no space behind the army.",
         "boostDamage": "Spend {mana:int} extra mana for +{gain:int} damage?",
         "boostSummons": "Spend {mana:int} extra mana for +{gain:int} summoned health?",
         "boostPoints": "Spend {mana:int} extra mana for +{gain:int} points?",
@@ -222,8 +220,6 @@
         "earthBreaksArmor": "Earth magic breaks the target's armor.",
         "targetBurns": "The target catches fire.",
         "targetShocked": "Electric shock increases the chance of a critical spell.",
-        "commanderEffect": "Spell effect {effect:int}",
-        "commanderDamage": "{damage:int} damage at {factor:int}%, {mana:int} mana.",
         "spellWard": "Shield absorbed {damage:int} spell damage.",
         "burningDamage": "Burning deals {damage:int} damage.",
         "vision": "{hero} foresees {spell} gaining {bonus:int}% damage."

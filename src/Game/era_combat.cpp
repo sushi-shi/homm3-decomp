@@ -67,8 +67,8 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
 {
     damage = combatClamp(damage);
     // A rule can fix the damage of a shot before all that changes it.
-    if (!simulated && fixedShot())
-        damage = fixedShot();
+    if (!simulated && World::fixedShot())
+        damage = World::fixedShot();
     return damaging(attacker, *defender, attacker->get_controller(), -1, damage, damage, ranged, simulated);
 }
 

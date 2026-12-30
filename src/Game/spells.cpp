@@ -787,7 +787,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     // possible site has been tried.
     case eSpellQuicksand: {
         static const i32 hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
-        const i32 fixedHex = Era::trapHex();
+        const i32 fixedHex = Era::World::trapHex();
         const i32 nhexes = fixedHex >= 0 ? 1 : max(0, min(COMBAT_GRID_CELLS,
             Era::spellExtent(Era::SpellNumberQuantity, bIsMonsterSpell ? NULL : castingHero, eSpellQuicksand,
                              hex_count[mastery], hex_count[mastery], power, mastery, !bIsMonsterSpell)));
@@ -841,7 +841,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
 
     case eSpellLandMine: {
         static const i32 hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
-        const i32 fixedHex = Era::trapHex();
+        const i32 fixedHex = Era::World::trapHex();
         const i32 nhexes = fixedHex >= 0 ? 1 : hex_count[mastery];
         const i32 damage = ComputeSpellDamage(eSpellLandMine, power,
                                               mastery, NULL, NULL, NULL, SilentDamage);
@@ -3911,7 +3911,7 @@ i32 combatManager::ComputeSpellDamage(SpellID id, i32 power, i32 spell_level,
 {
     i32 damage = akSpellTraits[id].m_power_factor * power
         + akSpellTraits[id].m_mastery_bonus[spell_level];
-    damage = Era::blastDamage(id, damage);
+    damage = Era::World::blastDamage(id, damage);
     damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
                                target_army, purpose);
     return damage;
@@ -4342,7 +4342,7 @@ bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
-    const i32 reached = target_army ? Era::blastReaches(*target_army, spellId) : -1;
+    const i32 reached = target_army ? Era::World::blastReaches(*target_army, spellId) : -1;
     if (reached >= 0)
         return reached > 0;
     const i32 success = i32(SpellCastWorkChance(

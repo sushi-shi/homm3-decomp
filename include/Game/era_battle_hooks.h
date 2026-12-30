@@ -118,6 +118,12 @@ void troopsLost(const army& stack, int count);
 // percentage of their strength.
 namespace World {
 bool volley(const army& stack, int& count, int& percent);
+// What the commands of a stack do to the next trap, shot or spell.
+int trapHex();
+int fixedShot();
+bool bombarded();
+int blastDamage(int spell, int usual);
+int blastReaches(const army& target, int spell);
 }
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
 // A spell is about to strike the one enemy that it was aimed at. The stack
@@ -160,12 +166,6 @@ bool heldOff();
 // Whether a tactics phase came before the first round.
 bool arranged();
 void setArranged(bool phase);
-// What the commands of a stack do to the next trap, shot or spell.
-int trapHex();
-int fixedShot();
-bool bombarded();
-int blastDamage(int spell, int usual);
-int blastReaches(const army& target, int spell);
 // Whether a stack strikes back at a blow, or shoots back at a shot, of another.
 enum Reply { NoReply, ReplyAfter, ReplyBefore };
 Reply answers(const army& stack, const army& attacker, bool ranged);
