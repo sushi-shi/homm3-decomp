@@ -37,7 +37,8 @@ local function select(hero: W.Hero, kind: Group, by: Order, least: boolean, trai
         local creature = W.game:creature(troop.creature)
         if not creature or not eligible(creature, kind) then continue end
         local value = if by == order.level then creature.tier elseif by == order.value then creature.fightValue
-            elseif by == order.number then troop.count elseif by == order.strength then strength(troop) else training(troop)
+            elseif by == order.number then troop.count
+            elseif by == order.strength then strength(troop) else training(troop)
         if not chosen or (if least then value < best else value > best) then chosen, best = troop, value end
     end
     return chosen

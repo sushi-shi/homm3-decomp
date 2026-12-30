@@ -36,7 +36,9 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
 
     local targets: {{stack: W.Stack, hexes: {number}}} = {}
     for _, enemy in ipairs(battle:stacks(1 - side)) do
-        if not enemy.alive or enemy.disabled or enemy.speed <= 0 or not W.game:creature(enemy.creature) then continue end
+        if not enemy.alive or enemy.disabled or enemy.speed <= 0 or not W.game:creature(enemy.creature) then
+            continue
+        end
         local hexes = landings(battle, enemy)
         if #hexes > 0 then table.insert(targets, {stack = enemy, hexes = hexes}) end
     end
@@ -50,7 +52,9 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
     W.ui:sound("CLONE.82M")
     team:rename(words.assassin(), words.assassins())
     team:mark(trait.alive, false)
-    for _, id in ipairs({trait.summoned, trait.freeAttack, trait.noMorale, trait.immuneToFireSpells}) do team:mark(id, true) end
+    for _, id in ipairs({trait.summoned, trait.freeAttack, trait.noMorale, trait.immuneToFireSpells}) do
+        team:mark(id, true)
+    end
     team.attack = 10
     team.defense = 10
     team.health = 20
@@ -82,7 +86,8 @@ local function capture(e: E.HeroFought, _: E.HeroFoughtResult)
     hired:set(loser, 0)
     local gold = C.resource.gold
     local ransom = math.min(2147483647 - math.max(0, player:resource(gold)), count * G.measure("reward", 0))
-    if player:choose(words.ransom(), {C.picture.gold, ransom, C.picture.monster, C.creature.rogue + 65536 * count}) == 1 then
+    if player:choose(words.ransom(),
+        {C.picture.gold, ransom, C.picture.monster, C.creature.rogue + 65536 * count}) == spoils.ransom then
         player:give(gold, ransom)
     else
         hired:set(winner, math.min(1000000, hired:get(winner) + count))

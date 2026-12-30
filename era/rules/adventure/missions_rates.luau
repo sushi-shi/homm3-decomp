@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 
 local function value(fn: (G.Value, nil) -> G.Term): G.Rule
@@ -31,8 +32,9 @@ local function outlawRecruits(q: G.Value): G.Term
 end
 
 -- Difficulty raises the risk of a raid. A town without a fort is twice as exposed.
+-- The level says whether it has one.
 local function raidChance(q: G.Value): G.Term
-    local walls = if q.level == 0 then 2 else 1
+    local walls = if q.level == C.flag.no then 2 else 1
     return {op = "scale", n = 10000 * (1 + q.rank) * walls}
 end
 

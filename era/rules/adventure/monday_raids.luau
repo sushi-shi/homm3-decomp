@@ -32,7 +32,7 @@ local function threatened(town: W.Town): boolean
     local scaled = not owner or owner.human
     local chance = G.measure("chance", if scaled then 500 else 1000, {
         rank = if scaled then W.game.difficulty else 0,
-        level = if town.fort > C.fort.none then 1 else 0,
+        level = if town.fort > C.fort.none then C.flag.yes else C.flag.no,
     })
     return G.roll(0, 99) < chance // 100
 end
@@ -45,7 +45,8 @@ local function muster(hero: W.Hero, weeks: number): {Band}?
     local faction = hero.profession // 2
     local plain: {W.Creature}, elite: {W.Creature} = {}, {}
     for level = 1, 7 do
-        local first, second = W.game.rules:bred(faction, level - 1), W.game.rules:bred(faction, level + 6)
+        local first, second = W.game.rules:bred(faction, level - 1),
+            W.game.rules:bred(faction, level + C.townDwelling.tier7)
         if not first or not second then return nil end
         plain[level], elite[level] = first, second
     end
@@ -67,7 +68,7 @@ local percent = {100, 125, 150, 200}
 local function equip(hero: W.Hero, day: number)
     local game = W.game
     local spells: {number}, gifts: {number} = {}, {}
-    for id = C.spell.quicksand, C.spell.summonAirElemental do
+    for id = C.spell.firstCombatSpell, C.spell.lastCombatSpell do
         local spell = game:spell(id)
         if spell and not spell.banned and spell.level <= 3 then table.insert(spells, id) end
     end
@@ -75,7 +76,8 @@ local function equip(hero: W.Hero, day: number)
     for _ = 1, if #spells > 0 then 4 else 0 do table.insert(learned, spells[G.roll(1, #spells)]) end
     for id = C.item.centaursAxe, C.item.headOfLegion do
         local item = game:artifact(id)
-        if item and not item.disabled and not item.banned and (item.quality == C.quality.treasure or item.quality == C.quality.minor) then
+        if item and not item.disabled and not item.banned
+            and (item.quality == C.quality.treasure or item.quality == C.quality.minor) then
             table.insert(gifts, id)
         end
     end
@@ -85,7 +87,8 @@ local function equip(hero: W.Hero, day: number)
     hero.book = true
     for _, id in ipairs(learned) do hero:teach(id) end
     if gift >= C.item.first then hero:equip(gift) end
-    hero.mana = hero:primary(C.primary.knowledge) * percent[math.min(3, hero:skill(C.skill.intelligence)) + 1] // 10
+    hero.mana = hero:primary(C.primary.knowledge)
+        * percent[math.min(C.mastery.expert, hero:skill(C.skill.intelligence)) + 1] // 10
 end
 
 -- The color of the raiders. It enters the game with the first of them.

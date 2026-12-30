@@ -9,6 +9,7 @@ local Goods = require("./mission_goods")
 local Reborn = require("./reborn_specialties")
 local words = T.bounty_hunting
 local gold = C.resource.gold
+local U = C.creature
 
 -- The color of the outlaws plus one, zero while there are none, and the day
 -- from which the next one may come.
@@ -41,7 +42,10 @@ end
 local function post(notice: C.Saved)
     for color = C.color.first, C.color.last do
         local player = W.game:player(color)
-        if player then poster:set(player, if player.alive and (notice > C.saved.none or player.human) then notice else C.saved.none) end
+        if player then
+            poster:set(player,
+                if player.alive and (notice > C.saved.none or player.human) then notice else C.saved.none)
+        end
     end
 end
 
@@ -166,10 +170,17 @@ end
 -- ----------------------------------------------------------- a new outlaw
 
 -- The first eight factions each have ten consecutive creatures in the
--- first five tiers. Conflux and the wandering troops have gaps.
+-- first five tiers. Conflux and the wandering troops, who come after all
+-- factions, have gaps.
 local extraTroops = {
-    {C.creature.airElemental, C.creature.earthElemental, C.creature.fireElemental, C.creature.waterElemental, C.creature.goldGolem, C.creature.diamondGolem, C.creature.pixie, C.creature.sprite, C.creature.iceElemental, C.creature.stormElemental},
-    {C.creature.sharpshooter, C.creature.halfling, C.creature.peasant, C.creature.boar, C.creature.mummy, C.creature.nomad, C.creature.rogue, C.creature.troll, C.creature.magmaElemental, C.creature.energyElemental},
+    {
+        U.airElemental, U.earthElemental, U.fireElemental, U.waterElemental, U.goldGolem, U.diamondGolem,
+        U.pixie, U.sprite, U.iceElemental, U.stormElemental
+    },
+    {
+        U.sharpshooter, U.halfling, U.peasant, U.boar, U.mummy, U.nomad, U.rogue, U.troll, U.magmaElemental,
+        U.energyElemental
+    },
 }
 
 type Band = {read creature: C.Creature, read count: number}
@@ -179,12 +190,12 @@ local function muster(day: number): {Band}?
     local budget = day * 1300
     local bands: {Band}, complete = {}, true
     for slot = 1, 4 do
-        local group = G.roll(0, 9)
+        local group = G.roll(C.faction.first, C.faction.count)
         local place = G.roll(0, 9)
-        local id = if group < 8 then group * 14 + place else extraTroops[group - 7][place + 1]
+        local id = if group < C.faction.conflux then group * 14 + place else extraTroops[group - 7][place + 1]
         local creature = W.game:creature(id)
         if creature and creature.fightValue <= 0 then
-            id = C.creature.rogue
+            id = U.rogue
             creature = W.game:creature(id)
         end
         if not creature then complete = false end
@@ -203,12 +214,12 @@ local function equip(hero: W.Hero, items: number)
     local knowledge = hero:primary(C.primary.knowledge)
     local specialty = Reborn.mastered(hero)
     if knowledge > 3 then hero.book = true end
-    local specialist = specialty >= C.spell.quicksand
+    local specialist = specialty >= C.spell.firstCombatSpell
     if hero.book or specialist then
         if specialist then hero:teach(specialty) end
         local level = math.clamp(math.min(knowledge, hero:skill(C.skill.wisdom) + 2), 2, 5)
         local spells: {number} = {}
-        for id = C.spell.quicksand, C.spell.summonAirElemental do
+        for id = C.spell.firstCombatSpell, C.spell.lastCombatSpell do
             local spell = game:spell(id)
             if spell and not spell.banned and spell.level <= level then table.insert(spells, id) end
         end
@@ -281,7 +292,7 @@ local function recruit()
     equip(hero, math.min(64, (day - 1) // 28 + 1))
     for slot = 1, 7 do
         local band = bands[slot]
-        if band then hero.army:set(slot, band.creature, band.count) else hero.army:set(slot, -1, 0) end
+        if band then hero.army:set(slot, band.creature, band.count) else hero.army:set(slot, U.none, 0) end
     end
     hero:rest()
     hero:patrol(10)
@@ -409,13 +420,13 @@ local function claim(e: E.HeroFought, _: E.HeroFoughtResult)
     elseif winner.present then
         local text = if captive then words.chooseReward() else words.collectReward()
         if captive then
-            hire = winner:choose(text, {C.picture.gold, payment, C.picture.hero, hero.id}) == 2
+            hire = winner:choose(text, {C.picture.gold, payment, C.picture.hero, hero.id}) == spoils.leader
         else
             winner:message(text, {C.picture.gold, payment})
         end
     end
     if hire and square then
-        if #hero.army.troops == 0 then hero.army:set(1, C.creature.rogue, 1) end
+        if #hero.army.troops == 0 then hero.army:set(1, U.rogue, 1) end
         if hero:enlist(winner, square) then
             hero:patrol(C.patrol.anywhere)
             hero.movement = 0
