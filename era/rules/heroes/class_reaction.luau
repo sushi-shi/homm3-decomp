@@ -30,12 +30,12 @@ export type Blow = {
     amount: number, blocked: boolean,
 }
 
-local function castOnce(side: number, id: number): boolean
+local function castOnce(side: C.Side, id: C.Spell): boolean
     return Field.inBattle[id]:on(side)
 end
 
 -- The stacks around a hex, each of them once however wide it is.
-local function beside(battle: W.Battle, target: W.Stack, side: number): {W.Stack}
+local function beside(battle: W.Battle, target: W.Stack, side: C.Side): {W.Stack}
     local found: {W.Stack} = {}
     for _, hex in ipairs(Hex.neighbors(target.front)) do
         local stack = battle:at(hex)
@@ -62,13 +62,13 @@ local function showFortune(stack: W.Stack, luck: number)
 end
 
 -- What a Shield holds off once.
-local function capacity(mastery: number, power: number, doubled: boolean): number
+local function capacity(mastery: C.Mastery, power: number, doubled: boolean): number
     local points = if mastery == 5 then power * 15 + 150 else power * 10 + 100
     return if doubled then points * 2 else points
 end
 
 local function steal(source: W.Stack, target: W.Stack)
-    local kind = G.roll(1, 4)
+    local kind: Field.Theft = G.roll(1, 4)
     if kind == 1 then
         local loss = math.clamp(target.attack - 1, 0, 4)
         if loss == 0 then return end
@@ -295,7 +295,7 @@ local function reflect(battle: W.Battle, burned: W.Stack, shield: W.Stack)
     local own, foe = Field.team(battle, shield.side), Field.team(battle, burned.control)
     local damage = mark.dealt:get(burned) // 5
     if own and mark.fireShield:on(shield) then
-        damage += flames(own, if A.enabled(A.SpellTrainer) then Careers.mastery(spell.fireShield):get(own.hero) else 0)
+        damage += flames(own, if A.enabled(A.choice.spellTrainer) then Careers.mastery(spell.fireShield):get(own.hero) else 0)
     end
     if foe then
         local h, officer = foe.leader, Magic.officer(burned.creature)

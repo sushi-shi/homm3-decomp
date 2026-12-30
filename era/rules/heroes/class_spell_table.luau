@@ -6,17 +6,20 @@ local W = require("../api/world")
 
 -- Four entries run from untrained to Expert. Master and Grandmaster
 -- use the Expert entry and grant extra abilities in combat.
-local function spell(level: number, schools: number, costs: {number}, power: number,
-    effect: {number}, probability: {number}, value: {number})
+export type Entry = {
+    level: number, schools: C.School, costs: {C.Amount}, power: number, effect: {C.Amount}, probability: {C.Amount},
+    value: {C.Amount},
+}
+local function spell(level: number, schools: C.School, costs: {C.Amount}, power: number,
+    effect: {C.Amount}, probability: {C.Amount}, value: {C.Amount}): Entry
     return {
         level = level, schools = schools, costs = costs, power = power,
         effect = effect, probability = probability, value = value,
     }
 end
 
--- School flags are Air 1, Fire 2, Water 4 and Earth 8. Probabilities
--- are in town order, from Castle to Conflux.
-local spells = {
+-- Probabilities are in town order, from Castle to Conflux.
+local spells: {[C.Spell]: Entry} = {
     [0] = spell(1, 4, {8, 7, 6, 5}, 0, {40, 60, 80, 100}, {3, 5, 5, 5, 3, 5, 5, 3, 3}, {10, 10, 20, 20}), -- Summon Boat
     [1] = spell(1, 4, {8, 7, 6, 5}, 0, {40, 60, 80, 100}, {6, 4, 4, 4, 4, 4, 4, 4, 4}, {1, 1, 1, 1}), -- Scuttle Boat
     [2] = spell(2, 1, {16, 14, 12, 10}, 0, {1, 2, 3, 4}, {2, 2, 2, 4, 2, 2, 2, 2, 2}, {1, 1, 1, 1}), -- Visions
@@ -89,8 +92,8 @@ local spells = {
     [69] = spell(2, 1, {12, 13, 15, 17}, 0, {1, 1, 2, 3}, {0, 0, 14, 0, 16, 0, 0, 0, 12}, {50, 50, 100, 150}), -- Air Elemental
 }
 
-local renew = table.freeze({28, 30, 44, 53, 58, 29, 31, 43, 55, 42, 52, 32, 41, 48, 49, 45, 27, 33, 46, 50, 54})
-local greater = table.freeze({C.creature.energyElemental, C.creature.magmaElemental,
+local renew: {C.Spell} = table.freeze({28, 30, 44, 53, 58, 29, 31, 43, 55, 42, 52, 32, 41, 48, 49, 45, 27, 33, 46, 50, 54})
+local greater: {C.Creature} = table.freeze({C.creature.energyElemental, C.creature.magmaElemental,
     C.creature.iceElemental, C.creature.stormElemental})
 
 local function define(_: E.Configuring, _r: E.ConfiguringResult)
@@ -125,14 +128,14 @@ end
 
 -- Each threshold is the total practice needed to reach the next rank.
 -- Protections and summoning share their progress across all four schools.
-local function trainingTrack(id: number): number
+local function trainingTrack(id: C.Spell): C.Spell
     if id >= 30 and id <= 33 then return 30 end
     if id >= 66 and id <= 69 then return 66 end
     return id
 end
 
-local milestones: {[number]: {number}} = {}
-local function track(ids: {number}, goals: {number})
+local milestones: {[C.Spell]: {C.Amount}} = {}
+local function track(ids: {C.Spell}, goals: {C.Amount})
     for _, id in ipairs(ids) do
         milestones[id] = goals
     end
@@ -152,7 +155,7 @@ track({54}, {3, 8, 17, 26, 35, 45, 50, 60, 70, 80, 100, 120, 150, 160, 180, 200,
 track({55, 56}, {2, 6, 11, 17, 24, 32, 41, 50, 60, 70, 80, 90, 100})
 track({66}, {2, 6, 10, 15, 20, 26, 32, 38, 45, 52, 60, 70, 80, 90, 100, 110, 120, 130, 140, 160, 180, 200, 250})
 
-local function target(id: number, level: number): number
+local function target(id: C.Spell, level: number): C.Amount
     local goals = milestones[trainingTrack(id)]
     if not goals then return 0 end
     return goals[level + 1] or 0

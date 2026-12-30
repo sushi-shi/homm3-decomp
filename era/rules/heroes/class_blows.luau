@@ -28,12 +28,12 @@ local ui = W.ui
 
 export type Blow = Reaction.Blow
 
-local function mastery(o: Records.Officer, path: number): boolean
+local function mastery(o: Records.Officer, path: Records.Role): boolean
     return (o.path == path and o.master) or o.inherited == path
 end
 
 -- The gift of a faction works for its own officer and as a second passive.
-local function gift(unit: number, o: Records.Officer, town: number): boolean
+local function gift(unit: C.Creature, o: Records.Officer, town: Records.Passive): boolean
     return (unit - C.creature.paladinA) % 9 == town or bit32.btest(o.second, bit32.lshift(1, town))
 end
 
@@ -90,7 +90,7 @@ local function weigh(b: Blow, amount: number): number
     if not e.ranged and Spells.charged(a, C.spell.bloodLust) then
         extra += (50 + d.count * d.health // 50 + o.magic * o.level * 3) * o.traits[5] // 100
     end
-    if h.career.path == A.Explorer and h.career.level == 5 then extra += a.count end
+    if h.career.path == A.path.explorer and h.career.level == 5 then extra += a.count end
     if e.ranged then
         if h.worn[C.item.bowOfElvenCherrywood] then extra += 4 * h.level end
     else
@@ -150,7 +150,7 @@ local function impact(b: Blow)
         b.amount = if luck < 0 then math.max(1, b.amount // 2) else percent(b.amount, luck)
     end
     if kind == "behind" then return end
-    if usual and attack and b.answer and y and bit32.btest(y.leader.career.path, A.Warrior) and y.leader.career.level == 5 then
+    if usual and attack and b.answer and y and bit32.btest(y.leader.career.path, A.path.warrior) and y.leader.career.level == 5 then
         b.amount = b.amount // 2
         ui:sound("CRUSDFND.wav")
     end
@@ -165,7 +165,7 @@ local function impact(b: Blow)
             end
         end
     end
-    if usual and fought and y and not summoned and y.leader.career.path == A.Druid and y.leader.career.level >= 4 then
+    if usual and fought and y and not summoned and y.leader.career.path == A.path.druid and y.leader.career.level >= 4 then
         absorb(b, 4 * y.leader.level)
     end
     if usual and Spells.charged(d, C.spell.shield) and not summoned then

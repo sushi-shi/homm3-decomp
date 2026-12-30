@@ -1,7 +1,9 @@
 --!strict
 -- What the formulas of the advanced classes ask of a hero, read from the
 -- hero. The records are those that the formulas have always taken.
+local C = require("../api/catalog")
 local W = require("../api/world")
+local Basics = require("./career_basics")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Officers = require("./career_officers")
@@ -10,7 +12,8 @@ local Records = require("./class_records")
 
 local function leader(hero: W.Hero): Records.Adventurer
     local career = Paths.follow(hero)
-    local worn: {boolean}, discoveries: {number}, primary: {number}, victories: {number} = {}, {}, {}, {}
+    local worn: {[C.Item]: boolean}, discoveries: {[Records.Discovery]: number},
+        primary: {[C.Primary]: number}, victories: {[Basics.Track]: number} = {}, {}, {}, {}
     for id = 0, 170 do worn[id] = false end
     for _, id in ipairs(hero.outfit) do
         if id <= 170 then worn[id] = true end
@@ -32,7 +35,7 @@ end
 
 -- The improvements of the war machines.
 local function plan(hero: W.Hero): Records.Engineering
-    local levels: {number} = {}
+    local levels: Records.Levels = {}
     for i = 0, 23 do levels[i] = math.clamp(Careers.machine[i]:get(hero), 0, 3) end
     return {
         levels = levels, maintained = math.clamp(Careers.service:get(hero), 0, 1000),
@@ -56,6 +59,7 @@ end
 local function power(hero: W.Hero, foresight: Records.Foresight?): Records.SpellPower
     return {
         mana = hero.mana, maximum = hero.maxMana, arrows = math.clamp(Careers.arrowWins:get(hero), 0, 1000),
+        -- bare number: 0 foretells no spell
         rings = math.clamp(Careers.ringWins:get(hero), 0, 1000), foresight = foresight or {spell = 0, power = 0},
     }
 end

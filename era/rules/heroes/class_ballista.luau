@@ -1,6 +1,5 @@
 --!strict
--- The improvements of the war machines that show in a blow or a shot. The
--- numbers of `levels` are those of class_blueprints.luau.
+-- The improvements of the war machines that show in a blow or a shot.
 local C = require("../api/catalog")
 local G = require("../api/game")
 local Hex = require("../api/hex")
@@ -12,15 +11,16 @@ local Field = require("./class_field")
 local M = require("./class_machines")
 local Magic = require("./class_magic")
 local Reaction = require("./class_reaction")
+local Records = require("./class_records")
 local spell, mark, kept = C.spell, Field.mark, Field.kept
 local ui = W.ui
 
-local function levelsOf(own: Field.Team?): {number}?
+local function levelsOf(own: Field.Team?): Records.Levels?
     return if own and own.hero.owner then Facts.plan(own.hero).levels else nil
 end
 
 local boltPower = {20, 30, 50, 80}
-local function volley(b: Reaction.Blow, own: Field.Team, levels: {number})
+local function volley(b: Reaction.Blow, own: Field.Team, levels: Records.Levels)
     local battle, a, d = b.battle, b.source, b.target
     local rank = levels[12]
     if rank > 0 then
@@ -55,9 +55,9 @@ local function volley(b: Reaction.Blow, own: Field.Team, levels: {number})
     end
 end
 
-local rates = {{50, 25, 10}, {75, 30, 15}, {100, 35, 20}}
-local losses = {1, 2, 3, 4, 5, 10, 15, 25, 100, 1000}
-local function cripple(b: Reaction.Blow, levels: {number}?)
+local rates: {[Records.Grade]: {C.Amount}} = {{50, 25, 10}, {75, 30, 15}, {100, 35, 20}}
+local losses: {C.Amount} = {1, 2, 3, 4, 5, 10, 15, 25, 100, 1000}
+local function cripple(b: Reaction.Blow, levels: Records.Levels?)
     local rank, d = if levels then levels[2] else 0, b.target
     if rank == 0 then return end
     local hits = mark.crippled:get(d)

@@ -24,25 +24,28 @@ local fields, tally = Field.ledger()
 -- The present spell of a hero: whether it earns the gifts below, the round
 -- in which this hero has called elementals by it, and what the donor of a
 -- Sacrifice was.
-local tracked = tally("tracked")
-local summoned, animated, sacrificed = tally("summoned"), tally("animated"), tally("sacrificed")
-local lastCall = {}
+local tracked = tally("tracked") :: Field.Flag
+local summoned, animated, sacrificed = tally("summoned") :: Field.Flag, tally("animated") :: Field.Flag,
+    tally("sacrificed") :: Field.Flag
+local lastCall: {[C.Spell]: State.Saved<C.Side, C.Amount>} = {}
 for id = spell.summonFireElemental, spell.summonAirElemental do lastCall[id] = tally("lastCall." .. tostring(id)) end
-local berserk, spread = tally("berserk"), tally("spread")
+local berserk, spread = tally("berserk") :: Field.Flag, tally("spread") :: Field.Flag
 -- The number of the last stack of elementals that a spell has called.
-local arrived = tally("arrived")
+local arrived = tally("arrived") :: State.Saved<C.Side, C.Id>
 
 -- A stack under the present spell, its Berserk before the order, the rank of
 -- a Blind that the order took away, and what a wall or a spell lends to it.
-local function own(name: string): State.Saved<W.Stack> return State.stack("classes." .. name) end
-local touched, raging, sighted, standing = own("touched"), own("raging"), own("sighted"), own("standing")
+type Count = State.Saved<W.Stack, C.Amount>
+local function own(name: string): Count return State.stack("classes." .. name) end
+local touched, raging, sighted, standing = own("touched") :: State.Saved<W.Stack, C.Spell>, own("raging"),
+    own("sighted"), own("standing")
 local lent = {
     attack = own("lentAttack"), defense = own("lentDefense"), speed = own("lentSpeed"),
     health = own("wallHealth"), damage = own("wallDamage"),
 }
-local enraged = own("enraged")
+local enraged = own("enraged") :: Field.Mark
 
-local function school(mask: number): number
+local function school(mask: C.School): C.Skill
     if bit32.btest(mask, 2) then return skill.schoolOfFireMagic end
     if bit32.btest(mask, 1) then return skill.schoolOfAirMagic end
     if bit32.btest(mask, 4) then return skill.schoolOfWaterMagic end
@@ -57,7 +60,7 @@ end
 
 -- An enemy's curse on a side whose Master holds up mirrors falls back.
 local reflected = {spell.curse, spell.weakness, spell.sorrow, spell.misfortune, spell.muckAndMire, spell.berserk, spell.forgetfulness}
-local function reflect(battle: W.Battle, side: number, id: number)
+local function reflect(battle: W.Battle, side: C.Side, id: C.Spell)
     local foe = Field.team(battle, 1 - side)
     if not foe or not A.oneOf(id, reflected) or not Field.inBattle[spell.backlash]:on(foe.side)
         or rank(foe, skill.schoolOfAirMagic) < 4 then return end
@@ -77,7 +80,7 @@ local remembered = {
     spell.mirth, spell.protectionFromAir, spell.protectionFromFire, spell.protectionFromWater, spell.protectionFromEarth,
     spell.prayer, spell.sorrow, spell.weakness, spell.curse, spell.shield, spell.misfortune, spell.fortune,
 }
-local function prepare(battle: W.Battle, caster: Team, id: number)
+local function prepare(battle: W.Battle, caster: Team, id: C.Spell)
     local side, book = caster.side, W.game:spell(id)
     if not book or id == spell.magicBolt or not caster.leader.human or rank(caster, school(book.schools)) < 4 then return end
     if not A.oneOf(id, {spell.dispel, spell.frenzy, spell.antiMagic})
@@ -134,7 +137,7 @@ local function took(e: E.SpellTook, _: E.SpellTookResult)
 end
 
 -- What a spell lends ends with it.
-local function giveBack(stack: W.Stack, id: number?)
+local function giveBack(stack: W.Stack, id: C.Spell?)
     if (not id or id == spell.toughSkin) and lent.defense:on(stack) then
         stack.defense = math.max(0, stack.defense - lent.defense:get(stack))
         lent.defense:set(stack, 0)
@@ -157,7 +160,7 @@ local function left(e: E.SpellLeft, _: E.SpellLeftResult)
     if e.spell == spell.blind then sighted:set(stack, e.rank + 1) end
 end
 
-local function lend(stack: W.Stack, id: number, strength: number)
+local function lend(stack: W.Stack, id: C.Spell, strength: number)
     if id == spell.toughSkin then
         stack.defense += 5
         lent.defense:set(stack, 5)
@@ -174,7 +177,7 @@ local function lend(stack: W.Stack, id: number, strength: number)
 end
 
 -- The first such spell of a round is stronger until the next one.
-local function pulse(battle: W.Battle, caster: Team, id: number)
+local function pulse(battle: W.Battle, caster: Team, id: C.Spell)
     local side = caster.side
     if id == spell.toughSkin then Field.inBattle[id]:set(side, 1) end
     local round = Field.inRound[id]
@@ -205,11 +208,11 @@ end
 --      m m         the shooter o and the trap t
 --     m o m             o o t
 --      m m
-local function lay(by: W.Stack, id: number, hex: number?)
+local function lay(by: W.Stack, id: C.Spell, hex: C.Hex?)
     if hex and by.alive then by:trap(id, hex) end
 end
 
-local function guard(battle: W.Battle, side: number)
+local function guard(battle: W.Battle, side: C.Side)
     for _, stack in ipairs(battle:stacks(side)) do
         if stack.alive and stack:is(trait.shootingArmy) then
             lay(stack, spell.quicksand, Hex.neighbor(stack.front, if side == 1 then Hex.west else Hex.east))
@@ -217,7 +220,7 @@ local function guard(battle: W.Battle, side: number)
     end
 end
 
-local function minefield(battle: W.Battle, side: number)
+local function minefield(battle: W.Battle, side: C.Side)
     local by = battle.active
     if not by then return end
     for i, stack in ipairs(battle:stacks(side)) do
@@ -233,7 +236,7 @@ local function minefield(battle: W.Battle, side: number)
 end
 
 -- A creature of the donor returns for the rest of the battle.
-local function martyr(battle: W.Battle, side: number)
+local function martyr(battle: W.Battle, side: C.Side)
     for _, donor in ipairs(battle:stacks(side)) do
         if donor.alive or not standing:on(donor) then continue end
         local initial = math.max(1, donor.initial)
@@ -254,10 +257,11 @@ local gifts = {
     spell.precision, spell.toughSkin, spell.prayer, spell.mirth, spell.fortune, spell.tailWind,
     spell.slayer, spell.counterstroke,
 }
-local walls: {State.Saved<W.Battle>} = {}
-for hex = 0, Hex.cells - 1 do walls[hex] = State.battle("classes.wall." .. tostring(hex)) end
+type Wall = State.Saved<W.Battle, C.Flag>
+local walls: {Wall} = {}
+for hex = 0, Hex.cells - 1 do walls[hex] = State.battle("classes.wall." .. tostring(hex)) :: Wall end
 
-local function improve(battle: W.Battle, caster: Team, id: number, hex: number, target: W.Stack?)
+local function improve(battle: W.Battle, caster: Team, id: C.Spell, hex: C.Hex, target: W.Stack?)
     local side, water = caster.side, rank(caster, skill.schoolOfWaterMagic)
     if A.oneOf(id, {spell.toughSkin, spell.bloodLust, spell.tailWind, spell.muckAndMire, spell.deathRipple, spell.sacredBreath}) then
         pulse(battle, caster, id)
@@ -339,7 +343,7 @@ end
 --       # # # #
 --      s s
 local function entrench(battle: W.Battle)
-    local function beside(hex: number): boolean
+    local function beside(hex: C.Hex): boolean
         for _, other in ipairs(Hex.neighbors(hex)) do
             local wall = battle:wall(other)
             if wall and walls[wall]:on(battle) then return true end
@@ -434,7 +438,7 @@ local function turn(e: E.StackReady, _: E.StackReadyResult)
     if battle.quick or not e.stack.hero then return end
     if not (water:on(0) or water:on(1) or earth:on(0) or earth:on(1)) then return end
     for side = 0, 1 do
-        local wet, stony = 0, 0
+        local wet: C.Flag, stony: C.Flag = 0, 0
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or not stack:is(trait.summoned) then continue end
             if stack.creature == unit.earthElemental or stack.creature == unit.magmaElemental then stony = 1 end

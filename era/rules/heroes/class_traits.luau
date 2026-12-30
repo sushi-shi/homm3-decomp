@@ -9,8 +9,12 @@ local Roster = require("./career_roster")
 local Skills = require("./career_skills")
 
 export type Collection = Gear.Collection
+export type Path = A.Path
+export type Track = A.Track
+export type Choice = A.Choice
 
 return table.freeze({
+    path = A.path, track = A.track, choice = A.choice, share = Paths.share, threshold = Paths.threshold,
     SpellTrainer = A.SpellTrainer, EasierClasses = A.EasierClasses,
     UndeadChoices = A.UndeadChoices, ShortSpells = A.ShortSpells,
     ChooseCareer = A.ChooseCareer, OpenMastery = A.OpenMastery,

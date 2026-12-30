@@ -139,9 +139,14 @@ local function attacking(e: E.Attacking, _: E.AttackingResult)
     mark.reflected:set(e.source, 0)
 end
 
--- Lower some of a stack's numbers: attack, defense, speed or two of them by
--- the kind of the draw. How much each has lost.
-local function weaken(target: W.Stack, kind: number, cut: number, slow: number, floor: number): (number, number, number)
+-- Which numbers of a stack a blow lowers.
+export type Weakness = number
+local weakness = table.freeze({
+    attackOnly = 0, defenseOnly = 1, speedOnly = 2, attackAndDefense = 3, attackAndSpeed = 4, defenseAndSpeed = 5, all = 6,
+})
+
+-- Lower some of a stack's numbers. How much each has lost.
+local function weaken(target: W.Stack, kind: Weakness, cut: number, slow: number, floor: number): (number, number, number)
     local attack = if A.oneOf(kind, {0, 3, 4, 6}) then math.clamp(target.attack - 1, 0, cut) else 0
     local defense = if A.oneOf(kind, {1, 3, 5, 6}) then math.clamp(target.defense - 1, 0, cut) else 0
     local speed = if kind == 2 or kind >= 4 then math.clamp(target.speed - floor, 0, slow) else 0
@@ -151,7 +156,7 @@ local function weaken(target: W.Stack, kind: number, cut: number, slow: number, 
     return attack, defense, speed
 end
 
-local function cripple(battle: W.Battle, target: W.Stack, kind: number, cut: number, slow: number, floor: number)
+local function cripple(battle: W.Battle, target: W.Stack, kind: Weakness, cut: number, slow: number, floor: number)
     local attack, defense, speed = weaken(target, kind, cut, slow, floor)
     if attack + defense + speed == 0 then return end
     cue(battle, target, {
@@ -162,9 +167,9 @@ end
 
 -- Choose among the six neighbors. Mounted reinforcements, the Ballista and
 -- the Tent also need the next hex toward the middle of their own side.
-local function reinforce(battle: W.Battle, by: W.Stack, unit: number, power: number): boolean
+local function reinforce(battle: W.Battle, by: W.Stack, unit: C.Creature, power: number): boolean
     local wide = (unit >= C.creature.blackKnight and unit <= C.creature.ghostDragon) or unit == C.creature.ballista or unit == C.creature.firstAidTent
-    local choices: {number} = {}
+    local choices: {C.Hex} = {}
     for _, hex in ipairs(Hex.neighbors(by.hex)) do
         local second = Hex.neighbor(hex, if by.side == 1 then Hex.west else Hex.east)
         if battle:free(hex) and (not wide or (second and battle:free(second))) then table.insert(choices, hex) end
@@ -186,7 +191,7 @@ local function burst(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Team)
     local id = if own.officer.master then spell.fireblast else spell.spontaneousCombustion
     local fire = game:spell(id)
     if not fire or not a.alive or not d.alive then return end
-    local upgrade = if A.enabled(A.SpellTrainer) then Careers.mastery(id):get(own.hero) else 0
+    local upgrade = if A.enabled(A.choice.spellTrainer) then Careers.mastery(id):get(own.hero) else 0
     local rate = Magic.share(own.leader, id, Field.power(own.side, own.hero), upgrade)
     if own.hero:equipped(C.item.orbOfTempestuousFire) == 1 then rate += 25 end
     local extra = A.percent(A.percent(5 * own.power, rate), own.officer.traits[5]) - (if own.officer.master then 90 else 60)

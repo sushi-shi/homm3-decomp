@@ -18,7 +18,7 @@ local Windows = require("./class_windows")
 local rules: Career.Rules = {
     stand = Paths.stand, choose = Paths.choose,
     -- Losing one of two tracks is no promotion.
-    promoted = function(hero: W.Hero, now: Career.Standing, before: {read path: number, read level: number})
+    promoted = function(hero: W.Hero, now: Career.Standing, before: {read path: A.Path, read level: C.Mastery})
         if now.level > before.level or bit32.btest(now.path, bit32.bnot(before.path)) then
             Windows.promotion(hero, now.path, now.level, now.about)
         end

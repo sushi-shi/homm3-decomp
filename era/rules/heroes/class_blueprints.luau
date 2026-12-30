@@ -1,9 +1,17 @@
 --!strict
+local C = require("../api/catalog")
 local Records = require("./class_records")
 
+-- The pages of a shop. The last one has the upgrades that need all machines,
+-- which the hero screen tells of at the Catapult.
+export type Machine = number
+local machine = table.freeze({ballista = 0, ammoCart = 1, firstAidTent = 2, all = 3})
+
+-- A skill and the rank that it takes.
+export type Need = typeof({C.skill.wisdom :: C.Skill, C.mastery.expert :: C.Mastery})
 export type Grade = {
-    price: {number},
-    needs: {{number}},
+    price: {C.Amount},
+    needs: {Need},
     efficiency: number,
 }
 export type Blueprint = {
@@ -13,13 +21,12 @@ export type Blueprint = {
 }
 
 -- Price order is wood, mercury, ore, sulfur, crystal, gems, gold.
--- Each prerequisite is a skill and the minimum rank needed for this grade.
-local function grade(price: {number}, needs: {{number}}, efficiency: number): Grade
+local function grade(price: {C.Amount}, needs: {Need}, efficiency: number): Grade
     return {price = price, needs = needs, efficiency = efficiency}
 end
 
 -- The two shops each have four pages of three upgrades. The plan stores
--- their levels by upgrade id, starting at 0 for the smith and 12 for magic.
+-- their levels by the numbers of `Records.upgrade`, which are the order here.
 local designs: {Blueprint} = {
     {
         name = "Artificial Glory",
@@ -216,7 +223,7 @@ local designs: {Blueprint} = {
     },
 }
 
-local function design(id: number): Blueprint
+local function design(id: Records.Upgrade): Blueprint
     return designs[id + 1]
 end
 
@@ -227,4 +234,4 @@ local function trained(hero: Records.Adventurer, upgrade: Grade): boolean
     return true
 end
 
-return table.freeze({design = design, trained = trained})
+return table.freeze({machine = machine, design = design, trained = trained})

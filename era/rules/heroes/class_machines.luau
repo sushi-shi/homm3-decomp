@@ -22,12 +22,12 @@ local machine = Field.machine
 -- What the tent can still give in this battle, and what it has given. The
 -- windows ask the hero. The leader of a band has no fields of its own.
 local capacity, healed = Careers.one("tentCapacity"), Careers.one("tentHealed")
-local function supply(hero: W.Hero, side: number, amount: number)
+local function supply(hero: W.Hero, side: C.Side, amount: number)
     Field.kept.budget:set(side, amount)
     if not hero.guest then capacity:set(hero, amount) end
 end
 
-local function gradeValue(grade: number, first: number, second: number, last: number): number
+local function gradeValue(grade: Records.Grade, first: C.Amount, second: C.Amount, last: C.Amount): C.Amount
     if grade == 3 then return last end
     if grade == 2 then return second end
     if grade == 1 then return first end
@@ -94,7 +94,7 @@ end
 -- What the First Aid Tent can still do in a battle, and who helps it.
 type Tent = {officer: Records.Officer?, capacity: number}
 type Gear = {read leader: Records.Adventurer, read plan: Records.Engineering, read mana: number, read maximum: number, read healed: number}
-local function machineCard(gear: Gear, index: number, tent: Tent?): string
+local function machineCard(gear: Gear, index: B.Machine, tent: Tent?): string
     local report = T.advanced_classes.workshop
     local stats = output(gear.leader, gear.plan)
     local text: string
@@ -144,7 +144,7 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
     }, index, nil), {C.picture.artifact, artifact.id})
 end
 
-local machinePages = {3, 0, 2, 1}
+local machinePages: {B.Machine} = {3, 0, 2, 1}
 
 -- The creature window tells of an officer or of a machine of the class rules.
 local function describeStack(e: E.Describing, r: E.DescribingResult)
@@ -168,7 +168,7 @@ local machines = {C.creature.ballista, C.creature.ammoCart, C.creature.firstAidT
 local tools = {C.item.ballista, C.item.ammoCart, C.item.firstAidTent}
 
 -- The improvements of the machines of a side. The leader of a band has none.
-local function workshop(battle: W.Battle, side: number): {number}?
+local function workshop(battle: W.Battle, side: C.Side): Records.Levels?
     local hero = battle:hero(side)
     return if hero and hero.owner then Facts.plan(hero).levels else nil
 end
@@ -191,7 +191,7 @@ end
 local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
     if not battle:human(0) and not battle:human(1) then return end
-    local grades = {0, 0}
+    local grades: {Records.Grade} = {0, 0}
     for side = 0, 1 do
         local levels = workshop(battle, side)
         if not levels then continue end
@@ -203,7 +203,7 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     end
 
     -- A machine needs its hex, the one before it if it is wide, and `extra`.
-    local function join(side: number, index: number, hex: number, extra: number)
+    local function join(side: C.Side, index: B.Machine, hex: C.Hex, extra: C.Hex)
         local hero, kind = battle:hero(side), game:machine(machines[index + 1])
         if not hero or not kind or not hero:wears(tools[index + 1]) or battle:at(hex) or battle:at(extra) then return end
         if kind:is(C.trait.doubleWide) and battle:at(hex + (if side == 0 then 1 else -1)) then return end
@@ -237,8 +237,8 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 local treatmentStats = {"attack", "defense", "health", "damage", "speed"}
-local treatmentRolls = {0, 0, 1, 1, 2, 3, 4}
-local overhealGains = {
+local treatmentRolls: {Field.Treatment} = {0, 0, 1, 1, 2, 3, 4}
+local overhealGains: {[Records.Grade]: {number}} = {
     {6, 5, 4, 3, 2, 1, 1},
     {10, 7, 6, 5, 3, 2, 2},
     {20, 10, 10, 8, 5, 4, 3},
@@ -297,7 +297,7 @@ local ailments = {
 }
 
 -- A lucky crew loads twice. It is drawn before the shot.
-local eager = State.stack("classes.eager")
+local eager = State.stack("classes.eager") :: Field.Mark
 -- The round in which the machine has had its second turn, for a quick crew
 -- in the first round and for the assistants of the tent.
 local rushed, assisted = State.stack("classes.rushed"), State.stack("classes.assisted")

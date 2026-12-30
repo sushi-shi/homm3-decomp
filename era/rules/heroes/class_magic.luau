@@ -13,7 +13,8 @@ local function point(condition: boolean): number
     return if condition then 1 else 0
 end
 
-local function skillAt(rank: number, basic: number, advanced: number, expert: number, master: number, grand: number): number
+local function skillAt(rank: C.Mastery, basic: C.Amount, advanced: C.Amount, expert: C.Amount, master: C.Amount,
+    grand: C.Amount): C.Amount
     if rank <= 0 then return 0 end
     if rank == 1 then return basic end
     if rank == 2 then return advanced end
@@ -22,26 +23,26 @@ local function skillAt(rank: number, basic: number, advanced: number, expert: nu
     return grand
 end
 
-local function thresholds(value: number, steps: {number}): number
+local function thresholds(value: number, steps: {C.Amount}): C.Amount
     for i, step in ipairs(steps) do
         if value < step then return i - 1 end
     end
     return #steps
 end
 
-local function officer(unit: number): boolean
+local function officer(unit: C.Creature): boolean
     return unit >= 174 and unit <= 191
 end
 
-local function bolt(id: number): boolean
+local function bolt(id: C.Spell): boolean
     return (id >= 15 and id <= 26) or id == 57
 end
 
 local function grandmage(h: Records.Adventurer): boolean
-    return h.career.path == A.Mage and h.career.level == 5
+    return h.career.path == A.path.mage and h.career.level == 5
 end
 
-local function fortune(luck: number, rank: number, specialist: boolean, level: number, complete: boolean)
+local function fortune(luck: number, rank: C.Mastery, specialist: boolean, level: number, complete: boolean)
     local chance = skillAt(math.abs(luck), 4, 7, 10, 12, 15)
     if luck > 5 and complete then chance = math.min(luck, 15) + 10 end
     local power = 150 + 10 * math.max(0, luck - 5) + skillAt(rank, 10, 15, 20, 25, 30)
@@ -49,7 +50,7 @@ local function fortune(luck: number, rank: number, specialist: boolean, level: n
     return {chance = chance, power = power}
 end
 
-local function volley(h: Records.Adventurer, efficiency: number, kind: number, subject: number)
+local function volley(h: Records.Adventurer, efficiency: number, kind: C.Specialty, subject: number)
     local w, item = h.worn, C.item
     local factor = 1 + h.career.skills[C.skill.battlefieldBallistics] + point(w[item.ammoCart]) + point(w[item.speculum])
         + point(w[item.spyglass]) + point(w[item.miredInNeutrality]) + point(kind == 1 or subject == C.creature.ballista)
@@ -66,17 +67,17 @@ local function ray(h: Records.Adventurer)
 end
 
 -- The schools that a magical ground strengthens.
-local grounds = {
+local grounds: {[C.Ground]: C.School} = {
     [C.ground.magicPlains] = 15, [C.ground.lucidPools] = 4, [C.ground.fieryFields] = 2, [C.ground.rocklands] = 8,
     [C.ground.magicClouds] = 1,
 }
-local function ground(id: number): number
+local function ground(id: C.Ground): C.School
     return grounds[id] or 0
 end
 
 -- Magic Arrow uses Earth for bonuses tied to one school, but its best
 -- available school for mastery, including Expert mastery from terrain.
-local function school(id: number): number
+local function school(id: C.Spell): C.School
     if id < 0 or id >= 70 then return 0 end
     local flags = Book.spells[id].schools
     for _, mask in ipairs({8, 4, 2, 1}) do
@@ -85,15 +86,15 @@ local function school(id: number): number
     return 0
 end
 
-local function schoolSkill(mask: number): number
+local function schoolSkill(mask: C.School): C.Skill
     return if mask == 1 then 15 elseif mask == 2 then 14 elseif mask == 4 then 16 else 17
 end
 
-local function orb(mask: number): number
+local function orb(mask: C.School): C.Item
     return if mask == 1 then 79 elseif mask == 2 then 81 elseif mask == 4 then 82 else 80
 end
 
-local function bestSchool(h: Records.Adventurer, id: number, terrain: number?): number
+local function bestSchool(h: Records.Adventurer, id: C.Spell, terrain: C.School?): C.Mastery
     local rank = 0
     for _, mask in ipairs({1, 2, 4, 8}) do
         if bit32.btest(Book.spells[id].schools, mask) then
@@ -104,7 +105,7 @@ local function bestSchool(h: Records.Adventurer, id: number, terrain: number?): 
     return rank
 end
 
-local function share(h: Records.Adventurer, id: number, p: Records.SpellPower, upgrade: number): number
+local function share(h: Records.Adventurer, id: C.Spell, p: Records.SpellPower, upgrade: number): number
     local w = h.worn
     local rate = 100 + 15 * (point(w[124]) + point(w[128])) + 4 * point(w[76]) + 6 * point(w[77]) + 10 * point(w[78])
     if id == 17 and w[106] then rate += 25 end
@@ -126,7 +127,7 @@ local function share(h: Records.Adventurer, id: number, p: Records.SpellPower, u
     if w[139] then rate += 25 + p.rings // 3 end
     if grandmage(h) and p.mana >= percent(p.maximum, 95) then rate += 15 end
     rate += h.discoveries[1]
-    if id == 0 then return rate end
+    if id == 0 then return rate end -- bare number: 0 asks for what every spell gets
 
     local skill = schoolSkill(school(id))
     if h.specialty == skill then rate += 15 end
@@ -136,7 +137,8 @@ local function share(h: Records.Adventurer, id: number, p: Records.SpellPower, u
     return rate + upgrade
 end
 
-local function critical(h: Records.Adventurer, other: Records.Adventurer?, o: Records.Officer, week: number, shocked: boolean)
+local function critical(h: Records.Adventurer, other: Records.Adventurer?, o: Records.Officer, week: C.MagicWeek,
+    shocked: boolean)
     local s, w = h.career.skills, h.worn
     local chance = skillAt(s[7], 0, 0, 0, 5, 10) + skillAt(s[8], 3, 4, 5, 7, 10)
         + skillAt(s[18], 6, 8, 10, 15, 20) + s[24] + 2 * s[25]
@@ -196,7 +198,7 @@ end
 
 local function physicalCritical(h: Records.Adventurer)
     local chance, power = 0, 120
-    if bit32.btest(h.career.path, A.Warrior) then
+    if bit32.btest(h.career.path, A.path.warrior) then
         chance = if h.career.level == 5 then 20 elseif h.career.level >= 4 then 10 else 0
     end
     local w = h.worn
@@ -220,7 +222,7 @@ end
 local function piercing(h: Records.Adventurer): number
     local rate = 5 * point(h.worn[141]) + 10 * point(h.worn[150])
     if count(sets.Orbs, h.worn) == 4 then rate += 5 end
-    if bit32.btest(h.career.path, A.Mage) and h.career.level >= 4 then
+    if bit32.btest(h.career.path, A.path.mage) and h.career.level >= 4 then
         rate += if h.career.level == 5 then 25 else 15
     end
     return rate
@@ -234,12 +236,12 @@ local function potential(h: Records.Adventurer)
     local quota = point(mage) + thresholds(s[18], {1, 3, 5})
     if h.worn[77] or h.worn[139] then chance += 15 end
     if h.worn[76] or h.worn[139] then quota += 1 end
-    if A.oneOf(h.career.path, {A.Battlemage, A.Druid}) or grandmage(h) then quota += 1 end
+    if A.oneOf(h.career.path, {A.path.battlemage, A.path.druid}) or grandmage(h) then quota += 1 end
     if math.max(s[14], s[15], s[16], s[17]) < 2 then chance -= 25 end
     return {quota = quota, probability = G.measure("chance", 100 * chance, {rank = s[18]}) // 100}
 end
 
-local function strength(h: Records.Adventurer, o: Records.Officer, mana: number, maximum: number, week: number,
+local function strength(h: Records.Adventurer, o: Records.Officer, mana: number, maximum: number, week: C.MagicWeek,
     area: number, boosted: boolean): number
     local s, w = h.career.skills, h.worn
     local orbs = count(sets.Orbs, w)
@@ -257,11 +259,11 @@ local function strength(h: Records.Adventurer, o: Records.Officer, mana: number,
     if count(sets.Basilisk, w) >= 3 then power += 5 end
     local rate = if area <= 36 then 120 elseif area <= 72 then 110 elseif area <= 108 then 100 elseif area <= 144 then 85 else 80
     power = percent(power + h.discoveries[0], rate)
-    if A.enabled(A.SpellTrainer) then power = percent(power, 75) end
+    if A.enabled(A.choice.spellTrainer) then power = percent(power, 75) end
     return math.max(1, power)
 end
 
-local function specialtyEffect(h: Records.Adventurer, id: number): number
+local function specialtyEffect(h: Records.Adventurer, id: C.Spell): number
     if h.spellSpecialty ~= id then return 0 end
     local base = h.level + h.primary[2]
     if A.oneOf(id, {43, 45, 46}) then return base // 10 end

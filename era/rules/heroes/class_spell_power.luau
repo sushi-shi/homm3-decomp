@@ -8,14 +8,14 @@ local Book = require("./class_spell_table")
 local Records = require("./class_records")
 local thresholds = Magic.thresholds
 
-local function reduction(id: number): boolean
+local function reduction(id: C.Spell): boolean
     return id == 27 or id == 28 or (id >= 30 and id <= 33) or id == 54
 end
 
 -- Some spells gain a point at each breakpoint before switching to a
 -- continuous scale. Apply each relevant orb to the strength of this spell.
-local fireShieldRates = {0, 2, 5, 8, 10, 12, 15, 17, 20}
-local function scaling(h: Records.Adventurer, id: number, strength: number): number
+local fireShieldRates: {C.Amount} = {0, 2, 5, 8, 10, 12, 15, 17, 20}
+local function scaling(h: Records.Adventurer, id: C.Spell, strength: number): number
     if id < 0 or id >= 70 then return 0 end
     for _, mask in ipairs({1, 2, 4, 8}) do
         if h.worn[Magic.orb(mask)] and bit32.btest(Book.spells[id].schools, mask) then
@@ -53,7 +53,7 @@ local function scaling(h: Records.Adventurer, id: number, strength: number): num
     return 0
 end
 
-local function statBonus(h: Records.Adventurer, id: number, strength: number): number
+local function statBonus(h: Records.Adventurer, id: C.Spell, strength: number): number
     local bonus = scaling(h, id, strength)
     if reduction(id) then bonus = -bonus end
     if (id == 48 and A.count(A.sets.Angels, h.worn) >= 5) or (id == 53 and h.worn[151]) then bonus += 2 end
@@ -62,7 +62,7 @@ local function statBonus(h: Records.Adventurer, id: number, strength: number): n
     return bonus
 end
 
-local function lessonEffect(id: number): number
+local function lessonEffect(id: C.Spell): number
     if id == 11 or id == 13 or Book.target(id, 0) == 0 then return 0 end
     if reduction(id) then return -1 end
     if id == 38 then return 80 end
@@ -71,7 +71,7 @@ local function lessonEffect(id: number): number
     return 1
 end
 
-local function revivePower(h: Records.Adventurer, id: number, power: number): number
+local function revivePower(h: Records.Adventurer, id: C.Spell, power: number): number
     if (id == 38 and A.count(A.sets.Light, h.worn) >= 5) or (id == 39 and A.count(A.sets.Dark, h.worn) >= 5) then
         return A.percent(power, 150)
     end
@@ -79,7 +79,7 @@ local function revivePower(h: Records.Adventurer, id: number, power: number): nu
 end
 
 local factors = {150, 200, 100, 50}
-local function spiritHealth(h: Records.Adventurer, id: number, strength: number, upgrade: number): number
+local function spiritHealth(h: Records.Adventurer, id: C.Spell, strength: number, upgrade: number): number
     local mask = Magic.school(id)
     local rank = h.career.skills[Magic.schoolSkill(mask)]
     local base = G.measure("health", 20 * strength, {rank = rank, low = 1, high = 10000000})
