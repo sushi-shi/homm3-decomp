@@ -536,7 +536,7 @@ bool TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM, LRESULT&)
         break;
     case WM_ACTIVATE:
         if (LOWORD(wParam) == WA_INACTIVE) {
-            if (m_resizable && gHDOptions.fullscreenMinimize)
+            if (m_resizable && gConfig.wc.bFullScreen && gHDOptions.fullscreenMinimize)
                 ShowWindow(hwndApp, SW_MINIMIZE);
             break;
         }
