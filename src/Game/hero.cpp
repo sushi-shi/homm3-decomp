@@ -1631,7 +1631,7 @@ i32 hero::showAssembleArtifactDialog(TArtifact artifact)
 }
 
 // Release the town's garrison before broadcasting a hero's death.
-void hero::Deallocate(bool bGameLoaded, bool remote_move)
+void hero::Deallocate(bool bGameLoaded, bool remote_move, bool behindScreen)
 {
     i32 i;
     i32 townId;
@@ -1656,7 +1656,8 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     // the current player's hero (usually the attacker of the siege, still
     // in the battle's aftermath), moving the view to it, and hides its
     // route.
-    const bool leaveCurrentHero = gHDOptions.active && wasTownGarrison;
+    const bool leaveCurrentHero =
+        behindScreen || (gHDOptions.active && wasTownGarrison);
     i32 oldOwner = playerOwner;
     playerData* player = &gpGame->player[playerOwner];
     if (bGameLoaded && !leaveCurrentHero)
@@ -1694,7 +1695,13 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         if (oldOwner == giCurPlayer)
             gpAdvManager->bCurHeroMobile = false;
     }
-    gpAdvManager->advWindow->UpdateHeroLocators(0);
+    // The map updates its hero list when it is shown again. With HD+ the
+    // list, always the local player's, does not scroll back to its top
+    // when another player loses a hero.
+    if (behindScreen)
+        gpAdvManager->advWindow->UpdateHeroLocators(0, false, false);
+    else if (!gHDOptions.hdPlus || oldOwner == giCurWatchPlayer)
+        gpAdvManager->advWindow->UpdateHeroLocators(0);
     gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_FREE;
 
     if (gbRetreatWin || gbSurrenderWin) {
@@ -4097,7 +4104,7 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
     delete heroWin;
 
     if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
-        gpHVHero->Deallocate(true, false);
+        gpHVHero->Deallocate(true, false, gHDOptions.hdPlus && bAlreadyFaded);
         if (!bAlreadyFaded) {
             gpAdvManager->FizzleCenter(advManager::FIZZLE_SOUND_KILL_FADE);
             gpAdvManager->UpdateRadar(true, true, false, false, false);
@@ -4118,7 +4125,9 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
 void THeroScreenWindow::SetupHeroView()
 {
     i32 noDismiss = gbNoDismiss;
-    if (gpHVHero->obscures_town())
+    // The original keeps a hero who visits a town. With HD+ that hero can
+    // be dismissed as well, on the town screen too.
+    if (!gHDOptions.hdPlus && gpHVHero->obscures_town())
         noDismiss = 1;
     if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedHeroLoss(gpHVHero))
         noDismiss = 1;

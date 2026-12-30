@@ -5476,10 +5476,21 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
             HeroView(destStrip->m_thisHero->id, 1, 0, false);
             garrisonWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
-        } else if (!srcStrip->m_pos) {
-            HeroView(currTown->garrisonHero, 1, 0, false);
         } else {
-            HeroView(currTown->occupyingHero, 1, 0, false);
+            // With HD+ the town's heroes can be dismissed from here.
+            const bool canDismiss = gHDOptions.hdPlus;
+            if (HeroView(!srcStrip->m_pos ? currTown->garrisonHero
+                                          : currTown->occupyingHero,
+                         !canDismiss, canDismiss, false)) {
+                delete heroStrip;
+                heroStrip = NULL;
+                delete garrisonStrip;
+                garrisonStrip = NULL;
+                NewStrips();
+                ResetStrips();
+                RedrawTownScreen();
+                break;
+            }
         }
         ResetStrips();
         break;

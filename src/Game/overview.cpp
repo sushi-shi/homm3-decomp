@@ -716,7 +716,9 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 }
 
                 // Insertion leaves a gap after each pair. See the cleanup loop above.
-                const i32 arrowStride = 3;
+                // The HD edition leaves none, since a hero dismissed here
+                // empties the last row.
+                const i32 arrowStride = gHDOptions.active ? g_arrowsPerRow : 3;
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
                     291, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
@@ -1227,6 +1229,31 @@ static void show_artifact(hero* currHero,
     }
 }
 
+// The hero screen of one of the player's heroes. With HD+ any of them can
+// be dismissed there and leaves the list at once with its artifact page
+// and backpack position. The original offered it for a hero in a town's
+// garrison alone.
+static void ViewListedHero(THeroID heroId, bool noDismiss)
+{
+    if (!HeroView(heroId, noDismiss && !gHDOptions.hdPlus, 1, false)
+        || !gHDOptions.hdPlus)
+        return;
+    i32& count = giOverviewItems[OVERVIEW_HEROES];
+    i32 at = 0;
+    while (at < count && g_overviewHeroesIds[at] != heroId)
+        ++at;
+    if (at < count) {
+        --count;
+        for (; at < count; ++at) {
+            g_overviewHeroesIds[at] = g_overviewHeroesIds[at + 1];
+            g_overviewBackpackStarts[at] = g_overviewBackpackStarts[at + 1];
+            g_kingdomOverviewHeroArtifactPages[at] =
+                g_kingdomOverviewHeroArtifactPages[at + 1];
+        }
+    }
+    gpGame->SetupNewOverviewType(giOverviewType, false);
+}
+
 // Decode the visible row first. Army and recruit quantities fall
 // through to the same actions as the icons above them.
 i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
@@ -1265,8 +1292,9 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
-                HeroView(g_overviewHeroesIds[giOverviewTop[giOverviewType] + iSlot],
-                         1, 1, false);
+                ViewListedHero(
+                    g_overviewHeroesIds[giOverviewTop[giOverviewType] + iSlot],
+                    true);
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true);
                 gpWindowManager->UpdateScreen();
@@ -1431,9 +1459,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->occupyingHero != eHeroNone) {
                     const THeroID heroId = currTown->occupyingHero;
                     giOverviewReturnActionExtra = heroId;
-                    // A hero in a town cannot be dismissed here.
-                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
-                        1, false);
+                    ViewListedHero(
+                        heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
                     gpWindowManager->UpdateScreen();
@@ -1444,8 +1471,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->garrisonHero != eHeroNone) {
                     const THeroID heroId = currTown->garrisonHero;
                     giOverviewReturnActionExtra = heroId;
-                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
-                        1, false);
+                    ViewListedHero(
+                        heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
                     gpWindowManager->UpdateScreen();
