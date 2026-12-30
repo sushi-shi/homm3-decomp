@@ -3,7 +3,6 @@
 #include "includes.h"
 #include "era.h"
 #include "era_before_battle.h"
-#include "era_rule_battle.h"
 #include "era_battle_keys.h"
 #include "era_difficulty.h"
 #include "era_hooks.h"
@@ -397,17 +396,6 @@ void BattlePreparation::engage(const hero* left, const hero* right, const armyGr
         m_full = true;
     if (r.decided && e.empty && left)
         m_shortcut = a->HasCreatures() ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
-}
-
-void BattlePreparation::route(const hero* left, const hero* right, armyGroup* a, armyGroup* b)
-{
-    engage(left, right, a, b);
-    // The strategic estimator skips orders and round openings. A fight
-    // using these rules must run the same tactical engine, without UI.
-    if (!m_full && !(unsigned(m_attacker) < kNumPlayers && gpGame->IsHuman(m_attacker)) &&
-        !(unsigned(m_defender) < kNumPlayers && gpGame->IsHuman(m_defender)) && !gbGoSolo &&
-        (Rules::tactical(left, a) || Rules::tactical(right, b)))
-        m_full = true;
 }
 
 BattlePreparation::~BattlePreparation()

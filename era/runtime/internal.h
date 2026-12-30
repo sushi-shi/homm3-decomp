@@ -79,7 +79,6 @@ struct Memory {
     std::map<Key, Text> records;
     std::map<Counter, uint64_t> draws;
     unsigned seed = 0;
-    unsigned battle = 0, round = 0;
 };
 
 enum Numeric { Add, BaseRate, Scale, Floor, Cap, Numerics };
@@ -113,7 +112,7 @@ struct Binding {
 struct Grant {
     bool save = false, draw = false;
     std::set<Numeric> terms;
-    std::set<std::tuple<Operation, Direction, int>> effects;
+    std::set<std::pair<Operation, int>> effects;
 };
 
 struct File {
@@ -138,7 +137,6 @@ struct Session {
     std::vector<Trigger> triggers;
     std::vector<Grant> grants;
     Memory memory;
-    std::optional<Memory> beforeBattle;
     uint64_t revision = 1;
     uint64_t identity = 0;
     bool live = false;
@@ -146,7 +144,7 @@ struct Session {
     explicit Session(std::vector<File> files);
     int id(const Text& kind, const Text& name) const;
     Api api();
-    Text serialize(const Memory& data, bool persistent) const;
+    Text serialize(const Memory& data) const;
     Memory restore(const Text& bytes) const;
     Plan evaluate(const Call& call, int index, const Memory& state) const;
 };
@@ -157,14 +155,14 @@ inline constexpr const char* attributes[] = {
 static_assert(std::size(attributes) == Metrics);
 
 inline constexpr const char* methods[] = {
-    "value", "use", "dawn", "dusk", "deploy", "round", "hit", "acted", "gain"
+    "value", "use", "dawn", "dusk", "gain"
 };
 inline constexpr const char* terms[] = {"add", "baseRate", "scale", "floor", "cap"};
 inline constexpr const char* operations[] = {
-    "resource", "pool", "recruit", "advance", "apply", "summon", "recover", "act"
+    "resource", "pool", "recruit", "advance"
 };
 inline constexpr const char* references[] = {
-    "Resource", "Pool", "Creature", "Track", "Condition", "Creature", "", "Ability"
+    "Resource", "Pool", "Creature", "Track"
 };
 
 template<size_t N>

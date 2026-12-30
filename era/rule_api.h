@@ -23,38 +23,25 @@ enum {
     MaxState = 4096, MaxSave = 4 * 1024 * 1024
 };
 
-enum Moment { Value, Use, Dawn, Dusk, Deploy, Round, Hit, Acted, Gain, Moments };
+enum Moment { Value, Use, Dawn, Dusk, Gain, Moments };
 enum Controller { EitherController, HumanController, ComputerController };
-enum Owner { Stateless, Hero, BattleStack, SideTargetRound, Owners };
+enum Owner { Stateless, Hero, Owners };
 enum Source {
-    Physical, Spell, Roster, Mastery, Experience, Recovery, Price,
+    Mastery, Experience, Recovery, Price,
     Training,
-    Service, CloseHero, Deployment, NewRound,
-    Melee, Defending, Strike, MoveOrder, MeleeOrder, ShootOrder, CastOrder,
+    Service, CloseHero,
     Earned, Attribute, Sources
 };
 // A named ability owns a subset of these numerical attributes. Their
 // values have no write authority. Chance uses basis points.
 enum Metric { Cost, Reward, Power, Chance, Limit, Duration, Growth, Health, Metrics };
-// Creature prices use the seven resources in the game table.
-enum UnitStat { UnitAttack, UnitDefense, UnitHealth, UnitSpeed, UnitShots, UnitGrowth, UnitCost,
-                UnitStats = UnitCost + 7 };
-enum Operation { Resource, Pool, Recruit, Advance, Apply, Summon, Recover, Act, Operations };
+enum Operation { Resource, Pool, Recruit, Advance, Operations };
 enum PoolId { Mana, Movement };
 enum Track {
-    Xp = CatalogTrackExperience, Level = CatalogTrackLevel, Credit = CatalogTrackCredit,
-    Practice = CatalogTrackPractice, AttackPoints = CatalogTrackAttack, DefensePoints = CatalogTrackDefense,
-    PowerPoints = CatalogTrackPower, KnowledgePoints = CatalogTrackKnowledge, Tracks = CatalogTrackNamesCount
+    Xp = CatalogTrackExperience, Level = CatalogTrackLevel, AttackPoints = CatalogTrackAttack,
+    DefensePoints = CatalogTrackDefense, PowerPoints = CatalogTrackPower, KnowledgePoints = CatalogTrackKnowledge,
+    Tracks = CatalogTrackNamesCount
 };
-enum Condition {
-    Stunned = CatalogConditionStunned, Braced = CatalogConditionBraced, Blessed = CatalogConditionBlessed,
-    Blind = CatalogConditionBlind, Petrified = CatalogConditionPetrified, Paralyzed = CatalogConditionParalyzed,
-    Afraid = CatalogConditionAfraid, FearWard = CatalogConditionFearWard, Poison = CatalogConditionPoison,
-    Enraged = CatalogConditionEnraged, Silenced = CatalogConditionSilenced, Berserk = CatalogConditionBerserk,
-    Conditions = CatalogConditionNamesCount
-};
-enum Ability { Bolt = CatalogAbilityBolt, Shot = CatalogAbilityShot, Pursue = CatalogAbilityPursue, Abilities = CatalogAbilityNamesCount };
-enum Direction { Bearer, Opponent };
 
 // A trigger describes a real attachment. A negative filter means unrestricted.
 // Indices, source and ownership are internal. No handle or slot reaches Luau.
@@ -63,12 +50,9 @@ struct Trigger {
     Moment moment;
     Owner owner;
     Source source;
-    int skill, worn, creature, track, stat;
-    int rank, living, permanent, defender;
+    int skill, worn, track, stat;
+    int rank, living;
     Controller controller;
-    // A single status reaction first checks immunity on its recipient.
-    int status;
-    Direction recipient;
     int choiceCount;
     char name[96];
     char choices[MaxChoices][33];
@@ -94,27 +78,12 @@ struct Amount {
     int creature, resource, quantity;
 };
 
-inline Amount unitsOf(int unit, int count=1)
-{
-    Amount result = {unit + 1, 0, count};
-    return result;
-}
-
-inline Amount priceOf(int material, int unit=-1)
-{
-    Amount result = {unit + 1, material + 1, 1};
-    return result;
-}
-
 struct Facts {
     int hero;
     Party party;
     int base, rank;
     Amount amount;
     DayView day;
-    int round;
-    int sourceHP, targetHP, lostHP;
-    int kills, distance;
     int before, after;
 };
 
@@ -136,7 +105,6 @@ struct Effect {
     int call;
     Operation op;
     int id, amount;
-    Direction to;
 };
 
 // All pointers below belong to the quote until discard. The game checks every
@@ -171,7 +139,6 @@ struct Api {
     void (__cdecl *start)(void*, unsigned seed);
     int (__cdecl *save)(void*, void*, unsigned, Error*);
     int (__cdecl *load)(void*, const void*, unsigned, Error*);
-    int (__cdecl *battle)(void*, int phase, Error*);
     void (__cdecl *expire)(void*, Owner, unsigned identity);
     // Only the native menu for the principal can ask for its own choice
     // label or switch state.
@@ -179,7 +146,6 @@ struct Api {
     const NativeGame* game;
     int (__cdecl *measure)(void*, const char*, Metric, int, int, int, int, int, const Amount*, Error*);
 };
-enum BattlePhase { Enter, Retry, Settle, Abandon, EndRound };
 typedef int (__cdecl *OpenRules)(unsigned schema, unsigned size, const char* pack, const char* profile,
                                  unsigned length, Api* api, Error* error);
 }

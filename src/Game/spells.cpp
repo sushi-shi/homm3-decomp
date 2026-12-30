@@ -1,5 +1,4 @@
 #include "era.h"
-#include "era_rule_battle.h"
 #include "era_wog_text.h"
 #include "era_hooks.h"
 #include "era_arcana.h"
@@ -3944,8 +3943,6 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
             get_current_army() : NULL;
         damage = Era::damaging(source, *targetArmy, castingHero, iSpellType, original, damage, false, !real);
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
-        if (u32(iSpellType) < kNumSpells && (akSpellTraits[iSpellType].m_flags & SPELL_FLAG_DAMAGE))
-            damage = Era::Rules::spell(*this, source ? NULL : castingHero, source, *targetArmy, damage, !real);
         if (purpose == ReportDamage && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;
@@ -4411,7 +4408,6 @@ void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
                 target->GetName());
     else
         sprintf(gText, (*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT], akSpellTraits[spellId].m_name);
-    Era::Rules::forecastSpell(*this, spellId, target, gText, sizeof(gText));
     mainWindow->combat_message(gText, false, false);
 }
 

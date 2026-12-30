@@ -1,6 +1,5 @@
 #include "era.h"
 #include "era_rounds.h"
-#include "era_rule_battle.h"
 #include "era_battle_keys.h"
 #include "era_marked_spells.h"
 #include "era_beasts.h"
@@ -2201,31 +2200,28 @@ void combatManager::ResetMouse()
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
 }
 
-bool combatManager::process_move_then_attack(message& msg, Era::Rules::Order& order)
+bool combatManager::process_move_then_attack(message& msg)
 {
     army* current_army = get_current_army();
     const EFacing oldFacing = current_army->facing;
     i32 oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
-    bool struck = false;
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
         if (current_army->move_to(giNextActionExtra, false)) {
             if (!current_army->Is(creatureDead))
-                struck = current_army->attack_hex(giNextActionGridIndex, false);
+                current_army->attack_hex(giNextActionGridIndex, false);
         }
     } else {
         if (!current_army->Is(creatureDead))
-            struck = current_army->attack_hex(giNextActionGridIndex, false);
+            current_army->attack_hex(giNextActionGridIndex, false);
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
         current_army->check_obstacle_attacks(false);
     }
 
     current_army->sMonInfo.attributes |= creatureDone;
     current_army->joustBonus = 0;
-    if (struck)
-        order.finish();
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
             && !Era::staysAfterAttack(*current_army)
             && (Era::fliesBack(current_army->armyType) || Era::marked(current_army, Era::TraitReturns))
@@ -2348,7 +2344,6 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     if (sacrifice)
         chosen = sacrifice_targets(giNextActionGridIndex, giNextActionGridIndex2, eCasterHero);
     Era::beforeAction(*this);
-    Era::Rules::Order action(*this);
     switch (giNextAction) {
     case COMBAT_ACTION_STACK_ABILITY:
         ResetCyclingCreatures();
@@ -2369,7 +2364,6 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         CastSpell(static_cast<SpellID>(giNextActionExtra),
                   giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
-        action.finish();
         // Retail bug: a Blind that Magic Mirror sends back to the active
         // stack does not end its turn. The blinded stack still acts.
         if (currentArmy->numTroops <= 0)
@@ -2382,8 +2376,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_MOVE:
         any_action_taken = true;
         ResetCyclingCreatures();
-        if (currentArmy->move_to(giNextActionGridIndex, true))
-            action.finish();
+        currentArmy->move_to(giNextActionGridIndex, true);
         currentArmy->joustBonus = 0;
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
@@ -2399,8 +2392,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
         any_action_taken = true;
         ResetCyclingCreatures();
-        if (currentArmy->attack_hex(giNextActionGridIndex, true))
-            action.finish();
+        currentArmy->attack_hex(giNextActionGridIndex, true);
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
             gbProcessingCombatAction = 0;
@@ -2420,7 +2412,6 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         any_action_taken = true;
         ResetCyclingCreatures();
         currentArmy->cast_spell(giNextActionGridIndex);
-        action.finish();
         currentArmy->sMonInfo.attributes |= creatureDone;
         // Retail bug: unlike a move or a shot, a creature's spell is not
         // followed by a check for the end of the battle. The caster can
@@ -2432,7 +2423,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     case COMBAT_ACTION_ARMY_MELEE_ATTACK: {
         any_action_taken = true;
-        if (process_move_then_attack(msg, action))
+        if (process_move_then_attack(msg))
             return 2;
         iReturn = 1;
         break;

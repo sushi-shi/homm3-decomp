@@ -2,7 +2,6 @@
 
 #include "era_gifts.h"
 #include "era.h"
-#include "era_rule_battle.h"
 #include "era_language.h"
 #include "era_input.h"
 #include "era_repairs.h"
@@ -207,16 +206,8 @@ static std::string get_estimated_damage(const army* currArmy,
         high *= controller->GetPrimarySkill(ePriSkillAttack) + 1;
     }
 
-    {
-        Era::Rules::Prediction lower;
-        low = currArmy->adjust_damage(target, low, ranged, true, distance, NULL);
-        low = lower.least(low);
-    }
-    {
-        Era::Rules::Prediction upper;
-        high = currArmy->adjust_damage(target, high, ranged, true, distance, NULL);
-        high = upper.most(high);
-    }
+    low = currArmy->adjust_damage(target, low, ranged, true, distance, NULL);
+    high = currArmy->adjust_damage(target, high, ranged, true, distance, NULL);
     if (low == high) {
         result = format_rounded(high, high);
     } else {

@@ -5,7 +5,6 @@
 #include "global.h"
 #include "textresource.h"
 #include "era.h"
-#include "era_rule_battle.h"
 #include "era_rounds.h"
 #include "era_rematch.h"
 #include "era_attack_choice.h"
@@ -60,7 +59,6 @@ void endTactics(combatManager& battle, bool placement)
     setArranged(placement);
     clearResumedTurn();
     battleStart(battle);
-    Rules::field(battle, true);
 }
 
 void firstRound(combatManager& battle, int turn)
@@ -93,13 +91,10 @@ bool countRound(const combatManager& battle)
 // The files with the highest number come first, those without one by name.
 void battleRound(combatManager& battle)
 {
-    BattleTurns& turns = BattleStorage::turns();
-    Rules::startRound(turns.round + 1);
     roundStart(battle);
     // The stack that was about to move may be gone.
     if (World::bombarded())
         battle.NextArmy(false);
-    Rules::field(battle, false);
 }
 
 // The engine's order for Emissaries, the scripts, then the spells of CrExpBon (0x75C96C).

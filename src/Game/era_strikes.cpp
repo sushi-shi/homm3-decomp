@@ -46,16 +46,6 @@ const StrikeFrame* StrikeFrame::current()
     return s_blow;
 }
 
-bool activeStrike(const army& source, const army& target)
-{
-    if (s_blow)
-        return s_blow->role == StrikeOrdinary && s_blow->source == &source &&
-            s_blow->target == &target && s_blow->sourceGeneration == stackGeneration(source) &&
-            s_blow->targetGeneration == stackGeneration(target);
-    return gpCombatManager && gpCombatManager->currArmyGroup == source.group &&
-           gpCombatManager->currArmyIndex == source.index;
-}
-
 int stackHealth(int count, int hp, int lost)
 {
     if (count <= 0 || hp <= 0)

@@ -75,27 +75,17 @@ void award(hero& who, const int* amounts)
 {
     int start[Tracks] = {0}, finish[Tracks] = {0};
     int i;
-    for (i = Credit; i < Tracks; ++i) {
+    for (i = AttackPoints; i < Tracks; ++i) {
         const int n = amounts[i];
-        if (!n)
+        const int prior = who.GetStoredPrimarySkill(i - AttackPoints);
+        const int cap = primaryCap();
+        if (!n || prior >= cap)
             continue;
-        if (i == Credit || i == Practice) {
-            Field key = i == Credit ? RuleCredits : RulePractice;
-            start[i] = read(key, who.id);
-            finish[i] = start[i] + min(n, INT_MAX - start[i]);
-            store(key, who.id, finish[i]);
-        } else {
-            const int skill = i - AttackPoints;
-            const int prior = who.GetStoredPrimarySkill(skill);
-            const int cap = primaryCap();
-            if (prior >= cap)
-                continue;
-            start[i] = prior;
-            finish[i] = prior + min(n, cap - prior);
-            who.SetPrimarySkill(skill, finish[i]);
-        }
+        start[i] = prior;
+        finish[i] = prior + min(n, cap - prior);
+        who.SetPrimarySkill(i - AttackPoints, finish[i]);
     }
-    for (i = Credit; i < Tracks; ++i)
+    for (i = AttackPoints; i < Tracks; ++i)
         if (finish[i] > start[i])
             earned(who, Track(i), start[i], finish[i]);
     if (amounts[Xp])

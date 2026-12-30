@@ -150,6 +150,7 @@ cannot change anything.
 | `Ordering`, `Aiming`, `Ordered` | An order can be taken back, can only be aimed, is carried out |
 | `Proposing`, `Performing` | *Asks* for a special order, and carries it out |
 | `Attacking`, `Attacked` | One blow or volley |
+| `Struck` | A blow or a shot has cost a stack health, one beside its target too |
 | `TowerShot` | A tower of a town shoots |
 | `Damaging` | The damage to one stack. Sometimes it only *asks* |
 | `Landing` | Damage reaches a stack, which may hold it off |

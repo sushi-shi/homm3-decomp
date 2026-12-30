@@ -88,7 +88,11 @@
     "events": {
       "Engaging": "field_requirements.monsters",
       "TurnStarted": {"rule": "monster_instincts.decay", "priority": 2150},
-      "Damaging": {"rule": "monster_instincts.exposure", "when": {"magic": true}},
+      "Struck": "beasts.strike",
+      "Damaging": [
+        {"rule": "monster_instincts.exposure", "when": {"magic": true}},
+        {"rule": "beasts.ethereal", "priority": -30100, "when": {"magic": false}}
+      ],
       "BattleSetup": "monster_instincts.guard",
       "RoundStarted": "monster_instincts.renew",
       "StackNumber": {"rule": "monster_instincts.answers", "when": {"number": "replies"}},
@@ -123,7 +127,10 @@
       "troll": "Regenerates one lost Troll on activation.",
       "extraRetaliation": "One extra retaliation.",
       "twoRetaliations": "Two extra retaliations.",
-      "reach": "Can reach the entire field."
+      "reach": "Can reach the entire field.",
+      "paralyzed": "{unit}   Paralyzed",
+      "poisoned": "{unit}   Poisoned",
+      "petrified": "{unit}   Petrified"
     },
     "definitions": {
       "creatures": {
@@ -144,22 +151,7 @@
       {"rule": "beasts_rates.regeneration", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
       {"rule": "beasts_rates.influence", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]},
       {"name": "regrow", "term": {"op": "add", "n": 5000}, "at": [{"on": "attribute", "stat": "chance"}]},
-      {"name": "vulnerability", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]},
-      {"rule": "beasts.chill", "at": [
-        {"on": "strike", "creature": "wight", "living": true, "allow": {"draw": true, "apply": {"target": ["paralyzed"]}}}
-      ]},
-      {"rule": "beasts.paralyze", "at": [
-        {"on": "strike", "creature": "wraith", "living": true, "allow": {"draw": true, "apply": {"target": ["paralyzed"]}}},
-        {"on": "strike", "creature": "manticore", "living": true, "allow": {"draw": true, "apply": {"target": ["paralyzed"]}}}
-      ]},
-      {"rule": "beasts.poison", "at": [
-        {"on": "strike", "creature": "greenDragon", "living": true, "allow": {"draw": true, "apply": {"target": ["poison"]}}}
-      ]},
-      {"rule": "beasts.petrify", "at": [
-        {"on": "strike", "creature": "goldDragon", "allow": {"draw": true, "apply": {"target": ["petrified"]}}}
-      ]},
-      {"name": "ethereal", "term": {"op": "scale", "n": 5000},
-        "at": [{"on": "physical", "side": "defender", "creature": "ghostDragon"}]}
+      {"name": "vulnerability", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]}
     ]
   },
   "masters_of_life": {
@@ -198,6 +190,7 @@
       "Attacked": {"rule": "creature_orders.pierce", "when": {"ranged": true, "landed": true}},
       "Configuring": [
         {"rule": "creature_orders.crossbow", "priority": -1000},
+        {"rule": "creature_orders.bow", "priority": -1100},
         {"rule": "creature_orders.boltHint", "priority": -10000}
       ]
     },
@@ -211,10 +204,7 @@
     },
     "definitions": {"creatures": {"marksman": {"twice": false}}},
     "bindings": [
-      {"name": "impact", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]},
-      {"name": "draw", "term": {"op": "add", "n": 2}, "at": [{"on": "roster", "creature": "marksman", "stat": "attack"}]},
-      {"name": "guard", "term": {"op": "add", "n": 1}, "at": [{"on": "roster", "creature": "marksman", "stat": "defense"}]},
-      {"name": "bolts", "term": {"op": "scale", "n": 5000}, "at": [{"on": "roster", "creature": "marksman", "stat": "shots"}]}
+      {"name": "impact", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}
     ]
   }
 }

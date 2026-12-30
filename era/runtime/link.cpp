@@ -4,19 +4,17 @@
 namespace Era::Rules {
 namespace {
 constexpr const char* owners[] = {
-    "none", "hero", "battleStack", "sideTargetRound"
+    "none", "hero"
 };
 constexpr const char* sources[] = {
-    "physical", "spell", "roster", "mastery", "experience", "recovery", "price",
+    "mastery", "experience", "recovery", "price",
     "training",
-    "service", "closeHero", "deploy", "round",
-    "melee", "defending", "strike", "moveOrder", "meleeOrder", "shootOrder", "castOrder",
+    "service", "closeHero",
     "gain", "attribute"
 };
 constexpr Moment moments[] = {
-    Value, Value, Value, Value, Value, Value, Value,
-    Use, Dawn, Dusk,
-    Deploy, Round, Hit, Hit, Hit, Acted, Acted, Acted, Acted, Gain, Value
+    Value, Value, Value, Value,
+    Use, Dawn, Dusk, Gain, Value
 };
 static_assert(std::size(owners) == Owners && std::size(sources) == Sources && std::size(moments) == Sources);
 static_assert(std::size(methods) == Moments && std::size(operations) == Operations && std::size(terms) == Numerics);
@@ -26,9 +24,6 @@ bool legal(Moment when, Operation op)
     switch (when) {
     case Dawn: return op == Resource || op == Pool || op == Recruit || op == Advance;
     case Dusk: return op == Resource || op == Pool || op == Advance;
-    case Deploy: case Round: return op == Apply || op == Summon || op == Act;
-    case Hit: return op == Apply || op == Recover;
-    case Acted: return op == Act || op == Advance || op == Apply;
     case Gain: return op == Advance;
     default: return false;
     }
@@ -128,8 +123,8 @@ void offer(const Node& n, Trigger& t)
 
 void filter(const Session& session, const Node& n, Trigger& t)
 {
-    n.record({"on", "skill", "worn", "creature", "rank", "object", "track",
-              "living", "permanent", "side", "choices", "label", "allow",
+    n.record({"on", "skill", "worn", "rank", "object", "track",
+              "living", "choices", "label", "allow",
               "stat", "controller", "of"});
     t.source = Source(lookup(sources, n.at("on").string(), "source"));
     t.moment = moments[t.source];
@@ -141,65 +136,31 @@ void filter(const Session& session, const Node& n, Trigger& t)
         t.controller = kind == "human" ? HumanController : ComputerController;
     }
     t.stat = -1;
-    require(n.has("stat") == (t.source == Roster || t.source == Attribute),
-            "roster and attribute terms must name a stat");
+    require(n.has("stat") == (t.source == Attribute), "attribute terms must name a stat");
     require(t.source == Attribute || !n.has("of"), "only an attribute can target another ability");
     if (t.source == Attribute) {
         n.record({"on", "stat", "of", "allow"});
         require(t.owner == Stateless, "an ability attribute cannot read private state");
         t.stat = lookup(attributes, n.at("stat").string(), "ability attribute");
-    } else if (t.source == Roster) {
-        const auto& stat = n.at("stat");
-        if (stat.type == Node::String) {
-            static constexpr const char* names[] = {"attack", "defense", "health", "speed", "shots", "growth"};
-            static_assert(std::size(names) == UnitCost);
-            t.stat = lookup(names, stat.string(), "creature stat");
-        } else {
-            stat.record({"cost"});
-            t.stat = UnitCost + session.id("Resource", stat.at("cost").string());
-            require(t.stat < UnitStats, "this resource is not a recruitment price");
-        }
-        require(!n.has("rank"), "the roster supplies the creature tier");
     }
     auto ref = [&](const char* name, const char* kind) {
         return n.has(name) ? session.id(kind, n.at(name).string()) : -1;
     };
     t.skill = ref("skill", "Skill");
     t.worn = ref("worn", "Item");
-    t.creature = ref("creature", "Creature");
     t.track = ref("track", "Track");
     t.rank = n.has("rank") ? n.at("rank").integer(0, 100) : 0;
     require(n.has("object") == (t.source == Experience), "a lesson on the map names its object");
     require(!n.has("object") || n.at("object").string() == "learningStone", "unsupported map object");
-    t.permanent = n.has("permanent") && n.at("permanent").flag();
     t.living = n.has("living") && n.at("living").flag();
-    if (n.has("side")) {
-        require(n.at("side").string() == "defender" && (t.source == Physical || t.source == Spell),
-                "only an incoming quantity can select the defender");
-        t.defender = true;
-    }
     require(t.skill < 0 || !n.has("rank"), "rank already comes from a learned skill");
     require((t.moment == Gain) == (t.track >= 0), "gain requires one track");
-    const bool field = (t.moment >= Deploy && t.moment <= Acted) || t.source == Physical ||
-                       t.source == Spell || t.source == Roster;
     const bool party = t.source == Service || t.source == CloseHero || t.source == Training;
-    require(field || (t.creature < 0 && !t.permanent), "misplaced combat filter");
-    require(!t.living || party || t.moment == Hit || t.source == Physical || t.source == Spell,
-            "a living filter needs an opponent or a party");
-    if (t.moment == Deploy || t.moment == Round) {
-        const bool stack = t.creature >= 0 || t.permanent;
-        require(stack || t.owner != BattleStack, "a formation has no private stack record");
-        require(stack || t.skill >= 0 || t.worn >= 0, "deployment and round rules need a bearer");
-    }
-    require(t.owner != BattleStack || field, "battle ownership outside combat");
-    require(t.owner != SideTargetRound || t.moment == Hit, "side and target require an impact");
+    require(!t.living || party, "a living filter needs a party");
     if (t.moment == Use)
         offer(n, t);
     else
         require(!n.has("choices") && !n.has("label"), "only use accepts choices");
-    if (t.source == Roster)
-        require(t.owner == Stateless && t.worn < 0 && t.skill < 0 && !t.permanent,
-                "species strength is common to all armies");
 }
 
 Grant grants(const Session& session, const Trigger& t, const Node& row, Dependencies& graph)
@@ -218,8 +179,8 @@ Grant grants(const Session& session, const Trigger& t, const Node& row, Dependen
         } else {
             const Operation op = Operation(lookup(operations, name, "effect"));
             require(legal(t.moment, op), name + " is unavailable at " + methods[t.moment]);
-            auto add = [&](Direction to, int id) {
-                require(grant.effects.emplace(op, to, id).second, "repeated " + name + " grant");
+            auto add = [&](int id) {
+                require(grant.effects.emplace(op, id).second, "repeated " + name + " grant");
                 if (op == Advance) {
                     require(id != Level, "levels are derived from experience");
                     if (t.moment == Gain)
@@ -229,34 +190,18 @@ Grant grants(const Session& session, const Trigger& t, const Node& row, Dependen
             if (op == Recruit && refs.type == Node::String) {
                 require(refs.string() == "party" && t.source == Service,
                         "a party grant needs an on-map army");
-                add(Bearer, -1);
-            } else if (op == Recover) {
-                refs.flag();
-                add(Bearer, 0);
-            } else if (op == Apply) {
-                refs.record({"self", "target"});
-                require(!refs.fields.empty(), "missing condition recipient");
-                for (const auto& [recipient, ids] : refs.fields)
-                    for (const auto& id : ids.list(Conditions))
-                        add(recipient == "self" ? Bearer : Opponent, session.id("Condition", id.string()));
+                add(-1);
             } else {
                 for (const auto& id : refs.list(256))
-                    add(Bearer, session.id(references[op], id.string()));
+                    add(session.id(references[op], id.string()));
             }
         }
     }
     require(!grant.terms.empty() || !grant.effects.empty() || grant.save, "empty authority");
-    if (t.moment == Acted)
-        for (const auto& [op, target, id] : grant.effects) {
-            require(op != Advance || id == Credit || id == Practice, "battle training requires a settlement track");
-            require(t.source != CastOrder || t.creature >= 0 || t.permanent ||
-                    (op != Act && (op != Apply || target != Bearer)),
-                    "a hero cast cannot issue a stack order or a self condition");
-        }
     if (t.moment == Use)
         require(!grant.draw, "a choice has one outcome");
-    if (t.moment == Value && t.source != Spell && t.source != Physical)
-        require(!grant.draw, "only delivered damage can draw a value");
+    if (t.moment == Value)
+        require(!grant.draw, "a quantity is definite");
     return grant;
 }
 
@@ -297,7 +242,7 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
     rule.shape = Shape::read(row.get("state"), s.catalog);
     require((rule.owner != Stateless) == row.has("state"), "state requires an owner and type");
     bool saves = false;
-    std::set<std::tuple<Source, int, int, int, Text>> seen;
+    std::set<std::tuple<Source, int, int, Text>> seen;
     for (const Node& n : row.at("at").list(32)) {
         Trigger t{};
         t.binding = int(s.bindings.size());
@@ -309,7 +254,7 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
             target = n.has("of") ? n.at("of").string() : feature;
             modifiers.push_back({target, Metric(t.stat), file.enabled ? int(s.triggers.size()) : -1});
         }
-        require(seen.emplace(t.source, t.track, t.stat, t.creature, target).second,
+        require(seen.emplace(t.source, t.track, t.stat, target).second,
                 "duplicate trigger in " + rule.name);
         Grant grant;
         if (rule.constant) {
@@ -318,22 +263,6 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
             resolve(1, INT_MIN, INT_MAX, {*rule.constant});
         } else {
             grant = grants(s, t, n, graph);
-        }
-        t.status = -1;
-        if (t.moment == Hit && grant.effects.size() == 1) {
-            const auto& [op, target, id] = *grant.effects.begin();
-            if (op == Apply) {
-                t.status = id;
-                t.recipient = target;
-            }
-        }
-        if (t.moment == Round || t.moment == Deploy) {
-            const bool stack = t.creature >= 0 || t.permanent;
-            require(!grant.save || !stack || t.owner == BattleStack, "coincident stacks cannot replace shared state");
-            for (const auto& [op, target, id] : grant.effects) {
-                require(op != Act || stack, "an order requires a real acting stack");
-                require(op != Apply || stack || target == Opponent, "a self condition requires a real bearer");
-            }
         }
         saves |= grant.save;
         rule.methods.insert(t.moment);
@@ -355,8 +284,7 @@ Session::Session(std::vector<File> files) : game(*this)
     };
     require(catalog.at("Creature").size() == Creatures && catalog.at("Item").size() == Items &&
             catalog.at("Skill").size() == Skills && catalog.at("Resource").size() == Resources &&
-            catalog.at("Track").size() == Tracks && catalog.at("Condition").size() == Conditions &&
-            catalog.at("Ability").size() == Abilities, "inconsistent engine catalogue");
+            catalog.at("Track").size() == Tracks, "inconsistent engine catalogue");
     // A shared module is a pack-local listener group, never a global switch.
     // It accompanies only its own root and gets no entry in the launcher.
     std::set<Text> selected, selectable, switches;

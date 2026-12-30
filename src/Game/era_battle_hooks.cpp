@@ -13,6 +13,7 @@
 #include "era_actions.h"
 #include "era_battle_hooks.h"
 #include "era_creature_bank.h"
+#include "era_creatures.h"
 #include "era_battle_memory.h"
 #include "era_field.h"
 #include "era_factions.h"
@@ -20,7 +21,6 @@
 #include "town.h"
 #include "widget.h"
 #include "combatwindow.h"
-#include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_world_impl.h"
 #include "resourcemanager.h"
@@ -166,6 +166,12 @@ void battleOpens(combatManager& battle)
     s_open = &battle == gpCombatManager ? BattleStorage::serial() : 0;
 }
 
+bool permanent(const army& stack)
+{
+    return unsigned(stack.origPos) < armyGroup::ARMY_GROUP_SLOT_COUNT &&
+           !stack.Is(creatureSummoned | creatureClone | creatureSiegeWeapon) && !figureUnit(stack.armyType);
+}
+
 void stackFormed(const army& stack, bool again)
 {
     if (!battleOpen() || !handles(onStackFormed))
@@ -228,7 +234,7 @@ void battleSetup(combatManager& battle)
         for (int place = 0; place < battle.numArmies[home]; ++place) {
             const army& stack = battle.Armies[home][place];
             BattleOrigin* origin = battleOrigin(stack);
-            if (origin && Rules::permanent(stack)) {
+            if (origin && permanent(stack)) {
                 origin->type = stack.armyType;
                 origin->slot = stack.origPos;
             }
@@ -528,6 +534,23 @@ void attacking(const army& source, const army& target, bool ranged)
         e.hex = target.gridIndex;
     AttackingResult r;
     if (e.source > 0 && e.target > 0 && combatManager::ValidHex(e.hex))
+        emit(e, r);
+}
+
+void struck(const army& source, const army& target, int lost, bool ranged, bool beside)
+{
+    if (lost <= 0 || !battleOpen() || !handles(onStruck))
+        return;
+    const StrikeFrame* blow = StrikeFrame::current();
+    Struck e = {0};
+    e.source = stackHandle(&source);
+    e.target = stackHandle(&target);
+    e.ranged = ranged;
+    e.beside = beside;
+    e.role = blow ? int(blow->role) : int(StrikeOrdinary);
+    e.lost = lost;
+    StruckResult r;
+    if (e.source > 0 && e.target > 0)
         emit(e, r);
 }
 

@@ -16,7 +16,6 @@
 #include "misc.h"
 #include "era.h"
 #include "era_career.h"
-#include "era_rule_battle.h"
 #include "era_rounds.h"
 #include "era_creatures.h"
 #include "era_actions.h"
@@ -47,7 +46,6 @@ void startStack(const army& stack)
     sequence = sequence==INT_MAX ? 1 : sequence+1;
     const BattleOrigin fresh = {sequence,-1,-1,false};
     *slot = fresh;
-    Rules::born(stack);
 }
 
 int stackGeneration(const army& stack)

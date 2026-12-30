@@ -15,7 +15,6 @@
 #include "town_type.h"
 #include "winmgr.h"
 
-namespace Era { namespace Rules { class Order; } }
 class Bitmap16Bit;
 class CNetMsgHandlerPause;
 class Bitmap816;
@@ -1228,7 +1227,7 @@ public:
 
 private:
     void process_first_aid(army* current_army);
-    bool process_move_then_attack(message& msg, Era::Rules::Order& order);
+    bool process_move_then_attack(message& msg);
 };
 
 inline bool combatManager::ValidHex(i32 iHex)

@@ -232,15 +232,7 @@
     "shelter", "returns", "revivable", "unique"
   ],
   "Track": [
-    "experience", "level", "credit", "practice", "attack", "defense",
-    "power", "knowledge"
-  ],
-  "Condition": [
-    "stunned", "braced", "blessed", "blind", "petrified", "paralyzed",
-    "afraid", "fearWard", "poison", "enraged", "silenced", "berserk"
-  ],
-  "Ability": [
-    "bolt", "shot", "pursue"
+    "experience", "level", "attack", "defense", "power", "knowledge"
   ],
   "Picture": [
     "wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold",

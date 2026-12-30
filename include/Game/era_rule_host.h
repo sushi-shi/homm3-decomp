@@ -7,7 +7,6 @@
 #include <vector>
 
 class TAbstractFile;
-class armyGroup;
 namespace Era {
 // The tables that the features of the running game define, see "Content" in
 // AUTHORING.md. A cell as text, "" for a group of rows, NULL for nothing.
@@ -29,9 +28,6 @@ int measure(const char* feature, Metric stat, const Amount& amount, int base, in
             int low = 0, int high = INT_MAX);
 bool writeState(TAbstractFile* out);
 bool readState(TAbstractFile* in);
-void loadRosterValues();
-void resetRosterValues();
-bool modified(const armyGroup* party);
 
 // A local quote may span a confirmation dialog. Keep the DLL resident while
 // it owns the returned forecast, even if a nested command closes the map.

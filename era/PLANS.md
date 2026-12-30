@@ -59,18 +59,14 @@ Rules that have not moved to the hooks yet return plans.
 
 | Function | Sources in `on` | View and permitted response |
 | --- | --- | --- |
-| `value` | `physical`, `spell`, `roster`, `mastery`, `experience`, `recovery`, `price`, `attribute` | Base, rank, level, quantity and optional hero, creature and resource. Return one arithmetic term. |
+| `value` | `mastery`, `experience`, `recovery`, `price`, `attribute` | Base, rank, level, quantity and optional hero, creature and resource. Return one arithmetic term. |
 | `use` | `training` | Day, balances, party and choice. Change what the rule remembers. |
 | `dawn` | `service` | Hero at turn start. Request resources, pools, recruits or progress. |
 | `dusk` | `closeHero` | At turn close, request resources, pools or progress. |
-| `deploy`, `round` | `deploy`, `round` | Formation or stack, with the round and a rank. Condition, temporary deployment or order. |
-| `hit` | `melee`, `defending`, `strike` | Source and target health, actual health lost. Apply a condition or heal the bearer. |
-| `acted` | `moveOrder`, `meleeOrder`, `shootOrder`, `castOrder` | Completed order, permanent kills and distance. Follow up or apply a condition. |
 | `gain` | `gain` | Earned interval `before` to `after` on a named track. Advance a different track. |
 
 All functions take `(view, state)`. A `nil` return contributes nothing. A
 step may contain `save`, `effects` or both, and `allow` grants each of them.
 With `"draw": true` a function can return weighted branches, of which the
-engine draws one. `owner` and `state` occur together and name whom the saved
-record belongs to: `hero`, `battleStack` or `sideTargetRound`. The
-[linker](runtime/link.cpp) checks what goes together.
+engine draws one. `owner` and `state` occur together. The only owner is `hero`.
+The [linker](runtime/link.cpp) checks what goes together.

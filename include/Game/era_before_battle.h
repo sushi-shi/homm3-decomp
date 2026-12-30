@@ -55,12 +55,11 @@ class BattlePreparation {
 
     BattlePreparation(const BattlePreparation&);
     void operator=(const BattlePreparation&);
-    void engage(const hero* left, const hero* right, const armyGroup* a, const armyGroup* b);
 
 public:
     BattlePreparation(const hero* left, int defender);
     ~BattlePreparation();
-    void route(const hero* left, const hero* right, armyGroup* a, armyGroup* b);
+    void engage(const hero* left, const hero* right, const armyGroup* a, const armyGroup* b);
     bool fullBattle() const { return m_full; }
     int shortcut() const { return m_shortcut; }
     void byHand();

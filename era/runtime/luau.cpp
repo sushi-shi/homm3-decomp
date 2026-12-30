@@ -404,22 +404,6 @@ class Evaluation {
             amounts(L, "income", "Resource", v.day.income);
             hero(L, v, true);
             break;
-        case Deploy: case Round:
-            require(binding.moment == Deploy ? v.round == 0 : v.round > 0, "invalid battle round");
-            number(L, "round", v.round);
-            number(L, "rank", v.rank);
-            break;
-        case Hit:
-            require(v.sourceHP >= 0 && v.targetHP >= 0 && v.lostHP >= 0, "invalid contact");
-            number(L, "sourceHP", v.sourceHP);
-            number(L, "targetHP", v.targetHP);
-            number(L, "lostHP", v.lostHP);
-            break;
-        case Acted:
-            require(v.kills >= 0 && v.distance >= 0, "invalid action");
-            number(L, "kills", v.kills);
-            number(L, "distance", v.distance);
-            break;
         case Gain:
             require(v.before >= 0 && v.after > v.before, "expected a positive earned interval");
             number(L, "before", v.before);

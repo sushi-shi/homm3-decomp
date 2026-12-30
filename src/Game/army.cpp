@@ -1,5 +1,4 @@
 #include "era.h"
-#include "era_rule_battle.h"
 #include "era_wog_text.h"
 #include "bridge.h"
 #include "era_attack_choice.h"
@@ -2698,11 +2697,7 @@ i32 army::adjust_damage(army* enemy, i32 base_damage, bool bIsShot,
         total_damage * enemy->ComputeDefenderDamageReduction(bIsShot));
     if (total_damage <= 0)
         total_damage = 1;
-    total_damage = Era::stackDamage(this, enemy, total_damage, bIsShot, simulated);
-    i32 delivered = Era::Rules::physical(*this, *enemy, total_damage, simulated);
-    if (!delivered && total_damage > 0 && fire_damage)
-        *fire_damage = 0;
-    return delivered;
+    return Era::stackDamage(this, enemy, total_damage, bIsShot, simulated);
 }
 
 i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
@@ -2732,7 +2727,7 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
         const i32 after = Era::stackHealth(enemy->numTroops, enemy->sMonInfo.hitPoints, enemy->residualDamage);
         if (landedBase && before > after)
             *landedBase = damage;
-        Era::Rules::contact(*this, *enemy, min(dealt, before - after), bIsShot, indirect);
+        Era::struck(*this, *enemy, min(dealt, before - after), bIsShot, indirect);
     }
     if (!battleRule(Era::World::SettingSharedLuck))
         iLuckStatus = 0;
@@ -4046,8 +4041,6 @@ void army::set_dragon_spell()
 
 bool army::can_cast_spell(i32 hex) const
 {
-    if (Era::Rules::silenced(*this))
-        return false;
     if (Era::givenSpell(*this) >= 0)
         return Era::canCastGiven(*this, hex);
     if (sMonInfo.m_numSpells == 0)

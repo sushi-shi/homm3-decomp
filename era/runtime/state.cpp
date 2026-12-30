@@ -256,20 +256,18 @@ Node Shape::decode(const Text& bytes) const
 
 void checkOwner(Owner scope, unsigned id)
 {
-    static const unsigned limit[Owners] = {1, 156, 42, 84};
+    static const unsigned limit[Owners] = {1, 156};
     require(unsigned(scope) < Owners && id < limit[scope], "invalid state owner");
 }
 
-Text Session::serialize(const Memory& data, bool persistent) const
+Text Session::serialize(const Memory& data) const
 {
     Text out("ERA2", 4);
     wide(out, identity);
     word(out, data.seed);
-    word(out, data.battle);
     auto binding = [&](int index, unsigned id) {
         const auto& rule = bindings.at(index);
         checkOwner(rule.owner, id);
-        require(!persistent || rule.owner < BattleStack, "battle state outside an attempt");
         word(out, index);
         word(out, id);
     };
@@ -297,10 +295,9 @@ Memory Session::restore(const Text& bytes) const
     require(r.wide() == identity, "the saved rules require a different pack or selection");
     Memory next;
     next.seed = r.word();
-    next.battle = r.word();
     auto key = [&]() {
         const unsigned index = r.word(), id = r.word();
-        require(index < bindings.size() && bindings[index].owner < BattleStack, "unknown saved binding");
+        require(index < bindings.size(), "unknown saved binding");
         checkOwner(bindings[index].owner, id);
         return Key{int(index), id};
     };
@@ -319,7 +316,7 @@ Memory Session::restore(const Text& bytes) const
         require(count > 0 && next.draws.emplace(Memory::Counter{k.binding, k.owner, subject}, count).second,
                 "invalid saved draw count");
     }
-    require(r.left.empty() && serialize(next, true) == bytes, "invalid or unordered saved records");
+    require(r.left.empty() && serialize(next) == bytes, "invalid or unordered saved records");
     return next;
 }
 }

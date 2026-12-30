@@ -121,8 +121,6 @@ unsigned pick(const Session& s, const Call& call, const Plan& plan, Memory& futu
     uint64_t key = fingerprint(14695981039346656037ULL, t.name);
     key = mix(key ^ (uint64_t(future.seed) << 32) ^ unsigned(t.source));
     key = mix(key ^ (uint64_t(call.owner) << 32) ^ call.subject);
-    if (s.beforeBattle)
-        key = mix(key ^ (uint64_t(future.battle) << 32) ^ future.round);
     key = mix(key ^ ++count);
     uint64_t draw;
     do {
@@ -187,11 +185,7 @@ struct Draft {
 
         effects.resize(size);
         branches.reserve(size);
-        // A combat snapshot borrows the map's record budget. Its own
-        // tickets disappear at settlement, restoring the map streams.
         size_t used = 32 + s.memory.draws.size() * 20;
-        if (s.beforeBattle)
-            used += s.beforeBattle->draws.size() * 20;
         if (writes)
             for (const auto& r : s.memory.records)
                 used += 12 + r.second.size();
@@ -315,7 +309,6 @@ void __cdecl start(void* handle, unsigned seed)
     auto& s = *static_cast<Session*>(handle);
     s.memory = Memory{};
     s.memory.seed = seed;
-    s.beforeBattle.reset();
     s.live = true;
     ++s.revision;
 }
@@ -324,8 +317,8 @@ int __cdecl save(void* handle, void* data, unsigned capacity, Error* error)
 {
     return protect(error, -1, [&] {
         auto& s = *static_cast<Session*>(handle);
-        require(s.live && !s.beforeBattle, "cannot save an uncommitted attempt");
-        auto bytes = s.serialize(s.memory, true);
+        require(s.live, "scenario has not started");
+        auto bytes = s.serialize(s.memory);
         if (data) {
             require(capacity >= bytes.size(), "insufficient rule save capacity");
             std::memcpy(data, bytes.data(), bytes.size());
@@ -338,7 +331,7 @@ int __cdecl load(void* handle, const void* data, unsigned length, Error* error)
 {
     return protect(error, 0, [&] {
         auto& s = *static_cast<Session*>(handle);
-        require(!s.beforeBattle && data && length <= MaxSave, "invalid rule save");
+        require(data && length <= MaxSave, "invalid rule save");
         s.memory = s.restore(Text(static_cast<const char*>(data), length));
         ++s.revision;
         s.live = true;
@@ -357,10 +350,6 @@ void erase(Session& s, Owner scope, std::optional<unsigned> id)
             it = records.erase(it);
         else
             ++it;
-    // A replacement in a reused slot gets a fresh record. It cannot
-    // restart the first ticket of the same side and round.
-    if (id && scope >= BattleStack && s.beforeBattle)
-        return;
     auto& draws = s.memory.draws;
     for (auto it = draws.begin(); it != draws.end();)
         if (matches(std::get<0>(it->first), std::get<1>(it->first)))
@@ -374,47 +363,6 @@ void __cdecl expire(void* handle, Owner scope, unsigned id)
     auto& s = *static_cast<Session*>(handle);
     erase(s, scope, id);
     ++s.revision;
-}
-
-int __cdecl battle(void* handle, int phase, Error* error)
-{
-    return protect(error, 0, [&] {
-        auto& s = *static_cast<Session*>(handle);
-        require(s.live && (phase == Enter) != s.beforeBattle.has_value(), "invalid battle transition");
-        switch (phase) {
-        case Enter:
-            require(s.memory.battle != UINT_MAX, "battle counter exhausted");
-            s.beforeBattle = s.memory;
-            s.memory.draws.clear();
-            ++s.memory.battle;
-            break;
-        case Retry: {
-            auto next = *s.beforeBattle;
-            next.draws.clear();
-            ++next.battle;
-            s.memory = std::move(next);
-            break;
-        }
-        case EndRound:
-            erase(s, SideTargetRound, {});
-            ++s.memory.round;
-            break;
-        case Settle:
-            erase(s, SideTargetRound, {});
-            erase(s, BattleStack, {});
-            s.memory.round = 0;
-            s.memory.draws = std::move(s.beforeBattle->draws);
-            s.beforeBattle.reset();
-            break;
-        case Abandon:
-            s.memory = std::move(*s.beforeBattle);
-            s.beforeBattle.reset();
-            break;
-        default: fail("unknown battle transition");
-        }
-        ++s.revision;
-        return 1;
-    });
 }
 
 int __cdecl describe(void* handle, unsigned index, unsigned id, char* display, unsigned capacity)
@@ -468,7 +416,7 @@ int __cdecl measure(void* handle, const char* feature, Metric stat, int base, in
 Api Session::api()
 {
     return {this, close, setting, unsigned(triggers.size()), triggers.data(),
-            prepare, accept, discard, start, save, load, battle, expire, describe, Native::interface(), measure};
+            prepare, accept, discard, start, save, load, expire, describe, Native::interface(), measure};
 }
 
 ERA_API int __cdecl EraOpenRulesV2(unsigned version, unsigned size, const char* path,

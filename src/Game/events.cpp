@@ -1,6 +1,5 @@
 #include "era.h"
 #include "era_hooks.h"
-#include "era_rule_battle.h"
 #include "era_dwelling_types.h"
 #include "era_language.h"
 #include "era_before_battle.h"
@@ -5238,7 +5237,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     if (Era::plugins())
         DemobilizeCurrHero();
     Era::saveBeforeBattle(leftHero);
-    Era::Rules::Battle ruleBattle;
     Era::BattleEmissaries emissaries(leftHero, rightHero);
     Era::BattlePreparation preparation(leftHero, iRightPlayer);
     // A rule may give the band a leader when it hears of the fight.
@@ -5265,7 +5263,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     DemobilizeCurrHero();
     Reseed();
 
-    preparation.route(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
+    preparation.engage(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     bool replay = false;
     if (gbGoSolo && gbGoSoloTest)
         replay = true;
@@ -5315,7 +5313,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         encountered.fought(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, false);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
-        ruleBattle.settle();
         encountered.fought(leftWon ? COMBAT_DEFENDER : COMBAT_ATTACKER, false, false);
         return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
     }
@@ -5428,7 +5425,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             if (abandoned || !rematch.again())
                 break;
             preparation.retry();
-            ruleBattle.retry();
             loans.again();
             if (anyField)
                 iSeed = Random(1, 1000);
@@ -5445,7 +5441,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     }
     if (abandoned)
         throw Era::LeaveGame();
-    ruleBattle.settle();
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
@@ -5474,7 +5469,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     }
 
 combatFinished:
-    ruleBattle.settle();
     loans.end();
     const i32 iWinner = gpCombatManager->winner;
     const bool retreated = gbRetreatWin, surrendered = gbSurrenderWin;

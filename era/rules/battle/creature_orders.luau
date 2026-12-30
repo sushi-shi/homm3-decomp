@@ -118,6 +118,15 @@ local function crossbow(_: E.Configuring, _r: E.ConfiguringResult)
     end
 end
 
+-- One heavy bolt in place of two shots needs a better aim and half the quiver.
+local function bow(_: E.Configuring, _r: E.ConfiguringResult)
+    local marksman = W.game:creature(c.marksman)
+    if not marksman then return end
+    marksman.attack = math.min(255, marksman.attack + 2)
+    marksman.defense = math.min(255, marksman.defense + 1)
+    marksman.shots //= 2
+end
+
 local function bolt(e: E.StackNumber, r: E.StackNumberResult)
     if e.number ~= "defense" or not e.ranged or not e.other or r.value <= 0 then return end
     local unit = e.other.creature
@@ -173,7 +182,7 @@ return table.freeze({
     stareOffer = gaze.propose, stare = gaze.perform, stareHint = gaze.describe, stareBattle = gaze.simulate,
     devilCasts = devilCasts,
     sacrificeOffer = offering.propose, sacrifice = offering.perform, sacrificeHint = offering.describe, sacrificeBattle = offering.simulate,
-    crossbow = crossbow,
+    crossbow = crossbow, bow = bow,
     bolt = bolt, sight = sight, pierce = pierce,
     boltHint = boltHint,
 })

@@ -20,7 +20,6 @@
 #include "era_magic.h"
 #include "era_rematch.h"
 #include "era_rounds.h"
-#include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_talents.h"
 #include "era_store.h"
@@ -621,11 +620,11 @@ int stackSide(army& self, Call& c) { return number(c, self.group); }
 int stackControl(army& self, Call& c) { return number(c, self.get_controlling_side()); }
 int stackHero(army& self, Call& c) { return number(c, heroHandle(self.get_controller())); }
 int stackOwner(army& self, Call& c) { return number(c, heroHandle(self.get_owner())); }
-int stackSlot(army& self, Call& c) { return number(c, Rules::permanent(self) ? int(self.origPos) + 1 : 0); }
+int stackSlot(army& self, Call& c) { return number(c, permanent(self) ? int(self.origPos) + 1 : 0); }
 int stackTroop(army& self, Call& c)
 {
     const armyGroup* group = unsigned(self.group) < 2 ? gpCombatManager->ArmyGroups[self.group] : NULL;
-    return handle(c, group && Rules::permanent(self) ? Troops::place(*group, self.origPos) : -1);
+    return handle(c, group && permanent(self) ? Troops::place(*group, self.origPos) : -1);
 }
 int stackHex(army& self, Call& c) { return number(c, self.gridIndex); }
 int stackAlive(army& self, Call& c) { return number(c, standing(self)); }

@@ -394,7 +394,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     if (!count) {
         clearWeek();
         endSale();
-        Rules::resetRosterValues();
         clearState();
         startMemory();
         return true;
@@ -413,9 +412,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
         const unsigned field = id >> 24;
         if ((field == RuleDawn || field == RuleDusk) &&
             (!Rules::active() || value < 1 || value > 32767 || (id & 0xffffff) >= kNumPlayers))
-            return false;
-        if ((field == RuleCredits || field == RulePractice) &&
-            (!Rules::active() || value < 1 || (id & 0xffffff) >= kNumHeroes))
             return false;
         if (!validStateValue(Field(id >> 24), value))
             return false;
@@ -445,14 +441,12 @@ bool loadState(TAbstractFile* in, bool allowModules)
         Store::clear();
     clearWeek();
     endSale();
-    Rules::resetRosterValues();
     resetMemory();
     g_state.swap(next);
     s_slots.swap(names);
     startMemory();
-    // As on a new map, the base roster precedes what rules changed in it
-    // and the additions of the week.
-    Rules::loadRosterValues();
+    // As on a new map, the tables of the scenario precede what rules changed
+    // in them for good and the additions of the week.
     applyArtifactRules();
     World::restoreCatalog();
     loadArtifactLocks();

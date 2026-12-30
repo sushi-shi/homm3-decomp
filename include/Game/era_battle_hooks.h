@@ -18,8 +18,9 @@ namespace Era {
 //
 //   fieldChosen | battleSetup | fieldLaid | placement | battleStart | roundStart | stackTurn ...
 //                                                          ^------------- next round
-//   ordering | attacking  damaging  attacked | ordered | ... | battleEnds
-//              ^---- each blow or shot ----^
+//   ordering | attacking  damaging  struck  attacked | ordered | ... | battleEnds
+//                         ^- each stack -^
+//              ^-------- each blow or shot --------^
 
 // Rules reach the battle and its stacks from battleSetup to battleEnds.
 bool battleOpen();
@@ -103,11 +104,18 @@ bool computerProposal(combatManager& battle, bool give = true);
 // Carry the chosen order out. False if no rule does it any more.
 bool performing(combatManager& battle, const army* target);
 
+// The creatures of a stack came from one of the seven places of an army and
+// go home to it. War machines, summons, clones and officers do not.
+bool permanent(const army& stack);
+
 // One blow or volley.
 void attacking(const army& source, const army& target, bool ranged);
-// True if a rule keeps the target from answering this blow.
+// A blow or a shot has cost this stack health. `beside` for one that it was
+// not aimed at.
+void struck(const army& source, const army& target, int lost, bool ranged, bool beside);
 // The keep or a tower of a town shoots, before the shot counts.
 void towerShot(const army& target);
+// True if a rule keeps the target from answering this blow.
 bool attacked(const army& source, const army& target, bool ranged, int killed, int lost, int landedBase);
 // The damage of a blow, a shot or a spell against one stack. `base` is the
 // amount before resistances. An estimate only asks and changes nothing.

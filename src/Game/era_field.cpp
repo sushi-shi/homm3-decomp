@@ -32,7 +32,6 @@
 #include "soundmgr.h"
 #include "philai.h"
 #include "era_relics.h"
-#include "era_rule_combat.h"
 #include "townmgr.h"
 #include "era_battle_hooks.h"
 #include "era_hooks.h"

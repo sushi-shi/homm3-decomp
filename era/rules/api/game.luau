@@ -29,9 +29,6 @@ export type Day = {
     read funds: Wallet, read income: Wallet, read hero: Party?,
 }
 export type Use<C> = Day & {read choice: C}
-export type Field = {read round: number, read rank: number}
-export type Hit = {read sourceHP: number, read targetHP: number, read lostHP: number}
-export type Action = {read kills: number, read distance: number}
 export type Gain = {read before: number, read after: number}
 
 -- Amounts and weights are integers. Rates and factors use basis points.
@@ -40,16 +37,9 @@ export type Resource = {read op: "resource", read id: Id.Resource, read delta: n
 export type Pool = {read op: "pool", read id: "mana" | "movement", read delta: number}
 export type Recruit = {read op: "recruit", read id: Id.Creature, read count: number}
 export type Advance = {read op: "advance", read id: Id.Track, read amount: number}
-export type Apply = {read op: "apply", read to: "self" | "target", read id: Id.Condition}
-export type Summon = {read op: "summon", read id: Id.Creature, read count: number}
-export type Recover = {read op: "recover", read hp: number}
-export type Act = {read op: "act", read id: Id.Ability}
 
 export type World = Resource | Pool | Recruit | Advance
 export type Close = Resource | Pool | Advance
-export type Opening = Apply | Summon | Act
-export type Contact = Apply | Recover
-export type After = Act | Advance | Apply
 export type Step<S, E> = {read save: S?, read effects: {read [number]: E}?}
 export type Weighted<T> = {read weight: number, read value: T?}
 export type Draw<T> = {read draw: {read [number]: Weighted<T>}}
@@ -66,10 +56,6 @@ export type Rule<S = nil, C = nil> = {
     read use: PlanFn<Use<C>, S, World>?,
     read dawn: PlanFn<Day, S, World>?,
     read dusk: PlanFn<Day, S, Close>?,
-    read deploy: PlanFn<Field, S, Opening>?,
-    read round: PlanFn<Field, S, Opening>?,
-    read hit: PlanFn<Hit, S, Contact>?,
-    read acted: PlanFn<Action, S, After>?,
     read gain: PlanFn<Gain, S, Advance>?,
 }
 

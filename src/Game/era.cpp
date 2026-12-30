@@ -594,7 +594,6 @@ void endScenario()
     startTrainer(false);
     clearWeek();
     endSale();
-    Rules::resetRosterValues();
     resetOptions();
     clearMapState();
     restoreSpecialties();
@@ -723,8 +722,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     configureOptions();
     configureTraits();
     configureRoster();
-    if (!loading)
-        Rules::loadRosterValues();
     sitePictures();
     Troops::newOccupants();
     return true;

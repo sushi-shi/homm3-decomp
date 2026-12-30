@@ -304,7 +304,8 @@ end
 ```
 
 Other features write into the same rows. By convention the numbers of
-creatures have a priority of about -1000, artifacts -2000, new sets of
+creatures have a priority of about -1000, what adds to them -1100 and what
+multiplies the sum -1200, artifacts -2000, new sets of
 artifacts -3000, spells -4000 and all texts -10000, so that a text can
 quote any number.
 A few properties, such as `creature.growth`, can also be assigned during

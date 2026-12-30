@@ -18,12 +18,7 @@ set(era_sources
   era_rule_host.cpp
   era_rule_orders.cpp
   era_rule_world.cpp
-  era_rule_roster.cpp
   era_rule_progress.cpp
-  era_rule_battle.cpp
-  era_rule_hits.cpp
-  era_rule_field.cpp
-  era_rule_actions.cpp
   era_world_api.cpp
   era_world_game.cpp
   era_world_hero.cpp

@@ -8,7 +8,6 @@ class army;
 namespace Era {
 bool validSample(const char* wave, unsigned size);
 int stackHealth(int count, int hp, int lost);
-bool activeStrike(const army& source, const army& target);
 
 enum StrikeRole {
     StrikeOrdinary = BlowRoleAttack, StrikePreemptive = BlowRolePreempt,

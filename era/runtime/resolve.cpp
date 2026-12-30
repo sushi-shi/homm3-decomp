@@ -44,41 +44,27 @@ int scaled(int64_t start, const std::vector<unsigned>& factors)
 Effect effect(const Session& s, const Node& n, int index, const Grant& grant, const Facts& facts)
 {
     const Operation op = Operation(lookup(operations, n.at("op").string(), "effect"));
-    const int key = op == Recover ? 0 : s.id(references[op], n.at("id").string());
-    Effect result{index, op, key, 1, Bearer};
+    const int key = s.id(references[op], n.at("id").string());
+    Effect result{index, op, key, 1};
     switch (op) {
     case Resource: case Pool:
         n.record({"op", "id", "delta"});
         result.amount = n.at("delta").integer();
         require(result.amount != 0, "empty delta");
         break;
-    case Recruit: case Summon:
+    case Recruit:
         n.record({"op", "id", "count"});
-        result.amount = n.at("count").integer(1, op == Summon ? 10000 : 1000000);
+        result.amount = n.at("count").integer(1, 1000000);
         break;
     case Advance:
         n.record({"op", "id", "amount"});
         result.amount = n.at("amount").integer(1);
         break;
-    case Apply: {
-        n.record({"op", "id", "to"});
-        const Text& recipient = n.at("to").string();
-        require(recipient == "self" || recipient == "target", "unknown condition recipient");
-        result.to = recipient == "self" ? Bearer : Opponent;
-        break;
-    }
-    case Recover:
-        n.record({"op", "hp"});
-        result.amount = n.at("hp").integer(1);
-        break;
-    case Act:
-        n.record({"op", "id"});
-        break;
     default: fail("unknown operation");
     }
-    const bool matchingArmy = op == Recruit && grant.effects.count({Recruit, Bearer, -1}) &&
+    const bool matchingArmy = op == Recruit && grant.effects.count({Recruit, -1}) &&
                               facts.hero && facts.party.troops[key] > 0;
-    require(matchingArmy || grant.effects.count({op, result.to, key}), "ungranted " + Text(operations[op]));
+    require(matchingArmy || grant.effects.count({op, key}), "ungranted " + Text(operations[op]));
     return result;
 }
 
@@ -100,17 +86,9 @@ BranchPlan decode(const Session& session, const Trigger& t, const Grant& grant,
         require(grant.save, "state is read-only");
         plan.save = rule.shape.encode(result.at("save"));
     }
-    if (result.has("effects")) {
-        bool act = false;
-        for (const auto& entry : result.at("effects").list(MaxEffects, 0)) {
-            const auto request = effect(session, entry, index, grant, facts);
-            if (request.op == Act) {
-                require(!act, "multiple follow-up actions");
-                act = true;
-            }
-            plan.effects.push_back(request);
-        }
-    }
+    if (result.has("effects"))
+        for (const auto& entry : result.at("effects").list(MaxEffects, 0))
+            plan.effects.push_back(effect(session, entry, index, grant, facts));
     return plan;
 }
 }
@@ -157,8 +135,6 @@ Plan Session::evaluate(const Call& call, int index, const Memory& state) const
     const Trigger& t = triggers.at(call.trigger);
     const Binding& b = bindings.at(t.binding);
     checkOwner(t.owner, call.owner);
-    if (t.owner >= BattleStack)
-        require(beforeBattle.has_value(), "battle record outside a battle");
     if (b.constant)
         return Plan{{BranchPlan{1, b.constant, {}, {}}}, 1};
     const auto& grant = grants.at(call.trigger);
