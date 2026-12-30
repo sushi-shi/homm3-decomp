@@ -109,7 +109,8 @@ modes (`Graphics.v2.Mode` 3 and 6) a 2 counts as 1.
   pointing at it or right-clicking it names its four skills. The visits
   are kept in saved games, in the place and form the HD mod keeps them,
   so a game saved by either is loaded by the other with them. The mod's
-  tournament rules in such a save are not kept by this game.
+  tournament rules in such a save are lost when this game saves it again
+  ([HD+ block](hd-menus.md#hd-block)).
 - Quick views: the hero and town quick views have a frame in the
   owner's colours; a garrison's quick view shows its seven places in
   one row.

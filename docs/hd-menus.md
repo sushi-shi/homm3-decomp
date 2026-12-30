@@ -182,7 +182,40 @@ With `HD+` on (the default) the generator:
   Necromancy);
 - takes its seed from the time of generation (UTC, to the second, with
   the year), shows another seed near it in the map's description, and
-  hides the real one after the description's end.
+  hides the real one after the description's end;
+- names in the description the towns chosen for the players (the game names
+  the town that has the player's number: Castle for red, Rampart for blue);
+- leaves some objects out:
+
+| Map | Left out |
+| --- | --- |
+| every size | keymaster's tents given as treasures, each with a border guard in front of another treasure; the tents and border guards of the template's own connections stay |
+| small and medium, with an underground or not | also obelisks, cartographers, hill forts and trading posts |
+
+  The HD mod shows its tournament rules at Begin and there offers to leave
+  obelisks, cartographers and hill forts out of larger maps too, and more;
+  this game has none of these rules. The HD mod also makes a mirrored map,
+  one half on the surface and the same underground, from a template whose
+  name begins with `mt`, `mir` or `h` and a digit (`mt_Diamond`,
+  `mt_Skirmish` and `h3dm1` among its own); this game makes an ordinary map
+  from it.
+
+### Computer players
+
+With `HD+` on, in a single-player or hot-seat game on a new random map:
+
+- Once a town is chosen for a computer player, the arrows beside the hero
+  choose its hero too. As in the HD mod the choice is only shown, and keeps
+  that hero out of the map's prisons: the computer player still starts with
+  a hero drawn at random.
+- The hero arrows pass over the hero another seat with the same town has, a
+  computer's too.
+- The towns, heroes and starting bonuses chosen for the computer players come
+  back whenever Advanced Options open, also after a change of the random
+  map's settings and in the next new game, until the text in the Template
+  box changes or the program ends. The game forgets them at every change.
+- In hot seat a player who takes another seat takes the chosen town and hero
+  along.
 
 ## Saves
 
@@ -211,6 +244,10 @@ With `HD+` on, a multiplayer or hot-seat game is also saved as
 with the daily saves and folders on (the saved-game lists then open
 there), else into `Games`.
 
+With `HD+` on, the Save window of a hot-seat game proposes the date as the
+name, `<month><week><day> M`, until the player has saved the game under a
+name; then it proposes the last name, as always.
+
 ### Deterministic saves
 
 With `HD+` on, the bytes a save would take from memory the game never set
@@ -227,6 +264,12 @@ without HD never reads. It holds the Universities each team has visited
 (see [Universities](hd-adventure.md#hints-and-confirmations)). Saves made
 by HD+ keep their visits here, and HD+ reads the ones written here; the
 turn clock such a save can hold is passed over.
+
+Before that block stand the HD mod's tournament rules, 4,106 bytes. This
+game writes them as the mod does for a game without a rule: zeros, the
+number of rows, and the seed of the random map. A game saved by the mod
+with rules on loses them when this game saves it again: its necromancy,
+hero and town rules are off from then on, in the mod too.
 
 ### Alt while loading
 
@@ -316,8 +359,9 @@ round the choice.
 - A right click on a town or a hero shows the same box as in the window;
   on a hero of a random map, the card below.
 - A hero another seat already has is not offered. Computer seats are the
-  host's and have no heroes; in a network game a human seat is its own
-  player's.
+  host's and have no heroes here, only by the arrows
+  ([Computer players](#computer-players)); in a network game a human seat
+  is its own player's.
 - In a network game the messages of other players wait until the picker
   closes, as with the window's other popups. (HD handles their town and
   hero choices while it is open.)
