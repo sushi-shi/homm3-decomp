@@ -5168,6 +5168,22 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 }
 
 // Resolve random player and team counts before building the request.
+// The generator can fail on some templates and settings with an access
+// violation or an exception, which ended the game. False when it does; the
+// map file is then left unfinished. The guard needs a function without
+// objects of its own.
+static bool MakeMapGuarded(type_map_generator& request, const char* path,
+                           type_progress_bar* progress,
+                           type_map_generator_error& result)
+{
+    __try {
+        result = request.make_map(path, progress);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    return true;
+}
+
 bool TSingleSelectionWindow::make_random_map(const char* name,
                                              const std::string& mapName)
 {
@@ -5228,7 +5244,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         mapVersion = RMG_MAP_ARMAGEDDONS_BLADE;
     else
         mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
-    type_map_generator_error result;
+    type_map_generator_error result = RANDOM_MAP_GENERATION_FAILED;
+    bool finished;
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     StartMouseThread();
@@ -5273,13 +5290,24 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         std::string path("random_maps\\");
         path += name;
 
-        result = request.make_map(path.c_str(), &progress);
+        finished = MakeMapGuarded(request, path.c_str(), &progress, result);
         progress.increment(1);
     }
 
     StopMouseThread();
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
+
+    if (!finished) {
+        // HD's text goes on to ask for a crash report by e-mail.
+        std::string text = HDText("RMG.UnknownError",
+                                  "An error occurred while generating a map.");
+        const std::string::size_type end = text.find_first_of("\r\n");
+        if (end != std::string::npos)
+            text.erase(end);
+        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT);
+        return false;
+    }
 
     switch (result) {
     case RANDOM_MAP_OK:
