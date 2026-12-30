@@ -82,6 +82,8 @@ public:
                            i32 style);
     virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
+    // The file of the picture, for a text entry laid over this widget.
+    const char* GetBackgroundName() const;
 
 private:
     Bitmap816* Background;
