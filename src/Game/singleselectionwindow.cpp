@@ -5192,7 +5192,10 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
     if (ShowsFolders() && !saveGameMode && !m_randomMapSelected)
         RememberRow();
     if (bUpdate) {
-        if (mapChanged) {
+        // The original draws only the list again when it scrolls, and the
+        // selected map's texts over themselves, so that their shadows get
+        // darker each time. The HD edition's wheel would show it.
+        if (mapChanged || HDScenarioExtensions()) {
             DrawWindow(false);
         } else {
             widget* temp = GetWidget(SCENARIO_BACKGROUND_ID);
