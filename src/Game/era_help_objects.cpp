@@ -27,6 +27,7 @@
 #include "town.h"
 #include "viewarmywindow.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_balance.h"
 #include "era_help_objects.h"
 #include "era_language.h"
@@ -46,7 +47,7 @@ const char Medium[] = "medfont.fnt";
 
 const char* text(const char* name) { return name ? name : ""; }
 
-bool commander(int id) { return id >= eCreatureCommanderAttacker && id < eCreatureCommanderDefender + 9; }
+bool commander(int id) { return id >= eCreatureCommanderAttacker && id < eCreatureCommanderDefender + kNumTownTypes; }
 
 int artifactPlace(const TArtifactTraits& item)
 {
@@ -63,9 +64,9 @@ HelpObject object(int id, const std::string& name, const char* sprite, int frame
     made.id = id;
     made.name = name;
     made.categories = 0;
-    made.level = -1;
-    made.facets[0] = made.facets[1] = 0;
-    made.town = -1;
+    made.level = NotSet;
+    made.facets[0] = made.facets[1] = HelpObject::NoOption;
+    made.town = eTownNeutral;
     made.sprite = sprite;
     made.frame = frame;
     return made;
@@ -74,35 +75,43 @@ HelpObject object(int id, const std::string& name, const char* sprite, int frame
 void listCreatures(std::vector<HelpObject>& list)
 {
     enum { NoTown = 10, Machines = 11, Commanders = 12 };
+    enum { Walking = 1, Flying };   // the options of the first filter
+    enum { Melee = 1, Shooting };   // and of the second
     for (int id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id) {
         const TCreatureTypeTraits& kind = akCreatureTypeTraits[id];
         // Four places in the table that the game never filled.
-        if (!*text(kind.m_name) || id == 122 || id == 124 || id == 126 || id == 128)
+        if (!*text(kind.m_name) || id == 122 || id == 124 ||
+            id == 126 || id == 128)
             continue;
-        HelpObject made = object(id, kind.m_name, "TwCrPort.def", id + 2);
+        HelpObject made = object(id, kind.m_name, "TwCrPort.def", id + CREATURE_PORTRAIT_FIRST_FRAME);
         made.town = kind.townType;
         const int category = commander(id) ? Commanders : kind.attributes & creatureSiegeWeapon ? Machines
                              : kind.townType >= 0 ? kind.townType + 1 : NoTown;
         made.categories = 1 << (category - 1);
         made.level = kind.level;
-        made.facets[0] = kind.attributes & creatureFlyingArmy ? 2 : 1;
-        made.facets[1] = kind.attributes & creatureShootingArmy ? 2 : 1;
+        made.facets[0] = kind.attributes & creatureFlyingArmy ? Flying : Walking;
+        made.facets[1] = kind.attributes & creatureShootingArmy ? Shooting : Melee;
         list.push_back(made);
     }
 }
 
 void listArtifacts(std::vector<HelpObject>& list)
 {
+    enum { Treasures = 1, Minor, Major, Relics, Special };
+    enum { Alone = 1, PartOfSet };   // the options of the second filter
     for (int id = 0; id < kNumArtifactTypes; ++id) {
         const TArtifactTraits& item = akArtifactTraits[id];
         // The two pictures of the hero window between the relics and WoG's artifacts.
         if (id == ARTIFACT_HIGHLIGHT_FRAME || id == ARTIFACT_LOCKED_FRAME || !*text(item.m_name) || !*text(item.m_description))
             continue;
         HelpObject made = object(id, item.m_name, "artifact.def", id);
-        const int category = item.m_class == 2 ? 1 : item.m_class == 4 ? 2 : item.m_class == 8 ? 3 : item.m_class == 16 ? 4 : 5;
+        const int category = item.m_class == ArtifactClassTreasure ? Treasures
+                             : item.m_class == ArtifactClassMinor ? Minor
+                             : item.m_class == ArtifactClassMajor ? Major
+                             : item.m_class == ArtifactClassRelic ? Relics : Special;
         made.categories = 1 << (category - 1);
         made.facets[0] = artifactPlace(item);
-        made.facets[1] = item.m_targetCombo == -1 ? 1 : 2;
+        made.facets[1] = item.m_targetCombo == NO_ARTIFACT_COMBINATION ? Alone : PartOfSet;
         list.push_back(made);
     }
 }
@@ -124,7 +133,11 @@ void listHeroes(std::vector<HelpObject>& list)
 // creature that has them.
 int abilityCreature(int spell)
 {
-    static const int creatures[] = { 106, 109, 22, 59, 81, 69, 64, 93, 104, 103, 135 };
+    static const int creatures[] = {
+        eCreatureBasilisk, eCreatureWyvernMonarch, eCreatureTreefolk, eCreatureZombieLord, eCreatureScorpicore,
+        eCreatureGhostDragon, eCreatureLich, eCreatureThunderbird, eCreatureSerpentFly, eCreatureBronzeGorgon,
+        eCreatureRustDragon
+    };
     return creatures[spell - kNumSpells];
 }
 
@@ -142,28 +155,29 @@ bool blankSpell(int id)
 
 void listSpells(std::vector<HelpObject>& list)
 {
-    enum { CreatureAbilities = 5, OfCreatures = 3 };
+    enum { CreatureAbilities = 5, Harmless = 1, Damaging };
     for (int id = 0; id < kNumSpellsAndCreatureEffects; ++id) {
         const TSpellTraits& spell = akSpellTraits[id];
         if (!*text(spell.m_name))
             continue;
         const bool blank = blankSpell(id);
-        HelpObject made = object(id, spell.m_name, blank ? "TwCrPort.def" : "spells.def", blank ? abilityCreature(id) + 2 : id);
+        HelpObject made = object(id, spell.m_name, blank ? "TwCrPort.def" : "spells.def",
+                                 blank ? abilityCreature(id) + CREATURE_PORTRAIT_FIRST_FRAME : id);
         // Spells have levels 0 through 5. Their first filter includes
         // the creature abilities (unlike creatures, which start at 1).
         if (creatureSpell(id)) {
             made.level = 0;
             made.categories = 1 << (CreatureAbilities - 1);
-            made.facets[0] = OfCreatures;
+            made.facets[0] = SpellsOfCreatures;
         } else {
             made.level = spell.m_level;
             static const int schools[] = { eSchoolFire, eSchoolAir, eSchoolWater, eSchoolEarth };
             for (int i = 0; i < kNumSpellSchools; ++i)
                 if (spell.m_school & schools[i])
                     made.categories |= 1 << i;
-            made.facets[0] = spell.m_flags & SPELL_FLAG_ADVENTURE ? 2 : 1;
+            made.facets[0] = spell.m_flags & SPELL_FLAG_ADVENTURE ? AdventureSpells : BattleSpells;
         }
-        made.facets[1] = spell.m_flags & SPELL_FLAG_DAMAGE ? 2 : 1;
+        made.facets[1] = spell.m_flags & SPELL_FLAG_DAMAGE ? Damaging : Harmless;
         list.push_back(made);
     }
 }
@@ -172,12 +186,12 @@ void listSkills(std::vector<HelpObject>& list)
 {
     enum { Adventure = 1, Combat, Magic, Economy };
     static const char kinds[] = {
-        1, 2, 1, 1, 4, 1, 4, 3, 3, 4,
-        2, 3, 3, 4, 3, 3, 3, 3, 3, 2,
-        2, 4, 2, 2, 3, 3, 2, 2
+        Adventure, Combat, Adventure, Adventure, Economy, Adventure, Economy, Magic, Magic, Economy,
+        Combat, Magic, Magic, Economy, Magic, Magic, Magic, Magic, Magic, Combat,
+        Combat, Economy, Combat, Combat, Magic, Magic, Combat, Combat
     };
     for (int id = 0; id < kNumSecSkills; ++id) {
-        HelpObject made = object(id, text(akSSkillTraits[id].m_name), "secskill.def", (id + 1) * 3);
+        HelpObject made = object(id, text(akSSkillTraits[id].m_name), "secskill.def", (id + 1) * kNumMasteries);
         made.categories = 1 << (kinds[id] - 1);
         list.push_back(made);
     }
@@ -220,7 +234,7 @@ struct Card {
     const char* sprite;
     int frame;
 
-    Card() : table(0), id(-1), portrait(NULL), sprite(NULL), frame(0) {}
+    Card() : table(HelpNoTable), id(-1), portrait(NULL), sprite(NULL), frame(0) {}
 
     void stat(const char* name, const std::string& value) { stats.push_back(std::make_pair(name, value)); }
     void row(const char* name, const std::string& value)
@@ -295,10 +309,10 @@ std::string specialtyText(int id)
     const char* name = text(special.m_mediumText);
     const char* detail = text(special.m_longText);
     TSpreadsheetResource* sheet = previewClassHelp() ? ResourceManager::PreviewClassTable("HeroSpec.txt") : NULL;
-    if (sheet && sheet->GetNumberOfRows() > id + 2 && sheet->GetNumberOfColumns(id + 2) >= 3) {
-        const TSpreadsheetResource::TStringVector& row = sheet->GetRow(id + 2);
-        name = text(row[1]);
-        detail = text(row[2]);
+    if (sheet && sheet->GetNumberOfRows() > id + FirstTalent && sheet->GetNumberOfColumns(id + FirstTalent) >= TalentColumns) {
+        const TSpreadsheetResource::TStringVector& row = sheet->GetRow(id + FirstTalent);
+        name = text(row[MediumText]);
+        detail = text(row[LongText]);
     }
     // ERA_HelpDialog 0x1001A934 keeps the separator even when the
     // Advanced Classes script has left the full name empty.
@@ -323,8 +337,8 @@ void heroCard(Card& card, bool held)
     CardRow skills(helpText("text.starting_skills"), helpText("text.none"));
     const int kinds[] = { who.m_1stSkill, who.m_2ndSkill }, levels[] = { who.m_1stSkillLevel, who.m_2ndSkillLevel };
     for (i = 0; i < 2; ++i)
-        if (kinds[i] >= 0 && kinds[i] < kNumSecSkills && levels[i] > 0 && levels[i] <= kNumMasteries)
-            skills.icons.push_back(cardIcon("secskill.def", kinds[i] * 3 + 2 + levels[i],
+        if (kinds[i] >= 0 && kinds[i] < kNumSecSkills && levels[i] > eMasteryNone && levels[i] <= kNumMasteries)
+            skills.icons.push_back(cardIcon("secskill.def", kinds[i] * kNumMasteries + 2 + levels[i],
                                             std::string(text(gSecondarySkillLevels[levels[i] - 1])) + " " +
                                                 text(akSSkillTraits[kinds[i]].m_name),
                                             HelpSkills, kinds[i]));
@@ -336,7 +350,7 @@ void heroCard(Card& card, bool held)
     const int most[] = { who.m_1stStackHigh, who.m_2ndStackHigh, who.m_3rdStackHigh };
     for (i = 0; i < 3; ++i)
         if (units[i] >= 0 && units[i] < kNumCreatureAndSiegeWeaponTypes && most[i] > 0)
-            army.icons.push_back(cardIcon("cprsmall.def", units[i] + 2,
+            army.icons.push_back(cardIcon("cprsmall.def", units[i] + CREATURE_PORTRAIT_FIRST_FRAME,
                                           std::string(text(akCreatureTypeTraits[units[i]].m_plural_name)) + ": " +
                                               numberText(least[i]) + "-" + numberText(most[i]),
                                           HelpCreatures, units[i]));
@@ -347,7 +361,8 @@ void heroCard(Card& card, bool held)
         const bool spell = who.m_startingSpell >= 0 && who.m_startingSpell < kNumSpells;
         book.text = fillText(helpText("formats.spellbook"), spell ? std::string(text(akSpellTraits[who.m_startingSpell].m_name)) : helpText("text.none"));
         if (spell)
-            book.icons.push_back(cardIcon("spellint.def", who.m_startingSpell + 1, book.text, HelpSpells, who.m_startingSpell));
+            book.icons.push_back(cardIcon("spellint.def", who.m_startingSpell + ACTIVE_SPELL_FIRST_FRAME, book.text,
+                                          HelpSpells, who.m_startingSpell));
     }
     card.rows.push_back(book);
     // The full card alone includes the biography. VisibleCardRows at
@@ -396,10 +411,10 @@ void artifactCard(Card& card)
         card.row("text.availability", helpText("text.disabled_in_the_artifact_pool"));
     if (item.m_givesSpells)
         card.row("text.magic", helpText("text.provides_spells"));
-    if (item.m_targetCombo != -1) {
+    if (item.m_targetCombo != NO_ARTIFACT_COMBINATION) {
         CardRow result(helpText("text.combines_into"), helpText("text.unknown_combination"));
         const int id = item.m_targetCombo >= 0 && item.m_targetCombo < kNumCombinationArtifacts
-                           ? g_combinationArtifacts[item.m_targetCombo].m_artifactId : -1;
+                           ? g_combinationArtifacts[item.m_targetCombo].m_artifactId : eArtifactNone;
         if (id >= 0 && id < kNumArtifactTypes) {
             result.grid = true;
             result.icons.push_back(cardIcon("artifact.def", id, text(akArtifactTraits[id].m_name), HelpArtifacts, id));
@@ -483,7 +498,7 @@ void fitRows(std::vector<int>& heights, const std::vector<bool>& pictures, int r
 //   +--------------------------------------------+
 class CardWindow : public PanelWindow {
     enum { Width = 620, Most = 560, Side = 18, Inner = Width - 2 * Side, Top = 16, BelowWithButton = 58, Below = 18 };
-    enum { Close = 1, Open };
+    enum { Close = 1, Open, IdsOfTable = 1000, NoPicture = -1 };
     std::vector<Part> m_fixed;
     const Card& m_card;
     const bool m_held;
@@ -504,17 +519,17 @@ class CardWindow : public PanelWindow {
     int picture()
     {
         if (m_card.portrait) {
-            int w = 58, h = 64;
+            int w = HERO_PORTRAIT_WIDTH, h = HERO_PORTRAIT_HEIGHT;
             if (m_card.id < 0) {
                 if (!helpBitmapSize(m_card.portrait, w, h) || w > Inner || h > Most - 190)
-                    return -1;
+                    return NoPicture;
             }
             keep(plate((Width - w) / 2, Top, w, h, m_card.portrait));
             return h;
         }
         const CSprite* used = m_card.sprite ? sprite(m_card.sprite) : NULL;
         if (!used || !used->HasFrame(0, m_card.frame) || used->GetWidth() > Inner || used->GetHeight() > Most - 190)
-            return -1;
+            return NoPicture;
         int h = used->GetHeight();
         if (m_card.table == HelpArtifacts) {
             h = max(47, h);
@@ -558,7 +573,7 @@ class CardWindow : public PanelWindow {
     void opens(Part& made, const CardIcon& shown)
     {
         if (!m_held)
-            made.does(Open, shown.table * 1000 + shown.id);
+            made.does(Open, shown.table * IdsOfTable + shown.id);
         keep(made);
     }
 
@@ -708,12 +723,12 @@ protected:
         if (action == Close)
             leave(0);
         else
-            showHelpObject(value / 1000, value % 1000, false);
+            showHelpObject(value / IdsOfTable, value % IdsOfTable, false);
     }
     virtual void explain(int action, int value)
     {
         if (action == Open)
-            showHelpObject(value / 1000, value % 1000, true);
+            showHelpObject(value / IdsOfTable, value % IdsOfTable, true);
     }
 
 public:

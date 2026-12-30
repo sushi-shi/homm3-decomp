@@ -18,6 +18,7 @@
 #include "soundmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_calendar.h"
 #include "era_classes.h"
 #include "era_changes.h"
@@ -70,7 +71,7 @@ static bool s_upgradeShown;
 void closeUpgradeHint()
 {
     s_upgradePanel=NULL;
-    s_upgradeOrigin=0;
+    s_upgradeOrigin=NoItem;
     s_upgradeShown=false;
 }
 
@@ -80,7 +81,8 @@ static void upgradeHint(town& city,int widget)
     typedef TTownScreenWindow TownPanelIds;
     const bool guest = widget >= TownPanelIds::HERO_ARMY_0_SELECTOR_ID && widget <= TownPanelIds::HERO_ARMY_6_SELECTOR_ID;
     const int first = guest ? TownPanelIds::HERO_ARMY_0_SELECTOR_ID : TownPanelIds::TOWN_GARRISON_0_SELECTOR_ID;
-    if (widget < first || widget > first + 6 || (guest && unsigned(city.occupyingHero) >= kNumHeroes))
+    if (widget < first || widget > first + (armyGroup::ARMY_GROUP_SLOT_COUNT - 1) ||
+        (guest && unsigned(city.occupyingHero) >= kNumHeroes))
         return;
     armyGroup& group = guest ? gpGame->GetHero(city.occupyingHero)->heroArmy : city.defenders();
     const int slot = widget - first, count = group.numTroops[slot];
@@ -109,7 +111,7 @@ void upgradeKey(town& city,const heroWindow* panel,int widget,bool down)
             s_upgradeShown=false;
         }
         s_upgradePanel=NULL;
-        s_upgradeOrigin=0;
+        s_upgradeOrigin=NoItem;
     }
 }
 
@@ -240,7 +242,7 @@ class TownRows : public WindowDriver {
 
     void pull(WindowResult& r,int mouseY)
     {
-        const int off=limit(TrackTop,mouseY,304)-m_handle;
+        const int off=limit(TrackTop,mouseY,TrackTop+TrackHeight)-m_handle;
         if (off>4)
             scroll(r,1);
         else if (off<-4)
@@ -250,7 +252,7 @@ class TownRows : public WindowDriver {
 public:
     int chosen;
 
-    TownRows(const TownOptions& menu) : m_menu(menu),m_first(0),m_handle(TrackTop),m_pressed(0),chosen(-1)
+    TownRows(const TownOptions& menu) : m_menu(menu),m_first(0),m_handle(TrackTop),m_pressed(NoItem),chosen(NoRow)
     {
         m_last=lastFirst();
     }
@@ -272,7 +274,7 @@ public:
             draw(r);
             break;
         case WindowActionPress:
-            m_pressed=onRow || e.item==Handle || e.item==Track ? e.item : 0;
+            m_pressed=onRow || e.item==Handle || e.item==Track ? e.item : NoItem;
             if (e.item==Track)
                 pull(r,e.y);
             break;
@@ -291,14 +293,14 @@ public:
             }
             break;
         case WindowActionOutside:
-            m_pressed=0;
+            m_pressed=NoItem;
             r.close=WindowCloseCancel;
             break;
         case WindowActionRelease: {
             // A widget can report its own id even on release outside its
             // bounds. End every drag, but only accept a click on the row.
             const int pressed=m_pressed;
-            m_pressed=0;
+            m_pressed=NoItem;
             if (pressed && pressed!=e.item)
                 break;
             if (e.item==Up || e.item==Down)
@@ -345,7 +347,7 @@ int chooseTownRow(const TownOptions& rows)
     TownRows driver(rows);
     WindowState state;
     state.player=giCurPlayer;
-    return showWindow(WindowKindTown,state, driver) ? driver.chosen : -1;
+    return showWindow(WindowKindTown,state, driver) ? driver.chosen : NoRow;
 }
 
 bool townMenu(town& city,bool keyboard)

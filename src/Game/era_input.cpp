@@ -16,6 +16,7 @@
 #include "window.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_repairs.h"
 #include "era_modes.h"
 #include "era_creatures.h"
@@ -84,7 +85,7 @@ static void queueCharacter(int code)
     message key;
     key.id = MESSAGE_KEY_DOWN;
     key.codeX = code;
-    key.mouseX = 1;
+    key.mouseX = true;
     input.iBuffer[input.iTail] = key;
     input.iTail = (input.iTail + 1) % inputManager::MAX_NUM_MESSAGES;
     if (input.iTail == input.iHead)
@@ -239,9 +240,9 @@ bool altShortcut(unsigned key)
         return false;
     heroWindow* top = gpWindowManager->lastActive;
     if (top == gpCombatManager->mainWindow &&
-        altButton(BattleScreen, catalogKey(MapVirtualKeyA(key, 0)))) {
+        altButton(BattleScreen, catalogKey(MapVirtualKeyA(key, MAPVK_VK_TO_VSC)))) {
         combatManager& battle = *gpCombatManager;
-        return unsigned(battle.currControl) < 2 && battle.IsLocalHuman[battle.currControl] &&
+        return unsigned(battle.currControl) < combatManager::NUM_SIDES && battle.IsLocalHuman[battle.currControl] &&
                (!battle.mainWindow->m_chatEdit || !battle.mainWindow->m_chatEdit->focus);
     }
     return false;
@@ -249,6 +250,9 @@ bool altShortcut(unsigned key)
 
 namespace {
 enum Device { InputKeyboard, InputLeft, InputRight };
+// The arrows of the backpack, and the two heroes of a meeting.
+enum { LeftOne, RightOne };
+enum { BackpackViewId = 8000 };
 
 // One press or release and the place of the screen that it hits.
 struct Press {
@@ -256,13 +260,13 @@ struct Press {
     int device, role, slot, digit;
     bool down;
     explicit Press(Screen where)
-        : screen(where), device(InputKeyboard), role(TargetNone), slot(-1), digit(-1), down(false) {}
+        : screen(where), device(InputKeyboard), role(TargetNone), slot(NoRow), digit(NotSet), down(false) {}
 };
 
 int digitOf(unsigned key)
 {
     return key >= '0' && key <= '9' ? int(key - '0') :
-           key >= VK_NUMPAD0 && key <= VK_NUMPAD9 ? int(key - VK_NUMPAD0) : -1;
+           key >= VK_NUMPAD0 && key <= VK_NUMPAD9 ? int(key - VK_NUMPAD0) : NotSet;
 }
 
 int place(Press& e, int role, int slot)
@@ -310,9 +314,9 @@ int heroRole(Press& e, int id)
     case Card::HERO_NAME_ID: return TargetName;
     case Card::HERO_LEVEL_CLASS_ID: return TargetClassLabel;
     case Card::ARTIFACT_SLOT_17_ID: return TargetSpellbook;
-    case Card::BACKPACK_SCROLL_LEFT_ID: return place(e, TargetBackpackArrow, 0);
-    case Card::BACKPACK_SCROLL_RIGHT_ID: return place(e, TargetBackpackArrow, 1);
-    case 8000: return TargetBackpackView;
+    case Card::BACKPACK_SCROLL_LEFT_ID: return place(e, TargetBackpackArrow, LeftOne);
+    case Card::BACKPACK_SCROLL_RIGHT_ID: return place(e, TargetBackpackArrow, RightOne);
+    case BackpackViewId: return TargetBackpackView;
     case Card::EXPERIENCE_TEXT_ID:
     case Card::EXPERIENCE_LABEL_ID: return TargetExperience;
     case Card::EXPERIENCE_ICON_ID: return TargetExperienceIcon;
@@ -334,7 +338,7 @@ int heroRole(Press& e, int id)
     int row, part;
     if (heroWin && findSkillItem(id, row, part)) {
         const SkillCard& card = heroWin->m_visibleSkills[row];
-        if (unsigned(card.skill) < kNumSecSkills && card.rank > 0)
+        if (unsigned(card.skill) < kNumSecSkills && card.rank > eMasteryNone)
             return place(e, part == SkillPartPicture ? TargetSkill : TargetSkillLabel, card.skill);
     }
     if (id >= Card::ARTIFACT_SLOT_0_ID && id <= Card::ARTIFACT_SLOT_18_ID)
@@ -387,9 +391,9 @@ int roleOf(Press& e, const message& msg)
         return heroRole(e, id);
     case MeetingScreen:
         if (id == kSwapLeftSpellPoints || id == kSwapRolloverSpellPointsLeft)
-            return place(e, TargetMana, 0);
+            return place(e, TargetMana, LeftOne);
         if (id == kSwapRightSpellPoints || id == kSwapRolloverSpellPointsRight)
-            return place(e, TargetMana, 1);
+            return place(e, TargetMana, RightOne);
         if (unsigned(id - kSwapRolloverLeftArtifact0) < kNumArtifactSlots)
             return place(e, TargetArtifact, id - kSwapRolloverLeftArtifact0);
         if (unsigned(id - kSwapRolloverRightArtifact0) < kNumArtifactSlots)
@@ -408,7 +412,7 @@ int roleOf(Press& e, const message& msg)
         if (gpCombatManager && (id == TCombatWindow::COMBAT_FIELD_ID || id == TCombatWindow::COMBAT_CHAT_TEXT_ID)) {
             combatManager& battle = *gpCombatManager;
             const int side = battle.lastCellIndex - combatManager::LEFT_GENERAL_GRIDINDEX;
-            if (unsigned(side) < 2 && battle.Heroes[side])
+            if (unsigned(side) < combatManager::NUM_SIDES && battle.Heroes[side])
                 return place(e, TargetGeneral, side);
             if (combatManager::ValidHex(battle.lastCellIndex))
                 return place(e, TargetField, battle.lastCellIndex);
@@ -436,7 +440,7 @@ namespace {
 // of an American keyboard. The letters go by what the player's layout prints.
 int catalogKey(int scan)
 {
-    const unsigned key = MapVirtualKeyA(scan, 1) & 255;
+    const unsigned key = MapVirtualKeyA(scan, MAPVK_VSC_TO_VK) & 255;
     if (key < 'A' || key > 'Z')
         return scan <= KEYCODE_F12 ? scan : 0;
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
@@ -451,7 +455,8 @@ int catalogKey(int scan)
 void findSubject(const Press& e, hero* selected, ScreenPlace& at)
 {
     at.who = selected;
-    if (e.screen == BattleScreen && e.role == TargetGeneral && gpCombatManager && unsigned(e.slot) < 2)
+    if (e.screen == BattleScreen && e.role == TargetGeneral && gpCombatManager &&
+        unsigned(e.slot) < combatManager::NUM_SIDES)
         at.who = gpCombatManager->Heroes[e.slot];
     const playerData* local = gpGame->GetLocalPlayer();
     if (e.screen == AdventureScreen && gpAdvManager && gpAdvManager->advWindow && local && e.slot >= 0) {
@@ -502,7 +507,7 @@ bool offerInput(const Press& e, const message& msg, hero* selected, const type_p
         if (!pressed)
             return e.down && keyPressed(at, key, modifiers);
         at.item = TargetButton;
-        at.slot = -1;
+        at.slot = NoRow;
         at.button = pressed;
         return clicked(at, false, modifiers, NULL);
     }
@@ -517,7 +522,7 @@ bool offerInput(const Press& e, const message& msg, hero* selected, const type_p
         return false;
     // Whatever the rule did there may change the way and the line below.
     if (map && gpAdvManager && gpAdvManager->advWindow) {
-        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
+        gpAdvManager->advWindow->UpdateHeroLocators(KEEP_LOCATOR_TOP, true, true);
         gpAdvManager->ForceNewHover();
         gpAdvManager->Reseed(0, 0);
     }
@@ -615,18 +620,19 @@ bool heldKey(int key)
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
     const unsigned at = key - KEYCODE_Q;
     // A letter is looked for by what the player's layout prints.
-    int code = at < sizeof(rows) && rows[at] ? int(rows[at]) : int(MapVirtualKeyA(key, 1));
+    int code = at < sizeof(rows) && rows[at] ? int(rows[at]) : int(MapVirtualKeyA(key, MAPVK_VSC_TO_VK));
     // The scan code of Control is that of the left one.
     if (code == VK_CONTROL)
         code = VK_LCONTROL;
-    return code && (GetKeyState(code) & 0x8000) != 0;
+    return code && (GetKeyState(code) & KEY_IS_DOWN) != 0;
 }
 
 bool altKeyPressed(const message& msg)
 {
     return msg.id == MESSAGE_KEY_DOWN && (msg.qualifier & MESSAGE_MODIFIER_ALT) && gpCombatManager && gpWindowManager &&
            gpCombatManager->mainWindow && gpWindowManager->lastActive == gpCombatManager->mainWindow &&
-           unsigned(gpCombatManager->currControl) < 2 && altButton(BattleScreen, catalogKey(msg.codeX & 255)) &&
+           unsigned(gpCombatManager->currControl) < combatManager::NUM_SIDES &&
+           altButton(BattleScreen, catalogKey(msg.codeX & 255)) &&
            screenInput(BattleScreen, msg, gpCombatManager->Heroes[gpCombatManager->currControl]);
 }
 
@@ -640,10 +646,10 @@ bool askLoad()
 int distanceTo(const hero& who, const type_point& at)
 {
     if (!visiblePoint(at) || who.playerOwner != giCurPlayer || &who != gpGame->GetCurrHero() || !gpSearchArray)
-        return -1;
+        return NoWay;
     gpAdvManager->SeedTo(at);
     const pathCell* goal = gpSearchArray->get_cell(at, false);
-    return goal && goal->visited ? goal->cost : -1;
+    return goal && goal->visited ? goal->cost : NoWay;
 }
 
 bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer, bool* quickLoad)
@@ -652,13 +658,13 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         noteEndTurn(msg);
     Press e(screen);
     // A rule may move the map while it runs.
-    const type_point position = pointer ? *pointer : type_point(-1, -1, -1);
+    const type_point position = pointer ? *pointer : type_point(NotSet, NotSet, NotSet);
     if (pointer)
         pointer = &position;
     ButtonOwner owner;
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) {
         e.down = msg.id == MESSAGE_KEY_DOWN;
-        e.digit = digitOf(MapVirtualKeyA(msg.codeX & 255, 1) & 255);
+        e.digit = digitOf(MapVirtualKeyA(msg.codeX & 255, MAPVK_VSC_TO_VK) & 255);
     } else if (msg.id == MESSAGE_WIDGET && (msg.codeX == widget::WIDGET_SELECT ||
                msg.codeX == widget::WIDGET_RIGHT_SELECT || msg.codeX == widget::WIDGET_DESELECT)) {
         e.down = msg.codeX != widget::WIDGET_DESELECT;

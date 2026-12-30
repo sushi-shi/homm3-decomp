@@ -175,7 +175,7 @@ static std::string keyName(int key)
     const std::string mark = "@key@";
     const std::string::size_type at = text.find(mark);
     if (at != std::string::npos)
-        text.replace(at, mark.size(), 1, static_cast<char>(MapVirtualKeyA(key, 2)));
+        text.replace(at, mark.size(), 1, static_cast<char>(MapVirtualKeyA(key, MAPVK_VK_TO_CHAR)));
     return text;
 }
 
@@ -194,7 +194,8 @@ static std::string keyName(int key)
 //  410   | [Default]                        [ OK ] |
 class HealthBarOptions : public FrameWindow {
     enum Item { Key = 15, KeyNamed = 17, KeyWords = 23, Default = 9, Switch = 7, SwitchWords = 20, Level = 100,
-                LevelWords = 200 };
+                LevelWords = 200, Heading = 24 };
+    enum { DefaultFrame = 12, DefaultPressedFrame };   // of wogbttn.def
 
     class LevelBar : public slider {
         HealthBarOptions& m_window;
@@ -211,7 +212,7 @@ class HealthBarOptions : public FrameWindow {
     bool m_waiting;             // for the key that the player wants
 
     // The numbers of the original are 7, 8 and 10; 9 is the button for the defaults.
-    static int switchItem(int i) { return i < 2 ? Switch + i : Switch + i + 1; }
+    static int switchItem(int i) { return i < Default - Switch ? Switch + i : Switch + i + 1; }
 
     void move(int level, int state)
     {
@@ -271,7 +272,7 @@ class HealthBarOptions : public FrameWindow {
     }
 
 public:
-    HealthBarOptions() : FrameWindow(-1, -1, 450, 470), m_waiting(false)
+    HealthBarOptions() : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 450, 470), m_waiting(false)
     {
         const int player = gpGame->GetLocalPlayerGamePos();
         frame(player, false);
@@ -290,14 +291,15 @@ public:
             const int w = sprite->GetWidth();
             const int h = sprite->GetHeight();
             ResourceManager::Dispose(sprite);
-            append(new iconWidget(394, top, w, h, switchItem(i), "sysopchk.def", 0));
+            append(new iconWidget(394, top, w, h, switchItem(i), "sysopchk.def", false));
             outline(393, top - 1, w + 2, h + 2, NO_WIDGET_ID, joinColor(g_light));
             words(170, top - 5, 218, 34, modText(g_switches[i].text), font::PRIMARY, SwitchWords + i,
                   font::LEFT_JUSTIFIED);
         }
         GetWidget(switchItem(Switches - 1))->set_help_text(
             NULL, modText("gem_plugin.combat_hints.text.progressive_hint"), true);
-        button* change = new button(24, 176, 0, 0, Key, "iam009.def", 0, 1, false, 0);
+        button* change = new button(24, 176, 0, 0, Key, "iam009.def",
+                                    button::eButtonNormal, button::eButtonSelected, false, 0);
         change->width = change->GetRealWidth();
         change->height = change->GetRealHeight();
         change->SetPlayerPaletteColors(player);
@@ -306,7 +308,7 @@ public:
               font::LEFT_JUSTIFIED);
         words(300, 179, 126, 26, "", font::WHITE, KeyNamed, font::CENTER_JUSTIFIED);
         outline(299, 178, 128, 28, NO_WIDGET_ID, joinColor(g_light));
-        words(24, 230, 402, 24, modText("gem_plugin.combat_hints.text.handlers"), font::HEADING, 24,
+        words(24, 230, 402, 24, modText("gem_plugin.combat_hints.text.handlers"), font::HEADING, Heading,
               font::CENTER_JUSTIFIED);
         for (i = 0; i < Levels; ++i) {
             append(new LevelBar(*this, i));
@@ -315,7 +317,8 @@ public:
         }
         append(new bitmapBorder(23, 409, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT, NO_WIDGET_ID, "Box64x30.pcx",
                                 widget::BITMAP_BORDER));
-        append(new button(24, 410, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, Default, "wogbttn.def", 12, 13, false,
+        append(new button(24, 410, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, Default, "wogbttn.def",
+                          DefaultFrame, DefaultPressedFrame, false,
                           KEYCODE_D));
         GetWidget(Default)->set_help_text(modText("gem_plugin.combat_hints.text.default"), NULL, true);
         refresh();
@@ -326,7 +329,7 @@ public:
         if (m_waiting) {
             if (msg.id == MESSAGE_KEY_DOWN) {
                 wait(false);
-                const int key = MapVirtualKeyA(msg.codeX, 1);
+                const int key = MapVirtualKeyA(msg.codeX, MAPVK_VSC_TO_VK);
                 if (barKeyAllowed(key))
                     settings().barKey = key;
                 else

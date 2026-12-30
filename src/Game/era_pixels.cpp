@@ -13,13 +13,14 @@ void drawPanelEdge(Bitmap16Bit& image)
 {
     if (image.GetWidth() < 8 || image.GetHeight() < 8)
         return;
+    enum { Corners = 4, LeftEdge = Corners, RightEdge, TopEdge, BottomEdge, Pieces };
     static const char* names[] = {
         "hd_fr_lu.bmp", "hd_fr_ru.bmp", "hd_fr_ld.bmp", "hd_fr_rd.bmp",
         "hd_fr_l.bmp", "hd_fr_r.bmp", "hd_fr_u.bmp", "hd_fr_d.bmp"
     };
-    TResourcePtr<Bitmap816> parts[8];
+    TResourcePtr<Bitmap816> parts[Pieces];
     int i;
-    for (i = 0; i < 8; ++i) {
+    for (i = 0; i < Pieces; ++i) {
         if (!ResourceManager::PointToBitmapResource(names[i]))
             return;
         parts[i] = ResourceManager::GetBitmap816(names[i]);
@@ -31,14 +32,14 @@ void drawPanelEdge(Bitmap16Bit& image)
     // when an edge is not a multiple of four pixels.
     const int right = image.GetWidth() - 4, bottom = image.GetHeight() - 4;
     for (i = bottom; i >= 0; i -= 4) {
-        parts[4]->Draw(0, 0, 4, 4, &image, 0, i, false);
-        parts[5]->Draw(0, 0, 4, 4, &image, right, i, false);
+        parts[LeftEdge]->Draw(0, 0, 4, 4, &image, 0, i, false);
+        parts[RightEdge]->Draw(0, 0, 4, 4, &image, right, i, false);
     }
     for (i = right; i >= 0; i -= 4) {
-        parts[6]->Draw(0, 0, 4, 4, &image, i, 0, false);
-        parts[7]->Draw(0, 0, 4, 4, &image, i, bottom, false);
+        parts[TopEdge]->Draw(0, 0, 4, 4, &image, i, 0, false);
+        parts[BottomEdge]->Draw(0, 0, 4, 4, &image, i, bottom, false);
     }
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < Corners; ++i)
         parts[i]->Draw(0, 0, 4, 4, &image, (i & 1) ? right : 0, (i & 2) ? bottom : 0, false);
 }
 

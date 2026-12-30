@@ -63,7 +63,7 @@ iconWidget* findMark(const heroWindow& window, int id)
 
 iconWidget* addMark(heroWindow& window, int id)
 {
-    iconWidget* mark = makeMark(0, 0, id, 0);
+    iconWidget* mark = makeMark(0, 0, id, MarkDone);
     window.Widgets.push_back(mark);
     window.AddWidget(mark, APPEND_PRIORITY);
     mark->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);

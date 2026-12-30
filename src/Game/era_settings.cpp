@@ -1,5 +1,7 @@
 #include "platform.h"
 #include "includes.h"
+#include "font.h"
+#include "inputmgr.h"
 #include "misc.h"
 #include "era.h"
 #include "era_settings.h"
@@ -34,31 +36,33 @@ struct Fraction {
 
 // AdditionalConfig::Get (0x10002630), CombatHints::Get (0x10007a10) and
 // creatureInfo::LoadPluginSettings (0x1000bc60).
+enum { AnyValue = -1 };
+
 static const Number g_numbers[] = {
-    { "Combat.QuickAutoResolve", &Settings::quickAutoResolve, 0, 1, Bounded },
-    { "Combat.BattleQueue", &Settings::battleQueue, 1, 1, Bounded },
+    { "Combat.QuickAutoResolve", &Settings::quickAutoResolve, false, true, Bounded },
+    { "Combat.BattleQueue", &Settings::battleQueue, true, true, Bounded },
     { "Combat.QuickCombatType", &Settings::quickCombatType, ManualCombat, AskForCombat, Bounded },
-    { "Combat.ShowCreatureHealthBar", &Settings::healthBar, 1, 1, Bounded },
-    { "Combat.SaveBeforeBattle", &Settings::saveBeforeBattle, 1, 1, Bounded },
-    { "AdvMap.SmoothMapScroll", &Settings::smoothMapScroll, 1, 1, Bounded },
-    { "Sound.AlternativeButtonClick", &Settings::alternativeClick, 0, 1, Bounded },
-    { "Sound.BackgroundLooping", &Settings::backgroundLooping, 1, 1, Bounded },
-    { "CombatStackHealthBar.held", &Settings::barHeld, 0, 1, Nonzero },
+    { "Combat.ShowCreatureHealthBar", &Settings::healthBar, true, true, Bounded },
+    { "Combat.SaveBeforeBattle", &Settings::saveBeforeBattle, true, true, Bounded },
+    { "AdvMap.SmoothMapScroll", &Settings::smoothMapScroll, true, true, Bounded },
+    { "Sound.AlternativeButtonClick", &Settings::alternativeClick, false, true, Bounded },
+    { "Sound.BackgroundLooping", &Settings::backgroundLooping, true, true, Bounded },
+    { "CombatStackHealthBar.held", &Settings::barHeld, false, true, Nonzero },
     { "CombatStackHealthBar.keyCode", &Settings::barKey, VK_CONTROL, 255 },
-    { "CombatStackHealthBar.progressiveColor", &Settings::barProgressive, 0, 1, Nonzero },
-    { "CreatureInformation.BattleDialog", &Settings::battleDialog, 1, 1 },
-    { "CreatureInformation.ArmyDialog", &Settings::armyDialog, 1, 1 },
-    { "CreatureInformation.RecruitmentDialog", &Settings::recruitmentDialog, 1, 1 },
-    { "CreatureInformation.CreatureSkills", &Settings::creatureSkills, 1, 1 },
-    { "CreatureInformation.InactiveCreatureSkills", &Settings::inactiveCreatureSkills, 1, 1 },
-    { "CreatureInformation.CommanderSkills", &Settings::commanderSkills, 1, 1 },
-    { "CreatureInformation.ExpandedBattleMonsterPanel", &Settings::battlePanel, 1, 1 },
+    { "CombatStackHealthBar.progressiveColor", &Settings::barProgressive, false, true, Nonzero },
+    { "CreatureInformation.BattleDialog", &Settings::battleDialog, true, true },
+    { "CreatureInformation.ArmyDialog", &Settings::armyDialog, true, true },
+    { "CreatureInformation.RecruitmentDialog", &Settings::recruitmentDialog, true, true },
+    { "CreatureInformation.CreatureSkills", &Settings::creatureSkills, true, true },
+    { "CreatureInformation.InactiveCreatureSkills", &Settings::inactiveCreatureSkills, true, true },
+    { "CreatureInformation.CommanderSkills", &Settings::commanderSkills, true, true },
+    { "CreatureInformation.ExpandedBattleMonsterPanel", &Settings::battlePanel, true, true },
     // Signed settings. ReadDescriptionRect clips them to the window when it opens.
-    { "CreatureInformation.Description.X", &Settings::descriptionX, 24, -1 },
-    { "CreatureInformation.Description.Y", &Settings::descriptionY, 185, -1 },
-    { "CreatureInformation.Description.Width", &Settings::descriptionWidth, 250, -1 },
-    { "CreatureInformation.Description.Height", &Settings::descriptionHeight, 110, -1 },
-    { "CreatureInformation.Description.Alignment", &Settings::descriptionAlignment, 0, -1 }
+    { "CreatureInformation.Description.X", &Settings::descriptionX, 24, AnyValue },
+    { "CreatureInformation.Description.Y", &Settings::descriptionY, 185, AnyValue },
+    { "CreatureInformation.Description.Width", &Settings::descriptionWidth, 250, AnyValue },
+    { "CreatureInformation.Description.Height", &Settings::descriptionHeight, 110, AnyValue },
+    { "CreatureInformation.Description.Alignment", &Settings::descriptionAlignment, font::LEFT_JUSTIFIED, AnyValue }
 };
 
 static const Fraction g_fractions[] = {
@@ -74,8 +78,10 @@ const int numFractions = sizeof(g_fractions) / sizeof(g_fractions[0]);
 // The original asks for the place of the key on the keyboard (0x1000c280): 2..14, 16..27, 29..56.
 bool barKeyAllowed(int key)
 {
-    const int scan = MapVirtualKeyA(key, 0);
-    return (scan >= 2 && scan <= 14) || (scan >= 16 && scan <= 27) || (scan >= 29 && scan <= 56);
+    const int scan = MapVirtualKeyA(key, MAPVK_VK_TO_VSC);
+    return (scan >= KEYCODE_1 && scan <= 14) ||
+           (scan >= KEYCODE_Q && scan <= 27) ||
+           (scan >= 29 && scan <= KEYCODE_ALT);
 }
 
 static void reset(Settings& values, const char* part)

@@ -15,6 +15,7 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_quest_log.h"
 #include "era_cells.h"
 #include "era_frame.h"
@@ -147,7 +148,8 @@ void explain(const Task& task, int player)
         sprintf(place, ".\n\n %s %d/%d/%d", (*GameText)[GENERAL_TEXT_CREATURES],
                 target->m_position.x, target->m_position.y, target->m_position.z);
         text += place;
-        text += "\n\n" + font::PictureText("TwCrPort.def", 0, target->m_creatureType + 2, "block");
+        text += "\n\n" + font::PictureText("TwCrPort.def", 0,
+                                           target->m_creatureType + CREATURE_PORTRAIT_FIRST_FRAME, "block");
         NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP);
         break;
     }
@@ -233,7 +235,8 @@ class QuestWindow : public FrameWindow {
 
 public:
     QuestWindow(int player, const std::vector<Task>& tasks)
-        : FrameWindow(-1, -1, 440, 536), m_tasks(tasks), m_page(int(tasks.size())), m_player(player)
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 440, 536), m_tasks(tasks), m_page(int(tasks.size())),
+          m_player(player)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
         int i;
@@ -259,7 +262,7 @@ public:
 
     virtual int handle_message(message& msg)
     {
-        const int row = msg.id == MESSAGE_WIDGET ? m_page.task(msg.codeY) : -1;
+        const int row = msg.id == MESSAGE_WIDGET ? m_page.task(msg.codeY) : NoRow;
         if (row >= 0) {
             const Task& task = m_tasks[row];
             if (msg.codeX == widget::WIDGET_SELECT && findQuestSite(task.hut, task.index, s_place)) {

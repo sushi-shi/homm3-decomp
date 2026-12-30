@@ -35,6 +35,7 @@
 #include "creaturetype.h"
 #include "objnames.h"
 #include "era_creatures.h"
+#include "era_none.h"
 #include "era.h"
 #include "remote.h"
 #include "modpicture.h"
@@ -64,7 +65,7 @@ void clickSound()
     if (!button::click_sample)
         return;
     const int saved = gpSoundManager->m_playSounds;
-    gpSoundManager->m_playSounds = 1;
+    gpSoundManager->m_playSounds = true;
     button::click_sample->memSample.memVolume = BUTTON_CLICK_VOLUME;
     button::click_sample->memSample.memLooping = MILES_PLAY_ONCE;
     button::click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
@@ -105,7 +106,8 @@ int localColor()
 // |            [ OK ]            |
 // +------------------------------+
 class RowsWindow : public FrameWindow {
-    enum { RowHeight = 27 };
+    enum { RowHeight = 27, OkayId = 1, CaptionId = 3 };
+    enum { Unmarked, UnmarkedPressed, Marked, MarkedPressed };   // the frames of both pictures
     BoxResult& m_result;
     int m_count;
     bool m_radio;
@@ -123,21 +125,21 @@ class RowsWindow : public FrameWindow {
     void draw(int row)
     {
         const char* sheet = m_radio ? "radiobttn.def" : "checkbox.def";
-        const int mark = m_result.marks[row] ? 2 : 0;
+        const int mark = m_result.marks[row] ? Marked : Unmarked;
         append(new button(22, 80 + row * RowHeight, width - 44, 18, RowMark + row, sheet, mark, mark + 1));
     }
 
 public:
     RowsWindow(const Box& box, BoxResult& result)
-        : FrameWindow(-1, -1, widthFor(box), 134 + RowHeight * box.count), m_result(result),
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, widthFor(box), 134 + RowHeight * box.count), m_result(result),
           m_count(box.count), m_radio(box.kind == BoxRadio)
     {
         int i;
         for (i = 0; i < m_count; ++i)
             result.marks[i] = m_radio ? box.start == i : box.marks[i];
         frame(localColor(), false);
-        okay(width / 2 - 32, height - 52, 1, "iOkay.def", KEYCODE_ENTER);
-        append(new textWidget(20, 20, width - 40, 56, box.text, "medfont.fnt", font::HEADING, 3,
+        okay(width / 2 - 32, height - 52, OkayId, "iOkay.def", KEYCODE_ENTER);
+        append(new textWidget(20, 20, width - 40, 56, box.text, "medfont.fnt", font::HEADING, CaptionId,
                               font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         for (i = 0; i < m_count; ++i) {
             const int top = 76 + i * RowHeight;
@@ -152,7 +154,7 @@ public:
     {
         if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_DESELECT)
             return MESSAGE_DISPATCH_CONSUME;
-        if (msg.codeY == 1)
+        if (msg.codeY == OkayId)
             return finish(msg, DIALOG_RETURN_OK);
         const int row = msg.codeY - RowMark;
         if (unsigned(row) >= unsigned(m_count))
@@ -163,8 +165,8 @@ public:
                 m_result.marks[i] = i == row;
             else if (i == row)
                 m_result.marks[i] = !m_result.marks[i];
-            static_cast<button*>(GetWidget(RowMark + i))->SetFrames(m_result.marks[i] ? 2 : 0,
-                                                                  m_result.marks[i] ? 3 : 1);
+            static_cast<button*>(GetWidget(RowMark + i))->SetFrames(m_result.marks[i] ? Marked : Unmarked,
+                                                                  m_result.marks[i] ? MarkedPressed : UnmarkedPressed);
         }
         DrawWindow(true);
         return MESSAGE_DISPATCH_CONSUME;
@@ -264,6 +266,8 @@ class LineWindow : public FrameWindow {
     }
 
     enum { Width = 540, Highest = 580, BoxImages = 4 };
+    enum { TextId = 4, TitleId, CaptionId, FieldFrameId = 8 };
+    enum { PlainOkay = 5 };   // the answer without a chosen button
     std::string m_title;
     std::string m_hints[BoxImages];
 
@@ -271,7 +275,8 @@ public:
 
     // The line holds less than `capacity` characters.
     LineWindow(const Box& box, int capacity)
-        : FrameWindow(-1, -1, Width, heightFor(box)), m_chosen(0), m_buttons(box.count), m_field(NULL),
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, Width, heightFor(box)), m_chosen(0),
+          m_buttons(box.count), m_field(NULL),
           m_title(box.title)
     {
         const bool both = *box.title && hasButtons(box);
@@ -283,15 +288,15 @@ public:
 
         frame(localColor(), true);
         if (*box.text)
-            append(new textWidget(24, 20, Width - 48, text, box.text, "medfont.fnt", font::PRIMARY, 4, middle));
+            append(new textWidget(24, 20, Width - 48, text, box.text, "medfont.fnt", font::PRIMARY, TextId, middle));
         pictures(box, 24 + text);
         if (*box.title) {
             const int left = both ? 36 : 24;
             const int span = both ? Width / 2 - 48 : Width - 48;
-            append(new textWidget(left, row, span, 16, box.title, "medfont.fnt", font::HEADING, 5, middle));
+            append(new textWidget(left, row, span, 16, box.title, "medfont.fnt", font::HEADING, TitleId, middle));
             const int fieldWidth = span > 250 ? 220 : span;
             const int fieldLeft = span > 250 ? Width / 2 - 110 : left;
-            outline(fieldLeft, row + 26, fieldWidth + 1, 20, 8, dull());
+            outline(fieldLeft, row + 26, fieldWidth + 1, 20, FieldFrameId, dull());
             m_field = new textEntryWidget(fieldLeft + 2, row + 27, fieldWidth - 2, 18, capacity, box.line, "medfont.fnt",
                                           font::PRIMARY, font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                                           "WoGTextEdit.pcx", 0, FieldId, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
@@ -301,7 +306,7 @@ public:
         if (hasButtons(box)) {
             const int left = both ? Width / 2 + 12 : 24;
             const int span = both ? Width / 2 - 48 : Width - 48;
-            append(new textWidget(left, row, span, 16, box.caption, "medfont.fnt", font::HEADING, 6, middle));
+            append(new textWidget(left, row, span, 16, box.caption, "medfont.fnt", font::HEADING, CaptionId, middle));
             for (int i = 0; i < box.count; ++i) {
                 const int top = row + 26 + 25 * i;
                 append(new bitmapBackedTextWidget(left + 1, top + 1, span - 2, 20, box.rows[i], "smalfont.fnt",
@@ -355,7 +360,7 @@ public:
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    // Cancel gives -1, a plain OK 5 and OK with a chosen button its number.
+    // Cancel gives NoRow, a plain OK PlainOkay and OK with a chosen button its number.
     int run(BoxResult& result)
     {
         show();
@@ -364,8 +369,8 @@ public:
             result.line[sizeof(result.line) - 1] = 0;
         }
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
-            return -1;
-        return m_chosen ? m_chosen : 5;
+            return NoRow;
+        return m_chosen ? m_chosen : PlainOkay;
     }
 };
 
@@ -378,6 +383,8 @@ public:
 // |   [ OK ]   |
 // +------------+
 class PictureWindow : public FrameWindow {
+    enum { ImageId = 2 };
+
     static int side(const char* name, bool high)
     {
         if (const ModPicture* picture = ResourceManager::GetModPicture(name))
@@ -390,10 +397,10 @@ class PictureWindow : public FrameWindow {
 
 public:
     PictureWindow(const char* name)
-        : FrameWindow(-1, -1, side(name, false) + 30, side(name, true) + 70)
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, side(name, false) + 30, side(name, true) + 70)
     {
         frame(localColor(), false);
-        append(new PictureItem(15, 16, width - 30, height - 70, 2, name, widget::BITMAP_BORDER));
+        append(new PictureItem(15, 16, width - 30, height - 70, ImageId, name, widget::BITMAP_BORDER));
         okay(width / 2 - 32, height - 49, DIALOG_RETURN_OK, "iOkay.def", KEYCODE_ENTER);
     }
 
@@ -421,6 +428,7 @@ class FramePopup : public FrameWindow {
     // VC6 does not let the inner class see private names.
 public:
     enum { Row = 16, Least = 280, Most = 440, Tallest = 220, MostRows = 5 };
+    enum { IconId = 1, TextId };
 
     struct Size {
         int width;
@@ -450,16 +458,16 @@ public:
 
 private:
     FramePopup(const Size& size, const char* def, int number, const std::string& text)
-        : FrameWindow(-1, -1, size.width + 40, size.height + size.picture + 52)
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, size.width + 40, size.height + size.picture + 52)
     {
         frame(localColor(), false);
-        iconWidget* picture = new iconWidget(0, 26, 0, 0, 1, def, number);
+        iconWidget* picture = new iconWidget(0, 26, 0, 0, IconId, def, number);
         picture->width = short(picture->GetRealWidth());
         picture->height = short(picture->GetRealHeight());
         picture->x = short(width / 2 - picture->width / 2);
         append(picture);
         append(new textWidget(18, size.picture + 40, width - 36, height - size.picture - 40, text.c_str(),
-                              "medfont2.fnt", font::PRIMARY, 2, font::CENTER_JUSTIFIED));
+                              "medfont2.fnt", font::PRIMARY, TextId, font::CENTER_JUSTIFIED));
     }
 
 public:
@@ -481,8 +489,7 @@ void showFrame(const char* def, int frame, const std::string& text)
 
 namespace {
 PictureBox* s_pictures;  // the box that is on the screen
-int s_firstPicture = -1; // the default choice requested by the script
-enum { DoubleClick = 300 };
+int s_firstPicture = NoRow; // the default choice requested by the script
 
 void mark(PictureBox& box, int& chosen, int id)
 {
@@ -499,17 +506,17 @@ void mark(PictureBox& box, int& chosen, int id)
 int PictureBox::keyChoice(int at, int key) const
 {
     if (count < 1)
-        return -1;
+        return NoRow;
     if (key >= KEYCODE_1 && key <= KEYCODE_8)
-        return key - KEYCODE_1 < count ? key - KEYCODE_1 : -1;
+        return key - KEYCODE_1 < count ? key - KEYCODE_1 : NoRow;
     if (key != KEYCODE_LEFT && key != KEYCODE_RIGHT && key != KEYCODE_TAB)
-        return -1;
+        return NoRow;
     const int way = key == KEYCODE_LEFT ? -1 : 1;
     if (at < 0)
         return way > 0 ? (count == 2 ? 1 : 0) : (count == 2 ? 0 : count - 1);
     const int next = at + way;
     if (count == 2 && unsigned(next) >= 2)
-        return -1;
+        return NoRow;
     return (next + count) % count;
 }
 
@@ -520,7 +527,7 @@ PictureBox* enterPictures(PictureBox& box, int type, int& chosen)
     s_pictures = choose && box.count && plugins() ? &box : NULL;
     if (s_pictures && unsigned(s_firstPicture) < unsigned(box.count))
         mark(box, chosen, DIALOG_RETURN_CHOICE_1 + s_firstPicture);
-    s_firstPicture = -1;
+    s_firstPicture = NoRow;
     return previous;
 }
 
@@ -536,7 +543,7 @@ int pictureInput(message& msg, int& chosen)
         return 0;
     PictureBox& box = *s_pictures;
     if (msg.id == MESSAGE_KEY_DOWN) {
-        const int at = chosen < 0 ? -1 : chosen - DIALOG_RETURN_CHOICE_1;
+        const int at = chosen < 0 ? NoRow : chosen - DIALOG_RETURN_CHOICE_1;
         const int next = box.keyChoice(at, msg.codeX);
         if (next < 0)
             return 0;
@@ -571,7 +578,7 @@ void beginBox(Box& box, int kind, const char* text)
 {
     memset(&box, 0, sizeof(box));
     box.kind = kind;
-    box.start = -1;
+    box.start = NoRow;
     for (int i = 0; i < sizeof(box.pictures) / sizeof(box.pictures[0]); ++i)
         box.pictures[i].kind = const_no_resource;
     strncpy(box.text, text, sizeof(box.text) - 1);
@@ -706,7 +713,7 @@ static int nativeBox(const Box& box, int type)
     int count = 0;
     int i;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; ++i) {
-        info.icons[i].set(const_no_resource, -1);
+        info.icons[i].set(const_no_resource, NotSet);
         if (box.pictures[i].kind == const_no_resource)
             continue;
         s_zeros = box.zeros;
@@ -717,12 +724,13 @@ static int nativeBox(const Box& box, int type)
     if (box.kind == BoxPopup && !box.wide)
         placePopup(info);
     const bool choose = type == NORMAL_DIALOG_CHOOSE || type == NORMAL_DIALOG_CHOOSE_OPTIONAL;
-    s_firstPicture = choose ? box.start : -1;
+    s_firstPicture = choose ? box.start : NoRow;
     DoNormalDialog(info);
-    s_firstPicture = -1;
+    s_firstPicture = NoRow;
     const int answer = gpWindowManager->dialogReturn;
     if (choose)
-        return unsigned(answer - DIALOG_RETURN_CHOICE_1) < unsigned(count) ? answer - DIALOG_RETURN_CHOICE_1 + 1 : 0;
+        return unsigned(answer - DIALOG_RETURN_CHOICE_1) < unsigned(count) ? answer - DIALOG_RETURN_CHOICE_1 + 1
+                                                                         : 0;
     return answer == DIALOG_RETURN_ACCEPT;
 }
 
@@ -733,7 +741,7 @@ void rowsBox(const Box& box, BoxResult& result)
     int numbers[sizeof(box.rows) / sizeof(box.rows[0])];
     int i;
     shown->count = 0;
-    shown->start = -1;
+    shown->start = NoRow;
     for (i = 0; i < box.count; ++i) {
         if (!*box.rows[i])
             continue;
@@ -772,7 +780,7 @@ int showBox(const Box& box, BoxResult& result)
         result.reply = nativeBox(box, NORMAL_DIALOG_POPUP);
         break;
     case BoxCreature: {
-        TViewArmyWindow window(TCreatureType(box.pictures[0].number), 119, 32, false);
+        TViewArmyWindow window(TCreatureType(box.pictures[0].number), VIEW_ARMY_X, VIEW_CREATURE_Y, false);
         window.QuickView();
         break;
     }
@@ -816,7 +824,7 @@ void showPopup(const char* text, int kind, int number)
     showBox(box);
 }
 
-void showPopup(const char* text) { showPopup(text, const_no_resource, -1); }
+void showPopup(const char* text) { showPopup(text, const_no_resource, NotSet); }
 
 int askRadio(const char* caption, const char* const* rows, int count, int start)
 {
@@ -856,20 +864,23 @@ int askFlag(const char* text, const int* colors, int count, const char* neutral)
     if (neutral) {
         words.add(RES_COLOR, kNumPlayers, neutral);
         boxPicture(box, RES_COLOR, kNumPlayers);
-        players[n++] = -1;
+        players[n++] = NO_PLAYER;
     }
     for (int i = 0; i < count && n < kNumPlayers; ++i) {
         boxPicture(box, RES_COLOR, colors[i]);
         players[n++] = colors[i];
     }
     const int answer = showBox(box);
-    return answer > 0 ? players[answer - 1] : -2;
+    return answer > 0 ? players[answer - 1] : NoFlagChosen;
 }
 
 // ------------------------------------------------------------ colours in a text
 
 std::string colorTags(const char* text)
 {
+    // The first colors have a byte of their own, two more have others. The rest are three binary
+    // digits behind "\3", as an alignment is five.
+    enum { White = 5, OwnBytes = 17, MoreBytes = 19, FirstByte = 14, FirstMoreByte = 1, ZeroDigit = 7 };
     // The order of font.cpp.
     static const char* const names[] = {
         "red", "gold", "limegreen", "dodgerblue", "orange", "white", "cyan", "lime", "d6d6d6", "green",
@@ -897,12 +908,13 @@ std::string colorTags(const char* text)
         // An alignment is no colour. It holds for the lines that begin before its end.
         if (!strncmp(name.c_str(), "text align=", 11)) {
             const char* const side = name.c_str() + 11;
-            const int place = !strcmp(side, "center") ? 1 : !strcmp(side, "right") ? 2 : 0;
+            const int place = !strcmp(side, "center") ? font::CENTER_JUSTIFIED
+                              : !strcmp(side, "right") ? font::RIGHT_JUSTIFIED : font::LEFT_JUSTIFIED;
             if (!place && strcmp(side, "left"))
                 report(("A text has the unknown alignment " + name).c_str());
             result += "\3\x8\x8\x8";
-            result += char(7 + place / 2);
-            result += char(7 + place % 2);
+            result += char(ZeroDigit + place / 2);
+            result += char(ZeroDigit + place % 2);
             continue;
         }
         int color = 0;
@@ -910,18 +922,18 @@ std::string colorTags(const char* text)
             ++color;
         if (color == sizeof(names) / sizeof(names[0])) {
             report(("A text has the unknown colour " + name).c_str());
-            color = 5;
+            color = White;
         }
-        if (color < 17)
-            result += char(14 + color);
-        else if (color < 19)
-            result += char(color - 16);
+        if (color < OwnBytes)
+            result += char(FirstByte + color);
+        else if (color < MoreBytes)
+            result += char(color - (OwnBytes - FirstMoreByte));
         else {
-            const int rest = color - 19;
+            const int rest = color - MoreBytes;
             result += '\3';
-            result += char(7 + rest / 4);
-            result += char(7 + rest / 2 % 2);
-            result += char(7 + rest % 2);
+            result += char(ZeroDigit + rest / 4);
+            result += char(ZeroDigit + rest / 2 % 2);
+            result += char(ZeroDigit + rest % 2);
         }
     }
     return result;
@@ -935,7 +947,7 @@ static std::string nameOf(char kind, int id)
     case 'c':
     case 'C':
         if (unitAvailable(id))
-            return GetArmyName(TCreatureType(id), kind == 'C' ? 2 : 1);
+            return GetArmyName(TCreatureType(id), kind == 'C' ? CREATURE_NAME_PLURAL : CREATURE_NAME_SINGULAR);
         break;
     case 'h':
         if (unsigned(id) < kNumHeroes)
@@ -1014,11 +1026,12 @@ int takeWheel()
 // Resolve duplicate widget numbers before building the controls and their hints.
 int templateItemId(int window,char kind,int item)
 {
+    enum { FirstFrame = 32, LastFrame = 40, MovedBy = 10 };
     if (kind=='D') {
         // Custom_BF.pac assigns 38 to both the Fiery Fields frame and Random.
         // Keep the button and move the nine surrounding frames together.
-        if (window==WindowKindBattlefield && item>=32 && item<=40)
-            return item+10;
+        if (window==WindowKindBattlefield && item>=FirstFrame && item<=LastFrame)
+            return item+MovedBy;
     }
     return item;
 }
@@ -1159,7 +1172,7 @@ public:
 
     TemplateWindow(int kind, WindowState& state, WindowDriver& driver, int x, int y, int w, int h)
         : FrameWindow(x, y, w, h, !(s_templates[kind].style & Template::Flat)), m_template(s_templates[kind]),
-          m_state(state), m_driver(driver), m_hintItem(0),
+          m_state(state), m_driver(driver), m_hintItem(NoItem),
           m_hovered(NO_WIDGET_ID), m_closing(false), m_accepted(false), m_changed(false),
           m_result(new WindowResult)
     {
@@ -1175,13 +1188,13 @@ public:
     void load(const TSpreadsheetResource* sheet, int at)
     {
         const SheetRow head(sheet, at);
-        background(m_template.sheet, head.text(9), head.number(8));
-        m_hintItem = head.number(10);
+        background(m_template.sheet, head.text(SheetRow::WindowPicture), head.number(SheetRow::WindowColor));
+        m_hintItem = head.number(SheetRow::WindowHintItem);
         for (int i = at + 1; i < sheet->GetNumberOfRows(); ++i) {
             const SheetRow row(sheet, i);
             if (row.kind() == '#')
                 break;
-            const int id = templateItemId(m_event.window, row.kind(), row.number(2));
+            const int id = templateItemId(m_event.window, row.kind(), row.number(SheetRow::Id));
             if (*layoutHint(row))
                 setHint(id, layoutHint(row));
             widget* item = layoutWidget(m_template.sheet, row, id);
@@ -1189,7 +1202,7 @@ public:
                 continue;
             append(item);
             // Below the end of a window that was cut at the height of the screen.
-            if (row.number(4) + row.number(6) > height && height == SCREEN_HEIGHT)
+            if (row.number(SheetRow::Top) + row.number(SheetRow::Height) > height && height == SCREEN_HEIGHT)
                 item->set_visible(false);
         }
     }
@@ -1287,7 +1300,7 @@ public:
                 tell(WindowActionMove, m_hovered, 0);
         } else if (msg.id == MESSAGE_LEFT_BUTTON_DOWN && (msg.mouseX < x || msg.mouseX >= x + width
                                                           || msg.mouseY < y || msg.mouseY >= y + height)) {
-            tell(WindowActionOutside, 0, 0);
+            tell(WindowActionOutside, NoItem, 0);
         } else if (msg.id == MESSAGE_KEY_DOWN) {
             tell(WindowActionKey, msg.codeX, 0);
         } else if (msg.id == MESSAGE_WIDGET) {
@@ -1308,7 +1321,7 @@ public:
     {
         takeWheel();
         s_wheel = 0;
-        tell(WindowActionOpen, 0, 0);
+        tell(WindowActionOpen, NoItem, 0);
         if (m_closing)
             return m_accepted;
         if ((m_template.style & Template::Popup) || m_state.popup) {
@@ -1327,32 +1340,39 @@ int layoutRow(const TSpreadsheetResource* sheet, int window)
 {
     for (int at = 0; at < sheet->GetNumberOfRows(); ++at) {
         const SheetRow row(sheet, at);
-        if (row.kind() == '#' && row.number(2) == window)
+        if (row.kind() == '#' && row.number(SheetRow::Id) == window)
             return at;
     }
-    return -1;
+    return NoRow;
 }
 
 widget* layoutWidget(const char* file, const SheetRow& row, int id)
 {
-    const int left = row.number(3), top = row.number(4), w = row.number(5), h = row.number(6);
-    const char* name = row.text(7);
+    const int left = row.number(SheetRow::Left), top = row.number(SheetRow::Top),
+              w = row.number(SheetRow::Width), h = row.number(SheetRow::Height);
+    const char* name = row.text(SheetRow::Content);
     const char kind = row.kind();
     if ((kind == 'P' || kind == 'D' || kind == 'B') && !havePicture(file, name, kind != 'P'))
         return NULL;
     switch (kind) {
-    case 'P': return new PictureItem(left, top, w, h, id, name, row.number(8));
-    case 'D': return new iconWidget(left, top, w, h, id, name, row.number(8), 0, false, 0, row.number(9));
+    case 'P': return new PictureItem(left, top, w, h, id, name, row.number(SheetRow::PictureStyle));
+    case 'D':
+        return new iconWidget(left, top, w, h, id, name, row.number(SheetRow::IconFrame), 0, false, 0,
+                              row.number(SheetRow::IconStyle));
     case 'B':
-        return new button(left, top, w, h, id, name, button::eButtonNormal, button::eButtonSelected, false, row.number(8));
+        return new button(left, top, w, h, id, name, button::eButtonNormal, button::eButtonSelected, false,
+                          row.number(SheetRow::ButtonKey));
     case 'T':
-        return new textWidget(left, top, w, h, name, row.text(8), font::TColor(row.number(9)), id, row.number(11),
-                              row.number(10), row.number(12));
+        return new textWidget(left, top, w, h, name, row.text(SheetRow::TextFont),
+                              font::TColor(row.number(SheetRow::TextColor)), id,
+                              row.number(SheetRow::TextAlign), row.number(SheetRow::TextBack), row.number(SheetRow::TextStyle));
     case 'S':
-        return new type_text_scroller(name, left, top, w, h, row.text(8), font::TColor(row.number(9)),
-                                      slider::EGraphics(row.number(10)));
+        return new type_text_scroller(name, left, top, w, h, row.text(SheetRow::ScrollFont),
+                                      font::TColor(row.number(SheetRow::ScrollColor)),
+                                      slider::EGraphics(row.number(SheetRow::ScrollBar)));
     case 'E':
-        return new textEntryWidget(left, top, w, h, 10, name, row.text(8), 4, 5, NULL, 0, id, 0,
+        return new textEntryWidget(left, top, w, h, 10, name, row.text(SheetRow::EntryFont), font::WHITE,
+                                   font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, NULL, 0, id, 0,
                                    textEntryWidget::READ_TYPE_INSET, 0, 0);
     default: return NULL;
     }
@@ -1361,21 +1381,22 @@ widget* layoutWidget(const char* file, const SheetRow& row, int id)
 const char* layoutHint(const SheetRow& row)
 {
     switch (row.kind()) {
-    case 'P': case 'B': case 'E': return row.text(9);
-    case 'D': return row.text(10);
-    case 'S': return row.text(11);
-    case 'T': return row.text(13);
+    case 'P': case 'B': case 'E': return row.text(SheetRow::PictureHint);
+    case 'D': return row.text(SheetRow::IconHint);
+    case 'S': return row.text(SheetRow::ScrollHint);
+    case 'T': return row.text(SheetRow::TextHint);
     default: return "";
     }
 }
 
 void FrameWindow::background(const char* file, const char* picture, int color)
 {
+    enum { GroundId = 0 };
     if (!*picture || !havePicture(file, picture, false)) {
         oldFrame(!*picture && color != 0);
         return;
     }
-    PictureItem* back = new PictureItem(0, 0, width, height, 0, picture, widget::BITMAP_BORDER);
+    PictureItem* back = new PictureItem(0, 0, width, height, GroundId, picture, widget::BITMAP_BORDER);
     if (back->borderBitmap)
         back->SetPlayerPaletteColors(color < 0 ? max(0, int(giCurPlayer)) : color);
     append(back);
@@ -1440,11 +1461,11 @@ bool showWindow(int kind, WindowState& state, WindowDriver& driver)
     bool accepted = false;
     if (at >= 0) {
         const SheetRow row(sheet, at);
-        const int w = row.number(5);
+        const int w = row.number(SheetRow::Width);
         // "advanced classes skills.erm" 36046: no window is higher than the screen.
-        const int h = min(row.number(6), int(SCREEN_HEIGHT));
-        int x = row.number(3);
-        int y = row.number(4);
+        const int h = min(row.number(SheetRow::Height), int(SCREEN_HEIGHT));
+        int x = row.number(SheetRow::Left);
+        int y = row.number(SheetRow::Top);
         if (one.style & Template::Placed) {
             x = (SCREEN_WIDTH - 800) / 2 + one.x;
             y = (SCREEN_HEIGHT - 600) / 2 + one.y;

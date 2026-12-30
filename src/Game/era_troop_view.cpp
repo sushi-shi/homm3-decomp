@@ -13,6 +13,7 @@
 #include "widget.h"
 #include "window.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_battle_hooks.h"
 #include "era_changes.h"
 #include "era_creatures.h"
@@ -105,7 +106,7 @@ const char* abilities(const army& stack, const char* usual)
     ScreenPlace at(BattleScreen, TargetField, stack.gridIndex);
     at.id = stack.armyType;
     at.amount = stack.numTroops;
-    at.who = unsigned(stack.group) < 2 ? gpCombatManager->Heroes[stack.group] : NULL;
+    at.who = unsigned(stack.group) < combatManager::NUM_SIDES ? gpCombatManager->Heroes[stack.group] : NULL;
     return describing(at, true, text, sizeof(text)) ? text : usual;
 }
 
@@ -173,13 +174,14 @@ bool dismissing(const armyGroup& group, int slot)
 }
 
 StackSelection::StackSelection(const armyGroup* group, int slot)
-    : m_group(group), m_slot(slot), m_place(-1), m_owner(-1), m_generation(0), m_unit(eCreatureNone), m_count(0)
+    : m_group(group), m_slot(slot), m_place(-1), m_owner(NO_PLAYER), m_generation(0),
+      m_unit(eCreatureNone), m_count(0)
 {
     if (!group || unsigned(slot) >= armyGroup::ARMY_GROUP_SLOT_COUNT || !plugins())
         return;
     TroopSlot troops[armyGroup::ARMY_GROUP_SLOT_COUNT];
     if (!snapshotArmy(troops, *group)) {
-        m_generation = -1;
+        m_generation = NotSet;
         return;
     }
     m_place = Troops::place(*group, slot);
@@ -225,7 +227,7 @@ void SplitHint::show(heroWindow& window, int label, int left, int right) const
         return;
     SplittingResult r;
     memset(&r, 0, sizeof(r));
-    Troops::Load parts[2];
+    Troops::Load parts[Troops::Ends];
     if (handles(onSplitting) && m_left.place() >= 0 &&
         Troops::split(m_from, m_to, left, right, m_left.unit(), false, parts)) {
         Splitting e = {0};

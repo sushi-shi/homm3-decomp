@@ -67,9 +67,9 @@ const char* const g_columns[] = { "original", "mods", "text", "data" };
 const char* const g_switches[] = { "options.merge", "options.ignoreDefaults" };
 
 struct ExportLayout {
-    enum { Margin = 20, Top = 52 };
-    int w, h, first, cell, row, header, option[2], note, shown;
-    std::string headings[ExportColumns], items[ExportCategories], switches[2], footer;
+    enum { Margin = 20, Top = 52, Switches = 2 };
+    int w, h, first, cell, row, header, option[Switches], note, shown;
+    std::string headings[ExportColumns], items[ExportCategories], switches[Switches], footer;
     ExportCounts available[ExportCategories];
 
     explicit ExportLayout(const ConfigurationExport& table)
@@ -106,7 +106,7 @@ struct ExportLayout {
         row = max(30, line + 12);
         for (i = 0; i < ExportCategories; ++i)
             row = max(row, line * letters->LineLength(items[i].c_str(), first - 12) + 8);
-        for (i = 0; i < 2; ++i) {
+        for (i = 0; i < Switches; ++i) {
             switches[i] = richText(exportCaption(g_switches[i]));
             option[i] = max(30, line * letters->LineLength(switches[i].c_str(), w - 84) + 8);
         }
@@ -204,10 +204,10 @@ class ExportWindow : public PanelWindow {
         NormalDialog(richText(fillText(exportCaption("completed"), names)).c_str(), NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             const std::string path = exportDirectory();
-            if (reinterpret_cast<int>(ShellExecuteA(hwndApp, "open", path.c_str(), NULL, NULL, SW_SHOWNORMAL)) <= 32)
+            if (reinterpret_cast<int>(ShellExecuteA(hwndApp, "open", path.c_str(), NULL, NULL, SW_SHOWNORMAL)) <= HINSTANCE_ERROR)
                 report(("Cannot open the export directory " + path).c_str());
         }
-        leave(1);
+        leave(true);
     }
 
 protected:
@@ -239,7 +239,8 @@ protected:
             for (col = 0; col < ExportColumns; ++col) {
                 const int x = left + first + cell * col;
                 const bool available = m_size.available[item].count[col] != 0;
-                icon(x + cell - 32, top + (row - 24) / 2, "sysopchk.def", m_options.selected[item][col] ? 1 : 0)
+                icon(x + cell - 32, top + (row - 24) / 2, "sysopchk.def",
+                     m_options.selected[item][col] ? CheckOn : CheckOff)
                     .does(available ? Toggle : Help, item * ExportColumns + col);
                 label(x + 4, top + 2, cell - 40, row - 4, numberText(counts.count[col]), g_exportFont, font::PRIMARY, right);
             }
@@ -255,10 +256,10 @@ protected:
                 .does(Page, 1).key(KEYCODE_RIGHT).key(KEYCODE_PAGE_DOWN);
             top += 28;
         }
-        for (int option = 0; option < 2; ++option) {
+        for (int option = 0; option < ExportLayout::Switches; ++option) {
             const bool checked = option ? m_options.ignoreDefaults : m_options.merge;
             const int h = m_size.option[option];
-            icon(width - 52, top + (h - 24) / 2, "sysopchk.def", checked ? 1 : 0).does(Option, option);
+            icon(width - 52, top + (h - 24) / 2, "sysopchk.def", checked ? CheckOn : CheckOff).does(Option, option);
             label(left + 6, top, width - 84, h, m_size.switches[option], g_exportFont, font::PRIMARY, align)
                 .does(Option, option);
             top += h;
@@ -295,7 +296,7 @@ protected:
             clickSound();
             break;
         case Page: m_page = (m_page + value + pages()) % pages(); break;
-        case Cancel: leave(0); return;
+        case Cancel: leave(false); return;
         case Accept: save(); return;
         default: return;
         }
@@ -304,7 +305,7 @@ protected:
 
 public:
     ExportWindow(const ConfigurationExport& table, const ExportLayout& size, bool translations)
-        : PanelWindow(-1, -1, size.w, size.h, false, BoxFrame), m_size(size), m_table(table),
+        : PanelWindow(DIALOG_CENTER, DIALOG_CENTER, size.w, size.h, false, BoxFrame), m_size(size), m_table(table),
           m_translations(translations), m_options(translations), m_page(0)
     {
         for (int i = 0; i < ExportCategories; ++i)
@@ -407,7 +408,7 @@ class LanguageList : public PanelWindow {
             return;
         }
         translateNames();
-        leave(1);
+        leave(true);
     }
 
 protected:
@@ -442,20 +443,21 @@ protected:
     virtual void clicked(int px, int py)
     {
         if (px < 0 || py < 0 || px >= width || py >= height)
-            leave(0);
+            leave(false);
     }
     virtual bool typed(int code, int)
     {
         if (code != KEYCODE_ESCAPE && code != KEYCODE_SPACE && code != KEYCODE_ENTER)
             return false;
-        leave(0);
+        leave(false);
         return true;
     }
 
 public:
     LanguageList(const LanguageEntry& entry, const std::vector<ModLanguage>& languages, const ListLook& look)
         : PanelWindow(leftOf(entry, widthOf(languages, look)),
-                      entry.inMenu ? max(0, min(entry.y, SCREEN_HEIGHT - heightOf(entry, languages, look))) : -1,
+                      entry.inMenu ? max(0, min(entry.y, SCREEN_HEIGHT - heightOf(entry, languages, look)))
+                                   : DIALOG_CENTER,
                       widthOf(languages, look), heightOf(entry, languages, look), false, Bare),
           m_languages(languages), m_look(look), m_export(entry.inMenu), m_face(look.w, look.h), m_exportFace(look.w, look.h)
     {
@@ -471,7 +473,7 @@ public:
     virtual int handle_message(message& msg)
     {
         if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN)
-            leave(0);
+            leave(false);
         return PanelWindow::handle_message(msg);
     }
 };

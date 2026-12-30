@@ -492,7 +492,8 @@ void CreatureView::addDetails()
         return;
     add(new bitmapBorder(179, ButtonTop - 1, ButtonWidth + 2, ButtonHeight + 2, NO_WIDGET_ID, "Box46x32.pcx",
                          widget::BITMAP_BORDER));
-    button* open = new button(180, ButtonTop, ButtonWidth, ButtonHeight, Experience, image, 0, 1, false,
+    button* open = new button(180, ButtonTop, ButtonWidth, ButtonHeight, Experience, image,
+                              button::eButtonNormal, button::eButtonSelected, false,
                               KEYCODE_E);
     open->set_help_text(modText(figure() ? "eci.combat_dialog.creature_info.npc_hint"
                                             : "eci.combat_dialog.creature_info.stack_exp_hint"), "", true);
@@ -521,7 +522,8 @@ void CreatureView::addSpells()
     }
     if (shown < active.count && pictured("iBaff.def")) {
         button* list = new button(SpellLeft, SpellTop + shown * SpellStep, ACTIVE_SPELL_ICON_WIDTH,
-                                  ACTIVE_SPELL_ICON_HEIGHT, AllSpells, "iBaff.def", 0, 1, false, KEYCODE_S);
+                                  ACTIVE_SPELL_ICON_HEIGHT, AllSpells, "iBaff.def",
+                                  button::eButtonNormal, button::eButtonSelected, false, KEYCODE_S);
         list->set_help_text(modText("eci.combat_dialog.creature_info.spell_list_hint"), "", true);
         add(list);
     }

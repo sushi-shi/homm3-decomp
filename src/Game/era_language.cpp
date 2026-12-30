@@ -23,6 +23,9 @@
 
 namespace Era {
 namespace {
+// The rows of the message table that have no place in Wog::Message.
+enum { LanguageMark = 0, LastCurseInOrder = 40, FirstEmissarySkill = 55, FirstCurse = 80, LaterCurses = 90 };
+
 const char* messageRow(int row)
 {
     static TSpreadsheetResource* messages;
@@ -42,15 +45,15 @@ const char* messageRow(int row)
 const char* wogText(Wog::Message message) { return messageRow(message); }
 
 namespace Wog {
-const char* emissarySkill(int kind) { return messageRow(55 + kind); }
+const char* emissarySkill(int kind) { return messageRow(FirstEmissarySkill + kind); }
 
 // FillCurseStruct (0x754F71) skips ten rows after curse 40.
-const char* curseName(int kind) { return messageRow(kind + (kind > 40 ? 90 : 80)); }
+const char* curseName(int kind) { return messageRow(kind + (kind > LastCurseInOrder ? LaterCurses : FirstCurse)); }
 
 const char* powerStoneName(int subtype) { return messageRow(PyramidName + subtype); }
 
 // ZMESS00.TXT selects the matching block of SpDescr.txt (0x703F43-0x703F9A).
-bool russianSpellDescriptions() { return messageRow(0)[0] == 'R'; }
+bool russianSpellDescriptions() { return messageRow(LanguageMark)[0] == 'R'; }
 }
 
 namespace {
@@ -331,6 +334,7 @@ const char* retained(const std::string& value)
 // reader, including its initial blank row, for this optional loose file.
 void readDialogTexts(std::vector<std::string>& texts)
 {
+    enum { LastDialogText = 102 };
     texts.clear();
     const std::vector<std::string> places = roots();
     for (int i = int(places.size()) - 1; i >= 0; --i) {
@@ -349,7 +353,7 @@ void readDialogTexts(std::vector<std::string>& texts)
             if (end != std::string::npos)
                 continue;
             TTextResource table("txtres.txt", int(bytes.size()), bytes.c_str());
-            for (int row = 0; row < table.GetNumberOfStrings() && row <= 102; ++row)
+            for (int row = 0; row < table.GetNumberOfStrings() && row <= LastDialogText; ++row)
                 texts.push_back(table[row]);
             return;
         }
@@ -439,10 +443,12 @@ void addNames(const Dictionary& texts, const std::string& start, std::set<std::s
 // The menu uses the 184 languages at 0x10028C80 and their code pages at
 // 0x100289A0. A zero entry keeps the current code page. A different folder
 // name such as "cn" enters the list only as an alternative to an ISO code.
+enum { UnknownPage = 0, SamePage = 0 };
+
 int usualPage(const std::string& code, int now)
 {
     if (code.size() != 2 || !goodCode(code))
-        return 0;
+        return UnknownPage;
     static const struct { int page; const char* codes; } pages[] = {
         { 1250, "bs cs hr hu pl ro sk sl sq" },
         { 1251, "ab av ba be bg ce cu cv kk kv ky mk mn os ru sr tg tt uk" },
@@ -452,12 +458,12 @@ int usualPage(const std::string& code, int now)
                 "ti tl tn to ts tw ty ve vo wa wo xh yo zu" },
         { 1253, "el" }, { 1254, "az ku tk tr uz" }, { 1255, "he yi" }, { 1256, "ar dv fa ps sd ug ur" },
         { 1257, "et lt lv" }, { 1258, "vi" }, { 874, "th" }, { 932, "ja" }, { 936, "za zh" }, { 949, "ko" },
-        { 0, "am as bh bn bo dz gu hi hy ii ka km kn ks lo ml mr my ne or pa sa si ta te" }
+        { SamePage, "am as bh bn bo dz gu hi hy ii ka km kn ks lo ml mr my ne or pa sa si ta te" }
     };
     for (int i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
         if (strstr(pages[i].codes, code.c_str()))
             return pages[i].page ? pages[i].page : now;
-    return 0;
+    return UnknownPage;
 }
 
 }
@@ -511,7 +517,7 @@ std::vector<ModLanguage> modLanguages()
         if (!name || !*name)
             continue;
         one.name = name;
-        one.page = modNumber(list + one.code + ".codepage", 0);
+        one.page = modNumber(list + one.code + ".codepage", UnknownPage);
         if (!one.page || !IsValidCodePage(one.page))
             one.page = standard;
         if (!IsValidCodePage(one.page))

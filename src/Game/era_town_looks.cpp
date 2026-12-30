@@ -20,7 +20,10 @@ const char lookColumn[] = "town.look", closedColumn[] = "town.closed";
 enum { Looks = 4 };
 }
 
-int townLook(const town& city) { return plugins() ? Store::get(lookColumn, Store::ScopeTown, city.id) : 0; }
+int townLook(const town& city)
+{
+    return plugins() ? Store::get(lookColumn, Store::ScopeTown, city.id) : 0;
+}
 bool townClosed(const town& city) { return plugins() && Store::get(closedColumn, Store::ScopeTown, city.id) != 0; }
 
 void redrawTown(town& city)

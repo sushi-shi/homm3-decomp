@@ -64,7 +64,7 @@ static void showSkills(const hero& who, int first, SkillCard* cards, int count)
     memset(cards, 0, sizeof(*cards) * count);
     for (int i = 0; i < count; ++i) {
         SkillCard& card = cards[i];
-        card.skill = first + i < learned ? skills[first + i] : -1;
+        card.skill = first + i < learned ? skills[first + i] : eSecSkillNone;
         if (card.skill < 0)
             continue;
         card.rank = skillRank(&who, card.skill);
@@ -92,8 +92,8 @@ void offerCards(const int* offers, int count, SkillCard* cards)
 {
     memset(cards, 0, sizeof(*cards) * count);
     for (int i = 0; i < count; ++i) {
-        cards[i].skill = offers[i] < 0 ? -1 : offeredSkill(offers[i]);
-        cards[i].rank = offers[i] < 0 ? 0 : offeredRank(offers[i]);
+        cards[i].skill = offers[i] < 0 ? eSecSkillNone : offeredSkill(offers[i]);
+        cards[i].rank = offers[i] < 0 ? eMasteryNone : offeredRank(offers[i]);
     }
 }
 

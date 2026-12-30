@@ -148,8 +148,8 @@ void openScreen(Screen screen, int width, int height, const town* where, const s
     e.screen = screen;
     e.width = width;
     e.height = height;
-    e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1;
-    e.hero = screen == HeroScreen && s_hero ? int(s_hero->id) : -1;
+    e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : NO_PLAYER;
+    e.hero = screen == HeroScreen && s_hero ? int(s_hero->id) : eHeroNone;
     if (!where && screen == TownScreen && gpTownManager)
         where = gpTownManager->currTown;
     e.town = where ? int(where->id) : -1;
@@ -204,7 +204,7 @@ ScreenButton* draftButton(int number)
     return it == s_draft->buttons.end() ? NULL : &*it;
 }
 
-int draftScreen() { return s_draft ? int(s_draft->screen) : -1; }
+int draftScreen() { return s_draft ? int(s_draft->screen) : NoScreen; }
 
 int addDraft(const ScreenButton& one)
 {

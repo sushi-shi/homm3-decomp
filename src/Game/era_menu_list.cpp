@@ -384,11 +384,12 @@ bool g_lifted;
 
 void MenuList::readNotes()
 {
+    enum { Unnumbered = -1, MostNotes = 5 };
     std::vector<std::string> mods = installedMods();
     for (int m = 0; m < mods.size(); ++m) {
         std::string mod = mods[m];
         _strlwr(&mod[0]);
-        for (int i = -1; i < 5; ++i) {
+        for (int i = Unnumbered; i < MostNotes; ++i) {
             char number[12] = "";
             if (i >= 0)
                 sprintf(number, ".%d", i);
@@ -402,7 +403,7 @@ void MenuList::readNotes()
             note.place = place;
             note.mod = mod;
             note.translate(text);
-            note.hidden = keptNumber(note.key, 0) != 0;
+            note.hidden = keptNumber(note.key, false) != 0;
             m_notes.push_back(note);
             if (i < 0)
                 break;
@@ -469,7 +470,8 @@ MenuList::MenuList(heroWindow* window, int place)
         // The first ten have the keys 1 to 0.
         textButton* item = new textButton(Border, Border + i * Pitch, EntryWidth, EntryHeight, FirstEntryId + i,
                                           EntrySprite, caption(*m_entries[i]).c_str(), "medfont.fnt", button::eButtonNormal,
-                                          button::eButtonSelected, false, i < 10 ? KEYCODE_1 + i : 0, widget::BUTTON,
+                                          button::eButtonSelected, false, i < 10 ? KEYCODE_1 + i : 0,
+                                          widget::BUTTON,
                                           font::PRIMARY);
         // The menus mark the button under the mouse and know only their own when they take the mark away.
         item->set_highlighted_frame(button::eButtonNormal);
@@ -568,7 +570,7 @@ void MenuList::hideNote(bool all)
             ++place;
         if (all || i == m_note) {
             m_notes[i].hidden = true;
-            keepNumber(m_notes[i].key, 1);
+            keepNumber(m_notes[i].key, true);
         }
     }
     if (waiting().empty()) {
@@ -739,7 +741,7 @@ LinkKind linkTarget(const std::string& link, std::string& target)
         if (!size || size >= sizeof(path) || !insideMods(path) || strpbrk(path, "{}"))
             continue;
         const DWORD attributes = GetFileAttributesA(path);
-        if (attributes == DWORD(-1) || (attributes & FILE_ATTRIBUTE_DIRECTORY))
+        if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_DIRECTORY))
             continue;
         target = path;
         return FileLink;
@@ -768,7 +770,7 @@ void followLink(const std::string& link, const std::string& owner)
     if (showBox(box) != 1)
         return;
     const int result = linkOpener(target.c_str());
-    if (result > 32)
+    if (result > HINSTANCE_ERROR)
         return;
     char reason[400] = "";
     FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, result, 0, reason, sizeof(reason), NULL);

@@ -63,7 +63,7 @@ void refreshHealthBars()
     if (!barsVisible())
         return;
     const Settings& now = settings();
-    if (updateHealthKey(now.barHeld && (GetKeyState(now.barKey) & 0x8000)))
+    if (updateHealthKey(now.barHeld && (GetKeyState(now.barKey) & KEY_IS_DOWN)))
         gpCombatManager->DrawFrame();
 }
 

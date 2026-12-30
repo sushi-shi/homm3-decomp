@@ -28,6 +28,7 @@
 #include "textntry.h"
 #include "textscroller.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_help.h"
 #include "era_help_objects.h"
 #include "era_language.h"
@@ -52,7 +53,7 @@ const unsigned Middle = font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
 const unsigned LeftMiddle = font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
 const unsigned RightMiddle = font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
 
-int g_town = -1;
+int g_town = eTownNeutral;
 const heroWindow* g_quickTown;
 bool g_open;
 
@@ -109,7 +110,14 @@ namespace {
 
 // ---- what the mods write ----
 
-enum { Everywhere = -1, OtherContext = 6, Contexts = 6, MissingInRow = 32, MostArticles = 4096 };
+enum {
+    Everywhere = -1, AdventureContext = 1, HeroContext, TownContext, BattleContext, MenuContext, OtherContext,
+    Contexts = OtherContext, MissingInRow = 32, MostArticles = 4096
+};
+// The list beside the hotkeys has these two rows before those of the contexts.
+enum { AllContexts, EverywhereRow };
+// "tpthchk.def" marks what cannot be had, and the first frame of "SECSK32.def" and "itpa.def" is empty.
+enum { EmptyFrame = 0, CrossFrame = 1 };
 
 struct Hotkey {
     int mod, context;
@@ -143,9 +151,12 @@ int contextOf(const std::string& place)
     // FocusHotkey and the previews group it under Other (0x10008FB1).
     static const struct { const char* name; int context; } words[] = {
         { "all", Everywhere }, { "any", Everywhere }, { "global", Everywhere }, { "everywhere", Everywhere },
-        { "none", OtherContext }, { "adv_map", 1 }, { "adv_map_dlg", 1 }, { "adventure", 1 }, { "map", 1 }, { "hero", 2 },
-        { "hero_dlg", 2 }, { "town", 3 }, { "town_dlg", 3 }, { "city", 3 }, { "combat", 4 }, { "combat_dlg", 4 },
-        { "battle", 4 }, { "main_menu", 5 }, { "main_menu_dlg", 5 }, { "menu", 5 }
+        { "none", OtherContext }, { "adv_map", AdventureContext }, { "adv_map_dlg", AdventureContext },
+        { "adventure", AdventureContext }, { "map", AdventureContext },
+        { "hero", HeroContext }, { "hero_dlg", HeroContext },
+        { "town", TownContext }, { "town_dlg", TownContext }, { "city", TownContext }, { "combat", BattleContext },
+        { "combat_dlg", BattleContext }, { "battle", BattleContext }, { "main_menu", MenuContext },
+        { "main_menu_dlg", MenuContext }, { "menu", MenuContext }
     };
     if (!hasModText(place))
         return OtherContext;
@@ -155,7 +166,7 @@ int contextOf(const std::string& place)
             return words[i].context;
     char* end;
     const long number = strtol(word.c_str(), &end, 10);
-    if (*end || (number != Everywhere && (number < 1 || number > Contexts)))
+    if (*end || (number != Everywhere && (number < AdventureContext || number > Contexts)))
         return OtherContext;
     return int(number);
 }
@@ -200,7 +211,7 @@ void readThings(const std::string& article, Article& into)
         const std::string kind = lower(modText(place + ".kind"));
         Thing made;
         made.value = hasModText(place + ".value") ? modText(place + ".value") : "";
-        if (kind == "text" && !modNumber(place + ".overlay", 0)) {
+        if (kind == "text" && !modNumber(place + ".overlay", false)) {
             into.text += (into.text.empty() ? "" : "\n") + richText(made.value);
             continue;
         }
@@ -544,7 +555,7 @@ protected:
     virtual void act(int, int) { leave(0); }
 
 public:
-    GuideWindow() : PanelWindow(-1, -1, 620, 540)
+    GuideWindow() : PanelWindow(DIALOG_CENTER, DIALOG_CENTER, 620, 540)
     {
         append(articleText(helpText("guide.content").c_str(), 16, 48, 574, 432));
         ready();
@@ -605,10 +616,16 @@ public:
 
 enum { ModsPage = 100, KeysPage = 101, SearchPage = 0 };
 
+enum { SortName, SortId, SortOther };
+
 struct PageState {
-    int category, categoryTop, levels, sort, row, facets[2];
+    enum { Any = 0 };   // a category, level or filter that leaves nothing out
+    int category, categoryTop, levels, sort, row, facets[HelpObject::Facets];
     int framed;   // the search result, until the category changes
-    PageState() : category(0), categoryTop(-1), levels(0), sort(1), row(0), framed(-1) { facets[0] = facets[1] = 0; }
+    PageState() : category(Any), categoryTop(NotSet), levels(Any), sort(SortId), row(0), framed(-1)
+    {
+        facets[0] = facets[1] = Any;
+    }
 
     // RefreshCategories (0x10029320) counts the same filtered objects
     // as the grid, with each button's category in place of the active one.
@@ -627,8 +644,6 @@ struct Found {
     int mod;
     std::string title;
 };
-
-enum { SortName, SortId, SortOther };
 
 struct ObjectOrder {
     int table, sort;
@@ -655,7 +670,7 @@ struct ObjectOrder {
 
 class HelpWindow : public PanelWindow {
     enum {
-        Width = 800, Height = 600, ContentX = 250, ContentY = 72, ContentW = 542, ContentH = 482, FieldId = 100,
+        Width = SCREEN_WIDTH, Height = SCREEN_HEIGHT, ContentX = 250, ContentY = 72, ContentW = 542, ContentH = 482, FieldId = 100,
         CategoryPitch = 40, CategoryRows = 11, KeyRows = 19, KeyPitch = 24, ResultRows = 12, ResultPitch = 36,
         GridX = 258, GridY = 136, GridW = 508, GridH = 412, Levels = 8
     };
@@ -763,7 +778,8 @@ void HelpWindow::keepState(int page, const char* name, int value)
 }
 
 HelpWindow::HelpWindow(int town)
-    : PanelWindow(0, 0, Width, Height, false), m_page(ModsPage), m_back(ModsPage), m_mod(-1), m_context(0), m_scope(0), m_result(0),
+    : PanelWindow(0, 0, Width, Height, false), m_page(ModsPage), m_back(ModsPage), m_mod(NoRow),
+      m_context(AllContexts), m_scope(SearchPage), m_result(0),
       m_firstResult(0), m_target(-1), m_keepsPage(town < 0), m_shownText(NULL)
 {
     static const int tables[] = { HelpCreatures, HelpArtifacts, HelpHeroes, HelpSpells, HelpSkills, HelpTowns };
@@ -773,14 +789,14 @@ HelpWindow::HelpWindow(int town)
         // that are still present. Creatures' spells have their own category.
         const int page = tables[i];
         PageState& kept = m_states[page];
-        kept.category = max(0, keptState(page, "Category", 0));
-        kept.levels = keptState(page, "Levels", 0);
+        kept.category = max(0, keptState(page, "Category", PageState::Any));
+        kept.levels = keptState(page, "Levels", PageState::Any);
         const int lastSort = page == HelpSkills || page == HelpTowns ? SortId : SortOther;
         kept.sort = max(0, min(lastSort, keptState(page, "Sort", SortId)));
         kept.row = max(0, keptState(page, "Row", 0));
-        for (int facet = 0; facet < 2; ++facet) {
-            const int choice = keptState(page, facet ? "Facet1" : "Facet0", 0);
-            if (page == HelpSpells && !facet && choice == 3)
+        for (int facet = 0; facet < HelpObject::Facets; ++facet) {
+            const int choice = keptState(page, facet ? "Facet1" : "Facet0", PageState::Any);
+            if (page == HelpSpells && !facet && choice == SpellsOfCreatures)
                 continue;
             const std::string options = std::string("help.") + helpTableName(page) + ".facets." + numberText(facet) + ".options.";
             while (kept.facets[facet] < choice && hasModText(options + numberText(kept.facets[facet] + 1)))
@@ -791,7 +807,7 @@ HelpWindow::HelpWindow(int town)
         const ModHelp& read = m_library.mods[i];
         m_articles[read.folder] = max(0, min(int(read.articles.size()) - 1, keptNumber(("Help." + read.folder + ".Category").c_str(), 0)));
     }
-    m_context = max(0, min(Contexts + 1, keptNumber("Help.HotkeyContext", 0)));
+    m_context = max(0, min(Contexts + 1, keptNumber("Help.HotkeyContext", AllContexts)));
     m_keyTop = max(0, keptNumber("Help.HotkeyRow", 0));
     m_page = keptNumber("Help.LastPage", ModsPage);
     if (m_page != KeysPage && !table(m_page))
@@ -868,14 +884,14 @@ void HelpWindow::header()
     if (m_query.empty() && !m_field->focus)
         label(20, 38, 194, 20, helpText("ui.search_placeholder"), Small, font::PRIMARY, LeftMiddle);
     if (sprite("tpthchk.def")) {
-        Part& clear = icon(222, 40, "tpthchk.def", 1).does(ClearSearch).says(helpText("ui.clear"));
+        Part& clear = icon(222, 40, "tpthchk.def", CrossFrame).does(ClearSearch).says(helpText("ui.clear"));
         clear.atOnce = true;
     }
     for (int i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
         pressable(254 + i % 3 * 180, 10 + i / 3 * 28, 175, 24, "iHlpPage.def", pageName(pages[i]), Small, font::PRIMARY)
             .does(OpenPage, pages[i]).useless = m_page == pages[i];
     outline(13, 560, 34, 34);
-    icon(14, 561, "SECSK32.def", 0).does(Guide).says(helpText("ui.guide_hint")).text = richText("{~>CRCOMBAT.def:0:5}");
+    icon(14, 561, "SECSK32.def", EmptyFrame).does(Guide).says(helpText("ui.guide_hint")).text = richText("{~>CRCOMBAT.def:0:5}");
     outline(249, 560, 471, 34);
     outline(724, 560, 68, 34);
     pressable(725, 561, 66, 32, "iOkay32.def", "", Small, font::PRIMARY)
@@ -936,7 +952,7 @@ void HelpWindow::articlePage()
     buttons(names, article(), 76);
     const Article& shown = mod().articles[article()];
     if (shown.keys) {
-        keyRows(m_mod, 0);
+        keyRows(m_mod, AllContexts);
         return;
     }
     showText(shown);
@@ -975,10 +991,11 @@ void HelpWindow::articlePage()
 //   Battle
 void HelpWindow::keyRows(int mod, int context)
 {
-    static const int order[] = { Everywhere, 1, 2, 3, 4, 5, 6 };
+    static const int order[] = { Everywhere, AdventureContext, HeroContext, TownContext,
+                                 BattleContext, MenuContext, OtherContext };
     m_lines.clear();
     int i, c;
-    int target = -1;
+    int target = NoRow;
     for (c = 0; c < sizeof(order) / sizeof(order[0]); ++c) {
         if (context && order[context - 1] != order[c])
             continue;
@@ -1034,7 +1051,8 @@ void HelpWindow::keyRows(int mod, int context)
 
 std::vector<std::string> HelpWindow::categories(const std::vector<HelpObject>& all)
 {
-    enum { Towns = 9 };
+    // "SECSK32.def" has three frames for each skill behind the empty ones.
+    enum { Towns = 9, ExpertMagic = kNumMasteries * eSecSkillSchoolOfFireMagic + kNumMasteries - 1 };
     const PageState& now = state();
     const bool ofTowns = m_page == HelpCreatures || m_page == HelpHeroes;
     std::vector<std::string> names;
@@ -1052,9 +1070,10 @@ std::vector<std::string> HelpWindow::categories(const std::vector<HelpObject>& a
             count += now.includes(all[i], c);
         std::string picture;
         if (m_page == HelpSpells)
-            picture = font::PictureText("SECSK32.def", 0, c >= 1 && c <= 4 ? 3 * c + 44 : 0) + " ";
+            picture = font::PictureText("SECSK32.def", 0,
+                                        c >= 1 && c <= kNumSpellSchools ? kNumMasteries * c + ExpertMagic : EmptyFrame) + " ";
         else
-            picture = font::PictureText("itpa.def", 0, ofTowns && c <= Towns ? c * 2 : 0) + " ";
+            picture = font::PictureText("itpa.def", 0, ofTowns && c <= Towns ? c * 2 : EmptyFrame) + " ";
         // The released captions contain an alignment tag and a leading
         // space before the picture. The closing brace ends that span.
         names.push_back(font::AlignmentText(font::LEFT_JUSTIFIED) + " " + picture +
@@ -1066,13 +1085,13 @@ std::vector<std::string> HelpWindow::categories(const std::vector<HelpObject>& a
 //   [ value                | v ]
 void HelpWindow::selector(int x, int w, const std::string& text, int action, int value)
 {
-    enum { Y = 78, H = 24, Arrow = 22 };
+    enum { Y = 78, H = 24, Arrow = 22, ArrowFrame = 2 };
     // The separator covers the last column of the leather bevel.
     strip(x, Y, w - Arrow + 1, H, "", 50);
     label(x, Y, w - Arrow, H, text, Small, font::PRIMARY, Middle);
     outline(x, Y, w, H);
     outline(x + w - Arrow, Y, 1, H);
-    icon(x + w - Arrow + 3, Y + 4, "OVBUTN2.def", 2);
+    icon(x + w - Arrow + 3, Y + 4, "OVBUTN2.def", ArrowFrame);
     Part& whole = label(x, Y, w, H, "", Small, font::PRIMARY);
     whole.does(action, value).says(helpText("ui.dropdown_hint"));
     whole.atOnce = true;
@@ -1081,7 +1100,7 @@ void HelpWindow::selector(int x, int w, const std::string& text, int action, int
 void HelpWindow::tablePage()
 {
     static const char* const others[] = { "sort.faction_level_id", "sort.artifact", "sort.hero", "sort.level" };
-    enum { LineX = 258, SortW = 135, LineEnd = 784, LevelY = 108, LevelH = 22 };
+    enum { LineX = 258, SortW = 135, LineEnd = 784, LevelY = 108, LevelH = 22, AllLevels = -1 };
     PageState& now = state();
     int i;
     const std::vector<HelpObject>& all = helpObjects(m_page);
@@ -1089,7 +1108,7 @@ void HelpWindow::tablePage()
     for (i = 0; i < all.size(); ++i)
         most = max(most, all[i].level);
     most = min(most, int(Levels) - 1);
-    now.levels &= most ? (1 << (most + 1)) - 1 : 0;
+    now.levels &= most ? (1 << (most + 1)) - 1 : PageState::Any;
     const std::vector<std::string> names = categories(all);
     now.category = max(0, min(now.category, int(names.size()) - 1));
     buttons(names, now.category, 78);
@@ -1108,10 +1127,11 @@ void HelpWindow::tablePage()
     selector(LineX + sortLabel + 4, SortW - sortLabel - 4,
              helpText(now.sort == SortName ? "sort.name" : now.sort == SortId ? "sort.id" : other), ChooseSort, 0);
     int facets = 0;
-    while (facets < 2 && hasModText(place(("facets." + numberText(facets) + ".name").c_str())))
+    while (facets < HelpObject::Facets && hasModText(place(("facets." + numberText(facets) + ".name").c_str())))
         ++facets;
     if (most || facets) {
-        icon(LineX + SortW + 6, 82, "tpthchk.def", 1).does(Reset).says(helpText("ui.reset_filters")).atOnce = true;
+        icon(LineX + SortW + 6, 82, "tpthchk.def", CrossFrame)
+            .does(Reset).says(helpText("ui.reset_filters")).atOnce = true;
     }
     for (i = 0; i < facets; ++i) {
         const int start = LineX + SortW + 38, width = (LineEnd - start) / facets, left = start + i * width;
@@ -1126,7 +1146,7 @@ void HelpWindow::tablePage()
     }
     int countX = LineX;
     if (most) {
-        for (i = -1; i <= most; ++i) {
+        for (i = AllLevels; i <= most; ++i) {
             const bool on = i < 0 ? !now.levels : (now.levels >> i & 1) != 0;
             const int left = i < 0 ? LineX : 316 + i * 31, w = i < 0 ? 54 : 28;
             outline(left, LevelY, w, LevelH, on ? FrameColor : TableColor);
@@ -1151,7 +1171,8 @@ void HelpWindow::tablePage()
     //   |  +-----+  |
     //   | [ name  ] |
     const CSprite* sample = m_page == HelpHeroes ? NULL : sprite(m_page == HelpSpells ? "spells.def" : all[0].sprite);
-    int iconW = sample ? sample->GetWidth() : 58, iconH = sample ? sample->GetHeight() : 64;
+    int iconW = sample ? sample->GetWidth() : HERO_PORTRAIT_WIDTH,
+        iconH = sample ? sample->GetHeight() : HERO_PORTRAIT_HEIGHT;
     if (m_page == HelpArtifacts) {
         iconW = max(47, iconW);
         iconH = max(47, iconH);
@@ -1205,12 +1226,13 @@ void HelpWindow::tablePage()
         if (behind && behind->GetWidth() <= iconW && behind->GetHeight() <= iconH)
             icon(x + (cellW - behind->GetWidth()) / 2, y + (iconH - behind->GetHeight()) / 2, back, 0);
         if (!shown.sprite) {
-            plate(x + (cellW - 58) / 2, y, 58, 64, akHeroTraits[shown.id].m_large_portrait_name);
+            plate(x + (cellW - HERO_PORTRAIT_WIDTH) / 2, y, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
+                  akHeroTraits[shown.id].m_large_portrait_name);
         } else if (const CSprite* used = sprite(shown.sprite)) {
             icon(x + (cellW - used->GetWidth()) / 2, y + (iconH - used->GetHeight()) / 2, shown.sprite, shown.frame);
         }
         if (objectBanned(m_page, shown.id))
-            icon(x + (cellW + iconW) / 2 - 16, y + iconH - 16, "tpthchk.def", 1);
+            icon(x + (cellW + iconW) / 2 - 16, y + iconH - 16, "tpthchk.def", CrossFrame);
         strip(x, y + iconH + 2, cellW - 4, 32, shown.name);
         if (shown.id == now.framed)
             outline(x, y, cellW - 4, cellH - 2);
@@ -1277,10 +1299,10 @@ void HelpWindow::build()
         std::vector<std::string> names;
         names.push_back(helpText("ui.all"));
         names.push_back(contextName(Everywhere));
-        for (int c = 1; c <= Contexts; ++c)
+        for (int c = AdventureContext; c <= Contexts; ++c)
             names.push_back(contextName(c));
         buttons(names, m_context, 78);
-        keyRows(-1, m_context);
+        keyRows(NoRow, m_context);
     }
     // MainDlg creates ERAHDBAR.PCX at 0x1000d3d5. The last part holds
     // the text of the item under the pointer (DialogProc, 0x10011c80).
@@ -1317,7 +1339,7 @@ void HelpWindow::readIndex()
     for (i = 0; i < sizeof(tables) / sizeof(tables[0]); ++i) {
         const std::vector<HelpObject>& all = helpObjects(tables[i]);
         found.page = tables[i];
-        found.mod = -1;
+        found.mod = NoRow;
         for (k = 0; k < all.size(); ++k) {
             found.id = all[k].id;
             found.title = pageName(tables[i]) + " / " + all[k].name;
@@ -1387,7 +1409,7 @@ void HelpWindow::go(const Found& target)
         article() = found.id;
     } else if (found.page == KeysPage) {
         const int context = m_library.keys[found.id].context;
-        m_context = context == Everywhere ? 1 : context + 1;
+        m_context = context == Everywhere ? EverywhereRow : context + 1;
         m_target = found.id;
     } else {
         PageState& now = state();
@@ -1521,7 +1543,7 @@ void HelpWindow::choose(int action, int facet)
             list.rows.push_back(m_library.mods[i].name);
         list.kind = RowList::Mods;
         list.current = m_mod;
-        list.disabled = m_page == ModsPage ? m_mod : -1;
+        list.disabled = m_page == ModsPage ? m_mod : NoRow;
         list.x = 14;
         list.y = 34;
         list.w = 230;
@@ -1541,7 +1563,7 @@ void HelpWindow::choose(int action, int facet)
     // widget. Our pressed part already spans both.
     PageState& now = state();
     list.kind = RowList::Choices;
-    list.disabled = -1;
+    list.disabled = NoRow;
     list.x = pressed->x;
     list.y = pressed->y + pressed->h + 2;
     list.above = pressed->y - 2;
@@ -1617,7 +1639,7 @@ void HelpWindow::act(int action, int value)
         }
         break;
     case AnyLevel:
-        state().levels = 0;
+        state().levels = PageState::Any;
         state().row = 0;
         break;
     case Level:
@@ -1628,7 +1650,7 @@ void HelpWindow::act(int action, int value)
         // CatalogueSection::ProcessMessage, 0x1002a8f6. The category
         // stays chosen even when only the order changed.
         state().sort = SortId;
-        state().levels = state().facets[0] = state().facets[1] = 0;
+        state().levels = state().facets[0] = state().facets[1] = PageState::Any;
         state().row = 0;
         break;
     case OpenObject:
@@ -1745,12 +1767,12 @@ void HelpWindow::told(const message& msg)
 void helpAboutTown(const heroWindow* view, int townType)
 {
     g_quickTown = view;
-    g_town = view ? townType : -1;
+    g_town = view ? townType : eTownNeutral;
 }
 
 int townForHelp(const heroWindow* top)
 {
-    return top && top == g_quickTown ? g_town : -1;
+    return top && top == g_quickTown ? g_town : eTownNeutral;
 }
 
 void helpWindow()

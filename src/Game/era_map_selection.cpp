@@ -17,6 +17,7 @@
 #include "singleselectionpopups.h"
 #include "singleselectionwindow.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_generation.h"
 #include "bridge.h"
 #include "era_map_selection.h"
@@ -86,7 +87,7 @@ void MapSelection::rebuild(TSingleSelectionWindow& window, const THeroID* rememb
             (generated && (!roster[id] || (restricted && !allowed[id]))))
             continue;
         Setups::const_iterator it = setups.find(THeroID(id));
-        const int colors = it == setups.end() ? 255 : int(it->second.m_players.to_ulong());
+        const int colors = it == setups.end() ? ALL_PLAYERS_MASK : int(it->second.m_players.to_ulong());
         for (pos = 0; pos < kNumPlayers; ++pos)
             if (towns[pos] >= 0 && akHeroTraits[id].m_class >= 0 && akHeroTraits[id].m_class / 2 == towns[pos] && (colors & (1 << pos)))
                 add(pos, THeroID(id));
@@ -164,7 +165,8 @@ int MapSelection::page(int pos, int requested, THeroID (&shown)[PageSize])
 // The towns that a seat may choose. The first release has no Conflux.
 static int seatTowns(int pos, bool original)
 {
-    return gpGame->sMapHeader.PlayerSlotAttributes[pos].legal_alignments & (original ? 0xff : 0x1ff);
+    return gpGame->sMapHeader.PlayerSlotAttributes[pos].legal_alignments &
+           (original ? (1 << kNumRoETownTypes) - 1 : ALL_TOWN_TYPES_MASK);
 }
 
 namespace {
@@ -181,9 +183,9 @@ namespace {
 enum {
     PortraitWidth = SMALL_HERO_PORTRAIT_WIDTH, PortraitHeight = SMALL_HERO_PORTRAIT_HEIGHT,
     HorizontalStep = PortraitWidth + 3, VerticalStep = PortraitHeight + 3,
-    Inset = 18, TownPanel = 3 * HorizontalStep + 2 * Inset - 3,
-    HeroPanel = 4 * HorizontalStep + 2 * Inset - 3, HeroLeft = TownPanel + 8,
-    PanelHeight = 6 * VerticalStep + 2 * Inset - 3
+    Inset = 18, Rows = 6, TownColumns = 3, HeroColumns = 4, TownPanel = TownColumns * HorizontalStep + 2 * Inset - 3,
+    HeroPanel = HeroColumns * HorizontalStep + 2 * Inset - 3, HeroLeft = TownPanel + 8,
+    PanelHeight = Rows * VerticalStep + 2 * Inset - 3
 };
 
 class PortraitSlots : public border {
@@ -199,7 +201,7 @@ public:
     virtual void Draw() const
     {
         Bitmap16Bit& picture = *gpWindowManager->screenBitmap;
-        for (int row = 0; row < 6; ++row) {
+        for (int row = 0; row < Rows; ++row) {
             for (int column = 0; column < m_columns; ++column) {
                 int left = parentWindow->x + x + Inset + column * HorizontalStep;
                 int top = parentWindow->y + Inset + row * VerticalStep;
@@ -214,6 +216,7 @@ public:
 
 class SelectionWindow : public FrameWindow {
     enum { RandomTown = 100, FirstTown, RandomHero = 300, FirstHero = 400 };
+    enum { RandomMark = 0 };   // before those of the towns or heroes
     TSingleSelectionWindow& m_window;
     MapSelection& m_selection;
     int m_pos;
@@ -237,19 +240,19 @@ class SelectionWindow : public FrameWindow {
     {
         const bool change = m_window.CanChooseTown(m_pos);
         const int legal = seatTowns(m_pos, m_window.m_commonInstallLevel == GAME_CONTEXT_ROE);
-        m_townMark[0] = NULL;
+        m_townMark[RandomMark] = NULL;
         if (change) {
             append(new bitmapBorder(Inset, Inset, PortraitWidth, PortraitHeight, RandomTown,
                                     "HPSRAND0.PCX", widget::BITMAP_BORDER));
-            m_townMark[0] = mark(Inset, Inset);
+            m_townMark[RandomMark] = mark(Inset, Inset);
         }
-        int next = change ? 3 : 0;
+        int next = change ? TownColumns : 0;
         for (int i = 0; i < kNumTownTypes; ++i) {
             m_townMark[i + 1] = NULL;
             if (!(legal & (1 << i)))
                 continue;
-            const int left = Inset + next % 3 * HorizontalStep;
-            const int top = Inset + next / 3 * VerticalStep;
+            const int left = Inset + next % TownColumns * HorizontalStep;
+            const int top = Inset + next / TownColumns * VerticalStep;
             ++next;
             iconWidget* town = new iconWidget(left, top, PortraitWidth, PortraitHeight,
                                               FirstTown + i, "ITPA.def", i * 2 + 2);
@@ -263,10 +266,10 @@ class SelectionWindow : public FrameWindow {
     {
         append(new bitmapBorder(HeroLeft + Inset, Inset, PortraitWidth, PortraitHeight,
                                 RandomHero, "HPSRAND1.PCX", widget::BITMAP_BORDER));
-        m_heroMark[0] = mark(HeroLeft + Inset, Inset);
+        m_heroMark[RandomMark] = mark(HeroLeft + Inset, Inset);
         for (int i = 0; i < MapSelection::PageSize; ++i) {
-            const int left = HeroLeft + Inset + i % 4 * HorizontalStep;
-            const int top = Inset + (1 + i / 4) * VerticalStep;
+            const int left = HeroLeft + Inset + i % HeroColumns * HorizontalStep;
+            const int top = Inset + (1 + i / HeroColumns) * VerticalStep;
             m_portraits[i] = new bitmapBorder(left, top, PortraitWidth, PortraitHeight,
                                               FirstHero + i, "HPSRAND1.PCX", widget::BITMAP_BORDER);
             append(m_portraits[i]);
@@ -278,13 +281,13 @@ class SelectionWindow : public FrameWindow {
     {
         const TTownType town = m_window.GetDisplayTown(m_pos);
         int i;
-        for (i = -1; i < kNumTownTypes; ++i)
+        for (i = eTownNeutral; i < kNumTownTypes; ++i)
             if (m_townMark[i + 1])
                 m_townMark[i + 1]->set_visible(town == i);
         if (!m_heroes)
             return;
         const THeroID current = m_selection.selected(m_pos);
-        m_heroMark[0]->set_visible(current == eHeroNone);
+        m_heroMark[RandomMark]->set_visible(current == eHeroNone);
         m_page = m_selection.page(m_pos, page, m_shown);
         for (i = 0; i < MapSelection::PageSize; ++i) {
             const THeroID id = m_shown[i];
@@ -321,15 +324,15 @@ class SelectionWindow : public FrameWindow {
 
 public:
     SelectionWindow(TSingleSelectionWindow& window, int pos, bool showHeroes)
-        : FrameWindow(window.x + 48, -1, showHeroes ? HeroLeft + HeroPanel : TownPanel, PanelHeight, false),
+        : FrameWindow(window.x + 48, DIALOG_CENTER, showHeroes ? HeroLeft + HeroPanel : TownPanel, PanelHeight, false),
           m_window(window), m_selection(window.m_selection), m_pos(pos), m_heroes(showHeroes),
           m_page(0), m_closeOnRelease(NO_WIDGET_ID)
     {
         append(selectionPanel(0, TownPanel, PanelHeight));
-        append(new PortraitSlots(0, 3));
+        append(new PortraitSlots(0, TownColumns));
         if (m_heroes) {
             append(selectionPanel(HeroLeft, HeroPanel, PanelHeight));
-            append(new PortraitSlots(HeroLeft, 4));
+            append(new PortraitSlots(HeroLeft, HeroColumns));
             heroes();
         }
         towns();
@@ -398,10 +401,10 @@ static int number(const std::string& path, const char* section, const char* key,
 bool MapSelection::remember()
 {
     const std::string path = selectionFile();
-    const int enabled = number(path, "XXL", "RememberSettings", -1);
-    if (enabled == -1)
+    const int enabled = number(path, "XXL", "RememberSettings", NotSet);
+    if (enabled == NotSet)
         setRemember(false);
-    return enabled != 0 && enabled != -1;
+    return enabled != 0 && enabled != NotSet;
 }
 
 bool MapSelection::setRemember(bool on)
@@ -415,13 +418,14 @@ bool MapSelection::setRemember(bool on)
 // resolve the saved IDs only once every list has been rebuilt.
 bool MapSelection::restore(bool conflux, THeroID (&heroes)[kNumPlayers])
 {
+    enum { FileVersion = 1 };
     if (!m_firstRandomMap)
         return false;
     m_firstRandomMap = false;
     if (!remember())
         return false;
     const std::string path = selectionFile();
-    const bool saved = number(path, "XXL", "Version", 0) == 1;
+    const bool saved = number(path, "XXL", "Version", 0) == FileVersion;
     for (int i = 0; i < kNumPlayers; ++i) {
         heroes[i] = eHeroNone;
         if (!saved || gpGame->sSetup.playerPos[i] < 0)
@@ -430,12 +434,12 @@ bool MapSelection::restore(bool conflux, THeroID (&heroes)[kNumPlayers])
         sprintf(section, "Player%d", i);
         CNetPlayerHandlerPlayer& player = seat(i);
         // A town and a bonus are remembered only where the map leaves the choice.
-        const int town = number(path, section, "Town", -1), bonus = number(path, section, "Bonus", -1);
+        const int town = number(path, section, "Town", eTownNeutral), bonus = number(path, section, "Bonus", NotSet);
         if (player.m_townType < 0 && unsigned(town) < kNumTownTypes && (seatTowns(i, !conflux) & (1 << town)))
             player.m_townType = TTownType(town);
         if (player.m_startBonusIndex == NEW_MAP_BONUS_RANDOM && unsigned(bonus) <= NEW_MAP_BONUS_RANDOM)
             player.m_startBonusIndex = bonus;
-        const int id = number(path, section, "Hero", -1);
+        const int id = number(path, section, "Hero", eHeroNone);
         if (player.m_townType >= 0 && unsigned(id) < kNumHeroes)
             heroes[i] = THeroID(id);
     }

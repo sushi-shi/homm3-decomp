@@ -35,6 +35,7 @@ namespace {
 const char Logo[] = "rw_hmm3logo.pcx";
 const char Module[] = "random_wallpaper";
 enum { LogoX = 23, LogoY = 23, LogoWidth = 364, LogoHeight = 165, VersionId = 4700, LogoId = 4701 };
+enum { GreenColor = 34 };   // in game.pal
 
 // The names behind "rw_" are those of the mod, see ResourceManager::TPictureOwner.
 struct Series {
@@ -105,7 +106,7 @@ void addVersions(heroWindow* window)
     } parts[] = {
         { 0, 160, "ERA port v0.1.0", font::HEADING },   // the version in launcher/Cargo.toml
         { 582, 80, "Based on", font::HEADING },
-        { 661, 70, "ERA 2.306", font::CUSTOM_COLOR | 34 }   // green in game.pal
+        { 661, 70, "ERA 2.306", font::CUSTOM_COLOR | GreenColor }
     };
     font* letters = ResourceManager::GetFont("smalfont.fnt");
     const int h = letters->fs.height + 6;
