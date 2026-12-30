@@ -119,8 +119,10 @@ t_custom_campaign_window::t_custom_campaign_window()
         Widgets.push_back(m_countWidgets[i]);
     }
 
+    // The list's length is known once the campaigns are read.
+    const i32 provisionalPositions = 2;
     m_campaignSlider = new slider(376, hdLayout ? 88 : 92, SLIDER_FRAME_SIZE,
-                                hdLayout ? 479 : 480, widgetId++, 2,
+                                hdLayout ? 479 : 480, widgetId++, provisionalPositions,
                                 slider_change, slider::BLUE,
                                 CAMPAIGN_LIST_ROWS);
     m_campaignSlider->hide();
