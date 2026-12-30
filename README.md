@@ -32,9 +32,11 @@ copy of the game.
   and runs everything.
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
   describe the two independent settings and how to test them.
-- [HD fixes](docs/hd-fixes.md) lists the corrections that are always on.
-- [HD town windows](docs/hd-town.md) describes the army shortcuts and the
-  other additions to the town, hero and trade windows.
+- [HD fixes](docs/hd-fixes.md) lists the corrections that do not depend on
+  that setting, in every build or with the HD data folder.
+- The HD edition's additions: the [menus](docs/hd-menus.md), the
+  [adventure map](docs/hd-adventure.md), the [town, hero and trade
+  windows](docs/hd-town.md) and the [battle](docs/hd-combat.md).
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
   and data do, which paths are unreachable and what still runs.
 - [Shadow of Death and Complete](docs/versions.md) compares the rules
