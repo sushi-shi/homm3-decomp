@@ -50,7 +50,8 @@ end
 -- place of the attacker is counted down once more than the others.
 local function ignite(battle: W.Battle, stack: W.Stack, damage: number)
     mark.burn:set(stack, A.amount(mark.burn:get(stack) + damage))
-    stack:affect(spell.spontaneousCombustion, if battle:stacks(0)[1] == stack then 2 else 1, 3)
+    stack:affect(spell.spontaneousCombustion, if battle:stacks(C.side.attacker)[1] == stack then 2 else 1,
+        C.mastery.expert)
 end
 
 local function showFortune(stack: W.Stack, luck: number)
@@ -63,25 +64,25 @@ end
 
 -- What a Shield holds off once.
 local function capacity(mastery: C.Mastery, power: number, doubled: boolean): number
-    local points = if mastery == 5 then power * 15 + 150 else power * 10 + 100
+    local points = if mastery == C.mastery.grandmaster then power * 15 + 150 else power * 10 + 100
     return if doubled then points * 2 else points
 end
 
 local function steal(source: W.Stack, target: W.Stack)
-    local kind: Field.Theft = G.roll(1, 4)
-    if kind == 1 then
+    local kind: Field.Theft = G.roll(Field.theft.attack, Field.theft.damage)
+    if kind == Field.theft.attack then
         local loss = math.clamp(target.attack - 1, 0, 4)
         if loss == 0 then return end
         target.attack -= loss
         source.attack += loss
         ui:log(text.stealAttack({attack = loss}))
-    elseif kind == 2 then
+    elseif kind == Field.theft.defense then
         local loss = math.clamp(target.defense - 1, 0, 4)
         if loss == 0 then return end
         target.defense -= loss
         source.defense += loss
         ui:log(text.stealDefense({defense = loss}))
-    elseif kind == 3 then
+    elseif kind == Field.theft.speed then
         if target.speed <= 3 then return end
         target.speed -= 1
         source.speed += 1
@@ -100,8 +101,9 @@ end
 -- A Master's Fire Shield calls the elementals to the stack it protects.
 local function kindle(battle: W.Battle, aim: W.Stack, own: Field.Team?)
     local fire = rank(own, skill.schoolOfFireMagic)
-    if not own or fire < 4 or own.power <= 0 then return end
-    local rate = math.min(if fire == 5 then 65 else 50, own.power // 2 + (if fire == 5 then 20 else 10))
+    if not own or fire < C.mastery.master or own.power <= 0 then return end
+    local rate = math.min(if fire == C.mastery.grandmaster then 65 else 50,
+        own.power // 2 + (if fire == C.mastery.grandmaster then 20 else 10))
     if not A.chance(rate) then return end
     for _, hex in ipairs(Hex.neighbors(aim.hex)) do
         if battle:free(hex) then
@@ -121,14 +123,15 @@ local function exchange(b: Blow)
     local fireGuard, earthGuard = rank(foe, skill.schoolOfFireMagic), rank(foe, skill.schoolOfEarthMagic)
     local kind = Field.current(battle)
     local order = kind == "attack" or kind == "shoot"
-    if order and castOnce(other, spell.sorrow) and a:effect(spell.sorrow) ~= 0 and earthGuard >= 4 and d.tier > a.tier then
+    if order and castOnce(other, spell.sorrow) and a:effect(spell.sorrow) ~= 0 and earthGuard >= C.mastery.master
+        and d.tier > a.tier then
         local after = A.percent(b.amount, 100 - 5 * (d.tier - a.tier))
         if after > 0 then b.amount = after end
     end
-    if d:effect(spell.disruptiveRay) ~= 0 and air >= 4 then
-        b.amount = A.amount(b.amount + a.count * mark.ray:get(d) * (if air == 5 then 2 else 1))
+    if d:effect(spell.disruptiveRay) ~= 0 and air >= C.mastery.master then
+        b.amount = A.amount(b.amount + a.count * mark.ray:get(d) * (if air == C.mastery.grandmaster then 2 else 1))
     end
-    if castOnce(d.side, spell.toughSkin) and d:effect(spell.toughSkin) ~= 0 and earthGuard >= 4 then
+    if castOnce(d.side, spell.toughSkin) and d:effect(spell.toughSkin) ~= 0 and earthGuard >= C.mastery.master then
         -- Every second hit makes the skin a little harder.
         if mark.stoneHit:on(d) then
             d.defense += 1
@@ -137,15 +140,18 @@ local function exchange(b: Blow)
         end
         mark.stoneHit:mark(d, not mark.stoneHit:on(d))
     end
-    if order and own and castOnce(side, spell.prayer) and a:effect(spell.prayer) ~= 0 and water >= 4 and d:is(trait.undead) then
-        b.amount = A.percent(b.amount, math.min(125, own.power * 2 // 5 + (if water == 5 then 105 else 100)))
+    if order and own and castOnce(side, spell.prayer) and a:effect(spell.prayer) ~= 0 and water >= C.mastery.master
+        and d:is(trait.undead) then
+        b.amount = A.percent(b.amount,
+            math.min(125, own.power * 2 // 5 + (if water == C.mastery.grandmaster then 105 else 100)))
     end
     local weakRounds = mark.weakness:get(a) - 1
-    if weakRounds > 0 and a:effect(spell.weakness) ~= 0 and rank(foe, skill.schoolOfWaterMagic) >= 4 and b.amount > 0 then
+    if weakRounds > 0 and a:effect(spell.weakness) ~= 0
+        and rank(foe, skill.schoolOfWaterMagic) >= C.mastery.master and b.amount > 0 then
         b.amount = math.max(1, A.percent(b.amount, 100 - 4 * weakRounds))
     end
     if foe and castOnce(other, spell.shield) and d:effect(spell.shield) ~= 0 and not mark.wardedBlow:on(d)
-        and not d:is(trait.summoned) and earthGuard >= 4 then
+        and not d:is(trait.summoned) and earthGuard >= C.mastery.master then
         local held = math.min(b.amount, capacity(earthGuard, foe.power, foe.leader.worn[C.item.dragonScaleShield]))
         b.amount -= held
         if b.amount == 0 then b.blocked = true end
@@ -153,22 +159,23 @@ local function exchange(b: Blow)
         ui:sound("CRUSDFND.wav")
         mark.wardedBlow:set(d, 1)
     end
-    if castOnce(other, spell.curse) and a:effect(spell.curse) ~= 0 and fireGuard >= 4 then
+    if castOnce(other, spell.curse) and a:effect(spell.curse) ~= 0 and fireGuard >= C.mastery.master then
         local count = 1
         for _, id in ipairs(ailments) do
             if a:effect(id) ~= 0 then count += 1 end
         end
         b.amount = A.percent(b.amount, 100 - 5 * count)
     end
-    if foe and castOnce(other, spell.misfortune) and a:effect(spell.misfortune) ~= 0 and fireGuard >= 4 and A.chance(25) then
-        local grand = fireGuard == 5
+    if foe and castOnce(other, spell.misfortune) and a:effect(spell.misfortune) ~= 0
+        and fireGuard >= C.mastery.master and A.chance(25) then
+        local grand = fireGuard == C.mastery.grandmaster
         b.amount -= A.percent(b.amount, math.min(if grand then 60 else 50, foe.power // 2 + (if grand then 25 else 20)))
         ui:sound("MISFORT.wav")
         a:show(C.effect.misfortune)
     end
-    if order and own and castOnce(side, spell.fortune) and a:effect(spell.fortune) ~= 0 and air >= 4
+    if order and own and castOnce(side, spell.fortune) and a:effect(spell.fortune) ~= 0 and air >= C.mastery.master
         and not Field.engine(a.creature) and not Field.engine(d.creature) and d:accepts(spell.fortune, d.side)
-        and A.chance(own.power // 2 + (if air == 5 then 30 else 20)) then
+        and A.chance(own.power // 2 + (if air == C.mastery.grandmaster then 30 else 20)) then
         steal(a, d)
     end
 end
@@ -181,7 +188,8 @@ local function leech(b: Blow)
         or Field.current(b.battle) ~= "attack" or not d:is(trait.alive) or pool <= 0 or b.kind ~= "melee"
         or Field.goal:get(b.battle) ~= d.id then return end
     mark.leech:set(a, 0)
-    local rate = own.power + (if b.amount >= pool and rank(own, skill.schoolOfEarthMagic) == 5 then 15 else 0)
+    local rate = own.power
+        + (if b.amount >= pool and rank(own, skill.schoolOfEarthMagic) == C.mastery.grandmaster then 15 else 0)
     local missing = math.max(0, a.initial * a.health - a.life)
     local healing = math.min(missing, pool, A.percent(b.amount, rate))
     if healing <= 0 then return end
@@ -218,13 +226,17 @@ local function react(b: Blow)
         and ((order == "attack" and melee) or (order == "shoot" and shot)) then
         local master = b.holder
         local mastery = rank(master, skill.schoolOfAirMagic)
-        if master and mastery >= 4 and A.chance(master.power + (if mastery == 5 then 40 else 20)) then mark.blinds:set(a, 1) end
+        if master and mastery >= C.mastery.master
+            and A.chance(master.power + (if mastery == C.mastery.grandmaster then 40 else 20)) then
+            mark.blinds:set(a, 1)
+        end
     end
     leech(b)
     if visible then
-        if plain and acting and own and castOnce(side, spell.mirth) and a:effect(spell.mirth) ~= 0 and water >= 4
+        if plain and acting and own and castOnce(side, spell.mirth) and a:effect(spell.mirth) ~= 0
+            and water >= C.mastery.master
             and mark.mirth:get(a) == battle.round + 1 then
-            b.amount = A.percent(b.amount, own.power // 2 + (if water == 5 then 110 else 100))
+            b.amount = A.percent(b.amount, own.power // 2 + (if water == C.mastery.grandmaster then 110 else 100))
             mark.mirth:set(a, 0)
         end
         local aim = battle:stack(Field.struck:get(battle))
@@ -233,7 +245,8 @@ local function react(b: Blow)
             kindle(battle, aim, if aim.side == d.side then foe else own)
         end
         if shot and order == "shoot" and foe and castOnce(d.side, spell.airShield) and d:effect(spell.airShield) ~= 0
-            and airGuard >= 4 and A.chance(foe.power // 10 + (if airGuard == 5 then 8 else 5)) then
+            and airGuard >= C.mastery.master
+            and A.chance(foe.power // 10 + (if airGuard == C.mastery.grandmaster then 8 else 5)) then
             avoid()
         end
     end
@@ -242,22 +255,24 @@ local function react(b: Blow)
         b.amount = A.amount(b.amount + own.hero.mana)
         mark.bless:set(a, 0)
     end
-    if shot and own and order == "shoot" and air >= 4 and a:effect(spell.precision) ~= 0 and mark.precision:on(a) then
+    if shot and own and order == "shoot" and air >= C.mastery.master and a:effect(spell.precision) ~= 0
+        and mark.precision:on(a) then
         d:show(C.effect.spontaneousCombustion)
         mark.precision:set(a, 0)
         local splash = A.percent(b.amount, own.power // 5 + 20)
         for _, stack in ipairs(beside(battle, d, d.side)) do
-            if splash > 0 then stack:lose(math.min(splash, stack.life), -1) end
+            if splash > 0 then stack:lose(math.min(splash, stack.life), C.effect.none) end
         end
     end
     if b.answer and direct and melee then
-        if order == "attack" and foe and d:effect(spell.frenzy) ~= 0 and fireGuard >= 4
-            and A.chance(foe.power // 5 + (if fireGuard == 5 then 30 else 20)) then
+        if order == "attack" and foe and d:effect(spell.frenzy) ~= 0 and fireGuard >= C.mastery.master
+            and A.chance(foe.power // 5 + (if fireGuard == C.mastery.grandmaster then 30 else 20)) then
             avoid()
         end
-        if own and castOnce(side, spell.counterstroke) and air >= 4 and a:effect(spell.counterstroke) ~= 0
-            and a:effectRank(spell.counterstroke) >= 3 then
-            b.amount = A.percent(b.amount, own.power // 3 + (if air == 5 then 120 else 110))
+        if own and castOnce(side, spell.counterstroke) and air >= C.mastery.master
+            and a:effect(spell.counterstroke) ~= 0
+            and a:effectRank(spell.counterstroke) >= C.mastery.expert then
+            b.amount = A.percent(b.amount, own.power // 3 + (if air == C.mastery.grandmaster then 120 else 110))
         end
     end
     -- What a Fire Shield will throw back.
@@ -274,8 +289,8 @@ end
 local function flames(own: Field.Team, upgrade: number): number
     local skills = own.leader.career.skills
     local fire = skills[skill.schoolOfFireMagic]
-    local rate = if fire == 5 then 125 elseif fire == 4 then 115 else 100
-    local n = A.percent(own.power * 15 + 50 * (1 + math.min(3, fire)), rate) + 50 * upgrade
+    local rate = if fire == C.mastery.grandmaster then 125 elseif fire == C.mastery.master then 115 else 100
+    local n = A.percent(own.power * 15 + 50 * (1 + math.min(C.mastery.expert, fire)), rate) + 50 * upgrade
     n = A.percent(n, 100 + 10 * skills[skill.sorcery])
     return if own.leader.worn[C.item.orbOfTempestuousFire] then A.percent(n, 125) else n
 end

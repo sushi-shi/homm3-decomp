@@ -17,7 +17,7 @@ local Notes = require("../battle/machine_notes")
 local Profiles = require("../battle/machine_profiles")
 local game, ui = W.game, W.ui
 
-local machine = Field.machine
+local machine, upgrade = Field.machine, Records.upgrade
 
 -- What the tent can still give in this battle, and what it has given. The
 -- windows ask the hero. The leader of a band has no fields of its own.
@@ -28,9 +28,9 @@ local function supply(hero: W.Hero, side: C.Side, amount: number)
 end
 
 local function gradeValue(grade: Records.Grade, first: C.Amount, second: C.Amount, last: C.Amount): C.Amount
-    if grade == 3 then return last end
-    if grade == 2 then return second end
-    if grade == 1 then return first end
+    if grade == Records.grade.ultimate then return last end
+    if grade == Records.grade.second then return second end
+    if grade == Records.grade.first then return first end
     return 0
 end
 
@@ -45,18 +45,24 @@ local shotsByRank = {1, 1, 2, 2, 3, 4}
 
 local function output(h: Records.Adventurer, plan: Records.Engineering): {shots: number, efficiency: number}
     local skills, levels = h.career.skills, plan.levels
-    local rate = 100 + 5 * skills[10] + plan.maintained + plan.resisted + A.efficiencyBonus(h)
+    local rate = 100 + 5 * skills[C.skill.siegeBallistics] + plan.maintained + plan.resisted + A.efficiencyBonus(h)
     for id = 0, #levels - 1 do
         if levels[id] > 0 then
             rate += B.design(id).grades[levels[id]].efficiency
         end
     end
-    if levels[9] == 3 then rate += 5 * (skills[10] + skills[20] + skills[27]) end
-    for _, id in ipairs({45, 42, 61, 65}) do
+    if levels[upgrade.fortification] == Records.grade.ultimate then
+        rate += 5 * (skills[C.skill.siegeBallistics] + skills[C.skill.battlefieldBallistics]
+            + skills[C.skill.firstAid])
+    end
+    for _, id in ipairs({
+        C.item.stillEyeOfTheDragon, C.item.dragonWingTabard, C.item.bowstringOfTheUnicornsMane,
+        C.item.emblemOfCognizance,
+    }) do
         if h.worn[id] then rate += 10 end
     end
-    local shots = shotsByRank[skills[20] + 1] + levels[1]
-    if h.worn[142] then
+    local shots = shotsByRank[skills[C.skill.battlefieldBallistics] + 1] + levels[upgrade.additionalShot]
+    if h.worn[C.item.miredInNeutrality] then
         rate += 15
         shots += 1
     end
@@ -72,22 +78,24 @@ local function output(h: Records.Adventurer, plan: Records.Engineering): {shots:
 end
 
 local function refill(h: Records.Adventurer, plan: Records.Engineering, mana: number, maximum: number): number
-    if not h.worn[5] and not h.worn[19] then return 0 end
-    local grade = plan.levels[16]
+    if not h.worn[C.item.ammoCart] and not h.worn[C.item.helmOfTheAlabasterUnicorn] then return 0 end
+    local grade = plan.levels[upgrade.replenishMana]
     local gain = gradeValue(grade, 5, 10, 30) + output(h, plan).efficiency // 20 - 5
-    if h.worn[5] then gain += 2 end
-    if h.worn[19] then gain += 5 end
-    if plan.levels[3] == 3 then gain += 20 end
-    if grade == 3 then maximum = math.max(maximum, 999) end
+    if h.worn[C.item.ammoCart] then gain += 2 end
+    if h.worn[C.item.helmOfTheAlabasterUnicorn] then gain += 5 end
+    if plan.levels[upgrade.supplyCart] == Records.grade.ultimate then gain += 20 end
+    if grade == Records.grade.ultimate then maximum = math.max(maximum, 999) end
     return math.max(0, math.min(gain, maximum - mana))
 end
 
 local function healing(h: Records.Adventurer, plan: Records.Engineering, officer: Records.Officer?): number
-    local rank = h.career.skills[27]
-    local hp = if rank > 0 then A.rankValue(27, rank) + h.level * (if h.level < 25 then 8 else 12) else 20
-    if h.specialty == 27 then hp = A.percent(hp, 110 + h.level) end
-    if officer and A.passive(officer, 1) then hp += A.percent(officer.level * 5, officer.traits[6]) end
-    hp = A.percent(hp, 100 + gradeValue(plan.levels[6], 25, 50, 50))
+    local rank = h.career.skills[C.skill.firstAid]
+    local hp = if rank > 0 then A.rankValue(C.skill.firstAid, rank) + h.level * (if h.level < 25 then 8 else 12) else 20
+    if h.specialty == C.skill.firstAid then hp = A.percent(hp, 110 + h.level) end
+    if officer and A.passive(officer, Records.passive.tentHealing) then
+        hp += A.percent(officer.level * 5, officer.traits[Records.trait.passive])
+    end
+    hp = A.percent(hp, 100 + gradeValue(plan.levels[upgrade.improvedTent], 25, 50, 50))
     return A.percent(hp, output(h, plan).efficiency)
 end
 
@@ -98,23 +106,24 @@ local function machineCard(gear: Gear, index: B.Machine, tent: Tent?): string
     local report = T.advanced_classes.workshop
     local stats = output(gear.leader, gear.plan)
     local text: string
-    if index == 0 then
+    if index == B.machine.ballista then
         text = report.ballistaReport({efficiency = stats.efficiency, shots = stats.shots})
-    elseif index == 1 then
+    elseif index == B.machine.ammoCart then
         text = report.cartReport({
             efficiency = stats.efficiency,
             mana = refill(gear.leader, gear.plan, gear.mana, gear.maximum),
         })
-    elseif index == 2 and tent then
+    elseif index == B.machine.firstAidTent and tent then
         local high = healing(gear.leader, gear.plan, tent.officer)
         text = report.tentInBattle({
             efficiency = stats.efficiency, low = high // 2, high = high, remaining = tent.capacity,
         })
-    elseif index == 2 then
+    elseif index == B.machine.firstAidTent then
         text = report.tentReport({efficiency = stats.efficiency, healed = gear.healed})
     else
         text = report.catapultReport({efficiency = stats.efficiency})
     end
+    -- The first improvement of the smith and that of the enchanter.
     for _, shop in ipairs({0, 12}) do
         for slot = 0, 2 do
             local id = shop + index * 3 + slot
@@ -129,22 +138,25 @@ end
 -- The box of a machine on the hero screen tells what the improvements do.
 -- The card of a machine on the hero screen. It comes before the notes of
 -- Machine Upgrades and holds them, because a click has only one box.
+-- Where the machines begin on the hero screen, whose slots count from 0.
+local firstMachineSlot = 13
 local kinds: {Profiles.Machine} = {"ballista", "cart", "tent", "catapult"}
 local function inspect(e: E.Clicked, r: E.ClickedResult)
-    local hero, index = e.hero, e.slot - 13
-    if not hero or not hero.owner or not hero.owner.present or index < 0 or index > 3 then return end
+    local hero, index = e.hero, e.slot - firstMachineSlot
+    if not hero or not hero.owner or not hero.owner.present or index < B.machine.ballista
+        or index > B.machine.all then return end
     local piece = hero:holds(e.slot + 1)
     local artifact = if piece then W.game:artifact(piece.artifact) else nil
-    if not artifact or artifact.id ~= (if index == 3 then 3 else index + 4) then return end
+    if not artifact
+        or artifact.id ~= (if index == B.machine.all then C.item.catapult else index + C.item.ballista) then return end
     r.handled = true
     local about = if G.enabled("machine_upgrades") then Notes.card(hero, kinds[index + 1]) else artifact.description
     W.ui:popup(about .. "\n\n" .. machineCard({
-        leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana,
-        healed = healed:get(hero),
+        leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana, healed = healed:get(hero),
     }, index, nil), {C.picture.artifact, artifact.id})
 end
 
-local machinePages: {B.Machine} = {3, 0, 2, 1}
+local machinePages: {B.Machine} = {B.machine.all, B.machine.ballista, B.machine.firstAidTent, B.machine.ammoCart}
 
 -- The creature window tells of an officer or of a machine of the class rules.
 local function describeStack(e: E.Describing, r: E.DescribingResult)
@@ -179,7 +191,7 @@ local function muster(e: E.BattleStarted, _: E.BattleStartedResult)
         local hero, levels = e.battle:hero(side), workshop(e.battle, side)
         if not hero or hero.guest or not levels then continue end
         local mask = 0
-        if levels[10] > 0 then
+        if levels[upgrade.maintainability] > 0 then
             for i, tool in ipairs(tools) do
                 if hero:wears(tool) then mask = bit32.bor(mask, bit32.lshift(1, i - 1)) end
             end
@@ -190,13 +202,13 @@ end
 
 local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
-    if not battle:human(0) and not battle:human(1) then return end
+    if not battle:human(C.side.attacker) and not battle:human(C.side.defender) then return end
     local grades: {Records.Grade} = {0, 0}
     for side = 0, 1 do
         local levels = workshop(battle, side)
         if not levels then continue end
-        grades[side + 1] = levels[11]
-        if levels[0] == 0 then continue end
+        grades[side + 1] = levels[upgrade.versatility]
+        if levels[upgrade.artificialGlory] == 0 then continue end
         for _, stack in ipairs(battle:stacks(side)) do
             if stack.creature == C.creature.ballista then stack:mark(C.trait.noMorale, false) end
         end
@@ -206,28 +218,28 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local function join(side: C.Side, index: B.Machine, hex: C.Hex, extra: C.Hex)
         local hero, kind = battle:hero(side), game:machine(machines[index + 1])
         if not hero or not kind or not hero:wears(tools[index + 1]) or battle:at(hex) or battle:at(extra) then return end
-        if kind:is(C.trait.doubleWide) and battle:at(hex + (if side == 0 then 1 else -1)) then return end
+        if kind:is(C.trait.doubleWide) and battle:at(hex + (if side == C.side.attacker then 1 else -1)) then return end
         battle:summon(side, kind.id, 1, hex)
     end
 
     local grade = grades[1]
     if grade > 0 then
-        join(0, 0, 51, 52)
-        join(0, 1, 18, 18)
-        join(0, 2, 153, 153)
+        join(C.side.attacker, B.machine.ballista, 51, 52)
+        join(C.side.attacker, B.machine.ammoCart, 18, 18)
+        join(C.side.attacker, B.machine.firstAidTent, 153, 153)
     end
-    if grade == 3 and battle.surrounded then
-        join(0, 0, 119, 120)
-        join(0, 1, 168, 168)
-        join(0, 2, 32, 33)
+    if grade == Records.grade.ultimate and battle.surrounded then
+        join(C.side.attacker, B.machine.ballista, 119, 120)
+        join(C.side.attacker, B.machine.ammoCart, 168, 168)
+        join(C.side.attacker, B.machine.firstAidTent, 32, 33)
     end
     if grades[2] > 0 then
-        join(1, 0, 67, 66)
-        join(1, 1, 32, 32)
-        join(1, 2, 169, 169)
+        join(C.side.defender, B.machine.ballista, 67, 66)
+        join(C.side.defender, B.machine.ammoCart, 32, 32)
+        join(C.side.defender, B.machine.firstAidTent, 169, 169)
     end
-    if grade >= 2 and battle.surrounded then
-        for _, stack in ipairs(battle:stacks(0)) do
+    if grade >= Records.grade.second and battle.surrounded then
+        for _, stack in ipairs(battle:stacks(C.side.attacker)) do
             if not machine(stack.creature) then continue end
             stack.health += 400
             stack.attack += 10
@@ -237,7 +249,10 @@ local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 local treatmentStats = {"attack", "defense", "health", "damage", "speed"}
-local treatmentRolls: {Field.Treatment} = {0, 0, 1, 1, 2, 3, 4}
+local treatmentRolls: {Field.Treatment} = {
+    Field.treatment.attack, Field.treatment.attack, Field.treatment.defense, Field.treatment.defense,
+    Field.treatment.health, Field.treatment.damage, Field.treatment.speed,
+}
 local overhealGains: {[Records.Grade]: {number}} = {
     {6, 5, 4, 3, 2, 1, 1},
     {10, 7, 6, 5, 3, 2, 2},
@@ -268,7 +283,7 @@ local function treat(battle: W.Battle, target: W.Stack)
     if wound > 0 then target.wound = math.min(wound, health - 1) end
     if not hero.guest then healed:set(hero, math.min(2147483647, healed:get(hero) + hp)) end
     local learned: string? = nil
-    if left > 0 and plan.levels[8] == 3 and A.chance(50) then
+    if left > 0 and plan.levels[upgrade.treatment] == Records.grade.ultimate and A.chance(50) then
         local stat = treatmentRolls[1 + G.roll(0, 6)]
         local field = Field.treated(target.creature, stat)
         field:set(hero, math.min(1000, field:get(hero) + 1))
@@ -276,7 +291,7 @@ local function treat(battle: W.Battle, target: W.Stack)
     end
     if learned then ui:log(learned) end
     ui:log(if raised == 1 then text.restoredOne({hp = hp}) else text.restored({hp = hp, troops = raised}))
-    local over = plan.levels[19]
+    local over = plan.levels[upgrade.overheal]
     if over > 0 and left > 0 and short and not Commanders.figure(target.creature) and tier >= 1 and tier <= 7 then
         local extra = overhealGains[over][tier]
         if A.chance(overhealOdds[tier] + gradeValue(over, 0, 10, 25)) then
@@ -309,26 +324,29 @@ local function medicine(e: E.Aiming, _: E.AimingResult)
     local levels = workshop(battle, battle.control)
     if not levels then return end
     if machine.creature == C.creature.ballista and e.order == "shoot" then
-        if Field.played(battle) and machine.count == 1 and A.chance(gradeValue(levels[0], 10, 20, 20)) then eager:set(machine, 1) end
+        if Field.played(battle) and machine.count == 1
+            and A.chance(gradeValue(levels[upgrade.artificialGlory], 10, 20, 20)) then
+            eager:set(machine, 1)
+        end
         return
     end
-    local grade = levels[18]
+    local grade = levels[upgrade.herbalism]
     if machine.creature ~= C.creature.firstAidTent or e.order ~= "heal" or not target or not target.alive or grade == 0 then return end
     for _, id in ipairs(ailments) do
         if target:effect(id) > 0 then target:dispel(id) end
     end
-    if grade >= 2 then
-        local strength = if grade == 2 then 3 else 5
+    if grade >= Records.grade.second then
+        local strength = if grade == Records.grade.second then 3 else 5
         target.attack += strength
         target.defense += strength
     end
-    if grade == 3 then
+    if grade == Records.grade.ultimate then
         target.speed += 1
         target.health += 2
     end
 end
 
-local moraleText = 34
+local moraleText = C.phrase.goodMoraleFormat
 local function served(e: E.Ordered, _: E.OrderedResult)
     local battle, machine, target = e.battle, e.stack, e.target
     if not machine or battle.placement or not machine.alive then return end
@@ -346,9 +364,11 @@ local function served(e: E.Ordered, _: E.OrderedResult)
             ui:log(game:phrase(moraleText, {machine.name}) or "")
         end
     end
-    local first = battle.round == 1 and levels[0] == 3 and rushed:get(machine) ~= battle.round
+    local first = battle.round == 1 and levels[upgrade.artificialGlory] == Records.grade.ultimate
+        and rushed:get(machine) ~= battle.round
         and (tent or machine.creature == C.creature.ballista)
-    local second = tent and levels[6] == 3 and assisted:get(machine) ~= battle.round
+    local second = tent and levels[upgrade.improvedTent] == Records.grade.ultimate
+        and assisted:get(machine) ~= battle.round
     if not first and not second then return end
     if first then rushed:set(machine, battle.round) end
     if second then assisted:set(machine, battle.round) end

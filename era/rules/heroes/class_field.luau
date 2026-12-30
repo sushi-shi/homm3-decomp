@@ -53,14 +53,14 @@ local spells = 70
 -- and whether it was so in this round.
 local inBattle: {[C.Spell]: Flag}, inRound: {[C.Spell]: Flag} = {}, {}
 local combatSpells: {C.Spell} = {}
-for id = 10, spells - 1 do
+for id = C.spell.firstCombatSpell, spells - 1 do
     table.insert(combatSpells, id)
     inBattle[id] = side("cast." .. tostring(id)) :: Flag
     inRound[id] = side("round." .. tostring(id)) :: Flag
 end
 -- The spells that a specialist cannot cast until the next round.
 local closed: {[C.Spell]: Flag} = {}
-for id = 10, spells - 1 do closed[id] = side("closed." .. tostring(id)) :: Flag end
+for id = C.spell.firstCombatSpell, spells - 1 do closed[id] = side("closed." .. tostring(id)) :: Flag end
 
 export type Head = {
     read side: C.Side, read hero: W.Hero, read leader: Records.Adventurer, read power: number,
@@ -73,7 +73,7 @@ export type Team = Head & {read officer: Records.Officer}
 local function head(battle: W.Battle, number: C.Side): Head?
     local hero = battle:hero(number)
     if not hero then return nil end
-    return {side = number, hero = hero, leader = Facts.leader(hero), power = hero:primary(2)}
+    return {side = number, hero = hero, leader = Facts.leader(hero), power = hero:primary(C.primary.power)}
 end
 
 -- The officer that stands in the battle or has fallen in it.
@@ -106,7 +106,7 @@ local function rank(own: Head?, skill: C.Skill): C.Mastery
 end
 
 local function played(battle: W.Battle): boolean
-    return battle:human(0) or battle:human(1)
+    return battle:human(C.side.attacker) or battle:human(C.side.defender)
 end
 
 -- What a rule says and shows at a stack. An unseen battle has neither.
@@ -172,9 +172,11 @@ end
 local function stack(name: string): PerStack
     return State.stack("classes." .. name)
 end
+-- Bad luck among the percentages of `mark.fortune`.
+local badLuck = -1
 local mark = table.freeze({
     -- What the stack has drawn for the blows of the present order: its luck in
-    -- percent, -1 for bad luck, and how many blows it adds.
+    -- percent or `badLuck`, and how many blows it adds.
     fortune = stack("fortune"), strikes = stack("strikes"),
     -- The health that the present blow gives back, the damage that it dealt
     -- to a neighbor and what a Fire Shield makes of that.
@@ -222,7 +224,7 @@ end
 local fire = State.battle("classes.fire")
 
 return table.freeze({
-    treatment = treatment, report = report, theft = theft, overture = overture,
+    treatment = treatment, report = report, theft = theft, overture = overture, badLuck = badLuck,
     ledger = ledger, fire = fire, begin = begin, head = head, chief = chief, team = team, nurse = nurse, rank = rank, played = played, cue = cue,
     machine = machine, engine = engine, power = power, treated = treated, current = current, give = give, actor = actor, goal = goal, struck = struck,
     commander = commander, mark = mark,
