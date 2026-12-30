@@ -73,7 +73,8 @@ type_point squarePoint(int id);
 // A fighter is one of two armies between HeroFights and HeroFought, such as
 // a band, which has no army of its own on the map.
 enum Holder {
-    HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank, HeldByBox, HeldByBand, HeldByFighter
+    HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank, HeldByBox, HeldByBand, HeldByFighter,
+    HeldByTreasure
 };
 int armyOf(Holder holder, int index);
 Holder holderOf(int army);

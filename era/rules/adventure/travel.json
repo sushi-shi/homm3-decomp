@@ -31,14 +31,18 @@
       "report": "Scouts' report",
       "inspectHint": "Inspect nearby treasure.",
       "rewardHint": "Increase resource rewards.",
-      "blank": "The message is blank.",
       "emptySite": "{site} is empty.",
       "knownSpell": "{spell} (known)",
       "guard": "{count:int} {troops}",
       "extra": "Sorcery adds {amount:int}."
     },
     "events": {
-      "AdventureLook": {"rule": "sorcery_scouting.inspect", "priority": 550},
+      "Clicked": {
+        "rule": "sorcery_scouting.inspect", "priority": 550,
+        "when": {"screen": "adventure", "item": "map", "right": true, "shift": false, "ctrl": false, "alt": false}
+      },
+      "TurnStarted": "sorcery_scouting.dawn",
+      "TurnEnded": "sorcery_scouting.dusk",
       "Taking": {"rule": "sorcery_scouting.enrich", "priority": 550}
     },
     "attributes": ["limit", "reward"],

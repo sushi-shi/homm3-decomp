@@ -1,5 +1,4 @@
 #include "era_hooks.h"
-#include "era_sorcery.h"
 #include "era_options.h"
 #include "era.h"
 #include "era_sites.h"
@@ -2691,7 +2690,6 @@ static void mark_strategic_map(
 
     for (i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
-        Era::inspectAdventure(current_hero, point, false);
         cell = gpAdvManager->GetCell(point);
         type = cell->type;
         if (!(GetMapExtra(point)

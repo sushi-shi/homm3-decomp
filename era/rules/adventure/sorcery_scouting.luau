@@ -5,14 +5,10 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local State = require("../api/state")
 local W = require("../api/world")
-local Site = require("./site_codes")
 local Abyss = require("../scenario/abyss")
 
-local picture = C.picture
-local function show(p: E.Picture, kind: number, id: number)
-    p.kind = kind
-    p.id = id
-end
+local sorcery, text = C.skill.sorcery, T.treasure_sense
+local picture, gold = C.picture, C.resource.gold
 
 local function extra(resource: number, level: number, mastery: number): number
     if mastery < 2 then return 0 end
@@ -29,148 +25,181 @@ local function enrich(e: E.Taking, _: E.TakingResult)
     local hero, place = e.hero, e.object
     local owner = if hero then hero.owner else nil
     if not hero or not place or not owner then return end
-    local rank = hero:skill(C.skill.sorcery)
+    local rank = hero:skill(sorcery)
     if rank < 2 then return end
     if place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0 then
         place.amount = math.min(7500, place.amount + 500 * (rank - 1))
     elseif place.site == C.object.resource then
         local id = place.resource
-        local more = extra(id, hero.level, rank) * (if id == C.resource.gold then 100 else 1)
+        local more = extra(id, hero.level, rank) * (if id == gold then 100 else 1)
         if more <= 0 then return end
         place.amount += more
         if e.human and not muted:on(owner) then
-            W.ui:message(T.treasure_sense.bonus({amount = more, resource = W.game:resourceName(id) or ""}),
+            W.ui:message(text.bonus({amount = more, resource = W.game:resourceName(id) or ""}),
                 {id, place.amount})
         end
     end
 end
 
-local reveal: {[number]: boolean} = {
-    [Site.shrine1] = true, [Site.shrine2] = true, [Site.shrine3] = true,
-    [Site.witchHut] = true, [Site.treeOfKnowledge] = true, [Site.bank] = true,
-    [Site.sepulcher] = true, [Site.dragonCity] = true, [Site.derelictShip] = true,
-    [Site.shipwreck] = true, [Site.university] = true,
+local site = C.object
+-- The game tells about these itself once the player knows them.
+local known = {
+    site.shrine1, site.shrine2, site.shrine3, site.witchHut, site.treeOfKnowledge, site.university,
+    site.creatureBank, site.crypt, site.dragonUtopia, site.derelictShip, site.shipwreck,
 }
-local remote: {[number]: boolean} = {
-    [Site.trainingGrounds] = true, [Site.powerSchool] = true, [Site.gardenOfRevelation] = true,
-    [Site.mysticalGarden] = true, [Site.waterWheel] = true, [Site.windmill] = true, [Site.warehouse] = true,
+-- These a hero can visit from afar. 142 are the warehouses.
+local afar = {
+    site.learningStone, site.schoolOfPower, site.gardenOfRevelation,
+    site.mysticalGarden, site.waterWheel, site.windmill, 142,
 }
-local treasure: {[number]: boolean} = {
-    [Site.resource] = true, [Site.campfire] = true, [Site.artifact] = true, [Site.scroll] = true,
-    [Site.scholar] = true, [Site.pyramid] = true, [Site.survivor] = true, [Site.seaChest] = true,
-    [Site.wagon] = true, [Site.corpse] = true, [Site.leanTo] = true, [Site.warriorTomb] = true,
+local prizes = {
+    site.resource, site.campfire, site.artifact, site.spellScroll, site.scholar, site.pyramid, site.shipwreckSurvivor,
+    site.flotsam, site.seaChest, site.wagon, site.corpse, site.leanTo, site.warriorsTomb,
 }
 
-local function visit(e: E.AdventureLook, r: E.AdventureLookResult)
-    local amount, name = e.amount, e.name
-    local place = W.game:square(e.x, e.y, e.z)
-    if e.object == Site.warehouse and place and place.object then name = Abyss.title(place.object) end
-    if e.object == Site.mysticalGarden and e.item ~= C.resource.mithril and e.available then
-        amount = if e.item == C.resource.gold then 500 else 5
-    end
-    r.seen = e.object == Site.mysticalGarden and amount <= 0 and e.human
-    local mine = e.owner == e.player or e.object == Site.trainingGrounds or e.object == Site.powerSchool
-        or e.object == Site.gardenOfRevelation
-    if amount <= 0 and (not e.flagged or mine) then return end
-    if e.skills[C.skill.sorcery] >= 3 then
-        r.action = "visit"
-        if e.flagged then r.radius = 3 end
-        if not e.human then
-            r.movement = 1
-            return
-        end
-        r.prompt = T.treasure_sense.visit({site = name})
-    else
-        if not e.human then return end
-        r.action = "inspect"
-        r.prompt = name
-    end
-    if amount > 0 then show(r.pictures[0], e.item, amount) end
+-- Better scouts look farther, but never to the other level of the map.
+local function reaches(hero: W.Hero, owner: W.Player, place: W.Object): boolean
+    local home, rank = hero.square, hero:skill(sorcery)
+    if not home or rank == 0 or place.kind ~= place.site or place.z ~= home.z or not owner:sees(place.square) then return false end
+    local reach = G.measure("limit", 0, {rank = rank, level = hero.level, high = 1000})
+    return (home.x - place.x) ^ 2 + (home.y - place.y) ^ 2 < reach * reach
 end
 
-local function prize(e: E.AdventureLook, r: E.AdventureLookResult, message: string): string
-    local text = T.treasure_sense
-    local icon = r.pictures[0]
-    if e.award == "primary" then
-        show(icon, picture.attack + e.item, 1)
-    elseif e.award == "skill" then
-        show(icon, picture.skill, 3 * e.item + 3 + (if e.rank < 3 then e.rank else 0))
-    elseif e.award == "spell" then
-        show(icon, picture.spell, e.item)
-        if e.label ~= "" then
-            message ..= "\n" .. (if e.known then text.knownSpell({spell = e.label}) else e.label)
-        end
-    elseif e.award == "resource" then
-        local pile = e.object == Site.resource
-        local scale = if pile and e.item == C.resource.gold then 100 else 1
-        local bonus = if pile then extra(e.item, e.level, e.skills[C.skill.sorcery]) else 0
-        local amount = if e.object == Site.seaChest then 1500 else e.amount * scale
-        show(icon, e.item, math.min(2147483647, amount))
-        if bonus > 0 then message ..= "\n" .. text.extra({amount = bonus * scale}) end
-        if e.object == Site.campfire then show(r.pictures[1], C.resource.gold, e.amount * 100) end
-    elseif e.award == "artifact" then
-        show(icon, picture.artifact, e.item)
-        if e.text ~= "" then message ..= "\n" .. e.text end
-        if e.object == Site.seaChest then show(r.pictures[1], C.resource.gold, 1000) end
-    else
-        message = text.emptySite({site = message})
-    end
-    return message
+-- What a visit would bring now: a kind of picture and its number. Nothing for
+-- a site that has no more to give to this hero.
+local function gain(hero: W.Hero, place: W.Object): (number, number)
+    local kind = place.site
+    if kind == site.learningStone then return picture.experience, place:experience(hero) end
+    if kind == site.schoolOfPower then return picture.power, if place:visitedBy(hero) then 0 else 1 end
+    if kind == site.gardenOfRevelation then return picture.knowledge, if place:visitedBy(hero) then 0 else 1 end
+    return place.resource, place.amount
 end
 
-local function inspect(e: E.AdventureLook, r: E.AdventureLookResult)
-    if not e.visible or not e.sameLevel then return end
-    local rank = e.skills[C.skill.sorcery]
-    if rank <= 0 then return end
-    local reach = G.measure("limit", 0, {rank = rank, level = e.level, high = 1000})
-    if e.distanceSquared >= reach * reach then return end
-    if e.canReveal and reveal[e.object] then
-        r.action = "reveal"
-        return
-    elseif e.canVisit and remote[e.object] then
-        visit(e, r)
-        return
-    end
-    if not e.human then return end
-
-    local text = T.treasure_sense
-    local message = if e.name ~= "" then e.name else text.report()
-    if e.object == Site.sign or e.object == Site.oceanBottle then
-        message = if e.text ~= "" then e.text else text.blank()
-    elseif e.object == Site.flotsam then
-        if e.amount == 1 then
-            show(r.pictures[0], C.resource.wood, 5)
-        elseif e.amount == 2 or e.amount == 3 then
-            show(r.pictures[0], C.resource.wood, 5 * (e.amount - 1))
-            show(r.pictures[1], C.resource.gold, 100 * (e.amount - 1))
-        else
-            message = text.emptySite({site = message})
-        end
-    elseif e.object == Site.chest then
-        if e.award == "artifact" then
-            show(r.pictures[0], picture.artifact, e.item)
-        elseif e.award == "resource" and e.amount > 500 then
-            show(r.pictures[0], C.resource.gold, e.amount)
-            show(r.pictures[1], picture.experience, e.amount - 500)
-        else
-            return
-        end
-    elseif treasure[e.object] then
-        if e.object == Site.pyramid and e.subtype ~= 0 then return end
-        message = prize(e, r, message)
-    else
-        return
-    end
-    local defenders = ""
-    for i = 0, #e.guards - 1 do
-        local stack = e.guards[i]
-        if stack.count > 0 then
-            defenders ..= text.guard({count = stack.count, troops = stack.name}) .. "\n"
-        end
-    end
-    if defenders ~= "" then message ..= "\n\n" .. e.guarded .. "\n" .. defenders end
-    r.prompt = message
-    r.action = "inspect"
+-- Sites with a flag are worth a visit for the flag alone.
+local function claimable(owner: W.Player, place: W.Object): boolean
+    local kind = place.site
+    return G.enabled("harvest_sites") and place.owner ~= owner and kind ~= site.learningStone
+        and kind ~= site.schoolOfPower and kind ~= site.gardenOfRevelation
 end
 
-return table.freeze({ inspect = inspect, enrich = enrich })
+local function call(hero: W.Hero, owner: W.Player, place: W.Object)
+    hero:meet(place)
+    if G.enabled("harvest_sites") and place.owner == owner then owner:reveal(place.square, 3) end
+end
+
+local function visit(hero: W.Hero, owner: W.Player, place: W.Object): boolean
+    local kind, amount = gain(hero, place)
+    if amount <= 0 and place.site == site.mysticalGarden then place:markKnown(owner) end
+    if amount <= 0 and not claimable(owner, place) then return false end
+    local name = if place.site == 142 then Abyss.title(place) else place.name
+    local pictures = if amount > 0 then {kind, amount} else {}
+    if hero:skill(sorcery) < 3 then W.ui:popup(name, pictures)
+    elseif W.ui:ask(text.visit({site = name}), pictures) then
+        call(hero, owner, place)
+        W.ui:refresh()
+    end
+    return true
+end
+
+local function lesson(hero: W.Hero, place: W.Object, pictures: {number}): string?
+    local skill, spell = place.lesson, if place.spell >= 0 then W.game:spell(place.spell) else nil
+    if place.talent >= 0 then
+        table.insert(pictures, picture.attack + place.talent)
+        table.insert(pictures, 1)
+    elseif skill >= 0 then
+        table.insert(pictures, picture.skill)
+        table.insert(pictures, 3 * skill + 3 + math.min(2, hero:skill(skill)))
+    elseif spell then
+        table.insert(pictures, picture.spell)
+        table.insert(pictures, spell.id)
+        local learned = place.site == site.pyramid and hero:knows(spell.id)
+        return if learned then text.knownSpell({spell = spell.name}) else spell.name
+    end
+    return nil
+end
+
+local function prize(hero: W.Hero, place: W.Object): (string, {number})
+    local message, pictures = place.name, {} :: {number}
+    local line = lesson(hero, place, pictures)
+    local artifact = if place.artifact >= 0 then W.game:artifact(place.artifact) else nil
+    if artifact then
+        table.insert(pictures, picture.artifact)
+        table.insert(pictures, artifact.id)
+        line = if place.site == site.artifact then artifact.description else nil
+    end
+    for id = 0, C.resource.mithril do
+        local amount = place:holds(id)
+        if amount <= 0 then continue end
+        table.insert(pictures, id)
+        table.insert(pictures, amount)
+        local bonus = if place.site == site.resource then extra(id, hero.level, hero:skill(sorcery)) else 0
+        if bonus > 0 then line = text.extra({amount = bonus * (if id == gold then 100 else 1)}) end
+    end
+    if #pictures == 0 then return text.emptySite({site = message}), pictures end
+    if line and line ~= "" then message ..= "\n" .. line end
+    local guards = place.guards
+    if guards then
+        message ..= "\n\n" .. (W.game:phrase(203, {}) or "")
+        for _, troop in ipairs(guards.troops) do
+            message ..= "\n" .. text.guard({
+                count = troop.count, troops = G.name(if troop.count == 1 then "unit" else "units", troop.creature),
+            })
+        end
+    end
+    return message, pictures
+end
+
+local function inspect(e: E.Clicked, r: E.ClickedResult)
+    local hero, owner, place = e.hero, e.player, e.object
+    if not hero or not owner or hero.owner ~= owner or not place or place.square == hero.square
+        or not reaches(hero, owner, place) then return end
+    local kind = place.site
+    if table.find(known, kind) then place:markKnown(owner)
+    elseif table.find(afar, kind) then r.handled = visit(hero, owner, place)
+    elseif kind == site.sign or kind == site.oceanBottle then
+        r.handled = true
+        W.ui:popup(place.inscription, {})
+    elseif kind == site.treasureChest and place.variant == 0 then
+        local artifact, amount = place.artifact, place.amount
+        local pictures = if artifact >= 0 then {picture.artifact, artifact}
+            else {gold, amount, picture.experience, amount - 500}
+        if artifact < 0 and amount <= 500 then return end
+        r.handled = true
+        W.ui:popup(place.name, pictures)
+    elseif table.find(prizes, kind) and (kind ~= site.pyramid or place.variant == 0) then
+        r.handled = true
+        W.ui:popup(prize(hero, place))
+    end
+end
+
+-- The heroes of the computer look around when its turn begins and once more
+-- when it ends.
+local function scout(e: E.TurnStarted | E.TurnEnded)
+    local owner = e.player
+    if not owner or owner.human then return end
+    local scouts: {W.Hero} = {}
+    for _, hero in ipairs(owner.heroes) do
+        if hero:skill(sorcery) > 0 then table.insert(scouts, hero) end
+    end
+    if #scouts == 0 then return end
+    for _, kind in ipairs(known) do
+        for _, place in ipairs(W.game:objects(kind)) do
+            for _, hero in ipairs(scouts) do
+                if reaches(hero, owner, place) then place:markKnown(owner) end
+            end
+        end
+    end
+    for _, kind in ipairs(afar) do
+        for _, place in ipairs(W.game:objects(kind)) do
+            for _, hero in ipairs(scouts) do
+                if hero.owner ~= owner or hero:skill(sorcery) < 3 or not reaches(hero, owner, place) then continue end
+                local _, amount = gain(hero, place)
+                if amount > 0 or claimable(owner, place) then call(hero, owner, place) end
+            end
+        end
+    end
+end
+local function dawn(e: E.TurnStarted, _: E.TurnStartedResult) scout(e) end
+local function dusk(e: E.TurnEnded, _: E.TurnEndedResult) scout(e) end
+
+return table.freeze({inspect = inspect, enrich = enrich, dawn = dawn, dusk = dusk})

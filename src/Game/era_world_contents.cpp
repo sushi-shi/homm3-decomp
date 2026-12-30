@@ -18,6 +18,9 @@
 #include "era_garrison.h"
 #include "era_mixed.h"
 #include "era_sites.h"
+#include "era_landmarks.h"
+#include "era_sorcery.h"
+#include "events.h"
 #include "resourcemanager.h"
 #include "seerhut.h"
 #include "winmgr.h"
@@ -83,7 +86,6 @@ int objectAmount(NewmapCell& self, Call& c)
         return number(c, self.objectIndex == GOLD ? count * 100 : count);
     }
     case CAMPFIRE: return number(c, int(self.extraInfo) >> 4);
-    case WINDMILL: return number(c, self.wind_mill_info.amount);
     case TREASURE_CHEST: return number(c, self.treasure_info.is_artifact ? 0 : self.treasure_info.gold_amount * 500);
     case MONSTER: return number(c, bandSize(self, squarePoint(c.id)));
     default: {
@@ -140,7 +142,6 @@ int objectResource(NewmapCell& self, Call& c)
     switch (self.type) {
     case RESOURCE: return number(c, self.objectIndex);
     case CAMPFIRE: return number(c, self.extraInfo & 15);
-    case WINDMILL: return number(c, self.wind_mill_info.resource);
     default: {
         const mine* source = mineAt(c);
         int resource, amount;
@@ -170,6 +171,52 @@ int objectResourceSet(NewmapCell& self, Call& c)
     }
 }
 
+int objectHolds(NewmapCell& self, Call& c)
+{
+    const int goods = c.args[0];
+    if (unsigned(goods) > NUM_RESOURCES)
+        return fault(c, "unknown resource");
+    const Uncovered below(&self);
+    int kind = WOOD, amount = 0, gold = 0;
+    switch (self.type) {
+    case RESOURCE:
+        kind = cachedMithril(&self) ? int(NUM_RESOURCES) : int(self.objectIndex);
+        amount = pileSize(&self) * (kind == GOLD ? 100 : 1);
+        break;
+    case CAMPFIRE:
+        kind = cachedMithril(&self) ? int(NUM_RESOURCES) : int(self.GetCampfireResource());
+        amount = pileSize(&self);
+        gold = 100 * amount;
+        break;
+    case TREASURE_CHEST:
+        gold = self.objectIndex || self.TreasureIsArtifact() ? 0 : int(self.GetTreasureSize());
+        break;
+    case FLOTSAM:
+        amount = self.extraInfo == FLOTSAM_LARGE ? 10 : self.extraInfo == FLOTSAM_NOTHING ? 0 : 5;
+        gold = self.extraInfo == FLOTSAM_LARGE ? 500 : self.extraInfo == FLOTSAM_WOOD_AND_GOLD ? 200 : 0;
+        break;
+    case SEA_CHEST:
+        gold = self.GetSeaChestReward() == const_sea_chest_artifact ? 1000 :
+            self.GetSeaChestReward() == const_sea_chest_gold ? 1500 : 0;
+        break;
+    case WAGON:
+        if (self.WagonIsFull() && !self.WagonHasArtifact()) {
+            kind = self.GetWagonResource();
+            amount = self.GetWagonAmount();
+        }
+        break;
+    case LEAN_TO:
+        kind = self.GetLeanToResource();
+        amount = self.GetLeanToAmount();
+        break;
+    default:
+        if (!siteStock(self, kind, amount))
+            amount = 0;
+        break;
+    }
+    return number(c, (goods == kind ? amount : 0) + (goods == GOLD ? gold : 0));
+}
+
 int objectArtifact(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
@@ -179,6 +226,9 @@ int objectArtifact(NewmapCell& self, Call& c)
     case SEA_CHEST:
         return number(c, self.GetSeaChestReward() == const_sea_chest_artifact ? int(self.sea_chest_info.artifact) : -1);
     case DEAD_GUY: return number(c, self.SkeletonHasTreasure() ? int(self.GetSkeletonArtifact()) : -1);
+    case SHIPWRECK_SURVIVOR: return number(c, int(self.extraInfo));
+    case WAGON: return number(c, self.WagonIsFull() && self.WagonHasArtifact() ? int(self.GetWagonArtifact()) : -1);
+    case WARRIOR_TOMB: return number(c, self.tomb_is_full() ? int(self.get_tomb_artifact()) : -1);
     case MONSTER: return number(c, read(MonsterLoot, tile(squarePoint(c.id))) - 1);
     default: return number(c, -1);
     }
@@ -210,6 +260,8 @@ int objectSpell(NewmapCell& self, Call& c)
         return number(c, self.GetShrineSpell());
     if (self.type == SCHOLAR && self.GetScholarAward() == const_scholar_spell)
         return number(c, unsigned(self.GetScholarSpell()) < kNumSpells ? int(self.GetScholarSpell()) : -1);
+    if (self.type == PYRAMID)
+        return number(c, !self.objectIndex && self.pyramid_is_guarded() ? int(self.get_pyramid_spell()) : -1);
     if (self.type != SPELL_SCROLL)
         return number(c, -1);
     // A scroll whose author's record is missing has no known spell.

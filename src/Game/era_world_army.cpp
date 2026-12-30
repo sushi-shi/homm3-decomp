@@ -107,6 +107,10 @@ armyGroup* findArmy(int id)
         std::vector<BlackBoxData>& boxes = gpGame->worldMap.BlackBoxList;
         return index < boxes.size() && boxes[index].HasCustomGuardians ? &boxes[index].Guardians : NULL;
     }
+    case HeldByTreasure: {
+        std::vector<TreasureData>& piles = gpGame->worldMap.CustomTreasureList;
+        return index < piles.size() && piles[index].HasCustomGuardians ? &piles[index].Guardians : NULL;
+    }
     case HeldByBand: return band(index);
     case HeldByFighter: return Encounter::army(index);
     default: return NULL;

@@ -739,16 +739,21 @@ get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure o
 var("Object", "amount", INT, "How much it holds: the gold of a pile or a chest, the units of another pile, a campfire "
     "or a windmill, or the size of a band, which can pass the 4,000 the map counts to. "
     "A water wheel, a mystical garden and a warehouse can only be read.")
+query("Object", "holds", [("resource", INT)], INT, "How much of a resource lies in a pile, a fire, a chest, flotsam, a wagon, "
+      "a lean-to or a mill, a garden or a warehouse for the hero who comes.")
+query("Object", "visitedBy", [("hero", Ref("Hero"))], BOOL, "Whether a hero has been to a place that teaches everybody "
+      "once: a school, a camp, a tower, a library, an arena, a Garden of Revelation or a Learning Stone.")
+query("Object", "experience", [("hero", Ref("Hero"))], INT, "What a Learning Stone gives a hero now, 0 after the visit.")
 var("Object", "resource", INT, "What a pile, a campfire, a mine, a mill or another weekly site gives, -1 for other objects. "
     "A campfire, a windmill and a mine can give something else.")
 get("Object", "yield", INT, "What a mine brings its owner today, with the week and its improvements.")
 get("Object", "name", TEXT, "What the game calls it.")
 command("Object", "close", [], "Shut a mine for good. It loses its owner, and a sign bars the entrance.")
-var("Object", "artifact", INT, "The artifact lying there, hidden in a chest, under a skeleton or carried by a band, -1 for "
-    "none.")
+var("Object", "artifact", INT, "The artifact lying there, hidden in a chest, a wagon, a tomb or under a skeleton, with a "
+    "survivor or carried by a band, -1 for none.")
 var("Object", "lesson", INT, "The secondary skill that a Witch Hut or a scholar teaches, -1 for none.")
 var("Object", "talent", INT, "The primary skill that a scholar teaches, -1 for none.")
-var("Object", "spell", INT, "The spell of a scroll, a shrine or a scholar, -1 for none. A shrine and a scroll on the ground can be given another.")
+var("Object", "spell", INT, "The spell of a scroll, a shrine, a scholar or a guarded pyramid, -1 for none. A shrine and a scroll on the ground can be given another.")
 var("Object", "mood", INT, "The temper of a band, 0 joins to 10 always fights.")
 var("Object", "steadfast", BOOL, "A band that never flees.")
 var("Object", "grows", BOOL, "A band that grows every week.")
@@ -785,7 +790,8 @@ command("Object", "remove", [("taken", BOOL)],
 get("Object", "owner", Ref("Player"), "The player whose flag flies there. Nothing for an object without a flag.")
 get("Object", "town", Ref("Town"), "The town, if the object is one.")
 get("Object", "guards", Ref("Army"),
-    "The troops that hold a mine, dwelling, garrison, bank, town, event or Pandora's Box, or that make up a band.")
+    "The troops that hold a mine, dwelling, garrison, bank, town, event or Pandora's Box, or that make up a band. "
+    "A pile, a scroll or an artifact can have guards of the map's author.")
 
 get("Object", "variant", INT, "Like `subtype`, but of the `site` below a hero or a boat.")
 query("Object", "known", [("player", Ref("Player"))], BOOL, "Whether a player knows what it offers, such as the spell of a shrine.")

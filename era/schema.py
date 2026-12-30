@@ -1290,19 +1290,6 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target s
 
 
 
-# A person right-clicks a map object, or a computer's hero considers it. A
-# remote visit needs the same target again after the question.
-siteDefender=record("SiteDefender",unit=creatureId,count=stock,name=Text(41))
-event("AdventureLook",dict(object=integer,subtype=integer,x=integer,y=integer,z=integer,
-      player=integer,hero=integer,available=bool,
-      level=integer,skills=Array(mastery,28),sameLevel=bool,distanceSquared=integer,visible=bool,human=bool,
-      canReveal=bool,canVisit=bool,flagged=bool,owner=integer,award=Choice("none primary skill spell resource artifact"),
-      item=integer,amount=integer,rarity=integer,rank=integer,known=bool,
-      name=Text(80),label=Text(120),text=Text(900),guarded=Text(60),guards=Array(siteDefender,7)),
-      dict(action=Choice("none inspect reveal visit"),seen=bool,prompt=Text(1600),pictures=Array(picture,2),
-           movement=Range(0,1),radius=Range(0,3)),query=True)
-
-
 # A click on a building or a selected row. The listener opening a
 # panel receives its input and close, including Escape. It can submit one
 # purchase on a click. A successful purchase returns a fresh snapshot for

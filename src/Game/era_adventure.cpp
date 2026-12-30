@@ -27,7 +27,6 @@
 #include "era_relics.h"
 #include "era_creatures.h"
 #include "era_career.h"
-#include "era_sorcery.h"
 #include "era_window.h"
 #include "era_dialog.h"
 #include "era_rewards.h"

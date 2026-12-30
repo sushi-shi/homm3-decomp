@@ -4,6 +4,7 @@
 #include "era_cells.h"
 #include "era_creature_bank.h"
 #include "era_sites.h"
+#include "era_visits.h"
 #include "era_options.h"
 #include "era_calendar.h"
 
@@ -32,14 +33,20 @@ int objectSquare(NewmapCell&, Call& c) { return handle(c, c.id); }
 static bool keepsVisitors(const NewmapCell& site)
 {
     switch (site.type) {
-    case FOUNTAIN_OF_FORTUNE: case PYRAMID: case SHRINE1: case SHRINE2: case SHRINE3: case TREE_OF_KNOWLEDGE:
+    case UNIVERSITY: case FOUNTAIN_OF_FORTUNE: case PYRAMID: case SHRINE1: case SHRINE2: case SHRINE3: case TREE_OF_KNOWLEDGE:
     case WAGON: case Warehouse: case WARRIOR_TOMB: case WATER_WHEEL: case WINDMILL: case WITCH_HUT: return true;
     default: return bankOf(site.type, site.objectIndex) >= 0;
     }
 }
 
+// What is inside a garden is told by a mark of the player, not of the garden.
+static bool gardenKept(const NewmapCell& self) { return self.type == MYSTICAL_GARDEN && unsigned(self.GetItemId()) < 32; }
+
 int objectKnown(NewmapCell& self, Call& c)
 {
+    if (gardenKept(self))
+        return number(c, findPlayer(c.args[0]) &&
+                             (gpGame->player[c.args[0]].MysticalGardenFlags & (1UL << self.GetItemId())) != 0);
     if (self.type == OBELISK)
         return number(c, findPlayer(c.args[0]) && unsigned(self.extraInfo) < sizeof(gpGame->obeliskPool) &&
                              (gpGame->obeliskPool[self.extraInfo] & (1 << c.args[0])));
@@ -50,10 +57,48 @@ int objectMarkKnown(NewmapCell& self, Call& c)
 {
     if (!findPlayer(c.args[0]))
         return fault(c, "nobody to remember the place");
+    if (gardenKept(self)) {
+        gpGame->player[c.args[0]].MysticalGardenFlags |= 1UL << self.GetItemId();
+        return Done;
+    }
     if (!keepsVisitors(self))
         return refuse(c, "nobody remembers a visit to this kind of object");
     self.item_id.visited_bits |= 1 << c.args[0];
     return Done;
+}
+
+// Every place of a kind has a number, and the hero a bit for each.
+int objectVisitedBy(NewmapCell& self, Call& c)
+{
+    const hero* who = findHero(c.args[0]);
+    if (!who)
+        return fault(c, "nobody who could have been here");
+    const Uncovered below(&self);
+    int place = int(self.extraInfo);
+    unsigned been = 0;
+    switch (self.type) {
+    case ARENA: been = who->ArenaFlags; break;
+    case DEFENSE_TOWER: been = who->DefenseTowerFlags; break;
+    case GARDEN_OF_REVELATION: been = who->GardenOfRevelationFlags; break;
+    case LIBRARY: been = who->LibraryFlags; break;
+    case MAGIC_SCHOOL: been = who->MagicSchoolFlags; break;
+    case MERC_CAMP: been = who->MercCampFlags; break;
+    case POWER_SCHOOL: been = who->PowerSchoolFlags; break;
+    case WAR_SCHOOL: been = who->WarSchoolFlags; break;
+    case TRAINING_GROUNDS:
+        place = self.GetItemId();
+        been = who->TrainingGroundFlags;
+        break;
+    }
+    return number(c, unsigned(place) < 32 && (been & (1UL << place)) != 0);
+}
+
+int objectExperience(NewmapCell& self, Call& c)
+{
+    const hero* who = findHero(c.args[0]);
+    const Uncovered below(&self);
+    return who ? number(c, int(who->GetExperienceBonusFactor() * adventureExperience(*who, self))) :
+        fault(c, "nobody who could learn here");
 }
 
 int objectTown(NewmapCell&, Call& c)
@@ -62,8 +107,12 @@ int objectTown(NewmapCell&, Call& c)
     return handle(c, targetAt(squarePoint(c.id), it) && it.kind == TOWN ? it.pool : -1);
 }
 
-int objectGuards(NewmapCell&, Call& c)
+int objectGuards(NewmapCell& self, Call& c)
 {
+    if (self.type == ARTIFACT || self.type == SPELL_SCROLL || self.type == RESOURCE) {
+        const int pile = self.IsCustomized() ? armyOf(HeldByTreasure, self.get_custom_index()) : -1;
+        return handle(c, findArmy(pile) ? pile : -1);
+    }
     MapTarget it;
     if (!targetAt(squarePoint(c.id), it))
         return handle(c, -1);

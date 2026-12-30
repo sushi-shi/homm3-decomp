@@ -14,7 +14,6 @@
 #include "era_difficulty.h"
 #include "era_mixed.h"
 #include "era_options.h"
-#include "era_sorcery.h"
 #include "era_machines.h"
 #include "era_mithril.h"
 #include "era_gear.h"
@@ -1836,13 +1835,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     if (Era::hiddenVisitor(currCell,gpGame->GetLocalPlayerGamePos()))
         return;
 
-    if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT) && gpCurPlayer == player &&
-        !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT)) &&
-        gpGame->GetCurrHeroId() >= 0 && Era::inspectAdventure(gpGame->GetCurrHero(),point,true)) {
-        ForceNewHover();
-        Reseed(0,0);
-        return;
-    }
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         // The adventure map's border keeps only the right button in the
         // message. Both 54 wog:22 and mix - main:163 check the held keys.
