@@ -24,4 +24,8 @@ std::string HDTextFromUnicode(const wchar_t* text, i32 length, u32 otherCodePage
 // Read the language files; called once from HDStartUp.
 void HDLoadTexts();
 
+// Repair the game's own text files before the first of them is used
+// (Fix.Crit.TextFilesBugs). The repaired files stay loaded.
+void HDRepairTextFiles();
+
 #endif

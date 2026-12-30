@@ -36,6 +36,7 @@
 #include "gametypewindow.h"
 #include "global.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "herotraits.h"
 #include "hiscore.h"
 #include "iconwdgt.h"
@@ -3024,6 +3025,7 @@ i32 GameUnsaved()
 // twice, with the second group after the creature generator names.
 static bool LoadGameData()
 {
+    HDRepairTextFiles();
     if (!InitializeGeneralText())
         return false;
     if (!InitializeCustomCampaignText())
