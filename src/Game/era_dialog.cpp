@@ -26,6 +26,7 @@
 #include "era_skills.h"
 #include "era_classes.h"
 #include "era_dialog.h"
+#include "era_frame.h"
 #include "era_store.h"
 #include "era_window.h"
 #include "bridge.h"
@@ -180,6 +181,7 @@ int chooseDetails(const char* question, const char* const* choices, int count, c
         return -1;
     ChoiceDialog dialog(question, choices, count, details);
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+    ArrowCursor cursor;
     dialog.DoModal(false);
     int id = gpWindowManager->dialogReturn - 500;
     return id >= 0 && id < count ? id : -1;
@@ -518,6 +520,7 @@ bool askLine(const char* title, const char* prompt, char* output, int capacity)
 {
     InputDialog dialog(title, prompt, capacity-1);
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+    ArrowCursor cursor;
     dialog.DoModal(false);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
         return false;
