@@ -20,15 +20,15 @@
       "BattleStarted": {"rule": "talent_actions.gather", "priority": 9000},
       "RoundStarted": {"rule": "talent_actions.round", "priority": 9000},
       "TroopsLost": [
-        {"rule": "stack_ranks.loss", "priority": 1000},
+        {"rule": "battle_lessons.loss", "priority": 1000},
         "talent_actions.release"
       ],
       "Ordering": [
-        {"rule": "stack_ranks.begin", "priority": -9000},
+        {"rule": "battle_lessons.begin", "priority": -9000},
         {"rule": "talent_actions.before", "priority": -9500}
       ],
-      "Ordered": {"rule": "talent_actions.acted", "priority": -9000},
-      "BattleEnded": {"rule": "stack_ranks.ended", "priority": 9000},
+      "Ordered": {"rule": "battle_lessons.acted", "priority": -9000},
+      "BattleEnded": {"rule": "battle_lessons.ended", "priority": 9000},
       "Attacked": {"rule": "talent_actions.after", "priority": 1000},
       "Landing": "talent_actions.block",
       "Regenerating": "talent_numbers.regenerate",

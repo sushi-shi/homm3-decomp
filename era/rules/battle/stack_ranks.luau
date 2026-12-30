@@ -2,13 +2,10 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local N = require("../api/numbers")
-local T = require("../api/text")
 local W = require("../api/world")
 local State = require("../api/state")
 local Lines = require("./rank_lines")
 local Training = require("./troop_training")
-local Rates = require("./drill_rates")
 local Guards = require("../world/guard_ranks")
 local Laws = require("../world/laws")
 local game, unit, trait = W.game, C.creature, C.trait
@@ -271,108 +268,19 @@ end
 
 -- ----------------------------------------------------------- promotions
 
--- What a higher rank brings at once. talent_actions.luau names it, so whoever
--- raises a rank has to come through that module: its functions are gone again
--- with the end of the event.
-local promoted: ((battle: W.Battle, stack: W.Stack, f: Fighter, before: number) -> ())? = nil
-local function onPromotion(run: (battle: W.Battle, stack: W.Stack, f: Fighter, before: number) -> ())
-    promoted = run
-end
-
-local function raise(battle: W.Battle, stack: W.Stack, rank: number)
+-- Give a stack a higher rank. The rank it had, or nothing if this is none.
+-- battle_lessons.luau adds what a promotion brings besides numbers.
+local function raise(stack: W.Stack, rank: number): number?
     local f = of(stack)
-    if f.rank < 0 or rank <= f.rank then return end
+    if f.rank < 0 or rank <= f.rank then return nil end
     local before = f.rank
     f.rank = rank
     ranks:set(stack, rank + 1)
     count(f, stack, before)
-    if promoted then promoted(battle, stack, f, before) end
+    return before
 end
-
--- ---------------------------------------------------- lessons of a battle
-
--- With Battle Training troops learn from the enemies they kill with their
--- own orders and in answer to one. What a stack has earned so far counts
--- when the order is over.
-local measuring = State.battle("ranks.measuring")
-local merit = State.stack("ranks.merit")
-local fewest = State.stack("ranks.fewest")
-
-local function begin(e: E.Ordering, _: E.OrderingResult)
-    local battle, stack = e.battle, e.stack
-    local fights = e.order == "melee" or e.order == "shoot" or e.order == "creatureSpell"
-    measuring:mark(battle, fights and G.enabled("battle_training") and not battle.placement and stack ~= nil and stack.alive
-        and (battle:human(0) or battle:human(1)))
-end
-
--- A soldier who was brought back pays only once.
-local function loss(e: E.TroopsLost, _: E.TroopsLostResult)
-    local victim, battle = e.stack, e.battle
-    if not measuring:on(battle) or victim.slot == 0 then return end
-    local source = e.source or battle.active
-    if not source or source.slot == 0 or source.side == victim.side or source.control == victim.control then return end
-    local left = victim.count
-    local before = if fewest:on(victim) then fewest:get(victim) - 1 else left + e.count
-    if left >= before then return end
-    fewest:set(victim, left + 1)
-    local creature = game:creature(victim.creature)
-    if not creature then return end
-    local value = math.max(0, creature.fightValue) * math.min(e.count, before - left)
-    merit:set(source, math.min(N.maximum, merit:get(source) + value))
-end
-
-local function award(battle: W.Battle, stack: W.Stack, over: boolean)
-    local earned = merit:get(stack)
-    if earned == 0 then return end
-    merit:set(stack, 0)
-    local f, creature = of(stack), game:creature(stack.creature)
-    if f.rank < 0 or not creature or stack.count < 1 then return end
-    local origin = game:creature(f.origin)
-    local plan = Training.schedule(stack.creature, creature.tier - 1, if origin and f.origin ~= stack.creature then origin.tier - 1 else nil)
-    local known = points:get(stack)
-    if known >= plan.most then return end
-    local dragon = game:creature(unit.bloodDragon)
-    local tier = if dragon and dragon.fightValue > 0 and creature.fightValue >= dragon.fightValue then 8
-        else Training.tierOf(creature.tier - 1)
-    local rates = Rates.current()
-    local percent = if battle:human(stack.side) then rates.human elseif battle:hero(stack.side) then rates.army else rates.garrison
-    local rate = G.measure("reward", percent * plan.share, {of = "battle_training", rank = tier, high = 100000000})
-    -- Tier and banner count before the gain is rounded.
-    local factor = (if f.order == Training.trainingOrder then 3 else 2) * rate
-    local rest = N.divideProduct(earned % stack.count, factor, stack.count, 0)
-    local gain = (earned // stack.count * factor + rest) // (20000 * tier)
-    local now = math.clamp(known + gain, 0, plan.most)
-    if now <= known then return end
-    points:set(stack, now)
-    local troop = stack.troop
-    if troop then Training.experience:set(troop, math.min(plan.most, Training.experience:get(troop) + now - known)) end
-    local rank = Training.rankAt(plan, now)
-    if rank <= f.rank then return end
-    if over then
-        ranks:set(stack, rank + 1)
-        return
-    end
-    raise(battle, stack, rank)
-    if battle.quick then return end
-    W.ui:log(T.stack_experience.promoted())
-    W.ui:sound("GOODLUCK.82M")
-    stack:play("Chevron.def")
-end
-
-local function settle(battle: W.Battle, over: boolean)
-    if not measuring:on(battle) then return end
-    measuring:mark(battle, false)
-    for side = 0, 1 do
-        for _, stack in ipairs(battle:stacks(side)) do
-            if merit:on(stack) then award(battle, stack, over) end
-        end
-    end
-end
-
-local function acted(e: E.Ordered, _: E.OrderedResult) settle(e.battle, false) end
-local function ended(e: E.BattleEnded, _: E.BattleEndedResult) settle(e.battle, true) end
 
 return table.freeze({
-    formed = formed, entered = entered, answers = answers, begin = begin, loss = loss, acted = acted, ended = ended,
-    of = of, rankOf = rankOf, raise = raise, onPromotion = onPromotion, lasting = lasting, officer = officer,
+    formed = formed, entered = entered, answers = answers, of = of, rankOf = rankOf, raise = raise,
+    lasting = lasting, officer = officer, points = points, ranks = ranks,
 })
