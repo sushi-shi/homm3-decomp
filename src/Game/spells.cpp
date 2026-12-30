@@ -1349,7 +1349,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         break;
     }
 
-    // Mass Cure skips hypnotized allies.
+    // Retail bug: Expert Cure skips the caster's hypnotized troops, and they
+    // stay under the enemy's control. Cure on one stack frees it.
     case eSpellCure:
         if (target) {
             target->Cure(mastery, power, castingHero);
@@ -1359,8 +1360,12 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             ClearEffects();
             for (i32 index = 0; index < numArmies[currControl]; ++index) {
                 army& this_army = Armies[currControl][index];
+#if HOMM3_FIX_BUGS
+                if (ValidSpellTargetArmy(eSpellCure, currControl,
+#else
                 if (!this_army.spellInfluence[eSpellHypnotize]
                     && ValidSpellTargetArmy(eSpellCure, currControl,
+#endif
                                              &this_army, true,
                                              bIsMonsterSpell)) {
                     this_army.Cure(mastery, power,
@@ -3793,6 +3798,17 @@ void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
 {
     i32 hex = target_army->gridIndex;
     i32 oldCount = target_army->numTroops;
+#if HOMM3_FIX_BUGS
+    // Count exactly. The limit of get_total_hit_points would cost a huge
+    // stack some of its troops.
+    const i64 hitPoints = target_army->sMonInfo.hitPoints;
+    i64 total = hit_points_resurrected;
+    if (oldCount != 0)
+        total += oldCount * hitPoints - target_army->residualDamage;
+    const i64 newCount = (total + hitPoints - 1) / hitPoints;
+    target_army->numTroops = static_cast<i32>(newCount);
+    target_army->residualDamage = static_cast<i32>(newCount * hitPoints - total);
+#else
     i32 oldHitPoints;
     if (oldCount == 0)
         oldHitPoints = 0;
@@ -3803,6 +3819,7 @@ void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
         (total + target_army->sMonInfo.hitPoints - 1) / target_army->sMonInfo.hitPoints;
     target_army->residualDamage =
         target_army->numTroops * target_army->sMonInfo.hitPoints - total;
+#endif
     if (target_army->numTroops > target_army->origNumTroops) {
         target_army->numTroops = target_army->origNumTroops;
         target_army->residualDamage = 0;

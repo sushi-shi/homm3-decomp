@@ -73,6 +73,12 @@ const i32 CREATURE_ENCHANTMENT_POWER = 6;
 // Familiars return a fifth of the opposing hero's spell cost.
 const i32 FAMILIAR_MANA_DIVISOR = 5;
 
+#if HOMM3_FIX_BUGS
+// The limit of get_total_hit_points. The computer adds the damage it
+// already expects to that of the next blow, and each can be this large.
+const i32 MAX_TOTAL_HIT_POINTS = 0x3fffffff;
+#endif
+
 const i32 MAX_BALLISTICS_DAMAGE = 2;
 
 // One row per Ballistics mastery. Hit chances are percentages.
