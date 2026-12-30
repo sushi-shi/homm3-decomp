@@ -1814,12 +1814,6 @@ void townManager::SetupTown(bool fade)
     // stack that was no longer selected. The HD edition dims Split too;
     // the original leaves it lit after a stack was selected.
     loadedTownType = currTown->GetTownType();
-    // Retail bug: divideStatus is not cleared here. Click Split for a stack
-    // and then another town: RedrawTownScreen below reads the stack through
-    // the empty srcStrip and the game crashes.
-#if HOMM3_FIX_BUGS
-    divideStatus = 0;
-#endif
     destStrip = NULL;
     srcStrip = NULL;
     currStrip = NULL;
