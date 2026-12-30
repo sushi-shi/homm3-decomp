@@ -41,31 +41,31 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_post_attack`](../../src/Game/army.cpp#L1519) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
-| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L2124) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
-| [`Strength`](../../src/Game/army.cpp#L2767) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
-| [`can_cast_resurrect`](../../src/Game/army.cpp#L3978) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
+| [`do_post_attack`](../../src/Game/army.cpp#L1522) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
+| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L2127) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
+| [`Strength`](../../src/Game/army.cpp#L2770) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
+| [`can_cast_resurrect`](../../src/Game/army.cpp#L3981) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
 
 ## [src/Game/armygrp.cpp](../../src/Game/armygrp.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`GetHomogeneityMoraleAdjust`](../../src/Game/armygrp.cpp#L673) | Never called | SoD 3.1 | Returns two minus the number of alignments. GetMorale also accounts for the Angelic Alliance. |
-| [`DamageGroup`](../../src/Game/armygrp.cpp#L794) | Never called | SoD 3.1 | Rolls casualties troop by troop. Below 99.9 percent it spares the last unit in the first stack. |
+| [`GetHomogeneityMoraleAdjust`](../../src/Game/armygrp.cpp#L674) | Never called | SoD 3.1 | Returns two minus the number of alignments. GetMorale also accounts for the Angelic Alliance. |
+| [`DamageGroup`](../../src/Game/armygrp.cpp#L795) | Never called | SoD 3.1 | Rolls casualties troop by troop. Below 99.9 percent it spares the last unit in the first stack. |
 
 ## [src/Game/cmbtmgr.cpp](../../src/Game/cmbtmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`leftCell`](../../src/Game/cmbtmgr.cpp#L106) | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
-| [`giSeed`](../../src/Game/cmbtmgr.cpp#L145) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
-| [`InitNonVisualVars`](../../src/Game/cmbtmgr.cpp#L1278) | Redundant | SoD 3.1 | Clears the selected stack pointer again before using it. |
+| [`leftCell`](../../src/Game/cmbtmgr.cpp#L107) | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
+| [`giSeed`](../../src/Game/cmbtmgr.cpp#L146) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
+| [`InitNonVisualVars`](../../src/Game/cmbtmgr.cpp#L1280) | Redundant | SoD 3.1 | Clears the selected stack pointer again before using it. |
 
 ## [src/Game/command.cpp](../../src/Game/command.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`show_looted_artifacts`](../../src/Game/command.cpp#L1595) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
+| [`show_looted_artifacts`](../../src/Game/command.cpp#L1596) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
 
 ## [src/Game/findpath.cpp](../../src/Game/findpath.cpp)
 
@@ -98,10 +98,10 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CastSpell`](../../src/Game/spells.cpp#L1540) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
-| [`MirrorImage`](../../src/Game/spells.cpp#L3496) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
-| [`DoLuck`](../../src/Game/spells.cpp#L3680) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
-| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L4129) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
+| [`CastSpell`](../../src/Game/spells.cpp#L1542) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
+| [`MirrorImage`](../../src/Game/spells.cpp#L3498) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
+| [`DoLuck`](../../src/Game/spells.cpp#L3682) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
+| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L4131) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
 
 ## [include/Game/creaturetype.h](../../include/Game/creaturetype.h)
 

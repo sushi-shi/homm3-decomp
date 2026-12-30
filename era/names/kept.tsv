@@ -1,1 +1,1095 @@
 # position	declaration	value	file	reason
+begin	*	0	*	where a loop begins to count
+limit	*	0	*	a test of the sign, or whether there is any
+flag	*	0	*	whether a bit is set
+sizeof	*	*	*	in a sizeof, never used as a number
+address	*	0	*	where the elements begin
+zeros	*	0	*	a record or table of zeros
+letter	*	*	*	a place in a text, or its end
+shift	*	1|1u|1U|1UL	*	one bit, moved to its place
+sum	*	0|1|2|1u	*	nothing more, one more or less, twice or half
+sum		*	*	arithmetic on an amount
+arg	*(x)|*(y)|*(w)|*(h)|*(dx)|*(dy)|*(sx)|*(sy)|*(sw)|*(sh)|*(dw)|*(dh)	*	*	pixels
+arg	*(left)|*(top)|*(right)|*(bottom)|*(width)|*(height)|*(x0)|*(y0)|*(x2)|*(y2)|*(_x)|*(_y)|*(_width)|*(_height)	*	*	pixels
+arg	*(new?)|*(win?)|*(winWidth)|*(winHeight)|*(widget?)|*(widgetWidth)|*(widgetHeight)|*(textWidget?)|*(textWidgetWidth)|*(textWidgetHeight)|*(textInset?)|*(clip?)|*(start?)	*	*	pixels
+arg	*(textEntryWidgetWidth)|*(textEntryWidgetHeight)|*(boxWidth)|*(boxHeight)|*(widthWithMods)|*(xWithMods)|*(extraColumn)|*(border)|*(above)	*	*	pixels
+arg	*(red)|*(green)|*(blue)|*(r)|*(g)|*(b)|*(light)|*Era::shiftLight(step)	*	*	a part of a color
+store	*::x|*::y|*::w|*::h|*::left|*::top|*::right|*::bottom|*::width|*::height|*Width|*Height|*::popupX|*::pixels	*	*	pixels
+store	*Rgb::red|*Rgb::green|*Rgb::blue	*	*	a part of a color
+return	*Height|*Width|*::fieldLeft|*::fieldTop|*::iconHeight|*::badgeSize|*::pitch|*::rowHeight|*::nameColumn	*	*	pixels
+sum	*::x|*::y|*::w|*::h|*::left|*::top|*::right|*::bottom|*::width|*::height|*Width|*Height|*::dx|*::dy|*::GetWidth|*::GetHeight	*	*	pixels
+limit	*::x|*::y|*::w|*::h|*::left|*::top|*::right|*::bottom|*::width|*::height|*Width|*Height|*::dx|*::dy|*::GetWidth|*::GetHeight|*(sw)|*(sh)	*	*	pixels
+arg	memset(1)|std::fill(_X)|std::vector::vector(_V)|std::vector::assign(_X)	0	*	zeros
+arg	memset(2)|memcpy(2)|memcmp(2)|strncmp(2)|strnicmp(2)|_strnicmp(2)|std::vector::reserve(_N)|std::vector::resize(_N)|std::basic_string::*(_N)|std::basic_string::*(_P)|std::basic_string::*(_M)|std::basic_string::*(_N0)|std::basic_string::*(_P0)	*	*	the length of a text or list, or a place in it
+arg	strtol(2)|strtoul(2)	*	*	the base of a written number
+arg	fread(1)|fread(2)|fwrite(1)|TAbstractFile::read(size)|TAbstractFile::write(size)	*	*	bytes
+size	*	*	*	how many there are
+index	Era::World::Call::args[#]|Era::World::Call::list[#]|Era::World::Call::out[#]	*	*	the place of an argument in the call
+arg	*(dwFlags)|*(dwCreationFlags)|*(dwShareMode)|*(ulOptions)|*(Reserved)|*(bManualReset)|*(bInitialState)|*(dwLanguageId)|*(cchWideChar)|*(uUnique)	0	*	nothing asked for in a call of Windows
+arg	*(cchMultiByte)|*(cchWideChar)	-1	*	Windows counts the text itself
+store	*::count|*::Count|*Count|*::total|*::shown|*::placed|*::used|*::n|*::size|*::length|*::sum|*::rest|*::need|*::least|*::lack|*::givers|*::copies|*::amount|*::waiting|*::left|*::known|*::free|*::missing|*::digits|*::lines|*::longest|*::widest|*::most|*::kept|*::people|*::pages|*::scrolls|*::groups|*::stock|*::gift|*::killed|*::damage|*::depth	0|1	*	a count or an amount that begins at nothing or one
+store	*::i|*::j|*::k|*::c|*::f|*::col|*::row|*::r|*::id|*::slot|*::side|*::spell|*::player|*::level|*::place|*::index|*::pos|*::next|*::first|*::at|*::inner|*::x|*::y|*::z|*::up|*::down|*::town	0	*	where a loop begins to count
+return	*::count|*Count|*::amount|*Amount|*::stock|*Stock|*::weight|*::cube|*::positiveCube|*::textHeight|*::imageHeight	0	*	nothing
+arg	*Random(min)|*Random(max)|*Random(low)|*Random(high)|*Random(iLower)|*Random(iUpper)	*	*	the bounds of a draw
+arg	Bitmap16Bit::FillRect(color)|iconWidget::iconWidget(back_color)	0	*	black
+arg	Era::PanelField::PanelField(length)	*	*	the longest text
+arg	Era::heroNumber(value)|Era::heroNumber(base)	0	*	the amount that the rules begin with
+arg	Era::screenColor(rgb565)	*	*	a color
+arg	Era::widen(mask)	*	*	the part of a 16-bit color that one of its three colors takes
+arg	NormalDialog(iResExtra1)|NormalDialog(iResExtra2)|NormalDialog(iResExtra3)	0	*	nothing to say about a picture that is not there
+arg	NormalDialog(iTimeout)	0	*	no time after which it closes
+arg	advManager::Reseed(targetX)|advManager::Reseed(targetY)	0	*	a square that the function does not read
+arg	font::PictureText(group)	0	*	the only group of the picture
+arg	fseek(1)|std::basic_streambuf::pubseekoff(_O)	0	*	no distance from the end or the beginning of the file
+arg	hero::AdjustPrimarySkill(amount)	1|2	*	an amount of a primary skill
+arg	hero::GiveSS(iNumLevelsToGive)	1	*	how many ranks
+arg	slider::slider(page)	1|2	*	how many steps a click beside the knob goes
+arg	textEntryWidget::textEntryWidget(textBackgroundFrame)	0	*	there is no picture behind the line
+arg	textEntryWidget::textEntryWidget(textEntryWidgetStyle)	0	*	no style besides its own
+arg	textWidget::textWidget(back_color)|iconWidget::iconWidget(back_color)	0	*	no color behind it
+begin	Era::updateGuarded::dx|Era::updateGuarded::dy|Era::Distances::Distances::dx|Era::Distances::Distances::dy|Era::firstStep::dx|Era::firstStep::dy|Era::findRoute::nx|Era::findRoute::ny	-1	*	a step to the square beside it
+cmp	MonsterInfo::never_flee	0	*	whether the bit is set
+cmp	TAbstractFile::read|TAbstractFile::write|fread	1	*	one byte or record was read or written
+cmp	army::GetName::count|army::stare::stares|army::numTroops|advManager::monsters_sell_out::numMons	1	*	one creature has another text than several
+cmp	configStruct::BlackoutComputer|Era::setting|army::spellInfluence[]|advManager::InMapArea|type_record_hide_boat::load::flags[]|townManager::Main::rightClick|advManager::VWDrawAdvObj::explored|hero::GiveSS	0	*	a yes or no of the engine that is kept in a number
+cmp	fseek	0	*	the C library answers 0 for success
+cmp	game::Save|game::Load|TSingleSelectionWindow::GetHeader	0	*	success, as the engine answers it
+cmp	sscanf	1	*	how many numbers it has read
+cmp	strcmp|stricmp|strncmp|strnicmp|wcscmp	0	*	whether two texts are the same
+cmp	stricmp|_findnext|access	0	*	the C library answers 0 for equal texts, one more file and success
+cmp	t_campaign_header::list_files::handle|TSingleSelectionWindow::GetHeaders::handle|getRandomMapName::findHandle	-1	*	_findfirst answers -1 when no file fits
+limit	Random	*	*	a chance in percent
+store	Era::s_relics|t_scenario::initializeCrossoverHero::retained|type_random_generator::m_factionMask|font::PictureText::style	0	*	no bit
+store	TNormalDialogInfo::text_widget_x|TNormalDialogInfo::text_widget_y	*	*	pixels
+store	TNormalDialogInfo::timeout	0	*	no time after which it closes
+store	armyGroup::numTroops[]|generator::population[]|town::population[]|playerData::resources[]	0	*	an amount, nothing left
+store	hero::m_mapIdentifier	0	*	a hero whom the map does not name
+store	hero::numSSs|hero::experience	0	*	a hero who begins with none
+sum	type_black_box_spells_def::m_minimumLevel|type_black_box_spells_def::m_maximumLevel	256|16	include/Editor/rmg.h	four bits for each level, see era_generation_settings.cpp
+store	advManager::TownGate::wanted|initialize_creature_bank::bankIndex|TOverviewWindow::add_generator::subtype	-1	include/Game/*.h	nothing was given; the names for that are in headers of ERA, which this one of the engine does not read
+store	army::DamageEnemy::base|army::DamageEnemy::landedBase[]|army::DamageEnemy::iKilled[]|army::*::landed	0	include/Game/army.h|src/Game/army.cpp	an amount of damage or of dead
+store	army::do_attack::ordinal|army::range_attack::ordinal	0|1	include/Game/army.h|src/Game/army.cpp	which blow or shot of the attack, counted from 1
+store	kNumStockCombinations|kNumCombinationArtifacts	*	include/Game/artifact.h	this is the name of the count
+store	combatManager::placeArmyAt::retainedGeneration	0	include/Game/cmbtmgr.h	stackGeneration numbers the stacks from 1, 0 is a new one
+store	Era::primaryRoom::limit	249	include/Game/era.h	the highest primary skill that the game shows
+store	Era::addButtons::who|Era::ButtonOwner::generation	0	include/Game/era_buttons.h	no hero, and no generation yet
+store	Era::DwellingPortrait::imageFrame	0	include/Game/era_dwelling_types.h	the first frame of the picture
+store	Era::heroNumber::base	0	include/Game/era_hooks.h	the amount that the rules begin with
+store	Era::screenInput::selected|Era::screenInput::pointer|Era::screenInput::quickLoad	0	include/Game/era_input.h	a pointer to nothing
+store	Era::PanelWindow::strip::light|Era::PanelWindow::label::justify|Era::PanelWindow::icon::group	0	include/Game/era_panels.h	nothing special, and the first group of the picture
+store	Era::Part::does::which	0	include/Game/era_panels.h	the action needs no value
+store	Era::smallFrame::border	0	include/Game/era_pixels.h	pixels
+sum|shift	Era::lowestBit::mask|	0u|8	include/Game/era_pixels.h	the bits of a color
+store	Era::PluginRandom::PluginRandom::value	1	include/Game/era_plugin_random.h	the seed of the C library before any other
+sum|shift	Era::PluginRandom::m_seed	214013u|16	include/Game/era_plugin_random.h	the random numbers of the C library
+store|return	Era::QuestPage::m_first|Era::QuestPage::positions	0|1	include/Game/era_quest_log.h	the first row, and how many places the bar has
+*	Era::RandomStream::*	*	include/Game/era_random.h	the published numbers of the generators SplitMix and xoshiro128**, and its four words
+cmp	Era::ObstacleRolls::s_depth	0	include/Game/era_random.h	how many are open
+store	Era::tableText::rank|Era::World::text::rank	0	include/Game/era_rules.h|src/Game/era_world_catalog.cpp	a rank, 0 for the name, or a row among the special buildings
+store	Era::StockSelection::m_pages	0	include/Game/era_stock.h	how many there are
+store	Era::CreatureSubject::fighter|Era::CreatureSubject::group	0	include/Game/era_troop_view.h	a pointer to nothing
+store	Era::WindowDriver::window	0	include/Game/era_window.h	a pointer to nothing
+limit	hero::GetAdventurePrimarySkill::value	250	include/Game/hero.h	the highest skill that a byte holds, one more
+return	hero::GetAdventurePrimarySkill	0|1	include/Game/hero.h	the lowest amount of a skill
+sum	hero::GetStoredPrimarySkill::value	256	include/Game/hero.h	a byte read without its sign
+return	TMapObjectIndex::operator int	-1	include/Game/mapcell.h	what the engine reads where no object is; one more enumerator in this header changes the registers in campaignbrief.cpp
+shift		9	include/Game/mapcell.h	the bits of a coordinate without its sign
+shift	BlackBoxInfo::*|EventInfo::*	10	include/Game/mapcell.h	the bits of the field `index` beside it
+store	TOverviewWindow::add_generator::dwellingClass	0	include/Game/overview.h	no kind of dwelling was given
+shift	town::*::building	1	include/Game/town.h	one bit, moved to its place
+store	town::full_building_mask	0	include/Game/town.h	no bit
+other		13	include/ResourceManager/resourcemanager_sprite_headers.h	the length of a name in the file
+other		16	include/ResourceManager/resrce.h	the length of a name
+arg	TConstBitsetIterator::TConstBitsetIterator(position)	0	src/Editor/*	where the bits begin
+arg	s_observeTreasure(5)	0	src/Editor/rmg.cpp	a value
+arg	type_flaggable_def::type_flaggable_def(value)	-1	src/Editor/rmg.cpp	less than any value, get_value finds it; as the engine writes it
+arg	type_flaggable_def::type_flaggable_def(weight)|type_spell_scroll_def::type_spell_scroll_def(newValue)|type_treasure_def::type_treasure_def(*)	*	src/Editor/rmg.cpp	the value or weight of a treasure
+arg	type_map_generator::set_human(seat)	0	src/Editor/rmg.cpp	the first seat
+arg	type_map_generator::type_map_generator(levels)|type_map_generator::set_human_positions(*)|type_map_generator::set_computer_positions(*)	1	src/Editor/rmg.cpp	how many there are
+arg	type_random_map_generator::selectObjectPrototype(subtype)	0	src/Editor/rmg.cpp	gates have the one subtype
+cmp	TRmgWaterContent::index	0	src/Editor/rmg.cpp	whether there is any water
+cmp	type_random_map_generator::m_fixedHumanPlayers[]	0	src/Editor/rmg.cpp	whether a flag is set
+index	type_map_dwelling_def::get_value::row[#]|type_random_map_generator::applyExtension::creatures[#]	0	src/Editor/rmg.cpp	the first creature of a dwelling
+limit	type_random_map::get_levels	1	src/Editor/rmg.cpp	how many levels the map has
+mask		1|31	src/Editor/rmg.cpp	the range of a draw
+return	countOf	0	src/Editor/rmg.cpp	how many were counted
+shift	type_random_map_generator::createTreasureObject::compact	2	src/Editor/rmg.cpp	a bit for each argument of the call
+store	TRmgObjectLimit::defaults::zone	32000	src/Editor/rmg.cpp	more than any map has, as the engine writes it
+store	type_random_map_generator::describe::humans	0	src/Editor/rmg.cpp	how many there are
+store	type_random_map_generator::m_nextKeyTentColor	0	src/Editor/rmg.cpp	the color where the search begins
+sum	type_map_zone::get_dwelling_type|type_random_map_generator::m_townChoices[]	1	src/Editor/rmg.cpp	the list begins with the neutral town, -1
+index	configStruct::walkSpeed[#]	0|1	src/Game/adventuremapwindow.cpp|src/Game/event_record.cpp|src/Game/misc.cpp	0 the computer's heroes, 1 the player's, as the engine writes it
+cmp		0	src/Game/advmgr.cpp	the size of the map divides evenly
+index	Era::Glance::kinds[#]|Era::Glance::numbers[#]	*	src/Game/advmgr.cpp	the place of a picture in the notice
+limit	game::GetCurrHeroId	0	src/Game/advmgr.cpp	whether there is a hero
+limit	game::GetNumThievesGuilds	1	src/Game/advmgr.cpp	how many there are
+mask	message::qualifier	0	src/Game/advmgr.cpp	no key is held
+mask	soundNode::soundId	31	src/Game/advmgr.cpp	the bits of a word
+store	advManager::SetTownContext::found	0	src/Game/advmgr.cpp	the first row when the town has none
+return	advManager::ProcessHover|MapExtraPosAndAdjacentsSet|advManager::GetMoveShowIt|advManager::ValidMoveWithEvent	0|1	src/Game/advmgr.cpp|src/Game/cursor.cpp	yes or no, as the engine writes it in this function
+limit	Era::bandValue	1	src/Game/advmgr.cpp|src/Game/events.cpp	the strength of an army, at least one
+arg	NormalDialog(iResExtra1)|NormalDialog(iResExtra2)|NormalDialog(iResExtra3)	*	src/Game/advmgr.cpp|src/Game/events.cpp|src/Game/kb.cpp	the amount below a picture, 0 for none
+index	advManager::GetSoundId::creatures[#]|NewfullMap::update_random_generators::row[#]	0	src/Game/advmgr.cpp|src/Game/mapcell.cpp	the first creature of a dwelling
+arg	CSprite::*(seqnum)|CSprite::*(seq)|ResourceManager::GetModPicture(group)	0	src/Game/advmgr.cpp|src/Game/overview.cpp|src/Game/drawing.cpp|src/ResourceManager/csprite.cpp	the only group of a picture without several, as the engine writes it
+store	advManager::TownGate::move	0	src/Game/advspells.cpp	an amount of movement
+store	type_AI_combat_data::get_catagory::speed	1	src/Game/ai_combat.cpp	a speed, at least one
+arg	exchangeValue(value)	-1	src/Game/ai_player.cpp	a value below nothing
+limit	type_AI_player::calculate_demand::valuableCreature	3	src/Game/ai_player.cpp	how many creatures count
+sum	armyGroup::get_creature_value	500	src/Game/ai_player.cpp	an amount of strength
+return	exchangeValue|type_AI_spellcaster::get_clone_value|hero::get_value_of_luck|valueOfMapEvent	0	src/Game/ai_player.cpp|src/Game/ai_tactical.cpp|src/Game/philai.cpp	a value
+arg	Era::armor(defense)	0	src/Game/army.cpp	an amount of defense
+arg	Era::stackNumber(value)	0|50	src/Game/army.cpp	percent
+limit	army::SetMorale::morale	1	src/Game/army.cpp	an amount of morale
+return	army::resurrection_power	0	src/Game/army.cpp	an amount of health
+store	TCreatureTypeTraits::numShots	1	src/Game/army.cpp	how many shots
+store	army::ComputeBaseDamage::percent	100	src/Game/army.cpp	percent
+store	army::iLuckStatus	0	src/Game/army.cpp	the luck and morale of the opening shot
+store|limit	army::do_post_attack::chance	*	src/Game/army.cpp	a chance in percent
+sum	Era::setting|Era::CreatureDefinition::elementalGuard	100	src/Game/army.cpp	percent
+store	army::tailwindBonus|army::joustBonus|army::SetLuck::luck|armyGroup::GetArmyLuck::luck|armyGroup::GetMorale::*|armyGroup::GetLuck::base	0|1	src/Game/army.cpp|src/Game/armygrp.cpp	an amount of a bonus, of luck or of morale
+return	armyGroup::get_creature_value|armyGroup::Add	0	src/Game/armygrp.cpp	nothing; Add answers as the engine writes it
+shift	armyGroup::get_creature_value::*	32	src/Game/armygrp.cpp	the upper half of 64 bits
+store	armyGroup::get_creature_value::high|armyGroup::get_creature_value::low	0	src/Game/armygrp.cpp	a sum that begins at nothing
+index	cLuckInfo[#]|cMoraleInfo[#]	*	src/Game/armygrp.cpp|src/Game/hero.cpp	the row of the text, as the engine writes it
+arg	Sleep(dwMilliseconds)	1	src/Game/binkmanager.cpp	milliseconds
+limit	closeClip::i	1000	src/Game/binkmanager.cpp	how often to wait a millisecond
+arg	WaitEndSample(iMilliWait)|StartMusicAfter(iMilliWait)|NormalDialogTimeOut(timeOut)	10000	src/Game/cmbtmgr.cpp	milliseconds
+arg	army::Init(newNumTroops)	1	src/Game/cmbtmgr.cpp	how many troops
+cmp	CombatChoiceRandom	1	src/Game/cmbtmgr.cpp	one case of four
+cmp	army::index	0	src/Game/cmbtmgr.cpp	the first stack, where a tower without an archer points
+cmp	combatManager::BattleTacticsAdvantage	0	src/Game/cmbtmgr.cpp	a difference of ranks
+store	combatManager::TObstacle::duration	0	src/Game/cmbtmgr.cpp	rounds, 0 stays
+store	combatManager::checkRebirth::resurrected	1	src/Game/cmbtmgr.cpp	how many troops
+store	combatManager::iSideSpellPower[]	0	src/Game/cmbtmgr.cpp	an amount of power
+sum	Era::volleyRange	10	src/Game/cmbtmgr.cpp	a distance in hexes
+sum	GameRand|combatManager::checkRebirth::roll	10|5	src/Game/cmbtmgr.cpp	one case of so many
+arg	Era::roundLine(round)|Era::firstRound(turn)	0|1	src/Game/cmbtmgr.cpp|src/Game/command.cpp	the number of the round
+limit	TCreatureTypeTraits::numShots|TCreatureTypeTraits::speed	1	src/Game/cmbtmgr.cpp|src/Game/findpath.cpp	whether there is any
+cmp		0	src/Game/cmbtmgr.cpp|src/Game/kb.cpp	one case of so many
+store	TCombatWindow::m_recentMessageLines|TCombatWindow::m_combatMessageStart	0	src/Game/combatwindow.cpp	lines of the log
+arg	mouseManager::SetPointer(new_frame)	0	src/Game/command.cpp	the first frame of the spells' pointers, as the engine writes it
+cmp	combatManager::automate_first_aid_tent::loss	0	src/Game/command.cpp	an amount of health
+cmp	combatManager::placeArmyAt::retainedGeneration	0	src/Game/command.cpp	stackGeneration numbers the stacks from 1, 0 is a new one
+limit	combatManager::turn_number	100|30	src/Game/command.cpp	rounds
+return	combatManager::RightClick|combatManager::DoSurrender	0	src/Game/command.cpp	nothing done, as the engine writes it
+store	combatManager::ProcessNextAction::iReturn	1	src/Game/command.cpp	yes, as the engine writes it in this function
+store	combatManager::placeArmyAt::duration	75	src/Game/command.cpp	milliseconds
+store	combatManager::process_first_aid::low|combatManager::process_first_aid::high	*	src/Game/command.cpp	an amount of health
+sum	combatManager::process_move_then_attack::home	-1	src/Game/command.cpp	one hex to a side
+cmp	Era::expansionBanks::total	100	src/Game/creature_bank.cpp	percent
+limit	armyGroup::numTroops[]	2	src/Game/creature_bank.cpp	how many troops
+limit	type_creature_bank_level::m_chance	100	src/Game/creature_bank.cpp	percent
+store	wogAbilities::gaps	*	src/Game/creaturetype.cpp	how many gaps stand before the group, drawn above
+arg	game::SetVisibility(range)	2	src/Game/cursor.cpp	a distance in squares
+flag	NewmapCell::GroundSet	0	src/Game/cursor.cpp	whether a bit is set
+cmp	std::basic_string::find_first_of	0	src/Game/customcampaign.cpp	the first letter
+cmp	t_campaign_header::m_regionMap	0	src/Game/customcampaign.cpp	the maps count from 1
+limit	t_scenario::initializeCrossoverHero::machine	3	src/Game/customcampaign.cpp	how many war machines a hero can take along
+store	t_campaign_header::readHeader::end	0	src/Game/customcampaign.cpp	a place in the file
+store	t_scenario::read::choicesToCheck	1	src/Game/customcampaign.cpp	how many choices
+sum	t_scenario::copyCrossoverArtifacts::slot	1	src/Game/customcampaign.cpp	the next slot
+arg	memchr(1)|?(1)	0	src/Game/customcampaign.cpp|src/ResourceManager/lodfile.cpp|src/Game/smackmgr.cpp	the byte that ends a text
+arg	force_feedback::start_effect(count)	1	src/Game/drawing.cpp	how often
+limit	estimated_kills::size|get_estimated_damage::troops	1	src/Game/drawing.cpp	an amount of health or of troops
+limit	kills_text::*	9999	src/Game/drawing.cpp	the highest number shown in full
+sum	hexcell::refY	16	src/Game/drawing.cpp	pixels
+sum	kills_text::*	1000	src/Game/drawing.cpp	thousands
+cmp	gbRemoteOn|game::IsHuman|Era::recorded|Era::numberOf|Era::LookingResult::fight|Era::TroopStatsResult::replaced|Era::gemOption::number|Era::Store::get|Era::Tables::value	0	src/Game/era*.cpp	a yes or no that is kept as a number
+arg	Era::readListener(index)	0	src/Game/era.cpp	the first listener
+begin	Era::tellFailures::shown	1	src/Game/era.cpp	a count that begins with the text just shown
+cmp		0	src/Game/era.cpp	a yes or no that the runtime answers as a number
+cmp	Era::tellFailures::rest	1	src/Game/era.cpp	one or several, for the words
+cmp	strlen	4	src/Game/era.cpp	the length of "com1"
+limit	Era::allowedSaveSlot::i	4	src/Game/era.cpp	how many names the table above it has
+limit	Era::setting	1	src/Game/era.cpp	at least one page
+limit	Era::setting	10	src/Game/era.cpp	how many skills the window has room for
+limit|cmp	Era::allowedSaveSlot::c	0xC0|0xA8|0xB8	src/Game/era.cpp	the letters of the Russian code page
+limit|cmp	Era::nextSetting::words	1|2	src/Game/era.cpp	how many words the line has
+limit|sum	Era::bitmapAvailable::n	*	src/Game/era.cpp	the length of a file name and of ".pcx"
+return	Era::menuRevision	0	src/Game/era.cpp	a count, nothing without a menu
+return	Era::shownSkills	10	src/Game/era.cpp	how many skills the window has room for
+shift		32	src/Game/era.cpp	the upper half of a product of 64 bits
+shift	GetCurrentProcessId	16	src/Game/era.cpp	half of a number, to mix its bits with the time
+store	Era::HashStart|Era::HashFactor	*	src/Game/era.cpp	the constants of the FNV-1a hash
+store	Era::g_generation	1	src/Game/era.cpp	a count of the sessions, 0 is before the first one
+store	Era::readListener::priority|Era::activeListener::priority|Era::subscribed::priority	0	src/Game/era.cpp	the call fills it in
+store	Era::s_told	0	src/Game/era.cpp	how many were told
+sum	Era::tellFailures::quote	9	src/Game/era.cpp	the length of the words before the name of a script
+sum	Era::wallpaperIndex::state	0x08088405u	src/Game/era.cpp	the factor of Delphi's random numbers
+arg	SRandom(iLower)|SRandom(iUpper)|Random(min)|Random(max)|Era::randomApart(low)|Era::randomApart(high)	*	src/Game/era.cpp|src/Game/era_emissary.cpp|src/Game/era_factions.cpp|src/Game/era_hooks.cpp|src/Game/era_options.cpp|src/Game/era_sites.cpp|src/Game/era_specialty.cpp	the range of a roll
+arg	Era::read(index)|Era::store(index)	0	src/Game/era.cpp|src/Game/era_landmarks.cpp|src/Game/era_options.cpp	a field with a single place
+cmp	combatManager::IsHuman[]|combatManager::autoCombatOn|combatManager::bSpellsCast[]|combatManager::giNextActionExtra|town::builtThisTurn|gbInCampaign|gbInNewGameSetup|g_wasHuman[]|Era::FieldLaidResult::own|Era::asked	0	src/Game/era_*.cpp	a yes or no that is kept in a number
+cmp	town::threatening_heroes|army::spellInfluence[]|TCreatureTypeTraits::m_numSpells	0	src/Game/era_*.cpp	whether there is any
+limit	TCreatureTypeTraits::hitPoints|TCreatureTypeTraits::numShots|army::numTroops|army::origNumTroops|armyGroup::numTroops[]|armyGroup::GetNumArmies	1	src/Game/era_*.cpp	at least one point of health, shot, creature or stack
+limit	armyGroup::armies[]	0	src/Game/era_*.cpp	a test of the sign: nobody stands there
+return	Era::Store::get|Era::Store::Record::get|Era::read|Era::Troops::valueOf|Era::Troops::get	0	src/Game/era_*.cpp	an absent number is zero
+sum	Era::formFits::anchor|Era::Place::hex|Era::World::battleSummon::hex	-1	src/Game/era_*.cpp	one hex to the left
+return	Era::emptyWarehouse	0	src/Game/era_abyss.cpp	an amount, nothing
+return	Era::unitSize	1	src/Game/era_abyss.cpp	a resource other than gold is counted one by one
+limit	Era::offer::i	2	src/Game/era_attack_choice.cpp	the two choices of the call
+store	Era::s_selected	0	src/Game/era_attack_choice.cpp	the first of the choices
+index	Era::HeroTroopsResult::*	0|1|2	src/Game/era_balance.cpp	the first, second and third troops of a new hero
+limit	Era::allowed::subject	10	src/Game/era_balance.cpp	points of speed
+limit	Era::recruitTable::i	3	src/Game/era_balance.cpp	a new hero has up to three kinds of troops
+table	Era::newPicture::*	*	src/Game/era_balance.cpp	a frame of un32.def and un44.def for each skill, creature, resource and spell in turn
+arg	Era::amount(high)	255	src/Game/era_bank_rewards.cpp	the most points of a primary skill, a byte
+arg	Era::amount(low)	0	src/Game/era_bank_rewards.cpp	the least amount
+arg	Era::keep(value)	0	src/Game/era_bank_rewards.cpp	nothing is stored for the bank
+cmp	Era::BankPrizes::m_experience	0	src/Game/era_bank_rewards.cpp	whether there is any experience
+limit	Era::BankPrizes::m_count	1	src/Game/era_bank_rewards.cpp	one spell or several
+limit	Era::prize	255	src/Game/era_bank_rewards.cpp	the most points of a primary skill, a byte
+limit	TSpellTraits::m_level	32	src/Game/era_bank_rewards.cpp	the bits of a mask
+limit	hero::SetPrimarySkill(amount)	252	src/Game/era_bank_rewards.cpp	the most points of a primary skill after a reward
+limit	strlen	100	src/Game/era_bank_rewards.cpp	the longest name of a file
+mask	hero::GetStoredPrimarySkill	255	src/Game/era_bank_rewards.cpp	the points of a primary skill without a sign
+return	Era::prize	0	src/Game/era_bank_rewards.cpp	nothing is stored for the bank
+store	Era::BankPrizes::m_*	0	src/Game/era_bank_rewards.cpp	an amount that begins at nothing
+store	Era::amount::low|Era::amount::fallback	0	src/Game/era_bank_rewards.cpp	an amount that the file leaves out
+arg	CSprite::Draw(framenum)|Era::drawIcon(frame)	0	src/Game/era_battle_bars.cpp	the first frame, which is empty, for one that is missing
+arg	CSprite::Draw(seqnum)|CSprite::HasFrame(seqnum)	0	src/Game/era_battle_bars.cpp	the only group of the picture
+limit	Era::TurnBar::present::i	2	src/Game/era_battle_bars.cpp	pixels: the width of the line
+table	Era::drawSpells::key[]	0	src/Game/era_battle_bars.cpp	the end of the text
+arg	Era::heroNumber(base)	1	src/Game/era_battle_hooks.cpp	each tower shoots once
+arg	Era::stackNumber(value)	0	src/Game/era_battle_hooks.cpp	no blow beyond those of the creature
+cmp	Era::CasterSide::depth	1	src/Game/era_battle_hooks.cpp	how many casts are inside each other
+cmp	Era::ProposingResult::hover[]	0	src/Game/era_battle_hooks.cpp	the end of the text
+limit	Era::stackNumber|Era::towerShots::shots	20	src/Game/era_battle_hooks.cpp	the most blows or shots that a rule can give
+store	Era::Attacking::strike|Era::Attacked::strike	1	src/Game/era_battle_hooks.cpp	which blow of the attack it is, from 1
+store	Era::computerProposal::value	0	src/Game/era_battle_hooks.cpp	the worth of an order, before there is one
+store	Era::towerShots::shots	1	src/Game/era_battle_hooks.cpp	each tower shoots once
+other		1|-1	src/Game/era_battle_hooks.cpp|src/Game/era_strikes.cpp|src/Game/era_world.cpp|src/Game/era_world_gear.cpp	the size of an array that stops a wrong build
+cmp	Era::canFinish::people	1	src/Game/era_battle_keys.cpp	how many people play
+limit	Era::BattleLogWindow::BattleLogWindow::count	1	src/Game/era_battle_log.cpp	more than one step of the slider
+arg	Era::number(value)	0	src/Game/era_battle_panel.cpp	no health is left
+limit	army::retaliationCount	200	src/Game/era_battle_panel.cpp	a number that stands for any number of answers
+store	Era::SmallSpells::m_panels	0	src/Game/era_battle_panel.cpp	how many panels are open
+index	generator::type[#]	0	src/Game/era_beasts.cpp	the first creature of the dwelling
+limit	hero::GetPrimarySkill	2	src/Game/era_beasts.cpp	the least Knowledge that counts
+store	armyGroup::numTroops[]	10	src/Game/era_beasts.cpp	how many guards
+store|limit	Era::shroud::radius|Era::shroud::n	0|1	src/Game/era_beasts.cpp	squares
+sum	Era::shroud::knowledge|Era::shroud::mana	10	src/Game/era_beasts.cpp	spell points for each point of Knowledge
+arg	Era::store(value)|Era::Store::set(value)	0	src/Game/era_beasts.cpp|src/Game/era_calendar.cpp|src/Game/era_emissary.cpp|src/Game/era_forest.cpp|src/Game/era_hooks.cpp|src/Game/era_landmarks.cpp|src/Game/era_machines.cpp|src/Game/era_mithril.cpp|src/Game/era_mixed.cpp|src/Game/era_sites.cpp|src/Game/era_specialty.cpp	the entry is empty again
+index	armyGroup::armies[#]|armyGroup::numTroops[#]	0	src/Game/era_beasts.cpp|src/Game/era_machines.cpp	the first place of an army of a single stack
+arg	Era::askRadio(count)	3	src/Game/era_before_battle.cpp	how many rows are above
+store	combatManager::SkeletonsCreated	0	src/Game/era_before_battle.cpp	a count of creatures
+cmp	Era::setting|Era::menuSetting	0	src/Game/era_buttons.cpp	whether the setting is on
+limit|sum	Era::spriteName::size	4	src/Game/era_buttons.cpp	the length of ".def"
+cmp	Era::read	0	src/Game/era_calendar.cpp	whether a band has the place
+return	Era::weekGrowth|Era::weekHealth	0	src/Game/era_calendar.cpp	an amount, nothing more than usual
+store	ExtraInfoUnion::extraInfo	0xffffffffUL	src/Game/era_calendar.cpp	every bit set
+store	type_creature_bank_info::visited_bits	0	src/Game/era_calendar.cpp	no bit of a player set
+arg	Era::Store::Record::Record(count)	1	src/Game/era_career.cpp	how many runs the table above it has
+index	Era::rankedLevel::options[#]|Era::rankedLevel::offers[#]	0|1	src/Game/era_career.cpp	the first and the second offer of a level
+limit	Era::rankedLevel::n	1	src/Game/era_career.cpp	how many offers there are
+return	Era::learnLevel	0	src/Game/era_career.cpp	the level of spells up to which a hero learns, none
+return	Era::spellLimit	0	src/Game/era_career.cpp	spell points
+return	Era::volleyRange	0	src/Game/era_career.cpp	hexes, none more
+return|arg	Era::higherRank|Era::setHigherRank(n)	0	src/Game/era_career.cpp	how many ranks above Expert
+store	Era::rankedLevel::choice	0	src/Game/era_career.cpp	the first offer of a level
+sum	Era::raisingFactor::power	1000000	src/Game/era_career.cpp	millionths
+sum	Era::skillValue::amount	100	src/Game/era_career.cpp	hundredths
+arg	Era::mineYield(amount)	1|2	src/Game/era_changes.cpp	what a mine gives in a day
+cmp	|Era::walletRows::value	0	src/Game/era_changes.cpp	whether there is any mithril, which has a saved row then
+store	Era::dailyIncome::amount[]	0	src/Game/era_changes.cpp	an amount of a resource
+sum	playerData::NumOfGivenArtifact	5	src/Game/era_changes.cpp	what a Cornucopia gives in a day
+arg	Era::Troops::place(slot)|Era::Troops::spot(slot)	0	src/Game/era_changes.cpp|src/Game/era_troops.cpp	the first place of the army, from which the others follow
+arg	memchr(1)	0	src/Game/era_choice.cpp	the end of a text
+limit	Era::Commander::abilities	32767	src/Game/era_commanders.cpp	fifteen abilities, a bit for each
+limit	Era::Commander::stones[]	100000	src/Game/era_commanders.cpp	the most stones that a saved record can have
+arg	Era::originalLimit(maximum)	100	src/Game/era_config_export.cpp	the last ID that the original's exporter counts as the game's own, not the end of a list of ours
+limit	Era::quoted::count	1	src/Game/era_config_export.cpp	more than the end of the text
+shift|mask	Era::quoted::c	4|15	src/Game/era_config_export.cpp	one digit of a number in base 16
+store	Era::Category::maximum	*	src/Game/era_config_export.cpp	the last ID that the original's exporter counts as the game's own, not the end of a list of ours
+store	TRmgKindRule::m_weight	40	src/Game/era_config_export.cpp	the usual weight of a dwelling
+sum	Era::quoted::count	3	src/Game/era_config_export.cpp	the most bytes of a letter in UTF-8
+store	Era::repairMobileHero::p	-1	src/Game/era_conversion.cpp	the loop begins again
+cmp	Era::bankOf::subtype	0	src/Game/era_creature_bank.cpp	the only subtype of an object of its own kind
+cmp	Era::expansionBank::chances	100	src/Game/era_creature_bank.cpp	all chances together in percent
+store	Era::expansionBank::chances	0	src/Game/era_creature_bank.cpp	a sum of chances in percent
+store	Era::guardOf::kinds	1	src/Game/era_creature_bank.cpp	a count of creatures
+table	Era::BankFormation::*	*	src/Game/era_creature_bank.cpp	the hexes where the troops of a bank stand
+store	type_creature_bank_level::m_rewardCreatures	0	src/Game/era_creature_bank.cpp|src/Game/era_translation.cpp	how many creatures join
+sum	Era::CreatureOptions::CreatureOptions::i	30	src/Game/era_creature_options.cpp	pixels from line to line
+cmp		0	src/Game/era_creature_options.cpp|src/Game/era_health_bar_options.cpp	whether the setting is on
+cmp		0	src/Game/era_creature_view.cpp	the first of a line
+cmp	widget::x|widget::y	*	src/Game/era_creature_view.cpp	pixels
+limit|sum	Era::CreatureDescription::badgeSize::size|Era::CreatureView::addBadges::size|Era::CreatureView::describe::line|Era::CreatureView::describe::room	*	src/Game/era_creature_view.cpp	pixels
+store	Era::CreatureDescription::badgeSize::columns	0	src/Game/era_creature_view.cpp	how many there are
+store	Era::CreatureView::CreatureView::farther|Era::CreatureView::CreatureView::room|Era::CreatureView::scrollTo::shift	*	src/Game/era_creature_view.cpp	pixels
+store	Era::CreatureView::describe::before	0	src/Game/era_creature_view.cpp	the top of the text
+store|limit	Era::CreatureView::describe::positions	1	src/Game/era_creature_view.cpp	how many places the bar has
+cmp	Era::cupsShown::s_there	0	src/Game/era_curses.cpp	whether the picture is there
+store	Era::Place::hex	0	src/Game/era_deploy.cpp	no hex: nobody stands in this place
+table	Era::OpeningFormation::OpeningFormation::*	*	src/Game/era_deploy.cpp	a hex or a row of the field where a stack begins
+limit	Era::chooseDetails::count	1	src/Game/era_dialog.cpp	how many rows there are
+limit	Era::moveLocator::row	1	src/Game/era_dialog.cpp	the rules count the rows from one
+mask	Era::validDialogPicture::number	0xffff	src/Game/era_dialog.cpp	the half of the number that holds the creature
+store	Era::closeDoors::effect[]	0	src/Game/era_difficulty.cpp	how far the spell reaches
+index	recruitUnit::available[#]	2|3	src/Game/era_dwellings.cpp	the third and the fourth creature of the window, as in MonType3 and MonType4
+store	Era::ExtraRecruits::m_offered|Era::ExtraRecruits::m_stock	0	src/Game/era_dwellings.cpp	an amount, nothing yet
+arg	Era::askRadio(start)	0	src/Game/era_editor.cpp	the first row has the mark
+cmp	giNumHumanPlayers	1	src/Game/era_editor.cpp	a count of players
+limit	Era::edit::count	10	src/Game/era_editor.cpp	how many labels the dialog has
+limit	Era::roster::slot	5	src/Game/era_editor.cpp	the lists of heroes and towns on the map show five
+store	Era::feasible::maximum	0	src/Game/era_editor.cpp	points of experience
+store	town::mageLevel	0	src/Game/era_editor.cpp	no Mage Guild has a level yet
+sum	combatManager::currControl	1	src/Game/era_editor.cpp	the other side
+cmp	Era::EditDialogResult::value	0	src/Game/era_editor.cpp|src/Game/era_trainer.cpp	whether to build or to learn
+store	hero::mana	0|1000|10000	src/Game/era_editor.cpp|src/Game/era_trainer.cpp	spell points
+cmp	Era::hexAt::x|	0|29	src/Game/era_emissary.cpp	the coordinates of the drawing above it, in halves of a hex
+limit	Era::primaryRoom	1	src/Game/era_emissary.cpp	one point of a primary skill
+return	Era::bless|Era::emissaryPoints	0	src/Game/era_emissary.cpp	points of a primary skill
+store	Era::loadGodSlots::firstFree	0	src/Game/era_emissary.cpp	where a search begins to count
+arg	CSprite::HasFrame(frame)	0|7	src/Game/era_enhancement.cpp	the first frame, or the last one of a hero who walks
+limit|sum	Era::gemSprite::n	4|5	src/Game/era_enhancement.cpp	the length of a file name and of ".def"
+arg	CSprite::HasFrame(seqnum)|CSprite::GetNumFrames(seqnum)	0	src/Game/era_enhancement.cpp|src/Game/era_maps.cpp	the first group of the picture
+arg	Era::activate(days)	7	src/Game/era_factions.cpp	days
+index	playerData::heroes[#]	0	src/Game/era_factions.cpp	the first hero of the list
+index	playerData::recruits[#]	0|1	src/Game/era_factions.cpp	the two heroes of the tavern
+limit	Era::changeLord::id|town::occupyingHero|town::garrisonHero|playerData::currHero	0	src/Game/era_factions.cpp	whether there is one
+shift		1	src/Game/era_factions.cpp	one bit, moved to its place
+store	Era::WanderingLeader::propose::i	-1	src/Game/era_factions.cpp	the turn before the list, for the hero's own spell
+store	hero::flags	0	src/Game/era_factions.cpp	no bit set
+store	hero::luckBonus	0	src/Game/era_factions.cpp	an amount of morale and luck
+store	Era::playableTeams::mask|Era::applyRestrictions::bans	0	src/Game/era_factions.cpp|src/Game/era_options.cpp	no bit set yet
+arg	Era::countLock(change)	1|-1	src/Game/era_fate.cpp	one more or one less
+arg	Era::put(value)	0	src/Game/era_fate.cpp	a free entry
+arg	Era::store(value)	0	src/Game/era_fate.cpp	nothing is stored any more
+cmp	Era::reservedSlots	0	src/Game/era_fate.cpp	whether any is reserved
+limit	Era::validSealedItem::value	1	src/Game/era_fate.cpp	the saved number is one more, 0 for none
+limit	hero::mana	900	src/Game/era_fate.cpp	spell points
+return	Era::fateValue	0	src/Game/era_fate.cpp	an amount, nothing without an entry
+store	Era::activeHaste::normal|Era::activeHaste::banners	0	src/Game/era_fate.cpp	movement points
+store	Era::lay::entry	0	src/Game/era_fate.cpp	where a loop begins to count
+sum	Era::remember::slot	2	src/Game/era_fate.cpp	the saved number is 1 for no place and 0 for an old seal
+sum	type_artifact::type|type_artifact::spell	1	src/Game/era_fate.cpp	the saved number is one more, 0 for none
+arg	game::SetVisibility(range)	2	src/Game/era_fate.cpp|src/Game/era_trainer.cpp	squares around the hero
+index	Era::g_stages[#]	0	src/Game/era_forest.cpp	the first stage, a whole tree
+limit	Era::setFire::down	-3|1	src/Game/era_forest.cpp	squares
+store	Era::Stage::days	0|1|2	src/Game/era_forest.cpp	days
+store	Era::Stage::square	0|1|2|3|4	src/Game/era_forest.cpp	which square of the picture, as drawn above it
+store	NewmapCell::TObjectCell::CellY	0	src/Game/era_forest.cpp	the only row of the picture
+store	Era::buildGate::dx|Era::buildGate::dy	0|1	src/Game/era_garrison.cpp	squares from the gate to the corner
+begin	Era::readObjectRows::i	1	src/Game/era_generation.cpp	the first line has the headings
+cmp	Era::readKind::value|Era::KindSettings::enabled	0	src/Game/era_generation.cpp	whether the kind is switched on
+cmp	sscanf	1|3	src/Game/era_generation.cpp	how many fields were read
+cmp	std::set::count	0	src/Game/era_generation.cpp	whether it is there
+index	Era::priceDwelling::row[#]	0	src/Game/era_generation.cpp	the first resident
+index	TSpreadsheetResource::GetRow[#]	0	src/Game/era_generation.cpp	the line stands in a single column
+limit	Era::propertyRow::size	32	src/Game/era_generation.cpp	the longest row of bits
+limit	Era::propertyRow::underlay	1	src/Game/era_generation.cpp	a yes or no in the file
+limit	Era::readSpells::level	1	src/Game/era_generation.cpp	the lowest level of a spell
+limit	Era::readSpells::water	2	src/Game/era_generation.cpp	the two pools, for a dry map and one with water
+limit	std::basic_string::size	15	src/Game/era_generation.cpp	the longest name of a picture
+mask	Era::RuleRoster::RosterEntry::flags	0	src/Game/era_generation.cpp	no more flags
+other		1|-1	src/Game/era_generation.cpp	the size of an array that shows an error to the compiler
+store	Era::KindSettings::value|Era::KindSettings::density	0	src/Game/era_generation.cpp	an amount that nobody gave
+store	Era::extendedKind::value	0	src/Game/era_generation.cpp	a sum of values
+store	Era::priceDwelling::slots	1	src/Game/era_generation.cpp	a count of residents
+store	Era::readExtraTemplates::ordinal	0	src/Game/era_generation.cpp	a count of pictures
+sum	TCreatureTypeTraits::townType	1	src/Game/era_generation.cpp	the prices begin with those of no town
+cmp		1	src/Game/era_generation_settings.cpp	an odd random number, one of two
+cmp	Era::readNumber|WritePrivateProfileStringA	0	src/Game/era_generation_settings.cpp	a yes or no from Windows or from the file
+index	Era::GenerationEntry::GenerationEntry::creatures[#]	0	src/Game/era_generation_settings.cpp	the first resident
+limit	Era::GenerationEntry::GenerationEntry::creatures[]	0	src/Game/era_generation_settings.cpp	whether there is a resident at all
+limit	Era::formatEntry::used	4	src/Game/era_generation_settings.cpp	how many words there are
+limit	Era::randomAmount::original|TRmgKindRule::m_mapLimit|TRmgKindRule::m_zoneLimit	2|100	src/Game/era_generation_settings.cpp	an amount of objects
+limit	TRmgKindRule::m_weight	99999	src/Game/era_generation_settings.cpp	the highest density
+store	Era::GenerationSettings::populate::boxes|Era::GenerationSettings::populate::prisons	0	src/Game/era_generation_settings.cpp	a count
+sum	Era::PluginRandom::next|Era::GenerationEntry::random::word	*	src/Game/era_generation_settings.cpp	the range of a random number
+arg	Era::placeName(subtype)|Era::placeKey(subtype)|Era::bankOf(subtype)	0	src/Game/era_generation_settings.cpp|src/Game/era_translation.cpp|src/Game/era_trainer.cpp	the only subtype of an object of its own kind
+arg	CSprite::Draw(seqnum)|CSprite::Draw(framenum)	0	src/Game/era_generation_window.cpp	the first group or frame of a picture
+arg	Era::addCreatures(count)	1	src/Game/era_generation_window.cpp	a count of residents
+arg	limit(min)	0	src/Game/era_generation_window.cpp	pixels
+arg	textEntryWidget::textEntryWidget(textStringSize)	6	src/Game/era_generation_window.cpp	the longest number
+arg	type_text_scroller::type_text_scroller(color)	0	src/Game/era_generation_window.cpp	the ink before the font's own colors, which has no name
+begin|limit	Era::drawScaled::dy|Era::drawScaled::dx|Era::drawScaled::i|Era::drawScaled::j	-1|2	src/Game/era_generation_window.cpp	the four pixels around a place in one direction
+cmp		0	src/Game/era_generation_window.cpp	a full line of spells
+index	Era::orderRows::rows[#]	0	src/Game/era_generation_window.cpp	the first row of the list
+limit	Era::GenerationPanel::blueFrame::edge	1	src/Game/era_generation_window.cpp	pixels
+limit	Era::spline::distance	2	src/Game/era_generation_window.cpp	a distance in pixels
+limit	std::vector::size	2	src/Game/era_generation_window.cpp	a count of pictures
+limit|begin|sum	Era::orderRows::count|Era::orderRows::end|Era::orderRows::i|Era::orderRows::depth	*	src/Game/era_generation_window.cpp	where the sort of ERA's library divides a list
+return	Era::spline	0	src/Game/era_generation_window.cpp	no weight
+store	Era::GenerationWindow::m_lastTurn	0	src/Game/era_generation_window.cpp	a time
+store	Era::cutOut::pixel	0	src/Game/era_generation_window.cpp	black
+store	textEntryWidget::type	0	src/Game/era_generation_window.cpp	not scrolled, the usual field
+store	widget::status	0	src/Game/era_generation_window.cpp	neither drawn nor active
+store|limit	Era::explain::frames|CSprite::GetNumFrames	1	src/Game/era_generation_window.cpp	a count of frames
+sum	Era::GenerationHelp::GenerationHelp::line	22	src/Game/era_generation_window.cpp	pixels
+sum	Era::GenerationWindow::addCategories::i	188	src/Game/era_generation_window.cpp	pixels
+sum	Era::GenerationWindow::addTitles::left[]	24	src/Game/era_generation_window.cpp	pixels
+sum	Era::positiveCube	4|6	src/Game/era_generation_window.cpp	a factor of the spline
+sum	TCreatureTypeTraits::townType	2	src/Game/era_generation_window.cpp	two frames for each town, after two others
+table	Era::GenerationWindow::addCategories::counts[]	0	src/Game/era_generation_window.cpp	a count of boxes
+table	Era::GenerationWindow::addTitles::*	*	src/Game/era_generation_window.cpp	pixels of the columns
+table	Era::drawScaled::sums[]	0	src/Game/era_generation_window.cpp	a part of a color
+arg	combatManager::CastSpell(targetIndex)	0	src/Game/era_gifts.cpp	a summons takes any hex
+store	Era::GivenSpell::effect|Era::GivenSpell::power|TSpellTraits::m_power_factor	0	src/Game/era_gifts.cpp|src/Game/era_world_battle.cpp	an amount of nothing
+arg	iconWidget::iconWidget(frame)	0	src/Game/era_health_bar_options.cpp	the first picture of the movement
+limit	Era::HealthPreview::m_width	2	src/Game/era_health_bar_options.cpp	pixels
+limit|store	Era::Carving::shade::now|Era::Carving::Draw::depth	*	src/Game/era_health_bar_options.cpp	a part of a color
+store	Era::keyName::key	0xC0	src/Game/era_health_bar_options.cpp	a key that the Windows headers of the time have no name for
+store	Era::positions	*	src/Game/era_health_bar_options.cpp	how many steps the bar has
+sum	Era::HealthBarOptions::LevelBar::LevelBar::level|Era::HealthBarOptions::HealthBarOptions::i	*	src/Game/era_health_bar_options.cpp	pixels from line to line
+arg	Era::shade(color)	*	src/Game/era_health_bars.cpp	a color of the bar
+limit	Era::drawGradient::steps	1	src/Game/era_health_bars.cpp	how many steps there are
+store	Era::NOTHING_HIDDEN	-1	src/Game/era_health_bars.cpp	the name of this number
+arg	CSprite::HasFrame(seqnum)	0	src/Game/era_help.cpp	the only group of the picture
+arg	Era::HelpWindow::keptState(otherwise)|Era::keptNumber(otherwise)|Era::PanelSlider::put(state)	0	src/Game/era_help.cpp	the first row
+arg	Era::HelpWindow::selector(value)|Era::HelpWindow::act(value)	0	src/Game/era_help.cpp	the action needs no value
+arg	Era::PanelWindow::icon(frame)	0	src/Game/era_help.cpp	the only frame of the picture
+arg	Era::modNumber(otherwise)	0	src/Game/era_help.cpp	the place, size, depth and frame of a picture that an article does not give
+cmp|index	std::vector::size|Era::HelpQuery::m_words[#]	0|1	src/Game/era_help.cpp	a query of one word
+index	Era::HelpWindow::tablePage::all[#]	0	src/Game/era_help.cpp	the first stands for all
+index	Era::HelpWindow::tablePage::others[#]	0|1|2|3	src/Game/era_help.cpp	a place in the list of texts above it
+limit	Era::HelpWindow::categories::c	1	src/Game/era_help.cpp	the first category shows all, the others follow it
+limit	Era::HelpWindow::tablePage::columns|Era::HelpWindow::tablePage::rows	1	src/Game/era_help.cpp	how many there are
+limit	Era::PageState::includes::group|Era::HelpObject::level	32	src/Game/era_help.cpp	the bits of a number
+limit	Era::PanelWindow::pressable(w)|Era::HelpWindow::selector(w)|Era::HelpWindow::tablePage::sortLabel|Era::HelpWindow::tablePage::own|Era::HelpWindow::tablePage::icon?|Era::HelpWindow::tablePage::cell?|Era::HelpWindow::clicked::p?|	*	src/Game/era_help.cpp	pixels
+limit	std::basic_string::size	4	src/Game/era_help.cpp	the length of ".def"
+mask		1	src/Game/era_help.cpp	one bit
+store		0	src/Game/era_help.cpp	errno without an error
+store	Era::HelpWindow::m_result|Era::HelpWindow::m_firstResult|Era::HelpWindow::searchPage::current|Era::HelpWindow::m_mod|Era::HelpWindow::m_keyTop	0	src/Game/era_help.cpp	the first row
+store	Era::HelpWindow::previewFound::frame	0	src/Game/era_help.cpp	the first frame
+store	Era::HelpWindow::tablePage::facets	0	src/Game/era_help.cpp	how many there are
+store	Era::ObjectOrder::order	0	src/Game/era_help.cpp	neither comes first
+store	Era::RowList::above	6	src/Game/era_help.cpp	pixels
+store	textEntryWidget::displayOffset	0	src/Game/era_help.cpp	the beginning of the line
+sum	Era::HelpWindow::header::i	3	src/Game/era_help.cpp	three buttons in a line
+sum	Era::HelpWindow::m_result	-1	src/Game/era_help.cpp	one row up
+sum	Era::KeyPreview::KeyPreview::*|Era::HelpWindow::tablePage::i|Era::HelpWindow::tablePage::icon?|Era::HelpWindow::tablePage::cell?	*	src/Game/era_help.cpp	pixels
+sum	std::vector::size	3	src/Game/era_help.cpp	rounds up to four lines
+arg	Era::PanelWindow::leave(result)	0	src/Game/era_help.cpp|src/Game/era_help_objects.cpp	an answer that nobody reads
+index	Era::PageState::facets[#]|Era::HelpObject::facets[#]	0|1	src/Game/era_help.cpp|src/Game/era_help_objects.cpp	the first or the second filter, which mean something else on each page
+arg	CSprite::HasFrame(seqnum)|CSprite::GetCroppedWidth(seq)	0	src/Game/era_help_objects.cpp	the only group of the picture
+arg	Era::PanelWindow::icon(frame)	0	src/Game/era_help_objects.cpp	the only frame of the picture
+arg	Era::object(frame)	0	src/Game/era_help_objects.cpp	a hero has no sprite
+limit	Era::CardWindow::columnsOf	1	src/Game/era_help_objects.cpp	how many columns there are
+limit	Era::heroCard::i	2|3	src/Game/era_help_objects.cpp	how many skills and stacks the lists above it have
+limit	TCreatureTypeTraits::townType|Era::creatureCard::upgrade|THeroTraits::m_startingSpell	0	src/Game/era_help_objects.cpp	whether there is one
+limit	std::basic_string::size	4	src/Game/era_help_objects.cpp	the length of ".def"
+limit	std::vector::push_back(_X)	28	src/Game/era_help_objects.cpp	pixels
+mask		1	src/Game/era_help_objects.cpp	one bit
+mask	THeroTraits::m_class	1	src/Game/era_help_objects.cpp	of the two classes of a town the second is the one of magic
+shift	THeroClassTraits::m_townType	1	src/Game/era_help_objects.cpp	one bit, moved to its place
+store	Era::Card::frame	0	src/Game/era_help_objects.cpp	the first frame
+store	Era::HelpObject::categories	0	src/Game/era_help_objects.cpp	no bit of a category yet
+store	Era::objectBanned::p	0	src/Game/era_help_objects.cpp	where a loop begins to count
+sum	Era::listTowns::id	3	src/Game/era_help_objects.cpp	three towns for each alignment
+sum	TCreatureTypeTraits::townType	1	src/Game/era_help_objects.cpp	the categories count from one
+sum|store	Era::CardWindow::nameColumn|Era::CardWindow::iconsWithTexts::indent|Era::CardWindow::numbers::*|Era::CardWindow::table::names|Era::CardWindow::masteries::*|Era::CardWindow::CardWindow::note	*	src/Game/era_help_objects.cpp	pixels
+arg	Era::showSkills(first)	0	src/Game/era_hero_view.cpp	the first place
+arg	heroWindow::DrawWindow(iLowID)|heroWindow::DrawWindow(iHighID)	0|32767	src/Game/era_hero_view.cpp	all numbers that an item of its own can have
+begin	Era::listSkills::place	1	src/Game/era_hero_view.cpp	the places of the skills count from one
+limit	Era::skillPages	1	src/Game/era_hero_view.cpp	how many pages there are
+arg	Era::numberOf(id)	0	src/Game/era_hooks.cpp	the income is that of the whole town, no part of it is named
+arg	game::GetHero(which)	0	src/Game/era_hooks.cpp	the first hero, where all of them begin in memory
+arg	memset(1)	-1	src/Game/era_hooks.cpp	every cost is unknown again
+limit	Era::heroNumber	249|90	src/Game/era_hooks.cpp	the most that the rules can give, Power and percent
+limit	Era::stepCost::value	1000	src/Game/era_hooks.cpp	movement points
+limit|arg	Era::numberOf|Era::numberOf(value)|Era::numberOf(base)	1000|10000000	src/Game/era_hooks.cpp	experience points
+mask|shift	hero::GetStoredPrimarySkill|	255|8	src/Game/era_hooks.cpp	two skills in one number, a byte for each
+return	Era::adventureExperience	0	src/Game/era_hooks.cpp	experience points
+return	Era::companyWorth|Era::battlePower|Era::discount	0	src/Game/era_hooks.cpp	an amount, nothing
+store	Era::Encounter::m_mana[]	0	src/Game/era_hooks.cpp	spell points
+store	Era::Glance::numbers[]	0	src/Game/era_hooks.cpp	the number below a picture that is not there
+store	Era::Traveler::*	0	src/Game/era_hooks.cpp	an empty record, for the steps of nobody
+store	Era::WeekNews::frame	0	src/Game/era_hooks.cpp	the first frame of the picture
+shift	type_point::y|type_point::z|Era::moveBand::goal	8|16	src/Game/era_hooks.cpp|src/Game/era_roamers.cpp	a square in one number, a byte for each coordinate
+arg	Era::clicked(modifiers)	0	src/Game/era_input.cpp	no key is held
+cmp	Era::Press::down	0	src/Game/era_input.cpp	whether the button is down
+cmp	ImmGetOpenStatus	0	src/Game/era_input.cpp	whether it is open
+limit|shift|mask	Era::windowInput::value|message::codeX|MapVirtualKeyA|	8|255	src/Game/era_input.cpp	one byte of a letter or a key
+limit	Era::freeAttack::item	0	src/Game/era_items.cpp	whether there is one
+limit	Era::install::count	2	src/Game/era_items.cpp	how many artifacts a set needs
+return	Era::packIncome	0	src/Game/era_items.cpp	an amount of a resource
+store	Era::s_recipes	0	src/Game/era_items.cpp	how many there are
+begin	Era::readLandmarks::i	1	src/Game/era_landmarks.cpp	the row after the headings
+cmp	sscanf	2	src/Game/era_landmarks.cpp	how many numbers were read
+index	TSpreadsheetResource::GetRow[#]	0	src/Game/era_landmarks.cpp	the only column of the file
+return	Era::cachedMithril|Era::takeMithril	0	src/Game/era_landmarks.cpp	an amount of Mithril
+arg	Era::fillFields(count)	3|5	src/Game/era_language.cpp	how many texts there are
+cmp	Era::pictureTag::numbers	1	src/Game/era_language.cpp	how many numbers the tag has
+cmp|store	Era::readLanguage::page|Era::usualPage::page|Era::ModLanguage::page	*	src/Game/era_language.cpp	a code page
+index	TSpreadsheetResource::GetRow[#]	0	src/Game/era_language.cpp	the only column
+limit	Era::featureDescription::body[]	32	src/Game/era_language.cpp	the letters below the blank
+limit	Era::readDialogTexts::j	2	src/Game/era_language.cpp	how many folders the list above it has
+limit|arg	Era::JsonReader::value::depth|Era::JsonReader::value(depth)	0|64	src/Game/era_language.cpp	how many brackets are open
+limit|cmp	Era::JsonReader::quoted::digits	4	src/Game/era_language.cpp	how many digits it has
+limit|cmp	std::basic_string::size	2|6|8|20|220|65536	src/Game/era_language.cpp	the length of a text
+limit|mask|shift	Era::JsonReader::letter::code|Era::narrowed::text[]|	*	src/Game/era_language.cpp	the bits of a letter in UTF-8
+mask	strtoul	0xffffff	src/Game/era_language.cpp	the three parts of a color
+store		0	src/Game/era_language.cpp	errno without an error
+store	Era::keptNumber::found	0	src/Game/era_language.cpp	before it is read
+store	Era::parseModNumber::base	10|16	src/Game/era_language.cpp	the base of a written number
+store	Era::pictureTag::group|Era::pictureTag::frame	0	src/Game/era_language.cpp	the first where the tag names none
+store|sum	Era::JsonReader::quoted::code	0|16	src/Game/era_language.cpp	a number in base 16
+sum	Era::readTexts::start	3	src/Game/era_language.cpp	the length of the mark at the beginning of the file
+arg	CSprite::HasFrame(seqnum)|CSprite::HasFrame(frame)|CSprite::Draw(seqnum)|CSprite::Draw(framenum)	0	src/Game/era_language_window.cpp	the first frame of the only group
+arg	Era::Part::does(which)	-1|1	src/Game/era_language_window.cpp	one page back or on
+cmp	Era::ExportCounts::count[]	0	src/Game/era_language_window.cpp	whether there is any
+index	Era::ExportLayout::option[#]	0|1	src/Game/era_language_window.cpp	the heights of both switches
+limit	font::LineLength|Era::ExportWindow::pages	1	src/Game/era_language_window.cpp	how many there are
+return	Era::ExportGrid::Main	0	src/Game/era_language_window.cpp	the message goes on as if nobody had seen it
+store	Era::ExportWindow::m_page	0	src/Game/era_language_window.cpp	the first page
+store	Era::ListLook::most	7|25	src/Game/era_language_window.cpp	how many rows it shows
+store|limit|sum	Era::ExportLayout::*|Era::ExportWindow::build::first|Era::ExportWindow::build::row|Era::ExportWindow::build::cell|Era::LanguageList::makeFace::border	*	src/Game/era_language_window.cpp	pixels
+index	Era::openLevel::parts[#]	*	src/Game/era_levels.cpp	the parts in the order in which they are drawn
+limit	Era::openLevel::i	2	src/Game/era_levels.cpp	how many parts there are
+store	giDialogTimeout|Era::LevelClicks::m_clicked	0	src/Game/era_levels.cpp	a time in milliseconds
+arg	armyGroup::SplitArmy(srcIndex)|armyGroup::SplitArmy(destIndex)	0	src/Game/era_machines.cpp	the first place of an army of a single stack
+limit	Era::mostMachines	1	src/Game/era_machines.cpp	how many a hero can have
+store	Era::machineAmount::extra	0	src/Game/era_machines.cpp	how many more there are
+store	Era::machineLabel::size	20	src/Game/era_machines.cpp	pixels
+cmp	GetSystemMetrics	0	src/Game/era_map_drag.cpp	whether the buttons are swapped
+store	advManager::scrollY|advManager::scrollX	0	src/Game/era_map_drag.cpp	pixels
+cmp	GetPrivateProfileIntA	0	src/Game/era_map_names.cpp	whether the setting is on
+index	Era::drawName::middle[#]|Era::drawNames::middle[#]	0|1	src/Game/era_map_names.cpp	the two coordinates of a point on the screen
+limit	Era::Settings::Settings::chosen	256	src/Game/era_map_names.cpp	how many keys Windows has
+limit|sum	Era::resourceHint::*|std::basic_string::size	1|3|10000	src/Game/era_map_names.cpp	the digits of an amount
+mask		1	src/Game/era_map_names.cpp	every second square
+mask	NewmapCell::TObjectCell::CellX|NewmapCell::TObjectCell::CellY	15	src/Game/era_map_names.cpp	the four bits of the field without its sign
+return	Era::columns	1	src/Game/era_map_names.cpp	how many squares it is wide
+store	Era::drawName::above	0|16|38	src/Game/era_map_names.cpp	pixels
+store	Era::middleOf::*	0	src/Game/era_map_names.cpp	a sum of pixels
+store	Era::pathHint::cost	0	src/Game/era_map_names.cpp	movement points
+sum	Era::drawNames::middle[]	8	src/Game/era_map_names.cpp	pixels
+arg	Era::number(fallback)	0	src/Game/era_map_selection.cpp	a file without a version
+cmp	Era::MapSelection::remember::enabled|WritePrivateProfileStringA	0	src/Game/era_map_selection.cpp	whether it is so
+limit	Era::MapSelection::rebuild::pass	1|2	src/Game/era_map_selection.cpp	how often the loop runs
+limit	Era::MapSelection::selected::id|THeroTraits::m_class|CNetPlayerHandlerPlayer::m_townType	0	src/Game/era_map_selection.cpp	whether there is one
+shift		1	src/Game/era_map_selection.cpp	one bit, moved to its place
+store	Era::MapSelection::advance::index	-1	src/Game/era_map_selection.cpp	one place before the first, so that a step leads to it
+store	Era::SelectionWindow::handle_message::steps	-1|1	src/Game/era_map_selection.cpp	one page back or on
+store|arg	Era::SelectionWindow::m_page|Era::SelectionWindow::refresh(page)	0	src/Game/era_map_selection.cpp	the first page
+sum	Era::SelectionWindow::handle_message::town	2	src/Game/era_map_selection.cpp	two frames for each town behind two others
+sum	THeroTraits::m_class	2	src/Game/era_map_selection.cpp	two classes for each town
+cmp		0	src/Game/era_maps.cpp	divided without a rest
+cmp	Era::mapScriptFiles::found	-1	src/Game/era_maps.cpp	what the C library answers when no file is there, which has no name
+cmp	Era::writeCount::size	1	src/Game/era_maps.cpp	bytes
+mask		15	src/Game/era_maps.cpp	half of a byte
+return	Era::radarOrigin	0	src/Game/era_maps.cpp	the first square of the map
+shift|mask|sum|limit	Era::unprotect::*	*	src/Game/era_maps.cpp	the two halves of a byte and the length of a filler, as drawn above it
+arg	type_point::type_point(new_x)|type_point::type_point(new_y)|type_point::type_point(new_z)	0	src/Game/era_maps.cpp|src/Game/era_options.cpp|src/Game/era_sounds.cpp	a coordinate of the map
+cmp	_findnext|fclose	0	src/Game/era_maps.cpp|src/Game/era_profile.cpp	what the C library answers for success
+store	Era::MarginDrawing::MarginDrawing::shadow	0|8	src/Game/era_margin.cpp	pixels
+limit		36	src/Game/era_marked_spells.cpp	pixels
+sum	Era::SpellChooser::SpellChooser::count	50	src/Game/era_marked_spells.cpp	pixels
+arg	Era::store(value)	0	src/Game/era_marked_spells.cpp|src/Game/era_world.cpp|src/Game/era_world_sites.cpp	nothing is kept under this field
+arg	CSprite::HasFrame(seqnum)	0	src/Game/era_menu_list.cpp	the only group of the picture
+arg	Era::MenuList::turn(step)	-1|0|1	src/Game/era_menu_list.cpp	one note back, none or one on
+cmp	Era::keptNumber	0	src/Game/era_menu_list.cpp	whether the note is hidden
+limit		1	src/Game/era_menu_list.cpp	pixels, never divided by zero
+limit	Era::MenuList::MenuList::i	10	src/Game/era_menu_list.cpp	how many keys with a digit there are
+limit	Era::blur::pass	2	src/Game/era_menu_list.cpp	once across and once down
+limit	Era::insideMods::i|Era::linkTarget::r	2	src/Game/era_menu_list.cpp	how many folders the list above it has
+shift|mask|sum	Era::blur::*|	8|16|255|256	src/Game/era_menu_list.cpp	parts of 256 between two points
+store	Era::Note::translate::hash	0x811c9dc5	src/Game/era_menu_list.cpp	the beginning of the hash that FNV-1a prescribes
+store|arg	Era::MenuList::m_note|Era::MenuList::setNote(place)	0	src/Game/era_menu_list.cpp	the first note
+limit	Era::resizeBand::total	1	src/Game/era_mixed.cpp	how many creatures there are
+return	Era::recall	0	src/Game/era_mixed.cpp	how many creatures there are
+store	Era::resizeBand::carry	0	src/Game/era_mixed.cpp	what a division leaves over
+sum	Era::reinforceBand::total	10	src/Game/era_mixed.cpp	a tenth
+sum	type_point::z	256	src/Game/era_mixed.cpp	a square in one number, a byte for each coordinate
+limit	Era::UpgradeVisit::quote::percent	300	src/Game/era_monsters.cpp	a price in percent
+limit	Era::UpgradeVisit::quote::slot	4	src/Game/era_monsters.cpp	how many creatures a place can train
+sum	Era::hillRate::reduction|Era::g_hiringDiscount	100	src/Game/era_monsters.cpp	percent
+limit	Era::sampleName::size	4	src/Game/era_object_sounds.cpp	the length of ".wav"
+arg	Era::drawSpell(level)	1	src/Game/era_options.cpp	the level of the spell
+arg	ExtraInfoUnion::SetScholar(secondary)|ExtraInfoUnion::SetScholar(spell)	0	src/Game/era_options.cpp	a field that this award does not use
+arg	type_point::type_point(new_x)	-1	src/Game/era_options.cpp	the place before the first square, where nextObject() begins
+begin	Era::skillsInOrder::place	1	src/Game/era_options.cpp	the places of the skills count from one
+limit	Era::recruitAt::count	1	src/Game/era_options.cpp	how many creatures
+return	Era::recruitRoom|Era::recruitPlaces	0	src/Game/era_options.cpp	how many there is room for
+store	Era::quarter::i	1	src/Game/era_options.cpp	the second place, which is compared with those before it
+store	Era::recruitPlaces::places	0	src/Game/era_options.cpp	how many there are
+arg	slider::slider(num)|slider::slider(page)	1	src/Game/era_panels.cpp	how many places the bar has before it gets its list
+limit	Era::PanelSlider::place::shown|slider::numStates|font::LineLength|	1	src/Game/era_panels.cpp	how many there are
+limit|sum	Era::shiftedColor::*	43|255	src/Game/era_panels.cpp	the parts of a color, and the steps of a hue in one sector
+return	Era::PanelPainter::Main|Era::PanelListener::Main|Era::PanelWindow::listen	0	src/Game/era_panels.cpp	the message goes on as if nobody had seen it
+shift|mask	Era::screenColor::rgb565|	5|8|11|31|63	src/Game/era_panels.cpp	the bits of a color
+store	Era::Part::light	0	src/Game/era_panels.cpp	the first frame of the first group, and no light
+store|sum	Era::ListWindow::m_row	-1|0	src/Game/era_panels.cpp	the first row, or one row up
+sum	Era::PanelWindow::paint::textW	4	src/Game/era_panels.cpp	pixels
+sum	Era::selectorBackground::source	3	src/Game/era_panels.cpp	the bytes of a color
+sum	slider::knob_start	3	src/Game/era_panels.cpp	the two arrows and the knob
+index	Era::pickerItems::at[#]	-1	src/Game/era_picker.cpp	the one before
+begin|limit	Era::blend::row|Era::blend::column	-1|2	src/Game/era_pixels.cpp	the four points around a place in each direction
+limit|sum	Era::weight::distance|Era::cube	*	src/Game/era_pixels.cpp	the formula of the curve
+mask	Era::drawPanelEdge::i	1|2	src/Game/era_pixels.cpp	whether a corner is on the right, and whether it is below
+sum	Era::drawPanelEdge::i	4	src/Game/era_pixels.cpp	pixels
+cmp	Era::readFile::size	0	src/Game/era_profile.cpp	bytes, none left
+limit|store|index	Era::directoryVariable::*	0|1|2|3	src/Game/era_profile.cpp	the letters of "C:\", and the end of a text
+sum	strlen	5	src/Game/era_profile.cpp	the length of ".new" with its end
+index	Era::LevelPlan::offers[#]|Era::LevelOfferedResult::offers[#]	0|1	src/Game/era_progress.cpp	the first and the second skill that the level offers
+limit	Era::levelOffered::i	2	src/Game/era_progress.cpp	how many skills a level offers
+limit	Era::specialtyAmount::amount	1000000	src/Game/era_progress.cpp	the largest amount that a rule may give
+return	Era::primaryRoom	0	src/Game/era_progress.cpp	no room is left
+sum	Era::setting	100	src/Game/era_progress.cpp	percent
+arg	Era::QuestWindow::place(first)	0	src/Game/era_quest_log.cpp	the first row
+arg	font::PictureText(frame)	0	src/Game/era_quest_log.cpp	the only frame of the picture
+cmp	Era::QuestPage::positions	1	src/Game/era_quest_log.cpp	how many places the bar has
+shift		16	src/Game/era_quest_log.cpp	the game takes the kind of the dialog in the upper half of the time
+store	Era::equippedBonus::bonus	0	src/Game/era_relics.cpp	a sum
+cmp	Era::Rematch::Rematch::humans	2	src/Game/era_rematch.cpp	how many people fight
+store	Era::Rematch::Rematch::humans	0	src/Game/era_rematch.cpp	how many people fight
+index	fTradingPostEfficency[#]|fArtifactEfficency[#]|fCreatureEfficency[#]	0	src/Game/era_repairs.cpp	the rate of a player without a market
+limit		1000	src/Game/era_repairs.cpp	thousands of a number that is written shorter
+limit|store|sum	Era::shortCount::*	*	src/Game/era_repairs.cpp	thousands, tens and digits of a number that is written shorter
+limit|sum	Era::overviewExperience::value|Era::countText::value|Era::bankText::value	*	src/Game/era_repairs.cpp	from where on a number is written shorter, and its thousands
+return	Era::influence	0	src/Game/era_repairs.cpp	points of morale or luck
+store	army::DefendBonus	0	src/Game/era_repairs.cpp	points of defense
+store|limit	Era::partList::worn|Era::partList::parts|Era::partList::packed	0|1	src/Game/era_repairs.cpp	how many parts there are
+table	Era::skillLine::worn[]	0	src/Game/era_repairs.cpp	a record of zeros
+arg|store	Era::shortCount(digits)|Era::shortCount::digits	3|4	src/Game/era_repairs.cpp|include/Game/era_repairs.h	digits
+arg	Era::setField(value)	0	src/Game/era_roamers.cpp	the number of the target, which nobody reads then
+arg	advManager::CombatMonsterEvent(num*	0	src/Game/era_roamers.cpp	how many creatures and stacks
+limit	Era::findRoute::nx|Era::findRoute::ny	1	src/Game/era_roamers.cpp	a step to the square beside it
+mask	Era::Distances::Distances::cost|Era::Distances::Distances::total	3	src/Game/era_roamers.cpp	which of the four rows in turn
+mask	Era::moveBand::goal|	255	src/Game/era_roamers.cpp	a square in one number, a byte for each coordinate
+store	Era::findRoute::stepX|Era::findRoute::stepY	-1|1	src/Game/era_roamers.cpp	a step to the square beside it
+sum	Era::Distances::Distances::cost	3	src/Game/era_roamers.cpp	the length of a slanted step
+index	Era::Rules::readMark::mark[#]|Era::Rules::readMark::saved[#]	0|1	src/Game/era_rule_host.cpp	the two halves of one mark
+store	Era::RuleRoster::RosterEntry::tier	*	src/Game/era_rule_roster.inc	the level of a creature, from 0
+cmp	atoi|Era::cell	0	src/Game/era_rules.cpp	a yes or no in the definitions of the creatures
+limit	Era::defineCreature::value	1	src/Game/era_rules.cpp	the least worth of a creature
+limit	Era::necromancy::raised	100	src/Game/era_rules.cpp	percent
+limit	game::get_current_turn	1	src/Game/era_rules.cpp	a number of days
+limit	strlen	511	src/Game/era_rules.cpp	the longest text that the windows of the game can hold
+return	Era::cell	0	src/Game/era_rules.cpp	no such definition: an amount of nothing
+store	Era::hitPointBonus::percent	*	src/Game/era_rules.cpp	percent
+store	Era::textCell::longest	*	src/Game/era_rules.cpp	the longest text that the windows of the game can hold
+store	TCreatureTypeTraits::baseFightValue	1	src/Game/era_rules.cpp	the least worth of a creature
+sum	Era::necromancy::base	100	src/Game/era_rules.cpp	percent
+sum	atoi	10000	src/Game/era_rules.cpp	parts of ten thousand
+cmp|store	std::vector::size|Era::offerServices::chosen	0|1	src/Game/era_services.cpp	the only one of the list
+store	Era::pickRow::base	0	src/Game/era_services.cpp	the first row
+cmp	Era::readNumber::value	0	src/Game/era_settings.cpp	whether the setting is on
+store	Era::Number::high|Era::Number::standard	24|110|185|250|255	src/Game/era_settings.cpp	pixels, and how many keys Windows has
+store	Era::readNumber::found|Era::readFraction::found|	0	src/Game/era_settings.cpp	before it is read, the least value, and errno without an error
+arg	Era::Store::get(owner)|Era::Store::set(owner)	0	src/Game/era_sites.cpp	the only owner of a number of the game
+arg	ExtraInfoUnion::set_wheel_gold(amount)|ExtraInfoUnion::set_windmill(amount)	0	src/Game/era_sites.cpp	an amount, nothing left
+arg	NewfullMap::cell(z)	0	src/Game/era_sites.cpp	where the squares of the map begin
+cmp	Era::addTown::fort	0	src/Game/era_sites.cpp	how many stages of the fort are built
+cmp	NewfullMap::PlaceObject	0	src/Game/era_sites.cpp	what the engine answers for an object that found its place
+cmp	std::bitset::count	1	src/Game/era_sites.cpp	how many entrances there are
+limit	Era::fitsSettlement::x0|Era::fitsSettlement::y0	-1	src/Game/era_sites.cpp	squares
+limit	ExtraInfoUnion::GetItemId	32	src/Game/era_sites.cpp	the bits of a number
+return	Era::concealedDays	0	src/Game/era_sites.cpp	days
+store	Era::HarvestView::amount	500|5	src/Game/era_sites.cpp	an amount of gold or of another resource
+store	Era::pictureType::type	0	src/Game/era_sites.cpp	where a loop begins to count
+store	Era::s_nextChange	0	src/Game/era_sites.cpp	how many there are
+store	Era::sitePictures::frames	*	src/Game/era_sites.cpp	how many frames the picture has
+store	town::summoningPopulation	0	src/Game/era_sites.cpp	how many creatures
+store	town::threatening_heroes|TownExtra::BuildingDisabledMask|TownExtra::BuildingBuiltMask	0	src/Game/era_sites.cpp	no bit set
+sum	Era::s_nextChange	-1	src/Game/era_sites.cpp	one change back
+begin	Era::setJoined::pos	1	src/Game/era_skills.cpp	the places of the hero window count from 1
+limit	Era::stackNumber	1	src/Game/era_skills.cpp	at least one round
+store	Era::s_usualIcon	0	src/Game/era_skills.cpp	no skills are joined: neither a count nor one that is shown
+arg	combatManager::AddArmy(iSetAttributes)	0	src/Game/era_skills.cpp|src/Game/era_world_battle.cpp	no traits besides those of the creature
+arg	type_point::type_point(new_x)	-1	src/Game/era_sounds.cpp	a place outside of the map, where nothing makes a sound
+store	Era::specialtyPicture::s_pictures	0	src/Game/era_specialty.cpp	how many frames the picture has
+store	THeroSpecificAbility::m_creatureDamageBonus	0	src/Game/era_specialty.cpp	points of attack, defense and damage
+store	hero::lastWisdom|hero::last_magic_school_level	0	src/Game/era_specialty.cpp	the level at which it was offered last, none yet
+arg	hero::GetHeroSpellBonus(target_level)	0	src/Game/era_spell_hints.cpp	the level of a target, which the book does not know
+limit	Era::amount::value	10000|10000000	src/Game/era_spell_hints.cpp	from here on a number is shorter in thousands or millions
+store	Era::Aim::wound	0	src/Game/era_spell_hints.cpp	an amount of damage
+store	army::SpellStrength::maximum	1	src/Game/era_spell_hints.cpp	the least power of a spell
+sum	Era::amount::value	1000|1000000	src/Game/era_spell_hints.cpp	thousands and millions
+return	Era::elemental	0	src/Game/era_spells.cpp	a count of creatures
+index	Era::chooseStock::units[#]|Era::chooseStock::left[#]	0|1|2|3	src/Game/era_stock.cpp	the four pages of the window
+return	Era::StockSelection::available|Era::stockLimit	0	src/Game/era_stock.cpp	how many creatures
+limit	Era::Store::Run::count	1	src/Game/era_store.cpp	more than one number has the name
+store	Era::Store::read::shared	0	src/Game/era_store.cpp	how many fields are shared
+store	Era::Store::s_revision	1	src/Game/era_store.cpp	a count of changes
+cmp	Era::Store::set::value|Era::Troops::Load::values[]	0	src/Game/era_store.cpp|src/Game/era_troops.cpp	an absent number is zero
+limit	Era::Store::Share::upgrade	1000	src/Game/era_store.cpp|src/Game/era_world_game.cpp	percent
+limit	Era::validSample::n	5	src/Game/era_strikes.cpp	the length of one letter and ".wav"
+return	Era::stackHealth	0	src/Game/era_strikes.cpp	no health is left
+sum	Era::validSample::n	4|5	src/Game/era_strikes.cpp	the length of ".wav", and of the letter before it
+arg	Era::PanelWindow::label(color)	0	src/Game/era_system_options.cpp	the text is empty
+arg	Era::SystemOptionsWindow::buttons(count)|Era::SystemOptionsWindow::radio(count)	2|3|4	src/Game/era_system_options.cpp	how many buttons or rows there are
+arg	Era::SystemOptionsWindow::command(column)|Era::SystemOptionsWindow::command(row)	0|1|2	src/Game/era_system_options.cpp	the place of the button in the grid
+cmp	Era::SystemOptionsWindow::check::target	0	src/Game/era_system_options.cpp	whether the setting is on
+cmp	Era::SystemOptionsWindow::general::i	0	src/Game/era_system_options.cpp	the first row stays above the list
+limit	Era::SystemOptionsWindow::steps::i	10	src/Game/era_system_options.cpp	how many steps the panel shows
+sum	Era::SystemOptionsWindow::steps::i|Era::SystemOptionsWindow::command::column|Era::SystemOptionsWindow::command::row|Era::SystemOptionsWindow::build::i	*	src/Game/era_system_options.cpp	pixels
+sum	Era::mended::at	4	src/Game/era_system_options.cpp	a place in the text
+arg	Era::regenerated(amount)	0|50	src/Game/era_talents.cpp	points of health
+arg	Era::stackNumber(value)	0|20	src/Game/era_talents.cpp	percent
+arg	army::Damage(damage)	0	src/Game/era_talents.cpp	a blow without damage
+limit	Era::stackNumber	100	src/Game/era_talents.cpp	percent
+return	Era::strike	0	src/Game/era_talents.cpp	a count of creatures
+mask	Era::layOutTenSkills::slot	1	src/Game/era_ten_skills.cpp	the right one of two columns
+table	Era::s_rows[][]	*	src/Game/era_ten_skills.cpp	pixels
+limit	Era::townMark::i	32	src/Game/era_town_marks.cpp	the original counts included buildings only in the upper 32 bits
+sum	Era::mapMark::which	32	src/Game/era_town_marks.cpp	pixels
+arg	Era::TownRows::scroll(by)	-1|1	src/Game/era_town_menu.cpp	one row up or down
+arg	Era::change(value)	0	src/Game/era_town_menu.cpp	the change needs no number
+arg	Era::clicked(modifiers)	0	src/Game/era_town_menu.cpp	no key is held
+arg	limit(min)	0	src/Game/era_town_menu.cpp	the first row
+limit	Era::TownRows::pull::off	-4|4	src/Game/era_town_menu.cpp	pixels
+return|store	Era::TownRows::lastFirst|Era::TownRows::m_first	0	src/Game/era_town_menu.cpp	the first row
+arg	CSprite::DrawAdvObjShadow(framenum)|CSprite::DrawAdvObj(framenum)	0	src/Game/era_trainer.cpp	the first frame of a picture
+arg	Era::store(value)	0|1000	src/Game/era_trainer.cpp	bars of Mithril
+arg	advManager::showPlace(wait)	0|10	src/Game/era_trainer.cpp	a time to wait
+arg	army::Damage(damage)	2000000000	src/Game/era_trainer.cpp	damage
+arg	armyGroup::Add(newIndex)	0	src/Game/era_trainer.cpp	the first place of the army
+arg	armyGroup::Add(newNumTroops)	5	src/Game/era_trainer.cpp	how many creatures
+arg	hero::SetPrimarySkill(amount)	0|1	src/Game/era_trainer.cpp	points
+cmp	Era::EditDialogResult::amount	1	src/Game/era_trainer.cpp	a single artifact shows its description
+cmp	game::month|game::week|game::day	1	src/Game/era_trainer.cpp	the first day of the game
+index	Era::place::creatures[#]	0	src/Game/era_trainer.cpp	the first resident
+index	playerData::heroes[#]	0	src/Game/era_trainer.cpp	the first hero of the list
+limit	Era::primaryCap	1	src/Game/era_trainer.cpp	points
+limit	Era::trainCommander::v	1|74	src/Game/era_trainer.cpp	the levels of a Commander
+limit	playerData::currHero|playerData::heroes[]	0	src/Game/era_trainer.cpp	whether there is a hero
+limit	playerData::resources[]	0L	src/Game/era_trainer.cpp	goods
+limit	std::vector::size	1024	src/Game/era_trainer.cpp	the most events that the tool leaves on a map
+limit|cmp	Era::identify::plural	0|2	src/Game/era_trainer.cpp	first the singular, then the plural
+limit|store	Era::identify::number|Era::identify::id	1000	src/Game/era_trainer.cpp	above every number of a thing
+store	BlackBoxData::*	0	src/Game/era_trainer.cpp	no reward
+store	Era::EditDialog::stocks[]|Era::EditDialog::uses	0	src/Game/era_trainer.cpp	goods and experience
+store	Era::Store::Share::limit|Era::Store::Share::upgrade	0|75	src/Game/era_trainer.cpp	no limit, and what an upgrade keeps in percent
+store	Era::TrainerOverlay::m_playerBit	0	src/Game/era_trainer.cpp	no player's bit
+store	Era::place::look|Era::roomFor::look	0	src/Game/era_trainer.cpp	the only subtype that has a picture
+store	Era::rankAt::rank	0	src/Game/era_trainer.cpp	the lowest rank
+store	Era::tint::more	1|2	src/Game/era_trainer.cpp	a share of the color in quarters
+store	Era::townName::city	0	src/Game/era_trainer.cpp	where a loop begins to count
+store	ExtraInfoUnion::extraInfo	0|5	src/Game/era_trainer.cpp	an empty record, or a pile of goods
+store	MonsterInfo::qty	5	src/Game/era_trainer.cpp	how many creatures
+store	TownExtra::m_mapIdentifier|TownExtra::BuildingDisabledMask	0	src/Game/era_trainer.cpp	no number in a map file and no buildings
+store	game::ultimateRadius	0	src/Game/era_trainer.cpp	squares around the Grail
+store	generator::mapZ	0	src/Game/era_trainer.cpp	a corner of the map, where no dwelling stands
+store	hero::currMobility|playerData::resources[]	*	src/Game/era_trainer.cpp	movement points and goods
+store	hero::experience|hero::Level	0|1	src/Game/era_trainer.cpp	what a new hero has
+store|limit	Era::rankNeeds::tier|Era::rankNeeds::level|Era::rankNeeds::limit	*	src/Game/era_trainer.cpp	the tier of a creature, or points of experience
+store|return	Era::training::maximum|Era::training	0	src/Game/era_trainer.cpp	points of experience
+sum	hero::hero_class	2	src/Game/era_trainer.cpp	two classes of heroes for each town
+sum|shift|mask	|Era::tint::*	*	src/Game/era_trainer.cpp	the bits and shares of a 16-bit color
+table	Era::rankNeeds::*	*	src/Game/era_trainer.cpp	points of experience
+arg	Era::Tables::number(high)|Era::Tables::numbers(high)	100	src/Game/era_translation.cpp	a chance in percent
+arg	Era::Tables::number(low)|Era::Tables::numbers(low)	0	src/Game/era_translation.cpp	the least that the file may say
+arg	Era::Tables::numbers(count)	3	src/Game/era_translation.cpp	a new hero has up to three kinds of troops
+arg	Era::Tables::skillRank(index)	0|1	src/Game/era_translation.cpp	the first and second skill of a new hero
+arg	Era::Tables::stack(index)	0|1|2	src/Game/era_translation.cpp	the first, second and third troops of a new hero
+arg	Era::modNumber(otherwise)	0	src/Game/era_translation.cpp	the first frame of a picture
+cmp	Era::AddedBank::AddedBank::i|Era::Tables::visitBank::level	0	src/Game/era_translation.cpp	the first of the four stocks
+cmp	Era::Tables::units::i	0	src/Game/era_translation.cpp	the first resident
+index	Era::Tables::heroes::types[#]	0|1|2	src/Game/era_translation.cpp	the first, second and third troops of a new hero
+index	armyGroup::armies[#]|Era::ExtraDwelling::creatures[#]	0	src/Game/era_translation.cpp	the first guard or resident
+limit	std::basic_string::size	5	src/Game/era_translation.cpp	the digits of the largest subtype
+store	Era::DwellingPortrait::imageFrame	0	src/Game/era_translation.cpp	the first frame of a picture
+store	type_creature_bank_level::m_chance|type_creature_bank_level::m_upgradeChance	0|100	src/Game/era_translation.cpp	a chance in percent
+store	type_creature_bank_level::m_relicArtifacts	0	src/Game/era_translation.cpp	a count of artifacts
+arg	sprintf(2)	1	src/Game/era_troop_view.cpp	one creature
+cmp	Era::CreatureShownResult::details	0	src/Game/era_troop_view.cpp	whether there are any
+store	Era::StackSelection::m_generation|Era::StackSelection::m_count	0	src/Game/era_troop_view.cpp	how many there are
+arg	Era::Troops::bare(count)	0	src/Game/era_troops.cpp	a count of creatures
+arg	Era::Troops::scaled(all)	100	src/Game/era_troops.cpp	percent
+arg	std::vector::resize(_X)|Era::Store::set(value)	0	src/Game/era_troops.cpp	an absent number is zero
+cmp	Era::Troops::pour::gift	0	src/Game/era_troops.cpp	whether there is any
+limit	Era::Troops::pour::givers	1	src/Game/era_troops.cpp	more than one stack gives
+return	Era::Troops::scaled	0	src/Game/era_troops.cpp	a share of nothing
+store	Era::Troops::Merge::m_sources[]|Era::Troops::Merge::commit::seen	0	src/Game/era_troops.cpp	no bit is set
+store	Era::Troops::pour::origin|Era::Troops::Trade::commit::retained[]	0	src/Game/era_troops.cpp	a count of creatures
+cmp	Era::turnCount::tenths	10000	src/Game/era_turns.cpp	a thousand in tenths
+limit	Era::turnCount::troops	10000|1000000	src/Game/era_turns.cpp	from here on a number is shorter in thousands or millions
+return	Era::speedIn	1	src/Game/era_turns.cpp	the least speed
+store	Era::Move::speed	0	src/Game/era_turns.cpp	a machine does not move
+store	Era::turnCount::tenths	10	src/Game/era_turns.cpp	one in tenths
+store	Era::upcomingTurns::awake	0	src/Game/era_turns.cpp	a number of rounds
+sum	Era::turnCount::tenths	10	src/Game/era_turns.cpp	tenths
+sum	Era::turnCount::troops	50|1000	src/Game/era_turns.cpp	thousands, and half a hundred to round
+store	Era::turnCount::text	16	src/Game/era_turns.cpp|include/Game/era_turns.h	how many letters there are
+store	Era::AdventureVisit::m_day	0	src/Game/era_visits.cpp	days
+arg	ResourceManager::GetModPicture(group)	0	src/Game/era_wallpaper.cpp	the only group of the picture
+index	Era::Wallpaper::others[#]	0|1	src/Game/era_wallpaper.cpp	both rows of files
+limit	Era::chooseWallpapers::k	2	src/Game/era_wallpaper.cpp	how many rows of files there are
+store	Era::Series::first|Era::Series::count	*	src/Game/era_wallpaper.cpp	the numbers of the files
+arg	Era::TemplateWindow::tell(steps)	0	src/Game/era_window.cpp	the wheel did not turn
+arg	Era::change(value)	0	src/Game/era_window.cpp	the change needs no number
+arg	GetArmyName(count)	0	src/Game/era_window.cpp	none of them
+arg	iconWidget::iconWidget(sequence)	0	src/Game/era_window.cpp	the first group of the picture
+arg	textEntryWidget::textEntryWidget(textStringSize)	10	src/Game/era_window.cpp	the longest text
+cmp	Era::WindowChange::value|Era::FrameWindow::background::color	0	src/Game/era_window.cpp	whether it is so
+index	Era::Box::images[#]|Era::Box::pictures[#]	0	src/Game/era_window.cpp	the first picture
+index	Era::colorTags::shorts[][#]	0|1	src/Game/era_window.cpp	the short name and the long one
+limit	Era::TemplateWindow::m_hintItem	1	src/Game/era_window.cpp	the items of a file count from one
+limit|cmp	Era::PictureBox::count|Era::PictureBox::keyChoice::next	1|2	src/Game/era_window.cpp	how many pictures there are
+other		-1|1	src/Game/era_window.cpp	an array that cannot be compiled if the list is too short
+return	Era::PictureBox::keyChoice	0|1	src/Game/era_window.cpp	the first or the second picture
+return	Era::pictureInput	0	src/Game/era_window.cpp	the message goes on as if nobody had seen it
+store	Era::PictureBox::keyChoice::way	-1|1	src/Game/era_window.cpp	one picture to the left or to the right
+store	Era::Template::id	77|448|500	src/Game/era_window.cpp	the number that the file of the mod gives its window
+store	Era::TemplateWindow::apply::command	0	src/Game/era_window.cpp	before one is chosen
+store	Era::colorTags::color	0	src/Game/era_window.cpp	where a loop begins to count
+store	Era::s_wheel	0	src/Game/era_window.cpp	the wheel did not turn
+store	giDialogTimeout	0	src/Game/era_window.cpp	no time after which it closes
+store|limit|sum	Era::RowsWindow::widthFor::widest|Era::RowsWindow::widthFor|Era::LineWindow::textHeight::lines|Era::LineWindow::fullHeight::size|Era::LineWindow::LineWindow::*|Era::PictureWindow::side|Era::FramePopup::Size::picture|Era::placed::*	*	src/Game/era_window.cpp	pixels
+sum	Era::colorTags::rest	4	src/Game/era_window.cpp	a binary digit
+sum	std::basic_string::c_str	11	src/Game/era_window.cpp	the length of "text align="
+sum	std::basic_string::size|Era::FramePopup::Size::Size::lines	4|6	src/Game/era_window.cpp	pixels for a letter, and how much wider than high the text is
+sum|limit	Era::Box::count	1|27	src/Game/era_window.cpp	how many buttons there are, and pixels for each
+sum|limit	Era::TemplateWindow::handle_message::now|Era::TemplateWindow::handle_message::late	100|100L	src/Game/era_window.cpp	milliseconds
+cmp		4	src/Game/era_world.cpp	bytes
+cmp	Era::loadState::value	1	src/Game/era_world.cpp	a mark that the numbers of machines are in use
+limit		256	src/Game/era_world.cpp	how many fields one byte can tell apart
+limit	Era::loadState::value	1|1000000	src/Game/era_world.cpp	a count of machines
+store	Era::loadState::previous	0	src/Game/era_world.cpp	below every key
+arg	Era::Occasion::before(priority)	*	src/Game/era_world.cpp|src/Game/era_rules.cpp	the place of a step among the numbered scripts of the original
+cmp	TAbstractFile::read|TAbstractFile::write	4	src/Game/era_world.cpp|src/Game/era_store.cpp	bytes
+arg	Era::key(index)|Era::read(index)|Era::store(index)	0	src/Game/era_world.cpp|src/Game/era_world_game.cpp	the first number of a field, or its only one
+arg	Era::World::number(value)	0	src/Game/era_world_*.cpp	nothing of what is counted, or the only one of its kind
+arg	Era::placeSite(extra)|game::InsertObject(extraInfo)	0	src/Game/era_world_*.cpp	the word of an object that holds nothing yet
+arg	combatManager::SpellEffect(iDelay)|advManager::showPlace(wait)|GameTime::NextFrameTime(interval)	100|500	src/Game/era_world_*.cpp	milliseconds
+cmp	Era::World::Call::args[]	0	src/Game/era_world_*.cpp	a yes or no among the arguments of a call
+limit	Era::World::Call::args[]|Era::World::Call::list[]|Era::World::Call::listc	1	src/Game/era_world_*.cpp	at least one, or a place that counts from 1
+limit	Era::World::troopJoin::count|Era::World::battleSummon::count|Era::World::stackBecome::count|Era::World::enterRates::count|Era::World::stackSettle::initial|Era::World::stackBlast::damage|Era::World::stackMend::hp|Era::World::objectFill::units|Era::World::guildFloors::floors	1	src/Game/era_world_*.cpp	at least one of them
+limit	strlen	16|24|31|63	src/Game/era_world_*.cpp	the longest name that fits
+limit	town::garrisonHero|town::occupyingHero	0	src/Game/era_world_*.cpp	a test of the sign: whether a hero is there
+mask		1	src/Game/era_world_*.cpp	one bit
+store	Era::World::Call::outc	0|1|2	src/Game/era_world_*.cpp	how many results there are
+store	Era::World::artifactBan::other|Era::World::spellBan::other|Era::World::rulesAura::kind	0	src/Game/era_world_*.cpp	where a search begins
+return	Era::World::inTenThousands	0	src/Game/era_world_api.cpp	an amount of nothing
+index	armyGroup::armies[#]|armyGroup::numTroops[#]	0	src/Game/era_world_army.cpp|src/Game/era_world_sites.cpp	the first place of an army
+arg	combatManager::CastSpell(monster_power)|Era::castAs(power)	1|3	src/Game/era_world_battle.cpp	the power of the caster
+arg	combatManager::damage_message(attacker_qty)	1	src/Game/era_world_battle.cpp	a count of creatures, for the form of the word
+limit	Era::World::Call::args[]	24	src/Game/era_world_battle.cpp	the most morale or luck
+limit	Era::World::setStat::value|Era::World::setStat(value)	1	src/Game/era_world_battle.cpp	the least health of a creature
+limit	Era::World::stackImbue::percent	1000	src/Game/era_world_battle.cpp	percent
+limit	Era::World::validPart::percent	10000	src/Game/era_world_battle.cpp	percent
+limit	army::get_backlash_chance|	100	src/Game/era_world_battle.cpp	percent
+store	army::origNumTroops	0	src/Game/era_world_battle.cpp	a count of creatures
+store	combatManager::giNextActionExtra	0	src/Game/era_world_battle.cpp	a shot has nothing more to say
+arg	Era::World::row(low)|Era::World::row(high)|Era::World::byMastery(low)|Era::World::byMastery(high)	*	src/Game/era_world_catalog.cpp	the least and the largest amount that a rule may write
+arg	get_upgrade_cost(amount)	1	src/Game/era_world_catalog.cpp	the price for one creature
+limit		1	src/Game/era_world_catalog.cpp	the least health of a creature
+limit	Era::World::Call::args[]	1000|1000000|100	src/Game/era_world_catalog.cpp	the largest amount that a rule may write
+limit	Era::World::artifactStrengthen::bonus|Era::World::Call::args[]	-40|-20|20|40	src/Game/era_world_catalog.cpp	the largest bonus of an artifact, and twice as much for a change
+store	Era::World::creatureGrant::bit	0	src/Game/era_world_catalog.cpp	no bit is set
+store	Era::World::skillBan::others	0	src/Game/era_world_catalog.cpp	how many others there are
+sum	Era::World::creatureRaiseCost::full	1000000	src/Game/era_world_catalog.cpp	the largest price
+arg	ExtraInfoUnion::SetScholar(*)	0	src/Game/era_world_contents.cpp	a scholar teaches one thing, and the bits of the others are empty
+begin	Era::World::objectResettle::slot	1	src/Game/era_world_contents.cpp	the creatures behind the first one
+begin	Era::World::townGate::i	-1	src/Game/era_world_contents.cpp	one square to the west
+index	Era::World::supplied::types[#]|generator::type[#]	0	src/Game/era_world_contents.cpp	the first creature of a dwelling
+limit	Era::World::Call::args[]	127|16383	src/Game/era_world_contents.cpp	the largest count that the word of the object holds
+limit	Era::World::townGate::i	1	src/Game/era_world_contents.cpp	one square to the east
+limit	game::numObelisks	1	src/Game/era_world_contents.cpp	a count of obelisks
+mask	NewmapCell::GroundIndex	255	src/Game/era_world_contents.cpp	a byte without its sign
+store	Era::World::objectAmountSet::unit	1	src/Game/era_world_contents.cpp	the size of one unit
+store	Era::World::objectHolds::gold|Era::World::objectHolds::amount	*	src/Game/era_world_contents.cpp	an amount of a resource
+store	type_creature_bank::reward_creatures	0	src/Game/era_world_contents.cpp	a count of creatures
+store	type_creature_bank_info::visited_bits	0	src/Game/era_world_contents.cpp	no bit is set
+sum	Era::World::pictured::kind	65536	src/Game/era_world_contents.cpp	room for the subtype below the kind
+limit	Era::World::objectAmountSet::amount|Era::World::objectFill::amount|Era::World::objectFill::units	15|7500|0xffff|0x7ffff	src/Game/era_world_contents.cpp|src/Game/era_world_sites.cpp	the largest amount that the word of the object holds
+arg	type_point::type_point(new_*)	-1|0	src/Game/era_world_game.cpp	the square before the first one, where a search begins
+limit	Era::World::Call::args[]	88|99|100|127	src/Game/era_world_game.cpp	the highest level, bonus, divisor of a price or number of days
+limit	Era::World::gameCell::length	5|15	src/Game/era_world_game.cpp	the length of a file name with its ending
+arg	Era::World::pieces(from)	0	src/Game/era_world_gear.cpp	the first place on the body
+other		0	src/Game/era_world_guild.cpp	no bit is set, or with ~ every one
+arg	advManager::CombatMonsterEvent(num*)	0	src/Game/era_world_hero.cpp	a count of creatures or stacks
+limit	Era::World::Call::args[]	-100|100|10000|74	src/Game/era_world_hero.cpp	the largest change of a skill, number of points or days, or level
+limit	Era::World::statRoom	255	src/Game/era_world_hero.cpp	the most that a primary skill can grow
+store	Era::World::heroWinOver::there	0	src/Game/era_world_hero.cpp	a count of creatures
+store	hero::*Flags	0	src/Game/era_world_hero.cpp	no bit is set: the hero has been nowhere
+cmp	Era::World::Call::text[]	0	src/Game/era_world_map.cpp	whether there is a text
+limit	ExtraInfoUnion::GetItemId|Era::World::objectVisitedBy::place	32	src/Game/era_world_map.cpp	the bits of a word
+store	Era::World::objectVisitedBy::been	0	src/Game/era_world_map.cpp	no bit is set
+begin	Era::World::rulesSpecialty::i	5	src/Game/era_world_rules.cpp	the place of an argument in the call
+index	Era::World::rulesSpecialty::a[#]	*	src/Game/era_world_rules.cpp	the place of an argument in the call
+limit	Era::World::Call::args[]	5|99	src/Game/era_world_rules.cpp	the most luck, morale or speed
+limit	Era::World::rulesSpecialty::a[]	-20|50	src/Game/era_world_rules.cpp	the least and the largest bonus of a specialty
+limit	Era::World::rulesSpecialty::i	8	src/Game/era_world_rules.cpp	how many arguments the call has
+limit	std::basic_string::size	5|15	src/Game/era_world_rules.cpp	the length of a file name with its ending
+arg	armyGroup::Swap(destIndex)	0	src/Game/era_world_sites.cpp	the first place of an army
+begin	Era::World::guardFront::i	1	src/Game/era_world_sites.cpp	the places behind the first one
+limit	Era::World::Call::args[]	255	src/Game/era_world_sites.cpp	how many squares far a band sees
+store	NewmapCell::objectIndex	0	src/Game/era_world_sites.cpp	the only subtype of this kind of object
+arg	Era::hasTemplate(subtype)|game::InsertObject(objectIndex)	0	src/Game/era_world_sites.cpp|src/Game/era_world_town.cpp	the only subtype of this kind of object
+arg	town::permit(added)	0	src/Game/era_world_town.cpp	no bit is set
+limit	Era::World::townLayGround::i	2	src/Game/era_world_town.cpp	two patches of ground
+store	Era::World::townBecome::disabled|Era::World::townForbid::disabled	0	src/Game/era_world_town.cpp	no bit is set
+arg	Era::World::number(value)	1|2	src/Game/era_world_ui.cpp	which of the two pictures, from 1
+arg	iconWidget::iconWidget(frame)	0	src/Game/era_world_ui.cpp	the first frame
+arg	iconWidget::iconWidget(id)|Era::PictureItem::PictureItem(id)	0	src/Game/era_world_ui.cpp	the number of the item takes its place, or the widget is only measured
+arg	slider::slider(num)	1	src/Game/era_world_ui.cpp	how many steps there are, until the rows are known
+cmp	Era::World::Call::args[]	1|-1	src/Game/era_world_ui.cpp	one page forwards or back
+cmp	std::vector::size	2	src/Game/era_world_ui.cpp	how many pictures there are
+index	Era::World::windowIcon::shown[#]	0	src/Game/era_world_ui.cpp	the only picture of the call
+limit		8	src/Game/era_world_ui.cpp	pixels
+limit	Era::World::Call::args[]	255|5000	src/Game/era_world_ui.cpp	the last letter or color, or a time in milliseconds
+limit	Era::World::Call::listc	2	src/Game/era_world_ui.cpp	at least one creature with its count
+limit	Era::World::soundName::size|Era::World::isSprite::size	4|32	src/Game/era_world_ui.cpp	the length of a file name, or of its ending
+limit	_SYSTEM_POWER_STATUS::BatteryLifePercent	100	src/Game/era_world_ui.cpp	percent
+limit	std::vector::size	256	src/Game/era_world_ui.cpp	how many rows there are
+store	Era::World::Call::listc	2	src/Game/era_world_ui.cpp	how many numbers the list holds
+store	Era::World::ScriptWindow::laidOut::types	~0u	src/Game/era_world_ui.cpp	every bit is set
+store	Era::World::ScriptWindow::m_recently	0	src/Game/era_world_ui.cpp	a time in milliseconds
+sum	Era::World::ScriptWindow::buildList::span	10	src/Game/era_world_ui.cpp	pixels
+sum	Era::World::soundName::size	4	src/Game/era_world_ui.cpp	the length of ".82m"
+arg	Era::replaySites(moves)	0	src/Game/event_record.cpp	how many moves were played
+cmp	type_obscuring_object::mapX|type_obscuring_object::mapY|type_obscuring_object::mapZ	-1	src/Game/event_record.cpp	off the map, as the engine writes it
+index	type_record_hide_boat::load::heroes[#]	0|1	src/Game/event_record.cpp	the hero before and the one after, as the record writes them
+arg	advManager::CombatMonsterEvent(numMons3)|advManager::CombatMonsterEvent(numGroups3)	0	src/Game/events.cpp	how many troops and stacks
+index	advManager::RecruitAtDwelling::names[#]|advManager::CreatureBankEvent::reward_strings[#]	*	src/Game/events.cpp	the place in the sentence
+limit	giHighMemBuffer	900	src/Game/events.cpp	an amount of memory
+store	combatManager::SkeletonsCreated	0	src/Game/events.cpp	how many troops
+arg	advManager::PayForArtifact(gold_cost)|advManager::PayForArtifact(resource_cost)|Era::mineYield(amount)|bandOffer(price)	*	src/Game/events.cpp|src/Game/game.cpp	an amount of gold or of a resource
+arg	searchArray::PushCombatPoint(*)	0	src/Game/findpath.cpp	the cost of a path
+cmp	pathCell::flight_cost	0	src/Game/findpath.cpp	the cost of a path
+arg	game::GetRandomMonster(minLevel)	0	src/Game/game.cpp	the lowest level of a creature
+limit	RandomizeTreasure::i	95|32|64	src/Game/game.cpp	a chance in percent
+return	game::LoadGame	0	src/Game/game.cpp	a failure, as the engine answers it
+store	TreasureInfo::gold_amount	2|3|4	src/Game/game.cpp	an amount of gold
+store	boat::facing	0	src/Game/game.cpp	a boat of an empty place, nothing of it is used
+store	game::InsertObject::objectIndex	0	src/Game/game.cpp	holes have the one subtype
+store	game::RandomizeEvents::furtherObelisks	0	src/Game/game.cpp	how many there are
+store	game::ViewArmy::resource	0	src/Game/game.cpp	where a loop begins to count
+store	giWeekTypeExtra|giMonthTypeExtra	0	src/Game/game.cpp	an ordinary week or month has no creature, as the engine writes it
+sum	strlen	8	src/Game/game.cpp	the letters of the longest folder and ending beside the name
+return	game::saveString|game::Load|game::Save|t_save_game_header::load|NewSMapHeader::Read|TTimedEvent::Read|TTownEvent::*	-1	src/Game/game.cpp|src/Game/mapcell.cpp	a failure, as the engine answers it
+return	TGzFile::*	0	src/Game/gzfile.cpp	how many bytes
+arg	Era::changeSkillPage(delta)	-1|1	src/Game/hero.cpp	one page back or on
+arg	Era::labelMachines(side)|Era::machineLabel(side)	0	src/Game/hero.cpp	the one hero of this window
+arg	bitmapBorder::bitmapBorder(id)	0	src/Game/hero.cpp	the id of the background, as the engine writes it
+limit|store	hero::get_primary_skill_total::total	380	src/Game/hero.cpp	the highest sum of the skills
+return	HeroView	0	src/Game/hero.cpp	nothing done, as the engine writes it
+store	THeroScreenWindow::m_skillPage	0	src/Game/hero.cpp	the first page
+store	changeComponents::delta	-1|1	src/Game/hero.cpp	one artifact more or less
+store	hero::GiveExperience::room|hero::GetNavigationFactor::*|hero::GetManaCost::reduction	0|2	src/Game/hero.cpp	an amount of experience, of movement or of spell points
+store	message::extra	0	src/Game/hero.cpp	the first frame, empty leather
+store|cmp	get_skill_award::*	0	src/Game/hero.cpp	a chance in percent
+sum	Era::skillValue|hero::GetVisibility::SSScoutingRange[]	5	src/Game/hero.cpp	a distance in squares
+sum	hero::hero_class	2	src/Game/hero.cpp	a town has two classes of heroes
+index	hero::CheckLevel::iSSSkillChoice[#]|get_skill_award::offers[#]|TLevelUpWindow::TLevelUpWindow::cards[#]	0|1	src/Game/hero.cpp|src/Game/levelupwindow.cpp	the left and the right skill of the two offered
+limit|cmp	armyGroup::GetNumArmies	0|1	src/Game/hero.cpp|src/Game/swapmgr.cpp|src/Game/townmgr.cpp	how many stacks there are
+store	THillFortWindow::Recalculate::percent	100	src/Game/hillfortwindow.cpp	percent
+store|cmp	THillFortWindow::TUpgradeSlot::m_level	0	src/Game/hillfortwindow.cpp	the lowest level of a creature
+store	iconWidget::Frame	0	src/Game/iconwdgt.cpp	the first frame
+store	iconWidget::SetIconFrame::frames	0	src/Game/iconwdgt.cpp	how many frames there are
+arg	format_string(1)	1	src/Game/kb.cpp	the size of a bonus that names none
+cmp	playerData::numTowns	0	src/Game/kb.cpp	how many towns
+cmp|return	bonusStep*	1|2|3	src/Game/kb.cpp	the size of a bonus
+limit		60	src/Game/kb.cpp	milliseconds
+store	CreditsWait::lastStep	0	src/Game/kb.cpp	milliseconds
+store	CreditsWait::speed	1|2	src/Game/kb.cpp	pixels
+store	Era::PictureBox::clicked	0	src/Game/kb.cpp	the time of a click
+sum	CreditsWait::lastStep	15	src/Game/kb.cpp	milliseconds
+sum	InterpretCommandLine::i	8	src/Game/kb.cpp	the letters of the password
+return	HandleAppSpecificMenuCommands|AppWndProc	0	src/Game/kb.cpp|src/Game/kbwin.cpp	the message is done, as the engine writes it
+cmp	KeyboardMessageHandler|MouseMessageHandler	0	src/Game/kbwin.cpp	the message is done, as the engine writes it
+store	TLevelUpWindow::Selected	0	src/Game/levelupwindow.cpp	no control is chosen yet, as the engine writes it
+limit	CSprite::GetNumFrames	1	src/Game/mapcell.cpp	how many frames there are
+limit	NewfullMap::readObjectType::int_buffer	3	src/Game/mapcell.cpp	the length of a name
+return	NewfullMap::*	-1|0|1	src/Game/mapcell.cpp	a failure or success, as the engine answers it
+store	NewfullMap::readObject::result	0	src/Game/mapcell.cpp	success, as the engine answers it
+arg	Era::PluginRandom::PluginRandom(value)|Era::RandomStream::RandomStream(value)	123456|1	src/Game/misc.cpp	where a row of random numbers begins
+arg	readRegistryDword(defaultValue)	0|1	src/Game/misc.cpp	a yes or no of the registry, in a choice that must stay a number
+begin	GenerateUniqueSystemID::i	2	src/Game/misc.cpp	the last place in the name
+cmp	GenerateUniqueSystemID::i	0	src/Game/misc.cpp	the first place in the name
+limit	TPickANumber::NumbersLeft	1	src/Game/misc.cpp	how many are left
+limit	configStruct::AutoSpells	1	src/Game/misc.cpp	a yes or no, read from a file that can hold any number
+limit|store	configStruct::lastMusicVolume|configStruct::lastSoundVolume|configStruct::musicOn|configStruct::soundOn	1|9	src/Game/misc.cpp	the volume
+return	get_available_disk_space	0	src/Game/misc.cpp	bytes
+store	GenerateUniqueSystemID::value	0	src/Game/misc.cpp	a sum that begins at nothing
+store	TPickANumber::Pick::skip	0	src/Game/misc.cpp	how many are skipped
+store	configStruct::AutoSpells	0|1	src/Game/misc.cpp	a yes or no, held within its bounds as the registry gives it
+store	windowConfig::winX|windowConfig::winY	*	src/Game/misc.cpp	pixels
+sum	Era::profileIdCharacter::total	*	src/Game/misc.cpp	how many letters and digits there are to choose from
+cmp	CHotSeatMan::DefaultName::player	0	src/Game/multiplayerwindow.cpp	the first of two players
+index	CHotSeatDlg::edit[#]	0	src/Game/multiplayerwindow.cpp	the first field, as the engine writes it
+limit	CHotSeatDlg::CHotSeatDlg::i	2	src/Game/multiplayerwindow.cpp	how many players have a name at first
+limit	strlen	15	src/Game/overview.cpp	the longest name of a resource
+return	addedDwellings	0	src/Game/overview.cpp	how many frames were added
+store	FlaggableIcon::m_frame|TOverviewWindow::TOverviewWindow::start|TOverviewWindow::TOverviewWindow::frame	0	src/Game/overview.cpp	the first frame of the sheet
+store	t_generator_info::m_count	0	src/Game/overview.cpp	how many there are
+sum	game::SetupDynamicStuff::iOffsetToMon|FlaggableIcon::FlaggableIcon::row	*	src/Game/overview.cpp	pixels from one picture to the next
+store	upgrade_creatures::difference[]	0	src/Game/philai.cpp	an amount of a resource
+cmp	recruitUnit::numAvail[]	0	src/Game/recruit.cpp	how many creatures
+arg	iconWidget::iconWidget(frame)|CSprite::HasFrame(frame)	0	src/Game/recruit.cpp|src/Game/resourcedisplay.cpp|src/Game/iconwdgt.cpp	the first frame
+sum	QuickViewRecruit::resourceX|TSwapWindow::TSwapWindow::side	*	src/Game/recruit.cpp|src/Game/swapmgr.cpp	pixels
+index	type_skeleton_window::armies[#]	1	src/Game/sacrifice_window.cpp	the troops on the right, as the engine writes it
+arg	textWidget::textWidget(textWidgetId)	100	src/Game/scenarioinfo.cpp	the id that the labels of this window share, as the engine writes it
+arg	Era::MapSelection::advance(step)	-1|1	src/Game/singleselectionwindow.cpp	one hero back or on
+arg	access(1)	0	src/Game/singleselectionwindow.cpp	asks only whether the file exists
+limit	CMapHeaderData::maxNumHumanPlayers	2	src/Game/singleselectionwindow.cpp	how many players
+limit	TSingleSelectionWindow::m_mapLevels	1	src/Game/singleselectionwindow.cpp	how many levels
+limit	get_available_disk_space	0x100000	src/Game/singleselectionwindow.cpp	bytes
+limit	strlen	61	src/Game/singleselectionwindow.cpp	the letters that the field of a name takes
+return	TSingleSelectionWindow::*	0|1	src/Game/singleselectionwindow.cpp	done or failed, as the engine writes it in these functions
+store	TSingleSelectionWindow::WindowHandler::steps	0	src/Game/singleselectionwindow.cpp	how many steps
+sum	Era::selectionWheel::before|TSingleSelectionWindow::WindowHandler::steps	-1	src/Game/singleselectionwindow.cpp	one step
+table	Era::textEntryScanCode::digits[]	0|1|2|3|4|5|6|7|8|9	src/Game/singleselectionwindow.cpp	the digit on the key
+arg	_beginthread(1)|AIL_open_stream(stream_mem)	0	src/Game/soundmgr.cpp	the usual amount of memory
+arg	type_point::type_point(new_x)|type_point::type_point(new_y)|type_point::type_point(new_z)	-1|0	src/Game/soundmgr.cpp	a square off the map, as the engine writes it
+arg	hero::GetHeroSpellBonus(target_level)	0	src/Game/spellbookwindow.cpp	the lowest level of a creature
+address	combatManager::WallObstacleInfo[#]	1	src/Game/spells.cpp	the wall of three hexes, as the engine writes it
+arg	Era::spellExtent(value)|Era::spellExtent(base)|Era::spellExtent(power)	0|2	src/Game/spells.cpp	rounds, or the power of the hero
+limit	Era::spellExtent	1|2|127	src/Game/spells.cpp	rounds or hexes
+limit	HandleCastWallSpell::i	2|3	src/Game/spells.cpp	how many hexes a wall has
+limit	VisualRandom	100	src/Game/spells.cpp	percent
+store	combatManager::CastSpell::chance	0	src/Game/spells.cpp	a chance in percent
+store	combatManager::CastSpell::nhexes	1	src/Game/spells.cpp	how many hexes
+sum|limit	combatManager::SpellCastWorkChance::*	100	src/Game/spells.cpp	percent
+cmp	strip::m_pos	0	src/Game/strip.cpp	the upper strip, as the engine writes it
+limit	TSwapWindow::TSwapWindow::side|swapManager::update_all_slots::hero	2	src/Game/swapmgr.cpp	the two heroes of a meeting
+store	swapManager::update_all_slots::hero	0	src/Game/swapmgr.cpp	where a loop begins to count
+limit	town::occupyingHero	0	src/Game/town.cpp	whether there is a hero
+limit	hero::get_number_in_backpack	1	src/Game/tradpost.cpp	how many artifacts, at least one
+return	artifactOfferPrice	0	src/Game/tradpost.cpp	no price
+store	TBuyArtifactWindow::ComputeTradeRatios::*	0	src/Game/tradpost.cpp	an amount
+store	VictoryConditionStruct::CheckForFlaggedGeneratorWin::required	0	src/Game/victorylossconditions.cpp	how many dwellings
+limit	TViewArmyWindow::ArmySize	1	src/Game/viewarmywindow.cpp	whether there is any
+limit	TViewArmyWindow::ArmyType|TViewArmyWindow::Upgrade	0	src/Game/viewarmywindow.cpp	whether there is a creature
+cmp	NewfullMap::GetNumLevels	1	src/Game/viewwrld.cpp	how many levels
+arg	SetWindowLongA(dwNewLong)	0	src/Game/wingraph.cpp	no style of a window
+cmp	GetEnvironmentVariableA	1	src/Game/wingraph.cpp	the variable has one letter
+sum	SetPlayerPaletteColors::whichPlayer	32	src/Game/wingraph.cpp	the colors of one player, as the engine writes it
+store	moveView::FRAME_DELAY	100	src/Game/winmgr.cpp	milliseconds
+arg	GetDIBits(2)	0	src/ResourceManager/filepicture.cpp	the first line
+store	decode::handle	0	src/ResourceManager/filepicture.cpp	no picture yet
+store	tagBITMAPINFOHEADER::biPlanes|tagBITMAPINFOHEADER::biBitCount	1|32	src/ResourceManager/filepicture.cpp	planes and bits of a pixel
+store|table	_GUID::*	*	src/ResourceManager/filepicture.cpp	the number of IPicture in Windows
+sum|limit	decode::i|shrink::*	3|4	src/ResourceManager/filepicture.cpp	the four parts of a pixel
+table	shrink::sum[]	0	src/ResourceManager/filepicture.cpp	a sum that begins at nothing
+arg	font::DrawStringExecute(cursorPos)	-1	src/ResourceManager/font.cpp	no cursor, as the engine writes it
+limit	TextPicture::padding::space	1	src/ResourceManager/font.cpp	pixels
+limit|cmp	mixedColor::i	0|1|2|3	src/ResourceManager/font.cpp	red, green and blue
+mask		1	src/ResourceManager/font.cpp	the lowest bit
+mask	followMarkup::last	1|~1	src/ResourceManager/font.cpp	the lowest bit
+return	TextPicture::lines	1	src/ResourceManager/font.cpp	how many lines
+return	TextPicture::padding|textAdvance|drawTextPicture	0	src/ResourceManager/font.cpp	pixels
+shift	font::ColorText::rgb	8|16	src/ResourceManager/font.cpp	the place of a part of a color
+store	drawTextPicture::skip	0	src/ResourceManager/font.cpp	pixels
+store	numberText::bit	1	src/ResourceManager/font.cpp	the lowest bit
+store	taggedLine::lastWord	0	src/ResourceManager/font.cpp	a place in the text, 0 for no word
+table	s_textColors[][]	*	src/ResourceManager/font.cpp	a part of a color
+store	LODFile::dataBufferSize|LODFile::numEntries	0	src/ResourceManager/lodfile.cpp	how many bytes or files
+arg	memset(1)	255	src/ResourceManager/modpicture.cpp	white
+cmp|case|store	specialColor::*|findBlues::pixel[]|ModPicture::Draw::opacity	*	src/ResourceManager/modpicture.cpp	a part of a color or an opacity
+index	classPictureName::sheets[][#]|menuPictureName::starts[][#]	0|1	src/ResourceManager/modpicture.cpp	the name in the mod and the one in the game
+index	decode::v[#]|decode::key[#]	0|1|2|3	src/ResourceManager/modpicture.cpp	a channel of a pixel
+limit	std::vector::size	45	src/ResourceManager/modpicture.cpp	the shortest PNG in bytes
+limit|sum	decode::depth|decode::bit	8	src/ResourceManager/modpicture.cpp	bits
+limit|sum	decode::i	*	src/ResourceManager/modpicture.cpp	the bytes of a palette or of a color
+mask		0xff00	src/ResourceManager/modpicture.cpp	the place of a byte in a number
+mask		1	src/ResourceManager/modpicture.cpp	one bit
+shift	low16*|high32::p[]|playerColorKey::rgb[]|decode::key[]	*	src/ResourceManager/modpicture.cpp	the place of a byte in a number
+store	decode::a|decode::b	0	src/ResourceManager/modpicture.cpp	a part of a color
+store	firstBit::shift	0	src/ResourceManager/modpicture.cpp	where a loop begins to count
+store|sum	decode::at|decode::part|decode::size	4|8|12	src/ResourceManager/modpicture.cpp	the place of a field in a part of a PNG
+store|sum|mask	nameBit::*	*	src/ResourceManager/modpicture.cpp	the sum over the letters of a name
+sum	ResourceManager::OpenModPictures::*|readEntry::head	*	src/ResourceManager/modpicture.cpp	the place of a field in a record of a .zip
+sum	decode::out|findBlues::*	3|4	src/ResourceManager/modpicture.cpp	the bytes of a pixel or of a color
+sum	decode::v[]|mix::opacity|mixMenu::opacity	255|256	src/ResourceManager/modpicture.cpp	the highest value of a color or an opacity
+sum	knowName::bit|mayBeKnown::bit	8	src/ResourceManager/modpicture.cpp	the bits of a byte
+table	decode::channelsOf[]	*	src/ResourceManager/modpicture.cpp	how many channels each kind has
+table	decode::key[]	0	src/ResourceManager/modpicture.cpp	a part of a color
+sum	std::basic_string::size|ResourceManager::HasFont::n|ResourceManager::lookup_bitmap_resource::name	*	src/ResourceManager/modpicture.cpp|src/ResourceManager/resourcemanager.cpp	the letters of a beginning or an ending
+limit	std::basic_string::size|ResourceManager::HasFont::n	*	src/ResourceManager/modpicture.cpp|src/ResourceManager/resourcemanager.cpp|src/Game/customcampaign.cpp	the length of a name
+shift		8	src/ResourceManager/palette.cpp|src/ResourceManager/modpicture.cpp	one part of 256
+arg	Bitmap816::Bitmap816(csize)	0	src/ResourceManager/resourcemanager.cpp	bytes
+limit	ResourceManager::openModSounds::count	65536	src/ResourceManager/resourcemanager.cpp	more sounds than any archive has
