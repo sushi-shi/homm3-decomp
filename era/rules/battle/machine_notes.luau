@@ -19,9 +19,6 @@ type Machine = M.Machine
 type Slot = number
 local slot = table.freeze({ballista = 13, cart = 14, tent = 15, catapult = 16})
 local machines: {Machine} = {"ballista", "cart", "tent", "catapult"}
-local items: {[Machine]: number} = {
-    ballista = C.item.ballista, cart = C.item.ammoCart, tent = C.item.firstAidTent, catapult = C.item.catapult,
-}
 
 local function name(machine: Machine, count: number): string
     local kind = game:machine(M.creatures[machine])
@@ -42,7 +39,7 @@ end
 
 -- A Hierophant and an Ogre Leader bring a machine for an empty place.
 local function supplied(hero: W.Hero, machine: Machine): boolean
-    if Commanders.kept:get(hero) == Commanders.record.none then return false end
+    if Commanders.kept:get(hero) == 0 then return false end
     local faction = Commanders.read(hero).faction
     return (machine == "tent" and faction == Commanders.class.hierophant)
         or (machine == "ballista" and faction == Commanders.class.ogre)
@@ -53,7 +50,7 @@ local function clicked(e: E.Clicked): (Machine?, boolean)
     local machine, hero = machines[e.slot - slot.ballista + 1], e.hero
     if not machine or not hero then return nil, false end
     local piece = hero:holds(e.slot + 1)
-    return machine, piece ~= nil and piece.artifact == items[machine]
+    return machine, piece ~= nil and piece.artifact == M.items[machine]
 end
 
 -- What Machine Upgrades tells of a machine, for a rule with a card of its own.
@@ -67,7 +64,7 @@ local function manage(e: E.Clicked, r: E.ClickedResult)
     local hero = e.hero
     local machine, equipped = clicked(e)
     if not hero or not machine or (not equipped and not supplied(hero, machine)) then return end
-    local heading, picture = title(hero, machine, 1), {C.picture.artifact, items[machine]}
+    local heading, picture = title(hero, machine, 1), {C.picture.artifact, M.items[machine]}
     if e.right then
         r.handled = true
         ui:popup(card(hero, machine), picture)
@@ -92,8 +89,9 @@ local function discard(e: E.Clicked, r: E.ClickedResult)
     local owner, unit = hero.owner, M.creatures[machine]
     if not owner or owner ~= e.player or not owner.present then return end
     r.handled = true
-    local item = G.name("artifact", items[machine])
-    if ui:ask(T.machine_capture.discard({item = item, quantity = hero:machines(unit)}), {C.picture.artifact, items[machine]}) then
+    local item = G.name("artifact", M.items[machine])
+    if ui:ask(T.machine_capture.discard({item = item, quantity = hero:machines(unit)}),
+        {C.picture.artifact, M.items[machine]}) then
         hero:setMachines(unit, 0)
         ui:refresh()
     end
@@ -119,7 +117,7 @@ local function list(e: E.Clicked, r: E.ClickedResult)
     local pictures: {number}, captions: {string} = {}, {}
     for i = 1, 3 do
         table.insert(pictures, C.picture.artifact)
-        table.insert(pictures, items[machines[i]])
+        table.insert(pictures, M.items[machines[i]])
         table.insert(captions, tostring(hero:machines(M.creatures[machines[i]])))
     end
     ui:popup(T.machine_stock.title({hero = hero.name}), pictures, captions)
@@ -133,7 +131,7 @@ local function hint(e: E.Describing, r: E.DescribingResult)
     local hero = if stack then stack.owner else nil
     local machine = if stack then M.kinds[stack.creature] else nil
     if not battle or not stack or not hero or not machine
-        or (machine == "catapult" and (battle.fort > C.fort.none or not battle.machines)) then return end
+        or (machine == "catapult" and (battle.fort > 0 or not battle.machines)) then return end
     r.text ..= " " .. title(hero, machine, stack.count)
 end
 
@@ -142,11 +140,11 @@ end
 local function describe(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
     if battle.quick then return end
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero = battle:hero(side)
         for _, stack in ipairs(if hero then battle:stacks(side) else {}) do
             local machine = M.kinds[stack.creature]
-            if not hero or not machine or not stack.alive or (machine == "catapult" and battle.fort > C.fort.none) then continue end
+            if not hero or not machine or not stack.alive or (machine == "catapult" and battle.fort > 0) then continue end
             local usual = if machine == "catapult" then "" else stack.powers
             local text = (if usual == "" then "" else usual .. "\n") .. strength(hero, machine)
             if machine == "cart" then

@@ -14,9 +14,6 @@ local game, gold = W.game, C.resource.gold
 
 type Machine = M.Machine
 local machines: {Machine} = {"ballista", "cart", "tent"}
-local items: {[Machine]: number} = {
-    ballista = C.item.ballista, cart = C.item.ammoCart, tent = C.item.firstAidTent,
-}
 
 -- A counter in a town. It keeps one more than its stock. Zero stands for a
 -- counter that nobody has filled yet, as in a new town. It has one machine.
@@ -40,7 +37,7 @@ end
 
 local function stock(town: W.Town, counter: Counter): number
     local kept = counter.shelf:get(town)
-    return if kept == C.saved.none then 1 else kept - 1
+    return if kept == 0 then 1 else kept - 1
 end
 
 local function fill(town: W.Town, counter: Counter, count: number)
@@ -80,7 +77,7 @@ local function monday(_e: E.DayStarted, _: E.DayStartedResult)
     end
     for _, factory in ipairs(game:objects(C.object.warMachineFactory)) do
         for _, machine in ipairs(machines) do shelves[machine]:set(factory, batch(0)) end
-        customer:set(factory, C.saved.none)
+        customer:set(factory, 0)
     end
 end
 
@@ -89,11 +86,11 @@ end
 local function sell(hero: W.Hero, machine: Machine, count: number): boolean
     local owner, unit = hero.owner, game:machine(M.creatures[machine])
     if count <= 0 or not owner or not unit then return false end
-    for resource = C.resource.first, C.resource.gold do
+    for resource = 0, C.resource.gold do
         if owner:resource(resource) < unit:cost(resource) * count then return false end
     end
     if not hero:setMachines(unit.id, hero:machines(unit.id) + count) then return false end
-    for resource = C.resource.first, C.resource.gold do
+    for resource = 0, C.resource.gold do
         local price = unit:cost(resource) * count
         if price > 0 then owner:take(resource, price) end
     end
@@ -102,7 +99,7 @@ end
 
 local function room(hero: W.Hero, machine: Machine): number
     local owned = hero:machines(M.creatures[machine])
-    return if owned > 0 or hero:canWear(items[machine]) then game.rules.machines - owned else 0
+    return if owned > 0 or hero:canWear(M.items[machine]) then game.rules.machines - owned else 0
 end
 
 -- The computer buys all it can pay for.
@@ -110,7 +107,7 @@ local function affordable(hero: W.Hero, machine: Machine, left: number): number
     local owner, unit = hero.owner, game:machine(M.creatures[machine])
     if not owner or not unit then return 0 end
     local count = math.min(left, room(hero, machine))
-    for resource = C.resource.first, C.resource.gold do
+    for resource = 0, C.resource.gold do
         local price = unit:cost(resource)
         if price > 0 then count = math.min(count, owner:resource(resource) // price) end
     end
@@ -187,13 +184,13 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
     local site, viewer = e.object, e.player
     if not site or not viewer or site.kind ~= C.object.warMachineFactory then return end
     local color = customer:get(site) - 1
-    local last = if color >= C.color.first then game:player(color) else nil
+    local last = if color >= 0 then game:player(color) else nil
     if not last or last.team ~= viewer.team then return end
     r.handled = true
     local pictures: {number}, numbers: {string} = {}, {}
     for _, machine in ipairs(machines) do
         table.insert(pictures, C.picture.artifact)
-        table.insert(pictures, items[machine])
+        table.insert(pictures, M.items[machine])
         table.insert(numbers, tostring(shelves[machine]:get(site)))
     end
     W.ui:popup(site.name, pictures, numbers)
@@ -259,7 +256,7 @@ local function forge(town: W.Town, hero: W.Hero, building: C.Building): boolean
             local question = text.upgrade({
                 building = town:title(building), gold = cost, hero = hero.name, level = level, machine = unit.name,
             }) .. "\n\n"
-            local pictures = {C.picture.artifact, items[machine], C.picture.smallGold, cost}
+            local pictures = {C.picture.artifact, M.items[machine], C.picture.smallGold, cost}
             if reason ~= "" then
                 W.ui:message(question .. reason, pictures, {title})
                 return true
