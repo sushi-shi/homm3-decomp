@@ -15,19 +15,19 @@ struct TPixelPlane {
     u32* Row(i32 y) const { return bits + y * pitch; }
 };
 
-// How a sharpening pass after the bilinear one weighs a pixel against
-// the pixels to its right and below it, a + (2a - right - below) * k.
+// How a pixel is sharpened after the bilinear pass.
 enum ESharpening {
     SHARPEN_NONE,
-    // Each term rounded down on its own, k = 1/8, 1/4 and 1/2: the
-    // resizable 16-bit window (Graphics.DD.Scaling 1..3).
+    // In that pass (ScaleBilinear), against the pixels to its right and
+    // below it: a + (2a - right - below) * k, each term rounded down on its
+    // own, k = 1/8, 1/4 and 1/2.
     SHARPEN_TERMS_EIGHTH,
     SHARPEN_TERMS_QUARTER,
     SHARPEN_TERMS_HALF,
-    // The difference scaled by 16 or 32 of 128, rounded down once: the
-    // resizable 32-bit window (Graphics.GDI.Scaling 1, 2, 4).
-    SHARPEN_SIXTEENTH_OF_128,
-    SHARPEN_THIRTYSECOND_OF_128
+    // In a pass of its own (SharpenFiveTap), against all four beside it:
+    // a + (4a - left - right - up - down) * k, k = 1/5 and 1/4.
+    SHARPEN_CROSS_FIFTH,
+    SHARPEN_CROSS_QUARTER
 };
 
 // Each function fills the rectangle out of target, which shows all of
@@ -42,14 +42,16 @@ void ScaleNearest(const TPixelPlane& source, const TPixelPlane& target,
 
 // Bilinear in 16.16 fixed point, aligned at the top-left corners: target
 // x samples source x * ((W * 65536 + 32768) / SW); the top 8 bits of the
-// fraction weigh the right and lower neighbours. Then the sharpening.
+// fraction weigh the right and lower neighbours, and each product is
+// rounded down on its own, as the HD mod's scalers do it. Then the
+// sharpening.
 void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
                    const RECT& out, ESharpening sharpening);
 
-// 1.8 a - 0.2 (left + right + up + down) in 16.16 fixed point, clamped,
-// edges repeated: from source into target, both of the same size.
+// One of the SHARPEN_CROSS steps in 16.16 fixed point, clamped, edges
+// repeated: from source into target, both of the same size.
 void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
-                    const RECT& out);
+                    const RECT& out, ESharpening sharpening);
 
 // A small picture at a smaller size: source is reduced to all of target.
 // Each target pixel is the mean of the 4 x 4 source pixels round its

@@ -143,7 +143,7 @@ void MakeScrollSprite()
                 }
             }
             ScaleBilinear(sourcePlane, scaledPlane, all, SHARPEN_NONE);
-            SharpenFiveTap(scaledPlane, sharpPlane, all);
+            SharpenFiveTap(scaledPlane, sharpPlane, all, SHARPEN_CROSS_FIFTH);
 
             u8 pixels[FRAME_SIZE * FRAME_SIZE];
             memset(pixels, nearest.Find(DARK_COLOR), sizeof(pixels));
