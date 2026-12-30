@@ -33,7 +33,7 @@ static bool OutsideSpellReach(const message& msg)
     if (column >= -advManager::DIMENSION_DOOR_REACH_X
         && column <= advManager::DIMENSION_DOOR_REACH_X
         && row >= -advManager::DIMENSION_DOOR_REACH_Y
-        && row <= advManager::DIMENSION_DOOR_REACH_Y + 1) {
+        && row <= advManager::DIMENSION_DOOR_REACH_DOWN) {
         g_pointerInSpellReach = true;
         return false;
     }
