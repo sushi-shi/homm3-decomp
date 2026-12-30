@@ -2367,6 +2367,11 @@ t_campaign_state::t_campaign_state()
     memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
 }
 
+static bool shadowOfDeathCampaign(i32 campaign)
+{
+    return campaign >= CAMPAIGN_CRAG && campaign < CAMPAIGN_CUSTOM;
+}
+
 void t_campaign_state::selectCampaign(i32 campaignIndex, const char* filename)
 {
     i32 scenarioIndex;
@@ -2376,7 +2381,7 @@ void t_campaign_state::selectCampaign(i32 campaignIndex, const char* filename)
     iCurMap = 0;
     iCurrentCampaign = campaignIndex;
     m_crossoverArrayIndex = -1;
-    if (campaignIndex >= CAMPAIGN_CRAG && campaignIndex < CAMPAIGN_CUSTOM &&
+    if (shadowOfDeathCampaign(campaignIndex) &&
         Era::installed() && stricmp(filename, campaignMapNames[campaignIndex]) == 0)
         filename = wogCampaignNames[campaignIndex - CAMPAIGN_CRAG];
     CampaignFilename = filename;

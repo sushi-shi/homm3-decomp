@@ -57,14 +57,14 @@ SpellID markedSpell(int player, int slot)
     if (unsigned(player) >= kNumPlayers || unsigned(slot) >= SpellSlots)
         return eSpellNone;
     int spell = read(BattleBookmark, player * SpellSlots + slot);
-    return spell < eSpellFirstCombatSpell || spell >= kNumSpells ? eSpellNone : SpellID(spell);
+    return combatSpell(spell) ? SpellID(spell) : eSpellNone;
 }
 
 void markSpell(int player, int slot, SpellID spell)
 {
     if (unsigned(player) >= kNumPlayers || unsigned(slot) >= SpellSlots)
         return;
-    if (spell == eSpellNone || (spell >= eSpellFirstCombatSpell && spell < kNumSpells))
+    if (spell == eSpellNone || combatSpell(spell))
         store(BattleBookmark, player * SpellSlots + slot, spell == eSpellNone ? 0 : int(spell));
 }
 
@@ -109,7 +109,7 @@ SpellID spellOnKey(const combatManager& battle, int side, int key)
 // and the actual cast. A pending order can outlive its original quote.
 bool canPayBattleSpell(const combatManager& battle, int side, SpellID spell)
 {
-    if (unsigned(side) >= 2 || !battle.Heroes[side] || spell < eSpellFirstCombatSpell || spell >= kNumSpells)
+    if (unsigned(side) >= 2 || !battle.Heroes[side] || !combatSpell(spell))
         return false;
     const hero* caster = battle.Heroes[side];
     const SpellQuote quote=spellQuote(*caster,spell,battle.ArmyGroups[1-side],battle.m_magicTerrain,false);
@@ -205,10 +205,10 @@ public:
             int item = findWidget(msg.mouseX, msg.mouseY);
             if (item != m_hovered) {
                 m_hovered = item;
-                m_hint->SetText(item >= eSpellFirstCombatSpell && item < kNumSpells ? akSpellTraits[item].m_name : "");
+                m_hint->SetText(combatSpell(item) ? akSpellTraits[item].m_name : "");
                 DrawWindow(true);
             }
-        } else if (msg.id == MESSAGE_WIDGET && msg.codeY >= eSpellFirstCombatSpell && msg.codeY < kNumSpells) {
+        } else if (msg.id == MESSAGE_WIDGET && combatSpell(msg.codeY)) {
             SpellID spell = SpellID(msg.codeY);
             if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
                 description(m_battle, m_side, spell, DIALOG_CENTER, DIALOG_CENTER);

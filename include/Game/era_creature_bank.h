@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_CREATURE_BANK_H
 #define HOMM3_ERA_CREATURE_BANK_H
 #include "armygrp.h"
+#include "creature_bank.h"
+#include "era_choices.h"
 #include <string>
 
 class NewmapCell;
@@ -9,6 +11,13 @@ struct type_creature_bank_traits;
 namespace Era {
 // WoG's table has no bank of these numbers, see creature_bank.h.
 enum { FirstUnusedBank = 22, SecondUnusedBank = 23 };
+// These and all numbers behind that table are free for the banks of mods.
+inline bool freeBank(int kind)
+{
+    return kind >= const_expanded_creature_bank_types || kind == FirstUnusedBank || kind == SecondUnusedBank;
+}
+// The ten banks of WoG, behind those of the game.
+inline bool wogBank(int kind) { return kind >= CatalogBankHuntingLodge && kind <= CatalogBankGrotto; }
 // Install profile rows after the spreadsheet provides its encounter sizes.
 void expansionBank(int kind, type_creature_bank_traits& bank);
 

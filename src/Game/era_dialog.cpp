@@ -347,16 +347,14 @@ bool validDialogPicture(int kind, int number)
     if (kind == RES_ARTIFACT)
         return unsigned(number) < kNumArtifactTypes;
     if (kind == RES_MONSTER)
-        return unitAvailable(number & 0xffff) ||
-            ((number & 0xffff) >= eCreatureCatapult && (number & 0xffff) <= eCreatureAmmoCart);
+        return unitAvailable(number & 0xffff) || IsSiegeWeapon(TCreatureType(number & 0xffff));
     if (kind == RES_SECONDARY_SKILL)
         return number >= kNumMasteries && number < kNumMasteries + kNumMasteries * kNumSecSkills;
     if (kind == RES_MANA)
         return number >= 0;
-    if (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE)
+    if (luckOrMoralePicture(kind))
         return unsigned(number) <= MORALE_LUCK_LIMIT;
-    return unsigned(kind) <= NUM_RESOURCES || kind == RES_EXPERIENCE ||
-        (kind >= RES_PRIMARY_SKILL_ATTACK && kind <= RES_PRIMARY_SKILL_KNOWLEDGE);
+    return unsigned(kind) <= NUM_RESOURCES || kind == RES_EXPERIENCE || primarySkillPicture(kind);
 }
 
 namespace {

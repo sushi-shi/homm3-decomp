@@ -204,7 +204,7 @@ static BattleKey battleKey(const char* name, int scope, int owner)
 
 int get(const char* name, int scope, int owner)
 {
-    if (scope >= ScopeBattle) {
+    if (battleScope(scope)) {
         if (!validName(name) || !validOwner(scope, owner))
             return 0;
         const BattleValues& fields = *BattleStorage::fields();
@@ -220,7 +220,7 @@ int get(const char* name, int scope, int owner)
 
 bool set(const char* name, int scope, int owner, int value)
 {
-    if (scope >= ScopeBattle) {
+    if (battleScope(scope)) {
         if (!validName(name) || !validOwner(scope, owner))
             return false;
         BattleValues& fields = *BattleStorage::fields();

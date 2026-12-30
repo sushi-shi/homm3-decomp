@@ -519,8 +519,7 @@ private:
                 if (id.empty() || id.size() > 5 || id.find_first_not_of("0123456789") != std::string::npos)
                     continue;
                 const int kind = atoi(id.c_str());
-                if (kind > SHRT_MAX || (kind < const_expanded_creature_bank_types && kind != FirstUnusedBank &&
-                                        kind != SecondUnusedBank))
+                if (kind > SHRT_MAX || !freeBank(kind))
                     continue;
                 if (!modNames(placeKey(CREATURE_BANK, kind) + ".states").empty())
                     extra.insert(AddedBanks::value_type(kind, AddedBank()));
@@ -528,7 +527,7 @@ private:
             const std::vector<int> declared = declaredVariants(CREATURE_BANK);
             for (unsigned index = 0; index < declared.size(); ++index) {
                 const int id = declared[index];
-                if (id >= const_expanded_creature_bank_types || id == FirstUnusedBank || id == SecondUnusedBank)
+                if (freeBank(id))
                     extra.insert(AddedBanks::value_type(id, AddedBank()));
             }
         }

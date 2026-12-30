@@ -260,7 +260,7 @@ int objectArtifactSet(NewmapCell& self, Call& c)
 int objectSpell(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
-    if (self.type >= SHRINE1 && self.type <= SHRINE3)
+    if (shrine(self.type))
         return number(c, self.GetShrineSpell());
     if (self.type == SCHOLAR && self.GetScholarAward() == const_scholar_spell)
         return number(c, unsigned(self.GetScholarSpell()) < kNumSpells ? int(self.GetScholarSpell()) : eSpellNone);
@@ -282,7 +282,7 @@ int objectSpellSet(NewmapCell& self, Call& c)
     const Uncovered below(&self);
     if (self.type == SPELL_SCROLL && !self.IsCustomized())
         self.custom_spell_scroll_info.spell = SpellID(c.args[0]);
-    else if (self.type >= SHRINE1 && self.type <= SHRINE3)
+    else if (shrine(self.type))
         self.shrine_info.spell = SpellID(c.args[0]);
     else
         return refuse(c, "only a shrine or a scroll can have another spell");
@@ -594,11 +594,17 @@ int objectPost(NewmapCell& self, Call& c)
     return keep(self);
 }
 
+// One of the game's own banks, or one that a mod has filled in.
+static bool knownBank(int row)
+{
+    return row >= 0 && (row < const_creature_bank_types || !bankTraits(row).m_name.empty());
+}
+
 int objectRestock(NewmapCell& self, Call& c)
 {
     type_creature_bank* store = bank(self);
     const int row = bankOf(self.type, self.objectIndex);
-    if (!store || row < 0 || (row >= const_creature_bank_types && bankTraits(row).m_name.empty()))
+    if (!store || !knownBank(row))
         return refuse(c, "no bank stands here");
     store->artifacts.clear();
     initialize_creature_bank(*store, row, self.creature_bank_info.index);
@@ -663,9 +669,7 @@ static bool selfContained(int kind)
     case ROCKLANDS:
         return true;
     default:
-        // Trees, rocks and other scenery.
-        return (kind >= TERRAIN_BRUSH && kind <= TERRAIN_REEF) ||
-            (kind >= TERRAIN_BRUSH_2 && kind <= TERRAIN_SWAMP_FOLIAGE);
+        return scenery(kind);
     }
 }
 
@@ -678,7 +682,7 @@ static bool supplied(int kind, int subtype)
     }
     if (kind == CREATURE_BANK) {
         const int row = bankOf(kind, subtype);
-        return row >= 0 && (row < const_creature_bank_types || !bankTraits(row).m_name.empty());
+        return knownBank(row);
     }
     if (kind == MONSTER)
         return unitAvailable(subtype);

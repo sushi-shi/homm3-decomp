@@ -66,15 +66,14 @@ bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
         return false;
     for (int i = 0; i < c.listc; i += 2) {
         const int kind = c.list[i], number = c.list[i + 1];
-        const bool building = kind >= RES_BUILDING_TT_0 && kind <= RES_BUILDING_TT_8;
         const bool other = (kind == RES_COLOR && unsigned(number) <= kNumPlayers) ||
             (kind == RES_HERO && unsigned(number) < kNumHeroes) ||
             (kind == RES_TOWN_ICON && unsigned(number) < kNumTownTypes) ||
-            (building && unsigned(number) <= DWELLING_6_UPG_ID) ||
+            (buildingPicture(kind) && unsigned(number) <= DWELLING_6_UPG_ID) ||
             // Luck and morale without a word below them.
-            (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE && number == NORMAL_DIALOG_NO_SPECIAL) ||
+            (luckOrMoralePicture(kind) && number == NORMAL_DIALOG_NO_SPECIAL) ||
             // The war machines of a hero have numbers like creatures.
-            (kind == RES_MONSTER && LOWORD(number) >= eCreatureCatapult && LOWORD(number) <= eCreatureAmmoCart) ||
+            (kind == RES_MONSTER && IsSiegeWeapon(TCreatureType(LOWORD(number)))) ||
             // Spell points can be a price.
             kind == RES_MANA ||
             (kind >= RES_SMALL_GOLD && kind != RES_TOWN_ICON && kind <= RES_COMMANDER_SKILL && number >= 0);
@@ -1367,7 +1366,7 @@ int windowCreature(ScriptWindow& self, Call& c)
     WindowItem* item = self.add(WindowItem::Figure, c.args[0], c.args[1], Width, Height);
     if (item) {
         const TCreatureTypeTraits& t = akCreatureTypeTraits[c.args[2]];
-        const int town = figureUnit(c.args[2]) ? (c.args[2] - eCreatureCommanderAttacker) % kNumTownTypes : int(t.townType);
+        const int town = commanderUnit(c.args[2]) ? commanderTown(c.args[2]) : int(t.townType);
         self.part(new bitmapBorder(item->x, item->y, Width, Height, item->id(WindowItem::Edge),
                                    CreatureBackgroundNames[town + 1], widget::BITMAP_BORDER));
         self.part(new iconWidget(item->x, item->y, Width, Height, item->id(WindowItem::Main), t.m_sprite_name, 0, cs_walk,

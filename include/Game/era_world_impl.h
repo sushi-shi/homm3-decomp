@@ -98,7 +98,6 @@ armyGroup* findArmy(int id);
 armyGroup* findTroop(int id);
 // An artifact is named by its hero and its place, worn 0 to 18 or in the pack.
 NewmapCell* findSquare(int id);
-bool warMachine(int id);
 TCreatureTypeTraits* findCreature(int id);
 TArtifactTraits* findArtifact(int id);
 const TSSkillTraits* findSkill(int id);

@@ -170,7 +170,7 @@ void battleOpens(combatManager& battle)
 bool permanent(const army& stack)
 {
     return unsigned(stack.origPos) < armyGroup::ARMY_GROUP_SLOT_COUNT &&
-           !stack.Is(creatureSummoned | creatureClone | creatureSiegeWeapon) && !figureUnit(stack.armyType);
+           !stack.Is(creatureSummoned | creatureClone | creatureSiegeWeapon) && !commanderUnit(stack.armyType);
 }
 
 void stackFormed(const army& stack, bool again)

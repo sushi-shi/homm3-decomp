@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_magic.h"
 #include "era_roamers.h"
 #include "textresource.h"
 #include "kb.h"
@@ -241,14 +242,14 @@ int gameObjects(Call& c)
 
 int gameCreature(Call& c)
 {
-    return handle(c, findCreature(c.args[0]) && !warMachine(c.args[0]) ? c.args[0] : eCreatureNone);
+    return handle(c, findCreature(c.args[0]) && !IsSiegeWeapon(TCreatureType(c.args[0])) ? c.args[0] : eCreatureNone);
 }
-int gameMachine(Call& c) { return handle(c, warMachine(c.args[0]) ? c.args[0] : eCreatureNone); }
+int gameMachine(Call& c) { return handle(c, IsSiegeWeapon(TCreatureType(c.args[0])) ? c.args[0] : eCreatureNone); }
 int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : eSecSkillNone); }
 int gameSpell(Call& c) { return handle(c, heroSpell(c.args[0]) ? c.args[0] : eSpellNone); }
 int gameCreatureSpell(Call& c)
 {
-    return handle(c, c.args[0] >= kNumSpells && c.args[0] < kNumSpellsAndCreatureEffects ? c.args[0] : eSpellNone);
+    return handle(c, creatureEffect(c.args[0]) ? c.args[0] : eSpellNone);
 }
 
 int gameGenerated(Call& c) { return number(c, generatedMap()); }

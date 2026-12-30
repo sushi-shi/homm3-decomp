@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_magic.h"
 #include "era_none.h"
 #include "era_rounds.h"
 #include "era_battle_keys.h"
@@ -1033,7 +1034,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                 if (giNextAction == COMBAT_ACTION_CAST_SPELL) {
                     giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
                     // Summoning asks for no place, and the stack points at itself.
-                    if (spell >= eSpellSummonFireElemental)
+                    if (Era::summonsElemental(spell))
                         giNextActionGridIndex = currentArmy->gridIndex;
                 }
                 break;

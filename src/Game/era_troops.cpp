@@ -32,6 +32,7 @@ typedef std::vector<Load> Loads;
 
 // The places of the army of an open window follow those of all others.
 enum { ShelterPlace = 0x40000000 };
+bool inShelter(int place) { return place >= ShelterPlace; }
 Shelter* s_shelter;
 
 // So many go from one place of an operation to another.
@@ -96,7 +97,7 @@ bool better(int from, int to)
 // What the place noted last, whoever stands there now.
 Load noted(int place)
 {
-    if (place >= ShelterPlace)
+    if (inShelter(place))
         return s_shelter ? s_shelter->at(place - ShelterPlace) : bare(eCreatureNone, 0);
     Load load = bare(place < 0 ? int(eCreatureNone) : Store::get(s_kind, Store::ScopeTroop, place) - 1,
                      place < 0 ? 0 : Store::get(s_count, Store::ScopeTroop, place));
@@ -124,7 +125,7 @@ bool write(int place, const Load& load)
 {
     if (place < 0)
         return true;
-    if (place >= ShelterPlace) {
+    if (inShelter(place)) {
         if (s_shelter)
             s_shelter->at(place - ShelterPlace) = load;
         return true;
@@ -158,7 +159,7 @@ int another()
 
 void replaced(int place)
 {
-    if (place >= 0 && place < ShelterPlace)
+    if (place >= 0 && !inShelter(place))
         s_occupants[place] = another();
 }
 

@@ -290,7 +290,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
     if ((cycling || preference != AnyAttack || setting(World::SettingAttackDigits)) &&
         !battle.InPlacementPhase && !battle.autoCombatOn && !gbGoSolo && who &&
         battle.IsLocalHuman[battle.currControl] && unsigned(who->armyType) < kNumCreatureAndSiegeWeaponTypes &&
-        (who->armyType < eCreatureCatapult || who->armyType > eCreatureArrowTower) &&
+        !machineOrTower(who->armyType) &&
         !battle.is_computer_action(who)) {
         const int type = who->armyType;
         bool target = false;
@@ -313,7 +313,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
         const hero* lead = choiceOwner(battle);
         if (!cycling)
             s_choice = AnyAttack;
-        else if (lead && figureUnit(type))
+        else if (lead && commanderUnit(type))
             selectAttack(AttackChoice(s_choices[lead->id]));
         selectAttack(preference);
         if (afterSpell)
@@ -323,9 +323,12 @@ void offerAttacks(combatManager& battle, bool afterSpell)
     show(battle, afterSpell && s_offered > 0);
 }
 
+// The choices of switchMode().
+static bool chosenByDigit(AttackChoice choice) { return choice >= MeleeAttack && choice <= CastAttack; }
+
 void restoreMode(combatManager&)
 {
-    if (s_choice >= MeleeAttack && s_choice <= CastAttack) {
+    if (chosenByDigit(s_choice)) {
         s_choice = AnyAttack;
         s_offered = s_selected = 0;
     }
@@ -338,8 +341,7 @@ bool switchMode(combatManager& battle, int digit)
     const int key = digit == MeleeDigit ? MeleeAttack : digit == ShotDigit ? RangedAttack : CastAttack;
     if (!setting(World::SettingAttackDigits) || digit < MeleeDigit || digit > SpellDigit || !who ||
         // The last figure of each side, the Astral Spirit, has no other attack.
-        who->armyType == eCreatureCommanderAttacker + kNumTownTypes - 1 ||
-        who->armyType == eCreatureCommanderDefender + kNumTownTypes - 1 ||
+        who->armyType == CatalogCreatureAstralSpiritA || who->armyType == CatalogCreatureAstralSpiritD ||
         !battle.IsLocalHuman[battle.currControl] || !selectAttack(AttackChoice(key)))
         return false;
     show(battle, true);
@@ -354,7 +356,7 @@ void nextAttack(combatManager& battle)
     s_choice = s_offers[s_selected];
     const hero* lead = choiceOwner(battle);
     const army* who = choiceStack(battle);
-    if (lead && who && figureUnit(who->armyType))
+    if (lead && who && commanderUnit(who->armyType))
         s_choices[lead->id] = static_cast<unsigned char>(s_choice);
     show(battle, true);
 }

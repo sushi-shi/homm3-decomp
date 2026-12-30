@@ -16,6 +16,7 @@
 #include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
+#include "era_relics.h"
 
 namespace {
 // artraits.txt lists equipment in reverse order starting with the
@@ -212,8 +213,15 @@ namespace Era {
 static i32 s_relics;
 bool relicAvailable(i32 id)
 {
-    return id>=eArtifactDiplomatsSuit && id<=eArtifactIronfistOfTheOgre && (s_relics & (1<<(id-eArtifactDiplomatsSuit)))!=0;
+    return unfinishedArtifact(id) && (s_relics & (1<<(id-eArtifactDiplomatsSuit)))!=0;
 }
+}
+
+// "-1" and "-2" are no artifacts to be found, nor are the ten blank ones
+// that WoG keeps for other mods (78 wog - wogify.erm:132).
+static bool neverFound(i32 item)
+{
+    return item>=kNumArtifacts && (item<eArtifactAxeOfSmashing || item>=eArtifactBlankHelmet);
 }
 
 // WoG reuses the three disabled relics. The two UI-only icons at
@@ -244,7 +252,7 @@ static void expansionItems()
         if (sheet->GetNumberOfColumns(row) < ColumnCount)
             continue;
         i32 item = id++;
-        if (item < eArtifactDiplomatsSuit)
+        if (!Era::addedArtifact(item))
             continue;
         const TSpreadsheetResource::TStringVector& cells = sheet->GetRow(row);
         i32 index = item - eArtifactDiplomatsSuit;
@@ -268,9 +276,7 @@ static void expansionItems()
                 t.m_allowableSlotMask = mask;
                 if (item<kNumArtifacts)
                     Era::s_relics|=1<<(item-eArtifactDiplomatsSuit);
-                // "-1" and "-2" are no artifacts to be found, nor are the ten blank ones
-                // that WoG keeps for other mods (78 wog - wogify.erm:132).
-                t.m_disabled = item>=kNumArtifacts && (item<eArtifactAxeOfSmashing || item>=eArtifactBlankHelmet);
+                t.m_disabled = neverFound(item);
                 break;
             }
     }

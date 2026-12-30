@@ -11,6 +11,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
+#include "era_buildings.h"
 #include "era_career.h"
 #include "era_editor.h"
 #include "era_actor.h"
@@ -75,14 +76,14 @@ static void removeBuilding(town& city,int id)
     for (int j=0;j<MAX_BUILDING_TYPE;++j)
         if (previous & bitNumber[j])
             city.mark(type_building_id(j));
-    if (id>=DWELLING_0_ID) {
+    if (dwellingBuilding(id)) {
         const int slot=id-DWELLING_0_ID;
-        if (id>=DWELLING_0_UPG_ID)
+        if (upgradedDwelling(id))
             city.population[slot-kNumCreatureTypesPerTown]=city.population[slot];
         city.population[slot]=0;
     }
     city.update_full_building_mask();
-    if (id<=MAGE_GUILD5_ID || (city.townType==eTownTower && id==LIBRARY_ID)) {
+    if (mageGuild(id) || (city.townType==eTownTower && id==LIBRARY_ID)) {
         int level=MAGE_GUILD_LEVELS;
         while (level && !city.HasBuilding(level-1,false))
             --level;

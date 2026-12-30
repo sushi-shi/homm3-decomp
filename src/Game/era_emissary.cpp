@@ -13,6 +13,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_creatures.h"
 #include "era_wog_text.h"
 #include "era_emissary.h"
 #include "era_troop_view.h"
@@ -26,7 +27,7 @@ enum { Entry = 1 << 16 };
 
 int god(int unit)
 {
-    return unit >= eCreatureEmissaryOfWar && unit <= eCreatureEmissaryOfLore ? unit - eCreatureEmissaryOfWar : -1;
+    return emissaryUnit(unit) ? unit - eCreatureEmissaryOfWar : -1;
 }
 
 int god(const armyGroup& group, int slot)

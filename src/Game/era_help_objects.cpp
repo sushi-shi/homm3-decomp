@@ -27,6 +27,7 @@
 #include "town.h"
 #include "viewarmywindow.h"
 #include "era.h"
+#include "era_creatures.h"
 #include "era_choices.h"
 #include "era_none.h"
 #include "era_balance.h"
@@ -47,8 +48,6 @@ const char Small[] = "smalfont.fnt";
 const char Medium[] = "medfont.fnt";
 
 const char* text(const char* name) { return name ? name : ""; }
-
-bool commander(int id) { return id >= eCreatureCommanderAttacker && id < eCreatureCommanderDefender + kNumTownTypes; }
 
 int artifactPlace(const TArtifactTraits& item)
 {
@@ -86,7 +85,7 @@ void listCreatures(std::vector<HelpObject>& list)
             continue;
         HelpObject made = object(id, kind.m_name, "TwCrPort.def", id + CREATURE_PORTRAIT_FIRST_FRAME);
         made.town = kind.townType;
-        const int category = commander(id) ? Commanders : kind.attributes & creatureSiegeWeapon ? Machines
+        const int category = commanderUnit(id) ? Commanders : kind.attributes & creatureSiegeWeapon ? Machines
                              : kind.townType >= 0 ? kind.townType + 1 : NoTown;
         made.categories = 1 << (category - 1);
         made.level = kind.level;
@@ -291,7 +290,7 @@ void creatureCard(Card& card)
     for (i = 0; i < sizeof(traits) / sizeof(traits[0]); ++i)
         if (kind.attributes & traits[i].flag)
             has += helpText(traits[i].name);
-    if (commander(card.id))
+    if (commanderUnit(card.id))
         has += helpText("text.commander");
     if (kind.attributes & creatureSiegeWeapon)
         has += helpText("text.war_machine");

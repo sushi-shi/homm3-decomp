@@ -1763,8 +1763,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
                     if (Era::plugins() && stack->sMonInfo.numShots < 1) {
                         if (Era::fieldCatapult(stack))
                             continue;
-                        if (stack->armyType >= eCreatureCatapult
-                            && stack->armyType <= eCreatureAmmoCart) {
+                        if (IsSiegeWeapon(stack->armyType)) {
                             if (stack->Is(creatureShootingArmy))
                                 continue;
                         } else {
@@ -2151,7 +2150,7 @@ i32 combatManager::ExperienceValueOfStack(i32 whichGroup)
             && !a.Is(creatureSiegeWeapon)) {
             // A figure beside the army has its own starting health. Ordinary
             // troops and bank guards still use the standard experience.
-            const i32 hp = Heroes[whichGroup] && a.origPos < 0 && Era::figureUnit(a.armyType) && Era::plugins()
+            const i32 hp = Heroes[whichGroup] && a.origPos < 0 && Era::commanderUnit(a.armyType) && Era::plugins()
                 ? a.origHitPoints : akCreatureTypeTraits[a.armyType].hitPoints;
             total += (a.origNumTroops - a.numTroops) * hp;
         }

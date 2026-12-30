@@ -65,7 +65,7 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`show_looted_artifacts`](../../src/Game/command.cpp#L1596) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
+| [`show_looted_artifacts`](../../src/Game/command.cpp#L1597) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
 
 ## [src/Game/findpath.cpp](../../src/Game/findpath.cpp)
 

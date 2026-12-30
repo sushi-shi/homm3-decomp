@@ -226,11 +226,6 @@ void trainerAfterCast(combatManager& battle)
         allowHeroSpell(battle,side);
 }
 
-static bool isMachine(int id)
-{
-    return id>=eCreatureCatapult && id<=eCreatureArrowTower;
-}
-
 static bool battleAction(const EditDialogResult& change,bool draw)
 {
     if (!gpCombatManager || unsigned(gpCombatManager->currControl)>=2)
@@ -257,7 +252,7 @@ static bool battleAction(const EditDialogResult& change,bool draw)
         // all the hits does the battle resolve the deaths (4753 to 4763).
         for (int i=0;i<b.numArmies[enemy];++i) {
             army& target=b.Armies[enemy][i];
-            if (target.armyType>eCreatureNone && target.numTroops>0 && !isMachine(target.armyType))
+            if (target.armyType>eCreatureNone && target.numTroops>0 && !machineOrTower(target.armyType))
                 target.Damage(2000000000);
         }
         b.PowEffect(eSpellEffectNone,true);
@@ -274,7 +269,7 @@ static const char* entryName(int command,int id,bool plural)
         return id<kNumHeroes ? gpGame->GetHero(THeroID(id))->name : NULL;
     case EditTroops:
     case EditHenchUnit:
-        if (!unitAvailable(id) && !isMachine(id))
+        if (!unitAvailable(id) && !machineOrTower(id))
             return NULL;
         return plural ? akCreatureTypeTraits[id].m_plural_name : akCreatureTypeTraits[id].m_name;
     case EditGear:
@@ -355,7 +350,7 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
     case EditCommandGear:
         // The object is the item, 0 for none, and the amount its victories.
         if (unsigned(r.index)>=CommanderSkills ||
-            (r.object && (r.object<eArtifactAxeOfSmashing || r.object>CatalogItemSlavasRingOfPower)))
+            (r.object && !commanderItem(r.object)))
             return false;
         c.equipment[r.index]=r.object ? r.object : eArtifactNone;
         c.battles[r.index]=min(SHRT_MAX,r.amount);
@@ -377,9 +372,8 @@ static int rankNeeds(int unit,int rank)
 {
     static const int steps[]={0,1000,2000,3200,4600,6200,8000,10000,12200,14700,17500};
     static const int reserve[]={12250,21000,26250,28000,26250,21000,12250,14700};
-    const bool elite=(unit>=eCreatureAzureDragon && unit<=eCreatureRustDragon) || unit==eCreatureDracolich ||
-        (unit>=eCreatureSupremeArchangel && unit<=eCreatureSacredPhoenix) ||
-        (unitAvailable(unit) && unit>=eCreatureEmissaryOfWar && unit<=eCreatureEmissaryOfLore);
+    const bool elite=neutralDragon(unit) || unit==eCreatureDracolich || eighthLevelUnit(unit) ||
+        (unitAvailable(unit) && emissaryUnit(unit));
     const int level=akCreatureTypeTraits[unit].level;
     const int tier=elite ? 8 : unsigned(level)<7 ? level+1 : 7;
     const int limit=elite ? 147000 : tier*steps[HighestRank];
@@ -690,7 +684,7 @@ static bool creatures(hero* h,const EditDialogResult& r,bool ask)
                 group.Dismiss(i);
         return true;
     }
-    if (!unitAvailable(r.index) && !isMachine(r.index))
+    if (!unitAvailable(r.index) && !machineOrTower(r.index))
         return false;
     for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
         if (group.armies[i]==r.index && group.numTroops[i]>INT_MAX-r.value)
@@ -1222,8 +1216,7 @@ static bool roomFor(const type_point& point,int kind,int subtype)
     case MAGIC_CLOUDS: case ROCKLANDS: case WINDMILL: case WATER_WHEEL: case MYSTICAL_GARDEN:
         break;
     default:
-        if (!(kind>=TERRAIN_BRUSH && kind<=TERRAIN_REEF) &&
-            !(kind>=TERRAIN_BRUSH_2 && kind<=TERRAIN_SWAMP_FOLIAGE))
+        if (!scenery(kind))
             return false;
     }
     const int look=kind==WITCH_HUT || kind==SHIPYARD || kind==LIGHTHOUSE || kind==SPELL_SCROLL ? 0 : subtype;
@@ -1256,7 +1249,7 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
     hero* active=gpGame->GetCurrHero();
     if (change.index==JumpHere)
         return active && active->playerOwner==giCurPlayer && !(active->flags & hero::HERO_FLAG_IN_BOAT) &&
-               cell->GroundSet<eTerrainWater && !cell->is_trigger && !cell->IsBlocked && cell->Passable;
+               dryLand(cell->GroundSet) && !cell->is_trigger && !cell->IsBlocked && cell->Passable;
     type_point p=point;
     NewmapCell* gate=entrance(p);
     if (!(GetMapExtra(p)&(1<<giCurPlayer)) || !gate->is_trigger || gate->type==BOAT ||
@@ -1366,7 +1359,7 @@ static bool erase(NewmapCell* tile,const type_point& p)
     // the square's marker until a hero clears a stack there.
     const int prisoner=tile->type==PRISON ? int(tile->GetHeroId()) : eHeroNone;
     gpAdvManager->EraseObj(tile,p,true);
-    if (unsigned(prisoner)<eHeroSirMullich && tile->type!=PRISON &&
+    if (ordinaryHero(prisoner) && tile->type!=PRISON &&
         gpGame->heroAllocInfo[prisoner]==hero::HERO_AVAILABILITY_PRISON &&
         gpGame->sMapHeader.m_availableHeroes[prisoner] &&
         gpGame->m_heroPoolMap[prisoner].count()==kNumPlayers) {

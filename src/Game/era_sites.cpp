@@ -454,7 +454,7 @@ bool fitsSettlement(const NewmapCell& old, const type_point& gate, int kind, int
             const bool covered = inside && ((col == gate.x && row == gate.y) ||
                 !shape->PassableMask[CObjectType::_getBitPos(right - col,bottom - row)]);
             const bool previous = cell.object_type_index == id;
-            const bool terrain = cell.GroundSet < eTerrainWater && cell.type != EVENT;
+            const bool terrain = dryLand(cell.GroundSet) && cell.type != EVENT;
             const bool free = terrain && cell.Passable && !cell.IsBlocked && !cell.is_trigger;
             if (!covered) {
                 if (free || (terrain && previous) ||

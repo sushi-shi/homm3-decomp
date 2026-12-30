@@ -3854,11 +3854,14 @@ bool Era::startingWithComputers()
     return g_scenarioSelectionWindow && g_scenarioSelectionWindow->canPickForComputers();
 }
 
+// The digits of the keypad with its minus, plus and point.
+static bool keypadKey(i32 scan) { return scan >= KEYCODE_KP_7 && scan <= KEYCODE_DELETE; }
+
 // GEM 0x10008560 runs after IgnoreKey and before the field interprets
 // Home, End and Delete. The save window keeps its filename controls.
 i32 Era::textEntryScanCode(i32 scan)
 {
-    if (scan < KEYCODE_KP_7 || scan > KEYCODE_DELETE || !gpWindowManager)
+    if (!keypadKey(scan) || !gpWindowManager)
         return scan;
     const heroWindow* front = gpWindowManager->TopWindow();
     if (!front || (front == g_scenarioSelectionWindow && g_scenarioSelectionWindow->saveGameMode) ||

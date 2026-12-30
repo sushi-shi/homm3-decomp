@@ -27,6 +27,7 @@
 #include "era_troops.h"
 #include "era_changes.h"
 #include "era_gear.h"
+#include "era_relics.h"
 #include "sskilltraits.h"
 #include "spelldefs.h"
 #include "prefs.h"
@@ -86,9 +87,9 @@ void applyArtifactRules()
         // A rule may enable a loaded item before the map's own bans.
         // Slots 144 and 145 are cursor icons, never equipment.
         const bool installed = relicAvailable(i) ||
-            (i>=eArtifactAxeOfSmashing && artifactTable[i].m_name && *artifactTable[i].m_name);
+            (wogArtifact(i) && artifactTable[i].m_name && *artifactTable[i].m_name);
         const int change = artifactOption(i);
-        if (i>=eArtifactDiplomatsSuit && change>=0 && (change || installed))
+        if (addedArtifact(i) && change>=0 && (change || installed))
             artifactTable[i].m_disabled=change!=Drawn;
         if (contentRow("artifacts.loose",i))
             artifactTable[i].m_targetCombo=-1;

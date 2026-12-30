@@ -76,6 +76,12 @@ Take the name from the first of these that has it:
 4. An enum beside the code, for a kind that only this code knows. In a header
    only if two files need it. No enumerator that only spells out a 0 or a 1.
 
+Two end points do not tell which things lie between them. Membership in a set
+is asked by a function whose name says what the set is: `IsSiegeWeapon()` of
+the engine where it has one, else an inline one in the header of the thing,
+such as `summonsElemental()` in era_magic.h or `shrine()` in era_sites.h.
+Limits of a real order stay: a rank at least expert, a level, a day.
+
 A yes or no is `true` or `false`, also where the engine keeps it in an `int`.
 
 ## What a new name does to the compiled code

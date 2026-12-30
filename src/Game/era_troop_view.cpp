@@ -84,7 +84,7 @@ bool inspecting(const CreatureSubject& subject, bool popup)
         return false;
     // CrExpBon::ShowInfo falls through at 0x724B49 for the figure of a hero
     // that nobody leads.
-    if (!subject.fighter && figureUnit(e.creature))
+    if (!subject.fighter && commanderUnit(e.creature))
         return true;
     if (!handles(onInspecting) || (subject.fighter && e.stack <= 0))
         return false;

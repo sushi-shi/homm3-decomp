@@ -2,8 +2,19 @@
 #define HOMM3_ERA_DWELLING_TYPES_H
 
 #include "armygrp.h"
+#include "era_choices.h"
 
 namespace Era {
+// The kinds of CREATURE_GENERATOR_1 that WoG adds for its creatures.
+inline bool addedDwelling(int subtype)
+{
+    return subtype >= CatalogDwellingSupremeArchangel && subtype <= CatalogDwellingDracolich;
+}
+// Those of the creatures of eighthLevelUnit().
+inline bool eighthLevelDwelling(int subtype)
+{
+    return subtype >= CatalogDwellingSupremeArchangel && subtype < CatalogDwellingLavaSharpshooter;
+}
 // The generator subtype comes from a signed 16-bit field of the map cell.
 // Mod rows can be sparse. Ask for the actual creatures before using a row.
 int dwellingLimit(int type);

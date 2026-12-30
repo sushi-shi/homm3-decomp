@@ -10,6 +10,8 @@
 #include "text.h"
 #include "kb.h"
 #include "era.h"
+#include "era_creature_bank.h"
+#include "era_dwelling_types.h"
 #include "era_garrison.h"
 #include "era_landmarks.h"
 #include "era_sites.h"
@@ -50,6 +52,17 @@ bool isSphinx(const NewmapCell* cell)
     return cell && cell->type == PYRAMID && cell->objectIndex >= CatalogLandmarkFirstSphinx && cell->objectIndex <= CatalogLandmarkFourthSphinx;
 }
 
+// The kinds of chests that WoG adds. The last four are the Power Stones.
+static bool addedChest(int id) { return id >= CatalogChestTrapped && id <= CatalogChestSpeedStone; }
+
+// Complete starts with the Centaur's Axe. WoG also places the spellbook
+// (script 78), the Grail and war machines on the map.
+static bool placedByWog(int id)
+{
+    return id == eArtifactSpellbook || (id >= eArtifactHolyGrail && id <= eArtifactFirstAidTent) ||
+        (addedArtifact(id) && id < kNumArtifactTypes);
+}
+
 // These are the object types that the game and WoGify can initialize.
 void readLandmarks(NewfullMap& map)
 {
@@ -64,16 +77,10 @@ void readLandmarks(NewfullMap& map)
         int kind, id;
         if (sscanf(line, "%*s %*s %*s %*s %*s %d %d", &kind, &id) != 2 ||
             !((kind == PYRAMID && id > 0 && id < LandmarkKinds) || (kind == GARRISON && (id == UprightGate || id == UprightAntiMagicGate)) ||
-              (kind == CREATURE_GENERATOR_1 && id>=CatalogDwellingSupremeArchangel && id<=CatalogDwellingDracolich) ||
-              (kind == CREATURE_BANK && id>=CatalogBankHuntingLodge && id<=CatalogBankGrotto) ||
-              // The chests that WoG adds. The last four are the Power Stones.
-              (kind == TREASURE_CHEST && id>=CatalogChestTrapped && id<=CatalogChestSpeedStone) || (kind == RESOURCE && id == ABANDONED) ||
-              // Complete starts with the Centaur's Axe. WoG also places the
-              // spellbook (script 78), the Grail and war machines on the map.
-              (kind == ARTIFACT && (id == eArtifactSpellbook ||
-                  (id >= eArtifactHolyGrail && id <= eArtifactFirstAidTent) ||
-                  (id >= eArtifactDiplomatsSuit && id < kNumArtifactTypes))) ||
-              (kind == MONSTER && id>=eCreatureSupremeArchangel && id<kNumCreatureAndSiegeWeaponTypes)))
+              (kind == CREATURE_GENERATOR_1 && addedDwelling(id)) ||
+              (kind == CREATURE_BANK && wogBank(id)) ||
+              (kind == TREASURE_CHEST && addedChest(id)) || (kind == RESOURCE && id == ABANDONED) ||
+              (kind == ARTIFACT && placedByWog(id)) || (kind == MONSTER && addedUnit(id) && id<kNumCreatureAndSiegeWeaponTypes)))
             continue;
         if (kind == PYRAMID && id == CatalogLandmarkMirror && !mirror.empty())
             line = mirror.c_str();

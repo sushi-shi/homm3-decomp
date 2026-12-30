@@ -120,6 +120,9 @@ enum { FirstWogPicture = 155, AdventureSpellPicture = 353 };
 // ES 788:107 clears the old picture. WoG's FindHeroSpecIcon then looks up
 // the new specialty in the same order in un32.def and un44.def. An upgrade
 // specialist shows the creature that the two starting kinds become.
+static bool rebirthCurse(unsigned subject) { return subject <= eSpellViewEarth; }
+static bool rebirthSpell(unsigned subject) { return subject >= eSpellMagicBolt && subject <= eSpellFirestorm; }
+
 static int newPicture(const THeroSpecificAbility& a, int fallback)
 {
     // h3era.exe 0x799448, 0x7994B8, 0x7997CC and 0x7997F8. The game bug
@@ -160,9 +163,9 @@ static int newPicture(const THeroSpecificAbility& a, int fallback)
     case eHeroAbilityResource:
         return subject < sizeof(resources)/sizeof(*resources) ? resources[subject] : fallback;
     case eHeroAbilitySpell:
-        if (subject <= eSpellViewEarth)
+        if (rebirthCurse(subject))
             return AdventureSpellPicture;
-        return subject >= eSpellMagicBolt && subject <= eSpellFirestorm ? spells[subject - eSpellMagicBolt] : fallback;
+        return rebirthSpell(subject) ? spells[subject - eSpellMagicBolt] : fallback;
     }
     return fallback;
 }

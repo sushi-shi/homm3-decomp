@@ -84,6 +84,7 @@ static bool isTextColor(char c)
 //     start 1 0 1  8 8 1 1 1     picture 5, 19 pixels wide
 //     ^ drawn here  <------>
 enum { PICTURE = 0x04, PICTURE_PIXEL, PICTURE_BLANK, PICTURE_ZERO, PICTURE_ONE, BLANK_WIDTH = 8 };
+static bool isPictureMark(i32 c) { return c >= PICTURE && c <= PICTURE_ONE; }
 
 // A block takes enough whole lines to hold the cropped frame. An inline
 // picture takes one line even when it extends above or below the text.
@@ -582,7 +583,7 @@ void font::DrawStringExecute(const u8* text, i32 count,
         if (followMarkup(open, c)) {
             ink = openInk(open);
             highlighted = ink == '{';
-        } else if (c >= PICTURE && c <= PICTURE_ONE) {
+        } else if (isPictureMark(c)) {
             if (c == PICTURE) {
                 const u32 at = readNumber(text + 1, count - 1);
                 if (at >= LETTERS && at < LETTERS + GLYPH_COUNT) {
@@ -772,7 +773,7 @@ i32 font::GetCharacterWidth(u8 currChar) const
 {
     if (isTextColor(currChar))
         return 0;
-    if (currChar >= PICTURE && currChar <= PICTURE_ONE)
+    if (isPictureMark(currChar))
         return currChar == PICTURE_PIXEL ? 1 : currChar == PICTURE_BLANK ? BLANK_WIDTH : 0;
     const TFontSpec::myABC* record = &fs.abc[currChar];
     return record->abcA + record->abcB + record->abcC;
@@ -939,7 +940,7 @@ static std::string taggedLine(const std::string& line, std::string& open)
     for (u32 i = 0; i < line.size(); ++i) {
         const char c = line[i];
         const u32 depth = open.size();
-        if (followMarkup(open, c) || (c >= PICTURE && c <= PICTURE_ONE)) {
+        if (followMarkup(open, c) || (isPictureMark(c))) {
             if (lastWord)
                 text.insert(lastWord, 1, static_cast<char>(TEXT_COLOR_END));
             lastWord = 0;

@@ -11,6 +11,7 @@
 #include "misc.h"
 #include "spelldefs.h"
 #include "era.h"
+#include "era_magic.h"
 #include "era_battle_hooks.h"
 #include "era_gifts.h"
 
@@ -102,7 +103,7 @@ void castGiven(army& stack, int hex)
         return;
     combatManager& battle = *gpCombatManager;
     const int side = stack.get_controlling_side();
-    const bool summons = cast.spell >= eSpellSummonFireElemental;
+    const bool summons = summonsElemental(cast.spell);
     const TCreatureType before = battle.SummonedElemental[side];
     // 11842 the spell table changes for as long as the stack casts.
     TSpellTraits& table = g_spellTraitsImp[cast.spell];

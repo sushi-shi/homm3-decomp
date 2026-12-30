@@ -49,6 +49,7 @@ enum StackTrait {
     TraitFearless = 32, TraitFearsome, TraitReborn, TraitFarShot, TraitOverWalls, TraitCloseShot, TraitCharge,
     TraitCheerful, TraitShelter, TraitReturns, TraitRevivable, TraitUnique, TraitEnd
 };
+inline bool addedTrait(int trait) { return trait >= TraitFearless && trait < TraitEnd; }
 bool marked(const army* stack, StackTrait trait);
 void markStack(const army& stack, int trait, bool on);
 // Damage reaches a stack. False if the rules hold all of it off.

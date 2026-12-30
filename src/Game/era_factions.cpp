@@ -637,7 +637,7 @@ bool hireHero(town& site, hero& who, int gold)
 
 bool clearLand(const NewmapCell& c)
 {
-    return c.GroundSet < eTerrainWater && c.Passable && !c.IsBlocked && !c.is_trigger && c.type == NOTHING;
+    return dryLand(c.GroundSet) && c.Passable && !c.IsBlocked && !c.is_trigger && c.type == NOTHING;
 }
 
 bool idleHero(int id)

@@ -139,7 +139,7 @@ static void remember(hero& who, int skill)
 {
     if (skill == eSecSkillWisdom)
         who.lastWisdom = who.Level;
-    if (skill >= eSecSkillSchoolOfFireMagic && skill <= eSecSkillSchoolOfEarthMagic)
+    if (magicSchoolSkill(skill))
         who.last_magic_school_level = who.Level;
 }
 

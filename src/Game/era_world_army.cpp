@@ -192,7 +192,7 @@ int armySet(armyGroup& self, Call& c)
         return keep(c.id, c);
     }
     // Banks and events may hold a commander among their guards.
-    if (!unitAvailable(unit) || (!ordinaryUnit(unit) && !figureUnit(unit)))
+    if (!unitAvailable(unit) || (!ordinaryUnit(unit) && !commanderUnit(unit)))
         return refuse(c, "this game lacks the creature");
     Troops::put(self, slot, unit, count);
     return keep(c.id, c);

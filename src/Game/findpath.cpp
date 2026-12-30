@@ -967,8 +967,7 @@ bool searchArray::FindCombatPath(const army* current_army,
 
     // "game bug fixes extended.dll" (0x4B3309): war machines go nowhere, and no
     // enemy stands beside them.
-    if (!Era::plugins() || !(current_army->Is(creatureSiegeWeapon)
-            || (current_army->armyType >= eCreatureCatapult && current_army->armyType <= eCreatureAmmoCart)))
+    if (!Era::plugins() || !(current_army->Is(creatureSiegeWeapon) || IsSiegeWeapon(current_army->armyType)))
         PushCombatPoint(start_hex, current_army->facing ? COMBAT_DIRECTION_EAST
                                                         : COMBAT_DIRECTION_WEST,
                         0, 0, limit);

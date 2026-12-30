@@ -689,7 +689,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     if (ValidHex(targetIndex) && SpellTargetsASingleArmy(spellId, mastery)) {
         target = find_spell_target(
             spellId, currControl, targetIndex, true, bIsMonsterSpell);
-        if (target && traits->m_karma < 0 && spellId >= eSpellFirstCombatSpell && spellId < kNumSpells &&
+        if (target && traits->m_karma < 0 && Era::combatSpell(spellId) &&
             ((bIsMonsterSpell == eCasterHero && giNextAction == COMBAT_ACTION_CAST_SPELL) ||
              (bIsMonsterSpell == eCasterCreature && giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL))) {
             army* guard = Era::spellReaches(*this, *target, spellId, bIsMonsterSpell, secondaryIndex);
@@ -4283,7 +4283,7 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
             return 0.0f;
         break;
     case eSpellClone:
-        if (target_army->Is(creatureClone) || Era::figureUnit(target_army->armyType) ||
+        if (target_army->Is(creatureClone) || Era::commanderUnit(target_army->armyType) ||
                 target_army->iMirrorDestIndex != NO_COMBAT_STACK)
             return 0.0f;
         {

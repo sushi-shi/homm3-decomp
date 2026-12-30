@@ -116,13 +116,19 @@ int pieceStow(hero& self, Call& c)
     return Done;
 }
 
+static bool miscPlace(int place)
+{
+    return place == eArtifactSlotMisc5 || (place >= eArtifactSlotMisc1 && place < eArtifactSlotWarMachine1);
+}
+static bool machineOrBookPlace(int place) { return place >= eArtifactSlotWarMachine1 && place <= eArtifactSlotSpellbook; }
+
 // The two change places, so a full pack is no obstacle.
 int pieceWear(hero& self, Call& c)
 {
     const int place = c.id % PiecePlaces, to = c.args[0] - 1;
     if (unsigned(to) >= Body)
         return fault(c, "a place is 1 to 19");
-    if (place < Body || (to >= eArtifactSlotWarMachine1 && to <= eArtifactSlotSpellbook))
+    if (place < Body || machineOrBookPlace(to))
         return refuse(c, "it is worn already, or the place is for war machines and the spell book");
     const type_artifact item = itemAt(self, place), old = itemAt(self, to);
     if (unsigned(item.type) >= kNumArtifactTypes)
@@ -143,7 +149,7 @@ int pieceBecome(hero& self, Call& c)
     const int place = c.id % PiecePlaces, type = c.args[0];
     if (unsigned(type) >= kNumArtifactTypes || type == eArtifactSpellScroll || type == eArtifactSpellbook)
         return fault(c, "unknown artifact");
-    if (place >= Body || (place >= eArtifactSlotWarMachine1 && place <= eArtifactSlotSpellbook))
+    if (place >= Body || machineOrBookPlace(place))
         return refuse(c, "only what the hero wears can change");
     const type_artifact old = itemAt(self, place);
     if (unsigned(old.type) >= kNumArtifactTypes)
@@ -203,7 +209,7 @@ enum { RingLocks = 6, FeetLocks, OtherLocks };
 static bool locked(const hero& who, int place)
 {
     int last = place, group = place;
-    if (place == eArtifactSlotMisc5 || (place >= eArtifactSlotMisc1 && place < eArtifactSlotWarMachine1)) {
+    if (miscPlace(place)) {
         last = eArtifactSlotMisc5;
         group = OtherLocks;
     } else if (place == eArtifactSlotRightRing || place == eArtifactSlotLeftRing) {
@@ -211,7 +217,7 @@ static bool locked(const hero& who, int place)
         group = RingLocks;
     } else if (place == eArtifactSlotFeet)
         group = FeetLocks;
-    else if (place >= eArtifactSlotWarMachine1)
+    else if (machineOrBookPlace(place))
         return false;
     int locks = reservedSlots(&who, group);
     if (!locks)

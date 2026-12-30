@@ -66,11 +66,9 @@ void endSale() { setSale(NoSale); }
 
 namespace World {
 
-bool warMachine(int id) { return id >= eCreatureCatapult && id <= eCreatureAmmoCart; }
-
 TCreatureTypeTraits* findCreature(int id)
 {
-    return warMachine(id) || (id < kNumCreatureAndSiegeWeaponTypes && unitAvailable(id)) ? &creatureTable[id] : NULL;
+    return IsSiegeWeapon(TCreatureType(id)) || (id < kNumCreatureAndSiegeWeaponTypes && unitAvailable(id)) ? &creatureTable[id] : NULL;
 }
 
 TArtifactTraits* findArtifact(int id)
@@ -585,6 +583,9 @@ int artifactSpareSet(TArtifactTraits&, Call& c)
 int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.id)); }
 int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
 
+// Treasure, minor, major or relic. Nobody finds the others by chance.
+static bool drawnClass(int artifactClass) { return artifactClass > ArtifactClassSpecial; }
+
 // A pool never runs dry: a prize, a spell of each level and the four subjects
 // of a university stay.
 int artifactBan(TArtifactTraits&, Call& c)
@@ -593,7 +594,7 @@ int artifactBan(TArtifactTraits&, Call& c)
         return refuse(c, "somebody asks for the artifact");
     int other = 0;
     while (other < kNumArtifacts && (other == c.id || gpGame->reservedArtifactInfo[other] || akArtifactTraits[other].m_disabled ||
-                                     akArtifactTraits[other].m_class <= ArtifactClassSpecial))
+                                     !drawnClass(akArtifactTraits[other].m_class)))
         ++other;
     return other < kNumArtifacts && banArtifact(c.id) ? Done : refuse(c, "it is the last one that can be drawn");
 }
@@ -626,7 +627,7 @@ int artifactOffer(TArtifactTraits&, Call& c)
 }
 int artifactFinished(TArtifactTraits&, Call& c)
 {
-    return number(c, c.id < eArtifactDiplomatsSuit || c.id > eArtifactIronfistOfTheOgre || relicAvailable(c.id));
+    return number(c, !unfinishedArtifact(c.id) || relicAvailable(c.id));
 }
 
 int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }

@@ -61,7 +61,7 @@ static void initialize_creature_bank_level(
 namespace Era {
 type_creature_bank_traits& bankTraits(i32 kind)
 {
-    if (kind >= const_expanded_creature_bank_types || kind == FirstUnusedBank || kind == SecondUnusedBank) {
+    if (freeBank(kind)) {
         if (type_creature_bank_traits* extra = addedBank(kind))
             return *extra;
     }

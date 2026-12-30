@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_buildings.h"
 #include "adventureobjecttype.h"
 #include "era_sites.h"
 #include "castle.h"
@@ -328,6 +329,11 @@ int townBuild(town& self, Call& c)
     return Done;
 }
 
+static bool magicalGround(int kind)
+{
+    return kind == MAGIC_PLAINS || kind == CURSED_GROUND || (kind >= CLOVER_FIELD_2 && kind <= ROCKLANDS);
+}
+
 // Two patches of ground with their lower right corners in front of the town. They cover its entrance T,
 // so sieges take place on this ground, and so do battles around the town.
 //
@@ -338,7 +344,7 @@ int townLayGround(town& self, Call& c)
 {
     const int kind = c.args[0];
     const bool large = kind == MAGIC_PLAINS || kind == CURSED_GROUND;
-    if (!large && (kind < CLOVER_FIELD_2 || kind > ROCKLANDS))
+    if (!magicalGround(kind))
         return fault(c, "this is no magical ground");
     if (!hasTemplate(TAdventureObjectType(kind), 0))
         return refuse(c, "this game lacks the picture of the ground");
@@ -368,9 +374,9 @@ int townDemolish(town& self, Call& c)
             break;
         }
     self.update_full_building_mask();
-    if (building >= DWELLING_0_ID && building <= DWELLING_6_UPG_ID)
+    if (dwellingBuilding(building))
         self.population[building - DWELLING_0_ID] = 0;
-    if (building <= MAGE_GUILD5_ID) {
+    if (mageGuild(building)) {
         self.mageLevel = static_cast<signed char>(building);
         for (int floor = building; floor < MAGE_GUILD_LEVELS; ++floor)
             self.maxTownSpellAvailable[floor] = 0;

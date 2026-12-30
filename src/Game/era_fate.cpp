@@ -438,6 +438,8 @@ int reservedSlots(const hero* who, int slotClass)
     return slotClass < CatalogWearHead || slotClass > Groups ? combined : (unsigned char)combined;
 }
 
+static bool forbidsVisit(int kind) { return kind >= CatalogFateWaterWheelForbidden && kind <= CatalogFateWhirlpoolForbidden; }
+
 // DoesHeroHasVisitCurse (0x0075513F).
 VisitCurses::VisitCurses(const hero* visitor) : m_hero(eHeroNone)
 {
@@ -450,7 +452,7 @@ VisitCurses::VisitCurses(const hero* visitor) : m_hero(eHeroNone)
         m_kinds[id] = false;
     for (int i = 0; i < count; ++i) {
         const int kind = part(i,Kind);
-        if (kind >= CatalogFateWaterWheelForbidden && kind <= CatalogFateWhirlpoolForbidden &&
+        if (forbidsVisit(kind) &&
             part(i,Owner) == visitor->id) {
             m_kinds[kind] = true;
             m_hero = visitor->id;

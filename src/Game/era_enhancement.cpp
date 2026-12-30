@@ -95,6 +95,8 @@ struct HeroPicture {
     bool loaded;
     CSprite* sprite;
 
+    static bool standing(int seq) { return seq < hs_walk_n; }
+
     void load(const std::string& field)
     {
         const char* name=findModText("gem_plugin.map_item_view.54."+field);
@@ -102,7 +104,7 @@ struct HeroPicture {
         // DrawHero, DrawHeroShadow and DrawHeroAlpha index the original
         // standing and walking sequences even on a replacement sprite.
         for (int seq=hs_stand_n; sprite && seq<=hs_walk_s; ++seq)
-            if (!sprite->HasFrame(seq,seq<hs_walk_n ? 0 : 7))
+            if (!sprite->HasFrame(seq,standing(seq) ? 0 : 7))
                 clear();
         loaded=true;
     }

@@ -589,8 +589,8 @@ static void applyKind(const KindSettings& s, TRmgKindRule& rule)
 
 static bool dwellingEnabled(int variant)
 {
-    return variant < CatalogDwellingSupremeArchangel || variant > CatalogDwellingDracolich ||
-        chosenModule(variant < CatalogDwellingLavaSharpshooter ? "elite_dwellings" : "wild_dwellings") > 0;
+    return !addedDwelling(variant) ||
+        chosenModule(eighthLevelDwelling(variant) ? "elite_dwellings" : "wild_dwellings") > 0;
 }
 
 // The prototype table can contain several pictures of the same subtype.
@@ -636,8 +636,7 @@ static DrawOrder drawOrder(const TRmgKind& kind, bool pictured, bool extended, c
         const char* feature = menuContent(place + ".feature");
         return feature && chosenModule(feature) > 0 ? DrawnExtra : DrawnByGame;
     }
-    if (kind.m_type == CREATURE_BANK && kind.m_variant >= CatalogBankHuntingLodge &&
-        kind.m_variant <= CatalogBankGrotto)
+    if (kind.m_type == CREATURE_BANK && wogBank(kind.m_variant))
         return chosenModule("wild_banks") > 0 ? DrawnExtra : DrawnByGame;
     const bool listed = menuContent(place) != NULL &&
         (kind.m_type == CREATURE_BANK || kind.m_type == CREATURE_GENERATOR_4 || kind.m_type == Warehouse ||

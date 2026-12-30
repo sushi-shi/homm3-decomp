@@ -40,6 +40,9 @@ bool snapshotWallet(Wallet& out, int player)
     return true;
 }
 
+// Wood, mercury, ore, sulfur, crystal or gems.
+static bool material(int resource) { return unsigned(resource) < GOLD; }
+
 // Ponds, the interest of the treasury, weekly crystals and the events of the
 // map are windfalls. Gold includes the usual handicap.
 void dailyIncome(int player, int* amount)
@@ -50,7 +53,7 @@ void dailyIncome(int player, int* amount)
     amount[GOLD] = gpGame->ComputeDailyGold(player, true);
     for (i = 0; i < gpGame->minePool.size(); ++i) {
         const mine& site = gpGame->minePool[i];
-        if (site.playerOwner == player && unsigned(site.type) < GOLD)
+        if (site.playerOwner == player && material(site.type))
             amount[site.type] += mineYield(i, site.type, site.type == WOOD || site.type == ORE ? 2 : 1);
     }
     for (i = 0; i < gpGame->townPool.size(); ++i) {
@@ -64,7 +67,7 @@ void dailyIncome(int player, int* amount)
     for (i = 0; i < kNumHeroes; ++i) {
         const THeroSpecificAbility& trait = akHeroSpecificAbilities[i];
         if (gpGame->GetHero(THeroID(i))->playerOwner == player &&
-            trait.m_type == eHeroAbilityResource && unsigned(trait.m_subject) < GOLD)
+            trait.m_type == eHeroAbilityResource && material(trait.m_subject))
             ++amount[trait.m_subject];
     }
     const playerData& p = gpGame->player[player];

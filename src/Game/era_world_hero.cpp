@@ -253,7 +253,7 @@ int heroSpellCost(hero& self, Call& c)
 int heroSummons(hero& self, Call& c)
 {
     const int id = c.args[0];
-    if (id < eSpellSummonFireElemental || id > eSpellSummonAirElemental)
+    if (!summonsElemental(id))
         return fault(c, "this spell summons nothing");
     int unit = get_elemental_type(SpellID(id));
     const int count = elemental(&self, id, self.GetPrimarySkill(ePriSkillPower), self.get_spell_level(SpellID(id)), unit);
@@ -289,7 +289,7 @@ static bool present(const hero& who)
 int heroCast(hero& self, Call& c)
 {
     const int spell = c.args[0], owner = self.playerOwner, mana = self.mana;
-    if (unsigned(spell) >= kNumAdventureSpells)
+    if (!adventureSpell(spell))
         return fault(c, "expected a spell of the adventure map");
     if (unsigned(owner) >= kNumPlayers || !present(self))
         return refuse(c, "the hero is not on the map");
