@@ -41,7 +41,7 @@ wild_relics	world	works	Five of 24 artifacts became Mithril Mail, Axe of Smashin
 wild_banks	world	works	Two Vampire banks, one bank of Battle Dwarves and three Lost Bottles at sea stood on the converted map.	
 commanders	heroes	fixed	Every level opens the sheet with the skills to choose. Artifacts go to the Commander and back, a fallen one came back in the own town, Power Stones gave 1 Magic, 2 Attack and 1 Speed. In battle it has its badges, texts and sheet, struck twice, paralyzed, burned attackers, blocked and closed its wounds. A Succubus charmed 8 of 100 Pikemen, a Brute sold bodies for 775 gold, an Astral Spirit sent 24 of an enemy's troops home until the battle was over, an Ogre Leader brought another Ballista. Maximum Damage gave 28 to 46 in place of 28.	8e1c3b53c5
 officers	heroes	works	Behind the experience icon a Commander with 30 credits became a Seer, whose arrow killed 2 Halberdiers before the first round. The next battle brought 4 credits.	
-commander_gear	heroes	works	A worn Axe of Smashing gave its hero 2 Attack and a rank of Logistics, the Helm 4 Defense and a rank of Archery, both told in the description. The draw was the same after a load.	
+commander_gear	heroes	works	A worn Axe of Smashing gave its hero 2 Attack and a rank of Logistics, the Helm 4 Defense and a rank of Archery, both told in the description. Axe, Boots and Ring had the same bonus and skill after saving and loading.	
 commander_sanctuary	heroes	works	"Offer 2 gems to revive your Commander?" took 2 of 11 gems, and the Commander returned.	
 commander_witch_huts	heroes	fixed	With Paid Witch Huts the Commander's lesson never came. Now the hut offers it after the hero's own, and the Commander has Attack all adjacent.	a346712ec0
 henchmen	heroes	works	A Gog and a Beholder were chosen on the crest and before a battle. The Gog fought with 3 to 6 damage and 65 health and had 10 experience afterwards, one fell and was revived for 26 gold.	
@@ -53,15 +53,15 @@ six_commander_skills	heroes	works	A Commander with four basic skills was still o
 mana_arrow	heroes	works	"Spend all 50 spell points on a Magic Arrow with 100 base damage?" killed 10 of 25 Pikemen and left no spell points.	
 remagic	heroes	works	First circle spells cost 8 or 6 with Advanced Fire Magic, second 16. A Fire Messenger for 24 points became 24 of them (1680 health), Quicksand laid 8 pits. Slayer and Force Field were not cast.	
 meditation	heroes	works	Expert Mysticism with 30 spell points brought 4 in the night.	
-mana_artifacts	heroes	works	With the Charm, the Wizard's Well and 100 spell points the night brings 102, the line on the hero screen tells it.	
+mana_artifacts	heroes	works	With the Charm and 200 spell points the line on the hero screen promised 7 for the next morning, and with the Wizard's Well and 100 a rule read 102.	
 diplomatic_prices	heroes	works	With Expert Diplomacy and the Statesman's Medal the toll of an underground gate was 75 gold in place of 100.	
 careers	heroes	works	With four skills at Expert the experience icon offered Warrior, Mage and Battle Mage. As a Warrior the hero had them at Master.	
 damned_armor	heroes	works	With level 10 all four primary skills rose by 1 beside the one of the level.	
 self_education	heroes	works	1500 movement points, Expert Learning and three floors of a guild gave 810 experience in the evening.	
-stewards	heroes	works	Expert Estates added 225 to an income of 1500.	
-scouts	heroes	works	Advanced Scouting with a Spyglass brought 4 Rogues in the morning. The experience icon stops it.	
+stewards	heroes	works	With Expert Estates and an income of 1500 the morning brought 1756 gold, 225 of the 256 more by the rule. Where the other 31 came from was not looked at.	
+scouts	heroes	works	Advanced Scouting with a Spyglass brought 4 Rogues in the morning. The experience icon asked whether to stop it and said Disabled afterwards.	
 leadership	heroes	works	On Monday 135 Master Gremlins of an Expert became 143.	
-weekly_dividend	heroes	works	An Emblem and 142 soldiers brought about 2100 gold on Monday.	
+weekly_dividend	heroes	works	On Monday a hero with an Emblem and 150 soldiers brought 2250 gold by the rule. The treasury rose by 4105, on Sunday by 1449. What the other rules of the day paid was not taken apart.	
 learning	heroes	fixed	Of seven levels with Expert Learning three gave another point. The window ran the two lines together.	3d9bc34706
 eagle_eye_lessons	heroes	works	Each level of a hero with Eagle Eye offered two spells of the first or second circle, and the chosen one was learned.	
 experience_exchange	heroes	works	Levels 2 to 4 with Advanced Scholar were worth 450. At the meeting both heroes gave 225 movement points and the pupil got 450 experience.	
@@ -118,9 +118,9 @@ mysticism	heroes	works	On Tuesday the hero foresaw the Week of the Air Elemental
 scholar	heroes	works	On Monday Expert Scholar found Fire Wall.	
 land_navigation	heroes	works	On a map with sea, Expert Navigation made 1950 of 1500 movement in a boat, and boarding and landing cost 300 beside the step. On a random map without water Navigation, Summon Boat and the Admiral's Hat were banned, and Sylvia knew Logistics in its place.	
 cards_of_prophecy	heroes	works	Before a battle the hero drew the Inverted Ace of Cups, 19 for 20 Knowledge and 90 for 100 spell points. All came back after it.	
-counterspell	heroes	works	With Expert Eagle Eye and two of its relics the hero countered three spells of Fafner in one battle, who still paid 16 and 7 spell points.	
+counterspell	heroes	works	With Expert Eagle Eye and two of its relics the hero countered two spells of Fafner in one battle, who still paid 16 and 7 spell points.	
 living_scrolls	heroes	works	Worn scrolls of Bless and Magic Arrow cast twice in six rounds against a band, 110 damage once, for no spell points.	
-mana_seal	heroes	works	Expert Mysticism sealed 120 of 300 spell points of the enemy, whose Basic Mysticism sealed 40 of 200. The beaten Bron had his back after the battle.	
+mana_seal	heroes	fixed	Expert Mysticism sealed 120 of 300 spell points of the enemy, whose Basic Mysticism sealed 40 of 200. The victor had the own back after the battle. A beaten hero got them on top of the refill, 380 of 300. Now it is 375 of 375.	3ee7aa6e95
 disarm	heroes	works	90 Halberdiers came as Pikemen against Expert Resistance, with the line in the log.	
 specialization	heroes	works	A Resurrection specialist cast a free Slow twice in one battle. The descriptions name the gifts.	
 balanced_army	heroes	works	On a random map Isra began with 10 Skeletons, 10 Walking Dead and 8 Wights, together 3998 of 4000 fight value, and a Vampire specialist in the tavern with 15 Skeletons, 2 Vampire Lords and a Ballista.	
