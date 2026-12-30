@@ -84,9 +84,7 @@ to open."""
 files = ["800x600-mode*/adventure-map.png",
          "800x600-mode*/adventure-screens/map.png",
          "800x600-mode*/adventure-screens/map-again.png",
-         "800x600-mode*/adventure-screens/system-options.png",
-         "800x600-mode*/dismiss-hero/map.png",
-         "800x600-mode*/dismiss-overview/map.png"]
+         "800x600-mode*/adventure-screens/system-options.png"]
 areas = [[112, 172, 84, 106], [284, 236, 30, 16], [217, 338, 42, 56],
          [345, 367, 84, 98], [421, 143, 20, 17]]
 reason = """Animated objects of the map in another phase: the dwelling and \
@@ -105,9 +103,16 @@ the treasures in the west, the town's flag, the two monsters, the \
 glitter in the wood."""
 
 [[pictures]]
+files = ["800x600-mode*/dismiss-hero/map.png",
+         "800x600-mode*/dismiss-overview/map.png"]
+areas = [[112, 172, 84, 110], [284, 236, 30, 16], [217, 338, 42, 56],
+         [345, 367, 84, 98], [421, 143, 20, 17]]
+reason = "Animated objects of the map in another phase, as above."
+
+[[pictures]]
 files = ["800x600-mode*/level-up/level-up.png",
          "800x600-mode*/level-up/left-skill.png"]
-areas = [[112, 140, 84, 106]]
+areas = [[112, 140, 84, 110]]
 reason = """The dwelling and the treasures in the west, beside the window, in \
 another phase. The hero stands one row further south."""
 
@@ -120,10 +125,7 @@ reason = "Animated objects of the map, reduced, in another phase."
 files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/scenario-start.png",
          "1024x768-mode*/advmap/*.png", "1024x768-mode*/combat/*.png",
-         "1024x768-mode*/town-keys/*.png",
-         "1024x768-mode*/town-art/*.png",
-         "1024x768-mode*/spellbook-scrolls/*.png",
-         "1024x768-mode*/combat-spellbook/*.png"]
+         "1024x768-mode*/town-keys/*.png"]
 areas = [[604, 742, 418, 24]]
 reason = """The mod's bar while its online lobby is on: the date at the \
 right, without a box, and the lobby's button. Our game has no lobby and \
@@ -249,6 +251,14 @@ areas = [[336, 0, 96, 112], [448, 0, 64, 112], [48, 16, 160, 48],
          [768, 336, 16, 16]]
 reason = """The Conflux's sky, fire and water round the window in another \
 phase."""
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/*.png",
+         "1024x768-mode*/spellbook-scrolls/*.png",
+         "1024x768-mode*/combat-spellbook/*.png"]
+areas = [[812, 742, 210, 24]]
+reason = """The right end of the mod's bar while its online lobby is on, round \
+the window: the date without a box and the lobby's button."""
 
 [[pictures]]
 files = ["1024x768-mode*/town-art/town.png"]
