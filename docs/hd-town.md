@@ -311,9 +311,7 @@ turn and under another player's visiting hero; see
 
 The lines of the chat are shown over the town as on the adventure map.
 Tab opens a line to type in over the status line, Enter sends it and
-Escape closes it. Meanwhile the town's keys are only letters, but for H,
-which also opens the town hall. A redraw of the whole town, or a key, clears
-the status line until the pointer reaches something else.
+Escape closes it; meanwhile the town's keys only type.
 
 ## Building outline and kingdom overview
 

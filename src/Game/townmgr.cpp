@@ -4744,8 +4744,11 @@ i32 townManager::Main(message& msg)
         DrawTown(1, 1, false);
     }
 
-    // The chat line reports each key pressed in it as a click on itself.
-    if (msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
+    // While the player types a chat line the keys are no commands. The
+    // line reports each letter as a click on itself.
+    if ((msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
+        || ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+            && townWindow->IsTyping()))
         return MESSAGE_DISPATCH_CONSUME;
     if (HandlePanelButton(msg))
         return MESSAGE_DISPATCH_CONSUME;
@@ -8460,11 +8463,8 @@ bool townManager::HandleHDKey(message& msg)
         DoHall();
         return true;
     }
-    // The chat line takes the letters of the other keys, which act when they
-    // are pressed. These act when they are let go: typing an H opens the hall.
-    if (!townWindow->IsTyping()
-        && (msg.codeX == KEYCODE_S
-            || (msg.codeX == KEYCODE_SPACE && !gHDOptions.townSpaceAsEnter))) {
+    if (msg.codeX == KEYCODE_S
+        || (msg.codeX == KEYCODE_SPACE && !gHDOptions.townSpaceAsEnter)) {
         if (ownTurn)
             MoveOrSwapHeroes();
         ClearArmySelection();
