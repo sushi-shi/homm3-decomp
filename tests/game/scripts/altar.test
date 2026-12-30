@@ -34,10 +34,9 @@ dump frame hero-after
 key esc
 wait window TAdventureMapWindow
 wait idle 500
-# With a scroll in hand the places it fits are marked, but for the one that
-# holds a scroll. All Artifacts then gives it the value of the artifact in
-# the fifth miscellaneous slot, which goes off the total when the scroll is
-# put back.
+# With a scroll in hand all the places it fits are marked, the one that holds
+# a scroll too. All Artifacts leaves the scroll in hand and its value alone,
+# so the total stays when the scroll is put back.
 key space
 wait window type_sacrifice_window
 wait idle 500
@@ -55,7 +54,7 @@ dump frame scroll-put-back
 key esc
 wait window TAdventureMapWindow
 wait idle 500
-# The wheel turns the hidden backpack while creatures are offered.
+# The wheel does nothing to the hidden backpack while creatures are offered.
 key space
 wait window type_sacrifice_window
 wait idle 500

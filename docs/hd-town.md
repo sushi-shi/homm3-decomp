@@ -281,7 +281,7 @@ gates of allied players' towns follow the player's own.
 
 | Window | Action |
 | --- | --- |
-| Altar, artifacts | Ctrl+click an artifact of the hero: straight to the first free place on the altar (not the war machines). Ctrl+click an offering: back to the front of the backpack. All Artifacts takes the fifth miscellaneous slot too, before the others. With an artifact in hand it also gives that one the value of the fifth slot's, which is taken off the total when the artifact goes back to the hero. The mouse wheel turns the backpack, unseen while creatures are offered. |
+| Altar, artifacts | Ctrl+click an artifact of the hero: straight to the first free place on the altar (not the war machines). Ctrl+click an offering: back to the front of the backpack. All Artifacts takes the fifth miscellaneous slot too, before the others. The mouse wheel turns the backpack. |
 | Altar | Escape leaves, as Enter does. |
 | Skeleton Transformer | Ctrl+click a stack: to the other side, into the same slot when it is empty, else the first empty one; it never joins a stack there. Alt+click: the side's stacks of the same creature join this one. Enter (and Space) transforms, Escape leaves. |
 | University | 1 to 4 choose a skill as a click on it does; Enter (and Space) learns. |

@@ -731,14 +731,9 @@ void type_sacrifice_window::update_slot(TArtifactSlot slot)
                holding_artifact.type, slot)) {
         update_artifact_widget(slot_back_widgets[slot], artifact);
 
-        // Over a scroll that shows its spell the HD edition's altar has no
-        // mark, unlike the hero screen.
         slot_widgets[slot]->set_visible(true);
-        if (ShowsSpellPicture(artifact))
-            SetArtifactIcon(*slot_widgets[slot], artifact);
-        else
-            SetArtifactIcon(*slot_widgets[slot],
-                            TArtifact(ARTIFACT_HIGHLIGHT_FRAME));
+        SetArtifactIcon(*slot_widgets[slot],
+                        TArtifact(ARTIFACT_HIGHLIGHT_FRAME));
         slot_widgets[slot]->set_help_text(
             slot_back_widgets[slot]->get_help_text(), NULL, true);
     } else {
@@ -1104,25 +1099,6 @@ bool type_sacrifice_window::offer_from_backpack(i32 slot)
     return true;
 }
 
-// The artifact goes through the hand. One that is already there stays, but
-// takes over the place and the value of this one: put back on the hero, it
-// takes the wrong number off the total.
-void type_sacrifice_window::offer_fifth_misc()
-{
-    const i32 place = find_free_offering();
-    if (place < 0
-        || current_hero->get_artifact(eArtifactSlotMisc5).type == eArtifactNone)
-        return;
-    const type_artifact held = holding_artifact;
-    holding_artifact.type = eArtifactNone;
-    artifact_click(eArtifactSlotMisc5, false);
-    offering_click(place, false);
-    holding_artifact.type = held.type;
-    holding_artifact.spell = held.spell;
-    if (held.type != eArtifactNone)
-        SetArtifactPointer(held);
-}
-
 bool type_sacrifice_window::take_offering_back(i32 slot)
 {
     if (!takes_quick_move(artifact_offerings[slot]))
@@ -1251,8 +1227,14 @@ i32 type_sacrifice_window::all_artifacts(message& msg)
         type_artifact artifact;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        if (gHDOptions.active && gpGame->iGameType >= GAME_TYPE_SOD)
-            window->offer_fifth_misc();
+        if (gHDOptions.active && gpGame->iGameType >= GAME_TYPE_SOD) {
+            artifact = window->current_hero->get_artifact(eArtifactSlotMisc5);
+            if (artifact.type != eArtifactNone
+                && window->add_artifact(artifact, eArtifactSlotMisc5)) {
+                window->current_hero->remove_artifact(eArtifactSlotMisc5);
+                window->update_slot(eArtifactSlotMisc5);
+            }
+        }
         for (slot = 0; slot < eArtifactSlotWarMachine4; ++slot) {
             artifact = window->current_hero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone) {
@@ -1638,11 +1620,11 @@ i32 type_sacrifice_window::WindowHandler(message& msg)
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
-    // The wheel turns the backpack strip as its arrows do (HD edition), and
-    // unseen while creatures are offered.
+    // The wheel turns the backpack strip as its arrows do (HD edition).
     if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
         && (kHDArtifactMerchantExtensions & 1)) {
-        if (current_hero->get_number_in_backpack(true)
+        if (sacrificing_artifacts
+            && current_hero->get_number_in_backpack(true)
                 > i32(backpack_widgets.size())) {
             const bool left = msg.codeX > 0;
             msg.codeX = widget::WIDGET_DESELECT;
