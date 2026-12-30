@@ -205,7 +205,7 @@ void CSprite::DrawAdvObj(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                          TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                          i32 dpitch, bool hflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObj(
@@ -218,7 +218,7 @@ void CSprite::DrawAdvObjWithFlag(i32 framenum, i32 sx, i32 sy, i32 sw,
                                  u16 outcolor,
                                  bool hflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObjWithFlag(
@@ -231,7 +231,7 @@ void CSprite::DrawAdvObjWithFlagAlpha(i32 framenum, i32 sx, i32 sy,
                                      u16 outcolor,
                                      bool hflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObjWithFlagAlpha(
@@ -242,7 +242,7 @@ void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                                i32 dh, i32 dpitch, bool hflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObjShadow(
@@ -252,7 +252,7 @@ void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
 void CSprite::DrawPointer(i32 framenum, TScreenPixels dst, i32 dx, i32 dy,
                           i32 dw, i32 dh, i32 dpitch, bool hflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawPointer(
@@ -263,7 +263,7 @@ void CSprite::DrawInterface(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                             TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                             i32 dh, i32 dpitch, bool hflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawInterface(
@@ -274,7 +274,7 @@ void CSprite::DrawTile(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                        i32 dpitch, bool hflip, bool vflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawTile(
@@ -286,7 +286,7 @@ void CSprite::DrawTileShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                              i32 dh, i32 dpitch, bool hflip,
                              bool vflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawTileShadow(
@@ -298,7 +298,7 @@ void CSprite::DrawShroudTile(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                              i32 dh, i32 dpitch, bool hflip,
                              bool vflip) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawShroudTile(
@@ -369,7 +369,7 @@ void CSprite::DrawAdvObjWithFlagScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
     u16 outcolor) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObjWithFlagScaled50(
@@ -379,7 +379,7 @@ void CSprite::DrawAdvObjWithFlagScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
 void CSprite::DrawAdvObjShadowScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObjShadowScaled50(
@@ -390,7 +390,7 @@ void CSprite::DrawTileScaled50(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
     TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
     bool hFlipped, bool vFlipped) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawTileScaled50(
@@ -401,7 +401,7 @@ void CSprite::DrawAdvObjWithFlagScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
     u16 outcolor) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObjWithFlagScaled25(
@@ -411,7 +411,7 @@ void CSprite::DrawAdvObjWithFlagScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
 void CSprite::DrawAdvObjShadowScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawAdvObjShadowScaled25(
@@ -422,7 +422,7 @@ void CSprite::DrawTileScaled25(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
     TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
     bool hFlipped, bool vFlipped) const
 {
-    CSpriteFrame* frame = GetFrame(0, framenum);
+    CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
     frame->DrawTileScaled25(
