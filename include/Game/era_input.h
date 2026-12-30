@@ -26,6 +26,8 @@ int textEntryScanCode(int scan);
 bool windowInput(HWND window, UINT msg, WPARAM value);
 bool screenInput(Screen screen, const message& msg, hero* selected = 0,
                  const type_point* pointer = 0, bool* quickLoad = 0);
+// A click on the skill of a hero in the meeting of two. True if a rule took it.
+bool meetingSkill(const hero& who, int skill, bool right);
 // Whether a key of the catalog's list is down.
 bool heldKey(int key);
 // The adventure map leaves for the list of saved games after this input.

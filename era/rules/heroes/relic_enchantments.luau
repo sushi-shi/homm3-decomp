@@ -153,12 +153,12 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     append(a.ringOfTheMagi, text.ringOfTheMagi())
 end
 
-local function skeletons(e: E.HeroCommand, r: E.HeroCommandResult)
-    if e.artifact.item ~= a.deadMansBoots and e.artifact.item ~= a.cloakOfTheUndeadKing then return end
-    if Inventory.toggle(e, r, keepSkeletons) then
-        local text = T.enhanced_artifacts
-        local args = { description = e.description }
-        r.prompt = if r.disable then text.stopUpgrades(args) else text.startUpgrades(args)
+local function skeletons(e: E.Clicked, r: E.ClickedResult)
+    for _, relic in ipairs({a.deadMansBoots, a.cloakOfTheUndeadKing}) do
+        Inventory.toggle(e, r, relic, keepSkeletons, function(stop: boolean, description: string): string
+            local text, args = T.enhanced_artifacts, {description = description}
+            return if stop then text.stopUpgrades(args) else text.startUpgrades(args)
+        end)
     end
 end
 

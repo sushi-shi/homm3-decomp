@@ -108,7 +108,9 @@ cannot change anything.
 | `HeroLeft` | A hero leaves the service of a player, whatever the reason |
 | `ExperienceEarned` | A hero is given experience |
 | `Learned` | The game looks whether a hero has reached another level |
-| `LevelGained` | A hero has reached a level, before the choice of skills |
+| `LevelGained` | A hero has reached a level, and nothing of it is given |
+| `LevelOffered` | The primary skill of a level is drawn, the secondary skills come next. A rule can choose |
+| `LevelSettled` | The level is done |
 | `HeroText` | *Asks* for the words of a class or a specialty |
 | `HeroServices`, `ServiceChosen` | The menu behind the experience icon, and a row of it chosen |
 | `Equipped` | A hero has put on an artifact or taken it off |
@@ -119,7 +121,7 @@ cannot change anything.
 
 | Numbers, all *ask* | What |
 | --- | --- |
-| `HeroNumber` | Forty numbers of a hero, from movement to necromancy |
+| `HeroNumber` | Forty-two numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins |
 | `StackNumber` | Sixteen numbers of a stack, from its morale to its resistance |

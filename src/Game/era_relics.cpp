@@ -59,7 +59,6 @@ void snapshotInventory(Inventory& inventory,const hero& who)
         inventory.pack[j]=item.item;
         inventory.packSpells[j]=item.spell;
     }
-    inventory.switches=unsigned(who.id)<kNumHeroes ? read(GearDisabled,who.id) : 0;
 }
 
 bool matchesInventory(const Inventory& inventory,const hero& who)
@@ -129,39 +128,6 @@ int combatPower(const hero* who,int base)
         if (who==fight->m_owners[side])
             return min(primaryCap(),base+fight->m_power[side]);
     return base;
-}
-
-bool relicList(const hero* h,int item,std::string& text)
-{
-    if (!h || unsigned(item)>=kNumArtifactTypes || !handles(onHeroSheet))
-        return false;
-    HeroDetail detail={0};
-    detail.topic=TopicArtifact;
-    ArtifactRecipe& recipe=detail.recipe;
-    recipe.item=item;
-    recipe.product=-1;
-    snapshotInventory(recipe.inventory,*h);
-    const int combo=akArtifactTraits[item].m_targetCombo;
-    if (unsigned(combo)<kNumCombinationArtifacts) {
-        const TArtifactComboTraits& whole=g_combinationArtifacts[combo];
-        int product=whole.m_artifactId;
-        if (unsigned(product)<kNumArtifactTypes && akArtifactTraits[product].m_name) {
-            recipe.product=product;
-            recipe.named=text.find(akArtifactTraits[product].m_name)!=std::string::npos;
-            for (int i=0; i<kNumArtifactTypes; ++i) {
-                if (!whole.m_components[i])
-                    continue;
-                if (recipe.count>=12)
-                    return false;
-                recipe.parts[recipe.count++]=i;
-            }
-        }
-    }
-    DetailNote note;
-    if (!heroDetail(*h,detail,note))
-        return false;
-    text+=note.text;
-    return true;
 }
 
 // The AI estimate skips battlefield setup. Capture both sides before

@@ -35,53 +35,27 @@ namespace Era {
 
 int commandAbility(const hero& h) { return heroNumber(HeroNumberOfficerGifts,&h,0) & 32767; }
 
-static bool specialtyDetail(const hero& h, DetailNote& note)
-{
-    if (!handles(onHeroSheet) || unsigned(h.id)>=kNumHeroes)
-        return false;
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[h.id];
-    HeroDetail e = {TopicSpecialty};
-    adventurer(&h,e.leader);
-    strncpy(e.name,h.name,sizeof(e.name)-1);
-    e.female = !h.IsMale();
-    e.ability = a.m_type;
-    e.subject = a.m_subject;
-    e.tier = e.upgrade = -1;
-    if ((a.m_type==eHeroAbilityCreature || a.m_type==eHeroAbilityCreatureUniversal) && unitAvailable(a.m_subject)) {
-        const TCreatureTypeTraits& t = akCreatureTypeTraits[a.m_subject];
-        e.tier = t.level;
-        e.attack = t.attackSkill;
-        e.defense = t.defenseSkill;
-        e.upgrade = hillFort(a.m_subject);
-    }
-    const char* text = a.m_longText ? a.m_longText : "";
-    if (strlen(text)>=sizeof(e.base)) {
-        report("The description of a hero's specialty is too long and stays unchanged");
-        return false;
-    }
-    strcpy(e.base,text);
-    return heroDetail(h,e,note);
-}
-
 const char* specialtyNote(const hero* h)
 {
-    static char s_text[sizeof(((DetailNote*)0)->text)];
+    static char s_text[1400];
     if (!h || unsigned(h->id)>=kNumHeroes)
         return "";
-    DetailNote note;
-    if (!specialtyDetail(*h,note))
-        return akHeroSpecificAbilities[h->id].m_longText;
-    strcpy(s_text,note.text);
+    const char* text = akHeroSpecificAbilities[h->id].m_longText;
+    strncpy(s_text,text ? text : "",sizeof(s_text)-1);
+    specialtyNote(*h,s_text,sizeof(s_text));
     return s_text;
 }
 
-// A right click on a hero in battle.
+// A right click on a hero in battle, unless the game's own box says enough.
 bool showSpecialty(const combatManager& b, int side)
 {
-    DetailNote note;
-    if (unsigned(side)>=2 || !b.Heroes[side] || !specialtyDetail(*b.Heroes[side],note))
+    if (unsigned(side)>=2 || !b.Heroes[side])
         return false;
-    NormalDialog(note.text,NORMAL_DIALOG_POPUP,-1,-1,note.picture,note.item);
+    const char* usual = akHeroSpecificAbilities[b.Heroes[side]->id].m_longText;
+    const char* text = specialtyNote(b.Heroes[side]);
+    if (!usual || !strcmp(text,usual))
+        return false;
+    NormalDialog(text,NORMAL_DIALOG_POPUP);
     return true;
 }
 

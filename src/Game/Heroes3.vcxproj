@@ -169,14 +169,12 @@
     <ClCompile Include="era_help_objects.cpp" />
     <ClCompile Include="era_hero_view.cpp" />
     <ClCompile Include="era_hits.cpp" />
-    <ClCompile Include="era_human_ai.cpp" />
     <ClCompile Include="era_input.cpp" />
     <ClCompile Include="era_items.cpp" />
     <ClCompile Include="era_landmarks.cpp" />
     <ClCompile Include="era_lang.cpp" />
     <ClCompile Include="era_language.cpp" />
     <ClCompile Include="era_language_window.cpp" />
-    <ClCompile Include="era_level_window.cpp" />
     <ClCompile Include="era_levels.cpp" />
     <ClCompile Include="era_machines.cpp" />
     <ClCompile Include="era_map_drag.cpp" />
@@ -517,7 +515,6 @@
     <ClInclude Include="..\..\include\Game\era_help_objects.h" />
     <ClInclude Include="..\..\include\Game\era_hero_view.h" />
     <ClInclude Include="..\..\include\Game\era_hits.h" />
-    <ClInclude Include="..\..\include\Game\era_human_ai.h" />
     <ClInclude Include="..\..\include\Game\era_input.h" />
     <ClInclude Include="..\..\include\Game\era_inventory.h" />
     <ClInclude Include="..\..\include\Game\era_landmarks.h" />
@@ -525,7 +522,6 @@
     <ClInclude Include="..\..\include\Game\era_language.h" />
     <ClInclude Include="..\..\include\Game\era_layout.h" />
     <ClInclude Include="..\..\include\Game\era_language_window.h" />
-    <ClInclude Include="..\..\include\Game\era_level_window.h" />
     <ClInclude Include="..\..\include\Game\era_levels.h" />
     <ClInclude Include="..\..\include\Game\era_machines.h" />
     <ClInclude Include="..\..\include\Game\era_magic.h" />

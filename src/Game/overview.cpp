@@ -667,7 +667,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (textWidgetDynamic + row * g_rowSlots)[iCurText], APPEND_PRIORITY);
             iCurText++;
 
-            Era::sideSkills(currHero, -1, overWin->m_skills[row]);
+            Era::sideSkills(currHero, overWin->m_skills[row]);
             const char* skillArt = Era::skillSheet("secsk32.def");
             for (item = 0; item < kNumSecSkillsPerHero; item++) {
                 const Era::SkillCard& card = overWin->m_skills[row][item];

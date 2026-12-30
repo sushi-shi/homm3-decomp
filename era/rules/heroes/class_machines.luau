@@ -117,12 +117,18 @@ local function machineCard(gear: Gear, index: number, tent: Tent?): string
     return text
 end
 
-local function inspect(e: E.HeroCommand, r: E.HeroCommandResult)
-    local index = e.slot - 13
-    if e.phase ~= "start" or not e.right or e.artifact.packed or not e.artifact.gear.present then return end
-    if index < 0 or index > 3 or e.artifact.item ~= (if index == 3 then 3 else index + 4) then return end
-    r.action = "notice"
-    r.prompt = e.description .. "\n\n" .. machineCard(e.artifact.gear, index, nil)
+-- The box of a machine on the hero screen tells what the improvements do.
+local function inspect(e: E.Clicked, r: E.ClickedResult)
+    local hero, index = e.hero, e.slot - 13
+    if not hero or not hero.owner or not hero.owner.present or index < 0 or index > 3 then return end
+    local piece = hero:holds(e.slot + 1)
+    local artifact = if piece then W.game:artifact(piece.artifact) else nil
+    if not artifact or artifact.id ~= (if index == 3 then 3 else index + 4) then return end
+    r.handled = true
+    W.ui:popup(artifact.description .. "\n\n" .. machineCard({
+        leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana,
+        healed = Careers.one("tentHealed"):get(hero),
+    }, index, nil), {C.picture.artifact, artifact.id})
 end
 
 local machinePages = {3, 0, 2, 1}

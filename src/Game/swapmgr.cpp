@@ -923,7 +923,7 @@ i32 swapManager::DrawSwapWin()
 
 void swapManager::updateSkillCards(i32 side)
 {
-    Era::sideSkills(m_heroes[side], side, m_skills[side]);
+    Era::sideSkills(m_heroes[side], m_skills[side]);
     for (i32 i = 0; i < kNumSecSkillsPerHero; ++i) {
         const Era::SkillCard& card = m_skills[side][i];
         const i32 widgetId = kSwapRolloverLeftSkill0 + side * kNumSecSkillsPerHero + i;
@@ -1342,12 +1342,6 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
         Reset();
         return;
     }
-    bool exchange = false;
-    if (Era::artifactClick(ourHero, id, false, right_click, gpInputManager->GetCurrQuals(), side, &exchange)) {
-        if (exchange)
-            Reset();
-        return;
-    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
@@ -1442,13 +1436,6 @@ void swapManager::handle_backpack_click(i32 side, i32 id, bool right_click)
 {
     hero* our_hero = m_heroes[side];
     type_artifact old_artifact = our_hero->get_backpack(id);
-    if (Era::artifactClick(our_hero, id, true, right_click, gpInputManager->GetCurrQuals(), side)) {
-        Reset();
-        // Main updates worn items and paints the window after a left click.
-        if (!right_click)
-            UpdateBackpack(side);
-        return;
-    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone || !CanModHero(side))
@@ -1644,9 +1631,10 @@ i32 swapManager::Main(message& msg)
                         if (!m_skills[skillHero][skillIndex].current(m_heroes[skillHero]))
                             break;
                         i32 skill = m_skills[skillHero][skillIndex].skill;
-                        if (Era::skillClick(m_heroes[skillHero], m_skills[skillHero][skillIndex], skillIndex,
-                                            0, msg.qualifier, rightMouse, skillHero))
+                        if (Era::meetingSkill(*m_heroes[skillHero], skill, rightMouse)) {
+                            Reset();
                             break;
+                        }
                         strcpy(gText, Era::skillText(m_heroes[skillHero], skill));
                         NormalDialog(
                             gText,

@@ -53,66 +53,6 @@ bool canUpgrade(const Engineering& plan,const EngineeringChange& edit)
         edit.rank==edit.expected+1 && edit.rank<=3;
 }
 
-void describeLessons(hero* who,HeroLevel& level)
-{
-    if (!eligible(who))
-        return;
-    adventurer(who,level.leader);
-    engineering(who,level.plan);
-}
-
-bool checkLesson(const HeroLevel& e,const HeroLevelResult& result)
-{
-    const EquipmentLesson& r=result.lesson;
-    if (!r.upgrade.rank && !r.primary)
-        return !r.note[0] && !r.praise[0];
-    if (e.phase!=HeroLevelPhaseLessons || result.action!=HeroLevelActionTrain ||
-        !e.career || !e.owned || e.leader.hero!=e.hero)
-        return false;
-    return (r.upgrade.rank ? canUpgrade(e.plan,r.upgrade) : !r.note[0]) &&
-           (r.primary || !r.praise[0]);
-}
-
-void applyLessons(hero* h,const HeroLevel& e,const HeroLevelResult& result)
-{
-    const EquipmentLesson& r=result.lesson;
-    if (r.upgrade.rank)
-        setCareerValue(h->id,MachineUpgrades+r.upgrade.index,r.upgrade.rank);
-    const bool show=gpGame->IsLocalHuman(h->playerOwner);
-    const MemoryActor actor=MemoryActor::forHero(e.hero,e.owner);
-    if (r.note[0] && show) {
-        NormalDialog(r.note,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-        if (!actor.current() || h->Level!=e.level)
-            return;
-    }
-    if (r.primary && primaryRoom(h,r.primary-1)) {
-        if (show) {
-            NormalDialog(r.praise,NORMAL_DIALOG_DEFAULT,-1,-1,RES_PRIMARY_SKILL_ATTACK+r.primary-1,1,-1,0,-1,0,-1,0);
-            if (!actor.current() || h->Level!=e.level || !primaryRoom(h,r.primary-1))
-                return;
-        }
-        h->AdjustPrimarySkill(r.primary-1,1);
-        if (show)
-            refreshMapLocators(); // 19785, before the ordinary level window
-    }
-}
-
-// The artifact popup and combat stack window use the same current stats.
-void snapshotGear(const hero* h,GearDetails& gear)
-{
-    if (!h || unsigned(h->id)>=kNumHeroes || unsigned(h->hero_class)>=kNumHeroClasses ||
-        unsigned(h->playerOwner)>=kNumPlayers)
-        return;
-    gear.present=true;
-    adventurer(h,gear.leader);
-    engineering(h,gear.plan);
-    gear.mana=h->mana;
-    gear.maximum=spellLimit(h);
-    for (int side=0; side<2; ++side)
-        if (read(TentHealed,2+side)==h->id+1)
-            gear.healed=max(0,read(TentHealed,side));
-}
-
 // 13609 nobody has healed anybody yet.
 void clearCare()
 {

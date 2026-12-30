@@ -7,11 +7,11 @@ namespace Era {
 // Saved identifiers are stable. Append new fields and keep the meaning of
 // each index local to its rule. A zero value is represented by absence.
 // Gaps are retired slots. Keep each following field at its saved offset.
-enum Field { DisableNecromancy = 2, Mithril = 7,
+enum Field { Mithril = 7,
              AITarget, MonsterLoot, SiteOwner = 14,
              CoverExpiry = 17, DragonNames = 32,
              BankNoMorale = 57,
-             ScriptSeed = 64, WanderingTroops = 68, GearDisabled = 76, MithrilCache = 81,
+             ScriptSeed = 64, WanderingTroops = 68, MithrilCache = 81,
              CarriedMachine = 98, ContractsWeek = 101,
              TrainerState = 123,
              MixedFormation, AITownVisit, ScholarDate = 130,

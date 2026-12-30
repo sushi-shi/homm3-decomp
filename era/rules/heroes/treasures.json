@@ -66,7 +66,10 @@
       "BattleSetup": "relic_enchantments.aura",
       "SpellNumber": {"rule": "relic_enchantments.magic", "when": {"what": "damage"}},
       "TurnStarted": {"rule": "relic_enchantments.promote", "priority": 14100},
-      "HeroCommand": {"rule": "relic_enchantments.skeletons", "priority": 490},
+      "Clicked": [
+        {"rule": "relic_enchantments.skeletons", "priority": 490, "when": {"screen": "hero", "item": "artifact", "right": true}},
+        {"rule": "relic_enchantments.skeletons", "priority": 490, "when": {"screen": "meeting", "item": "artifact", "right": true}}
+      ],
       "Configuring": [
         {"rule": "relic_enchantments.prices", "priority": -2000},
         {"rule": "relic_enchantments.describe", "priority": -10000}
@@ -122,8 +125,11 @@
     },
     "events": {
       "TurnStarted": {"rule": "relic_week.powers", "priority": 13100},
-      "HeroCommand": {"rule": "relic_gifts.recruitment", "priority": 480},
-      "Clicked": {"rule": "relic_gifts.medal", "priority": -10000, "when": {"screen": "town", "item": "building", "right": false}},
+      "Clicked": [
+        {"rule": "relic_gifts.recruitment", "priority": 480, "when": {"screen": "hero", "item": "artifact", "right": true}},
+        {"rule": "relic_gifts.recruitment", "priority": 480, "when": {"screen": "meeting", "item": "artifact", "right": true}},
+        {"rule": "relic_gifts.medal", "priority": -10000, "when": {"screen": "town", "item": "building", "right": false}}
+      ],
       "Configuring": {"rule": "relic_gifts.describe", "priority": -10000}
     },
     "attributes": ["growth", "limit", "reward", "duration"],

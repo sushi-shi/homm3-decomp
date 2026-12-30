@@ -119,19 +119,16 @@ local function aid(e: E.TurnStarted, _: E.TurnStartedResult)
     for id = resource.wood, resource.gold do player:give(id, if id == resource.gold then bonus.gold else bonus.supplies) end
 end
 
-local function extraLevels(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "lessons" or not e.rival.active or Aid.paid() == 0 then return end
-    local rank = Aid.paid()
-    local points = rank // 2 + (if rank % 2 == 1 then G.roll(0, 1) else 0)
-    for _ = 1, points do
+local function extraLevels(e: E.LevelGained, _: E.LevelGainedResult)
+    local hero, rank = e.hero, Aid.paid()
+    if e.setup or not hero.owner or hero.owner.human or not hero.owner.alive or rank == 0 then return end
+    for _ = 1, rank // 2 + (if rank % 2 == 1 then G.roll(0, 1) else 0) do
         local stats: {number} = {}
-        for i = 0, #e.room - 1 do
-            if e.room[i] > r.gains[i] and r.gains[i] < 3 then table.insert(stats, i) end
+        for i = 0, 3 do
+            if hero:primaryRoom(i) > 0 then table.insert(stats, i) end
         end
         if #stats == 0 then return end
-        local pick = stats[1 + G.roll(0, #stats - 1)]
-        r.gains[pick] += 1
-        r.action = "grant"
+        hero:improve(stats[1 + G.roll(0, #stats - 1)], 1)
     end
 end
 

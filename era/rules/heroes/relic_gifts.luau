@@ -19,12 +19,12 @@ local companies: {Company} = {
     { relic = a.pendantOfDeath, unit = m.zombie, count = 12, mask = bit32.lshift(1, 11) },
 }
 
-local function recruitment(e: E.HeroCommand, r: E.HeroCommandResult)
+local function recruitment(e: E.Clicked, r: E.ClickedResult)
     for _, company in ipairs(companies) do
-        if e.artifact.item == company.relic and Inventory.toggle(e, r, company.mask) then
-            local args = { description = e.description }
-            r.prompt = if r.disable then text.stopRecruitment(args) else text.startRecruitment(args)
-        end
+        Inventory.toggle(e, r, company.relic, company.mask, function(stop: boolean, description: string): string
+            local args = {description = description}
+            return if stop then text.stopRecruitment(args) else text.startRecruitment(args)
+        end)
     end
 end
 

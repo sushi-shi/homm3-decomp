@@ -33,22 +33,17 @@ local function warfare(e: E.Warfare, r: E.WarfareResult)
     r.representative = if r.level > 0 then icon else -1
 end
 
-local function offer(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "enter" then return end
-    r.action = "warfare"
-    if member(e.representative) then
-        r.representative = e.representative
-        return
-    end
-    r.representative = skill.artillery
-    if e.forbidden[skill.artillery] then
-        for _, id in ipairs(proficiencies) do
-            if not e.forbidden[id] then
-                r.representative = id
-                break
-            end
+-- The one of the three that a level offers to a hero without any.
+local function offer(_: E.HeroNumber, r: E.HeroNumberResult)
+    if member(r.value) then return end
+    for _, id in ipairs({skill.artillery, skill.ballistics, skill.firstAid}) do
+        local kind = W.game:skill(id)
+        if kind and not kind.banned then
+            r.value = id
+            return
         end
     end
+    r.value = skill.artillery
 end
 
 local function skillName(_: E.Configuring, _r: E.ConfiguringResult)

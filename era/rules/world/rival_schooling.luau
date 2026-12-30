@@ -28,29 +28,29 @@ local function machine(id: number): boolean
     return id == skill.ballistics or id == skill.artillery or id == skill.firstAid
 end
 
-local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
-    local hero = e.rival
-    if e.phase ~= "learned" or not hero.active then return end
-    local student = W.game:hero(e.hero)
-    local rank = if student then Ranks.position(student) else 0
-    if rank < 1 or rank > 2 then return end
-    r.action = "retrain"
-    if not hero.bare then return end
+-- The heroes of living computer players, once the game has begun.
+local function rival(hero: W.Hero, setup: boolean): boolean
+    return not setup and hero.owner ~= nil and not hero.owner.human and hero.owner.alive
+end
 
-    local ranks: {number} = {}
+local function retrain(e: E.LevelSettled, _: E.LevelSettledResult)
+    local hero = e.hero
+    if not rival(hero, e.setup) then return end
+    local rank = Ranks.position(hero)
+    if rank < 1 or rank > 2 then return end
+
+    local ranks = table.clone(hero.bareSkills)
     local added: {boolean} = {}
-    for i = 0, #hero.skills - 1 do
-        ranks[i + 1] = hero.skills[i]
-        added[i + 1] = false
-    end
-    local town = e.profession // 2
+    local joined, ability, subject = G.enabled("warfare"), hero.specialty, hero.specialtySubject
+    local spell = if ability == magic then W.game:spell(subject) else nil
+    local schools = if spell then spell.schools else 0
+    local town = hero.profession // 2
     local combat = town == 4 or town == 6 or town == 7
     local archer = town == 2 or town == 6
     local tidal = G.enabled("remagic")
 
     local function keep(id: number): boolean
-        if hero.ability == secondary and (id == hero.subject or
-            (e.warfare and machine(id) and machine(hero.subject))) then return true end
+        if ability == secondary and (id == subject or (joined and machine(id) and machine(subject))) then return true end
         if id == skill.leadership then return town ~= 4
         elseif id == skill.diplomacy then return rank == 1 and (ranks[skill.leadership + 1] > 0 or town == 3)
         elseif id == skill.tactics then return combat
@@ -62,49 +62,43 @@ local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
     end
 
     local function useful(id: number): boolean
-        if ranks[id + 1] > 0 or e.forbidden[id] then return false end
+        local kind = W.game:skill(id)
+        if ranks[id + 1] > 0 or not kind or kind.banned then return false end
         if id == skill.archery then return archer
         elseif id == skill.resistance then return town == 1
         elseif id == skill.tactics then return combat
         elseif id == skill.diplomacy then return ranks[skill.leadership + 1] > 0 and rank == 1
-        elseif id == skill.airMagic then return hero.ability == magic and bit32.btest(hero.schools, 1)
-        elseif id == skill.waterMagic then return tidal or (hero.ability == magic and bit32.btest(hero.schools, 4))
+        elseif id == skill.airMagic then return bit32.btest(schools, 1)
+        elseif id == skill.waterMagic then return tidal or bit32.btest(schools, 4)
         elseif id == skill.leadership then return town ~= 4 end
         return true
     end
 
-    local order = r.study
-    local function change(id: number, level: number)
-        ranks[id + 1] = level
-        order.skill[order.steps] = id
-        order.level[order.steps] = level
-        order.steps += 1
-    end
     for _, old in ipairs(weak) do
         local mastery = ranks[old + 1]
         if mastery == 0 or added[old + 1] or keep(old) then continue end
         for _, replacement in ipairs(strong) do
-            if not useful(replacement) then continue end
-            change(old, 0)
-            if e.warfare and machine(old) then
-                for _, member in ipairs(engines) do
-                    if ranks[member + 1] > 0 then change(member, 0) end
-                end
+            if not useful(replacement) or not hero:retrain(old, replacement) then continue end
+            ranks[old + 1] = 0
+            if joined and machine(old) then
+                for _, member in ipairs(engines) do ranks[member + 1] = 0 end
             end
-            change(replacement, mastery)
+            ranks[replacement + 1] = mastery
             added[replacement + 1] = true
             break
         end
     end
 end
 
-local function travel(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "lessons" or not e.rival.active or Tyranny.leads(e.owner) then return end
+local function travel(e: E.LevelGained, _: E.LevelGainedResult)
+    local hero = e.hero
+    if not rival(hero, e.setup) or Tyranny.leads(assert(hero.owner).color) then return end
     local first = G.measure("limit", 0, {rank = 1, low = 1})
     if e.level < first then return end
-    r.action = "travel"
-    r.study.portal = true
-    r.study.fly = e.level >= G.measure("limit", 0, {rank = 2, low = first})
+    if not hero:knows(C.spell.townPortal) then hero:teach(C.spell.townPortal) end
+    if e.level >= G.measure("limit", 0, {rank = 2, low = first}) and not hero:knows(C.spell.fly) then
+        hero:teach(C.spell.fly)
+    end
 end
 
 -- Attack, defense, power and knowledge, in hero class order.
@@ -114,16 +108,17 @@ local weights = {
     {4, 0, 1, 1}, {2, 1, 2, 1}, {0, 4, 1, 1}, {0, 2, 2, 2}, {3, 1, 1, 1}, {0, 0, 3, 3},
 }
 
-local function primary(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "award" or not e.owned or e.human then return end
-    local row = weights[e.profession + 1]
+local function primary(e: E.LevelGained, _: E.LevelGainedResult)
+    local hero = e.hero
+    if not hero.owner or hero.owner.human then return end
+    local row = weights[hero.profession + 1]
     local total = 0
     for i, weight in ipairs(row) do
-        if e.room[i - 1] > 0 then total += weight end
+        if hero:primaryRoom(i - 1) > 0 then total += weight end
     end
     if total == 0 then return end
 
-    local chance = G.measure("chance", 0, {rank = e.difficulty, level = e.level})
+    local chance = G.measure("chance", 0, {rank = W.game.difficulty, level = e.level})
     if chance == 0 then return end
     if chance < 10000 then
         -- Preserve the four-way draw for a whole number of quarters.
@@ -132,11 +127,10 @@ local function primary(e: E.HeroLevel, r: E.HeroLevelResult)
     end
     local ticket = G.roll(1, total)
     for i, weight in ipairs(row) do
-        if e.room[i - 1] == 0 then continue end
+        if hero:primaryRoom(i - 1) == 0 then continue end
         ticket -= weight
         if ticket <= 0 then
-            r.action = "grant"
-            r.gains[i - 1] = 1
+            hero:improve(i - 1, 1)
             return
         end
     end

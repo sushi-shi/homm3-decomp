@@ -554,12 +554,14 @@ my_mod/
 ## Replace a progression system
 
 * [Lantern Guild](examples/lantern_guild/heroes/lanterns.luau) implements
-  the `careers` role. [Career.paths](rules/api/career.luau) calls the same
-  function to show a title and review eligibility. Use `Career.choose`
-  during a review and `Career.promote` to record the path and active
-  rank. The lesson callback grants a primary skill on qualifying levels.
-  Secondary skills still end at Expert. A scenario that offers more
-  skill ranks can set the engine rule `skillRanks` to four or five.
+  the `careers` role. [Career.bind](rules/api/career.luau) takes two
+  functions: how a hero stands with a path, and which path to take now. It
+  returns the handlers that show the title and ask the player.
+  `Career.choose` puts the question. A lesson on `LevelGained` grants a
+  primary skill on qualifying levels. Secondary skills still end at
+  Expert. A scenario that offers more skill ranks can set the engine rule
+  `skillRanks` to four or five, and `HeroNumber` with `skillCap` then
+  tells which skills may rise.
 * [Field Mentor](examples/field_mentor/heroes/mentor.luau) gives every
   hero a companion and takes the role `commanders`, so WoG's own stay at
   home. `Learned` brings the experience of the hero, and the companion

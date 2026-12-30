@@ -660,12 +660,6 @@ static void beginMap()
     // passes over treasures and scrolls.
     scatterSites();
     rules.before(6900);
-    if (hasCareers())
-        for (int c=0; c<kNumHeroes; ++c) {
-            hero* who=gpGame->GetHero(THeroID(c));
-            if (who->id==c && who->playerOwner>=0)
-                reviewCareer(who,false);
-        }
     rules.finish();
 }
 

@@ -536,6 +536,7 @@ get("Hero", "owner", Ref("Player"), "Nothing for a prisoner or a hero in the poo
 get("Hero", "level", INT, "Experience level.")
 get("Hero", "experience", INT, "Experience points.")
 get("Hero", "profession", INT, "The hero class, 0 knight to 17 elementalist.")
+get("Hero", "title", TEXT, "The name of the class, as the screens show it.")
 var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 32767.")
 get("Hero", "maxMana", INT, "The spell points a rested hero has. A hero may hold more.")
 get("Hero", "dailyMovement", INT, "Movement points of a whole day.")
@@ -629,6 +630,14 @@ query("Hero", "rank", [("id", INT)], INT,
       "Effective rank of a secondary skill. Rules can raise an expert to 4 and 5.")
 query("Hero", "equipped", [("artifact", INT)], INT,
       "How many copies of an artifact the hero wears. An assembled one hides its parts.")
+query("Hero", "mayLearn", [("id", INT)], BOOL,
+      "Whether a new level may offer a secondary skill: a better rank, or a new skill that the map allows and that the "
+      "hero has a place for. Of the joined machine skills only one.")
+get("Hero", "bareSkills", List(INT), "The learned ranks of all secondary skills by number, without the help of worn "
+    "artifacts. The first is skill 0.")
+command("Hero", "retrain", [("skill", INT), ("into", INT)],
+        "Trade a learned secondary skill for one that the hero lacks, at the same rank and apart from the help of worn "
+        "artifacts. The joined machine skills go together. Refused if that is not so.")
 command("Hero", "hasten", [("points", INT), ("days", INT)],
         "More movement on each of the next mornings. Several gifts add up. Refused when too many effects are at work.")
 get("Hero", "haste", INT, "The movement points that the gifts of `hasten` add this morning.")
@@ -667,10 +676,9 @@ command("Hero", "teleport", [("square", Ref("Square"))],
 query("Hero", "distance", [("square", Ref("Square"))], INT,
       "The movement it takes to reach an explored square, nothing when no way leads there.")
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
-command("Hero", "open", [("page", TEXT), ("popup", BOOL)],
-        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, or a page of "
-        "the class system: `review` to choose a career that is open, `title`, `study`, `luck`, `mana` and "
-        "`specialty`. A popup stays while the right button is down. Refused if the page has nothing to show.")
+command("Hero", "open", [("page", TEXT)],
+        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, or `study` for "
+        "the lessons of the spells. Refused if the panel has nothing to show.")
 command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
 command("Hero", "dismiss", [], "Send the hero away for good. Refused for a prisoner or a free hero, and for the one selected.")
 command("Hero", "patrol", [("radius", INT)],
@@ -697,8 +705,6 @@ command("Hero", "meet", [("object", Ref("Object"))],
 command("Hero", "fight", [("creature", INT), ("count", INT)],
         "Fight a band where the hero stands, also from the town screen. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
-command("Hero", "reviewClass", [],
-        "Look whether the hero can follow another class now. A person on turn is asked, the computer decides at once.")
 
 entity("Piece", "hero", "An artifact that a hero wears or carries. It names a place, not the artifact.")
 get("Piece", "artifact", INT, "The artifact there, -1 once the place is empty.")
@@ -976,6 +982,8 @@ var("Artifact", "price", INT, "What it is worth in gold.")
 get("Artifact", "places", INT, "How many places on the body are made for it.")
 query("Artifact", "goesOn", [("place", INT)], BOOL, "Whether it can be worn in a place on the body, see `Piece.place`.")
 get("Artifact", "set", INT, "The number of the set that it is, -1 for others.")
+get("Artifact", "whole", INT, "The combination artifact that it can become part of, -1 for none.")
+get("Artifact", "parts", List(INT), "What a combination artifact is assembled from, nothing for all others.")
 get("Artifact", "part", INT, "The number of the set that it belongs to, -1 for none.")
 query("Artifact", "offer", [("resource", INT)], INT, "How much of a resource a black market asks for it.")
 get("Artifact", "finished", BOOL, "False for the last three artifacts of the original game, which do nothing and are never found. "
@@ -1407,7 +1415,7 @@ def _target(t):
 # A guest leads one side of a battle and is not in the game's list of heroes.
 # These would look the hero up there and change somebody else.
 resident = {"hasten", "townPortal", "offerTroops", "detach", "teleport", "select", "dismiss", "patrol", "row", "portray",
-            "fight", "reviewClass", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience",
+            "fight", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience",
             "winOver"}
 
 

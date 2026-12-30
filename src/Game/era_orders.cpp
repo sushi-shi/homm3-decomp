@@ -12,6 +12,7 @@
 #include "spelleffect_type.h"
 #include "era.h"
 #include "bridge.h"
+#include "era_store.h"
 #include "era_actions.h"
 #include "era_battle.h"
 #include "misc.h"
@@ -31,6 +32,7 @@
 #include "era_officers.h"
 #include "era_strikes.h"
 #include "module_memory.h"
+#include "era_actor.h"
 #include "era_battle_memory.h"
 #include <limits.h>
 
@@ -206,6 +208,7 @@ void applyEffects(combatManager& b, const Listener& who, const BattleAction& e, 
         const int old = read(TentHealed, 2 + side) == h->id + 1 ? max(0, read(TentHealed, side)) : 0;
         store(TentHealed, side, min(old, INT_MAX - gain.healed) + gain.healed);
         store(TentHealed, 2 + side, h->id + 1);
+        Store::set("careers.tentHealed", Store::ScopeHero, h->id, read(TentHealed, side));
         hitNote(gain.learned);
         hitNote(gain.note);
         hitNote(gain.extra);

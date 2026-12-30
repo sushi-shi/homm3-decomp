@@ -143,7 +143,6 @@ void heroesMet(const hero& who, const hero& other, bool human);
 // next. `note` is a line for the level window and has room for `size` bytes.
 // The caller checks that the hero still exists.
 void experienceEarned(const hero& who, int amount, int kept);
-void levelGained(const hero& who, char* note, unsigned size);
 // The same for an object whose right click opens a window, such as a band.
 // True if a rule showed its text in place of the window.
 bool described(const NewmapCell* cell, const type_point& at, const hero* who, int player);
@@ -187,6 +186,13 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
 int dailyMovement(const hero& who, bool sailing, int points);
 int manaLimit(const hero& who, int points);
 int nightMana(const hero& who, int points);
+// What a click on the specialty of a hero tells, and the name of a skill on
+// the screens of this hero.
+void specialtyNote(const hero& who, char* text, unsigned size);
+void skillLabel(const hero& who, int skill, char* text, unsigned size);
+// The box about a worn or packed artifact on the hero screen. True if a rule
+// has added to its text.
+bool artifactPopup(const hero& who, int artifact, std::string& text);
 // A band that wanders over the map reaches a hero and attacks.
 void bandStrikes(const type_point& at, const hero& prey, bool human);
 // The words for a specialty that a rule gave to a hero. `title` holds the

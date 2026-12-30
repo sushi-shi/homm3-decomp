@@ -4,15 +4,8 @@ class hero;
 namespace Era {
 struct Engineering;
 struct EngineeringChange;
-struct HeroLevel;
-struct HeroLevelResult;
 bool canUpgrade(const Engineering& plan,const EngineeringChange& edit);
-void describeLessons(hero* who,HeroLevel& level);
-bool checkLesson(const HeroLevel& level,const HeroLevelResult& result);
-void applyLessons(hero* who,const HeroLevel& level,const HeroLevelResult& result);
 void engineering(const hero* who,Engineering& plan);
-struct GearDetails;
-void snapshotGear(const hero* who,GearDetails& gear);
 int upgradeRank(const hero* who,int id);
 // Good morale is certain for whoever has any.
 bool machineMorale();

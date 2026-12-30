@@ -49,8 +49,6 @@ bool addRecipe(int product, const int* parts, int count);
 int duplicateSlot(const hero* who,int item);
 // How many of a kind the hero wears and has in the backpack.
 int carried(const hero* h,int item);
-// The parts of a set for the right click in the hero screen, behind "text".
-bool relicList(const hero* h,int item,std::string& text);
 void battleOwners(const hero* attacker,const hero* defender);
 bool keptOwner(const hero* h,int side);
 }

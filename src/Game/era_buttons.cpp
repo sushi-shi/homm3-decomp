@@ -91,7 +91,6 @@ const char* reserve(Screen screen, int width, int height, const ScreenButton& it
     if (item.beside && screen != TownScreen)
         return "only a town button can depend on the town menu";
     if (!subscribed(onClicked, owner.module) &&
-        !(screen == HeroScreen && subscribed(onHeroCommand, owner.module)) &&
         !(screen == TownMenuScreen && subscribed(onTownCommand, owner.module)))
         return "control needs a command handler";
     widget* label = widgets && item.covers ? find(*widgets, item.covers) : NULL;

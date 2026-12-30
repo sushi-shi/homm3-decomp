@@ -1,104 +1,108 @@
 --!strict
+-- A career: a path that a hero takes for life, and a rank in it that the
+-- skills, the items and the deeds of the moment give. One feature with the
+-- role `careers` says how both come about. This module asks the player, keeps
+-- the answer in saved fields and shows the title.
 local E = require("./events")
+local State = require("./state")
+local W = require("./world")
 
--- A sheet projects the saved path. A review can also choose a new one.
-export type Hero = {
-    read id: number, read name: string, read level: number, read limit: number,
-    read ranks: {number}, read facts: E.ClassFacts,
+-- "chosen" is the path the hero took, 0 before the choice. "path" and "level"
+-- are what counts of it today, 0 while it is suspended. "title" stands where
+-- the game names the class, unless it is empty. "about" is what a right click
+-- on that name tells.
+export type Standing = {
+    read chosen: number, read path: number, read level: number, read title: string, read about: string,
 }
-export type Review = {
-    read interactive: boolean, read answer: number, read result: E.HeroCommandResult,
+export type Rules = {
+    -- How the hero would stand with a path, 0 for none.
+    read stand: (hero: W.Hero, chosen: number) -> Standing,
+    -- The path to take now, or the one from before. Only with `ask` somebody
+    -- can answer a question.
+    read choose: (hero: W.Hero, now: Standing, ask: boolean) -> number,
+    -- The player watches a hero reach a new rank or path.
+    read promoted: ((hero: W.Hero, now: Standing, before: {read path: number, read level: number}) -> ())?,
 }
+
+local chosen, waits = State.hero("careers.path"), State.hero("careers.delay")
+local shownPath, shownLevel = State.hero("careers.shownPath"), State.hero("careers.shownLevel")
+
 export type Option = {read path: number, read label: string}
 export type Delay = {read levels: number, read label: string}
 
--- The host repeats this call with the selected row. Cancel always asks
--- again next level. Returning zero leaves the current choice in place.
-local function choose(review: Review, prompt: string, options: {Option}, later: string, delays: {Delay}?): number
-    if not review.interactive or #options == 0 then return 0 end
-    local r = review.result
-    for _, option in ipairs(options) do
-        local row = r.choices[r.count]
-        row.path = option.path
-        row.label = option.label
-        r.count += 1
+-- Let the player choose. Cancel asks again with the next level, and each delay
+-- offers to wait for more of them. Zero is no choice.
+local function choose(hero: W.Hero, prompt: string, options: {Option}, later: string, delays: {Delay}?): number
+    local rows: {string}, more = {}, delays or {}
+    for _, option in ipairs(options) do table.insert(rows, option.label) end
+    for _, delay in ipairs(more) do table.insert(rows, delay.label) end
+    table.insert(rows, later)
+    local row = W.ui:radio(prompt, rows, #rows) or #rows
+    if row <= #options then return options[row].path end
+    local delay = more[row - #options]
+    waits:set(hero, hero.level + (if delay then delay.levels else 1))
+    return 0
+end
+
+-- The standing of this moment.
+local function stand(rules: Rules, hero: W.Hero): Standing
+    return rules.stand(hero, math.max(0, chosen:get(hero)))
+end
+
+-- Look again whether another path is open, and remember what the hero has.
+local function review(rules: Rules, hero: W.Hero, ask: boolean): Standing
+    local now = stand(rules, hero)
+    if waits:get(hero) <= hero.level then
+        local path = rules.choose(hero, now, ask)
+        if path ~= now.chosen then now = rules.stand(hero, path) end
     end
-    if delays then
-        for _, delay in ipairs(delays) do
-            local row = r.choices[r.count]
-            row.delay = delay.levels
-            row.label = delay.label
-            r.count += 1
+    local before = {path = shownPath:get(hero), level = shownLevel:get(hero)}
+    chosen:set(hero, now.chosen)
+    shownPath:set(hero, now.path)
+    shownLevel:set(hero, now.level)
+    if ask and rules.promoted and (now.level > before.level or (now.path ~= 0 and now.path ~= before.path)) then
+        rules.promoted(hero, now, before)
+    end
+    return now
+end
+
+-- The handlers of a career. A hero is looked at when a level begins and ends,
+-- each morning, on the hero screen and as a map starts.
+local function bind(rules: Rules)
+    local function present(hero: W.Hero): boolean
+        return hero.owner ~= nil and hero.owner.present
+    end
+    local function level(hero: W.Hero, setup: boolean)
+        if not setup and hero.owner then review(rules, hero, present(hero)) end
+    end
+    local function prepared(_: E.MapPrepared, _r: E.MapPreparedResult)
+        for _, hero in ipairs(W.game.heroes) do
+            if hero.owner then review(rules, hero, false) end
         end
     end
-    r.cancel = r.count
-    r.choices[r.cancel].delay = 1
-    r.choices[r.cancel].label = later
-    r.count += 1
-    if review.answer == 0 then
-        r.action = "choose"
-        r.prompt = prompt
-        return 0
+    local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
+        for _, hero in ipairs(e.player.heroes) do review(rules, hero, false) end
     end
-    if review.answer > r.count then
-        r.action = "pass"
-        return 0
+    local function gained(e: E.LevelGained, _: E.LevelGainedResult) level(e.hero, e.setup) end
+    local function settled(e: E.LevelSettled, _: E.LevelSettledResult) level(e.hero, e.setup) end
+    local function opened(e: E.ScreenOpened, _: E.ScreenOpenedResult)
+        if e.hero and present(e.hero) then review(rules, e.hero, true) end
     end
-    local row = r.choices[review.answer - 1]
-    r.delay = row.delay
-    return row.path
+    -- HeroText for the "class".
+    local function title(e: E.HeroText, r: E.HeroTextResult)
+        local now = stand(rules, e.hero)
+        if now.title ~= "" then r.title = now.title end
+    end
+    -- A right click on the name or the class.
+    local function inspect(e: E.Clicked, r: E.ClickedResult)
+        if not e.hero then return end
+        r.handled = true
+        W.ui:popup(stand(rules, e.hero).about)
+    end
+    return table.freeze({
+        prepared = prepared, morning = morning, gained = gained, settled = settled, opened = opened,
+        title = title, inspect = inspect,
+    })
 end
 
--- A zero level suspends the benefits without forgetting the hero's choice.
--- A combined path may grant only some of its tracks while equipment is off.
-local function promote(hero: Hero, info: E.ClassInfo, chosen: number, level: number, active: number?, gained: boolean?)
-    local path = if level == 0 then 0 else active or chosen
-    info.chosen = chosen
-    info.path = path
-    info.level = level
-    local changed = if gained == nil then path ~= hero.facts.path else gained
-    info.promoted = level > hero.facts.standing or (path ~= 0 and changed)
-end
-
-local function inspect(e: E.Clicked, r: E.ClickedResult)
-    if e.hero and (e.item == "name" or e.item == "classLabel") and e.hero:open("title", true) then r.handled = true end
-end
-
--- Bind sheet, command, level and inspect to their respective events.
--- The optional lesson sees the newly reviewed path before skill selection.
-local function paths(resolve: (Hero, E.ClassInfo, Review?) -> (), lesson: ((E.HeroLevel, E.HeroLevelResult) -> ())?)
-    local function sheet(e: E.HeroSheet, r: E.HeroSheetResult)
-        if e.view ~= "career" or e.id < 0 then return end
-        resolve({
-            id = e.id, name = e.hero, level = e.level, limit = e.limit,
-            ranks = e.ranks, facts = e.career,
-        }, r.career, nil)
-    end
-
-    local function command(e: E.HeroCommand, r: E.HeroCommandResult)
-        if e.control ~= "career" or e.view ~= "career" then return end
-        if e.phase ~= "start" and (e.phase ~= "input" or not e.interactive or e.amount == 0) then return end
-        r.action = "advance"
-        local review: Review? = nil
-        if not e.career.wait then
-            review = {interactive = e.interactive, answer = if e.phase == "input" then e.amount else 0, result = r}
-        end
-        resolve({
-            id = e.hero, name = e.name, level = e.level, limit = e.limit,
-            ranks = e.ranks, facts = e.career,
-        }, r.career, review)
-    end
-
-    local function level(e: E.HeroLevel, r: E.HeroLevelResult)
-        if not e.career or not e.started then return end
-        if e.phase == "lessons" and lesson then
-            lesson(e, r)
-        elseif e.phase == "learned" then
-            r.action = "review"
-        end
-    end
-
-    return table.freeze({sheet = sheet, command = command, level = level, inspect = inspect})
-end
-
-return table.freeze({paths = paths, promote = promote, choose = choose})
+return table.freeze({bind = bind, choose = choose, stand = stand, review = review})

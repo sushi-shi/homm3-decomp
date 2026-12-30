@@ -13,26 +13,18 @@
 #include "era.h"
 #include "era_career.h"
 #include "era_rule_events.h"
-#include "era_rule_host.h"
 #include "era_options.h"
 #include "era_classes.h"
-#include "era_human_ai.h"
-#include "era_undressed.h"
 #include "spelldefs.h"
-#include "era_engineering.h"
-#include "era_training.h"
 #include "cmbtmgr.h"
-#include "era_level_window.h"
-#include "era_dialog.h"
-#include "era_sites.h"
 #include "era_skills.h"
 #include "era_repairs.h"
 #include "advmgr.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
-#include "winmgr.h"
 #include "sskilltraits.h"
 #include "text.h"
+#include "era_world_impl.h"
 #include "bridge.h"
 #include "era_hooks.h"
 #include "state.h"
@@ -56,32 +48,35 @@ const char* className(const hero* who)
     static char names[kNumHeroes][36];
     if (!who || unsigned(who->id) >= kNumHeroes || unsigned(who->hero_class) >= kNumHeroClasses)
         return NULL;
-    if (hasCareers()) {
-        const char* title = occupation(who);
-        if (title)
-            return title;
-    }
     classTitle(*who, names[who->id], sizeof(names[who->id]));
     return names[who->id][0] ? names[who->id] : NULL;
 }
 
-LevelPlan::LevelPlan(const hero* who, int stat, int last, const bool* bans)
-    : primary(stat), selected(0), target(last), learned(-1), heroId(who->id),
-      owner(who->playerOwner), level(who->Level), warfare(0),
-      scope(MemoryActor::forMap()), active(scope.current()), third(false), banked(false), interactive(true)
+static const LevelPlan* s_plan;
+
+LevelPlan::LevelPlan(const hero* who, int stat, const bool* bans)
+    : primary(stat), learned(-1), heroId(who->id), owner(who->playerOwner), level(who->Level), joined(0),
+      scope(MemoryActor::forMap()), active(scope.current()), forbidden(bans ? bans : gpGame->m_ssDisabled)
 {
-    note[0] = 0;
-    forbidden = bans ? bans : gpGame->m_ssDisabled;
-    options[0] = options[1] = GameOffer;
-    options[2] = -1;
-    readRanks(who);
+    note[0] = words[0] = 0;
+    offers[0] = offers[1] = GameOffer;
+    read(who);
 }
 
-void LevelPlan::readRanks(const hero* who)
+void LevelPlan::read(const hero* who)
 {
     memcpy(levels, who->SSLevel, sizeof(levels));
-    for (int i = 0; i < kNumSecSkills; ++i)
+    const bool rises = skillRanks() > 3 && who->playerOwner >= 0 && !gbInNewGameSetup;
+    for (int i = 0; i < kNumSecSkills; ++i) {
         ranks[i] = skillRank(who, i);
+        if (rises && ranks[i] >= 3 && ranks[i] < skillRanks() && heroNumber(HeroNumberSkillCap, who, 3, 3, i) > ranks[i])
+            levels[i] = 2;
+    }
+    if (handles(onWarfare)) {
+        const int icon = warfareIcon(who);
+        const int offered = heroNumber(HeroNumberJoinedSkill, who, icon, icon);
+        joined = warfareMember(offered) ? offered : icon;
+    }
 }
 
 bool LevelPlan::current(const hero* who) const
@@ -100,387 +95,93 @@ bool LevelPlan::unchanged(const hero* who) const
     return true;
 }
 
-namespace {
-void describeLevel(const hero& h, const LevelPlan& plan, int phase, HeroLevel& e)
+bool LevelPlan::mayOffer(const hero* who, int skill) const
 {
-    e.phase = phase;
-    e.hero = h.id;
-    e.profession = h.hero_class;
-    e.level = h.Level;
-    e.previous = phase == HeroLevelPhaseBatch ? plan.target : h.Level - 1;
-    e.target = phase == HeroLevelPhaseBatch ? h.Level : plan.target;
-    e.lastWisdom = h.lastWisdom;
-    e.lastSchool = h.last_magic_school_level;
-    e.third = plan.third;
-    e.selected = plan.selected;
-    e.combat = gpCombatManager != 0;
-    e.primary = plan.primary;
-    e.owner = unsigned(h.playerOwner) < kNumPlayers ? h.playerOwner : -1;
-    e.owned = e.owner >= 0;
-    e.human = e.owned && gpGame->IsHuman(e.owner);
-    e.started = e.owned && !gbInNewGameSetup;
-    if (phase == HeroLevelPhaseLessons || phase == HeroLevelPhaseLearned)
-        describeRival(h,e);
-    e.setup = !!gbInNewGameSetup;
-    e.interactive = plan.interactive && e.started && gpGame->IsLocalHuman(e.owner);
-    e.career = hasCareers();
-    strncpy(e.name, h.name, sizeof(e.name)-1);
-    e.representative = phase == HeroLevelPhaseEnter ? warfareIcon(&h) : plan.warfare;
-    for (int body = 0; body < kNumArtifactSlots; ++body) {
-        const int item = h.get_artifact(TArtifactSlot(body)).type;
-        if (unsigned(item) < kNumArtifactTypes)
-            ++e.worn[item];
-    }
-    e.solo = !!gbGoSolo;
-    e.difficulty = gpGame->sSetup.difficulty;
-    e.scholar = h.SSLevel[eSecSkillMagicScholar];
-    e.limit = maxSkills();
-    e.warfare = handles(onWarfare);
-    e.learned = plan.learned;
-    e.banked = plan.banked;
-    for (int i = 0; i < kNumSecSkills; ++i) {
-        e.levels[i] = plan.levels[i];
-        e.ranks[i] = skillRank(&h, i);
-        e.forbidden[i] = plan.forbidden[i];
-    }
-    // Automatic gains use the stored byte. Manual purchases have a
-    // separate cap, which is lower than the storage limit.
-    for (int j = 0; j < kNumPrimarySkills; ++j)
-        e.room[j] = min(255, max(0, primaryLimit() - h.GetStoredPrimarySkill(j)));
-    for (int slot = 0; slot < 3; ++slot)
-        e.options[slot] = plan.options[slot];
-}
-
-bool validChoices(const hero* h, const HeroLevel& e, const HeroLevelResult& r, bool replace)
-{
-    const int count = learnedSkills(h);
-    bool machine = false;
-    for (int i = 0; i < 3; ++i) {
-        int skill = r.options[i];
-        if ((replace && skill == GameOffer) || (i && r.options[i - 1] == -1 && skill != -1))
-            return false;
-        if (!replace && i == 2 && skill != -1)
-            return false;
-        if (skill < 0)
-            continue;
-        if (e.levels[skill] >= 3 || e.ranks[skill] >= 5 ||
-            (!e.ranks[skill] && (e.forbidden[skill] || count >= e.limit)))
-            return false;
-        for (int j = 0; j < i; ++j)
-            if (r.options[j] == skill)
-                return false;
-        if (e.warfare && warfareMember(skill)) {
-            if (machine)
-                return false;
-            machine = true;
-        }
-    }
-    return r.selected == 0 || (replace && r.options[r.selected] >= 0);
-}
-
-void improveStats(hero* who, const HeroLevelResult& r)
-{
-    for (int i = 0; i < kNumPrimarySkills; ++i)
-        if (r.gains[i])
-            who->AdjustPrimarySkill(i, r.gains[i]);
-}
-
-bool grantLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r)
-{
-    if (r.banked && (!e.human || e.setup || plan.third || plan.banked))
+    if (unsigned(skill) >= kNumSecSkills || levels[skill] >= 3 || ranks[skill] >= 5 ||
+        (joined && warfareMember(skill) && skill != joined))
         return false;
-    improveStats(who, r);
-    // The level dialog has one line. A later lesson must leave room for
-    // the note that already accompanied an earlier award.
-    if (r.note[0] && (e.phase == HeroLevelPhaseEnter || !plan.note[0]))
+    return ranks[skill] || (!forbidden[skill] && learnedSkills(who) < maxSkills());
+}
+
+const char* LevelPlan::lines(char* text) const
+{
+    strcpy(text, primary < 0 ? words : "");
+    if (*text && *note)
+        strcat(text, "\n");
+    return strcat(text, note);
+}
+
+bool mayLearn(const hero& who, int skill)
+{
+    return s_plan && s_plan->current(&who) ? s_plan->mayOffer(&who, skill) : LevelPlan(&who, 0).mayOffer(&who, skill);
+}
+
+static bool known(const hero& who)
+{
+    return gpGame && running() && unsigned(who.id) < kNumHeroes && unsigned(who.hero_class) < kNumHeroClasses;
+}
+
+void levelGained(hero& who, LevelPlan& plan)
+{
+    if (!handles(onLevelGained) || !known(who))
+        return;
+    LevelGained e = { who.id, who.Level, gbInNewGameSetup != 0 };
+    LevelGainedResult r = {{0}};
+    const bool answered = emit(e, r);
+    World::settle();
+    if (answered)
         strcpy(plan.note, r.note);
-    if (r.banked)
-        plan.banked = true;
-    return true;
+    if (plan.current(&who))
+        plan.read(&who);
 }
 
-// Validate the full ordered sequence before changing any skills. A
-// replacement spends one learned skill at the same mastery. Warfare
-// can remove two additional representatives of that same skill.
-static bool validStudy(const HeroLevel& e, const HeroLevelResult& r)
+// Wisdom and the magic schools come at least every few levels. A skill that a
+// rule gave counts like one of the game's.
+static void remember(hero& who, int skill)
 {
-    const LevelStudy& study = r.study;
-    const bool travel = r.action == HeroLevelActionTravel;
-    const bool retrain = r.action == HeroLevelActionRetrain;
-    if (e.rival.bare && !retrain && r.action != HeroLevelActionPass)
-        return false;
-    if (travel != (study.portal || study.fly) ||
-        (travel && (!e.rival.active || e.phase != HeroLevelPhaseLessons)) ||
-        (retrain && (!e.rival.active || e.phase != HeroLevelPhaseLearned)) ||
-        (study.steps && (!retrain || !e.rival.bare)))
-        return false;
-    int i;
-    for (i = study.steps; i < 48; ++i)
-        if (study.skill[i] || study.level[i])
-            return false;
-    if (!study.steps)
-        return true;
-    int skills[kNumSecSkills];
-    for (i = 0; i < kNumSecSkills; ++i)
-        skills[i] = e.rival.skills[i];
-    int previous = -1, mastery = 0;
-    for (i = 0; i < study.steps; ++i) {
-        const int skill = study.skill[i], next = study.level[i];
-        if (!next) {
-            if (!skills[skill])
-                return false;
-            if (previous < 0) {
-                previous = skill;
-                mastery = skills[skill];
-            } else if (!e.warfare || !warfareMember(previous) || !warfareMember(skill)) {
-                return false;
-            }
-        } else {
-            if (previous < 0 || skill == previous || skills[skill] || next != mastery)
-                return false;
-            if (e.warfare && (warfareMember(skill) || warfareMember(previous))) {
-                // Joined machine skills share one mastery and one slot.
-                if (warfareMember(skill) && warfareMember(previous))
-                    return false;
-                for (int j = 0; j < kNumSecSkills; ++j)
-                    if (warfareMember(j) && skills[j])
-                        return false;
-            }
-            previous = -1;
-        }
-        skills[skill] = next;
-    }
-    return previous < 0;
+    if (skill == eSecSkillWisdom)
+        who.lastWisdom = who.Level;
+    if (skill >= eSecSkillSchoolOfFireMagic && skill <= eSecSkillSchoolOfEarthMagic)
+        who.last_magic_school_level = who.Level;
 }
 
-static void resetAward(HeroLevelResult& r)
+bool levelOffered(hero& who, LevelPlan& plan)
 {
-    r.options[0] = r.options[1] = r.options[2] = -1;
-}
-
-// Validate the full set before drawing any artifact. Only successful
-// deliveries contribute to the eight pictures in a human player's notice.
-static bool grantLevelGifts(hero* who,const LevelPlan& plan,const HeroLevel& e,const HeroLevelResult& r)
-{
-    const int count=e.level-e.previous;
-    if (e.setup || count<=0 || count>75 ||
-        e.phase!=(e.human ? HeroLevelPhaseBatch : HeroLevelPhaseEnter))
+    if (!handles(onLevelOffered) || !known(who))
         return false;
-    int i;
-    for (i=0; i<75; ++i)
-        if ((i<count)!=(r.qualities[i]!=0))
-            return false;
-    std::vector<int> items;
-    for (i=0; i<count; ++i) {
-        const int id=randomArtifact(1<<r.qualities[i]);
-        if (id<0)
-            continue;
-        const bool delivered=who->GiveArtifact(type_artifact(TArtifact(id)),false,false);
-        if (!plan.current(who))
-            return true;
-        if (delivered)
-            items.push_back(id);
-    }
-    if (!e.interactive)
-        return true;
-    for (unsigned first=0; first<items.size(); first+=8) {
-        std::vector<type_dialog_resource> pictures;
-        unsigned end=items.size();
-        if (end>first+8)
-            end=first+8;
-        for (unsigned n=first; n<end; ++n)
-            addPicture(pictures,RES_ARTIFACT,items[n]);
-        showPictures(end-first>1 ? r.multiple : r.single,pictures,false,EightPictures);
-        if (!plan.current(who) || !gpGame->IsLocalHuman(e.owner))
-            break;
-    }
-    return true;
-}
-
-bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r,
-                 const Listener& listener)
-{
-    const bool entering = e.phase == HeroLevelPhaseEnter;
-    const bool grants = r.action == HeroLevelActionGrant;
-    const bool award = e.phase == HeroLevelPhaseAward;
-    const bool preparing = e.phase == HeroLevelPhasePrepare;
-    if (!checkLesson(e,r) || !validStudy(e,r))
+    LevelOffered e = { who.id, who.Level, gbInNewGameSetup != 0 };
+    LevelOfferedResult r;
+    memset(&r, 0, sizeof(r));
+    r.primary = plan.primary;
+    r.offers[0] = r.offers[1] = LevelPlan::GameOffer;
+    const LevelPlan* outer = s_plan;
+    s_plan = &plan;
+    const bool answered = emit(e, r);
+    s_plan = outer;
+    World::settle();
+    if (!answered || !plan.current(&who))
         return false;
-    const int limit = preparing ? 2 : e.phase == HeroLevelPhaseLessons && e.rival.active ? 3 : 1;
-    int total = 0;
-    for (int i = 0; i < kNumPrimarySkills; ++i) {
-        if (r.gains[i] > e.room[i] || r.gains[i] > limit)
-            return false;
-        total += r.gains[i];
-    }
-    if ((total && !grants && r.action != HeroLevelActionPrepare) ||
-        total > (preparing ? 2 : e.phase == HeroLevelPhaseLessons ? 4 : 1) ||
-        (r.banked && (!grants || !award)) ||
-        (r.note[0] && (!grants || (!entering && e.phase != HeroLevelPhaseLessons) || !total)) ||
-        (r.notice[0] && r.action != HeroLevelActionPrepare) ||
-        (r.representative && r.action != HeroLevelActionWarfare))
-        return false;
-    if (r.action != HeroLevelActionGifts) {
-        if (r.single[0] || r.multiple[0])
-            return false;
-        for (int gift = 0; gift < 75; ++gift)
-            if (r.qualities[gift])
-                return false;
-    }
-    if (r.action != HeroLevelActionPrepare && r.action != HeroLevelActionChoices &&
-        (r.selected || r.options[0] != -1 || r.options[1] != -1 || r.options[2] != -1))
-        return false;
-    switch (r.action) {
-    case HeroLevelActionPass:
-        return true;
-    case HeroLevelActionPrepare:
-    case HeroLevelActionChoices: {
-        const bool choices = r.action == HeroLevelActionChoices;
-        if ((!preparing && !(choices && award)) || plan.third || plan.banked ||
-            !validChoices(who, e, r, choices))
-            return false;
-        plan.primary = r.primary;
-        memcpy(plan.options, r.options, sizeof(plan.options));
-        plan.selected = r.selected;
-        plan.third = choices;
-        improveStats(who, r);
-        if (r.notice[0] && e.started && gpGame->IsLocalHuman(e.owner))
-            NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT);
+    if (r.handled) {
+        for (int i = 0; i < kNumSecSkills && plan.learned < 0; ++i)
+            if (skillRank(&who, i) > plan.ranks[i])
+                plan.learned = i;
+        remember(who, plan.learned);
         return true;
     }
-    case HeroLevelActionGrant:
-        return (entering || award || e.phase == HeroLevelPhaseLessons) && grantLevel(who, plan, e, r);
-    case HeroLevelActionWarfare:
-        if (!entering || !e.warfare || !warfareMember(r.representative) ||
-            (e.representative && r.representative != e.representative))
-            return false;
-        plan.warfare = r.representative;
-        return true;
-    case HeroLevelActionGifts:
-        return grantLevelGifts(who, plan, e, r);
-    case HeroLevelActionTrain:
-        if (e.phase != HeroLevelPhaseLessons || !e.career || !e.owned ||
-            (e.setup && e.human) || e.leader.hero != e.hero)
-            return false;
-        applyLessons(who, e, r);
-        return true;
-    case HeroLevelActionTravel:
-        if (r.study.portal)
-            who->SetSpellAccess(eSpellPortal,true,true);
-        if (r.study.fly)
-            who->SetSpellAccess(eSpellFlight,true,true);
-        return true;
-    case HeroLevelActionRetrain: {
-        if (e.rival.bare) {
-            for (int i = 0; i < r.study.steps; ++i)
-                setSkill(who,r.study.skill[i],r.study.level[i]);
-            return true;
-        }
-        // Only the requesting listener runs again. Keep the same natural
-        // ranks through validation and application, then restore the gear.
-        Undressed bare(who);
-        if (!plan.current(who) || !activeListener(listener))
-            return false;
-        HeroLevel natural = e;
-        natural.rival.bare = true;
-        for (int i = 0; i < kNumSecSkills; ++i)
-            natural.rival.skills[i] = min(3,int(who->SSLevel[i]));
-        HeroLevelResult reply = {0};
-        resetAward(reply);
-        if (!emitOne(listener,natural,reply))
-            return true;
-        return plan.current(who) && activeListener(listener) && acceptLevel(who,plan,natural,reply,listener);
-    }
-
-    case HeroLevelActionReview:
-        if (e.phase != HeroLevelPhaseLearned || !e.started || !e.career)
-            return false;
-        reviewCareer(who, true);
-        return true;
+    plan.primary = r.primary;
+    strcpy(plan.words, r.words);
+    for (int i = 0; i < 2; ++i) {
+        const int skill = r.offers[i];
+        const bool twice = i && skill >= 0 && skill == plan.offers[0];
+        plan.offers[i] = skill < 0 ? skill : twice || !plan.mayOffer(&who, skill) ? eSecSkillNone : skill;
     }
     return false;
 }
-} // namespace
 
-void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
+void levelSettled(const hero& who, const LevelPlan& plan, int more)
 {
-    Listener listener;
-    if (!who || unsigned(who->id) >= kNumHeroes || unsigned(who->hero_class) >= kNumHeroClasses ||
-        !firstListener(onHeroLevel, listener))
+    if (!handles(onLevelSettled) || !known(who))
         return;
-    // Both ordinary and career three-choice levels bypass the native draw.
-    // Record a successful lesson before notifying the other level rules.
-    if (phase == HeroLevelPhaseLearned && plan.third && plan.current(who)) {
-        if (plan.learned == eSecSkillWisdom)
-            who->lastWisdom = who->Level;
-        if (plan.learned >= eSecSkillSchoolOfFireMagic && plan.learned <= eSecSkillSchoolOfEarthMagic)
-            who->last_magic_school_level = who->Level;
-    }
-    // Each listener gets a new result. Passing leaves the immutable
-    // input unchanged, including the spell list and the equipment survey.
-    HeroLevel e;
-    bool refresh = true;
-    do {
-        if (!plan.current(who))
-            return;
-        if (refresh) {
-            memset(&e, 0, sizeof(e));
-            describeLevel(*who, plan, phase, e);
-            if (phase == HeroLevelPhaseLessons && e.owned && e.career)
-                describeLessons(who, e);
-            refresh = false;
-        }
-        HeroLevelResult r = {0};
-        resetAward(r);
-        if (!emitOne(listener, e, r))
-            continue;
-        if (!acceptLevel(who, plan, e, r, listener))
-            rejectRequest(listener, "invalid level award or skill offer");
-        else
-            refresh = r.action != HeroLevelActionPass;
-    } while (nextListener(listener));
-}
-
-// Standalone three-choice levels settle here. Under Advanced Classes the
-// same proposal is evaluated before lessons, with virtual promotion ranks.
-bool promotion(hero* who, LevelPlan& plan, bool interactive)
-{
-    const bool prepared = plan.third;
-    runLevel(who, plan, HeroLevelPhaseAward);
-    if (!plan.current(who))
-        return true;
-    if (!plan.third || prepared)
-        return false;
-    const int owner = who->playerOwner;
-    const bool prompt = interactive && !gbInNewGameSetup && unsigned(owner) < kNumPlayers &&
-                        gpGame->IsLocalHuman(owner);
-    int choice = plan.selected;
-    who->AdjustPrimarySkill(plan.primary, 1);
-    if (prompt) {
-        const MemoryActor actor = MemoryActor::forHero(who->id, owner);
-        int offers[3];
-        for (int i = 0; i < 3; ++i) {
-            const int skill = plan.options[i];
-            offers[i] = skill < 0 ? -1 : skillOffer(skill, plan.ranks[skill] + 1);
-        }
-        const int selected = askThreeSkills(who, plan.primary, offers);
-        if (!actor.current() || !plan.unchanged(who) || !gpGame->IsLocalHuman(owner))
-            return true;
-        if (selected >= 0 && selected < 3 && plan.options[selected] >= 0)
-            choice = selected;
-    }
-    if (plan.options[choice] >= 0) {
-        const int skill = plan.options[choice];
-        if (!plan.ranks[skill] && (plan.forbidden[skill] || learnedSkills(who) >= maxSkills()))
-            return true;
-        plan.selected = choice;
-        who->GiveSS(skill, 1);
-        if (who->SSLevel[skill] > plan.ranks[skill])
-            plan.learned = skill;
-    }
-    if (prompt)
-        refreshMapLocators();
-    return true;
 }
 
 int primaryCap()

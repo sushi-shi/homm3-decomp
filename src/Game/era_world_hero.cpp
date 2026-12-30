@@ -4,6 +4,8 @@
 #include "era_calendar.h"
 #include "mousemgr.h"
 #include "era_world_impl.h"
+#include "era_sites.h"
+#include "era_undressed.h"
 #include "era_factions.h"
 #include "era_specialty.h"
 #include "advmgr.h"
@@ -348,9 +350,6 @@ int heroShow(hero& self, Call& c)
 // The panels that the engine has about a hero.
 int heroOpen(hero& self, Call& c)
 {
-    static const struct { const char* name; int view; } pages[] = {
-        { "review", 1 }, { "study", 3 }, { "title", 4 }, { "luck", 5 }, { "mana", 6 }, { "specialty", 7 }
-    };
     if (!watching())
         return refuse(c, "nobody is watching");
     if (!strcmp(c.text, "screen")) {
@@ -359,9 +358,8 @@ int heroOpen(hero& self, Call& c)
         viewHero(&self);
         return Done;
     }
-    for (int i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
-        if (!strcmp(c.text, pages[i].name))
-            return careerInfo(&self, pages[i].view, c.args[1] != 0) ? Done : refuse(c, "the page has nothing to show");
+    if (!strcmp(c.text, "study"))
+        return spellStudy(&self) ? Done : refuse(c, "the page has nothing to show");
     return fault(c, "unknown page");
 }
 
@@ -704,6 +702,38 @@ int heroGiveScroll(hero& self, Call& c)
     return self.GiveArtifact(type_artifact(SpellID(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
 }
 
+int heroTitle(hero& self, Call& c) { return text(c, self.get_class_name()); }
+
+int heroMayLearn(hero& self, Call& c)
+{
+    return unsigned(c.args[0]) < kNumSecSkills ? number(c, mayLearn(self, c.args[0])) : fault(c, "unknown secondary skill");
+}
+
+int heroBareSkills(hero& self, Call& c)
+{
+    const Undressed bare(&self);
+    for (int i = 0; i < kNumSecSkills; ++i)
+        append(c, min(3, int(self.SSLevel[i])));
+    return Done;
+}
+
+int heroRetrain(hero& self, Call& c)
+{
+    const int from = c.args[0], into = c.args[1];
+    if (unsigned(from) >= kNumSecSkills || unsigned(into) >= kNumSecSkills)
+        return fault(c, "unknown secondary skill");
+    const Undressed bare(&self);
+    const int rank = min(3, int(self.SSLevel[from]));
+    const bool joined = handles(onWarfare) && warfareMember(from);
+    if (!rank || self.SSLevel[into] || from == into || (joined && warfareMember(into)))
+        return refuse(c, "the hero has to know the one skill and lack the other");
+    for (int i = 0; i < kNumSecSkills; ++i)
+        if (i == from || (joined && warfareMember(i)))
+            setSkill(&self, i, 0);
+    setSkill(&self, into, rank);
+    return Done;
+}
+
 int heroNecromancy(hero& self, Call& c) { return number(c, int(self.GetNecromancyFactor(false) * 100.0f)); }
 int heroFreeSkills(hero& self, Call& c) { return number(c, max(0, maxSkills() - learnedSkills(&self))); }
 int heroLevelStep(hero& self, Call& c) { return number(c, self.GetExperienceIncrement()); }
@@ -816,12 +846,6 @@ int heroTeleport(hero& self, Call& c)
     // The way to the new place may have changed with the map.
     settle();
     gpAdvManager->TeleportTo(&self, squarePoint(c.args[0]), NULL, false, true, false);
-    return Done;
-}
-
-int heroReviewClass(hero& self, Call&)
-{
-    reviewCareer(&self, self.playerOwner == giCurPlayer && gpGame->IsLocalHuman(giCurPlayer));
     return Done;
 }
 

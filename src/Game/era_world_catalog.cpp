@@ -598,6 +598,24 @@ int artifactBan(TArtifactTraits&, Call& c)
 
 int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }
 int artifactSet(TArtifactTraits& self, Call& c) { return number(c, self.m_comboType); }
+int artifactWhole(TArtifactTraits& self, Call& c)
+{
+    const int set = self.m_targetCombo;
+    return number(c, unsigned(set) < kNumCombinationArtifacts ? int(g_combinationArtifacts[set].m_artifactId) : -1);
+}
+
+int artifactParts(TArtifactTraits&, Call& c)
+{
+    for (int set = 0; set < kNumCombinationArtifacts; ++set)
+        if (g_combinationArtifacts[set].m_artifactId == c.id) {
+            for (int id = 0; id < kNumArtifactTypes; ++id)
+                if (g_combinationArtifacts[set].m_components[id])
+                    append(c, id);
+            break;
+        }
+    return Done;
+}
+
 int artifactPart(TArtifactTraits& self, Call& c) { return number(c, self.m_targetCombo); }
 int artifactOffer(TArtifactTraits&, Call& c)
 {

@@ -179,7 +179,7 @@
     },
     "events": {
       "Warfare": "machine_skills.warfare",
-      "HeroLevel": "machine_skills.offer",
+      "HeroNumber": {"rule": "machine_skills.offer", "when": {"what": "joinedSkill"}},
       "Configuring": {"rule": "machine_skills.skillName", "priority": -10000}
     }
   }

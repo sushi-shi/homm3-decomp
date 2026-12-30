@@ -1,5 +1,4 @@
 --!strict
-local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
@@ -141,31 +140,6 @@ local function advance(open: {Opening}, chosen: number, previous: number): numbe
     return if best and previous ~= 5 then best.path else chosen
 end
 
-local function choose(hero: Career.Hero, info: E.ClassInfo, review: Career.Review,
-    chosen: number, previous: number): number
-    local open = openings(chosen, info)
-    if not (A.enabled(A.ChooseCareer) and hero.facts.human) then return advance(open, chosen, previous) end
-    local options: {Career.Option} = {}
-    for _, option in ipairs(if review.interactive then open else {}) do
-        local line = title(option.path, option.level)
-        for i = 0, 2 do
-            if bit32.btest(option.path, bit32.lshift(1, i)) then
-                line ..= " " .. tostring(info.points[i]) .. "/" .. tostring(info.thresholds[2])
-            end
-        end
-        table.insert(options, {path = option.path, label = line})
-    end
-    if #options == 0 then return chosen end
-
-    local text = T.advanced_classes.career
-    local selected = Career.choose(review, text.choose({hero = hero.name}), options, text.nextLevel(), {
-        {levels = 2, label = text.waitLevels({levels = 2})},
-        {levels = 5, label = text.waitLevels({levels = 5})},
-        {levels = 1000, label = text.keepChoice()},
-    })
-    return if selected == 0 then chosen else selected
-end
-
 local function outline(name: string, chosen: number, level: number, info: Tally): string
     local summary = name .. " - " .. title(chosen, level) .. "\n"
     for i = 0, 2 do
@@ -174,42 +148,12 @@ local function outline(name: string, chosen: number, level: number, info: Tally)
     return summary .. "\nMaster " .. tostring(info.thresholds[2]) .. "   Grandmaster " .. tostring(info.thresholds[3])
 end
 
-local function career(hero: Career.Hero, info: E.ClassInfo, review: Career.Review?)
-    local ranks, facts = hero.ranks, hero.facts
-    local joined = G.enabled("warfare")
-    scores(hero.id, hero.level, hero.limit, ranks, facts, info, joined)
-
-    -- Only a class active before this level unlocks its higher offers.
-    local master, grand = info.thresholds[2], info.thresholds[3]
-    local chosen = if facts.chosen <= #pathName then facts.chosen else 0
-    local before = standing(chosen, info.points, master, grand)
-    local open = A.enabled(A.OpenMastery)
-    for id = 0, 27 do
-        local track = careers[Skills.careerSkill(id, joined)].track
-        local eligible = (track == 0 or bit32.btest(track, before.path)) and ranks[id] < before.level
-        info.permitted[id] = ranks[id] >= 3 and ranks[id] < 5 and (open or eligible)
-    end
-    if review then chosen = choose(hero, info, review, chosen, before.level) end
-    local current = standing(chosen, info.points, master, grand)
-    local gained = bit32.btest(current.path, bit32.bnot(facts.path))
-    Career.promote(hero, info, chosen, current.level, current.path, gained)
-    info.oldIcons = A.enabled(A.ClassicIcons)
-    if current.path ~= 0 then
-        info.title = title(current.path, current.level)
-    elseif explorer(hero.id) then
-        info.title = professions[facts.profession // 2 + 1]
-    end
-    local summary = outline(hero.name, chosen, current.level, info)
-    info.heading = summary .. "\n\n" .. careerBenefits(current.path)
-    info.notice = summary
-end
-
 -- The class of a hero with the skills, the items and the officer of this
 -- moment. "chosen" are the tracks the hero took and "path" those that count.
 -- "level" is 4 for a Master of them, 5 for a Grandmaster, 0 without one.
 type Following = Tally & {path: number, level: number, points: {number}, skills: {number}, chosen: number}
-local function follow(hero: W.Hero): Following
-    local chosen = Careers.path:get(hero)
+local function follow(hero: W.Hero, path: number?): Following
+    local chosen = path or Careers.path:get(hero)
     if chosen < 0 or chosen > #pathName then chosen = 0 end
     local ranks: {number}, equipped: {number} = {}, {}
     for id = 0, 27 do ranks[id] = hero:rank(id) end
@@ -230,32 +174,61 @@ local function following(hero: W.Hero): {path: number, level: number}
     return follow(hero)
 end
 
--- The class follows the skills and the regalia. Nobody is asked: a person who
--- chooses the classes keeps the last choice.
-local function review(hero: W.Hero)
-    local my = follow(hero)
-    local chosen = my.chosen
-    local person = hero.owner ~= nil and hero.owner.human
-    if Careers.one("delay"):get(hero) <= hero.level and not (person and A.enabled(A.ChooseCareer)) then
-        chosen = advance(openings(chosen, my), chosen, my.level)
-    end
-    local now = standing(chosen, my.points, my.thresholds[2], my.thresholds[3])
-    Careers.path:set(hero, chosen)
-    Careers.one("shownPath"):set(hero, now.path)
-    Careers.one("shownLevel"):set(hero, now.level)
-end
-
-local function dressed(e: E.Equipped, _: E.EquippedResult)
-    if not e.hero.guest and Careers.path:get(e.hero) > 0 then review(e.hero) end
-end
-
 -- The title and the points of a hero in a few lines.
 local function summary(hero: W.Hero, my: Following): string
     return outline(hero.name, my.chosen, my.level, my)
 end
 
+local function stand(hero: W.Hero, chosen: number): Career.Standing
+    local my = follow(hero, chosen)
+    return {
+        chosen = my.chosen, path = my.path, level = my.level,
+        title = if my.path ~= 0 then title(my.path, my.level)
+            elseif explorer(hero.id) then professions[hero.profession // 2 + 1] else "",
+        about = summary(hero, my) .. "\n\n" .. careerBenefits(my.path),
+    }
+end
+
+-- With an option of the game the player decides.
+local function choose(hero: W.Hero, now: Career.Standing, ask: boolean): number
+    local my = follow(hero, now.chosen)
+    local open = openings(now.chosen, my)
+    if not (A.enabled(A.ChooseCareer) and hero.owner and hero.owner.human) then return advance(open, now.chosen, now.level) end
+    if not ask or #open == 0 then return now.chosen end
+    local options: {Career.Option} = {}
+    for _, option in ipairs(open) do
+        local line = title(option.path, option.level)
+        for i = 0, 2 do
+            if bit32.btest(option.path, bit32.lshift(1, i)) then
+                line ..= " " .. tostring(my.points[i]) .. "/" .. tostring(my.thresholds[2])
+            end
+        end
+        table.insert(options, {path = option.path, label = line})
+    end
+    local text = T.advanced_classes.career
+    local selected = Career.choose(hero, text.choose({hero = hero.name}), options, text.nextLevel(), {
+        {levels = 2, label = text.waitLevels({levels = 2})},
+        {levels = 5, label = text.waitLevels({levels = 5})},
+        {levels = 1000, label = text.keepChoice()},
+    })
+    return if selected == 0 then now.chosen else selected
+end
+
+-- The skills that a level may raise above Expert, as bits. A class gives
+-- them up to its own rank, one option of the game all of them.
+local function promotable(hero: W.Hero): number
+    local my, bits = follow(hero), 0
+    local open, joined = A.enabled(A.OpenMastery), G.enabled("warfare")
+    for id = 0, 27 do
+        local rank, track = my.skills[id], careers[Skills.careerSkill(id, joined)].track
+        local eligible = (track == 0 or bit32.btest(track, my.path)) and rank < my.level
+        if rank >= 3 and rank < 5 and (open or eligible) then bits = bit32.bor(bits, bit32.lshift(1, id)) end
+    end
+    return bits
+end
+
 return table.freeze({
-    following = following, follow = follow, review = review, dressed = dressed, summary = summary,
+    following = following, follow = follow, summary = summary,
     careers = table.freeze(careers), pathName = pathName, explorer = explorer, title = title,
-    careerBenefits = careerBenefits, standing = standing, career = Career.paths(career),
+    careerBenefits = careerBenefits, standing = standing, stand = stand, choose = choose, promotable = promotable,
 })

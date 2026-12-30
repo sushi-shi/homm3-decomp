@@ -3,10 +3,16 @@
     "description": "Join the Lantern Guild as a Roadwarden or Stargazer. Skills and worn relics determine rank. Right-click a hero's name to inspect the two paths.",
     "exclusive": "careers",
     "events": {
-      "HeroSheet": "lanterns.sheet",
-      "HeroCommand": "lanterns.command",
-      "HeroLevel": "lanterns.level",
-      "Clicked": {"rule": "lanterns.inspect", "when": {"screen": "hero", "right": true}}
+      "MapPrepared": "lanterns.prepared",
+      "TurnStarted": "lanterns.morning",
+      "LevelGained": [{"rule": "lanterns.gained", "priority": 100}, "lanterns.lesson"],
+      "LevelSettled": "lanterns.settled",
+      "ScreenOpened": {"rule": "lanterns.opened", "when": {"screen": "hero"}},
+      "HeroText": {"rule": "lanterns.title", "when": {"what": "class"}},
+      "Clicked": [
+        {"rule": "lanterns.inspect", "when": {"screen": "hero", "item": "name", "right": true}},
+        {"rule": "lanterns.inspect", "when": {"screen": "hero", "item": "classLabel", "right": true}}
+      ]
     },
     "messages": {
       "offer": "{{The Lantern Guild}}\n\n{hero}, choose a lifelong post. A Roadwarden guards the roads. A Stargazer charts the night sky.",

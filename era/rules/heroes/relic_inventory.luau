@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -6,7 +7,7 @@ local W = require("../api/world")
 -- The weekly gifts of worn relics that a hero has stopped, one bit for each.
 local stopped = State.hero("relic_gifts.stopped")
 
-local spell = require("../api/catalog").spell
+local spell = C.spell
 
 -- A note of a rule below what the game says about an artifact, once and only
 -- as long as there is room.
@@ -19,21 +20,20 @@ local function append(id: number, note: string)
     end
 end
 
--- Right-click asks for confirmation. The second call updates the preference
--- after the game has checked the owner, physical slot and current switch.
-local function toggle(e: E.HeroCommand, r: E.HeroCommandResult, mask: number): boolean
-    if e.control ~= "artifact" or not e.right or not e.down or e.held >= 0 or e.artifact.packed
-        or e.owner < 0 or e.owner ~= e.viewer or (e.view ~= "hero" and e.view ~= "meeting")
-        or (e.phase ~= "start" and e.phase ~= "accept") then return false end
-    r.mask = mask
-    r.disable = not bit32.btest(e.artifact.switches, mask)
-    r.action = if e.phase == "start" then "confirm" else "preference"
-    local hero = W.game:hero(e.hero)
-    if e.phase == "accept" and hero then
-        local others = bit32.band(stopped:get(hero), bit32.bnot(mask))
-        stopped:set(hero, if r.disable then bit32.bor(others, mask) else others)
+-- A right click on a worn relic asks whether its weekly gift shall stop, or
+-- begin again. `prompt` gets the text for either way.
+local function toggle(e: E.Clicked, r: E.ClickedResult, relic: number, mask: number,
+    prompt: (stop: boolean, description: string) -> string)
+    local hero = e.hero
+    local piece = if hero then hero:holds(e.slot + 1) else nil
+    if r.handled or not hero or not hero.owner or not hero.owner.present or not piece or piece.artifact ~= relic
+        or W.ui.held >= 0 then return end
+    r.handled = true
+    local bits = stopped:get(hero)
+    local stop = not bit32.btest(bits, mask)
+    if W.ui:ask(prompt(stop, piece.description), {C.picture.artifact, relic}) then
+        stopped:set(hero, bit32.bxor(bits, mask))
     end
-    return e.phase == "start"
 end
 
 local function paused(hero: W.Hero, mask: number): boolean

@@ -82,7 +82,6 @@ set(era_sources
   era_panels.cpp
   era_rounds.cpp
   era_modes.cpp
-  era_human_ai.cpp
   era_mixed.cpp
   era_trainer.cpp
   era_editor.cpp
@@ -165,7 +164,6 @@ set(era_sources
   era_deploy.cpp
   era_world.cpp
   era_rules.cpp
-  era_level_window.cpp
   era_window.cpp
   era_buttons.cpp
   era_dialog.cpp)

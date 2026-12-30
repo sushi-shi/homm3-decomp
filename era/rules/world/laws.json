@@ -58,7 +58,8 @@
       ],
       "Visited": {"rule": "law_effects.pickUp", "priority": 10000},
       "Clicked": {"rule": "law_effects.review", "when": {"screen": "hero", "item": "questLog", "right": false}},
-      "HeroLevel": {"rule": "law_effects.gifts", "priority": 600}
+      "LevelGained": {"rule": "law_effects.levelGained", "priority": 600},
+      "LevelSettled": {"rule": "law_effects.levelSettled", "priority": 600}
     },
     "attributes": ["chance", "health", "growth", "power", "reward", "limit"],
     "bindings": [

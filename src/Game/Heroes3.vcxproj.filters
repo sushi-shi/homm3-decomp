@@ -333,9 +333,6 @@
     <ClCompile Include="era_hits.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_human_ai.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_input.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -352,9 +349,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_language_window.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_level_window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_levels.cpp">
@@ -1301,9 +1295,6 @@
     <ClInclude Include="..\..\include\Game\era_hits.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_human_ai.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_input.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1323,9 +1314,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_language_window.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_level_window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_levels.h">

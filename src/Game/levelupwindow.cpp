@@ -71,17 +71,13 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill, const char* les
 
     const i32 choices[2] = {first_choice, second_choice};
     Era::SkillCard cards[2];
-    Era::HeroSheetResult sheet;
-    Era::levelSkills(thisHero, gained_skill, choices, 2, cards, sheet);
+    Era::offerCards(choices, 2, cards);
     const char* skillArt = first_choice >= 0 ? Era::skillSheet("secskill.def") : NULL;
     const bool banked = gained_skill == NO_SKILL_CHOICE;
-    if (banked) {
-        strcpy(gText, sheet.primary);
-        if (lesson[0])
-            strcat(gText, "\n");
-    } else {
+    // Without a primary skill the lesson has a rule's words for it.
+    gText[0] = 0;
+    if (!banked)
         sprintf(gText, "%s +1", gStatNames[gained_skill]);
-    }
     strcat(gText, lesson);
     Widgets.push_back(new textWidget(
         23, banked ? 190 : 242, 339, banked ? 75 : 23, gText, "medfont.fnt", font::PRIMARY,

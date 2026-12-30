@@ -7,8 +7,6 @@ class town;
 class armyGroup;
 namespace Era {
 struct Career;
-struct ClassFacts;
-void snapshotClassFacts(const hero& h, ClassFacts& facts);
 struct Adventurer;
 void adventurer(const hero* who, Adventurer& info);
 // What the ranks of the skills give for this scenario, see `rules:skillPower`.
@@ -23,7 +21,6 @@ int teachLevel(const hero* who);
 int learnLevel(const hero* who);
 int raisedCreature(const hero* h, int original);
 float raisingFactor(const hero* h, float power);
-bool chooseUndead(hero* h);
 enum { kMaxCareerPath=255 };
 enum CareerField {
     ChosenPath=28, DelayedChoice, ActivePath=31, ActiveLevel,
@@ -71,15 +68,7 @@ int skillPicture(const hero* who, int skill);
 const char* skillSheet(const char* name);
 const char* skillText(const hero* who, int skill);
 void getCareer(const hero* who, Career& state);
-void reviewCareer(hero* who, bool interactive);
-// The portraits of the classes on this map.
-const char* occupation(const hero* who);
-bool careerInfo(hero* who, int view, bool popup=false);
-bool showHeroNote(const hero* who, int topic, bool popup);
-// An offer of this value is left to the game's own draw.
-enum { GameOffer=-2 };
 struct LevelPlan;
-void prepareLevel(hero* who, LevelPlan& plan);
-bool careerPromotion(hero* who, LevelPlan& plan, int first, int second);
+bool rankedLevel(hero* who, LevelPlan& plan, const char* note, const int* offered);
 }
 #endif

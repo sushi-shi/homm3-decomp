@@ -353,7 +353,7 @@ int heroRole(Press& e, int id)
         return place(e, TargetArtifact, id - Card::ARTIFACT_UNDERLAY_FIRST_ID);
     if (id >= Card::BACKPACK_SLOT_0_ID && id <= Card::BACKPACK_SLOT_4_ID)
         return place(e, TargetBackpack, id - Card::BACKPACK_SLOT_0_ID);
-    return TargetNone;
+    return id ? TargetNone : TargetBackground;
 }
 
 int townRole(Press& e, int id)
@@ -596,6 +596,13 @@ bool buildingClicked(town& city, int building, bool right)
            clicked(at, right, keys, NULL, PanelPriority - 1, INT_MIN);
 }
 
+bool meetingSkill(const hero& who, int skill, bool right)
+{
+    ScreenPlace at(MeetingScreen, TargetSkill, skill);
+    at.who = &who;
+    return clicked(at, right, gpInputManager ? gpInputManager->GetCurrQuals() : 0, NULL);
+}
+
 bool heldKey(int key)
 {
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
@@ -653,9 +660,6 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         if (addedButton(msg.codeY)) {
             if (!buttonOwner(screen, msg.codeY, owner))
                 return false;
-            if (screen == HeroScreen && selected && heroWin && subscribed(onHeroCommand, owner.module.c_str()) &&
-                heroButton(selected, owner, e.down, e.device == InputRight, msg.qualifier))
-                return true;
             e.role = TargetButton;
         } else {
             e.role = roleOf(e, msg);

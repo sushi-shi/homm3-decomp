@@ -15,8 +15,7 @@
       "chooseAmount": "How many points should be spent? (1-{limit:int})"
     },
     "events": {
-      "HeroLevel": {"rule": "hero_points.bank", "priority": 430},
-      "HeroSheet": "hero_points.showBalance",
+      "LevelOffered": {"rule": "hero_points.bank", "priority": 430},
       "Clicked": {"rule": "hero_points.spend", "priority": 200,
                   "when": {"screen": "hero", "item": "primary", "shift": true, "right": false}}
     },
@@ -33,8 +32,12 @@
       "stop": "Stop raising the dead after battle for this hero?"
     },
     "events": {
-      "HeroCommand": {"rule": "hero_points.necromancy", "priority": 300},
-      "HeroSheet": {"rule": "hero_points.disabledLabel", "priority": -200}
+      "Clicked": [
+        {"rule": "hero_points.necromancy", "priority": 300, "when": {"screen": "hero", "item": "skill", "ctrl": true, "right": false}},
+        {"rule": "hero_points.necromancy", "priority": 300, "when": {"screen": "meeting", "item": "skill", "ctrl": true, "right": false}}
+      ],
+      "HeroNumber": {"rule": "hero_points.raising", "priority": -9000, "when": {"what": "raising"}},
+      "HeroText": {"rule": "hero_points.disabledLabel", "priority": -200, "when": {"what": "skill"}}
     }
   },
   "skill_page_controls": {

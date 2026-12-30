@@ -188,7 +188,6 @@ int locatorRow(const playerData* player, bool towns, int id);
 // Moves a hero or a town to a row from 1 of its owner's list.
 bool moveLocator(int owner, bool towns, int id, int row);
 int townUpgrade(const town* site, int unit, int ordinary);
-bool necromancyDisabled(int id);
 void countSkills(int player);
 void recountSkills(hero& who);
 bool allowedSaveSlot(const char* name);

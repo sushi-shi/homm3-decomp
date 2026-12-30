@@ -370,22 +370,41 @@ local function ambush(e: E.Visiting, r: E.VisitingResult)
     end
 end
 
-local function gifts(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.setup or not Laws.holds("levelGift") then return end
-    if e.phase ~= (if e.human then "batch" else "enter") then return end
-    local count = e.level - e.previous
-    if count < 1 or count > #r.qualities then return end
+-- A person's hero gets the gifts of several levels together at the end.
+local giftFrom = State.hero("laws.giftFrom")
+local function award(hero: W.Hero, from: number, to: number)
+    local owner = hero.owner
+    local human = owner ~= nil and owner.human
+    local found: {number} = {}
+    for level = from, to do
+        local id = game:drawArtifact(G.measure("limit", 0, {rank = if human then 1 else 0, level = level, low = 1, high = 4}))
+        if id and hero:equip(id) then table.insert(found, id) end
+    end
+    if not owner or not owner.present then return end
+    for first = 1, #found, 8 do
+        local pictures: {number} = {}
+        for i = first, math.min(#found, first + 7) do
+            table.insert(pictures, C.picture.artifact)
+            table.insert(pictures, found[i])
+        end
+        W.ui:message(if #pictures > 2 then L.severalGifts({hero = hero.name}) else L.singleGift({hero = hero.name}), pictures)
+    end
+end
 
-    r.action = "gifts"
-    for i = 0, count - 1 do
-        r.qualities[i] = G.measure("limit", 0, {
-            rank = if e.human then 1 else 0, level = e.previous + i + 1, low = 1, high = 4,
-        })
+local function levelGained(e: E.LevelGained, _: E.LevelGainedResult)
+    if e.setup or not Laws.holds("levelGift") then return end
+    if e.hero.owner and e.hero.owner.human then
+        if giftFrom:get(e.hero) == 0 then giftFrom:set(e.hero, e.level) end
+    else
+        award(e.hero, e.level, e.level)
     end
-    if e.interactive then
-        r.single = L.singleGift({hero = e.name})
-        r.multiple = L.severalGifts({hero = e.name})
-    end
+end
+
+local function levelSettled(e: E.LevelSettled, _: E.LevelSettledResult)
+    local from = giftFrom:get(e.hero)
+    if from == 0 or e.more > 0 then return end
+    giftFrom:set(e.hero, 0)
+    award(e.hero, from, e.level)
 end
 
 -- The Quest Log lists the laws first.
@@ -395,5 +414,5 @@ end
 
 return table.freeze({
     begin = begin, loaded = loaded, day = day, morning = morning, travel = travel, conceal = conceal,
-    approach = approach, pickUp = pickUp, ambush = ambush, gifts = gifts, review = review,
+    approach = approach, pickUp = pickUp, ambush = ambush, levelGained = levelGained, levelSettled = levelSettled, review = review,
 })

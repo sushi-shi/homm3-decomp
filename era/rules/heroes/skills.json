@@ -176,7 +176,7 @@
       "StackTurn": "signature_spells.turn",
       "BattleEnded": "signature_spells.close",
       "TroopStats": {"rule": "hero_talents.hardened", "priority": 200},
-      "HeroSheet": "hero_talents.describe"
+      "HeroText": {"rule": "hero_talents.describe", "when": {"what": "specialtyNote"}}
     },
     "attributes": ["power", "health", "reward"],
     "bindings": [

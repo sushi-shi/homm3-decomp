@@ -22,19 +22,13 @@ local function points(amount: number): string
     return tostring(whole) .. "." .. pad .. tostring(fraction)
 end
 
-local function bank(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "award" or not e.human or e.setup or e.third or e.banked or G.enabled("third_class") then return end
-    local hero = assert(W.game:hero(e.hero))
-    banked:set(hero, banked:get(hero) + credits(e.scholar))
-    r.action = "grant"
-    r.banked = true
-end
-
-local function showBalance(e: E.HeroSheet, r: E.HeroSheetResult)
-    local hero = W.game:hero(e.id)
-    if e.view == "level" and e.banked and hero and not G.enabled("third_class") then
-        r.primary = T.custom_primary.spendHint({points = points(banked:get(hero))})
-    end
+-- The point of a level goes to the bank, and Scholar can make it more.
+local function bank(e: E.LevelOffered, r: E.LevelOfferedResult)
+    local hero = e.hero
+    if e.setup or r.handled or r.primary < 0 or not hero.owner or not hero.owner.human or G.enabled("third_class") then return end
+    banked:set(hero, banked:get(hero) + credits(hero:skill(C.skill.scholar)))
+    r.primary = -1
+    r.words = T.custom_primary.spendHint({points = points(banked:get(hero))})
 end
 
 local function spend(e: E.Clicked, r: E.ClickedResult)
@@ -57,33 +51,30 @@ local function spend(e: E.Clicked, r: E.ClickedResult)
     ui:refresh()
 end
 
-local function necromancy(e: E.HeroCommand, r: E.HeroCommandResult)
-    if (e.view ~= "hero" and e.view ~= "meeting") or e.control ~= "skill" or e.part ~= "icon"
-        or e.skill ~= C.skill.necromancy or e.mastery == 0 or e.held >= 0 or not e.ctrl or not e.down
-        or e.right or e.owner < 0 or e.owner ~= e.viewer then return end
-    if e.phase == "start" then
-        local text = T.disable_necromancy
-        r.action = "confirm"
-        r.prompt = if e.disabled then text.resume() else text.stop()
-    elseif e.phase == "accept" then
-        r.action = "preference"
-    else
-        return
+-- A hero who raises nobody.
+local resting = State.hero("disable_necromancy.resting")
+local function necromancy(e: E.Clicked, r: E.ClickedResult)
+    local hero, text = e.hero, T.disable_necromancy
+    if not hero or not hero.owner or not hero.owner.present or e.slot ~= C.skill.necromancy or W.ui.held >= 0 then return end
+    r.handled = true
+    local off = resting:on(hero)
+    if W.ui:ask(if off then text.resume() else text.stop(), {C.picture.skill, 3 * C.skill.necromancy + 5}) then
+        resting:mark(hero, not off)
+        W.ui:refresh()
     end
-    r.disable = not e.disabled
 end
 
-local function disabledLabel(e: E.HeroSheet, r: E.HeroSheetResult)
-    if not e.raisingDisabled or e.owner ~= e.viewer or not r.layout then return end
-    if e.view ~= "hero" and e.view ~= "preview" and e.view ~= "meeting" and e.view ~= "overview" then return end
-    for i = 0, e.places - 1 do
-        if r.slots[i].skill == C.skill.necromancy then
-            r.slots[i].label = T.disable_necromancy.disabled()
-        end
+local function raising(e: E.HeroNumber, r: E.HeroNumberResult)
+    if resting:on(assert(e.hero)) then r.value = 0 end
+end
+
+local function disabledLabel(e: E.HeroText, r: E.HeroTextResult)
+    if e.id == C.skill.necromancy and resting:on(e.hero) and e.hero.owner and e.hero.owner.present then
+        r.title = T.disable_necromancy.disabled()
     end
 end
 
 return table.freeze({
-    credits = credits, points = points, bank = bank, showBalance = showBalance, spend = spend,
-    necromancy = necromancy, disabledLabel = disabledLabel,
+    credits = credits, points = points, bank = bank, spend = spend,
+    necromancy = necromancy, raising = raising, disabledLabel = disabledLabel,
 })

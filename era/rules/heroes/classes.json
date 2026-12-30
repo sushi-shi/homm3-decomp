@@ -403,10 +403,11 @@
     "events": {
       "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
       "Equipped": [
-        "career_gear.equipped", {"rule": "career_progression.dressed", "priority": -1000, "when": {"battle": false}}
+        "career_gear.equipped", {"rule": "class_career.dressed", "priority": -1000, "when": {"battle": false}}
       ],
       "MapPrepared": [
         {"rule": "career_skills.skillRates", "priority": 30000},
+        {"rule": "class_career.prepared", "priority": 6900},
         {"rule": "career_skills.disposition", "priority": 6850}
       ],
       "Ready": [
@@ -427,7 +428,8 @@
         {"rule": "career_skills.raised", "when": {"what": "raised"}},
         {"rule": "career_skills.raising", "when": {"what": "raising"}},
         {"rule": "career_gear.study", "when": {"what": "eagleEye"}},
-        {"rule": "career_gear.surge", "when": {"what": "battlePower"}}
+        {"rule": "career_gear.surge", "when": {"what": "battlePower"}},
+        {"rule": "class_career.cap", "when": {"what": "skillCap"}}
       ],
       "HeroesMeet": "career_skills.meeting",
       "DayStarted": [
@@ -442,7 +444,10 @@
         {"rule": "officer_growth.cast", "when": {"order": "creatureSpell"}},
         {"rule": "officer_aura.ordered", "priority": -9000}
       ],
-      "Describing": {"rule": "class_machines.describeStack", "when": {"screen": "battle", "item": "field", "popup": true}},
+      "Describing": [
+        {"rule": "class_machines.describeStack", "when": {"screen": "battle", "item": "field", "popup": true}},
+        {"rule": "class_details.artifact", "when": {"screen": "hero", "item": "artifact", "popup": true}}
+      ],
       "BattleDamage": "career_mastery.damage",
       "BattleEffects": "class_effects.effects",
       "SpellBook": "class_spell_book.open",
@@ -463,15 +468,20 @@
       "BattleAction": {"rule": "class_strike.action", "priority": 550},
       "BattleStrike": {"rule": "class_strike.strike", "priority": 600},
       "BattleEstimate": "class_spell_hits.estimate",
-      "HeroLevel": {"rule": "class_controls.levelUp", "priority": 550},
-      "HeroSheet": "class_controls.personSheet",
-      "HeroCommand": "class_controls.personControl",
+      "LevelGained": [{"rule": "class_career.gained", "priority": 560}, {"rule": "class_career.lessons", "priority": 550}],
+      "LevelOffered": {"rule": "career_lessons.careerOffers", "priority": 550},
+      "LevelSettled": {"rule": "class_career.settled", "priority": 550},
+      "HeroText": [
+        {"rule": "class_career.title", "priority": -10, "when": {"what": "class"}},
+        {"rule": "class_details.note", "priority": 100, "when": {"what": "specialtyNote"}}
+      ],
       "TurnStarted": [
         {"rule": "class_controls.introduction", "priority": 19000},
         {"rule": "class_mornings.morning", "priority": 11790},
         {"rule": "class_mornings.income", "priority": 11780},
         {"rule": "class_mornings.followers", "priority": 11770},
         {"rule": "class_calendar.forecast", "priority": 11700},
+        {"rule": "class_career.morning", "priority": 11795},
         "class_bonuses.began"
       ],
       "TurnEnded": [{"rule": "class_controls.evening", "priority": 1250}, "class_bonuses.ended"],
@@ -492,6 +502,11 @@
          "when": {"screen": "adventure", "item": "kingdom", "right": true}},
         {"rule": "class_controls.weekNote", "priority": -100, "when": {"screen": "adventure", "item": "endTurn", "right": true}},
         {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "hero"}},
+        {"rule": "class_career.inspect", "priority": -100, "when": {"screen": "hero", "item": "name", "right": true}},
+        {"rule": "class_career.inspect", "priority": -100, "when": {"screen": "hero", "item": "classLabel", "right": true}},
+        {"rule": "career_skills.chooseUndead", "when": {"screen": "hero", "item": "skill", "right": false}},
+        {"rule": "class_machines.inspect", "when": {"screen": "hero", "item": "artifact", "right": true}},
+        {"rule": "class_machines.inspect", "when": {"screen": "meeting", "item": "artifact", "right": true}},
         {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "meeting", "item": "mana"}},
         {"rule": "time_market.menu", "when": {"screen": "townMenu", "item": "button", "button": "ac.time"}},
         {"rule": "time_market.inspect", "priority": -150, "when": {"screen": "town", "item": "building", "slot": 14, "right": true}}
@@ -501,7 +516,10 @@
         {"rule": "nobility.depart", "priority": -2000},
         {"rule": "class_scouting.scout", "priority": -1000}
       ],
-      "ScreenOpened": {"rule": "class_controls.townServices", "when": {"screen": "townMenu"}},
+      "ScreenOpened": [
+        {"rule": "class_controls.townServices", "when": {"screen": "townMenu"}},
+        {"rule": "class_career.opened", "priority": 100, "when": {"screen": "hero"}}
+      ],
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
       "BattleSetup": [{"rule": "officer_growth.begin", "priority": 10000}, {"rule": "class_machines.deploy", "priority": -5000}],
       "BattleStarted": [{"rule": "class_machines.muster", "priority": -5000}, {"rule": "officer_aura.start", "priority": -9000}],
@@ -542,8 +560,7 @@
     "events": {
       "HeroText": {"rule": "career_lessons.classTitle", "when": {"what": "class"}},
       "MapRead": {"rule": "career_lessons.healers", "priority": 1000},
-      "HeroLevel": {"rule": "career_lessons.threeChoices", "priority": 420},
-      "HeroSheet": "career_lessons.threeTitles"
+      "LevelOffered": {"rule": "career_lessons.threeChoices", "priority": 420}
     },
     "bindings": [
       {"name":"signature","term":{"op":"add","n":2000},"at":[{"on":"attribute","stat":"chance"}]}

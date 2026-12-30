@@ -623,20 +623,6 @@ void learned(const hero& who)
     World::settle();
 }
 
-void levelGained(const hero& who, char* note, unsigned size)
-{
-    if (!handles(onLevelGained) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
-        return;
-    LevelGained e = { who.id, who.Level, gbInNewGameSetup != 0 };
-    LevelGainedResult r = {{0}};
-    const bool answered = emit(e, r);
-    World::settle();
-    if (!answered || !r.note[0])
-        return;
-    strncpy(note, r.note, size - 1);
-    note[size - 1] = 0;
-}
-
 bool described(const NewmapCell* cell, const type_point& at, const hero* who, int player)
 {
     char text[sizeof(((LookingResult*)0)->text)] = "";
@@ -887,11 +873,11 @@ static void copyText(char* out, unsigned size, const char* text)
     out[size - 1] = 0;
 }
 
-static bool heroText(const hero& who, int what, HeroTextResult& r)
+static bool heroText(const hero& who, int what, HeroTextResult& r, int id = -1)
 {
     if (!handles(onHeroText) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
         return false;
-    HeroText e = { what, who.id };
+    HeroText e = { what, who.id, id };
     return emit(e, r);
 }
 
@@ -910,6 +896,36 @@ void specialtyText(const hero& who, char* title, unsigned titleSize, char* text,
         return;
     copyText(title, titleSize, r.title);
     copyText(text, textSize, r.text);
+}
+
+void specialtyNote(const hero& who, char* text, unsigned size)
+{
+    HeroTextResult r = {{0}};
+    copyText(r.text, sizeof(r.text), text);
+    if (heroText(who, HeroTextSpecialtyNote, r))
+        copyText(text, size, r.text);
+}
+
+void skillLabel(const hero& who, int skill, char* text, unsigned size)
+{
+    HeroTextResult r = {{0}};
+    copyText(r.title, sizeof(r.title), akSSkillTraits[skill].m_name);
+    copyText(text, size, heroText(who, HeroTextSkill, r, skill) ? r.title : akSSkillTraits[skill].m_name);
+}
+
+bool artifactPopup(const hero& who, int artifact, std::string& text)
+{
+    char shown[1400];
+    if (text.size() >= sizeof(shown))
+        return false;
+    strcpy(shown, text.c_str());
+    ScreenPlace at(HeroScreen, TargetArtifact);
+    at.id = artifact;
+    at.who = &who;
+    if (!describing(at, true, shown, sizeof(shown)))
+        return false;
+    text = shown;
+    return true;
 }
 
 void bandStrikes(const type_point& at, const hero& prey, bool human)

@@ -22,6 +22,5 @@ public:
 private:
     bool m_previous;
 };
-void enableGear(int id);
 }
 #endif

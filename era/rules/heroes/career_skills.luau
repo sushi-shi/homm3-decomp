@@ -126,31 +126,25 @@ local function raising(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value //= 2
 end
 
-local function necromancy(e: E.HeroCommand, r: E.HeroCommandResult)
-    if e.view ~= "details" or e.skill ~= skill.necromancy or not e.interactive
-        or e.mastery == 0 or not A.enabled(A.UndeadChoices) then return end
-    local hero = assert(W.game:hero(e.hero))
-    local text = T.advanced_classes.training
-    if e.phase == "start" then
-        if chosenUndead(hero) == 0 then Careers.undead:set(hero, 0) end
-        r.action = "choose"
-        r.prompt = text.chooseUndead()
-    elseif e.phase == "input" and e.amount >= 1 and e.amount <= 6 then
-        r.action = "preference"
-        if canRaise(e.mastery, e.amount - 1) then r.amount = e.amount - 1 end
-    else
-        return
-    end
-    r.count = 7
-    r.cancel = 6
-    r.choices[0].label = text.usualUndead({creature = G.name("units", usualUndead(hero))})
+-- A click on Necromancy chooses the creature that a person's hero raises.
+local function chooseUndead(e: E.Clicked, r: E.ClickedResult)
+    local hero = e.hero
+    if not hero or not hero.owner or not hero.owner.present or e.slot ~= skill.necromancy or W.ui.held >= 0
+        or (e.ctrl and G.provider("raising_preference") ~= nil) or not A.enabled(A.UndeadChoices) then return end
+    r.handled = true
+    local text, rank = T.advanced_classes.training, hero:rank(skill.necromancy)
+    local current = chosenUndead(hero)
+    local rows = {text.usualUndead({creature = G.name("units", usualUndead(hero))})}
     for index, unit in ipairs(undead) do
         local name = G.name("units", unit)
-        r.choices[index].label = if canRaise(e.mastery, index)
-            then text.raiseUndead({creature = name, rate = rates[index]})
-            else text.lockedUndead({creature = name, rate = rates[index], rank = rankName[math.min(5, index + 2)]})
+        table.insert(rows, if canRaise(rank, index) then text.raiseUndead({creature = name, rate = rates[index]})
+            else text.lockedUndead({creature = name, rate = rates[index], rank = rankName[math.min(5, index + 2)]}))
     end
-    r.choices[6].label = "Cancel"
+    table.insert(rows, "Cancel")
+    local row = W.ui:radio(text.chooseUndead(), rows, current + 1)
+    if not row or row == #rows then return end
+    Careers.undead:set(hero, if canRaise(rank, row - 1) then row - 1 else 0)
+    W.ui:refresh()
 end
 
 -- Percent a specialty adds to its skill per hero level.
@@ -332,7 +326,7 @@ end
 return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
-    machines = machines, artillery = artillery, necromancy = necromancy,
+    machines = machines, artillery = artillery, chooseUndead = chooseUndead,
     skillRates = skillRates, loadedRates = loadedRates, levelBonus = levelBonus, march = march, longRange = longRange,
     factions = factions, teaching = teaching, raised = raised, raising = raising,
     meeting = meeting, maxMana = maxMana, nightMana = nightMana, dailyMana = dailyMana, firstMorning = firstMorning, morning = morning,

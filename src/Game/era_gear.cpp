@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_actor.h"
 #include "era_creatures.h"
 #include "era_dialog.h"
 #include "era_town_menu.h"
@@ -60,12 +61,5 @@ BattleGear::~BattleGear()
 }
 
 bool temporaryEquipment() { return s_temporary; }
-
-// A hero who starts anew has all weekly effects switched on (stdlib line 205).
-void enableGear(int id)
-{
-    if (unsigned(id)<kNumHeroes)
-        store(GearDisabled,id,0);
-}
 
 } // namespace Era

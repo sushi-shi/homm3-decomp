@@ -154,7 +154,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # mouse in a window that follows it, "outside" a click beside the window, and
 # "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
-                    "level nightTwo nightThree "
+                    "nightTwo nightThree "
                     "workshop goblinFind spellTraining")
 windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
@@ -195,9 +195,6 @@ inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-
 
 ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
 challenge = record("Challenge", day=stock)
-itemGain = Choice("none mana experience movement exchange")
-itemUse = record("ItemUse", gain=itemGain,
-                 slot=Range(0,63), packed=bool, amount=amount, days=Range(0,50))
 gift = record("Gift", unit=creatureId, count=stock)
 turnStep = Range(0, 65535)
 advanced = Range(0,5)
@@ -210,73 +207,11 @@ adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), lev
         primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
         victories=Array(stat,3))
 
-# A product already named in the visible description needs no second heading.
-artifactRecipe = record("ArtifactRecipe", item=Range(0,170), product=Range(-1,170), named=bool,
-                        count=Range(0,12), parts=Array(Range(0,170),12), inventory=inventory)
-# An inspected specialty. Base is the current localized text. The spell
-# fields describe WoG's free cast and its current battle interval.
-# For blessings subject is the emissary and amount its accumulated points.
-# Curses supplies the number of active effects. For a single fate, subject
-# is its icon, amount is its value and base is the localized duration.
-heroDetail = record("HeroDetail", topic=Choice("specialty luck mana diplomacy gathered artifact blessing curses fate"), leader=adventurer,
-                    name=Text(64), female=bool, ability=integer, subject=integer,
-                    tier=integer, upgrade=creatureId, attack=integer, defense=integer,
-                    base=Text(700),
-                    amount=integer, grail=bool, recipe=artifactRecipe,
-                    days=integer, permanent=bool)
-detailNote = record("DetailNote", text=Text(1400), picture=Range(-1,36), item=Range(0,200),
-                    cup=Range(0,6), showFates=bool)
-classFacts = record("ClassFacts", profession=Range(0,17), human=bool, chosen=careerPath,
-                    wait=bool, equipped=Array(Range(0,19),171), commander=integer, kills=stock,
-                    path=careerPath, standing=advanced)
-classInfo = record("ClassInfo", points=Array(Range(-100,10000),3), thresholds=Array(stat,4),
-                   chosen=careerPath, path=careerPath, level=advanced, promoted=bool,
-                   title=Text(36), permitted=Array(bool,28), shares=Array(integer,9),
-                   oldIcons=bool, notice=Text(120), heading=Text(400))
-heroChoice = record("HeroChoice", path=careerPath, delay=Range(0,1000), label=Text(144))
-heroView = Choice("hero preview meeting overview level career details")
-heroSlot = record("HeroSlot", skill=Range(-1, 27), rank=Range(0, 5), label=Text(64), grade=Text(36))
-# The sheet never applies a page change. Only level previews may use an
-# offered rank. Every other slot must match a learned rank in the snapshot.
-event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), viewer=Range(-1, 7),
-                        side=Range(0, 1), places=Range(0, 10), requested=Range(-1, 4), warfare=Range(0, 27),
-                        mastery=Array(mastery, 28), ranks=Array(Range(0, 5), 28), order=Array(Range(0, 28), 28),
-                        count=Range(0, 28), limit=Range(0, 28), hero=Text(32), profession=Text(48),
-                        level=integer, cap=integer, primary=Text(48), banked=bool,
-                        offers=Range(0, 3), choices=Array(Range(-1, 27), 3), promotions=Array(Range(0, 5), 3),
-                        career=classFacts, detail=heroDetail, raisingDisabled=bool,
-                        pageLimit=Range(0,4)),
-      dict(layout=bool, page=Range(0, 3), pages=Range(1, 4), total=Range(0, 28), slots=Array(heroSlot, 10),
-           news=Text(160), level=Text(80), profession=Text(80), primary=Text(128), offers=Text(120),
-           heroHint=Text(160), skillHint=Text(160), career=classInfo, detail=detailNote), query=True, preview=True)
-
-
 chance = Range(0, 99)
 
 
 improvements=Array(mastery,24)
 workshopPlan=record("Engineering", levels=improvements, maintained=stat, resisted=stat)
-# Equipped items and stacks share the leader's current upgrades. Healed
-# counts only a battle belonging to this hero.
-gearDetails=record("GearDetails", present=bool, leader=adventurer, plan=workshopPlan, mana=integer,
-                   maximum=integer, healed=stock)
-artifactControl = record("ArtifactControl", packed=bool, item=Range(-1,170), spell=Range(-1,69),
-                         level=integer, name=Text(96), quality=integer, switches=integer, learning=mastery,
-                         machines=amount, gear=gearDetails)
-# Only the listener that posed a question receives the answer. Values are
-# recalculated from the same live subject before accepting a final action.
-event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7), viewer=Range(-1, 7),
-                          side=Range(0, 1), control=Choice("skill button career artifact"), slot=Range(0, 63),
-                          part=Choice("icon name rank"), skill=Range(-1, 27), mastery=Range(0, 5),
-                          held=integer, ctrl=bool, shift=bool, alt=bool, right=bool, down=bool,
-                          button=Text(64), phase=Choice("start accept input"), amount=stock,
-                          disabled=bool, description=Text(900),
-                          name=Text(16), level=integer, limit=Range(0, 28), ranks=Array(advanced,28),
-                          career=classFacts, interactive=bool, artifact=artifactControl),
-      dict(action=Choice("pass consume notice confirm preference choose advance consumeItem"),
-           prompt=Text(1400), title=Text(96), amount=stock, price=stock, mask=stock, use=itemUse,
-           disable=bool, career=classInfo, delay=Range(0,1000),
-           count=Range(0,10), cancel=Range(0,9), choices=Array(heroChoice,10)), actions=True)
 
 
 damage = Range(0, 2147483647)
@@ -557,16 +492,29 @@ event("BandStrikes", dict(object=Ref("Object", always=True), hero=Ref("Hero", al
 # name of the class, which starts empty for the game's own and has 35
 # characters at most. "specialty" describes one that a rule gave: the title
 # starts as the name of the skill, spell, creature or resource it is about.
-heroText = Choice("class specialty")
-event("HeroText", dict(what=heroText, hero=Ref("Hero", always=True)), dict(title=Text(80), text=Text(420)), preview=True)
+# "specialtyNote" is what a click on the specialty tells, with the game's own
+# text at first. "skill" is the name of the skill "id" on the screens of this
+# hero.
+heroText = Choice("class specialty specialtyNote skill")
+event("HeroText", dict(what=heroText, hero=Ref("Hero", always=True), id=Range(-1,27)),
+      dict(title=Text(80), text=Text(1400)), preview=True)
 # A hero is given experience. "amount" is all of it and "kept" what is left
 # under the level limit of the map. "battle" tells that the hero is in a
 # battle or has just come out of it.
 event("ExperienceEarned", dict(hero=Ref("Hero", always=True), amount=stock, kept=stock, battle=bool), dict())
-# A hero has reached a level. The primary skill and the skills to choose
-# from come next. "setup" is a level of the starting experience, before the
+# A hero has reached a level. What it brings comes next. "setup" is a level of the starting experience, before the
 # first day. A note is one more line in the level window.
-event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(note=Text(80)))
+event("LevelGained", dict(hero=Ref("Hero", always=True), level=integer, setup=bool), dict(note=Text(80)))
+# The game has drawn a "primary" skill for the level and is about to draw the
+# two secondary skills. A rule can take another primary skill, or -1 for none,
+# when the window shows "words" instead. An offer of -2 leaves the draw to the
+# game and -1 stays empty, see "hero:mayLearn". With "handled" the rule has
+# given the hero everything that the level brings.
+event("LevelOffered", dict(hero=Ref("Hero", always=True), level=integer, setup=bool),
+      dict(primary=Range(-1,3), offers=Array(Range(-2,27),2), words=Text(128), handled=bool))
+# The level is done. "skill" is the secondary skill it brought, -1 for none,
+# and "more" the levels that follow at once.
+event("LevelSettled", dict(hero=Ref("Hero", always=True), level=integer, setup=bool, skill=Range(-1,27), more=stock), dict())
 # The game looks whether a hero has reached another level: after a visit, a
 # battle or anything else that may have brought experience. "hero.experience"
 # has it already, and the limit of the map holds. "gained" is what came since
@@ -844,7 +792,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty specialtyLabel "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest field "
-                    "skill skillLabel")
+                    "skill skillLabel background")
 # Game Enhancement Mod. A negative flag value defers to the launcher's profile.
 townContext = record("TownContext", town=integer, faction=integer, visiting=integer,
                      garrison=integer)
@@ -908,11 +856,15 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 #                 specialty, that skill of the hero or a saved number changes
 #   outsideTraining  the price of upgrades at a dwelling on the map, in percent of
 #                 the ordinary one. By itself -1, as nobody trains there
+#   skillCap      the highest rank that a new level can give the skill "id", at
+#                 first 3 for Expert
+#   joinedSkill   which of the joined machine skills a new level offers, at first
+#                 the one the hero has or 0
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
                     "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye "
                     "march longRange factions teaching raised raising specialty company aim step "
-                    "outsideTraining battlePower")
+                    "outsideTraining battlePower skillCap joinedSkill")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -942,6 +894,8 @@ event("KeyPressed", dict(screen=screen, key=Range(0,88), shift=bool, ctrl=bool, 
 # explored part of the map has its "square" and the "object" that covers it.
 # At a meeting an "artifact" belongs to the "hero" on whose side it lies.
 # The hexes of a battle are its "field", with their numbers in "slot".
+# A "skill" has its own number there. "background" is the empty part of the
+# hero screen.
 event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,186), button=Text(24),
                       right=bool, shift=bool, ctrl=bool, alt=bool,
                       player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"),
@@ -1065,39 +1019,9 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 
 
 
-# A zero rank requests no change. Both purchases and lessons advance one
-# selected upgrade from its observed rank, at most to rank three.
+# A zero rank requests no change. A purchase advances one selected upgrade
+# from its observed rank, at most to rank three.
 rankChange=record("EngineeringChange", index=Range(0,23), expected=mastery, rank=mastery)
-equipmentLesson=record("EquipmentLesson", upgrade=rankChange, note=Text(1100), primary=Range(0,4), praise=Text(200))
-# Live computer heroes after the setup pass. A retraining listener gets
-# the hero's own ranks in one fresh view with the equipment removed.
-levelRival = record("LevelRival", active=bool,
-                    ability=integer, subject=integer, schools=integer, bare=bool,
-                    skills=Array(mastery,28), options=challenge)
-levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),
-                    skill=Array(Range(0,27),48), level=Array(mastery,48))
-
-# At each phase every listener receives a fresh proposal against the accepted
-# state of this level. In a native pair -2 leaves the draw to the game.
-# Start the level before evaluating career eligibility. Ranks include any
-# earlier accepted changes.
-event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"),
-                        name=Text(32), interactive=bool, worn=wornItems,
-                        representative=Range(0,27),
-                        hero=Range(0,155), owner=Range(-1,7), profession=Range(0,17), level=integer,
-                        previous=integer, target=integer, human=bool, owned=bool, setup=bool, started=bool,
-                        combat=bool, lastWisdom=integer, lastSchool=integer, third=bool, selected=Range(0,2),
-                        career=bool, solo=bool, difficulty=Range(0,4), scholar=mastery, primary=Range(0,3),
-                        limit=Range(0,28), levels=Array(mastery,28), ranks=Array(advanced,28),
-                        room=Array(Range(0,255),4), forbidden=Array(bool,28), warfare=bool,
-                        options=Array(Range(-2,27),3), learned=Range(-1,27), banked=bool,
-                        leader=adventurer, plan=workshopPlan, rival=levelRival),
-      dict(action=Choice("pass prepare choices grant review warfare gifts train travel retrain"),
-           primary=Range(0,3), gains=Array(Range(0,3),4), note=Text(80), representative=Range(0,27),
-           qualities=Array(Range(0,4),75), single=Text(160), multiple=Text(160),
-           lesson=equipmentLesson,
-           options=Array(Range(-2,27),3), selected=Range(0,2),
-           banked=bool, notice=Text(120), study=levelStudy), actions=True)
 materialCost=record("MaterialCost", units=Array(stock,6))
 # Luck of an attack: chance and damage in percent. The same numbers stand in
 # the message behind the luck picture of the hero window.
@@ -1300,12 +1224,10 @@ def cpp_type(t):
 def choice_prefixes():
     return dict((id(choice), prefix) for prefix, choice in (
                            ("Edit", editCommand), ("SpellNumber", spellNumber), ("HeroNumber", heroNumber), ("Target", screenRole),
-                           ("HeroAction", records["HeroCommandResult"]["action"]),
                            ("Box", boxKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
                            ("TownSource", townSource), ("TownStep", townStep),
                            ("TownResponse", townResponse),
-                           ("ItemGain", itemGain),
                            ("TownNumber", townNumber),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),))
 

@@ -147,11 +147,7 @@
         {"rule": "combat_defaults.guild", "priority": -3900}
       ],
       "Engaging": {"rule": "combat_defaults.opening", "priority": 500},
-      "BattleEnded": {"rule": "combat_defaults.rematch", "priority": 500},
-      "HeroSheet": [
-        {"rule": "hero_conditions.details", "priority": 1000},
-        {"rule": "hero_skill_pages.sheet", "priority": -100}
-      ]
+      "BattleEnded": {"rule": "combat_defaults.rematch", "priority": 500}
     }
   }
 }

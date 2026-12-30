@@ -11,7 +11,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
-local Paths = require("./career_progression")
+local Career = require("./class_career")
 
 local ui = W.ui
 local words = T.advanced_classes.adventure
@@ -38,7 +38,7 @@ local function try(hero: W.Hero, skill: number, blow: boolean): Answer
     owner:take(C.resource.gold, fee)
     if not lowered then return answer(words.marketUnchanged(offer), pay, true, false) end
     hero:setSkill(skill, rank - 1)
-    Paths.review(hero)
+    Career.review(hero, false)
     if rank == 1 then
         return answer(words.marketLastRank({rank = A.rankName[rank], skill = name}), done, true, false)
     end

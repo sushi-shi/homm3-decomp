@@ -276,37 +276,6 @@ local function surge(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value += math.clamp(native + contribution(wardrobe(hero)).stats[power + 1], 0, 249)
 end
 
-local function contains(slotsById: {number}, id: number): boolean
-    for i = 0, #slotsById - 1 do
-        if slotsById[i] == id then return true end
-    end
-    return false
-end
-
-local function recipe(e: E.ArtifactRecipe, r: E.DetailNote)
-    local text = T.advanced_classes.training
-    local function piece(id: number): string
-        local name = G.name("artifact", id)
-        if contains(e.inventory.body, id) then return text.wornPiece({artifact = name}) end
-        if contains(e.inventory.pack, id) then return text.packedPiece({artifact = name}) end
-        return name
-    end
-
-    for _, set in ipairs(collections) do
-        if A.oneOf(e.item, set.items) then
-            local list = "\n\n{" .. set.name .. "}"
-            for _, id in ipairs(set.items) do list ..= "\n" .. piece(id) end
-            r.text = list
-            return
-        end
-    end
-    if e.product >= 0 and e.count > 0 then
-        local list = if e.named then "" else "\n\n{" .. G.name("artifact", e.product) .. "}"
-        for i = 0, e.count - 1 do list ..= "\n" .. piece(e.parts[i]) end
-        r.text = list
-    end
-end
-
 local function skillText(id: number, rank: number): string
     local name = Skills.lessonName(id)
     if rank <= 0 then return name end
@@ -384,7 +353,7 @@ local function retell()
 end
 
 return table.freeze({
-    artifact = artifact, equipped = equipped, lasting = lasting, surge = surge, describe = describe, retell = retell, recipe = recipe,
+    artifact = artifact, equipped = equipped, lasting = lasting, surge = surge, describe = describe, retell = retell,
     study = study, overhear = overhear, insight = insight,
     sets = sets, collections = collections, regalia = regalia, count = count,
     efficiencyBonus = efficiencyBonus, omen = omen,

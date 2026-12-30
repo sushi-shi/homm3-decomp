@@ -13,7 +13,6 @@
 #include "era_emissary.h"
 #include "era_enhancement.h"
 #include "era_career.h"
-#include "era_human_ai.h"
 #include "era_repairs.h"
 #include "era_conversion.h"
 #include "era_options.h"

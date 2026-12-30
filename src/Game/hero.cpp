@@ -1022,7 +1022,6 @@ void hero::initialize(THeroID index)
     patrolY = kPatrolNone;
     patrolX = kPatrolNone;
     id = index;
-    Era::enableGear(id);
     Era::resetCareer(id);
     portrait = static_cast<u8>(index);
     m_sex = traits.m_sex;
@@ -1629,7 +1628,7 @@ void hero::inspectArtifact(const type_artifact& artifact, i32 isQuickView, bool 
         std::string text;
         if (isQuickView && ownScreen && artifact.type != eArtifactSpellScroll) {
             text = artifact.get_description(this);
-            if (!Era::relicList(this, artifact.type, text))
+            if (!Era::artifactPopup(*this, artifact.type, text))
                 text.erase();
         }
         if (text.size())
@@ -1972,36 +1971,28 @@ void hero::CheckLevel()
 
         // Enter the level before checking career eligibility. Learning,
         // new spells and Warfare can affect the offers for this level.
-        Era::LevelPlan plan(this, stat, new_level,
-                            isLevelUpCampaignOverride(this) ? g_campaignDisabledSkills : NULL);
-        Era::levelGained(*this, plan.note, sizeof(plan.note));
+        Era::LevelPlan plan(this, stat, isLevelUpCampaignOverride(this) ? g_campaignDisabledSkills : NULL);
+        Era::levelGained(*this, plan);
         if (!plan.current(this))
             return;
-        plan.readRanks(this);
-        Era::runLevel(this, plan, Era::HeroLevelPhaseEnter);
+        const bool given = Era::levelOffered(*this, plan);
         if (!plan.current(this))
             return;
-        const i32 warfare = plan.warfare;
-        Era::prepareLevel(this, plan);
-        if (!plan.current(this))
-            return;
-        Era::runLevel(this, plan, Era::HeroLevelPhaseLessons);
-        if (!plan.current(this))
-            return;
-        if (Era::promotion(this, plan, !gbInNewGameSetup)) {
-            if (!plan.current(this))
-                return;
-            Era::runLevel(this, plan, Era::HeroLevelPhaseLearned);
+        if (given) {
+            Era::levelSettled(*this, plan, new_level - Level);
             if (!plan.current(this))
                 return;
             continue;
         }
+        const i32 warfare = plan.joined;
+        char note[sizeof(plan.note) + sizeof(plan.words)];
+        plan.lines(note);
         // The dialogs of the scripts use the same buffer.
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
                 name);
         // A banked point has no primary icon until the player spends it.
-        const i32 gained = plan.banked ? NO_SKILL_CHOICE : plan.primary;
+        const i32 gained = plan.primary < 0 ? NO_SKILL_CHOICE : plan.primary;
         if (gained != NO_SKILL_CHOICE) {
             AdjustPrimarySkill(gained, 1);
             sprintf(cTemp, "\n%s +1", gStatNames[gained]);
@@ -2009,8 +2000,7 @@ void hero::CheckLevel()
         }
 
         const i8* offerLevels = plan.levels;
-        const i32 omitted[2] = {eSecSkillNone, eSecSkillNone};
-        const i32* offers = plan.third ? omitted : plan.options;
+        const i32* offers = plan.offers;
         iSSSkillChoice[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
                                     eSecSkillNone, warfare, offerLevels, offers);
         if (iSSSkillChoice[0] == eSecSkillNone)
@@ -2038,11 +2028,10 @@ void hero::CheckLevel()
                 last_magic_school_level = Level;
         }
 
-        if (!plan.third) {
-            plan.options[0] = iSSSkillChoice[0];
-            plan.options[1] = iSSSkillChoice[1];
-        }
-        if (Era::careerPromotion(this, plan, iSSSkillChoice[0], iSSSkillChoice[1])) {
+        if (Era::rankedLevel(this, plan, note, iSSSkillChoice)) {
+            if (!plan.current(this))
+                return;
+            Era::levelSettled(*this, plan, new_level - Level);
             if (!plan.current(this))
                 return;
             continue;
@@ -2052,14 +2041,14 @@ void hero::CheckLevel()
             // Show the next mastery. The current level is already the
             // zero-based frame within the offered skill's group.
             if (iSSSkillChoice[0] == eSecSkillNone) {
-                TLevelUpWindow level_up_window(this, gained, plan.note);
+                TLevelUpWindow level_up_window(this, gained, note);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
                     giDialogTimeout = DIALOG_TIMEOUT_MS;
                 level_up_window.DoModal(false);
             } else if (iSSSkillChoice[1] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(
-                    this, gained, plan.note,
+                    this, gained, note,
                     (iSSSkillChoice[0] + 1) * kNumMasteries
                         + SSLevel[iSSSkillChoice[0]]);
                 if (gpGame->IsMultiplayer() &&
@@ -2079,7 +2068,7 @@ void hero::CheckLevel()
                 strcat(gText, cTemp);
                 {
                     TLevelUpWindow level_up_window(
-                        this, gained, plan.note,
+                        this, gained, note,
                         (iSSSkillChoice[0] + 1) * kNumMasteries
                             + SSLevel[iSSSkillChoice[0]],
                         (iSSSkillChoice[1] + 1) * kNumMasteries
@@ -2118,21 +2107,14 @@ void hero::CheckLevel()
             const i32 skill = iSSSkillChoice[i];
             if (skill >= 0 && SSLevel[skill] > plan.ranks[skill]) {
                 plan.learned = skill;
-                plan.selected = i;
                 break;
             }
         }
-        Era::runLevel(this, plan, Era::HeroLevelPhaseLearned);
+        Era::levelSettled(*this, plan, new_level - Level);
         if (!plan.current(this))
             return;
     }
     Level = new_level;
-    if (new_level > old_level) {
-        Era::LevelPlan completed(this, 0, old_level);
-        Era::runLevel(this, completed, Era::HeroLevelPhaseBatch);
-        if (!completed.current(this))
-            return;
-    }
     if (Level > old_level) {
         Era::Rules::gainedLevels(*this, old_level);
         Era::lookAround(this);
@@ -2600,8 +2582,6 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
 {
     i32 slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact old_artifact = gpHVHero->get_artifact(TArtifactSlot(slot));
-    if (Era::artifactClick(gpHVHero, slot, false, right_mouse != 0, gpInputManager->GetCurrQuals()))
-        return;
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
@@ -3068,8 +3048,6 @@ static void handle_backpack_click(i32 code, u8 right_mouse)
 {
     i32 index = code - THeroScreenWindow::BACKPACK_SLOT_0_ID;
     type_artifact old_artifact = gpHVHero->get_backpack(index);
-    if (Era::artifactClick(gpHVHero, index, true, right_mouse != 0, gpInputManager->GetCurrQuals()))
-        return;
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone)
@@ -3502,28 +3480,22 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 break;
 
             default:
-                if (rightMouse && !msg.codeY && Era::plugins())
-                    Era::showHeroNote(gpHVHero, Era::TopicGathered, false);
                 if (holding_artifact.type == eArtifactNone &&
                     Era::findSkillItem(msg.codeY, skillIndex, skillPart) &&
                     m_visibleSkills[skillIndex].current(gpHVHero)) {
                     const bool icon = skillPart == Era::SkillPartPicture;
                     i32 skill = m_visibleSkills[skillIndex].skill;
-                    if ((!rightMouse && icon && skill==eSecSkillNecromancy &&
-                         !(Era::providerId("raising_preference") &&
-                           ((msg.qualifier | gpInputManager->GetCurrQuals()) & MESSAGE_MODIFIER_CONTROL_KEYS)) &&
-                         Era::chooseUndead(gpHVHero)) ||
-                        (icon && Era::chooseWarfareSkill(gpHVHero, skill, rightMouse))) {
+                    if (icon && Era::chooseWarfareSkill(gpHVHero, skill, rightMouse)) {
                         SetupHeroView();
                         break;
                     }
-                    // Diplomacy's icon lists its odds and prices instead.
-                    if (rightMouse && icon && skill==eSecSkillDiplomacy && Era::plugins() &&
-                        Era::showHeroNote(gpHVHero, Era::TopicDiplomacy, false))
+                    // The services of the hero can train the skill.
+                    if (icon && !rightMouse && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_ALT)) &&
+                        gpHVHero->playerOwner == gpGame->GetLocalPlayerGamePos() &&
+                        Era::Rules::trainingOffered(gpHVHero) && Era::Rules::training(*gpHVHero, skill)) {
+                        SetupHeroView();
                         break;
-                    if (Era::skillClick(gpHVHero, m_visibleSkills[skillIndex], skillIndex,
-                                        skillPart, msg.qualifier, rightMouse))
-                        break;
+                    }
                     strcpy(gText, Era::skillText(gpHVHero,skill));
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
@@ -4104,7 +4076,6 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
     gpAdvManager->TrimLoopingSounds(advManager::DEFAULT_SOUND_CACHE_LIMIT);
 
     gpHVHero = gpGame->GetHero(iHeroID);
-    Era::reviewCareer(gpHVHero, !bQuickView);
 
     heroWin = new THeroScreenWindow();
     if (!heroWin)
@@ -4142,12 +4113,6 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
         return 0;
     }
 
-    if (!bQuickView) {
-        // The question of the class must not replace the answer of the screen.
-        i32 answer = gpWindowManager->dialogReturn;
-        Era::reviewCareer(gpHVHero, true);
-        gpWindowManager->dialogReturn = answer;
-    }
     if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
         gpHVHero->Deallocate(true, false);
         if (!bAlreadyFaded) {
@@ -4321,7 +4286,7 @@ void THeroScreenWindow::SetupHeroView()
     const bool preview = m_tavernPreview || m_quickView || gpHVHero->playerOwner != gpGame->GetLocalPlayerGamePos();
     if (m_skillHero != gpHVHero->id)
         m_skillPage = 0;
-    m_skillPage = Era::heroSkills(gpHVHero, m_skillPage, m_visibleSkills, pages, preview);
+    m_skillPage = Era::heroSkills(gpHVHero, m_skillPage, m_visibleSkills, pages);
     m_skillHero = gpHVHero->id;
     m_lastPage = m_skillPage;
     for (i = 0; i < Era::shownSkills(); i++) {
@@ -5108,8 +5073,6 @@ TCreatureType hero::getNecromancyCreature()
 
 float hero::GetNecromancyFactor(bool apply_limit) const
 {
-    if (Era::necromancyDisabled(id))
-        return 0.0f;
     static const float SSNecromancyFactor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = Era::necromancy(*this,

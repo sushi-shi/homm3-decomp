@@ -45,7 +45,7 @@
   },
   "rival_recovery": {
     "events": {
-      "HeroLevel": {"rule": "rival_schooling.retrain", "priority": 400},
+      "LevelSettled": {"rule": "rival_schooling.retrain", "priority": 400},
       "Visited": "rival_battles.passage",
       "Configuring": {"rule": "rival_battles.valuePits", "priority": -1000}
     },
@@ -64,7 +64,7 @@
     }]
   },
   "rival_handicaps": {
-    "events": {"HeroLevel": {"rule": "rival_schooling.travel", "priority": 485}},
+    "events": {"LevelGained": {"rule": "rival_schooling.travel", "priority": 485}},
     "attributes": ["limit"],
     "description": "Computers gain 500 gold, supplies and 25 experience per hero level daily. Restore mana spent against neutrals and teach Town Portal at level 10 and Fly at 15.",
     "bindings": [
@@ -123,7 +123,7 @@
     "description": "A computer may help its next living computer ally cover shortages. Keep local reserves and funds for the donor's next loan payment."
   },
   "trained_ai": {
-    "events": {"HeroLevel": {"rule": "rival_schooling.primary", "priority": 450}},
+    "events": {"LevelGained": {"rule": "rival_schooling.primary", "priority": 450}},
     "attributes": ["chance"],
     "description": "Each level, computer heroes can gain one extra primary point weighted by hero class. The chance rises from 0% on Easy to 100% on Impossible.",
     "bindings": [
@@ -134,7 +134,7 @@
     "events": {
       "SetupReady": {"rule": "computer_aid.start", "priority": -10},
       "TurnStarted": {"rule": "computer_aid.aid", "priority": 11200},
-      "HeroLevel": {"rule": "computer_aid.extraLevels", "priority": 490},
+      "LevelGained": {"rule": "computer_aid.extraLevels", "priority": 490},
       "BattleSetup": "computer_aid.officers"
     },
     "attributes": ["duration", "power", "growth", "reward", "health"],

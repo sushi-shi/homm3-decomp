@@ -1,48 +1,46 @@
 #ifndef HOMM3_ERA_CLASSES_H
 #define HOMM3_ERA_CLASSES_H
 
-#include "era_choices.h"
 #include "secondaryskill.h"
 #include "era_actor.h"
 
 class hero;
 namespace Era {
 const char* className(const hero* who);
-// A level is a short-lived proposal. Nested awards and inspections have
-// their own virtual ranks, class, rolled primary and secondary offers.
-typedef HeroLevelPhaseNames LevelPhase;
-enum LevelAction {
-    HeroLevelActionPass = HeroLevelResultActionPass,
-    HeroLevelActionPrepare = HeroLevelResultActionPrepare,
-    HeroLevelActionChoices = HeroLevelResultActionChoices,
-    HeroLevelActionGrant = HeroLevelResultActionGrant,
-    HeroLevelActionReview = HeroLevelResultActionReview,
-    HeroLevelActionWarfare = HeroLevelResultActionWarfare,
-    HeroLevelActionGifts = HeroLevelResultActionGifts,
-    HeroLevelActionTrain = HeroLevelResultActionTrain,
-    HeroLevelActionTravel = HeroLevelResultActionTravel,
-    HeroLevelActionRetrain = HeroLevelResultActionRetrain
-};
 
+// What a level brings, until it is given to the hero.
 struct LevelPlan {
-    int primary, options[3], selected, target, learned;
-    int heroId, owner, level, warfare;
+    enum { GameOffer = -2 };
+    int primary;            // -1 for none
+    int offers[2];          // skills, GameOffer leaves the draw to the game
+    int learned;
+    int heroId, owner, level;
+    int joined;             // the one of the joined machine skills, 0 if they are not joined
     MemoryActor scope;
     bool active;
     const bool* forbidden;
+    // An Expert who may rise further counts as Advanced for the draw.
     signed char levels[kNumSecSkills];
     int ranks[kNumSecSkills];
-    bool third, banked, interactive;
-    char note[80];
+    char note[80], words[128];
 
-    LevelPlan(const hero* who, int stat, int last, const bool* bans=0);
-    void readRanks(const hero* who);
+    LevelPlan(const hero* who, int stat, const bool* bans = 0);
+    void read(const hero* who);
+    // The same hero still has this level and serves the same player.
     bool current(const hero* who) const;
     bool unchanged(const hero* who) const;
+    bool mayOffer(const hero* who, int skill) const;
+    // What the level window tells of the primary skill.
+    const char* lines(char* text) const;
 };
-
-void runLevel(hero* who, LevelPlan& plan, LevelPhase phase);
-bool promotion(hero* who, LevelPlan& plan, bool interactive);
+// The rules hear of the level, may change the plan or give everything
+// themselves, and hear of its end. Each is over once the hero has changed,
+// see `current`.
+void levelGained(hero& who, LevelPlan& plan);
+bool levelOffered(hero& who, LevelPlan& plan);
+void levelSettled(const hero& who, const LevelPlan& plan, int more);
+// Whether a level may offer the hero this skill, also between two levels.
+bool mayLearn(const hero& who, int skill);
 int experienceRoom(const hero& h);
 
 int chooseDetails(const char* question, const char* const* options, int count,

@@ -14,7 +14,6 @@
 #include "era_engineering.h"
 #include "era_officers.h"
 #include "era_career.h"
-#include "era_human_ai.h"
 #include "era_mixed.h"
 #include "era_options.h"
 #include "era_battle_hooks.h"

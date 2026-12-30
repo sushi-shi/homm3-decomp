@@ -87,6 +87,6 @@ Add a hook or a member only when no existing one can express the need.
 ## Order within an area
 
 Start with mechanics whose events have one subscriber and no pause.
-Leave the large shared events (Visit, BattleDeploy,
-HeroLevel) for last: move their subscribers off one by one,
+Leave the large shared events (Visit, BattleDeploy)
+for last: move their subscribers off one by one,
 and delete the event when the last one has left.

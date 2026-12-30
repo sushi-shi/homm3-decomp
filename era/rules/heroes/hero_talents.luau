@@ -108,39 +108,29 @@ local function bonusText(bonus: Signature.Bonus): string?
     return nil
 end
 
-local function describe(e: E.HeroSheet, r: E.HeroSheetResult)
-    local detail = e.detail
-    if e.view ~= "details" or detail.topic ~= "specialty" then return end
-    local level = math.max(1, e.level)
-    local words = T.specialization
-    local text = if r.detail.text ~= "" then r.detail.text else detail.base
-    -- A hero without an additional bonus still has a specialty popup.
-    if r.detail.text == "" then r.detail.text = detail.base end
-    if detail.ability == specialty.troops and detail.subject ~= unit.ballista then
-        if troopRules() or detail.tier < 0 then return end
-        text = words.troops({
-            creatures = G.name("units", detail.subject), percent = 5 * (level // (detail.tier + 1)),
-        })
-        if gainsHealth(detail.subject) then
-            text ..= "\n" .. words.troopHealth({
-                damage = damageBoost(detail.tier), health = Chance.percentage(extraHealth(10000, level)),
+local function describe(e: E.HeroText, r: E.HeroTextResult)
+    local hero, words = e.hero, T.specialization
+    local level, kind, subject = math.max(1, hero.level), hero.specialty, hero.specialtySubject
+    if kind == specialty.troops and subject ~= unit.ballista then
+        local creature = W.game:creature(subject)
+        if troopRules() or not creature then return end
+        r.text = words.troops({creatures = creature.plural, percent = 5 * (level // creature.tier)})
+        if gainsHealth(subject) then
+            r.text ..= "\n" .. words.troopHealth({
+                damage = damageBoost(creature.tier - 1), health = Chance.percentage(extraHealth(10000, level)),
             })
         end
-    elseif detail.ability == specialty.spell then
-        local id = Signature.spell(detail.subject)
+    elseif kind == specialty.spell then
+        local id = Signature.spell(subject)
         if id < 0 then return end
-        local hero = W.game:hero(e.id)
-        local chance = if hero then Signature.nextCast(hero) else 0
-        text ..= "\n\n" .. words.freeCast({frequency = Signature.interval(detail.subject, id), spell = G.name("spell", id)})
-        if chance > 0 then text ..= " " .. words.nextCast({chance = chance}) end
+        r.text ..= "\n\n" .. words.freeCast({frequency = Signature.interval(subject, id), spell = G.name("spell", id)})
+        local chance = Signature.nextCast(hero)
+        if chance > 0 then r.text ..= " " .. words.nextCast({chance = chance}) end
     else
-        local bonus = Signature.benefit(detail.ability, detail.subject, level)
-        if not bonus then return end
-        local description = bonusText(bonus)
-        if not description then return end
-        text ..= "\n\n" .. description
+        local bonus = Signature.benefit(kind, subject, level)
+        local description = if bonus then bonusText(bonus) else nil
+        if description then r.text ..= "\n\n" .. description end
     end
-    r.detail.text = text
 end
 
 return table.freeze({

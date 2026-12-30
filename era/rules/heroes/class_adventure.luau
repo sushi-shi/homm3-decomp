@@ -7,6 +7,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 local specialty = require("./hero_armies").specialty
 local A = require("./class_traits")
+local Career = require("./class_career")
 
 local sites = C.object
 
@@ -39,7 +40,7 @@ local function visited(e: E.Visited, _: E.VisitedResult)
     local market = G.enabled("market_of_time")
         and (site == sites.marketOfTime or (site == sites.pyramid and place.variant == 51))
     if market or (e.human and (A.oneOf(site, reviewSites) or (town and town.faction == C.faction.conflux))) then
-        hero:reviewClass()
+        Career.review(hero, hero.owner ~= nil and hero.owner.present)
     end
     local learning, lesson = hero:rank(C.skill.learning), lessons[site]
     if learning == 0 or not lesson or sum(hero) <= lore:get(hero) then return end
