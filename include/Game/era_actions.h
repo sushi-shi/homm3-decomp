@@ -22,36 +22,18 @@ void clearOrigins();
 void startStack(const army& stack);
 int stackGeneration(const army& stack);
 int rankCreature(const army& stack);
-void actionSetup(combatManager& battle, const type_point& point);
+// Whether anything on the field keeps the spell of a scroll from working.
+bool scrollAllowed(const combatManager& battle, int spell);
 enum ActionStage {
-    BeforeOrder = BattleActionStageBefore, ResolveOrder = BattleActionStageOrder,
-    ConcludingOrder = BattleActionStageConcluding, AfterOrder = BattleActionStageAfter,
-    RoundBegins = BattleActionStageRound, TurnBegins = BattleActionStageTurn,
-    ScrollEquipment = BattleActionStageEquipment, ScrollAim = BattleActionStageAim,
-    RegroupSide = BattleActionStageRegroup, ActivateStack = BattleActionStageActivate,
-    EnvironmentRound = BattleActionStageEnvironment,
-    ReadyStack = BattleActionStageReady, OrderModifiers = BattleActionStageModifiers,
-    ActedStack = BattleActionStageActed, SelectedStack = BattleActionStageSelected,
-    AimHeroSpell = BattleActionStageAimed, SpentHeroSpell = BattleActionStageSpent,
-    RedirectSpell = BattleActionStageRedirect
+    RoundBegins = BattleActionStageRound, RegroupSide = BattleActionStageRegroup,
+    ActivateStack = BattleActionStageActivate, OrderModifiers = BattleActionStageModifiers,
+    ActedStack = BattleActionStageActed, SelectedStack = BattleActionStageSelected
 };
-enum ScrollCommand {
-    KeepScrolls = BattleActionResultScrollKeep, EnableScrolls = BattleActionResultScrollEnable,
-    DisableScrolls = BattleActionResultScrollDisable, ChargeScrolls = BattleActionResultScrollCharge,
-    CastScroll = BattleActionResultScrollCast, AimScroll = BattleActionResultScrollAim
-};
-struct Listener;
-struct BattleAction;
-struct BattleActionResult;
-void resetScrollChance();
-void snapshotScrolls(const combatManager& battle, BattleAction& e);
-void useScrolls(combatManager& battle, const Listener& who, const BattleAction& e, const BattleActionResult& r);
 // Retain the requested order and the actual target through a change of turn.
 void battleAction(combatManager& battle, ActionStage stage, const army* actor,
                   int requested = 0, int order = 0, int hex = -1, const army* target = 0,
                   bool placement = false);
 void regroup(combatManager& battle);
-void actionNotice(const army& actor, const char* text, bool frenzy);
 // Whether a creature has room where the stack stands.
 bool formFits(const army& who, int id);
 const char* scrollHint(int spell);

@@ -9,12 +9,12 @@ local W = require("../api/world")
 local Combat = require("../api/combat")
 local c, skill, item = C.creature, C.skill, C.item
 
-local function insight(hero: E.DeployLeader): number
-    local points = hero.skills[skill.eagleEye]
-    if hero.specialty == skill.eagleEye then points += 1 end
-    if hero.worn[item.birdOfPerception] then points += 1 end
-    if hero.worn[item.stoicWatchman] then points += 1 end
-    if hero.worn[item.emblemOfCognizance] then points += 2 end
+local function insight(hero: W.Hero): number
+    local points = hero:skill(skill.eagleEye)
+    if hero.specialty == C.specialty.skill and hero.specialtySubject == skill.eagleEye then points += 1 end
+    if hero:wears(item.birdOfPerception) then points += 1 end
+    if hero:wears(item.stoicWatchman) then points += 1 end
+    if hero:wears(item.emblemOfCognizance) then points += 2 end
     return points
 end
 
@@ -25,15 +25,15 @@ local tactical = Combat.played(function(hero: W.Hero?, _: W.Army): boolean
         or hero:wears(item.emblemOfCognizance))
 end)
 
-local function suppress(e: E.BattleDeploy, r: E.BattleDeployResult)
-    if e.stage ~= "opening" or e.leaders[0].id < 0 or e.leaders[1].id < 0 then return end
-    local margin = insight(e.leaders[0]) - insight(e.leaders[1])
-    if margin == 0 then return end
-    local loser = if margin > 0 then 1 else 0
-    local schools = e.leaders[loser].skills
-    for id = skill.fireMagic, skill.earthMagic do
-        r.skillChanges[loser * #schools + id] = -math.min(schools[id], math.abs(margin))
-    end
+-- In a battle the hero with less insight casts from every school with so many
+-- ranks fewer.
+local function suppress(e: E.HeroNumber, r: E.HeroNumberResult)
+    local battle, hero = W.game.battle, e.hero
+    if not battle or not hero then return end
+    local first, second = battle:hero(0), battle:hero(1)
+    if not first or not second or (hero ~= first and hero ~= second) then return end
+    local margin = insight(if hero == first then second else first) - insight(hero)
+    if margin > 0 then r.value = math.max(0, r.value - margin) end
 end
 
 local function suppressionHint(e: E.Description, r: E.DescriptionResult)
@@ -58,29 +58,25 @@ end
 
 -- Each eligible stack gets one attempt in formation order. The first
 -- success absorbs the spell even if its mirror finds no legal recipient.
-local function intercept(e: E.BattleAction, r: E.BattleActionResult)
-    if e.stage ~= "redirect" or e.target.unit == c.warZealot then return end
-    for i = 0, #e.guards - 1 do
-        local guard = e.guards[i]
-        if guard.generation == 0 or guard.unit ~= c.warZealot or not guard.mirror then continue end
-        local chance = G.measure("chance", 0, {creature = guard.unit, quantity = guard.count})
+local function intercept(e: E.SpellReaches, r: E.SpellReachesResult)
+    local battle, target, side = e.battle, e.target, e.side
+    if target.creature == c.warZealot or r.taker ~= target.id then return end
+    for _, guard in ipairs(battle:stacks(1 - side)) do
+        if guard.creature ~= c.warZealot or not guard.alive or guard.disabled or guard.control == side
+            or guard:effect(C.spell.magicMirror) == 0 or not guard:accepts(e.spell, side) then continue end
+        local chance = G.measure("chance", 0, {creature = c.warZealot, quantity = guard.count})
         if chance <= 0 or not N.succeeds(chance) then continue end
-        r.redirect = true
-        r.through = i
-        r.redirectCue.sound = "MIRRORIM.wav"
-        r.redirectCue.effect = C.effect.magicChannelSuck
-        r.redirectCue.delay = 100
-        if G.roll(1, 100) <= guard.chance then
-            local choices: {number} = {}
-            for slot = 0, #e.receivers - 1 do
-                if e.receivers[slot] > 0 then table.insert(choices, slot) end
-            end
-            if #choices > 0 then
-                r.reflect = true
-                local pick = if #choices == 1 then 1 else 1 + G.roll(0, #choices - 1)
-                r.destination = choices[pick]
+        r.taker = guard.id
+        W.ui:sound("MIRRORIM.wav")
+        guard:show(C.effect.magicChannelSuck)
+        if G.roll(1, 100) > guard.mirror then return end
+        local choices: {number} = {}
+        for _, stack in ipairs(battle:stacks(side)) do
+            if stack.alive and stack.control == side and stack.creature ~= c.arrowTowers and stack:accepts(e.spell, 1 - side) then
+                table.insert(choices, stack.id)
             end
         end
+        if #choices == 1 then r.mirror = choices[1] elseif #choices > 1 then r.mirror = choices[G.roll(1, #choices)] end
         return
     end
 end

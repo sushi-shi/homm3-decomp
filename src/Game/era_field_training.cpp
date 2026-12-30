@@ -33,7 +33,6 @@
 #include "era_career.h"
 #include "era_field_training.h"
 #include "era_hits.h"
-#include "era_deploy.h"
 #include "era_mastery.h"
 #include "era_training.h"
 #include "bridge.h"
@@ -429,7 +428,6 @@ void fieldVisible(combatManager& b)
 {
     castVisible(b);
     stage(b,momentVisible);
-    openedDeployment(b);
 }
 
 void clearTraining()
@@ -480,10 +478,8 @@ void fieldTraining(combatManager& b)
 {
     clearTraining();
     castField(b);
-    if (!handles(onBattleTraining) && !handles(onBattleStage)) {
-        fieldDeployment(b);
+    if (!handles(onBattleTraining) && !handles(onBattleStage))
         return;
-    }
     battleOwners(b.Heroes[0],b.Heroes[1]);
     for (int side=0; side<2; ++side) {
         hero* h=b.Heroes[side];
@@ -499,7 +495,6 @@ void fieldTraining(combatManager& b)
             field.bonuses=r;
     }
     stage(b,momentField);
-    fieldDeployment(b);
     stage(b,momentReady);
 }
 

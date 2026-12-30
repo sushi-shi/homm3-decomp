@@ -2401,8 +2401,6 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         CastSpell(static_cast<SpellID>(giNextActionExtra),
                   giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
         action.finish();
-        Era::battleAction(*this, Era::SpentHeroSpell, currentArmy, COMBAT_ACTION_CAST_SPELL,
-                          COMBAT_ACTION_CAST_SPELL, giNextActionGridIndex);
         // Retail bug: a Blind that Magic Mirror sends back to the active
         // stack does not end its turn. The blinded stack still acts.
         if (currentArmy->numTroops <= 0)

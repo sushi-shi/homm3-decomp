@@ -8,7 +8,7 @@ local A = require("./class_traits")
 local D = require("./class_adventure")
 local M = require("./class_machines")
 local Scout = require("./class_scouting")
-local cell = require("./class_cells")
+local Careers = require("./careers")
 
 local maximum = 2147483647
 local materials = {"wood", "mercury", "ore", "sulfur", "crystal", "gems"}
@@ -121,20 +121,17 @@ end
 
 local function repair(e: E.BattleReward, out: E.BattleRewardResult)
     local h = e.recipient
-    local old = if h.side == 0 then e.left else e.right
-    local edits = if h.side == 0 then out.left else out.right
-    if old[cell.machineHero] == 0 then return end
-    for _, key in ipairs({cell.machineHero, cell.equipment}) do
-        edits[key].write = true
-        edits[key].value = 0
-    end
+    local hero = if h.id >= 0 then W.game:hero(h.id) else nil
+    local brought = if hero then Careers.brought:get(hero) else 0
+    if not hero or brought == 0 then return end
+    Careers.brought:set(hero, 0)
     local rank = h.plan.levels[10]
-    if h.id < 0 or old[cell.machineHero] ~= h.id + 1 or rank == 0 then return end
+    if rank == 0 then return end
     local r = out.field
     local time, service = r.time, r.service
     for i = 0, 2 do
         local bit = bit32.lshift(1, i)
-        if bit32.band(old[cell.equipment], bit) ~= 0 and h.vacant[i] and not h.leader.worn[4 + i] then
+        if bit32.btest(brought, bit) and h.vacant[i] and not h.leader.worn[4 + i] then
             r.kind = "restore"
             r.restore = bit32.bor(r.restore, bit)
             service += 1

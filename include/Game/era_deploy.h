@@ -1,35 +1,13 @@
 #ifndef HOMM3_ERA_DEPLOY_H
 #define HOMM3_ERA_DEPLOY_H
 
-#include "secondaryskill.h"
-
 class combatManager;
-class hero;
 
 namespace Era {
-// The effective ranks for one attempt, from SetupCombat through the
-// last combat action. Skill slots and the adventure skill list stay intact.
-class BattleSkills {
-public:
-    BattleSkills(hero* left, hero* right);
-    ~BattleSkills();
-
-private:
-    hero* m_owner[2];
-    signed char m_saved[2][kNumSecSkills];
-};
-
-// A complete plan before army::Init writes either side's occupied cells.
+// Where the seven places of either side stand when a battle is set up.
 struct OpeningFormation {
     int hex[14];
     OpeningFormation(const combatManager& battle, bool surrounded);
 };
-
-struct BattleDeploy;
-void rescueDeployment(BattleDeploy& e);
-// After initial field effects, before the first turn.
-void fieldDeployment(combatManager& battle);
-// After NextArmy, including quick combat. Simulated battles skip this stage.
-void openedDeployment(const combatManager& battle);
 }
 #endif

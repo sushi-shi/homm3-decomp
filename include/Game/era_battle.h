@@ -11,6 +11,5 @@ bool bitmapAvailable(const char* name);
 int armor(const army* enemy, const army* target, int defense);
 // WOG_CheckIfHexIsFree of script 9000: no stack, obstacle, wall or moat.
 bool openHex(combatManager& battle, int hex);
-army* interceptSpell(combatManager& battle, army& target, int spell, int caster, int& reflection);
 }
 #endif

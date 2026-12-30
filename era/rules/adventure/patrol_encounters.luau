@@ -319,10 +319,4 @@ local function encounter(e: E.AdventureUse, out: E.AdventureUseResult)
     if encounters[kind](e, out) then out.mode = "cards" end
 end
 
-local function rescue(e: E.BattleDeploy, r: E.BattleDeployResult)
-    if e.stage ~= "rescue" or e.enemies <= 0 then return end
-    r.groups = if e.enemies % 3 == 0 then 3 elseif e.enemies % 2 == 0 then 2 else 1
-    r.rescueHex = 94
-end
-
-return table.freeze({encounter = encounter, rescue = rescue})
+return table.freeze({encounter = encounter})

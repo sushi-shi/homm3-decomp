@@ -5,7 +5,11 @@
       "hint": "Reduces the price and travel time of field repairs after victory.",
       "offer": "{hero} can repair the {machine} for {gold:int} gold and {movement:int} movement points. Proceed?"
     },
-    "events": {"BattleReward": "machine_skills.repairs", "Description": "machine_skills.repairHint"},
+    "events": {
+      "HeroFights": {"rule": "machine_skills.inspectMachines", "priority": 5000},
+      "HeroFought": {"rule": "machine_skills.repairs", "priority": -500},
+      "Description": "machine_skills.repairHint"
+    },
     "attributes": ["cost", "duration"],
     "bindings": [
       {"name": "gold", "rule": "machines_rates.repair", "at": [{"on": "attribute", "stat": "cost", "allow": {"scale": true}}]},

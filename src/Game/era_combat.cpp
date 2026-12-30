@@ -75,10 +75,6 @@ static void show(const army* stack, const char* text, TSpellEffectID effect,
         gpCombatManager->SpellEffect(effect, const_cast<army*>(stack), 100, false);
 }
 
-void actionNotice(const army& actor, const char* text, bool frenzy)
-{
-    show(&actor, text, frenzy ? eSpellEffectFrenzy : eSpellEffectNone, frenzy ? "FRENZY.wav" : NULL);
-}
 
 int armor(const army* enemy, const army* target, int defense)
 {

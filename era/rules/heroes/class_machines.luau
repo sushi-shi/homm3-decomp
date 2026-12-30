@@ -6,6 +6,10 @@ local C = require("../api/catalog")
 local A = require("./class_traits")
 local B = require("./class_blueprints")
 local cell = require("./class_cells")
+local World = require("../api/world")
+local Careers = require("./careers")
+local Facts = require("./class_facts")
+local game = World.game
 
 local function machine(id: number): boolean
     return id >= C.creature.catapult and id <= C.creature.ammoCart
@@ -145,81 +149,73 @@ local function remember(edit: E.MemoryEdit, value: number)
 end
 
 local machines = {C.creature.ballista, C.creature.ammoCart, C.creature.firstAidTent}
+local tools = {C.item.ballista, C.item.ammoCart, C.item.firstAidTent}
 
-local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
-    if e.stage == "opened" then
-        -- The maintenance crew needs the original loadout, even in quick combat.
-        for side = 0, 1 do
-            local h = e.leaders[side]
-            local edits = if side == 0 then r.left else r.right
-            local mask = 0
-            if h.id >= 0 and h.plan.levels[10] > 0 then
-                for i = 0, 2 do
-                    if h.worn[4 + i] then mask = bit32.bor(mask, bit32.lshift(1, i)) end
-                end
-            end
-            remember(edits[cell.machineHero], h.id + 1)
-            remember(edits[cell.equipment], mask)
-        end
-        return
-    end
-    if e.stage ~= "field" or not (e.human[0] or e.human[1]) then return end
+-- The improvements of the machines of a side. The leader of a band has none.
+local function workshop(battle: World.Battle, side: number): {number}?
+    local hero = battle:hero(side)
+    return if hero and hero.owner then Facts.plan(hero).levels else nil
+end
+
+-- The maintenance crew looks after what the hero had when the battle began.
+local function muster(e: E.BattleStarted, _: E.BattleStartedResult)
     for side = 0, 1 do
-        local h = e.leaders[side]
-        if h.id >= 0 and h.plan.levels[0] > 0 then
-            for i = 21 * side, 21 * side + 10 do
-                if e.stacks[i].unit == C.creature.ballista then r.stacks[i].morale = true end
+        local hero, levels = e.battle:hero(side), workshop(e.battle, side)
+        if not hero or hero.guest or not levels then continue end
+        local mask = 0
+        if levels[10] > 0 then
+            for i, tool in ipairs(tools) do
+                if hero:wears(tool) then mask = bit32.bor(mask, bit32.lshift(1, i - 1)) end
             end
+        end
+        Careers.brought:set(hero, mask)
+    end
+end
+
+local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
+    local battle = e.battle
+    if not battle:human(0) and not battle:human(1) then return end
+    local grades = {0, 0}
+    for side = 0, 1 do
+        local levels = workshop(battle, side)
+        if not levels then continue end
+        grades[side + 1] = levels[11]
+        if levels[0] == 0 then continue end
+        for _, stack in ipairs(battle:stacks(side)) do
+            if stack.creature == C.creature.ballista then stack:mark(C.trait.noMorale, false) end
         end
     end
 
-    local reserved: {[number]: boolean} = {}
-    local function blocked(hex: number): boolean
-        return e.blocked[hex] or reserved[hex] == true
-    end
+    -- A machine needs its hex, the one before it if it is wide, and `extra`.
     local function join(side: number, index: number, hex: number, extra: number)
-        if not e.leaders[side].worn[4 + index] or blocked(hex) or (extra ~= 0 and blocked(extra)) then return end
-        local unit = machines[index + 1]
-        local front = hex + (if side == 0 then 1 else -1)
-        local wide = e.wide[unit - C.creature.ballista]
-        if wide and blocked(front) then return end
-        for i = side * 21, side * 21 + 19 do
-            local out = r.stacks[i]
-            if e.vacant[i] and out.unit == 0 then
-                out.unit = unit
-                out.hex = hex
-                out.extra = extra
-                reserved[hex] = true
-                if wide then reserved[front] = true end
-                return
-            end
-        end
+        local hero, kind = battle:hero(side), game:machine(machines[index + 1])
+        if not hero or not kind or not hero:wears(tools[index + 1]) or battle:at(hex) or battle:at(extra) then return end
+        if kind:is(C.trait.wide) and battle:at(hex + (if side == 0 then 1 else -1)) then return end
+        battle:summon(side, kind.id, 1, hex)
     end
 
-    local grade = if e.leaders[0].id >= 0 then e.leaders[0].plan.levels[11] else 0
+    local grade = grades[1]
     if grade > 0 then
         join(0, 0, 51, 52)
-        join(0, 1, 18, 0)
-        join(0, 2, 153, 0)
+        join(0, 1, 18, 18)
+        join(0, 2, 153, 153)
     end
-    if grade == 3 and e.surrounded then
+    if grade == 3 and battle.surrounded then
         join(0, 0, 119, 120)
-        join(0, 1, 168, 0)
+        join(0, 1, 168, 168)
         join(0, 2, 32, 33)
     end
-    if e.leaders[1].id >= 0 and e.leaders[1].plan.levels[11] > 0 then
+    if grades[2] > 0 then
         join(1, 0, 67, 66)
-        join(1, 1, 32, 0)
-        join(1, 2, 169, 0)
+        join(1, 1, 32, 32)
+        join(1, 2, 169, 169)
     end
-    if grade >= 2 and e.surrounded then
-        for i = 0, 20 do
-            local out = r.stacks[i]
-            if machine(if out.unit ~= 0 then out.unit else e.stacks[i].unit) then
-                out.health = 400
-                out.attack = 10
-                out.defense = 10
-            end
+    if grade >= 2 and battle.surrounded then
+        for _, stack in ipairs(battle:stacks(0)) do
+            if not machine(stack.creature) then continue end
+            stack.health += 400
+            stack.attack += 10
+            stack.defense += 10
         end
     end
 end
@@ -343,5 +339,5 @@ end
 
 return table.freeze({
     cell = cell, machine = machine, gradeValue = gradeValue, output = output, healing = healing, refill = refill,
-    inspect = inspect, describeStack = describeStack, deploy = deploy, machineOrder = machineOrder,
+    inspect = inspect, describeStack = describeStack, deploy = deploy, muster = muster, machineOrder = machineOrder,
 })

@@ -15,7 +15,6 @@
 #include "era_repairs.h"
 #include "era_actions.h"
 #include "era_battle_hooks.h"
-#include "era_deploy.h"
 #include "era_field.h"
 #include "era_field_training.h"
 #include "era_machines.h"
@@ -165,7 +164,6 @@ void battleRound(combatManager& battle)
     const bool first = !turns.round;
     Rules::startRound(turns.round + 1);
     roundStart(battle);
-    battleAction(battle, EnvironmentRound, NULL);
     battleAction(battle, RoundBegins, NULL);
     trainingRound(battle,first && turns.turn==1);
     regroup(battle);
@@ -184,8 +182,6 @@ void beforeAction(combatManager& b)
     actionScripts(b);
     const int hex=b.giNextActionGridIndex;
     if (b.giNextAction==COMBAT_ACTION_CAST_SPELL) {
-        battleAction(b, AimHeroSpell, b.get_current_army(), COMBAT_ACTION_CAST_SPELL,
-                     COMBAT_ACTION_CAST_SPELL, hex, b.ValidHex(hex) ? b.cell[hex].get_army() : NULL);
         castBegin(b,b.giNextActionExtra,hex);
     }
 }
@@ -216,8 +212,6 @@ void actionScripts(combatManager& b)
     action.active = true;
     if (fight && order == COMBAT_ACTION_CAST_SPELL)
         reflectMagic(b);
-    battleAction(b, BeforeOrder, actor, action.requested);
-    battleAction(b, ResolveOrder, actor, action.requested);
     if (fight)
         castLots(b,strikes(b) ? actor : NULL,hex,order==COMBAT_ACTION_ARMY_SHOOT_ATTACK);
     // At 0x75C96C ERA fires BG0 during Tactics too. The commander (11795)
@@ -251,9 +245,6 @@ void actionScripts(combatManager& b)
 void actionEnds(combatManager& b)
 {
     ActionRecord& action = BattleStorage::turns().action;
-    if (action.active)
-        battleAction(b, ConcludingOrder, resolveStack(action.actor), action.requested,
-                     action.order, action.hex, resolveStack(action.target), action.placement);
     officerTaught();
     if (action.active)
         ordered(b, action.actor.generation, action.order, action.hex, action.target.generation);
@@ -274,11 +265,7 @@ void afterAction(combatManager& b)
         action.morale = false;
         return;
     }
-    if (action.active) {
-        action.active = false;
-        battleAction(b, AfterOrder, resolveStack(action.actor), action.requested,
-                     action.order, action.hex, resolveStack(action.target), action.placement);
-    }
+    action.active = false;
     henchAction(b);
     closeAction(b);
     officerAuras(b,false);

@@ -75,7 +75,7 @@ SpellQuote spellQuote(const hero& who, int spell, const armyGroup* enemy, int te
 
 // Resolve the target and description types once per active spell sheet.
 // Hovering a stack still uses its live health and the current caster.
-static ScrollSpec s_scrolls[kNumSpells];
+static char s_scrolls[kNumSpells][sizeof(((SpellDefinitionResult*)0)->scroll)];
 static SpellCaption s_captions[kNumSpells];
 static SummonChoices s_summons[kNumSpells];
 static bool s_recast[kNumSpells];
@@ -133,10 +133,9 @@ const SpellCaption& spellCaption(int spell)
     return unsigned(spell) < kNumSpells ? s_captions[spell] : stock;
 }
 
-const ScrollSpec& scrollSpec(int spell)
+const char* scrollNote(int spell)
 {
-    static const ScrollSpec empty = {0};
-    return unsigned(spell) < kNumSpells ? s_scrolls[spell] : empty;
+    return unsigned(spell) < kNumSpells ? s_scrolls[spell] : "";
 }
 
 static TSpreadsheetResource* g_spellText;
@@ -248,7 +247,7 @@ void configureSpells()
         for (i = 0; i < kNumTownTypes; ++i)
             t.m_townGetsItChance[i] = r.probability[i];
         if (id < kNumSpells) {
-            s_scrolls[id] = r.scroll;
+            strcpy(s_scrolls[id], r.scroll);
             s_captions[id] = r.caption;
             s_summons[id] = r.summon;
             s_recast[id] = r.recast && (t.m_flags & SPELL_FLAG_DURATION);

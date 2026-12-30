@@ -1113,7 +1113,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     // OnSetupBattlefield, from the file with the highest number to those without one.
     Era::armiesFormed(*this);
     Era::towersFree();
-    Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
     Era::battleSetup(*this);
     Era::bindOfficers(*this);
@@ -1842,7 +1841,6 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
         // A morale turn skips the once-per-round work in army::new_turn.
         Era::officerTurn(*this);
         Era::castTurn(*this);
-        Era::battleAction(*this, Era::TurnBegins, stack);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {

@@ -492,7 +492,8 @@
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
       "TimeMarket": "class_adventure.timeMarket",
       "StackDescription": "class_machines.describeStack",
-      "BattleDeploy": {"rule": "class_machines.deploy", "priority": 550},
+      "BattleSetup": {"rule": "class_machines.deploy", "priority": -5000},
+      "BattleStarted": {"rule": "class_machines.muster", "priority": -5000},
       "BattleReward": {"rule": "class_rewards.reward", "priority": 550}
     },
     "bindings": [

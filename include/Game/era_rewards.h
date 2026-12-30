@@ -4,7 +4,6 @@
 #include "struct.h"
 
 class hero;
-class town;
 
 namespace Era {
 
@@ -18,17 +17,5 @@ enum RewardStage {
 bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
                   const int units[2][7] = 0, const int counts[2][7] = 0);
 
-// One snapshot per encounter, outside the rematch loop. The fate of one
-// battle never supplies the defender, walls or equipment for another.
-class BattleRewards {
-    int m_id[2], m_owner[2], m_equipped[2];
-    bool m_town, m_fortified;
-
-public:
-    BattleRewards(const hero* left, const hero* right, const town* city);
-    void borrowedAttacker() { m_id[0] = -1; }
-    void complete(int side, bool simulated, bool finishHeroes, bool retreated,
-                  bool surrendered);
-};
 }
 #endif

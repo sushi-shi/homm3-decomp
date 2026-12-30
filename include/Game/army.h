@@ -506,6 +506,7 @@ public:
                    bool hasAngelicAlliance);
     i32 GetMorale(bool apply_limits) const;
     void adjustBattleMorale(i32 by) { iMorale+=by; }
+    void setBattleLuck(i32 luck) { iLuck=luck; }
     i32 GetSpeed() const;
 
     i32 get_backlash_chance() const;

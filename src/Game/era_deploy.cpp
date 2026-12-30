@@ -5,297 +5,46 @@
 #include "global.h"
 #include "hero.h"
 #include "town.h"
-#include "herospec.h"
-#include "artifact.h"
 #include "creaturetype.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "era_creature_bank.h"
 #include "era_deploy.h"
-#include "era_creatures.h"
-#include "era_battle_memory.h"
-#include "era_before_battle.h"
-#include "era_difficulty.h"
-#include "era_engineering.h"
-#include "era_rounds.h"
-#include "era_battle_hooks.h"
-#include "era_site_battle.h"
-#include "bridge.h"
-
-#include <limits.h>
-#include <string.h>
 
 namespace Era {
 
 namespace {
-enum Stage {
-    FormationStage = BattleDeployStageFormation, RescueStage = BattleDeployStageRescue,
-    OpeningStage = BattleDeployStageOpening, FieldStage = BattleDeployStageField,
-    OpenedStage = BattleDeployStageOpened
+// One of the seven places of a side.
+struct Place {
+    int ordinal, hex;   // -1 for an empty place
+    bool wide;
 };
-enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1 };
 
-void describeLeader(const hero* actor, DeployLeader& leader)
+bool take(bool* occupied, int hex)
 {
-    leader.id = leader.specialty = -1;
-    if (!actor || unsigned(actor->id) >= kNumHeroes)
-        return;
-    leader.id = actor->id;
-    const THeroSpecificAbility& ability = akHeroSpecificAbilities[actor->id];
-    if (ability.m_type == eHeroAbilitySecondarySkill)
-        leader.specialty = ability.m_subject;
-    int i;
-    for (i = 0; i < kNumSecSkills; ++i)
-        leader.skills[i] = actor->SSLevel[i];
-    for (i = 0; i < kNumArtifactTypes; ++i)
-        leader.worn[i] = actor->IsWieldingArtifact(TArtifact(i));
-}
-
-void describeLeaders(BattleDeploy& e, const combatManager& battle)
-{
-    for (int side = 0; side < 2; ++side) {
-        const hero* actor = battle.Heroes[side];
-        if (actor && (unsigned(actor->hero_class) >= kNumHeroClasses || unsigned(actor->playerOwner) >= kNumPlayers))
-            actor = NULL;
-        e.human[side] = battle.IsHuman[side] != 0;
-        describeLeader(actor, e.leaders[side]);
-        if (e.leaders[side].id >= 0)
-            engineering(actor, e.leaders[side].plan);
-    }
-}
-
-// Field reinforcements may use the siege columns reserved during formation.
-// The adjacent square matters even when the inserted stack itself is narrow.
-void field(BattleDeploy& e, const combatManager& battle)
-{
-    e.surrounded = battle.IsSurrounded != 0;
-    e.fortified = battle.fortificationLevel > eFortificationNone;
-    int i;
-    for (i = 0; i < COMBAT_GRID_CELLS; ++i)
-        e.blocked[i] = battle.cell[i].HasArmy();
-    for (i = 0; i < 3; ++i)
-        e.wide[i] = (akCreatureTypeTraits[eCreatureBallista + i].attributes & creatureDoubleWide) != 0;
-    describeLeaders(e, battle);
-    for (int side = 0; side < 2; ++side) {
-        for (i = 0; i < Slots; ++i) {
-            const army& stack = battle.Armies[side][i];
-            const int index = side * Slots + i;
-            e.vacant[index] = i < combatManager::MAX_COMBAT_ARMIES && combatManager::openArmySlot(stack);
-            snapshotStack(e.stacks[index], i < battle.numArmies[side] ? &stack : NULL);
-        }
-    }
-}
-
-void board(BattleDeploy& e, const combatManager& battle, bool surrounded)
-{
-    e.surrounded = surrounded;
-    e.fortified = battle.fortificationLevel > eFortificationNone;
-    for (int i = 0; i < COMBAT_GRID_CELLS; ++i) {
-        const hexcell& cell = battle.cell[i];
-        e.blocked[i] = combatManager::InInvisibleColumn(i) || cell.HasArmy() ||
-                       cell.obstacleIndex >= 0 || battle.HexIsBlocked(i);
-    }
-    // Carts alone stand in the visible area. The other siege weapons
-    // and towers have reserved positions outside it.
-    if (!surrounded && !fieldWithoutMachines()) {
-        e.blocked[combatManager::LEFT_AMMOCART_GRIDINDEX] = true;
-        e.blocked[combatManager::RIGHT_AMMOCART_GRIDINDEX] = true;
-    }
-}
-
-bool reserve(const BattleDeploy& e, bool* occupied, int hex)
-{
-    if (!combatManager::ValidHex(hex) || e.blocked[hex] || occupied[hex])
+    if (!combatManager::ValidHex(hex) || occupied[hex])
         return false;
     occupied[hex] = true;
     return true;
 }
 
 // The principal cell of a wide stack is its rear. The second cell
-// points in the direction of the enemy. Validate swaps as one layout.
+// points in the direction of the enemy.
 //
 //    attacker  [0][+]  --->       <---  [-][0]  defender
-bool fits(const BattleDeploy& e, const int* proposed)
+bool fits(const combatManager& battle, const Place* places)
 {
-    bool occupied[COMBAT_GRID_CELLS] = {false};
-    for (int i = 0; i < 14; ++i) {
-        const DeploySlot& slot = e.slots[i];
-        if (slot.unit < 0) {
-            if (proposed[i])
-                return false;
-            continue;
-        }
-        const int hex = proposed[i] ? proposed[i] : slot.hex;
-        if (!reserve(e, occupied, hex) ||
-            (slot.wide && !reserve(e, occupied, hex + (i < 7 ? 1 : -1))))
+    bool occupied[COMBAT_GRID_CELLS];
+    int i;
+    for (i = 0; i < COMBAT_GRID_CELLS; ++i)
+        occupied[i] = combatManager::InInvisibleColumn(i) || battle.cell[i].HasArmy() ||
+                      battle.cell[i].obstacleIndex >= 0 || battle.HexIsBlocked(i);
+    for (i = 0; i < 14; ++i)
+        if (places[i].ordinal >= 0 && (!take(occupied, places[i].hex) ||
+                                       (places[i].wide && !take(occupied, places[i].hex + (i < 7 ? 1 : -1)))))
             return false;
-    }
     return true;
 }
-
-// Validate the full projected footprint, the nine placement limit and
-// every existing target before army::Init or a stat change becomes visible.
-bool validField(const BattleDeploy& e, const BattleDeployResult& r, combatManager* battle)
-{
-    bool occupied[COMBAT_GRID_CELLS] = {false};
-    int placed = 0;
-    bool gap[2] = {false};
-    int i;
-    for (i = 0; i < 2 * Slots; ++i) {
-        const DeployChange& edit = r.stacks[i];
-        // AddArmy fills the first available slot. Skipping one would
-        // put the reinforcement outside the active army count.
-        if (e.vacant[i] && !edit.unit)
-            gap[i / Slots] = true;
-        if (!edit.unit && !edit.hex && !edit.extra && !edit.morale && !edit.health && !edit.attack && !edit.defense)
-            continue;
-        if (!battle || gpCombatManager != battle)
-            return false;
-        const int side = i / Slots;
-        const army& old = battle->Armies[side][i % Slots];
-        if (edit.unit) {
-            if (++placed > 9 || gap[side] || unsigned(edit.unit - eCreatureBallista) >= 3 || !e.vacant[i] ||
-                !combatManager::openArmySlot(old) || !reserve(e, occupied, edit.hex) ||
-                (edit.extra && (e.blocked[edit.extra] || occupied[edit.extra])))
-                return false;
-            if (e.wide[edit.unit - eCreatureBallista]) {
-                const int front = edit.hex + (side ? -1 : 1);
-                if (front / COMBAT_GRID_ROW_STRIDE != edit.hex / COMBAT_GRID_ROW_STRIDE ||
-                    !reserve(e, occupied, front))
-                    return false;
-            }
-        } else if (edit.hex || edit.extra || resolveStack(e.stacks[i]) != &old)
-            return false;
-        const TCreatureTypeTraits& t = edit.unit ? akCreatureTypeTraits[edit.unit] : old.sMonInfo;
-        if (t.hitPoints > INT_MAX - edit.health || t.attackSkill > INT_MAX - edit.attack ||
-            t.defenseSkill > INT_MAX - edit.defense)
-            return false;
-    }
-    return true;
-}
-
-void applyField(const BattleDeployResult& r, combatManager* battle)
-{
-    if (!battle)
-        return;
-    int i;
-    for (i = 0; i < 2 * Slots; ++i) {
-        const DeployChange& edit = r.stacks[i];
-        if (edit.unit)
-            battle->placeArmyAt(ECombatSide(i / Slots), i % Slots, TCreatureType(edit.unit), 1, edit.hex, 0, 0);
-    }
-    for (i = 0; i < 2 * Slots; ++i) {
-        const DeployChange& edit = r.stacks[i];
-        if (!edit.morale && !edit.health && !edit.attack && !edit.defense)
-            continue;
-        army& a = battle->Armies[i / Slots][i % Slots];
-        if (edit.morale)
-            a.sMonInfo.attributes &= ~creatureNoMorale;
-        if (edit.health) {
-            a.sMonInfo.hitPoints += edit.health;
-            a.origHitPoints = a.sMonInfo.hitPoints;
-        }
-        a.sMonInfo.attackSkill += edit.attack;
-        a.sMonInfo.defenseSkill += edit.defense;
-    }
-}
-
-// Positions are provisional until all subscribers finish. A rejected
-// edit leaves the previous complete plan for the next subscriber.
-bool accept(BattleDeploy& e, const BattleDeployResult& r, combatManager* battle)
-{
-    int i;
-    for (i = 0; i < 14 && !r.positions[i]; ++i) {}
-    const bool positions = i < 14;
-    const bool rescue = r.groups || r.rescueHex;
-    if ((positions && e.stage != FormationStage) || (rescue && e.stage != RescueStage))
-        return false;
-    // Each listener sees the preceding accepted ranks. Check both sides
-    // before applying a single edit, even for an otherwise valid layout.
-    for (i = 0; i < 2 * kNumSecSkills; ++i) {
-        if (!r.skillChanges[i])
-            continue;
-        const DeployLeader& leader = e.leaders[i / kNumSecSkills];
-        const int level = leader.skills[i % kNumSecSkills] + r.skillChanges[i];
-        if (e.stage != OpeningStage || leader.id < 0 || level < eMasteryNone || level > eMasteryExpert)
-            return false;
-    }
-    if (!validField(e, r, battle))
-        return false;
-    if (e.stage == OpeningStage) {
-        for (i = 0; i < 2 * kNumSecSkills; ++i)
-            e.leaders[i / kNumSecSkills].skills[i % kNumSecSkills] += r.skillChanges[i];
-    } else if (positions) {
-        if (!fits(e, r.positions))
-            return false;
-        for (i = 0; i < 14; ++i)
-            if (r.positions[i])
-                e.slots[i].hex = r.positions[i];
-    } else if (rescue) {
-        if ((r.groups && (r.groups > e.enemies || e.enemies % r.groups)) ||
-            (r.rescueHex && combatManager::InInvisibleColumn(r.rescueHex)))
-            return false;
-        if (r.groups)
-            e.groups = r.groups;
-        if (r.rescueHex)
-            e.rescueHex = r.rescueHex;
-    }
-    return true;
-}
-
-} // namespace
-
-static void deploy(BattleDeploy& e, combatManager* battle = NULL)
-{
-    Listener who;
-    for (bool more = firstListener(onBattleDeploy, who); more; more = nextListener(who)) {
-        if (battle)
-            field(e, *battle);
-        BattleMemory cells(who, e.left, e.right);
-        BattleDeployResult r = {{{0}}};
-        if (!emitOne(who, e, r) || !cells.prepare(r.left, r.right))
-            continue;
-        if (!accept(e, r, battle)) {
-            rejectRequest(who, "invalid battle placement, count or phase");
-            continue;
-        }
-        cells.commit();
-        applyField(r, battle);
-    }
-}
-
-BattleSkills::BattleSkills(hero* left, hero* right)
-{
-    m_owner[0] = left;
-    m_owner[1] = right;
-    memset(m_saved, -1, sizeof(m_saved));
-    if (!handles(onBattleDeploy))
-        return;
-    BattleDeploy e = {0};
-    e.stage = OpeningStage;
-    int side;
-    for (side = 0; side < 2; ++side)
-        describeLeader(m_owner[side], e.leaders[side]);
-    deploy(e);
-    for (side = 0; side < 2; ++side) {
-        if (e.leaders[side].id < 0)
-            continue;
-        for (int i = 0; i < kNumSecSkills; ++i) {
-            signed char& skill = m_owner[side]->SSLevel[i];
-            if (skill != e.leaders[side].skills[i]) {
-                m_saved[side][i] = skill;
-                skill = static_cast<signed char>(e.leaders[side].skills[i]);
-            }
-        }
-    }
-}
-
-BattleSkills::~BattleSkills()
-{
-    for (int side = 0; side < 2; ++side)
-        for (int i = 0; i < kNumSecSkills; ++i)
-            if (m_saved[side][i] >= 0)
-                m_owner[side]->SSLevel[i] = m_saved[side][i];
 }
 
 OpeningFormation::OpeningFormation(const combatManager& battle, bool surrounded)
@@ -338,9 +87,8 @@ OpeningFormation::OpeningFormation(const combatManager& battle, bool surrounded)
         { 0, 1, 2, 4, 5, 6, 0 },
         { 0, 1, 2, 3, 4, 5, 6 }
     };
-    BattleDeploy e = {0};
-    e.stage = FormationStage;
-    int side;
+    Place places[14];
+    int side, j;
     for (side = 0; side < 2; ++side) {
         const hero* leader = battle.Heroes[side];
         const armyGroup& group = *battle.ArmyGroups[side];
@@ -348,66 +96,27 @@ OpeningFormation::OpeningFormation(const combatManager& battle, bool surrounded)
         const int layout = group.GetNumArmies() - 1;
         int placed = 0;
         for (int i = 0; i < 7; ++i) {
-            DeploySlot& slot = e.slots[side * 7 + i];
-            slot.unit = group.armies[i];
-            slot.ordinal = -1;
-            if (slot.unit == eCreatureNone)
+            Place& place = places[side * 7 + i];
+            place.ordinal = -1;
+            place.hex = 0;
+            place.wide = false;
+            if (group.armies[i] == eCreatureNone)
                 continue;
-            slot.ordinal = placed;
-            slot.count = group.numTroops[i];
-            slot.wide = (akCreatureTypeTraits[slot.unit].attributes & creatureDoubleWide) != 0;
-            if (surrounded)
-                slot.hex = bankHex(side, placed);
-            else {
-                const int ordinal = grouped ? grouped_rows[layout][placed] : spread_rows[layout][placed];
-                slot.hex = initial_positions[side][ordinal];
-            }
+            place.ordinal = placed;
+            place.wide = (akCreatureTypeTraits[group.armies[i]].attributes & creatureDoubleWide) != 0;
+            place.hex = surrounded ? bankHex(side, placed) :
+                initial_positions[side][grouped ? grouped_rows[layout][placed] : spread_rows[layout][placed]];
             ++placed;
         }
     }
-    const bool active = handles(onBattleDeploy);
-    if (surrounded || active)
-        board(e, battle, surrounded);
-    if (surrounded) {
-        // Bank configuration validates distinct anchors before the troop
-        // types are known. Check their footprints once the two armies meet.
-        int unchanged[14] = {0};
-        if (!fits(e, unchanged)) {
-            for (int j = 0; j < 14; ++j)
-                if (e.slots[j].ordinal >= 0)
-                    e.slots[j].hex = bankHex(j / 7, e.slots[j].ordinal, true);
-        }
-    }
-    if (active)
-        deploy(e);
-    for (int j = 0; j < 14; ++j)
-        hex[j] = e.slots[j].hex;
-}
-
-void fieldDeployment(combatManager& battle)
-{
-    if (!handles(onBattleDeploy))
-        return;
-    BattleDeploy e = {0};
-    e.stage = FieldStage;
-    deploy(e, &battle);
-}
-
-void openedDeployment(const combatManager& battle)
-{
-    if (!handles(onBattleDeploy))
-        return;
-    BattleDeploy e = {0};
-    e.stage = OpenedStage;
-    describeLeaders(e, battle);
-    deploy(e);
-}
-
-void rescueDeployment(BattleDeploy& e)
-{
-    e.stage = RescueStage;
-    e.groups = 1;
-    deploy(e);
+    // Bank configuration validates distinct anchors before the troop
+    // types are known. Check their footprints once the two armies meet.
+    if (surrounded && !fits(battle, places))
+        for (j = 0; j < 14; ++j)
+            if (places[j].ordinal >= 0)
+                places[j].hex = bankHex(j / 7, places[j].ordinal, true);
+    for (j = 0; j < 14; ++j)
+        hex[j] = places[j].hex;
 }
 
 } // namespace Era

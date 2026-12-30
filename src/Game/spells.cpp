@@ -698,7 +698,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         if (target && traits->m_karma < 0 && spellId >= eSpellFirstCombatSpell && spellId < kNumSpells &&
             ((bIsMonsterSpell == eCasterHero && giNextAction == COMBAT_ACTION_CAST_SPELL) ||
              (bIsMonsterSpell == eCasterCreature && giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL))) {
-            army* guard = Era::interceptSpell(*this, *target, spellId, bIsMonsterSpell, secondaryIndex);
+            army* guard = Era::spellReaches(*this, *target, spellId, bIsMonsterSpell, secondaryIndex);
             if (guard != target) {
                 target = guard;
                 targetIndex = guard->gridIndex;

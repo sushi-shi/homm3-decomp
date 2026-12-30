@@ -52,7 +52,6 @@ struct BattleMastery {
 struct BattleTurns {
     int round, turn, number;
     ActionRecord action;
-    BattleScrolls hand;
     int castDepth, turnGroup, turnIndex, turnGeneration;
     bool answering;
     int savedQuick, savedAutoSpells;

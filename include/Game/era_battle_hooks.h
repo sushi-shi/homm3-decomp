@@ -120,6 +120,10 @@ namespace World {
 bool volley(const army& stack, int& count, int& percent);
 }
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
+// A spell is about to strike the one enemy that it was aimed at. The stack
+// that takes it, which a rule may have changed, and in `reflection` the hex of
+// a stack to which that one throws it back.
+army* spellReaches(combatManager& battle, army& target, int spell, int caster, int& reflection);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.
 enum StackNumbers {

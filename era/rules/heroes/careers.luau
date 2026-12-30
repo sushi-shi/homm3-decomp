@@ -69,6 +69,9 @@ return table.freeze({
     undead = State.hero("careers.undead"),
     -- Rank 0 to 3 of each improvement a hero has given to the war machines.
     machine = row("careers.machine", 24),
+    -- The machines that the hero brought into a battle and that the crew looks
+    -- after, a bit for the Ballista, the Ammo Cart and the First Aid Tent.
+    brought = State.hero("careers.broughtMachines"),
     -- What a scout has learned, in percent: spell strength, spell damage, the
     -- chance and the damage of critical spells, the same two of critical blows.
     discoveries = row("careers.discoveries", 6),

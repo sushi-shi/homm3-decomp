@@ -95,7 +95,8 @@
     },
     "events": {
       "SpellDefinition": {"rule": "spell_parchments.scroll", "priority": -450},
-      "BattleAction": {"rule": "spell_parchments.action", "priority": 450}
+      "RoundStarted": {"rule": "spell_parchments.ready", "priority": 450},
+      "Ordered": {"rule": "spell_parchments.release", "priority": -450}
     },
     "attributes": ["chance"],
     "bindings": [

@@ -5,6 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local N = require("../api/numbers")
+local State = require("../api/state")
 local H = require("../api/hex")
 local W = require("../api/world")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
@@ -58,31 +59,47 @@ local function repairHint(e: E.Description, r: E.DescriptionResult)
     if e.kind == "skill" and e.rank ~= 0 and member(e.id) then r.text ..= "\n" .. T.field_repairs.hint() end
 end
 
--- Repair the catapult first, then the ballista, cart and tent. The host
--- takes a fresh snapshot after each offer, including a declined repair.
-local repairOrder = table.freeze({3, 0, 1, 2})
+-- Repair the catapult first, then the ballista, cart and tent.
+type Machine = {unit: number, item: number}
+local repairOrder: {Machine} = {
+    {unit = creature.catapult, item = C.item.catapult}, {unit = creature.ballista, item = C.item.ballista},
+    {unit = creature.ammoCart, item = C.item.ammoCart}, {unit = creature.firstAidTent, item = C.item.firstAidTent},
+}
+-- The machines that a hero took into the fight, a bit for each of that order.
+local brought = State.hero("field_repairs.brought")
 
-local function repairs(e: E.BattleReward, r: E.BattleRewardResult)
-    if e.stage ~= "final" or e.winner < 0 or e.step >= #repairOrder or (e.human and not e.interactive) then return end
-    local specialist = (e.ability == 0 and member(e.subject))
-        or ((e.ability == 1 or e.ability == 4) and e.subject >= creature.catapult and e.subject <= creature.ammoCart)
-    local points = e.siege + e.artillery + e.aid + (if specialist then 1 else 0)
-    if points <= 0 then return end
-    r.more = e.step + 1 < #repairOrder
-    local slot = repairOrder[e.step + 1]
-    local machine = e.machines[slot]
-    if not machine.lost or machine.cost < 0 then return end
-    local fee = G.measure("cost", machine.cost, {rank = points})
-    if fee > e.wallet.resources[gold] then return end
-    r.equip = true
-    r.slot = slot
-    r.time = G.measure("duration", 200, {rank = points, high = 1000000})
-    r.payment.change[gold] = -fee
-    if e.interactive then
-        r.offer = "question"
-        r.prompt = T.field_repairs.offer({
-            gold = fee, hero = e.hero, machine = G.name("unit", machine.unit), movement = r.time,
-        })
+local function inspectMachines(e: E.HeroFights, _: E.HeroFightsResult)
+    local hero, mask = e.hero, 0
+    if hero.guest then return end
+    for i, machine in ipairs(repairOrder) do
+        if hero:wears(machine.item) then mask = bit32.bor(mask, bit32.lshift(1, i)) end
+    end
+    brought:set(hero, mask)
+end
+
+local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero = e.hero
+    if hero.guest then return end
+    local mask = brought:get(hero)
+    brought:set(hero, 0)
+    local player = hero.owner
+    if not e.won or not player or (player.human and not player.present) then return end
+    local kind, subject = hero.specialty, hero.specialtySubject
+    local specialist = (kind == 0 and member(subject))
+        or ((kind == 1 or kind == 4) and subject >= creature.catapult and subject <= creature.ammoCart)
+    local points = if specialist then 1 else 0
+    for _, id in ipairs(proficiencies) do points += hero:skill(id) end
+    if points == 0 then return end
+    for i, machine in ipairs(repairOrder) do
+        local kept = W.game:machine(machine.unit)
+        if not kept or not bit32.btest(mask, bit32.lshift(1, i)) or hero:wears(machine.item) then continue end
+        local fee = G.measure("cost", kept:cost(gold), {rank = points})
+        if fee > player:resource(gold) or not hero:canWear(machine.item) then continue end
+        local time = G.measure("duration", 200, {rank = points, high = 1000000})
+        if player.human and not player:ask(T.field_repairs.offer({
+            gold = fee, hero = hero.name, machine = kept.name, movement = time,
+        }), {C.picture.creature, machine.unit, C.picture.gold, -fee}) then continue end
+        if player:take(gold, fee) and hero:equip(machine.item) then hero.movement = math.max(0, hero.movement - time) end
     end
 end
 
@@ -157,7 +174,7 @@ return table.freeze({
     offer = offer,
     skillName = skillName,
     repairHint = repairHint,
-    repairs = repairs,
+    inspectMachines = inspectMachines, repairs = repairs,
         discard = discard,
     artilleryHint = artilleryHint,
     volley = volley,

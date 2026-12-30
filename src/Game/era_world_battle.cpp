@@ -30,6 +30,7 @@
 #include "bridge.h"
 
 #include <limits.h>
+#include <stdlib.h>
 #include <string.h>
 #include <map>
 #include <string>
@@ -502,6 +503,36 @@ int battleCast(combatManager& self, Call& c)
     return Done;
 }
 
+int battleCastScroll(combatManager& self, Call& c)
+{
+    const int side = c.args[0], spell = c.args[1], hex = c.args[2], landing = c.args[3];
+    if (!validSide(side) || unsigned(spell) >= kNumSpells || !combatSpell(spell) || spell == eSpellSacrifice ||
+        (spell == eSpellTeleport) != combatManager::ValidHex(landing))
+        return fault(c, "expected a side, a battle spell, its hex and for Teleport alone another one");
+    if (!self.Heroes[side] || !scrollAllowed(self, spell))
+        return refuse(c, "no scroll works here");
+    const SpellID id = SpellID(spell);
+    const TSkillMastery rank = self.targetMastery(*self.Heroes[side], id, combatManager::eCasterScroll);
+    const army* target = combatManager::ValidHex(hex) ? self.cell[hex].get_army() : NULL;
+    if (!aimed(self, side, id, hex, rank, combatManager::eCasterScroll) ||
+        ((spell == eSpellQuicksand || spell == eSpellLandMine) && !canLayTrap(spell, self.OnNativeTerrain[1 - side])) ||
+        (spell == eSpellRemoveObstacle && !self.ValidSpellTarget(id, rank, hex, side, true, combatManager::eCasterScroll)) ||
+        (spell == eSpellTeleport && (!target || combatManager::InInvisibleColumn(landing) ||
+                                     !self.is_valid_teleport(target, landing, rank))))
+        return refuse(c, "nothing there can be its target");
+    int power = self.iSideSpellPower[side];
+    if (akSpellTraits[spell].m_flags & SPELL_FLAG_DURATION)
+        power += self.Heroes[side]->GetSpellDurationBonus();
+    const ECombatSide control = self.currControl;
+    const unsigned attempt = BattleStorage::serial();
+    self.currControl = ECombatSide(side);
+    self.CastSpell(id, combatManager::ValidHex(hex) ? hex : combatManager::INVALID_HEX_INDEX, combatManager::eCasterScroll,
+                   combatManager::ValidHex(landing) ? landing : combatManager::INVALID_HEX_INDEX, rank, power);
+    if (BattleStorage::serial() == attempt)
+        self.currControl = control;
+    return Done;
+}
+
 int battleCastAsHero(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1], hex = c.args[2];
@@ -541,6 +572,21 @@ int stackName(army& self, Call& c) { return words(c, self.GetName()); }
 // old text any more.
 static std::map<int, std::string> s_powers;
 
+// The names are pointers too, one of them for a single creature.
+static std::map<int, std::pair<std::string, std::string> > s_names;
+
+int stackRename(army& self, Call& c)
+{
+    if (!*c.text || !*c.more || strlen(c.text) > 63 || strlen(c.more) > 63)
+        return fault(c, "a creature needs two names of up to 63 characters");
+    std::pair<std::string, std::string>& name = s_names[stackHandle(&self)];
+    name.first = c.text;
+    name.second = c.more;
+    self.sMonInfo.m_name = name.first.c_str();
+    self.sMonInfo.m_plural_name = name.second.c_str();
+    return Done;
+}
+
 int stackPowers(army& self, Call& c)
 {
     return words(c, self.sMonInfo.special_ability ? self.sMonInfo.special_ability : "");
@@ -570,6 +616,23 @@ int stackAlive(army& self, Call& c) { return number(c, standing(self)); }
 int stackDisabled(army& self, Call& c) { return number(c, self.IsIncapacitated()); }
 int stackMorale(army& self, Call& c) { return number(c, self.GetMorale(true)); }
 int stackLuck(army& self, Call& c) { return number(c, self.GetLuck(true)); }
+int stackMirror(army& self, Call& c) { return number(c, max(0, min(100, int(self.get_backlash_chance())))); }
+
+int stackMoraleSet(army& self, Call& c)
+{
+    if (abs(c.args[0]) > 24)
+        return fault(c, "a morale is -24 to 24");
+    self.adjustBattleMorale(c.args[0] - self.GetMorale(false));
+    return Done;
+}
+
+int stackLuckSet(army& self, Call& c)
+{
+    if (abs(c.args[0]) > 24)
+        return fault(c, "a luck is -24 to 24");
+    self.setBattleLuck(c.args[0]);
+    return Done;
+}
 int stackTier(army& self, Call& c) { return number(c, self.sMonInfo.level + 1); }
 int stackCount(army& self, Call& c) { return number(c, max(0, int(self.numTroops))); }
 int stackInitial(army& self, Call& c) { return number(c, max(0, int(self.origNumTroops))); }
@@ -1097,8 +1160,16 @@ int stackMove(army& self, Call& c)
 int stackDismiss(army& self, Call& c)
 {
     combatManager& battle = *gpCombatManager;
-    if (roundNow() >= 0)
-        return refuse(c, "the battle has begun");
+    if (roundNow() >= 0) {
+        if (!standing(self))
+            return refuse(c, "the stack has fallen");
+        // PowEffect removes its spells and lets it vanish without a body.
+        self.sMonInfo.attributes |= creatureSacrificed | creatureGreyColoring;
+        self.bAllUnitsKilled = true;
+        self.numTroops = self.origNumTroops = 0;
+        battle.PowEffect(eSpellEffectSacrifice_Slay, 1);
+        return Done;
+    }
     self.remove_aura();
     self.remove_binding();
     battle.RemoveArmyFromGrid(self);

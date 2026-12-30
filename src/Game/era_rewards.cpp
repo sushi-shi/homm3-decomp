@@ -40,72 +40,12 @@
 
 namespace Era {
 
-static int equipped(const hero& h)
-{
-    int mask = 0;
-    for (int i = 0; i < 4; ++i)
-        if (h.get_artifact(TArtifactSlot(eArtifactSlotWarMachine1 + i)).type != eArtifactNone)
-            mask |= 1 << i;
-    return mask;
-}
-
-BattleRewards::BattleRewards(const hero* left, const hero* right, const town* city)
-    : m_town(city != NULL), m_fortified(city && city->IsCastle())
-{
-    for (int side = 0; side < 2; ++side) {
-        const hero* h = side ? right : left;
-        m_id[side] = h ? int(h->id) : -1;
-        m_owner[side] = h ? int(h->playerOwner) : -1;
-        m_equipped[side] = h && handles(onBattleReward) ? equipped(*h) : 0;
-    }
-}
-
 namespace {
-enum Offer { NoOffer, Question };
-
-hero* participant(int id)
-{
-    if (unsigned(id) >= kNumHeroes)
-        return NULL;
-    hero* h = gpGame->GetHero(THeroID(id));
-    return h && h->id == id ? h : NULL;
-}
-
-bool snapshot(BattleReward& e, int owner, int before)
-{
-    e.wallet.player = -1;
-    if (e.winner < 0)
-        return true;
-    const hero* h = participant(e.winner);
-    if (!h || h->playerOwner != owner || !snapshotWallet(e.wallet, owner) || !snapshotArmy(e.troops, *h))
-        return false;
-    e.human = gpGame->player[owner].IsHuman();
-    e.interactive = e.human && !gbGoSolo && !e.simulated;
-    e.level = h->Level;
-    strncpy(e.hero, h->name, sizeof(h->name));
-    const THeroSpecificAbility& specialty = akHeroSpecificAbilities[h->id];
-    e.ability = specialty.m_type;
-    e.subject = specialty.m_subject;
-    e.siege = h->SSLevel[eSecSkillSiegeBallistics];
-    e.artillery = h->SSLevel[eSecSkillBattlefieldBallistics];
-    e.aid = h->SSLevel[eSecSkillFirstAid];
-    const int lost = before & ~equipped(*h);
-    static const TCreatureType units[] = {
-        eCreatureBallista, eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureCatapult
-    };
-    for (int i = 0; i < 4; ++i) {
-        e.machines[i].unit = units[i];
-        e.machines[i].cost = akCreatureTypeTraits[units[i]].cost[GOLD];
-        e.machines[i].lost = (lost & (1 << i)) != 0;
-    }
-    return true;
-}
-
-bool edits(const BattleRewardResult& r, bool allowGold = false)
+bool edits(const BattleRewardResult& r)
 {
     int i;
     for (i = 0; i < 8; ++i)
-        if (r.payment.change[i] && !(allowGold && i == GOLD))
+        if (r.payment.change[i])
             return true;
     for (i = 0; i < 7; ++i)
         if (hasTroopChange(r.troops[i]))
@@ -113,86 +53,12 @@ bool edits(const BattleRewardResult& r, bool allowGold = false)
     for (i = 0; i < 16; ++i)
         if (r.memory[i].write)
             return true;
-    return r.equip || r.time || r.offer;
+    return false;
 }
 
 TArtifact machine(int slot)
 {
     return slot == 3 ? eArtifactCatapult : TArtifact(eArtifactBallista + slot);
-}
-
-// The offer and the accepted proposal must still refer to the same hero,
-// slots and amount. A failed debit cannot consume a machine.
-bool legal(const BattleReward& e, const BattleRewardResult& r, PendingArmy* troops = 0)
-{
-    const hero* h = participant(e.winner);
-    const int owner = e.wallet.player;
-    if (!h || h->playerOwner != owner || !canAdjust(e.wallet, r.payment))
-        return false;
-    if (!(troops ? troops->prepare(e.winner, owner, e.troops, r.troops)
-                 : canAdjustArmy(e.winner, owner, e.troops, r.troops)))
-        return false;
-    if (r.offer && (!e.interactive || !r.prompt[0]))
-        return false;
-    if (!r.equip)
-        return !r.time;
-    const TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1 + r.slot);
-    return e.machines[r.slot].lost && h->can_equip_artifact(machine(r.slot), slot) &&
-        r.payment.change[GOLD] >= INT_MIN + type_dialog_resource::RESOURCE_LOSS_OFFSET;
-}
-
-bool accepted(const BattleReward& e, const BattleRewardResult& r)
-{
-    if (r.offer == NoOffer)
-        return true;
-    if (r.equip)
-        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_MONSTER,
-                     e.machines[r.slot].unit, GOLD,
-                     r.payment.change[GOLD] - type_dialog_resource::RESOURCE_LOSS_OFFSET, -1, 0, -1, 0);
-    else
-        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO);
-    return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
-}
-
-bool applyReward(const Listener& who, const MemoryActor& actor, const BattleReward& e,
-                 const BattleRewardResult& r, BattleMemory& cells)
-{
-    if (!actor.current() || !legal(e, r)) {
-        rejectRequest(who, "invalid battle reward or insufficient funds");
-        return false;
-    }
-    if (!accepted(e, r))
-        return true;
-    if (!activeListener(who) || !actor.current() || !cells.current())
-        return false;
-    PendingArmy troops;
-    if (!legal(e, r, &troops)) {
-        rejectRequest(who, "battle reward changed during the offer");
-        return false;
-    }
-    PendingMemory pending;
-    const int mithril = e.wallet.resources[7];
-    const int delta = int(mithril + r.payment.change[7] != 0) - int(mithril != 0);
-    if (!prepareMemory(who, actor, e.memory, r.memory, pending, delta))
-        return false;
-
-    hero* h = participant(e.winner);
-    if (r.equip) {
-        if (!h->equip_artifact(machine(r.slot), TArtifactSlot(eArtifactSlotWarMachine1 + r.slot))) {
-            rejectRequest(who, "cannot equip the restored machine");
-            return false;
-        }
-        h->currMobility = h->currMobility > r.time ? h->currMobility - r.time : 0;
-    }
-    applyChange(e.wallet, r.payment);
-    troops.apply();
-    cells.commit();
-    commitMemory(pending);
-    if (r.equip && e.interactive) {
-        refreshDialog();
-        refreshMapResources();
-    }
-    return true;
 }
 
 // Early checkpoints may reward either participant before the winner's
@@ -584,7 +450,7 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             if (((progress || r.field.token) && (stage != FieldSpoils || !provides(who,"careers") ||
                  !e.recipient.retained || ask || (posted[side] & progress) ||
                  !roomForProgress(e.recipient, progress, r.field.token))) ||
-                edits(r) || r.followers || r.followerUnit || r.more ||
+                edits(r) ||
                 (ask && (request != DirectAward || r.field.kind || e.recipient.owner < 0)) ||
                 (r.next == ArtifactDraw && r.field.quality != 2 && r.field.quality != 4) ||
                 (!ask && r.next && step == 5) || !allowed(actor.h, e, r.field)) {
@@ -623,91 +489,6 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
         }
     }
     return true;
-}
-
-// The AI estimate and the accepted, fully played battle both arrive here,
-// after army recovery. Training and repairs also run without HeroLoses.
-void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool retreated,
-                             bool surrendered)
-{
-    if (!handles(onBattleReward))
-        return;
-    const bool decisive = unsigned(side) < 2;
-    const int owner = decisive ? m_owner[side] : -1;
-    const int before = decisive ? m_equipped[side] : 0;
-    std::auto_ptr<BattleReward> initial(new BattleReward), live(new BattleReward);
-    BattleReward& result = *initial;
-    memset(&result, 0, sizeof(result));
-    result.recipient.id = result.recipient.owner = -1;
-    result.side = decisive ? side : -1;
-    result.simulated = simulated;
-    result.finishHeroes = finishHeroes;
-    result.retreated = retreated;
-    result.surrendered = surrendered;
-    result.town = m_town;
-    result.fortified = m_fortified;
-    result.attacker = m_id[0];
-    result.defender = m_id[1];
-    result.winner = decisive ? m_id[side] : -1;
-    result.loser = decisive ? m_id[1 - side] : -1;
-    const hero* defeated = participant(result.loser);
-    result.defeated = defeated && defeated->playerOwner < 0;
-    const hero* victor = participant(result.winner);
-    if (!victor || unsigned(owner) >= kNumPlayers || victor->playerOwner != owner || gpGame->playerDead[owner])
-        result.winner = -1;
-
-    const MemoryActor frame = MemoryActor::forMap();
-    const MemoryActor actor = MemoryActor::forHero(result.winner, owner);
-    Listener who;
-    for (bool more = firstListener(onBattleReward, who); more; more = nextListener(who)) {
-        for (int step = 0; step < 4; ++step) {
-            if (!frame.current() || !activeListener(who))
-                return;
-            BattleReward& e = *live;
-            e = result;
-            e.step = step;
-            if (!snapshot(e, owner, before)) {
-                rejectRequest(who, "battle reward owner or army changed");
-                break;
-            }
-            if (e.defeated && provides(who, "followers")) {
-                const hero* fallen = participant(e.loser);
-                if (fallen && fallen->playerOwner < 0)
-                    e.followers = assassins(e.loser);
-            }
-            if (e.winner >= 0 && !readMemory(who, actor, e.memory))
-                break;
-            BattleMemory cells(who, e.left, e.right);
-            BattleRewardResult r = {{{0}}};
-            if (!emitOne(who, e, r))
-                break;
-            const bool offer = r.followers == BattleRewardResultFollowersOffer;
-            const bool edit = edits(r, offer);
-            const bool invalidOffer = offer ? !e.interactive || !unitAvailable(r.followerUnit) ||
-                !*r.prompt || !*r.hints[0] || r.payment.change[GOLD] < 0 || !canAdjust(e.wallet, r.payment)
-                : r.followerUnit != 0;
-            if (invalidOffer || (r.followers && (edit || r.more || !e.finishHeroes ||
-                e.retreated || e.surrendered || e.winner < 0 || e.winner == e.loser || !e.followers))) {
-                rejectRequest(who, "invalid follower transfer or payment");
-                break;
-            }
-            if (r.next || r.field.kind || r.field.token || progressBits(r.field.progress) ||
-                (step == 3 && r.more)) {
-                rejectRequest(who, "incompatible battle rewards or too many steps");
-                break;
-            }
-            if (!cells.prepare(r.left, r.right))
-                break;
-            if (r.followers && (!actor.current() || !awardFollowers(who, cells, e, r)))
-                break;
-            if (!edit)
-                cells.commit();
-            if (edit && !applyReward(who, actor, e, r, cells))
-                break;
-            if (!r.more)
-                break;
-        }
-    }
 }
 
 } // namespace Era

@@ -24,7 +24,6 @@
 #include "era_ranks.h"
 #include "era_rule_orders.h"
 #include "era_night.h"
-#include "era_deploy.h"
 #include "era_site_battle.h"
 #include "era_actions.h"
 #include "era_rounds.h"
@@ -131,8 +130,7 @@ void readCompany(Company& row, hero* owner, int slot)
 // The rule on the hero screen shows and changes the same fields.
 static const char Company[] = "night_patrols.company", Resting[] = "night_patrols.resting";
 
-int assassins(int heroId) { return Store::get(Company, Store::ScopeHero, heroId); }
-static bool resting(int heroId) { return Store::get(Resting, Store::ScopeHero, heroId) != 0; }
+static int assassins(int heroId) { return Store::get(Company, Store::ScopeHero, heroId); }
 void rouseAssassins(int heroId) { Store::set(Resting, Store::ScopeHero, heroId, 0); }
 
 static void enlist(int heroId, int count)
@@ -385,16 +383,12 @@ void joinConflict(armyGroup& enemy)
     RescueTroops* rescue = LandmarkBattle::rescue();
     if (!rescue)
         return;
-    BattleDeploy plan = {0};
-    plan.enemy = rescue->enemy;
-    plan.enemies = rescue->enemies;
-    plan.rescueHex = rescue->hex;
-    rescueDeployment(plan);
+    // The enemies form equal groups around the troops in the middle.
+    const int groups = rescue->enemies % 3 == 0 ? 3 : rescue->enemies % 2 == 0 ? 2 : 1;
     enemy.Initialize();
-    rescue->hex = plan.rescueHex;
-    for (int i = 0; i < plan.groups; ++i) {
-        enemy.armies[i] = TCreatureType(plan.enemy);
-        enemy.numTroops[i] = plan.enemies / plan.groups;
+    for (int i = 0; i < groups; ++i) {
+        enemy.armies[i] = TCreatureType(rescue->enemy);
+        enemy.numTroops[i] = rescue->enemies / groups;
     }
 }
 
@@ -701,200 +695,6 @@ bool meetHidden(hero& who, const type_point& point)
         return false;
     return (point == who.get_location() || freeLand(point)) &&
            discover(listener, who, point, !gbGoSolo && Rules::localTurn(who.playerOwner));
-}
-
-// ES_GetAvailAdjacentHexesOfStack: the open hexes around a troop, around both
-// halves of a wide one, each once.
-//   . .               . . .           @ enemy
-//  . @ .             . @ @ .          . possible landing hex
-//   . .               . . .
-static int landingHexes(const combatManager& battle, const army& target, int* hexes)
-{
-    int n = 0;
-    int places[2] = {target.gridIndex, -1};
-    if (target.Is(creatureDoubleWide))
-        places[1] = target.gridIndex + target.OffsetToFront();
-    for (int i = 0; i < 2 && places[i] >= 0; ++i)
-        for (int d = 0; d < 6; ++d) {
-            int p = GetAdjacentCellIndexNoArmy(places[i], ECombatDirection(d));
-            if (!combatManager::ValidHex(p) || combatManager::InInvisibleColumn(p) ||
-                battle.cell[p].HasArmy() || (battle.cell[p].attributes & hexcell::IS_OBSTACLIZED))
-                continue;
-            int j = 0;
-            while (j < n && hexes[j] != p)
-                ++j;
-            if (j == n)
-                hexes[n++] = p;
-        }
-    return n;
-}
-
-static bool mobileTarget(army& other)
-{
-    return other.numTroops > 0 && unitAvailable(other.armyType) && other.sMonInfo.speed > 0 &&
-           combatManager::ValidHex(other.gridIndex) && !other.IsIncapacitated();
-}
-
-void snapshotRaid(combatManager& battle, BattleAction& e)
-{
-    const int side = e.actor.side;
-    if (e.battle.placement || !e.actor.count || unsigned(side) >= 2)
-        return;
-    const hero* owner = battle.Heroes[side];
-    if (!owner || unsigned(owner->id) >= kNumHeroes)
-        return;
-    e.raid.count = assassins(owner->id);
-    e.raid.idle = resting(owner->id);
-    if (!e.raid.count || e.raid.idle)
-        return;
-    for (int i = 0; i < battle.numArmies[1-side] && i <= combatManager::MAX_COMBAT_ARMIES; ++i) {
-        army& other = battle.Armies[1-side][i];
-        if (!mobileTarget(other))
-            continue;
-        RaidTarget& target = e.raid.targets[i];
-        target.generation = stackGeneration(other);
-        target.unit = other.armyType;
-        target.hex = other.gridIndex;
-        target.count = landingHexes(battle, other, target.landings);
-    }
-}
-
-bool validRaid(combatManager& battle, const BattleAction& e, const RaidOrder& raid)
-{
-    const int side = e.actor.side;
-    if (e.stage != ReadyStack || e.battle.placement || battle.InPlacementPhase ||
-        unsigned(side) >= 2 || !e.raid.count || e.raid.idle || !e.actor.count ||
-        !unitAvailable(raid.unit) || (akCreatureTypeTraits[raid.unit].attributes & creatureDoubleWide) ||
-        raid.low > raid.high || !raid.hp || !raid.single[0] || !raid.plural[0] ||
-        (!raid.antiMagic && raid.mastery) || (!raid.leaveEffect && raid.leaveDelay))
-        return false;
-    const army* stack = resolveStack(e.actor);
-    const hero* owner = battle.Heroes[side];
-    if (!stack || stack->numTroops != e.actor.count || !owner || owner->id != (side ? e.defender : e.attacker) ||
-        assassins(owner->id) != e.raid.count || resting(owner->id))
-        return false;
-    const RaidTarget& target = e.raid.targets[raid.slot];
-    army& other = battle.Armies[1-side][raid.slot];
-    if (!target.generation || target.generation != stackGeneration(other) || target.unit != other.armyType ||
-        target.hex != other.gridIndex || !mobileTarget(other))
-        return false;
-    int hexes[12];
-    const int n = landingHexes(battle, other, hexes);
-    for (int i = 0; i < n; ++i)
-        if (hexes[i] == raid.hex)
-            return true;
-    return false;
-}
-
-static void battleLine(combatManager& battle, const char* text)
-{
-    if (battle.mainWindow)
-        battle.mainWindow->combat_message(text, true, false);
-}
-
-void launchCombatSample(const char* stem)
-{
-    const unsigned length = strspn(stem, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-");
-    if (!length || length > 8 || stem[length])
-        return;
-    char sample[13];
-    sprintf(sample, "%s.82M", stem);
-    launch_sample(sample);
-}
-
-// A failed summon costs no turn. Commit the script's side mark before
-// attacking so a nested action cannot consume the same opportunity.
-void launchRaid(combatManager& battle, const BattleAction& e, const RaidOrder& r, BattleMemory& cells)
-{
-    int side = e.actor.side;
-    army* team = battle.AddArmy(ECombatSide(side), TCreatureType(r.unit), e.raid.count, r.hex, creatureSummoned, 1);
-    if (!team || gpCombatManager != &battle || !cells.current())
-        return;
-    BattleOrigin* origin = battleOrigin(*team);
-    if (!origin)
-        return;
-    const int generation = origin->generation;
-    cells.commit();
-    const bool visible = !battle.IsQuickCombat();
-    if (visible) {
-        battleLine(battle, r.appear);
-        launchCombatSample(r.sound);
-    }
-    TCreatureTypeTraits& t = team->sMonInfo;
-    t.attributes = creatureSummoned;
-    if (r.freeAttack) t.attributes |= creatureFreeAttack;
-    if (r.noMorale) t.attributes |= creatureNoMorale;
-    if (r.fireImmune) t.attributes |= creatureImmuneToFireSpells;
-    t.attackSkill = r.attack;
-    t.defenseSkill = r.defense;
-    t.hitPoints = team->origHitPoints = r.hp;
-    t.damageLowBound = r.low;
-    t.damageHighBound = r.high;
-    t.speed += r.speed;
-    team->residualDamage = 0;
-    if (r.noLuck)
-        team->takeLuck();
-    if (r.antiMagic)
-        team->SetSpellInfluence(eSpellAntiMagic, r.antiMagic, TSkillMastery(r.mastery), NULL);
-    const char* single = t.m_name;
-    const char* plural = t.m_plural_name;
-    t.m_name = r.single;
-    t.m_plural_name = r.plural;
-    origin->temporaryStrike = true;
-    team->attack_hex(e.raid.targets[r.slot].hex, false);
-    if (gpCombatManager != &battle || stackGeneration(*team) != generation)
-        return;
-    origin->temporaryStrike = false;
-    t.m_name = single;
-    t.m_plural_name = plural;
-    // Lines 1153-1166. Mark the stack for PowEffect, which still has to
-    // remove its spells and make it vanish without leaving a body.
-    t.attributes |= creatureSacrificed | creatureGreyColoring;
-    team->bAllUnitsKilled = true;
-    if (visible) {
-        if (r.leaveEffect)
-            battle.SpellEffect(TSpellEffectID(r.leaveEffect), team->gridIndex, r.leaveDelay, false);
-        battleLine(battle, r.leave);
-    }
-    team->origNumTroops = 0; // BM:B0 excludes the departing assassins from losses.
-    team->numTroops = 0;
-    battle.PowEffect(eSpellEffectSacrifice_Slay, 1);
-}
-
-// The final reward listener owns the offer. Keep both identities, the
-// wallet and the battle attempt live until the same offer is accepted.
-bool awardFollowers(const Listener& who, const BattleMemory& cells,
-                    const BattleReward& e, const BattleRewardResult& r)
-{
-    hero* winner = gpGame->GetHero(THeroID(e.winner));
-    hero* loser = gpGame->GetHero(THeroID(e.loser));
-    if (!winner || !loser || winner->playerOwner != e.wallet.player || loser->playerOwner >= 0 ||
-        assassins(e.loser) != e.followers)
-        return false;
-    bool ransom = false;
-    if (r.followers == BattleRewardResultFollowersOffer) {
-        NightHero victor(*winner), fallen(*loser);
-        int price = r.payment.change[GOLD];
-        char amount[24], hint[24];
-        sprintf(amount, "%d", price);
-        sprintf(hint, "%.23s", r.hints[0]);
-        const char* const captions[] = {amount, hint};
-        std::vector<type_dialog_resource> pictures;
-        addPicture(pictures, GOLD, price);
-        addPicture(pictures, RES_MONSTER, r.followerUnit);
-        ransom = askPictures(r.prompt, pictures, NORMAL_DIALOG_CHOOSE, captions) == DIALOG_RETURN_CHOICE_1;
-        if (!activeListener(who) || !cells.current() || !victor.get() || !fallen.get() ||
-            assassins(e.loser) != e.followers || (ransom && !canAdjust(e.wallet, r.payment)))
-            return false;
-    }
-    Store::set(Company, Store::ScopeHero, e.loser, 0);
-    if (!ransom)
-        enlist(e.winner, e.followers);
-    else {
-        applyChange(e.wallet, r.payment);
-        refreshMapResources();
-    }
-    return true;
 }
 
 } // namespace Era

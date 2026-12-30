@@ -3,61 +3,65 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local H = require("../api/hex")
 local State = require("../api/state")
 local W = require("../api/world")
-local Goods = require("./mission_goods")
-local words = T.night_patrols
+local words, trait = T.night_patrols, C.trait
 
-local function ambush(e: E.BattleAction, r: E.BattleActionResult)
-    if e.stage == "round" then
-        if e.left[0] ~= 0 then r.left[0].write = true end
-        if e.right[0] ~= 0 then r.right[0].write = true end
-        return
-    end
-    if e.stage ~= "ready" or e.battle.placement or e.actor.side < 0
-        or e.actor.count == 0 or e.raid.count == 0 or e.raid.idle then return end
-    local right = e.actor.side == 1
-    local struck = if right then e.right[0] else e.left[0]
-    if struck ~= 0 then return end
+-- The assassins who follow a hero, and whether they hold still in battles.
+local hired, resting = State.hero("night_patrols.company"), State.hero("night_patrols.resting")
+-- The round in which those of a side last struck, with the attempt at the battle.
+local struck = State.side("night_patrols.struck")
 
-    local targets: {number} = {}
-    for i = 0, #e.raid.targets - 1 do
-        local enemy = e.raid.targets[i]
-        if enemy.generation ~= 0 and enemy.unit ~= C.creature.firstAidTent and enemy.count > 0 then
-            table.insert(targets, i)
+-- The free hexes around a stack, each once.
+local function landings(battle: W.Battle, enemy: W.Stack): {number}
+    local found: {number} = {}
+    for _, hex in ipairs({enemy.hex, enemy.front}) do
+        for _, at in ipairs(H.neighbors(hex)) do
+            if battle:free(at) and not table.find(found, at) then table.insert(found, at) end
         end
+    end
+    return found
+end
+
+-- Once a round, as the turn of a stack comes up, the assassins of its side may
+-- appear beside an enemy, strike and vanish.
+local function ambush(e: E.StackReady, _: E.StackReadyResult)
+    local battle, side = e.battle, e.stack.side
+    local hero = battle:hero(side)
+    if battle.placement or not e.stack.alive or not hero then return end
+    local count, now = hired:get(hero), 1000 * battle.attempt + battle.round
+    if count < 1 or resting:on(hero) or struck:get(side) == now then return end
+
+    local targets: {{stack: W.Stack, hexes: {number}}} = {}
+    for _, enemy in ipairs(battle:stacks(1 - side)) do
+        if not enemy.alive or enemy.disabled or enemy.speed <= 0 or not W.game:creature(enemy.creature) then continue end
+        local hexes = landings(battle, enemy)
+        if #hexes > 0 then table.insert(targets, {stack = enemy, hexes = hexes}) end
     end
     if #targets == 0 or G.roll(0, 3) ~= 0 then return end
 
-    local order = r.raid
-    order.strike = true
-    order.slot = targets[G.roll(0, #targets - 1) + 1]
-    order.unit = C.creature.rogue
-    local enemy = e.raid.targets[order.slot]
-    order.hex = enemy.landings[G.roll(0, enemy.count - 1)]
-    order.attack = 10
-    order.defense = 10
-    order.hp = 20
-    order.low = 5
-    order.high = 7
-    order.speed = 100
-    order.freeAttack = true
-    order.noMorale = true
-    order.noLuck = true
-    order.fireImmune = true
-    order.antiMagic = 10
-    order.mastery = 3
-    order.sound = "CLONE"
-    order.leaveEffect = 50
-    order.leaveDelay = 40
-    order.single = words.assassin()
-    order.plural = words.assassins()
-    order.appear = words.strike()
-    order.leave = words.vanish()
-    -- Mark this side only when the temporary army has been placed.
-    local mark = if right then r.right[0] else r.left[0]
-    mark.write = true
-    mark.value = 1
+    local target = targets[G.roll(1, #targets)]
+    local team = battle:summon(side, C.creature.rogue, count, target.hexes[G.roll(1, #target.hexes)])
+    if not team then return end
+    struck:set(side, now)
+    W.ui:log(words.strike())
+    W.ui:sound("CLONE.82M")
+    team:rename(words.assassin(), words.assassins())
+    team:mark(trait.living, false)
+    for _, id in ipairs({trait.summoned, trait.freeAttack, trait.noMorale, trait.fireImmune}) do team:mark(id, true) end
+    team.attack = 10
+    team.defense = 10
+    team.health = 20
+    team.maxDamage = 7
+    team.minDamage = 5
+    team.luck = 0
+    team:affect(C.spell.antiMagic, 10, 3)
+    team:strike(target.stack)
+    if not team.alive then return end
+    battle:showAt(C.effect.resurrection, team.hex)
+    W.ui:log(words.vanish())
+    team:dismiss()
 end
 
 local function company(count: number): string
@@ -65,24 +69,20 @@ local function company(count: number): string
 end
 
 -- Bounties are settled first. A hired outlaw keeps the company.
-local function capture(e: E.BattleReward, r: E.BattleRewardResult)
-    if e.stage ~= "final" or not e.finishHeroes or not e.defeated or e.retreated or e.surrendered
-        or e.winner < 0 or e.loser < 0 or e.winner == e.loser or e.followers < 1 then return end
-    if not e.interactive or e.simulated then
-        r.followers = "enlist"
-        return
-    end
-    r.followers = "offer"
-    r.followerUnit = C.creature.rogue
-    r.prompt = words.ransom()
-    r.hints[0] = company(e.followers)
-    local ransom = G.measure("reward", 0)
+local function capture(e: E.HeroFought, _: E.HeroFoughtResult)
+    local loser, winner = e.hero, e.opponent
+    if e.escaped or loser.guest or loser.owner or not winner or winner.guest then return end
+    local player, count = winner.owner, hired:get(loser)
+    if not player or count < 1 then return end
+    hired:set(loser, 0)
     local gold = C.resource.gold
-    r.payment.change[gold] = math.min(Goods.room(e.wallet, gold), e.followers * ransom)
+    local ransom = math.min(2147483647 - math.max(0, player:resource(gold)), count * G.measure("reward", 0))
+    if player:choose(words.ransom(), {C.picture.gold, ransom, C.picture.creature, C.creature.rogue + 65536 * count}) == 1 then
+        player:give(gold, ransom)
+    else
+        hired:set(winner, math.min(1000000, hired:get(winner) + count))
+    end
 end
-
--- The assassins who follow a hero, and whether they hold still in battles.
-local hired, resting = State.hero("night_patrols.company"), State.hero("night_patrols.resting")
 
 local function controls(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
     local button = W.ui:button("assassins", "assasins.def", 522, 430)

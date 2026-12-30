@@ -52,8 +52,8 @@ struct SpellQuote {
 };
 bool spellVisible(const hero& who, int spell, bool adventure);
 SpellQuote spellQuote(const hero& who, int spell, const armyGroup* enemy, int terrain, bool adventure);
-struct ScrollSpec;
-const ScrollSpec& scrollSpec(int spell);
+// What a right click on a scroll says, empty for the game's own text.
+const char* scrollNote(int spell);
 struct SpellCaption;
 const SpellCaption& spellCaption(int spell);
 void configureSpells();

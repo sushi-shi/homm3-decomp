@@ -619,6 +619,48 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     emit(e, r);
 }
 
+static bool onGrid(const combatManager& battle, const army& stack)
+{
+    return stack.armyType > eCreatureNone && stack.numTroops > 0 && !stack.Is(creatureDead) &&
+           combatManager::ValidHex(stack.gridIndex) && battle.cell[stack.gridIndex].get_army() == &stack;
+}
+
+army* spellReaches(combatManager& battle, army& target, int spell, int caster, int& reflection)
+{
+    const int side = battle.currControl;
+    const SpellID id = SpellID(spell);
+    const combatManager::TSpellCasterType source = combatManager::TSpellCasterType(caster);
+    // A spell that another one sets off, or that is on its way back already,
+    // is not the order any more.
+    if (!battleOpen() || !handles(onSpellReaches) || CasterSide::depth() != 1 || battle.bBattleOver ||
+        reflection != combatManager::INVALID_HEX_INDEX || unsigned(side) > 1 ||
+        !combatManager::ValidHex(battle.giNextActionGridIndex) ||
+        battle.cell[battle.giNextActionGridIndex].get_army() != &target ||
+        (source == combatManager::eCasterHero && battle.giNextActionExtra != spell) ||
+        target.group == side || target.get_controlling_side() == side || !onGrid(battle, target) ||
+        !battle.ValidSpellTargetArmy(id, side, &target, true, source))
+        return &target;
+    SpellReaches e = {0};
+    e.spell = spell;
+    e.side = side;
+    e.caster = caster;
+    e.target = stackHandle(&target);
+    SpellReachesResult r = {e.target, -1};
+    if (e.target <= 0 || !emit(e, r) || battle.bBattleOver)
+        return &target;
+    army* taker = World::findStack(r.taker);
+    if (!taker || (taker != &target && (!onGrid(battle, *taker) || taker->IsIncapacitated() ||
+                                        taker->get_controlling_side() == side ||
+                                        !battle.ValidSpellTargetArmy(id, side, taker, true, source))))
+        return &target;
+    const army* back = World::findStack(r.mirror);
+    if (back && back->armyType != eCreatureArrowTower && onGrid(battle, *back) &&
+        back->get_controlling_side() == side &&
+        battle.SpellCastWorkChance(id, side, back, true, true, source) > 0.0)
+        reflection = back->gridIndex;
+    return taker;
+}
+
 static int askNumber(const army& stack, StackNumbers number, int value, int base, const army* other, bool ranged, int spell,
                      bool friendly)
 {

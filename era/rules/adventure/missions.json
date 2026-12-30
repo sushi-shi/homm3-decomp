@@ -213,9 +213,8 @@
       "MapSite": "patrol_routes.seed",
       "TurnStarted": "patrol_routes.search",
       "AdventureUse": "patrol_encounters.encounter",
-      "BattleDeploy": "patrol_encounters.rescue",
-      "BattleAction": "assassin_company.ambush",
-      "BattleReward": "assassin_company.capture",
+      "StackReady": {"rule": "assassin_company.ambush", "priority": -100},
+      "HeroFought": {"rule": "assassin_company.capture", "priority": -1000, "when": {"won": false}},
       "ScreenOpened": {"rule": "assassin_company.controls", "when": {"screen": "hero"}},
       "Clicked": [
         {"rule": "assassin_company.orders",

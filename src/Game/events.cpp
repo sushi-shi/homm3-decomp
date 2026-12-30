@@ -37,7 +37,6 @@
 #include "era_abyss.h"
 #include "era_emissary.h"
 #include "era_magic.h"
-#include "era_deploy.h"
 #include "era_maps.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
@@ -5292,7 +5291,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::Encounter encountered(leftHero, rightHero, leftArmyGroup, rightArmyGroup, iRightPlayer, point);
     Era::SpellLoans loans;
     Era::FieldSkills skills;
-    Era::BattleRewards rewards(leftHero, rightHero, rightTown);
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
@@ -5319,7 +5317,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     // army pointer remains bound to the hero.
     if (encountered.deputy()) {
         summoner = leftHero;
-        rewards.borrowedAttacker();
         leftHero = encountered.deputy();
     }
     if (leftHero && leftArmyGroup == &leftHero->heroArmy)
@@ -5360,7 +5357,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
-        rewards.complete(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, true, false, false);
         ruleBattle.settle();
         encountered.fought(leftWon ? COMBAT_DEFENDER : COMBAT_ATTACKER, false, false);
         return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
@@ -5452,7 +5448,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         for (;;) {
             bShowIt = 1;
             {
-                Era::BattleSkills skills(leftHero, rightHero);
                 gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
                                              rightTown, rightHero, rightArmyGroup,
                                              point.x, point.y, iSeed, alternate_layout);
@@ -5633,7 +5628,6 @@ combatFinished:
     if (rightWon)
         encountered.fought(COMBAT_DEFENDER, true, false);
     skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
-    rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered);
     if (!leftWon && !summoner)
         encountered.fought(COMBAT_ATTACKER, false, escaped);
     if (!rightWon)

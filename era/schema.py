@@ -809,6 +809,14 @@ event("TroopsLost", dict(battle=theBattle, stack=aStack, source=Ref("Stack"), co
 event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), side=Range(0,1),
                         caster=Choice("hero creature artifact scroll"), hero=Ref("Hero"), source=Ref("Stack"),
                         rank=mastery, power=stock), dict())
+# A hero's or a creature's spell is about to strike the one enemy that it was
+# aimed at. "taker" is the stack that it strikes. Another number lets that one
+# take it, if the spell could be aimed there and the stack has its wits.
+# "mirror" is a stack of the caster's side to which the taker throws the spell
+# back, -1 for none. "side" is the caster's.
+event("SpellReaches", dict(battle=theBattle, spell=Range(0,80), side=Range(0,1),
+                           caster=Choice("hero creature artifact scroll"), target=aStack),
+      dict(taker=integer, mirror=integer))
 # The game works out a number of a stack. "replies" is how often it can
 # strike back in a round. "defense" is what meets a blow or a shot of
 # "other", and "range" how far it shoots at "other" with full strength.
@@ -846,15 +854,6 @@ event("Looting", dict(winner=Ref("Hero", always=True), loser=Ref("Hero", always=
 # ECombatAction in game order. Keep the requested order across changes of
 # controller and carry the selected action through the end of its turn.
 battleOrder = Choice("none spell move defend retreat surrender melee shoot wait catapult cast cure skip ability")
-# A committed hostile spell can change target once. The host offers only
-# valid stacks in formation order. A zero generation marks a missing choice.
-redirectStack = record("RedirectStack", generation=stock, unit=integer, count=stock,
-                    mirror=bool, chance=Range(0,100))
-battleScrolls = record("BattleScrolls", seed=integer, x=integer, y=integer, z=integer,
-                       object=integer, enemy=integer, hero=integer, ready=bool,
-                       scrolls=Range(0,5), spells=Array(Range(0,69),5),
-                       chance=Range(0,200), stacks=Range(0,42), targets=Range(0,187))
-reinforcementHex = record("GuardHex", unit=creatureId, count=amount, hex=Range(0,186), ally=bool)
 # Effects run in request order. Resume requests fresh stack identities and
 # active spells after the preceding batch has finished. The history is public
 # combat state, while left and right are private to the listener.
@@ -894,33 +893,14 @@ orderChange=record("OrderChange", morale=bool, follow=bool, again=Array(bool,2),
                    wound=Array(bool,21), dispel=Array(bool,76), attack=stat, defense=stat, speed=stat, health=stat)
 orderRecovery=record("OrderRecovery", count=stock, initial=stock, wound=stock, capacity=stock, healed=stock,
                      improve=Range(-1,4), learned=Text(200), note=Text(200), extra=Text(200), empty=Text(200))
-# Every eligible target carries its own adjacent free hexes, including
-# the far half of a wide stack. A zero generation is not a target.
-raidTarget = record("RaidTarget", generation=stock, unit=integer, hex=integer,
-                    count=Range(0,12), landings=Array(Range(0,186),12))
-raidParty = record("RaidParty", count=amount, idle=bool, targets=Array(raidTarget,21))
-raidOrder = record("RaidOrder", strike=bool, slot=Range(0,20), hex=Range(0,186), unit=creatureId,
-                   attack=stat, defense=stat, hp=stat, low=stat, high=stat, speed=stat,
-                   freeAttack=bool, noMorale=bool, noLuck=bool, fireImmune=bool,
-                   antiMagic=Range(0,255), mastery=mastery,
-                   sound=Text(9), leaveEffect=Range(0,86), leaveDelay=Range(0,1000),
-                   single=Text(24), plural=Text(24), appear=Text(80), leave=Text(80))
-event("BattleAction", dict(stage=Choice("before order concluding after round turn equipment aim regroup activate environment ready modifiers acted selected aimed spent redirect"),
+event("BattleAction", dict(stage=Choice("round regroup activate modifiers acted selected"),
                            battle=battleContext, actor=battleStack, target=battleStack,
                            requested=battleOrder, order=battleOrder, spell=integer,
-                           attacker=integer, defender=integer, guards=Array(redirectStack,21),
-                           receivers=Array(stock,21),
-                           hand=battleScrolls, memory=memoryCells, options=battleReadiness, raid=raidParty,
+                           attacker=integer, defender=integer, memory=memoryCells, options=battleReadiness,
                            previous=battleStack, human=bool, army=orderArmy, spent=Array(bool,2), allies=Array(orderAlly,21),
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
-           attack=Range(-10000,10000), defense=Range(-10000,10000), frenzy=bool,
-           notice=Text(256), command=Choice("keep cancel defend skip"),
-           redirect=bool, through=Range(0,20), reflect=bool, destination=Range(0,20), redirectCue=battleCue,
-           memory=memoryEdits, support=battleSupport,
-           change=orderChange, recovery=orderRecovery, raid=raidOrder,
-           scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
-           index=Range(0,4), target=Range(0,186)), actions=True)
+           memory=memoryEdits, support=battleSupport, change=orderChange, recovery=orderRecovery), actions=True)
 
 
 
@@ -938,8 +918,6 @@ event("StackProfile", dict(creature=creatureId, level=integer, original=creature
 
 
 # Resolve names and flags once for the book, the scroll and the combat log.
-scrollSpec = record("ScrollSpec", target=Choice("none enemy ally dispel teleport scatter obstacle wall siege"),
-                    description=Text(480), failure=Text(120))
 spellAim = Choice("stock plain damage revive animate cure sacrifice teleport obstacle")
 bookLine = Choice("stock plain damage heal hypnotize mine rise chain summon")
 spellCaption = record("SpellCaption", aim=spellAim, book=bookLine)
@@ -956,11 +934,10 @@ event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, nam
       dict(level=Range(0, 5), schools=Range(0, 15), cost=Array(stat, 4), power=integer,
            effect=Array(integer, 4), probability=Array(Range(0, 100), 9),
            value=Array(integer, 4), damage=bool, text=Choice("stock scripts classes"), adventure=bool,
-           scroll=scrollSpec, caption=spellCaption, sheet=Text(32), rumours=Text(32),
+           scroll=Text(480), caption=spellCaption, sheet=Text(32), rumours=Text(32),
            summon=summonChoices, recast=bool, limits=spellLimits), query=True)
 
 
-rewardMachine = record("RewardMachine", unit=creatureId, cost=integer, lost=bool)
 
 nightKind = Choice("stash merchant instructor mentor ghost necromancer hoarder conflict assassins")
 nightSite = record("NightSite", kind=nightKind, resource=Range(0, 6), quantity=stock,
@@ -1321,25 +1298,6 @@ event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=inte
 
 # Original army slot and ordinal among occupied slots are distinct. A
 # proposal uses side * 7 + slot and zero means leave the current hex alone.
-deploySlot = record("DeploySlot", unit=integer, count=stock, ordinal=Range(-1,6), wide=bool, hex=Range(0,186))
-deployLeader = record("DeployLeader", id=integer, specialty=integer, skills=Array(mastery,28),
-                      worn=Array(bool,171), plan=workshopPlan)
-# Once field troops exist, stacks use side * 21 + slot. A nonzero unit
-# places one machine at a vacant slot. Extra requires a second empty cell,
-# even for a single-hex tent. Stat changes apply to the resulting stack.
-deployChange = record("DeployChange", unit=Range(0,148), hex=Range(0,186), extra=Range(0,186),
-                      morale=bool, health=stat, attack=stat, defense=stat)
-event("BattleDeploy", dict(stage=Choice("formation rescue opening field opened"),
-                           leaders=Array(deployLeader,2), human=Array(bool,2), wide=Array(bool,3),
-                           stacks=Array(battleStack,42), vacant=Array(bool,42),
-                           surrounded=bool, fortified=bool,
-                           slots=Array(deploySlot,14), blocked=Array(bool,187),
-                           enemy=integer, enemies=stock, groups=Range(0,7), rescueHex=Range(0,186),
-                           left=battleCells, right=battleCells),
-      dict(left=battleEdits, right=battleEdits,
-           positions=Array(Range(0,186),14),
-           groups=Range(0,7), rescueHex=Range(0,186), skillChanges=Array(Range(-3,3),56),
-           stacks=Array(deployChange,42)), actions=True)
 
 
 
@@ -1515,23 +1473,14 @@ fieldAward = record("FieldAward", kind=Choice("none offer recover restore mana r
                     hint=Text(200), text=Text(300))
 # Final runs after recovery. Outcomes there use the original participants
 # even after a hire. The wallet and army are the winning map hero's.
-event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnings spoils"), recipient=recipient,
-                           request=Choice("direct creatures spells artifact"), simulated=bool, finishHeroes=bool, surrendered=bool, retreated=bool,
-                           town=bool, fortified=bool, side=Range(-1, 1),
+event("BattleReward", dict(stage=Choice("recovery trophies supplies earnings spoils"), recipient=recipient,
+                           request=Choice("direct creatures spells artifact"), side=Range(-1, 1),
                            attacker=integer, defender=integer, winner=integer, loser=integer,
-                           human=bool, interactive=bool, hero=Text(64), level=integer,
-                           defeated=bool, followers=amount,
-                           siege=mastery, artillery=mastery, aid=mastery, ability=integer, subject=integer,
-                           machines=Array(rewardMachine, 4), step=Range(0, 5), wallet=wallet,
-                           troops=Array(troopSlot, 7), memory=memoryCells,
+                           human=bool, interactive=bool, step=Range(0, 5), wallet=wallet,
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            next=Choice("stop attacker defender creatures spells artifact"), field=fieldAward,
-           payment=resourceDelta, troops=Array(troopChange, 7), memory=memoryEdits,
-           offer=Choice("none question"), followers=Choice("none enlist offer"),
-           followerUnit=Range(0,196),
-           prompt=Text(360), hints=Array(Text(80), 4),
-           equip=bool, slot=Range(0, 3), time=amount, more=bool), actions=True)
+           payment=resourceDelta, troops=Array(troopChange, 7), memory=memoryEdits), actions=True)
 
 # Prepare the army before deployment. At the opening volley and the first
 # stack's turn, the prepared bonuses are the initial draft again, with an

@@ -41,7 +41,7 @@
     "definitions": {"rules": {"eagleEye": false}},
     "events": {
       "Engaging": "army_lessons.tactical",
-      "BattleDeploy": {"rule": "army_lessons.suppress", "priority": 320},
+      "HeroNumber": {"rule": "army_lessons.suppress", "priority": 320, "when": {"what": "mastery"}},
       "Description": "army_lessons.suppressionHint"
     },
     "description": "Eagle Eye replaces spell learning with elemental suppression. Each point of advantage from training, specialty and relics takes one rank from all four of the opposing hero's magic schools in combat.",
@@ -55,7 +55,7 @@
   "interceptors": {
     "events": {
       "Engaging": "field_requirements.intercept",
-      "BattleAction": "army_lessons.intercept",
+      "SpellReaches": "army_lessons.intercept",
       "Description": "army_lessons.guardHint"
     },
     "attributes": ["chance"],

@@ -3965,7 +3965,6 @@ void army::new_turn()
     }
     if (gpCombatManager->InPlacementPhase != 0)
         return;
-    Era::battleAction(*gpCombatManager, Era::ReadyStack, this);
     Era::battlemageCast(*gpCombatManager, group);
     Era::battleAction(*gpCombatManager, Era::ActivateStack, this);
     Era::masterTurn(*this);

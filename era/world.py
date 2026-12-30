@@ -996,6 +996,10 @@ command("Battle", "castAsHero", [("side", INT), ("spell", INT), ("hex", INT)],
         "The hero of a side casts a spell with all skill and power, whether or not it is in the book. It costs nothing and "
         "is not the hero's spell of this round.")
 command("Battle", "recast", [("side", INT)], "The hero of a side may cast one more spell in this round.")
+command("Battle", "castScroll", [("side", INT), ("spell", INT), ("hex", INT), ("landing", INT)],
+        "A scroll that the hero of a side carries casts its spell, with the skill and the power of the hero and for free. "
+        "`landing` is where Teleport sends the stack on the hex, -1 for any other spell. Refused if the spell has no target "
+        "there or nothing lets scrolls work here.")
 query("Battle", "spellCost", [("side", INT), ("spell", INT)], INT,
       "The spell points that a spell takes from the hero of a side in this battle.")
 command("Battle", "showAt", [("effect", INT), ("hex", INT)], "Play a picture effect of the catalog at a hex.")
@@ -1012,6 +1016,8 @@ command("Battle", "cast", [("side", INT), ("spell", INT), ("hex", INT), ("rank",
 entity("Stack", "army", "A stack in the battle. It keeps its handle while it lies fallen.")
 get("Stack", "id", INT, "The number of this stack. No other stack of the battle gets it.")
 get("Stack", "name", TEXT, "The creature's name, singular for one creature.")
+command("Stack", "rename", [("one", TEXT), ("many", TEXT)],
+        "Call its creatures by another name in this battle, one of them and several.")
 var("Stack", "powers", TEXT, "What the creature window says about its abilities.")
 get("Stack", "creature", INT, "What it is made of.")
 get("Stack", "tier", INT, "The creature's level, 1 to 7.")
@@ -1029,8 +1035,9 @@ get("Stack", "hex", INT, "Where it stands.")
 get("Stack", "front", INT, "The hex before it that a wide creature fills as well, else the same hex.")
 get("Stack", "native", BOOL, "It fights on its home ground, which adds one to attack, defense and speed.")
 get("Stack", "life", INT, "The health of all its creatures together.")
-get("Stack", "morale", INT, "-3 to 3.")
-get("Stack", "luck", INT, "-3 to 3.")
+var("Stack", "morale", INT, "-3 to 3. The game works it out again with the next turn of any stack, see `StackNumber`.")
+var("Stack", "luck", INT, "-3 to 3. Like the morale.")
+get("Stack", "mirror", INT, "The chance in percent that it throws an enemy's spell back.")
 get("Stack", "effects", List(INT), "The spells on it.")
 var("Stack", "count", INT, "How many creatures stand. Assignment accepts 1 to the initial number.")
 var("Stack", "initial", INT, "How many there were. Resurrection stops there.")
@@ -1099,7 +1106,7 @@ command("Stack", "wait", [],
 command("Stack", "defend", [], "Let the stack defend on its turn. Refused like `wait`.")
 command("Stack", "shoot", [("target", Ref("Stack"))], "One more shot. It costs ammunition.")
 command("Stack", "move", [("hex", INT)], "Go to a hex within its reach.")
-command("Stack", "dismiss", [], "Take it off the field, before anybody has acted.")
+command("Stack", "dismiss", [], "Take it off the field. It is gone for good, and nobody counts it among the fallen.")
 command("Stack", "activate", [], "Its turn comes next. For a handler of `RoundStarted`.")
 command("Stack", "become", [("creature", INT), ("count", INT)],
         "Take another shape. Refused if that does not fit where it stands.")
