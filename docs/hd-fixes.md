@@ -59,6 +59,7 @@ same build.
 | Garrison hero death | A town's garrison hero dies, usually in a siege. See [hero::Deallocate](../src/Game/hero.cpp). | Mobilizes the current player's hero, moving the view to it, and hides its route. | Leaves the current hero and its route alone. **HD only.** |
 | Trading with another player's hero | Right-click the equipment of a hero you cannot change in the [trade window](../src/Game/swapmgr.cpp): an allied computer hero, or the other player's hero in a network trade. | Offers to assemble or take apart that hero's combination artifacts. | Does nothing. **HD only.** |
 | Army window | View a visiting or garrison hero's army through its town, for example from [Kingdom Overview](../src/Game/overview.cpp), or another player's hero's army. See [game::ViewArmy](../src/Game/game.cpp). | Trusts the caller: offers to dismiss a visiting hero's last stack, and can offer Dismiss for another player's hero. Ignores the hero's upgrade speciality and Angelic Alliance. | Treats a town's army as its hero's army. Offers Dismiss only for the local player's hero while another stack remains. **HD only.** |
+| Two-line specialties | Open the [hero screen](../src/Game/hero.cpp) of a hero whose specialty has a long name, for example in a translation. | The name has one line of 90 pixels beside its picture; the rest is cut. | The label stands 2 pixels higher and the name has two lines of 86 pixels. **HD only.** |
 
 ## Towns and markets
 
