@@ -4768,13 +4768,10 @@ void advManager::FizzleCenter(i32 whichSound)
     }
     launch_sample(gText);
     gpMouseManager->HidePointer();
-    // A 224-pixel square in the middle of the view, round the hero. The
-    // high-resolution layout centres it on the rows it counts, half a
-    // cell lower.
+    // Seven cells square, with the hero in the middle one.
     const i32 fizzleSize = 7 * ADV_TILE_SIZE;
-    const i32 fizzleX = (gScreen.mapColumns * ADV_TILE_SIZE - fizzleSize) / 2;
-    const i32 fizzleY =
-        (gScreen.mapRowsCounted * ADV_TILE_SIZE - fizzleSize) / 2;
+    const i32 fizzleX = (gScreen.heroColumn - 3) * ADV_TILE_SIZE;
+    const i32 fizzleY = (gScreen.heroRow - 3) * ADV_TILE_SIZE;
     gpWindowManager->SaveFizzleSourceX(fizzleX, fizzleY, fizzleSize, fizzleSize);
     CompleteDraw(false);
     gpWindowManager->FizzleForwardX(fizzleX, fizzleY, fizzleSize, fizzleSize,
