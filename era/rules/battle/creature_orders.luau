@@ -40,12 +40,12 @@ local gaze = Combat.order({
     target = "enemy",
     alternate = true,
     weigh = stare,
-    hint = function(_unit: number): string
+    hint = function(_unit: C.Creature): string
         return T.death_stare.hint({range = G.measure("limit", 0)})
     end,
 })
 
-local function charges(unit: number): number
+local function charges(unit: C.Creature): number
     if unit ~= c.archDevil and unit ~= c.hellBaron then return 0 end
     return G.measure("limit", if unit == c.hellBaron then 1 else 0)
 end
@@ -105,7 +105,7 @@ local offering = Combat.order({
     units = {c.archDevil, c.hellBaron},
     target = "ally",
     weigh = sacrifice,
-    hint = function(id: number): string?
+    hint = function(id: C.Creature): string?
         local uses = charges(id)
         return if uses > 0 then T.devils_sacrifice.hint({charges = uses}) else nil
     end,
@@ -148,7 +148,7 @@ local behind = State.stack("piercing_shot.behind")
 local function sight(e: E.Attacking, _: E.AttackingResult)
     local archer, target, battle = e.source, e.target, e.battle
     if not e.ranged or archer.creature ~= c.heavyCrossbowman then return end
-    behind:set(archer, C.saved.none)
+    behind:set(archer, 0)
     local side = archer.control
     if target:effect(C.spell.airShield) > 0 or side == target.side or side == target.control then return end
     local direction = H.toward(archer.hex, e.hex, archer.side == C.side.attacker)

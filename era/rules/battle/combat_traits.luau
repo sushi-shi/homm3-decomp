@@ -16,8 +16,8 @@ local emissaries = {unit.emissaryOfWar, unit.emissaryOfPeace, unit.emissaryOfMan
 
 -- Half of the blows of these carry a spell. Who is blinded or turned to stone
 -- does not strike back.
-type Touch = {read spell: number, read living: boolean, read silence: boolean}
-local touches: {[number]: Touch} = {
+type Touch = {read spell: C.Spell, read living: boolean, read silence: boolean}
+local touches: {[C.Creature]: Touch} = {
     [unit.bloodDragon] = {spell = spell.age, living = true, silence = false},
     [unit.diamondDragon] = {spell = spell.blind, living = false, silence = true},
     [unit.hellBaron] = {spell = spell.stoneGaze, living = false, silence = true},
@@ -30,7 +30,8 @@ end
 
 -- The health that a blow takes closes the wound of a Ghost first. Then new
 -- Ghosts rise, no more than there were dead, and stay for good.
-local drainOne, drainMany, riseOne, riseMany = C.phrase.lifeDrainOneFormat, C.phrase.lifeDrainManyFormat, C.phrase.lifeDrainRaiseOneSuffix, C.phrase.lifeDrainRaiseManySuffixFormat
+local drainOne, drainMany = C.phrase.lifeDrainOneFormat, C.phrase.lifeDrainManyFormat
+local riseOne, riseMany = C.phrase.lifeDrainRaiseOneSuffix, C.phrase.lifeDrainRaiseManySuffixFormat
 local function devour(ghost: W.Stack, target: W.Stack, killed: number, lost: number)
     local kind, health = game:creature(ghost.creature), ghost.health
     if lost > 0 and kind and not target:is(trait.clone) and not target:is(trait.catapult)
@@ -92,7 +93,7 @@ end
 local function arm(stack: W.Stack)
     if stack.creature == unit.santaGremlin then
         stack.spell = spell.iceRay
-        stack.spellRank = C.mastery.none
+        stack.spellRank = 0
         stack.spellPower = stack.count // 2
     elseif stack.spell == spell.iceRay then
         stack.spell = spell.none

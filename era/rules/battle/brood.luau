@@ -28,7 +28,7 @@ end
 local function nest(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle, scorpicore = e.battle, W.game:creature(C.creature.scorpicore)
     if battle.round > 3 or not scorpicore then return end
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(battle:stacks(side)) do
             if stack.creature ~= scorpicore.id or not stack.alive or stack.slot == C.row.none then continue end
             local hex = landing(battle, side, stack.hex, scorpicore:is(trait.doubleWide))

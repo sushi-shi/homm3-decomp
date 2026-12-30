@@ -44,7 +44,7 @@ end
 -- Health from the flesh and blood of real troops. Neither machines nor mirror
 -- images have a wound to close.
 local function feeding(e: E.Struck): boolean
-    return Contact.enemies(e) and Contact.living(e.target) and e.target.slot > C.row.none
+    return Contact.enemies(e) and Contact.living(e.target) and e.target.slot > 0
         and not e.source:is(C.trait.clone) and not e.source:is(C.trait.siegeWeapon)
 end
 

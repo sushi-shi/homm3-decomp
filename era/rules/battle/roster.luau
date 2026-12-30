@@ -9,7 +9,7 @@ local Combat = require("../api/combat")
 local unit, resource = C.creature, C.resource
 
 local function soldiers(change: (W.Creature) -> ())
-    for id = unit.first, unit.dracolich do
+    for id = 0, unit.dracolich do
         local creature = if Combat.soldier(id) then W.game:creature(id) else nil
         if creature then change(creature) end
     end
@@ -23,8 +23,8 @@ local function toughen(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- Units of a resource that one recruit costs at least.
-type Bill = {read resource: number, read amount: number}
-local bills: {[number]: Bill} = {
+type Bill = {read resource: C.Resource, read amount: number}
+local bills: {[C.Creature]: Bill} = {
     [unit.champion] = {resource = resource.ore, amount = 2},
     [unit.warUnicorn] = {resource = resource.gems, amount = 1},
     [unit.nagaGuardian] = {resource = resource.mercury, amount = 1},
@@ -47,7 +47,7 @@ local function outlast(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 type Change = {defense: number?, health: number?, growth: number?, gold: number?}
-local function adjust(units: {number}, change: Change)
+local function adjust(units: {C.Creature}, change: Change)
     for _, id in ipairs(units) do
         local creature = W.game:creature(id)
         if not creature then continue end

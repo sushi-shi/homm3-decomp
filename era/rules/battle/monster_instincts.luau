@@ -9,7 +9,7 @@ local State = require("../api/state")
 local c, spell = C.creature, C.spell
 
 type Ward = {spell: C.Spell, rank: C.Mastery}
-local wards: {[number]: Ward} = {
+local wards: {[C.Creature]: Ward} = {
     [c.firebird] = {spell = spell.fireShield, rank = C.mastery.basic},
     [c.phoenix] = {spell = spell.fireShield, rank = C.mastery.basic},
     [c.lesserTitan] = {spell = spell.protectionFromAir, rank = C.mastery.advanced},
@@ -32,11 +32,11 @@ local wards: {[number]: Ward} = {
     [c.warUnicorn] = {spell = spell.backlash, rank = C.mastery.basic},
 }
 
-local function extraCounter(id: number): boolean
+local function extraCounter(id: C.Creature): boolean
     return id == c.youngBehemoth or id == c.ancientBehemoth or id == c.rustDragon or id == c.rogue or id == c.gorynych
 end
 
-local function longReach(id: number): boolean
+local function longReach(id: C.Creature): boolean
     return id == c.devil or id == c.archDevil or id == c.hellBaron
 end
 
@@ -44,7 +44,7 @@ end
 -- opening until then. A hero's stronger or longer spell takes priority.
 local function ward(battle: W.Battle)
     local rounds = 2
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(battle:stacks(side)) do
             local charm = wards[stack.creature]
             if charm and stack.alive and stack:effect(charm.spell) < rounds then
@@ -121,7 +121,7 @@ local destructive = table.freeze({spell.iceRay, spell.frostRing, spell.lightning
 -- A vulnerability multiplies the damage that immunity and resistance left.
 local function exposure(e: E.Damaging, r: E.DamagingResult)
     local target = e.target
-    if e.spell < spell.first then return end
+    if e.spell < 0 then return end
     local ghost = target.creature == c.ghost
     if not ghost and target.creature ~= c.mummy then return end
     if table.find(fire, e.spell) or (ghost and table.find(destructive, e.spell)) then
@@ -133,7 +133,7 @@ end
 -- the stack size. Spells without a factor use the duration for their rank.
 -- "hold" keeps the victim from striking back if the reaction took hold.
 type Reaction = {spell: C.Spell, chance: C.Amount, factor: C.Amount?, living: boolean?, hold: boolean?}
-local blows: {[number]: Reaction} = {
+local blows: {[C.Creature]: Reaction} = {
     [c.zombie] = {spell = spell.disease, chance = 20, living = true},
     [c.redDragon] = {spell = spell.spontaneousCombustion, chance = 20, factor = 1, hold = true},
     [c.azureDragon] = {spell = spell.iceRay, chance = 20, factor = 4, hold = true},
@@ -143,7 +143,7 @@ local blows: {[number]: Reaction} = {
     [c.wyvern] = {spell = spell.poison, chance = 20, living = true, hold = true},
     [c.boneDragon] = {spell = spell.sorrow, chance = 20, hold = true},
 }
-local shots: {[number]: Reaction} = {
+local shots: {[C.Creature]: Reaction} = {
     [c.beholder] = {spell = spell.weakness, chance = 10},
     [c.evilEye] = {spell = spell.weakness, chance = 20},
     [c.primitiveLizardman] = {spell = spell.disease, chance = 10, living = true},
@@ -259,7 +259,7 @@ local function activate(e: E.StackReady, _: E.StackReadyResult)
     end
 end
 
-local function special(id: number): string
+local function special(id: C.Creature): string
     local hint = T.enhanced_monsters
     if id == c.wight then return hint.chill() end
     if id == c.wraith or id == c.manticore then return hint.paralyze() end
@@ -279,7 +279,7 @@ end
 
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local hint = T.enhanced_monsters
-    for id = c.first, c.dracolich do
+    for id = 0, c.dracolich do
         local creature = W.game:creature(id)
         if not creature then continue end
         local text = ""

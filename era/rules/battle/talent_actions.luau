@@ -25,16 +25,16 @@ local message = table.freeze({turnedByOne = 235, turnedByMany = 236})
 
 -- A line of WoG's own texts in the battle log. The values take the places of
 -- its %s and %d in turn.
-local function say(sheet: string, row: number, column: number, values: {string})
+local function say(sheet: string, row: C.TextRow, column: C.TextColumn, values: {string})
     local text = game:cell(sheet, row, column, values)
     if text and text ~= "" then ui:log(text) end
 end
 
 -- ------------------------------------------------------------- auras
 
-local function holds(battle: W.Battle, side: number, id: number): boolean
+local function holds(battle: W.Battle, side: C.Side, id: C.Creature): boolean
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.slot > C.row.none and stack.creature == id then return true end
+        if stack.slot > 0 and stack.creature == id then return true end
     end
     return false
 end
@@ -49,7 +49,7 @@ local function auras(e: E.BattleSetup, _: E.BattleSetupResult)
     -- That option lets the same creatures work during the whole battle.
     if G.enabled("creature_auras") then return end
     local battle = e.battle
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local ours, theirs = battle:hero(side), battle:hero(1 - side)
         if ours then
             if holds(battle, side, unit.supremeArchangel) then ours.moraleBonus = signedByte(ours.moraleBonus + 1) end
@@ -68,7 +68,7 @@ end
 
 -- ------------------------------------------------------------- wards
 
-local innate: {[number]: number} = {
+local innate: {[C.Creature]: C.Spell} = {
     [unit.lordOfThunder] = spell.airShield,
     [unit.arcticSharpshooter] = spell.airShield,
     [unit.fireMessenger] = spell.protectionFromFire,
@@ -99,11 +99,13 @@ local function enchant(battle: W.Battle, stack: W.Stack, before: Training.Grade)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "s" then continue end
         local level: Lines.Enchantment = Lines.at(line, f.rank)
-        if level == Lines.enchantment.none or line.detail > spell.acidBreathDefense or (before >= Training.grade.basic and Lines.at(line, before) >= level) then continue end
+        if level == 0 or line.detail > spell.acidBreathDefense or (before >= 0 and Lines.at(line, before) >= level) then continue end
         local rank = math.min(level, C.mastery.expert)
-        if level < Lines.enchantment.army or level == Lines.enchantment.othersMayResist then stack:affect(line.detail, 999, rank) end
+        if level < Lines.enchantment.army or level == Lines.enchantment.othersMayResist then
+            stack:affect(line.detail, 999, rank)
+        end
         if level < Lines.enchantment.army then continue end
-        for side = C.side.attacker, C.side.defender do
+        for side = 0, 1 do
             for _, ally in ipairs(battle:stacks(side)) do
                 if not ally.alive or ally.control ~= stack.control then continue end
                 if level > Lines.enchantment.army and ally:resist(line.detail, stack.control) then continue end
@@ -116,7 +118,7 @@ end
 -- Reinforcements appear beside the stack: before it first, then at its back.
 local ahead = {H.east, H.northeast, H.southeast, H.northwest, H.southwest, H.west}
 local behind = {H.west, H.northwest, H.southwest, H.northeast, H.southeast, H.east}
-local function call(battle: W.Battle, stack: W.Stack, id: number, count: number): W.Stack?
+local function call(battle: W.Battle, stack: W.Stack, id: C.Creature, count: number): W.Stack?
     for i, direction in ipairs(if stack.side == C.side.attacker then ahead else behind) do
         local hex = H.neighbor(if i <= 3 then stack.front else stack.hex, direction)
         if hex and battle:free(hex) then
@@ -142,7 +144,7 @@ local function reinforce(battle: W.Battle, stack: W.Stack)
 end
 
 local function begin(e: E.BattleSetup, _: E.BattleSetupResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(e.battle:stacks(side)) do
             if not stack.alive then continue end
             ward(stack)
@@ -152,7 +154,7 @@ local function begin(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 local function round(e: E.RoundStarted, _: E.RoundStartedResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(e.battle:stacks(side)) do
             if not stack.alive then continue end
             ward(stack)
@@ -212,9 +214,9 @@ local function escort(battle: W.Battle, stack: W.Stack)
 end
 
 local function gather(e: E.BattleStarted, _: E.BattleStartedResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         for _, stack in ipairs(e.battle:stacks(side)) do
-            if stack.alive and stack.creature == unit.santaGremlin and leader:get(stack) == C.saved.none then escort(e.battle, stack) end
+            if stack.alive and stack.creature == unit.santaGremlin and leader:get(stack) == 0 then escort(e.battle, stack) end
         end
     end
 end
@@ -223,7 +225,7 @@ local function release(e: E.TroopsLost, _: E.TroopsLostResult)
     if e.stack.alive or e.stack.creature ~= unit.santaGremlin then return end
     for _, guard in ipairs(e.battle:stacks(e.stack.side)) do
         if leader:get(guard) == e.stack.id then
-            leader:set(guard, C.saved.none)
+            leader:set(guard, 0)
             guard.speed += pace:get(guard)
         end
     end
@@ -235,7 +237,7 @@ end
 -- resistance roll before the next line.
 local function cast(battle: W.Battle, actor: W.Stack, target: W.Stack, order: string, extra: Lines.Line?)
     local f = Ranks.of(actor)
-    if f.rank < Training.grade.basic or not (battle:human(C.side.attacker) or battle:human(C.side.defender)) then return end
+    if f.rank < 0 or not (battle:human(C.side.attacker) or battle:human(C.side.defender)) then return end
     for pass = 1, #order do
         local kind = string.sub(order, pass, pass)
         local lines: Lines.Lines = if extra and kind == "k" then table.clone(f.lines) else f.lines
@@ -312,7 +314,7 @@ local function impact(actor: W.Stack, target: W.Stack)
     end
 end
 
-local function canTurn(id: number): boolean
+local function canTurn(id: C.Creature): boolean
     if id == unit.werewolf then return false end
     if id >= unit.azureDragon and id <= unit.rustDragon then return false end
     if id >= unit.supremeArchangel and id <= unit.sacredPhoenix then return false end
@@ -338,7 +340,7 @@ local function bite(battle: W.Battle, wolf: W.Stack, victim: W.Stack)
     local name = victim.name
     if not victim:become(unit.werewolf, count) then return end
     victim:show(effect.sacrificeSlay)
-    say("zmess00.txt", if wolf.count == 1 then message.turnedByOne :: Message else message.turnedByMany :: Message, C.textColumn.first,
+    say("zmess00.txt", if wolf.count == 1 then message.turnedByOne else message.turnedByMany, 0,
         {wolf.name, name, victim.name})
 end
 
@@ -385,10 +387,10 @@ local function block(e: E.Landing, r: E.LandingResult)
     if percent ~= 0 and G.roll(1, 100) <= percent then
         r.blocked = true
         stack:show(effect.block)
-        say("zcrexp.txt", Reports.phrase.blocked :: Reports.Phrase, Reports.column.text :: Reports.Column, {})
+        say("zcrexp.txt", Reports.phrase.blocked, Reports.column.text, {})
         return
     end
-    if f.rank < Training.grade.basic then return end
+    if f.rank < 0 then return end
     local held = chance > 0 and G.roll(1, 100) <= chance
     -- The analyzer loses the type of `part` after the loop above.
     local share: number = part or 0
@@ -399,7 +401,7 @@ local function block(e: E.Landing, r: E.LandingResult)
     end
     if not held or share < 1 then return end
     stack:show(effect.partialBlock)
-    say("zcrexp.txt", Reports.phrase.deflected :: Reports.Phrase, Reports.column.text :: Reports.Column, {tostring(share), tostring(chance)})
+    say("zcrexp.txt", Reports.phrase.deflected, Reports.column.text, {tostring(share), tostring(chance)})
     r.amount = Lines.truncate(r.amount * (100 - math.min(100, share)) / 100)
 end
 
