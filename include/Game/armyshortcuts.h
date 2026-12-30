@@ -41,10 +41,6 @@
 bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,
                        armyGroup* other, bool heroArmy, i32 keepSlot);
 
-// Shift, Ctrl or Alt: a window whose status line or buttons follow the
-// modifiers redraws them when one of these keys goes down or up.
-bool IsArmyShortcutKey(i32 keyCode);
-
 // Where a stack sent to another army lands, by UI.QuickArmyManagementMode.
 armyGroup::EStackLanding GetArmyShortcutLanding();
 
