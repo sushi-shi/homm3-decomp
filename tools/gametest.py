@@ -76,6 +76,9 @@ MANIFESTS = TESTS / "references"
 # The scripts that make saved games for others, and the suite they are.
 SAVES = SCRIPTS / "saves"
 SAVES_SUITE = "saves"
+# "saved-game mod/NAME" loads the game the HD mod saved at the end of the
+# test NAME, from the folder saved-games/mod of the mod's pictures.
+MOD_SAVES = "mod/"
 CONFIG_FILE = Path.home() / ".config" / "homm3" / "tests.toml"
 
 # Every Wine audio driver off, no Mono or Gecko prompt, no menu entries.
@@ -798,7 +801,8 @@ def prepare_install(run_dir, install, game, hd_data, settings, maps,
 def expand_script(path, depth=0):
     """The script with every "include NAME" line replaced by the lines of
     scripts/NAME.test, so that scripts can share their first steps, and
-    "saved-game NAME" by the steps that load it."""
+    "saved-game NAME" by the steps that load it, or with "list" behind the
+    name by those that only open the list it is in."""
     if depth > 8:
         sys.exit("gametest: includes nest too deep in %s" % path)
     lines = []
@@ -809,22 +813,29 @@ def expand_script(path, depth=0):
             included = words[1]
         elif words[:1] == ["saved-game"] and len(words) == 2:
             included = "common/load-game"
+        elif words[:1] == ["saved-game"] and words[2:] == ["list"]:
+            included = "common/load-list"
         if included:
             lines.append("# " + line.strip())
             lines.append(expand_script(SCRIPTS / (included + ".test"),
                                        depth + 1).rstrip("\n"))
+        elif words[:1] == ["saved-revision"]:
+            # For keep_saved_game, not for the driver.
+            lines.append("# " + line.strip())
         else:
             lines.append(line)
     return "\n".join(lines) + "\n"
 
 
 def saved_game_of(script):
-    """The NAME of a script's "saved-game NAME" line, or None."""
+    """The NAME of a script's "saved-game NAME" or "saved-game NAME list"
+    line, or None."""
     for line in Path(script).read_text().splitlines():
         words = line.split("#", 1)[0].split()
         if words[:1] == ["saved-game"]:
-            if len(words) != 2:
-                sys.exit("gametest: %s: saved-game takes one name" % script)
+            if len(words) != 2 and words[2:] != ["list"]:
+                sys.exit("gametest: %s: saved-game takes one name and,"
+                         " at most, the word list" % script)
             return words[1]
     return None
 
@@ -971,6 +982,21 @@ def keep_saved_game(result, out, target):
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(found[0], target)
+    revision = re.search(r"^# saved-revision (\d+)$",
+                         (out.parent / "script.test").read_text(),
+                         re.MULTILINE)
+    if revision:
+        set_save_revision(target, int(revision.group(1)))
+
+
+def set_save_revision(path, revision):
+    """Let a saved game say it is of another revision of the format, behind
+    the 8 bytes of its mark (docs/formats/saves.md): as a file an older
+    edition of the game wrote. Its contents stay those of this one, so only
+    the refusal can be tested with it."""
+    contents = bytearray(read_saved_game(path))
+    struct.pack_into("<I", contents, 8, revision)
+    path.write_bytes(gzip.compress(bytes(contents)))
 
 
 def judge_exit(result, run_dir):
@@ -1587,24 +1613,36 @@ def selected(args, suite, variant, test):
 def save_job(suites, name):
     """The run of scripts/saves/NAME.test, which makes a saved game."""
     suite = suites[SAVES_SUITE]
+    maps = suite.get("script-maps", {}).get(name, suite.get("maps", "all"))
     return make_job(suite, suite["variants"][0], name,
-                    SAVES / (name + ".test"), suite.get("maps", "all"))
+                    SAVES / (name + ".test"), maps)
 
 
-def plan_saved_games(jobs, suites, results_dir):
+def plan_saved_games(jobs, skipped, suites, results_dir, hd_references):
     """Give each job the file of the saved game it loads or makes, and
     return the runs that make them, which come first: those selected and
-    those the other jobs need."""
+    those the other jobs need. A job whose saved game the HD mod should have
+    made, and which is not there, goes to the skipped ones."""
     saves = {job["test"]: job for job in jobs
              if job["suite"] == SAVES_SUITE and job["script"].parent == SAVES}
     others = [job for job in jobs if saves.get(job["test"]) is not job]
-    for job in others:
+    for job in list(others):
         name = saved_game_of(job["script"])
         if not name:
             continue
         if not job["hd"]:
             sys.exit("gametest: %s loads the saved game %s, but saved games"
                      " are made with the HD data" % (job["script"], name))
+        if name.startswith(MOD_SAVES):
+            job["saved_game"] = hd_references and hd_references \
+                / "saved-games" / (name + ".GM1")
+            if not job["saved_game"] or not job["saved_game"].is_file():
+                others.remove(job)
+                skipped.append({
+                    "suite": job["suite"], "variant": job["variant"],
+                    "test": job["test"], "status": "skipped", "problems": [
+                        "no saved game %s of the HD mod's" % name]})
+            continue
         if name not in saves:
             saves[name] = save_job(suites, name)
         job["saved_game"] = results_dir / "saved-games" / (name + ".GM1")
@@ -1629,7 +1667,8 @@ def command_run(args):
             sys.exit("gametest: no script %s" % job["script"])
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     results_dir = results_root(args.work) / (stamp + "-" + args.label)
-    save_jobs, jobs = plan_saved_games(jobs, suites, results_dir)
+    save_jobs, jobs = plan_saved_games(jobs, skipped, suites, results_dir,
+                                       args.hd_references)
     for job in save_jobs + jobs:
         if job["hd"] and (args.hd_data is None
                           or not args.hd_data.is_dir()):
@@ -1720,7 +1759,8 @@ def command_run(args):
             manifests[suite] = read_manifest(suite)
         compare(result, job["dir"], args.references, manifests[suite],
                 suite, args.hd_references, accepted)
-        if job["saved_game"] and result.get("hd"):
+        if job["saved_game"] and result.get("hd") \
+                and results_dir in job["saved_game"].parents:
             result["hd_saved_game"] = saved_game_note(
                 job["saved_game"], args.hd_references / "saved-games"
                 / job["saved_game"].name)

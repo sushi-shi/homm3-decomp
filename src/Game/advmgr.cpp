@@ -1741,6 +1741,32 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
     return 1;
 }
 
+bool HasHDRadar()
+{
+    return gScreen.highResolutionLayout || TrueColorScreen();
+}
+
+double RadarPixelsPerTile()
+{
+    // HD divides, and the float it keeps is a little too large on a large
+    // map: every fourth pixel of the radar gives the tile before its own.
+    if (HasHDRadar()) {
+        // volatile: Visual C++ would keep more digits than a float has.
+        volatile float perTile = static_cast<float>(ADVENTURE_RADAR_SIZE) / MAP_HEIGHT;
+        return perTile;
+    }
+    switch (MAP_HEIGHT) {
+    case MAP_DIMENSION_SMALL:
+        return 4.0f;
+    case MAP_DIMENSION_MEDIUM:
+        return 2.0f;
+    case MAP_DIMENSION_LARGE:
+        return 1.3333f;
+    default:
+        return 1.0f;
+    }
+}
+
 void advManager::ProcessRadarSelect(const message& msg)
 {
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
@@ -1750,21 +1776,7 @@ void advManager::ProcessRadarSelect(const message& msg)
 
     DemobilizeCurrHero();
 
-    float fRadarDivisor;
-    switch (MAP_HEIGHT) {
-    case MAP_DIMENSION_SMALL:
-        fRadarDivisor = 4.0f;
-        break;
-    case MAP_DIMENSION_MEDIUM:
-        fRadarDivisor = 2.0f;
-        break;
-    case MAP_DIMENSION_LARGE:
-        fRadarDivisor = 1.3333f;
-        break;
-    default:
-        fRadarDivisor = 1.0f;
-        break;
-    }
+    const double fRadarDivisor = RadarPixelsPerTile();
 
     i32 rx = static_cast<i32>(
         (msg.mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
@@ -5327,17 +5339,20 @@ static inline u16* NextRadarPixel(u16* pixel, i32 count)
 
 // The radar fits every map into 144 pixels. On a large map, three
 // tiles span four pixels. The extra pixel goes to the first column
-// of each group and the last row.
+// of each group and the last row; the HD edition doubles the first
+// row, too.
 //
 //   map size          36   72   108   144
 //   pixels per tile    4    2   4/3     1
 //
 //   On a large map, tiles a..i of a 3 x 3 group fill 4 x 4 pixels:
 //
-//     a a b c
-//     d d e f
-//     g g h i
-//     g g h i
+//     original         HD edition
+//
+//     a a b c          a a b c
+//     d d e f          a a b c
+//     g g h i          d d e f
+//     g g h i          g g h i
 void advManager::UpdateRadar(type_point origin, bool updateFlag,
                              bool bPartialUpdate, bool view_mines,
                              bool view_heros, bool view_towns)
@@ -5394,6 +5409,9 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     }
 
     xTwoThirds = yTwoThirds = 0;
+    // yTwoThirds is one ahead while a row is drawn.
+    const bool hdRadar = HasHDRadar();
+    const i32 doubledRow = hdRadar ? 1 : 0;
     switch (MAP_HEIGHT) {
     case MAP_DIMENSION_SMALL:
         radarRowStart = gpWindowManager->screenBitmap->GetMap(
@@ -5440,7 +5458,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                 + gpWindowManager->screenBitmap->GetPitch());
             if (++yTwoThirds > 2)
                 yTwoThirds = 0;
-            if (yTwoThirds == 0) {
+            if (yTwoThirds == doubledRow) {
                 radarRowStart = reinterpret_cast<u16*>(
                     reinterpret_cast<u8*>(radarRowStart)
                     + gpWindowManager->screenBitmap->GetPitch());
@@ -5505,6 +5523,16 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                     case TERRAIN_WILLOW_TREE:
                     case TERRAIN_YUCCA_TREE:
                         if (!currCell->Passable)
+                            color = groundTileset[currCell->GroundSet]
+                                         ->GetPaletteColor(9);
+                        break;
+                    case TERRAIN_ROCK:
+                    case TERRAIN_ROCK_2:
+                    case TERRAIN_REEF:
+                    case TERRAIN_REEF_2:
+                        // The original leaves these out, so rocks and reefs
+                        // look like open ground. The HD edition shows them.
+                        if (hdRadar && !currCell->Passable)
                             color = groundTileset[currCell->GroundSet]
                                          ->GetPaletteColor(9);
                         break;
@@ -5607,7 +5635,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                 break;
             case MAP_DIMENSION_LARGE:
                 if (xTwoThirds) {
-                    if (yTwoThirds) {
+                    if (yTwoThirds != doubledRow) {
                         PutRadarPixel(curRadar, 0, color);
                         curRadar = NextRadarPixel(curRadar, 1);
                     } else {
@@ -5616,7 +5644,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                         curRadar = NextRadarPixel(curRadar, 1);
                     }
                 } else {
-                    if (yTwoThirds) {
+                    if (yTwoThirds != doubledRow) {
                         PutRadarPixel(curRadar, 0, color);
                         PutRadarPixel(curRadar, 1, color);
                         curRadar = NextRadarPixel(curRadar, 2);
@@ -5724,7 +5752,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     // The high-resolution layout and the 32-bit modes frame what the view
     // really shows, with the interface's lines.
     const bool hasOwnFrame = radarFrameRow && radarFrameColumn
-        && (gScreen.highResolutionLayout || TrueColorScreen());
+        && hdRadar;
     if (hasOwnFrame || gScreen.stretchX != 0 || gScreen.stretchY != 0)
         DrawRadarViewFrame(origin, radar_x, radar_y, radar_w, radar_h);
     else if (!bSkipMarkerDraw)

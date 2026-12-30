@@ -1,0 +1,5 @@
+# The saved game of the test old-revision, marked as one of revision 41, which
+# the game's edition before the last one wrote.
+include common/to-map
+include common/save-game
+saved-revision 41

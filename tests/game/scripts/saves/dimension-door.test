@@ -1,0 +1,8 @@
+# The saved game of the test dimension-door: the hero near the lake in the
+# west, with a spell book, the scroll of Dimension Door and 100 spell points.
+include common/to-map
+setup artifact 0 17
+setup artifact 1 9 8
+setup mana 100
+setup move 3 8 0
+include common/save-game

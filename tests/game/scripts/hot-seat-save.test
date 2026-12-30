@@ -1,7 +1,7 @@
 # With HD+ the Save window of a hot-seat game proposes the date as the name,
 # month, week and day, until the player has named a save (docs/hd-menus.md,
-# "Daily saves"). The pictures keep only the name's field. The HD mod cannot
-# play this script: it asks for its tournament rules at Begin.
+# "Daily saves"). The pictures keep only the name's field. The HD mod asks for
+# its tournament rules at Begin; its script player takes them.
 wait window TMainMenu
 seed 1
 key n

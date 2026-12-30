@@ -1,0 +1,7 @@
+# The saved game of the test learn-scouting: the hero stands on a Witch Hut
+# that teaches Scouting. (The skill's number, 3, lies above 13 bits of the
+# hut's data.)
+include common/to-map
+setup move 7 6 0
+setup place 113 24576
+include common/save-game

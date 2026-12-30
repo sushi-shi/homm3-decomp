@@ -1,0 +1,12 @@
+# With HD+ the entrances of one-way monoliths are listed among the exits
+# (docs/hd-fixes.md): the hero who takes one can come upon an enemy who
+# stands on another.
+saved-game monolith-ambush
+# The first of the two places.
+seed 3
+key space
+wait window TCombatResultsWindow
+wait idle 1000
+dump windows ambush-windows
+dump frame ambush layout-mask 272 89 256 120
+quit

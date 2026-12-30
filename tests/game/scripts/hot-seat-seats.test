@@ -1,0 +1,56 @@
+# With HD+ a hot-seat player who takes another seat of a random map keeps the
+# town and the hero chosen (docs/hd-menus.md). Two humans; the first one
+# chooses Castle and a hero, then the flags of the seats are clicked.
+wait window TMainMenu
+wait idle 500
+seed 1
+key n
+wait window TGameTypeWindow
+wait idle 500
+key m
+wait window TMultiPlayerWindow
+wait idle 1000
+# Hot Seat, with the names proposed.
+click 578 157
+wait window CHotSeatDlg
+wait idle 500
+key enter
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+key a
+wait idle 1000
+dump frame seats
+# Castle for the first player; a click beside the pictures closes them. Then
+# the arrow to the second hero.
+click 215 146
+wait idle 500
+click 105 162
+wait idle 500
+click 788 516
+wait idle 500
+click 321 145
+wait idle 500
+click 321 145
+wait idle 500
+dump frame chosen
+# A seat's flag gives the seat to the next one of the players and the
+# computer: the second seat's, the first seat's, and the second one's again,
+# which the first player takes.
+click 50 205
+wait idle 500
+dump frame second-flag
+click 50 155
+wait idle 500
+dump frame first-flag
+click 50 205
+wait idle 500
+dump frame second-flag-again
+click 50 205
+wait idle 500
+dump frame second-flag-last
+key esc
+wait window TGameTypeWindow
+wait idle 500
+quit
