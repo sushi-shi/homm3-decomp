@@ -1,11 +1,7 @@
 # Spell scrolls show their spell in the HD edition (docs/hd-town.md): on
 # the doll and in the backpack of the hero screen, in the backpack window
 # and in the kingdom overview. altar and market-sell show the others.
-include common/to-map
-setup artifact 1 9 16
-setup artifact 1 pack 15
-setup artifact 10 pack
-setup artifact 1 pack 26
+saved-game scroll-pictures
 key enter
 wait window THeroScreenWindow
 wait idle 1000

@@ -1,18 +1,13 @@
 # The Skeleton Transformer of the HD edition (docs/hd-town.md): Alt+click
 # joins the stacks of a creature, Ctrl+click moves a stack to the other
 # side, Enter transforms and Escape leaves.
-include common/to-map
-setup town 4
+saved-game transformer
 key t
 wait idle 500
 key enter
 wait window TTownScreenWindow
 wait idle 1000
 # Two stacks of Troglodytes with the Harpies and Beholders between them.
-setup army 0 70 34
-setup army 1 72 6
-setup army 2 74 3
-setup army 3 70 12
 click 293 290
 wait window type_skeleton_window
 wait idle 500

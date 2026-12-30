@@ -1,8 +1,7 @@
 # The Magic University of a Conflux in the HD edition (docs/hd-town.md):
 # the keys 1 to 4 choose the skills and Enter learns. Escape leaves the
 # purchase page, and a message when the hero cannot learn the skill.
-include common/to-map
-setup town 8
+saved-game university
 key t
 wait idle 500
 key enter

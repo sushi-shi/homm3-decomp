@@ -3,15 +3,8 @@
 # it in the town, its hall and its castle, no resources in the mage guild
 # and the thieves guild, and the mage guild's title bar. The town is a
 # Castle, whose buildings stand at the places clicked here.
-include common/to-map
-setup town 0
-# A hero without a spell book would be asked to buy one in the guild.
-setup artifact 0 17
+saved-game town-art
 key t
-wait idle 500
-key enter
-# The set-up Castle has Stables, whose groom greets the visiting hero.
-wait window TDialogBox
 wait idle 500
 key enter
 wait window TTownScreenWindow

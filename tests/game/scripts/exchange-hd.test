@@ -1,28 +1,7 @@
-# The hero exchange window of the HD edition (docs/hd-town.md): two heroes
-# meet as in the test exchange, Q exchanges their armies and artifacts,
+# The hero exchange window of the HD edition (docs/hd-town.md): a hero walks
+# up to the one in the town's gate, Q exchanges their armies and artifacts,
 # Ctrl splits a stack, and the button under a stack gives it away.
-include common/to-map
-key down
-wait idle 1500
-key t
-wait idle 300
-key enter
-wait window TTownScreenWindow
-wait idle 1000
-# The tavern of a Castle, beside the hall at the left edge.
-click 24 324
-wait window TTavernWindow
-wait idle 500
-click 520 430
-wait window TTownScreenWindow
-wait idle 1000
-key esc
-wait window TAdventureMapWindow
-wait idle 1000
-click 640 227
-wait idle 500
-setup artifact 1 pack 15
-setup artifact 10 pack
+saved-game exchange-hd
 key up
 wait window TSwapWindow
 wait idle 1000
