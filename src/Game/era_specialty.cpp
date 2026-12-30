@@ -10,6 +10,7 @@
 #include "text.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_machines.h"
 #include "sskilltraits.h"
 #include "era_specialty.h"
@@ -44,6 +45,7 @@ char s_titles[kNumHeroes][80];
 //    |  into   |  other  | subject | kind |
 //    +---------+---------+---------+------+
 const char* const Saved = "hero.specialty";
+enum { SubjectShift = 4, OtherShift = 12, IntoShift = 20, KindMask = 15, NumberMask = 255 };
 
 bool valid(int kind, int subject, int other, int into)
 {
@@ -94,8 +96,8 @@ void loadSpecialty(int id)
         return;
     reset(id);
     const int saved = Store::get(Saved, Store::ScopeCareer, id);
-    const int kind = (saved & 15) - 1, subject = (saved >> 4) & 255;
-    const int other = ((saved >> 12) & 255) - 1, into = ((saved >> 20) & 255) - 1;
+    const int kind = (saved & KindMask) - 1, subject = (saved >> SubjectShift) & NumberMask;
+    const int other = ((saved >> OtherShift) & NumberMask) - 1, into = ((saved >> IntoShift) & NumberMask) - 1;
     if (saved <= 0 || !valid(kind, subject, other, into))
         return;
     THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
@@ -124,7 +126,7 @@ bool specialize(int id, int kind, int subject, int other, int into)
     const bool pair = kind == eHeroAbilityCreatureUpgrade;
     if (unsigned(id) >= kNumHeroes || !valid(kind, subject, other, into) || (!pair && (other >= 0 || into >= 0)))
         return false;
-    const int saved = (kind + 1) | (subject << 4) | ((other + 1) << 12) | ((into + 1) << 20);
+    const int saved = (kind + 1) | (subject << SubjectShift) | ((other + 1) << OtherShift) | ((into + 1) << IntoShift);
     if (!Store::set(Saved, Store::ScopeCareer, id, saved))
         return false;
     loadSpecialty(id);
@@ -135,7 +137,7 @@ bool specialize(int id, int kind, int subject, int other, int into)
 // original picture if only the shorter sheet of the base game is installed.
 int specialtyPicture(int id)
 {
-    static int s_pictures = -1;
+    static int s_pictures = NotSet;
     if (id < 0 || id >= kNumHeroes)
         return id;
     const int picture = championPicture(id);
@@ -165,14 +167,14 @@ bool renewHero(hero& who)
     if (unsigned(id) >= kNumHeroes || &who != gpGame->GetHero(THeroID(id)) || who.is_on_map() ||
         who.playerOwner >= 0 || !akHeroTraits[id].m_name)
         return false;
-    for (int i = 0; i < 7; ++i)
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         Troops::leave(who.heroArmy, i);
     who.initialize(THeroID(id));
     who.m_mapIdentifier = 0;
     who.lastWisdom = 0;
     who.last_magic_school_level = 0;
     who.iLevelSeed = static_cast<unsigned char>(Random(1, 255));
-    who.patrolRadius = -1;
+    who.patrolRadius = MAP_HERO_NO_PATROL;
     who.experience = 0;
     gpGame->SetRandomHeroArmies(THeroID(id), false, false);
     who.clear_spellbook();

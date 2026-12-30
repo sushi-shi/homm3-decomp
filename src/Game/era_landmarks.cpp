@@ -10,6 +10,7 @@
 #include "text.h"
 #include "kb.h"
 #include "era.h"
+#include "era_garrison.h"
 #include "era_landmarks.h"
 #include "era_sites.h"
 #include "era_creatures.h"
@@ -38,8 +39,14 @@
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 namespace Era {
-// WoG's buildings stand on the map as Pyramids. Four of its numbers are
-// Sphinxes, which ask a riddle.
+// WoG's buildings stand on the map as Pyramids of kinds above 0. Four of them
+// are Sphinxes, which ask a riddle.
+enum { LandmarkKinds = 100 };
+// The kinds of chests that WoG adds. The last four are the Power Stones.
+enum { FirstChest = 1, LastChest = 10 };
+// The bits of a campfire that hold its resource.
+enum { CampfireResource = 15 };
+
 bool isSphinx(const NewmapCell* cell)
 {
     return cell && cell->type == PYRAMID && cell->objectIndex >= 10 && cell->objectIndex <= 13;
@@ -58,16 +65,16 @@ void readLandmarks(NewfullMap& map)
         const char* line = rows->GetRow(i)[0];
         int kind, id;
         if (sscanf(line, "%*s %*s %*s %*s %*s %d %d", &kind, &id) != 2 ||
-            !((kind == PYRAMID && id > 0 && id < 100) || (kind == GARRISON && (id == 2 || id == 3)) ||
+            !((kind == PYRAMID && id > 0 && id < LandmarkKinds) || (kind == GARRISON && (id == UprightGate || id == UprightAntiMagicGate)) ||
               (kind == CREATURE_GENERATOR_1 && id>=80 && id<=100) ||
               (kind == CREATURE_BANK && id>=11 && id<=20) ||
-              (kind == TREASURE_CHEST && id>=1 && id<=10) || (kind == RESOURCE && id == ABANDONED) ||
+              (kind == TREASURE_CHEST && id>=FirstChest && id<=LastChest) || (kind == RESOURCE && id == ABANDONED) ||
               // Complete starts with the Centaur's Axe. WoG also places the
               // spellbook (script 78), the Grail and war machines on the map.
               (kind == ARTIFACT && (id == eArtifactSpellbook ||
                   (id >= eArtifactHolyGrail && id <= eArtifactFirstAidTent) ||
-                  (id >= 141 && id < kNumArtifactTypes))) ||
-              (kind == MONSTER && id>=150 && id<kNumCreatureAndSiegeWeaponTypes)))
+                  (id >= eArtifactDiplomatsSuit && id < kNumArtifactTypes))) ||
+              (kind == MONSTER && id>=eCreatureSupremeArchangel && id<kNumCreatureAndSiegeWeaponTypes)))
             continue;
         if (kind == PYRAMID && id == 66 && !mirror.empty())
             line = mirror.c_str();
@@ -131,7 +138,7 @@ int takeMithril(hero* who, NewmapCell* cell)
     if (cell->type == RESOURCE)
         cell->objectIndex = 7;
     else if (cell->type == CAMPFIRE)
-        cell->extraInfo = (cell->extraInfo & ~15) | 7;
+        cell->extraInfo = (cell->extraInfo & ~CampfireResource) | 7;
     return amount;
 }
 

@@ -47,7 +47,7 @@ float resistanceSet(const hero* target,const hero* caster,float chance)
 {
     if (chance<=0.0f || !target)
         return chance;
-    const int more=heroNumber(HeroNumberResistance,target,0,0,caster ? int(caster->id) : -1);
+    const int more=heroNumber(HeroNumberResistance,target,0,0,caster ? int(caster->id) : eHeroNone);
     return more ? max(0.0f,chance-more/100.0f) : chance;
 }
 

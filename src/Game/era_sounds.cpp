@@ -63,7 +63,7 @@ void releaseSound()
     if (!s_release || !gpSoundManager)
         return;
     const int saved = gpSoundManager->m_playSounds;
-    gpSoundManager->m_playSounds = 1;
+    gpSoundManager->m_playSounds = true;
     s_release->memSample.memVolume = BUTTON_CLICK_VOLUME;
     s_release->memSample.memLooping = MILES_PLAY_ONCE;
     s_release->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
@@ -81,7 +81,7 @@ void switchMapSounds()
     if (!gpAdvManager || !gpAdvManager->advWindow)
         return;
     if (!gConfig.soundOn || mapSoundsOff()) {
-        gpAdvManager->SetEnvironmentOrigin(type_point(-1, 0, 0), 1);
+        gpAdvManager->SetEnvironmentOrigin(type_point(-1, 0, 0), true);
         return;
     }
     // ApplyBackgroundSoundsState (0x1000BB00) resumes at the local player's
@@ -89,11 +89,11 @@ void switchMapSounds()
     const playerData* player = gpGame->GetLocalPlayer();
     town* city = gpGame->GetTown(player->currTown);
     if (city)
-        gpAdvManager->SetEnvironmentOrigin(city->get_location(), 0);
+        gpAdvManager->SetEnvironmentOrigin(city->get_location(), false);
     else {
         hero* selected = gpGame->GetHero(player->currHero);
         if (selected)
-            gpAdvManager->SetEnvironmentOrigin(selected->get_location(), 0);
+            gpAdvManager->SetEnvironmentOrigin(selected->get_location(), false);
     }
 }
 }

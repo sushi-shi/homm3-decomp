@@ -7,6 +7,7 @@
 #include "artifact.h"
 #include "kb.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_actor.h"
 #include "era_hero_view.h"
 #include "era_rule_host.h"
@@ -41,17 +42,20 @@ public:
     }
 };
 
+// The most that choose() has room for.
+enum { MostAnswers = 11 };
+
 int pickRow(const char* question, const std::vector<std::string>& rows)
 {
     const int player = giCurPlayer;
     if (rows.empty() || !localTurn(player))
-        return -1;
+        return NoRow;
     const Seat seat(MemoryActor::forPlayer(player), player);
     int base = 0;
     for (;;) {
-        const char* labels[11];
+        const char* labels[MostAnswers];
         const int left = int(rows.size()) - base;
-        const int page = left <= 11 ? left : 10;
+        const int page = left <= MostAnswers ? left : MostAnswers - 1;
         int n = 0;
         while (n < page) {
             labels[n] = rows[base + n].c_str();
@@ -63,7 +67,7 @@ int pickRow(const char* question, const std::vector<std::string>& rows)
         // A page may contain a private balance. Do not show the next
         // page or a confirmation once another player has the screen.
         if (selected < 0 || selected >= n || !seat.holds())
-            return -1;
+            return NoRow;
         if (selected < page)
             return base + selected;
         base += page;

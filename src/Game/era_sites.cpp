@@ -24,6 +24,7 @@
 #include "sskilltraits.h"
 #include "spelldefs.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_dwelling_types.h"
 #include "resourcemanager.h"
 #include "modpicture.h"
@@ -90,7 +91,7 @@ bool hiddenVisitor(const NewmapCell* cell, int observer)
 
 // Terrain -1 accepts any template. If no template suits the terrain, take
 // the last one of the subtype.
-static const CObjectType* templateFor(int kind, int subtype, int terrain = -1)
+static const CObjectType* templateFor(int kind, int subtype, int terrain = eTerrainNone)
 {
     if (kind < 0 || kind >= ADVENTURE_OBJECT_TRAIT_COUNT || terrain >= kNumTerrainTypes)
         return NULL;
@@ -250,7 +251,7 @@ bool placeSite(NewmapCell* old, const type_point& corner, int kind, int subtype,
         return false;
     CObject replacement(original);
     if (!map.setObjectType(&replacement, kind, subtype,
-                           terrain >= 0 && shape->m_recommendedTerrainMask[terrain] ? terrain : -1))
+                           terrain >= 0 && shape->m_recommendedTerrainMask[terrain] ? terrain : int(eTerrainNone)))
         return false;
     type_point trigger;
     if (change == EraseAndPlace) {
@@ -298,7 +299,7 @@ bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtyp
     int left, up;
     if (!shape || !entrance(*shape, left, up) || point.x + left >= MAP_WIDTH || point.y + up >= MAP_HEIGHT)
         return false;
-    return placeSite(cell, type_point(point.x + left, point.y + up, point.z), kind, subtype, -1, extra, change);
+    return placeSite(cell, type_point(point.x + left, point.y + up, point.z), kind, subtype, eTerrainNone, extra, change);
 }
 
 // UN:I places the same 79/7 as a map author. Placing crystals first
@@ -322,10 +323,10 @@ static int pictureType(const CObjectType& shape)
         ++type;
     if (type == map.ObjectTypes.size()) {
         if (type >= TMapObjectIndex::absent || !ResourceManager::PointToSpriteResource(shape.ImageName.c_str()))
-            return -1;
+            return NoRow;
         CSprite* sprite = ResourceManager::GetSprite(shape.ImageName.c_str());
         if (!sprite)
-            return -1;
+            return NoRow;
         map.ObjectTypes.push_back(shape);
         map.Sprites.push_back(sprite);
     }
@@ -390,7 +391,7 @@ bool reassignedMines() { return Store::get(s_reassigned, Store::ScopeGame, 0) !=
 void reassignMine(int index, int resource)
 {
     gpGame->minePool[index].type = char(resource);
-    Store::set(s_reassigned, Store::ScopeGame, 0, 1);
+    Store::set(s_reassigned, Store::ScopeGame, 0, true);
     refreshMinePicture(index);
 }
 
@@ -535,7 +536,7 @@ void addTown(const type_point& gate,int faction,int owner,const char* name,int g
     TownExtra setup;
     setup.m_mapIdentifier = -1;
     setup.playerOwner = owner;
-    setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = 1;
+    setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = true;
     setup.cName = name;
     setup.townType = TTownType(faction);
     setup.BuildingDisabledMask = 0;
@@ -549,7 +550,7 @@ void addTown(const type_point& gate,int faction,int owner,const char* name,int g
             setup.BuildingBuiltMask |= bitNumber[i];
     }
     setup.HasFort = fort != 0;
-    setup.bIsGrouped = 0;
+    setup.bIsGrouped = false;
     setup.townArmy.Initialize();
     addTown(gate,setup);
 }
@@ -565,21 +566,24 @@ JoinPreview previewJoin(const hero* who, const NewmapCell& cell, const type_poin
     r.free = joinsFree(view, point, who);
     r.disposition = view.monster_info.disposition;
     r.neverFlee = view.monster_info.never_flee != 0;
-    r.diplomacy = who ? diplomacy(*who) : 0;
+    r.diplomacy = who ? diplomacy(*who) : int(eMasteryNone);
     if (plugins() && who && unsigned(who->playerOwner) < kNumPlayers &&
         gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && gpGame->IsHuman(who->playerOwner))
         r.diplomacy = min(r.diplomacy + 1, int(eMasteryExpert));
     return r;
 }
 
+// The places whose owner gets a harvest.
+enum { NoSite = -1, GardenSite, WheelSite, WindmillSite, WarehouseSite };
+
 static int siteKind(const NewmapCell* cell)
 {
     switch (cell->type) {
-    case MYSTICAL_GARDEN: return 0;
-    case WATER_WHEEL: return 1;
-    case WINDMILL: return 2;
-    case Warehouse: return plugins() ? 3 : -1;
-    default: return -1;
+    case MYSTICAL_GARDEN: return GardenSite;
+    case WATER_WHEEL: return WheelSite;
+    case WINDMILL: return WindmillSite;
+    case Warehouse: return plugins() ? WarehouseSite : NoSite;
+    default: return NoSite;
     }
 }
 
@@ -600,19 +604,19 @@ void setLegacySiteOwner(const NewmapCell* entrance, int owner)
 // the scripts' other values so a reload keeps both histories in step.
 // Slot zero holds the count. The following rows use one-based values for
 // moves, object and player numbers (zero denotes neutral ownership).
-enum { SiteMoves = 1, SiteNumber, SiteBefore, SiteAfter, SiteFields = SiteAfter };
+enum { SiteChangeCount, SiteMoves, SiteNumber, SiteBefore, SiteAfter, SiteFields = SiteAfter };
 
 static void recordSiteChange(int id, int before, int after)
 {
     if (gbInReplay || before == after)
         return;
-    int count = read(SiteReplay, 0);
+    int count = read(SiteReplay, SiteChangeCount);
     int row = count * SiteFields;
     store(SiteReplay, row + SiteMoves, gpGame->recordedEventCount() + 1);
     store(SiteReplay, row + SiteNumber, id + 1);
     store(SiteReplay, row + SiteBefore, before + 1);
     store(SiteReplay, row + SiteAfter, after + 1);
-    store(SiteReplay, 0, count + 1);
+    store(SiteReplay, SiteChangeCount, count + 1);
 }
 
 int harvestOwner(const NewmapCell* entrance)
@@ -646,7 +650,7 @@ void setHarvestOwner(const NewmapCell* entrance, int owner)
 // prefix, then renumbers the rest. A full history reset passes -1.
 void discardSiteChanges(int removed)
 {
-    const int count = read(SiteReplay, 0);
+    const int count = read(SiteReplay, SiteChangeCount);
     int kept = 0;
     for (int i = 0; i < count; ++i) {
         int row = i * SiteFields;
@@ -662,7 +666,7 @@ void discardSiteChanges(int removed)
     for (int j = kept * SiteFields + 1; j <= count * SiteFields; ++j)
         store(SiteReplay, j, 0);
     if (kept != count)
-        store(SiteReplay, 0, kept);
+        store(SiteReplay, SiteChangeCount, kept);
 }
 
 // A replay changes the flag and radar colour without taking the harvest
@@ -674,7 +678,7 @@ static int s_nextChange, s_changeCount;
 void beginSiteReplay()
 {
     s_playbackOwners.clear();
-    s_nextChange = s_changeCount = read(SiteReplay, 0);
+    s_nextChange = s_changeCount = read(SiteReplay, SiteChangeCount);
 }
 
 bool replaySites(int moves, bool undo)
@@ -699,7 +703,7 @@ void endSiteReplay()
 
 void snapshotHarvest(HarvestView& e, const NewmapCell& cell)
 {
-    e.resource = -1;
+    e.resource = const_no_resource;
     e.amount = 0;
     e.active = e.cached = false;
     if (!cell.is_trigger || cell.object_type_index < 0)
@@ -729,7 +733,7 @@ void snapshotHarvest(HarvestView& e, const NewmapCell& cell)
     if (cell.type == MYSTICAL_GARDEN || cell.type == WINDMILL) {
         const int bars = read(MithrilCache,cell.object_type_index);
         if (bars > 0) {
-            e.resource = NUM_RESOURCES;
+            e.resource = 7;
             e.amount = bars;
             e.cached = true;
         }
@@ -867,12 +871,15 @@ const char* hintName(const NewmapCell* cell)
     return gQuickViewText[cell->type];
 }
 
+// The kinds of SHRINE1 that the mods add to the game's own.
+enum { FourthLevelShrine = 3, FifthLevelShrine = 4 };
+
 // RMG_CustomizeObjectProperties at 0x4C1974: shrines of the fourth and fifth level.
 int shrineLevel(const NewmapCell* cell, int level)
 {
     if (!plugins() || cell->type != SHRINE1 || cell->objectIndex <= 0)
         return level;
-    return cell->objectIndex > 4 ? 5 : cell->objectIndex + 1;
+    return cell->objectIndex > FifthLevelShrine ? MAX_SPELL_LEVEL : cell->objectIndex + 1;
 }
 
 // The plugin has rules for the kinds above 0 of the first two shrines.
@@ -936,17 +943,19 @@ const char* shrineHint(const NewmapCell* cell, const char* text)
         return text;
     if (cell->type == SHRINE2)
         return modText(placeKey(cell->type, cell->objectIndex) + ".text.hint");
-    if (cell->type == SHRINE1 && cell->objectIndex == 3)
+    if (cell->type == SHRINE1 && cell->objectIndex == FourthLevelShrine)
         text = "(Learn 4th level spell)";
-    else if (cell->type == SHRINE1 && cell->objectIndex == 4)
+    else if (cell->type == SHRINE1 && cell->objectIndex == FifthLevelShrine)
         text = "(Learn 5th level spell)";
     return placeText(cell->type, cell->objectIndex, "text.hint", text);
 }
 
 // The Power Stones look like chests and are subtypes of them.
+enum { FirstPowerStone = 7, LastPowerStone = 10 };
+
 static bool isPowerStone(const NewmapCell* cell)
 {
-    return cell->type == TREASURE_CHEST && cell->objectIndex >= 7 && cell->objectIndex <= 10;
+    return cell->type == TREASURE_CHEST && cell->objectIndex >= FirstPowerStone && cell->objectIndex <= LastPowerStone;
 }
 
 void siteHint(const NewmapCell* cell, int player, bool popup)

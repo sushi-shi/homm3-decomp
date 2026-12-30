@@ -18,6 +18,8 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_career.h"
+#include "era_none.h"
 #include "era_repairs.h"
 #include "era_language.h"
 #include "resourcemanager.h"
@@ -79,7 +81,7 @@ void limitExperience(hero& h)
         h.experience=0;
     // A higher limit of the map stays unchecked (gem_fixes.erm 406).
     int limit=levelCap();
-    if (limit>0 && limit<=74 && h.experience>hero::GetExperience(limit))
+    if (limit>0 && limit<=HighestLevel && h.experience>hero::GetExperience(limit))
         h.experience=hero::GetExperience(limit);
 }
 
@@ -89,7 +91,7 @@ bool levelNotice(int id)
         return true;
     if (read(LevelNotice,id))
         return false;
-    store(LevelNotice,id,1);
+    store(LevelNotice,id,true);
     return true;
 }
 
@@ -154,11 +156,11 @@ void mithrilText(char* text,int player)
 static bool place(hero& h,TArtifact artifact,bool backpack)
 {
     type_artifact item(artifact);
-    if (backpack && h.add_to_backpack(item,-1))
+    if (backpack && h.add_to_backpack(item,eArtifactSlotAny))
         return true;
     if (h.equip_artifact(item,eArtifactSlotAny))
         return true;
-    return !backpack && h.add_to_backpack(item,-1);
+    return !backpack && h.add_to_backpack(item,eArtifactSlotAny);
 }
 
 static bool splitParts(hero& h,const TArtifactComboTraits& recipe,bool pack)
@@ -205,7 +207,7 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
         for (int part=0;part<kNumArtifactTypes;++part) {
             if (!recipe.m_components[part])
                 continue;
-            int best=-1;
+            int best=NoSlot;
             for (i=0;i<kNumArtifactSlots+HERO_BACKPACK_CAPACITY;++i) {
                 if (items[i]!=part)
                     continue;
@@ -344,26 +346,26 @@ static bool artifactSkills(int id,int* skills,const hero* viewer,int instead)
 {
     const TArtifactTraits& t=akArtifactTraits[id];
     int i,j;
-    for (j=0;j<4;++j)
+    for (j=0;j<kNumPrimarySkills;++j)
         skills[j]=g_artifactPrimarySkillBonuses[id][j]+artifactBonus(id,j);
     if (unsigned(t.m_comboType)<kNumCombinationArtifacts)
         for (i=0;i<kNumArtifactTypes;++i)
             if (g_combinationArtifacts[t.m_comboType].m_components[i])
-                for (j=0;j<4;++j)
+                for (j=0;j<kNumPrimarySkills;++j)
                     skills[j]+=g_artifactPrimarySkillBonuses[i][j];
-    for (j=0;j<4;++j)
+    for (j=0;j<kNumPrimarySkills;++j)
         skills[j]=heroNumber(HeroNumberGearSkill,viewer,skills[j],instead,id,j);
-    return skills[0] || skills[1] || skills[2] || skills[3];
+    return skills[ePriSkillAttack] || skills[ePriSkillDefense] || skills[ePriSkillPower] || skills[ePriSkillKnowledge];
 }
 
 // 0x10006890: beside each skill stands the difference to the artifact worn in
 // the only place where this one fits. Several places give no comparison.
 static std::string skillLine(int id,const hero* viewer)
 {
-    int now[4], worn[4]={0,0,0,0};
+    int now[kNumPrimarySkills], worn[kNumPrimarySkills]={0,0,0,0};
     int other=eArtifactNone;
     if (viewer) {
-        int slot, place=-1;
+        int slot, place=NoSlot;
         for (slot=0; slot<kNumArtifactSlots && viewer->get_artifact(TArtifactSlot(slot)).type!=id; ++slot) {}
         if (slot<kNumArtifactSlots)
             place=slot;
@@ -371,7 +373,7 @@ static std::string skillLine(int id,const hero* viewer)
             for (slot=0; slot<kNumArtifactSlots; ++slot)
                 if (viewer->fitsArtifactSlot(TArtifact(id),TArtifactSlot(slot))) {
                     if (place>=0) {
-                        place=-1;
+                        place=NoSlot;
                         break;
                     }
                     place=slot;
@@ -383,8 +385,8 @@ static std::string skillLine(int id,const hero* viewer)
     const bool before=unsigned(other)<kNumArtifactTypes && artifactSkills(other,worn,viewer,eArtifactNone);
     if (!some && !before)
         return "";
-    std::string values[4];
-    for (int i=0; i<4; ++i) {
+    std::string values[kNumPrimarySkills];
+    for (int i=0; i<kNumPrimarySkills; ++i) {
         const int change=now[i]-worn[i];
         values[i]=numberText(now[i]);
         if (other!=eArtifactNone && other!=id && change) {
@@ -395,7 +397,7 @@ static std::string skillLine(int id,const hero* viewer)
     }
     const char* form=skillFormat("text_format",
         "{~>PSKIL21.def:0:0}%s {~>PSKIL21.def:0:1}%s {~>PSKIL21.def:0:2}%s {~>PSKIL21.def:0:3}%s}");
-    return richText(fillText(form,values[0],values[1],values[2],values[3],""));
+    return richText(fillText(form,values[ePriSkillAttack],values[ePriSkillDefense],values[ePriSkillPower],values[ePriSkillKnowledge],""));
 }
 
 // 0x10006460. The colour of a part: worn, in the backpack or missing.
@@ -542,7 +544,7 @@ int influence(const armyGroup* group,Influence kind,int* creature)
         return 0;
     const unsigned char* values = s_influence[kind];
     int amount=0;
-    for (int i=0;i<7;++i) {
+    for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         int unit=group->armies[i];
         if (unsigned(unit)>=kNumCreatureAndSiegeWeaponTypes || group->numTroops[i]<=0)
             continue;
@@ -556,7 +558,7 @@ int influence(const armyGroup* group,Influence kind,int* creature)
 
 bool describeInfluence(const armyGroup* group,Influence kind,std::string& line)
 {
-    int creature=-1;
+    int creature=eCreatureNone;
     int amount=influence(group,kind,&creature);
     if (!amount || !unitAvailable(creature))
         return false;
@@ -568,11 +570,14 @@ bool describeInfluence(const armyGroup* group,Influence kind,std::string& line)
     return true;
 }
 
+// The skills that a hero begins with.
+enum { FirstSkill, SecondSkill };
+
 // 0x10006B35. Uland (Clova in the hero table) and Deemer start
 // with the Basic rank in both of their skills.
 int pluginSkillRank(int hero, int slot, int current, bool restore)
 {
-    if ((hero == eHeroClova && slot == 0) || (hero == eHeroDeemer && slot == 1))
+    if ((hero == eHeroClova && slot == FirstSkill) || (hero == eHeroDeemer && slot == SecondSkill))
         return restore ? eMasteryAdvanced : eMasteryBasic;
     return current;
 }
@@ -596,8 +601,8 @@ void pluginTables(bool restore)
 
     for (int i = 0; i < kNumHeroes; ++i) {
         THeroTraits& traits = g_heroTraitsStorage[i];
-        traits.m_1stSkillLevel = TSkillMastery(pluginSkillRank(i, 0, traits.m_1stSkillLevel, restore));
-        traits.m_2ndSkillLevel = TSkillMastery(pluginSkillRank(i, 1, traits.m_2ndSkillLevel, restore));
+        traits.m_1stSkillLevel = TSkillMastery(pluginSkillRank(i, FirstSkill, traits.m_1stSkillLevel, restore));
+        traits.m_2ndSkillLevel = TSkillMastery(pluginSkillRank(i, SecondSkill, traits.m_2ndSkillLevel, restore));
     }
     for (int spell = 0; spell < kNumSpells; ++spell) {
         TSpellTraits& traits = g_spellTraitsImp[spell];

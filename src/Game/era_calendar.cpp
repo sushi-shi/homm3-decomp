@@ -15,6 +15,7 @@
 #include "misc.h"
 #include "font.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_creatures.h"
 #include "era_sites.h"
 #include "era_calendar.h"
@@ -159,7 +160,7 @@ int wanderSlot(int places)
     for (int i = 0; i < places; ++i)
         if (!read(WanderingTroops,i))
             return i;
-    return -1;
+    return NoRow;
 }
 
 // Only cells immediately adjacent to the old and new anchor can
@@ -171,7 +172,7 @@ void updateGuarded(const type_point& point)
 {
     if (!gpAdvManager)
         return;
-    type_point excluded(255,255,255), monster;
+    type_point excluded(NO_MAP_COORDINATE,NO_MAP_COORDINATE,NO_MAP_COORDINATE), monster;
     for (int dy=-1; dy<=1; ++dy)
         for (int dx=-1; dx<=1; ++dx) {
             type_point p(point.x+dx,point.y+dy,point.z);
@@ -257,7 +258,7 @@ static int nextSetup(SetupKind pool)
     SetupSlots used;
     const int side = map.GetMapSize();
     if (!NewfullMap::canPlaySize(side))
-        return -1;
+        return NoRow;
     for (int z = 0; z < map.GetNumLevels(); ++z)
         for (int y = 0; y < side; ++y)
             for (int x = 0; x < side; ++x) {
@@ -282,7 +283,7 @@ static int nextSetup(SetupKind pool)
     for (int slot = 0; slot < limit; ++slot)
         if (!used[slot])
             return slot;
-    return -1;
+    return NoRow;
 }
 
 bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact)
@@ -300,7 +301,7 @@ bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact)
     else
         list[index] = words;
     info.monster_info.index = index;
-    info.monster_info.custom = 1;
+    info.monster_info.custom = true;
     return true;
 }
 
@@ -315,7 +316,7 @@ static bool setUpPile(ExtraInfoUnion& info)
     else
         list[index] = TreasureData();
     info.custom_resource_info.index = index;
-    info.custom_resource_info.custom = 1;
+    info.custom_resource_info.custom = true;
     return true;
 }
 
@@ -330,7 +331,7 @@ bool setUpPlaced(int kind, ExtraInfoUnion& info)
         info.extraInfo = 0xffffffffUL;
         info.creature_bank_info.visited_bits = 0;
         info.creature_bank_info.index = index;
-        info.creature_bank_info.empty = 0;
+        info.creature_bank_info.empty = false;
     } else if (!info.IsCustomized()) {
         if (kind == MONSTER)
             return setUpBand(info,"",eArtifactNone);

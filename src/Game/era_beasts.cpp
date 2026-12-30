@@ -99,6 +99,9 @@ void darken(hero* who, int x, int y)
         cover(who, x, y, false);
 }
 
+// The Messengers of Fire, Earth, Air and Water.
+enum { MessengerKinds = 4 };
+
 // CorrectDwellings (0x7058ED): the day decides which Messengers a visitor meets.
 // Only an unclaimed dwelling posts its own guard on a visit. Leave a
 // player's garrison and the normal weekly growth alone after capture.
@@ -112,7 +115,7 @@ void changeMessengers(const NewmapCell& cell, const type_point& point)
     generator& home = gpGame->generatorPool[id];
     // GetCurDate (0x7103D2) uses the full day count even past day 32767.
     const int today = (gpGame->month - 1) * DAYS_PER_MONTH + (gpGame->week - 1) * DAYS_PER_WEEK + gpGame->day;
-    const TCreatureType type = TCreatureType(eCreatureFireMessenger + today % 4);
+    const TCreatureType type = TCreatureType(eCreatureFireMessenger + today % MessengerKinds);
     home.type[0] = type;
     if (home.get_owner() == NO_PLAYER) {
         home.guards.armies[0] = type;
@@ -131,7 +134,7 @@ static void removeTroops(const type_point& point, const type_point* movedTo)
         store(MonsterLoot,key,0);
     }
     Store::follow(World::squareOf(point.x,point.y,point.z),
-                  movedTo ? World::squareOf(movedTo->x,movedTo->y,movedTo->z) : -1);
+                  movedTo ? World::squareOf(movedTo->x,movedTo->y,movedTo->z) : int(-1));
     removeMix(point,movedTo);
 }
 

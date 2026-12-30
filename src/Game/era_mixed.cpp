@@ -32,7 +32,7 @@ namespace Era {
 // One record per map band. The original sprite identifies the object.
 // Each of the seven slots stores a real creature and a whole count,
 // including a remaining force larger than the map's 12-bit quantity.
-enum { Origin, Stacks, Fields=Stacks+14 };
+enum { Origin, Stacks, Fields=Stacks+2*armyGroup::ARMY_GROUP_SLOT_COUNT };
 static const armyGroup* defenders;
 
 static int formation(const type_point& p)
@@ -56,7 +56,7 @@ int rememberBand(const NewmapCell& cell,const type_point& p,const armyGroup& gro
 {
     const int key=formation(p);
     int total=0;
-    for (int i=0;i<7;++i) {
+    for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         const int unit=group.armies[i];
         const int n=unitAvailable(unit)?max(0,group.numTroops[i]):0;
         store(MixedFormation,key+Stacks+2*i,n ? unit+1 : 0);
@@ -64,7 +64,7 @@ int rememberBand(const NewmapCell& cell,const type_point& p,const armyGroup& gro
         total+=min(INT_MAX-total,n);
     }
     store(MixedFormation,key+Origin,total ? cell.objectIndex+1 : 0);
-    return min(total,4000);
+    return min(total,int(MAX_MAP_MONSTER_QUANTITY));
 }
 
 static int recall(const NewmapCell& cell,const type_point& p,armyGroup& group)
@@ -75,7 +75,7 @@ static int recall(const NewmapCell& cell,const type_point& p,armyGroup& group)
     if (read(MixedFormation,key+Origin)!=cell.objectIndex+1)
         return 0;
     int total=0;
-    for (int i=0;i<7;++i) {
+    for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         const int unit=read(MixedFormation,key+Stacks+2*i)-1;
         const int n=read(MixedFormation,key+Stacks+2*i+1);
         if (n<0 || n>INT_MAX-total || (n && !unitAvailable(unit)))
@@ -94,7 +94,7 @@ static void resizeBand(armyGroup& group,int total,int next)
     if (total==next || total<1)
         return;
     __int64 carry=0;
-    for (int i=0;i<7;++i) {
+    for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         carry+=__int64(group.numTroops[i])*next;
         group.numTroops[i]=int(carry/total);
         carry%=total;
@@ -111,7 +111,7 @@ bool bandRoster(const NewmapCell& cell,const type_point& p,armyGroup& group)
     // Another population rule can edit the on-map count. Reading a
     // forecast must not mutate the roster or draw new troops.
     const int shown=cell.monster_info.qty;
-    if (shown!=min(total,4000))
+    if (shown!=min(total,int(MAX_MAP_MONSTER_QUANTITY)))
         resizeBand(group,total,shown);
     return true;
 }
@@ -119,7 +119,7 @@ bool bandRoster(const NewmapCell& cell,const type_point& p,armyGroup& group)
 int bandValue(const armyGroup& group,bool gold)
 {
     int total=0;
-    for (int i=0;i<7;++i) {
+    for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         if (!unitAvailable(group.armies[i]) || group.numTroops[i]<=0)
             continue;
         const TCreatureTypeTraits& t=akCreatureTypeTraits[group.armies[i]];
@@ -144,16 +144,16 @@ void setBandSize(NewmapCell& cell,const type_point& p,int count)
 {
     armyGroup group;
     const int total=recall(cell,p,group);
-    if (!total && count<=4000) {
+    if (!total && count<=MAX_MAP_MONSTER_QUANTITY) {
         cell.monster_info.qty=count;
         return;
     }
     if (total) {
         resizeBand(group,total,count);
     } else {
-        for (int i=0;i<7;++i) {
+        for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
             group.armies[i]=cell.GetCreatureType();
-            group.numTroops[i]=count/7+(i<count%7);
+            group.numTroops[i]=count/armyGroup::ARMY_GROUP_SLOT_COUNT+(i<count%armyGroup::ARMY_GROUP_SLOT_COUNT);
         }
     }
     cell.monster_info.qty=rememberBand(cell,p,group);
@@ -167,8 +167,8 @@ void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
         return;
     armyGroup group;
     const int total=recall(cell,p,group);
-    const int count=total>=4000 ? total : cell.monster_info.qty;
-    const int grown=total<4000 ? max(0,weeklyCount) : total>INT_MAX-total/10 ? INT_MAX : total+total/10;
+    const int count=total>=MAX_MAP_MONSTER_QUANTITY ? total : cell.monster_info.qty;
+    const int grown=total<MAX_MAP_MONSTER_QUANTITY ? max(0,weeklyCount) : total>INT_MAX-total/10 ? INT_MAX : total+total/10;
     const int next=max(total,bandGrowth(p,cell.objectIndex,grown,count));
     if (next!=cell.monster_info.qty || total)
         setBandSize(cell,p,next);

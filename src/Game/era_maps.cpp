@@ -18,6 +18,7 @@
 #include "savegame.h"
 #include "mapcell.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_maps.h"
 #include "era_cells.h"
 #include <map>
@@ -53,7 +54,7 @@ std::string tutorialFolder()
     if (mapFolders(folders)) {
         for (unsigned i = 0; i < folders.size(); ++i) {
             const DWORD flags = GetFileAttributesA((folders[i] + "\\Zutorial.tut").c_str());
-            if (flags != DWORD(-1) && !(flags & FILE_ATTRIBUTE_DIRECTORY))
+            if (flags != INVALID_FILE_ATTRIBUTES && !(flags & FILE_ATTRIBUTE_DIRECTORY))
                 return folders[i];
         }
     }
@@ -203,7 +204,7 @@ std::string sizeText(int size)
     return text;
 }
 
-enum { pluginLimit = 0xffff };
+enum { pluginLimit = 0xffff, NoCount = -1 };
 
 int boatLimit() { return plugins() ? pluginLimit : MAX_BUILT_BOATS; }
 int boxLimit() { return plugins() ? pluginLimit : MAX_EVENTS_ON_MAP + MAX_BLACK_BOXES_ON_MAP; }
@@ -220,7 +221,7 @@ int readCount(TAbstractFile* file, int saveVersion)
     int count = 0;
     const int size = saveVersion >= SAVE_FORMAT_WIDE_POOLS ? sizeof(count) : 1;
     if (file->read(&count, size) != size || unsigned(count) > pluginLimit)
-        return -1;
+        return NoCount;
     return count;
 }
 
@@ -239,7 +240,7 @@ static LithPools s_liths;
 int game::addLith(int color, const type_point& point)
 {
     if (color < 0 || color > SHRT_MAX || !point.is_valid() || unsigned(point.z) >= worldMap.GetNumLevels())
-        return -1;
+        return Era::NoRow;
     std::vector<type_point>& points =
         color < MONOLITH_POOL_COUNT ? two_way_liths[color] : Era::s_liths[color];
     points.push_back(point);
@@ -258,6 +259,9 @@ const std::vector<type_point>& game::get_liths(i32 color) const
 }
 
 namespace Era {
+// What a saved game holds in front of the exits of a color.
+enum LithHead { LithColor, LithCount, LithHeadSize };
+
 void clearLiths() { s_liths.clear(); }
 
 bool saveLiths(TAbstractFile* file)
@@ -266,8 +270,8 @@ bool saveLiths(TAbstractFile* file)
     if (file->write(&kinds, sizeof(kinds)) != sizeof(kinds))
         return false;
     for (LithPools::const_iterator pool = s_liths.begin(); pool != s_liths.end(); ++pool) {
-        const int head[2] = { pool->first, int(pool->second.size()) };
-        const int size = head[1] * sizeof(type_point);
+        const int head[LithHeadSize] = { pool->first, int(pool->second.size()) };
+        const int size = head[LithCount] * sizeof(type_point);
         if (file->write(head, sizeof(head)) != sizeof(head) || file->write(&pool->second[0], size) != size)
             return false;
     }
@@ -285,13 +289,13 @@ bool loadLiths(TAbstractFile* file)
         kinds < 0 || kinds > SHRT_MAX + 1 - MONOLITH_POOL_COUNT)
         return false;
     for (; kinds > 0; --kinds) {
-        int head[2];
-        if (file->read(head, sizeof(head)) != sizeof(head) || head[0] < MONOLITH_POOL_COUNT ||
-            head[0] > SHRT_MAX || loaded.find(head[0]) != loaded.end() || head[1] <= 0 || head[1] > squares)
+        int head[LithHeadSize];
+        if (file->read(head, sizeof(head)) != sizeof(head) || head[LithColor] < MONOLITH_POOL_COUNT ||
+            head[LithColor] > SHRT_MAX || loaded.find(head[LithColor]) != loaded.end() || head[LithCount] <= 0 || head[LithCount] > squares)
             return false;
-        std::vector<type_point>& pool = loaded[head[0]];
-        pool.resize(head[1]);
-        const int size = head[1] * sizeof(type_point);
+        std::vector<type_point>& pool = loaded[head[LithColor]];
+        pool.resize(head[LithCount]);
+        const int size = head[LithCount] * sizeof(type_point);
         if (file->read(&pool[0], size) != size)
             return false;
         for (int i = 0; i < pool.size(); ++i)
@@ -342,6 +346,9 @@ void findLiths(std::vector<type_point>* exits)
 //                  |---- length ----|
 //
 // The length is b with its two halves swapped, plus the smaller half, minus 1.
+// The game refuses a map with the version 1.
+enum { UnreadableVersion = 1 };
+
 int unprotect(TAbstractFile* file, unsigned int version)
 {
     const int high = version >> 4 & 15, low = version & 15;
@@ -349,7 +356,7 @@ int unprotect(TAbstractFile* file, unsigned int version)
     char filler[256 + 16];
     if (length < 3 || file->read(filler, length) != length || filler[length - 1] ||
         filler[length - 2] || filler[length - 3])
-        return 1;
+        return UnreadableVersion;
     return MAP_FORMAT_WAKE_OF_GODS;
 }
 
@@ -388,7 +395,7 @@ static bool mapScriptFiles(const char* name)
     folder += "\\Data\\s\\";
     // Erm.pas LoadFixedScriptSet can name global scripts without any local .erm.
     const DWORD list = GetFileAttributesA((folder + "load only these scripts.txt").c_str());
-    if (list != (DWORD)-1 && !(list & FILE_ATTRIBUTE_DIRECTORY))
+    if (list != INVALID_FILE_ATTRIBUTES && !(list & FILE_ATTRIBUTE_DIRECTORY))
         return true;
 
     _finddata_t item;
@@ -413,7 +420,7 @@ static bool mapScriptFiles(const char* name)
 static bool embeddedScript(TGzFile& file)
 {
     NewSMapHeader header;
-    if (header.Read(&file, 0) < 0)
+    if (header.Read(&file, GAME_SCENARIO_0) < 0)
         return false;
     const unsigned fields = NUM_RESOURCES * sizeof(int) + 2 + 2 * sizeof(short) + kNumTimedEventReserved +
         (header.iVersion >= MAP_FORMAT_SHADOW_OF_DEATH);

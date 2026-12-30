@@ -8,6 +8,7 @@
 #include "creaturetype.h"
 #include "mapcell.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_actor.h"
 #include "era_creatures.h"
 #include "era_sites.h"
@@ -87,6 +88,7 @@ static bool targetAlive(int band)
 // place itself has 1, 0 stands for a cell that cannot be reached and -1 for a blocked one.
 class Distances {
 public:
+    enum { Blocked = -1, Unreached, Start };
     Distances(const type_point& from, const type_point& also);
     int at(int x, int y) const;
 private:
@@ -95,24 +97,24 @@ private:
 
 int Distances::at(int x, int y) const
 {
-    return x<0 || x>=MAP_WIDTH || y<0 || y>=MAP_HEIGHT ? -1 : m_cost[y*MAP_WIDTH+x];
+    return x<0 || x>=MAP_WIDTH || y<0 || y>=MAP_HEIGHT ? Blocked : m_cost[y*MAP_WIDTH+x];
 }
 
 Distances::Distances(const type_point& from, const type_point& also)
-    : m_cost(MAP_WIDTH*MAP_HEIGHT,-1)
+    : m_cost(MAP_WIDTH*MAP_HEIGHT,short(Blocked))
 {
     int x, y;
     for (y=0; y<MAP_HEIGHT; ++y)
         for (x=0; x<MAP_WIDTH; ++x)
             if (passable(type_point(x,y,from.z)))
-                m_cost[y*MAP_WIDTH+x] = 0;
-    m_cost[also.y*MAP_WIDTH+also.x] = 0;
-    m_cost[from.y*MAP_WIDTH+from.x] = 1;
+                m_cost[y*MAP_WIDTH+x] = Unreached;
+    m_cost[also.y*MAP_WIDTH+also.x] = Unreached;
+    m_cost[from.y*MAP_WIDTH+from.x] = Start;
     // Cells wait in the row of their distance. A step leads one to three rows on.
     std::vector<int> rows[4];
     int waiting = 1;
-    rows[1].push_back(from.y*MAP_WIDTH+from.x);
-    for (int cost=1; waiting; ++cost) {
+    rows[Start].push_back(from.y*MAP_WIDTH+from.x);
+    for (int cost=Start; waiting; ++cost) {
         std::vector<int>& row = rows[cost&3];
         for (unsigned i=0; i<row.size(); ++i) {
             --waiting;
@@ -232,7 +234,7 @@ static void planBand(int band, const type_point& at)
 {
     int i;
     type_point next;
-    int player = -1;
+    int player = NO_PLAYER;
     setField(band,Plan,Wait);
     if (field(band,Quarry)!=Nearest && !targetAlive(band)) {
         setField(band,Quarry,Nearest);
@@ -248,7 +250,7 @@ static void planBand(int band, const type_point& at)
     if (field(band,Quarry)==OnePlayer)
         player = field(band,QuarryId);
     const int sight = field(band,Sight) ? field(band,Sight) : FirstSight;
-    int nearest = -1, distance = INT_MAX;
+    int nearest = eHeroNone, distance = INT_MAX;
     for (i=0; i<kNumHeroes; ++i) {
         hero* h = gpGame->GetHero(THeroID(i));
         if (h->playerOwner<0 || !h->is_on_map() || (player>=0 && h->playerOwner!=player) || h->mapZ!=at.z)
@@ -345,7 +347,7 @@ int roamerOf(const NewmapCell& band)
         for (int i = 0; i < Wanderers; ++i)
             if (read(WanderingTroops, i) == band.object_type_index + 1)
                 return i;
-    return -1;
+    return NoRow;
 }
 
 bool roamerAt(int place, type_point& at)
@@ -379,7 +381,7 @@ void planBands()
 
 void pursueBands(int player)
 {
-    if (unsigned(player)>=8)
+    if (unsigned(player)>=kNumPlayers)
         return;
     for (int i=0; i<Wanderers; ++i)
         if (read(WanderingTroops,i))

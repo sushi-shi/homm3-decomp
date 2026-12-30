@@ -6,6 +6,7 @@
 #include "hero.h"
 #include "artifact.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_classes.h"
 #include "era_fate.h"
 #include "era_relics.h"
@@ -88,7 +89,7 @@ void resetRecipes()
     s_recipes = 0;
     int i;
     for (i = 0; i < kNumArtifactTypes; ++i)
-        g_effects[i].spell = -1;
+        g_effects[i].spell = eSpellNone;
     for (i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i)
         recipeTable[i] = TArtifactComboTraits();
 }
@@ -112,7 +113,7 @@ static bool install(int slot, int result, const int* items, int count)
 
     std::bitset<kNumArtifactTypes> parts;
     bool slotCovered = false;
-    int capacities[15] = {0};
+    int capacities[14 + 1] = {0};
     int i;
     for (i = 0; i < count; ++i) {
         int id = items[i];
@@ -148,14 +149,14 @@ bool addRecipe(int product, const int* parts, int count)
 int duplicateSlot(const hero* who,int item)
 {
     if (unsigned(item)>=kNumArtifactTypes || !g_effects[item].spare || !running())
-        return -1;
+        return NoSlot;
     const int player=unsigned(who->playerOwner)<kNumPlayers ? who->playerOwner : giCurPlayer;
     if (g_effects[item].spare==SpareForPeople && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
-        return -1;
+        return NoSlot;
     for (int i=0; i<kNumArtifactSlots; ++i)
         if (who->get_artifact(TArtifactSlot(i)).type==item)
             return i;
-    return -1;
+    return NoSlot;
 }
 
 int artifactSpell(int id)

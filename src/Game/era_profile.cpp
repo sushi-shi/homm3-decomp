@@ -1,4 +1,5 @@
 #include "era_profile.h"
+#include "era.h"
 #include "expansion.h"
 #include "gzfile.h"
 
@@ -51,7 +52,7 @@ static bool ensureDirectory(const char* path)
     if (CreateDirectoryA(path, NULL))
         return true;
     DWORD attributes = GetFileAttributesA(path);
-    return attributes != (DWORD)-1 && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
 }
 
 // The save field admits 61 bytes before the suffix. Reserve enough space
@@ -77,7 +78,7 @@ static bool directoryVariable(const WCHAR* variable, char (&path)[MAX_PATH])
         || wcscmp(value, decoded) != 0)
         return false;
     DWORD attributes = GetFileAttributesA(path);
-    return attributes != (DWORD)-1 && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
 }
 
 void closeProfile()
@@ -135,7 +136,7 @@ bool replaceFile(const char* path, const std::string& data)
     bool whole = fwrite(data.data(), 1, data.size(), file) == data.size();
     whole = fclose(file) == 0 && whole;
     if (whole)
-        whole = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+        whole = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
     if (!whole)
         DeleteFileA(temp);
     return whole;

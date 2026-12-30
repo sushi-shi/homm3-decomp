@@ -135,7 +135,7 @@ int emissaryPoints(const hero* who)
 // hero's next battle.
 void emissaryMorning(int player)
 {
-    if (!plugins() || gpGame->get_current_turn() % 7 != 1)
+    if (!plugins() || gpGame->get_current_turn() % DAYS_PER_WEEK != DAY_OF_WEEK_MONDAY)
         return;
     int slots[GodSlots] = { 0 };
     loadGodSlots(slots);
@@ -220,17 +220,20 @@ GodVisit::~GodVisit()
     }
 }
 
+// The two armies of a move.
+enum MoveEnd { NoEnd = -1, FromEnd, ToEnd };
+
 // M2MCheck: the Emissary goes from the giver to the taker, who can be on either side.
 EmissaryMove::EmissaryMove(armyGroup& from, int slot, armyGroup& to, int other)
-    : m_giver(-1), m_allowed(true)
+    : m_giver(NoEnd), m_allowed(true)
 {
-    m_group[0] = &from;
-    m_group[1] = &to;
-    m_slot[0] = slot;
-    m_slot[1] = other;
+    m_group[FromEnd] = &from;
+    m_group[ToEnd] = &to;
+    m_slot[FromEnd] = slot;
+    m_slot[ToEnd] = other;
     if (!plugins() || &from == &to)
         return;
-    const int giver = god(from, slot) >= 0 ? 0 : god(to, other) >= 0 ? 1 : -1;
+    const int giver = god(from, slot) >= 0 ? FromEnd : god(to, other) >= 0 ? ToEnd : NoEnd;
     if (giver < 0)
         return;
     const hero* taker = leader(*m_group[1 - giver]);

@@ -31,11 +31,11 @@ namespace Era {
 
 int selectedUnit(const combatManager& b)
 {
-    if (b.InPlacementPhase || unsigned(b.currArmyGroup)>=2 ||
+    if (b.InPlacementPhase || unsigned(b.currArmyGroup)>=combatManager::NUM_SIDES ||
         unsigned(b.currArmyIndex)>=unsigned(b.numArmies[b.currArmyGroup]))
-        return -1;
+        return eCreatureNone;
     const army& a=b.Armies[b.currArmyGroup][b.currArmyIndex];
-    return a.numTroops>0 ? a.armyType : -1;
+    return a.numTroops>0 ? a.armyType : eCreatureNone;
 }
 
 }

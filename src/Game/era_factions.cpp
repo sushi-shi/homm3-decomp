@@ -112,8 +112,8 @@ void WanderingLeader::release()
 {
     if (!m_guest)
         return;
-    if (gpCombatManager && gpCombatManager->Heroes[1]==m_guest)
-        gpCombatManager->Heroes[1]=NULL;
+    if (gpCombatManager && gpCombatManager->Heroes[COMBAT_DEFENDER]==m_guest)
+        gpCombatManager->Heroes[COMBAT_DEFENDER]=NULL;
     delete m_guest;
     m_guest=NULL;
     s_leader=NULL;
@@ -145,7 +145,7 @@ void setTeams(const int* teams)
         if (teams[i] >= 0)
             map.teamInfo[i] = char(teams[i]);
     for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-        gpGame->ResetVisibility(MAP_WIDTH/2,MAP_HEIGHT/2,z,-1,MAP_WIDTH+MAP_HEIGHT);
+        gpGame->ResetVisibility(MAP_WIDTH/2,MAP_HEIGHT/2,z,NO_PLAYER,MAP_WIDTH+MAP_HEIGHT);
     gpGame->ResetAllPlayerVisibility();
 }
 
@@ -247,13 +247,13 @@ bool handover()
 
 bool editOwner(hero* who,town* city,int player)
 {
-    if (player < -1 || player>=kNumPlayers)
+    if (player < NO_PLAYER || player>=kNumPlayers)
         return false;
     bool full=player>=0 && gpGame->player[player].numHeroes>=maxHeroes();
     if (city) {
         int prior=city->playerOwner;
         if (prior==player || (city->occupyingHero>=0 &&
-            (full || unsigned(prior)>=8 || gpGame->player[prior].FindHero(city->occupyingHero)<0 ||
+            (full || unsigned(prior)>=kNumPlayers || gpGame->player[prior].FindHero(city->occupyingHero)<0 ||
              gpGame->GetHero(city->occupyingHero)->playerOwner!=prior)) ||
             (city->garrisonHero>=0 && gpGame->GetHero(city->garrisonHero)->playerOwner!=prior))
             return false;
@@ -268,7 +268,7 @@ bool editOwner(hero* who,town* city,int player)
         s_handover=false;
         return true;
     }
-    if (!who || full || unsigned(who->playerOwner)>=8 || who->playerOwner==player ||
+    if (!who || full || unsigned(who->playerOwner)>=kNumPlayers || who->playerOwner==player ||
         gpGame->player[who->playerOwner].FindHero(who->id)<0)
         return false;
     for (int i=0;i<gpGame->townPool.size();++i)
@@ -450,7 +450,7 @@ int freePrisoner()
             gpGame->sMapHeader.m_availableHeroes[id] &&
             gpGame->m_heroPoolMap[id].count() == kNumPlayers && available(id))
             pool[count++] = id;
-    return count ? pool[Random(0, count - 1)] : -1;
+    return count ? pool[Random(0, count - 1)] : eHeroNone;
 }
 
 // A tavern must respect this player's availability bit. NO_PLAYER asks for a
@@ -578,7 +578,7 @@ bool captureTown(town& site, int player)
     if (gbInNewGameSetup)
         gpGame->record_claim_town(site.id, player);
     gpGame->ClaimTown(site.id, player, false, false);
-    site.builtThisTurn = 0;
+    site.builtThisTurn = false;
     playerData& p = gpGame->player[player];
     if (p.currTown < 0)
         p.currTown = site.id;
