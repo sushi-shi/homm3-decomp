@@ -7,6 +7,7 @@ local Policy = require("../world/roster_policy")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local Combat = require("../api/combat")
+local Artifacts = require("../heroes/artifact_kinds")
 local c, skill, item = C.creature, C.skill, C.item
 
 local function insight(hero: W.Hero): number
@@ -44,7 +45,7 @@ local function suppressionHint(_: E.Configuring, _r: E.ConfiguringResult)
         for rank = 1, 3 do eagleEye:setText(rank, text.training({rank = game:rankName(rank), points = rank})) end
     end
     game.rules:describeSpecialty(C.specialty.secondarySkill, skill.eagleEye, text.specialty())
-    for id = item.birdOfPerception, item.emblemOfCognizance do
+    for _, id in ipairs(Artifacts.helps.eagleEye) do
         local artifact = game:artifact(id)
         if not artifact then continue end
         local before = artifact.description

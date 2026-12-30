@@ -183,6 +183,11 @@ local function gem(hero: W.Hero, player: W.Player)
     end
 end
 
+-- The artifacts of the game that are no combination, up to Armageddon's Blade.
+local function single(id: C.Item): boolean
+    return id <= item.armageddonsBlade
+end
+
 local function gifts(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
     if not player then return end
@@ -191,7 +196,7 @@ local function gifts(e: E.TurnStarted, _: E.TurnStartedResult)
         local pair = wand(hero)
         for _, target in ipairs(if pair then pair.targets else {}) do
             local piece = hero:holds(target.slot + 1)
-            if not piece or piece.artifact > item.armageddonsBlade then continue end
+            if not piece or not single(piece.artifact) then continue end
             local roll = G.roll(0, 4095) % target.modulus
             local kept = false
             for _, choice in ipairs(target.choices) do

@@ -5,6 +5,7 @@ local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").artificer
+local Artifacts = require("../heroes/artifact_kinds")
 
 local item, gold, mithril = C.item, C.resource.gold, C.resource.mithril
 local largest = 2147483647
@@ -93,9 +94,7 @@ type Job = {
     read uses: {W.Piece}, read from: C.Item, read to: C.Item, read cost: number, read bars: number, read combines: boolean,
 }
 
-local function tradable(id: number): boolean
-    return id >= item.centaursAxe and id ~= item.artifactLock and id ~= item.highlightedSlot
-end
+local tradable = Artifacts.tradable
 
 local function worth(id: number): number
     local one = W.game:artifact(id)
@@ -112,7 +111,7 @@ end
 local function gear(hero: W.Hero): {W.Piece}
     local list: {W.Piece} = {}
     for _, piece in ipairs(hero.worn) do
-        if piece.place <= C.place.misc4 or piece.place == C.place.misc5 then table.insert(list, piece) end
+        if not Artifacts.kitPlace(piece.place) then table.insert(list, piece) end
     end
     return list
 end

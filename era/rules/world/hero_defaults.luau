@@ -6,6 +6,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Policy = require("./roster_policy")
 local perks = require("./champion_perks")
+local Origins = require("../heroes/hero_origins")
 
 local skill = C.skill
 local none, basic, advanced, expert = C.mastery.none, C.mastery.basic, C.mastery.advanced, C.mastery.expert
@@ -35,7 +36,7 @@ local function opening(id: C.Hero): Opening
     local h: Opening = {skills = {}, spells = {}}
     local ordinary = not G.enabled("specialization")
     local estatesChanged, neutral = Policy.estates(), Policy.neutralTown()
-    if id >= C.hero.luna and id <= C.hero.grindan then h.stats = {0, 0, 2, 3} end
+    if Origins.professionOf(id) == C.profession.elementalist then h.stats = {0, 0, 2, 3} end
     if id == C.hero.cuthbert or id == C.hero.voy then
         h.skills = {{skill.navigation, expert}}
     elseif id == C.hero.lordHaart then

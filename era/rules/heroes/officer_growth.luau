@@ -107,7 +107,7 @@ local function wear(e: E.HeroFought, _: E.HeroFoughtResult)
     if e.side ~= C.side.attacker or not hero.owner or not c then return end
     for i = 0, 5 do
         local id = c.equipment[i]
-        if id < item.axeOfSmashing or id > item.slavasRingOfPower then continue end
+        if not Commanders.wearable(id) then continue end
         local wins = Careers.gearWins[id - item.axeOfSmashing]
         wins:set(hero, wins:get(hero) + 1)
         c.battles[i] = math.min(10000, wins:get(hero) // 2)

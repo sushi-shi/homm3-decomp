@@ -9,6 +9,7 @@ local State = require("../api/state")
 local Draw = require("./world_draws")
 local Laws = require("./laws")
 local Policy = require("./roster_policy")
+local Artifacts = require("../heroes/artifact_kinds")
 
 local game, U, O, L = W.game, C.creature, C.object, T.map_laws
 local trait, building, banner = C.trait, C.building, C.item.warlordsBanner
@@ -198,7 +199,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     if Laws.holds("boarDwelling") then furnishDwellings() end
     if Laws.holds("doubleArtifacts") then
         for _, object in ipairs(game:objects(O.artifact)) do
-            if object.subtype >= C.item.centaursAxe then pair:set(object, object.subtype) end
+            if not Artifacts.special(object.subtype) then pair:set(object, object.subtype) end
         end
     end
     if Laws.holds("changeMines") then

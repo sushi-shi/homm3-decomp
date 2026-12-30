@@ -5,6 +5,7 @@ local G = require("../api/game")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
+local Artifacts = require("../heroes/artifact_kinds")
 
 local words = T.tavern_gambling
 local item = C.item
@@ -25,7 +26,7 @@ end
 local function luck(hero: W.Hero): number
     if hero:equipped(item.hourglassOfTheEvilHour) > 0 then return 0 end
     local points = hero:skill(C.skill.luck) + hero.luckBonus
-    for id = item.stillEyeOfTheDragon, item.ladybirdOfLuck do
+    for _, id in ipairs(Artifacts.helps.luck) do
         if hero:equipped(id) > 0 then points += 1 end
     end
     if hero:equipped(item.pendantOfCourage) > 0 then points += 3 end

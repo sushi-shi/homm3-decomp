@@ -31,6 +31,13 @@ local function heroesOf(faction: C.Faction): (C.Hero, C.Hero)
     return first, first + 2 * perClass - 1
 end
 
+-- Three factions are good, three are evil and the others take no part.
+export type Alignment = "good" | "evil" | "neutral"
+local function alignment(faction: C.Faction): Alignment
+    if faction < C.faction.castle or faction >= C.faction.stronghold then return "neutral" end
+    return if faction < C.faction.inferno then "good" else "evil"
+end
+
 -- The kinds of a specialty that make one line of creatures stronger.
 local function leadsCreatures(kind: C.Specialty): boolean
     return kind == C.specialty.creature or kind == C.specialty.creatureUniversal or kind == C.specialty.creatureUpgrade
@@ -38,5 +45,5 @@ end
 
 return table.freeze({
     home = home, magician = magician, ofCampaign = ofCampaign, professionOf = professionOf, factionOf = factionOf,
-    heroesOf = heroesOf, leadsCreatures = leadsCreatures,
+    heroesOf = heroesOf, alignment = alignment, leadsCreatures = leadsCreatures,
 })

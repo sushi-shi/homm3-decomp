@@ -7,6 +7,7 @@ local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local T = require("../api/text")
 local W = require("../api/world")
+local Artifacts = require("./artifact_kinds")
 local A = require("./class_traits")
 local Careers = require("./careers")
 local Field = require("./class_field")
@@ -273,7 +274,7 @@ local function resistance(e: E.StackNumber, r: E.StackNumberResult)
         local worn, career = home.leader.worn, home.leader.career
         if battle.round <= 1 and career.path == A.path.hunter then chance += 50 end
         if Magic.officer(d.creature) then chance += Field.chief(battle, home).dwarf end
-        for id = C.item.garnitureOfInterference, C.item.bootsOfPolarity do
+        for _, id in ipairs(Artifacts.helps.resistance) do
             if worn[id] then chance += 5 end
         end
         if worn[C.item.stoicWatchman] then chance += 10 end

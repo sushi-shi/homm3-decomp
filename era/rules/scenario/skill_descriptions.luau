@@ -5,6 +5,8 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local credit = require("./hero_points")
+local Artifacts = require("../heroes/artifact_kinds")
+local Kinds = require("../heroes/skill_kinds")
 
 local function percentage(basis: number): string
     if basis % 100 == 0 then return tostring(basis // 100) .. "%" end
@@ -17,7 +19,7 @@ end
 
 local function skillInfo(lesson: W.Skill, n: C.Mastery)
     local skill, id = C.skill, lesson.id
-    if G.enabled("warfare") and (id == skill.battlefieldBallistics or id == skill.siegeBallistics or id == skill.firstAid) then return end
+    if G.enabled("warfare") and Kinds.machine(id) then return end
 
     local text = T.skill_text
     local curve = G.skillRate(id, n, -1)
@@ -121,7 +123,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
     elseif id == skill.estates then
         brief = text.estates({gold = 125 * 2 ^ (n - 1)})
         if G.enabled("stewards") then add(text.stewards({rate = rate(n * 5)})) end
-    elseif id == skill.schoolOfFireMagic or id == skill.schoolOfAirMagic or id == skill.schoolOfWaterMagic or id == skill.schoolOfEarthMagic then
+    elseif Kinds.school(id) then
         brief = if n == C.mastery.basic then text.school() else text.mastery({rank = W.game:rankName(n)})
     elseif id == skill.magicScholar then
         brief = text.scholar({level = n + 1})
@@ -201,11 +203,11 @@ local function artifactInfo(artifact: W.Artifact)
 
     if id == item.emblemOfCognizance then
         if G.enabled("weekly_dividend") then append(text.dividend()) end
-    elseif id == item.charmOfMana or id == item.talismanOfMana or id == item.mysticOrbOfMana then
+    elseif table.find(Artifacts.helps.mana, id) then
         if G.enabled("mana_artifacts") then append(text.restore({percent = 3 * (id - item.charmOfMana + 1)})) end
     elseif id == item.statesmansMedal then
         if G.enabled("diplomatic_prices") then append(text.prices({rate = "10%"})) end
-    elseif id == item.garnitureOfInterference or id == item.surcoatOfCounterpoise or id == item.bootsOfPolarity then
+    elseif table.find(Artifacts.helps.resistance, id) then
         if G.enabled("resistance_set") then append(T.resistance_set.artifactHint({bonus = resistanceBonus()})) end
         if id == item.surcoatOfCounterpoise and G.enabled("elemental_ward") then append(text.ward()) end
     elseif id == item.ringOfVitality or id == item.ringOfLife or id == item.vialOfLifeblood or id == item.elixirOfLife then

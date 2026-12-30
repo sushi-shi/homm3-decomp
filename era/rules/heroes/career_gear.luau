@@ -5,6 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local State = require("../api/state")
 local World = require("../api/world")
+local Artifacts = require("./artifact_kinds")
 local A = require("./career_basics")
 local Skills = require("./career_skills")
 local Records = require("./class_records")
@@ -202,7 +203,7 @@ local function artifact(_: E.Configuring, _r: E.ConfiguringResult)
         for class, items in ipairs(quality) do
             if A.oneOf(id, items) then row.quality = class end
         end
-        if id >= I.axeOfSmashing and id <= I.slavasRingOfPower then row.kind = slots[id - I.axeOfSmashing + 1] end
+        if Artifacts.commanderGear(id) then row.kind = slots[id - I.axeOfSmashing + 1] end
         if A.oneOf(id, sets.Tomes.items) then
             row.spare = C.spare.forAll
         elseif A.oneOf(id, sets.Fortune.items) or A.oneOf(id, sets.Eagle.items) or A.oneOf(id, spareForPeople) then
@@ -356,7 +357,7 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     for id = I.spellbook, I.blankHorn do
         local row = game:artifact(id)
         if not row then continue end
-        local own = id >= I.blankHelmet
+        local own = Artifacts.regalia(id)
         local text = (if own then row.name else row.description) .. artifactNote(id)
         if #text < 640 then row.description = text end
         if own then row.name = names[id - I.blankHelmet + 1] end

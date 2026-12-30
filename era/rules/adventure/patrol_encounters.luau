@@ -229,13 +229,19 @@ local function scarce(owner: W.Player): C.Resource
     return resource
 end
 
+-- What a collector buys: the artifacts up to the Pendant of Courage. Those that
+-- bring resources or troops and all rarer ones stand behind it.
+local function collectible(id: C.Item): boolean
+    return id >= C.item.centaursAxe and id <= C.item.pendantOfCourage
+end
+
 local function collector(hero: W.Hero, owner: W.Player, s: Site): Deal?
     -- Each kind of artifact has one chance, even with several of them.
     local candidates: {W.Piece} = {}
     local seen: {[number]: boolean} = {}
     for _, piece in ipairs(hero.pack) do
         local id = piece.artifact
-        local artifact = if id >= C.item.centaursAxe and id <= C.item.pendantOfCourage and not seen[id]
+        local artifact = if collectible(id) and not seen[id]
             then W.game:artifact(id) else nil
         if artifact and artifact.price > 0 then
             seen[id] = true

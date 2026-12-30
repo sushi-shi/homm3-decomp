@@ -8,6 +8,7 @@ local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
 local Merits = require("./merits")
+local Origins = require("../heroes/hero_origins")
 
 local trait, spell, effect = C.trait, C.spell, C.effect
 
@@ -23,8 +24,8 @@ local function enemy(unit: C.Creature): Merits.Kind?
     local creature = W.game:creature(unit)
     local faction: C.Faction = if creature then creature.faction else C.faction.neutral
     if faction < 0 or faction > C.faction.last then return nil end
-    return if faction < C.faction.inferno then "punisher"
-        elseif faction < C.faction.stronghold then "inquisitor" else "ruffian"
+    local side = Origins.alignment(faction)
+    return if side == "good" then "punisher" elseif side == "evil" then "inquisitor" else "ruffian"
 end
 
 local function begin(e: E.BattleStarted, _: E.BattleStartedResult)

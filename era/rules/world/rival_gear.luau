@@ -6,6 +6,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Ranks = require("./rival_ranks")
+local Artifacts = require("../heroes/artifact_kinds")
 
 local item, skill, spell, P = C.item, C.skill, C.spell, C.place
 local game = W.game
@@ -48,6 +49,7 @@ local function leadsDragons(hero: W.Hero): boolean
     return false
 end
 
+local helps = Artifacts.helps
 local function appraise(hero: W.Hero, id: C.Item, scroll: C.Spell, way: Purpose): Worth
     local artifact = game:artifact(id)
     if not artifact then return {points = -1, swap = false} end
@@ -60,21 +62,21 @@ local function appraise(hero: W.Hero, id: C.Item, scroll: C.Spell, way: Purpose)
     if copies(hero, id, scroll, true) > 1 then return worth(0) end
     if artifact.set >= 0 or id == item.armageddonsBlade then return worth(price * 5) end
 
-    if id >= item.everflowingCrystalCloak and id <= item.endlessPurseOfGold then
+    if Artifacts.income(id) then
         return swap(if rest and not G.enabled("backpack") then price // 5 else 0)
-    elseif id >= item.legsOfLegion and id <= item.headOfLegion then
+    elseif table.find(helps.growth, id) then
         return swap(if rest and game.weekday == C.weekday.sunday then price // 15 else 0)
-    elseif id >= item.charmOfMana and id <= item.mysticOrbOfMana then
+    elseif table.find(helps.mana, id) then
         return swap(if rest and not way.refill and hero.mana < hero.maxMana then price * 3 else 0)
-    elseif id >= item.amuletOfTheUndertaker and id <= item.deadMansBoots then
+    elseif table.find(helps.necromancy, id) then
         return worth(if has(skill.necromancy) then price else 0)
-    elseif id >= item.garnitureOfInterference and id <= item.bootsOfPolarity then
+    elseif table.find(helps.resistance, id) then
         return worth(if has(skill.magicResistance) then price * 2 else price // 2)
-    elseif id >= item.bowOfElvenCherrywood and id <= item.angelFeatherArrows then
+    elseif table.find(helps.archery, id) then
         return worth(if has(skill.archery) then price * 2 else 0)
-    elseif id >= item.birdOfPerception and id <= item.emblemOfCognizance then
+    elseif table.find(helps.eagleEye, id) then
         return worth(if has(skill.eagleEye) then price else 0)
-    elseif id >= item.statesmansMedal and id <= item.ambassadorsSash then
+    elseif table.find(helps.diplomacy, id) then
         return worth(if G.enabled("artifact_boost") or has(skill.diplomacy) then price else 0)
     end
 
@@ -173,7 +175,7 @@ end
 
 -- Neither a spell book, the Grail nor a war machine.
 local function common(id: C.Item): boolean
-    return id == item.spellScroll or id >= item.centaursAxe
+    return id == item.spellScroll or not Artifacts.special(id)
 end
 
 local function isPart(id: C.Item): boolean

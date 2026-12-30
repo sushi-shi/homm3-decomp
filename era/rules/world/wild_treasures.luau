@@ -5,6 +5,7 @@ local C = require("../api/catalog")
 local I = C.item
 local W = require("../api/world")
 local Draw = require("./world_draws")
+local Artifacts = require("../heroes/artifact_kinds")
 local game, O = W.game, C.object
 
 local function rarities(_: E.Configuring, _r: E.ConfiguringResult)
@@ -65,7 +66,7 @@ end
 local function choose(old: W.Artifact, counters: Counters, stock: {[C.Item]: boolean},
     officer: boolean): (C.Item?, boolean)
     local id, quality = old.id, old.quality
-    if id >= I.angelicAlliance then
+    if old.set >= 0 then
         if due(counters, tally.sets) and not G.enabled("no_ferocity") then
             return draw(counters, tally.sets, stock), false
         end
@@ -82,6 +83,12 @@ local function choose(old: W.Artifact, counters: Counters, stock: {[C.Item]: boo
     end
     item = draw(counters, tally.officers, stock)
     return item, item ~= nil
+end
+
+-- The artifacts that a map of the game itself can have. Its last three are
+-- unfinished, and WoG's own stand behind those.
+local function replaceable(id: C.Item): boolean
+    return not Artifacts.special(id) and id ~= I.armageddonsBlade and id < I.diplomatsSuit
 end
 
 -- From the last square of the map to the first. An artifact that a quest or
@@ -116,8 +123,7 @@ local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
     for i = #found, 1, -1 do
         local object = found[i]
         local old = game:artifact(object.subtype)
-        if not old or object.goal or object.custom or old.banned or old.id < I.centaursAxe
-            or old.id == I.armageddonsBlade or old.id >= I.diplomatsSuit then continue end
+        if not old or object.goal or object.custom or old.banned or not replaceable(old.id) then continue end
         -- A replacement that finds no room leaves the spacing as it was.
         local trial = table.clone(counters)
         local id, minor = choose(old, trial, stock, officer)

@@ -8,6 +8,7 @@ local W = require("../api/world")
 local Policy = require("./roster_policy")
 local Settlements = require("./settlements")
 local Prices = require("./factions_rates")
+local Origins = require("../heroes/hero_origins")
 
 local unit, skill, resource, trait = C.creature, C.skill, C.resource, C.trait
 local conflux = C.faction.conflux
@@ -107,7 +108,7 @@ end
 
 local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
     local hero = e.hero
-    if not hero or not Policy.neutralTown() or hero.id < C.hero.pasis or hero.id > C.hero.grindan then return end
+    if not hero or not Policy.neutralTown() or Origins.factionOf(hero.id) ~= C.faction.conflux then return end
     r.creature[0] = unit.halfling
     r.low[0] = 30
     r.high[0] = 45

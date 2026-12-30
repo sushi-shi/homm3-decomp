@@ -11,6 +11,7 @@ local Combat = require("../api/combat")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
+local Artifacts = require("./artifact_kinds")
 local Careers = require("./careers")
 local Signature = require("./signature_spells")
 local game = W.game
@@ -296,10 +297,7 @@ local function wearing(c: {read equipment: {[Place]: C.Item}}, item: C.Item): bo
     return false
 end
 
--- Its own artifacts, the ten from the Axe of Smashing to Slava's Ring.
-local function wearable(item: C.Item): boolean
-    return item >= C.item.axeOfSmashing and item <= C.item.slavasRingOfPower
-end
+local wearable = Artifacts.commanderGear
 
 local function talentName(id: Talent, better: boolean): string
     if better and id == talent.shield then return "Magic Mirror" end

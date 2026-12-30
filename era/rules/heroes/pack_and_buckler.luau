@@ -4,12 +4,11 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
+local Artifacts = require("./artifact_kinds")
 local Inventory = require("./relic_inventory")
 
 local item = C.item
-local function income(id: C.Item): boolean
-    return (id >= item.everflowingCrystalCloak and id <= item.endlessPurseOfGold) or id == item.cornucopia
-end
+local income = Artifacts.income
 
 local function pocket(_: E.Configuring, _r: E.ConfiguringResult)
     for id = item.everflowingCrystalCloak, item.cornucopia do

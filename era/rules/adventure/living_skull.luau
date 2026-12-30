@@ -6,6 +6,7 @@ local State = require("../api/state")
 local W = require("../api/world")
 local Names = require("./landmark_sites")
 local words = require("../api/text").living_skull
+local Artifacts = require("../heroes/artifact_kinds")
 
 local item, goods = C.item, C.resource
 local directionsCost, viewCost = 2, 1000
@@ -63,7 +64,7 @@ local function deliver(hero: W.Hero, owner: W.Player, target: Find)
         fee = 6
     elseif target.kind == "artifact" then
         local one = W.game:artifact(target.id)
-        if one and target.id >= item.centaursAxe and not one.banned and not one.disabled
+        if one and not Artifacts.special(target.id) and not one.banned and not one.disabled
             and one.quality >= C.quality.treasure and one.quality <= C.quality.major then
             fee = 3 * 2 ^ one.quality
         end

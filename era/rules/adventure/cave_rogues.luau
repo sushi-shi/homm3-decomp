@@ -8,6 +8,8 @@ local W = require("../api/world")
 local journal = require("./cave_journal")
 local terrain = require("./cave_terrain")
 local words = require("../api/text").adventure_cave
+local Artifacts = require("../heroes/artifact_kinds")
+local Origins = require("../heroes/hero_origins")
 
 local gold, gems = C.resource.gold, C.resource.gems
 local rogue, picture = C.creature.rogue, C.picture
@@ -66,7 +68,7 @@ local prizes = {
 
 -- War machines and the spell book have these places.
 local function carried(piece: W.Piece): boolean
-    return piece.place < C.place.warMachine1 or piece.place > C.place.spellbook
+    return not Artifacts.kitPlace(piece.place)
 end
 
 -- The heroes of the other players, by number.
@@ -197,10 +199,10 @@ local function survivor(hero: W.Hero, owner: W.Player, at: number)
         ui:message(words.treasureClue())
         return
     end
-    -- Fiona is the first hero of the Inferno and Yog the first of the Stronghold.
-    local mood = if hero.id < C.hero.fion then -2 elseif hero.id < C.hero.yog then 2 else 0
+    local side = Origins.alignment(Origins.factionOf(hero.id))
+    local mood = if side == "good" then -2 elseif side == "evil" then 2 else 0
     if mood ~= 0 then hero.moraleBonus = math.clamp(hero.moraleBonus + mood, -3, 3) end
-    if hero.id >= C.hero.fion and G.roll(1, 4) == 1 then
+    if side ~= "good" and G.roll(1, 4) == 1 then
         local item = pockets[1 + G.roll(0, #pockets - 1)]
         if journal.permitted(item) then
             if hero.packRoom > 0 then

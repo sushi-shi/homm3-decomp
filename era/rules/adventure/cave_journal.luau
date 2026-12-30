@@ -5,6 +5,7 @@ local E = require("../api/events")
 local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").adventure_cave
+local Artifacts = require("../heroes/artifact_kinds")
 
 local largest = 2147483647
 
@@ -76,9 +77,7 @@ local function pay(owner: W.Player, resource: C.Resource, amount: number): numbe
 end
 
 -- An artifact that rogues trade in.
-local function tradable(id: C.Item): boolean
-    return id >= C.item.centaursAxe and id ~= C.item.artifactLock and id ~= C.item.highlightedSlot
-end
+local tradable = Artifacts.tradable
 
 local function permitted(id: C.Item): boolean
     local artifact = W.game:artifact(id)

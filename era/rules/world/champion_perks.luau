@@ -5,6 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Policy = require("./roster_policy")
+local Origins = require("../heroes/hero_origins")
 
 local unit, skill = C.creature, C.skill
 local text = T.rebalanced_heroes
@@ -46,7 +47,7 @@ end
 
 local function ability(hero: C.Hero): Talent?
     if G.enabled("specialization") and hero ~= C.hero.thant then return nil end
-    if Policy.neutralTown() and hero >= C.hero.pasis and hero <= C.hero.kalt then return nil end
+    if Policy.neutralTown() and Origins.professionOf(hero) == C.profession.planeswalker then return nil end
     if hero == C.hero.ufretin then return training(unit.dwarf, unit.battleDwarf)
     elseif hero == C.hero.clancy then return fixed(unit.unicorn, 3, 2, 1)
     elseif hero == C.hero.rugard then return training(unit.obsidianGargoyle, unit.ironGolem, unit.stoneGolem)

@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Origins = require("../heroes/hero_origins")
 
 local unit = C.creature
 
@@ -26,17 +27,18 @@ local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
         r.high[slot] = high
     end
 
-    if hero < C.hero.rion or (hero >= C.hero.mephala and hero <= C.hero.elleshar) then
-        local row = if hero < C.hero.rion then knights[hero + 1] else rangers[hero - C.hero.mephala + 1]
+    local class = Origins.professionOf(hero)
+    if class == C.profession.knight or class == C.profession.ranger then
+        local row = if class == C.profession.knight then knights[hero + 1] else rangers[hero - C.hero.mephala + 1]
         stack(2, row[1], row[2], row[3])
     end
     if hero == C.hero.ufretin then
         stack(0, unit.battleDwarf, 5, 6)
         stack(1, unit.battleDwarf, 4, 6)
-    elseif hero >= C.hero.alagar and hero <= C.hero.aeris then
+    elseif Origins.factionOf(hero) == C.faction.rampart and hero ~= C.hero.mephala then
         stack(0, unit.centaur, 13, 17)
         if hero == C.hero.ivor then stack(1, unit.woodElf, 2, 3) end
-        if hero >= C.hero.coronius then stack(2, unit.none, 0, 0) end
+        if class == C.profession.druid then stack(2, unit.none, 0, 0) end
     elseif hero == C.hero.rugard then
         stack(2, unit.ironGolem, 1, 1)
     elseif hero == C.hero.straker then
@@ -63,16 +65,17 @@ local function rearm(hero: C.Hero, army: {Stack})
         army[slot + 1] = {unit = id, count = count}
     end
 
+    local faction = Origins.factionOf(hero)
     for i = 0, 6 do
         local id, count = army[i + 1].unit, army[i + 1].count
-        if hero >= C.hero.mephala and hero <= C.hero.aeris then
+        if faction == C.faction.rampart then
             if id == unit.dwarf then put(i, if hero == C.hero.ufretin then unit.battleDwarf else unit.centaur, 5) end
             if id == unit.woodElf then put(i, unit.centaur, 10) end
-        elseif hero >= C.hero.piquedram and hero <= C.hero.aine and id == unit.stoneGolem then
+        elseif faction == C.faction.tower and id == unit.stoneGolem then
             if hero == C.hero.rugard then put(i, unit.ironGolem, 2) else put(i, unit.stoneGargoyle, count) end
-        elseif hero >= C.hero.fion and hero <= C.hero.xarfax and G.enabled("enhanced_monsters") and id == unit.gog then
+        elseif faction == C.faction.inferno and G.enabled("enhanced_monsters") and id == unit.gog then
             put(i, unit.gog, 3)
-        elseif hero >= C.hero.vokial and hero <= C.hero.nagash and id == unit.zombie then
+        elseif faction == C.faction.necropolis and hero ~= C.hero.straker and id == unit.zombie then
             put(i, unit.wight, 3)
         elseif hero == C.hero.bron and id == unit.basilisk then
             put(i, unit.gnoll, 15)

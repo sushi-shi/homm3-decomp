@@ -20,6 +20,10 @@ end
 local function regalia(id: C.Item): boolean
     return id >= item.blankHelmet
 end
+-- What only a Commander can wear, from the Axe of Smashing to Slava's Ring.
+local function commanderGear(id: C.Item): boolean
+    return id >= item.axeOfSmashing and id <= item.slavasRingOfPower
+end
 -- They bring resources every day.
 local function income(id: C.Item): boolean
     return (id >= item.everflowingCrystalCloak and id <= item.endlessPurseOfGold) or id == item.cornucopia
@@ -43,6 +47,6 @@ local function kitPlace(at: C.Place): boolean
 end
 
 return table.freeze({
-    special = special, tradable = tradable, added = added, regalia = regalia, income = income, helps = helps,
-    kitPlace = kitPlace,
+    special = special, tradable = tradable, added = added, regalia = regalia, commanderGear = commanderGear,
+    income = income, helps = helps, kitPlace = kitPlace,
 })
