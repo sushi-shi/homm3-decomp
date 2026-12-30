@@ -27,6 +27,19 @@ enum EScrollSpeed {
     SCROLL_SPEED_COUNT
 };
 
+// The two speeds of configStruct::walkSpeed.
+enum EWalkSpeedOwner {
+    WALK_SPEED_COMPUTER = 0,
+    WALK_SPEED_HUMAN = 1
+};
+
+// configStruct::iCombatGridLevel: whether the hexes a stack can reach are
+// shaded.
+enum ECombatShadeLevel {
+    COMBAT_SHADE_NONE = 0,
+    COMBAT_SHADE_MOVEMENT = 1
+};
+
 // Both the network preferences and the edit control use this byte count.
 const i32 kNetworkNameBytes = kMaxPlayerNameLength + 1;
 const i32 kNetworkNameReadBytes = 31;
