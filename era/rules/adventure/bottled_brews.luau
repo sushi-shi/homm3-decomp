@@ -106,19 +106,20 @@ local function drink(e: E.HeroFights, _: E.HeroFightsResult)
 end
 
 -- Keep new levels and earned spell points. The game itself ends Morale and
--- Luck with the battle.
-local function sober(hero: W.Hero)
+-- Luck with the battle. A beaten hero has left the map by then with all spell
+-- points for whoever hires the hero next.
+local function sober(hero: W.Hero, beaten: boolean)
     local strength, armor, mana = addedAttack:get(hero), addedDefense:get(hero), withheld:get(hero)
     if strength > 0 then hero:improve(attack, -strength) end
     if armor > 0 then hero:improve(defense, -armor) end
-    if mana > 0 then hero.mana = math.min(32767, hero.mana + mana) end
+    if mana > 0 and not beaten then hero.mana = math.min(32767, hero.mana + mana) end
     addedAttack:set(hero, 0)
     addedDefense:set(hero, 0)
     withheld:set(hero, 0)
 end
 
 local function part(e: E.HeroFought, _: E.HeroFoughtResult)
-    sober(e.hero)
+    sober(e.hero, not e.won and not e.escaped)
 end
 
 local function mixture(e: E.HeroFought, _: E.HeroFoughtResult)

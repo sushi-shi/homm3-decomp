@@ -38,12 +38,14 @@ local function seal(e: E.HeroFights, _: E.HeroFightsResult)
     lock(defender, attacker, attacker, defender)
 end
 
+-- A beaten hero has left the map by then, and the game has filled the spell
+-- points up for whoever hires the hero next. One who escaped keeps the own.
 local function release(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
     local points = sealed:get(hero)
     if points == 0 then return end
-    hero.mana = math.min(32767, hero.mana + points)
     sealed:set(hero, 0)
+    if e.won or e.escaped then hero.mana = math.min(32767, hero.mana + points) end
 end
 
 return table.freeze({seal = seal, release = release})
