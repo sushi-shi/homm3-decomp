@@ -30,7 +30,7 @@ const i32 FIXED_FRACTION = FIXED_ONE - 1;
 
 // The bilinear pass weighs with the top bits of a place's fraction.
 const i32 WEIGHT_BITS = 8;
-const i32 WEIGHT_MASK = 0xff;
+const i32 WEIGHT_MASK = (1 << WEIGHT_BITS) - 1;
 
 const i32 HIGHEST_LEVEL = kPixel32ChannelMask;
 
@@ -165,7 +165,7 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
 void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
                     const RECT& out, ESharpening sharpening)
 {
-    const i32 NEIGHBOUR = sharpening == SHARPEN_CROSS_QUARTER ? 0x4000 : 0x3333;
+    const i32 NEIGHBOUR = sharpening == SHARPEN_CROSS_QUARTER ? FIXED_ONE / 4 : FIXED_ONE / 5;
     const i32 CENTRE = FIXED_ONE + 4 * NEIGHBOUR;
     for (i32 y = out.top; y < out.bottom; ++y) {
         const u32* row = source.Row(y);
@@ -199,7 +199,9 @@ const i32 GREEN_LACKING = kPixel32ChannelBits - GREEN_BITS_565;
 const i32 BLUE_LACKING = kPixel32ChannelBits - BLUE_BITS_565;
 
 // The weight of the source pixels before, at, and one and two after a
-// position in 16.16 source pixels, together about SPLINE_ONE.
+// position in 16.16 source pixels, together about SPLINE_ONE: the
+// cubic B-spline of the distance (ReduceSoftly), which has one formula up to
+// a whole pixel and another up to two.
 void SplineWeights(i32 position, i32 weights[SPLINE_TAPS])
 {
     const double fraction = (position & FIXED_FRACTION) / static_cast<double>(FIXED_ONE);
@@ -306,6 +308,7 @@ void SharpenInside(const TPixelPlane& picture, double strength, bool rgb565)
     const i32 lacking[kColorChannels] = {
         rgb565 ? BLUE_LACKING : 0, rgb565 ? GREEN_LACKING : 0, rgb565 ? RED_LACKING : 0
     };
+    // 4 k + 1, as drawn at SharpenedLevel.
     volatile double middleWeight = strength * 4.0;
     middleWeight = middleWeight + 1.0;
     // The two rows still to be read before they were sharpened.

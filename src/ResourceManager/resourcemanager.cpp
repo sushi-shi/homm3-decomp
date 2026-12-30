@@ -307,6 +307,7 @@ bool t_bmp_file::read(const char* path, i32 bitsPerPixel)
     if (bitsPerPixel == INDEXED_BITS) {
         const u32 paletteStart = fileHeaderSize + headerSize;
         u32 colors = field(COLORS_USED_FIELD, sizeof(u32));
+        // Zero stands for all of them.
         if (colors == 0 || colors > PALETTE_COLOR_COUNT)
             colors = PALETTE_COLOR_COUNT;
         if (paletteStart > size || (size - paletteStart) / sizeof(RGBQUAD) < colors)
@@ -1025,8 +1026,10 @@ Bitmap816* load_bmp8(const char* name, const char* path)
         RedBits, RedShift,
         GreenBits, GreenShift,
         BlueBits, BlueShift);
+    // The size is width x height bytes.
+    const i32 notPacked = 0;
     Bitmap816* result = new Bitmap816(name, width, height, pixels.get(),
-                                      palette16, 0);
+                                      palette16, notPacked);
     result->SetPalette(palette24);
     return result;
 }

@@ -671,7 +671,9 @@ void Bitmap16Bit::Colorize(i32 x, i32 y, i32 width, i32 height,
                            u16 color)
 {
     if (TrueColorScreen()) {
-        Colorize(x, y, width, height, 0.0f, 0.0f);
+        const float anyHue = 0.0f;
+        const float noSaturation = 0.0f;
+        Colorize(x, y, width, height, anyHue, noSaturation);
         return;
     }
 
