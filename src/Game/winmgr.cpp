@@ -5,6 +5,7 @@
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -12,6 +13,7 @@
 #include "mousemgr.h"
 #include "redrawcheck.h"
 #include "remote.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "widget.h"
@@ -21,11 +23,12 @@
 // The outermost dialog disables the menus until the last dialog closes.
 i32 iDialogNestCount = 0;
 
-// ScreenLimits includes the last pixel.
+// The 800 x 600 canvas. ScreenLimits includes the last pixel; NullLimits
+// is empty, the start of a rectangle that grows to cover what changes.
 const SLimitData heroWindowManager::ScreenLimits(
-    0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
+    0, 0, LAYOUT_WIDTH - 1, LAYOUT_HEIGHT - 1);
 const SLimitData heroWindowManager::NullLimits(
-    SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0, 0);
+    LAYOUT_WIDTH - 1, LAYOUT_HEIGHT - 1, 0, 0);
 
 heroWindowManager::heroWindowManager()
 {
@@ -51,13 +54,13 @@ i32 heroWindowManager::Open(i32 newPriority)
     // Draw directly into the back buffer.
     screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
                             InitWin.GetPitch(), InitWin.GetMap());
-    screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kBlackPixel);
 
     RECT tempRect;
     tempRect.left = 0;
     tempRect.top = 0;
-    tempRect.right = SCREEN_WIDTH;
-    tempRect.bottom = SCREEN_HEIGHT;
+    tempRect.right = gScreen.width;
+    tempRect.bottom = gScreen.height;
     RobAppBlit(&tempRect);
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
@@ -378,6 +381,7 @@ i32 heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
 void heroWindowManager::DoQuickView(heroWindow* window)
 {
     gpMouseManager->HidePointer();
+    gpMouseManager->SetQuickViewOpen(true);
     try {
         SleepAllWindows(true);
         try {
@@ -416,10 +420,17 @@ void heroWindowManager::DoQuickView(heroWindow* window)
         }
         SleepAllWindows(false);
     } catch (...) {
+        gpMouseManager->SetQuickViewOpen(false);
         gpMouseManager->ShowPointer(false);
         throw;
     }
+    gpMouseManager->SetQuickViewOpen(false);
     gpMouseManager->ShowPointer(false);
+}
+
+void heroWindowManager::UpdateScreen()
+{
+    UpdateScreen(0, 0, gScreen.width, gScreen.height);
 }
 
 void heroWindowManager::UpdateScreen(i32 x, i32 y, i32 width, i32 height)
@@ -432,10 +443,10 @@ void heroWindowManager::UpdateScreen(i32 x, i32 y, i32 width, i32 height)
         x = 0;
     if (y < 0)
         y = 0;
-    if (x + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - x;
-    if (y + height > SCREEN_HEIGHT)
-        height = SCREEN_HEIGHT - y;
+    if (x + width > gScreen.width)
+        width = gScreen.width - x;
+    if (y + height > gScreen.height)
+        height = gScreen.height - y;
     BlitToScreenWithPointer(x, y, width, height);
     gpMouseManager->Enable();
     PollSound();
@@ -455,8 +466,27 @@ void heroWindowManager::BlitToScreenWithPointer(i32 x, i32 y, i32 w, i32 h)
     redraw_check::shown();
 }
 
-void heroWindowManager::FadeScreen(i32 inOut, i32 speed, bool expect_fadein)
+namespace {
+bool FadeRuns(EScreenFadeScope scope)
 {
+    if (!gHDOptions.active)
+        return true;
+    switch (scope) {
+    case FADE_ON_ANY_SCREEN:
+        return true;
+    case FADE_ONLY_WITHOUT_HD:
+        return false;
+    default:
+        return !gScreen.HasRoomForFrames() && gHDOptions.darkTransitions;
+    }
+}
+}
+
+void heroWindowManager::FadeScreen(i32 inOut, i32 speed, bool expect_fadein,
+                                   EScreenFadeScope scope)
+{
+    if (!FadeRuns(scope))
+        return;
     if (inOut == FADE_TO_BLACK) {
         if (expect_fadein)
             gpMouseManager->HidePointer();
@@ -495,10 +525,10 @@ void heroWindowManager::SaveFizzleSourceX(i32 startX, i32 startY, i32 width,
         height += startY;
         startY = 0;
     }
-    if (startX + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - startX;
-    if (startY + height > SCREEN_HEIGHT)
-        height = SCREEN_HEIGHT - startY;
+    if (startX + width > gScreen.width)
+        width = gScreen.width - startX;
+    if (startY + height > gScreen.height)
+        height = gScreen.height - startY;
 
     if (width <= 0 || height <= 0)
         return;
@@ -506,6 +536,72 @@ void heroWindowManager::SaveFizzleSourceX(i32 startX, i32 startY, i32 width,
         delete bmpFizzleSource;
     bmpFizzleSource = new Bitmap16Bit(width, height);
     bmpFizzleSource->Grab(gpWindowManager->screenBitmap, startX, startY);
+}
+
+// The 32-bit screen fades and cross-fades on 8-bit channels, in its own
+// steps (the HD edition's true colour):
+//
+//   fade out    4/4  3/4  2/4  1/4  0     five frames without pauses
+//   fade in     0    1/4  2/4  3/4  4/4   five frames without pauses
+//   cross-fade  new 1/8 .. 7/8            seven frames of iFadeTime ms,
+//                                         then the new picture
+//
+enum {
+    FADE_SHIFT = 2,
+    FADE_FULL_WEIGHT = 1 << FADE_SHIFT,
+    CROSS_FADE_SHIFT = 3,
+    CROSS_FADE_FULL_WEIGHT = 1 << CROSS_FADE_SHIFT
+};
+
+// Every channel of a pixel is scaled by weight / 2^shift; the unused byte
+// is cleared.
+static inline TPixel32 ScalePixel32(TPixel32 pixel, u32 weight,
+                                    i32 shift)
+{
+    return MakePixel32(RedOfPixel32(pixel) * weight >> shift,
+                       GreenOfPixel32(pixel) * weight >> shift,
+                       BlueOfPixel32(pixel) * weight >> shift);
+}
+
+static inline TPixel32 MixPixel32(TPixel32 to, u32 toWeight,
+                                  TPixel32 from, u32 fromWeight)
+{
+    return MakePixel32(
+        (RedOfPixel32(to) * toWeight + RedOfPixel32(from) * fromWeight) >> CROSS_FADE_SHIFT,
+        (GreenOfPixel32(to) * toWeight + GreenOfPixel32(from) * fromWeight) >> CROSS_FADE_SHIFT,
+        (BlueOfPixel32(to) * toWeight + BlueOfPixel32(from) * fromWeight) >> CROSS_FADE_SHIFT);
+}
+
+static void ScaleScreen32(Bitmap16Bit* screen, const Bitmap16Bit& source,
+                          u32 quarters)
+{
+    for (i32 y = 0; y < screen->GetHeight(); ++y) {
+        TPixel32* out = screen->GetMap32(0, y);
+        const TPixel32* in = source.GetMap32(0, y);
+        for (i32 x = 0; x < screen->GetWidth(); ++x)
+            out[x] = ScalePixel32(in[x], quarters, FADE_SHIFT);
+    }
+}
+
+void heroWindowManager::FadeScreen32(bool toBlack, bool expect_fadein)
+{
+    const u32 framePause = 1;
+    Bitmap16Bit bmpFadeSource(gScreen.width, gScreen.height);
+    bmpFadeSource.Grab(screenBitmap, 0, 0);
+    for (i32 step = 0; step <= FADE_FULL_WEIGHT; ++step) {
+        u32 next_fade_time = GameTime::Get() + framePause;
+        ScaleScreen32(screenBitmap, bmpFadeSource, toBlack ? FADE_FULL_WEIGHT - step : step);
+        BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
+        GameTime::DelayTil(next_fade_time);
+    }
+    if (toBlack) {
+        screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kBlackPixel);
+        BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
+        if (!expect_fadein)
+            return;
+    }
+    bmpFadeSource.Draw(0, 0, gScreen.width, gScreen.height,
+                       screenBitmap, 0, 0, false);
 }
 
 // Pause color cycling while blending each color component independently.
@@ -530,10 +626,10 @@ void heroWindowManager::FizzleForwardX(i32 startX, i32 startY, i32 width,
         height += startY;
         startY = 0;
     }
-    if (startX + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - startX;
-    if (startY + height > SCREEN_HEIGHT)
-        height = SCREEN_HEIGHT - startY;
+    if (startX + width > gScreen.width)
+        width = gScreen.width - startX;
+    if (startY + height > gScreen.height)
+        height = gScreen.height - startY;
 
     if (width <= 0 || height <= 0)
         return;
@@ -545,8 +641,23 @@ void heroWindowManager::FizzleForwardX(i32 startX, i32 startY, i32 width,
     Bitmap16Bit bmpFizzleTarget(width, height);
     bmpFizzleTarget.Grab(screenBitmap, startX, startY);
 
-    for (frame = 0; frame < 8; frame++) {
+    // Frame 0 is the old picture unchanged; the 32-bit cross-fade leaves
+    // it out.
+    for (frame = TrueColorScreen() ? 1 : 0; frame < CROSS_FADE_FULL_WEIGHT; frame++) {
         u32 next_frame_time = GameTime::Get() + iFadeTime;
+        if (TrueColorScreen()) {
+            for (i32 y = 0; y < height; y++) {
+                const TPixel32* s = bmpFizzleTarget.GetMap32(0, y);
+                const TPixel32* od = bmpFizzleSource->GetMap32(0, y);
+                TPixel32* d = screenBitmap->GetMap32(startX, startY + y);
+                for (i32 x = 0; x < width; x++)
+                    d[x] = MixPixel32(s[x], frame, od[x], CROSS_FADE_FULL_WEIGHT - frame);
+            }
+            PollSound();
+            BlitToScreenWithPointer(startX, startY, width, height);
+            GameTime::DelayTil(next_frame_time);
+            continue;
+        }
         const i32 FRACTION_BITS = 16;
         const i32 factor = (frame << FRACTION_BITS) / 8;
 
@@ -633,10 +744,10 @@ void heroWindowManager::Flash(i32 startX, i32 startY, i32 width, i32 height,
         height += startY;
         startY = 0;
     }
-    if (startX + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - startX;
-    if (startY + height > SCREEN_HEIGHT)
-        height = SCREEN_HEIGHT - startY;
+    if (startX + width > gScreen.width)
+        width = gScreen.width - startX;
+    if (startY + height > gScreen.height)
+        height = gScreen.height - startY;
     if (width <= 0 || height <= 0)
         return;
     i32 iColorCyclingSave = colorCyclingOn;
@@ -684,6 +795,11 @@ void heroWindowManager::FadeBlit(i32 sx, i32 sy, i32 sw, i32 sh,
     if (sw <= 0 || sh <= 0)
         return;
 
+    if (TrueColorScreen()) {
+        src_bmp->Draw(sx, sy, sw, sh, screenBitmap, dx, dy, tblit);
+        UpdateScreen(dx, dy, sw, sh);
+        return;
+    }
     Bitmap16Bit saved_dest(sw, sh);
     saved_dest.Grab(screenBitmap, dx, dy);
     const u16* spal = src_bmp->GetPalette().Palette;
@@ -776,12 +892,16 @@ void heroWindowManager::FadeBlit(i32 sx, i32 sy, i32 sw, i32 sh,
 // buffer while the display stays black.
 void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
 {
+    if (TrueColorScreen()) {
+        FadeScreen32(true, expect_fadein);
+        return;
+    }
     const i32 FADE_PERIOD = 50;
     const i32 FADE_STEPS = 3;
     const u32 red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
     const u32 green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
     const u32 blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
-    Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
+    Bitmap16Bit bmpFadeSource(gScreen.width, gScreen.height);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
     gpMouseManager->Disable();
@@ -793,10 +913,10 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
             screenBitmap->GetMap());
         const u32* src = reinterpret_cast<const u32*>(
             bmpFadeSource.GetMap());
-        for (i32 y = 0; y < SCREEN_HEIGHT; y++) {
+        for (i32 y = 0; y < gScreen.height; y++) {
             u32* pixelDst = dst;
             const u32* pixelSrc = src;
-            for (i32 x = 0; x < SCREEN_WIDTH / 2; x++) {
+            for (i32 x = 0; x < gScreen.width / 2; x++) {
                 const u32 r = (*pixelSrc & red_mask_2) >> shift;
                 const u32 g = (*pixelSrc & green_mask_2) >> shift;
                 const u32 b = (*pixelSrc & blue_mask_2) >> shift;
@@ -810,19 +930,19 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
             src = reinterpret_cast<const u32*>(
                 reinterpret_cast<const u8*>(src) + bmpFadeSource.GetPitch());
         }
-        BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
-                                SCREEN_HEIGHT);
+        BlitToScreenWithPointer(0, 0, gScreen.width,
+                                gScreen.height);
         u32 time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
             break;
         GameTime::DelayTil(next_fade_time);
     }
 
-    screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
-    BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
-                            SCREEN_HEIGHT);
+    screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kBlackPixel);
+    BlitToScreenWithPointer(0, 0, gScreen.width,
+                            gScreen.height);
     if (expect_fadein) {
-        bmpFadeSource.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+        bmpFadeSource.Draw(0, 0, gScreen.width, gScreen.height,
                            screenBitmap, 0, 0, false);
     }
 }
@@ -831,12 +951,17 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
 // image back to the display.
 void heroWindowManager::FadeFromBlack(i32 speed)
 {
+    if (TrueColorScreen()) {
+        FadeScreen32(false, false);
+        BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
+        return;
+    }
     const i32 FADE_PERIOD = 50;
     const i32 FADE_STEPS = 3;
     const u32 red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
     const u32 green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
     const u32 blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
-    Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
+    Bitmap16Bit bmpFadeSource(gScreen.width, gScreen.height);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
     for (i32 shift = FADE_STEPS - 1; shift > 0; shift--) {
@@ -846,10 +971,10 @@ void heroWindowManager::FadeFromBlack(i32 speed)
             screenBitmap->GetMap());
         const u32* src = reinterpret_cast<const u32*>(
             bmpFadeSource.GetMap());
-        for (i32 y = 0; y < SCREEN_HEIGHT; y++) {
+        for (i32 y = 0; y < gScreen.height; y++) {
             u32* pixelDst = dst;
             const u32* pixelSrc = src;
-            for (i32 x = 0; x < SCREEN_WIDTH / 2; x++) {
+            for (i32 x = 0; x < gScreen.width / 2; x++) {
                 const u32 r = (*pixelSrc & red_mask_2) >> shift;
                 const u32 g = (*pixelSrc & green_mask_2) >> shift;
                 const u32 b = (*pixelSrc & blue_mask_2) >> shift;
@@ -863,18 +988,18 @@ void heroWindowManager::FadeFromBlack(i32 speed)
             src = reinterpret_cast<const u32*>(
                 reinterpret_cast<const u8*>(src) + bmpFadeSource.GetPitch());
         }
-        BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
-                                SCREEN_HEIGHT);
+        BlitToScreenWithPointer(0, 0, gScreen.width,
+                                gScreen.height);
         u32 time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
             break;
         GameTime::DelayTil(next_fade_time);
     }
 
-    bmpFadeSource.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+    bmpFadeSource.Draw(0, 0, gScreen.width, gScreen.height,
                   screenBitmap, 0, 0, false);
-    BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
-                            SCREEN_HEIGHT);
+    BlitToScreenWithPointer(0, 0, gScreen.width,
+                            gScreen.height);
 }
 
 // Put the top window to sleep first and wake it last.

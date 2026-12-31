@@ -17,7 +17,10 @@
 #include "creaturetype.h"
 #include "drawing.h"
 #include "findpath.h"
+#include "button.h"
 #include "game.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "advmgr.h"
 #include "ai_combat.h"
 #include "herospec.h"
@@ -25,12 +28,15 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "mainmenu.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "widget.h"
+#include "canvas.h"
 
 // Ballistics gives the player manual control. Under automatic control,
 // a trained crew aims at the gate first. An untrained crew picks at
@@ -213,6 +219,117 @@ void combatManager::do_animations()
     }
 }
 
+bool combatManager::LocalHumanAgainstComputer() const
+{
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        const i32 other = iPlayer[opposite_combat_side(ECombatSide(side))];
+        if (iPlayer[side] >= 0 && gpGame->IsLocalHuman(iPlayer[side])
+            && (other < 0 || !gpGame->IsHuman(other)))
+            return true;
+    }
+    return false;
+}
+
+army* combatManager::StackUnderPointer(const message& msg)
+{
+    const i32 pointerX = msg.mouseX - mainWindow->x;
+    const i32 pointerY = msg.mouseY - mainWindow->y;
+    army* queued = mainWindow->QueueStackAt(pointerX, pointerY);
+    if (queued)
+        return queued;
+    if (!InCombatArea(pointerX, pointerY))
+        return NULL;
+    const i32 hex = GetGridIndex(pointerX, pointerY);
+    if (!ValidHex(hex) || !cell[hex].HasArmy())
+        return NULL;
+    return cell[hex].get_army();
+}
+
+// The battle window's own controls, on every player's turn: the queue's
+// hover and right click, the mouse wheel over the panel's messages, and Z,
+// which shows or hides the queue in the HD layouts.
+bool combatManager::HandleWindowKeys(message& msg)
+{
+    if (mainWindow->HandleQueueMessage(msg))
+        return true;
+
+    // Anywhere over the battle, a line back for each turn of the wheel
+    // away from the player and a line on for each turn towards them.
+    if (msg.id == MESSAGE_MOUSE_WHEEL && mainWindow->WheelScrollsMessages()) {
+        mainWindow->scroll_rollover(msg.codeX > 0 ? -1 : 1);
+        return true;
+    }
+
+    // Another stack's movement range follows the pointer, and the left
+    // Shift or Ctrl key (ShowHoverRange).
+    if (HDHoverExtensions()) {
+        const bool keyHeld = KeyHeld(platform::keyLeftShift) || KeyHeld(platform::keyControl);
+        if (msg.id == MESSAGE_MOUSE_MOVE || keyHeld != m_rangeKeyHeld) {
+            m_rangeKeyHeld = keyHeld;
+            ShowHoverRange(msg.id == MESSAGE_MOUSE_MOVE ? StackUnderPointer(msg) : m_pointerStack);
+        }
+    }
+
+    // Q hands the rest of a battle of the local player's against the
+    // computer (or neutrals) to quick combat; never between two humans.
+    // Such a battle runs on the local machine alone, network games
+    // included.
+    if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_Q && gHDOptions.active
+        && !mainWindow->m_chatEdit->focus && !bBattleOver && LocalHumanAgainstComputer()) {
+        NormalDialog(HDText("QuickFinishBattle", "Finish with {Quick Combat}?"),
+                     NORMAL_DIALOG_YESNO);
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+            m_quickCombatBeforeFinish = gConfig.QuickCombat;
+            gConfig.QuickCombat = true;
+            m_quickFinish = true;
+            giNextAction = COMBAT_ACTION_NONE;
+        } else {
+            ResetMouse();
+        }
+        return true;
+    }
+
+    // The combat log opens with H, with the log button and by a click on
+    // the message area; the button and the click work while the player
+    // types a chat line too.
+    if (mainWindow->HasCombatLog()) {
+        const bool typing = mainWindow->m_chatEdit->focus;
+        bool open = false;
+        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_H && !typing)
+            open = true;
+        else if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_DESELECT
+                 && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)
+                 && (msg.codeY == TCombatControlSubWindow::COMBAT_LOG_ID
+                     || msg.codeY == TCombatControlSubWindow::COMBAT_LOG_AREA_ID))
+            open = true;
+        if (open) {
+            mainWindow->ShowCombatLog();
+            return true;
+        }
+        // L leaves the battle for the load screen, as on the adventure map.
+        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_L && !gbRemoteOn && !typing) {
+            NormalDialog((*GameText)[GENERAL_TEXT_LOAD_GAME_PROMPT], NORMAL_DIALOG_YESNO);
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
+                LeaveBattle(TMainMenu::LOAD_GAME_ID);
+            ResetMouse();
+            return true;
+        }
+    }
+    if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_Z
+        && mainWindow->CanShowBattleQueue() && !mainWindow->m_chatEdit->focus) {
+        mainWindow->SetBattleQueueShown(!gHDOptions.battleQueue);
+        button::PlayClickSound();
+        return true;
+    }
+    // I keeps the heroes' panels up, or lets them go with the pointer.
+    if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_I
+        && TCombatWindow::HeroPanelsBeside() && !mainWindow->m_chatEdit->focus) {
+        mainWindow->SetHeroPanelsAlways(!gHDOptions.battleHeroInfoAlways);
+        return true;
+    }
+    return false;
+}
+
 void combatManager::end_placement()
 {
     if (InPlacementPhase) {
@@ -236,6 +353,11 @@ i32 combatManager::Main(message& msg)
 {
     army* currentArmy;
     i32 result = 1;
+    // The music queued behind the opening fanfare (HD edition) starts once
+    // the fanfare has ended, unless the battle has turned quick.
+    gpSoundManager->StartQueuedMP3(!gConfig.QuickCombat);
+    if (mainWindow && !IsQuickCombat() && HandleWindowKeys(msg))
+        return MESSAGE_DISPATCH_CONSUME;
     do_animations();
 
     bool automaticTurn = false;
@@ -301,6 +423,10 @@ i32 combatManager::Main(message& msg)
                 // stack.
                 end_placement();
                 NextArmy(true);
+                if (mainWindow) {
+                    mainWindow->UpdateBattleQueue();
+                    mainWindow->ShowHeroPanels();
+                }
                 break;
 
             case RS_PLAYER_DROPPED: {
@@ -547,6 +673,18 @@ bool combatManager::CheckSetMouseDirection(i32 x, i32 y, i32 hex)
     }
 
     lastMoveToIndex = attack_hex[direction];
+    // The HD edition's pointer shadow moves to where the attacker will
+    // stand.
+    if (HDHoverExtensions()) {
+        std::vector<i32> standing;
+        if (ValidHex(lastMoveToIndex)) {
+            const army* attacker = get_current_army();
+            standing.push_back(lastMoveToIndex);
+            if (attacker->Is(creatureDoubleWide))
+                standing.push_back(lastMoveToIndex + attacker->OffsetToFront());
+        }
+        UpdateMouseGrid(lastMoveToIndex, standing, false);
+    }
     if (attack_cursor[direction] == last_attack_cursor)
         return false;
 
@@ -556,9 +694,39 @@ bool combatManager::CheckSetMouseDirection(i32 x, i32 y, i32 hex)
     return true;
 }
 
+// In the tactics phase the HD edition lets the player take up any of the
+// stacks still to place by clicking it, instead of stepping to it with
+// Next; war machines stay where they are.
+static bool IsTacticsChoice(const army* stack, const army* current, ECombatSide side)
+{
+    return stack != current && stack->get_controlling_side() == side
+        && stack->armyType < eCreatureCatapult && !stack->Is(creatureDead);
+}
+
+bool combatManager::TacticsSelect(i32 hex)
+{
+    if (!HDHoverExtensions() || !InPlacementPhase || !ValidHex(hex)
+        || !cell[hex].HasArmy() || is_computer_action())
+        return false;
+    army* stack = cell[hex].get_army();
+    if (!IsTacticsChoice(stack, get_current_army(), currControl))
+        return false;
+    SetNextArmy(stack->group, stack->index);
+    CheckChangeSelector();
+    UpdateGrid(false, true);
+    DrawFrame();
+    ResetMouse();
+    return true;
+}
+
 // An enemy hero and an arrow tower use the army information pointer.
 i32 combatManager::GetPointer(i32 inCombatCommand, i32 iHexIndex)
 {
+    // A stack the tactics phase can take up next shows the plain arrow.
+    if (HDHoverExtensions() && InPlacementPhase && ValidHex(iHexIndex)
+        && cell[iHexIndex].HasArmy()
+        && IsTacticsChoice(cell[iHexIndex].get_army(), get_current_army(), currControl))
+        return CBT_ARROW_POINTER;
     switch (inCombatCommand) {
     case SELECT_ENEMY_TENT:
     case const_select_tower_info:
@@ -632,8 +800,9 @@ bool combatManager::is_computer_action(const army* currentArmy) const
 i32 combatManager::ProcessCombatMsg(message& msg)
 {
     i32 gridIndex;
-    i32 mouseX = msg.mouseX;
-    i32 mouseY = msg.mouseY;
+    // The battlefield's coordinates.
+    i32 mouseX = msg.mouseX - gScreen.battleX;
+    i32 mouseY = msg.mouseY - gScreen.battleY;
     message msgTemp;
 
     switch (msg.id) {
@@ -658,6 +827,8 @@ i32 combatManager::ProcessCombatMsg(message& msg)
             switch (msg.codeY) {
             case TCombatWindow::COMBAT_FIELD_ID:
             case TCombatWindow::COMBAT_CHAT_TEXT_ID:
+                if (TacticsSelect(lastCellIndex))
+                    break;
                 mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
                 mainWindow->m_heroSubWindows[COMBAT_DEFENDER]->UnShow();
                 mainWindow->m_creatureSubWindows[TCombatWindow::VERBOSE_LEFT]->UnShow();
@@ -676,6 +847,16 @@ i32 combatManager::ProcessCombatMsg(message& msg)
 
             switch (msg.codeY) {
             case TCombatWindow::COMBAT_AUTO_COMBAT_ID:
+                // The HD edition asks before a network battle goes automatic.
+                if (HDHoverExtensions() && gbRemoteOn && !autoCombatOn) {
+                    NormalDialog(HDText("AutoCombatConfirm",
+                                        "Are you sure you want to activate Auto Combat?"),
+                                 NORMAL_DIALOG_YESNO);
+                    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
+                        ResetMouse();
+                        break;
+                    }
+                }
                 autoCombatOn = !autoCombatOn;
                 if (autoCombatOn)
                     GetControl();
@@ -740,6 +921,10 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                 }
                 end_placement();
                 NextArmy(true);
+                if (mainWindow) {
+                    mainWindow->UpdateBattleQueue();
+                    mainWindow->ShowHeroPanels();
+                }
                 bBackgroundDrawn = 0;
                 DrawFrame();
                 break;
@@ -762,7 +947,9 @@ i32 combatManager::ProcessCombatMsg(message& msg)
         UpdateMouseGrid(gridIndex, 0);
 
         if (!InCombatArea(mouseX, mouseY)) {
-            TurnOffHighlighter(true);
+            // A stack pointed at in the battle queue stays highlighted.
+            if (!mainWindow->m_queueHovered)
+                TurnOffHighlighter(true);
 
             mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
             mainWindow->m_heroSubWindows[COMBAT_DEFENDER]->UnShow();
@@ -1021,8 +1208,14 @@ void combatManager::ResetRound()
 
     if (!InPlacementPhase
             && !IsQuickCombat()) {
-        mainWindow->combat_message(
-            (*GameText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
+        std::string text = (*GameText)[GENERAL_TEXT_COMBAT_ROUND];
+        // HD+ adds the number of the round, highlighted.
+        if (gHDOptions.active && gHDOptions.hdPlus) {
+            char number[24];
+            sprintf(number, " {(%d)}", turn_number + 1);
+            text += number;
+        }
+        mainWindow->combat_message(text.c_str(), true, false);
     }
     m_selectorArmy = NULL;
 }
@@ -1055,9 +1248,24 @@ void combatManager::auto_resolve_combat()
 
 i32 combatManager::CheckWin(message* msg)
 {
+    const i32 quickCombatRounds = 30;
     if (IsQuickCombat()
-            && turn_number > 30)
-        auto_resolve_combat();
+            && turn_number > quickCombatRounds) {
+        // A battle finished with Q gives control back instead, and counts
+        // its rounds from 1 again.
+        if (m_quickFinish) {
+            gConfig.QuickCombat = m_quickCombatBeforeFinish;
+            m_quickFinish = false;
+            turn_number = 1;
+            if (mainWindow) {
+                bBackgroundDrawn = false;
+                DrawFrame();
+                mainWindow->DrawWindow(true);
+            }
+        } else {
+            auto_resolve_combat();
+        }
+    }
 
     if (!CombatIsOver())
         return 0;
@@ -1495,12 +1703,21 @@ void combatManager::DoVictory(i32 winningGroup)
             Heroes[COMBAT_DEFENDER]->remove_artifact(eArtifactHolyGrail);
     }
 
+    // Creatures raised during the battle leave with it, but a side keeps
+    // one creature when nothing else survives. Summoned stacks and clones
+    // also vanish after the battle; the original counted them as
+    // survivors, so a side left with them and raised creatures ended with
+    // an empty army. With HD+ only the side's own stacks count.
     for (i32 side = 0; side < NUM_SIDES; side++) {
         i32 survivingTroops = 0;
         i32 lastAliveSlot = -1;
         for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->armyType == eCreatureNone)
+                continue;
+            if (gHDOptions.hdPlus
+                    && (stack->origPos == NO_ARMY_SLOT || stack->Is(creatureDead)
+                        || stack->Is(creatureClone)))
                 continue;
             if (stack->numTroops > 0) {
                 lastAliveSlot = slot;
@@ -1601,8 +1818,8 @@ void combatManager::DoVictory(i32 winningGroup)
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
     gpMouseManager->ShowPointer(false);
     if (!IsQuickCombat()) {
-        gpWindowManager->screenBitmap->Darken(0, 0, SCREEN_WIDTH,
-                                                SCREEN_HEIGHT);
+        gpWindowManager->screenBitmap->Darken(0, 0, gScreen.width,
+                                                gScreen.height);
         gpWindowManager->UpdateScreen();
     }
 
@@ -1627,6 +1844,11 @@ void combatManager::DoVictory(i32 winningGroup)
                 combatMusicFile[combatMusic], MILES_PLAY_ONCE);
             results_window.DoModal();
         }
+        if (m_replayOffered
+            && gpWindowManager->dialogReturn == TCombatResultsWindow::REPLAY_BATTLE_ID) {
+            m_replayChosen = true;
+            return;
+        }
         if (Heroes[winningGroup]) {
             Heroes[winningGroup]->GiveExperience(
                 iExperience, !IsLocalHuman[winningGroup]);
@@ -1641,6 +1863,9 @@ void combatManager::DoVictory(i32 winningGroup)
         gpSoundManager->StartMP3(
             combatMusicFile[combatMusic], MILES_PLAY_ONCE);
         results_window.DoModal();
+        if (m_replayOffered
+            && gpWindowManager->dialogReturn == TCombatResultsWindow::REPLAY_BATTLE_ID)
+            m_replayChosen = true;
     }
 
     giDialogTimeout = 0;
@@ -1900,6 +2125,16 @@ void combatManager::GetControl()
     else
         gbThisNetHasControl = 1;
 
+    SetControlButtons();
+
+    ResetMouse();
+    giNextAction = COMBAT_ACTION_NONE;
+    DoSpellAI();
+}
+
+// Enable the panel's buttons for the side whose turn it is.
+void combatManager::SetControlButtons()
+{
     if (mainWindow && mainWindow->m_controlSubWindow) {
         if ((autoCombatOn || gbGoSolo)
                 && is_computer_action()) {
@@ -1985,16 +2220,12 @@ void combatManager::GetControl()
             }
 
             mainWindow->DrawWindow(false);
-            gpWindowManager->UpdateScreen(0, COMBAT_AREA_HEIGHT,
-                SCREEN_WIDTH, SCREEN_HEIGHT - COMBAT_AREA_HEIGHT);
+            UpdateBattle(0, COMBAT_AREA_HEIGHT, LAYOUT_WIDTH,
+                         gScreen.battleHeight - COMBAT_AREA_HEIGHT);
         } else {
             mainWindow->m_controlSubWindow->DisableAllButtons();
         }
     }
-
-    ResetMouse();
-    giNextAction = COMBAT_ACTION_NONE;
-    DoSpellAI();
 }
 
 void combatManager::ResetMouse()
@@ -2094,6 +2325,25 @@ void combatManager::process_first_aid(army* current_army)
 
 i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 {
+    // In a network battle the HD edition asks before the local player's
+    // hero casts Death Ripple or Armageddon, which strike every stack.
+    if (HDHoverExtensions() && gbRemoteOn && giNextAction == COMBAT_ACTION_CAST_SPELL
+        && (giNextActionExtra == eSpellDeathRipple || giNextActionExtra == eSpellFirestorm)
+        && gbThisNetHasControl && !gbGoSolo && !autoCombatOn && !IsQuickCombat()
+        && iPlayer[currControl] >= 0 && gpGame->IsLocalHuman(iPlayer[currControl])) {
+        sprintf(gText, HDText("SpellConfirm",
+                              "%s damages all creatures!\nAre you sure you want to cast the spell?"),
+                akSpellTraits[giNextActionExtra].m_name);
+        NormalDialog(gText, NORMAL_DIALOG_YESNO);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
+            giNextAction = COMBAT_ACTION_NONE;
+            ResetMouse();
+            return MESSAGE_DISPATCH_CONSUME;
+        }
+    }
+    // A shown second movement range ends with the action.
+    m_hoverRangeStack = NULL;
+
     if (!IsQuickCombat()) {
         mainWindow->ClearCombatMessages();
         mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
@@ -2343,6 +2593,10 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     // rolls for bad morale with the old value.
     UpdateArmyLuckAndMorale();
     gbProcessingCombatAction = 0;
+    if (mainWindow && !IsQuickCombat()) {
+        mainWindow->UpdateBattleQueue();
+        mainWindow->ShowHeroPanels();
+    }
     ResetMouse();
     return result;
 }
@@ -2396,7 +2650,7 @@ void combatManager::ResetCycleTimers()
             stack = &Armies[side][slot];
             if (stack->sMonFrameInfo.iFidgetFrequency > 51)
                 stack->iLastFidgetTime =
-                    now + 2 * Random(50, stack->sMonFrameInfo.iFidgetFrequency)
+                    now + 2 * DisplayRandom(50, stack->sMonFrameInfo.iFidgetFrequency)
                         - stack->sMonFrameInfo.iFidgetFrequency;
         }
 }
@@ -2486,9 +2740,10 @@ army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMon
     ResetLimitCreature();
     MarkCreatureEffect(iSide, iSlot);
     ComputeMaxExtent();
-    gpWindowManager->SaveFizzleSourceX(Extent);
+    gpWindowManager->SaveFizzleSourceX(OnBattleScreen(Extent));
     DrawFrame(false);
-    gpWindowManager->FizzleForwardX(Extent, 75);
+    const i32 summonFadeTime = 75;
+    gpWindowManager->FizzleForwardX(OnBattleScreen(Extent), summonFadeTime);
     return newArmy;
 }
 

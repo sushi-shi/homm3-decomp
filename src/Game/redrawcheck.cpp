@@ -22,9 +22,10 @@
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "remote.h"
-#include "screen.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "townmgr.h"
+#include "truecolor.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -43,6 +44,10 @@ const std::string& folder()
 {
     static const std::string path = [] {
         const char* value = std::getenv("HOMM3_REDRAW_CHECK");
+        if (value && TrueColorScreen()) {
+            platform::host::report("redraw check", "it compares 16-bit pictures only");
+            value = nullptr;
+        }
         return std::string(value ? value : "");
     }();
     return path;
@@ -61,26 +66,26 @@ void writePicture(const std::string& path, const Picture& picture, const Picture
     std::FILE* file = std::fopen(path.c_str(), "wb");
     if (!file)
         return;
-    std::fprintf(file, "P6\n%d %d\n255\n", 2 * SCREEN_WIDTH, SCREEN_HEIGHT);
-    for (i32 y = 0; y < SCREEN_HEIGHT; ++y) {
-        u8 row[2 * SCREEN_WIDTH * 3];
-        u8* out = row;
+    std::fprintf(file, "P6\n%d %d\n255\n", 2 * gScreen.width, gScreen.height);
+    for (i32 y = 0; y < gScreen.height; ++y) {
+        std::vector<u8> row(2 * gScreen.width * 3);
+        u8* out = row.data();
         const u16* lines[2] = { picture.row(y), reference.row(y) };
         for (const u16* line : lines) {
-            for (i32 x = 0; x < SCREEN_WIDTH; ++x) {
+            for (i32 x = 0; x < gScreen.width; ++x) {
                 *out++ = static_cast<u8>((line[x] >> 11) << 3);
                 *out++ = static_cast<u8>(((line[x] >> 5) & 0x3f) << 2);
                 *out++ = static_cast<u8>((line[x] & 0x1f) << 3);
             }
         }
-        std::fwrite(row, 1, sizeof(row), file);
+        std::fwrite(row.data(), 1, row.size(), file);
     }
     std::fclose(file);
 }
 
 Picture playersScreen()
 {
-    return { platform::window::screen(), platform::window::screenPitch() / 2 };
+    return { static_cast<const u16*>(platform::window::screen()), platform::window::screenPitch() / 2 };
 }
 
 Picture gamesBuffer()
@@ -94,20 +99,20 @@ typedef std::vector<u16> Saved;
 Saved save(const Picture& picture)
 {
     Saved copy;
-    copy.reserve(SCREEN_WIDTH * SCREEN_HEIGHT);
-    for (i32 y = 0; y < SCREEN_HEIGHT; ++y)
-        copy.insert(copy.end(), picture.row(y), picture.row(y) + SCREEN_WIDTH);
+    copy.reserve(gScreen.width * gScreen.height);
+    for (i32 y = 0; y < gScreen.height; ++y)
+        copy.insert(copy.end(), picture.row(y), picture.row(y) + gScreen.width);
     return copy;
 }
 
 void putBack(const Saved& copy)
 {
     Bitmap16Bit* buffer = gpWindowManager->screenBitmap;
-    for (i32 y = 0; y < SCREEN_HEIGHT; ++y)
-        std::memcpy(buffer->GetMap(0, y), &copy[y * SCREEN_WIDTH], SCREEN_WIDTH * 2);
+    for (i32 y = 0; y < gScreen.height; ++y)
+        std::memcpy(buffer->GetMap(0, y), &copy[y * gScreen.width], gScreen.width * 2);
 }
 
-Picture view(const Saved& copy) { return { copy.data(), SCREEN_WIDTH }; }
+Picture view(const Saved& copy) { return { copy.data(), gScreen.width }; }
 
 std::FILE* reportFile()
 {
@@ -256,10 +261,24 @@ private:
     KeepChat m_chat;
 };
 
-// The map inside its frame.
-const SLimitData kMapArea(8, 8, 599, 551);
-const SLimitData kMapResources(0, 575, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
-const SLimitData kTownArea(0, 0, SCREEN_WIDTH - 1, 373);
+// The map inside its frame, the resources below it, and the town's picture
+// on the canvas.
+SLimitData mapArea()
+{
+    return SLimitData(TScreenGeometry::MAP_VIEW_FRAME, TScreenGeometry::MAP_VIEW_FRAME,
+                      gScreen.mapViewRight - 1, gScreen.mapViewBottom - 1);
+}
+
+SLimitData mapResources()
+{
+    return SLimitData(0, gScreen.height - 25, gScreen.width - 1, gScreen.height - 1);
+}
+
+SLimitData townArea()
+{
+    return SLimitData(gScreen.originX, gScreen.originY, gScreen.originX + LAYOUT_WIDTH - 1,
+                      gScreen.originY + 373);
+}
 
 // A colour that neither the map nor a town uses for much.
 const u16 kUnpainted = 0xf81f;
@@ -311,12 +330,12 @@ void checkMap()
     const MapPhase phase = g_map;
     map->animCtr = g_map.animation;
     map->cursorFrameCount = g_map.walk;
-    gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, kUnpainted);
+    gpWindowManager->screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kUnpainted);
     map->CompleteDraw(g_map.x, g_map.y, g_map.z, true, false);
     map->animCtr = animation;
     map->cursorFrameCount = walk;
     g_map = phase;
-    compare("adventure map", kMapArea, view(aside.screen()), gamesBuffer(), false);
+    compare("adventure map", mapArea(), view(aside.screen()), gamesBuffer(), false);
 }
 
 // The town over nothing against the town over itself.
@@ -325,9 +344,9 @@ void checkTown()
     Aside aside;
     gpTownManager->DrawTown(0, 0, false);
     const Saved over = save(gamesBuffer());
-    gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, kUnpainted);
+    gpWindowManager->screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, kUnpainted);
     gpTownManager->DrawTown(0, 0, false);
-    compare("town", kTownArea, view(over), gamesBuffer(), false);
+    compare("town", townArea(), view(over), gamesBuffer(), false);
 }
 
 }
@@ -344,7 +363,7 @@ void combatScreen(const char* where, army* flier, i32 x, i32 y)
     // A new line of the chat waits for the next frame.
     if (chatMan.ChatChanged())
         return;
-    static Bitmap16Bit reference(SCREEN_WIDTH, SCREEN_HEIGHT);
+    static Bitmap16Bit reference(gScreen.width, gScreen.height);
     KeepChat chat;
     gpCombatManager->DrawReference(&reference, flier, x, y);
     compare(where, combatManager::CombatAreaLimits, playersScreen(),
@@ -365,7 +384,7 @@ void shown()
     if (folder().empty())
         return;
     g_shown = true;
-    draw_probe::watch(gpWindowManager->screenBitmap->GetMap(), SCREEN_WIDTH, SCREEN_HEIGHT,
+    draw_probe::watch(gpWindowManager->screenBitmap->GetMap(), gScreen.width, gScreen.height,
                       seeThroughTwice);
     draw_probe::shown();
 }
@@ -423,8 +442,8 @@ void idle()
     // window, and stays on the screen when the window is drawn again.
     const bool overMap = gpAdvManager && gpExec->currentManager == gpAdvManager;
     if (isMapWindow(window) || overMap) {
-        compare("screen: resources", kMapResources, playersScreen(), gamesBuffer(), true);
-        area.iMaxY = kMapArea.iMaxY;
+        compare("screen: resources", mapResources(), playersScreen(), gamesBuffer(), true);
+        area.iMaxY = mapArea().iMaxY;
     }
     compare(("screen: " + name).c_str(), area, playersScreen(), gamesBuffer(), true);
     if (!isMapWindow(window))

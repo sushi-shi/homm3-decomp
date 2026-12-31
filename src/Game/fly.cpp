@@ -6,6 +6,7 @@
 #include "drawing.h"
 #include "drawprobe.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -14,6 +15,8 @@
 #include "soundmgr.h"
 #include "terrain.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // Try each hex next to the target. For a wide flyer attacking with
 // its second half, translate the landing hex back to the main hex.
@@ -147,8 +150,8 @@ i32 army::Fly(i32 destIndex)
             * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
             / numFlapFrames);
 
-        // The battlefield without this stack, under the whole flight.
-        Bitmap16Bit backdrop(SCREEN_WIDTH, SCREEN_HEIGHT);
+        // The screen without this stack, under the whole flight.
+        Bitmap16Bit backdrop(gScreen.width, gScreen.height);
         gpCombatManager->ComposeScene(&backdrop);
         // Another stack of this creature may stand in it.
         draw_probe::forget();
@@ -161,10 +164,10 @@ i32 army::Fly(i32 destIndex)
                 x += stepX / numFlapFrames;
                 y += stepY / numFlapFrames;
                 SLimitData TtlExtent = gpCombatManager->Extent;
-                backdrop.Draw(TtlExtent.iMinX, TtlExtent.iMinY,
-                              TtlExtent.Width(), TtlExtent.Height(),
+                const SLimitData flight = OnBattleScreen(TtlExtent);
+                backdrop.Draw(flight.iMinX, flight.iMinY, flight.Width(), flight.Height(),
                               gpWindowManager->screenBitmap,
-                              TtlExtent.iMinX, TtlExtent.iMinY, false);
+                              flight.iMinX, flight.iMinY, false);
                 gpCombatManager->Extent = heroWindowManager::NullLimits;
                 gpCombatManager->SaveBiggestExtent = true;
                 DrawToBuffer(static_cast<i32>(x), static_cast<i32>(y), 0);
@@ -174,11 +177,17 @@ i32 army::Fly(i32 destIndex)
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
                     = GameTime::NextFrameTime(
                         glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
-                gpWindowManager->UpdateScreen(TtlExtent);
+                UpdateBattle(TtlExtent);
                 redraw_check::combatScreen("Fly", this, static_cast<i32>(x),
                                            static_cast<i32>(y));
             }
         }
+    } else if (gHDOptions.hdPlus) {
+        // Quick combat skips the flight, and the original skipped with it
+        // taking the stack off its old hexes, which stayed occupied for
+        // the rest of the battle, so quick battles with flyers ended
+        // unlike fought ones. HD+ takes it off as a visible flight does.
+        gpCombatManager->RemoveArmyFromGrid(*this);
     }
 
     gpCombatManager->PlaceArmyInGrid(*this, destIndex);

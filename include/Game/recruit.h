@@ -84,6 +84,20 @@ public:
     virtual ~TRecruitQuickWindow();
 };
 
+// The HD edition's window that recruits from every dwelling of a town at
+// once (a click on the fort icon of the town screen). One column per
+// built dwelling level, highest levels planned first: the creature (a
+// click switches between the basic and the upgraded creature when the
+// dwelling offers both), the number left for hire, the number to buy
+// (typed, with the slider or the minimum and maximum buttons) and its
+// cost, and the total cost below. Maximum fills the levels from the
+// highest one that is not yet full down, or empties them all when every
+// level is full. Recruit buys into army, each level onto the largest
+// stack of its kind or into an empty slot; a level that finds no room is
+// skipped and costs nothing. Only for the owner of the town; buying only
+// in the owner's turn. Returns whether anything was bought.
+bool RecruitAllFromTown(town* recruitTown, armyGroup* army);
+
 // The manager holds up to four creature choices. Each available entry
 // points at the stock to debit for that choice.
 class recruitUnit final : public baseManager {
@@ -141,7 +155,12 @@ public:
     virtual i32 Open(i32 newPriority);
     virtual void Close();
 
+    // slot: the creature card to show, or SELECTED_SLOT to stay with the one
+    // that is chosen now.
+    enum { SELECTED_SLOT = -1 };
     void Update(bool new_monster, i32 slot);
+    // Set the count to buy, within what can be afforded, and redraw.
+    void SetQuantity(i32 count);
     void SetRolloverText(i32 codeY);
 };
 

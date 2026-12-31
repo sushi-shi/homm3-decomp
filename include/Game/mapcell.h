@@ -15,6 +15,7 @@
 #include "heroid.h"
 #include "maptext.h"
 #include "herospec.h"
+#include "mapformat.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
 #include "struct.h"
@@ -216,6 +217,16 @@ public:
     TArtifact artifact : 10;
 };
 
+// The secondary skills a witch hut may teach, one bit each. A Restoration
+// of Erathia map does not name them: its huts have the first sixteen
+// skills but Leadership and Necromancy. HD+'s huts have every skill but
+// Navigation, Leadership and Necromancy (the map keeps the low 28 bits).
+const u32 ROE_WITCH_HUT_SKILLS = 0xffffU
+    & ~((1U << eSecSkillLeadership) | (1U << eSecSkillNecromancy));
+const u32 HD_PLUS_WITCH_HUT_SKILLS = 0xffffffffU
+    & ~((1U << eSecSkillNavigation) | (1U << eSecSkillLeadership)
+        | (1U << eSecSkillNecromancy));
+
 struct WitchHutInfo {
 public:
     u32 unused : 5;
@@ -353,6 +364,12 @@ public:
     SeaChestRewardTypes reward : 3;
     TArtifact artifact : 10;
 };
+
+// The word of an object that has no data of its own. In a cell whose object
+// is found by an index it means that there is no such object.
+const u32 NO_EXTRA_INFO = 0xffffffff;
+// In place of an index into the map's objects.
+const i32 NO_OBJECT_INDEX = -1;
 
 // Map cells and objects share a single word of type-specific data.
 struct ExtraInfoUnion {
@@ -752,11 +769,16 @@ private:
 public:
     // Templates from objects.txt, grouped by object class.
     std::vector<CObjectType> m_objectTypeTemplates[ADVENTURE_OBJECT_TRAIT_COUNT];
+    // A map is loaded: the cells exist.
+    bool has_cells() const { return cellData != NULL; }
     i32 GetMapSize() const;
     const NewmapCell* cell(i32 x, i32 y, i32 z) const;
     NewmapCell* cell(i32 x, i32 y, i32 z);
     NewmapCell* cell(type_point point);
     i32 GetNumLevels();
+    bool contains(i32 x, i32 y, i32 z) const;
+    bool contains(type_point point) const;
+    bool names_cell(i32 x, i32 y, i32 z) const;
 
 private:
     const NewmapCell* zCell(i32 x, i32 y, i32 z) const;
@@ -881,7 +903,30 @@ public:
     i32 PlaceObject(i32 ObjectIndex, bool setExtraInfo);
 };
 
+inline i32 NewfullMap::GetMapSize() const { return Size; }
+
 inline i32 NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
+
+// Whether a point names a cell of this map.
+inline bool NewfullMap::contains(i32 x, i32 y, i32 z) const
+{
+    return x >= 0 && x < Size && y >= 0 && y < Size
+        && z >= 0 && z <= static_cast<i32>(HasTwoLevels);
+}
+
+inline bool NewfullMap::contains(type_point point) const
+{
+    return contains(point.x, point.y, point.z);
+}
+
+// Whether the sum that finds a place's cell stays inside the map cells. A
+// place left or right of the map still names a cell of a neighbouring row.
+inline bool NewfullMap::names_cell(i32 x, i32 y, i32 z) const
+{
+    const i32 levels = HasTwoLevels ? MAP_LEVELS_WITH_UNDERGROUND : MAP_LEVELS_SURFACE_ONLY;
+    const i32 index = x + y * Size + z * Size * Size;
+    return index >= 0 && index < Size * Size * levels;
+}
 
 inline const NewmapCell* NewfullMap::zCell(i32 x, i32 y, i32 z) const
 {

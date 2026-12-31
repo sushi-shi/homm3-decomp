@@ -25,6 +25,7 @@ target_sources(GameRules PRIVATE
   objnames.cpp
   ../Editor/random_object_placer.cpp
   ../Editor/rmg.cpp
+  ../Editor/rmg_mirror.cpp
   ../Editor/rmg_river.cpp
   ../Editor/rmg_road.cpp
   ../Editor/rmg_support.cpp
@@ -45,6 +46,9 @@ target_sources(Heroes3 PRIVATE
   ai_tactical.cpp
   army.cpp
   armygrp.cpp
+  armyshortcuts.cpp
+  artifactpicture.cpp
+  backpackwindow.cpp
   basemgr.cpp
   binkmanager.cpp
   ../ResourceManager/bitmap16.cpp
@@ -62,6 +66,7 @@ target_sources(Heroes3 PRIVATE
   campaignmovie.cpp
   campaignmusic.cpp
   campaignwindow.cpp
+  canvas.cpp
   castle.cpp
   cmbtmgr.cpp
   combatcontrolsubwindow.cpp
@@ -88,9 +93,17 @@ target_sources(Heroes3 PRIVATE
   fly.cpp
   ../ResourceManager/font.cpp
   game.cpp
+  gamefolders.cpp
   gametypewindow.cpp
   ../ResourceManager/genericresource.cpp
   global.cpp
+  hdbutton.cpp
+  hdheropicker.cpp
+  hdini.cpp
+  hdoptions.cpp
+  hdscenario.cpp
+  hdtext.cpp
+  hdwindow.cpp
   hero.cpp
   hexcell.cpp
   hillfortwindow.cpp
@@ -107,7 +120,9 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
+  mapconsistency.cpp
   maptext.cpp
+  mirroredmap.cpp
   misc.cpp
   monframeinfo.cpp
   mousemgr.cpp
@@ -133,8 +148,10 @@ target_sources(Heroes3 PRIVATE
   resourcedisplay.cpp
   ../ResourceManager/resourcemanager.cpp
   sacrifice_window.cpp
+  scalers.cpp
   ../ResourceManager/sample.cpp
   scenarioinfo.cpp
+  screengeometry.cpp
   search.cpp
   seerhuttext.cpp
   seerhut.cpp
@@ -148,6 +165,7 @@ target_sources(Heroes3 PRIVATE
   strip.cpp
   subwindow.cpp
   swapmgr.cpp
+  systemcursors.cpp
   systemoptionswindow.cpp
   text.cpp
   textscroller.cpp
@@ -170,4 +188,9 @@ target_sources(Heroes3 PRIVATE
   winmgr.cpp)
 
 target_link_libraries(Heroes3 PRIVATE GameRules GameTables PosixMain zlib)
+# The scripted test driver (docs/hd-testing.md).
+target_compile_definitions(Heroes3 PRIVATE HOMM3_TEST_DRIVER=$<BOOL:${HOMM3_TEST_DRIVER}>)
+if(HOMM3_TEST_DRIVER)
+  target_sources(Heroes3 PRIVATE testdriver.cpp testsetup.cpp)
+endif()
 homm3_platform_program(Heroes3 "Heroes III")

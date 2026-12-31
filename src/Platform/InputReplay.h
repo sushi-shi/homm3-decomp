@@ -6,7 +6,9 @@
 //     +40 left-down 320 240          clock from the start; "+n" is n after
 //     +40 left-up 320 240            the line before
 //     +500 click 100 200             left-down then left-up
-//     +100 right-down 50 60          right-up likewise
+//     +100 right-down 50 60          right-up, middle-down and middle-up
+//                                    likewise
+//     +100 wheel 100 200 -1          a notch towards the player
 //     +100 key-down Return           SDL key names; quote names with spaces
 //     +10 key-up Return
 //     +100 key-down A U+0444         and the character it typed in the
@@ -24,7 +26,8 @@
 //     0 date 1766400000              the time of day when the clock
 //                                    starts, in seconds since 1970
 //
-// Coordinates are those of the 800x600 screen. A key has its SDL name, so
+// Coordinates are those of the game's screen, 800x600 unless the HD
+// settings say otherwise. A key has its SDL name, so
 // the numbers of Platform/Input.h are in no file. Times may not decrease;
 // lines with the same time keep their order. A recording
 // (HOMM3_INPUT_RECORD) writes the same format with absolute times.
@@ -46,6 +49,9 @@ struct ReplayAction {
         LeftUp,
         RightDown,
         RightUp,
+        MiddleDown,
+        MiddleUp,
+        Wheel,
         KeyDown,
         KeyUp,
         Shot,
@@ -62,6 +68,8 @@ struct ReplayAction {
     Kind kind = Kind::Move;
     i32 x = 0;
     i32 y = 0;
+    // The turns of a wheel (Platform/Input.h).
+    i32 notches = 0;
     // The key name or the screenshot name.
     std::string name;
     // The character a key-down types, in Unicode; 0 leaves it to the game.

@@ -1,0 +1,14 @@
+# The saved game of the test town-army: 20 Troglodytes and 5 Harpies in the
+# town, the hero visiting it.
+include common/to-map
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+setup garrison 0 70 20
+setup garrison 1 72 5
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/save-game

@@ -45,8 +45,10 @@ const i16 FLAG_HEIGHT = 20;
 #define VOLUME_STEP_WIDTH 18
 #define VOLUME_STEP_HEIGHT 36
 
-// Artifact.def includes the equipment overlays.
+// Artifact.def includes the equipment overlays. ArtSlot.pcx, the empty slot
+// of the HD edition's windows, shows a pixel or two of itself round them.
 #define ARTIFACT_ICON_SIZE 44
+#define ARTIFACT_SLOT_SIZE (ARTIFACT_ICON_SIZE + 3)
 
 // Resource.def supplies square icons for trade and recruitment.
 #define RESOURCE_ICON_SIZE 32

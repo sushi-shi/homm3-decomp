@@ -8,12 +8,17 @@
 
 #include "exec.h"
 #include "game.h"
+#include "hdoptions.h"
+#include "hdwindow.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
+#include "testdriver.h"
+#include "truecolor.h"
 #include "wingraph.h"
 #include "winmgr.h"
 #include "messages.h"
@@ -22,6 +27,7 @@
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Random.h"
+#include "Platform/Scaling.h"
 
 static bool AppInit();
 static void AppEvent(const platform::InputEvent& event);
@@ -32,6 +38,13 @@ i32 PLATFORM_CALL AppMain(const char* commandLine)
 {
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
+    // The HD settings come first: they decide the rest of the start-up.
+    gHDOptions.Load(commandLine);
+    SetTrueColorScreen(gHDOptions.presentationMode >= GRAPHICS_MODE_DIRECTDRAW_32);
+    if (gHDOptions.active)
+        platform::setScaling(gHDOptions.scaling);
+    InitScreenGeometry();
+    HDStartUp();
     if (!EarlySetup())
         return 0;
     if (!AppInit())
@@ -51,6 +64,10 @@ static bool AppInit()
     platform::WindowSetup setup;
     setup.title = szTitle;
     setup.fullScreen = gConfig.wc.bFullScreen != 0;
+    setup.maximized = gHDOptions.active && gHDOptions.maximizedMode;
+    setup.screen.width = gScreen.width;
+    setup.screen.height = gScreen.height;
+    setup.screen.trueColor = TrueColorScreen();
     setup.menu = gDefaultMenu;
     if (!platform::openWindow(setup))
         return false;
@@ -67,6 +84,8 @@ static void PLATFORM_CALL KeepSoundPlaying()
 // What the game does with one event of the window.
 static void AppEvent(const platform::InputEvent& event)
 {
+    if (HandleWindowRules(event))
+        return;
     switch (event.kind) {
         case platform::inputKeyDown:
             KeyboardMessageHandler(MESSAGE_KEY_DOWN, event);
@@ -78,7 +97,11 @@ static void AppEvent(const platform::InputEvent& event)
             MouseMessageHandler(MESSAGE_MOUSE_MOVE, event);
             break;
         case platform::inputLeftDown:
-            MouseMessageHandler(MESSAGE_LEFT_BUTTON_DOWN, event);
+            // In a choice box of the HD edition a double click confirms.
+            if (event.doubleClick && DoubleClickConfirmsDialog())
+                HDPushKeyPress(KEYCODE_ENTER);
+            else
+                MouseMessageHandler(MESSAGE_LEFT_BUTTON_DOWN, event);
             break;
         case platform::inputLeftUp:
             MouseMessageHandler(MESSAGE_LEFT_BUTTON_UP, event);
@@ -89,8 +112,14 @@ static void AppEvent(const platform::InputEvent& event)
         case platform::inputRightUp:
             MouseMessageHandler(MESSAGE_RIGHT_BUTTON_UP, event);
             break;
+        case platform::inputMiddleDown:
+        case platform::inputMiddleUp:
+        case platform::inputWheel:
+            HDMouseMessageHandler(event);
+            break;
         case platform::inputFocusGained:
             gbForegroundApp = true;
+            UpdatePointerConfinement();
             if (bWasInactive) {
                 g_musicWasPlaying = false;
                 // Retail bug: this plays the last track even if the
@@ -106,6 +135,7 @@ static void AppEvent(const platform::InputEvent& event)
             break;
         case platform::inputFocusLost:
             gbForegroundApp = false;
+            UpdatePointerConfinement();
             if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
                 g_musicWasPlaying = true;
             gpSoundManager->PauseSamples();
@@ -139,6 +169,8 @@ void AppExit()
     CleanUpMenus();
 }
 
+i32 TNoIdleWait::s_count = 0;
+
 // A minimized local game waits for events. A network game must
 // continue even when minimized.
 void Process1WindowsMessage()
@@ -149,13 +181,20 @@ void Process1WindowsMessage()
     for (;;) {
         while (platform::nextInput(event))
             AppEvent(event);
-        if (!platform::isMinimized() || gbRemoteOn)
+        if (!platform::isMinimized() || gbRemoteOn || TNoIdleWait::Any())
             break;
         do {
             platform::waitForInput(event);
             AppEvent(event);
         } while (platform::isMinimized() && !gbRemoteOn);
     }
+#if HOMM3_TEST_DRIVER
+    // What the script does now is handled in the same frame.
+    TestDriverFrame();
+    if (TestDriverActive())
+        while (platform::nextInput(event))
+            AppEvent(event);
+#endif
     VideoNextFrame();
     insideProcessMessage = false;
 }
@@ -259,6 +298,10 @@ static void SetMenus(platform::Menu menu, i32 enabled)
 
 u32 GameTime::Get()
 {
+#if HOMM3_TEST_DRIVER
+    if (TestDriverActive())
+        return TestDriverTime();
+#endif
     return platform::milliseconds();
 }
 

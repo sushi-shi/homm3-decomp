@@ -17,6 +17,18 @@
 #include "textwdgt.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "screengeometry.h"
+
+// The popups' sizes; the list of teams is as tall as its rows.
+enum EPopupSize {
+    BONUS_POPUP_WIDTH = 200,
+    BONUS_POPUP_HEIGHT = 150,
+    HERO_POPUP_WIDTH = 300,
+    HERO_POPUP_HEIGHT = 256,
+    TOWN_POPUP_WIDTH = 256,
+    TOWN_POPUP_HEIGHT = 320,
+    TEAM_POPUP_WIDTH = 256
+};
 
 // The popup borrows both kinds of artwork from the selection
 // window. Each widget draws relative to its parent.
@@ -160,7 +172,8 @@ CBonusDlg::CBonusDlg(bool newGameMode)
 bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, i32 frame,
                           const char* botTitle, const char* description)
 {
-    if (!Setup((SCREEN_WIDTH - 200) / 2, (SCREEN_HEIGHT - 150) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - BONUS_POPUP_WIDTH) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - BONUS_POPUP_HEIGHT) / 2,
                200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
@@ -176,7 +189,8 @@ bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, i32 frame,
 bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage,
                           const char* botTitle, const char* description)
 {
-    if (!Setup((SCREEN_WIDTH - 200) / 2, (SCREEN_HEIGHT - 150) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - BONUS_POPUP_WIDTH) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - BONUS_POPUP_HEIGHT) / 2,
                200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
@@ -200,7 +214,8 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName,
 {
     char sTemp[256];
 
-    if (!Setup((SCREEN_WIDTH - 300) / 2, (SCREEN_HEIGHT - 256) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - HERO_POPUP_WIDTH) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - HERO_POPUP_HEIGHT) / 2,
                300, 256))
         return false;
 
@@ -242,7 +257,8 @@ CTownDlg::CTownDlg(bool newGameMode)
 // The labels start 10 pixels left of each picture and span 52 pixels.
 bool CTownDlg::CreateWin(CSprite* town, i32 frame, TTownType townType)
 {
-    if (!Setup((SCREEN_WIDTH - 256) / 2, (SCREEN_HEIGHT - 320) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - TOWN_POPUP_WIDTH) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - TOWN_POPUP_HEIGHT) / 2,
                256, 320))
         return false;
 
@@ -316,7 +332,8 @@ CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
 bool CTeamAlignmentDlg::CreateWin()
 {
     i32 dialogHeight = ((teamCount * 50 + 56) / EDGE_SIZE + 1) * EDGE_SIZE;
-    if (!Setup((SCREEN_WIDTH - 256) / 2, (SCREEN_HEIGHT - dialogHeight) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - TEAM_POPUP_WIDTH) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - dialogHeight) / 2,
                256, dialogHeight))
         return false;
 

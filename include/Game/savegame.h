@@ -61,6 +61,18 @@ extern i32 giNumHumanPlayers;
 // Loading a save restores these player flags for the selection window.
 extern i32 g_wasHuman[kNumPlayers];
 
+// With HD+ a save holds nothing but the game: the bytes the game leaves
+// unset (reserved bytes, the ends of name buffers, the ends of the
+// players' system ids, the unused bits of map points, the unused part of a
+// Seer's reward) are written as zeros, so two machines with the same game
+// write the same file. What loads is the same either way.
+bool DeterministicSaves();
+// Zero, for such a save, the bits of a map point that hold no coordinate:
+//
+//     bit   31  29      25             15   9          0
+//           | 0 | z(4)  | y(10)         | 0 | x(10)    |
+void ClearUnusedBits(type_point& point);
+
 class CMapHeaderData;
 class NewSMapHeader;
 struct t_hero_placeholder;

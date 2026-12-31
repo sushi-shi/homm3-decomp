@@ -95,6 +95,15 @@ public:
                         bool left_pane);
     void offering_click(i32 slot, bool right_click);
 
+    // Ctrl and a left click with nothing on the cursor (HD edition): an
+    // artifact of the hero goes straight to the first free place on the
+    // altar, an offering to the front of the backpack. War machines and
+    // the spell book on the doll stay. Each returns whether it took the
+    // click.
+    bool offer_from_doll(TArtifactSlot slot);
+    bool offer_from_backpack(i32 slot);
+    bool take_offering_back(i32 slot);
+
     virtual void DoModal(bool fadeIn);
     virtual i32 WindowHandler(message& msg);
     virtual i32 ExitDialog(message& msg);
@@ -102,6 +111,10 @@ public:
 
 private:
     bool add_artifact(type_artifact artifact, TArtifactSlot source);
+    enum { NO_FREE_OFFERING = -1 };
+    // The first free place on the altar, or NO_FREE_OFFERING.
+    i32 find_free_offering() const;
+    bool takes_quick_move(const type_artifact& artifact) const;
     void clear();
     void create_artifact_widgets(i32& widget_id, i32 cur_player);
     i32 create_creature_icons(
@@ -120,6 +133,8 @@ private:
     void set_artifact_mode();
     void set_creature_mode();
     void set_creature_sacrifice(i32 slot, i32 new_amount);
+    // Redraw what the hero carries and leads.
+    void show_hero_again();
     void update_backpack();
     void update_experience();
     void update_all_slots();
@@ -186,12 +201,22 @@ public:
     virtual void handle_widget_hover(widget* current_widget);
 
 private:
+    // Which of the two armies, armies[] and the widgets' first index.
+    enum EGroup {
+        NO_GROUP = -1,
+        LEFT_GROUP = 0,
+        RIGHT_GROUP = 1
+    };
     void create_creature_icons(
         i32 icon_x, i32 icon_y, i32 columns, i32 rows,
         i32 group_number, i32 item_number, i32& widget_id,
         iconWidget** icon_widgets, iconWidget** selection_widgets,
         textWidget** text_widgets);
     void unselect();
+    // Ctrl and a click move a stack to the other side, Alt and a click
+    // join the stacks of its creature on this side (HD edition). Returns
+    // whether it took the click.
+    bool quick_creature_click(i32 side, i32 slot);
     void update(i32 group, i32 index);
     void update_buttons();
     static i32 handler(message& msg);

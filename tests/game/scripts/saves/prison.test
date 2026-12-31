@@ -1,0 +1,6 @@
+# The saved game of the test prison, on the map Judgement Day: the hero stands
+# below a prison. Its hero, Sorsha, is an expert of Scouting.
+include common/to-map
+setup skill 3 3 5
+setup move 21 32 0
+include common/save-game

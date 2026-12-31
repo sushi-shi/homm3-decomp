@@ -29,6 +29,8 @@ enum ESoundChannel {
 #define SOUND_CHANNEL_EFFECTS 3
 #define SAMPLE_HANDLE_CAPACITY 14
 #define VOLUME_STEPS 10
+// The volume setting below the first step: silence.
+#define VOLUME_OFF 0
 #define BUTTON_CLICK_VOLUME 64
 // The pickup sounds run from pickup01.82M through pickup07.82M.
 #define PICKUP_SAMPLE_COUNT 7
@@ -42,6 +44,17 @@ void ClearMemSample(SAMPLE2 sample2);
 void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
 void launch_sample(const char* sample_name, i32 max_time = -1,
                    i32 channel = SOUND_CHANNEL_EFFECTS);
+
+// The HD edition never holds the game up while a sound plays. A sample
+// the game would wait for plays on its own and is released when it ends:
+// LoadPlaySample hands it to launch_sample and returns NULL_SAMPLE2, so
+// the caller's WaitEndSample and ClearMemSample have nothing to do, and
+// soundManager::WaitSample returns at once.
+bool SoundsPlayWithoutWaiting();
+// Load a sample and start it on a channel. The caller keeps it: it waits
+// for the sample or releases it with ClearMemSample.
+SAMPLE2 LoadPlaySampleOn(const char* cSampleName, i32 channel);
+bool SampleIsPlaying(SAMPLE2 sample2);
 
 // ConvertVolume scales music and effects with separate settings.
 enum EVolumeType {
@@ -102,6 +115,7 @@ public:
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     i32 MusicPlaying();
+    i32 MusicStreamStatus();
     void StartMP3(const char* filename, i32 loopCount = MILES_LOOP_FOREVER,
                   bool bStopSamples = true);
     void StopMP3();
@@ -113,12 +127,33 @@ public:
     void SetMusicVolume();
     i32 ConvertVolume(i32 iVolumeValue, i32 iVolumeType);
     void ThreadStopMP3();
+
+    // A track queued behind a sample that the queue keeps: it starts once
+    // the sample has ended, or when maxWaitMs have passed. The HD
+    // edition's battles queue their music behind the opening fanfare.
+    void QueueMP3AfterSample(SAMPLE2 cue, const char* filename, i32 maxWaitMs);
+    // Once the sample has ended, release it and start the track (only if
+    // play is true); while it plays, do nothing.
+    void StartQueuedMP3(bool play);
+    // Empty the queue at once, releasing its sample.
+    void CancelQueuedMP3();
+
+private:
+    SAMPLE2 m_musicCue;
+    u32 m_musicCueDeadline;
+    char m_queuedMusic[260];
 };
 
 // A nonzero value disables sound.
 extern i32 gbNoSound;
 
 extern platform::Music MP3stream;
+
+// The battles' music runs from combat01.mp3 through combat04.mp3.
+#define BATTLE_MUSIC_COUNT 4
+
+// MusicStreamStatus when no music stream is open.
+#define MUSIC_STREAM_NONE (-1)
 
 // Only Water through Underground index ambientFile. Rock has ID 0
 // and leaves the current track playing.

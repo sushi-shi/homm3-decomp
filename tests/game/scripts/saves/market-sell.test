@@ -1,0 +1,27 @@
+# The saved game of the test market-sell: a Tower town with every building,
+# visited by a hero with an artifact in the fifth miscellaneous slot, one
+# in the first and nine in the backpack.
+include common/to-map
+setup town 2
+key t
+wait idle 500
+key enter
+# The Wall of Knowledge greets the visiting hero, once.
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+setup artifact 63 18
+setup artifact 50 9
+setup artifact 1 pack 15
+setup artifact 10 pack
+setup artifact 11 pack
+setup artifact 12 pack
+setup artifact 13 pack
+setup artifact 14 pack
+setup artifact 15 pack
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/save-game

@@ -19,6 +19,7 @@
 #include "difficulty.h"
 #include "game.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "kb.h"
 #include "misc.h"
@@ -1604,9 +1605,12 @@ TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) cons
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
-        // Retail bug: neutral creatures have alignment -1, which the bitset
-        // refuses with an exception. When a computer hero with the Angelic
-        // Alliance weighs up a neutral stack, the game crashes.
+        // Neutral creatures have alignment -1 and count as not allied. The
+        // original looked them up past the end of the bitset, whose check
+        // throws: a computer hero with the Angelic Alliance meeting
+        // neutral creatures in an army ended the game.
+        if (alignment < 0)
+            return alignment;
 #if HOMM3_FIX_BUGS
         if (alignment != eTownNeutral && alliedAlignments[alignment]) {
 #else
@@ -2189,11 +2193,25 @@ void AI_consolidate_army(armyGroup& current_army)
     }
 }
 
+namespace {
+// A stack taken out to be placed again, sorted by speed.
+struct TArrangedStack {
+    TCreatureType type;
+    i32 value;
+    i32 amount;
+
+    bool operator<(const TArrangedStack& arg) const
+    {
+        return value < arg.value;
+    }
+};
+}
+
 void AI_arrange_army(armyGroup& current_army)
 {
     i32 i;
-    type_creature_value creature_info;
-    std::vector<type_creature_value> creatures;
+    TArrangedStack creature_info;
+    std::vector<TArrangedStack> creatures;
     i32 slot;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (current_army.armies[i] != eCreatureNone) {
@@ -2258,6 +2276,11 @@ static i32 split_army(armyGroup& current_army, i16 index, i16 limit,
     army_type = current_army.armies[index];
     value = akCreatureTypeTraits[army_type].AI_value
         * current_army.numTroops[index];
+    // With a limit of zero (an enemy worth nothing after the heroes'
+    // ratio, or a product that truncates to zero) the stack splits as far
+    // as the slots allow. The original divided by zero.
+    if (limit == 0)
+        limit = 1;
     pieces = value / limit;
     if (pieces > open_slots + 1)
         pieces = open_slots + 1;
@@ -3259,8 +3282,8 @@ static bool attempt_teleport(hero* current_hero,
                 will_teleport = true;
             if (!path[i].can_stop)
                 continue;
-            if (abs(path[i].x - start_point.x) > advManager::HERO_VIEW_TILE_X
-                || abs(path[i].y - start_point.y) > advManager::HERO_VIEW_TILE_Y
+            if (abs(path[i].x - start_point.x) > advManager::DIMENSION_DOOR_REACH_X
+                || abs(path[i].y - start_point.y) > advManager::DIMENSION_DOOR_REACH_Y
                 || path[i].z != start_point.z)
                 continue;
             if (gpGame->get_cell(path[i])->is_trigger)

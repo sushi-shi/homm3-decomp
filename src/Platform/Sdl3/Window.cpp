@@ -1,7 +1,12 @@
-// The window, its 16-bit screen and its input through SDL3, with the
-// replay, recording and screenshot hooks.
+// The window, its screen and its input through SDL3, with the replay,
+// recording and screenshot hooks.
 #include "../Window.h"
+#include "Platform/Clipboard.h"
 #include "Platform/Input.h"
+#include "Platform/Pointer.h"
+#include "Platform/Scaling.h"
+
+#include "Programs.h"
 
 #include "../Host.h"
 #include "../InputReplay.h"
@@ -200,17 +205,35 @@ std::uint32_t typedBy(const SDL_KeyboardEvent& event)
 SDL_Window* g_window = nullptr;
 SDL_Renderer* g_renderer = nullptr;
 SDL_Texture* g_texture = nullptr;
-std::vector<std::uint16_t> g_screen(kWidth * kHeight);
+// In place of the renderer and its texture for a filter that needs them.
+SDL_GLContext g_context = nullptr;
+std::unique_ptr<Programs> g_programs;
+// None leaves the scaling to the system's own way.
+std::optional<Scaling> g_scaling;
+
+ScreenFormat g_format;
+
+// Whole 32-bit words, two pixels of 16 bits each.
+std::size_t screenWords(const ScreenFormat& format)
+{
+    const std::size_t pixels = static_cast<std::size_t>(format.width) * format.height;
+    return format.trueColor ? pixels : (pixels + 1) / 2;
+}
+std::vector<std::uint32_t> g_screen(screenWords(g_format));
 bool g_dirty = true;
 std::uint64_t g_changedAt = 0;
 bool g_minimized = false;
 bool g_sdlVideo = false;
 
 std::deque<InputEvent> g_events;
+// The test driver plays (giveInput).
+bool g_inputGiven = false;
 bool g_shiftDown = false;
 bool g_controlDown = false;
 bool g_altDown = false;
-ScreenPoint g_pointer = { kWidth / 2, kHeight / 2 };
+bool g_keyDown[keyF12 + 1];
+bool g_buttonDown[buttonMiddle + 1];
+ScreenPoint g_pointer = { g_format.width / 2, g_format.height / 2 };
 
 struct Replay {
     std::vector<ReplayAction> actions;
@@ -282,11 +305,49 @@ void moveTo(i32 x, i32 y)
 
 // A press is one more reading of the clock: recordings were made with it,
 // and they repeat only with the same number of readings (../Window.cpp).
-void press(InputKind kind, i32 x, i32 y)
+void press(InputKind kind, Button button, i32 x, i32 y)
+{
+    // Two presses of the left button are a double click with at most this
+    // much between them. A third press begins anew.
+    const std::uint32_t kDoubleClickTime = 500;
+    const i32 kDoubleClickRoom = 2;
+    static bool pressedOnce = false;
+    static std::uint32_t pressedAt = 0;
+    static ScreenPoint pressedOn = { 0, 0 };
+
+    moveTo(x, y);
+    const std::uint32_t now = host::ticks();
+    g_buttonDown[button] = true;
+    pointerEvent(kind, x, y);
+    if (button != buttonLeft) {
+        pressedOnce = false;
+        return;
+    }
+    const bool second = pressedOnce && now - pressedAt <= kDoubleClickTime
+        && std::abs(x - pressedOn.x) <= kDoubleClickRoom
+        && std::abs(y - pressedOn.y) <= kDoubleClickRoom;
+    g_events.back().doubleClick = second;
+    pressedOnce = !second;
+    pressedAt = now;
+    pressedOn = { x, y };
+}
+
+void release(InputKind kind, Button button, i32 x, i32 y)
 {
     moveTo(x, y);
-    host::ticks();
+    g_buttonDown[button] = false;
     pointerEvent(kind, x, y);
+}
+
+void holdKey(Key key, bool down)
+{
+    if (key == keyLeftShift || key == keyRightShift)
+        g_shiftDown = down;
+    else if (key == keyControl)
+        g_controlDown = down;
+    else if (key == keyAlt)
+        g_altDown = down;
+    g_keyDown[key] = down;
 }
 
 void keyEvent(SDL_Scancode scancode, bool down, u32 typed)
@@ -294,12 +355,7 @@ void keyEvent(SDL_Scancode scancode, bool down, u32 typed)
     const std::optional<Key> key = lookUp(scancode);
     if (!key)
         return;
-    if (*key == keyLeftShift || *key == keyRightShift)
-        g_shiftDown = down;
-    else if (*key == keyControl)
-        g_controlDown = down;
-    else if (*key == keyAlt)
-        g_altDown = down;
+    holdKey(*key, down);
     InputEvent event = {};
     event.kind = down ? inputKeyDown : inputKeyUp;
     event.key = *key;
@@ -322,18 +378,27 @@ void apply(const ReplayAction& action)
         pointerEvent(inputPointerMove, action.x, action.y);
         break;
     case ReplayAction::Kind::LeftDown:
-        press(inputLeftDown, action.x, action.y);
+        press(inputLeftDown, buttonLeft, action.x, action.y);
         break;
     case ReplayAction::Kind::LeftUp:
-        moveTo(action.x, action.y);
-        pointerEvent(inputLeftUp, action.x, action.y);
+        release(inputLeftUp, buttonLeft, action.x, action.y);
         break;
     case ReplayAction::Kind::RightDown:
-        press(inputRightDown, action.x, action.y);
+        press(inputRightDown, buttonRight, action.x, action.y);
         break;
     case ReplayAction::Kind::RightUp:
+        release(inputRightUp, buttonRight, action.x, action.y);
+        break;
+    case ReplayAction::Kind::MiddleDown:
+        press(inputMiddleDown, buttonMiddle, action.x, action.y);
+        break;
+    case ReplayAction::Kind::MiddleUp:
+        release(inputMiddleUp, buttonMiddle, action.x, action.y);
+        break;
+    case ReplayAction::Kind::Wheel:
         moveTo(action.x, action.y);
-        pointerEvent(inputRightUp, action.x, action.y);
+        pointerEvent(inputWheel, action.x, action.y);
+        g_events.back().notches = action.notches;
         break;
     case ReplayAction::Kind::KeyDown:
     case ReplayAction::Kind::KeyUp: {
@@ -444,7 +509,7 @@ void runRecording(Recording& recording, std::uint32_t now)
 // The host's input: to the game at once, or through a recording.
 void hostInput(const ReplayAction& action)
 {
-    if (g_replay)
+    if (g_replay || g_inputGiven)
         return;
     // Moves between two pumps are one, as in the original: a mouse that
     // reports a thousand times a second must not leave the game a queue of
@@ -469,9 +534,57 @@ ReplayAction hostAction(ReplayAction::Kind kind, i32 x = 0, i32 y = 0)
 {
     ReplayAction action;
     action.kind = kind;
-    action.x = std::clamp(x, 0, kWidth - 1);
-    action.y = std::clamp(y, 0, kHeight - 1);
+    action.x = std::clamp(x, 0, g_format.width - 1);
+    action.y = std::clamp(y, 0, g_format.height - 1);
     return action;
+}
+
+// The largest picture of the screen's proportions in the middle of the
+// window, or all of it (Scaling::keepAspect).
+PicturePlace picturePlace(i32 windowWidth, i32 windowHeight)
+{
+    PicturePlace place = { 0, 0, std::max(windowWidth, 1), std::max(windowHeight, 1) };
+    if (g_scaling && !g_scaling->keepAspect)
+        return place;
+    const double scale = std::min(static_cast<double>(place.width) / g_format.width,
+                                  static_cast<double>(place.height) / g_format.height);
+    place.width = std::max(SDL_lround(g_format.width * scale), 1L);
+    place.height = std::max(SDL_lround(g_format.height * scale), 1L);
+    place.left = (windowWidth - place.width) / 2;
+    place.top = (windowHeight - place.height) / 2;
+    return place;
+}
+
+// The screen's pixel under a place in the window. The pointer is at the
+// centre of its window pixel, which shows the game's pixel that the
+// nearest-neighbour scaling sampled there. Outside the picture it is
+// outside the screen too.
+ScreenPoint screenPixel(float x, float y)
+{
+    x += 0.5f;
+    y += 0.5f;
+    if (g_programs) {
+        i32 pixelWidth = 0;
+        i32 pixelHeight = 0;
+        SDL_GetWindowSizeInPixels(g_window, &pixelWidth, &pixelHeight);
+        const float density = SDL_GetWindowPixelDensity(g_window);
+        const PicturePlace place = picturePlace(pixelWidth, pixelHeight);
+        x = (x * density - place.left) * g_format.width / place.width;
+        y = (y * density - place.top) * g_format.height / place.height;
+    } else {
+        SDL_RenderCoordinatesFromWindow(g_renderer, x, y, &x, &y);
+    }
+    return { static_cast<i32>(SDL_floorf(x)), static_cast<i32>(SDL_floorf(y)) };
+}
+
+std::optional<Button> buttonOf(u8 button)
+{
+    switch (button) {
+    case SDL_BUTTON_LEFT: return buttonLeft;
+    case SDL_BUTTON_RIGHT: return buttonRight;
+    case SDL_BUTTON_MIDDLE: return buttonMiddle;
+    }
+    return std::nullopt;
 }
 
 // With a person at the controls the host's events are read at most once
@@ -543,34 +656,39 @@ void hostEvents()
             hostInput(action);
             break;
         }
-        case SDL_EVENT_MOUSE_MOTION:
+        // Outside the letterboxed picture the pointer holds to its edge
+        // (hostAction).
+        case SDL_EVENT_MOUSE_MOTION: {
+            const ScreenPoint place = screenPixel(event.motion.x, event.motion.y);
+            hostInput(hostAction(ReplayAction::Kind::Move, place.x, place.y));
+            break;
+        }
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP: {
-            // Render coordinates are the 800x600 screen's; outside the
-            // letterboxed picture they hold to its edge. The pointer is at
-            // the centre of its window pixel, which shows the game's pixel
-            // that the nearest-neighbour scaling sampled there.
-            if (event.type == SDL_EVENT_MOUSE_MOTION) {
-                event.motion.x += 0.5f;
-                event.motion.y += 0.5f;
-            } else {
-                event.button.x += 0.5f;
-                event.button.y += 0.5f;
-            }
-            SDL_ConvertEventToRenderCoordinates(g_renderer, &event);
-            float fx = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.x : event.button.x;
-            float fy = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.y : event.button.y;
-            i32 x = static_cast<i32>(SDL_floorf(fx));
-            i32 y = static_cast<i32>(SDL_floorf(fy));
-            if (event.type == SDL_EVENT_MOUSE_MOTION) {
-                hostInput(hostAction(ReplayAction::Kind::Move, x, y));
-            } else if (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT) {
-                bool right = event.button.button == SDL_BUTTON_RIGHT;
-                bool down = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
-                hostInput(hostAction(right ? (down ? ReplayAction::Kind::RightDown : ReplayAction::Kind::RightUp)
-                                           : (down ? ReplayAction::Kind::LeftDown : ReplayAction::Kind::LeftUp),
-                                     x, y));
-            }
+            static const ReplayAction::Kind kKinds[][2] = {
+                { ReplayAction::Kind::LeftUp, ReplayAction::Kind::LeftDown },
+                { ReplayAction::Kind::RightUp, ReplayAction::Kind::RightDown },
+                { ReplayAction::Kind::MiddleUp, ReplayAction::Kind::MiddleDown },
+            };
+            const std::optional<Button> button = buttonOf(event.button.button);
+            const ScreenPoint place = screenPixel(event.button.x, event.button.y);
+            if (button)
+                hostInput(hostAction(kKinds[*button][event.type == SDL_EVENT_MOUSE_BUTTON_DOWN],
+                                     place.x, place.y));
+            break;
+        }
+        // A touchpad turns the wheel by parts of a notch.
+        case SDL_EVENT_MOUSE_WHEEL: {
+            static float turned = 0.0f;
+            if (turned * event.wheel.y < 0.0f)
+                turned = 0.0f;
+            turned += event.wheel.y;
+            const ScreenPoint place = screenPixel(event.wheel.mouse_x, event.wheel.mouse_y);
+            ReplayAction action = hostAction(ReplayAction::Kind::Wheel, place.x, place.y);
+            action.notches = static_cast<i32>(turned);
+            turned -= action.notches;
+            if (action.notches)
+                hostInput(action);
             break;
         }
         default:
@@ -664,6 +782,10 @@ void shutdown()
             std::fclose(g_recording->plain);
         g_recording.reset();
     }
+    g_programs.reset();
+    if (g_context)
+        SDL_GL_DestroyContext(g_context);
+    g_context = nullptr;
     if (g_texture)
         SDL_DestroyTexture(g_texture);
     if (g_renderer)
@@ -678,42 +800,155 @@ void shutdown()
     g_sdlVideo = false;
 }
 
-std::uint16_t* screen()
+const ScreenFormat& format()
+{
+    return g_format;
+}
+
+i32 pixelSize()
+{
+    return g_format.trueColor ? 4 : 2;
+}
+
+void* screen()
 {
     return g_screen.data();
 }
 
 i32 screenPitch()
 {
-    return kWidth * 2;
+    return g_format.width * pixelSize();
 }
 
-bool open(const char* title, bool fullscreen)
+std::uint32_t screenColor(i32 x, i32 y)
 {
-    if (g_window)
+    const std::size_t at = static_cast<std::size_t>(y) * g_format.width + x;
+    if (g_format.trueColor)
+        return g_screen[at] & 0xffffff;
+    const std::uint32_t pixel = reinterpret_cast<const std::uint16_t*>(g_screen.data())[at];
+    const std::uint32_t r = pixel >> 11;
+    const std::uint32_t g = (pixel >> 5) & 0x3f;
+    const std::uint32_t b = pixel & 0x1f;
+    return ((r << 3 | r >> 2) << 16) | ((g << 2 | g >> 4) << 8) | (b << 3 | b >> 2);
+}
+
+namespace {
+
+bool isNeutral(const ScreenColors& colors)
+{
+    const ScreenColors neutral;
+    bool same = colors.hue == neutral.hue && colors.saturation == neutral.saturation;
+    for (i32 i = 0; i < ScreenColors::channelCount; ++i)
+        same = same && colors.inputLeft[i] == neutral.inputLeft[i]
+            && colors.inputRight[i] == neutral.inputRight[i] && colors.gamma[i] == neutral.gamma[i]
+            && colors.outputLeft[i] == neutral.outputLeft[i]
+            && colors.outputRight[i] == neutral.outputRight[i];
+    return same;
+}
+
+bool needsPrograms(const Scaling& scaling)
+{
+    return scaling.programs || scaling.filter > scalingLinear || !isNeutral(scaling.colors);
+}
+
+// The window drawn with OpenGL, or nothing left open.
+bool openPrograms(const char* title, i32 width, i32 height, SDL_WindowFlags flags)
+{
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    g_window = SDL_CreateWindow(title, width, height, flags | SDL_WINDOW_OPENGL);
+    g_context = g_window ? SDL_GL_CreateContext(g_window) : nullptr;
+    if (!g_context)
+        host::log("scaling: no OpenGL 3.2: %s", SDL_GetError());
+    else
+        g_programs = Programs::open(g_format, g_scaling->programLibrary);
+    if (g_programs) {
+        // The game draws when it has something new, on its own thread: it
+        // does not wait for the monitor.
+        SDL_GL_SetSwapInterval(0);
         return true;
-    const bool fills = fullscreen && !g_replay
-        && system::kWindow.fullScreen == system::FullScreen::ByGame;
-    const SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | system::kWindow.flags
-        | (fills ? SDL_WINDOW_FULLSCREEN : 0);
-    if (!SDL_CreateWindowAndRenderer(title, kWidth, kHeight, flags, &g_window, &g_renderer)) {
+    }
+    if (g_context)
+        SDL_GL_DestroyContext(g_context);
+    if (g_window)
+        SDL_DestroyWindow(g_window);
+    g_context = nullptr;
+    g_window = nullptr;
+    return false;
+}
+
+// What the renderer shows of the scaling: the nearest pixels or blended
+// ones, for the filters that it does not have too.
+void scaleRenderer()
+{
+    SDL_SetRenderLogicalPresentation(g_renderer, g_format.width, g_format.height,
+                                     g_scaling && !g_scaling->keepAspect
+                                         ? SDL_LOGICAL_PRESENTATION_STRETCH
+                                         : SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    SDL_SetTextureScaleMode(g_texture, !g_scaling ? system::kWindow.scaling
+                                : g_scaling->filter == scalingNearest ? SDL_SCALEMODE_NEAREST
+                                                                      : SDL_SCALEMODE_LINEAR);
+    if (g_scaling && needsPrograms(*g_scaling))
+        host::log("scaling: filter %d and the colors need OpenGL, %s in their place",
+                  g_scaling->filter,
+                  g_scaling->filter == scalingNearest ? "nearest pixels" : "linear");
+}
+
+bool openRenderer(const char* title, i32 width, i32 height, SDL_WindowFlags flags)
+{
+    if (!SDL_CreateWindowAndRenderer(title, width, height, flags, &g_window, &g_renderer)) {
         host::report("window", "SDL_CreateWindowAndRenderer: %s", SDL_GetError());
         return false;
     }
-    SDL_SetRenderLogicalPresentation(g_renderer, kWidth, kHeight,
-                                     SDL_LOGICAL_PRESENTATION_LETTERBOX);
-    host::log("window %s, renderer %s", fills ? "full screen" : "800x600",
-              SDL_GetRendererName(g_renderer));
-    // A full-screen game keeps the pointer on its screen; SDL lets it go while
-    // the window has no focus.
-    SDL_SetWindowMouseGrab(g_window, fills);
-    g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
-                                  SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);
+    g_texture = SDL_CreateTexture(g_renderer, g_format.trueColor ? SDL_PIXELFORMAT_XRGB8888
+                                                                 : SDL_PIXELFORMAT_RGB565,
+                                  SDL_TEXTUREACCESS_STREAMING, g_format.width, g_format.height);
     if (!g_texture) {
         host::report("window", "SDL_CreateTexture: %s", SDL_GetError());
         return false;
     }
-    SDL_SetTextureScaleMode(g_texture, system::kWindow.scaling);
+    scaleRenderer();
+    return true;
+}
+
+}
+
+bool open(const WindowSetup& setup)
+{
+    if (g_window)
+        return true;
+    g_format = setup.screen;
+    g_screen.assign(screenWords(g_format), 0);
+    g_pointer = { g_format.width / 2, g_format.height / 2 };
+    const bool fills = setup.fullScreen && !g_replay
+        && system::kWindow.fullScreen == system::FullScreen::ByGame;
+    const SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | system::kWindow.flags
+        | (fills ? SDL_WINDOW_FULLSCREEN : 0)
+        | (setup.maximized && !fills && !g_replay ? SDL_WINDOW_MAXIMIZED : 0);
+    // A window for a screen larger than the display is as large as fits.
+    i32 width = g_format.width;
+    i32 height = g_format.height;
+    const DisplayRoom room = openingRoom(true);
+    if (room.width > 0 && room.height > 0 && (width > room.width || height > room.height)) {
+        const double scale = std::min(static_cast<double>(room.width) / width,
+                                      static_cast<double>(room.height) / height);
+        width = std::max(static_cast<i32>(width * scale), 1);
+        height = std::max(static_cast<i32>(height * scale), 1);
+    }
+    if (!(g_scaling && needsPrograms(*g_scaling) && system::kWindow.programs
+          && openPrograms(setup.title, width, height, flags))
+        && !openRenderer(setup.title, width, height, flags))
+        return false;
+    host::log("window %s, screen %dx%d of %d bits, renderer %s",
+              fills ? "full screen" : (std::to_string(width) + "x" + std::to_string(height)).c_str(),
+              g_format.width, g_format.height, pixelSize() * 8,
+              g_programs ? "OpenGL" : SDL_GetRendererName(g_renderer));
+    // A full-screen game keeps the pointer on its screen; SDL lets it go while
+    // the window has no focus.
+    SDL_SetWindowMouseGrab(g_window, fills);
     g_dirty = true;
     return true;
 }
@@ -725,6 +960,41 @@ void setFullscreen(bool fullscreen)
     if (!SDL_SetWindowFullscreen(g_window, fullscreen))
         host::report("full screen", "%s: %s", fullscreen ? "on" : "off", SDL_GetError());
     SDL_SetWindowMouseGrab(g_window, fullscreen);
+}
+
+DisplayRoom openingRoom(bool maximized)
+{
+    SDL_Rect room = { 0, 0, 0, 0 };
+    if (g_sdlVideo) {
+        const SDL_DisplayID display = SDL_GetPrimaryDisplay();
+        if (!(maximized ? SDL_GetDisplayUsableBounds(display, &room)
+                        : SDL_GetDisplayBounds(display, &room)))
+            host::log("the display's size: %s", SDL_GetError());
+    }
+    return { room.w, room.h };
+}
+
+DisplayRoom shownSize()
+{
+    if (!g_window || g_minimized)
+        return { g_format.width, g_format.height };
+    i32 width = 0;
+    i32 height = 0;
+    SDL_GetWindowSizeInPixels(g_window, &width, &height);
+    const PicturePlace place = picturePlace(width, height);
+    return { place.width, place.height };
+}
+
+void confinePointer(bool confined)
+{
+    if (g_window && !g_replay)
+        SDL_SetWindowMouseGrab(g_window, confined);
+}
+
+void minimize()
+{
+    if (g_window && !g_replay && !SDL_MinimizeWindow(g_window))
+        host::log("SDL_MinimizeWindow: %s", SDL_GetError());
 }
 
 bool minimized()
@@ -760,7 +1030,7 @@ std::uint64_t g_lastPresent = 0;
 
 void present()
 {
-    if (!g_dirty || !g_texture || host::currentTask() != host::kMainTask)
+    if (!g_dirty || !g_window || host::currentTask() != host::kMainTask)
         return;
     if (!g_replay) {
         std::uint64_t now = SDL_GetTicksNS();
@@ -770,10 +1040,20 @@ void present()
     }
     g_dirty = false;
     std::int64_t before = trace::now();
-    if (!SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch())
-        || !SDL_RenderClear(g_renderer)
-        || !SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr)
-        || !SDL_RenderPresent(g_renderer))
+    bool shown;
+    if (g_programs) {
+        i32 width = 0;
+        i32 height = 0;
+        SDL_GetWindowSizeInPixels(g_window, &width, &height);
+        g_programs->draw(g_screen.data(), width, height, picturePlace(width, height), *g_scaling);
+        shown = SDL_GL_SwapWindow(g_window);
+    } else {
+        shown = SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch())
+            && SDL_RenderClear(g_renderer)
+            && SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr)
+            && SDL_RenderPresent(g_renderer);
+    }
+    if (!shown)
         host::report("screen", "cannot be shown: %s", SDL_GetError());
     trace::event("shown %d", static_cast<i32>(trace::now() - before));
 }
@@ -798,6 +1078,9 @@ void traceInput(const InputEvent& event)
     case inputLeftUp: trace::event("in left-up %d %d", event.x, event.y); break;
     case inputRightDown: trace::event("in right-down %d %d", event.x, event.y); break;
     case inputRightUp: trace::event("in right-up %d %d", event.x, event.y); break;
+    case inputMiddleDown: trace::event("in middle-down %d %d", event.x, event.y); break;
+    case inputMiddleUp: trace::event("in middle-up %d %d", event.x, event.y); break;
+    case inputWheel: trace::event("in wheel %d %d %d", event.x, event.y, event.notches); break;
     case inputKeyDown: trace::event("in key-down %d", static_cast<i32>(event.key)); break;
     case inputKeyUp: trace::event("in key-up %d", static_cast<i32>(event.key)); break;
     case inputFocusGained: trace::event("in focus 1"); break;
@@ -851,8 +1134,8 @@ bool saveScreen(const std::string& path)
     std::FILE* file = std::fopen(path.c_str(), "wb");
     if (!file)
         return false;
-    const i32 rowBytes = kWidth * 3;
-    const std::uint32_t imageBytes = rowBytes * kHeight;
+    const i32 rowBytes = (g_format.width * 3 + 3) & ~3;
+    const std::uint32_t imageBytes = rowBytes * g_format.height;
     u8 header[54] = { 'B', 'M' };
     auto put32 = [&](i32 at, std::uint32_t value) {
         for (i32 i = 0; i < 4; ++i)
@@ -861,23 +1144,19 @@ bool saveScreen(const std::string& path)
     put32(2, 54 + imageBytes);
     put32(10, 54);
     put32(14, 40);
-    put32(18, kWidth);
-    put32(22, kHeight);
+    put32(18, g_format.width);
+    put32(22, g_format.height);
     header[26] = 1;
     header[28] = 24;
     put32(34, imageBytes);
     std::fwrite(header, 1, sizeof(header), file);
     std::vector<u8> row(rowBytes);
-    for (i32 y = kHeight - 1; y >= 0; --y) {
-        const std::uint16_t* pixels = &g_screen[y * kWidth];
-        for (i32 x = 0; x < kWidth; ++x) {
-            std::uint16_t pixel = pixels[x];
-            i32 r = (pixel >> 11) & 0x1f;
-            i32 g = (pixel >> 5) & 0x3f;
-            i32 b = pixel & 0x1f;
-            row[x * 3 + 0] = static_cast<u8>((b << 3) | (b >> 2));
-            row[x * 3 + 1] = static_cast<u8>((g << 2) | (g >> 4));
-            row[x * 3 + 2] = static_cast<u8>((r << 3) | (r >> 2));
+    for (i32 y = g_format.height - 1; y >= 0; --y) {
+        for (i32 x = 0; x < g_format.width; ++x) {
+            const std::uint32_t color = screenColor(x, y);
+            row[x * 3 + 0] = static_cast<u8>(color);
+            row[x * 3 + 1] = static_cast<u8>(color >> 8);
+            row[x * 3 + 2] = static_cast<u8>(color >> 16);
         }
         std::fwrite(row.data(), 1, row.size(), file);
     }
@@ -897,7 +1176,113 @@ bool platform::isModifierDown(Modifier modifier)
     return false;
 }
 
+void platform::shutOutInput()
+{
+    window::g_inputGiven = true;
+}
+
+void platform::giveInput(const InputEvent& event)
+{
+    shutOutInput();
+    switch (event.kind) {
+    case inputKeyDown:
+    case inputKeyUp:
+        window::holdKey(event.key, event.kind == inputKeyDown);
+        break;
+    case inputLeftDown:
+    case inputLeftUp:
+        window::g_buttonDown[buttonLeft] = event.kind == inputLeftDown;
+        break;
+    case inputRightDown:
+    case inputRightUp:
+        window::g_buttonDown[buttonRight] = event.kind == inputRightDown;
+        break;
+    case inputMiddleDown:
+    case inputMiddleUp:
+        window::g_buttonDown[buttonMiddle] = event.kind == inputMiddleDown;
+        break;
+    default:
+        break;
+    }
+    if (event.kind >= inputPointerMove && event.kind <= inputWheel)
+        window::g_pointer = { event.x, event.y };
+    window::g_events.push_back(event);
+}
+
+bool platform::isKeyDown(Key key)
+{
+    return window::g_keyDown[key];
+}
+
+bool platform::isButtonDown(Button button)
+{
+    return window::g_buttonDown[button];
+}
+
 platform::ScreenPoint platform::pointerPosition()
 {
     return window::g_pointer;
+}
+
+// Scaling.h.
+void platform::setScaling(const Scaling& scaling)
+{
+    window::g_scaling = scaling;
+    if (window::g_renderer)
+        window::scaleRenderer();
+    window::g_dirty = true;
+}
+
+bool platform::hasScaling(ScalingFilter filter)
+{
+    if (window::g_programs)
+        return window::g_programs->has(filter);
+    return filter <= scalingLinear;
+}
+
+// Clipboard.h.
+std::string platform::clipboardText()
+{
+    char* text = SDL_GetClipboardText();
+    std::string copy = text ? text : "";
+    SDL_free(text);
+    return copy;
+}
+
+void platform::setClipboardText(const std::string& text)
+{
+    if (!SDL_SetClipboardText(text.c_str()))
+        host::log("SDL_SetClipboardText: %s", SDL_GetError());
+}
+
+// Pointer.h.
+struct platform::PointerPictureState {
+    SDL_Cursor* cursor;
+};
+
+platform::PointerPicture platform::createPointerPicture(const u32* pixels, i32 width, i32 height,
+                                                        i32 hotX, i32 hotY)
+{
+    SDL_Surface* surface = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_ARGB8888,
+                                                 const_cast<u32*>(pixels), width * 4);
+    SDL_Cursor* cursor = surface ? SDL_CreateColorCursor(surface, hotX, hotY) : nullptr;
+    SDL_DestroySurface(surface);
+    if (!cursor) {
+        host::log("a pointer of %d x %d: %s", width, height, SDL_GetError());
+        return nullptr;
+    }
+    return new PointerPictureState{ cursor };
+}
+
+void platform::releasePointerPicture(PointerPicture picture)
+{
+    if (!picture)
+        return;
+    SDL_DestroyCursor(picture->cursor);
+    delete picture;
+}
+
+void platform::usePointerPicture(PointerPicture picture)
+{
+    SDL_SetCursor(picture ? picture->cursor : SDL_GetDefaultCursor());
 }

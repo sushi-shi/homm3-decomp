@@ -5,8 +5,8 @@
                         [--languages /path/to/packs]
 
 BUNDLE is the folder of heroes3.html and the editors' pages. The game's folders
-that the programs read (Data, Maps, MP3, Games, Random_Maps, languages, in any
-letter case) go to BUNDLE/data/ as they are, with the two original editors,
+that the programs read (Data, Maps, MP3, Games, Random_Maps, languages and the
+HD mod's _HD3_Data, in any letter case) go to BUNDLE/data/ as they are, with the two original editors,
 h3maped.exe and h3ccmped.exe, whose pictures the pages of the editors show.
 data/index.json lists every file and its size. The page reads the files in pieces with HTTP range requests, so
 nothing is packed or loaded whole; any static server that answers range
@@ -26,7 +26,7 @@ import shutil
 import sys
 from pathlib import Path
 
-FOLDERS = ("data", "maps", "mp3", "games", "random_maps", "languages")
+FOLDERS = ("data", "maps", "mp3", "games", "random_maps", "languages", "_hd3_data")
 # Beside the folders, if they are there.
 PROGRAMS = ("h3maped.exe", "h3ccmped.exe")
 REQUIRED = ("Data/H3bitmap.lod", "Data/H3sprite.lod", "Data/Heroes3.snd")

@@ -120,7 +120,7 @@
     // The top folders of an installation the program reads, in any case, and the
     // files beside them: the original editors, for their pictures.
     const kFolders = kIsEditor ? ['data', 'maps']
-      : ['data', 'maps', 'mp3', 'games', 'random_maps', 'languages'];
+      : ['data', 'maps', 'mp3', 'games', 'random_maps', 'languages', '_hd3_data'];
     const kFiles = kIsEditor ? ['h3maped.exe', 'h3ccmped.exe'] : [];
     // Without these the program cannot start.
     const kRequired = ['Data/H3bitmap.lod', 'Data/H3sprite.lod', ...(kIsEditor ? [] : ['Data/Heroes3.snd'])];

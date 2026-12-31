@@ -174,7 +174,7 @@ void TObjectPaletteWnd::_drawTool(i32 tool)
     _m_backBuffer.fillRect(frame.x, frame.y, frame.width, frame.height, kWindowFramePixel);
     _m_backBuffer.fillRect(frame.x + 1, frame.y + 1, frame.width - 2, frame.height - 2, background);
 
-    void (CSprite::*pfnDraw)(i32, i32, i32, i32, i32, u16*, i32, i32, i32, i32, i32, u16, bool) const =
+    void (CSprite::*pfnDraw)(i32, i32, i32, i32, i32, TScreenPixels, i32, i32, i32, i32, i32, u16, bool) const =
         &CSprite::DrawAdvObjWithFlag;
     if (!bEnabled)
         pfnDraw = &CSprite::DrawAdvObjWithFlagAlpha;

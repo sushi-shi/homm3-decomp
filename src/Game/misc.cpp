@@ -8,6 +8,8 @@
 #include "misc.h"
 
 #include "combatoptionswindow.h"
+#include "gamefolders.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -42,6 +44,32 @@ i32 SafeRandom(i32 min, i32 max)
     return result;
 }
 
+// A roll that only changes what this machine shows or plays: battle
+// music, fidgets, lightning, animated icons. Every machine of a network
+// game must draw the game's rolls in the same order, but these run a
+// different number of times on each (another frame rate, the music
+// switched off), so the original fell out of step. With HD+ they draw
+// from a sequence of their own in network games, made like the C
+// library's, seeded from the clock.
+i32 DisplayRandom(i32 min, i32 max)
+{
+    if (!gbRemoteOn || !gHDOptions.hdPlus)
+        return Random(min, max);
+    if (max == min)
+        return max;
+    if (max < min)
+        return min;
+    // The game's rand (Platform/Random.h) multiplies its state, adds to it
+    // and answers the bits from the 16th up.
+    const u32 multiplier = 214013U;
+    const u32 increment = 2531011U;
+    const i32 answerShift = 16;
+    static u32 state = GameTime::Get();
+    state = state * multiplier + increment;
+    const i32 value = static_cast<i32>((state >> answerShift) & platform::MSVC_RAND_MAX);
+    return value % (max - min + 1) + min;
+}
+
 i32 Random(i32 min, i32 max)
 {
     if (max == min)
@@ -59,7 +87,10 @@ void GenerateUniqueSystemID()
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    i32 value = 0;
+    // The original added the clock three times into a signed number. On a
+    // computer up for more than eight days that turned negative, and the
+    // characters were read from in front of the table.
+    u32 value = 0;
     value += Random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[2] = characters[value % numCharacters];
     value += Random(1, 999999) + GameTime::Get();
@@ -230,6 +261,80 @@ static const char* const g_prefUniqueSystemId =
 static const char* const g_prefShowIntro =
     "Show Intro";
 
+// Where the preferences are kept. The original game keeps them under
+// the settings key above. With the HD data folder and its setting
+// Sys.WriteToIniInsteadRegistry (on by default) every value name is a
+// key of the player's settings file instead, _HD3_Data\Settings\sod.ini:
+//
+//     <Music Volume> = 5
+//     <Network Default Name> = "Player"
+//
+// A value the file lacks, or a key without a value, reads as missing, so
+// the game keeps its default. Opening rereads the file and closing writes
+// it, so copies of the game running side by side see each other's
+// preferences.
+static bool OpenPreferences(bool create, platform::Settings* key)
+{
+    if (gHDOptions.PreferencesInSettingsFile()) {
+        *key = NULL;
+        gHDOptions.ReloadSettings();
+        return true;
+    }
+    if (create)
+        return platform::createSettings(g_prefRegKey, key);
+    return platform::openSettings(g_prefRegKey, key);
+}
+
+// A number in the file reads as up to *size bytes, a string as up to
+// *size bytes, its terminator included when there is room. *size becomes
+// the count copied.
+static bool ReadPreference(platform::Settings key, const char* name, void* data, u32* size)
+{
+    if (!gHDOptions.PreferencesInSettingsFile())
+        return platform::readSetting(key, name, data, size);
+    const THDIni& settings = gHDOptions.Settings();
+    if (settings.ValueCount(name) <= 0)
+        return false;
+    const char* text = settings.GetString(name, ONLY_VALUE, NULL);
+    if (text) {
+        const u32 length = strlen(text) + 1;
+        *size = length < *size ? length : *size;
+        memcpy(data, text, *size);
+    } else {
+        const i32 number = settings.GetInt(name, ONLY_VALUE, 0);
+        const u32 length = sizeof(number);
+        *size = length < *size ? length : *size;
+        memcpy(data, &number, *size);
+    }
+    return true;
+}
+
+// The number is in the four bytes that the pointer names.
+static void WriteNumberPreference(platform::Settings key, const char* name, const void* number)
+{
+    if (gHDOptions.PreferencesInSettingsFile())
+        gHDOptions.Settings().SetInt(name, ONLY_VALUE, *static_cast<const i32*>(number));
+    else
+        platform::writeNumber(key, name, number);
+}
+
+static void WriteTextPreference(platform::Settings key, const char* name, const char* text,
+                                u32 size)
+{
+    if (gHDOptions.PreferencesInSettingsFile())
+        gHDOptions.Settings().SetString(name, ONLY_VALUE, text);
+    else
+        platform::writeText(key, name, text, size);
+}
+
+static void ClosePreferences(platform::Settings key)
+{
+    if (gHDOptions.PreferencesInSettingsFile())
+        gHDOptions.SaveSettings();
+    else
+        platform::closeSettings(key);
+}
+
 void SetGameDefaults()
 {
     SetDefaultSystemOptions();
@@ -249,9 +354,26 @@ void SetGameDefaults()
         "\\");
 
     platform::Settings key = NULL;
-    if (platform::openSettings(g_prefRegKey, &key)) {
-        platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
-        platform::closeSettings(key);
+    if (OpenPreferences(false, &key)) {
+        WriteTextPreference(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
+        ClosePreferences(key);
+    }
+
+    // A new installation of the HD edition starts in a window unless its
+    // settings say otherwise, with the fastest combat, the hex grid, the
+    // movement shadow and the hex under the pointer shown, the verbose
+    // creature panel and no automatic spells. It skips the first-run
+    // video speed test and the compulsory intro.
+    if (gHDOptions.active) {
+        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen,
+                                                               ONLY_VALUE, false);
+        gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
+        gConfig.AutoSpells = false;
+        gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
+        gConfig.iCombatGridLevel = COMBAT_SHADE_MOVEMENT;
+        gConfig.bCombatShowMouseHex = true;
+        gConfig.bCombatShowEntireGrid = true;
+        gbFirstTimeThrough = false;
     }
 }
 
@@ -289,9 +411,9 @@ static u32 readRegistryDword(platform::Settings key, const char* name,
 {
     u32 value;
     u32 size = sizeof(value);
-    if (!platform::readSetting(key, name, &value, &size)) {
+    if (!ReadPreference(key, name, &value, &size)) {
         value = defaultValue;
-        platform::writeNumber(key, name, &value);
+        WriteNumberPreference(key, name, &value);
     }
     return value;
 }
@@ -305,75 +427,75 @@ static void ReadPrefsFromRegistry()
     u32 cbData;
     char appPath[260];
 
-    if (platform::createSettings(g_prefRegKey, &key)) {
+    if (OpenPreferences(true, &key)) {
         giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
 
         cbData = 4;
-        if (!platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
+        if (!ReadPreference(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
             memset(&gConfig, 0, sizeof(gConfig));
             SetGameDefaults();
-            platform::closeSettings(key);
+            ClosePreferences(key);
             WritePrefs();
             return;
         }
 
-        platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData);
-        platform::readSetting(key, g_prefSoundVolume, &gConfig.soundOn, &cbData);
-        platform::readSetting(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume, &cbData);
-        platform::readSetting(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume, &cbData);
-        platform::readSetting(key, g_prefWalkSpeed, &gConfig.walkSpeed[1], &cbData);
-        platform::readSetting(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0], &cbData);
-        platform::readSetting(key, g_prefShowRoute, &gConfig.ShowRoute, &cbData);
-        platform::readSetting(key, g_prefMoveReminder, &gConfig.MoveReminder, &cbData);
-        platform::readSetting(key, g_prefQuickCombat, &gConfig.QuickCombat, &cbData);
-        platform::readSetting(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles, &cbData);
-        platform::readSetting(key, g_prefTownOutlines, &gConfig.TownOutlines, &cbData);
-        platform::readSetting(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook, &cbData);
-        platform::readSetting(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed, &cbData);
-        platform::readSetting(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer, &cbData);
-        platform::readSetting(key, g_prefFirstTime, &gbFirstTimeThrough, &cbData);
-        platform::readSetting(key, g_prefTestDecomp, &giTestDecomp, &cbData);
-        platform::readSetting(key, g_prefTestRead, &giTestRead, &cbData);
-        platform::readSetting(key, g_prefTestBlit, &giTestBlit, &cbData);
-        platform::readSetting(key, g_prefBinkVideo, &gConfig.PreferBink, &cbData);
+        ReadPreference(key, g_prefMusicVolume, &gConfig.musicOn, &cbData);
+        ReadPreference(key, g_prefSoundVolume, &gConfig.soundOn, &cbData);
+        ReadPreference(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume, &cbData);
+        ReadPreference(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume, &cbData);
+        ReadPreference(key, g_prefWalkSpeed, &gConfig.walkSpeed[WALK_SPEED_HUMAN], &cbData);
+        ReadPreference(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[WALK_SPEED_COMPUTER], &cbData);
+        ReadPreference(key, g_prefShowRoute, &gConfig.ShowRoute, &cbData);
+        ReadPreference(key, g_prefMoveReminder, &gConfig.MoveReminder, &cbData);
+        ReadPreference(key, g_prefQuickCombat, &gConfig.QuickCombat, &cbData);
+        ReadPreference(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles, &cbData);
+        ReadPreference(key, g_prefTownOutlines, &gConfig.TownOutlines, &cbData);
+        ReadPreference(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook, &cbData);
+        ReadPreference(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed, &cbData);
+        ReadPreference(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer, &cbData);
+        ReadPreference(key, g_prefFirstTime, &gbFirstTimeThrough, &cbData);
+        ReadPreference(key, g_prefTestDecomp, &giTestDecomp, &cbData);
+        ReadPreference(key, g_prefTestRead, &giTestRead, &cbData);
+        ReadPreference(key, g_prefTestBlit, &giTestBlit, &cbData);
+        ReadPreference(key, g_prefBinkVideo, &gConfig.PreferBink, &cbData);
 
         cbData = 4;
-        platform::readSetting(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, &cbData);
+        ReadPreference(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, &cbData);
         gConfig.cUniqueSystemID[3] = 0;
         // Retail bug: the game accepted up to 31 bytes from the registry
         // even though player names have room for only 20 characters.
         cbData = kNetworkNameReadBytes;
-        platform::readSetting(key, g_prefNetworkDefaultName, gConfig.cNetName, &cbData);
+        ReadPreference(key, g_prefNetworkDefaultName, gConfig.cNetName, &cbData);
 #if HOMM3_FIX_BUGS
         gConfig.cNetName[kMaxPlayerNameLength] = '\0';
 #else
         gConfig.cNetName[kNetworkNameReadBytes] = '\0';
 #endif
         cbData = 4;
-        platform::readSetting(key, g_prefAutosave, &gConfig.AutoSave, &cbData);
-        platform::readSetting(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid, &cbData);
-        platform::readSetting(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex, &cbData);
-        platform::readSetting(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel, &cbData);
-        platform::readSetting(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy, &cbData);
-        platform::readSetting(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures, &cbData);
-        platform::readSetting(key, g_prefCombatAutoSpells, &gConfig.AutoSpells, &cbData);
-        platform::readSetting(key, g_prefCombatCatapult, &gConfig.AutoCatapult, &cbData);
-        platform::readSetting(key, g_prefCombatBallista, &gConfig.AutoBallista, &cbData);
-        platform::readSetting(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent, &cbData);
-        platform::readSetting(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
-        platform::readSetting(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
+        ReadPreference(key, g_prefAutosave, &gConfig.AutoSave, &cbData);
+        ReadPreference(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid, &cbData);
+        ReadPreference(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex, &cbData);
+        ReadPreference(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel, &cbData);
+        ReadPreference(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy, &cbData);
+        ReadPreference(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures, &cbData);
+        ReadPreference(key, g_prefCombatAutoSpells, &gConfig.AutoSpells, &cbData);
+        ReadPreference(key, g_prefCombatCatapult, &gConfig.AutoCatapult, &cbData);
+        ReadPreference(key, g_prefCombatBallista, &gConfig.AutoBallista, &cbData);
+        ReadPreference(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent, &cbData);
+        ReadPreference(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
+        ReadPreference(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
 
         // The game reads at most 350 bytes into the 351-byte path buffer.
         cbData = sizeof(gcRegAppPath) - 1;
         platform::currentFolder(appPath, sizeof(appPath));
         strcat(appPath, "\\");
-        if (!platform::readSetting(key, g_prefAppPath, gcRegAppPath, &cbData) ||
+        if (!ReadPreference(key, g_prefAppPath, gcRegAppPath, &cbData) ||
                 compareIgnoringCase(gcRegAppPath, appPath) != 0) {
             strcpy(gcRegAppPath, appPath);
-            platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
+            WriteTextPreference(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
         }
 
-        platform::closeSettings(key);
+        ClosePreferences(key);
     }
     CheckConfigFile();
 }
@@ -383,6 +505,10 @@ void ReadPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
     ReadPrefsFromRegistry();
+    // The HD edition replaces what a file name cannot hold in the stored
+    // ID, so that the transfer files can always be made.
+    if (gHDOptions.active)
+        strcpy(gConfig.cUniqueSystemID, FileSystemName(gConfig.cUniqueSystemID).c_str());
     sprintf(gConfig.cCurRemoteReceive,
         "RMT%sRC.BIN",
         gConfig.cUniqueSystemID);
@@ -398,41 +524,41 @@ void ReadPrefs()
 void WritePrefsToRegistry()
 {
     platform::Settings key = NULL;
-    if (platform::openSettings(g_prefRegKey, &key)) {
-        platform::writeNumber(key, g_prefMusicVolume, &gConfig.musicOn);
-        platform::writeNumber(key, g_prefSoundVolume, &gConfig.soundOn);
-        platform::writeNumber(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume);
-        platform::writeNumber(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume);
-        platform::writeNumber(key, g_prefWalkSpeed, &gConfig.walkSpeed[1]);
-        platform::writeNumber(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0]);
-        platform::writeNumber(key, g_prefShowRoute, &gConfig.ShowRoute);
-        platform::writeNumber(key, g_prefMoveReminder, &gConfig.MoveReminder);
-        platform::writeNumber(key, g_prefQuickCombat, &gConfig.QuickCombat);
-        platform::writeNumber(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles);
-        platform::writeNumber(key, g_prefTownOutlines, &gConfig.TownOutlines);
-        platform::writeNumber(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook);
-        platform::writeNumber(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed);
-        platform::writeNumber(key, g_prefBinkVideo, &gConfig.PreferBink);
-        platform::writeNumber(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer);
-        platform::writeNumber(key, g_prefFirstTime, &gbFirstTimeThrough);
-        platform::writeNumber(key, g_prefTestDecomp, &giTestDecomp);
-        platform::writeNumber(key, g_prefTestRead, &giTestRead);
-        platform::writeNumber(key, g_prefTestBlit, &giTestBlit);
-        platform::writeText(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
-        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName, kNetworkNameBytes);
-        platform::writeNumber(key, g_prefAutosave, &gConfig.AutoSave);
-        platform::writeNumber(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid);
-        platform::writeNumber(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex);
-        platform::writeNumber(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel);
-        platform::writeNumber(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy);
-        platform::writeNumber(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures);
-        platform::writeNumber(key, g_prefCombatAutoSpells, &gConfig.AutoSpells);
-        platform::writeNumber(key, g_prefCombatCatapult, &gConfig.AutoCatapult);
-        platform::writeNumber(key, g_prefCombatBallista, &gConfig.AutoBallista);
-        platform::writeNumber(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent);
-        platform::writeNumber(key, g_prefCombatSpeed, &gConfig.iCombatSpeed);
-        platform::writeNumber(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen);
-        platform::closeSettings(key);
+    if (OpenPreferences(false, &key)) {
+        WriteNumberPreference(key, g_prefMusicVolume, &gConfig.musicOn);
+        WriteNumberPreference(key, g_prefSoundVolume, &gConfig.soundOn);
+        WriteNumberPreference(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume);
+        WriteNumberPreference(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume);
+        WriteNumberPreference(key, g_prefWalkSpeed, &gConfig.walkSpeed[WALK_SPEED_HUMAN]);
+        WriteNumberPreference(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[WALK_SPEED_COMPUTER]);
+        WriteNumberPreference(key, g_prefShowRoute, &gConfig.ShowRoute);
+        WriteNumberPreference(key, g_prefMoveReminder, &gConfig.MoveReminder);
+        WriteNumberPreference(key, g_prefQuickCombat, &gConfig.QuickCombat);
+        WriteNumberPreference(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles);
+        WriteNumberPreference(key, g_prefTownOutlines, &gConfig.TownOutlines);
+        WriteNumberPreference(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook);
+        WriteNumberPreference(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed);
+        WriteNumberPreference(key, g_prefBinkVideo, &gConfig.PreferBink);
+        WriteNumberPreference(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer);
+        WriteNumberPreference(key, g_prefFirstTime, &gbFirstTimeThrough);
+        WriteNumberPreference(key, g_prefTestDecomp, &giTestDecomp);
+        WriteNumberPreference(key, g_prefTestRead, &giTestRead);
+        WriteNumberPreference(key, g_prefTestBlit, &giTestBlit);
+        WriteTextPreference(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
+        WriteTextPreference(key, g_prefNetworkDefaultName, gConfig.cNetName, kNetworkNameBytes);
+        WriteNumberPreference(key, g_prefAutosave, &gConfig.AutoSave);
+        WriteNumberPreference(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid);
+        WriteNumberPreference(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex);
+        WriteNumberPreference(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel);
+        WriteNumberPreference(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy);
+        WriteNumberPreference(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures);
+        WriteNumberPreference(key, g_prefCombatAutoSpells, &gConfig.AutoSpells);
+        WriteNumberPreference(key, g_prefCombatCatapult, &gConfig.AutoCatapult);
+        WriteNumberPreference(key, g_prefCombatBallista, &gConfig.AutoBallista);
+        WriteNumberPreference(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent);
+        WriteNumberPreference(key, g_prefCombatSpeed, &gConfig.iCombatSpeed);
+        WriteNumberPreference(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen);
+        ClosePreferences(key);
     }
 }
 
@@ -552,6 +678,17 @@ u32 get_available_disk_space()
 
     bool ok = platform::diskSpace(&sectorsPerCluster, &bytesPerSector,
                                   &numberOfFreeClusters, &totalNumberOfClusters);
+    if (gHDOptions.active) {
+        // The HD edition takes the product in 64 bits, capped at the
+        // largest value, and lets a disk whose free space cannot be read
+        // save too.
+        const u32 mostBytes = ~0u;
+        if (!ok)
+            return mostBytes;
+        const u64 bytes = static_cast<u64>(numberOfFreeClusters)
+            * sectorsPerCluster * bytesPerSector;
+        return bytes > mostBytes ? mostBytes : static_cast<u32>(bytes);
+    }
     if (!ok)
         return 0;
     // Retail bug: the 32-bit product wraps once 4 GiB or more is free.

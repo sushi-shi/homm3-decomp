@@ -406,6 +406,12 @@ public:
     void remove_garrison_hero();
     void SwapHeroes();
     void SetSummoningGenerator();
+    // The two frames of the small portraits (itpa.def) before those of the
+    // towns: an empty row of a list and the mark round the selected town.
+    enum EPortraitFrame {
+        EMPTY_TOWN_FRAME = 0,
+        SELECTED_TOWN_FRAME = 1
+    };
     i32 GetPortraitFrame(bool is_small) const;
     static type_building_id UpgradedDwellingID(type_building_id id);
 

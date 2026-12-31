@@ -5,9 +5,10 @@
 #include "PlatformTypes.h"
 #include "Platform/Rect.h"
 
-// The game's drawing surfaces, 16-bit pixels each, in memory. The game draws
-// into the back buffer and copies what changed to the front buffer, which is
-// the window's screen; the pointer has three small surfaces of its own
+// The game's drawing surfaces in memory. Their pixels are the screen's
+// (ScreenFormat in Window.h), 16 or 32 bits each. The game draws into the
+// back buffer and copies what changed to the front buffer, which is the
+// window's screen; the pointer has three small surfaces of its own
 // (mousemgr.cpp).
 //
 //     back buffer ----> front buffer <----> pointer's surfaces
@@ -18,7 +19,7 @@ struct SurfacePixels {
     i32 width;
     i32 height;
     i32 pitch;
-    u16* pixels;
+    void* pixels;
 };
 
 // Where a pixel keeps its color.

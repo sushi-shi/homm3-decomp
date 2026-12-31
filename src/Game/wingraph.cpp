@@ -6,14 +6,17 @@
 #include "wingraph.h"
 
 #include "bitmap16.h"
+#include "hdwindow.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "palette.h"
 #include "resourcemanager.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
+#include "truecolor.h"
 #include "winmgr.h"
 #include "Platform/Clock.h"
 #include "Platform/Sound.h"
@@ -44,10 +47,17 @@ TPalette16* gGamePalette;
 //      +-------------------------+------------+
 //      |      unchanged          |   player   |
 //      +-------------------------+------------+
-void SetPlayerPaletteColors(u16* pPalette, i32 whichPlayer)
+const i32 PLAYER_COLORS = 32;
+const i32 PLAYER_FIRST_COLOR = PALETTE_COLOR_COUNT - PLAYER_COLORS;
+
+void SetPlayerPaletteColors(TPalette16& pal, i32 whichPlayer)
 {
-    memcpy(pPalette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
-           32 * sizeof(u16));
+    memcpy(pal.Palette + PLAYER_FIRST_COLOR,
+           &gPlayerPalette->Palette[whichPlayer * PLAYER_COLORS],
+           PLAYER_COLORS * sizeof(pal.Palette[0]));
+    memcpy(pal.Palette32 + PLAYER_FIRST_COLOR,
+           &gPlayerPalette->Palette32[whichPlayer * PLAYER_COLORS],
+           PLAYER_COLORS * sizeof(pal.Palette32[0]));
 }
 
 void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
@@ -116,11 +126,17 @@ void RobAppBlit(tagRECT* comb_rect)
 void InitGraphics()
 {
     lpFrontBuffer = platform::openScreen(&PixelFormat);
-    ResourceManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
+    // With 32-bit screen pixels the 16-bit colours the game still computes
+    // are RGB565.
+    if (TrueColorScreen())
+        ResourceManager::SetPixelFormat(RED_MASK_565, GREEN_MASK_565, BLUE_MASK_565);
+    else
+        ResourceManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
 
-    lpBackBuffer = platform::createSurface(SCREEN_WIDTH, SCREEN_HEIGHT);
+    lpBackBuffer = platform::createSurface(gScreen.width, gScreen.height);
     const platform::SurfacePixels surface = platform::surfacePixels(lpBackBuffer);
-    InitWin.reference(surface.width, surface.height, surface.pitch, surface.pixels);
+    InitWin.reference(surface.width, surface.height, surface.pitch,
+                      static_cast<u16*>(surface.pixels));
 
     // The pointer image, drawn with cyan as its transparent colour.
     MouseSurface = platform::createSurface(64, 64);
@@ -159,6 +175,7 @@ void SetFullScreenStatus(i32 bFullScreenOn)
 
     gConfig.wc.bFullScreen = bFullScreenOn;
     platform::setFullScreen(bFullScreenOn != 0);
+    UpdatePointerConfinement();
     KBChangeMenu(NULL);
 
     if (MP3stream)

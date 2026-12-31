@@ -1,0 +1,14 @@
+# With HD+ saved games of earlier editions of the game are refused
+# (docs/hd-fixes.md): the list does not have this one, and nothing else
+# is in the folder.
+saved-game old-revision list
+wait window TDialogBox
+wait idle 500
+dump frame no-games
+key enter
+wait idle 500
+dump frame list
+key esc
+wait window TGameTypeWindow
+wait idle 500
+quit

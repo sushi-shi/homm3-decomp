@@ -101,18 +101,35 @@ sources are C++17.
 - [Sound.h](../include/Platform/Sound.h): sample handles and music streams:
   Miles in the original, a mixer here.
 - [Input.h](../include/Platform/Input.h): what the player does, as typed
-  events: a key goes down or up, the pointer moves, a button is pressed or
-  released, the window gains or loses the focus, a menu command, the
-  window is closed. The game takes the next one with `nextInput`, or waits
+  events: a key goes down or up, the pointer moves, the left, right or
+  middle button is pressed or released, the wheel turns, the window gains or
+  loses the focus, a menu command, the window is closed. The game takes the next one with `nextInput`, or waits
   for it with `waitForInput` while it is minimized, and `AppEvent` in
   `kbwin.cpp` does what the window's procedure did with Windows' messages.
-  Also the state of Shift, Ctrl and Alt and the pointer's place.
+  Also the state of Shift, Ctrl and Alt, whether a key or button is held,
+  and the pointer's place. A step of the wheel is one notch, above 0 away
+  from the player. The plain game has no use for the middle button and the
+  wheel; the [HD features](hd-adventure.md) do.
 - [Window.h](../include/Platform/Window.h): the window and its menu. There
-  is one window, so no call takes a handle.
+  is one window, so no call takes a handle. The game opens it with the size
+  and the pixels of its screen (`ScreenFormat`: 800 by 600 in RGB565, or
+  what the [HD settings](hd-graphics.md) say, up to 4000 by 4000 and with
+  32-bit pixels), which stay the same while it runs. It can ask before that
+  how much room the display has, and later how large the picture is shown,
+  and it can keep the pointer in the window.
+- [Scaling.h](../include/Platform/Scaling.h): the filter with which the
+  window shows the screen in its own size, and the colors it gives it. Only
+  the HD settings choose one; without them the window scales as below.
+- [Pointer.h](../include/Platform/Pointer.h): the system's own pointer with
+  a picture of the game's (0xAARRGGBB, with the pixel that clicks), instead
+  of one that the game draws. A null picture is the system's arrow.
+- [Clipboard.h](../include/Platform/Clipboard.h): the text of the clipboard,
+  in UTF-8. The text boxes of the HD features copy and paste with it.
 - [Surface.h](../include/Platform/Surface.h) and
   [Rect.h](../include/Platform/Rect.h): the front and back buffers and the
   pointer's surfaces: DirectDraw's in the original, memory here, where
-  the front buffer is the window's screen. No
+  the front buffer is the window's screen. All have the screen's pixels, 16
+  or 32 bits each. No
   name of a Loki file for the screen survives, so there is no cut of
   theirs to compare this one with.
 - [Notice.h](../include/Platform/Notice.h): message boxes, the help
@@ -228,8 +245,10 @@ with a graphics processor draws them for almost nothing.
 
 ### The window
 
-The game's DirectDraw surfaces are memory in 5:6:5 RGB. The primary
-surface is the platform window's 800 by 600 screen; a blit to it marks
+The game's DirectDraw surfaces are memory in 5:6:5 RGB, or in 32 bits a
+pixel with an [HD mode](hd-graphics.md#modes) that asks for it. The primary
+surface is the platform window's screen, 800 by 600 or the HD settings'
+size; a blit to it marks
 the screen changed, and the next empty pump presents it through
 an SDL3 streaming texture, scaled to the window with letterboxing. On
 Windows every copy was seen at once, also when the game then computed,
@@ -237,10 +256,16 @@ loaded or slept without pumping. So a change that has stood for 4 ms is
 also presented where the game reads the clock, waits, draws again or
 loads from an archive (`presentStanding`). The
 game draws its own pointer; the system pointer is hidden while the
-game's `ShowCursor` count is negative. An exposed window is presented
+game's `ShowCursor` count is negative. With the HD setting
+`Graphics.SystemCursors` the system's pointer has the game's pictures
+instead. An exposed window is presented
 again rather than repainted by the game. The scaling keeps the aspect
 and takes the nearest pixel, so nothing is blurred; at a scale that is
-not whole some columns are one pixel wider. A pointer maps from the
+not whole some columns are one pixel wider. The HD settings can choose
+[another filter](hd-graphics.md#filters). SDL's renderer does linear
+scaling; for the others and for changed colors the window is drawn with
+OpenGL 3.2 instead ([Programs.h](../src/Platform/Sdl3/Programs.h)), which is
+not opened otherwise. A pointer maps from the
 centre of its window pixel to the game pixel shown there, and outside
 the picture it holds to the picture's edge, where the map scrolls. A
 full screen keeps the pointer on itself, as DirectDraw's exclusive mode
@@ -725,6 +750,8 @@ portable C in the browser, which round floating point differently.
 ### What does not work in the browser
 
 - Network play, as on Linux.
+- The [filters](hd-graphics.md#filters) of the HD settings other than none
+  and linear, and changed colors: WebGL is not OpenGL 3.2.
 - Full screen only through the browser's own command.
 - Firefox and Safari ask for the folders at every visit
   (they have no `showDirectoryPicker`), and Chromium asks for permission
@@ -754,13 +781,19 @@ of a message or of a key.
 +10 key-up Return
 +100 key Backspace           key-down then key-up
 +100 move 400 300
-+100 left-down 400 300       left-up, right-down, right-up likewise
++100 left-down 400 300       left-up, right-down, right-up, middle-down
+                             and middle-up likewise
++100 wheel 400 300 -1        the wheel: notches away from the player,
+                             below 0 towards the player
 +10 close                    asks the window to close
 +10 exit 0                   ends the program with that status
 +10 focus-lost               focus-gained, minimize and restore likewise
 +0 advance 25                the clock steps on: time spent computing
 0 date 1766400000            the time of day when the clock starts
 ```
+
+The places are pixels of the game's screen, 800 by 600 unless the HD
+settings say otherwise.
 
 `HOMM3_REAL_CLOCK` set to anything plays a replay on the host's clock
 instead, as a player would; such a run does not repeat, but it shows

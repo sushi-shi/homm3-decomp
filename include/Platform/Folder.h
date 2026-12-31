@@ -17,6 +17,7 @@ struct FoundFile {
     char name[260];
     // Seconds since 1970.
     i32 time_write;
+    bool directory;
 };
 
 void PLATFORM_CALL currentFolder(char* buffer, size_t size);

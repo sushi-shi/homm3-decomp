@@ -48,7 +48,7 @@ misc\.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	digits of a number in base 36
 # Names of pictures, sounds and music.
 (townmgr|creaturetype|csprite|smackmgr|spelldefs|puzzlewindow|customcampaign|cmbtmgr|soundmgr)\.cpp	[\w%]+	names of pictures, sounds, movies and sprites in the archives
 (campaignmusic|command)\.cpp	[\w ]+	names of pieces of music
-(campaign|campaignwindow|gametypewindow|mainmenu|kb|game)\.cpp	(MainMenu|UltimateLose|Win Scenario|AITheme%d)	names of pieces of music
+(campaign|campaignwindow|gametypewindow|mainmenu|kb|game|systemoptionswindow)\.cpp	(MainMenu|UltimateLose|Win Scenario|AITheme%d)	names of pieces of music
 advmgr\.cpp	fed	the letters of the picture names for a flag's place
 scenarioinfo\.cpp	rbygopts	the first letters of the players' colours in picture names
 singleselectionwindow\.cpp	RBYGOPTS	the first letters of the players' colours in picture names
@@ -61,3 +61,26 @@ combatwindow\.cpp	ajp[a-z]+	cheat codes, written in ROT13
 command\.cpp	(Obstacle name: %s, owner: %d, visible:%s|true|false)	the debugger's description of an obstacle
 advmgr\.cpp	FPS: %10\.2f	the frame counter, which a debugging key shows
 language\.cpp	English	the name of the language in its own words
+
+# The HD edition (docs/hd-mod.md). Its texts are in its own language files.
+.*	<HDText\(("[^"]*",)?	the key of a text in the HD edition's language file, and the English for a file without it
+.*	<HDTextNumber\(	the key of a number in the HD edition's language file
+hdheropicker\.cpp	<AddLabel\(\w+,( "[^"]*",)?	the key of a text in the HD edition's language file, and the English for a file without it
+.*	[\w ]+\.bmp	pictures in the HD edition's folder
+(canvas|combatwindow|resourcemanager|testdriver)\.cpp	\.?bmp	how the name of a picture ends
+hdoptions\.cpp	[\w .+#\\-]+	settings and files of the HD edition
+hdtext\.cpp	(#en\.ini|Lang\\|Version|CodePage|Plural2|GENRLTXT\.RUS)	settings and files of the HD edition
+hdtext\.cpp	A[Aa]\S+	the nearest Latin letters of other letters
+hdini\.cpp	0123456789ABCDEF	the digits of a number
+(artifactpicture|mousemgr)\.cpp	def\.SpScrArt	a setting of the HD edition's packs
+hdscenario\.cpp	(Random|XL|XL\+U|\{\[hota\]\}|Templates)	sizes, marks and sections of the template files, and the folder of random maps
+drawing\.cpp	(Lava|LvSt|SgIn)	the first letters of the names of obstacle pictures
+smackmgr\.cpp	CD Data\\	a folder of the HD edition
+events\.cpp	BATTLE(\.tmp)?	the name of the saved game before a battle, which the HD launcher and players know
+game\.cpp	(HD3|\[hotseat\] )	a folder of the saved games, and a mark in their names
+mapconsistency\.cpp	.*	the log of repaired saved games, HD3_Autofix.log
+town\.cpp	<LogMapRepair\(("[^"]*",)?	the log of repaired saved games, HD3_Autofix.log
+test(driver|setup)\.cpp	(?s:.*)	the test driver's script words and its log
+singleselectionwindow\.cpp	GAME_BEGIN	the name of the saved game of a start, a file players look for
+singleselectionwindow\.cpp	(no random map from the seed %d: %s|the random map generator)	the port's own report (include/Platform/Report.h)
+font\.cpp	[A-Z_]{4}	the first letters of the fonts' names

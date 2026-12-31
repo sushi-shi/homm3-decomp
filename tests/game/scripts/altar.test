@@ -1,0 +1,72 @@
+# The Altar of Sacrifice of the HD edition (docs/hd-town.md): Ctrl+click
+# sends an artifact of the hero to the altar and an offering back to the
+# backpack, the wheel turns the backpack, All Artifacts takes the fifth
+# miscellaneous slot too, and Escape leaves with everything returned.
+saved-game altar
+# The hero stands on the altar.
+key space
+wait window type_sacrifice_window
+wait idle 500
+dump frame altar
+# The helm, then the scroll at the front of the backpack.
+click 265 43 ctrl
+wait idle 500
+click 165 377 ctrl
+wait idle 500
+dump frame offered
+# The scroll back.
+click 490 75 ctrl
+wait idle 500
+dump frame taken-back
+wheel 165 377 -1
+wait idle 500
+dump frame wheel
+click 524 539
+wait idle 500
+dump frame all-artifacts
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero-after
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+# With a scroll in hand all the places it fits are marked, the one that holds
+# a scroll too. All Artifacts leaves the scroll in hand and its value alone,
+# so the total stays when the scroll is put back.
+key space
+wait window type_sacrifice_window
+wait idle 500
+wheel 165 377 1
+wait idle 500
+click 165 377
+wait idle 500
+dump frame scroll-in-hand
+click 524 539
+wait idle 500
+dump frame all-but-scroll
+click 165 377
+wait idle 500
+dump frame scroll-put-back
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+# The wheel does nothing to the hidden backpack while creatures are offered.
+key space
+wait window type_sacrifice_window
+wait idle 500
+click 647 439
+wait idle 500
+dump frame creatures
+wheel 165 377 -1
+wait idle 500
+dump frame creatures-wheel
+click 647 439
+wait idle 500
+dump frame artifacts-again
+key esc
+wait window TAdventureMapWindow
+quit

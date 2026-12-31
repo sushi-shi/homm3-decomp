@@ -27,4 +27,7 @@ inline u32 weakest(u32 r, u32 g, u32 b)
     return least < b ? least : b;
 }
 
+// Any adjustment below zero leaves its component as it is (AdjustHSV).
+const float HSV_UNCHANGED = -1.0f;
+
 #endif

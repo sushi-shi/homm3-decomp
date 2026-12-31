@@ -1,0 +1,11 @@
+# End the first day; the computer players move and the second day starts.
+include common/to-map
+key e
+wait idle 1000
+dump windows end-turn-windows
+dump frame end-turn-question
+key enter
+wait idle 5000
+dump windows day-2-windows
+dump frame day-2
+quit

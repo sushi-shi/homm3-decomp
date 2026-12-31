@@ -3,13 +3,22 @@
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "game.h"
+#include "gamefolders.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "iconwdgt.h"
 #include "kb.h"
+#include "mainmenu.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "Platform/Folder.h"
 #include "prefs.h"
 #include "sample.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
+#include "systemoptionswindow.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
@@ -19,29 +28,101 @@
 // The callback uses this pointer only while the dialog is open.
 static TCombatOptionsWindow* g_combatOptionsScreen;
 
+namespace {
+// The HD edition's combat options are taller: a row of buttons at the
+// foot leaves the battle for the load screen, a restart or the main menu.
+//
+//      24        135        246        357
+//  359                                [Default]
+//  418 [Load]    [Restart]  [Main]     [OK]
+const i32 OPTIONS_WIDTH = 481;
+const i32 OPTIONS_HEIGHT = 431;
+const i32 LEAVE_OPTIONS_HEIGHT = 491;
+const i32 LEAVE_BUTTONS_Y = 418;
+const i32 OPTIONS_BUTTONS_Y = 359;
+const i32 LOAD_BUTTON_X = 24;
+const i32 RESTART_BUTTON_X = 135;
+const i32 MAIN_MENU_BUTTON_X = 246;
+const i32 RETURN_BUTTON_X = 357;
+const i32 OPTIONS_BUTTON_WIDTH = 100;
+const i32 OPTIONS_BUTTON_HEIGHT = 48;
+// The pressed frame comes first in the images of these buttons.
+const i32 PRESSED_FRAME = 0;
+const i32 RELEASED_FRAME = 1;
+
+// convertID2HelpID's answer for a widget without a help text.
+const i32 NO_HELP_ROW = -1;
+
+bool HasLeaveButtons()
+{
+    return gHDOptions.active && kHDCombatOptionsExtensions;
+}
+
+i32 OptionsHeight()
+{
+    return HasLeaveButtons() ? LEAVE_OPTIONS_HEIGHT : OPTIONS_HEIGHT;
+}
+
+// Restarting needs the scenario's file, unless the game is a campaign's.
+bool CanRestartScenario()
+{
+    if (gbRemoteOn)
+        return false;
+    if (gbInCampaign)
+        return true;
+    return platform::fileExists(
+        FolderPath(gpGame->sSetup.m_path, gpGame->sSetup.cFilename).c_str());
+}
+}
+
 TCombatOptionsWindow::TCombatOptionsWindow()
-    : heroWindow(159, 84, 481, 431,
+    : heroWindow(gScreen.originX + (LAYOUT_WIDTH - OPTIONS_WIDTH) / 2,
+                 gScreen.originY + (LAYOUT_HEIGHT - OptionsHeight()) / 2,
+                 OPTIONS_WIDTH, OptionsHeight(),
                  SAVEBACK | DROP_SHADOW),
-      bPrefsChanged(false)
+      bPrefsChanged(false),
+      m_queueSwitch(gpCombatManager->mainWindow
+                    && gpCombatManager->mainWindow->CanShowBattleQueue()),
+      m_queueShown(gHDOptions.battleQueue)
 {
     g_combatOptionsScreen = this;
     Widgets.reserve(NWIDGETS);
 
+    const bool leaveButtons = HasLeaveButtons();
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, 481, 431, BACKGROUND_ID, "comopbck.pcx", widget::BITMAP_BORDER);
+        0, 0, OPTIONS_WIDTH, OptionsHeight(), BACKGROUND_ID,
+        leaveButtons ? "ComOpB2.pcx" : "comopbck.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(
         gpCombatManager->iPlayer[gpCombatManager->currControl]);
     Widgets.push_back(backgroundBorder);
 
     // As in System Options, the pressed frame comes first in both images.
     Widgets.push_back(new button(
-        246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0));
+        leaveButtons ? RETURN_BUTTON_X : MAIN_MENU_BUTTON_X, OPTIONS_BUTTONS_Y,
+        OPTIONS_BUTTON_WIDTH, OPTIONS_BUTTON_HEIGHT, DEFAULT_ID, "codefaul.def",
+        RELEASED_FRAME, PRESSED_FRAME));
 
     button* accept = new button(
-        357, 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
+        RETURN_BUTTON_X, leaveButtons ? LEAVE_BUTTONS_Y : OPTIONS_BUTTONS_Y,
+        OPTIONS_BUTTON_WIDTH, OPTIONS_BUTTON_HEIGHT, DIALOG_RETURN_OK, "soretrn.def",
         1, 0, false, KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
+
+    if (leaveButtons) {
+        Widgets.push_back(new button(LOAD_BUTTON_X, LEAVE_BUTTONS_Y, OPTIONS_BUTTON_WIDTH,
+                                     OPTIONS_BUTTON_HEIGHT, TMainMenu::LOAD_GAME_ID,
+                                     "soload.def", RELEASED_FRAME, PRESSED_FRAME, false,
+                                     KEYCODE_L));
+        Widgets.push_back(new button(RESTART_BUTTON_X, LEAVE_BUTTONS_Y, OPTIONS_BUTTON_WIDTH,
+                                     OPTIONS_BUTTON_HEIGHT, TMainMenu::RESTART_ID,
+                                     "sorstrt.def", RELEASED_FRAME, PRESSED_FRAME, false,
+                                     KEYCODE_R));
+        Widgets.push_back(new button(MAIN_MENU_BUTTON_X, LEAVE_BUTTONS_Y, OPTIONS_BUTTON_WIDTH,
+                                     OPTIONS_BUTTON_HEIGHT, TMainMenu::MAIN_MENU_ID,
+                                     "somain.def", RELEASED_FRAME, PRESSED_FRAME, false,
+                                     KEYCODE_M));
+    }
 
     i32 i;
     for (i = 0; i < VOLUME_STEPS; ++i)
@@ -154,7 +235,10 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         61, 122, 168, 24, (*GameText)[GENERAL_TEXT_CURSOR_SHADOW], "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        61, 154, 168, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
+        61, 154, 168, 24,
+        m_queueSwitch ? HDText("BQ_bq", "Creatures queue")
+                      : (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION],
+        "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -163,6 +247,12 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         else
             MemError();
     }
+
+    // Network games cannot be loaded or restarted from here.
+    if (leaveButtons && gbRemoteOn)
+        GetWidget(TMainMenu::LOAD_GAME_ID)->enable(false);
+    if (leaveButtons && !CanRestartScenario())
+        GetWidget(TMainMenu::RESTART_ID)->enable(false);
 
     // The volume sliders send status messages directly, as in System Options.
     for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
@@ -202,7 +292,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         widget::WIDGET_SET_ICON_FRAME,
         gConfig.iCombatViewArmy == CREATURE_INFO_LEVEL_COMPACT);
     GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
+        widget::WIDGET_SET_ICON_FRAME, SpellBookCheckFrame());
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
@@ -276,6 +366,24 @@ i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             i32 helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
+            // The leaving buttons have the help of the system options'.
+            if (msg.codeY == TMainMenu::MAIN_MENU_ID)
+                NormalDialog(gSystemOptionsHelp[SYSTEM_HELP_MAIN_MENU].RightClick,
+                             NORMAL_DIALOG_POPUP);
+            else if (msg.codeY == TMainMenu::LOAD_GAME_ID)
+                NormalDialog(gSystemOptionsHelp[SYSTEM_HELP_LOAD_GAME].RightClick,
+                             NORMAL_DIALOG_POPUP);
+            else if (msg.codeY == TMainMenu::RESTART_ID)
+                NormalDialog(gSystemOptionsHelp[SYSTEM_HELP_RESTART].RightClick,
+                             NORMAL_DIALOG_POPUP);
+            if (msg.codeY == TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
+                && g_combatOptionsScreen->m_queueSwitch) {
+                NormalDialog(HDText("BQ_bq_descr",
+                                    "{Creatures Queue}\n\nAdds a queue of stacks awaiting their turn"
+                                    " to the combat interface."),
+                             NORMAL_DIALOG_POPUP);
+                helpID = NO_HELP_ROW;
+            }
             if (helpID >= 0)
                 NormalDialog(gCombatOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
@@ -295,7 +403,13 @@ i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
             break;
         }
         case widget::WIDGET_DESELECT: {
-            if (msg.codeY == DIALOG_RETURN_OK) {
+            if (msg.codeY == TMainMenu::LOAD_GAME_ID || msg.codeY == TMainMenu::RESTART_ID
+                || msg.codeY == TMainMenu::MAIN_MENU_ID) {
+                NormalDialog((*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
+                             NORMAL_DIALOG_YESNO);
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
+                    exitFlag = true;
+            } else if (msg.codeY == DIALOG_RETURN_OK) {
                 exitFlag = true;
             } else {
                 bool prefsChanged = false;
@@ -339,7 +453,7 @@ i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
                     g_combatOptionsScreen->GetWidget(
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.AnimateSpellBook);
+                        g_combatOptionsScreen->SpellBookCheckFrame());
                     prefsChanged = true;
                     g_combatOptionsScreen->bPrefsChanged = true;
                     break;
@@ -415,13 +529,17 @@ i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
                 }
 
                 case TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID:
-                    gConfig.AnimateSpellBook ^= 1;
+                    if (g_combatOptionsScreen->m_queueSwitch) {
+                        g_combatOptionsScreen->m_queueShown = !g_combatOptionsScreen->m_queueShown;
+                    } else {
+                        gConfig.AnimateSpellBook ^= 1;
+                        prefsChanged = true;
+                        g_combatOptionsScreen->bPrefsChanged = true;
+                    }
                     g_combatOptionsScreen->GetWidget(
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.AnimateSpellBook);
-                    prefsChanged = true;
-                    g_combatOptionsScreen->bPrefsChanged = true;
+                        g_combatOptionsScreen->SpellBookCheckFrame());
                     break;
 
                 case TCombatOptionsWindow::AUTO_CREATURES_ID:
@@ -573,4 +691,9 @@ static void UpdateCombatOptions(i32 bFirstUpdate)
     if (!bFirstUpdate) {
         g_combatOptionsScreen->DrawWindow(true);
     }
+}
+
+i32 TCombatOptionsWindow::SpellBookCheckFrame() const
+{
+    return m_queueSwitch ? m_queueShown : gConfig.AnimateSpellBook;
 }

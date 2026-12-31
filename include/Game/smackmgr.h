@@ -117,12 +117,15 @@ void DeleteSoundHeaders();
 bool LoadAnimHeaders();
 void DeleteAnimHeaders();
 
-// The directories of the two installed archives, which GetBinkFilePtr and
-// GetSmackFilePtr search.
+// The directories of the two installed archives and of the disc's
+// (AnimFile), which GetBinkFilePtr and GetSmackFilePtr search.
+extern AnimHeaderStruct* AnimHeader;
+extern i32 numAnim;
 extern AnimHeaderStruct* g_armageddonSmackIndex;
 extern AnimHeaderStruct* g_installedSmackIndex;
 extern i32 g_armageddonSmackEntryCount;
 extern i32 g_installedSmackCount;
+extern platform::FileHandle AnimFile;
 extern platform::FileHandle g_expansionVideoFile;
 extern platform::FileHandle g_installedVideoFile;
 

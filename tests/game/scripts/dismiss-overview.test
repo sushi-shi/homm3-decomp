@@ -1,0 +1,25 @@
+# Dismissing a hero from the kingdom overview (HD+, docs/hd-town.md): the
+# hero leaves the list at once and the map's hero list afterwards.
+include common/to-map
+key k
+wait window TOverviewWindow
+wait idle 1000
+click 57 60
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero-screen
+key d
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TOverviewWindow
+wait idle 1000
+dump frame overview
+key enter
+wait window TAdventureMapWindow
+# With no hero and no town selected the panel in the corner shows the day,
+# whose sunrise ends after two and a half seconds.
+wait time 4000
+wait idle 1000
+dump frame map
+quit

@@ -15,8 +15,9 @@ CharacterSet::TSets CharacterSet::s_sets = NULL;
 namespace {
 
 // The bytes that name the page of the character after them. No text of the
-// game holds one of them.
-enum { FIRST_FOREIGN = 0x11 };
+// game holds one of them. The HD edition's name of a random map starts with
+// 0x12 and 0x01, but the letters of a page are all above ASCII.
+enum { FIRST_FOREIGN = 0x11, FIRST_LETTER = 0x80 };
 const i32 kForeignPages[] = {
     codepage::CENTRAL_EUROPE, codepage::CYRILLIC, codepage::WESTERN,
     codepage::SIMPLIFIED_CHINESE, codepage::TRADITIONAL_CHINESE
@@ -27,7 +28,7 @@ const i32 kForeignPageCount = sizeof(kForeignPages) / sizeof(kForeignPages[0]);
 i32 foreignLength(const char* text)
 {
     i32 page = static_cast<u8>(text[0]) - FIRST_FOREIGN;
-    if (page < 0 || page >= kForeignPageCount || !text[1])
+    if (page < 0 || page >= kForeignPageCount || static_cast<u8>(text[1]) < FIRST_LETTER)
         return 0;
     if (!codepage::isDoubleByte(kForeignPages[page]))
         return 2;

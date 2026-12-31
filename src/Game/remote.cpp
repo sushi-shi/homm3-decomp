@@ -10,6 +10,7 @@
 #include "csprite.h"
 #include "cspriteframe.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -20,6 +21,7 @@
 #include "prefs.h"
 #include "resourcemanager.h"
 #include "sample.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -50,6 +52,15 @@ CLogFile logFile(
 
 CNetPlayerInfo gsThisNetPlayerInfo;
 CTurnDuration g_turnDuration;
+
+i32 NetElapsedSince(u32 time)
+{
+    const i32 longestTime = 0x7fffffff;
+    const i32 elapsed = GameTime::ElapsedSince(time);
+    if (elapsed < 0 && gHDOptions.hdPlus)
+        return longestTime;
+    return elapsed;
+}
 
 i32 calc_crc_long(u8* buffer, i32 len)
 {
@@ -836,6 +847,21 @@ bool CChatEdit::IgnoreKey(message& msg)
     return false;
 }
 
+// A click gave a closed chat line the focus without opening it: it took
+// the keys and typed none of them until Tab opened it. The HD edition
+// ignores the click.
+i32 CGameChatEdit::Main(message& msg)
+{
+    if (gHDOptions.active && msg.id == MESSAGE_LEFT_BUTTON_DOWN && !activated
+        && !is_asleep()) {
+        const i32 hitX = msg.codeX - parentWindow->x;
+        const i32 hitY = msg.codeY - parentWindow->y;
+        if (hitX >= x && hitY >= y && hitX < x + width && hitY < y + height)
+            return MESSAGE_DISPATCH_CONSUME;
+    }
+    return CChatEdit::Main(msg);
+}
+
 // Retail bug: this wrapper ignores wasCompressed. A caller peeking
 // at compressed data cannot tell that it received a separate copy.
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
@@ -1069,14 +1095,14 @@ void CAnimatedDlg::CalcDimensions(
 
     if (spW > winWidth) {
         winWidth = spW + 40;
-        winX = (SCREEN_WIDTH - winWidth) / 2;
+        winX = (gScreen.width - winWidth) / 2;
     }
     winHeight += 20;
     m_spriteX = (winWidth - spW) / 2;
     m_spriteY = winHeight - minY;
     winHeight = m_spriteY + spH + 20;
-    winX = (SCREEN_WIDTH - winWidth) / 2;
-    winY = (SCREEN_HEIGHT - winHeight) / 2;
+    winX = (gScreen.width - winWidth) / 2;
+    winY = (gScreen.height - winHeight) / 2;
 }
 
 void CAnimatedDlg::DrawSprite()
@@ -1102,8 +1128,9 @@ i32 CAnimatedDlg::handle_message(message& msg)
 
 void CAnimatedDlg::TickAnimation()
 {
+    const i32 frameTime = 200;
     u32 currentTime = GameTime::Get();
-    if (GameTime::ElapsedSince(m_lastTick) < 200)
+    if (NetElapsedSince(m_lastTick) < frameTime)
         return;
     m_spriteFrame = (m_spriteFrame + 1) % m_pSprite->GetNumFrames(m_seq);
     m_lastTick = currentTime;
@@ -1173,7 +1200,9 @@ public:
         CAnimatedDlg::handle_message(msg);
         PollSound();
 
-        if (GameTime::ElapsedSince(lastMsg) > 1000) {
+        const i32 announceInterval = 1000;
+        const i32 readingDelay = 3000;
+        if (NetElapsedSince(lastMsg) > announceInterval) {
             if (!platform::isSessionHost()) {
                 CReadyToPlayMsg ready;
                 TransmitRemoteData(&ready,
@@ -1184,7 +1213,7 @@ public:
 
         // Guests can announce readiness immediately, but the modal
         // leaves incoming messages queued for the first three seconds.
-        if (GameTime::ElapsedSince(startTime) < 3000)
+        if (NetElapsedSince(startTime) < readingDelay)
             return 0;
 
         CNetMsg* netMsg = GetRemoteData(true, NULL);
@@ -1814,8 +1843,8 @@ void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
 {
     winHeight = CGameTransferSmack::MOVIE_SIZE;
     winWidth = CGameTransferSmack::MOVIE_SIZE;
-    winX = (SCREEN_WIDTH - winWidth) / 2;
-    winY = (SCREEN_HEIGHT - winHeight) / 2;
+    winX = (gScreen.width - winWidth) / 2;
+    winY = (gScreen.height - winHeight) / 2;
     smack.Setup(winX + 15, winY + 15, m_sending, true);
 }
 
@@ -1833,11 +1862,9 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
     m_inPopup = inPopup;
     if (m_pAbortPopupMsg) {
         if (m_inPopup) {
-            // Retail bug: this path assumes msgReceived is non-null
-            // even though the other paths allow a null output.
-#if HOMM3_FIX_BUGS
+            // The message stays pending. The original wrote the flag
+            // even when the caller passed no flag.
             if (msgReceived)
-#endif
                 *msgReceived = true;
             return NULL;
         }

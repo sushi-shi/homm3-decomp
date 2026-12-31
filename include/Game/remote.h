@@ -221,6 +221,8 @@ public:
         activated = false;
     }
 
+    virtual i32 Main(message& msg);
+
     virtual i32 OnKeyPress(message& msg)
     {
         if (activated)
@@ -522,6 +524,12 @@ i32 TransmitRemoteDataDPID(CNetMsg* pMsg, u32 dpidTo,
                            bool compressMsg, bool guaranteed);
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
 i32 calc_crc_long(u8* buffer, i32 len);
+// Milliseconds since a moment of the clock, for the waits of a network
+// game. The original took the signed difference, so a moment ahead of the
+// clock (a start of 0 after 24.8 days without a reboot, or a clock set
+// back) never counted as passed and the waits stopped animating and
+// sending. With HD+ such a moment counts as long past.
+i32 NetElapsedSince(u32 time);
 // The outcome selects the end sequence after a remote win or loss.
 extern i32 giEndSequence;
 void RemoteCleanup();

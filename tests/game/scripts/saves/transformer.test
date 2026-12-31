@@ -1,0 +1,18 @@
+# The saved game of the test transformer: a Necropolis with every building,
+# visited by a hero with two stacks of Troglodytes and Harpies and Beholders
+# between them.
+include common/to-map
+setup town 4
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+setup army 0 70 34
+setup army 1 72 6
+setup army 2 74 3
+setup army 3 70 12
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/save-game

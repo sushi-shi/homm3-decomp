@@ -52,6 +52,7 @@ void PLATFORM_CALL nextFrame(SmackerMovie movie);
 void PLATFORM_CALL goToFrame(SmackerMovie movie, i32 frame);
 // 32768 is the full volume.
 void PLATFORM_CALL setMovieVolume(SmackerMovie movie, i32 volume);
+// The buffer has the screen's pixels, of 16 or 32 bits (Window.h).
 void PLATFORM_CALL setMovieBuffer(SmackerMovie movie, i32 x, i32 y, i32 pitch, i32 height,
                                   void* buffer);
 // The next rectangle of the buffer that the last frame changed; false,
@@ -70,6 +71,7 @@ void PLATFORM_CALL decodeFrame(BinkMovie movie);
 void PLATFORM_CALL nextFrame(BinkMovie movie);
 void PLATFORM_CALL goToFrame(BinkMovie movie, i32 frame);
 void PLATFORM_CALL pauseMovie(BinkMovie movie, bool paused);
+// To a buffer of the screen's pixels.
 void PLATFORM_CALL copyFrame(BinkMovie movie, void* buffer, i32 pitch, i32 height);
 // How many rectangles of the movie the last frame changed.
 i32 PLATFORM_CALL changedRects(BinkMovie movie);

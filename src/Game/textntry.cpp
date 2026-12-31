@@ -4,15 +4,21 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "button.h"
+#include "charset.h"
 #include "global.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "includes.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "window.h"
 #include "winmgr.h"
+#include "Platform/Clipboard.h"
 
 // When no background image is supplied, the first draw saves the pixels
 // under the field. Later draws restore them before writing the new text.
@@ -254,6 +260,163 @@ i32 textEntryWidget::OnKeyPress(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
+// The HD edition's text boxes: editing keys, the clipboard, and a click
+// that places the cursor (UI.Ext.TextEditBox).
+static bool HasHDTextEditing()
+{
+    return gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_EDITING);
+}
+
+// The start of the word before a position: back over spaces, then over
+// the word.
+static u32 WordBefore(const std::string& text, u32 position)
+{
+    while (position > 0 && text[position - 1] == ' ')
+        --position;
+    while (position > 0 && text[position - 1] != ' ')
+        --position;
+    return position;
+}
+
+// The start of the word after a position, or the end of the text.
+static u32 WordAfter(const std::string& text, u32 position)
+{
+    const u32 length = static_cast<u32>(text.length());
+    while (position < length && text[position] != ' ')
+        ++position;
+    while (position < length && text[position] == ' ')
+        ++position;
+    return position;
+}
+
+// The text on the clipboard up to its first line end, brace or other
+// character the boxes give a meaning to (the bytes from 0x11 on name code
+// pages, charset.h); empty when there is none. It comes in the code page of
+// the game's texts, or in 1251 when only that has its characters.
+static std::string ClipboardText()
+{
+    const i32 limit = 559;
+
+    std::string text = platform::clipboardText();
+    const std::string::size_type end = text.find_first_of(
+        "\r\n{}\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f");
+    if (end != std::string::npos)
+        text.erase(end);
+    text = HDTextFromUtf8(text, CODE_PAGE_CYRILLIC);
+    text.erase(CharacterSet::fit(text.c_str(), limit));
+    return text;
+}
+
+static void CopyToClipboard(const std::string& text)
+{
+    platform::setClipboardText(HDTextToUtf8(text));
+    button::PlayClickSound();
+}
+
+// A text that grows past the box's size loses its end.
+i32 textEntryWidget::Paste(message& msg)
+{
+    std::string pasted;
+    const std::string clipboard = ClipboardText();
+    const char* at = clipboard.c_str();
+    i32 length;
+    while ((length = CharacterSet::length(at)) > 0) {
+        if (length > 1 || !RefusesCharacter(*at))
+            pasted.append(at, length);
+        at += length;
+    }
+    if (pasted.empty() || bufferSize == 0)
+        return MESSAGE_DISPATCH_CONSUME;
+
+    const u32 limit = bufferSize - 1;
+    u32 position = cursorIndex;
+    if (position > Text.length())
+        position = static_cast<u32>(Text.length());
+    Text.insert(position, pasted);
+    if (Text.length() > limit)
+        Text.erase(CharacterSet::fit(Text.c_str(), limit));
+    position += static_cast<u32>(pasted.length());
+    if (position > Text.length())
+        position = static_cast<u32>(Text.length());
+    button::PlayClickSound();
+    return MoveCursor(msg, position);
+}
+
+bool textEntryWidget::OnEditingKey(message& msg, i32& result)
+{
+    // The right Alt key can count as Ctrl and Alt, and types characters.
+    const bool control = (msg.qualifier & MESSAGE_MODIFIER_CONTROL)
+        && !(msg.qualifier & MESSAGE_MODIFIER_ALT);
+    const bool shift = (msg.qualifier & MESSAGE_MODIFIER_SHIFT) != 0;
+    u32 position = cursorIndex;
+    if (position > Text.length())
+        position = static_cast<u32>(Text.length());
+
+    if ((control && msg.codeX == KEYCODE_V)
+        || (shift && msg.codeX == KEYCODE_INSERT)) {
+        result = Paste(msg);
+        return true;
+    }
+    if (!control)
+        return false;
+    switch (msg.codeX) {
+    case KEYCODE_C:
+    case KEYCODE_INSERT:
+        CopyToClipboard(Text);
+        result = MESSAGE_DISPATCH_CONSUME;
+        return true;
+    case KEYCODE_BACKSPACE: {
+        const u32 start = WordBefore(Text, position);
+        Text.erase(start, position - start);
+        result = MoveCursor(msg, start);
+        return true;
+    }
+    case KEYCODE_LEFT:
+        result = MoveCursor(msg, WordBefore(Text, position));
+        return true;
+    case KEYCODE_RIGHT:
+        result = MoveCursor(msg, WordAfter(Text, position));
+        return true;
+    }
+    return false;
+}
+
+i32 textEntryWidget::MoveCursor(message& msg, u32 position)
+{
+    heroWindow* const window = msg.window;
+    msg = message();
+    msg.id = MESSAGE_KEY_DOWN;
+    msg.window = window;
+    if (position == 0) {
+        cursorIndex = 0;
+        msg.codeX = KEYCODE_LEFT;
+    } else {
+        cursorIndex = static_cast<u16>(
+            position - CharacterSet::lengthBefore(Text.c_str(), position));
+        msg.codeX = KEYCODE_RIGHT;
+    }
+    return OnKeyPress(msg);
+}
+
+u32 textEntryWidget::PositionAt(i32 windowX) const
+{
+    const u32 first = type == DISPLAY_TYPE_SCROLLED ? displayOffset : 0;
+    const std::string shown = first < Text.length() ? Text.substr(first) : std::string();
+    i32 left = textX;
+    if (Justify & font::CENTER_JUSTIFIED)
+        left += (textWidth - Font->LineWidth(shown.c_str())) / 2;
+    else if (Justify & font::RIGHT_JUSTIFIED)
+        left += textWidth - Font->LineWidth(shown.c_str());
+    u32 i = 0;
+    while (i < shown.length()) {
+        const u32 next = i + CharacterSet::length(&shown[i]);
+        if (windowX < left + Font->LineWidth(shown.substr(0, next).c_str()))
+            return first + i;
+        i = next;
+    }
+    return static_cast<u32>(Text.length());
+}
+
 i32 textEntryWidget::Main(message& msg)
 {
     i16 hitX;
@@ -304,6 +467,11 @@ i32 textEntryWidget::Main(message& msg)
                 break;
             if (status & WIDGET_DIMMED)
                 break;
+            if (focus && HasHDTextEditing()) {
+                i32 result = 0;
+                if (OnEditingKey(msg, result))
+                    return result;
+            }
             return OnKeyPress(msg);
 
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -333,6 +501,8 @@ i32 textEntryWidget::Main(message& msg)
                     if (parentWindow)
                         parentWindow->SetFocus(id);
                 }
+                if (focus && HasHDTextEditing() && !(status & WIDGET_DIMMED))
+                    return MoveCursor(msg, PositionAt(hitX));
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = WIDGET_SELECT;
                 msg.codeY = id;
@@ -354,9 +524,16 @@ void textEntryWidget::Draw() const
         return;
 
     if (textBack) {
-        textBack->Draw(0, 0, textWidth, textHeight,
-            gpWindowManager->screenBitmap,
-            parentWindow->x + x, parentWindow->y + y, false);
+        // On a larger screen a field wider than its picture, as the chat
+        // line, repeats the picture. The original draws it once.
+        const i32 backWidth = textBack->GetWidth();
+        const i32 backEnd = gScreen.highResolutionLayout
+            ? static_cast<i32>(textWidth) : min(backWidth, static_cast<i32>(textWidth));
+        for (i32 left = 0; left < backEnd && backWidth > 0;
+             left += backWidth)
+            textBack->Draw(0, 0, min(backWidth, textWidth - left), textHeight,
+                gpWindowManager->screenBitmap,
+                parentWindow->x + x + left, parentWindow->y + y, false);
     } else if (saveBack) {
         if (!saveBack->IsSaved())
             SaveBackground();

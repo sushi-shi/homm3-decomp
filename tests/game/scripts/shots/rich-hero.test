@@ -1,0 +1,46 @@
+# A hero with artifacts and scrolls, from the map of shots/to-map.
+setup skill 13 3
+setup skill 1 2
+setup skill 7 3
+setup skill 24 1
+setup skill 22 2
+setup army 0 3 36
+setup army 1 7 18
+setup army 2 5 14
+setup army 3 9 12
+setup army 4 11 6
+setup artifact 36 0
+setup artifact 42 1
+setup artifact 43 2
+setup artifact 35 3
+setup artifact 34 4
+setup artifact 31 5
+setup artifact 37 6
+setup artifact 45 7
+setup artifact 41 8
+setup artifact 1 9 38
+setup artifact 1 10 19
+setup artifact 1 11 53
+setup artifact 63 12
+setup artifact 0 17
+setup artifact 1 18 9
+setup artifact 1 pack 26
+setup artifact 1 pack 21
+setup artifact 10 pack
+setup artifact 1 pack 8
+setup artifact 1 pack 41
+setup artifact 19 pack
+setup artifact 1 pack 17
+setup artifact 55 pack
+setup artifact 1 pack 16
+setup mana 230
+# The panel beside the map shows all this after the hero screen.
+key enter
+wait window THeroScreenWindow
+wait idle 500
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+# Enter then only selects the hero again.
+key enter
+wait idle 500

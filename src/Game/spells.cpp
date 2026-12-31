@@ -19,6 +19,7 @@
 #include "csprite.h"
 #include "drawing.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "herospec.h"
 #include "inputmgr.h"
@@ -38,6 +39,8 @@
 #include "winmgr.h"
 #include "language.h"
 #include "Platform/Sound.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 static i32 handle_sacrifice_beneficiary(message& msg);
 static i32 HandleCastSacrifice(message& msg);
@@ -176,7 +179,8 @@ static i32 updateSpellTargetFromMouse()
     i32 x;
     i32 y;
     gpMouseManager->MouseCoords(x, y);
-    i32 hex = gpCombatManager->GetGridIndex(x, y);
+    i32 hex = gpCombatManager->GetGridIndex(x - gScreen.battleX,
+                                            y - gScreen.battleY);
     return updateSpellTarget(hex);
 }
 
@@ -198,16 +202,18 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     giNextActionGridIndex = INVALID_HEX_INDEX;
     giNextActionGridIndex2 = INVALID_HEX_INDEX;
 
-    // Retail bug: a Faerie Dragon can get here without a hero, for example
-    // in the garrison of a town. There is no hero to ask, and the game
-    // crashes.
+    // A Faerie Dragon can get here without a hero, for example in the
+    // garrison of a town. The original asked the missing hero for the
+    // skill and crashed; the HD edition takes it as advanced. The spells a
+    // dragon casts come out the same with either skill.
 #if HOMM3_FIX_BUGS
     TSkillMastery mastery = eMasteryNone;
     if (Heroes[currControl])
         mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
 #else
-    TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
-                                                        m_magicTerrain);
+    TSkillMastery mastery = eMasteryAdvanced;
+    if (Heroes[currControl])
+        mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
 #endif
     switch (spellToCast) {
     case eSpellQuicksand:
@@ -591,6 +597,14 @@ void combatManager::shoot_magic_arrow(i32 x, i32 y, const army* target)
                          angles, bolt_files);
 }
 
+// With HD+ the sounds still playing stop before a spell brings a new
+// stack onto the battlefield: raised demons, a clone or an elemental.
+static void StopSoundsBeforeNewStack(const combatManager& battle)
+{
+    if (gHDOptions.hdPlus && !battle.IsQuickCombat())
+        gpSoundManager->StopAllSamples(KEEP_MUSIC);
+}
+
 // A hero spends mana before the spell's resistance roll. Creatures use
 // their own power and mastery. Artifacts use the hero's casting animation
 // but leave the round's spell available.
@@ -599,6 +613,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
                               i32 secondaryIndex, TSkillMastery monster_skill,
                               i32 monster_power)
 {
+    if (spellId >= eSpellSummonFireElemental && spellId <= eSpellSummonAirElemental)
+        StopSoundsBeforeNewStack(*this);
     const ECombatSide other_side = opposite_combat_side(currControl);
     hero* castingHero = bIsMonsterSpell == eCasterCreature
         ? NULL : Heroes[currControl];
@@ -735,10 +751,10 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     case eSpellQuicksand: {
         static const i32 hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
         const i32 nhexes = hex_count[mastery];
-        sample* sample2b;
-        if (!IsQuickCombat())
-            sample2b = ResourceManager::GetSample(
-                "Quiksand.wav");
+        // Each placement sounds; the HD edition does not wait for it.
+        const char* const placeSound = "Quiksand.wav";
+        const bool waitForSound = !IsQuickCombat() && !SoundsPlayWithoutWaiting();
+        sample* sample2b = waitForSound ? ResourceManager::GetSample(placeSound) : NULL;
 
         TPickANumber picker(0, COMBAT_GRID_CELLS - 1);
         for (i32 i = 0; i < nhexes; ++i) {
@@ -753,9 +769,11 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             if (hex < 0)
                 break;
 
-            platform::Sample place_sample;
-            if (!IsQuickCombat())
+            platform::Sample place_sample = NULL;
+            if (waitForSound)
                 place_sample = gpSoundManager->MemorySample(sample2b);
+            else if (!IsQuickCombat())
+                launch_sample(placeSound);
 
             SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
@@ -774,11 +792,11 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             PlaceObstacle(new_quicksand, Obstacles.size() - 1, hex, hexcell::IS_QUICKSAND);
             DrawFrame();
 
-            if (!IsQuickCombat())
+            if (waitForSound)
                 gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
-        if (!IsQuickCombat() && sample2b)
+        if (sample2b)
             ResourceManager::Dispose(sample2b);
         break;
     }
@@ -788,10 +806,10 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         const i32 nhexes = hex_count[mastery];
         const i32 damage = ComputeSpellDamage(eSpellLandMine, power,
                                               mastery, NULL, NULL, NULL, false);
-        sample* sample2b;
-        if (!IsQuickCombat())
-            sample2b = ResourceManager::GetSample(
-                "landmine.wav");
+        // Each placement sounds; the HD edition does not wait for it.
+        const char* const placeSound = "landmine.wav";
+        const bool waitForSound = !IsQuickCombat() && !SoundsPlayWithoutWaiting();
+        sample* sample2b = waitForSound ? ResourceManager::GetSample(placeSound) : NULL;
 
         TPickANumber picker(0, COMBAT_GRID_CELLS - 1);
         for (i32 i = 0; i < nhexes; ++i) {
@@ -806,9 +824,11 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             if (hex < 0)
                 break;
 
-            platform::Sample place_sample;
-            if (!IsQuickCombat())
+            platform::Sample place_sample = NULL;
+            if (waitForSound)
                 place_sample = gpSoundManager->MemorySample(sample2b);
+            else if (!IsQuickCombat())
+                launch_sample(placeSound);
 
             SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
@@ -827,11 +847,11 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             PlaceObstacle(new_landmine, Obstacles.size() - 1, hex, hexcell::IS_LANDMINE);
             DrawFrame();
 
-            if (!IsQuickCombat())
+            if (waitForSound)
                 gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
-        if (!IsQuickCombat() && sample2b)
+        if (sample2b)
             ResourceManager::Dispose(sample2b);
         break;
     }
@@ -1374,7 +1394,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     case eSpellTeleport:
         targetIndex = secondaryIndex;
         DrawFrame();
-        gpWindowManager->SaveFizzleSourceX(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT);
+        gpWindowManager->SaveFizzleSourceX(
+            OnBattleScreen(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT));
         target->remove_aura();
         target->remove_binding();
         target->CancelIndividualSpell(eSpellBind);
@@ -1388,7 +1409,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         target->add_aura();
         DrawFrame(false);
         gpWindowManager->FizzleForwardX(
-            0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, USE_DEFAULT_FADE_TIME);
+            OnBattleScreen(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT),
+            USE_DEFAULT_FADE_TIME);
         break;
 
     // Without a dispel animation, fade only the rectangle occupied
@@ -1403,16 +1425,18 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             DrawObstacle(cell[targetIndex]);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
-            gpWindowManager->SaveFizzleSourceX(Extent);
+            gpWindowManager->SaveFizzleSourceX(OnBattleScreen(Extent));
             RemoveObstacle(obstacleIndex);
             DrawFrame(false);
-            gpWindowManager->FizzleForwardX(Extent, USE_DEFAULT_FADE_TIME);
+            gpWindowManager->FizzleForwardX(OnBattleScreen(Extent), USE_DEFAULT_FADE_TIME);
         } else {
+            // A magic obstacle dissolves from its own cell, as when it
+            // expires; the original played it at the clicked cell. HD+
+            // corrects that.
+            const i32 dispelIndex = gHDOptions.hdPlus
+                ? Obstacles[obstacleIndex].grid_index : targetIndex;
             RemoveObstacle(obstacleIndex);
-            // Retail bug: the hex under the pointer need not be the
-            // obstacle's own. A Force Field removed by another of its hexes
-            // fades in the wrong place.
-            SpellEffect(replacementEffect, targetIndex, DEFAULT_FRAME_DELAY, false);
+            SpellEffect(replacementEffect, dispelIndex, DEFAULT_FRAME_DELAY, false);
         }
         break;
     }
@@ -1623,7 +1647,8 @@ static i32 handle_sacrifice_beneficiary(message& msg)
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                msg.codeY - gScreen.battleY);
         if (hex != last_index) {
             TSkillMastery mastery = castingHero->get_spell_level(
                 eSpellSacrifice, gpCombatManager->m_magicTerrain);
@@ -1679,7 +1704,8 @@ static i32 HandleCastSacrifice(message& msg)
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                msg.codeY - gScreen.battleY);
         if (hex != last_index) {
             TSkillMastery mastery = castingHero->get_spell_level(
                 eSpellSacrifice, gpCombatManager->m_magicTerrain);
@@ -1750,7 +1776,8 @@ static i32 HandleCastSpell(message& msg)
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                msg.codeY - gScreen.battleY);
         if (hex != indexToCastOn)
             indexToCastOn = updateSpellTarget(hex);
         break;
@@ -1796,7 +1823,8 @@ static i32 HandleCastWallSpell(message& msg)
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                msg.codeY - gScreen.battleY);
         if (hex == indexToCastOn)
             break;
         TSkillMastery mastery = castingHero->get_spell_level(
@@ -1853,7 +1881,8 @@ static i32 HandleCastTeleport(message& msg)
     static i32 previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                msg.codeY - gScreen.battleY);
         if (hex != previous_hex) {
             hero* currentHero =
                 gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1931,7 +1960,8 @@ static i32 HandleGetTeleportDestination(message& msg)
     static i32 previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                msg.codeY - gScreen.battleY);
         if (hex != previous_hex) {
             i32 sourceHex = gpCombatManager->giNextActionGridIndex;
             const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
@@ -2147,10 +2177,23 @@ army* combatManager::find_resurrection_target(i32 iArmyGroup, i32 targetIndex,
 
 // A Pit Lord raises Demons from a friendly corpse. This requires an
 // empty hex and bypasses the normal spell resistance check.
+//
+// The Demons are a new stack. In the HD edition the side also needs a
+// place no stack has taken, so a side with 20 stacks offers no target
+// (the game would reuse the place of a dead summoned stack).
 army* combatManager::find_demonic_resurrection_target(i32 iArmyGroup, i32 targetIndex)
 {
     if (!ValidHex(targetIndex))
         return NULL;
+    if (gHDOptions.active) {
+        i32 slot;
+        for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+            if (Armies[iArmyGroup][slot].armyType == eCreatureNone)
+                break;
+        }
+        if (slot == MAX_COMBAT_ARMIES)
+            return NULL;
+    }
 #if HOMM3_FIX_BUGS
     if (!has_army_slot(iArmyGroup))
         return NULL;
@@ -2465,6 +2508,7 @@ void combatManager::AreaEffect(i32 targetCell, SpellID iSpellType,
 // above the controls at y=556.
 void combatManager::Armageddon(i32 level, i32 power)
 {
+    TBattleView field;
     const TSpellTraits& spell_traits = akSpellTraits[eSpellFirestorm];
     bool bDamageDone;
     i32 side;
@@ -2520,8 +2564,8 @@ void combatManager::Armageddon(i32 level, i32 power)
 
         const i32 twidth = gCurLoadedSpellIcon->GetWidth();
         const i32 theight = gCurLoadedSpellIcon->GetHeight();
-        const i32 xtiles = (twidth + SCREEN_WIDTH - 1) / twidth;
-        const i32 ytiles = (theight + SCREEN_HEIGHT - 1) / theight;
+        const i32 xtiles = (twidth + LAYOUT_WIDTH - 1) / twidth;
+        const i32 ytiles = (theight + LAYOUT_HEIGHT - 1) / theight;
         for (i32 frame = 0; frame < iMaxFrames; frame++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (i = 0; i < numArmies[side]; i++) {
@@ -2547,11 +2591,11 @@ void combatManager::Armageddon(i32 level, i32 power)
                         ? theight : COMBAT_AREA_HEIGHT - dy;
                     for (i32 tx = 0; tx < xtiles; tx++) {
                         const i32 dx = tx * twidth;
-                        const i32 sw = twidth <= SCREEN_WIDTH - dx
-                            ? twidth : SCREEN_WIDTH - dx;
+                        const i32 sw = twidth <= LAYOUT_WIDTH - dx
+                            ? twidth : LAYOUT_WIDTH - dx;
                         gCurLoadedSpellIcon->DrawSpellEffect(
                             0, frame, 0, 0, sw, sh,
-                            gpWindowManager->screenBitmap, dx, dy, false, false);
+                            &field, dx, dy, false, false);
                     }
                 }
             }
@@ -2661,8 +2705,8 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
         if (psBolt->m_angleDistortMin == psBolt->m_angleDistortMax)
             scaled = psBolt->m_angleDistortMin / 100.0f;
         else
-            scaled = Random(psBolt->m_angleDistortMin,
-                            psBolt->m_angleDistortMax) / 100.0f;
+            scaled = DisplayRandom(psBolt->m_angleDistortMin,
+                                   psBolt->m_angleDistortMax) / 100.0f;
         scaled = scaled * ((2.0f - psBolt->m_progress) / 1.5);
         psBolt->m_angle = scaled + psBolt->m_angle;
     }
@@ -2686,11 +2730,37 @@ u8 g_boltSpectrumColors[15][3] = {
     { 0x20, 0x30, 0x98 }, { 0x70, 0x44, 0x94 }, { 0x5c, 0x30, 0x80 }
 };
 
+// A bolt colour as a 16-bit pixel. With 32-bit screen pixels it is
+// RGB565 whatever the display is, and widened where it is drawn, so
+// bolts keep their 16-bit colours.
+static u16 BoltColor(i32 r, i32 g, i32 b)
+{
+    if (TrueColorScreen()) {
+        const i32 full = kPixel32ChannelMask;
+        return static_cast<u16>(((r * i32(RED_MASK_565) / full) & RED_MASK_565)
+            | ((g * i32(GREEN_MASK_565) / full) & GREEN_MASK_565)
+            | ((b * i32(BLUE_MASK_565) / full) & BLUE_MASK_565));
+    }
+    return static_cast<u16>(RGBto16(r, g, b));
+}
+
+// A bolt pixel of the battlefield view, widened for 32-bit pixels.
+static void PutBoltPixel(Bitmap16Bit& field, i32 x, i32 y, u16 color)
+{
+    if (TrueColorScreen())
+        *field.GetMap32(x, y) = Pixel32FromRGB565(color);
+    else
+        *field.GetMap(x, y) = color;
+}
+
 // Advance the pen along the bolt. Draw one span at each new pixel.
 // Within 15 pixels of the target, track the smallest Manhattan distance.
 // Stop within two pixels or when that distance rises by more than one.
 void combatManager::DrawBolt(SBolt* psBolt, i32 iDrawLength)
 {
+    // The pixels are written on the battlefield, which InCombatArea
+    // keeps them inside.
+    TBattleView field;
     i32 k;
     i32 i;
     i32 x;
@@ -2707,7 +2777,7 @@ void combatManager::DrawBolt(SBolt* psBolt, i32 iDrawLength)
     spanFirst = psBolt->m_spanFirst;
     spanLast = psBolt->m_spanLast;
     // Preserve the thickness roll so later random draws stay in sequence.
-    Random(7, 12);
+    DisplayRandom(7, 12);
 
     for (i = 0; i < iDrawLength; i++) {
         psBolt->m_x += sin(psBolt->m_angle);
@@ -2718,9 +2788,9 @@ void combatManager::DrawBolt(SBolt* psBolt, i32 iDrawLength)
             psBolt->m_pixelX = 0;
             psBolt->m_x = 0;
         }
-        if (psBolt->m_pixelX > SCREEN_WIDTH - 1) {
-            psBolt->m_pixelX = SCREEN_WIDTH - 1;
-            psBolt->m_x = SCREEN_WIDTH - 1;
+        if (psBolt->m_pixelX > LAYOUT_WIDTH - 1) {
+            psBolt->m_pixelX = LAYOUT_WIDTH - 1;
+            psBolt->m_x = LAYOUT_WIDTH - 1;
         }
         if (psBolt->m_pixelY < 0) {
             psBolt->m_pixelY = 0;
@@ -2761,53 +2831,44 @@ void combatManager::DrawBolt(SBolt* psBolt, i32 iDrawLength)
             switch (psBolt->m_color) {
             case BOLT_COLOR_WHITE: {
                 u8* rgb = g_boltWhiteSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
-                    static_cast<u16>(
-                        RGBto16(rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_GREEN: {
                 u8* rgb = g_boltGreenSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
-                    static_cast<u16>(
-                        RGBto16(rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM: {
                 u8* rgb = g_boltSpectrumColors[k - spanFirst];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
-                    static_cast<u16>(RGBto16(
-                        rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM_REVERSED: {
                 u8* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
-                    static_cast<u16>(RGBto16(
-                        rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_CHAIN_LIGHTNING: {
                 u16 color;
                 if (fromEdge == 0)
-                    color = RGBto16(255, 255, 255);
+                    color = BoltColor(255, 255, 255);
                 else if (fromEdge == 1)
-                    color = RGBto16(240, 240, 255);
+                    color = BoltColor(240, 240, 255);
                 else if (fromEdge == 2)
-                    color = RGBto16(224, 224, 255);
+                    color = BoltColor(224, 224, 255);
                 else if (fromEdge == 3)
-                    color = RGBto16(216, 216, 255);
+                    color = BoltColor(216, 216, 255);
                 else if (fromEdge == 4)
-                    color = RGBto16(200, 200, 255);
+                    color = BoltColor(200, 200, 255);
                 else
-                    color = RGBto16(192, 192, 255);
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] = color;
+                    color = BoltColor(192, 192, 255);
+                PutBoltPixel(field, x, y, color);
                 break;
             }
             default:
                 // Other colors are already packed as 16-bit pixels.
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
-                    static_cast<u16>(psBolt->m_color);
+                PutBoltPixel(field, x, y, static_cast<u16>(psBolt->m_color));
                 break;
             }
         }
@@ -2840,16 +2901,16 @@ void combatManager::AddBolt(SBolt* psBolt, i32 iSourceX, i32 iSourceY,
 {
     if (iSourceX < 0)
         iSourceX = 0;
-    if (iSourceX > SCREEN_WIDTH - 1)
-        iSourceX = SCREEN_WIDTH - 1;
+    if (iSourceX > LAYOUT_WIDTH - 1)
+        iSourceX = LAYOUT_WIDTH - 1;
     if (iSourceY < 0)
         iSourceY = 0;
     if (iSourceY > COMBAT_AREA_HEIGHT - 1)
         iSourceY = COMBAT_AREA_HEIGHT - 1;
     if (iDestX < 0)
         iDestX = 0;
-    if (iDestX > SCREEN_WIDTH - 1)
-        iDestX = SCREEN_WIDTH - 1;
+    if (iDestX > LAYOUT_WIDTH - 1)
+        iDestX = LAYOUT_WIDTH - 1;
     if (iDestY < 0)
         iDestY = 0;
     if (iDestY > COMBAT_AREA_HEIGHT - 1)
@@ -2879,7 +2940,7 @@ void combatManager::AddBolt(SBolt* psBolt, i32 iSourceX, i32 iSourceY,
     psBolt->m_distortAlways = bDistortAlways;
 
     if (iColor == BOLT_COLOR_SPECTRUM || iColor == BOLT_COLOR_SPECTRUM_REVERSED) {
-        if (iSourceX <= 0 || iSourceX >= SCREEN_WIDTH - 1)
+        if (iSourceX <= 0 || iSourceX >= LAYOUT_WIDTH - 1)
             psBolt->m_shallow = 1;
         else
             psBolt->m_shallow = 0;
@@ -3008,14 +3069,14 @@ void combatManager::DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY,
                 updTLX = 0;
             if (updTLY < 0)
                 updTLY = 0;
-            if (updBRX > SCREEN_WIDTH - 1)
-                updBRX = SCREEN_WIDTH - 1;
+            if (updBRX > LAYOUT_WIDTH - 1)
+                updBRX = LAYOUT_WIDTH - 1;
             if (iUpdBRY > COMBAT_AREA_HEIGHT - 1)
                 iUpdBRY = COMBAT_AREA_HEIGHT - 1;
 
             GameTime::DelayTil(iDelayTil);
             iDelayTil = GameTime::NextFrameTime(iDelayTil, iDelay);
-            gpWindowManager->UpdateScreen(updTLX, updTLY,
+            UpdateBattle(updTLX, updTLY,
                 updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
             redraw_check::buffer("DoBolt", true);
 
@@ -3033,7 +3094,7 @@ void combatManager::DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY,
                     iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
                         + abs(bolts[i].m_destY - bolts[i].m_pixelY);
                     if (iMaxBolt >= maxBolts || iAbsDist <= iSegmentLength * 2
-                        || Random(0, iSplitChanceTimes100) >= 100)
+                        || DisplayRandom(0, iSplitChanceTimes100) >= 100)
                         continue;
 
                     // Space out forks from the same bolt. A start
@@ -3056,14 +3117,14 @@ void combatManager::DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY,
                     //              /|\    positive toward +x
                     //             - | +
                     //               v +y
-                    offset = static_cast<float>(Random(50, 80))
+                    offset = static_cast<float>(DisplayRandom(50, 80))
                         / 100.0f;
-                    if (Random(0, 1))
+                    if (DisplayRandom(0, 1))
                         offset = -offset;
                     angle = bolts[i].m_distortedAngle;
                     angle += offset;
-                    iDrawLength = Random(iMaxSplitLength >> 1,
-                                         iMaxSplitLength);
+                    iDrawLength = DisplayRandom(iMaxSplitLength >> 1,
+                                                iMaxSplitLength);
                     if (iDrawLength > (iAbsDist >> 1))
                         iDrawLength = iAbsDist >> 1;
                     splitX = static_cast<i32>(
@@ -3363,6 +3424,25 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
     checkRebirth();
 }
 
+// Whether the copy of a stack can stand with its rear hex on hex. The
+// stack's own hexes count as free to CanFit, so HD+ rules out the hexes
+// where the copy would share one with the stack:
+//
+//     facing right    . b s s .      s  the stack, rear hex first
+//                                    b  the hex behind it
+static bool CopyFits(const army* source, i32 hex)
+{
+    if (gHDOptions.hdPlus) {
+        if (hex == source->gridIndex)
+            return false;
+        if (source->Is(creatureDoubleWide)
+            && (hex == source->gridIndex + source->OffsetToFront()
+                || hex == source->gridIndex - source->OffsetToFront()))
+            return false;
+    }
+    return source->CanFit(hex, false, NULL) != 0;
+}
+
 // Find room along a ray from either occupied hex. Try the directions in
 // reverse order when facing left. The copy slides out from the original
 // over sixteen frames.
@@ -3371,6 +3451,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
 // The speed-adjusted delay. Each frame uses the base period.
 void combatManager::MirrorImage(i32 targetIndex, i32 level)
 {
+    StopSoundsBeforeNewStack(*this);
     if (!ValidHex(targetIndex))
         return;
     army* source = cell[targetIndex].get_army();
@@ -3427,7 +3508,8 @@ void combatManager::MirrorImage(i32 targetIndex, i32 level)
                     // original is taken for it and vanishes when the spell
                     // ends. If only the hex behind the stack is free, the
                     // copy appears there, half on top of the original.
-                    if (source->CanFit(hex, 0, NULL))
+                    // Not with HD+ (CopyFits).
+                    if (CopyFits(source, hex))
                         goto found;
                 }
             }
@@ -3440,8 +3522,15 @@ found:
     // Retail bug: a defender's copy can be placed in the closed gateway.
     // The gate would have to be lowered first, as it is for summoned
     // creatures.
-    AddArmy(currControl, source->armyType, source->numTroops, hex,
-            creatureClone, 0);
+    // With all 20 places taken, none of them by a dead summoned stack,
+    // there is no room for the copy and the spell fails. The original
+    // went on with the missing stack and crashed; only the computer
+    // could get here.
+    if (!AddArmy(currControl, source->armyType, source->numTroops, hex,
+                 creatureClone, false)) {
+        NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED], NORMAL_DIALOG_DEFAULT);
+        return;
+    }
     army* mirror = cell[hex].get_army();
     mirror->sMonInfo.attributes |= creatureSummoned;
     mirror->iRoundsLeftBeforeVanish = iSideSpellPower[currControl]
@@ -3533,7 +3622,7 @@ void combatManager::DoLuck(i32 iTargetGroup, i32 iTargetIndex)
     i32 startX;
     i32 startY = 0;
     if (target->facing == FACING_RIGHT) {
-        if (targetX < SCREEN_WIDTH - sideMargin)
+        if (targetX < LAYOUT_WIDTH - sideMargin)
             startX = targetX + targetY / 2 + arcOffset;
         else
             startX = targetX - arcOffset - targetY / 2;
@@ -3545,13 +3634,13 @@ void combatManager::DoLuck(i32 iTargetGroup, i32 iTargetIndex)
     }
     // Near the top, start on the side edge, 75 pixels below the target.
     if (targetY < 140) {
-        startX = iTargetGroup ? SCREEN_WIDTH - 1 : 0;
+        startX = iTargetGroup ? LAYOUT_WIDTH - 1 : 0;
         startY = targetY + 75;
     }
     if (startX < 0)
         startX = 0;
-    if (startX > SCREEN_WIDTH - 1)
-        startX = SCREEN_WIDTH - 1;
+    if (startX > LAYOUT_WIDTH - 1)
+        startX = LAYOUT_WIDTH - 1;
     DoBolt(0, startX, startY, targetX, targetY, 0, 0, 15, 15,
            startX > targetX ? BOLT_COLOR_SPECTRUM : BOLT_COLOR_SPECTRUM_REVERSED,
            40, 40, 10, 1, 1, 30, 0);
@@ -3588,9 +3677,30 @@ void combatManager::remove_corpse(army* corpse)
                     corpse->group, corpse->index);
 }
 
+// Whether AddArmy finds a place for a new stack of the side: one no stack
+// has taken, or that of a dead summoned stack.
+static bool has_place_for_new_stack(const combatManager& manager, i32 side)
+{
+    for (i32 slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
+        const army& stack = manager.Armies[side][slot];
+        if (stack.armyType == eCreatureNone)
+            return true;
+        if (stack.numTroops == 0 && stack.Is(creatureDead)
+            && stack.Is(creatureSummoned))
+            return true;
+    }
+    return false;
+}
+
 // Keep the corpse's army slot when a Pit Lord raises Demons.
+//
+// Without a place for the Demons nothing happens. The original removed
+// the corpse and then crashed on the missing stack.
 void combatManager::demonic_resurrection(const army* caster, army* target)
 {
+    if (!has_place_for_new_stack(*this, caster->get_controlling_side()))
+        return;
+    StopSoundsBeforeNewStack(*this);
     SAMPLE2 sound;
     if (!IsQuickCombat())
         sound = LoadPlaySample(
@@ -3600,9 +3710,6 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     i32 raised = caster->get_resurrection_size(target);
     i32 origPosition = target->origPos;
-    // Retail bug: if the side already has 20 stacks and none of them is a
-    // dead summoned one, AddArmy returns NULL and the game crashes on the
-    // next line.
     target = AddArmy(caster->get_controlling_side(),
                      eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);
@@ -3845,6 +3952,7 @@ i32 combatManager::ModifySpellDamageForSpells(i32 damage, i32 iSpellType,
 // affected sections together. Quick combat applies the damage at once.
 void combatManager::Earthquake(i32 level)
 {
+    TBattleView field;
     // Three passes over these pixel offsets return to the original view.
     static const i32 iOff[15][2] = {
         {  2,  2 }, {  4,  1 }, {  3, -2 }, {  0, -6 }, {  2, -2 },
@@ -3854,7 +3962,7 @@ void combatManager::Earthquake(i32 level)
     const i32 EARTHQUAKE_FRAMES = 15;
     if (!IsQuickCombat()) {
         gpMouseManager->HidePointer();
-        SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
+        SaveScreenPostGrid->Grab(&field, 0, 0);
         const i32 FRAME_PERIOD = static_cast<i32>(
             15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
         for (i32 pass = 0; pass < 3; ++pass) {
@@ -3862,7 +3970,7 @@ void combatManager::Earthquake(i32 level)
                 u32 iDelayTil = GameTime::Get() + FRAME_PERIOD;
                 PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
-                                 gpWindowManager->screenBitmap,
+                                 &field,
                                  iOff[step][0],
                                  iOff[step][1], false);
                 UpdateCombatArea();
@@ -3939,7 +4047,7 @@ void combatManager::Earthquake(i32 level)
                 }
                 blast->Draw(0, frame, 0, 0,
                             Extent.Width(), Extent.Height(),
-                            gpWindowManager->screenBitmap,
+                            &field,
                             destX - blast->GetWidth() / 2, destY - blast->GetHeight() / 2,
                             false, true);
             }

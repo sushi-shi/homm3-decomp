@@ -2,6 +2,7 @@
 
 [`HOMM3_FIX_BUGS`](../CMakeLists.txt) enables the fixes below together
 in everything this branch builds. Its default is `OFF`.
+The [HD fixes](hd-fixes.md) do not depend on it and are listed there.
 
 In `nix develop` or with the [toolchains configured](../README.md#build-without-nix),
 use two build directories to compare the same trigger with fixes off and on.
@@ -24,14 +25,11 @@ use the same setting because fixes can change game state and AI decisions.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Tavern portrait | [Tavern](../src/Game/townmgr.cpp) with only the second offer left. Hover over Hire, click the empty portrait, then hover again. | The portrait can be blank and the hint uses the empty slot. | Both show the remaining recruit when hiring is available. Clicking the empty slot keeps the selection. |
-| Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 reads past the table. | Shows the marked row, 2 or 255 respectively, with one draw. |
-| Dwelling icons | Open [Kingdom Overview](../src/Game/overview.cpp) while owning a Golem Factory or Elemental Conflux. | Opening the window overwrites the dwelling class and uses a single-creature icon. | Keeps the four-creature class and shows its own icon. |
+| Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 shows an empty rumour ([HD fixes](hd-fixes.md#text-and-graphics)). | Shows the marked row, 2 or 255 respectively, with one draw. |
+| Dwelling icons | Open [Kingdom Overview](../src/Game/overview.cpp) while owning a Golem Factory or Elemental Conflux. | Opening the window overwrites the dwelling class and uses a single-creature icon. | Keeps the four-creature class and shows its own icon, as the [HD edition](hd-fixes.md#towns-and-markets) does. |
 | Unowned prisons | [Load a map](../src/Game/mapcell.cpp) containing a prison with a fixed hero and owner −1. | Reads the four bytes before `startingHero` and overwrites them if they encode −1. | Leaves the player array and preceding bytes untouched. The prisoner stays reserved. |
-| Hero widgets | Open the [hero screen](../src/Game/hero.cpp) and inspect the first widget access. | Calls `back()` on an empty vector. | Initializes the unused pointer to null. |
-| Town screen | Click Split for a stack in a [town](../src/Game/townmgr.cpp), then click another town. | Reads the stack through a null pointer and crashes. | Cancels the split. |
 | Town cheat | Enter the cheat for complete towns, then [load a game](../src/Game/game.cpp) or start another scenario and open a town. | The cheat is still on. The town gets every building, and the game does not count as cheated. | Loading or starting a game turns the cheat off. |
 | New day | Start a turn on any day but the first of a week. The [day panel](../src/Game/bottomviewsubwindow.cpp) comes up. | Its sound is started twice, because selecting the first hero or town builds the panel again. The two copies play over each other, and a slow screen can pull them apart. | The sound is started once. Clicking through the panels still plays it. |
-| Artifact Merchants | Put one artifact into the third backpack slot and leave the first two empty. Open the [Artifact Merchants](../src/Game/tradpost.cpp) and point at it. | Looks up the wrong slot and crashes, or names and sells another artifact. | Closes the gaps in the backpack when the window opens. The order stays. |
 | Forbidden artifacts | Start a map that forbids every artifact a random draw can give ([GetRandomArtifactId](../src/Game/game.cpp)). | Never stops searching. | Draws from the forbidden artifacts. |
 
 ## Armies and AI
@@ -44,17 +42,16 @@ use the same setting because fixes can change game state and AI decisions.
 | Hero recruitment | [AI hiring](../src/Game/ai_player.cpp) when only the first offer remains and the AI meets the hiring limits. | A stale second score can skip the first hero. | Evaluates the first hero for hire. |
 | Reserve ranking | Inspect [calculate_reserve](../src/Game/ai_player.cpp) with one Castle offering 1 Pikeman, 1 Archer and 4 Archangels. | The Archangels score −30,432 and the AI reserves 160 gold. | Their score is 35,104 and the AI reserves 20,100 gold. |
 | Single-stack reserve | Repeat with just 1 Pikeman. | Unsigned subtraction skips the town, reserving zero. | Reserves 60 gold. An empty town still contributes zero. |
-| Angelic Alliance | Let a computer hero with the Angelic Alliance [weigh up a neutral stack](../src/Game/ai_player.cpp). | Asks for town −1 and crashes. | Leaves neutral creatures out of the alliance. |
+| Splitting shooters | The [AI splits its shooters](../src/Game/ai_player.cpp) against a stack worth a multiple of 65,536 when taken five times. | Cuts the value to 16 bits, and a zero splits the stack as far as the slots allow ([HD fixes](hd-fixes.md#computer-players)). The original divided by it. | Uses the whole value, so the AI also splits differently against strong enemies. |
 | Large stacks | Let a computer hero [take over or put in order](../src/Game/ai_player.cpp) a stack of more than 32,767 troops. | Counts in 16 bits. The stack is worth less than nothing, or its troops become a negative number. Of more than 65,535 the hero keeps the remainder, and the rest is gone. | Counts and values keep their full size. |
-| Splitting shooters | The [AI splits its shooters](../src/Game/ai_player.cpp) against a stack worth a multiple of 65,536 when taken five times. | Cuts the value to 16 bits and divides by zero. | Uses the whole value, so the AI also splits differently against strong enemies. |
 
 ## Battles
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Removed obstacles | [Remove](../src/Game/cmbtmgr.cpp) a Force Field or Fire Wall with a spell and cast a new one on the same hexes. | The old one still counts down. When its time is up, the new one lets everyone through. | Stops the countdown when the obstacle goes. |
-| Pit Lords | Let a side have 20 stacks, none of them a dead summoned one, and [raise Demons](../src/Game/spells.cpp). | Crashes. | Refuses, as with a corpse that cannot be raised. |
-| Faerie Dragons without a hero | Press F with a Faerie Dragon in a garrison without a hero ([InitiateSpell](../src/Game/spells.cpp)). | Asks a hero who is not there and crashes. | Checks the targets as without any magic skill, like the rest of the spell. |
+| Pit Lords | Let a side have 20 stacks, none of them a dead summoned one, and [raise Demons](../src/Game/spells.cpp). | Spends the turn and raises nothing ([HD fixes](hd-fixes.md#combat)). The original crashed. | Refuses, as with a corpse that cannot be raised. |
+| Faerie Dragons without a hero | Press F with a Faerie Dragon in a garrison without a hero ([InitiateSpell](../src/Game/spells.cpp)). | Checks the targets as with an advanced magic skill ([HD fixes](hd-fixes.md#combat)). The original asked a hero who is not there and crashed. | Checks the targets as without any magic skill, like the rest of the spell. |
 | Faerie Dragon sound | Let a Faerie Dragon [cast its spell](../src/Game/army.cpp). | Never loads the sound that belongs to it. | Plays it. |
 | First Aid Tent | Point at an enemy beside a [First Aid Tent](../src/Game/command.cpp) under your control. | Offers a strike the tent has no pictures for. | Offers nothing. |
 | Defending twice | Raise a stack that defended last round and died before its turn, while others still wait ([Defend](../src/Game/command.cpp)). | Defend does nothing, and the computer orders it forever. | Ends the old defence first. |
@@ -67,7 +64,6 @@ use the same setting because fixes can change game state and AI decisions.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Creature names | Pass the table count to [GetArmyName](../include/Game/creaturetype.h) in a release build. | Treats the one-past-end ID as a creature. | Returns an empty string. Applies to the game and both editors. |
-| Glyph widths | Wrap text containing byte `0xee` from MEDFONT.FNT with [DrawBoundedString](../src/ResourceManager/font.cpp). | For a negative bearing the adjustment can use a negative glyph index. | Looks up the same unsigned byte for the check and the adjustment. |
 | Measuring lines | Pass text with a newline to [LineWidth](../src/ResourceManager/font.cpp). | Never returns. | Skips the newline and returns the width of the other characters. |
 | Team lists | [Show a team](../src/Game/kb.cpp) of three surviving players. | Lists `A, & B, & C`. | Lists `A, B, & C`. One- and two-person teams keep their wording. |
 | Monster locations | Read a [defeat-monster objective](../src/Game/newgame.cpp) with the target near the top or bottom center of the map. | Always describes the middle column as central. | Uses the target's row to distinguish north, center and south. |
@@ -82,8 +78,6 @@ use the same setting because fixes can change game state and AI decisions.
 | Adventure control | In a network game let every human but one be defeated, with a computer player's turn just before that human's ([ComputeAdvNetControl](../src/Game/advmgr.cpp)). | The search skips the player after the current one and finds nobody. | Finds that human. Every other position gives the same answer as before. |
 | Player names | Supply a 21-character [registry name](../src/Game/misc.cpp). | Accepts registry reads up to 31 bytes. | Ends the name after at most 20 characters. The registry write and player fields remain 21 bytes. |
 | Chat lines | [Send a chat line](../src/Game/remote.cpp) with at least 127 characters. | The last byte may remain uninitialized. | Terminates each line and includes separators and the final NUL in the display allocation. |
-| Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Attempts to write the flag through a null pointer. | Keeps the message pending and returns without writing a flag. |
-| Trade messages | Receive a message that the [trade window](../src/Game/swapmgr.cpp) does not know. | Frees it twice. | Frees it once. |
 | Turn replay | Watch a turn in which a hero dies and another hero of the same player then picks something up ([replay](../src/Game/event_record.cpp)). | Can put the dead hero back on the map without an owner. | Forgets the dead hero as the current one. |
 
 The network preference has room for a full read and its terminator in

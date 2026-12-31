@@ -16,6 +16,8 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "Platform/Video.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // Each box gives the CampaignSmacks index of a 200 x 116 preview.
 // The table follows save order. Here are the three pages on screen,
@@ -82,7 +84,8 @@ void TCampaignWindow::openPreview(i32 campaignIndex)
 // Starting a new campaign resets the saved state. Revisiting the chooser
 // after a win keeps the progress used to unlock the next campaigns.
 TCampaignWindow::TCampaignWindow(bool newCampaign, i32 campaignSet)
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 SCREEN_BACKDROP)
 {
     g_campaignWindow = this;
     lastActive = 0;
@@ -149,8 +152,8 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, i32 campaignSet)
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH,
-        SCREEN_HEIGHT, BACKGROUND_ID,
+    Widgets.push_back(new bitmapBorder16(0, 0, LAYOUT_WIDTH,
+        LAYOUT_HEIGHT, BACKGROUND_ID,
         campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
         widget::BITMAP_BORDER));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,

@@ -67,6 +67,7 @@
 #include "mapcell.h"
 #include "objnames.h"
 #include "rmg_terrain.h"
+#include "Platform/Clock.h"
 #include "Platform/Notice.h"
 #include "Platform/Random.h"
 #include "Platform/Time.h"
@@ -232,6 +233,30 @@ enum ERmgWitchHutSkills {
         & ~((1 << eSecSkillNavigation) | (1 << eSecSkillNecromancy))
 };
 
+// HD+'s neutral creatures: one time in so many a zone whose terrain has
+// towns gets them all the same.
+enum ERmgHdPlusNeutralCreatures {
+    RMG_HD_PLUS_NEUTRAL_ONE_IN = 10
+};
+
+// The seed in the description of HD+'s maps lies so far below the real one.
+enum ERmgShownSeedDistance {
+    RMG_SHOWN_SEED_NEAREST = 0x1000,
+    RMG_SHOWN_SEED_FARTHEST = 0x8000
+};
+
+// The real seed is written after the description, a nibble in each byte.
+enum ERmgHiddenSeed {
+    RMG_HIDDEN_SEED_NIBBLES = 8,
+    RMG_NIBBLE_BITS = 4,
+    RMG_NIBBLE_MASK = 15
+};
+
+// A request for fewer players is one for two.
+enum ERmgPlayerCountLimit {
+    RMG_MINIMUM_PLAYER_COUNT = 2
+};
+
 // get_value result for a treasure this zone or moment cannot offer.
 enum ERmgTreasureOffer {
     RMG_TREASURE_NOT_OFFERED = -1
@@ -241,6 +266,12 @@ enum ERmgTreasureOffer {
 // constructor runs and budgets.
 enum ERmgPrototypeLoadProgress {
     RMG_PROTOTYPE_LOAD_PROGRESS = 15300
+};
+
+// Progress steps of the generator's own stages, but for one step per cell
+// of the surface.
+enum ERmgStagesProgress {
+    RMG_STAGES_PROGRESS = 326900
 };
 
 // Weighted placement counts reach about (count + 1) times the product of a
@@ -1456,7 +1487,8 @@ TTownType type_zone_def::choose_town()
 const type_zone_connection* type_zone_def::find_connection(i32 destinationZone) const
 {
     for (u32 i = 0; i < m_connections.size(); ++i) {
-        if (m_connections[i].m_destination->m_zoneIndex == destinationZone)
+        if (m_connections[i].m_destination
+            && m_connections[i].m_destination->m_zoneIndex == destinationZone)
             return &m_connections[i];
     }
     return NULL;
@@ -1466,7 +1498,8 @@ const type_zone_connection* type_zone_def::find_connection(i32 destinationZone) 
 type_zone_connection* type_zone_def::find_connection(i32 destinationZone)
 {
     for (u32 i = 0; i < m_connections.size(); ++i) {
-        if (m_connections[i].m_destination->m_zoneIndex == destinationZone)
+        if (m_connections[i].m_destination
+            && m_connections[i].m_destination->m_zoneIndex == destinationZone)
             return &m_connections[i];
     }
     return NULL;
@@ -1476,10 +1509,8 @@ type_zone_connection* type_zone_def::find_connection(i32 destinationZone)
 // type is drawn at once from the template's allowed towns; its size starts
 // at the template's and its bounds are empty until calculateZoneBounds.
 //
-// Every call draws a random number when any town is allowed. The original
-// never set the town flags of the two zones that create_zones makes itself
-// (a test slot and added water zones), so leftover memory decided whether
-// they drew one. They allow no town.
+// Every call draws a random number when any town is allowed. For the zones
+// create_zones makes itself the request says whether they do.
 type_map_zone::type_map_zone(type_zone_def* newSlot)
 {
     m_templateZone = newSlot;
@@ -1502,19 +1533,28 @@ type_map_zone::type_map_zone(type_zone_def* newSlot)
 // both, which none is. Every row counts four entries. A neutral zone on any
 // terrain may draw the neutral end, and on all but dirt and subterranean
 // ground also the row's zero fill, Castle, as its creature town.
-void type_map_zone::choose_dwelling_type(bool expanded)
+// HD+'s rules end the row at its eTownNeutral, so the draw is among the
+// terrain's towns alone, and first give neutral creatures one time in
+// ten (a number more from the sequence).
+void type_map_zone::choose_dwelling_type(bool expanded, bool hdPlusRules)
 {
     if (m_alignment != eTownNeutral) {
         m_creatureTownType = m_alignment;
     } else {
         i32 count;
         for (count = 0; count < RMG_TERRAIN_TOWN_CHOICE_COUNT; ++count) {
+            if (hdPlusRules && g_rmgTerrainTownChoices[m_terrain][count] == eTownNeutral)
+                break;
             // No entry can be both neutral and Conflux (see above).
             if (g_rmgTerrainTownChoices[m_terrain][count] == eTownNeutral && !expanded
                 && g_rmgTerrainTownChoices[m_terrain][count] == eTownConflux)
                 break;
         }
         if (!count)
+            m_creatureTownType = eTownNeutral;
+        else if (hdPlusRules
+                 && platform::msvcRand() % RMG_HD_PLUS_NEUTRAL_ONE_IN
+                     == RMG_HD_PLUS_NEUTRAL_ONE_IN - 1)
             m_creatureTownType = eTownNeutral;
         else
             m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][platform::msvcRand() % count];
@@ -1811,6 +1851,11 @@ void type_object::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
+void type_object::mirror()
+{
+    m_position.m_z = RMG_UNDERGROUND_LEVEL;
+}
+
 // A guard: a stack of one creature type.
 type_monster::type_monster(type_object_type_link* properties, i32 count,
     i32 disposition, i32 objectId)
@@ -1845,6 +1890,13 @@ type_town::type_town(type_object_type_link* properties, i32 player,
     m_player = player;
     m_hasFort = hasFort;
     m_objectId = objectId;
+}
+
+void type_town::mirror()
+{
+    type_object::mirror();
+    if (m_player >= 0)
+        ++m_player;
 }
 
 // The town's record: from AB on its object id, the owner, four zero
@@ -2106,6 +2158,34 @@ void type_hero::destroy()
     m_generator->set_hero_available(m_heroIndex);
 }
 
+void type_hero::mirror()
+{
+    type_object::mirror();
+    m_heroIndex = m_generator->m_mirrorPrisoners.TwinOf(m_heroIndex);
+}
+
+// The obstacle filler takes the portal for one it has marked already
+// (obstacle_weight), so scenery stands next to it as if it were not there.
+type_mirror_portal::type_mirror_portal(type_object_type_link* properties,
+    type_object_type_link* twinProperties)
+    : type_object(properties)
+{
+    m_twinProperties = twinProperties;
+    ++m_twinProperties->m_refCount;
+    set_physical_overlap();
+}
+
+type_mirror_portal::~type_mirror_portal()
+{
+    --m_twinProperties->m_refCount;
+}
+
+void type_mirror_portal::mirror()
+{
+    type_object::mirror();
+    std::swap(m_properties, m_twinProperties);
+}
+
 // A prisoner has no owner. The five zeros after experience select
 // the default portrait, secondary skills and army, formation 0 and
 // no custom artifacts. All three records end with 16 reserved bytes.
@@ -2200,8 +2280,9 @@ void type_spell_scroll::write(TAbstractFile* outfile, type_release_version versi
     write_char(outfile, 0);
 }
 
-type_witch_hut::type_witch_hut(type_object_type_link* properties)
-    : type_object(properties)
+type_witch_hut::type_witch_hut(type_object_type_link* properties,
+                               u32 allowedSkills)
+    : type_object(properties), m_allowedSkills(allowedSkills)
 {
 }
 
@@ -2211,7 +2292,7 @@ void type_witch_hut::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
-        write_ulong(outfile, RMG_WITCH_HUT_ALLOWED_SKILLS);
+        write_ulong(outfile, m_allowedSkills);
 }
 
 // A treasure definition: one kind of treasure the generator may draw for a
@@ -2446,11 +2527,13 @@ type_prison_def::type_prison_def(i32 experience, i32 value)
 }
 
 // A prison reserves a hero the map does not use yet (pick_hero); with none
-// left there is no prison.
+// left there is no prison. The prisons of a mirrored map draw from a
+// smaller pool, a hero for each level.
 type_object* type_prison_def::create_object(type_object_type_link* properties,
     type_random_map_generator& generator, type_map_zone*) const
 {
-    THeroID heroIndex = generator.pick_hero();
+    THeroID heroIndex = generator.m_mirrored ? generator.m_mirrorPrisoners.Draw()
+                                             : generator.pick_hero();
     if (heroIndex == eHeroNone)
         return NULL;
     return new type_hero(properties, &generator,
@@ -2485,9 +2568,11 @@ type_witch_hut_def::type_witch_hut_def()
 }
 
 type_object* type_witch_hut_def::create_object(type_object_type_link* properties,
-    type_random_map_generator&, type_map_zone*) const
+    type_random_map_generator& generator, type_map_zone*) const
 {
-    return new type_witch_hut(properties);
+    return new type_witch_hut(properties, generator.m_hdPlusRules
+        ? HD_PLUS_WITCH_HUT_SKILLS
+        : static_cast<u32>(RMG_WITCH_HUT_ALLOWED_SKILLS));
 }
 
 // The seer hut treasures: the hut stands for its reward of creatures,
@@ -3064,19 +3149,68 @@ void type_treasure_block::update_perimeter()
     } while (start != position);
 }
 
+namespace {
+
+// HD+'s seed: the time of generation in UTC, to the second, with the
+// second scrambled and the year in the low bits:
+//
+//     bit 31   30 ..................................... 6   5 4   3 .. 0
+//          0   ((day of year * 24 + hour) * 60 + minute)   r2    year - 2017
+//              * 60 + (second ^ r1), 25 bits
+//
+// r1 (1 to 59) and r2 (0 to 3) do not come from the map's sequence.
+enum ERmgTimeSeed {
+    RMG_SEED_R1_VALUES = 59,
+    RMG_SEED_R2_VALUES = 4,
+    RMG_SEED_R2_SHIFT = 4,
+    RMG_SEED_TIME_SHIFT = 6,
+    RMG_SEED_TIME_MASK = 0x1ffffff,
+    RMG_SEED_YEAR_MASK = 15,
+    RMG_SEED_FIRST_YEAR = 2017,
+    // Without a calendar the clock itself, its sign bit cleared.
+    RMG_SEED_CLOCK_MASK = 0x7fffffff
+};
+
+i32 TimeSeed()
+{
+    const time_t now = platform::currentTime();
+    const tm* utc = gmtime(&now);
+    const u32 ticks = platform::milliseconds();
+    const i32 r1 = 1 + static_cast<i32>(ticks % RMG_SEED_R1_VALUES);
+    const i32 r2 = static_cast<i32>((ticks / RMG_SEED_R1_VALUES) % RMG_SEED_R2_VALUES);
+    if (!utc)
+        return static_cast<i32>(now) & RMG_SEED_CLOCK_MASK;
+    const i32 minutes = (utc->tm_yday * 24 + utc->tm_hour) * 60 + utc->tm_min;
+    const i32 seconds = (minutes * 60 + (utc->tm_sec ^ r1)) & RMG_SEED_TIME_MASK;
+    return (seconds << RMG_SEED_TIME_SHIFT) | (r2 << RMG_SEED_R2_SHIFT)
+        | ((utc->tm_year + 1900 - RMG_SEED_FIRST_YEAR) & RMG_SEED_YEAR_MASK);
+}
+
+} // namespace
+
+i32 g_lastRandomMapSeed = RMG_NO_SEED;
+
 // The part of the generator the random map and the map editor's object
 // placer share: the map, the object prototypes and the obstacle filler.
 // The random numbers are seeded from the clock here, so no two maps come
-// out alike.
+// out alike. HD+'s generator seeds from the time of generation (TimeSeed).
+// Any seed but RMG_NO_SEED takes the place of the time.
 t_abstract_random_generator::t_abstract_random_generator(i32 width, i32 height, i32 levels,
-    type_progress_bar* progress, i32 additionalSteps, type_release_version version)
+    type_progress_bar* progress, i32 additionalSteps, type_release_version version,
+    bool timeSeed, i32 seed)
     : m_map(width, height, levels)
 {
     m_progress = progress;
     m_mapVersion = version;
     if (progress)
         progress->set_max_value(progress->get_max_value() + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
-    m_randomSeed = platform::currentTime();
+    if (seed != RMG_NO_SEED)
+        m_randomSeed = seed;
+    else if (timeSeed)
+        m_randomSeed = TimeSeed();
+    else
+        m_randomSeed = platform::currentTime();
+    g_lastRandomMapSeed = m_randomSeed;
     platform::msvcSrand(m_randomSeed);
     loadObjectPrototypes();
 }
@@ -3660,22 +3794,52 @@ inline void type_random_map_generator::set_hero_available(THeroID hero)
 // give the same map twice.
 type_random_map_generator::type_random_map_generator(
     const type_map_generator& request, type_progress_bar* progress)
-    : t_abstract_random_generator(request.m_width, request.m_height, request.m_levels,
-        progress, request.m_width * request.m_height + 326900, request.m_mapVersion),
+    : t_abstract_random_generator(request.m_width, request.m_height,
+        request.m_mirrored ? i32(MAP_LEVELS_SURFACE_ONLY) : request.m_levels,
+        progress, request.m_width * request.m_height + RMG_STAGES_PROGRESS, request.m_mapVersion,
+        request.m_hdPlusRules, request.m_seed),
       m_nextObjectId(1),
-      m_humanPlayerCount(request.m_humanPlayerCount),
+      m_humanPlayerCount(request.m_mirrored ? max(request.m_humanPlayerCount / MIRROR_COPIES, 1)
+                                            : request.m_humanPlayerCount),
       m_humanTeamCount(request.m_humanTeamCount),
-      m_computerPlayerCount(request.m_computerPlayerCount),
+      m_computerPlayerCount(request.m_mirrored ? request.m_computerPlayerCount / MIRROR_COPIES
+                                               : request.m_computerPlayerCount),
       m_computerTeamCount(request.m_computerTeamCount),
       m_questArtifactPoolLow(false),
       m_waterContent(TRmgWaterContent::resolve(request.m_waterContent)),
-      m_monsterStrength(TRmgMonsterStrength::fromAdjustment(request.m_monsterStrength))
+      m_monsterStrength(TRmgMonsterStrength::fromAdjustment(request.m_monsterStrength)),
+      m_templateFile(request.m_templateFile),
+      m_roadType(request.m_roadType),
+      m_mapName(request.m_mapName),
+      m_teamsByColour(request.m_teamsByColour),
+      m_addedZonesDrawTowns(request.m_addedZonesDrawTowns),
+      m_hdPlusRules(request.m_hdPlusRules),
+      m_leftOutObjects(request.m_leftOutObjects),
+      m_mirrored(request.m_mirrored),
+      m_hiddenSeed(RMG_NO_SEED)
 {
+    memcpy(m_teamOfColour, request.m_teamOfColour, sizeof(m_teamOfColour));
+    m_reservesStartingHeroes = request.m_reservesStartingHeroes;
+    memset(m_reservedHeroes, 0, sizeof(m_reservedHeroes));
+    memset(m_fixedHumanPlayers, 0, sizeof(m_fixedHumanPlayers));
     for (i32 seat = 0; seat < kNumPlayers; ++seat) {
-        m_fixedHumanPlayers[seat] = request.m_isHumanSeat[seat] ? 1 : 0;
+        // On a mirrored map the generator sees one colour of each pair of
+        // seats. The HD mod takes the seat's number for it, so that a person
+        // from the fifth seat on would have no place on the map.
+        if (request.m_isHumanSeat[seat]) {
+            u8& fixed = m_fixedHumanPlayers[m_mirrored ? seat / MIRROR_COPIES : seat];
+            fixed = static_cast<u8>(fixed | (m_mirrored ? 1 << (seat % MIRROR_COPIES) : 1));
+        }
         m_townChoices[seat] = request.m_townChoices[seat];
+        const THeroID chosen = request.m_heroChoices[seat];
+        if (chosen >= 0 && chosen < kNumHeroes) {
+            m_reservedHeroes[chosen] = true;
+            m_mirrorPrisoners.Reserve(chosen);
+        }
     }
     loadTemplates();
+    if (m_mirrored)
+        nameMirrorPortals();
     if (m_templates.size() == 0)
         return;
     m_nextSeerHutPrototypeIndex = 0;
@@ -3706,6 +3870,157 @@ type_random_map_generator::type_random_map_generator(
     while (i--)
         g_rmgZoneCountLimits[g_rmgZoneObjectLimitOverrides[i].m_objectType]
             = g_rmgZoneObjectLimitOverrides[i].m_limit;
+    if (m_mirrored) {
+        // The game keeps so many visits of each of these for the whole map.
+        static const TAdventureObjectType halved[] = {
+            ARENA, BOAT, DEAD_GUY, DEFENSE_TOWER, GARDEN_OF_REVELATION, LEAN_TO,
+            LIBRARY, MAGIC_SCHOOL, MAGIC_SPRING, MERC_CAMP, MYSTICAL_GARDEN,
+            POWER_SCHOOL, TRAINING_GROUNDS, TREE_OF_KNOWLEDGE, WAR_SCHOOL
+        };
+        for (i = 0; i < static_cast<i32>(sizeof(halved) / sizeof(halved[0])); ++i)
+            g_rmgMapCountLimits[halved[i]] /= MIRROR_COPIES;
+        g_rmgMapCountLimits[OBELISK] = 0;
+        g_rmgZoneCountLimits[OBELISK] = 0;
+    }
+}
+
+namespace {
+
+// One of the two names in the border guard column of a way across:
+//
+//     t5     a two-way portal of kind 5       o entrance   s gate
+//     or1    an entrance named 1              e exit       t two-way
+//     r1     whatever fits, named 1
+const char* ParseMirrorPortalKind(const char* text, TRmgMirrorPortalKind& kind)
+{
+    kind.m_objectType = NOTHING;
+    kind.m_named = false;
+    kind.m_colour = 0;
+    switch (tolower(static_cast<u8>(*text))) {
+    case 'e': kind.m_objectType = LITH_ONEWAY_EXIT; break;
+    case 'o': kind.m_objectType = LITH_ONEWAY_ENTRANCE; break;
+    case 's': kind.m_objectType = UNDERGROUND_GATE; break;
+    case 't': kind.m_objectType = LITH_TWOWAY; break;
+    }
+    if (kind.m_objectType != NOTHING)
+        ++text;
+    if (*text == 'r' || *text == 'R') {
+        kind.m_named = kind.m_objectType != UNDERGROUND_GATE;
+        ++text;
+    }
+    while (*text >= '0' && *text <= '9')
+        kind.m_colour = kind.m_colour * 10 + *text++ - '0';
+    return text;
+}
+
+// The whole column: "x o0 o1", or "o0 o1" for a way without a road.
+TRmgMirrorPortal ParseMirrorPortal(const char* text)
+{
+    TRmgMirrorPortal portal;
+    portal.m_hasRoad = *text == 'r' || *text == 'R' || *text == 'x' || *text == 'X';
+    if (portal.m_hasRoad) {
+        ++text;
+        if (*text)
+            ++text;
+    }
+    text = ParseMirrorPortalKind(text, portal.m_sides[MAP_LEVEL_SURFACE]);
+    if (*text)
+        ++text;
+    ParseMirrorPortalKind(text, portal.m_sides[MAP_LEVEL_UNDERGROUND]);
+    return portal;
+}
+
+} // namespace
+
+// Gives the named portals of a mirrored map their numbers and notes the
+// colours that lead across. HD draws the numbers from the clock, so a seed
+// gives other portals each time; here they come from the seed, in a
+// sequence of their own.
+void type_random_map_generator::nameMirrorPortals()
+{
+    size_t i;
+    i32 side;
+    for (i = 0; i < m_mirrorPortals.size(); ++i) {
+        for (side = 0; side < MAP_LEVELS_WITH_UNDERGROUND; ++side) {
+            const TRmgMirrorPortalKind& kind = m_mirrorPortals[i].m_sides[side];
+            if (kind.m_named || kind.m_colour >= TMirrorPortals::COLOUR_BITS)
+                continue;
+            if (kind.m_objectType == LITH_TWOWAY)
+                m_mirrorColours.twoWay |= 1 << kind.m_colour;
+            else if (kind.m_objectType == LITH_ONEWAY_EXIT)
+                m_mirrorColours.exits |= 1 << kind.m_colour;
+            else if (kind.m_objectType == LITH_ONEWAY_ENTRANCE)
+                m_mirrorColours.entrances |= 1 << kind.m_colour;
+        }
+    }
+    u32 state = m_randomSeed;
+    drawNamedPortals(LITH_ONEWAY_EXIT, LITH_ONEWAY_EXIT, state);
+    drawNamedPortals(LITH_ONEWAY_ENTRANCE, LITH_ONEWAY_ENTRANCE, state);
+    drawNamedPortals(LITH_ONEWAY_ENTRANCE, LITH_TWOWAY, state);
+    drawNamedPortals(LITH_TWOWAY, LITH_TWOWAY, state);
+    drawNamedPortals(NOTHING, LITH_ONEWAY_ENTRANCE, state);
+    drawNamedPortals(NOTHING, LITH_TWOWAY, state);
+}
+
+// Numbers for the names some portal of fromType has, among the highest
+// free ones of toType. Everything with the name gets the number. A name
+// with an exit joins entrances to it; any other makes all its portals
+// toType. Without a free number the name waits for the next kind.
+void type_random_map_generator::drawNamedPortals(i32 fromType, i32 toType, u32& state)
+{
+    size_t i;
+    size_t j;
+    i32 side;
+    i32 other;
+    std::vector<i32> names;
+    for (i = 0; i < m_mirrorPortals.size(); ++i) {
+        for (side = 0; side < MAP_LEVELS_WITH_UNDERGROUND; ++side) {
+            const TRmgMirrorPortalKind& kind = m_mirrorPortals[i].m_sides[side];
+            if (kind.m_named && kind.m_objectType == fromType
+                && std::find(names.begin(), names.end(), kind.m_colour) == names.end())
+                names.push_back(kind.m_colour);
+        }
+    }
+    i32 left = names.size();
+    // The generator of Numerical Recipes (ranqd1).
+    const u32 factor = 1664525;
+    const u32 addend = 1013904223;
+    for (i = 0; i < m_mirrorPortals.size(); ++i) {
+        for (side = 0; side < MAP_LEVELS_WITH_UNDERGROUND; ++side) {
+            const TRmgMirrorPortalKind wanted = m_mirrorPortals[i].m_sides[side];
+            if (!wanted.m_named || wanted.m_objectType != fromType)
+                continue;
+            u32& used = toType == LITH_TWOWAY ? m_mirrorColours.twoWay
+                                              : m_mirrorColours.entrances;
+            std::vector<i32> unused;
+            for (i32 colour = kNumMirrorPortalColours - 1; colour >= 0; --colour) {
+                if (!TMirrorPortals::Has(used, colour))
+                    unused.push_back(colour);
+            }
+            if (unused.empty())
+                return;
+            state = state * factor + addend;
+            const i32 drawn = unused[state % min(left, static_cast<i32>(unused.size()))];
+            --left;
+            used |= 1 << drawn;
+            if (toType == LITH_ONEWAY_EXIT)
+                m_mirrorColours.exits |= 1 << drawn;
+            for (j = 0; j < m_mirrorPortals.size(); ++j) {
+                for (other = 0; other < MAP_LEVELS_WITH_UNDERGROUND; ++other) {
+                    TRmgMirrorPortalKind& kind = m_mirrorPortals[j].m_sides[other];
+                    if (!kind.m_named || kind.m_colour != wanted.m_colour)
+                        continue;
+                    if (toType != LITH_ONEWAY_EXIT)
+                        kind.m_objectType = toType;
+                    else if (kind.m_objectType != LITH_ONEWAY_EXIT
+                             && kind.m_objectType != LITH_ONEWAY_ENTRANCE)
+                        continue;
+                    kind.m_named = false;
+                    kind.m_colour = drawn;
+                }
+            }
+        }
+    }
 }
 
 type_random_map_generator::~type_random_map_generator()
@@ -3848,10 +4163,13 @@ static void readRmgTemplateZones(
 // Reads a template's connections from the same rows: a row whose two zone
 // columns name zones of the template, and whose player limits admit the
 // request, connects them both ways with its value, its "wide" (unguarded)
-// and border guard flags.
+// and border guard flags. On a mirrored map (mirrorPortals) a second zone
+// the template does not have makes a way across, whose portals stand in the
+// border guard column.
 static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
     type_map_def* mapTemplate, i32 firstRow, i32 endRow,
-    i32 humanPlayers, i32 computerPlayers)
+    i32 humanPlayers, i32 computerPlayers,
+    std::vector<TRmgMirrorPortal>* mirrorPortals)
 {
     i32 connectionRow;
     type_zone_def* first;
@@ -3877,9 +4195,15 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
         secondZone = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE]);
         first = mapTemplate->find_zone(firstZone);
         second = mapTemplate->find_zone(secondZone);
-        if (!first || !second)
+        if (!first || (!second && !mirrorPortals))
             continue;
         connection.m_destination = second;
+        connection.m_mirrorPortal = RMG_NO_MIRROR_PORTAL;
+        if (!second) {
+            connection.m_mirrorPortal = static_cast<i32>(mirrorPortals->size());
+            mirrorPortals->push_back(
+                ParseMirrorPortal(fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD]));
+        }
         connection.m_value = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_VALUE]);
         connection.m_unguarded = fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0]
             && fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0] != ' ';
@@ -3896,6 +4220,8 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
             || connection.m_maximumPlayers < computerPlayers + humanPlayers)
             continue;
         first->m_connections.push_back(connection);
+        if (!second)
+            continue;
         connection.m_destination = first;
         second->m_connections.push_back(connection);
     }
@@ -3916,10 +4242,16 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
 // a template is kept if the size is within its range, its zones and
 // connections that admit the request are read, and it seats the players.
 // The kept template's zones are then numbered from 0 in their row order.
+// A template file chosen in the HD edition is read in place of the game's
+// rmg.txt; the game's own is used when it cannot be read.
 void type_random_map_generator::loadTemplates()
 {
-    TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
-        "rmg.txt");
+    TSpreadsheetResource* sheet = NULL;
+    if (!m_templateFile.empty())
+        sheet = ResourceManager::GetSpreadsheetFile(m_templateFile.c_str());
+    if (!sheet)
+        sheet = ResourceManager::GetSpreadsheet(
+            "rmg.txt");
     i32 row = RMG_FIRST_DATA_ROW;
     i32 firstRow;
     i32 endRow;
@@ -3954,7 +4286,8 @@ void type_random_map_generator::loadTemplates()
         readRmgTemplateZones(sheet, mapTemplate, firstRow, endRow,
             m_humanPlayerCount, m_computerPlayerCount, m_mapVersion);
         readRmgTemplateConnections(sheet, mapTemplate, firstRow, endRow,
-            m_humanPlayerCount, m_computerPlayerCount);
+            m_humanPlayerCount, m_computerPlayerCount,
+            m_mirrored ? &m_mirrorPortals : NULL);
         if (!mapTemplate->hasPlayerSlots(m_humanPlayerCount, m_computerPlayerCount))
         {
             delete mapTemplate;
@@ -3972,7 +4305,9 @@ void type_random_map_generator::loadTemplates()
 // Pandora's boxes, the keymaster's tents of every colour, the creature
 // dwellings, prisons, random artifacts and resources, the seer huts of every
 // seer prototype, shrines, scrolls and the witch hut. RoE maps get only the
-// RoE creatures and dwellings.
+// RoE creatures and dwellings. HD+'s requests leave some objects out
+// (m_leftOutObjects); none of them comes onto the map in another way, but
+// for the tents of the template's border guards.
 void type_random_map_generator::initializeObjectGenerators()
 {
     m_objectGenerators.push_back(new type_treasure_def(ALTAR_OF_SACRIFICE, 0, 100, 20));
@@ -4019,6 +4354,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_disabledKeyTents.resize(i);
     while (i--) {
         m_disabledKeyTents[i] = false;
+        if (m_leftOutObjects & RMG_LEAVE_OUT_TREASURE_TENTS)
+            continue;
         m_objectGenerators.push_back(new type_key_tent_def(i, 5000));
         m_objectGenerators.push_back(new type_key_tent_def(i, 7500));
         m_objectGenerators.push_back(new type_key_tent_def(i, 10000));
@@ -4029,9 +4366,11 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(BLACK_MARKET, 0, 8000, 20));
     m_objectGenerators.push_back(new type_treasure_def(BUOY, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(CAMPFIRE, 0, 2000, 500));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_WATER, 5000, 20));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_LAND, 10000, 20));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_UNDERGROUND, 7500, 20));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_CARTOGRAPHERS)) {
+        m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_WATER, 5000, 20));
+        m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_LAND, 10000, 20));
+        m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_UNDERGROUND, 7500, 20));
+    }
     m_objectGenerators.push_back(new type_treasure_def(CLOVER_FIELD, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_cyclops_bank, 3000, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_dwarf_bank, 2000, 100));
@@ -4056,7 +4395,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(FOUNTAIN_OF_FORTUNE, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(FOUNTAIN_OF_YOUTH, 0, 100, 50));
     m_objectGenerators.push_back(new type_treasure_def(GARDEN_OF_REVELATION, 0, 1500, 100));
-    m_objectGenerators.push_back(new type_treasure_def(HILL_FORT, 0, 7000, 20));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_HILL_FORTS))
+        m_objectGenerators.push_back(new type_treasure_def(HILL_FORT, 0, 7000, 20));
     m_objectGenerators.push_back(new type_treasure_def(IDOL_OF_FORTUNE, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(LEAN_TO, 0, 500, 100));
     m_objectGenerators.push_back(new type_treasure_def(LIBRARY, 0, 12000, 20));
@@ -4067,7 +4407,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(MERMAID, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(MYSTICAL_GARDEN, 0, 500, 50));
     m_objectGenerators.push_back(new type_treasure_def(OASIS, 0, 100, 50));
-    m_objectGenerators.push_back(new type_treasure_def(OBELISK, 0, 3500, 200));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_OBELISKS))
+        m_objectGenerators.push_back(new type_treasure_def(OBELISK, 0, 3500, 200));
     m_objectGenerators.push_back(new type_treasure_def(OBSERVATORY, 0, 750, 100));
     m_objectGenerators.push_back(new type_treasure_def(PILLAR_OF_FIRE, 0, 750, 100));
     m_objectGenerators.push_back(new type_treasure_def(POWER_SCHOOL, 0, 1500, 100));
@@ -4141,7 +4482,8 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(TAVERN, 0, 100, 20));
     m_objectGenerators.push_back(new type_treasure_def(TEMPLE, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(THIEVES_DEN, 0, 100, 100));
-    m_objectGenerators.push_back(new type_treasure_def(TRADING_POST, 0, 100, 100));
+    if (!(m_leftOutObjects & RMG_LEAVE_OUT_TRADING_POSTS))
+        m_objectGenerators.push_back(new type_treasure_def(TRADING_POST, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(TRAINING_GROUNDS, 0, 1500, 200));
     m_objectGenerators.push_back(new type_treasure_def(TREASURE_CHEST, 0, 1500, 1000));
     m_objectGenerators.push_back(new type_treasure_def(TREE_OF_KNOWLEDGE, 0, 2500, 50));
@@ -4239,7 +4581,7 @@ i32 type_random_map_generator::countPlacedZoneConnections(const type_map_zone* z
     i32 result = 0;
     for (connection = 0; connection < slot->m_connections.size(); ++connection) {
         destination = slot->m_connections[connection].m_destination;
-        if (destination->m_zoneIndex >= m_zones.size())
+        if (!destination || destination->m_zoneIndex >= m_zones.size())
             continue;
         if (m_zones[destination->m_zoneIndex]->is_adjacent(*zone))
             ++result;
@@ -4397,7 +4739,7 @@ void type_random_map_generator::place_zone(type_map_zone* zone, i32 mapSize)
         slot = zone->get_definition();
         for (index = 0; index < slot->m_connections.size(); ++index) {
             destination = slot->m_connections[index].m_destination;
-            if (destination->m_zoneIndex >= m_zones.size())
+            if (!destination || destination->m_zoneIndex >= m_zones.size())
                 continue;
             add_locations(m_zones[destination->m_zoneIndex], zone, candidates);
         }
@@ -4494,7 +4836,8 @@ void type_random_map_generator::place_zones(const type_map_def& mapTemplate)
             m_zones[slotIndex]->get_definition()->m_size * size / span);
         m_zones[slotIndex]->choose_terrain();
         // Every map version is >= 0.
-        m_zones[slotIndex]->choose_dwelling_type(m_mapVersion >= RMG_MAP_RESTORATION_OF_ERATHIA);
+        m_zones[slotIndex]->choose_dwelling_type(m_mapVersion >= RMG_MAP_RESTORATION_OF_ERATHIA,
+                                                 m_hdPlusRules);
     }
 }
 
@@ -5106,6 +5449,8 @@ void type_random_map_generator::update_zone_distances(type_map_zone* zone)
             distance = current->get_zone_distance(column) + 1;
             for (connection = 0; connection < slot->m_connections.size(); ++connection) {
                 destination = slot->m_connections[connection].m_destination;
+                if (!destination)
+                    continue;
                 next = m_zones[destination->m_zoneIndex];
                 if (next->get_zone_distance(column) <= distance)
                     continue;
@@ -5267,9 +5612,12 @@ void type_random_map_generator::joinExtraZones(
 // the surface of an islands map), each zone's cell is filled, and the
 // added zones are joined to the zone graph (joinExtraZones).
 //
-// The test zone's town flags and an added zone's are never set, though the
-// zone constructor reads them (see type_map_zone::type_map_zone). An added
-// zone's creature town is never set either. Drawing a treasure for the zone
+// The original never sets the test zone's town flags and an added zone's,
+// though the zone constructor draws a town when any is set: what the memory
+// held before decided, and one seed gave different maps with water or an
+// underground. Here they are all set for the HD edition, as they most often
+// were, and all clear otherwise (m_addedZonesDrawTowns). An added zone's
+// creature town is never set either. Drawing a treasure for the zone
 // reads it, without effect: the rewards that ask for it, creatures in
 // Pandora's boxes and from seers and the dwellings, never lie on water.
 void type_random_map_generator::create_zones(
@@ -5294,7 +5642,7 @@ void type_random_map_generator::create_zones(
         testSlot.m_zoneIndex = RMG_NO_ZONE;
         testSlot.m_kind = RMG_TEMPLATE_JUNCTION;
         testSlot.m_size = 0;
-        memset(testSlot.m_allowedTowns, 0, sizeof(testSlot.m_allowedTowns));
+        memset(testSlot.m_allowedTowns, m_addedZonesDrawTowns, sizeof(testSlot.m_allowedTowns));
         type_map_zone testZone(&testSlot);
         type_map_zone* addedZone = NULL;
         for (zone = 0; zone < originalZones; ++zone) {
@@ -5325,7 +5673,7 @@ void type_random_map_generator::create_zones(
                         slot = new type_zone_def;
                         slot->m_zoneIndex = mapTemplate->m_zones.size();
                         slot->m_size = radius;
-                        memset(slot->m_allowedTowns, 0, sizeof(slot->m_allowedTowns));
+                        memset(slot->m_allowedTowns, m_addedZonesDrawTowns, sizeof(slot->m_allowedTowns));
                         memset(slot->m_allowedMonsters, 0, sizeof(slot->m_allowedMonsters));
                         memset(slot->m_allowedTerrain, 0, sizeof(slot->m_allowedTerrain));
                         memset(slot->m_mineCounts, 0, sizeof(slot->m_mineCounts));
@@ -7021,6 +7369,49 @@ void type_random_map_generator::createMonolithConnection(
     }
 }
 
+// Puts a way across a mirrored map somewhere in its zone, where a road
+// leads there if the template says so, and a guard of the connection's
+// value below its entrance. The zone below gets the twins of both when the
+// map is written.
+void type_random_map_generator::placeMirrorPortal(
+    type_map_zone* zone, const type_zone_connection& connection)
+{
+    const TRmgMirrorPortal& portal = m_mirrorPortals[connection.m_mirrorPortal];
+    const i32 terrain = zone->get_terrain();
+    type_object_type_link* properties = selectObjectPrototype(terrain,
+        portal.m_sides[MAP_LEVEL_SURFACE].m_objectType,
+        portal.m_sides[MAP_LEVEL_SURFACE].m_colour);
+    type_object_type_link* twinProperties = selectObjectPrototype(terrain,
+        portal.m_sides[MAP_LEVEL_UNDERGROUND].m_objectType,
+        portal.m_sides[MAP_LEVEL_UNDERGROUND].m_colour);
+    // HD ends here with an access violation.
+    if (!properties || !twinProperties)
+        return;
+    type_object* object = new type_mirror_portal(properties, twinProperties);
+    if (!place_object(object, zone)) {
+        delete object;
+        return;
+    }
+
+    TTilePoint trigger = properties->m_prototype->getTriggerLoc();
+    type_3d_point position = object->get_location();
+    position.m_x -= trigger.x();
+    position.m_y -= trigger.y();
+    zone->add_connection(position);
+    if (portal.m_hasRoad)
+        m_roadTargets.push_back(position);
+    if (connection.m_unguarded)
+        return;
+    const i32 guardValue = m_monsterStrength.guardValue(connection.m_value);
+    ++position.m_y;
+    if (guardValue <= 0 || position.m_y >= m_map.get_height()
+        || m_map.get_square(position)->get_object_count() > 0)
+        return;
+    type_object* guard = make_monster(guardValue, zone);
+    if (guard)
+        place_object(guard, position);
+}
+
 // Makes the template's connections. First the border cells are listed:
 // land cells reached by another zone's flood whose step back leads onto
 // land of another zone. Then every connection not yet made is tried, zone
@@ -7099,6 +7490,11 @@ void type_random_map_generator::connectZones()
                 &zoneTemplate->m_connections[connectionIndex];
             if (connection->m_connected)
                 continue;
+            if (!connection->m_destination) {
+                placeMirrorPortal(zone, *connection);
+                connection->m_connected = true;
+                continue;
+            }
 
             destination =
                 m_zones[connection->m_destination->m_zoneIndex];
@@ -7194,9 +7590,20 @@ void type_random_map_generator::connectZones()
                 zone, connection, prototypeIndex);
             connection->m_connected = true;
             oppositeConnection->m_connected = true;
-            prototypeIndex = (prototypeIndex + 1)
-                % (m_objectPrototypes[LITH_TWOWAY].size()
-                   + m_objectPrototypes[LITH_ONEWAY_ENTRANCE].size());
+            // The next colour, on a mirrored map the next that does not
+            // lead across. HD does not look at the first one.
+            const i32 twoWayCount = m_objectPrototypes[LITH_TWOWAY].size();
+            const i32 colourCount =
+                twoWayCount + m_objectPrototypes[LITH_ONEWAY_ENTRANCE].size();
+            i = 0;
+            do {
+                prototypeIndex = (prototypeIndex + 1) % colourCount;
+            } while (m_mirrored
+                     && (prototypeIndex < twoWayCount
+                         ? TMirrorPortals::Has(m_mirrorColours.twoWay, prototypeIndex)
+                         : TMirrorPortals::Has(m_mirrorColours.entrances,
+                                               prototypeIndex - twoWayCount))
+                     && ++i < colourCount);
         }
     }
 
@@ -7856,7 +8263,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
     }
     if (candidates.size() == 0)
         return false;
-    object = new type_town(properties, player, hasFort, getNextObjectId());
+    object = new type_town(properties, writtenPlayer(player), hasFort, getNextObjectId());
     selected = platform::msvcRand() % candidates.size();
     position = candidates[selected];
     place_object(object, position);
@@ -7910,7 +8317,7 @@ bool type_random_map_generator::place_first_town(
     }
     if (!candidates.size())
         return false;
-    town = new type_town(properties, player, hasFort, getNextObjectId());
+    town = new type_town(properties, writtenPlayer(player), hasFort, getNextObjectId());
     selected = platform::msvcRand() % candidates.size();
     position = candidates[selected];
     place_object(town, position);
@@ -8874,6 +9281,9 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                 }
                 break;
             case UNDERGROUND_GATE:
+                // A mirrored map's underground does not exist yet.
+                if (m_map.get_levels() == MAP_LEVELS_SURFACE_ONLY)
+                    break;
                 nextPosition = position;
                 nextPosition.m_z = 1 - position.m_z;
                 mapItem = m_map.get_square(nextPosition);
@@ -8994,7 +9404,11 @@ void type_random_map_generator::createRoads()
     type_3d_point source;
     type_3d_point destination;
     type_map_square* item;
-    TRoadType roadType = static_cast<TRoadType>(platform::msvcRand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
+    // A road type chosen in the HD edition takes the place of the draw (one
+    // number fewer from the sequence); with eRoadNone no road is made.
+    TRoadType roadType = m_roadType >= 0
+        ? static_cast<TRoadType>(m_roadType)
+        : static_cast<TRoadType>(platform::msvcRand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
     // Retail bug: with no road target, size() - 1 wraps.
 #if HOMM3_FIX_BUGS
     for (first = 0; first + 1 < m_roadTargets.size(); ++first)
@@ -9523,10 +9937,20 @@ bool type_random_map_generator::make_map()
     i32 players[kNumPlayers];
     type_map_zone* currentZone;
 
+    // The generator sees one colour of each pair on a mirrored map, with
+    // the town chosen for the first of the two.
+    if (m_mirrored) {
+        for (i = 0; i < m_humanPlayerCount + m_computerPlayerCount; ++i)
+            m_townChoices[i] = m_townChoices[MIRROR_COPIES * i];
+    }
+
     if (!m_templates.size())
         return false;
     selected = platform::msvcRand() % m_templates.size();
     m_templateName = m_templates[selected]->m_name;
+    // HD makes a mirrored map only from a template whose own name says so.
+    if (m_mirrored && !IsMirrorTemplateName(m_templateName.c_str()))
+        return false;
     memset(humanSlots, 0, sizeof(humanSlots));
     memset(allSlots, 0, sizeof(allSlots));
     // Retail bug: a starting zone without a player number has index -1. The
@@ -9583,8 +10007,12 @@ bool type_random_map_generator::make_map()
     for (i = 0; i < m_map.get_levels(); ++i)
         create_zones(m_templates[selected], i);
     paintZoneTerrain();
-    for (i = 0; i < m_zones.size(); ++i)
+    for (i = 0; i < m_zones.size(); ++i) {
+        slot = m_zones[i]->get_definition();
+        if (slot->m_playerIndex >= 0 && m_playerIndexMap[slot->m_playerIndex + 1] >= 0)
+            m_mirrorPrisoners.AddPlayerTown(m_zones[i]->get_town());
         place_first_town(m_zones[i]);
+    }
     for (i = 0; i < m_zones.size(); ++i)
         place_towns(m_zones[i]);
     prepareZoneConnections();
@@ -9646,6 +10074,22 @@ bool type_random_map_generator::make_map()
 // teams.
 void type_random_map_generator::write_header(TAbstractFile* outfile)
 {
+    // HD+'s map description shows a seed drawn near the real one (one
+    // number more from the sequence); the real one is hidden after the
+    // description's end.
+    if (m_hdPlusRules) {
+        m_hiddenSeed = m_randomSeed;
+        m_randomSeed = platform::msvcRand() % (RMG_SHOWN_SEED_FARTHEST - RMG_SHOWN_SEED_NEAREST + 1)
+            + (m_hiddenSeed - RMG_SHOWN_SEED_FARTHEST);
+    }
+
+    i32 index;
+    if (m_mirrored) {
+        for (index = MIRROR_COPIES * (m_humanPlayerCount + m_computerPlayerCount) - 1;
+             index >= 0; --index)
+            m_townChoices[index] = m_townChoices[index / MIRROR_COPIES];
+    }
+
     // A map version other than the three would leave the format number
     // unset. The game and the editor only ask for these three.
     EMapFormatVersion version;
@@ -9666,10 +10110,11 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
     write_long(outfile, m_map.get_width());
 
-    write_char(outfile, m_map.get_levels() > 1);
+    write_char(outfile, writtenLevels() > MAP_LEVELS_SURFACE_ONLY);
 
-    std::string mapName(
-        language::Tr("random_map.name"));
+    std::string mapName(m_mapName);
+    if (mapName.empty())
+        mapName = language::Tr("random_map.name");
     write_long(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
@@ -9684,9 +10129,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         m_templateName.c_str(),
         m_randomSeed,
         m_map.get_width(),
-        m_map.get_levels(),
-        m_humanPlayerCount,
-        m_computerPlayerCount,
+        writtenLevels(),
+        m_mirrored ? MIRROR_COPIES * m_humanPlayerCount : m_humanPlayerCount,
+        m_mirrored ? MIRROR_COPIES * m_computerPlayerCount : m_computerPlayerCount,
         m_waterContent.description(),
         m_monsterStrength.descriptionLevel());
 
@@ -9708,9 +10153,10 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         break;
     }
 
-    i32 index;
     for (index = 0; index < kNumPlayers; ++index) {
-        if (m_fixedHumanPlayers[index]) {
+        if (m_mirrored
+                ? (m_fixedHumanPlayers[index / MIRROR_COPIES] >> (index % MIRROR_COPIES)) & 1
+                : m_fixedHumanPlayers[index]) {
             strcat(
                 description,
                 ", ");
@@ -9732,13 +10178,22 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
                 description,
                 // Retail bug: the town named is the one numbered like the
                 // player (red castle, blue rampart, ...), not the town
-                // chosen.
-                language::Tr(g_rmgTownNames[index]));
+                // chosen. HD+ names the town chosen.
+                language::Tr(g_rmgTownNames[m_hdPlusRules ? m_townChoices[index] : index]));
         }
     }
 
-    write_long(outfile, strlen(description));
-    outfile->write(description, strlen(description));
+    // HD+ hides the real seed after the description's end: its eight
+    // nibbles as bytes 0 to 15, the lowest first, then a zero byte.
+    std::string written(description);
+    if (m_hdPlusRules) {
+        for (i32 nibble = 0; nibble < RMG_HIDDEN_SEED_NIBBLES; ++nibble)
+            written += static_cast<char>(
+                (m_hiddenSeed >> (RMG_NIBBLE_BITS * nibble)) & RMG_NIBBLE_MASK);
+        written += '\0';
+    }
+    write_long(outfile, static_cast<i32>(written.size()));
+    outfile->write(written.data(), written.size());
 
     write_char(outfile, GAME_DIFFICULTY_NORMAL);
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -9802,6 +10257,22 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         }
     }
 
+    // From here on both levels count: the colours above become the even
+    // numbers, and each has its twin next to it.
+    if (m_mirrored) {
+        for (index = kNumPlayers / MIRROR_COPIES - 1; index >= 0; --index) {
+            canBeHuman[MIRROR_COPIES * index + MIRROR_TWIN]
+                = canBeHuman[MIRROR_COPIES * index] = canBeHuman[index];
+            canBeComputer[MIRROR_COPIES * index + MIRROR_TWIN]
+                = canBeComputer[MIRROR_COPIES * index] = canBeComputer[index];
+            legalAlignments[MIRROR_COPIES * index + MIRROR_TWIN]
+                = legalAlignments[MIRROR_COPIES * index] = legalAlignments[index];
+            mainTowns[MIRROR_COPIES * index + MIRROR_TWIN]
+                = mainTowns[MIRROR_COPIES * index] = mainTowns[index];
+            mainTowns[MIRROR_COPIES * index + MIRROR_TWIN].m_z = RMG_UNDERGROUND_LEVEL;
+        }
+    }
+
     m_humanPlayerCount = 0;
     m_computerPlayerCount = 0;
     // Retail bug: a seat with both flags counts only as human but enters
@@ -9862,43 +10333,50 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     write_char(outfile, eVCNone);
     write_char(outfile, eLCNone);
 
-    if (!m_computerTeamCount) {
-        m_computerTeamCount = m_computerPlayerCount;
-    }
-    if (!m_humanTeamCount) {
-        m_humanTeamCount = m_humanPlayerCount;
-    }
-    if (!m_computerPlayerCount) {
-        m_humanTeamCount = max(m_humanTeamCount, 2);
-    }
-
-    if (m_humanTeamCount >= m_humanPlayerCount
-        && m_computerTeamCount >= m_computerPlayerCount) {
-        write_char(outfile, 0);
+    // Teams chosen per colour in the HD edition: eight teams, each colour's
+    // number; colours not in play are ignored when the map is read.
+    if (m_teamsByColour) {
+        write_char(outfile, kNumPlayers);
+        outfile->write(m_teamOfColour, sizeof(m_teamOfColour));
     } else {
-        char teams[kNumPlayers];
-        memset(teams, 0, sizeof(teams));
+        if (!m_computerTeamCount) {
+            m_computerTeamCount = m_computerPlayerCount;
+        }
+        if (!m_humanTeamCount) {
+            m_humanTeamCount = m_humanPlayerCount;
+        }
+        if (!m_computerPlayerCount) {
+            m_humanTeamCount = max(m_humanTeamCount, 2);
+        }
 
-        m_humanTeamCount = max(m_humanTeamCount, 1);
-        m_computerTeamCount = max(m_computerTeamCount, 1);
-        m_humanTeamCount = min(m_humanTeamCount, m_humanPlayerCount);
-        m_computerTeamCount = min(m_computerTeamCount, m_computerPlayerCount);
+        if (m_humanTeamCount >= m_humanPlayerCount
+            && m_computerTeamCount >= m_computerPlayerCount) {
+            write_char(outfile, RMG_NO_TEAMS);
+        } else {
+            char teams[kNumPlayers];
+            memset(teams, 0, sizeof(teams));
 
-        assignRmgTeams(
-            m_humanTeamCount,
-            m_humanPlayerCount,
-            0,
-            canBeHuman,
-            teams);
-        assignRmgTeams(
-            m_computerTeamCount,
-            m_computerPlayerCount,
-            m_humanTeamCount,
-            canBeComputer,
-            teams);
+            m_humanTeamCount = max(m_humanTeamCount, 1);
+            m_computerTeamCount = max(m_computerTeamCount, 1);
+            m_humanTeamCount = min(m_humanTeamCount, m_humanPlayerCount);
+            m_computerTeamCount = min(m_computerTeamCount, m_computerPlayerCount);
 
-        write_char(outfile, m_humanTeamCount + m_computerTeamCount);
-        outfile->write(teams, sizeof(teams));
+            assignRmgTeams(
+                m_humanTeamCount,
+                m_humanPlayerCount,
+                0,
+                canBeHuman,
+                teams);
+            assignRmgTeams(
+                m_computerTeamCount,
+                m_computerPlayerCount,
+                m_humanTeamCount,
+                canBeComputer,
+                teams);
+
+            write_char(outfile, m_humanTeamCount + m_computerTeamCount);
+            outfile->write(teams, sizeof(teams));
+        }
     }
 
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -10082,14 +10560,19 @@ bool type_random_map_generator::save(TAbstractFile* outfile)
 {
     write_header(outfile);
     write_long(outfile, 0);
+    // A mirrored map's one level is written twice, and so are the objects.
+    const i32 copies = m_mirrored ? MIRROR_COPIES : 1;
+    i32 copy;
     type_3d_point position;
-    type_map_square* item = m_map.get_square(0, 0);
-    for (position.m_z = 0; position.m_z < m_map.get_levels(); ++position.m_z)
-        for (position.m_y = 0; position.m_y < m_map.get_height(); ++position.m_y)
-            for (position.m_x = 0; position.m_x < m_map.get_width(); ++position.m_x) {
-                item->save(outfile);
-                ++item;
-            }
+    for (copy = 0; copy < copies; ++copy) {
+        type_map_square* item = m_map.get_square(0, 0);
+        for (position.m_z = 0; position.m_z < m_map.get_levels(); ++position.m_z)
+            for (position.m_y = 0; position.m_y < m_map.get_height(); ++position.m_y)
+                for (position.m_x = 0; position.m_x < m_map.get_width(); ++position.m_x) {
+                    item->save(outfile);
+                    ++item;
+                }
+    }
     i32 type;
     u32 index;
     i32 prototypeCount = 2;
@@ -10106,19 +10589,27 @@ bool type_random_map_generator::save(TAbstractFile* outfile)
             if (static_cast<i32>(m_objectPrototypes[type][index]->m_refCount) > 0)
                 writeRmgObjectPrototype(outfile, m_objectPrototypes[type][index]->m_prototype);
         }
-    write_long(outfile, m_objects.size());
+    write_long(outfile, m_objects.size() * copies);
     i32 objectType;
-    for (type = 0; type < m_objects.size(); ++type) {
-        objectType = m_objects[type]->get_link()->m_prototype->getType();
-        if (!akAdvObjectTypeTraits[objectType].m_isDecoration)
-            continue;
-        m_objects[type]->write(outfile, m_mapVersion);
+    for (copy = 0; copy < copies; ++copy) {
+        for (type = 0; type < m_objects.size(); ++type) {
+            objectType = m_objects[type]->get_link()->m_prototype->getType();
+            if (!akAdvObjectTypeTraits[objectType].m_isDecoration)
+                continue;
+            if (copy > 0)
+                m_objects[type]->mirror();
+            m_objects[type]->write(outfile, m_mapVersion);
+        }
     }
-    for (type = 0; type < m_objects.size(); ++type) {
-        objectType = m_objects[type]->get_link()->m_prototype->getType();
-        if (akAdvObjectTypeTraits[objectType].m_isDecoration)
-            continue;
-        m_objects[type]->write(outfile, m_mapVersion);
+    for (copy = 0; copy < copies; ++copy) {
+        for (type = 0; type < m_objects.size(); ++type) {
+            objectType = m_objects[type]->get_link()->m_prototype->getType();
+            if (akAdvObjectTypeTraits[objectType].m_isDecoration)
+                continue;
+            if (copy > 0)
+                m_objects[type]->mirror();
+            m_objects[type]->write(outfile, m_mapVersion);
+        }
     }
     if (m_progress)
         m_progress->increment(2000);
@@ -10129,11 +10620,15 @@ bool type_random_map_generator::save(TAbstractFile* outfile)
 // first RMG_PRISON_HERO_COUNT heroes from AB on, the RoE heroes before.
 // The hero is then taken; with none left there is no hero.
 //
-// Retail bug: the lobby does not tell the generator which starting heroes
-// the players chose. One of them can be drawn for a prison; the hero then
-// starts with that player and the prison turns out to be empty.
+// Retail bug: the draw does not look at the starting heroes the players
+// chose. One of them can be drawn for a prison; the hero then starts with
+// that player and the prison turns out to be empty. The HD edition draws
+// with pick_unreserved_hero instead.
 THeroID type_random_map_generator::pick_hero()
 {
+    if (m_reservesStartingHeroes)
+        return pick_unreserved_hero();
+
     i32 hero;
     i32 available = 0;
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
@@ -10157,6 +10652,34 @@ THeroID type_random_map_generator::pick_hero()
             --available;
             if (available < 0)
                 break;
+        }
+    }
+    m_disabledHeroes[hero] = true;
+    return THeroID(hero);
+}
+
+// The HD edition's draw: among the heroes the map does not use yet and no
+// player chose as a starting hero. The heroes the map's format cannot have
+// in a prison are already barred, so without a choice the pool is the
+// original's; but the draw counts the free heroes upwards from the first,
+// so the same roll gives another hero.
+THeroID type_random_map_generator::pick_unreserved_hero()
+{
+    i32 hero;
+    i32 available = 0;
+    for (hero = 0; hero < kNumHeroes; ++hero) {
+        if (!m_disabledHeroes[hero] && !m_reservedHeroes[hero])
+            ++available;
+    }
+    if (!available)
+        return eHeroNone;
+
+    available = platform::msvcRand() % available;
+    for (hero = 0; hero < kNumHeroes; ++hero) {
+        if (!m_disabledHeroes[hero] && !m_reservedHeroes[hero]) {
+            if (available == 0)
+                break;
+            --available;
         }
     }
     m_disabledHeroes[hero] = true;
@@ -10189,6 +10712,8 @@ void type_random_map_generator::calculateQuestZoneDistances(type_map_zone* origi
         distance = current->get_zone_distance() + 1;
         for (index = 0; index < slot->m_connections.size(); ++index) {
             destination = slot->m_connections[index].m_destination;
+            if (!destination)
+                continue;
             next = m_zones[destination->m_zoneIndex];
             if (next->get_zone_distance() <= distance)
                 continue;
@@ -10509,19 +11034,32 @@ type_map_generator::type_map_generator(i32 width, i32 height, i32 levels)
     m_monsterStrength = 0;
     m_waterContent = RMG_WATER_RANDOM;
     memset(m_isHumanSeat, 0, sizeof(m_isHumanSeat));
-    for (i32 player = 0; player < kNumPlayers; ++player)
+    m_reservesStartingHeroes = false;
+    m_addedZonesDrawTowns = false;
+    m_roadType = RMG_RANDOM_ROAD_TYPE;
+    m_teamsByColour = false;
+    memset(m_teamOfColour, 0, sizeof(m_teamOfColour));
+    m_hdPlusRules = false;
+    m_leftOutObjects = 0;
+    m_mirrored = false;
+    m_seed = RMG_NO_SEED;
+    for (i32 player = 0; player < kNumPlayers; ++player) {
         m_townChoices[player] = eTownNeutral;
+        m_heroChoices[player] = eHeroNone;
+    }
 }
 
 // The request keeps the corrected player counts even if generation fails.
 // Team adjustments made while writing the map affect only the generator.
 type_map_generator_error type_map_generator::make_map(TAbstractFile* outfile, type_progress_bar* progress)
 {
-    if (m_humanPlayerCount + m_computerPlayerCount < 2) {
+    if (!m_mirrored
+        && m_humanPlayerCount + m_computerPlayerCount < RMG_MINIMUM_PLAYER_COUNT) {
         m_humanPlayerCount = 1;
         m_computerPlayerCount = 1;
     }
     type_random_map_generator generator(*this, progress);
+    m_mirrorPortals = generator.m_mirrorColours;
     if (!generator.make_map())
         return RANDOM_MAP_GENERATION_FAILED;
     type_map_generator_error result = RANDOM_MAP_OK;

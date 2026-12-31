@@ -1,6 +1,7 @@
 // The game's surfaces (include/Platform/Surface.h) in memory. Every pixel
-// is 5:6:5 RGB; the front buffer is the window's screen, and a change to
-// it is presented when the game next asks for input and finds none.
+// has the screen's format; the front buffer is the window's screen, and a
+// change to it is presented when the game next asks for input and finds
+// none.
 #include "Platform/Surface.h"
 
 #include "Host.h"
@@ -17,16 +18,17 @@ struct SurfaceState {
     bool screen = false;
     i32 width = 0;
     i32 height = 0;
-    std::vector<std::uint16_t> memory;
+    std::vector<std::uint32_t> memory;
     bool keyed = false;
-    std::uint16_t key = 0;
+    std::uint32_t key = 0;
 
-    std::uint16_t* row(i32 y)
+    void* pixels() { return screen ? window::screen() : memory.data(); }
+    // A row as pixels of 16 or 32 bits.
+    template <typename Pixel> Pixel* row(i32 y)
     {
-        std::uint16_t* pixels = screen ? window::screen() : memory.data();
-        return reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(pixels) + y * pitch());
+        return reinterpret_cast<Pixel*>(static_cast<char*>(pixels()) + y * pitch());
     }
-    i32 pitch() const { return screen ? window::screenPitch() : width * 2; }
+    i32 pitch() const { return screen ? window::screenPitch() : width * window::pixelSize(); }
     // A change of the screen, all of it or the part given.
     void changed() const { changed({ 0, 0, width, height }); }
     void changed(const RECT& part) const
@@ -43,6 +45,7 @@ struct SurfaceState {
 namespace {
 
 // Nearest-pixel scaling, as the original's copies had it.
+template <typename Pixel>
 void stretch(SurfaceState& to, const RECT& toRect, SurfaceState& from, const RECT& fromRect)
 {
     i32 toWidth = toRect.right - toRect.left;
@@ -60,7 +63,7 @@ void stretch(SurfaceState& to, const RECT& toRect, SurfaceState& from, const REC
             i32 outX = toRect.left + x;
             i32 inX = fromRect.left + x * fromWidth / toWidth;
             if (outX >= 0 && outX < to.width && inX >= 0 && inX < from.width)
-                to.row(outY)[outX] = from.row(inY)[inX];
+                to.row<Pixel>(outY)[outX] = from.row<Pixel>(inY)[inX];
         }
     }
 }
@@ -82,17 +85,48 @@ void clip(RECT& to, const SurfaceState& toSurface, RECT& from, const SurfaceStat
     from.bottom -= shift;
 }
 
+// Two rectangles of one size, each inside its surface. The unused byte of
+// a 32-bit pixel is no part of its color.
+template <typename Pixel>
+void copy(SurfaceState& to, const RECT& target, SurfaceState& from, const RECT& source, bool keyed)
+{
+    const Pixel mask = static_cast<Pixel>(0x00ffffff);
+    const Pixel key = static_cast<Pixel>(from.key & mask);
+    const i32 width = target.right - target.left;
+    for (i32 y = 0; y < target.bottom - target.top; ++y) {
+        Pixel* out = to.row<Pixel>(target.top + y) + target.left;
+        const Pixel* in = from.row<Pixel>(source.top + y) + source.left;
+        if (!keyed) {
+            std::copy_n(in, std::max(width, 0), out);
+            continue;
+        }
+        for (i32 x = 0; x < width; ++x) {
+            if ((in[x] & mask) != key)
+                out[x] = in[x];
+        }
+    }
+}
+
+template <typename Pixel>
+void fill(SurfaceState& surface, u32 color)
+{
+    for (i32 y = 0; y < surface.height; ++y)
+        std::fill_n(surface.row<Pixel>(y), surface.width, static_cast<Pixel>(color));
+}
+
 }
 
 Surface openScreen(ColorMasks* masks)
 {
-    masks->red = window::kRedMask;
-    masks->green = window::kGreenMask;
-    masks->blue = window::kBlueMask;
+    const ScreenFormat& format = window::format();
+    if (format.trueColor)
+        *masks = { 0xff0000, 0x00ff00, 0x0000ff };
+    else
+        *masks = { 0xf800, 0x07e0, 0x001f };
     Surface surface = new SurfaceState;
     surface->screen = true;
-    surface->width = window::kWidth;
-    surface->height = window::kHeight;
+    surface->width = format.width;
+    surface->height = format.height;
     return surface;
 }
 
@@ -101,7 +135,7 @@ Surface createSurface(i32 width, i32 height)
     Surface surface = new SurfaceState;
     surface->width = width;
     surface->height = height;
-    surface->memory.assign(static_cast<std::size_t>(width) * height, 0);
+    surface->memory.assign((static_cast<std::size_t>(surface->pitch()) * height + 3) / 4, 0);
     return surface;
 }
 
@@ -113,12 +147,12 @@ void releaseSurface(Surface surface)
 void setTransparentColor(Surface surface, u32 color)
 {
     surface->keyed = true;
-    surface->key = static_cast<std::uint16_t>(color);
+    surface->key = color;
 }
 
 SurfacePixels surfacePixels(Surface surface)
 {
-    return { surface->width, surface->height, surface->pitch(), surface->row(0) };
+    return { surface->width, surface->height, surface->pitch(), surface->pixels() };
 }
 
 void blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRect, bool keyed)
@@ -131,7 +165,10 @@ void blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromR
         || toRect.bottom - toRect.top != fromRect.bottom - fromRect.top) {
         if (keyed)
             host::report("blit", "a scaled copy with a transparent color");
-        stretch(*to, toRect, *from, fromRect);
+        if (window::format().trueColor)
+            stretch<std::uint32_t>(*to, toRect, *from, fromRect);
+        else
+            stretch<std::uint16_t>(*to, toRect, *from, fromRect);
         to->changed(toRect);
         return;
     }
@@ -139,21 +176,19 @@ void blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromR
     RECT source = fromRect;
     clip(target, *to, source, *from);
     keyed = keyed && from->keyed;
-    for (i32 y = 0; y < target.bottom - target.top; ++y) {
-        std::uint16_t* out = to->row(target.top + y) + target.left;
-        const std::uint16_t* in = from->row(source.top + y) + source.left;
-        for (i32 x = 0; x < target.right - target.left; ++x) {
-            if (!keyed || in[x] != from->key)
-                out[x] = in[x];
-        }
-    }
+    if (window::format().trueColor)
+        copy<std::uint32_t>(*to, target, *from, source, keyed);
+    else
+        copy<std::uint16_t>(*to, target, *from, source, keyed);
     to->changed(target);
 }
 
 void fillSurface(Surface surface, u32 color)
 {
-    for (i32 y = 0; y < surface->height; ++y)
-        std::fill_n(surface->row(y), surface->width, static_cast<std::uint16_t>(color));
+    if (window::format().trueColor)
+        fill<std::uint32_t>(*surface, color);
+    else
+        fill<std::uint16_t>(*surface, color);
     surface->changed();
 }
 

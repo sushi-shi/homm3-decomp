@@ -803,6 +803,10 @@ public:
         other.Data = data;
     }
 
+    // Show a line of another text in place of this one's. The other text
+    // must stay loaded.
+    void ShowLineOf(const TTextResource& other, i32 row) { Text[row] = other.Text[row]; }
+
 private:
     TTextVector Text;
     char* Data;
@@ -852,6 +856,19 @@ public:
         i32 size = m_dataSize;
         m_dataSize = other.m_dataSize;
         other.m_dataSize = size;
+    }
+
+    // Move a column behind all others, so that the ones after it move up.
+    void MoveColumnToEnd(u32 column)
+    {
+        for (u32 r = 0; r < Spreadsheet.size(); ++r) {
+            TStringVector& row = *Spreadsheet[r];
+            for (u32 c = column; c + 1 < row.size(); ++c) {
+                char* const moved = row[c];
+                row[c] = row[c + 1];
+                row[c + 1] = moved;
+            }
+        }
     }
 
 private:

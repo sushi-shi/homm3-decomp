@@ -1,0 +1,71 @@
+# The set-up of a mirrored random map (docs/hd-menus.md, "Mirrored maps"):
+# the seats of a pair share their town and their bonus, and what was chosen
+# there is in the game that begins. The settings choose the template
+# mt_Diamond, two human players and two computers.
+wait window TMainMenu
+wait idle 500
+seed 1
+key n
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+dump frame panel
+key a
+wait idle 1000
+dump frame seats
+# Red's arrows move blue as well, whose own are gone.
+click 245 146
+wait idle 500
+click 245 146
+wait idle 500
+click 397 146
+wait idle 500
+dump frame red-and-blue
+# Tan's town from the picker: green's too.
+click 215 246
+wait idle 500
+dump frame town-picker
+click 157 264
+wait idle 500
+click 600 200
+wait idle 500
+dump frame tan-and-green
+# Green has only heroes to pick.
+click 291 296
+wait idle 500
+dump frame hero-picker
+click 370 314
+wait idle 500
+dump frame green-hero
+# The player takes blue's seat: town, hero and bonus stay with the seats.
+click 215 146
+wait idle 500
+click 270 200
+wait idle 500
+dump frame before-blue
+click 50 205
+wait idle 500
+dump frame blue-seat
+# The panel takes four human players, but neither three computers nor an
+# underground: a mirrored map comes in pairs and makes its own.
+key r
+wait idle 1000
+click 196 170
+wait idle 500
+click 196 236
+wait idle 500
+click 384 98
+wait idle 500
+dump frame odd-players
+# Begin with the player on the second seat of the first pair, and what was
+# chosen above.
+map-seed 735294976
+seed 1
+key b
+wait window TAdventureMapWindow timeout 600000
+wait idle 1000
+include common/save-game

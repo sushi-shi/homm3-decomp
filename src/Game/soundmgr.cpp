@@ -8,6 +8,7 @@
 
 #include "advmgr.h"
 #include "cmbtmgr.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
@@ -64,7 +65,8 @@ MP3ResumePosition g_savedMp3ResumePositions[50];
 
 const i32 g_musicFadeSteps = 10;
 
-// Close gives the sample workers up to one second to finish.
+// Close gives the sample workers up to one second to finish. The game's
+// thread counts a worker before it starts, the worker itself when it ends.
 i32 g_sampleWorkerCount = 0;
 i32 g_sampleWasPlaying[SAMPLE_HANDLE_CAPACITY] = {0};
 char currentStream[260] = {0};
@@ -90,7 +92,7 @@ void soundManager::SetMusicVolume()
             char tempName[100];
 
             sprintf(tempName, "combat%02d",
-                    SRandom(1, 4));
+                    DisplayRandom(1, BATTLE_MUSIC_COUNT));
             gpSoundManager->StartMP3(tempName);
         } else {
             SwitchAmbientMusic(giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
@@ -102,21 +104,25 @@ void soundManager::SetMusicVolume()
     platform::leaveCriticalSection(&section_MP3_change);
 }
 
-// Inside the active range, the first setting plays at two tenths of the
-// input volume. Clamp the scaled result to the sound device's range.
+// Inside the active range, setting N plays at N + 1 tenths of the input
+// volume: the first setting at two tenths, the top two settings both at
+// full volume. In the HD edition setting N plays at N tenths, so the top
+// setting is exactly full volume. Clamp the scaled result to the sound
+// device's range.
 i32 soundManager::ConvertVolume(i32 iVolumeValue, i32 iVolumeType)
 {
+    const i32 stepOffset = gHDOptions.active ? 0 : 1;
     i32 result = 0;
     if (iVolumeType == VOLUME_TYPE_MUSIC) {
         if (gConfig.musicOn >= 1 && gConfig.musicOn <= VOLUME_STEPS) {
-            result = iVolumeValue * (gConfig.musicOn + 1) / VOLUME_STEPS;
+            result = iVolumeValue * (gConfig.musicOn + stepOffset) / VOLUME_STEPS;
             if (result < 1) {
                 result = 1;
             }
         }
     } else {
         if (gConfig.soundOn >= 1 && gConfig.soundOn <= VOLUME_STEPS) {
-            result = iVolumeValue * (gConfig.soundOn + 1) / VOLUME_STEPS;
+            result = iVolumeValue * (gConfig.soundOn + stepOffset) / VOLUME_STEPS;
             if (result < 1) {
                 result = 1;
             }
@@ -145,6 +151,9 @@ soundManager::soundManager()
     platform::initializeCriticalSection(&section_sound_call);
     platform::initializeCriticalSection(&section_MP3_change);
     platform::initializeCriticalSection(&section_MP3_name_change);
+    m_musicCue = NULL_SAMPLE2;
+    m_musicCueDeadline = 0;
+    m_queuedMusic[0] = '\0';
 }
 
 i32 soundManager::Open(i32 newPriority)
@@ -158,8 +167,11 @@ i32 soundManager::Open(i32 newPriority)
         if (!ds)
             ds = platform::openSoundDevice();
 
-        if (!ds)
-            gConfig.soundOn = 0;
+        // Without a sound device the original turns the effects off, and
+        // the setting is lost for the next start. The HD edition's sound
+        // library opens without one, so the volume stays.
+        if (!ds && !gHDOptions.active)
+            gConfig.soundOn = VOLUME_OFF;
         m_playSounds = 1;
 
         AllocateSampleHandles();
@@ -299,6 +311,8 @@ void soundManager::StopSample(platform::Sample inSample)
 
 void soundManager::WaitSample(platform::Sample sample, i32 time)
 {
+    if (SoundsPlayWithoutWaiting())
+        return;
     if (time < 0)
         time = SAMPLE_WAIT_MS;
     u32 deadline = GameTime::Get() + time;
@@ -471,6 +485,19 @@ i32 soundManager::MusicPlaying()
     return MP3Playing;
 }
 
+// The music thread can close or replace the stream at any time, and a
+// track that failed to open leaves no stream. Ask only under the sound
+// lock and only with a stream.
+i32 soundManager::MusicStreamStatus()
+{
+    i32 status = MUSIC_STREAM_NONE;
+    platform::enterCriticalSection(&section_sound_call);
+    if (MP3stream)
+        status = platform::musicStatus(MP3stream);
+    platform::leaveCriticalSection(&section_sound_call);
+    return status;
+}
+
 void ClearMemSample(SAMPLE2 sample2)
 {
     if (sample2.resSample && !bInShutDown) {
@@ -482,7 +509,21 @@ void ClearMemSample(SAMPLE2 sample2)
     sample2.resSample = NULL;
 }
 
+bool SoundsPlayWithoutWaiting()
+{
+    return gHDOptions.active && kHDAsyncSounds;
+}
+
 SAMPLE2 LoadPlaySample(const char* cSampleName)
+{
+    if (SoundsPlayWithoutWaiting()) {
+        launch_sample(cSampleName);
+        return NULL_SAMPLE2;
+    }
+    return LoadPlaySampleOn(cSampleName, SOUND_CHANNEL_LOAD_PLAY);
+}
+
+SAMPLE2 LoadPlaySampleOn(const char* cSampleName, i32 channel)
 {
     SAMPLE2 memSample;
     if (!cSampleName)
@@ -490,9 +531,15 @@ SAMPLE2 LoadPlaySample(const char* cSampleName)
     memSample.resSample = ResourceManager::GetSample(cSampleName);
     if (!memSample.resSample)
         return NULL_SAMPLE2;
-    memSample.resSample->memSample.memCindex = SOUND_CHANNEL_LOAD_PLAY;
+    memSample.resSample->memSample.memCindex = channel;
     memSample.playSample = gpSoundManager->MemorySample(memSample.resSample);
     return memSample;
+}
+
+bool SampleIsPlaying(SAMPLE2 sample2)
+{
+    return gpSoundManager->DigitalReport(
+        sample2.playSample, soundManager::SAMPLE_INFO_PLAYING) != 0;
 }
 
 void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait)
@@ -539,15 +586,16 @@ void launch_sample(const char* sample_name, i32 max_time, i32 channel)
     launched->m_sample2.playSample =
         gpSoundManager->MemorySample(launched->m_sample2.resSample);
     gpSoundManager->service_sounds();
-    if (!bInShutDown)
+    if (!bInShutDown) {
+        ++g_sampleWorkerCount;
         platform::startThread(waitEndSampleThread, launched);
+    }
 }
 
 // Check for shutdown before querying the device, then wait in tenths of
 // a second. Even a failed playback request needs its resource released.
 static void PLATFORM_CALL waitEndSampleThread(void* arglist)
 {
-    ++g_sampleWorkerCount;
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
     i32 elapsed = 0;
     if (launched->m_sample2.playSample) {
@@ -782,10 +830,7 @@ void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSampl
         // at all.
         if (strcmp(filename, currentStream) == 0) {
             platform::leaveCriticalSection(&section_MP3_name_change);
-            platform::enterCriticalSection(&section_sound_call);
-            i32 streamStatus = platform::musicStatus(MP3stream);
-            platform::leaveCriticalSection(&section_sound_call);
-            if (streamStatus != platform::soundPlaying) {
+            if (MusicStreamStatus() != platform::soundPlaying) {
                 if (bStopSamples)
                     StopAllSamples(STOP_MUSIC_TOO);
                 ResumeStream();
@@ -806,6 +851,35 @@ void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSampl
     } else {
         platform::leaveCriticalSection(&section_MP3_name_change);
     }
+}
+
+void soundManager::QueueMP3AfterSample(SAMPLE2 cue, const char* filename, i32 maxWaitMs)
+{
+    CancelQueuedMP3();
+    m_musicCue = cue;
+    m_musicCueDeadline = GameTime::Get() + maxWaitMs;
+    strncpy(m_queuedMusic, filename, sizeof(m_queuedMusic) - 1);
+    m_queuedMusic[sizeof(m_queuedMusic) - 1] = '\0';
+}
+
+void soundManager::StartQueuedMP3(bool play)
+{
+    if (!m_queuedMusic[0])
+        return;
+    if (SampleIsPlaying(m_musicCue) && !GameTime::IsPast(m_musicCueDeadline))
+        return;
+    char filename[sizeof(m_queuedMusic)];
+    strcpy(filename, m_queuedMusic);
+    CancelQueuedMP3();
+    if (play)
+        StartMP3(filename);
+}
+
+void soundManager::CancelQueuedMP3()
+{
+    ClearMemSample(m_musicCue);
+    m_musicCue = NULL_SAMPLE2;
+    m_queuedMusic[0] = '\0';
 }
 
 void soundManager::StopMP3()

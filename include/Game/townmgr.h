@@ -1,12 +1,16 @@
 #ifndef HOMM3_TOWNMGR_H
 #define HOMM3_TOWNMGR_H
 
+#include <string>
+#include <vector>
+
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "basemgr.h"
 #include "text.h"
 #include "remote.h"
+#include "resourcedisplay.h"
 #include "terrain_type.h"
 #include "town.h"
 
@@ -16,14 +20,15 @@ void DoMapTavern(type_point point);
 
 class armyGroup;
 class Bitmap816;
+class bitmapBorder;
 class border;
 class CSprite;
+class CTownChatEdit;
 class garrison;
 class hero;
 class iconWidget;
 class textWidget;
 class town;
-class TResourceDisplay;
 
 // A building in the town panorama. Each has a sprite, an outline, a
 // hotspot and a border.
@@ -55,8 +60,13 @@ public:
     void DrawHotspot();
 };
 
-// DoCommand handles command IDs 0 through 9. Slot 6 is unused.
+// DoCommand handles command IDs 0 through 11. Slot 6 is unused.
 enum ETownCommand {
+    // Neither does anything: the command is cleared each time the pointer
+    // comes to something else, and is none when the screen opens and for a
+    // move that is not allowed.
+    TOWN_COMMAND_CLEARED = -2,
+    TOWN_COMMAND_NONE = -1,
     TOWN_COMMAND_SELECT_SLOT = 0,
     TOWN_COMMAND_VIEW_ARMY = 1,
     TOWN_COMMAND_MERGE_ARMY = 2,
@@ -65,7 +75,11 @@ enum ETownCommand {
     TOWN_COMMAND_SPLIT_ARMY = 5,
     TOWN_COMMAND_MOVE_HERO_TO_GARRISON = 7,
     TOWN_COMMAND_MOVE_HERO_FROM_GARRISON = 8,
-    TOWN_COMMAND_SWAP_HEROES = 9
+    TOWN_COMMAND_SWAP_HEROES = 9,
+    // The HD edition lets a hero's only stack go to the other army,
+    // except one creature: into an empty slot or onto the same creature.
+    TOWN_COMMAND_MOVE_ALL_BUT_ONE = 10,
+    TOWN_COMMAND_MERGE_ALL_BUT_ONE = 11
 };
 
 // One per creature tier, plus the Dungeon's Portal of Summoning.
@@ -170,11 +184,54 @@ public:
         HALL_DOWN = 181,
         HALL_UP = 182,
         GARRISON_ID = 183,
+        // Chat in the HD edition.
+        CHAT_TEXT_ID = 7000,
+        CHAT_EDIT_ID = 7001,
         NUM_TOWN_BUTTONS = 2
     };
+    // The panorama fills the upper part. Below it lie the town's panel, the
+    // two army strips beside it and the status line:
+    //
+    //         0         241                    800
+    //       0 +--------------------------------+
+    //         |            panorama            |
+    //     374 +---------+----------------------+
+    //         |  panel  | garrison strip       | 387
+    //         |         | visiting strip       | 483
+    //     555 +---------+----------------------+
+    //         |          status line           |
+    //         +--------------------------------+
+    enum ETownScreenLayout {
+        PANORAMA_HEIGHT = 374,
+        STRIP_X = 241,
+        GARRISON_STRIP_Y = 387,
+        VISITING_STRIP_Y = 483,
+        STATUS_X = 7,
+        STATUS_Y = 555,
+        STATUS_WIDTH = 734,
+        STATUS_HEIGHT = 19,
+        // The quick views a right click opens for a town of the list and
+        // for the owner of a strip.
+        TOWN_VIEW_X = 520,
+        HERO_VIEW_X = 320,
+        QUICK_VIEW_Y = 370,
+        // Lines of chat over the panorama.
+        CHAT_LINES = 15
+    };
+    // The lower part is the high-resolution interface's picture
+    // (HasFramedScreenArt in canvas.h).
+    bool m_framedArt;
     i32 topTown;  // town-list scroll offset (UpdateTownLocators)
     // One building hotspot ID per panorama pixel.
     u16* zBuffer;
+    // The building under a screen point, or TOWN_HOTSPOT_NONE for none and
+    // for a point outside the window.
+    i32 BuildingAt(i32 screenX, i32 screenY) const
+    {
+        if (!Contains(screenX, screenY))
+            return TOWN_HOTSPOT_NONE;
+        return zBuffer[(screenY - y) * width + screenX - x] - 1;
+    }
     iconWidget* growth_bonus_icon[GROWTH_BONUS_SLOTS];
     textWidget* growth_bonus_text[GROWTH_BONUS_SLOTS];
     // A vacant growth bonus slot holds -1.
@@ -186,9 +243,32 @@ public:
     void bonus_right_click(i32 id);
     void set_bonus_display(town* currTown);
 
+    // The HD edition's chat in the town: the last lines over the
+    // panorama, and a line to type in over the status line, opened with
+    // Tab as on the adventure map.
+    //
+    // Take over new lines and drop old ones; the next drawing of the
+    // window shows them.
+    void UpdateChatText();
+    // The same, and draw them on the panorama.
+    void DrawChatText();
+    // The typed line, over the status line, while the player types.
+    void DrawChatEdit() const;
+    bool IsTyping() const;
+
 private:
     void UpdateTownLocator(i32 i);
+    void AddChat();
+
+    // NULL without the HD data folder.
+    textWidget* m_chatText;
+    CTownChatEdit* m_chatEdit;
 };
+
+// The HD edition's G key (town screen, adventure map): the Thieves' Guild
+// of the kingdom when the player owns a town with a Tavern or a Castle
+// with the Brotherhood of the Sword. Returns false when there is none.
+bool OpenKingdomThievesGuild();
 
 class TThievesGuildWindow : public CAdvPopup {
 public:
@@ -209,6 +289,11 @@ public:
         CREATURE_P0 = 0x352, CREATURE_P1, CREATURE_P2, CREATURE_P3,
         CREATURE_P4, CREATURE_P5, CREATURE_P6, CREATURE_P7
     };
+    enum { BACKGROUND_ID = 0 };
+    // In place of a number of guilds: those in the local player's towns.
+    enum { OWN_GUILDS = -1 };
+    // The background is the high-resolution interface's.
+    bool m_framedArt;
     // Only the local player's column opens a hero or creature detail view.
     i32 m_owners[kNumPlayers];
     TResourceDisplay* m_resourceDisplay;
@@ -224,6 +309,11 @@ private:
         GUILDS_FOR_BEST_CREATURE = 4,
         GUILDS_FOR_INCOME = 5
     };
+    enum ELayout {
+        STATUS_X = 9,
+        STATUS_Y = 556,
+        STATUS_WIDTH = 734
+    };
     void SetupThievesGuild(i32 iThievesGuilds);
     void SetRolloverText(i32 codeY);
 public:
@@ -233,6 +323,14 @@ public:
 // The town hall shows building choices in a grid.
 class THallWindow : public CAdvPopup {
 public:
+    enum { BACKGROUND_ID = 0 };
+    enum ELayout {
+        STATUS_X = 3,
+        STATUS_Y = 555,
+        STATUS_WIDTH = 741
+    };
+    // The background is the high-resolution interface's.
+    bool m_framedArt;
     i32 m_field60;
 
     THallWindow(TTownType which);
@@ -243,6 +341,23 @@ public:
 // The Mage Guild shows twenty scrolls in five rows.
 class TMageGuildWindow : public CAdvPopup {
 public:
+    enum {
+        BACKGROUND_ID = 0,
+        ROLLOVER_BACK_ID = 2,
+        ROLLOVER_TEXT_ID = 3,
+        TITLE_BACK_ID = 400,
+        TITLE_TEXT_ID = 401
+    };
+    // The status line's text. Its bar is a pixel shorter on either side.
+    enum ELayout {
+        STATUS_X = 8,
+        STATUS_Y = 556,
+        STATUS_WIDTH = 736
+    };
+    // The background is the high-resolution interface's: the wall with
+    // the scrolls hangs lower, below a title bar.
+    bool m_framedArt;
+
     TMageGuildWindow();
     virtual ~TMageGuildWindow();
 private:
@@ -284,6 +399,9 @@ protected:
     virtual i32 WindowHandler(message& msg);
     void SetCommandAndText(message& msg);
     void ShowText();
+
+private:
+    i32 HandleMessage(message& msg);
 };
 
 class type_monster_join_window : public type_garrison_base_window {
@@ -353,6 +471,43 @@ public:
     virtual i32 WindowHandler(message& msg);
 };
 
+// The hero the player invites to the tavern (HD edition with
+// UI.Tavern.InviteHero, single-player games only). The tavern window
+// lists the free heroes that could take the place of one offer; when
+// the player hires, the invited hero refills the emptied place instead
+// of a hero drawn at random. The choice is not saved and stays until
+// the list is made again, when a tavern window opens or a portrait is
+// clicked.
+class TTavernInvitation {
+public:
+    TTavernInvitation();
+    // The tavern window shows the invitation row.
+    static bool Offered();
+    // The candidates for the place of offer slot: free heroes of the
+    // local player's pool, of another class than the other offer when
+    // there are such heroes. Without another offer the list is empty.
+    // The choice goes back to a random hero.
+    enum { FIRST_OFFER = 0 };
+    void Rebuild(i32 slot);
+    // Step through the candidates; before the first and after the last
+    // comes the random hero.
+    void Previous();
+    void Next();
+    // eHeroNone for a random hero.
+    THeroID Chosen() const;
+    // The hero that refills an offer of this player, eHeroNone to draw
+    // one.
+    THeroID InvitedBy(i32 playerPos) const;
+
+private:
+    // m_chosen when a hero is drawn at random.
+    enum { RANDOM_HERO = -1 };
+    std::vector<THeroID> m_candidates;
+    i32 m_chosen;
+};
+
+extern TTavernInvitation gTavernInvitation;
+
 // Open and Close start and stop the tavern's background video.
 class TTavernWindow : public CAdvPopup {
 public:
@@ -370,17 +525,36 @@ public:
         RECRUIT_1_FRAME_ID = 9,
         THIEVES_GUILD_BUTTON_ID = 11,
         HIRE_BUTTON_ID = 12,
-        HIRE_COST_PANEL_ID = 15
+        HIRE_COST_PANEL_ID = 15,
+        // The invitation row below the offers (TTavernInvitation).
+        INVITE_PORTRAIT_ID = 400,
+        INVITE_PREVIOUS_ID = 401,
+        INVITE_NEXT_ID = 402,
+        INVITE_LABEL_ID = 403
+    };
+    // The portrait of the invited hero between its two arrows.
+    enum EInvitationLayout {
+        INVITE_X = 214,
+        INVITE_Y = 427,
+        INVITE_ARROW_WIDTH = 11,
+        INVITE_ARROW_HEIGHT = 24,
+        INVITE_ARROW_GAP = 2
     };
     // Index into playerData::recruits.
     i32 m_selectedRecruit;  // cleared by the constructor
     i32 m_lastHover;
     i32 m_lastQualifier;
     textWidget* m_rolloverText;
+    // NULL without the invitation row.
+    bitmapBorder* m_invitePortrait;
 
     TTavernWindow(i32 x2, i32 y2);
     virtual ~TTavernWindow();
     void SetRolloverText(i32 codeY);
+    // The invitation row's portrait and the status line for the chosen
+    // hero.
+    void ShowInvitation();
+    i32 HandleInvitation(message& msg);
     virtual i32 Open(i32 newPriority, bool update);
     virtual void Close(bool update);
     virtual i32 WindowHandler(message& msg);
@@ -415,7 +589,15 @@ public:
         ROW_SUMMONING_OFFSET = kNumCreatureTypesPerTown,
         ROW_SLOT_COUNT = ROW_SUMMONING_OFFSET + 1
     };
+    enum { BACKGROUND_ID = 0 };
+    enum ELayout {
+        STATUS_X = 3,
+        STATUS_Y = 555,
+        STATUS_WIDTH = 741
+    };
     bool use8;
+    // The background is the high-resolution interface's.
+    bool m_framedArt;
     // Recruit updates the resource bar after a purchase.
     TResourceDisplay* CastleBank;
     TCastleWindow();
@@ -484,12 +666,16 @@ public:
     void NewStrips();
     void ArmyCommand(strip* whichStrip, i32 i, i32 shift, bool join_dialog);
     void SwapHeroes();
-    void create_popup_bank(heroWindow* parent);
+    // The resource bar of a window over the town.
+    void create_popup_bank(heroWindow* parent,
+                           TResourceDisplay::ELayout layout);
     void handle_mage_guild_click();
     i32 objToBuild;
     // The current modal town page.
     CAdvPopup* dialogWindow;
     heroWindow* multiWin;
+    // After a click on Split the next slot takes a part of the stack.
+    enum EDivideStatus { NOT_DIVIDING = 0, DIVIDING = 1 };
     i32 divideStatus;
     i32 recruitSelected;
     u8 currentDwellingIDOff[kNumCreatureTypesPerTown];
@@ -500,6 +686,52 @@ public:
     void DoCommand(i32 inCommand, bool isGarrison);
     void DoCommand(i32 inCommand, bool isGarrison,
                    type_garrison_base_window* garrisonWindow);
+    bool IsCommandAllowed(i32 inCommand, bool isGarrison) const;
+    // The quick army management (armyshortcuts.h) for a left click on
+    // slot (0..6, or NO_ARMY_SLOT for the portrait) of a strip. Returns
+    // whether it took the click.
+    bool DoArmyShortcut(strip* clicked, i32 slot, i32 qualifier);
+    // Swap the garrison and the visiting army slot by slot (Ctrl on a
+    // portrait in the HD edition).
+    void SwapStripArmies();
+    // Forget the selected stacks and redraw both strips.
+    void ClearArmySelection();
+    // The creature panel of the HD edition: the dwelling level (0..6) of
+    // a panel slot, kNumCreatureTypesPerTown for the Portal of
+    // Summoning, NO_PANEL_LEVEL for an empty slot.
+    enum { NO_PANEL_LEVEL = -1 };
+    i32 GetPanelLevel(i32 slot) const;
+    // Buy as many creatures of a level (or the portal) as the pool and
+    // the treasury allow into the garrison; basic buys the level's
+    // basic creature from the same pool. Returns the number bought.
+    i32 BuyAvailable(i32 level, bool basic);
+    // The status line text of a panel slot, its icon or its number.
+    std::string GetPanelText(i32 slot, bool onIcon) const;
+    void SetPanelText(i32 slot, bool onIcon);
+    // A left click on a panel slot: the recruit window, Ctrl buys all
+    // that can be afforded, Alt the same as basic creatures.
+    void RecruitFromPanel(i32 slot, i32 qualifier);
+    // A left click on the fort icon: Ctrl buys every level, Alt every
+    // level as basic creatures, highest level first; without them the
+    // recruit-all window opens.
+    void RecruitAllFromPanel(i32 qualifier);
+    // The panel's places act as buttons (HD edition with its
+    // high-resolution layout): the eight portraits, the fort and the hall.
+    bool HasPanelButtons() const;
+    i32 GetPanelPlaceAt(i32 screenX, i32 screenY) const;
+    // Press, release and right press on those places; returns whether
+    // the message was taken.
+    bool HandlePanelButton(message& msg);
+    // The HD edition's keys and wheel in the town screen; returns whether
+    // it took the message.
+    bool HandleHDKey(message& msg);
+    // A click on a trade building that is closed now (HD+).
+    bool RefusesBuilding(const message& msg) const;
+    // S (or Space): the visiting hero into the garrison, the garrison hero
+    // out, or the two swapped.
+    void MoveOrSwapHeroes();
+    // Redraw the panel, the resources and the garrison after a purchase.
+    void RefreshAfterRecruit();
 
     void SetTown(town* townToView) { currTown = townToView; }
     void DrawTown(i32 update, i32 incFrame, bool drawHotspots);
@@ -544,6 +776,7 @@ private:
     void DoHall();
     void handle_hall_click();
     void select_army(strip* whichStrip, i32 i, bool join_dialog);
+    strip* GetTownArmySlot(i32 id, i32& slot) const;
     void showBuildingInfo(i32 buildingId, bool rightClick);
 
 public:
@@ -554,5 +787,8 @@ public:
 extern townManager* gpTownManager;
 
 void DoShipyard(TTownType type);
+
+// Close the town screen at its next message when it is open.
+void RequestTownScreenClose();
 
 #endif

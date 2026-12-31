@@ -20,5 +20,9 @@ extern i32 numSound;
 extern i32 numSoundCD;
 extern platform::FileHandle SoundFile;
 extern platform::FileHandle SoundFileCD;
+// The archive of the game disc that the HD edition can have a copy of.
+extern SoundHeaderStruct* g_discSoundHeaders;
+extern i32 g_discSoundEntryCount;
+extern platform::FileHandle g_discSoundFile;
 
 #endif

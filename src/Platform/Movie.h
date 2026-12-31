@@ -41,10 +41,11 @@ public:
     // Decodes frame index (from 0). Going back starts again from the
     // beginning; false when the frame cannot be decoded.
     virtual bool decode(i32 index) = 0;
-    // Writes the decoded frame as 5:6:5 RGB at x, y of a destination of
-    // the given pitch and height, clipped to it.
-    virtual void copyTo(std::uint16_t* destination, i32 pitchBytes, i32 width, i32 height, i32 x,
-                        i32 y) const = 0;
+    // Writes the decoded frame at x, y of a destination of the given pitch
+    // and height, clipped to it. A pixel is 16 bits, 5:6:5 RGB, or with
+    // trueColor 32 bits, 0xffRRGGBB.
+    virtual void copyTo(void* destination, bool trueColor, i32 pitchBytes, i32 width, i32 height,
+                        i32 x, i32 y) const = 0;
     // The audio of the whole movie, decoded once.
     virtual const Audio& audio() = 0;
     // The same, decoded as it plays, from a descriptor of its own; null for

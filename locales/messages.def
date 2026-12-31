@@ -84,3 +84,10 @@ HOMM3_MESSAGE("random_map.town.dungeon", "dungeon")
 HOMM3_MESSAGE("random_map.town.stronghold", "stronghold")
 HOMM3_MESSAGE("random_map.town.fortress", "fortress")
 HOMM3_MESSAGE("random_map.town.conflux", "conflux")
+
+// The HD edition (docs/hd-mod.md), where its own language files have no text.
+HOMM3_MESSAGE("hd.error.title", "Error")
+HOMM3_MESSAGE("hd.error.file_missing", "File %s not found. Please, reinstall HoMM3 HD+.")
+HOMM3_MESSAGE("hd.save.written_with_errors", "Save file %s was written with errors")
+HOMM3_MESSAGE("hd.save.read_with_errors", "Save file %s was read with errors")
+HOMM3_MESSAGE("hd.second_player_name", "Player2")

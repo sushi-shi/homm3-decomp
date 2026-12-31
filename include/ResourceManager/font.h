@@ -50,8 +50,11 @@ public:
     // Zero leaves the destination alone. Any nonzero value other than
     // solid selects the shadow color.
     enum EGlyphPixel {
+        GLYPH_PIXEL_EMPTY = 0,
         GLYPH_PIXEL_SOLID = 0xff
     };
+    // The cursor's position in a text drawn without one.
+    enum { NO_CURSOR = -1 };
     // Combine one horizontal and one vertical alignment.
     enum EJustify {
         LEFT_JUSTIFIED = 0,
@@ -131,7 +134,10 @@ public:
     };
 
 private:
-    void DrawStringExecute(const u8* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos, bool highlighted = false);
+    void DrawCharacter32(const u8* src, i32 width, i32 height,
+                         Bitmap16Bit* bmp, i32 x, i32 y,
+                         TPixel32 color) const;
+    void DrawStringExecute(const u8* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos, bool highlighted);
 
     void decode(const char* text, i32 size, std::vector<TTextCell>& cells) const;
     i32 fitLine(const std::vector<TTextCell>& cells, i32 lineStart, i32 boxWidth, i32& width) const;

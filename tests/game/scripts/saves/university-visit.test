@@ -1,0 +1,12 @@
+# The saved game of the test university-visit, on the map Sands of Blood: the
+# hero has been in the University underground, which HD+ keeps in its own part
+# of the saved game.
+include common/to-map
+setup move 27 33 1
+key up
+wait window type_university_window
+wait idle 500
+key esc
+wait window TAdventureMapWindow
+wait idle 1000
+include common/save-game

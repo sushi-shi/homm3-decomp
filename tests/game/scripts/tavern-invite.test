@@ -1,0 +1,50 @@
+# The tavern's invitation row (UI.Tavern.InviteHero, docs/hd-town.md):
+# the arrows step through the free heroes, a right click on the portrait
+# shows the hero, choosing an offer starts again from a random hero, and
+# the invited hero takes the place of the hired one.
+include common/to-map
+key t
+wait idle 500
+key enter
+wait idle 2000
+key t
+wait idle 1000
+dump frame tavern layout-mask 272 104 256 120
+# The next arrow: the first candidate.
+click 471 491
+wait idle 500
+dump frame invite-first layout-mask 272 104 256 120
+# The previous arrow twice: the random hero, then the last candidate.
+click 408 491
+wait idle 500
+click 408 491
+wait idle 500
+dump frame invite-last layout-mask 272 104 256 120
+press 440 491 right
+wait idle 500
+dump frame invite-view
+release 440 491 right
+wait idle 500
+# Key 2 chooses the second offer, and the invitation starts again as after a
+# click on it. (In the HD mod the invited hero stays.)
+key 2
+wait idle 500
+dump frame second-offer layout-mask 272 104 256 120
+key esc
+wait idle 1000
+# Move the visiting hero into the garrison so that a hero can be hired,
+# invite the first candidate and hire the first offer.
+key s
+wait idle 1000
+key t
+wait idle 1000
+click 471 491
+wait idle 500
+key enter
+wait idle 2000
+key t
+wait idle 1000
+dump frame after-hire layout-mask 272 104 256 120
+key esc
+wait idle 1000
+quit

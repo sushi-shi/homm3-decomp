@@ -1,0 +1,49 @@
+# The battle's panel on a screen under 664 rows: HD's bars, the mouse
+# wheel over the panel's messages, and the combat log by a click on the
+# messages and with H. The same battle against the peasants as in battle.
+#
+# The HD mod runs by the real clock, and its idle stacks take random numbers
+# too, so now and then a stack has a stroke of good morale that ours has not:
+# then record the mod again.
+include common/to-map
+seed 1
+key down
+wait idle 1500
+key down
+wait idle 1500
+key kp1
+wait window TCombatWindow
+wait idle 2000
+dump frame panel
+# Two rounds in which both stacks of ours defend fill the log.
+key d
+wait idle 3000
+key d
+wait idle 3000
+key d
+wait idle 3000
+key d
+wait idle 3000
+dump frame messages
+wheel 400 300 1
+wait idle 500
+wheel 400 300 1
+wait idle 500
+dump frame wheel-back
+wheel 400 300 -1
+wait idle 500
+dump frame wheel-on
+click 400 577
+wait window TDialogBox
+wait idle 500
+dump frame log
+key esc
+wait window TCombatWindow
+wait idle 500
+key h
+wait window TDialogBox
+wait idle 500
+key esc
+wait window TCombatWindow
+wait idle 500
+quit

@@ -1,0 +1,15 @@
+# The adventure spell book with spells in it: the hero has a book and the
+# scrolls of View Air and Magic Arrow. The first page of all spells, then
+# that of the school of air, which has both.
+saved-game spellbook-scrolls
+key c
+wait window TSpellbookWindow
+wait idle 500
+dump frame spellbook
+key down
+wait idle 500
+dump frame spellbook-air
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+quit

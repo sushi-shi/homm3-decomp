@@ -5,6 +5,8 @@
 #include "platform.h"
 #include "Platform/Surface.h"
 
+#include "truecolor.h"
+
 // The surface format determines where each color component goes in a pixel.
 extern platform::ColorMasks PixelFormat;
 
@@ -30,7 +32,7 @@ extern TPalette24* gPlayerPalette24;
 
 // wingraph.cpp copies one player's 32 colors to either palette format.
 // Buttons, icons and bitmap borders set both representations together.
-void SetPlayerPaletteColors(u16* pPalette, i32 whichPlayer);
+void SetPlayerPaletteColors(TPalette16& pal, i32 whichPlayer);
 void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer);
 
 void SetFullScreenStatus(i32 bFullScreenOn);

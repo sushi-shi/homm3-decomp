@@ -1,0 +1,17 @@
+# The saved game of the test castle-gate: the hero in an Inferno town with
+# every building.
+include common/to-map
+setup town 3
+key t
+wait idle 500
+key enter
+# The Order of Fire greets the visiting hero, once.
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/save-game

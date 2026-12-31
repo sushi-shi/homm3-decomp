@@ -1,0 +1,7 @@
+# A large random map of islands with an underground, two human players and a
+# computer: the generator adds zones of water, and the players' towns stand
+# apart.
+wait window TMainMenu
+map-seed 33333333
+include common/to-random-map
+include common/save-game

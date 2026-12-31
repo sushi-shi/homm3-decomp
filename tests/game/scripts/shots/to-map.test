@@ -1,0 +1,30 @@
+# From the start to the adventure map of Brave New World, on which the
+# pictures of launcher/screenshots are taken, with the whole map seen.
+wait window TMainMenu
+# The scenario window picks the map's random towns when it opens.
+seed 1
+key n
+wait window TGameTypeWindow
+key s
+wait window TSingleSelectionWindow
+wait idle 500
+# The map's random heroes and monsters come from this seed.
+seed 1
+key b
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+setup see 0
+wait idle 500
+# The radar shows the uncovered map after another window.
+key v
+wait window TViewWorldWindow
+wait idle 500
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+# Enter then only selects the hero again.
+key enter
+wait idle 500

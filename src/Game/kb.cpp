@@ -10,6 +10,7 @@
 #include "adventuremapwindow.h"
 #include "ai_player.h"
 #include "artifact.h"
+#include "artifactpicture.h"
 #include "binkmanager.h"
 #include "bitmap16.h"
 #include "border.h"
@@ -36,6 +37,8 @@
 #include "game.h"
 #include "gametypewindow.h"
 #include "global.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "herotraits.h"
 #include "hiscore.h"
 #include "iconwdgt.h"
@@ -44,6 +47,7 @@
 #include "gamecontext.h"
 #include "mainmenu.h"
 #include "message.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "multiplayerwindow.h"
@@ -57,6 +61,7 @@
 #include "resourcemanager.h"
 #include "sample.h"
 #include "savegame.h"
+#include "screengeometry.h"
 #include "seerhut.h"
 #include "singleselectionwindow.h"
 #include "smackmgr.h"
@@ -75,6 +80,7 @@
 #include "Platform/Notice.h"
 #include "Platform/Random.h"
 #include "Platform/Sound.h"
+#include "canvas.h"
 #include "language.h"
 #include "packed_words.h"
 
@@ -170,6 +176,13 @@ CSprite* progDots = NULL;
 i32 progressCount = 0;
 
 static const i32 g_progressSegments = 20;
+// Where they stand on the canvas.
+enum EProgressBarLayout {
+    PROGRESS_BAR_X = 395,
+    PROGRESS_BAR_Y = 548,
+    PROGRESS_BAR_WIDTH = 358,
+    PROGRESS_BAR_HEIGHT = 16
+};
 // Prevent nested sound polling.
 i32 gbInPollSound = 0;
 static EInstallation g_installation = INSTALLATION_FOUND;
@@ -189,19 +202,31 @@ void openCampaignVideo()
 {
     const i32 x = 0;
     const i32 y = 0;
-    VideoOpen(VIDEO_ID_CREDITS, x, y, SCREEN_WIDTH, SCREEN_HEIGHT,
+    if (gHDOptions.noMenuFilm)
+        return;
+    VideoOpen(VIDEO_ID_CREDITS, x, y, LAYOUT_WIDTH, LAYOUT_HEIGHT,
               1, false, true);
+}
+
+// Draw a whole 800 x 600 screen picture, or a part of one, at its place
+// on the canvas.
+static void DrawOnCanvas(const Bitmap16Bit* picture, i32 x, i32 y)
+{
+    TScreenView canvas;
+    picture->Draw(0, 0, picture->GetWidth(), picture->GetHeight(), &canvas,
+                  x, y, false);
 }
 
 void DrawProgressCount()
 {
     if (!progDots)
         return;
+    TScreenView canvas;
     for (i32 i = 0; i < progressCount; i++) {
         progDots->Draw(0, i, 0, 0,
                          progDots->GetWidth(),
                          progDots->GetHeight(),
-                         gpWindowManager->screenBitmap,
+                         &canvas,
                          395 + i * 18, 548, false, false);
     }
 }
@@ -215,7 +240,7 @@ void IncProgressBar(bool bUpdate)
         progressCount = g_progressSegments;
     DrawProgressCount();
     if (bUpdate)
-        gpWindowManager->UpdateScreen(395, 548, 358, 16);
+        UpdateCanvas(PROGRESS_BAR_X, PROGRESS_BAR_Y, PROGRESS_BAR_WIDTH, PROGRESS_BAR_HEIGHT);
 }
 
 void ShowProgressBar()
@@ -228,10 +253,9 @@ void ShowProgressBar()
         progressCount = 0;
     }
     if (loadBar) {
-        loadBar->Draw(0, 0, loadBar->GetWidth(),
-                        loadBar->GetHeight(),
-                        gpWindowManager->screenBitmap, 0, 0, false);
+        DrawOnCanvas(loadBar, 0, 0);
         DrawProgressCount();
+        DrawScreenBackdrop();
         gpWindowManager->UpdateScreen();
     }
 }
@@ -399,7 +423,10 @@ i32 EarlySetup()
     language::ReadSettings();
     ResourceManager::SetPath(
         ".\\DATA\\");
-    if (!ResourceManager::Open(true, true, &openResult)) {
+    // The HD edition starts without an archive it cannot open; its
+    // resource folders may hold the files.
+    if (!ResourceManager::Open(true, true, &openResult,
+                               gHDOptions.active && kHDFixNoMissingArchiveException)) {
         if (openResult == ResourceManager::openErrorRequiredArchive)
             ShutDown(language::Tr("startup.error.files_missing"));
         else
@@ -448,11 +475,13 @@ void CreditsWait()
     // picture has one behind the credits. The original left there what the
     // new bitmap's memory held.
     background->FillRect(0, 0, background->GetWidth(), background->GetHeight(), 1);
-    gpWindowManager->screenBitmap->Draw(
-        panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
-        gpWindowManager->screenBitmap->GetHeight(), background->GetMap(),
-        0, 0, background->GetWidth(), background->GetHeight(),
-        background->GetPitch(), true);
+    {
+        TScreenView canvas;
+        canvas.Draw(panelX, panelY, canvas.GetWidth(), canvas.GetHeight(),
+                    background->GetMap(),
+                    0, 0, background->GetWidth(), background->GetHeight(),
+                    background->GetPitch(), true);
+    }
     credits = new Bitmap16Bit(panelWidth, textHeight + CreditsFont->fs.height);
     if (!credits)
         MemError();
@@ -465,7 +494,12 @@ void CreditsWait()
     gpInputManager->Flush();
     if (VideoNeedsUpdate())
         VideoDrawRects();
-    while (!done && VideoPlaying()) {
+    // The film sets the pace. An edition without one takes 25 milliseconds
+    // for each step.
+    const i32 stepTime = 25;
+    while (!done && (gHDOptions.noMenuFilm || VideoPlaying())) {
+        if (gHDOptions.noMenuFilm)
+            platform::sleep(stepTime);
         PollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
@@ -479,44 +513,45 @@ void CreditsWait()
             done = 1;
             break;
         }
-        if (!done && VideoNeedsUpdate()) {
+        if (!done && (gHDOptions.noMenuFilm || VideoNeedsUpdate())) {
+            TScreenView canvas;
             background->Draw(0, 0, background->GetWidth(),
                              background->GetHeight(),
-                             gpWindowManager->screenBitmap->GetMap(),
-                             panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
-                             gpWindowManager->screenBitmap->GetHeight(),
-                             gpWindowManager->screenBitmap->GetPitch(), false);
+                             canvas.GetMap(),
+                             panelX, panelY, canvas.GetWidth(),
+                             canvas.GetHeight(),
+                             canvas.GetPitch(), false);
             if (startOffset) {
                 startOffset -= speed;
                 i32 top = startOffset + panelY;
                 credits->Draw(0, 0, panelWidth, panelHeight - startOffset,
-                              gpWindowManager->screenBitmap->GetMap(), panelX,
-                              top, gpWindowManager->screenBitmap->GetWidth(),
-                              gpWindowManager->screenBitmap->GetHeight(),
-                              gpWindowManager->screenBitmap->GetPitch(), true);
+                              canvas.GetMap(), panelX,
+                              top, canvas.GetWidth(),
+                              canvas.GetHeight(),
+                              canvas.GetPitch(), true);
             } else if (yOffset < textHeight - panelHeight) {
                 yOffset += speed;
                 credits->Draw(0, yOffset, panelWidth, panelHeight,
-                              gpWindowManager->screenBitmap->GetMap(),
-                              panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
-                              gpWindowManager->screenBitmap->GetHeight(),
-                              gpWindowManager->screenBitmap->GetPitch(), true);
+                              canvas.GetMap(),
+                              panelX, panelY, canvas.GetWidth(),
+                              canvas.GetHeight(),
+                              canvas.GetPitch(), true);
             } else if (endOffset <= panelHeight) {
                 yOffset += speed;
                 credits->Draw(0, yOffset, panelWidth,
                               panelHeight - (endOffset += speed),
-                              gpWindowManager->screenBitmap->GetMap(),
-                              panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
-                              gpWindowManager->screenBitmap->GetHeight(),
-                              gpWindowManager->screenBitmap->GetPitch(), true);
+                              canvas.GetMap(),
+                              panelX, panelY, canvas.GetWidth(),
+                              canvas.GetHeight(),
+                              canvas.GetPitch(), true);
                 if (endOffset > panelHeight / 4)
                     smallFont->DrawBoundedString(
-                        Credits[1], gpWindowManager->screenBitmap, panelX, panelY,
+                        Credits[1], &canvas, panelX, panelY,
                         panelWidth, panelHeight, font::CHAT, font::BOTTOM_JUSTIFIED);
             } else {
                 done = 1;
             }
-            gpWindowManager->UpdateScreen(panelX, panelY, panelWidth, panelHeight);
+            canvas.Update(panelX, panelY, panelWidth, panelHeight);
             VideoDrawRects();
         }
     }
@@ -529,13 +564,13 @@ void CreditsWait()
 // Repaint the menu background before and after the credits scroll.
 void ShowCredits()
 {
+    // The menu's right-hand panel, in which the credits scroll.
+    const i32 panelX = 460;
     VideoDrawCurrentFrame();
-    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                   gpWindowManager->screenBitmap, 460, 0, false);
+    DrawOnCanvas(mainBack, panelX, 0);
     CreditsWait();
     VideoDrawCurrentFrame();
-    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                   gpWindowManager->screenBitmap, 460, 0, false);
+    DrawOnCanvas(mainBack, panelX, 0);
 }
 
 // Draw the named frame around the movie.
@@ -546,8 +581,7 @@ void ShowBorderedMovie(i32 videoId, const char* frameName)
     Bitmap16Bit* frame = ResourceManager::GetBitmap16(frameName);
 
     VideoOpen(videoId, 80, 187, 0, 0, 0, false, true);
-    frame->Draw(0, 0, frame->GetWidth(), frame->GetHeight(),
-                gpWindowManager->screenBitmap, 0, 0, false);
+    DrawOnCanvas(frame, 0, 0);
     VideoNextFrame();
     gpInputManager->Flush();
     gpWindowManager->UpdateScreen();
@@ -574,14 +608,30 @@ void ShowBorderedMovie(i32 videoId, const char* frameName)
     ResourceManager::Dispose(frame);
 }
 
+// The high-resolution layout starts the defeat and victory sequences
+// from a black screen with the backdrop round the canvas.
+static void ClearScreenForSequence()
+{
+    if (!gScreen.highResolutionLayout)
+        return;
+    gpWindowManager->screenBitmap->FillRect(0, 0, gScreen.width,
+                                            gScreen.height, kBlackPixel);
+    DrawScreenBackdrop();
+    gpWindowManager->UpdateScreen();
+}
+
+// The high-resolution layout skips the wait of one and a half seconds
+// before the defeat movie can be dismissed.
 void LostGame()
 {
     bool done = false;
     message msg;
+    ClearScreenForSequence();
     VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->StartMP3("UltimateLose", MILES_PLAY_ONCE);
+    const i32 pause = 500;
     for (i32 i = 0; i < 3; i++) {
-        platform::sleep(500);
+        platform::sleep(gScreen.highResolutionLayout ? 0 : pause);
         gpSoundManager->service_sounds();
     }
     gpInputManager->Flush();
@@ -607,12 +657,14 @@ void LostGame()
 
     VideoClose();
     gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
+    // Without a music stream the wait ends at once. The original asked
+    // Miles about the missing stream first.
     i32 status;
     do {
         gpSoundManager->service_sounds();
         platform::sleep(100);
-        status = platform::musicStatus(MP3stream);
-    } while (MP3stream && !done && status == platform::soundPlaying);
+        status = gpSoundManager->MusicStreamStatus();
+    } while (!done && status == platform::soundPlaying);
 }
 
 // oldmain formats the completed game's turn count here.
@@ -701,41 +753,58 @@ i32 oldmain()
 
     chatMan.Init();
 
+    // The first run plays the Bink test video and times it to choose
+    // between Bink and Smacker. The summary is filled only when the video
+    // reaches its last frame: after a missing or interrupted video the
+    // game prefers Bink, where the original divided by a zero frame rate.
+    // The HD edition always prefers Bink.
     if (gbFirstTimeThrough) {
         gConfig.PreferBink = 0;
-        VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT);
 
-        float numerator;
-        float limit;
-        numerator = static_cast<float>(BinkSummary.TotalDecompTime * 100);
-        giTestDecomp = static_cast<i32>(
-            numerator / static_cast<float>(BinkSummary.TotalTime));
-        numerator = static_cast<float>(BinkSummary.TotalBlitTime * 100);
-        giTestBlit = static_cast<i32>(
-            numerator / static_cast<float>(BinkSummary.TotalTime));
-        numerator = static_cast<float>(BinkSummary.TotalReadTime * 100);
-        giTestRead = static_cast<i32>(
-            numerator / static_cast<float>(BinkSummary.TotalTime));
-        limit = static_cast<float>(
-            1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + 500);
+        if (gHDOptions.active || BinkSummary.TotalTime == 0
+            || BinkSummary.FrameRate == 0) {
+            gConfig.PreferBink = true;
+        } else {
+            // What the video may spend of its time, in percent, and how many
+            // milliseconds it may take beyond its own length.
+            const i32 decompressionLimit = 40;
+            const i32 blitLimit = 25;
+            const i32 readLimit = 10;
+            const i32 delayLimit = 500;
+            float numerator;
+            float limit;
+            numerator = static_cast<float>(BinkSummary.TotalDecompTime * 100);
+            giTestDecomp = static_cast<i32>(
+                numerator / static_cast<float>(BinkSummary.TotalTime));
+            numerator = static_cast<float>(BinkSummary.TotalBlitTime * 100);
+            giTestBlit = static_cast<i32>(
+                numerator / static_cast<float>(BinkSummary.TotalTime));
+            numerator = static_cast<float>(BinkSummary.TotalReadTime * 100);
+            giTestRead = static_cast<i32>(
+                numerator / static_cast<float>(BinkSummary.TotalTime));
+            limit = static_cast<float>(
+                1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + delayLimit);
 
-        if (static_cast<float>(BinkSummary.TotalTime) <= limit
-            && giTestDecomp < 40
-            && giTestBlit < 25
-            && giTestRead < 10)
-            gConfig.PreferBink = 1;
+            if (static_cast<float>(BinkSummary.TotalTime) <= limit
+                && giTestDecomp < decompressionLimit
+                && giTestBlit < blitLimit
+                && giTestRead < readLimit)
+                gConfig.PreferBink = true;
+        }
     }
 
     gpWindowManager->screenBitmap->FillRect(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+        0, 0, gScreen.width, gScreen.height, kBlackPixel);
+    DrawScreenBackdrop();
     gpWindowManager->UpdateScreen();
 
     gpMouseManager->HidePointer();
     if (giShowIntro || gbFirstTimeThrough) {
         if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0,
-                      SCREEN_WIDTH, SCREEN_HEIGHT)
+                      LAYOUT_WIDTH, LAYOUT_HEIGHT)
             && VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0,
-                         SCREEN_WIDTH, SCREEN_HEIGHT)) {
+                         LAYOUT_WIDTH, LAYOUT_HEIGHT)) {
             ShowBorderedMovie(
                 VIDEO_ID_H3_INTRO,
                 "introrim.pcx");
@@ -766,9 +835,7 @@ i32 oldmain()
         }
         VideoNextFrame();
         VideoDrawCurrentFrame();
-        g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                             g_gameSelectBack->GetHeight(),
-                             gpWindowManager->screenBitmap, 0, 0, false);
+        DrawOnCanvas(g_gameSelectBack, 0, 0);
         gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                    mouseManager::DEFAULT_SET);
         if (gGameCommand != TMainMenu::QUIT_ID)
@@ -816,6 +883,12 @@ i32 oldmain()
                 }
             }
 #endif
+            // HD+'s restart of a random map can make a new map instead.
+            if (RandomMapRegenerationRequested()) {
+                if (!RegenerateRandomMap())
+                    goto mainMenu;
+                break;
+            }
             gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
             ShowProgressBar();
             IncProgressBar(true);
@@ -881,9 +954,7 @@ i32 oldmain()
             gpHighScoreManager->ViewHiScore();
             VideoResume();
             VideoRestart();
-            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                                   g_gameSelectBack->GetHeight(),
-                                   gpWindowManager->screenBitmap, 0, 0, false);
+            DrawOnCanvas(g_gameSelectBack, 0, 0);
             goto mainMenu;
 
         case TMainMenu::CREDITS_ID:
@@ -945,7 +1016,15 @@ i32 oldmain()
             }
 
             g_turnDuration.Start();
-            gpExec->MainLoop();
+            try {
+                gpExec->MainLoop();
+            } catch (const TLeaveGame& leave) {
+                // A battle was left for the load screen, a restart or the
+                // main menu; the battle and the adventure in memory are
+                // dropped.
+                gGameCommand = leave.command;
+                gbInCombat = false;
+            }
             gpSoundManager->m_playSounds = 1;
             gbGoSolo = false;
             gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
@@ -1078,9 +1157,7 @@ static bool DoCampaignWindow()
 {
     bool exitCampaigns = false;
 
-    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                         g_gameSelectBack->GetHeight(),
-                         gpWindowManager->screenBitmap, 0, 0, false);
+    DrawOnCanvas(g_gameSelectBack, 0, 0);
 
     do {
         {
@@ -1136,9 +1213,7 @@ static bool DoCampaignWindow()
 
         VideoResume();
         VideoRestart();
-        g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                             g_gameSelectBack->GetHeight(),
-                             gpWindowManager->screenBitmap, 0, 0, false);
+        DrawOnCanvas(g_gameSelectBack, 0, 0);
     } while (!exitCampaigns);
 
     return false;
@@ -1157,9 +1232,7 @@ static i32 DoNewGame()
     gpGame->is_tutorial = false;
     giSetupGameType = 0;
 
-    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                         g_gameSelectBack->GetHeight(),
-                         gpWindowManager->screenBitmap, 0, 0, false);
+    DrawOnCanvas(g_gameSelectBack, 0, 0);
 
     bool exitNewGame = false;
     while (!exitNewGame) {
@@ -1220,6 +1293,7 @@ static i32 DoNewGame()
             giThisGamePos = 0;
             gpGame->SetupFirstPlayer();
 
+            gMirroredMap.Clear();
             if (!gpGame->NewMap(gpGame->sSetup.m_path,
                                 gpGame->sSetup.cFilename, NULL, GAME_TYPE_DEFAULT)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -1242,10 +1316,7 @@ static i32 DoNewGame()
         if (!exitNewGame) {
             VideoResume();
             VideoRestart();
-            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                                 g_gameSelectBack->GetHeight(),
-                                 gpWindowManager->screenBitmap,
-                                 0, 0, false);
+            DrawOnCanvas(g_gameSelectBack, 0, 0);
         }
     }
 
@@ -1314,9 +1385,7 @@ static i32 DoLoadGame()
     gpGame->is_tutorial = false;
     giSetupGameType = 1;
 
-    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                         g_gameSelectBack->GetHeight(),
-                         gpWindowManager->screenBitmap, 0, 0, false);
+    DrawOnCanvas(g_gameSelectBack, 0, 0);
 
     bool exitLoadGame = false;
     while (!exitLoadGame) {
@@ -1362,10 +1431,7 @@ static i32 DoLoadGame()
         if (!exitLoadGame) {
             VideoResume();
             VideoRestart();
-            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
-                                 g_gameSelectBack->GetHeight(),
-                                 gpWindowManager->screenBitmap,
-                                 0, 0, false);
+            DrawOnCanvas(g_gameSelectBack, 0, 0);
         }
     }
 
@@ -1663,6 +1729,19 @@ i32 EventWindowHandler(message& msg)
         msg.codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
+    }
+    // Keys 1 and 2 choose the first and second option of a choice (HD
+    // edition), as a click on it does.
+    if (gHDOptions.active && msg.id == MESSAGE_KEY_DOWN
+        && (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE
+            || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
+        && (msg.codeX == KEYCODE_1 || msg.codeX == KEYCODE_2)) {
+        const i32 choice = msg.codeX == KEYCODE_1 ? DIALOG_RETURN_CHOICE_1
+                                                 : DIALOG_RETURN_CHOICE_2;
+        msg = message();
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_DESELECT;
+        msg.codeY = choice;
     }
     if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -2567,7 +2646,7 @@ void game::ShowMoraleInfo(hero* thisHero, i32 iMBType)
     else
         result += modifiers;
 
-    NormalDialog(result.c_str(), iMBType, DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y,
+    NormalDialog(result.c_str(), iMBType, DIALOG_CENTER, hero::ScreenDialogY(),
                  icon, 0);
 }
 
@@ -2596,7 +2675,7 @@ void game::ShowLuckInfo(hero* thisHero, i32 iMBType)
     else
         strcat(gText, modifiers.c_str());
 
-    NormalDialog(gText, iMBType, DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y, icon, 0);
+    NormalDialog(gText, iMBType, DIALOG_CENTER, hero::ScreenDialogY(), icon, 0);
 }
 
 void ShutDown(const char* cInExitMessage)
@@ -2667,7 +2746,7 @@ void CongratsWait(i32 mode, char* rank, i32 iBase, i32 iScore, i32 iDayz)
     i32 done = 0;
     char temp[100];
     message msg;
-    const i32 columnWidth = SCREEN_WIDTH / CONGRATS_COLUMN_COUNT;
+    const i32 columnWidth = LAYOUT_WIDTH / CONGRATS_COLUMN_COUNT;
     i32 color = font::CUSTOM_COLOR | 25;
     font* currentFont = ResourceManager::GetFont("HiScore.fnt");
     const char* WinText[CONGRATS_COLUMN_COUNT] = {
@@ -2680,9 +2759,10 @@ void CongratsWait(i32 mode, char* rank, i32 iBase, i32 iScore, i32 iDayz)
 
     gpInputManager->Flush();
     VideoDrawCurrentFrame();
+    TScreenView canvas;
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
         currentFont->DrawBoundedString(
-            WinText[i], gpWindowManager->screenBitmap,
+            WinText[i], &canvas,
             i * columnWidth, 450, columnWidth, 100,
             font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -2704,7 +2784,7 @@ void CongratsWait(i32 mode, char* rank, i32 iBase, i32 iScore, i32 iDayz)
             break;
         }
         currentFont->DrawBoundedString(
-            temp, gpWindowManager->screenBitmap,
+            temp, &canvas,
             i * columnWidth, 540, columnWidth, 50,
             font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -2729,7 +2809,7 @@ void CongratsWait(i32 mode, char* rank, i32 iBase, i32 iScore, i32 iDayz)
         if (!done && VideoNeedsUpdate()) {
             for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
                 currentFont->DrawBoundedString(
-                    WinText[i], gpWindowManager->screenBitmap,
+                    WinText[i], &canvas,
                     i * columnWidth, 450, columnWidth, 100,
                     font::TColor(color),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -2751,7 +2831,7 @@ void CongratsWait(i32 mode, char* rank, i32 iBase, i32 iScore, i32 iDayz)
                     break;
                 }
                 currentFont->DrawBoundedString(
-                    temp, gpWindowManager->screenBitmap,
+                    temp, &canvas,
                     i * columnWidth, 540, columnWidth, 50,
                     font::TColor(color),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -2794,6 +2874,7 @@ static void ShowCongrats(i32 hsType)
     i32 rating;
     std::string land_name;
 
+    ClearScreenForSequence();
     gpMouseManager->HidePointer();
     gpWindowManager->colorCyclingOn = 0;
     if (hsType == SCORE_STANDARD) {
@@ -2861,6 +2942,7 @@ i32 GameUnsaved()
 // twice, with the second group after the creature generator names.
 static bool LoadGameData()
 {
+    HDRepairTextFiles();
     if (!InitializeGeneralText())
         return false;
     if (!InitializeCustomCampaignText())
@@ -3369,11 +3451,16 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
         m_spriteFrameIndex = GOLD;
         break;
 
-    case RES_ARTIFACT:
-        m_text = akArtifactTraits[static_cast<u16>(m_qualifier)].m_name;
-        m_spriteName = "artifact.def";
-        m_spriteFrameIndex = static_cast<u16>(m_qualifier);
+    case RES_ARTIFACT: {
+        // The high word is the spell of a scroll.
+        type_artifact artifact(static_cast<TArtifact>(lowWord(m_qualifier)));
+        artifact.spell = SpellID(highWord(m_qualifier));
+        const TArtifactPicture picture = GetArtifactPicture(artifact);
+        m_text = akArtifactTraits[artifact.type].m_name;
+        m_spriteName = picture.m_sprite;
+        m_spriteFrameIndex = picture.m_frame;
         break;
+    }
 
     case RES_SPELL:
         m_text = akSpellTraits[m_qualifier].m_name;
@@ -3615,8 +3702,17 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
                     dialog_info.text_widget_width);
         }
     } while (width_changed);
-    if (dialog_info.text_widget_height > maxTextHeight) {
-        dialog_info.text_widget_height = maxTextHeight;
+    // The high-resolution layout lets the text grow taller before it
+    // scrolls: up to 456 pixels without icons, less for each icon row,
+    // and half of any extra screen height more.
+    const i32 tallTextHeight = 456;
+    const i32 iconRowHeight = 128;
+    i32 textHeightLimit = maxTextHeight;
+    if (gScreen.highResolutionLayout)
+        textHeightLimit = max(maxTextHeight,
+                              tallTextHeight + gScreen.stretchY / 2 - iconRowHeight * iconRows);
+    if (dialog_info.text_widget_height > textHeightLimit) {
+        dialog_info.text_widget_height = textHeightLimit;
         dialog_info.m_useTextScroller = true;
     }
 
@@ -3644,11 +3740,11 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Even a box one pixel short of the edge is centered again.
     if (dialog_info.x == DIALOG_CENTER
-        || dialog_info.width + dialog_info.x >= SCREEN_WIDTH - 1)
-        dialog_info.x = (SCREEN_WIDTH - dialog_info.width) / 2;
+        || dialog_info.width + dialog_info.x >= gScreen.width - 1)
+        dialog_info.x = (gScreen.width - dialog_info.width) / 2;
     if (dialog_info.y == DIALOG_CENTER
-        || dialog_info.height + dialog_info.y >= SCREEN_HEIGHT - 1)
-        dialog_info.y = (SCREEN_HEIGHT - dialog_info.height) / 2;
+        || dialog_info.height + dialog_info.y >= gScreen.height - 1)
+        dialog_info.y = (gScreen.height - dialog_info.height) / 2;
     if (numIcons == 0)
         return;
 
@@ -3758,6 +3854,16 @@ void NormalDialogTimeOut(const char* cText, i32 iMBType, i32 timeOut,
 
 // Fill three icon slots, clear the other five and pass the sized
 // dialog to DoNormalDialog by value.
+// Message boxes open from inside each other; the double click confirms
+// until the outermost box that was open with a choice box closes.
+static i32 g_normalDialogDepth = 0;
+static bool g_doubleClickConfirms = false;
+
+bool DoubleClickConfirmsDialog()
+{
+    return g_doubleClickConfirms;
+}
+
 void NormalDialog(const char* cText, i32 iMBType, i32 x, i32 y,
     i32 iResType1, i32 iResExtra1, i32 iResType2, i32 iResExtra2,
     i32 iSpecial, i32 iTimeout, i32 iResType3, i32 iResExtra3)
@@ -3784,7 +3890,14 @@ void NormalDialog(const char* cText, i32 iMBType, i32 x, i32 y,
     for (i32 i = 3; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialog_info.icons[i].set(const_no_resource, -1);
     CalculateNormalDialogSize(dialog_info);
+    ++g_normalDialogDepth;
+    if (gHDOptions.active && kHDMessageBoxDoubleClick
+        && (iMBType == NORMAL_DIALOG_CHOOSE
+            || iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL))
+        g_doubleClickConfirms = true;
     DoNormalDialog(dialog_info);
+    if (--g_normalDialogDepth < 1)
+        g_doubleClickConfirms = false;
 }
 
 // Passing the dialog by value copies all eight icons.
@@ -3957,6 +4070,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             DIALOG_RETURN_OK,
             "iOkay.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+        // In the HD edition Escape closes a plain message too.
+        if (gHDOptions.active)
+            dialogButton->set_hotkey(KEYCODE_ESCAPE);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;

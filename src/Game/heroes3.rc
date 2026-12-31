@@ -18,6 +18,46 @@ BEGIN
     CTEXT           "All other trademarks belong to their respective owners.", -1, 26, 76, 189, 8
 END
 
+// Color Adjustment of the OpenGL modes (openglcolors.cpp).
+104 DIALOG 0, 0, 287, 282
+STYLE DS_MODALFRAME | DS_3DLOOK | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Color Adjustment"
+FONT 8, "MS Sans Serif"
+BEGIN
+    GROUPBOX        "", -1, 8, 4, 271, 123
+    CONTROL         "", 5, "Static", SS_OWNERDRAW | SS_SUNKEN, 18, 17, 251, 62
+    RTEXT           "Hue shift", -1, 9, 90, 45, 8
+    CONTROL         "", 7, "msctls_trackbar32", 0x0018 | WS_TABSTOP, 58, 88, 171, 15
+    LTEXT           "", 6, 233, 90, 40, 8
+    RTEXT           "Saturation", -1, 9, 106, 45, 8
+    CONTROL         "", 9, "msctls_trackbar32", 0x0018 | WS_TABSTOP, 58, 104, 171, 15
+    LTEXT           "", 8, 233, 106, 40, 8
+    GROUPBOX        "", -1, 8, 131, 271, 117
+    AUTORADIOBUTTON "RGB", 10, 65, 144, 39, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "Red", 11, 105, 144, 39, 10
+    AUTORADIOBUTTON "Green", 12, 145, 144, 39, 10
+    AUTORADIOBUTTON "Blue", 13, 185, 144, 39, 10
+    RTEXT           "Input L", -1, 9, 163, 45, 8
+    CONTROL         "", 15, "msctls_trackbar32", 0x0010 | WS_TABSTOP, 58, 161, 171, 15
+    LTEXT           "", 14, 233, 163, 40, 8
+    RTEXT           "Input R", -1, 9, 179, 45, 8
+    CONTROL         "", 17, "msctls_trackbar32", 0x0014 | WS_TABSTOP, 58, 177, 171, 15
+    LTEXT           "", 16, 233, 179, 40, 8
+    RTEXT           "Gamma", -1, 9, 195, 45, 8
+    CONTROL         "", 19, "msctls_trackbar32", 0x0018 | WS_TABSTOP, 58, 193, 171, 15
+    LTEXT           "", 18, 233, 195, 40, 8
+    RTEXT           "Output L", -1, 9, 211, 45, 8
+    CONTROL         "", 21, "msctls_trackbar32", 0x0010 | WS_TABSTOP, 58, 209, 171, 15
+    LTEXT           "", 20, 233, 211, 40, 8
+    RTEXT           "Output R", -1, 9, 227, 45, 8
+    CONTROL         "", 23, "msctls_trackbar32", 0x0014 | WS_TABSTOP, 58, 225, 171, 15
+    LTEXT           "", 22, 233, 227, 40, 8
+    PUSHBUTTON      "Reset", 3, 10, 257, 50, 16
+    PUSHBUTTON      "Auto", 4, 65, 257, 50, 16
+    DEFPUSHBUTTON   "OK", 1, 170, 257, 50, 16
+    PUSHBUTTON      "Cancel", 2, 225, 257, 50, 16
+END
+
 111 MENU
 BEGIN
     POPUP "&Cheat"
