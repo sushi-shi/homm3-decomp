@@ -275,7 +275,10 @@ pack the window is the original one.
 Selecting a language:
 
 1. opens the pack's `lang.lod` as an archive searched before the game's
-   own (`ResourceManager::SelectLanguageArchive`), or closes it;
+   own (`ResourceManager::SelectLanguageArchive`), or closes it. With the
+   [ERA and WoG rules](../era/README.md) the archives of the mods still come
+   before it, except for texts, and WoG's own versions of the game's texts
+   stay English;
 2. loads again each cached resource that the old or the new pack holds and
    exchanges the two copies' contents, so every holder of the cached
    object sees the new language: text resources, spreadsheets, fonts,

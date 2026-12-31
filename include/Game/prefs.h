@@ -14,6 +14,7 @@ enum ECombatSpeed {
     COMBAT_SPEED_SLOW = 0,
     COMBAT_SPEED_NORMAL,
     COMBAT_SPEED_FAST,
+    COMBAT_SPEED_ERA_FASTEST = 9,   // ERA has seven more
     COMBAT_SPEED_COUNT
 };
 

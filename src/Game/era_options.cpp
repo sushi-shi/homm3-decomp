@@ -1,0 +1,406 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "herospec.h"
+#include "town.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "mapcell.h"
+#include "text.h"
+#include "kb.h"
+#include "winmgr.h"
+#include "misc.h"
+#include "era.h"
+#include "era_actor.h"
+#include "era_skills.h"
+#include "era_creatures.h"
+#include "era_options.h"
+#include "era_store.h"
+#include "era_rules.h"
+#include "era_factions.h"
+#include "era_profile.h"
+#include "era_trainer.h"
+#include "era_balance.h"
+#include "era_troops.h"
+#include "era_changes.h"
+#include "era_gear.h"
+#include "era_relics.h"
+#include "sskilltraits.h"
+#include "spelldefs.h"
+#include "prefs.h"
+#include "bridge.h"
+#include "era_rule_host.h"
+#include "state.h"
+#include "era_cells.h"
+#include "era_window.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+#include <string.h>
+#include <algorithm>
+#include <string>
+
+namespace Era {
+
+extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
+
+// The spell a hero starts with in place of a banned one, -1 for no ban.
+static int s_banned[kNumSpells];
+
+bool cheatsDisabled() { return !setting(World::SettingCheats); }
+
+void resetOptions()
+{
+    std::fill(s_banned,s_banned+kNumSpells,int(eSpellNone));
+}
+
+void configureOptions()
+{
+    for (int i=0; i<kNumSpells; ++i) {
+        const char* instead=contentRow("spells.ban",i);
+        s_banned[i]=instead ? atoi(instead) : eSpellNone;
+    }
+}
+
+// What the rules say of an artifact: nothing, that it is drawn although the
+// game would not, or that it is banned.
+enum { AsItIs = -1, Drawn, Banned };
+
+static int artifactOption(int id)
+{
+    const bool allowed=contentRow("artifacts.allow",id) != NULL;
+    if (contentRow("artifacts.ban",id) || (!allowed && contentRow("artifacts.banUnused",id)) ||
+        (!contentRow("artifacts.wornByCompanions",id) && contentRow("artifacts.banUnworn",id)))
+        return Banned;
+    return allowed ? Drawn : AsItIs;
+}
+
+void applyArtifactRules()
+{
+    if (!content("artifacts"))
+        return;
+    for (int i=0; i<kNumArtifactTypes; ++i) {
+        // A rule may enable a loaded item before the map's own bans.
+        // Slots 144 and 145 are cursor icons, never equipment.
+        const bool installed = relicAvailable(i) ||
+            (Catalog::itemOfWog(i) && artifactTable[i].m_name && *artifactTable[i].m_name);
+        const int change = artifactOption(i);
+        if (unfinishedOrOfWog(i) && change>=0 && (change || installed))
+            artifactTable[i].m_disabled=change!=Drawn;
+        if (contentRow("artifacts.loose",i))
+            artifactTable[i].m_targetCombo=-1;
+    }
+}
+
+static bool forbidden(int id)
+{
+    return unsigned(id)<kNumSpells && s_banned[id]>=0;
+}
+
+// The bans hold for a source of spells unless features name only others.
+static bool restricted(const char* source)
+{
+    return content("spells.ban") && (!content("spells.only") || content(std::string("spells.only.")+source));
+}
+
+// New adventure rewards follow the scroll and treasure policy.
+bool optionBan(int spell)
+{
+    return forbidden(spell) && restricted("scrolls");
+}
+
+bool guildBan(int spell)
+{
+    return forbidden(spell) && restricted("guilds");
+}
+
+bool extensionHeroes()
+{
+    return setting(World::SettingExtensionHeroes)!=0;
+}
+
+static int drawSpell(int level);
+
+// Run after faction and class presets. Leave campaign transfers and
+// the spellbooks supplied by the scenario author intact.
+static void banStartingSpells()
+{
+    bool any=false;
+    int spell;
+    for (spell=0; spell<kNumSpells; ++spell)
+        any=any || forbidden(spell);
+    if (!any)
+        return;
+    for (int h=0; h<kNumHeroes; ++h) {
+        hero* who=gpGame->GetHero(THeroID(h));
+        if (who->id!=h || gpGame->heroExtraPool[h].m_customSpells)
+            continue;
+        for (spell=0; spell<kNumSpells; ++spell) {
+            if (!forbidden(spell) || !who->is_in_spellbook(SpellID(spell)))
+                continue;
+            who->SetSpellAccess(SpellID(spell),false,false);
+            int next=s_banned[spell];
+            if (unsigned(next)>=kNumSpells || forbidden(next) || gpGame->m_spellDisabledInfo[next])
+                next=drawSpell(akSpellTraits[spell].m_level);
+            if (next>=0)
+                who->AddSpell(next);
+        }
+    }
+}
+
+// Runs right after the map is read. The random artifacts of the map are drawn later. The spells
+// of random shrines come from a list of their own, which this ban does not reach.
+void applyRestrictions(bool loading)
+{
+    int i;
+    if (restricted("guilds") && restricted("shrines") && restricted("scholars") && restricted("scrolls") &&
+        restricted("heroes"))
+        for (i=0; i<kNumSpells; ++i)
+            if (forbidden(i))
+                gpGame->spellAllocInfo[i]=gpGame->m_spellDisabledInfo[i]=true;
+    if (!loading && content("artifacts")) {
+        for (i=0; i<kNumArtifacts; ++i)
+            if (artifactOption(i)>Drawn)
+                gpGame->reservedArtifactInfo[i]=true;
+        // UN:A in scripts 53 and 78 sets these bans before any player visits a place.
+        // Keep them out of the players' knowledge flags.
+        unsigned bans = 0;
+        for (i = 0; i < ExtraBanCount && FirstExtraBan+i < kNumArtifactTypes; ++i)
+            if (artifactOption(FirstExtraBan+i) > Drawn)
+                bans |= 1u << i;
+        store(ArtifactBans, 0, bans);
+    }
+    // 1000 es, lines 65-70. Option 100 releases them to all taverns.
+    if (!loading)
+        offerExtensionHeroes();
+}
+
+// Prefer the same level. On a restricted map take the nearest available
+// level, or leave the authored site alone if there is no legal spell.
+static int drawSpell(int level)
+{
+    int deck[kNumSpells], count=0, distance=INT_MAX;
+    for (int i=0; i<kNumSpells; ++i) {
+        if (i==eSpellTitansLightningBolt || forbidden(i) || gpGame->m_spellDisabledInfo[i] ||
+                akSpellTraits[i].m_school==const_invalid_school)
+            continue;
+        const int difference=abs(akSpellTraits[i].m_level-level);
+        if (difference<distance) {
+            distance=difference;
+            count=0;
+        }
+        if (difference==distance)
+            deck[count++]=i;
+    }
+    return count ? deck[Random(0,count-1)] : eSpellNone;
+}
+
+static void keepSetup(const NewmapCell& c)
+{
+    if (unsigned(c.object_type_index)<gpGame->worldMap.Objects.size())
+        gpGame->worldMap.Objects[c.object_type_index].extraInfo=c.extraInfo;
+}
+
+// Gives the objects of the finished map other spells for the banned ones.
+void restrictSources()
+{
+    if (restricted("heroes") && !gbInCampaign)
+        banStartingSpells();
+    NewmapCell* c;
+    if (restricted("shrines"))
+        for (int kind=SHRINE1; kind<=SHRINE3; ++kind) {
+            type_point at(-1,0,0);
+            while ((c=nextObject(kind,CatalogSubtypeAny,at))!=NULL) {
+                if (unsigned(c->GetShrineSpell())<kNumSpells && !forbidden(c->GetShrineSpell()))
+                    continue;
+                int spell=drawSpell(kind-SHRINE1+1);
+                if (spell<0)
+                    continue;
+                c->shrine_info.spell=SpellID(spell);
+                keepSetup(*c);
+            }
+        }
+    if (restricted("scholars")) {
+        type_point at(-1,0,0);
+        while ((c=nextObject(SCHOLAR,CatalogSubtypeAny,at))!=NULL) {
+            if (c->GetScholarAward()!=const_scholar_spell)
+                continue;
+            // The typed ten-bit field already holds the spell ID.
+            const int spell=c->GetScholarSpell();
+            if (unsigned(spell)<kNumSpells && !forbidden(spell))
+                continue;
+            int next=unsigned(spell)<kNumSpells ? drawSpell(akSpellTraits[spell].m_level) : eSpellNone;
+            if (next>=0)
+                c->scholar_info.spell=SpellID(next);
+            else
+                c->SetScholar(const_scholar_primary_skill,TPrimarySkill(Random(ePriSkillAttack,ePriSkillKnowledge)),
+                              TSecondarySkill(0),SpellID(0));
+            keepSetup(*c);
+        }
+    }
+    if (!restricted("scrolls"))
+        return;
+    type_point scroll(-1,0,0);
+    while ((c=nextObject(SPELL_SCROLL,CatalogSubtypeAny,scroll))!=NULL) {
+        int old=c->IsCustomized() ? c->custom_spell_scroll_info.spell : c->extraInfo;
+        if (unsigned(old)<kNumSpells && !optionBan(old))
+            continue;
+        const int replacement=drawSpell(unsigned(old)<kNumSpells ? akSpellTraits[old].m_level : 1);
+        if (replacement<0)
+            continue;
+        if (c->IsCustomized())
+            c->custom_spell_scroll_info.spell=replacement;
+        else
+            c->extraInfo=replacement;
+        keepSetup(*c);
+    }
+    // Keep the order of the surviving rewards, including duplicates.
+    type_point box(-1,0,0);
+    while ((c=nextObject(BLACK_BOX,CatalogSubtypeAny,box))!=NULL) {
+        if (unsigned(c->black_box_info.get_index())>=gpGame->worldMap.BlackBoxList.size())
+            continue;
+        BlackBoxData::TSpellList& contents=gpGame->worldMap.BlackBoxList[c->black_box_info.get_index()].Spells;
+        contents.erase(std::remove_if(contents.begin(),contents.end(),forbidden),contents.end());
+    }
+}
+
+// The last selection is a local setup preference. The map stores the
+// resulting towns themselves, so a save never runs the lottery again.
+void trainerBuilding(town& city)
+{
+    // TrainerX checks flag 1000 (trainer.erm 4585) on the current turn.
+    if (trainingOption(Builder) && city.playerOwner==giCurPlayer && gpGame->IsLocalHuman(giCurPlayer))
+        city.builtThisTurn=false;
+}
+
+// The garrison with one more stack of recruits. Ordinary residents of one
+// kind join if that makes the room. Separate standards and trained troops
+// stay as they are. -1 if the recruits do not fit.
+//
+//   P P S . . . .   +  A   ->   P . S A   (P 5, P 7 joined to P 12)
+static int quarter(const armyGroup& group,int unit,armyGroup& after,Troops::Merge& ranks)
+{
+    TroopSlot before[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    if (!snapshotArmy(before,group))
+        return -1;
+    after=group;
+    int i, dest=-1;
+    for (i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT && dest<0; ++i)
+        if (group.numTroops[i]>0 && group.armies[i]==unit)
+            dest=i;
+    for (i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT && dest<0; ++i)
+        if (group.armies[i]==eCreatureNone || group.numTroops[i]<=0)
+            dest=i;
+    if (dest>=0)
+        return dest;
+    for (i=1; i<armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (!before[i].plain())
+            continue;
+        for (int prior=0; prior<i; ++prior) {
+            if (after.numTroops[prior]<=0 || before[prior].unit!=before[i].unit || !before[prior].plain() ||
+                after.numTroops[prior]>INT_MAX-before[i].count)
+                continue;
+            ranks.combine(prior,i);
+            after.numTroops[prior]+=before[i].count;
+            after.armies[i]=eCreatureNone;
+            after.numTroops[i]=0;
+            return i;
+        }
+    }
+    return -1;
+}
+
+int recruitRoom(town& city,int unit)
+{
+    armyGroup after;
+    Troops::Merge ranks;
+    const int slot=quarter(city.defenders(),unit,after,ranks);
+    return slot<0 ? 0 : after.armies[slot]==unit ? INT_MAX-after.numTroops[slot] : INT_MAX;
+}
+
+// Free places, and those that untrained stacks of one kind would leave.
+int recruitPlaces(town& city)
+{
+    const armyGroup& group=city.defenders();
+    TroopSlot before[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    if (!snapshotArmy(before,group))
+        return 0;
+    int places=0;
+    for (int i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        bool gone=group.armies[i]==eCreatureNone || group.numTroops[i]<=0;
+        for (int prior=0; !gone && prior<i; ++prior)
+            gone=before[prior].unit==before[i].unit && before[i].plain() && before[prior].plain();
+        places+=gone;
+    }
+    return places;
+}
+
+bool recruitAt(town& city,int dwelling,int count)
+{
+    if (unsigned(city.townType)>=kNumTownTypes || unsigned(city.playerOwner)>=kNumPlayers ||
+        unsigned(dwelling)>=TOWN_DWELLING_SLOTS || count<1)
+        return false;
+    const int unit=gDwellingType[city.townType][dwelling];
+    i32* funds=gpGame->player[city.playerOwner].resources;
+    if (!unitAvailable(unit) || count>city.population[dwelling] || count>recruitRoom(city,unit))
+        return false;
+    const i32* cost=akCreatureTypeTraits[unit].cost;
+    int i;
+    for (i=0; i<NUM_RESOURCES; ++i)
+        if (cost[i]>0 && i64(cost[i])*count>funds[i])
+            return false;
+    armyGroup& group=city.defenders();
+    armyGroup after;
+    Troops::Merge ranks;
+    const int slot=quarter(group,unit,after,ranks);
+    after.numTroops[slot]=count+(after.armies[slot]==unit ? max(0,int(after.numTroops[slot])) : 0);
+    after.armies[slot]=TCreatureType(unit);
+    if (!ranks.commit(group,after))
+        return false;
+    group=after;
+    for (i=0; i<NUM_RESOURCES; ++i)
+        funds[i]-=max(0,int(cost[i]))*count;
+    // The order comes off the basic and the upgraded kind of the level.
+    for (int kind=dwelling%kNumCreatureTypesPerTown; kind<TOWN_DWELLING_SLOTS; kind+=kNumCreatureTypesPerTown)
+        city.population[kind]=city.population[kind]>count ? short(city.population[kind]-count) : 0;
+    return true;
+}
+
+// The learned skills by their place, unplaced ones last and by number. The
+// war machine skills count once when they share a picture.
+std::vector<int> skillsInOrder(const hero& who)
+{
+    std::vector<int> skills;
+    const int shared = joinedIcon(&who);
+    for (int place = 1; place <= kNumSecSkills + 1; ++place)
+        for (int i = 0; i < kNumSecSkills; ++i) {
+            const int at = who.SSOrder[i] && who.SSOrder[i] <= kNumSecSkills ? who.SSOrder[i] : kNumSecSkills + 1;
+            if (at == place && who.SSLevel[i] && (!shared || !joinedSkill(i) || i == shared))
+                skills.push_back(i);
+        }
+    return skills;
+}
+
+// Never changes what the hero knows, only the places.
+bool arrangeSkills(hero& who, const int* skills, int count)
+{
+    enum { Places = 10 };
+    const std::vector<int> known = skillsInOrder(who);
+    if (count != int(known.size()))
+        return false;
+    int placed = 0, i;
+    for (i = 0; i < count; ++i) {
+        if (std::find(known.begin(), known.end(), skills[i]) == known.end() || std::find(skills, skills + i, skills[i]) != skills + i)
+            return false;
+        placed += who.SSOrder[skills[i]] != 0;
+    }
+    for (i = 0; i < count; ++i)
+        who.SSOrder[skills[i]] = static_cast<unsigned char>(i < min(placed, int(Places)) ? i + 1 : 0);
+    return true;
+}
+
+} // namespace Era

@@ -46,11 +46,11 @@ open the file linked in its heading and search for the symbol.
 | [Adventure map and encounters](adventure.md) | 7 | 27 |
 | [Combat, spells and AI](combat.md) | 14 | 35 |
 | [Game state, heroes, campaigns and scores](world.md) | 15 | 53 |
-| [Towns, trading and army management](towns.md) | 8 | 11 |
+| [Towns, trading and army management](towns.md) | 8 | 10 |
 | [Application, input and windows](windows.md) | 12 | 34 |
 | [Multiplayer](network.md) | 2 | 2 |
 | [Graphics, sound and resources](resources.md) | 7 | 15 |
-| Total | 68 | 191 |
+| Total | 68 | 190 |
 
 The game no longer calls Windows on this branch ([porting](../porting.md)).
 [Removed with the platform library](removed.md) lists the unreachable code
@@ -60,14 +60,14 @@ that went when those calls moved out of the game.
 
 Each row describes one marked passage in this source tree. One passage
 can cover several variables. A single function can contain more than
-one passage. For example, [repaint](windows.md#srcplatformwindowswindowcpp)
-logs the paint rectangle only in debug builds. The rectangle still
-determines what gets redrawn.
+one passage. For example, [AppInit](windows.md#srcgamekbwincpp) adds the
+version and build time to the window's title only in debug builds. The
+rest of it opens the window in every build.
 
 | Source label | Sites | Meaning here |
 | --- | ---: | --- |
 | Never read | 45 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
-| Never called | 73 | There is no live path from the program in question to this routine. Unused routines can call each other. |
+| Never called | 72 | There is no live path from the program in question to this routine. Unused routines can call each other. |
 | Unused | 22 | A parameter, local, field, object or result has no effective consumer here. |
 | Debug only | 22 | Debugging code, checks or supporting declarations disappear from normal play. |
 | Redundant | 20 | An earlier operation or test already establishes the same result. |
@@ -78,8 +78,8 @@ means the English Complete build retains evidence of it. **SoD 3.1**
 means the earlier Shadow of Death build preserves it and its presence in
 Complete's original source remains uncertain. **Other** marks a reconstruction
 without either confirmation in Complete or a specific SoD attribution.
-All 199 sites are in this tree. Complete confirms 52 of them.
-The other 147 could have been removed or compiled away. See
+All 190 sites are in this tree. Complete confirms 52 of them.
+The other 138 could have been removed or compiled away. See
 [the version comparison](../versions.md).
 
 ## Other ways a feature can disappear

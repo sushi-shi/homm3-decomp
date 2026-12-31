@@ -4,6 +4,7 @@
 
 #include "cspriteframe.h"
 #include "drawprobe.h"
+#include "modpicture.h"
 #include "palette.h"
 #include "text_compare.h"
 
@@ -136,10 +137,18 @@ void CSprite::ColorCycle(i32 begin, i32 end, i32 step)
     p->Cycle(begin, end, step);
 }
 
+// ERA shows the pictures of the mods in true colour wherever the game draws the
+// frame, and such a frame has no shadow of its own (Era.dll 0x46F4D6).
 void CSprite::Draw(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                    u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
                    i32 dpitch, bool hflip, bool tblit) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
+    if (!HasFrame(seqnum, framenum))
+        return;
     s[seqnum]->f[framenum]->Draw(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, tblit);
 }
@@ -156,6 +165,12 @@ void CSprite::DrawCreature(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                            i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                            bool hflip, u16 outcolor) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor ? outcolor : ModPicture::NoOutline);
+        return;
+    }
+    if (!HasFrame(seqnum, framenum))
+        return;
     // The sequence tells a stack from the corpse of its kind on its hex.
     const draw_probe::SeeThrough watched(
         "DrawCreature", draw_probe::PROBE_SHADOW, this, dx - sx + (seqnum << 12), dy - sy,
@@ -170,6 +185,12 @@ void CSprite::DrawCreatureAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                                 i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                                 bool hflip, u16 outcolor) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor ? outcolor : ModPicture::NoOutline);
+        return;
+    }
+    if (!HasFrame(seqnum, framenum))
+        return;
     const draw_probe::SeeThrough watched(
         "DrawCreatureAlpha", draw_probe::PROBE_BLEND, this, dx - sx + (seqnum << 12), dy - sy,
         dst, dpitch, dx, dy, sw, sh, dw, dh);
@@ -181,6 +202,12 @@ void CSprite::DrawAdvObj(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                          u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
                          i32 dpitch, bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), 0, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
+    if (!HasFrame(0, framenum))
+        return;
     s[0]->f[framenum]->DrawAdvObj(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -191,6 +218,12 @@ void CSprite::DrawAdvObjWithFlag(i32 framenum, i32 sx, i32 sy, i32 sw,
                                  u16 outcolor,
                                  bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), 0, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor);
+        return;
+    }
+    if (!HasFrame(0, framenum))
+        return;
     s[0]->f[framenum]->DrawAdvObjWithFlag(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
@@ -201,6 +234,12 @@ void CSprite::DrawAdvObjWithFlagAlpha(i32 framenum, i32 sx, i32 sy,
                                      u16 outcolor,
                                      bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), 0, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor);
+        return;
+    }
+    if (!HasFrame(0, framenum))
+        return;
     const draw_probe::SeeThrough watched(
         "DrawAdvObjWithFlagAlpha", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,
         dst, dpitch, dx, dy, sw, sh, dw, dh);
@@ -212,6 +251,10 @@ void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                u16* dst, i32 dx, i32 dy, i32 dw,
                                i32 dh, i32 dpitch, bool hflip) const
 {
+    if (ResourceManager::GetModPicture(get_Name(), 0, framenum))
+        return;
+    if (!HasFrame(0, framenum))
+        return;
     const draw_probe::SeeThrough watched(
         "DrawAdvObjShadow", draw_probe::PROBE_MAP_SHADOW, this, dx - sx, dy - sy,
         dst, dpitch, dx, dy, sw, sh, dw, dh);
@@ -222,6 +265,10 @@ void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
 void CSprite::DrawPointer(i32 framenum, u16* dst, i32 dx, i32 dy,
                           i32 dw, i32 dh, i32 dpitch, bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), 0, framenum)) {
+        picture->Draw(0, 0, Width, Height, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
     s[0]->f[framenum]->DrawPointer(
         dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -230,6 +277,12 @@ void CSprite::DrawInterface(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                             u16* dst, i32 dx, i32 dy, i32 dw,
                             i32 dh, i32 dpitch, bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), 0, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
+    if (!HasFrame(0, framenum))
+        return;
     s[0]->f[framenum]->DrawInterface(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -304,6 +357,12 @@ void CSprite::DrawCombatHero(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                              i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                              bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, ModPicture::NoOutline);
+        return;
+    }
+    if (!HasFrame(seqnum, framenum))
+        return;
     const draw_probe::SeeThrough watched(
         "DrawCombatHero", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
         dst, dpitch, dx, dy, sw, sh, dw, dh);
@@ -316,6 +375,10 @@ void CSprite::DrawSpellEffect(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                               i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                               bool hflip, bool alpha) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
     // A repeated opaque picture says nothing: only the blend is watched.
     const draw_probe::SeeThrough watched(
         "DrawSpellEffect", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,

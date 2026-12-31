@@ -6,6 +6,7 @@
 #include "playercount.h"
 
 #include <ctype.h>
+#include <limits.h>
 #include <map>
 #include <string.h>
 #include <vector>
@@ -26,6 +27,13 @@
 #include "text_compare.h"
 #include "town.h"
 #include "victorylossconditions.h"
+
+namespace Era {
+bool running();
+// The upgrades as the scripts have changed them.
+i32 upgradeOf(i32 unit, i32 original);
+bool upgradable(i32 unit, bool original);
+}
 
 // Capturing an object and rebuilding the visibility map use the same radii.
 #define FLAGGED_OBJECT_VISIBILITY_RADIUS 3
@@ -137,6 +145,8 @@ struct HeroExtra {
     u8 m_primarySkills[kNumPrimarySkills];
 
     void initialize(THeroID heroId);
+    bool readMapSkills(TAbstractFile* file);
+    bool readMapArtifacts(TAbstractFile* file, i32 version);
 };
 
 struct type_university {
@@ -426,7 +436,9 @@ struct TownExtra {
 class generator {
 public:
     i8 genClass;
-    i8 genType;
+    // The full dwelling subtype fits in the alignment space before
+    // type[]. Saves retain the original one-byte field and the map cell.
+    i16 genType;
     TCreatureType type[GENERATOR_CREATURE_SLOTS];
     // Each creature type has a separate population.
     i16 population[GENERATOR_CREATURE_SLOTS];
@@ -715,6 +727,14 @@ public:
     bool artifactAllocInfo[kNumArtifacts];
     bool reservedArtifactInfo[kNumArtifacts];
 
+    // Quests and victory conditions may request a WoG item beyond the
+    // scenario's random artifact pool. Those IDs have no exclusion bit.
+    void reserveArtifact(TArtifact item)
+    {
+        if (u32(item) < kNumArtifacts)
+            reservedArtifactInfo[item] = true;
+    }
+
 private:
     u8 InfoFlags[MaxInfoFlags];
 
@@ -796,7 +816,7 @@ public:
     SpellID GetRandomSpell(std::bitset<MAX_SPELL_LEVEL> spellLevels);
     SpellID GetRandomSpell(const i32 spell_level);
     // Human players may have a preselected hero in this optional array.
-    void CreateTownHeroes(THeroID* startingHeroIds);
+    bool CreateTownHeroes(THeroID* startingHeroIds);
     static i32 saveString(TAbstractFile* outfile, std::string& s);
     static i32 saveString(TAbstractFile* outfile, const MapText& text);
     static i32 loadString(TAbstractFile* infile, std::string& s);
@@ -805,7 +825,7 @@ public:
 private:
     i32 LoadRumours(TAbstractFile* infile);
     i32 SaveRumours(TAbstractFile* outfile);
-    i32 LoadSignPool(TAbstractFile* infile);
+    i32 LoadSignPool(TAbstractFile* infile, i32 saveVersion);
     i32 SaveSignPool(TAbstractFile* outfile);
 
 public:
@@ -892,7 +912,7 @@ private:
     i32 SaveBlackMarkets(TAbstractFile* outfile);
     i32 SaveMinePool(TAbstractFile* outfile);
     i32 SaveGarrisonPool(TAbstractFile* outfile);
-    i32 LoadBoatPool(TAbstractFile* infile);
+    i32 LoadBoatPool(TAbstractFile* infile, i32 saveVersion);
     i32 SaveBoatPool(TAbstractFile* outfile);
     i32 LoadObeliskPool(TAbstractFile* infile);
     i32 SaveObeliskPool(TAbstractFile* outfile);
@@ -905,20 +925,20 @@ public:
     void GiveTroopsToNeutralTown(i32 iTownId);
     void GiveTroopsToNeutralTowns();
     void SetupOrigData();
-    void start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
+    bool start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                    t_scenario* campaignContext, type_game_type gameType);
     bool NewMap(const char* mapPath, const char* mapName,
                 THeroID* playerHeroFaces, type_game_type gameType);
     void SetupFirstPlayer();
     bool load_map(TAbstractFile& mapFile);
     void applyMapHeaderAvailability();
-    void readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion);
+    bool readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion);
 
     void set_recruits();
     void RandomizeHolyGrail();
     void RandomizeEvents();
     void ProcessOnMapTowns();
-    void ProcessOnMapHeroes();
+    bool ProcessOnMapHeroes();
     void InitRandomArtifacts();
 
 private:
@@ -978,21 +998,24 @@ public:
     {
         if (player1 < 0 || player2 < 0)
             return false;
-        return sMapHeader.teamInfo[player1] == sMapHeader.teamInfo[player2];
+        // A newly activated faction can have no alliance. It still sees
+        // its own territory, independently of other unallied factions.
+        i32 team = sMapHeader.teamInfo[player1];
+        return team == sMapHeader.teamInfo[player2] &&
+               (team >= 0 || player1 == player2 || !Era::running());
     }
     // The four original elementals have no upgrades in Restoration of Erathia.
     bool is_base_creature_type(TCreatureType creature) const
     {
-        if (iGameType == GAME_TYPE_ROE && isBaseElemental(creature))
-            return false;
-        return ::IsBaseCreature(creature);
+        const bool elemental = iGameType == GAME_TYPE_ROE && isBaseElemental(creature);
+        return Era::upgradable(creature, !elemental && ::IsBaseCreature(creature));
     }
 
     TCreatureType get_upgraded_creature_type(TCreatureType creature) const
     {
-        if (iGameType == GAME_TYPE_ROE && isBaseElemental(creature))
-            return eCreatureNone;
-        return ::UpgradedCreatureType(creature);
+        const bool elemental = iGameType == GAME_TYPE_ROE && isBaseElemental(creature);
+        return TCreatureType(Era::upgradeOf(creature,
+            elemental ? eCreatureNone : ::UpgradedCreatureType(creature)));
     }
     TCreatureType get_base_creature_type(TCreatureType creature) const
     {
@@ -1044,9 +1067,8 @@ public:
     {
         u8 mask = 0;
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            i32 team = GetTeam(playerNum);
             for (i32 i = 0; i < kNumPlayers; ++i) {
-                if (sMapHeader.teamInfo[i] == team)
+                if (OnSameTeam(playerNum, i))
                     mask |= 1 << i;
             }
         }
@@ -1058,9 +1080,8 @@ public:
     {
         u8 numAllies = 0;
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            i32 team = GetTeam(playerNum);
             for (i32 i = 0; i < kNumPlayers; ++i) {
-                if (sMapHeader.teamInfo[i] == team)
+                if (OnSameTeam(playerNum, i))
                     ++numAllies;
             }
         }
@@ -1071,9 +1092,8 @@ public:
     void SetInfoFlag(const enum GlobalInfoFlags flag, const i32 playerNum)
     {
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            i32 team = GetTeam(playerNum);
-            for (i32 i = 0; i < kNumPlayers; i++) {
-                if (sMapHeader.teamInfo[i] == team)
+            for (i32 i = 0; i < kNumPlayers; ++i) {
+                if (OnSameTeam(playerNum, i))
                     InfoFlags[flag] |= 1 << i;
             }
         }
@@ -1086,7 +1106,15 @@ public:
         }
         return false;
     }
+
+    // Puts other flags in place and gives back the old ones.
+    void ExchangeInfoFlags(u8* flags)
+    {
+        for (i32 i = 0; i < MaxInfoFlags; i++)
+            std::swap(InfoFlags[i], flags[i]);
+    }
     void play_recorded_events();
+    i32 recordedEventCount() const { return static_cast<i32>(recorded_events.size()); }
     bool replay_available() const;
     i32 GetNumThievesGuilds(i32 iWhichPlayer);
 
@@ -1179,11 +1207,16 @@ private:
 public:
     std::vector<type_monster_link> m_monsterLinks;
 
-    inline const std::vector<type_point>& get_liths(i32 color) const;
+    const std::vector<type_point>& get_liths(i32 color) const;
     inline const std::vector<type_point>& get_lith_exits(i32 color) const;
     inline const std::vector<type_point>& get_whirlpools() const;
+    bool hasGates() const { return !underground_gates.empty(); }
+    // For the monoliths of a map, and for one that a plugin places during a game.
+    i32 addLith(i32 color, const type_point& point);
+    void openUniversity(NewmapCell* cell) { randomize_university(cell); }
 
-    void NextPlayer();
+    void saveForTurn(bool endTurnClick);
+    void NextPlayer(bool endTurnClick = false);
 
     i32 GetNumMapLevels() { return worldMap.GetNumLevels(); }
     void ShowScenInfo();
@@ -1257,6 +1290,7 @@ extern i32 giThisGamePos;
 
 void DebugOut(char* format, ...);
 bool InitializeRandomTavernText();
+void RandomizeTreasure(ExtraInfoUnion* cell, bool placed = false);
 void ComputeUALoc(i32 whichPlayer);
 
 // Accept a player number and check the whole team for a human ally.
@@ -1290,13 +1324,13 @@ inline i16 game::get_current_turn() const
     return day + (week - 1) * DAYS_PER_WEEK + (month - 1) * DAYS_PER_MONTH;
 }
 
-inline const std::vector<type_point>& game::get_liths(i32 color) const
-{
-    return two_way_liths[color];
-}
-
 inline const std::vector<type_point>& game::get_lith_exits(i32 color) const
 {
+    // Only two-way monoliths gained additional colors.
+    if (u32(color) >= MONOLITH_POOL_COUNT) {
+        static const std::vector<type_point> noExits;
+        return noExits;
+    }
     return lith_exits[color];
 }
 

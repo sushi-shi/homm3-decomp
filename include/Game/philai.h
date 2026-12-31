@@ -65,6 +65,7 @@ void AI_join_decision(hero* current_hero, TCreatureType creature,
 void AI_enter_town(hero* current_hero, town* current_town);
 void AI_enter_garrison(hero* current_hero, garrison* our_garrison);
 void AI_PurchaseCreatures(hero* current_hero, generator* current_generator);
+void AI_RecruitRefugees(hero* current_hero, TCreatureType type, i16& number);
 void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market);
 void AI_visit_hill_fort(hero* current_hero);
 void AI_visit_university(hero* current_hero, type_university* university);

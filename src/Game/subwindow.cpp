@@ -6,6 +6,7 @@
 #include "subwindow.h"
 
 #include "bitmap16.h"
+#include "era_display.h"
 #include "soundmgr.h"
 #include "widget.h"
 #include "window.h"
@@ -58,6 +59,7 @@ void TSubWindow::RemoveWidget(widget* killWidget)
 
 void TSubWindow::Draw(bool update, i32 iLowID, i32 iHighID)
 {
+    Era::MarginDrawing margin(*ParentWindow, X, Y, Width, Height, update);
     if (iLowID == heroWindow::MIN_WIDGET_ID)
         iLowID = FirstWidgetID;
     if (iHighID == heroWindow::MAX_WIDGET_ID)
@@ -69,19 +71,33 @@ void TSubWindow::Draw(bool update, i32 iLowID, i32 iHighID)
     }
 }
 
+void TSubWindow::updateScreen(i32 extraColumn)
+{
+    i32 x = X + ParentWindow->x, y = Y + ParentWindow->y;
+    if (Era::battleDisplay() && (X < 0 || X >= SCREEN_WIDTH))
+        Era::updateMargin(x, y, Width + extraColumn, Height);
+    else
+        gpWindowManager->UpdateScreen(x, y, Width + extraColumn, Height);
+}
+
 void TSubWindow::SaveBackground()
 {
     Background = new Bitmap16Bit(Width, Height);
     PollSound();
-    Background->Grab(gpWindowManager->screenBitmap,
-        X + ParentWindow->x, Y + ParentWindow->y);
+    if (Era::battleDisplay() && (X < 0 || X >= SCREEN_WIDTH))
+        Background->Grab(Era::battleDisplay(), X + ParentWindow->x + Era::fieldLeft(),
+                         Y + ParentWindow->y + Era::fieldTop());
+    else
+        Background->Grab(gpWindowManager->screenBitmap, X + ParentWindow->x, Y + ParentWindow->y);
     PollSound();
 }
 
 void TSubWindow::ReplaceBackground(const Bitmap16Bit& screen)
 {
-    if (Background)
-        Background->Grab(&screen, X + ParentWindow->x, Y + ParentWindow->y);
+    // A panel beside the battlefield covers nothing of the scene.
+    if (!Background || (Era::battleDisplay() && (X < 0 || X >= SCREEN_WIDTH)))
+        return;
+    Background->Grab(&screen, X + ParentWindow->x, Y + ParentWindow->y);
 }
 
 void TSubWindow::RestoreBackground()
@@ -90,10 +106,13 @@ void TSubWindow::RestoreBackground()
         return;
     i32 drawX = X + ParentWindow->x;
     i32 drawY = Y + ParentWindow->y;
-    Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
-        gpWindowManager->screenBitmap, drawX, drawY, false);
+    if (Era::battleDisplay() && (X < 0 || X >= SCREEN_WIDTH))
+        Background->Draw(0, 0, Width, Height, Era::battleDisplay(),
+                         drawX + Era::fieldLeft(), drawY + Era::fieldTop(), false);
+    else
+        Background->Draw(0, 0, Width, Height, gpWindowManager->screenBitmap, drawX, drawY, false);
     // Refresh one extra column at the right edge.
-    gpWindowManager->UpdateScreen(drawX, drawY, Width + 1, Height);
+    updateScreen(1);
     delete Background;
     Background = NULL;
 }

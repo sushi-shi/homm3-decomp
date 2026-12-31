@@ -17,6 +17,8 @@
 #include "messages.h"
 #include "resourcemanager.h"
 #include "lodfile.h"
+#include "expansion.h"
+#include "modpicture.h"
 #include "abstractfile.h"
 #include "genericresource.h"
 #include "font.h"
@@ -60,7 +62,7 @@ public:
     LODFile* m_lodFile;
 };
 
-// Cache keys use the first twelve characters of the name. The comparison
+// Cache keys use the first fifteen characters of the name. The comparison
 // ignores case. Resources of different types share this namespace.
 class t_resource_name {
 public:
@@ -96,7 +98,8 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name);
 TSpreadsheetResource* load_spreadsheet(const char* name,
                                        TAbstractFile& stream,
                                        i32 fileSize);
-CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared);
+CSprite* load_sprite(const char* name, const char* entryName, LODFile* lodFile, bool shared);
+CSprite* cache_sprite(CSprite* sprite);
 }  // namespace
 }
 
@@ -155,6 +158,138 @@ t_lod_traits g_resourceLodArchives[lodCount] = {
 namespace ResourceManager {
 namespace {
 static std::string LODPath;
+static std::string g_expansionDirectory;
+LODFile g_expansion;
+bool g_expansionOpen;
+LODFile g_classes;
+bool g_classesOpen;
+// The window of a hero in 10SSkills, see TPictureOwner.
+LODFile g_tenSkills;
+bool g_tenSkillsOpen;
+
+// Archives with the windows and pictures of the other mods, in the order of the
+// original: the last mod of its list comes first, within a mod the first name of the
+// alphabet, and all of them come before the archives of the game.
+struct TModArchive {
+    const char* mod;
+    const char* name;
+};
+const TModArchive g_modArchives[] = {
+    { "Secondary Skills Scrolling", "secskills.pac" },
+    { "Difficulty Mod", "difficulty mod.pac" },
+    { "Mixed Neutrals", "mixed neutrals.pac" },
+    { "ERA Scripts", "ERA Scripts.pac" },
+    { "TrainerX", "Custom_BF.pac" },
+    { "TrainerX", "Trainer.pac" },
+    { "WoG Fix Lite", "WF_Advanced.pac" },
+    { "WoG Fix Lite", "WF_Archer_Bonus.pac" },
+    { "WoG Fix Lite", "WF_Archer_Fixes.pac" },
+    { "WoG Fix Lite", "WF_Archer_Removal.pac" },
+    { "WoG Fix Lite", "WF_Archer_Supplement.pac" },
+    { "WoG Fix Lite", "WF_creatures.pac" },
+    { "WoG Fix Lite", "WF_Objects.pac" },
+    { "WoG Fix Lite", "WF_Towns.pac" },
+    { "WoG Fix Lite", "WoG FiX.pac" },
+    { "WoG Scripts", "wog scripts.pac" },
+    { "Game Enhancement Mod", "gem_hota.pac" },
+    { "Game Enhancement Mod", "gem_interface.pac" },
+    { "Spells Description", "SpDescr.pac" },
+    { "BattleQueue", "BattleQueue.pac" },
+    { "WoG", "campaigns_data.pac" },
+    { "WoG", "era_InterfaceAssets.pac" },
+    { "WoG", "wog_HotaCreatureBanks.pac" },
+    { "WoG", "wog_HotaObjects.pac" },
+    // Advanced Classes comes before them all while its classes are on (g_classes). If they
+    // are off, only names that nobody else has come from here.
+    { "Advanced Classes Mod", "advanced classes mod.pac" },
+    { "Advanced Classes Mod", "warmachines.pac" }
+};
+enum { modArchiveCount = sizeof(g_modArchives) / sizeof(g_modArchives[0]),
+       // The place of hmm35wog.pac.
+       modArchivesBeforeWog = modArchiveCount - 4,
+       classArchive = modArchiveCount - 2,
+       modArchivesBeforeGame = classArchive };
+LODFile g_mods[modArchiveCount];
+bool g_modOpen[modArchiveCount];
+
+// Sounds of the mods, in the format of Heroes3.snd. The first archive that has
+// a name wins, and all of them come before the game's. Advanced Classes replaces
+// a sound of the game, so its archive opens only together with the classes.
+const TModArchive g_modSounds[] = {
+    { "Advanced Classes Mod", "mm7sounds.snd" },
+    { "ERA Scripts", "ERA Scripts.snd" },
+    { "TrainerX", "Trainer.snd" },
+    { "Game Enhancement Mod", "gem_sounds.snd" },
+    { "WoG", "wog_objects.snd" },
+    { "WoG", "wog.snd" }
+};
+enum { classSounds = 0 };
+enum { modSoundCount = sizeof(g_modSounds) / sizeof(g_modSounds[0]) };
+struct TModSoundFile {
+    FILE* file;
+    std::vector<SoundHeaderStruct> entries;
+    TModSoundFile() : file(NULL) {}
+    ~TModSoundFile() { clear(); }
+    void clear()
+    {
+        if (file)
+            fclose(file);
+        file = NULL;
+        entries.clear();
+    }
+} g_modSoundFiles[modSoundCount];
+
+// Pictures that ERA shows instead of those in the archives. The first file that
+// has a picture wins, in the order of the mods in the original. Those of
+// Advanced Classes come before them all, but only if it is switched on.
+struct TModZip {
+    const char* mod;
+    const char* name;
+    TPictureOwner owner;
+};
+const TModZip g_modPictures[] = {
+    { "Difficulty Mod", "diff_mod.zip", PicturesOfMods },
+    { "ERA Scripts", "ERA Scripts.zip", PicturesOfMods },
+    { "TrainerX", "TrainerX_png.zip", PicturesOfMods },
+    { "WoG Fix Lite", "wog_fix_lite.zip", PicturesOfMods },
+    { "WoG Fix Lite", "WogGraphicFix.zip", PicturesOfMods },
+    { "WoG Scripts", "wog scripts.zip", PicturesOfMods },
+    { "Game Enhancement Mod", "gem_png_data.zip", PicturesOfMods },
+    { "WoG", "wog_main_menu_localization.zip", PicturesOfMenus },
+    { "WoG", "wog_png_data.zip", PicturesOfMods },
+    { "Random wallpaper", "rwm_png.zip", PicturesOfWallpapers },
+    { "10SSkills", "10SSkills.zip", PicturesOfTenSkills },
+    { "Advanced Classes Mod", "acm_mod.zip", PicturesOfClasses },
+    { "Advanced Classes Mod", "acm_com.zip", PicturesOfClasses },
+    { "Advanced Classes Mod", "acm_wm_mod.zip", PicturesOfClasses }
+};
+bool g_modPicturesOpen;
+
+// WoG has two pictures of the game under names of its own (h3era.exe 0x65F518, 0x451879).
+const char* modName(const char* name)
+{
+    return !compareIgnoringCase(name, "CrStkPu.pcx") ? "ZrStkPu.pcx" : !compareIgnoringCase(name, "AdStatHr.pcx") ? "ZPic001.pcx" : name;
+}
+
+LODFile* lookup_mod_resource(const char* name, i32 count = modArchiveCount)
+{
+    name = modName(name);
+    for (i32 i = 0; i < count; ++i) {
+        if (i == modArchivesBeforeWog && g_expansionOpen && g_expansion.pointAt(name))
+            return &g_expansion;
+        if (g_modOpen[i] && g_mods[i].pointAt(name))
+            return &g_mods[i];
+    }
+    return NULL;
+}
+
+// Files that the game's own archives give first. The texts that WoG replaces are listed
+// below (g_wogTexts), and the tables of the creatures are read apart from the game's.
+bool gameFirst(const char* name)
+{
+    const char* kind = strrchr(name, '.');
+    return kind && !compareIgnoringCase(kind, ".txt");
+}
 }
 }
 
@@ -280,12 +415,23 @@ void add_to_cache(resource* r)
     r->AddRef();
 }
 
+enum { LOD_READ_ONLY = 1 };    // the flags of LODFile::open
+
 bool open_lod(t_lod_id archiveIndex)
 {
     const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
-    return opened;
+    // Loading assets needs read access only, even when saves live on a
+    // different drive and the installed game directory is read-only.
+    std::string path = LODPath + archiveName;
+    if (path.size() >= 256 || file->open(path.c_str(), LOD_READ_ONLY) != LODFile::LOD_NO_ERROR)
+        return false;
+    // The installation needs populated resource archives. An empty
+    // directory is still valid for editable LODs and optional PACs.
+    if (file->numEntries)
+        return true;
+    file->clear();
+    return false;
 }
 
 // A language pack's archive holds the members of the game's archives that
@@ -298,9 +444,28 @@ bool g_languageArchiveOpen = false;
 // if any remain.
 #define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
 
+// The entry of the Advanced Classes archive behind the name of a skill sheet.
+const char* classSheet(const char* name)
+{
+    if (compareIgnoringCase(name, "acskil", 6))
+        return name;
+    return name[6] == '8' ? "secsk82.def" : name[6] == '3' ? "secsk32.def" : "secskill.def";
+}
+
+const char* sprite_entry(const LODFile& archive, const char* name)
+{
+    return &archive == &g_classes ? classSheet(name) : name;
+}
+
 // The PointTo functions leave the file ready to read the selected entry.
 LODFile* lookup_sprite_resource(const char* name)
 {
+    // Sheets of the skills have names of their own here, see classSheet.
+    if (g_classesOpen && compareIgnoringCase(name, "secsk", 5) && g_classes.pointAt(classSheet(name)))
+        return &g_classes;
+    LODFile* mod = lookup_mod_resource(name, modArchivesBeforeGame);
+    if (mod && !gameFirst(name))
+        return mod;
     if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
         return &g_languageArchive;
     TResourceArchiveContext& context =
@@ -313,11 +478,17 @@ LODFile* lookup_sprite_resource(const char* name)
             return file;
     } while (NEXT_ARCHIVE(archive, remaining));
 
-    return NULL;
+    return lookup_mod_resource(name);
 }
 
 LODFile* lookup_bitmap_resource(const char* name)
 {
+    if (!compareIgnoringCase(name, "tenscr", 6))
+        return g_tenSkillsOpen && g_tenSkills.pointAt((std::string("heroscr") + (name + 6)).c_str())
+            ? &g_tenSkills : NULL;
+    LODFile* mod = lookup_mod_resource(name, modArchivesBeforeGame);
+    if (mod && !gameFirst(name))
+        return mod;
     if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
         return &g_languageArchive;
     TResourceArchiveContext& context =
@@ -330,7 +501,46 @@ LODFile* lookup_bitmap_resource(const char* name)
             return file;
     } while (NEXT_ARCHIVE(archive, remaining));
 
-    return NULL;
+    return lookup_mod_resource(name);
+}
+}
+}
+
+namespace ResourceManager {
+namespace {
+// Texts and tables of the game that WoG brings again in its own archive, two of them under
+// another name (h3era.exe 0x5B9BB1 and the patch of 0x660278). rmg.txt holds the templates of
+// random maps and rand_trn.txt the places of their obstacles.
+struct TWogText {
+    const char* name;
+    const char* own;
+};
+const TWogText g_wogTexts[] = {
+    { "arraytxt.txt", "arraytxt.txt" },
+    { "artevent.txt", "artevent.txt" },
+    { "artraits.txt", "artraits.txt" },
+    { "cranim.txt", "cranim.txt" },
+    { "credits.txt", "zredits.txt" },
+    { "crgen1.txt", "zcrgn1.txt" },
+    { "genrltxt.txt", "genrltxt.txt" },
+    { "objnames.txt", "objnames.txt" },
+    { "rand_trn.txt", "rand_trn.txt" },
+    { "randtvrn.txt", "randtvrn.txt" },
+    { "restypes.txt", "restypes.txt" },
+    { "rmg.txt", "rmg.txt" },
+    { "sptraits.txt", "sptraits.txt" },
+    { "sstraits.txt", "sstraits.txt" }
+};
+
+// The archive with a text. The name becomes the one that the text has there.
+LODFile* lookup_text_resource(const char*& name)
+{
+    for (i32 i = 0; g_expansionOpen && i < sizeof(g_wogTexts) / sizeof(g_wogTexts[0]); ++i)
+        if (!compareIgnoringCase(name, g_wogTexts[i].name) && g_expansion.pointAt(g_wogTexts[i].own)) {
+            name = g_wogTexts[i].own;
+            return &g_expansion;
+        }
+    return lookup_bitmap_resource(name);
 }
 }
 }
@@ -627,9 +837,144 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
     return true;
 }
 
+void ResourceManager::SetExpansionDirectory(const char* root)
+{
+    g_expansionDirectory = root ? root : "";
+}
+
+const char* ResourceManager::ExpansionDirectory()
+{
+    return g_expansionDirectory.empty() ? NULL : g_expansionDirectory.c_str();
+}
+
+// Prefer an existing game-local installation. A separately managed payload
+// can fill in missing archives without writing into the Complete directory.
+namespace ResourceManager {
+static bool openModFile(LODFile& file, const char* mod, const char* name)
+{
+    std::string path = LODPath + name;
+    if (file.open(path.c_str(), LOD_READ_ONLY) == LODFile::LOD_NO_ERROR)
+        return true;
+    std::string relative = std::string("Mods\\") + mod + "\\Data\\" + name;
+    if (file.open(relative.c_str(), LOD_READ_ONLY) == LODFile::LOD_NO_ERROR)
+        return true;
+    if (g_expansionDirectory.empty())
+        return false;
+    path = g_expansionDirectory + "\\" + relative;
+    return file.open(path.c_str(), LOD_READ_ONLY) == LODFile::LOD_NO_ERROR;
+}
+
+static void openModSounds(i32 index)
+{
+    TModSoundFile& sounds = g_modSoundFiles[index];
+    if (sounds.file)
+        return;
+    const TModArchive& archive = g_modSounds[index];
+    const std::string relative = std::string("Mods\\") + archive.mod + "\\Data\\" + archive.name;
+    FILE* file = platform::openFile((LODPath + archive.name).c_str(), "rb");
+    if (!file)
+        file = platform::openFile(relative.c_str(), "rb");
+    if (!file && !g_expansionDirectory.empty())
+        file = platform::openFile((g_expansionDirectory + "\\" + relative).c_str(), "rb");
+    if (!file)
+        return;
+    i32 count = 0;
+    fread(&count, sizeof(count), 1, file);
+    if (count > 0 && count < 65536) {
+        sounds.entries.resize(count);
+        count = fread(&sounds.entries[0], sizeof(SoundHeaderStruct), count, file);
+        sounds.entries.resize(count);
+    }
+    sounds.file = file;
+}
+
+static bool loadModSound(const char* name, TAutoArrayPtr<char>& data, i32& size)
+{
+    for (i32 i = 0; i < modSoundCount; ++i) {
+        const TModSoundFile& sounds = g_modSoundFiles[i];
+        for (i32 k = 0; k < sounds.entries.size(); ++k) {
+            const SoundHeaderStruct& entry = sounds.entries[k];
+            if (compareIgnoringCase(entry.filename, name, sizeof(entry.filename)) || entry.size <= 0)
+                continue;
+            size = entry.size;
+            data = TAutoArrayPtr<char>(new char[size]);
+            return !fseek(sounds.file, entry.offset, SEEK_SET) && fread(data.get(), size, 1, sounds.file) == 1;
+        }
+    }
+    return false;
+}
+}
+
+bool ResourceManager::OpenExpansion()
+{
+    if (g_expansionOpen)
+        return true;
+    if (!openModFile(g_expansion, "WoG", "hmm35wog.pac"))
+        return false;
+    g_expansionOpen = true;
+    return true;
+}
+
+bool ResourceManager::ModsOpen()
+{
+    return g_modPicturesOpen;
+}
+
+void ResourceManager::OpenMods()
+{
+    for (i32 i = 0; i < modArchiveCount; ++i)
+        if (!g_modOpen[i])
+            g_modOpen[i] = openModFile(g_mods[i], g_modArchives[i].mod, g_modArchives[i].name);
+    if (!g_tenSkillsOpen)
+        g_tenSkillsOpen = openModFile(g_tenSkills, "10SSkills", "10SSkills.pac");
+    for (i32 k = classSounds + 1; k < modSoundCount; ++k)
+        openModSounds(k);
+    if (g_modPicturesOpen)
+        return;
+    g_modPicturesOpen = true;
+    for (i32 zip = 0; zip < sizeof(g_modPictures) / sizeof(g_modPictures[0]); ++zip) {
+        const std::string path = std::string("Mods\\") + g_modPictures[zip].mod + "\\Data\\" + g_modPictures[zip].name;
+        const TPictureOwner owner = g_modPictures[zip].owner;
+        if (!OpenModPictures(path.c_str(), owner) && !g_expansionDirectory.empty())
+            OpenModPictures((g_expansionDirectory + "\\" + path).c_str(), owner);
+    }
+}
+
+bool ResourceManager::OpenClassSheets()
+{
+    if (!g_classesOpen)
+        g_classesOpen = openModFile(g_classes, "Advanced Classes Mod", "advanced classes mod.pac");
+    if (g_classesOpen)
+        openModSounds(classSounds);
+    return g_classesOpen;
+}
+
 void ResourceManager::Close()
 {
     Expunge();
+    if (g_classesOpen) {
+        g_classes.clear();
+        g_classesOpen=false;
+    }
+    if (g_expansionOpen) {
+        g_expansion.clear();
+        g_expansionOpen = false;
+    }
+    if (g_tenSkillsOpen) {
+        g_tenSkills.clear();
+        g_tenSkillsOpen = false;
+    }
+    CloseModPictures();
+    CloseFilePictures();
+    g_modPicturesOpen = false;
+    for (i32 s = 0; s < modSoundCount; ++s)
+        g_modSoundFiles[s].clear();
+    for (i32 mod = 0; mod < modArchiveCount; ++mod) {
+        if (g_modOpen[mod]) {
+            g_mods[mod].clear();
+            g_modOpen[mod] = false;
+        }
+    }
 
     for (i32 i = 0; i < lodCount; ++i)
         g_resourceLodArchives[i].m_file.clear();
@@ -783,6 +1128,18 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (!lodFile) {
+        // Some pictures are only in the .zip files of the mods. Such a bitmap has the size of
+        // its picture and is drawn as the picture.
+        if (const ModPicture* picture = GetModPicture(name)) {
+            std::vector<u8> blank(picture->width * picture->height);
+            TPalette24 black;
+            memset(black.Palette, 0, sizeof(black.Palette));
+            result = new Bitmap816(name, picture->width, picture->height, &blank[0], TPalette16(black), 0);
+            result->SetPalette(black);
+            add_to_cache(result);
+            return result;
+        }
+
         report_missing_bitmap_resource(
             "GetBitmap816",
             RType_bitmap, name);
@@ -899,6 +1256,14 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
         return result;
     } else {
         LODFile* lodFile = lookup_bitmap_resource(name);
+
+        // Some pictures are only in the .zip files of the mods, see GetBitmap816.
+        if (!lodFile)
+            if (const ModPicture* picture = GetModPicture(name)) {
+                result = new Bitmap16Bit(name, picture->width, picture->height);
+                result->FillRect(0, 0, picture->width, picture->height, 0);
+                return result;
+            }
 
         if (!lodFile) {
             report_missing_bitmap_resource(
@@ -1170,6 +1535,21 @@ font* find_and_load_font(const char* name)
 }
 }
 
+// Language packs can name loose files as well as archived fonts. Probe before
+// asking GetFont to load one, since a missing face would raise a game error.
+bool ResourceManager::HasFont(const char* name)
+{
+    size_t n = strlen(name);
+    if (n < 5 || n >= 16 || strcspn(name, "\\/:.*?\"<>|") != n - 4 || compareIgnoringCase(name + n - 4, ".fnt"))
+        return false;
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    if (file) {
+        fclose(file);
+        return true;
+    }
+    return lookup_bitmap_resource(name) != NULL;
+}
+
 font* ResourceManager::GetFont(const char* name)
 {
     font* result = static_cast<font*>(get_from_cache(name));
@@ -1216,7 +1596,8 @@ TTextResource* find_and_load_text(const char* name)
         return result;
     }
 
-    LODFile* lodFile = lookup_bitmap_resource(name);
+    const char* entryName = name;
+    LODFile* lodFile = lookup_text_resource(entryName);
 
     if (!lodFile) {
         report_missing_bitmap_resource(
@@ -1225,7 +1606,7 @@ TTextResource* find_and_load_text(const char* name)
         return NULL;
     }
 
-    LODEntry* entry = lodFile->getItemIndex(name);
+    LODEntry* entry = lodFile->getItemIndex(entryName);
     i32 fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
     return load_text(name, stream, fileSize);
@@ -1277,7 +1658,8 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
         return result;
     }
 
-    LODFile* lodFile = lookup_bitmap_resource(name);
+    const char* entryName = name;
+    LODFile* lodFile = lookup_text_resource(entryName);
 
     if (!lodFile) {
         report_missing_bitmap_resource(
@@ -1286,12 +1668,59 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
         return NULL;
     }
 
-    LODEntry* entry = lodFile->getItemIndex(name);
+    LODEntry* entry = lodFile->getItemIndex(entryName);
     i32 fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
     return load_spreadsheet(name, stream, fileSize);
 }
 }
+}
+
+namespace ResourceManager {
+static TSpreadsheetResource* archiveSheet(LODFile& archive, const char* name)
+{
+    if (!archive.pointAt(name))
+        return NULL;
+    LODEntry* entry = archive.getItemIndex(name);
+    if (!entry || !entry->size || entry->size > 4 * 1024 * 1024)
+        return NULL;
+    t_lod_file_adapter stream(&archive);
+    return load_spreadsheet(name, stream, entry->size);
+}
+}
+
+bool ResourceManager::HasSheet(const char* name)
+{
+    if (FILE* file = platform::openFile((LODPath + name).c_str(), "rb")) {
+        fclose(file);
+        return true;
+    }
+    return lookup_text_resource(name) != NULL;
+}
+
+TSpreadsheetResource* ResourceManager::ExpansionSheet(const char* name)
+{
+    return g_expansionOpen ? archiveSheet(g_expansion, name) : NULL;
+}
+
+TSpreadsheetResource* ResourceManager::ClassTable(const char* name)
+{
+    return OpenClassSheets() ? archiveSheet(g_classes, name) : NULL;
+}
+
+TSpreadsheetResource* ResourceManager::PreviewClassTable(const char* name)
+{
+    return g_modOpen[classArchive] ? archiveSheet(g_mods[classArchive], name) : NULL;
+}
+
+TSpreadsheetResource* ResourceManager::EraScriptsSheet(const char* name)
+{
+    LODFile archive;
+    if (!openModFile(archive, "ERA Scripts", "ERA Scripts.pac"))
+        return NULL;
+    TSpreadsheetResource* sheet = archiveSheet(archive, name);
+    archive.clear();
+    return sheet;
 }
 
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
@@ -1318,6 +1747,8 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, i32& siz
     std::string::size_type extension = soundName.find('.');
     if (extension != std::string::npos)
         soundName.erase(extension);
+    if (loadModSound(soundName.c_str(), data, size))
+        return true;
 
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
@@ -1417,6 +1848,19 @@ sample* ResourceManager::GetSample(const char* name)
 //                     offset -> [pixels]
 //
 // Frames with the same name share a cache entry, even across sequences.
+// TrainerX Native.era resource 101 is the game's AVZevnt0.def. WoG has a
+// different picture under that name, so keep the two cache entries apart.
+CSprite* ResourceManager::TrainerEventMarker()
+{
+    const char* name = "txevent.def";
+    CSprite* sprite = static_cast<CSprite*>(get_from_cache(name));
+    if (sprite)
+        return sprite;
+    LODFile& game = g_resourceLodArchives[lodSprite].m_file;
+    const char* entry = "avzevnt0.def";
+    return game.pointAt(entry) ? cache_sprite(load_sprite(name, entry, &game, true)) : NULL;
+}
+
 CSprite* ResourceManager::GetSprite(const char* name)
 {
     CSprite* sprite = static_cast<CSprite*>(get_from_cache(name));
@@ -1442,23 +1886,28 @@ CSprite* ResourceManager::GetSprite(const char* name)
         }
     }
 
-    CSprite* loaded = load_sprite(name, lodFile, true);
-    if (loaded) {
-        add_to_cache(loaded);
-        g_cachedSprites.insert(loaded);
-    }
-    return loaded;
+    return cache_sprite(load_sprite(name, sprite_entry(*lodFile, name), lodFile, true));
 }
 
 namespace ResourceManager {
 namespace {
-// Build the sprite of the DEF the archive points at. A shared load takes
-// each frame from the cache by its name and caches the new ones. The
-// private copy that a language switch loads does neither.
-CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
+CSprite* cache_sprite(CSprite* sprite)
+{
+    if (sprite) {
+        add_to_cache(sprite);
+        g_cachedSprites.insert(sprite);
+    }
+    return sprite;
+}
+
+// Build the sprite of the DEF the archive points at. Its entry there can have
+// another name than the sprite. A shared load takes each frame from the cache
+// by its name and caches the new ones. The private copy that a language switch
+// loads does neither.
+CSprite* load_sprite(const char* name, const char* entryName, LODFile* lodFile, bool shared)
 {
     CSprite* sprite;
-    LODEntry* entry = lodFile->getItemIndex(name);
+    LODEntry* entry = lodFile->getItemIndex(entryName);
     SpriteDefHeader Sdef;
     u8* fileData = new u8[entry->size];
     u8* definitionPosition = fileData;
@@ -1671,28 +2120,13 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
     return lookup_bitmap_resource(name);
 }
 
-// The caller must first locate the file with PointToBitmapResource, as both
-// callers do. The loop ignores the result of NEXT_ARCHIVE, so a missing name
-// would take the search past the end of the archive list.
+// The size of the file that PointToBitmapResource finds, 0 without one. It
+// stays ready to be read.
 i32 ResourceManager::GetBitmapResourceSize(const char* name)
 {
-    if (g_languageArchiveOpen) {
-        LODEntry* localized = g_languageArchive.getItemIndex(name);
-        if (localized)
-            return localized->size;
-    }
-    TResourceArchiveContext& context =
-        g_resourceArchiveProfiles[g_installedGameContext];
-    i32 remaining = context.m_bitmapCount;
-    const t_lod_id* archive = context.m_bitmaps;
-
-    for (;;) {
-        LODFile* file = &g_resourceLodArchives[*archive].m_file;
-        LODEntry* entry = file->getItemIndex(name);
-        if (entry)
-            return entry->size;
-        NEXT_ARCHIVE(archive, remaining);
-    }
+    LODFile* file = lookup_bitmap_resource(name);
+    LODEntry* entry = file ? file->getItemIndex(modName(name)) : NULL;
+    return entry ? entry->size : 0;
 }
 
 i32 ResourceManager::ReadFromResource(LODFile* resource, void* data,
@@ -1833,7 +2267,7 @@ bool reload_sprite(CSprite& cached)
     LODFile* lodFile = lookup_sprite_resource(cached.get_Name());
     if (!lodFile)
         return false;
-    CSprite* fresh = load_sprite(cached.get_Name(), lodFile, false);
+    CSprite* fresh = load_sprite(cached.get_Name(), sprite_entry(*lodFile, cached.get_Name()), lodFile, false);
     if (!fresh)
         return false;
     bool same = fresh->GetNumSeqs() == cached.GetNumSeqs();

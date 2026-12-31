@@ -25,6 +25,9 @@ enum class Program { Game, Editor };
 bool startup(Program program = Program::Game);
 void shutdown();
 
+// What main was given, for platform::startAgain.
+void keepArguments(char** arguments);
+
 // The value of an environment variable, "" when it is not set.
 std::string environment(const char* name);
 

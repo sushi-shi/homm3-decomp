@@ -32,6 +32,15 @@ it by hand when the change is merged.
 - Keep [optional fixes](docs/optional-fixes.md) together under
   `HOMM3_FIX_BUGS`, which defaults to off. Check both settings if a refactor
   touches such a path.
+- The [ERA and WoG rules](era/README.md) are Luau scripts in `era/rules` and
+  the engine's side of them in `src/Game/era*.cpp`. They run only with a
+  profile (an `era.cfg` in the player's folder, which the
+  [launcher](launcher/PLAYING.md) writes). Without one the game is Complete:
+  put what the rules change behind the `Era::` checks, with no other random
+  draw, saved field or message on the way without them. Check both ways.
+  `nix build .#era-pack` checks the scripts. Build the game and the pack
+  together when the interface between them ([era/schema.py](era/schema.py))
+  changes.
 - A small refactor that keeps Complete behavior belongs upstream on
   `engine-complete-4.0`. A reconstruction error belongs on
   `decomp-complete-4.0`. Keep `source-complete-4.0` as the generated

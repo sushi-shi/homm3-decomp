@@ -85,6 +85,13 @@ std::string gameName(const std::string& hostName);
 // crash too. False if a program holds it already.
 bool holdFile(const std::string& hostPath);
 
+// --- The program -----------------------------------------------------------
+
+// Starts the program again with these arguments, main's own, in the place of
+// this one. The files that this one holds are free by then. What was started
+// for a page is only ended.
+[[noreturn]] void startAgain(char** arguments);
+
 // --- Window and sound --------------------------------------------------------
 
 // How the game's window differs. Whose decision full screen is: a page may

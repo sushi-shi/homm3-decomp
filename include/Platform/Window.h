@@ -2,7 +2,7 @@
 #define HOMM3_PLATFORM_WINDOW_INTERFACE_H
 
 #include "fixed_ints.h"
-#include "PlatformTypes.h"
+#include "Call.h"
 
 // The game's one window and its menu. What the player does in it comes
 // through Input.h.
@@ -16,9 +16,17 @@ typedef MenuState* Menu;
 struct WindowState;
 typedef WindowState* WindowHandle;
 
+// The game's screen, whose size stays the same while it runs. The plain
+// game's is the one given here.
+struct ScreenFormat {
+    i32 width = 800;
+    i32 height = 600;
+};
+
 struct WindowSetup {
     const char* title;
     bool fullScreen;
+    ScreenFormat screen;
     // The menu bar in a window.
     Menu menu;
 };
@@ -27,6 +35,16 @@ struct WindowSetup {
 bool PLATFORM_CALL openWindow(const WindowSetup& setup);
 // Closes the window as the player would: the next event is inputClose.
 void PLATFORM_CALL closeWindow();
+
+// The room of the display the window will open on: all of it, or with
+// maximized the inside of a window that fills what the desktop leaves.
+// Zeros if the system does not tell, and under a replay, whose screen must
+// not depend on the display. Can be asked before the window opens.
+struct DisplayRoom {
+    i32 width;
+    i32 height;
+};
+DisplayRoom PLATFORM_CALL openingDisplayRoom(bool maximized);
 
 bool PLATFORM_CALL isMinimized();
 void PLATFORM_CALL restoreWindow();

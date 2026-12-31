@@ -1,3 +1,9 @@
+#include "era_hooks.h"
+#include "era_relics.h"
+#include "era.h"
+#include "era_rematch.h"
+#include "era_creatures.h"
+#include <limits.h>
 #include "includes.h"
 
 #include <algorithm>
@@ -124,7 +130,9 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
     else
         mana = current_hero->mana;
 
-    can_cast_spells = true;
+    // "game bug fixes extended.dll" (0x423F4A): the computer counts no spells
+    // when it estimates a battle.
+    can_cast_spells = !Era::plugins();
     if (current_hero == NULL
         || !current_hero->IsWieldingArtifact(eArtifactSpellbook))
         can_cast_spells = false;
@@ -193,7 +201,10 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
     }
 
     if (current_hero)
-        archery_modifier = current_hero->GetArcheryFactor() / 5.0;
+        // The game takes only the bonus of Archery here, so the shooters of a
+        // hero without the skill do nothing. ERA adds the shot itself
+        // ("game bug fixes extended.dll", 0x42426D).
+        archery_modifier = (current_hero->GetArcheryFactor() + (Era::plugins() ? 1.0f : 0.0f)) / 5.0;
     else
         archery_modifier = 0.2;
 
@@ -235,7 +246,7 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
                 unit.ranged_modifier = archery_modifier;
                 if (attributes & creatureTwoAttacks)
                     unit.ranged_modifier *= 2.0;
-                if (wall_archery_penalty && creature != eCreatureArchMage)
+                if (wall_archery_penalty && creature != eCreatureArchMage && !shootsOverWalls(creature))
                     unit.ranged_modifier /= 2.0;
             }
 
@@ -300,12 +311,27 @@ type_speed_catagory type_AI_combat_data::get_catagory(
     i32 tacticsDelay = COMBAT_GRID_LAST_PLAYABLE_COLUMN
         - COMBAT_GRID_FIRST_PLAYABLE_COLUMN
         - TACTICS_COLUMNS_PER_LEVEL * tactics_advantage;
+    if (!speed && Era::plugins())
+        speed = 1;
     speed = (tacticsDelay + speed) / speed;
     if (speed > const_slow)
         speed = const_slow;
     if (wall_speed_limit > speed && !(traits->attributes & creatureFlyingArmy))
         speed = wall_speed_limit;
     return static_cast<type_speed_catagory>(speed);
+}
+
+// ERA also spares the shooters without a wall penalty and the heroes with one
+// of the two bows (0x424120, 0x424412).
+bool type_AI_combat_data::shootsOverWalls(TCreatureType creature) const
+{
+    if (!Era::plugins())
+        return false;
+    if (current_hero && (current_hero->IsWieldingArtifact(eArtifactGoldenBow)
+                         || current_hero->IsWieldingArtifact(eArtifactBowOfTheSharpshooter)))
+        return true;
+    return creature == eCreatureMage || creature == eCreatureEnchanter
+        || creature == eCreatureArrowTower || Era::sharpshooter(creature);
 }
 
 void type_AI_combat_data::adjust_army(bool dismiss_hero)
@@ -857,6 +883,9 @@ i32 type_AI_combat_data::get_attack(type_speed_catagory speed_limit, bool shoote
                                          * monster.melee_modifier);
         }
     }
+    // A huge army runs over; ERA takes the largest number then (0x426390).
+    if (value < 0 && total_combat_value && Era::plugins())
+        value = INT_MAX;
     return value;
 }
 
@@ -1016,7 +1045,11 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
                 do_melee_combat(
                     (type_speed_catagory)round, defender);
         } else if (theyMelee) {
-            defender.do_melee_combat(*this);
+            // ERA treats both sides alike (0x426D17, 0x426D4B).
+            if (Era::plugins())
+                defender.do_melee_combat((type_speed_catagory)round, *this);
+            else
+                defender.do_melee_combat(*this);
         } else {
             do_ranged_combat(defender);
         }
@@ -1055,13 +1088,9 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         i32 skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
         i32 total = 0;
         for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-#if HOMM3_FIX_BUGS
             if (deadArmy->armies[i] == eCreatureNone)
                 continue;
-#endif
             i32 count = deadArmy->numTroops[i];
-            // Retail bug: Even an empty slot reads the hit points at index -1
-            // before the zero troop count cancels its contribution.
             i32 hitPoints = akCreatureTypeTraits[deadArmy->armies[i]].hitPoints;
             if (hitPoints > skeletonHitPoints)
                 hitPoints = skeletonHitPoints;
@@ -1080,7 +1109,7 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
     }
 }
 
-void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enemy_town)
+void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* city, i32 winningGroup)
 {
     armyGroup* defeatedArmy;
     hero* defeatedHero;
@@ -1096,7 +1125,9 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     if (total_combat_value > 0) {
         if (current_hero) {
             i32 experience;
-            if (defeatedHero && Random(0, 100) < 60)
+            // ERA keeps the draw, but no loser gets away with the artifacts
+            // (0x426F41).
+            if (defeatedHero && Random(0, 100) < (Era::plugins() ? 0 : 60))
                 retreated = true;
             if (retreated)
                 experience = gpGame->ExperienceValueOfStack(
@@ -1106,22 +1137,34 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                     defeatedArmy, defeatedHero);
             experience = static_cast<i32>(
                 static_cast<float>(experience) * current_hero->GetExperienceBonusFactor());
-            current_hero->GiveExperience(experience);
+            Era::BattleOutcome outcome(winningGroup, winningGroup ? defeatedHero : current_hero,
+                                       winningGroup ? current_hero : defeatedHero,
+                                       city != NULL, true, retreated, false);
+            current_hero->GiveExperience(outcome.experience(experience));
 
             if (defeatedHero)
                 defeatedHero->remove_artifact(eArtifactHolyGrail);
-            if (!retreated && defeatedHero)
-                defeatedHero->TransferArtifacts(current_hero);
+            // The game hands the winner's artifacts to the loser. ERA turns
+            // that round (0x426FA2).
+            if (!retreated && defeatedHero) {
+                if (Era::plugins())
+                    current_hero->TransferArtifacts(defeatedHero);
+                else
+                    defeatedHero->TransferArtifacts(current_hero);
+            }
 
-            if (enemy_town)
-                gpGame->ClaimTown(enemy_town->id, current_hero->playerOwner, false, true);
+            if (city && winningGroup == COMBAT_WINNER_LEFT)
+                gpGame->ClaimTown(city->id, current_hero->playerOwner, false, true);
         }
     } else if (current_hero) {
         current_hero->remove_artifact(eArtifactHolyGrail);
     }
 
     adjust_army(true);
-    defender.adjust_army(true);
+    // ERA empties the beaten army last, so that Necromancy counts all of its
+    // dead (0x426FE4, 0x426EE0).
+    if (!Era::plugins())
+        defender.adjust_army(true);
 
     if (total_combat_value > 0 && current_hero) {
         // Retail bug: defeatedArmy still points to the army just adjusted.
@@ -1137,6 +1180,8 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
         current_hero->ApplyBattleWinTemps();
     if (defeatedHero)
         defeatedHero->ApplyBattleLossTemps();
+    if (Era::plugins())
+        defender.adjust_army(true);
 }
 
 // Quick combat applies the outcome and returns whether the attacker won.
@@ -1149,12 +1194,15 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
                                  defending_town, cell);
     type_AI_combat_data defender(defending_hero, &defending_army,
                                  defenderModifier, attacking_hero, NULL, cell);
-    attacker.simulate_combat(defender);
+    {
+        Era::BattleEquipment equipment(attacking_hero, defending_hero, NULL);
+        attacker.simulate_combat(defender);
+    }
     if (attacker.get_total() > 0) {
-        attacker.do_aftermath(defender, defending_town);
+        attacker.do_aftermath(defender, defending_town, COMBAT_WINNER_LEFT);
         return true;
     }
-    defender.do_aftermath(attacker, NULL);
+    defender.do_aftermath(attacker, defending_town, COMBAT_WINNER_RIGHT);
     return false;
 }
 
@@ -1219,7 +1267,14 @@ i32 AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     if (attacker.get_total() == 0)
         return AI_DEFEAT_VALUE;
 
+    const armyGroup before = local_army;
     attacker.adjust_army(true);
+    // No stack can come out of the estimate larger than it went in (0x4274D4).
+    if (Era::plugins())
+        for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
+            if (local_army.armies[slot] != eCreatureNone
+                && local_army.numTroops[slot] > before.numTroops[slot])
+                local_army.numTroops[slot] = before.numTroops[slot];
     experience = static_cast<i32>(
         static_cast<float>(gpGame->ExperienceValueOfStack(&defending_army, NULL))
         * attacking_hero->GetExperienceBonusFactor());
@@ -1240,7 +1295,7 @@ i32 AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         if (defending_town)
             defenderPlayer = defending_town->playerOwner;
         value = static_cast<i32>(
-            value + defending_army.get_AI_value()
+            value + defending_army.get_creature_value()
                     * type_AI_player::get_attack_bonus(defenderPlayer));
     }
 
@@ -1270,7 +1325,7 @@ i32 AI_value_of_combat(const hero* attacking_hero, TCreatureType type, i32 size,
 
 i32 AI_approximate_strength(const hero* current_hero)
 {
-    return AI_approximate_strength(current_hero, current_hero->heroArmy);
+    return Era::renown(*current_hero, AI_approximate_strength(current_hero, current_hero->heroArmy));
 }
 
 i32 AI_approximate_strength(const hero* current_hero, const armyGroup& current_army)

@@ -91,8 +91,8 @@ Surface openScreen(ColorMasks* masks)
     masks->blue = window::kBlueMask;
     Surface surface = new SurfaceState;
     surface->screen = true;
-    surface->width = window::kWidth;
-    surface->height = window::kHeight;
+    surface->width = window::format().width;
+    surface->height = window::format().height;
     return surface;
 }
 

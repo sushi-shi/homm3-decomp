@@ -7,8 +7,12 @@
 #include "Window.h"
 
 #include "Platform/Clock.h"
+#include "Platform/File.h"
+#include "Platform/Program.h"
 #include "Platform/Report.h"
 #include "Platform/Time.h"
+
+#include <SDL3/SDL_filesystem.h>
 
 #include <chrono>
 #include <cstdarg>
@@ -505,6 +509,15 @@ Clock clockFor(bool replay, bool recording)
 
 }
 
+namespace {
+char** g_arguments;
+}
+
+void keepArguments(char** arguments)
+{
+    g_arguments = arguments;
+}
+
 bool startup(Program program)
 {
     t_task = &mainTask();
@@ -554,6 +567,28 @@ void shutdown()
     }
 }
 
+}
+
+std::string platform::environment(const char* name)
+{
+    return host::environment(name);
+}
+
+std::string platform::programFolder()
+{
+    const char* folder = SDL_GetBasePath();
+    return gamePathOf(folder ? folder : "/");
+}
+
+void platform::startAgain()
+{
+    if (host::unattended()) {
+        host::log("the game would start again; its replay ends here");
+        std::exit(0);
+    }
+    // The recording and the sound end with this run.
+    host::shutdown();
+    system::startAgain(host::g_arguments);
 }
 
 // Under a replay the day starts at 2000-01-01 00:00:00 UTC, or a

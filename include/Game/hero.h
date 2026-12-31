@@ -13,6 +13,7 @@
 #include "artifact.h"
 #include "csprite.h"
 #include "heroid.h"
+#include "era_hero_view.h"
 #include "herospec.h"
 #include "maptext.h"
 #include "primaryskill.h"
@@ -20,6 +21,12 @@
 
 #include "heroclass.h"
 #include "herotraits.h"
+
+class hero;
+namespace Era {
+bool highSkills();
+i32 combatPower(const hero* who, i32 base);
+}
 
 class NewmapCell;
 struct THeroRecord;
@@ -94,7 +101,7 @@ inline bool type_obscuring_object::get_obscured_trigger() const
 class boat : public type_obscuring_object {
 public:
     u8 allocated;
-    u8 id;
+    u16 id;
     i8 type;
     i8 facing;
     i8 playerOwner;
@@ -139,6 +146,7 @@ public:
     }
     void get_rollover_text(char* buffer) const;
     std::string get_description() const;
+    std::string get_description(const class hero* viewer, bool plain = false) const;
 };
 
 // Retreat and surrender affect the garrison and the hero's return to the tavern.
@@ -305,6 +313,11 @@ public:
     {
         return m_lockedSlotCounts[slotClass];
     }
+    // ERA: what a place holds, without the effects of the artifact.
+    void setPlace(TArtifactSlot slot, const type_artifact& artifact)
+    {
+        equipped[slot] = artifact;
+    }
 
 private:
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
@@ -364,28 +377,36 @@ public:
     i32 get_equipped_artifacts(bool countWarMachines) const;
     i32 get_number_in_backpack(bool countWarMachines) const;
     void AddSpell(i32 whichSpell);
+    void ForgetSpell(SpellID spell);
+    void SetSpellAccess(SpellID spell, bool learned, bool available);
 
     void Deallocate(bool bGameLoaded, bool remote_move);
+    void disownAndKill();
+    void releaseBoat();
     void UpdateArmies();
     void HeroScreenUpdate();
     void GetArmyStrengths(u32*);
     static i32 GetLevel(i32 iExperience);
 
 private:
+    void releaseFromPlayer(i32 oldOwner, bool bGameLoaded, bool remote_move);
     void update_spell_list();
 
 public:
+    // If requested, report gold credited by this Commander's level check.
     void CheckLevel();
     void initialize(const struct HeroExtra* setup);
     i32 showDisassembleArtifactDialog(TArtifact artifact);
     i32 showAssembleArtifactDialog(TArtifact artifact);
     void ViewArtifact(const type_artifact& artifact, i32 isQuickView);
+    void inspectArtifact(const type_artifact& artifact, i32 isQuickView, bool ownScreen = false);
     void UpdateStats();
 
     // A slot of -1 allows any legal position. Locked slots count as occupied.
     bool can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const;
     // Check a possible replacement, including the space freed by the old item.
     bool canReplaceArtifactInSlot(i32 artifact, i32 slot);
+    bool fitsArtifactSlot(TArtifact artifact, TArtifactSlot slot) const;
     bool can_summon_boat() const;
     void UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType);
     i32 GetNavigationFactor() const;
@@ -410,7 +431,7 @@ public:
     // Visions sets this level. The daily reset clears it.
     void set_identify_level(TSkillMastery level) { identifyLevel = level; }
     void applyCreatureStatBonuses(TCreatureType creatureType,
-                         TCreatureTypeTraits* traits) const;
+                         TCreatureTypeTraits* traits, bool battle = false) const;
     class playerData* get_player() const;
     bool belongs_to_human() const;
     i32 GetMobilityFrame() const;
@@ -420,11 +441,16 @@ public:
     i32 GetEstatesBonus() const;
     i32 get_hit_point_bonus(TCreatureType creatureType) const;
     i32 get_last_backpack_index() const;
+    void compactBackpack(bool clearEmptySpells = false);
     bool is_in_patrol_radius(struct type_point point) const;
     void remove_backpack_artifact(i16 slot);
 #if HOMM3_FIX_BUGS
     void close_backpack_gaps();
 #endif
+    // Scripts take an item out and leave the place empty.
+    void clearBackpackSlot(i32 slot);
+    // Clear the slot without processing a change of equipment.
+    void clearArtifactSlot(TArtifactSlot slot) { equipped[slot] = type_artifact(); }
     void rotate_backpack_left();
     void rotate_backpack_right();
     void ApplyBattleWinTemps();
@@ -507,6 +533,8 @@ public:
     void AdjustPrimarySkill(i32 skill, i32 amount);
 
     i32 GetPrimarySkill(i32 skill) const;
+    i32 GetAdventurePrimarySkill(i32 skill) const;
+    i32 GetStoredPrimarySkill(i32 skill) const;
 
     void SetPrimarySkill(i32 skill, i32 amount);
 
@@ -585,6 +613,7 @@ public:
     void offerCombinationArtifactAssembly(i32 slot);
     boat* find_summonable_boat() const;
     void PlaceInMap(i32 iPlayer, type_point point, bool reset_flags);
+    void assignMapPosition(i32 iPlayer, type_point point, bool reset_flags);
     void loadUnversioned(TAbstractFile* infile);
     i32 load(TAbstractFile* infile, i32 saveVersion);
     i32 save(TAbstractFile* outfile);
@@ -615,9 +644,23 @@ inline town* hero::GetOccupiedTown()
     return get_obscured_town();
 }
 
-// Power and Knowledge have a minimum of one. Attack and Defense can reach zero.
 inline i32 hero::GetPrimarySkill(i32 skill) const
 {
+    const i32 value = GetAdventurePrimarySkill(skill);
+    return skill == ePriSkillPower ? Era::combatPower(this, value) : value;
+}
+
+// Power and Knowledge have a minimum of one. Attack and Defense can reach zero.
+inline i32 hero::GetAdventurePrimarySkill(i32 skill) const
+{
+    if (Era::highSkills()) {
+        // GEM's prima.dll lets 249 count in place of 99; what is above is
+        // taken for a skill below zero.
+        const i32 value = static_cast<u8>(stats[skill]);
+        if (value > 0 && value < 250)
+            return value;
+        return skill >= ePriSkillPower ? 1 : 0;
+    }
     if (stats[skill] > kMaxPrimarySkillLevel)
         return kMaxPrimarySkillLevel;
     if (stats[skill] > 0)
@@ -630,6 +673,13 @@ inline i32 hero::GetPrimarySkill(i32 skill) const
 inline void hero::obscure_cell()
 {
     type_obscuring_object::obscure_cell(HERO, id);
+}
+
+inline i32 hero::GetStoredPrimarySkill(i32 skill) const
+{
+    // Not a choice between two casts of the same byte: VC6 then reads it from a wrong address in a loop.
+    const i32 value = stats[skill];
+    return value < 0 && Era::highSkills() ? value + 256 : value;
 }
 
 inline void hero::SetPrimarySkill(i32 skill, i32 amount)
@@ -680,6 +730,14 @@ inline float hero::get_aggression() const
 inline const type_artifact& hero::get_artifact(TArtifactSlot slot) const
 {
     return equipped[slot];
+}
+
+inline void hero::clearBackpackSlot(i32 slot)
+{
+    if (backpack[slot].type != eArtifactNone) {
+        backpack[slot] = type_artifact();
+        --backpack_count;
+    }
 }
 
 inline const type_artifact& hero::get_backpack(i32 slot) const
@@ -863,8 +921,9 @@ public:
         SKILL_ICON_FIRST_ID  = 0x4f, SKILL_ICON_LAST_ID  = 0x56,
         SKILL_NAME_FIRST_ID  = 0x57, SKILL_NAME_LAST_ID  = 0x5e,
         SKILL_LEVEL_FIRST_ID = 0x5f, SKILL_LEVEL_LAST_ID = 0x66,
+        PRIMARY_NAME_FIRST_ID = 0x67,
         SPECIALTY_LABEL_ID = 0x6b, EXPERIENCE_LABEL_ID = 0x6c,
-        MANA_LABEL_ID = 0x6d,
+        MANA_LABEL_ID = 0x6d, QUEST_LABEL_ID = 0x6e, DISMISS_LABEL_ID = 0x6f,
         EXPERIENCE_TEXT_ID = 0x70, MANA_TEXT_ID = 0x71,
         STATUS_BAR_BORDER_ID = 0x72,
         STATUS_BAR_ID = 0x73,
@@ -884,14 +943,24 @@ public:
         SPECIALTY_TEXT_ID = 0x8b,
         HERO_LEVEL_CLASS_ID = 0x8c,
         OWNER_CREST_ID = 0x8d,
+        // Items of the mod 10SSkills: picture, name and rank of two more skills, and the
+        // numbers of morale and luck.
+        ADDED_SKILL_FIRST_ID = 0x1f5, ADDED_SKILL_LAST_ID = 0x1fa,
+        MORALE_VALUE_ID = 0x1fb, LUCK_VALUE_ID = 0x1fc,
         EXIT_ID = 0x7800
     };
     enum {
         HERO_SCREEN_NO_ARMY_SLOT = -1,
-        VISIBLE_BACKPACK_SLOTS = BACKPACK_SLOT_4_ID - BACKPACK_SLOT_0_ID + 1
+        VISIBLE_BACKPACK_SLOTS = BACKPACK_SLOT_4_ID - BACKPACK_SLOT_0_ID + 1,
+        MOST_VISIBLE_SKILLS = 10
     };
     // Index of the first hero in the list on the right.
     i32 m_topHeroIndex;
+    bool m_tavernPreview;
+    i32 m_skillPage;
+    Era::SkillCard m_visibleSkills[MOST_VISIBLE_SKILLS];
+    i32 m_skillHero, m_lastPage;
+    bool m_quickView;
     // Retail bug: the constructor reads Widgets.back() before adding a widget.
     widget* m_field64;
     THeroScreenWindow();

@@ -1,0 +1,192 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "artifact.h"
+#include "era.h"
+#include "era_classes.h"
+#include "era_fate.h"
+#include "era_relics.h"
+#include "era_gear.h"
+#include "era_inventory.h"
+#include "spelldefs.h"
+#include "text.h"
+#include "bridge.h"
+#include "state.h"
+
+#include <limits.h>
+#include <string.h>
+
+namespace Era {
+
+// Match GiveArtifact and add_to_backpack without equipping the prize,
+// changing bonuses or opening a combination dialog.
+bool canReceiveArtifact(const hero* who, int id, bool backpackOnly)
+{
+    if (!who || unsigned(id) >= kNumArtifactTypes || !akArtifactTraits[id].m_name)
+        return false;
+    int i;
+    if (!backpackOnly)
+        for (i = 0; i < kNumArtifactSlots; ++i)
+            if (who->can_equip_artifact(TArtifact(id), TArtifactSlot(i)))
+                return true;
+    if (who->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY ||
+        id == eArtifactCatapult || id == eArtifactBallista ||
+        id == eArtifactAmmoCart || id == eArtifactFirstAidTent)
+        return false;
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
+        if (who->get_backpack(i).type == eArtifactNone)
+            return true;
+    return false;
+}
+
+// HE:A3, wog-erm.cpp:7044 and Erm.pas:6463. The first matching copy
+// leaves an empty place. For a scroll, both the item and spell must match.
+bool takeFromBag(hero* who, const type_artifact& item)
+{
+    if (item.type == eArtifactNone)
+        return false;
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
+        const type_artifact& entry = who->get_backpack(i);
+        if (entry.type == item.type && entry.spell == item.spell) {
+            who->clearBackpackSlot(i);
+            return true;
+        }
+    }
+    return false;
+}
+
+// Remove a worn match through the regular path so a combination also
+// releases its component slots, skills and spells.
+bool takeArtifact(hero* who, const type_artifact& item, bool wornFirst)
+{
+    if (item.type == eArtifactNone)
+        return false;
+    if (!wornFirst && takeFromBag(who, item))
+        return true;
+    for (int i = 0; i < kNumArtifactSlots; ++i) {
+        const type_artifact& entry = who->get_artifact(TArtifactSlot(i));
+        if (entry.type == item.type && entry.spell == item.spell) {
+            who->remove_artifact(TArtifactSlot(i));
+            return true;
+        }
+    }
+    return wornFirst && takeFromBag(who, item);
+}
+
+extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
+extern TArtifactComboTraits (&recipeTable)[kNumCombinationArtifacts];
+static ArtifactEffects g_effects[kNumArtifactTypes];
+// The sets that rules have added.
+static int s_recipes;
+
+void resetRecipes()
+{
+    memset(g_effects, 0, sizeof(g_effects));
+    s_recipes = 0;
+    int i;
+    for (i = 0; i < kNumArtifactTypes; ++i)
+        g_effects[i].spell = eSpellNone;
+    for (i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i)
+        recipeTable[i] = TArtifactComboTraits();
+}
+
+ArtifactEffects* artifactEffects(int id)
+{
+    return unsigned(id) < kNumArtifactTypes && (id < kNumArtifacts || artifactTable[id].m_allowableSlotMask) ? &g_effects[id] : NULL;
+}
+
+void lendSpell(int id, int spell)
+{
+    g_effects[id].spell = spell;
+    artifactTable[id].m_givesSpells = true;
+}
+
+static bool install(int slot, int result, const int* items, int count)
+{
+    TArtifactTraits& product = artifactTable[result];
+    if (count < 2 || !product.m_allowableSlotMask || product.m_comboType >= 0 || product.m_targetCombo >= 0)
+        return false;
+
+    std::bitset<kNumArtifactTypes> parts;
+    bool slotCovered = false;
+    int capacities[CatalogWearSpellbook + 1] = {0};
+    int i;
+    for (i = 0; i < count; ++i) {
+        int id = items[i];
+        const TArtifactTraits& part = artifactTable[id];
+        int mask = part.m_allowableSlotMask;
+        if (!mask || part.m_targetCombo >= 0 || part.m_comboType >= 0 ||
+            id == result || parts[id])
+            return false;
+        // Recipes must fit a hero, must leave a slot for their result and
+        // cannot form cycles or consume the same equipped piece twice.
+        if (++capacities[mask] > part.getAllowableSlots().count())
+            return false;
+        if (mask == product.m_allowableSlotMask)
+            slotCovered = true;
+        parts[id] = true;
+    }
+    if (!slotCovered)
+        return false;
+    recipeTable[slot] = TArtifactComboTraits(TArtifact(result), parts);
+    product.m_comboType = slot;
+    for (i = 0; i < count; ++i)
+        artifactTable[items[i]].m_targetCombo = slot;
+    ++s_recipes;
+    return true;
+}
+
+bool addRecipe(int product, const int* parts, int count)
+{
+    const int slot = kNumStockCombinations + s_recipes;
+    return slot < kNumCombinationArtifacts && install(slot, product, parts, count);
+}
+
+int duplicateSlot(const hero* who,int item)
+{
+    if (unsigned(item)>=kNumArtifactTypes || !g_effects[item].spare || !running())
+        return -1;
+    const int player=unsigned(who->playerOwner)<kNumPlayers ? who->playerOwner : giCurPlayer;
+    if (g_effects[item].spare==SpareForPeople && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
+        return -1;
+    for (int i=0; i<kNumArtifactSlots; ++i)
+        if (who->get_artifact(TArtifactSlot(i)).type==item)
+            return i;
+    return -1;
+}
+
+int artifactSpell(int id)
+{
+    return g_effects[id].spell;
+}
+
+int artifactBonus(int id, int skill)
+{
+    return g_effects[id].primary[skill];
+}
+
+bool freeAttack(const hero* who)
+{
+    for (int slot = 0; slot < kNumArtifactSlots; ++slot) {
+        TArtifact item = who->get_artifact(TArtifactSlot(slot)).type;
+        if (item >= 0 && g_effects[item].freeAttack)
+            return true;
+    }
+    return false;
+}
+
+int packIncome(const hero* who, int id)
+{
+    if (!g_effects[id].packIncome)
+        return 0;
+    int count = 0;
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
+        if (who->get_backpack(i).type == id)
+            ++count;
+    return count;
+}
+
+}

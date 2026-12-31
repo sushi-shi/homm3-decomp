@@ -26,7 +26,7 @@ include/text_compare.h       the order of names and texts without regard to case
 
 src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies
   Sdl3/                      the window, screen, input and sound output through SDL3
-  Ffmpeg/                    Smacker, Bink and MP3 through FFmpeg
+  Ffmpeg/                    Smacker, Bink, MP3, JPEG and BMP through FFmpeg
   Posix/                     files and the program's entry
   System.h                   what Windows, Linux, the Mac and the browser each do in a way of their own
   Windows/                   that for Windows, and the few POSIX names MinGW-w64 lacks
@@ -35,6 +35,8 @@ src/Platform/                that interface for the game (C++17): the window, cl
   Web/                       that for the browser: its turns, fibers, reads of the installed game
   Desktop/                   what Windows, Linux and the Mac have in common
 
+era/                         the ERA and WoG rules and the runtime that they need ([ERA rules](../era/README.md))
+launcher/                    the program that chooses the rules and starts the game
 web/                         the browser build's pages, their JavaScript library, a server and the tests
 tests/posix/                 tests of the game, and the gameplay replays
 tests/editor/                tests of the map editor ([the editors without MFC](editors.md))
@@ -93,7 +95,8 @@ sources are C++17.
   sound and video archives and `winfile.cpp`, the descriptors of the
   saved games sent over the network, and a file's date.
 - [Folder.h](../include/Platform/Folder.h): the current folder, folder
-  listings, deleting a file and the free disk space.
+  listings, deleting a file, giving a file another's name at once and the
+  free disk space.
 - [Video.h](../include/Platform/Video.h): Smacker and Bink clips, opened
   in an archive of `OpenFile.h`: RAD's calls and fields in the original,
   FFmpeg here. The cut is Loki's `smackmgr_linux.cpp`, but below
@@ -102,13 +105,16 @@ sources are C++17.
   Miles in the original, a mixer here.
 - [Input.h](../include/Platform/Input.h): what the player does, as typed
   events: a key goes down or up, the pointer moves, a button is pressed or
-  released, the window gains or loses the focus, a menu command, the
-  window is closed. The game takes the next one with `nextInput`, or waits
-  for it with `waitForInput` while it is minimized, and `AppEvent` in
-  `kbwin.cpp` does what the window's procedure did with Windows' messages.
-  Also the state of Shift, Ctrl and Alt and the pointer's place.
+  released, the wheel turns, an input method brings a character, the
+  window gains or loses the focus, a menu command, the window is closed.
+  The game takes the next one with `nextInput`, or waits for it with
+  `waitForInput` while it is minimized, and `AppEvent` in `kbwin.cpp` does
+  what the window's procedure did with Windows' messages.
+  Also the state of Shift, Ctrl and Alt and the pointer's place. Only the
+  ERA rules use the middle button, the wheel and the input method.
 - [Window.h](../include/Platform/Window.h): the window and its menu. There
-  is one window, so no call takes a handle.
+  is one window, so no call takes a handle. Its screen has 800 by 600
+  pixels, or 1280 by 720 with ERA's [wide battles](#game-paths).
 - [Surface.h](../include/Platform/Surface.h) and
   [Rect.h](../include/Platform/Rect.h): the front and back buffers and the
   pointer's surfaces: DirectDraw's in the original, memory here, where
@@ -122,11 +128,18 @@ sources are C++17.
   folder takes the place of an archive's. The Victor image library read it
   in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it here
   behind the same calls: 256 colors and 24-bit RGB.
+- [Picture.h](../include/Platform/Picture.h): `platform::decodePicture`
+  takes a JPEG or BMP file apart. Only the ERA rules have such files.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
 - [Program.h](../include/Platform/Program.h) and
   [Report.h](../include/Platform/Report.h): the game's entry after the
-  program's own, and the debug build's reports.
+  program's own, its folder and its environment, and the debug build's
+  reports.
+- [Link.h](../include/Platform/Link.h) and
+  [Battery.h](../include/Platform/Battery.h): a page or a document opened
+  in the system's own program, and the charge of the battery. Only the
+  ERA rules call them.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
   registry values in the original and `registry.reg` in the player's
   folder here, in REGEDIT4 text: `misc.cpp`'s preferences and
@@ -183,6 +196,21 @@ is a host path and is only matched for case, as the resource tests do.
 `HOMM3_USER_DATA` names the player's folder; it defaults to
 `$XDG_DATA_HOME/homm3`, that is `~/.local/share/homm3`. The registry is
 the file `registry.reg` there, in REGEDIT4 text.
+
+With an `era.cfg` in the player's folder the game plays by the
+[ERA and WoG rules](../era/README.md#launcher-profiles). These variables
+belong to them, and the launcher sets them:
+
+| Variable | Meaning |
+| --- | --- |
+| `H3ERA_PROFILE` | the player's folder once more; the game holds `playing.lock` there while it runs and does not start when another one does |
+| `H3ERA_PACK` | the pack of rules, in place of the `era.pack` in the player's folder, in the installed game or beside the program |
+| `H3ERA_RESOURCES` | a folder with the mods' files in `Mods`, for those that are not in the installed game |
+| `H3ERA_WIDE_BATTLES` | `1`: a screen of 1280 by 720 where the desktop has room for it |
+
+Without `era.cfg` only `H3ERA_PROFILE` has an effect. The mods' files keep
+their Windows paths (`Mods\WoG\Data\hmm35wog.pac`) and are looked up like
+the game's, in any letter case.
 
 ### The game's threads
 
@@ -332,7 +360,9 @@ Clang is also the compiler of the Windows and browser builds, and GCC has
 no switch for its warning on the game's narrow enum bit-fields. Without
 Nix, use Clang, SDL3 3.4 and FFmpeg development files, CMake 3.20 or newer
 and the source of Dear ImGui 1.93.1 in a folder that `HOMM3_IMGUI` names
-([the editors' dialogs](dialogs.md#the-font-and-dear-imgui)):
+([the editors' dialogs](dialogs.md#the-font-and-dear-imgui)) and of Luau
+0.751 in one that `HOMM3_LUAU` names
+([the ERA rules](../era/README.md#build-from-the-repository-root)):
 
 ```sh
 nix develop .#linux                 # or a host with them
@@ -516,9 +546,9 @@ HOMM3_DATA=/path/to/Heroes3 nix run .#wasm -- -j4
 This configures, builds and tests the `wasm` preset in `build/wasm`
 with nixpkgs' Emscripten 5.0.6 and Emscripten builds of SDL3 3.4 and of
 a minimal FFmpeg 8.1 (the flake's `sdl3-web` and `ffmpeg-web`: the
-Smacker, Bink and MP3 demuxers and decoders, the MP3 parser and
-swresample, nothing else). Emscripten keeps the system libraries it
-builds in `build/emscripten-cache`. The pages are in `build/wasm/Game`, each with
+Smacker, Bink and MP3 demuxers and decoders, the MP3 parser, the JPEG and
+BMP decoders and swresample, nothing else). Emscripten keeps the system
+libraries it builds in `build/emscripten-cache`. The pages are in `build/wasm/Game`, each with
 a `.js` file of 0.2 MB and its program:
 
 | Page | Program | Sent with gzip |
@@ -533,6 +563,7 @@ The folder `licences` there belongs to the editors. By hand:
 nix develop .#wasm                  # Emscripten, Node, Chromium, the
                                     # HOMM3_WEB_SDL3 and HOMM3_WEB_FFMPEG builds
                                     # and Dear ImGui in HOMM3_IMGUI
+                                    # and Luau in HOMM3_LUAU
 emcmake cmake --preset wasm
 cmake --build --preset wasm
 HOMM3_DATA=/path/to/Heroes3 ctest --preset wasm
@@ -754,7 +785,10 @@ of a message or of a key.
 +10 key-up Return
 +100 key Backspace           key-down then key-up
 +100 move 400 300
-+100 left-down 400 300       left-up, right-down, right-up likewise
++100 left-down 400 300       left-up, right-down, right-up, middle-down
+                             and middle-up likewise
++100 wheel 400 300 -1        a notch towards the player
++100 text U+4F60             a character of an input method
 +10 close                    asks the window to close
 +10 exit 0                   ends the program with that status
 +10 focus-lost               focus-gained, minimize and restore likewise
@@ -816,7 +850,9 @@ A saved game's gzip CRC covers only the data after the last empty list
 it writes: `save_vector` passes an empty vector's null pointer to
 `gzwrite`, and zlib 1.1.3's `crc32` returns 0 for a null buffer. The game
 does not check the CRC when it loads. This is the original arithmetic,
-not a port difference, and `gzip -t` reports such a save as damaged.
+not a port difference, and `gzip -t` reports such a save as damaged. Games
+with the ERA rules are saved [in another revision](formats/saves.md#games-with-the-era-rules),
+whose CRC covers the whole file.
 
 ## Nothing is dropped silently
 
@@ -1238,7 +1274,8 @@ pl with Escape and Caps Lock swapped: save names came out in the
 language's code page, French with an AZERTY pack or a QWERTY keyboard
 alike, `ą` and `Ł` with AltGr, Cyrillic in Russian; with a Russian layout
 in English the English table types Latin. S opens the save screen on the
-key that types s. Dead keys and input methods are not followed yet.
+key that types s. Dead keys are not followed yet, and an
+input method writes only in the text fields of a game with the ERA rules.
 
 ### At a desk
 
@@ -1432,7 +1469,9 @@ Windows path needs it; each keeps the Windows behaviour.
 - `setp` takes two arguments.
 - `rand` and `srand` are `platform::msvcRand` and `msvcSrand` in every
   shared source the game compiles; the random map generator seeds with
-  `platform::currentTime`. A grep for `rand(` and `srand(` not preceded by
+  `platform::currentTime` and calls both through two pointers
+  ([rmg_random.h](../include/Editor/rmg_random.h)), which the ERA rules set to
+  a sequence of the map's own. A grep for `rand(` and `srand(` not preceded by
   `.`, `>`, `:` or an identifier character finds none left in `src/Game`,
   `src/ResourceManager`, `src/Editor/rmg*.cpp` and the headers.
 - Game paths open through `platform::openFile` (`winfile.cpp`'s text

@@ -69,7 +69,14 @@ public:
 
     void SetText(const char* new_text) { Text = new_text; }
     // The random map window sets the highlight frame independently.
+    // ERA's radio buttons and tick boxes show their mark with other frames.
+    void SetFrames(i32 normal, i32 selected)
+    {
+        normalFrame = normal;
+        selectedFrame = selected;
+    }
     void set_highlighted_frame(i32 frame) { m_highlightedFrame = frame; }
+    i32 FrameNow() const;
     virtual i32 Main(message& msg);
 
     virtual i32 GetRealWidth() const;

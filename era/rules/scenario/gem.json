@@ -1,0 +1,309 @@
+{
+  "mobile_darkness": {
+    "description": "At turn end, a hero carrying Darkness Dragons hides nearby ground from rival teams in a two-tile radius. Their current sight still applies.",
+    "events": {"TurnEnded": {"rule": "classic_adjustments.darkness", "priority": 1150}},
+    "attributes": ["power"], "media": "wog",
+    "bindings": [{"name": "radius", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}]
+  },
+  "gem_fixes": {
+    "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
+    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "swapBounds": true, "skipTactics": true, "primaryTop": 249, "attackButton": true, "mapPictures": true, "mapHints": true, "resourceBar": true, "artifactPicker": true,
+      "shortMessages": true, "engineRepairs": true, "armorFloor": 4, "buildingHints": true, "exchangeSets": true, "spaceConfirms": true},
+      "creatures": {"pitLord": {"walksOverCorpse": true}, "archangel": {"walksOverCorpse": true}, "supremeArchangel": {"walksOverCorpse": true}}},
+    "messages": {
+      "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
+      "visitedTent": "(Keymaster's Tent visited)",
+      "unvisitedTent": "(Keymaster's Tent not visited)"
+    },
+    "events": {
+      "Visiting": {"rule": "classic_adjustments.guarded", "priority": 30000},
+      "Constructed": "classic_adjustments.rebuilt",
+      "Configuring": "classic_adjustments.repairs",
+      "DayStarted": {"rule": "classic_adjustments.firstBands", "priority": 3350},
+      "TurnStarted": {"rule": "classic_adjustments.dailyBands", "priority": 1450, "when": {"first": true}},
+      "Ordering": [
+        {"rule": "classic_adjustments.lowerBow", "when": {"order": "melee"}},
+        {"rule": "classic_adjustments.idle", "when": {"order": "move", "computer": false}}
+      ],
+      "Ordered": {"rule": "classic_adjustments.raiseBow", "when": {"order": "melee"}},
+      "HeroNumber": {"rule": "classic_adjustments.ransom", "when": {"what": "ransom"}},
+      "StackNumber": {"rule": "classic_adjustments.ready", "priority": -1000, "when": {"number": "answer", "ranged": false}},
+      "Looking": ["classic_adjustments.keymaster", {"rule": "classic_adjustments.sword", "when": {"popup": false}}],
+      "Describing": {"rule": "classic_adjustments.guildCount", "when": {"screen": "kingdom", "item": "guilds"}}
+    },
+    "attributes": ["cost", "limit"],
+    "bindings": [
+      {"name": "generatedLevel", "term": {"op": "add", "n": 74}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"name": "machineValue", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  },
+  "creature_auras": {
+    "description": "Supreme Archangels and Ghost Behemoths grant morale and luck. Hell Barons, Blood Dragons and Dracoliches penalize the enemy. Use the same effects on the map and in combat.",
+    "events": {"Configuring": "classic_adjustments.auras"},
+    "attributes": ["power"], "media": "wog",
+    "bindings": [{"rule": "gem_rates.aura", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
+  },
+  "computer_battles": {
+    "description": "Resolve computer battles through actual combat, including spells and unit abilities.",
+    "events": {"Engaging": {"rule": "classic_adjustments.battles", "priority": 460}}
+  },
+  "tactical_berserk": {
+    "description": "An AI caster with Advanced Fire Magic or better may replace a Fireball, Inferno or Meteor Shower with Berserk if the spell is known, legal and affordable.",
+    "events": {"Aiming": {"rule": "classic_adjustments.tactics", "when": {"order": "spell"}}},
+    "attributes": ["chance"],
+    "bindings": [{"rule": "gem_rates.berserk", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
+  },
+  "spell_bar": {
+    "description": "Pin ten combat spells in the battle margin. Assign with a click, clear with Ctrl-click, inspect with right-click and cast with keys 1 through 0.",
+    "definitions": {"rules": {"spellBar": true}}
+  },
+  "known_sites": {
+    "description": "Right-click visited sites for market prices, this week's camp stock, university skills and known guards. Inspect artifact bonuses and combination recipes.",
+    "messages": {
+      "oneArtifact": "Last seen with 1 artifact.",
+      "stock": "Last seen with {count:int} artifacts.",
+      "market": "Black Market",
+      "lastGuards": "{site} - last seen",
+      "lastSeen": "Last seen on day {day:int}"
+    },
+    "definitions": {"rules": {"bankPictures": true}},
+    "events": {
+      "Visiting": {"rule": "remembered_sites.approach", "priority": -500},
+      "Visited": {"rule": "remembered_sites.leave", "priority": -500},
+      "Looking": "remembered_sites.describe",
+      "Clicked": {"rule": "remembered_sites.show", "when": {"screen": "adventure", "item": "map", "right": true}},
+      "Configuring": "remembered_sites.artifactHint"
+    }, "media": "wog"
+  },
+  "manual_vortex": {
+    "description": "Choose which hero receives a Dungeon Mana Vortex charge. A hero already at double mana leaves the charge intact. Computer heroes use their own vortex on arrival.",
+    "messages": {
+      "capacity": "Once a week the town owner can fill a visiting or garrison hero's mana to {rate:int}% of its normal maximum.",
+      "charged": "The vortex is charged.",
+      "chooseHero": "Which hero should use the Mana Vortex?",
+      "used": "Used this week.",
+      "noHero": "A hero must be in town to use the vortex.",
+      "unavailable": "The vortex has already been used this week.",
+      "full": "{hero} cannot gain more mana here.",
+      "confirm": "Give {hero} {mana:int} spell points and use this week's charge?"
+    },
+    "events": {
+      "HeroNumber": {"rule": "town_shortcuts.vortexMana", "when": {"what": "vortexMana"}},
+      "Clicked": {"rule": "town_shortcuts.vortex", "when": {"screen": "town", "item": "building", "slot": 21}},
+      "Configuring": {"rule": "town_shortcuts.vortexDescription", "priority": -10000}
+    },
+    "attributes": ["power"],
+    "bindings": [{"name": "capacity", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]}]
+  },
+  "hero_appearances": {
+    "description": "Use battle sprites matched to the hero's class and sex when the extra artwork is installed.",
+    "events": {"Configuring": "battle_commands.portraits"}, "media": "wog"
+  },
+  "portal_routes": {
+    "description": "Ctrl-right-click a monolith to focus an explored link. Entrances list exits, exits show where incoming routes start, and two-way monoliths show their other destinations.",
+    "messages": {
+      "noEntrances": "No known entrances lead here.",
+      "noExits": "No known exit is available.",
+      "incoming": "Known entrances leading to this exit",
+      "outgoing": "Known destinations",
+      "underground": "Underground  ({x:int}, {y:int})",
+      "surface": "Surface  ({x:int}, {y:int})",
+      "previous": "Previous page",
+      "nextPage": "Next page"
+    },
+    "events": {
+      "Clicked": {"rule": "screen_shortcuts.portals", "when": {"screen": "adventure", "item": "map", "right": true}}
+    }
+  },
+  "group_orders": {
+    "description": "Alt+W waits with all eligible troops. Alt+D or Alt+Space defends. Orders end as soon as control changes.",
+    "messages": {
+      "waitHint": "Wait with all eligible troops (Alt+W)",
+      "defendHint": "Defend with all eligible troops (Alt+D)",
+      "waitAll": "Wait with all remaining eligible troops?",
+      "defendAll": "Defend with all remaining eligible troops?"
+    },
+    "events": {
+      "ScreenOpened": {"rule": "battle_commands.orderButtons", "when": {"screen": "battle"}},
+      "Clicked": {"rule": "battle_commands.issueOrders", "when": {"screen": "battle", "item": "button", "right": false}},
+      "StackTurn": "battle_commands.nextOrder"
+    }
+  },
+  "town_training": {
+    "description": "Hold A over troops to see prices. A-click a stack or portrait to upgrade. The town button offers affordable upgrades for both armies, garrison first. Train Skeletons individually.",
+    "messages": {
+      "upgradeHint": "Upgrade all affordable troops in town",
+      "free": "free",
+      "shortage": "({amount:int} short)",
+      "garrison": "Garrison {slot:int}   {count:int} {unit}",
+      "visitor": "Visitor {slot:int}   {count:int} {unit}",
+      "confirm": "Train the following stacks for {price}?\n{stacks}",
+      "none": "No troop upgrade is available within the town's budget.",
+      "offer": "{count:int} {before} -> {after}   {price}",
+      "wood": "wood",
+      "mercury": "mercury",
+      "ore": "ore",
+      "sulfur": "sulfur",
+      "crystal": "crystal",
+      "gems": "gems",
+      "gold": "gold"
+    },
+    "events": {
+      "ScreenOpened": {"rule": "town_shortcuts.trainingButton", "when": {"screen": "town"}},
+      "Clicked": [
+        {"rule": "town_shortcuts.trainButton", "when": {"screen": "town", "button": "upgrade_armies", "right": false}},
+        {"rule": "town_shortcuts.trainStack", "when": {"screen": "town", "right": false}}
+      ],
+      "Describing": {"rule": "town_shortcuts.trainingHint", "when": {"screen": "town", "item": "training"}}
+    }, "media": "wog"
+  },
+  "quick_commands": {
+    "description": "Alt-right-click for travel costs. Shift-click selects a hero and Alt-Shift-click asks to dismiss one. Ctrl+L loads. Right-click a general or Surrender for details. Ctrl-right-click troops to recover a Banner.",
+    "messages": {
+      "dismiss": "Dismiss {hero}?",
+      "questLog": "Open the quest log.",
+      "backpack": "Open the backpack.",
+      "unreachable": "{hero} cannot reach this destination.",
+      "longJourney": "{hero} needs {cost:int} movement points. The journey takes more than one turn.",
+      "route": "{hero} needs {cost:int} movement points. {remaining:int} remaining.",
+      "surrender": "You have {available:int} gold.\nSurrender costs {cost:int} gold.",
+      "funds": "You have {available:int} gold.",
+      "clockAndBattery": "Local time {time}\nBattery {battery:int}%",
+      "clock": "Local time {time}"
+    },
+    "events": {
+      "KeyPressed": {"rule": "screen_shortcuts.loadKey", "when": {"screen": "adventure", "key": 38}},
+      "Clicked": [
+        {"rule": "screen_shortcuts.mapClick", "when": {"screen": "adventure", "item": "map"}},
+        {"rule": "screen_shortcuts.heroNotes", "when": {"screen": "hero", "right": true}},
+        {"rule": "screen_shortcuts.banner", "when": {"screen": "hero", "item": "army", "right": true, "ctrl": true}},
+        {"rule": "screen_shortcuts.general", "when": {"screen": "battle", "item": "general", "right": true}},
+        {"rule": "screen_shortcuts.ransom", "when": {"screen": "battle", "item": "surrender", "right": true}}
+      ],
+      "Describing": {"rule": "screen_shortcuts.clock", "when": {"screen": "adventure", "item": "date", "popup": true}}
+    }
+  },
+  "veteran_curses": {
+    "description": "Veteran Magogs and Hell Steeds gain Curse and Liches and Nightmares gain Sorrow in place of area spells. Veteran Cyclopes lose their melee penalty.",
+    "attributes": ["limit", "chance"], "media": "wog",
+    "bindings": [
+      {"name": "cyclopsRank", "term": {"op": "add", "n": 4}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"rule": "gem_rates.curse", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "april_chaos": {
+    "description": "Shuffle every tier of every town for the whole map. Dragons become undead, Grand Elves lose their bows, Skeletons slow down, spell discounts reverse and attacks sometimes go astray.",
+    "events": {
+      "Ready": "creature_variants.mix",
+      "Aiming": [
+        {"rule": "creature_variants.stray", "when": {"order": "shoot"}},
+        {"rule": "creature_variants.cast", "priority": 100, "when": {"order": "spell"}}
+      ],
+      "Damaging": {"rule": "creature_variants.cheers", "when": {"magic": true, "estimate": false}},
+      "Ordered": {"rule": "creature_variants.calm", "when": {"order": "spell"}},
+      "HeroNumber": [
+        {"rule": "creature_variants.sacrifice", "when": {"what": "sacrifice"}},
+        {"rule": "creature_variants.discount", "when": {"what": "spellDiscount"}}
+      ]
+    },
+    "attributes": ["power", "chance"], "media": "wog",
+    "bindings": [
+      {"name": "skeletonSpeed", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"rule": "gem_rates.prank", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "gem_settings": {
+    "exclusive": "profile_preferences",
+    "description": "Open Game enhancements in System Options to change hints, group orders and shortcuts for this profile. A research change starts with your next map.",
+    "messages": {
+      "title": "Game enhancements",
+      "openHint": "Change shortcuts and hints. Guild research choices take effect on the next map.",
+      "upgrades": "Town upgrades",
+      "upgradesHint": "Hold A to check prices and train a stack or an entire army. The town button trains both armies.",
+      "research": "Spell research (next map)",
+      "researchHint": "Set up research decks when a map starts. Changing this preference leaves the current map unchanged.",
+      "researchOn": "Research is active here.",
+      "researchOff": "Research is off here.",
+      "confirmOrders": "Confirm group orders",
+      "confirmOrdersHint": "Ask before issuing a group order. Battles between two human players always ask.",
+      "skipSiege": "Skip siege weapons",
+      "skipSiegeHint": "Skip war machines during group orders.",
+      "inspectAlly": "Inspect friendly hero",
+      "inspectAllyHint": "Right-click your general in combat to inspect the hero.",
+      "inspectEnemy": "Inspect opposing hero",
+      "inspectEnemyHint": "Right-click the opposing general in combat to inspect the hero.",
+      "bonuses": "Artifact bonuses",
+      "bonusesHint": "Include primary skill bonuses in artifact descriptions.",
+      "recipes": "Combination recipes",
+      "recipesHint": "List the parts of a combination artifact and show which ones the hero owns.",
+      "mapLabels": "Map labels",
+      "mapLabelsHint": "Hold Alt on the adventure map to see names of explored objects.",
+      "unavailable": "This feature is not installed for this map."
+    },
+    "events": {
+      "Configuring": "enhancement_menu.configure",
+      "MapPrepared": {"rule": "enhancement_menu.begin", "priority": 9000},
+      "ScreenOpened": {"rule": "enhancement_menu.button", "when": {"screen": "options"}},
+      "Clicked": {"rule": "enhancement_menu.open", "when": {"screen": "options", "button": "preferences"}}
+    },
+    "setting": 507, "media": "wog"
+  },
+  "spell_research": {
+    "description": "Replace a Mage Guild spell once per town per day for 1,000 gold and two of each rare resource per spell level. Finish for free or keep researching. Required spells are protected.",
+    "messages": {
+      "instructions": "{{Mage Guild research}}\n\nClick a scroll to look for alternatives of the same level. Each town may pay for one draw per day. Closing a paid draw leaves the first spell pending. Research one scroll at a time. An unfinished spell cannot be learned. You can finish it for free or pay to draw again on a later day. The chosen spell then becomes permanent.",
+      "details": "Right-click a scroll for details.",
+      "viewRemaining": "View this guild's remaining spells?",
+      "remaining": "Remaining spells",
+      "leave": "Leave the Mage Guild",
+      "level": "Level {level:int}",
+      "permanent": "{spell} is permanent.",
+      "cannotReplace": "{{{spell}}} cannot be replaced.\n",
+      "ownerOnly": "Only the town owner can research here.",
+      "finishOther": "Finish the other spell first.",
+      "noneLeft": "No other spell remains at this level.",
+      "alreadyPaid": "This town already paid for research today.",
+      "insufficient": "Insufficient resources.",
+      "ready": "Ready for research.",
+      "hint": "{spell} - {status}",
+      "pending": "Under research. Finish for free.",
+      "pendingHelp": "Under research. Finish to make this spell available.\n\n",
+      "replaceable": "{{{spell}}} may be replaced.\n",
+      "unavailable": "Heroes cannot learn this spell yet.",
+      "available": "Heroes can learn this spell.",
+      "continueHelp": "Finish for free or pay to draw again.",
+      "beginHelp": "Pay to draw a replacement. Closing a draw keeps the first spell pending.",
+      "payToContinue": "Pay to continue",
+      "payToBegin": "Pay to begin",
+      "finish": "Finish research for free",
+      "cancel": "Cancel",
+      "chooseSpell": "Choose one spell",
+      "onlySpell": "One spell available",
+      "accept": "Keep permanently and teach this spell",
+      "decline": "Keep under research",
+      "cannotBuyBook": "A spellbook costs {cost:int} gold. You have too little gold.",
+      "buyBook": "Buy a spellbook for {cost:int} gold?"
+    },
+    "events": {
+      "MapPrepared": {"rule": "guild_research.begin", "priority": 7700},
+      "Constructed": {"rule": "guild_research.built", "priority": -100},
+      "Clicked": {"rule": "guild_research.visit", "priority": 40, "when": {"screen": "town", "item": "building", "right": false}}
+    },
+    "attributes": ["cost", "limit"], "media": "wog",
+    "bindings": [
+      {"rule": "gem_rates.research", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "gem_rates.draw", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]}
+    ]
+  },
+  "town_services": {
+    "description": "Press ~ or use the town button to browse the services available in this town.",
+    "messages": {
+      "openHint": "Open town services (~)"
+    },
+    "events": {
+      "ScreenOpened": {"rule": "town_shortcuts.menuButton", "when": {"screen": "town"}},
+      "Clicked": {"rule": "town_shortcuts.menuClick", "when": {"screen": "town", "button": "town_services", "right": false}},
+      "KeyPressed": {"rule": "town_shortcuts.menuKey", "when": {"screen": "town", "key": 41}}
+    }, "media": "wog"
+  }
+}

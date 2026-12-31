@@ -45,10 +45,15 @@ public:
         SKILL_BAR_UNAVAILABLE = 2
     };
 
-    // The town university uses a Conflux building image.
+    // The town university uses a Conflux building image. A University of
+    // ERA can have a name of its own.
     type_university_window(hero* new_hero, const type_university* university,
-                           bool townUniversity);
+                           bool townUniversity, const char* name = NULL);
     virtual void DoModal(bool bFade);
+    // As long as the right button is down, at the mouse.
+    void QuickView();
+    static bool atSkillLimit(const hero& student);
+    static bool buySkill(hero& student, TSecondarySkill skill, i32 payer);
     void skill_click(TSecondarySkill skill);
     virtual i32 ExitDialog(message& msg);
 

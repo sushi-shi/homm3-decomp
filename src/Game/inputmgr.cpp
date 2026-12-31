@@ -5,6 +5,7 @@
 
 #include "advmgr.h"
 #include "adventuremapwindow.h"
+#include "era_display.h"
 #include "remote.h"
 #include "kbwin.h"
 #include "message.h"
@@ -72,8 +73,8 @@ void MouseMessageHandler(i32 id, const platform::InputEvent& event)
     gpInputManager->bufferBusy = 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = id;
-    e->codeX = event.x;
-    e->codeY = event.y;
+    e->codeX = event.x - Era::fieldLeft();
+    e->codeY = event.y - Era::fieldTop();
     e->mouseX = e->codeX;
     e->mouseY = e->codeY;
     e->qualifier = gpInputManager->GetCurrQuals();

@@ -40,6 +40,7 @@
 #include "charset.h"
 #include "codepage.h"
 #include "creaturetype.h"
+#include "era_translation.h"
 #include "events.h"
 #include "font.h"
 #include "game.h"
@@ -312,8 +313,8 @@ void readPlaces(TLanguagePack& pack, const std::map<std::string, std::string>& s
     }
 }
 
-// The name that a loaded file has: resource::resource keeps 12 characters, so
-// smalfont2.fnt becomes "smalfont2.fn".
+// The name that a loaded file has: resource::resource keeps 15 characters,
+// so "smalfont2.fnt" stays whole.
 std::string loadedName(const std::string& file)
 {
     return file.substr(0, sizeof(resource::TResourceName) - 1);
@@ -423,6 +424,7 @@ void rebindGameText()
     RefreshHeroClassTraitsText();
     RefreshSSkillTraitsText();
     RefreshAdvObjectTypeNames();
+    Era::renewNames();
 }
 
 // The save dialog proposes the release's default name (NEWGAME.gm1 in

@@ -18,6 +18,7 @@ already supplies a stream for the selected map.
    14                0E 00 00 00         RoE  Restoration of Erathia
    21                15 00 00 00         AB   Armageddon's Blade
    28                1C 00 00 00         SoD  Shadow of Death / Complete
+   51                33 00 00 00         WoG  only with a profile, see below
 
    header ----------------------------------------------------+
    | identification, eight players, victory, loss, teams      |
@@ -30,6 +31,12 @@ already supplies a stream for the selected map.
    | templates -> placed objects -> timed events -> [trailer]  |
    +----------------------------------------------------------+
 ```
+
+With the [ERA and WoG rules](../../era/README.md) the game also reads maps
+from WoG's editor, and writes such maps when it generates one with WoG's
+objects. They have the layout of SoD, with sides of up to 252 tiles and
+more kinds of objects. Scripts in the language of ERA (ERM) that a map
+brings do not run.
 
 All bare fields below occupy a byte. A `str` is a four-byte length
 followed by that many bytes. A `pos` is three bytes in x, y, z order.

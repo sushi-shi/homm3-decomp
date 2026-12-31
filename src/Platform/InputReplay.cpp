@@ -42,6 +42,25 @@ bool number(const std::string& word, i32& value)
     return *end == '\0';
 }
 
+// U+ and the character's number in hexadecimal.
+bool character(const std::string& word, std::uint32_t& value)
+{
+    if (word.compare(0, 2, "U+") != 0 || word.size() < 3)
+        return false;
+    char* end = nullptr;
+    value = static_cast<std::uint32_t>(std::strtoul(word.c_str() + 2, &end, 16));
+    return *end == '\0' && value <= 0x10ffff;
+}
+
+const char* const kNoCharacter = "a typed character is U+ and its number in hexadecimal";
+
+std::string characterName(std::uint32_t value)
+{
+    char name[16];
+    std::snprintf(name, sizeof(name), "U+%04X", static_cast<u32>(value));
+    return name;
+}
+
 }
 
 bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
@@ -110,17 +129,22 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             ok = point(ReplayAction::Kind::RightDown);
         else if (verb == "right-up")
             ok = point(ReplayAction::Kind::RightUp);
+        else if (verb == "middle-down")
+            ok = point(ReplayAction::Kind::MiddleDown);
+        else if (verb == "middle-up")
+            ok = point(ReplayAction::Kind::MiddleUp);
+        else if (verb == "wheel") {
+            if (parts.size() != 5 || !number(parts[4], action.notches) || !action.notches)
+                return fail("expected x, y and the notches");
+            parts.pop_back();
+            ok = point(ReplayAction::Kind::Wheel);
+        }
         else if (verb == "click")
             ok = point(ReplayAction::Kind::LeftDown) && point(ReplayAction::Kind::LeftUp);
         else if (verb == "key-down") {
             if (parts.size() == 4) {
-                char* end = nullptr;
-                const std::string& typed = parts[3];
-                if (typed.compare(0, 2, "U+") != 0 || typed.size() < 3)
-                    return fail("a typed character is U+ and its number in hexadecimal");
-                action.typed = static_cast<std::uint32_t>(std::strtoul(typed.c_str() + 2, &end, 16));
-                if (*end != '\0' || action.typed > 0x10ffff)
-                    return fail("a typed character is U+ and its number in hexadecimal");
+                if (!character(parts[3], action.typed))
+                    return fail(kNoCharacter);
                 parts.pop_back();
             }
             ok = named(ReplayAction::Kind::KeyDown);
@@ -129,6 +153,13 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             ok = named(ReplayAction::Kind::KeyUp);
         else if (verb == "key")
             ok = named(ReplayAction::Kind::KeyDown) && named(ReplayAction::Kind::KeyUp);
+        else if (verb == "text") {
+            if (parts.size() != 3 || !character(parts[2], action.typed) || !action.typed)
+                return fail(kNoCharacter);
+            action.kind = ReplayAction::Kind::Text;
+            actions.push_back(action);
+            ok = true;
+        }
         else if (verb == "shot")
             ok = named(ReplayAction::Kind::Shot);
         else if (verb == "close") {
@@ -204,15 +235,18 @@ std::string formatAction(const ReplayAction& action)
         return point("right-down");
     case ReplayAction::Kind::RightUp:
         return point("right-up");
+    case ReplayAction::Kind::MiddleDown:
+        return point("middle-down");
+    case ReplayAction::Kind::MiddleUp:
+        return point("middle-up");
+    case ReplayAction::Kind::Wheel:
+        return point("wheel") + ' ' + std::to_string(action.notches);
     case ReplayAction::Kind::KeyDown:
-    {
-        char typed[16] = "";
-        if (action.typed)
-            std::snprintf(typed, sizeof(typed), " U+%04X", static_cast<u32>(action.typed));
-        return named("key-down") + typed;
-    }
+        return named("key-down") + (action.typed ? ' ' + characterName(action.typed) : "");
     case ReplayAction::Kind::KeyUp:
         return named("key-up");
+    case ReplayAction::Kind::Text:
+        return line + "text " + characterName(action.typed);
     case ReplayAction::Kind::Shot:
         return named("shot");
     case ReplayAction::Kind::Close:

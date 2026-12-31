@@ -3,6 +3,7 @@
 #include "campaign.h"
 
 #include "button.h"
+#include "era_menu_list.h"
 #include "kb.h"
 #include "message.h"
 #include "smackmgr.h"
@@ -69,10 +70,12 @@ t_campaign_type_window::t_campaign_type_window()
     plate->set_hotkey(KEYCODE_ESCAPE);
 
     AddWidgetsToMessageStream();
+    Era::addMenuList(this, Era::CampaignPlace);
 }
 
 t_campaign_type_window::~t_campaign_type_window()
 {
+    Era::dropMenuList(this);
     delete_widgets();
 }
 
@@ -174,6 +177,7 @@ i32 t_campaign_type_window::handle_message(message& msg)
     bool hoverChanged = false;
 
     PollSound();
+    Era::menuListInput(msg);
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
         i32 hovered = findWidget(msg.mouseX, msg.mouseY);

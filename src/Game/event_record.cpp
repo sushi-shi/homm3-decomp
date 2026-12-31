@@ -1,3 +1,8 @@
+#include "era.h"
+#include "era_before_battle.h"
+#include "era_repairs.h"
+#include "era_maps.h"
+#include "era_sites.h"
 #include "includes.h"
 #include "Platform/Rect.h"
 
@@ -151,7 +156,8 @@ void type_record_move_hero::undo()
     m_currentHero->mapX = m_source.x;
     m_currentHero->mapY = m_source.y;
     m_currentHero->mapZ = m_source.z;
-    if (wasOnMap)
+    // Undoing a teleport from outside the map leaves no tile covered.
+    if (wasOnMap && m_source.is_valid() && m_source.z >= 0 && m_source.z < gpGame->GetNumMapLevels())
         m_currentHero->obscure_cell();
 }
 
@@ -280,11 +286,16 @@ type_record_hide_boat::type_record_hide_boat(boat* _current_boat,
                                              bool occupied,
                                              THeroID occupyingHero)
 {
-    m_currentBoat = _current_boat;
+    m_boatId = _current_boat->id;
     m_occupied = occupied;
-    m_previousOccupied = m_currentBoat->occupied;
+    m_previousOccupied = _current_boat->occupied;
     m_occupyingHero = occupyingHero;
-    m_previousOccupyingHero = m_currentBoat->occupying_hero;
+    m_previousOccupyingHero = _current_boat->occupying_hero;
+}
+
+boat* type_record_hide_boat::currentBoat() const
+{
+    return gpGame->GetBoat(m_boatId);
 }
 
 type_event_record* type_record_hide_boat::create()
@@ -299,10 +310,10 @@ type_event_record_type type_record_hide_boat::get_type() const
 
 bool type_record_hide_boat::load(TAbstractFile* infile, i32 version)
 {
-    if (infile->read(&m_playerId, 1) != 1)
+    if (!type_event_record::load(infile, version))
         return false;
-    char id;
-    if (infile->read(&id, 1) != 1)
+    m_boatId = Era::readCount(infile, version);
+    if (m_boatId < 0 || u32(m_boatId) >= gpGame->boatPool.size())
         return false;
     // X marks saves that store both occupancy flags and both hero IDs.
     //
@@ -315,44 +326,45 @@ bool type_record_hide_boat::load(TAbstractFile* infile, i32 version)
         m_previousOccupyingHero = eHeroNone;
         m_occupyingHero = eHeroNone;
     } else {
-        m_previousOccupied = read_char(infile) != 0;
-        m_occupied = read_char(infile) != 0;
-        m_previousOccupyingHero = static_cast<THeroID>(read_short(infile));
-        m_occupyingHero = static_cast<THeroID>(read_short(infile));
+        u8 flags[2];
+        i16 heroes[2];
+        if (infile->read(flags, sizeof(flags)) != sizeof(flags) ||
+            infile->read(heroes, sizeof(heroes)) != sizeof(heroes))
+            return false;
+        m_previousOccupied = flags[0] != 0;
+        m_occupied = flags[1] != 0;
+        m_previousOccupyingHero = static_cast<THeroID>(heroes[0]);
+        m_occupyingHero = static_cast<THeroID>(heroes[1]);
     }
-    m_currentBoat = gpGame->GetBoat(id);
     return true;
 }
 
 bool type_record_hide_boat::save(TAbstractFile* outfile)
 {
-    outfile->write(&m_playerId, 1);
-    if (outfile->write(&m_currentBoat->id, 1) != 1)
-        return false;
-    write_char(outfile, m_previousOccupied);
-    write_char(outfile, m_occupied);
-    write_short(outfile, m_previousOccupyingHero);
-    write_short(outfile, m_occupyingHero);
-    return true;
+    return type_event_record::save(outfile) && Era::writeCount(outfile, m_boatId) &&
+        write_char(outfile, m_previousOccupied) && write_char(outfile, m_occupied) &&
+        write_short(outfile, m_previousOccupyingHero) && write_short(outfile, m_occupyingHero);
 }
 
 void type_record_hide_boat::replay(bool draw)
 {
-    m_currentBoat->occupied = m_occupied;
-    m_currentBoat->occupying_hero = m_occupyingHero;
-    m_currentBoat->restore_cell();
+    boat* const vessel = currentBoat();
+    vessel->occupied = m_occupied;
+    vessel->occupying_hero = m_occupyingHero;
+    vessel->restore_cell();
     if (draw) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen();
     }
 }
 
-// The boat wrapper widens its unsigned byte ID for obscure_cell.
+// The boat wrapper widens its ID for obscure_cell.
 void type_record_hide_boat::undo()
 {
-    m_currentBoat->occupied = m_previousOccupied;
-    m_currentBoat->occupying_hero = m_previousOccupyingHero;
-    m_currentBoat->obscure_cell();
+    boat* const vessel = currentBoat();
+    vessel->occupied = m_previousOccupied;
+    vessel->occupying_hero = m_previousOccupyingHero;
+    vessel->obscure_cell();
 }
 
 type_record_show_boat::type_record_show_boat(boat* _current_boat,
@@ -362,6 +374,13 @@ type_record_show_boat::type_record_show_boat(boat* _current_boat,
 {
     m_previousLocation = _current_boat->get_location();
     m_location = _location;
+    // CreateBoat records the event before it allocates the boat. In ERA
+    // 0x49C5AE reads a byte left uninitialized at 0x4BAF87. The hot-seat
+    // build uses 1 here. Keep a new boat unavailable to Summon Boat on
+    // rewind, when it has no square yet. Existing boats keep their flag.
+    if (Era::plugins() && !_current_boat->allocated && _current_boat->mapX == -1 &&
+        _current_boat->mapY == -1 && _current_boat->mapZ == -1)
+        m_previousOccupied = true;
 }
 
 type_event_record* type_record_show_boat::create()
@@ -388,21 +407,19 @@ bool type_record_show_boat::load(TAbstractFile* infile, i32 version)
 
 bool type_record_show_boat::save(TAbstractFile* outfile)
 {
-    type_record_hide_boat::save(outfile);
-    outfile->write(&m_location, sizeof(m_location));
-    if (outfile->write(&m_previousLocation, sizeof(m_previousLocation))
-            != sizeof(m_previousLocation))
-        return false;
-    return true;
+    return type_record_hide_boat::save(outfile) &&
+        outfile->write(&m_location, sizeof(m_location)) == sizeof(m_location) &&
+        outfile->write(&m_previousLocation, sizeof(m_previousLocation)) == sizeof(m_previousLocation);
 }
 
 void type_record_show_boat::replay(bool draw)
 {
-    m_currentBoat->occupied = m_occupied;
-    m_currentBoat->mapX = m_location.x;
-    m_currentBoat->mapY = m_location.y;
-    m_currentBoat->mapZ = m_location.z;
-    m_currentBoat->obscure_cell();
+    boat* const vessel = currentBoat();
+    vessel->occupied = m_occupied;
+    vessel->mapX = m_location.x;
+    vessel->mapY = m_location.y;
+    vessel->mapZ = m_location.z;
+    vessel->obscure_cell();
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
@@ -412,11 +429,12 @@ void type_record_show_boat::replay(bool draw)
 
 void type_record_show_boat::undo()
 {
-    m_currentBoat->occupied = m_previousOccupied;
-    m_currentBoat->restore_cell();
-    m_currentBoat->mapX = m_previousLocation.x;
-    m_currentBoat->mapY = m_previousLocation.y;
-    m_currentBoat->mapZ = m_previousLocation.z;
+    boat* const vessel = currentBoat();
+    vessel->occupied = m_previousOccupied;
+    vessel->restore_cell();
+    vessel->mapX = m_previousLocation.x;
+    vessel->mapY = m_previousLocation.y;
+    vessel->mapZ = m_previousLocation.z;
 }
 
 type_record_erase::type_record_erase(type_point _location,
@@ -910,7 +928,10 @@ void game::SetVisibility(const i32 startX, const i32 startY, const i32 z,
     type_record_shroud* record;
     RECT rect;
 
-    if (whichPlayer < 0 || whichPlayer >= kNumPlayers)
+    // A mod may assign a hero to a player before placing them on the
+    // map. Such a hero cannot reveal a layer while alliances change.
+    if (whichPlayer < 0 || whichPlayer >= kNumPlayers ||
+        !mapExtra || u32(z) >= GetNumMapLevels())
         return;
 
     teamMask = GetTeamMask(whichPlayer);
@@ -970,6 +991,8 @@ void game::ResetVisibility(i32 start_x, i32 start_y, i32 z, i32 whichPlayer,
     type_record_shroud* record;
     RECT rect;
 
+    if (!mapExtra || u32(z) >= GetNumMapLevels())
+        return;
     if (whichPlayer != NO_PLAYER)
         enemyMask |= GetTeamMask(whichPlayer);
 
@@ -1003,8 +1026,13 @@ void game::ResetVisibility(i32 start_x, i32 start_y, i32 z, i32 whichPlayer,
     }
 }
 
+// For discardSiteChanges: none of the moves stays.
+enum { AllMoves = -1 };
+
 void game::clear_event_records()
 {
+    if (this == gpGame)
+        Era::discardSiteChanges(AllMoves);
     i32 i = recorded_events.size();
     while (i-- != 0)
         delete recorded_events[i];
@@ -1027,6 +1055,8 @@ void game::clear_event_records(char player_id)
     for (i32 j = 0; j < end; j++)
         delete recorded_events[j];
     recorded_events.erase(recorded_events.begin(), recorded_events.begin() + end);
+    if (this == gpGame)
+        Era::discardSiteChanges(end);
 }
 
 // A click or key press skips the animation. Replay still applies
@@ -1053,9 +1083,13 @@ void game::play_recorded_events()
         }
     }
 
+    Era::beginSiteReplay();
     i = recorded_events.size();
-    while (i--)
+    while (i--) {
+        Era::replaySites(i + 1, true);
         recorded_events[i]->undo();
+    }
+    Era::replaySites(0, true);
 
     // Retail bug: only the map view is drawn again, here and in most of the
     // records. The minimap keeps the newer flags and fog until the replay
@@ -1070,14 +1104,21 @@ void game::play_recorded_events()
     i32 old_speed = gConfig.walkSpeed[0];
     u8 was_blacked_out = gConfig.BlackoutComputer != 0;
     // A replay must show even the moves hidden during the computer's turn.
-    if (old_speed > TSystemOptionsWindow::HERO_SPEED_JUMP)
-        gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
+    i32 fastest = Era::replaySpeed(TSystemOptionsWindow::HERO_SPEED_JUMP);
+    if (old_speed > fastest)
+        gConfig.walkSpeed[0] = fastest;
     gConfig.BlackoutComputer = 0;
 
+    if (size)
+        Era::replaySites(0, false);
     for (i = 0; i < size; i++) {
         draw = !cancelled
             && recorded_events[i]->get_player_id() != current_player;
         recorded_events[i]->replay(draw);
+        if (Era::replaySites(i + 1, false)) {
+            gpAdvManager->CompleteDraw(false);
+            gpAdvManager->UpdateScreen();
+        }
 
         msg = gpInputManager->GetEvent();
         if (msg.id != MESSAGE_NONE) {
@@ -1091,6 +1132,7 @@ void game::play_recorded_events()
         }
     }
 
+    Era::endSiteReplay();
     gbInReplay = false;
     bShowIt = 1;
     set_player(current_player);
@@ -1133,11 +1175,10 @@ bool game::load_recorded_events(TAbstractFile* infile, i32 version)
         type_record_shroud::create
     };
     i32 count;
-    if (infile->read(&count, sizeof(count)) != sizeof(count))
+    if (infile->read(&count, sizeof(count)) != sizeof(count) || count < 0)
         return false;
 
     clear_event_records();
-    recorded_events.reserve(count);
 
     u8 type;
     type_event_record* record;
@@ -1147,9 +1188,13 @@ bool game::load_recorded_events(TAbstractFile* infile, i32 version)
         if (type <= const_record_none || type > const_record_shroud)
             return false;
         record = (*create_funcs[type])();
-        // Retail bug: on failure the new record is neither queued nor freed.
-        if (!record->load(infile, version))
+        if (!record->load(infile, version)) {
+            // Retail bug: on failure the new record is neither queued nor freed.
+            // Release it for the extended replay format.
+            if (version >= SAVE_FORMAT_WIDE_POOLS)
+                delete record;
             return false;
+        }
         recorded_events.push_back(record);
     }
     return true;
@@ -1157,12 +1202,12 @@ bool game::load_recorded_events(TAbstractFile* infile, i32 version)
 
 bool game::save_recorded_events(TAbstractFile* outfile)
 {
-    i32 count = recorded_events.size();
-    outfile->write(&count, sizeof(count));
+    const i32 count = Era::eventsToSave(recordedEventCount());
+    if (outfile->write(&count, sizeof(count)) != sizeof(count))
+        return false;
     for (i32 i = 0; i < count; ++i) {
         u8 type = recorded_events[i]->get_type();
-        outfile->write(&type, 1);
-        if (!recorded_events[i]->save(outfile))
+        if (outfile->write(&type, 1) != 1 || !recorded_events[i]->save(outfile))
             return false;
     }
     return true;

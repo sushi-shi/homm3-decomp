@@ -25,8 +25,18 @@ enum EGamePathSize {
 // The save version covers the player, hero and campaign records.
 // The embedded map has its own format number.
 //
-//   version    16..18   19..24   25..30       31..39        40..42
+//   version    16..18   19..24   25..30       31..39        40..43
 //   product     RoE      gap       AB     Shadow of Death   in file
+//
+// Version 43 is version 42 with two changes. ERA writes it for every game with
+// scripts, and for a map with more than 255 signs, mines, garrisons or boats:
+//
+//   header   length (4)   choice of the scripts   the rest
+//                         and their options       with counts of 4 bytes
+//                         (era_choice.h)          instead of 1
+//
+// The counts are those of signs, mines, garrisons and boats, and the number of
+// a boat.
 //
 // The header reader and the file list both reject versions 19 through 24.
 // Some revisions change several independent records at once.
@@ -53,6 +63,7 @@ enum EGamePathSize {
 #define SAVE_FORMAT_PRODUCT_FIELD 40
 #define SAVE_FORMAT_GRAIL_FINDER 41
 #define SAVE_FORMAT_TIMED_EVENT_HUMANS 42
+#define SAVE_FORMAT_WIDE_POOLS 43
 
 // The number of human players determines the .GM1, .GM2, etc. suffix
 // for ordinary saves.
@@ -216,7 +227,7 @@ public:
     i32 get_total_time() const;
     hero* find_hero(THeroID heroId);
     void write(TAbstractFile* outfile);
-    void read(TAbstractFile* infile, i32 saveVersion);
+    bool read(TAbstractFile* infile, i32 saveVersion);
 
     t_scenario_state& get_scenario()
     {

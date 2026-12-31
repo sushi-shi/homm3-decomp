@@ -184,10 +184,20 @@ SDL_Scancode heldKey(const SDL_KeyboardEvent& event)
     return released;
 }
 
+// The digits and the point of the keypad, which are cursor keys as well.
+bool isKeypad(SDL_Scancode scancode)
+{
+    return scancode >= SDL_SCANCODE_KP_1 && scancode <= SDL_SCANCODE_KP_PERIOD;
+}
+
 // The character the key types with the modifiers that are down, AltGr
-// among them; 0 for a key that types none. The keypad stays the game's.
+// among them; 0 for a key that types none.
 std::uint32_t typedBy(const SDL_KeyboardEvent& event)
 {
+    if (isKeypad(event.scancode)) {
+        const bool writes = (event.mod & SDL_KMOD_NUM) && !(event.mod & SDL_KMOD_SHIFT);
+        return writes ? "1234567890."[event.scancode - SDL_SCANCODE_KP_1] : 0;
+    }
     if (event.key & SDLK_SCANCODE_MASK)
         return 0;
     SDL_Keycode character = (event.mod & SDL_KMOD_CTRL) && !(event.mod & SDL_KMOD_MODE)
@@ -197,10 +207,18 @@ std::uint32_t typedBy(const SDL_KeyboardEvent& event)
     return character < 0x20 || character == 0x7f ? 0 : character;
 }
 
+// A sign of the keypad, which the game reads from its own tables although
+// the system brings its text too.
+bool isKeypadSign(SDL_Scancode scancode)
+{
+    return scancode >= SDL_SCANCODE_KP_DIVIDE && scancode <= SDL_SCANCODE_KP_PLUS;
+}
+
 SDL_Window* g_window = nullptr;
 SDL_Renderer* g_renderer = nullptr;
 SDL_Texture* g_texture = nullptr;
-std::vector<std::uint16_t> g_screen(kWidth * kHeight);
+ScreenFormat g_format;
+std::vector<std::uint16_t> g_screen(g_format.width * g_format.height);
 bool g_dirty = true;
 std::uint64_t g_changedAt = 0;
 bool g_minimized = false;
@@ -210,7 +228,16 @@ std::deque<InputEvent> g_events;
 bool g_shiftDown = false;
 bool g_controlDown = false;
 bool g_altDown = false;
-ScreenPoint g_pointer = { kWidth / 2, kHeight / 2 };
+bool g_keyDown[keyF12 + 1];
+char g_keypadTyped[keyF12 + 1];
+bool g_buttonDown[buttonMiddle + 1];
+ScreenPoint g_pointer = { g_format.width / 2, g_format.height / 2 };
+
+// The input method (followInputMethod): whether it holds a word that is not
+// ready, and whether the next text is that of the last key, which the game
+// has already.
+bool g_composing = false;
+bool g_textOfKey = false;
 
 struct Replay {
     std::vector<ReplayAction> actions;
@@ -282,11 +309,30 @@ void moveTo(i32 x, i32 y)
 
 // A press is one more reading of the clock: recordings were made with it,
 // and they repeat only with the same number of readings (../Window.cpp).
-void press(InputKind kind, i32 x, i32 y)
+void press(InputKind kind, Button button, i32 x, i32 y)
 {
     moveTo(x, y);
     host::ticks();
+    g_buttonDown[button] = true;
     pointerEvent(kind, x, y);
+}
+
+void release(InputKind kind, Button button, i32 x, i32 y)
+{
+    moveTo(x, y);
+    g_buttonDown[button] = false;
+    pointerEvent(kind, x, y);
+}
+
+void holdKey(Key key, bool down)
+{
+    if (key == keyLeftShift || key == keyRightShift)
+        g_shiftDown = down;
+    else if (key == keyControl)
+        g_controlDown = down;
+    else if (key == keyAlt)
+        g_altDown = down;
+    g_keyDown[key] = down;
 }
 
 void keyEvent(SDL_Scancode scancode, bool down, u32 typed)
@@ -294,16 +340,15 @@ void keyEvent(SDL_Scancode scancode, bool down, u32 typed)
     const std::optional<Key> key = lookUp(scancode);
     if (!key)
         return;
-    if (*key == keyLeftShift || *key == keyRightShift)
-        g_shiftDown = down;
-    else if (*key == keyControl)
-        g_controlDown = down;
-    else if (*key == keyAlt)
-        g_altDown = down;
+    holdKey(*key, down);
+    // The game reads the keypad from its own tables.
+    const bool keypad = isKeypad(scancode);
+    if (down)
+        g_keypadTyped[*key] = keypad ? static_cast<char>(typed) : '\0';
     InputEvent event = {};
     event.kind = down ? inputKeyDown : inputKeyUp;
     event.key = *key;
-    event.typed = typed;
+    event.typed = keypad ? 0 : typed;
     g_events.push_back(event);
 }
 
@@ -322,18 +367,27 @@ void apply(const ReplayAction& action)
         pointerEvent(inputPointerMove, action.x, action.y);
         break;
     case ReplayAction::Kind::LeftDown:
-        press(inputLeftDown, action.x, action.y);
+        press(inputLeftDown, buttonLeft, action.x, action.y);
         break;
     case ReplayAction::Kind::LeftUp:
-        moveTo(action.x, action.y);
-        pointerEvent(inputLeftUp, action.x, action.y);
+        release(inputLeftUp, buttonLeft, action.x, action.y);
         break;
     case ReplayAction::Kind::RightDown:
-        press(inputRightDown, action.x, action.y);
+        press(inputRightDown, buttonRight, action.x, action.y);
         break;
     case ReplayAction::Kind::RightUp:
+        release(inputRightUp, buttonRight, action.x, action.y);
+        break;
+    case ReplayAction::Kind::MiddleDown:
+        press(inputMiddleDown, buttonMiddle, action.x, action.y);
+        break;
+    case ReplayAction::Kind::MiddleUp:
+        release(inputMiddleUp, buttonMiddle, action.x, action.y);
+        break;
+    case ReplayAction::Kind::Wheel:
         moveTo(action.x, action.y);
-        pointerEvent(inputRightUp, action.x, action.y);
+        pointerEvent(inputWheel, action.x, action.y);
+        g_events.back().notches = action.notches;
         break;
     case ReplayAction::Kind::KeyDown:
     case ReplayAction::Kind::KeyUp: {
@@ -345,6 +399,10 @@ void apply(const ReplayAction& action)
         keyEvent(scancode, down, down ? action.typed : 0);
         break;
     }
+    case ReplayAction::Kind::Text:
+        windowEvent(inputText);
+        g_events.back().typed = action.typed;
+        break;
     case ReplayAction::Kind::Shot: {
         std::string path = g_shotPrefix + action.name + ".bmp";
         if (g_shotPrefix.empty())
@@ -469,9 +527,42 @@ ReplayAction hostAction(ReplayAction::Kind kind, i32 x = 0, i32 y = 0)
 {
     ReplayAction action;
     action.kind = kind;
-    action.x = std::clamp(x, 0, kWidth - 1);
-    action.y = std::clamp(y, 0, kHeight - 1);
+    action.x = std::clamp(x, 0, g_format.width - 1);
+    action.y = std::clamp(y, 0, g_format.height - 1);
     return action;
+}
+
+// The screen's pixel under a place in the window. The pointer is at the
+// centre of its window pixel, which shows the game's pixel that the
+// nearest-neighbour scaling sampled there. Outside the picture it is
+// outside the screen too.
+ScreenPoint screenPixel(float x, float y)
+{
+    SDL_RenderCoordinatesFromWindow(g_renderer, x + 0.5f, y + 0.5f, &x, &y);
+    return { static_cast<i32>(SDL_floorf(x)), static_cast<i32>(SDL_floorf(y)) };
+}
+
+std::optional<Button> buttonOf(u8 button)
+{
+    switch (button) {
+    case SDL_BUTTON_LEFT: return buttonLeft;
+    case SDL_BUTTON_RIGHT: return buttonRight;
+    case SDL_BUTTON_MIDDLE: return buttonMiddle;
+    }
+    return std::nullopt;
+}
+
+// Whether a pressed key goes to the input method and not to the game. The
+// key that begins a word comes before the news of the word, which then
+// waits behind it.
+bool takenByInputMethod()
+{
+    if (!SDL_TextInputActive(g_window))
+        return false;
+    SDL_Event next;
+    return g_composing
+        || (SDL_PeepEvents(&next, 1, SDL_PEEKEVENT, SDL_EVENT_KEY_DOWN, SDL_EVENT_TEXT_INPUT) == 1
+            && next.type == SDL_EVENT_TEXT_EDITING && next.edit.text[0]);
 }
 
 // With a person at the controls the host's events are read at most once
@@ -538,39 +629,63 @@ void hostEvents()
             ReplayAction action = hostAction(event.key.down ? ReplayAction::Kind::KeyDown
                                                             : ReplayAction::Kind::KeyUp);
             action.name = SDL_GetScancodeName(scancode);
-            if (event.key.down)
+            if (event.key.down) {
+                if (takenByInputMethod())
+                    break;
                 action.typed = typedBy(event.key);
+                g_textOfKey = action.typed || isKeypadSign(event.key.scancode);
+            }
             hostInput(action);
             break;
         }
-        case SDL_EVENT_MOUSE_MOTION:
+        case SDL_EVENT_TEXT_EDITING:
+            g_composing = event.edit.text[0] != '\0';
+            break;
+        case SDL_EVENT_TEXT_INPUT: {
+            g_composing = false;
+            const bool known = g_textOfKey;
+            g_textOfKey = false;
+            const char* text = event.text.text;
+            while (const std::uint32_t character = known ? 0 : SDL_StepUTF8(&text, nullptr)) {
+                ReplayAction action = hostAction(ReplayAction::Kind::Text);
+                action.typed = character;
+                hostInput(action);
+            }
+            break;
+        }
+        // Outside the letterboxed picture the pointer holds to its edge
+        // (hostAction).
+        case SDL_EVENT_MOUSE_MOTION: {
+            const ScreenPoint place = screenPixel(event.motion.x, event.motion.y);
+            hostInput(hostAction(ReplayAction::Kind::Move, place.x, place.y));
+            break;
+        }
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP: {
-            // Render coordinates are the 800x600 screen's; outside the
-            // letterboxed picture they hold to its edge. The pointer is at
-            // the centre of its window pixel, which shows the game's pixel
-            // that the nearest-neighbour scaling sampled there.
-            if (event.type == SDL_EVENT_MOUSE_MOTION) {
-                event.motion.x += 0.5f;
-                event.motion.y += 0.5f;
-            } else {
-                event.button.x += 0.5f;
-                event.button.y += 0.5f;
-            }
-            SDL_ConvertEventToRenderCoordinates(g_renderer, &event);
-            float fx = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.x : event.button.x;
-            float fy = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.y : event.button.y;
-            i32 x = static_cast<i32>(SDL_floorf(fx));
-            i32 y = static_cast<i32>(SDL_floorf(fy));
-            if (event.type == SDL_EVENT_MOUSE_MOTION) {
-                hostInput(hostAction(ReplayAction::Kind::Move, x, y));
-            } else if (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT) {
-                bool right = event.button.button == SDL_BUTTON_RIGHT;
-                bool down = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
-                hostInput(hostAction(right ? (down ? ReplayAction::Kind::RightDown : ReplayAction::Kind::RightUp)
-                                           : (down ? ReplayAction::Kind::LeftDown : ReplayAction::Kind::LeftUp),
-                                     x, y));
-            }
+            static const ReplayAction::Kind kKinds[][2] = {
+                { ReplayAction::Kind::LeftUp, ReplayAction::Kind::LeftDown },
+                { ReplayAction::Kind::RightUp, ReplayAction::Kind::RightDown },
+                { ReplayAction::Kind::MiddleUp, ReplayAction::Kind::MiddleDown },
+            };
+            const std::optional<Button> button = buttonOf(event.button.button);
+            const ScreenPoint place = screenPixel(event.button.x, event.button.y);
+            if (button)
+                hostInput(hostAction(kKinds[*button][event.type == SDL_EVENT_MOUSE_BUTTON_DOWN],
+                                     place.x, place.y));
+            break;
+        }
+        // A touchpad turns the wheel by parts of a notch.
+        case SDL_EVENT_MOUSE_WHEEL: {
+            static float turned = 0.0f;
+            if (turned * event.wheel.y < 0.0f)
+                turned = 0.0f;
+            turned += event.wheel.y;
+            const ScreenPoint place = screenPixel(event.wheel.mouse_x, event.wheel.mouse_y);
+            ReplayAction action = hostAction(ReplayAction::Kind::Wheel, place.x, place.y);
+            action.notches = static_cast<i32>(turned);
+            turned -= action.notches;
+            if (action.notches)
+                hostInput(action);
             break;
         }
         default:
@@ -678,6 +793,11 @@ void shutdown()
     g_sdlVideo = false;
 }
 
+const ScreenFormat& format()
+{
+    return g_format;
+}
+
 std::uint16_t* screen()
 {
     return g_screen.data();
@@ -685,30 +805,53 @@ std::uint16_t* screen()
 
 i32 screenPitch()
 {
-    return kWidth * 2;
+    return g_format.width * 2;
 }
 
-bool open(const char* title, bool fullscreen)
+std::uint32_t screenColor(i32 x, i32 y)
+{
+    const std::uint32_t pixel = g_screen[static_cast<std::size_t>(y) * g_format.width + x];
+    const std::uint32_t r = pixel >> 11;
+    const std::uint32_t g = (pixel >> 5) & 0x3f;
+    const std::uint32_t b = pixel & 0x1f;
+    return ((r << 3 | r >> 2) << 16) | ((g << 2 | g >> 4) << 8) | (b << 3 | b >> 2);
+}
+
+bool open(const WindowSetup& setup)
 {
     if (g_window)
         return true;
-    const bool fills = fullscreen && !g_replay
+    g_format = setup.screen;
+    g_screen.assign(static_cast<std::size_t>(g_format.width) * g_format.height, 0);
+    g_pointer = { g_format.width / 2, g_format.height / 2 };
+    const bool fills = setup.fullScreen && !g_replay
         && system::kWindow.fullScreen == system::FullScreen::ByGame;
     const SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | system::kWindow.flags
         | (fills ? SDL_WINDOW_FULLSCREEN : 0);
-    if (!SDL_CreateWindowAndRenderer(title, kWidth, kHeight, flags, &g_window, &g_renderer)) {
+    // A window for a screen larger than the desktop's room is as large as fits.
+    i32 width = g_format.width;
+    i32 height = g_format.height;
+    const DisplayRoom room = openingRoom(true);
+    if (room.width > 0 && room.height > 0 && (width > room.width || height > room.height)) {
+        const double scale = std::min(static_cast<double>(room.width) / width,
+                                      static_cast<double>(room.height) / height);
+        width = std::max(static_cast<i32>(width * scale), 1);
+        height = std::max(static_cast<i32>(height * scale), 1);
+    }
+    if (!SDL_CreateWindowAndRenderer(setup.title, width, height, flags, &g_window, &g_renderer)) {
         host::report("window", "SDL_CreateWindowAndRenderer: %s", SDL_GetError());
         return false;
     }
-    SDL_SetRenderLogicalPresentation(g_renderer, kWidth, kHeight,
+    SDL_SetRenderLogicalPresentation(g_renderer, g_format.width, g_format.height,
                                      SDL_LOGICAL_PRESENTATION_LETTERBOX);
-    host::log("window %s, renderer %s", fills ? "full screen" : "800x600",
-              SDL_GetRendererName(g_renderer));
+    host::log("window %s, screen %dx%d, renderer %s",
+              fills ? "full screen" : (std::to_string(width) + "x" + std::to_string(height)).c_str(),
+              g_format.width, g_format.height, SDL_GetRendererName(g_renderer));
     // A full-screen game keeps the pointer on its screen; SDL lets it go while
     // the window has no focus.
     SDL_SetWindowMouseGrab(g_window, fills);
     g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
-                                  SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);
+                                  SDL_TEXTUREACCESS_STREAMING, g_format.width, g_format.height);
     if (!g_texture) {
         host::report("window", "SDL_CreateTexture: %s", SDL_GetError());
         return false;
@@ -725,6 +868,18 @@ void setFullscreen(bool fullscreen)
     if (!SDL_SetWindowFullscreen(g_window, fullscreen))
         host::report("full screen", "%s: %s", fullscreen ? "on" : "off", SDL_GetError());
     SDL_SetWindowMouseGrab(g_window, fullscreen);
+}
+
+DisplayRoom openingRoom(bool maximized)
+{
+    SDL_Rect room = { 0, 0, 0, 0 };
+    if (g_sdlVideo && !g_replay) {
+        const SDL_DisplayID display = SDL_GetPrimaryDisplay();
+        if (!(maximized ? SDL_GetDisplayUsableBounds(display, &room)
+                        : SDL_GetDisplayBounds(display, &room)))
+            host::log("the display's size: %s", SDL_GetError());
+    }
+    return { room.w, room.h };
 }
 
 bool minimized()
@@ -798,6 +953,10 @@ void traceInput(const InputEvent& event)
     case inputLeftUp: trace::event("in left-up %d %d", event.x, event.y); break;
     case inputRightDown: trace::event("in right-down %d %d", event.x, event.y); break;
     case inputRightUp: trace::event("in right-up %d %d", event.x, event.y); break;
+    case inputMiddleDown: trace::event("in middle-down %d %d", event.x, event.y); break;
+    case inputMiddleUp: trace::event("in middle-up %d %d", event.x, event.y); break;
+    case inputWheel: trace::event("in wheel %d %d %d", event.x, event.y, event.notches); break;
+    case inputText: trace::event("in text %u", event.typed); break;
     case inputKeyDown: trace::event("in key-down %d", static_cast<i32>(event.key)); break;
     case inputKeyUp: trace::event("in key-up %d", static_cast<i32>(event.key)); break;
     case inputFocusGained: trace::event("in focus 1"); break;
@@ -851,8 +1010,8 @@ bool saveScreen(const std::string& path)
     std::FILE* file = std::fopen(path.c_str(), "wb");
     if (!file)
         return false;
-    const i32 rowBytes = kWidth * 3;
-    const std::uint32_t imageBytes = rowBytes * kHeight;
+    const i32 rowBytes = (g_format.width * 3 + 3) & ~3;
+    const std::uint32_t imageBytes = rowBytes * g_format.height;
     u8 header[54] = { 'B', 'M' };
     auto put32 = [&](i32 at, std::uint32_t value) {
         for (i32 i = 0; i < 4; ++i)
@@ -861,23 +1020,19 @@ bool saveScreen(const std::string& path)
     put32(2, 54 + imageBytes);
     put32(10, 54);
     put32(14, 40);
-    put32(18, kWidth);
-    put32(22, kHeight);
+    put32(18, g_format.width);
+    put32(22, g_format.height);
     header[26] = 1;
     header[28] = 24;
     put32(34, imageBytes);
     std::fwrite(header, 1, sizeof(header), file);
     std::vector<u8> row(rowBytes);
-    for (i32 y = kHeight - 1; y >= 0; --y) {
-        const std::uint16_t* pixels = &g_screen[y * kWidth];
-        for (i32 x = 0; x < kWidth; ++x) {
-            std::uint16_t pixel = pixels[x];
-            i32 r = (pixel >> 11) & 0x1f;
-            i32 g = (pixel >> 5) & 0x3f;
-            i32 b = pixel & 0x1f;
-            row[x * 3 + 0] = static_cast<u8>((b << 3) | (b >> 2));
-            row[x * 3 + 1] = static_cast<u8>((g << 2) | (g >> 4));
-            row[x * 3 + 2] = static_cast<u8>((r << 3) | (r >> 2));
+    for (i32 y = g_format.height - 1; y >= 0; --y) {
+        for (i32 x = 0; x < g_format.width; ++x) {
+            const std::uint32_t color = screenColor(x, y);
+            row[x * 3 + 0] = static_cast<u8>(color);
+            row[x * 3 + 1] = static_cast<u8>(color >> 8);
+            row[x * 3 + 2] = static_cast<u8>(color >> 16);
         }
         std::fwrite(row.data(), 1, row.size(), file);
     }
@@ -897,7 +1052,42 @@ bool platform::isModifierDown(Modifier modifier)
     return false;
 }
 
+bool platform::isKeyDown(Key key)
+{
+    return window::g_keyDown[key];
+}
+
+bool platform::isButtonDown(Button button)
+{
+    return window::g_buttonDown[button];
+}
+
+char platform::keypadCharacter(Key key)
+{
+    return window::g_keypadTyped[key];
+}
+
 platform::ScreenPoint platform::pointerPosition()
 {
     return window::g_pointer;
+}
+
+// A replay brings the characters itself.
+void platform::followInputMethod(bool on, ScreenPoint place)
+{
+    if (!window::g_window || window::g_replay)
+        return;
+    window::g_composing = window::g_textOfKey = false;
+    if (!on) {
+        SDL_StopTextInput(window::g_window);
+        return;
+    }
+    float x = 0.0f;
+    float y = 0.0f;
+    SDL_RenderCoordinatesToWindow(window::g_renderer, static_cast<float>(place.x),
+                                  static_cast<float>(place.y), &x, &y);
+    const SDL_Rect area = { static_cast<i32>(x), static_cast<i32>(y), 1, 1 };
+    SDL_SetTextInputArea(window::g_window, &area, 0);
+    if (!SDL_StartTextInput(window::g_window))
+        host::log("SDL_StartTextInput: %s", SDL_GetError());
 }

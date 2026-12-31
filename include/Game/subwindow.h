@@ -32,6 +32,7 @@ public:
     i32 Height;
 
 protected:
+    void updateScreen(i32 extraColumn);
     typedef std::vector<widget*> TWidgetVector;
     TWidgetVector Widgets;
     heroWindow* ParentWindow;

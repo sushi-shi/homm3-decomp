@@ -16,6 +16,10 @@ enum EMessageId {
     MESSAGE_LEFT_BUTTON_UP = 0x10,
     MESSAGE_RIGHT_BUTTON_DOWN = 0x20,
     MESSAGE_RIGHT_BUTTON_UP = 0x40,
+    // Only ERA uses the middle button. codeX and codeY are its place, as for
+    // the other buttons.
+    MESSAGE_MIDDLE_BUTTON_DOWN = 0x80,
+    MESSAGE_MIDDLE_BUTTON_UP = 0x100,
     MESSAGE_WIDGET = 0x200,
     // MainLoop tests this bit in forwarded messages before reading codeX.
     MESSAGE_EXECUTIVE = 0x4000

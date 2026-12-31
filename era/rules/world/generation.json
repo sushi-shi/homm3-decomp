@@ -1,0 +1,194 @@
+{
+  "world_generation": {
+    "description": "Generate WoG maps with the selected adventure sites, banks and dwellings. Set object limits and prices in Generation Settings, and choose starting heroes for each player.",
+    "media": "wog",
+    "definitions": {
+      "creatures": {"iceElemental": {"tier": 3}, "magmaElemental": {"tier": 5}, "energyElemental": {"tier": 4}},
+      "content": [
+        {"place": "RMG.objectGeneration.9", "enabled": false},
+        {"place": "RMG.objectGeneration.10", "enabled": false},
+        {"place": "RMG.objectGeneration.16", "zone": 5},
+        {"place": "RMG.objectGeneration.16.11", "value": 1500, "density": 80},
+        {"place": "RMG.objectGeneration.16.12", "value": 1000, "density": 100},
+        {"place": "RMG.objectGeneration.16.13", "enabled": false, "value": 15000, "density": 50},
+        {"place": "RMG.objectGeneration.16.14", "enabled": false, "value": 15000, "density": 50},
+        {"place": "RMG.objectGeneration.16.15", "enabled": false, "value": 15000, "density": 50},
+        {"place": "RMG.objectGeneration.16.16", "enabled": false, "value": 15000, "density": 50},
+        {"place": "RMG.objectGeneration.16.17", "value": 1500, "density": 80},
+        {"place": "RMG.objectGeneration.16.18", "value": 1500, "density": 80},
+        {"place": "RMG.objectGeneration.16.19", "value": 1500, "density": 80},
+        {"place": "RMG.objectGeneration.16.20", "value": 1500, "density": 80},
+        {"place": "RMG.objectGeneration.16.21", "value": 2500, "density": 100, "properties": [
+          "SANCT_WT.def 001111110011111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 100000000 100000000 16 21 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.24", "value": 5000, "density": 50, "properties": [
+          "avmnsion.def 000111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 16 24 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.25", "enabled": false, "value": 1500, "density": 100, "properties": [
+          "avbone02.def 000111110011111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000010000 16 25 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.26", "value": 4000, "density": 20, "properties": [
+          "avredtwr.def 110111111101111111111111111111111111111111111111 001000000000000000000000000000000000000000000000 111111111 011111111 16 26 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.27", "value": 1500, "density": 100, "properties": [
+          "avblktwr.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011100011 16 27 0 0",
+          "avblktgr.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000010100 16 27 0 0",
+          "avblktsn.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 16 27 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.28", "enabled": false, "value": 7000, "density": 100, "properties": [
+          "avivtow1.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000001000 16 28 0 0",
+          "avivtow2.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000000010 16 28 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.29", "value": 1500, "density": 100, "properties": [
+          "avcmetry.def 000111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 011000001 011000001 16 29 0 0",
+          "avcmetrs.def 000111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 000001000 000001000 16 29 0 0",
+          "avcmetrh.def 000111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 000110100 000110100 16 29 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.30", "value": 3500, "density": 80, "properties": [
+          "AVXbnk90.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011110111 16 30 0 0",
+          "AVXbnk9s.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000001000 16 30 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.16.31", "value": 9500, "density": 70, "properties": [
+          "AVXbnk80.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 16 31 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.17.95", "properties": [
+          "ZAVG173.def 001111110011111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 17 95 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.17.96", "properties": [
+          "ZAVG192.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 17 96 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.17.97", "properties": [
+          "ZAVG193.def 001111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 17 97 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.17.98", "properties": [
+          "ZAVG194.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 17 98 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.17.99", "properties": [
+          "ZAVG195.def 000111110001111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 17 99 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.17.100", "properties": [
+          "ZAVG196.def 001111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 17 100 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.20", "density": 20},
+        {"place": "RMG.objectGeneration.20.0", "enabled": true},
+        {"place": "RMG.objectGeneration.20.1", "enabled": true},
+        {"place": "RMG.objectGeneration.55", "zone": 4},
+        {"place": "RMG.objectGeneration.57", "zone": 1},
+        {"place": "RMG.objectGeneration.63", "zone": 1, "map": 256},
+        {"place": "RMG.objectGeneration.63.0", "zone": 3},
+        {"place": "RMG.objectGeneration.63.2", "value": 4000, "density": 80, "feature": "potion_fountains"},
+        {"place": "RMG.objectGeneration.63.3", "value": 7000, "density": 60, "zone": 3, "feature": "mysterious_dwelling"},
+        {"place": "RMG.objectGeneration.63.8", "value": 4000, "density": 100, "feature": "junk_merchant"},
+        {"place": "RMG.objectGeneration.63.9", "value": 8000, "density": 40, "feature": "arcane_tower"},
+        {"place": "RMG.objectGeneration.63.10", "value": 9000, "density": 30, "feature": "sphinxes"},
+        {"place": "RMG.objectGeneration.63.11", "value": 9000, "density": 30, "feature": "sphinxes"},
+        {"place": "RMG.objectGeneration.63.12", "value": 9000, "density": 30, "feature": "sphinxes"},
+        {"place": "RMG.objectGeneration.63.13", "value": 9000, "density": 30, "feature": "sphinxes"},
+        {"place": "RMG.objectGeneration.63.14", "value": 9000, "density": 30, "feature": "magic_mushrooms"},
+        {"place": "RMG.objectGeneration.63.15", "value": 10000, "density": 20, "feature": "death_chamber"},
+        {"place": "RMG.objectGeneration.63.18", "value": 9000, "density": 30, "feature": "magic_mushrooms"},
+        {"place": "RMG.objectGeneration.63.20", "value": 10000, "density": 20, "feature": "transformation_altar"},
+        {"place": "RMG.objectGeneration.63.21", "value": 10000, "density": 20, "feature": "summoning_stones"},
+        {"place": "RMG.objectGeneration.63.22", "value": 9000, "density": 30, "feature": "forgotten_shrine"},
+        {"place": "RMG.objectGeneration.63.23", "value": 9000, "density": 30, "feature": "magic_mushrooms"},
+        {"place": "RMG.objectGeneration.63.24", "value": 4000, "density": 50, "feature": "alms_house"},
+        {"place": "RMG.objectGeneration.63.29", "value": 9000, "density": 30, "feature": "magic_mushrooms"},
+        {"place": "RMG.objectGeneration.63.32", "value": 8000, "density": 30, "feature": "battle_academy"},
+        {"place": "RMG.objectGeneration.63.33", "value": 8000, "density": 30, "feature": "palace_of_dreams"},
+        {"place": "RMG.objectGeneration.63.48", "value": 3000, "density": 100, "feature": "potion_fountains"},
+        {"place": "RMG.objectGeneration.63.50", "value": 10000, "density": 20, "feature": "living_skull"},
+        {"place": "RMG.objectGeneration.63.51", "value": 10000, "density": 30, "feature": "market_of_time"},
+        {"place": "RMG.objectGeneration.63.52", "value": 5000, "density": 50, "feature": "artificer"},
+        {"place": "RMG.objectGeneration.63.57", "value": 6000, "density": 30, "zone": 2, "feature": "adventure_cave"},
+        {"place": "RMG.objectGeneration.63.62", "value": 10000, "density": 30, "zone": 3, "feature": "school_of_wizardry"},
+        {"place": "RMG.objectGeneration.63.65", "value": 10000, "density": 30, "feature": "emerald_tower"},
+        {"place": "RMG.objectGeneration.63.66", "value": 9000, "density": 40, "feature": "mirror"},
+        {"place": "RMG.objectGeneration.84", "zone": 5},
+        {"place": "RMG.objectGeneration.88.0", "zone": 6},
+        {"place": "RMG.objectGeneration.89", "zone": 4},
+        {"place": "RMG.objectGeneration.90", "zone": 3},
+        {"place": "RMG.objectGeneration.93.1", "zone": 6, "map": 96},
+        {"place": "RMG.objectGeneration.93.2", "zone": 5, "map": 64},
+        {"place": "RMG.objectGeneration.93.3", "zone": 4, "map": 48},
+        {"place": "RMG.objectGeneration.93.4", "value": 5000, "zone": 3, "map": 32},
+        {"place": "RMG.objectGeneration.93.5", "value": 8000, "zone": 2, "map": 24},
+        {"place": "RMG.objectGeneration.93.6", "value": 12500, "zone": 1, "map": 16},
+        {"place": "RMG.objectGeneration.95", "zone": 2},
+        {"place": "RMG.objectGeneration.97", "zone": 1},
+        {"place": "RMG.objectGeneration.99", "zone": 1},
+        {"place": "RMG.objectGeneration.100", "zone": 4},
+        {"place": "RMG.objectGeneration.102", "zone": 5},
+        {"place": "RMG.objectGeneration.109", "zone": 4},
+        {"place": "RMG.objectGeneration.112", "zone": 4},
+        {"place": "RMG.objectGeneration.142.0", "value": 2250, "density": 30, "zone": 1, "properties": [
+          "avwrhswd.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 0 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.142.1", "value": 2500, "density": 30, "zone": 1, "properties": [
+          "avwrhsmc.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 1 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.142.2", "value": 2250, "density": 30, "zone": 1, "properties": [
+          "avwrhsor.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 2 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.142.3", "value": 2500, "density": 30, "zone": 1, "properties": [
+          "avwrhssf.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 3 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.142.4", "value": 2500, "density": 30, "zone": 1, "properties": [
+          "avwrhscr.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 4 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.142.5", "value": 2500, "density": 30, "zone": 1, "properties": [
+          "avwrhsgm.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 5 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.142.6", "value": 6000, "density": 30, "zone": 1, "properties": [
+          "avwrhsgl.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 6 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.142.7", "value": 6000, "density": 30, "zone": 1, "properties": [
+          "avwrhsmt.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 142 7 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.144.2", "value": 3000, "density": 50, "map": 32, "properties": [
+          "AVSmgarn.def 000111110001111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 144 2 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.144.6", "value": 1500, "density": 50, "zone": 2, "map": 32, "properties": [
+          "AVXgazeb.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 144 6 0 0"
+        ]},
+        {"place": "RMG.objectGeneration.213", "value": 1000, "density": 50, "zone": 1},
+        {"place": "RMG.objectGeneration.213.0", "enabled": true},
+        {"place": "RMG.wog", "properties": [
+          "AVSidol0.def 011111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011110111 38 0 0 0",
+          "Z358O2.def 011111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000001000 38 0 0 0",
+          "AVSlibr0.def 000011110011111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011110111 41 0 0 0",
+          "Z358O3.def 000011110011111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 41 0 0 0",
+          "AVXtvrn0.def 001111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011110111 95 0 0 0",
+          "Z358O7.def 001111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 95 0 0 0",
+          "AVSgzbo0.def 011111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011110111 100 0 0 0",
+          "Z358O1.def 011111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000001000 100 0 0 0",
+          "Z358O6.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 102 0 0 0",
+          "AvTCave.def 000111111011111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 011111111 011110111 103 0 0 0",
+          "z358o5.def 000111111011111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 011111111 000001000 103 0 0 0",
+          "AVMwndd0.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011110111 112 0 0 0",
+          "AVSwtch0.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011110111 113 0 0 0",
+          "Z358O4.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 113 0 0 0"
+        ]},
+        {"place": "RMG.wog fix lite", "properties": [
+          "sfzerk.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 63 66 1 0",
+          "AVSutop0.def 100011111000001100001111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011110111 25 0 0 0",
+          "UtopiaSN.def 100011111000001100001111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 25 0 0 0",
+          "UtopiaWt.def 100011111000001100001111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 100000000 25 0 0 0",
+          "AVXhils0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000000010 35 0 0 0",
+          "AVXhilm0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000010000 35 0 0 0",
+          "AVXhilr0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000100000 35 0 0 0",
+          "AVXhilu0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 001000000 35 0 0 0",
+          "AVXhill0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 010000000 35 0 0 0",
+          "AVXgyne0.def 000111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000000101 84 0 0 0",
+          "AVXgysw0.def 000111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000010000 84 0 0 0",
+          "AVXstbl1.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000001000 94 0 0 0",
+          "AVStmpl0.def 001111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011110111 96 0 0 0",
+          "AVStmpl1.def 001111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 96 0 0 0",
+          "AVSuniv0.def 000011110000111110001111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011110111 104 0 0 0",
+          "AVSuniv1.def 000011110000111110001111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000001000 104 0 0 0",
+          "AVXtomb0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011110111 108 0 0 0",
+          "AVXtomb1.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 000001000 108 0 0 0"
+        ]}
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+#include "era.h"
 #include "text.h"
 #include "includes.h"
 
@@ -28,7 +29,6 @@
 #include "winmgr.h"
 #include "messages.h"
 #include "owntext.h"
-#include "Platform/Random.h"
 #include "packed_words.h"
 
 // A quest supplies its tests, dialogs and payment. The map object
@@ -56,7 +56,7 @@ std::string joinTextList(const std::vector<std::string>& items)
 type_quest::type_quest(bool seerHut)
 {
     m_seerHut = seerHut;
-    m_textVariant = platform::msvcRand() % kNumQuestTextVariants;
+    m_textVariant = GameRand() % kNumQuestTextVariants;
     m_limit = QUEST_NO_DEADLINE;
 }
 
@@ -615,7 +615,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, i32 textVariant)
 {
     m_artifacts.push_back(artifact);
     m_textVariant = textVariant;
-    gpGame->reservedArtifactInfo[artifact] = true;
+    gpGame->reserveArtifact(artifact);
     update();
 }
 
@@ -718,7 +718,7 @@ void type_artifact_quest::read_definition(TAbstractFile* file)
     for (i32 i = 0; i < count; i++) {
         artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
-        gpGame->reservedArtifactInfo[artifact] = true;
+        gpGame->reserveArtifact(artifact);
     }
     type_quest::read_definition(file);
 }
@@ -1388,7 +1388,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             return;
 
         std::string text;
-        i32 textIndex = platform::msvcRand() % kNumQuestTextVariants;
+        i32 textIndex = GameRand() % kNumQuestTextVariants;
         text = format_string(
             g_seerHutQuestText[textIndex].m_emptyText.c_str(),
             GetName());
@@ -1542,7 +1542,7 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         // Teach a new skill if a slot is free. For an existing skill,
         // grant only enough levels to reach the promised mastery.
         if (current_hero->SSLevel[skill] == eMasteryNone
-            && current_hero->numSSs < kNumSecSkillsPerHero)
+            && current_hero->numSSs < Era::maxSkills())
             current_hero->GiveSS(skill, level);
         else if (current_hero->SSLevel[skill] > eMasteryNone
                  && current_hero->SSLevel[skill] < level)
@@ -1742,7 +1742,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         // The requirement byte is signed. A value of -1 means no quest.
         i32 artifact;
-        i32 textVariant = platform::msvcRand() % kNumQuestTextVariants;
+        i32 textVariant = GameRand() % kNumQuestTextVariants;
         artifact = read_char(infile);
         if (artifact == eArtifactNone) {
             m_quest = NULL;
@@ -1834,11 +1834,16 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     for (i = 0; i < nameAvailable.size(); ++i)
         nameAvailable[i] = true;
 
-    for (i = 0; i < gpGame->worldMap.SeerHutList.size(); ++i)
+    // "Extended Object Limits.era" (0x100029F0, 0x10002AA0) lets the names begin again after
+    // each 48 huts. The game alone would divide by zero.
+    const u32 huts = gpGame->worldMap.SeerHutList.size();
+    const u32 first = Era::plugins() ? huts / nameAvailable.size() * nameAvailable.size() : 0;
+    // Exclude the huts already named in this cycle, through the previous hut.
+    for (i = first; i < huts; ++i)
         nameAvailable[gpGame->worldMap.SeerHutList[i].NameIndex] = false;
 
-    i32 pick = platform::msvcRand()
-        % (nameAvailable.size() - gpGame->worldMap.SeerHutList.size());
+    i32 pick = GameRand()
+        % (nameAvailable.size() - (huts - first));
     for (i = 0; i < nameAvailable.size(); ++i) {
         if (nameAvailable[i]) {
             if (--pick < 0)

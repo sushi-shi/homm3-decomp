@@ -1,8 +1,11 @@
+#include "era.h"
+#include "era_wallpaper.h"
 
 #include "multiplayerwindow.h"
 
 #include "border.h"
 #include "button.h"
+#include "charset.h"
 #include "csprite.h"
 
 #include "gametypewindow.h"
@@ -353,6 +356,14 @@ i32 CMPInputEdit::OnKeyPress(message& msg)
     return handled;
 }
 
+std::string CHotSeatMan::DefaultName(const char* name, i32 player)
+{
+    // The suffix shares the 20-byte field. Reserve its two bytes only
+    // when generating default names. Manual names use the entire field.
+    return std::string(name, CharacterSet::fit(name, kMaxPlayerNameLength - 2))
+        + (player == 0 ? " 1" : " 2");
+}
+
 // Hot seat accepts any two or more names. Empty slots are skipped
 // when OnOK builds the player list.
 class CHotSeatDlg : public CHeroWindowEx {
@@ -430,13 +441,21 @@ public:
         Widgets.push_back(m_rollover);
 
         AddWidgetsToMessageStream();
-        edit[0]->SetText(g_multiplayerWindow->playerName->GetText());
+        const char* name = g_multiplayerWindow->playerName->GetText();
+        const bool named = Era::installed();
+        if (named) {
+            // ERA names two players from the start, so that OK works at once.
+            for (i = 0; i < 2; ++i)
+                edit[i]->SetText(CHotSeatMan::DefaultName(name, i).c_str());
+        } else {
+            edit[0]->SetText(name);
+        }
         SetFocus(edit[0]->id);
         for (i = 0; i < kNumPlayers; i++)
             edit[i]->SetAutoDraw(true);
         widget* w = GetWidget(OKAY_ID);
         w->set_help_text(gMPHelp[2].Rollover, NULL, false);
-        w->enable(false);
+        w->enable(named);
         w = GetWidget(BACK_ID);
         w->set_help_text(gMPHelp[3].Rollover, NULL, false);
     }
@@ -619,7 +638,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
             GAMENAME_1_ID + i, font::CENTER_JUSTIFIED));
 
-    splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", widget::BITMAP_BORDER);
+    splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, Era::menuPicture("mumap.pcx"), widget::BITMAP_BORDER);
     Widgets.push_back(splash);
 
     AddWidgetsToMessageStream();

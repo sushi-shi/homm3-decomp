@@ -1,7 +1,9 @@
 #ifndef HOMM3_GZINFLATEBUF_H
 #define HOMM3_GZINFLATEBUF_H
 
+#include <stdexcept>
 #include <streambuf>
+#include <string>
 #include <zlib.h>
 
 #include "fixed_ints.h"
@@ -37,7 +39,7 @@ private:
 //                   inflate or copy
 class TGzInflateBuf : public std::streambuf {
 public:
-    TGzInflateBuf(std::streambuf* pSrcBuf);
+    TGzInflateBuf(std::streambuf* pSrcBuf, bool stopAtMember = false);
     virtual ~TGzInflateBuf();
 
 protected:
@@ -46,7 +48,9 @@ protected:
 public:
     // Malformed compressed data and incomplete mandatory fields
     // both raise this exception.
-    class TDataError;
+    struct TDataError : public std::runtime_error {
+        TDataError() : std::runtime_error(std::string()) {}
+    };
 
     std::streambuf* _m_pSrcBuf;
     z_stream _m_zstream;
@@ -56,6 +60,7 @@ public:
     bool m_isGzip;
     bool m_sourceEof;
     bool m_inflating;
+    bool m_stopAtMember;
 
 private:
     i32 _getC();

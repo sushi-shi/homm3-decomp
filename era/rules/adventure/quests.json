@@ -1,0 +1,333 @@
+{
+  "adventure_cave": {
+    "media": "wog",
+    "events": {
+      "Looking": "cave_passages.look",
+      "Weighing": "cave_passages.weigh",
+      "MapPrepared": {"rule": "cave_passages.begin", "priority": 480},
+      "Visiting": [
+        {"rule": "cave_passages.visit", "priority": 0},
+        {"rule": "cave_rogues.trail", "priority": 490},
+        {"rule": "cave_journal.sell", "priority": 480}
+      ],
+      "TurnStarted": {"rule": "cave_mornings.morning", "priority": 12700},
+      "Taking": {"rule": "cave_journal.take", "priority": 480},
+      "FieldChosen": {"rule": "cave_terrain.descend", "priority": -1000},
+      "FieldLaid": {"rule": "cave_terrain.furnish", "priority": -1000},
+      "HeroFights": {"rule": "cave_terrain.muster", "priority": 1000, "when": {"side": 0}},
+      "BattleSetup": {"rule": "cave_terrain.assemble", "priority": 1000},
+      "BattleStarted": {"rule": "cave_terrain.begin", "priority": 300},
+      "RoundStarted": [
+        {"rule": "cave_terrain.threaten", "priority": 910},
+        {"rule": "cave_powers.begin", "priority": 900}
+      ],
+      "Aiming": {"rule": "cave_powers.aiming", "priority": 900},
+      "Ordered": {"rule": "cave_powers.ordered", "priority": 900},
+      "Attacked": {"rule": "cave_powers.attacked", "priority": 930}
+    },
+    "attributes": ["cost"],
+    "description": "Defeat the entrance guards and explore a cave one passage at a time. Meet rogues and hermits, fight prepared ambushes, uncover treasure and carry new powers into battle.",
+    "messages": {
+      "name": "Adventure Cave",
+      "guarded": "The passages are guarded by Infernal Troglodytes.",
+      "openPassages": "Passages still open   {count:int}",
+      "cleared": "All the chambers are empty.",
+      "sleepingRogues": "The rogues are asleep. Strike now or wake them to bargain?",
+      "rogueContract": "The rogues offer one contract per day.",
+      "fightRogues": "Fight {count:int} {troops}",
+      "seizeMine": "Seize a rival gold mine",
+      "recruitRogues": "Recruit {count:int} Rogues",
+      "orderAmbush": "Ambush {hero} next turn",
+      "orderTheft": "Steal {artifact} from {hero}",
+      "contractPrice": "{job}   {gold:int} gold",
+      "advancePayment": "The rogues demand payment in advance.",
+      "contractSigned": "The rogues accept your gold.",
+      "robRogues": "You seize the rogues' purses.",
+      "survivor": "A survivor offers to show you a hidden treasure if you spare him. Accept?",
+      "treasureClue": "Look for the treasure at this obelisk.",
+      "abandoned": "You leave the rogue to his fate.",
+      "foundArtifact": "You find an artifact. Return to a cave with room in your backpack.",
+      "mastered": "You have mastered this discipline.",
+      "studyTomorrow": "You can study again tomorrow.",
+      "healHermit": "The hermit is ill. Bring Expert First Aid, a tent, a Ring of Vitality, a Ring of Life or a Vial of Lifeblood.",
+      "clearCave": "The hermit asks you to defeat the other inhabitants of this cave first.",
+      "leaveArtifacts": "The hermit asks you to leave all artifacts behind, except your book and war machines.",
+      "study": "Study {subject} with the hermit? Lesson {lesson:int} of 3.",
+      "offerGift": "Give the hermit your {artifact}.",
+      "atMastery": "At mastery   {benefit}",
+      "lessonComplete": "The hermit will teach you more tomorrow.",
+      "challenge": "Challenge {count:int} {troops} in the {room}?",
+      "treasure": "You claim the chamber's treasure.",
+      "loot": "You claim the gold and take the {goods} to trade.",
+      "alreadyBlessed": "This pool has already blessed you this week.",
+      "dormant": "The pool is dormant.",
+      "blessing": "For the rest of the week your troops begin battle with {spell}.",
+      "hiddenCache": "You recover {goods} from the cache.",
+      "alreadyActive": "This power is already active.",
+      "needMana": "The altar requires {mana:int} spell points.",
+      "worship": "{power}. Spend {mana:int} spell points for this power until the end of the week?",
+      "offering": "The altar accepts your offering.",
+      "fullBackpack": "Make room in your backpack to collect the rogue's artifact.",
+      "collectTreasure": "You return for the rogue's treasure.",
+      "enter": "Fight 70 Infernal Troglodytes to open the cave?",
+      "passage": "Passage {number:int}   {room}",
+      "explore": "Which passage will you explore? You can return for the others.",
+      "deserted": "The chambers are deserted.",
+      "sellCargo": "Sell your {goods} for {gold:int} gold?",
+      "payment": "Your buyer hands you the gold.",
+      "keptGoods": "You keep the goods.",
+      "stillBuried": "Your pack is full. What you found stays under this stone.",
+      "falseClue": "The rogue lied. There is nothing under this stone.",
+      "trueClue": "The rogue spoke the truth! You find a buried treasure.",
+      "ambush": "{customer} hired rogues to ambush {hero}!",
+      "theft": "Rogues stole {artifact} from {hero}.",
+      "mineSeized": "Rogues have seized one of your gold mines!",
+      "poison": "Poison seeps from the walls.",
+      "voodoo": "Voodoo strips {target} of special abilities."
+    },
+    "bindings": [
+      {"rule":"quests_rates.contract","at":[{"on":"attribute","stat":"cost","allow":{"scale":true}}]}
+    ]
+  },
+  "artificer": {
+    "media": "wog",
+    "events": {
+      "Looking": "forge_orders.look",
+      "Weighing": "forge_orders.weigh",
+      "Visiting": "forge_orders.visit"
+    },
+    "attributes": ["reward", "cost", "duration"],
+    "description": "Upgrade, exchange or combine artifacts, commission a new one or sell backpack items for gold or Mithril. The Artificer takes two jobs a day. The second costs double.",
+    "messages": {
+      "name": "Artificer",
+      "time": "Two jobs a day. The second costs double. Each takes up to {movement:int} movement.",
+      "exchange": "{artifact} to {result}",
+      "order": "{{Artificer}}\n\n{job}",
+      "ingredients": "Give up",
+      "stow": "Stow {artifact}.",
+      "spend": "Spend {movement:int} movement.",
+      "noArtifacts": "You have no suitable artifacts for that service.",
+      "backpack": "{artifact}   #{slot:int}",
+      "chooseSale": "Choose a backpack artifact to sell.",
+      "chooseJob": "Choose the work to commission.",
+      "commission": "The Artificer takes two commissions each day. The second costs double.",
+      "improveWorn": "Improve a worn artifact",
+      "exchangeWorn": "Exchange a worn artifact",
+      "combine": "Combine artifacts",
+      "craft": "Craft a new artifact",
+      "sell": "Sell a backpack artifact",
+      "sellItem": "Sell {artifact} for...",
+      "goldPrice": "{gold:int} gold",
+      "mithrilPrice": "{mithril:int} Mithril",
+      "sold": "The Artificer buys your {artifact}.",
+      "price": "-{amount:int} {resource}",
+      "continue": "Continue?",
+      "packFull": "Your pack is full.",
+      "unavailable": "The order is unavailable. Check your resources and previous orders."
+    },
+    "bindings": [
+      {"name":"resale","term":{"op":"scale","n":2500},"at":[{"on":"attribute","stat":"reward"}]},
+      {"name":"gold_per_bar","term":{"op":"add","n":1000},"at":[{"on":"attribute","stat":"cost"}]},
+      {"name":"work_time","term":{"op":"add","n":100},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "death_chamber": {
+    "media": "wog",
+    "events": {
+      "MapPrepared": {"rule": "undead_court.begin", "priority": 470},
+      "DayStarted": "undead_court.dawn",
+      "Looking": "undead_court.look",
+      "Weighing": "undead_court.weigh",
+      "Visiting": "undead_court.visit",
+      "FieldChosen": {"rule": "undead_court.descend", "priority": -1000},
+      "FieldLaid": {"rule": "undead_court.furnish", "priority": -1000},
+      "BattleSetup": {"rule": "undead_court.assemble", "priority": 295},
+      "RoundStarted": {"rule": "undead_court.reinforce", "priority": 899},
+      "Ordered": {"rule": "undead_court.curse", "priority": 899}
+    },
+    "attributes": ["reward", "duration", "health", "power", "growth"],
+    "description": "Challenge the Undead King and his growing court of liches and ghosts. Claim treasure on victory. The chamber refills after the court recovers.",
+    "messages": {
+      "name": "Death Chamber",
+      "guarded": "The Undead King waits here.",
+      "recovery": "The court returns in {days:int} days.",
+      "gathered": "The court has gathered.",
+      "emptyChamber": "This chamber is empty. The Undead King returns in {days:int} days.",
+      "challenge": "Challenge the Undead King and his court?\n\nStrength   {strength:int}\nDefeat the king to stop his curses and reinforcements.",
+      "victory": "The Undead King's treasury is yours. The spirits of his fallen guard offer to join you."
+    },
+    "bindings": [
+      {"rule":"quests_rates.treasury","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"rule":"quests_rates.vitality","at":[{"on":"attribute","stat":"health","allow":{"add":true}}]},
+      {"rule":"quests_rates.might","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
+      {"rule":"quests_rates.spirits","at":[{"on":"attribute","stat":"growth","allow":{"add":true}}]},
+      {"name":"recovery_days","term":{"op":"add","n":28},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "emerald_tower": {
+    "media": "wog",
+    "events": {
+      "Looking": "tower_sacrifice.look",
+      "Weighing": "tower_sacrifice.weigh",
+      "Visiting": "tower_sacrifice.visit",
+      "Ready": "tower_sacrifice.ready",
+      "StackTurn": {"rule": "tower_sacrifice.ground", "priority": 9000}
+    },
+    "attributes": ["cost"],
+    "description": "Sacrifice troops and resources to improve their species everywhere, including enemy armies. Each tower acts once per month. Repeat lessons cost extra. Mithril unlocks special abilities.",
+    "messages": {
+      "name": "Emerald Tower",
+      "unavailable": "The wizard returns next month.",
+      "hint": "Sacrifice troops and resources to improve their entire species.",
+      "shootTwice": "Shoots twice",
+      "attack": "+5 Attack",
+      "defense": "+5 Defense",
+      "damage": "+{bonus:int} Damage",
+      "health": "+{bonus:int} Hit points",
+      "speed": "+{bonus:int} Speed",
+      "growth": "+{bonus:int} Growth",
+      "ammunition": "Increase ammunition to 24",
+      "charge": "+1 spell charge",
+      "teach": "Teach an ability",
+      "sacrifice": "{{Emerald Tower}}\n\n{benefit} for all {species}, including enemy armies.\nSacrifice {count:int} {troops}.",
+      "cost": "{species}   {count:int} sacrificed",
+      "chooseSpecies": "Which species should the wizard improve for everyone?",
+      "noTroops": "Bring enough troops for the sacrifice and keep at least one survivor. Banner stacks and the creature of the week are exempt.",
+      "chooseImprovement": "Choose an improvement for {species}.",
+      "price": "{ability}   {cost:int} Mithril",
+      "chooseAbility": "Which ability should the wizard teach?",
+      "continue": "Continue?",
+      "unaffordable": "The order is unavailable. Check your resources and previous orders."
+    },
+    "bindings": [
+      {"rule":"quests_rates.sacrifice","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}
+    ]
+  },
+  "fishing_well": {
+    "exclusive": "wellService",
+    "events": {
+      "MapPrepared": {"rule": "well_catches.begin", "priority": 490},
+      "Looking": "well_catches.look",
+      "Weighing": "well_catches.weigh",
+      "Visiting": "well_catches.visit",
+      "Visited": "well_catches.follow"
+    },
+    "attributes": ["reward", "growth"],
+    "description": "Fish after refilling spell points. Each cast spends up to 5000 movement. Draw an odd catch, a chest or a battle once per well per month. Generated maps also have tunnels.",
+    "messages": {
+      "name": "Fishing Well",
+      "randomMap": "Four different catches each month, including a tunnel.",
+      "fixedMap": "Three different catches each month.",
+      "caught": "You reel in {catchName}.",
+      "tent": "A waterproof First Aid Tent!",
+      "lostGold": "You drop {gold:int} gold down the well.",
+      "supper": "A fine fish supper raises morale.",
+      "storm": "A sudden storm dampens morale.",
+      "learnSpell": "A water spirit teaches you {spell}.",
+      "noOffer": "A gnome eyes your army, then disappears without making an offer.",
+      "sellTroops": "Sell {count:int} {troops} to a gnome for {gold:int} gold?",
+      "passenger": "An unexpected passenger offers to join you.",
+      "bowl": "For a moment you think you've caught the Grail. It's a soup bowl.",
+      "reinforcements": "{count:int} {troops} join their comrades.",
+      "resources": "You recover a cache of resources.",
+      "artifact": "You found {artifact}.",
+      "retrained": "{troops} without banners turn into {untrained}.",
+      "trapMiss": "A dart trap misses everyone.",
+      "trapHit": "Poisoned darts kill {count:int} {troops}.",
+      "scroll": "Inside is a scroll of {spell}.",
+      "recoverGold": "You recover {gold:int} gold.",
+      "challenge": "A {guardian} guards a hidden hoard in the tunnel. Attack?",
+      "noMovement": "You have no movement left for fishing.",
+      "emptyWell": "The well is fished out until next month.",
+      "castLine": "Spend up to 5000 movement to fish in the well?",
+      "sold": "The gnome pays for the troops.",
+      "openChest": "You haul up a sealed chest. Open it despite the risk of a trap?",
+      "dive": "A passage opens beneath the well. Dive in?",
+      "current": "The current carries you to another well.",
+      "hoard": "The guardian's hoard is yours."
+    },
+    "bindings": [
+      {"name":"troop_bid","term":{"op":"scale","n":30000},"at":[{"on":"attribute","stat":"reward"}]},
+      {"rule":"quests_rates.comrades","at":[{"on":"attribute","stat":"growth","allow":{"add":true}}]}
+    ]
+  },
+  "forgotten_shrine": {
+    "media": "wog",
+    "events": {
+      "Looking": "shrine_prayer.look",
+      "Weighing": "shrine_prayer.weigh",
+      "Visiting": "shrine_prayer.visit",
+      "Clicked": {"rule": "shrine_prayer.recall", "when": {"screen": "hero", "item": "specialtyLabel", "right": false, "shift": false, "ctrl": false, "alt": false}},
+      "HeroFights": {"rule": "shrine_prayer.announce", "priority": 448, "when": {"side": 0}},
+      "BattleSetup": {"rule": "shrine_prayer.bless", "priority": -1000},
+      "HeroFought": {"rule": "shrine_prayer.part", "priority": 20000}
+    },
+    "attributes": ["cost", "duration"],
+    "description": "Offer the rest of the hero's movement to receive a blessing for the next battle.",
+    "messages": {
+      "name": "Forgotten Shrine",
+      "awaiting": "Awaiting battle with {spell}",
+      "hint": "Offer your remaining movement for a blessing in the next battle.",
+      "alreadyBlessed": "You already carry {spell} into your next battle.",
+      "needMovement": "You need at least {movement:int} movement to pray.",
+      "silent": "The shrine is silent.",
+      "confirm": "Spend all {movement:int} remaining movement to bless your army for its next battle?",
+      "blessed": "Your army will receive {spell} in its next battle.",
+      "recall": "Blessing for the next battle\n{spell}",
+      "invoke": "{hero} invokes {spell}."
+    },
+    "bindings": [
+      {"name":"minimum_offering","term":{"op":"add","n":201},"at":[{"on":"attribute","stat":"cost"}]},
+      {"name":"blessing_rounds","term":{"op":"add","n":50},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "potion_fountains": {
+    "media": "wog",
+    "events": {
+      "Looking": "bottled_brews.look",
+      "Weighing": "bottled_brews.weigh",
+      "Visiting": "bottled_brews.visit",
+      "HeroFights": {"rule": "bottled_brews.drink", "priority": 446},
+      "HeroFought": [{"rule": "bottled_brews.part", "priority": 20000}, {"rule": "bottled_brews.mixture", "priority": 470}],
+      "DayStarted": {"rule": "bottled_brews.dawn", "priority": 9000}
+    },
+    "attributes": ["chance"],
+    "description": "Bottle three doses at a fountain. Drink Hydromel, Berserker or Venus before combat. Mixing Hydromel and Berserker may cost one point of Power until dawn.",
+    "messages": {
+      "fortune": "Fountain of Fortune",
+      "name": "Fountain of {brew}",
+      "doses": "{brew}. {remaining:int} of 3 doses left.",
+      "bottled": "{hero} fills a flask with three doses of {brew}.\n\nEach dose grants {effect} for one battle.",
+      "drink": "{hero}, drink {brew} for {effect} in this battle?\n\nDoses remaining   {remaining:int}",
+      "mixingRisk": "Mixing Hydromel and Berserker may cost one point of Power until dawn.",
+      "powerLost": "{hero} loses one point of Power until dawn after mixing the two brews."
+    },
+    "bindings": [
+      {"name":"mixing_risk","term":{"op":"add","n":5000},"at":[{"on":"attribute","stat":"chance"}]}
+    ]
+  },
+  "tavern_gambling": {
+    "events": {"Visiting": "tavern_cards.visit"},
+    "attributes": ["cost", "duration", "power", "reward"],
+    "description": "Spend movement and wager gold at a tavern. Luck and Fortune can win a prize, attract suspicion or spark a brawl. Suspicion fades after four days away from the table.",
+    "messages": {
+      "collect": "You collect {gold:int} gold.",
+      "collectArtifact": "You collect {gold:int} gold and {artifact}.",
+      "lose": "You lose {gold:int} gold.",
+      "draw": "A draw. Everyone takes back their stake.",
+      "refused": "The regulars refuse to play you. Stay away from cards for four days.",
+      "join": "Join {players:int} tavern regulars at cards for {movement:int} movement?\nMinimum wager   {wager:int} gold\nSuspicion   {suspicion:int}/10",
+      "fortune": "Cast Fortune for {mana:int} spell points if you place a bet?",
+      "chooseWager": "Choose a wager. Luck modifies your roll by {bonus:int} per point. A suspicious win can start a brawl.",
+      "wager": "{gold:int} gold",
+      "accused": "Accused of cheating! Fight {count:int} {troops} for {gold:int} gold? Declining forfeits the prize.",
+      "accusedArtifact": "Accused of cheating! Fight {count:int} {troops} for {gold:int} gold and {artifact}? Declining forfeits the prize."
+    },
+    "bindings": [
+      {"rule":"quests_rates.wager","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]},
+      {"name":"movement","term":{"op":"add","n":300},"at":[{"on":"attribute","stat":"duration"}]},
+      {"name":"luck_per_point","term":{"op":"add","n":7},"at":[{"on":"attribute","stat":"power"}]},
+      {"name":"jackpot","term":{"op":"scale","n":20000},"at":[{"on":"attribute","stat":"reward"}]}
+    ]
+  }
+}

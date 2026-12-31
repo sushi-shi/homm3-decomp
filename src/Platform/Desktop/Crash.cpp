@@ -59,17 +59,20 @@ char g_screenPath[4096];
 // A stack of its own, for a crash that ran out of the program's.
 char g_stack[1 << 16];
 
+// A row of the picture lies in static storage, for screens up to this wide.
+const i32 kWidestScreen = 16384;
+
 // The screen as a 24-bit BMP, as Window.cpp's saveScreen writes it.
 void writeScreen(const char* path)
 {
-    const std::uint16_t* pixels = window::screen();
-    if (!pixels)
+    const ScreenFormat& format = window::format();
+    if (!window::screen() || format.width > kWidestScreen)
         return;
     i32 descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (descriptor < 0)
         return;
-    const i32 rowBytes = window::kWidth * 3;
-    const std::uint32_t imageBytes = rowBytes * window::kHeight;
+    const i32 rowBytes = (format.width * 3 + 3) & ~3;
+    const std::uint32_t imageBytes = rowBytes * format.height;
     u8 header[54] = { 'B', 'M' };
     auto put32 = [&](i32 at, std::uint32_t value) {
         for (i32 i = 0; i < 4; ++i)
@@ -78,24 +81,21 @@ void writeScreen(const char* path)
     put32(2, 54 + imageBytes);
     put32(10, 54);
     put32(14, 40);
-    put32(18, window::kWidth);
-    put32(22, window::kHeight);
+    put32(18, format.width);
+    put32(22, format.height);
     header[26] = 1;
     header[28] = 24;
     put32(34, imageBytes);
     if (write(descriptor, header, sizeof(header)) == sizeof(header)) {
-        static u8 row[window::kWidth * 3];
-        for (i32 y = window::kHeight - 1; y >= 0; --y) {
-            const std::uint16_t* line = pixels + y * window::kWidth;
-            for (i32 x = 0; x < window::kWidth; ++x) {
-                i32 r = (line[x] >> 11) & 0x1f;
-                i32 g = (line[x] >> 5) & 0x3f;
-                i32 b = line[x] & 0x1f;
-                row[x * 3 + 0] = static_cast<u8>((b << 3) | (b >> 2));
-                row[x * 3 + 1] = static_cast<u8>((g << 2) | (g >> 4));
-                row[x * 3 + 2] = static_cast<u8>((r << 3) | (r >> 2));
+        static u8 row[kWidestScreen * 3];
+        for (i32 y = format.height - 1; y >= 0; --y) {
+            for (i32 x = 0; x < format.width; ++x) {
+                const std::uint32_t color = window::screenColor(x, y);
+                row[x * 3 + 0] = static_cast<u8>(color);
+                row[x * 3 + 1] = static_cast<u8>(color >> 8);
+                row[x * 3 + 2] = static_cast<u8>(color >> 16);
             }
-            if (write(descriptor, row, sizeof(row)) != static_cast<ssize_t>(sizeof(row)))
+            if (write(descriptor, row, rowBytes) != static_cast<ssize_t>(rowBytes))
                 break;
         }
     }

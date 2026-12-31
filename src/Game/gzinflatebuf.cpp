@@ -20,14 +20,6 @@
 #include "autoarrayptr.h"
 #include "exceptions.h"
 
-class TGzInflateBuf::TDataError : public std::runtime_error {
-    // Only the owning buffer throws one.
-    friend class TGzInflateBuf;
-
-private:
-    TDataError() : std::runtime_error(std::string()) {}
-};
-
 // The first two bytes identify a gzip member.
 static const i32 g_gzMagic[2] = {0x1f, 0x8b};
 
@@ -223,14 +215,15 @@ u32 TGzInflateBuf::_mustGetLong()
 
 // Put back any bytes read from plain input in reverse order. Once both
 // signature bytes match, a malformed header raises TDataError.
-TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
+TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf, bool stopAtMember)
     : _m_pSrcBuf(pSrcBuf),
       _m_pInBuf(NULL),
       _m_pOutBuf(NULL),
       m_crc(crc32(0, NULL, 0)),
       m_isGzip(true),
       m_sourceEof(false),
-      m_inflating(false)
+      m_inflating(false),
+      m_stopAtMember(stopAtMember)
 {
     assert(pSrcBuf != NULL);
     _m_pInBuf = new char[2 * GZ_WINDOW_SIZE];
@@ -325,6 +318,10 @@ TGzInflateBuf::~TGzInflateBuf()
 // the source has unread bytes. The loop can no longer consume them.
 i32 TGzInflateBuf::underflow()
 {
+    // A truncated campaign header can ask for more fields with the next
+    // scenario already buffered. Leave those bytes for the next member.
+    if (m_stopAtMember && m_isGzip && !m_inflating)
+        return traits_type::eof();
     assert(gptr() == egptr());
     assert(_m_zstream.next_out == reinterpret_cast<Bytef*>(_m_pOutBuf));
     assert(_m_zstream.avail_out == GZ_WINDOW_SIZE);

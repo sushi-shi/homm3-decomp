@@ -1,7 +1,46 @@
+#include "era.h"
+#include "era_hooks.h"
+#include "era_dwelling_types.h"
+#include "era_language.h"
+#include "era_before_battle.h"
+#include "era_battle_keys.h"
+#include "era_dwellings.h"
+#include "era_beasts.h"
+#include "era_career.h"
+#include "era_mixed.h"
+#include "era_options.h"
+#include "era_battle_hooks.h"
+#include "era_field.h"
+#include "era_relics.h"
+#include "era_training.h"
+#include "era_sorcery.h"
+#include "era_creature_bank.h"
+#include "era_object_sounds.h"
+#include "era_bank_rewards.h"
+#include "era_machines.h"
+#include "era_specialist.h"
+#include "era_dialog.h"
+#include "era_mithril.h"
+#include "era_gear.h"
+#include "era_actions.h"
+#include "era_calendar.h"
+#include "era_emissary.h"
+#include "era_magic.h"
+#include "era_maps.h"
+#include "era_landmarks.h"
+#include "era_skills.h"
+#include "era_factions.h"
+#include "era_sites.h"
+#include "era_visits.h"
+#include "era_fate.h"
+#include "era_shop.h"
+#include "era_repairs.h"
+#include "era_rematch.h"
 #include "terrain.h"
 #include "includes.h"
 
 #include <algorithm>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -50,10 +89,18 @@
 // The artifact and sign rows point into the corresponding text resources.
 const TTextResource* AdventureEventText;
 const TTextResource* RandomSignText;
-const char* gArtifactEvent[kNumArtifacts];
+const char* gArtifactEvent[kNumArtifactTypes];
 const TTextResource* ArtifactEventText;
 const i32 kNumRandomSigns = 25;
 const char* cRandomSignText[kNumRandomSigns];
+
+// The fallback is a fixed row for this column. Reopening or reloading
+// the sign uses the same localized line without modifying the map.
+const char* Era::signLine(const NewmapCell& cell,const type_point& p)
+{
+    const Sign& sign = gpGame->signPool[cell.extraInfo];
+    return sign.hasText ? sign.signText.shown(MAP_TEXT_SIGN, p) : cRandomSignText[p.x % kNumRandomSigns];
+}
 
 bool InitializeAdventureEventText()
 {
@@ -70,8 +117,9 @@ bool InitializeArtifactEventText()
         "artevent.txt");
     if (!ArtifactEventText)
         return false;
-    for (i32 i = 0; i < kNumArtifacts; i++)
-        gArtifactEvent[i] = ArtifactEventText->GetText(i);
+    // Only WoG's file has rows for its artifacts.
+    for (i32 i = 0; i < kNumArtifactTypes; i++)
+        gArtifactEvent[i] = i < ArtifactEventText->GetNumberOfStrings() ? ArtifactEventText->GetText(i) : "";
     return true;
 }
 
@@ -84,6 +132,22 @@ bool InitializeRandomSignText()
     for (i32 i = 0; i < kNumRandomSigns; i++)
         cRandomSignText[i] = RandomSignText->GetText(i);
     return true;
+}
+
+// UN:L (ShowThis in common.cpp) leaves the view on the target. A
+// script that wants to move back issues another UN:L, often with delay 0.
+void advManager::showPlace(type_point place, i32 wait)
+{
+    DemobilizeCurrHero(false, true);
+    map_origin.x = place.x - HERO_VIEW_TILE_X;
+    map_origin.y = place.y - HERO_VIEW_TILE_Y;
+    map_origin.z = place.z;
+    CompleteDraw(false);
+    UpdateRadar(true, true, false, false, false);
+    UpdateScreen();
+    GameTime::Delay(wait);
+    CompleteDraw(false);
+    UpdateScreen();
 }
 
 void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
@@ -144,7 +208,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
     // On an empty berth the player can press Buy, and no boat appears.
     if (boatCell->is_trigger
         && (boatCell->type == BOAT || boatCell->type == HERO
-            || gpGame->GetBoatsBuilt() >= MAX_BUILT_BOATS)) {
+            || gpGame->GetBoatsBuilt() >= Era::boatLimit())) {
         NormalDialog((*GameText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
                      NORMAL_DIALOG_DEFAULT, 208, 40);
         return;
@@ -179,7 +243,7 @@ void advManager::DoEventAnchor(hero* current_hero, bool human_player)
                 current_hero->currMobility =
                     oldMovePoints * current_hero->maxMobility / oldMaxMovePoints;
             } else {
-                current_hero->currMobility = 0;
+                current_hero->currMobility = Era::boardingMovement(*current_hero);
             }
             advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
         }
@@ -198,7 +262,11 @@ void advManager::DoEventAnchor(hero* current_hero, bool human_player)
 
 void advManager::EventSound(NewmapCell* cell)
 {
-    EventSound(cell->type, cell->extraInfo);
+    const char* enter = Era::visitSound(cell);
+    if (!enter)
+        EventSound(cell->type, cell->extraInfo);
+    else if (*enter)
+        launch_sample(enter);
 }
 
 // Each hero can train once at each arena.
@@ -226,6 +294,10 @@ void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
         case DIALOG_RETURN_CHOICE_2:
             skill = ePriSkillDefense;
             break;
+        default:
+            // "game bug fixes extended.dll" (0x49E4ED): no answer, no training.
+            if (Era::plugins())
+                return;
         }
     } else if (current_hero->GetPrimarySkill(ePriSkillAttack)
                > current_hero->GetPrimarySkill(ePriSkillDefense)) {
@@ -237,13 +309,23 @@ void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
 }
 
 void advManager::GiveArtifact(hero* current_hero, type_point point,
-                              bool human_player)
+                              bool human_player, Era::AdventureVisit& visit, bool ordinaryText)
 {
     NewmapCell* cell = GetCell(point);
+    const bool standard = !Era::taking(*current_hero, point, human_player);
+    if (!visit.refresh(current_hero, cell))
+        return;
 
     type_artifact artifact;
     artifact.type = cell->GetArtifactIndex();
-    current_hero->GiveArtifact(artifact);
+    if (standard && ordinaryText && human_player) {
+        NormalDialog(gArtifactEvent[artifact.type], NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                     RES_ARTIFACT, artifact.type);
+        if (!visit.refresh(current_hero, cell) || cell->GetArtifactIndex() != artifact.type)
+            return;
+    }
+    if (standard && !Era::collectExtraMachine(current_hero,artifact.type))
+        current_hero->GiveArtifact(artifact);
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
@@ -254,18 +336,22 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
 void advManager::DoEventFreeArtifact(hero* current_hero,
                                      NewmapCell* cell,
                                      type_point point,
-                                     bool human_player)
+                                     bool human_player, Era::AdventureVisit& visit)
 {
-    if (human_player) {
+    // A skill-gated pickup keeps its native message. For an ordinary
+    // pickup the chosen reward can supply the message instead.
+    const bool plain = cell->GetArtifactPrice() == const_free_artifact;
+    if (human_player && !plain) {
         i16 artifact = cell->GetArtifactIndex();
-        NormalDialog(gArtifactEvent[artifact], NORMAL_DIALOG_DEFAULT,
-                     DIALOG_CENTER, DIALOG_CENTER, RES_ARTIFACT, artifact);
+        NormalDialog(gArtifactEvent[artifact],
+                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                     RES_ARTIFACT, artifact);
     }
-    GiveArtifact(current_hero, point, human_player);
+    GiveArtifact(current_hero, point, human_player, visit, plain);
 }
 
 void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
-                                  type_point point, bool human_player)
+                                  type_point point, bool human_player, Era::AdventureVisit& visit)
 {
     TCreatureType monster_type = cell->GetArtifactDefender();
     i32 amount = cell->artifact_info.guard_qty;
@@ -288,9 +374,14 @@ void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
         return;
     }
 
+    if (!visit.refresh(current_hero, cell) || cell->GetArtifactDefender() != monster_type ||
+        i32(cell->artifact_info.guard_qty) != amount)
+        return;
     if (!CombatMonsterEvent(current_hero, monster_type, &amount, cell, point,
                             eCreatureNone, 0, 0,
                             eCreatureNone, 0, 0)) {
+        if (!visit.resume(current_hero, cell))
+            return;
         current_hero->CheckLevel();
         if (human_player) {
             sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT],
@@ -298,15 +389,16 @@ void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                          RES_ARTIFACT, artifact);
         }
-        GiveArtifact(current_hero, point, human_player);
+        GiveArtifact(current_hero, point, human_player, visit);
     }
 }
 
 void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
                                 type_point point, const char* dialog_text,
                                 i16 gold_cost, i16 resource_cost,
-                                bool human_player)
+                                bool human_player, Era::AdventureVisit& visit)
 {
+    const i32 price = cell->GetArtifactPrice();
     EGameResource resource_type = cell->GetArtifactResourceCost();
 
     if (human_player) {
@@ -333,12 +425,16 @@ void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
         return;
     }
 
+    if (!visit.refresh(current_hero, cell) || cell->GetArtifactPrice() != price ||
+        cell->GetArtifactResourceCost() != resource_type ||
+        current_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
+        return;
     i32* resources = gpGame->player[current_hero->playerOwner].resources;
     if (resources[GOLD] >= gold_cost
         && resources[resource_type] >= resource_cost) {
         resources[GOLD] -= gold_cost;
         resources[resource_type] -= resource_cost;
-        GiveArtifact(current_hero, point, human_player);
+        GiveArtifact(current_hero, point, human_player, visit);
     } else if (human_player) {
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_CANNOT_AFFORD],
                      NORMAL_DIALOG_DEFAULT);
@@ -347,10 +443,10 @@ void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
 
 void advManager::DoArtifactSkillRequirement(
     hero* current_hero, NewmapCell* cell, type_point point,
-    TSecondarySkill skill, const char* dialog_text, bool human_player)
+    TSecondarySkill skill, const char* dialog_text, bool human_player, Era::AdventureVisit& visit)
 {
     if (current_hero->SSLevel[skill]) {
-        DoEventFreeArtifact(current_hero, cell, point, human_player);
+        DoEventFreeArtifact(current_hero, cell, point, human_player, visit);
     } else if (human_player) {
         i16 artifact = cell->GetArtifactIndex();
         sprintf(gText, dialog_text, akArtifactTraits[artifact].m_name);
@@ -404,7 +500,7 @@ static void showArtifactGuardians(const armyGroup& guardians)
 
 // A custom message takes the place of the guardian list in the prompt.
 void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
-                                  type_point point, bool human_player)
+                                  type_point point, bool human_player, Era::AdventureVisit& visit)
 {
     TreasureData* treasure = get_treasure_data(cell);
     i16 artifactId = cell->GetArtifactIndex();
@@ -424,8 +520,14 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
             return;
         }
 
-        if (DoCombat(point, current_hero, &current_hero->heroArmy,
+        if (!visit.refresh(current_hero, cell) || !cell->IsCustomized())
+            return;
+        treasure = get_treasure_data(cell);
+        if (!treasure || !treasure->HasCustomGuardians || !treasure->Guardians.GetNumArmies() ||
+            DoCombat(point, current_hero, &current_hero->heroArmy,
                      NO_PLAYER, NULL, NULL, &treasure->Guardians))
+            return;
+        if (!visit.resume(current_hero, cell))
             return;
         current_hero->CheckLevel();
         if (human_player) {
@@ -440,11 +542,11 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
         NormalDialog(message, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                      RES_ARTIFACT, artifactId);
     }
-    GiveArtifact(current_hero, point, human_player);
+    GiveArtifact(current_hero, point, human_player, visit);
 }
 
 void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
-                                 type_point point, bool human_player)
+                                 type_point point, bool human_player, Era::AdventureVisit& visit)
 {
     if (current_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY) {
         if (human_player)
@@ -453,45 +555,49 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
         return;
     }
 
+    if (cell->IsCustomized() && Era::plainPickup(*cell)) {
+        GiveArtifact(current_hero, point, human_player, visit, true);
+        return;
+    }
     if (cell->IsCustomized()) {
-        DoCustomArtifact(current_hero, cell, point, human_player);
+        DoCustomArtifact(current_hero, cell, point, human_player, visit);
         return;
     }
     if (cell->IsDefendedArtifact()) {
-        FightForArtifact(current_hero, cell, point, human_player);
+        FightForArtifact(current_hero, cell, point, human_player, visit);
         return;
     }
 
     switch (cell->GetArtifactPrice()) {
     case const_free_artifact:
-        DoEventFreeArtifact(current_hero, cell, point, human_player);
+        DoEventFreeArtifact(current_hero, cell, point, human_player, visit);
         break;
     case const_artifact_requires_wisdom:
         DoArtifactSkillRequirement(
             current_hero, cell, point, eSecSkillWisdom,
             (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_WISDOM_FORMAT],
-            human_player);
+            human_player, visit);
         break;
     case const_artifact_requires_leadership:
         DoArtifactSkillRequirement(
             current_hero, cell, point, eSecSkillLeadership,
             (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_LEADERSHIP_FORMAT],
-            human_player);
+            human_player, visit);
         break;
     case const_artifact_costs_2000:
         PayForArtifact(current_hero, cell, point,
                        (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_2000_FORMAT],
-                       2000, 0, human_player);
+                       2000, 0, human_player, visit);
         break;
     case const_artifact_costs_2500:
         PayForArtifact(current_hero, cell, point,
                        (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_2500_FORMAT],
-                       2500, 3, human_player);
+                       2500, 3, human_player, visit);
         break;
     case const_artifact_costs_3000:
         PayForArtifact(current_hero, cell, point,
                        (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_3000_FORMAT],
-                       3000, 5, human_player);
+                       3000, 5, human_player, visit);
         break;
     case const_artifact_defended:
         // The fight was handled before the price check.
@@ -567,7 +673,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         TSkillMastery level = BlackBox->SecondarySkills[i].level;
         bool skillGiven = false;
         if (!current_hero->SSLevel[skill]
-            && current_hero->numSSs < kNumSecSkillsPerHero) {
+            && current_hero->numSSs < Era::maxSkills()) {
             current_hero->GiveSS(skill, level);
             skillGiven = true;
         } else if (current_hero->SSLevel[skill] > eMasteryNone
@@ -750,7 +856,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
 
 BlackBoxData* advManager::get_black_box(const ExtraInfoUnion* cell) const
 {
-    return &map->BlackBoxList[cell->black_box_info.index];
+    return &map->BlackBoxList[cell->black_box_info.get_index()];
 }
 
 void advManager::DoEventBlackBox(hero* current_hero, NewmapCell* cell,
@@ -792,7 +898,7 @@ void advManager::DoEventBlackBox(hero* current_hero, NewmapCell* cell,
 void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
-    BlackBoxData* BlackBox = &map->BlackBoxList[cell->event_info.index];
+    BlackBoxData* BlackBox = &map->BlackBoxList[cell->event_info.get_index()];
     const char* text = BlackBox->Message.shown(MAP_TEXT_MESSAGE, point);
 
     if (BlackBox->HasCustomGuardians && BlackBox->Guardians.GetNumArmies()) {
@@ -843,7 +949,7 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
             current_hero->currMobility =
                 oldMovePoints * current_hero->maxMobility / oldMaxMovePoints;
         } else {
-            current_hero->currMobility = 0;
+            current_hero->currMobility = Era::boardingMovement(*current_hero);
         }
         advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
     }
@@ -956,13 +1062,19 @@ void advManager::DoEventCampfire(hero* current_hero, NewmapCell* cell,
 {
     i32 qty = cell->GetCampfireSize();
     EGameResource resource = cell->GetCampfireResource();
+    i32 bars = Era::takeMithril(current_hero,cell);
 
-    if (human_player)
+    if (human_player && bars) {
+        std::vector<type_dialog_resource> pictures;
+        Era::addPicture(pictures, GOLD, qty * CAMPFIRE_GOLD_PER_RESOURCE);
+        Era::showMithril((*AdventureEventText)[ADV_EVENT_TEXT_CAMPFIRE], bars, pictures, false);
+    } else if (human_player)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_CAMPFIRE],
                      NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                      GOLD, qty * CAMPFIRE_GOLD_PER_RESOURCE, resource, qty);
     current_hero->GiveResource(GOLD, qty * CAMPFIRE_GOLD_PER_RESOURCE);
-    current_hero->GiveResource(resource, qty);
+    if (!bars)
+        current_hero->GiveResource(resource, qty);
 
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     if (human_player) {
@@ -1029,26 +1141,23 @@ void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
 void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
                                      type_point point, bool human_player)
 {
-    std::string name = const_creature_bank_traits[cell->objectIndex].m_name;
-    std::string dialog_text;
-
+    Era::GodVisit god(current_hero, *cell, human_player);
+    if (god.over())
+        return;
     cell->SetCellVisited(current_hero->playerOwner);
     if (cell->creature_bank_info.empty) {
         if (human_player) {
-            dialog_text = format_string((*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_EMPTY_FORMAT],
-                                        name.c_str());
+            const std::string dialog_text = Era::bankMessage(*cell, Era::BankPlundered,
+                (*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_EMPTY_FORMAT]);
             NormalDialog(dialog_text.c_str(), NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
 
     if (human_player) {
-        dialog_text = format_string((*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_PROMPT_FORMAT],
-                                    name.c_str());
         OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
         UpdBottomView(false, true, true);
-        NormalDialog(dialog_text.c_str(), NORMAL_DIALOG_YESNO);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (!Era::askBank(*cell, (*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_PROMPT_FORMAT]))
             return;
     } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
@@ -1063,21 +1172,31 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
 void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                                           type_point point, bool human_player)
 {
-    TAdventureObjectType generator_count;
     i32 index;
     i32 generatorId;
     generator* currentGenerator;
     const char* generator_name;
 
-    generator_count = cell->type;
     index = cell->objectIndex;
-    if (cell->type == CREATURE_GENERATOR_1)
-        generator_name = gCreatureGenerator1Names[index];
-    else
-        generator_name = gCreatureGenerator4Names[index];
+    generator_name = Era::dwellingName(cell->type, index);
 
     generatorId = gpGame->GetGeneratorId(point.x, point.y, point.z);
     currentGenerator = &gpGame->generatorPool[generatorId];
+    if (currentGenerator->get_owner() == giCurPlayer) {
+        Era::UpgradeVisit visit = { generator_name };
+        for (i32 offer = 0; offer < GENERATOR_CREATURE_SLOTS; ++offer)
+            visit.creatures[offer] = currentGenerator->type[offer];
+        visit.offer(current_hero, human_player);
+    }
+    RecruitAtDwelling(current_hero, cell, point, human_player, generatorId, generator_name);
+}
+
+// The visit itself, without the rules before and after it.
+void advManager::RecruitAtDwelling(hero* current_hero, NewmapCell* cell, type_point point,
+                                   bool human_player, i32 generatorId, const char* generator_name)
+{
+    TAdventureObjectType generator_count = cell->type;
+    generator* currentGenerator = &gpGame->generatorPool[generatorId];
 
     if (!gpGame->OnSameTeam(currentGenerator->get_owner(), giCurPlayer)) {
         if (currentGenerator->guards.HasCreatures()) {
@@ -1094,7 +1213,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 guard_qty = currentGenerator->guards.get_creature_total();
                 OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
                 UpdBottomView(false, true, true);
-                prompt = format_string(
+                prompt = Era::fillText(
                     (*GameText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generator_name,
                     armyGroup::GetArmySizeName(guard_qty, ARMY_SIZE_GUARD),
                     GetArmyName(guard_type));
@@ -1114,25 +1233,28 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
         gpGame->ClaimGenerator(generatorId, giCurPlayer);
 
     if (human_player) {
+        std::string prompt;
         switch (generator_count) {
         case CREATURE_GENERATOR_1:
-            sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_ONE_FORMAT],
+            prompt = Era::fillText((*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_ONE_FORMAT],
                     generator_name,
                     GetArmyName(currentGenerator->type[0]));
             break;
-        case CREATURE_GENERATOR_4:
-            sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_MULTIPLE_FORMAT],
-                    generator_name,
-                    GetArmyName(currentGenerator->type[0]),
-                    GetArmyName(currentGenerator->type[1]),
-                    GetArmyName(currentGenerator->type[2]),
-                    GetArmyName(currentGenerator->type[3]));
+        case CREATURE_GENERATOR_4: {
+            const char* names[GENERATOR_CREATURE_SLOTS];
+            for (i32 i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
+                const TCreatureType creature = currentGenerator->type[i];
+                names[i] = creature == eCreatureNone ? "" : GetArmyName(creature);
+            }
+            prompt = Era::fillText((*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_MULTIPLE_FORMAT],
+                                   generator_name, names[0], names[1], names[2], names[3]);
             break;
+        }
         default:
             // Only single and four-creature dwellings have recruitment prompts.
             break;
         }
-        NormalDialog(gText, NORMAL_DIALOG_YESNO);
+        NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
     }
@@ -1153,24 +1275,22 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 }
 
                 if (currentGenerator->population[i] == 0) {
-                    result += format_string((*GameText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
+                    result += Era::fillText((*GameText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
                     continue;
                 }
 
-                if (!current_hero->heroArmy.Add(
-                        creature, currentGenerator->population[i])) {
-                    result += format_string((*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
-                        GetArmyName(creature,
-                                    currentGenerator->population[i]));
+                const i32 amount = currentGenerator->population[i];
+                if (!Era::recruitFree(*currentGenerator, i, current_hero->heroArmy)) {
+                    result += Era::fillText((*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
+                        GetArmyName(creature, amount));
                     continue;
                 }
 
-                result += format_string((*GameText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
-                    currentGenerator->population[i],
-                    GetArmyName(creature,
-                                currentGenerator->population[i]));
-                currentGenerator->population[i] = 0;
+                // GEM says nothing about creatures that join for free.
+                if (!Era::shortMessages())
+                    result += Era::fillText((*GameText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
+                        Era::numberText(amount), GetArmyName(creature, amount));
             }
 
             if (result.length() > 0)
@@ -1217,9 +1337,7 @@ void advManager::do_event_dragon_city(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
         UpdBottomView(false, true, true);
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_DRAGON_CITY_PROMPT],
-                     NORMAL_DIALOG_YESNO);
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
+        if (!Era::askBank(*cell, (*AdventureEventText)[ADV_EVENT_TEXT_DRAGON_CITY_PROMPT]))
             return;
     } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
@@ -1241,7 +1359,7 @@ void advManager::DoEventFaerieRing(hero* current_hero,
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_FAERIE_RING],
                          NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_GOOD_LUCK, 0);
+                         RES_GOOD_LUCK, Era::plugins() ? 2 : 0);
         current_hero->flags |= hero::HERO_FLAG_VISITED_FAERIE_RING;
         gpGame->SetInfoFlag(FaerieRingInfo, giCurPlayer);
         current_hero->luckBonus += 1;
@@ -1404,17 +1522,15 @@ static void appendScholarSpells(std::string& msg, std::vector<type_dialog_resour
 
 // The better Scholar goes first. The recipient's Wisdom also limits the
 // spell level each hero can learn.
-static void exchange_spells(hero* first_hero, hero* second_hero)
+static void exchange_spells(hero* first_hero, hero* second_hero, bool silent = false)
 {
     const i32 magic_scholar_level = max(
-        first_hero->SSLevel[eSecSkillMagicScholar],
-        second_hero->SSLevel[eSecSkillMagicScholar]);
+        Era::teachLevel(first_hero),Era::teachLevel(second_hero));
     SpellID spell;
     std::vector<SpellID> spells_learned;
     std::vector<SpellID> spells_taught;
 
-    if (first_hero->SSLevel[eSecSkillMagicScholar]
-        < second_hero->SSLevel[eSecSkillMagicScholar])
+    if (Era::teachLevel(first_hero)<Era::teachLevel(second_hero))
         std::swap(first_hero, second_hero);
 
     if (magic_scholar_level <= 0
@@ -1422,9 +1538,9 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
         || !second_hero->IsWieldingArtifact(eArtifactSpellbook))
         return;
 
-    const i32 firstSpellLevel = min(magic_scholar_level + 1,
+    const i32 firstSpellLevel = min(magic_scholar_level,
         first_hero->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM);
-    const i32 secondSpellLevel = min(magic_scholar_level + 1,
+    const i32 secondSpellLevel = min(magic_scholar_level,
         second_hero->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM);
 
     for (spell = eSpellSummonBoat; spell < kNumSpells;
@@ -1439,7 +1555,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
 
         hero* recipient = firstKnows ? second_hero : first_hero;
         recipient->AddSpell(spell);
-        if (gpCurPlayer->IsLocalHuman()) {
+        if (!silent && gpCurPlayer->IsLocalHuman()) {
             if (firstKnows)
                 spells_taught.push_back(spell);
             else
@@ -1500,9 +1616,21 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     extended_dialog(msg.c_str(), spells_exchanged);
 }
 
+// In ERA the Scholar skill also works between the two heroes of a town.
+void Era::townLesson(hero* first, hero* second)
+{
+    if (plugins() && first && second)
+        exchange_spells(first, second, true);
+}
+
 void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player)
 {
+    // At 0x4A2476 the target may have changed since the visit began.
+    // Skip the meeting before the moving hero is put back on the map.
+    if (Era::plugins() && (!current_hero || cell->extraInfo >= kNumHeroes ||
+                           cell->GetHeroId() == current_hero->id))
+        return;
     DemobilizeCurrHero();
 
     hero* target_hero = gpGame->GetHero(cell->GetHeroId());
@@ -1512,13 +1640,19 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
     }
 
     if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
+        if (!Era::heroesMeet(*current_hero, *target_hero, human_player))
+            return;
         exchange_spells(current_hero, target_hero);
         if (human_player)
             HeroSwap(current_hero, target_hero);
         else
             AI_friendly_hero_meeting(current_hero, target_hero);
+        Era::heroesMet(*current_hero, *target_hero, human_player);
         return;
     }
+
+    if (Era::covered(target_hero))
+        return;
 
     i32 townId = gpGame->GetTownId(point.x, point.y, point.z);
     if (townId >= 0) {
@@ -1694,7 +1828,7 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL],
                          NORMAL_DIALOG_DEFAULT);
         current_hero->flags |= hero::HERO_FLAG_VISITED_MAGIC_WELL;
-        current_hero->mana = cap;
+        current_hero->mana = static_cast<i16>(cap);
     }
     gpGame->SetInfoFlag(MagicWellInfo, giCurPlayer);
     if (human_player)
@@ -1755,7 +1889,8 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
         if (human) {
             OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
             UpdBottomView(false, true, true);
-            if (current_mine->playerOwner < 0)
+            // GEM uses one text for every guard.
+            if (current_mine->playerOwner < 0 && !Era::shortMessages())
                 NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MINE_GUARDED_PROMPT],
                              NORMAL_DIALOG_YESNO);
             else
@@ -1883,7 +2018,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT) {
+    if (gpCurPlayer->numHeroes >= Era::maxHeroes()) {
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_PRISON_HERO_LIMIT],
                          NORMAL_DIALOG_DEFAULT);
@@ -1919,6 +2054,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     cell->type = NOTHING;
     cell->is_trigger = 0;
     prisoner->obscure_cell();
+    Era::lookAround(prisoner);
 
     FizzleCenter(FIZZLE_SOUND_PICKUP);
     animCtrPaused = OldAnimCtrPaused;
@@ -1968,7 +2104,7 @@ void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
 
     char cText[500];
     SpellID spell = cell->get_pyramid_spell();
-    sprintf(cText, "%s'%s'.",
+    sprintf(cText, Era::plugins() ? "%s{%s}." : "%s'%s'.",
             (*AdventureEventText)[ADV_EVENT_TEXT_PYRAMID_SPELL_PREFIX],
             akSpellTraits[spell].m_name);
     cell->set_pyramid(false, spell);
@@ -2020,13 +2156,15 @@ void advManager::DoEventRallyFlag(hero* current_hero, NewmapCell* cell,
     UpdBottomView(true, true, true);
 }
 
-void AI_RecruitRefugees(hero* current_hero, TCreatureType type, i16& number);
-
 void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
                                     bool human_player)
 {
     if (!human_player && cell->extraInfo == 0)
         return;
+    if (cell->extraInfo) {
+        Era::UpgradeVisit visit = { gQuickViewText[cell->type], {cell->objectIndex, eCreatureNone, eCreatureNone, eCreatureNone} };
+        visit.offer(current_hero, human_player);
+    }
     if (human_player) {
         if (cell->extraInfo == 0) {
             sprintf(gText,
@@ -2048,15 +2186,47 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
         cell->GetCreatureType(), cell->extraInfo);
 }
 
+static void resourceNotice(advManager& manager, i32 type, i32 amount)
+{
+    char prompt[200];
+    strcpy(prompt, type == Era::CatalogResourceMithril ? "Mithril" : gResourceNames[type]);
+    prompt[0] = tolower(prompt[0]);
+    sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT], prompt);
+    manager.BVResMsg(gText, type, amount);
+}
+
+static void receiveResource(advManager& manager, NewmapCell* cell, hero* current_hero,
+                            type_point point, bool human_player, Era::AdventureVisit& visit)
+{
+    // Guards, consent and level-ups precede any quote. A declined or
+    // invalidated choice leaves the reward and Collector progress alone.
+    if (!visit.preparePile(current_hero, cell))
+        return;
+    const bool taken = Era::taking(*current_hero, point, human_player);
+    if (!visit.preparePile(current_hero, cell, true))
+        return;
+    if (taken) {
+        manager.EraseAndFizzle(cell, point, advManager::FIZZLE_SOUND_PICKUP);
+        return;
+    }
+    if (!visit.refresh(current_hero, cell))
+        return;
+    i32 amount = Era::takeMithril(current_hero, cell);
+    if (!amount) {
+        amount = Era::pileSize(cell);
+        if (cell->objectIndex == GOLD)
+            amount *= GOLD_PER_PILE_UNIT;
+        current_hero->GiveResource(cell->objectIndex, amount);
+    }
+    if (human_player)
+        resourceNotice(manager, cell->objectIndex, amount);
+    manager.EraseAndFizzle(cell, point, advManager::FIZZLE_SOUND_PICKUP);
+}
+
 void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
-                                  type_point point, bool human_player)
+                                  type_point point, bool human_player, Era::AdventureVisit& visit)
 {
     TreasureData* treasure = get_treasure_data(cell);
-    i32 type = cell->objectIndex;
-    i32 amount = cell->custom_resource_info.qty;
-    if (type == GOLD)
-        amount = amount * GOLD_PER_PILE_UNIT;
-
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         // Retail bug: without a custom message the fight starts at once. A
         // guarded artifact names its guards and asks first.
@@ -2065,73 +2235,49 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
                 OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
                 UpdBottomView(false, true, true);
                 NormalDialog(treasure->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_YESNO);
-                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
                     return;
+                }
+                if (!visit.refresh(current_hero, cell))
+                    return;
+                treasure = get_treasure_data(cell);
             }
         } else if (AI_value_of_event(current_hero, point) <= 0) {
             return;
         }
 
-        if (!DoCombat(point, current_hero, &current_hero->heroArmy,
-                      NO_PLAYER, NULL, NULL, &treasure->Guardians)) {
-            current_hero->CheckLevel();
-            current_hero->GiveResource(type, amount);
-            if (human_player) {
-                char prompt[200];
-                strcpy(prompt, gResourceNames[type]);
-                prompt[0] = tolower(prompt[0]);
-                sprintf(gText,
-                        (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
-                        prompt);
-                BVResMsg(gText, type, amount);
-            }
-            EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
-        }
-        return;
-    }
-
-    if (human_player) {
+        if (DoCombat(point, current_hero, &current_hero->heroArmy,
+                     NO_PLAYER, NULL, NULL, &treasure->Guardians))
+            return;
+        if (!visit.resume(current_hero, cell))
+            return;
+        current_hero->CheckLevel();
+    } else if (human_player) {
         if (!treasure->Message.empty())
             NormalDialog(treasure->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_DEFAULT);
-        char prompt[52];
-        strcpy(prompt, gResourceNames[type]);
-        prompt[0] = tolower(prompt[0]);
-        sprintf(gText,
-                (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
-                prompt);
-        BVResMsg(gText, type, amount);
+        // Complete displays the original amount before crediting an
+        // unguarded custom pile. ERA must first calculate the bonus.
+        if (!Era::plugins()) {
+            i32 amount = cell->custom_resource_info.qty;
+            if (cell->objectIndex == GOLD)
+                amount *= GOLD_PER_PILE_UNIT;
+            resourceNotice(*this, cell->objectIndex, amount);
+            current_hero->GiveResource(cell->objectIndex, amount);
+            EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+            return;
+        }
     }
-    current_hero->GiveResource(type, amount);
-    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    receiveResource(*this, cell, current_hero, point, human_player, visit);
 }
 
 void advManager::DoEventResource(NewmapCell* cell, hero* current_hero,
-                                 type_point point, bool human_player)
+                                 type_point point, bool human_player, Era::AdventureVisit& visit)
 {
-    if (cell->IsCustomized()) {
-        DoCustomResource(cell, current_hero, point, human_player);
+    if (cell->IsCustomized() && (!Era::cachedMithril(cell) || !Era::plainPickup(*cell))) {
+        DoCustomResource(cell, current_hero, point, human_player, visit);
         return;
     }
-
-    i32 type = cell->objectIndex;
-    i32 amount;
-    if (type == GOLD)
-        amount = cell->extraInfo * GOLD_PER_PILE_UNIT;
-    else
-        amount = cell->extraInfo;
-    current_hero->GiveResource(type, amount);
-
-    if (human_player) {
-        char prompt[200];
-        strcpy(prompt, gResourceNames[type]);
-        prompt[0] = tolower(prompt[0]);
-        sprintf(gText,
-                (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
-                prompt);
-        BVResMsg(gText, type, amount);
-    }
-
-    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    receiveResource(*this, cell, current_hero, point, human_player, visit);
 }
 
 // Show the icon for the mastery reached after GiveSS. If the hero cannot
@@ -2164,9 +2310,19 @@ void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
             if (human_player)
                 NormalDialog(
                     (*AdventureEventText)[ADV_EVENT_TEXT_SCHOLAR],
-                    NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                    Era::plugins() ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,
+                    DIALOG_CENTER, DIALOG_CENTER,
                     RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries
                         + current_hero->SSLevel[skill] - 1);
+            // ERA takes a declined skill back. The scholar leaves anyway.
+            if (Era::plugins() && human_player
+                && gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
+                if (current_hero->SSLevel[skill] == eMasteryBasic) {
+                    --current_hero->numSSs;
+                    current_hero->SSOrder[skill] = 0;
+                }
+                --current_hero->SSLevel[skill];
+            }
         }
     }
 
@@ -2301,8 +2457,7 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
     std::string result;
 
     if (human_player)
-        result = format_string("%s'%s'.", prompt,
-                               akSpellTraits[spell].m_name);
+        result = format_string("%s'%s'.", prompt, akSpellTraits[spell].m_name);
 
     gpGame->SetInfoFlag(type, giCurPlayer);
     cell->SetCellVisited(current_hero->playerOwner);
@@ -2412,8 +2567,7 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
             std::string text;
             text = format_string((*AdventureEventText)[ADV_EVENT_TEXT_SPELL_SCROLL_FORMAT],
                                  akSpellTraits[spell].m_name);
-            NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_SPELL, spell);
+            NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_SPELL, spell);
         }
     }
     current_hero->GiveArtifact(artifact);
@@ -2443,8 +2597,7 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_SPELL_SCROLL_FORMAT],
                 akSpellTraits[spell].m_name);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_SPELL, spell);
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_SPELL, spell);
     }
     current_hero->GiveArtifact(scroll);
     if (!human_player)
@@ -2524,9 +2677,10 @@ void advManager::DoEventTemple(hero* current_hero, NewmapCell* cell,
 }
 
 void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
-                                        bool human_player)
+                                        type_point point, bool human_player)
 {
-    if (current_hero->TrainingGroundFlags & (1 << cell->extraInfo)) {
+    const u32 stone = 1U << cell->GetItemId();
+    if (current_hero->TrainingGroundFlags & stone) {
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS_VISITED],
                          NORMAL_DIALOG_DEFAULT);
@@ -2534,13 +2688,13 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
     }
 
     i32 amount = static_cast<i32>(current_hero->GetExperienceBonusFactor()
-                                  * 1000.0f);
+                                  * Era::adventureExperience(*current_hero, *cell, point));
     if (human_player)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS],
                      NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                      RES_EXPERIENCE, amount);
     current_hero->GiveExperience(amount, DEFER_LEVEL_CHECK);
-    current_hero->TrainingGroundFlags |= 1 << cell->extraInfo;
+    current_hero->TrainingGroundFlags |= stone;
     gpGame->SetInfoFlag(TrainingGroundsInfo, giCurPlayer);
     current_hero->CheckLevel();
 }
@@ -2578,7 +2732,7 @@ void advManager::DoTreasureDialog(hero* current_hero, i32 amount,
 // Opening a chest can give enough experience for a level. Finish the
 // pickup animation before offering the level choices.
 void advManager::DoEventTreasure(hero* current_hero, NewmapCell* cell,
-                                 type_point point, bool human_player)
+                                 type_point point, bool human_player, Era::AdventureVisit& visit)
 {
     if (cell->TreasureIsArtifact()) {
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
@@ -2759,13 +2913,14 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     i32 winner = CombatMonsterEvent(current_hero, type, &amount,
                                     cell, point,
                                     eCreatureNone, 0, 0,
-                                    eCreatureNone, 0, 0);
+                                    eCreatureNone, 0, 0, true);
     cell->monster_info.qty = amount;
 
     // Retail bug: if both sides destroy each other, no one wins but the
     // monsters still leave the map. When they were the goal of the map, it
     // can no longer be won by defeating them.
     if (winner == COMBAT_WINNER_LEFT) {
+        Era::bandGone(Era::BandEndBeaten, point);
         monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                 current_hero, point)) {
@@ -2779,8 +2934,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
 }
 
 bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
-                       TCreatureType type, i16 amount,
-                       i32 gold_cost);
+                       armyGroup& monsters, i32 gold_cost);
 void do_monster_join_dialog(hero* inHero, TCreatureType type, i32 amount);
 
 // Letting a stack flee counts as defeating it for the map objective.
@@ -2804,11 +2958,45 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
         return;
     }
 
+    Era::bandGone(Era::BandEndFled, point);
     gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
             current_hero, point))
         CheckEndGame(END_GAME_FORCE_NONE);
+}
+
+// Enlist the same creatures the hero would fight. Full armies can
+// choose which stacks to take, just as when opening a Pandora's Box.
+static void receiveBand(hero* h, armyGroup& band, bool human)
+{
+    if (h->heroArmy.Merge(&band))
+        return;
+    if (human) {
+        do_monster_join_dialog(h, band, false);
+        return;
+    }
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        const TCreatureType type = band.armies[i];
+        const i32 count = band.numTroops[i];
+        if (type == eCreatureNone || count <= 0 || h->heroArmy.Add(type, count))
+            continue;
+        // The AI purchaser accepts one signed short per offer.
+        const i32 first = min(SHRT_MAX, count);
+        AI_join_decision(h, type, i16(first));
+        if (count > first && h->heroArmy.IsMember(type))
+            h->heroArmy.Add(type, count - first);
+    }
+}
+
+static std::string bandOffer(const armyGroup& band, i32 price)
+{
+    std::string message = price ? format_string("Hire this band for %d gold?", price) :
+                                  std::string("These troops wish to join you. Accept?");
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+        if (band.numTroops[i] > 0)
+            message += format_string("\n%d %s", band.numTroops[i], GetArmyName(band.armies[i], band.numTroops[i]));
+    return message;
 }
 
 // Once the hero accepts, resolve any lack of army space before giving
@@ -2820,12 +3008,18 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
     TCreatureType iMonType;
     iMonType = cell->GetCreatureType();
     i32 numMons = cell->monster_info.qty;
+    armyGroup band;
+    const bool saved = Era::bandRoster(*cell, point, band);
 
     if (human_player) {
-        sprintf(gText,
-                (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_JOIN_FORMAT],
-                GetArmyName(iMonType));
-        NormalDialog(gText, NORMAL_DIALOG_YESNO);
+        if (saved) {
+            NormalDialog(bandOffer(band, 0).c_str(), NORMAL_DIALOG_YESNO);
+        } else {
+            sprintf(gText,
+                    (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_JOIN_FORMAT],
+                    GetArmyName(iMonType));
+            NormalDialog(gText, NORMAL_DIALOG_YESNO);
+        }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
             if (human_player && want_to_fight)
                 NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_INSULTED],
@@ -2835,13 +3029,16 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
     }
 
     gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
-    if (!current_hero->heroArmy.Add(iMonType, numMons)) {
+    if (saved)
+        receiveBand(current_hero, band, human_player);
+    else if (!current_hero->heroArmy.Add(iMonType, numMons)) {
         if (human_player)
             do_monster_join_dialog(current_hero, iMonType, numMons);
         else
             AI_join_decision(current_hero, iMonType, numMons);
     }
 
+    Era::bandGone(Era::BandEndJoined, point);
     monsters_give_reward(current_hero, cell, human_player);
     if (human_player)
         UpdBottomView(true, true, true);
@@ -2859,16 +3056,23 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
     TCreatureType iMonType;
     iMonType = cell->GetCreatureType();
     i32 numMons = cell->monster_info.qty;
-    i32 cost = akCreatureTypeTraits[iMonType].cost[GOLD] * numMons;
+    armyGroup band;
+    const bool saved = Era::bandRoster(*cell, point, band);
+    i32 cost = saved ? Era::bandValue(band, true) : akCreatureTypeTraits[iMonType].cost[GOLD] * numMons;
 
     if (cost > gpGame->player[current_hero->playerOwner].resources[GOLD])
         return false;
 
     if (!human_player) {
-        if (!AI_bribe_monsters(current_hero, cell, iMonType, numMons, cost))
+        armyGroup offer(iMonType, numMons);
+        if (saved)
+            offer = band;
+        if (!AI_bribe_monsters(current_hero, cell, offer, cost))
             return false;
     } else {
-        if (numMons == 1) {
+        if (saved) {
+            NormalDialog(bandOffer(band, cost).c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER, GOLD, cost);
+        } else if (numMons == 1) {
             sprintf(gText,
                     (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_ONE_FORMAT],
                     GetArmyName(iMonType, CREATURE_NAME_SINGULAR), cost);
@@ -2880,7 +3084,8 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
                     numMons, GetArmyName(iMonType), cost);
             strcat(gText, cTemp);
         }
-        NormalDialog(gText, NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER, GOLD, cost);
+        if (!saved)
+            NormalDialog(gText, NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER, GOLD, cost);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
             if (human_player && want_to_fight)
                 NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_INSULTED],
@@ -2891,13 +3096,16 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
 
     gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     gpGame->player[current_hero->playerOwner].resources[GOLD] -= cost;
-    if (!current_hero->heroArmy.Add(iMonType, numMons)) {
+    if (saved)
+        receiveBand(current_hero, band, human_player);
+    else if (!current_hero->heroArmy.Add(iMonType, numMons)) {
         if (human_player)
             do_monster_join_dialog(current_hero, iMonType, numMons);
         else
             AI_join_decision(current_hero, iMonType, numMons);
     }
 
+    Era::bandGone(Era::BandEndJoined, point);
     monsters_give_reward(current_hero, cell, human_player);
     if (human_player) {
         advWindow->UpdateResourceDisplay(true, true);
@@ -2966,6 +3174,9 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     iMonType = cell->GetCreatureType();
     i32 iNumTroops = cell->monster_info.qty;
     float strengthRatio;
+    cell->monster_info.never_flee = Era::standsGround(*cell, point);
+    const bool mayJoin = Era::acceptsFollowers(current_hero, human_player);
+    const bool freeJoin = mayJoin && Era::joinsFree(*cell, point, current_hero);
     i32 creature_join_value = cell->monster_info.disposition;
     i32 heroStrength;
     i32 monsterStrength;
@@ -2982,10 +3193,12 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     }
 
     heroStrength = AI_approximate_strength(current_hero);
-    monsterStrength = iNumTroops * akCreatureTypeTraits[iMonType].AI_value;
+    diplomacy = Era::diplomacy(*current_hero);
+    armyGroup band;
+    monsterStrength = Era::bandRoster(*cell, point, band) ? max(1, Era::bandValue(band, false)) :
+                      iNumTroops * akCreatureTypeTraits[iMonType].AI_value;
     strengthRatio = static_cast<float>(heroStrength) / monsterStrength;
     like_modifier = get_like_modifier(current_hero, iMonType);
-    diplomacy = current_hero->SSLevel[eSecSkillDiplomacy];
     forceModifier = get_force_modifier(strengthRatio);
 
     if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && human_player)
@@ -3007,7 +3220,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     }
 
     wantToFight = creature_join_value == forceModifier + diplomacy + like_modifier;
-    if (creature_join_value <= diplomacy + like_modifier + 1) {
+    if (creature_join_value <= diplomacy + like_modifier + 1 && freeJoin) {
         if (monsters_join(current_hero, cell, point, wantToFight,
                           human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
@@ -3015,7 +3228,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
                 CheckEndGame(END_GAME_FORCE_NONE);
             return;
         }
-    } else if (creature_join_value <= diplomacy * 2 + like_modifier + 1) {
+    } else if (mayJoin && creature_join_value <= diplomacy * 2 + like_modifier + 1) {
         if (monsters_sell_out(current_hero, cell, point, wantToFight,
                               human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
@@ -3223,7 +3436,7 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
         }
         return;
     }
-    if (current_hero->numSSs >= kNumSecSkillsPerHero) {
+    if (current_hero->numSSs >= Era::maxSkills()) {
         if (human_player) {
             sprintf(gText,
                     (*AdventureEventText)[
@@ -3238,16 +3451,25 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                 (*AdventureEventText)[
                     ADV_EVENT_TEXT_WITCH_HUT_LEARN_FORMAT],
                 akSSkillTraits[skill].m_name);
-        // Skip the first three frames. The basic icon comes first for each skill.
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
     }
-    current_hero->GiveSS(skill, 1);
-    return;
+    Era::offerHutLesson(current_hero, skill, human_player ? gText : NULL);
+}
+
+void Era::offerHutLesson(hero* who, i32 skill, const char* prompt)
+{
+    if (prompt) {
+        // Skip the first three frames. The basic icon comes first for each skill.
+        NormalDialog(prompt, plugins() ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,
+                     DIALOG_CENTER, DIALOG_CENTER,
+                     RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
+        if (plugins() && gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
+            return;
+    }
+    who->GiveSS(skill, 1);
 }
 
 void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
-                                   bool human_player)
+                                   type_point point, bool human_player)
 {
     type_point exit_point;
     if (!gpGame->get_random_lith_exit(cell->objectIndex, exit_point))
@@ -3267,6 +3489,8 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
             return;
     }
 
+    if (!Era::crossing(*current_hero, point, exit_point, human_player))
+        return;
     StopCursor(true);
     TeleportTo(current_hero, exit_point,
                "telptout.wav",
@@ -3274,7 +3498,7 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
 }
 
 void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
-                                   bool human_player)
+                                   type_point point, bool human_player)
 {
     type_point exit_point;
     if (!gpGame->get_random_lith(cell->objectIndex, cell->extraInfo, exit_point))
@@ -3294,29 +3518,62 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
             return;
     }
 
+    if (!Era::crossing(*current_hero, point, exit_point, human_player))
+        return;
     StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, exit_point, "telptout.wav", false, true, false);
 }
 
 void advManager::do_event_whirlpool(hero* current_hero,
                                     NewmapCell* cell,
-                                    bool human_player)
+                                    type_point point, bool human_player)
 {
     type_point exit_point;
     if (!gpGame->get_random_whirlpool(cell->extraInfo, exit_point))
         return;
     // Retail bug: an enemy hero may stand on the exit. Monoliths fight that
     // hero first. Here the two heroes end up on the same tile.
+    if (!Era::crossing(*current_hero, point, exit_point, human_player))
+        return;
     StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
+}
+
+void advManager::meet(hero& who, type_point point)
+{
+    DispatchEvent(&who, GetCell(point), point, gpGame->IsHuman(who.playerOwner));
 }
 
 void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
     i32 event = cell->type;
+    // Enter2Object calls CorrectDwellings before any visit script or curse can refuse entry.
+    Era::changeMessengers(*cell, point);
+    if (Era::barred(current_hero, cell, human_player))
+        return;
+    Era::AdventureVisit visit(*current_hero, *cell, point);
     MobilizeCurrHero(DURING_HERO_MOVE, false, false);
+    const bool dwelling = event == CREATURE_GENERATOR_1 || event == CREATURE_GENERATOR_4 ||
+        event == REFUGEE_CAMP;
+    Era::Recruitment price(dwelling ? current_hero : NULL);
 
-    switch (event) {
+    if (Era::visiting(*current_hero, point, human_player)) {
+        // What a rule did in the game's place was a visit as well.
+        if (visit.resume(current_hero, cell, false))
+            Era::visited(*current_hero, point, human_player);
+        return;
+    }
+    // A rule may have fought with the hero and left the visit to the game.
+    visit.resume(current_hero, cell);
+    // An artifact and a pile come later, when nobody guards them any more.
+    if (((event == TREASURE_CHEST && !cell->objectIndex) || event == CAMPFIRE) && visit.refresh(current_hero, cell) &&
+        Era::taking(*current_hero, point, human_player)) {
+        if (visit.refresh(current_hero, cell))
+            EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        Era::visited(*current_hero, point, human_player);
+        return;
+    }
+    if (visit.known() && visit.refresh(current_hero, cell)) switch (event) {
     case ALTAR_OF_SACRIFICE:
         if (!human_player)
             break;
@@ -3338,7 +3595,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventArena(current_hero, cell, human_player);
         break;
     case ARTIFACT:
-        DoEventArtifact(current_hero, cell, point, human_player);
+        DoEventArtifact(current_hero, cell, point, human_player, visit);
         break;
     case BLACK_BOX:
         DoEventBlackBox(current_hero, cell, point, human_player);
@@ -3489,9 +3746,10 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!gpGame->OnSameTeam(thisGarrison->playerOwner,
                                 giCurPlayer)) {
             if (ag->HasCreatures()) {
-                if (DoCombat(point, current_hero, &current_hero->heroArmy,
-                             thisGarrison->playerOwner, NULL, NULL,
-                             ag))
+                i32 lost = DoCombat(point, current_hero, &current_hero->heroArmy,
+                                    thisGarrison->playerOwner, NULL, NULL,
+                                    ag);
+                if (lost)
                     break;
             }
             gpGame->ClaimGarrison(cell->extraInfo, giCurPlayer);
@@ -3579,7 +3837,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventLighthouse(cell, human_player);
         break;
     case LITH_ONEWAY_ENTRANCE:
-        do_event_lith_one_way(current_hero, cell, human_player);
+        do_event_lith_one_way(current_hero, cell, point, human_player);
         break;
     case LITH_ONEWAY_EXIT:
         if (!human_player)
@@ -3589,11 +3847,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                      NORMAL_DIALOG_DEFAULT);
         break;
     case LITH_TWOWAY:
-        do_event_lith_two_way(current_hero, cell, human_player);
+        do_event_lith_two_way(current_hero, cell, point, human_player);
         break;
     case WHIRLPOOL:
         DoWhirlpool(current_hero);
-        do_event_whirlpool(current_hero, cell, human_player);
+        do_event_whirlpool(current_hero, cell, point, human_player);
         break;
     case MAGIC_SCHOOL:
         DoEventMagicSchool(current_hero, cell, point, human_player);
@@ -3614,6 +3872,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventMine(cell, current_hero, point, human_player);
         break;
     case MONSTER:
+        // The engine asks the scripts a second time here (Enter2Monster2,
+        // 0x4A9475). Only Plunder draws again.
         DoEventWanderingMonster(cell, current_hero, point, human_player);
         break;
     case MYSTICAL_GARDEN:
@@ -3694,8 +3954,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case PRISON:
         DoEventPrison(current_hero, cell, point, human_player);
         break;
+    case MARKET_OF_TIME:
+        break;
     case PYRAMID:
-        do_event_pyramid(current_hero, cell, point, human_player);
+        if (!Era::plugins() || !cell->objectIndex)
+            do_event_pyramid(current_hero, cell, point, human_player);
         break;
     case RALLY_FLAG:
         DoEventRallyFlag(current_hero, cell, human_player);
@@ -3704,14 +3967,13 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventRefugeeCamp(current_hero, cell, human_player);
         break;
     case RESOURCE:
-        DoEventResource(cell, current_hero, point, human_player);
+        DoEventResource(cell, current_hero, point, human_player, visit);
         break;
     case SANCTUARY:
-        if (!human_player)
-            break;
-        NormalDialog((*AdventureEventText)[
-                         ADV_EVENT_TEXT_SANCTUARY],
-                     NORMAL_DIALOG_DEFAULT);
+        if (human_player)
+            NormalDialog((*AdventureEventText)[
+                             ADV_EVENT_TEXT_SANCTUARY],
+                         NORMAL_DIALOG_DEFAULT);
         break;
     case SCHOLAR:
         DoEventScholar(current_hero, cell, point, human_player);
@@ -3770,15 +4032,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case SIGN:
         if (!human_player)
             break;
-        if (cell->extraInfo != -1) {
-            if (gpGame->signPool[cell->extraInfo].hasText) {
-                NormalDialog(gpGame->signPool[cell->extraInfo].signText.shown(MAP_TEXT_SIGN, point),
-                             NORMAL_DIALOG_DEFAULT);
-            } else {
-                NormalDialog(cRandomSignText[point.x % kNumRandomSigns],
-                             NORMAL_DIALOG_DEFAULT);
-            }
-        }
+        if (cell->extraInfo != -1)
+            NormalDialog(Era::signLine(*cell,point), NORMAL_DIALOG_DEFAULT);
         break;
     case SIREN:
         DoEventSiren(current_hero, cell, human_player);
@@ -3819,21 +4074,22 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         RedrawAdvScreen();
         break;
     }
-    case TOWN:
+    case TOWN: {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         TownEvent(cell, point, human_player);
         break;
+    }
     case TRADING_POST:
         if (!human_player)
             break;
         DoTradingPost();
         break;
     case TRAINING_GROUNDS:
-        DoEventTrainingGrounds(current_hero, cell, human_player);
+        DoEventTrainingGrounds(current_hero, cell, point, human_player);
         break;
     case TREASURE_CHEST:
-        DoEventTreasure(current_hero, cell, point, human_player);
+        DoEventTreasure(current_hero, cell, point, human_player, visit);
         break;
     case TREE_OF_KNOWLEDGE:
         DoEventTreeOfKnowledge(current_hero, cell,
@@ -3859,11 +4115,15 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             if (current_hero->playerOwner < 0)
                 break;
         }
-        if (exitCell->type == UNDERGROUND_GATE)
+        if (exitCell->type == UNDERGROUND_GATE &&
+            Era::crossing(*current_hero, point, exit_point, human_player))
             gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
         break;
     }
     case UNIVERSITY:
+        // ERA marks the building as visited, for the computer as well.
+        if (Era::plugins())
+            cell->SetCellVisited(current_hero->playerOwner);
         if (!human_player || gbGoSolo) {
             AI_visit_university(current_hero,
                                 cell->get_university());
@@ -3873,7 +4133,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         gpMouseManager->ShowPointer(true);
         {
             type_university_window university_window(
-                current_hero, cell->get_university(), false);
+                current_hero, cell->get_university(), false,
+                Era::plugins() && cell->objectIndex > 0 ? Era::kindName(cell) : NULL);
             university_window.CenterWindow();
             university_window.DoModal(false);
         }
@@ -3921,6 +4182,29 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         do_event_witch_hut(current_hero, cell, human_player);
         break;
     }
+    Era::visited(*current_hero, point, human_player);
+}
+
+// A band beside the way stops the hero. For the scripts this is a visit like
+// any other, before and after it (Enter2Monster, 0x4813CA).
+void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
+                                     type_point point, bool human_player)
+{
+    Era::AdventureVisit visit(*current_hero, *cell, point);
+    if (!Era::visiting(*current_hero, point, human_player)) {
+        visit.resume(current_hero, cell);
+        if (visit.refresh(current_hero, cell))
+            DoEventWanderingMonster(cell, current_hero, point, human_player);
+        Era::visited(*current_hero, point, human_player);
+    } else if (visit.resume(current_hero, cell, false)) {
+        Era::visited(*current_hero, point, human_player);
+    }
+    // The original draws neither panel again after this fight. The rules pay
+    // out goods here, and the player has to see them.
+    if (human_player && Era::plugins()) {
+        Era::refreshMapLocators();
+        Era::refreshMapResources();
+    }
 }
 
 void advManager::DoEvent(NewmapCell* eventCell, type_point point)
@@ -3942,6 +4226,7 @@ void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 
     if (!gpSoundManager->MP3Playing)
         gpSoundManager->ResumeStream();
+    Era::refreshRoute();
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
         CheckEndGame(END_GAME_FORCE_NONE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources())
@@ -3965,6 +4250,8 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
 
     if (record)
         gpGame->record_erase_object(thisCell, point);
+    if (Era::plugins() && (thisCell->type == MONSTER || ObjType->Type == MONSTER))
+        Era::forgetTroops(point);
 
     for (i32 iy = 0; iy < ObjType->Height; iy++) {
         if (object->y - iy < 0 || object->y - iy >= MAP_HEIGHT)
@@ -3985,8 +4272,29 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
         }
     }
 
+    // 0x4AA9B3. A hero can uncover a boat. Put the visitors back in
+    // reverse order after clearing the number of the object below them.
+    hero* standing = NULL;
+    boat* moored = NULL;
+    const bool plugins = Era::plugins();
+    if (plugins) {
+        if (thisCell->type == HERO && thisCell->extraInfo < kNumHeroes) {
+            standing = gpGame->GetHero(thisCell->GetHeroId());
+            standing->restore_cell();
+        }
+        if (thisCell->type == BOAT && thisCell->extraInfo < gpGame->boatPool.size()) {
+            moored = gpGame->GetBoat(thisCell->extraInfo);
+            moored->restore_cell();
+        }
+    }
     thisCell->extraInfo = -1;
-    gpGame->SetupAdjacentMons();
+    if (moored)
+        moored->obscure_cell();
+    if (standing)
+        standing->obscure_cell();
+    // The hook at 0x4AA9BF reads the record argument saved at 0x4AA820.
+    if (record || !plugins)
+        gpGame->SetupAdjacentMons();
 
     CMCEraseObject change(point);
     SendMapChange(&change);
@@ -3994,7 +4302,13 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
     SetEnvironmentOrigin(get_map_center(), 1);
 }
 
-void advManager::HeroSwap(hero* leftHero, hero* rightHero)
+void advManager::TownSwap(hero* leftHero, hero* rightHero)
+{
+    exchange_spells(leftHero, rightHero);
+    HeroSwap(leftHero, rightHero, false);
+}
+
+void advManager::HeroSwap(hero* leftHero, hero* rightHero, bool redraw)
 {
     swapManager* manager = new swapManager(leftHero, rightHero);
     if (!manager)
@@ -4011,7 +4325,8 @@ void advManager::HeroSwap(hero* leftHero, hero* rightHero)
 
     gpExec->DoDialog(manager);
     delete manager;
-    RedrawAdvScreen();
+    if (redraw)
+        RedrawAdvScreen();
 }
 
 void advManager::TownEvent(NewmapCell* cell, type_point point,
@@ -4038,7 +4353,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             thisTown->View(0);
         else
             AI_enter_town(currentHero, thisTown);
-    } else if (thisTown->get_army().HasCreatures()
+    } else if (thisTown->get_army().HasCreatures() || Era::companyWorth(thisTown->garrisonHero) > 0
                || (thisTown->occupyingHero >= 0
                    && thisTown->occupyingHero != currentHero->id)) {
         armyGroup* enemy_army = NULL;
@@ -4067,7 +4382,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                           thisTown->playerOwner, thisTown, defender, enemy_army);
         if (winner == COMBAT_WINNER_LEFT) {
             thisTown->garrisonHero = eHeroNone;
-            gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
+            Era::claimTown(currentHero, *thisTown);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     current_owner, thisTown))
@@ -4084,7 +4399,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             HeroLoses(garrison, FIZZLE_SKIP);
             thisTown->garrisonHero = eHeroNone;
         }
-        gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
+        Era::claimTown(currentHero, *thisTown);
         thisTown->destroy_extra_capitol();
         gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(current_owner,
                                                                  thisTown);
@@ -4356,12 +4671,15 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
     i32 seed = point.x * 0x29875 + point.y * 0x36814 + point.z * 0x3d0b5
                + 0x14075;
     SRand(seed);
-    winner = DoCombat(point, who, &who->heroArmy, NO_PLAYER, NULL, NULL,
-                      &bank.guards, seed, true, true);
+    {
+        Era::BankFight fight(cell);
+        winner = DoCombat(point, who, &who->heroArmy, NO_PLAYER, NULL, NULL,
+                          &bank.guards, seed, true, fight.surrounded());
+    }
     MobilizeCurrHero();
     if (winner != COMBAT_WINNER_LEFT)
         return 0;
-
+    Era::BankPrizes prizes(*who, *cell, point);
     if (human_player) {
         std::vector<type_dialog_resource> resources;
         std::vector<std::string> reward_strings;
@@ -4404,7 +4722,13 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
             }
         }
 
-        result = reward_strings[0];
+        if (prizes.bars()) {
+            if (!resources.empty() && resources.back().resource == RES_SMALL_GOLD)
+                resources.back().resource = GOLD;
+            Era::addPicture(resources, ABANDONED, prizes.bars());
+            reward_strings.push_back(Era::numberText(prizes.bars()) + " " + gResourceNames[ABANDONED]);
+        }
+        result = reward_strings.empty() ? std::string() : reward_strings[0];
         for (i = 1; i < reward_strings.size(); i++) {
             if (i == reward_strings.size() - 1)
                 result += (*GameText)[GENERAL_TEXT_LIST_AND];
@@ -4413,10 +4737,10 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
             result += reward_strings[i];
         }
 
-        std::string reward_text;
-        reward_text = format_string(
+        std::string reward_text = Era::bankMessage(*cell, Era::BankVictory,
             (*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_REWARD_FORMAT],
             GetArmyName(leader_monster, creature_count), result.c_str());
+        prizes.describe(*who, reward_text, resources);
         extended_dialog(reward_text.c_str(), resources);
     }
 
@@ -4438,6 +4762,7 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
         who->GiveArtifact(artifact);
     }
 
+    prizes.giveBars(who->playerOwner);
     for (i = 0; i <= GOLD; i++)
         who->GiveResource(i, bank.resources[i]);
 
@@ -4450,8 +4775,7 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
 {
     bool human_player = current_hero->belongs_to_human();
     if (human_player) {
-        NormalDialog(question_text, NORMAL_DIALOG_YESNO);
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
+        if (!Era::askLair(question_text, cell->get_creature_bank().guards, cell->creature_bank_info.empty))
             return;
     } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
@@ -4477,7 +4801,7 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
                                    NewmapCell* eventCell, type_point point,
                                    TCreatureType monType2, i32 numMons2,
                                    i32 numGroups2, TCreatureType monType3,
-                                   i32 numMons3, i32 numGroups3)
+                                   i32 numMons3, i32 numGroups3, bool band)
 {
     // The number of monster stacks, before the random step below, from
     // the hero's army value over the monsters':
@@ -4573,6 +4897,8 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
     if (monType3 != eCreatureNone)
         combatValue += numMons3 * akCreatureTypeTraits[monType3].AI_value;
 
+    // The two original queries can also spend two overflow rolls.
+    who->heroArmy.get_AI_value();
     const double ratio = static_cast<double>(who->heroArmy.get_AI_value()) / combatValue;
 
     for (numGroups = armyGroup::ARMY_GROUP_SLOT_COUNT; numGroups > 2; numGroups--) {
@@ -4656,10 +4982,18 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
         }
     }
 
+    Era::MixedBattle mix;
+    bool mixed=monType2==eCreatureNone && monType3==eCreatureNone &&
+        who && band && mix.begin(eventCell,point,army_group);
     result = DoCombat(point, who, &who->heroArmy, NO_PLAYER, NULL, NULL,
-                      &army_group, event_seed);
-    *numMons = army_group.get_creature_total(monType);
-    MobilizeCurrHero();
+                      &army_group, event_seed, true, false, band);
+    *numMons = mixed ? mix.finish(eventCell,point,army_group) : army_group.get_creature_total(monType);
+    // "game bug fixes extended.dll" (0x4AC5F5) also counts the upgraded stack.
+    const TCreatureType upgraded = Era::plugins() && !mixed ? UpgradedCreatureType(monType) : eCreatureNone;
+    if (upgraded != eCreatureNone && upgraded != monType)
+        *numMons += army_group.get_creature_total(upgraded);
+    if (!Era::homeFight())
+        MobilizeCurrHero();
     return result;
 }
 
@@ -4678,10 +5012,8 @@ void advManager::HeroLoses(hero* who, i32 vanish_sound)
 
     UpdateRadar(true, true, false, false, false);
     advWindow->UpdateHeroLocators();
-    if (gpGame->sMapHeader.m_lossCondition.heroKilled(who)) {
-        gpGame->sMapHeader.m_lossCondition.playerLoser = owner;
+    if (gpGame->sMapHeader.m_lossCondition.heroKilled(who, owner))
         CheckEndGame(END_GAME_FORCE_NONE);
-    }
 }
 
 void advManager::DoWhirlpool(hero* who)
@@ -4705,6 +5037,8 @@ void advManager::DoWhirlpool(hero* who)
         }
     }
 
+    if (weakestArmy < 0)
+        return;
     if (who->heroArmy.GetNumArmies() > 1) {
         who->heroArmy.numTroops[weakestArmy] >>= 1;
         if (!who->heroArmy.numTroops[weakestArmy])
@@ -4751,8 +5085,9 @@ void advManager::DoAIEvent(NewmapCell* cell, hero* current_hero, type_point poin
     current_hero->currMobility = max(current_hero->currMobility, 0);
     DispatchEvent(current_hero, cell, point, false);
 
-    if (current_hero->playerOwner != NO_PLAYER)
+    if (current_hero->playerOwner != NO_PLAYER) {
         current_hero->CheckLevel();
+    }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
         CheckEndGame(END_GAME_FORCE_NONE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources())
@@ -4899,24 +5234,70 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
                          armyGroup* leftArmyGroup, i32 iRightPlayer,
                          town* rightTown, hero* rightHero,
                          armyGroup* rightArmyGroup, i32 iSeed,
-                         bool bFinishHeroes, bool alternate_layout)
+                         bool bFinishHeroes, bool alternate_layout,
+                         bool band)
 {
+    // WoG's G2B_Prepare sees the map before DoCombat puts the hero
+    // back on it for the battle save and rematch (Monsters.cpp 2301).
+    if (Era::plugins())
+        DemobilizeCurrHero();
+    Era::saveBeforeBattle(leftHero);
+    Era::BattleEmissaries emissaries(leftHero, rightHero);
+    Era::BattlePreparation preparation(leftHero, iRightPlayer);
+    // A rule may give the band a leader when it hears of the fight.
+    const bool wild = leftHero && leftHero->playerOwner >= 0 && gpGame->IsHuman(leftHero->playerOwner) &&
+        !rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup && band &&
+        gpGame->get_cell(point)->type == MONSTER;
+    Era::WanderingLeader visitor(wild);
+    hero* guest = NULL;
+    hero* summoner = NULL;
+    bool abandoned = false;
     i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
     bool rightHuman;
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
+    Era::BattleGear gear;
+    Era::Encounter encountered(leftHero, rightHero, leftArmyGroup, rightArmyGroup, iRightPlayer, point);
+    Era::SpellLoans loans;
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
-    if (iSeed == RANDOM_COMBAT_SEED)
+    const bool anyField = iSeed == RANDOM_COMBAT_SEED;
+    if (anyField)
         iSeed = Random(1, 1000);
     DemobilizeCurrHero();
     Reseed();
 
+    preparation.engage(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     bool replay = false;
     if (gbGoSolo && gbGoSoloTest)
         replay = true;
-    if (!rightHuman && !leftHuman && !replay) {
+    const bool computers = preparation.fullBattle();
+    const i32 iSavePlayer = giCurPlayer;
+    const i32 bSaveShowIt = bShowIt;
+    if (preparation.shortcut() != COMBAT_WINNER_NONE) {
+        gpCombatManager->winner = preparation.shortcut();
+        gpCombatManager->SkeletonsCreated = 0;
+        goto combatFinished;
+    }
+    // A rule may have found another leader for the attacker's own army. The
+    // army pointer remains bound to the hero.
+    if (encountered.deputy()) {
+        summoner = leftHero;
+        leftHero = encountered.deputy();
+    }
+    encountered.fights(COMBAT_ATTACKER, leftHero);
+    // A rule may just have given the band a leader.
+    if (wild)
+        guest = visitor.take(*rightArmyGroup);
+    if (guest)
+        rightHero = guest;
+    encountered.fights(COMBAT_DEFENDER, rightHero);
+    loans.close();
+    Era::forgetPlacement(leftHero, rightHero);
+    if (computers)
+        gConfig.QuickCombat = true;
+    if (!rightHuman && !leftHuman && !replay && !computers) {
         NewmapCell* target = gpGame->get_cell(point);
         // Retail bug: a battle without a human player leaves before the
         // quests are told who was defeated. The winner gets no credit for a
@@ -4924,23 +5305,29 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         // defeated again.
         const bool leftWon = AI_quick_combat(
             leftHero, rightHero, *rightArmyGroup, rightTown, target);
+        if (Era::plugins() && gpCombatManager)
+            gpCombatManager->winner = leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
         const i32 winningPlayer = leftWon ? iLeftPlayer : iRightPlayer;
         const hero* loser = leftWon ? rightHero : leftHero;
         if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                 winningPlayer, loser))
             CheckEndGame(END_GAME_FORCE_NONE);
         MobilizeCurrHero();
+        // G2B_After follows the whole estimate too. Human AI (AMER)
+        // restores losses before 725 can hire a defeated hero.
+        encountered.fought(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, false);
+        // A simulated loss dismisses the hero even without bFinishHeroes.
+        // ERA disables flight in this route (AI aftermath at 0x426F41).
+        encountered.fought(leftWon ? COMBAT_DEFENDER : COMBAT_ATTACKER, false, false);
         return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
     }
 
-    gpMouseManager->SetPointer(mouseManager::DEFAULT_WAIT_POINTER,
-                               mouseManager::DEFAULT_SET);
-    gpMouseManager->ShowPointer(true);
+    if (!computers) {
+        gpMouseManager->SetPointer(mouseManager::DEFAULT_WAIT_POINTER,
+                                   mouseManager::DEFAULT_SET);
+        gpMouseManager->ShowPointer(true);
+    }
     gbInCombat = 1;
-    i32 bSaveShowIt;
-    i32 iSavePlayer;
-    iSavePlayer = giCurPlayer;
-    bSaveShowIt = bShowIt;
 
     if (iLeftPlayer >= 0 && iRightPlayer >= 0
         && gpGame->IsHuman(iRightPlayer)) {
@@ -5012,25 +5399,60 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         }
     }
 
-    bShowIt = 1;
-    gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
-                                 rightTown, rightHero, rightArmyGroup,
-                                 point.x, point.y, iSeed, alternate_layout);
-    if (!leftHuman)
-        AI_arrange_army_for_combat(leftHero, rightHero, *rightArmyGroup);
-    if (!rightHuman && rightHero
-        && rightHero->SSLevel[eSecSkillBattleTactics]
-               > leftHero->SSLevel[eSecSkillBattleTactics])
-        AI_arrange_army_for_combat(rightHero, leftHero, *leftArmyGroup);
-    if (giHighMemBuffer > ADV_HIGH_MEMORY_THRESHOLD)
-        gAdvDisposeLevel = ADV_KEEP_GRAPHICS_HIGH_MEMORY;
-    else if (giHighMemBuffer > 900)
-        gAdvDisposeLevel = ADV_KEEP_GRAPHICS;
-    gpExec->CallManager(gpCombatManager);
+    {
+        // Combat_BattleReplay.era puts its loop around the battle alone (0x75AEB0). What comes
+        // before the first fight is not asked, drawn or paid for again: potions, cards, the
+        // henchman, the leader of wild creatures and the visitor all stay.
+        Era::Rematch rematch(leftHero, leftArmyGroup, iRightPlayer, rightTown, rightHero,
+                             rightArmyGroup);
+        for (;;) {
+            bShowIt = true;
+            {
+                gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
+                                             rightTown, rightHero, rightArmyGroup,
+                                             point.x, point.y, iSeed, alternate_layout);
+                // The WoG engine keeps computers from rearranging their armies (0x767BBC).
+                if (!leftHuman && !Era::plugins())
+                    AI_arrange_army_for_combat(leftHero, rightHero, *rightArmyGroup);
+                if (!rightHuman && rightHero && !Era::plugins() && !Era::replaceTactics()
+                    && rightHero->SSLevel[eSecSkillBattleTactics]
+                           > leftHero->SSLevel[eSecSkillBattleTactics])
+                    AI_arrange_army_for_combat(rightHero, leftHero, *leftArmyGroup);
+                if (giHighMemBuffer > ADV_HIGH_MEMORY_THRESHOLD)
+                    gAdvDisposeLevel = ADV_KEEP_GRAPHICS_HIGH_MEMORY;
+                else if (giHighMemBuffer > 900)
+                    gAdvDisposeLevel = ADV_KEEP_GRAPHICS;
+                Era::BattleEquipment equipment(leftHero, rightHero, gpCombatManager);
+                abandoned = !Era::fightOut(*gpCombatManager);
+            }
+            // An estimate or a canceled fight may have no last action.
+            loans.end();
+            if (abandoned || !rematch.again())
+                break;
+            preparation.retry();
+            loans.again();
+            if (anyField)
+                iSeed = Random(1, 1000);
+            bShowIt = bSaveShowIt;
+            giCurPlayer = iSavePlayer;
+            gpMouseManager->SetPointer(mouseManager::DEFAULT_WAIT_POINTER, mouseManager::DEFAULT_SET);
+            gpMouseManager->ShowPointer(true);
+        }
+    }
+    if (guest) {
+        encountered.leave(COMBAT_DEFENDER);
+        visitor.release();
+        rightHero = guest = NULL;
+    }
+    if (abandoned)
+        throw Era::LeaveGame();
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
-    if (leftHero)
+    // The visibility hook at 0x4AD4CC follows ReceiveHeroTownData in the
+    // remote battle branch. In local play a level or a new scope can
+    // reveal tiles, but simply fighting does not lift darkness.
+    if (leftHero && !summoner)
         leftHero->CheckLevel();
     if (rightHero) {
         if (gbRemoteOn && rightHuman && leftHuman
@@ -5052,11 +5474,14 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     }
 
 combatFinished:
+    loans.end();
     const i32 iWinner = gpCombatManager->winner;
-    if (iWinner != COMBAT_WINNER_LEFT)
+    const bool retreated = gbRetreatWin, surrendered = gbSurrenderWin;
+    const bool escaped = retreated || surrendered;
+    if (!summoner && iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != COMBAT_WINNER_RIGHT) {
-        if (rightHero)
+        if (rightHero && !guest)
             gpGame->worldMap.hero_defeated(rightHero->id, iLeftPlayer);
         else
             gpGame->worldMap.monster_defeated(point, iLeftPlayer);
@@ -5065,10 +5490,10 @@ combatFinished:
     if (iWinner == COMBAT_WINNER_LEFT) {
         victory.CheckForHeroDefeatWin(iLeftPlayer, rightHero);
     } else if (iWinner == COMBAT_WINNER_RIGHT) {
-        victory.CheckForHeroDefeatWin(iRightPlayer, leftHero);
+        victory.CheckForHeroDefeatWin(iRightPlayer, summoner ? NULL : leftHero);
     } else if (iWinner == COMBAT_WINNER_NONE) {
         if (victory.CheckForHeroDefeatWin(iLeftPlayer, rightHero)
-            || victory.CheckForHeroDefeatWin(iRightPlayer, leftHero))
+            || victory.CheckForHeroDefeatWin(iRightPlayer, summoner ? NULL : leftHero))
             CheckEndGame(END_GAME_FORCE_NONE);
     }
 
@@ -5095,21 +5520,25 @@ combatFinished:
     }
 
     if (bFinishHeroes) {
-        switch (gpCombatManager->winner) {
+        switch (iWinner) {
         case COMBAT_WINNER_LEFT:
-            if (rightTown && rightHero
-                && rightTown->garrisonHero == rightHero->id)
+            if (guest || (rightTown && rightHero
+                && rightTown->garrisonHero == rightHero->id))
                 HeroLoses(rightHero, FIZZLE_SKIP);
             else
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
         case COMBAT_WINNER_RIGHT:
-            HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
+            // A rule's fight can run behind the open town window. The
+            // visitor still leaves the town and the owner's hero list.
+            if (!summoner)
+                HeroLoses(leftHero, Era::homeFight() ? FIZZLE_SKIP : FIZZLE_SOUND_KILL_FADE);
             break;
         case COMBAT_WINNER_NONE:
-            HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
-            if (rightTown && rightHero
-                && rightTown->garrisonHero == rightHero->id)
+            if (!summoner)
+                HeroLoses(leftHero, Era::homeFight() ? FIZZLE_SKIP : FIZZLE_SOUND_KILL_FADE);
+            if (guest || (rightTown && rightHero
+                && rightTown->garrisonHero == rightHero->id))
                 HeroLoses(rightHero, FIZZLE_SKIP);
             else
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
@@ -5130,15 +5559,36 @@ combatFinished:
     } else {
         SetNoDialogMenus(1);
     }
-    MobilizeCurrHero();
+    if (!Era::homeFight())
+        MobilizeCurrHero();
     if (bFinishHeroes) {
         gbRetreatWin = false;
         gbSurrenderWin = false;
     }
     gbInCombat = 0;
-    gpMouseManager->ShowPointer(true);
+    if (gpMouseManager)
+        gpMouseManager->ShowPointer(true);
     CheckEndGame(END_GAME_FORCE_NONE);
-    return gpCombatManager->winner;
+
+    // WoG stands around the whole of this function (0x4AD160, G2B_After). So its engine and
+    // the scripts come last: the potions, then the numbered files from the highest number
+    // down, then the others by name.
+    const bool leftWon = iWinner == COMBAT_WINNER_LEFT, rightWon = iWinner == COMBAT_WINNER_RIGHT;
+    // The victor hears of it first, the beaten hero once everything is paid. Who led the army
+    // for another hero comes last in any case, since the price can be another fight.
+    if (leftWon && !summoner)
+        encountered.fought(COMBAT_ATTACKER, true, false);
+    if (rightWon)
+        encountered.fought(COMBAT_DEFENDER, true, false);
+    if (!leftWon && !summoner)
+        encountered.fought(COMBAT_ATTACKER, false, escaped);
+    if (!rightWon)
+        encountered.fought(COMBAT_DEFENDER, false, escaped);
+    if (summoner)
+        encountered.fought(COMBAT_ATTACKER, leftWon, escaped);
+    // What follows a fight can start another one.
+    gpCombatManager->winner = iWinner;
+    return iWinner;
 }
 
 void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* leftArmyGroup, i32 right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, i32 iSeed, i32 toWhoNetPos, i32 iWinner, bool bRetreatWin, bool bCombatSurrender)

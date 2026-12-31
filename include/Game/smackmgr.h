@@ -112,9 +112,10 @@ bool VideoNeedsUpdate();
 bool VideoPlaying();
 void VideoDrawRects();
 void VideoShutDown();
-bool LoadSoundHeaders();
+// Opens the archives of movies and sounds and loads their directories.
+// False if one is missing or damaged.
+bool OpenGameMedia();
 void DeleteSoundHeaders();
-bool LoadAnimHeaders();
 void DeleteAnimHeaders();
 
 // The directories of the two installed archives, which GetBinkFilePtr and
