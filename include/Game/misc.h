@@ -3,13 +3,23 @@
 
 #include "fixed_ints.h"
 #include "includes.h"
+#include "Platform/Settings.h"
 
 #include <string>
 #include <vector>
 
+// On ERA, visual effects, combat AI choices and track selection have
+// their own sequences. The ordinary game uses its usual random calls.
+i32 VisualRandom(i32 low, i32 high);
+i32 CombatChoiceRandom(i32 low, i32 high);
+i32 CombatTrackRandom(i32 low, i32 high);
+void SeedBattleRandom(i32 seed);
+i32 GameRand();
+void GameSrand(u32 seed);
 i32 SafeRandom(i32 min, i32 max);
 i32 Random(i32 min, i32 max);
 void SRand(i32 iSeed);
+i32 lastSeed();                     // what SRand got the last time
 i32 SRandom(i32 iLower, i32 iUpper);
 void CheckConfigFile();
 void SetGameDefaults();
@@ -17,6 +27,7 @@ void SetDefaultCombatOptions();
 void ReadPrefs();
 void WritePrefsToRegistry();
 void WritePrefs();
+bool openPreferences(platform::Settings* key, bool create = false);
 std::string format_string(const char* format, ...);
 u32 get_available_disk_space();
 

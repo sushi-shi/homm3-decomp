@@ -15,7 +15,7 @@ struct t_campaign_movie {
 
     // subtitles: m_subtitles in the player's language.
     void play(const char* subtitles);
-    void read(TAbstractFile* infile);
+    void read(TAbstractFile* infile, bool checkFile);
 };
 
 // A scenario can offer a choice of bonuses from these eight types.
@@ -27,7 +27,7 @@ public:
     virtual i32 get_bonus_frame() const = 0;
     virtual std::string get_right_click_text() const = 0;
     virtual void give_bonus(i32 whichPlayer) = 0;
-    virtual void read(TAbstractFile* file) = 0;
+    virtual void read(TAbstractFile* file, bool checkFile) = 0;
     // Only the building bonus remaps its index for the player's town.
     virtual void update(TTownType town);
 };
@@ -39,7 +39,7 @@ public:
     virtual i32 get_bonus_frame() const;
     virtual std::string get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
 
     i32 m_hero;
     i32 m_spell;
@@ -60,7 +60,7 @@ public:
     virtual i32 get_bonus_frame() const;
     virtual std::string get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
 
     i32 m_hero;
     TCreatureType m_creature;
@@ -76,7 +76,7 @@ public:
     virtual i32 get_bonus_frame() const;
     virtual std::string get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
     virtual void update(TTownType town);
 
     TTownType m_town;
@@ -90,7 +90,7 @@ public:
     virtual i32 get_bonus_frame() const;
     virtual std::string get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
 
     i32 m_hero;
     i32 m_artifact;
@@ -104,7 +104,7 @@ public:
     virtual i32 get_bonus_frame() const;
     virtual std::string get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
 
     i32 m_hero;
     char m_skills[kNumPrimarySkills];
@@ -117,7 +117,7 @@ public:
     virtual i32 get_bonus_frame() const;
     virtual std::string get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
 
     i32 m_hero;
     i32 m_skill;
@@ -133,7 +133,7 @@ public:
     virtual i32 get_bonus_frame() const;
     virtual std::string get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
 
     i32 m_resource;
     i32 m_amount;
@@ -158,7 +158,7 @@ public:
     virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const = 0;
     virtual THeroID get_start_hero(i32 which) const;
     virtual i32 get_start_position(i32 which) const = 0;
-    virtual void read(TAbstractFile* file) = 0;
+    virtual void read(TAbstractFile* file, bool checkFile) = 0;
     virtual void setup_map(t_scenario& scenario) = 0;
     virtual void update(NewSMapHeader& header) = 0;
     virtual bool uses_hero_pool(const t_scenario& scenario, i32 value) const;
@@ -174,7 +174,7 @@ public:
     virtual i32 get_bonus_frame(i32 which) const;
     virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const;
     virtual i32 get_start_position(i32 which) const;
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
     virtual void setup_map(t_scenario& scenario);
     virtual void update(NewSMapHeader& header);
 
@@ -201,7 +201,7 @@ public:
     virtual i32 get_hero_pool_id(const t_scenario& scenario, i32 which) const;
     virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const;
     virtual i32 get_start_position(i32 which) const;
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
     virtual void setup_map(t_scenario& scenario);
     virtual void update(NewSMapHeader& header);
     virtual bool uses_hero_pool(const t_scenario& scenario, i32 value) const;
@@ -225,7 +225,7 @@ public:
     virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const;
     virtual THeroID get_start_hero(i32 which) const;
     virtual i32 get_start_position(i32 which) const;
-    virtual void read(TAbstractFile* file);
+    virtual void read(TAbstractFile* file, bool checkFile);
     virtual void setup_map(t_scenario& scenario);
     virtual void update(NewSMapHeader& header);
 
@@ -280,22 +280,24 @@ public:
     t_scenario();
     // The number of regions determines the prerequisite mask width.
     void read(TAbstractFile* infile, i32 numScenarios,
-              i32 campaignVersion);
+              i32 campaignVersion, bool checkFile);
+    void copyCrossoverArmy(const armyGroup& source, armyGroup& destination) const;
+    void copyCrossoverArtifacts(const hero& source, hero& destination) const;
     // Place a carried hero or generate one for an unfilled placeholder.
-    void initializeCrossoverHero(t_hero_placeholder* placeholder,
+    bool initializeCrossoverHero(t_hero_placeholder* placeholder,
                                  hero* sourceHero);
-    void placeStartingHero(t_hero_placeholder* placeholder);
+    bool placeStartingHero(t_hero_placeholder* placeholder);
     // Named placeholders take precedence over power-ranked ones.
-    void convert_placeholders();
+    bool convert_placeholders();
     // Pass eligible artifacts on before applying the chosen bonus.
     void setup_map();
-    void start(std::streambuf& stream, i32 option);
+    bool start(std::streambuf& stream, i32 option);
     // map: this scenario, for its texts.
     void show_movie(bool epilogue, const TMapOfText& map);
     bool available() const;
     std::string get_right_click_text(t_campaign_header& campaign, i32 option) const;
     ~t_scenario();
-    void get_map_header(std::streambuf& stream, NewSMapHeader& mapHeader,
+    bool get_map_header(std::streambuf& stream, NewSMapHeader& mapHeader,
                         i32 which);
     void get_reserved_heroes(bool* wanted) const;
     bool has_carryover(i32 player) const;
@@ -319,7 +321,9 @@ public:
     enum EFileError {
         CAMPAIGN_FILE_OK = 0,
         CAMPAIGN_FILE_OPEN_FAILED = 1,
-        CAMPAIGN_FILE_VERSION_UNSUPPORTED = 2
+        CAMPAIGN_FILE_VERSION_UNSUPPORTED = 2,
+        CAMPAIGN_FILE_STATE_MISMATCH = 3,
+        CAMPAIGN_FILE_DAMAGED = 4
     };
 
     EFileError m_fileError;
@@ -339,10 +343,13 @@ public:
     bool m_variableDifficulty;
     i32 m_campaignMusic;
 
+    static void list_files(std::vector<std::string>& names);
     t_campaign_header(const char* filename);
     ~t_campaign_header();
     bool can_change_difficulty() const { return m_variableDifficulty; }
     bool open();
+    bool openForProgress(const t_campaign_state& state, bool useSavedChoice = false);
+    void showError() const;
     bool get_map_header(i32 which, NewSMapHeader& mapHeader);
     i32 get_error() const { return m_fileError; }
     i32 getRegionMap() const { return m_regionMap; }
@@ -362,7 +369,7 @@ public:
     std::string get_file_name() const;
     void startMusic();
     void compute_scenario_flags(bool* available);
-    void start_scenario(i32 which, i32 option);
+    bool start_scenario(i32 which, i32 option);
     void show_movie(i32 which, bool epilogue);
     void close();
     i32 get_valid_scenario_count() const;
@@ -377,6 +384,9 @@ public:
     }
 
     void clear();
+
+private:
+    bool readHeader(bool checkFile);
 };
 
 // Campaign logic and cheat handlers include this header. The lobby

@@ -70,6 +70,11 @@ std::string platform::system::gameName(const std::string& hostName)
     return files::nameFromUtf8(hostName);
 }
 
+fs::path platform::desktop::programFile()
+{
+    return g_program;
+}
+
 void platform::desktop::describeAddresses(i32 descriptor)
 {
     put(descriptor, "atos -o \"");

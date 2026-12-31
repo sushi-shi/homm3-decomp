@@ -12,6 +12,7 @@
 #include "sacrifice_window.h"
 #include "terrain.h"
 #include "terrain_type.h"
+#include "era_sites.h"
 #include "textresource.h"
 #include "town_type.h"
 
@@ -410,7 +411,7 @@ bool InitializeAdvObjNames()
     if (!AdvObjNames)
         return false;
     for (i32 i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++)
-        gQuickViewText[i] = AdvObjNames->GetText(i);
+        gQuickViewText[i] = Era::objectName(i, AdvObjNames->GetText(i));
     return true;
 }
 

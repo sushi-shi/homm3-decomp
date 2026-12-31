@@ -1,0 +1,14 @@
+{
+  "development_editor": {
+    "tool": true,
+    "description": "Local development only. F2 opens the command line, F6 lists commands, F3 inspects the hovered tile. Alt-click a hero or town to edit it. F3 in battle opens battle commands. Adventure edits save Development undo."
+  },
+  "development_tiles": {
+    "tool": true,
+    "description": "Local development only. Show map coordinates, layer, object type, subtype, hero and town numbers on visible tiles. Shift-F6 toggles the overlay for this session."
+  },
+  "development_arena": {
+    "tool": true,
+    "description": "Local development only. Choose Fight Again on the results screen to replay an open battle on any of nine magical terrains, the original ground or a random field."
+  }
+}

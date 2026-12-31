@@ -1,3 +1,8 @@
+#include "era.h"
+#include "era_creatures.h"
+#include "era_hooks.h"
+#include "era_machines.h"
+#include "era_sites.h"
 #include "objnames.h"
 #include "includes.h"
 
@@ -101,7 +106,7 @@ void searchArray::Clear(i32 fly_level, i32 start_z, i32 stop_z)
 i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
                     TSkillMastery iPathfinding, TRoadType end_road,
                     TSkillMastery flying, TSkillMastery water_walking,
-                    TTerrainType native_terrain, bool hasNomad)
+                    TTerrainType native_terrain, bool hasNomad, const hero* traveler)
 {
     // Ground types first, followed by the three road surfaces. Columns
     // are Pathfinding levels. Each level takes 25 off a ground penalty.
@@ -132,13 +137,15 @@ i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
     i32 cost;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
+    i32 ground = Era::stepCost(terrain, iPathfinding, terrain_cost[terrain][iPathfinding], traveler);
     TAdventureObjectType special = cell->get_special_terrain();
     if (road != eRoadNone && end_road != eRoadNone)
-        cost = terrain_cost[road_terrain_map[road]][iPathfinding];
+        cost = Era::stepCost(road_terrain_map[road], iPathfinding,
+                             terrain_cost[road_terrain_map[road]][iPathfinding], traveler);
     else if (terrain == native_terrain && special != CURSED_GROUND)
         cost = BASE_TERRAIN_COST;
     else
-        cost = terrain_cost[terrain][iPathfinding];
+        cost = ground;
     // Water Walk and Fly replace the cost after the wind discount.
     if (terrain == eTerrainWater
             && special == FAVORABLE_WINDS)
@@ -164,9 +171,9 @@ i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
     //                 +-------------+------------+------------->
     //   cost            * 1.4142135    unchanged   * 1.4142135
     if (dir & 1) {
-        if (points_left < terrain_cost[terrain][iPathfinding]
+        if (points_left < ground
                 || static_cast<float>(points_left)
-                        >= static_cast<float>(terrain_cost[terrain][iPathfinding]) * diagonalCost)
+                        >= static_cast<float>(ground) * diagonalCost)
             cost = static_cast<i32>(static_cast<float>(cost) * diagonalCost);
     }
     return cost;
@@ -174,12 +181,12 @@ i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
 
 i32 MinimumTerrainCost(const NewmapCell* cell, i32 points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
-                       TSkillMastery water_walking, bool hasNomad)
+                       TSkillMastery water_walking, bool hasNomad, const hero* traveler)
 {
     // A straight step avoids the diagonal multiplier.
     return CalcTerrainCost(cell, MAP_DIRECTION_NORTH, points_left, iPathfinding,
                            cell->RoadSet, flying, water_walking,
-                           cell->GroundSet, hasNomad);
+                           cell->GroundSet, hasNomad, traveler);
 }
 
 i32 GetTerrainCost(hero* current_hero, type_point start, EMapDirection direction, i32 move_left)
@@ -203,7 +210,7 @@ i32 GetTerrainCost(hero* current_hero, type_point start, EMapDirection direction
                            dest->RoadSet, flying, waterWalking,
                            current_hero->heroArmy.GetNativeTerrain(),
                            current_hero->heroArmy.get_creature_total(
-                               eCreatureNomad) > 0);
+                               eCreatureNomad) > 0, current_hero);
 }
 
 // The search takes points from the back of the queue, preferring
@@ -426,14 +433,14 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         } else if (source.in_boat) {
             cost = CalcTerrainCost(srcCell, direction, turn_mobility,
                                    iPathfinding, eRoadNone, eMasteryInvalid,
-                                   eMasteryInvalid, eTerrainNone, hasNomad);
+                                   eMasteryInvalid, eTerrainNone, hasNomad, current_hero);
         } else {
             cost = CalcTerrainCost(srcCell, direction, turn_mobility,
                                    iPathfinding, destCell->RoadSet,
                                    dest.flying ? flight_level : eMasteryInvalid,
                                    dest.water_walking ? water_walk_level
                                                            : eMasteryInvalid,
-                                   native_terrain, hasNomad);
+                                   native_terrain, hasNomad, current_hero);
         }
 
         if (cost <= source.move_left) {
@@ -448,7 +455,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             if (dest.flying || dest.water_walking)
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
                                        iPathfinding, destCell->RoadSet,
-                                       eMasteryInvalid, eMasteryInvalid, native_terrain, hasNomad);
+                                       eMasteryInvalid, eMasteryInvalid, native_terrain, hasNomad, current_hero);
             dest.flying = 0;
             dest.water_walking = 0;
         }
@@ -522,8 +529,9 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 
         if (destCell->type == HERO && destCell->is_trigger) {
             hero* other = gpGame->GetHero(destCell->GetHeroId());
-            if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
-                    && other->playerOwner != current_hero->playerOwner) {
+            if ((other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY &&
+                 other->playerOwner != current_hero->playerOwner) ||
+                Era::hiddenByCover(other, current_hero->playerOwner)) {
                 flying_required = true;
                 dest.can_stop = 0;
             }
@@ -574,7 +582,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                        flight_level,
                                        dest.water_walking
                                            ? water_walk_level : eMasteryInvalid,
-                                       native_terrain, hasNomad);
+                                       native_terrain, hasNomad, current_hero);
                 dest.move_left = land_movement - cost;
             }
         }
@@ -592,7 +600,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 cost = CalcTerrainCost(srcCell, direction,
                                        turn_mobility, iPathfinding,
                                        eRoadNone, eMasteryInvalid, eMasteryInvalid,
-                                       eTerrainNone, hasNomad);
+                                       eTerrainNone, hasNomad, current_hero);
                 boat_cell.adjusted_cost += g_travelPenalty;
                 if (!(can_summon_boat && !source.magic_forbidden))
                     boat_cell.barrier_value +=
@@ -633,7 +641,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                        iPathfinding, destCell->RoadSet,
                                        dest.flying ? flight_level : eMasteryInvalid,
                                        water_walk_level, native_terrain,
-                                       hasNomad);
+                                       hasNomad, current_hero);
                 dest.move_left = land_movement - cost;
             } else {
                 if (!current_hero->IsWieldingArtifact(eArtifactAngelWings))
@@ -644,7 +652,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                        flight_level,
                                        dest.water_walking
                                            ? water_walk_level : eMasteryInvalid,
-                                       native_terrain, hasNomad);
+                                       native_terrain, hasNomad, current_hero);
                 dest.move_left = land_movement - cost;
             }
         }
@@ -751,7 +759,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, i32 current_group, i3
     }
 
     if (thisArmy->can_shoot(NULL) && !in_placement_phase
-            && thisArmy->armyType != eCreatureCatapult) {
+            && (thisArmy->armyType != eCreatureCatapult || Era::fieldCatapult(thisArmy))) {
         other = 1 - current_group;
         enemy = gpCombatManager->Armies[other];
         for (i = 0; i < gpCombatManager->numArmies[other]; i++, enemy++) {
@@ -817,9 +825,7 @@ void searchArray::mark_teleport(const army* current_army, ECombatSide current_gr
 void searchArray::set_moat(const army* current_army)
 {
     memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
-    if (current_army->Is(creatureFlyingArmy)
-            || current_army->armyType == eCreatureArchDevil
-            || current_army->armyType == eCreatureDevil)
+    if (current_army->Is(creatureFlyingArmy) || Era::Catalog::creatureDevil(current_army->armyType))
         return;
     if (gpCombatManager->bMoatOn) {
         for (i32 hex = 0; hex < COMBAT_GRID_ROW_COUNT; ++hex) {
@@ -959,9 +965,12 @@ bool searchArray::FindCombatPath(const army* current_army,
     queue.clear();
     memset(cellData, 0, COMBAT_GRID_CELLS * sizeof(pathCell));
 
-    PushCombatPoint(start_hex, current_army->facing ? COMBAT_DIRECTION_EAST
-                                                    : COMBAT_DIRECTION_WEST,
-                    0, 0, limit);
+    // "game bug fixes extended.dll" (0x4B3309): war machines go nowhere, and no
+    // enemy stands beside them.
+    if (!Era::plugins() || !(current_army->Is(creatureSiegeWeapon) || IsSiegeWeapon(current_army->armyType)))
+        PushCombatPoint(start_hex, current_army->facing ? COMBAT_DIRECTION_EAST
+                                                        : COMBAT_DIRECTION_WEST,
+                        0, 0, limit);
 
     while (queue.size() > 0) {
         pc = queue.back();
@@ -1021,7 +1030,10 @@ bool searchArray::FindCombatPath(const army* current_army,
                 const bool oneTurn = limit <= base_speed;
                 const bool frontHeld = oneTurn && current_army->Is(creatureDoubleWide)
                     && is_moat(pc.x + current_army->OffsetToFront());
-                const bool heldByMoat = (oneTurn && mainInMoat) || frontHeld;
+                // "game bug fixes extended.dll" (0x4B352F): a creature in the air over
+                // a blocked hex does not reach the enemies beside it.
+                const bool heldByMoat = (oneTurn && mainInMoat) || frontHeld
+                    || (Era::plugins() && pc.flight_cost != 0);
                 // Each call marks enemies even if it misses the destination.
                 bool reachedTarget = false;
                 // Retail bug: A flyer may attack from a hex it can only pass
@@ -1037,14 +1049,14 @@ bool searchArray::FindCombatPath(const army* current_army,
                 if (reachedTarget) {
                     pathCell* path_cell = get_hex(adjacent);
                     path_cell->x = static_cast<i16>(adjacent);
-                    path_cell->direction = direction;
+                    // It also keeps the direction that is there (0x4B37A5, 0x4B37BC).
+                    if (!Era::plugins())
+                        path_cell->direction = direction;
                     path_cell->last_point = pc;
                     result.push_back(path_cell);
                     break;
                 }
-                if (!(current_army->Is(creatureFlyingArmy)
-                        || current_army->armyType == eCreatureDevil
-                        || current_army->armyType == eCreatureArchDevil))
+                if (!current_army->Is(creatureFlyingArmy) && !Era::Catalog::creatureDevil(current_army->armyType))
                     continue;
                 // A speed-3 flyer can cross two blocked hexes in a row.
                 // It needs the third step to land.
@@ -1124,6 +1136,11 @@ i32 searchArray::get_travel_time(const army* current_army, i32 hex) const
     i32 turns;
     pathCell* cell = get_hex(hex);
     i32 speed = current_army->GetSpeed();
+    // Machines and stacks that cannot walk never arrive in ERA (0x4B3C80).
+    enum { NeverArrives = 99 };
+    if (Era::plugins() && (current_army->sMonInfo.attributes == creatureSiegeWeapon
+                           || current_army->sMonInfo.speed < 1))
+        return NeverArrives;
     turns = (cell->cost + speed - 1) / speed;
 
     if (turns < 1)

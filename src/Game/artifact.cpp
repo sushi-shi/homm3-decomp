@@ -9,12 +9,14 @@
 #include <string.h>
 
 #include "artifact.h"
+#include "expansion.h"
 
 #include "const_bitset_iterator.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
+#include "era_relics.h"
 
 namespace {
 // artraits.txt lists equipment in reverse order starting with the
@@ -50,8 +52,12 @@ static const i32 g_spellGivingArtifacts[] = {
 
 TArtifactSlotTraits aArtifactSlotTraitsImp[kNumArtifactSlots];
 
-static TArtifactTraits aArtifactTraitsImp[kNumArtifacts];
+static TArtifactTraits aArtifactTraitsImp[kNumArtifactTypes];
 } // namespace
+
+namespace Era {
+TArtifactTraits (&artifactTable)[kNumArtifactTypes] = aArtifactTraitsImp;
+}
 
 std::bitset<kNumArtifactSlots> makeArtifactSlotMask(u32 count, ...)
 {
@@ -72,9 +78,9 @@ std::bitset<kNumArtifactSlots> makeArtifactSlotMask(u32 count, ...)
     return mask;
 }
 
-std::bitset<kNumArtifacts> makeArtifactComponentMask(u32 count, ...)
+std::bitset<kNumArtifactTypes> makeArtifactComponentMask(u32 count, ...)
 {
-    std::bitset<kNumArtifacts> mask;
+    std::bitset<kNumArtifactTypes> mask;
     va_list components;
     va_start(components, count);
     try {
@@ -93,7 +99,7 @@ std::bitset<kNumArtifacts> makeArtifactComponentMask(u32 count, ...)
 
 namespace {
 // Each combination consumes the components in its mask.
-const TArtifactComboTraits kCombinationArtifacts[kNumCombinationArtifacts] = {
+TArtifactComboTraits kCombinationArtifacts[kNumCombinationArtifacts] = {
     TArtifactComboTraits(eArtifactAngelicAlliance,
         makeArtifactComponentMask(6,
             eArtifactHelmOfHeavenlyEnlightenment,
@@ -195,9 +201,87 @@ const TArtifactSlotMask aArtifactSlotMasks[kNumArtifactSlotClasses] = {
 
 const TArtifactSlotTraits (&akArtifactSlotTraits)[kNumArtifactSlots] = aArtifactSlotTraitsImp;
 
-const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = aArtifactTraitsImp;
+const TArtifactTraits (&akArtifactTraits)[kNumArtifactTypes] = aArtifactTraitsImp;
 
 const TArtifactComboTraits* g_combinationArtifacts = kCombinationArtifacts;
+
+namespace Era {
+TArtifactComboTraits (&recipeTable)[kNumCombinationArtifacts] = kCombinationArtifacts;
+}
+
+namespace Era {
+static i32 s_relics;
+bool relicAvailable(i32 id)
+{
+    return unfinishedArtifact(id) && (s_relics & (1<<(id-eArtifactDiplomatsSuit)))!=0;
+}
+}
+
+// "-1" and "-2" are no artifacts to be found, nor are the ten blank ones
+// that WoG keeps for other mods (78 wog - wogify.erm:132).
+static bool neverFound(i32 item)
+{
+    return item>=kNumArtifacts && (item<eArtifactAxeOfSmashing || item>=eArtifactBlankHelmet);
+}
+
+// WoG reuses the three disabled relics. The two UI-only icons at
+// 144 and 145 still separate them from the new Commander equipment.
+static void expansionItems()
+{
+    // The columns of the table, in the order of InitializeArtifactTraitsTable.
+    enum { HeaderRows = 2, NameColumn = 0, CostColumn = 1, SlotColumn = 2,
+           ClassColumn = SlotColumn + kNumArtifactSlots, DescriptionColumn, ColumnCount };
+    Era::s_relics=0;
+    static char names[kNumArtifactTypes - eArtifactDiplomatsSuit][64];
+    static char details[kNumArtifactTypes - eArtifactDiplomatsSuit][1024];
+    i32 id;
+    for (id = kNumArtifacts; id < kNumArtifactTypes; ++id) {
+        TArtifactTraits& t = aArtifactTraitsImp[id];
+        t.m_name = t.m_description = "";
+        t.m_comboType = t.m_targetCombo = NO_ARTIFACT_COMBINATION;
+        t.m_disabled = true;
+        t.m_allowableSlotMask = 0;
+    }
+    TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("artraits.txt");
+    if (!sheet)
+        return;
+    id = 0;
+    // Some releases contain unescaped quotes and wrapped lines in the
+    // Commander descriptions. Only complete records advance the item ID.
+    for (i32 row = HeaderRows; row < sheet->GetNumberOfRows() && id < kNumArtifactTypes; ++row) {
+        if (sheet->GetNumberOfColumns(row) < ColumnCount)
+            continue;
+        i32 item = id++;
+        if (!Era::unfinishedOrOfWog(item))
+            continue;
+        const TSpreadsheetResource::TStringVector& cells = sheet->GetRow(row);
+        i32 index = item - eArtifactDiplomatsSuit;
+        if (strlen(cells[NameColumn]) >= sizeof(names[index]) || strlen(cells[DescriptionColumn]) >= sizeof(details[index]))
+            continue;
+        TArtifactTraits& t = aArtifactTraitsImp[item];
+        strcpy(names[index], cells[NameColumn]);
+        strcpy(details[index], cells[DescriptionColumn]);
+        t.m_name = names[index];
+        t.m_description = details[index];
+        t.m_class = *cells[ClassColumn] == 'T' ? ArtifactClassTreasure :
+                    *cells[ClassColumn] == 'N' ? ArtifactClassMinor :
+                    *cells[ClassColumn] == 'J' ? ArtifactClassMajor : ArtifactClassRelic;
+        t.m_cost = atoi(cells[CostColumn]);
+        std::bitset<kNumArtifactSlots> allowed;
+        for (i32 col = 0; col < kNumArtifactSlots; ++col)
+            if (cells[SlotColumn + col][0] == 'x' || cells[SlotColumn + col][0] == 'X')
+                allowed[g_artifactSlotColumnBits[col]] = true;
+        for (i32 mask = 1; mask < kNumArtifactSlotClasses; ++mask)
+            if (aArtifactSlotMasks[mask] == allowed) {
+                t.m_allowableSlotMask = mask;
+                if (item<kNumArtifacts)
+                    Era::s_relics|=1<<(item-eArtifactDiplomatsSuit);
+                t.m_disabled = neverFound(item);
+                break;
+            }
+    }
+    delete sheet;
+}
 
 // Load each sheet into a separate string buffer so the text survives
 // the spreadsheet. Derive a combination's cost from its components
@@ -283,6 +367,7 @@ bool InitializeArtifactTraitsTable()
         }
     }
 
+    expansionItems();
     for (u32 disabled = 0;
          disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]);
          ++disabled)
@@ -292,14 +377,14 @@ bool InitializeArtifactTraitsTable()
          ++spellGiving)
         aArtifactTraitsImp[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
 
-    for (i32 combo = 0; combo < kNumCombinationArtifacts; ++combo) {
+    for (i32 combo = 0; combo < kNumStockCombinations; ++combo) {
         const TArtifactComboTraits& combination =
             g_combinationArtifacts[combo];
         TArtifactTraits& assembled =
             aArtifactTraitsImp[combination.m_artifactId];
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
-        bitset_const_iterator_type<kNumArtifacts> current =
+        bitset_const_iterator_type<kNumArtifactTypes> current =
             begin(combination.m_components);
         for (;;) {
             current = std::find_if(current, end(combination.m_components),

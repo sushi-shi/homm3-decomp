@@ -9,6 +9,7 @@
 
 i32 main(i32 argc, char** argv)
 {
+    platform::host::keepArguments(argv);
     if (!platform::host::startup())
         return 1;
     std::atexit(platform::host::shutdown);

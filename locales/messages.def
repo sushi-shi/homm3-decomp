@@ -28,6 +28,7 @@ HOMM3_MESSAGE("ending.survived", "You have managed to survive!")
 // Default names.
 HOMM3_MESSAGE("player.default_name", "Player")
 HOMM3_MESSAGE("save.default_name", "NEWGAME.gm1")
+HOMM3_MESSAGE("save.error.load", "Could not load this save. It may be damaged or from an incompatible version. Choose another save or start a new game.")
 
 // Starting and stopping.
 HOMM3_MESSAGE("startup.error.title", "Startup error")

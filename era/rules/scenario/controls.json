@@ -1,0 +1,218 @@
+{
+  "attack_modes": {
+    "description": "On your stack's turn, press 1 for melee, 2 to shoot or 3 for a creature spell. Hold Shift to override a pinned spell. Switching spends no ammunition or spell charges.",
+    "definitions": {"rules": {"attackDigits": true}}
+  },
+  "custom_primary": {
+    "description": "Bank each primary skill increase. Scholar grants 25%, 50% or 100% more. Shift-click a primary skill to spend whole points. Three-choice levels take precedence.",
+    "messages": {
+      "spendHint": "{points} primary points available\nShift-click a primary skill to spend points.",
+      "scholarHint": "Earn {points} primary points per level.",
+      "limitReached": "This skill has reached its limit.",
+      "insufficient": "{points} primary points available.",
+      "improve": "Improve this primary skill?\n{points} primary points available.",
+      "balance": "{points} primary points available",
+      "chooseAmount": "How many points should be spent? (1-{limit:int})"
+    },
+    "events": {
+      "LevelOffered": {"rule": "hero_points.bank", "priority": 430},
+      "Clicked": {"rule": "hero_points.spend", "priority": 200,
+                  "when": {"screen": "hero", "item": "primary", "shift": true, "right": false}}
+    },
+    "attributes": ["reward"],
+    "bindings": [{"rule": "training_rates.study", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}]
+  },
+  "disable_necromancy": {
+    "exclusive": "raising_preference",
+    "description": "Ctrl-click the Necromancy icon on a hero or meeting screen to suspend or resume raising the dead for that hero.",
+    "messages": {
+      "disabled": "Necromancy (off)",
+      "resume": "Resume raising the dead after battle?",
+      "skillHint": "Ctrl-click the skill icon to suspend or resume raising.",
+      "stop": "Stop raising the dead after battle for this hero?"
+    },
+    "events": {
+      "Clicked": [
+        {"rule": "hero_points.necromancy", "priority": 300, "when": {"screen": "hero", "item": "skill", "ctrl": true, "right": false}},
+        {"rule": "hero_points.necromancy", "priority": 300, "when": {"screen": "meeting", "item": "skill", "ctrl": true, "right": false}}
+      ],
+      "HeroNumber": {"rule": "hero_points.raising", "priority": -9000, "when": {"what": "raising"}},
+      "HeroText": {"rule": "hero_points.disabledLabel", "priority": -200, "when": {"what": "skill"}}
+    }
+  },
+  "skill_page_controls": {
+    "description": "Page buttons and commands for heroes with additional secondary skills.",
+    "shared": ["secondary_skills", "secondary_skills_scrolling", "hidden_skills"],
+    "events": {
+      "ScreenOpened": {"rule": "hero_skill_pages.arrows", "when": {"screen": "hero"}},
+      "Clicked": {"rule": "hero_skill_pages.turnPage", "when": {"screen": "hero", "item": "button", "right": false}}
+    }
+  },
+  "secondary_skills": {
+    "description": "Allow twelve secondary skills. The largest enabled capacity applies. Use Page Up and Page Down to see skills beyond the first ten.",
+    "definitions": {"rules": {"skills": 12}}
+  },
+  "ten_skills": {
+    "description": "Allow ten secondary skills and show ten on the hero sheet. Larger skill limits still apply.",
+    "definitions": {"rules": {"skills": 10}}
+  },
+  "secondary_skills_scrolling": {
+    "description": "Use Page Up and Page Down to browse every learned skill on a hero sheet or preview. Only one icon represents joined Warfare skills.",
+    "messages": {
+      "previousPage": "Previous skill page (Page Up)",
+      "nextPage": "Next skill page (Page Down)"
+    }
+  },
+  "hidden_skills": {
+    "description": "Alt-click experience to list extra skills, Shift-click to rotate skill order or Ctrl-click to bring extra skills to the front. Page Up and Page Down browse the full list.",
+    "messages": {
+      "none": "{hero} has no additional skills.",
+      "title": "{{{hero}}}\nAdditional skills",
+      "cannotSwap": "There are no additional skills to bring forward.",
+      "exchange": "Exchange {current} with {replacement}?"
+    },
+    "events": {"Clicked": {"rule": "hero_skill_pages.hidden", "when": {"screen": "hero", "item": "experienceIcon", "right": false}}}
+  },
+  "quick_savings": {
+    "description": "Save immediately with F5. Press S for a rotating weekday slot. With autosave enabled, ending your turn keeps a separate weekday history. Players and campaigns have separate slots.",
+    "messages": {
+      "saved": "Quicksaved.",
+      "savedDay": "Saved for day {day:int}."
+    },
+    "events": {
+      "KeyPressed": {"rule": "player_controls.saveKey", "when": {"screen": "adventure"}},
+      "Autosaving": "player_controls.autosave"
+    }
+  },
+  "random_wallpaper": {
+    "description": "Vary the menu, scenario and loading artwork and display the ERA logo where available. This uses a separate cosmetic random sequence.",
+    "media": "wog",
+    "definitions": {"rules": {"wallpapers": true}}
+  },
+  "movement_bar": {
+    "description": "Right-click a hero's movement bar to check remaining movement and whether the hero has visited the Stables this week.",
+    "messages": {
+      "visited": "{{{hero}}}\n\nMovement remaining: {points:int}\nVisited the Stables this week.",
+      "notVisited": "{{{hero}}}\n\nMovement remaining: {points:int}\nHas not visited the Stables this week."
+    },
+    "events": {"Describing": {"rule": "player_controls.movement", "when": {"item": "movementBar", "popup": true}}}
+  },
+  "mana_bar": {
+    "description": "Right-click a hero's mana bar to check remaining spell points and whether the hero has used a Magic Well today.",
+    "messages": {
+      "used": "{{{hero}}}\n\nSpell points remaining: {points:int}\nUsed a Magic Well today.",
+      "unused": "{{{hero}}}\n\nSpell points remaining: {points:int}\nHas not used a Magic Well today."
+    },
+    "events": {"Describing": {"rule": "player_controls.mana", "when": {"item": "manaBar", "popup": true}}}
+  },
+  "list_reordering": {
+    "description": "Shift-click a hero or town in the adventure map list to put it first. Alt-click to exchange it with the first entry. The display order belongs to each player.",
+    "events": {"Clicked": {"rule": "player_controls.reorder", "when": {"screen": "adventure", "right": false}}}
+  },
+  "message_settings": {
+    "description": "In System Options choose which optional reports and Quick Combat prompts to mute for your player. Required decisions remain available.",
+    "messages": {
+      "caption": "Messages",
+      "help": "Choose optional messages to silence for this player.",
+      "title": "Mute for this player",
+      "treasureReports": "Sorcery treasure reports",
+      "prophecyReports": "Cards of Prophecy reports",
+      "quickCombat": "Quick Combat prompt (use normal settings)",
+      "none": "No optional reports are enabled in this game."
+    },
+    "events": {
+      "MapPrepared": {"rule": "player_controls.recallMessages", "priority": 9000},
+      "Ready": {"rule": "player_controls.keepMuted", "when": {"loading": true}},
+      "ScreenOpened": {"rule": "player_controls.options", "when": {"screen": "options"}},
+      "Clicked": {"rule": "player_controls.openMessages", "when": {"screen": "options", "button": "messages"}}
+    }
+  },
+  "rename_hero": {
+    "description": "Click the name on your hero's sheet to rename that hero. Progress and quests stay with the hero.",
+    "messages": {
+      "hint": "Click to rename your hero.",
+      "title": "Rename {name}",
+      "prompt": "Choose a new name for this hero."
+    },
+    "events": {
+      "Clicked": {"rule": "player_controls.renameHero", "when": {"screen": "hero", "item": "name", "right": false}},
+      "Describing": {"rule": "player_controls.heroNameHint", "when": {"screen": "hero", "item": "name", "popup": false}}
+    }
+  },
+  "rename_town": {
+    "description": "Click your town's name in the town screen to rename it.",
+    "messages": {
+      "hint": "Click to rename your town.",
+      "title": "Rename {name}",
+      "prompt": "Choose a new name for this town."
+    },
+    "events": {
+      "Clicked": {"rule": "player_controls.renameTown", "when": {"screen": "town", "item": "name", "right": false}},
+      "Describing": {"rule": "player_controls.townNameHint", "when": {"screen": "town", "item": "name", "popup": false}}
+    }
+  },
+  "signs": {
+    "description": "Write a new message when visiting a sign. Right-click a sign your player has read to see its current text again.",
+    "messages": {
+      "ask": "Leave a new message on this sign?",
+      "title": "Write on the sign"
+    },
+    "events": {"Visited": "player_controls.readSign", "Looking": {"rule": "player_controls.recallSign", "when": {"popup": true}}}
+  },
+  "skill_and_artifact_descriptions": {
+    "description": "Describe secondary skills and artifacts using the active options and rates.",
+    "shared": ["skill_text", "compact_skill_text"],
+    "events": {"Configuring": {"rule": "skill_descriptions.describe", "priority": -9500}}
+  },
+  "skill_text": {
+    "description": "Include the active skill rates, extra abilities and artifact effects in their descriptions.",
+    "messages": {
+      "pathfinding": "Reduce the terrain movement penalty by {rate}.",
+      "archery": "Ranged damage +{rate}.",
+      "logistics": "Land movement +{rate}.",
+      "scouting": "Sight radius +{rank:int}.",
+      "scouts": "Recruit {count:int} Rogues daily after day one, plus one per Speculum or Spyglass. Ctrl-click Scouting to toggle recruitment.",
+      "diplomacy": "Negotiate with weaker armies. Surrender cost -{rate}.",
+      "prices": "Adventure prices -{rate}.",
+      "navigation": "Sea movement +{rate}.",
+      "leadership": "Morale +{rank:int}.",
+      "growth": "Each living troop kind grows by {rate} weekly, rounded down.",
+      "wisdom": "Learn spells through level {level:int}.",
+      "mysticism": "Recover {points:int} spell points each morning.",
+      "recover": "Recover at least {rate} of maximum mana daily.",
+      "luck": "Luck +{rank:int}.",
+      "catapultOne": "Aim one catapult shot.",
+      "catapultTwo": "Aim two catapult shots.",
+      "eagleEye": "{rate} chance to learn enemy spells through level {level:int}.",
+      "necromancy": "Raise {rate} of enemy casualties.",
+      "estates": "Receive {gold:int} gold daily.",
+      "stewards": "Add {rate} of recurring kingdom gold income each morning.",
+      "school": "Pay less mana for spells of this school.",
+      "mastery": "Pay less mana and cast at {rank} mastery.",
+      "scholar": "Exchange spells through level {level:int}.",
+      "tactics": "Rearrange troops within {hexes:int} hexes of the edge.",
+      "ballistaOne": "Aim one ballista shot. {rate} chance to double damage. Aim arrow towers.",
+      "ballistaTwo": "Aim two ballista shots. {rate} chance to double damage. Aim arrow towers.",
+      "learning": "Experience +{rate}.",
+      "education": "At dusk spend 100 remaining movement per {experience:int} experience.",
+      "offence": "Melee damage +{rate}.",
+      "armorer": "Physical damage taken -{rate}.",
+      "intelligence": "Spell points +{rate}.",
+      "sorcery": "Spell damage +{rate}.",
+      "critical": "{percent:int}% chance to add half the spell's base damage.",
+      "resistance": "Magic resistance {rate}.",
+      "prevent": "Prevent {percent:int}% of base spell damage.",
+      "firstAid": "Control the tent. Heal up to {health:int} HP.",
+      "dividend": "Weekly income of 15 gold per permanent soldier, up to 10,000.",
+      "restore": "Daily restoration of at least {percent:int}% of maximum mana.",
+      "ward": "Halve incoming spell damage.",
+      "career": "Can supply a missing point for a career while equipped.",
+      "armor": "Each fifth level gained while worn raises every primary skill by one.",
+      "stun": "7% chance to stun a living enemy in melee.",
+      "cowl": "Recover 1 HP per 100 damage dealt to living troops."
+    }
+  },
+  "compact_skill_text": {
+    "description": "Use short summaries of all secondary skills with active rates and bonuses. Advanced Classes and Warfare keep their own descriptions."
+  }
+}

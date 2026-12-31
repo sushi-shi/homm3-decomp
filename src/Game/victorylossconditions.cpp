@@ -1,4 +1,5 @@
 #include "game.h"
+#include "era_repairs.h"
 #include "terrain.h"
 
 bool VictoryConditionStruct::applies_to_player(i32 player_id) const
@@ -80,7 +81,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         }
         i32 comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
         if (comboIdx != NO_ARTIFACT_COMBINATION) {
-            const std::bitset<kNumArtifacts>& components =
+            const std::bitset<kNumArtifactTypes>& components =
                 g_combinationArtifacts[comboIdx].m_components;
             for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
                 i32 remaining = components.count();
@@ -335,11 +336,19 @@ bool VictoryConditionStruct::CheckForFlaggedGeneratorWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
+        i32 kind, subtype;
+        const bool personal = Era::personalDwellingGoal(kind, subtype);
+        i32 required=0;
         for (u32 i = 0; i < gpGame->generatorPool.size(); i++) {
-            if (!gpGame->OnSameTeam(gpGame->generatorPool[i].get_owner(),
-                                    giCurPlayer))
+            const generator& site=gpGame->generatorPool[i];
+            if (personal && (site.genClass != kind || site.genType != subtype))
+                continue;
+            ++required;
+            if (personal ? site.get_owner()!=giCurPlayer : !gpGame->OnSameTeam(site.get_owner(),giCurPlayer))
                 return false;
         }
+        if (personal && !required)
+            return false;
         playerWinner = giCurPlayer;
         GameWon = true;
         return GameWon;
@@ -401,7 +410,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
             }
             i32 comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
             if (comboIdx != NO_ARTIFACT_COMBINATION) {
-                const std::bitset<kNumArtifacts>& components =
+                const std::bitset<kNumArtifactTypes>& components =
                     g_combinationArtifacts[comboIdx].m_components;
                 i32 remaining = components.count();
                 for (i32 i = 0; true; i++) {
@@ -482,9 +491,9 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             if (map == GAME_SCENARIO_2 || map == GAME_SCENARIO_3 || map == GAME_SCENARIO_4) {
                 if (loser->HasArtifact(eArtifactAngelicAlliance))
                     return true;
-                const std::bitset<kNumArtifacts>& components =
+                const std::bitset<kNumArtifactTypes>& components =
                     g_combinationArtifacts[0].m_components;
-                for (i32 i = 0; i < kNumArtifacts; ++i) {
+                for (i32 i = 0; i < kNumArtifactTypes; ++i) {
                     if (components[i]
                         && loser->HasArtifact(TArtifact(i)))
                         return true;
@@ -549,11 +558,12 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
     return false;
 }
 
-bool LossConditionStruct::heroKilled(const hero* loser)
+bool LossConditionStruct::heroKilled(const hero* loser, i32 old_owner)
 {
     if (CheckForDefeatedHeroLoss(loser)) {
         Type = eLCLoseHero;
         HeroID = loser->id;
+        playerLoser = old_owner;
         GameLost = true;
         return true;
     }

@@ -5,6 +5,9 @@
 #include "includes.h"
 
 #include "bitmap16.h"
+#include "era_display.h"
+#include "era_window.h"
+#include "expansion.h"
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
@@ -92,6 +95,7 @@ i32 heroWindow::Open(i32 newPriority, bool update)
 {
     if (status & VISIBLE)
         return 3;
+    Era::MarginDrawing margin(*this, update);
     if (type & SAVEBACK) {
         if (SaveBackground())
             return 3;
@@ -117,6 +121,7 @@ i32 heroWindow::Open(i32 newPriority, bool update)
 
 void heroWindow::Close(bool update)
 {
+    Era::MarginDrawing margin(*this, update);
     if ((type & SAVEBACK) && (status & VISIBLE))
         RestoreBackground(update);
     widget* current = tailWidget;
@@ -219,12 +224,13 @@ void heroWindow::RemoveAndDeleteWidget(i32 inID)
 
 // The focused widget gets first refusal. If it returns zero, start over
 // at the tail. The focused widget may receive the message twice.
-i32 heroWindow::BroadcastMessage(message& msg)
+static i32 dispatchToWidgets(heroWindow& window, message& msg)
 {
     i32 result = 0;
-    widget* current = tailWidget;
+    widget* current = window.tailWidget;
+    i32 focusId = window.GetFocus();
     if (focusId != NO_WIDGET_ID) {
-        widget* focused = GetWidget(focusId);
+        widget* focused = window.GetWidget(focusId);
         if (focused) {
             result = focused->Main(msg);
             if (result)
@@ -243,6 +249,14 @@ i32 heroWindow::BroadcastMessage(message& msg)
     return result;
 }
 
+i32 heroWindow::BroadcastMessage(message& msg)
+{
+    if (ResourceManager::ModsOpen())
+        Era::rememberDialogMouse(msg);
+    return dispatchToWidgets(*this, msg);
+}
+
+// What the game itself sends to its widgets says nothing of the mouse.
 i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
 {
     message msg;
@@ -250,7 +264,7 @@ i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
     msg.codeX = codeX;
     msg.codeY = codeY;
     msg.extra = extra;
-    return BroadcastMessage(msg);
+    return dispatchToWidgets(*this, msg);
 }
 
 i32 heroWindow::WidgetSetStatus(i32 id, i32 status)
@@ -278,6 +292,7 @@ widget* heroWindow::GetWidget(i32 id)
 
 void heroWindow::DrawWindow(bool update, i32 iLowID, i32 iHighID)
 {
+    Era::MarginDrawing margin(*this, update);
     message drawMessage;
     widget* current = headWidget;
     drawMessage.id = MESSAGE_WIDGET;
@@ -480,6 +495,8 @@ void heroWindow::DoModal(bool fadeIn)
 {
     gpWindowManager->DoDialog(this, HeroWindowHandler, fadeIn);
 }
+
+i32 heroWindow::GetFocus() { return focusId; }
 
 void heroWindow::SetFocus(i32 id)
 {

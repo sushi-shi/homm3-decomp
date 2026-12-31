@@ -37,6 +37,10 @@ extern const char* const kChoicesKey;
 
 std::string lowerCase(const std::string& text);
 bool startsWith(const std::string& text, const char* beginning);
+// A character as the selected language's texts hold it or, where its fonts do
+// not draw it, as a letter of another page that an installed language draws
+// (charset.h). Nothing where none does.
+std::string bytesOf(u32 character);
 bool readWhole(const std::string& path, std::string& data);
 // Changes when the file does.
 std::string stampOf(const std::string& path);

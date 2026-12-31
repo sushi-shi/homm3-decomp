@@ -35,6 +35,7 @@ public:
         COMBAT_CAST_SPELL_ID = 0x7d8,
         COMBAT_WAIT_ID = 0x7d9,
         COMBAT_DEFEND_ID = 0x7da,
+        COMBAT_ATTACK_CHOICE_ID = 0x7e4,
         COMBAT_PLACEMENT_NEXT_ID = 0x8fc,
         COMBAT_END_PLACEMENT_ID = 0x7802
     };
@@ -71,12 +72,14 @@ public:
     void set_rollover(const char* new_text);
 private:
     void show_messages(i32 start);
+    void createCreaturePanels(i32 left, i32 right);
 public:
     void scroll_rollover(i32 delta);
     static i32 scroll_up(message& msg);
     static i32 scroll_down(message& msg);
     TCombatWindow(bool do_placement);
     void EndPlacementPhase();
+    void resetCreaturePanels();
     void combat_message(const char* new_text, bool keep,
                         bool priority);
     void DrawChatText(bool update);

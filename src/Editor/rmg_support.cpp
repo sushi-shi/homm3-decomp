@@ -9,7 +9,7 @@
 
 #include "exceptions.h"
 #include "TilePoint.h"
-#include "Platform/Random.h"
+#include "rmg_random.h"
 
 // Zero means an empty cell in both the road and river layers.
 const u32 kLineTypeNone = 0;
@@ -81,7 +81,7 @@ u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
     assert(lineShape >= 0 && lineShape < kNumLineShapes);
     assert(_m_aLineShapeProps[lineShape].m_numTiles > 0);
     return _m_aLineShapeProps[lineShape].m_firstFrame
-        + platform::msvcRand() % _m_aLineShapeProps[lineShape].m_numTiles;
+        + g_rmgDraw() % _m_aLineShapeProps[lineShape].m_numTiles;
 }
 
 inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& tilePoint)

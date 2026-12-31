@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "textscroller.h"
+#include "era.h"
 
 #include "bitmap16.h"
 #include "font.h"
@@ -88,6 +89,11 @@ type_text_scroller::type_text_scroller(const char* text, i32 newX, i32 newY,
         NO_WIDGET_ID, max(1, m_textLines.size() - m_lineWidgets.size() + 1),
         graphics, m_lineWidgets.size(), true);
     ResourceManager::Dispose(textFont);
+}
+
+void type_text_scroller::setArticle(const char* text)
+{
+    layoutText(text, Era::plugins() || Era::installed());
 }
 
 // Add the lines and slider to the parent in drawing order.
@@ -175,14 +181,24 @@ void type_text_scroller::scroll_to(i32 firstLine)
 // A new description starts at the top. Reuse the visible line widgets.
 void type_text_scroller::set_text(const char* text)
 {
+    layoutText(text, false);
+}
+
+void type_text_scroller::layoutText(const char* text, bool fit)
+{
     font* textFont = ResourceManager::GetFont(m_fontFilename);
     u32 i;
-    m_textLines.clear();
-    textFont->wrap_text(text, width - SLIDER_FRAME_SIZE - 8, m_textLines);
+    const i32 full = width - 3;
+    const i32 beside = width - SLIDER_FRAME_SIZE - 8;
+    textFont->wrap_text(text, fit ? full : beside, m_textLines);
+    if (fit) {
+        if (m_textLines.size() > m_lineWidgets.size())
+            textFont->wrap_text(text, beside, m_textLines);
+    } else if (m_textLines.size() <= m_lineWidgets.size()) {
+        textFont->wrap_text(text, full, m_textLines);
+    }
 
     if (m_textLines.size() <= m_lineWidgets.size()) {
-        m_textLines.clear();
-        textFont->wrap_text(text, width - 3, m_textLines);
         for (i = m_textLines.size(); i < m_lineWidgets.size(); i++)
             m_textLines.push_back(std::string(""));
         m_textSlider->SetState(0);
@@ -196,7 +212,11 @@ void type_text_scroller::set_text(const char* text)
         m_textSlider->SetState(0);
     }
 
-    for (i = 0; i < m_lineWidgets.size(); i++)
+    const bool scrolling = fit && m_textLines.size() > m_lineWidgets.size();
+    for (i = 0; i < m_lineWidgets.size(); i++) {
+        if (fit)
+            m_lineWidgets[i]->width = scrolling ? width - SLIDER_FRAME_SIZE : width;
         m_lineWidgets[i]->SetText(m_textLines[i].c_str());
+    }
     ResourceManager::Dispose(textFont);
 }

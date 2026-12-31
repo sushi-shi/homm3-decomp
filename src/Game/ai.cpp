@@ -1,6 +1,15 @@
+#include "era.h"
+#include "era_battle_keys.h"
+#include "era_attack_choice.h"
+#include "era_gifts.h"
+#include "era_battle_hooks.h"
+#include "era_creatures.h"
+#include "era_skills.h"
+#include "era_machines.h"
 #include "includes.h"
 
 #include <algorithm>
+#include <limits.h>
 
 #include "herospec.h"
 #include "ai_spellvalue.h"
@@ -125,6 +134,30 @@ bool combatManager::failed_siege()
     return true;
 }
 
+// A rule can value a single stack. Its number replaces that of the
+// creature before the siege bonus.
+i32 combatManager::retreatValue(ECombatSide side) const
+{
+    i32 total = 0;
+    for (i32 i = 0; i < MAX_COMBAT_ARMIES; ++i) {
+        const army& stack = Armies[side][i];
+        if (!stack.IsActive())
+            continue;
+        i32 value = stack.numTroops * stack.sMonInfo.baseFightValue;
+        const i32 other = Era::stackNumber(stack, Era::NumberWorth, value);
+        if (other != value) {
+            total = total > INT_MAX-other ? INT_MAX : total+other;
+            continue;
+        }
+        if (!(stack.sMonInfo.attributes & creatureDone))
+            value = static_cast<i32>(value * 1.2);
+        total += value;
+    }
+    if (combatTown && side == COMBAT_DEFENDER)
+        return Era::plugins() && total*1.1 > INT_MAX ? INT_MAX : static_cast<i32>(total*1.1);
+    return total;
+}
+
 // A retreating hero needs another tavern to return to. A town defender
 // also needs the Stronghold's Escape Tunnel. If the attackers can no
 // longer get through the walls, they leave without weighing the odds.
@@ -134,7 +167,8 @@ bool combatManager::failed_siege()
 // skips the check for enough gold to surrender and rehire the hero.
 bool combatManager::AICheckRetreat()
 {
-    if (!Heroes[currControl])
+    // A hero who leads a band serves nobody and has no town to flee to.
+    if (!Heroes[currControl] || Heroes[currControl]->playerOwner < 0)
         return false;
     if (!IsHuman[currControl]) {
         if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY)
@@ -142,10 +176,7 @@ bool combatManager::AICheckRetreat()
         if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_NORMAL && Random(1, 100) <= 50)
             return false;
     }
-    if ((Heroes[COMBAT_ATTACKER]
-         && Heroes[COMBAT_ATTACKER]->IsWieldingArtifact(eArtifactShacklesOfWar))
-        || (Heroes[COMBAT_DEFENDER]
-            && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactShacklesOfWar)))
+    if (shacklesHold())
         return false;
     if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatHero
         && gpGame->sMapHeader.m_victoryCondition.HeroID
@@ -220,28 +251,14 @@ bool combatManager::AICheckRetreat()
         return true;
     if (player->resources[GOLD] < surrender_cost + DEFAULT_HERO_GOLD_COST)
         return false;
-    i32 side;
     i32 iSideFV[NUM_SIDES];
     float threshold;
     float ratio;
-    for (side = 0; side < NUM_SIDES; side++) {
-        i32 combat_value = 0;
-        for (i = 0; i < combatManager::MAX_COMBAT_ARMIES; i++) {
-            currentArmy = &Armies[side][i];
-            if (currentArmy->IsActive()) {
-                value = currentArmy->numTroops
-                        * currentArmy->sMonInfo.baseFightValue;
-                if (!(currentArmy->sMonInfo.attributes & creatureDone))
-                    value = static_cast<i32>(value * 1.2);
-                combat_value += value;
-            }
-        }
-        iSideFV[side] = combat_value;
-        if (combatTown && side == COMBAT_DEFENDER)
-            iSideFV[side] =
-                static_cast<i32>(iSideFV[side] * 1.1);
-    }
-    iSideFV[opposite_combat_side(currControl)] *= 1.1;
+    iSideFV[COMBAT_ATTACKER] = retreatValue(COMBAT_ATTACKER);
+    iSideFV[COMBAT_DEFENDER] = retreatValue(COMBAT_DEFENDER);
+    const i32 foe = opposite_combat_side(currControl);
+    const double opposition = iSideFV[foe] * 1.1;
+    iSideFV[foe] = Era::plugins() && opposition > INT_MAX ? INT_MAX : i32(opposition);
 
     threshold = 0.16f;
     if (artifactsValue > 10000)
@@ -262,8 +279,9 @@ bool combatManager::AICheckRetreat()
     // The adjustments can lower the retreat threshold below 16%, never raise it.
     if (threshold > 0.16)
         threshold = 0.16f;
-    ratio = (static_cast<float>(iSideFV[currControl])) /
-            (static_cast<float>(iSideFV[0] + iSideFV[1]));
+    const i64 combined = i64(iSideFV[COMBAT_ATTACKER]) + iSideFV[COMBAT_DEFENDER];
+    ratio = static_cast<float>(iSideFV[currControl]) /
+            (Era::plugins() ? float(combined) : float(i32(combined)));
     if (ratio < threshold)
         return true;
     return false;
@@ -300,7 +318,9 @@ static i32 get_area_attack_value(const army& current_army, i32 hex, ECombatSide 
         // Retail bug: the cloud harms no neighbor that is not alive, but
         // only the undead are left out here. The computer still counts
         // golems, elementals and war machines as hit.
-        if (current_army.Is(creatureUndead) && target->Is(creatureUndead)
+        // In ERA the cloud also spares what does not live (0x41EFA8).
+        if (current_army.Is(creatureUndead)
+                && (Era::plugins() ? !target->Is(creatureAlive) : target->Is(creatureUndead))
                 && target->gridIndex != hex
                 && target->get_second_grid_index() != hex)
             continue;
@@ -332,9 +352,7 @@ i32 combatManager::choose_shooter_target(const army* current_army, type_AI_comba
     army_array targets;
     const army* target;
 
-    if (current_army->armyType == eCreatureMagog
-            || current_army->armyType == eCreatureLich
-            || current_army->armyType == eCreaturePowerLich)
+    if (Era::Catalog::creatureBurstingShot(current_army->armyType))
         is_area_effect = true;
 
     for (i = 0; i < numArmies[enemy_group]; i++) {
@@ -739,6 +757,8 @@ bool combatManager::move_toward(const army* current_army, i32 target_hex, const 
 
 bool combatManager::can_cast_spells(ECombatSide side, bool hero_spell) const
 {
+    if (!hero_spell && !Era::creatureMayCast(*this))
+        return false;
     if (!hero_spell && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return false;
     if (OnAntiMagicGarrison)
@@ -797,7 +817,7 @@ i32 combatManager::get_area_effect(ECombatSide side, const army* our_army, i32 m
                 damage = ComputeSpellDamage(spell, iSideSpellPower[side],
                                             mastery, castingHero,
                                             Heroes[other], our_army,
-                                            false);
+                                            EstimateDamage);
                 damage = static_cast<i32>(static_cast<float>(damage)
                     * SpellCastWorkChance(spell, side, our_army, false, true, eCasterHero));
                 if (damage > worst_damage)
@@ -1131,7 +1151,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
             continue;
         if (our_army->armyType == eCreatureArrowTower)
             continue;
-        if (our_army->armyType == eCreatureCatapult)
+        if (our_army->armyType == eCreatureCatapult && !Era::fieldCatapult(our_army))
             continue;
         if (!our_army->can_shoot(NULL)
             || our_army->Is(creatureNoMeleePenalty))
@@ -1309,8 +1329,7 @@ bool combatManager::choose_creature_spell(const army* current_army, i32& best_va
             value = caster.get_ogre_mage_value(target);
             break;
         default:
-            // choose_spell_action sends only Master Genies and Ogre Magi here.
-            break;
+            return false;
         }
         if (value > 0 && value > best_value) {
             best_value = value;
@@ -1435,15 +1454,28 @@ bool combatManager::choose_spell_action(const army* current_army, i32& best_valu
         return false;
     switch (current_army->armyType) {
     case eCreatureArchangel:
+    case eCreatureSupremeArchangel:
     case eCreaturePitFoe:
         return choose_resurrect_action(current_army, best_value, estimate);
     case eCreatureCaliph:
     case eCreatureOgreMage:
         return choose_creature_spell(current_army, best_value, estimate);
+    case eCreatureSantaGremlin:
+        if (!Era::plugins())
+            return false;
+        // They cast like a Faerie Dragon.
     case eCreatureFaerieDragon:
         return choose_dragon_spell(current_army, best_value, estimate);
     default:
-        return false;
+        if (Era::givenSpell(*current_army) < 0)
+            return false;
+        type_AI_spellcaster caster(this, estimate.get_group(), true);
+        const i32 hex = caster.chooseGivenTarget(*current_army, best_value);
+        if (hex < 0)
+            return false;
+        giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
+        giNextActionGridIndex = hex;
+        return true;
     }
 }
 
@@ -1507,7 +1539,7 @@ void combatManager::mark_firewalls(const army* current_army, i32* enemy_attacks,
         damage = ModifySpellDamage(damage, eSpellFireWall,
                                    Heroes[obstacle->owner],
                                    Heroes[estimate.get_group()],
-                                   current_army, false);
+                                   current_army, EstimateDamage);
         damage = current_army->get_loss_combat_value(
                 estimate.lowest_attack, estimate.lowest_attack, false, damage,
                 estimate.kills_only);
@@ -1660,11 +1692,12 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             change += estimate.get_simple_attack_effect(*(current_army), *(enemy), false, distance);
         }
 
+        // The AI still tests only the two Harpies (0x421C0D). WoG adds
+        // Darkness Dragons and rank abilities when the attack actually lands.
         if (chooser.get_hex_value() <= 0 || current_army->Is(creatureSummoned)
                 || (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && !IsHuman[our_group])) {
             change += chooser.get_hex_value();
-        } else if (current_army->armyType == eCreatureHarpy
-                   || current_army->armyType == eCreatureHarpyHag) {
+        } else if (current_army->armyType == eCreatureHarpy || current_army->armyType == eCreatureHarpyHag) {
             if (change < chooser.get_hex_value()) {
                 is_blocking_action = true;
                 change = chooser.get_hex_value();
@@ -1684,7 +1717,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
                 && chooser.get_hex_value() < enemy_attacks[chooser.get_best_hex()])
             continue;
 
-        random_factor = ::Random(AI_MIN_ACTION_PERCENT, 100);
+        random_factor = CombatChoiceRandom(AI_MIN_ACTION_PERCENT, 100);
         change = change * random_factor / 100;
         if (best_target && !preferMeleeTarget(*enemy, chooser, change, *best_target,
                                               best_time, best_value, bestHex))
@@ -1920,7 +1953,9 @@ void combatManager::berserk_attack(army* current_army, const army* target)
 }
 
 // Fire Shield reflects only the hit points the target could lose.
-i32 combatManager::compute_fire_shield_damage(i32 damage, const army* attacker, const army* target, i32 target_hits) const
+i32 combatManager::compute_fire_shield_damage(i32 damage, const army* attacker,
+                                                const army* target, i32 target_hits,
+                                                DamagePurpose purpose) const
 {
     if (!target->get_spell_time(eSpellFireShield)
             && target->armyType != eCreatureEfreetSultan)
@@ -1932,7 +1967,7 @@ i32 combatManager::compute_fire_shield_damage(i32 damage, const army* attacker, 
     hero* targetHero = attacker->get_controller();
     hero* castingHero = target->get_controller();
     result = ModifySpellDamage(result, eSpellFireShield, castingHero,
-                               targetHero, attacker, false);
+                               targetHero, attacker, purpose);
     return result;
 }
 
@@ -1952,7 +1987,7 @@ static void simulate_simple_attack(army* current_army, army* target,
     if (!ranged && !breath_attack) {
         targetHits = target->get_total_hit_points(true);
         burn = gpCombatManager->compute_fire_shield_damage(
-            damage, current_army, target, targetHits);
+            damage, current_army, target, targetHits, combatManager::EstimateDamage);
         if (burn > 0) {
             burn += current_army->get_AI_expected_damage();
             current_army->set_AI_expected_damage(burn);
@@ -2044,7 +2079,7 @@ i32 combatManager::simulate_actions(army_array& list, i32 i,
         currentArmy = list[i];
         if (currentArmy->cannot_attack() || currentArmy->get_spell_time(eSpellBerserk))
             continue;
-        if (currentArmy->armyType == eCreatureCatapult)
+        if (currentArmy->armyType == eCreatureCatapult && !Era::fieldCatapult(currentArmy))
             continue;
         if (currentArmy->get_total_hit_points(true) == 0)
             continue;
@@ -2181,7 +2216,7 @@ bool combatManager::DoSpellAI()
         return false;
     if (iPlayer[currControl] >= 0 && gpGame->IsHuman(iPlayer[currControl])) {
         const bool autoCast = (autoCombatOn || gbGoSolo) && gConfig.AutoSpells;
-        if (!autoCast && !IsQuickCombat())
+        if ((!autoCast && !IsQuickCombat()) || Era::castsNothing())
             return false;
     }
     if (!can_cast_spells(currControl, true))

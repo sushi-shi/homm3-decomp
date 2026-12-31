@@ -1,4 +1,5 @@
 #include "includes.h"
+#include "era.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -22,6 +23,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "era_rematch.h"
 
 // A side without a hero uses the portrait of the stack with the largest
 // AI value. Casualties are combined by creature type for each side.
@@ -237,6 +239,9 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             type = gpCombatManager->Armies[side][slot].armyType;
             amount = gpCombatManager->Armies[side][slot].origNumTroops
                 - gpCombatManager->Armies[side][slot].numTroops;
+            // ERA does not list lost clones.
+            if (Era::plugins() && gpCombatManager->Armies[side][slot].Is(creatureClone))
+                continue;
             if (type != eCreatureNone && amount > 0) {
                 for (row = 0; row < iTtlDeadArmies[side]; row++)
                     if (iDeadArmyTypes[side][row] == type)
@@ -283,6 +288,17 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     accept->set_hotkey(KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
+
+    // Combat_BattleReplay.era adds its button last (+0x299A, +0x29F5).
+    // Input starts at the tail, so Escape offers another fight before OK can take it.
+    if (Era::rematchOffered()) {
+        Widgets.push_back(new bitmapBorder(
+            20, 506, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+            BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new button(
+            21, 507, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, Era::FightAgain, "iCancel.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
+    }
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -335,6 +351,7 @@ static i32 CombatResultsWindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
+            case Era::FightAgain:
             case DIALOG_RETURN_OK:
                 exitFlag = true;
                 break;

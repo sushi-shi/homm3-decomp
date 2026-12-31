@@ -1,3 +1,16 @@
+#include "era.h"
+#include "era_none.h"
+#include "era_creatures.h"
+#include "era_wog_text.h"
+#include "era_repairs.h"
+#include "era_hooks.h"
+#include "era_career.h"
+#include "era_magic.h"
+#include "era_events.h"
+#include "era_talents.h"
+#include "era_mixed.h"
+#include "era_troops.h"
+#include "army.h"
 #include "text.h"
 #include "includes.h"
 
@@ -5,6 +18,7 @@
 #include <bitset>
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <string.h>
 
 #include "abstractfile.h"
@@ -59,8 +73,10 @@ void TSplitWindow::UpdateSplitArmy(bool bUpdate)
     msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
-    if (bUpdate)
+    if (bUpdate) {
+        m_hint.show(*this, SPLIT_WIDGET_ROLLOVER_TEXT, m_sourceTroops, m_destinationTroops);
         DrawWindow(true);
+    }
 }
 
 void SplitSliderCallback(i32 state, heroWindow* parent_window)
@@ -72,11 +88,11 @@ void SplitSliderCallback(i32 state, heroWindow* parent_window)
     g_armySplitWindow->UpdateSplitArmy(true);
 }
 
-TSplitWindow::TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy)
-    : CAdvPopup(x2, y2, 0x12a, 0x151,
-                SAVEBACK | DROP_SHADOW)
+TSplitWindow::TSplitWindow(i32 x2, i32 y2, const armyGroup& source, i32 from, const armyGroup& target, i32 to)
+    : CAdvPopup(x2, y2, 0x12a, 0x151, SAVEBACK | DROP_SHADOW),
+      m_hint(source, from, target, to)
 {
-    m_creature = thisArmy;
+    m_creature = source.armies[from];
     Widgets.reserve(13);
 
     Widgets.push_back(new bitmapBorder(
@@ -133,7 +149,7 @@ TSplitWindow::TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy)
         "iOk6432.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER));
     Widgets.push_back(new button(
         214, 263, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CANCEL,
-        "iCancel.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ESCAPE));
+        Era::plugins() ? "iCN6432.def" : "iCancel.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ESCAPE));
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -151,7 +167,15 @@ TSplitWindow::~TSplitWindow()
 
 void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
-    g_armySplitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
+    // The unrestricted slider also needs one entry for zero.
+    if (Era::plugins() && (u32(srcIndex)>=ARMY_GROUP_SLOT_COUNT || !ag ||
+        u32(destIndex)>=ARMY_GROUP_SLOT_COUNT || (this==ag && srcIndex==destIndex) ||
+        numTroops[srcIndex]<=0 || ag->numTroops[destIndex]<0 ||
+        ag->numTroops[destIndex]>=INT_MAX-numTroops[srcIndex]))
+        return;
+    if (Era::mayGiveAll())
+        inSrcRestricted = inDestRestricted = false;
+    g_armySplitWindow = new TSplitWindow(177, 20, *this, srcIndex, *ag, destIndex);
     if (!g_armySplitWindow)
         MemError();
 
@@ -200,6 +224,10 @@ void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrc
             g_armySplitWindow->m_totalTroops
                 - g_armySplitWindow->m_sourceMustKeep);
 
+        if (!g_armySplitWindow->Confirm(*this, srcIndex, *ag, destIndex)) {
+            delete g_armySplitWindow;
+            return;
+        }
         ag->armies[destIndex] = armies[srcIndex];
         ag->numTroops[destIndex] = g_armySplitWindow->m_destinationTroops;
         if (!ag->numTroops[destIndex])
@@ -231,8 +259,11 @@ void TSplitWindow::SetRolloverText(i32 codeY)
         break;
     }
 
-    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                     SPLIT_WIDGET_ROLLOVER_TEXT, reinterpret_cast<intptr_t>(gText));
+    if (!gText[0] && Era::plugins())
+        m_hint.show(*this, SPLIT_WIDGET_ROLLOVER_TEXT, m_sourceTroops, m_destinationTroops);
+    else
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                         SPLIT_WIDGET_ROLLOVER_TEXT, reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, SPLIT_WIDGET_ROLLOVER_BACK, SPLIT_WIDGET_ROLLOVER_TEXT);
     gpWindowManager->UpdateScreen(x + 8, y + 312, 282, 17);
 }
@@ -331,11 +362,18 @@ const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask()
 // Check spell-specific exclusions before the Orb of Vulnerability.
 // The Orb bypasses creature and hero resistance, but the exclusions
 // still apply. Beneficial spells ignore the final resistance roll.
-float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero)
+float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero,
+                            const army* target_army, bool hostile)
 {
     const TCreatureTypeTraits* creatureRec = &akCreatureTypeTraits[target_army_type];
-    u32 attrs = creatureRec->attributes;
+    // With ERA a stack in battle counts with what it is now.
+    u32 attrs = target_army && Era::plugins() ? target_army->sMonInfo.attributes : creatureRec->attributes;
+    // Battle targeting already applied this rule to the live stack.
+    // An off-field estimate has only the creature's ordinary traits.
+    if (!target_army && !Era::acceptsSpellTarget(spell,attrs))
+        return 0.0f;
     const TSpellTraits* spellRec = &akSpellTraits[spell];
+    const bool friendly = !hostile && spellRec->m_karma > 0;
     float chance;
     if (target_hero && spellRec->m_level <= 4
         && target_hero->IsWieldingArtifact(eArtifactPowerOfTheDragonFather))
@@ -448,17 +486,15 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         // Continue with creature and hero resistance.
         break;
     }
+    const Era::CreatureDefinition& magic = Era::definitionOf(target_army_type);
     chance = 1.0f;
     if (!(casting_hero
             && casting_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))
         && !(target_hero
             && target_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))) {
-        if (IsMindSpell(spell)) {
-            if ((attrs & creatureImmuneToMindSpells)
-                || (target_hero
-                    && target_hero->IsWieldingArtifact(eArtifactBadgeOfCourage)))
-                return 0.0f;
-        }
+        if (magic.spellImmune || (IsMindSpell(spell) && (attrs & creatureImmuneToMindSpells))
+            || Era::spellWard(spell,target_hero))
+            return 0.0f;
         if ((attrs & creatureImmuneToFireSpells)
             && (spellRec->m_school & eSchoolFire))
             return 0.0f;
@@ -506,12 +542,23 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             // Other creatures use the standard resistance chance.
             break;
         }
+        // "game bug fixes extended.dll" (0x10009D10 at 0x44A4C7) moves
+        // hostile rank resistance before the hero's. Either Orb skips
+        // both. Off-field estimates know the creature type but have no rank.
+        if (target_army && Era::plugins() && !friendly) {
+            const i32 resisted = 100 - i32(chance * 100.0f + 0.5f);
+            chance = 1.0f - Era::resistance(target_army, spell, resisted, false) / 100.0f;
+        }
         if (target_hero)
             chance -= 1.0f - target_hero->GetMagicResistanceFactor();
     }
-    if (spellRec->m_karma > 0) {
+    if (friendly) {
         return 1.0f;
     }
+    // This part of resistance survives either Orb and applies to
+    // off-field estimates that only know the creature type.
+    if (magic.resistance)
+        chance -= magic.resistance / 100.0f;
     if (chance < 0.0f)
         chance = 0.0f;
     return chance;
@@ -584,6 +631,7 @@ bool armyGroup::HasSomeUndead() const
 
 void armyGroup::Dismiss(i32 whichIndex)
 {
+    Era::Troops::leave(*this, whichIndex);
     armies[whichIndex] = eCreatureNone;
     numTroops[whichIndex] = 0;
 }
@@ -643,6 +691,28 @@ i32 armyGroup::CanJoin(TCreatureType monType) const
 
 i32 armyGroup::get_AI_value() const
 {
+    return Era::commandedValue(*this, get_creature_value());
+}
+
+i32 armyGroup::get_creature_value() const
+{
+    if (Era::engineRepairs()) {
+        // Seven signed products can exceed 64 bits together. Keep the
+        // carry separately so opposite signs cancel before applying the cap.
+        i64 high = 0, low = 0;
+        for (i32 slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
+            if (armies[slot] != eCreatureNone) {
+                const i64 worth = i64(akCreatureTypeTraits[armies[slot]].AI_value) * numTroops[slot];
+                high += worth >> 32;
+                low += static_cast<u32>(worth);
+            }
+        }
+        high += low >> 32;
+        if (high < 0)
+            return 0;
+        const u32 total = static_cast<u32>(low);
+        return high > 0 || total > Era::MostWorth ? Era::MostWorth : static_cast<i32>(total);
+    }
     i32 value = 0;
     for (i16 i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] != eCreatureNone)
@@ -661,27 +731,24 @@ i32 armyGroup::GetNumArmies() const
     return numArmies;
 }
 
+static i32 joinSlot(const armyGroup& group, TCreatureType type)
+{
+    i32 empty = -1;
+    for (i32 i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (group.armies[i] == type)
+            return i;
+        if (group.armies[i] == eCreatureNone && empty < 0)
+            empty = i;
+    }
+    return empty;
+}
+
 i32 armyGroup::Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex)
 {
-    i32 i;
-    if (newIndex == -1) {
-        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (armies[i] == armyType) {
-                newIndex = i;
-                break;
-            }
-        }
-        if (newIndex == -1) {
-            for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-                if (armies[i] == eCreatureNone) {
-                    newIndex = i;
-                    break;
-                }
-            }
-        }
-        if (newIndex == -1)
-            return 0;
-    }
+    if (newIndex == -1)
+        newIndex = joinSlot(*this, armyType);
+    if (newIndex == -1 || !Era::Troops::recruit(*this, newIndex, armyType, newNumTroops))
+        return 0;
     armies[newIndex] = armyType;
     if (numTroops[newIndex] < 0)
         numTroops[newIndex] = 0;
@@ -689,14 +756,39 @@ i32 armyGroup::Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex)
     return 1;
 }
 
+// With incomingOrder a number that only one of the two can keep, such as the
+// order of a banner, is that of the arriving stack.
+bool armyGroup::Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder)
+{
+    if (u32(from)>=ARMY_GROUP_SLOT_COUNT)
+        return false;
+    if (to == -1)
+        to = joinSlot(target, armies[from]);
+    if (u32(to)>=ARMY_GROUP_SLOT_COUNT)
+        return false;
+    if (Era::plugins()) {
+        if (numTroops[from] <= 0 || target.numTroops[to] > INT_MAX-numTroops[from] ||
+            !Era::Troops::transfer(*this, from, target, to, target.numTroops[to]+numTroops[from], eCreatureNone, incomingOrder))
+            return false;
+    }
+    target.armies[to] = armies[from];
+    target.numTroops[to] += numTroops[from];
+    armies[from] = eCreatureNone;
+    numTroops[from] = 0;
+    return true;
+}
+
 void armyGroup::Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex)
 {
+    if (!Era::Troops::swap(*this, srcIndex, *destGroup, destIndex))
+        return;
     TCreatureType army = armies[srcIndex];
     armies[srcIndex] = destGroup->armies[destIndex];
     destGroup->armies[destIndex] = army;
     // Retail bug: only the source count passes through a signed short.
     // Counts above 32767 can become negative in the destination.
-    i16 troops = numTroops[srcIndex];
+    // "game bug fixes extended.dll" (0x44AA4F) repairs it.
+    i32 troops = Era::plugins() ? numTroops[srcIndex] : static_cast<i16>(numTroops[srcIndex]);
     numTroops[srcIndex] = destGroup->numTroops[destIndex];
     destGroup->numTroops[destIndex] = troops;
 }
@@ -796,15 +888,22 @@ i32 armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         if (grouped > 1)
             numAlignments -= grouped - 1;
     }
-    morale += 2 - numAlignments;
-    if (HasSomeUndead())
-        morale--;
-    if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel))
-        morale++;
-    if (otherGroup
-        && (otherGroup->IsMember(eCreatureBoneDragon)
-            || otherGroup->IsMember(eCreatureGhostDragon)))
-        morale--;
+    numAlignments = Era::unite(ownerHero, numAlignments);
+    // A Mixed Neutrals formation fights as a single faction. Calculate its
+    // composition bonus once, alongside the normal spell and terrain effects.
+    if (Era::mixedArmy(this))
+        ++morale;
+    else {
+        morale += 2 - numAlignments;
+        if (HasSomeUndead())
+            morale--;
+    }
+    i32 angels = IsMember(eCreatureAngel) || IsMember(eCreatureArchangel) ? 1 : 0;
+    morale += max(angels, Era::influence(this, Era::MoraleAura));
+    if (otherGroup) {
+        i32 base=(otherGroup->IsMember(eCreatureBoneDragon) || otherGroup->IsMember(eCreatureGhostDragon)) ? 1 : 0;
+        morale-=max(base,Era::influence(otherGroup,Era::MoralePenalty));
+    }
     if (ownerTown) {
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             morale++;
@@ -860,16 +959,18 @@ i32 armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
 {
     if (on_cursed_ground)
         return 0;
-    if ((ownerHero && ownerHero->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))
-        || (otherHero && otherHero->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour)))
+    if (!Era::plugins()
+        && ((ownerHero && ownerHero->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))
+            || (otherHero && otherHero->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))))
         return 0;
     i32 luck = 0;
     if (ownerHero)
         luck += ownerHero->GetLuck(otherHero, on_cursed_ground, false);
-    if (otherGroup
-        && (otherGroup->IsMember(eCreatureDevil)
-            || otherGroup->IsMember(eCreatureArchDevil)))
-        luck--;
+    luck+=Era::influence(this,Era::LuckAura);
+    if (otherGroup) {
+        i32 base=(otherGroup->IsMember(eCreatureDevil) || otherGroup->IsMember(eCreatureArchDevil)) ? 1 : 0;
+        luck-=max(base,Era::influence(otherGroup,Era::LuckPenalty));
+    }
     if (ownerTown && ownerTown->townType == eTownRampart
         && ownerTown->HasBuilding(const_rainbow, true))
         luck += 2;
@@ -889,8 +990,11 @@ i32 armyGroup::GetArmyLuck(i32 index, const hero* ownerHero, const town* ownerTo
     }
     if (armies[index] == eCreatureHalfling && luck < 1)
         luck = 1;
-    return apply_limits
-        ? limit(-MORALE_LUCK_LIMIT, luck, MORALE_LUCK_LIMIT) : luck;
+    // In ERA the Hourglass takes away good luck only.
+    if (Era::plugins() && luck > 0 && ownerHero
+        && ownerHero->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))
+        luck = 0;
+    return apply_limits ? Era::luckLimit(luck) : luck;
 }
 
 i32 modify_spell_damage(i32 damage, SpellID spell, TCreatureType creature)
@@ -956,6 +1060,7 @@ bool armyGroup::Merge(armyGroup* ag)
     i32 i;
     i32 j;
     i32 k;
+    Era::Troops::Merge ranks;
     armyGroup ag1;
     armyGroup ag2;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -971,6 +1076,9 @@ bool armyGroup::Merge(armyGroup* ag)
             while (j < ARMY_GROUP_SLOT_COUNT && ag2.armies[i] != ag1.armies[j])
                 ++j;
             if (j < ARMY_GROUP_SLOT_COUNT) {
+                if (Era::plugins() && ag1.numTroops[j] > INT_MAX-ag2.numTroops[i])
+                    return false;
+                ranks.absorb(j, i);
                 ag1.numTroops[j] += ag2.numTroops[i];
                 ag2.numTroops[i] = 0;
                 ag2.armies[i] = eCreatureNone;
@@ -980,6 +1088,7 @@ bool armyGroup::Merge(armyGroup* ag)
                 while (j < ARMY_GROUP_SLOT_COUNT && ag1.numTroops[j] != 0)
                     ++j;
                 if (j < ARMY_GROUP_SLOT_COUNT) {
+                    ranks.absorb(j, i);
                     ag1.numTroops[j] = ag2.numTroops[i];
                     ag1.armies[j] = ag2.armies[i];
                     ag2.numTroops[i] = 0;
@@ -994,6 +1103,9 @@ bool armyGroup::Merge(armyGroup* ag)
                                && ag1.armies[j] != ag1.armies[k])
                             ++k;
                         if (k < ARMY_GROUP_SLOT_COUNT) {
+                            if (Era::plugins() && (ag1.numTroops[k]<=0 || ag1.numTroops[j]>INT_MAX-ag1.numTroops[k]))
+                                return false;
+                            ranks.combine(j, k);
                             ag1.numTroops[j] += ag1.numTroops[k];
                             ag1.numTroops[k] = 0;
                             ag1.armies[k] = eCreatureNone;
@@ -1010,6 +1122,8 @@ bool armyGroup::Merge(armyGroup* ag)
             ++i;
         }
     }
+    if (!ranks.commit(*this, ag1, ag))
+        return false;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         armies[i] = ag1.armies[i];
         numTroops[i] = ag1.numTroops[i];
@@ -1058,9 +1172,11 @@ void armyGroup::merge_armies(armyGroup& source)
         }
         if (best_army >= 0) {
             if (CanJoin(source.armies[best_army])) {
-                Add(source.armies[best_army], source.numTroops[best_army]);
-                source.Dismiss(best_army);
+                if (!source.Combine(best_army, *this, Era::NoSlot, false))
+                    break;
             } else {
+                if (!Era::Troops::swap(source, best_army, *this, worst_army))
+                    break;
                 std::swap(source.armies[best_army], armies[worst_army]);
                 std::swap(source.numTroops[best_army], numTroops[worst_army]);
             }
@@ -1125,6 +1241,7 @@ std::string armyGroup::get_morale_description(
             numAlignments -= grouped - 1;
     }
 
+    numAlignments = Era::unite(ownerHero, numAlignments);
     if (numAlignments >= 3) {
         i32 penalty;
         if (numAlignments >= 5)
@@ -1141,7 +1258,8 @@ std::string armyGroup::get_morale_description(
         result += cMoraleInfo[31];
 
     TCreatureType angel_type;
-    if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel)) {
+    if (!Era::describeInfluence(this,Era::MoraleAura,result)
+        && (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel))) {
         angel_type = eCreatureAngel;
         if (IsMember(eCreatureArchangel))
             angel_type = eCreatureArchangel;
@@ -1149,7 +1267,7 @@ std::string armyGroup::get_morale_description(
                                 GetArmyName(angel_type));
     }
 
-    if (other_group) {
+    if (other_group && !Era::describeInfluence(other_group,Era::MoralePenalty,result)) {
         TCreatureType dragonType = eCreatureNone;
         if (other_group->IsMember(eCreatureBoneDragon))
             dragonType = eCreatureBoneDragon;
@@ -1208,10 +1326,11 @@ std::string armyGroup::get_luck_description(
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return cLuckInfo[22];
 
-    if ((our_hero && our_hero->IsWieldingArtifact(
+    const bool hourglass = (our_hero && our_hero->IsWieldingArtifact(
                         eArtifactHourglassOfTheEvilHour))
         || (enemy_hero && enemy_hero->IsWieldingArtifact(
-                           eArtifactHourglassOfTheEvilHour))) {
+                           eArtifactHourglassOfTheEvilHour));
+    if (hourglass && !Era::plugins()) {
         return format_string(cLuckInfo[23],
                              akArtifactTraits[
                                  eArtifactHourglassOfTheEvilHour].m_name);
@@ -1226,12 +1345,17 @@ std::string armyGroup::get_luck_description(
     if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
         if (classifyTownAlignment(gpGame->get_creature_alignment(creature))
             == moralAlignmentNeutral) {
-            luck -= 2;
+            // ERA counts the field before it asks whether halflings
+            // need their point of luck.
+            if (Era::plugins())
+                currentLuck += 2;
+            else
+                luck -= 2;
             result += cLuckInfo[24];
         }
     }
 
-    if (enemy_group) {
+    if (enemy_group && !Era::describeInfluence(enemy_group,Era::LuckPenalty,result)) {
         TCreatureType devilType = eCreatureNone;
         if (enemy_group->IsMember(eCreatureDevil))
             devilType = eCreatureDevil;
@@ -1249,11 +1373,20 @@ std::string armyGroup::get_luck_description(
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
-        result += format_string(language::Tr("combat.luck.always"),
+        result += format_string(Era::plugins() ? Era::wogText(Era::Wog::HalflingLuck)
+                                               : language::Tr("combat.luck.always"),
                                 GetArmyName(creature));
         currentLuck = 1;
     }
 
+    if (hourglass && currentLuck > 0)
+        return format_string(cLuckInfo[23],
+                             akArtifactTraits[
+                                 eArtifactHourglassOfTheEvilHour].m_name);
+
+    // gem_fixes.erm 742-761 inserts the Ghost Behemoth line at the
+    // start of the spell section, after enemy, town and Halfling effects.
+    Era::describeInfluence(this,Era::LuckAura,result);
     luck -= currentLuck;
     if (luck)
         result += format_string(cMoraleInfo[36], luck);

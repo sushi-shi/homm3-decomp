@@ -1,0 +1,6 @@
+{
+  "short_lessons": {
+    "description": "Limit the base reward from one Learning Stone to 2,000 experience.",
+    "events": {"ObjectNumber": {"rule": "lessons.limit", "priority": -100, "when": {"what": "experience"}}}
+  }
+}

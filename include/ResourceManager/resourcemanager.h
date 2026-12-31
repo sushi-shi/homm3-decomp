@@ -37,6 +37,7 @@ void SetPixelFormat(u32 red_mask, u32 green_mask,
                     u32 blue_mask);
 TGenericResource* GetResource(const char* name);
 CSprite* GetSprite(const char* name);
+bool HasFont(const char* name);
 font* GetFont(const char* name);
 // Windows looks up palettes by name.
 TPalette16* GetPalette(const char* name);
@@ -49,6 +50,8 @@ void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
 void GetBackdrop24(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);
 TSpreadsheetResource* GetSpreadsheet(const char* name);
+// Whether GetSpreadsheet finds the table.
+bool HasSheet(const char* name);
 
 // An optional resource can be absent. Check before virtual dispatch.
 inline void Dispose(resource* item)

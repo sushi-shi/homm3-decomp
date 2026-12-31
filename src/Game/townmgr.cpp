@@ -1,3 +1,19 @@
+#include "era_hooks.h"
+#include "era_emissary.h"
+#include "era_dwellings.h"
+#include "era.h"
+#include "era_actor.h"
+#include "era_town_menu.h"
+#include "era_display.h"
+#include "era_language.h"
+#include "era_maps.h"
+#include "era_before_battle.h"
+#include "era_calendar.h"
+#include "era_input.h"
+#include "era_repairs.h"
+#include "era_buttons.h"
+#include "era_troops.h"
+#include "era_town_marks.h"
 #include "prefs.h"
 #include "text.h"
 #include "includes.h"
@@ -49,6 +65,7 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "messages.h"
+#include "era_frame.h"
 
 // The tavern drops the last letter of "with 1 artifacts." It must be the
 // English plural's or French's, and not half of a Chinese character.
@@ -960,6 +977,9 @@ void townObject::Draw(i32 incFrame, bool drawHotspots)
                     currFrame = GUILD_LIT_FIRST_FRAME;
             }
         } else {
+            // A rule can tear the guild down while the town is on the screen.
+            if (currFrame >= GUILD_LIT_FIRST_FRAME)
+                currFrame -= GUILD_LIT_FIRST_FRAME;
             objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
                           objIcon->GetHeight(),
                           gpWindowManager->screenBitmap, x, y, false, true);
@@ -1274,8 +1294,19 @@ TTownScreenWindow::TTownScreenWindow()
         font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, 0));
     Widgets.push_back(new textWidget(
         85, 387, 147, 20, NULL, "medfont.fnt",
-        font::PRIMARY, TOWN_NAME_ID, font::LEFT_JUSTIFIED));
+        font::PRIMARY, TOWN_NAME_ID, Era::plugins() ? font::VERT_CENTER_JUSTIFIED : font::LEFT_JUSTIFIED));
 
+    Era::addButtons(Era::TownScreen, Widgets, width, height);
+    if (Era::plugins() && Era::modNumber("wnd.dlg_town.hms_button.enabled", false)
+        && Era::havePicture("of a town", "Townhrtr.pcx", false)
+        && Era::havePicture("of a town", "townhrtd.def", true)) {
+        // "wog native dialogs.era" (0x5C5C57): the two heroes of a town meet here.
+        Widgets.push_back(new bitmapBorder(239, 455, 61, 22, NO_WIDGET_ID, "Townhrtr.pcx",
+                                           widget::BITMAP_BORDER));
+        Widgets.push_back(new button(240, 456, 59, 20, EXCHANGE_ID, "townhrtd.def",
+                                     button::eButtonNormal, button::eButtonSelected,
+                                     false, KEYCODE_E));
+    }
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); it++) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -1338,6 +1369,7 @@ void TTownScreenWindow::UpdateTownLocators()
                      widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     for (i32 i = 0; i < 3; ++i)
         UpdateTownLocator(i);
+    Era::markScreenTowns(*this);
 
     if (topTown == 0)
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TOWN_UP_ARROW_ID,
@@ -1373,7 +1405,8 @@ void TTownScreenWindow::bonus_right_click(i32 id)
 {
     if (bonus_creatures[id] == -1)
         return;
-    i32 popupX = growth_bonus_icon[id]->x + growth_bonus_icon[id]->width;
+    // "game bug fixes extended.dll" (0x5D47B3) puts it into the middle of the screen.
+    i32 popupX = Era::plugins() ? -1 : growth_bonus_icon[id]->x + growth_bonus_icon[id]->width;
     i32 popupY = growth_bonus_icon[id]->y;
     NormalDialog(growth_bonus_icon[id]->get_rclick_text(),
                  NORMAL_DIALOG_POPUP, popupX, popupY, RES_MONSTER, bonus_creatures[id]);
@@ -1485,15 +1518,18 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
                 iOffsetToMon -= currTown->get_generator_bonus(slot);
             }
 
+            // What the rules add.
+            const i32 extra = currTown->get_growth_rate(slot) - currTown->baseGrowth(slot);
+            iOffsetToMon -= extra;
             if (iOffsetToMon > 0 && currTown->HasBuilding(HOLY_GRAIL_ID, true))
                 right_text += format_string(
                     "\n%s %+d",
                     GetBuildingName(currTown->GetTownType(), HOLY_GRAIL_ID),
                     iOffsetToMon);
+            right_text = Era::growthHint(*currTown, slot, right_text);
         }
 
-        growth_bonus_icon[count]->SetIconFrame(
-            creature + CREATURE_PORTRAIT_FIRST_FRAME);
+        growth_bonus_icon[count]->SetIconFrame(creature + CREATURE_PORTRAIT_FIRST_FRAME);
         growth_bonus_icon[count]->set_help_text(help_text.c_str(),
                                                 right_text.c_str(), true);
         growth_bonus_icon[count]->set_visible(true);
@@ -1798,6 +1834,7 @@ void townManager::SetupTown(bool fade)
                 .m_sprite_name);
     }
 
+    Era::Troops::clean(currTown->ownTroops());
     RedrawTownScreen();
     if (fade)
         gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
@@ -1808,6 +1845,7 @@ void townManager::SetupTown(bool fade)
 // troops. An empty visiting slot has neither a portrait nor troops.
 void townManager::NewStrips()
 {
+    Era::showTownButtons(*currTown, townWindow);
     if (currTown->garrisonHero != eHeroNone) {
         hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
@@ -1885,6 +1923,7 @@ void townManager::UnloadTown()
 // Restore the previous network handler before deleting the town's handler.
 void townManager::Close()
 {
+    Era::closeUpgradeHint();
     UnloadTown();
     if (townWindow) {
         gpWindowManager->RemoveWindow(townWindow);
@@ -1895,7 +1934,8 @@ void townManager::Close()
         delete townBank;
         townBank = NULL;
     }
-    gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
+    if (!Era::homeFight() || !gConfig.QuickCombat)
+        gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     if (gbRemoteOn && pNetMsgHandler) {
         pDPlay->SetNetMsgHandler(pNetMsgHandlerSave);
         delete pNetMsgHandler;
@@ -1952,7 +1992,7 @@ void townManager::SetArmyCommand(i32 splitEnabled, bool join_dialog)
 {
     command = -1;
     bool restricted = false;
-    if (srcStrip->m_group->GetNumArmies() == 1) {
+    if (!Era::mayGiveAll() && srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
             if (srcStrip == heroStrip || currTown->garrisonHero != eHeroNone) {
                 if (destStrip != srcStrip)
@@ -2029,6 +2069,42 @@ void townManager::SetArmyCommand(i32 splitEnabled, bool join_dialog)
     command = TOWN_COMMAND_SWAP_ARMY;
 }
 
+static bool canExchange(const town& site)
+{
+    return site.garrisonHero != eHeroNone && site.occupyingHero != eHeroNone
+           && (!gbRemoteOn || giCurPlayer == gpGame->GetLocalPlayerGamePos());
+}
+
+// "wog native dialogs.era" (0x5AA0C0).
+void Era::updateExchange()
+{
+    if (!Era::plugins() || !gpTownManager || !gpTownManager->currTown || !gpTownManager->townWindow
+        || gpTownManager->townWindow != gpWindowManager->GetTopWindow())
+        return;
+    widget* exchange = gpTownManager->townWindow->GetWidget(TTownScreenWindow::EXCHANGE_ID);
+    if (exchange)
+        exchange->enable(canExchange(*gpTownManager->currTown));
+}
+
+// "wog native dialogs.era" (0x5D3640). The town keeps its window on the screen,
+// without its button and the exit, whose keys the other window uses too.
+static void exchangeHeroes(townManager& manager)
+{
+    const town& site = *manager.currTown;
+    if (!canExchange(site))
+        return;
+    const i32 shown = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+    manager.townWindow->WidgetClearStatus(TTownScreenWindow::EXCHANGE_ID, shown);
+    manager.townWindow->WidgetClearStatus(DIALOG_RETURN_CLOSE, shown);
+    manager.status = baseManager::STATUS_INACTIVE;
+    gpAdvManager->TownSwap(gpGame->GetHero(site.garrisonHero), gpGame->GetHero(site.occupyingHero));
+    manager.townWindow->WidgetSetStatus(TTownScreenWindow::EXCHANGE_ID, shown);
+    manager.townWindow->WidgetSetStatus(DIALOG_RETURN_CLOSE, shown);
+    manager.status = baseManager::STATUS_ACTIVE;
+    manager.ResetStrips();
+    manager.RedrawTownScreen();
+}
+
 // The panorama stores the building number plus one at each hotspot.
 // Only a valid building gets an outline.
 void townManager::SetCommandAndText(message& msg)
@@ -2047,8 +2123,15 @@ void townManager::SetCommandAndText(message& msg)
 
     command = -2;
     switch (code) {
+    case TTownScreenWindow::TOWN_NAME_ID:
+        townText[0] = 0;
+        break;
     case DIALOG_RETURN_CLOSE:
         strcpy(townText, cTownCommand[8]);
+        break;
+    case TTownScreenWindow::EXCHANGE_ID:
+        strncpy(townText, Era::modText("wnd.dlg_town.hms_button.hint"), sizeof(townText) - 1);
+        townText[sizeof(townText) - 1] = 0;
         break;
     case TTownScreenWindow::TOWN_HOTSPOT_NONE:
     case TTownScreenWindow::PANORAMA_ID:
@@ -2268,6 +2351,9 @@ void townManager::SetCommandAndText(message& msg)
         else
             strcpy(townText, cTownCommand[24]);
         break;
+    case TTownScreenWindow::TOWN_PORTRAIT_ID:
+        townText[0] = 0;
+        break;
     case TTownScreenWindow::CASTLE_ICON_ID:
         if (currTown->HasBuilding(CASTLE_FORT_ID, false))
             strcpy(townText, cTownCommand[28]);
@@ -2282,11 +2368,14 @@ void townManager::SetCommandAndText(message& msg)
         strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
         break;
     default:
-        strcpy(townText, "");
+        strcpy(townText, Era::addedHint(code).c_str());
         break;
     }
 
+    Era::itemHint(Era::TownScreen, code, NULL, townText, sizeof(townText));
     ShowText();
+    if (currTown && code>=TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID && code<=TTownScreenWindow::HERO_ARMY_6_SELECTOR_ID)
+        Era::upgradeHover(*currTown,code);
 }
 
 // The same army slots serve the town screen and the join dialog.
@@ -2335,6 +2424,13 @@ void townManager::ArmyCommand(strip* whichStrip, i32 i, i32 shift,
             select_army(whichStrip, i, join_dialog);
         }
     }
+}
+
+void Era::townHint(const char* text)
+{
+    strncpy(gpTownManager->townText, text, sizeof(gpTownManager->townText) - 1);
+    gpTownManager->townText[sizeof(gpTownManager->townText) - 1] = 0;
+    gpTownManager->ShowText();
 }
 
 void townManager::ShowText()
@@ -2447,6 +2543,19 @@ TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
 
     SetWinText(this, WIN_TEXT_THIEVES_GUILD);
     SetupThievesGuild(num_guilds);
+
+    // A Den of Thieves shows the local player's own guilds too.
+    if (Era::displayHeight() > 607 && Era::plugins()) {
+        const int player = gpGame->GetLocalPlayerGamePos();
+        const std::string label = Era::guildProgress(player, gpGame->GetNumThievesGuilds(player));
+        widget* line = GetWidget(ROLLOVER_TEXT_ID);
+        if (!label.empty() && line) {
+            textWidget* count = new textWidget(line->x, height - 45, line->width, 20, label.c_str(),
+                "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+            Widgets.push_back(count);
+            AddWidget(count, APPEND_PRIORITY);
+        }
+    }
 }
 
 TThievesGuildWindow::~TThievesGuildWindow()
@@ -2695,10 +2804,11 @@ THallWindow::~THallWindow()
 //     3      22 23 24 25  .  .     52 53 54 55  .  .
 //     4      28 29 30  .  .  .     58 59 60  .  .  .
 //     5      34 35  .  .  .  .     64 65  .  .  .  .
+
 TMageGuildWindow::TMageGuildWindow()
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    Widgets.reserve(77);
+    Widgets.reserve(78);
 
     Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
                                          "TPMage.pcx", widget::BITMAP_BORDER));
@@ -2829,7 +2939,7 @@ i32 TMageGuildWindow::WindowHandler(message& msg)
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT: {
             i32 column, spell, level, slot;
-            i32 qualifier = msg.qualifier & MESSAGE_MODIFIER_RIGHT;
+            i32 qualifier = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) || msg.codeX==widget::WIDGET_RIGHT_SELECT;
             slot = -1;
             if (msg.codeY >= 10 && msg.codeY < 36)
                 slot = msg.codeY - 10;
@@ -2905,21 +3015,24 @@ void townManager::handle_mage_guild_click()
                    == CAMPAIGN_YOG) {
             NormalDialog((*GameText)[GENERAL_TEXT_YOG_REJECTS_MAGIC], NORMAL_DIALOG_DEFAULT);
             return;
-        }
-        if (gpCurPlayer->resources[GOLD] < SPELLBOOK_GOLD_COST) {
+        // ERA shows the guild to a hero without a book as well.
+        } else if (gpCurPlayer->resources[GOLD] < SPELLBOOK_GOLD_COST) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_ARTIFACT, eArtifactSpellbook);
-            return;
+                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_ARTIFACT, eArtifactSpellbook);
+            if (!Era::plugins())
+                return;
+        } else {
+            NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT],
+                         NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER, RES_ARTIFACT, eArtifactSpellbook);
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
+                if (!Era::plugins())
+                    return;
+            } else {
+                type_artifact artifact(eArtifactSpellbook);
+                currentHero->GiveArtifact(artifact, true, true);
+                gpCurPlayer->resources[GOLD] -= SPELLBOOK_GOLD_COST;
+            }
         }
-        NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT],
-                     NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_ARTIFACT, eArtifactSpellbook);
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
-            return;
-        type_artifact artifact(eArtifactSpellbook);
-        currentHero->GiveArtifact(artifact);
-        gpCurPlayer->resources[GOLD] -= SPELLBOOK_GOLD_COST;
     }
 
     dialogWindow = new TMageGuildWindow();
@@ -3340,10 +3453,7 @@ i32 type_garrison_base_window::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Retail bug: with an empty army the title reads one slot past both
-// arrays. Only a damaged map gets here with one, through a Seer's Hut whose
-// reward names no creature. The mine guard dialog uses a fixed title and
-// skips the scan.
+// Mine guards use a fixed title. Joining troops name their first stack.
 type_monster_join_window::type_monster_join_window(hero* inHero,
                                                    armyGroup& monsters,
                                                    bool leaveGuards)
@@ -3353,7 +3463,9 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
     std::string title;
     is_join_dialog = true;
     if (leaveGuards) {
-        title = (*GameText)[GENERAL_TEXT_LEAVE_GUARDS];
+        title = Era::guestHeading();
+        if (title.empty())
+            title = (*GameText)[GENERAL_TEXT_LEAVE_GUARDS];
     } else {
         i32 i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -3401,18 +3513,22 @@ void DoEventGarrison(hero* inHero, garrison* thisGarrison)
 
 void do_monster_join_dialog(hero* inHero, TCreatureType type, i32 amount)
 {
+    if (type == eCreatureNone || amount <= 0)
+        return;
     armyGroup monsters;
-    monsters.Initialize();
     monsters.Add(type, amount);
-
-    type_monster_join_window monster_window(inHero, monsters, false);
-    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    gpMouseManager->ShowPointer(true);
-    monster_window.DoModal(false);
+    do_monster_join_dialog(inHero, monsters, false);
 }
 
 void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards)
 {
+    // A reward can leave no troops to place. An empty mine still needs
+    // the dialog so the hero can leave a garrison.
+    if (!leaveGuards && !monsters.HasCreatures())
+        return;
+    // Original bug: a stack that visits the upper row of this window comes back
+    // without its experience.
+    const Era::Troops::Shelter guests(monsters, Era::originalRepairs());
     type_monster_join_window monster_window(inHero, monsters, leaveGuards);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
@@ -3856,6 +3972,11 @@ static char* GetBuildingInfo(const town* this_town, i32 buildingId, bool bInclud
     return g_buildingInfoText;
 }
 
+const char* Era::buildingInfo(const town& city, int building)
+{
+    return GetBuildingInfo(&city, building, true, true);
+}
+
 void townManager::showBuildingInfo(i32 buildingId, bool rightClick)
 {
     i32 dialogType;
@@ -3962,9 +4083,15 @@ i32 ExitTownManager(message& msg)
 }
 
 // The panorama and the controls below it share the same message loop.
-// A click on a building uses the hotspot under the mouse.
 i32 townManager::Main(message& msg)
 {
+    if (msg.id==MESSAGE_WIDGET && msg.codeX==widget::WIDGET_DESELECT &&
+        msg.codeY==TTownScreenWindow::EXCHANGE_ID && townWindow->GetWidget(TTownScreenWindow::EXCHANGE_ID))
+        exchangeHeroes(*this);
+    if ((msg.id==MESSAGE_KEY_DOWN || msg.id==MESSAGE_KEY_UP) && msg.codeX==KEYCODE_A && currTown)
+        Era::upgradeKey(*currTown,townWindow,lastHover,msg.id==MESSAGE_KEY_DOWN);
+    if (Era::screenInput(Era::TownScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     char cTemp[400];
     i32 exitFlag = 0;
     i32 rightClick;
@@ -4033,6 +4160,11 @@ i32 townManager::Main(message& msg)
             else
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
+            if (Era::buildingClicked(*currTown, code, rightClick != 0)) {
+                ResetStrips();
+                townBank->Update(true, true);
+                break;
+            }
             switch (code) {
             case DWELLING_0_ID:
             case DWELLING_1_ID:
@@ -4056,7 +4188,10 @@ i32 townManager::Main(message& msg)
                     currTown, code - DWELLING_0_ID, 1);
                 if (!g_buyCreatureWindow)
                     MemError();
-                gpExec->DoDialog(g_buyCreatureWindow);
+                {
+                    Era::ExtraRecruits offer(*currTown, *g_buyCreatureWindow);
+                    gpExec->DoDialog(g_buyCreatureWindow);
+                }
                 delete g_buyCreatureWindow;
                 RedrawTownScreen();
                 break;
@@ -4106,9 +4241,7 @@ i32 townManager::Main(message& msg)
             case HALL_CAPITOL_ID:
                 if (rightClick)
                     goto buildingPopup;
-                else {
-                    handle_hall_click();
-                }
+                handle_hall_click();
                 break;
             case MAGE_GUILD_ID:
             case MAGE_GUILD2_ID:
@@ -4117,11 +4250,9 @@ i32 townManager::Main(message& msg)
             case MAGE_GUILD5_ID:
                 if (rightClick)
                     goto buildingPopup;
-                else {
-                    handle_mage_guild_click();
-                    currTown->GiveSpells(NULL);
-                    RedrawTownScreen();
-                }
+                handle_mage_guild_click();
+                currTown->GiveSpells(NULL);
+                RedrawTownScreen();
                 break;
             case CASTLE_FORT_ID:
             case CASTLE_CITADEL_ID:
@@ -4170,7 +4301,7 @@ i32 townManager::Main(message& msg)
                 // Retail bug: the berth is checked only when the town screen
                 // opens. If a boat lies there and the shipyard was built just
                 // now, a second boat can be bought on top of it.
-                if (gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
+                if (gpGame->GetBoatsBuilt() < Era::boatLimit()) {
                     DoShipyard(currTown->GetTownType());
                     townBank->Update(true, true);
                     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
@@ -4341,6 +4472,10 @@ buildingPopup:
                     NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                                  currTown->townType + RES_BUILDING_TT_0, code);
                 }
+                break;
+            case TTownScreenWindow::EXCHANGE_ID:
+                if (rightClick)
+                    NormalDialog(Era::modText("wnd.dlg_town.hms_button.rmc"), NORMAL_DIALOG_POPUP);
                 break;
             case TTownScreenWindow::TOWN_0_ID:
             case TTownScreenWindow::TOWN_1_ID:
@@ -4627,8 +4762,11 @@ buildingPopup:
             // garrison: your hero goes into the garrison and leaves your
             // list of heroes. When the hero comes out again, the hero
             // belongs to the ally.
+            // WoG (0x5D4E9F): only in a town and with a hero of one's own.
             if (currTown->occupyingHero != eHeroNone
-                && currTown->garrisonHero != eHeroNone)
+                && currTown->garrisonHero != eHeroNone
+                && (!Era::plugins() || (currTown->playerOwner == giCurPlayer
+                                       && gpGame->GetHero(currTown->occupyingHero)->playerOwner == giCurPlayer)))
                 DoCommand(TOWN_COMMAND_SWAP_HEROES, false, NULL);
             break;
         }
@@ -4681,7 +4819,7 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
                              VIEW_ARMY_X, VIEW_ARMY_Y,
                              !castleOpen
                                  && (destStrip != heroStrip
-                                     || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::mayGiveAll() || destStrip->m_group->GetNumArmies() > 1),
                              false);
         } else {
             gpGame->ViewArmy(*destStrip->m_group, destIndex,
@@ -4689,7 +4827,7 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
                              VIEW_ARMY_X, VIEW_ARMY_Y,
                              !castleOpen
                                  && (!destStrip->m_thisHero
-                                     || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::mayGiveAll() || destStrip->m_group->GetNumArmies() > 1),
                              false);
             townBank->Update(true, true);
         }
@@ -4704,6 +4842,11 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
             return;
         if (!gpCurPlayer->IsLocalHuman())
             break;
+        // M2MCombine, M2MStack and M2MSmooth of the WoG engine ask before an Emissary leaves.
+        if (!Era::EmissaryMove(*srcStrip->m_group, srcIndex, *destStrip->m_group, destIndex).allowed()) {
+            ResetStrips();
+            break;
+        }
         if (destStrip != srcStrip
             && destStrip->m_group->armies[destIndex]
                    != srcStrip->m_group->armies[srcIndex]) {
@@ -4715,26 +4858,45 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
             if (i < armyGroup::ARMY_GROUP_SLOT_COUNT)
                 destIndex = i;
         }
-        destStrip->m_group->numTroops[destIndex]
-            += srcStrip->m_group->numTroops[srcIndex];
-        srcStrip->m_group->armies[srcIndex] = eCreatureNone;
-        srcStrip->m_group->numTroops[srcIndex] = 0;
+        if (!srcStrip->m_group->Combine(srcIndex, *destStrip->m_group, destIndex))
+            break;
         ResetStrips();
         break;
 
-    case TOWN_COMMAND_SWAP_ARMY:
+    case TOWN_COMMAND_SWAP_ARMY: {
         if (!gpCurPlayer->IsLocalHuman())
             break;
-        srcStrip->m_group->Swap(srcIndex, destStrip->m_group, destIndex);
+        Era::EmissaryMove move(*srcStrip->m_group, srcIndex, *destStrip->m_group, destIndex);
+        if (move.allowed()) {
+            srcStrip->m_group->Swap(srcIndex, destStrip->m_group, destIndex);
+            move.done();
+        }
         ResetStrips();
         break;
+    }
 
     case TOWN_COMMAND_VIEW_HERO:
         if (isGarrison) {
             HeroView(destStrip->m_thisHero->id, 1, 0, false);
+            // "game bug fixes extended.dll" (0x5D52CA) picks the hero up again.
+            if (Era::plugins())
+                gpAdvManager->MobilizeCurrHero(BETWEEN_HERO_MOVES, false, false);
             gpAdvManager->RedrawAdvScreen(false);
             garrisonWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
+        } else if (Era::plugins()) {
+            // The Game Enhancement Mod lets the hero be dismissed here (0x5D5323, 0x5D5333).
+            const hero* seen = gpGame->GetHero(!srcStrip->m_pos ? currTown->garrisonHero : currTown->occupyingHero);
+            const i32 owner = seen->playerOwner;
+            const bool dismiss = owner == giCurPlayer;
+            HeroView(seen->id, !dismiss, dismiss, false);
+            if (seen->playerOwner != owner) {
+                delete heroStrip;
+                heroStrip = NULL;
+                delete garrisonStrip;
+                garrisonStrip = NULL;
+                NewStrips();
+            }
         } else if (!srcStrip->m_pos) {
             HeroView(currTown->garrisonHero, 1, 0, false);
         } else {
@@ -4743,18 +4905,23 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
         ResetStrips();
         break;
 
-    case TOWN_COMMAND_SPLIT_ARMY:
+    case TOWN_COMMAND_SPLIT_ARMY: {
         if (!gpCurPlayer->IsLocalHuman())
             break;
         divideStatus = 0;
-        srcStrip->m_group->SplitArmy(
-            srcIndex, destStrip->m_group, destIndex,
-            srcStrip != garrisonStrip
-                || (currTown && currTown->garrisonHero != eHeroNone),
-            destStrip != garrisonStrip
-                || (currTown && currTown->garrisonHero != eHeroNone));
+        Era::EmissaryMove move(*srcStrip->m_group, srcIndex, *destStrip->m_group, destIndex);
+        if (move.allowed()) {
+            srcStrip->m_group->SplitArmy(
+                srcIndex, destStrip->m_group, destIndex,
+                srcStrip != garrisonStrip
+                    || (currTown && currTown->garrisonHero != eHeroNone),
+                destStrip != garrisonStrip
+                    || (currTown && currTown->garrisonHero != eHeroNone));
+            move.done();
+        }
         ResetStrips();
         break;
+    }
 
     case TOWN_COMMAND_MOVE_HERO_TO_GARRISON:
         if (!gpCurPlayer->IsLocalHuman())
@@ -4780,17 +4947,24 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
     lastHover = NO_WIDGET_ID;
 }
 
+// Bind the two rows to the current armies after a hero changes places
+// or leaves the town, including defeat by a dwelling's inhabitants.
+void townManager::RebuildStrips()
+{
+    delete heroStrip;
+    heroStrip = NULL;
+    delete garrisonStrip;
+    garrisonStrip = NULL;
+    NewStrips();
+}
+
 void townManager::SwapHeroes()
 {
     if (!gpCurPlayer->IsLocalHuman())
         return;
 
     currTown->SwapHeroes();
-    delete heroStrip;
-    heroStrip = NULL;
-    delete garrisonStrip;
-    garrisonStrip = NULL;
-    NewStrips();
+    RebuildStrips();
 }
 
 // Replace the army strips only after the town has accepted the hero.
@@ -4806,11 +4980,7 @@ void townManager::MoveHeroToGarrison()
         return;
     }
 
-    delete heroStrip;
-    heroStrip = NULL;
-    delete garrisonStrip;
-    garrisonStrip = NULL;
-    NewStrips();
+    RebuildStrips();
 }
 
 // Moving out of the garrison requires a free hero slot and at least
@@ -4822,30 +4992,27 @@ void townManager::MoveHeroFromGarrison()
     if (!gpCurPlayer->IsLocalHuman())
         return;
 
-    if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
+    if (player->numHeroes >= Era::maxHeroes()) {
         std::string msg;
         msg = format_string((*GameText)[GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT], player->numHeroes);
         NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
         return;
     }
 
-    if (currTown->get_army().GetNumArmies() == 0) {
+    if (!Era::mayGiveAll() && currTown->get_army().GetNumArmies() == 0) {
         NormalDialog((*GameText)[GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY], NORMAL_DIALOG_DEFAULT);
         return;
     }
 
     currTown->remove_garrison_hero();
-    delete heroStrip;
-    heroStrip = NULL;
-    delete garrisonStrip;
-    garrisonStrip = NULL;
-    NewStrips();
+    RebuildStrips();
 }
 
 // Rebuild the panorama and its hotspots before drawing the controls
 // and updating the whole screen.
 void townManager::RedrawTownScreen()
 {
+    Era::showTownButtons(*currTown, townWindow);
     DrawTown(0, 1, true);
 
     message msg;
@@ -5229,6 +5396,20 @@ void townManager::CycleOutline(const i32 objectIndex, const i32 x, const i32 y,
     gpWindowManager->UpdateScreen(x, y, w, h);
 }
 
+// The panorama has all buildings of the town and shows those that stand.
+void townManager::ShowBuildings()
+{
+    for (i32 i = 0; i < numObjects; i++) {
+        if (currTown->HasBuilding(objects[i]->objId, false)) {
+            objects[i]->visible = true;
+            objects[i]->objBorder->status |= widget::WIDGET_ACTIVE;
+        } else {
+            objects[i]->visible = false;
+            objects[i]->objBorder->status &= ~widget::WIDGET_ACTIVE;
+        }
+    }
+}
+
 // Rampart and Necropolis hall upgrades change two parts of the
 // panorama. Animate both within a single bounding rectangle. Other
 // buildings use only the area covered by their own sprite.
@@ -5242,17 +5423,13 @@ void townManager::BuildObj(i32 buildingId)
     DrawTown(1, 1, false);
 
     i32 builtId = currTown->BuildBuilding(buildingId, true, true);
+    // Only the confirmed Hall order has charged the player. A boat,
+    // a Grail or an artifact can use this same panorama animation.
+    if (objToBuild == buildingId)
+        Era::constructed(*currTown, buildingId);
 
     i32 i;
-    for (i = 0; i < numObjects; i++) {
-        if (currTown->HasBuilding(objects[i]->objId, false)) {
-            objects[i]->visible = 1;
-            objects[i]->objBorder->status |= widget::WIDGET_ACTIVE;
-        } else {
-            objects[i]->visible = 0;
-            objects[i]->objBorder->status &= ~widget::WIDGET_ACTIVE;
-        }
-    }
+    ShowBuildings();
 
     i32 objectIndex = -1;
     for (i = 0; i < numObjects; i++) {
@@ -5473,7 +5650,7 @@ TTavernWindow::TTavernWindow(i32 x2, i32 y2)
         false, KEYCODE_T));
     Widgets.push_back(new button(
         310, 428, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CLOSE,
-        "iCancel.def", button::eButtonNormal, button::eButtonSelected,
+        Era::plugins() ? "iCN6432.def" : "iCancel.def", button::eButtonNormal, button::eButtonSelected,
         true, KEYCODE_ESCAPE));
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -5513,8 +5690,8 @@ void TTavernWindow::SetRolloverText(i32 codeY)
             if (gpCurPlayer->resources[GOLD] < gHeroGoldCost) {
                 strcpy(gText, cTavernInfo[TAVERN_HELP_CANNOT_AFFORD]);
             } else if (gpCurPlayer->numHeroes
-                       == playerData::HERO_SLOT_COUNT) {
-                sprintf(gText, cTavernInfo[TAVERN_HELP_HERO_LIMIT], playerData::HERO_SLOT_COUNT);
+                       >= Era::maxHeroes()) {
+                sprintf(gText, cTavernInfo[TAVERN_HELP_HERO_LIMIT], Era::maxHeroes());
             } else if (!g_tavernOnMap
                        && gpTownManager->currTown->occupyingHero != eHeroNone) {
                 strcpy(gText, cTavernInfo[TAVERN_HELP_VISITOR_PRESENT]);
@@ -5637,7 +5814,7 @@ i32 TTavernWindow::WindowHandler(message& msg)
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                         VideoPause();
-                        HeroView(thisPlayer->recruits[m_selectedRecruit], 1, 0, true);
+                        HeroView(thisPlayer->recruits[m_selectedRecruit], true, false, !Era::tavernPreview());
                         VideoResume();
                     }
                 }
@@ -5769,7 +5946,7 @@ static bool DoTavern()
     }
 
     if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
-        || player->numHeroes >= playerData::HERO_SLOT_COUNT
+        || player->numHeroes >= Era::maxHeroes()
         || (g_tavernOnMap == 0
             && gpTownManager->currTown->occupyingHero != eHeroNone)) {
         msg.codeX = widget::WIDGET_SET_STATUS;

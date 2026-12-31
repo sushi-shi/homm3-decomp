@@ -136,6 +136,8 @@ public:
     }
     static void Reset();
     virtual i32 WindowHandler(message& msg);
+    static std::string get_spell_description(SpellID spell, const hero* current_hero,
+                                             bool rollover, TSpecialTerrainType magicTerrain);
 
 private:
     const TSpellContext AllowedContext;
@@ -158,10 +160,6 @@ private:
     static TSpellSchool LastSchool;
     static i32 LastPage;
     static THeroID LastHero;
-
-    std::string get_spell_description(SpellID spell,
-                                      const hero* current_hero,
-                                      bool rollover);
 
     i32 convertID2HelpID(i32 id) const;
     static i32 GetPositionFromSchool(u32 school_mask);

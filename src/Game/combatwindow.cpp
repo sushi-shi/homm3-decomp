@@ -1,4 +1,8 @@
+#include "era.h"
+#include "era_attack_choice.h"
+#include "era_repairs.h"
 #include "text.h"
+#include "era_battle_bars.h"
 
 #include "combatwindow.h"
 
@@ -29,6 +33,8 @@ static TCombatWindow* g_combatWindow = NULL;
 // A recognized command replaces the outgoing text and marks the game.
 void CheckCombatCheatCode(std::string& chatString)
 {
+    if (!Era::cheatCodes())
+        return;
     // Combat keeps its own copies of the encoded commands.
     static const char bluePillCode[] = "ajpoyhrcvyy";
     static const char redPillCode[] = "ajperqcvyy";
@@ -103,9 +109,7 @@ public:
     virtual void SendChat(const char* sChat, i32 toWho)
     {
         std::string chatString(sChat);
-        if (!gpGame->IsMultiplayer()) {
-            CheckCombatCheatCode(chatString);
-        }
+        CheckCombatCheatCode(chatString);
 
         activated = false;
         ::SendChat(chatString.c_str(), toWho);
@@ -153,7 +157,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
         "medfont.fnt",
         font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED);
     m_chatEdit = new CCombatChatEdit(
-        214, 563, 400, 32, CHAT_LINE_LIMIT,
+        Era::attackButton() ? 195 : 214, 563, Era::attackButton() ? 390 : 400, 32, CHAT_LINE_LIMIT,
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
@@ -179,25 +183,44 @@ TCombatWindow::TCombatWindow(bool do_placement)
         m_controlSubWindow = new TCombatControlSubWindow(this);
     }
 
+    i32 left = 1, right = 721;
+    Era::battleInfoPositions(left, right);
     m_heroSubWindows[COMBAT_ATTACKER] =
-        new TCombatHeroSubWindow(1, 135, 78, 202, this);
+        new TCombatHeroSubWindow(left, 135, 78, 202, this);
     m_heroSubWindows[COMBAT_DEFENDER] =
-        new TCombatHeroSubWindow(721, 135, 78, 202, this);
-    m_creatureSubWindows[VERBOSE_LEFT] =
-        new TCombatCreatureSubWindow(
-            1, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
-    m_creatureSubWindows[VERBOSE_RIGHT] =
-        new TCombatCreatureSubWindow(
-            721, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
-    m_creatureSubWindows[COMPACT_LEFT] =
-        new TCombatCreatureSubWindow(
-            1, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
-    m_creatureSubWindows[COMPACT_RIGHT] =
-        new TCombatCreatureSubWindow(
-            721, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
+        new TCombatHeroSubWindow(right, 135, 78, 202, this);
+    createCreaturePanels(left, right);
 
     m_recentMessageLines = 0;
     m_combatMessageStart = 0;
+}
+
+void TCombatWindow::createCreaturePanels(i32 left, i32 right)
+{
+    m_creatureSubWindows[VERBOSE_LEFT] =
+        new TCombatCreatureSubWindow(
+            left, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
+    m_creatureSubWindows[VERBOSE_RIGHT] =
+        new TCombatCreatureSubWindow(
+            right, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
+    m_creatureSubWindows[COMPACT_LEFT] =
+        new TCombatCreatureSubWindow(
+            left, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
+    m_creatureSubWindows[COMPACT_RIGHT] =
+        new TCombatCreatureSubWindow(
+            right, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
+}
+
+void TCombatWindow::resetCreaturePanels()
+{
+    const i32 left = m_creatureSubWindows[VERBOSE_LEFT]->X;
+    const i32 right = m_creatureSubWindows[VERBOSE_RIGHT]->X;
+    for (i32 i = CREATURE_PANEL_COUNT; i > 0; --i) {
+        TCombatCreatureSubWindow* panel = m_creatureSubWindows[i - 1];
+        panel->detach();
+        delete panel;
+    }
+    createCreaturePanels(left, right);
 }
 
 void TCombatWindow::Close(bool update)
@@ -284,13 +307,19 @@ i32 TCombatWindow::convertID2HelpID(i32 id)
 
 bool TCombatWindow::ProcessRightSelect(const message& msg)
 {
+    // At 0x47265C WoG calls ChooseMonAttack. GEM's ChooseAttack restores
+    // the branch to help row 8 without changing the rollover or hotkeys.
+    if (msg.codeY == COMBAT_DEFEND_ID && Era::plugins() && !Era::attackButton()) {
+        Era::chooseAttackOrder(*gpCombatManager);
+        return true;
+    }
     i32 helpID = convertID2HelpID(msg.codeY);
-    if (helpID < 0)
+    if (helpID < 0 && msg.codeY != COMBAT_ATTACK_CHOICE_ID)
         return false;
 
     i32 width;
     i32 height;
-    const char* text = gCombatWindowHelp[helpID].RightClick;
+    const char* text = helpID < 0 ? Era::attackChoiceText(true) : gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
     i32 x = (SCREEN_WIDTH - width) / 2;
     i32 y = (SCREEN_HEIGHT - height) / 2;

@@ -1,0 +1,106 @@
+domain	number	old	new
+Skill	22	offence	offense
+Creature	149	arrowTowers	arrowTower
+Item	7	centaurAxe	centaursAxe
+Item	141	magicWand	diplomatsSuit
+Item	142	goldTowerArrow	miredInNeutrality
+Item	143	monstersPower	ironfistOfTheOgre
+Spell	30	protectAir	protectionFromAir
+Spell	31	protectFire	protectionFromFire
+Spell	32	protectWater	protectionFromWater
+Spell	33	protectEarth	protectionFromEarth
+Spell	57	titanBolt	titansLightningBolt
+Spell	66	summonFire	summonFireElemental
+Spell	67	summonEarth	summonEarthElemental
+Spell	68	summonWater	summonWaterElemental
+Spell	69	summonAir	summonAirElemental
+Effect	3	backlash	magicMirror
+Effect	7	counterstroke	counterstrike
+Effect	9	fireblast	inferno
+Effect	10	decay	implosion
+Effect	12	firestorm	armageddon
+Effect	13	disruptiveRayRay	disruptingRayRay
+Effect	14	disruptiveRayBurst	disruptingRayBurst
+Effect	19	muckAndMire	slow
+Effect	29	sacredBreath	destroyUndead
+Effect	31	tailWind	haste
+Effect	46	iceRayBurst	iceBoltBurst
+Effect	53	spontaneousCombustion	fireball
+Effect	54	toughSkin	stoneSkin
+Effect	64	magicBoltBurst	magicArrowBurst
+Specialty	0	skill	secondarySkill
+Specialty	4	universal	creatureUniversal
+Specialty	6	upgrade	creatureUpgrade
+Slot	0	head	C.place.head, which is 1
+Slot	1	shoulders	C.place.shoulders, which is 2
+Slot	2	neck	C.place.neck, which is 3
+Slot	3	rightHand	C.place.rightHand, which is 4
+Slot	4	leftHand	C.place.leftHand, which is 5
+Slot	5	torso	C.place.torso, which is 6
+Slot	6	rightRing	C.place.rightRing, which is 7
+Slot	7	leftRing	C.place.leftRing, which is 8
+Slot	8	feet	C.place.feet, which is 9
+Slot	9	misc1	C.place.misc1, which is 10
+Slot	10	misc2	C.place.misc2, which is 11
+Slot	11	misc3	C.place.misc3, which is 12
+Slot	12	misc4	C.place.misc4, which is 13
+Slot	13	ballista	C.place.warMachine1, which is 14
+Slot	14	ammoCart	C.place.warMachine2, which is 15
+Slot	15	firstAidTent	C.place.warMachine3, which is 16
+Slot	16	catapult	C.place.warMachine4, which is 17
+Slot	17	spellbook	C.place.spellbook, which is 18
+Slot	18	misc5	C.place.misc5, which is 19
+Building	17	special	specialBuilding
+Building	19	upgradedHorde	hordeUpg
+Building	21	extra1	extra0
+Building	22	extra2	extra1
+Building	23	extra3	extra2
+Building	25	upgradedHorde2	horde2Upg
+Building	27	extra4	extra3
+Building	28	extra5	extra4
+Building	29	extra6	extra5
+Building	30	dwelling1	dwelling0
+Building	31	dwelling2	dwelling1
+Building	32	dwelling3	dwelling2
+Building	33	dwelling4	dwelling3
+Building	34	dwelling5	dwelling4
+Building	35	dwelling6	dwelling5
+Building	36	dwelling7	dwelling6
+Building	37	upgradedDwelling1	dwelling0Upg
+Building	38	upgradedDwelling2	dwelling1Upg
+Building	39	upgradedDwelling3	dwelling2Upg
+Building	40	upgradedDwelling4	dwelling3Upg
+Building	41	upgradedDwelling5	dwelling4Upg
+Building	42	upgradedDwelling6	dwelling5Upg
+Building	43	upgradedDwelling7	dwelling6Upg
+Object	10	borderTent	keymastersTent
+Object	14	cloverField	swanPond
+Object	61	schoolOfPower	starAxis
+Object	103	undergroundGate	subterraneanGate
+Object	222	cloverField2	cloverField
+Trait	0	wide	doubleWide
+Trait	1	flying	flyingArmy
+Trait	2	shooter	shootingArmy
+Trait	3	breath	hasExtendedAttack
+Trait	4	living	alive
+Trait	5	siege	catapult
+Trait	6	machine	siegeWeapon
+Trait	10	mindImmune	immuneToMindSpells
+Trait	11	ray	shootsRay
+Trait	14	fireImmune	immuneToFireSpells
+Trait	19	manyHeads	multiHeaded
+Trait	20	fireball	fireballAttack
+Trait	21	fallen	dead
+Trait	28	noBody	sacrificed
+Trait	29	red	redColoring
+Trait	30	grey	greyColoring
+Picture	10	flag	color
+Picture	20	skill	secondarySkill
+Picture	21	creature	monster
+Picture	31	attack	primarySkillAttack
+Picture	32	defense	primarySkillDefense
+Picture	33	power	primarySkillPower
+Picture	34	knowledge	primarySkillKnowledge
+Picture	37	town	townIcon
+Key	41	tilde	grave
+Key	76	keypad5	kp5

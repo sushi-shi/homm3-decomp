@@ -3,6 +3,8 @@
 #include "questlogwindow.h"
 
 #include "border.h"
+#include "era.h"
+#include "era_quest_log.h"
 #include "button.h"
 #include "game.h"
 #include "inputmgr.h"
@@ -138,6 +140,11 @@ i32 TQuestLogWindow::WindowHandler(message& msg)
 // The slider clamps a nonpositive resolution to a single position.
 void DoQuestLog(i32 player)
 {
+    if (Era::plugins()) {
+        Era::questLog(player);
+        return;
+    }
+
     i32 i;
     message msg;
 

@@ -15,6 +15,7 @@
 #include "bitmap16.h"
 #include "cmbtmgr.h"
 #include "drawprobe.h"
+#include "era_display.h"
 #include "exec.h"
 #include "game.h"
 #include "global.h"
@@ -80,7 +81,8 @@ void writePicture(const std::string& path, const Picture& picture, const Picture
 
 Picture playersScreen()
 {
-    return { platform::window::screen(), platform::window::screenPitch() / 2 };
+    const i32 pitch = platform::window::screenPitch() / 2;
+    return { platform::window::screen() + Era::fieldTop() * pitch + Era::fieldLeft(), pitch };
 }
 
 Picture gamesBuffer()

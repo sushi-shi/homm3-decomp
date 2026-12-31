@@ -2,7 +2,7 @@
 #define HOMM3_PLATFORM_INPUT_H
 
 #include "fixed_ints.h"
-#include "PlatformTypes.h"
+#include "Call.h"
 
 // What the player and the window system do to the game, in the order they
 // did it. kbwin.cpp takes the events one at a time:
@@ -114,6 +114,10 @@ enum InputKind {
     inputLeftUp,        // x, y
     inputRightDown,     // x, y
     inputRightUp,       // x, y
+    inputMiddleDown,    // x, y
+    inputMiddleUp,      // x, y
+    inputWheel,         // x, y, notches
+    inputText,          // typed; from an input method (followInputMethod)
     inputFocusGained,   // the window has the keyboard
     inputFocusLost,
     inputMenuCommand,   // command; no system draws the menu yet (Window.h)
@@ -129,6 +133,9 @@ struct InputEvent {
     // On the game's screen.
     i32 x;
     i32 y;
+    // Turns of the wheel, away from the player above 0. Finer steps are
+    // added up to whole ones.
+    i32 notches;
     i32 command;
 };
 
@@ -143,6 +150,16 @@ void PLATFORM_CALL waitForInput(InputEvent& event);
 enum Modifier { modifierShift, modifierControl, modifierAlt };
 bool PLATFORM_CALL isModifierDown(Modifier modifier);
 
+// Whether one key or button is held, by the events taken so far.
+bool PLATFORM_CALL isKeyDown(Key key);
+enum Button { buttonLeft, buttonRight, buttonMiddle };
+bool PLATFORM_CALL isButtonDown(Button button);
+
+// What the last press of a key wrote if it was a digit or the point of the
+// keypad with Num Lock on, or 0. The game knows these keys by the numbers of
+// the cursor keys beside them.
+char PLATFORM_CALL keypadCharacter(Key key);
+
 struct ScreenPoint {
     i32 x;
     i32 y;
@@ -150,6 +167,11 @@ struct ScreenPoint {
 
 // The pointer's place on the game's screen.
 ScreenPoint PLATFORM_CALL pointerPosition();
+
+// While the player writes a text, the system's input method may take the
+// keys for a word that it composes, and bring the word's characters as
+// inputText. It shows the word at the place on the game's screen.
+void PLATFORM_CALL followInputMethod(bool on, ScreenPoint place);
 
 }
 

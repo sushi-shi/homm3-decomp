@@ -1,6 +1,8 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
+#include <string>
+
 #include "fixed_ints.h"
 #include "basemgr.h"
 #include "kbwin.h"
@@ -40,6 +42,20 @@ void ClearMemSample(SAMPLE2 sample2);
 // With a negative timeout, WaitEndSample and WaitSample wait up to
 // four seconds. The launch_sample worker waits up to ten.
 void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
+// Starts the music when the sample has ended, without a wait. Any other music
+// that starts before takes its place.
+void StartMusicAfter(SAMPLE2 sample2, const char* music, i32 iMilliWait);
+void PollMusicAfter();
+// "game bug fixes extended.dll": a battle changes its music without a fade, the track of
+// the result ends with its window, and the track of the map goes on after the battle.
+void BeginBattleMusic();
+void StartResultMusic(const char* music);
+void EndResultMusic();
+void CloseBattleMusic();
+void EndBattleMusic();
+bool InBattleMusic();
+// The main menu is open: its music follows when the volume leaves zero.
+extern bool g_menuMusic;
 void launch_sample(const char* sample_name, i32 max_time = -1,
                    i32 channel = SOUND_CHANNEL_EFFECTS);
 
@@ -140,5 +156,10 @@ enum EAmbientMusic {
 extern u8 giTerrainToMusicTrack[kNumTerrainTypes];
 
 extern soundManager* gpSoundManager;
+
+// The name of the track that plays or was asked for last.
+const char* currentMusic();
+// Where a mod keeps a track that is not the game's own, such as "mp3\\name.mp3".
+bool findModMusic(const char* file, std::string& path);
 
 #endif

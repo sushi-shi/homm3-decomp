@@ -3,6 +3,7 @@
 
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
+#include "era_levels.h"
 
 class hero;
 struct message;
@@ -12,7 +13,7 @@ struct message;
 
 class TLevelUpWindow : public CAdvPopup {
 public:
-    TLevelUpWindow(hero* thisHero, i32 gained_skill,
+    TLevelUpWindow(hero* thisHero, i32 gained_skill, const char* lesson,
                    i32 first_choice = NO_SKILL_CHOICE,
                    i32 second_choice = NO_SKILL_CHOICE);
     virtual ~TLevelUpWindow();
@@ -40,6 +41,7 @@ public:
 
 private:
     i32 Selected;
+    Era::LevelClicks m_clicks;
 
     enum { NWIDGETS = 25 };
 };

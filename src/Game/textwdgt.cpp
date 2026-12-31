@@ -211,6 +211,12 @@ bitmapBackedTextWidget::bitmapBackedTextWidget(
     Background = ResourceManager::GetBitmap816(back);
 }
 
+void bitmapBackedTextWidget::SetBackground(const char* name)
+{
+    ResourceManager::Dispose(Background);
+    Background = ResourceManager::GetBitmap816(name);
+}
+
 void bitmapBackedTextWidget::zBufferDraw(u16* zBuffer, i32 id) const
 {
 }

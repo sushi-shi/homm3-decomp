@@ -21,6 +21,8 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "era.h"
+#include "era_repairs.h"
 
 // Windows formats each army count with a stream. The text widget takes
 // a copy before the stream buffer is released.
@@ -145,6 +147,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 if (view_level >= ViewAll) {
                     if (count < STACK_COUNT_ABBREVIATION_THRESHOLD)
                         quantity_text << count;
+                    else if (Era::plugins())
+                        quantity_text << Era::shortCount(count).c_str();
                     else
                         quantity_text << count / 1000 << "k";
 
@@ -160,7 +164,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
-                        SMALL_STACK_ICON_SIZE, 11,
+                        Era::plugins() ? 34 : SMALL_STACK_ICON_SIZE, 11,
                         quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }

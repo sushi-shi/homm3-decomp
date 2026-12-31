@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORMTYPES_H
 #define HOMM3_PLATFORMTYPES_H
 
+#include "Call.h"
 #include "fixed_ints.h"
 
 // Windows' rectangle, point and palette entry, which the game's records
@@ -26,9 +27,6 @@ struct tagRGBQUAD {
     u8 rgbReserved;
 };
 typedef tagRGBQUAD RGBQUAD;
-
-// Everything is compiled for one calling convention.
-#define PLATFORM_CALL
 
 namespace platform {
 

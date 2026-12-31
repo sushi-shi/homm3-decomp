@@ -22,6 +22,9 @@ public:
     virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
     void set_text(const char* text);
+    // In ERA Help and campaign descriptions, add a slider only after
+    // checking whether every line will fit at the full width.
+    void setArticle(const char* text);
     void scroll_to(i32 firstLine);
 
     const char* m_fontFilename;
@@ -34,6 +37,9 @@ public:
 
 public:
     Bitmap16Bit* m_background;
+
+private:
+    void layoutText(const char* text, bool fit);
 };
 
 #endif

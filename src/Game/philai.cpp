@@ -1,3 +1,16 @@
+#include "era.h"
+#include "era_hooks.h"
+#include "era_guild.h"
+#include "era_balance.h"
+#include "era_sites.h"
+#include "era_visits.h"
+#include "era_shop.h"
+#include "era_machines.h"
+#include "era_troops.h"
+#include "era_mixed.h"
+#include "era_landmarks.h"
+#include <limits.h>
+#include "era_calendar.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -140,6 +153,8 @@ static void check_for_town(hero* current_hero)
         return;
     town* currentTown = gpGame->GetTown(townId);
     AI_enter_town(current_hero, currentTown);
+    // For the rules this is a visit like any other.
+    Era::visited(*current_hero, current_hero->get_location(), false);
 }
 
 void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
@@ -190,6 +205,10 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
             for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 difference[resource] =
                     (upgrade_cost[resource] - base_cost[resource]) * amount;
+                // A new line can switch resources. As in get_upgrade_cost,
+                // the computer receives no refund for the old material.
+                if (difference[resource] < 0 && Era::plugins())
+                    difference[resource] = 0;
                 if (difference[resource]
                         > gpCurPlayer->resources[resource])
                     break;
@@ -200,6 +219,7 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
 
             for (resource = 0; resource < NUM_RESOURCES; ++resource)
                 gpCurPlayer->resources[resource] -= difference[resource];
+            Era::Troops::train(current_hero->heroArmy, slot, upgrade);
             current_hero->heroArmy.armies[slot] = upgrade;
         }
     }
@@ -325,7 +345,9 @@ static void buy_artifacts(hero* current_hero, town* current_town)
     // Retail bug: a Conflux can have Artifact Merchants too, but the
     // computer never builds them here or buys from them.
     if (current_town->townType != eTownTower
-        && current_town->townType != eTownDungeon)
+        && current_town->townType != eTownDungeon
+        // ERA adds the merchants of the Conflux (0x525ED1).
+        && !(Era::plugins() && current_town->townType == eTownConflux))
         return;
 
     i32 market_count = 0;
@@ -370,6 +392,8 @@ static i32 valueOfUniversity(const hero* currentHero,
                              bool mustPay)
 {
     i32 skill;
+    // Option 824 raises the limit where skills are learned, but the AI
+    // still counts eight wherever it values one.
     if (currentHero->numSSs >= kNumSecSkillsPerHero)
         return 0;
     if (mustPay && gpCurPlayer->resources[GOLD] < UNIVERSITY_TUITION)
@@ -632,7 +656,7 @@ static void move_hero(hero* current_hero, u8 is_last_hero,
     HeroDestination destination;
     i32 raw_value;
 
-    i32 maximumDistance = 32000;
+    i32 maximumDistance = Era::searchDistance();
     if (current_hero->targetX < 0)
         current_hero->target_is_critical = false;
     destination.x = -1;
@@ -648,7 +672,7 @@ static void move_hero(hero* current_hero, u8 is_last_hero,
             maxDistance);
     }
     if (is_last_hero)
-        maxDistance = 32000;
+        maxDistance = Era::searchDistance();
 
     if (current_hero->patrolX != hero::kPatrolNone) {
         // Each retry can double maxDistance up to maximumDistance.
@@ -833,7 +857,7 @@ static hero* DetermineHeroToMove(i32 player_id, u8* is_last_hero)
     *is_last_hero = 0;
     gpAdvManager->DemobilizeCurrHero();
     player->currHero = eHeroNone;
-    if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
+    if (player->numHeroes < Era::maxHeroes()) {
         for (i = 0; i < player->numTowns; ++i) {
             currentTown = gpGame->GetTown(player->towns[i]);
             const THeroID garrisonHero = currentTown->garrisonHero;
@@ -1171,8 +1195,7 @@ void consider_garrisoning(hero* current_hero, town* current_town)
             eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
     swapper.do_swap(current_hero, &current_town->get_army(),
-                   secondHero, hasAngelicAlliance);
-
+                    secondHero, hasAngelicAlliance);
     if (secondHero)
         return;
     current_hero->heroArmy.merge_armies(current_town->get_army());
@@ -1281,6 +1304,10 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
         }
     }
 
+    // A stocked shop still permits construction. The visit places one
+    // order against the newly built counter after the town finishes.
+    if (Era::countsMachines())
+        return;
     for (resource = 0; resource < NUM_RESOURCES; ++resource)
         gpCurPlayer->resources[resource] -= costs[resource];
 
@@ -1986,6 +2013,9 @@ static i32 value_of_bank(const hero* current_hero, NewmapCell* cell)
 static i32 ValueOfCampfire(playerData* player, NewmapCell* cell)
 {
     i16 size = cell->GetCampfireSize();
+    // The bars of a fire are worth what a rule on Weighing makes of them.
+    if (Era::cachedMithril(cell))
+        return static_cast<i32>(size * CAMPFIRE_GOLD_PER_RESOURCE * player->ai.resource_value[GOLD]);
     return static_cast<i32>(
         size * CAMPFIRE_GOLD_PER_RESOURCE * player->ai.resource_value[GOLD]
         + size * player->ai.resource_value[cell->GetCampfireResource()]);
@@ -2227,6 +2257,7 @@ static i32 value_of_enemy_town(const hero* current_hero, const town* enemy_town,
         && loss.TownZ == enemy_town->mapZ)
         townValue += AI_OBJECTIVE_VALUE;
 
+    townValue = Era::conquestOf(*enemy_town, *current_hero, townValue);
     townValue += combatValue;
     return townValue;
 }
@@ -2242,7 +2273,7 @@ static i32 value_of_hero_event(const hero* current_hero,
     i32 value;
     hero* second_hero = gpGame->GetHero(cell->GetHeroId());
     if (second_hero->playerOwner != current_hero->playerOwner) {
-        if (gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
+        if (Era::covered(second_hero) || gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
             return 0;
 
         i16 townId = static_cast<i16>(gpGame->GetTownId(x, y, z));
@@ -2296,6 +2327,17 @@ static i32 value_of_hero_event(const hero* current_hero,
     return 0;
 }
 
+// Do not automatically purchase reverse training for an upgraded stack
+// while improving another stack at the same fort.
+static TCreatureType computerFortUpgrade(TCreatureType creature)
+{
+    const TCreatureType offer = TCreatureType(Era::hillFort(creature));
+    if (offer != eCreatureNone && Era::plugins() &&
+        gpGame->get_upgraded_creature_type(offer) == creature)
+        return eCreatureNone;
+    return offer;
+}
+
 // Spend a copy of the player's resources so two upgrades cannot claim
 // the same funds. Visiting the fort repeats the checks with real funds.
 static i32 value_of_hill_fort(const hero* current_hero,
@@ -2316,7 +2358,7 @@ static i32 value_of_hill_fort(const hero* current_hero,
         if (creature == eCreatureNone)
             continue;
 
-        upgrade = gpGame->get_upgraded_creature_type(creature);
+        upgrade = computerFortUpgrade(creature);
         if (upgrade == eCreatureNone)
             continue;
 
@@ -2324,7 +2366,9 @@ static i32 value_of_hill_fort(const hero* current_hero,
                          current_hero->heroArmy.numTroops[slot], cost);
         cost[GOLD] = static_cast<i32>(
             static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+            * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
+        if (Era::freePromotion(creature))
+            memset(cost,0,sizeof(cost));
 
         for (resource = 0; resource <= GOLD; ++resource) {
             if (cost[resource] > funds[resource])
@@ -2358,14 +2402,16 @@ void AI_visit_hill_fort(hero* current_hero)
         creature = current_hero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
-        upgrade = gpGame->get_upgraded_creature_type(creature);
+        upgrade = computerFortUpgrade(creature);
         if (upgrade == eCreatureNone)
             continue;
 
         get_upgrade_cost(creature, upgrade,
                          current_hero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<i32>(static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+            * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
+        if (Era::freePromotion(creature))
+            memset(cost,0,sizeof(cost));
 
         for (resource = 0; resource <= GOLD; resource++) {
             if (cost[resource] > gpCurPlayer->resources[resource])
@@ -2376,6 +2422,7 @@ void AI_visit_hill_fort(hero* current_hero)
 
         for (resource = 0; resource <= GOLD; resource++)
             gpCurPlayer->resources[resource] -= cost[resource];
+        Era::Troops::train(current_hero->heroArmy, i, upgrade);
         current_hero->heroArmy.armies[i] = upgrade;
     }
 }
@@ -2473,6 +2520,9 @@ static i32 value_of_monsters(const hero* current_hero, NewmapCell* cell, type_po
     i16 quantity = cell->monster_info.qty;
     i32 value;
     armyGroup monsters(type, quantity);
+    armyGroup band;
+    if (Era::bandRoster(*cell, point, band))
+        monsters = band;
     value = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
     if (value <= AI_DEFEAT_CUTOFF)
         return value;
@@ -2520,7 +2570,10 @@ static i32 value_of_move_source(const hero* current_hero, i32 flag,
 i32 hero::get_value_of_luck(i32 value) const
 {
     i32 luck = GetLuck(NULL, false, true);
-    if (value + luck > MORALE_LUCK_LIMIT) {
+    if (Era::plugins()) {
+        if (value <= 0)
+            return 0;
+    } else if (value + luck > MORALE_LUCK_LIMIT) {
         luck = MORALE_LUCK_LIMIT - luck;
         if (value <= 0)
             return 0;
@@ -2569,7 +2622,7 @@ static i32 ValueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 static i32 ValueOfPrison(NewmapCell* cell, playerData* player)
 {
     i32 armyValue;
-    if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
+    if (gpCurPlayer->numHeroes >= Era::maxHeroes())
         return 0;
     hero* prisoner = &gpGame->heroPool[cell->GetHeroId()];
     armyValue = prisoner->heroArmy.get_AI_value();
@@ -2643,6 +2696,9 @@ static i32 ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 
 void AI_RecruitRefugees(hero* current_hero, TCreatureType type, i16& number)
 {
+    // A camp recruits untrained creatures instead of inheriting the
+    // veterans' average like a computer purchase in an ordinary dwelling.
+    Era::Troops::Trade camp(current_hero->heroArmy, NULL);
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, type, &number,
                                          false);
     bool hasAngelicAlliance =
@@ -2652,14 +2708,16 @@ void AI_RecruitRefugees(hero* current_hero, TCreatureType type, i16& number)
                           current_hero->GetMorale(NULL, false, true), NULL,
                           gpCurPlayer->resources, true,
                           hasAngelicAlliance);
+    camp.commit(true);
 }
 
 static i32 ValueOfResource(const hero* current_hero, NewmapCell* cell, playerData* player)
 {
+    const bool mithril = Era::isMithrilPile(cell);
     i32 type = cell->objectIndex;
     i32 amount;
     i32 combatValue = 0;
-    if (!cell->IsCustomized()) {
+    if (mithril ? Era::plainPickup(*cell) : !cell->IsCustomized()) {
         amount = cell->extraInfo;
     } else {
         TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
@@ -2668,6 +2726,8 @@ static i32 ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDat
             combatValue = AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     }
+    if (mithril)
+        return combatValue;
     if (type == GOLD)
         amount *= GOLD_PER_PILE_UNIT;
     combatValue += amount * player->ai.resource_value[type];
@@ -2839,6 +2899,8 @@ static i32 valueOfGuildVisit(const hero* visitor, const town* currentTown)
     // The game includes the row at mageLevel in this zero-based scan.
     for (i32 row = 0; row < maxLevel && row <= currentTown->mageLevel; ++row) {
         for (i32 slot = 0; slot < currentTown->maxTownSpellAvailable[row]; ++slot) {
+            if (Era::withheldScroll(*currentTown, row, slot))
+                continue;
             const SpellID spell = currentTown->townSpells[row][slot];
             if (!visitor->is_in_spellbook(spell))
                 value += AI_get_spell_value(visitor, spell);
@@ -2983,11 +3045,10 @@ static i32 value_of_town(const hero* current_hero, i32 x, i32 y, i32 z, i16 move
 }
 
 bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
-    TCreatureType type, i16 amount, i32 gold_cost)
+    armyGroup& monsters, i32 gold_cost)
 {
     i32 fightWorth;
     i32 bribeWorth;
-    armyGroup monsters(type, amount);
     playerData* player = current_hero->get_player();
     bribeWorth = static_cast<i32>(monsters.get_AI_value()
         - gold_cost * player->ai.resource_value[GOLD]);
@@ -3139,12 +3200,10 @@ static i32 value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 
 // Estimate a visit to a map object. Some stops also adjust the movement
 // cost passed back to the route search.
-i32 AI_value_of_event(const hero* current_hero, type_point point,
-                      i32& move_cost)
+static i32 valueOfMapEvent(const hero* current_hero, type_point point,
+                           i32& move_cost, NewmapCell* cell)
 {
-    NewmapCell* cell;
     playerData* player = current_hero->get_player();
-    cell = gpAdvManager->GetCell(point);
     if (cell->is_trigger) {
         switch (cell->type) {
         case ARENA:
@@ -3287,8 +3346,13 @@ i32 AI_value_of_event(const hero* current_hero, type_point point,
             return ValueOfPowerSchool(current_hero, cell);
         case PRISON:
             return ValueOfPrison(cell, player);
-        case PYRAMID:
+        case PYRAMID: {
+            // WoG's buildings stand on the map as Pyramids. Nobody finds
+            // guards and spells in them, except at a Sphinx.
+            if (Era::plugins() && cell->objectIndex && !Era::isSphinx(cell))
+                return 0;
             return value_of_pyramid(current_hero, cell);
+        }
         case RALLY_FLAG:
             if (move_cost > current_hero->currMobility)
                 return 0;
@@ -3342,11 +3406,9 @@ i32 AI_value_of_event(const hero* current_hero, type_point point,
                 current_hero, point.x, point.y, point.z,
                 static_cast<i16>(move_cost));
         case TRAINING_GROUNDS:
-            if (current_hero->TrainingGroundFlags
-                & (1U << cell->GetItemId()))
-                return 0;
             return static_cast<i32>(
-                1000.0f * current_hero->turnExperienceToRVRatio);
+                float(Era::adventureExperience(*current_hero, *cell, point))
+                * current_hero->turnExperienceToRVRatio);
         case TREASURE_CHEST:
             return ValueOfTreasure(current_hero);
         case TREE_OF_KNOWLEDGE:
@@ -3388,6 +3450,12 @@ i32 AI_value_of_event(const hero* current_hero, type_point point,
         }
     }
     return 0;
+}
+
+i32 AI_value_of_event(const hero* current_hero, type_point point, i32& move_cost)
+{
+    return Era::weighed(*current_hero, point,
+                        valueOfMapEvent(current_hero, point, move_cost, gpAdvManager->GetCell(point)));
 }
 
 void AI_examine_map()

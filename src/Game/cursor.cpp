@@ -1,3 +1,11 @@
+#include "era.h"
+#include "era_sites.h"
+#include "era_before_battle.h"
+#include "era_beasts.h"
+#include "era_enhancement.h"
+#include "era_fate.h"
+#include "era_career.h"
+#include "era_hooks.h"
 #include "objnames.h"
 
 #include "cursor.h"
@@ -124,7 +132,7 @@ void advManager::DrawCursor(i32 CellX, i32 CellY)
             ADV_TILE_SIZE, ADV_TILE_SIZE,
             gpWindowManager->screenBitmap,
             refX, refY, curr->GetHflip());
-        cursorIcons[curr->hero_class]->DrawHero(
+        Era::mapHero(*curr, cursorIcons[curr->hero_class])->DrawHero(
             cursorSequence, cursorFrameCount,
             CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
             ADV_TILE_SIZE, ADV_TILE_SIZE,
@@ -153,7 +161,7 @@ void advManager::DrawCursorShadow(i32 CellX, i32 CellY)
             gpWindowManager->screenBitmap,
             refX, refY, curr->GetHflip());
     } else {
-        cursorIcons[curr->hero_class]->DrawHeroShadow(
+        Era::mapHero(*curr, cursorIcons[curr->hero_class])->DrawHeroShadow(
             cursorSequence, cursorFrameCount,
             CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
             ADV_TILE_SIZE, ADV_TILE_SIZE,
@@ -230,7 +238,7 @@ void advManager::DrawCursorAlpha()
             HERO_BOAT_HEIGHT - clipy - bottomClip,
             gpWindowManager->screenBitmap, refX, refY,
             curr->GetHflip());
-        cursorIcons[curr->hero_class]->DrawHeroAlpha(
+        Era::mapHero(*curr, cursorIcons[curr->hero_class])->DrawHeroAlpha(
             cursorSequence, cursorFrameCount, clipx, clipy,
             HERO_BOAT_WIDTH - clipx - rightClip,
             HERO_BOAT_HEIGHT - clipy - bottomClip,
@@ -260,6 +268,8 @@ void advManager::TurnTo(EMapDirection newDirection)
 
 i32 advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
 {
+    if (Era::hiddenByCover(currHero,giCurWatchPlayer))
+        return 0;
     i32 xInc = normalDirTable[direction].m_x;
     i32 yInc = normalDirTable[direction].m_y;
 
@@ -392,6 +402,15 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
     bHeroMoving = false;
 }
 
+// A hero flying over a pickup neither visits it nor earns plunder.
+static bool visits_object(hero* curr, const NewmapCell* cell, const type_point& target)
+{
+    return (!curr->IsFlying(false) || curr->get_target() == target)
+        && (!akAdvObjectTypeTraits[cell->type].m_stopOnTrigger
+            || !curr->IsFlying(true)
+            || cell->type == BOAT);
+}
+
 // A step can stop at an object before entering its cell. Boarding and
 // disembarking record separate hide and show operations for the boat and
 // hero. A remote step replays the move without sending another message.
@@ -419,6 +438,10 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     returnCell = NULL;
 
     curr = gpGame->GetCurrHero();
+    if (!curr)
+        return returnCell;
+    if (!bIsRemoteMove && !bComputerMove)
+        Era::beforeStep(*curr);
     iOrigX = curr->mapX;
     iOrigY = curr->mapY;
     xInc = normalDirTable[direction].m_x;
@@ -441,7 +464,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             eMasteryInvalid, eMasteryInvalid,
-            curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
+            curr->heroArmy.get_creature_total(eCreatureNomad) > 0, curr);
     } else {
         // Retail bug: only the spells count here, not Angel Wings or Boots of
         // Levitation. The cost comes out too high on cursed ground with slow
@@ -451,7 +474,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
-            curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
+            curr->heroArmy.get_creature_total(eCreatureNomad) > 0, curr);
     }
 
     if (!bIsRemoteMove && curr->currMobility < curMoveCost) {
@@ -531,8 +554,11 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
         case HERO:
             if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-                if (!(gpGame->GetHero(destCell->GetHeroId())->flags
-                      & hero::HERO_FLAG_IN_BOAT))
+                // 0x4806D9 tests bit 3 of the terrain. This includes rock
+                // as well as water, unlike the route check at 0x4814C0.
+                if (!(Era::plugins() ? (destCell->GroundSet & eTerrainWater) != 0
+                      : (gpGame->GetHero(destCell->GetHeroId())->flags
+                         & hero::HERO_FLAG_IN_BOAT) != 0))
                     return end_move_hero(curr, returnCell, bIsRemoteMove,
                                        iOrigX, iOrigY, standEnd,
                                        bFoughtBattle);
@@ -592,9 +618,26 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     if (!became_boat)
         gpGame->record_move(curr, direction, trigger_point);
 
-    gpGame->SetVisibility(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ,
-                          curr->playerOwner, curr->GetVisibility(),
-                          bIsRemoteMove);
+    // HeroCheck (0x00754584): a dazzled hero sees nothing new, and the scripts and the darkness
+    // of its dragons do not notice the step.
+    const bool dazzled = Era::fated(curr, Era::Dazzled);
+    if (!dazzled)
+        gpGame->SetVisibility(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ, curr->playerOwner,
+                              Era::fated(curr, Era::ShortSighted) ? 2 : curr->GetVisibility(), bIsRemoteMove);
+    // OnHeroMove: the land ahead is seen, the hero still stands on the old
+    // square and has not paid for the step.
+    if (!dazzled && !bIsRemoteMove) {
+        const type_point ahead(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ);
+        const bool gone = !Era::stepping(*curr, ahead);
+        if (gone) {
+            if (bFoughtBattle)
+                *bFoughtBattle = true;
+            return NULL;
+        }
+        Era::noteStride(curr);
+    }
+    if (!dazzled)
+        Era::darken(curr, curr->mapX + xInc, curr->mapY + yInc);
 
     if (gbRemoteOn && bIsRemoteMove) {
         u16 teamMask = gpGame->GetTeamMask(curr->playerOwner);
@@ -659,11 +702,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     if (eventCell->is_trigger
         || ((curr->flags & hero::HERO_FLAG_IN_BOAT)
             && eventCell->type == ANCHOR_POINT)) {
-        if ((!curr->IsFlying(false)
-             || curr->get_target() == trigger_point)
-            && (!akAdvObjectTypeTraits[eventCell->type].m_stopOnTrigger
-                || !curr->IsFlying(true)
-                || eventCell->type == BOAT))
+        if (visits_object(curr, eventCell, trigger_point))
             returnCell = eventCell;
 
         switch (eventCell->type) {
@@ -737,9 +776,9 @@ void advManager::CheckAdjacentMon(i32* bFoughtBattle)
         // skills of an artifact won from the monsters are missing there until
         // the next event or selection.
         NewmapCell* monsterCell = GetCell(monster);
-        DoEventWanderingMonster(monsterCell, curr, monster,
-                                gpCurPlayer->IsLocalHuman()
-                                    && !gbGoSolo);
+        MeetAdjacentMonster(monsterCell, curr, monster,
+                            gpCurPlayer->IsLocalHuman()
+                                && !gbGoSolo);
         *bFoughtBattle = 1;
     }
 }
@@ -758,6 +797,9 @@ i32 advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
     NewmapCell* destCell = map->cell(destX, destY, thisHero->mapZ);
     if (destCell->type == HERO) {
         if (!(thisHero->flags & hero::HERO_FLAG_IN_BOAT))
+            return 1;
+        // In ERA a ship also reaches a hero who walks on the water.
+        if (Era::plugins() && destCell->GroundSet == eTerrainWater)
             return 1;
         return (gpGame->GetHero(destCell->GetHeroId())->flags & hero::HERO_FLAG_IN_BOAT) != 0;
     }

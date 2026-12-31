@@ -73,6 +73,14 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24,
 //     RGB       rrrrrrrr  gggggggg  bbbbbbbb
 //     565       rrrrrggggggbbbbb
 //     555       0rrrrrgggggbbbbb
+u16 TPalette16::Pixel(u8 red, u8 green, u8 blue)
+{
+    return static_cast<u16>(
+        (((red * ((red_mask << 1) & ~red_mask)) >> 8) & red_mask)
+        | (((green * ((green_mask << 1) & ~green_mask)) >> 8) & green_mask)
+        | (((blue * ((blue_mask << 1) & ~blue_mask)) >> 8) & blue_mask));
+}
+
 TPalette16::TPalette16(const TPalette24& p24)
     : resource(NULL, RType_null)
 {

@@ -36,6 +36,8 @@ add_subdirectory(vendor/zlib-1.1.3 zlib)
 # browser:
 # the libraries, the platform layer's own sources, and
 #   HOMM3_PLATFORM_CXX        options for all C++
+#   HOMM3_PLATFORM_LUAU       options for Luau, which throws exceptions, and
+#                             for the runtime of the ERA rules
 #   HOMM3_PLATFORM_GAME_CXX   options for the shared game sources
 #   HOMM3_PLATFORM_GAME_LINK  options for the programs made of them
 #   homm3_platform_program    makes the game or an editor a program of the
@@ -100,6 +102,8 @@ function(homm3_port_cpp target)
 endfunction()
 
 add_subdirectory(src/Platform Platform)
+# The rules of ERA and WoG, which do nothing without a profile (era/README.md).
+add_subdirectory(era Era)
 add_subdirectory(src/ResourceManager ResourceManager)
 add_subdirectory(src/Game Game)
 add_subdirectory(src/EditorResources EditorResources)

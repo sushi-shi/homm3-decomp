@@ -1,0 +1,417 @@
+feature	area	result	seen	commit
+tower_training	world	fixed	Before a siege on day 8 the towers held 5 and 3 archers more and shot 33 and 31 damage, but the siege trained nobody. Now it does: 10 and 6 after it.	1b44588e73
+leave_troops	world	works	Ctrl and a right click left 30 Pikemen beside the hero. Two kinds at once were refused. Without Loyal Troops they scattered at the next visit.	
+loyal_troops	world	works	30 Pikemen left behind asked to return and joined again, also after saving and loading.	
+leave_artifacts	world	fixed	No artifact could be marked in the window. Now a scroll of Town Portal was left, saved, loaded and picked up again.	b48e0af838
+sylvan_centaurs	world	works	Ctrl on 7 Grand Elves beside 4 Centaur Captains asked and left 3 Grand Elves and 4 Sylvan Centaurs.	
+demolition	world	fixed	Tomb of Souls torn down for 560 gold to 7 Wights and 350 to the town, 2 wood left. Four Vampires were beaten instead of paid. A town without its hall became a haunted house, was closed until day 7, sold 5 Ghosts for 1750 gold and rose again as a Stronghold, whose picture came only after reopening the town. Now it comes at once. The window of Jeddite is out of reach: no hero of this game has his specialty. With the guild of level five gone the Mana Vortex stood still. It turns on with its other pictures.	1a25f9c5e6 574c2ade40
+accumulating_dwellings	world	works	Over one week dwellings with 4, 15 and 8 creatures had 8, 30 and 16 to hire.	
+accumulating_guards	world	works	Over one week guards of 3, 6 and 9 grew to 6, 12 and 18.	
+wild_dwellings	world	works	Dwellings 91 to 100 appeared, such as one with 2 Sorceresses, 2 Enchanters and 2 War Zealots behind three times as many guards.	
+elite_dwellings	world	works	Dwellings 80, 83, 84 and 86 of tier eight and one of Azure Dragons stood on the converted map.	
+rich_chests	world	works	Chests of 1000 and 2000 gold held 2500 on the converted map.	
+double_neutrals	world	works	With Neutral Growth 16 Dwarves became 74 and 27 Wolf Riders 98: the opening bonus, then doubled.	
+wild_reinforcements	world	works	Together with Neutral Growth 108 Zombies and allies grew to 133 in the second week.	
+no_cartographers	world	works	The one cartographer of the map gave way to a Cover of Darkness.	
+guarded_mines	world	works	17 of 55 mines got three stacks, such as 18 Walking Dead, 11 Wights and 39 Skeletons at a mercury mine and 25 Rogues, 50 Halflings and 15 Nomads at a gold mine.	
+grounded_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+sealed_tomes	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_magic_suppression	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_shackles	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_campaign_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_rare_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_commander_relics	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_banners	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+no_ferocity	world	works	Read back in the game: the artifacts of the description are banned and the others are not.	
+rebalanced_heroes	world	works	Read back for all 156 heroes: Thunar has Advanced Tactics and gold each day, Sylvia Expert Navigation, Thant trains Skeletons into Skeleton Warriors, Pyre a Ballista.	
+mixed_skills	world	works	The second skill of the heroes came from all three groups.	
+wild_monsters	world	works	14 of 209 bands became others with a hostile temper, such as 4 Gold Dragons turned into 2 Diamond Dragons and 21 Earth Elementals into 21 Arctic Sharpshooters.	
+wild_ghosts	world	works	Two bands of Wights and Beholders, 23 and 18 strong, became 11 and 9 Ghosts.	
+neighboring_recruits	world	works	Two Sorceresses shared a dwelling with 2 Enchanters and 2 War Zealots behind 6 guards of each kind.	
+upgraded_dwellings	world	works	12 of 59 dwellings bred the upgrade, one with Archangels and 3 of them as guards.	
+higher_tiers	world	works	On day one 29 of 209 bands changed: 36 Cyclopes gave way to 12 Behemoths and 52 Horned Demons to 5 Arch Devils.	
+mixed_neutrals	world	works	74 Dwarves became 19 and 19 Sylvan Centaurs around 25 Dwarves. 160 of 209 bands had two to seven stacks and kept them for a week.	
+random_starts	world	works	Read back: skills followed specialties, 87 of 156 heroes bore 117 curses, three dwellings were forbidden in one town, growths moved by up to 40 percent in pairs.	
+extension_heroes	world	works	Read back: Adrienne, Catherine, Gelu, Mutare, Roland and five more heroes were free for the taverns.	
+no_assembly	world	works	Read back in the game: 49 parts of combinations belong to none any more.	
+wogify	world	works	Back for Revenge: 17 of 19 flags, 8 of 15 Marletto Towers and 6 of 12 idols became other sites, one of each kind stayed. 31 more dwellings stood on the map.	
+power_stones	world	works	17 chests with Commander stones lay on the map in place of rare resources.	
+wild_relics	world	works	Five of 24 artifacts became Mithril Mail, Axe of Smashing, Helm of Immortality, Dragon Eye Ring and Gate Key, and 9 of 16 banks held a Warlord's Banner.	
+wild_banks	world	works	Two Vampire banks, one bank of Battle Dwarves and three Lost Bottles at sea stood on the converted map.	
+commanders	heroes	fixed	Every level opens the sheet with the skills to choose. Artifacts go to the Commander and back, a fallen one came back in the own town, Power Stones gave 1 Magic, 2 Attack and 1 Speed. In battle it has its badges, texts and sheet, struck twice, paralyzed, burned attackers, blocked and closed its wounds. A Succubus charmed 8 of 100 Pikemen, a Brute sold bodies for 775 gold, an Astral Spirit sent 24 of an enemy's troops home until the battle was over, an Ogre Leader brought another Ballista. Maximum Damage gave 28 to 46 in place of 28. A Hierophant of level 6 brought six First Aid Tents, or one with Field Artillery. A Temple Guardian of level 6 gave back 10 of the 20 points of a Meteor Shower. One with the Helm of Immortality fell and was alive after the battle. After 20 days all 14 heroes of seven computers had one, up to level 8, and nine Commanders put on relics that I had handed to their heroes. Gem's Commander came along to the next map of a campaign with level, skills and Sword of Sharpness. A stone vanished before the message about it. It lies there until the message is closed now.	8e1c3b53c5 686a1e58b5
+officers	heroes	works	Behind the experience icon a Commander with 30 credits became a Seer, whose arrow killed 2 Halberdiers before the first round. The next battle brought 4 credits.	
+commander_gear	heroes	works	A worn Axe of Smashing gave its hero 2 Attack and a rank of Logistics, the Helm 4 Defense and a rank of Archery, both told in the description. Axe, Boots and Ring had the same bonus and skill after saving and loading.	
+commander_sanctuary	heroes	works	"Offer 2 gems to revive your Commander?" took 2 of 11 gems, and the Commander returned.	
+commander_witch_huts	heroes	fixed	With Paid Witch Huts the Commander's lesson never came. Now the hut offers it after the hero's own, and the Commander has Attack all adjacent.	a346712ec0
+henchmen	heroes	works	A Gog and a Beholder were chosen on the crest and before a battle. The Gog fought with 3 to 6 damage and 65 health and had 10 experience afterwards, one fell and was revived for 26 gold. Nine of 14 heroes of the computer had one after 20 days.	
+enhanced_henchmen	heroes	works	A Stone Gargoyle got the Warlord's Banner for damage and fought with 4 to 6 in place of 3 to 5. A victory gave it 213 points of its rank, and all was there after saving and loading. A Gog with a banner fought in five more battles and rose from 7/5 with 3 to 6 damage to 11/8 with 9 to 17. It came along to the next map of a campaign with its banner, without the points of its rank.	
+henchman_settings	heroes	works	Ctrl and a right click on the crest set 100 experience for a victory and revival anywhere. The next victory gave 103, and the crest offered the revival outside of a town.	
+commander_class	heroes	works	Shift and a click on the tavern: 1000 gold, a list of the nine classes, and a Shaman served the Death Knight.	
+enhanced_commanders	heroes	works	The Shaman began with Poison and 5 Speed, and the Opal of Magic taught Maximum damage. In battle a Paladin with all talents cast Cure and then Bless with one of its casts, had twice the numbers of a plain one, blocked blows and closed its wounds each round.	
+six_commander_skills	heroes	works	A Commander with four basic skills was still offered Magic and Speed.	
+mana_arrow	heroes	works	"Spend all 50 spell points on a Magic Arrow with 100 base damage?" killed 10 of 25 Pikemen and left no spell points.	
+remagic	heroes	works	First circle spells cost 8 or 6 with Advanced Fire Magic, second 16. A Fire Messenger for 24 points became 24 of them (1680 health), Quicksand laid 8 pits. "Marksmen strike a finishing blow with Slayer. The Marksmen do 1586 damage. 10 Behemoths perish.", nobody was left wounded. A Force Field of power 9 with Basic Earth Magic stood for five rounds.	
+meditation	heroes	works	Expert Mysticism with 30 spell points brought 4 in the night.	
+mana_artifacts	heroes	works	With the Charm and 200 spell points the line on the hero screen promised 7 for the next morning, and with the Wizard's Well and 100 a rule read 102.	
+diplomatic_prices	heroes	works	With Expert Diplomacy and the Statesman's Medal the toll of an underground gate was 75 gold in place of 100.	
+careers	heroes	works	With four skills at Expert the experience icon offered Warrior, Mage and Battle Mage. As a Warrior the hero had them at Master.	
+damned_armor	heroes	works	With level 10 all four primary skills rose by 1 beside the one of the level.	
+self_education	heroes	works	1500 movement points, Expert Learning and three floors of a guild gave 810 experience in the evening.	
+stewards	heroes	works	With Expert Estates and an income of 1500 the morning brought 1756 gold: 225 by the rule, 30 by Estates I for level 2 and 1 by Estates II for 1000 experience. Written down after each rule for eight mornings, it was the same to the coin.	
+scouts	heroes	works	Advanced Scouting with a Spyglass brought 4 Rogues in the morning. The experience icon asked whether to stop it and said Disabled afterwards.	
+leadership	heroes	works	On Monday 135 Master Gremlins of an Expert became 143.	
+weekly_dividend	heroes	works	On Monday a hero with an Emblem and 150 soldiers brought 2250 gold by the rule. The treasury rose by 4105: 1500 of income, 225 of the stewards and 130 of both Estates for the hero of level 8 were the rest.	
+learning	heroes	fixed	Of seven levels with Expert Learning three gave another point. The window ran the two lines together.	3d9bc34706
+eagle_eye_lessons	heroes	works	Each level of a hero with Eagle Eye offered two spells of the first or second circle, and the chosen one was learned.	
+experience_exchange	heroes	works	Levels 2 to 4 with Advanced Scholar were worth 450. At the meeting both heroes gave 225 movement points and the pupil got 450 experience.	
+sacrifice	heroes	works	A scroll of Bless gave 15 spell points, a Centaur's Axe 575 experience with Expert Learning, a banner 500 movement on the next mornings.	
+study_scrolls	heroes	works	The own guild taught Fireball from a scroll for 1125 gold and offered the next one.	
+artifact_boost	heroes	works	On Monday relics brought 6 Royal Griffins, 3 Mighty Gorgons, 3 Arch Magi, 24 Sprites, 2 Knowledge and Marksmen. Boots of Polarity gave 1700 movement, the Garniture Air Magic, the Ring twice the Familiars, the Orb a double strike, and 30 Ogres came for their shield. A right click stopped the Griffins and allowed them again. A click on the hall traded a visitor's Statesman's Medal for the Upgraded Guardhouse, the Stables and the Resource Silo of a Castle.	
+enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. In battle 50 rounds of Bless and Protection from Earth lay on the own troops and Disease on the enemy's, and a Ring of Conjuring made 140 of 128 damage.	
+advanced_classes	class options window	fixed	The twelve options open during map setup; names 7 and 8 stood over each other's marks. Now the defaults read Choose a career on, Open mastery off, and Tactics switched on there gave a deployment phase in the next battle.	1c4b2055ec
+advanced_classes	class question on the hero screen	works	Opening the screen of a level 1 hero with 53 Warrior points asked 'Master Warrior 53/45' with four ways to wait; the choice made the title Level 1 Master Warrior.	
+advanced_classes	promotion window	fixed	Its button and Enter did nothing with the mod's pictures. Both close it now. Seen for Master and Grandmaster, Warrior and Mage, also between two levels.	b48e0af838
+advanced_classes	points table	fixed	The heading was cut before the Grandmaster's points. Now 'Master 45  Grandmaster 72' and the shares stand below, and learned skills are red, blue and green.	1c4b2055ec
+advanced_classes	class page	works	Key A and the portrait show the class picture, its lessons and the three sums, 53, 21 and 20.	
+advanced_classes	skill ranks above Expert	works	Levels offered Master Warfare, Master Fire Magic and Grandmaster Resistance only within the hero's class; the hero screen shows the new pictures and names.	
+advanced_classes	town workshops	fixed	The Enchanter ended with an error and closed the shop. Both workshops, their pages, terms, refusals and the way to one another work in the mod's layout; Exploding Arrow cost 15 sulfur, 10 crystal and 10000 gold.	b48e0af838
+advanced_classes	nobility recruits in a town	works	Expert Nobility offered 14 Gnolls, 6 Lizardmen and 5 Serpent Flies on entering the town, the numbers of the table.	
+advanced_classes	tactics phase and a battle fought again	works	With Tactics on the deployment came, and the battle fought again began with the same numbers of every stack and gave the same volley.	
+advanced_classes	Ballista volley before the first round	works	558 damage felled 93 of 150 Gnolls, who could not rise and still stood among the losses.	
+advanced_classes	Warrior training and halved answers	works	A Grandmaster's troops had 20% more damage and health by First Aid; an answer of 24 did 12.	
+advanced_classes	extra spells of a Master and Grandmaster	works	Grandmaster magic, a specialty, a school and the spell specialty each gave another cast; each further spell of the round cost 5 more.	
+advanced_classes	spells of a Master on troops	works	Stone Skin +15 defense (3+7+5), Bloodlust +10 attack, Haste +5 and +1 speed, Prayer +6, Bless added 866 mana to a blow of 3366, Bloodlust gave 3 attack for a kill.	
+advanced_classes	shields of a Master	works	Shield held off a blow of 155 whole, the next one of 120 went through; Fire Shield threw back 937 and 961 and called 20 Fire Elementals; Counterstrike answered with 126%.	
+advanced_classes	Clone, summons, Quicksand, Teleport	fixed	A clone of 80 has 108 creatures, but the field went on showing 80. The number is drawn anew when a rule changes it. 129 Energy Elementals came with a Fire Shield, a trap lay beside the shooters and four mines around the moved stack.	34f0d08fdb
+advanced_classes	training of spells	fixed	Key R lists rank and goal of every known spell. The line about shared ranks lay over the last fire spell and stands below Earth now.	34f0d08fdb
+advanced_classes	bonus page	fixed	All fields filled in; the line at the bottom said 'This is a test text' until the mouse moved.	34f0d08fdb
+advanced_classes	first class of an officer	fixed	After its first defeated stack the nine classes came up in battle, the choice Fighter was taken. The box of the secret class showed a leftover of the layout.	1c4b2055ec
+advanced_classes	Ranger	fixed	Shoots for 255, credits and class are on its sheet with 'Credits 90/50'; the second shot comes for one shot in three. The sheet said 'Shots: 0' until the next battle and says 24.	51d9d9b273
+advanced_classes	texts of the classes of officers	fixed	One short line each. Now the window tells the ability, the gain for each credit and the mastery; read for Ranger, Caster, Leader and Undead.	51d9d9b273
+hire_commanders	heroes	works	A step onto the own town asked "Hire a Commander for 1000 gold?", and a Succubus fought in the next battle. Before that the hero went into battle alone.	
+backpack	heroes	works	A purse in the pack paid 500 gold a day. Boots of Speed and Equestrian's Gloves in the pack made 2530 of 1630 movement.	
+beelzebub	heroes	works	The fourth infernal piece asked to assemble the Buckler. It gave 2 more of each primary skill and Dimension Door in the book. 50 Swordsmen struck 300 Dwarves with it, nobody struck back and the Dwarves still had their answer left.	
+hourglass	heroes	works	Asmodeus led the army with 260 spell points and took a point of Spell Power. A hero with a power of 1 lost the Hourglass and had to beat three Devils.	
+summon_elementals	heroes	works	Water Elemental cost 200 of 999 spell points on the map, Air Elemental 250, ten times the price in battle, and 30 and 10 of them joined for good. A second one was refused until the next week.	
+mysticism	heroes	works	On Tuesday the hero foresaw the Week of the Air Elemental. A right click on the guild showed all fifteen spells for 300 spell points, one on Bron opened his hero screen for 5.	
+scholar	heroes	works	On Monday Expert Scholar found Fire Wall.	
+land_navigation	heroes	works	On a map with sea, Expert Navigation made 1950 of 1500 movement in a boat, and boarding and landing cost 300 beside the step. On a random map without water Navigation, Summon Boat and the Admiral's Hat were banned, and Sylvia knew Logistics in its place.	
+cards_of_prophecy	heroes	works	Before a battle the hero drew the Inverted Ace of Cups, 19 for 20 Knowledge and 90 for 100 spell points. All came back after it.	
+counterspell	heroes	works	With Expert Eagle Eye and two of its relics the hero countered two spells of Fafner in one battle, who still paid 16 and 7 spell points.	
+living_scrolls	heroes	works	Worn scrolls of Bless and Magic Arrow cast twice in six rounds against a band, 110 damage once, for no spell points.	
+mana_seal	heroes	fixed	Expert Mysticism sealed 120 of 300 spell points of the enemy, whose Basic Mysticism sealed 40 of 200. The victor had the own back after the battle. A beaten hero got them on top of the refill, 380 of 300. Now it is 375 of 375.	3ee7aa6e95
+disarm	heroes	works	90 Halberdiers came as Pikemen against Expert Resistance, with the line in the log.	
+specialization	heroes	works	A Resurrection specialist cast a free Slow twice in one battle. The descriptions name the gifts.	
+balanced_army	scenario	fixed	On a random map seven heroes had armies worth 3,934 to 4,000, among them Isra with 10 Skeletons, 10 Walking Dead and 8 Wights, and one 3,192 beside a tent for 750. A Vampire specialist waited in the tavern with 15 Skeletons, 2 Vampire Lords and a Ballista. A founder replaced on day one kept 5,850 worth of Skeletons before. Fleeing not tried.	f7f4337467
+stunning_boars	battle	works	60 Boars (1,500 health) struck Ogres with less health left: "Ancient Behemoths   Stunned" in the log, the target neither answered nor moved that round.	
+club_of_havoc	battle	works	With the Club, Dragon Flies and Boars stunned a Behemoth 3 times in some 40 blows ("Behemoth   Stunned"); the stunned stack lost its turn and its answer.	
+dwarven_guard	battle	works	Battle Dwarves struck by Halberdiers went from Defense 11 to 13 for the rest of the battle, "Battle Dwarves   Defense +2".	
+flesheaters	battle	works	Zombies with 13 health missing killed the last Halberdiers and showed "Zombies   Recovered 13 HP"; nothing after killing Wraiths.	
+vampire_cowl	battle	works	159 damage to the living healed 1 point, 252 damage 2 points ("Zombies   Recovered 2 HP"); 230 damage to Wraiths healed nothing.	
+berserker_flies	battle	works	"Behemoths   Berserk", and they struck their own Ancient Behemoths next turn; the flies came back to their hex and got no answer.	
+critical_sorcery	battle	works	Expert Sorcery, 345 damage of a Lightning Bolt: 3 of 13 bolts did half more, 232 instead of 146 after Resistance and the Surcoat.	
+magic_resistance	battle	works	Expert Resistance took 15% of the 345 of a Lightning Bolt, 293 before the Surcoat halved it.	
+elemental_ward	battle	works	With the Surcoat of Counterpoise the 293 became 146, the critical 465 became 232.	
+spectral_guard	battle	works	Wights have 12 health, Wraiths 15; 8 of 27 blows at them did 0 damage.	
+marksman_armor	battle	works	A Ballista shot of 3 at Lava Sharpshooters did 2, one of 4 did 3; Arctic Sharpshooters as well.	
+opening_artillery	battle	fixed	Attack 8 and Expert Artillery: before round 1 the Ballista did 123 damage to Halberdiers, 12 died. With Attack 0 no soldier would fall and it does not shoot. Without a tactics phase the bolt flew over the adventure map. Now the field comes first. In a castle with one Pikeman the shot ended the battle and the town was taken.	19c6c320e2
+demonic_rage	battle	works	Horned Demons went from 13/13 to 16/12 after one blow and to 19/11 after the next. Held in hidden Quicksand on the way to their target they kept 14/13. The game offers no attack across a moat.	
+cutthroats	battle	works	50 Rogues killed 3 Ogre Magi, "Rogues   Follow-up strike", and struck once more for 165 damage.	
+maneuver	battle	works	Sharpshooters moved one hex, "Sharpshooters   Extra shot", 217 damage, 32 shots became 31. The same step during the tactics phase fires nothing.	
+momentum	battle	works	Cavaliers who had moved 6 hexes did 362 damage instead of 324, 12% more.	
+brood	battle	works	3 Scorpicores were joined by 2 more at the start of rounds 1, 2 and 3, none in round 4; the helpers were gone after the battle.	
+death_stare	battle	works	Shift over Pikemen: "Death Stare on Pikemen   180 damage, 18 killed.", the click killed 18; a target too far away shows no such line.	
+devils_sacrifice	battle	works	3 of 4 Arch Devils ate 50 Pikemen: "Sacrifice Pikemen to restore 400 HP to Arch Devils.", 4 Arch Devils unhurt afterwards, no second use. Hell Barons did it twice: 2 of 4 were 4 again for 200 Pikemen, and once more for 100 Crossbowmen in the next round.	
+elemental_suppression	battle	works	Three points of Eagle Eye against none: the Lightning Bolts of a hero with Expert Air Magic were cast at rank 0 instead of 3.	
+interceptors	battle	works	60 War Zealots took 6 of 7 bolts aimed at the Pikemen beside them.	
+creature_relationships	battle	works	"Grindan could not keep the peace between the Angels and Devils", then "Archers trained as Marksmen" beside 400 Wood Elves.	
+enhanced_monsters	battle	works	50 blows of each kind: Wights paralyzed 5, Wraiths 10, Manticores 12, Green Dragons poisoned 10, Gold Dragons petrified 9, both also the second stack behind the first, Wyverns poisoned 8, Mummies cursed every living attacker, Boars went into Frenzy 9 of 30 times; fire hurt Mummies and any bolt Ghosts twice as much; Hydras healed 20 and 30; Trolls got one back; 520 Ghosts became 495, then 479.	
+masters_of_life	battle	works	On day 2 the 50 Peasants of an Elementalist had become Sprites, on day 1 not.	
+metamorphs	battle	works	10 Metamorphs became 50 Dragon Flies, one alone became 6 Harpies; the last 17 flies came home as 3 Metamorphs.	
+conflux_growth	battle	works	The table says growth 15 for Pixies and Sprites, 5 for Air, Water and Earth Elementals.	
+inferno_muster	battle	works	Growth 20 for Imps, 6 for Hell Hounds; Efreet Sultans 100 health, 15 Defense, 1,150 gold; Pit Lords 675, Arch Devils 3,900 gold.	
+lucky_troops	battle	works	Expert Luck, three stacks: War Zealots and Pikemen began round 1 with +2/+2 and Fortune, the Crusaders without.	
+field_repairs	battle	fixed	The offer ended in a script error. Now: "Christian can repair the Ammo Cart for 150 gold and 40 movement points", then the tent, 300 gold and 80 movement points gone, one of each back.	e7d1b115e7
+buy_all	battle	works	A click on the fort: "Recruit defenders for 9200 gold?" with 5 Rocs, 8 Ogres, 10 Orcs, 15 Wolf Riders, 20 Goblins; all stood in the garrison, 20,000 gold became 10,800.	
+machine_upgrades	battle	works	The smithy raised the cart of a level 7 hero to levels 2, 3 and 4 for 375, 562 and 750 gold and then stopped; it had 130 health in battle. A Ballista left behind on the hero screen did not come to the fight. The levels of three machines came along to the next map of a campaign.	
+field_artillery	battle	works	Three Catapults (Expert Ballistics) in the open: shots of 23 to 64 damage, each followed by a Fireball of 94; a tent brought 2 Orcs back.	
+machine_stock	battle	works	The smithy sold 2 carts at 750 gold on day 1; 3 Ballistas, 5 carts and 3 tents fought as stacks, lost ones were gone afterwards, 5 carts gave 5 mana a round.	
+warfare	battle	works	Expert Artillery brought Expert Ballistics and First Aid in one place; the right button explains, the left changed the icon to First Aid.	
+battle_extender	battle	works	Pikemen 7 Defense, 16 health, speed 3; Champions 21 Defense, 110 health and 2 ore; Crossbowmen 9 shots.	
+piercing_shot	battle	works	Marksmen did 74 damage to 30 Pikemen and 37 to the stack behind them.	
+banner_orders	battle	works	Ctrl and a click on the crest listed twelve orders; +2 Attack and the doubled rank bonus made Pikemen of rank 5 fight with 8 Attack; Ctrl and a right click put one banner back into the pack.	
+stack_experience	battle	fixed	Pikemen of rank 5 had 8/7, 2-4 damage, 13 health and speed 5; a battle of 1,200 experience gave every stack 1,200; 40 of rank 5 joined 40 recruits to 80 with 3,250; the window opened by button and right click, in battle too; a dismissed stack left its 2 banners; all of it was the same after saving and loading. After 20 days troops of seven computers had up to 32,901. A computer hero with three Warlord's Banners in the pack fought without them. Now the three best of five stacks bear one, Liches with 1 more damage and Angels with 2 more health.	592e234dfe
+creature_specialists	heroes	works	Archers of a specialist of level 5 without own Attack and Defense had 3 Attack, 2 Defense and 1 Speed more than their kind.	
+veteran_students	heroes	works	A Learning Stone gave a hero of level 5 1400 experience.	
+third_class	heroes	works	Each level offered up to three skills in the own window, such as Advanced Leadership, Basic Sorcery and Basic Fire Magic, and the hero got the one clicked on.	
+monster_resources	adventure	fixed	After 66 Lizard Warriors at 160 gold were beaten the camp offered +11 ore, +586 gold for 100 movement, and 42 fleeing Gnolls left +105 gold. The bars below and beside the map now show the goods at once.	4f8fac34e6
+letting_go	adventure	works	42 Gnolls allowed to flee at Normal gave 201 experience, 80% of their 252 health.	
+trapped_chests	adventure	works	Centaurs Axe and Blackshard with "Your troops suffer Disease", all five stacks had Disease in the next battle and none after it; 3000 gold or 3 Royal Griffins; 6 crystal or +1 Defense, which was added.	
+deed_chests	adventure	works	"The deed makes you the owner of the Sulfur Dune" and the view went to the dune with a red flag; Advanced Armorer or Leadership, Armorer rose; 300 gold with an Ice Bolt scroll or 60 spell points.	
+alms_house	adventure	works	Offered 1 wood, 1 sulfur, +1 Defense and 1000 experience for the remaining movement; all arrived, movement was 0, and the second visit was refused. In sixteen days heroes of the computer used it too.	
+arcane_tower	adventure	works	Spell Power 5 and Attack 3 became 3 and 5, a second exchange was offered with limits lowered by 2, and then "The Arcane Tower reopens on Monday". In sixteen days heroes of the computer used it too.	
+battle_academy	adventure	works	On day 2 +1 Attack 2500, +1 Defense 4000, Basic Tactics 3000 and Ogre's Club of Havoc 15000 gold. In sixteen days heroes of the computer used it too.	
+school_of_wizardry	adventure	works	On day 2 +1 Spell Power 1000, +1 Knowledge 3500, Basic Earth Magic 3000, Learn Inferno 5000, and copies of two scrolls for 1000 and 2000 gold. In sixteen days heroes of the computer used it too.	
+junk_merchant	adventure	works	The Centaurs Axe brought 50 Centaur Captains, the Clover 1500 gold; both rows left the list.	
+living_skull	adventure	works	The free vision showed the Blackshard and brought it for 12 mithril; a search for an Air Shield scroll cost 100 gold, 2 sulfur, 1000 gold and 6 mithril, which lay where the scroll had been.	
+market_of_time	adventure	works	Wisdom was forgotten for 2000 gold and 500 movement.	
+mirror	adventure	works	The town portal window offered Highcastle and the hero stood at its gate without paying movement or spell points.	
+palace_of_dreams	adventure	works	300 movement and 100 gold a spin; in 70 spins four matches paid 5 wood, 4 ore, 4 gems and 4174 gold. Artifact reels appear without names.	
+mysterious_dwelling	adventure	works	Seven groups of 17 Pikemen for 7140 gold joined a level 1 hero, a second visit was refused.	
+summoning_stones	adventure	works	The list of the garrison held 30 Archers and 9 Griffins, the Griffins came over, and the stones were spent for the day. In sixteen days heroes of the computer used it too.	
+magic_mushrooms	adventure	works	The air mushroom gave Expert casting in air alone until day 8, without a learned skill; its hint said "active until Monday". In sixteen days heroes of the computer used it too.	
+transformation_altar	adventure	works	100 spell points turned four stacks into 20 Centaurs, 7 Dwarves, 2 Wood Elves and 10 Centaurs of the Rampart. In sixteen days heroes of the computer used it too.	
+forgotten_shrine	adventure	works	The prayer took all 1700 movement and gave Shield; "Loynis invokes Shield" before the next battle, all three stacks carried it, and nothing was left after it. In sixteen days heroes of the computer used it too.	
+potion_fountains	adventure	works	Three doses of each brew; before the battle all three were offered, Attack rose from 1 to 13, Defense to 2, luck and morale to 3 and spell points fell to 0; afterwards all was back, one point of Power was lost "until dawn" and returned the next morning. In sixteen days heroes of the computer used it too.	
+artificer	adventure	works	Blackshard to Greater Gnoll's Flail for 1500 gold and 100 movement; the Sword of Hellfire was bought from the pack for 2 mithril, with 1500 gold as the other choice.	
+death_chamber	adventure	works	Strength 1: a Power Lich with 600 health, Dread Knights, Wraiths and Liches among tombs in an evil fog, curses on my stacks and Fire Shield on his; victory paid 9000 gold, 4 mithril and 20 Ghosts, and the chamber was empty afterwards.	
+emerald_tower	adventure	works	21 Centaurs, 15 sulfur and 7 gems for +5 Attack: "Fierce Centaur" with 10 instead of 5; a second lesson cost 20 wood, 10 mercury and so on more; Flight for 15 mithril was named in the creature window. The second visit in a month was refused. In sixteen days heroes of the computer used it too.	
+adventure_cave	adventure	fixed	All eight chambers, the entrance fight and the hideout were fought on their own fields: mines among the Sharpshooters, petrified Archangels, Arch Magi casting arrows, 390 Crusaders mirroring my army; 5000 to 9000 gold with goods to trade; pool, altar, orb, cache and hermit gave what they promise, one Magic Arrow struck all seven stacks and a second spell was allowed. Beating the rogues ended in a script error before. The harder ambush burned with two Fire Walls from round 2, and in the harder sanctuary "Poison seeps from the walls" poisoned Swordsmen and Archangels and no Walking Dead.	33ccb4a401
+obelisk_runes	adventure	fixed	After the puzzle "Cast Town Portal from the rune without spending spell points?" took the hero home; the right click on the visited obelisk shows "Rune of Town Portal". A computer hero got nothing from a rune it cannot use. Now 25 spell points became 35, twice.	1957690473
+night_patrols	adventure	fixed	In one night eight heroes met a stash guarded by 20 Centaurs (1600 gold), a merchant with the Ogre's Club for 2000 gold, a mentor (+2 Defense), a ghost, a necromancer (30 Marksmen into 15 Wights), a hoarder, two Archers among seven Troglodytes who joined after the rescue, and 12 Assassins for 1000 gold, all in the card window. The Assassins struck a Skeleton stack and vanished; the log called them Rogues before. A Combat Instructor raised 50 Swordsmen by 69561 points to rank ten for 4450 gold and the movement of the day.	6f2aa5e764
+achievements	adventure	fixed	Treasure Hunter, Inspector and Wisdom Seeker rose with their windows, the last with +1 Knowledge; Shift and a click on the Quest Log button open the board with four earned and eleven locked badges. The line under the mouse stayed empty before. In battle: Punisher gave wild Pikemen +18 Attack and took their Defense, Dragonbane took 3 Speed from Green Dragons, a Witcher's curse struck twice, an Invader's Catapult fired again and a Defender's towers poisoned. "The enemy falters before the Slayer.", and 300 Crossbowmen did not shoot. A Raider of rank 9 gave 9 Speed in a Griffin Conservatory, and the third bank brought the window of rank 1. A Marletto Tower that the hero had used counted again when he gained a level at its door. It counts once.	afe0b32229 9e59c5a41b
+espionage	adventure	works	The spy reached Terminus after 3 days, killed 8 Wights, sabotaged the Citadel, stole 4152 of 51040 gold and reported treasury, buildings and the hero Vokial. All of it was there after saving and loading.	
+karmic_battles	adventure	works	Reinforcements of two came to 30 Pikemen (four Pixies) and to 60 Troglodytes (Skeletons, Gremlins, Centaurs, Gnolls and Pikemen), placed when the battle opened.	
+witch_huts	adventure	works	Basic Ballistics for free, then Advanced for 3000 gold; a later visit offered to erase the skill.	
+scholars	adventure	works	Four of ten obelisks had become scholars; one asked 500 gold for Basic Luck, taught it and was gone.	
+skeleton_artifacts	adventure	works	A lone Skeleton Warrior with 303 health guarded the Still Eye of the Dragon and called 60 Skeletons before it moved; the eye came after the victory.	
+spellbook	adventure	works	A book on the ground taught Fortune, Remove Obstacle, Visions, Dispel, Protection from Fire and Haste, two of each level up to 3.	
+monster_artifacts	adventure	works	"Dwarves carry Bow of Elven Cherrywood", and "Lord Haart recovers the band's treasure" after they had fled.	
+cover_of_darkness	adventure	works	The site hid the hero through tomorrow and said "Spent this week" afterwards. A siege of a Necropolis with that building cost my stacks one point of morale, and the hero had it back afterwards.	
+neutral_exchange	adventure	works	100 Peasants became 60 Halflings at a Thatched Hut.	
+dwelling_hint	adventure	works	The right click on the own Centaur Stables showed 20 Centaur Captains.	
+external_upgrades	adventure	works	Stables with Centaur Captains trained 40 Centaurs for 800 gold and offered their recruits after that.	
+divest_dwellings	adventure	works	Shift and a click gave the Centaur Stables up; the 12 recruits became the guards and the flag was gone.	
+gate_tolls	adventure	works	100 gold for a subterranean gate and for a monolith in the first week; with 50 gold "You cannot pay for this passage".	
+mana_shrines	adventure	works	After the lesson a shrine restored 5 spell points, and nothing more on the same day.	
+fishing_well	adventure	works	After the drink three casts of 5000 movement brought eight Water Elementals, a fistful of mud and a chest with 7 mithril; then the well was empty.	
+tavern_gambling	adventure	works	Five regulars, 500 or 5000 gold: one win brought an accusation with five Rogues, which I declined, the next 10000 gold and a Pendant of Life; suspicion rose to 2 and 4, and the tavern opened after the game. "Accused of cheating! Fight 3 Nomads for 6000 gold and Pendant of Total Recall?": both came after the victory, then the tavern opened. A hero who lost to 2 Rogues was gone and the tavern stayed shut.	
+freelancers	adventure	works	Six companies on offer; 12 Cerberi for 120 gold set out after Xsi with my battle cry, walked one square a day, beat her on day 8 and went on after the blue kingdom. A company of 30 Centaurs whose prey was gone came for its employer and attacked him on the third day.	
+bounty_hunting	adventure	fixed	On day 15 Belrin 2 was wanted for 2250 gold with 58 Infernal Troglodytes, 16 Cerberi, 19 Mummies and 27 Wood Elves; beaten, he offered himself or the gold, and entered my service with one Rogue. The windows wrote white on the light paper before.	3641f4f200
+mortal_heroes	adventure	works	Beaten, Straker became Daron 3 of level 1 with Advanced Offense, that specialty and new troops, ready for the tavern. The Aura of Curse of a successor works in its four forms on both armies: Attack 21 to 10, Defense 23 to 11, damage 6-9 to 6-6, Speed 11 to 4 with Dragonbane and 7 to 3.	
+trail_finds	adventure	works	An Expert scout found a spring of magic, which gave 20 spell points, and met a patrol of 16 Magogs whom she could challenge; they fought at once.	
+treasure_sense	adventure	fixed	A right click told of 900 gold, to which Sorcery adds 200, and of 2000 gold or 1500 experience in a chest; the pile then gave 1100. Expert Sorcery visited a Learning Stone from four squares away for 1000 experience. That visit did nothing before.	671ca98438
+hidden_enemies	adventure	works	In 11 loads of a Monday in month two no raid came at 20% for each town, so I raised the odds and moved the date for a test: two raiders of a new color stood before both unfortified towns with troops of the first dwellings, four spells and an artifact, and 30000 gold.	
+no_free_joining	adventure	fixed	20 Pikemen of the friendliest temper asked 1200 gold, and fled when refused. Bands that the map's author made compliant had to be paid as well. Now 20 such Pikemen joined for nothing, and 20 Archers of temper 1 asked 2000 gold.	90721a6d78
+battlefields	adventure	works	Four fights on grass had three different pictures, and the second fight at one place had the same one again.	
+tougher_karma	adventure	works	After 20 met bands two stacks of 42 Rogues and once 168 Lizardmen joined the guards, twice what 21 calls for.	
+neutral_growth	world	works	Opening bands gained 15 to 40 creatures by tier. A mixed band of 3900 led by Royal Griffins grew to 4676, 5605 and 6719 in three weeks, beyond the game's 4,000.	
+rebalanced_armies	world	works	Later tavern hires brought the new troops: Shakti 39 Troglodytes alone, Malcom 14 Centaurs and 4 Dwarves without Elves. The random map is noted under world_generation.	
+dragonmaster	world	works	A Dragon Utopia drew the third court: 2 Dracoliches, 5 Blood, 7 Ghost and 10 Bone Dragons with the opening guards of Guard Growth. The victor got 70000 gold.	
+guard_rewards	world	works	Level 17 won 5100 experience as a reward among the defeated guards of a Dragon Utopia, level 14 won 4200 in a town dwelling.	
+guard_enchantments	world	works	All four stacks of undead dragons in a Dragon Utopia began the first round under Protection from Fire and Fortune for 50 rounds.	
+hardened_guards	world	works	On day 1 the guards of a Dragon Utopia had one attack and defense and 5 percent health more, 157 for a Bone Dragon. Ghost Dragons had Air Shield and a Dracolich Precision for 100 rounds.	
+led_neutrals	world	works	On day 29 Rashka led 25 Magogs and 37 Infernal Troglodytes at level 5 with Haste, Shield, Bloodlust and more, two machines of each kind and called 6 Fire Elementals.	
+veteran_guards	world	works	The experience window of 4 Darkness Dragons in a Dragon Utopia said Ace, rank 10. They had 945 health instead of 600 and four enchantments.	
+guard_talents	world	works	Ace Darkness Dragons had drawn Resistance, Deflect 30% and Attack and Return, and Black Dragons dispelled the good spells of what they bit. The same battle fought again kept them.	
+neutral_training	world	works	On day 29 of a normal map wild Magogs, Troglodytes and Pikemen fought with ranks: 8 Pikemen had 13 health instead of 10 and 4 more defense than their leader and the days gave.	
+guard_growth	world	fixed	In a week guards and prizes of banks grew by a tenth and a sixth stack and a captain joined, neutral towns got a new tier. A cleared Dragon Utopia failed to reopen after 28 days with an error in era.log. Now it does, with 49500 gold and seven stacks. A Black Tower gained dragons every week, 7 in the second; it keeps its one now. A place filled this week grew at once; a Crypt got 8 Skeletons on day 8 and has 9 on day 15.	9c51eab2f9 2818a78f15
+relentless_bands	world	works	50 Skeletons, Harpies and Troglodytes stood against 900 Archangels without a word. Without the option 7 Sylvan Centaurs fled from them. The tempers rose by 1 to 3.	
+guard_champions	world	works	The arrival was forced. A Temple Guardian with 15950 health and three wards joined 6 Grand Elves and 4 Peasants against a hero of level 33. The victor got 33012 experience as its trophy.	
+scouting_reports	world	works	Without Scouting a band read Lots of troops led by Ogre Magi, Advanced told 47 and 6000 Pikemen, Expert listed 30 Ogre Magi, 12 Master Genies and 5 Enchanters.	
+silence_guards	world	works	30 Ogre Magi and 5 Enchanters who guarded with 12 Master Genies had no spells left. The Genies still cast Haste, as in the original script, which leaves out creatures with random spells.	
+choose_laws	world	fixed	Two windows marked 19 of the laws: double movement, half prices on Sunday, Rogues who ambush, Magic Plains behind the heroes, mines that change on Monday, 4 percent more troops a day, gifts for levels, second copies, no fliers, no shooters, turned speeds. The Quest Log lists them. After loading the Sunday sale went on all week for a person. Now it does not.	9b50d31074
+neutral_towns	world	works	Only the Neutral Town stayed marked, and all four towns without an owner took it with their garrisons, such as 9 Halflings, 4 Fire Messengers and 2 Werewolves.	
+neutral_town	world	works	Conflux bred Halflings to Gorynyches and Rogues to Rust Dragons, 28, 14, 14, 8, 6, 4 and 2 a week with a castle, in a town with their portraits. Its heroes, bands and guards had them too. Lizard Warriors aside, prices ran from 40 gold to 3200.	
+rampart_dragons	world	works	Rampart bred Faerie and Diamond Dragons, one a week with a castle. A Hill Fort trained 2 Faerie Dragons for 1000 gold, took 2 crystals to turn 2 Diamond Dragons back and still made Gold Dragons.	
+no_cheats	world	works	nwcthereisnospoon in the chat line changed nothing: 10 spell points before and after.	
+conflux_birds	world	works	Conflux with a castle bred 3 Phoenixes a week instead of 4.	
+rebalanced_factions	world	works	Wyvern Monarchs had 70 health for 1100 gold on day 1, 90 for 1125 on day 15 and 110 for 1150 on day 22, also after loading. 40 Lizard Warriors shot twice in one turn at 1500 Peasants. A Hill Fort turned Master Gremlins into Halflings for nothing.	
+dragon_towns	world	works	After a victory over a Dragon Utopia 30000 gold and supplies rebuilt it as Dragonclaw, a Castle with a tavern and three floors of the guild. The hero stood in its gate. A hero of the Fortress built one too. It stood there on the next two days, and Caitlin was hired in its tavern.	
+divine_dwellings	world	works	A Portal of Splendor with 3 Supreme Archangels was taken. On the next Monday it sent the hero away, and the portal in the own town offered one Supreme Archangel beside its Archangels for 10000 gold and 4 gems, once.	
+filter_guilds	world	works	With this filter 160 scrolls in the guilds of the map held none of the 11 banned spells. Without the bans it was 25.	
+filter_heroes	world	works	Gem began with Cure instead of Summon Boat and Ayden with Curse instead of View Earth.	
+advanced_classes	the computer's hero in a battle	fixed	A hero with all combat spells thought for more than a minute about one turn. Duels of two such heroes are over in 40 to 80 seconds now.	83478965ec
+advanced_classes	random classes, officers, artifacts and machines	works	6 quick battles, 13 real ones and 11 duels of two heroes in random dress, with 28 officer classes and 170 artifacts in the draw, left no script error.	
+advanced_classes	promotion of an officer	works	A Caster with 35 credits defeated a stack and was offered Arch Mage and Warden alone. Arch Mage was taken and the credits began at 0. The secret class says 'Solve the obelisk riddle.'	
+advanced_classes	spells of an Arch Mage	works	Ctrl and a click on the officer opened the 14 spells. Without credits 'needs 5 credits and 5000 gold', with 25 Magic Arrow was bought and chosen.	
+advanced_classes	choice of undead	works	A Grandmaster of Necromancy chose Black Knights at 15% and raised 2 from 400 Royal Griffins.	
+advanced_classes	mana, luck, specialty and set pages	works	8 mana a day with a Talisman of Mana, '4% chance of a lucky hit for 150% damage', and the 19 sets with their pieces.	
+advanced_classes	bonus page, explanations	fixed	The boxes showed 'Description3' to 'Description7'. Only their own lines are left.	5741d9ee19
+advanced_classes	card of a war machine	fixed	The notes of Machine Upgrades took the click. One box has both now, with efficiency 270% and the six improvements.	5741d9ee19
+advanced_classes	week of magic	fixed	The creature week took the right click on End Turn. The week of magic comes first now, then the other. Seen for 'every hero level' only; the draw on Monday was not looked at.	5741d9ee19
+advanced_classes	weekly growth of a Grandmaster Adventurer	works	On Monday 100 Crossbowmen became 103, 60 Crusaders 61 and 50 Royal Griffins 51, 3% each.	
+advanced_classes	changes of the stock	works	The right button on Kingdom Overview told of 2300 gold since the evening before.	
+advanced_classes	saving and loading	works	Class, ranks, officer, credits, bought spell, chosen undead and the options were the same after loading day 1 on day 9.	
+rival_handicaps	world	works	Each morning a computer got 500 gold, 2 wood and ore, 1 of the others and 25 experience for each level of its heroes. Town Portal came at level 10 and Fly at 15. Not seen: the mana of a fight against neutrals.	
+evening_refill	world	works	Vokial's 10 of 30 spell points were 30 at the end of the turn.	
+hostile_ai	world	works	A computer valued a neutral town 500000 higher and a town of a person 5000000. On Impossible the first computer heroes began with 16000 experience.	
+town_intelligence	world	works	On the first morning every computer saw the gates of the person's town and of both neutral ones.	
+trained_ai	world	works	On Impossible each level of a computer hero brought two primary points instead of one.	
+rival_trade	world	works	At dusk 207 to 217 of each resource went down to 120 wood and ore and 80 of the others, and 3160 gold became 93760.	
+team_funds	world	works	The next ally in need, who had nothing, was topped up to 20 wood and ore, 10 of the others and 5000 gold.	
+sponsored_draft	world	works	On day two a computer with 750 gold hired a hero from its tavern and paid nothing.	
+rival_recovery	world	works	Computer heroes swapped Scouting for Offense at the same rank. After a fight 45 of 51 Centaurs became 49 again, two thirds of the loss. 20 Pit Lords turned 88 of 89 Pikemen into 25 Demons after a victory. Not seen: broken loops between monoliths.	
+army_training	world	works	With 1000 percent and 300 base points, 4 Wolf Raiders learned 3000 a day, had 2000 after two recruits and 5000 after the next day. One lesson stopped at 21000 for Wights.	
+tavern_draft	world	works	On day three a computer paid 2500 gold for Vey from its tavern.	
+rival_loadouts	world	works	A computer hero combined three artifacts into the Elixir of Life overnight and gave its spare Shield of the Dwarven Lords to the second hero.	
+rival_difficulty	world	works	Hard from day two gave each computer 4000 gold, 3 of every resource, 2500 experience, books and four spells. Normal, chosen by a right click on day two, gave 3000 and 2 from day three. Dimension Door gave way to Fly overnight. After a fight 5 lost troops became 2 and 3 became 1.	
+supply_lines	world	works	Nagash, back in his town, took 5 Wraiths and 5 of 6 Skeletons from its garrison. His 11 Wights became Wraiths and gold was paid. One Skeleton stayed.	
+sponsored_upgrades	world	works	At a meeting 267 Walking Dead and 19 of 20 Zombies became 286 Zombies, and 34 Wights and 9 of 10 Wraiths became 43 Wraiths. That nothing was paid was not watched.	
+enchanted_terrain	world	fixed	Nothing appeared on Back for Revenge, because every square under a patch had to be open. Now a patch of 24 squares came and grounds run under trees.	2a6a73c4d3
+wogify_light	world	works	On Back for Revenge at half the rate 3 of 11 temples, 4 of 19 flags and 11 other sites gave way to 14 dwellings and 4 banks.	
+wogify_dense	world	works	At one and a half times the rate 10 of 11 temples, 18 of 19 flags and all Swan Ponds but one gave way to 62 dwellings. One of each kind stayed.	
+sphinxes	world	works	Five Sphinxes stood on grass and one on snow. The one visited asked a riddle, and a wrong answer brought a curse and cost 1280 movement.	
+thin_hives	world	works	Of two Dragon Fly Hives one became a Witch Hut.	
+scroll_treasure	world	works	Of seven scrolls of the first two levels three became 600 to 800 gold and one a chest of 1500 gold. The three of higher levels stayed.	
+filter_shrines	world	works	Shrines with Summon Boat and Visions taught another spell of the first level, one with Scuttle Boat one of the second.	
+filter_scholars	world	works	Scholars with Dimension Door and Town Portal taught Magic Mirror and Chain Lightning instead, of the same levels.	
+filter_scrolls	world	works	Scrolls of Dimension Door, Town Portal and Armageddon became others, five more kept their spell. A Pandora's Box with Dimension Door and Town Portal was empty.	
+ban_boats	world	works	Summon Boat, Scuttle Boat and Water Walk counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_flight	world	works	Fly and Dimension Door counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_town_portal	world	works	Town Portal counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_scrying	world	works	Visions, View Earth, Disguise and View Air counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_armageddon	world	works	Armageddon counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+strategy	world	works	On a random map Inteus of Conflux gave way to Pasis and Elleshar of Rampart to Mephala before the first turn. Vidomina, a good Necromancer, stayed.	
+world_generation	world	works	A random map had 20 landmarks such as Junk Merchants, Sphinxes and Potion Fountains, six dwellings of new creatures and banks such as the Beholders' Sanctuary.	
+wandering_leaders	world	works	Inteus, who had no owner, led 51 Arch Magi against the person's hero.	
+machine_capture	battle	works	Beat a hero with 3 Ballistas, 2 tents and 2 carts whose machines survived: all shown among the spoils, 1 Ballista became 4. Machines that were destroyed did not come. Ctrl and a click asked "Discard First Aid Tent (quantity 3)?".	
+battle_training	battle	works	Marksmen went from 1,950 to 2,673 by their kills and "The troops have gained a rank!" stood in the log; the Griffins got 2,285, the Archangels 8,704, Pikemen who killed nobody nothing.	
+basic_ranks	battle	works	The window of Ace Pikemen lists Attack, Defense, damage, health and speed only; they fought with 8/9, 3-5 damage and 15 health, and 600 experience of a battle went to every stack.	
+elite_training	battle	works	From one battle Pikemen and Marksmen got 2,400 experience, a Supreme Archangel and the Archangels 1,200.	
+military_duty	economy	works	On day 7 the 2 Cavaliers of an owned Training Grounds and the Angel of a Portal of Glory stood in the Castle's own dwellings.	
+monster_weeks	economy	fixed	Week 2 was one of the Gnoll with seven bonuses and 9 Gnolls in five places, week 3 one of Sulfur with double sulfur and nine piles; both windows and the right click on End Turn told it. It always brought bands and piles. Alone it leaves 18 bands and 11 piles as they were through three weeks, and the camps have random refugees.	26c63d3c75
+wandering_weeks	economy	works	A week of the Halberdier set 15 bands of 11, and by the next day two of them had come a square nearer.	
+week_bands	economy	works	In the week of the Bone Dragon 17 bands became 22, and 416 became 430 on a giant map in that of the Fire Elemental.	
+week_supplies	economy	works	A week of Sulfur brought 14 piles to 11.	
+week_refugees	economy	fixed	No camp ever had the creature of the week, the game drew others after it. Now all four offered 2 Bone Dragons in their week.	26c63d3c75
+town_estates	economy	works	A hero of level 5 with Advanced Estates brought 50 gold a day beside the game's own 250.	
+estate_income	economy	fixed	A click on the skill opened the list; Estate gems gave a level 18 Expert a gem a day beside 60 gold for experience. Mithril was missing from the list. A hero of level 11 with 9 Luck got two bars in two days and the list says 90%; Gems ordered next came.	f73e5b67e4
+daily_learning	economy	works	Expert Learning brought 300 experience on day 2 and again on day 3.	
+project_credit	economy	works	4,000 gold borrowed became 5,000 owed, 500 paid each morning; the City Hall was built with 4,000 of credit; settling early gave 1 in 5; a computer with 900 gold bought a Citadel for 2,500 and owed 2,000. The debt was the same after loading.	
+market_loans	economy	works	3,000 gold borrowed, 3,900 owed and all of it taken the next morning; meanwhile the list had only "Settle current loan".	
+surplus_trade	economy	works	At the end of a turn 48 wood became 30 and 16 gems 10, and 2,250 gold came in.	
+artifact_market	economy	works	Two empty slots of a black market and two of the towns' merchants held treasures on day 8; the filled slots stayed as they were.	
+finite_mines	economy	works	The right button showed 96 ore left at today's double rate; a sawmill with two days left closed on the second, with a sign at its door.	
+harvest_sites	economy	works	Mills, wheels and gardens flew the red flag; on day 8 their stock came by itself, 4,000 gold of the four wheels and 16 Mithril among it.	
+treasury_spoils	economy	works	Walked into Blue's only town on normal difficulty: 800 of 1,000 gold and four fifths of everything else, with the window.	
+tyrant	economy	works	"The Pink Tyrant has united the neutral towns under one banner."; four towns, all free mines, 50,000 gold, a hero in three of the towns.	
+market_gifts	economy	works	The list with every resource and "Loans and credit"; 7 wood went to Blue, 20 became 13 and 10 became 17.	
+town_investment	economy	works	5,000 gold and 5 Mithril for 1,000 gold a day; 5 wood, 5 ore and 2,600 gold for 7 Halberdiers a week, 14 became 21 with a line in the growth window; a second one the same day was refused. Kept after loading.	
+custom_alliances	economy	works	Two teams chosen by check marks, "Team 1 Red (human), Purple   Team 2 Blue, Teal"; the players had these teams in the game.	
+pass_garrisons	economy	fixed	All passes closed: 18 garrisons on Arrogance. Ghosts and Mummies stood behind rocks and mines, Force Fields and Forgetfulness came in round 2. The spoils, 1,316 gold and 4 sulfur, now show at once below the map.	df1215c1bb
+mithril	economy	fixed	A Witch Hut never offered its change of skill. Seen now, with a mine, a mill, a university with its advanced lesson for 3,000 gold, Champions for Cavaliers, a monolith, Clover before a town and the price list. A shrine changed Haste to Summon Boat for 1 bar. A windmill improved for 5 bars held 10 gems on the next Monday, three others 6, 8 and 12 against 3 to 6 in plain ones. 3 bars built a red lighthouse beside my shipyard. A computer had improved its Ore Pit on day 21.	2de449218b
+transfer_owner	economy	fixed	A sawmill went to Teal. The selected hero at the gate stayed behind when the town was given away; now the hero went along to Blue, and was dismissed when the town was released.	2d98e7c001
+workforce	economy	works	2 Stone Golems in town work for 13 gold a day and the income shows 2,013; 100 Peasants retired in the field for 500 a day, paid the next morning and kept after loading.	
+attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
+disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
+ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
+quick_savings	scenario	works	S wrote 'P1 Day 3' with a line on the map, a click on End Turn wrote 'P1 End 3', the E key the ordinary autosave. F5 does not reach the test display.	
+movement_bar	scenario	works	Right button: 'Gurnisson, Movement remaining: 1560, Has not visited the Stables this week.'	
+mana_bar	scenario	works	Right button: 'Spell points remaining: 10, Has not used a Magic Well today.'	
+list_reordering	scenario	works	Three heroes: Shift put the second first, Alt exchanged the third with the first. Towns use the same code, not tried.	
+message_settings	scenario	works	The row Messages in the options opened a list of the three reports with check marks.	
+rename_hero	scenario	works	A click on the name asked, 'Bronislaw th' stood on the screen, and the line stops at 12 letters now. The hint shows.	
+rename_town	scenario	works	A click on the name asked, a name of 41 letters was typed and kept.	
+skill_text	scenario	works	Tactics reads 'Army speed +1 instead of deployment', Necromancy names 20 percent and the Ctrl-click.	
+town_training	scenario	works	Hold A: '20 Wood Elves -> Grand Elves 500 gold'; A-click trained 20 Skeletons for 200; the button listed garrison and visitor and took 8610 gold and 5 crystal.	
+manual_vortex	scenario	works	Asked to give 170 points to a hero with 50 of 110, hero then had 220, second click: already used this week.	
+portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Underground (0, 27)', the choice moved the view there.	
+group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
+gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
+spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	bc57af5566
+battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
+universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
+artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
+open_map	scenario	works	A list of the four colours before the first day, only Red marked; the whole map lay open afterwards.	
+endowment	scenario	works	Every seat began with 20 wood and ore, 10 of each rare material and 12,000 gold more: Red 40/20/40/20/25/20/32000.	
+unfortified_towns	scenario	works	No town of the map had a fort on day one, 7 is missing among the buildings of all eight; towns that a map names not tried.	
+secondary_skills	scenario	works	A hero learned twelve skills, the screen showed ten and the other two on the next page; the thirteenth was refused.	
+secondary_skills_scrolling	scenario	works	Page Down showed the last two of twelve skills, Page Up went back, the two arrows stand beside the skills.	
+hidden_skills	scenario	works	Alt listed the two further skills, Shift put the last one first, Ctrl offered Wisdom for Luck and then the next pair. Closing a question goes on to the next.	
+custom_primary	scenario	works	With Advanced Scholar a level banked 1.50 points, two levels 3.00; Shift and a click on Attack spent 2 and raised it from 1 to 3.	
+compact_skill_text	scenario	works	'Negotiate with weaker armies. Surrender cost -60%.' for Expert Diplomacy.	
+terrain_costs	scenario	works	One step over dirt costs 130, 120, 110 and 100 from no Pathfinding to Expert.	
+forced_march	scenario	works	Expert Tactics: Dwarves 6 for 3, Green Dragons 13 for 10, Walking Dead 7 for 4, and no tactics phase.	
+medicine	scenario	works	Expert First Aid: Dwarves 23 health for 20, Green Dragons 183 for 180, Walking Dead unchanged; a tent took 88 to 100 points off a dragon's wound.	
+field_hospital	scenario	works	Expert First Aid without a tent of its own brings one, at level 3 with an own tent two, at level 15 five. The spells of a specialist not tried.	
+first_aid	scenario	works	20 Dwarves fell, 'Xyron saves 12 soldiers', and 92 of 100 stood after the battle.	
+life_relics	scenario	works	Both rings and the vial: Dwarves 24 for 20, Angels 240 for 200, Walking Dead unchanged.	
+elemental_protection	scenario	works	A Curse of a hero with 10 Power lasted 5 rounds on a stack under Advanced Protection from Fire, 10 without.	
+elusive_halflings	scenario	works	A Fireball cast beside 34 Halflings hurt none of them. A spell that a rule casts still reaches them.	
+quiet_shots	scenario	works	A Ballista killed 10 of 34 blinded Halflings, and Blind stayed for its 5 rounds.	
+raising_limit	scenario	works	With 900 Skeleton Warriors exactly 90 Skeletons rose from 4,000 Peasants, a tenth of what stood; 700 with heavy losses raised 198.	
+first_strike	scenario	works	30 Gnoll Marauders struck Angels before their blow ('preempt'). They fell to that blow, so whether they answer once more was not to be seen.	
+return_fire	scenario	works	15 Lizard Warriors shot back at the volley of 40 Wood Elves, and not at the shots of a Ballista.	
+marching	scenario	works	Dwarves alone: 1500 movement without Pathfinding, 1700 with Basic and 1830 with Expert, the numbers of speed 6 and 8.	
+dwelling_limits	scenario	works	900 Pikemen waiting in a town with a citadel were 63 on Monday, three weeks of 21.	
+affiliations	scenario	works	The Enchanter belongs to Tower and the Sharpshooter to Rampart, the Nomad to nobody.	
+extended_training	scenario	works	The Archangel, Titan, Zealot and Sharpshooter have an upgrade now: Supreme Archangel, Lord of Thunder, War Zealot, Arctic Sharpshooter. The training itself only seen for ordinary ones.	
+hero_limit	scenario	works	Red reached five heroes, every further one was refused. The tavern itself not tried.	
+armorer	scenario	works	Pikemen did 1.18 for each of them to Dwarves of a hero with Expert Armorer, 1.5 without the skill.	
+creature_auras	scenario	works	A Hell Baron, a Blood Dragon and a Ghost Behemoth: enemy luck 0 to -2, enemy morale 1 to -1, own luck 0 to 2. On the map not looked at.	
+lone_heroes	scenario	works	A hero gave up the last troop, had 1500 movement the next day (speed 3), and an attack on a band ended at once without a battle, the hero still there.	
+single_slot	scenario	works	The Angelic Alliance and five of its six parts were worn at the same time.	
+resistance_set	scenario	works	The three pieces alone gave 50 percent, 30 of their own and 20 for the set; Expert Resistance reads 30 in its text.	
+signs	scenario	works	The visit asked for a new message, 'Beware of the dragon' was written and came back with the right button.	
+nomads	scenario	works	A player with one hero and no town was still there on day 10 without a warning; without the feature the count of six days began on day 2.	
+extremes	scenario	works	With 24 more of each Green Dragons got a second turn ('High morale enables ...') and a lucky blow in one round; not every blow was lucky. The windows show 3 at most, as before the move.	
+quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
+april_chaos	scenario	works	Goblins belonged to Rampart and Gold Dragons to Inferno, Skeletons have speed 2 and so has what they are trained into now (Sprites), Grand Elves with 24 shots only struck. Stray shots, sounds and the weak Sacrifice not met.	
+computer_battles	scenario	works	Battles of computers were fought out unseen in 1 to 11 rounds in every turn, in a pack where no other rule asks for it.	
+fallen_allies	scenario	works	Of 150 own Pikemen lost 75 rose with Expert and 22 with Basic Necromancy, the 30 dead Peasants did not count.	
+random_wallpaper	scenario	works	Three starts showed other pictures behind the menu and the scenario list, with the ERA logo.	
+spell_bar	scenario	works	In the wide window a click pinned Meteor Shower to place 1, the right button explained it, key 1 cast it for 15 dead Pikemen, Ctrl and a click cleared it. At 800 by 600 there is no room for it.	
+mobile_darkness	scenario	works	Two Darkness Dragons and an end of turn: of 81 squares around the hero the blue player saw 60 after having seen all, the 21 within two squares were gone. Red still saw them.	
+construction	scenario	works	Town Hall and Fort were bought on the same day for 2,500 and 5,000 gold, then everything was red.	
+tavern_preview	scenario	works	The right button on Rion in the tavern showed the sheet with tent, spell book, skills and troops.	
+known_sites	scenario	works	A visited Black Market showed its seven wares with three prices and 'Last seen on day 1', a camp its 2 Naga Queens, a university its four skills, a crypt its three kinds of guards.	
+gem_fixes	scenario	works	Taking a club with 12 Pikemen beside it met the Pikemen first, the pointer was a sword over it; border guards tell whether the tent was visited. Exchange of sets, guild limits and Griffin Cliff not tried.	
+hill_training	scenario	works	The Hill Fort made Sharpshooters of 20 Marksmen for 3,750 gold and of 5 Grand Elves for 656, and offered them the next step.	
+seamanship	scenario	works	On a boat Green Dragons had 27 attack and 21 defense with Expert Navigation, 24 and 18 without; on land nothing was added.	
+sorcery	scenario	works	A Magic Arrow of the same hero did 120 points without the skill and 156 with Expert Sorcery, 30 percent more.	
+winter_guard	scenario	works	The Pikemen around 5 Santa Gremlins had 2 health each, and the line under the mouse forecast 25 damage for their Ice Bolt, five for each.	
+tactical_berserk	scenario	works	A computer's hero with Expert Fire Magic cast Inferno on a stack and Berserk on the same place in the next round. An Inferno aimed between two stacks is never replaced, as before the move.	
+siege_mastery	scenario	works	With Expert Ballistics the keep hit for 24 to 35, 30.9 on average, and the towers for 15.5; the plain numbers are 16 to 32 with 24 and 12. The moat not tried.	
+hero_appearances	scenario	works	The cleric Ingham rides as a man, Adelaide as a woman, with the extra artwork installed.	
+chronicles	scenario	not reached	The eight Heroes Chronicles campaigns are not in this installation.	
+town_services	scenario	works	Advanced Classes: the ~ key opened the menu with Smith, Enchanter and Market of Time, the button beside the town says 'Open town services (~)'. A rule set without any service shows no button.	
+veteran_curses	scenario	works	Magogs with 200,000 experience cast Curse on Dwarves before one of five attacks (50 percent at rank 10, before the resistance of Dwarves), and no Fireball or Death Ripple. Sorrow, Hell Steeds and Cyclopes not looked at.	
+advanced_classes	lessons of a Grandmaster Adventurer	fixed	'Coordinated atta' was cut off. 'Unified attack' fits.	95454e3d84
+advanced_classes	Battlemage	works	Before the first turn an Implosion at 1001 did 3003 and felled 180 Pikemen, and the war cry took their health from 10 to 9.	
+advanced_classes	Hunter	works	Crossbowmen had speed 57 in round one and shot first, and 6 in round two. The line said that the shooters take the first shot.	
+advanced_classes	Druid	works	Stone Skin on a Paladin in one battle came back for two rounds in the next one.	
+advanced_classes	magic artillery of Eagle Eye	works	369 and 712 damage before the first turn, with its line in the log.	
+advanced_classes	aura of a Leader	works	With 5 credits the Crusaders beside it had +5 attack, +5 defense and +2 speed, and lost them when it flew off.	
+advanced_classes	First Aid Tent	works	It healed 280, then up to 489 more, and 27 of 40 Swordsmen were 40 again. 854 were left for the battle.	
+advanced_classes	chests with Nobility and plunder	works	A Grandmaster Adventurer found 3000 extra gold in a chest.	
+advanced_classes	extra lessons with Learning	works	Two gardens taught a Grandmaster one point of knowledge each, and each time 'learns an additional lesson' gave one more.	
+advanced_classes	Market of Time	works	From the town menu Basic Necromancy was forgotten for 1000 gold.	
+advanced_classes	scouts	works	Walking back and forth at level 43 found a lookout and 7933 gold. The other finds were not seen.	
+advanced_classes	estates after a victory	works	8 gems and 1940 gold at level 43.	
+advanced_classes	Diplomacy after a victory	works	5 Medusas offered to join for 1530 gold and did, also twice more.	
+advanced_classes	gold of a Brute	works	The Brute collected 230 gold after the battle.	
+advanced_classes	secret classes of officers	works	The nine classes clicked in the order of the riddle opened the Ancient, 125 credits and a victory the Fire Mage.	
+advanced_classes	clue of an obelisk	not reached	The test map has no obelisk, and none could be placed near the hero.	
+advanced_classes	goblins, regalia, patrols, computer's officers	not reached	Rare draws that did not come up. Read against the first version, the odds and amounts are the same.	
+advanced_classes	a network game	not reached	Needs a second person.	
+random_laws	world	works	Without the picker the map drew Darkness and a Capitol in every town. With it, two laws were marked for the pool and both were enacted. Under Darkness one step hid 460 of 626 squares from a rival. A Learning Stone taught the same hero again in month two.	
+foundation	scenario	works	The other button of the results fought a battle again, after a victory with losses and after a defeat. Troops, ranks, mana, machines, Commander, Henchman and hero were as before the first fight, and the last fight alone gave its 3124 experience.	
+original_fixes	scenario	works	Muted messages: the Quick Combat prompt was muted after a save. With the switch off a load of that save asked again, with it on it stayed quiet.	
+original_fixes	world	works	Haunted house: with the switch off the people asked for 500 gold, with it on the smithy was gone at once and the gold stayed at 220 000.	
+foundation	panel beside a question	fixed	A find or the day stood in the lower right panel while a place asked. The Colosseum of the Magi and the School of Wizardry now ask beside the hero.	d15f391337
+foundation	damage at the limit of 32 bits	fixed	2147483647 damage on 234 wounded Skeletons added creatures. All 234 perish now.	c89f5784e5
+foundation	cheat for whole towns	fixed	It stayed on after a load. The town with 12 buildings was not filled up again.	2a70ac6989
+foundation	Faerie Dragons without a hero	fixed	Key F ended the game. In a town without a hero 30 of them cast Chain Lightning for 6050.	2de62de3d7
+foundation	bonuses of a campaign	fixed	The Lookout Tower had no picture. It has one, seen in a campaign made for it.	30eaa67ac8
+foundation	giant random map	fixed	252 by 252 with two levels, 44 towns, four for each player: Mixed Neutrals stopped with 'execution budget exhausted' on the first day. Now eight days pass without an error, and the game loads again.	c6b0c9edff
+foundation	order of turns	works	In 110 turns of battles with equal speeds, summons, Blind and Medusas the forecast named the stack that came next. A stack woken by a blow enters it with that blow. The bar itself needs 1076 by 630 pixels and was not seen.	
+foundation	menus	works	Between the main menu, New Game, Load Game and Campaign the list of buttons changed once, without a flash in pictures 35 ms apart.	
+foundation	flight, main menu, load	works	Four times in a row: a battle left, the main menu, a saved game loaded.	
+foundation	hot seat	works	A large and a small message right after the change of turn left nothing behind on the stars.	
+original_fixes	economy	works	Mithril of an estate: with the switch on the list says 30% a day at 3 Luck, and 90% at 9 Luck with it off.	
+original_fixes	scenario	works	Hints of the System Options: with the switch off "Quit to Deskop", the hotkey on the same line and "?Save the current game", with it on all three in order.	
+original_fixes	battle	works	Damage in the log: Armageddon with a Ring of the Magi killed 93 of 150 Pikemen. The log said 620 damage with the switch off and 930 with it on.	
+original_fixes	battle	works	Spells on a stack: a right click on them opened a box with their pictures. With the switch on it described Advanced Protection from Water and Expert Bless.	
+original_fixes	battle	works	Skeleton Transformer: 18 Goblins became skeletons without their three banners. With the switch on the skeletons of 33 Troglodytes had all three. Their experience was zero in both cases.	
+original_fixes	battle	works	Making room for new troops: 10 Pikemen came back from the upper row with 0 of 3000 experience and a stack with banners could not be moved. With the switch on both stacks went up and came back with all they had.	
+original_fixes	world	works	Troops left behind: 100 Cavaliers were 110 after a week and under Visions in the mood for a fight. With the switch on they were 100 and willing to join.	
+original_fixes	world	works	Warlord's Banners of a computer player: of six the best hero kept one and the second got five. With the switch on the best kept seven of nine and the second got two.	
+original_fixes	world	works	Forbidden spells: with Town Portal, Fly, Slow and Haste forbidden, heroes of the computer still learned them. With the switch on they learned none of the four but Cure, and without the ban Town Portal and Fly.	
+original_fixes	heroes	works	Commander's spell: an Archmage with Fireball chosen had the text of Lightning Strike. With the switch on the sheet showed the picture and the text of Fireball.	
+original_fixes	heroes	works	Skills of an artifact: no line for the Precious Longsword and "2 (+2)" for a Centaur's Axe beside it. With the switch on 6 -3 -3 -3, and 2 (-4) 0 (+3) 0 (+3) 0 (+3) for the axe.	
+original_fixes	heroes	works	Collar of Conjuring: with Alternative Spell Duration a second line says that spells last as if the hero had 5 more Power. The ring and the cape have the same rule and were not opened.	
+original_fixes	heroes	works	Spell book of Advanced Classes: a Grandmaster read "1800 HP of upgraded elementals" on the map and "levels 1-5" for Clone without Water Magic. With the switch on "1800 HP of elementals" and "level 1 to 4".	
+original_fixes	heroes	works	Boarding with Land Navigation and Advanced Classes: 0 of 1560 movement points were left. With the switch on 860, after 600 for the boat and 100 for the step.	
+stack_experience	battle	fixed	The Skeleton Transformer took experience and banners off troops that were put in and taken back unchanged. Now three stacks came back with 3000, 4000 and 5000 experience and five banners, also into other places.	fa4cb7aa0d
+advanced_classes	heroes	fixed	The line with the primary skills of an artifact was an empty line in the box on the hero screen. A Centaur's Axe and a Titan's Gladius have it again.	a08a457523

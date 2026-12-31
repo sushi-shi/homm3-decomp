@@ -93,6 +93,8 @@ protected:
 
 public:
     std::string get_completion_text() const { return shown_text(MAP_TEXT_COMPLETION); }
+    // Suffix giving the number of days left to finish the quest.
+    std::string get_deadline_text() const;
 
 protected:
     // One of the formats of seerhut.txt with what this quest asks for.
@@ -101,9 +103,6 @@ protected:
     // the default in the selected language, although the saved game holds it in
     // that of the game's start.
     std::string shown_text(EMapText kind) const;
-
-    // Suffix giving the number of days left to finish the quest.
-    std::string get_deadline_text() const;
 };
 
 #endif

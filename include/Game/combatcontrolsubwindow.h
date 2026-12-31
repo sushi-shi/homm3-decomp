@@ -13,6 +13,7 @@ class type_func_button;
 class iconWidget;
 class textWidget;
 class army;
+namespace Era { struct PanelParts; }
 
 // The combat controls and the placement bar share seven commands. Only
 // the combat controls add the message log and its scroll buttons.
@@ -97,10 +98,12 @@ public:
 
     bool m_shown;
     i32 m_viewLevel;
+    Era::PanelParts* m_parts;       // what a mod adds, or NULL
 
     TCombatCreatureSubWindow(i32 x, i32 y, i32 w, i32 h,
                              heroWindow* parent, i32 view_level);
     virtual ~TCombatCreatureSubWindow();
+    void detach();
     void Update(const army& info, const hero* owner);
     void Show();
     void UnShow();

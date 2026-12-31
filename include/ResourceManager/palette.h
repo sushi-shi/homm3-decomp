@@ -77,6 +77,9 @@ public:
         blue_mask = blue;
     }
 
+    // One color in the format of the display.
+    static u16 Pixel(u8 red, u8 green, u8 blue);
+
     u16 Palette[PALETTE_COLOR_COUNT];
 
 private:

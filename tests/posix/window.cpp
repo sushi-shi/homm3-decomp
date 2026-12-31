@@ -25,8 +25,8 @@
 
 namespace {
 
-using platform::window::kHeight;
-using platform::window::kWidth;
+const i32 kWidth = platform::ScreenFormat().width;
+const i32 kHeight = platform::ScreenFormat().height;
 
 void fill(i32 left, i32 top, i32 width, i32 height, u16 color)
 {

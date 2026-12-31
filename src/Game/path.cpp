@@ -1,5 +1,7 @@
 #include "army.h"
 #include "cmbtmgr.h"
+#include "era.h"
+#include "era_repairs.h"
 #include "findpath.h"
 #include "hexcell.h"
 #include "terrain.h"
@@ -23,6 +25,8 @@ i32 army::FindPath(i32 fpTargetCellIndex, i32 maxMoves, bool bMoveUnlimited, boo
 bool army::ValidPath(i32 destIndex, bool bLiteralTest)
 {
     if (!combatManager::ValidHex(destIndex))
+        return false;
+    if (Era::plugins() && !Era::hasAttackSpace(*this, destIndex))
         return false;
     if (!FindPath(destIndex, GetSpeed(), false, bLiteralTest))
         return false;

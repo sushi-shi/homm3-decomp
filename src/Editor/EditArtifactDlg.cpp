@@ -91,7 +91,7 @@ bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
         if (combination == NO_ARTIFACT_COMBINATION)
             return true;
         TSlotClassCounts slotClassCounts(_m_slotClassCounts);
-        const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
+        const std::bitset<kNumArtifactTypes>& components = combinationComponents(combination);
         for (u32 component = 0; component < kNumArtifacts; component++) {
             if (!components[component])
                 continue;

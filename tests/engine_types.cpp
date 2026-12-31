@@ -1,6 +1,7 @@
 #include "army.h"
 #include "castle.h"
 #include "findpath.h"
+#include "event_record.h"
 #include "game.h"
 #include "netmsg.h"
 #include "victorylossconditions.h"
@@ -12,6 +13,22 @@ namespace {
 // A map point's bit-fields take two shorts, as Visual C++ lays them out;
 // saved games write it and the records around it with sizeof.
 static_assert(sizeof(type_point) == 4);
+
+// WoG hero equipment keeps Complete's 19 slots and 64 backpack entries.
+static_assert(kNumArtifactSlots == 19 && HERO_BACKPACK_CAPACITY == 64);
+static_assert(sameType<decltype(&game::readMapHeroSetups), bool (game::*)(TAbstractFile*, i32)>);
+
+// A cell reference and a template reference keep their original width.
+static_assert(sizeof(NewmapCell::object_type_index) == 2);
+static_assert(sizeof(CObjectType::m_mapTypeId) == 2);
+static_assert(sizeof(NewmapCell::TObjectCell) == 4);
+static_assert(sameType<decltype(&NewfullMap::setObjectType),
+                       bool (NewfullMap::*)(CObject*, i32, i32, i32)>);
+
+// Extended Object Limits allows 65535 boats. A replay refers to a slot,
+// which remains stable even when the vector moves.
+static_assert(sameType<decltype(boat::id), u16>);
+static_assert(sameType<decltype(type_record_hide_boat::m_boatId), i32>);
 
 // The game stores the two town upgrades in separate bytes.
 static_assert(sizeof(VictoryConditionStruct::HallLevel) == 1);

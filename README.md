@@ -149,6 +149,21 @@ in that language. [How to make a language pack](docs/localization.md#language-pa
 A map can carry its texts in several languages.
 [How to translate a map](docs/map-texts.md#translate-a-map)
 
+## ERA and WoG rules
+
+The game can also play by the rules of the mods Wake of Gods and ERA:
+commanders, stack experience, adventure caves, hero careers, more creatures and
+objects on random maps, and much more. They are 339 features, each of them a
+script that you can switch on or off. They are all off until you choose a
+profile: without one, the game plays like the original.
+
+The [launcher](launcher/README.md) has the profiles and starts the game with the
+one that you choose. Each profile has its own saved games.
+
+- [How to play with the rules](launcher/PLAYING.md)
+- [How the rules work, and how to build them](era/README.md)
+- [How to write a rule](era/AUTHORING.md)
+
 ## Build
 
 | Command | Result |
@@ -157,6 +172,7 @@ A map can carry its texts in several languages.
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html` with the editors' pages, and their tests |
 | `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
+| `nix build .#era-pack` | The scripts of the [ERA and WoG rules](era/README.md) for every system: `result/era.pack` |
 | `nix run .#map-editor` | Linux: builds and starts the [map editor](docs/editors.md#the-map-editor) |
 | `nix run .#campaign-editor` | Linux: builds and starts the [campaign editor](docs/editors.md#the-campaign-editor) |
 | `nix run .` or `nix run . -- all` | The game and the editors for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |
@@ -187,6 +203,8 @@ says how to build the original editors.
 | [src/CampaignEditor](src/CampaignEditor) | The [campaign editor](docs/editors.md#the-campaign-editor) |
 | [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
+| [era](era) | The [ERA and WoG rules](era/README.md): the scripts, the tools that check and pack them, and their runtime |
+| [launcher](launcher) | The [launcher](launcher/README.md) for playing with these rules |
 | [include](include) | Headers |
 | [vendor](vendor) | zlib |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |

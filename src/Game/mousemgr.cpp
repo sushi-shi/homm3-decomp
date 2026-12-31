@@ -7,6 +7,8 @@
 #include "mousemgr.h"
 
 #include "bitmap16.h"
+#include "era_display.h"
+#include "era_map_drag.h"
 #include "kbwin.h"
 #include "resourcemanager.h"
 #include "screen.h"
@@ -207,6 +209,9 @@ static bool InUpdate = false;
 //   +-----+       +-----+            |  +--+---+
 //                                    +--+--+new|
 //                                    +--+------+
+//
+// The rectangles are the game's. On the front buffer they lie fieldLeft and
+// fieldTop further, where the wide display has the field.
 void mouseManager::Update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
@@ -246,21 +251,27 @@ void mouseManager::Update(bool bForceIt)
     new_rect.top = ImageY;
     new_rect.right = ImageX + Sprite->GetWidth();
     new_rect.bottom = ImageY + Sprite->GetHeight();
-    if (new_rect.left < 0)
-        new_rect.left = 0;
-    if (new_rect.top < 0)
-        new_rect.top = 0;
-    if (new_rect.right > SCREEN_WIDTH)
-        new_rect.right = SCREEN_WIDTH;
-    if (new_rect.bottom > SCREEN_HEIGHT)
-        new_rect.bottom = SCREEN_HEIGHT;
+    const i32 left = Era::fieldLeft();
+    const i32 top = Era::fieldTop();
+    if (new_rect.left < -left)
+        new_rect.left = -left;
+    if (new_rect.top < -top)
+        new_rect.top = -top;
+    if (new_rect.right > SCREEN_WIDTH + left)
+        new_rect.right = SCREEN_WIDTH + left;
+    if (new_rect.bottom > SCREEN_HEIGHT + top)
+        new_rect.bottom = SCREEN_HEIGHT + top;
 
     if (new_rect.left >= LastDraw.right
             || new_rect.right <= LastDraw.left
             || new_rect.top >= LastDraw.bottom
             || new_rect.bottom <= LastDraw.top) {
-        SaveAndDraw(lpFrontBuffer, MouseWorkSurface, new_rect, ImageX, ImageY);
-        RestoreUnderlying(lpFrontBuffer, LastDraw);
+        RECT front_rect = new_rect;
+        platform::offsetRect(&front_rect, left, top);
+        SaveAndDraw(lpFrontBuffer, MouseWorkSurface, front_rect, ImageX + left, ImageY + top);
+        front_rect = LastDraw;
+        platform::offsetRect(&front_rect, left, top);
+        RestoreUnderlying(lpFrontBuffer, front_rect);
 
         RECT copy_rect;
         copy_rect.left = 0;
@@ -272,13 +283,15 @@ void mouseManager::Update(bool bForceIt)
     } else {
         RECT screen_rect;
         platform::unionRect(&screen_rect, &new_rect, &LastDraw);
+        RECT front_rect = screen_rect;
+        platform::offsetRect(&front_rect, left, top);
 
         RECT work_rect;
         work_rect.left = 0;
         work_rect.top = 0;
         work_rect.right = screen_rect.right - screen_rect.left;
         work_rect.bottom = screen_rect.bottom - screen_rect.top;
-        platform::blitSurface(MouseWorkSurface, work_rect, lpFrontBuffer, screen_rect);
+        platform::blitSurface(MouseWorkSurface, work_rect, lpFrontBuffer, front_rect);
 
         RECT old_rect;
         old_rect = LastDraw;
@@ -291,7 +304,7 @@ void mouseManager::Update(bool bForceIt)
             new_rect, ImageX - screen_rect.left,
             ImageY - screen_rect.top);
 
-        platform::blitSurface(lpFrontBuffer, screen_rect, MouseWorkSurface, work_rect);
+        platform::blitSurface(lpFrontBuffer, front_rect, MouseWorkSurface, work_rect);
     }
 
     InUpdate = false;
@@ -301,8 +314,8 @@ void mouseManager::Update(bool bForceIt)
 void mouseManager::MouseCoords(i32& x, i32& y)
 {
     platform::ScreenPoint point = platform::pointerPosition();
-    x = point.x & ~1;
-    y = point.y;
+    x = (point.x & ~1) - Era::fieldLeft();
+    y = point.y - Era::fieldTop();
 }
 
 // Save the exposed background at (0,0). Clipping the pointer at the
@@ -357,11 +370,23 @@ void mouseManager::ShowPointer(bool force)
     }
 }
 
+// The pointer as it is before a drag of the map. CheckUpdate can run on
+// another thread while the map handles the right button.
+void mouseManager::GetPointerState(i32& x, i32& y, i32& frame, EPointerSet& set)
+{
+    TCSLock lock(&CriticalSection);
+    x = CurrentX;
+    y = CurrentY;
+    frame = Frame;
+    set = Set;
+}
+
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
     i32 x, y;
     MouseCoords(x, y);
+    Era::holdPointer(x, y);
     CurrentX = x;
     CurrentY = y;
 }
@@ -380,8 +405,8 @@ void mouseManager::CheckUpdate()
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
         if (platform::onWindowThread()) {
-            if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
-                || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
+            if (CurrentX < -Era::fieldLeft() || CurrentX >= SCREEN_WIDTH + Era::fieldLeft()
+                || CurrentY < -Era::fieldTop() || CurrentY >= SCREEN_HEIGHT + Era::fieldTop()) {
                 if (!SystemPointerIsOn) {
                     ShowSystemCursor(true);
                     SystemPointerIsOn = true;

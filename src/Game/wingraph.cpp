@@ -1,13 +1,18 @@
 #include "prefs.h"
 
 #include "platform.h"
+#include <stdlib.h>
 #include <string.h>
 
 #include "wingraph.h"
 
 #include "bitmap16.h"
+#include "era.h"
+#include "era_display.h"
+#include "era_profile.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "modpicture.h"
 #include "mousemgr.h"
 #include "palette.h"
 #include "resourcemanager.h"
@@ -16,7 +21,9 @@
 #include "soundmgr.h"
 #include "winmgr.h"
 #include "Platform/Clock.h"
+#include "Platform/Program.h"
 #include "Platform/Sound.h"
+#include "Platform/Window.h"
 
 // The display supplies all three color masks when it is created.
 platform::ColorMasks PixelFormat = { 0, 0, 0 };
@@ -29,8 +36,44 @@ platform::Surface SaveMouseSurface = NULL;
 platform::Surface MouseWorkSurface = NULL;
 
 // InitWin and the window manager's screen bitmap both refer to the back
-// buffer.
+// buffer, or on ERA's wide display to its field.
 Bitmap16Bit InitWin(0, 0);
+
+namespace Era {
+static bool s_wide;
+// The back buffer of the wide display.
+static Bitmap16Bit s_display(0, 0);
+// Some effects of the game address pixels as y * 800 + x. The field keeps
+// that stride, and what the game shows of it is copied to the display.
+static Bitmap16Bit* s_field;
+
+i32 fieldLeft() { return s_wide ? (WideWidth - SCREEN_WIDTH) / 2 : 0; }
+i32 fieldTop() { return s_wide ? (WideHeight - SCREEN_HEIGHT) / 2 : 0; }
+Bitmap16Bit* battleDisplay() { return s_wide && lpBackBuffer ? &s_display : NULL; }
+
+void chooseDisplay()
+{
+    if (platform::environment("H3ERA_WIDE_BATTLES") != "1" || !moddedProfile())
+        return;
+    const platform::DisplayRoom room = platform::openingDisplayRoom(false);
+    if (!gConfig.wc.bFullScreen && room.width > 0
+        && (room.width < WideWidth || room.height < WideHeight)) {
+        report("The desktop is too small for 1280 x 720. Using the normal game window.");
+        return;
+    }
+    s_wide = true;
+}
+
+void updateMargin(i32 x, i32 y, i32 width, i32 height)
+{
+    if (!battleDisplay())
+        return;
+    RECT rect = { x, y, x + width, y + height };
+    gpMouseManager->Disable();
+    RobAppBlit(&rect);
+    gpMouseManager->Enable();
+}
+}
 
 // The player and game palettes are loaded before the first dialog.
 TPalette16* gPlayerPalette;
@@ -56,6 +99,12 @@ void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
            32 * 3);
 }
 
+void SetPlayerPaletteColors(const char* picture, i32 whichPlayer)
+{
+    ResourceManager::ColorModPicture(picture, gPlayerPalette24->Palette + 32 * 3,
+                                     &gPlayerPalette->Palette[whichPlayer * 32]);
+}
+
 // Copy the changed part of the back buffer to the display. If the pointer
 // overlaps it, save the pixels underneath, draw the pointer for the copy,
 // then put the original pixels back.
@@ -67,10 +116,15 @@ void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
 //     +--------+-----+  |       |        |
 //              +--------+       +--------+
 //               LastDraw        # overlap
+//
+// On ERA's wide display the changed part may lie beside the field. Both
+// rectangles are the field's, and move by left and top to the display's.
 void RobAppBlit(tagRECT* comb_rect)
 {
     RECT pointerRect;
     RECT sourceRect;
+    RECT changed;
+    RECT pointer;
 
     if (platform::isMinimized())
         return;
@@ -81,31 +135,49 @@ void RobAppBlit(tagRECT* comb_rect)
         || comb_rect->bottom <= comb_rect->top)
         return;
 
-    if (gpMouseManager->LastDraw.right <= comb_rect->left
-        || comb_rect->right <= gpMouseManager->LastDraw.left
-        || gpMouseManager->LastDraw.bottom <= comb_rect->top
-        || comb_rect->bottom <= gpMouseManager->LastDraw.top) {
-        platform::blitSurface(lpFrontBuffer, *comb_rect, lpBackBuffer, *comb_rect);
+    changed = *comb_rect;
+    pointer = gpMouseManager->LastDraw;
+    const i32 left = Era::fieldLeft();
+    const i32 top = Era::fieldTop();
+    Bitmap16Bit& buffer = Era::s_wide ? Era::s_display : InitWin;
+    if (Era::s_wide) {
+        const RECT bounds = { -left, -top, SCREEN_WIDTH + left, SCREEN_HEIGHT + top };
+        platform::intersectRect(&changed, comb_rect, &bounds);
+        if (platform::isRectEmpty(&changed))
+            return;
+        const RECT field = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
+        RECT inField;
+        platform::intersectRect(&inField, comb_rect, &field);
+        if (!platform::isRectEmpty(&inField))
+            Era::s_field->Draw(inField.left, inField.top, inField.right - inField.left,
+                               inField.bottom - inField.top, &buffer,
+                               inField.left + left, inField.top + top, false);
+        platform::offsetRect(&changed, left, top);
+        platform::offsetRect(&pointer, left, top);
+    }
+
+    if (pointer.right <= changed.left || changed.right <= pointer.left
+        || pointer.bottom <= changed.top || changed.bottom <= pointer.top) {
+        platform::blitSurface(lpFrontBuffer, changed, lpBackBuffer, changed);
     } else {
         while (gpMouseManager->isBusy())
             ;
-        platform::intersectRect(&pointerRect, comb_rect, &gpMouseManager->LastDraw);
+        platform::intersectRect(&pointerRect, &changed, &pointer);
         sourceRect = pointerRect;
-        platform::offsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
-                   -gpMouseManager->LastDraw.top);
+        platform::offsetRect(&sourceRect, -pointer.left, -pointer.top);
         platform::blitSurface(SaveMouseSurface, sourceRect, lpBackBuffer, pointerRect);
         const bool showsPointer = gpMouseManager->IsVis() && gpMouseManager->Sprite
             && gpMouseManager->GetFrame() >= 0;
         if (showsPointer)
             gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
-                pointerRect.left - gpMouseManager->ImageX,
-                pointerRect.top - gpMouseManager->ImageY,
+                pointerRect.left - left - gpMouseManager->ImageX,
+                pointerRect.top - top - gpMouseManager->ImageY,
                 pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
-                InitWin.GetMap(),
-                pointerRect.left, pointerRect.top, InitWin.GetWidth(),
-                InitWin.GetHeight(), InitWin.GetPitch(), false, true);
+                buffer.GetMap(),
+                pointerRect.left, pointerRect.top, buffer.GetWidth(),
+                buffer.GetHeight(), buffer.GetPitch(), false, true);
 
-        platform::blitSurface(lpFrontBuffer, *comb_rect, lpBackBuffer, *comb_rect);
+        platform::blitSurface(lpFrontBuffer, changed, lpBackBuffer, changed);
 
         if (showsPointer)
             platform::blitSurface(lpBackBuffer, pointerRect, SaveMouseSurface, sourceRect);
@@ -118,9 +190,18 @@ void InitGraphics()
     lpFrontBuffer = platform::openScreen(&PixelFormat);
     ResourceManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
 
-    lpBackBuffer = platform::createSurface(SCREEN_WIDTH, SCREEN_HEIGHT);
+    lpBackBuffer = platform::createSurface(Era::displayWidth(), Era::displayHeight());
     const platform::SurfacePixels surface = platform::surfacePixels(lpBackBuffer);
-    InitWin.reference(surface.width, surface.height, surface.pitch, surface.pixels);
+    if (Era::s_wide) {
+        Era::s_display.reference(surface.width, surface.height, surface.pitch, surface.pixels);
+        Era::s_display.FillRect(0, 0, surface.width, surface.height, 0);
+        Era::s_field = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
+        Era::s_field->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+        InitWin.reference(SCREEN_WIDTH, SCREEN_HEIGHT, Era::s_field->GetPitch(),
+                          Era::s_field->GetMap());
+    } else {
+        InitWin.reference(surface.width, surface.height, surface.pitch, surface.pixels);
+    }
 
     // The pointer image, drawn with cyan as its transparent colour.
     MouseSurface = platform::createSurface(64, 64);
@@ -143,6 +224,8 @@ void CleanUpWinGraphics()
     platform::releaseSurface(MouseWorkSurface);
     lpFrontBuffer = lpBackBuffer = NULL;
     MouseSurface = SaveMouseSurface = MouseWorkSurface = NULL;
+    delete Era::s_field;
+    Era::s_field = NULL;
     platform::setFullScreen(false);
 }
 
@@ -165,6 +248,10 @@ void SetFullScreenStatus(i32 bFullScreenOn)
         platform::pauseMusic(MP3stream, false);
     VideoResume();
     platform::sleep(100);
-    gpWindowManager->UpdateScreen();
+    if (Era::battleDisplay())
+        Era::updateMargin(-Era::fieldLeft(), -Era::fieldTop(), Era::displayWidth(),
+                          Era::displayHeight());
+    else
+        gpWindowManager->UpdateScreen();
     WritePrefs();
 }

@@ -9,6 +9,7 @@
 
 #include "armygrp.h"
 #include "creaturetype.h"
+#include "era_strikes.h"
 #include "herospec.h"
 #include "monframeinfo.h"
 #include "path.h"
@@ -280,9 +281,11 @@ public:
 
     army();
     void Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, ECombatSide side,
-              i32 inIndex, i32 iGridIndex, i32 iOrigPos);
+              i32 inIndex, i32 iGridIndex, i32 iOrigPos,
+              const TCreatureTypeTraits* traits = NULL, bool keepSpawn = false);
     void initialize(TCreatureType type, i32 number, const hero* owner,
-                    ECombatSide new_group, i32 new_index, i32 new_grid_index);
+                    ECombatSide new_group, i32 new_index, i32 new_grid_index,
+                    const TCreatureTypeTraits* traits = NULL);
     void InitClean();
     void LoadResources();
     void ResetRound();
@@ -300,25 +303,33 @@ public:
     bool attack_hex(i32 hex, bool restore_facing);
 
 private:
-    bool do_attack(army* armyToAttack, ECombatDirection direction);
+    bool do_attack(army* armyToAttack, ECombatDirection direction,
+                   Era::StrikeRole role = Era::StrikeOrdinary, i32 ordinal = 1);
 
 public:
     void do_attack(ECombatDirection direction);
+    void changeForm(TCreatureType form, i32 count);
 
     void do_multi_head_attack(u32 attackMask, i32* damage, i32* killed,
-                              i32* fire_damage);
+                              i32* fire_damage, const army* primary,
+                              i32* landedBase = NULL);
 
 private:
     // One volley.
-    void range_attack(army* armyToAttack);
+    void range_attack(army* armyToAttack, Era::StrikeRole role = Era::StrikeOrdinary, i32 ordinal = 1);
 
 public:
     void range_attack();
+    void openingShot(army* target);
+    // One more shot or blow of the ERA rules, without an order.
+    void shootAt(army* target);
+    void followUp(army* target);
     void AttackWall(i32 iTargetGridIndex);
     void Turn(bool play_animation);
     bool NeedToTurn(ECombatDirection direction) const;
     bool can_cast_resurrect(i32 hex) const;
     bool can_cast_resurrect() const;
+    i32 resurrection_power() const;
     bool can_cast_spell(i32 hex) const;
     bool can_retaliate(const army& attacker) const;
     bool can_shoot(const army* excluded) const;
@@ -369,6 +380,12 @@ public:
     ECombatSide get_owning_side() const;
     ECombatSide get_controlling_side() const;
     SpellID get_dragon_spell() const { return SpellID(m_faerieDragonSpell); }
+    struct SpellStrength {
+        TSkillMastery mastery;
+        i32 minimum;
+        i32 maximum;
+    };
+    SpellStrength get_creature_spell_strength() const;
     hero* get_owner() const;
     hero* get_controller() const;
     inline double get_defense_damage_modifier(
@@ -408,7 +425,8 @@ public:
     bool ValidFlight(i32 destIndex, bool bLiteralTest) const;
     i32 ValidRange(i32 destIndex);
     i32 DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
-                    bool bIsShot);
+                    bool bIsShot, bool indirect = false,
+                    i32* landedBase = NULL, i32 base = 0);
     i32 Damage(i32 damage);
     i32 ComputeBaseDamage(bool simulate_only) const;
     i32 ComputeAttackerDamageBonuses(i32 base_damage,
@@ -452,6 +470,9 @@ public:
     i32 MidX() const;
     bool Is(u32 attribute) const;
     bool is_in_area_highlight() const;
+    // BattleQueue uses the same outline without starting a spell's fidget
+    // animation. Castle towers need no creature sprite for this.
+    void set_queue_outline(bool show) { is_area_effect_target = show; }
     i32 OffsetToFront(ECombatDirection direction = COMBAT_DIRECTION_NONE) const;
     void ProcessDeath(i32 bFadeElementals);
     i32 OtherArmyAdjacent(i32 OAgroup, i32 OAindex);
@@ -479,6 +500,7 @@ public:
     bool IsIncapacitated() const;
     // NextArmy checks this before testing for incapacitation.
     bool was_reset_this_round() const { return reset_this_round; }
+    // Reads the luck of the next attack and leaves none for the usual roll.
     void SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
                  const armyGroup* otherGroup, TSpecialTerrainType magicTerrain);
@@ -488,6 +510,8 @@ public:
                    const armyGroup* otherGroup, TSpecialTerrainType magicTerrain,
                    bool hasAngelicAlliance);
     i32 GetMorale(bool apply_limits) const;
+    void adjustBattleMorale(i32 by) { iMorale+=by; }
+    void setBattleLuck(i32 luck) { iLuck=luck; }
     i32 GetSpeed() const;
 
     i32 get_backlash_chance() const;
@@ -499,8 +523,9 @@ private:
 
     void animate_missile(army* armyToAttack);
     void do_fire_shield(i32 damage);
+    void stare(army* target, i32 stares);
     void do_post_attack(army* target, i32 iDamage, i32 iKilled,
-                        i32 total_life);
+                        i32 total_life, bool special);
     void DoHydraAttack(i32 direction);
     bool find_flyer_attack_cell(i32 start, i32 target) const;
     bool find_flyer_attack_cell(i32 target) const;
@@ -526,8 +551,7 @@ private:
 
 inline bool army::can_cast_resurrect() const
     {
-        return (armyType == eCreatureArchangel
-                || armyType == eCreaturePitFoe)
+        return (resurrection_power() > 0 || armyType == eCreaturePitFoe)
                && sMonInfo.m_numSpells > 0;
     }
 
@@ -615,12 +639,15 @@ inline ECombatSide army::get_controlling_side() const
 
 inline const char* army::GetName() const
     {
-        return GetArmyName(armyType, numTroops);
+        return GetName(numTroops);
     }
 
 inline const char* army::GetName(i32 count) const
     {
-        return GetArmyName(armyType, count);
+        // A rule can rename a stack for the battle. The table still has the
+        // name of the creature then.
+        const char* name = count == 1 ? sMonInfo.m_name : sMonInfo.m_plural_name;
+        return name ? name : GetArmyName(armyType, count);
     }
 
 // External readers use the getter.

@@ -35,8 +35,6 @@ enum EResourceType {
     RType_palette = 96
 };
 
-// Resource names fit an 8.3 filename and its terminator. Dispose drops
-// a reference and handles removal from the cache.
 // Exchange two values. A language switch exchanges the contents of two
 // copies of a resource, so that every holder of the cached one sees the
 // other language.
@@ -48,9 +46,12 @@ inline void swap_resource_value(T& first, T& second)
     second = value;
 }
 
+// Resource names fit the 15 letters of an archive entry and the terminator;
+// the mods use names longer than 8.3. Dispose drops a reference and handles
+// removal from the cache.
 class resource {
 public:
-    typedef char TResourceName[13];
+    typedef char TResourceName[16];
 
     resource(const char* newName, EResourceType newType);
     virtual ~resource();

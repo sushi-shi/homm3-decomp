@@ -1,0 +1,15 @@
+#ifndef HOMM3_ERA_BATTLE_H
+#define HOMM3_ERA_BATTLE_H
+
+class army;
+class combatManager;
+class hero;
+struct type_point;
+
+namespace Era {
+bool bitmapAvailable(const char* name);
+int armor(const army* enemy, const army* target, int defense);
+// WOG_CheckIfHexIsFree of script 9000: no stack, obstacle, wall or moat.
+bool openHex(combatManager& battle, int hex);
+}
+#endif

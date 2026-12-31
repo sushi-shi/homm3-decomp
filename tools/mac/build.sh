@@ -22,6 +22,8 @@ ffmpeg=8.1
 ffmpeg_sha256=b072aed6871998cce9b36e7774033105ca29e33632be5b6347f3206898e0756a
 imgui=1.93.1
 imgui_sha256=ab054563b427b32d3096a1bd975813d355aaabecfeb537f13cfda9d1dedfe2af
+luau=0.751
+luau_sha256=d3646b335c301c2a178ebf4569d4e850941a98ae0a48c53e23d60ce002302112
 export MACOSX_DEPLOYMENT_TARGET=11.0
 
 architectures=("$(uname -m)")
@@ -69,7 +71,7 @@ build_ffmpeg() {
         --enable-static --disable-shared \
         --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
         --enable-demuxer=smacker,bink,mp3 \
-        --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
+        --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3,mjpeg,bmp \
         --enable-parser=mpegaudio \
         --enable-protocol=file
       make -j"$(sysctl -n hw.ncpu)" install
@@ -87,7 +89,7 @@ build_ffmpeg() {
 }
 
 # A finished build of the same versions is used again.
-stamp="SDL $sdl, FFmpeg $ffmpeg, Dear ImGui $imgui"
+stamp="SDL $sdl, FFmpeg $ffmpeg with pictures, Dear ImGui $imgui, Luau $luau"
 if [ "$(cat "$libraries/versions" 2> /dev/null)" != "$stamp" ]; then
   rm -rf "$libraries"
   mkdir -p "$libraries"
@@ -96,10 +98,13 @@ if [ "$(cat "$libraries/versions" 2> /dev/null)" != "$stamp" ]; then
   # The editors' dialogs compile Dear ImGui from its source.
   source_of "https://github.com/ocornut/imgui/archive/refs/tags/v$imgui.tar.gz" "$imgui_sha256"
   mv "$work/imgui-$imgui" "$libraries/imgui"
+  # Luau runs the rules of ERA and WoG (era/README.md).
+  source_of "https://github.com/luau-lang/luau/archive/refs/tags/$luau.tar.gz" "$luau_sha256"
+  mv "$work/luau-$luau" "$libraries/luau"
   echo "$stamp" > "$libraries/versions"
 fi
 
-cmake --preset mac -DHOMM3_LIBRARIES="$libraries" -DHOMM3_IMGUI="$libraries/imgui" \
+cmake --preset mac -DHOMM3_LIBRARIES="$libraries" -DHOMM3_IMGUI="$libraries/imgui" -DHOMM3_LUAU="$libraries/luau" \
   -DCMAKE_OSX_ARCHITECTURES="$(IFS=';'; echo "${architectures[*]}")"
 cmake --build --preset mac "$@"
 echo "Built $PWD/build/mac/Game/Heroes III.app"

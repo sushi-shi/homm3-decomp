@@ -1,9 +1,14 @@
 // What Linux and the Mac do alike.
+#include "../Host.h"
 #include "../System.h"
+#include "Desktop.h"
 
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
 #include <execinfo.h>
 #include <fcntl.h>
 #include <iterator>
@@ -43,6 +48,15 @@ bool holdFile(const std::string& hostPath)
         return true;
     close(descriptor);
     return false;
+}
+
+// The new program takes this one's process, whose descriptors close.
+void startAgain(char** arguments)
+{
+    const std::filesystem::path program = desktop::programFile();
+    execv(program.c_str(), arguments);
+    host::log("cannot start %s again: %s", program.c_str(), std::strerror(errno));
+    std::_Exit(EXIT_FAILURE);
 }
 
 void writeBacktrace(std::FILE* file)

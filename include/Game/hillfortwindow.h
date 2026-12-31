@@ -6,12 +6,13 @@
 #include "window.h"
 
 struct message;
+namespace Era { struct UpgradeVisit; }
 
-extern const float hill_fort_discount[kNumCreatureLevels];
+extern const float hill_fort_discount[kNumCreatureLevels + 1];
 
 class THillFortWindow : public heroWindow {
 public:
-    THillFortWindow();
+    explicit THillFortWindow(const Era::UpgradeVisit* visit = NULL);
     virtual ~THillFortWindow();
     using heroWindow::DoModal;
     void DoModal();
@@ -95,6 +96,7 @@ public:
         i32 m_cost[NUM_RESOURCES];
         i32 m_resourceIndex;
         TCreatureType m_type;
+        TCreatureType m_upgrade;
         i32 m_count;
         i32 m_level;
         i32 m_state;
@@ -109,6 +111,7 @@ public:
     };
 
 private:
+    const Era::UpgradeVisit* m_visit;
     TUpgradeSlot slot[armyGroup::ARMY_GROUP_SLOT_COUNT];
     i32 totalCost[NUM_RESOURCES];
     i32 UpgradeAllButtonState;

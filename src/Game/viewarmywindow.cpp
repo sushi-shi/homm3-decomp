@@ -1,3 +1,8 @@
+#include "era.h"
+#include "era_creature_view.h"
+#include "era_repairs.h"
+#include "era_rounds.h"
+#include "era_troop_view.h"
 #include "text.h"
 #include "includes.h"
 
@@ -23,6 +28,7 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "recruit.h"
+#include "resourcemanager.h"
 #include "soundmgr.h"
 #include "textwdgt.h"
 #include "widget.h"
@@ -31,6 +37,10 @@
 // Morale and luck use descriptions built for the current stack.
 const i32 g_moraleHelpIndex = 9;
 const i32 g_luckHelpIndex = 10;
+
+// The stack whose experience the open window can show. The original keeps it in 0x02860268
+// to 0x02860280, also as long as the window.
+static Era::CreatureSubject s_subject;
 
 // The combat stack includes temporary bonuses. Compare its current
 // values with the base creature traits.
@@ -42,8 +52,13 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
       ArmySize(this_army->numTroops),
       ShowingUpgradeButton(false),
       ShowingDismissButton(false),
-      ShowingOkButton(show_ok)
+      ShowingOkButton(show_ok),
+      m_view(NULL)
 {
+    s_subject = Era::CreatureSubject();
+    s_subject.fighter = this_army;
+    if (Era::plugins())
+        gpCombatManager->UpdateArmyLuckAndMorale();
     const TCreatureTypeTraits* stackTraits = &this_army->sMonInfo;
     const TCreatureTypeTraits& traits =
         akCreatureTypeTraits[this_army->armyType];
@@ -52,7 +67,8 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
     bool shooting = this_army->can_shoot(NULL);
     i32 attack = this_army->get_adjusted_attack(NULL, shooting);
     i32 defense = this_army->get_adjusted_defense(NULL, true);
-    if (shooting) {
+    // "game bug fixes extended.dll" (0x5F37EA) leaves the value of the shot.
+    if (shooting && !Era::plugins()) {
         attack = max(attack, this_army->get_adjusted_attack(NULL, false));
     }
 
@@ -111,24 +127,28 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
             && stackTraits->m_numSpells > 0
             && !gpCombatManager->InPlacementPhase) {
         Widgets.push_back(new bitmapBorder(
-            74, 236, 48, 34, NO_WIDGET_ID,
+            Era::plugins() ? 21 : 74, Era::plugins() ? 235 : 236, 48, 34,
+            Era::viewEnlarged(Era::BattleView) ? CAST_BORDER_ID : NO_WIDGET_ID,
             "Box46x32.pcx",
             widget::BITMAP_BORDER));
         Widgets.push_back(new type_func_button(
-            75, 237, 48, 36, CAST_SPELL_ID,
+            Era::plugins() ? 21 : 75, Era::plugins() ? 235 : 237, 48, 36, CAST_SPELL_ID,
             "icm005.def", cast_spell));
-    } else if (stackTraits->special_ability) {
-        Widgets.push_back(new textWidget(
-            20, 232, 192, 41, stackTraits->special_ability, "smalfont.fnt",
-            font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
+    } else {
+        const char* ability = Era::abilities(*this_army, stackTraits->special_ability);
+        if (ability)
+            Widgets.push_back(Era::abilityText(ability, Era::BattleView));
     }
 
+    if (Era::viewEnlarged(Era::BattleView))
+        m_view = new Era::CreatureView(Era::BattleView, *this, s_subject, ArmyType, this_army->get_controller());
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
+    Era::showCount(*this, NUMBER_ID, s_subject);
 }
 
 // In the army view, apply the hero's bonuses to a local copy of the
@@ -143,13 +163,18 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(group.armies[iarmy]),
       ArmySize(group.numTroops[iarmy]),
-      ShowingOkButton(show_ok)
+      ShowingOkButton(show_ok),
+      m_view(NULL)
 {
     if (!ShowingOkButton) {
         upgrade = eCreatureNone;
         show_dismiss = false;
     }
     Upgrade = upgrade;
+
+    s_subject = Era::CreatureSubject();
+    s_subject.group = const_cast<armyGroup*>(&group);
+    s_subject.slot = iarmy;
 
     const TCreatureTypeTraits& typeTraits = akCreatureTypeTraits[ArmyType];
     TCreatureTypeTraits traits = typeTraits;
@@ -182,7 +207,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
 
     // Retail bug: This luck is already cut to 3. When the bonuses add up to
     // more, the description lists the difference as an extra penalty.
-    create_luck_widget(group.GetArmyLuck(iarmy, this_hero, this_town, MAGIC_TERRAIN_INVALID, true));
+    create_luck_widget(group.GetArmyLuck(iarmy, this_hero, this_town, MAGIC_TERRAIN_INVALID, !Era::plugins()));
     luck_help = group.get_luck_description(
         ArmyType, luck, this_hero, this_town,
         NULL, NULL, MAGIC_TERRAIN_INVALID);
@@ -199,9 +224,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
         ShowingDismissButton = true;
     }
     if (!show_dismiss && upgrade == eCreatureNone && traits.special_ability) {
-        Widgets.push_back(new textWidget(
-            20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
-            font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
+        Widgets.push_back(Era::abilityText(traits.special_ability, Era::ArmyView));
     }
 
     create_rollover_widget();
@@ -210,12 +233,15 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
         Influence[i] = eSpellNone;
     }
 
+    if (Era::viewEnlarged(Era::ArmyView))
+        m_view = new Era::CreatureView(Era::ArmyView, *this, s_subject, ArmyType, const_cast<hero*>(this_hero));
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
+    Era::showCount(*this, NUMBER_ID, s_subject);
 
     if (upgrade != eCreatureNone) {
         i32 upgrade_cost[NUM_RESOURCES];
@@ -237,8 +263,12 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
       ArmyType(army_type),
       ShowingUpgradeButton(false),
       ShowingDismissButton(false),
-      ShowingOkButton(show_ok)
+      ShowingOkButton(show_ok),
+      m_view(NULL)
 {
+    s_subject = Era::CreatureSubject();
+    s_subject.unit = army_type;
+
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[army_type];
 
     Widgets.reserve(NWIDGETS);
@@ -260,9 +290,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
         create_ok_widget();
 
     if (traits->special_ability) {
-        Widgets.push_back(new textWidget(
-            20, 232, 192, 41, traits->special_ability, "smalfont.fnt",
-            font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
+        Widgets.push_back(Era::abilityText(traits->special_ability, Era::KindView));
     }
 
     create_rollover_widget();
@@ -271,18 +299,22 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
         Influence[i] = eSpellNone;
     }
 
+    if (Era::viewEnlarged(Era::KindView))
+        m_view = new Era::CreatureView(Era::KindView, *this, s_subject, ArmyType, NULL);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
+    Era::showCount(*this, NUMBER_ID, s_subject);
 }
 
 TViewArmyWindow::~TViewArmyWindow()
 {
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
+    delete m_view;
 }
 
 i32 TViewArmyWindow::convertID2HelpID(i32 id) const
@@ -364,6 +396,7 @@ i32 TViewArmyWindow::convertID2HelpID(i32 id) const
         break;
     // Retail bug: Row 15 is past the end of gViewArmyHelp. The two
     // pointers read by the handler belong to gMineDescriptions.
+    // "game bug fixes extended.dll" (0x5F5320, 0x5F4C99) repairs both, see helpText.
     case CAST_SPELL_ID:
         return 15;
     default:
@@ -375,6 +408,7 @@ i32 TViewArmyWindow::convertID2HelpID(i32 id) const
 
 void TViewArmyWindow::QuickView()
 {
+    Era::animateView(SpriteWidget, ArmyType);
     gpWindowManager->DoQuickView(this);
 }
 
@@ -394,6 +428,41 @@ void TViewArmyWindow::DoModal()
     heroWindow::DoModal(false);
 }
 
+// "game bug fixes extended.dll" (0x10002920) adds the price of the upgrade:
+//
+//     Upgrade creatures (Gold: 500, Gems: 1)
+std::string TViewArmyWindow::helpText(i32 row, bool rightClick) const
+{
+    // The rows of the help for the upgrade and, past the end of the table, for the spell.
+    enum { UpgradeHelp = 13, SpellHelp = 15 };
+    if (row == SpellHelp && Era::plugins())
+        return gCombatWindowHelp[COMBAT_HELP_CAST_SPELL].Rollover;
+    std::string text = rightClick ? gViewArmyHelp[row].RightClick : gViewArmyHelp[row].Rollover;
+    if (row != UpgradeHelp || !Era::plugins() || (ArmyType < 0 && Upgrade < 0 && ArmySize < 1))
+        return text;
+    i32 cost[NUM_RESOURCES];
+    get_upgrade_cost(ArmyType, Upgrade, ArmySize, cost);
+    std::string price;
+    for (i32 i = GOLD; i >= 0; --i)
+        if (cost[i] > 0)
+            price += format_string("%s%s: %d", price.empty() ? "" : ", ", gResourceNames[i], cost[i]);
+    if (!price.empty())
+        text += (rightClick ? "\n(" : " (") + price + ")";
+    return text;
+}
+
+bool TViewArmyWindow::ProcessRightSelect(i32 id)
+{
+    // Handle visible spell slots before the generic popup consumes their
+    // individual descriptions. Other icons retain their usual help.
+    const army* target = m_view ? m_view->effectTarget(id) : NULL;
+    // The list has names and rounds, but not what a spell does. With the
+    // repairs its own button and S open it, and a slot describes its spell.
+    if (target && !Era::originalRepairs() && Era::activeSpells(*target))
+        return true;
+    return CAdvPopup::ProcessRightSelect(id);
+}
+
 i32 TViewArmyWindow::WindowHandler(message& msg)
 {
     static i32 lastIMHoverID = NO_WIDGET_ID;
@@ -410,9 +479,14 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             i32 helpID = convertID2HelpID(msg.codeY);
             i32 resType = -1;
+            i32 amount = 0;
             std::string text;
+            if ((msg.codeY == SPRITE_ID || msg.codeY == NUMBER_ID) && Era::inspecting(s_subject, false))
+                return result;
             switch (helpID) {
             case g_moraleHelpIndex:
+                if (Era::plugins())
+                    amount = abs(morale);
                 if (morale > 0) {
                     text = format_string(cMoraleInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cMoraleInfo[MORALE_LUCK_TEXT_GOOD]);
@@ -432,6 +506,8 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
                     text += morale_help;
                 break;
             case g_luckHelpIndex:
+                if (Era::plugins())
+                    amount = abs(luck);
                 if (luck > 0) {
                     text = format_string(cLuckInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cLuckInfo[MORALE_LUCK_TEXT_GOOD]);
@@ -452,12 +528,12 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
                 break;
             default:
                 if (helpID >= 0)
-                    text = gViewArmyHelp[helpID].RightClick;
+                    text = helpText(helpID, true);
                 break;
             }
             if (text.length() > 0)
                 NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP,
-                             DIALOG_CENTER, DIALOG_CENTER, resType, 0);
+                             DIALOG_CENTER, DIALOG_CENTER, resType, amount);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -497,6 +573,7 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         i32 hoverID = findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
+            std::string help;
             const char* rollover = "";
             lastIMHoverID = hoverID;
             if (hoverID != NO_WIDGET_ID) {
@@ -531,8 +608,11 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
                                     Duration[slot]);
                         rollover = gText;
                     } else {
-                        rollover = gViewArmyHelp[helpID].Rollover;
+                        help = helpText(helpID, false);
+                        rollover = help.c_str();
                     }
+                } else if (const char* own = m_view ? GetWidget(hoverID)->get_help_text() : NULL) {
+                    rollover = own;
                 }
             } else {
                 gpMouseManager->SetPointer(
@@ -566,6 +646,14 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
             GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
                 VIEW_ARMY_DELAY);
+    }
+
+    // Enhanced Creature Information (0x100081E8) runs the whole army
+    // handler, including the portrait animation, before it opens a
+    // spell list or the experience table over the current frame.
+    if (m_view && m_view->answer(msg)) {
+        // The banner's removal can change a picture and its hint at the same ID.
+        lastIMHoverID = NO_WIDGET_ID;
     }
     return MESSAGE_DISPATCH_CONSUME;
 }

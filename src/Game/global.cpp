@@ -180,7 +180,7 @@ u8 giMapSizes[MAP_SIZE_COUNT] = {
     MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
 };
 i32 gbLeaveNetBoxAlone = 0;
-// The /NWCGRAIL command-line switch.
+// The /NWCGRAIL (Complete) or /ZVSSVETA (WoG) command-line switch.
 i32 gbCheatMenus = 0;
 i32 gbShowAllMaps = 0;
 

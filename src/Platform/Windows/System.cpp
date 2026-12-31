@@ -10,8 +10,11 @@
 #include <timeapi.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <iterator>
+#include <string>
 #include <thread>
+#include <vector>
 
 namespace {
 
@@ -24,6 +27,8 @@ struct FineTimer {
     ~FineTimer() { timeEndPeriod(1); }
 };
 const FineTimer g_fineTimer;
+
+std::vector<HANDLE> g_held;
 
 fs::path applicationData()
 {
@@ -91,8 +96,36 @@ std::string platform::system::gameName(const std::string& hostName)
 // Open for this program and shared with no other. Windows closes it.
 bool platform::system::holdFile(const std::string& hostPath)
 {
-    return CreateFileA(hostPath.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr)
-        != INVALID_HANDLE_VALUE;
+    const HANDLE file = CreateFileA(hostPath.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return false;
+    g_held.push_back(file);
+    return true;
+}
+
+// A program cannot take the place of another here. This one waits for the new
+// one, without a window or a file, and ends with its exit code.
+void platform::system::startAgain(char**)
+{
+    for (const HANDLE file : g_held)
+        CloseHandle(file);
+    std::vector<wchar_t> program(32768);
+    const DWORD length = GetModuleFileNameW(nullptr, program.data(), static_cast<DWORD>(program.size()));
+    std::wstring line = GetCommandLineW();
+    STARTUPINFOW start = {};
+    start.cb = sizeof(start);
+    PROCESS_INFORMATION made = {};
+    DWORD code = EXIT_FAILURE;
+    if (length == 0 || length >= program.size()
+        || !CreateProcessW(program.data(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &start, &made)) {
+        host::log("cannot start the game again: error %lu", GetLastError());
+    } else {
+        CloseHandle(made.hThread);
+        WaitForSingleObject(made.hProcess, INFINITE);
+        GetExitCodeProcess(made.hProcess, &code);
+    }
+    std::_Exit(static_cast<i32>(code));
 }
 
 void platform::system::callers(void** addresses, i32 count)
