@@ -1,3 +1,17 @@
+## With the HD mod
+
+| A battle: HD's turn order with ERA's Commander and Henchman in it, ERA's spell keys at the left | HD's offer to fight a battle again puts back what the rules changed too |
+| --- | --- |
+| ![hd-battle](A battle at 1280 by 720 with HD's row of creatures below the field, HD's panel of the hero and ERA's column for ten spells) | ![hd-fight-again](HD's result window with the question whether to apply the result, over a WoG battle) |
+
+| HD's map screen with WoG's landmarks and Mithril in the bar | WoG's hero screen over it |
+| --- | --- |
+| ![hd-map](The adventure map at 1280 by 720 in HD's layout, with Mithril as eighth resource) | ![hd-hero](A hero with ten secondary skills and an army with ranks and banners) |
+
+| HD's town window | HD's random map window with ERA's larger sizes |
+| --- | --- |
+| ![hd-town](A Rampart town in HD's layout with the hero's army below) | ![hd-random-map](The window with eight sizes from S to G, templates and the button Active rules) |
+
 ## Launcher
 
 | Choose a preset and play | Switch each of the 339 rules |
@@ -10,7 +24,7 @@
 
 The [Rust launcher](https://github.com/sushi-shi/homm3-decomp/tree/review/era-hd-new-world/era/launcher) reads the pictures of ERA and WoG from the player's installed mods. Select any screenshot to view it at full resolution.
 
-## In the game
+## The rules without the HD mod
 
 | Commander, Henchman, health bars, spell keys and the turn order | Stack experience: what each rank brings |
 | --- | --- |

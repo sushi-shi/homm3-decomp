@@ -8,10 +8,11 @@ the [game](../../../README.md#build), the [rules](../../README.md) and the
 era/launcher/screenshots/make.sh "/path/to/Heroes III Complete"
 ```
 
-Add `launcher`, `wog` or `classes` to take only a part. The script needs
+Add `launcher`, `wog`, `classes` or `hd` to take only a part. The script needs
 Linux with Nix. It plays without sound in virtual displays and only
-reads the installed game. An HD mod there is left out: the pictures show the
-rules alone, on their screen of 1280 × 720.
+reads the installed game. The pictures `hd-*.png` show the rules together with
+the HD mod of the installed game and are left out if it has none. The others
+show the rules alone. The screen is always 1280 × 720.
 
 The scenes come from a [small mod](scenes/heroes/picture_scenes.luau). A
 digit on the adventure map prepares one:
