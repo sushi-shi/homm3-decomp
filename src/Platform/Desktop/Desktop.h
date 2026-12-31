@@ -16,6 +16,9 @@ std::filesystem::path configFolder();
 // first. The first is always the program's own.
 std::vector<std::filesystem::path> usualPlaces();
 
+// The file of the running program.
+std::filesystem::path programFile();
+
 // Writes how to name the lines of a backtrace's addresses. A signal handler
 // calls it, so it uses only calls that are safe there.
 void describeAddresses(i32 descriptor);

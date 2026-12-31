@@ -5,10 +5,13 @@
 #include "bitmap816.h"
 #include "border.h"
 #include "canvas.h"
+#include "era_language.h"
+#include "era_repairs.h"
 #include "exec.h"
 #include "game.h"
 #include "includes.h"
 #include "advmgr.h"
+#include "iconwdgt.h"
 #include "kb.h"
 #include "resourcemanager.h"
 #include "screengeometry.h"
@@ -184,7 +187,8 @@ const TBarLayout kBarLayouts[] = {
 // Each icon is part of the background. A transparent border beside the
 // amount receives clicks for that resource. The date follows all seven.
 TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
-    : BackgroundWidget(NULL), DayWidget(NULL)
+    : BackgroundWidget(NULL), DayWidget(NULL), MithrilWidget(NULL),
+      MithrilIconWidget(NULL), MithrilTextX(0), MithrilIconX(0), DateX(0)
 {
     const i32 textY = 3;
     const i32 textHeight = 18;
@@ -247,6 +251,10 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
         AddWidget(ResourceIconWidgets[i], APPEND_PRIORITY);
     }
 
+    MithrilTextX = bar.textX + NUM_RESOURCES * bar.spacing;
+    MithrilIconX = bar.iconX + NUM_RESOURCES * bar.spacing;
+    const i32 dateWidth = 180;
+    DateX = bar.dayWidth > 0 ? bar.dayX + max(bar.dayWidth - dateWidth, 0) : bar.width;
     if (bar.dayWidth > 0) {
         DayWidget = new textWidget(
             bar.dayX, textY, bar.dayWidth, textHeight, NULL, "smalfont.fnt",
@@ -269,6 +277,38 @@ TResourceDisplay::~TResourceDisplay()
         delete DayWidget;
         DayWidget = NULL;
     }
+    delete MithrilWidget;
+    delete MithrilIconWidget;
+}
+
+// "Gameplay_GameplayEnhancementPlugin.era" 0x1000C730: an eighth resource behind the gold,
+// a little further right than the even steps of the others. The picture covers the number,
+// too, and takes its clicks.
+//
+//     | wood  mercury  ...  gold | mithril |   date
+static const i32 MITHRIL_GAP = 9;
+static const i32 MITHRIL_WIDTH = 76;
+
+// The bars of a screen 800 pixels wide have the date right behind the gold.
+bool TResourceDisplay::HasRoomForMithril() const
+{
+    return MithrilIconX + MITHRIL_GAP + MITHRIL_WIDTH <= DateX;
+}
+
+void TResourceDisplay::AddMithril()
+{
+    MithrilWidget = new textWidget(MithrilTextX + MITHRIL_GAP, 3, 50, 18, NULL, "smalfont.fnt",
+                                   font::WHITE, MITHRIL_ID, font::LEFT_JUSTIFIED);
+    AddWidget(MithrilWidget, APPEND_PRIORITY);
+    MithrilIconWidget = new iconWidget(MithrilIconX + MITHRIL_GAP, 4, MITHRIL_WIDTH, 18,
+                                       MITHRIL_ICON_ID, "SMALmith.def", 0);
+    AddWidget(MithrilIconWidget, APPEND_PRIORITY);
+}
+
+const char* TResourceDisplay::MithrilHelp()
+{
+    const char* help = Era::findModText("gem_plugin.mithril_display.popup_hint");
+    return help ? help : "Your total available mithril";
 }
 
 // Show the watched player's resources, even when the local player differs.
@@ -283,8 +323,12 @@ void TResourceDisplay::Update(bool draw, bool update)
     playerData& player = gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i) {
-        sprintf(gText, "%d", player.resources[slot_order[i]]);
+        Era::bankText(gText, player.resources[slot_order[i]]);
         ResourceWidgets[i]->SetText(gText);
+    }
+    if (MithrilWidget) {
+        Era::mithrilText(gText, giCurWatchPlayer);
+        MithrilWidget->SetText(gText);
     }
 
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
@@ -307,6 +351,8 @@ void TResourceDisplay::Clear()
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");
+    if (MithrilWidget)
+        MithrilWidget->SetText("");
 
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*GameText)[GENERAL_TEXT_CALENDAR_MONTH],

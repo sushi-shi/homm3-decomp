@@ -39,6 +39,10 @@ void PLATFORM_CALL closeFind(intptr_t search);
 bool PLATFORM_CALL fileExists(const char* path);
 bool PLATFORM_CALL deleteFile(const char* path);
 
+// Gives a file of the player's another name in the player's folder. A file
+// that has the name already is replaced at once: there is no moment without one.
+bool PLATFORM_CALL replaceFile(const char* path, const char* replaced);
+
 // Whether two names are of one file. They can differ in the case of the letters
 // where the system does not mind it.
 bool PLATFORM_CALL isSameFile(const char* path, const char* other);

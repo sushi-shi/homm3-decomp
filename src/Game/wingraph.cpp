@@ -9,6 +9,7 @@
 #include "hdwindow.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "modpicture.h"
 #include "mousemgr.h"
 #include "palette.h"
 #include "resourcemanager.h"
@@ -64,6 +65,15 @@ void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
 {
     memcpy(pal.Palette + 224 * 3, gPlayerPalette24->Palette + whichPlayer * 32 * 3,
            32 * 3);
+}
+
+void SetPlayerPaletteColors(const char* picture, i32 whichPlayer)
+{
+    const i32 first = whichPlayer * PLAYER_COLORS;
+    const TPlayerColors colors = {
+        &gPlayerPalette->Palette[first], &gPlayerPalette->Palette32[first] };
+    ResourceManager::ColorModPicture(picture, gPlayerPalette24->Palette + PLAYER_COLORS * 3,
+                                     colors);
 }
 
 // Copy the changed part of the back buffer to the display. If the pointer

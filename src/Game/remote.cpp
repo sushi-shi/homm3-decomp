@@ -469,6 +469,14 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     }
 }
 
+// A line without the chat sound.
+void CChatManager::QuietMsg(const char* text)
+{
+    isSysMsg = true;
+    AddChat("%s", text);
+    isSysMsg = false;
+}
+
 // In the last 59 seconds, suppress the text during a popup or while
 // the adventure map is suspended. The warning sound still plays.
 void CChatManager::TurnDurationMsg(const char* cChatMsg, ...)

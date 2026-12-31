@@ -3,8 +3,11 @@
 #include "screengeometry.h"
 
 #include "advmgr.h"
+#include "era.h"
+#include "era_display.h"
 #include "includes.h"
 #include "hdoptions.h"
+#include "Platform/Program.h"
 #include "Platform/Window.h"
 
 TScreenGeometry gScreen;
@@ -77,7 +80,9 @@ void TScreenGeometry::Compute(i32 screenWidth, i32 screenHeight,
     heroRow = (wholeRows + 1) / 2 - 1;
     mapRowsCounted = highResolution ? mapRows + 1 : mapRows;
     panelExtraHeight = 0;
-    if (highResolution && (HDAdventureScreenExtensions(height) & HD_ADVENTURE_TALL_PANEL))
+    // The buttons of the taller panel are pictures of the HD mod.
+    if (highResolution && gHDOptions.active
+        && (HDAdventureScreenExtensions(height) & HD_ADVENTURE_TALL_PANEL))
         panelExtraHeight = TALL_PANEL_EXTRA_HEIGHT;
     roomForLobbyButton = highResolution
         && (width >= LOBBY_BUTTON_WIDTH
@@ -87,10 +92,28 @@ void TScreenGeometry::Compute(i32 screenWidth, i32 screenHeight,
     highResolutionLayout = highResolution;
 }
 
+// The mods' wide panels need a desktop with room for their screen. A
+// replay's screen must not depend on the desktop.
+static bool OpensWideBattles()
+{
+    if (!Era::wideBattles())
+        return false;
+    const platform::DisplayRoom room = platform::openingDisplayRoom(false);
+    if (room.width > 0 && (room.width < Era::WideWidth || room.height < Era::WideHeight)
+        && platform::environment("HOMM3_INPUT_REPLAY").empty()) {
+        Era::report("The desktop is too small for 1280 x 720. Using the normal game window.");
+        return false;
+    }
+    return true;
+}
+
 void InitScreenGeometry()
 {
     if (!gHDOptions.hiRezCore) {
-        gScreen.Compute(LAYOUT_WIDTH, LAYOUT_HEIGHT, false);
+        if (OpensWideBattles())
+            gScreen.Compute(Era::WideWidth, Era::WideHeight, true);
+        else
+            gScreen.Compute(LAYOUT_WIDTH, LAYOUT_HEIGHT, false);
         return;
     }
 

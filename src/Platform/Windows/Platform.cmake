@@ -20,6 +20,8 @@ set(HOMM3_PLATFORM_SOURCES
 include_directories(BEFORE "${CMAKE_CURRENT_LIST_DIR}/include")
 add_compile_definitions(_POSIX_THREAD_SAFE_FUNCTIONS=1)
 set(HOMM3_PLATFORM_CXX "SHELL:-include \"${CMAKE_CURRENT_LIST_DIR}/include/posix.h\"")
+# Luau has a gmtime_r and a localtime_r of its own.
+set(HOMM3_PLATFORM_LUAU -U_POSIX_THREAD_SAFE_FUNCTIONS)
 set(HOMM3_PLATFORM_GAME_CXX -msse2 -mfpmath=sse)
 set(HOMM3_PLATFORM_GAME_LINK "")
 add_link_options(-static)

@@ -6,6 +6,10 @@
 #include "Platform/File.h"
 
 #include "misc.h"
+#include "era.h"
+#include "era_plugin_random.h"
+#include "era_random.h"
+#include "era_profile.h"
 
 #include "combatoptionswindow.h"
 #include "gamefolders.h"
@@ -29,12 +33,70 @@
 static void ReadPrefsFromRegistry();
 void SetDefaultSystemOptions();
 
+// game bug fixes extended.dll keeps three private generators. The first
+// two restart at the battlefield seed (0x463606). The track generator is
+// independent even across battles. All three are used by the game thread.
+namespace {
+Era::PluginRandom g_visualRandom(123456), g_combatChoiceRandom(123456), g_combatTrackRandom(123456);
+Era::PluginRandom g_obstacles;
+Era::RandomStream g_gameRolls(1);
+}
+
+void PLATFORM_CALL Era::seedMap(u32 seed)
+{
+    g_gameRolls.seed(seed);
+}
+
+i32 PLATFORM_CALL Era::mapRoll()
+{
+    return g_gameRolls.next() & platform::MSVC_RAND_MAX;
+}
+
+// rand() returns only the low 15 bits (Tweaks.Hook_Rand, +71DFE).
+// SRand additionally records the seed. srand() alone leaves that field.
+i32 GameRand()
+{
+    if (!Era::useEraRolls())
+        return platform::msvcRand();
+    return Era::ObstacleRolls::active() ? g_obstacles.next() : Era::mapRoll();
+}
+
+void GameSrand(u32 value)
+{
+    if (!Era::useEraRolls())
+        platform::msvcSrand(value);
+    else if (Era::ObstacleRolls::active())
+        g_obstacles.seed(value);
+    else
+        g_gameRolls.seed(value);
+}
+
+void SeedBattleRandom(i32 seed)
+{
+    SRand(seed);
+    if (Era::plugins()) {
+        gConfig.AutoSpells = gConfig.AutoSpells < 0 ? 0 : gConfig.AutoSpells > 1 ? 1 : gConfig.AutoSpells;
+        g_visualRandom.seed(seed);
+        g_combatChoiceRandom.seed(seed);
+    }
+}
+
+i32 CombatChoiceRandom(i32 low, i32 high)
+{
+    return Era::plugins() ? g_combatChoiceRandom.between(low, high) : Random(low, high);
+}
+
+i32 CombatTrackRandom(i32 low, i32 high)
+{
+    return Era::plugins() ? g_combatTrackRandom.between(low, high) : DisplayRandom(low, high);
+}
+
 // In network games use the clock for local effects such as creature
 // fidgets. That leaves the shared sequence of game rolls unchanged.
 i32 SafeRandom(i32 min, i32 max)
 {
     if (!gbRemoteOn)
-        return Random(min, max);
+        return DisplayRandom(min, max);
     if (max == min)
         return max;
     if (max < min)
@@ -50,9 +112,12 @@ i32 SafeRandom(i32 min, i32 max)
 // different number of times on each (another frame rate, the music
 // switched off), so the original fell out of step. With HD+ they draw
 // from a sequence of their own in network games, made like the C
-// library's, seeded from the clock.
+// library's, seeded from the clock. The mods keep a sequence for them in
+// every game.
 i32 DisplayRandom(i32 min, i32 max)
 {
+    if (Era::plugins())
+        return g_visualRandom.between(min, max);
     if (!gbRemoteOn || !gHDOptions.hdPlus)
         return Random(min, max);
     if (max == min)
@@ -76,27 +141,33 @@ i32 Random(i32 min, i32 max)
         return max;
     if (max < min)
         return min;
+    if (Era::useEraRolls()) {
+        if (Era::ObstacleRolls::active())
+            return g_obstacles.between(min, max);
+        return g_gameRolls.between(min, max);
+    }
     i32 result = platform::msvcRand() % (max - min + 1) + min;
     return result;
 }
 
+// The first character of a system ID is a letter.
+char Era::profileIdCharacter(u32 total, bool initial)
+{
+    static const char characters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    return characters[total % (initial ? 26u : 36u)];
+}
+
 void GenerateUniqueSystemID()
 {
-    const i32 numCharacters = 36;
-    const char* characters =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
     // The original added the clock three times into a signed number. On a
     // computer up for more than eight days that turned negative, and the
     // characters were read from in front of the table.
     u32 value = 0;
-    value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[2] = characters[value % numCharacters];
-    value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[1] = characters[value % numCharacters];
-    value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
+    for (i32 i = 2; i >= 0; --i) {
+        value += GameRand() + 1 + GameTime::Get();
+        gConfig.cUniqueSystemID[i] = Era::profileIdCharacter(value, i == 0);
+    }
 }
 
 // Mask the switches and restore invalid speed and volume settings to
@@ -132,14 +203,10 @@ void CheckConfigFile()
     default:
         gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
     }
-    switch (gConfig.iCombatSpeed) {
-    case COMBAT_SPEED_SLOW:
-    case COMBAT_SPEED_NORMAL:
-    case COMBAT_SPEED_FAST:
-        break;
-    default:
+    const bool installed = Era::installed();
+    if (gConfig.iCombatSpeed < COMBAT_SPEED_SLOW
+            || gConfig.iCombatSpeed > (installed ? COMBAT_SPEED_ERA_FASTEST : COMBAT_SPEED_FAST))
         gConfig.iCombatSpeed = COMBAT_SPEED_SLOW;
-    }
     switch (gConfig.WindowScrollSpeed) {
     case SCROLL_SPEED_SLOW:
     case SCROLL_SPEED_NORMAL:
@@ -181,8 +248,11 @@ void CheckConfigFile()
         gConfig.soundOn = 5;
     }
 
-    gConfig.lastMusicVolume = gConfig.musicOn;
-    gConfig.lastSoundVolume = gConfig.soundOn;
+    // A muted ERA slider retains the last nonzero volume after a restart.
+    if (!installed || gConfig.musicOn || gConfig.lastMusicVolume < 1 || gConfig.lastMusicVolume > 9)
+        gConfig.lastMusicVolume = gConfig.musicOn;
+    if (!installed || gConfig.soundOn || gConfig.lastSoundVolume < 1 || gConfig.lastSoundVolume > 9)
+        gConfig.lastSoundVolume = gConfig.soundOn;
     if (strlen(gConfig.cUniqueSystemID) < 3)
         GenerateUniqueSystemID();
 }
@@ -190,6 +260,14 @@ void CheckConfigFile()
 // Setting names shared by the preference reader and writer.
 static const char* const g_prefRegKey =
     "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0";
+
+// The settings that the mods add stay under this key, also when the game
+// keeps its own in the HD settings file.
+bool openPreferences(platform::Settings* key, bool create)
+{
+    return create ? platform::createSettings(g_prefRegKey, key) : platform::openSettings(g_prefRegKey, key);
+}
+
 static const char* const g_prefWalkSpeed =
     "Walk Speed";
 static const char* const g_prefComputerWalkSpeed =
@@ -280,9 +358,7 @@ static bool OpenPreferences(bool create, platform::Settings* key)
         gHDOptions.ReloadSettings();
         return true;
     }
-    if (create)
-        return platform::createSettings(g_prefRegKey, key);
-    return platform::openSettings(g_prefRegKey, key);
+    return openPreferences(key, create);
 }
 
 // A number in the file reads as up to *size bytes, a string as up to
@@ -405,6 +481,34 @@ void SetDefaultCombatOptions()
     gConfig.AutoFirstAidTent = 1;
 }
 
+// The [Settings] of "default heroes3.ini", with which the released ERA starts.
+// Settings that somebody has stored stay as they are. The HD edition starts
+// in a window here too.
+static void SetEraDefaults()
+{
+    SetDefaultSystemOptions();
+    SetDefaultCombatOptions();
+    strcpy(gConfig.cNetName, "Player");
+    gConfig.AutoSave = true;
+    gConfig.wc.bFullScreen = !gHDOptions.active;
+    gConfig.AnimateSpellBook = false;
+    gConfig.MoveReminder = false;
+    gConfig.WindowScrollSpeed = SCROLL_SPEED_SLOW;
+    gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
+    gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
+    gConfig.PreferBink = true;
+    gConfig.bCombatShowEntireGrid = true;
+    gConfig.bCombatShowMouseHex = true;
+    gConfig.iCombatGridLevel = true;
+    gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
+    gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
+    gConfig.AutoSpells = false;
+    gConfig.lastMusicVolume = gConfig.musicOn = 1;
+    gConfig.lastSoundVolume = gConfig.soundOn = 1;
+    gbFirstTimeThrough = false;
+    giShowIntro = false;
+}
+
 // Save the default value when the setting does not exist.
 static u32 readRegistryDword(platform::Settings key, const char* name,
                              u32 defaultValue)
@@ -418,20 +522,22 @@ static u32 readRegistryDword(platform::Settings key, const char* name,
     return value;
 }
 
-// The first music volume query checks whether preferences exist at all.
-// If it fails, install the defaults. Otherwise reread it with the other
-// settings, reusing cbData for values of the same size.
+// Complete uses Music Volume as its first-run marker. ERA fills each
+// missing preference from the shipped file, keeping any other stored values.
 static void ReadPrefsFromRegistry()
 {
     platform::Settings key;
     u32 cbData;
     char appPath[260];
 
+    const bool installed = Era::installed();
+    if (installed)
+        SetEraDefaults();
     if (OpenPreferences(true, &key)) {
-        giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
+        giShowIntro = readRegistryDword(key, g_prefShowIntro, installed ? 0 : 1);
 
         cbData = 4;
-        if (!ReadPreference(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
+        if (!installed && !ReadPreference(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
             memset(&gConfig, 0, sizeof(gConfig));
             SetGameDefaults();
             ClosePreferences(key);
@@ -597,7 +703,7 @@ i32 FileSize(char* filename)
     return size;
 }
 
-// The last seed passed to the C runtime.
+// The last seed set through the game, shared with the obstacle phase.
 static i32 iLastSeed = 0x08156a03;
 
 // Retail bug: the game has only one sequence of random numbers. The puzzle
@@ -607,18 +713,14 @@ static i32 iLastSeed = 0x08156a03;
 void SRand(i32 iSeed)
 {
     iLastSeed = iSeed;
-    platform::msvcSrand(iSeed);
+    GameSrand(iSeed);
 }
+
+i32 lastSeed() { return iLastSeed; }
 
 i32 SRandom(i32 iLower, i32 iUpper)
 {
-    if (iUpper == iLower)
-        return iUpper;
-    if (iUpper < iLower)
-        return iLower;
-    i32 value = platform::msvcRand();
-    i32 result = value % (iUpper - iLower + 1) + iLower;
-    return result;
+    return Random(iLower, iUpper);
 }
 
 std::string format_string(const char* format, ...)
@@ -645,7 +747,9 @@ i32 TPickANumber::Pick()
 {
     if (NumbersLeft <= 0)
         return Low - 1;
-    i32 skip = SRandom(0, NumbersLeft - 1);
+    // The game inlined the 15-bit rand() here. ERA redirects that
+    // entry point separately from its full-range Random function.
+    i32 skip = NumbersLeft > 1 ? GameRand() % NumbersLeft : 0;
     i32 idx = 0;
     while (true) {
         if (Available[idx]) {

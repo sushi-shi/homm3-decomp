@@ -1,0 +1,24 @@
+{
+  "battle_extender": {
+    "description": "Longer battles. Ordinary troops gain defense and tier-based health scaling, move more slowly and carry fewer shots. Nine upgraded creatures need extra resources to recruit.",
+    "events": {
+      "Engaging": "field_requirements.monsters",
+      "Configuring": [
+        {"rule": "roster.toughen", "priority": -1050},
+        {"rule": "roster.outlast", "priority": -1200}
+      ]
+    }
+  },
+  "conflux_growth": {
+    "definitions": {"creatures": {"firebird": {"alive": false, "morale": false}, "phoenix": {"alive": false, "morale": false}, "sacredPhoenix": {"alive": false, "morale": false}}},
+    "description": "Conflux weekly growth changes for both forms. Five fewer Pixies, one fewer Air and Water Elemental, one more Earth Elemental. Growth cannot fall below one.",
+    "events": {"Configuring": {"rule": "roster.conflux", "priority": -1100}}
+  },
+  "inferno_muster": {
+    "description": "Inferno gets more Imps and hounds. Efreet Sultans have 10 more health and 1 more defense for 50 extra gold. Pit Lords and Arch Devils cost 25 and 600 less gold.",
+    "events": {
+      "Engaging": "field_requirements.sultans",
+      "Configuring": {"rule": "roster.inferno", "priority": -1100}
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "mana_shrines": {
+    "description": "After its normal lesson, a shrine can restore up to 5, 10 or 15 spell points by tier. The first hero who actually accepts a refill uses its charge for that day.",
+    "messages": {
+      "offer": "{{{shrine}}}\n\nRestore up to {limit:int} spell points\n+{mana:int} spell points\n\nContinue?"
+    },
+    "events": {
+      "Visited": {"rule": "shrines.visit", "priority": -10000},
+      "Weighing": "shrines.weigh"
+    }
+  },
+  "gate_tolls": {
+    "description": "A subterranean gate or two-way monolith costs 100 gold per week of elapsed play, including the first week.",
+    "messages": {
+      "poor": "You cannot pay for this passage.",
+      "toll": "{{Crossing}}\n{price}\n\nContinue?"
+    },
+    "events": {
+      "ObjectNumber": {"rule": "gate_tolls.open", "when": {"what": "passes"}},
+      "Visiting": "gate_tolls.refuse",
+      "Crossing": "gate_tolls.collect"
+    }
+  }
+}

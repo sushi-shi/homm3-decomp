@@ -2,6 +2,7 @@
 
 #include "bitmap816.h"
 #include "csprite.h"
+#include "era_window.h"
 #include "inputmgr.h"
 #include "global.h"
 #include "kb.h"
@@ -355,6 +356,8 @@ void slider::TurnWheel(const message& msg)
     }
     if (along < 0 || along > extent)
         return;
+    // A window of the mods does not scroll by this turn again.
+    Era::takeWheel();
 
     i32 state = currentState - msg.codeX;
     if (state >= numStates)

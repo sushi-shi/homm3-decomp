@@ -4,6 +4,8 @@
 # in ways of their own (System.h).
 list(TRANSFORM HOMM3_PLATFORM_SOURCES PREPEND "${PROJECT_SOURCE_DIR}/src/Platform/")
 add_library(Platform STATIC
+  Battery.cpp
+  Link.cpp
   Random.cpp
   Host.cpp
   Notice.cpp
@@ -15,6 +17,7 @@ add_library(Platform STATIC
   CodePage.cpp
   FileName.cpp
   Ffmpeg/Movie.cpp
+  Ffmpeg/Picture.cpp
   Ffmpeg/Sound.cpp
   Posix/File.cpp
   Posix/Folder.cpp

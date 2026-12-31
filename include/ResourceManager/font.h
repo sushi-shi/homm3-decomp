@@ -116,6 +116,24 @@ public:
     i32 LongestWrappedLineWidth(const char* str, i32 boxWidth) const;
     i32 longest_word_length(const char* str) const;
     i32 GetCharacterWidth(u8 currChar) const;
+    // The characters that stand for a picture inside a line of text, or "" if
+    // there is no such picture. "style" holds the attributes of the original's
+    // tag: valign=top, middle or bottom, mirror, and block for a picture that has
+    // lines of its own.
+    static std::string PictureText(const char* name, i32 group, i32 frame, const char* style = "");
+    // The characters that begin a color, 0xrrggbb, or that put the lines after them to
+    // one side. Both end with the character 0x1f or a closing brace. "" if no place is
+    // left for one more color.
+    static std::string ColorText(u32 rgb);
+    // The same for a color that ERA's texts name, by its place in the list of
+    // colorTags (era_window.cpp).
+    static std::string NamedColorText(i32 color);
+    static std::string AlignmentText(EJustify side);
+    // ERA's old closing brace clears every open attribute. Return the previous setting.
+    static bool SetOldClosingBracketOpt(bool enabled);
+    // A letter of this font whose code the markup of a line uses for itself, or
+    // "" if the font has none there.
+    std::string LetterText(u8 letter) const;
     i32 get_string_width(const char* arg) const;
 
     const TPalette16& GetPalette() const { return Palette; }
@@ -132,12 +150,24 @@ public:
         i32 code;
         i32 width;
     };
+    // The highlights, colors and alignments that are open at a place of a text,
+    // the last one at the end (font.cpp).
+    typedef std::vector<i32> TMarks;
 
 private:
+    // The colour of a letter in both formats of the screen.
+    struct TInk {
+        u16 pixel;
+        TPixel32 pixel32;
+    };
+    static TInk inkOf(i32 mark);
+    TInk paletteInk(i32 color) const;
+
     void DrawCharacter32(const u8* src, i32 width, i32 height,
                          Bitmap16Bit* bmp, i32 x, i32 y,
                          TPixel32 color) const;
-    void DrawStringExecute(const u8* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos, bool highlighted);
+    void DrawStringExecute(const u8* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos, TMarks open);
+    void DrawGlyph(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, const TInk& ink) const;
 
     void decode(const char* text, i32 size, std::vector<TTextCell>& cells) const;
     i32 fitLine(const std::vector<TTextCell>& cells, i32 lineStart, i32 boxWidth, i32& width) const;
@@ -148,10 +178,10 @@ private:
 
     // The double-byte glyphs for this font of the character's page, or NULL.
     const CharacterSet::TSheet* wideSheet(i32 code) const;
-    void DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
+    void DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, const TInk& ink, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
     // The font that draws a letter of another page, or NULL.
     const font* foreignFont(i32 code) const;
-    void DrawForeignCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
+    void DrawForeignCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, const TInk& ink, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
     i32 baseline() const;
 
 public:

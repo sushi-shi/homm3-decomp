@@ -7,7 +7,7 @@ on:
   push:
     branches: [new-world]
   pull_request:
-    branches: [new-world, 'nw/**']
+    branches: [new-world, 'nw/**', 'review/**']
 
 permissions:
   contents: read

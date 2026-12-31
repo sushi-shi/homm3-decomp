@@ -87,6 +87,9 @@ enum EMarketWidgetId {
     MARKET_STATUS_BAR_ID = 146,
     MARKET_STATUS_TEXT_ID = 147,
 
+    // ERA adds the visiting hero to the Buy tab.
+    MARKET_BUYER_FRAME_ID = 399,
+    MARKET_BUYER_ID = 400,
     // Close the dialog.
     MARKET_COMMAND_ID = 0x7802
 };
@@ -283,6 +286,7 @@ public:
 
 i32 get_market_value(EGameResource resource);
 
+extern hero* g_dealHero;
 void DoTradingPost();
 void DoMarketplace();
 // The HD edition's B key in a town: the marketplace, from any town once
@@ -296,6 +300,7 @@ void DoArtifactMerchants();
 void DoFreelancersGuild(hero* inHero);
 void DoFreelancersGuild(const town* currentTown);
 void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts);
+i32 artifactOfferPrice(TArtifact item, i32 resource, i32 markets);
 
 // Town markets use the number of active marketplaces, capped at the
 // last table row. The three adventure map traders always use row five.

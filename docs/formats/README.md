@@ -39,6 +39,7 @@ rules from the map that started it.
 | H3M object | [Payload by class, including variants that take no bytes](objects.md) |
 | H3C | [Campaign headers, regions, maps and bonuses](campaigns.md) |
 | GM1 through GM8, CGM, TGM | [Save versions, setup, campaign progress and stream order](saves.md) |
+| Saved ERA and WoG rules | [Revision 43 and the rule state](saves.md#games-with-the-era-rules) |
 | Saved cells and objects | [World, object pools, quests, travel and creature banks](save-world.md) |
 | Saved people and towns | [Players, towns, heroes, armies and equipment](save-heroes.md) |
 | Recorded actions | [Event tags, payloads and replay order](replay.md) |

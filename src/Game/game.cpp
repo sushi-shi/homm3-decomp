@@ -1,3 +1,33 @@
+#include "era.h"
+#include "era_hooks.h"
+#include "era_rules.h"
+#include "era_bank_rewards.h"
+#include "era_dwelling_types.h"
+#include "era_town_looks.h"
+#include "era_troop_view.h"
+#include "era_enhancement.h"
+#include "era_beasts.h"
+#include "era_before_battle.h"
+#include "era_dwellings.h"
+#include "era_emissary.h"
+#include "era_career.h"
+#include "era_repairs.h"
+#include "era_town_menu.h"
+#include "era_mixed.h"
+#include "era_options.h"
+#include "era_skills.h"
+#include "era_balance.h"
+#include "era_mithril.h"
+#include "era_profile.h"
+#include "era_choice.h"
+#include "era_gear.h"
+#include "era_calendar.h"
+#include "era_cells.h"
+#include "era_input.h"
+#include "era_sites.h"
+#include "era_factions.h"
+#include "era_maps.h"
+#include "era_map_selection.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
@@ -8,6 +38,7 @@
 #include <algorithm>
 #include <ctype.h>
 #include <functional>
+#include <limits.h>
 #include <math.h>
 #include <memory>
 #include <stdarg.h>
@@ -69,16 +100,10 @@
 #include "winmgr.h"
 #include "Platform/File.h"
 #include "Platform/Notice.h"
-#include "Platform/Random.h"
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
 #include "screengeometry.h"
 
-// Four-creature dwellings use one row each for elementals and golems.
-TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
-    { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
-    { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
-};
 const char* gResourceSpriteFilenames[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
 const char* gArtifactSpritePrefix = "ava%04d.def";
 
@@ -264,9 +289,14 @@ bool generator::load(TAbstractFile* infile)
         return false;
     if (infile->read(&genClass, sizeof(genClass)) != sizeof(genClass))
         return false;
-    if (infile->read(&genType, sizeof(genType)) != sizeof(genType))
+    i8 subtype;
+    if (infile->read(&subtype, sizeof(subtype)) != sizeof(subtype))
         return false;
+    genType = subtype;
 
+    // ERA_DwellingsExtender 0x10006E50 and 0x100070F0 also save four
+    // full creature IDs by position. The unsigned bytes already preserve
+    // all released IDs through Dracolich and the empty slot sentinel.
     for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         type[i] = TCreatureType(read_uchar(infile));
         if (type[i] == CREATURE_ID_NONE_BYTE)
@@ -286,6 +316,19 @@ bool generator::load(TAbstractFile* infile)
 
     if (infile->read(&town_id, sizeof(town_id)) != sizeof(town_id))
         return false;
+    // ERA_DwellingsExtender::SubtypeAtPosition (0x10006470) uses the
+    // trigger square's 16-bit index. Load restores that layer before this
+    // pool. A dwelling without a square still has its original low byte.
+    if (Era::plugins() && (genClass == CREATURE_GENERATOR_1 || genClass == CREATURE_GENERATOR_4)) {
+        genType = static_cast<u8>(subtype);
+        if (mapX < MAP_WIDTH && mapY < MAP_HEIGHT && mapZ < gpGame->worldMap.GetNumLevels()) {
+            const NewmapCell* trigger = gpGame->worldMap.cell(mapX, mapY, mapZ);
+            // An occupying hero or boat changes the type and extra
+            // information but leaves the dwelling's index in place.
+            if (trigger && trigger->objectIndex >= 0)
+                genType = trigger->objectIndex;
+        }
+    }
     return true;
 }
 
@@ -296,7 +339,8 @@ bool generator::save(TAbstractFile* outfile)
 
     outfile->write(&playerOwner, sizeof(playerOwner));
     outfile->write(&genClass, sizeof(genClass));
-    outfile->write(&genType, sizeof(genType));
+    char_buffer = static_cast<char>(genType);
+    outfile->write(&char_buffer, sizeof(char_buffer));
 
     for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         char_buffer = type[i];
@@ -376,16 +420,12 @@ void generator::Initialize(i32 new_owner)
     }
     guards.Initialize();
 
-    if (genClass == CREATURE_GENERATOR_1) {
-        types = &gCreatureGenerator1Types[genType];
-        count = 1;
-    } else {
-        types = gCreatureGenerator4Types[genType];
-        count = GENERATOR_CREATURE_SLOTS;
-    }
-
     town_id = NO_TOWN_ID;
     playerOwner = NO_PLAYER;
+    types = Era::dwellingCreatures(genClass, genType);
+    if (!types)
+        return;
+    count = genClass == CREATURE_GENERATOR_1 ? 1 : GENERATOR_CREATURE_SLOTS;
     while (count--) {
         type[count] = types[count];
     }
@@ -459,7 +499,7 @@ void game::calculate_production()
             continue;
         player[current_mine.playerOwner]
             .ai.turnProductionResource[current_mine.type] +=
-                mine_production[current_mine.type];
+                Era::mineYield(mine_id,current_mine.type, mine_production[current_mine.type]);
     }
 
     i32* silo_income;
@@ -574,19 +614,19 @@ void game::calculate_production()
     }
 }
 
-i32 game::LoadSignPool(TAbstractFile* infile)
+i32 game::LoadSignPool(TAbstractFile* infile, i32 saveVersion)
 {
     i32 x;
     char char_buffer;
     i32 count;
 
-    count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    i32 size = Era::readCount(infile, saveVersion);
+    if (size < 0)
         return -1;
 
     // Retail bug: Counts from 128 through 255 become negative here.
     // resize converts the signed byte to a very large unsigned size.
-    signPool.resize(char_buffer);
+    signPool.resize(saveVersion >= SAVE_FORMAT_WIDE_POOLS || Era::plugins() ? size : static_cast<char>(size));
     for (x = 0; x < signPool.size(); ++x) {
         count = loadString(infile, signPool[x].signText);
         if (count < 0)
@@ -606,9 +646,7 @@ i32 game::SaveSignPool(TAbstractFile* outfile)
     char char_buffer;
     i32 count;
 
-    char_buffer = signPool.size();
-    count = outfile->write(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char))
+    if (!Era::writeCount(outfile, signPool.size()))
         return -1;
 
     for (x = 0; x < signPool.size(); ++x) {
@@ -631,10 +669,10 @@ i32 game::LoadMinePool(TAbstractFile* infile, i32 saveVersion)
     u8 uchar_buffer;
     i32 count;
 
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    i32 size = Era::readCount(infile, saveVersion);
+    if (size < 0)
         return -1;
-    minePool.resize(uchar_buffer);
+    minePool.resize(size);
 
     for (x = 0; x < minePool.size(); ++x) {
         count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -685,9 +723,7 @@ i32 game::SaveMinePool(TAbstractFile* outfile)
     u8 uchar_buffer;
     i32 count;
 
-    uchar_buffer = minePool.size();
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    if (!Era::writeCount(outfile, minePool.size()))
         return -1;
 
     for (x = 0; x < minePool.size(); ++x) {
@@ -730,11 +766,11 @@ i32 game::LoadGarrisonPool(TAbstractFile* infile, i32 saveVersion)
     u8 uchar_buffer;
     i32 count;
 
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    i32 size = Era::readCount(infile, saveVersion);
+    if (size < 0)
         return -1;
 
-    garrisonPool.resize(uchar_buffer);
+    garrisonPool.resize(size);
     for (x = 0; x < garrisonPool.size(); ++x) {
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
@@ -773,9 +809,7 @@ i32 game::SaveGarrisonPool(TAbstractFile* outfile)
     u8 uchar_buffer;
     i32 count;
 
-    uchar_buffer = garrisonPool.size();
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    if (!Era::writeCount(outfile, garrisonPool.size()))
         return -1;
 
     for (x = 0; x < garrisonPool.size(); ++x) {
@@ -804,29 +838,29 @@ i32 game::SaveGarrisonPool(TAbstractFile* outfile)
     return 0;
 }
 
-i32 game::LoadBoatPool(TAbstractFile* infile)
+i32 game::LoadBoatPool(TAbstractFile* infile, i32 saveVersion)
 {
     i32 x;
     char char_buffer;
-    u8 uchar_buffer;
     u16 ushort_buffer;
     i32 count;
 
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    i32 size = Era::readCount(infile, saveVersion);
+    if (size < 0)
         return -1;
 
-    boatPool.resize(uchar_buffer);
+    boatPool.resize(size);
     for (x = 0; x < boatPool.size(); ++x) {
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
         boatPool[x].allocated = char_buffer != 0;
 
-        count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
+        // The number of a boat is as wide as the count.
+        i32 id = Era::readCount(infile, saveVersion);
+        if (id < 0 || (saveVersion >= SAVE_FORMAT_WIDE_POOLS && boatPool[x].allocated && id != x))
             return -1;
-        boatPool[x].id = uchar_buffer;
+        boatPool[x].id = static_cast<u16>(id);
 
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
@@ -859,13 +893,10 @@ i32 game::SaveBoatPool(TAbstractFile* outfile)
 {
     i32 x;
     char char_buffer;
-    u8 uchar_buffer;
     u16 ushort_buffer;
     i32 count;
 
-    uchar_buffer = boatPool.size();
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(u8))
+    if (!Era::writeCount(outfile, boatPool.size()))
         return -1;
 
     for (x = 0; x < boatPool.size(); ++x) {
@@ -873,9 +904,7 @@ i32 game::SaveBoatPool(TAbstractFile* outfile)
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
             return -1;
-        uchar_buffer = boatPool[x].id;
-        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(u8))
+        if (!Era::writeCount(outfile, boatPool[x].id))
             return -1;
         char_buffer = boatPool[x].type;
         count = outfile->write(&char_buffer, sizeof(char_buffer));
@@ -975,6 +1004,8 @@ void playerData::Init()
 
 bool playerData::HasCapitol()
 {
+    if (Era::manyCapitols())
+        return false;
     for (i32 i = 0; i < numTowns; ++i) {
         if (gpGame->GetTown(towns[i])->HasBuilding(HALL_CAPITOL_ID, false))
             return true;
@@ -1349,6 +1380,8 @@ i32 game::LoadTownPool(TAbstractFile* infile, i32 saveVersion)
     i32 count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
+    if (Era::plugins() || Era::editingWorld())
+        townPool.reserve(48);
     townPool.resize(uchar_buffer);
     for (x = 0; x < townPool.size(); ++x) {
         i32 err = townPool[x].load(infile, saveVersion);
@@ -1506,6 +1539,7 @@ i32 playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
 
     for (iHero = 0; iHero < numHeroes; iHero++) {
         our_hero = gpGame->GetHero(heroes[iHero]);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)
@@ -1518,6 +1552,7 @@ i32 playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
         if (our_town->garrisonHero < 0)
             continue;
         our_hero = gpGame->GetHero(our_town->garrisonHero);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)
@@ -1696,7 +1731,7 @@ i32 game::get_new_boat_id()
             return i;
     }
 
-    if (boatPool.size() < MAX_BUILT_BOATS) {
+    if (boatPool.size() < Era::boatLimit()) {
         boat newBoat;
         // Retail bug: a growing list can move every boat in memory, but the
         // turn replay keeps pointers to the boats. A later replay or save
@@ -1714,6 +1749,7 @@ i32 game::CreateBoat(i32 x, i32 y, i32 z, i32 owner, bool bIsRemoteMove, i8 type
         return -1;
 
     boat& thisBoat = boatPool[id];
+    thisBoat.id = static_cast<u16>(id);
     if (!bIsRemoteMove) {
         type_point location(x, y, z);
         CMCBuildBoat change(location, giCurPlayer);
@@ -1722,7 +1758,6 @@ i32 game::CreateBoat(i32 x, i32 y, i32 z, i32 owner, bool bIsRemoteMove, i8 type
     }
 
     thisBoat.initialize();
-    thisBoat.id = static_cast<u8>(id);
     thisBoat.allocated = 1;
     thisBoat.type = type;
     thisBoat.mapX = x;
@@ -1839,6 +1874,8 @@ THeroID game::GetStartingHeroId(TTownType alignment, i32 playerPos, i32 mapPosit
 
     // Retail bug: if no hero is left for this player, the list is empty and
     // this returns whatever was in memory. The game can crash at the start.
+    if (!Era::checkStartingHeroPool(playerPos, top))
+        return eHeroNone;
     return heroArray[Random(1, top) - 1];
 }
 
@@ -1875,6 +1912,9 @@ THeroID game::GetNewHeroId(i32 playerPos, THeroClass excluded,
     }
 
     for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
+        if (Era::checkOwner() && heroAllocInfo[hero_id]==hero::HERO_AVAILABILITY_FREE &&
+            heroPool[hero_id].id==hero_id && u32(heroPool[hero_id].playerOwner)<kNumPlayers)
+            heroAllocInfo[hero_id]=static_cast<i8>(heroPool[hero_id].playerOwner);
         if (heroAllocInfo[hero_id] == hero::HERO_AVAILABILITY_FREE
             && (playerPos == -1 || m_heroPoolMap[hero_id][playerPos])) {
             total_count++;
@@ -2038,50 +2078,38 @@ void GenerateStandardFileName(char* cLongName, char* cRetName)
     strcpy(cRetName + iCharCtr, cPeriod);
 }
 
+// A WoG map can supply a timed event longer than 32767 bytes. Preserve
+// all sixteen length bits in ERA while keeping Complete's signed limit.
+static bool validSaveStringSize(u32 size)
+{
+    return size <= SHRT_MAX || (size <= USHRT_MAX && (Era::plugins() || Era::installed()));
+}
+
 i32 game::loadString(TAbstractFile* infile, std::string& s)
 {
-    i32 count;
-    i16 size;
-
-    count = infile->read(&size, sizeof(size));
-    if (count < sizeof(size))
+    u16 size;
+    if (infile->read(&size, sizeof(size)) != sizeof(size) || !validSaveStringSize(size))
         return -1;
 
-    if (size > 0) {
-        char* instr = new char[size + 1];
-        memset(instr, 0, size + 1);
-        // Retail bug: A short read returns without freeing instr.
-        count = infile->read(instr, size);
-        if (count < size)
+    if (size) {
+        std::vector<char> text(size + 1, 0);
+        if (infile->read(&text[0], size) != size)
             return -1;
-        s = instr;
-        delete[] instr;
+        s = &text[0];
     } else {
         s.erase();
     }
-
     return size;
 }
 
 i32 game::saveString(TAbstractFile* outfile, std::string& s)
 {
-    i32 count;
-    i16 size = s.size();
-    count = outfile->write(&size, sizeof(size));
-    if (count < sizeof(size))
+    if (!validSaveStringSize(s.size()))
         return -1;
-
-    if (size > 0) {
-        char* outstr = new char[size + 1];
-        memset(outstr, 0, (size + 1) * sizeof(*outstr));
-        strcpy(outstr, s.c_str());
-        // Retail bug: A short write returns without freeing outstr.
-        count = outfile->write(outstr, size);
-        if (count < size)
-            return -1;
-        delete[] outstr;
-    }
-
+    const u16 size = static_cast<u16>(s.size());
+    if (outfile->write(&size, sizeof(size)) != sizeof(size) ||
+        (size && outfile->write(s.c_str(), size) != size))
+        return -1;
     return size;
 }
 
@@ -2170,8 +2198,18 @@ i32 game::LoadRumours(TAbstractFile* infile)
 // The file uses a signed byte for the black market count and a short
 // for the other raw vectors below. An empty list needs only its count.
 //
-// Passing a null element buffer to zlib 1.1.3 resets the running gzip
-// checksum on both reads and writes, even for a zero-byte transfer.
+// The original also writes the elements of an empty list. zlib 1.1.3 takes
+// the null buffer of that write as an order to restart the checksum of the
+// file. Saved games of version 42 keep it (docs/formats/saves.md).
+static bool writesEmptyLists()
+{
+#if HOMM3_FIX_BUGS
+    return false;
+#else
+    return !Era::wideSave();
+#endif
+}
+
 i32 game::SaveBlackMarkets(TAbstractFile* outfile)
 {
     i32 count;
@@ -2179,11 +2217,9 @@ i32 game::SaveBlackMarkets(TAbstractFile* outfile)
     count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
     if (count < sizeof(black_market_list_size))
         return -1;
-#if HOMM3_FIX_BUGS
-    if (BlackMarkets.empty())
+    if (BlackMarkets.empty() && !writesEmptyLists())
         return 0;
-#endif
-    count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
+    count = outfile->write(BlackMarkets.data(), black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
     return 0;
@@ -2199,10 +2235,8 @@ i32 game::LoadBlackMarkets(TAbstractFile* infile)
     if (count < sizeof(black_market_list_size))
         return -1;
     BlackMarkets.resize(black_market_list_size);
-#if HOMM3_FIX_BUGS
     if (BlackMarkets.empty())
         return 0;
-#endif
     count = infile->read(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
@@ -2215,38 +2249,44 @@ i32 game::LoadBlackMarkets(TAbstractFile* infile)
 template <class T>
 bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 {
-    i16 count;
-    if (infile->read(&count, sizeof(count)) < sizeof(count))
+    u16 count;
+    if (infile->read(&count, sizeof(count)) != sizeof(count))
         return false;
     dest_vector.resize(count);
-#if HOMM3_FIX_BUGS
-    if (dest_vector.empty())
-        return true;
-#endif
-    if (infile->read(&dest_vector[0], count * sizeof(T)) < count * sizeof(T))
-        return false;
-    return true;
+    return !count || infile->read(&dest_vector[0], count * sizeof(T)) == count * sizeof(T);
 }
 
 template <class T>
 bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
 {
-    i16 count = src_vector.size();
-    if (outfile->write(&count, sizeof(count)) < sizeof(count))
+    if (src_vector.size() > USHRT_MAX)
         return false;
-#if HOMM3_FIX_BUGS
-    if (src_vector.empty())
+    const u16 count = static_cast<u16>(src_vector.size());
+    if (outfile->write(&count, sizeof(count)) != sizeof(count))
+        return false;
+    if (!count && !writesEmptyLists())
         return true;
-#endif
-    if (outfile->write(&src_vector[0], count * sizeof(T)) < count * sizeof(T))
+    return outfile->write(src_vector.data(), count * sizeof(T)) == count * sizeof(T);
+}
+
+// A path search looks up the exit tile directly. Validate the whole pool before
+// the game can start, including the layer which type_point::is_valid omits.
+static bool load_map_points(TAbstractFile* file, std::vector<type_point>& points, i32 layers)
+{
+    if (!load_vector(file, points))
         return false;
+    for (i32 i = 0; i < points.size(); ++i)
+        if (!points[i].is_valid() || u32(points[i].z) >= layers)
+            return false;
     return true;
 }
 
+// Extended Object Limits.era (0x4BCE6F, 0x4BE374) uses all 16 bits for dwellings.
+// The file still has two bytes. A signed loop would skip the bodies from 32768 on.
 template <class T>
 bool load_object_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 {
-    i16 count;
+    u16 count;
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
     dest_vector.resize(count);
@@ -2260,7 +2300,9 @@ bool load_object_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 template <class T>
 bool save_object_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
 {
-    i16 count = src_vector.size();
+    if (src_vector.size() > USHRT_MAX)
+        return false;
+    const u16 count = static_cast<u16>(src_vector.size());
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
         return false;
     for (i32 i = 0; i < count; ++i) {
@@ -2315,7 +2357,7 @@ void t_save_game_header::reset()
     else
         strcpy(id, "H3SVG");
 
-    version = game::SavedGameVersion;
+    version = Era::wideSave() ? SAVE_FORMAT_WIDE_POOLS : game::SavedGameVersion;
     m_gameType = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
@@ -2334,7 +2376,8 @@ void t_save_game_header::reset()
         m_wasHuman[i] = gpGame->player[i].IsHuman();
 }
 
-// Save header on disk, version 42. The first 48 bytes have fixed offsets.
+// Save header on disk, version 42 (or 43, see SAVE_FORMAT_WIDE_POOLS). The first
+// 48 bytes have fixed offsets.
 //
 //   0       8       12        16                       48
 //   +-------+-------+---------+------------------------+
@@ -2401,18 +2444,18 @@ i32 t_save_game_header::load(TAbstractFile* infile)
         // folder in it.
         const std::string folder = gpGame->sSetup.m_path;
         openedName = gpGame->sSetup.cFilename;
-        platform::changeFolder(folder.c_str());
+        const std::string path = FolderPath(folder, openedName);
+        char checked[GAME_PATH_SIZE];
+        if (Era::installed() && !Era::savePath(checked, openedName.c_str()))
+            return -1;
         try {
             ownedInput = std::auto_ptr<TGzFile>(
-                new TGzFile(openedName.c_str(), "rb"));
+                new TGzFile(path.c_str(), "rb"));
         }
-        // Retail bug: An open failure skips the return to the parent
-        // directory, leaving the game in the saves folder.
         catch (const TGzFile::TOpenFailure&) {
             return -1;
         }
         infile = ownedInput.get();
-        LeaveFolder(folder.c_str());
         if (!infile)
             return -1;
     }
@@ -2422,12 +2465,13 @@ i32 t_save_game_header::load(TAbstractFile* infile)
         return -1;
 
     version = read_long(infile);
-    if (version > game::SavedGameVersion)
+    if (version > game::SavedGameVersion
+        && (version != SAVE_FORMAT_WIDE_POOLS || Era::network()))
         return -1;
     // HD+ takes saves of this version only. The game also reads those of
     // its earlier editions, back to Restoration of Erathia.
     if (gHDOptions.active && gHDOptions.hdPlus
-        && version != game::SavedGameVersion)
+        && version != game::SavedGameVersion && version != SAVE_FORMAT_WIDE_POOLS)
         return g_savedGameError;
 
     if (version >= SAVE_FORMAT_PRODUCT_FIELD) {
@@ -2456,8 +2500,8 @@ i32 t_save_game_header::load(TAbstractFile* infile)
         return -1;
 
     m_campaignGame = read_short(infile) != 0;
-    if (m_campaignGame)
-        m_campaign.read(infile, version);
+    if (m_campaignGame && !m_campaign.read(infile, version))
+        return -1;
 
     char fileNameBuffer[GAME_PATH_SIZE];
     infile->read(fileNameBuffer, sizeof(fileNameBuffer));
@@ -2470,8 +2514,18 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     m_currentPlayer = read_long(infile);
 
     m_mapFile = m_mapSetup.cFilename;
-    if (!inputWasProvided)
+    if (!inputWasProvided) {
+        // A wide map saved without scripts can still be selected in a
+        // vanilla profile. The browser owns this stream and can inspect
+        // the size after the header. Leave a caller's stream at the end
+        // of the header for game::Load or the selection message.
+        if (version >= SAVE_FORMAT_WIDE_POOLS && !Era::installed()) {
+            u32 size;
+            if (infile->read(&size, sizeof(size)) != sizeof(size) || size)
+                return -1;
+        }
         strcpy(m_mapSetup.cFilename, openedName.c_str());
+    }
     return 0;
 }
 
@@ -2731,6 +2785,17 @@ i32 game::Load(TAbstractFile* infile)
         gpAdvManager->ForgetUniversityVisits();
     if (saved.load(infile))
         return -1;
+    // The main loop looks up an already-scored campaign map before
+    // opening the next briefing, even when no map file is needed yet.
+    if (saved.m_campaignGame &&
+        u32(saved.m_campaign.get_scenario_id()) >= saved.m_campaign.m_mapScores.size() && Era::installed()) {
+        Era::report("Invalid campaign scenario in this saved game");
+        return -1;
+    }
+    std::string choice;
+    const bool hasChoice = saved.get_version() >= SAVE_FORMAT_WIDE_POOLS;
+    if (hasChoice && !Era::loadChoice(infile, choice))
+        return -1;
     saved.setup();
     // HD's hidden switch: with Alt held while the game loads, red's turn
     // becomes blue's and blue's red's. The seats stay as they were saved.
@@ -2740,6 +2805,15 @@ i32 game::Load(TAbstractFile* infile)
         && (giCurPlayer == red || giCurPlayer == blue))
         giCurPlayer = red + blue - giCurPlayer;
 
+    if (choice.empty()) {
+        // Complete saves have no selection field. A wide map played without
+        // rules has an empty field. Neither carries a runtime to restore.
+        Era::loadPlainScenario();
+    } else if (!Era::beginScenario(true, choice))
+        return -1;
+
+    if (!NewfullMap::canPlaySize(sMapHeader.Size))
+        return -1;
     clear_event_records();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
@@ -2771,7 +2845,7 @@ i32 game::Load(TAbstractFile* infile)
     if (worldMap.Load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
                       saved.get_version()) < 0)
         return -1;
-    if (LoadSignPool(infile) < 0)
+    if (LoadSignPool(infile, saved.get_version()) < 0)
         return -1;
     if (LoadMinePool(infile, saved.get_version()) < 0)
         return -1;
@@ -2781,7 +2855,7 @@ i32 game::Load(TAbstractFile* infile)
 
     if (LoadGarrisonPool(infile, saved.get_version()) < 0)
         return -1;
-    if (LoadBoatPool(infile) < 0)
+    if (LoadBoatPool(infile, saved.get_version()) < 0)
         return -1;
 
     if (LoadObeliskPool(infile) < 0)
@@ -2915,18 +2989,35 @@ i32 game::Load(TAbstractFile* infile)
     i32 i;
     i32 poolCount = saved.get_version() >= SAVE_FORMAT_ALL_MONOLITH_POOLS
         ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    const i32 layers = worldMap.GetNumLevels();
     for (i = 0; i < poolCount; ++i)
-        load_vector(infile, two_way_liths[i]);
+        if (!load_map_points(infile, two_way_liths[i], layers))
+            return -1;
     for (i = 0; i < poolCount; ++i)
-        load_vector(infile, lith_exits[i]);
-    load_vector(infile, whirlpools);
-    load_vector(infile, underground_gates);
-    load_vector(infile, underground_gate_exits);
-    load_vector(infile, university_pool);
-    load_object_vector(infile, creature_banks);
-
-    if (!load_recorded_events(infile, saved.get_version()))
+        if (!load_map_points(infile, lith_exits[i], layers))
+            return -1;
+    for (i = poolCount; i < MONOLITH_POOL_COUNT; ++i) {
+        two_way_liths[i].clear();
+        lith_exits[i].clear();
+    }
+    if (saved.get_version() < SAVE_FORMAT_WIDE_POOLS)
+        Era::findLiths(lith_exits);
+    else if (!Era::loadLiths(infile))
         return -1;
+    if (!load_map_points(infile, whirlpools, layers) ||
+        !load_map_points(infile, underground_gates, layers) ||
+        !load_vector(infile, underground_gate_exits) ||
+        underground_gate_exits.size() != underground_gates.size())
+        return -1;
+    for (i = 0; i < underground_gate_exits.size(); ++i)
+        if (underground_gate_exits[i] != -1 && u32(underground_gate_exits[i]) >= underground_gates.size())
+            return -1;
+    if (!load_vector(infile, university_pool) ||
+        !load_object_vector(infile, creature_banks) ||
+        !load_recorded_events(infile, saved.get_version()) ||
+        !Era::loadState(infile, !choice.empty()))
+        return -1;
+    Era::applyRestrictions(true);
 
     gpAdvManager->bCurHeroMobile = false;
     gpCurPlayer = &gpGame->player[giCurPlayer];
@@ -2939,6 +3030,7 @@ i32 game::Load(TAbstractFile* infile)
     SetupAdjacentMons();
     AI_examine_map();
     LoadHDPlusBlock(infile);
+    Era::ready(true);
 
     return 0;
 }
@@ -3008,7 +3100,7 @@ i32 SGameSetupOptions::load(TAbstractFile* infile, i32 saveVersion)
 // Write the current version. Load also understands shorter tables and
 // earlier arrangements of these records.
 //
-//   header -> global flags and rumours -> markets -> world map
+//   header -> [v43 script choice] -> global flags and rumours -> markets -> world map
 //          -> signs, mines, dwellings, garrisons, boats, obelisks
 //          -> players, towns, heroes -> hero availability
 //          -> calendar and flags -> extra tile data -> travel links
@@ -3024,6 +3116,8 @@ i32 game::Save(TAbstractFile* outfile)
     t_save_game_header saved;
     saved.reset();
     if (saved.save(outfile) < 0)
+        return -1;
+    if (saved.get_version() >= SAVE_FORMAT_WIDE_POOLS && !Era::saveChoice(outfile))
         return -1;
 
     write_char(outfile, iWhichPlayerFoundGrail);
@@ -3159,8 +3253,6 @@ i32 game::Save(TAbstractFile* outfile)
     if (count < MapExtraSize * sizeof(u16))
         return -1;
 
-    // Only the two monolith loops check the return value. The next five
-    // pool writes can fail without changing Save's result.
     i32 i;
     for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         ClearUnusedBits(two_way_liths[i]);
@@ -3176,13 +3268,14 @@ i32 game::Save(TAbstractFile* outfile)
         if (save_vector(outfile, lith_exits[i]) == false)
             return -1;
     }
-    save_vector(outfile, whirlpools);
-    save_vector(outfile, underground_gates);
-    save_vector(outfile, underground_gate_exits);
-    save_vector(outfile, university_pool);
-    save_object_vector(outfile, creature_banks);
-
-    if (save_recorded_events(outfile) == false)
+    if (Era::wideSave() && !Era::saveLiths(outfile))
+        return -1;
+    if (!save_vector(outfile, whirlpools) ||
+        !save_vector(outfile, underground_gates) ||
+        !save_vector(outfile, underground_gate_exits) ||
+        !save_vector(outfile, university_pool) ||
+        !save_object_vector(outfile, creature_banks) ||
+        !save_recorded_events(outfile) || !Era::saveState(outfile))
         return -1;
 
     SaveHDPlusBlock(outfile);
@@ -3257,6 +3350,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     CTimer saveGameTimer(true);
     std::string cBuf;
 
+    if (!filename || strlen(filename) + 8 >= sizeof(cBuf2))
+        return false;
     saveGameTimer.start();
     if (!bCampaignWinMode)
         gpAdvManager->DemobilizeCurrHero();
@@ -3283,9 +3378,14 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
         strcpy(cBuf2, filename);
     }
 
+    char previousName[sizeof(gpGame->cGameFilename)];
+    memcpy(previousName, gpGame->cGameFilename, sizeof(previousName));
     if (xferFile) {
         cBuf = std::string(".\\DATA\\") + cBuf2;
     } else {
+        char checked[GAME_PATH_SIZE];
+        if (Era::installed() && !Era::savePath(checked, cBuf2))
+            return false;
         cBuf = SavedGamePath(folder, cBuf2);
         // Compare only the first eight characters of the reserved names.
         if (compareIgnoringCase(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
@@ -3299,24 +3399,36 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     if (!compressIt)
         compression = "wb0+";
 
+    bool complete = false;
     try {
-        TGzFile outfile(cBuf.c_str(), compression);
-        // Retail bug: An open failure is reported, but a failed write
-        // returned by Save still counts as a successful save. HD+ tells the
-        // player and goes on the same way.
-        if (Save(&outfile) == g_savedGameError && gHDOptions.hdPlus)
-            NormalDialog(
-                format_string(language::Tr("hd.save.written_with_errors"),
-                              cBuf.c_str()).c_str(),
-                NORMAL_DIALOG_DEFAULT);
+        if (Era::installed()) {
+            // The old save stays until the new one is whole.
+            Era::PendingSave pending(cBuf.c_str());
+            TGzFile outfile(pending.path(), compression);
+            complete = Save(&outfile) == 0 && pending.commit(outfile);
+        } else {
+            TGzFile outfile(cBuf.c_str(), compression);
+            // Retail bug: An open failure is reported, but a failed write
+            // returned by Save still counts as a successful save. HD+ tells
+            // the player and goes on the same way.
+            if (Save(&outfile) == g_savedGameError && gHDOptions.hdPlus)
+                NormalDialog(
+                    format_string(language::Tr("hd.save.written_with_errors"),
+                                  cBuf.c_str()).c_str(),
+                    NORMAL_DIALOG_DEFAULT);
+            complete = true;
+        }
     } catch (const TGzFile::TOpenFailure&) {
-        NormalDialog(
-            format_string(
-                (*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
-                filename).c_str(),
-            NORMAL_DIALOG_DEFAULT);
+        complete = false;
+    }
+    if (!complete) {
+        memcpy(gpGame->cGameFilename, previousName, sizeof(previousName));
+        NormalDialog(format_string((*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
+                                   filename).c_str(), NORMAL_DIALOG_DEFAULT);
         return false;
     }
+    if (!xferFile && bDetermineSuffix)
+        Era::savedBattleSlot(cBuf2);
     saveGameTimer.stop();
     DEBUG_TRACE(("Saved Game Elapsed Time: %dms", saveGameTimer.elapsed()));
     return true;
@@ -3326,6 +3438,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 // each hero. Map restrictions are applied later.
 void game::SetupOrigData()
 {
+    Era::endScenario();
     i32 i;
 
     bDefeatedAllPlayers = false;
@@ -3392,19 +3505,31 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad,
     // Retail bug: loading a game does not turn the town building cheat off,
     // and neither does starting a new scenario. Only a restart, a campaign
     // map and the tutorial do. The next town screen then builds everything,
-    // without marking its player as a cheater.
+    // without marking its player as a cheater. With ERA Era::endScenario
+    // ends it.
     SetupOrigData();
     if (bIsOrigData)
         return 0;
 
-    char cBuf[450];
+    char cBuf[GAME_PATH_SIZE];
     gbGameOver = 0;
-    if (compareIgnoringCase(filename, "RMT", 3) == 0) {
+    if (!filename || !*filename)
+        return 0;
+    // Retail bug: a user's save whose name starts with RMT is looked for
+    // among the transfer files. With ERA only the two live transfer names are.
+    const bool transferred = Era::installed()
+        ? compareIgnoringCase(filename, gConfig.cCurRemoteSend) == 0
+            || compareIgnoringCase(filename, gConfig.cCurRemoteReceive) == 0
+        : compareIgnoringCase(filename, "RMT", 3) == 0;
+    if (transferred) {
         sprintf(cBuf,
                 "%s%s",
                 ".\\DATA\\",
                 filename);
     } else {
+        char checked[GAME_PATH_SIZE];
+        if (Era::installed() && !Era::savePath(checked, filename))
+            return 0;
         // A folder is shorter than GAME_DIRECTORY_SIZE and the name than
         // GAME_FILENAME_SIZE, so the path fits.
         strcpy(cBuf, SavedGamePath(folder, filename).c_str());
@@ -3420,17 +3545,24 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad,
             two_way_liths[i].clear();
             lith_exits[i].clear();
         }
+        Era::clearLiths();
         whirlpools.clear();
         underground_gates.clear();
         underground_gate_exits.clear();
         m_monsterLinks.clear();
 
         // Retail bug: A failed Load still reports success if the file opened.
-        // HD+ tells the player.
-        if (Load(&infile) == g_savedGameError && gHDOptions.hdPlus)
-            NormalDialog(
-                format_string(language::Tr("hd.save.read_with_errors"), cBuf).c_str(),
-                NORMAL_DIALOG_DEFAULT);
+        // HD+ tells the player. With ERA the game does not begin.
+        if (Load(&infile) == g_savedGameError) {
+            if (Era::installed()) {
+                Era::endScenario();
+                return 0;
+            }
+            if (gHDOptions.hdPlus)
+                NormalDialog(
+                    format_string(language::Tr("hd.save.read_with_errors"), cBuf).c_str(),
+                    NORMAL_DIALOG_DEFAULT);
+        }
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
@@ -3533,7 +3665,7 @@ void game::GiveTroopsToNeutralTowns()
 // with all opponents gone. The location pass identifies the target hero,
 // town or monster and clears objectives that no longer apply.
 //
-// Retail bug: Defeat-hero passes a player number to IsHumanTeam. The
+// Retail bug: Vanilla defeat-hero passes a player number to IsHumanTeam. The
 // capture-town check converts the owner to a team first.
 void game::ValidateVictoryLossConditions(bool check_map_locations)
 {
@@ -3591,7 +3723,10 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
     if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero) {
         VictoryConditionStruct& victory = sMapHeader.m_victoryCondition;
         const THeroID heroId = GetHeroId(type_point(victory.HeroX, victory.HeroY, victory.HeroZ));
-        if (heroId == eHeroNone || IsHumanTeam(heroPool[heroId].playerOwner)) {
+        // Use the enemy's team for scripted games, as for capturing a town.
+        const i32 owner = heroId == eHeroNone ? NO_PLAYER : heroPool[heroId].playerOwner;
+        const i32 team = Era::running() && u32(owner) < kNumPlayers ? GetTeam(owner) : owner;
+        if (heroId == eHeroNone || IsHumanTeam(team)) {
             victory.HeroID = eHeroNone;
             victory.Type = eVCNone;
         } else {
@@ -3666,7 +3801,7 @@ static i32 computer_personality(i32 mapStrategy)
 
 // Reserve the players' chosen heroes before loading the map. Towns and
 // heroes must be in place before quests can resolve their targets.
-void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
+bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                      t_scenario* campaignContext, type_game_type gameType)
 {
     static i32 tutorial_resources[NUM_RESOURCES] =
@@ -3680,11 +3815,20 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // them in the set-up window too: on a mirrored map, and with HD+, whose
     // window has the arrows for them. (The HD mod shows the choice but gives
     // them others.)
-    if (gMirroredMap.justMade
+    if (gMirroredMap.justMade && !Era::startingWithComputers()
         && (gMirroredMap.active || (gHDOptions.hdPlus && !gbRemoteOn)))
         playerHeroFaces = gMirroredMap.chosenHeroes;
+    gMirroredMap.justMade = false;
 
     gbInNewGameSetup = 1;
+    // The chosen rules can change since startup, including between
+    // campaign maps. Never continue a failed start under vanilla rules.
+    if (!Era::beginScenario(false)) {
+        gbInNewGameSetup = false;
+        Era::endScenario();
+        return false;
+    }
+    Era::tableHeroes();
 
     RandomizeHeroPool();
 
@@ -3704,7 +3848,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     if (playerHeroFaces != NULL) {
         for (i = 0; i < kNumPlayers; ++i) {
-            if (player[i].IsHuman()
+            if ((player[i].IsHuman() || Era::startingWithComputers())
                 && sMapHeader.PlayerSlotAttributes[i].GenerateHero
                 && playerHeroFaces[i] != eHeroNone) {
                 THeroID HeroID = playerHeroFaces[i];
@@ -3721,7 +3865,15 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     }
 
     // Retail bug: A map read failure does not stop new-game setup.
-    load_map(mapFile);
+    // The local port must stop before scripts or AI see a partial world.
+    if (!load_map(mapFile) && Era::installed()) {
+        gbInNewGameSetup = false;
+        Era::endScenario();
+        return false;
+    }
+    Era::startMemory();
+    Era::applyRestrictions(false);
+    Era::readInstructions();
 
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<i8>(i);
@@ -3735,16 +3887,18 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     InitRandomArtifacts();
     ProcessRandomObjects();
     RandomizeEvents();
-    match_underground_gates();
     RandomizeHolyGrail();
     ProcessOnMapTowns();
     AI_examine_map();
     if (campaignContext != NULL)
         gpGame->sCampaign.DoPreLoadCustomization();
-    ProcessOnMapHeroes();
-    if (campaignContext != NULL)
-        campaignContext->convert_placeholders();
-    CreateTownHeroes(playerHeroFaces);
+    if (!ProcessOnMapHeroes() ||
+        (campaignContext && !campaignContext->convert_placeholders()) ||
+        !CreateTownHeroes(playerHeroFaces)) {
+        gbInNewGameSetup = false;
+        Era::endScenario();
+        return false;
+    }
 
     for (i = 0; i < worldMap.m_quests.size(); ++i)
         worldMap.m_quests[i]->update();
@@ -3877,6 +4031,11 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     SetMarketArtifacts();
 
+    // OnAfterErmInstructions (9 wog, line 167) precedes PI (new game
+    // difficulty, line 4099). The players and their holdings are known,
+    // but NewMap has not returned and the adventure map is not drawn yet.
+    Era::setupReady();
+
     // Setting up the map (random objects, events, the starting heroes)
     // records events of its own, which are not moves of any player. The
     // HD edition drops them before play starts; in the game the first
@@ -3885,17 +4044,23 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
         clear_event_records();
 
     gbInNewGameSetup = 0;
+    if (gbRemoteOn)
+        Era::firstDay();
 
     if (gMirroredMap.active)
         gMirroredMap.MirrorPlayers();
-    gMirroredMap.justMade = false;
+    return true;
 }
 
 // The map file stays open throughout start_map.
 bool game::NewMap(const char* mapPath, const char* mapName,
                   THeroID* playerHeroFaces, type_game_type gameType)
 {
-    strcpy(gText, mapPath);
+    // A restart uses the same short path and filename as the first start.
+    const std::string tutorial = compareIgnoringCase(mapName, "Zutorial.tut") == 0
+            && compareIgnoringCase(mapPath, "maps") == 0
+        ? Era::tutorialFolder() : std::string();
+    strcpy(gText, tutorial.empty() ? mapPath : tutorial.c_str());
     strcat(gText,
            "\\");
     strcat(gText, mapName);
@@ -3903,7 +4068,8 @@ bool game::NewMap(const char* mapPath, const char* mapName,
     try {
         TGzFile mapFile(
             gText, "rb");
-        start_map(mapFile, playerHeroFaces, NULL, gameType);
+        if (!start_map(mapFile, playerHeroFaces, NULL, gameType))
+            return false;
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
@@ -4017,7 +4183,7 @@ static void RandomizeArtifact(NewmapCell* cell)
 // and again each week.
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
-    TCreatureType creature = gpGame->GetRandomMonster(0, kNumCreatureLevels - 1);
+    TCreatureType creature = TCreatureType(gpGame->GetRandomMonster(0, kNumCreatureLevels - 1));
     cell->objectIndex = creature;
     cell->extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
@@ -4076,26 +4242,24 @@ static void RandomizeWiseTree(i16 id, NewmapCell* cell)
 
 // Chests store gold in units of 500. The tutorial roll of 60 always
 // lands in the 1,500-gold band.
-static void RandomizeTreasure(NewmapCell* cell)
+void RandomizeTreasure(ExtraInfoUnion* cell, bool placed)
 {
     i32 i = Random(0, 99);
     if (gpGame->is_tutorial)
         i = 60;
-    cell->treasure_info.is_artifact = 0;
-    if (i < 32) {
-        cell->treasure_info.gold_amount = 2;
+    if (i >= 95) {
+        // A placed chest also works on maps which forbid every artifact.
+        const i32 id = placed ? Era::randomArtifact(ArtifactClassTreasure)
+                              : gpGame->GetRandomArtifactId(ArtifactClassTreasure);
+        if (!placed || id >= 0) {
+            cell->treasure_info.artifact = TArtifact(id);
+            cell->treasure_info.is_artifact = true;
+            return;
+        }
+        i = Random(0, 94);
     }
-    else if (i < 64) {
-        cell->treasure_info.gold_amount = 3;
-    }
-    else if (i < 95) {
-        cell->treasure_info.gold_amount = 4;
-    }
-    else {
-        cell->treasure_info.artifact =
-            gpGame->GetRandomArtifactId(ArtifactClassTreasure);
-        cell->treasure_info.is_artifact = 1;
-    }
+    cell->treasure_info.is_artifact = false;
+    cell->treasure_info.gold_amount = i < 32 ? 2 : i < 64 ? 3 : 4;
 }
 
 static void randomize_tomb(NewmapCell* cell)
@@ -4144,6 +4308,7 @@ void game::randomize_university(NewmapCell* cell)
     i32 i;
     for (i = 0; i < kNumSecSkills; ++i)
         availableSkills[i] = !gpGame->m_ssDisabled[i];
+    Era::limitStudies(cell, availableSkills);
 
     i32 availableCount = availableSkills.count();
     for (i32 slot = 0; slot < UNIVERSITY_SKILL_COUNT; ++slot) {
@@ -4297,7 +4462,8 @@ void game::InitRandomArtifacts()
         for (x = 0; x < MAP_WIDTH; ++x) {
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 NewmapCell* tempCell = worldMap.cell(x, y, z);
-                if (tempCell->type == ARTIFACT && tempCell->is_trigger)
+                if (tempCell->type == ARTIFACT && tempCell->is_trigger &&
+                    u32(tempCell->objectIndex) < kNumArtifacts)
                     artifactAllocInfo[tempCell->objectIndex] = true;
             }
         }
@@ -4378,6 +4544,7 @@ void game::RandomizeEvents()
     u32 numMagicSchool = 0;
     u32 numWarSchool = 0;
     u32 numMysticalGarden = 0;
+    u32 furtherObelisks = 0;
     u32 numMagicSpring = 0;
     u32 numDeadGuy = 0;
     u32 numLeanTo = 0;
@@ -4477,9 +4644,9 @@ void game::RandomizeEvents()
                             creature_banks.size();
                         tempCell->creature_bank_info.empty = 0;
                         type_creature_bank bank;
-                        initialize_creature_bank(bank,
-                            type_creature_bank_type(tempCell->objectIndex));
+                        initialize_creature_bank(bank, tempCell->objectIndex);
                         creature_banks.push_back(bank);
+                        Era::updateBankPicture(*tempCell);
                     }
                     break;
 
@@ -4549,6 +4716,7 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_derelict_bank);
                         creature_banks.push_back(bank);
+                        Era::updateBankPicture(*tempCell);
                         break;
                     }
 
@@ -4562,6 +4730,7 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_sepulcher_bank);
                         creature_banks.push_back(bank);
+                        Era::updateBankPicture(*tempCell);
                         break;
                     }
 
@@ -4575,6 +4744,7 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_shipwreck_bank);
                         creature_banks.push_back(bank);
+                        Era::updateBankPicture(*tempCell);
                         break;
                     }
 
@@ -4588,6 +4758,7 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_dragon_bank);
                         creature_banks.push_back(bank);
+                        Era::updateBankPicture(*tempCell);
                         break;
                     }
 
@@ -4658,6 +4829,10 @@ void game::RandomizeEvents()
 
                 case LITH_ONEWAY_EXIT:
                     {
+                        if (u32(tempCell->objectIndex) >= MONOLITH_POOL_COUNT) {
+                            Era::report("Unknown one-way monolith exit color");
+                            break;
+                        }
                         tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
                         lith_exits[tempCell->objectIndex].push_back(type_point(x, y, z));
                     }
@@ -4670,10 +4845,7 @@ void game::RandomizeEvents()
                     break;
 
                 case LITH_TWOWAY:
-                    {
-                        tempCell->extraInfo = two_way_liths[tempCell->objectIndex].size();
-                        two_way_liths[tempCell->objectIndex].push_back(type_point(x, y, z));
-                    }
+                    tempCell->extraInfo = addLith(tempCell->objectIndex, type_point(x, y, z));
                     break;
 
                 case MAGIC_SCHOOL:
@@ -4739,6 +4911,10 @@ void game::RandomizeEvents()
                         if (gpGame->numObelisks < MAX_OBELISKS_ON_MAP) {
                             tempCell->extraInfo = gpGame->numObelisks;
                             gpGame->numObelisks++;
+                        } else if (Era::plugins()) {
+                            // "Extended Object Limits.era" 0x10002EF0: number 49 shares the entry
+                            // of the first one.
+                            tempCell->extraInfo = furtherObelisks++ % MAX_OBELISKS_ON_MAP;
                         }
                     }
                     break;
@@ -4825,11 +5001,12 @@ void game::RandomizeEvents()
                     break;
 
                 case SHRINE1:
-                    RandomizeShrine(tempCell, g_shrineLevelOne);
+                    RandomizeShrine(tempCell, Era::shrineLevel(tempCell, g_shrineLevelOne));
                     break;
 
                 case SHRINE2:
                     RandomizeShrine(tempCell, g_shrineLevelTwo);
+                    Era::chooseShrineSpell(tempCell);
                     break;
 
                 case SHRINE3:
@@ -4942,6 +5119,8 @@ void game::RandomizeEvents()
             }
         }
     }
+    // Complete both sides of the route before making the map available.
+    match_underground_gates();
 }
 
 // The game type limits which heroes and artifacts can appear. The file
@@ -4956,7 +5135,8 @@ void game::RandomizeEvents()
 // An excluded spell also rules out artifacts that teach it.
 bool game::load_map(TAbstractFile& mapFile)
 {
-    if (sMapHeader.Read(&mapFile, sCampaign.get_scenario_id()) < 0) {
+    if (sMapHeader.Read(&mapFile, sCampaign.get_scenario_id()) < 0 ||
+        !NewfullMap::canPlaySize(sMapHeader.Size)) {
         return false;
     }
 
@@ -5085,13 +5265,15 @@ bool game::load_map(TAbstractFile& mapFile)
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
             }
         }
-        readMapHeroSetups(&mapFile, sMapHeader.iVersion);
+        if (!readMapHeroSetups(&mapFile, sMapHeader.iVersion))
+            return false;
     }
 
     for (i32 i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         two_way_liths[i].clear();
         lith_exits[i].clear();
     }
+    Era::clearLiths();
     whirlpools.clear();
     underground_gates.clear();
     underground_gate_exits.clear();
@@ -5101,79 +5283,132 @@ bool game::load_map(TAbstractFile& mapFile)
                          sMapHeader.iVersion) >= 0;
 }
 
+// The hero settings in a scenario and a hero placed on the map share
+// these two records. Counts in the file are wider than the destination.
+bool HeroExtra::readMapSkills(TAbstractFile* file)
+{
+    i32 count;
+    if (file->read(&count, sizeof(count)) != sizeof(count) || u32(count) > kNumSecSkillsPerHero)
+        return false;
+    u8 skills[kNumSecSkillsPerHero][2];
+    const u32 size = count * sizeof(skills[0]);
+    if (file->read(skills, size) != size)
+        return false;
+    i32 i;
+    for (i = 0; i < count; ++i)
+        if (skills[i][0] >= kNumSecSkills)
+            return false;
+    for (i = 0; i < count; ++i) {
+        secondarySkill[i] = skills[i][0];
+        secondarySkillLevel[i] = skills[i][1];
+    }
+    NumSecondarySkills = count;
+    bCustomSecondarySkills = true;
+    return true;
+}
+
+static bool readMapItems(TAbstractFile* file, i32 version, type_artifact* items, i32 count)
+{
+    for (i32 i = 0; i < count; ++i) {
+        i16 id;
+        if (version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+            i8 original;
+            if (file->read(&original, 1) != 1)
+                return false;
+            id = original;
+        } else if (file->read(&id, sizeof(id)) != sizeof(id))
+            return false;
+        if (id < eArtifactNone || id >= kNumArtifactTypes)
+            return false;
+        items[i] = type_artifact(TArtifact(id));
+    }
+    return true;
+}
+
+bool HeroExtra::readMapArtifacts(TAbstractFile* file, i32 version)
+{
+    // Shadow of Death and WoG use the fifth miscellaneous slot. A placed
+    // hero's custom equipment can replace a longer set from the header.
+    const i32 slots = version >= MAP_FORMAT_SHADOW_OF_DEATH ? kNumArtifactSlots : kNumRoEArtifactSlots;
+    type_artifact worn[kNumArtifactSlots], carried[HERO_BACKPACK_CAPACITY];
+    i16 count;
+    if (!readMapItems(file, version, worn, slots) || file->read(&count, sizeof(count)) != sizeof(count) ||
+        u32(count) > HERO_BACKPACK_CAPACITY || !readMapItems(file, version, carried, count))
+        return false;
+    worn[eArtifactSlotWarMachine4] = eArtifactCatapult;
+    const bool clearUnused = Era::plugins();
+    std::copy(worn, worn + (clearUnused ? kNumArtifactSlots : slots), artifacts);
+    std::copy(carried, carried + (clearUnused ? HERO_BACKPACK_CAPACITY : count), backpack);
+    numInBackpack = static_cast<u8>(count);
+    bCustomArtifacts = true;
+    return true;
+}
+
 // Each hero has a presence byte. An absent hero keeps the defaults set
 // in SetupOrigData. Present records have a flag for each optional field.
 // Sex is always read, with -1 meaning unchanged.
-void game::readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion)
+bool game::readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion)
 {
     for (THeroID heroId = eHeroGier; heroId < kNumHeroes;
          heroId = THeroID(heroId + 1)) {
-        if (!read_char(mapFile))
+        char present;
+        if (mapFile->read(&present, 1) != 1)
+            return false;
+        if (!present)
             continue;
 
         HeroExtra* heroRecord = &heroExtraPool[heroId];
 
-        if (read_char(mapFile)) {
+        char flag;
+        if (mapFile->read(&flag, 1) != 1)
+            return false;
+        if (flag) {
+            if (mapFile->read(&heroRecord->Experience, sizeof(i32)) != sizeof(i32))
+                return false;
             heroRecord->m_customExperience = true;
-            heroRecord->Experience = read_long(mapFile);
         }
 
-        if (read_char(mapFile)) {
-            heroRecord->bCustomSecondarySkills = true;
-            heroRecord->NumSecondarySkills = read_ulong(mapFile);
-            for (i32 skill = 0;
-                 skill < heroRecord->NumSecondarySkills; ++skill) {
-                heroRecord->secondarySkill[skill] = read_char(mapFile);
-                heroRecord->secondarySkillLevel[skill] =
-                    read_char(mapFile);
-            }
-        }
+        if (mapFile->read(&flag, 1) != 1 || (flag && !heroRecord->readMapSkills(mapFile)))
+            return false;
+        if (mapFile->read(&flag, 1) != 1 || (flag && !heroRecord->readMapArtifacts(mapFile, mapVersion)))
+            return false;
 
-        if (read_char(mapFile)) {
-            // The map stores equipped items and backpack items as signed
-            // two-byte artifact IDs.
-            heroRecord->bCustomArtifacts = true;
-            i32 i;
-            for (i = 0; i < kNumArtifactSlots; ++i) {
-                heroRecord->artifacts[i] =
-                    static_cast<TArtifact>(read_short(mapFile));
-            }
-
-            heroRecord->numInBackpack = read_short(mapFile);
-            for (i = 0; i < heroRecord->numInBackpack; ++i) {
-                heroRecord->backpack[i] =
-                    static_cast<TArtifact>(read_short(mapFile));
-            }
-
-            heroRecord->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
-        }
-
-        if (read_char(mapFile)) {
+        if (mapFile->read(&flag, 1) != 1)
+            return false;
+        if (flag) {
+            if (NewSMapHeader::readString(mapFile, heroRecord->m_biography) < 0)
+                return false;
             heroRecord->m_hasCustomBiography = true;
-            heroRecord->m_biography = read_string32(mapFile);
         }
 
-        i32 sex = read_char(mapFile);
+        char sex;
+        if (mapFile->read(&sex, 1) != 1)
+            return false;
         if (sex != MAP_HERO_DEFAULT_SEX)
             heroRecord->m_sex = sex;
 
-        if (read_char(mapFile)) {
+        if (mapFile->read(&flag, 1) != 1)
+            return false;
+        if (flag) {
             heroRecord->m_customSpells = true;
             u8 spellMask[(kNumSpells + 7) / 8];
-            mapFile->read(spellMask, sizeof(spellMask));
+            if (mapFile->read(spellMask, sizeof(spellMask)) != sizeof(spellMask))
+                return false;
             for (i32 spell = 0; spell < kNumSpells; ++spell) {
                 heroRecord->m_spells[spell] =
                     (spellMask[spell / 8] & (1 << (spell % 8))) != 0;
             }
         }
 
-        if (read_char(mapFile)) {
+        if (mapFile->read(&flag, 1) != 1)
+            return false;
+        if (flag) {
+            if (mapFile->read(heroRecord->m_primarySkills, kNumPrimarySkills) != kNumPrimarySkills)
+                return false;
             heroRecord->m_customPrimarySkills = true;
-            for (i32 skill = 0; skill < kNumPrimarySkills; ++skill) {
-                heroRecord->m_primarySkills[skill] = read_uchar(mapFile);
-            }
         }
     }
+    return true;
 }
 
 // Scenario targets and saved targets have different layouts. The map
@@ -5652,9 +5887,11 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
     if (count < sizeof(iVersion))
         return -1;
 
+    iVersion = Era::mapVersion(infile, iVersion);
     if (iVersion != game::MapVersion
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-        && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+        && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE
+        && !Era::wogMap(iVersion)) {
         Name = (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL];
         return -1;
     }
@@ -5786,11 +6023,16 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
 
     m_placeholders.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        count = read_ulong(infile);
+        if (infile->read(&count, sizeof(count)) != sizeof(count) || count < 0)
+            return -1;
         while (count--) {
-            THeroID placeholder =
-                static_cast<THeroID>(read_uchar(infile));
-            m_placeholders.push_back(placeholder);
+            u8 placeholder;
+            // Victory uses every named placeholder as an index in
+            // the returning-hero roster. Unnamed quotas live in the
+            // player slots and do not use a sentinel in this list.
+            if (infile->read(&placeholder, 1) != 1 || (placeholder >= kNumHeroes && Era::installed()))
+                return -1;
+            m_placeholders.push_back(static_cast<THeroID>(placeholder));
         }
     }
 
@@ -5800,6 +6042,8 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
         u32 numSetups = read_uchar(infile);
         while (numSetups > 0) {
             THeroID heroKey = static_cast<THeroID>(read_uchar(infile));
+            if (u32(heroKey) >= kNumHeroes)
+                return -1;
 
             // Custom portraits use 255 for the default. Older hero ID
             // conversions do not apply here.
@@ -5848,7 +6092,7 @@ void game::applyMapHeaderAvailability()
     switch (sMapHeader.m_victoryCondition.Type) {
     case eVCAquireArtifact:
     case eVCTransportArtifact:
-        reservedArtifactInfo[sMapHeader.m_victoryCondition.ArtifactNum] = true;
+        reserveArtifact(sMapHeader.m_victoryCondition.ArtifactNum);
         break;
     }
 }
@@ -6250,8 +6494,15 @@ void game::ClaimTown(i32 townId, i32 newPlayerOwner, bool bIsRemoteMove, bool ch
         return;
     old_owner = thisTown->playerOwner;
 
-    if (!gbInNewGameSetup && !bIsRemoteMove)
+    if (!gbInNewGameSetup && !bIsRemoteMove) {
+        Era::treasury(*thisTown, newPlayerOwner, true);
+        // A visible treasury dialog can run nested handlers before the
+        // change of ownership. Reacquire the town if its pool moved.
+        if (u32(townId) >= townPool.size() || townPool[townId].playerOwner != old_owner)
+            return;
+        thisTown = &townPool[townId];
         record_claim_town(townId, newPlayerOwner);
+    }
 
     thisTown->bIsGrouped = 0;
 
@@ -6314,6 +6565,8 @@ void game::ClaimTown(i32 townId, i32 newPlayerOwner, bool bIsRemoteMove, bool ch
 void game::ClaimMine(i32 mineId, i32 newPlayerOwner, type_action_type action_type)
 {
     mine& current_mine = minePool[mineId];
+    if (newPlayerOwner >= 0 && Era::closedMine(mineId))
+        return;
     type_point location(current_mine.mapX, current_mine.mapY,
                         current_mine.mapZ);
 
@@ -6321,6 +6574,8 @@ void game::ClaimMine(i32 mineId, i32 newPlayerOwner, type_action_type action_typ
         record_claim_mine(mineId, newPlayerOwner);
 
     current_mine.playerOwner = newPlayerOwner;
+    if (current_mine.is_abandoned && Era::reassignedMines())
+        Era::refreshMinePicture(mineId);
     if (newPlayerOwner != NO_PLAYER)
         SetVisibility(location.x, location.y, location.z,
                       newPlayerOwner, FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
@@ -6409,6 +6664,39 @@ void game::ClaimShipyard(type_point location, i32 newPlayerOwner)
     }
 }
 
+i32 Era::upgradeTarget(const town* this_town, const hero* this_hero, i32 unit)
+{
+    TCreatureType armyType = TCreatureType(unit);
+    TCreatureType UpgradeToType = eCreatureNone;
+
+    // WoG (0x4C698F) also improves creatures of other towns that took a dwelling.
+    if (this_town && (Era::plugins() || gpGame->get_creature_alignment(armyType) == this_town->townType)) {
+        for (i32 i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
+            if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
+                    == armyType
+                && this_town->HasBuilding(town::UpgradedDwellingID(type_building_id(i)), true)) {
+                UpgradeToType = gpGame->get_upgraded_creature_type(armyType);
+                break;
+            }
+        }
+    }
+
+    if (this_hero) {
+        const THeroSpecificAbility& ability =
+            akHeroSpecificAbilities[this_hero->id];
+        if (ability.m_type == eHeroAbilityCreatureUpgrade) {
+            if (armyType == ability.m_creature
+                || armyType == gpGame->get_upgraded_creature_type(ability.m_creature)
+                || armyType == ability.m_upgradeAlternateSubject
+                || armyType == gpGame->get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
+                UpgradeToType = TCreatureType(Era::heroUpgrade(armyType, ability.m_upgradeResult));
+        }
+    }
+
+    // A town may offer paid retraining independently of hero specialties.
+    return TCreatureType(Era::townUpgrade(this_town, armyType, UpgradeToType));
+}
+
 // A town's army can belong to its visiting or garrison hero. The HD
 // edition then treats it as that hero's army, with the hero's upgrade
 // speciality and Angelic Alliance, and offers Dismiss for a hero's army
@@ -6438,31 +6726,7 @@ void game::ViewArmy(armyGroup& group, i32 iarmy, const hero* this_hero,
     TCreatureType armyType = group.armies[iarmy];
     const i32 numTroops = group.numTroops[iarmy];
     bool hasAngelicAlliance = false;
-    TCreatureType UpgradeToType = eCreatureNone;
-
-    if (this_town && get_creature_alignment(armyType) == this_town->townType) {
-        for (i32 i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
-            if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
-                    == armyType
-                && this_town->HasBuilding(town::UpgradedDwellingID(type_building_id(i)), true)) {
-                UpgradeToType = get_upgraded_creature_type(armyType);
-                break;
-            }
-        }
-    }
-
-    if (this_hero) {
-        const THeroSpecificAbility& ability =
-            akHeroSpecificAbilities[this_hero->id];
-        if (ability.m_type == eHeroAbilityCreatureUpgrade) {
-            if (armyType == ability.m_creature
-                || armyType == get_upgraded_creature_type(ability.m_creature)
-                || armyType == ability.m_upgradeAlternateSubject
-                || armyType == get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
-                UpgradeToType = ability.m_upgradeResult;
-        }
-    }
-
+    TCreatureType UpgradeToType = TCreatureType(Era::upgradeTarget(this_town, this_hero, armyType));
     if (this_town) {
         if (this_town->playerOwner >= 0)
             hasAngelicAlliance = player[this_town->playerOwner]
@@ -6477,20 +6741,36 @@ void game::ViewArmy(armyGroup& group, i32 iarmy, const hero* this_hero,
                     eArtifactAngelicAlliance);
     }
 
+    Era::UpgradeLine upgradeLine(this_town, armyType, UpgradeToType, numTroops);
     TViewArmyWindow* view_army_window = new TViewArmyWindow(
         group, iarmy, this_hero, this_town, x, y, UpgradeToType, show_dismiss,
         !isQuickView, hasAngelicAlliance);
     if (isQuickView) {
         view_army_window->QuickView();
     } else {
+        const Era::StackSelection shown(&group, iarmy);
+        const i32 shownPlayer = giCurPlayer;
         view_army_window->DoModal();
-        switch (gpWindowManager->dialogReturn) {
+        i32 action = gpWindowManager->dialogReturn;
+        if (Era::plugins() && (shownPlayer != giCurPlayer || !shown.current(&group, iarmy)))
+            action = DIALOG_RETURN_OK;
+        switch (action) {
         case TViewArmyWindow::DISMISS_ID:
-            group.Dismiss(iarmy);
+            Era::dismissTroops(group, iarmy);
             break;
         case TViewArmyWindow::UPGRADE_ID: {
             i32 upgrade_cost[NUM_RESOURCES];
             get_upgrade_cost(armyType, UpgradeToType, numTroops, upgrade_cost);
+            if (Era::plugins()) {
+                i32 resource;
+                for (resource = 0; resource < NUM_RESOURCES; ++resource)
+                    if (upgrade_cost[resource] < 0 || upgrade_cost[resource] > gpCurPlayer->resources[resource])
+                        break;
+                if (resource != NUM_RESOURCES)
+                    break;
+            }
+            if (!Era::Troops::train(group, iarmy, UpgradeToType))
+                break;
             for (i32 i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= upgrade_cost[i];
             group.armies[iarmy] = UpgradeToType;
@@ -6530,6 +6810,24 @@ void game::TurnOffAIMusic()
     gpSoundManager->m_playSounds = 1;
 }
 
+static void leaveComputerScreen(bool updateRadar);
+
+void game::saveForTurn(bool endTurnClick)
+{
+    if (!gpCurPlayer->IsLocalHuman() || !gConfig.AutoSave)
+        return;
+    if (gpAdvManager->advWindow)
+        gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
+    const std::string name = endTurnClick ? Era::autosaving(giCurPlayer) : std::string();
+    const char* const autosave = name.empty() ? (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME] : name.c_str();
+    const bool saved = SaveGame(autosave, true, false, true, false);
+    // With the mods a failed save leaves the file of an earlier turn.
+    if (saved || !Era::installed())
+        KeepAutosaveOfTheDay(autosave);
+    if (gpAdvManager->advWindow)
+        gpAdvManager->DrawRolloverText("");
+}
+
 // Each day runs two passes through the player slots. Skip eliminated
 // players in both. The example uses human players 1 and 4 and computer
 // players 0 and 5, with all other slots empty.
@@ -6539,7 +6837,7 @@ void game::TurnOffAIMusic()
 //                                                     PerDay
 //                                                        |
 //   day N+1    human 1 <---------------------------------+
-void game::NextPlayer()
+void game::NextPlayer(bool endTurnClick)
 {
     i32 i;
     i32 giCurPlayerSave;
@@ -6556,6 +6854,7 @@ void game::NextPlayer()
     if (gbGameOver)
         return;
 
+    Era::endTurn();
     giCurPlayerSave = giCurPlayer;
 
     for (i = 0; i < playerData::TAVERN_RECRUIT_COUNT; ++i) {
@@ -6567,14 +6866,9 @@ void game::NextPlayer()
         g_turnDuration.Clear();
     iCurHourGlassPhase = 0;
 
-    if (gpCurPlayer->IsLocalHuman() && gConfig.AutoSave) {
-        gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
-        SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
-        KeepAutosaveOfTheDay((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
-        gpAdvManager->DrawRolloverText("");
-    }
+    saveForTurn(endTurnClick);
 
-    if (gpGame->player[giCurPlayer].iDeathCountDown > 0)
+    if (Era::townlessDays() && gpGame->player[giCurPlayer].iDeathCountDown > 0)
         --gpGame->player[giCurPlayer].iDeathCountDown;
     gpAdvManager->DeactivateCurrTown();
     gpAdvManager->DeactivateCurrHero();
@@ -6598,6 +6892,8 @@ void game::NextPlayer()
             if (last_was_human) {
                 weekSave = true;
                 PerDay();
+                if (!gbGameOver)
+                    Era::newDay();
                 if (gbRemoteOn) {
                     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
                     ::CheckEndGame(END_GAME_FORCE_NONE);
@@ -6727,7 +7023,10 @@ void game::NextPlayer()
 
         if (gpCurPlayer->IsLocalHuman()
             || (gbRemoteOn && gpCurPlayer->IsHuman())) {
-            CancelComputerScreen();
+            // WoG (0x4C752C) skips the radar update here so the next human
+            // sees no map of the previous player. The network handoff at
+            // 0x4C73AC and StartLocalPlayerTurn still redraw it.
+            leaveComputerScreen(!Era::plugins());
         }
     }
 
@@ -6746,7 +7045,7 @@ i32 game::ComputeDailyGold(i32 iWhichPlayer, bool include_silo)
 
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner == iWhichPlayer && minePool[i].type == GOLD)
-            iGold += 1000;
+            iGold += Era::mineYield(i,GOLD,1000);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -6785,6 +7084,8 @@ i32 game::ComputeDailyGold(i32 iWhichPlayer, bool include_silo)
 
 bool game::GrowCoverOfDarkness()
 {
+    if (!Era::setting(Era::World::SettingCoverOfDarkness))
+        return false;
     bool changed = false;
     for (i32 i = 0; i < townPool.size(); ++i) {
         if (townPool[i].townType == eTownNecropolis
@@ -6891,6 +7192,8 @@ void game::PerDay()
             week = 1;
             PerMonth();
         }
+        if (day == DAY_OF_WEEK_MONDAY)
+            Era::weekStarted();
     }
 
     i32 i;
@@ -6950,17 +7253,13 @@ void game::PerDay()
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = heroPool[i];
         iMaxMana = currHero.GetMaxMana();
-        if (currHero.IsWieldingArtifact(eArtifactWizardsWell)) {
-            if (iMaxMana > currHero.mana)
-                currHero.mana = iMaxMana;
-        } else {
-            i32 iTempMana = currHero.mana;
-            iTempMana += currHero.GetMysticismBonus();
-            if (iTempMana > iMaxMana)
-                iTempMana = iMaxMana;
-            if (iTempMana > currHero.mana)
-                currHero.mana = iTempMana;
-        }
+        i32 iTempMana = currHero.mana;
+        iTempMana += currHero.IsWieldingArtifact(eArtifactWizardsWell) ? Era::nightMana(currHero, iMaxMana)
+                                                                       : currHero.GetMysticismBonus();
+        if (iTempMana > iMaxMana)
+            iTempMana = iMaxMana;
+        if (iTempMana > currHero.mana)
+            currHero.mana = iTempMana;
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -7098,6 +7397,7 @@ void game::replace_recruit(i32 playerPos, i32 recruitSlot)
     heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     heroPool[heroId].mana = static_cast<i16>(heroPool[heroId].GetMaxMana());
     SetRandomHeroArmies(heroId, false, true);
+    Era::heroOffered(heroPool[heroId], playerPos);
 }
 
 // Release the old offers for every player before drawing replacements
@@ -7154,7 +7454,7 @@ void game::PerWeek()
                 ++count;
             }
 
-            count = platform::msvcRand() % count;
+            count = GameRand() % count;
             if (iGameType == GAME_TYPE_ROE)
                 creature = kNumRoECreatureTypes;
             else
@@ -7172,6 +7472,13 @@ void game::PerWeek()
             giWeekTypeExtra = creature;
             bonus_creature = TCreatureType(giWeekTypeExtra);
         }
+    }
+    // The rules may choose another creature than the lottery.
+    const i32 chosen = Era::drawWeek(bonus_creature);
+    if (chosen != bonus_creature) {
+        giWeekType = chosen >= 0 ? weekTypeCreature : weekTypeNormal;
+        giWeekTypeExtra = chosen >= 0 ? chosen : 0;
+        bonus_creature = TCreatureType(chosen);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -7273,15 +7580,18 @@ void game::PerWeek()
                     iCount = (map_cell->monster_info.qty << fractionBits)
                             + map_cell->monster_info.m_growthRemainder;
                     iCount += iCount / 10;
+                    const i32 weeklyCount = iCount >> fractionBits;
                     if (iCount > growthCap)
                         iCount = growthCap;
                     map_cell->monster_info.qty = iCount >> fractionBits;
                     map_cell->monster_info.m_growthRemainder = iCount & fractionMask;
+                    Era::reinforceBand(*map_cell, type_point(x, y, z), weeklyCount);
                     break;
                 }
 
                 case MYSTICAL_GARDEN: {
                     map_cell->FillGarden(Random(0, 1) ? GOLD : GEMS);
+                    Era::dropBars(*map_cell);
                     break;
                 }
 
@@ -7299,6 +7609,7 @@ void game::PerWeek()
                     // The amount is drawn first (see randomize_wagon).
                     i32 amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
                     map_cell->set_windmill(EGameResource(Random(MERCURY, GEMS)), amount);
+                    Era::dropBars(*map_cell);
                     break;
                 }
 
@@ -7339,13 +7650,13 @@ void game::PerWeek()
 void game::PerMonth()
 {
     // Ordinary creature months draw from these twelve entries.
-    static const i8 giMonType[12] = {
+    static const i8 giMonType[] = {
         eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
         eCreatureApprenticeGremlin, eCreatureHobgoblin, eCreatureGog,
         eCreatureTroglodyte, eCreatureHarpy, eCreaturePrimitiveLizardman,
         eCreaturePegasus, eCreatureGoblinWolfRider, eCreatureWight
     };
-    const i32 NUM_CREATURE_MONTH_CREATURES = 12;
+    const i32 NUM_CREATURE_MONTH_CREATURES = sizeof(giMonType) / sizeof(giMonType[0]);
     i32 i;
     i32 j;
     i32 growth;
@@ -7368,6 +7679,10 @@ void game::PerMonth()
         giMonthTypeExtra = giMonType[Random(0, NUM_CREATURE_MONTH_CREATURES - 1)];
     } else {
         giMonthType = g_monthEffectPlague;
+    }
+    if (Era::plainMonth()) {
+        giMonthType = g_monthEffectNormal;
+        giMonthTypeExtra = 0;
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -7638,6 +7953,9 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
         current_army->numTroops[i] = 0;
     }
 
+    THeroTraits current = *traits;
+    Era::recruitTable(iHero,current);
+    traits = &current;
     current_army->armies[0] = traits->m_1stStack;
     current_army->numTroops[0] = Random(traits->m_1stStackLow,
                                         traits->m_1stStackHigh);
@@ -7647,7 +7965,8 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
     }
 
     i = 1;
-    if (gMirroredMap.ArmyRoll(TMirroredMap::SECOND_STACK) <= g_secondStackChance
+    // In ERA a hero always starts with every stack.
+    if ((Era::plugins() || gMirroredMap.ArmyRoll(TMirroredMap::SECOND_STACK) <= g_secondStackChance)
         && traits->m_2ndStack != eCreatureNone) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
@@ -7663,7 +7982,7 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
         }
     }
 
-    if (gMirroredMap.ArmyRoll(TMirroredMap::THIRD_STACK) <= g_thirdStackChance
+    if ((Era::plugins() || gMirroredMap.ArmyRoll(TMirroredMap::THIRD_STACK) <= g_thirdStackChance)
         && traits->m_3rdStack != eCreatureNone) {
         current_army->armies[i] = traits->m_3rdStack;
         current_army->numTroops[i] = Random(traits->m_3rdStackLow,
@@ -7674,6 +7993,10 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
 // Holes use the terrain beneath them. Other objects use their subtype.
 void game::InsertObject(i32 x, i32 y, i32 z, TAdventureObjectType objType, i32 objectIndex, i32 extraInfo)
 {
+    // The trigger may be inside the map while the lower right corner
+    // of its drawing lies beyond it. The corner still has to fit a byte.
+    if (u32(x) > UCHAR_MAX || u32(y) > UCHAR_MAX || u32(z) >= worldMap.GetNumLevels())
+        return;
     if (objType == RANDOM_MONSTER)
         objType = MONSTER;
 
@@ -7681,16 +8004,25 @@ void game::InsertObject(i32 x, i32 y, i32 z, TAdventureObjectType objType, i32 o
                    static_cast<u8>(y),
                    static_cast<u8>(z), 0, extraInfo);
 
+    i32 terrain = eTerrainNone;
     if (objType == TERRAIN_HOLE) {
-        worldMap.setObjectType(
-            &Obj, objType, 0, worldMap.cell(x, y, z)->GroundSet);
-    } else {
-        worldMap.setObjectType(
-            &Obj, objType, objectIndex, -1);
+        if (x >= MAP_WIDTH || y >= MAP_HEIGHT)
+            return;
+        objectIndex = 0;
+        terrain = worldMap.cell(x, y, z)->GroundSet;
     }
+    if (!worldMap.setObjectType(&Obj, objType, objectIndex, terrain))
+        return;
 
     worldMap.Objects.push_back(Obj);
-    worldMap.PlaceObject(worldMap.Objects.size() - 1, true);
+    if (worldMap.PlaceObject(worldMap.Objects.size() - 1, true) < 0)
+        worldMap.Objects.pop_back();
+    else if (objType == MONSTER && Era::plugins()) {
+        // Old saves may still have marks belonging to a former occupant.
+        const type_point point = Obj.get_trigger();
+        if (point.is_valid())
+            Era::forgetTroops(point);
+    }
 }
 
 // Never read. Hole sprites
@@ -7710,8 +8042,13 @@ const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def
 // uninitialized. The callers pass recognized trigger cells.
 void game::ConvertObject(NewmapCell* tempCell)
 {
-    i16 objectToConvert = tempCell->object_type_index;
+    const i32 objectToConvert = tempCell->object_type_index;
+    if (u32(objectToConvert) >= worldMap.Objects.size() ||
+        worldMap.ObjectTypes.size() >= TMapObjectIndex::absent)
+        return;
     CObject* object = &worldMap.Objects[objectToConvert];
+    if (object->TypeID >= worldMap.ObjectTypes.size())
+        return;
 
     worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->TypeID]);
     CObjectType* object_type = &worldMap.ObjectTypes.back();
@@ -7720,12 +8057,16 @@ void game::ConvertObject(NewmapCell* tempCell)
     TAdventureObjectType type = NOTHING;
     if (tempCell->is_trigger) {
         type = tempCell->get_map_object();
-        switch (type) {
+        if (const char* picture = Era::bankPicture(*tempCell)) {
+            strcpy(tempText, picture);
+        } else switch (type) {
         case RESOURCE:
             strcpy(tempText, gResourceSpriteFilenames[tempCell->objectIndex]);
             break;
         case ARTIFACT:
-            sprintf(tempText, gArtifactSpritePrefix, tempCell->objectIndex);
+            // WoG (0x4C970F): "ava0128.def" is Pandora's Box, the later artifacts follow it.
+            sprintf(tempText, gArtifactSpritePrefix,
+                    tempCell->objectIndex + (Era::plugins() && tempCell->objectIndex > eArtifactVialOfDragonBlood));
             break;
         case MONSTER:
         case RANDOM_MONSTER: {
@@ -7739,11 +8080,13 @@ void game::ConvertObject(NewmapCell* tempCell)
         case RANDOM_TOWN:
         case TOWN: {
             town* thisTown = gpGame->GetTown(tempCell->get_map_extraInfo());
-            if (thisTown->IsCapitol()) {
+            if (const char* ruin = Era::damagedTown(*thisTown)) {
+                strcpy(tempText, ruin);
+            } else if (thisTown->IsCapitol()) {
                 strcpy(tempText, gCapitolSpriteNames[tempCell->objectIndex]);
             } else {
                 if (thisTown->IsCastle())
-                    strcpy(tempText, gCastleSpriteNames[tempCell->objectIndex]);
+                    strcpy(tempText, Era::mapTown(*thisTown, gCastleSpriteNames[tempCell->objectIndex]));
                 else
                     strcpy(tempText, gTownSpriteNames[tempCell->objectIndex]);
             }
@@ -7896,13 +8239,15 @@ void game::ProcessRandomObjects()
 
 // Generate the selected hero in the player's main town and apply
 // Mutare's five-level bonus where the campaign requires it.
-void game::CreateTownHeroes(THeroID* startingHeroIds)
+bool game::CreateTownHeroes(THeroID* startingHeroIds)
 {
     THeroID HeroID;
     i32 i;
 
     for (i = 0; i < kNumPlayers; i++) {
         if (sMapHeader.PlayerSlotAttributes[i].GenerateHero) {
+            if (!Era::checkStartingHeroSlot(i))
+                return false;
             town* thisTown = GetTown(
                 GetTownId(sMapHeader.PlayerSlotAttributes[i].CastleLoc.x,
                           sMapHeader.PlayerSlotAttributes[i].CastleLoc.y,
@@ -7912,7 +8257,7 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
             // on a restart that is the hero of the first game. A hero
             // the map has given to somebody else since is not free.
             bool chosen = startingHeroIds != NULL && startingHeroIds[i] != eHeroNone;
-            if (chosen && !player[i].IsHuman())
+            if (chosen && !player[i].IsHuman() && !Era::startingWithComputers())
                 chosen = gHDOptions.hdPlus
                     && heroAllocInfo[startingHeroIds[i]] == hero::HERO_AVAILABILITY_FREE;
 
@@ -7926,6 +8271,8 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
             if (HeroID == eHeroNone)
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
+            if (HeroID == eHeroNone)
+                return false;
             // Retail bug: after a restart the computer players draw new
             // heroes, but this still holds the ones of the first game. A
             // starting artifact then goes to the old hero, who may not be
@@ -7945,6 +8292,7 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
                     CHECK_LEVEL_NOW, false);
         }
     }
+    return true;
 }
 
 void game::MakeTerrainVisible(i32 whichPlayer, u16 visMask)
@@ -8039,11 +8387,17 @@ static void setComputerScreenWidgetsEnabled(bool enabled)
         TAdventureMapWindow::END_TURN_ID)->enable(enabled);
 }
 
-void game::CancelComputerScreen()
+static void leaveComputerScreen(bool updateRadar)
 {
     bShowIt = 1;
-    gpAdvManager->UpdateRadar(true, true, false, false, false);
+    if (updateRadar)
+        gpAdvManager->UpdateRadar(true, true, false, false, false);
     setComputerScreenWidgetsEnabled(true);
+}
+
+void game::CancelComputerScreen()
+{
+    leaveComputerScreen(true);
 }
 
 void game::ShowComputerScreen()
@@ -8185,6 +8539,8 @@ void game::ProcessOnMapTowns()
 
     ResetRandomTownNames();
 
+    if (Era::plugins() || Era::editingWorld())
+        townPool.reserve(48);
     townPool.resize(townExtraPool.size());
 
     numMapLayers = 1;
@@ -8233,7 +8589,7 @@ void game::ProcessOnMapTowns()
 //   x - 1          x
 //   [town]       [hero]   positions in the map file
 //   [hero]       [    ]   hero covering the town trigger in play
-void game::ProcessOnMapHeroes()
+bool game::ProcessOnMapHeroes()
 {
     HeroExtra* heroExtra;
     hero* currHero;
@@ -8242,6 +8598,9 @@ void game::ProcessOnMapHeroes()
     for (i = 0; i < kNumHeroes; ++i) {
         heroExtra = &heroExtraPool[i];
         if (heroExtra->location.x >= 0) {
+            if (heroAllocInfo[heroExtra->id] != hero::HERO_AVAILABILITY_PRISON &&
+                !Era::checkStartingHeroSlot(heroExtra->Owner))
+                return false;
             type_point town_loc = heroExtra->location;
             --town_loc.x;
             NewmapCell* townCell = get_cell(town_loc);
@@ -8272,6 +8631,7 @@ void game::ProcessOnMapHeroes()
             currHero->initialize(heroExtra);
         }
     }
+    return true;
 }
 
 void game::CheckHeroConsistency()
@@ -8942,6 +9302,7 @@ void game::DoNewTurn()
     THeroID new_hero;
 
     if (!gpCurPlayer->IsHuman()) {
+        Era::startTurn(giCurPlayer);
         CheckForTimeEvent();
         CheckForTownEvent();
         return;
@@ -8955,6 +9316,10 @@ void game::DoNewTurn()
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.check_time_limit();
     CheckEndGame(END_GAME_FORCE_NONE);
+    // OnEveryDay can ask a question before the first map refresh. The
+    // previous hero and date stay on screen until a script redraws them
+    // (for example HE:W in 76 WoG or SN:D in 59 WoG), or until the events end.
+    Era::startTurn(giCurPlayer);
     CheckForTimeEvent();
     CheckForTownEvent();
 
@@ -8968,7 +9333,7 @@ void game::DoNewTurn()
     gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen();
 
-    if (gpCurPlayer->iDeathCountDown >= 0) {
+    if (Era::townlessDays() && gpCurPlayer->iDeathCountDown >= 0) {
         if (gpCurPlayer->iDeathCountDown == 1) {
             sprintf(gText, cNewTurn[1],
                     gpCurPlayer->GetName());
@@ -9046,7 +9411,7 @@ void game::DoNewTurn()
             gpMouseManager->SetPointer(
                 mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
             gpAdvManager->advWindow->set_background_animation(true);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            Era::announceWeek(gText);
             gpAdvManager->advWindow->set_background_animation(false);
         }
     } else {
@@ -9180,7 +9545,9 @@ void game::SetCannedRumour()
 #if HOMM3_FIX_BUGS
             const i32 row = x;
 #else
-            const i32 row = gHDOptions.active ? x : rumourIndex;
+            // So does ERA.
+            const bool showsMarkedRow = (gHDOptions.active && kHDFixTavernRumors) || Era::running();
+            const i32 row = showsMarkedRow ? x : rumourIndex;
 #endif
             const char* text = NULL;
             if (row < RANDOM_TAVERN_RUMOUR_COUNT)
@@ -9502,15 +9869,15 @@ bool game::get_random_lith_exit(const NewmapCell* entrance, i32 level,
 {
     const i32 color = entrance->objectIndex;
     if (gMirroredMap.active && gMirroredMap.portals.JoinsEntrances(color))
-        return get_random_lith(lith_exits[color], result, LITH_ONEWAY_ENTRANCE,
+        return get_random_lith(get_lith_exits(color), result, LITH_ONEWAY_ENTRANCE,
                                entrance->extraInfo, color, level);
-    return get_random_lith(lith_exits[color], result, LITH_ONEWAY_EXIT, g_noExcludedExit,
+    return get_random_lith(get_lith_exits(color), result, LITH_ONEWAY_EXIT, g_noExcludedExit,
                            color, level);
 }
 
 bool game::get_random_lith(const NewmapCell* lith, i32 level, type_point& result) const
 {
-    return get_random_lith(two_way_liths[lith->objectIndex], result, LITH_TWOWAY,
+    return get_random_lith(get_liths(lith->objectIndex), result, LITH_TWOWAY,
                            lith->extraInfo, lith->objectIndex, level);
 }
 
@@ -9521,8 +9888,10 @@ bool game::get_random_whirlpool(i32 excluded, i32 level, type_point& result) con
 
 type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 {
-    i32 exit_gate = underground_gate_exits[cell->extraInfo];
-    if (exit_gate < 0)
+    if (cell->extraInfo >= underground_gate_exits.size())
+        return NO_PATH_POINT;
+    const i32 exit_gate = underground_gate_exits[cell->extraInfo];
+    if (u32(exit_gate) >= underground_gates.size())
         return NO_PATH_POINT;
 
     type_point exit_point = underground_gates[exit_gate];
@@ -9536,6 +9905,10 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 
 game::game()
 {
+    // Loading the first save can inspect the hero pool's experience
+    // before LoadHeroPool has read it.
+    for (i32 id = 0; id < kNumHeroes; ++id)
+        heroPool[id].experience = 0;
     difficultyRating = 0;
     bNewCampaignStarted = 0;
     std::fill_n(&cGameFilename[0], sizeof(cGameFilename), static_cast<char>(0));

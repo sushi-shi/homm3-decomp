@@ -84,6 +84,7 @@ public:
     virtual void Draw() const;
     // The file of the picture, for a text entry laid over this widget.
     const char* GetBackgroundName() const;
+    void SetBackground(const char* name);
 
 private:
     Bitmap816* Background;

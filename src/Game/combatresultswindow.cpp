@@ -1,4 +1,5 @@
 #include "includes.h"
+#include "era.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -24,6 +25,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "era_rematch.h"
 
 // A side without a hero uses the portrait of the stack with the largest
 // AI value. Casualties are combined by creature type for each side.
@@ -242,6 +244,9 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             type = gpCombatManager->Armies[side][slot].armyType;
             amount = gpCombatManager->Armies[side][slot].origNumTroops
                 - gpCombatManager->Armies[side][slot].numTroops;
+            // ERA does not list lost clones.
+            if (Era::plugins() && gpCombatManager->Armies[side][slot].Is(creatureClone))
+                continue;
             if (type != eCreatureNone && amount > 0) {
                 for (row = 0; row < iTtlDeadArmies[side]; row++)
                     if (iDeadArmyTypes[side][row] == type)
@@ -291,15 +296,16 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     // HD+ asks whether the result stands. The cancel button at the left
     // fights the battle again; Escape then belongs to it, the widget added
-    // last.
-    if (gpCombatManager->m_replayOffered) {
+    // last. Without HD+ a rule can offer the button alone.
+    if (gpCombatManager->m_replayOffered || Era::rematchOffered()) {
         const i32 replayX = 21;
         const i32 replayY = 507;
-        Widgets.push_back(new textWidget(
-            92, replayY - 1, 286, BUTTON_BOX_HEIGHT,
-            HDText("ApplyQBattleResult", "Apply battle result"),
-            "medfont.fnt", font::PRIMARY, BACKGROUND_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+        if (gpCombatManager->m_replayOffered)
+            Widgets.push_back(new textWidget(
+                92, replayY - 1, 286, BUTTON_BOX_HEIGHT,
+                HDText("ApplyQBattleResult", "Apply battle result"),
+                "medfont.fnt", font::PRIMARY, BACKGROUND_ID,
+                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         Widgets.push_back(new bitmapBorder(
             replayX - 1, replayY - 1, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));

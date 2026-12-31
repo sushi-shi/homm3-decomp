@@ -120,6 +120,18 @@ bool platform::deleteFile(const char* path)
     return true;
 }
 
+bool platform::replaceFile(const char* path, const char* replaced)
+{
+    const std::optional<std::string> found = files::forReading(path);
+    std::error_code error = std::make_error_code(std::errc::no_such_file_or_directory);
+    // Not std::rename, which replaces no file on Windows.
+    if (found && !files::inInstalledGame(*found))
+        std::filesystem::rename(*found, files::forWriting(replaced), error);
+    if (error)
+        host::report("file", "cannot rename %s to %s: %s", path, replaced, error.message().c_str());
+    return !error;
+}
+
 // The path can be one of the system's, which spells the same folder in several
 // ways.
 bool platform::fileIsInstalled(const char* path)

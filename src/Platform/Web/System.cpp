@@ -6,6 +6,7 @@
 
 #include <emscripten.h>
 
+#include <cstdlib>
 #include <vector>
 
 namespace platform::system {
@@ -67,6 +68,12 @@ EM_ASYNC_JS(bool, homm3_hold, (const char* path), {
 bool holdFile(const std::string& hostPath)
 {
     return homm3_hold(hostPath.c_str());
+}
+
+// The page says that the game has ended, and its button starts it again.
+void startAgain(char**)
+{
+    std::exit(EXIT_SUCCESS);
 }
 
 void setSdlHints()

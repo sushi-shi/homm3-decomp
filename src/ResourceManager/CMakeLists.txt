@@ -16,7 +16,9 @@ target_sources(ResourceManager PRIVATE
   gamecontext.cpp
   genericresource.cpp
   lodfile.cpp
+  filepicture.cpp
   messages.cpp
+  modpicture.cpp
   palette.cpp
   resource.cpp
   resourcemanager.cpp

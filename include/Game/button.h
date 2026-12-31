@@ -72,6 +72,7 @@ public:
     void SetText(const char* new_text) { Text = new_text; }
     // The random map window sets the highlight frame independently.
     void set_highlighted_frame(i32 frame) { m_highlightedFrame = frame; }
+    i32 FrameNow() const;
     virtual i32 Main(message& msg);
 
     virtual i32 GetRealWidth() const;
@@ -90,7 +91,7 @@ public:
     // Size the button to its picture.
     void FitToImage();
     // The frames shown up and pressed, for a face that follows the
-    // modifier keys.
+    // modifier keys, and for the marks of ERA's radio buttons and tick boxes.
     void SetFrames(i32 normal, i32 selected);
 
 protected:

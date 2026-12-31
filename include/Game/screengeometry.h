@@ -122,8 +122,9 @@ struct TScreenGeometry {
 
 extern TScreenGeometry gScreen;
 
-// Choose the screen size from the options and measure the screen.
-// Call once at start-up, before the game window is created.
+// Choose the screen size from the options and measure the screen: HD's
+// large one, else the one of the mods' wide panels (era_display.h), else
+// 800 x 600. Call once at start-up, before the game window is created.
 void InitScreenGeometry();
 
 #endif

@@ -97,7 +97,10 @@ inline const std::bitset<kNumArtifactSlots>& TArtifactTraits::getAllowableSlots(
 
 // The recipe table and the saved game's mask of offered combinations
 // have one entry per assembled artifact.
-const i32 kNumCombinationArtifacts = 12;
+// The original mask occupies two bytes. Four additional recipes can
+// coexist with it without changing player serialization.
+const i32 kNumStockCombinations = 12;
+const i32 kNumCombinationArtifacts = 16;
 const i32 NO_ARTIFACT_COMBINATION = -1;
 
 // An artifact ID identifies an item. A combination number selects a row.
@@ -111,25 +114,26 @@ const i32 NO_ARTIFACT_COMBINATION = -1;
 //
 // The assembled cost is the sum of the component costs.
 struct TArtifactComboTraits {
-    TArtifactComboTraits(TArtifact id, const std::bitset<kNumArtifacts>& usedComponents)
+    TArtifactComboTraits() : m_artifactId(eArtifactNone) {}
+    TArtifactComboTraits(TArtifact id, const std::bitset<kNumArtifactTypes>& usedComponents)
         : m_artifactId(id), m_components(usedComponents) {}
 
     TArtifact m_artifactId;
-    std::bitset<kNumArtifacts> m_components;
+    std::bitset<kNumArtifactTypes> m_components;
 };
 
 bool InitializeArtifactTraitsTable();
 // Take the names of the selected language; keep the numbers.
 void RefreshArtifactTraitsText();
 
-extern const TArtifactTraits (&akArtifactTraits)[kNumArtifacts];
+extern const TArtifactTraits (&akArtifactTraits)[kNumArtifactTypes];
 extern const TArtifactComboTraits* g_combinationArtifacts;
 extern const TArtifactSlotTraits (&akArtifactSlotTraits)[kNumArtifactSlots];
 
 // The slot class selects a mask of allowed equipment positions.
 inline bool artifactAllowedInSlot(TArtifact artifact, TArtifactSlot slot)
 {
-    assert(artifact >= 0 && artifact < kNumArtifacts);
+    assert(artifact >= 0 && artifact < kNumArtifactTypes);
     assert(slot >= 0 && slot < kNumArtifactSlots);
     return akArtifactTraits[artifact].getAllowableSlots()[slot];
 }

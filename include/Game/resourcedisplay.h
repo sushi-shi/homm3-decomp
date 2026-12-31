@@ -7,6 +7,7 @@
 class bitmapBorder;
 class border;
 class heroWindow;
+class iconWidget;
 class textWidget;
 
 class TResourceDisplay : public TSubWindow {
@@ -48,7 +49,10 @@ public:
         SULFUR_ICON_ID = 0x3f4,
         CRYSTAL_ICON_ID = 0x3f5,
         GEMS_ICON_ID = 0x3f6,
-        GOLD_ICON_ID = 0x3f7
+        GOLD_ICON_ID = 0x3f7,
+        // From the plugin for gameplay enhancements.
+        MITHRIL_ID = 0x3f8,
+        MITHRIL_ICON_ID = 0x3fb
     };
 
     // Adventure help lists gold first. The resource bar shows it last.
@@ -73,9 +77,18 @@ private:
     bitmapBorder* BackgroundWidget;
     // NULL when the bar has no date.
     textWidget* DayWidget;
+    textWidget* MithrilWidget;
+    iconWidget* MithrilIconWidget;
+    // The eighth place of the bar, and the column of the date behind it.
+    i32 MithrilTextX;
+    i32 MithrilIconX;
+    i32 DateX;
     static const char* const BackgroundPalettes[];
 
 public:
+    bool HasRoomForMithril() const;
+    void AddMithril();
+    static const char* MithrilHelp();
     void Update(bool draw, bool update);
     void Clear();
 };

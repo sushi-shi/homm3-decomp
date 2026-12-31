@@ -1,0 +1,118 @@
+feature	rule	on	area	status	hook	note
+monster_resources	services.camp	result	adventure	moved	Visiting,Visited	object monster. the band is noted on Visiting, Visited.band tells what became of it. unbuilt, unseen in play
+monster_resources	services.camp	visit	adventure	moved	Visited	object monster. the camp is offered in the same handler, nothing is saved. unbuilt, unseen in play
+letting_go	mercy	result	adventure	moved	Visiting,Visited	object monster. Visited.band is "fled". unbuilt, unseen in play
+mana_shrines	shrines	visit	adventure	moved	Visited,Weighing	object firstShrine. State.object mana_shrines.day. unbuilt, unseen in play
+mana_shrines	shrines	visit	adventure	moved	Visited,Weighing	object secondShrine. State.object mana_shrines.day. unbuilt, unseen in play
+mana_shrines	shrines	visit	adventure	moved	Visited,Weighing	object thirdShrine. State.object mana_shrines.day. unbuilt, unseen in play
+gate_tolls	services.toll	journey	adventure	moved	ObjectNumber passes,Visiting,Crossing	object subterraneanGate. new hook Crossing, new number passes. unbuilt, unseen in play
+gate_tolls	services.toll	journey	adventure	moved	ObjectNumber passes,Visiting,Crossing	object monolithTwoWay. new hook Crossing, new number passes. unbuilt, unseen in play
+town_estates	estates.land	service	economy	moved	TurnStarted	skill estates. State.hero town_estates.field, one die for field and size. unbuilt, unseen in play
+estate_income	estates.income	service	economy	moved	TurnStarted	skill estates. State.hero estate_income.crop and .drawn. unbuilt, unseen in play
+estate_income	estates.income	training	economy	moved	HeroServices,ServiceChosen,Clicked skill	skill estates, controller human. own list behind the experience icon or the picture of the skill. unbuilt, unseen in play
+daily_learning	payday.daily	service	economy	moved	TurnStarted	skill learning. unbuilt, unseen in play
+project_credit	credit	project	economy	moved	Clicked income,Constructing	new hook Constructing for the computer; town:ready, town:price and town:buy for a person. unbuilt, unseen in play
+project_credit	credit	market	economy	moved	Clicked income	lending.luau is the window of both lenders. unbuilt, unseen in play
+project_credit	credit	income	economy	moved	TurnStarted	State.player project_credit.*, before the other work of the morning. unbuilt, unseen in play
+market_loans	bank	market	economy	moved	Clicked income	lending.luau is the window of both lenders. unbuilt, unseen in play
+market_loans	bank	income	economy	moved	TurnStarted	State.player market_loans.*. unbuilt, unseen in play
+surplus_trade	payday.sale	closePlayer	economy	moved	TurnEnded	controller human. unbuilt, unseen in play
+workforce	workers	training	economy	moved	HeroServices,ServiceChosen	State.player workforce.pension. unbuilt, unseen in play
+workforce	workers	income	economy	moved	TurnStarted	unbuilt, unseen in play
+rival_trade	opponents.market	closePlayer	world	moved	TurnEnded	controller computer. unbuilt, unseen in play
+rival_handicaps	opponents.aid	income	world	moved	TurnStarted	controller computer. unbuilt, unseen in play
+rival_handicaps	opponents.practice	service	world	moved	TurnStarted	controller computer. unbuilt, unseen in play
+evening_refill	opponents.rest	closeHero	world	moved	TurnEnded	controller computer. unbuilt, unseen in play
+neutral_town	factions_rates.endurance	roster	world	moved	Configuring,Engaging	creature fireMessenger, stat health. priority -1000. Whatever scales the health of all creatures has to run after it. unbuilt, unseen in play
+neutral_town	factions_rates.endurance	roster	world	moved	Configuring,Engaging	creature airMessenger, stat health. priority -1000. Whatever scales the health of all creatures has to run after it. unbuilt, unseen in play
+neutral_town	factions_rates.endurance	roster	world	moved	Configuring,Engaging	creature rustDragon, stat health. priority -1000. Whatever scales the health of all creatures has to run after it. unbuilt, unseen in play
+rebalanced_factions	archers	roster	world	moved	Configuring,Engaging	add -1, creature lizardWarrior, stat attack. priority -1100. battle_extender has to run between -1000 and -1100 when it moves, or its percentage of the defense is one off. unbuilt, unseen in play
+rebalanced_factions	armor	roster	world	moved	Configuring,Engaging	add -2, creature lizardWarrior, stat defense. priority -1100. battle_extender has to run between -1000 and -1100 when it moves, or its percentage of the defense is one off. unbuilt, unseen in play
+rebalanced_factions	quivers	roster	world	moved	Configuring,Engaging	add 20, creature lizardWarrior, stat cost gold. priority -1100. battle_extender has to run between -1000 and -1100 when it moves, or its percentage of the defense is one off. unbuilt, unseen in play
+stunning_boars	hits.boar	melee	battle	moved	Struck	creature boar, living; unbuilt, unseen in play
+club_of_havoc	hits.club	melee	battle	moved	Struck	worn ogresClubOfHavoc, living; unbuilt, unseen in play
+dwarven_guard	hits.dwarf	defending	battle	moved	Struck	creature battleDwarf; unbuilt, unseen in play
+flesheaters	hits.zombie	strike	battle	moved	Struck	creature zombie, living, permanent; unbuilt, unseen in play
+vampire_cowl	hits.cowl	strike	battle	moved	Struck	worn vampiresCowl, living, permanent; unbuilt, unseen in play
+berserker_flies	flock.flies	melee	battle	moved	Struck	creature dragonFly, living, has state; unbuilt, unseen in play
+critical_sorcery	values.critical	spell	battle	moved	Damaging	skill sorcery; unbuilt, unseen in play
+magic_resistance	values.resist	spell	battle	moved	Damaging	skill resistance, side defender; unbuilt, unseen in play
+elemental_ward	values.ward	spell	battle	moved	Damaging	worn surcoatOfCounterpoise, side defender; unbuilt, unseen in play
+spectral_guard	roster.wight	roster	battle	moved	Configuring	creature wight, stat health; unbuilt, unseen in play
+spectral_guard	roster.wraith	roster	battle	moved	Configuring	creature wraith, stat health; unbuilt, unseen in play
+spectral_guard	values.ghost	physical	battle	moved	Damaging	creature ghost, side defender; unbuilt, unseen in play
+spectral_guard	values.ghost	physical	battle	moved	Damaging	creature wight, side defender; unbuilt, unseen in play
+spectral_guard	values.ghost	physical	battle	moved	Damaging	creature wraith, side defender; unbuilt, unseen in play
+marksman_armor	ice	physical	battle	moved	Damaging	baseRate -1500, creature arcticSharpshooter, side defender; unbuilt, unseen in play
+marksman_armor	fire	physical	battle	moved	Damaging	baseRate -2000, creature lavaSharpshooter, side defender; unbuilt, unseen in play
+demonic_rage	tempo.demon	meleeOrder	battle	moved	Ordered	creature hornedDemon; unbuilt, unseen in play
+cutthroats	field.cutthroat	meleeOrder	battle	moved	TroopsLost, Ordered	creature rogue; unbuilt, unseen in play
+maneuver	field.maneuver	moveOrder	battle	moved	Aiming, Ordered	creature sharpshooter; unbuilt, unseen in play
+momentum	tempo.officer	moveOrder	battle	moved	Aiming, Ordered	creature cavalier, has state; unbuilt, unseen in play
+momentum	tempo.officer	physical	battle	moved	Damaging	creature cavalier, rank 2, has state; unbuilt, unseen in play
+brood	field.nest	round	battle	moved	RoundStarted	creature scorpicore, rank 1, permanent; unbuilt, unseen in play
+enhanced_monsters	beasts.chill	strike	battle	moved	Struck	creature wight, living; unbuilt, unseen in play
+enhanced_monsters	beasts.paralyze	strike	battle	moved	Struck	creature wraith, living; unbuilt, unseen in play
+enhanced_monsters	beasts.paralyze	strike	battle	moved	Struck	creature manticore, living; unbuilt, unseen in play
+enhanced_monsters	beasts.poison	strike	battle	moved	Struck	creature greenDragon, living; unbuilt, unseen in play
+enhanced_monsters	beasts.petrify	strike	battle	moved	Struck	creature goldDragon; unbuilt, unseen in play
+enhanced_monsters	ethereal	physical	battle	moved	Damaging	scale 5000, creature ghostDragon, side defender; unbuilt, unseen in play
+piercing_shot	draw	roster	battle	moved	Configuring	add 2, creature marksman, stat attack; unbuilt, unseen in play
+piercing_shot	guard	roster	battle	moved	Configuring	add 1, creature marksman, stat defense; unbuilt, unseen in play
+piercing_shot	bolts	roster	battle	moved	Configuring	scale 5000, creature marksman, stat shots; unbuilt, unseen in play
+battle_extender	roster.endurance	roster	battle	moved	Configuring	stat health; unbuilt, unseen in play
+battle_extender	armor	roster	battle	moved	Configuring	baseRate 3000, stat defense; unbuilt, unseen in play
+battle_extender	pace	roster	battle	moved	Configuring	baseRate -3000, stat speed; unbuilt, unseen in play
+battle_extender	offset	roster	battle	moved	Configuring	add 1, stat defense; unbuilt, unseen in play
+battle_extender	offset	roster	battle	moved	Configuring	add 1, stat speed; unbuilt, unseen in play
+battle_extender	quivers	roster	battle	moved	Configuring	scale 7500, stat shots; unbuilt, unseen in play
+battle_extender	barding	roster	battle	moved	Configuring	floor 2, creature champion, stat cost ore; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature warUnicorn, stat cost gems; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature nagaQueen, stat cost mercury; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature efreetSultan, stat cost sulfur; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature dreadKnight, stat cost crystal; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature scorpicore, stat cost crystal; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature cyclopsKing, stat cost gems; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature wyvernMonarch, stat cost mercury; unbuilt, unseen in play
+battle_extender	equipment	roster	battle	moved	Configuring	floor 1, creature magicElemental, stat cost sulfur; unbuilt, unseen in play
+conflux_growth	fairies	roster	battle	moved	Configuring	add -5, creature pixie, stat growth; unbuilt, unseen in play
+conflux_growth	fairies	roster	battle	moved	Configuring	add -5, creature sprite, stat growth; unbuilt, unseen in play
+conflux_growth	weather	roster	battle	moved	Configuring	add -1, creature airElemental, stat growth; unbuilt, unseen in play
+conflux_growth	weather	roster	battle	moved	Configuring	add -1, creature stormElemental, stat growth; unbuilt, unseen in play
+conflux_growth	weather	roster	battle	moved	Configuring	add -1, creature waterElemental, stat growth; unbuilt, unseen in play
+conflux_growth	weather	roster	battle	moved	Configuring	add -1, creature iceElemental, stat growth; unbuilt, unseen in play
+conflux_growth	earth	roster	battle	moved	Configuring	add 1, creature earthElemental, stat growth; unbuilt, unseen in play
+conflux_growth	earth	roster	battle	moved	Configuring	add 1, creature magmaElemental, stat growth; unbuilt, unseen in play
+inferno_muster	imps	roster	battle	moved	Configuring	add 5, creature imp, stat growth; unbuilt, unseen in play
+inferno_muster	imps	roster	battle	moved	Configuring	add 5, creature familiar, stat growth; unbuilt, unseen in play
+inferno_muster	hounds	roster	battle	moved	Configuring	add 1, creature hellHound, stat growth; unbuilt, unseen in play
+inferno_muster	hounds	roster	battle	moved	Configuring	add 1, creature cerberus, stat growth; unbuilt, unseen in play
+inferno_muster	armor	roster	battle	moved	Configuring	add 1, creature efreetSultan, stat defense; unbuilt, unseen in play
+inferno_muster	health	roster	battle	moved	Configuring	add 10, creature efreetSultan, stat health; unbuilt, unseen in play
+inferno_muster	sultans	roster	battle	moved	Configuring	add 50, creature efreetSultan, stat cost gold; unbuilt, unseen in play
+inferno_muster	lords	roster	battle	moved	Configuring	add -25, creature pitLord, stat cost gold; unbuilt, unseen in play
+inferno_muster	devils	roster	battle	moved	Configuring	add -600, creature archDevil, stat cost gold; unbuilt, unseen in play
+mysticism	values.meditate	recovery	heroes	moved	HeroNumber nightMana	skill mysticism; unbuilt, unseen in play
+meditation	values.meditate	recovery	heroes	moved	HeroNumber nightMana	skill mysticism; unbuilt, unseen in play
+mana_artifacts	values.replenish	recovery	heroes	moved	HeroNumber nightMana	unbuilt, unseen in play
+diplomatic_prices	values.bargain	price	heroes	moved	HeroNumber bargain	skill diplomacy; unbuilt, unseen in play
+diplomatic_prices	medal	price	heroes	moved	HeroNumber bargain	baseRate -1000, worn statesmansMedal; unbuilt, unseen in play
+diplomatic_prices	ring	price	heroes	moved	HeroNumber bargain	baseRate -1000, worn diplomatsRing; unbuilt, unseen in play
+diplomatic_prices	sash	price	heroes	moved	HeroNumber bargain	baseRate -1000, worn ambassadorsSash; unbuilt, unseen in play
+careers	career	training	heroes	moved	HeroServices, ServiceChosen, TurnStarted	has state; unbuilt, unseen in play
+careers	career	mastery	heroes	moved	HeroNumber rank	has state; unbuilt, unseen in play
+damned_armor	progression.suit	gain	heroes	moved	LevelSettled	track level, worn armorOfTheDamned; unbuilt, unseen in play
+self_education	payday.learning	closeHero	heroes	moved	TurnEnded	unbuilt, unseen in play
+stewards	payday.steward	service	heroes	moved	TurnStarted	skill estates; unbuilt, unseen in play
+scouts	payday.scouts	training	heroes	moved	HeroServices, ServiceChosen, Clicked	skill scouting, controller human, has state; unbuilt, unseen in play
+scouts	payday.scouts	service	heroes	moved	TurnStarted	skill scouting, has state; unbuilt, unseen in play
+leadership	payday.leadership	service	heroes	moved	TurnStarted	skill leadership, living; unbuilt, unseen in play
+weekly_dividend	payday.emblem	service	heroes	moved	TurnStarted	worn emblemOfCognizance; unbuilt, unseen in play
+veteran_students	values.lesson	experience	heroes	moved	ObjectNumber experience	object learningStone; unbuilt, unseen in play
+enhanced_artifacts	treasures.forest	service	heroes	moved	TurnStarted	worn centaurAxe; unbuilt, unseen in play
+artifact_boost	treasures.recall	service	heroes	moved	TurnStarted	worn pendantOfTotalRecall; unbuilt, unseen in play
+artifact_boost	treasures.dispassion	service	heroes	moved	TurnStarted	worn pendantOfDispassion; unbuilt, unseen in play
+field_notes	notebook	castOrder	examples	moved	SpellCast,HeroFought	skill wisdom. State.hero field_notes.practice. unbuilt, unseen in play
+field_notes	notebook	training	examples	moved	HeroServices,ServiceChosen	skill wisdom. unbuilt, unseen in play
+field_notes	notebook	gain	examples	moved	HeroFought,ServiceChosen	track practice. State.hero field_notes.graduated. unbuilt, unseen in play
+short_lessons	limit	experience	examples	moved	ObjectNumber experience	cap 2000, object learningStone; unbuilt, unseen in play

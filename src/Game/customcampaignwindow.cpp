@@ -1,4 +1,4 @@
-// The custom campaign chooser reads the headers of *.h3c files in Maps.
+// The custom campaign chooser reads the headers of visible *.h3c files.
 
 #include <algorithm>
 
@@ -23,7 +23,6 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 #include "language.h"
-#include "Platform/Folder.h"
 
 // Clicking either column selects the same visible row. The slider
 // moves the first header shown and keeps the selected row in place.
@@ -154,28 +153,12 @@ public:
 // Keep only readable files with at least one playable scenario.
 void t_custom_campaign_window::read_headers()
 {
-    platform::FoundFile fileInfo;
-    char currentDirectory[100];
-    intptr_t findHandle;
-    t_campaign_header* header;
-
     language::MapsMayHaveChanged();
 
-    // Retail bug: If entering Maps fails, the search runs in the current
-    // directory and the change to ".." after it still climbs one level.
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
-    platform::changeFolder("Maps");
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
-    findHandle = platform::findFirst(
-        "*.h3c", &fileInfo);
-    platform::changeFolder("..");
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
-    if (findHandle == -1)
-        return;
-
-    do {
-        header = new t_campaign_header(fileInfo.name);
-        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    std::vector<std::string> names;
+    t_campaign_header::list_files(names);
+    for (u32 i = 0; i < names.size(); ++i) {
+        t_campaign_header* header = new t_campaign_header(names[i].c_str());
         if (!header->open()) {
             delete header;
         } else if (header->get_valid_scenario_count() == 0) {
@@ -185,10 +168,7 @@ void t_custom_campaign_window::read_headers()
             header->close();
             m_campaignHeaders.push_back(header);
         }
-        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
-    } while (platform::findNext(findHandle, &fileInfo));
-    platform::closeFind(findHandle);
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    }
 
     originalSort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
                  CampaignHeaderPointerLess());
@@ -233,11 +213,11 @@ void t_custom_campaign_window::update_list()
 
     i32 index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size()) {
-        m_description->set_text("");
+        m_description->setArticle("");
     } else {
         header = m_campaignHeaders[index];
         m_selectedName->SetText(header->get_name().c_str());
-        m_description->set_text(header->get_description().c_str());
+        m_description->setArticle(header->get_description().c_str());
     }
 }
 

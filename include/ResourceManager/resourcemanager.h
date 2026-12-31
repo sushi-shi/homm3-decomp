@@ -40,11 +40,12 @@ void SetPixelFormat(u32 red_mask, u32 green_mask,
                     u32 blue_mask);
 TGenericResource* GetResource(const char* name);
 CSprite* GetSprite(const char* name);
-// Keep a sprite made in memory under its name, at most 12 characters, for
+// Keep a sprite made in memory under its name, at most 15 characters, for
 // GetSprite to find. It stays until the resource manager closes.
 void AddSprite(CSprite* sprite);
 // Whether a resource of the name is loaded.
 bool IsCached(const char* name);
+bool HasFont(const char* name);
 font* GetFont(const char* name);
 // Windows looks up palettes by name.
 TPalette16* GetPalette(const char* name);
@@ -60,6 +61,8 @@ TSpreadsheetResource* GetSpreadsheet(const char* name);
 // A spreadsheet in a file of its own, cached under its path; NULL when
 // the file cannot be read.
 TSpreadsheetResource* GetSpreadsheetFile(const char* path);
+// Whether GetSpreadsheet finds the table.
+bool HasSheet(const char* name);
 
 // An optional resource can be absent. Check before virtual dispatch.
 inline void Dispose(resource* item)
@@ -93,7 +96,9 @@ i32 GetBitmapResourceSize(const char* name);
 // wins. Every loader asks them before the Data folder and the archives,
 // the archives themselves included. GetBitmap816 and GetBitmap16 first
 // take a .bmp with the stem of the requested name: an uncompressed 8-bit
-// picture for GetBitmap816, a 24-bit one for GetBitmap16.
+// picture for GetBitmap816, a 24-bit one for GetBitmap16. While the mods are
+// open (expansion.h), their file or picture of the same name comes first: it
+// was made for the rules.
 //
 //     GetBitmap816("GARRIPOP.pcx")
 //         cache -> GARRIPOP.bmp in a resource folder -> GARRIPOP.pcx in a
@@ -103,7 +108,8 @@ i32 GetBitmapResourceSize(const char* name);
 // subfolders) and returns how many it found.
 i32 AddOverrideFolder(const char* folder);
 void AddOverrideFile(const char* name, const char* path);
-// The replacement file of a resource name, or NULL.
+// The replacement file of a resource name, or NULL. It does not say whether a
+// mod has the name too.
 const char* FindOverrideFile(const char* name);
 // An 8-bit .bmp of the resource folders as a picture of its own, not
 // cached and named fileName; NULL when there is none.

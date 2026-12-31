@@ -189,10 +189,20 @@ SDL_Scancode heldKey(const SDL_KeyboardEvent& event)
     return released;
 }
 
+// The digits and the point of the keypad, which are cursor keys as well.
+bool isKeypad(SDL_Scancode scancode)
+{
+    return scancode >= SDL_SCANCODE_KP_1 && scancode <= SDL_SCANCODE_KP_PERIOD;
+}
+
 // The character the key types with the modifiers that are down, AltGr
-// among them; 0 for a key that types none. The keypad stays the game's.
+// among them; 0 for a key that types none.
 std::uint32_t typedBy(const SDL_KeyboardEvent& event)
 {
+    if (isKeypad(event.scancode)) {
+        const bool writes = (event.mod & SDL_KMOD_NUM) && !(event.mod & SDL_KMOD_SHIFT);
+        return writes ? "1234567890."[event.scancode - SDL_SCANCODE_KP_1] : 0;
+    }
     if (event.key & SDLK_SCANCODE_MASK)
         return 0;
     SDL_Keycode character = (event.mod & SDL_KMOD_CTRL) && !(event.mod & SDL_KMOD_MODE)
@@ -200,6 +210,13 @@ std::uint32_t typedBy(const SDL_KeyboardEvent& event)
     if (character & (SDLK_SCANCODE_MASK | SDLK_EXTENDED_MASK))
         return 0;
     return character < 0x20 || character == 0x7f ? 0 : character;
+}
+
+// A sign of the keypad, which the game reads from its own tables although
+// the system brings its text too.
+bool isKeypadSign(SDL_Scancode scancode)
+{
+    return scancode >= SDL_SCANCODE_KP_DIVIDE && scancode <= SDL_SCANCODE_KP_PLUS;
 }
 
 SDL_Window* g_window = nullptr;
@@ -232,8 +249,15 @@ bool g_shiftDown = false;
 bool g_controlDown = false;
 bool g_altDown = false;
 bool g_keyDown[keyF12 + 1];
+char g_keypadTyped[keyF12 + 1];
 bool g_buttonDown[buttonMiddle + 1];
 ScreenPoint g_pointer = { g_format.width / 2, g_format.height / 2 };
+
+// The input method (followInputMethod): whether it holds a word that is not
+// ready, and whether the next text is that of the last key, which the game
+// has already.
+bool g_composing = false;
+bool g_textOfKey = false;
 
 struct Replay {
     std::vector<ReplayAction> actions;
@@ -356,10 +380,14 @@ void keyEvent(SDL_Scancode scancode, bool down, u32 typed)
     if (!key)
         return;
     holdKey(*key, down);
+    // The game reads the keypad from its own tables.
+    const bool keypad = isKeypad(scancode);
+    if (down)
+        g_keypadTyped[*key] = keypad ? static_cast<char>(typed) : '\0';
     InputEvent event = {};
     event.kind = down ? inputKeyDown : inputKeyUp;
     event.key = *key;
-    event.typed = typed;
+    event.typed = keypad ? 0 : typed;
     g_events.push_back(event);
 }
 
@@ -410,6 +438,10 @@ void apply(const ReplayAction& action)
         keyEvent(scancode, down, down ? action.typed : 0);
         break;
     }
+    case ReplayAction::Kind::Text:
+        windowEvent(inputText);
+        g_events.back().typed = action.typed;
+        break;
     case ReplayAction::Kind::Shot: {
         std::string path = g_shotPrefix + action.name + ".bmp";
         if (g_shotPrefix.empty())
@@ -577,6 +609,24 @@ ScreenPoint screenPixel(float x, float y)
     return { static_cast<i32>(SDL_floorf(x)), static_cast<i32>(SDL_floorf(y)) };
 }
 
+// The place in the window of a pixel of the screen.
+SDL_FPoint windowPlace(ScreenPoint pixel)
+{
+    SDL_FPoint point = { static_cast<float>(pixel.x), static_cast<float>(pixel.y) };
+    if (g_programs) {
+        i32 pixelWidth = 0;
+        i32 pixelHeight = 0;
+        SDL_GetWindowSizeInPixels(g_window, &pixelWidth, &pixelHeight);
+        const float density = SDL_GetWindowPixelDensity(g_window);
+        const PicturePlace place = picturePlace(pixelWidth, pixelHeight);
+        point.x = (point.x * place.width / g_format.width + place.left) / density;
+        point.y = (point.y * place.height / g_format.height + place.top) / density;
+    } else {
+        SDL_RenderCoordinatesToWindow(g_renderer, point.x, point.y, &point.x, &point.y);
+    }
+    return point;
+}
+
 std::optional<Button> buttonOf(u8 button)
 {
     switch (button) {
@@ -585,6 +635,19 @@ std::optional<Button> buttonOf(u8 button)
     case SDL_BUTTON_MIDDLE: return buttonMiddle;
     }
     return std::nullopt;
+}
+
+// Whether a pressed key goes to the input method and not to the game. The
+// key that begins a word comes before the news of the word, which then
+// waits behind it.
+bool takenByInputMethod()
+{
+    if (!SDL_TextInputActive(g_window))
+        return false;
+    SDL_Event next;
+    return g_composing
+        || (SDL_PeepEvents(&next, 1, SDL_PEEKEVENT, SDL_EVENT_KEY_DOWN, SDL_EVENT_TEXT_INPUT) == 1
+            && next.type == SDL_EVENT_TEXT_EDITING && next.edit.text[0]);
 }
 
 // With a person at the controls the host's events are read at most once
@@ -651,9 +714,28 @@ void hostEvents()
             ReplayAction action = hostAction(event.key.down ? ReplayAction::Kind::KeyDown
                                                             : ReplayAction::Kind::KeyUp);
             action.name = SDL_GetScancodeName(scancode);
-            if (event.key.down)
+            if (event.key.down) {
+                if (takenByInputMethod())
+                    break;
                 action.typed = typedBy(event.key);
+                g_textOfKey = action.typed || isKeypadSign(event.key.scancode);
+            }
             hostInput(action);
+            break;
+        }
+        case SDL_EVENT_TEXT_EDITING:
+            g_composing = event.edit.text[0] != '\0';
+            break;
+        case SDL_EVENT_TEXT_INPUT: {
+            g_composing = false;
+            const bool known = g_textOfKey;
+            g_textOfKey = false;
+            const char* text = event.text.text;
+            while (const std::uint32_t character = known ? 0 : SDL_StepUTF8(&text, nullptr)) {
+                ReplayAction action = hostAction(ReplayAction::Kind::Text);
+                action.typed = character;
+                hostInput(action);
+            }
             break;
         }
         // Outside the letterboxed picture the pointer holds to its edge
@@ -1081,6 +1163,7 @@ void traceInput(const InputEvent& event)
     case inputMiddleDown: trace::event("in middle-down %d %d", event.x, event.y); break;
     case inputMiddleUp: trace::event("in middle-up %d %d", event.x, event.y); break;
     case inputWheel: trace::event("in wheel %d %d %d", event.x, event.y, event.notches); break;
+    case inputText: trace::event("in text %u", event.typed); break;
     case inputKeyDown: trace::event("in key-down %d", static_cast<i32>(event.key)); break;
     case inputKeyUp: trace::event("in key-up %d", static_cast<i32>(event.key)); break;
     case inputFocusGained: trace::event("in focus 1"); break;
@@ -1219,6 +1302,11 @@ bool platform::isButtonDown(Button button)
     return window::g_buttonDown[button];
 }
 
+char platform::keypadCharacter(Key key)
+{
+    return window::g_keypadTyped[key];
+}
+
 platform::ScreenPoint platform::pointerPosition()
 {
     return window::g_pointer;
@@ -1285,4 +1373,21 @@ void platform::releasePointerPicture(PointerPicture picture)
 void platform::usePointerPicture(PointerPicture picture)
 {
     SDL_SetCursor(picture ? picture->cursor : SDL_GetDefaultCursor());
+}
+
+// A replay and the test driver bring the characters themselves.
+void platform::followInputMethod(bool on, ScreenPoint place)
+{
+    if (!window::g_window || window::g_replay || window::g_inputGiven)
+        return;
+    window::g_composing = window::g_textOfKey = false;
+    if (!on) {
+        SDL_StopTextInput(window::g_window);
+        return;
+    }
+    const SDL_FPoint point = window::windowPlace(place);
+    const SDL_Rect area = { static_cast<i32>(point.x), static_cast<i32>(point.y), 1, 1 };
+    SDL_SetTextInputArea(window::g_window, &area, 0);
+    if (!SDL_StartTextInput(window::g_window))
+        host::log("SDL_StartTextInput: %s", SDL_GetError());
 }

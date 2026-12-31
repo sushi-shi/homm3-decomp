@@ -1,0 +1,197 @@
+{
+  "mana_arrow": {
+    "description": "When a deep reserve would strengthen Magic Arrow, spend all spell points for a stronger hit. Only learned schools improve the reserve bonus.",
+    "messages": {
+      "spendReserve": "Spend all {mana:int} spell points on a Magic Arrow with {damage:int} base damage?"
+    },
+    "events": {
+      "Aiming": {"rule": "spell_casting.manaArrow", "when": {"order": "spell"}},
+      "SpellNumber": [
+        {"rule": "spell_casting.arrowPayment", "when": {"what": "payment"}},
+        {"rule": "spell_casting.arrowDamage", "priority": 1000, "when": {"what": "strength"}},
+        {"rule": "spell_casting.arrowDamage", "when": {"what": "specialty"}}
+      ],
+      "Damaging": {"rule": "spell_casting.arrowStrikes", "when": {"magic": true, "estimate": false, "spell": 15}},
+      "SpellCast": {"rule": "spell_casting.arrowSpent", "when": {"caster": "hero"}}
+    },
+    "attributes": ["power"],
+    "bindings": [
+      {"rule": "magic_rates.arrow", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}
+    ]
+  },
+  "remagic": {
+    "description": "Rebalance spell schools, costs, power, guild odds and starting magic. Summon Messengers, lay extra Quicksand, sustain Force Field and finish wounded foes with Slayer.",
+    "messages": {
+      "singleAttacker": "{attacker} strikes a finishing blow with Slayer.",
+      "multipleAttackers": "{attackers} strike a finishing blow with Slayer.",
+      "slayerSpecialty": "Slayer can finish a wounded creature with {bonus:int} additional percentage points of health remaining."
+    },
+    "events": {
+      "MapRead": {"rule": "spell_ledger.startingMagic", "priority": 2274},
+      "SpellNumber": [
+        {"rule": "spell_casting.movement", "priority": 726, "when": {"what": "movement"}},
+        {"rule": "spell_casting.quantity", "priority": 726, "when": {"what": "quantity"}},
+        {"rule": "spell_casting.summons", "priority": 726, "when": {"what": "creature"}}
+      ],
+      "SpellReaches": {"rule": "spell_casting.reflect", "priority": -100, "when": {"caster": "hero"}},
+      "Damaging": {"rule": "spell_casting.finishingBlow", "priority": -20000, "when": {"magic": false}},
+      "StackNumber": {"rule": "spell_casting.cloneArmor", "priority": -726, "when": {"number": "armor"}},
+      "Configuring": [
+        {"rule": "spell_casting.slayerTargets", "priority": -1000},
+        {"rule": "spell_casting.slayerText", "priority": -10000},
+        {"rule": "spell_ledger.define", "priority": -4000}
+      ]
+    },
+    "attributes": ["cost", "power", "health", "limit"],
+    "media": "wog",
+    "bindings": [
+      {"rule": "magic_rates.spellCost", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "magic_rates.spellPower", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]},
+      {"name": "messengerOrb", "term": {"op": "scale", "n": 15000}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"name": "slayerSpecialty", "term": {"op": "add", "n": 10}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  },
+  "cards_of_prophecy": {
+    "description": "Draw one card when entering battle with the Cards of Prophecy. It can change, balance or rearrange primary skills for that battle. Knowledge changes the available mana.",
+    "messages": {
+      "effect": "Draw a card at the start of battle. It changes your primary skills for that battle.",
+      "suit": "{face} of {suit}",
+      "hierophant": "The Hierophant",
+      "fool": "The Fool",
+      "inverted": "Inverted {card}",
+      "draw": "{hero} draws {{{card}}}.\n\nFor this battle\nAttack  {attack:int}\nDefense  {defense:int}\nPower  {power:int}\nKnowledge  {knowledge:int}",
+      "invertedAce": "Inverted Ace",
+      "ace": "Ace",
+      "page": "Page",
+      "knight": "Knight",
+      "queen": "Queen",
+      "king": "King",
+      "swords": "Swords",
+      "pentacles": "Pentacles",
+      "wands": "Wands",
+      "cups": "Cups",
+      "emperor": "Emperor",
+      "empress": "Empress",
+      "magician": "Magician",
+      "hermit": "Hermit"
+    },
+    "events": {
+      "HeroFights": {"rule": "prophecy_draw.draw", "priority": 10000},
+      "HeroFought": {"rule": "prophecy_draw.giveBack", "priority": 19000},
+      "Configuring": {"rule": "prophecy_draw.describe", "priority": -10000}
+    },
+    "attributes": ["power", "reward"],
+    "bindings": [
+      {"rule": "magic_rates.suit", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "magic_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "counterspell": {
+    "description": "Each rank of Eagle Eye grants a 10% chance to counter an opponent's helpful spell. Its three relics add 5%, 10% and 15%, plus 20% for the set. The caster still pays.",
+    "messages": {
+      "countered": "{hero} counters {victim}'s spell with Eagle Eye.",
+      "manaSpent": "{cost:int} spell points spent.",
+      "castSpent": "One creature cast spent.",
+      "skillHint": "{chance} chance to counter helpful enemy magic, before artifact bonuses."
+    },
+    "events": {"Ordering": "spell_resistance.counterspell"},
+    "attributes": ["chance"],
+    "bindings": [
+      {"rule": "magic_rates.counter", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "living_scrolls": {
+    "description": "Equipped Living Scrolls may cast for free against wandering monsters. Each adds a 20% chance to charge each round. Failed attempts raise the odds of a cast after the next order.",
+    "messages": {
+      "ordinary": "{{Spell Scroll}}\nGrants {spell} while equipped.",
+      "living": "{{Living Scroll}}\nGrants {spell} while equipped. Against wandering monsters, each Living Scroll adds a {chance:int}% chance per round of a free cast.",
+      "noTarget": "{spell} found no legal target for its Living Scroll."
+    },
+    "events": {
+      "RoundStarted": {"rule": "spell_parchments.ready", "priority": 450},
+      "Ordered": {"rule": "spell_parchments.release", "priority": -450},
+      "Configuring": {"rule": "spell_parchments.scroll", "priority": -10000}
+    },
+    "attributes": ["chance"],
+    "bindings": [
+      {"name": "perScroll", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "mysticism": {
+    "description": "Mysticism restores at least 5% mana per rank each morning. Mystics predict special weeks. With Advanced, right-click your Mage Guild to see future spells. With Expert, inspect nearby enemies for 5 mana.",
+    "messages": {
+      "inspectHero": "Spend {cost:int} spell points to let {hero} inspect {subject}?",
+      "forecastHint": "Forecast the coming week.",
+      "guildHint": "Spend all mana and movement to preview guild spells.",
+      "inspectHint": "Inspect nearby enemy heroes for {cost:int} mana.",
+      "inspectGuild": "Spend all of {hero}'s remaining spell points and movement to see the spells of {town}'s completed Mage Guild?",
+      "predictWeek": "{hero} foresees the coming week.\n\n{forecast}",
+      "weekReminder": "{hero} predicts {forecast}.",
+      "revealGuild": "{hero} sees the spells of the completed Mage Guild."
+    },
+    "events": {
+      "HeroNumber": [
+        {"rule": "night_rest.meditate", "priority": 1000, "when": {"what": "nightMana"}},
+        {"rule": "spell_insight.replenish", "when": {"what": "nightMana"}}
+      ],
+      "Clicked": [
+        {"rule": "spell_insight.inspectHero", "priority": -100, "when": {"screen": "adventure", "item": "map", "right": true}},
+        {"rule": "spell_insight.inspectGuild", "priority": -100, "when": {"screen": "town", "item": "building", "right": true}}
+      ],
+      "TurnStarted": {"rule": "spell_insight.forecast", "priority": 12600}
+    },
+    "attributes": ["power", "cost"],
+    "bindings": [
+      {"rule": "magic_rates.specialist", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]},
+      {"name": "inspectHero", "term": {"op": "add", "n": 5}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  },
+  "mana_seal": {
+    "description": "Mysticism seals 20%, 30% or 40% of the opposing hero's spell points until combat ends. Spell points actually spent remain spent.",
+    "messages": {
+      "sealed": "{hero} seals {mana:int} of {rival}'s spell points until the battle ends.",
+      "skillHint": "Seal {rate} of the enemy hero's mana for battle."
+    },
+    "events": {"HeroFights": {"rule": "mana_seal.seal", "priority": -20000, "when": {"side": 1}}, "HeroFought": {"rule": "mana_seal.release", "priority": 20000}},
+    "attributes": ["power"],
+    "bindings": [
+      {"rule": "magic_rates.available", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
+    ]
+  },
+  "disarm": {
+    "description": "Each rank of Resistance strips one upgrade from wandering monsters for the battle. Stacks with the lowest total upgrade cost lose theirs first.",
+    "messages": {
+      "enemyArmy": "{hero} temporarily strips upgrades from {defender}'s army with Resistance.",
+      "skillHint": "Downgrade up to {stacks:int} wandering monster stacks.",
+      "wanderingMonsters": "{hero} temporarily strips upgrades from the wandering monsters with Resistance."
+    },
+    "events": {
+      "HeroFights": {"rule": "disarm.strip", "when": {"side": 0}},
+      "BattleStarted": "disarm.reveal",
+      "HeroFought": {"rule": "disarm.restore", "priority": 20000, "when": {"side": 0}}
+    },
+    "attributes": ["limit"],
+    "bindings": [
+      {"rule": "magic_rates.disarm", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "summon_elementals": {
+    "description": "Use a known elemental summoning spell to recruit permanent allies on the adventure map. Pay ten times the spell's combat price. Each hero can summon once a week across all four schools.",
+    "messages": {
+      "cursed": "You cannot summon here on Cursed Ground.",
+      "used": "You have already summoned allies this week.",
+      "noRoom": "There is no room in this army for the summoned allies.",
+      "noMana": "You do not have enough spell points."
+    },
+    "events": {
+      "SpellNumber": {"rule": "spell_recruitment.price", "priority": 74},
+      "SpellCasting": {"rule": "spell_recruitment.summon", "priority": 74},
+      "TurnEnded": {"rule": "spell_recruitment.dusk", "priority": 1400},
+      "Configuring": {"rule": "spell_recruitment.allow", "priority": -4000}
+    },
+    "attributes": ["cost"],
+    "bindings": [
+      {"name": "travelingArmy", "term": {"op": "scale", "n": 100000}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  }
+}

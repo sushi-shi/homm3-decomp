@@ -14,6 +14,8 @@
 #include "border.h"
 #include "button.h"
 #include "dialogbox.h"
+#include "era.h"
+#include "era_repairs.h"
 #include "game.h"
 #include "hdtext.h"
 #include "hero.h"
@@ -170,7 +172,7 @@ i32 TBackpackWindow::WindowHandler(message& msg)
     if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_RIGHT_SELECT
         && msg.codeY >= BACKPACK_ITEM_0_ID
         && msg.codeY < BACKPACK_ITEM_0_ID + HERO_BACKPACK_CAPACITY) {
-        if (BackpackRightClick(m_owner, msg.codeY - BACKPACK_ITEM_0_ID))
+        if (BackpackRightClick(m_owner, msg.codeY - BACKPACK_ITEM_0_ID, !m_anyTurn))
             return EndWith(msg, BACKPACK_WINDOW_CHANGED);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -324,6 +326,8 @@ bool PickArtifactForSlot(i32 x, i32 y, hero& owner, TArtifactSlot slot)
     i32 place;
     for (place = 0; place < HERO_BACKPACK_CAPACITY; ++place) {
         const type_artifact& item = owner.get_backpack(place);
+        if (item.type == eArtifactSpellScroll && u32(item.spell) >= kNumSpells)
+            continue;
         if (item.type != eArtifactNone
             && owner.canReplaceArtifactInSlot(item.type, slot)) {
             TPickerItem entry;
@@ -366,7 +370,11 @@ bool PickArtifactForSlot(i32 x, i32 y, hero& owner, TArtifactSlot slot)
     const type_artifact old = owner.get_artifact(slot);
     if (old.type != eArtifactNone)
         owner.remove_artifact(slot);
-    owner.equip_artifact(chosen, slot);
+    if (!owner.equip_artifact(chosen, slot)) {
+        if (old.type != eArtifactNone)
+            owner.equip_artifact(old, slot);
+        return false;
+    }
     owner.remove_backpack_artifact(static_cast<i16>(place));
     if (old.type != eArtifactNone)
         owner.add_to_backpack(old, place);
@@ -374,7 +382,7 @@ bool PickArtifactForSlot(i32 x, i32 y, hero& owner, TArtifactSlot slot)
     return true;
 }
 
-bool BackpackRightClick(hero& owner, i32 index)
+bool BackpackRightClick(hero& owner, i32 index, bool ownScreen)
 {
     const type_artifact item = owner.get_backpack(index);
     if (item.type == eArtifactNone)
@@ -391,6 +399,9 @@ bool BackpackRightClick(hero& owner, i32 index)
         owner.DisassembleInBackpack(index);
         return true;
     }
-    owner.ViewArtifact(item, true);
+    // At a meeting a rule also puts together what is partly on the doll.
+    if (!ownScreen && Era::workArtifact(owner, index, true, true))
+        return true;
+    owner.inspectArtifact(item, true, ownScreen);
     return false;
 }

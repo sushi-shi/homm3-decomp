@@ -169,6 +169,10 @@ def payload(platform, launcher, folder):
     files.update(cargo_notices(target))
     files["PLAYING.md"] = (HERE / "PLAYING.md").read_bytes()
     files["licenses/Project.txt"] = (ROOT / "LICENSE").read_bytes()
+    # The runtime of ERA's rules is part of the game's program.
+    for licence in ("Luau", "Lua"):
+        files[f"licenses/{licence}.txt"] = (
+            ROOT / "era/launcher/licenses" / f"{licence}.txt").read_bytes()
     files["licenses/fonts/LiberationFonts.txt"] = (HERE / "fonts/OFL.txt").read_bytes()
     zlib = (ROOT / "vendor/zlib-1.1.3/zlib.h").read_bytes().split(b"*/", 1)[0]
     files["licenses/zlib.txt"] = b"Modified for Heroes III Complete.\n\n" + zlib + b"*/\n"

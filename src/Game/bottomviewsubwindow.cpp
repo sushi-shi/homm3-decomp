@@ -24,6 +24,9 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "window.h"
+#include "era.h"
+#include "era_repairs.h"
+#include "era_town_marks.h"
 
 // The adventure screen reuses this rectangle below the hero and town
 // lists. Each panel owns the widgets it adds to the parent window.
@@ -371,6 +374,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
             std::string quantity_text;
             if (who->heroArmy.numTroops[i] < STACK_COUNT_ABBREVIATION_THRESHOLD)
                 quantity_text = format_string("%d", who->heroArmy.numTroops[i]);
+            else if (Era::plugins())
+                quantity_text = Era::shortCount(who->heroArmy.numTroops[i]);
             else
                 quantity_text = format_string("%dk", who->heroArmy.numTroops[i] / 1000);
 
@@ -501,6 +506,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             std::ostringstream quantityText;
             if (which->get_army().numTroops[i] < STACK_COUNT_ABBREVIATION_THRESHOLD)
                 quantityText << which->get_army().numTroops[i];
+            else if (Era::plugins())
+                quantityText << Era::shortCount(which->get_army().numTroops[i]).c_str();
             else
                 quantityText << which->get_army().numTroops[i] / 1000 << "k";
 
@@ -518,6 +525,9 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         AddArmySelection(gpAdvManager->BottomArmySelection(),
                          BOTTOM_VIEW_ARMY_SELECTION_ID);
 
+    enum { TownMarkId = 2023 };
+    if (!gbAllBlack)
+        Era::markPicture(Widgets, TownMarkId, 3, 2, which->id);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);

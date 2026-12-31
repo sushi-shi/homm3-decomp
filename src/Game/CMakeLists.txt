@@ -35,6 +35,142 @@ target_sources(GameRules PRIVATE
 add_executable(Heroes3)
 homm3_game_cpp(Heroes3)
 
+# The world and the windows of the ERA and WoG rules (era/README.md).
+target_sources(Heroes3 PRIVATE
+  era_rule_host.cpp
+  era_services.cpp
+  era_world_api.cpp
+  era_world_game.cpp
+  era_world_hero.cpp
+  era_world_town.cpp
+  era_world_map.cpp
+  era_world_sites.cpp
+  era_world_rules.cpp
+  era_world_ui.cpp
+  era_world_contents.cpp
+  era_world_army.cpp
+  era_world_gear.cpp
+  era_world_catalog.cpp
+  era_world_battle.cpp
+  era_battle_hooks.cpp
+  era_hooks.cpp
+  era_store.cpp
+  era_troops.cpp
+  era_abyss.cpp
+  era.cpp
+  era_repairs.cpp
+  era_town_menu.cpp
+  era_world_guild.cpp
+  era_gifts.cpp
+  era_enhancement.cpp
+  era_difficulty.cpp
+  era_arcana.cpp
+  era_relics.cpp
+  era_picker.cpp
+  era_creature_bank.cpp
+  era_object_sounds.cpp
+  era_bank_rewards.cpp
+  era_visits.cpp
+  era_adventure.cpp
+  era_career.cpp
+  era_changes.cpp
+  era_choice.cpp
+  era_help.cpp
+  era_help_objects.cpp
+  era_ini.cpp
+  era_language.cpp
+  era_config_export.cpp
+  era_language_window.cpp
+  era_levels.cpp
+  era_menu_list.cpp
+  era_restart.cpp
+  era_translation.cpp
+  era_options_window.cpp
+  era_panels.cpp
+  era_rounds.cpp
+  era_modes.cpp
+  era_mixed.cpp
+  era_trainer.cpp
+  era_editor.cpp
+  era_conversion.cpp
+  era_cells.cpp
+  era_options.cpp
+  era_settings.cpp
+  era_system_options.cpp
+  era_sounds.cpp
+  era_before_battle.cpp
+  era_map_drag.cpp
+  era_health_bars.cpp
+  era_health_bar_options.cpp
+  era_battle_panel.cpp
+  era_turns.cpp
+  era_battle_bars.cpp
+  era_marked_spells.cpp
+  era_creature_view.cpp
+  era_creature_options.cpp
+  era_pixels.cpp
+  era_field.cpp
+  era_training.cpp
+  era_sorcery.cpp
+  era_garrison.cpp
+  era_machines.cpp
+  era_stock.cpp
+  era_specialist.cpp
+  era_balance.cpp
+  era_profile.cpp
+  era_generation.cpp
+  era_generation_settings.cpp
+  era_generation_window.cpp
+  era_map_selection.cpp
+  era_map_names.cpp
+  era_lang.cpp
+  era_maps.cpp
+  era_mithril.cpp
+  era_battle_log.cpp
+  era_battle_keys.cpp
+  era_quest_log.cpp
+  era_active_spells.cpp
+  era_spell_hints.cpp
+  era_forest.cpp
+  era_town_marks.cpp
+  era_beasts.cpp
+  era_town_looks.cpp
+  era_dwellings.cpp
+  era_gear.cpp
+  era_charm.cpp
+  era_commanders.cpp
+  era_actions.cpp
+  era_calendar.cpp
+  era_roamers.cpp
+  era_landmarks.cpp
+  era_skills.cpp
+  era_input.cpp
+  era_specialty.cpp
+  era_troop_view.cpp
+  era_talents.cpp
+  era_rematch.cpp
+  era_attack_choice.cpp
+  era_curses.cpp
+  era_emissary.cpp
+  era_ten_skills.cpp
+  era_wallpaper.cpp
+  era_fate.cpp
+  era_factions.cpp
+  era_sites.cpp
+  era_monsters.cpp
+  era_economy.cpp
+  era_items.cpp
+  era_progress.cpp
+  era_spells.cpp
+  era_combat.cpp
+  era_strikes.cpp
+  era_hero_view.cpp
+  era_deploy.cpp
+  era_world.cpp
+  era_rules.cpp
+  era_window.cpp
+  era_buttons.cpp
+  era_dialog.cpp)
 target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp
   adventureoptionswindow.cpp
@@ -117,7 +253,9 @@ target_sources(Heroes3 PRIVATE
   language.cpp
   levelupwindow.cpp
   ../ResourceManager/lodfile.cpp
+  ../ResourceManager/filepicture.cpp
   ../ResourceManager/messages.cpp
+  ../ResourceManager/modpicture.cpp
   mainmenu.cpp
   mapcell.cpp
   mapconsistency.cpp
@@ -187,7 +325,7 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-target_link_libraries(Heroes3 PRIVATE GameRules GameTables PosixMain zlib)
+target_link_libraries(Heroes3 PRIVATE EraRules GameRules GameTables PosixMain zlib)
 # The scripted test driver (docs/hd-testing.md).
 target_compile_definitions(Heroes3 PRIVATE HOMM3_TEST_DRIVER=$<BOOL:${HOMM3_TEST_DRIVER}>)
 if(HOMM3_TEST_DRIVER)

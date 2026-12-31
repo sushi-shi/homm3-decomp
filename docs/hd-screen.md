@@ -4,14 +4,15 @@ With the HD data folder (`_HD3_Data` in the installed game's folder or in
 [the player's](porting.md#game-paths)) the game runs
 at the screen size chosen in `_HD3_Data\Settings\sod.ini`, and its
 screens use HD's own pictures from `_HD3_Data\Common`. Without the folder
-the game has its 800 x 600 screen and its own pictures. A screen whose HD
+the game has its 800 x 600 screen and its own pictures; only with the
+[ERA rules](era-and-hd.md#screen) it can be 1280 x 720. A screen whose HD
 picture is missing from the player's folder keeps the game's picture and
 the places that belong to it.
 
 ## Screen size
 
 `Graphics.Resolution` names the size, from 800 x 600 to 4000 x 4000
-(`UI.HiRezCore = 0` keeps 800 x 600). `1x1`, as shipped, chooses it: 664
+(`UI.HiRezCore = 0` is as without the folder). `1x1`, as shipped, chooses it: 664
 rows, and as many columns as the shape of the main monitor gives. With
 `Graphics.MaximizedMode` on, the shape is that of the inside of a maximised
 window: the monitor without the desktop's bars and the window's frame.

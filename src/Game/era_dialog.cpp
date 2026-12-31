@@ -1,0 +1,541 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "advmgr.h"
+#include "adventuremapwindow.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "townmgr.h"
+#include "swapmgr.h"
+#include "global.h"
+#include "hero.h"
+#include "border.h"
+#include "button.h"
+#include "palette.h"
+#include "dialogbox.h"
+#include "resourcemanager.h"
+#include "screengeometry.h"
+#include "textscroller.h"
+#include "kb.h"
+#include "message.h"
+#include "text.h"
+#include "textntry.h"
+#include "winmgr.h"
+#include "mousemgr.h"
+#include "era.h"
+#include "era_none.h"
+#include "era_skills.h"
+#include "era_classes.h"
+#include "era_dialog.h"
+#include "era_frame.h"
+#include "era_store.h"
+#include "era_window.h"
+#include "bridge.h"
+#include "state.h"
+#include "inputmgr.h"
+#include "town.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "era_creatures.h"
+#include "spelldefs.h"
+
+#include <string.h>
+#include <stdlib.h>
+
+namespace Era {
+// Keep ERA choices and input fields inside the same native frame.
+// +-------------------+     +-------------------+
+// |      Prompt       |     |       Title       |
+// |   [ OK ] Label    |     |       Prompt      |
+// |   [ OK ] Label    |     |   [___________]   |
+// |     [Cancel]      |     |  [ OK ] [Cancel]  |
+// +-------------------+     +-------------------+
+class MenuDialog : public TDialogBox {
+protected:
+    enum { Margin = 24, ButtonWidth = 64, ButtonHeight = 32, Gap = 12,
+           RowSpace = 8, Footer = 64, MaxWidth = 9 * EDGE_SIZE };
+
+    MenuDialog() : TDialogBox(SAVEBACK | DIALOG | DROP_SHADOW) {}
+
+    void append(widget* item)
+    {
+        Widgets.push_back(item);
+        AddWidget(item, APPEND_PRIORITY);
+    }
+
+    // The frame is built from whole 64-pixel tiles. Size it before
+    // centering the window so the rounding leaves equal margins.
+    static int tiled(int size)
+    {
+        return (size + EDGE_SIZE - 1) / EDGE_SIZE * EDGE_SIZE;
+    }
+
+    static int frameWidth(int contentWidth)
+    {
+        return max(5 * EDGE_SIZE, min(MaxWidth, tiled(contentWidth + 2 * Margin)));
+    }
+
+    void centerFrame(int panelWidth, int contentHeight)
+    {
+        int panelHeight = min(tiled(Margin + contentHeight + Footer), gScreen.height / EDGE_SIZE * EDGE_SIZE);
+        Setup((gScreen.width - panelWidth) / 2, (gScreen.height - panelHeight) / 2,
+              panelWidth, panelHeight);
+    }
+
+    void messageText(const char* text, int top, int space, int textHeight, font::TColor color, int id)
+    {
+        int span = width - 2 * Margin;
+        if (textHeight > space)
+            append(new type_text_scroller(text, Margin, top, span, space, "medfont.fnt", color, slider::BROWN));
+        else
+            append(new textWidget(Margin, top, span, space, text, "medfont.fnt", color, id,
+                                  font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+    }
+
+    void cancelButton(int center)
+    {
+        append(new button(center - ButtonWidth / 2, height - Footer + RowSpace + 1,
+                          ButtonWidth, 30, DIALOG_RETURN_CANCEL, "iCancel.def",
+                          button::eButtonNormal, button::eButtonSelected, true,
+                          KEYCODE_ESCAPE, widget::BUTTON));
+    }
+};
+
+class ChoiceDialog : public MenuDialog {
+    const char* const* m_details;
+    int m_count;
+
+public:
+    // Eleven rows of one line each fill the tallest frame.
+    enum { MaxRows = 11 };
+    enum { QuestionId = 100, FirstLabel = 101, FirstButton = 500 };
+
+    ChoiceDialog(const char* question, const char* const* options, int count,
+                 const char* const* details)
+        : m_details(details), m_count(count)
+    {
+        font* face = ResourceManager::GetFont("medfont.fnt");
+        int longest = 0;
+        int rowHeight = ButtonHeight + RowSpace;
+        for (int i = 0; i < count; ++i) {
+            if (!options[i])
+                continue;
+            int labelWidth = face->LongestLineWidth(options[i]);
+            longest = max(longest, labelWidth);
+            if (labelWidth > MaxWidth - 2 * Margin - ButtonWidth - Gap || strchr(options[i], '\n'))
+                rowHeight = max(rowHeight, 2 * face->fs.height + RowSpace);
+        }
+
+        // Center the button and label columns as a unit. Short labels
+        // start just as close to their buttons as the longest one.
+        int rowWidth = ButtonWidth + Gap + longest;
+        int promptWidth = question ? face->LongestLineWidth(question) : 0;
+        int panelWidth = frameWidth(max(rowWidth, promptWidth));
+        int questionWidth = panelWidth - 2 * Margin;
+        int lines = question ? face->LineLength(question, questionWidth) : 0;
+        int textHeight = max(1, lines) * face->fs.height;
+        ResourceManager::Dispose(face);
+
+        int rows = count * rowHeight;
+        centerFrame(panelWidth, textHeight + RowSpace + rows);
+        int first = height - Footer - rows;
+        messageText(question, Margin, first - Margin - RowSpace, textHeight, font::HEADING, QuestionId);
+
+        int buttonX = max(Margin, (panelWidth - rowWidth) / 2);
+        int labelX = buttonX + ButtonWidth + Gap;
+        for (int row = 0; row < count; ++row) {
+            int top = first + rowHeight * row;
+            append(new button(buttonX, top + (rowHeight - ButtonHeight) / 2, ButtonWidth, ButtonHeight,
+                              FirstButton + row, "iOk6432.def", button::eButtonNormal, button::eButtonSelected, true,
+                              KEYCODE_1 + row, widget::BUTTON));
+            append(new textWidget(labelX, top, panelWidth - Margin - labelX, rowHeight,
+                                  options[row], "medfont.fnt", font::PRIMARY, FirstLabel + row,
+                                  font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        }
+        cancelButton(width / 2);
+    }
+
+    virtual int handle_message(message& msg)
+    {
+        if (m_details && msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_RIGHT_SELECT) {
+            int index = msg.codeY - (msg.codeY >= FirstButton ? FirstButton : FirstLabel);
+            if (index >= 0 && index < m_count && m_details[index]) {
+                NormalDialog(m_details[index], NORMAL_DIALOG_POPUP, -1, -1,
+                             const_no_resource, 0, const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, 0,
+                             const_no_resource, 0);
+                return MESSAGE_DISPATCH_CONSUME;
+            }
+        }
+        if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_DESELECT ||
+            (msg.codeY != DIALOG_RETURN_CANCEL && (msg.codeY < FirstButton || msg.codeY >= FirstButton + m_count)))
+            return MESSAGE_DISPATCH_CONSUME;
+        gpWindowManager->dialogReturn = msg.codeY;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+};
+
+int choose(const char* question, const char* const* choices, int count)
+{
+    return chooseDetails(question, choices, count, NULL);
+}
+
+int chooseDetails(const char* question, const char* const* choices, int count, const char* const* details)
+{
+    if (count < 1 || count > ChoiceDialog::MaxRows)
+        return -1;
+    ChoiceDialog dialog(question, choices, count, details);
+    gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+    ArrowCursor cursor;
+    dialog.DoModal(false);
+    int id = gpWindowManager->dialogReturn - ChoiceDialog::FirstButton;
+    return id >= 0 && id < count ? id : -1;
+}
+
+// UN:R1 at 0x7313C4 calls 0x7126EA to redraw the two lists and the
+// bottom panel. The camera and radar stay where they were.
+void refreshMapLocators()
+{
+    if (!gpAdvManager || !gpAdvManager->advWindow)
+        return;
+    gpAdvManager->advWindow->UpdateHeroLocators();
+    gpAdvManager->advWindow->UpdateTownLocators();
+    gpAdvManager->UpdBottomView(true, true, true);
+}
+
+// UN:R2 at 0x7313CE calls 0x71274B. Even while the bank is open
+// in town, the game draws the adventure map's resource bar.
+void refreshMapResources()
+{
+    if (gpAdvManager && gpAdvManager->advWindow)
+        gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+}
+
+// UN:R4 updates the row of town icons before painting the panorama.
+void refreshTown()
+{
+    if (!gpTownManager || !gpTownManager->currTown || !gpTownManager->townWindow)
+        return;
+    gpTownManager->townWindow->UpdateTownLocators();
+    gpTownManager->townWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, TTownScreenWindow::TOWN_NAME_ID,
+                                                reinterpret_cast<intptr_t>(gpTownManager->currTown->get_name()));
+    // A rule may have given the town another faction, and so another look.
+    if (gpTownManager->loadedTownType != gpTownManager->currTown->GetTownType()) {
+        gpTownManager->ChangeTown(true);
+        return;
+    }
+    // A rule may have built something or torn it down.
+    gpTownManager->ShowBuildings();
+    gpTownManager->RedrawTownScreen();
+}
+
+// SN:D dispatches by the front window. For example, an adventure
+// encounter can still own the map while an unrelated dialog covers it.
+// The explicit UN:R commands above also run behind another window.
+void refreshDialog()
+{
+    heroWindow* top = gpWindowManager ? gpWindowManager->GetTopWindow() : NULL;
+    if (!top)
+        return;
+    if (gpAdvManager && top == gpAdvManager->advWindow)
+        refreshMapLocators();
+    else if (gpTownManager && top == gpTownManager->townWindow)
+        refreshTown();
+    else if (top == heroWin)
+        refreshHero();
+    else if (gpCombatManager && top == gpCombatManager->mainWindow) {
+        if (!gpCombatManager->IsQuickCombat())
+            gpCombatManager->PowEffect(eSpellEffectNone, false);
+    } else
+        swapManager::RefreshMeeting(top);
+}
+
+// UN:R5/1/1 R7/0/1 holds the adventure hourglass even when a window opens.
+// R7/0/0 R5/0/0 releases it and selects the default arrow.
+void setMapWait(bool waiting)
+{
+    if (!gpMouseManager || gpMouseManager->status != baseManager::STATUS_ACTIVE)
+        return;
+    if (waiting)
+        gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->ShowPointer(false);
+    gpMouseManager->bNoChangePointer = waiting;
+    if (!waiting)
+        gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
+}
+
+void addPicture(std::vector<type_dialog_resource>& pictures, int kind, int number)
+{
+    type_dialog_resource one;
+    one.resource = EGameResource(kind);
+    one.qualifier = number;
+    pictures.push_back(one);
+}
+
+// Bars of mithril. Without WoG's pictures the game has only small ones.
+enum { SmallBar = 8 };   // its picture in BoRes.def
+static void useBars(type_dialog_icon& icon, int number)
+{
+    icon.set(ABANDONED, number);
+    CSprite* sprite = ResourceManager::GetSprite(icon.m_spriteName.c_str());
+    const bool large = ABANDONED < sprite->GetNumFrames();
+    ResourceManager::Dispose(sprite);
+    if (large)
+        return;
+    icon.m_spriteName = "BoRes.def";
+    icon.m_spriteFrameIndex = SmallBar;
+    sprite = ResourceManager::GetSprite(icon.m_spriteName.c_str());
+    icon.m_spriteWidth = sprite->GetWidth() + 2;
+    icon.m_spriteHeight = sprite->GetHeight() + 2;
+    ResourceManager::Dispose(sprite);
+}
+
+// IF:Q uses Request3Pic (0x4F6C00), IF:N uses Display8Dialog (0x4F7D20).
+int askPictures(const char* text, const std::vector<type_dialog_resource>& pictures, int type,
+                const char* const* captions, PictureLayout layout)
+{
+    TNormalDialogInfo info;
+    info.dialog_text = text;
+    info.timeout = 0;
+    info.x = info.y = DIALOG_CENTER;
+    info.width = 256;
+    info.height = 128;
+    info.text_widget_x = layout == EightPictures ? 25 : 20;
+    info.text_widget_y = 30;
+    info.iMBType = type;
+    info.iSpecial = NORMAL_DIALOG_NO_SPECIAL;
+    for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; ++i) {
+        type_dialog_icon& icon = info.icons[i];
+        if (i >= pictures.size()) {
+            icon.set(const_no_resource, NotSet);
+            continue;
+        }
+        const int number = pictures[i].qualifier;
+        if (pictures[i].resource == ABANDONED)
+            useBars(icon, number);
+        else
+            icon.set(pictures[i].resource, number);
+        if (captions && captions[i]) {
+            icon.m_text = captions[i];
+            icon.m_textWidth = max(icon.m_spriteWidth, 50);
+            icon.m_textHeight = 0;
+            icon.fitText();
+        }
+    }
+    CalculateNormalDialogSize(info);
+    placePopup(info);
+    DoNormalDialog(info);
+    return gpWindowManager->dialogReturn;
+}
+
+bool showPictures(const char* text, const std::vector<type_dialog_resource>& pictures, int kind,
+                  PictureLayout layout)
+{
+    return askPictures(text, pictures, kind, NULL, layout) == DIALOG_RETURN_ACCEPT && kind == NORMAL_DIALOG_YESNO;
+}
+
+bool showPictures(const char* text, const std::vector<type_dialog_resource>& pictures, bool ask,
+                  PictureLayout layout)
+{
+    return showPictures(text, pictures, int(ask ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT), layout);
+}
+
+bool validDialogPicture(int kind, int number)
+{
+    if (kind == RES_SPELL)
+        return unsigned(number) < kNumSpells;
+    if (kind == RES_ARTIFACT)
+        return unsigned(number) < kNumArtifactTypes;
+    if (kind == RES_MONSTER)
+        return unitAvailable(number & 0xffff) || IsSiegeWeapon(TCreatureType(number & 0xffff));
+    if (kind == RES_SECONDARY_SKILL)
+        return number >= kNumMasteries && number < kNumMasteries + kNumMasteries * kNumSecSkills;
+    if (kind == RES_MANA)
+        return number >= 0;
+    if (luckOrMoralePicture(kind))
+        return unsigned(number) <= MORALE_LUCK_LIMIT;
+    return unsigned(kind) <= NUM_RESOURCES || kind == RES_EXPERIENCE || primarySkillPicture(kind);
+}
+
+namespace {
+// The rows of a player's heroes or towns on the adventure map. The player
+// arrays keep their order for turns and for the automatic choice of a hero.
+// A rule that moved a row saved the whole list, one number for each hero or
+// town: its row from 1, plus 256 times the color plus one. An arrival has no
+// number of this player and follows the others in the game's order.
+struct LocatorList {
+    int rows[playerData::TOWN_SLOT_COUNT];
+    int count;
+    int owner;
+    bool towns;
+
+    enum { OwnerShift = 8, RowMask = 255 };   // the two parts of the saved number
+
+    static const char* name() { return "list.row"; }
+    int scope() const { return towns ? Store::ScopeTown : Store::ScopeHero; }
+    int saved(int id) const
+    {
+        const int value = Store::get(name(), scope(), id);
+        return value >> OwnerShift == owner + 1 ? value & RowMask : 0;
+    }
+
+    LocatorList(const playerData& p, bool ofTowns) : count(0), owner(p.color), towns(ofTowns)
+    {
+        int ranks[playerData::TOWN_SLOT_COUNT];
+        const int n = towns ? p.numTowns : p.numHeroes;
+        const int limit = towns ? playerData::TOWN_SLOT_COUNT : playerData::HERO_SLOT_COUNT;
+        if (n <= 0 || n > limit)
+            return;
+        for (int i = 0; i < n; ++i) {
+            const int id = towns ? int(p.towns[i]) : int(p.heroes[i]);
+            const int rank = saved(id);
+            int at = count++;
+            for (; rank && at > 0 && (!ranks[at - 1] || ranks[at - 1] > rank); --at) {
+                rows[at] = rows[at - 1];
+                ranks[at] = ranks[at - 1];
+            }
+            rows[at] = id;
+            ranks[at] = rank;
+        }
+    }
+
+    // Who left the list since it was saved loses the place in it.
+    bool save() const
+    {
+        const int all = towns ? int(gpGame->townPool.size()) : int(kNumHeroes);
+        for (int id = 0; id < all; ++id) {
+            const int row = find(id);
+            if ((row >= 0 || saved(id)) &&
+                !Store::set(name(), scope(), id, row < 0 ? 0 : (owner + 1) << OwnerShift | (row + 1)))
+                return false;
+        }
+        return true;
+    }
+
+    int at(int row) const { return unsigned(row) < unsigned(count) ? rows[row] : -1; }
+    int find(int id) const
+    {
+        for (int i = 0; i < count; ++i)
+            if (rows[i] == id)
+                return i;
+        return -1;
+    }
+};
+}
+
+THeroID listedHero(const playerData* player, int row)
+{
+    if (!player || unsigned(row) >= playerData::HERO_SLOT_COUNT)
+        return eHeroNone;
+    if (!plugins())
+        return player->heroes[row];
+    return THeroID(LocatorList(*player, false).at(row));
+}
+
+int listedTown(const playerData* player, int row)
+{
+    if (!player || unsigned(row) >= playerData::TOWN_SLOT_COUNT)
+        return -1;
+    if (!plugins())
+        return player->towns[row];
+    return LocatorList(*player, true).at(row);
+}
+
+int locatorRow(const playerData* player, bool towns, int id)
+{
+    if (!plugins())
+        return towns ? player->FindTown(id) : player->FindHero(THeroID(id));
+    return LocatorList(*player, towns).find(id);
+}
+
+bool moveLocator(int owner, bool towns, int id, int row)
+{
+    if (!gpGame || unsigned(owner) >= kNumPlayers)
+        return false;
+    LocatorList list(gpGame->player[owner], towns);
+    int at = list.find(id);
+    if (at < 0 || row < 1 || row > list.count)
+        return false;
+    for (--row; at > row; --at)
+        list.rows[at] = list.rows[at - 1];
+    for (; at < row; ++at)
+        list.rows[at] = list.rows[at + 1];
+    list.rows[row] = id;
+    if (!list.save())
+        return false;
+    if (owner == giCurPlayer && gpGame->IsLocalHuman(owner) && gpAdvManager && gpAdvManager->advWindow) {
+        if (towns)
+            gpAdvManager->advWindow->UpdateTownLocators(0, true, true);
+        else
+            gpAdvManager->advWindow->UpdateHeroLocators(0, true, true);
+    }
+    return true;
+}
+
+class InputDialog : public MenuDialog {
+    enum { FieldId = 100, TitleId, PromptId };
+    textEntryWidget* field;
+
+public:
+    InputDialog(const char* title, const char* prompt, int limit)
+    {
+        font* face = ResourceManager::GetFont("medfont.fnt");
+        int panelWidth = frameWidth(max(face->LongestLineWidth(title), face->LongestLineWidth(prompt)));
+        int span = panelWidth - 2 * Margin;
+        int titleHeight = max(1, face->LineLength(title, span)) * face->fs.height;
+        int promptHeight = max(1, face->LineLength(prompt, span)) * face->fs.height;
+        ResourceManager::Dispose(face);
+
+        centerFrame(panelWidth, titleHeight + RowSpace + promptHeight + Gap + ButtonHeight + RowSpace);
+        int fieldTop = height - Footer - RowSpace - ButtonHeight;
+        int promptTop = Margin + titleHeight + RowSpace;
+        messageText(title, Margin, titleHeight, titleHeight, font::HEADING, TitleId);
+        messageText(prompt, promptTop, fieldTop - Gap - promptTop, promptHeight, font::PRIMARY, PromptId);
+
+        append(new coloredBorderFrame(Margin, fieldTop, span, ButtonHeight, NO_WIDGET_ID,
+                                      gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR],
+                                      widget::COLORED_BORDER));
+        field = new textEntryWidget(Margin + RowSpace, fieldTop + 1, span - 2 * RowSpace, ButtonHeight - 2,
+                                    limit + 1, "", "medfont.fnt", font::WHITE,
+                                    font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                                    NULL, 0, FieldId, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
+        field->type = textEntryWidget::DISPLAY_TYPE_SCROLLED;
+        append(field);
+        append(new button(width / 2 - Gap - ButtonWidth, height - Footer + RowSpace,
+                          ButtonWidth, ButtonHeight, DIALOG_RETURN_OK, "iOk6432.def",
+                          button::eButtonNormal, button::eButtonSelected, true,
+                          KEYCODE_ENTER, widget::BUTTON));
+        cancelButton(width / 2 + Gap + ButtonWidth / 2);
+        SetFocus(FieldId);
+        field->SetAutoDraw(true);
+    }
+
+    virtual int handle_message(message& msg)
+    {
+        if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_DESELECT ||
+            (msg.codeY != DIALOG_RETURN_OK && msg.codeY != DIALOG_RETURN_CANCEL))
+            return MESSAGE_DISPATCH_CONSUME;
+        gpWindowManager->dialogReturn = msg.codeY;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+
+    const char* value() { return field->GetText(); }
+};
+
+// Takes an empty line as an answer. Only Cancel returns false.
+bool askLine(const char* title, const char* prompt, char* output, int capacity)
+{
+    InputDialog dialog(title, prompt, capacity-1);
+    gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+    ArrowCursor cursor;
+    dialog.DoModal(false);
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
+        return false;
+    strncpy(output, dialog.value(), capacity-1);
+    output[capacity-1] = 0;
+    return true;
+}
+
+}

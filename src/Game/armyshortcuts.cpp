@@ -5,6 +5,8 @@
 
 #include "armygrp.h"
 #include "creaturetype.h"
+#include "era.h"
+#include "era_emissary.h"
 #include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -41,23 +43,21 @@ static void SplitOrRejoinOne(armyGroup& army, i32 slot)
     for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (i != slot && army.armies[i] == army.armies[slot]
             && army.numTroops[i] > 1) {
-            army.numTroops[i] += army.numTroops[slot];
-            army.Dismiss(slot);
+            army.Combine(slot, army, i, false);
             return;
         }
     }
 }
 
-// A hero keeps its last stack; a garrison without a hero may be left
-// empty.
-static void DismissStack(armyGroup& army, i32 slot, bool heroArmy)
+// A garrison without a hero may be left empty.
+static void DismissStack(armyGroup& army, i32 slot, bool keepLast)
 {
-    if (heroArmy && army.GetNumArmies() < 2)
+    if (keepLast && army.GetNumArmies() < 2)
         return;
     NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_ARMY_PROMPT],
                  NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-        army.Dismiss(slot);
+        Era::dismissTroops(army, slot);
 }
 
 bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,
@@ -66,12 +66,15 @@ bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,
     if (!gHDOptions.active || !army)
         return false;
     const armyGroup::EStackLanding landing = GetArmyShortcutLanding();
+    // A hero keeps the last stack, or one of its creatures, unless a rule
+    // lets heroes go without troops.
+    const bool keepLast = heroArmy && !Era::mayGiveAll();
 
     // On the portrait only the whole-army move.
     if (slot < 0) {
         if (qualifier != SHORTCUT_MOVE || !other)
             return false;
-        army->MoveArmy(*other, landing, heroArmy, keepSlot);
+        army->MoveArmy(*other, landing, keepLast, keepSlot);
         return true;
     }
 
@@ -102,12 +105,12 @@ bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,
     case SHORTCUT_DISMISS:
         if (empty)
             return false;
-        DismissStack(*army, slot, heroArmy);
+        DismissStack(*army, slot, keepLast);
         return true;
     case SHORTCUT_MOVE:
         if (!other)
             return false;
-        army->MoveStack(slot, *other, landing, heroArmy);
+        army->MoveStack(slot, *other, landing, keepLast);
         return true;
     case SHORTCUT_MOVE_ALL_BUT_ONE:
         if (!other)

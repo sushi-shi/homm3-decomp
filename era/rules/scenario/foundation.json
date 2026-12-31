@@ -1,0 +1,153 @@
+{
+  "foundation": {
+    "description": "Common rules when one or more features in this pack are active.",
+    "definitions": {
+      "banks": {
+        "huntingLodge": {"kind": 11, "guards": ["dendroidGuard", "woodElf"]},
+        "snowGrotto": {"kind": 12, "guards": ["ironGolem", "masterGremlin"]},
+        "martialSpirit": {"kind": 13, "guards": ["fireMessenger"], "prize": "emissaryOfWar"},
+        "pacification": {"kind": 14, "guards": ["earthMessenger"], "prize": "emissaryOfPeace"},
+        "magicians": {"kind": 15, "guards": ["airMessenger"], "prize": "emissaryOfMana"},
+        "legends": {"kind": 16, "guards": ["waterMessenger"], "prize": "emissaryOfLore"},
+        "transylvanianTavern": {"kind": 17, "guards": ["vampire", "none"], "prize": "vampireLord"},
+        "homeOfTheBat": {"kind": 18, "guards": ["vampire", "none"], "prize": "vampireLord"},
+        "lostBottle": {"kind": 19, "guards": ["masterGenie", "none"], "prize": "masterGenie"},
+        "grotto": {"kind": 20, "guards": ["harpyHag", "evilEye"]},
+        "sanctuary": {"kind": 21, "name": "Beholders' Sanctuary", "guards": ["beholder"], "levels": [
+          {"chance": 30, "upgrade": 50, "counts": [10, 10, 10, 10, 10], "resources": {"gold": 3000}, "artifacts": {"minor": 1}},
+          {"chance": 30, "upgrade": 50, "counts": [15, 15, 15, 15, 15], "resources": {"gold": 5000}, "artifacts": {"minor": 1}},
+          {"chance": 30, "upgrade": 50, "counts": [20, 20, 20, 20, 20], "resources": {"gold": 6000}, "artifacts": {"major": 1}},
+          {"chance": 10, "upgrade": 50, "counts": [30, 30, 30, 30, 30], "resources": {"gold": 9000}, "artifacts": {"relic": 1}}
+        ]},
+        "mansion": {"kind": 24, "name": "Mansion", "guards": ["vampireLord"], "levels": [
+          {"chance": 30, "counts": [8, 8, 8, 8, 8], "resources": {"gold": 2500, "mercury": 2, "sulfur": 2, "crystal": 2, "gems": 2}, "artifacts": {"major": 1}},
+          {"chance": 30, "counts": [12, 12, 12, 12, 12], "resources": {"gold": 5000, "mercury": 3, "sulfur": 3, "crystal": 3, "gems": 3}, "artifacts": {"major": 1}},
+          {"chance": 30, "counts": [16, 16, 16, 16, 16], "resources": {"gold": 7500, "mercury": 4, "sulfur": 4, "crystal": 4, "gems": 4}, "artifacts": {"major": 1}},
+          {"chance": 10, "counts": [20, 20, 20, 20, 20], "resources": {"gold": 10000, "mercury": 5, "sulfur": 5, "crystal": 5, "gems": 5}, "artifacts": {"major": 1}}
+        ]},
+        "spit": {"kind": 25, "name": "Spit", "guards": ["basilisk"], "defenders": [100, 87, 8, 178, 15, 185, 172], "levels": [
+          {"chance": 30, "counts": [4, 4, 4, 4], "resources": {"gold": 3000}},
+          {"chance": 30, "counts": [6, 6, 6, 6], "resources": {"gold": 4500}},
+          {"chance": 30, "counts": [8, 8, 8, 8], "resources": {"gold": 6000}},
+          {"chance": 10, "counts": [12, 12, 12, 12], "resources": {"gold": 9000}}
+        ]},
+        "redTower": {"kind": 26, "name": "Red Tower", "guards": ["fireElemental"], "prize": "firebird", "levels": [
+          {"chance": 30, "upgrade": 50, "counts": [7, 7, 7, 7, 7], "troops": 1},
+          {"chance": 30, "upgrade": 50, "counts": [14, 14, 14, 14, 14], "troops": 2},
+          {"chance": 30, "upgrade": 50, "counts": [21, 21, 21, 21, 21], "troops": 3},
+          {"chance": 10, "upgrade": 50, "counts": [28, 28, 28, 28, 28], "troops": 4}
+        ]},
+        "blackTower": {"kind": 27, "name": "Black Tower", "guards": ["greenDragon"], "open": true, "levels": [
+          {"chance": 30, "guards": ["greenDragon"], "counts": [0, 1], "resources": {"gold": 2000}, "artifacts": {"minor": 1}},
+          {"chance": 30, "guards": ["goldDragon"], "counts": [0, 1], "resources": {"gold": 2250}, "artifacts": {"minor": 1}},
+          {"chance": 30, "guards": ["redDragon"], "counts": [0, 1], "resources": {"gold": 3500}, "artifacts": {"minor": 1}},
+          {"chance": 10, "guards": ["blackDragon"], "counts": [0, 1], "resources": {"gold": 3750}, "artifacts": {"minor": 1}}
+        ]},
+        "ivoryTower": {"kind": 28, "name": "Ivory Tower", "guards": ["archMage"], "prize": "enchanter", "levels": [
+          {"chance": 30, "counts": [7, 7, 7, 7, 7], "troops": 3},
+          {"chance": 30, "counts": [10, 10, 10, 10, 10], "troops": 6},
+          {"chance": 30, "counts": [13, 13, 13, 13, 13], "troops": 9},
+          {"chance": 10, "counts": [16, 16, 16, 16, 16], "troops": 12}
+        ]},
+        "churchyard": {"kind": 29, "name": "Churchyard", "guards": ["zombie"], "defenders": [15, 185, 172, 2, 8, 178, 100], "levels": [
+          {"chance": 100, "counts": [15, 15, 15, 15, 15, 15], "resources": {"gold": 2500}, "artifacts": {"minor": 1}},
+          {"chance": 0, "counts": [0]},
+          {"chance": 0, "counts": [0]},
+          {"chance": 0, "counts": [0]}
+        ]},
+        "shop": {"kind": 30, "name": "Experimental Shop", "guards": ["ironGolem"], "prize": "giant", "levels": [
+          {"chance": 30, "counts": [8, 8, 8, 8, 8], "troops": 1},
+          {"chance": 30, "counts": [16, 16, 16, 16, 16], "troops": 2},
+          {"chance": 30, "counts": [24, 24, 24, 24, 24], "troops": 3},
+          {"chance": 10, "counts": [32, 32, 32, 32, 32], "troops": 4}
+        ]},
+        "picket": {"kind": 31, "name": "Wolf Raider Picket", "guards": ["wolfRaider"], "prize": "cyclops", "levels": [
+          {"chance": 30, "counts": [10, 10, 10, 10, 10], "troops": 4},
+          {"chance": 30, "counts": [15, 15, 15, 15, 15], "troops": 6},
+          {"chance": 30, "counts": [20, 20, 20, 20, 20], "troops": 8},
+          {"chance": 10, "counts": [30, 30, 30, 30, 30], "troops": 12}
+        ]}
+      },
+      "rules": {"levelWindows": 4, "doubleClick": 300, "levelSpace": true, "levelPortrait": true, "levelCtrl": true, "levelFirst": true,
+        "bankGuardList": true, "lairPictures": true},
+      "creatures": {
+        "diamondDragon": {"spellImmune": true, "massThreshold": 100},
+        "darknessDragon": {"spellImmune": true, "massThreshold": 100},
+        "emissaryOfWar": {"spellImmune": true}, "emissaryOfPeace": {"spellImmune": true},
+        "emissaryOfMana": {"spellImmune": true}, "emissaryOfLore": {"spellImmune": true},
+        "dracolich": {"resistance": 20},
+        "soulEaterA": {"revivalTier": 5}, "soulEaterD": {"revivalTier": 5}
+      }
+    },
+    "shared": true,
+    "messages": {
+      "fate": "{{{name}}}\n({duration})",
+      "gate": {
+        "recovering": "This town may not be locked for another {days:int} days.",
+        "lock": "You may lock the town gate for {days:int} days.\n\nDo you want to do it?"
+      },
+      "abyss": {
+        "wood": "Warehouse of Wood",
+        "mercury": "Warehouse of Mercury",
+        "ore": "Warehouse of Ore",
+        "sulfur": "Warehouse of Sulfur",
+        "crystal": "Warehouse of Crystal",
+        "gems": "Warehouse of Gem",
+        "gold": "Warehouse of Gold",
+        "mithril": "Warehouse of Mithril",
+        "stocked": "\n\nThe warehouse keeper announces: \"My lord, I have worked hard to provide you with these resources, and come back for the next batch next week\".",
+        "empty": "\n\nThe warehouse owner apologizes: \"Unfortunately, Milord, there are no resources at the moment, come back next week\".",
+        "colosseum": "Colosseum of the Magi",
+        "enterArena": "\n\nThere are exhibition performances at the Colosseum today. You enter the arena and delight the audience with a demonstration of your magical talents. As a prize, you are offered one of the newest teaching aids - a true magician must keep up with the achievements of science.",
+        "returnArena": "\n\nThe manager of the Colosseum, recognizing you, bows, but is in no hurry to let you into the arena. \"Your place is not among the candidates, but in the judges' box!\"",
+        "gazebo": "Gazebo",
+        "donation": "\n\nAn elderly knight emerges from the gazebo. \"I will teach you everything I know, it will help you in your travels. However, I will note that a small donation to the League of Knights in Retirement will be required. A thousand coins will be enough.\"",
+        "tooPoor": "\n\nAn elderly knight emerges from the gazebo. \"I will teach you everything I know, it will help you in your travels. However, I will note that a small donation to the League of Knights in Retirement will be required. If you scrape together a thousand coins, come.\"",
+        "asleep": "\n\nA mighty snore can be heard from the gazebo. Apparently, the League has already put your donation to good use."
+      }
+    },
+    "events": {
+      "MapPrepared": [
+        {"rule": "scenario_basics.skillRates", "priority": 29000},
+        {"rule": "abyss.begin", "priority": 460}
+      ],
+      "Ready": {"rule": "scenario_basics.loadedRates", "when": {"loading": true}},
+      "HeroNumber": [
+        {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
+        {"rule": "dragonheart_summons.towers", "when": {"what": "towerShots"}}
+      ],
+      "StackNumber": [
+        {"rule": "dragonheart_summons.answer", "priority": 10, "when": {"number": "answer"}},
+        {"rule": "responses.answer", "when": {"number": "answer"}},
+        {"rule": "dragonheart_summons.secondBlow", "when": {"number": "blows"}},
+        {"rule": "dragonheart_summons.courage", "when": {"number": "morale"}}
+      ],
+      "StackTurn": "dragonheart_summons.call",
+      "Damaging": {"rule": "responses.sidestep", "priority": -16000, "when": {"beside": true, "estimate": false}},
+      "Visiting": [
+        {"rule": "visit_fates.sphinx", "priority": -1000},
+        {"rule": "abyss.visit", "priority": -1000},
+        {"rule": "abyss.worship", "priority": -1000},
+        {"rule": "relic_rituals.lockGate", "priority": -10000, "when": {"human": true}}
+      ],
+      "Looking": {"rule": "abyss.look", "priority": 1000},
+      "Weighing": {"rule": "abyss.weigh", "priority": 1000},
+      "WeekStarted": {"rule": "abyss.week", "priority": 1000},
+      "TurnStarted": {"rule": "relic_rituals.gifts", "priority": 13500},
+      "DayStarted": [
+        {"rule": "relic_rituals.prayer", "priority": 4900}, {"rule": "relic_rituals.returnKeys", "priority": 4800}
+      ],
+      "Configuring": [
+        {"rule": "combat_defaults.auras", "priority": 1000},
+        {"rule": "hero_skill_pages.policy", "priority": 0},
+        {"rule": "combat_defaults.creature", "priority": -999},
+        {"rule": "relic_rituals.properties", "priority": -2000},
+        {"rule": "relic_rituals.recipe", "priority": -2999},
+        {"rule": "responses.describe", "priority": -10000},
+        {"rule": "combat_defaults.guild", "priority": -3900}
+      ],
+      "Engaging": {"rule": "combat_defaults.opening", "priority": 500},
+      "BattleEnded": {"rule": "combat_defaults.rematch", "priority": 500}
+    }
+  }
+}

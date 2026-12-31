@@ -332,7 +332,7 @@ void TCombatOptionsWindow::HighlightCombatSpeed()
     for (i32 speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
         GetWidget(speed)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    GetWidget(gConfig.iCombatSpeed + ANIMATION_SPEED_0_ID)->send_message(
+    GetWidget(min(gConfig.iCombatSpeed, i32(COMBAT_SPEED_FAST)) + ANIMATION_SPEED_0_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 }
 

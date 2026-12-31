@@ -1,3 +1,12 @@
+#include "era.h"
+#include "era_hooks.h"
+#include "era_town_looks.h"
+#include "era_repairs.h"
+#include "era_guild.h"
+#include "era_enhancement.h"
+#include "era_options.h"
+#include "era_skills.h"
+
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
@@ -6,6 +15,7 @@
 
 #include "owntext.h"
 
+#include <limits.h>
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "castle.h"
@@ -28,7 +38,6 @@
 #include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
-#include "Platform/Random.h"
 #include "packed_words.h"
 #include "overview.h"
 
@@ -453,7 +462,7 @@ i32 town::save(TAbstractFile* outfile)
 
     memset(outBuf, 0, sizeof(outBuf));
     for (spell = 0; spell < kNumSpells; ++spell) {
-        if (SpellDisabledMask[spell])
+        if (SpellDisabledMask[spell] || Era::guildBan(spell))
             outBuf[spell / 8] |= 1 << (spell % 8);
     }
     count = outfile->write(outBuf, sizeof(outBuf));
@@ -518,7 +527,7 @@ void town::SetSummoningGenerator()
 
     if (creatureCount == 0)
         return;
-    creatureCount = platform::msvcRand() % creatureCount;
+    creatureCount = GameRand() % creatureCount;
     for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
         if (thisGenerator.type[i] != eCreatureNone
             && creatureCount-- == 0)
@@ -539,9 +548,8 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         && townHero->playerOwner == gpGame->GetLocalPlayerGamePos()
         && gpGame->GetLocalPlayer() != gpCurPlayer)
         return;
-    if (townType == eTownDungeon && ManaVortexFull
-        && HasBuilding(const_mana_vortex, false)) {
-        i32 maxMana = townHero->GetMaxMana() * 2;
+    if (townType == eTownDungeon && ManaVortexFull && HasBuilding(const_mana_vortex, false)) {
+        i32 maxMana = Era::automaticVortexMana(*this, *townHero);
         if (townHero->mana < maxMana) {
             if (gpGame->IsLocalHuman(playerOwner))
                 NormalDialog((*GameText)[GENERAL_TEXT_MANA_VORTEX_VISIT], // Mana Vortex
@@ -677,7 +685,7 @@ void town::initialize_hordes()
 
 i32 town::HasGarrison()
 {
-    return occupyingHero >= 0 || get_army().HasCreatures();
+    return occupyingHero >= 0 || get_army().HasCreatures() || Era::companyWorth(garrisonHero) > 0;
 }
 
 void town::GiveSpells(hero* forceHero) const
@@ -700,7 +708,7 @@ void town::GiveSpells(hero* forceHero) const
             continue;
         if (townType == eTownConflux && HasBuilding(HOLY_GRAIL_ID, true)) {
             for (i32 spell = 0; spell < kNumSpells; ++spell) {
-                if (SpellDisabledMask[spell])
+                if (SpellDisabledMask[spell] || Era::guildBan(spell))
                     continue;
                 if (akSpellTraits[spell].m_level
                         >= currentHero->SSLevel[eSecSkillWisdom]
@@ -718,8 +726,14 @@ void town::GiveSpells(hero* forceHero) const
                  && level <= mageLevel;
              ++level) {
             for (i32 slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
-                currentHero->AddSpell(townSpells[level][slot]);
+                if (!Era::withheldScroll(*this,level,slot))
+                    currentHero->AddSpell(townSpells[level][slot]);
         }
+    }
+    if (garrisonHero != eHeroNone) {
+        if (!forceHero && occupyingHero != eHeroNone)
+            forceHero = gpGame->GetHero(occupyingHero);
+        Era::townLesson(gpGame->GetHero(garrisonHero), forceHero);
     }
 }
 
@@ -796,6 +810,11 @@ void town::SwapHeroes()
     hero* visitingHero = gpGame->GetHero(occupyingHero);
     i32 i;
 
+    // A queued exchange can outlive the visiting hero. WoG cancels the
+    // command before touching either hero or the player's roster.
+    if (!visitingHero && Era::plugins())
+        return;
+
     std::swap(garrisonHero, occupyingHero);
 
     i32 rosterIndex = gpCurPlayer->FindHero(visitingHero->id);
@@ -832,7 +851,7 @@ void town::initialize_spells(const TownExtra* townSetup)
     std::bitset<kNumSpells> prohibited;
     for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         prohibited[spell] =
-            SpellDisabledMask[spell] || gpGame->m_spellDisabledInfo[spell];
+            SpellDisabledMask[spell] || gpGame->m_spellDisabledInfo[spell] || Era::guildBan(spell);
     }
 
     for (level = 1; level <= MAGE_GUILD_LEVELS; ++level) {
@@ -965,7 +984,7 @@ type_building_id town::create_building(type_building_id building)
 
 void town::destroy_extra_capitol()
 {
-    if (!IsCapitol() || playerOwner < 0)
+    if (Era::manyCapitols() || !IsCapitol() || playerOwner < 0)
         return;
     playerData* player = &gpGame->player[playerOwner];
 
@@ -1001,6 +1020,8 @@ type_building_id town::BuildBuilding(i32 buildingId,
         else
             builtThisTurn = 2;
     }
+    if (apply_special_effect)
+        Era::trainerBuilding(*this);
 
     update_full_building_mask();
 
@@ -1008,12 +1029,14 @@ type_building_id town::BuildBuilding(i32 buildingId,
         mageLevel = buildingId + 1;
         set_spells_available();
     }
-    if (townType == eTownTower && buildingId == LIBRARY_ID)
+    if (townType == eTownTower && buildingId == LIBRARY_ID) {
         set_spells_available();
+    }
     GiveSpells(NULL);
 
-    if ((IsCapitol() && !hadCapitol)
-        || (IsCastle() && !hadFort))
+    if (!Era::showTown(*this)
+        && ((IsCapitol() && !hadCapitol)
+            || (IsCastle() && !hadFort)))
     {
         NewmapCell* cell = gpGame->worldMap.cell(mapX, mapY, mapZ);
         // Retail bug: the new look is neither recorded nor sent. A replay
@@ -1077,7 +1100,12 @@ bool town::buy_building(type_building_id building)
 {
     if (playerOwner < 0)
         return false;
-    if (!can_build(building))
+    const type_building_id order = building;
+    if (Era::lacksHall(*this)) {
+        if (builtThisTurn || gpGame->IsHuman(playerOwner))
+            return false;
+        building = HALL_VILLAGE_ID;
+    } else if (!can_build(building))
         return false;
     i32* costs = get_build_cost_array(building);
     i32 resource;
@@ -1087,14 +1115,26 @@ bool town::buy_building(type_building_id building)
         if (builtThisTurn)
             return false;
     }
+    if (!Era::constructing(*this, building))
+        return false;
     for (resource = 0; resource < NUM_RESOURCES; resource++) {
         if (player->resources[resource] < costs[resource])
             return false;
     }
     for (resource = 0; resource < NUM_RESOURCES; resource++)
         player->resources[resource] -= costs[resource];
+    finishBuildingPurchase(building);
+    // A replacement hall used today's construction. The requested tavern,
+    // market or other building is still unavailable to the calling AI.
+    return building == order;
+}
+
+// Both cash and financed purchases finish only after payment. Building
+// scripts can observe the player's resources and outstanding debt here.
+void town::finishBuildingPurchase(type_building_id building)
+{
     BuildBuilding(building, true, true);
-    return true;
+    Era::constructed(*this, building);
 }
 
 bool town::CanBuildDock() const
@@ -1119,13 +1159,13 @@ void town::CalcNumLevelArchers(i32* numArchers, i32* archerLevel)
 i32 town::get_castle_growth_bonus(TCreatureType creature) const
 {
     if (HasBuilding(CASTLE_CASTLE_ID, false))
-        return akCreatureTypeTraits[creature].growthRate;
+        return Era::castleGrowth(townType, creature, akCreatureTypeTraits[creature].growthRate);
     if (HasBuilding(CASTLE_CITADEL_ID, false))
         return akCreatureTypeTraits[creature].growthRate / 2;
     return 0;
 }
 
-i16 town::get_gold_income(bool include_silo) const
+i32 town::baseGoldIncome() const
 {
     i16 income = 500;
     if (HasBuilding(HALL_TOWN_ID, false))
@@ -1134,13 +1174,17 @@ i16 town::get_gold_income(bool include_silo) const
         income = 2000;
     if (HasBuilding(HALL_CAPITOL_ID, false))
         income = 4000;
-    if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false)) {
-        i32* siloIncome = get_silo_income();
-        income += siloIncome[GOLD];
-    }
     if (HasBuilding(HOLY_GRAIL_ID, true))
         income += 5000;
     return income;
+}
+
+i32 town::get_gold_income(bool include_silo) const
+{
+    i64 total = Era::incomeOf(*this, baseGoldIncome());
+    if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false))
+        total += get_silo_income()[GOLD];
+    return total > INT_MAX ? INT_MAX : i32(total);
 }
 
 type_building_id town::get_horde(i32 dwelling) const
@@ -1241,6 +1285,12 @@ i32 town::get_legion_bonus(i32 dwelling) const
 // Compute growth for the highest dwelling built at this tier. The
 // Grail's bonus includes all other growth bonuses.
 i16 town::get_growth_rate(i16 dwelling) const
+{
+    const i16 growth = baseGrowth(dwelling);
+    return growth > 0 ? i16(min(Era::growthOf(*this, dwelling, growth), SHRT_MAX)) : growth;
+}
+
+i16 town::baseGrowth(i16 dwelling) const
 {
     i16 slot;
     i16 growth = 0;
@@ -1516,8 +1566,9 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
         if (current_town->HasBuilding(CASTLE_FORT_ID, false)) {
             current_town->create_building(DWELLING_0_ID);
             // A town below on a mirrored map has the second dwelling when
-            // the one above has it; the roll is made all the same.
-            const bool second = Random(1, 100) <= 30;
+            // the one above has it; the roll is made all the same. In ERA a
+            // player's town with a fort always has both.
+            const bool second = Era::plugins() || Random(1, 100) <= 30;
             if (gMirroredMap.active && current_town->mapZ == MAP_LEVEL_UNDERGROUND) {
                 const town* first = gpGame->GetTown(
                     gpGame->GetTownId(current_town->mapX, current_town->mapY,
@@ -1737,7 +1788,6 @@ void town::set_legal_buildings(i64 disabled_buildings)
     legal_buildings = gTownEligibleBuildMask[townType] & ~disabled_buildings;
 }
 
-// Never called.
 // Tests whether the map disables a building normally available here.
 bool town::is_disabled(type_building_id building) const
 {
@@ -1800,12 +1850,15 @@ const char* town::GetTypeName() const
 
 armyGroup& town::get_army()
 {
-    if (garrisonHero < 0)
-        return town_army;
-    return gpGame->GetHero(garrisonHero)->heroArmy;
+    return defenders();
 }
 
 const armyGroup& town::get_army() const
+{
+    return const_cast<town*>(this)->get_army();
+}
+
+armyGroup& town::defenders()
 {
     if (garrisonHero < 0)
         return town_army;

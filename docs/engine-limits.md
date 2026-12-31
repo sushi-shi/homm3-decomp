@@ -18,6 +18,17 @@ It checks selected Win32 layouts, field types and function signatures,
 including hero IDs and the two direction systems. Review it when changing a
 limit.
 
+The [ERA and WoG rules](../era/README.md) raise some of these limits
+while they run. Without a profile every number below holds.
+
+| Limit | Complete | With the rules |
+| --- | --- | --- |
+| Side of a generated map | 144 | [252](../include/Game/mapformat.h) |
+| Boats | 64 | [65,535](../src/Game/era_maps.cpp) |
+| Events and Pandora's Boxes together | 400 | 65,535 |
+| Signs, mines and garrisons in a saved game | one byte for the count | four bytes ([revision 43](formats/saves.md#games-with-the-era-rules)) |
+| Kinds of two-way monoliths | 8 | 32,768 |
+
 ## Map size and positions
 
 | Value | Representation | First place to check |

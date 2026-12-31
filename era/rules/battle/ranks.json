@@ -1,0 +1,96 @@
+{
+  "stack_ranks": {
+    "description": "Rank thresholds, experience transfers and bonuses for armies and neutral guards.",
+    "shared": [
+      "stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training",
+      "neutral_training", "guard_talents", "veteran_guards"
+    ],
+    "events": {
+      "CountShown": "rank_marks.count",
+      "CreatureShown": "rank_window.show",
+      "Inspecting": "rank_window.inspect"
+    }
+  },
+  "army_experience": {
+    "description": "Persistent army ranks, daily training and battle experience.",
+    "shared": ["stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training"],
+    "definitions": {
+      "artifacts": {"allow": ["warlordsBanner"]},
+      "creatures": {"centaur": {"shooter": true, "shots": 0}, "centaurCaptain": {"shots": 12}}
+    },
+    "events": {
+      "TurnStarted": {"rule": "troop_training.daily", "priority": 3300},
+      "ExperienceEarned": "troop_training.follow",
+      "BattleEnded": "troop_training.fallen",
+      "Splitting": "rank_marks.split",
+      "Dismissing": "army_banners.release",
+      "Clicked": {"rule": "army_banners.hoist", "when": {"screen": "hero", "item": "army", "right": false}}
+    }
+  },
+  "stack_experience": {
+    "description": "Troops earn ten ranks, gaining stats and abilities. Your army learns from its hero's battle experience. Recruits dilute training. Equip Warlord's Banners on individual stacks.",
+    "messages": {
+      "promoted": "The troops have gained a rank!"
+    },
+    "media": "wog"
+  },
+  "battle_training": {
+    "description": "Enable stack ranks and let troops learn as they fight. Melee, shooting, counterattacks and creature spells earn experience from enemy losses. Surviving troops keep their ranks on surrender.",
+    "attributes": ["reward"],
+    "bindings": [
+      {"name": "fight_value", "term": {"op": "scale", "n": 200000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ],
+    "media": "wog"
+  },
+  "basic_ranks": {
+    "description": "Enable stack ranks with bonuses to Attack, Defense, health, damage and speed only. Troops keep their earned experience.",
+    "media": "wog"
+  },
+  "elite_training": {
+    "description": "Enable stack ranks. Seventh-tier and higher creatures receive half their usual share of earned experience.",
+    "attributes": ["reward"],
+    "bindings": [
+      {"name": "share", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ],
+    "media": "wog"
+  },
+  "banner_orders": {
+    "description": "Enable stack ranks. Ctrl-click the crest on the hero screen or the hero's picture below the map to set all Warlord's Banners or save and recall orders by army slot. Ctrl-right-click a troop to return one banner.",
+    "messages": {
+      "choose": "{{Warlord's Banners}}\n\nGive an order to all of {hero}'s equipped banners.",
+      "unequipped": "{hero} has no equipped banners.",
+      "health": "Health +2 and double the rank bonus",
+      "attack": "Attack +2 and double the rank bonus",
+      "defense": "Defense +2 and double the rank bonus",
+      "damage": "Damage +1 and double both rank bonuses",
+      "speed": "Speed +1 and double the rank bonus",
+      "training": "Earn 50% more experience",
+      "piercing": "Ignore a quarter of enemy Defense",
+      "guard": "25% chance to block half the damage",
+      "response": "Two extra retaliations",
+      "save": "Save current banner orders by army slot",
+      "recall": "Restore orders for saved slots",
+      "cancel": "Cancel"
+    },
+    "events": {
+      "Clicked": [
+        {"rule": "army_banners.orders", "when": {"screen": "hero", "item": "crest", "right": false, "ctrl": true, "shift": false, "alt": false}},
+        {"rule": "army_banners.orders", "when": {"screen": "adventure", "item": "portrait", "right": false, "ctrl": true, "shift": false, "alt": false}},
+        {"rule": "army_banners.takeOne", "when": {"screen": "hero", "item": "army", "right": true, "ctrl": true}}
+      ]
+    },
+    "media": "wog"
+  },
+  "lucky_troops": {
+    "description": "Each Luck rank selects one different troop at battle start. Each has a 10% chance per rank to gain +2 Attack, +2 Defense and Fortune for the battle.",
+    "messages": {
+      "skillHint": "Up to {stacks:int} allied stacks each have a {chance} chance of +2 Attack, +2 Defense and Fortune in the first round."
+    },
+    "events": {"RoundStarted": "army_banners.fortune"},
+    "attributes": ["limit", "chance"],
+    "bindings": [
+      {"rule": "ranks_rates.stacks", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]},
+      {"rule": "ranks_rates.fortune", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  }
+}

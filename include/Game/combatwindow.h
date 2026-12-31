@@ -39,6 +39,7 @@ public:
         COMBAT_CAST_SPELL_ID = 0x7d8,
         COMBAT_WAIT_ID = 0x7d9,
         COMBAT_DEFEND_ID = 0x7da,
+        COMBAT_ATTACK_CHOICE_ID = 0x7e4,
         COMBAT_PLACEMENT_NEXT_ID = 0x8fc,
         // The status line of a battle window taller than 600 pixels.
         COMBAT_STATUS_LINE_ID = 7000,
@@ -78,6 +79,7 @@ public:
 private:
     void show_messages(i32 start);
     void PlaceChatEdit();
+    void createCreaturePanels();
 public:
     void scroll_rollover(i32 delta);
     static i32 scroll_up(message& msg);
@@ -142,6 +144,8 @@ public:
 private:
     void PlaceStatusLine();
 public:
+    // Make the creature panels anew, for other contents (Era::panelExtended).
+    void resetCreaturePanels();
     void combat_message(const char* new_text, bool keep,
                         bool priority);
     void DrawChatText(bool update);

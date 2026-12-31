@@ -40,6 +40,7 @@ struct type_dialog_icon {
     i32 m_textWidth;
 
     void set(EGameResource _resource, i32 _qualifier);
+    void fitText();
 };
 
 // Values 8 and 9 have no buttons. ExitNormalDialog returns Cancel
@@ -155,13 +156,16 @@ public:
 #define APP_MENU_REVEAL_RADIUS 180
 #define APP_MENU_MOVEMENT_POINTS 299999
 #define APP_MENU_ARMY_QUANTITY 5
+// "game bug fixes extended.dll" (0x4F4ED3, 0x4F5093 and two more).
+#define APP_MENU_ARMY_QUANTITY_ERA 100
+#define APP_MENU_SPELL_POINTS_ERA 9999
 
 // The menu and the typed cheats give the same resources and spell points.
 #define CHEAT_RESOURCE_BONUS 100
 #define CHEAT_GOLD_BONUS 100000
 #define CHEAT_SPELL_POINTS 999
 
-// Typed cheats reveal or hide the map from (0, 0). The menu starts at (30, 30).
+// Without ERA the typed cheats start at (0, 0) and the menu at (30, 30).
 #define CHEAT_VISIBILITY_RADIUS 200
 
 // CongratsWait draws these columns from left to right.
@@ -197,6 +201,7 @@ extern float diffPercent[];
 void HandleAppSpecificMenuCommands(i32 idItem);
 void CleanUpMenus();
 i32 GetNextHumanPlayer(i32 start);
+void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info);
 void DoNormalDialog(TNormalDialogInfo dialog_info);
 
 // DIALOG_CENTER works independently on each axis. Each icon takes a resource
@@ -232,6 +237,7 @@ extern char gMapName[255];
 extern i32 giTotalHighMem;
 // Report allocation failure through ShutDown.
 void MemError();
+void PlayerDead(i32 iWhichPlayer);
 void HandleRemoteDeadPlayerExit(i32 iDPGamePos, bool showMsg);
 i32 GameUnsaved();
 bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
@@ -248,6 +254,8 @@ extern char gText[768];
 // AppEvent updates this flag when the window gains or loses the focus.
 extern bool gbForegroundApp;
 
+// A part of the background of the menus, at its place on the canvas.
+void drawMenuBack(i32 x = 0, i32 y = 0, i32 w = LAYOUT_WIDTH, i32 h = LAYOUT_HEIGHT);
 void IncProgressBar(bool bUpdate);
 void ShowProgressBar();
 void UnloadProgressBar();

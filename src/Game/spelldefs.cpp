@@ -298,7 +298,11 @@ const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] = {
     { "sp12_.def", SPELL_EFFECT_PLACE_CENTERED | SPELL_EFFECT_ALPHA_BLEND },
     { "c07spe0.def", SPELL_EFFECT_PLACE_CENTERED },
     { "c0acid.def", SPELL_EFFECT_PLACE_CENTERED },
-    { "poof.def", SPELL_EFFECT_PLACE_BOTTOM }
+    { "poof.def", SPELL_EFFECT_PLACE_BOTTOM },
+    { "ZMagic1.def", SPELL_EFFECT_PLACE_CENTERED },
+    { "ZMGC02.def", SPELL_EFFECT_PLACE_CENTERED },
+    { "ZMGC01.def", SPELL_EFFECT_PLACE_CENTERED },
+    { "ZMGC03.def", SPELL_EFFECT_PLACE_CENTERED }
 };
 
 static void InitializeSpellTraits(

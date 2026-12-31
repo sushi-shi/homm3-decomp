@@ -156,7 +156,7 @@ void TArtifactsDlg::_insertItem(i32 index, TArtifact artifact, TArtifactSlot slo
         _m_artifacts.setSlot(slot, artifact);
         i32 combination = artifactCombination(artifact);
         if (combination != NO_ARTIFACT_COMBINATION) {
-            const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
+            const std::bitset<kNumArtifactTypes>& components = combinationComponents(combination);
             for (u32 component = 0; component < kNumArtifacts; component++) {
                 if (components[component])
                     ++_m_slotClassCounts[akArtifactTraits[component].m_allowableSlotMask];
@@ -179,7 +179,7 @@ void TArtifactsDlg::_removeItem(i32 index)
         i32 combination = artifactCombination(artifact);
         if (combination != NO_ARTIFACT_COMBINATION) {
             ++_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
-            const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
+            const std::bitset<kNumArtifactTypes>& components = combinationComponents(combination);
             for (u32 component = 0; component < kNumArtifacts; component++) {
                 if (components[component])
                     --_m_slotClassCounts[akArtifactTraits[component].m_allowableSlotMask];

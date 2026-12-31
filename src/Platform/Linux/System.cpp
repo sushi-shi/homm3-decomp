@@ -66,6 +66,11 @@ std::string platform::system::gameName(const std::string& hostName)
     return hostName;
 }
 
+fs::path platform::desktop::programFile()
+{
+    return "/proc/self/exe";
+}
+
 // The executable mappings place the addresses of the backtrace.
 void platform::desktop::describeAddresses(i32 descriptor)
 {

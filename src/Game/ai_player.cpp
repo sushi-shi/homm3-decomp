@@ -1,3 +1,9 @@
+#include "era_hooks.h"
+#include "era.h"
+#include "era_sites.h"
+#include "era_creatures.h"
+#include "era_troops.h"
+#include "era_fate.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -218,7 +224,6 @@ void type_AI_player::calculate_demand()
     town* currentTown;
     i32 townIndex;
     i32 building;
-    i64 build_mask;
     i32* build_cost;
     i32 dwelling;
     type_creature_value creature;
@@ -232,7 +237,7 @@ void type_AI_player::calculate_demand()
 
     for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
         currentTown = gpGame->GetTown(player->towns[townIndex]);
-        build_mask = currentTown->get_buildable_mask();
+        const i64 build_mask = currentTown->get_buildable_mask();
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
             if (build_mask & bitNumber[building]) {
                 // Retail bug: The Grail can be in this mask. Its price
@@ -246,8 +251,10 @@ void type_AI_player::calculate_demand()
         }
     }
 
-    std::vector<type_creature_value> creatures(kNumCreatureTypes);
-    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+    // Replacement dwellings of ERA use the full creature table.
+    const i32 count = Era::plugins() ? kNumCreatureAndSiegeWeaponTypes : kNumCreatureTypes;
+    std::vector<type_creature_value> creatures(kNumCreatureAndSiegeWeaponTypes);
+    for (creature.type = eCreaturePikeman; creature.type < kNumCreatureAndSiegeWeaponTypes;
          creature.type = TCreatureType(creature.type + 1)) {
         creatures[creature.type].type = creature.type;
         creatures[creature.type].amount = 0;
@@ -262,20 +269,22 @@ void type_AI_player::calculate_demand()
             }
             if (creature.amount > 0) {
                 creature.type = gDwellingType[currentTown->townType][dwelling];
+                if (!Era::unitAvailable(creature.type))
+                    continue;
                 creatures[creature.type].amount += creature.amount;
             }
         }
     }
 
-    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+    for (creature.type = eCreaturePikeman; creature.type < count;
          creature.type = TCreatureType(creature.type + 1))
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;
 
-    originalSort(creatures.begin(), creatures.end(),
+    originalSort(creatures.begin(), creatures.begin() + count,
                  std::greater<type_creature_value>());
     for (i32 valuableCreature = 0;
-         valuableCreature < 3 && valuableCreature < creatures.size();
+         valuableCreature < 3 && valuableCreature < count;
          valuableCreature++) {
         creature = creatures[valuableCreature];
         for (i = 0; i < NUM_RESOURCES; i++)
@@ -744,9 +753,11 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (creature = eCreaturePikeman; creature < kNumCreatureTypes;
+    for (creature = eCreaturePikeman; creature < kNumCreatureAndSiegeWeaponTypes;
          creature = TCreatureType(creature + 1)) {
-        prohibited[creature] = false;
+        prohibited[creature] = !Era::unitAvailable(creature);
+        if (prohibited[creature])
+            continue;
         GetMonsterCost(creature, resources);
         for (i = 0; i < GOLD; ++i) {
             if (resources[i] > 0 && income[i] <= 0)
@@ -1409,7 +1420,7 @@ static i32 MaxBuyableCreatures(
 
 void type_AI_player::purchase_buildings()
 {
-    bool prohibited_creatures[kNumCreatureTypes];
+    bool prohibited_creatures[kNumCreatureAndSiegeWeaponTypes];
     fill_prohibited_array(&gpGame->player[team], prohibited_creatures);
     while (purchase_building(prohibited_creatures)) {
     }
@@ -1419,6 +1430,7 @@ void type_AI_player::purchase_buildings()
 // construction. Keep the best affordable purchase.
 void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 {
+    Era::Troops::Trade ranks(current_town->get_army(), &current_hero->heroArmy);
     playerData* player = &gpGame->player[team];
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
@@ -1437,11 +1449,11 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
                           &current_town->get_army(), player->resources,
                           true, alliance);
 
-    if (gpGame->TownAlreadyBuiltOn(current_town->id))
+    if (gpGame->TownAlreadyBuiltOn(current_town->id) ||
+        (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && !gpGame->is_human_ally(giCurPlayer))) {
+        ranks.commit();
         return;
-    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
-        && !gpGame->is_human_ally(giCurPlayer))
-        return;
+    }
     i64 build_mask;
     i32 value;
     i32 bestValue = 0;
@@ -1490,11 +1502,13 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
         current_town->BuildBuilding(best_building, true, true);
         for (resource = 0; resource < NUM_RESOURCES; ++resource)
             player->resources[resource] -= cost[resource];
+        Era::constructed(*current_town, best_building);
         purchaser.set(current_town);
         purchaser.do_purchase(&current_hero->heroArmy, morale,
                               &current_town->get_army(), player->resources,
                               true, alliance);
     }
+    ranks.commit();
 }
 
 void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
@@ -1605,17 +1619,17 @@ TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) cons
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
+        // WoG takes neutral creatures for troops of the Castle, which the
+        // Alliance joins (0x42C77F, 0x42C8B4).
+        if (Era::plugins() && u32(alignment) >= alliedAlignments.size())
+            alignment = eTownCastle;
         // Neutral creatures have alignment -1 and count as not allied. The
         // original looked them up past the end of the bitset, whose check
         // throws: a computer hero with the Angelic Alliance meeting
         // neutral creatures in an army ended the game.
         if (alignment < 0)
             return alignment;
-#if HOMM3_FIX_BUGS
-        if (alignment != eTownNeutral && alliedAlignments[alignment]) {
-#else
         if (alliedAlignments[alignment]) {
-#endif
             i32 firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
@@ -1747,6 +1761,7 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
                                       hero* second_hero,
                                       bool newHasAngelicAlliance)
 {
+    Era::Troops::Trade ranks(*source_army, &current_hero->heroArmy);
     m_hasAngelicAlliance = newHasAngelicAlliance;
     army = &current_hero->heroArmy;
     adjacent_army = source_army;
@@ -1760,6 +1775,7 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
         swap = do_best_swap(adjacent_army->GetNumArmies() > 1);
     } while (swap > 0);
     AI_arrange_army(*army);
+    ranks.commit();
 }
 
 i32 type_AI_creature_swapper::get_swap_value(
@@ -1877,6 +1893,12 @@ i32 type_AI_creature_swapper::choose_weakest_army(
 
 // Charge the incoming stack for lost movement and morale. Try to merge
 // it first, then use an empty slot, then consider replacing a stack.
+// ERA never counts an exchange as a loss (0x42C830).
+static ai_troop_value_t exchangeValue(ai_troop_value_t value)
+{
+    return value < 0 && Era::plugins() ? 0 : value;
+}
+
 ai_troop_value_t type_AI_creature_swapper::value_of_adding_army(
     TCreatureType type, ai_troop_count_t count, i16& slot,
     bool must_replace_creature)
@@ -1948,7 +1970,7 @@ ai_troop_value_t type_AI_creature_swapper::value_of_adding_army(
                     * akCreatureTypeTraits[army->armies[index]].AI_value;
         }
 #else
-        armyValue = army->get_AI_value() + 500;
+        armyValue = army->get_creature_value() + 500;
 #endif
         armyValue = static_cast<ai_troop_value_t>(
             static_cast<double>(armyValue) * newMove / old_move - armyValue);
@@ -1960,8 +1982,8 @@ ai_troop_value_t type_AI_creature_swapper::value_of_adding_army(
         if (army->armies[index] == type) {
             slot = index;
             if (must_replace_creature)
-                return -1;
-            return value;
+                return exchangeValue(-1);
+            return exchangeValue(value);
         }
     }
 
@@ -1971,7 +1993,7 @@ ai_troop_value_t type_AI_creature_swapper::value_of_adding_army(
         for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
             if (army->armies[index] == eCreatureNone) {
                 slot = index;
-                return value;
+                return exchangeValue(value);
             }
         }
     }
@@ -1980,10 +2002,10 @@ ai_troop_value_t type_AI_creature_swapper::value_of_adding_army(
         (traits->attributes & creatureShootingArmy) != 0, badMorale);
     if (slot < 0)
         return 0;
-    return value
+    return exchangeValue(value
         - static_cast<ai_troop_value_t>(
               akCreatureTypeTraits[army->armies[slot]].AI_value)
-            * army->numTroops[slot];
+            * army->numTroops[slot]);
 }
 
 type_AI_creature_purchaser::type_AI_creature_purchaser(
@@ -2119,6 +2141,7 @@ void type_AI_creature_purchaser::do_purchase(
     i32* const new_funds, bool allow_trade,
     bool newHasAngelicAlliance)
 {
+    Era::Troops::Trade ranks(new_adjacent_army ? *new_adjacent_army : *new_army, new_adjacent_army ? new_army : NULL);
     army = new_army;
     adjacent_army = new_adjacent_army;
     morale = new_morale;
@@ -2134,6 +2157,7 @@ void type_AI_creature_purchaser::do_purchase(
 
     for (i16 source = 0; source < creatures.size(); ++source)
         *creatures[source].ptr = creatures[source].number;
+    ranks.commit();
 }
 
 // Simulate the full purchase on copies of the armies and resources.
@@ -2216,8 +2240,8 @@ void AI_arrange_army(armyGroup& current_army)
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (current_army.armies[i] != eCreatureNone) {
             creature_info.type = current_army.armies[i];
-            creature_info.amount =
-                static_cast<ai_troop_count_t>(current_army.numTroops[i]);
+            creature_info.amount = Era::plugins() ? current_army.numTroops[i]
+                : static_cast<ai_troop_count_t>(current_army.numTroops[i]);
             creature_info.value = akCreatureTypeTraits[creature_info.type].speed;
             creatures.push_back(creature_info);
             current_army.Dismiss(i);
@@ -2629,17 +2653,22 @@ static i32 find_all_destinations(hero* current_hero, searchArray* search_array,
         return current_value;
     }
 
+    const Era::VisitCurses restrictions(current_hero);
     i32 j = search_array->get_visited_count();
     while (j--) {
         cell = search_array->get_visited_cell(j);
         if (!allow_spells && cell->cost < cell->adjusted_cost)
             continue;
         mapCell = gpAdvManager->GetCell(*cell);
+        if (mapCell->is_trigger && (GetMapExtra(*cell) & giCurPlayerBit)
+            && restrictions.blocked(*current_hero, *mapCell, false))
+            continue;
         if (!mapCell->is_trigger
             && ((GetMapExtra(*cell) & giCurPlayerBit)
                 || gpCurPlayer->numTowns == 0))
             continue;
-        if (!current_hero->is_in_patrol_radius(*cell))
+        if (!current_hero->is_in_patrol_radius(*cell) ||
+            Era::hiddenVisitor(mapCell,current_hero->playerOwner))
             continue;
         gpAdvManager->advWindow->animate_bottom_view(false);
         CheckDoMain(0, 0);
@@ -3410,13 +3439,22 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         if (attempt_teleport(current_hero, path, step))
             return;
 
-        if (path[step].flying) {
+        // In ERA a hero who knows only Water Walk walks where the path flies
+        // over water, and stops when the spell already works (0x43020E).
+        bool walks = path[step].water_walking;
+        if (path[step].flying && Era::plugins() && !current_hero->IsFlying(false)
+            && !current_hero->SpellIsAvailable(eSpellFlight)
+            && current_hero->SpellIsAvailable(eSpellWaterWalk)) {
+            if (current_hero->waterWalkLevel != eMasteryInvalid)
+                return;
+            walks = true;
+        } else if (path[step].flying) {
             if (!check_move_spell(current_hero, path, step, eSpellFlight,
                                   current_hero->IsFlying(false)))
                 return;
         }
 
-        if (path[step].water_walking) {
+        if (walks) {
             if (!check_move_spell(
                     current_hero, path, step, eSpellWaterWalk,
                     current_hero->IsFlying(false)
@@ -3472,6 +3510,8 @@ static i32 value_of_hiring(town* current_town, hero* candidate,
     i16 population[TOWN_DWELLING_SLOTS];
     type_AI_creature_purchaser purchaser(player_id, current_town);
 
+    // This trial restores the hero and never accepts its purchases.
+    Era::Troops::Trade preview(candidate->heroArmy, &town_army);
     candidate->playerOwner = static_cast<char>(player_id);
     candidate->turnExperienceToRVRatio = 0;
     memcpy(resources, player->resources, sizeof(resources));
@@ -3728,7 +3768,7 @@ bool type_AI_player::hire_heroes()
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;
-    if (player->numHeroes >= playerData::HERO_SLOT_COUNT)
+    if (player->numHeroes >= Era::maxHeroes())
         return false;
     if (player->resources[GOLD] < gHeroGoldCost)
         return false;
@@ -3997,7 +4037,7 @@ extern const i32 g_aiArtifactEffectDefinitions[] = {
     -100
 };
 
-std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
+std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifactTypes];
 
 // Replace each listed artifact's effects in table order.
 static void initialize_artifact_effects()
@@ -4713,9 +4753,9 @@ i32 AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool equ
 
     i32 combination = akArtifactTraits[artifact.type].m_comboType;
     if (combination != NO_ARTIFACT_COMBINATION) {
-        const std::bitset<kNumArtifacts>& components =
+        const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combination].m_components;
-        for (i32 component = 0; component < kNumArtifacts; ++component) {
+        for (i32 component = 0; component < kNumArtifactTypes; ++component) {
             if (!components[component])
                 continue;
             const std::vector<type_artifact_effect*>& componentEffects =
@@ -5053,7 +5093,7 @@ void AI_initialize()
 
 void AI_shut_down()
 {
-    for (i32 i = 0; i < kNumArtifacts; ++i) {
+    for (i32 i = 0; i < kNumArtifactTypes; ++i) {
         for (u32 j = 0; j < const_artifact_effects[i].size(); ++j)
             delete const_artifact_effects[i][j];
         const_artifact_effects[i].clear();

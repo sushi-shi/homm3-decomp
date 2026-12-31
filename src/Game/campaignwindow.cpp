@@ -3,6 +3,7 @@
 #include "binkmanager.h"
 #include "border.h"
 #include "button.h"
+#include "era_wallpaper.h"
 #include "font.h"
 #include "game.h"
 #include "netmsg.h"
@@ -152,10 +153,12 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, i32 campaignSet)
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new bitmapBorder16(0, 0, LAYOUT_WIDTH,
+    bitmapBorder16* backdrop = new bitmapBorder16(0, 0, LAYOUT_WIDTH,
         LAYOUT_HEIGHT, BACKGROUND_ID,
         campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
-        widget::BITMAP_BORDER));
+        widget::BITMAP_BORDER);
+    Widgets.push_back(backdrop);
+    Era::showMenuPictures(this, backdrop->borderBitmap16);
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
         "cmpscan.def"));
 
@@ -231,6 +234,7 @@ TCampaignWindow::~TCampaignWindow()
     }
 
     g_campaignWindow = NULL;
+    Era::dropMenuPictures(this);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }

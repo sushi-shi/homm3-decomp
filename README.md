@@ -1,9 +1,12 @@
-# HD mod features on New World
+# HD mod features and ERA rules on New World
 
-The features of the Heroes III HD mod in the
-[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world) version
-of Heroes III Complete 4.0, the one program for Windows, Linux, the Mac and the
-browser. Larger screens and the layouts that go with them, 32-bit colour,
+The features of the Heroes III HD mod and the rules of the mods Wake of Gods and
+ERA in the [New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world)
+version of Heroes III Complete 4.0, the one program for Windows, Linux, the Mac
+and the browser. Each works without the other, and
+[both work together](docs/era-and-hd.md).
+
+**HD mod.** Larger screens and the layouts that go with them, 32-bit colour,
 scaling filters, the additions to the [menus](docs/hd-menus.md), the
 [adventure map](docs/hd-adventure.md), the [town, hero and trade
 windows](docs/hd-town.md) and the [battle](docs/hd-combat.md), the mod's
@@ -21,6 +24,12 @@ Not here: the multiplayer part of HD+ (tournament rules and their windows, the
 timer, simultaneous turns, the online lobby). Network games do not work yet.
 [What differs from the mod's own ways to draw](docs/hd-graphics.md)
 
+**ERA and WoG.** Commanders, stack experience, adventure caves and much more, as
+[339 features](#era-and-wog-rules) that you switch on or off. They do not need
+the HD mod; some need the
+[files of those mods](era/launcher/PLAYING.md#choose-a-profile). Without a
+profile the game plays by Complete's rules.
+
 ## Branches
 
 ```text
@@ -36,10 +45,14 @@ engine-complete-4.0
     |
     | merge
     v
-new-world ----merge----> review/hd-new-world (you are here)
-                             ^
-                             | merge
-                         review/hd-complete-4.0
+new-world ----merge----> review/hd-new-world <----merge---- review/hd-complete-4.0
+    |                        |
+    | merge                  | merge
+    v                        v
+review/era-new-world -merge-> review/era-hd-new-world (you are here)
+    ^
+    | merge
+review/era-luau-rules
 ```
 
 An **export** generates the whole branch from the one above it, so nobody edits
@@ -53,7 +66,10 @@ branch began; nothing is carried along it any more.
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
 | [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
 | [`review/hd-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/review/hd-complete-4.0) | The HD mod's features in the engine branch's source, for Windows |
-| `review/hd-new-world` | The same features in `new-world` |
+| [`review/hd-new-world`](https://github.com/sushi-shi/homm3-decomp/tree/review/hd-new-world) | The same features in `new-world` |
+| [`review/era-luau-rules`](https://github.com/sushi-shi/homm3-decomp/tree/review/era-luau-rules) | The ERA and WoG rules in the engine branch's source, for Windows |
+| `review/era-new-world` | The same rules in `new-world` |
+| `review/era-hd-new-world` | Both together |
 | [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
 | [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
 
@@ -65,7 +81,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 With [Nix](https://nixos.org/download):
 
 ```sh
-nix run "github:sushi-shi/homm3-decomp?ref=review/hd-new-world#play" -- /path/to/Heroes3
+nix run "github:sushi-shi/homm3-decomp?ref=review/era-hd-new-world#play" -- /path/to/Heroes3
 ```
 
 The path is the installed game's folder, the one with `Data`, `Maps` and `MP3`.
@@ -87,13 +103,14 @@ This version is new and has hardly been played on Windows yet.
 Build the program on Linux or in WSL, with Nix:
 
 ```sh
-nix build "github:sushi-shi/homm3-decomp?ref=review/hd-new-world#windows"
+nix build "github:sushi-shi/homm3-decomp?ref=review/era-hd-new-world#windows"
 ```
 
 Copy `result/bin/Heroes III.exe` to your computer with Windows, for example into
 the folder of your game, and start it. It needs Windows 10 (version 1903) or
-newer and no other file. It does not replace the original `HEROES3.EXE`. If it
-does not find your game, it asks for the folder. Saved games, settings and
+newer and no other file; to play with the ERA rules, copy `era.pack` beside it
+too. It does not replace the original `HEROES3.EXE`. If it does not find your
+game, it asks for the folder. Saved games, settings and
 recorded sessions are in `%APPDATA%\homm3`.
 [More about the Windows version](docs/porting.md#windows)
 
@@ -106,7 +123,7 @@ You need Apple's command line tools (`xcode-select --install`),
 [CMake](https://cmake.org) and [Ninja](https://ninja-build.org):
 
 ```sh
-git clone --branch review/hd-new-world https://github.com/sushi-shi/homm3-decomp
+git clone --branch review/era-hd-new-world https://github.com/sushi-shi/homm3-decomp
 cd homm3-decomp
 tools/mac/build.sh
 open "build/mac/Game/Heroes III.app"
@@ -122,7 +139,7 @@ settings and recorded sessions are in `~/Library/Application Support/homm3`.
 On Linux or in WSL, with Nix:
 
 ```sh
-git clone --branch review/hd-new-world https://github.com/sushi-shi/homm3-decomp
+git clone --branch review/era-hd-new-world https://github.com/sushi-shi/homm3-decomp
 cd homm3-decomp
 HOMM3_DATA=/path/to/Heroes3 nix run .#wasm
 nix develop .#wasm -c node web/serve.mjs build/wasm/Game
@@ -134,15 +151,15 @@ editor and the campaign editor are pages beside it, with links under the Start
 button. The game lists the maps that you save there.
 [More about the browser version](docs/porting.md#the-browser)
 
-## HD launcher
+## Two launchers
 
-The [launcher](launcher/README.md) is that of the HD mod, rebuilt in Rust. It
-finds the game you built, your installed game and your HD mod, edits the HD
-settings and starts the game. [Playing with it](launcher/PLAYING.md)
+The game starts without a launcher too. Each of the two finds the game you built
+and your installed game.
 
-```sh
-cargo run --manifest-path launcher/Cargo.toml --release --locked
-```
+| Launcher | What it is for | Command |
+| --- | --- | --- |
+| [HD launcher](launcher/README.md) | That of the HD mod, rebuilt in Rust. It edits the HD settings and starts the game without rules. [Playing with it](launcher/PLAYING.md) | `cargo run --manifest-path launcher/Cargo.toml --release --locked` |
+| [ERA launcher](era/launcher/README.md) | It keeps profiles, each with its own rules and saved games, and starts the game with one. [Playing with it](era/launcher/PLAYING.md) | `cargo run --manifest-path era/launcher/Cargo.toml --release --locked` |
 
 ## Controls
 
@@ -181,6 +198,22 @@ in that language. [How to make a language pack](docs/localization.md#language-pa
 A map can carry its texts in several languages.
 [How to translate a map](docs/map-texts.md#translate-a-map)
 
+## ERA and WoG rules
+
+The game can also play by the rules of the mods Wake of Gods and ERA:
+commanders, stack experience, adventure caves, hero careers, more creatures and
+objects on random maps, and much more. They are 339 features, each of them a
+script that you can switch on or off. They are all off until you choose a
+profile: without one, the game plays by Complete's rules.
+
+The [ERA launcher](era/launcher/README.md) has the profiles and starts the game
+with the one that you choose. Each profile has its own saved games.
+
+- [How to play with the rules](era/launcher/PLAYING.md)
+- [What changes when the HD mod is installed too](docs/era-and-hd.md)
+- [How the rules work, and how to build them](era/README.md)
+- [How to write a rule](era/AUTHORING.md)
+
 ## Build
 
 | Command | Result |
@@ -189,6 +222,7 @@ A map can carry its texts in several languages.
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html` with the editors' pages, and their tests |
 | `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
+| `nix build .#era-pack` | The scripts of the [ERA and WoG rules](era/README.md) for every system: `result/era.pack` |
 | `nix run .#map-editor` | Linux: builds and starts the [map editor](docs/editors.md#the-map-editor) |
 | `nix run .#campaign-editor` | Linux: builds and starts the [campaign editor](docs/editors.md#the-campaign-editor) |
 | `nix run .` or `nix run . -- all` | The game and the editors for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |
@@ -219,6 +253,8 @@ says how to build the original editors.
 | [src/CampaignEditor](src/CampaignEditor) | The [campaign editor](docs/editors.md#the-campaign-editor) |
 | [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
+| [era](era) | The [ERA and WoG rules](era/README.md): the scripts, the tools that check and pack them, and their runtime |
+| [era/launcher](era/launcher) | The [launcher](era/launcher/README.md) for playing with these rules, in Rust |
 | [include](include) | Headers |
 | [vendor](vendor) | zlib |
 | [launcher](launcher) | The [HD mod's launcher](launcher/README.md), rebuilt in Rust |
@@ -236,6 +272,7 @@ says how to build the original editors.
   windows](docs/hd-town.md), the [battle](docs/hd-combat.md), the
   [screen size and pictures](docs/hd-screen.md), the [window and its
   filters](docs/hd-graphics.md) and the [fixes](docs/hd-fixes.md)
+- [The ERA rules and the HD mod together](docs/era-and-hd.md)
 - [Testing the game with scripts](docs/hd-testing.md)
 
 ## Contributing

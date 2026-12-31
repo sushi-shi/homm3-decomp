@@ -1,4 +1,9 @@
+#include "era.h"
+#include "era_attack_choice.h"
+#include "era_repairs.h"
 #include "text.h"
+#include "era_battle_bars.h"
+#include "era_rounds.h"
 
 #include "combatwindow.h"
 
@@ -42,6 +47,8 @@ static TCombatWindow* g_combatWindow = NULL;
 // A recognized command replaces the outgoing text and marks the game.
 void CheckCombatCheatCode(std::string& chatString)
 {
+    if (!Era::cheatCodes())
+        return;
     // Combat keeps its own copies of the encoded commands.
     static const char bluePillCode[] = "ajpoyhrcvyy";
     static const char redPillCode[] = "ajperqcvyy";
@@ -116,9 +123,7 @@ public:
     virtual void SendChat(const char* sChat, i32 toWho)
     {
         std::string chatString(sChat);
-        if (!gpGame->IsMultiplayer()) {
-            CheckCombatCheatCode(chatString);
-        }
+        CheckCombatCheatCode(chatString);
 
         activated = false;
         ::SendChat(chatString.c_str(), toWho);
@@ -202,6 +207,44 @@ enum ESidePanelLayout {
     COMPACT_PANEL_Y = 429,
     CREATURE_PANEL_BESIDE_DROP = 4
 };
+
+// A screen wide enough for a panel on each side of the battle window
+// has the HD edition put the hero and creature panels there, at the
+// top and beside the window, kept on the screen. ERA's bars (S, Q) come
+// between the window and the panels (era_battle_bars.h).
+//
+//   +---+   +------------------------------+   +---+
+//   | H | S |          battlefield         | Q | H |
+//   |   | S |                              | Q |   |
+//   | C | S |                              | Q | C |
+//   +---+   +------------------------------+   +---+
+struct TSidePanelPlaces {
+    i32 left;
+    i32 right;
+    i32 heroY;
+    // How much lower the creature panels stand than on the battlefield.
+    i32 drop;
+};
+
+TSidePanelPlaces SidePanelPlaces()
+{
+    const bool beside = TCombatWindow::HeroPanelsBeside();
+    const i32 panelWidth = TCombatHeroSubWindow::PANEL_WIDTH;
+    const i32 rightEdge = LAYOUT_WIDTH - SIDE_PANEL_EDGE;
+    TSidePanelPlaces places = {
+        SIDE_PANEL_EDGE, rightEdge - panelWidth, HERO_PANEL_Y, 0
+    };
+    if (beside) {
+        places.left = SIDE_PANEL_EDGE - (panelWidth + SIDE_PANEL_GAP);
+        places.right = rightEdge + SIDE_PANEL_GAP;
+        places.heroY = max(-gScreen.battleY, i32(HERO_PANEL_BESIDE_Y));
+        places.drop = CREATURE_PANEL_BESIDE_DROP;
+    }
+    Era::battleInfoPositions(places.left, places.right);
+    places.left = max(places.left, -gScreen.battleX);
+    places.right = min(places.right, LAYOUT_WIDTH - panelWidth + gScreen.battleX);
+    return places;
+}
 }
 
 ECombatPanelLayout TCombatWindow::ChooseLayout()
@@ -260,6 +303,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
         75, 100, 520, 440, NULL,
         "medfont.fnt",
         font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED);
+    // PlaceChatEdit gives it its place in the panel's layout.
     m_chatEdit = new CCombatChatEdit(
         214, 563, 400, 32, CHAT_LINE_LIMIT,
         "",
@@ -290,57 +334,56 @@ TCombatWindow::TCombatWindow(bool do_placement)
     // After the panel, so that its message area takes the clicks there.
     PlaceStatusLine();
 
-    // A screen wide enough for a panel on each side of the battle window
-    // has the HD edition put the hero and creature panels there, at the
-    // top and beside the window, kept on the screen.
-    //
-    //   +---+ +------------------------------+ +---+
-    //   | H | |          battlefield         | | H |
-    //   |   | |                              | |   |
-    //   | C | |                              | | C |
-    //   +---+ +------------------------------+ +---+
-    const bool beside = HeroPanelsBeside();
+    const TSidePanelPlaces places = SidePanelPlaces();
     const i32 panelWidth = TCombatHeroSubWindow::PANEL_WIDTH;
-    const i32 rightEdge = LAYOUT_WIDTH - SIDE_PANEL_EDGE;
-    const i32 leftX = beside
-        ? max(SIDE_PANEL_EDGE - (panelWidth + SIDE_PANEL_GAP), -gScreen.battleX)
-        : i32(SIDE_PANEL_EDGE);
-    const i32 rightX = beside
-        ? min(rightEdge + SIDE_PANEL_GAP, LAYOUT_WIDTH - panelWidth + gScreen.battleX)
-        : rightEdge - panelWidth;
-    const i32 heroY = beside
-        ? max(-gScreen.battleY, i32(HERO_PANEL_BESIDE_Y)) : i32(HERO_PANEL_Y);
-    const i32 lift = beside ? i32(CREATURE_PANEL_BESIDE_DROP) : 0;
     m_heroSubWindows[COMBAT_ATTACKER] =
-        new TCombatHeroSubWindow(leftX, heroY, panelWidth, TCombatHeroSubWindow::PANEL_HEIGHT,
-                                 this);
+        new TCombatHeroSubWindow(places.left, places.heroY, panelWidth,
+                                 TCombatHeroSubWindow::PANEL_HEIGHT, this);
     m_heroSubWindows[COMBAT_DEFENDER] =
-        new TCombatHeroSubWindow(rightX, heroY, panelWidth, TCombatHeroSubWindow::PANEL_HEIGHT,
-                                 this,
-                                 beside && HasHDPicture("CHrPo2.pcx") ? "CHrPo2.pcx" : "CHrPop.pcx");
+        new TCombatHeroSubWindow(places.right, places.heroY, panelWidth,
+                                 TCombatHeroSubWindow::PANEL_HEIGHT, this,
+                                 HeroPanelsBeside() && HasHDPicture("CHrPo2.pcx")
+                                     ? "CHrPo2.pcx" : "CHrPop.pcx");
+    createCreaturePanels();
+
+    m_recentMessageLines = 0;
+    m_combatMessageStart = 0;
+}
+
+void TCombatWindow::createCreaturePanels()
+{
+    const TSidePanelPlaces places = SidePanelPlaces();
+    const i32 panelWidth = TCombatHeroSubWindow::PANEL_WIDTH;
     m_creatureSubWindows[VERBOSE_LEFT] =
         new TCombatCreatureSubWindow(
-            leftX, VERBOSE_PANEL_Y + lift, panelWidth,
+            places.left, VERBOSE_PANEL_Y + places.drop, panelWidth,
             TCombatCreatureSubWindow::VERBOSE_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[VERBOSE_RIGHT] =
         new TCombatCreatureSubWindow(
-            rightX, VERBOSE_PANEL_Y + lift, panelWidth,
+            places.right, VERBOSE_PANEL_Y + places.drop, panelWidth,
             TCombatCreatureSubWindow::VERBOSE_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[COMPACT_LEFT] =
         new TCombatCreatureSubWindow(
-            leftX, COMPACT_PANEL_Y + lift, panelWidth,
+            places.left, COMPACT_PANEL_Y + places.drop, panelWidth,
             TCombatCreatureSubWindow::COMPACT_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
     m_creatureSubWindows[COMPACT_RIGHT] =
         new TCombatCreatureSubWindow(
-            rightX, COMPACT_PANEL_Y + lift, panelWidth,
+            places.right, COMPACT_PANEL_Y + places.drop, panelWidth,
             TCombatCreatureSubWindow::COMPACT_PANEL_HEIGHT, this,
             TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
+}
 
-    m_recentMessageLines = 0;
-    m_combatMessageStart = 0;
+void TCombatWindow::resetCreaturePanels()
+{
+    for (i32 i = CREATURE_PANEL_COUNT; i > 0; --i) {
+        TCombatCreatureSubWindow* panel = m_creatureSubWindows[i - 1];
+        panel->detach();
+        delete panel;
+    }
+    createCreaturePanels();
 }
 
 void TCombatWindow::Close(bool update)
@@ -430,13 +473,19 @@ i32 TCombatWindow::convertID2HelpID(i32 id)
 
 bool TCombatWindow::ProcessRightSelect(const message& msg)
 {
+    // At 0x47265C WoG calls ChooseMonAttack. GEM's ChooseAttack restores
+    // the branch to help row 8 without changing the rollover or hotkeys.
+    if (msg.codeY == COMBAT_DEFEND_ID && Era::plugins() && !Era::attackButton()) {
+        Era::chooseAttackOrder(*gpCombatManager);
+        return true;
+    }
     i32 helpID = convertID2HelpID(msg.codeY);
-    if (helpID < 0)
+    if (helpID < 0 && msg.codeY != COMBAT_ATTACK_CHOICE_ID)
         return false;
 
     i32 width;
     i32 height;
-    const char* text = gCombatWindowHelp[helpID].RightClick;
+    const char* text = helpID < 0 ? Era::attackChoiceText(true) : gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
     i32 x = (gScreen.width - width) / 2;
     i32 y = (gScreen.height - height) / 2;
@@ -870,14 +919,17 @@ void TCombatWindow::DrawWindow(bool update, i32 low, i32 high)
 }
 
 // The chat line takes the place of the messages: the two-line area of
-// the original panel, or the status line of the queue layout.
+// the original panel, narrower next to the choice of the attack, or the
+// status line of the queue layout.
 void TCombatWindow::PlaceChatEdit()
 {
     const bool statusLine = m_layout == COMBAT_PANEL_QUEUE;
+    const bool choice = Era::attackButton();
     const i32 textMargin = 3;
-    m_chatEdit->x = statusLine ? QUEUE_STATUS_X : MESSAGE_AREA_X;
+    m_chatEdit->x = statusLine ? QUEUE_STATUS_X : choice ? CLOSE_CHAT_X : MESSAGE_AREA_X;
     m_chatEdit->y = COMBAT_AREA_HEIGHT + (statusLine ? QUEUE_STATUS_Y : MESSAGE_AREA_Y);
-    m_chatEdit->width = statusLine ? QUEUE_STATUS_WIDTH : MESSAGE_AREA_WIDTH;
+    m_chatEdit->width = statusLine ? QUEUE_STATUS_WIDTH
+        : choice ? CLOSE_MESSAGE_AREA_WIDTH : MESSAGE_AREA_WIDTH;
     m_chatEdit->height = statusLine ? QUEUE_STATUS_HEIGHT : MESSAGE_AREA_HEIGHT;
     m_chatEdit->textX = m_chatEdit->x + textMargin;
     m_chatEdit->textY = m_chatEdit->y;
@@ -900,13 +952,16 @@ void TCombatWindow::UpdateBattleQueue()
     if (!m_controlSubWindow || gpCombatManager->InPlacementPhase)
         return;
     // The first round is turn 0 unless a tactics phase counted it.
-    const i32 currentRound = gpCombatManager->turn_number + (m_hadPlacement ? 0 : 1);
+    // The rules count the rounds themselves.
+    const i32 currentRound = Era::plugins() ? Era::roundNow() + 1
+        : gpCombatManager->turn_number + (m_hadPlacement ? 0 : 1);
     static_cast<TCombatControlSubWindow*>(m_controlSubWindow)->ShowTurnOrder(currentRound);
     m_queueHovered = false;
 }
 
 // The panel is made again in the other layout, and the window grows or
-// shrinks with it where it stands.
+// shrinks with it where it stands. ERA's own bar of the turns comes and
+// goes in its stead, and the panels at the right make room for it.
 void TCombatWindow::SetBattleQueueShown(bool shown)
 {
     if (!CanShowBattleQueue())
@@ -916,6 +971,7 @@ void TCombatWindow::SetBattleQueueShown(bool shown)
     if (layout == m_layout)
         return;
 
+    Era::closeBattleBars();
     m_layout = layout;
     m_queueHovered = false;
     delete m_controlSubWindow;
@@ -930,8 +986,15 @@ void TCombatWindow::SetBattleQueueShown(bool shown)
     SetHeight(gScreen.battleHeight);
     gpCombatManager->bBackgroundDrawn = false;
     gpCombatManager->DrawFrame();
+    Era::showAttackChoice(*gpCombatManager);
     gpCombatManager->SetControlButtons();
     UpdateBattleQueue();
+
+    const TSidePanelPlaces places = SidePanelPlaces();
+    m_heroSubWindows[COMBAT_DEFENDER]->MoveTo(places.right);
+    m_creatureSubWindows[VERBOSE_RIGHT]->MoveTo(places.right);
+    m_creatureSubWindows[COMPACT_RIGHT]->MoveTo(places.right);
+    Era::openBattleBars(*gpCombatManager);
 }
 
 // Pointing at a stack's cell highlights the stack on the battlefield;

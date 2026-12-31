@@ -6,6 +6,7 @@
 
 #include "bitmap16.h"
 #include "Platform/Pcx.h"
+#include "modpicture.h"
 #include "screen.h"
 
 // Windows allocates a byte per pixel.
@@ -214,6 +215,10 @@ void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                      i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                      bool tblit) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name())) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, false);
+        return;
+    }
     if (dx < 0) {
         sx += -dx;
         sw -= -dx;

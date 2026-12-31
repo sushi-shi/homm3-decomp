@@ -102,18 +102,29 @@ enum {
     TEMPLATE_COLUMN_HUMAN_START = 4
 };
 
-// The sizes the window offers with their names.
+// The sizes the window offers with their names, from the smallest. The
+// larger ones are there with the mods only.
 struct TMapSizeName {
     i32 units;
     const char* name;
+    bool larger;
 };
 const TMapSizeName kMapSizes[] = {
-    { RANDOM_MAP_UNITS_S, "S" }, { RANDOM_MAP_UNITS_S_U, "S+U" },
-    { RANDOM_MAP_UNITS_M, "M" }, { RANDOM_MAP_UNITS_M_U, "M+U" },
-    { RANDOM_MAP_UNITS_L, "L" }, { RANDOM_MAP_UNITS_XL, "XL" },
-    { RANDOM_MAP_UNITS_L_U, "L+U" }, { RANDOM_MAP_UNITS_XL_U, "XL+U" }
+    { RANDOM_MAP_UNITS_S, "S", false }, { RANDOM_MAP_UNITS_S_U, "S+U", false },
+    { RANDOM_MAP_UNITS_M, "M", false }, { RANDOM_MAP_UNITS_M_U, "M+U", false },
+    { RANDOM_MAP_UNITS_L, "L", false }, { RANDOM_MAP_UNITS_XL, "XL", false },
+    { RANDOM_MAP_UNITS_L_U, "L+U", false }, { RANDOM_MAP_UNITS_H, "H", true },
+    { RANDOM_MAP_UNITS_XL_U, "XL+U", false }, { RANDOM_MAP_UNITS_XH, "XH", true },
+    { RANDOM_MAP_UNITS_G, "G", true }, { RANDOM_MAP_UNITS_H_U, "H+U", true },
+    { RANDOM_MAP_UNITS_XH_U, "XH+U", true }, { RANDOM_MAP_UNITS_G_U, "G+U", true }
 };
 const i32 kMapSizeCount = sizeof(kMapSizes) / sizeof(kMapSizes[0]);
+bool g_offersLargerMaps = false;
+
+bool OffersSize(const TMapSizeName& size)
+{
+    return g_offersLargerMaps || !size.larger;
+}
 
 // What a file of templates allows, as written.
 struct TTemplateLimits {
@@ -251,6 +262,11 @@ const std::vector<TRandomMapTemplate>& RandomMapTemplates()
     return g_templates;
 }
 
+void OfferLargerRandomMaps(bool offered)
+{
+    g_offersLargerMaps = offered;
+}
+
 // The smallest offered size at least the template's minimum, and the
 // largest at most its maximum.
 TRandomMapTemplateRange RandomMapTemplateRange(i32 index, bool islands)
@@ -271,13 +287,13 @@ TRandomMapTemplateRange RandomMapTemplateRange(i32 index, bool islands)
     range.maximumSize = 0;
     i32 i;
     for (i = 0; i < kMapSizeCount; ++i) {
-        if (kMapSizes[i].units >= minimum) {
+        if (OffersSize(kMapSizes[i]) && kMapSizes[i].units >= minimum) {
             range.minimumSize = kMapSizes[i].units;
             break;
         }
     }
     for (i = kMapSizeCount - 1; i >= 0; --i) {
-        if (kMapSizes[i].units <= maximum) {
+        if (OffersSize(kMapSizes[i]) && kMapSizes[i].units <= maximum) {
             range.maximumSize = kMapSizes[i].units;
             break;
         }

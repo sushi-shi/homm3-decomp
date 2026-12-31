@@ -20,11 +20,16 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "era.h"
+#include "era_help.h"
+#include "era_repairs.h"
+#include "era_town_marks.h"
 
 TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TViewLevel view_level)
     : heroWindow(200, 200, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT,
                  SAVEBACK | DROP_SHADOW)
 {
+    Era::helpAboutTown(this, thisTown->townType);
     Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
@@ -117,6 +122,8 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", level));
 
     initialize_army_display(thisTown->get_army(), view_level);
+    if (view_level >= ViewAll)
+        Era::markPicture(Widgets, NAME_ID, 12, 13, thisTown->id);
     FrameQuickView(*this, Widgets, thisTown->playerOwner != NO_PLAYER
         ? thisTown->playerOwner : gpGame->GetLocalPlayerGamePos());
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -130,6 +137,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
     : heroWindow(200, 200, 188, 182,
                  SAVEBACK | DROP_SHADOW)
 {
+    Era::helpAboutTown(this);
     // The HD edition gives the garrison its own wider picture, in the
     // owner's colours, with the stacks in one row under a centred title.
     const bool oneRow = gHDOptions.active && kHDFixCosmetic
@@ -167,6 +175,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
 
 TQuickTownWindow::~TQuickTownWindow()
 {
+    Era::helpAboutTown(NULL);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
@@ -207,6 +216,8 @@ void TQuickTownWindow::initialize_army_display(
                 if (view_level >= ViewAll) {
                     if (count < STACK_COUNT_ABBREVIATION_THRESHOLD)
                         quantity_text << count;
+                    else if (Era::plugins())
+                        quantity_text << Era::shortCount(count).c_str();
                     else
                         quantity_text << count / 1000 << "k";
 
@@ -222,7 +233,7 @@ void TQuickTownWindow::initialize_army_display(
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
-                        SMALL_STACK_ICON_SIZE, 13,
+                        Era::plugins() ? 34 : SMALL_STACK_ICON_SIZE, 13,
                         quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }

@@ -63,10 +63,14 @@ void TSubWindow::Draw(bool update, i32 iLowID, i32 iHighID)
     if (iHighID == heroWindow::MAX_WIDGET_ID)
         iHighID = LastWidgetID;
     ParentWindow->DrawWindow(false, iLowID, iHighID);
-    if (update) {
-        gpWindowManager->UpdateScreen(
-            X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
-    }
+    if (update)
+        updateScreen(0);
+}
+
+void TSubWindow::updateScreen(i32 extraColumn)
+{
+    gpWindowManager->UpdateScreen(X + ParentWindow->x, Y + ParentWindow->y,
+                                  Width + extraColumn, Height);
 }
 
 void TSubWindow::SaveBackground()
@@ -80,8 +84,27 @@ void TSubWindow::SaveBackground()
 
 void TSubWindow::ReplaceBackground(const Bitmap16Bit& screen)
 {
-    if (Background)
-        Background->Grab(&screen, X + ParentWindow->x, Y + ParentWindow->y);
+    // A panel beside the battle window covers nothing of the scene.
+    if (!Background || X + Width <= 0 || X >= ParentWindow->width)
+        return;
+    Background->Grab(&screen, X + ParentWindow->x, Y + ParentWindow->y);
+}
+
+void TSubWindow::MoveTo(i32 x)
+{
+    if (x == X)
+        return;
+    const bool shown = Background != NULL;
+    RestoreBackground();
+    for (TWidgetVector::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            (*it)->x += static_cast<i16>(x - X);
+    }
+    X = x;
+    if (shown) {
+        SaveBackground();
+        Draw(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    }
 }
 
 void TSubWindow::RestoreBackground()
@@ -93,7 +116,7 @@ void TSubWindow::RestoreBackground()
     Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
     // Refresh one extra column at the right edge.
-    gpWindowManager->UpdateScreen(drawX, drawY, Width + 1, Height);
+    updateScreen(1);
     delete Background;
     Background = NULL;
 }

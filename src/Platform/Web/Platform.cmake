@@ -26,6 +26,7 @@ set(HOMM3_PLATFORM_SOURCES
 # C++ exceptions are caught through JavaScript, the kind of exception handling
 # that Asyncify can unwind through (docs/porting.md).
 set(HOMM3_PLATFORM_CXX -fexceptions)
+set(HOMM3_PLATFORM_LUAU -fexceptions)
 set(HOMM3_PLATFORM_GAME_CXX "")
 # A page has no shared libraries.
 set(HOMM3_PLATFORM_GAME_LINK "")

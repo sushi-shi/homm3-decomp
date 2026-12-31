@@ -1,8 +1,15 @@
 #include <stdio.h>
 
 #include "winmgr.h"
+#include "era.h"
+#include "era_profile.h"
+#include "era_input.h"
+#include "era_map_drag.h"
+#include "era_window.h"
 
 #include "bitmap16.h"
+#include "creaturetype.h"
+#include "iconwdgt.h"
 #include "bitmap816.h"
 #include "global.h"
 #include "hdoptions.h"
@@ -96,6 +103,9 @@ i32 heroWindowManager::Main(message& msg)
 {
     i32 result = 0;
 
+    // The buttons of a window take a key whether or not Alt is held.
+    if (Era::altKeyPressed(msg))
+        return MESSAGE_DISPATCH_CONSUME;
     heroWindow* w = tailWindow;
     while (w) {
         if (!w->IsAsleep()) {
@@ -172,6 +182,9 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
     }
     activeWindow = lastActive;
     lastActive = newWindow;
+    Era::dragWindowOpens(newWindow);
+    // What the wheel turned before is not for the new window.
+    Era::takeWheel();
 }
 
 void heroWindowManager::RemoveWindow(heroWindow* killWindow)
@@ -376,10 +389,35 @@ i32 heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
     return 0;
 }
 
+// The creature of a quick view, which moves while the mods are on.
+static iconWidget* s_viewSprite;
+static i32 s_viewCreature;
+
+void Era::animateView(iconWidget* sprite, i32 creature)
+{
+    s_viewSprite = sprite;
+    s_viewCreature = creature;
+}
+
+static void moveView(heroWindow* window)
+{
+    const i32 FRAME_DELAY = 100;
+    if (!Era::plugins() || !s_viewSprite || !GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]))
+        return;
+    if (IsSiegeWeapon(TCreatureType(s_viewCreature)))
+        s_viewSprite->NextRandomSiegeEngineFrame();
+    else
+        s_viewSprite->NextRandomFrame();
+    window->DrawWindow(true);
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
+        GameTime::NextFrameTime(glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FRAME_DELAY);
+}
+
 // A right-button release or either left-button action dismisses a quick
 // view. Keep the network active while waiting so it can also close the view.
 void heroWindowManager::DoQuickView(heroWindow* window)
 {
+    Era::dragViewOpens(window);
     gpMouseManager->HidePointer();
     gpMouseManager->SetQuickViewOpen(true);
     try {
@@ -392,11 +430,14 @@ void heroWindowManager::DoQuickView(heroWindow* window)
                 bool done = false;
                 do {
                     PollSound();
+                    if (window)
+                        moveView(window);
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     done = msg.id == MESSAGE_RIGHT_BUTTON_UP
                         || msg.id == MESSAGE_LEFT_BUTTON_DOWN
-                        || msg.id == MESSAGE_LEFT_BUTTON_UP;
+                        || msg.id == MESSAGE_LEFT_BUTTON_UP
+                        || Era::dragView(msg);
                     if (gbRemoteOn && pDPlay) {
                         CNetMsgHandler* pump =
                             pDPlay->GetNetMsgHandler();
@@ -408,10 +449,12 @@ void heroWindowManager::DoQuickView(heroWindow* window)
                     }
                 } while (!done);
             } catch (...) {
+                Era::animateView(NULL, eCreatureNone);
                 if (window)
                     RemoveWindow(window);
                 throw;
             }
+            Era::animateView(NULL, eCreatureNone);
             if (window)
                 RemoveWindow(window);
         } catch (...) {
@@ -426,6 +469,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
     }
     gpMouseManager->SetQuickViewOpen(false);
     gpMouseManager->ShowPointer(false);
+    Era::dragViewCloses(window);
 }
 
 void heroWindowManager::UpdateScreen()
@@ -485,7 +529,8 @@ bool FadeRuns(EScreenFadeScope scope)
 void heroWindowManager::FadeScreen(i32 inOut, i32 speed, bool expect_fadein,
                                    EScreenFadeScope scope)
 {
-    if (!FadeRuns(scope))
+    // With the mods no screen goes black in between.
+    if (Era::profilePatches() || !FadeRuns(scope))
         return;
     if (inOut == FADE_TO_BLACK) {
         if (expect_fadein)
