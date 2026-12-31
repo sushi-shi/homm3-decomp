@@ -22,6 +22,8 @@
 #include "terrain.h"
 #include "towngatewindow.h"
 #include "winmgr.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "netmsg.h"
 
 void advManager::CheckCastSpell()
@@ -171,11 +173,13 @@ void advManager::SummonBoat(TSkillMastery level)
         if (theBoat != NULL) {
             theBoat->restore_cell();
             // Fade out the old boat only if the player can see the tile.
+            // The high-resolution layout also counts the row below the
+            // view.
             if (theBoat->mapZ == map_origin.z
                 && theBoat->mapX >= map_origin.x
-                && theBoat->mapX < map_origin.x + ADV_TILE_COLUMNS
+                && theBoat->mapX < map_origin.x + gScreen.mapColumns
                 && theBoat->mapY >= map_origin.y
-                && theBoat->mapY < map_origin.y + ADV_TILE_ROWS) {
+                && theBoat->mapY < map_origin.y + gScreen.mapRowsCounted) {
                 SLimitData boat_limits(
                     ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
                         - ADV_TILE_SIZE,
@@ -185,7 +189,7 @@ void advManager::SummonBoat(TSkillMastery level)
                         + HERO_BOAT_WIDTH,
                     ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
                         + HERO_BOAT_HEIGHT);
-                boat_limits.Clip(mapLimits);
+                boat_limits.Clip(mapLimits());
                 gpWindowManager->SaveFizzleSourceX(boat_limits);
                 CompleteDraw(false);
                 gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
@@ -215,7 +219,7 @@ void advManager::SummonBoat(TSkillMastery level)
             ADV_TILE_SIZE * (y - map_origin.y) - ADV_TILE_SIZE,
             ADV_TILE_SIZE * (x - map_origin.x) + HERO_BOAT_WIDTH,
             ADV_TILE_SIZE * (y - map_origin.y) + HERO_BOAT_HEIGHT);
-        boat_limits.Clip(mapLimits);
+        boat_limits.Clip(mapLimits());
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
@@ -240,7 +244,9 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
     {
         TSkuttleBoatWindow skuttle_window;
+        gbShowSpellReach = true;
         skuttle_window.DoModal(false);
+        gbShowSpellReach = false;
     }
 
     if (gpWindowManager->dialogReturn == MAP_SPELL_TARGET_NONE) {
@@ -265,7 +271,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
                 + HERO_BOAT_WIDTH,
             ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
                 + HERO_BOAT_HEIGHT);
-        boat_limits.Clip(mapLimits);
+        boat_limits.Clip(mapLimits());
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
@@ -290,7 +296,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
 }
 
 // The daily limit uses the hero's spell level. A valid selection
-// costs movement and mana even when the terrain blocks the jump.
+// costs movement and mana even when the terrain blocks the jump; with HD+
+// a blocked jump costs nothing and does not count for the day.
 void advManager::DimensionDoor(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellDimensionWalk];
@@ -316,7 +323,9 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     {
         TDimensionDoorWindow doorWin;
+        gbShowSpellReach = true;
         doorWin.DoModal(false);
+        gbShowSpellReach = false;
     }
 
     type_point destination = get_mouse_map_point();
@@ -332,7 +341,10 @@ void advManager::DimensionDoor(TSkillMastery level)
                              NORMAL_DIALOG_DEFAULT);
             }
             UpdateRadar(true, true, false, false, false);
+            if (gHDOptions.active && gHDOptions.hdPlus)
+                return;
         } else {
+            TBattleSaver::DimensionDoorLands(destination);
             TeleportTo(who, destination, traits.m_sample, false, true, false);
         }
         who->currMobility -= level == eMasteryExpert
@@ -348,6 +360,19 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     UpdateRadar(true, true, false, false, false);
     NormalDialog((*GameText)[GENERAL_TEXT_SPELL_CANCELLED], NORMAL_DIALOG_DEFAULT);
+}
+
+// Of two towns about as near, HD+ takes the one on the hero's own level:
+// a town on the other level counts as 3 more in the squared distance. The
+// original looks at the map's plane alone and takes the first of the two.
+static i32 TownPortalDistanceSquared(const type_point& hero_loc,
+                                     const type_point& town_loc)
+{
+    const i32 otherLevelDistance = 3;
+    i32 distance_2 = hero_loc.DistanceSquared(town_loc);
+    if (gHDOptions.active && gHDOptions.hdPlus && town_loc.z != hero_loc.z)
+        distance_2 += otherLevelDistance;
+    return distance_2;
 }
 
 // With advanced Town Portal the player chooses an unoccupied allied
@@ -392,7 +417,10 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
-    if (level >= eMasteryAdvanced) {
+    if (level >= eMasteryAdvanced && gHDOptions.active && kHDTownPortalWindow) {
+        TTownPortalWindow townList(who);
+        selectedTown = townList.Choose();
+    } else if (level >= eMasteryAdvanced) {
         TTownGateWindow TGWindow(true);
         for (u32 i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
@@ -412,10 +440,10 @@ void advManager::TownGate(TSkillMastery level)
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 i32 townId = i;
                 type_point town_loc = gpGame->GetTown(townId)->get_location();
-                if (hero_loc.DistanceSquared(town_loc)
+                if (TownPortalDistanceSquared(hero_loc, town_loc)
                     < closest_distance_2) {
                     closest_distance_2
-                        = hero_loc.DistanceSquared(town_loc);
+                        = TownPortalDistanceSquared(hero_loc, town_loc);
                     closest_town = townId;
                 }
             }
@@ -433,6 +461,18 @@ void advManager::TownGate(TSkillMastery level)
                          NORMAL_DIALOG_DEFAULT);
         }
         return;
+    }
+
+    // HD: below Advanced the spell picks the nearest town itself, so the
+    // player is asked first; No costs neither mana nor movement.
+    if (gHDOptions.active && level < eMasteryAdvanced) {
+        const std::string question = format_string(
+            HDText("TownPortalConfirmation",
+                   "Are you sure you want to teleport to {%s}?"),
+            destination->get_name());
+        NormalDialog(question.c_str(), NORMAL_DIALOG_YESNO);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            return;
     }
 
     TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);
@@ -556,8 +596,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     if (!bIsRemoteMove) {
         if (bShowIt || gpCurPlayer->IsLocalHuman()) {
-            map_origin.x = destination.x - HERO_VIEW_TILE_X;
-            map_origin.y = destination.y - HERO_VIEW_TILE_Y;
+            map_origin.x = destination.x - gScreen.heroColumn;
+            map_origin.y = destination.y - gScreen.heroRow;
             map_origin.z = destination.z;
             advWindow->SetElevationToggleImage(map_origin.z);
         }
@@ -575,8 +615,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            i32 fizzleWidth = ADVENTURE_VIEW_WIDTH;
-            i32 fizzleHeight = ADVENTURE_VIEW_HEIGHT;
+            i32 fizzleWidth = gScreen.MapViewWidth();
+            i32 fizzleHeight = gScreen.MapViewHeight();
             gpWindowManager->SaveFizzleSourceX(
                 ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight);

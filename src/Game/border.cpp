@@ -185,8 +185,8 @@ void bitmapBorder::zBufferDraw(u16* zBuffer, i32 id) const
     if (borderBitmap)
         borderBitmap->zBufferDraw(0, 0, width, height, zBuffer,
             parentWindow->x + x, parentWindow->y + y,
-            SCREEN_WIDTH, SCREEN_HEIGHT,
-            SCREEN_WIDTH * 2, id);
+            LAYOUT_WIDTH, LAYOUT_HEIGHT,
+            LAYOUT_WIDTH * sizeof(*zBuffer), id);
 }
 
 void bitmapBorder::Draw() const
@@ -211,7 +211,7 @@ void bitmapBorder::SetPalette(const char* palette_name)
     if (borderBitmap) {
         TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
         if (newPalette) {
-            borderBitmap->SetPalette(newPalette->Palette);
+            borderBitmap->SetPalette(*newPalette);
             ResourceManager::Dispose(newPalette);
         }
     }
@@ -229,7 +229,7 @@ void bitmapBorder::SetImage(const char* bitmap_name)
 
 void bitmapBorder::SetPlayerPaletteColors(i32 whichPlayer)
 {
-    ::SetPlayerPaletteColors(borderBitmap->GetPalette().Palette, whichPlayer);
+    ::SetPlayerPaletteColors(borderBitmap->GetPalette(), whichPlayer);
     ::SetPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
 }
 

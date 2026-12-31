@@ -31,6 +31,7 @@ const platform::system::WindowKind platform::system::kWindow = {
     0,
     SDL_SCALEMODE_NEAREST,
     FullScreen::ByGame,
+    true,
 };
 
 std::string platform::system::playerFolder()

@@ -1,0 +1,46 @@
+# The windows opened from the adventure map of the first scenario: the
+# hero screen, the town, the kingdom overview, View World, the puzzle map
+# and the system options; each closes back to the map.
+include common/to-map
+dump frame map
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero
+key esc
+wait window TAdventureMapWindow
+key t
+wait idle 300
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+dump frame town
+key esc
+wait window TAdventureMapWindow
+key k
+wait window TOverviewWindow
+wait idle 1000
+dump frame overview
+key enter
+wait window TAdventureMapWindow
+key v
+wait window TViewWorldWindow
+wait idle 1000
+dump frame view-world
+key esc
+wait window TAdventureMapWindow
+key p
+wait window TPuzzleWindow
+wait idle 1000
+dump frame puzzle
+key esc
+wait window TAdventureMapWindow
+click 728 305
+wait window TSystemOptionsWindow
+wait idle 1000
+dump frame system-options
+key esc
+wait window TAdventureMapWindow
+wait idle 1000
+dump frame map-again
+quit

@@ -13,6 +13,7 @@ reads the field.
 | Which of them are still unfixed? | [Bugs that are still unfixed](unfixed-bugs.md) |
 | What did the earlier game do differently? | [Shadow of Death and Complete](versions.md) |
 | Which code is older than Heroes III? | [What came from Heroes II](heroes2.md) |
+| How do I start the game with the HD features and change their settings? | The [HD launcher](../launcher/README.md) |
 | Which integer type should new code use, and how do I merge code with the old ones? | [Integer types](integer-types.md) |
 | Where does a map, save, sprite or sound start in a file? | [File formats, with 7-bit ASCII diagrams](formats/README.md) |
 | What runs outside Windows so far, and how is it layered? | [Porting](porting.md) |

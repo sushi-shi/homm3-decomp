@@ -314,25 +314,27 @@ void checkSurfaces()
     platform::Surface to = platform::createSurface(8, 8);
     platform::SurfacePixels source = platform::surfacePixels(from);
     platform::SurfacePixels target = platform::surfacePixels(to);
+    u16* sourcePixels = static_cast<u16*>(source.pixels);
+    u16* targetPixels = static_cast<u16*>(target.pixels);
     check(target.width == 8 && target.height == 8 && target.pitch == 16, "the size and pitch");
     platform::fillSurface(from, 7);
-    source.pixels[1] = 9;
+    sourcePixels[1] = 9;
     platform::fillSurface(to, 1);
     platform::setTransparentColor(from, 7);
     const RECT whole = { 0, 0, 4, 4 };
     const RECT corner = { 6, 6, 10, 10 };
     platform::blitSurface(to, corner, from, whole);
-    check(target.pixels[6 * 8 + 6] == 7 && target.pixels[6 * 8 + 7] == 9
-              && target.pixels[7 * 8 + 7] == 7 && target.pixels[5 * 8 + 6] == 1,
+    check(targetPixels[6 * 8 + 6] == 7 && targetPixels[6 * 8 + 7] == 9
+              && targetPixels[7 * 8 + 7] == 7 && targetPixels[5 * 8 + 6] == 1,
           "a copy over the edge is cut off there");
     platform::fillSurface(to, 1);
     platform::blitSurface(to, whole, from, whole, true);
-    check(target.pixels[0] == 1 && target.pixels[1] == 9 && target.pixels[2] == 1,
+    check(targetPixels[0] == 1 && targetPixels[1] == 9 && targetPixels[2] == 1,
           "the transparent color is left out");
     const RECT doubled = { 0, 0, 8, 8 };
     platform::blitSurface(to, doubled, from, whole);
-    check(target.pixels[1] == 7 && target.pixels[2] == 9 && target.pixels[3] == 9
-              && target.pixels[4] == 7 && target.pixels[8 + 2] == 9 && target.pixels[16 + 2] == 7,
+    check(targetPixels[1] == 7 && targetPixels[2] == 9 && targetPixels[3] == 9
+              && targetPixels[4] == 7 && targetPixels[8 + 2] == 9 && targetPixels[16 + 2] == 7,
           "a scaled copy repeats pixels");
     platform::releaseSurface(from);
     platform::releaseSurface(to);

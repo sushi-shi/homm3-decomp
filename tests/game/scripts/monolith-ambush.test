@@ -1,0 +1,12 @@
+# The hero takes a one-way monolith whose colour has another entrance, with
+# an enemy on it (docs/hd-menus.md, "Mirrored maps"). On an ordinary map he
+# comes out at the exit in the west. In the HD mod the entrances of every map
+# are listed among the exits, and he can come upon the enemy.
+saved-game monolith-ambush
+# The first of the two places the HD mod knows.
+seed 3
+key space
+wait idle 3000
+dump windows exit-windows
+dump frame exit
+quit

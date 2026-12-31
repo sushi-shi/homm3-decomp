@@ -1,0 +1,15 @@
+# The recruit-all window (docs/hd-town.md): a Castle's dwellings after a click
+# on the fort icon. Not among the pictures yet: 30 rows under the columns'
+# frames show other memory (BuyAllBk is 270 rows high, its widget 300).
+include shots/to-map
+setup town 0
+key up
+wait window TDialogBox timeout 5000
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+click 380 495
+wait idle 1000
+dump frame recruit-all
+quit

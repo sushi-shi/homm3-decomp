@@ -1,0 +1,768 @@
+# Where our pictures need not be the HD mod's (docs/hd-testing.md,
+# "Comparing with the HD mod"). Every entry says why.
+#
+# [[pictures]]: rectangles [X, Y, W, H] that are left out of the
+# comparison of the pictures the `files` globs name: paths in the
+# hd-references folder, <WxH>-mode<N>/<test>/<name>.png (without <test> for
+# `start`); * also matches a slash.
+#
+# [[windows]]: text of the mod's window lists and the text ours has in its
+# place.
+#
+# Accept only what is meant to stay different or what the clock decides. A
+# difference that is still to be fixed stays out of this file.
+
+# ---------------------------------------------------------------- menus
+
+[[pictures]]
+files = ["800x600-mode*/main-menu.png", "800x600-mode*/new-game.png",
+         "800x600-mode*/scenario-list.png", "800x600-mode*/menus/*.png"]
+areas = [[0, 370, 4, 4], [0, 0, 4, 4]]
+reason = """The menus' background film is 4 x 4 pixels. Shadow of Death, \
+which the mod runs on, plays it at 0,370; Complete, our game, at 0,0."""
+
+[[pictures]]
+files = ["1024x768-mode*/main-menu.png", "1024x768-mode*/new-game.png",
+         "1024x768-mode*/scenario-list.png", "1024x768-mode*/menus/*.png",
+         "1024x768-mode*/hero-picker/*.png",
+         "1024x768-mode*/computer-heroes/*.png"]
+areas = [[112, 454, 4, 4], [112, 84, 4, 4]]
+reason = """The menus' background film is 4 x 4 pixels. Shadow of Death, \
+which the mod runs on, plays it at 0,370 of the menu; Complete, our game, \
+at 0,0."""
+
+[[pictures]]
+files = ["800x600-mode*/scenario-list.png",
+         "800x600-mode*/menus/scenario-list*.png",
+         "800x600-mode*/menus/random-map-panel.png",
+         "800x600-mode*/menus/advanced-options.png",
+         "800x600-mode*/hot-seat-seats/*.png",
+         "800x600-mode*/mirror-seats/*.png"]
+areas = [[637, 105, 128, 20], [637, 509, 128, 20]]
+reason = """The buttons "PvP options" and "More Options...": the \
+multiplayer rules they open are not part of our game."""
+
+[[pictures]]
+files = ["1024x768-mode*/scenario-list.png",
+         "1024x768-mode*/menus/scenario-list*.png",
+         "1024x768-mode*/menus/random-map-panel.png",
+         "1024x768-mode*/menus/advanced-options.png",
+         "1024x768-mode*/hero-picker/*.png",
+         "1024x768-mode*/computer-heroes/*.png"]
+areas = [[749, 189, 128, 20], [749, 593, 128, 20]]
+reason = """The buttons "PvP options" and "More Options...": the \
+multiplayer rules they open are not part of our game."""
+
+[[pictures]]
+files = ["800x600-mode*/menus/advanced-options.png",
+         "800x600-mode*/hot-seat-seats/*.png",
+         "800x600-mode*/mirror-seats/*.png"]
+areas = [[59, 10, 361, 72], [18, 530, 401, 61]]
+reason = """The mod's panel has the box "Wars of Mages" in place of the \
+help text and its list of turn timers under the players; both are \
+multiplayer rules our game does not have, so it keeps the original's \
+panel."""
+
+[[pictures]]
+files = ["1024x768-mode*/menus/advanced-options.png",
+         "1024x768-mode*/hero-picker/*.png",
+         "1024x768-mode*/computer-heroes/*.png"]
+areas = [[171, 94, 361, 72], [130, 614, 401, 61]]
+reason = """The mod's panel has the box "Wars of Mages" in place of the \
+help text and its list of turn timers under the players; both are \
+multiplayer rules our game does not have, so it keeps the original's \
+panel."""
+
+[[pictures]]
+files = ["1024x768-mode*/menus/scenario-list-wheel.png"]
+areas = [[727, 116, 99, 9], [584, 401, 224, 12], [583, 460, 191, 43],
+         [565, 558, 41, 9], [820, 558, 29, 9]]
+reason = """A slip of the original that the mod's wheel shows: each notch \
+draws the selected map's texts over themselves, and their shadows get \
+darker."""
+
+[[pictures]]
+files = ["800x600-mode*/menus/scenario-list-wheel.png"]
+areas = [[471, 413, 1, 6]]
+reason = "The same."
+
+[[pictures]]
+files = ["800x600-mode*/scenario-list.png"]
+areas = [[614, 31, 100, 10]]
+reason = """The scenario's date. In a run of ours every file has the date of \
+the run's clock."""
+
+[[pictures]]
+files = ["1024x768-mode*/scenario-list.png"]
+areas = [[726, 115, 100, 10]]
+reason = "The same."
+
+[[pictures]]
+files = ["800x600-mode*/menus/scenario-list*.png"]
+areas = [[47, 31, 700, 539]]
+reason = """The list starts on the newest scenario. In a run of ours every \
+file has the date of the run's clock, so it starts on the first."""
+
+[[pictures]]
+files = ["1024x768-mode*/menus/scenario-list*.png"]
+areas = [[159, 115, 700, 539]]
+reason = "The same."
+
+# -------------------------------------------------------- adventure map
+
+[[pictures]]
+files = ["800x600-mode*/adventure-map.png",
+         "800x600-mode*/adventure-screens/map.png",
+         "800x600-mode*/adventure-screens/map-again.png",
+         "800x600-mode*/adventure-screens/system-options.png"]
+areas = [[112, 172, 84, 110], [284, 236, 30, 16], [217, 338, 42, 56],
+         [345, 367, 84, 98], [421, 143, 20, 17]]
+reason = """Animated objects of the map in another phase: the dwelling and \
+the treasures in the west, the town's flag, the two monsters, the \
+glitter in the wood."""
+
+[[pictures]]
+files = ["1024x768-mode*/adventure-map.png",
+         "1024x768-mode*/advmap/map.png",
+         "1024x768-mode*/advmap/quick-menu*.png",
+         "1024x768-mode*/advmap/map-grid-on.png",
+         "1024x768-mode*/screen-art/map.png"]
+areas = [[208, 236, 84, 110], [380, 300, 30, 16], [313, 402, 42, 56],
+         [441, 431, 84, 98], [517, 207, 20, 17]]
+reason = """Animated objects of the map in another phase: the dwelling and \
+the treasures in the west, the town's flag, the two monsters, the \
+glitter in the wood."""
+
+[[pictures]]
+files = ["800x600-mode*/dismiss-hero/map.png",
+         "800x600-mode*/dismiss-overview/map.png"]
+areas = [[112, 172, 84, 110], [284, 236, 30, 16], [217, 338, 42, 56],
+         [345, 367, 84, 98], [421, 143, 20, 17]]
+reason = "Animated objects of the map in another phase, as above."
+
+[[pictures]]
+files = ["800x600-mode*/level-up/level-up.png",
+         "800x600-mode*/level-up/left-skill.png"]
+areas = [[112, 140, 84, 110]]
+reason = """The dwelling and the treasures in the west, beside the window, in \
+another phase. The hero stands one row further south."""
+
+[[pictures]]
+files = ["1024x768-mode*/advmap/map-grid-dragged.png"]
+areas = [[308, 286, 84, 110], [480, 350, 30, 16], [413, 452, 42, 56],
+         [541, 481, 84, 98], [617, 257, 20, 17]]
+reason = """The same objects in another phase, on the map dragged by \
+100, 50."""
+
+[[pictures]]
+files = ["1024x768-mode*/advmap/quick-menu.png"]
+areas = [[116, 0, 112, 216], [400, 300, 112, 216]]
+reason = """The mod's slip: it takes the place of F5's quick menu from the \
+key's message, where 116 is the key. Ours opens at the pointer."""
+
+[[pictures]]
+files = ["800x600-mode*/radar/clicked.png"]
+areas = [[680, 86, 27, 24]]
+reason = """The mod's slip: a click on every fourth pixel of a large map's radar \
+goes to the square before the one shown there. Ours goes to that one, and the \
+frame stands a square further."""
+
+[[pictures]]
+files = ["800x600-mode*/radar/view-world.png"]
+areas = [[656, 64, 76, 70]]
+reason = "The frame of the view after the same click."
+
+# The movement test: the dwelling and the treasures in the west, the hero's
+# flag, the two monsters, the glitter in the wood, the windmill and the fire
+# in the skull in the south, in another phase. The areas are the same ones,
+# moved with the map.
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/walked.png"]
+areas = [[112, 108, 84, 110], [217, 274, 42, 56], [345, 303, 84, 98],
+         [421, 79, 20, 17], [378, 356, 96, 84], [210, 432, 108, 40],
+         [284, 236, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-right.png"]
+areas = [[48, 108, 84, 110], [153, 274, 42, 56], [281, 303, 84, 98],
+         [357, 79, 20, 17], [314, 356, 96, 84], [146, 432, 108, 40],
+         [220, 236, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-up.png"]
+areas = [[48, 172, 84, 110], [153, 338, 42, 56], [281, 367, 84, 98],
+         [357, 143, 20, 17], [314, 420, 96, 84], [146, 496, 108, 40],
+         [220, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-edge.png"]
+areas = [[336, 172, 84, 110], [441, 338, 42, 56], [569, 367, 31, 98],
+         [434, 496, 108, 40], [508, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/walked-again.png"]
+areas = [[112, 140, 84, 110], [217, 306, 42, 56], [345, 335, 84, 98],
+         [421, 111, 20, 17], [378, 388, 96, 84], [210, 464, 108, 40],
+         [272, 236, 42, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/walked.png"]
+areas = [[208, 172, 84, 110], [313, 338, 42, 56], [441, 367, 84, 98],
+         [517, 143, 20, 17], [474, 420, 96, 84], [306, 496, 108, 40],
+         [380, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-right.png"]
+areas = [[144, 172, 84, 110], [249, 338, 42, 56], [377, 367, 84, 98],
+         [453, 143, 20, 17], [410, 420, 96, 84], [242, 496, 108, 40],
+         [316, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-up.png"]
+areas = [[144, 236, 84, 110], [249, 402, 42, 56], [377, 431, 84, 98],
+         [453, 207, 20, 17], [410, 484, 96, 84], [242, 560, 108, 40],
+         [316, 364, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-edge.png"]
+areas = [[432, 236, 84, 110], [537, 402, 42, 56], [665, 431, 84, 98],
+         [741, 207, 20, 17], [698, 484, 96, 84], [530, 560, 108, 40],
+         [604, 364, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/walked-again.png"]
+areas = [[208, 204, 84, 110], [313, 370, 42, 56], [441, 399, 84, 98],
+         [517, 175, 20, 17], [474, 452, 96, 84], [306, 528, 108, 40],
+         [368, 300, 42, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/adventure-screens/view-world.png"]
+areas = [[131, 108, 22, 22], [180, 126, 14, 12], [202, 170, 20, 28]]
+reason = "Animated objects of the map, reduced, in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/screen-art/view-world-corner.png"]
+areas = [[243, 192, 22, 22], [292, 210, 14, 12], [314, 254, 20, 28]]
+reason = "Animated objects of the map, reduced, in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/adventure-map.png",
+         "1024x768-mode*/scenario-start.png",
+         "1024x768-mode*/advmap/*.png", "1024x768-mode*/combat/*.png",
+         "1024x768-mode*/combat-spellbook/*.png",
+         "1024x768-mode*/screen-art/*.png",
+         "1024x768-mode*/smooth-movement/*.png",
+         "1024x768-mode*/spellbook-scrolls/*.png",
+         "1024x768-mode*/text-box/*.png", "1024x768-mode*/town-art/*.png",
+         "1024x768-mode*/town-keys/*.png"]
+areas = [[971, 742, 51, 24]]
+reason = """The button of the mod's online lobby at the end of the bar. Our \
+game has no lobby and leaves the place empty."""
+
+# The tests of HD+'s rules. These areas hold every pixel that changed in 60 to
+# 80 pictures our game made of the same place, 60 ms apart; at each of them the
+# mod's picture has a colour that ours showed there too.
+
+[[pictures]]
+files = ["800x600-mode*/speculum/before.png"]
+areas = [[115, 270, 7, 10], [116, 175, 76, 57], [129, 240, 50, 24],
+         [221, 342, 33, 48], [288, 240, 20, 9], [349, 369, 33, 55],
+         [380, 427, 47, 37], [422, 147, 14, 12]]
+reason = """The dwelling and the treasures in the west, the monsters, the \
+hero's flag, the glitter in the wood and what the fog lets through of the \
+windmill, in another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/speculum/after.png"]
+areas = [[83, 270, 39, 57], [86, 251, 7, 9], [97, 175, 95, 57],
+         [129, 240, 50, 24], [221, 342, 33, 48], [288, 240, 20, 9],
+         [297, 496, 3, 4], [349, 369, 33, 55], [380, 424, 90, 65],
+         [422, 142, 20, 17], [519, 272, 6, 5]]
+reason = "The same, more of the windmill, and the shore in the west."
+
+[[pictures]]
+files = ["800x600-mode*/dimension-door/blocked.png"]
+areas = [[192, 144, 29, 23], [192, 174, 58, 58], [192, 305, 24, 23],
+         [192, 328, 56, 32], [192, 360, 80, 32], [192, 392, 150, 32],
+         [192, 424, 184, 32], [214, 456, 170, 13], [225, 79, 95, 57],
+         [257, 144, 50, 24], [401, 404, 32, 30], [536, 331, 19, 12],
+         [550, 51, 14, 12]]
+reason = "The sea, the treasures and the shore in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/dimension-door/jumped.png"]
+areas = [[128, 112, 29, 23], [128, 142, 58, 58], [128, 273, 24, 23],
+         [128, 296, 56, 32], [128, 328, 88, 32], [128, 360, 150, 32],
+         [351, 373, 2, 2], [128, 392, 225, 32], [150, 424, 194, 32],
+         [213, 456, 140, 13], [161, 47, 95, 57], [193, 112, 50, 24],
+         [285, 214, 33, 48], [337, 368, 42, 56], [413, 241, 33, 55],
+         [444, 300, 50, 72], [486, 19, 14, 12]]
+reason = """The sea, the treasures, the shore, the monsters, the windmill \
+and the flags in another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/town-portal/before.png"]
+areas = [[214, 99, 3, 4], [181, 106, 36, 30], [154, 136, 59, 32],
+         [121, 168, 94, 32], [114, 200, 25, 32], [196, 200, 21, 25],
+         [117, 234, 1, 1], [115, 254, 4, 1], [148, 296, 140, 95],
+         [196, 197, 25, 28], [256, 400, 29, 21], [288, 240, 20, 9],
+         [396, 25, 43, 15], [355, 43, 76, 29], [326, 72, 55, 32],
+         [330, 104, 12, 32], [330, 136, 17, 32], [330, 168, 12, 32],
+         [330, 200, 12, 32], [424, 216, 15, 16], [323, 232, 116, 32],
+         [362, 264, 12, 32], [355, 296, 55, 32], [394, 328, 17, 32],
+         [385, 360, 29, 32], [378, 392, 38, 32], [414, 216, 34, 48],
+         [483, 307, 28, 44], [518, 270, 20, 17]]
+reason = """The river, the windmills, the monster and other animated objects \
+of the south-east in another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/town-portal/question.png"]
+areas = [[214, 99, 3, 4], [181, 106, 36, 30], [154, 136, 59, 32],
+         [121, 168, 94, 32], [114, 200, 25, 32], [196, 200, 21, 25],
+         [117, 234, 1, 1], [115, 254, 4, 1], [148, 296, 92, 95],
+         [196, 197, 25, 28], [256, 400, 29, 21], [396, 25, 43, 15],
+         [355, 43, 76, 29], [326, 72, 55, 32], [330, 104, 12, 32],
+         [330, 136, 17, 32], [330, 168, 12, 32], [333, 200, 6, 4],
+         [378, 392, 38, 32]]
+reason = "The same round the question."
+
+[[pictures]]
+files = ["800x600-mode*/town-portal/arrived.png"]
+areas = [[8, 163, 81, 105], [20, 360, 140, 95], [68, 261, 25, 28],
+         [128, 464, 29, 21], [268, 89, 43, 15], [227, 107, 76, 29],
+         [198, 136, 55, 32], [202, 168, 12, 32], [202, 200, 17, 32],
+         [202, 232, 12, 32], [288, 240, 20, 9], [202, 264, 12, 32],
+         [296, 280, 15, 16], [195, 296, 116, 32], [234, 328, 12, 32],
+         [227, 360, 55, 32], [266, 392, 17, 32], [257, 424, 29, 32],
+         [250, 456, 38, 32], [286, 280, 34, 48], [355, 371, 28, 44],
+         [390, 334, 20, 17]]
+reason = "The same with the hero in the town."
+
+[[pictures]]
+files = ["800x600-mode*/hire-scout/map.png"]
+areas = [[64, 240, 29, 23], [64, 270, 58, 58], [84, 421, 13, 13],
+         [97, 174, 95, 58], [118, 454, 5, 7], [129, 240, 50, 24],
+         [149, 486, 43, 15], [214, 520, 11, 10], [221, 342, 33, 48],
+         [273, 496, 42, 37], [288, 240, 20, 9], [349, 369, 33, 55],
+         [380, 424, 100, 77], [422, 142, 20, 17], [509, 377, 17, 35],
+         [515, 248, 43, 48], [551, 199, 4, 5]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/learn-scouting/learnt.png"]
+areas = [[115, 238, 7, 10], [116, 143, 76, 57], [129, 208, 50, 24],
+         [221, 314, 19, 44]]
+reason = "Animated objects of the map round the message in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/learn-scouting/after.png"]
+areas = [[83, 238, 39, 57], [86, 219, 7, 9], [97, 143, 95, 57],
+         [114, 421, 9, 8], [129, 208, 50, 24], [149, 454, 43, 15],
+         [214, 488, 11, 10], [221, 310, 33, 48], [273, 464, 42, 37],
+         [288, 240, 20, 9], [349, 337, 33, 55], [380, 392, 100, 77],
+         [422, 110, 20, 17], [509, 345, 17, 23], [515, 240, 10, 9]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/prison/before.png"]
+areas = [[115, 299, 12, 56], [140, 278, 71, 39], [166, 312, 3, 3],
+         [234, 193, 13, 7], [230, 200, 21, 31], [205, 232, 48, 32],
+         [205, 264, 41, 32], [206, 296, 45, 32], [234, 328, 12, 32],
+         [234, 360, 17, 32], [288, 240, 20, 9], [320, 250, 32, 46],
+         [331, 92, 5, 5], [344, 97, 2, 4], [370, 95, 1, 1],
+         [419, 205, 59, 57], [480, 306, 13, 12]]
+reason = """The river, the monolith, the lava and other animated objects of \
+the south-east in another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/prison/freed.png"]
+areas = [[68, 299, 59, 56], [140, 278, 71, 39], [145, 8, 23, 32],
+         [166, 312, 3, 3], [192, 80, 39, 14], [234, 193, 13, 7],
+         [230, 200, 21, 31], [205, 232, 48, 32], [205, 264, 41, 32],
+         [206, 296, 45, 32], [234, 328, 12, 32], [234, 360, 17, 32],
+         [227, 52, 13, 13], [291, 8, 55, 32], [272, 40, 108, 32],
+         [331, 72, 51, 29], [276, 240, 20, 9], [288, 208, 19, 9],
+         [320, 250, 32, 46], [419, 205, 59, 57], [480, 304, 29, 21],
+         [493, 28, 31, 34], [512, 335, 31, 20], [522, 93, 12, 38],
+         [530, 352, 30, 40], [540, 147, 31, 195]]
+reason = "The same and more of them."
+
+[[pictures]]
+files = ["800x600-mode*/university-visit/quick-view.png",
+         "800x600-mode*/mod-save/quick-view.png"]
+areas = [[276, 240, 20, 9], [298, 166, 15, 9]]
+reason = "The hero's flag and the light in the idol in another phase."
+
+# ----------------------------------------------------------------- town
+
+[[pictures]]
+files = ["800x600-mode*/adventure-screens/town.png",
+         "800x600-mode*/town-keys/town.png",
+         "800x600-mode*/town-keys/tavern.png",
+         "800x600-mode*/tavern-invite/tavern.png",
+         "800x600-mode*/tavern-invite/invite-first.png",
+         "800x600-mode*/tavern-invite/invite-last.png",
+         "800x600-mode*/tavern-invite/second-offer.png",
+         "800x600-mode*/tavern-invite/after-hire.png",
+         "800x600-mode*/hire-scout/tavern.png",
+         "800x600-mode*/hire-scout/hired.png"]
+areas = [[44, 114, 32, 48], [10, 212, 186, 74]]
+reason = "The town's waterfall and the hall's flags in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/town-keys/town.png",
+         "1024x768-mode*/town-keys/tavern.png"]
+areas = [[156, 198, 32, 48], [122, 296, 186, 74]]
+reason = "The town's waterfall and the hall's flags in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/town-keys/tavern.png",
+         "800x600-mode*/tavern-invite/tavern.png",
+         "800x600-mode*/tavern-invite/invite-first.png",
+         "800x600-mode*/tavern-invite/invite-last.png",
+         "800x600-mode*/tavern-invite/second-offer.png",
+         "800x600-mode*/tavern-invite/after-hire.png"]
+areas = [[272, 104, 256, 120]]
+reason = "The tavern's film, which plays by the real clock."
+
+[[pictures]]
+files = ["1024x768-mode*/town-keys/tavern.png"]
+areas = [[384, 188, 256, 120]]
+reason = "The tavern's film, which plays by the real clock."
+
+# The town moves by the real clock. The areas below hold every pixel that some
+# frame of a building's sprite changes, for the buildings the town has; the
+# place of a window over the town is left out of them, so it is compared.
+
+[[pictures]]
+files = ["800x600-mode*/dismiss-hero/town.png",
+         "800x600-mode*/town-army/*.png",
+         "800x600-mode*/town-chat/*.png"]
+areas = [[48, 112, 32, 48], [32, 144, 48, 16], [96, 208, 96, 64],
+         [0, 224, 80, 16], [16, 240, 64, 16], [48, 256, 32, 32]]
+reason = """The waterfall and the hall's flags of the starting Castle in \
+another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/dismiss-hero/hero-screen.png"]
+areas = [[48, 112, 16, 48], [32, 144, 32, 16], [0, 224, 64, 16],
+         [16, 240, 48, 16], [48, 256, 16, 32]]
+reason = """What the hero screen leaves of the town's waterfall and flags \
+in another phase."""
+
+[[pictures]]
+files = ["800x600-mode*/castle-gate/town.png"]
+areas = [[320, 0, 48, 16], [400, 0, 96, 48], [512, 0, 16, 48],
+         [544, 0, 80, 32], [624, 0, 16, 16], [336, 16, 16, 16],
+         [384, 16, 240, 16], [496, 32, 96, 16], [720, 48, 48, 112],
+         [704, 80, 64, 80], [768, 112, 16, 112], [320, 128, 48, 48],
+         [688, 144, 32, 80], [736, 160, 48, 64], [224, 192, 48, 32],
+         [272, 208, 16, 32], [640, 208, 48, 32], [256, 224, 16, 48],
+         [208, 240, 64, 32], [304, 240, 16, 48], [736, 240, 48, 48],
+         [288, 256, 32, 32], [208, 272, 32, 32], [640, 272, 48, 32]]
+reason = "The Inferno town's fires in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/castle-gate/gate.png",
+         "800x600-mode*/castle-gate/own-town-marked.png"]
+areas = [[320, 0, 48, 12], [448, 0, 16, 12], [544, 0, 14, 12],
+         [560, 0, 64, 32], [624, 0, 16, 12], [558, 12, 66, 20],
+         [558, 32, 34, 16], [720, 48, 48, 112], [704, 80, 64, 80],
+         [768, 112, 16, 112], [688, 144, 32, 80], [736, 160, 48, 64],
+         [640, 208, 48, 32], [208, 240, 25, 64], [736, 240, 48, 48],
+         [640, 272, 48, 32]]
+reason = """The Inferno town's fires round the list of towns in another \
+phase."""
+
+[[pictures]]
+files = ["800x600-mode*/transformer/town.png"]
+areas = [[16, 0, 208, 16], [64, 16, 160, 16], [96, 32, 128, 16],
+         [112, 48, 112, 16], [144, 64, 80, 16], [336, 64, 32, 48],
+         [176, 80, 32, 16], [448, 80, 64, 32], [320, 96, 48, 16],
+         [464, 112, 32, 16], [400, 240, 80, 48], [448, 288, 32, 16],
+         [672, 288, 128, 48], [656, 304, 144, 32], [688, 336, 112, 16],
+         [720, 352, 80, 16], [768, 368, 32, 6]]
+reason = "The Necropolis's smoke and lights in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/transformer/transformer.png",
+         "800x600-mode*/transformer/joined.png",
+         "800x600-mode*/transformer/moved*.png",
+         "800x600-mode*/transformer/transformed.png"]
+areas = [[16, 0, 208, 16], [64, 16, 160, 16], [100, 32, 124, 16],
+         [112, 48, 112, 16], [144, 64, 80, 3], [700, 288, 100, 64],
+         [720, 352, 80, 16], [768, 368, 32, 6]]
+reason = "The Necropolis's smoke round the window in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/university/*.png"]
+areas = [[336, 0, 96, 112], [448, 0, 64, 112], [48, 16, 160, 48],
+         [43, 24, 5, 40], [106, 128, 6, 8], [304, 16, 296, 80],
+         [600, 16, 8, 48], [32, 32, 176, 16],
+         [656, 48, 48, 64], [96, 64, 64, 64], [640, 64, 80, 48],
+         [624, 80, 96, 16], [320, 96, 208, 16], [640, 112, 16, 16],
+         [688, 112, 16, 16], [112, 128, 24, 48], [144, 128, 16, 64],
+         [96, 144, 112, 32], [448, 144, 64, 48], [272, 160, 48, 47],
+         [128, 176, 64, 16], [320, 176, 16, 31], [688, 176, 32, 80],
+         [448, 192, 48, 15], [720, 208, 64, 48], [672, 224, 112, 16],
+         [784, 240, 16, 16], [720, 288, 80, 48], [736, 336, 16, 16],
+         [768, 336, 16, 16]]
+reason = """The Conflux's sky, fire and water round the window in another \
+phase."""
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/town.png"]
+areas = [[640, 148, 112, 64], [160, 196, 32, 48], [144, 228, 48, 16],
+         [384, 276, 144, 64], [816, 276, 96, 32], [208, 292, 96, 96],
+         [160, 308, 32, 32], [864, 308, 48, 16], [176, 340, 16, 32]]
+reason = "The Castle's flags, lights and waterfall in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/thieves-guild.png"]
+areas = [[880, 276, 32, 48]]
+reason = "What the guild's window leaves of the town, in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/castle.png"]
+areas = [[281, 110, 100, 120], [675, 110, 100, 120], [281, 243, 100, 120],
+         [675, 243, 100, 120], [281, 376, 100, 120], [675, 376, 100, 120],
+         [477, 509, 100, 120]]
+reason = """The creatures of the seven dwellings in another phase of their \
+animation."""
+
+# Slips of the mod in the town's windows that our game does not repeat.
+
+[[pictures]]
+files = ["800x600-mode*/castle-gate/town.png",
+         "800x600-mode*/town-army/swapped.png",
+         "800x600-mode*/transformer/town.png"]
+areas = [[312, 558, 124, 13]]
+reason = """The mod's slip: its closed chat line is an empty strip over the \
+status line, and the text goes whenever the town is drawn again. Ours \
+stays."""
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/thieves-guild.png"]
+areas = [[478, 665, 67, 13]]
+reason = "The town's status line under the guild's window, as above."
+
+[[pictures]]
+files = ["800x600-mode*/altar/scroll-in-hand.png"]
+areas = [[117, 134, 44, 44]]
+reason = """The mod's slip: no mark on a slot that fits the scroll in hand when \
+it holds a scroll itself."""
+
+[[pictures]]
+files = ["800x600-mode*/altar/all-but-scroll.png"]
+areas = [[115, 184, 94, 146], [379, 448, 43, 34], [398, 498, 6, 10]]
+reason = """The mod's slip: All Artifacts passes the artifact of the fifth slot \
+through the hand, and the marks for the scroll that is there, its picture and \
+its value go."""
+
+[[pictures]]
+files = ["800x600-mode*/altar/scroll-put-back.png"]
+areas = [[161, 542, 6, 10]]
+reason = """The mod's slip: the scroll took over the value of that artifact, \
+which goes off the total when the scroll is put back."""
+
+[[pictures]]
+files = ["800x600-mode*/altar/artifacts-again.png"]
+areas = [[143, 356, 217, 42]]
+reason = """The mod's slip: the wheel turned the hidden backpack while creatures \
+were offered."""
+
+[[pictures]]
+files = ["800x600-mode*/tavern-invite/invite-last.png"]
+areas = [[403, 488, 3, 3]]
+reason = """The mod's slip: three dark pixels of the pressed arrow stay beside \
+it until the window is drawn again."""
+
+[[pictures]]
+files = ["800x600-mode*/tavern-invite/second-offer.png"]
+areas = [[417, 476, 46, 30], [334, 529, 129, 13]]
+reason = """The mod's slip: the key 2 keeps the hero invited in place of the \
+first offer. With ours the invitation starts again, as after a click."""
+
+[[pictures]]
+files = ["800x600-mode*/market-sell/market.png"]
+areas = [[328, 523, 64, 32]]
+reason = """The button for the most: TPMrkB.def and TPMrkBu6.def have \
+different pictures of one name. The mod, as the original, draws the one \
+loaded first; new-world draws each file's own."""
+
+# --------------------------------------------------------------- battle
+
+[[pictures]]
+files = ["1024x768-mode*/combat/*.png", "1024x768-mode*/combat-spellbook/*.png"]
+areas = [[103, 616, 5, 19]]
+reason = """The mod's slip: it draws the panel's empty message strip once in \
+the wrong place, and these five columns of it stay beside the battle's \
+window."""
+
+[[pictures]]
+files = ["1024x768-mode*/combat/*.png"]
+areas = [[219, 643, 13, 14], [419, 643, 13, 14], [619, 643, 13, 14]]
+reason = """The mod's slip: the transparent pixels of the Pikeman's portrait in \
+the queue show the portraits before it in the set."""
+
+[[pictures]]
+files = ["1024x768-mode0/combat/*.png"]
+areas = [[241, 644, 2, 2], [441, 644, 2, 2], [641, 644, 2, 2],
+         [272, 642, 18, 18], [472, 642, 18, 18], [672, 642, 18, 18]]
+reason = """The mod's slip: a dark blue of the queue's portraits counts as \
+transparent in the 16-bit modes."""
+
+[[pictures]]
+files = ["1024x768-mode*/combat/battle.png",
+         "1024x768-mode*/combat/shift-*.png"]
+areas = [[138, 82, 24, 22], [184, 166, 88, 116], [188, 446, 72, 88],
+         [800, 186, 60, 98], [800, 440, 60, 98]]
+reason = """The hero's flag, the four stacks and the glow round the acting \
+one in another phase of their animation."""
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/panel.png"]
+areas = [[26, 20, 24, 22], [72, 104, 88, 116], [76, 384, 72, 88],
+         [688, 124, 60, 98], [688, 378, 60, 98]]
+reason = """The hero's flag, the four stacks and the glow round the acting \
+one in another phase of their animation."""
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/messages.png",
+         "800x600-mode*/combat-small/wheel-*.png"]
+areas = [[26, 20, 24, 22], [72, 104, 88, 116], [76, 384, 72, 88],
+         [424, 124, 60, 98], [446, 418, 60, 98]]
+reason = "The same after two rounds, with the enemy's stacks nearer."
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/log.png"]
+areas = [[26, 20, 24, 22]]
+reason = "The hero's flag beside the log in another phase of its animation."
+
+[[pictures]]
+files = ["1024x768-mode*/combat-spellbook/*.png"]
+areas = [[138, 82, 24, 24]]
+reason = "The hero's flag above the book in another phase of its animation."
+
+[[pictures]]
+files = ["1024x768-mode*/combat/log.png"]
+areas = [[138, 82, 24, 22], [828, 186, 32, 98], [828, 440, 32, 98]]
+reason = """The hero's flag and what the log leaves of the enemy's stacks, \
+its shadow over them, in another phase of their animation. Under the log \
+the battle stands still in both."""
+
+# --------------------------------------- the display (NAME.screen.png)
+
+[[pictures]]
+files = ["1024x768-mode*-on-1600x1200/*-filters/*.screen.png",
+         "1024x768-mode*-on-1600x1200/window/main-menu.screen.png",
+         "1024x768-mode*-on-1600x1200/window/new-game.screen.png",
+         "1024x768-mode*-on-1600x1200/window/full-screen.screen.png"]
+areas = [[166, 124, 22, 22], [166, 702, 22, 22]]
+reason = """The menus' background film, as above, scaled, with the pixels \
+a filter mixes with it."""
+
+[[pictures]]
+files = ["800x600-mode*-on-1200x900/*-filters/*.screen.png"]
+areas = [[0, 0, 11, 12], [0, 550, 11, 18]]
+reason = "The same without the space beside the menu."
+
+[[pictures]]
+files = ["1024x768-mode*/window/in-window.screen.png"]
+areas = [[116, 503, 4, 4], [116, 133, 4, 4]]
+reason = "The menus' background film, as above, in the window."
+
+[[pictures]]
+files = ["1024x768-mode5-on-1600x1200/window/in-window.screen.png"]
+areas = [[700, 594, 122, 110]]
+reason = """The Back button: in the window the display's pointer lies on it, \
+and the mod lights it. Ours goes by the test driver's pointer, which stays \
+in the middle of the game's picture."""
+
+[[pictures]]
+files = ["1024x768-mode3-on-1600x1200/window/full-screen.screen.png",
+         "1024x768-mode6-on-1600x1200/window/full-screen.screen.png"]
+areas = [[1092, 857, 180, 166]]
+reason = """The Back button again: the mod lit it when the window became \
+full screen, by the pointer's place in the window, and nothing has moved the \
+pointer since."""
+
+[[pictures]]
+files = ["1024x768-mode1/window/main-menu.screen.png",
+         "1024x768-mode1/window/new-game.screen.png",
+         "1024x768-mode1/window/full-screen.screen.png"]
+areas = [[112, 454, 4, 4], [112, 84, 4, 4]]
+reason = "The menus' background film, as above."
+
+[[pictures]]
+files = ["1024x768-mode5-on-1600x1200/*.screen.png"]
+areas = [[800, 600, 16, 28]]
+reason = """The pointer, a Windows cursor in the middle of the display: \
+the mod's display was saved without it."""
+
+# The edges of a filtered picture. Ours repeats the last pixels there.
+
+[[pictures]]
+files = ["800x600-mode5-on-1200x900/gdi-filters/filter-[1-5].screen.png"]
+areas = [[1197, 0, 3, 900], [0, 897, 1200, 3]]
+reason = """The mod's slip: its filters blend the last columns and rows with \
+the black beyond the picture, or leave them as the filter before drew them."""
+
+[[pictures]]
+files = ["800x600-mode5-on-1200x900/gdi-filters/filter-[35].screen.png"]
+areas = [[0, 0, 1200, 1], [0, 0, 1, 900]]
+reason = """The mod's slip: these two never draw the first row and column, \
+which show the filter before."""
+
+[[pictures]]
+files = ["1024x768-mode5-on-1600x1200/gdi-filters/filter-[35].screen.png"]
+areas = [[1596, 0, 3, 1]]
+reason = "The same first row."
+
+[[pictures]]
+files = ["800x600-mode6-on-1200x900/opengl-filters/filter-*.screen.png"]
+areas = [[1196, 0, 4, 900], [0, 897, 1200, 3]]
+reason = """The mod's slip: the filters blend the last columns and rows with \
+the empty part of its larger texture."""
+
+[[pictures]]
+files = ["800x600-mode5-on-1200x900/*.screen.png"]
+areas = [[600, 450, 16, 28]]
+reason = "The pointer, as above."
+
+[[pictures]]
+files = ["1024x768-mode1/*.screen.png"]
+areas = [[512, 384, 16, 28]]
+reason = """The pointer, a Windows cursor in the middle of the display: \
+the mod's display was saved without it."""
+
+# --------------------------------------------------------- window lists
+
+[[windows]]
+files = ["1024x768-mode*.txt"]
+hd = "window TAdventureMapWindow 0 0 800 600"
+ours = "window TAdventureMapWindow 0 0 1024 768"
+reason = """The mod keeps the map's window at 800 x 600 and draws past it; \
+ours is as large as the screen."""
+
+[[windows]]
+files = ["1024x768-mode5/combat/log-windows.txt"]
+hd = "window HD_SOD.dll+154dcc"
+ours = "window TDialogBox"
+reason = "The combat log is a class of the mod's own."
+
+[[windows]]
+files = ["1024x768-mode0/combat/log-windows.txt"]
+hd = "window ?:2184dcc"
+ours = "window TDialogBox"
+reason = "The combat log is a class of the mod's own."

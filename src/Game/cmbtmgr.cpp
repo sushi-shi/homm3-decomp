@@ -9,6 +9,8 @@
 #include "bitmap816.h"
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
+#include "hdoptions.h"
+#include "mainmenu.h"
 #include "creaturetype.h"
 #include "csprite.h"
 #include "drawing.h"
@@ -22,6 +24,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "mapcell.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "monframeinfo.h"
 #include "mousemgr.h"
@@ -39,6 +42,8 @@
 #include "wingraph.h"
 #include "winmgr.h"
 #include "Platform/Random.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // One hex per grid row. The Fortress moat extends one more hex toward
 // the attackers, to the left of the usual moat.
@@ -655,13 +660,13 @@ const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = 
 
 // These clipping rectangles include their right and bottom edges.
 const SLimitData combatManager::CombatAreaLimits(
-    0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
+    0, 0, LAYOUT_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
 const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
 const SLimitData combatManager::LeftHeroLimits(0, 16, 57, 127);
 const SLimitData combatManager::RightHeroLimits(
-    SCREEN_WIDTH - 59, 16, SCREEN_WIDTH - 1, 127);
+    LAYOUT_WIDTH - 59, 16, LAYOUT_WIDTH - 1, 127);
 const SLimitData combatManager::MainBuildingLimits(
-    SCREEN_WIDTH - 58, 160, SCREEN_WIDTH - 1, 337);
+    LAYOUT_WIDTH - 58, 160, LAYOUT_WIDTH - 1, 337);
 const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
 combatManager::combatManager()
@@ -680,6 +685,8 @@ combatManager::combatManager()
     fortificationLevel = eFortificationNone;
     bCombatShowIt = 0;
     netMsgHandlerPause = NULL;
+    m_replayOffered = false;
+    m_replayChosen = false;
 }
 
 // The archer owns two sprite handles. Their constructors and destructors
@@ -714,28 +721,52 @@ bool combatManager::LoadWallTraitsTable()
     return true;
 }
 
+// The opening fanfares are battle00.wav to battle07.wav. The battle's
+// music waits for the fanfare at most this long.
+static const i32 FANFARE_COUNT = 8;
+static const i32 FANFARE_WAIT_MS = 10000;
+// How long the hint about the tactics phase stays up.
+static const i32 PLACEMENT_HELP_MS = 10000;
+
 // Quick combat skips the visible setup, including the code that restores
 // the mouse hex setting and releases the lock on pointer changes.
+//
+// Retail bug: "Show Combat Mouse Hex" is switched off here and back on only
+// in the visible setup, so a quick battle leaves the option off for good,
+// and saved so. The HD edition leaves the option alone.
 i32 combatManager::Open(i32 newPriority)
 {
+    m_quickFinish = false;
+    m_pointerStack = NULL;
+    m_hoverRangeStack = NULL;
+    m_rangeKeyHeld = false;
     gpMouseManager->bNoChangePointer = 1;
+    const bool keepMouseHex = gHDOptions.active;
     i32 iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
-    gConfig.bCombatShowMouseHex = 0;
+    if (!keepMouseHex)
+        gConfig.bCombatShowMouseHex = false;
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
+    // The HD edition keeps the fanfare, to start the battle's music once
+    // it has ended, and opens the battle while it plays.
     SAMPLE2 sample2;
     if (!IsQuickCombat()) {
         char tempText[20];
         sprintf(tempText,
                 "battle%02d.wav",
-                Random(1, 8) - 1);
-        sample2 = LoadPlaySample(tempText);
+                DisplayRandom(1, FANFARE_COUNT) - 1);
+        if (SoundsPlayWithoutWaiting())
+            sample2 = LoadPlaySampleOn(tempText, SOUND_CHANNEL_EFFECTS);
+        else
+            sample2 = LoadPlaySample(tempText);
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     }
 
-    SaveScreenPreGrid = new Bitmap16Bit(SCREEN_WIDTH, COMBAT_AREA_HEIGHT);
-    SaveScreenPostGrid = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
+    // The HD layouts make the battle window taller for their panel.
+    TCombatWindow::PlaceBattleWindow(TCombatWindow::ChooseLayout());
+    SaveScreenPreGrid = new Bitmap16Bit(LAYOUT_WIDTH, COMBAT_AREA_HEIGHT);
+    SaveScreenPostGrid = new Bitmap16Bit(LAYOUT_WIDTH, gScreen.battleHeight);
     combatMouseBackground = new Bitmap16Bit(
         COMBAT_MOUSE_HEX_COUNT * (COMBAT_HEX_WIDTH + 1), COMBAT_HEX_HEIGHT);
 
@@ -802,18 +833,23 @@ i32 combatManager::Open(i32 newPriority)
         platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
         platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpWindowManager->UpdateScreen();
-        gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
+        if (!keepMouseHex)
+            gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
         gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
-        WaitEndSample(sample2, 10000);
+        if (!SoundsPlayWithoutWaiting())
+            WaitEndSample(sample2, FANFARE_WAIT_MS);
 
         char tempName[100];
         sprintf(tempName,
                 "combat%02d",
-                SRandom(1, 4));
-        gpSoundManager->StartMP3(tempName);
+                DisplayRandom(1, BATTLE_MUSIC_COUNT));
+        if (SoundsPlayWithoutWaiting())
+            gpSoundManager->QueueMP3AfterSample(sample2, tempName, FANFARE_WAIT_MS);
+        else
+            gpSoundManager->StartMP3(tempName);
     }
 
     glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] = GameTime::Get();
@@ -833,23 +869,37 @@ i32 combatManager::Open(i32 newPriority)
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !IsQuickCombat()) {
-        NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
-                            NORMAL_DIALOG_DEFAULT, 10000);
+        // A player who skips object messages is not shown the hint
+        // either; it is spent all the same.
+        if (!advManager::ObjectMessagesInPanel())
+            NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
+                                NORMAL_DIALOG_DEFAULT, PLACEMENT_HELP_MS);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 
     chatMan.ResumeTimeOuts();
     netMsgHandlerPause = new CNetMsgHandlerPause();
     NextArmy(false);
+    if (mainWindow) {
+        mainWindow->UpdateBattleQueue();
+        mainWindow->ShowHeroPanels();
+    }
     return 0;
 }
 
 void combatManager::Close()
 {
+    // A battle finished with Q gives the quick combat setting back.
+    if (m_quickFinish) {
+        gConfig.QuickCombat = m_quickCombatBeforeFinish;
+        m_quickFinish = false;
+    }
     if (!IsQuickCombat())
-        gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
+        gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true,
+                                    FADE_ONLY_WITHOUT_HD);
 
     giCycleType = COLOR_CYCLE_NORMAL;
+    gpSoundManager->CancelQueuedMP3();
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
     if (combatMouseBackground)
@@ -868,10 +918,27 @@ void combatManager::Close()
     bCombatShowIt = 0;
 }
 
+// One of the HD edition's pictures, or NULL when its data folder (or the
+// edition) lacks it.
+static Bitmap816* LoadHDPicture(const char* name)
+{
+    if (!gHDOptions.active)
+        return NULL;
+    std::string bmpName = name;
+    const u32 extensionLength = 3;
+    bmpName.replace(bmpName.size() - extensionLength, extensionLength, "bmp");
+    if (!ResourceManager::FindOverrideFile(name)
+        && !ResourceManager::FindOverrideFile(bmpName.c_str()))
+        return NULL;
+    return ResourceManager::GetBitmap816(name);
+}
+
 void combatManager::LoadIcons()
 {
     CombatCellGrid = ResourceManager::GetBitmap816(
         "ccellgrd.pcx");
+    m_rangeShade = LoadHDPicture("CCNSShd.pcx");
+    m_hoverRangeShade = LoadHDPicture("CCNSSh2.pcx");
     CombatCellShaded = ResourceManager::GetBitmap816(
         "ccellshd.pcx");
     NumberWindow = ResourceManager::GetBitmap816(
@@ -906,7 +973,7 @@ void combatManager::LoadIcons()
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == COMBAT_ATTACKER
                 ? "CmFlagL.def"
                 : "CmFlagR.def");
-            SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
+            SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette16(),
                 iPlayer[side]);
         } else {
             cmbtHero[side] = NULL;
@@ -917,6 +984,8 @@ void combatManager::LoadIcons()
 
 void combatManager::FreeIcons()
 {
+    ResourceManager::Dispose(m_rangeShade);
+    ResourceManager::Dispose(m_hoverRangeShade);
     i32 group;
     for (group = 0; group < kNumWallSections; ++group) {
         for (i32 icon = 0; icon < MAX_WALL_LEVELS; ++icon) {
@@ -1400,7 +1469,8 @@ void combatManager::DetermineCombatTerrain()
                 && EventCell->is_trigger)) {
         terrain = eTerrainWater;
         OnBoats = true;
-    } else if (map_point.z > 0) {
+    } else if (map_point.z > MAP_LEVEL_SURFACE && !gMirroredMap.active) {
+        // The underground of a mirrored map is open land.
         terrain = eTerrainSubterranean;
     } else if (EventCell->get_map_object() == MINE
             && EventCell->is_trigger
@@ -1458,7 +1528,10 @@ const char* combatManager::GetBackgroundName()
         NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
         "CmBkRK.pcx", "CmBkMC.pcx"
     };
-    // Water uses separate boat and deck images. Rock has no background.
+    // Water normally uses the boat and deck images above. A water battle
+    // that still reaches this table (a hero on water without the boat
+    // flag) shows the deck; the original had no name there and the
+    // battle screen asked for a null picture. Rock has no background.
     static const char* const CombatBkgNames[kNumTerrainTypes][3] = {
         { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
         { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
@@ -1468,7 +1541,7 @@ const char* combatManager::GetBackgroundName()
         { "CmBkRgh.pcx", "CmBkRgh.pcx", "CmBkRgh.pcx" },
         { "CmBkSub.pcx", "CmBkSub.pcx", "CmBkSub.pcx" },
         { "CmBkLava.pcx", "CmBkLava.pcx", "CmBkLava.pcx" },
-        { NULL, NULL, NULL },
+        { "CmBkDeck.pcx", "CmBkDeck.pcx", "CmBkDeck.pcx" },
         { NULL, NULL, NULL }
     };
     const char* background;
@@ -1674,25 +1747,131 @@ bool combatManager::check_fear(army* selected)
 bool combatManager::moves_first(
     const army* incumbent, const army* candidate)
 {
-    if (incumbent->Is(creatureMorale) != (candidate->Is(creatureMorale)))
-        return incumbent->Is(creatureMorale);
+    TTurnOrderKey first = {
+        incumbent->Is(creatureMorale), incumbent->armyType,
+        incumbent->GetSpeed(), incumbent->group, incumbent->index
+    };
+    TTurnOrderKey second = {
+        candidate->Is(creatureMorale), candidate->armyType,
+        candidate->GetSpeed(), candidate->group, candidate->index
+    };
+    return acts_first(first, second, in_second_phase, currArmyGroup);
+}
 
-    if ((incumbent->armyType == eCreatureArrowTower)
-        != (candidate->armyType == eCreatureArrowTower))
-        return incumbent->armyType == eCreatureArrowTower;
+bool combatManager::acts_first(const TTurnOrderKey& incumbent,
+                               const TTurnOrderKey& candidate,
+                               bool secondPhase, ECombatSide lastGroup)
+{
+    if (incumbent.morale != candidate.morale)
+        return incumbent.morale;
 
-    if ((incumbent->armyType == eCreatureCatapult)
-        != (candidate->armyType == eCreatureCatapult))
-        return incumbent->armyType == eCreatureCatapult;
+    if ((incumbent.type == eCreatureArrowTower)
+        != (candidate.type == eCreatureArrowTower))
+        return incumbent.type == eCreatureArrowTower;
 
-    if (incumbent->GetSpeed() != candidate->GetSpeed()) {
-        if (in_second_phase)
-            return incumbent->GetSpeed() < candidate->GetSpeed();
-        return incumbent->GetSpeed() > candidate->GetSpeed();
+    if ((incumbent.type == eCreatureCatapult)
+        != (candidate.type == eCreatureCatapult))
+        return incumbent.type == eCreatureCatapult;
+
+    if (incumbent.speed != candidate.speed) {
+        if (secondPhase)
+            return incumbent.speed < candidate.speed;
+        return incumbent.speed > candidate.speed;
     }
-    if (incumbent->group != candidate->group)
-        return incumbent->group != currArmyGroup;
-    return incumbent->index < candidate->index;
+    if (incumbent.group != candidate.group)
+        return incumbent.group != lastGroup;
+    return incumbent.index < candidate.index;
+}
+
+// NextArmy run over a copy of each stack's turn flags. The current stack
+// has its turn first. A new round clears the flags and counts the spells
+// down (GetSpeedInRound and the like). Stacks that NextArmy would pass
+// over are left out: the incapacitated, the dead and the ammo cart.
+void combatManager::PredictTurnOrder(std::vector<TPredictedTurn>& turns,
+                                     u32 count)
+{
+    // A round in which no stack can act still ends, so give up only
+    // well past what a queue can show.
+    const i32 lastRound = 2 * static_cast<i32>(count) + 2;
+    u32 flags[NUM_SIDES][MAX_COMBAT_ARMIES + 1];
+    const u32 turnFlags = creatureDone | creatureWaiting | creatureMorale;
+    // A round's two phases: the stacks in their order, then those that waited.
+    const i32 orderPhase = 1;
+    const i32 waitPhase = 2;
+    i32 group;
+    i32 i;
+
+    turns.clear();
+    for (group = 0; group < NUM_SIDES; group++) {
+        for (i = 0; i < numArmies[group]; i++)
+            flags[group][i] = Armies[group][i].sMonInfo.attributes & turnFlags;
+    }
+
+    ECombatSide lastGroup = currArmyGroup;
+    bool secondPhase = in_second_phase;
+    if (currArmyIndex >= 0 && currArmyIndex < numArmies[currArmyGroup]) {
+        army* current = get_current_army();
+        if (current->IsPresentInRound(TPredictedTurn::THIS_ROUND)) {
+            TPredictedTurn turn = { current, TPredictedTurn::THIS_ROUND };
+            turns.push_back(turn);
+            flags[currArmyGroup][currArmyIndex] |= creatureDone;
+        }
+        // After the attacker's catapult NextArmy continues as if the
+        // defender had acted.
+        if (current->armyType == eCreatureCatapult && currArmyGroup == COMBAT_ATTACKER)
+            lastGroup = COMBAT_DEFENDER;
+    }
+
+    for (i32 roundsAhead = 0; roundsAhead <= lastRound && turns.size() < count; roundsAhead++) {
+        if (roundsAhead > 0) {
+            secondPhase = false;
+            for (group = 0; group < NUM_SIDES; group++) {
+                for (i = 0; i < numArmies[group]; i++)
+                    flags[group][i] = 0;
+            }
+        }
+        for (i32 phase = secondPhase + orderPhase; phase <= waitPhase && turns.size() < count;
+             phase++) {
+            for (;;) {
+                army* best = NULL;
+                TTurnOrderKey bestKey = { false, eCreatureNone, 0, COMBAT_ATTACKER, 0 };
+                for (group = 0; group < NUM_SIDES; group++) {
+                    for (i = 0; i < numArmies[group]; i++) {
+                        army* stack = &Armies[group][i];
+                        if (flags[group][i] & (creatureDone | creatureWaiting))
+                            continue;
+                        if (!stack->IsPresentInRound(roundsAhead)
+                            || stack->IsIncapacitatedInRound(roundsAhead)
+                            || stack->armyType == eCreatureAmmoCart)
+                            continue;
+                        TTurnOrderKey key = {
+                            (flags[group][i] & creatureMorale) != 0, stack->armyType,
+                            stack->GetSpeedInRound(roundsAhead), stack->group, stack->index
+                        };
+                        if (best && acts_first(bestKey, key, secondPhase, lastGroup))
+                            continue;
+                        best = stack;
+                        bestKey = key;
+                    }
+                }
+                if (!best || turns.size() >= count)
+                    break;
+                TPredictedTurn turn = { best, roundsAhead };
+                turns.push_back(turn);
+                flags[best->group][best->index] |= creatureDone;
+                lastGroup = best->armyType == eCreatureCatapult
+                    && best->group == COMBAT_ATTACKER
+                    ? COMBAT_DEFENDER : best->group;
+            }
+            if (phase == orderPhase) {
+                secondPhase = true;
+                for (group = 0; group < NUM_SIDES; group++) {
+                    for (i = 0; i < numArmies[group]; i++)
+                        flags[group][i] &= ~creatureWaiting;
+                }
+            }
+        }
+    }
 }
 
 // Choose a stack from the first phase before releasing those that waited.
@@ -2431,6 +2610,14 @@ void combatManager::RemoveObstacle(i32 index)
     // The entry stays in the list. Stop its countdown (ResetRound).
     obstacle->duration = 0;
 #endif
+    // A Fire Wall or Force Field removed by Remove Obstacle kept its
+    // duration, so the round countdown removed it a second time, clearing
+    // cells another obstacle may hold by then and playing its dispel over
+    // an empty spot; the original could crash there. With HD+ a removed
+    // obstacle no longer counts down.
+    const i32 noCountdown = -1;
+    if (gHDOptions.hdPlus)
+        obstacle->duration = noCountdown;
 }
 
 void combatManager::InitializeArchers()
@@ -2514,10 +2701,10 @@ void combatManager::MakeCreaturesVanish()
     }
 
     if (!IsQuickCombat()) {
-        gpWindowManager->SaveFizzleSourceX(x, y, width, height);
+        gpWindowManager->SaveFizzleSourceX(OnBattleScreen(x, y, width, height));
         DrawFrame(false, false, true);
         gpWindowManager->FizzleForwardX(
-            x, y, width, height,
+            OnBattleScreen(x, y, width, height),
             static_cast<i32>(
                 150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
     }
@@ -2722,6 +2909,7 @@ bool combatManager::InLineOfSight(i32 sourceIndex, i32 destIndex) const
 void combatManager::ShootBallisticMissile(i32 startX, i32 startY, i32 destX,
                                           i32 destY, const CSprite* missile)
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
 
@@ -2758,15 +2946,15 @@ void combatManager::ShootBallisticMissile(i32 startX, i32 startY, i32 destX,
                 startY + step * (deltaY - (nframes - step) * flatness)
                 / nframes);
         }
-        saved.Grab(gpWindowManager->screenBitmap, x, y);
+        saved.Grab(&field, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->screenBitmap, x, y, false, true);
+                      &field, x, y, false, true);
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
-        gpWindowManager->UpdateScreen(update_area);
+        UpdateBattle(update_area);
         redraw_check::buffer("missile", true);
         saved.Draw(0, 0, width, height,
-                   gpWindowManager->screenBitmap, x, y, false);
+                   &field, x, y, false);
         ++frame;
         if (frame >= missile->GetNumFrames())
             frame = 0;
@@ -2780,6 +2968,7 @@ void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
                                          const float* angles,
                                          const char* const* file_names)
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
 
@@ -2836,19 +3025,19 @@ void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
         u32 next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       gpWindowManager->screenBitmap, x, y, false);
+                       &field, x, y, false);
             update_area = SLimitData(
                 x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(gpWindowManager->screenBitmap, x, y);
+        saved.Grab(&field, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->screenBitmap, x, y, flipped, true);
+                      &field, x, y, flipped, true);
         update_area.Include(SLimitData(
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
-        gpWindowManager->UpdateScreen(update_area);
+        UpdateBattle(update_area);
         redraw_check::buffer("missile", true);
         ++frame;
         if (frame >= missile->GetNumFrames())
@@ -2860,8 +3049,8 @@ void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
     // original draws the memory of a background that it never saved.
     if (nframes > 0)
         saved.Draw(0, 0, width, height,
-                   gpWindowManager->screenBitmap, x, y, false);
-    gpWindowManager->UpdateScreen(x, y, width, height);
+                   &field, x, y, false);
+    UpdateBattle(x, y, width, height);
     redraw_check::combatScreen("missile");
     ResourceManager::Dispose(missile);
 }
@@ -2870,6 +3059,7 @@ void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
 void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
                                  const float* angles, const CSprite* missile)
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
 
@@ -2923,17 +3113,17 @@ void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
         u32 next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       gpWindowManager->screenBitmap, x, y, false);
+                       &field, x, y, false);
             update_area = SLimitData(x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(gpWindowManager->screenBitmap, x, y);
+        saved.Grab(&field, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->screenBitmap, x, y, flipped, true);
+                      &field, x, y, flipped, true);
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
-        gpWindowManager->UpdateScreen(update_area);
+        UpdateBattle(update_area);
         redraw_check::buffer("missile", true);
         GameTime::DelayTil(next_frame_time);
     }
@@ -2942,8 +3132,8 @@ void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
     // original draws the memory of a background that it never saved.
     if (nframes > 0)
         saved.Draw(0, 0, width, height,
-                   gpWindowManager->screenBitmap, x, y, false);
-    gpWindowManager->UpdateScreen(x, y, width, height);
+                   &field, x, y, false);
+    UpdateBattle(x, y, width, height);
     redraw_check::combatScreen("missile");
 }
 
@@ -2951,9 +3141,23 @@ void combatManager::CombatSystemOptions()
 {
     TCombatOptionsWindow CSPanel;
     CSPanel.DoModal();
+    const i32 choice = gpWindowManager->dialogReturn;
+    if (choice == TMainMenu::LOAD_GAME_ID || choice == TMainMenu::RESTART_ID
+        || choice == TMainMenu::MAIN_MENU_ID)
+        LeaveBattle(choice);
+    if (CSPanel.m_queueSwitch && CSPanel.m_queueShown != gHDOptions.battleQueue)
+        mainWindow->SetBattleQueueShown(CSPanel.m_queueShown);
     bBackgroundDrawn = 0;
     UpdateGrid(0, 1);
     DrawFrame();
+}
+
+// The pointer's hex shadow is taken off first: the hexes it covers are
+// remembered from one battle to the next.
+void combatManager::LeaveBattle(i32 command)
+{
+    UpdateMouseGrid(INVALID_HEX_INDEX, true);
+    throw TLeaveGame(command);
 }
 
 void combatManager::RemoveArmyFromGrid(const army& a)
@@ -2985,24 +3189,42 @@ void combatManager::PlaceArmyInGrid(const army& a, i32 hex)
 
 // The combat popup still uses a height of 281 pixels for positioning.
 // Its 311-pixel window can cover the top 30 pixels of the controls.
+//
+// An arrow tower stands off the hex grid. A defending hero with Artillery
+// controls the towers, so T in battle can ask for one. It shows the
+// castle's tower report, as a right click on the keep does. The original
+// placed a creature window by a hex looked up past the end of the grid.
 void combatManager::ViewArmy(army* thisArmy, i32 isQuickView)
 {
     if (!thisArmy)
         return;
+    if (thisArmy->armyType == eCreatureArrowTower) {
+        ViewCastleBallista(isQuickView);
+        return;
+    }
     const i32 width = 298;
     const i32 height = 281;
     i32 x = cell[thisArmy->gridIndex].refX;
     i32 y = cell[thisArmy->gridIndex].refY;
     x -= width / 2;
     y -= height / 2;
-    if (x < 0)
-        x = 0;
-    if (x > SCREEN_WIDTH - width)
-        x = SCREEN_WIDTH - width;
-    if (y < 0)
-        y = 0;
-    if (y > COMBAT_AREA_HEIGHT - height)
-        y = COMBAT_AREA_HEIGHT - height;
+    // The window is placed on the canvas. The high-resolution layout
+    // lets it reach into the screen round the canvas, as far as the
+    // battlefield's limits reach beyond its edges.
+    i32 margin_x = 0;
+    i32 margin_y = 0;
+    if (gScreen.highResolutionLayout) {
+        margin_x = gScreen.originX;
+        margin_y = gScreen.originY;
+    }
+    if (x < -margin_x)
+        x = -margin_x;
+    if (x > LAYOUT_WIDTH - width + margin_x)
+        x = LAYOUT_WIDTH - width + margin_x;
+    if (y < -margin_y)
+        y = -margin_y;
+    if (y > COMBAT_AREA_HEIGHT - height + margin_y)
+        y = COMBAT_AREA_HEIGHT - height + margin_y;
 
     TViewArmyWindow* view = new TViewArmyWindow(
         thisArmy, x, y, !isQuickView);
@@ -3184,7 +3406,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, i32 bResetLimitCreatur
                 gCurSpellEffectFrame = frameCount;
 
             DrawFrame(false, true, false, DEFAULT_FRAME_DELAY, true, true);
-            gpWindowManager->UpdateScreen(Extent);
+            UpdateBattle(Extent);
             redraw_check::combatScreen("PowEffect");
         }
     }

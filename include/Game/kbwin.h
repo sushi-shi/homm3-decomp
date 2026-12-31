@@ -9,6 +9,31 @@
 
 void AppExit();
 void Process1WindowsMessage();
+
+// While one of these is in effect the message pump does not stop a minimised
+// game: a movement drawn at 60 frames a second keeps its own time.
+class TNoIdleWait {
+public:
+    explicit TNoIdleWait(bool inEffect = true) : m_inEffect(inEffect)
+    {
+        if (m_inEffect)
+            ++s_count;
+    }
+    ~TNoIdleWait()
+    {
+        if (m_inEffect)
+            --s_count;
+    }
+    static bool Any() { return s_count > 0; }
+
+private:
+    TNoIdleWait(const TNoIdleWait&) = delete;
+    TNoIdleWait& operator=(const TNoIdleWait&) = delete;
+
+    bool m_inEffect;
+    static i32 s_count;
+};
+
 void KBChangeMenu(platform::Menu newMenu);
 void SetNoDialogMenus(i32 bEnabled);
 void AppCommand(i32 command);

@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 option(HOMM3_WARNINGS_AS_ERRORS "Fail the build on compiler warnings" OFF)
 option(HOMM3_ASSERTIONS "Check engine assertions with the release runtime" OFF)
 option(HOMM3_FIX_BUGS "Apply the optional bug fixes" OFF)
+option(HOMM3_TEST_DRIVER "Build the game with the scripted test driver (docs/hd-testing.md)" OFF)
 
 # One program for every system: the same sources over the platform layer of
 # src/Platform, with SDL3 and FFmpeg, built by GCC or Clang. HOMM3_PLATFORM

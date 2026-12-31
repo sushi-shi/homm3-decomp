@@ -5,22 +5,33 @@
 #include "armygrp.h"
 #include "border.h"
 #include "button.h"
+#include "castle.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
+#include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "advmgr.h"
+#include "bitmap816.h"
+#include "csprite.h"
+#include "dialogbox.h"
+#include "hero.h"
+#include "quicktownwindow.h"
+#include "resourcemanager.h"
+#include "town.h"
 
 // The slider callback and the message handler share the current window.
 static TTownGateWindow* g_townGatewayScreen;
 
 TTownGateWindow::TTownGateWindow(bool _adventure_spell)
-  : CAdvPopup(247, 65, 306, 469,
+  : CAdvPopup(gScreen.originX + 247, gScreen.originY + 65, 306, 469,
               SAVEBACK | DROP_SHADOW),
     topTown(0), selectedTown(-1), adventure_spell(_adventure_spell)
 {
@@ -249,4 +260,215 @@ void TTownGateWindow::TownGateSliderCallback(i32 state, heroWindow* parent_windo
     g_townGatewayScreen->topTown = state;
     g_townGatewayScreen->UpdateTownLocators();
     g_townGatewayScreen->DrawWindow(true);
+}
+
+// The window the slider calls back.
+static TTownPortalWindow* g_townPortalWindow;
+
+TTownPortalWindow::TTownPortalWindow(const hero* caster)
+    : CAdvPopup(CenteredPopupX(WIDTH), CenteredPopupY(HEIGHT), WIDTH, HEIGHT,
+                SAVEBACK | DROP_SHADOW),
+      m_castleGate(caster == NULL), m_heroTown(NO_TOWN_ID), m_top(0),
+      m_marked(NO_MARK)
+{
+    g_townPortalWindow = this;
+
+    // The player's towns, then those of the allies.
+    const playerData* player = gpGame->GetLocalPlayer();
+    const i32 local = gpGame->GetLocalPlayerGamePos();
+    i32 i;
+    for (i = 0; i < player->numTowns; ++i) {
+        if (Reaches(gpGame->GetTown(player->towns[i])))
+            m_towns.push_back(player->towns[i]);
+    }
+    if (!m_castleGate || gHDOptions.hdPlus) {
+        for (i = 0; i < static_cast<i32>(gpGame->townPool.size()); ++i) {
+            const i32 owner = gpGame->townPool[i].playerOwner;
+            if (owner != local && owner != NO_PLAYER
+                && gpGame->GetTeam(owner) == gpGame->GetTeam(local)
+                && Reaches(&gpGame->townPool[i]))
+                m_towns.push_back(i);
+        }
+    }
+    if (caster) {
+        const type_point at = caster->get_location();
+        m_heroTown = gpGame->GetTownId(at.x, at.y, at.z);
+    }
+
+    AddPlayerFrame(Widgets, WIDTH, HEIGHT, local, POPUP_FRAME_FIRST_ID, true);
+    Widgets.push_back(new textWidget(0, 32, WIDTH, 30,
+        m_castleGate ? GetBuildingName(eTownInferno, CASTLE_GATE_ID)
+                     : akSpellTraits[eSpellPortal].m_name,
+        "bigfont.fnt", font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED));
+    if (m_castleGate) {
+        Widgets.push_back(new iconWidget(88, 57, 150, 70, ICON_ID,
+            "hallinfr.def", CASTLE_GATE_ID));
+    } else {
+        Widgets.push_back(new iconWidget(121, 61, 83, 61, ICON_ID,
+            "SpellScr.def", eSpellPortal));
+    }
+    Widgets.push_back(new textWidget(33, 142, 262, 20,
+        (*GameText)[GENERAL_TEXT_SELECT_DESTINATION], "smalfont.fnt",
+        font::PRIMARY, SELECT_TEXT_ID, font::CENTER_JUSTIFIED));
+    for (i = 0; i <= ROWS; ++i) {
+        Widgets.push_back(new bitmapBorder(ROWS_X, ROWS_Y - 1 + i * ROW_HEIGHT, 261, 2,
+            NO_WIDGET_ID, "stripe3d.pcx", widget::BITMAP_BORDER));
+    }
+    CSprite* portrait = ResourceManager::GetSprite("itpa.def");
+    CSprite* mark = ResourceManager::GetSprite("tp_sel.def");
+    for (i = 0; i < ROWS; ++i) {
+        const i32 y = ROWS_Y + i * ROW_HEIGHT;
+        m_portraits[i] = new iconWidget(ROWS_X, y, portrait->GetWidth(),
+            portrait->GetHeight(), PORTRAIT_ID + i, "itpa.def", town::EMPTY_TOWN_FRAME);
+        Widgets.push_back(m_portraits[i]);
+        m_names[i] = new textWidget(86, y, 200, ROW_HEIGHT, "",
+            "smalfont.fnt", font::PRIMARY, NAME_ID + i,
+            font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        Widgets.push_back(m_names[i]);
+        m_marks[i] = new iconWidget(ROWS_X, y, mark->GetWidth(), mark->GetHeight(),
+            MARK_ID + i, "tp_sel.def", MARK_FRAME_EMPTY);
+        Widgets.push_back(m_marks[i]);
+    }
+    ResourceManager::Dispose(portrait);
+    ResourceManager::Dispose(mark);
+
+    const i32 count = static_cast<i32>(m_towns.size());
+    slider* scroll = new slider(SLIDER_X, ROWS_Y, SLIDER_FRAME_SIZE, ROWS * ROW_HEIGHT,
+        SLIDER_ID, count - ROWS + 1, SliderMoved, slider::BROWN, SLIDER_PAGE);
+    Widgets.push_back(scroll);
+
+    Bitmap816* box = ResourceManager::GetBitmap816("Box64x30.pcx");
+    const i32 boxWidth = box ? box->GetWidth() : BUTTON_BOX_WIDTH;
+    const i32 boxHeight = box ? box->GetHeight() : BUTTON_BOX_HEIGHT;
+    ResourceManager::Dispose(box);
+    Widgets.push_back(new bitmapBorder(OK_X - 1, BUTTONS_Y - 1, boxWidth, boxHeight,
+        NO_WIDGET_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(CANCEL_X - 1, BUTTONS_Y - 1, boxWidth, boxHeight,
+        NO_WIDGET_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
+    button* ok = new button(OK_X, BUTTONS_Y, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        DIALOG_RETURN_OK, "iOkay.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ENTER);
+    Widgets.push_back(ok);
+    Widgets.push_back(new button(CANCEL_X, BUTTONS_Y, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal,
+        button::eButtonSelected, false, KEYCODE_ESCAPE));
+
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
+        AddWidget(*it, APPEND_PRIORITY);
+    ShowRows();
+    if (count < ROWS)
+        scroll->enable(false);
+    ok->enable(false);
+}
+
+TTownPortalWindow::~TTownPortalWindow()
+{
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
+    g_townPortalWindow = NULL;
+}
+
+i32 TTownPortalWindow::Choose()
+{
+    DoModal(false);
+    return m_marked < 0 ? NO_TOWN_ID : m_towns[m_marked];
+}
+
+// The spell reaches any town, a gate the towns with a gate.
+bool TTownPortalWindow::Reaches(const town* entry) const
+{
+    return !m_castleGate
+        || (entry->townType == eTownInferno
+            && entry->HasBuilding(CASTLE_GATE_ID, true));
+}
+
+// A town another hero stands in, or the caster's own, cannot be chosen.
+bool TTownPortalWindow::Greyed(const town* entry) const
+{
+    return entry->occupyingHero != eHeroNone || entry->id == m_heroTown;
+}
+
+// The rows from m_top, the marked town framed.
+void TTownPortalWindow::ShowRows()
+{
+    const i32 count = static_cast<i32>(m_towns.size());
+    for (i32 i = 0; i < ROWS; ++i) {
+        m_marks[i]->SetIconFrame(MARK_FRAME_EMPTY);
+        if (m_top + i >= count) {
+            m_portraits[i]->SetIconFrame(town::EMPTY_TOWN_FRAME);
+            m_names[i]->SetText("");
+            continue;
+        }
+        const town* entry = gpGame->GetTown(m_towns[m_top + i]);
+        m_portraits[i]->SetIconFrame(entry->GetPortraitFrame(true));
+        m_names[i]->SetText(entry->get_name());
+        m_names[i]->SetColor(Greyed(entry) ? font::HEADING_HIGHLIGHT
+                                           : font::PRIMARY);
+        if (m_top + i == m_marked)
+            m_marks[i]->SetIconFrame(MARK_FRAME_MARKED);
+    }
+    DrawWindow(true);
+}
+
+void TTownPortalWindow::SliderMoved(i32 position, heroWindow*)
+{
+    if (!g_townPortalWindow)
+        return;
+    g_townPortalWindow->m_top = position;
+    g_townPortalWindow->ShowRows();
+}
+
+// The radar shows the marked town; OK waits for a town that can be
+// reached on the player's own turn.
+void TTownPortalWindow::Mark(i32 index)
+{
+    m_marked = index;
+    const town* entry = gpGame->GetTown(m_towns[index]);
+    if (!m_castleGate) {
+        const type_point at = entry->get_location();
+        gpAdvManager->UpdateRadar(type_point(at.x - gScreen.heroColumn,
+                                             at.y - gScreen.heroRow, at.z),
+                                  true, true, false, false, false);
+    }
+    GetWidget(DIALOG_RETURN_OK)->enable(
+        gpGame->GetLocalPlayer() == gpCurPlayer && !Greyed(entry));
+    ShowRows();
+}
+
+i32 TTownPortalWindow::WindowHandler(message& msg)
+{
+    if (msg.id != MESSAGE_WIDGET)
+        return MESSAGE_DISPATCH_CONSUME;
+    const i32 row = msg.codeY - MARK_ID;
+    const bool onRow = row >= 0 && row < ROWS
+        && m_top + row < static_cast<i32>(m_towns.size());
+    switch (msg.codeX) {
+    case widget::WIDGET_DESELECT:
+        if (msg.codeY == DIALOG_RETURN_CANCEL) {
+            // The radar comes back to the map view.
+            if (!m_castleGate)
+                gpAdvManager->UpdateRadar(gpAdvManager->map_origin, true,
+                                          true, false, false, false);
+            m_marked = NO_MARK;
+            return ExitDialog(msg);
+        }
+        if (msg.codeY == DIALOG_RETURN_OK)
+            return ExitDialog(msg);
+        break;
+    case widget::WIDGET_SELECT:
+        if (onRow)
+            Mark(m_top + row);
+        break;
+    case widget::WIDGET_RIGHT_SELECT:
+        if (onRow) {
+            TQuickTownWindow view(gpGame->GetTown(m_towns[m_top + row]),
+                                  TQuickTownWindow::ViewAll);
+            view.x = msg.mouseX;
+            view.y = msg.mouseY - view.height / 2;
+            view.type |= DROP_SHADOW;
+            view.QuickWindowWait();
+        }
+        break;
+    }
+    return MESSAGE_DISPATCH_CONSUME;
 }

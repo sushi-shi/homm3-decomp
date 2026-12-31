@@ -34,6 +34,7 @@ bool take(Search& search, platform::FoundFile* found)
     const platform::files::Entry& entry = search.entries[search.next++];
     std::snprintf(found->name, sizeof(found->name), "%s", entry.name.c_str());
     found->time_write = static_cast<i32>(entry.modified);
+    found->directory = entry.directory;
     return true;
 }
 

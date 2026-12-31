@@ -25,13 +25,13 @@
 
 namespace {
 
-using platform::window::kHeight;
-using platform::window::kWidth;
+const i32 kWidth = platform::ScreenFormat().width;
+const i32 kHeight = platform::ScreenFormat().height;
 
 void fill(i32 left, i32 top, i32 width, i32 height, u16 color)
 {
     for (i32 y = top; y < top + height; ++y) {
-        u16* row = platform::window::screen() + y * platform::window::screenPitch() / 2;
+        u16* row = static_cast<u16*>(platform::window::screen()) + y * kWidth;
         for (i32 x = left; x < left + width; ++x)
             row[x] = color;
     }

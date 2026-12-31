@@ -1,0 +1,11 @@
+# From the main menu to the list of saved games, in which the one the runner
+# put into the folder GAMES is the only file. "saved-game NAME list" in a
+# script stands for these lines.
+wait window TMainMenu
+wait idle 500
+key l
+wait window TGameTypeWindow
+wait idle 200
+key s
+# A list without a file answers with a box at once.
+wait idle 1000

@@ -1,0 +1,9 @@
+# With HD+ a hero freed from a prison uncovers the map at once
+# (docs/hd-fixes.md), not only with the first step.
+saved-game prison
+dump frame before
+key up
+wait time 2000
+wait idle 1000
+dump frame freed
+quit

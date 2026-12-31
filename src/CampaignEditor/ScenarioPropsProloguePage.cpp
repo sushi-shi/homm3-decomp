@@ -145,7 +145,7 @@ void TScenarioPropsProloguePageBase::OnSelChangeMovieCombo()
     if (pImage.get() == NULL)
         throw TRuntimeError();
     _m_previewStatic.setImage(dialogs::imageFrom15Bit(pImage->GetMap(), pImage->GetWidth(), pImage->GetHeight(),
-                                                      pImage->GetPitch() / Bitmap16Bit::PixelSize));
+                                                      pImage->GetPitch() / ScreenPixelSize()));
 }
 
 TScenarioPropsProloguePage::TScenarioPropsProloguePage(const TScenario& oldScenario, TScenario& newScenario,

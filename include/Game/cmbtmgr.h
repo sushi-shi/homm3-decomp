@@ -614,6 +614,19 @@ private:
     // Waiting stacks act in the second phase, slowest first. They have
     // already started their turn and checked morale.
     bool in_second_phase;
+    // Q switched the rest of the battle to quick combat; the setting it
+    // replaced comes back when the battle ends (HD edition).
+    bool m_quickFinish;
+    i32 m_quickCombatBeforeFinish;
+    // HD edition: the stack under the pointer (on the battlefield or in
+    // the queue), the one whose movement range is shown beside the
+    // current stack's, Shift or Ctrl held to show it, and the shades.
+    army* m_pointerStack;
+    army* m_hoverRangeStack;
+    u8 m_hoverRange[COMBAT_GRID_CELLS];
+    bool m_rangeKeyHeld;
+    Bitmap816* m_rangeShade;
+    Bitmap816* m_hoverRangeShade;
 
     // Defending hero's skills and mana before applying town bonuses.
     i32 OriginalAttackSkill;
@@ -697,6 +710,11 @@ public:
     i32 ExperienceValueOfStack(i32 whichGroup);
     void MakeCreaturesVanish();
     bool IsQuickCombat() const;
+    // HD+: the results window offers to fight the battle again by hand
+    // (advManager::DoCombat says for which battles), and whether the
+    // player took the offer.
+    bool m_replayOffered;
+    bool m_replayChosen;
 
 private:
     void FreeArmies();
@@ -926,6 +944,7 @@ private:
 
 public:
     void berserk_attack(army* current_army, const army* target);
+    void berserk_attack_nearer_hex(army* current_army, const army* target);
     i32 choose_melee_action(const army* current_army, bool teleport,
                             bool simulated, ECombatSide side);
     bool failed_siege();
@@ -1180,8 +1199,54 @@ private:
 public:
     bool check_fear(army* selected);
     bool moves_first(const army* incumbent, const army* candidate);
+    // What moves_first weighs, taken from a stack now or for a later
+    // round, and the rule itself: in the second phase of a round (after
+    // the waiting stacks are released) slower stacks go first, and equal
+    // speeds alternate with the side that acted last.
+    struct TTurnOrderKey {
+        bool morale;
+        TCreatureType type;
+        i32 speed;
+        ECombatSide group;
+        i32 index;
+    };
+    static bool acts_first(const TTurnOrderKey& incumbent,
+                           const TTurnOrderKey& candidate,
+                           bool secondPhase, ECombatSide lastGroup);
+    // The turns NextArmy will hand out from now on, the current stack's
+    // first, then the rest of this round and the rounds after it, until
+    // count turns are listed: the battle queue. Bad morale and fear are
+    // rolled only when a turn starts, so they are not foreseen; nor is
+    // anything the stacks will still do to each other.
+    struct TPredictedTurn {
+        // roundsAhead of the turns in the round being fought.
+        enum { THIS_ROUND = 0 };
+        army* stack;
+        i32 roundsAhead;
+    };
+    void PredictTurnOrder(std::vector<TPredictedTurn>& turns,
+                          u32 count);
     virtual i32 Main(message& msg);
     i32 ProcessCombatMsg(message& msg);
+    bool HandleWindowKeys(message& msg);
+    bool LocalHumanAgainstComputer() const;
+    // Leave the battle, and the game with it, for the load screen, a
+    // restart or the main menu (TLeaveGame): nothing of the battle is
+    // applied. HD edition.
+    void LeaveBattle(i32 command);
+    // HD edition: show the given stack's movement range over the current
+    // stack's, as far as the settings allow, and the hexes the pointer's
+    // shadow covers. The other stack's range holds the hexes it reaches
+    // past the other stacks (HOVER_RANGE_REACH) and those it would reach
+    // if no stack stood in its way (HOVER_RANGE_FREE_REACH).
+    enum { HOVER_RANGE_NONE = 0, HOVER_RANGE_REACH = 1, HOVER_RANGE_FREE_REACH = 2 };
+    void ShowHoverRange(army* stack);
+    void FindHoverRange();
+    void DrawHoverRange();
+    bool PointerShadowHexes(i32 hex, std::vector<i32>& hexes);
+    bool TacticsSelect(i32 hex);
+    army* StackUnderPointer(const message& msg);
+    static bool HDHoverExtensions();
     i32 ProcessNextAction(message& msg, bool automaticTurn);
     i32 ValidHexToStandOn(i32) const;
     void SetCombatDirections(i32 hex);
@@ -1194,6 +1259,7 @@ public:
     void ShowWinLoseArtifact(heroWindow*, i32);
     // Enable commands for the new active stack.
     void GetControl();
+    void SetControlButtons();
     i32 GetPointer(i32 inCombatCommand, i32 iHexIndex);
     void ResetMouse();
     void NoShowCombatLog(char*);
@@ -1246,7 +1312,7 @@ inline const army* combatManager::get_current_army() const
 // The combat controls occupy the strip below this area.
 inline bool combatManager::InCombatArea(i32 x, i32 y)
 {
-    return x >= 0 && x < SCREEN_WIDTH && y >= 0 && y < COMBAT_AREA_HEIGHT;
+    return x >= 0 && x < LAYOUT_WIDTH && y >= 0 && y < COMBAT_AREA_HEIGHT;
 }
 
 inline bool combatManager::is_in_second_phase() const

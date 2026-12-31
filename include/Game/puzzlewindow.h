@@ -25,6 +25,8 @@ public:
     enum {
         ACCEPT_HELP_ID = 5,
         NWIDGETS = 5,
+        // Height of the puzzle as a dialog over a larger map.
+        DIALOG_HEIGHT = 582,
         // The Grail lies within two tiles of the puzzle centre on each axis.
         GRAIL_OFFSET_LIMIT = 2,
         // Skip the reveal animation if all 48 pieces are still covered.
@@ -33,6 +35,9 @@ public:
 
     char numPieces;
 
+    // Top-left corner of the puzzle on the screen.
+    static i32 DialogX();
+    static i32 DialogY();
     TPuzzleWindow(TTownType puzzlenum);
     virtual ~TPuzzleWindow();
     i32 UpdatePuzzle(i32 full);

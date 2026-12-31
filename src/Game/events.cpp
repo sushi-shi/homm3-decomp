@@ -9,6 +9,7 @@
 #include "findpath.h"
 #include "difficulty.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "events.h"
 #include "text.h"
@@ -29,8 +30,10 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "map_io.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "netgame.h"
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
@@ -46,6 +49,8 @@
 #include "university_window.h"
 #include "winmgr.h"
 #include "packed_words.h"
+#include "Platform/File.h"
+#include "Platform/Folder.h"
 
 // The artifact and sign rows point into the corresponding text resources.
 const TTextResource* AdventureEventText;
@@ -258,8 +263,11 @@ void advManager::DoEventFreeArtifact(hero* current_hero,
 {
     if (human_player) {
         i16 artifact = cell->GetArtifactIndex();
-        NormalDialog(gArtifactEvent[artifact], NORMAL_DIALOG_DEFAULT,
-                     DIALOG_CENTER, DIALOG_CENTER, RES_ARTIFACT, artifact);
+        // The panel names the artifact under its picture.
+        const TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS, "",
+                                        RES_ARTIFACT, artifact);
+        ObjectMessage(gArtifactEvent[artifact], RES_ARTIFACT, artifact,
+                      const_no_resource, 0, &panel);
     }
     GiveArtifact(current_hero, point, human_player);
 }
@@ -431,8 +439,10 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
         if (human_player) {
             sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT],
                     akArtifactTraits[artifactId].m_name);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_ARTIFACT, artifactId);
+            const TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
+                                            "", RES_ARTIFACT, artifactId);
+            ObjectMessage(gText, RES_ARTIFACT, artifactId,
+                          const_no_resource, 0, &panel);
         }
     } else if (human_player) {
         const char* message = !treasure->Message.empty()
@@ -877,9 +887,8 @@ void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
         }
         EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     } else if (human_player) {
-        NormalDialog((*AdventureEventText)[
-                         ADV_EVENT_TEXT_BORDER_GUARD_DENIED],
-                     NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*AdventureEventText)[
+                          ADV_EVENT_TEXT_BORDER_GUARD_DENIED]);
     }
 }
 
@@ -890,8 +899,7 @@ void advManager::DoEventBorderGate(type_point, NewmapCell* cell,
     if (!(gpGame->GuardFlags[cell->objectIndex]
           & giCurPlayerBit)) {
         if (humanPlayer)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_BORDER_GUARD_DENIED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_BORDER_GUARD_DENIED]);
     }
 }
 
@@ -905,8 +913,7 @@ void advManager::DoEventBorderTent(NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT);
     } else {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_BORDER_TENT],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_BORDER_TENT]);
         gpGame->GuardFlags[cell->objectIndex] |= giCurPlayerBit;
     }
 }
@@ -916,17 +923,15 @@ void advManager::DoEventBouy(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_BUOY) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_BUOY_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_BUOY_VISITED]);
     } else {
         current_hero->flags |= hero::HERO_FLAG_VISITED_BUOY;
         current_hero->moraleBonus += 1;
         gpGame->SetInfoFlag(BuoyInfo, giCurPlayer);
         if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_BUOY],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_GOOD_MORALE, 0);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_BUOY],
+                          RES_GOOD_MORALE, 0);
     }
 }
 
@@ -936,18 +941,16 @@ void advManager::DoEventCloverField(hero* current_hero,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_CLOVER_FIELD_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_CLOVER_FIELD_VISITED]);
     } else {
         current_hero->flags |= hero::HERO_FLAG_VISITED_CLOVER_FIELD;
         gpGame->SetInfoFlag(CloverFieldInfo, giCurPlayer);
         current_hero->luckBonus += 2;
         current_hero->currMobility = 0;
         if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_CLOVER_FIELD],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_GOOD_LUCK, 0);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_CLOVER_FIELD],
+                          RES_GOOD_LUCK, 0);
     }
 }
 
@@ -958,9 +961,8 @@ void advManager::DoEventCampfire(hero* current_hero, NewmapCell* cell,
     EGameResource resource = cell->GetCampfireResource();
 
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_CAMPFIRE],
-                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     GOLD, qty * CAMPFIRE_GOLD_PER_RESOURCE, resource, qty);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_CAMPFIRE],
+                      GOLD, qty * CAMPFIRE_GOLD_PER_RESOURCE, resource, qty);
     current_hero->GiveResource(GOLD, qty * CAMPFIRE_GOLD_PER_RESOURCE);
     current_hero->GiveResource(resource, qty);
 
@@ -976,30 +978,26 @@ void advManager::DoEventIdol(hero* current_hero, NewmapCell* cell,
     if ((current_hero->flags & hero::HERO_FLAG_IDOL_LUCK)
         || (current_hero->flags & hero::HERO_FLAG_IDOL_MORALE)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL_VISITED]);
     } else {
         if (gpGame->day == DAY_OF_WEEK_SUNDAY) {
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_LUCK, 0, RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
+                              RES_GOOD_LUCK, 0, RES_GOOD_MORALE, 0);
             current_hero->luckBonus++;
             current_hero->moraleBonus++;
             current_hero->flags |= hero::HERO_FLAG_IDOL_LUCK;
             current_hero->flags |= hero::HERO_FLAG_IDOL_MORALE;
         } else if (gpGame->day & 1) {
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_LUCK, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
+                              RES_GOOD_LUCK, 0);
             current_hero->luckBonus++;
             current_hero->flags |= hero::HERO_FLAG_IDOL_LUCK;
         } else {
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
+                              RES_GOOD_MORALE, 0);
             current_hero->moraleBonus++;
             current_hero->flags |= hero::HERO_FLAG_IDOL_MORALE;
         }
@@ -1011,8 +1009,7 @@ void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                         bool human_player)
 {
     if (human_player) {
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_COVER_OF_DARKNESS],
-                     NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_COVER_OF_DARKNESS]);
     }
 
     if (gbRemoteOn) {
@@ -1037,7 +1034,7 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
         if (human_player) {
             dialog_text = format_string((*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_EMPTY_FORMAT],
                                         name.c_str());
-            NormalDialog(dialog_text.c_str(), NORMAL_DIALOG_DEFAULT);
+            ObjectMessage(dialog_text.c_str());
         }
         return;
     }
@@ -1056,6 +1053,26 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
 
     CreatureBankEvent(current_hero, cell, "", point,
                       human_player);
+}
+
+// With object messages in the status panel a dwelling skips its "recruit
+// here?" question and goes on as if the player said yes, unless its
+// first creature is of the lowest level and waiting: those join for
+// free, so the answer still matters. The recruit window that follows
+// can be cancelled as before.
+bool advManager::RecruitsWithoutAsking(TAdventureObjectType dwelling,
+                                       const generator& creatures)
+{
+    if (!ObjectMessagesInPanel())
+        return false;
+    if (dwelling != CREATURE_GENERATOR_1 && dwelling != CREATURE_GENERATOR_4)
+        return false;
+    const i32 lowestLevel = 0;
+    const TCreatureType first = creatures.type[0];
+    if (first < 0 || first >= kNumCreatureAndSiegeWeaponTypes)
+        return false;
+    return akCreatureTypeTraits[first].level != lowestLevel
+        || creatures.population[0] == 0;
 }
 
 // Recheck ownership after the fight. Free creatures can join immediately.
@@ -1113,7 +1130,8 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                             giCurPlayer))
         gpGame->ClaimGenerator(generatorId, giCurPlayer);
 
-    if (human_player) {
+    if (human_player
+        && !RecruitsWithoutAsking(generator_count, *currentGenerator)) {
         switch (generator_count) {
         case CREATURE_GENERATOR_1:
             sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_ONE_FORMAT],
@@ -1135,6 +1153,8 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
         NormalDialog(gText, NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
+    } else if (human_player) {
+        gpMouseManager->ShowPointer(true);
     }
 
     if (human_player) {
@@ -1191,13 +1211,11 @@ void advManager::DoEventDefenseTower(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->DefenseTowerFlags & (1 << cell->extraInfo)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_DEFENSE_TOWER_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_DEFENSE_TOWER_VISITED]);
     } else {
         if (human_player) {
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_DEFENSE_TOWER],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_PRIMARY_SKILL_DEFENSE, 1);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_DEFENSE_TOWER],
+                          RES_PRIMARY_SKILL_DEFENSE, 1);
         }
         current_hero->AdjustPrimarySkill(ePriSkillDefense, 1);
         gpGame->SetInfoFlag(DefenseTowerInfo, giCurPlayer);
@@ -1210,7 +1228,7 @@ void advManager::do_event_dragon_city(hero* current_hero, NewmapCell* cell,
 {
     cell->SetCellVisited(current_hero->playerOwner);
     if (cell->creature_bank_info.empty && human_player) {
-        NormalDialog((*GameText)[GENERAL_TEXT_DRAGON_CITY_EMPTIED], NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*GameText)[GENERAL_TEXT_DRAGON_CITY_EMPTIED]);
         return;
     }
 
@@ -1234,14 +1252,12 @@ void advManager::DoEventFaerieRing(hero* current_hero,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FAERIE_RING_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FAERIE_RING_VISITED]);
     } else {
         if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_FAERIE_RING],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_GOOD_LUCK, 0);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_FAERIE_RING],
+                          RES_GOOD_LUCK, 0);
         current_hero->flags |= hero::HERO_FLAG_VISITED_FAERIE_RING;
         gpGame->SetInfoFlag(FaerieRingInfo, giCurPlayer);
         current_hero->luckBonus += 1;
@@ -1254,28 +1270,24 @@ void advManager::DoEventFlotsam(hero* current_hero, NewmapCell* cell,
     switch (cell->extraInfo) {
     case FLOTSAM_NOTHING:
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_NOTHING],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_NOTHING]);
         break;
     case FLOTSAM_WOOD:
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_WOOD],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, WOOD, 5);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_WOOD], WOOD, 5);
         current_hero->GiveResource(WOOD, 5);
         break;
     case FLOTSAM_WOOD_AND_GOLD:
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_WOOD_AND_GOLD],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         WOOD, 5, GOLD, 200);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_WOOD_AND_GOLD],
+                          WOOD, 5, GOLD, 200);
         current_hero->GiveResource(WOOD, 5);
         current_hero->GiveResource(GOLD, 200);
         break;
     case FLOTSAM_LARGE:
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_LARGE],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         WOOD, 10, GOLD, 500);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FLOTSAM_LARGE],
+                          WOOD, 10, GOLD, 500);
         current_hero->GiveResource(WOOD, 10);
         current_hero->GiveResource(GOLD, 500);
         break;
@@ -1293,20 +1305,17 @@ void advManager::DoEventFountain(hero* current_hero, NewmapCell* cell,
         || (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
         || (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE_VISITED]);
         return;
     }
 
     if (human_player) {
         if (cell->fountain_of_fortune_info.luck_bonus > 0)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_GOOD_LUCK, 0);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE],
+                          RES_GOOD_LUCK, 0);
         else
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_BAD_LUCK, 0);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE],
+                          RES_BAD_LUCK, 0);
     }
 
     switch (cell->fountain_of_fortune_info.luck_bonus) {
@@ -1333,13 +1342,11 @@ void advManager::DoEventFountainOfYouth(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_YOUTH_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_YOUTH_VISITED]);
         return;
     }
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_YOUTH],
-                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_GOOD_MORALE, 0);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_YOUTH], RES_GOOD_MORALE, 0);
     gpGame->SetInfoFlag(FountainOfYouthInfo, giCurPlayer);
     current_hero->flags |= hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH;
     current_hero->moraleBonus++;
@@ -1354,13 +1361,11 @@ void advManager::DoEventGarden(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->GardenOfRevelationFlags & (1 << cell->extraInfo)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_GARDEN_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_GARDEN_VISITED]);
     } else {
         if (human_player) {
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_GARDEN],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_PRIMARY_SKILL_KNOWLEDGE, 1);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_GARDEN],
+                          RES_PRIMARY_SKILL_KNOWLEDGE, 1);
         }
         current_hero->AdjustPrimarySkill(ePriSkillKnowledge, 1);
         gpGame->SetInfoFlag(GardenOfRevelationInfo, giCurPlayer);
@@ -1537,16 +1542,14 @@ void advManager::DoEventLeanTo(hero* current_hero, NewmapCell* cell,
 
     if (cell->GetLeanToAmount() == 0) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_LEAN_TO_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_LEAN_TO_EMPTY]);
         gpCurPlayer->LeanToFlags |= 1 << itemId;
     } else {
         i16 amount = cell->GetLeanToAmount();
         EGameResource resource = cell->GetLeanToResource();
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_LEAN_TO],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         resource, amount);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_LEAN_TO],
+                          resource, amount);
         current_hero->GiveResource(resource, amount);
         cell->SetLeanTo(itemId, 0, WOOD);
         gpCurPlayer->LeanToFlags |= 1 << itemId;
@@ -1560,15 +1563,13 @@ void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
 
     if (current_hero->LibraryFlags & visit) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_LIBRARY_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_LIBRARY_VISITED]);
         return;
     }
     if (current_hero->Level + current_hero->SSLevel[eSecSkillDiplomacy]
             * LIBRARY_LEVELS_PER_DIPLOMACY >= LIBRARY_REQUIRED_LEVEL) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_LIBRARY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_LIBRARY]);
         current_hero->AdjustPrimarySkill(ePriSkillAttack, 2);
         current_hero->AdjustPrimarySkill(ePriSkillDefense, 2);
         current_hero->AdjustPrimarySkill(ePriSkillKnowledge, 2);
@@ -1578,8 +1579,7 @@ void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
         return;
     }
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_LIBRARY_UNWORTHY],
-                     NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_LIBRARY_UNWORTHY]);
 }
 
 void advManager::DoEventLighthouse(NewmapCell* cell,
@@ -1589,8 +1589,7 @@ void advManager::DoEventLighthouse(NewmapCell* cell,
                            giCurPlayer))
         return;
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_LIGHTHOUSE],
-                     NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_LIGHTHOUSE]);
     gpGame->ClaimMine(cell->extraInfo, giCurPlayer,
                       const_normal_action);
 }
@@ -1643,6 +1642,28 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
     gpCurPlayer->resources[GOLD] -= SCHOOL_TUITION_GOLD;
 }
 
+// The status panel of a spell point refill: the label over the mana
+// picture with the points gained.
+static TObjectPanelMessage spell_points_panel(i32 gained)
+{
+    TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
+                              (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
+                              RES_MANA, gained);
+    panel.icons[0].m_text = format_string("+%d", gained);
+    return panel;
+}
+
+// The status panel of a visit that teaches nothing: the message's first
+// line over the name of the spell or skill on offer.
+static TObjectPanelMessage refusal_panel(const char* text,
+                                         EGameResource resource,
+                                         i32 qualifier)
+{
+    return TObjectPanelMessage(TObjectPanelMessage::LAYOUT_CAPTION,
+                               TObjectPanelMessage::FirstLine(text).c_str(),
+                               resource, qualifier);
+}
+
 void advManager::DoEventMagicSpring(hero* current_hero, NewmapCell* cell,
                                     bool human_player)
 {
@@ -1651,20 +1672,21 @@ void advManager::DoEventMagicSpring(hero* current_hero, NewmapCell* cell,
 
     if (!cell->MagicSpringIsFull()) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING_EMPTY]);
         return;
     }
 
     i32 cap = current_hero->GetMaxMana() * 2;
     if (current_hero->mana >= cap) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING_NO_ROOM],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING_NO_ROOM]);
     } else {
-        if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING],
-                         NORMAL_DIALOG_DEFAULT);
+        if (human_player) {
+            const TObjectPanelMessage panel =
+                spell_points_panel(cap - current_hero->mana);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING],
+                          const_no_resource, 0, const_no_resource, 0, &panel);
+        }
         current_hero->mana = cap;
         cell->FillMagicSpring(false);
     }
@@ -1678,8 +1700,7 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL_VISITED]);
         return;
     }
 
@@ -1687,12 +1708,14 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
     i32 cap = current_hero->GetMaxMana();
     if (current_hero->mana >= cap) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL_NO_ROOM],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL_NO_ROOM]);
     } else {
-        if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL],
-                         NORMAL_DIALOG_DEFAULT);
+        if (human_player) {
+            const TObjectPanelMessage panel =
+                spell_points_panel(cap - current_hero->mana);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL],
+                          const_no_resource, 0, const_no_resource, 0, &panel);
+        }
         current_hero->flags |= hero::HERO_FLAG_VISITED_MAGIC_WELL;
         current_hero->mana = cap;
     }
@@ -1707,13 +1730,11 @@ void advManager::DoEventMercenaryCamp(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->MercCampFlags & (1 << cell->extraInfo)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MERC_CAMP_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MERC_CAMP_VISITED]);
     } else {
         if (human_player) {
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MERC_CAMP],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_PRIMARY_SKILL_ATTACK, 1);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MERC_CAMP],
+                          RES_PRIMARY_SKILL_ATTACK, 1);
         }
         current_hero->AdjustPrimarySkill(ePriSkillAttack, 1);
         gpGame->SetInfoFlag(MercCampInfo, giCurPlayer);
@@ -1726,14 +1747,12 @@ void advManager::DoEventMermaid(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_MERMAID) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MERMAID_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MERMAID_VISITED]);
     } else {
         if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_MERMAID],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_GOOD_LUCK, 0);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_MERMAID],
+                          RES_GOOD_LUCK, 0);
         current_hero->flags |= hero::HERO_FLAG_VISITED_MERMAID;
         gpGame->SetInfoFlag(MermaidInfo, giCurPlayer);
         current_hero->luckBonus += 1;
@@ -1785,8 +1804,7 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
             }
             current_mine->m_guards.Initialize();
             if (human)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MINE_CLEARED],
-                             NORMAL_DIALOG_DEFAULT);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MINE_CLEARED]);
         } else if (DoCombat(point, current_hero, &current_hero->heroArmy,
                             current_mine->playerOwner, NULL, NULL,
                             &current_mine->m_guards)) {
@@ -1797,8 +1815,7 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
 
     if (human) {
         i32 type = current_mine->type;
-        NormalDialog(gMineEventText[type], NORMAL_DIALOG_DEFAULT,
-                     DIALOG_CENTER, DIALOG_CENTER, type, -gMineCharacteristics[type]);
+        ObjectMessage(gMineEventText[type], type, -gMineCharacteristics[type]);
     }
     gpGame->ClaimMine(cell->extraInfo, giCurPlayer, const_normal_action);
 }
@@ -1812,8 +1829,7 @@ void advManager::DoEventMysticalGarden(hero* current_hero, NewmapCell* cell,
 
     if (!cell->GardenIsFull()) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN_EMPTY]);
         return;
     }
 
@@ -1823,8 +1839,7 @@ void advManager::DoEventMysticalGarden(hero* current_hero, NewmapCell* cell,
     else
         amount = 5;
     if (human_player) {
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN],
-                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, resource, amount);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN], resource, amount);
     }
     current_hero->GiveResource(resource, amount);
     cell->SetGardenEmpty();
@@ -1835,13 +1850,11 @@ void advManager::DoEventOasis(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_OASIS) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_OASIS_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_OASIS_VISITED]);
         return;
     }
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_OASIS],
-                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_GOOD_MORALE, 0);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_OASIS], RES_GOOD_MORALE, 0);
     current_hero->flags |= hero::HERO_FLAG_VISITED_OASIS;
     gpGame->SetInfoFlag(OasisInfo, giCurPlayer);
     current_hero->moraleBonus++;
@@ -1856,13 +1869,11 @@ void advManager::DoEventPowerSchool(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->PowerSchoolFlags & (1 << cell->extraInfo)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_POWER_SCHOOL_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_POWER_SCHOOL_VISITED]);
     } else {
         if (human_player) {
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_POWER_SCHOOL],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_PRIMARY_SKILL_POWER, 1);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_POWER_SCHOOL],
+                          RES_PRIMARY_SKILL_POWER, 1);
         }
         current_hero->AdjustPrimarySkill(ePriSkillPower, 1);
         gpGame->SetInfoFlag(PowerSchoolInfo, giCurPlayer);
@@ -1891,8 +1902,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     }
 
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_PRISON_RESCUE],
-                     NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_PRISON_RESCUE]);
 
     bool OldColorCycling = ColorCyclingEnabled;
     ColorCyclingEnabled = false;
@@ -1919,6 +1929,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     cell->type = NOTHING;
     cell->is_trigger = 0;
     prisoner->obscure_cell();
+    prisoner->UncoverSurroundings();
 
     FizzleCenter(FIZZLE_SOUND_PICKUP);
     animCtrPaused = OldAnimCtrPaused;
@@ -1947,11 +1958,13 @@ void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
 
     cell->SetCellVisited(current_hero->playerOwner);
     if (!cell->pyramid_is_guarded()) {
-        if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_PYRAMID_ROBBED],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_BAD_LUCK, 0, RES_BAD_LUCK, 0);
+        if (human_player) {
+            const TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
+                format_string("{%s}", gQuickViewText[PYRAMID]).c_str(),
+                RES_BAD_LUCK, 0, RES_BAD_LUCK, 0);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_PYRAMID_ROBBED],
+                          RES_BAD_LUCK, 0, RES_BAD_LUCK, 0, &panel);
+        }
         if (!(current_hero->flags & hero::HERO_FLAG_EMPTY_PYRAMID)) {
             current_hero->flags |= hero::HERO_FLAG_EMPTY_PYRAMID;
             current_hero->luckBonus -= 2;
@@ -2000,14 +2013,12 @@ void advManager::DoEventRallyFlag(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_RALLY_FLAG_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_RALLY_FLAG_VISITED]);
         return;
     }
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_RALLY_FLAG],
-                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_GOOD_MORALE, 0, RES_GOOD_LUCK, 0);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_RALLY_FLAG],
+                      RES_GOOD_MORALE, 0, RES_GOOD_LUCK, 0);
     current_hero->flags |= hero::HERO_FLAG_VISITED_RALLY_FLAG;
     gpGame->SetInfoFlag(RallyFlagInfo, giCurPlayer);
     current_hero->moraleBonus++;
@@ -2035,13 +2046,19 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             return;
         }
-        sprintf(gText,
-                (*AdventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
-                gQuickViewText[cell->type],
-                GetArmyName(cell->GetCreatureType()));
-        NormalDialog(gText, NORMAL_DIALOG_YESNO);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            return;
+        // With object messages in the status panel the camp opens its
+        // recruit window without asking.
+        if (ObjectMessagesInPanel()) {
+            gpMouseManager->ShowPointer(true);
+        } else {
+            sprintf(gText,
+                    (*AdventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
+                    gQuickViewText[cell->type],
+                    GetArmyName(cell->GetCreatureType()));
+            NormalDialog(gText, NORMAL_DIALOG_YESNO);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                return;
+        }
     }
 
     cell->extraInfo = RecruitEvent(current_hero,
@@ -2209,14 +2226,12 @@ void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
         break;
     case const_sea_chest_gold:
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_GOLD],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, GOLD, 1500);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_GOLD], GOLD, 1500);
         current_hero->GiveResource(GOLD, 1500);
         break;
     case const_sea_chest_nothing:
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_EMPTY]);
         break;
     }
 
@@ -2286,8 +2301,7 @@ void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
         cell->SetSkeleton(cell->GetItemId(), false, eArtifactNone);
     } else {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SKELETON_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_SKELETON_EMPTY]);
     }
 
     gpCurPlayer->DeadGuyFlags |= 1 << cell->GetItemId();
@@ -2311,14 +2325,20 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
         if (!human_player)
             return;
         result += (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE_SPELL_KNOWN_SUFFIX];
-        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT);
+        const TObjectPanelMessage panel =
+            refusal_panel(result.c_str(), RES_SPELL, spell);
+        ObjectMessage(result.c_str(), const_no_resource, 0,
+                      const_no_resource, 0, &panel);
         return;
     }
 
     if (!current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         if (human_player) {
             result += (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE_NO_SPELLBOOK_SUFFIX];
-            NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT);
+            const TObjectPanelMessage panel =
+                refusal_panel(result.c_str(), RES_SPELL, spell);
+            ObjectMessage(result.c_str(), const_no_resource, 0,
+                          const_no_resource, 0, &panel);
         }
         return;
     }
@@ -2328,14 +2348,16 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
             + MAX_SPELL_LEVEL_WITHOUT_WISDOM) {
         if (human_player) {
             result += (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE_NO_WISDOM_SUFFIX];
-            NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT);
+            const TObjectPanelMessage panel =
+                refusal_panel(result.c_str(), RES_SPELL, spell);
+            ObjectMessage(result.c_str(), const_no_resource, 0,
+                          const_no_resource, 0, &panel);
         }
         return;
     }
 
     if (human_player)
-        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_SPELL, spell);
+        ObjectMessage(result.c_str(), RES_SPELL, spell);
     current_hero->AddSpell(spell);
 }
 
@@ -2346,8 +2368,7 @@ void advManager::DoEventSiren(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_SIRENS) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SIRENS_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_SIRENS_VISITED]);
         return;
     }
 
@@ -2357,7 +2378,7 @@ void advManager::DoEventSiren(hero* current_hero, NewmapCell* cell,
             sprintf(gText,
                     (*AdventureEventText)[ADV_EVENT_TEXT_SIRENS_EXPERIENCE_FORMAT],
                     experience);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            ObjectMessage(gText);
         }
         current_hero->GiveExperience(experience);
     } else {
@@ -2443,8 +2464,10 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_SPELL_SCROLL_FORMAT],
                 akSpellTraits[spell].m_name);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_SPELL, spell);
+        const TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
+            format_string("{%s}", gQuickViewText[SPELL_SCROLL]).c_str(),
+            RES_SPELL, spell);
+        ObjectMessage(gText, RES_SPELL, spell, const_no_resource, 0, &panel);
     }
     current_hero->GiveArtifact(scroll);
     if (!human_player)
@@ -2474,12 +2497,10 @@ void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         switch (granted) {
         case STABLES_NOTHING:
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_NOTHING],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_NOTHING]);
             break;
         case STABLES_MOVEMENT:
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_MOVEMENT],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_MOVEMENT]);
             break;
         case STABLES_UPGRADE:
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_UPGRADE],
@@ -2487,9 +2508,8 @@ void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
                          RES_MONSTER, eCreatureChampion);
             break;
         case STABLES_MOVEMENT_AND_UPGRADE:
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_BOTH],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_MONSTER, eCreatureChampion);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_STABLES_BOTH],
+                          RES_MONSTER, eCreatureChampion);
             break;
         }
     }
@@ -2501,24 +2521,21 @@ void advManager::DoEventTemple(hero* current_hero, NewmapCell* cell,
     if ((current_hero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
         || (current_hero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TEMPLE_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_TEMPLE_VISITED]);
     } else {
         gpGame->SetInfoFlag(TempleInfo, giCurPlayer);
         if (gpGame->day == DAY_OF_WEEK_SUNDAY) {
             current_hero->flags |= hero::HERO_FLAG_TEMPLE_SUNDAY;
             current_hero->moraleBonus += 2;
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TEMPLE],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_MORALE, 0, RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_TEMPLE],
+                              RES_GOOD_MORALE, 0, RES_GOOD_MORALE, 0);
         } else {
             current_hero->flags |= hero::HERO_FLAG_VISITED_TEMPLE;
             current_hero->moraleBonus++;
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TEMPLE],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_TEMPLE],
+                              RES_GOOD_MORALE, 0);
         }
     }
 }
@@ -2528,17 +2545,15 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->TrainingGroundFlags & (1 << cell->extraInfo)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS_VISITED]);
         return;
     }
 
     i32 amount = static_cast<i32>(current_hero->GetExperienceBonusFactor()
                                   * 1000.0f);
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS],
-                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_EXPERIENCE, amount);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS],
+                      RES_EXPERIENCE, amount);
     current_hero->GiveExperience(amount, DEFER_LEVEL_CHECK);
     current_hero->TrainingGroundFlags |= 1 << cell->extraInfo;
     gpGame->SetInfoFlag(TrainingGroundsInfo, giCurPlayer);
@@ -2612,8 +2627,7 @@ void advManager::DoEventTreeOfKnowledge(hero* current_hero,
     i16 itemId = cell->GetItemId();
     if (current_hero->TreeOfKnowledgeFlags & (1 << itemId)) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_VISITED]);
         return;
     }
 
@@ -2624,9 +2638,8 @@ void advManager::DoEventTreeOfKnowledge(hero* current_hero,
     switch (cell->GetTreePrice()) {
     case const_tree_wants_nothing:
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_FREE],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_EXPERIENCE, DIALOG_ONE_LEVEL);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_FREE],
+                          RES_EXPERIENCE, DIALOG_ONE_LEVEL);
         break;
     case const_tree_wants_gold:
         if (gpCurPlayer->resources[GOLD] < TREE_OF_KNOWLEDGE_GOLD_COST) {
@@ -2688,8 +2701,7 @@ void advManager::DoEventWagon(hero* current_hero, NewmapCell* cell,
     cell->SetCellVisited(current_hero->playerOwner);
     if (!cell->WagonIsFull()) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WAGON_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WAGON_EMPTY]);
         return;
     }
 
@@ -2710,9 +2722,8 @@ void advManager::DoEventWagon(hero* current_hero, NewmapCell* cell,
         EGameResource resource = cell->GetWagonResource();
         i16 amount = cell->GetWagonAmount();
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WAGON_RESOURCE],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         resource, amount);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WAGON_RESOURCE],
+                          resource, amount);
         current_hero->GiveResource(resource, amount);
     }
     cell->EmptyWagon();
@@ -3123,12 +3134,19 @@ void advManager::do_event_warrior_tomb(hero* current_hero, NewmapCell* cell,
         if (!human_player)
             AI_equip_artifacts(current_hero);
         cell->empty_tomb();
-    } else {
-        if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WARRIOR_TOMB_EMPTY],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_BAD_MORALE, 0, RES_BAD_MORALE, 0,
-                         NORMAL_DIALOG_NO_SPECIAL, 0, RES_BAD_MORALE, 0);
+    } else if (human_player && ObjectMessagesInPanel()) {
+        // One picture of the whole loss, morale -3, for the dialog's
+        // three bad morale icons.
+        TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
+            format_string("{%s}", gQuickViewText[WARRIOR_TOMB]).c_str(),
+            RES_BAD_MORALE, 0);
+        panel.icons[0].m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME - MORALE_LUCK_LIMIT;
+        ShowObjectPanel(panel);
+    } else if (human_player) {
+        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WARRIOR_TOMB_EMPTY],
+                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                     RES_BAD_MORALE, 0, RES_BAD_MORALE, 0,
+                     NORMAL_DIALOG_NO_SPECIAL, 0, RES_BAD_MORALE, 0);
     }
 
     cell->SetCellVisited(current_hero->playerOwner);
@@ -3146,12 +3164,10 @@ void advManager::do_event_water_wheel(hero* current_hero, NewmapCell* cell,
     cell->SetCellVisited(current_hero->playerOwner);
     if (gold == 0) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WATER_WHEEL_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WATER_WHEEL_EMPTY]);
     } else {
         if (human_player) {
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WATER_WHEEL_GOLD],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, GOLD, gold);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WATER_WHEEL_GOLD], GOLD, gold);
         }
         current_hero->GiveResource(GOLD, gold);
         cell->set_wheel_gold(0);
@@ -3163,13 +3179,11 @@ void advManager::do_event_watering_hole(hero* current_hero, NewmapCell* cell,
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_WATERING_HOLE) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WATERING_HOLE_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WATERING_HOLE_VISITED]);
         return;
     }
     if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WATERING_HOLE],
-                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_GOOD_MORALE, 0);
+        ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WATERING_HOLE], RES_GOOD_MORALE, 0);
     gpGame->SetInfoFlag(WateringHoleInfo, giCurPlayer);
     current_hero->flags |= hero::HERO_FLAG_VISITED_WATERING_HOLE;
     current_hero->moraleBonus++;
@@ -3188,13 +3202,11 @@ void advManager::do_event_windmill(hero* current_hero, NewmapCell* cell,
     cell->SetCellVisited(current_hero->playerOwner);
     if (amount == 0) {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WINDMILL_EMPTY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WINDMILL_EMPTY]);
     } else {
         if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WINDMILL_RESOURCE],
-                         NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         resource, amount);
+            ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_WINDMILL_RESOURCE],
+                          resource, amount);
         current_hero->GiveResource(resource, amount);
         cell->set_windmill(resource, 0);
     }
@@ -3219,7 +3231,10 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                     (*AdventureEventText)[
                         ADV_EVENT_TEXT_WITCH_HUT_KNOWN_FORMAT],
                     akSSkillTraits[skill].m_name);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            const TObjectPanelMessage panel = refusal_panel(gText,
+                RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
+            ObjectMessage(gText, const_no_resource, 0, const_no_resource, 0,
+                          &panel);
         }
         return;
     }
@@ -3229,7 +3244,10 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                     (*AdventureEventText)[
                         ADV_EVENT_TEXT_WITCH_HUT_FULL_FORMAT],
                     akSSkillTraits[skill].m_name);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            const TObjectPanelMessage panel = refusal_panel(gText,
+                RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
+            ObjectMessage(gText, const_no_resource, 0, const_no_resource, 0,
+                          &panel);
         }
         return;
     }
@@ -3250,7 +3268,7 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
     type_point exit_point;
-    if (!gpGame->get_random_lith_exit(cell->objectIndex, exit_point))
+    if (!gpGame->get_random_lith_exit(cell, current_hero->get_location().z, exit_point))
         return;
 
     NewmapCell* exitCell = gpGame->get_cell(exit_point);
@@ -3277,7 +3295,7 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
     type_point exit_point;
-    if (!gpGame->get_random_lith(cell->objectIndex, cell->extraInfo, exit_point))
+    if (!gpGame->get_random_lith(cell, current_hero->get_location().z, exit_point))
         return;
 
     NewmapCell* exitCell = gpGame->get_cell(exit_point);
@@ -3303,7 +3321,7 @@ void advManager::do_event_whirlpool(hero* current_hero,
                                     bool human_player)
 {
     type_point exit_point;
-    if (!gpGame->get_random_whirlpool(cell->extraInfo, exit_point))
+    if (!gpGame->get_random_whirlpool(cell->extraInfo, current_hero->get_location().z, exit_point))
         return;
     // Retail bug: an enemy hero may stand on the exit. Monoliths fight that
     // hero first. Here the two heroes end up on the same tile.
@@ -3373,9 +3391,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         if (gpGame->cartographerFlags[cell->objectIndex]
             & giCurPlayerBit) {
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_CARTOGRAPHER_VISITED]);
         } else if (gpCurPlayer->resources[GOLD] < mapPrice) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_CARTOGRAPHER_NO_GOLD],
@@ -3547,8 +3564,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                         gpGame->SetVisibility(x, y, zEye, giCurPlayer,
                                               10, false);
                         if (human_player) {
-                            map_origin.x = x - HERO_VIEW_TILE_X;
-                            map_origin.y = y - HERO_VIEW_TILE_Y;
+                            map_origin.x = x - gScreen.heroColumn;
+                            map_origin.y = y - gScreen.heroRow;
                             map_origin.z = zEye;
                             CompleteDraw(false);
                             UpdateRadar(true, true, false, false, false);
@@ -3627,24 +3644,21 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             gpGame->obeliskPool[cell->extraInfo]
                 |= gpGame->GetTeamMask(giCurPlayer);
             if (human_player) {
-                NormalDialog((*AdventureEventText)[
-                                 ADV_EVENT_TEXT_OBELISK],
-                             NORMAL_DIALOG_DEFAULT);
+                ObjectMessage((*AdventureEventText)[
+                                  ADV_EVENT_TEXT_OBELISK]);
                 ViewPuzzle();
             } else {
                 ComputeUALoc(current_hero->playerOwner);
             }
         } else if (human_player) {
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_OBELISK_VISITED],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_OBELISK_VISITED]);
         }
         break;
     case OBSERVATORY:
         if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_OBSERVATORY],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_OBSERVATORY]);
         if (gbRemoteOn) {
             CSetVisibilityMsg msg(point, giCurPlayer,
                                   OBSERVATORY_VISIBILITY_RADIUS);
@@ -3659,9 +3673,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case PILLAR_OF_FIRE:
         if (human_player)
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_PILLAR_OF_FIRE],
-                         NORMAL_DIALOG_DEFAULT);
+            ObjectMessage((*AdventureEventText)[
+                              ADV_EVENT_TEXT_PILLAR_OF_FIRE]);
         if (gbRemoteOn) {
             CSetVisibilityMsg msg(point, giCurPlayer,
                                   OBSERVATORY_VISIBILITY_RADIUS);
@@ -3709,9 +3722,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case SANCTUARY:
         if (!human_player)
             break;
-        NormalDialog((*AdventureEventText)[
-                         ADV_EVENT_TEXT_SANCTUARY],
-                     NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*AdventureEventText)[
+                          ADV_EVENT_TEXT_SANCTUARY]);
         break;
     case SCHOLAR:
         DoEventScholar(current_hero, cell, point, human_player);
@@ -3807,9 +3819,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
-        NormalDialog((*AdventureEventText)[
-                         ADV_EVENT_TEXT_THIEVES_DEN],
-                     NORMAL_DIALOG_DEFAULT);
+        ObjectMessage((*AdventureEventText)[
+                          ADV_EVENT_TEXT_THIEVES_DEN]);
         TThievesGuildWindow* guildWindow =
             new TThievesGuildWindow(99);
         if (!guildWindow)
@@ -3878,6 +3889,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             university_window.DoModal(false);
         }
         gpGame->SetInfoFlag(UniversityInfo, giCurPlayer);
+        NoteUniversityVisit(cell->get_university(), giCurPlayer);
         break;
     case WAGON:
         DoEventWagon(current_hero, cell, human_player);
@@ -3887,10 +3899,17 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             AI_visit_war_factory(current_hero);
             break;
         }
-        NormalDialog((*AdventureEventText)[
-                         ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
-                     NORMAL_DIALOG_YESNO);
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+        // With object messages in the status panel the factory opens its
+        // recruit window without asking.
+        if (ObjectMessagesInPanel()) {
+            gpMouseManager->ShowPointer(true);
+        } else {
+            NormalDialog((*AdventureEventText)[
+                             ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
+                         NORMAL_DIALOG_YESNO);
+        }
+        if (ObjectMessagesInPanel()
+            || gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             i16 num = 4000;
             recruitUnit* unitRecruiter = new recruitUnit(
                 current_hero, eCreatureBallista, &num,
@@ -3925,6 +3944,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
 
 void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 {
+    TBattleSaver::ObjectVisited();
     hero* thisHero = gpGame->GetCurrHero();
 
     Reseed();
@@ -4353,7 +4373,9 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
     }
 
     DemobilizeCurrHero();
-    i32 seed = point.x * 0x29875 + point.y * 0x36814 + point.z * 0x3d0b5
+    // The same battle on both levels of a mirrored map.
+    const i32 seedLevel = gMirroredMap.active ? i32(MAP_LEVEL_SURFACE) : point.z;
+    i32 seed = point.x * 0x29875 + point.y * 0x36814 + seedLevel * 0x3d0b5
                + 0x14075;
     SRand(seed);
     winner = DoCombat(point, who, &who->heroArmy, NO_PLAYER, NULL, NULL,
@@ -4459,9 +4481,12 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
 
     cell->SetCellVisited(current_hero->playerOwner);
     if (cell->creature_bank_info.empty) {
-        if (human_player)
-            NormalDialog(empty_text, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                         RES_BAD_MORALE, 0);
+        if (human_player) {
+            const TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
+                                            "", RES_BAD_MORALE, 0);
+            ObjectMessage(empty_text, RES_BAD_MORALE, 0, const_no_resource, 0,
+                          &panel);
+        }
         if (!(current_hero->flags & visited_flag)) {
             current_hero->flags |= visited_flag;
             current_hero->moraleBonus--;
@@ -4562,6 +4587,10 @@ i32 advManager::CombatMonsterEvent(hero* who, TCreatureType monType, i32* numMon
     i32 result;
     DemobilizeCurrHero();
 
+    // The same battle on both levels of a mirrored map, fought on the
+    // surface.
+    if (gMirroredMap.active)
+        point.z = MAP_LEVEL_SURFACE;
     const i32 event_seed = point.x * 0x3c907 + point.y * 0x4386d
                            + point.z * 0x4bb5f + 0x25ea7;
     SRand(event_seed);
@@ -4734,9 +4763,16 @@ void advManager::FizzleCenter(i32 whichSound)
     }
     launch_sample(gText);
     gpMouseManager->HidePointer();
-    gpWindowManager->SaveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
+    // Seven cells square, with the hero in the middle one.
+    const i32 fizzleReach = 3;
+    const i32 fizzleSize = (2 * fizzleReach + 1) * ADV_TILE_SIZE;
+    const i32 fizzleTime = 0x41;
+    const i32 fizzleX = (gScreen.heroColumn - fizzleReach) * ADV_TILE_SIZE;
+    const i32 fizzleY = (gScreen.heroRow - fizzleReach) * ADV_TILE_SIZE;
+    gpWindowManager->SaveFizzleSourceX(fizzleX, fizzleY, fizzleSize, fizzleSize);
     CompleteDraw(false);
-    gpWindowManager->FizzleForwardX(0xc0, 0xa0, 0xe0, 0xe0, 0x41);
+    gpWindowManager->FizzleForwardX(fizzleX, fizzleY, fizzleSize, fizzleSize,
+                                    fizzleTime);
     gpMouseManager->ShowPointer(false);
 }
 
@@ -4892,22 +4928,151 @@ public:
     }
 };
 
-// Quick combat resolves locally. In a network battle the other player
-// may send back the result. Close the waiting dialog before joining the
-// normal victory and defeat handling at combatFinished.
+// Both sides as they were before a battle, to have it fought again.
+class TBattleStart {
+public:
+    TBattleStart()
+        : m_cheater(gpGame->bIsCheater), m_campaignCheater(gpGame->sCampaign.is_cheater())
+    {
+    }
+
+    void Remember(ECombatSide side, hero* who, armyGroup* army, i32 player)
+    {
+        m_hero[side] = who;
+        if (who)
+            m_heroBefore[side] = *who;
+        m_army[side] = army;
+        if (army)
+            m_armyBefore[side] = *army;
+        m_player[side] = player;
+        m_gold[side] = player >= 0 ? gpGame->player[player].resources[GOLD] : 0;
+    }
+
+    // Gold changes hands when a hero surrenders.
+    void PutBack() const
+    {
+        for (i32 side = 0; side < combatManager::NUM_SIDES; side++) {
+            if (m_hero[side])
+                m_hero[side]->UndoBattle(m_heroBefore[side]);
+            if (m_army[side])
+                *m_army[side] = m_armyBefore[side];
+            if (m_player[side] >= 0)
+                gpGame->player[m_player[side]].resources[GOLD] = m_gold[side];
+        }
+        gpGame->bIsCheater = m_cheater;
+        gpGame->sCampaign.bIsCheater = m_campaignCheater;
+    }
+
+private:
+    hero* m_hero[combatManager::NUM_SIDES];
+    hero m_heroBefore[combatManager::NUM_SIDES];
+    armyGroup* m_army[combatManager::NUM_SIDES];
+    armyGroup m_armyBefore[combatManager::NUM_SIDES];
+    i32 m_player[combatManager::NUM_SIDES];
+    i32 m_gold[combatManager::NUM_SIDES];
+    i8 m_cheater;
+    bool m_campaignCheater;
+};
+
+// With HD+ a battle of a player's against the computer or neutrals can be
+// fought again, by hand, from the results window:
+//
+//   quick battle ----> results ----> take the result
+//                         |  ^
+//              cancel     v  |
+//               both sides put back, the battle fought by hand
+//
+// Without a quick battle first, the offer is made in a single-player game
+// only; in a hot-seat game it is made once. Network games are left out:
+// there HD offers it by a rule of the lobby.
 i32 advManager::DoCombat(type_point point, hero* leftHero,
                          armyGroup* leftArmyGroup, i32 iRightPlayer,
                          town* rightTown, hero* rightHero,
                          armyGroup* rightArmyGroup, i32 iSeed,
                          bool bFinishHeroes, bool alternate_layout)
 {
-    i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
-    bool rightHuman;
-    bool leftHuman;
     CTurnDurationPause turnDurationPause;
+    TBattleSaver::BattleStarts();
+    // The HD edition shows the attacking local hero's panel on the
+    // adventure screen as the battle starts.
+    if (gHDOptions.active && leftHero
+        && leftHero->playerOwner == gpGame->GetLocalPlayerGamePos()
+        && gpGame->GetLocalPlayer()->currHero != eHeroNone) {
+        BottomViewOverride = BVTYPE_HERO;
+        UpdBottomView(false, true, true);
+    }
 
-    rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
-    leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
+    gpCombatManager->m_replayOffered = false;
+    gpCombatManager->m_replayChosen = false;
+    if (!gHDOptions.hdPlus || gbRemoteOn)
+        return FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                           rightTown, rightHero, rightArmyGroup, iSeed,
+                           bFinishHeroes, alternate_layout);
+
+    // A hero who stands in an ally's town defends it for the hero's own
+    // player. The original gave the battle to the town's owner, so a
+    // player's hero in a computer ally's town was played by the computer.
+    const i32 leftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
+    if (rightHero)
+        iRightPlayer = rightHero->playerOwner;
+    // Between computers, such a hero fights without the town's walls while
+    // the town keeps creatures that found no place in the hero's army.
+    if (rightTown && rightTown->occupyingHero >= 0) {
+        hero* visitor = gpGame->GetHero(rightTown->occupyingHero);
+        if (visitor != leftHero && visitor->playerOwner != rightTown->playerOwner
+            && !gpGame->IsLocalHuman(visitor->playerOwner)
+            && !gpGame->IsLocalHuman(leftPlayer)) {
+            rightHero = visitor;
+            iRightPlayer = visitor->playerOwner;
+            if (rightTown->get_army().GetNumArmies() > 0)
+                rightTown = NULL;
+        }
+    }
+
+    // The HD edition starts every battle from its own quick combat setting,
+    // but two players at one computer fight theirs by hand.
+    const bool leftIsHuman = leftPlayer >= 0 && gpGame->IsHuman(leftPlayer);
+    const bool rightIsHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
+    gConfig.QuickCombat = gHDOptions.quickCombat && !(leftIsHuman && rightIsHuman);
+
+    const bool hotSeat = iMPNetProtocol == MP_HOTSEAT;
+    if (leftIsHuman == rightIsHuman || gbGoSolo || (hotSeat && !gConfig.QuickCombat))
+        return FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                           rightTown, rightHero, rightArmyGroup, iSeed,
+                           bFinishHeroes, alternate_layout);
+
+    TBattleStart start;
+    start.Remember(COMBAT_ATTACKER, leftHero, leftArmyGroup, leftPlayer);
+    start.Remember(COMBAT_DEFENDER, rightHero, rightArmyGroup, iRightPlayer);
+    gpCombatManager->m_replayOffered = true;
+    i32 winner = FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                             rightTown, rightHero, rightArmyGroup, iSeed,
+                             bFinishHeroes, alternate_layout);
+    while (gpCombatManager->m_replayChosen) {
+        gpCombatManager->m_replayChosen = false;
+        gpCombatManager->m_replayOffered = !hotSeat;
+        gConfig.QuickCombat = false;
+        start.PutBack();
+        winner = FightBattle(point, leftHero, leftArmyGroup, iRightPlayer,
+                             rightTown, rightHero, rightArmyGroup, iSeed,
+                             bFinishHeroes, alternate_layout);
+    }
+    gpCombatManager->m_replayOffered = false;
+    return winner;
+}
+
+// Quick combat resolves locally. In a network battle the other player
+// may send back the result. Close the waiting dialog before joining the
+// normal victory and defeat handling at combatFinished.
+i32 advManager::FightBattle(type_point point, hero* leftHero,
+                            armyGroup* leftArmyGroup, i32 iRightPlayer,
+                            town* rightTown, hero* rightHero,
+                            armyGroup* rightArmyGroup, i32 iSeed,
+                            bool bFinishHeroes, bool alternate_layout)
+{
+    i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
+    const bool rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
+    const bool leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
     if (iSeed == RANDOM_COMBAT_SEED)
         iSeed = Random(1, 1000);
     DemobilizeCurrHero();
@@ -5030,6 +5195,12 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
+    if (gpCombatManager->m_replayChosen) {
+        bShowIt = bSaveShowIt;
+        giCurPlayer = iSavePlayer;
+        gbInCombat = false;
+        return gpCombatManager->winner;
+    }
     if (leftHero)
         leftHero->CheckLevel();
     if (rightHero) {
@@ -5085,11 +5256,20 @@ combatFinished:
                     gpCombatManager->SkeletonsCreated,
                     GetArmyName(gpCombatManager->skeleton_type));
         }
-        NormalDialog(
-            gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER,
-            packWords(gpCombatManager->skeleton_type,
-                     gpCombatManager->SkeletonsCreated),
-            const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, DIALOG_TIMEOUT_MS);
+        const i32 raised = packWords(gpCombatManager->skeleton_type,
+                                     gpCombatManager->SkeletonsCreated);
+        if (ObjectMessagesInPanel()) {
+            ShowObjectPanel(TObjectPanelMessage(
+                TObjectPanelMessage::LAYOUT_ICONS,
+                format_string("{%s}",
+                    akSSkillTraits[eSecSkillNecromancy].m_name).c_str(),
+                RES_MONSTER, raised));
+        } else {
+            NormalDialog(
+                gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                RES_MONSTER, raised, const_no_resource, 0,
+                NORMAL_DIALOG_NO_SPECIAL, DIALOG_TIMEOUT_MS);
+        }
         gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures();
         ClearMemSample(sample);
     }
@@ -5241,5 +5421,193 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, i32* iFromW
     if (hasRightHero) {
         *rightHero = new hero;
         **rightHero = pCombatInitMsg->m_rightHeroData;
+    }
+}
+
+namespace {
+// Each hero's movement points before its last step, a save made for the
+// current approach, and an early one still waiting in a file of its own
+// until the battle really starts (a walk that ends without a battle
+// leaves no BATTLE save behind).
+std::vector<i32> g_battleSaverMobility;
+bool g_battleSaved = false;
+bool g_battleSavePending = false;
+const char kBattleSaveName[] = "BATTLE";
+const char kPendingBattleSaveName[] = "BATTLE.tmp";
+
+hero* LocalTurnHero()
+{
+    if (gpGame->GetLocalPlayer() != gpCurPlayer || gpCurPlayer->currHero == eHeroNone)
+        return NULL;
+    return gpGame->GetHero(gpCurPlayer->currHero);
+}
+
+// The file a save named BATTLE gets (game::SaveGame).
+std::string BattleSaveFile()
+{
+    char fileName[GAME_PATH_SIZE];
+    if (gbInCampaign)
+        sprintf(fileName, ".\\GAMES\\%s.CGM", kBattleSaveName);
+    else if (gpGame->is_tutorial)
+        sprintf(fileName, ".\\GAMES\\%s.TGM", kBattleSaveName);
+    else
+        sprintf(fileName, ".\\GAMES\\%s.GM%d", kBattleSaveName, giNumHumanPlayers);
+    return fileName;
+}
+
+// A square whose step starts a battle: a wandering monster's square or
+// one it guards, an event with guardians, an enemy garrison with troops
+// (garrisons count on the first step only).
+bool StartsBattle(type_point square, bool garrisons)
+{
+    if (!square.is_valid())
+        return false;
+    if (GetMapExtra(square.x, square.y, square.z) & MAP_EXTRA_MONSTER)
+        return true;
+    NewmapCell* cell = gpGame->get_cell(square);
+    if (cell->type == EVENT) {
+        const BlackBoxData& event = gpGame->worldMap.BlackBoxList[cell->event_info.index];
+        return event.HasCustomGuardians && event.Guardians.GetNumArmies() > 0;
+    }
+    if (cell->type == GARRISON && garrisons) {
+        const garrison* guarded = gpGame->GetGarrison(cell->extraInfo);
+        const i32 local = gpGame->GetLocalPlayerGamePos();
+        const i32 owner = guarded->playerOwner;
+        return owner != local
+            && (owner < 0 || gpGame->sMapHeader.teamInfo[owner]
+                                 != gpGame->sMapHeader.teamInfo[local])
+            && guarded->garrisonArmy.GetNumArmies() > 0;
+    }
+    return false;
+}
+
+// The Save window goes on proposing the name of the player's own save. (With
+// the HD mod it proposes BATTLE after the first battle.)
+void SaveBeforeBattle(const char* fileName, bool addSuffix)
+{
+    const std::string kept = gpGame->cGameFilename;
+    gpGame->SaveGame(fileName, addSuffix, true, true, false);
+    strcpy(gpGame->cGameFilename, kept.c_str());
+}
+
+// Before the step that leads to the battle, kept aside until the battle
+// starts.
+void SaveEarly()
+{
+    g_battleSaved = true;
+    g_battleSavePending = true;
+    SaveBeforeBattle(kPendingBattleSaveName, false);
+}
+
+// The early save takes the name BATTLE, over the last battle's save.
+void NameEarlySave()
+{
+    const std::string early = std::string(".\\GAMES\\") + kPendingBattleSaveName;
+    FILE* file = platform::openFile(early.c_str(), "rb");
+    if (!file)
+        return;
+    std::string data;
+    char part[4096];
+    size_t size;
+    while ((size = fread(part, 1, sizeof(part), file)) > 0)
+        data.append(part, size);
+    const bool whole = !ferror(file);
+    fclose(file);
+    if (whole && platform::writeWholeFile(BattleSaveFile().c_str(), data))
+        platform::deleteFile(early.c_str());
+}
+
+const i32 kNoMobilitySaved = -1;
+
+i32& SavedMobility(const hero* who)
+{
+    if (g_battleSaverMobility.size() <= static_cast<u32>(who->id))
+        g_battleSaverMobility.resize(who->id + 1, kNoMobilitySaved);
+    return g_battleSaverMobility[who->id];
+}
+}
+
+bool TBattleSaver::Active()
+{
+    return gHDOptions.active && gHDOptions.hdPlus && gHDOptions.battleSaver;
+}
+
+// A route that starts by flying is tested whole at once: its steps
+// cross squares the walk tests too late.
+void TBattleSaver::WalkOrdered()
+{
+    if (!Active())
+        return;
+    g_battleSaved = false;
+    g_battleSavePending = false;
+    if (!LocalTurnHero() || gpSearchArray->get_path_steps() < 1
+        || !gpSearchArray->get_step_cell(0)->flying)
+        return;
+    for (i32 step = 0; step < gpSearchArray->get_path_steps(); step++) {
+        if (StartsBattle(*gpSearchArray->get_step_cell(step), step == 0)) {
+            SaveEarly();
+            return;
+        }
+    }
+}
+
+void TBattleSaver::StepStarts(hero* who, EMapDirection direction)
+{
+    if (!Active() || who != LocalTurnHero())
+        return;
+    SavedMobility(who) = who->currMobility;
+    type_point next = who->get_location();
+    next.x += normalDirTable[direction].m_x;
+    next.y += normalDirTable[direction].m_y;
+    if (!g_battleSaved && StartsBattle(next, true))
+        SaveEarly();
+}
+
+// Saved at once, with the hero still where the spell was cast.
+void TBattleSaver::DimensionDoorLands(type_point destination)
+{
+    if (!Active() || !LocalTurnHero())
+        return;
+    if (!(GetMapExtra(destination.x, destination.y, destination.z) & MAP_EXTRA_MONSTER))
+        return;
+    g_battleSaved = true;
+    SaveBeforeBattle(kBattleSaveName, true);
+}
+
+// An object's battle is saved again when it starts, with the hero on the
+// object; garrisons are left to the step that reached them.
+void TBattleSaver::ObjectVisited()
+{
+    hero* who = Active() ? LocalTurnHero() : NULL;
+    if (!who)
+        return;
+    const NewmapCell* cell = gpGame->get_cell(who->get_location());
+    if (!cell->is_trigger || cell->type == GARRISON)
+        return;
+    g_battleSaved = false;
+    SavedMobility(who) = who->currMobility;
+}
+
+// Without an early save the game is saved now, with the movement points
+// from before the hero's last step, and an early save of the same walk is
+// out of date. Otherwise the early save waiting aside takes the name
+// BATTLE.
+void TBattleSaver::BattleStarts()
+{
+    hero* who = Active() ? LocalTurnHero() : NULL;
+    if (!who)
+        return;
+    if (!g_battleSaved) {
+        g_battleSaved = true;
+        g_battleSavePending = false;
+        const i32 mobility = who->currMobility;
+        const i32 saved = SavedMobility(who);
+        if (saved >= 0)
+            who->currMobility = saved;
+        SaveBeforeBattle(kBattleSaveName, true);
+        who->currMobility = mobility;
+    } else if (g_battleSavePending) {
+        g_battleSavePending = false;
+        NameEarlySave();
     }
 }

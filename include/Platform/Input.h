@@ -2,7 +2,7 @@
 #define HOMM3_PLATFORM_INPUT_H
 
 #include "fixed_ints.h"
-#include "PlatformTypes.h"
+#include "Call.h"
 
 // What the player and the window system do to the game, in the order they
 // did it. kbwin.cpp takes the events one at a time:
@@ -114,6 +114,9 @@ enum InputKind {
     inputLeftUp,        // x, y
     inputRightDown,     // x, y
     inputRightUp,       // x, y
+    inputMiddleDown,    // x, y
+    inputMiddleUp,      // x, y
+    inputWheel,         // x, y, notches
     inputFocusGained,   // the window has the keyboard
     inputFocusLost,
     inputMenuCommand,   // command; no system draws the menu yet (Window.h)
@@ -129,7 +132,12 @@ struct InputEvent {
     // On the game's screen.
     i32 x;
     i32 y;
+    // Turns of the wheel, away from the player above 0. Finer steps are
+    // added up to whole ones.
+    i32 notches;
     i32 command;
+    // The second press of the left button at one place within half a second.
+    bool doubleClick;
 };
 
 // Takes the next event; false when there is none. The screen is then
@@ -142,6 +150,17 @@ void PLATFORM_CALL waitForInput(InputEvent& event);
 // it is down or up as the last of the two was moved.
 enum Modifier { modifierShift, modifierControl, modifierAlt };
 bool PLATFORM_CALL isModifierDown(Modifier modifier);
+
+// Whether one key or button is held, by the events taken so far.
+bool PLATFORM_CALL isKeyDown(Key key);
+enum Button { buttonLeft, buttonRight, buttonMiddle };
+bool PLATFORM_CALL isButtonDown(Button button);
+
+// For the game's test driver (testdriver.cpp): the event comes next after
+// those that wait, as if the player had done it. From the first one on, or
+// from shutOutInput on, the window's own input no longer reaches the game.
+void PLATFORM_CALL giveInput(const InputEvent& event);
+void PLATFORM_CALL shutOutInput();
 
 struct ScreenPoint {
     i32 x;

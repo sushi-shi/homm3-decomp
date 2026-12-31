@@ -1,5 +1,8 @@
 #include "button.h"
 
+#include "hdoptions.h"
+#include "text_compare.h"
+
 #include "bitmap16.h"
 #include "inputmgr.h"
 #include "global.h"
@@ -33,6 +36,26 @@ button::button()
     endDialog = false;
 }
 
+// UI.SpaceAsEnter (HD edition): Space also presses the buttons that Enter
+// presses, and a few OK buttons by their picture. The town screen's
+// buttons take it only with UI.Town.SpaceAsEnter, which gives Space to
+// them instead of the hero move.
+static bool TakesSpaceAsEnter(i32 hotkey, const char* image)
+{
+    if (!gHDOptions.active || !gHDOptions.spaceAsEnter || !image)
+        return false;
+    static const char* const okImages[] = {
+        "IOK6432.DEF", "iOKAY.def", "IOKAY32.DEF", "TPMAGE1.def", "MuBchck.def",
+        "stbut_ok.def"
+    };
+    for (size_t i = 0; i < sizeof(okImages) / sizeof(okImages[0]); ++i) {
+        if (compareIgnoringCase(image, okImages[i]) == 0)
+            return true;
+    }
+    return hotkey == KEYCODE_ENTER && compareIgnoringCase(image, "icm012.def") != 0
+        && (gHDOptions.townSpaceAsEnter || compareIgnoringCase(image, "tsbtns.def") != 0);
+}
+
 button::button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal, i32 selected, bool end, i32 hotkey, i32 style)
     : widget(x, y, w, h, id, style)
 {
@@ -51,6 +74,8 @@ button::button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal
         width = wide;
         height = high;
     }
+    if (TakesSpaceAsEnter(hotkey, image))
+        hotKeyCodes.push_back(KEYCODE_SPACE);
 }
 
 button::~button()
@@ -62,7 +87,7 @@ void button::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
-        buttonIcon->SetPalette(newPalette->Palette);
+        buttonIcon->SetPalette(*newPalette);
         ResourceManager::Dispose(newPalette);
     }
 }
@@ -79,6 +104,8 @@ void button::initialize(i32 x, i32 y, i32 w, i32 h, i32 id,
     endDialog = end;
     hotKeyCodes.push_back(hotkey);
     buttonIcon = ResourceManager::GetSprite(image);
+    if (TakesSpaceAsEnter(hotkey, image))
+        hotKeyCodes.push_back(KEYCODE_SPACE);
 }
 
 // Right-click help is available on disabled buttons. A left click
@@ -109,9 +136,7 @@ i32 button::Main(message& msg)
                 SetPalette(reinterpret_cast<const char*>(msg.extra));
                 return MESSAGE_DISPATCH_CONSUME;
             case widget::WIDGET_SET_ICON_NAME:
-                if (buttonIcon)
-                    ResourceManager::Dispose(buttonIcon);
-                buttonIcon = ResourceManager::GetSprite(reinterpret_cast<const char*>(msg.extra));
+                SetSprite(reinterpret_cast<const char*>(msg.extra));
                 return MESSAGE_DISPATCH_CONSUME;
             case widget::WIDGET_SET_TEXT:
                 SetText(reinterpret_cast<const char*>(msg.extra));
@@ -218,10 +243,8 @@ i32 button::Main(message& msg)
 }
 
 // Always play a loaded click sample, then restore the sound setting.
-// Remember which mouse button started the press until Deselect.
-i32 button::Select(message& msg)
+void button::PlayClickSound()
 {
-    status |= WIDGET_SELECTED;
     if (click_sample) {
         i32 saved = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
@@ -231,6 +254,13 @@ i32 button::Select(message& msg)
         gpSoundManager->MemorySample(click_sample);
         gpSoundManager->m_playSounds = saved;
     }
+}
+
+// Remember which mouse button started the press until Deselect.
+i32 button::Select(message& msg)
+{
+    status |= WIDGET_SELECTED;
+    PlayClickSound();
     Draw();
     gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y, width, height);
     msg.id = MESSAGE_WIDGET;
@@ -305,7 +335,7 @@ void button::Dim() const
 
 void button::SetPlayerPaletteColors(i32 whichPlayer)
 {
-    ::SetPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
+    ::SetPlayerPaletteColors(buttonIcon->GetPalette16(), whichPlayer);
     ::SetPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
 }
 
@@ -386,4 +416,25 @@ i32 type_func_button::Main(message& msg)
         return result;
     msg.window = parentWindow;
     return m_handler(msg);
+}
+
+void button::SetSprite(const char* image)
+{
+    if (buttonIcon)
+        ResourceManager::Dispose(buttonIcon);
+    buttonIcon = ResourceManager::GetSprite(image);
+}
+
+void button::FitToImage()
+{
+    if (buttonIcon) {
+        width = static_cast<i16>(buttonIcon->GetWidth());
+        height = static_cast<i16>(buttonIcon->GetHeight());
+    }
+}
+
+void button::SetFrames(i32 normal, i32 selected)
+{
+    normalFrame = normal;
+    selectedFrame = selected;
 }

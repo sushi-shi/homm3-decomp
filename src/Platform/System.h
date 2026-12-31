@@ -94,6 +94,9 @@ struct WindowKind {
     SDL_WindowFlags flags;
     SDL_ScaleMode scaling;
     FullScreen fullScreen;
+    // Whether the window can be drawn with programs of OpenGL 3.2
+    // (Sdl3/Programs.h).
+    bool programs;
 };
 extern const WindowKind kWindow;
 

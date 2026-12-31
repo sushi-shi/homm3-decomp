@@ -54,6 +54,16 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
         }
     }
 
+    if (AnimFile) {
+        for (i = 0; i < numAnim; i++) {
+            if (compareIgnoringCase(AnimHeader[i].filename, name) == 0) {
+                platform::seekFile(AnimFile, AnimHeader[i].offset, platform::seekBegin);
+                gpSoundManager->service_sounds();
+                return platform::openBink(AnimFile, binkOptions);
+            }
+        }
+    }
+
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {

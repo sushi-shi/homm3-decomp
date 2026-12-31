@@ -1,0 +1,6 @@
+# The adventure screen never shows the sprites' transparent colour, pure
+# cyan (0, 255, 255): no picture is drawn with its key colour opaque and
+# nothing draws memory no picture wrote.
+include common/to-map
+assert absent 0 0 4096 4096 00ffff
+quit

@@ -1,6 +1,5 @@
-// The game's window on the host: one 16-bit screen presented through
-// SDL3, and its input as the events of Platform/Input.h. C++17,
-// platform only.
+// The game's window on the host: one screen presented through SDL3, and
+// its input as the events of Platform/Input.h. C++17, platform only.
 #ifndef HOMM3_PLATFORM_WINDOW_H
 #define HOMM3_PLATFORM_WINDOW_H
 
@@ -8,10 +7,8 @@
 #include <string>
 
 #include "fixed_ints.h"
-
-namespace platform {
-struct InputEvent;
-}
+#include "Platform/Input.h"
+#include "Platform/Window.h"
 
 namespace platform::window {
 
@@ -23,17 +20,21 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
              const std::string& screenshotPrefix);
 void shutdown();
 
-// The screen is width x height pixels of 5:6:5 RGB, pitch bytes apart.
-const i32 kWidth = 800;
-const i32 kHeight = 600;
-const std::uint32_t kRedMask = 0xf800;
-const std::uint32_t kGreenMask = 0x07e0;
-const std::uint32_t kBlueMask = 0x001f;
-std::uint16_t* screen();
+// The screen's pixels, rows screenPitch bytes apart. A program that opens
+// no window has the plain game's 800 x 600 of 16 bits.
+const ScreenFormat& format();
+i32 pixelSize();
+void* screen();
 i32 screenPitch();
+// One pixel of the screen as 0x00RRGGBB.
+std::uint32_t screenColor(i32 x, i32 y);
 
-bool open(const char* title, bool fullscreen);
+bool open(const WindowSetup& setup);
 void setFullscreen(bool fullscreen);
+DisplayRoom openingRoom(bool maximized);
+DisplayRoom shownSize();
+void confinePointer(bool confined);
+void minimize();
 bool minimized();
 // Puts the window back from its icon, and in front of the others.
 void restore();

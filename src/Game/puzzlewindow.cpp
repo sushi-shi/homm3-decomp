@@ -12,6 +12,7 @@
 #include "bitmap816.h"
 #include "border.h"
 #include "button.h"
+#include "canvas.h"
 #include "exec.h"
 #include "difficulty.h"
 #include "game.h"
@@ -111,20 +112,44 @@ static Bitmap816* get_puzzle_bitmap(TTownType puzzle, i32 piece)
     return ResourceManager::GetBitmap816(pieceName);
 }
 
-TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+// On the 800 x 600 screen the puzzle covers the screen. The
+// high-resolution layout shows it as an 800 x 582 dialog over the map,
+// placed so that its map area lies on the adventure map's own cells, the
+// hero's view cell where the original view has it.
+i32 TPuzzleWindow::DialogX()
 {
-    x = 0;
-    y = 0;
-    width = SCREEN_WIDTH;
-    height = SCREEN_HEIGHT;
+    if (!gScreen.highResolutionLayout)
+        return 0;
+    return (gScreen.heroColumn - advManager::HERO_VIEW_TILE_X) * ADV_TILE_SIZE;
+}
+
+i32 TPuzzleWindow::DialogY()
+{
+    if (!gScreen.highResolutionLayout)
+        return 0;
+    return (gScreen.heroRow - advManager::HERO_VIEW_TILE_Y) * ADV_TILE_SIZE;
+}
+
+TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
+    : CAdvPopup(DialogX(), DialogY(), LAYOUT_WIDTH,
+                gScreen.highResolutionLayout ? DIALOG_HEIGHT : LAYOUT_HEIGHT,
+                gScreen.highResolutionLayout ? DROP_SHADOW : NORMAL)
+{
+    x = DialogX();
+    y = DialogY();
+    width = LAYOUT_WIDTH;
+    height = gScreen.highResolutionLayout ? DIALOG_HEIGHT : LAYOUT_HEIGHT;
     puzWhich = puzzlenum;
 
     Widgets.reserve(NWIDGETS);
 
+    // The high-resolution interface has a picture of the dialog's height;
+    // without it the game's 800 x 600 one is cut at the bottom.
+    const char* background = gScreen.highResolutionLayout
+        && HasInterfaceArt("HD_Puzzl.pcx") ? "HD_Puzzl.pcx" : "puzzle.pcx";
     bitmapBorder* backgroundBorder =
-        new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
-                         "puzzle.pcx", widget::BITMAP_BORDER);
+        new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
+                         background, widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
@@ -161,7 +186,10 @@ TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
         puzzlePieces[i] = get_puzzle_bitmap(puzWhich, i);
     }
 
-    puzzleResourceBar = new TResourceDisplay(this, false);
+    // The dialog has no room for the resource bar.
+    puzzleResourceBar = NULL;
+    if (!gScreen.highResolutionLayout)
+        puzzleResourceBar = new TResourceDisplay(this, TResourceDisplay::BAR_WIDE);
     DrawWindow(false);
 }
 
@@ -233,18 +261,31 @@ i32 TPuzzleWindow::UpdatePuzzle(i32 full)
     for (i32 i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (full || !puzzlePiecesRemoved[i]) {
             Bitmap816* bitmap = puzzlePieces[g_puzzlePieceOrder[puzWhich][i]];
-            bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(),
-                         gpWindowManager->screenBitmap,
-                         g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_X]
-                                            [g_puzzlePieceOrder[puzWhich][i]],
-                         g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_Y]
-                                            [g_puzzlePieceOrder[puzWhich][i]],
-                         true);
+            const i32 pieceX = x
+                + g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_X]
+                                     [g_puzzlePieceOrder[puzWhich][i]];
+            const i32 pieceY = y
+                + g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_Y]
+                                     [g_puzzlePieceOrder[puzWhich][i]];
+            i32 pieceWidth = bitmap->GetWidth();
+            i32 pieceHeight = bitmap->GetHeight();
+            // A dialog keeps the pieces inside its map area.
+            if (gScreen.highResolutionLayout) {
+                pieceWidth = min(pieceWidth,
+                                 x + ADVENTURE_VIEW_RIGHT - pieceX);
+                pieceHeight = min(pieceHeight,
+                                  y + ADVENTURE_VIEW_BOTTOM - pieceY);
+            }
+            if (pieceWidth > 0 && pieceHeight > 0)
+                bitmap->Draw(0, 0, pieceWidth, pieceHeight,
+                             gpWindowManager->screenBitmap, pieceX, pieceY,
+                             true);
             ++piecesNotFound;
         }
     }
 
-    puzzleResourceBar->Update(true, false);
+    if (puzzleResourceBar)
+        puzzleResourceBar->Update(true, false);
     return piecesNotFound;
 }
 

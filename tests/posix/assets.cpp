@@ -183,7 +183,7 @@ void checkMovie(i32 file, const Member& member)
             break;
         }
         if (!lit && (frame % 8 == 0 || frame + 1 == info.frames)) {
-            movie->copyTo(picture.data(), info.width * 2, info.width, info.height, 0, 0);
+            movie->copyTo(picture.data(), false, info.width * 2, info.width, info.height, 0, 0);
             for (std::uint16_t pixel : picture)
                 lit = lit || pixel != 0;
         }

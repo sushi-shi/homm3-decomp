@@ -110,6 +110,16 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             ok = point(ReplayAction::Kind::RightDown);
         else if (verb == "right-up")
             ok = point(ReplayAction::Kind::RightUp);
+        else if (verb == "middle-down")
+            ok = point(ReplayAction::Kind::MiddleDown);
+        else if (verb == "middle-up")
+            ok = point(ReplayAction::Kind::MiddleUp);
+        else if (verb == "wheel") {
+            if (parts.size() != 5 || !number(parts[4], action.notches) || !action.notches)
+                return fail("expected x, y and the notches");
+            parts.pop_back();
+            ok = point(ReplayAction::Kind::Wheel);
+        }
         else if (verb == "click")
             ok = point(ReplayAction::Kind::LeftDown) && point(ReplayAction::Kind::LeftUp);
         else if (verb == "key-down") {
@@ -204,6 +214,12 @@ std::string formatAction(const ReplayAction& action)
         return point("right-down");
     case ReplayAction::Kind::RightUp:
         return point("right-up");
+    case ReplayAction::Kind::MiddleDown:
+        return point("middle-down");
+    case ReplayAction::Kind::MiddleUp:
+        return point("middle-up");
+    case ReplayAction::Kind::Wheel:
+        return point("wheel") + ' ' + std::to_string(action.notches);
     case ReplayAction::Kind::KeyDown:
     {
         char typed[16] = "";

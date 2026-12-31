@@ -1,9 +1,12 @@
+#include <stdlib.h>
 #include <string.h>
 
 #include "inputmgr.h"
 #include "platform.h"
 
 #include "advmgr.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "adventuremapwindow.h"
 #include "remote.h"
 #include "kbwin.h"
@@ -11,6 +14,7 @@
 #include "mousemgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
+#include "testdriver.h"
 #include "textntry.h"
 #include "redrawcheck.h"
 #include "winmgr.h"
@@ -34,6 +38,9 @@ void KeyboardMessageHandler(i32 id, const platform::InputEvent& event)
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = id;
     e->codeX = event.key;
+    // UI.CapsAsEnter: Caps Lock presses Enter.
+    if (gHDOptions.capsAsEnter && event.key == platform::keyCapsLock)
+        e->codeX = KEYCODE_ENTER;
     e->codeY = e->mouseX = e->mouseY = 0;
     // The character waits here until AsciiConvert takes it.
     e->extra = event.typed;
@@ -59,6 +66,50 @@ void KeyboardMessageHandler(i32 id, const platform::InputEvent& event)
     }
 }
 
+// A right or middle press that may become a drag of the adventure map.
+static bool g_pointerDragArmed = false;
+static i32 g_pointerDragX;
+static i32 g_pointerDragY;
+
+void ArmPointerDrag(i32 x, i32 y)
+{
+    g_pointerDragArmed = true;
+    g_pointerDragX = x;
+    g_pointerDragY = y;
+}
+
+// The HD edition announces each right press and release first
+// (MESSAGE_RIGHT_BUTTON_NOTICE); a right press with Ctrl held has no
+// other message, so it drags the map without the right-click popup.
+// When an armed drag with the right button held goes more than
+// POINTER_DRAG_THRESHOLD pixels from its press, the popup the press
+// opened closes as if the button had been released. False when the
+// event needs nothing more.
+static bool hd_mouse_message(i32 id, i32 x, i32 y)
+{
+    switch (id) {
+    case MESSAGE_MOUSE_MOVE:
+        if (g_pointerDragArmed
+            && (ButtonHeld(platform::buttonRight) || ButtonHeld(platform::buttonMiddle))
+            && !ButtonHeld(platform::buttonLeft)
+            && (abs(x - g_pointerDragX) > POINTER_DRAG_THRESHOLD
+                || abs(y - g_pointerDragY) > POINTER_DRAG_THRESHOLD)) {
+            g_pointerDragArmed = false;
+            if (ButtonHeld(platform::buttonRight))
+                gpInputManager->Push(MESSAGE_RIGHT_BUTTON_UP, x, y, x, y);
+        }
+        return true;
+    case MESSAGE_RIGHT_BUTTON_DOWN:
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, RIGHT_BUTTON_NOTICE_DOWN, 0, x, y);
+        return !platform::isModifierDown(platform::modifierControl);
+    case MESSAGE_RIGHT_BUTTON_UP:
+        g_pointerDragArmed = false;
+        gpInputManager->Push(MESSAGE_RIGHT_BUTTON_NOTICE, RIGHT_BUTTON_NOTICE_UP, 0, x, y);
+        return true;
+    }
+    return true;
+}
+
 void MouseMessageHandler(i32 id, const platform::InputEvent& event)
 {
     message* e;
@@ -68,6 +119,8 @@ void MouseMessageHandler(i32 id, const platform::InputEvent& event)
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return;
     if (gpInputManager->bufferBusy != 0)
+        return;
+    if (gHDOptions.active && !hd_mouse_message(id, event.x, event.y))
         return;
     gpInputManager->bufferBusy = 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
@@ -141,6 +194,10 @@ message inputManager::GetEvent()
     message localEvent;
 
     PollSound();
+#if HOMM3_TEST_DRIVER
+    if (status == STATUS_ACTIVE && iHead == iTail)
+        TestDriverInputIdle();
+#endif
     if (status != STATUS_ACTIVE || iHead == iTail) {
         localEvent.id = MESSAGE_NONE;
         localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
@@ -198,6 +255,13 @@ void inputManager::AsciiConvert(message& msg)
     // answer when it types nothing the language can write.
     char typed[platform::kCharacterBytes];
     i32 count = platform::encodeCharacter(msg.extra, language::CodePage(), typed);
+    // The HD edition writes in the code page of its own texts, and Cyrillic
+    // letters always. A selected language has one of its own.
+    if (count == 0 && gHDOptions.active && language::Current() <= 0) {
+        count = platform::encodeCharacter(msg.extra, HDTextCodePage(), typed);
+        if (count == 0)
+            count = platform::encodeCharacter(msg.extra, CODE_PAGE_CYRILLIC, typed);
+    }
     msg.extra = 0;
     if (count == 1) {
         msg.codeX = static_cast<u8>(typed[0]);
@@ -373,4 +437,61 @@ void inputManager::ForceMouseMove()
         iHead %= MAX_NUM_MESSAGES;
     }
     bufferBusy = 0;
+}
+
+void inputManager::Push(i32 msgId, i32 codeX, i32 codeY, i32 mouseX, i32 mouseY)
+{
+    if (status != STATUS_ACTIVE || bufferBusy)
+        return;
+    bufferBusy = true;
+    message* e = &iBuffer[iTail];
+    e->id = msgId;
+    e->codeX = codeX;
+    e->codeY = codeY;
+    e->mouseX = mouseX;
+    e->mouseY = mouseY;
+    e->qualifier = GetCurrQuals();
+    e->window = NULL;
+    e->extra = 0;
+    iTail++;
+    iTail %= MAX_NUM_MESSAGES;
+    if (iHead == iTail) {
+        iHead++;
+        iHead %= MAX_NUM_MESSAGES;
+    }
+    bufferBusy = false;
+}
+
+// The HD edition also passes the middle button and the mouse wheel to
+// the game.
+void HDMouseMessageHandler(const platform::InputEvent& event)
+{
+    if (!gHDOptions.active || gpInputManager == NULL)
+        return;
+    switch (event.kind) {
+    case platform::inputMiddleDown:
+        gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_DOWN, event.x, event.y, event.x, event.y);
+        break;
+    case platform::inputMiddleUp:
+        g_pointerDragArmed = false;
+        gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_UP, event.x, event.y, event.x, event.y);
+        break;
+    case platform::inputWheel:
+        gpInputManager->Push(MESSAGE_MOUSE_WHEEL, event.notches, 0, event.x, event.y);
+        break;
+    default:
+        break;
+    }
+}
+
+void HDPushKeyPress(i32 scanCode)
+{
+    if (!gpInputManager)
+        return;
+    i32 x = 0;
+    i32 y = 0;
+    if (gpMouseManager)
+        gpMouseManager->MouseCoords(x, y);
+    gpInputManager->Push(MESSAGE_KEY_DOWN, scanCode, 0, x, y);
+    gpInputManager->Push(MESSAGE_KEY_UP, scanCode, 0, x, y);
 }

@@ -1,0 +1,27 @@
+# Every filter of GDI's 32-bit window on the main menu, where nothing
+# moves and no chat line lies over the picture: Ctrl and the number pad's
+# plus take the next one. The variant's settings start with filter 0, so
+# the pictures have the numbers of Graphics.GDI.Scaling
+# (docs/hd-graphics.md). The HD mod was recorded with the same keys.
+wait window TMainMenu
+wait idle 500
+dump screen filter-0
+key ctrl+kpplus
+wait idle 200
+dump screen filter-1
+key ctrl+kpplus
+wait idle 200
+dump screen filter-2
+key ctrl+kpplus
+wait idle 200
+dump screen filter-3
+key ctrl+kpplus
+wait idle 200
+dump screen filter-4
+key ctrl+kpplus
+wait idle 200
+dump screen filter-5
+key ctrl+kpplus
+wait idle 200
+dump screen filter-6
+quit

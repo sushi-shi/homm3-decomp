@@ -1,0 +1,19 @@
+# What the display shows in full screen, in a window and in full screen
+# again (F4), on the menus, where nothing moves. New Game's window is drawn
+# over the main menu, so its edges show whether a scaled picture that was
+# drawn in parts fits together.
+wait window TMainMenu
+wait idle 500
+dump screen main-menu
+key n
+wait window TGameTypeWindow
+wait idle 500
+dump frame new-game
+dump screen new-game
+key f4
+wait idle 1000
+dump screen in-window
+key f4
+wait idle 1000
+dump screen full-screen
+quit

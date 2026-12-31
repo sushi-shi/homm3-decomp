@@ -118,7 +118,7 @@ dialogs::Point TCampaignMapWnd::_getPointedPixel() const
 void TCampaignMapWnd::onPaint(dialogs::Drawing& drawing)
 {
     drawing.picture(getPlace({ 0, 0 }), _m_pPicture->GetMap(), kMapWidth, kMapHeight,
-                    _m_pPicture->GetPitch() / Bitmap16Bit::PixelSize, _m_version);
+                    _m_pPicture->GetPitch() / ScreenPixelSize(), _m_version);
 }
 
 // The region at a pixel of the map, or the region count for none. A region's

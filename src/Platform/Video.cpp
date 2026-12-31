@@ -10,6 +10,7 @@
 #include "Movie.h"
 #include "System.h"
 #include "Trace.h"
+#include "Window.h"
 
 #include <cstdint>
 #include <memory>
@@ -100,7 +101,7 @@ struct Clip {
 // frames follow the sound, and the first is due at once.
 struct SmackerClip : Clip {
     using Clip::Clip;
-    std::uint16_t* buffer = nullptr;
+    void* buffer = nullptr;
     i32 x = 0;
     i32 y = 0;
     i32 pitch = 0;
@@ -258,8 +259,9 @@ void decodeFrame(SmackerMovie movie)
     if (!movie->decode(movie->frame))
         return;
     if (movie->buffer)
-        movie->movie->copyTo(movie->buffer, movie->pitch, movie->pitch / 2, movie->height,
-                             movie->x, movie->y);
+        movie->movie->copyTo(movie->buffer, window::format().trueColor, movie->pitch,
+                             movie->pitch / window::pixelSize(), movie->height, movie->x,
+                             movie->y);
     movie->rectPending = true;
 }
 
@@ -290,7 +292,7 @@ void setMovieBuffer(SmackerMovie movie, i32 x, i32 y, i32 pitch, i32 height, voi
     movie->y = y;
     movie->pitch = pitch;
     movie->height = height;
-    movie->buffer = static_cast<std::uint16_t*>(buffer);
+    movie->buffer = buffer;
 }
 
 // The whole frame is one changed rectangle, in buffer coordinates.
@@ -371,7 +373,8 @@ void pauseMovie(BinkMovie movie, bool paused)
 
 void copyFrame(BinkMovie movie, void* buffer, i32 pitch, i32 height)
 {
-    movie->movie->copyTo(static_cast<std::uint16_t*>(buffer), pitch, pitch / 2, height, 0, 0);
+    movie->movie->copyTo(buffer, window::format().trueColor, pitch, pitch / window::pixelSize(),
+                         height, 0, 0);
 }
 
 i32 changedRects(BinkMovie)

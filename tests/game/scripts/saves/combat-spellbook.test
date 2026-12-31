@@ -1,0 +1,7 @@
+# The saved game of the test combat-spellbook: the hero with a spell book
+# and the scrolls of Magic Arrow and Bless.
+include common/to-map
+setup artifact 0 17
+setup artifact 1 9 15
+setup artifact 1 10 41
+include common/save-game

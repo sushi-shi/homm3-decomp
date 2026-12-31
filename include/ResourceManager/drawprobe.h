@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "fixed_ints.h"
+#include "truecolor.h"
 
 // A watch over see-through drawing (docs/porting.md, Drawing), for the
 // game's checker of redraws (redrawcheck.h). A shadow, an alpha blend or a
@@ -26,7 +27,7 @@ typedef void (*TReporter)(const char* operation, i32 pixels, i32 left, i32 top, 
                           i32 bottom);
 
 // Watches the pixels of a bitmap; without one, nothing is recorded.
-void watch(const u16* pixels, i32 width, i32 height, TReporter report);
+void watch(TScreenPixels pixels, i32 width, i32 height, TReporter report);
 // The player has seen what was drawn so far.
 void shown();
 // The background itself changed: what was drawn before says nothing.
@@ -59,7 +60,7 @@ private:
 class SeeThrough {
 public:
     SeeThrough(const char* operation, TKind kind, const void* object, i32 x, i32 y,
-               const u16* destination, i32 pitch, i32 left, i32 top, i32 width,
+               TScreenPixels destination, i32 pitch, i32 left, i32 top, i32 width,
                i32 height, i32 clipWidth, i32 clipHeight);
     ~SeeThrough();
 
@@ -69,7 +70,7 @@ private:
     uintptr_t m_object;
     i32 m_x, m_y;
     i32 m_left, m_top, m_width, m_height;
-    std::vector<u16> m_before;
+    std::vector<u32> m_before;
 };
 
 }

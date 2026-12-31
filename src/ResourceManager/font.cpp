@@ -8,6 +8,7 @@
 
 #include "Platform/Report.h"
 #include "bitmap16.h"
+#include "resourcemanager.h"
 #include "text_compare.h"
 
 // Never called.
@@ -68,6 +69,177 @@ void font::swap_content(font& other)
     other.m_dataSize = size;
 }
 
+// The shadow 32-bit text gets, by the first four letters of the font's
+// name: a glyph's own shadow pixels are not drawn, and every ink pixel
+// casts one instead. Fonts not named here keep the 16-bit look, with
+// black for the glyph's shadow pixels.
+//
+//   TINY        the pixel below right darkened to 7/8
+//   SMAL, S_TI  the pixel below right darkened to 1/2
+//   MEDF, BIGF  the pixel below right black
+//   VERD, CHAM  a black outline: the four neighbours of every ink pixel,
+//               drawn before the ink. Stack counts and the quest log use
+//               these fonts.
+enum EGlyphShadow {
+    GLYPH_SHADOW_GLYPH,
+    GLYPH_SHADOW_SEVEN_EIGHTHS,
+    GLYPH_SHADOW_HALF,
+    GLYPH_SHADOW_BLACK,
+    GLYPH_SHADOW_OUTLINE
+};
+
+// Black: the outline, and the shadow pixels that do not darken what lies
+// under them.
+const TPixel32 kGlyphShadowColor = 0;
+
+static bool FontNameStarts(const char* name, const char* prefix)
+{
+    return compareIgnoringCase(name, prefix, strlen(prefix)) == 0;
+}
+
+static EGlyphShadow GlyphShadow(const char* name)
+{
+    if (FontNameStarts(name, "TINY"))
+        return GLYPH_SHADOW_SEVEN_EIGHTHS;
+    if (FontNameStarts(name, "SMAL") || FontNameStarts(name, "S_TI"))
+        return GLYPH_SHADOW_HALF;
+    if (FontNameStarts(name, "MEDF") || FontNameStarts(name, "BIGF"))
+        return GLYPH_SHADOW_BLACK;
+    if (FontNameStarts(name, "VERD") || FontNameStarts(name, "CHAM"))
+        return GLYPH_SHADOW_OUTLINE;
+    return GLYPH_SHADOW_GLYPH;
+}
+
+// The shadow that an ink pixel casts on the pixel below right of it.
+static void CastGlyphShadow(TPixel32& below, EGlyphShadow shadow)
+{
+    if (shadow == GLYPH_SHADOW_SEVEN_EIGHTHS)
+        below = QuarterPixel32(below) + EighthPixel32(below) + HalfPixel32(below);
+    else if (shadow == GLYPH_SHADOW_HALF)
+        below = HalfPixel32(below);
+    else
+        below = kGlyphShadowColor;
+}
+
+// The pixel of a 32-bit bitmap, or NULL outside the box.
+static TPixel32* PixelInBox(Bitmap16Bit* bmp, i32 x, i32 y, const RECT& box)
+{
+    return x >= box.left && x < box.right && y >= box.top && y < box.bottom
+        ? bmp->GetMap32(x, y) : NULL;
+}
+
+// Draw a glyph as DrawCharacter32 does, but pixel by pixel where it lies
+// inside a box of the bitmap: a double-byte character or a letter of another
+// page can be higher than the line it stands in.
+static void DrawClippedGlyph32(const u8* src, i32 width, i32 height,
+                               Bitmap16Bit* bmp, i32 x, i32 y, TPixel32 color,
+                               EGlyphShadow shadow, const RECT& box)
+{
+    if (shadow == GLYPH_SHADOW_OUTLINE) {
+        for (i32 row = 0; row < height; ++row) {
+            for (i32 col = 0; col < width; ++col) {
+                if (src[row * width + col] != font::GLYPH_PIXEL_SOLID)
+                    continue;
+                const i32 neighborCount = 4;
+                TPixel32* const neighbor[neighborCount] = {
+                    PixelInBox(bmp, x + col, y + row - 1, box),
+                    PixelInBox(bmp, x + col, y + row + 1, box),
+                    PixelInBox(bmp, x + col - 1, y + row, box),
+                    PixelInBox(bmp, x + col + 1, y + row, box)
+                };
+                for (i32 i = 0; i < neighborCount; ++i)
+                    if (neighbor[i])
+                        *neighbor[i] = kGlyphShadowColor;
+            }
+        }
+    }
+
+    for (i32 row = 0; row < height; ++row) {
+        for (i32 col = 0; col < width; ++col) {
+            const u8 pix = src[row * width + col];
+            const bool ink = pix == font::GLYPH_PIXEL_SOLID;
+            if (pix == font::GLYPH_PIXEL_EMPTY || (!ink && shadow != GLYPH_SHADOW_GLYPH))
+                continue;
+            if (shadow != GLYPH_SHADOW_GLYPH && shadow != GLYPH_SHADOW_OUTLINE) {
+                TPixel32* below = PixelInBox(bmp, x + col + 1, y + row + 1, box);
+                if (below)
+                    CastGlyphShadow(*below, shadow);
+            }
+            TPixel32* out = PixelInBox(bmp, x + col, y + row, box);
+            if (out)
+                *out = ink ? color : kGlyphShadowColor;
+        }
+    }
+}
+
+// Draw one glyph of width x height pixels with its ink at x, y of a 32-bit
+// bitmap. A glyph that does not lie inside the bitmap's pixels is left
+// out, and shadow pixels outside them are not drawn; a shadow beyond the
+// right edge lands at the start of the next row.
+void font::DrawCharacter32(const u8* src, i32 width, i32 height,
+                           Bitmap16Bit* bmp, i32 x, i32 y,
+                           TPixel32 color) const
+{
+    const i32 pixelSize = i32(sizeof(TPixel32));
+    const i32 pitch = bmp->GetPitch();
+    u8* const begin = static_cast<u8*>(
+        static_cast<void*>(bmp->GetMap32(0, 0)));
+    u8* const end = begin + bmp->GetHeight() * pitch;
+    u8* dst = static_cast<u8*>(
+        static_cast<void*>(bmp->GetMap32(x, y)));
+    if (width <= 0 || height <= 0 || dst < begin
+        || dst + (height - 1) * pitch + width * pixelSize > end)
+        return;
+
+    const EGlyphShadow shadow = GlyphShadow(get_Name());
+    const u8* in = src;
+    if (shadow == GLYPH_SHADOW_OUTLINE) {
+        u8* line = dst;
+        for (i32 row = 0; row < height; ++row) {
+            for (i32 col = 0; col < width; ++col) {
+                if (*in++ != GLYPH_PIXEL_SOLID)
+                    continue;
+                const i32 neighborCount = 4;
+                u8* pixel = line + col * pixelSize;
+                u8* const neighbor[neighborCount] = {
+                    pixel - pitch, pixel + pitch, pixel - pixelSize, pixel + pixelSize
+                };
+                for (i32 i = 0; i < neighborCount; ++i) {
+                    if (neighbor[i] >= begin && neighbor[i] < end) {
+                        *static_cast<TPixel32*>(static_cast<void*>(
+                            neighbor[i])) = kGlyphShadowColor;
+                    }
+                }
+            }
+            line += pitch;
+        }
+        in = src;
+    }
+
+    for (i32 row = 0; row < height; ++row) {
+        TPixel32* out = static_cast<TPixel32*>(static_cast<void*>(dst));
+        for (i32 col = 0; col < width; ++col) {
+            u8 pix = *in++;
+            if (shadow == GLYPH_SHADOW_GLYPH) {
+                if (pix != GLYPH_PIXEL_EMPTY)
+                    out[col] = pix == GLYPH_PIXEL_SOLID ? color : kGlyphShadowColor;
+                continue;
+            }
+            if (pix != GLYPH_PIXEL_SOLID)
+                continue;
+            u8* cast = static_cast<u8*>(
+                static_cast<void*>(out + col)) + pitch + pixelSize;
+            if (shadow != GLYPH_SHADOW_OUTLINE && cast < end) {
+                TPixel32* below = static_cast<TPixel32*>(
+                    static_cast<void*>(cast));
+                CastGlyphShadow(*below, shadow);
+            }
+            out[col] = color;
+        }
+        dst += pitch;
+    }
+}
+
 // The left bearing shifts the ink relative to the pen. For example,
 // MEDFONT.FNT stores 'j' with bearings -1 and +1 and width 5.
 //
@@ -85,6 +257,11 @@ void font::DrawCharacter(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, i32 color) const
     i32 width = fs.abc[c].abcB;
     i32 height = fs.height;
     u8* src = Data + fs.Offset[c];
+    if (TrueColorScreen()) {
+        DrawCharacter32(src, width, height, bmp, x + fs.abc[c].abcA, y,
+                        Palette.Palette32[color]);
+        return;
+    }
     u8* dst = static_cast<u8*>(
                              static_cast<void*>(bmp->GetMap()))
                          + y * bmp->GetPitch() + 2 * (x + fs.abc[c].abcA);
@@ -259,7 +436,8 @@ i32 font::rightBearing(i32 code) const
 //     . # . .   ->   . # s s        # text  s shadow
 //     . . . .        . . s .
 //
-// The text goes over the shadow. Both stay inside the clip box.
+// The text goes over the shadow. Both stay inside the clip box. With 32-bit
+// pixels the shadow is the one that the font's own glyphs have.
 void font::DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color,
                              i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const
 {
@@ -288,6 +466,25 @@ void font::DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color
         bottom = bmp->GetHeight();
     x += sheet->left;
     y += sheet->top;
+    if (TrueColorScreen()) {
+        // A byte for each pixel, as the fonts of the game have it.
+        const i32 columns = 32;
+        std::vector<u8> pixels(sheet->rows * columns, GLYPH_PIXEL_EMPTY);
+        for (i32 row = 0; row < sheet->rows; row++)
+            for (i32 col = 0; col < columns; col++)
+                if (rows[row] >> col & 1)
+                    pixels[row * columns + col] = GLYPH_PIXEL_SOLID;
+        EGlyphShadow shadow = GLYPH_SHADOW_GLYPH;
+        if (sheet->shadow) {
+            shadow = GlyphShadow(get_Name());
+            if (shadow == GLYPH_SHADOW_GLYPH)
+                shadow = GLYPH_SHADOW_BLACK;
+        }
+        const RECT box = { left, top, right, bottom };
+        DrawClippedGlyph32(pixels.data(), columns, sheet->rows, bmp, x, y,
+                           Palette.Palette32[color], shadow, box);
+        return;
+    }
     for (i32 pass = sheet->shadow ? 0 : 1; pass < 2; pass++) {
         i32 shift = pass == 0 ? 1 : 0;
         u16 pixel = Palette.Palette[pass == 0 ? 32 : color];
@@ -352,6 +549,12 @@ void font::DrawForeignCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 co
     y += baseline() - foreign->baseline();
     const u8* pixels = foreign->Data + foreign->fs.Offset[c];
     i32 width = foreign->fs.abc[c].abcB;
+    if (TrueColorScreen()) {
+        const RECT box = { left, top, right, bottom };
+        DrawClippedGlyph32(pixels, width, foreign->fs.height, bmp, x, y,
+                           Palette.Palette32[color], GlyphShadow(get_Name()), box);
+        return;
+    }
     for (i32 row = 0; row < foreign->fs.height; row++, pixels += width) {
         if (y + row < top || y + row >= bottom)
             continue;
@@ -364,7 +567,8 @@ void font::DrawForeignCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 co
     }
 }
 
-// Braces switch highlighting on and off without drawing a glyph.
+// Braces switch highlighting on and off without drawing a glyph; the
+// text starts highlighted when it continues a highlighted run.
 // The cursor position counts the braces along with the visible text.
 void font::DrawStringExecute(const u8* text, i32 count,
                              Bitmap16Bit* bitmap, i32 x, i32 y,
@@ -452,19 +656,7 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 {
     DrawStringExecute(reinterpret_cast<const u8*>(text), strlen(text),
                       bitmap, x, y, color,
-                      0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
-}
-
-// Retail bug: The leading abcA and backtracked abcC tests use an unsigned
-// byte, but their adjustments use signed char. A high byte with a negative
-// bearing, such as 0xee in MEDFONT.FNT, reads before the table.
-static i32 bearingGlyphIndex(i32 code)
-{
-#if HOMM3_FIX_BUGS
-    return code;
-#else
-    return static_cast<i8>(code);
-#endif
+                      0, 0, bitmap->GetWidth(), bitmap->GetHeight(), NO_CURSOR, false);
 }
 
 // Whether a field shows all of a text, wrapped between words. The first
@@ -763,8 +955,11 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, i32 x,
         i32 lineStart = pos;
         while (isMark(cells[pos]))
             ++pos;
+        // The original looks up both of these adjustments with a signed char,
+        // so that a high byte with a negative bearing, such as 0xee in
+        // MEDFONT.FNT or a Cyrillic letter, reads before the table.
         if (cells[pos].code != 0 && leftBearing(cells[pos].code) < 0)
-            width -= fs.abc[bearingGlyphIndex(cells[pos].code)].abcA;
+            width -= fs.abc[cells[pos].code].abcA;
         while (cells[pos].code != 0 && cells[pos].code != '\n' && width <= boxWidth) {
             if (!isMark(cells[pos]))
                 width += cells[pos].width;
@@ -781,7 +976,7 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, i32 x,
             i32 okWidthIndex = 0;
             bool broken = false;
             if (k >= 0 && rightBearing(cells[k].code) < 0)
-                width += fs.abc[bearingGlyphIndex(cells[k].code)].abcC;
+                width += fs.abc[cells[k].code].abcC;
             pos = k;
             while (pos >= lineStart && cells[pos].code != ' ') {
                 if (!isMark(cells[pos])) {
@@ -820,8 +1015,10 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, i32 x,
             break;
         }
         // The game starts each line without a highlight. In a double-byte
-        // language a line often ends inside one, and it goes on.
-        bool highlighted = breaksBetween(cells) && highlightedAt(cells, lineStart);
+        // language a line often ends inside one, and it goes on, as it does
+        // everywhere in the HD edition.
+        bool highlighted = (ResourceManager::HDCorrections() || breaksBetween(cells))
+            && highlightedAt(cells, lineStart);
         DrawStringExecute(reinterpret_cast<const u8*>(str + cells[lineStart].offset),
                           cells[pos].offset - cells[lineStart].offset, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth,

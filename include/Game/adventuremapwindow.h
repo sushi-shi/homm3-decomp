@@ -24,6 +24,25 @@ enum EAdventureQuickViewSize {
 // Windows keeps the adventure map and locator controls in one window.
 class TAdventureMapWindow : public heroWindow {
 public:
+    // Places for the controls of the taller right-hand panel
+    // (gScreen.panelExtraHeight), in window pixels before the panel moves
+    // with the screen's right edge: eight hero slots and seven town
+    // slots 32 pixels apart, and a block of buttons 32 pixels apart under
+    // Kingdom Overview, where the panel's button block was before it
+    // moved down. The town slots start where the original's do.
+    enum ETallPanelLayout {
+        TALL_PANEL_HERO_SLOTS = 8,
+        TALL_PANEL_HERO_SLOT_Y = 196,
+        TALL_PANEL_TOWN_SLOTS = 7,
+        TALL_PANEL_BUTTONS_X = 679,
+        TALL_PANEL_BUTTONS_Y = 228,
+        TALL_PANEL_BUTTON_SIZE = 32,
+        TALL_PANEL_STEP = 32,
+        // Where the Adventure Options button stands before it moves down.
+        OPTIONS_BUTTON_Y = 292,
+        // Where the lists and the buttons end and the views below them begin.
+        PANEL_LISTS_BOTTOM = 389
+    };
     enum EWidgetIDs {
         MAP_ID = 0,
         RADAR_ID = 1,
@@ -72,7 +91,20 @@ public:
         HERO_LOCATOR_3_ID = 42,
         HERO_LOCATOR_4_ID = 43,
         NUM_HERO_BUTTONS = 5,
-        NUM_TOWN_BUTTONS = 5
+        NUM_TOWN_BUTTONS = 5,
+        // The taller panel numbers its lists afresh: hero portraits and
+        // markers keep their first ids, the towns follow the portraits,
+        // and the movement and mana bars come after the markers.
+        TALL_TOWN_0_ID = 23,
+        TALL_HERO_MOVEMENT_0_ID = 47,
+        TALL_HERO_MANA_0_ID = 55,
+        // Its buttons under Kingdom Overview and the one that takes the
+        // Adventure Options button's place.
+        VIEW_WORLD_BUTTON_ID = 63,
+        REPLAY_BUTTON_ID = 64,
+        PUZZLE_BUTTON_ID = 65,
+        DIG_BUTTON_ID = 66,
+        SCENARIO_INFO_BUTTON_ID = 67
     };
     enum EOtherWidgetIDs {
         ROLLOVER_ID = 200
@@ -119,18 +151,55 @@ private:
     bool animate_in_background;
 
 public:
-    class bitmapBorder* m_heroPortraits[NUM_HERO_BUTTONS];
-    class bitmapBorder* m_heroLocators[NUM_HERO_BUTTONS];
+    class bitmapBorder* m_heroPortraits[TALL_PANEL_HERO_SLOTS];
+    class bitmapBorder* m_heroLocators[TALL_PANEL_HERO_SLOTS];
+
+    // No row of a list; the rows count from 0 at the panel's top.
+    enum { NO_LIST_SLOT = -1 };
+    // Rows in the hero and town lists: five each, or eight heroes and seven
+    // towns on the taller panel, which has no hero arrows.
+    i32 HeroSlots() const { return m_heroSlots; }
+    i32 TownSlots() const { return m_townSlots; }
+    bool TallPanel() const { return m_heroSlots == TALL_PANEL_HERO_SLOTS; }
+    i32 HeroPortraitId(i32 slot) const { return HERO_0_ID + slot; }
+    i32 HeroLocatorId(i32 slot) const { return HERO_LOCATOR_0_ID + slot; }
+    i32 HeroMovementId(i32 slot) const
+    {
+        return (TallPanel() ? TALL_HERO_MOVEMENT_0_ID : HERO_MOVEMENT_0_ID) + slot;
+    }
+    i32 HeroManaId(i32 slot) const
+    {
+        return (TallPanel() ? TALL_HERO_MANA_0_ID : HERO_MANA_0_ID) + slot;
+    }
+    i32 TownIconId(i32 slot) const
+    {
+        return (TallPanel() ? TALL_TOWN_0_ID : TOWN_0_ID) + slot;
+    }
+    // The list row a widget belongs to, or NO_LIST_SLOT: a portrait or its
+    // marker; with bars, also the movement and mana bars; a town.
+    i32 HeroSlotOf(i32 id, bool withBars = false) const;
+    i32 TownSlotOf(i32 id) const;
+
+private:
+    i32 m_heroSlots;
+    i32 m_townSlots;
+    void AddTallPanelButtons();
+
+public:
 
 private:
     class type_bottom_view_window* bottom_view;
 
 public:
     TAdventureMapWindow();
+    // Move the 800 x 600 layout onto the real screen.
+    void FitToScreen();
     ~TAdventureMapWindow();
     void SleepAllWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message& msg);
     bool ProcessHover(i32 hx, i32 hy);
+    // The next hover describes its widget even if it is the last one.
+    void ForgetHover();
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
     void UpdateHeroLocators(i32 top = KEEP_LOCATOR_TOP, bool drawWin = true,
@@ -144,6 +213,9 @@ public:
     void UpdateSleepButton(const class hero* thisHero);
     void UpdateQuestLogButton(bool update);
     bool SetElevationToggleImage(i32 level);
+    // The same picture without drawing it, also while the screen sleeps
+    // under another window: its next draw shows the button for the level.
+    void PresetElevationToggleImage(i32 level);
     void SetSleepImage(i32 image);
     void animate_bottom_view(bool in_background);
     void ClearBottomView();

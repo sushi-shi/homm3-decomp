@@ -2,12 +2,14 @@
 // The two codecs keep separate playback state.
 
 #include "platform.h"
+#include <string>
 #include <string.h>
 
 #include "smackmgr.h"
 
 #include "binkmanager.h"
 #include "bitmap16.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
@@ -16,6 +18,7 @@
 #include "prefs.h"
 #include "resourcemanager_archive.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "text_compare.h"
 #include "textresource.h"
@@ -178,11 +181,14 @@ namespace SmackManager {
 static u8 bSmackNum;
 }
 // Each archive has its own directory of movie names and offsets.
+AnimHeaderStruct* AnimHeader;
 AnimHeaderStruct* g_installedSmackIndex;
+i32 numAnim;
 i32 g_armageddonSmackEntryCount;
 AnimHeaderStruct* g_armageddonSmackIndex;
 i32 g_installedSmackCount;
 i32 videoPauseStack = 0;
+platform::FileHandle AnimFile = NULL;
 platform::FileHandle g_expansionVideoFile = NULL;
 platform::FileHandle g_installedVideoFile = NULL;
 static i32 insideNextFrame = 0;
@@ -211,10 +217,13 @@ i32 VideoPlay(i32 id, i32 x, i32 y, i32 w, i32 h)
 }
 
 // autoDraw lets each decoder refresh the screen after decoding. Only
-// Smacker supports disabling automatic frame advance.
+// Smacker supports disabling automatic frame advance. Every caller
+// places its video on the 800 x 600 canvas.
 void VideoOpen(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop, bool autoDraw,
                bool advance)
 {
+    x += gScreen.originX;
+    y += gScreen.originY;
     if (id < VIDEO_ID_3DO_LOGO
         || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
             && (id != VIDEO_ID_CREDITS
@@ -394,8 +403,8 @@ void VideoDrawRects()
 
             dst.left = 0;
             dst.top = 0;
-            dst.right = SCREEN_WIDTH;
-            dst.bottom = SCREEN_HEIGHT;
+            dst.right = LAYOUT_WIDTH;
+            dst.bottom = LAYOUT_HEIGHT;
             src.left = 0;
             src.top = 0;
             src.right = platform::movieWidth(bnk);
@@ -410,16 +419,39 @@ void VideoShutDown()
 {
     SmackManager::CloseSmacker();
     BinkManager::CloseBink();
+    if (AnimFile)
+        platform::closeFile(AnimFile);
     if (g_installedVideoFile)
         platform::closeFile(g_installedVideoFile);
     if (g_expansionVideoFile)
         platform::closeFile(g_expansionVideoFile);
-    g_installedVideoFile = g_expansionVideoFile = NULL;
+    AnimFile = g_installedVideoFile = g_expansionVideoFile = NULL;
+}
+
+// An archive of the game disc, heroes3.vid or heroes3.snd. The HD edition
+// looks for it in its folder _HD3_Data\CD Data, where a player can keep a
+// copy. Neither archive is needed: the game asks them for what its own DATA
+// folder lacks.
+static platform::FileHandle OpenDiscArchive(const char* name)
+{
+    if (!gHDOptions.active)
+        return platform::noFile;
+    const std::string path = std::string("CD Data\\") + name;
+    return platform::openForReading(gHDOptions.DataPath(path.c_str()).c_str());
 }
 
 bool LoadAnimHeaders()
 {
     u32 nread;
+
+    AnimFile = OpenDiscArchive("heroes3.vid");
+    if (AnimFile != platform::noFile) {
+        platform::readFile(AnimFile, &numAnim, sizeof(numAnim), &nread);
+        AnimHeader = new AnimHeaderStruct[numAnim + 2];
+        platform::readFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread);
+    } else {
+        AnimFile = NULL;
+    }
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -448,6 +480,10 @@ bool LoadAnimHeaders()
 
 void DeleteAnimHeaders()
 {
+    if (AnimHeader) {
+        delete[] AnimHeader;
+        AnimHeader = NULL;
+    }
     if (g_installedSmackIndex) {
         delete[] g_installedSmackIndex;
         g_installedSmackIndex = NULL;
@@ -485,6 +521,13 @@ bool LoadSoundHeaders()
         platform::readFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread);
     }
 
+    g_discSoundFile = OpenDiscArchive("heroes3.snd");
+    if (g_discSoundFile != platform::noFile) {
+        platform::readFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread);
+        g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
+        platform::readFile(g_discSoundFile, g_discSoundHeaders,
+            sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread);
+    }
     return true;
 }
 
@@ -505,6 +548,14 @@ void DeleteSoundHeaders()
     if (SoundHeaderCD) {
         delete[] SoundHeaderCD;
         SoundHeaderCD = NULL;
+    }
+    if (g_discSoundFile != platform::noFile) {
+        platform::closeFile(g_discSoundFile);
+        g_discSoundFile = platform::noFile;
+    }
+    if (g_discSoundHeaders) {
+        delete[] g_discSoundHeaders;
+        g_discSoundHeaders = NULL;
     }
 }
 
@@ -532,6 +583,16 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
             gpSoundManager->service_sounds();
             platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             return platform::openSmacker(g_installedVideoFile, options);
+        }
+    }
+
+    if (AnimFile) {
+        for (i = 0; i < numAnim; i++) {
+            if (compareIgnoringCase(AnimHeader[i].filename, name) == 0) {
+                gpSoundManager->service_sounds();
+                platform::seekFile(AnimFile, AnimHeader[i].offset, platform::seekBegin);
+                return platform::openSmacker(AnimFile, options);
+            }
         }
     }
 

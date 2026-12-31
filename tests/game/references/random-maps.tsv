@@ -1,0 +1,19 @@
+# Approved references of the random-maps suite: file, SHA-256 and, for
+# a picture, the screen format the hash covers (tools/gametest.py).
+
+mirror-diamond/mirror-diamond/random-map.h3m	b8c97e9fb1ff34f271c4b146c5f103d267c691f6b694b4da3c61caafac613f89	map
+mirror-h3dm1/mirror-h3dm1/random-map.h3m	b103671d1f02959cc432ac1076ce2bb5c666f3fea2ad550a0a83f0140409522d	map
+mirror-seats/mirror-seats/before-blue.png	02be9f955f1c828143c3e3feece266bd25821ef7f35004e0bc6ed98757e59472	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/blue-seat.png	a74fb0f433506ced080ba3ec9053218f3754ff6ef1a6184668e811ef877f9272	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/green-hero.png	934304bdf0af09494330269e06feeed9e3839dcb57cfc743a3318c8017ff1093	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/hero-picker.png	8bef6ebcf806a5a5e49648bd331d0c1aa2798d191cdd5aedef2c66fd142635a1	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/odd-players.png	d11e2ad0813f7970849cc9b6b458046545fb94c06b6c5466c2a1aff6b7ebfcef	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/panel.png	7e1008f59925ee66b2282187feb28dbaaef02516effd74afe2c1c67b6fff0794	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/random-map.h3m	84cf03a82a850a42f927bfe4189a6b139e4581399ef3cff5c7aafe3ecdddb8ce	map
+mirror-seats/mirror-seats/red-and-blue.png	32083f6392dcc8b8fad3d72618e3448db77843a99701d70291ec77bf6d554282	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/seats.png	8a627f72d241de0ba8e6b9fd5f2524e84606fc75385a9d390717255cc2b8f6c8	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/tan-and-green.png	8cc6e728f22b3321edbc7e8644f03b95670c0215a6b57cf1320e94aac6ee9539	800x600 16 f800 7e0 1f
+mirror-seats/mirror-seats/town-picker.png	9b8b3a9a698f93a84bcd4615b145b844459756188ca86cc9fa66a66e330a2529	800x600 16 f800 7e0 1f
+mirror-skirmish/mirror-skirmish/random-map.h3m	ce55b44909f470f0ce4eb8428efd390f9ae6fba419ddd8ff95e29252056a9294	map
+random-map-islands/random-map-islands/random-map.h3m	9a1dbdc1bac1b9de3ec2531c3fc6c7b360ae47a6a47d9bfd7d64cf9ed6c2a96f	map
+random-map/random-map/random-map.h3m	fd7559c70ee7f80be1684b32eaec03c6230b4554e8f2c0e8867a979c7fe3ee17	map

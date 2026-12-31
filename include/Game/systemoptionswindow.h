@@ -19,6 +19,9 @@ public:
     virtual ~TSystemOptionsWindow();
     using CAdvPopup::DoModal;
     void DoModal();
+    // The HD edition opens the window from the main and new game menus
+    // with F5, without the game's commands (UI.MainMenu.ShowSysMenu).
+    static void ShowOutsideGame();
     virtual i32 WindowHandler(message& msg);
 
     bool bPrefsChanged;
@@ -112,5 +115,19 @@ private:
 };
 
 extern THelpText gSystemOptionsHelp[48];
+
+// Rows of gSystemOptionsHelp for the buttons that leave the game, also
+// used by the HD edition's combat options.
+enum ESystemOptionsHelpRow {
+    SYSTEM_HELP_MAIN_MENU = 0,
+    SYSTEM_HELP_LOAD_GAME = 1,
+    SYSTEM_HELP_RESTART = 3
+};
+
+// In the HD edition F5 or a release of the middle button in the main and
+// new game menus opens System Options for the preferences
+// (TSystemOptionsWindow::ShowOutsideGame); the menu then handles the
+// message as before.
+void OpenHDSystemOptions(const message& msg);
 
 #endif

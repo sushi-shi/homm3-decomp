@@ -1,12 +1,25 @@
-# Heroes of Might and Magic III: New World
+# HD mod features on New World
 
-Heroes III Complete 4.0 for Windows, Linux, the Mac and the browser: one
-program over SDL3 and FFmpeg, built from the reconstructed C++ source. The game
-plays the same as the original and uses the same maps and saved games. You can
-switch between ten languages while playing. Network games do not work yet.
+The features of the Heroes III HD mod in the
+[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world) version
+of Heroes III Complete 4.0, the one program for Windows, Linux, the Mac and the
+browser. Larger screens and the layouts that go with them, 32-bit colour,
+scaling filters, the additions to the [menus](docs/hd-menus.md), the
+[adventure map](docs/hd-adventure.md), the [town, hero and trade
+windows](docs/hd-town.md) and the [battle](docs/hd-combat.md), the mod's
+[fixes](docs/hd-fixes.md), and the single-player part of HD+ are ordinary C++
+here. The mod itself patches the original program while it runs.
 
-You need your own copy of Heroes III Complete, from GOG or Steam. The maps,
-graphics and sound come from there.
+You need your own copy of Heroes III Complete, from GOG or Steam, with the HD
+mod installed in it. The game looks for the mod's `_HD3_Data` folder there. With
+it, the HD features are on and the settings come from the mod's own `sod.ini`.
+Without it, the game plays as New World's; only the [fixes](docs/hd-fixes.md) of
+crashes and memory errors are in every build. The mod's pictures, fonts and
+words are read from your copy; none of them are in this repository.
+
+Not here: the multiplayer part of HD+ (tournament rules and their windows, the
+timer, simultaneous turns, the online lobby). Network games do not work yet.
+[What differs from the mod's own ways to draw](docs/hd-graphics.md)
 
 ## Branches
 
@@ -23,7 +36,10 @@ engine-complete-4.0
     |
     | merge
     v
-new-world (you are here)
+new-world ----merge----> review/hd-new-world (you are here)
+                             ^
+                             | merge
+                         review/hd-complete-4.0
 ```
 
 An **export** generates the whole branch from the one above it, so nobody edits
@@ -35,7 +51,9 @@ branch began; nothing is carried along it any more.
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
-| `new-world` | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`review/hd-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/review/hd-complete-4.0) | The HD mod's features in the engine branch's source, for Windows |
+| `review/hd-new-world` | The same features in `new-world` |
 | [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
 | [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
 
@@ -47,7 +65,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 With [Nix](https://nixos.org/download):
 
 ```sh
-nix run github:sushi-shi/homm3-decomp/new-world#play -- /path/to/Heroes3
+nix run "github:sushi-shi/homm3-decomp?ref=review/hd-new-world#play" -- /path/to/Heroes3
 ```
 
 The path is the installed game's folder, the one with `Data`, `Maps` and `MP3`.
@@ -69,7 +87,7 @@ This version is new and has hardly been played on Windows yet.
 Build the program on Linux or in WSL, with Nix:
 
 ```sh
-nix build github:sushi-shi/homm3-decomp/new-world#windows
+nix build "github:sushi-shi/homm3-decomp?ref=review/hd-new-world#windows"
 ```
 
 Copy `result/bin/Heroes III.exe` to your computer with Windows, for example into
@@ -88,7 +106,7 @@ You need Apple's command line tools (`xcode-select --install`),
 [CMake](https://cmake.org) and [Ninja](https://ninja-build.org):
 
 ```sh
-git clone --branch new-world https://github.com/sushi-shi/homm3-decomp
+git clone --branch review/hd-new-world https://github.com/sushi-shi/homm3-decomp
 cd homm3-decomp
 tools/mac/build.sh
 open "build/mac/Game/Heroes III.app"
@@ -104,7 +122,7 @@ settings and recorded sessions are in `~/Library/Application Support/homm3`.
 On Linux or in WSL, with Nix:
 
 ```sh
-git clone --branch new-world https://github.com/sushi-shi/homm3-decomp
+git clone --branch review/hd-new-world https://github.com/sushi-shi/homm3-decomp
 cd homm3-decomp
 HOMM3_DATA=/path/to/Heroes3 nix run .#wasm
 nix develop .#wasm -c node web/serve.mjs build/wasm/Game
@@ -115,6 +133,16 @@ game. The page reads the files on your computer and uploads nothing. The map
 editor and the campaign editor are pages beside it, with links under the Start
 button. The game lists the maps that you save there.
 [More about the browser version](docs/porting.md#the-browser)
+
+## HD launcher
+
+The [launcher](launcher/README.md) is that of the HD mod, rebuilt in Rust. It
+finds the game you built, your installed game and your HD mod, edits the HD
+settings and starts the game. [Playing with it](launcher/PLAYING.md)
+
+```sh
+cargo run --manifest-path launcher/Cargo.toml --release --locked
+```
 
 ## Controls
 
@@ -138,6 +166,10 @@ adventure map:
 | End the turn | E |
 | Save / load / new game / main menu | S / L / N / Escape |
 | Full screen or a window | F4 |
+
+With the HD mod's folder there are [more keys](docs/hd-adventure.md): drag the
+map with the right or middle mouse button, turn the wheel over a list, and change
+the picture's filter with Ctrl and + or - of the keypad.
 
 ## Languages
 
@@ -189,6 +221,7 @@ says how to build the original editors.
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
 | [vendor](vendor) | zlib |
+| [launcher](launcher) | The [HD mod's launcher](launcher/README.md), rebuilt in Rust |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
 
 - [How the port works](docs/porting.md)
@@ -198,6 +231,12 @@ says how to build the original editors.
 - [What changed since Shadow of Death](docs/versions.md)
 - [Limits on map size, heroes and armies](docs/engine-limits.md)
 - [File formats](docs/formats/README.md)
+- The HD mod's additions: the [menus](docs/hd-menus.md), the
+  [adventure map](docs/hd-adventure.md), the [town, hero and trade
+  windows](docs/hd-town.md), the [battle](docs/hd-combat.md), the
+  [screen size and pictures](docs/hd-screen.md), the [window and its
+  filters](docs/hd-graphics.md) and the [fixes](docs/hd-fixes.md)
+- [Testing the game with scripts](docs/hd-testing.md)
 
 ## Contributing
 

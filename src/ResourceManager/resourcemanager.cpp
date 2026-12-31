@@ -31,10 +31,15 @@
 #include "resourceptr.h"
 #include "videogamestate.h"
 #include "textresource.h"
+#include "armygrp.h"
+#include "hsv.h"
+#include "spell_type.h"
 #include "text_compare.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/Notice.h"
 #include "Platform/OpenFile.h"
+#include "Platform/Thread.h"
 
 namespace ResourceManager {
 // Give the resource readers a common input stream for disk files and
@@ -96,7 +101,7 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name);
 TSpreadsheetResource* load_spreadsheet(const char* name,
                                        TAbstractFile& stream,
                                        i32 fileSize);
-CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared);
+CSprite* load_sprite(const char* name, const u8* fileData, bool shared);
 }  // namespace
 }
 
@@ -155,20 +160,250 @@ t_lod_traits g_resourceLodArchives[lodCount] = {
 namespace ResourceManager {
 namespace {
 static std::string LODPath;
+
+// The resource folders, by file name without regard to case.
+struct t_file_name_less {
+    bool operator()(const std::string& x, const std::string& y) const
+    {
+        return compareIgnoringCase(x.c_str(), y.c_str()) < 0;
+    }
+};
+
+typedef std::map<std::string, std::string, t_file_name_less> TOverrideMap;
+TOverrideMap g_overrideFiles;
+
+bool g_hdCorrections = false;
+
+// The path of a resource's loose file: the file a resource folder has
+// for the name, else the one in the Data folder.
+std::string loose_file_path(const char* name)
+{
+    const char* path = FindOverrideFile(name);
+    return path ? std::string(path) : LODPath + name;
 }
+
+// The part of a path after its last separator, of either kind.
+const char* name_in_path(const char* path)
+{
+    const char* name = path;
+    for (; *path; ++path)
+        if (*path == '\\' || *path == '/')
+            name = path + 1;
+    return name;
+}
+
+// The folder of that file, with its trailing separator, for the picture
+// readers that take a folder and a name.
+std::string loose_file_folder(const char* name)
+{
+    const char* path = FindOverrideFile(name);
+    if (!path)
+        return LODPath;
+    return std::string(path, name_in_path(path) - path);
+}
+
+// The whole file a resource folder has for the name, in a buffer the
+// caller deletes; NULL when there is none or it is empty.
+u8* read_override_file(const char* name)
+{
+    const char* path = FindOverrideFile(name);
+    if (!path)
+        return NULL;
+    FILE* file = platform::openFile(path, "rb");
+    if (!file)
+        return NULL;
+    u8* data = NULL;
+    fseek(file, 0, SEEK_END);
+    const i32 size = static_cast<i32>(ftell(file));
+    fseek(file, 0, SEEK_SET);
+    if (size > 0) {
+        data = new u8[size];
+        if (fread(data, 1, size, file) != static_cast<size_t>(size)) {
+            delete[] data;
+            data = NULL;
+        }
+    }
+    fclose(file);
+    return data;
+}
+
+// A .bmp file of a resource folder. Only uncompressed 8-bit
+// pictures with a palette and 24-bit ones are read.
+//
+//     BITMAPFILEHEADER  14 bytes: "BM", file size, offset of the pixels
+//     BITMAPINFOHEADER  40 bytes or more: width, height, planes, bits,
+//                       compression, ..., colors used
+//     palette           8-bit only: blue, green, red, unused per color
+//     pixels            rows from the bottom up, each padded to 4 bytes;
+//                       24-bit pixels are blue, green, red
+//
+// A negative height stores the rows from the top down.
+class t_bmp_file {
+public:
+    // The bits of a pixel in the two kinds of picture that are read.
+    enum { INDEXED_BITS = 8, BGR_BITS = 24 };
+
+    bool read(const char* path, i32 bitsPerPixel);
+
+    i32 width() const { return m_width; }
+    i32 height() const { return m_height; }
+    // Row y counted from the top of the picture.
+    const u8* row(i32 y) const
+    {
+        const i32 stored = m_bottomUp ? m_height - 1 - y : y;
+        return &m_file[m_pixels + stored * m_stride];
+    }
+    const RGBQUAD* palette() const { return m_palette; }
+
+private:
+    // Where the fields of the two headers lie in the file.
+    enum {
+        PIXELS_FIELD = 10,
+        HEADER_SIZE_FIELD = 14,
+        WIDTH_FIELD = 18,
+        HEIGHT_FIELD = 22,
+        BITS_PER_PIXEL_FIELD = 28,
+        COMPRESSION_FIELD = 30,
+        COLORS_USED_FIELD = 46
+    };
+
+    u32 field(u32 offset, u32 size) const
+    {
+        u32 value = 0;
+        while (size-- > 0)
+            value = value << 8 | m_file[offset + size];
+        return value;
+    }
+
+    std::vector<u8> m_file;
+    i32 m_width;
+    i32 m_height;
+    bool m_bottomUp;
+    u32 m_pixels;
+    u32 m_stride;
+    RGBQUAD m_palette[PALETTE_COLOR_COUNT];
+};
+
+bool t_bmp_file::read(const char* path, i32 bitsPerPixel)
+{
+    FILE* file = platform::openFile(path, "rb");
+    if (!file)
+        return false;
+    const u32 pieceSize = 4096;
+    u8 buffer[pieceSize];
+    size_t count;
+    while ((count = fread(buffer, 1, sizeof(buffer), file)) > 0)
+        m_file.insert(m_file.end(), buffer, buffer + count);
+    fclose(file);
+
+    const u32 fileHeaderSize = 14;
+    const u32 infoHeaderSize = 40;
+    const i32 largestSide = 0x8000;
+    // The compression field of pixels stored as they are.
+    const u32 uncompressed = 0;
+    const u32 size = static_cast<u32>(m_file.size());
+    if (size < fileHeaderSize + infoHeaderSize
+        || m_file[0] != 'B' || m_file[1] != 'M')
+        return false;
+    const u32 headerSize = field(HEADER_SIZE_FIELD, sizeof(u32));
+    const i32 width = static_cast<i32>(field(WIDTH_FIELD, sizeof(u32)));
+    const i32 height = static_cast<i32>(field(HEIGHT_FIELD, sizeof(u32)));
+    if (headerSize < infoHeaderSize
+        || static_cast<i32>(field(BITS_PER_PIXEL_FIELD, sizeof(u16))) != bitsPerPixel
+        || field(COMPRESSION_FIELD, sizeof(u32)) != uncompressed || width <= 0 || height == 0
+        || width > largestSide || height > largestSide || height < -largestSide)
+        return false;
+    m_width = width;
+    m_bottomUp = height > 0;
+    m_height = m_bottomUp ? height : -height;
+    m_stride = (m_width * bitsPerPixel + 31) / 32 * 4;
+    m_pixels = field(PIXELS_FIELD, sizeof(u32));
+    if (m_pixels > size || (size - m_pixels) / m_stride < static_cast<u32>(m_height))
+        return false;
+
+    memset(m_palette, 0, sizeof(m_palette));
+    if (bitsPerPixel == INDEXED_BITS) {
+        const u32 paletteStart = fileHeaderSize + headerSize;
+        u32 colors = field(COLORS_USED_FIELD, sizeof(u32));
+        // Zero stands for all of them.
+        if (colors == 0 || colors > PALETTE_COLOR_COUNT)
+            colors = PALETTE_COLOR_COUNT;
+        if (paletteStart > size || (size - paletteStart) / sizeof(RGBQUAD) < colors)
+            return false;
+        memcpy(m_palette, &m_file[paletteStart], colors * sizeof(RGBQUAD));
+    }
+    return true;
+}
+
+// The name of the .bmp that stands for a picture: the same name with
+// "bmp" for its last three letters.
+std::string bmp_name(const char* name)
+{
+    const u32 extensionLength = 3;
+    std::string result = name;
+    if (result.size() >= extensionLength)
+        result.replace(result.size() - extensionLength, extensionLength, "bmp");
+    return result;
+}
+}
+}
+
+i32 ResourceManager::AddOverrideFolder(const char* folder)
+{
+    const std::string prefix = std::string(folder) + "\\";
+    platform::FoundFile found;
+    const intptr_t search = platform::findFirst((prefix + "*").c_str(), &found);
+    if (search == -1)
+        return 0;
+    i32 count = 0;
+    do {
+        if (found.directory)
+            continue;
+        g_overrideFiles[found.name] = prefix + found.name;
+        ++count;
+    } while (platform::findNext(search, &found));
+    platform::closeFind(search);
+    return count;
+}
+
+void ResourceManager::AddOverrideFile(const char* name, const char* path)
+{
+    g_overrideFiles[name] = path;
+}
+
+// Only the part after the last separator names the file.
+const char* ResourceManager::FindOverrideFile(const char* name)
+{
+    if (g_overrideFiles.empty())
+        return NULL;
+    TOverrideMap::const_iterator found = g_overrideFiles.find(name_in_path(name));
+    return found == g_overrideFiles.end() ? NULL : found->second.c_str();
+}
+
+void ResourceManager::SetHDCorrections(bool on)
+{
+    g_hdCorrections = on;
+}
+
+bool ResourceManager::HDCorrections()
+{
+    return g_hdCorrections;
 }
 
 platform::FileHandle SoundFileCD = platform::noFile;
 platform::FileHandle SoundFile = platform::noFile;
+platform::FileHandle g_discSoundFile = platform::noFile;
 SoundHeaderStruct* SoundHeader;
 SoundHeaderStruct* SoundHeaderCD;
+SoundHeaderStruct* g_discSoundHeaders;
 i32 numSoundCD = 0;
 i32 numSound = 0;
+i32 g_discSoundEntryCount = 0;
 
 namespace ResourceManager {
 namespace {
 enum t_sound_file_id {
-    soundInstalled, soundExpansion, soundFileCount
+    soundDisc, soundInstalled, soundExpansion, soundFileCount
 };
 
 // LoadSoundHeaders fills these variables after the table is built.
@@ -186,6 +421,7 @@ struct t_sound_file_traits {
 };
 
 t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
+    t_sound_file_traits(g_discSoundHeaders, g_discSoundEntryCount, g_discSoundFile),
     t_sound_file_traits(SoundHeader, numSound, SoundFile),
     t_sound_file_traits(SoundHeaderCD, numSoundCD, SoundFileCD)
 };
@@ -193,16 +429,16 @@ t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
 // Search from left to right and use the first matching name.
 const t_lod_id g_roeSpriteArchives[2] = { lodPatchSprite, lodSprite };
 const t_lod_id g_roeBitmapArchives[2] = { lodPatchBitmap, lodBitmap };
-const t_sound_file_id g_roeSoundArchives[1] = { soundInstalled };
+const t_sound_file_id g_roeSoundArchives[2] = { soundInstalled, soundDisc };
 const t_lod_id g_abSpriteArchives[3] = { lodAbPatchSprite, lodAbSprite, lodSprite };
 const t_lod_id g_abBitmapArchives[3] = { lodAbPatchBitmap, lodAbBitmap, lodBitmap };
-const t_sound_file_id g_abSoundArchives[2] = { soundExpansion, soundInstalled };
+const t_sound_file_id g_abSoundArchives[3] = { soundExpansion, soundInstalled, soundDisc };
 const t_lod_id g_sodSpriteArchives[1] = { lodSprite };
 const t_lod_id g_sodBitmapArchives[1] = { lodBitmap };
-const t_sound_file_id g_sodSoundArchives[1] = { soundInstalled };
+const t_sound_file_id g_sodSoundArchives[2] = { soundInstalled, soundDisc };
 const t_lod_id g_completeSpriteArchives[2] = { lodSprite, lodAbSprite };
 const t_lod_id g_completeBitmapArchives[2] = { lodBitmap, lodAbBitmap };
-const t_sound_file_id g_completeSoundArchives[1] = { soundInstalled };
+const t_sound_file_id g_completeSoundArchives[2] = { soundInstalled, soundDisc };
 
 // g_installedGameContext selects the row. The first two lists index
 // the LOD archives. The sound list indexes the sound descriptors.
@@ -226,13 +462,13 @@ struct TResourceArchiveContext {
 
 TResourceArchiveContext g_resourceArchiveProfiles[4] = {
     TResourceArchiveContext(2, g_roeSpriteArchives, 2, g_roeBitmapArchives,
-                           1, g_roeSoundArchives),
+                           2, g_roeSoundArchives),
     TResourceArchiveContext(3, g_abSpriteArchives, 3, g_abBitmapArchives,
-                           2, g_abSoundArchives),
+                           3, g_abSoundArchives),
     TResourceArchiveContext(1, g_sodSpriteArchives, 1, g_sodBitmapArchives,
-                           1, g_sodSoundArchives),
+                           2, g_sodSoundArchives),
     TResourceArchiveContext(2, g_completeSpriteArchives, 2, g_completeBitmapArchives,
-                           1, g_completeSoundArchives)
+                           2, g_completeSoundArchives)
 };
 }
 }
@@ -246,8 +482,29 @@ bool operator<(const t_resource_name& x, const t_resource_name& y)
 }
 }
 
+// Each sound started with launch_sample has a thread that releases the
+// sample when the sound has ended, while the game's thread loads and
+// releases resources. The lock covers the map and the reference counts.
+//
+//     sound thread    Release -> 0 ............ erase, delete
+//     game's thread             find -> AddRef          (freed sample)
+//
+// The original had no lock and lost this race when a sound was asked for
+// again just as it ended.
 namespace ResourceManager {
 namespace {
+platform::CriticalSection g_cacheSection = { 0, 0 };
+
+class TCacheLock {
+public:
+    TCacheLock() { platform::enterCriticalSection(&g_cacheSection); }
+    ~TCacheLock() { platform::leaveCriticalSection(&g_cacheSection); }
+
+private:
+    TCacheLock(const TCacheLock&);
+    TCacheLock& operator=(const TCacheLock&);
+};
+
 ResourceManager::TCacheMap g_resourceCacheMap;
 
 // The cached spreadsheets and sprites. Text and spreadsheet resources
@@ -263,6 +520,7 @@ namespace ResourceManager {
 namespace {
 resource* get_from_cache(const char* name)
 {
+    TCacheLock lock;
     TCacheMap::iterator i = g_resourceCacheMap.find(name);
     if (i == g_resourceCacheMap.end())
         return NULL;
@@ -276,15 +534,17 @@ resource* get_from_cache(const char* name)
 void add_to_cache(resource* r)
 {
     assert(*r->get_Name() != 0);
+    TCacheLock lock;
     g_resourceCacheMap.insert(std::make_pair(r->get_Name(), r));
     r->AddRef();
 }
 
+// A resource folder can replace an archive too.
 bool open_lod(t_lod_id archiveIndex)
 {
     const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
+    bool opened = file->open(loose_file_path(archiveName).c_str(), 0) == LODFile::LOD_NO_ERROR;
     return opened;
 }
 
@@ -331,6 +591,16 @@ LODFile* lookup_bitmap_resource(const char* name)
     } while (NEXT_ARCHIVE(archive, remaining));
 
     return NULL;
+}
+
+// The whole file an archive holds under the name, in a buffer the caller
+// deletes. The archive must be ready to read it.
+u8* read_archive_file(LODFile* archive, const char* name)
+{
+    const i32 size = archive->getItemIndex(name)->size;
+    u8* data = new u8[size];
+    archive->read(data, size);
+    return data;
 }
 }
 }
@@ -478,6 +748,7 @@ void report_missing_sprite_resource(const char* caller,
 // colors to convert again.
 void ResourceManager::RemapGraphics()
 {
+    TCacheLock lock;
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
@@ -518,8 +789,7 @@ void ResourceManager::RemapGraphics()
         case RType_palette: {
             std::auto_ptr<TPalette16> loaded(find_and_load_palette(value->get_Name()));
             if (loaded.get())
-                memcpy(static_cast<TPalette16*>(value)->Palette,
-                       loaded->Palette, sizeof(loaded->Palette));
+                *static_cast<TPalette16*>(value) = *loaded;
             break;
         }
         default:
@@ -533,6 +803,7 @@ void ResourceManager::RemapGraphics()
 // which converts those same colors again. The boost lasts until reload.
 void ResourceManager::SaturateGraphics()
 {
+    TCacheLock lock;
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
@@ -576,8 +847,7 @@ void ResourceManager::SaturateGraphics()
         case RType_palette: {
             std::auto_ptr<TPalette16> loaded(find_and_load_palette(value->get_Name()));
             if (loaded.get())
-                memcpy(static_cast<TPalette16*>(value)->Palette,
-                       loaded->Palette, sizeof(loaded->Palette));
+                *static_cast<TPalette16*>(value) = *loaded;
             break;
         }
         default:
@@ -589,7 +859,7 @@ void ResourceManager::SaturateGraphics()
 // The game opens sprites before bitmaps. Missing base archives request
 // a reinstall, while missing expansion and patch files use the generic error.
 bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
-                           t_open_errors* errorCode)
+                           t_open_errors* errorCode, bool skipMissing)
 {
     const TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
@@ -607,7 +877,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
 
     for (i = 0; i < count; ++i) {
         const t_lod_id archive = archives[i];
-        if (open_lod(archive))
+        if (open_lod(archive) || skipMissing)
             continue;
 
         // Retail bug: the old exception handler never recorded successful
@@ -708,7 +978,7 @@ TGenericResource* load_generic_resource(const char* name,
 
 TGenericResource* find_and_load_generic_resource(const char* name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         TGenericResource* result;
@@ -755,6 +1025,80 @@ TGenericResource* ResourceManager::GetResource(const char* name)
     return loaded;
 }
 
+namespace ResourceManager {
+namespace {
+// What SaturatedGraphicsEasterEgg makes of the colors of a picture.
+const float SATURATED_GRAPHICS_SATURATION = 1.5f;
+const float SATURATED_GRAPHICS_VALUE = 1.2f;
+
+// An 8-bit picture of the resource folders, with its own palette.
+Bitmap816* load_bmp8(const char* name, const char* path)
+{
+    t_bmp_file bmp;
+    if (!bmp.read(path, t_bmp_file::INDEXED_BITS))
+        return NULL;
+    const i32 width = bmp.width();
+    const i32 height = bmp.height();
+    TAutoArrayPtr<u8> pixels(new u8[width * height]);
+    for (i32 y = 0; y < height; ++y)
+        memcpy(pixels.get() + y * width, bmp.row(y), width);
+
+    TPalette24 palette24(bmp.palette());
+    if (SaturatedGraphicsEasterEgg)
+        palette24.AdjustHSV(HSV_UNCHANGED, HSV_UNCHANGED, SATURATED_GRAPHICS_SATURATION,
+                            SATURATED_GRAPHICS_VALUE);
+    TPalette16 palette16(
+        palette24,
+        RedBits, RedShift,
+        GreenBits, GreenShift,
+        BlueBits, BlueShift);
+    // The size is width x height bytes.
+    const i32 notPacked = 0;
+    Bitmap816* result = new Bitmap816(name, width, height, pixels.get(),
+                                      palette16, notPacked);
+    result->SetPalette(palette24);
+    return result;
+}
+
+// A 24-bit picture of the resource folders in display colors. Its rows
+// already hold blue, green and red like the game's 24-bit pictures.
+Bitmap16Bit* load_bmp24(const char* name, const char* path)
+{
+    t_bmp_file bmp;
+    if (!bmp.read(path, t_bmp_file::BGR_BITS))
+        return NULL;
+    const i32 width = bmp.width();
+    const i32 height = bmp.height();
+    const i32 rowSize = width * Bitmap24Bit::PixelSize;
+    TAutoArrayPtr<u8> pixels(new u8[rowSize * height]);
+    for (i32 y = 0; y < height; ++y)
+        memcpy(pixels.get() + y * rowSize, bmp.row(y), rowSize);
+
+    std::auto_ptr<Bitmap24Bit> source(new Bitmap24Bit(
+        name, width, height, pixels.get(), rowSize * height));
+    if (SaturatedGraphicsEasterEgg)
+        source->AdjustHSV(HSV_UNCHANGED, HSV_UNCHANGED, SATURATED_GRAPHICS_SATURATION,
+                          SATURATED_GRAPHICS_VALUE);
+    Bitmap16Bit* result = new Bitmap16Bit(name, width, height);
+    source->Draw(0, 0, width, height, result, 0, 0);
+    return result;
+}
+
+// The .bmp a resource folder has in place of the named picture.
+const char* find_override_bmp(const char* name, std::string& bmpName)
+{
+    bmpName = bmp_name(name);
+    return FindOverrideFile(bmpName.c_str());
+}
+}
+}
+
+Bitmap816* ResourceManager::LoadOverrideBitmap816(const char* fileName)
+{
+    const char* path = FindOverrideFile(fileName);
+    return path ? load_bmp8(fileName, path) : NULL;
+}
+
 // An indexed picture in a LOD uses this layout, even with a .pcx name.
 //
 //     3 integers           DataSize bytes       256 triples
@@ -767,11 +1111,22 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     if (result)
         return result;
 
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    std::string bmpName;
+    const char* bmpPath = find_override_bmp(name, bmpName);
+    if (bmpPath) {
+        result = load_bmp8(name, bmpPath);
+        if (result) {
+            add_to_cache(result);
+            return result;
+        }
+    }
+
+    const std::string folder = loose_file_folder(name);
+    FILE* file = platform::openFile((folder + name).c_str(), "rb");
     if (file) {
         fclose(file);
         result = new Bitmap816(
-            name, LODPath.c_str(),
+            name, folder.c_str(),
             RedBits, RedShift,
             GreenBits, GreenShift,
             BlueBits, BlueShift);
@@ -841,10 +1196,11 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     if (result)
         return result;
 
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    const std::string folder = loose_file_folder(name);
+    FILE* file = platform::openFile((folder + name).c_str(), "rb");
     if (file) {
         fclose(file);
-        result = new Bitmap24Bit(name, LODPath.c_str());
+        result = new Bitmap24Bit(name, folder.c_str());
         if (result)
             add_to_cache(result);
         return result;
@@ -882,13 +1238,22 @@ namespace {
 Bitmap16Bit* find_and_load_bitmap16(const char* name)
 {
     Bitmap16Bit* result;
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    std::string bmpName;
+    const char* bmpPath = find_override_bmp(name, bmpName);
+    if (bmpPath) {
+        result = load_bmp24(name, bmpPath);
+        if (result)
+            return result;
+    }
+
+    const std::string folder = loose_file_folder(name);
+    FILE* file = platform::openFile((folder + name).c_str(), "rb");
 
     if (file) {
         fclose(file);
 
         std::auto_ptr<Bitmap24Bit> source(
-            new Bitmap24Bit(name, LODPath.c_str()));
+            new Bitmap24Bit(name, folder.c_str()));
         if (SaturatedGraphicsEasterEgg)
             source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 
@@ -977,7 +1342,7 @@ TPalette16* load_palette(const char* name, TAbstractFile& stream)
 
 TPalette16* find_and_load_palette(const char* name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         TPalette16* result;
@@ -1050,7 +1415,7 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 // GetPalette can cache the 16-bit version under the same name.
 TPalette24* ResourceManager::GetPalette24(const char* name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(loose_file_path(name).c_str(), "rb");
     if (file) {
         TPalette24* result;
         try {
@@ -1124,7 +1489,7 @@ font* load_font(const char* name, TAbstractFile& stream, i32 fileSize)
 // directory entry.
 font* find_and_load_font(const char* name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         font* result;
@@ -1195,7 +1560,7 @@ TTextResource* load_text(const char* name, TAbstractFile& stream,
 TTextResource* find_and_load_text(const char* name)
 {
     FILE* file = platform::openFile(
-        (LODPath + name).c_str(),
+        loose_file_path(name).c_str(),
         "rb");
 
     if (file) {
@@ -1257,7 +1622,7 @@ TSpreadsheetResource* load_spreadsheet(
 
 TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         TSpreadsheetResource* result;
@@ -1301,6 +1666,33 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
         return result;
 
     result = find_and_load_spreadsheet(name);
+    if (result) {
+        add_to_cache(result);
+        g_cachedSpreadsheets.insert(result);
+    }
+    return result;
+}
+
+TSpreadsheetResource* ResourceManager::GetSpreadsheetFile(const char* path)
+{
+    TSpreadsheetResource* result = static_cast<TSpreadsheetResource*>(get_from_cache(path));
+    if (result)
+        return result;
+
+    FILE* file = platform::openFile(path, "rb");
+    if (!file)
+        return NULL;
+    try {
+        fseek(file, 0, SEEK_END);
+        const i32 fileSize = static_cast<i32>(ftell(file));
+        fseek(file, 0, SEEK_SET);
+        t_stdio_file_adapter stream(file);
+        result = load_spreadsheet(path, stream, fileSize);
+    } catch (...) {
+        fclose(file);
+        throw;
+    }
+    fclose(file);
     if (result) {
         add_to_cache(result);
         g_cachedSpreadsheets.insert(result);
@@ -1356,7 +1748,7 @@ inline void report_missing_sound_resource(const char* context, const char* name)
 sample* find_and_load_sample(const char* name)
 {
     FILE* file = platform::openFile(
-        (LODPath + name).c_str(),
+        loose_file_path(name).c_str(),
         "rb");
 
     if (file) {
@@ -1423,46 +1815,47 @@ CSprite* ResourceManager::GetSprite(const char* name)
     if (sprite)
         return sprite;
 
-    LODFile* lodFile = lookup_sprite_resource(name);
+    // A resource folder's file comes before the archives. A name without
+    // a stem stands for default.def there.
+    u8* fileData = read_override_file(
+        *name == '\0' || compareIgnoringCase(name, ".def") == 0 ? "default.def" : name);
+    if (!fileData) {
+        LODFile* lodFile = lookup_sprite_resource(name);
 
-    if (!lodFile) {
-        report_missing_sprite_resource(
-            "GetSprite",
-            RType_sprite, name);
-
-        // Retail bug: The second lookup repeats the original name
-        // instead of trying the fallback sprite default.def.
-        lodFile = lookup_sprite_resource(name);
-
+        // A missing sprite is replaced by the fallback sprite default.def.
+        // The original looked the missing name up a second time instead and
+        // returned no sprite, which most callers use at once.
         if (!lodFile) {
             report_missing_sprite_resource(
                 "GetSprite",
                 RType_sprite, name);
-            return NULL;
+            if (compareIgnoringCase(name, "default.def") == 0)
+                return NULL;
+            return GetSprite("default.def");
         }
+
+        fileData = read_archive_file(lodFile, name);
     }
 
-    CSprite* loaded = load_sprite(name, lodFile, true);
-    if (loaded) {
-        add_to_cache(loaded);
-        g_cachedSprites.insert(loaded);
+    sprite = load_sprite(name, fileData, true);
+    delete[] fileData;
+    if (sprite) {
+        add_to_cache(sprite);
+        g_cachedSprites.insert(sprite);
     }
-    return loaded;
+    return sprite;
 }
 
 namespace ResourceManager {
 namespace {
-// Build the sprite of the DEF the archive points at. A shared load takes
-// each frame from the cache by its name and caches the new ones. The
-// private copy that a language switch loads does neither.
-CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
+// Build the sprite of a DEF file. A shared load takes each frame from the
+// cache by its name and caches the new ones. The private copy that a
+// language switch loads does neither.
+CSprite* load_sprite(const char* name, const u8* fileData, bool shared)
 {
     CSprite* sprite;
-    LODEntry* entry = lodFile->getItemIndex(name);
     SpriteDefHeader Sdef;
-    u8* fileData = new u8[entry->size];
-    u8* definitionPosition = fileData;
-    lodFile->read(fileData, entry->size);
+    const u8* definitionPosition = fileData;
     memcpy(&Sdef, definitionPosition, sizeof(Sdef));
     definitionPosition += sizeof(Sdef);
 
@@ -1627,10 +2020,49 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
     sprite->SetPalette(pal16);
     sprite->SetPalette(pal24);
 
-    delete[] fileData;
+    // Three files of the game have two frames of their first sequence in
+    // each other's place: the View Earth and View Air spell icons, two
+    // small creature portraits and two pairs of the kingdom overview's
+    // dwellings. The HD edition puts each pair back when the file is read,
+    // unless the file is already right.
+    if (HDCorrections()) {
+        // A dwelling's frame is its row in gCreatureGenerator1Types.
+        enum {
+            FIRE_LAKE_FRAME = 14,
+            WOLF_PEN_FRAME = 19,
+            ORC_TOWER_FRAME = 39,
+            HELL_HOLE_FRAME = 40
+        };
+        if (compareIgnoringCase(name, "spells.def") == 0)
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE, eSpellViewEarth, eSpellViewAir,
+                               "Sp04VwEr.pcx");
+        if (compareIgnoringCase(name, "CPRSMALL.def") == 0)
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE,
+                               CREATURE_PORTRAIT_FIRST_FRAME + eCreatureWight,
+                               CREATURE_PORTRAIT_FIRST_FRAME + eCreatureWraith,
+                               "CPrS060N.pcx");
+        if (compareIgnoringCase(name, "FlagPort.def") == 0) {
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE, WOLF_PEN_FRAME, ORC_TOWER_FRAME,
+                               "Flag088S.pcx");
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE, FIRE_LAKE_FRAME, HELL_HOLE_FRAME,
+                               "Flag050I.pcx");
+        }
+    }
+
     return sprite;
 }
 }
+}
+
+void ResourceManager::AddSprite(CSprite* sprite)
+{
+    add_to_cache(sprite);
+}
+
+bool ResourceManager::IsCached(const char* name)
+{
+    TCacheLock lock;
+    return g_resourceCacheMap.find(name) != g_resourceCacheMap.end();
 }
 
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
@@ -1704,6 +2136,7 @@ i32 ResourceManager::ReadFromResource(LODFile* resource, void* data,
 // Shutdown frees every cached entry regardless of its reference count.
 void ResourceManager::Expunge()
 {
+    TCacheLock lock;
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position)
         delete position->second;
@@ -1722,6 +2155,7 @@ bool ResourceManager::Report(const char* filename)
     if (!file)
         return false;
 
+    TCacheLock lock;
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
@@ -1740,8 +2174,25 @@ inline i32 resource::GetReferenceCount() const
     return ReferenceCount;
 }
 
+i32 resource::AddRef()
+{
+    ResourceManager::TCacheLock lock;
+    return ++ReferenceCount;
+}
+
+i32 resource::Release()
+{
+    ResourceManager::TCacheLock lock;
+    if (ReferenceCount > 0)
+        --ReferenceCount;
+    return ReferenceCount;
+}
+
+// The count, the search and the deletion are one step for the other
+// threads.
 void resource::Dispose()
 {
+    ResourceManager::TCacheLock lock;
     i32 referenceCount = Release();
     if (referenceCount == 0) {
         ResourceManager::TCacheMap::iterator found =
@@ -1781,6 +2232,7 @@ void resource::Dispose()
 // the base call can still remove the cache entry.
 void CSprite::Dispose()
 {
+    ResourceManager::TCacheLock lock;
     i32 referenceCount = Release();
     if (referenceCount == 0) {
         i32 sequenceCount = GetNumSeqs(get_resType());
@@ -1830,10 +2282,14 @@ bool listed(const std::vector<std::string>& names, const char* name)
 // cached sprite all of its own frames instead.
 bool reload_sprite(CSprite& cached)
 {
+    // A resource folder's file is the same in every language.
+    if (FindOverrideFile(cached.get_Name()))
+        return false;
     LODFile* lodFile = lookup_sprite_resource(cached.get_Name());
     if (!lodFile)
         return false;
-    CSprite* fresh = load_sprite(cached.get_Name(), lodFile, false);
+    TAutoArrayPtr<u8> fileData(read_archive_file(lodFile, cached.get_Name()));
+    CSprite* fresh = load_sprite(cached.get_Name(), fileData.get(), false);
     if (!fresh)
         return false;
     bool same = fresh->GetNumSeqs() == cached.GetNumSeqs();
@@ -1850,12 +2306,8 @@ bool reload_sprite(CSprite& cached)
                     mine->swap_content(*theirs);
             }
         }
-        i32 i;
-        for (i = 0; i < PALETTE_COLOR_COUNT; ++i)
-            swap_resource_value(cached.GetPalette()[i], fresh->GetPalette()[i]);
-        for (i = 0; i < TPalette24::Size; ++i)
-            swap_resource_value(cached.GetPalette24().Palette[i],
-                                fresh->GetPalette24().Palette[i]);
+        swap_resource_value(cached.GetPalette16(), fresh->GetPalette16());
+        swap_resource_value(cached.GetPalette24(), fresh->GetPalette24());
     } else {
         cached.swap_content(*fresh);
     }
@@ -1981,7 +2433,9 @@ bool ResourceManager::SelectLanguageArchive(const char* path)
         g_languageArchiveOpen = true;
     }
 
-    // Reloading cannot add or remove cache entries other than its own.
+    // Reloading cannot add or remove cache entries other than its own, and
+    // the lock keeps the sound threads from doing it.
+    TCacheLock lock;
     std::vector<resource*> affected;
     for (TCacheMap::iterator i = g_resourceCacheMap.begin();
          i != g_resourceCacheMap.end(); ++i)

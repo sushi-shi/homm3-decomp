@@ -1,0 +1,23 @@
+# The saved game of the test radar: Islands and Caves, a large map with an
+# underground, all of it seen. (As common/to-map, but for the map's second
+# message.)
+wait window TMainMenu
+seed 1
+key n
+wait window TGameTypeWindow
+key s
+wait window TSingleSelectionWindow
+wait idle 200
+seed 1
+key b
+wait window TDialogBox
+wait idle 200
+key enter
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+setup see 0
+setup see 1
+include common/save-game

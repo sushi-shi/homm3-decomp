@@ -17,6 +17,7 @@ const WindowKind kWindow = {
     SDL_WINDOW_HIGH_PIXEL_DENSITY,
     SDL_SCALEMODE_PIXELART,
     FullScreen::ByPlayer,
+    false,
 };
 
 std::string playerFolder()

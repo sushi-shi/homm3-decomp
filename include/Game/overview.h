@@ -33,6 +33,7 @@ enum EOverviewFlaggableAction {
 // position within its *_COUNT_FIRST_ID group as its icon has in the
 // preceding group.
 enum EOverviewIconId {
+    OVERVIEW_BACKGROUND_ID = 0,
     // Four strip controls and a command that closes the dialog.
     // No known button sets the close command.
     OVERVIEW_FLAGGABLE_HOME_ID = 12,
@@ -118,6 +119,10 @@ public:
 
     void UpdateFlaggableIcons();
 
+    // The background is the high-resolution interface's
+    // (HasFramedScreenArt in canvas.h).
+    bool m_framedArt;
+
 private:
     void add_generator(i32 itemType);
     void UpdateFlaggableIcon(i32 i);
@@ -133,5 +138,8 @@ private:
     // widgets and hides any whose slot has no category.
     std::vector<textWidget*> m_flaggableCountWidgets;
 };
+
+// Close Kingdom Overview at its next message when it is open.
+void RequestOverviewClose();
 
 #endif

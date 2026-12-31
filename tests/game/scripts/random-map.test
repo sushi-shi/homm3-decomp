@@ -1,0 +1,6 @@
+# A random map with an underground from a fixed seed, and the game on it
+# saved. The map file must be the HD mod's to the last byte.
+wait window TMainMenu
+map-seed 735294976
+include common/to-random-map
+include common/save-game

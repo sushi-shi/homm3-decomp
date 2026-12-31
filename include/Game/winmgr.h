@@ -38,6 +38,20 @@ enum EScreenFadeDirection {
     FADE_TO_BLACK = 1
 };
 
+// Where a fade runs in the HD edition. Without its data folder every fade
+// runs. With it, a screen of at least 808 x 608 keeps its frames and
+// backdrop, so windows change without a fade; on a smaller screen the
+// fades run when UI.DarkTransitions is on.
+enum EScreenFadeScope {
+    // Small screens with UI.DarkTransitions on.
+    FADE_ON_SMALL_SCREENS,
+    // Every screen: the adventure map's fades from and to its loading
+    // screen.
+    FADE_ON_ANY_SCREEN,
+    // Never in the HD edition: the fade to black that closes a battle.
+    FADE_ONLY_WITHOUT_HD
+};
+
 // All callers pass the same speed. Both fades use fixed frame timing.
 const i32 DEFAULT_FADE_SPEED = 4;
 
@@ -46,6 +60,10 @@ const i32 USE_DEFAULT_FADE_TIME = -1;
 
 class heroWindowManager final : public baseManager {
 public:
+#if HOMM3_TEST_DRIVER
+    // The test driver names the windows from the bottom up.
+    friend class TTestDriver;
+#endif
     heroWindowManager();
     virtual i32 Open(i32 newPriority);
     virtual void Close();
@@ -79,14 +97,15 @@ private:
     void SleepAllWindows(bool sleep);
 
 public:
-    // With no rectangle, update the entire client area.
-    void UpdateScreen(i32 x = 0, i32 y = 0, i32 width = SCREEN_WIDTH,
-                      i32 height = SCREEN_HEIGHT);
+    // With no rectangle, update the whole screen.
+    void UpdateScreen();
+    void UpdateScreen(i32 x, i32 y, i32 width, i32 height);
     void UpdateScreen(const SLimitData& limits)
     {
         UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
     }
-    void FadeScreen(i32 inOut, i32 speed, bool expect_fadein);
+    void FadeScreen(i32 inOut, i32 speed, bool expect_fadein,
+                    EScreenFadeScope scope = FADE_ON_SMALL_SCREENS);
     void ScreenShot();
     void SaveFizzleSource(i32 startX, i32 startY, i32 width, i32 height);
 
@@ -122,9 +141,12 @@ public:
 
 private:
     void BlitToScreenWithPointer(i32 x, i32 y, i32 w, i32 h);
+    // FadeToBlack and FadeFromBlack with 32-bit screen pixels.
+    void FadeScreen32(bool toBlack, bool expect_fadein);
     void BlitToScreen(i32 x, i32 y, i32 w, i32 h);
 
 public:
+    // The window drawn last, above all others.
     heroWindow* GetTopWindow() const { return tailWindow; }
 
 private:

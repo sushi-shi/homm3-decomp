@@ -1,0 +1,29 @@
+# The radar of a large map, all of it seen: the obstacles, rocks and reefs
+# among them, and how 108 squares are spread over 144 pixels
+# (docs/hd-screen.md). The pictures keep only the radar.
+saved-game radar
+dump frame surface mask 0 0 625 600 mask 625 175 175 425
+key u
+wait idle 500
+dump frame underground mask 0 0 625 600 mask 625 175 175 425
+# A click on every fourth pixel goes to the square shown there. (In the HD mod
+# it is rounded down to the square before.)
+click 694 98
+wait idle 500
+dump frame clicked mask 0 0 625 600 mask 625 175 175 425
+key v
+wait window TViewWorldWindow
+wait idle 1000
+dump frame view-world mask 0 0 625 600 mask 625 175 175 425
+# A drag past the corner goes to the corner of the map.
+press 694 98
+wait idle 500
+move 785 185
+wait idle 500
+release 785 185
+wait idle 500
+dump frame view-world-dragged mask 0 0 625 600 mask 625 175 175 425
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+quit

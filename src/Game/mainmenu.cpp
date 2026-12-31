@@ -8,6 +8,8 @@ static i32 MainMenuHandler(message& msg);
 #include "button.h"
 #include "exec.h"
 #include "gametypewindow.h"
+#include "hdoptions.h"
+#include "systemoptionswindow.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
@@ -16,6 +18,8 @@ static i32 MainMenuHandler(message& msg);
 #include "terrain.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 TMainMenu* MainMenu;
 
@@ -28,7 +32,8 @@ static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
 };
 
 TMainMenu::TMainMenu()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 SCREEN_BACKDROP)
 {
     MainMenu = this;
 
@@ -65,6 +70,9 @@ TMainMenu::TMainMenu()
         else
             MemError();
     }
+    const i32 menuButtons = MENU_QUIT - MENU_NEW_GAME + 1;
+    for (i32 i = 0; i < menuButtons; ++i)
+        PlaceMenuItem(Widgets[i], EMenuItem(MENU_NEW_GAME + i));
 }
 
 TMainMenu::~TMainMenu()
@@ -87,6 +95,8 @@ static i32 MainMenuHandler(message& msg)
     bool done = false;
     bool updatePlease = false;
     static bool check_disk_space = true;
+
+    OpenHDSystemOptions(msg);
 
     if (check_disk_space) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {
@@ -160,8 +170,13 @@ static i32 MainMenuHandler(message& msg)
     if (VideoNeedsUpdate() || updatePlease) {
         MainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
-        // The buttons of a language can be larger than the English ones.
-        MainMenu->ShowWidgets(TMainMenu::NEW_GAME_ID, TMainMenu::QUIT_ID);
+        // The high-resolution layout refreshes the whole right-hand column of
+        // the menu. The buttons of a language can be larger than the English
+        // ones.
+        if (gScreen.highResolutionLayout)
+            UpdateMenuColumn();
+        else
+            MainMenu->ShowWidgets(TMainMenu::NEW_GAME_ID, TMainMenu::QUIT_ID);
         VideoDrawRects();
     }
 

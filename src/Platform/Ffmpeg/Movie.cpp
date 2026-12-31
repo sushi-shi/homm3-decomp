@@ -288,12 +288,19 @@ std::unique_ptr<audio::Reader> MovieSound::reader() const
     return std::make_unique<Reader>(*this);
 }
 
-std::uint16_t pack565(i32 r, i32 g, i32 b)
+// 0xffRRGGBB of three values, each held to a byte.
+std::uint32_t packColor(i32 r, i32 g, i32 b)
 {
     r = std::clamp(r, 0, 255);
     g = std::clamp(g, 0, 255);
     b = std::clamp(b, 0, 255);
-    return static_cast<std::uint16_t>(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+    return 0xff000000 | static_cast<std::uint32_t>((r << 16) | (g << 8) | b);
+}
+
+std::uint16_t pack565(std::uint32_t color)
+{
+    return static_cast<std::uint16_t>(((color >> 8) & 0xf800) | ((color >> 5) & 0x07e0)
+                                      | ((color >> 3) & 0x001f));
 }
 
 class FfmpegMovie final : public Movie {
@@ -332,7 +339,7 @@ public:
         return true;
     }
 
-    void copyTo(std::uint16_t* destination, i32 pitchBytes, i32 width, i32 height, i32 x,
+    void copyTo(void* destination, bool trueColor, i32 pitchBytes, i32 width, i32 height, i32 x,
                 i32 y) const override
     {
         if (m_decoded < 0)
@@ -343,13 +350,16 @@ public:
             i32 outY = y + row;
             if (outY < 0 || outY >= height)
                 continue;
-            std::uint16_t* out = reinterpret_cast<std::uint16_t*>(
-                reinterpret_cast<char*>(destination) + outY * pitchBytes);
+            char* out = static_cast<char*>(destination) + outY * pitchBytes;
             for (i32 column = 0; column < frameWidth; ++column) {
                 i32 outX = x + column;
                 if (outX < 0 || outX >= width)
                     continue;
-                out[outX] = pixel(column, row);
+                const std::uint32_t color = pixel(column, row);
+                if (trueColor)
+                    reinterpret_cast<std::uint32_t*>(out)[outX] = color;
+                else
+                    reinterpret_cast<std::uint16_t*>(out)[outX] = pack565(color);
             }
         }
     }
@@ -396,13 +406,13 @@ public:
 
 private:
     // Smacker frames are paletted; Bink's are BT.601 YUV with 4:2:0
-    // chroma, as RAD's decoder writes them to a 16-bit surface.
-    std::uint16_t pixel(i32 x, i32 y) const
+    // chroma, as RAD's decoder writes them to a surface.
+    std::uint32_t pixel(i32 x, i32 y) const
     {
         if (m_frame->format == AV_PIX_FMT_PAL8) {
             const std::uint32_t* palette = reinterpret_cast<const std::uint32_t*>(m_frame->data[1]);
             std::uint32_t color = palette[m_frame->data[0][y * m_frame->linesize[0] + x]];
-            return pack565((color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff);
+            return color | 0xff000000;
         }
         // As BINKW32.DLL does: chroma of the nearest sample, and each term
         // cut towards zero. Its factors of U and V are the other way round
@@ -412,9 +422,9 @@ private:
         const i32 luma = std::max(y16, 0) * 0x950a / 32768;
         const i32 u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
         const i32 v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
-        return pack565(luma + v * 0x10235 / 32768,
-                       luma - u * 0x680f / 32768 - v * 0x3225 / 32768,
-                       luma + u * 0xcc4b / 32768);
+        return packColor(luma + v * 0x10235 / 32768,
+                         luma - u * 0x680f / 32768 - v * 0x3225 / 32768,
+                         luma + u * 0xcc4b / 32768);
     }
 
     Source m_source;

@@ -28,8 +28,56 @@
         url = "https://github.com/ocornut/imgui/archive/refs/tags/v1.93.1.tar.gz";
         hash = "sha256-CuEeHIhNvUYhIEgsRDHHt0e1scO8dcBkoWnP6sL4wdg=";
       };
+      # The window's filters that are not ours (src/Platform/CMakeLists.txt).
+      # Nothing of them is part of this tree: the build fetches them and
+      # compiles them in as text.
+      #
+      # 2xSaI by Derek Liauw Kie Fa, as VisualBoyAdvance-M 2.1.4 carries it
+      # (GPL-2.0-or-later), for the "BSA" filters: its decisions as a shader.
+      twoXSaI = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/visualboyadvance-m/visualboyadvance-m/09fbcbac07148ea32add848722dab34a7eb4f6b5/src/filters/2xSaI.cpp";
+        sha256 = "01y0qiak6y787r99cbgq581wqvw23jw0gpv7z9w94bgsghk1vf2y";
+      };
+      # AMD FidelityFX Super Resolution 1.0.2 (MIT) for the filters FSR and
+      # RCAS: its two headers, licence included, with one edit
+      # (cmake/fsr1-hd.sed) that gives RCAS the HD edition's limits.
+      fsr1File = name: hash: pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/GPUOpen-Effects/FidelityFX-FSR/v1.0.2/ffx-fsr/${name}";
+        inherit hash;
+      };
+      scalingFilters = pkgs.runCommand "homm3-scaling-filters" {
+        inherit twoXSaI;
+        ffxA = fsr1File "ffx_a.h" "sha256-9g4nIvzROYlSO5Fk13arOCs2knkXZ/O/i7GZZ/dj8/s=";
+        ffxFsr1 = fsr1File "ffx_fsr1.h" "sha256-k8OSI2Lqf8mcvMaYyjDJjeT4wkbR+7CwngFd3vOM46U=";
+      } ''
+        mkdir -p "$out"
+        {
+          echo "static const char* const g_2xSaIGlsl[] = {"
+          sed -n -E -f ${./cmake/2xsai-glsl.sed} "$twoXSaI"
+          echo "};"
+        } > "$out/2xsai_glsl.inc"
+        lines() {
+          echo "static const char* const $1[] = {"
+          LC_ALL=C sed -f ${./cmake/shader-lines.sed} "$2"
+          echo
+          echo "};"
+        }
+        {
+          lines g_ffxA "$ffxA"
+          LC_ALL=C sed -E -f ${./cmake/fsr1-hd.sed} "$ffxFsr1" > ffx_fsr1.h
+          lines g_ffxFsr1 ffx_fsr1.h
+        } > "$out/fsr1_glsl.inc"
+      '';
       # nixpkgs' hardening without the overflow checks the game was built without.
       linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
+      linuxEnvironment = host: ''
+        export CC=${host.clang}/bin/clang CXX=${host.clang}/bin/clang++
+        # The game is built without overflow checks, as it was (cmake/game.cmake).
+        export NIX_HARDENING_ENABLE="${linuxHardening}"
+        export HOMM3_IMGUI=${imgui}
+        export HOMM3_SCALING_FILTERS=${scalingFilters}
+        export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+      '';
       linuxBuild = preset: host: pkgs.writeShellApplication {
         name = "homm3-${preset}";
         runtimeInputs = linuxTools ++ [ host.clang ];
@@ -38,17 +86,32 @@
             echo "homm3-${preset}: run this in the root of the engine tree" >&2
             exit 2
           fi
-          export CC=${host.clang}/bin/clang CXX=${host.clang}/bin/clang++
-          # The game is built without overflow checks, as it was (cmake/game.cmake).
-          export NIX_HARDENING_ENABLE="${linuxHardening}"
-          export HOMM3_IMGUI=${imgui}
-          export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+          ${linuxEnvironment host}
           cmake --preset ${preset}
           cmake --build --preset ${preset} "$@"
           ctest --preset ${preset}
         '';
       };
       linux = linuxBuild "linux" pkgs;
+
+      # The scripted tests (docs/hd-testing.md): `check` builds the game with
+      # the test driver and runs the suites, `gametest` runs, approves and
+      # compares single ones with the game `check` built.
+      tester = name: script: pkgs.writeShellApplication {
+        inherit name;
+        runtimeInputs = linuxTools ++ [ pkgs.clang pkgs.git pkgs.coreutils ];
+        text = ''
+          if [ ! -f tools/${script} ] || [ ! -d tests/game ]; then
+            echo "${name}: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          ${linuxEnvironment pkgs}
+          export HOMM3_TEST_GAME="''${HOMM3_TEST_GAME:-$PWD/build/test-linux/Game/heroes3}"
+          exec python3 -I tools/${script} "$@"
+        '';
+      };
+      check = tester "homm3-check" "check.py";
+      gametest = tester "homm3-gametest" "gametest.py";
 
       # --- The browser build (docs/porting.md) -------------------------------
       #
@@ -183,6 +246,7 @@
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
         HOMM3_IMGUI = imgui;
+        HOMM3_SCALING_FILTERS = scalingFilters;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         doCheck = true;
@@ -201,6 +265,7 @@
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
         HOMM3_IMGUI = imgui;
+        HOMM3_SCALING_FILTERS = scalingFilters;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
@@ -294,6 +359,7 @@
         src = linuxSource;
         nativeBuildInputs = linuxTools ++ [ llvmMingw ];
         HOMM3_IMGUI = imgui;
+        HOMM3_SCALING_FILTERS = scalingFilters;
         configurePhase = ''
           runHook preConfigure
           cmake -S . -B build -G Ninja \
@@ -507,7 +573,7 @@
     in {
       packages.${system} = {
         default = both;
-        inherit linux wasm heroes3 windows play feel;
+        inherit linux wasm heroes3 windows play feel check gametest;
         map-editor = mapEditor;
         map-editor-windows = windows.mapEditor;
         campaign-editor = campaignEditor;
@@ -521,6 +587,8 @@
         default = { type = "app"; program = "${both}/bin/homm3-build"; };
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
+        check = { type = "app"; program = "${check}/bin/homm3-check"; };
+        gametest = { type = "app"; program = "${gametest}/bin/homm3-gametest"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
         map-editor = { type = "app"; program = "${mapEditor}/bin/heroes3-map-editor"; };
         campaign-editor = { type = "app"; program = "${campaignEditor}/bin/heroes3-campaign-editor"; };
@@ -537,6 +605,7 @@
           nativeBuildInputs = linuxTools;
           buildInputs = linuxLibraries;
           HOMM3_IMGUI = imgui;
+          HOMM3_SCALING_FILTERS = scalingFilters;
           hardeningDisable = [ "fortify" "stackprotector" ];
         };
         # tests/feel by hand.

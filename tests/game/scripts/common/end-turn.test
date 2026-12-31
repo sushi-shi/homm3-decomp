@@ -1,0 +1,10 @@
+# End the turn, answer the question about heroes who can still move, and wait
+# until the computer players have moved and the next day has begun.
+key e
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait time 6000
+wait window TAdventureMapWindow
+wait idle 1000

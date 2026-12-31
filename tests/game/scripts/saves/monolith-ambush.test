@@ -1,0 +1,9 @@
+# The saved game of the test monolith-ambush, on the map Judgement Day: the
+# hero stands on an entrance of the first colour of one-way monoliths. The
+# colour's other entrance, in the north-east at 28,7, has the hero Arlach of
+# another player on it; its exit is in the west at 2,20.
+include common/to-map
+setup foe 81 28 7 0
+setup move 4 32 0
+setup place 43
+include common/save-game

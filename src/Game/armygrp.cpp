@@ -17,11 +17,13 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
+#include "screengeometry.h"
 #include "spelldefs.h"
 #include "terrain.h"
 #include "textntry.h"
@@ -73,7 +75,7 @@ void SplitSliderCallback(i32 state, heroWindow* parent_window)
 }
 
 TSplitWindow::TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy)
-    : CAdvPopup(x2, y2, 0x12a, 0x151,
+    : CAdvPopup(gScreen.originX + x2, gScreen.originY + y2, 0x12a, 0x151,
                 SAVEBACK | DROP_SHADOW)
 {
     m_creature = thisArmy;
@@ -149,8 +151,15 @@ TSplitWindow::~TSplitWindow()
         delete *it;
 }
 
+// With HD+ there is nothing to split between a lone creature and an empty
+// slot or another lone creature. The original's window for it could only
+// move that creature.
 void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
+    if (gHDOptions.hdPlus && get_creature_total() < 2
+        && (ag->armies[destIndex] == eCreatureNone
+            || ag->get_creature_total() < 2))
+        return;
     g_armySplitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
     if (!g_armySplitWindow)
         MemError();
@@ -695,10 +704,12 @@ void armyGroup::Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex)
     armies[srcIndex] = destGroup->armies[destIndex];
     destGroup->armies[destIndex] = army;
     // Retail bug: only the source count passes through a signed short.
-    // Counts above 32767 can become negative in the destination.
-    i16 troops = numTroops[srcIndex];
+    // Counts above 32767 can become negative in the destination. HD+
+    // carries the whole count.
+    const i32 allTroops = numTroops[srcIndex];
+    const i16 troops = static_cast<i16>(allTroops);
     numTroops[srcIndex] = destGroup->numTroops[destIndex];
-    destGroup->numTroops[destIndex] = troops;
+    destGroup->numTroops[destIndex] = gHDOptions.hdPlus ? allTroops : troops;
 }
 
 // Never called.
@@ -1277,4 +1288,319 @@ TTerrainType armyGroup::GetNativeTerrain() const
         }
     }
     return native;
+}
+
+i32 armyGroup::GetFirstEmptySlot() const
+{
+    for (i32 i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (armies[i] == eCreatureNone)
+            return i;
+    }
+    return NO_ARMY_SLOT;
+}
+
+void armyGroup::JoinStack(i32 from, i32 into)
+{
+    numTroops[into] += numTroops[from];
+    Dismiss(from);
+}
+
+bool armyGroup::SplitOffOne(i32 slot)
+{
+    if (armies[slot] == eCreatureNone || numTroops[slot] == 1)
+        return false;
+    i32 empty = GetFirstEmptySlot();
+    if (empty == NO_ARMY_SLOT)
+        return false;
+    armies[empty] = armies[slot];
+    numTroops[empty] = 1;
+    --numTroops[slot];
+    return true;
+}
+
+bool armyGroup::SplitInHalf(i32 slot)
+{
+    if (armies[slot] == eCreatureNone || numTroops[slot] == 1)
+        return false;
+    i32 empty = GetFirstEmptySlot();
+    if (empty == NO_ARMY_SLOT)
+        return false;
+    armies[empty] = armies[slot];
+    numTroops[empty] = numTroops[slot] / 2;
+    numTroops[slot] -= numTroops[empty];
+    return true;
+}
+
+// Stacks of a single creature stay as they are. The others share the
+// total; the first stacks in slot order take the remainder, one each.
+// Once they are even, the creature takes the first empty slot too:
+//
+//     Imp 9, Imp 1, Imp 4, empty   ->  Imp 7, Imp 1, Imp 6, empty
+//     Imp 7, Imp 1, Imp 6, empty   ->  Imp 5, Imp 1, Imp 4, Imp 4
+bool armyGroup::SplitEvenly(i32 slot)
+{
+    TCreatureType creature = armies[slot];
+    if (creature == eCreatureNone || numTroops[slot] == 1)
+        return false;
+    for (;;) {
+        bool shared[ARMY_GROUP_SLOT_COUNT];
+        i32 total = 0;
+        i32 stacks = 0;
+        i32 i;
+        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+            shared[i] = armies[i] == creature && numTroops[i] != 1;
+            if (shared[i]) {
+                total += numTroops[i];
+                ++stacks;
+            }
+        }
+        i32 share[ARMY_GROUP_SLOT_COUNT];
+        i32 remainder = total % stacks;
+        bool even = true;
+        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+            if (!shared[i])
+                continue;
+            share[i] = total / stacks;
+            if (remainder != 0) {
+                ++share[i];
+                --remainder;
+            }
+            if (share[i] != numTroops[i])
+                even = false;
+        }
+        if (!even) {
+            for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+                if (shared[i])
+                    numTroops[i] = share[i];
+            }
+            return true;
+        }
+        i32 empty = GetFirstEmptySlot();
+        if (empty == NO_ARMY_SLOT)
+            return false;
+        armies[empty] = creature;
+        numTroops[empty] = 0;
+    }
+}
+
+bool armyGroup::Combine(i32 slot)
+{
+    if (armies[slot] == eCreatureNone)
+        return false;
+    bool changed = false;
+    for (i32 i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (i != slot && armies[i] == armies[slot]) {
+            JoinStack(i, slot);
+            changed = true;
+        }
+    }
+    return changed;
+}
+
+// The slot of this army that a stack of creature from slot lands on,
+// or NO_ARMY_SLOT when there is no room.
+i32 armyGroup::FindLanding(i32 slot, TCreatureType creature,
+                           EStackLanding landing) const
+{
+    i32 sameCreature = NO_ARMY_SLOT;
+    i32 i;
+    for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (armies[i] == creature) {
+            sameCreature = i;
+            break;
+        }
+    }
+    i32 freeSlot = armies[slot] == eCreatureNone ? slot : GetFirstEmptySlot();
+    if (landing == LAND_IN_SAME_SLOT)
+        return freeSlot != NO_ARMY_SLOT ? freeSlot : sameCreature;
+    if (sameCreature == NO_ARMY_SLOT)
+        return freeSlot;
+    // A single creature is often a scout: join a larger stack.
+    if (numTroops[sameCreature] == 1) {
+        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+            if (armies[i] == creature && numTroops[i] > 1)
+                return i;
+        }
+    }
+    return sameCreature;
+}
+
+bool armyGroup::MoveStack(i32 slot, armyGroup& destination,
+                          EStackLanding landing, bool keepLast)
+{
+    if (slot < 0 || armies[slot] == eCreatureNone)
+        return false;
+    i32 moving = numTroops[slot];
+    if (keepLast && GetNumArmies() == 1) {
+        if (moving == 1)
+            return false;
+        --moving;
+    }
+    i32 target = destination.FindLanding(slot, armies[slot], landing);
+    if (target == NO_ARMY_SLOT)
+        return false;
+    if (destination.armies[target] == eCreatureNone) {
+        destination.armies[target] = armies[slot];
+        destination.numTroops[target] = moving;
+    } else {
+        destination.numTroops[target] += moving;
+    }
+    if (moving == numTroops[slot])
+        Dismiss(slot);
+    else
+        numTroops[slot] -= moving;
+    return true;
+}
+
+// How far a creature is upgraded, for the order of a whole-army move:
+// UPGRADED is the upgraded half of each town and Conflux pair, which has
+// the odd number, DRAGON the four dragons of the Armageddon's Blade.
+enum EUpgradeRank {
+    UPGRADE_RANK_NONE = 0,
+    UPGRADE_RANK_UPGRADED = 1,
+    UPGRADE_RANK_DRAGON = 3
+};
+
+static i32 GetUpgradeRank(TCreatureType creature)
+{
+    if ((creature >= eCreaturePikeman && creature <= eCreatureChaosHydra)
+        || (creature >= eCreaturePixie && creature <= eCreaturePhoenix))
+        return creature & 1 ? UPGRADE_RANK_UPGRADED : UPGRADE_RANK_NONE;
+    if (creature >= eCreatureAzureDragon && creature <= eCreatureRustDragon)
+        return UPGRADE_RANK_DRAGON;
+    return UPGRADE_RANK_NONE;
+}
+
+// Higher level first, then the higher upgrade, then the faster one.
+static bool IsStrongerStack(TCreatureType creature, TCreatureType than)
+{
+    const TCreatureTypeTraits& a = akCreatureTypeTraits[creature];
+    const TCreatureTypeTraits& b = akCreatureTypeTraits[than];
+    if (a.level != b.level)
+        return a.level > b.level;
+    if (GetUpgradeRank(creature) != GetUpgradeRank(than))
+        return GetUpgradeRank(creature) > GetUpgradeRank(than);
+    return a.speed > b.speed;
+}
+
+void armyGroup::MoveArmy(armyGroup& destination, EStackLanding landing,
+                         bool keepLast, i32 keepSlot)
+{
+    // The slots by strength; equal stacks keep their slot order.
+    i32 order[ARMY_GROUP_SLOT_COUNT];
+    i32 stacks = 0;
+    i32 i;
+    for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (armies[i] == eCreatureNone)
+            continue;
+        i32 at = stacks++;
+        while (at > 0 && IsStrongerStack(armies[i], armies[order[at - 1]])) {
+            order[at] = order[at - 1];
+            --at;
+        }
+        order[at] = i;
+    }
+    if (stacks == 0)
+        return;
+    if (!keepLast) {
+        for (i = 0; i < stacks; ++i)
+            MoveStack(order[i], destination, landing, false);
+        return;
+    }
+    // The stack that keeps a creature trades places with the last one.
+    if (keepSlot >= 0 && armies[keepSlot] != eCreatureNone) {
+        for (i = 0; i < stacks; ++i) {
+            if (order[i] == keepSlot) {
+                order[i] = order[stacks - 1];
+                order[stacks - 1] = keepSlot;
+                break;
+            }
+        }
+    }
+    for (i = 0; i < stacks - 1; ++i)
+        MoveStack(order[i], destination, landing, false);
+    MoveStack(order[stacks - 1], destination, landing, true);
+}
+
+bool armyGroup::MoveOne(i32 slot, armyGroup& destination)
+{
+    if (armies[slot] == eCreatureNone || numTroops[slot] == 1)
+        return false;
+    i32 empty = destination.GetFirstEmptySlot();
+    if (empty == NO_ARMY_SLOT)
+        return false;
+    destination.armies[empty] = armies[slot];
+    destination.numTroops[empty] = 1;
+    --numTroops[slot];
+    return true;
+}
+
+bool armyGroup::GiveOne(i32 slot, armyGroup& destination)
+{
+    TCreatureType creature = armies[slot];
+    if (creature == eCreatureNone || numTroops[slot] == 1)
+        return false;
+    i32 target = NO_ARMY_SLOT;
+    for (i32 i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (destination.armies[i] == creature
+            && (target == NO_ARMY_SLOT
+                || destination.numTroops[i] > destination.numTroops[target]))
+            target = i;
+    }
+    if (target == NO_ARMY_SLOT) {
+        target = destination.GetFirstEmptySlot();
+        if (target == NO_ARMY_SLOT)
+            return false;
+        destination.armies[target] = creature;
+        destination.numTroops[target] = 0;
+    }
+    ++destination.numTroops[target];
+    --numTroops[slot];
+    return true;
+}
+
+bool armyGroup::MoveAllButOne(i32 slot, armyGroup& destination,
+                              i32 destinationSlot)
+{
+    TCreatureType creature = armies[slot];
+    if (creature == eCreatureNone || numTroops[slot] < 2)
+        return false;
+    TCreatureType there = destination.armies[destinationSlot];
+    if (there != eCreatureNone && there != creature)
+        return false;
+    if (there == eCreatureNone) {
+        destination.armies[destinationSlot] = creature;
+        destination.numTroops[destinationSlot] = 0;
+    }
+    destination.numTroops[destinationSlot] += numTroops[slot] - 1;
+    numTroops[slot] = 1;
+    return true;
+}
+
+// Unlike Swap, the counts keep all their digits.
+void armyGroup::SwapArmies(armyGroup& other)
+{
+    for (i32 i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        std::swap(armies[i], other.armies[i]);
+        std::swap(numTroops[i], other.numTroops[i]);
+    }
+}
+
+bool armyGroup::AddToLargestStack(TCreatureType creature, i32 count)
+{
+    i32 target = NO_ARMY_SLOT;
+    for (i32 slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
+        if (armies[slot] == creature
+            && (target == NO_ARMY_SLOT || numTroops[slot] > numTroops[target]))
+            target = slot;
+    }
+    if (target == NO_ARMY_SLOT) {
+        target = GetFirstEmptySlot();
+        if (target == NO_ARMY_SLOT)
+            return false;
+        armies[target] = creature;
+        numTroops[target] = 0;
+    }
+    numTroops[target] += count;
+    return true;
 }

@@ -8,6 +8,14 @@ class town;
 class garrison;
 class armyGroup;
 
+// The HD edition frames the hero and town quick views: the contents move
+// QUICK_VIEW_FRAME_OFFSET pixels right and down into HD_QVBK in the
+// owner's colours, and the window takes the frame's size. False, and
+// nothing changes, without the HD edition or its picture.
+enum { QUICK_VIEW_FRAME_OFFSET = 5, QUICK_VIEW_FRAME_ID = 5000 };
+bool FrameQuickView(heroWindow& window, std::vector<widget*>& widgets,
+                    i32 player);
+
 class TQuickTownWindow : public heroWindow {
 public:
     enum TViewLevel {
@@ -22,8 +30,9 @@ public:
     virtual ~TQuickTownWindow();
     void center(i32 new_x, i32 new_y);
     void QuickWindowWait();
+    // HD's garrison view shows the seven places in one row.
     void initialize_army_display(const armyGroup& army_group,
-                                 TViewLevel view_level);
+                                 TViewLevel view_level, bool oneRow = false);
 
     // Both town views centre a single silo icon or stack two vertically.
     enum ESiloResourceCount {
@@ -59,6 +68,8 @@ public:
     };
 
     enum { NWIDGETS = 25 };
+    // HD's garrison picture, garripop.
+    enum { GARRISON_VIEW_WIDTH = 292, GARRISON_VIEW_HEIGHT = 124 };
 };
 
 #endif

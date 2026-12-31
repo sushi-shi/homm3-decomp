@@ -409,6 +409,10 @@ extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWea
 // Index with alignment + 1 so neutral alignment -1 selects the first entry.
 extern const char* CreatureBackgroundNames[kNumTownTypes + 1];
 
+// No slot of an army: none is free, none is chosen, or the army's portrait
+// is meant.
+#define NO_ARMY_SLOT (-1)
+
 class armyGroup {
 public:
     enum { ARMY_GROUP_SLOT_COUNT = 7 };
@@ -476,6 +480,59 @@ public:
     void Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex);
     i32 GetNumArmies() const;
     static const char* GetArmySizeName(i32 howMany, i32 iNameSet);
+
+    // The moves of the quick army management (armyshortcuts.h). None
+    // makes or loses a creature: each result can also be reached with
+    // the split window and dragging. Each returns whether the army
+    // changed.
+    //
+    // Where a stack sent to another army lands.
+    enum EStackLanding {
+        // On the first stack of the same creature (one of more than one
+        // creature if there is such a stack), else in the same slot when
+        // it is empty, else in the first empty slot.
+        LAND_ON_SAME_CREATURE = 0,
+        // In the same slot when it is empty, else in the first empty
+        // slot, else on the first stack of the same creature.
+        LAND_IN_SAME_SLOT = 1
+    };
+    i32 GetFirstEmptySlot() const;
+    // One creature of the stack into the first empty slot.
+    bool SplitOffOne(i32 slot);
+    // Half of the stack, rounded down, into the first empty slot.
+    bool SplitInHalf(i32 slot);
+    // Even out the stacks of this creature that hold more than one;
+    // when they are already even, give the creature one more stack.
+    bool SplitEvenly(i32 slot);
+    // Every other stack of the creature joins this one.
+    bool Combine(i32 slot);
+    // The whole stack, or with keepLast all but one creature when it is
+    // the army's only stack, to another army.
+    bool MoveStack(i32 slot, armyGroup& destination, EStackLanding landing,
+                   bool keepLast);
+    // Every stack to another army, strongest first. With keepLast the
+    // army keeps one creature of keepSlot's stack (of the weakest stack
+    // when keepSlot is empty or NO_ARMY_SLOT). Stacks with no room stay.
+    void MoveArmy(armyGroup& destination, EStackLanding landing,
+                  bool keepLast, i32 keepSlot);
+    // One creature into the first empty slot of another army.
+    bool MoveOne(i32 slot, armyGroup& destination);
+    // One creature onto the largest stack of its kind in another army,
+    // else into the first empty slot.
+    bool GiveOne(i32 slot, armyGroup& destination);
+    // All but one creature of the stack into another army's slot, which
+    // must be empty or hold the same creature.
+    bool MoveAllButOne(i32 slot, armyGroup& destination, i32 destinationSlot);
+    // Swap the two armies slot by slot.
+    void SwapArmies(armyGroup& other);
+    // Recruits join the largest stack of their kind, else the first
+    // empty slot. Returns false, adding nothing, when there is no room.
+    bool AddToLargestStack(TCreatureType creature, i32 count);
+
+private:
+    void JoinStack(i32 from, i32 into);
+    i32 FindLanding(i32 slot, TCreatureType creature,
+                    EStackLanding landing) const;
 };
 
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type,

@@ -16,7 +16,7 @@ i32 g_pointerCount = 0;
 
 bool openWindow(const WindowSetup& setup)
 {
-    return window::open(setup.title, setup.fullScreen);
+    return window::open(setup);
 }
 
 void closeWindow()
@@ -48,9 +48,24 @@ void waitForInput(InputEvent& event)
     host::ticks();
 }
 
+DisplayRoom openingDisplayRoom(bool maximized)
+{
+    return window::openingRoom(maximized);
+}
+
+DisplayRoom shownPictureSize()
+{
+    return window::shownSize();
+}
+
 bool isMinimized()
 {
     return window::minimized();
+}
+
+void minimizeWindow()
+{
+    window::minimize();
 }
 
 void restoreWindow()
@@ -66,6 +81,11 @@ void raiseWindow()
 void setFullScreen(bool fullScreen)
 {
     window::setFullscreen(fullScreen);
+}
+
+void confinePointer(bool confined)
+{
+    window::confinePointer(confined);
 }
 
 bool onWindowThread()

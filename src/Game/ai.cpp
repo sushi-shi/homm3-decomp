@@ -12,6 +12,7 @@
 #include "difficulty.h"
 #include "game.h"
 #include "advmgr.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "misc.h"
 #include "original_sort.h"
@@ -1879,10 +1880,82 @@ void combatManager::DoCompAI(ECombatSide whichGroup)
     }
 }
 
+// Look for a way to one hex of a berserk stack's target: where the stack
+// would stand to strike it, and what the walk there costs.
+static bool find_berserk_approach(const army* current_army, i32 hex,
+                                  bool in_placement_phase, i32& stand_hex,
+                                  i32& cost)
+{
+    if (!combatManager::ValidHex(hex) || combatManager::InInvisibleColumn(hex))
+        return false;
+    gpSearchArray->FindCombatPath(current_army, COMBAT_PATH_ANY_SIDE, hex, in_placement_phase,
+                                  COMBAT_PATH_SEARCH_LIMIT);
+    if (gpSearchArray->get_path_steps() == 0)
+        return false;
+    if (gpSearchArray->get_path_steps() == 1) {
+        stand_hex = current_army->gridIndex;
+        cost = 0;
+    } else {
+        // The path is listed from the target back: the step before it.
+        stand_hex = gpSearchArray->get_step_cell(1)->x;
+        cost = gpSearchArray->get_hex(stand_hex)->cost;
+    }
+    return true;
+}
+
+// HD+: strike the hex of the target that takes the shorter walk, so a
+// two-hex stack that can be reached only at its other hex is attacked too.
+// Equal walks cost a random draw. The turn is skipped when neither hex can
+// be reached. The walk to the striking place alone decides whether the
+// stack strikes this turn. The original walks to a place in the moat and
+// strikes from it the next turn.
+void combatManager::berserk_attack_nearer_hex(army* current_army, const army* target)
+{
+    current_army->groupToAttack = target->group;
+    current_army->indexToAttack = target->index;
+    i32 targetHex = INVALID_HEX_INDEX;
+    i32 standHex = INVALID_HEX_INDEX;
+    i32 cost = 0;
+    i32 newStandHex = INVALID_HEX_INDEX;
+    i32 newCost = 0;
+    if (target->Is(creatureDoubleWide)) {
+        const i32 secondHex = target->get_second_grid_index();
+        if (find_berserk_approach(current_army, secondHex, InPlacementPhase, standHex, cost))
+            targetHex = secondHex;
+    }
+    if (find_berserk_approach(current_army, target->gridIndex, InPlacementPhase,
+                              newStandHex, newCost)
+        && (targetHex == INVALID_HEX_INDEX || newCost < cost
+            || (newCost == cost && Random(0, 1) == 1))) {
+        targetHex = target->gridIndex;
+        standHex = newStandHex;
+        cost = newCost;
+    }
+    if (targetHex == INVALID_HEX_INDEX) {
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
+        return;
+    }
+    if (standHex != current_army->gridIndex && cost > current_army->GetSpeed()) {
+        current_army->groupToAttack = NO_COMBAT_STACK;
+        current_army->indexToAttack = NO_COMBAT_STACK;
+        move_toward(current_army, standHex, NULL, false);
+        return;
+    }
+    giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
+    giNextActionExtra = standHex;
+    giNextActionGridIndex = targetHex;
+    if (target->group == current_army->group)
+        PlayDoh[target->group] = true;
+}
+
 // Remember the exact stack for ValidAttack. A berserk army can strike
 // an ally. If it can only approach this turn, forget the target.
 void combatManager::berserk_attack(army* current_army, const army* target)
 {
+    if (gHDOptions.active && gHDOptions.hdPlus) {
+        berserk_attack_nearer_hex(current_army, target);
+        return;
+    }
     current_army->groupToAttack = target->group;
     current_army->indexToAttack = target->index;
     i32 hex = target->gridIndex;
@@ -2180,6 +2253,10 @@ bool combatManager::DoSpellAI()
         || get_current_army()->Is(creatureSiegeWeapon))
         return false;
     if (iPlayer[currControl] >= 0 && gpGame->IsHuman(iPlayer[currControl])) {
+        // After Q a human player's hero casts nothing, nor in a quick
+        // battle that the player can still fight again by hand (HD+).
+        if (m_quickFinish || (m_replayOffered && IsQuickCombat()))
+            return false;
         const bool autoCast = (autoCombatOn || gbGoSolo) && gConfig.AutoSpells;
         if (!autoCast && !IsQuickCombat())
             return false;

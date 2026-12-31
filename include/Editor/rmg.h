@@ -589,6 +589,8 @@ public:
     // ownership of its seer hut to the map.
     virtual bool finalize();
     virtual void write(TAbstractFile* outfile, type_release_version version);
+    // Turns the object into its twin on the underground of a mirrored map.
+    virtual void mirror();
 
     type_object_type_link* m_properties;
     type_3d_point m_position;
@@ -772,7 +774,8 @@ public:
     std::vector<type_object*> m_objects;
     type_progress_bar* m_progress;
     t_abstract_random_generator(i32 width, i32 height, i32 levels,
-        type_progress_bar* progress, i32 additionalSteps, type_release_version version);
+        type_progress_bar* progress, i32 additionalSteps, type_release_version version,
+        bool timeSeed = false, i32 seed = RMG_NO_SEED);
     // Load the object templates before associating the placement rules.
     void loadObjectPrototypes();
 protected:
@@ -1021,6 +1024,7 @@ public:
     type_town(type_object_type_link* properties, i32 player,
         bool hasFort, i32 objectId);
     virtual void write(TAbstractFile* outfile, type_release_version version);
+    virtual void mirror();
 };
 
 // An object a player can flag: a mine, a creature dwelling or a shipyard.
@@ -1144,8 +1148,11 @@ public:
 
 class type_witch_hut : public type_object {
 public:
-    type_witch_hut(type_object_type_link* properties);
+    type_witch_hut(type_object_type_link* properties, u32 allowedSkills);
     virtual void write(TAbstractFile* outfile, type_release_version version);
+
+    // The secondary skills the hut may teach, one bit each.
+    u32 m_allowedSkills;
 };
 
 // Creating a prison reserves a hero. Discarding the prison releases
@@ -1163,6 +1170,19 @@ public:
 
     virtual void destroy();
     virtual void write(TAbstractFile* outfile, type_release_version version);
+    virtual void mirror();
+};
+
+// A way across a mirrored map: one kind of portal or gate above, another
+// one below.
+class type_mirror_portal : public type_object {
+public:
+    type_object_type_link* m_twinProperties;
+
+    type_mirror_portal(type_object_type_link* properties,
+        type_object_type_link* twinProperties);
+    virtual ~type_mirror_portal();
+    virtual void mirror();
 };
 
 #include "lineplacement.h"
@@ -1272,9 +1292,16 @@ public:
     void update_perimeter();
 };
 
+// In place of a way across: an ordinary connection.
+enum ERmgMirrorPortalSentinel {
+    RMG_NO_MIRROR_PORTAL = -1
+};
+
 // A connection points to the destination's template row. Its player
 // limits determine whether it participates in this map.
 struct type_zone_connection {
+    // Null for a way across a mirrored map, which leads from the zone to
+    // the same or another zone below; m_mirrorPortal says which portals.
     type_zone_def* m_destination;
     i32 m_value;
     bool m_unguarded;
@@ -1284,6 +1311,23 @@ struct type_zone_connection {
     i32 m_maximumHumanPlayers;
     i32 m_minimumPlayers;
     i32 m_maximumPlayers;
+    i32 m_mirrorPortal;
+};
+
+// What a mirrored template names in the border guard column of a way
+// across: the type and number of the portal above and of the one below. A
+// name in place of a number (written r and a number) stands for any number
+// no other portal has; the same name gets the same one everywhere.
+struct TRmgMirrorPortalKind {
+    i32 m_objectType;
+    i32 m_colour;
+    bool m_named;
+};
+struct TRmgMirrorPortal {
+    // A road leads there.
+    bool m_hasRoad;
+    // The surface's, then the underground's.
+    TRmgMirrorPortalKind m_sides[MAP_LEVELS_WITH_UNDERGROUND];
 };
 
 enum ERmgTemplateZoneKind {
@@ -1487,7 +1531,7 @@ public:
     {
         return m_templateZone;
     }
-    void choose_dwelling_type(bool expanded);
+    void choose_dwelling_type(bool expanded, bool hdPlusRules);
     void choose_terrain();
     // Whether the zone has its main town.
     bool has_town() const { return m_hasPrimaryTown; }
@@ -1567,6 +1611,8 @@ class type_random_map_generator : public t_abstract_random_generator {
     type_random_map_generator(const type_map_generator& request, type_progress_bar* progress);
 
 public:
+    // Not 0 for the colours of persons. On a mirrored map a bit for each seat
+    // of the colour's pair: 1 the seat above, 2 the one below.
     u8 m_fixedHumanPlayers[kNumPlayers];
     // Put the fixed human players first, then fill the other slots.
     // Adding one to the template owner leaves a slot for neutral zones.
@@ -1590,6 +1636,10 @@ public:
     i32 m_primaryTownZoneCount;
     i32 m_primaryTownZoneCountsByAlignment[kNumTownTypes];
     bool m_disabledHeroes[kNumHeroes];
+    // The players' chosen starting heroes, which the HD edition never puts
+    // in a prison (pick_hero).
+    bool m_reservesStartingHeroes;
+    bool m_reservedHeroes[kNumHeroes];
     // Each quest reserves its artifact so a second hut cannot ask for it.
     u8 m_usedQuestArtifacts[kNumArtifacts];
     // Stop offering seer huts once fewer than 20 eligible artifacts
@@ -1598,6 +1648,24 @@ public:
     const TRmgWaterContent m_waterContent;
     const TRmgMonsterStrength m_monsterStrength;
     std::string m_templateName;
+    // The HD edition's choices from the request (type_map_generator).
+    std::string m_templateFile;
+    i32 m_roadType;
+    std::string m_mapName;
+    bool m_teamsByColour;
+    u8 m_teamOfColour[kNumPlayers];
+    bool m_addedZonesDrawTowns;
+    bool m_hdPlusRules;
+    // The objects kept off the map (ERmgLeftOutObjects).
+    u32 m_leftOutObjects;
+    // A mirrored map (rmg_mirror.h): half the players on one level, written
+    // twice.
+    bool m_mirrored;
+    std::vector<TRmgMirrorPortal> m_mirrorPortals;
+    TMirrorPortals m_mirrorColours;
+    TMirrorPrisoners m_mirrorPrisoners;
+    // With HD+'s rules, the seed the description hides.
+    i32 m_hiddenSeed;
     std::vector<type_map_def*> m_templates;
     std::vector<type_map_zone*> m_zones;
     std::vector<type_treasure_def*> m_objectGenerators;
@@ -1683,6 +1751,21 @@ public:
 
     void initializeObjectGenerators();
     THeroID pick_hero();
+    THeroID pick_unreserved_hero();
+    // The levels of the map file.
+    i32 writtenLevels() const
+    {
+        return m_mirrored ? i32(MAP_LEVELS_WITH_UNDERGROUND) : m_map.get_levels();
+    }
+    // A player's number in the map file: on a mirrored map the surface has
+    // the even ones.
+    i32 writtenPlayer(i32 player) const
+    {
+        return m_mirrored && player >= 0 ? MIRROR_COPIES * player : player;
+    }
+    void nameMirrorPortals();
+    void drawNamedPortals(i32 fromType, i32 toType, u32& state);
+    void placeMirrorPortal(type_map_zone* zone, const type_zone_connection& connection);
     bool canPlaceZone(type_map_zone* zone);
     void create_zones(type_map_def* mapTemplate, i32 level);
 protected:

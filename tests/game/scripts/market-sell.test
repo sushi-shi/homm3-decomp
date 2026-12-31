@@ -1,0 +1,51 @@
+# The market's Sell Artifacts pane (docs/hd-town.md): the fifth
+# miscellaneous slot has a place and can be sold, a sale from the
+# backpack offers the next artifact, and the wheel turns the strip.
+saved-game market-sell
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+key b
+wait window TTradeResourceWindow
+wait idle 500
+dump frame market
+# The pane that buys from the merchants has the button of the pane that
+# sells to them in the same place.
+click 150 470
+wait window TBuyArtifactWindow
+wait idle 500
+click 150 470
+wait window TSellArtifactWindow
+wait idle 500
+dump frame sell
+# The fifth miscellaneous slot, for gold.
+click 141 365
+wait idle 500
+click 545 376
+wait idle 500
+dump frame misc5-offered
+click 400 539
+wait idle 500
+dump frame misc5-sold
+# The scroll at the front of the backpack; after it the next artifact is
+# offered for the same resource.
+click 164 436
+wait idle 500
+click 545 376
+wait idle 500
+dump frame backpack-offered
+click 400 539
+wait idle 500
+dump frame next-offered
+wheel 260 436 -1
+wait idle 500
+dump frame wheel-down
+wheel 260 436 2
+wait idle 500
+dump frame wheel-up
+dump windows market-windows
+key esc
+wait window TTownScreenWindow
+quit

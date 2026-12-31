@@ -1,0 +1,26 @@
+# HD+: a quick battle against the peasants south-west of the starting
+# town, fought again by hand from its results window, then finished by the
+# computer and its result taken.
+include common/to-map
+click 335 430
+wait idle 500
+click 335 430
+wait window TCombatResultsWindow
+wait idle 1000
+dump frame quick-results
+dump windows quick-results-windows
+key esc
+wait window TCombatWindow
+wait idle 2000
+dump frame by-hand
+key d
+wait idle 3000
+key a
+wait window TCombatResultsWindow
+wait idle 1000
+dump frame second-results
+key enter
+wait window TAdventureMapWindow
+wait idle 2000
+dump frame map-after
+quit

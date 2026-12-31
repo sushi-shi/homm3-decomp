@@ -1,0 +1,45 @@
+# The HD menus (docs/hd-menus.md), without a position that depends on the
+# screen's size, so that every size runs the same script: System Options
+# from the main menu (F5) and from the New Game menu (a middle click), the
+# scenario window as HD's popup with its list, the random map panel with
+# the template, team and road rows, and Advanced Options.
+wait window TMainMenu
+wait idle 500
+key f5
+wait window TSystemOptionsWindow
+wait idle 500
+dump windows menu-options-windows
+dump frame menu-options
+key esc
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+click 60 60 middle
+wait window TSystemOptionsWindow
+wait idle 500
+key esc
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key s
+wait idle 1000
+dump frame scenario-list
+# The wheel scrolls the list with the pointer over its rows; the
+# selection stays on its row.
+wheel 500 400 -3
+wait idle 500
+dump frame scenario-list-wheel
+key r
+wait idle 1000
+dump frame random-map-panel
+key a
+wait idle 1000
+dump frame advanced-options
+key esc
+wait window TGameTypeWindow
+wait idle 500
+quit

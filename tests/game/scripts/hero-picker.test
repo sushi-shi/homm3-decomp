@@ -1,0 +1,53 @@
+# The town and hero picker of Advanced Options and the starting hero card
+# (docs/hd-menus.md), on a random map at 1024 x 768: the window's corner is
+# at 127,84, the picker opens at 175,176.
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+key a
+wait idle 1000
+# The first seat's town picture. No town is chosen: no heroes yet.
+click 327 230
+wait idle 500
+dump frame picker-random
+# The first town, Castle, and its heroes.
+click 217 246
+wait idle 500
+dump frame picker-castle
+press 217 246 right
+wait idle 500
+dump frame town-box
+release 217 246 right
+wait idle 500
+# The first hero's card, then the hero: taking it closes the picker.
+press 414 246 right
+wait idle 500
+dump frame hero-card
+release 414 246 right
+wait idle 500
+click 414 246
+wait idle 500
+dump frame hero-taken
+# The same card from the seat's hero picture.
+press 403 230 right
+wait idle 500
+dump frame hero-card-window
+release 403 230 right
+wait idle 500
+# A press beside the picker closes it.
+click 403 230
+wait idle 500
+click 900 600
+wait idle 500
+dump frame closed
+key esc
+wait window TGameTypeWindow
+wait idle 500
+quit

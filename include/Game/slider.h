@@ -82,6 +82,7 @@ public:
     i32 get_state() const;
     i32 Select(message& msg, bool dragging);
     i32 Deselect(message& msg);
+    void TurnWheel(const message& msg);
     void KeyAccel(i32 x1, i32 x2, i32 x3, i32 x4, i32 key);
 
 protected:

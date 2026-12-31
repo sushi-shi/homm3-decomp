@@ -10,11 +10,13 @@
 #include "cmbtmgr.h"
 #include "font.h"
 #include "game.h"
+#include "hdtext.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -28,7 +30,10 @@
 TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     const hero* defender, i32 my_side, i32 winning_side,
     bool is_siege, i32 experience)
-    : heroWindow(165, 19, 470, 561, DROP_SHADOW)
+    : heroWindow(gScreen.originX + (LAYOUT_WIDTH - WINDOW_WIDTH) / 2,
+                 gScreen.originY + (LAYOUT_HEIGHT - WINDOW_HEIGHT) / 2,
+                 WINDOW_WIDTH, WINDOW_HEIGHT,
+                 DROP_SHADOW)
 {
     const hero* const my_hero = my_side == COMBAT_ATTACKER ? attacker : defender;
 
@@ -284,6 +289,26 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
+    // HD+ asks whether the result stands. The cancel button at the left
+    // fights the battle again; Escape then belongs to it, the widget added
+    // last.
+    if (gpCombatManager->m_replayOffered) {
+        const i32 replayX = 21;
+        const i32 replayY = 507;
+        Widgets.push_back(new textWidget(
+            92, replayY - 1, 286, BUTTON_BOX_HEIGHT,
+            HDText("ApplyQBattleResult", "Apply battle result"),
+            "medfont.fnt", font::PRIMARY, BACKGROUND_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+        Widgets.push_back(new bitmapBorder(
+            replayX - 1, replayY - 1, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+            BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new button(
+            replayX, replayY, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, REPLAY_BATTLE_ID,
+            "iCancel.def", button::eButtonNormal, button::eButtonSelected, false,
+            KEYCODE_ESCAPE));
+    }
+
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -336,6 +361,7 @@ static i32 CombatResultsWindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case DIALOG_RETURN_OK:
+            case TCombatResultsWindow::REPLAY_BATTLE_ID:
                 exitFlag = true;
                 break;
             }

@@ -1,0 +1,15 @@
+# The adventure spell book of the first scenario's hero (Arrogance), its
+# first page and the first page of one school. This hero knows no spell;
+# spellbook-scrolls shows a book with some.
+include common/to-map
+key c
+wait window TSpellbookWindow
+wait idle 500
+dump frame spellbook
+dump windows spellbook-windows
+key down
+wait idle 500
+dump frame spellbook-air
+key esc
+wait idle 500
+quit

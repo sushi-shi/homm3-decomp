@@ -9,6 +9,8 @@
 #include "Platform/Surface.h"
 #include "csprite.h"
 
+class TSystemCursors;
+
 // The manager draws a sprite at the mouse position minus its hotspot.
 class mouseManager : public baseManager {
 public:
@@ -22,7 +24,10 @@ public:
         COMBAT_SET = 0x2,
         SPELL_SET = 0x3,
         ARTIFACT_SET = 0x4,
-        MAX_POINTER_SETS = 0x5
+        // The spells of carried scrolls (HD edition). SetArtifactPointer
+        // (artifactpicture.h) makes the sprite and chooses the set.
+        SCROLL_SET = 0x5,
+        MAX_POINTER_SETS = 0x6
     };
 
     // crdeflt.DEF uses the same arrow for an idle pointer and a widget
@@ -57,6 +62,10 @@ public:
     EPointerSet GetSet() const;
     i32 bNoChangePointer;
 
+    // No pointer while a right-click quick view is open. The drawn pointer
+    // is hidden by its own count.
+    void SetQuickViewOpen(bool open);
+
 private:
     enum { MAX_POINTERS = 144, MAX_POINTER_WIDTH = 64, MAX_POINTER_HEIGHT = 64 };
 
@@ -90,9 +99,23 @@ public:
 
 private:
     void GetPointerPosition();
+    // With system cursors (systemcursors.h, chosen when the manager opens)
+    // the window system shows a pointer made from the current frame and the
+    // game draws none: hiding the pointer hides nothing then, and the
+    // pointer's position keeps odd columns.
+    //
+    // Show the pointer of Set and Frame. When it cannot be made the game
+    // draws its pointer again.
+    void SelectSystemCursor();
+    // The picture's scale changed: every pointer is made again for it.
+    void RescaleSystemCursors();
 
     i32 Busy;
     platform::CriticalSection CriticalSection;
+
+    bool m_systemCursors;
+    bool m_quickViewOpen;
+    TSystemCursors* m_cursors;
 
 public:
     // Wait for the cursor before copying the screen.

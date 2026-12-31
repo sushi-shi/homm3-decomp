@@ -308,6 +308,7 @@ def undrawn_letters(shown, coverage, lod, fonts, codepage):
 
 
 CALL = re.compile(r'\b(new textWidget|(\w+Font)->DrawBoundedString)\(')
+NUMBER = re.compile(r'\b([A-Z][A-Z0-9_]+) = (\d+)[,;]')
 ROW = re.compile(r'(?:\(\*GameText\)\[|GameText->GetText\()(GENERAL_TEXT_\w+)[\])]$')
 
 
@@ -330,13 +331,14 @@ def arguments(text, start):
 
 def drawn_fields():
     """[(source file, width, height, font, text, identifier)] of the fields whose
-    size the sources give as numbers."""
+    size the sources give as numbers, or as names for numbers in the same file."""
     found = []
     folder = os.path.join(ROOT, 'src/Game')
     for name in sorted(os.listdir(folder)):
         if not name.endswith('.cpp'):
             continue
         source = re.sub(r'//[^\n]*', '', open(os.path.join(folder, name), encoding='latin-1').read())
+        numbers = dict(NUMBER.findall(source))
         for match in CALL.finditer(source):
             values = arguments(source, match.end())
             if match.group(2):
@@ -348,6 +350,7 @@ def drawn_fields():
             else:
                 text, size, font, identifier = values[4], values[2:4], values[5].strip('"').lower(), \
                     values[7]
+            size = [numbers.get(value, value) for value in size]
             if all(value.isdigit() for value in size):
                 found.append((name, int(size[0]), int(size[1]), font, text, identifier))
     return found
@@ -434,9 +437,11 @@ def fields():
         places = {(wide, high, font) for name, wide, high, font, text, identifier in drawn
                   if name == source and widget and widget in (text + ' ' + identifier)}
         if not widget:
+            # The narrower of the original's and the HD edition's book.
             with open(os.path.join(ROOT, 'src/Game', source), encoding='latin-1') as code:
-                places = {(int(wide), 36, 'tiny.fnt')
-                          for wide in re.findall(r'cellWidth = (\d+);\s+cellHeight = 36;', code.read())}
+                widths = [int(wide) for wide in
+                          re.findall(r'(\d+), +// nameLeft, nameTop, nameWidth', code.read())]
+            places = {(min(widths), 36, 'tiny.fnt')} if widths else set()
         if len(places) != 1:
             raise SystemExit('%s has %d fields %s' % (source, len(places), widget))
         (wide, high, font), = places

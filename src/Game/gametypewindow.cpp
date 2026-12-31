@@ -5,7 +5,9 @@
 #include "border.h"
 #include "button.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
+#include "systemoptionswindow.h"
 #include "kb.h"
 #include "message.h"
 #include "smackmgr.h"
@@ -13,6 +15,8 @@
 #include "terrain.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // The modal handler uses this pointer to find the active window.
 static TGameTypeWindow* g_gameTypeDlg;
@@ -39,7 +43,8 @@ static const TGameTypeButtonRect g_tutorialRect = { 545, 358, 205, 108 };
 static const TGameTypeButtonRect g_backRect = { 582, 464, 127, 107 };
 
 TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 SCREEN_BACKDROP)
 {
     g_gameTypeDlg = this;
     gpGame->is_tutorial = false;
@@ -87,6 +92,12 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
         else
             MemError();
     }
+    PlaceMenuItem(GetWidget(SINGLE_ID), MENU_SINGLE_PLAYER);
+    PlaceMenuItem(GetWidget(MULTIPLAYER_ID), MENU_MULTIPLAYER);
+    PlaceMenuItem(GetWidget(CAMPAIGN_ID), MENU_CAMPAIGN);
+    PlaceMenuItem(GetWidget(TUTORIAL_ID), MENU_TUTORIAL);
+    PlaceMenuItem(GetWidget(QUIT_ID), MENU_BACK);
+    PlaceMenuItem(GetWidget(NEW_LOAD_ID), MENU_NEW_LOAD_SIGN);
 }
 
 TGameTypeWindow::~TGameTypeWindow()
@@ -114,6 +125,7 @@ static i32 GameTypeWindowHandler(message& msg)
     bool redraw = false;
 
     PollSound();
+    OpenHDSystemOptions(msg);
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
@@ -179,10 +191,16 @@ static i32 GameTypeWindowHandler(message& msg)
         g_gameTypeDlg->DrawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
+        // The high-resolution layout refreshes the whole right-hand
+        // column of the menu.
         // Retail bug: the original shows less than the outer buttons take.
-        g_gameTypeDlg->ShowWidgets(TGameTypeWindow::SINGLE_ID,
-                                   TGameTypeWindow::NEW_LOAD_ID);
-        gpWindowManager->UpdateScreen(114, 312, 300, 48);
+        if (gScreen.highResolutionLayout)
+            UpdateMenuColumn();
+        else
+            g_gameTypeDlg->ShowWidgets(TGameTypeWindow::SINGLE_ID,
+                                       TGameTypeWindow::NEW_LOAD_ID);
+        const widget* sign = g_gameTypeDlg->GetWidget(TGameTypeWindow::NEW_LOAD_ID);
+        UpdateCanvas(sign->x, sign->y, sign->width, sign->height);
         VideoDrawRects();
     }
 

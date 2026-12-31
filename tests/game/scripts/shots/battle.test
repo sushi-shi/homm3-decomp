@@ -1,0 +1,32 @@
+# A battle on a wide screen (docs/hd-combat.md): the queue under the field,
+# both heroes' panels beside it, and the movement range of the stack under
+# the pointer while Shift is held.
+include shots/to-map
+setup move 59 63 0
+wait idle 1500
+setup army 0 3 36
+setup army 1 7 18
+setup army 2 4 14
+setup army 3 9 12
+setup army 4 1 45
+# The panel beside the map shows the army after the hero screen.
+key enter
+wait window THeroScreenWindow
+wait idle 500
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+# Fiona, a neighbour's hero, one step below.
+setup foe 48 59 64 0
+wait idle 500
+key down
+wait window TCombatWindow
+wait idle 2500
+move 935 480
+wait idle 500
+keydown shift
+wait idle 500
+dump frame battle
+keyup shift
+wait idle 300
+quit

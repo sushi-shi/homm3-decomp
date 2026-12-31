@@ -19,8 +19,11 @@
 #include "hero.h"
 
 #include "advmgr.h"
+#include "artifactpicture.h"
 #include "adventuremapwindow.h"
 #include "army.h"
+#include "armyshortcuts.h"
+#include "backpackwindow.h"
 #include "border.h"
 #include "button.h"
 #include "castle.h"
@@ -29,6 +32,8 @@
 #include "findpath.h"
 #include "difficulty.h"
 #include "game.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "herospec.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -46,6 +51,7 @@
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
+#include "screengeometry.h"
 #include "sskilltraits.h"
 #include "textwdgt.h"
 #include "town.h"
@@ -585,14 +591,33 @@ bool type_obscuring_object::load(TAbstractFile* infile)
     return true;
 }
 
+static bool names_some_cell(type_point point)
+{
+    return gpGame->worldMap.names_cell(point.x, point.y, point.z);
+}
+
 // Remember the underlying map object so it can be restored when the
 // hero moves. Only the entrance of a town changes its occupant.
+//
+// Damaged data can put an object off the map, for example at (-1, -1, -1).
+// It stays off the map in the HD edition. In the game it counts as placed,
+// and no cell is touched when its cell lies outside the map cells, where
+// the original wrote.
 void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, i32 id)
 {
     if (valid)
         return;
+    if (gHDOptions.active && !gpGame->worldMap.contains(get_location()))
+        return;
 
     obscured_location = get_location();
+    if (!names_some_cell(obscured_location)) {
+        valid = true;
+        type = NOTHING;
+        was_trigger = false;
+        extra_info = 0;
+        return;
+    }
     NewmapCell* cell = gpGame->get_cell(obscured_location);
     valid = true;
     type = cell->type;
@@ -608,21 +633,33 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, i32 id)
     }
 }
 
+// In the HD edition an object whose saved cell is off the map only leaves
+// the map. The game writes the saved cell back wherever its place falls,
+// except outside the map cells, where the original wrote too.
 void type_obscuring_object::restore_cell()
 {
     if (!valid)
         return;
-
-    NewmapCell* cell = gpGame->get_cell(obscured_location);
     valid = false;
-    cell->type = type;
-    cell->is_trigger = was_trigger;
-    cell->extraInfo = extra_info;
+    if (gHDOptions.active && !obscured_cell_on_map())
+        return;
+
+    if (names_some_cell(obscured_location)) {
+        NewmapCell* cell = gpGame->get_cell(obscured_location);
+        cell->type = type;
+        cell->is_trigger = was_trigger;
+        cell->extraInfo = extra_info;
+    }
 
     if (type == TOWN && was_trigger) {
         town* occupied = gpGame->GetTown(extra_info);
         occupied->occupyingHero = eHeroNone;
     }
+}
+
+bool type_obscuring_object::obscured_cell_on_map() const
+{
+    return gpGame->worldMap.contains(obscured_location);
 }
 
 bool type_obscuring_object::save(TAbstractFile* outfile)
@@ -635,6 +672,7 @@ bool type_obscuring_object::save(TAbstractFile* outfile)
         return false;
     if (outfile->write(&valid, sizeof(valid)) < sizeof(valid))
         return false;
+    ClearUnusedBits(obscured_location);
     if (outfile->write(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
@@ -687,6 +725,7 @@ void hero::PlaceInMap(i32 iPlayer, type_point point, bool reset_flags)
     }
 
     obscure_cell();
+    UncoverSurroundings();
 
     // Retail bug: this sends the player whose turn it is, not the hero's
     // owner. Move an ally's hero out of the garrison while you visit the
@@ -922,6 +961,11 @@ i32 hero::save(TAbstractFile* outfile)
 
     heroArmy.save(outfile);
 
+    // With HD+ the name's buffer is written as zeros after the name.
+    if (DeterministicSaves()) {
+        name[sizeof(name) - 1] = 0;
+        memset(name + strlen(name), 0, sizeof(name) - strlen(name));
+    }
     outfile->write(name, sizeof(name));
     outfile->write(SSLevel, sizeof(SSLevel));
     outfile->write(SSOrder, sizeof(SSOrder));
@@ -1090,13 +1134,32 @@ void hero::initialize(const HeroExtra* setup)
             GiveSS(setup->secondarySkill[i], setup->secondarySkillLevel[i]);
     }
 
+    // A custom army can name a random creature of a level, coded as
+    // -2 - (2 * level + upgraded). The hero gets that creature of the home
+    // town of its class, as in the HD edition. The original kept the
+    // negative id, which indexed the creature tables out of range.
     if (setup->bCustomArmies) {
+        const i32 firstRandomCreature = -2;
+        const i32 creaturesPerLevel = 2;
+        const i32 classesPerTown = 2;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             heroArmy.numTroops[i] = setup->numTroops[i];
             if (heroArmy.numTroops[i] > 0)
                 heroArmy.armies[i] = setup->armies[i];
             else
                 heroArmy.armies[i] = eCreatureNone;
+            if (heroArmy.armies[i] < eCreatureNone) {
+                const i32 code = firstRandomCreature - heroArmy.armies[i];
+                const i32 level = code / creaturesPerLevel;
+                const i32 upgraded = code % creaturesPerLevel;
+                if (level < kNumCreatureTypesPerTown) {
+                    heroArmy.armies[i] = gDwellingType[hero_class / classesPerTown]
+                        [upgraded * kNumCreatureTypesPerTown + level];
+                } else {
+                    heroArmy.armies[i] = eCreatureNone;
+                    heroArmy.numTroops[i] = 0;
+                }
+            }
         }
     }
 
@@ -1528,12 +1591,17 @@ void hero::UpdateArmies()
     }
 }
 
+i32 hero::ScreenDialogY()
+{
+    return gScreen.highResolutionLayout ? DIALOG_CENTER : HERO_SCREEN_DIALOG_Y;
+}
+
 void hero::ViewStat(i32 whichStat, i32 isQuickView)
 {
     NormalDialog(gStatDesc[whichStat],
                  isQuickView ? NORMAL_DIALOG_POPUP
                              : NORMAL_DIALOG_DEFAULT,
-                 DIALOG_CENTER, HERO_SCREEN_DIALOG_Y,
+                 DIALOG_CENTER, ScreenDialogY(),
                  whichStat + RES_PRIMARY_SKILL_ATTACK,
                  static_cast<u16>(GetPrimarySkill(whichStat))
                      | PRIMARY_STAT_RESOURCE_QUANTITY);
@@ -1545,12 +1613,12 @@ void hero::ViewArtifact(const type_artifact& artifact, i32 isQuickView)
         NormalDialog(artifact.get_description().c_str(),
                      isQuickView ? NORMAL_DIALOG_POPUP
                                  : NORMAL_DIALOG_DEFAULT,
-                     DIALOG_CENTER, HERO_SCREEN_DIALOG_Y, RES_SPELL, artifact.spell);
+                     DIALOG_CENTER, ScreenDialogY(), RES_SPELL, artifact.spell);
     else
         NormalDialog(artifact.get_description().c_str(),
                      isQuickView ? NORMAL_DIALOG_POPUP
                                  : NORMAL_DIALOG_DEFAULT,
-                     DIALOG_CENTER, HERO_SCREEN_DIALOG_Y);
+                     DIALOG_CENTER, ScreenDialogY());
 }
 
 i32 hero::showDisassembleArtifactDialog(TArtifact artifact)
@@ -1560,7 +1628,7 @@ i32 hero::showDisassembleArtifactDialog(TArtifact artifact)
             .get_description();
     text += "\n\n";
     text += (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT];
-    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, HERO_SCREEN_DIALOG_Y);
+    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, ScreenDialogY());
     return gpWindowManager->dialogReturn;
 }
 
@@ -1577,13 +1645,13 @@ i32 hero::showAssembleArtifactDialog(TArtifact artifact)
     text += "\n\n";
     text += format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                           akArtifactTraits[assembled].m_name);
-    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, HERO_SCREEN_DIALOG_Y,
+    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, ScreenDialogY(),
                  RES_ARTIFACT, assembled);
     return gpWindowManager->dialogReturn;
 }
 
 // Release the town's garrison before broadcasting a hero's death.
-void hero::Deallocate(bool bGameLoaded, bool remote_move)
+void hero::Deallocate(bool bGameLoaded, bool remote_move, bool behindScreen)
 {
     i32 i;
     i32 townId;
@@ -1603,17 +1671,26 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         gpGame->record_hide_hero(this, NO_PLAYER, wasTownGarrison);
     }
 
+    // A garrison hero is not on the map, so in the HD edition its death
+    // leaves the current hero and its route alone. The game also mobilizes
+    // the current player's hero (usually the attacker of the siege, still
+    // in the battle's aftermath), moving the view to it, and hides its
+    // route.
+    const bool leaveCurrentHero =
+        behindScreen || (gHDOptions.active && wasTownGarrison);
     i32 oldOwner = playerOwner;
     playerData* player = &gpGame->player[playerOwner];
-    if (bGameLoaded)
+    if (bGameLoaded && !leaveCurrentHero)
         gpAdvManager->MobilizeCurrHero();
-    if (bGameLoaded)
+    if (bGameLoaded && !leaveCurrentHero)
         gpAdvManager->HideRoute(0, 0, 0);
 
     // Retail bug: the turn replay does not know about the lost boat. Until
     // the hero disappears, it shows the hero standing on the water.
     if (flags & HERO_FLAG_IN_BOAT) {
-        gpGame->GetHeroBoat(id, true)->allocated = 0;
+        boat* currBoat = get_boat();
+        if (currBoat)
+            currBoat->allocated = false;
         flags &= ~HERO_FLAG_IN_BOAT;
     }
 
@@ -1638,7 +1715,14 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         if (oldOwner == giCurPlayer)
             gpAdvManager->bCurHeroMobile = false;
     }
-    gpAdvManager->advWindow->UpdateHeroLocators(0);
+    // The map updates its hero list when it is shown again. With HD+ the
+    // list, always the local player's, does not scroll back to its top
+    // when another player loses a hero.
+    const i32 topOfList = 0;
+    if (behindScreen)
+        gpAdvManager->advWindow->UpdateHeroLocators(topOfList, false, false);
+    else if (!gHDOptions.hdPlus || oldOwner == giCurWatchPlayer)
+        gpAdvManager->advWindow->UpdateHeroLocators(topOfList);
     gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_FREE;
 
     if (gbRetreatWin || gbSurrenderWin) {
@@ -1781,6 +1865,41 @@ void hero::ApplyBattleWinTemps()
 void hero::ApplyBattleLossTemps()
 {
     ApplyBattleWinTemps();
+}
+
+// The army is not the hero's to put back: it may have fought for a town.
+// The flags name the map visits behind the morale and luck bonuses, and
+// keep the hero from having them twice.
+void hero::UndoBattle(const hero& before)
+{
+    i32 i;
+    for (i = 0; i < kNumArtifactSlots; i++)
+        equipped[i] = before.equipped[i];
+    for (i = 0; i < kNumArtifactSlotClasses; i++)
+        m_lockedSlotCounts[i] = before.m_lockedSlotCounts[i];
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; i++)
+        backpack[i] = before.backpack[i];
+    backpack_count = before.backpack_count;
+    for (i = 0; i < kNumSpells; i++) {
+        in_spellbook[i] = before.in_spellbook[i];
+        available_spells[i] = before.available_spells[i];
+    }
+    for (i = 0; i < kNumPrimarySkills; i++)
+        stats[i] = before.stats[i];
+    for (i = 0; i < kNumSecSkills; i++) {
+        SSLevel[i] = before.SSLevel[i];
+        SSOrder[i] = before.SSOrder[i];
+    }
+    numSSs = before.numSSs;
+    experience = before.experience;
+    Level = before.Level;
+    mana = before.mana;
+    maxMobility = before.maxMobility;
+    currMobility = before.currMobility;
+    waterWalkLevel = before.waterWalkLevel;
+    moraleBonus = before.moraleBonus;
+    luckBonus = before.luckBonus;
+    flags = before.flags;
 }
 
 static TSecondarySkill get_skill_award(const hero* current_hero,
@@ -2056,18 +2175,16 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
     return eSecSkillNone;
 }
 
-void update_artifact_slot(i32 id, TArtifact artifact)
+void update_artifact_slot(i32 id, const type_artifact& artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    if (artifact == eArtifactNone) {
+    if (artifact.type == eArtifactNone) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     } else {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact;
-        heroWin->BroadcastMessage(msg);
+        SetArtifactIcon(*heroWin, id, artifact);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
@@ -2076,8 +2193,8 @@ void update_artifact_slot(i32 id, TArtifact artifact)
 
 void THeroScreenWindow::update_slot(TArtifactSlot slot)
 {
-    TArtifact artifact = gpHVHero->get_artifact(slot).type;
-    if (artifact == eArtifactNone) {
+    type_artifact artifact = gpHVHero->get_artifact(slot);
+    if (artifact.type == eArtifactNone) {
         i32 slotType = akArtifactSlotTraits[slot].m_type;
         u32 remaining = gpHVHero->getLockedSlotCount(slotType);
         if (remaining > 0) {
@@ -2089,7 +2206,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
                 if (!slots[i])
                     continue;
                 if (i == slot) {
-                    artifact = TArtifact(ARTIFACT_LOCKED_FRAME);
+                    artifact.type = TArtifact(ARTIFACT_LOCKED_FRAME);
                     break;
                 }
                 if (gpHVHero->get_artifact(TArtifactSlot(i)).type == eArtifactNone
@@ -2121,7 +2238,7 @@ void THeroScreenWindow::update_all_slots()
 void UpdateBackpackItem(i32 i)
 {
     update_artifact_slot(i + THeroScreenWindow::BACKPACK_SLOT_0_ID,
-                       gpHVHero->get_backpack(i).type);
+                         gpHVHero->get_backpack(i));
 }
 
 void UpdateBackpack()
@@ -2348,6 +2465,10 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
         strcpy(gText, cHeroScreen[HERO_TEXT_EXIT]);
         break;
 
+    case BACKPACK_BUTTON_ID:
+        strcpy(gText, HDText("OpenBackpack", "Open Backpack"));
+        break;
+
     default:
         if (msg.codeY >= SKILL_ICON_FIRST_ID
             && msg.codeY <= SKILL_ICON_LAST_ID) {
@@ -2435,9 +2556,7 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
                 gpHVHero->UpdateStats();
                 heroWin->update_all_slots();
                 heroWin->DrawWindow(true);
-                gpMouseManager->SetPointer(
-                    holding_artifact.type,
-                    mouseManager::ARTIFACT_SET);
+                SetArtifactPointer(holding_artifact);
             }
         }
     } else if (!right_mouse && gpHVHero->canReplaceArtifactInSlot(
@@ -2463,9 +2582,7 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
             holding_artifact = old_artifact;
             heroWin->update_all_slots();
             heroWin->DrawWindow(true);
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
         }
     }
 }
@@ -2838,9 +2955,7 @@ static void handle_backpack_click(i32 code, u8 right_mouse)
             UpdateBackpack();
             heroWin->update_all_slots();
             heroWin->DrawWindow(true);
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
         }
     } else if (!right_mouse) {
         if (!gpHVHero->add_to_backpack(
@@ -2868,6 +2983,278 @@ i32 THeroScreenWindow::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
+void THeroScreenWindow::Refresh()
+{
+    giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
+    update_all_slots();
+    UpdateBackpack();
+    gpHVHero->UpdateStats();
+    gpHVHero->UpdateArmies();
+    gpWindowManager->BroadcastMessage(
+        MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, SPLIT_ID,
+        widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
+    DrawWindow(true);
+}
+
+// The army shortcuts (armyshortcuts.h) work on the local player's own
+// hero in that player's turn. A Shift click that names a second slot
+// for the selected stack, empty or of the same creature, stays the
+// game's split.
+bool THeroScreenWindow::TakesArmyShortcut(i32 slot, i32 qualifier) const
+{
+    if (!gHDOptions.active || !kHDHeroWindowExtensions || !gpHVHero
+        || gpHVHero->playerOwner != gpGame->GetLocalPlayerGamePos()
+        || gpGame->GetLocalPlayer() != gpCurPlayer)
+        return false;
+    const armyGroup& army = gpHVHero->heroArmy;
+    if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT
+        && (qualifier & MESSAGE_MODIFIER_SHIFT)
+        && slot != giHeroScreenSrcIndex
+        && (army.armies[slot] == eCreatureNone
+            || army.armies[slot] == army.armies[giHeroScreenSrcIndex]))
+        return false;
+    return true;
+}
+
+// The hero screen opened from the level-up window.
+static bool g_heroScreenFromLevelUp = false;
+
+void SetHeroScreenFromLevelUp(bool fromLevelUp)
+{
+    g_heroScreenFromLevelUp = fromLevelUp;
+}
+
+// The HD edition's hero screen: the owner's crest one pixel lower and
+// further right, Dismiss moved right to make room for the Open Backpack
+// button under the backpack, and the texts beside Quest Log and Dismiss
+// hidden.
+void THeroScreenWindow::ArrangeHDLayout()
+{
+    widget* crest = GetWidget(OWNER_CREST_ID);
+    if (crest) {
+        crest->x = static_cast<i16>(crest->x + 1);
+        crest->y = static_cast<i16>(crest->y + 1);
+    }
+    widget* dismiss = GetWidget(DISMISS_ID);
+    if (dismiss)
+        dismiss->x = 538;
+    for (i32 id = QUEST_LOG_LABEL_ID; id <= DISMISS_LABEL_ID; ++id) {
+        widget* label = GetWidget(id);
+        if (label)
+            label->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+    }
+    button* openBackpack = new button(427, 430, 0, 0, BACKPACK_BUTTON_ID,
+                                      "bckpck.def", button::eButtonNormal,
+                                      button::eButtonSelected, false, KEYCODE_NONE);
+    openBackpack->FitToImage();
+    Widgets.push_back(openBackpack);
+    AddWidget(openBackpack, APPEND_PRIORITY);
+}
+
+// The backpack window opens over the right part of the screen, with a
+// shadow the first time. A place clicked with an artifact in hand takes
+// the artifact (closing the window puts it at the first free place);
+// Alt puts the clicked item on the doll and keeps the window open; a
+// plain click takes the item in hand. Out of the owner's turn the window
+// only shows the backpack.
+void THeroScreenWindow::OpenBackpackWindow()
+{
+    bool shadow = true;
+    for (;;) {
+        const i32 place = ShowBackpackWindow(x + 245, y + 10, *gpHVHero,
+                                             shadow, false);
+        shadow = false;
+        if (gpGame->GetLocalPlayer() != gpCurPlayer)
+            break;
+        if (place == BACKPACK_WINDOW_CHANGED) {
+            Refresh();
+            continue;
+        }
+        if (holding_artifact.type != eArtifactNone) {
+            if (gpHVHero->add_to_backpack(holding_artifact, place)) {
+                holding_artifact.type = eArtifactNone;
+                gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                                           mouseManager::DEFAULT_SET);
+            }
+            break;
+        }
+        if (place < 0 || gpHVHero->get_backpack(place).type == eArtifactNone)
+            break;
+        const type_artifact item = gpHVHero->get_backpack(place);
+        if (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_ALT) {
+            if (gpHVHero->can_equip_artifact(item.type, eArtifactSlotAny)
+                && gpHVHero->equip_artifact(item, eArtifactSlotAny))
+                gpHVHero->remove_backpack_artifact(static_cast<i16>(place));
+            Refresh();
+            continue;
+        }
+        holding_artifact = item;
+        gpHVHero->remove_backpack_artifact(static_cast<i16>(place));
+        SetArtifactPointer(holding_artifact);
+        break;
+    }
+    gpHVHero->compact_backpack();
+    Refresh();
+}
+
+// The picker opens left of the slot and over its bottom edge.
+void THeroScreenWindow::OpenArtifactPicker(i32 slot)
+{
+    const widget* slotWidget = GetWidget(ARTIFACT_SLOT_0_ID + slot);
+    if (!slotWidget)
+        return;
+    PickArtifactForSlot(x + slotWidget->x - ARTIFACT_PICKER_MARGIN,
+                        y + slotWidget->y + slotWidget->height
+                            - ARTIFACT_PICKER_MARGIN,
+                        *gpHVHero, TArtifactSlot(slot));
+    Refresh();
+}
+
+bool THeroScreenWindow::OnHDMessage(message& msg)
+{
+    if (!gHDOptions.active || !kHDHeroWindowExtensions || !gpHVHero
+        || gpHVHero->playerOwner != gpGame->GetLocalPlayerGamePos())
+        return false;
+    const bool ownTurn = gpGame->GetLocalPlayer() == gpCurPlayer;
+    const bool rightMouse = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
+    const bool doll = msg.codeY >= ARTIFACT_SLOT_0_ID
+        && msg.codeY <= ARTIFACT_SLOT_18_ID;
+    const bool backpack = msg.codeY >= BACKPACK_SLOT_0_ID
+        && msg.codeY <= BACKPACK_SLOT_4_ID;
+
+    switch (msg.id) {
+    case MESSAGE_MOUSE_WHEEL:
+        // As the arrows under the backpack: away from the player to the
+        // left.
+        if (gpHVHero->get_number_in_backpack(true) > VISIBLE_BACKPACK_SLOTS) {
+            if (msg.codeX > 0)
+                gpHVHero->rotate_backpack_left();
+            else
+                gpHVHero->rotate_backpack_right();
+            UpdateBackpack();
+            DrawWindow(true);
+        }
+        return true;
+
+    case MESSAGE_MOUSE_MOVE:
+        // Outside the window the status line is cleared.
+        if (msg.mouseX < x || msg.mouseY < y || msg.mouseX >= x + width
+            || msg.mouseY >= y + height) {
+            HeroMessageUpdate(const_cast<char*>(""));
+            gpWindowManager->lastHover = NO_WIDGET_ID;
+            return true;
+        }
+        return false;
+
+    case MESSAGE_MIDDLE_BUTTON_UP: {
+        const widget* hit = findWidgetPtr(msg.mouseX, msg.mouseY);
+        if (!hit || hit->id < ARTIFACT_SLOT_0_ID || hit->id > ARTIFACT_SLOT_18_ID
+            || !ownTurn || g_heroScreenFromLevelUp)
+            return false;
+        OpenArtifactPicker(hit->id - ARTIFACT_SLOT_0_ID);
+        return true;
+    }
+
+    case MESSAGE_KEY_UP:
+        // The number keys put on a suit (0 the outfit worn before the
+        // last one; Left Shift keeps the leftovers on the doll), Ctrl and
+        // a number stores one.
+        if (ownTurn && msg.codeX >= KEYCODE_1
+            && msg.codeX < KEYCODE_1 + hero::ARTIFACT_SUIT_COUNT) {
+            const i32 suit = msg.codeX - KEYCODE_1;
+            if (KeyHeld(platform::keyControl)) {
+                if (suit < hero::UNDO_SUIT)
+                    gpHVHero->StoreSuit(suit);
+                return false;
+            }
+            if (gpHVHero->PutOnSuit(suit, KeyHeld(platform::keyLeftShift))) {
+                Refresh();
+                button::PlayClickSound();
+            }
+            return true;
+        }
+        return false;
+
+    case MESSAGE_WIDGET:
+        break;
+
+    default:
+        return false;
+    }
+
+    // From the level-up window a right click only describes the artifact.
+    if (g_heroScreenFromLevelUp && rightMouse && (doll || backpack)) {
+        const type_artifact item = doll
+            ? gpHVHero->get_artifact(TArtifactSlot(msg.codeY - ARTIFACT_SLOT_0_ID))
+            : gpHVHero->get_backpack(msg.codeY - BACKPACK_SLOT_0_ID);
+        if (item.type != eArtifactNone)
+            gpHVHero->ViewArtifact(item, true);
+        return true;
+    }
+
+    switch (msg.codeX) {
+    case widget::WIDGET_SELECT:
+        if (rightMouse || !ownTurn)
+            return false;
+        if (doll && (msg.qualifier & MESSAGE_MODIFIER_SHIFT)) {
+            OpenArtifactPicker(msg.codeY - ARTIFACT_SLOT_0_ID);
+            return true;
+        }
+        if (!(msg.qualifier & MESSAGE_MODIFIER_ALT)
+            || holding_artifact.type != eArtifactNone)
+            return false;
+        // Alt moves an artifact between the doll and the backpack.
+        if (doll && msg.codeY != ARTIFACT_SLOT_0_ID + eArtifactSlotSpellbook) {
+            const TArtifactSlot slot = TArtifactSlot(msg.codeY - ARTIFACT_SLOT_0_ID);
+            const type_artifact item = gpHVHero->get_artifact(slot);
+            if (item.type == eArtifactNone
+                || !gpHVHero->add_to_backpack(item, hero::FIRST_BACKPACK_PLACE))
+                return false;
+            gpHVHero->remove_artifact(slot);
+            Refresh();
+            return true;
+        }
+        if (backpack) {
+            const i32 place = msg.codeY - BACKPACK_SLOT_0_ID;
+            const type_artifact item = gpHVHero->get_backpack(place);
+            if (item.type == eArtifactNone
+                || !gpHVHero->can_equip_artifact(item.type, eArtifactSlotAny)
+                || !gpHVHero->equip_artifact(item, eArtifactSlotAny))
+                return false;
+            gpHVHero->remove_backpack_artifact(static_cast<i16>(place));
+            Refresh();
+            return true;
+        }
+        return false;
+
+    case widget::WIDGET_RIGHT_SELECT:
+        if (!backpack || !ownTurn || holding_artifact.type != eArtifactNone)
+            return false;
+        if (BackpackRightClick(*gpHVHero, msg.codeY - BACKPACK_SLOT_0_ID))
+            Refresh();
+        return true;
+
+    case widget::WIDGET_DESELECT:
+        if (rightMouse)
+            return false;
+        if (msg.codeY == BACKPACK_BUTTON_ID) {
+            OpenBackpackWindow();
+            return true;
+        }
+        // Switching tactics formation off is asked first.
+        if (msg.codeY == TACTICS_ID
+            && (gpHVHero->formation & hero::PlacementFormation)) {
+            NormalDialog(HDText("DisableTacticAsk",
+                                "Are you sure you want to disable tactics formation "
+                                "in battle for this hero?"),
+                         NORMAL_DIALOG_YESNO);
+            return gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT;
+        }
+        return false;
+    }
+    return false;
+}
+
 // Shift changes the available army actions, so both press and release
 // force a new hover message. Only a confirmed dismissal exits here.
 i32 THeroScreenWindow::WindowHandler(message& msg)
@@ -2879,6 +3266,8 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
+    if (OnHDMessage(msg))
+        return MESSAGE_DISPATCH_CONSUME;
 
     playerData* localPlayer = gpGame->GetLocalPlayer();
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -2956,7 +3345,10 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     DrawWindow(true);
                     break;
                 case QUEST_LOG_ID:
-                    DoQuestLog(gpHVHero->playerOwner);
+                    // The map shows the quest the HD edition's log was
+                    // asked to show.
+                    if (DoQuestLog(gpHVHero->playerOwner))
+                        return ExitDialog(msg);
                     break;
                 }
             }
@@ -3042,7 +3434,12 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
             case ARMY_SLOT_5_ID:
             case ARMY_SLOT_6_ID:
                 slot = msg.codeY - ARMY_SLOT_0_ID;
-                if (!rightMouse
+                if (msg.codeX == widget::WIDGET_SELECT
+                    && TakesArmyShortcut(slot, msg.qualifier)
+                    && ArmyShortcutClick(msg.qualifier, &gpHVHero->heroArmy,
+                                         slot, NULL, true, NO_ARMY_SLOT)) {
+                    Refresh();
+                } else if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
                     if (gpHVHero->heroArmy.armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
@@ -3231,17 +3628,14 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
 // Icons are 44 x 44. The 22 x 46 arrows start one pixel higher and are
 // active only when something is stored past the fifth entry.
 THeroScreenWindow::THeroScreenWindow()
-    : CAdvPopup(0x40, 7, 0x2a0, 0x24a,
+    : CAdvPopup(gScreen.originX + 0x40, gScreen.originY + 7, 0x2a0, 0x24a,
                 SAVEBACK | DROP_SHADOW)
 {
     m_topHeroIndex = 0;
     Widgets.reserve(121);
-#if HOMM3_FIX_BUGS
+    // Never read. The original took the last widget of the empty
+    // vector here, reading before its first element.
     m_field64 = NULL;
-#else
-    // Retail bug: reserve leaves the vector empty, so this reads before the first widget.
-    m_field64 = Widgets.back();
-#endif
 
     const char* backgroundName =
         gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
@@ -3268,8 +3662,11 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new textWidget(
         230, 91, 66, 18, NULL, "smalfont.fnt",
         font::HEADING, 0x6a, font::CENTER_JUSTIFIED));
+    // The HD edition gives the specialty's name two lines beside its
+    // picture and moves the label above it up a little.
+    const bool tallSpecialty = gHDOptions.active && kHDMiscChecks;
     Widgets.push_back(new textWidget(
-        68, 184, 90, 18, NULL, "smalfont.fnt",
+        68, tallSpecialty ? 182 : 184, 90, 18, NULL, "smalfont.fnt",
         font::PRIMARY, SPECIALTY_LABEL_ID, font::LEFT_JUSTIFIED));
     Widgets.push_back(new textWidget(
         68, 232, 90, 18, NULL, "smalfont.fnt",
@@ -3588,6 +3985,11 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new textWidget(
         68, 204, 90, 18, NULL, "smalfont.fnt",
         font::PRIMARY, SPECIALTY_TEXT_ID, font::LEFT_JUSTIFIED));
+    if (tallSpecialty) {
+        Widgets.back()->y = 195;
+        Widgets.back()->width = 86;
+        Widgets.back()->height = 36;
+    }
     Widgets.push_back(new textWidget(
         68, 252, 90, 18, NULL, "smalfont.fnt",
         font::PRIMARY, EXPERIENCE_TEXT_ID, font::LEFT_JUSTIFIED));
@@ -3631,6 +4033,8 @@ THeroScreenWindow::THeroScreenWindow()
         else
             MemError();
     }
+    if (gHDOptions.active && kHDHeroWindowExtensions)
+        ArrangeHDLayout();
 }
 
 THeroScreenWindow::~THeroScreenWindow()
@@ -3709,8 +4113,19 @@ void hero::UpdateStats()
     heroWin->BroadcastMessage(msg);
 }
 
+// Without a hero there is nothing to show and nothing is dismissed. The
+// original opened the hero screen on the missing hero. With HD+ the full
+// screen shows only heroes the local player owns, or nobody owns: another
+// player's hero, an ally's included, is not opened.
 i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView)
 {
+    if (iHeroID == eHeroNone)
+        return 0;
+    if (gHDOptions.hdPlus) {
+        const i32 owner = gpGame->GetHero(iHeroID)->playerOwner;
+        if (owner != NO_PLAYER && owner != gpGame->GetLocalPlayerGamePos())
+            return 0;
+    }
     gbNoDismiss = bNoDismiss;
     iOrigHeroViewID = iHeroID;
     holding_artifact.type = eArtifactNone;
@@ -3724,7 +4139,10 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
         MemError();
     SetWinText(heroWin, WIN_TEXT_HERO);
 
-    if (gpCurPlayer->IsLocalHuman()
+    // A dismissed hero must stand on its cell. The level-up window's hero
+    // cannot be dismissed, and may be in the middle of a visit: on the cell
+    // the hero would hide the object that is being visited.
+    if (!g_heroScreenFromLevelUp && gpCurPlayer->IsLocalHuman()
         && gpCurPlayer->currHero == gpHVHero->id) {
         NewmapCell* cell = gpAdvManager->GetCell(gpHVHero->get_location());
         if (cell->type != HERO || !cell->is_trigger)
@@ -3747,7 +4165,7 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
     delete heroWin;
 
     if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
-        gpHVHero->Deallocate(true, false);
+        gpHVHero->Deallocate(true, false, gHDOptions.hdPlus && bAlreadyFaded);
         if (!bAlreadyFaded) {
             gpAdvManager->FizzleCenter(advManager::FIZZLE_SOUND_KILL_FADE);
             gpAdvManager->UpdateRadar(true, true, false, false, false);
@@ -3768,7 +4186,9 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
 void THeroScreenWindow::SetupHeroView()
 {
     i32 noDismiss = gbNoDismiss;
-    if (gpHVHero->obscures_town())
+    // The original keeps a hero who visits a town. With HD+ that hero can
+    // be dismissed as well, on the town screen too.
+    if (!gHDOptions.hdPlus && gpHVHero->obscures_town())
         noDismiss = 1;
     if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedHeroLoss(gpHVHero))
         noDismiss = 1;
@@ -4012,6 +4432,8 @@ i32 hero::GiveSS(i32 iWhichSS, i32 iNumLevelsToGive)
     }
     if (SSLevel[iWhichSS] > eMasteryExpert)
         SSLevel[iWhichSS] = eMasteryExpert;
+    if (iWhichSS == eSecSkillScouting && SSLevel[iWhichSS] > oldLevel)
+        UncoverSurroundings();
     return SSLevel[iWhichSS] - oldLevel;
 }
 
@@ -4243,6 +4665,8 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
+    if (artifact.type == eArtifactSpeculum || artifact.type == eArtifactSpyglass)
+        UncoverSurroundings();
     return true;
 }
 
@@ -4289,22 +4713,6 @@ void hero::remove_artifact(TArtifactSlot slot)
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
 }
-
-#if HOMM3_FIX_BUGS
-void hero::close_backpack_gaps()
-{
-    i32 filled = 0;
-    for (i32 slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-        if (backpack[slot].type == eArtifactNone)
-            continue;
-        if (filled != slot) {
-            backpack[filled] = backpack[slot];
-            backpack[slot].type = eArtifactNone;
-        }
-        ++filled;
-    }
-}
-#endif
 
 void hero::remove_backpack_artifact(i16 slot)
 {
@@ -4361,22 +4769,255 @@ bool hero::add_to_backpack(const type_artifact& artifact, i32 slot)
         artifact.type == eArtifactAmmoCart ||
         artifact.type == eArtifactFirstAidTent)
         return false;
-    if (slot < 0) {
-        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
-            if (backpack[slot].type == eArtifactNone)
-                break;
-        }
-    }
-    if (backpack[slot].type != eArtifactNone) {
-        i32 last = get_last_backpack_index();
-        while (last >= slot) {
+    if (gHDOptions.active) {
+        // The artifacts fill the first places of the backpack. The HD
+        // edition closes a gap left by damaged data first, and a place
+        // past the last artifact means the end.
+        compact_backpack();
+        if (slot < 0 || slot > backpack_count)
+            slot = backpack_count;
+        for (i32 last = backpack_count - 1; last >= slot; last--)
             backpack[last + 1] = backpack[last];
-            last--;
+    } else {
+        if (slot < 0) {
+            for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
+                if (backpack[slot].type == eArtifactNone)
+                    break;
+            }
+        }
+        // Damaged data can count fewer artifacts than the backpack holds,
+        // or leave a gap below an artifact in the last place. That
+        // artifact has nowhere to go; the original moved it past the end
+        // of the backpack.
+        if (slot >= HERO_BACKPACK_CAPACITY)
+            return false;
+        if (backpack[slot].type != eArtifactNone) {
+            i32 last = get_last_backpack_index();
+            while (last >= slot) {
+                if (last + 1 < HERO_BACKPACK_CAPACITY)
+                    backpack[last + 1] = backpack[last];
+                last--;
+            }
         }
     }
     backpack[slot] = artifact;
     backpack_count++;
     return true;
+}
+
+// Move the artifacts to the first places, keeping their order, and
+// recount them. A packed backpack is left as it is.
+void hero::compact_backpack()
+{
+    i32 count = 0;
+    for (i32 i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
+        if (backpack[i].type == eArtifactNone)
+            continue;
+        if (i != count) {
+            backpack[count] = backpack[i];
+            backpack[i] = type_artifact();
+        }
+        count++;
+    }
+    backpack_count = static_cast<i8>(count);
+}
+
+// The artifact suits: the body and miscellaneous slots of each outfit.
+namespace {
+
+bool IsSuitSlot(i32 slot)
+{
+    return slot <= eArtifactSlotMisc4 || slot == eArtifactSlotMisc5;
+}
+
+struct TArtifactSuit {
+    bool defined;
+    type_artifact worn[kNumArtifactSlots];
+};
+
+TArtifactSuit g_artifactSuits[hero::ARTIFACT_SUIT_COUNT];
+
+bool SameItem(const type_artifact& a, const type_artifact& b)
+{
+    return a.type == b.type && a.spell == b.spell;
+}
+
+} // namespace
+
+void hero::StoreSuit(i32 suit) const
+{
+    if (suit < 0 || suit >= ARTIFACT_SUIT_COUNT)
+        return;
+    TArtifactSuit& stored = g_artifactSuits[suit];
+    stored.defined = true;
+    for (i32 slot = 0; slot < kNumArtifactSlots; slot++)
+        stored.worn[slot] = IsSuitSlot(slot) ? equipped[slot] : type_artifact();
+}
+
+bool hero::PutOnSuit(i32 suit, bool keepLeftovers)
+{
+    if (suit < 0 || suit >= ARTIFACT_SUIT_COUNT || !g_artifactSuits[suit].defined)
+        return false;
+    const TArtifactSuit wanted = g_artifactSuits[suit];
+    i32 worn = 0;
+    i32 slot;
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        if (IsSuitSlot(slot) && equipped[slot].type != eArtifactNone)
+            worn++;
+    }
+    if (HERO_BACKPACK_CAPACITY - backpack_count < worn)
+        return false;
+    type_artifact removed[kNumArtifactSlots];
+    bool differs = false;
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        removed[slot] = IsSuitSlot(slot) ? equipped[slot] : type_artifact();
+        if (!SameItem(removed[slot], wanted.worn[slot]))
+            differs = true;
+    }
+    if (suit < UNDO_SUIT && differs)
+        StoreSuit(UNDO_SUIT);
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        if (removed[slot].type != eArtifactNone)
+            remove_artifact(TArtifactSlot(slot));
+    }
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        const type_artifact& item = wanted.worn[slot];
+        if (item.type == eArtifactNone)
+            continue;
+        const i32 notWorn = -1;
+        i32 source = notWorn;
+        for (i32 i = 0; i < kNumArtifactSlots && source == notWorn; i++) {
+            if (SameItem(removed[i], item))
+                source = i;
+        }
+        if (source != notWorn) {
+            if (equip_artifact(item, TArtifactSlot(slot)))
+                removed[source] = type_artifact();
+            continue;
+        }
+        for (i32 place = 0; place < HERO_BACKPACK_CAPACITY; place++) {
+            if (SameItem(backpack[place], item)) {
+                if (equip_artifact(item, TArtifactSlot(slot)))
+                    remove_backpack_artifact(static_cast<i16>(place));
+                break;
+            }
+        }
+    }
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        const type_artifact item = removed[slot];
+        if (item.type == eArtifactNone)
+            continue;
+        if (!keepLeftovers && add_to_backpack(item))
+            continue;
+        if (can_equip_artifact(item.type, TArtifactSlot(slot))
+            && equip_artifact(item, TArtifactSlot(slot)))
+            continue;
+        if (can_equip_artifact(item.type, eArtifactSlotAny)
+            && equip_artifact(item, eArtifactSlotAny))
+            continue;
+        if (keepLeftovers)
+            add_to_backpack(item);
+    }
+    return true;
+}
+
+// The places of the parts the backpack holds for the combination of the
+// component at index, each part counted once; the component itself is
+// not among them. Returns whether every part was found.
+static bool FindBackpackParts(const hero& owner, i32 index,
+                              bool (&isPart)[HERO_BACKPACK_CAPACITY])
+{
+    const TArtifact component = owner.get_backpack(index).type;
+    const i32 combination = akArtifactTraits[component].m_targetCombo;
+    std::bitset<kNumArtifacts> missing =
+        g_combinationArtifacts[combination].m_components;
+    missing[component] = false;
+    for (i32 i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
+        isPart[i] = false;
+        const TArtifact item = owner.get_backpack(i).type;
+        if (i == index || item <= eArtifactSpellScroll || !missing[item])
+            continue;
+        missing[item] = false;
+        isPart[i] = true;
+    }
+    return missing.none();
+}
+
+bool hero::CanAssembleInBackpack(i32 index) const
+{
+    const TArtifact item = backpack[index].type;
+    if (item <= eArtifactSpellScroll
+        || akArtifactTraits[item].m_comboType != NO_ARTIFACT_COMBINATION
+        || akArtifactTraits[item].m_targetCombo == NO_ARTIFACT_COMBINATION)
+        return false;
+    bool isPart[HERO_BACKPACK_CAPACITY];
+    return FindBackpackParts(*this, index, isPart);
+}
+
+void hero::AssembleInBackpack(i32 index)
+{
+    bool isPart[HERO_BACKPACK_CAPACITY];
+    if (!FindBackpackParts(*this, index, isPart))
+        return;
+    const i32 combination = akArtifactTraits[backpack[index].type].m_targetCombo;
+    backpack[index] = type_artifact(g_combinationArtifacts[combination].m_artifactId);
+    for (i32 i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
+        if (isPart[i])
+            backpack[i] = type_artifact();
+    }
+    compact_backpack();
+}
+
+bool hero::CanDisassembleInBackpack(i32 index) const
+{
+    const TArtifact item = backpack[index].type;
+    if (item <= eArtifactSpellScroll
+        || akArtifactTraits[item].m_comboType == NO_ARTIFACT_COMBINATION)
+        return false;
+    const i32 parts = static_cast<i32>(
+        g_combinationArtifacts[akArtifactTraits[item].m_comboType].m_components.count());
+    return parts <= HERO_BACKPACK_CAPACITY - backpack_count + 1;
+}
+
+void hero::DisassembleInBackpack(i32 index)
+{
+    if (!CanDisassembleInBackpack(index))
+        return;
+    const std::bitset<kNumArtifacts> components = g_combinationArtifacts[
+        akArtifactTraits[backpack[index].type].m_comboType].m_components;
+    backpack[index] = type_artifact();
+    i32 place = index;
+    i32 added = 0;
+    for (i32 part = 0; part < kNumArtifacts; part++) {
+        if (!components[part])
+            continue;
+        while (place < HERO_BACKPACK_CAPACITY
+               && backpack[place].type != eArtifactNone)
+            place++;
+        if (place == HERO_BACKPACK_CAPACITY)
+            break;
+        backpack[place] = type_artifact(TArtifact(part));
+        added++;
+        place = FIRST_BACKPACK_PLACE;
+    }
+    backpack_count = static_cast<i8>(backpack_count + added - 1);
+}
+
+void hero::give_backpack(hero& receiver)
+{
+    for (i32 i = 0; i < HERO_BACKPACK_CAPACITY && !receiver.is_backpack_full(); i++) {
+        if (backpack[i].type != eArtifactNone && receiver.add_to_backpack(backpack[i]))
+            backpack[i] = type_artifact();
+    }
+    compact_backpack();
+    receiver.compact_backpack();
+}
+
+void hero::swap_backpack(hero& other)
+{
+    for (i32 i = 0; i < HERO_BACKPACK_CAPACITY; i++)
+        std::swap(backpack[i], other.backpack[i]);
+    std::swap(backpack_count, other.backpack_count);
 }
 
 // Mark the combination as offered even when assembly is disabled.
@@ -4667,6 +5308,7 @@ i32 hero::GetMysticismBonus() const
 // Retail bug: nothing applies this radius when it grows. A hero who is
 // hired, learns Scouting or puts on a Speculum uncovers nothing until the
 // next step, or until the next day if any town has a Cover of Darkness.
+// HD+ uncovers the map at once (UncoverSurroundings).
 i32 hero::GetVisibility() const
 {
     static const i32 SSScoutingRange[kNumMasteries + 1] = { 5, 6, 7, 8 };
@@ -4681,6 +5323,15 @@ i32 hero::GetVisibility() const
     if (IsWieldingArtifact(eArtifactSpyglass))
         visibility++;
     return visibility;
+}
+
+void hero::UncoverSurroundings() const
+{
+    if (!gHDOptions.active || !gHDOptions.hdPlus || playerOwner < 0
+        || playerOwner >= kNumPlayers || mapX < 0 || mapY < 0 || mapZ < 0
+        || mapZ >= gpGame->GetNumMapLevels())
+        return;
+    gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, GetVisibility(), false);
 }
 
 float hero::GetArcheryFactor() const
@@ -5124,6 +5775,16 @@ float hero::get_combat_value_modifier() const
     return static_cast<float>(
         sqrt((GetPrimarySkill(ePriSkillAttack) * 0.05 + 1.0)
              * (GetPrimarySkill(ePriSkillDefense) * 0.05 + 1.0)));
+}
+
+// The boat the hero sails in, or NULL on land. A hero marked as sailing
+// whose boat is missing counts as on land, so the map draws the hero on
+// foot. The original looked the boat up and used the missing one.
+boat* hero::get_boat() const
+{
+    if (!(flags & HERO_FLAG_IN_BOAT))
+        return NULL;
+    return gpGame->GetHeroBoat(id, true);
 }
 
 boat* hero::find_summonable_boat() const

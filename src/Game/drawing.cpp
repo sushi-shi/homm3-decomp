@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <string.h>
 
 #include "drawing.h"
@@ -11,6 +12,7 @@
 #include "csprite.h"
 #include "findpath.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "global.h"
 #include "kb.h"
@@ -30,6 +32,8 @@
 #include "town.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // The grid lines stay on the cached battlefield until the background
 // or a shaded area is redrawn.
@@ -448,7 +452,7 @@ void combatManager::UpdateCombatArea()
         return;
     if (!bCombatShowIt)
         return;
-    gpWindowManager->UpdateScreen(combatManager::CombatAreaLimits);
+    UpdateBattle(combatManager::CombatAreaLimits);
 }
 
 // Shade the active stack, enemy targets and reachable empty hexes.
@@ -662,13 +666,15 @@ void combatManager::ComposeBackground()
         }
     }
 
-    SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
+    SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT,
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
+    DrawHoverRange();
 }
 
 void combatManager::DrawBackground()
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
     if (bBackgroundDrawn)
@@ -678,8 +684,8 @@ void combatManager::DrawBackground()
     // The mouse's hexes are still marked, though the new background shows
     // no mark.
     ShadeMouseGrid();
-    SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
-                     gpWindowManager->screenBitmap, 0, 0, false);
+    SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT,
+                     &field, 0, 0, false);
     bBackgroundDrawn = 1;
 }
 
@@ -732,6 +738,7 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
                                     const std::vector<i32>& hexes,
                                     bool forceUpdate)
 {
+    TBattleView field;
     static i32 iLastMouseGridIndex = INVALID_HEX_INDEX;
 
     static std::vector<i32> old_hexes;
@@ -815,10 +822,10 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
     SaveScreenPostGrid->Draw(
         Extent.iMinX, Extent.iMinY,
         Extent.Width(), Extent.Height(),
-        gpWindowManager->screenBitmap,
+        &field,
         Extent.iMinX, Extent.iMinY, false);
     DrawFrame(false);
-    gpWindowManager->UpdateScreen(Extent);
+    UpdateBattle(Extent);
     redraw_check::combatScreen("UpdateMouseGrid");
 
     Extent = SaveExtent;
@@ -840,8 +847,16 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
     if (!ValidHex(iNewMouseGridIndex)
             || InInvisibleColumn(iNewMouseGridIndex))
         iNewMouseGridIndex = INVALID_HEX_INDEX;
-    else
+    else if (!HDHoverExtensions())
         hexes.push_back(iNewMouseGridIndex);
+    else if (!PointerShadowHexes(iNewMouseGridIndex, hexes)) {
+        // On another stack the attack places the shadow
+        // (CheckSetMouseDirection); coming from elsewhere the old one goes.
+        if (last_attack_cursor < const_attack_northeast
+            || last_attack_cursor > const_attack_down)
+            UpdateMouseGrid(iNewMouseGridIndex, hexes, true);
+        return;
+    }
 
     UpdateMouseGrid(iNewMouseGridIndex, hexes, false);
 }
@@ -1140,7 +1155,8 @@ void combatManager::KeepShownPictures()
     s_shown = s_current;
 }
 
-// The whole battlefield as it is now, in another bitmap.
+// The whole battlefield as it is now, at its place in another bitmap of the
+// screen's size.
 void combatManager::ComposeScene(Bitmap16Bit* target)
 {
     Bitmap16Bit* save_screen = gpWindowManager->screenBitmap;
@@ -1154,7 +1170,8 @@ void combatManager::ComposeScene(Bitmap16Bit* target)
     ComputeExtentOnly = 0;
     s_composingScene = true;
 
-    SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, target, 0, 0, false);
+    TBattleView field;
+    SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT, &field, 0, 0, false);
     DrawScene();
     if (mainWindow->m_chatWidget)
         mainWindow->m_chatWidget->Draw();
@@ -1205,8 +1222,9 @@ void combatManager::DrawFrame(bool update,
     if (bRefreshBackground) {
         const SLimitData area = LimitToExtent ? Extent : combatManager::CombatAreaLimits;
         DrawBackground();
+        TBattleView field;
         SaveScreenPostGrid->Draw(area.iMinX, area.iMinY, area.Width(), area.Height(),
-                                 gpWindowManager->screenBitmap,
+                                 &field,
                                  area.iMinX, area.iMinY, false);
     }
 
@@ -1228,7 +1246,7 @@ void combatManager::DrawFrame(bool update,
     if (update) {
         if (bLimitCreatureEffect || bLimitDraw) {
             Extent.Clip(combatManager::CombatAreaLimits);
-            gpWindowManager->UpdateScreen(Extent);
+            UpdateBattle(Extent);
         } else {
             UpdateCombatArea();
         }
@@ -1428,11 +1446,11 @@ void combatManager::DrawOccupant(i32 index, i32 iDrawPriority,
 }
 
 // The bitmap that a frame's pictures are drawn into: a window on the
-// screen, which clips every picture.
+// battlefield, which clips every picture.
 // Retail bug: the original draws each picture whole. A limited frame then
 // blends shadows once more over pixels outside the bounds it restored.
 //
-//     screen +------------------------+
+//      field +------------------------+
 //            |      Extent            |    x, y become relative to
 //            |    (0,0)+-------+      |    the canvas
 //            |         |     ##|##    |
@@ -1441,15 +1459,15 @@ void combatManager::DrawOccupant(i32 index, i32 iDrawPriority,
 Bitmap16Bit* combatManager::GetCanvas(i32& x, i32& y) const
 {
     static Bitmap16Bit canvas(0, 0);
-    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    TBattleView field;
     SLimitData area = combatManager::CombatAreaLimits;
     if (LimitToExtent)
         area.Clip(Extent);
     if (area.IsEmpty()) {
-        canvas.reference(0, 0, screen->GetPitch(), screen->GetMap());
+        canvas.reference(0, 0, field.GetPitch(), field.GetMap());
     } else {
-        canvas.reference(area.Width(), area.Height(), screen->GetPitch(),
-                         screen->GetMap(area.iMinX, area.iMinY));
+        canvas.reference(area.Width(), area.Height(), field.GetPitch(),
+                         field.GetMap(area.iMinX, area.iMinY));
         x -= area.iMinX;
         y -= area.iMinY;
     }
@@ -2150,11 +2168,12 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
 
     for (i32 frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
+        TBattleView field;
         // Retail bug: the original draws on into the control panel below.
         gCurLoadedSpellIcon->DrawSpellEffect(
             0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(),
             min(gCurLoadedSpellIcon->GetHeight(), COMBAT_AREA_HEIGHT - y),
-            gpWindowManager->screenBitmap, x, y, false,
+            &field, x, y, false,
             (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         UpdateCombatArea();
         redraw_check::buffer("SpellEffect", false);
@@ -2168,8 +2187,8 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
 // pictures and bounds as they were (redrawcheck.h).
 void combatManager::DrawReference(Bitmap16Bit* target, army* flier, i32 x, i32 y)
 {
-    static Bitmap16Bit pre_grid(SCREEN_WIDTH, COMBAT_AREA_HEIGHT);
-    static Bitmap16Bit post_grid(SCREEN_WIDTH, SCREEN_HEIGHT);
+    static Bitmap16Bit pre_grid(LAYOUT_WIDTH, COMBAT_AREA_HEIGHT);
+    static Bitmap16Bit post_grid(LAYOUT_WIDTH, LAYOUT_HEIGHT);
 
     Bitmap16Bit* save_pre = SaveScreenPreGrid;
     Bitmap16Bit* save_post = SaveScreenPostGrid;
@@ -2200,4 +2219,143 @@ void combatManager::DrawReference(Bitmap16Bit* target, army* flier, i32 x, i32 y
     SaveScreenPostGrid = save_post;
     bGridWasShowing = save_grid_showing;
     memcpy(iLastDrawGridShade, save_shade, sizeof(save_shade));
+}
+
+bool combatManager::HDHoverExtensions()
+{
+    return gHDOptions.active
+        && (HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_HOVER);
+}
+
+// The HD edition shows another stack's range over the current stack's
+// while the pointer is on it (on the battlefield or in the queue): always
+// with UI.Battle.HighlightOnHover, else while Shift or Ctrl is held. It
+// needs the movement shadow, and a human player's turn. The battlefield is
+// drawn again with it.
+void combatManager::ShowHoverRange(army* stack)
+{
+    m_pointerStack = stack;
+    if (!HDHoverExtensions() || !gConfig.iCombatGridLevel || IsQuickCombat()
+        || bBattleOver || is_computer_action()
+        || !(gHDOptions.battleHighlightOnHover || m_rangeKeyHeld)
+        || stack == get_current_army())
+        stack = NULL;
+    if (stack && (stack->Is(creatureDead) || stack->armyType == eCreatureArrowTower))
+        stack = NULL;
+    if (stack == m_hoverRangeStack)
+        return;
+    m_hoverRangeStack = stack;
+    if (stack)
+        FindHoverRange();
+    bBackgroundDrawn = false;
+    ResetLimitCreature();
+    DrawFrame();
+}
+
+// The other stack's search runs as on its own turn, outside the tactics
+// phase: once with the stacks where they stand, once with the field
+// cleared of them. Then the current stack's search runs again, which
+// leaves the hexes and the search as the current stack needs them.
+void combatManager::FindHoverRange()
+{
+    const ECombatSide savedControl = currControl;
+    const bool savedPlacement = InPlacementPhase;
+    std::vector<hexcell> savedCells(cell, cell + COMBAT_GRID_CELLS);
+    currControl = m_hoverRangeStack->get_controlling_side();
+    InPlacementPhase = false;
+
+    SetupGridForArmy(m_hoverRangeStack);
+    i32 i;
+    for (i = 0; i < COMBAT_GRID_CELLS; i++)
+        m_hoverRange[i] = iCurDrawGridShade[i] ? HOVER_RANGE_REACH : HOVER_RANGE_NONE;
+    for (i = 0; i < COMBAT_GRID_CELLS; i++)
+        cell[i].armyGroup = NO_COMBAT_STACK;
+    SetupGridForArmy(m_hoverRangeStack);
+    for (i = 0; i < COMBAT_GRID_CELLS; i++) {
+        if (iCurDrawGridShade[i])
+            m_hoverRange[i] |= HOVER_RANGE_FREE_REACH;
+    }
+
+    std::copy(savedCells.begin(), savedCells.end(), cell);
+    currControl = savedControl;
+    InPlacementPhase = savedPlacement;
+    SetupGridForArmy(get_current_army());
+}
+
+// A lava field (a lava battlefield or an Inferno siege), on which the
+// HD edition can light the other stack's range up instead of darkening it.
+// The backgrounds' names are made of parts of four letters: CmBkLava.pcx.
+static bool LavaField(const char* background)
+{
+    const size_t partLength = 4;
+    return background
+        && (strncmp(background + partLength, "Lava", partLength) == 0
+            || strncmp(background + partLength, "LvSt", partLength) == 0
+            || strncmp(background, "SgIn", partLength) == 0);
+}
+
+// Over the current stack's shading the other stack's range darkens its
+// hexes to a quarter, in its own shade for those it reaches only past the
+// other stacks; on lava fields with UI.Battle.Highlight.Lava.White it
+// lightens them instead.
+void combatManager::DrawHoverRange()
+{
+    if (!m_hoverRangeStack || !m_rangeShade || !m_hoverRangeShade)
+        return;
+    const bool lighten = gHDOptions.battleLavaShadingWhite && LavaField(cBkgName);
+    for (i32 i = 0; i < COMBAT_GRID_CELLS; i++) {
+        if (!m_hoverRange[i])
+            continue;
+        Bitmap816* shade = (m_hoverRange[i] & HOVER_RANGE_REACH)
+            ? m_rangeShade : m_hoverRangeShade;
+        if (lighten)
+            SaveScreenPostGrid->Lighten(cell[i].hexULX, cell[i].hexULY,
+                                        COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                                        shade, 0, 0);
+        else
+            SaveScreenPostGrid->DarkenToQuarter(cell[i].hexULX, cell[i].hexULY,
+                                                COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                                                shade, 0, 0);
+    }
+}
+
+// The HD edition's pointer shadow covers the hexes the current stack would
+// stand on: the hex under the pointer, and for a two-hex stack the hex
+// behind it (left for the attacker, right for the defender), or the one on
+// the other side when that is off the field, taken or out of reach. Only
+// hexes within its reach count.
+//
+//   attacker:  [tail][hex]  or  [hex][tail]
+//   defender:  [hex][tail]  or  [tail][hex]
+//
+// False when another stack stands on the hex: its shadow is the attack's.
+bool combatManager::PointerShadowHexes(i32 hex, std::vector<i32>& hexes)
+{
+    const army* current = get_current_army();
+    if (cell[hex].HasArmy() && cell[hex].get_army() != current)
+        return false;
+    if (!iCurDrawGridShade[hex])
+        return true;
+    if (!current->Is(creatureDoubleWide)) {
+        if (!(cell[hex].attributes & hexcell::IS_BLOCKED))
+            hexes.push_back(hex);
+        return true;
+    }
+    const i32 behind = currArmyGroup == COMBAT_ATTACKER ? -1 : 1;
+    // The hex behind the pointer's first, then the one on the other side.
+    for (i32 side = 0; side < 2; side++) {
+        const i32 tail = side == 0 ? hex + behind : hex - behind;
+        const i32 column = GridX(tail);
+        if (column < COMBAT_GRID_FIRST_PLAYABLE_COLUMN
+            || column > COMBAT_GRID_LAST_PLAYABLE_COLUMN)
+            continue;
+        if (cell[tail].HasArmy() && cell[tail].get_army() != current)
+            continue;
+        if (!iCurDrawGridShade[tail])
+            continue;
+        hexes.push_back(tail < hex ? tail : hex);
+        hexes.push_back(tail < hex ? hex : tail);
+        break;
+    }
+    return true;
 }

@@ -18,6 +18,7 @@
 #include "game.h"
 #include "seerhut.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "objecttype.h"
 #include "kb.h"
 #include "misc.h"
@@ -2804,10 +2805,13 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
 // Retail bug: on a Restoration of Erathia map a Witch Hut teaches only the
 // first sixteen secondary skills, except Leadership and Necromancy. No hut
 // there has Water Magic, Earth Magic, Tactics, Offense or the others after.
+// HD+ allows every skill but Navigation, Leadership and Necromancy, as in
+// the random maps it makes.
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        tempObject->extraInfo = 0xefbf;
+        tempObject->extraInfo = gHDOptions.hdPlus ? HD_PLUS_WITCH_HUT_SKILLS
+                                                  : ROE_WITCH_HUT_SKILLS;
     } else {
         tempObject->extraInfo = read_ulong(infile);
     }
@@ -3745,8 +3749,18 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                         IX, IY, Obj->z);
                     std::vector<NewmapCell::TObjectCell>& pOnMapList = testCell->ObjectCellList;
                     std::vector<NewmapCell::TObjectCell>::const_iterator pOnMapCellInfo = pOnMapList.begin();
-                    while (pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
+                    // An object put back by a replay can meet a neighbor
+                    // that is missing from part of its area. It goes below
+                    // that neighbor. The original searched on past the end
+                    // of the cell's list and compared with whatever lay
+                    // there.
+                    while (pOnMapCellInfo != pOnMapList.end()
+                           && pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
                         ++pOnMapCellInfo;
+                    if (pOnMapCellInfo == pOnMapList.end()) {
+                        bMustCover = true;
+                        break;
+                    }
                     i32 objOnMapHeight = pOnMapCellInfo->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {
                         bMustCover = true;
@@ -3774,6 +3788,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
         && thisCell.object_type_index < Objects.size())
         Objects[thisCell.object_type_index].extraInfo = thisCell.extraInfo;
 
+    const i32 previousTrigger = thisCell.is_trigger ? thisCell.object_type_index : NO_OBJECT_INDEX;
     thisCell.object_type_index = -1;
     thisCell.IsBlocked = 0;
     if (thisCell.GroundSet == eTerrainRock)
@@ -3799,6 +3814,14 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
         const CObject& object = Objects[pos->ObjectIndex];
         const CObjectType& object_type = ObjectTypes[object.TypeID];
         if (object_type.TriggerMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
+            // A trigger cell can hold its object's own state in
+            // objectIndex: a Refugee Camp keeps the week's creature there.
+            // Recounting the cell after a neighbour is erased (a guard
+            // whose picture covers the camp's entrance) reset it to the
+            // type's value, so the camp offered Pikemen until the next
+            // week. With HD+ a recount keeps the value while the same
+            // object is still the cell's trigger.
+            const bool sameTrigger = pos->ObjectIndex == previousTrigger;
             thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.is_trigger = 1;
@@ -3806,7 +3829,8 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             // type says 0, the Pikeman. When another object that covers the
             // entrance is added or removed, such as a monster beside it, the
             // camp offers Pikemen until the next week.
-            thisCell.objectIndex = static_cast<i16>(object_type.Extra);
+            if (bSetExtraInfo || !sameTrigger || !gHDOptions.hdPlus)
+                thisCell.objectIndex = static_cast<i16>(object_type.Extra);
             if (bSetExtraInfo)
                 thisCell.extraInfo = object.extraInfo;
             return;

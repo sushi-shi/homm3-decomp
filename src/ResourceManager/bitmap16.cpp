@@ -17,6 +17,42 @@ u32 Bitmap16Bit::green_mask;
 u32 Bitmap16Bit::blue_mask;
 u32 Bitmap16Bit::red_mask;
 
+// The screen format (truecolor.h); 16-bit until the game chooses its screen.
+static bool s_trueColorScreen = false;
+
+bool TrueColorScreen()
+{
+    return s_trueColorScreen;
+}
+
+void SetTrueColorScreen(bool trueColor)
+{
+    s_trueColorScreen = trueColor;
+}
+
+// Where the channels of a screen pixel lie: the display's 16-bit masks or
+// the bytes of a 32-bit pixel.
+struct TChannelMasks {
+    u32 red;
+    u32 green;
+    u32 blue;
+};
+
+static TChannelMasks ScreenChannels()
+{
+    TChannelMasks masks;
+    if (TrueColorScreen()) {
+        masks.red = kPixel32RedMask;
+        masks.green = kPixel32GreenMask;
+        masks.blue = kPixel32BlueMask;
+    } else {
+        masks.red = Bitmap16Bit::red_mask;
+        masks.green = Bitmap16Bit::green_mask;
+        masks.blue = Bitmap16Bit::blue_mask;
+    }
+    return masks;
+}
+
 // The bias puts the rounded integer in the low 32 bits of the double.
 static i32 ftol(double d)
 {
@@ -28,7 +64,8 @@ static i32 ftol(double d)
 // Windows owns a heap buffer.
 Bitmap16Bit::Bitmap16Bit(i32 w, i32 h)
     : resource(NULL, RType_null),
-      ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2)
+      ImageSize(w * h * ScreenPixelSize()), Width(w), Height(h),
+      Pitch(w * ScreenPixelSize())
 {
     DataSize = ImageSize;
 
@@ -42,7 +79,8 @@ Bitmap16Bit::Bitmap16Bit(i32 w, i32 h)
 
 Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h)
     : resource(name, RType_bitmap16),
-      ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2),
+      ImageSize(w * h * ScreenPixelSize()), Width(w), Height(h),
+      Pitch(w * ScreenPixelSize()),
       referenced(false)
 {
     assert(w >= 0);
@@ -58,7 +96,8 @@ Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h)
 Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h,
                          const u16* data, i32 size)
     : resource(name, RType_bitmap16),
-      ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2)
+      ImageSize(w * h * ScreenPixelSize()), Width(w), Height(h),
+      Pitch(w * ScreenPixelSize())
 {
     DataSize = size ? size : ImageSize;
     map = new u16[DataSize / 2];
@@ -91,8 +130,8 @@ void Bitmap16Bit::import(i32 w, i32 h, const u16* data, i32 size)
     clear();
     Width = w;
     Height = h;
-    Pitch = w * 2;
-    ImageSize = w * h * 2;
+    Pitch = w * ScreenPixelSize();
+    ImageSize = w * h * ScreenPixelSize();
     DataSize = size ? size : ImageSize;
     map = new u16[DataSize / 2];
     if (map)
@@ -100,15 +139,15 @@ void Bitmap16Bit::import(i32 w, i32 h, const u16* data, i32 size)
     referenced = false;
 }
 
-void Bitmap16Bit::reference(i32 w, i32 h, i32 pitch, u16* data)
+void Bitmap16Bit::reference(i32 w, i32 h, i32 pitch, TScreenPixels data)
 {
     clear();
     Width = w;
     Height = h;
     Pitch = pitch;
-    ImageSize = w * h * 2;
+    ImageSize = w * h * ScreenPixelSize();
     DataSize = ImageSize;
-    map = data;
+    map = data.As16();
     referenced = true;
 }
 
@@ -161,10 +200,45 @@ i32 Bitmap16Bit::importPCXFile(const char* filename)
     return 0;
 }
 
+// The pixel loops below are written once for both screen formats: the
+// pixel type is TPixel16 or TPixel32, and the masks are the display's or
+// the 32-bit format's bytes.
+
+template <class TPixel>
+static void CopyRows(const TPixel* src, i32 spitch, TPixel* dst, i32 dpitch,
+                     i32 sw, i32 sh, bool alpha)
+{
+    // With alpha enabled, pixel value 1 leaves the destination intact.
+    if (alpha) {
+        for (i32 row = 0; row < sh; ++row) {
+            TPixel* out = dst;
+            const TPixel* in = src;
+            for (i32 col = 0; col < sw; ++col) {
+                if (*in != static_cast<TPixel>(alpha))
+                    *out = *in;
+                ++in;
+                ++out;
+            }
+            src = reinterpret_cast<const TPixel*>(
+                reinterpret_cast<const u8*>(src) + spitch);
+            dst = reinterpret_cast<TPixel*>(
+                reinterpret_cast<u8*>(dst) + dpitch);
+        }
+    } else {
+        for (i32 row = 0; row < sh; ++row) {
+            memcpy(dst, src, sw * sizeof(TPixel));
+            src = reinterpret_cast<const TPixel*>(
+                reinterpret_cast<const u8*>(src) + spitch);
+            dst = reinterpret_cast<TPixel*>(
+                reinterpret_cast<u8*>(dst) + dpitch);
+        }
+    }
+}
+
 // Clip against the destination. At the left and top edges, skip the
 // corresponding source pixels.
 void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
-                       u16* dst, i32 dx, i32 dy, i32 dw,
+                       TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                        i32 dh, i32 dpitch, bool alpha) const
 {
     if (dx < 0) {
@@ -184,36 +258,11 @@ void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
     if (sw <= 0 || sh <= 0)
         return;
 
-    const u16* src = GetMap(sx, sy);
-    dst = reinterpret_cast<u16*>(
-        reinterpret_cast<u8*>(dst) + dy * dpitch
-        + dx * sizeof(u16));
-
-    // With alpha enabled, pixel value 1 leaves the destination intact.
-    if (alpha) {
-        for (i32 row = 0; row < sh; ++row) {
-            u16* out = dst;
-            const u16* in = src;
-            for (i32 col = 0; col < sw; ++col) {
-                if (*in != static_cast<u16>(alpha))
-                    *out = *in;
-                ++in;
-                ++out;
-            }
-            src = reinterpret_cast<const u16*>(
-                reinterpret_cast<const u8*>(src) + Pitch);
-            dst = reinterpret_cast<u16*>(
-                reinterpret_cast<u8*>(dst) + dpitch);
-        }
-    } else {
-        for (i32 row = 0; row < sh; ++row) {
-            memcpy(dst, src, sw * sizeof(u16));
-            src = reinterpret_cast<const u16*>(
-                reinterpret_cast<const u8*>(src) + Pitch);
-            dst = reinterpret_cast<u16*>(
-                reinterpret_cast<u8*>(dst) + dpitch);
-        }
-    }
+    const TScreenPixels first = dst.At(dx, dy, dpitch);
+    if (TrueColorScreen())
+        CopyRows(GetMap32(sx, sy), Pitch, first.As32(), dpitch, sw, sh, alpha);
+    else
+        CopyRows(GetMap(sx, sy), Pitch, first.As16(), dpitch, sw, sh, alpha);
 }
 
 // A negative source origin leaves the leading destination pixels alone.
@@ -245,18 +294,46 @@ void Bitmap16Bit::Grab(const u16* src, i32 sx, i32 sy,
 
     u8* dst = reinterpret_cast<u8*>(GetMap(dx, dy));
     const u8* source = reinterpret_cast<const u8*>(src)
-                                + sy * spitch + sx * sizeof(u16);
+                                + sy * spitch + sx * ScreenPixelSize();
     for (i32 row = 0; row < h; ++row) {
-        memcpy(dst, source, w * sizeof(u16));
+        memcpy(dst, source, w * ScreenPixelSize());
         dst += Pitch;
         source += spitch;
     }
 }
 
+template <class TPixel>
+static void FillRows(TPixel* dst, i32 pitch, i32 w, i32 h, TPixel color)
+{
+    for (i32 row = 0; row < h; ++row) {
+        TPixel* pixel = dst;
+        for (i32 col = 0; col < w; ++col)
+            *pixel++ = color;
+        dst = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(dst) + pitch);
+    }
+}
+
 // The rectangle operations clip the right and bottom edges only.
 // The final row advance can leave an unused pointer beyond the bitmap.
+//
+// In the 32-bit format the rectangle is clipped at the left and top as
+// well, and the colour is stored as it is, not widened: black and the
+// transparent key 1 come out as meant, any other 16-bit colour shows as
+// a dark blue-green. The HD edition's true colour fills so, and the game
+// keeps its look.
 void Bitmap16Bit::FillRect(i32 x, i32 y, i32 w, i32 h, u16 color)
 {
+    if (TrueColorScreen()) {
+        if (x < 0) {
+            w += x;
+            x = 0;
+        }
+        if (y < 0) {
+            h += y;
+            y = 0;
+        }
+    }
     if (w > Width - x)
         w = Width - x;
     if (h > Height - y)
@@ -264,17 +341,34 @@ void Bitmap16Bit::FillRect(i32 x, i32 y, i32 w, i32 h, u16 color)
     if (!w || !h)
         return;
 
-    u16* dst = GetMap(x, y);
+    if (TrueColorScreen()) {
+        if (w < 0 || h < 0)
+            return;
+        FillRows(GetMap32(x, y), Pitch, w, h, static_cast<TPixel32>(color));
+    } else {
+        FillRows(GetMap(x, y), Pitch, w, h, color);
+    }
+}
+
+template <class TPixel>
+static void FrameRows(TPixel* dst, i32 pitch, i32 w, i32 h, TPixel color)
+{
     for (i32 row = 0; row < h; ++row) {
-        u16* pixel = dst;
-        for (i32 col = 0; col < w; ++col)
-            *pixel++ = color;
-        dst = reinterpret_cast<u16*>(
-            reinterpret_cast<u8*>(dst) + Pitch);
+        TPixel* pixel = dst;
+        if (row == 0 || row == h - 1) {
+            for (i32 col = 0; col < w; ++col)
+                *pixel++ = color;
+        } else {
+            pixel[0] = color;
+            pixel[w - 1] = color;
+        }
+        dst = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(dst) + pitch);
     }
 }
 
 // Only the first and last pixels of an interior row belong to the frame.
+// The 16-bit colour is RGB565 in the 32-bit format and widened.
 void Bitmap16Bit::FrameRect(i32 x, i32 y, i32 w, i32 h,
                             u16 color)
 {
@@ -285,51 +379,88 @@ void Bitmap16Bit::FrameRect(i32 x, i32 y, i32 w, i32 h,
     if (!w || !h)
         return;
 
-    u16* dst = GetMap(x, y);
-    for (i32 row = 0; row < h; ++row) {
-        u16* pixel = dst;
-        if (row == 0 || row == h - 1) {
-            for (i32 col = 0; col < w; ++col)
-                *pixel++ = color;
-        } else {
-            pixel[0] = color;
-            pixel[w - 1] = color;
+    if (TrueColorScreen())
+        FrameRows(GetMap32(x, y), Pitch, w, h, Pixel32FromRGB565(color));
+    else
+        FrameRows(GetMap(x, y), Pitch, w, h, color);
+}
+
+// Halve the three channels of every pixel together.
+template <class TPixel>
+static void DarkenRows(TPixel* row, i32 pitch, i32 w, i32 h,
+                       u32 shift_mask)
+{
+    for (i32 iy = 0; iy < h; ++iy) {
+        TPixel* pixel = row;
+        for (i32 ix = 0; ix < w; ++ix) {
+            *pixel = static_cast<TPixel>((*pixel >> 1) & shift_mask);
+            ++pixel;
         }
-        dst = reinterpret_cast<u16*>(
-            reinterpret_cast<u8*>(dst) + Pitch);
+
+        row = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(row) + pitch);
     }
 }
 
-// Halve the three channels together.
+// The mask of a halved pixel: each channel loses its top bit.
+static u32 HalvingMask()
+{
+    if (TrueColorScreen())
+        return kPixel32HalfMask;
+    return (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
+        | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 1))
+        | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 1));
+}
+
+// Halve the three channels together. The rectangle is clipped at all four
+// edges; the original clipped only the right and bottom edges and wrote
+// before the bitmap for a rectangle starting left of or above it.
 void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h)
 {
+    if (x < 0) {
+        w += x;
+        x = 0;
+    }
+    if (y < 0) {
+        h += y;
+        y = 0;
+    }
     if (w > Width - x)
         w = Width - x;
     if (h > Height - y)
         h = Height - y;
 
-    if (!w || !h)
+    if (w <= 0 || h <= 0)
         return;
     const draw_probe::SeeThrough watched(
         "Darken", draw_probe::PROBE_SHADOW, NULL, x, y,
         GetMap(), GetPitch(), x, y, w, h, GetWidth(), GetHeight());
 
-    u32 shift_mask =
-        (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
-        | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 1))
-        | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 1));
-    u16* row = GetMap(x, y);
+    u32 shift_mask = HalvingMask();
+    if (TrueColorScreen())
+        DarkenRows(GetMap32(x, y), Pitch, w, h, shift_mask);
+    else
+        DarkenRows(GetMap(x, y), Pitch, w, h, shift_mask);
+}
 
+template <class TPixel>
+static void DarkenMaskedRows(TPixel* row, i32 pitch, i32 w, i32 h,
+                             const Bitmap816* mask, u8* maskRow,
+                             u32 shift_mask)
+{
     for (i32 iy = 0; iy < h; ++iy) {
-        u16* pixel = row;
+        u8* maskPixel = maskRow;
+        TPixel* pixel = row;
         for (i32 ix = 0; ix < w; ++ix) {
-            *pixel = static_cast<u16>(
-                (*pixel >> 1) & shift_mask);
+            if (*maskPixel) {
+                *pixel = static_cast<TPixel>((*pixel >> 1) & shift_mask);
+            }
+            ++maskPixel;
             ++pixel;
         }
-
-        row = reinterpret_cast<u16*>(
-            reinterpret_cast<u8*>(row) + Pitch);
+        maskRow += mask->GetPitch();
+        row = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(row) + pitch);
     }
 }
 
@@ -349,33 +480,143 @@ void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
         "Darken", draw_probe::PROBE_SHADOW, mask, x, y,
         GetMap(), GetPitch(), x, y, w, h, GetWidth(), GetHeight());
 
-    u32 shift_mask =
-        (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
-        | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 1))
-        | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 1));
+    u32 shift_mask = HalvingMask();
     u8* maskRow = mask->GetMap(sx, sy);
-    u16* row = GetMap(x, y);
+    if (TrueColorScreen()) {
+        DarkenMaskedRows(GetMap32(x, y), Pitch, w, h, mask, maskRow,
+                         shift_mask);
+    } else {
+        DarkenMaskedRows(GetMap(x, y), Pitch, w, h, mask, maskRow,
+                         shift_mask);
+    }
+}
 
+// A pixel at a quarter of its brightness, or lightened to five eighths of
+// its colour and three eighths white, channel by channel. The 16-bit
+// channels follow the display's masks.
+static u32 QuarteringMask()
+{
+    return (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 2))
+        | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 2))
+        | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 2));
+}
+
+const u32 LIGHTEN_COLOR_EIGHTHS = 5;
+const u32 LIGHTEN_WHITE_EIGHTHS = 3;
+const i32 LIGHTEN_EIGHTHS_SHIFT = 3;
+
+static u16 LightenedPixel(u32 pixel)
+{
+    const u32 masks[kColorChannels] = {
+        Bitmap16Bit::red_mask, Bitmap16Bit::green_mask, Bitmap16Bit::blue_mask
+    };
+    u32 result = 0;
+    for (i32 channel = 0; channel < kColorChannels; ++channel) {
+        const u32 mask = masks[channel];
+        result |= (((pixel & mask) * LIGHTEN_COLOR_EIGHTHS + mask * LIGHTEN_WHITE_EIGHTHS)
+                   >> LIGHTEN_EIGHTHS_SHIFT) & mask;
+    }
+    return static_cast<u16>(result);
+}
+
+static TPixel32 LightenedPixel32(TPixel32 pixel)
+{
+    TPixel32 result = 0;
+    for (i32 shift = 0; shift < kPixel32ColorBits; shift += kPixel32ChannelBits) {
+        const TPixel32 channel = (pixel >> shift) & kPixel32ChannelMask;
+        result |= ((channel * LIGHTEN_COLOR_EIGHTHS
+                    + kPixel32ChannelMask * LIGHTEN_WHITE_EIGHTHS)
+                   >> LIGHTEN_EIGHTHS_SHIFT) << shift;
+    }
+    return result;
+}
+
+template <class TPixel>
+static void ShadeMaskedRows(TPixel* row, i32 pitch, i32 w, i32 h,
+                            const u8* maskRow, i32 maskPitch,
+                            bool lighten)
+{
+    const u32 quarterMask = sizeof(TPixel) == sizeof(TPixel32)
+        ? kPixel32QuarterMask : QuarteringMask();
     for (i32 iy = 0; iy < h; ++iy) {
-        u8* maskPixel = maskRow;
-        u16* pixel = row;
+        const u8* maskPixel = maskRow;
+        TPixel* pixel = row;
         for (i32 ix = 0; ix < w; ++ix) {
             if (*maskPixel) {
-                *pixel = static_cast<u16>(
-                    (*pixel >> 1) & shift_mask);
+                if (!lighten)
+                    *pixel = static_cast<TPixel>((*pixel >> 2) & quarterMask);
+                else if (sizeof(TPixel) == sizeof(TPixel32))
+                    *pixel = static_cast<TPixel>(LightenedPixel32(*pixel));
+                else
+                    *pixel = static_cast<TPixel>(LightenedPixel(*pixel));
             }
             ++maskPixel;
             ++pixel;
         }
-        maskRow += mask->GetPitch();
-        row = reinterpret_cast<u16*>(
-            reinterpret_cast<u8*>(row) + Pitch);
+        maskRow += maskPitch;
+        row = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(row) + pitch);
     }
 }
 
+void Bitmap16Bit::ShadeMasked(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
+                              i32 sx, i32 sy, bool lighten)
+{
+    if (x < 0) {
+        w += x;
+        sx -= x;
+        x = 0;
+    }
+    if (y < 0) {
+        h += y;
+        sy -= y;
+        y = 0;
+    }
+    if (w > Width - x)
+        w = Width - x;
+    if (h > Height - y)
+        h = Height - y;
+    if (w > mask->GetWidth() - sx)
+        w = mask->GetWidth() - sx;
+    if (h > mask->GetHeight() - sy)
+        h = mask->GetHeight() - sy;
+    if (w <= 0 || h <= 0)
+        return;
+
+    const u8* maskRow = mask->GetMap(sx, sy);
+    if (TrueColorScreen())
+        ShadeMaskedRows(GetMap32(x, y), Pitch, w, h, maskRow, mask->GetPitch(), lighten);
+    else
+        ShadeMaskedRows(GetMap(x, y), Pitch, w, h, maskRow, mask->GetPitch(), lighten);
+}
+
+void Bitmap16Bit::DarkenToQuarter(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
+                                  i32 sx, i32 sy)
+{
+    ShadeMasked(x, y, w, h, mask, sx, sy, false);
+}
+
+void Bitmap16Bit::Lighten(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
+                          i32 sx, i32 sy)
+{
+    ShadeMasked(x, y, w, h, mask, sx, sy, true);
+}
+
+// In the 32-bit format the area turns grey instead (the brightest channel
+// of each pixel in all three): the HD edition's true colour reads the
+// 16-bit colour as if it were a 32-bit one and passes its hue and
+// saturation on as whole numbers, which leaves a saturation of zero. The
+// game keeps that look.
 void Bitmap16Bit::Colorize(i32 x, i32 y, i32 width, i32 height,
                            u16 color)
 {
+    if (TrueColorScreen()) {
+        const float anyHue = 0.0f;
+        const float noSaturation = 0.0f;
+        Colorize(x, y, width, height, anyHue, noSaturation);
+        return;
+    }
+
     float redLevel = static_cast<float>(color & Bitmap16Bit::red_mask)
                        / static_cast<float>(Bitmap16Bit::red_mask);
     float greenLevel = static_cast<float>(color & Bitmap16Bit::green_mask)
@@ -417,37 +658,24 @@ void Bitmap16Bit::Colorize(i32 x, i32 y, i32 width, i32 height,
     Colorize(x, y, width, height, hue, saturation);
 }
 
-// Keep each pixel's brightness while replacing its hue and saturation.
-// Scale the packed channels to a common range before taking their maximum.
-void Bitmap16Bit::Colorize(i32 x, i32 y, i32 w, i32 h, float hue,
-                           float saturation)
+template <class TPixel>
+static void ColorizeRows(TPixel* row, i32 pitch, i32 w, i32 h,
+                         const TChannelMasks& mask, float hue,
+                         float saturation)
 {
-    if (w > Width - x)
-        w = Width - x;
-    if (h > Height - y)
-        h = Height - y;
-
-    if (!w || !h)
-        return;
-
     const u32 red_norm =
-        std::numeric_limits<i32>::max() / Bitmap16Bit::red_mask;
+        std::numeric_limits<i32>::max() / mask.red;
     const u32 green_norm =
-        std::numeric_limits<i32>::max() / Bitmap16Bit::green_mask;
+        std::numeric_limits<i32>::max() / mask.green;
     const u32 blue_norm =
-        std::numeric_limits<i32>::max() / Bitmap16Bit::blue_mask;
-
-    u16* row = GetMap(x, y);
+        std::numeric_limits<i32>::max() / mask.blue;
 
     for (i32 i = 0; i < h; ++i) {
-        u16* pixel = row;
+        TPixel* pixel = row;
         for (i32 j = 0; j < w; ++j) {
-            u32 r =
-                (*pixel & Bitmap16Bit::red_mask) * red_norm;
-            u32 g =
-                (*pixel & Bitmap16Bit::green_mask) * green_norm;
-            u32 b =
-                (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
+            u32 r = (*pixel & mask.red) * red_norm;
+            u32 g = (*pixel & mask.green) * green_norm;
+            u32 b = (*pixel & mask.blue) * blue_norm;
 
             const float v = static_cast<float>(strongest(r, g, b));
             const float f =
@@ -489,14 +717,59 @@ void Bitmap16Bit::Colorize(i32 x, i32 y, i32 w, i32 h, float hue,
                 break;
             }
 
-            *pixel = static_cast<u16>(
-                ((r / red_norm) & Bitmap16Bit::red_mask)
-                | ((g / green_norm) & Bitmap16Bit::green_mask)
-                | ((b / blue_norm) & Bitmap16Bit::blue_mask));
+            *pixel = static_cast<TPixel>(
+                ((r / red_norm) & mask.red)
+                | ((g / green_norm) & mask.green)
+                | ((b / blue_norm) & mask.blue));
             ++pixel;
         }
-        row = reinterpret_cast<u16*>(
-            reinterpret_cast<u8*>(row) + Pitch);
+        row = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(row) + pitch);
+    }
+}
+
+// Keep each pixel's brightness while replacing its hue and saturation.
+// Scale the packed channels to a common range before taking their maximum.
+void Bitmap16Bit::Colorize(i32 x, i32 y, i32 w, i32 h, float hue,
+                           float saturation)
+{
+    if (w > Width - x)
+        w = Width - x;
+    if (h > Height - y)
+        h = Height - y;
+
+    if (!w || !h)
+        return;
+
+    const TChannelMasks mask = ScreenChannels();
+    if (TrueColorScreen())
+        ColorizeRows(GetMap32(x, y), Pitch, w, h, mask, hue, saturation);
+    else
+        ColorizeRows(GetMap(x, y), Pitch, w, h, mask, hue, saturation);
+}
+
+template <class TPixel>
+static void GrayRows(TPixel* row, i32 pitch, i32 w, i32 h,
+                     const TChannelMasks& mask)
+{
+    const u32 red_norm = std::numeric_limits<i32>::max() / mask.red;
+    const u32 green_norm = std::numeric_limits<i32>::max() / mask.green;
+    const u32 blue_norm = std::numeric_limits<i32>::max() / mask.blue;
+    for (i32 i = 0; i < h; ++i) {
+        TPixel* pixel = row;
+        for (i32 j = 0; j < w; ++j) {
+            u32 r = (*pixel & mask.red) * red_norm;
+            u32 g = (*pixel & mask.green) * green_norm;
+            u32 b = (*pixel & mask.blue) * blue_norm;
+            u32 gray = strongest(r, g, b);
+            *pixel = static_cast<TPixel>(
+                ((gray / red_norm) & mask.red) |
+                ((gray / green_norm) & mask.green) |
+                ((gray / blue_norm) & mask.blue));
+            ++pixel;
+        }
+        row = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(row) + pitch);
     }
 }
 
@@ -509,27 +782,26 @@ void Bitmap16Bit::Gray(i32 x, i32 y, i32 w, i32 h)
     if (!w || !h)
         return;
 
-    const u32 red_norm = std::numeric_limits<i32>::max() / Bitmap16Bit::red_mask;
-    const u32 green_norm = std::numeric_limits<i32>::max() / Bitmap16Bit::green_mask;
-    const u32 blue_norm = std::numeric_limits<i32>::max() / Bitmap16Bit::blue_mask;
-    u16* row = GetMap(x, y);
-    for (i32 i = 0; i < h; ++i) {
-        u16* pixel = row;
-        for (i32 j = 0; j < w; ++j) {
-            u32 r = (*pixel & Bitmap16Bit::red_mask) * red_norm;
-            u32 g = (*pixel & Bitmap16Bit::green_mask) * green_norm;
-            u32 b = (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
-            u32 gray = strongest(r, g, b);
-            *pixel = static_cast<u16>(
-                ((gray / red_norm) & Bitmap16Bit::red_mask) |
-                ((gray / green_norm) & Bitmap16Bit::green_mask) |
-                ((gray / blue_norm) & Bitmap16Bit::blue_mask));
-            ++pixel;
-        }
-        row = reinterpret_cast<u16*>(
-            reinterpret_cast<u8*>(row) + Pitch);
-    }
+    const TChannelMasks mask = ScreenChannels();
+    if (TrueColorScreen())
+        GrayRows(GetMap32(x, y), Pitch, w, h, mask);
+    else
+        GrayRows(GetMap(x, y), Pitch, w, h, mask);
 }
+
+// Add one sample's channels to the sums.
+template <class TPixel>
+static inline void AddSample(TPixel color, const TChannelMasks& mask,
+                             u32& r, u32& g,
+                             u32& b)
+{
+    r += color & mask.red;
+    g += color & mask.green;
+    b += color & mask.blue;
+}
+
+// The samples of a whole cross, see below.
+const u32 BLUR_SAMPLES = 16;
 
 // Average the four neighbors in each direction, skipping the center and
 // any samples beyond the source edges.
@@ -543,6 +815,120 @@ void Bitmap16Bit::Gray(i32 x, i32 y, i32 w, i32 h)
 //     #
 //     #
 //     #
+template <class TPixel>
+static void BlurRows(TPixel* dst_row, i32 pitch, const TPixel* src_row,
+                     i32 sp, i32 sx, i32 sy, i32 sw, i32 sh, i32 w, i32 h,
+                     const TChannelMasks& mask)
+{
+    for (i32 y = 0; y < h; ++y) {
+        TPixel* d = dst_row;
+        const TPixel* s = src_row;
+        for (i32 x = 0; x < w; ++x) {
+            u32 r = 0;
+            u32 g = 0;
+            u32 b = 0;
+            i32 spp = sp / static_cast<i32>(sizeof(TPixel));
+            if (sx + x >= 4 && sx + x < sw - 4 &&
+                sy + y >= 4 && sy + y < sh - 4) {
+                AddSample(s[-4], mask, r, g, b);
+                AddSample(s[-3], mask, r, g, b);
+                AddSample(s[-2], mask, r, g, b);
+                AddSample(s[-1], mask, r, g, b);
+                AddSample(s[1], mask, r, g, b);
+                AddSample(s[2], mask, r, g, b);
+                AddSample(s[3], mask, r, g, b);
+                AddSample(s[4], mask, r, g, b);
+                AddSample(*(s - spp * 4), mask, r, g, b);
+                AddSample(*(s - spp * 3), mask, r, g, b);
+                AddSample(*(s - spp * 2), mask, r, g, b);
+                AddSample(*(s - spp), mask, r, g, b);
+                AddSample(s[spp], mask, r, g, b);
+                AddSample(s[spp * 2], mask, r, g, b);
+                AddSample(s[spp * 3], mask, r, g, b);
+                AddSample(s[spp * 4], mask, r, g, b);
+                r = (r / BLUR_SAMPLES) & mask.red;
+                g = (g / BLUR_SAMPLES) & mask.green;
+                b = (b / BLUR_SAMPLES) & mask.blue;
+            } else {
+                i32 count = 0;
+                if (sx + x - 4 >= 0) {
+                    AddSample(s[-4], mask, r, g, b);
+                    ++count;
+                }
+                if (sx + x - 3 >= 0) {
+                    AddSample(s[-3], mask, r, g, b);
+                    ++count;
+                }
+                if (sx + x - 2 >= 0) {
+                    AddSample(s[-2], mask, r, g, b);
+                    ++count;
+                }
+                if (sx + x - 1 >= 0) {
+                    AddSample(s[-1], mask, r, g, b);
+                    ++count;
+                }
+                if (sx + x + 1 < sw) {
+                    AddSample(s[1], mask, r, g, b);
+                    ++count;
+                }
+                if (sx + x + 2 < sw) {
+                    AddSample(s[2], mask, r, g, b);
+                    ++count;
+                }
+                if (sx + x + 3 < sw) {
+                    AddSample(s[3], mask, r, g, b);
+                    ++count;
+                }
+                if (sx + x + 4 < sw) {
+                    AddSample(s[4], mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y - 4 >= 0) {
+                    AddSample(*(s - spp * 4), mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y - 3 >= 0) {
+                    AddSample(*(s - spp * 3), mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y - 2 >= 0) {
+                    AddSample(*(s - spp * 2), mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y - 1 >= 0) {
+                    AddSample(*(s - spp), mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y + 1 < sh) {
+                    AddSample(s[spp], mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y + 2 < sh) {
+                    AddSample(s[spp * 2], mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y + 3 < sh) {
+                    AddSample(s[spp * 3], mask, r, g, b);
+                    ++count;
+                }
+                if (sy + y + 4 < sh) {
+                    AddSample(s[spp * 4], mask, r, g, b);
+                    ++count;
+                }
+                r = (r / count) & mask.red;
+                g = (g / count) & mask.green;
+                b = (b / count) & mask.blue;
+            }
+            *d++ = static_cast<TPixel>(r | g | b);
+            ++s;
+        }
+        src_row = reinterpret_cast<const TPixel*>(
+            reinterpret_cast<const u8*>(src_row) + sp);
+        dst_row = reinterpret_cast<TPixel*>(
+            reinterpret_cast<u8*>(dst_row) + pitch);
+    }
+}
+
 void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, i32 sx, i32 sy)
 {
     i32 w = Width;
@@ -555,227 +941,12 @@ void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, i32 sx, i32 sy)
     if (h > sh - sy)
         h = sh - sy;
 
-    u16* dst_row = map;
-    const u16* src_row = src->GetMap(sx, sy);
-    for (i32 y = 0; y < h; ++y) {
-        u16* d = dst_row;
-        const u16* s = src_row;
-        for (i32 x = 0; x < w; ++x) {
-            u32 r = 0;
-            u32 g = 0;
-            u32 b = 0;
-            i32 spp = sp / 2;
-            if (sx + x >= 4 && sx + x < sw - 4 &&
-                sy + y >= 4 && sy + y < sh - 4) {
-                u16 color;
-                color = s[-4];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[-3];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[-2];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[-1];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[1];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[2];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[3];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[4];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = *(s - spp * 4);
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = *(s - spp * 3);
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = *(s - spp * 2);
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = *(s - spp);
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[spp];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[spp * 2];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[spp * 3];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                color = s[spp * 4];
-                r += color & Bitmap16Bit::red_mask;
-                g += color & Bitmap16Bit::green_mask;
-                b += color & Bitmap16Bit::blue_mask;
-
-                r = (r / 16) & Bitmap16Bit::red_mask;
-                g = (g / 16) & Bitmap16Bit::green_mask;
-                b = (b / 16) & Bitmap16Bit::blue_mask;
-            } else {
-                i32 count = 0;
-                u16 color;
-                if (sx + x - 4 >= 0) {
-                    color = s[-4];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sx + x - 3 >= 0) {
-                    color = s[-3];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sx + x - 2 >= 0) {
-                    color = s[-2];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sx + x - 1 >= 0) {
-                    color = s[-1];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sx + x + 1 < sw) {
-                    color = s[1];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sx + x + 2 < sw) {
-                    color = s[2];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sx + x + 3 < sw) {
-                    color = s[3];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sx + x + 4 < sw) {
-                    color = s[4];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y - 4 >= 0) {
-                    color = *(s - spp * 4);
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y - 3 >= 0) {
-                    color = *(s - spp * 3);
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y - 2 >= 0) {
-                    color = *(s - spp * 2);
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y - 1 >= 0) {
-                    color = *(s - spp);
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y + 1 < sh) {
-                    color = s[spp];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y + 2 < sh) {
-                    color = s[spp * 2];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y + 3 < sh) {
-                    color = s[spp * 3];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                if (sy + y + 4 < sh) {
-                    color = s[spp * 4];
-                    r += color & Bitmap16Bit::red_mask;
-                    g += color & Bitmap16Bit::green_mask;
-                    b += color & Bitmap16Bit::blue_mask;
-                    ++count;
-                }
-                r = (r / count) & Bitmap16Bit::red_mask;
-                g = (g / count) & Bitmap16Bit::green_mask;
-                b = (b / count) & Bitmap16Bit::blue_mask;
-            }
-            *d++ = static_cast<u16>(r | g | b);
-            ++s;
-        }
-        src_row = reinterpret_cast<const u16*>(
-            reinterpret_cast<const u8*>(src_row) + sp);
-        dst_row = reinterpret_cast<u16*>(
-            reinterpret_cast<u8*>(dst_row) + Pitch);
+    const TChannelMasks mask = ScreenChannels();
+    if (TrueColorScreen()) {
+        BlurRows(GetMap32(), Pitch, src->GetMap32(sx, sy), sp,
+                 sx, sy, sw, sh, w, h, mask);
+    } else {
+        BlurRows(GetMap(), Pitch, src->GetMap(sx, sy), sp,
+                 sx, sy, sw, sh, w, h, mask);
     }
 }

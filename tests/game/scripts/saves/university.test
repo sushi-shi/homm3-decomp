@@ -1,0 +1,13 @@
+# The saved game of the test university: a Conflux with every building,
+# visited by the hero.
+include common/to-map
+setup town 8
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/save-game

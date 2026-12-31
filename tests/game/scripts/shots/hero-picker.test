@@ -1,0 +1,21 @@
+# The town and hero picker of Advanced Options (docs/hd-menus.md) on the
+# smallest screen: the Tower's heroes, for a new random map.
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+key a
+wait idle 1000
+# The first seat's town picture, then the Tower.
+click 215 146
+wait idle 500
+click 207 162
+wait idle 500
+dump frame hero-picker
+quit

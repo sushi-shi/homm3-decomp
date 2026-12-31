@@ -1,0 +1,29 @@
+# Dismissing the visiting hero from the town screen (HD+, docs/hd-town.md).
+include common/to-map
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+click 270 515
+wait idle 500
+click 270 515
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero-screen
+key d
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+dump frame town
+key esc
+wait window TAdventureMapWindow
+wait idle 1000
+dump frame map
+key k
+wait window TOverviewWindow
+wait idle 1000
+dump frame overview
+quit

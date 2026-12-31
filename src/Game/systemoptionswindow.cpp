@@ -9,6 +9,9 @@
 #include "cmbtmgr.h"
 #include "exec.h"
 #include "game.h"
+#include "gamefolders.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "language.h"
@@ -26,6 +29,12 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
+#include "smackmgr.h"
+#include "Platform/Folder.h"
+
+static const i32 OPTIONS_WIDTH = 481;
+static const i32 OPTIONS_HEIGHT = 487;
 
 // When this window opens, the adventure screen's status line shows a copy
 // of one of the adventure window's help texts, the hint of the button that
@@ -47,8 +56,23 @@ static i32 shownAdventureHelp()
 // The options menu applies changes as the player makes them. DoModal
 // writes the preferences when the window closes and sends any change
 // to Quick Combat to the other players.
+// With HD+ the quick combat box is the HD edition's own setting
+// (HD.QuickCombat), which every battle copies into the game's; changing
+// it tells no other player.
+static bool HDQuickCombatSetting()
+{
+    return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+static i32 QuickCombatShown()
+{
+    return HDQuickCombatSetting() ? gHDOptions.quickCombat : gConfig.QuickCombat;
+}
+
 TSystemOptionsWindow::TSystemOptionsWindow()
-    : CAdvPopup(159, 56, 481, 487,
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - OPTIONS_WIDTH) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - OPTIONS_HEIGHT) / 2,
+                OPTIONS_WIDTH, OPTIONS_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       bPrefsChanged(false),
       m_adventureHelp(shownAdventureHelp()),
@@ -175,9 +199,16 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     Widgets.push_back(label(
         282, 183, 182, 24, GENERAL_TEXT_TOWN_BUILDING_OUTLINES, "medfont.fnt",
         font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(label(
-        282, 215, 182, 24, GENERAL_TEXT_SPELL_BOOK_ANIMATION, "medfont.fnt",
-        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    // The HD edition puts "Show object messages" in the place of the spell
+    // book animation (UI.AdvMgr.SkipMapMsgs, read by the adventure map).
+    if (gHDOptions.active)
+        Widgets.push_back(new textWidget(
+            282, 215, 182, 24, HDText("ShowMapMsgs", "Show object messages"),
+            "medfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
+    else
+        Widgets.push_back(label(
+            282, 215, 182, 24, GENERAL_TEXT_SPELL_BOOK_ANIMATION, "medfont.fnt",
+            font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
 
     // The port's language switch, below the check boxes: the name of the
     // selected language on a plain leather button, between the arrows of
@@ -245,7 +276,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, gConfig.MoveReminder);
         GetWidget(QUICK_COMBAT_ID)->send_message(
-            widget::WIDGET_SET_ICON_FRAME, gConfig.QuickCombat);
+            widget::WIDGET_SET_ICON_FRAME, QuickCombatShown());
     } else {
         GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, 0);
@@ -266,7 +297,8 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     GetWidget(TOWN_OUTLINES_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.TownOutlines);
     GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
+        widget::WIDGET_SET_ICON_FRAME,
+        gHDOptions.active ? !gHDOptions.skipMapMessages : gConfig.AnimateSpellBook);
 
     for (i = WINDOW_SCROLL_SLOW; i <= WINDOW_SCROLL_FAST;
          ++i)
@@ -379,6 +411,17 @@ void TSystemOptionsWindow::DoModal()
     }
 }
 
+// The HD edition refuses a restart outside campaigns when the map's file
+// is gone (the game would end the running game and then fail to read the
+// map), and keeps the window open.
+static bool RestartMapMissing()
+{
+    if (!gHDOptions.active || !kHDMiscChecks || gbInCampaign)
+        return false;
+    const std::string map = FolderPath(gpGame->sSetup.m_path, gpGame->sSetup.cFilename);
+    return !platform::fileExists(map.c_str());
+}
+
 // The local prefsChanged requests an immediate redraw. bPrefsChanged
 // remembers that something changed during the entire dialog.
 i32 TSystemOptionsWindow::WindowHandler(message& msg)
@@ -398,7 +441,10 @@ i32 TSystemOptionsWindow::WindowHandler(message& msg)
             msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
             i32 helpID = convertID2HelpID(msg.codeY);
-            if (helpID >= 0)
+            if (msg.codeY == ANIMATE_SPELLBOOK_ID && gHDOptions.active)
+                NormalDialog(HDText("ShowMapMsgs", "Show object messages"),
+                             NORMAL_DIALOG_POPUP);
+            else if (helpID >= 0)
                 NormalDialog(gSystemOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     }
@@ -424,7 +470,12 @@ i32 TSystemOptionsWindow::WindowHandler(message& msg)
         }
         case widget::WIDGET_DESELECT:
         {
-            if (msg.codeY == TMainMenu::LOAD_GAME_ID
+            if (msg.codeY == TMainMenu::RESTART_ID && RestartMapMissing())
+            {
+                NormalDialog(HDText("NoRestart", "Map file not found.\nCannot restart!"),
+                             NORMAL_DIALOG_DEFAULT);
+            }
+            else if (msg.codeY == TMainMenu::LOAD_GAME_ID
                 || msg.codeY == TMainMenu::MAIN_MENU_ID
                 || msg.codeY == TMainMenu::QUIT_ID)
             {
@@ -618,6 +669,13 @@ i32 TSystemOptionsWindow::WindowHandler(message& msg)
                     bPrefsChanged = true;
                     break;
                 case QUICK_COMBAT_ID:
+                    if (HDQuickCombatSetting()) {
+                        gHDOptions.SetQuickCombat(!gHDOptions.quickCombat);
+                        GetWidget(QUICK_COMBAT_ID)
+                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                          gHDOptions.quickCombat);
+                        break;
+                    }
                     gConfig.QuickCombat ^= 1;
                     GetWidget(QUICK_COMBAT_ID)
                         ->send_message(widget::WIDGET_SET_ICON_FRAME,
@@ -642,6 +700,13 @@ i32 TSystemOptionsWindow::WindowHandler(message& msg)
                     bPrefsChanged = true;
                     break;
                 case ANIMATE_SPELLBOOK_ID:
+                    if (gHDOptions.active) {
+                        gHDOptions.SetSkipMapMessages(!gHDOptions.skipMapMessages);
+                        GetWidget(ANIMATE_SPELLBOOK_ID)
+                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                          !gHDOptions.skipMapMessages);
+                        break;
+                    }
                     gConfig.AnimateSpellBook ^= 1;
                     GetWidget(ANIMATE_SPELLBOOK_ID)
                         ->send_message(widget::WIDGET_SET_ICON_FRAME,
@@ -691,4 +756,45 @@ void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
     }
     if (!bFirstUpdate)
         DrawWindow(true);
+}
+
+// Load, Save, Restart, Main Menu and Quit are taken out and their place
+// covered by the dialog texture, so only the preferences remain. The
+// language switch goes too: it draws the adventure screen in the new
+// language, not the menus. The network message of a changed quick combat
+// is not sent (no game runs); the preferences are written and the menu's
+// music comes back.
+void TSystemOptionsWindow::ShowOutsideGame()
+{
+    VideoPause();
+    {
+        TSystemOptionsWindow window;
+        static const i32 commands[] = {
+            TMainMenu::LOAD_GAME_ID, TMainMenu::SAVE_GAME_ID, TMainMenu::RESTART_ID,
+            TMainMenu::MAIN_MENU_ID, TMainMenu::QUIT_ID,
+            LANGUAGE_ID, PREVIOUS_LANGUAGE_ID, NEXT_LANGUAGE_ID
+        };
+        for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i) {
+            widget* command = window.GetWidget(commands[i]);
+            if (command)
+                window.RemoveWidget(command);
+        }
+        bitmapBorder* cover = new bitmapBorder(235, 269, 231, 202, NO_WIDGET_ID,
+                                               "DiBoxBck.pcx", widget::BITMAP_BORDER);
+        window.Widgets.push_back(cover);
+        window.AddWidget(cover, window.headWidget ? window.headWidget->priority : 0);
+        window.heroWindow::DoModal(false);
+    }
+    WritePrefs();
+    VideoResume();
+    gpSoundManager->StartMP3("MainMenu");
+}
+
+void OpenHDSystemOptions(const message& msg)
+{
+    if (!gHDOptions.active || !kHDMainMenuSystemMenu)
+        return;
+    if ((msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_F5)
+            || msg.id == MESSAGE_MIDDLE_BUTTON_UP)
+        TSystemOptionsWindow::ShowOutsideGame();
 }
