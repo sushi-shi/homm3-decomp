@@ -129,9 +129,6 @@ void readCode(TTranslation& entry)
         entry.kind = MAP_TEXT_MESSAGE;
 }
 
-// A character as the selected language's texts hold it or, where its fonts do
-// not draw it, as a letter of another page that an installed language draws
-// (charset.h). Nothing where none does.
 std::string bytesOf(u32 character)
 {
     const CharacterSet* own = CharacterSet::selected();

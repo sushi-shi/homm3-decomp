@@ -28,7 +28,10 @@ enum EMapFormatVersion {
     MAP_FORMAT_CUSTOM_HEROES = 25,
     MAP_FORMAT_CUSTOM_TOWN_TYPES = 26,
     MAP_FORMAT_HERO_AVAILABILITY = 26,
-    MAP_FORMAT_SHADOW_OF_DEATH = 28
+    MAP_FORMAT_SHADOW_OF_DEATH = 28,
+    MAP_FORMAT_HORN_OF_THE_ABYSS = 32,
+    // The layout of Shadow of Death. ERA's editor and its random maps write it.
+    MAP_FORMAT_WAKE_OF_GODS = 51
 };
 
 // Menu frames and size labels use indices into the four map widths.
@@ -55,7 +58,11 @@ enum EMapDimension {
     MAP_DIMENSION_SMALL = 36,
     MAP_DIMENSION_MEDIUM = 72,
     MAP_DIMENSION_LARGE = 108,
-    MAP_DIMENSION_EXTRA_LARGE = 144
+    MAP_DIMENSION_EXTRA_LARGE = 144,
+    // ERA's sizes. Its editor and its random maps go up to the last one.
+    MAP_DIMENSION_HUGE = 180,
+    MAP_DIMENSION_EXTRA_HUGE = 216,
+    MAP_DIMENSION_GIANT = 252
 };
 
 // The editor and generator cap the number of each object on a map.

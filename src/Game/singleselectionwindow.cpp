@@ -6,6 +6,17 @@
 #include "textwdgt.h"
 #include "gamecontext.h"
 #include "savegame.h"
+#include "era_input.h"
+#include "era_none.h"
+#include "era_profile.h"
+#include "era_creature_bank.h"
+#include "era_options_window.h"
+#include "era_wallpaper.h"
+#include "era_generation.h"
+#include "era_window.h"
+#include "era_lang.h"
+#include "era_maps.h"
+#include "era.h"
 #include "game.h"
 #include "map_io.h"
 #include "remote.h"
@@ -37,6 +48,7 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "language.h"
 #include "message.h"
 #include "mirroredmap.h"
 #include "misc.h"
@@ -69,7 +81,6 @@
 #include "screengeometry.h"
 #include "testdriver.h"
 #include "Platform/Input.h"
-#include "Platform/Random.h"
 #include "Platform/Thread.h"
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
@@ -373,10 +384,13 @@ void type_map_creation_bar::increment(i32 amount)
 // directory, or in the folder of it the window shows.
 bool SavedGameExists(const char* folder, char* filename)
 {
-    char tempText[100];
-    sprintf(tempText, "%s%s", filename, suffix);
+    std::string leaf(filename);
+    leaf += suffix;
+    char path[GAME_PATH_SIZE];
+    if (Era::installed() && !Era::savePath(path, leaf.c_str()))
+        return false;
     i32 file = platform::openDescriptor(
-        FolderPath(FolderPath("games", folder), tempText).c_str());
+        FolderPath(FolderPath("games", folder), leaf).c_str());
     if (file != -1) {
         platform::closeDescriptor(file);
         return true;
@@ -389,7 +403,14 @@ bool SaveValid(const char* folder, const char* filename)
     char tempText[100];
     bool exitFlag = false;
 
-    if (get_available_disk_space() < 0x100000) {
+    // A filename inherited from the directory can exceed the editable
+    // field. Never copy such a name into the fixed save and notice buffers.
+    if (strlen(filename) > 61 && Era::installed())
+        return false;
+
+    // AfterWoG omits this estimate (0x5776F9). SaveGame still checks
+    // the complete temporary file before it replaces an existing slot.
+    if (!Era::plugins() && get_available_disk_space() < 0x100000) {
         NormalDialog((*GameText)[GENERAL_TEXT_INSUFFICIENT_SAVE_DISK_SPACE],
                      NORMAL_DIALOG_DEFAULT);
         return false;
@@ -1999,6 +2020,14 @@ public:
     }
 };
 
+// A button of one of the two rows of sizes (era_maps.h). ERA's are narrower.
+button* TSingleSelectionWindow::sizeButton(i32 x, i32 xWithMods, i32 widthWithMods,
+                                           i32 y, i32 id, const char* picture) const
+{
+    return m_moreSizes ? new button(xWithMods, y, widthWithMods, 33, id, picture)
+                       : new button(x, y, 44, 33, id, picture);
+}
+
 // The right panel shows the selected scenario or the network chat. Chat
 // is available independently of the advanced options pane. Save mode
 // shortens the file list to make room for the name field.
@@ -2030,8 +2059,9 @@ public:
 //     |  +-------------------+ |                    |
 //     +---------------------------------------------+ 591
 TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
-    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL),
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, heroWindow::NORMAL),
       m_arrowButtons(LABEL_ARROW_WIDTH),
+      m_selection(netPlayerHandler),
       m_folderStrip(NULL),
       m_folderIcon(NULL),
       m_hdLayout(UsesHDLayout())
@@ -2045,6 +2075,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         type = DROP_SHADOW;
     }
     StartMouseThread();
+    Era::takeWheel();
 
     campaignMode = (gpWindowManager->dialogReturn == TGameTypeWindow::CAMPAIGN_ID
                     || gbInCampaign != 0);
@@ -2136,14 +2167,15 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     Widgets.reserve(NWIDGETS);
 
     sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
+    const char* const picture = Era::menuPicture(gText);
     bitmapBorder16* backdrop;
     if (m_hdLayout) {
         backdrop = new bitmapBorder16(
-            11, 21, 400, 564, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
+            11, 21, 400, 564, BACKGROUND_ID, picture, widget::BITMAP_BORDER);
         Widgets.push_back(backdrop);
     } else {
         backdrop = new bitmapBorder16(
-            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID, picture, widget::BITMAP_BORDER);
         Widgets.push_back(backdrop);
         backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
             backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
@@ -2164,6 +2196,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
         tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
         tempBack->x + x, tempBack->y + y, m_hdLayout);
+
+    if (!loadGameMode && !saveGameMode)
+        if (widget* logo = Era::scenarioLogo())
+            Widgets.push_back(logo);
 
     tempBack = new bitmapBorder(3, 6, 575, 585, SCENARIO_BACKGROUND_ID,
                                "SCSelBck.pcx", widget::BITMAP_BORDER);
@@ -2230,17 +2266,26 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
             "smalfont.fnt", 0, 1, false, KEYCODE_TAB, widget::BUTTON, font::WHITE);
         Widgets.push_back(chatToggle);
     }
+    if (Era::installed())
+        Widgets.push_back(new textButton(
+            622, 105, 128, 20, ACTIVE_RULES_ID, "gspbut2.def", Era::ruleBookTitle(),
+            "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, false, KEYCODE_NONE, widget::BUTTON, font::PRIMARY));
 
     // Hidden while the scenario names its language or has plain letters only.
+    // It stands beside the button for the rules where there is one.
     m_codePageButton = new textButton(
-        622, 105, 128, 20, SSW_CODE_PAGE, "gspbut2.def", "",
+        Era::installed() ? 488 : 622, 105, 128, 20, SSW_CODE_PAGE, "gspbut2.def", "",
         "smalfont.fnt", 0, 1, false, 0, widget::BUTTON, font::WHITE);
     m_codePageButton->hide();
     Widgets.push_back(m_codePageButton);
 
-    Widgets.push_back(new iconWidget(
+    iconWidget* mapSizeIcon = new iconWidget(
         714, 28, MAP_SIZE_ICON_WIDTH, MAP_SIZE_ICON_HEIGHT, WHICHMAP_ID,
-        "scnrmpsz.def"));
+        "scnrmpsz.def");
+    Widgets.push_back(mapSizeIcon);
+    m_sizeFrames = Era::sizeFrames(mapSizeIcon->Sprite);
+    m_moreSizes = Era::moreSizes(m_sizeFrames);
+    OfferLargerRandomMaps(m_moreSizes);
     {
         sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
         widget* allies = new textWidget(
@@ -2299,19 +2344,19 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         Widgets.push_back(saveGameEdit);
     }
 
-    Widgets.push_back(new button(
-        161, 52, 44, 33, SMALL_FILTER_ID, "scsmbut.def"));
-    Widgets.push_back(new button(
-        208, 52, 44, 33, MEDIUM_FILTER_ID, "scmdbut.def"));
-    Widgets.push_back(new button(
-        255, 52, 44, 33, LARGE_FILTER_ID, "sclgbut.def"));
-    Widgets.push_back(new button(
-        302, 52, 44, 33, EXTRALARGE_FILTER_ID, "scxlbut.def"));
-    Widgets.push_back(new button(
-        349, 52, 44, 33, ALL_FILTER_ID, "scalbut.def"));
+    Widgets.push_back(sizeButton(161, 23, 41, 52, SMALL_FILTER_ID, "scsmbut.def"));
+    Widgets.push_back(sizeButton(208, 70, 41, 52, MEDIUM_FILTER_ID, "scmdbut.def"));
+    Widgets.push_back(sizeButton(255, 117, 41, 52, LARGE_FILTER_ID, "sclgbut.def"));
+    Widgets.push_back(sizeButton(302, 164, 41, 52, EXTRALARGE_FILTER_ID, "scxlbut.def"));
+    Widgets.push_back(sizeButton(349, 351, 44, 52, ALL_FILTER_ID, "scalbut.def"));
+    if (m_moreSizes) {
+        Widgets.push_back(new button(211, 52, 41, 33, FILTER_180_ID, "schgbut.def"));
+        Widgets.push_back(new button(258, 52, 41, 33, FILTER_216_ID, "scxhbut.def"));
+        Widgets.push_back(new button(305, 52, 41, 33, FILTER_252_ID, "scgtbut.def"));
+    }
 
     Widgets.push_back(new button(
-        26, 92, 31, 28, SORT_NUMBER_ID, "scbutt1.def"));
+        m_moreSizes ? 25 : 26, 92, 31, 28, SORT_NUMBER_ID, "scbutt1.def"));
     Widgets.push_back(new button(
         58, 92, 32, 28, SORT_SIZE_ID, "scbutt2.def"));
     Widgets.push_back(new button(
@@ -2356,7 +2401,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
             sprintf(tempName, "adopb2%c.def", g_playerColorLetters[i]);
-            if (IsMultiPlayer()) {
+            if (IsMultiPlayer() || canPickForComputers()) {
                 w = new textButton(
                     110, (133 + i * 50) + 18, 50, 24, HANDICAP1_ID + i,
                     tempName, HandiText[NEW_MAP_HANDICAP_NONE], "tiny.fnt",
@@ -2414,6 +2459,13 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
             }
         }
 
+        if (canPickForComputers() && ResourceManager::PointToSpriteResource("RMG_chbx.def")) {
+            iconWidget* remember = new iconWidget(0, 0, 32, 32, Era::MapSelection::Remember,
+                "RMG_chbx.def", Era::MapSelection::remember());
+            remember->set_help_text(NULL, Era::modText("RMG.mapSelection.rememberSettingsHint"), false);
+            remember->hide();
+            Widgets.push_back(remember);
+        }
         Widgets.push_back(new textWidget(
             58, 90, 104, 36, GameText->GetText(GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER),
             "smalfont.fnt", headerFont, PLAYER_HANDICAP_HEADER_ID,
@@ -2611,6 +2663,17 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
 
     SetHelpText(gSingleSelectionHelp + SINGLE_SELECTION_BACKGROUNDS,
                 HELP_START + SINGLE_SELECTION_BACKGROUNDS, HELP_END + 1, false);
+    if (m_moreSizes) {     // 0x10016470
+        static const i32 ids[] = { WHICHMAP_ID, FILTER_180_ID, FILTER_216_ID, FILTER_252_ID,
+                                   const_180_map, const_216_map, const_252_map };
+        for (i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
+            char place[32];
+            sprintf(place, "XXL.rmcHint.%d", ids[i]);
+            widget* sized = GetWidget(ids[i]);
+            if (sized)
+                sized->set_help_text(NULL, Era::modText(place), false);
+        }
+    }
     for (i = 0; i < kNumPlayers; ++i) {
         ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
         playerHeroFaces[i] = eHeroNone;
@@ -2643,9 +2706,26 @@ const char* TSingleSelectionWindow::get_file_directory() const
     return "maps";
 }
 
-void TSingleSelectionWindow::change_to_file_directory()
+// Tweaks.OnAfterWoG calls MarkFreshestSavegame once (era.dll +0x7529A,
+// +0x6FBB8). A newer file of another kind wins too. The dialog applies
+// its own filter later, when it looks for the remembered name.
+void Era::markFreshestSavegame()
 {
-    platform::changeFolder(get_file_directory());
+    platform::FoundFile item;
+    const intptr_t search = platform::findFirst(FolderPath("games", "*.*").c_str(), &item);
+    if (search == -1)
+        return;
+    platform::FoundFile newest = {};
+    do {
+        if ((!newest.name[0] || item.time_write > newest.time_write)
+            && !item.directory)
+            newest = item;
+    } while (platform::findNext(search, &item));
+    platform::closeFind(search);
+
+    char path[GAME_PATH_SIZE];
+    if (strlen(newest.name) < sizeof(lastSaveName) && savePath(path, newest.name))
+        strcpy(lastSaveName, newest.name);
 }
 
 // The random map's choices as the last random map started had them. A
@@ -2653,11 +2733,11 @@ void TSingleSelectionWindow::change_to_file_directory()
 // fresh installation's choice; a larger map counts as the largest.
 void TSingleSelectionWindow::RestoreRandomMapChoices()
 {
+    const i32 largest = m_moreSizes ? MAP_DIMENSION_GIANT : MAP_DIMENSION_EXTRA_LARGE;
     i32 size = ScenarioSetting(SCENARIO_SETTING_MAP_SIZE);
-    if (size > MAP_DIMENSION_EXTRA_LARGE)
-        size = MAP_DIMENSION_EXTRA_LARGE;
-    if (size != MAP_DIMENSION_SMALL && size != MAP_DIMENSION_MEDIUM
-            && size != MAP_DIMENSION_LARGE && size != MAP_DIMENSION_EXTRA_LARGE)
+    if (size > largest)
+        size = largest;
+    if (size < MAP_DIMENSION_SMALL || size % MAP_DIMENSION_SMALL != 0)
         size = ScenarioSettingDefault(SCENARIO_SETTING_MAP_SIZE);
     m_mapSize = size;
 
@@ -2701,20 +2781,21 @@ void TSingleSelectionWindow::create_random_map_widgets()
         58, 46, 50, 24, const_create_map, "adopb2b.def", "Generate",
         "tiny.fnt", 0, 1, false, 0, widget::BUTTON, font::WHITE));
 #endif
-    Widgets.push_back(new textWidget(
-        58, 82, 99, 31, (*GameText)[GENERAL_TEXT_MAP_SIZE], "smalfont.fnt",
-        font::PRIMARY, const_map_size_label,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new button(
-        161, 81, 44, 33, const_small_map, "RanSizS.def"));
-    Widgets.push_back(new button(
-        208, 81, 44, 33, const_medium_map, "RanSizM.def"));
-    Widgets.push_back(new button(
-        255, 81, 44, 33, const_large_map, "RanSizL.def"));
-    Widgets.push_back(new button(
-        302, 81, 44, 33, const_huge_map, "RanSizX.def"));
-    Widgets.push_back(new button(
-        349, 81, 44, 33, const_map_levels, "RanUndr.def"));
+    if (!m_moreSizes)
+        Widgets.push_back(new textWidget(
+            58, 82, 99, 31, (*GameText)[GENERAL_TEXT_MAP_SIZE], "smalfont.fnt",
+            font::PRIMARY, const_map_size_label,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(sizeButton(161, 58, 41, 81, const_small_map, "RanSizS.def"));
+    Widgets.push_back(sizeButton(208, 101, 41, 81, const_medium_map, "RanSizM.def"));
+    Widgets.push_back(sizeButton(255, 144, 41, 81, const_large_map, "RanSizL.def"));
+    Widgets.push_back(sizeButton(302, 187, 41, 81, const_huge_map, "RanSizX.def"));
+    if (m_moreSizes) {
+        Widgets.push_back(new button(230, 81, 41, 33, const_180_map, "RanSizHG.def"));
+        Widgets.push_back(new button(273, 81, 41, 33, const_216_map, "RanSizXH.def"));
+        Widgets.push_back(new button(316, 81, 41, 33, const_252_map, "RanSizGT.def"));
+    }
+    Widgets.push_back(sizeButton(349, 359, 34, 81, const_map_levels, "RanUndr.def"));
 
     Widgets.push_back(new textWidget(
         71, 133, 250, 16, (*GameText)[GENERAL_TEXT_HUMAN_OR_COMPUTER_PLAYERS], "smalfont.fnt",
@@ -2881,9 +2962,11 @@ bool TSingleSelectionWindow::HasHDRandomMapPanel() const
     return HDScenarioExtensions() && !loadGameMode && !saveGameMode;
 }
 
+// With the mods the generator's added objects and the scripts would stand on
+// one half only, so a mirrored template gives an ordinary map there.
 bool TSingleSelectionWindow::HasMirrorTemplate() const
 {
-    return HasHDRandomMapPanel() && gHDOptions.hdPlus
+    return HasHDRandomMapPanel() && gHDOptions.hdPlus && !Era::installed()
         && IsMirrorTemplateName(RandomMapTemplateCaption(
             RandomMapChoices().templateIndex, RandomMapIslands()).c_str());
 }
@@ -3097,9 +3180,14 @@ void SizeOfUnits(i32 units, i32& width, i32& levels)
 {
     levels = units == RANDOM_MAP_UNITS_S_U || units == RANDOM_MAP_UNITS_M_U
             || units == RANDOM_MAP_UNITS_L_U || units == RANDOM_MAP_UNITS_XL_U
+            || units == RANDOM_MAP_UNITS_H_U || units == RANDOM_MAP_UNITS_XH_U
+            || units == RANDOM_MAP_UNITS_G_U
         ? MAP_LEVELS_WITH_UNDERGROUND : MAP_LEVELS_SURFACE_ONLY;
     const i32 flat = units / levels;
-    width = flat >= RANDOM_MAP_UNITS_XL ? MAP_DIMENSION_EXTRA_LARGE
+    width = flat >= RANDOM_MAP_UNITS_G ? MAP_DIMENSION_GIANT
+        : flat >= RANDOM_MAP_UNITS_XH ? MAP_DIMENSION_EXTRA_HUGE
+        : flat >= RANDOM_MAP_UNITS_H ? MAP_DIMENSION_HUGE
+        : flat >= RANDOM_MAP_UNITS_XL ? MAP_DIMENSION_EXTRA_LARGE
         : flat >= RANDOM_MAP_UNITS_L ? MAP_DIMENSION_LARGE
         : flat >= RANDOM_MAP_UNITS_M ? MAP_DIMENSION_MEDIUM : MAP_DIMENSION_SMALL;
 }
@@ -3170,10 +3258,14 @@ void TSingleSelectionWindow::FitRandomMapToTemplate(bool adjustPlayers)
     }
     if (levels == MAP_LEVELS_WITH_UNDERGROUND
             && !range.Fits(RANDOM_MAP_UNITS_S_U) && !range.Fits(RANDOM_MAP_UNITS_M_U)
-            && !range.Fits(RANDOM_MAP_UNITS_L_U) && !range.Fits(RANDOM_MAP_UNITS_XL_U))
+            && !range.Fits(RANDOM_MAP_UNITS_L_U) && !range.Fits(RANDOM_MAP_UNITS_XL_U)
+            && !range.Fits(RANDOM_MAP_UNITS_H_U) && !range.Fits(RANDOM_MAP_UNITS_XH_U)
+            && !range.Fits(RANDOM_MAP_UNITS_G_U))
         levels = MAP_LEVELS_SURFACE_ONLY;
     m_mapSize = width;
     m_mapLevels = levels;
+    if (m_randomMapSelected)
+        show_random_map_size();
 
     if (begin && m_randomMapSelected) {
         begin->enable(true);
@@ -3192,6 +3284,8 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     i32 i;
     for (i = const_small_map; i <= const_huge_map; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+    for (i = const_180_map; i <= const_252_map; ++i)
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     switch (m_mapSize) {
     case MAP_DIMENSION_SMALL:
         WidgetSetStatus(const_small_map, widget::WIDGET_HIGHLIGHTED);
@@ -3204,6 +3298,15 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         break;
     case MAP_DIMENSION_EXTRA_LARGE:
         WidgetSetStatus(const_huge_map, widget::WIDGET_HIGHLIGHTED);
+        break;
+    case MAP_DIMENSION_HUGE:
+        WidgetSetStatus(const_180_map, widget::WIDGET_HIGHLIGHTED);
+        break;
+    case MAP_DIMENSION_EXTRA_HUGE:
+        WidgetSetStatus(const_216_map, widget::WIDGET_HIGHLIGHTED);
+        break;
+    case MAP_DIMENSION_GIANT:
+        WidgetSetStatus(const_252_map, widget::WIDGET_HIGHLIGHTED);
         break;
     }
     if (m_mapLevels == 1)
@@ -3423,12 +3526,18 @@ void TSingleSelectionWindow::setup_random_map()
     TurnOffScenarioOptions();
     TurnOffAdvancedOptions();
 
+    Era::showScenarioLogo(this, false);
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->show();
     // Debug only. Show the button for immediate generation.
 #ifdef _DEBUG
     GetWidget(const_create_map)->show();
 #endif
-    GetWidget(const_map_size_label)->show();
+    if (m_moreSizes) {
+        for (i32 i = const_180_map; i <= const_252_map; ++i)
+            GetWidget(i)->show();
+    } else {
+        GetWidget(const_map_size_label)->show();
+    }
     GetWidget(const_small_map)->show();
     GetWidget(const_medium_map)->show();
     GetWidget(const_large_map)->show();
@@ -3454,16 +3563,11 @@ void TSingleSelectionWindow::setup_random_map()
     GetWidget(const_6_human_teams)->show();
     GetWidget(const_7_human_teams)->show();
     GetWidget(const_random_human_teams)->show();
-    GetWidget(const_computer_positions_label)->show();
-    GetWidget(const_no_computers)->show();
-    GetWidget(const_1_computer)->show();
-    GetWidget(const_2_computers)->show();
-    GetWidget(const_3_computers)->show();
-    GetWidget(const_4_computers)->show();
-    GetWidget(const_5_computers)->show();
-    GetWidget(const_6_computers)->show();
-    GetWidget(const_7_computers)->show();
-    GetWidget(const_random_computers)->show();
+    // 0x10013700. With the mods every starting position can be human. The HD
+    // panel keeps the row: its templates count both kinds of players.
+    if (!canPickForComputers() || HasHDRandomMapPanel())
+        for (i32 id = const_computer_positions_label; id <= const_random_computers; ++id)
+            GetWidget(id)->show();
     GetWidget(const_computer_teams_label)->show();
     GetWidget(const_no_computer_teams)->show();
     GetWidget(const_1_computer_team)->show();
@@ -3562,7 +3666,14 @@ void TSingleSelectionWindow::set_random_header()
         netPlayerHandler.m_computerPlayers[i].m_townType = eTownNeutral;
     }
     SetHumanSlot();
-    MakeHeroFilter();
+    THeroID remembered[kNumPlayers];
+    bool restoring = canPickForComputers() &&
+        m_selection.restore(m_commonInstallLevel != GAME_CONTEXT_ROE, remembered);
+    MakeHeroFilter(restoring ? remembered : NULL);
+    if (restoring)
+        mapChanged = false;  // SetupAdvancedOptions would reset these choices.
+    if (m_moreSizes)       // 0x100172C0
+        show_map_size(m_mapSize);
 
     if (IsHost()) {
         UpdateAllyEnemyFlags(true);
@@ -3607,6 +3718,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
         SortMaps(SORT_MAPS_BY_VERSION, false, false);
     }
 
+    Era::showScenarioLogo(this, false);
     GetWidget(SCENARIO_BACKGROUND_ID)->show();
     GetWidget(NEW_LOAD_SAVE_TEXT_ID)->show();
     for (i32 i = 0; i < g_scenarioListVisibleRows; ++i)
@@ -3622,6 +3734,8 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     ShowWidget(MEDIUM_FILTER_ID);
     ShowWidget(LARGE_FILTER_ID);
     ShowWidget(EXTRALARGE_FILTER_ID);
+    for (i32 size = FILTER_180_ID; size <= FILTER_252_ID; ++size)
+        ShowWidget(size);
     ShowWidget(ALL_FILTER_ID);
     ShowWidget(SORT_NUMBER_ID);
     ShowWidget(SORT_SIZE_ID);
@@ -3647,6 +3761,10 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
         StopMouseThread();
     }
     inScenarioOptions = true;
+    // 0x100176C0, and "game bug fixes extended.dll" (0x587272) for the saved random maps.
+    // Otherwise the right side keeps the random map that was set up before.
+    if (Era::installed())
+        SetCurrentMap(currentMap, false);
 }
 
 // Maps and saved games use different codes for the expansion they need.
@@ -3668,6 +3786,14 @@ inline t_install_level get_game_type_install_level(type_game_type gameType)
         return GAME_CONTEXT_AB;
     else
         return GAME_CONTEXT_ROE;
+}
+
+// The slider saves the previous position on SetState. Match it to the
+// new one so the next click does not report this change a second time.
+static void setDurationSlider(slider& timer, i32 index)
+{
+    timer.SetState(index);
+    timer.SetState(timer.currentState);
 }
 
 // Keep only active slots on screen and move all widgets for a player
@@ -3720,14 +3846,14 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     durationSlider->show();
     if (!loadGameMode)
         durationSlider->enable(IsHost());
+    Era::showScenarioLogo(this, false);
     GetWidget(ADVANCED_BACKGROUND_ID)->show();
     GetWidget(PLAYER_HANDICAP_HEADER_ID)->show();
     GetWidget(TURN_DURATION_HEADER_ID)->show();
     GetWidget(m_townHeadingId)->show();
     GetWidget(STARTING_HERO_HEADER_ID)->show();
     GetWidget(STARTING_BONUS_HEADER_ID)->show();
-    durationSlider->SetState(durationIndex);
-    durationSlider->SetState(durationIndex);
+    setDurationSlider(*durationSlider, durationIndex);
 
     if (mapChanged) {
         for (i32 i = 0; i < kNumPlayers; ++i) {
@@ -3801,12 +3927,13 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         heroDetail->show();
         bonusDetail->show();
 
-        if (!IsMultiPlayer()) {
-            handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
-                                     widget::WIDGET_ACTIVE);
-            if (nameEdit)
-                nameEdit->hide();
-        } else if (!IsHost()) {
+        if (!IsMultiPlayer() && nameEdit)
+            nameEdit->hide();
+        if (canPickForComputers()) {
+            handicapButton->enable(true);
+            handicapButton->send_message(widget::WIDGET_SET_TEXT,
+                reinterpret_cast<intptr_t>(HandiText[m_selection.seat(i).m_handicap]));
+        } else if (!IsMultiPlayer() || !IsHost()) {
             handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
         }
@@ -3828,6 +3955,12 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     }
 
     RestoreComputerChoices();
+    if (widget* remember = GetWidget(Era::MapSelection::Remember)) {
+        widget* flag = GetWidget(HERO_POSITION_1_ID);
+        remember->x = flag->x + (flag->width - remember->width) / 2;
+        remember->y = flag->y - remember->height - 4;
+        remember->show();
+    }
     MakeHeroFilter();
     CheckFaces();
 
@@ -3840,6 +3973,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
 void TSingleSelectionWindow::TurnOffScenarioOptions()
 {
     GetWidget(SCENARIO_BACKGROUND_ID)->hide();
+    Era::showScenarioLogo(this, true);
     GetWidget(NEW_LOAD_SAVE_TEXT_ID)->hide();
     for (i32 i = 0; i < g_scenarioListVisibleRows; ++i)
         GetWidget(i + SCENARIO_NAME_1_ID)->hide();
@@ -3848,6 +3982,10 @@ void TSingleSelectionWindow::TurnOffScenarioOptions()
     GetWidget(MEDIUM_FILTER_ID)->hide();
     GetWidget(LARGE_FILTER_ID)->hide();
     GetWidget(EXTRALARGE_FILTER_ID)->hide();
+    if (m_moreSizes) {
+        for (i32 size = FILTER_180_ID; size <= FILTER_252_ID; ++size)
+            GetWidget(size)->hide();
+    }
     GetWidget(ALL_FILTER_ID)->hide();
     GetWidget(SORT_NUMBER_ID)->hide();
     GetWidget(SORT_SIZE_ID)->hide();
@@ -3866,6 +4004,9 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     if (!IsMultiPlayer())
         SetFocus(NO_WIDGET_ID);
     GetWidget(ADVANCED_BACKGROUND_ID)->hide();
+    Era::showScenarioLogo(this, true);
+    if (widget* remember = GetWidget(Era::MapSelection::Remember))
+        remember->hide();
     durationSlider->hide();
     for (i32 i = 0; i < kNumPlayers; ++i) {
         GetWidget(i + HUMAN_CPU1_ID)->hide();
@@ -3903,11 +4044,17 @@ void TSingleSelectionWindow::turn_off_random_map()
     if (HasHDRandomMapPanel())
         ShowHDRandomMapWidgets(false);
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->hide();
+    Era::showScenarioLogo(this, true);
     // Debug only. Hide the button for immediate generation.
 #ifdef _DEBUG
     GetWidget(const_create_map)->hide();
 #endif
-    GetWidget(const_map_size_label)->hide();
+    if (m_moreSizes) {
+        for (i32 i = const_180_map; i <= const_252_map; ++i)
+            GetWidget(i)->hide();
+    } else {
+        GetWidget(const_map_size_label)->hide();
+    }
     GetWidget(const_small_map)->hide();
     GetWidget(const_medium_map)->hide();
     GetWidget(const_large_map)->hide();
@@ -4281,6 +4428,8 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
 {
     i32 gameFileProblem = 0;
 
+    if (strlen(cFilename) >= sizeof(gpGame->sSetup.cFilename))
+        return 1;
     strcpy(gpGame->sSetup.m_path, dir);
     strcpy(gpGame->sSetup.cFilename, cFilename);
     gpGame->sSetup.bThisFileInitialized = 0;
@@ -4337,7 +4486,8 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
     } else {
         if (pHeader->m_header.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
             && pHeader->m_header.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-            && pHeader->m_header.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+            && pHeader->m_header.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE
+            && !Era::wogMap(pHeader->m_header.iVersion)) {
             pHeader->m_header.m_lossCondition.Type = eLCNone;
             pHeader->m_header.m_victoryCondition.Type = eVCNone;
             pHeader->m_header.iDifficulty = GAME_DIFFICULTY_EASY;
@@ -4345,6 +4495,12 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
             strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_FORMAT_OUTDATED]);
         } else if (!pHeader->m_header.IsPlayable) {
             strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_NOT_PLAYABLE]);
+        } else if (Era::wogMap(pHeader->m_header.iVersion) && Era::ownScripts(dir, cFilename)) {
+            pHeader->m_header.Description = std::string(Era::ownScriptsNote()) + "\n\n"
+                + pHeader->m_header.Description.original();
+            CharacterSet::copy(pHeader->m_description,
+                               pHeader->m_header.Description.original().c_str(),
+                               sizeof(pHeader->m_description) - 1);
         }
     }
     return gameFileProblem;
@@ -4442,7 +4598,44 @@ void TSingleSelectionWindow::UpdateGameVars()
     }
 }
 
-void TSingleSelectionWindow::MakeHeroFilter()
+bool TSingleSelectionWindow::canPickForComputers() const
+{
+    return !loadGameMode && !saveGameMode && !campaignMode && !gbRemoteOn &&
+        Era::installed() && Era::generationEnabled();
+}
+
+// 0x4BFC27 and 0x4C9E03. Both reserving heroes and placing them in the
+// starting towns follow the choices made in this window.
+bool Era::startingWithComputers()
+{
+    return g_scenarioSelectionWindow && g_scenarioSelectionWindow->canPickForComputers();
+}
+
+// The digits of the keypad with its minus, plus and point.
+static bool keypadKey(i32 scan) { return scan >= KEYCODE_KP_7 && scan <= KEYCODE_DELETE; }
+
+// GEM 0x10008560 runs after IgnoreKey and before the field interprets
+// Home, End and Delete. The save window keeps its filename controls.
+i32 Era::textEntryScanCode(i32 scan)
+{
+    if (!keypadKey(scan) || !gpWindowManager)
+        return scan;
+    const heroWindow* front = gpWindowManager->GetTopWindow();
+    if (!front || (front == g_scenarioSelectionWindow && g_scenarioSelectionWindow->saveGameMode) ||
+        (!plugins() && !installed()))
+        return scan;
+    // The keypad shares scan codes with the navigation keys, which write
+    // nothing. Minus and plus already type normally.
+    const char typed = platform::keypadCharacter(static_cast<platform::Key>(scan));
+    if (!typed)
+        return scan;
+    if (scan == KEYCODE_DELETE)
+        return KEYCODE_PERIOD;
+    // The row of digits begins with 1 and ends with 0.
+    return KEYCODE_1 + (typed == '0' ? 9 : typed - '1');
+}
+
+void TSingleSelectionWindow::MakeHeroFilter(const THeroID* remembered)
 {
     THeroClass heroClass1;
     THeroClass heroClass2;
@@ -4453,6 +4646,10 @@ void TSingleSelectionWindow::MakeHeroFilter()
 
     if (saveGameMode)
         return;
+    if (canPickForComputers()) {
+        m_selection.rebuild(*this, remembered);
+        return;
+    }
     for (i = 0; i < kNumPlayers; ++i) {
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
@@ -4658,6 +4855,19 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         &view,
         INFO_TEXT_X, hdFont ? INFO_NAME_HD_Y : INFO_NAME_Y, INFO_NAME_WIDTH, INFO_NAME_HEIGHT,
         font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
+    if (m_moreSizes) {     // 0x10017460
+        i32 size = 0;
+        if (m_randomMapSelected)
+            size = m_mapSize;
+        else if (static_cast<u32>(currentMap) < SelectionHeaders.size())
+            size = SelectionHeaders[currentMap].m_header.Size;
+        else if (saveGameMode)
+            size = mp->Size;
+        const std::string text = Era::sizeText(size);
+        if (!text.empty())
+            tinyFont->DrawBoundedString(text.c_str(), &view, 712, 55, 35, 16,
+                                        font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+    }
     // The game shows the date only for saved games and saved random maps,
     // and takes it from the unsorted list of scenarios or saves, so the
     // date can belong to another file. A row past the end of that list
@@ -4679,7 +4889,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         char tempText[100];
         platform::FileDate date = platform::localFileDate(*fileTime);
         sprintf(tempText,
-                "%d/%d/%d - %d:%02d",
+                m_moreSizes ? "%02d.%02d.%d, %d:%02d" : "%d/%d/%d - %d:%02d",
                 date.month, date.day, date.year, date.hour, date.minute);
         smallFont->DrawBoundedString(tempText,
             &view, INFO_TEXT_X, 27, 278, 18, font::WHITE,
@@ -4753,9 +4963,10 @@ i32 TSingleSelectionWindow::Update()
         i32 rows = g_scenarioListVisibleRows;
         if (SelectionHeaders.size() < static_cast<u32>(g_scenarioListVisibleRows))
             rows = SelectionHeaders.size();
-        smallFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_MAP_SIZES], &view,
-            25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        if (!m_moreSizes)
+            smallFont->DrawBoundedString(
+                (*GameText)[GENERAL_TEXT_MAP_SIZES], &view,
+                25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         for (i = 0; i < rows; ++i) {
             i32 textColor;
             i32 y = i * 25 + 122;
@@ -4788,6 +4999,9 @@ i32 TSingleSelectionWindow::Update()
                     frame = -1;
                     break;
                 }
+                const i32 wogFrame = Era::versionFrame(mp->iVersion, m_versionIcon);
+                if (wogFrame >= 0)
+                    frame = wogFrame;
                 if ((saveGameMode != 0 || loadGameMode != 0)
                         && SelectionHeaders[i + currentIndex].m_saved.m_campaignGame != 0) {
                     switch (SelectionHeaders[i + currentIndex].m_saved.m_campaign.iCurrentCampaign) {
@@ -4815,7 +5029,8 @@ i32 TSingleSelectionWindow::Update()
                     case CAMPAIGN_SANDRO:
                     case CAMPAIGN_FINAL:
                     case CAMPAIGN_SECRET:
-                        frame = GAME_VERSION_SOD;
+                        // WoG sets this campaign group to frame 3 at 0x584A2F.
+                        frame = wogFrame >= 0 ? wogFrame : GAME_VERSION_SOD;
                         break;
                     }
                 }
@@ -4826,6 +5041,7 @@ i32 TSingleSelectionWindow::Update()
                 smallFont->DrawBoundedString(
                     temp, &view,
                     26, y, 30, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                const char* larger = Era::sizeLetters(mp->Size);
                 strcpy(temp,
                        mp->Size == MAP_DIMENSION_SMALL
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION]
@@ -4833,6 +5049,8 @@ i32 TSingleSelectionWindow::Update()
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION]
                        : mp->Size == MAP_DIMENSION_LARGE
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION]
+                       : larger
+                           ? larger
                            : (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION]);
                 smallFont->DrawBoundedString(
                     temp, &view,
@@ -4892,7 +5110,7 @@ i32 TSingleSelectionWindow::Update()
         (hdPanel ? medFont : bigFont)->DrawBoundedString(
             (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP], &view,
             58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED);
-        if (!hdPanel)
+        if (!hdPanel && !m_moreSizes)
             smallFont->DrawBoundedString(
                 (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP_HELP], &view,
                 58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED);
@@ -5265,7 +5483,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
             msg.extra = MAP_SIZE_EXTRA_LARGE;
             break;
         default:
-            msg.extra = MAP_SIZE_FRAME_ALL;
+            msg.extra = Era::sizeFrame(m_currentHeader->m_header.Size, m_sizeFrames);
             break;
         }
         BroadcastMessage(msg);
@@ -5296,7 +5514,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
                 msg.extra = MAP_SIZE_EXTRA_LARGE;
                 break;
             default:
-                msg.extra = MAP_SIZE_FRAME_ALL;
+                msg.extra = Era::sizeFrame(gpGame->sMapHeader.Size, m_sizeFrames);
                 break;
             }
             BroadcastMessage(msg);
@@ -5317,7 +5535,8 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
                     && gpGame->sMapHeader.iVersion
                            != MAP_FORMAT_RESTORATION_OF_ERATHIA
                     && gpGame->sMapHeader.iVersion
-                           != MAP_FORMAT_ARMAGEDDONS_BLADE)
+                           != MAP_FORMAT_ARMAGEDDONS_BLADE
+                    && !Era::wogMap(gpGame->sMapHeader.iVersion))
                 w->enable(false);
             else if (loadGameMode && m_fileHeaders.size() == 0)
                 w->enable(false);
@@ -5343,6 +5562,8 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
                 temp->Draw();
                 GetWidget(NEW_LOAD_SAVE_TEXT_ID)->Draw();
                 DrawWindow(false, SMALL_FILTER_ID, ALL_FILTER_ID);
+                if (m_moreSizes)
+                    DrawWindow(false, FILTER_180_ID, FILTER_252_ID);
                 DrawWindow(false, SORT_NUMBER_ID, SORT_LOSS_ID);
                 DrawWindow(false, fileSlider->id, fileSlider->id);
             }
@@ -5393,6 +5614,11 @@ std::vector<GameSelectionHeadersStruct>& TSingleSelectionWindow::get_header_list
     return m_fileHeaders;
 }
 
+bool TSingleSelectionWindow::filter_shows(i32 size) const
+{
+    return Era::sizeShown(size, filterSize, m_moreSizes);
+}
+
 void TSingleSelectionWindow::SetFilter(i32 size)
 {
     filterSize = size;
@@ -5421,7 +5647,7 @@ void TSingleSelectionWindow::SetFilter(i32 size)
         msg.extra = MAP_SIZE_EXTRA_LARGE;
         break;
     default:
-        msg.extra = MAP_SIZE_FRAME_ALL;
+        msg.extra = Era::sizeFrame(filterSize, m_sizeFrames);
         break;
     }
     BroadcastMessage(msg);
@@ -5523,11 +5749,11 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             if (p && p->IsHuman())
                 ++seated;
         }
-        humanPlayerCount = platform::msvcRand() % (kNumPlayers + 1 - seated) + seated;
+        humanPlayerCount = GameRand() % (kNumPlayers + 1 - seated) + seated;
     }
 
     if (humanTeamCount == RMG_RANDOM_COUNT)
-        humanTeamCount = platform::msvcRand() % humanPlayerCount + 1;
+        humanTeamCount = GameRand() % humanPlayerCount + 1;
     if (humanTeamCount == RMG_NO_TEAMS)
         humanTeamCount = humanPlayerCount;
     if (humanTeamCount > humanPlayerCount)
@@ -5538,13 +5764,13 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         computerTeamCount = 0;
     } else {
         if (computerPlayerCount == RMG_RANDOM_COUNT)
-            computerPlayerCount = platform::msvcRand() % (kNumPlayers + 1 - humanPlayerCount);
+            computerPlayerCount = GameRand() % (kNumPlayers + 1 - humanPlayerCount);
         if (computerPlayerCount + humanPlayerCount > kNumPlayers)
             computerPlayerCount = kNumPlayers - humanPlayerCount;
         if (computerPlayerCount == 0)
             computerTeamCount = 0;
         if (computerTeamCount == RMG_RANDOM_COUNT)
-            computerTeamCount = platform::msvcRand() % computerPlayerCount + 1;
+            computerTeamCount = GameRand() % computerPlayerCount + 1;
         if (computerTeamCount == RMG_NO_TEAMS)
             computerTeamCount = computerPlayerCount;
         // Retail bug: the clamp uses the human count for computer teams.
@@ -5557,7 +5783,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
     // by -1, 0 and +1. Random (-1) becomes -2 until the draw.
     i32 monsterStrength = m_monsterStrength - 1;
     if (monsterStrength == -2)
-        monsterStrength = platform::msvcRand() % RMG_MONSTER_STRENGTH_COUNT - 1;
+        monsterStrength = GameRand() % RMG_MONSTER_STRENGTH_COUNT - 1;
 
     type_release_version mapVersion;
     if (m_commonInstallLevel == GAME_CONTEXT_SOD
@@ -5624,10 +5850,11 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             request.set_hero(i, gMirroredMap.chosenHeroes[i]);
         }
 
-        std::string path("random_maps\\");
-        path += name;
+        std::string path = FolderPath("random_maps", name);
 
-        finished = MakeMapGuarded(request, path.c_str(), &progress, result);
+        finished = true;
+        if (Era::extendGenerator())
+            finished = MakeMapGuarded(request, path.c_str(), &progress, result);
         gMirroredMap.portals = request.m_mirrorPortals;
         progress.increment(1);
     }
@@ -5674,6 +5901,36 @@ void TSingleSelectionWindow::update_random_map()
     this->Update();
 }
 
+void TSingleSelectionWindow::select_map_size(i32 size)
+{
+    m_mapSize = size;
+    show_random_map_size();
+    update_random_map();
+}
+
+// 0x10016240. In the game the header and the picture of the size stay as they were when the
+// panel opened.
+void TSingleSelectionWindow::show_random_map_size()
+{
+    if (!m_moreSizes)
+        return;
+    m_localHeader.m_header.Size = m_mapSize;
+    m_localHeader.m_header.HasTwoLayers = m_mapLevels > 1;
+    gpGame->sMapHeader.Size = m_mapSize;
+    gpGame->sMapHeader.HasTwoLayers = m_mapLevels > 1;
+    show_map_size(m_mapSize);
+}
+
+void TSingleSelectionWindow::show_map_size(i32 size)
+{
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+    msg.codeY = WHICHMAP_ID;
+    msg.extra = Era::sizeFrame(size, m_sizeFrames);
+    BroadcastMessage(msg);
+}
+
 // Cycle through the allowed towns, including Conflux. The random choice
 // between Conflux and Castle is always available.
 TTownType pick_prev_alignment(u32 legal_alignments, TTownType type)
@@ -5712,6 +5969,42 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     i32 r;
     if (IgnoredByMirrorTemplate(msg.codeY))
         return 0;
+    if (canPickForComputers()) {
+        if (msg.codeY == Era::MapSelection::Remember && inAdvancedOptions) {
+            const bool on = !Era::MapSelection::remember();
+            if (Era::MapSelection::setRemember(on)) {
+                static_cast<iconWidget*>(GetWidget(msg.codeY))->SetIconFrame(on);
+                DrawWindow(false);
+                this->Update();
+            } else {
+                NormalDialog(Era::modText("RMG.mapSelection.rememberSettingsError"), NORMAL_DIALOG_DEFAULT);
+            }
+            return 0;
+        }
+        if (msg.codeY >= const_computer_positions_label && msg.codeY <= const_random_computers
+                && !HasHDRandomMapPanel())
+            return 0;
+        if (inAdvancedOptions && msg.codeY >= FACE_ID_1 && msg.codeY <= TOWN_ID_8) {
+            const i32 pos = (msg.codeY - FACE_ID_1) % kNumPlayers;
+            if (gpGame->sSetup.playerPos[pos] >= 0 && (CanChooseTown(pos) || HasRandomHero(pos))) {
+                MakeHeroFilter();
+                m_selection.choose(*this, pos, HasRandomHero(pos));
+                for (i32 i = 0; i < kNumPlayers; ++i)
+                    if (gpGame->sSetup.playerPos[i] >= 0)
+                        DrawHeroAdvancedOption(i, true, Era::NotSet);
+            }
+            return 0;
+        }
+        if (msg.codeY >= HERO_LEFT1_ID && msg.codeY <= HERO_RITE8_ID) {
+            const bool previous = msg.codeY < HERO_RITE1_ID;
+            const i32 pos = msg.codeY - (previous ? HERO_LEFT1_ID : HERO_RITE1_ID);
+            if (inAdvancedOptions && CanChooseHero(pos)) {
+                m_selection.advance(pos, previous ? -1 : 1);
+                DrawHeroAdvancedOption(pos, true, Era::NotSet);
+            }
+            return 0;
+        }
+    }
     if (gbRemoteOn && !saveGameMode && IsHost()) {
         switch (msg.codeY) {
         case EASY_ID:
@@ -5775,11 +6068,25 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         case const_normal_monsters:
         case const_strong_monsters:
         case const_random_monsters:
-        case const_show_saved_random_maps: {
+        case const_show_saved_random_maps:
+        case const_180_map:
+        case const_216_map:
+        case const_252_map: {
             CClickMsg netMsg(msg.codeY);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             break;
         }
+        // The game does not tell the others of a click on these, the mods do (0x10017280).
+        case const_small_map:
+        case const_medium_map:
+        case const_large_map:
+        case const_huge_map:
+        case const_map_levels:
+            if (m_moreSizes) {
+                CClickMsg netMsg(msg.codeY);
+                TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            }
+            break;
         }
     }
 
@@ -5961,23 +6268,29 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     }
 
     case const_small_map:
-        m_mapSize = MAP_DIMENSION_SMALL;
-        update_random_map();
+        select_map_size(MAP_DIMENSION_SMALL);
         break;
     case const_medium_map:
-        m_mapSize = MAP_DIMENSION_MEDIUM;
-        update_random_map();
+        select_map_size(MAP_DIMENSION_MEDIUM);
         break;
     case const_large_map:
-        m_mapSize = MAP_DIMENSION_LARGE;
-        update_random_map();
+        select_map_size(MAP_DIMENSION_LARGE);
         break;
     case const_huge_map:
-        m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
-        update_random_map();
+        select_map_size(MAP_DIMENSION_EXTRA_LARGE);
+        break;
+    case const_180_map:
+        select_map_size(MAP_DIMENSION_HUGE);
+        break;
+    case const_216_map:
+        select_map_size(MAP_DIMENSION_EXTRA_HUGE);
+        break;
+    case const_252_map:
+        select_map_size(MAP_DIMENSION_GIANT);
         break;
     case const_map_levels:
         m_mapLevels = 3 - m_mapLevels;  // toggle between one level and two
+        show_random_map_size();
         update_random_map();
         break;
 
@@ -6088,6 +6401,10 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             else
                 TurnChatOn(true);
         }
+        break;
+
+    case ACTIVE_RULES_ID:
+        Era::showRuleBook();
         break;
 
     case HANDICAP1_ID:
@@ -6285,6 +6602,15 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case EXTRALARGE_FILTER_ID:
         SetFilter(MAP_DIMENSION_EXTRA_LARGE);
         break;
+    case FILTER_180_ID:
+        SetFilter(MAP_DIMENSION_HUGE);
+        break;
+    case FILTER_216_ID:
+        SetFilter(MAP_DIMENSION_EXTRA_HUGE);
+        break;
+    case FILTER_252_ID:
+        SetFilter(MAP_DIMENSION_GIANT);
+        break;
     case ALL_FILTER_ID:
         SetFilter(0);
         break;
@@ -6293,6 +6619,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     // or fixed player count button.
     if (HasHDRandomMapPanel() && m_inRandomMapOptions
             && ((msg.codeY >= const_small_map && msg.codeY <= const_map_levels)
+                || (msg.codeY >= const_180_map && msg.codeY <= const_252_map)
                 || (msg.codeY >= const_1_human && msg.codeY <= const_8_humans)
                 || (msg.codeY >= const_no_computers && msg.codeY <= const_7_computers)))
         FitRandomMapToTemplate(false);
@@ -6304,13 +6631,10 @@ static std::string getRandomMapName()
 {
     platform::FoundFile fileinfo;
 
-    platform::changeFolder("random_maps");
-    intptr_t findHandle = platform::findFirst("*.h3m",
-                                      &fileinfo);
-    if (findHandle == -1) {
-        platform::changeFolder("..");
+    const std::string pattern = FolderPath("random_maps", "*.h3m");
+    intptr_t findHandle = platform::findFirst(pattern.c_str(), &fileinfo);
+    if (findHandle == -1)
         return "random_map_1.h3m";
-    }
 
     const i32 numNames = 15;
     char names[numNames][30];
@@ -6332,7 +6656,6 @@ static std::string getRandomMapName()
         }
     } while (platform::findNext(findHandle, &fileinfo));
 
-    platform::changeFolder("..");
     platform::closeFind(findHandle);
 
     i32 which = 0;
@@ -6379,6 +6702,49 @@ i32 TSingleSelectionWindow::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
+// "wog native dialogs.era" 0x10018B10: the wheel over the hero, the town or the bonus
+// of a player presses the arrow on its left when it turns up, the right one otherwise.
+static i32 wheelArrow(i32 item, bool up)
+{
+    typedef TSingleSelectionWindow Window;
+    if (item >= Window::FACE_ID_1 && item <= Window::FACE_ID_8)
+        return item - Window::FACE_ID_1 + (up ? Window::HERO_LEFT1_ID : Window::HERO_RITE1_ID);
+    if (item >= Window::TOWN_ID_1 && item <= Window::TOWN_ID_8)
+        return item - Window::TOWN_ID_1 + (up ? Window::TOWN_LEFT1_ID : Window::TOWN_RITE1_ID);
+    if (item >= Window::BONUS_ID_1 && item <= Window::BONUS_ID_8)
+        return item - Window::BONUS_ID_1 + (up ? Window::RES_LEFT1_ID : Window::RES_RITE1_ID);
+    return NO_WIDGET_ID;
+}
+
+i32 Era::selectionWheel(heroWindow& window, i32 item, bool up, bool editable)
+{
+    if (!editable || window.IsAsleep())
+        return NO_WIDGET_ID;
+
+    const bool duration = item == TSingleSelectionWindow::SLIDER_DURATION_ID;
+    const i32 id = duration ? item : wheelArrow(item, up);
+    if (id == NO_WIDGET_ID)
+        return NO_WIDGET_ID;
+
+    // A fixed town still has a visible picture. Only its arrows know
+    // whether that player can change towns and reset the chosen hero.
+    widget* target = window.GetWidget(id);
+    const i32 shown = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+    const i32 blocked = widget::WIDGET_DISABLED | widget::WIDGET_DIMMED |
+                        widget::WIDGET_DIMMED_NODRAW | widget::WIDGET_ASLEEP;
+    if (!target || target->is_asleep() || (target->status & (shown | blocked)) != shown)
+        return NO_WIDGET_ID;
+
+    if (duration) {
+        slider& timer = *static_cast<slider*>(target);
+        const i32 before = timer.currentState;
+        setDurationSlider(timer, before + (up ? -1 : 1));
+        if (before == timer.currentState)
+            return NO_WIDGET_ID;
+    }
+    return id;
+}
+
 // Save mode uses the popup handler. In the lobby, service the transfer
 // jobs and poll one network message before processing the local input.
 i32 TSingleSelectionWindow::WindowHandler(message& msg)
@@ -6393,6 +6759,35 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
         EnterFolder(SelectionHeaders[currentMap].m_folder);
         msg.id = MESSAGE_NONE;
         return MESSAGE_DISPATCH_CONSUME;
+    }
+
+    // With the HD data the turns of the wheel come as messages, and the
+    // sliders get those that did not press an arrow.
+    i32 steps = 0;
+    if (!gHDOptions.active)
+        steps = Era::takeWheel();
+    else if (msg.id == MESSAGE_MOUSE_WHEEL)
+        steps = msg.codeX;
+    if (steps && !Era::installed())
+        steps = 0;
+    for (; steps; steps += steps > 0 ? -1 : 1) {
+        message press;
+        memset(&press, 0, sizeof(press));
+        gpMouseManager->MouseCoords(press.mouseX, press.mouseY);
+        press.id = MESSAGE_WIDGET;
+        press.codeX = widget::WIDGET_DESELECT;
+        const i32 item = findWidget(press.mouseX, press.mouseY);
+        const bool editable = inAdvancedOptions && !loadGameMode && !saveGameMode &&
+                              (item != SLIDER_DURATION_ID || (IsHost() && !gHDOptions.active));
+        press.codeY = Era::selectionWheel(*this, item, steps > 0, editable);
+        if (press.codeY == NO_WIDGET_ID)
+            continue;
+        if (press.codeY == SLIDER_DURATION_ID)
+            OnDurationSlider(durationSlider->currentState);
+        else
+            OnWidgetDeselect(press, bExitFlag, false);
+        if (msg.id == MESSAGE_MOUSE_WHEEL)
+            msg.id = MESSAGE_NONE;
     }
 
     if (loadGameMode && notifyNoSaved) {
@@ -6499,8 +6894,9 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
         } else if (msg.id == MESSAGE_WIDGET) {
             switch (msg.codeX) {
             case widget::WIDGET_DESELECT:
-                // A click on a seat's town or hero opens the HD picker.
-                if (HasHDRandomMapPanel() && inAdvancedOptions
+                // A click on a seat's town or hero opens the HD picker. The
+                // mods' picker has all their heroes and the computers' too.
+                if (HasHDRandomMapPanel() && !canPickForComputers() && inAdvancedOptions
                         && ((msg.codeY >= TOWN_ID_1 && msg.codeY <= TOWN_ID_8)
                             || (msg.codeY >= FACE_ID_1 && msg.codeY <= FACE_ID_8))) {
                     const i32 pos = msg.codeY >= TOWN_ID_1 ? msg.codeY - TOWN_ID_1
@@ -6907,10 +7303,9 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
-    change_to_file_directory();
-    if (platform::fileExists(mapFileNameMsg->m_mapFileName))
+    const std::string path = FolderPath(get_file_directory(), mapFileNameMsg->m_mapFileName);
+    if (platform::fileExists(path.c_str()))
     {
-        platform::changeFolder("..");
         GameSelectionHeadersStruct mapHeader;
         GetHeader(get_file_directory(),
                   mapFileNameMsg->m_mapFileName, &mapHeader);
@@ -6927,7 +7322,6 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
             TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
         }
     } else {
-        platform::changeFolder("..");
         CMapHeaderRequestMsg msg(mapFileNameMsg->m_randomMapList, mapFileNameMsg->m_nbr);
         TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
     }
@@ -7298,9 +7692,10 @@ void TSingleSelectionWindow::DisplayChat()
     }
 }
 
+// The mods have their own choice and memory of those (Era::MapSelection).
 bool TSingleSelectionWindow::PicksComputerHeroes() const
 {
-    return gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn
+    return gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn && !canPickForComputers()
         && m_randomMapSelected && !loadGameMode && !saveGameMode;
 }
 
@@ -7777,7 +8172,8 @@ bool TSingleSelectionWindow::OnBeginGame()
 
     if (!loadGameMode && gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
             && gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-            && gpGame->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
+            && gpGame->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE
+            && !Era::wogMap(gpGame->sMapHeader.iVersion))
         return false;
 
     if (loadGameMode) {
@@ -7832,6 +8228,9 @@ bool TSingleSelectionWindow::OnBeginGame()
         }
     }
 
+    if (!loadGameMode && !Era::acceptOwnScripts(gpGame->sSetup.m_path, gpGame->sSetup.cFilename))
+        return false;
+
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbRemoteOn)
@@ -7839,6 +8238,7 @@ bool TSingleSelectionWindow::OnBeginGame()
 
     ShowProgressBar();
 
+    Era::GenerationLaunch launch(!loadGameMode && m_randomMapSelected);
     const bool begun = loadGameMode ? BeginSavedGame() : BeginNewGame();
     if (begun && !m_regenerating)
         RememberGameChoices();
@@ -8119,6 +8519,18 @@ bool TSingleSelectionWindow::Regenerate()
     return begun;
 }
 
+void TSingleSelectionWindow::restoreSelection()
+{
+    UnloadProgressBar();
+    UpdateGameVars();
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    // The window that makes a map anew is never shown.
+    if (m_regenerating)
+        return;
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    Update();
+}
+
 bool TSingleSelectionWindow::BeginSavedGame()
 {
     IncProgressBar(true);
@@ -8140,12 +8552,19 @@ bool TSingleSelectionWindow::BeginSavedGame()
     type_week_type iWeekType = giWeekType;
     i32 iWeekTypeExtra = giWeekTypeExtra;
 
-    gpGame->LoadGame(gpGame->sSetup.cFilename, false, false, m_folder.c_str());
+    i32 loaded = gpGame->LoadGame(gpGame->sSetup.cFilename, false, false, m_folder.c_str());
 
     giMonthType = iMonthType;
     giMonthTypeExtra = iMonthTypeExtra;
     giWeekType = iWeekType;
     giWeekTypeExtra = iWeekTypeExtra;
+    if (!loaded) {
+        // The header can be readable even if the world or script data
+        // fails to load. Keep the picker open until a player is ready.
+        restoreSelection();
+        NormalDialog(language::Tr("save.error.load"), NORMAL_DIALOG_DEFAULT);
+        return false;
+    }
     g_playerTurn = giCurPlayer;
 
     IncProgressBar(true);
@@ -8233,8 +8652,20 @@ bool TSingleSelectionWindow::BeginNewGame()
             playerHeroFaces[pPlayer->m_playerPos] =
                 pPlayer->m_availableHeroes[pPlayer->m_heroIndex];
     }
-    gpGame->NewMap(gpGame->sSetup.m_path, gMapName, playerHeroFaces,
-                   gameType);
+    if (canPickForComputers()) {
+        for (i = 0; i < kNumPlayers; ++i)
+            if (!netPlayerHandler.GetPlayerInPos(i) && CanChooseHero(i))
+                playerHeroFaces[i] = m_selection.selected(i);
+    }
+    bool started = gpGame->NewMap(gpGame->sSetup.m_path, gMapName, playerHeroFaces, gameType);
+    if (!started && Era::installed()) {
+        restoreSelection();
+        Era::showMapStartError();
+        return false;
+    }
+    if (started && m_randomMapSelected && canPickForComputers()
+            && Era::MapSelection::remember() && !m_selection.save())
+        Era::report("Cannot write MapSelection.ini");
     SaveGameBegin();
     IncProgressBar(true);
 
@@ -8396,6 +8827,9 @@ bool TSingleSelectionWindow::CanChooseHero(i32 gamePos)
     CMapHeaderData* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &mp->PlayerSlotAttributes[gamePos];
+    if (canPickForComputers())
+        return gpGame->sSetup.playerPos[gamePos] >= 0 && GetDisplayTown(gamePos) != eTownNeutral
+            && (slotAtt->GenerateHero || slotAtt->hasRandomHero);
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
     if (!player)
         player = netPlayerHandler.GetCompPlayerInPos(gamePos);
@@ -8653,7 +9087,7 @@ void TSingleSelectionWindow::FillSelectionList()
         SelectionHeaders.insert(SelectionHeaders.end(), m_folderRows.begin(),
                                 m_folderRows.end());
     for (size_t x = 0; x < files.size(); ++x) {
-        if (filterSize == ALL_MAP_SIZES || filterSize == files[x].m_header.Size)
+        if (filter_shows(files[x].m_header.Size))
             SelectionHeaders.push_back(files[x]);
     }
     if (folders && sortDirection)
@@ -9073,7 +9507,8 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 // field Delete alone only edits the name.
 void TSingleSelectionWindow::OnDeleteFile()
 {
-    if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
+    if (static_cast<u32>(currentMap) >= SelectionHeaders.size()
+        || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadGameMode && !saveGameMode)
         return;
@@ -9090,7 +9525,9 @@ void TSingleSelectionWindow::OnDeleteFile()
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
-    platform::deleteFile(FolderPath(GetFolderPath(), fileName).c_str());
+    const bool deleted = platform::deleteFile(FolderPath(GetFolderPath(), fileName).c_str());
+    if (!deleted && Era::installed())
+        return;
     i32 i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)

@@ -6,6 +6,8 @@
 #include "advmgr.h"
 #include "armygrp.h"
 #include "border.h"
+#include "era.h"
+#include "era_quest_log.h"
 #include "button.h"
 #include "creaturetype.h"
 #include "csprite.h"
@@ -155,6 +157,11 @@ bool DoQuestLog(i32 player)
 {
     if (gHDOptions.active)
         return DoQuestList(player);
+
+    if (Era::plugins()) {
+        Era::questLog(player);
+        return Era::questChosen();
+    }
 
     i32 i;
     message msg;

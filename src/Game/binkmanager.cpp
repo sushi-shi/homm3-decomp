@@ -3,6 +3,7 @@
 #include "binkmanager.h"
 
 #include "bitmap16.h"
+#include "era_menu_list.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
@@ -164,6 +165,7 @@ void BinkManager::NextBinkFrame()
         video = playingBINK.bink2;
     needsUpdate = video && PlayingBink && !platform::frameIsEarly(video);
     if (needsUpdate && !playingBINK.paused) {
+        Era::liftMenuList();
         platform::decodeFrame(video);
         platform::copyFrame(video, playingBINK.screen, playingBINK.pitch,
             playingBINK.height);

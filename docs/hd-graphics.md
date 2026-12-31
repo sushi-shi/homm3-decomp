@@ -4,8 +4,9 @@ With the HD mod's folder `_HD3_Data` the player chooses the size of the
 game's screen, how many colours it has and how it is scaled to the window.
 The settings are keys of `_HD3_Data\Settings\sod.ini`, which the game writes
 in [the player's folder](porting.md#game-paths) and reads when it starts.
-Without `_HD3_Data` the screen is the original's 800 x 600 in 16 bits, and
-the window scales it with nearest pixels.
+Without `_HD3_Data` the screen is the original's 800 x 600 in 16 bits (or
+1280 x 720 with the [ERA rules](era-and-hd.md#screen)), and the window scales
+it with nearest pixels.
 
 [Modes](#modes) · [Window and full screen](#window-and-full-screen) ·
 [Filters](#filters) · [Colours](#colours) · [Pointer](#pointer) ·

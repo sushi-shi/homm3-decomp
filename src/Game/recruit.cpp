@@ -1,6 +1,10 @@
+#include "era.h"
+#include "era_shop.h"
 #include "text.h"
+#include "era_input.h"
 #include "includes.h"
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <algorithm>
@@ -11,6 +15,7 @@
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "artifact.h"
+#include "era_stock.h"
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
@@ -72,6 +77,7 @@ void GetMonsterCost(TCreatureType monId, i32 (&resCost)[NUM_RESOURCES])
     i32 resource;
     for (resource = 0; resource < static_cast<i32>((NUM_RESOURCES * sizeof(resCost[0])) / sizeof(resCost[0])); ++resource)
         resCost[resource] = akCreatureTypeTraits[monId].cost[resource];
+    resCost[GOLD] = Era::Recruitment::gold(resCost[GOLD]);
 }
 
 void RecruitSliderCallback(i32 state, heroWindow* parent_window)
@@ -419,7 +425,8 @@ i32 recruitUnit::Open(i32 newPriority)
     g_recruitWindow->m_acceptButton->enable(false);
 
     GetMonsterCost(monsterType, resCost);
-    if (*numAvail == 0 || gpCurPlayer->resources[GOLD] < resCost[GOLD]) {
+    if (Era::selectingStock(this) ? !Era::stockLimit(this) :
+        (*numAvail == 0 || gpCurPlayer->resources[GOLD] < resCost[GOLD])) {
         g_recruitWindow->m_acceptButton->enable(false);
         g_recruitWindow->m_maximumButton->enable(false);
     }
@@ -515,7 +522,7 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     g_recruitWindow->BroadcastMessage(msg);
 
     numAvail = available[slot];
-    if (akCreatureTypeTraits[monsterType].attributes & creatureSiegeWeapon) {
+    if ((akCreatureTypeTraits[monsterType].attributes & creatureSiegeWeapon) && !Era::selectingStock(this)) {
         *numAvail = 1 - thisHero->HasArtifact(
             SiegeMonsterToSiegeArtifact(monsterType));
         if (*numAvail < 0)
@@ -530,10 +537,15 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
+    // Dwellings (0x49E4E0 and 0x49E508) skips the division for a
+    // free resource. The stock and the other price still limit the order.
     const playerData& buyer = gpGame->player[InformedPlayer()];
-    i32 maxGold = buyer.resources[GOLD] / goldPerTroop;
-    if (altResource != const_no_resource) {
-        i32 byResource = buyer.resources[altResource] / resourcesPerTroop;
+    i32 maxGold = !goldPerTroop && Era::plugins() ? INT_MAX : buyer.resources[GOLD] / goldPerTroop;
+    if (Era::selectingStock(this)) {
+        maxAvail = Era::stockLimit(this);
+    } else if (altResource != const_no_resource) {
+        i32 byResource = !resourcesPerTroop && Era::plugins() ? INT_MAX :
+            buyer.resources[altResource] / resourcesPerTroop;
         maxAvail = maxGold < byResource ? maxGold : byResource;
     } else {
         maxAvail = maxGold;
@@ -667,6 +679,8 @@ i32 ExitRecruitUnit(message& msg)
 // inspect it. Right-click previews any card without changing the order.
 i32 recruitUnit::Main(message& msg)
 {
+    if (Era::screenInput(Era::RecruitScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     if (g_turnDuration.IsExpired()) {
         return ExitRecruitUnit(msg);
     }
@@ -855,7 +869,10 @@ i32 recruitUnit::Main(message& msg)
                     break;
                 }
 
-                if (akCreatureTypeTraits[monsterType].attributes
+                if (Era::selectingStock(this)) {
+                    if (numberToBuy < 0 || numberToBuy > Era::stockLimit(this))
+                        break;
+                } else if (akCreatureTypeTraits[monsterType].attributes
                     & creatureSiegeWeapon) {
                     if (thisHero->get_number_in_backpack(true) + numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
@@ -889,22 +906,25 @@ i32 recruitUnit::Main(message& msg)
                     break;
                 }
 
-                gpCurPlayer->resources[GOLD] -=
-                    numberToBuy * goldPerTroop;
-                if (altResource != const_no_resource)
-                    gpCurPlayer->resources[altResource] -=
-                        numberToBuy * resourcesPerTroop;
+                if (!Era::selectingStock(this)) {
+                    gpCurPlayer->resources[GOLD] -= numberToBuy * goldPerTroop;
+                    if (altResource != const_no_resource)
+                        gpCurPlayer->resources[altResource] -= numberToBuy * resourcesPerTroop;
+                }
                 *numAvail -= static_cast<i16>(numberToBuy);
                 numberToBuy = 0;
                 g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
 
-                if (MonType2 == eCreatureNone
-                    || type == TOWN) {
+                if (MonType2 == eCreatureNone || type == TOWN)
                     exitFlag = 1;
-                } else {
+                // ERA removes the early exit at 0x5510B1. It redraws
+                // the offer before closing at 0x5510FA. Only a purchase
+                // on the map updates the adventure panel (0x49E398).
+                if (!exitFlag || Era::plugins()) {
                     Update(true, selectedPosition);
-                    gpAdvManager->UpdBottomView(true, true, true);
+                    if (type != TOWN && !Era::selectingStock(this))
+                        gpAdvManager->UpdBottomView(true, true, true);
                     g_recruitWindow->DrawWindow(true);
                 }
                 break;
@@ -1041,7 +1061,7 @@ recruitUnit::recruitUnit(town* newTown, i32 newDwellingIndex, i32 bInInTownMainS
 }
 
 TRecruitQuickWindow::TRecruitQuickWindow(i32 x2, i32 y2)
-    : heroWindow(gScreen.originX + x2, gScreen.originY + y2, 160, 320,
+    : heroWindow(x2, y2, RECRUIT_QUICK_WIDTH, RECRUIT_QUICK_HEIGHT,
                  SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(49);
@@ -1060,7 +1080,17 @@ void QuickViewRecruit(town* newTown, i32 newDwellingIndex)
     QuickViewRecruit(MonType, numMon);
 }
 
+// The high-resolution layout opens it 20 pixels further left and 80 lower
+// on the canvas.
 void QuickViewRecruit(TCreatureType MonType, i16* numMon)
+{
+    const bool highResolution = gScreen.highResolutionLayout;
+    QuickViewRecruit(MonType, numMon,
+                     gScreen.originX + (highResolution ? 336 : 356),
+                     gScreen.originY + (highResolution ? 96 : 16));
+}
+
+void QuickViewRecruit(TCreatureType MonType, i16* numMon, i32 x, i32 y)
 {
     i32 MonCost;
     i32 ResCost;
@@ -1087,12 +1117,7 @@ void QuickViewRecruit(TCreatureType MonType, i16* numMon)
         resourceX = 24;
     }
 
-    // The high-resolution layout opens it 20 pixels further left and 80
-    // lower on the canvas.
-    if (gScreen.highResolutionLayout)
-        recruitWindow = new TRecruitQuickWindow(336, 96);
-    else
-        recruitWindow = new TRecruitQuickWindow(356, 16);
+    recruitWindow = new TRecruitQuickWindow(x, y);
     if (!recruitWindow)
         MemError();
 
@@ -1117,10 +1142,12 @@ void QuickViewRecruit(TCreatureType MonType, i16* numMon)
         RECRUIT_CREATURE_BACKGROUND_0_ID,
         CreatureBackgroundNames[gpGame->get_creature_alignment(MonType) + 1],
         widget::BITMAP_BORDER), APPEND_PRIORITY);
-    recruitWindow->AddWidget(new iconWidget(30, 44, 100, 130,
+    iconWidget* creature = new iconWidget(30, 44, 100, 130,
         RECRUIT_CREATURE_ICON_0_ID,
         akCreatureTypeTraits[MonType].m_sprite_name,
-        0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE), APPEND_PRIORITY);
+        0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
+    recruitWindow->AddWidget(creature, APPEND_PRIORITY);
+    Era::animateView(creature, MonType);
 
     sprintf(gText,
         "%s %d",
@@ -1145,7 +1172,8 @@ void QuickViewRecruit(TCreatureType MonType, i16* numMon)
         RECRUIT_COST_RESOURCE_ICON_ID,
         "resource.def",
         GOLD), APPEND_PRIORITY);
-    recruitWindow->AddWidget(new textWidget(resourceX + 40, 273, 32, 17,
+    recruitWindow->AddWidget(new textWidget(
+        resourceX + (Era::plugins() ? 36 : 40), 273, Era::plugins() ? 40 : 32, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_COST_GOLD_ID,
@@ -1298,6 +1326,8 @@ private:
         TCreatureType basic;
         TCreatureType upgraded;
         TCreatureType chosen;
+        // The price of the chosen creature.
+        i32 cost[NUM_RESOURCES];
         i32 dwelling;
         i32 pool;
         i32 count;
@@ -1360,6 +1390,7 @@ TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
         entry.basic = gDwellingType[m_town->townType][level];
         entry.upgraded = gDwellingType[m_town->townType][entry.dwelling];
         entry.chosen = entry.upgraded;
+        GetMonsterCost(entry.chosen, entry.cost);
         entry.pool = m_town->population[entry.dwelling];
         entry.count = 0;
         entry.costResourceCount = 0;
@@ -1552,7 +1583,7 @@ void TRecruitAllWindow::AddTotalWidgets()
 
 const i32* TRecruitAllWindow::Cost(i32 level) const
 {
-    return akCreatureTypeTraits[m_level[level].chosen].cost;
+    return m_level[level].cost;
 }
 
 i32 TRecruitAllWindow::MaximumFor(i32 level) const
@@ -1593,6 +1624,7 @@ void TRecruitAllWindow::SetCreature(i32 level, TCreatureType creature)
     const i32 count = entry.count;
     SetCount(level, 0);
     entry.chosen = creature;
+    GetMonsterCost(creature, entry.cost);
     SetCount(level, count);
     iconWidget* icon = m_creature[level];
     icon->SetSprite(akCreatureTypeTraits[creature].m_sprite_name);

@@ -7,6 +7,7 @@
 #include "mousemgr.h"
 
 #include "bitmap16.h"
+#include "era_map_drag.h"
 #include "hdoptions.h"
 #include "kbwin.h"
 #include "resourcemanager.h"
@@ -397,6 +398,17 @@ void mouseManager::ShowPointer(bool force)
     }
 }
 
+// The pointer as it is before a drag of the map. CheckUpdate can run on
+// another thread while the map handles the right button.
+void mouseManager::GetPointerState(i32& x, i32& y, i32& frame, EPointerSet& set)
+{
+    TCSLock lock(&CriticalSection);
+    x = CurrentX;
+    y = CurrentY;
+    frame = Frame;
+    set = Set;
+}
+
 // The drawn pointer moves two pixels at a time across, the system pointer
 // and the one of graphics modes 3 and 6 one.
 void mouseManager::GetPointerPosition()
@@ -404,8 +416,11 @@ void mouseManager::GetPointerPosition()
     TCSLock lock(&CriticalSection);
     const platform::ScreenPoint point = platform::pointerPosition();
     const bool keepsOddColumns = m_systemCursors || gHDOptions.InOpenGlMode();
-    CurrentX = keepsOddColumns ? point.x : point.x & ~1;
-    CurrentY = point.y;
+    i32 x = keepsOddColumns ? point.x : point.x & ~1;
+    i32 y = point.y;
+    Era::holdPointer(x, y);
+    CurrentX = x;
+    CurrentY = y;
 }
 
 void mouseManager::CheckUpdate()

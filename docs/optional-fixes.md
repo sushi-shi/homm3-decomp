@@ -20,12 +20,18 @@ earlier per-fix flags no longer select any behavior.
 Use separate copies of the same save for a comparison. All peers should
 use the same setting because fixes can change game state and AI decisions.
 
+The [ERA and WoG rules](../era/README.md) have switches of their own. While
+they run, the game also makes the
+[repairs of ERA and its plugins](../era/engine-fixes.tsv), whatever this
+setting is. The mistakes of the rules themselves have
+[another list](../era/FIXES.md). Without a profile neither applies.
+
 ## Heroes and towns
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Tavern portrait | [Tavern](../src/Game/townmgr.cpp) with only the second offer left. Hover over Hire, click the empty portrait, then hover again. | The portrait can be blank and the hint uses the empty slot. | Both show the remaining recruit when hiring is available. Clicking the empty slot keeps the selection. |
-| Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 shows an empty rumour ([HD fixes](hd-fixes.md#text-and-graphics)). | Shows the marked row, 2 or 255 respectively, with one draw. |
+| Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 shows an empty rumour ([HD fixes](hd-fixes.md#text-and-graphics)). While the ERA rules run, the marked row is shown. | Shows the marked row, 2 or 255 respectively, with one draw. |
 | Dwelling icons | Open [Kingdom Overview](../src/Game/overview.cpp) while owning a Golem Factory or Elemental Conflux. | Opening the window overwrites the dwelling class and uses a single-creature icon. | Keeps the four-creature class and shows its own icon, as the [HD edition](hd-fixes.md#towns-and-markets) does. |
 | Unowned prisons | [Load a map](../src/Game/mapcell.cpp) containing a prison with a fixed hero and owner −1. | Reads the four bytes before `startingHero` and overwrites them if they encode −1. | Leaves the player array and preceding bytes untouched. The prisoner stays reserved. |
 | Town cheat | Enter the cheat for complete towns, then [load a game](../src/Game/game.cpp) or start another scenario and open a town. | The cheat is still on. The town gets every building, and the game does not count as cheated. | Loading or starting a game turns the cheat off. |
@@ -37,8 +43,7 @@ use the same setting because fixes can change game state and AI decisions.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Disguise | [Quick view](../src/Game/quickherowindow.cpp) a hero under Basic Disguise with a gap between stacks. | Compares the empty slot's creature at index −1. | Chooses the strongest occupied stack by AI value. |
-| Hill Fort | Visit a [Hill Fort](../src/Game/hillfortwindow.cpp) with empty slots and an upgradeable stack. Use Upgrade All. | Reads traits for creature −1 and can consult uninitialized upgrade states. | Skips both trait lookups for empty slots and marks them unavailable. |
-| Necromancy | [AI Necromancy](../src/Game/ai_combat.cpp) after defeating a single stack. | Reads six empty slots at creature index −1. | Uses the defeated stack alone, retaining the usual minimum and cap. |
+| Hill Fort | Visit a [Hill Fort](../src/Game/hillfortwindow.cpp) with empty slots and an upgradeable stack. Use Upgrade All. | Can consult uninitialized upgrade states. | Marks empty slots unavailable. |
 | Hero recruitment | [AI hiring](../src/Game/ai_player.cpp) when only the first offer remains and the AI meets the hiring limits. | A stale second score can skip the first hero. | Evaluates the first hero for hire. |
 | Reserve ranking | Inspect [calculate_reserve](../src/Game/ai_player.cpp) with one Castle offering 1 Pikeman, 1 Archer and 4 Archangels. | The Archangels score −30,432 and the AI reserves 160 gold. | Their score is 35,104 and the AI reserves 20,100 gold. |
 | Single-stack reserve | Repeat with just 1 Pikeman. | Unsigned subtraction skips the town, reserving zero. | Reserves 60 gold. An empty town still contributes zero. |
@@ -104,7 +109,7 @@ or sent to a peer.
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
-| Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
+| Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) writes only the count of an empty list. Counts and record layouts stay the same. A game saved with the ERA rules always has the whole checksum. |
 | Delete with nothing selected | On the [save screen](../src/Game/singleselectionwindow.cpp), with a saved game in the list, type a name that belongs to none and press Ctrl+Delete. | Asks to delete a file with an empty or garbled name. Yes crashes. | Does nothing. A selected game is deleted as before. |
 
 ## Editors
@@ -132,12 +137,14 @@ These are in the [map editor and the campaign editor](editors.md).
 ## Always fixed here
 
 The compilers of the other platforms give the original code of these
-another result, so every build of this branch has the fix. The original's
-mistakes in drawing are always corrected too and have
-[a table of their own](porting.md#corrected-drawing).
+another result, or it reads outside of an array, so every build of this
+branch has the fix. The original's mistakes in drawing are always corrected
+too and have [a table of their own](porting.md#corrected-drawing).
 
 | Fix | Trigger | Original | Here |
 | --- | --- | --- | --- |
+| Necromancy | [AI Necromancy](../src/Game/ai_combat.cpp) after defeating a single stack. | Reads six empty slots at creature index −1. | Uses the defeated stack alone, retaining the usual minimum and cap. |
+| Hill Fort levels | Visit a [Hill Fort](../src/Game/hillfortwindow.cpp) with empty slots. | Reads the traits of creature −1 for them. | Skips the lookup for empty slots. |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players in the map editor. | Saves unset memory as the town flags of the others. | Saves 0. |
 | Blank texts | Import a text file into the map editor in which [a name](../src/Editor/StringUtil.cpp) has only letters above 127, such as an e with a circumflex. | Looks them up in front of the runtime's character table, may take the name for blank and then refuses the file. | Only white space is blank. |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |

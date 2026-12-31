@@ -1,3 +1,20 @@
+#include "era.h"
+#include "era_none.h"
+#include "era_sounds.h"
+#include "era_battle_keys.h"
+#include "era_balance.h"
+#include "era_wallpaper.h"
+#include "era_window.h"
+#include "era_profile.h"
+#include "era_restart.h"
+#include "era_translation.h"
+#include "era_generation.h"
+#include "era_calendar.h"
+#include "era_hooks.h"
+#include "era_career.h"
+#include "era_maps.h"
+#include "era_sites.h"
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +48,7 @@
 #include "dialogbox.h"
 #include "events.h"
 #include "exec.h"
+#include "expansion.h"
 #include "findpath.h"
 #include "font.h"
 #include "difficulty.h"
@@ -76,9 +94,10 @@
 #include "townmgr.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "era_repairs.h"
+#include "era_options.h"
 #include "Platform/Clock.h"
 #include "Platform/Notice.h"
-#include "Platform/Random.h"
 #include "Platform/Sound.h"
 #include "canvas.h"
 #include "language.h"
@@ -200,6 +219,9 @@ static const i32 g_dialogIconMaxRows =
 
 void openCampaignVideo()
 {
+    // ERA's menus stand still.
+    if (ResourceManager::ModsOpen())
+        return;
     const i32 x = 0;
     const i32 y = 0;
     if (gHDOptions.noMenuFilm)
@@ -215,6 +237,15 @@ static void DrawOnCanvas(const Bitmap16Bit* picture, i32 x, i32 y)
     TScreenView canvas;
     picture->Draw(0, 0, picture->GetWidth(), picture->GetHeight(), &canvas,
                   x, y, false);
+}
+
+// The middle of the picture covers the canvas. A wallpaper of a mod may be larger.
+void drawMenuBack(i32 x, i32 y, i32 w, i32 h)
+{
+    TScreenView canvas;
+    g_gameSelectBack->Draw((g_gameSelectBack->GetWidth() - LAYOUT_WIDTH) / 2 + x,
+                           (g_gameSelectBack->GetHeight() - LAYOUT_HEIGHT) / 2 + y,
+                           w, h, &canvas, x, y, false);
 }
 
 void DrawProgressCount()
@@ -247,7 +278,7 @@ void ShowProgressBar()
 {
     if (!loadBar) {
         loadBar = ResourceManager::GetBitmap16(
-            "loadbar.pcx");
+            Era::menuPicture("loadbar.pcx"));
         progDots = ResourceManager::GetSprite(
             "loadprog.def");
         progressCount = 0;
@@ -269,6 +300,14 @@ void UnloadProgressBar()
     progressCount = 0;
     progDots = NULL;
     loadBar = NULL;
+}
+
+bool Era::pollDue(u32 now, u32& last)
+{
+    if (now - last < 60)
+        return false;
+    last = now;
+    return true;
 }
 
 void PollSound()
@@ -305,11 +344,16 @@ void PollSound()
                 gpAdvManager->riverTileset[eRiverLava]->ColorCycle(0xf0, 0xf8, -1);
         }
     }
-    if (GameTime::IsPast(glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT])) {
-        glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT] = GameTime::Get() + remotePollDelay;
+    static u32 lastEraPoll;
+    const bool era = Era::plugins();
+    if (era ? Era::pollDue(GameTime::Get(), lastEraPoll)
+            : GameTime::IsPast(glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT])) {
+        if (!era)
+            glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT] = GameTime::Get() + remotePollDelay;
         PollRemote();
         g_turnDuration.CheckForWarning();
     }
+    PollMusicAfter();
     gbInPollSound = 0;
 }
 
@@ -341,6 +385,7 @@ static void InitMainClasses()
 
 static void DeleteMainClasses()
 {
+    Era::endScenario();
     if (gpPhilAI)
         delete gpPhilAI;
     gpPhilAI = NULL;
@@ -434,18 +479,21 @@ i32 EarlySetup()
     }
     if (!LoadGameData())
         ShutDown(language::Tr("startup.error.failed"));
+    const std::string missing = Era::missingObjectResources();
+    if (!missing.empty())
+        platform::showNotice(NULL, missing.c_str(), "RMG: missing object resources", platform::noticePlain);
     gpGame->worldMap.read_base_types();
     AI_initialize();
     language::Startup();
     if (!InterpretCommandLine())
         return 1;
     g_installation = FindInstallation();
-    if (!LoadAnimHeaders())
+    if (!OpenGameMedia())
         ShutDown(language::Tr("startup.error.resources"));
-    if (!LoadSoundHeaders())
-        ShutDown(language::Tr("startup.error.resources"));
+
     button::click_sample = ResourceManager::GetSample(
         "button.wav");
+    Era::switchClickSounds();
     InitVars();
     bEarlySetupDone = 1;
     return 1;
@@ -453,7 +501,11 @@ i32 EarlySetup()
 
 void CreditsWait()
 {
-    const i32 speed = 2;
+    // credits_unlink.dll 0x10001000 keeps a single timestamp across visits.
+    // It advances the first frame immediately once the game clock exceeds 15 ms.
+    const bool still = ResourceManager::ModsOpen();
+    static u32 lastStep = 0;
+    const i32 speed = still ? 1 : 2;
     const i32 panelX = 460;
     const i32 panelY = 10;
     const i32 panelWidth = 328;
@@ -495,10 +547,10 @@ void CreditsWait()
     if (VideoNeedsUpdate())
         VideoDrawRects();
     // The film sets the pace. An edition without one takes 25 milliseconds
-    // for each step.
+    // for each step, a wallpaper of ERA fifteen.
     const i32 stepTime = 25;
-    while (!done && (gHDOptions.noMenuFilm || VideoPlaying())) {
-        if (gHDOptions.noMenuFilm)
+    while (!done && (still || gHDOptions.noMenuFilm || VideoPlaying())) {
+        if (gHDOptions.noMenuFilm && !still)
             platform::sleep(stepTime);
         PollSound();
         Process1WindowsMessage();
@@ -513,7 +565,10 @@ void CreditsWait()
             done = 1;
             break;
         }
-        if (!done && (gHDOptions.noMenuFilm || VideoNeedsUpdate())) {
+        if (!done && (still ? GameTime::Get() > lastStep + 15
+                            : gHDOptions.noMenuFilm || VideoNeedsUpdate())) {
+            if (still)
+                lastStep = GameTime::Get();
             TScreenView canvas;
             background->Draw(0, 0, background->GetWidth(),
                              background->GetHeight(),
@@ -566,6 +621,14 @@ void ShowCredits()
 {
     // The menu's right-hand panel, in which the credits scroll.
     const i32 panelX = 460;
+    const i32 panelWidth = LAYOUT_WIDTH - panelX;
+    if (ResourceManager::ModsOpen()) {
+        // ERA lets the text run over its wallpaper.
+        drawMenuBack(panelX, 0, panelWidth, LAYOUT_HEIGHT);
+        UpdateCanvas(panelX, 0, panelWidth, LAYOUT_HEIGHT);
+        CreditsWait();
+        return;
+    }
     VideoDrawCurrentFrame();
     DrawOnCanvas(mainBack, panelX, 0);
     CreditsWait();
@@ -830,12 +893,12 @@ i32 oldmain()
             mainBack = ResourceManager::GetBitmap16(
                 "mainmenu.pcx");
             g_gameSelectBack = ResourceManager::GetBitmap16(
-                "GamSelBk.pcx");
+                Era::menuPicture("GamSelBk.pcx"));
             openCampaignVideo();
         }
         VideoNextFrame();
         VideoDrawCurrentFrame();
-        DrawOnCanvas(g_gameSelectBack, 0, 0);
+        drawMenuBack();
         gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                    mouseManager::DEFAULT_SET);
         if (gGameCommand != TMainMenu::QUIT_ID)
@@ -907,6 +970,7 @@ i32 oldmain()
             else
                 gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
 
+            bool started;
             if (gbInCampaign) {
                 const std::string campaignFilename = gpGame->sCampaign.get_file_name();
                 t_campaign_header campaignHeader(campaignFilename.c_str());
@@ -915,7 +979,12 @@ i32 oldmain()
                 // Retail bug: a missing campaign file goes unnoticed here.
                 // The header then holds no scenarios and the next lookup
                 // crashes the game.
-                campaignHeader.open();
+                if (!campaignHeader.openForProgress(gpGame->sCampaign, true) && Era::installed()) {
+                    UnloadProgressBar();
+                    campaignHeader.showError();
+                    gbInCampaign = false;
+                    goto mainMenu;
+                }
                 gpGame->sCampaign.start_scenario(briefingChoice);
                 i32 playerPos =
                     campaignHeader.get_starting_position(currentMap, briefingChoice);
@@ -924,7 +993,7 @@ i32 oldmain()
                 giThisGamePos = playerPos;
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
-                campaignHeader.start_scenario(currentMap, briefingChoice);
+                started = campaignHeader.start_scenario(currentMap, briefingChoice);
             } else {
                 for (i32 j = 0; j < kNumPlayers; ++j) {
                     if (gpGame->sMapHeader.PlayerSlotAttributes[j]
@@ -941,8 +1010,15 @@ i32 oldmain()
 
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
-                gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.cFilename,
-                               playerHeroFaces, gpGame->iGameType);
+                started = gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.cFilename,
+                                        playerHeroFaces, gpGame->iGameType);
+            }
+            if (!started && Era::installed()) {
+                UnloadProgressBar();
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                Era::showMapStartError();
+                gbInCampaign = false;
+                goto mainMenu;
             }
             IncProgressBar(true);
             IncProgressBar(true);
@@ -954,7 +1030,7 @@ i32 oldmain()
             gpHighScoreManager->ViewHiScore();
             VideoResume();
             VideoRestart();
-            DrawOnCanvas(g_gameSelectBack, 0, 0);
+            drawMenuBack();
             goto mainMenu;
 
         case TMainMenu::CREDITS_ID:
@@ -1011,20 +1087,20 @@ i32 oldmain()
                 launch_sample(
                     "newday.wav",
                     CALENDAR_SAMPLE_TIMEOUT_MS);
+                if (!gbRemoteOn)
+                    Era::firstDay();
+                Era::startTurn(giCurPlayer);
+                // WoG's CalledBeforeTurn1New goes straight from RunTimer
+                // to the timed events (0x4CD5D0). A replacement without
+                // a redraw still has its old picture behind the dialog.
                 gpGame->CheckForTimeEvent();
                 gpGame->CheckForTownEvent();
+                if (!gbRemoteOn && Era::plugins())
+                    gpAdvManager->RedrawAdvScreen(true);
             }
 
             g_turnDuration.Start();
-            try {
-                gpExec->MainLoop();
-            } catch (const TLeaveGame& leave) {
-                // A battle was left for the load screen, a restart or the
-                // main menu; the battle and the adventure in memory are
-                // dropped.
-                gGameCommand = leave.command;
-                gbInCombat = false;
-            }
+            Era::playScenario();
             gpSoundManager->m_playSounds = 1;
             gbGoSolo = false;
             gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
@@ -1055,11 +1131,15 @@ i32 oldmain()
                     // Retail bug: a missing campaign file goes unnoticed
                     // here too. The win is saved, then show_epilog crashes
                     // the game.
-#if HOMM3_FIX_BUGS
-                    const bool campaignOpen = campaignHeader.open();
-#else
-                    campaignHeader.open();
-#endif
+                    const bool campaignOpen = campaignHeader.openForProgress(campaign);
+                    if (!campaignOpen && Era::installed()) {
+                        // Offer to save the current map. Scoring with another
+                        // chapter's header would discard its returning heroes.
+                        campaignHeader.showError();
+                        SaveGame(true);
+                        gbInCampaign = gbGameOver = false;
+                        continue;
+                    }
                     // The epilogue keeps the original reference.
                     gpGame->sCampaign.set_won(campaignHeader);
                     SaveGame(true);
@@ -1114,6 +1194,10 @@ i32 oldmain()
                         && campaign.campaign_won()) {
                         if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
                             DoCampaignWindow(false, campaignSet);
+                        } else if (Era::installed()) {
+                            // A finished custom campaign has no next chooser.
+                            // The old Load reply would repeat runGame forever.
+                            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
                         }
                     } else {
                         TCampaignBrief campaignBrief(false, false);
@@ -1157,7 +1241,7 @@ static bool DoCampaignWindow()
 {
     bool exitCampaigns = false;
 
-    DrawOnCanvas(g_gameSelectBack, 0, 0);
+    drawMenuBack();
 
     do {
         {
@@ -1213,7 +1297,7 @@ static bool DoCampaignWindow()
 
         VideoResume();
         VideoRestart();
-        DrawOnCanvas(g_gameSelectBack, 0, 0);
+        drawMenuBack();
     } while (!exitCampaigns);
 
     return false;
@@ -1232,7 +1316,7 @@ static i32 DoNewGame()
     gpGame->is_tutorial = false;
     giSetupGameType = 0;
 
-    DrawOnCanvas(g_gameSelectBack, 0, 0);
+    drawMenuBack();
 
     bool exitNewGame = false;
     while (!exitNewGame) {
@@ -1273,7 +1357,7 @@ static i32 DoNewGame()
             strcpy(gpGame->sSetup.m_path,
                    "maps");
             strcpy(gpGame->sSetup.cFilename,
-                   "tutorial.tut");
+                   Era::tutorialFolder().empty() ? "tutorial.tut" : "Zutorial.tut");
             gConfig.bCombatShowMouseHex = 1;
             gConfig.iCombatGridLevel = 1;
 
@@ -1297,8 +1381,13 @@ static i32 DoNewGame()
             if (!gpGame->NewMap(gpGame->sSetup.m_path,
                                 gpGame->sSetup.cFilename, NULL, GAME_TYPE_DEFAULT)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING],
-                             NORMAL_DIALOG_DEFAULT);
+                if (Era::installed()) {
+                    UnloadProgressBar();
+                    Era::showMapStartError();
+                } else {
+                    NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING],
+                                 NORMAL_DIALOG_DEFAULT);
+                }
                 break;
             }
             IncProgressBar(true);
@@ -1316,7 +1405,7 @@ static i32 DoNewGame()
         if (!exitNewGame) {
             VideoResume();
             VideoRestart();
-            DrawOnCanvas(g_gameSelectBack, 0, 0);
+            drawMenuBack();
         }
     }
 
@@ -1342,7 +1431,8 @@ static i32 DoSinglePlayerWindow()
             && gpGame->sMapHeader.iVersion
                    != MAP_FORMAT_RESTORATION_OF_ERATHIA
             && gpGame->sMapHeader.iVersion
-                   != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+                   != MAP_FORMAT_ARMAGEDDONS_BLADE
+            && !Era::wogMap(gpGame->sMapHeader.iVersion)) {
             char message[1024];
             sprintf(message,
                     "The map '%s' has an incompatible format.\n"
@@ -1385,7 +1475,7 @@ static i32 DoLoadGame()
     gpGame->is_tutorial = false;
     giSetupGameType = 1;
 
-    DrawOnCanvas(g_gameSelectBack, 0, 0);
+    drawMenuBack();
 
     bool exitLoadGame = false;
     while (!exitLoadGame) {
@@ -1431,7 +1521,7 @@ static i32 DoLoadGame()
         if (!exitLoadGame) {
             VideoResume();
             VideoRestart();
-            DrawOnCanvas(g_gameSelectBack, 0, 0);
+            drawMenuBack();
         }
     }
 
@@ -1457,7 +1547,7 @@ static i32 PickLoadGame()
 }
 
 // Read the intro and sound options, enable developer menus for
-// /NWCGRAIL and show usage on request.
+// /NWCGRAIL (Complete) or /ZVSSVETA (WoG) and show usage on request.
 static i32 InterpretCommandLine()
 {
     i32 i;
@@ -1481,15 +1571,13 @@ static i32 InterpretCommandLine()
             showUsage = 1;
         if (gcCommandLine[i] == '/' && i + 1 < length) {
             switch (toupper(gcCommandLine[i + 1])) {
-            case 'N':  // /NWCGRAIL enables the cheat menus.
-                if (i + 8 < length
-                    && toupper(gcCommandLine[i + 2]) == 'W'
-                    && toupper(gcCommandLine[i + 3]) == 'C'
-                    && toupper(gcCommandLine[i + 4]) == 'G'
-                    && toupper(gcCommandLine[i + 5]) == 'R'
-                    && toupper(gcCommandLine[i + 6]) == 'A'
-                    && toupper(gcCommandLine[i + 7]) == 'I'
-                    && toupper(gcCommandLine[i + 8]) == 'L')
+            case 'N':
+            case 'Z':
+                // Both games check eight letters after the slash. They
+                // also accept a longer argument with this prefix.
+                if (i + 8 < length &&
+                    !strncmp(gcCommandLine + i + 1,
+                             ResourceManager::ModsOpen() ? "ZVSSVETA" : "NWCGRAIL", 8))
                     gbCheatMenus = 1;
                 break;
             case 'S':
@@ -1569,7 +1657,7 @@ i32 ExitNormalDialog(message& msg)
         break;
     case NORMAL_DIALOG_CHOOSE:
     case NORMAL_DIALOG_CHOOSE_OPTIONAL:
-        if (platform::msvcRand() % 2 == 0)
+        if (GameRand() % 2 == 0)
             gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_1;
         else
             gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_2;
@@ -1674,11 +1762,15 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
                              NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                              RES_SPELL, artifact.spell);
             else
-                NormalDialog(artifact.get_description().c_str(), NORMAL_DIALOG_POPUP);
+                NormalDialog(Era::pictureText(RES_ARTIFACT, artifact.type, artifact.get_description().c_str()),
+                             NORMAL_DIALOG_POPUP);
             break;
         }
         case RES_SPELL:
             NormalDialog(akSpellTraits[m_qualifier].m_description[0], NORMAL_DIALOG_POPUP);
+            break;
+        case RES_COMMANDER_SKILL:
+            NormalDialog(Era::pictureText(m_resource, m_qualifier, ""), NORMAL_DIALOG_POPUP);
             break;
         case RES_SECONDARY_SKILL: {
             // The qualifier is the icon frame. Each group holds one skill,
@@ -1690,7 +1782,9 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             i32 skill = m_qualifier / kNumMasteries - 1;
             i32 mastery = m_qualifier % kNumMasteries;
 
-            NormalDialog(akSSkillTraits[skill].m_levelDescriptions[mastery],
+            // Master and Grandmaster have frames of their own behind these.
+            NormalDialog(skill < kNumSecSkills ? akSSkillTraits[skill].m_levelDescriptions[mastery]
+                                               : Era::offerText(m_qualifier),
                          NORMAL_DIALOG_POPUP);
             break;
         }
@@ -1730,6 +1824,8 @@ i32 EventWindowHandler(message& msg)
         giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }
+    if (i32 answer = Era::pictureInput(msg, g_normalDialogReturnValue))
+        return answer;
     // Keys 1 and 2 choose the first and second option of a choice (HD
     // edition), as a click on it does.
     if (gHDOptions.active && msg.id == MESSAGE_KEY_DOWN
@@ -1815,6 +1911,8 @@ void PlayerDead(i32 iWhichPlayer)
 
     playerData* player = &gpGame->player[iWhichPlayer];
     gpGame->playerDead[iWhichPlayer] = 1;
+    // ES_Hook_OnPlayerDefeated (0x4F186D) runs before the shipyards change hands.
+    Era::playerLost(iWhichPlayer);
 
     for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++) {
         for (i32 y = 0; y < MAP_HEIGHT; y++) {
@@ -1907,7 +2005,7 @@ static void check_player_loss()
                                  NORMAL_DIALOG_NO_SPECIAL,
                                  PLAYER_DEFEATED_TIMEOUT_MS);
                 }
-            } else if (player->numTowns == 0) {
+            } else if (player->numTowns == 0 && Era::townlessDays()) {
                 if (player->iDeathCountDown == -1) {
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],
@@ -1915,7 +2013,7 @@ static void check_player_loss()
                         NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
                                      DIALOG_CENTER, DIALOG_CENTER, RES_COLOR, i);
                     }
-                    player->iDeathCountDown = DAYS_PER_WEEK;
+                    player->iDeathCountDown = static_cast<i8>(Era::townlessDays());
                 } else if (player->iDeathCountDown == 0) {
                     PlayerDead(i);
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
@@ -2647,7 +2745,7 @@ void game::ShowMoraleInfo(hero* thisHero, i32 iMBType)
         result += modifiers;
 
     NormalDialog(result.c_str(), iMBType, DIALOG_CENTER, hero::ScreenDialogY(),
-                 icon, 0);
+                 icon, Era::plugins() ? abs(morale) : 0);
 }
 
 void game::ShowLuckInfo(hero* thisHero, i32 iMBType)
@@ -2675,7 +2773,8 @@ void game::ShowLuckInfo(hero* thisHero, i32 iMBType)
     else
         strcat(gText, modifiers.c_str());
 
-    NormalDialog(gText, iMBType, DIALOG_CENTER, hero::ScreenDialogY(), icon, 0);
+    NormalDialog(gText, iMBType, DIALOG_CENTER, hero::ScreenDialogY(), icon,
+                 Era::plugins() ? abs(luck) : 0);
 }
 
 void ShutDown(const char* cInExitMessage)
@@ -2729,7 +2828,7 @@ void ShutDown(const char* cInExitMessage)
     ResourceManager::Close();
     AppExit();
     __inside__ = false;
-    exit(0);
+    exit(Era::startAgain());
 }
 
 void FileError(const char* cBuf)
@@ -2942,6 +3041,8 @@ i32 GameUnsaved()
 // twice, with the second group after the creature generator names.
 static bool LoadGameData()
 {
+    // The mods open first: the repair reads its texts through them and keeps them.
+    Era::prepareResources();
     HDRepairTextFiles();
     if (!InitializeGeneralText())
         return false;
@@ -2977,6 +3078,7 @@ static bool LoadGameData()
         return false;
     if (!InitializeSecondarySkillLevelNames())
         return false;
+    Era::prepareResources();
     if (!initialize_creature_bank_traits())
         return false;
     if (!InitializeCreatureGeneratorNames())
@@ -2989,7 +3091,7 @@ static bool LoadGameData()
         return false;
     if (!InitializeRandomTavernText())
         return false;
-    if (!InitializeCreatureTypeTraitsTable())
+    if (!Era::loadCreatureTable())
         return false;
     InitializeAdvObjectTypeTraitsTable();
     if (!InitializeArtifactTraitsTable())
@@ -3056,6 +3158,7 @@ static bool LoadGameData()
         return false;
     if (!InitializeCampaignMusicTraitsTable())
         return false;
+    Era::loadTableOverrides();
     return true;
 }
 
@@ -3066,6 +3169,9 @@ void HandleAppSpecificMenuCommands(i32 idItem)
     if (gpCurPlayer && gpGame->GetCurrHeroId() != eHeroNone)
         currentHero = gpGame->GetCurrHero();
 
+    // WoG's option 903 leaves only the way out of the game.
+    if (idItem != APP_MENU_EXIT && Era::cheatsDisabled())
+        return;
     switch (idItem) {
     case APP_MENU_EXIT:
         platform::closeWindow();
@@ -3097,11 +3203,7 @@ void HandleAppSpecificMenuCommands(i32 idItem)
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
             gpGame->sCampaign.set_cheated(true);
-        for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++) {
-            gpGame->SetVisibility(APP_MENU_REVEAL_COORDINATE,
-                                  APP_MENU_REVEAL_COORDINATE, level,
-                                  giCurPlayer, APP_MENU_REVEAL_RADIUS, true);
-        }
+        Era::cheatVisibility(Era::MenuRevealCheat);
         if (currentHero)
             gpAdvManager->Reseed();
         gpAdvManager->UpdateRadar(true, true, false, false, false);
@@ -3196,7 +3298,7 @@ void HandleAppSpecificMenuCommands(i32 idItem)
             if (gpGame->GetCurrHeroId() != eHeroNone) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
                     TCreatureType(idItem - APP_MENU_ARMY_FIRST),
-                    APP_MENU_ARMY_QUANTITY, -1);
+                    Era::plugins() ? APP_MENU_ARMY_QUANTITY_ERA : APP_MENU_ARMY_QUANTITY, Era::NoSlot);
                 gpAdvManager->UpdBottomView(true, true, true);
             }
             break;
@@ -3275,7 +3377,7 @@ void HandleAppSpecificMenuCommands(i32 idItem)
                     break;
                 }
                 }
-                currentHero->mana = CHEAT_SPELL_POINTS;
+                currentHero->mana = Era::plugins() ? APP_MENU_SPELL_POINTS_ERA : CHEAT_SPELL_POINTS;
             }
         }
         break;
@@ -3379,11 +3481,21 @@ static i32 CheckMem()
     return 1;
 }
 
+// "wog native dialogs.era" (0x10005917) has pictures for a bonus of two or three.
+static i32 bonusStep(i32 bonus)
+{
+    const i32 size = abs(i32(bonus));
+    return Era::plugins() && (size == 2 || size == 3) ? size : 1;
+}
+
 // A dialog icon combines a sprite frame and an optional caption.
 // The resource kind determines how to unpack the qualifier.
 void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
 {
-    m_resource = _resource;
+    // WoG 33 (331, 452) and ES 757 (149) change only the sprite sheet.
+    // The dialog and its frames still receive resource numbers 0 through 7.
+    const bool compactResources = u32(_resource - RES_SMALL_RESOURCE) <= ABANDONED;
+    m_resource = compactResources ? EGameResource(_resource - RES_SMALL_RESOURCE) : _resource;
     m_qualifier = _qualifier;
     m_textWidth = 0;
     m_textHeight = 0;
@@ -3394,7 +3506,7 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
     if (m_resource == const_no_resource)
         return;
 
-    switch (m_resource) {
+    switch (i32(m_resource)) {
     case RES_BUILDING_TT_0:
     case RES_BUILDING_TT_1:
     case RES_BUILDING_TT_2:
@@ -3418,6 +3530,7 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
     case CRYSTAL:
     case GEMS:
     case GOLD:
+    case ABANDONED:   // mithril, with the pictures of WoG
         if (m_qualifier > 0)
             m_text = format_string(
                 "%d",
@@ -3430,7 +3543,7 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
                 m_qualifier + type_dialog_resource::RESOURCE_LOSS_OFFSET);
         else
             m_text = format_string((*GameText)[GENERAL_TEXT_PER_DAY_FORMAT], -m_qualifier);
-        m_spriteName = "resour82.def";
+        m_spriteName = compactResources ? "Resource.def" : "resour82.def";
         m_spriteFrameIndex = m_resource;
         break;
 
@@ -3451,12 +3564,19 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
         m_spriteFrameIndex = GOLD;
         break;
 
+    case RES_TOWN_ICON:
+        m_text = gTownTypeNames[m_qualifier + 1];
+        m_spriteName = "itpa.def";
+        m_spriteFrameIndex = 2 * m_qualifier + 2;
+        break;
+
     case RES_ARTIFACT: {
         // The high word is the spell of a scroll.
         type_artifact artifact(static_cast<TArtifact>(lowWord(m_qualifier)));
         artifact.spell = SpellID(highWord(m_qualifier));
         const TArtifactPicture picture = GetArtifactPicture(artifact);
-        m_text = akArtifactTraits[artifact.type].m_name;
+        m_text = Era::pictureName(RES_ARTIFACT, artifact.type,
+                                  akArtifactTraits[artifact.type].m_name);
         m_spriteName = picture.m_sprite;
         m_spriteFrameIndex = picture.m_frame;
         break;
@@ -3469,7 +3589,8 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
         break;
 
     case RES_COLOR:
-        m_text = gColors[m_qualifier];
+        m_text = Era::pictureName(RES_COLOR, m_qualifier,
+                                  m_qualifier < kNumPlayers ? gColors[m_qualifier] : "");
         m_spriteName = "crest58.def";
         m_spriteFrameIndex = m_qualifier;
         break;
@@ -3503,18 +3624,18 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
                 "%d %s",
                 count, GetArmyName(creature, count));
         } else {
-            m_text = GetArmyName(creature);
+            m_text = Era::pictureName(RES_MONSTER, creature, GetArmyName(creature));
         }
         m_spriteName = "twcrport.def";
         break;
     }
 
     case RES_SECONDARY_SKILL:
-        m_text = gSecondarySkillLevels[m_qualifier % kNumMasteries];
+        m_text = Era::rankName(Era::offeredRank(m_qualifier));
         m_text += " ";
-        m_text += akSSkillTraits[m_qualifier / kNumMasteries - 1].m_name;
-        m_spriteName = "secsk82.def";
-        m_spriteFrameIndex = m_qualifier;
+        m_text += akSSkillTraits[Era::offeredSkill(m_qualifier)].m_name;
+        m_spriteName = Era::skillSheet("secsk82.def");
+        m_spriteFrameIndex = Era::offeredFrame(m_qualifier);
         break;
 
     case RES_EXPERIENCE:
@@ -3539,29 +3660,45 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
             m_qualifier, (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL]);
         break;
 
+    case RES_COMMANDER_SKILL:
+        m_text = Era::pictureName(m_resource, m_qualifier, "");
+        m_spriteName = "Dlg_NPC2.def";
+        m_spriteFrameIndex = m_qualifier;
+        break;
+
+    // ERA writes the size of the bonus below the picture, 1 when none is given
+    // (wog native dialogs.era, _Dlg8Item_Parser).
     case RES_GOOD_MORALE:
+        if (Era::plugins())
+            m_text = format_string("+%d", m_qualifier ? m_qualifier : 1);
         m_spriteName = "imrl82.def";
-        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME + 1;
+        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME + bonusStep(m_qualifier);
         break;
     case RES_NEUTRAL_MORALE:
         m_spriteName = "imrl82.def";
         m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME;
         break;
     case RES_BAD_MORALE:
+        if (Era::plugins())
+            m_text = format_string("-%d", m_qualifier ? m_qualifier : 1);
         m_spriteName = "imrl82.def";
-        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME - 1;
+        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME - bonusStep(m_qualifier);
         break;
     case RES_GOOD_LUCK:
+        if (Era::plugins())
+            m_text = format_string("+%d", m_qualifier ? m_qualifier : 1);
         m_spriteName = "ilck82.def";
-        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME + 1;
+        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME + bonusStep(m_qualifier);
         break;
     case RES_NEUTRAL_LUCK:
         m_spriteName = "ilck82.def";
         m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME;
         break;
     case RES_BAD_LUCK:
+        if (Era::plugins())
+            m_text = format_string("-%d", m_qualifier ? m_qualifier : 1);
         m_spriteName = "ilck82.def";
-        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME - 1;
+        m_spriteFrameIndex = MORALE_LUCK_NEUTRAL_FRAME - bonusStep(m_qualifier);
         break;
 
     default:
@@ -3574,7 +3711,12 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
     m_spriteWidth = image->GetWidth() + 2;
     m_spriteHeight = image->GetHeight() + 2;
     ResourceManager::Dispose(image);
+    fitText();
+}
 
+// The size of the caption under a picture whose size is known.
+void type_dialog_icon::fitText()
+{
     if (!m_text.length())
         return;
 
@@ -3621,7 +3763,7 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
 void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
     const i32 maxWrapWidth = 578;
-    const i32 maxTextHeight = 200;
+    const i32 maxTextHeight = Era::messageHeight();
     const i32 textMargins = 50;
     const i32 gridMask = TDialogBox::EDGE_SIZE - 1;
     i32 widest_icon = 0;
@@ -3724,7 +3866,11 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     else if (dialog_info.iMBType != NORMAL_DIALOG_POPUP
         && dialog_info.width < 256)
         dialog_info.width = 256;
-    dialog_info.text_widget_width = dialog_info.width - textMargins;
+    // ERA gives the text nine more pixels even on the first menu, before
+    // the scenario's scripts start. At 320 wide this fits "resolution"
+    // on the first line of the BattleQueue warning.
+    const bool eraText = Era::running() || (ResourceManager::ModsOpen() && !Era::network());
+    dialog_info.text_widget_width = dialog_info.width - (eraText ? 41 : textMargins);
 
     boxHeight += dialog_info.text_widget_height;
     if (numIcons > 0) {
@@ -3869,7 +4015,8 @@ void NormalDialog(const char* cText, i32 iMBType, i32 x, i32 y,
     i32 iSpecial, i32 iTimeout, i32 iResType3, i32 iResExtra3)
 {
     TNormalDialogInfo dialog_info;
-    dialog_info.dialog_text = cText;
+    Era::ArtifactPopup artifact(cText);
+    dialog_info.dialog_text = cText ? cText : "";
     dialog_info.x = x;
     dialog_info.y = y;
     // The Chinese edition starts dialogs at 612 by 356 pixels.
@@ -3889,7 +4036,11 @@ void NormalDialog(const char* cText, i32 iMBType, i32 x, i32 y,
     dialog_info.icons[2].set(static_cast<EGameResource>(iResType3), iResExtra3);
     for (i32 i = 3; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialog_info.icons[i].set(const_no_resource, -1);
-    CalculateNormalDialogSize(dialog_info);
+    {
+        Era::TallMessage limit(Era::messageHeight() + artifact.m_extraHeight);
+        CalculateNormalDialogSize(dialog_info);
+    }
+    Era::placePopup(dialog_info);
     ++g_normalDialogDepth;
     if (gHDOptions.active && kHDMessageBoxDoubleClick
         && (iMBType == NORMAL_DIALOG_CHOOSE
@@ -3944,6 +4095,14 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
     if (!pNormalDialogWindow) {
         MemError();
+    }
+
+    // GEM 0x100075E0 adds the skill label before the palette broadcast.
+    if (const Era::ArtifactPopup* label = Era::ArtifactPopup::takeLabel()) {
+        pNormalDialogWindow->AddWidget(new textWidget(
+            18, label->m_below ? dialog_info.height - 43 : 18, dialog_info.width - 36, 20,
+            label->m_line.c_str(), label->m_font, font::PRIMARY, NO_WIDGET_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED), APPEND_PRIORITY);
     }
 
     // Never read.
@@ -4153,6 +4312,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         frame->set_visible(false);
         widgets.push_back(frame);
     }
+    Era::PictureBox pictures = { i, pNormalDialogWindow, 0 };
 
     if (dialog_info.iSpecial == NORMAL_DIALOG_SHOW_OR_TEXT) {
         i32 text_x;
@@ -4182,6 +4342,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
 
+    Era::PictureBox* outerPictures = Era::enterPictures(pictures, dialog_info.iMBType, g_normalDialogReturnValue);
     VideoPause();
     if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
@@ -4195,6 +4356,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         gpWindowManager->DoDialog(
             pNormalDialogWindow, NormalDialogHandler);
     }
+    Era::leavePictures(outerPictures);
     VideoResume();
 
     delete pNormalDialogWindow;
@@ -4214,6 +4376,17 @@ void extended_dialog(const char* text,
                      std::vector<type_dialog_resource>& resources,
                      i32 x, i32 y, i32 timeout)
 {
+    // DisplayComplexDialog packs the kind above the delay. ERA's hook
+    // at 0x472818 keeps an ordinary notice when the kind is zero.
+    i32 kind = NORMAL_DIALOG_DEFAULT;
+    if (Era::plugins()) {
+        enum { KIND_SHIFT = 16, KIND_MASK = 15, DELAY_MASK = 0xffff };
+        const i32 requested = (timeout >> KIND_SHIFT) & KIND_MASK;
+        if (requested)
+            kind = requested;
+        timeout &= DELAY_MASK;
+    }
+
     i32 i = 0;
     i32 icon;
 
@@ -4233,7 +4406,7 @@ void extended_dialog(const char* text,
         dialog_info.height = 128;
         dialog_info.text_widget_x = 25;
         dialog_info.text_widget_y = 30;
-        dialog_info.iMBType = NORMAL_DIALOG_DEFAULT;
+        dialog_info.iMBType = kind;
         dialog_info.iSpecial = NORMAL_DIALOG_NO_SPECIAL;
 
         for (icon = 0; icon < count; ++icon) {

@@ -67,7 +67,8 @@ const i32 GAME_TEMPLATE_INDEX = 0;
 
 // The size of a random map in units of a level as large as a small map: the
 // square of its side in small maps, times its levels. These are the maps the
-// window offers, S to XL, each also with an underground (U).
+// window offers, S to XL, each also with an underground (U); with the mods'
+// pictures of the sizes also H, XH and G (OfferLargerRandomMaps).
 enum ERandomMapSizeUnits {
     RANDOM_MAP_UNITS_S = 1,
     RANDOM_MAP_UNITS_S_U = 2 * RANDOM_MAP_UNITS_S,
@@ -76,8 +77,16 @@ enum ERandomMapSizeUnits {
     RANDOM_MAP_UNITS_L = 3 * 3,
     RANDOM_MAP_UNITS_L_U = 2 * RANDOM_MAP_UNITS_L,
     RANDOM_MAP_UNITS_XL = 4 * 4,
-    RANDOM_MAP_UNITS_XL_U = 2 * RANDOM_MAP_UNITS_XL
+    RANDOM_MAP_UNITS_XL_U = 2 * RANDOM_MAP_UNITS_XL,
+    RANDOM_MAP_UNITS_H = 5 * 5,
+    RANDOM_MAP_UNITS_H_U = 2 * RANDOM_MAP_UNITS_H,
+    RANDOM_MAP_UNITS_XH = 6 * 6,
+    RANDOM_MAP_UNITS_XH_U = 2 * RANDOM_MAP_UNITS_XH,
+    RANDOM_MAP_UNITS_G = 7 * 7,
+    RANDOM_MAP_UNITS_G_U = 2 * RANDOM_MAP_UNITS_G
 };
+// Whether the window has the buttons of the maps larger than XL.
+void OfferLargerRandomMaps(bool offered);
 
 // What a template allows: the most human players (rows marked as a
 // human start in one template of the file) and the map sizes, in the units

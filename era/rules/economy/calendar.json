@@ -1,0 +1,70 @@
+{
+  "military_duty": {
+    "description": "Each Sunday, send recruits from outlying dwellings to the first suitable town. A filled town leaves the recruits at their dwelling.",
+    "events": {"TurnStarted": {"rule": "town_recruits.mobilize", "priority": 2000}},
+    "attributes": ["duration", "limit"],
+    "bindings": [
+      {"name": "weekday", "term": {"op": "add", "n": 7}, "at": [{"on": "attribute", "stat": "duration"}]},
+      {"rule": "calendar_rates.duty", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "week_forecasts": {
+    "description": "Weekly rotation, forecasts and bonuses for creatures and resources.",
+    "shared": ["monster_weeks", "wandering_weeks", "week_bands", "week_supplies", "week_refugees"],
+    "exclusive": "calendar",
+    "events": {
+      "MapPrepared": {"rule": "week_forecasts.prepare", "priority": 9000},
+      "WeekDrawn": "week_forecasts.begin",
+      "WeekStarted": "week_forecasts.shelter",
+      "WeekAnnounced": "week_forecasts.announce",
+      "ObjectNumber": {"rule": "week_forecasts.yield", "when": {"what": "yield"}},
+      "Clicked": {"rule": "week_forecasts.endTurn", "when": {"screen": "adventure", "item": "endTurn", "right": true}}
+    },
+    "attributes": ["power", "growth", "limit", "reward"],
+    "bindings": [
+      {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.placements", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.population", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
+    ]
+  },
+  "monster_weeks": {
+    "description": "Rotate weeks of creatures, increased resource production and troops from players’ armies. Right-click End Turn to inspect the week and any forecast.",
+    "messages": {
+      "first": "No special week has started.",
+      "wood": "Wood",
+      "mercury": "Mercury",
+      "ore": "Ore",
+      "sulfur": "Sulfur",
+      "crystal": "Crystal",
+      "gems": "Gems",
+      "gold": "Gold",
+      "resource": "Week of {resource}",
+      "usual": "Mines producing this resource keep their usual output.",
+      "double": "Mines producing this resource double their output.",
+      "multiply": "Mines producing this resource yield {factor:int} times their usual output.",
+      "supplies": "New supplies appear on the map.",
+      "creature": "Week of the {creature}",
+      "companions": "and {familiars}",
+      "attack": "Attack +{amount:int}",
+      "defense": "Defense +{amount:int}",
+      "minDamage": "Min damage +{amount:int}",
+      "maxDamage": "Max damage +{amount:int}",
+      "health": "Health +{amount:int}",
+      "speed": "Speed +{amount:int}",
+      "growth": "Growth +{amount:int}"
+    }
+  },
+  "week_bands": {
+    "description": "In the week of a creature, a few bands of it appear on the map. Brings the weekly rotation of Week of Monsters."
+  },
+  "wandering_weeks": {
+    "description": "In the week of a creature, a few bands of it appear and wander over the map, in place of bands that stay. Brings the weekly rotation of Week of Monsters."
+  },
+  "week_supplies": {
+    "description": "In the week of a resource, a few piles of it appear on the map. Brings the weekly rotation of Week of Monsters."
+  },
+  "week_refugees": {
+    "description": "In the week of a creature, Refugee Camps offer it. Brings the weekly rotation of Week of Monsters."
+  }
+}

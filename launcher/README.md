@@ -7,6 +7,10 @@ lists and the same rules. It is a native program (egui, eframe and wgpu)
 for Windows, Linux and Mac, as the game is. For players there is [Playing
 the game](PLAYING.md).
 
+This launcher edits HD's settings and starts the game without rules, plain or
+with the HD features; [ERA's launcher](../era/launcher/README.md) starts a
+profile with ERA and WoG rules and takes HD's settings as they are.
+
 ![The first page](screenshots/launcher.png)
 
 [Build and run](#build-and-run) · [The window](#the-window) ·

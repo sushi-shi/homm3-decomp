@@ -8,10 +8,12 @@
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
+#include "era_specialist.h"
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
 #include "csprite.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hdtext.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -27,7 +29,14 @@
 #include "widget.h"
 #include "window.h"
 #include "wingraph.h"
+#include "era_buttons.h"
 #include "winmgr.h"
+#include "era.h"
+#include "era_repairs.h"
+#include "era_attack_choice.h"
+#include "era_battle_panel.h"
+#include "era_frame.h"
+#include "era_turns.h"
 
 i32 CombatPanelHeight(ECombatPanelLayout layout)
 {
@@ -48,6 +57,8 @@ enum {
     COMMAND_COUNT = 7,
     PANEL_BUTTON_WIDTH = 48,
     PANEL_BUTTON_HEIGHT = 36,
+    // GEM's buttons, with the choice of the attack between them.
+    CLOSE_BUTTON_WIDTH = 44,
     QUEUE_BUTTON_WIDTH = 46,
     QUEUE_BUTTON_HEIGHT = 38,
     PLACEMENT_BUTTON_Y = 4,
@@ -57,31 +68,38 @@ enum {
 
 // The seven commands of both bars, in the order they are made: where each
 // sits in the original, status line, queue and tidy layouts, panel
-// relative.
+// relative, and its column next to the choice of the attack.
 struct TPanelButton {
     i32 id;
     i32 help;
     i32 hotkey;
     i32 x[COMBAT_PANEL_LAYOUT_COUNT];
     i32 y[COMBAT_PANEL_LAYOUT_COUNT];
+    i32 closeX;
 };
 
 const TPanelButton kPanelButtons[COMMAND_COUNT] = {
     { TCombatWindow::COMBAT_SURRENDER_ID, COMBAT_HELP_SURRENDER, KEYCODE_S,
-      { 54, 55, 4, 55 }, { 5, 4, 4, 4 } },
+      { 54, 55, 4, 55 }, { 5, 4, 4, 4 }, 51 },
     { TCombatWindow::COMBAT_RETREAT_ID, COMBAT_HELP_RETREAT, KEYCODE_R,
-      { 105, 106, 51, 106 }, { 5, 4, 4, 4 } },
+      { 105, 106, 51, 106 }, { 5, 4, 4, 4 }, 98 },
     { TCombatWindow::COMBAT_OPTIONS_ID, COMBAT_HELP_OPTIONS, KEYCODE_O,
-      { 3, 4, 4, 4 }, { 5, 4, 43, 4 } },
+      { 3, 4, 4, 4 }, { 5, 4, 43, 4 }, 4 },
     { TCombatWindow::COMBAT_AUTO_COMBAT_ID, COMBAT_HELP_AUTO_COMBAT, KEYCODE_A,
-      { 156, 157, 51, 157 }, { 5, 4, 43, 4 } },
+      { 156, 157, 51, 157 }, { 5, 4, 43, 4 }, 145 },
     { TCombatWindow::COMBAT_CAST_SPELL_ID, COMBAT_HELP_CAST_SPELL, KEYCODE_C,
-      { 645, 646, 752, 646 }, { 5, 4, 4, 4 } },
+      { 645, 646, 752, 646 }, { 5, 4, 4, 4 }, 611 },
     { TCombatWindow::COMBAT_WAIT_ID, COMBAT_HELP_WAIT, KEYCODE_W,
-      { 696, 697, 705, 697 }, { 5, 4, 43, 4 } },
+      { 696, 697, 705, 697 }, { 5, 4, 43, 4 }, 705 },
     { TCombatWindow::COMBAT_DEFEND_ID, COMBAT_HELP_DEFEND, KEYCODE_D,
-      { 747, 748, 752, 748 }, { 5, 4, 43, 4 } }
+      { 747, 748, 752, 748 }, { 5, 4, 43, 4 }, 752 }
 };
+
+// The HD bars have everything a pixel further right and up.
+i32 PanelShift(ECombatPanelLayout layout)
+{
+    return layout == COMBAT_PANEL_ORIGINAL ? 0 : 1;
+}
 }
 
 // Rows 0..3 and 6..8 of gCombatWindowHelp serve both control bars.
@@ -110,19 +128,42 @@ type_combat_sub_window::type_combat_sub_window(
 
     // The HD layouts draw the original buttons a pixel further right and
     // up, or the narrower ones of the queue layout in two columns.
+    //
+    // GEM moves the buttons together for the choice of the attack, which
+    // comes before Defend (ChooseAttack, 0x46B664). During deployment that
+    // button remains visible but has no action; with the queue it takes
+    // the place of the last cell, and the wide buttons of the tactics
+    // phase leave it no room.
+    const bool queueLayout = layout == COMBAT_PANEL_QUEUE;
+    const i32 shift = PanelShift(layout);
+    const bool choice = Era::attackButton()
+        && !(queueLayout && gpCombatManager->InPlacementPhase);
     for (i32 i = 0; i < COMMAND_COUNT; i++) {
         const TPanelButton& place = kPanelButtons[i];
         char spriteName[16];
+        char narrowName[16];
         button* b;
-        if (layout == COMBAT_PANEL_QUEUE) {
-            sprintf(spriteName, "icm00%dq.def", i + 1);
+        if (choice && place.id == TCombatWindow::COMBAT_DEFEND_ID) {
+            button* icon = new button(
+                queueLayout ? 661 : 658 + shift, queueLayout ? 10 : 4 - shift,
+                CLOSE_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT, TCombatWindow::COMBAT_ATTACK_CHOICE_ID,
+                Era::attackChoiceIcon(), button::eButtonNormal, button::eButtonSelected, false,
+                KEYCODE_ALT);
+            icon->set_help_text(Era::attackChoiceText(false), Era::attackChoiceText(true), true);
+            Widgets.push_back(icon);
+        }
+        sprintf(narrowName, "icm00%dq.def", i + 1);
+        sprintf(spriteName, "icm00%d.def", i + 1);
+        if (queueLayout)
             b = new button(place.x[layout], place.y[layout], QUEUE_BUTTON_WIDTH,
-                           QUEUE_BUTTON_HEIGHT, place.id, spriteName);
-        } else {
-            sprintf(spriteName, "icm00%d.def", i + 1);
+                           QUEUE_BUTTON_HEIGHT, place.id, HDQueueButton(i).c_str());
+        else if (choice)
+            b = new button(place.closeX + shift, place.y[layout], CLOSE_BUTTON_WIDTH,
+                           PANEL_BUTTON_HEIGHT, place.id,
+                           Era::battleButton(spriteName, narrowName));
+        else
             b = new button(place.x[layout], place.y[layout], PANEL_BUTTON_WIDTH,
                            PANEL_BUTTON_HEIGHT, place.id, spriteName);
-        }
         b->set_help_text(
             gCombatWindowHelp[place.help].Rollover,
             gCombatWindowHelp[place.help].RightClick, true);
@@ -132,6 +173,7 @@ type_combat_sub_window::type_combat_sub_window(
         Widgets.push_back(b);
     }
 
+    Era::addButtons(Era::BattleScreen, Widgets, Width, Height);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -222,7 +264,9 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     : type_combat_sub_window(parent, kControlBarPicture[layout], layout)
 {
     std::vector<widget*> new_widgets;
-    const i32 shift = layout == COMBAT_PANEL_ORIGINAL ? 0 : 1;
+    const i32 shift = PanelShift(layout);
+    const bool choice = Era::attackButton();
+    const i32 arrowX = (choice ? 590 : i32(LOG_ARROW_X)) + shift;
 
     if (layout == COMBAT_PANEL_QUEUE)
         m_rolloverWidget = new bitmapBackedTextWidget(
@@ -232,7 +276,8 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     else
         m_rolloverWidget = new bitmapBackedTextWidget(
-            MESSAGE_AREA_X + shift, MESSAGE_AREA_Y - shift, MESSAGE_AREA_WIDTH,
+            (choice ? 194 : i32(MESSAGE_AREA_X)) + shift, MESSAGE_AREA_Y - shift,
+            choice ? i32(CLOSE_MESSAGE_AREA_WIDTH) : i32(MESSAGE_AREA_WIDTH),
             MESSAGE_AREA_HEIGHT, "",
             "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
             TCombatWindow::COMBAT_ROLLOVER_ID,
@@ -243,7 +288,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     new_widgets.push_back(m_rolloverWidget);
 
     m_logScrollUpButton = new type_func_button(
-        LOG_ARROW_X + shift, LOG_UP_ARROW_Y - shift, LOG_ARROW_WIDTH, LOG_ARROW_HEIGHT,
+        arrowX, LOG_UP_ARROW_Y - shift, LOG_ARROW_WIDTH, LOG_ARROW_HEIGHT,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
         "ComSlide.def", TCombatWindow::scroll_up);
     m_logScrollUpButton->set_help_text(
@@ -254,7 +299,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     new_widgets.push_back(m_logScrollUpButton);
 
     m_logScrollDownButton = new type_func_button(
-        LOG_ARROW_X + shift, LOG_DOWN_ARROW_Y - shift, LOG_ARROW_WIDTH, LOG_ARROW_HEIGHT,
+        arrowX, LOG_DOWN_ARROW_Y - shift, LOG_ARROW_WIDTH, LOG_ARROW_HEIGHT,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
         "ComSlide.def", TCombatWindow::scroll_down,
         SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);
@@ -274,7 +319,9 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
 
     if (layout == COMBAT_PANEL_QUEUE && !gpCombatManager->CombatIsOver()
         && !gpCombatManager->IsQuickCombat() && !gbGoSolo) {
-        for (i32 cell = 0; cell < QUEUE_CELL_COUNT; cell++) {
+        // The choice of the attack stands where the last cell would.
+        const i32 cells = choice ? QUEUE_CELL_COUNT - 1 : i32(QUEUE_CELL_COUNT);
+        for (i32 cell = 0; cell < cells; cell++) {
             TBattleQueueCell* queueCell = new TBattleQueueCell(
                 QUEUE_CELL_X + cell * QUEUE_CELL_STEP, QUEUE_CELL_Y,
                 FIRST_QUEUE_CELL_ID + cell, &m_queuePortraits);
@@ -561,7 +608,10 @@ void TBattleQueueCell::Draw() const
         strip->Draw(0, 0, strip->GetWidth(), strip->GetHeight(), screen,
                     left, top + stripY, true);
         char count[16];
-        sprintf(count, "%d", m_type == eCreatureArrowTower ? 1 : m_count);
+        if (Era::plugins())
+            Era::turnCount(m_type == eCreatureArrowTower ? 1 : m_count, count);
+        else
+            sprintf(count, "%d", m_type == eCreatureArrowTower ? 1 : m_count);
         tinyFont->DrawBoundedString(count, screen, left - countMargin, top + stripY - 1,
                                     WIDTH + 2 * countMargin, 16, font::PRIMARY,
                                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -590,11 +640,12 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
     const bool queueLayout = layout == COMBAT_PANEL_QUEUE;
 
     // Ending placement uses the same number as DIALOG_RETURN_OK.
+    const bool choice = Era::attackButton();
     widget* new_widget = queueLayout
         ? new button(QUEUE_STATUS_X, PLACEMENT_BUTTON_Y, 296, QUEUE_PLACEMENT_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "icm011qe.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE)
-        : new button(213, PLACEMENT_BUTTON_Y, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
+        : new button(choice ? 192 : 213, PLACEMENT_BUTTON_Y, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE);
     new_widget->set_help_text(
@@ -606,8 +657,9 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
         ? new button(402, PLACEMENT_BUTTON_Y, 295, QUEUE_PLACEMENT_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_END_PLACEMENT_ID, "icm012qe.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER)
-        : new button(419, PLACEMENT_BUTTON_Y, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
-            TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
+        : new button(choice ? 398 : 419, PLACEMENT_BUTTON_Y,
+            choice ? 188 : i32(PLACEMENT_BUTTON_WIDTH), PANEL_BUTTON_HEIGHT,
+            TCombatWindow::COMBAT_END_PLACEMENT_ID, Era::battleButton("ICM012.def", "icm012Q.def"),
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
     new_widget->set_help_text(
         gCombatWindowHelp[COMBAT_HELP_END_PLACEMENT].Rollover,
@@ -771,8 +823,7 @@ void TCombatHeroSubWindow::Show()
             w->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     }
     Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    gpWindowManager->UpdateScreen(
-        X + ParentWindow->x, Y + ParentWindow->y, Width + 1, Height);
+    updateScreen(1);
     m_shown = true;
 }
 
@@ -805,7 +856,9 @@ void TCombatHeroSubWindow::UnShow()
 // a text overlay for the case where no spells are active.
 TCombatCreatureSubWindow::TCombatCreatureSubWindow(
     i32 x, i32 y, i32 w, i32 h, heroWindow* parent, i32 view_level)
-    : TSubWindow(x, y, w, h, parent), m_viewLevel(view_level)
+    : TSubWindow(x, Era::panelTop(y, view_level == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE), w,
+                 Era::panelHeight(h, view_level == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE), parent),
+      m_viewLevel(view_level)
 {
     Widgets.reserve(11);
 
@@ -912,6 +965,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
     }
 
     Widgets.push_back(m_spellText);
+    m_parts = Era::extendPanel(Widgets, view_level == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     for (std::vector<widget*>::iterator current = Widgets.begin();
          current != Widgets.end(); ++current) {
         widget* w = *current;
@@ -922,8 +976,18 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
     m_shown = false;
 }
 
+// While the parent is still open its input list refers to all the
+// widgets, including those hidden by the extra spell slots.
+void TCombatCreatureSubWindow::detach()
+{
+    UnShow();
+    for (i32 i = Widgets.size(); i > 0; --i)
+        RemoveWidget(Widgets[i - 1]);
+}
+
 TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 {
+    Era::releasePanel(m_parts);
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         widget* w = *it;
@@ -976,7 +1040,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         m_moraleIcon->SetIconFrame(info.GetMorale(true) + MORALE_LUCK_NEUTRAL_FRAME);
         m_luckIcon->SetIconFrame(info.GetLuck(true) + MORALE_LUCK_NEUTRAL_FRAME);
 
-        sprintf(buffer, "%d",
+        Era::countText(buffer,
                 info.numTroopsToShowOverride != army::NO_TROOP_COUNT_OVERRIDE
                     ? info.numTroopsToShowOverride
                     : info.numTroops);
@@ -999,6 +1063,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         m_spellText->SetText((*GameText)[GENERAL_TEXT_NO_ACTIVE_SPELLS]);
     else
         m_spellText->SetText("");
+    Era::fillPanel(m_parts, info, owner);
 }
 
 void TCombatCreatureSubWindow::Show()
@@ -1012,9 +1077,9 @@ void TCombatCreatureSubWindow::Show()
         if (w)
             w->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     }
+    Era::showPanel(m_parts);
     Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    gpWindowManager->UpdateScreen(
-        X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
+    updateScreen(0);
     m_shown = true;
 }
 

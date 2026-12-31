@@ -68,6 +68,12 @@
           lines g_ffxFsr1 ffx_fsr1.h
         } > "$out/fsr1_glsl.inc"
       '';
+      # Luau runs the rules of ERA and WoG (era/README.md) and is compiled into
+      # the game.
+      luau = pkgs.fetchzip {
+        url = "https://github.com/luau-lang/luau/archive/refs/tags/0.751.tar.gz";
+        hash = "sha256-DxXIF5553e9wEQTABzwKVdsSPFC5INTsoDkWNf6If8s=";
+      };
       # nixpkgs' hardening without the overflow checks the game was built without.
       linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
       linuxEnvironment = host: ''
@@ -76,6 +82,7 @@
         export NIX_HARDENING_ENABLE="${linuxHardening}"
         export HOMM3_IMGUI=${imgui}
         export HOMM3_SCALING_FILTERS=${scalingFilters}
+        export HOMM3_LUAU=${luau}
         export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
       '';
       linuxBuild = preset: host: pkgs.writeShellApplication {
@@ -89,6 +96,7 @@
           ${linuxEnvironment host}
           cmake --preset ${preset}
           cmake --build --preset ${preset} "$@"
+          install -m644 -t build/${preset}/Game ${eraPack}/era.pack
           ctest --preset ${preset}
         '';
       };
@@ -177,7 +185,7 @@
               --enable-static --disable-shared \
               --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
               --enable-demuxer=smacker,bink,mp3 \
-              --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
+              --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3,mjpeg,bmp \
               --enable-parser=mpegaudio \
               --enable-protocol=file \
               --extra-cflags=-O2
@@ -207,6 +215,7 @@
         export HOMM3_WEB_SDL3=${sdl3Web}
         export HOMM3_WEB_FFMPEG=${ffmpegWeb}
         export HOMM3_IMGUI=${imgui}
+        export HOMM3_LUAU=${luau}
         export HOMM3_CHROMIUM="''${HOMM3_CHROMIUM:-${pkgs.chromium}/bin/chromium}"
         export EM_CACHE="''${EM_CACHE:-$PWD/build/emscripten-cache}"
       '';
@@ -228,14 +237,15 @@
         '';
       };
 
-      # The sources of the Linux build.
+      # The sources of the Linux build. ERA's launcher is a program of its own.
       linuxSource = builtins.path {
         path = ./.;
         name = "homm3-linux-source";
         filter = path: type:
           let relative = pkgs.lib.removePrefix (toString ./. + "/") (toString path); in
+          relative != "era/launcher" &&
           pkgs.lib.any (kept: relative == kept || pkgs.lib.hasPrefix (kept + "/") relative)
-            [ "CMakeLists.txt" "cmake" "include" "locales" "src" "tests" "tools" "vendor" ];
+            [ "CMakeLists.txt" "cmake" "era" "include" "locales" "src" "tests" "tools" "vendor" ];
       };
 
       # The same build and its data-free tests in the Nix sandbox.
@@ -247,6 +257,7 @@
         buildInputs = linuxLibraries;
         HOMM3_IMGUI = imgui;
         HOMM3_SCALING_FILTERS = scalingFilters;
+        HOMM3_LUAU = luau;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         doCheck = true;
@@ -266,6 +277,7 @@
         buildInputs = linuxLibraries;
         HOMM3_IMGUI = imgui;
         HOMM3_SCALING_FILTERS = scalingFilters;
+        HOMM3_LUAU = luau;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
@@ -275,7 +287,48 @@
           install -Dm755 -t "$out/bin" ${file}
         '';
       };
-      heroes3 = linuxProgram { pname = "heroes3"; target = "Heroes3"; file = "Game/heroes3"; };
+      heroes3 = (linuxProgram { pname = "heroes3"; target = "Heroes3"; file = "Game/heroes3"; }).overrideAttrs (game: {
+        installPhase = game.installPhase + ''
+          install -Dm644 -t "$out/bin" ${eraPack}/era.pack
+        '';
+      });
+
+      # The rules themselves: a pack that the game reads beside the program,
+      # and era.example, which lists their features. luau-analyze checks the
+      # types of every rule first.
+      luauAnalyze = pkgs.clangStdenv.mkDerivation {
+        pname = "luau-analyze";
+        version = "0.751";
+        src = luau;
+        nativeBuildInputs = [ pkgs.cmake pkgs.ninja ];
+        cmakeFlags = [ "-DLUAU_BUILD_TESTS=OFF" ];
+        ninjaFlags = [ "Luau.Analyze.CLI" ];
+        installPhase = ''
+          install -Dm755 -t "$out/bin" luau-analyze
+        '';
+      };
+      eraPack = pkgs.clangStdenv.mkDerivation {
+        pname = "era-pack";
+        version = "new-world";
+        # The rules take the names of numbers from the game's sources.
+        src = pkgs.lib.fileset.toSource {
+          root = ./.;
+          fileset = pkgs.lib.fileset.unions [
+            (pkgs.lib.fileset.difference ./era ./era/launcher)
+            ./include ./src/Game ./src/Editor
+          ];
+        };
+        cmakeDir = "../era";
+        nativeBuildInputs = [ pkgs.cmake pkgs.ninja pkgs.python3 luauAnalyze ];
+        HOMM3_LUAU = luau;
+        installPhase = ''
+          export HOME="$TMPDIR"
+          mkdir -p "$out"
+          python3 -B ../era/pack.py --linker ./EraLink --output "$out/era.pack" --profile "$out/era.example"
+        '';
+      };
+      # The mods' pictures, sounds and texts, from the projects that publish them.
+      eraResources = import ./era/resources.nix { inherit pkgs; };
       # The two editors (docs/editors.md), with the licences that ask for their
       # text with every copy.
       linuxEditor = arguments: (linuxProgram arguments).overrideAttrs (program: {
@@ -360,6 +413,7 @@
         nativeBuildInputs = linuxTools ++ [ llvmMingw ];
         HOMM3_IMGUI = imgui;
         HOMM3_SCALING_FILTERS = scalingFilters;
+        HOMM3_LUAU = luau;
         configurePhase = ''
           runHook preConfigure
           cmake -S . -B build -G Ninja \
@@ -384,6 +438,7 @@
         installPhase = ''
           runHook preInstall
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
+          install -Dm644 -t "$out/bin" ${eraPack}/era.pack
           install -Dm755 -t "$mapEditor/bin" "build/Editor/Heroes III Map Editor.exe"
           install -Dm755 -t "$campaignEditor/bin" "build/CampaignEditor/Heroes III Campaign Editor.exe"
           install -Dm644 -t "$mapEditor/bin/licences" build/licences/*
@@ -561,6 +616,7 @@
             "${windows.mapEditor}/bin/Heroes III Map Editor.exe" \
             "${windows.campaignEditor}/bin/Heroes III Campaign Editor.exe" build/windows/
           install -Dm644 -t build/windows/licences ${windows.mapEditor}/bin/licences/*
+          install -m644 -t build/windows ${eraPack}/era.pack
           echo "Built ${heroes3}/bin/heroes3 (nix run .#play)"
           echo "Built ${mapEditor}/bin/heroes3-map-editor (nix run .#map-editor)"
           echo "Built ${campaignEditor}/bin/heroes3-campaign-editor (nix run .#campaign-editor)"
@@ -579,6 +635,8 @@
         campaign-editor = campaignEditor;
         campaign-editor-windows = windows.campaignEditor;
         feel-probe = feelProbe;
+        era-pack = eraPack;
+        inherit (eraResources) era-source era-resource-payload era-launcher-theme era-resources;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;
       };
@@ -593,6 +651,7 @@
         map-editor = { type = "app"; program = "${mapEditor}/bin/heroes3-map-editor"; };
         campaign-editor = { type = "app"; program = "${campaignEditor}/bin/heroes3-campaign-editor"; };
         feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };
+        install-era-resources = { type = "app"; program = "${eraResources.era-resources}/bin/install-era-resources"; };
       };
 
       checks.${system}.linux = linuxCheck;
@@ -606,8 +665,16 @@
           buildInputs = linuxLibraries;
           HOMM3_IMGUI = imgui;
           HOMM3_SCALING_FILTERS = scalingFilters;
+          HOMM3_LUAU = luau;
           hardeningDisable = [ "fortify" "stackprotector" ];
         };
+        # era/names and era/pack.py by hand.
+        era = linux.overrideAttrs (shell: {
+          name = "homm3-era";
+          nativeBuildInputs = shell.nativeBuildInputs
+            ++ [ luauAnalyze (pkgs.python3.withPackages (packages: [ packages.libclang ])) ];
+          LIBCLANG_PATH = "${pkgs.llvmPackages.clang-unwrapped.lib}/lib";
+        });
         # tests/feel by hand.
         feel = pkgs.mkShell {
           name = "homm3-feel";

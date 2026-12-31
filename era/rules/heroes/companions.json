@@ -1,0 +1,280 @@
+{
+  "wog_commanders": {
+    "description": "WoG Commander training, equipment and deployment.",
+    "shared": ["commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers"],
+    "exclusive": "commanders",
+    "events": {
+      "Configuring": "commander_sheet.repaint",
+      "MapRead": "commander_training.found",
+      "Ready": "commander_training.restored",
+      "MapPrepared": {"rule": "commander_training.gifts", "priority": -500},
+      "Learned": "commander_training.learned",
+      "Visiting": ["commander_training.arrive", "commander_visits.stone"],
+      "Visited": "commander_training.dress",
+      "ScreenOpened": {"rule": "commander_sheet.button", "when": {"screen": "hero"}},
+      "Clicked": [
+        {"rule": "commander_sheet.click", "when": {"screen": "hero", "item": "button"}},
+        {"rule": "commander_training.tavern", "when": {"screen": "town", "item": "building", "slot": 5, "right": false, "shift": true}}
+      ],
+      "HeroFights": {"rule": "commander_charm.meet", "priority": -9000},
+      "BattleSetup": {"rule": "commander_battle.deploy", "priority": 9000},
+      "BattleStarted": "commander_charm.tell",
+      "Inspecting": "commander_sheet.examine",
+      "StackNumber": {"rule": "commander_battle.weigh", "when": {"number": "worth"}},
+      "HeroNumber": [
+        {"rule": "commander_battle.company", "when": {"what": "company"}},
+        {"rule": "commander_battle.aim", "when": {"what": "aim"}}
+      ],
+      "BattleEnded": "commander_battle.decide",
+      "HeroFought": [{"rule": "commander_battle.finish", "priority": 9000}, "commander_charm.part"]
+    },
+    "definitions": {"artifacts": {"wornByCompanions": [
+      "axeOfSmashing", "mithrilMail", "swordOfSharpness", "helmOfImmortality", "pendantOfSorcery",
+      "bootsOfHaste", "bowOfSeeking", "dragonEyeRing", "hardenedShield", "slavasRingOfPower"
+    ]}},
+    "attributes": ["cost", "reward", "health", "power"],
+    "bindings": [
+      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "wog_henchmen": {
+    "description": "WoG Henchman selection, growth and revival.",
+    "shared": ["henchmen", "enhanced_henchmen", "henchman_settings"],
+    "exclusive": "henchmen",
+    "events": {
+      "SetupReady": [
+        {"rule": "henchman_settings.arrive", "priority": 30000},
+        {"rule": "henchman_settings.ask", "priority": -30000}
+      ],
+      "HeroFights": {"rule": "henchman_recruitment.offer", "priority": 440, "when": {"side": 0}},
+      "Visiting": "henchman_recruitment.arrive",
+      "Clicked": [
+        {"rule": "henchman_recruitment.crest", "when": {"screen": "hero", "item": "crest"}},
+        {"rule": "henchman_battle.examine", "when": {"screen": "battle", "item": "field", "right": true, "ctrl": true}}
+      ],
+      "Describing": {"rule": "henchman_battle.hint", "when": {"screen": "battle", "item": "field", "popup": false}},
+      "BattleSetup": {"rule": "henchman_battle.deploy", "priority": 20000},
+      "Ordered": {"rule": "henchman_battle.limit", "priority": -10000},
+      "Damaging": {"rule": "henchman_battle.cast", "priority": 1000, "when": {"magic": true}},
+      "BattleEnded": "henchman_battle.decide",
+      "HeroFought": {"rule": "henchman_battle.settle", "priority": 9500}
+    },
+    "attributes": ["cost", "health", "limit", "reward"],
+    "bindings": [
+      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "companions_rates.threshold", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true, "scale": true}}]},
+      {"rule": "companions_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "commander_powers": {
+    "description": "Battle powers of Commanders and of the captains of creature banks.",
+    "shared": [
+      "commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers",
+      "neutral_training", "veteran_guards", "guard_talents", "guard_growth", "hardened_guards", "silence_guards"
+    ],
+    "events": {
+      "RoundStarted": "commander_battle.round",
+      "StackTurn": "commander_battle.turn",
+      "StackNumber": [
+        {"rule": "commander_battle.replies", "when": {"number": "replies"}},
+        {"rule": "commander_battle.pierced", "when": {"number": "defense"}}
+      ],
+      "Attacked": "commander_battle.strike",
+      "Landing": {"rule": "commander_battle.block", "priority": 100},
+      "Regenerating": {"rule": "commander_battle.heal", "priority": 100},
+      "Damaging": {"rule": "commander_battle.resist", "when": {"magic": true}},
+      "Ordered": {"rule": "commander_battle.cast", "when": {"order": "creatureSpell"}}
+    }
+  },
+  "companion_battles": {
+    "description": "Let companions fight in the battles between computers.",
+    "shared": ["commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers", "henchmen", "enhanced_henchmen", "henchman_settings"],
+    "events": {"Engaging": "commander_battle.engage"}
+  },
+  "commanders": {
+    "description": "Each hero starts with a Commander. Train four skills, combine them into battle talents, wear up to six artifacts and revive fallen veterans at a friendly town.",
+    "messages": {
+      "hire": "Hire a Commander for {gold:int} gold?",
+      "needHireGold": "You need {gold:int} gold to hire a Commander.",
+      "revive": "Revive your Commander for {gold:int} gold?",
+      "freeRevival": "Revive your Commander for free?",
+      "needRevivalGold": "You need {gold:int} gold to revive your Commander.",
+      "sheetHint": "Open the Commander sheet or give the held artifact to the Commander.",
+      "sheet": "{{{role}   Level {level:int}}}\nExperience {experience:int}\nAttack {attack:int}   Defense {defense:int}   Health {health:int}\nDamage {low:int}-{high:int}   Speed {speed:int}\nPower {power:int}   Resistance {resistance:int}%\n{talents}",
+      "stoneNeedsCommander": "A living Commander is needed to use this Power Stone.",
+      "stoneExhausted": "This Commander can no longer benefit from this Power Stone.",
+      "stoneGain": "Your Commander gains {points:int} {stat}."
+    },
+    "media": "wog"
+  },
+  "hire_commanders": {
+    "description": "Start without a Commander. Recruit one for 1,000 gold at a town you own. A fallen Commander keeps their class, skills, equipment and battle credits.",
+    "media": "wog"
+  },
+  "commander_class": {
+    "description": "Hire Commanders in town for 1,000 gold and choose any of the nine classes. Cancel the offer to keep your gold. Revival always restores the same veteran.",
+    "messages": {
+      "title": "Choose a class for your new Commander",
+      "automatic": "Use the hero's native class",
+      "cancel": "Cancel recruitment"
+    },
+    "media": "wog"
+  },
+  "six_commander_skills": {
+    "description": "Allow your Commanders to learn all six basic skills. Combine with any Commander profile.",
+    "media": "wog",
+    "attributes": ["limit"],
+    "bindings": [
+      {"name": "skills", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  },
+  "enhanced_commanders": {
+    "description": "Each Commander begins with a class talent and stronger skills. Some spells have a second effect. Power Stones teach a new talent or improve one of two skills.",
+    "messages": {
+      "stoneMastered": "This Commander has mastered every available lesson. The Power Stone remains here.",
+      "stoneLesson": "{commander} learns {lesson}.",
+      "stoneLessonUnnamed": "Your Commander learns {lesson}."
+    },
+    "media": "wog"
+  },
+  "officers": {
+    "media": "wog",
+    "description": "A Commander earns up to four credits per battle against permanent troops. At 30 credits choose a Seer who casts an opening bolt or a Warden who takes half physical damage.",
+    "events": {
+      "TroopsLost": "commander_veterans.strike",
+      "RoundStarted": "commander_veterans.vision",
+      "Damaging": {"rule": "commander_veterans.protection", "when": {"magic": false}},
+      "HeroServices": "commander_veterans.offer",
+      "ServiceChosen": "commander_veterans.promote"
+    }
+  },
+  "commander_gear": {
+    "description": "Heroes may wear Commander gear. Each type grants a random primary bonus and, when available, a distinct secondary skill rank. The rank lasts while worn. Expert mastery stays.",
+    "messages": {
+      "hero": "{{{artifact}}}\n\nHero gains +{bonus:int} to {stat}.",
+      "skill": "Lends one rank of {skill}. Expert mastery is permanent.",
+      "commander": "Commander effect\n{effect}",
+      "attack": "Attack",
+      "defense": "Defense",
+      "power": "Power",
+      "knowledge": "Knowledge",
+      "powerAndKnowledge": "Power and Knowledge",
+      "allPrimarySkills": "all primary skills",
+      "axe": "+5 Attack, increasing by one every six battles.",
+      "mail": "+12% Health, increasing by one point per battle.",
+      "sword": "+12% Damage, increasing by one point per battle.",
+      "helm": "Returns to life after falling in battle.",
+      "pendant": "+1 Magic Power, increasing by one every ten battles.",
+      "boots": "+1 Speed, increasing by one every ten battles.",
+      "bow": "Learns to shoot after five battles. Further practice removes wall and distance penalties.",
+      "dragonEye": "Gains a dragon's breath attack.",
+      "shield": "+5 Defense, increasing by one every six battles.",
+      "ring": "Receives at least the second rank bonus in each basic skill."
+    },
+    "media": "wog",
+    "events": {
+      "MapPrepared": {"rule": "commander_equipment.draw", "priority": 8500},
+      "Ready": {"rule": "commander_equipment.restore", "priority": 1000, "when": {"loading": true}},
+      "Equipped": {"rule": "commander_equipment.lend", "when": {"battle": false}}
+    },
+    "definitions": {"artifacts": {"wornByCompanions": [
+      "axeOfSmashing", "mithrilMail", "swordOfSharpness", "helmOfImmortality", "pendantOfSorcery",
+      "bootsOfHaste", "bowOfSeeking", "dragonEyeRing", "hardenedShield", "slavasRingOfPower"
+    ]}}
+  },
+  "commander_sanctuary": {
+    "description": "A sanctuary can revive a fallen Commander for two crystals or two gems. Heroes who lack both offerings receive help for free.",
+    "messages": {
+      "freeRevival": "The sanctuary waives its offering. Revive your Commander for free?",
+      "offerGem": "Offer 1 gem to revive your Commander?",
+      "offerGems": "Offer {cost:int} gems to revive your Commander?",
+      "offerCrystal": "Offer 1 crystal to revive your Commander?",
+      "offerCrystals": "Offer {cost:int} crystals to revive your Commander?",
+      "revived": "Your Commander returns to service."
+    },
+    "media": "wog",
+    "events": {"Visited": "commander_visits.sanctuary"},
+    "attributes": ["cost"],
+    "bindings": [
+      {"name": "offering", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  },
+  "commander_witch_huts": {
+    "description": "Each Witch Hut subject offers a living Commander a matching skill or talent alongside the hero's lesson. Inspect a known hut to see the next lesson.",
+    "messages": {
+      "popup": "Hero learns {heroLesson}\nCommander learns {commanderLesson}",
+      "hint": "Commander {lesson}",
+      "unavailable": "{lesson} (unavailable)",
+      "learn": "Let your Commander learn {lesson}?"
+    },
+    "media": "wog",
+    "events": {"Looking": {"rule": "commander_visits.hint", "when": {"label": false}}, "Visited": "commander_visits.teach"}
+  },
+  "henchmen": {
+    "description": "Click the crest on a hero's sheet to choose one creature from the army. Your Henchman fights alongside you, grows with time and experience and can be revived in town.",
+    "messages": {
+      "help": "Choose one creature from your army to fight beside you. A Henchman starts with +1 to minimum damage, +2 to maximum damage and +{health:int} Health. Fighting, hero levels and days add experience. Stronger creatures usually need more experience per level. Visit your town to revive a fallen Henchman.",
+      "cannotRecruit": "No eligible creature can leave your army.",
+      "offerRecruit": "Choose one of your troops as your Henchman before battle?\n\nSelect No to stop reminders. You can always recruit later by clicking your hero's crest.",
+      "choose": "Select a creature to serve as your Henchman",
+      "dismiss": "Dismiss Henchman",
+      "needRevivalGold": "You need more gold to revive this Henchman.",
+      "revive": "Revive your level {level:int} Henchman for {gold:int} gold?",
+      "hint": "Henchman level {level:int}",
+      "sheet": "{{Henchman level {level:int}}}\nExperience {experience:int}   Battle {battle:int}   Bonus {bonus:int}\n{rate:int} per level   {remaining:int} to next level\nAttack {attack:int}   Defense {defense:int}   Health {health:int}\nDamage {low:int}-{high:int}   Speed {speed:int}",
+      "fallen": "{{Fallen}}",
+      "replace": "Choose a new Henchman?"
+    },
+    "media": "wog"
+  },
+  "enhanced_henchmen": {
+    "description": "Henchmen grow with victories, keep experience on replacement and gain spell bonuses. With troop ranks enabled, right-click the hero crest to equip or adjust a Warlord's Banner.",
+    "messages": {
+      "rankWithBanner": "Rank {rank:int}   Banner {banner}",
+      "rankWithoutBanner": "Rank {rank:int}   Banner None",
+      "bannerHint": "Right-click the crest to change a Warlord's Banner.",
+      "bannerTitle": "Henchman's Banner",
+      "giveBanner": "Give a Warlord's Banner to your Henchman?",
+      "noBanner": "There is no Warlord's Banner in your backpack.",
+      "health": "+2 Health and double the rank bonus",
+      "attack": "+2 Attack and double the rank bonus",
+      "defense": "+2 Defense and double the rank bonus",
+      "damage": "+1 Damage and double the rank bonus",
+      "speed": "+1 Speed and double the rank bonus",
+      "experience": "+50% stack experience",
+      "piercing": "Ignore 25% of enemy Defense",
+      "blocking": "25% chance to block half the damage",
+      "retaliation": "Two extra retaliations",
+      "returnBanner": "Return banner to the hero"
+    },
+    "media": "wog"
+  },
+  "henchman_settings": {
+    "description": "Configure enhanced Henchmen for this map. Set growth, AI rewards, ranks, banners and revival. Ctrl-right-click your hero's crest to review the settings.",
+    "messages": {
+      "reviveHint": "Right-click the hero crest to revive anywhere.",
+      "growthHint": "Ctrl-right-click the crest to adjust growth.",
+      "title": "Enhanced Henchmen",
+      "victory": "Base XP per victory",
+      "random": "Random XP up to",
+      "share": "Share of square root of hero XP",
+      "perLevel": "XP per hero level",
+      "perDay": "XP per day",
+      "computer": "Computer XP",
+      "ranksOff": "Stack ranks off",
+      "freeBanners": "Stack ranks with free banners",
+      "earnedBanners": "Stack ranks with earned banners",
+      "anywhere": "Revive anywhere",
+      "inTown": "Revive in an owned town",
+      "apply": "Apply settings",
+      "cancel": "Cancel",
+      "needRanks": "Enable troop experience to use stack ranks and banners.",
+      "enter": "Enter a value from 0 to {limit:int}."
+    },
+    "media": "wog"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "town_estates": {
+    "description": "Gain 5 gold per level and rank of Estates every morning. Each rank also adds a lasting weekly source of one building material.",
+    "events": {"TurnStarted": {"rule": "estates.land", "priority": 14020}}
+  },
+  "estate_income": {
+    "description": "Estates provides income from experience and a daily delivery. At level ten deliveries rotate. Expert stewards choose their produce at Training, also Mithril, which comes on lucky days.",
+    "messages": {
+      "service": "Estate produce",
+      "heading": "{{Training}}  {hero}",
+      "rotate": "Estate rotation",
+      "timber": "Estate wood and ore",
+      "mercury": "Estate mercury",
+      "sulfur": "Estate sulfur",
+      "crystal": "Estate crystals",
+      "gems": "Estate gems",
+      "gold": "Estate gold",
+      "mithril": "Estate Mithril, {chance:int}% a day"
+    },
+    "events": {
+      "TurnStarted": {"rule": "estates.income", "priority": 14020},
+      "HeroServices": "estates.announce",
+      "ServiceChosen": "estates.serve",
+      "Clicked": {
+        "rule": "estates.click",
+        "when": {"screen": "hero", "item": "skill", "slot": 13, "right": false, "shift": false, "alt": false}
+      }
+    }
+  },
+  "daily_learning": {
+    "description": "After the first day, gain 100 experience per Learning rank each morning while two or more players remain. Respects the map level limit.",
+    "events": {"TurnStarted": {"rule": "daily_learning.lessons", "priority": 13950}}
+  }
+}

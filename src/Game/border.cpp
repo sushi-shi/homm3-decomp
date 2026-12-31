@@ -5,6 +5,7 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "era_wallpaper.h"
 #include "palette.h"
 #include "resourcemanager.h"
 #include "window.h"
@@ -229,8 +230,11 @@ void bitmapBorder::SetImage(const char* bitmap_name)
 
 void bitmapBorder::SetPlayerPaletteColors(i32 whichPlayer)
 {
+    if (!borderBitmap)
+        return;
     ::SetPlayerPaletteColors(borderBitmap->GetPalette(), whichPlayer);
     ::SetPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
+    ::SetPlayerPaletteColors(borderBitmap->get_Name(), whichPlayer);
 }
 
 i32 bitmapBorder::Main(message& msg)
@@ -281,9 +285,11 @@ void bitmapBorder16::zBufferDraw(u16* zBuffer, i32 id) const {}
 
 void bitmapBorder16::Draw() const
 {
-    if (borderBitmap16)
+    if (borderBitmap16) {
+        Era::restoreMenu(*this, borderBitmap16->get_Name());
         borderBitmap16->Draw(0, 0, width, height, gpWindowManager->screenBitmap,
             parentWindow->x + x, parentWindow->y + y, false);
+    }
 }
 
 // Draw2 takes the stored position as screen coordinates.

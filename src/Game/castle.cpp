@@ -1,3 +1,4 @@
+#include "era_input.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -329,6 +330,8 @@ void townManager::SetupCastle(heroWindow* inCasWin, i32 bIsReset)
 // The Windows hall fits all eighteen building slots on one page.
 i32 THallWindow::WindowHandler(message& msg)
 {
+    if (Era::screenInput(Era::HallScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

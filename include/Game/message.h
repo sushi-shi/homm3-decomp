@@ -16,11 +16,12 @@ enum EMessageId {
     MESSAGE_LEFT_BUTTON_UP = 0x10,
     MESSAGE_RIGHT_BUTTON_DOWN = 0x20,
     MESSAGE_RIGHT_BUTTON_UP = 0x40,
-    // The middle button and the mouse wheel reach the game only with the
-    // HD data folder. The buttons carry the pointer as the others do;
-    // the wheel carries the pointer in mouseX and mouseY and in codeX
-    // the notches turned, positive away from the player (up). Windows
-    // that do not use them ignore them.
+    // The middle button and the mouse wheel reach the game with the HD
+    // data folder, the middle button also with ERA's artifact picker. The
+    // buttons carry the pointer as the others do; the wheel carries the
+    // pointer in mouseX and mouseY and in codeX the notches turned,
+    // positive away from the player (up). Windows that do not use them
+    // ignore them.
     MESSAGE_MIDDLE_BUTTON_DOWN = 0x80,
     MESSAGE_MIDDLE_BUTTON_UP = 0x100,
     MESSAGE_WIDGET = 0x200,

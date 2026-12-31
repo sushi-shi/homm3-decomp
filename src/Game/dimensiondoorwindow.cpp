@@ -1,3 +1,5 @@
+#include "era.h"
+#include "era_map_drag.h"
 #include "dimensiondoorwindow.h"
 
 #include "advmgr.h"
@@ -6,6 +8,8 @@
 #include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "game.h"
+#include "hero.h"
 #include "mapcell.h"
 #include "message.h"
 #include "mousemgr.h"
@@ -45,6 +49,42 @@ static bool OutsideSpellReach(const message& msg)
         g_pointerInSpellReach = false;
     }
     return true;
+}
+
+// Keep the same view coordinates for the cursor and get_mouse_map_point()
+// when the spell is cast. The map can stop between two whole tiles.
+bool Era::aimMapSpell(i32 x, i32 y, bool boat)
+{
+    advManager& view = *gpAdvManager;
+    view.lastHoverX = hoverColumn(x);
+    view.lastHoverY = hoverRow(y);
+    const type_point target = view.get_mouse_map_point();
+    if (plugins() && !target.is_valid())
+        return false;
+    const NewmapCell* cell = view.GetCell(target);
+    if (boat)
+        return cell->type == BOAT && cell->is_trigger && (!plugins() || cell->extraInfo < gpGame->boatPool.size());
+    if (plugins()) {
+        const hero* caster = gpGame->GetCurrHero();
+        if (!caster || !caster->get_location().is_valid())
+            return false;
+        const NewmapCell* own = view.GetCell(caster->get_location());
+        if (cell == own || (own->GroundSet == eTerrainWater) != (cell->GroundSet == eTerrainWater))
+            return false;
+    }
+    return !cell->is_trigger && !cell->IsBlocked;
+}
+
+static void pointSpell(i32 x, i32 y, bool boat)
+{
+    const bool inside = gpAdvManager->InMapArea(x, y) != 0;
+    if (inside && !Era::plugins() && gpAdvManager->lastHoverX == x / ADV_TILE_SIZE &&
+        gpAdvManager->lastHoverY == y / ADV_TILE_SIZE)
+        return;
+    const bool ready = inside && Era::aimMapSpell(x, y, boat);
+    gpWindowManager->dialogReturn = ready ? MAP_SPELL_TARGET_READY : MAP_SPELL_TARGET_NONE;
+    gpMouseManager->SetPointer(!ready ? ADV_ARROW_POINTER :
+        boat ? ADV_SKUTTLE_BOAT_POINTER : ADV_DIMENSION_DOOR_POINTER, mouseManager::ADVENTURE_SET);
 }
 
 TDimensionDoorWindow::TDimensionDoorWindow()
@@ -108,6 +148,8 @@ i32 TDimensionDoorWindow::WindowHandler(message& msg)
         case widget::WIDGET_SELECT:
             switch (msg.codeY) {
             case MAP_ID:
+                if (Era::plugins())
+                    pointSpell(mouseX, mouseY, false);
                 if (gpWindowManager->dialogReturn == MAP_SPELL_TARGET_READY)
                     exitFlag = true;
                 break;
@@ -128,31 +170,7 @@ i32 TDimensionDoorWindow::WindowHandler(message& msg)
         // Retail bug: leaving the map does not forget the last tile. If the
         // mouse comes back over the same tile, the pointer stays an arrow and
         // a click does nothing.
-        if (gpAdvManager->InMapArea(mouseX, mouseY)) {
-            mouseX /= ADV_TILE_SIZE;
-            mouseY /= ADV_TILE_SIZE;
-            if (gpAdvManager->lastHoverX != mouseX
-                || gpAdvManager->lastHoverY != mouseY) {
-                gpAdvManager->lastHoverX = mouseX;
-                gpAdvManager->lastHoverY = mouseY;
-                NewmapCell* cell = gpAdvManager->GetCell(
-                    gpAdvManager->get_mouse_map_point());
-                if (cell->is_trigger || cell->IsBlocked) {
-                    gpWindowManager->dialogReturn = MAP_SPELL_TARGET_NONE;
-                    gpMouseManager->SetPointer(ADV_ARROW_POINTER,
-                        mouseManager::ADVENTURE_SET);
-                } else {
-                    gpWindowManager->dialogReturn = MAP_SPELL_TARGET_READY;
-                    gpMouseManager->SetPointer(ADV_DIMENSION_DOOR_POINTER,
-                        mouseManager::ADVENTURE_SET);
-                }
-            }
-        } else {
-            gpWindowManager->dialogReturn = MAP_SPELL_TARGET_NONE;
-            gpMouseManager->SetPointer(ADV_ARROW_POINTER,
-                mouseManager::ADVENTURE_SET);
-            return MESSAGE_DISPATCH_CONSUME;
-        }
+        pointSpell(mouseX, mouseY, false);
         break;
     }
     if (exitFlag) {
@@ -230,6 +248,8 @@ i32 TSkuttleBoatWindow::WindowHandler(message& msg)
             }
             break;
         case widget::WIDGET_SELECT:
+            if (msg.codeY == MAP_ID && Era::plugins())
+                pointSpell(mouseX, mouseY, true);
             if (msg.codeY == MAP_ID
                 && gpWindowManager->dialogReturn == MAP_SPELL_TARGET_READY)
                 exitFlag = true;
@@ -240,31 +260,7 @@ i32 TSkuttleBoatWindow::WindowHandler(message& msg)
     case MESSAGE_MOUSE_MOVE:
         // Retail bug: as in Dimension Door, coming back over the same tile
         // leaves the arrow and a click does nothing.
-        if (gpAdvManager->InMapArea(msg.mouseX, msg.mouseY)) {
-            mouseX /= ADV_TILE_SIZE;
-            mouseY /= ADV_TILE_SIZE;
-            if (gpAdvManager->lastHoverX != mouseX
-                || gpAdvManager->lastHoverY != mouseY) {
-                gpAdvManager->lastHoverX = mouseX;
-                gpAdvManager->lastHoverY = mouseY;
-                NewmapCell* cell = gpAdvManager->GetCell(
-                    gpAdvManager->get_mouse_map_point());
-                if (cell->type == BOAT && cell->is_trigger) {
-                    gpWindowManager->dialogReturn = MAP_SPELL_TARGET_READY;
-                    gpMouseManager->SetPointer(ADV_SKUTTLE_BOAT_POINTER,
-                        mouseManager::ADVENTURE_SET);
-                } else {
-                    gpWindowManager->dialogReturn = MAP_SPELL_TARGET_NONE;
-                    gpMouseManager->SetPointer(ADV_ARROW_POINTER,
-                        mouseManager::ADVENTURE_SET);
-                }
-            }
-        } else {
-            gpWindowManager->dialogReturn = MAP_SPELL_TARGET_NONE;
-            gpMouseManager->SetPointer(ADV_ARROW_POINTER,
-                mouseManager::ADVENTURE_SET);
-            return MESSAGE_DISPATCH_CONSUME;
-        }
+        pointSpell(mouseX, mouseY, true);
         break;
     }
     if (exitFlag) {

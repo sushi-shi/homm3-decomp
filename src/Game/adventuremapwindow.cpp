@@ -1,3 +1,13 @@
+#include "era.h"
+#include "era_input.h"
+#include "era_editor.h"
+#include "era_maps.h"
+#include "era_map_names.h"
+#include "era_mithril.h"
+#include "era_repairs.h"
+#include "era_options.h"
+#include "era_town_marks.h"
+
 #include <stdio.h>
 
 #include "struct.h"
@@ -30,6 +40,7 @@
 #include "quest.h"
 #include "remote.h"
 #include "seerhut.h"
+#include "era_quest_log.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
 #include "singleselectionwindow.h"
@@ -40,6 +51,7 @@
 #include "town.h"
 #include "townmgr_globals.h"
 #include "winmgr.h"
+#include "era_frame.h"
 
 // The hero strip has a movement bar on the left and a mana bar on the right.
 // The town strip contains only the portraits.
@@ -163,27 +175,27 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->ViewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
-        for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++)
-            // Retail bug: the radius is too short for the largest map. Six
-            // tiles in the bottom right corner of each level stay hidden.
-            gpGame->SetVisibility(0, 0, level, giCurPlayer, CHEAT_VISIBILITY_RADIUS, false);
+        // Retail bug: the radius is too short for the largest map. Six
+        // tiles in the bottom right corner of each level stay hidden.
+        Era::cheatVisibility(Era::RevealCheat);
         if (currentHero)
             gpAdvManager->Reseed();
         gpAdvManager->RedrawAdvScreen();
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
-        for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++)
-            gpGame->ResetVisibility(0, 0, level, NO_PLAYER,
-                                    CHEAT_VISIBILITY_RADIUS);
+        Era::cheatVisibility(Era::HideCheat);
         gpGame->ResetAllPlayerVisibility();
         if (currentHero)
             gpAdvManager->Reseed();
         gpAdvManager->RedrawAdvScreen();
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
-        for (i = 0; i < NUM_RESOURCES; i++)
-            gpCurPlayer->resources[i] +=
-                i == GOLD ? CHEAT_GOLD_BONUS : CHEAT_RESOURCE_BONUS;
+        if (Era::plugins())
+            Era::cheatResources(gpCurPlayer->color);
+        else
+            for (i = 0; i < NUM_RESOURCES; i++)
+                gpCurPlayer->resources[i] +=
+                    i == GOLD ? CHEAT_GOLD_BONUS : CHEAT_RESOURCE_BONUS;
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
@@ -225,6 +237,22 @@ static void CheckAdvCheatCode(std::string& chatString)
     }
 }
 
+void Era::enterSolo()
+{
+    if (!gbRemoteOn)
+        giCurWatchPlayerBit = ALL_PLAYERS_MASK;
+    gbGoSolo = true;
+    giSoloPos = gpGame->GetLocalPlayerGamePos();
+    gConfig.AutoBallista = true;
+    gConfig.AutoCatapult = true;
+    gConfig.AutoCreatures = true;
+    gConfig.AutoFirstAidTent = true;
+    gConfig.AutoSpells = true;
+    gConfig.iCombatSpeed = Era::plugins() ? COMBAT_SPEED_ERA_FASTEST : COMBAT_SPEED_FAST;
+    gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
+    gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;
+}
+
 class CAdventurMapChatEdit : public CGameChatEdit {
 public:
     CAdventurMapChatEdit(
@@ -246,23 +274,11 @@ public:
     {
         std::string chatString = sChat;
 
-        if (!gpGame->IsMultiplayer())
+        if (Era::cheatCodes())
             CheckAdvCheatCode(chatString);
 
-        if (chatString == "gosolo") {
-            if (!gbRemoteOn)
-                giCurWatchPlayerBit = ALL_PLAYERS_MASK;
-            gbGoSolo = true;
-            giSoloPos = gpGame->GetLocalPlayerGamePos();
-            gConfig.AutoBallista = 1;
-            gConfig.AutoCatapult = 1;
-            gConfig.AutoCreatures = 1;
-            gConfig.AutoFirstAidTent = 1;
-            gConfig.AutoSpells = 1;
-            gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
-            gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
-            gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;
-        }
+        if (chatString == "gosolo" && !Era::cheatsDisabled())
+            Era::enterSolo();
 
         ::SendChat(chatString.c_str(), toWho);
         SendChatCleanup();
@@ -494,6 +510,9 @@ TAdventureMapWindow::TAdventureMapWindow()
     bottom_view = NULL;
     FitToScreen();
     ResourceDisplay = new TResourceDisplay(this, TResourceDisplay::BAR_MAP);
+    if (Era::resourceBar() && ResourceDisplay->HasRoomForMithril()
+        && Era::havePicture("of the adventure map", "SMALmith.def", true))
+        ResourceDisplay->AddMithril();
     if (tallPanel)
         AddTallPanelButtons();
 }
@@ -753,10 +772,11 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     if (advManager::ShowsAdventureHints()
         && msg.codeY >= HeroMovementId(0)
         && msg.codeY < HeroMovementId(m_heroSlots)) {
-        const i32 slot = topHero + msg.codeY - HeroMovementId(0);
-        if (slot >= player->numHeroes || player->heroes[slot] == eHeroNone)
+        const THeroID heroId = Era::listedHero(player,
+            topHero + msg.codeY - HeroMovementId(0));
+        if (heroId == eHeroNone)
             return false;
-        const hero* mapHero = gpGame->GetHero(player->heroes[slot]);
+        const hero* mapHero = gpGame->GetHero(heroId);
         sprintf(gText,
                 HDText("MovementPoints1", "%s%s{Movement Points:}   %d {/} %d"),
                 mapHero->get_name(), "\n\n", mapHero->currMobility,
@@ -779,9 +799,9 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
             - QUICK_VIEW_WIDTH / 2 - (gScreen.highResolutionLayout ? 16 : 0);
         const i32 centerY = portrait->y + portrait->height / 2;
         if (heroSlot >= 0)
-            gpAdvManager->HeroQuickView(player->heroes[topHero + heroSlot], centerX, centerY, false);
+            gpAdvManager->HeroQuickView(Era::listedHero(player, topHero + heroSlot), centerX, centerY, false);
         else
-            gpAdvManager->TownQuickView(player->towns[topTown + townSlot],
+            gpAdvManager->TownQuickView(Era::listedTown(player, topTown + townSlot),
                                         centerX, centerY, false);
         return true;
     }
@@ -792,6 +812,11 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         return true;
     }
 
+    if (msg.codeY == TResourceDisplay::MITHRIL_ICON_ID) {
+        NormalDialog(TResourceDisplay::MithrilHelp(), NORMAL_DIALOG_POPUP);
+        return true;
+    }
+
     i32 helpID = convertID2HelpID(msg.codeY);
     if (helpID < 0)
         return false;
@@ -799,6 +824,11 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     i32 width;
     i32 height;
     const char* text = gAdventureWindowHelp[helpID].RightClick;
+    std::string info;
+    if (msg.codeY == TResourceDisplay::DAY_ID) {
+        info = Era::dateHelp(text);
+        text = info.c_str();
+    }
     get_quickview_size(text, &width, &height);
     // Help for a panel button opens left of the panel; the high-resolution
     // layout centres it on the screen instead.
@@ -825,16 +855,19 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
         return true;
 
     const i32 hoverID = findWidget(hx, hy);
-    if (hoverID == g_lastHoverId)
+    const bool balance = Era::resourceHint(hoverID);
+    if (!balance && hoverID == g_lastHoverId)
         return true;
     g_lastHoverId = hoverID;
 
     const char* rolloverText = "";
     const i32 heroSlot = HeroSlotOf(hoverID, true);
-    if (hoverID == NO_WIDGET_ID) {
+    if (balance) {
+        rolloverText = gText;
+    } else if (hoverID == NO_WIDGET_ID) {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     } else if (heroSlot >= 0) {
-        THeroID heroID = player->heroes[topHero + heroSlot];
+        THeroID heroID = Era::listedHero(player, topHero + heroSlot);
         if (heroID != eHeroNone) {
             hero* mapHero = gpGame->GetHero(heroID);
             sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
@@ -850,7 +883,7 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
             rolloverText = gText;
         }
     } else if (TownSlotOf(hoverID) >= 0) {
-        i32 townID = player->towns[topTown + TownSlotOf(hoverID)];
+        i32 townID = Era::listedTown(player, topTown + TownSlotOf(hoverID));
         if (townID != NO_TOWN_ID) {
             const town* mapTown = gpGame->GetTown(townID);
             sprintf(gText, "%s, %s", mapTown->get_name(), mapTown->GetTypeName());
@@ -859,7 +892,7 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
     } else if (tall_button_help(hoverID) >= 0) {
         rolloverText = gAdventureOptionsHelp[tall_button_help(hoverID)].Rollover;
     } else if (hoverID < TResourceDisplay::WOOD_ID || hoverID > TResourceDisplay::GOLD_ICON_ID) {
-        // Resource totals, date and icons have right-click help only.
+        // The ordinary resource bar has right-click help only.
         i32 helpID = convertID2HelpID(hoverID);
         if (helpID >= 0)
             rolloverText = gAdventureWindowHelp[helpID].Rollover;
@@ -933,7 +966,7 @@ void TAdventureMapWindow::UpdateHeroLocators(i32 top, bool drawWin,
         DrawWindow(false);
 
         for (i32 slot = 0; slot < m_heroSlots; slot++) {
-            THeroID heroId = player->heroes[topHero + slot];
+            THeroID heroId = Era::listedHero(player, topHero + slot);
             if (heroId != eHeroNone && !gbAllBlack
                 && heroId == player->currHero) {
                 m_heroLocators[slot]->set_visible(true);
@@ -946,6 +979,7 @@ void TAdventureMapWindow::UpdateHeroLocators(i32 top, bool drawWin,
 
     if (update)
         gpWindowManager->UpdateScreen();
+    Era::markMapTowns(*this, drawWin, update);
 }
 
 void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
@@ -981,7 +1015,7 @@ void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
         DrawWindow(false);
 
         for (i32 slot = 0; slot < m_townSlots; slot++) {
-            i32 townId = player->towns[topTown + slot];
+            i32 townId = Era::listedTown(player, topTown + slot);
             if (townId != NO_TOWN_ID && !gbAllBlack
                 && townId == player->currTown) {
                 BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -994,6 +1028,7 @@ void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
 
     if (update)
         gpWindowManager->UpdateScreen();
+    Era::markMapTowns(*this, drawWin, update);
 }
 
 void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
@@ -1005,7 +1040,7 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
         const THeroID currentHero = player->currHero;
         if (currentHero != eHeroNone) {
             for (i32 slot = 0; slot < m_heroSlots; slot++) {
-                if (currentHero == player->heroes[topHero + slot]) {
+                if (currentHero == Era::listedHero(player, topHero + slot)) {
                     which = slot;
                     break;
                 }
@@ -1015,7 +1050,7 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
             return;
     }
 
-    THeroID heroId = player->heroes[topHero + which];
+    THeroID heroId = Era::listedHero(player, topHero + which);
     // Unused.
     // Both icon updates go through BroadcastMessage.
     message msg;
@@ -1071,12 +1106,12 @@ void TAdventureMapWindow::UpdateTownLocator(i32 which, bool drawWinSect,
                                             bool update)
 {
     playerData* player = gpGame->GetLocalPlayer();
-    i32 townId = player->towns[topTown + which];
+    i32 townId = Era::listedTown(player, topTown + which);
     // The taller panel counts the list from its top and skips an empty
     // entry.
     const bool empty = TallPanel()
         ? topTown + which >= player->numTowns || townId == NO_TOWN_ID
-        : which >= player->numTowns;
+        : which >= player->numTowns || townId == NO_TOWN_ID;
 
     if (empty || gbAllBlack) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -1101,6 +1136,7 @@ void TAdventureMapWindow::UpdateTownLocator(i32 which, bool drawWinSect,
                 LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
+    Era::markMapTown(*this, which, drawWinSect, drawWinSect && update);
 }
 
 void TAdventureMapWindow::HighlightLocators(bool update)
@@ -1109,7 +1145,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
 
     i32 i;
     for (i = 0; i < m_townSlots; i++) {
-        i32 townId = player->towns[topTown + i];
+        i32 townId = Era::listedTown(player, topTown + i);
         if (townId != NO_TOWN_ID && !gbAllBlack
             && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -1123,7 +1159,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
         m_heroLocators[i]->set_visible(false);
 
     for (i = 0; i < m_heroSlots; i++) {
-        THeroID heroId = player->heroes[topHero + i];
+        THeroID heroId = Era::listedHero(player, topHero + i);
         if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
             m_heroLocators[i]->set_visible(true);
@@ -1143,7 +1179,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
         u32 i;
         for (i = 0; i < gpGame->worldMap.SeerHutList.size(); i++) {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
-            if (hut.has_log_text() && hut.has_quest(player)) {
+            if (Era::questRow(hut, player)) {
                 enabled = true;
                 break;
             }
@@ -1151,7 +1187,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 
         for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); i++) {
             type_quest_guard& guard = gpGame->worldMap.m_questGuardList[i];
-            if (guard.has_log_text() && guard.has_quest(player)) {
+            if (Era::questRow(guard, player)) {
                 enabled = true;
                 break;
             }
@@ -1269,6 +1305,8 @@ void TAdventureMapWindow::ClearBottomView()
 // Windows delegates both steps.
 void TAdventureMapWindow::UpdateResourceDisplay(bool draw, bool update)
 {
+    if (!Era::redrawAdventureResources(gScreen.height))
+        return;
     if (!draw)
         update = false;
     ResourceDisplay->Update(draw, update);

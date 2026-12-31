@@ -1,0 +1,21 @@
+{
+  "field_mentor": {
+    "description": "Every hero travels with a Mentor who returns after each battle. Train Attack or Defense and choose Double Strike or No Retaliation at level six.",
+    "media": "wog",
+    "exclusive": "commanders",
+    "events": {
+      "Learned": "mentor.learned",
+      "BattleSetup": "mentor.join",
+      "Engaging": "mentor.engage",
+      "ScreenOpened": {"rule": "mentor.button", "when": {"screen": "hero"}},
+      "Clicked": {"rule": "mentor.click", "when": {"screen": "hero", "item": "button"}}
+    },
+    "messages": {
+      "hint": "View your Mentor's training. Right-click for the rules.",
+      "drill": "Your Mentor has reached a new level. Which drill shall it be?",
+      "talent": "Your Mentor is ready for a talent. Teach Double Strike? Otherwise the Mentor learns to strike without a counterattack.",
+      "sheet": "{{Mentor   Level {level:int}}}\nExperience {experience:int}\nAttack {attack:int}   Defense {defense:int}   Health {health:int}\nDamage {low:int}-{high:int}   Speed {speed:int}",
+      "training": "Your Mentor returns after each battle. Each level adds 12 health and 1 damage. Level 2 grants 30 extra health. At level 6, choose Double Strike to attack twice or No Retaliation to strike without a counterattack. Other levels grant 3 Attack or Defense, up to four ranks in each. Alternating Attack and Defense gives +1 Speed until you repeat a drill. Training ends at level 11."
+    }
+  }
+}

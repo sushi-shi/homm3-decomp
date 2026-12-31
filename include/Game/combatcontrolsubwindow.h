@@ -19,6 +19,7 @@ class type_func_button;
 class iconWidget;
 class textWidget;
 class army;
+namespace Era { struct PanelParts; }
 
 // The panel under the battlefield comes in four layouts. The original
 // one is 44 pixels high; on a screen less than 664 pixels high the HD
@@ -56,6 +57,9 @@ enum ECombatMessagePlace {
     MESSAGE_AREA_X = 214,
     MESSAGE_AREA_Y = 7,
     MESSAGE_AREA_WIDTH = 400,
+    // Between GEM's buttons.
+    CLOSE_CHAT_X = 195,
+    CLOSE_MESSAGE_AREA_WIDTH = 390,
     MESSAGE_AREA_HEIGHT = 32
 };
 
@@ -263,10 +267,12 @@ public:
 
     bool m_shown;
     i32 m_viewLevel;
+    Era::PanelParts* m_parts;       // what a mod adds, or NULL
 
     TCombatCreatureSubWindow(i32 x, i32 y, i32 w, i32 h,
                              heroWindow* parent, i32 view_level);
     virtual ~TCombatCreatureSubWindow();
+    void detach();
     void Update(const army& info, const hero* owner);
     void Show();
     void UnShow();

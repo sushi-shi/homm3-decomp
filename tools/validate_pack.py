@@ -378,7 +378,7 @@ NAMES_IN_FIELDS = (
     ('singleselectionpopups.cpp', 'akCreatureTypeTraits[creature].m_name', 'crtraits.txt', 0, 138, 150, b'%s'),
     ('combatresultswindow.cpp', 'bestSlot', 'crtraits.txt', 0, 2, 150, b'%s'),
     ('combatresultswindow.cpp', 'bestSlot', 'crtraits.txt', 1, 2, 150, b'%s'),
-    ('viewarmywindow.cpp', 'stackTraits->special_ability', 'crtraits.txt', 23, 2, 150, b'%s'),
+    ('era_creature_view.cpp', 'ability', 'crtraits.txt', 23, 2, 150, b'%s'),
     # The list of players before a game.
     ('singleselectionwindow.cpp', 'faceName', 'hotraits.txt', 0, 2, 157, b'%s'),
     ('singleselectionwindow.cpp', 'townManager::GetTownTypeName(townType)', 'arraytxt.txt', None, 218, 226, b'%s'),

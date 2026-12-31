@@ -1,0 +1,167 @@
+{
+  "dragon_towns": {
+    "description": "Rebuild an empty Dragon Utopia as a town of the visiting hero's faction, with a Castle, Tavern and third-level Mage Guild. Construction costs 30,000 gold and supplies. Local games only.",
+    "messages": {
+      "townLimit": "This map already has 48 towns.",
+      "names": {
+        "orb": "Dragonorb", "bone": "Dragonbone", "fang": "Dragonfang", "tail": "Dragontail",
+        "eye": "Dragoneye", "liver": "Dragonliver", "sinew": "Dragonsinew", "tongue": "Dragontongue",
+        "spine": "Dragonspine", "heart": "Dragonheart", "heel": "Dragonheel", "scales": "Dragonscales",
+        "claw": "Dragonclaw", "blood": "Dragonblood", "wing": "Dragonwing", "paw": "Dragonpaw"
+      },
+      "noSpace": "There is no room here for a castle with an accessible entrance.",
+      "rebuild": "Rebuild this Dragon Utopia as a town with a Castle, Tavern and level 3 Mage Guild?",
+      "noSupplies": "You lack the supplies to rebuild this Dragon Utopia."
+    },
+    "events": {"Visited": "town_choices.rebuild"},
+    "attributes": ["cost"],
+    "bindings": [
+      {"rule": "factions_rates.construction", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}
+    ]
+  },
+  "conflux_birds": {
+    "description": "A Castle adds one Firebird or Phoenix per week to the usual two. The neutral replacement roster and the slower Enhanced Monsters growth keep their own rates.",
+    "events": {"Configuring": "town_creatures.birds"},
+    "attributes": ["growth"],
+    "bindings": [
+      {"name": "castleReduction", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "growth"}]}
+    ]
+  },
+  "neutral_town": {
+    "description": "Play Conflux with seven new lines of troops from Halflings to Rust Dragons. The faction's heroes, external dwellings, garrisons and training routes follow the new roster.",
+    "messages": {
+      "name": "Neutral Town",
+      "fireMessenger": "Attacks twice. Protection from Fire.",
+      "airMessenger": "Flies. Attacks twice. Protection from Air.",
+      "speed": "Speed",
+      "speedBonus": "All troops gain 2 Speed.",
+      "messengers": "Messengers",
+      "messengerBonus": "Fire and Air Messengers gain Attack and Defense as this hero gains levels.",
+      "learning": "Learning",
+      "learningBonus": "Gains {experience:int} experience per day and a 5% bonus per hero level to Learning."
+    },
+    "media": "wog",
+    "events": {
+      "Configuring": [
+        "neutral_roster.configure",
+        "champion_perks.neutral",
+        {"rule": "neutral_roster.traits", "priority": -1000},
+        {"rule": "neutral_roster.endurance", "priority": -1000},
+        {"rule": "neutral_roster.describe", "priority": -10000}
+      ],
+      "HeroTroops": "neutral_roster.recruits",
+      "Engaging": "neutral_roster.fight",
+      "MapRead": {"rule": "neutral_roster.start", "priority": 9000},
+      "MapPrepared": {"rule": "champion_perks.neutralBonus", "priority": 9000}
+    },
+    "attributes": ["growth", "cost", "power", "reward"],
+    "definitions": {
+      "creatures": {
+        "fireMessenger": {"twice": true, "alive": true, "morale": true, "freeAttack": false,
+                          "fireImmune": false, "noMeleePenalty": false, "undead": false, "dragon": false},
+        "airMessenger": {"twice": true, "alive": true, "morale": true, "freeAttack": false,
+                         "fireImmune": false, "noMeleePenalty": false, "undead": false, "dragon": false}
+      }
+    },
+    "bindings": [
+      {"rule": "factions_rates.production", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "factions_rates.recruitment", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"name": "dragonValue", "term": {"op": "scale", "n": 12000}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"name": "kaltExperience", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "neutral_towns": {
+    "description": "Choose the factions allowed for unowned towns at the start of the map. A converted town retains its garrison's tiers, numbers and upgrades. Its Mage Guild follows the new faction.",
+    "messages": {
+      "choose": "Which factions may have unowned towns on this map?",
+      "noSelection": "Select at least one faction to continue."
+    },
+    "events": {"MapPrepared": {"rule": "town_choices.settle", "priority": 8800}}
+  },
+  "rampart_dragons": {
+    "description": "Rampart trains Faerie and Diamond Dragons with lower Castle growth. Without Enhanced Monsters, pay 500 gold to upgrade or 1 crystal to retrain. Green Dragons can still become Gold Dragons.",
+    "media": "wog",
+    "events": {
+      "Configuring": [
+        "town_creatures.dragons",
+        {"rule": "town_creatures.dragonTraits", "priority": -1000}
+      ],
+      "TrainingOffered": {"rule": "town_creatures.dragonExchange", "when": {"built": true}}
+    },
+    "attributes": ["growth", "cost"],
+    "definitions": {
+      "upgrades": {"greenDragon": "goldDragon", "faerieDragon": "diamondDragon"},
+      "creatures": {"faerieDragon": {"faction": "rampart"}, "diamondDragon": {"faction": "rampart"}}
+    },
+    "bindings": [
+      {"name": "castleReduction", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "growth"}]},
+      {"rule": "factions_rates.dragon", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}
+    ]
+  },
+  "rebalanced_factions": {
+    "description": "Rebalance Inferno, Fortress, Halflings and Phoenixes. Lizard Warriors fire twice. Wyvern Monarchs mature on days 15 and 22 unless Enhanced Monsters sets their stats.",
+    "messages": {
+      "doubleShot": "Shoots twice."
+    },
+    "events": {
+      "DayStarted": {"rule": "town_creatures.mature", "priority": 4000},
+      "Engaging": "town_creatures.fight",
+      "Configuring": [
+        "town_creatures.exchanges",
+        {"rule": "town_creatures.balance", "priority": -1000},
+        {"rule": "town_creatures.lizards", "priority": -1100},
+        {"rule": "town_creatures.doubleShot", "priority": -10000}
+      ]
+    },
+    "attributes": ["health", "cost"],
+    "definitions": {"creatures": {"lizardWarrior": {"twice": true}}},
+    "bindings": [
+      {"rule": "factions_rates.monarchHealth", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "factions_rates.monarchPrice", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}
+    ]
+  },
+  "rebalanced_heroes": {
+    "description": "Revise hero specialties, daily bonuses, opening skills, spells and war machines. Scenario settings and Advanced Classes take priority.",
+    "messages": {
+      "skillBonus": "Gains a 5% bonus per hero level to {skill}.",
+      "troopBonus": "{troops} and their upgrades gain +{attack:int} Attack, +{defense:int} Defense and +{damage:int} damage.",
+      "training": "Can upgrade {from} into {to}.",
+      "jointTraining": "Can upgrade {first} and {second} into {to}.",
+      "experience": "Experience",
+      "experienceBonus": "Receives bonus experience each day.",
+      "inteus": "Inteus mastered fire in a troupe of entertainers before following its call to the Conflux.",
+      "thunar": "Thunar studied the armies of Erathia for many years before joining the Conflux.",
+      "defaults": "Hero defaults\n{changes}",
+      "stats": "Attack, Defense, Power and Knowledge {attack:int} {defense:int} {power:int} {knowledge:int}",
+      "removeSkill": "Remove {skill}",
+      "basic": "Basic {skill}",
+      "advanced": "Advanced {skill}",
+      "expert": "Expert {skill}",
+      "ballista": "Ballista",
+      "tent": "First Aid Tent",
+      "forget": "Remove {spell}",
+      "learn": "Learn {spell}",
+      "gold": "+{amount:int} gold per day",
+      "mana": "+{amount:int} spell points per day",
+      "movement": "+{amount:int} movement per day",
+      "dailyExperience": "+{amount:int} experience per day"
+    },
+    "events": {
+      "Configuring": [{"rule": "hero_defaults.configure"}, {"rule": "champion_perks.champions"}],
+      "MapRead": {"rule": "hero_defaults.prepare", "priority": 9000},
+      "MapPrepared": {"rule": "hero_defaults.blessings", "priority": 9000},
+      "Clicked": {"rule": "hero_defaults.notice", "when": {"screen": "hero", "item": "portrait", "right": true}}
+    },
+    "attributes": ["reward"],
+    "bindings": [
+      {"rule": "factions_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "rebalanced_armies": {
+    "description": "Adjust starting forces on random maps and the troops that accompany later tavern hires. A random map using Balanced Army keeps that preset.",
+    "events": {
+      "HeroTroops": "recruiting_armies.recruits",
+      "MapRead": {"rule": "recruiting_armies.startingArmies", "priority": 9000}
+    }
+  }
+}

@@ -9,7 +9,7 @@
 #include "town.h"
 
 // The subtype of a single-creature dwelling indexes this table.
-extern const TCreatureType gCreatureGenerator1Types[];
+extern TCreatureType gCreatureGenerator1Types[];
 
 // Morale and luck use the alignment of the creature's town. Creatures
 // without a town belong to none of the three groups.

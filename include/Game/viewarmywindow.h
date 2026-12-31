@@ -15,6 +15,9 @@ class town;
 class bitmapBackedTextWidget;
 class iconWidget;
 struct TCreatureTypeTraits;
+namespace Era {
+class CreatureView;
+}
 
 class TViewArmyWindow : public CAdvPopup {
 public:
@@ -22,6 +25,7 @@ public:
         UPGRADE_ID = 300,
         // Faerie Dragon spell button in combat.
         CAST_SPELL_ID = 301,
+        CAST_BORDER_ID = 302,
         DISMISS_ID = 0x7803
     };
 
@@ -36,6 +40,7 @@ public:
     void DoModal();
     void QuickView();
     virtual i32 WindowHandler(message& msg);
+    virtual bool ProcessRightSelect(i32 id);
 
 private:
     enum EOtherWidgetIDs {
@@ -93,6 +98,7 @@ private:
     void create_dismiss_widget();
     void create_rollover_widget();
     i32 convertID2HelpID(i32 id) const;
+    std::string helpText(i32 row, bool rightClick) const;
     static i32 cast_spell(message& msg);
 
     TCreatureType ArmyType;
@@ -109,6 +115,8 @@ private:
     i32 Duration[NSPELLS];
     bitmapBackedTextWidget* RolloverWidget;
     iconWidget* SpriteWidget;
+    // The larger window of a plugin, NULL without it.
+    Era::CreatureView* m_view;
 };
 
 #endif

@@ -6,6 +6,12 @@
 
 #include "kbwin.h"
 
+#include "era.h"
+#include "era_help.h"
+#include "era_input.h"
+#include "era_picker.h"
+#include "era_profile.h"
+#include "era_window.h"
 #include "exec.h"
 #include "game.h"
 #include "hdoptions.h"
@@ -26,8 +32,10 @@
 #include "Platform/Input.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
-#include "Platform/Random.h"
 #include "Platform/Scaling.h"
+
+// What the program answers when ERA cannot start.
+enum { PROFILE_FAILED = 1, SCRIPTS_FAILED = 2 };
 
 static bool AppInit();
 static void AppEvent(const platform::InputEvent& event);
@@ -36,6 +44,21 @@ static void SetMenus(platform::Menu menu, i32 enabled);
 
 i32 PLATFORM_CALL AppMain(const char* commandLine)
 {
+    if (!Era::setupProfile()) {
+        platform::showNotice(NULL,
+            "Cannot open the selected ERA profile. Close any game using this "
+            "profile and check the folder's permissions.",
+            "ERA startup error", platform::noticeError);
+        return PROFILE_FAILED;
+    }
+    if (!Era::preflightProfile()) {
+        platform::showNotice(NULL,
+            "The selected scripts could not start. Check era.log in the "
+            "profile's folder and verify the versions of the game and the "
+            "script pack.",
+            "ERA startup error", platform::noticeError);
+        return SCRIPTS_FAILED;
+    }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
     // The HD settings come first: they decide the rest of the start-up.
@@ -71,7 +94,7 @@ static bool AppInit()
     setup.menu = gDefaultMenu;
     if (!platform::openWindow(setup))
         return false;
-    platform::msvcSrand(GameTime::Get());
+    GameSrand(GameTime::Get());
     InitGraphics();
     return true;
 }
@@ -84,6 +107,7 @@ static void PLATFORM_CALL KeepSoundPlaying()
 // What the game does with one event of the window.
 static void AppEvent(const platform::InputEvent& event)
 {
+    Era::windowInput(event);
     if (HandleWindowRules(event))
         return;
     switch (event.kind) {
@@ -112,10 +136,30 @@ static void AppEvent(const platform::InputEvent& event)
         case platform::inputRightUp:
             MouseMessageHandler(MESSAGE_RIGHT_BUTTON_UP, event);
             break;
+        // With the HD data the game gets both as messages. Without it the
+        // middle button opens ERA's artifact picker, and ERA's windows ask
+        // for the turns of the wheel.
         case platform::inputMiddleDown:
+            if (gHDOptions.active)
+                HDMouseMessageHandler(event);
+            else if (Era::pickerOn())
+                MouseMessageHandler(MESSAGE_MIDDLE_BUTTON_DOWN, event);
+            break;
         case platform::inputMiddleUp:
+            if (gHDOptions.active)
+                HDMouseMessageHandler(event);
+            else if (Era::pickerOn())
+                MouseMessageHandler(MESSAGE_MIDDLE_BUTTON_UP, event);
+            break;
         case platform::inputWheel:
-            HDMouseMessageHandler(event);
+            if (gHDOptions.active)
+                HDMouseMessageHandler(event);
+            else
+                Era::turnWheel(event.notches);
+            break;
+        case platform::inputText:
+            if (Era::textFieldTakes(event.typed))
+                KeyboardMessageHandler(MESSAGE_KEY_DOWN, event);
             break;
         case platform::inputFocusGained:
             gbForegroundApp = true;
@@ -178,6 +222,7 @@ void Process1WindowsMessage()
     platform::InputEvent event;
 
     insideProcessMessage = true;
+    Era::followTextField();
     for (;;) {
         while (platform::nextInput(event))
             AppEvent(event);
@@ -210,7 +255,11 @@ void AppCommand(i32 command)
             gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
-            platform::openHelp(".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
+            // The mods have a help of their own.
+            if (Era::installed())
+                Era::helpWindow();
+            else
+                platform::openHelp(".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
             SetFullScreenStatus(1 - gConfig.wc.bFullScreen);

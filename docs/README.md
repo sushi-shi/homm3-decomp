@@ -7,6 +7,8 @@ reads the field.
 | Question | Where to start |
 | --- | --- |
 | How can I compare the default game with fixes enabled? | [Optional fixes](optional-fixes.md) |
+| What are the ERA and WoG rules, and how do they reach the game? | [ERA rules](../era/README.md), [for players](../era/launcher/PLAYING.md) |
+| What do I get when I play them with the HD mod installed? | [ERA rules and the HD mod together](era-and-hd.md) |
 | Which assumptions change with bigger maps, more heroes or larger armies? | [Engine limits](engine-limits.md) |
 | Why does a free artifact still cost a random draw? | [Unused code and the paths that still run](dead-code/README.md) |
 | Which mistakes does the original game make? | [Bugs in the original game](bugs.md) |

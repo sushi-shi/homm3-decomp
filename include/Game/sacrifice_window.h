@@ -5,6 +5,7 @@
 
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
+#include "era_troops.h"
 #include "hero.h"
 
 class iconWidget;
@@ -229,6 +230,7 @@ private:
     i32 selected_group;
     i32 selected_index;
     armyGroup selected_creatures;
+    Era::Troops::Shelter m_shelter;
     armyGroup* armies[2];
     iconWidget* army_widget[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
     iconWidget* select_border[2][armyGroup::ARMY_GROUP_SLOT_COUNT];

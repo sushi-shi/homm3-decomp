@@ -1,0 +1,261 @@
+// The Game Enhancement Mod's BattleSpellsPanel.dll, "igrik.BattleSpellsPanel".
+// Ten slots belong to each player. They follow all of that player's heroes for
+// one map and survive saving and loading through the ordinary ERA state trailer.
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "era_magic.h"
+#include "era_actor.h"
+#include "era_buttons.h"
+#include "era_rules.h"
+#include "bridge.h"
+#include "era.h"
+#include "era_marked_spells.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "inputmgr.h"
+#include "kb.h"
+#include "misc.h"
+#include "screengeometry.h"
+#include "spellbookwindow.h"
+#include "text.h"
+#include "textresource.h"
+#include "textwdgt.h"
+#include "era_frame.h"
+#include "state.h"
+
+#include <stdio.h>
+
+namespace Era {
+int spellSlotAt(int x, int y)
+{
+    // Only the 47 x 36 key label above the icon takes input.
+    if (x < SpellBarLeft + 7 || x >= SpellBarLeft + 54 || y < SpellFirstY || y >= SpellFirstY + SpellSlots * SpellStep)
+        return -1;
+    const int row = y - SpellFirstY;
+    return row % SpellStep < 36 ? row / SpellStep : -1;
+}
+
+int spellPanelSide(const combatManager& battle, int player)
+{
+    if (unsigned(player) >= kNumPlayers || (!battle.IsHuman[COMBAT_ATTACKER] && !battle.IsHuman[COMBAT_DEFENDER])
+        || (battle.IsLocalHuman[COMBAT_ATTACKER] && battle.IsLocalHuman[COMBAT_DEFENDER]) || !setting(World::SettingSpellBar))
+        return -1;
+    for (int side = 0; side < 2; ++side)
+        if (battle.IsLocalHuman[side] && battle.iPlayer[side] == player && battle.Heroes[side]
+            && battle.can_cast_spells(ECombatSide(side), true))
+            return side;
+    return -1;
+}
+
+SpellID markedSpell(int player, int slot)
+{
+    if (unsigned(player) >= kNumPlayers || unsigned(slot) >= SpellSlots)
+        return eSpellNone;
+    int spell = read(BattleBookmark, player * SpellSlots + slot);
+    return Catalog::spellCombat(spell) ? SpellID(spell) : eSpellNone;
+}
+
+void markSpell(int player, int slot, SpellID spell)
+{
+    if (unsigned(player) >= kNumPlayers || unsigned(slot) >= SpellSlots)
+        return;
+    if (spell == eSpellNone || Catalog::spellCombat(spell))
+        store(BattleBookmark, player * SpellSlots + slot, spell == eSpellNone ? 0 : int(spell));
+}
+
+int spellChoices(const hero& who, SpellID (&spells)[kNumCombatSpells])
+{
+    int count = 0;
+    for (int id = eSpellFirstCombatSpell; id < kNumSpells; ++id)
+        if (spellVisible(who,id,false))
+            spells[count++] = SpellID(id);
+    return count;
+}
+
+// A key casts, a click with the right button explains, and one with the
+// left lets the player choose the spell of the slot, or clears it with Ctrl.
+enum MarkAction { MarkNone, MarkCast, MarkInspect, MarkAssign, MarkClear };
+
+static MarkAction markAction(const combatManager& battle, int side, int slot, const message* msg)
+{
+    if (unsigned(side)>=2 || side!=battle.currControl || !battle.IsLocalHuman[side] ||
+        !battle.Heroes[side] || unsigned(slot)>=SpellSlots || unsigned(battle.iPlayer[side])>=kNumPlayers ||
+        !setting(World::SettingSpellBar))
+        return MarkNone;
+    const bool filled=markedSpell(battle.iPlayer[side],slot)!=eSpellNone;
+    if (!msg)
+        return filled && !battle.InPlacementPhase && (!battle.bSpellsCast[side] || battle.DebugNoSpellLimit) ? MarkCast : MarkNone;
+    if (msg->id==MESSAGE_RIGHT_BUTTON_DOWN)
+        return filled ? MarkInspect : MarkNone;
+    if (msg->id!=MESSAGE_LEFT_BUTTON_UP)
+        return MarkNone;
+    return msg->qualifier & MESSAGE_MODIFIER_CONTROL_KEYS ? MarkClear : MarkAssign;
+}
+
+SpellID spellOnKey(const combatManager& battle, int side, int key)
+{
+    if (key < KEYCODE_1 || key >= KEYCODE_1 + SpellSlots)
+        return eSpellNone;
+    const int slot=key-KEYCODE_1;
+    return markAction(battle,side,slot,NULL)==MarkCast ? markedSpell(battle.iPlayer[side],slot) : eSpellNone;
+}
+
+// Use the same signed balance, terrain and opposing army as the spellbook
+// and the actual cast. A pending order can outlive its original quote.
+bool canPayBattleSpell(const combatManager& battle, int side, SpellID spell)
+{
+    if (unsigned(side) >= 2 || !battle.Heroes[side] || !Catalog::spellCombat(spell))
+        return false;
+    const hero* caster = battle.Heroes[side];
+    const SpellQuote quote=spellQuote(*caster,spell,battle.ArmyGroups[1-side],battle.m_magicTerrain,false);
+    if (quote.affordable)
+        return true;
+    std::string points = format_string((*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
+                                       quote.cost, int(caster->mana));
+    std::string text = format_string("{%s} \n\n %s", akSpellTraits[spell].m_name, points.c_str());
+    NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_SPELL, spell);
+    return false;
+}
+
+bool markedSpellKey(combatManager& battle, int side, int key)
+{
+    SpellID spell = spellOnKey(battle, side, key);
+    if (spell == eSpellNone)
+        return false;
+    const hero* caster = battle.Heroes[side];
+    if (!spellVisible(*caster,spell,false)) {
+        NormalDialog((*GameText)[GENERAL_TEXT_NO_ACTIVE_SPELLS], NORMAL_DIALOG_DEFAULT);
+        return true;
+    }
+    if (!canPayBattleSpell(battle, side, spell))
+        return true;
+    battle.InitiateSpell(spell, combatManager::eCasterHero);
+    battle.ResetMouse();
+    return true;
+}
+
+void markedSpellHint(combatManager& battle, int side, int slot)
+{
+    SpellID spell = markedSpell(battle.iPlayer[side], slot);
+    const char* name = spell == eSpellNone ? (*GameText)[GENERAL_TEXT_EMPTY] : akSpellTraits[spell].m_name;
+    char key[8];
+    sprintf(key, "{%d} ", (slot + 1) % SpellSlots);
+    const std::string text = std::string(key) + name;
+    // The slot hint takes priority even during the combat log's hold time.
+    battle.mainWindow->combat_message(text.c_str(), false, true);
+}
+
+namespace {
+void description(const combatManager& battle, int side, SpellID spell, int x, int y)
+{
+    std::string text = TSpellbookWindow::get_spell_description(spell, battle.Heroes[side], false,
+                                                              battle.m_magicTerrain);
+    NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, x, y, RES_SPELL, spell);
+}
+
+// Up to eight 48 x 36 pictures per row. The original leaves room for an
+// extra row when the last row is exactly full.
+//   +-------------------------------+
+//   | [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] |
+//   | [ ] [ ] [ ]                   |
+//   |         spell name            |
+//   +-------------------------------+
+class SpellChooser : public FrameWindow {
+    enum { Columns = 8, HintId = 4 };
+    const combatManager& m_battle;
+    int m_side;
+    textWidget* m_hint;
+    int m_hovered;
+    SpellID m_choice;
+
+public:
+    SpellChooser(const combatManager& battle, int side, int left, int top, const SpellID* spells, int count)
+        : FrameWindow(0, 0, 38 + 50 * min(count, int(Columns)), 96 + 38 * (count / Columns)),
+          m_battle(battle), m_side(side), m_hovered(NO_WIDGET_ID), m_choice(eSpellNone)
+    {
+        x = left;
+        y = min(top, gScreen.height - height - 16);
+        frame(battle.iPlayer[side], false);
+        // The released WoG archives have no HD_TStat.pcx. Keep the line on the
+        // dialog's own leather when that optional picture is absent.
+        if (ResourceManager::PointToBitmapResource("HD_TStat.pcx"))
+            append(new bitmapBorder(8, height - 26, width - 16, 18, NO_WIDGET_ID,
+                                    "HD_TStat.pcx", widget::BITMAP_BORDER));
+        m_hint = new textWidget(8, height - 26, width - 16, 18, "", "smalfont.fnt", font::PRIMARY, HintId,
+                                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        append(m_hint);
+        for (int i = 0; i < count; ++i)
+            append(new iconWidget(20 + 50 * (i % Columns), 20 + 38 * (i / Columns), 48, 36, spells[i],
+                                  "spellint.def", spells[i] + ACTIVE_SPELL_FIRST_FRAME));
+    }
+
+    virtual int handle_message(message& msg)
+    {
+        if ((msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE)
+            || (msg.id == MESSAGE_LEFT_BUTTON_DOWN &&
+                (msg.mouseX < x || msg.mouseX >= x + width || msg.mouseY < y || msg.mouseY >= y + height)))
+            return finish(msg, DIALOG_RETURN_CANCEL);
+        if (msg.id == MESSAGE_MOUSE_MOVE) {
+            int item = findWidget(msg.mouseX, msg.mouseY);
+            if (item != m_hovered) {
+                m_hovered = item;
+                m_hint->SetText(Catalog::spellCombat(item) ? akSpellTraits[item].m_name : "");
+                DrawWindow(true);
+            }
+        } else if (msg.id == MESSAGE_WIDGET && Catalog::spellCombat(msg.codeY)) {
+            SpellID spell = SpellID(msg.codeY);
+            if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
+                description(m_battle, m_side, spell, DIALOG_CENTER, DIALOG_CENTER);
+            if (msg.codeX == widget::WIDGET_DESELECT) {
+                m_choice = spell;
+                return finish(msg, spell);
+            }
+        }
+        return MESSAGE_DISPATCH_CONSUME;
+    }
+
+    SpellID choose()
+    {
+        show();
+        return m_choice;
+    }
+};
+}
+
+bool markedSpellClick(combatManager& battle, int side, int slot, const message& msg)
+{
+    const MarkAction action=markAction(battle,side,slot,&msg);
+    if (action==MarkNone)
+        return false;
+    const int player=battle.iPlayer[side];
+    if (action==MarkInspect) {
+        SpellID spell = markedSpell(player, slot);
+        if (spell != eSpellNone)
+            description(battle, side, spell, msg.mouseX, msg.mouseY);
+        return false;
+    }
+    SpellID choice = eSpellNone;
+    if (action==MarkAssign) {
+        SpellID spells[kNumCombatSpells];
+        int count = spellChoices(*battle.Heroes[side], spells);
+        if (!count)
+            return false;
+        const MemoryActor actor=MemoryActor::forMap();
+        const hero* caster=battle.Heroes[side];
+        const SpellID old=markedSpell(player,slot);
+        SpellChooser chooser(battle, side, msg.mouseX, msg.mouseY, spells, count);
+        choice = chooser.choose();
+        if (choice==eSpellNone || !actor.current() || gpCombatManager!=&battle ||
+            battle.currControl!=side || battle.iPlayer[side]!=player || battle.Heroes[side]!=caster ||
+            !battle.IsLocalHuman[side] || markedSpell(player,slot)!=old || !spellVisible(*caster,choice,false))
+            return false;
+    }
+    markSpell(player, slot, choice);
+    return true;
+}
+}

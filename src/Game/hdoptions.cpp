@@ -572,6 +572,30 @@ void AddResourceFolders()
             AddResourceFolder(packFolder);
     }
 }
+
+enum { QUEUE_BUTTONS = 7 };
+
+std::string QueueButtonName(const char* start, i32 which)
+{
+    char name[16];
+    snprintf(name, sizeof(name), "%s%dq.def", start, which + 1);
+    return name;
+}
+
+void NameQueueButtons()
+{
+    for (i32 which = 0; which < QUEUE_BUTTONS; ++which) {
+        const char* path = ResourceManager::FindOverrideFile(QueueButtonName("icm00", which).c_str());
+        if (path)
+            ResourceManager::AddOverrideFile(QueueButtonName("hdcm00", which).c_str(), std::string(path).c_str());
+    }
+}
+}
+
+std::string HDQueueButton(i32 which)
+{
+    const std::string own = QueueButtonName("hdcm00", which);
+    return ResourceManager::FindOverrideFile(own.c_str()) ? own : QueueButtonName("icm00", which);
 }
 
 void HDStartUp()
@@ -580,6 +604,7 @@ void HDStartUp()
         return;
     HDLoadTexts();
     AddResourceFolders();
+    NameQueueButtons();
     ResourceManager::SetHDCorrections(true);
 }
 

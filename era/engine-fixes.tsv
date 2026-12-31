@@ -1,0 +1,152 @@
+id	version	fix	verdict	where	note
+E001	2.233	The cheat that builds every town building stays on after leaving the game; the plugin clears it on OnGameLeave.	applied	src/Game/game.cpp:3437 (LoadGame), :10001 (only reset); used at src/Game/townmgr.cpp:1082	"Was missing when the list was made; applied on 30 December 2026. A ""Retail bug:"" comment stands at game.cpp:3437. The plugin does it in an event handler (DLL 0x10006120 writes 0 to 0x6AAAC4), not in a patch, so a comparison of patched bytes does not show it. Fix: clear townCheat when a game is left, or at the start of LoadGame and of a new scenario, when ERA rules or the ERA profile are active."
+E002	WoG 3.58 in h3era.exe	No crash when a spell level is asked for a side without a hero (FixNoHero4SpellLevelCalc at 0x4E5362, 0x4E552B, 0x4E57EA, 0x4E58B9): Faerie Dragons in a garrison without a hero, key F or the Cast button.	applied	src/Game/spells.cpp:223-234 (InitiateSpell); reached from src/Game/command.cpp:1239 and src/Game/cmbtmgr.cpp:3349	"Was switch only when the list was made; applied on 30 December 2026. A ""Retail bug:"" comment stands at spells.cpp:223; the null test is only under HOMM3_FIX_BUGS. In ERA the call goes on to WoG code that gives no mastery, or Expert if the ground boosts the school (read in h3era.exe at 0x767CBA). Not named in the changelog, only in the WoG source table. Fix: use the null test always, or with Era::plugins(), with Expert on boosting ground."
+E003	core 3.3.0	"The campaign picture for the Lookout Tower as a starting bonus: the missing ""botcasw.pcx"" is sent to ""botcastw.pcx"" (Data/Redirections/Missing/era.json)."	applied	src/Game/customcampaign.cpp:96-101	"Was missing when the list was made; applied on 30 December 2026. A ""Retail bug:"" comment stands at customcampaign.cpp:96. The redirect file is still in 2.306 with this row. This port handles only the menu names of that file (src/ResourceManager/modpicture.cpp:73) and the campaign names. Fix: ask for ""BoTCastW.pcx"" with the ERA profile. ERA mends only this one of the wrong names listed there. Shown before a map starts, so test Era::installed(), not Era::plugins()."
+E004	2.151 (core 3.9.22)	Artifact numbers in chests, sea chests, corpses, wagons and warrior tombs are read without a sign (shift at 0x4A4CF8, 0x4A512E, 0x4A61CC, 0x4A66AC, 0x4A795B).	missing	include/Game/mapcell.h:136, :216, :319, :328, :386	"No ""Retail bug:"" comment. ""TArtifact artifact : 10"" is a signed field, so numbers above 511 become negative. No effect in play: there are 171 artifacts at most, also in ERA. Fix, if wanted: unsigned fields. That these five patches are the changelog line about ""arithmetic shift"" is my reading."
+E005	plugin source (Dec 2023 or older)	A destroyed arrow tower that the town does not have (Earthquake) no longer marks the first defending stack as dead.	applied	src/Game/cmbtmgr.cpp:2195-2199	Retail bug comment at :2170 does not mention ERA.
+E006	plugin source (Dec 2023 or older)	Fortress: Glyphs of Fear and Blood Obelisk give the garrison hero the bonuses their texts promise.	applied	src/Game/cmbtmgr.cpp:1302-1308	
+E007	plugin source (Dec 2023 or older)	"Arrow towers multiply their damage by the target's Armorer, Air Shield and Stone factor instead of dividing by it (three places, also ""fix towers damage.bin"" and WoG)."	applied	src/Game/cmbtmgr.cpp:2275 (KeepAttack); src/Game/ai.cpp:80	Heroes III Complete already does it right, so no test of Era::plugins().
+E008	plugin source (Dec 2023 or older)	A machine without ammunition loses its turn, and Cyclopes without shots lose the attack on walls.	applied	src/Game/cmbtmgr.cpp:1946-1955	2.302 corrects it for the First Aid Tent; ours asks for shooting machines, as 2.302 does. The comment at army.cpp:3413 does not mention ERA.
+E009	plugin source (Dec 2023 or older)	A shot at a wall uses up ammunition.	applied	src/Game/army.cpp:3493	Setting battleRepairs of the shared rules creature_talents.json.
+E010	plugin source (Dec 2023 or older)	The second shot of a double shooter or Ballista needs ammunition.	applied	src/Game/army.cpp:1262-1267	Setting battleRepairs.
+E011	plugin source (Dec 2023 or older)	After a battle the monsters on the map also count the stack of upgraded creatures.	applied	src/Game/events.cpp:5017-5020	
+E012	plugin source (Dec 2023 or older)	Harpies bound by Dendroids during the strike do not fly back.	applied	src/Game/command.cpp:2473	Retail bug comment at :2474 does not mention ERA.
+E013	plugin source (Dec 2023 or older)	A wide creature that turned around returns to its own hexes after a strike.	applied	src/Game/command.cpp:2479	
+E014	plugin source (Dec 2023 or older)	No charge bonus for a flying stack.	applied	src/Game/army.cpp:2415-2419	In our code for every build.
+E015	plugin source (Dec 2023 or older)	War machines have no reachable hexes, so a First Aid Tent is offered no strike at an enemy beside it.	applied	src/Game/findpath.cpp:969-975	Retail bug comment at command.cpp:1564 does not mention ERA.
+E016	plugin source, newer DLL	A flying creature does not strike from a blocked hex that it can only pass over; a fully surrounded target is not offered.	applied	src/Game/findpath.cpp:1035-1038; src/Game/path.cpp:29	The comment at findpath.cpp:1041 does not mention ERA. The plugin does it twice (0x4B352F, 0x523FE6); both are ported. The changelog does not name it.
+E017	2.300; plugin source (Dec 2023 or older)	A two-hex creature can step one hex back.	applied	src/Game/command.cpp:1526-1535	
+E018	2.155	Enchanters look at every stack, not only at the first of each side, when they choose a spell.	applied	src/Game/army.cpp:4333	Setting battleRepairs.
+E019	2.204	A Ballista's and a Dread Knight's double damage doubles the whole blow, bonuses included.	applied	src/Game/army.cpp:2508-2563 (ComputeAttackerDamageBonuses)	Setting doubledBonus.
+E020	2.200	Good luck doubles the whole damage instead of adding the base damage once.	applied	src/Game/army.cpp:2420, :2688-2689	Setting doubledBonus.
+E021	2.200	Good or bad luck counts for all targets of one blow, not only for the first.	applied	src/Game/army.cpp:1221, :1820	Setting sharedLuck.
+E022	2.200	Bad luck exists in battle and halves the damage.	applied	src/Game/army.cpp:2034-2045, :2582	Settings badLuckRoll and badLuckPenalty.
+E023	2.200	The Hourglass of the Evil Hour takes away good luck only, and the list of luck modifiers and the hero's own luck show it.	applied	src/Game/army.cpp:465-499; src/Game/armygrp.cpp:973, :1005, :1344, :1392; src/Game/hero.cpp:5588	
+E024	2.200	No life drain for a Vampire Lord from a clone (named again in 2.205).	applied	src/Game/army.cpp:1550	Setting battleRepairs.
+E025	2.200	Shackles of War bind only in a battle between two heroes.	applied	src/Game/command.cpp:2046-2054; src/Game/ai.cpp:180	
+E026	2.200	No Fire Shield, strike or answer by or against a stack that has just died.	applied	src/Game/army.cpp:1811, :1880-1882	Setting battleRepairs.
+E027	2.200	During an answer the answering stack is the acting one.	applied	src/Game/army.cpp:1888-1893; src/Game/era_combat.cpp:149-161	This also mends the log line at spells.cpp:4586 (Dragon Flies that strike back), whose Retail bug comment does not mention ERA.
+E028	2.200	The delay between strikes is skipped in a quick battle.	applied	src/Game/army.cpp:1883-1887, :1902-1906	
+E029	2.176 (GEM) and plugin	A war machine, or a stack that the blow blinded, petrified or paralyzed, does not strike back.	applied	era/rules/scenario/classic_adjustments.luau:108-110; src/Game/army.cpp:1882	Belongs to the feature gem_fixes; if that is switched off, only the test in army.cpp remains.
+E030	2.205	A Phoenix that was sacrificed does not rise again.	applied	src/Game/cmbtmgr.cpp:3621-3624	Retail bug comment at :3648 does not mention ERA.
+E031	2.205	Demons raised by a Pit Lord use up the corpse.	applied	src/Game/spells.cpp:3844-3846	
+E032	plugin source (Dec 2023 or older)	Luck or morale spells of artifacts at the start of a battle count at once (Gem_OnAfterArtSpellCasting).	applied	src/Game/cmbtmgr.cpp:2035-2036	In the plugin source; the changelog does not name it.
+E033	2.205	Fixed saving of extra berserk round and defense on unit.	unclear	src/Game/army.cpp:1244, :1278; src/Game/era_repairs.cpp:517	The line can mean a Berserk that a blow causes, which ended with that attack (0x440017, 0x441C75: army.cpp keeps it), or a defence bonus that stays on a revived stack (regainTurn clears it). Both readings are handled in our code.
+E034	2.123 (GEM), 2.966	The computer no longer hangs after it revives a stack that still counts as defending.	applied	src/Game/era_repairs.cpp:517, called at src/Game/cmbtmgr.cpp:2004	Setting engineRepairs of the feature gem_fixes. The Retail bug comment at command.cpp:2725 does not mention it.
+E035	2.200	AI: the death cloud of a Lich spares all that do not live, not only the undead.	applied	src/Game/ai.cpp:322-324	
+E036	2.200	AI does not clone when its side has no place for another stack.	applied	src/Game/ai_tactical.cpp:2019-2022	
+E037	plugin source	A spell on the dead that finds no target does nothing instead of crashing.	applied	src/Game/spells.cpp:3980	In our code for every build.
+E038	plugin source	No crash when an obstacle without a picture is removed (a Force Field or Fire Wall that a spell removed before its time was up).	applied	src/Game/cmbtmgr.cpp:2697-2700; include/ResourceManager/resourcemanager.h:66	"Only the crash, as in ERA. The countdown of the removed obstacle stays (Retail bug comment at command.cpp:1320; docs/optional-fixes.md ""Removed obstacles""), also in ERA."
+E039	2.193	The Force Field is shaded under the pointer, also for the defender.	applied	src/Game/spells.cpp:1911-1920, :1931	
+E040	plugin source	The setting for the shaded hex under the mouse comes back after a quick battle.	applied	src/Game/cmbtmgr.cpp:903-905	
+E041	plugin source	The log line of Armageddon names the real damage, with Sorcery and orbs.	applied	src/Game/spells.cpp:2753-2757	
+E042	plugin source	The damage in the spell book counts the hero's speciality.	applied	src/Game/spellbookwindow.cpp:115-118	
+E043	2.200	Poison alone no longer makes a stack a target for Dispel.	applied	src/Game/spells.cpp:4280-4286	Disrupting Ray keeps the bug, in ERA too.
+E044	2.233	Sacrifice can raise Gold Dragons and others that are immune to Resurrection.	applied	src/Game/spells.cpp:2107-2110, :659, :1784	
+E045	plugin source (Dec 2023 or older)	A clone of a wide creature is not placed on top of the original's second hex.	applied	src/Game/spells.cpp:3628-3636	
+E046	plugin source	Clones are not listed among the losses after a battle.	applied	src/Game/combatresultswindow.cpp:251-253	
+E047	2.151, plugin source	A battle below the ground takes the picture of the ground there.	applied	src/Game/cmbtmgr.cpp:1495-1497	
+E048	2.200	A battle starts without a round line in the log when there is no tactics phase; ERA writes it.	applied	src/Game/cmbtmgr.cpp:935-937; src/Game/command.cpp:1332-1334	Retail bug comment at command.cpp:382 does not mention ERA.
+E049	2.292, 2.300	The battle starts at once instead of waiting for the opening sound, and its music follows without a double start or a fade.	applied	src/Game/cmbtmgr.cpp:784, :887-901, :952, :981; src/Game/command.cpp:2011, :2034; src/Game/soundmgr.cpp:840	
+E050	2.184	The Faerie Dragon's casting sound is loaded.	applied	src/Game/army.cpp:411-420	
+E051	2.255, 2.238	The kind of music, the pointless movements of stacks and an open window of a stack no longer use up the random numbers of the battle.	applied	src/Game/misc.cpp:68-86	
+E052	2.235	No damage line in the log when a blow does no damage.	applied	src/Game/era_talents.cpp:62-70	In ERA mostly for blocks by stack experience.
+E053	2.121 (GEM)	A Faerie Dragon can cast with F after its hero has cast.	applied	src/Game/spells.cpp:208-213	Setting engineRepairs. Same function as the crash without a hero above.
+E054	ArchBugFixes.era	Pit Lords raise nothing when their side has 20 stacks, instead of crashing.	applied	src/Game/spells.cpp:2300-2302	Setting engineRepairs. The Retail bug comment at :3850 does not mention it.
+E055	2.132 (GEM), ArchBugFixes.era	The damage hint of a forgetful shooter counts half of the stack.	applied	src/Game/drawing.cpp:184-191	Setting engineRepairs.
+E056	2.127 (GEM)	Armorer leaves at least 4 % of the damage.	applied	src/Game/army.cpp:2639-2643	Setting armorFloor of gem_fixes. In the plain game it only shows at very high levels.
+E057	GEM (gem_fixes.erm 949)	Damage beyond the largest number does not become negative.	applied	src/Game/era_repairs.cpp combatClamp, src/Game/era_combat.cpp:63	Setting engineRepairs. The health of a whole stack still overflows (army.cpp:2338); the ERA changelog names no fix for that.
+E058	GEM (gem_fixes.erm 648)	War machines do not raise the price of a surrender by half their cost.	applied	src/Game/era_repairs.cpp combatPrice; era/rules/scenario/classic_adjustments.luau:102-105	Retail bug comment at command.cpp:2063 does not mention it.
+E059	2.102 (GEM)	No crash and the right picture when a battle starts on water without a boat.	applied	src/Game/cmbtmgr.cpp:1486; src/Game/era_repairs.cpp waterBattle	Setting engineRepairs.
+E060	core 3.9.12	Regeneration heals the top creature of a stack with more than 50 health (Trolls with the Elixir of Life).	applied	src/Game/army.cpp:3910; era/rules/battle/talent_numbers.luau:209-213	Retail bug comment at army.cpp:3908 does not mention ERA.
+E061	core 3.9	A quick battle lasts 100 rounds, not 30, before it is only estimated.	applied	src/Game/command.cpp:1378-1381	A change of a limit rather than a bug.
+E062	core 3.9.16	A creature that casts does so for the side that commands it.	applied	src/Game/era_combat.cpp:120-131; src/Game/spells.cpp:629	
+E063	WoG 3.58	Summoning elementals and Death Ripple work for a side without a hero.	applied	src/Game/spells.cpp:3739, :3756, :4621	In our code for every build.
+E064	WoG 3.58	The switch for the tactics phase also counts for computer heroes and in quick battles.	applied	src/Game/cmbtmgr.cpp:831-836	
+E065	3.1.1 core, plugin source	No division by zero when the computer splits its shooters.	applied	src/Game/ai_player.cpp:2276	The value is still cut to 16 bits before (Retail bug comment at :2347), as in ERA.
+E066	3.1.1 core, plugin source	No division by zero for creatures without speed in the computer's quick battle.	applied	src/Game/ai_combat.cpp:315-316	
+E067	plugin source	No division by zero for machines and stacks without speed when the computer counts rounds to a target.	applied	src/Game/findpath.cpp:1145-1148	
+E068	plugin source	The computer plans no Town Portal from cursed ground.	applied	src/Game/search.cpp:447-449	
+E069	plugin source	A computer hero who knows only Water Walk uses it where the route was planned with Fly.	applied	src/Game/ai_player.cpp:3415-3423	Retail bug comment at findpath.cpp:634 does not mention ERA.
+E070	plugin source	The computer uses the Artifact Merchants of a Conflux.	applied	src/Game/philai.cpp:358	
+E071	2.205	The computer takes no trade of troops with a negative value, which could go on forever.	applied	src/Game/ai_player.cpp:1883-1887	Exactly the original clamp (DLL 0x1000A420). The product at :1712 and the 16-bit counts can still overflow, in ERA too (Retail bug comment at :1709).
+E072	2.205	In a battle between computers the winner always gets the artifacts and the experience.	applied	src/Game/ai_combat.cpp:1129-1156	
+E073	2.277	Quick battle: Necromancy counts all dead of the beaten army.	applied	src/Game/ai_combat.cpp:1166-1169, :1185-1186	
+E074	2.277 (SoD_SP)	Quick battle: the archery factor counts the shot itself, not only the bonus.	applied	src/Game/ai_combat.cpp:205-208	"2.277 only says ""AI behavior fixes from the SoD_SP plugin"". The single parts here come from the handler names in the DLL."
+E075	2.277 (SoD_SP)	Quick battle: no wall penalty for shooters and heroes that have none.	applied	src/Game/ai_combat.cpp:325-335	see above
+E076	2.277 (SoD_SP)	Quick battle: a defender who charges alone fights by rounds like an attacker.	applied	src/Game/ai_combat.cpp:1049-1053	see above
+E077	2.277 (SoD_SP)	Quick battle: the value of a huge army does not run over.	applied	src/Game/ai_combat.cpp:887-889	see above
+E078	2.277 (SoD_SP)	Quick battle: no stack comes out of the estimate larger than it went in.	applied	src/Game/ai_combat.cpp:1283-1288	see above
+E079	2.269	The computer counts no spells when it only estimates a battle.	applied	src/Game/ai_combat.cpp:134-136	
+E080	2.245, 2.253	The computer counts the charge bonus of every stack that has one.	applied	src/Game/ai_tactical.cpp:424-430	In the plain game only Cavaliers and Champions have it.
+E081	2.200	The computer rates changes of luck with the lower limit as well.	applied	src/Game/philai.cpp:2582-2584; src/Game/ai_tactical.cpp:73-78, :1000, :1009	
+E082	2.218, WoG 3.58	No crash when the computer rates neutral troops for an army with the Angelic Alliance.	applied	src/Game/ai_player.cpp:1615-1620	
+E083	2.200	The hero's sight opens the map at once after a new level, Scouting, a Speculum or Spyglass, hiring and a freed prisoner.	applied	src/Game/era_rules.cpp:391-399; called at src/Game/hero.cpp:741, :2221, :4838, :5111 and src/Game/events.cpp:2065	Retail bug comment at hero.cpp:5760 does not mention ERA.
+E084	2.200	The route, the arrows and the button are worked out anew after the hero screen, the kingdom overview, a spell or a visit.	applied	src/Game/era_world.cpp:413-420; called at src/Game/advmgr.cpp:1088, :1823, src/Game/events.cpp:4246, src/Game/advspells.cpp:36, :78	"Covers ""numerous bugs with non-updated maximum points"", ""incorrect construction of the route"" and part of the Retail bug at hero.cpp:4506."
+E085	2.200	The number of days to a target takes into account that the effect of the Stables ends.	unclear	src/Game/advmgr.cpp:3566 (days for the pointer), :8421-8442 (arrows)	Ours counts with today's maximum for every day. I found no such code in the plugin of 2.306: no patch there and nothing reads the Stables flag. The plugin of GEM, which draws the route too, was not at hand. The nearby Retail bug (lost points at the end of a day) is not named in the changelog.
+E086	2.200	"The ""Move hero"" button is not drawn again without need."	applied	src/Game/advmgr.cpp:8398-8408	
+E087	plugin source (0x408FF2)	The sound of steps stops after each step with a key, also without an event.	applied	src/Game/advmgr.cpp:1552-1555	The changelog does not name it. Retail bug comment at :1544 does not mention ERA.
+E088	2.200	A hero keeps the mark of the Sirens after a battle, so they cannot be used twice.	applied	src/Game/hero.cpp:1950-1952	
+E089	2.200, plugin source	An object that goes from under a hero or a boat leaves them on their tile.	applied	src/Game/events.cpp:4292-4304	
+E090	2.205	A Refugee Camp does not turn to Pikemen when something is placed or removed beside it.	applied	src/Game/mapcell.cpp:4004	
+E091	2.205, plugin source	Dimension Door has no target on the hero's own tile, off the map, or from sea to land and back.	applied	src/Game/dimensiondoorwindow.cpp:56-76, :151, :251	
+E092	DimensionDoorFix.dll (GEM)	A blocked Dimension Door costs neither points nor mana.	applied	src/Game/advspells.cpp:367; src/Game/era_repairs.cpp chargeDimensionDoor	Setting engineRepairs.
+E093	2.184	Fly can be cast again on the same day for a better effect.	applied	src/Game/advspells.cpp:568-574	
+E094	2.269	A hero who arrives by Town Portal learns the spells of the town.	applied	src/Game/advspells.cpp:506-508	
+E095	2.205, plugin source	View Earth and View Air mark monoliths and gates, but only on explored ground.	applied	src/Game/viewwrld.cpp:484-492	
+E096	2.149 (GEM), plugin source	The text of a shrine goes by the hero's own book, not by spells from tomes.	applied	src/Game/advmgr.cpp:2275-2277	
+E097	2.172	A University counts as visited after the visit.	applied	src/Game/events.cpp:4132-4134	
+E098	plugin source	A meeting of a hero with himself or with nobody is left out.	applied	src/Game/events.cpp:1632-1636	
+E099	plugin source	A ship can reach a hero who stands on the water without a boat, instead of putting two heroes on one tile.	applied	src/Game/cursor.cpp:765-769, :1009-1011	
+E100	plugin source	The option to hide the computer's moves also hides the place where it arrives by teleport.	applied	src/Game/advspells.cpp:624-628	
+E101	plugin source	The Arena trains nobody when its window is left without an answer.	applied	src/Game/events.cpp:301-303	
+E102	plugin source	Heroes of a Castle's enemies get no bonus from its Lighthouse.	applied	src/Game/hero.cpp:6025-6028	
+E103	2.222	Objects marked as flat cast their shadows.	applied	src/Game/advmgr.cpp:4846-4847	
+E104	plugin source	Numbers of map objects above 32,767 are read without a sign.	applied	include/Game/mapcell.h:577-590	"For every build. The end of the Retail bug comment at mapcell.cpp:4148 (""can never be removed again"") is out of date."
+E105	3.1.1 core, plugin source	Counts above 32,767 survive a swap of stacks.	applied	src/Game/armygrp.cpp:799-806	
+E106	plugin source	Counts above 32,767 survive when the computer orders its army.	applied	src/Game/ai_player.cpp:2202	
+E107	plugin source	The faerie ring shows +2, the picture of the bonus it gives.	applied	src/Game/events.cpp:1377	
+E108	plugin source	The artifact chosen as a starting bonus goes to the hero who starts in the town, and that hero does not vanish on a restart.	applied	src/Game/mapcell.cpp:2674-2678	
+E109	2.277 (Extended Object Limits.era)	A map with more than 127 signs, or more than 48 obelisks, does not break.	applied	src/Game/game.cpp:622-624, :4855-4858	2.278 took the plugin out again for a time; it is in the package of 2.306.
+E110	GEM (gem_fixes.erm 978)	A band of 4,095 is removed and a band of 0 becomes one.	applied	era/rules/scenario/classic_adjustments.luau:66-74	Feature gem_fixes. Damage by other tools rather than a bug of the plain game.
+E111	GEM (gem_fixes.erm 1006)	Space does not open a foreign town in which the hero stands.	applied	src/Game/advmgr.cpp:1361; src/Game/era_repairs.cpp blockVisit	Setting engineRepairs.
+E112	2.102 (GEM)	Long Live the Queen, Griffin Cliff: the scenario is won with all seven Griffin Towers.	applied	src/Game/victorylossconditions.cpp:340-350; era/rules/scenario/classic_adjustments.luau:31	Feature gem_fixes.
+E113	2.176 (GEM)	No hero in a tavern who already serves a player.	applied	src/Game/game.cpp:1896-1898	Setting engineRepairs.
+E114	WoG 3.58	"A random hero whose troops are given ""of a level"" gets those of the hero's own town."	applied	src/Game/hero.cpp:1193-1204	The HD features have it for every build.
+E115	WoG 3.58	Artifacts with numbers above 127 have the right picture on the map.	applied	src/Game/game.cpp:7997-7999	
+E116	WoG 3.58	No crash when the two heroes of a town change places and the visitor is gone already.	applied	src/Game/town.cpp:806-809	
+E117	WoG 3.58	Space in an ally's town does not send one's own hero into the garrison and away.	applied	src/Game/townmgr.cpp:5582-5586	
+E118	WoG 3.58	The next person at the computer does not see the small map of the one before.	applied	src/Game/game.cpp:6956-6959	
+E119	WoG 3.58	The two buttons for the levels in the view of the world start in a known state.	applied	src/Game/viewwrld.cpp:1304-1310	
+E120	2.200, plugin source	No division by zero at Artifact Merchants or a Freelancer's Guild without a Marketplace.	applied	src/Game/era_repairs.cpp:580-584	
+E121	artefact merchant fix.dll, WoG 3.58	Artifact Merchants: a scrolled backpack shows and pays the price of the artifact that is seen, and gaps in the backpack do no harm.	applied	src/Game/tradpost.cpp:740-743, :2870-2873; src/Game/hero.cpp compactBackpack	The Retail bug comment at :2408 (gaps) does not mention ERA. The one at :3817 (scroll position after a sale) is not mended in ERA either.
+E122	2.155	Right click on the right arrow of the backpack at the Altar of Sacrifice shows its help instead of crashing.	applied	src/Game/sacrifice_window.cpp:1141-1149	In our code for every build; the crash was in the plugin.
+E123	plugin source	The hint of the Cast button in the window of a Faerie Dragon is not read from beyond the table.	applied	src/Game/viewarmywindow.cpp:437-440	
+E124	2.268	The window of a creature counts luck once: what is above the limit is not listed as a penalty.	applied	src/Game/viewarmywindow.cpp:213	The comment at :211 does not mention ERA.
+E125	2.249	Numbers above 99,999 fit into the windows.	applied	src/Game/era_repairs.cpp:130-136 countText and its 12 callers	
+E126	plugin source	Words for army sizes, the price of a recruit, the name of a town, portraits and the buttons of a Faerie Dragon stand in the right place and fit.	applied	src/Game/quickherowindow.cpp:168; src/Game/quicktownwindow.cpp:237; src/Game/recruit.cpp:1180; src/Game/townmgr.cpp:1373, :1545; src/Game/levelupwindow.cpp:60; src/Game/overview.cpp:622; src/Game/viewarmywindow.cpp:133-138	
+E127	plugin source	The Cancel buttons for splitting, the tavern and the skeleton transformer have the same frame as their neighbours.	applied	src/Game/armygrp.cpp:154; src/Game/townmgr.cpp:6677; src/Game/sacrifice_window.cpp:1823	
+E128	plugin source	After a visit to the hero screen from a garrison window the hero is picked up again (crash after banks with creatures).	applied	src/Game/townmgr.cpp:5772-5774	
+E129	plugin source	A battle that starts from inside a town returns to that town, and the map's panels stay asleep.	applied	src/Game/exec.cpp:216-223; src/Game/advmgr.cpp:7000-7003; src/Game/era_repairs.cpp redrawAdventureResources	
+E130	WoG 3.58	The kingdom overview does not turn special dwellings into simple ones.	applied	src/Game/overview.cpp:1972-1981	
+E131	WoG 3.58	A hero whom the map has given only another name still tells the usual story.	applied	src/Game/hero.cpp:3658-3660	
+E132	2.255	A held key presses a button only once.	applied	src/Game/button.cpp:163-165	The Retail bug comment at :158 also names a second key that presses its own button; ERA does not mend that.
+E133	2.255	"The list of saved random maps shows the chosen map at once (""display of player settings when viewing maps"")."	applied	src/Game/singleselectionwindow.cpp:3745-3748	That the changelog line means the patch at 0x587272 is my reading.
+E134	plugin source (0x5998E2)	The music of the main menu comes back when its volume is raised from zero.	applied	src/Game/soundmgr.cpp:120-122	
+E135	core 3.9.1	Texts and pictures stand in the middle of a message box.	applied	src/Game/kb.cpp:3985-3989	The comment at :4155 does not mention ERA.
+E136	core 3.9.4	A long text in a box is not cut off when it needs no scroll bar.	applied	src/Game/textscroller.cpp:96, :187-215	
+E137	GEM (gem_fixes.erm 964)	A click outside the window of two heroes does nothing.	applied	src/Game/swapmgr.cpp:2481; src/Game/era_repairs.cpp rejectOutside	Setting swapBounds.
+E138	prima.dll (GEM), 2.274	Primary skills above 127 do not turn negative.	applied	include/Game/hero.h:741-745; src/Game/hero.cpp:6323-6325	Settings primaryTop and engineRepairs of gem_fixes. The Retail bug comment at hero.h:753 does not mention it.
+E139	2.248 (core 3.9.28/29)	Timers also work after 23 days of uptime.	applied	src/Game/kb.cpp:302-308, :346	
+E140	no memory and hdd checks.bin	The free space of a large disk is not taken for too little.	applied	src/Game/singleselectionwindow.cpp:410-416	Retail bug comment at misc.cpp:787 does not mention ERA.
+E141	era.dll (Dwellings)	No division by zero when a creature costs no gold or no resource.	applied	src/Game/recruit.cpp:545-552	
+E142	plugin source (Dec 2023 or older)	Random maps: Witch Huts teach all skills but Leadership and Necromancy.	applied	src/Editor/rmg.cpp:236, :2323	The same bug for maps of Restoration of Erathia (mapcell.cpp:2864) is not mended in ERA.
+E143	plugin source	Random maps: the guard of a land connection always stands on the second side.	applied	src/Editor/rmg.cpp:7064-7069	
+E144	2.150	Random maps: each Subterranean Gate has the picture for the ground of its own zone.	applied	src/Editor/rmg.cpp:7328-7330, :7357-7360	
+E145	2.279	Random maps: no crash when the river of a water wheel finds no way.	applied	src/Editor/rmg.cpp:9703-9708, :9796, :9809, :10029, :10097, :10165	"Guarded with extension(), which is on when the ERA settings of the generator are active. docs/optional-fixes.md lists the full fix (""Rivers"") under the switch."
+E146	2.109 (HD Mod tweak)	No crash with more than 5,000 maps.	not found	src/Game/singleselectionwindow.cpp GetHeaders; include/Game/singleselectionwindow.h:621	The setting belongs to HD Mod. Our list of maps is a std::vector; I found no fixed limit and could not see what the original crash was.
+E147	core 3.9.27	Fixed text truncation in multiline text dialogs.	unclear		Probably a fault of ERA's own text code, not of the plain game.
+E148	core 3.9.15	Fixed game bug: typing in chat bar produced phantom chat mouse button click events.	unclear	src/Game/era_input.cpp	Concerns clicks reported to scripts. I did not follow whether typing in the chat can reach our Clicked rules.
+E149	2.133 (core 3.9.16)	No crash on a right click in the save window of a network game.	unclear	src/Game/singleselectionwindow.cpp	Network only. Era::plugins() is off in network games (src/Game/era.cpp:756-760), so no ERA fix would act there. Not traced.
+E150	core 3.2.0	Fixed Cornucopia artefact name in artevent.txt.	unclear		A line of a text file that comes with the package. I did not compare the texts.
+E151	3.1.1 core, 3.x	"Many crash/overflow/bug fixes, ""other fixes"", ""minor fixes"", ""hotfix""."	unclear		Lines without content. The patch list of the shipped plugin and its older source stand in for them.

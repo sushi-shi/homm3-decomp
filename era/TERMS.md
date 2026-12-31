@@ -1,0 +1,52 @@
+# Terms
+
+A number of a feature can be open to other features, for example a price or a
+chance. A binding attaches a term to it: a number or a small pure function. It
+never touches the game itself. For everything else
+[write a handler](AUTHORING.md).
+
+## Compose quantities
+
+Sum flat changes and rates on the original base, then multiply by
+each scale. The last two terms set bounds. One whole is 10,000 basis points.
+
+```text
+raw = (base + sum(add) + base * sum(baseRate) / 10000)
+      * product(scale / 10000)
+lower = max(engine minimum, all floor terms)
+upper = min(engine maximum, all cap terms)
+value = clamp(round down once(raw), lower, upper)
+```
+
+Thus +5, +20% of base and half of a base of 100 produce 62. Multiplying
+a negative fraction rounds toward negative infinity. The resolver uses
+exact integer arithmetic and rejects conflicting bounds. A `scale` of
+5,000 halves the subtotal. A `baseRate` of -5,000 subtracts half the
+original base. Those are different promises when combined. See
+[the arithmetic resolver](runtime/resolve.cpp).
+
+### Adjust an ability
+
+An `attribute` supplies one number to a script through `G.measure`. A second feature
+can adjust that same number using `of`. For example, this binding
+reduces the gold cost of Field Repairs by 20% without changing its
+movement cost.
+
+```json
+{
+  "name": "discount",
+  "term": {"op": "scale", "n": 8000},
+  "at": [{"on": "attribute", "of": "field_repairs", "stat": "cost"}]
+}
+```
+
+The target must declare the stat. The available names are `cost`,
+`reward`, `power`, `chance`, `limit`, `duration`, `growth` and `health`.
+The adjustment applies when both features are enabled. Chances are in
+basis points. Attributes can read the supplied facts and return a
+deterministic term. They have no state, random draws or effects.
+
+For example, [wages](rules/economy/calendar_rates.luau) use
+`q.creature` and `q.quantity`. [Guild prices](rules/scenario/gem_rates.luau)
+use `q.resource` and the spell's `q.level`. An absent identity is `nil`.
+An unused rank, level or quantity is zero.

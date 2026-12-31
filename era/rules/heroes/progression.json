@@ -1,0 +1,64 @@
+{
+  "careers": {
+    "description": "Choose a career once your learned skills qualify. A Badge of Courage can satisfy a missing point. Losing it can suspend the bonus.",
+    "messages": {
+      "offer": "Choose a career",
+      "choose": "{{Training}}  {hero}",
+      "advance": "{{Training}}  {hero}\n{career}",
+      "warrior": "Warrior",
+      "mage": "Mage",
+      "adventurer": "Adventurer",
+      "battlemage": "Battle Mage",
+      "hunter": "Hunter",
+      "druid": "Druid"
+    },
+    "events": {
+      "HeroServices": "career.offer",
+      "ServiceChosen": "career.choose",
+      "TurnStarted": {"rule": "career.rivals", "priority": 13940},
+      "HeroNumber": {"rule": "career.rank", "when": {"what": "rank"}}
+    }
+  },
+  "damned_armor": {
+    "description": "Earn a point in each primary skill for every fifth level gained wearing Armor of the Damned.",
+    "events": {"LevelSettled": "field_lessons.armor"}
+  },
+  "self_education": {
+    "description": "At dusk, spend hundreds of spare movement for experience. Learning and town schools both contribute. Ends at the map level limit or when the last opponent leaves.",
+    "events": {"TurnEnded": {"rule": "field_lessons.evening", "priority": 2000}}
+  },
+  "stewards": {
+    "description": "Each Estates rank adds 5% of the kingdom's recurring gold income at dawn. A specialist receives one extra rank.",
+    "events": {"TurnStarted": {"rule": "hero_mornings.stewards", "priority": 13970}}
+  },
+  "scouts": {
+    "description": "Scouts recruit Rogues each morning after day one. A Speculum or Spyglass increases the number. Ctrl-click Scouting or click the experience icon to toggle recruitment for this hero.",
+    "messages": {
+      "enabled": "Toggle Rogue recruitment - Enabled",
+      "disabled": "Toggle Rogue recruitment - Disabled",
+      "stop": "Rogues join {hero} each morning. Stop their recruitment?",
+      "resume": "{hero} recruits no Rogues at present. Resume their recruitment?"
+    },
+    "events": {
+      "TurnStarted": {"rule": "rogue_scouts.morning", "priority": 13960},
+      "HeroServices": "rogue_scouts.offer",
+      "ServiceChosen": "rogue_scouts.choose",
+      "Clicked": {
+        "rule": "rogue_scouts.click",
+        "when": {"screen": "hero", "item": "skill", "right": false, "shift": false, "alt": false}
+      }
+    }
+  },
+  "leadership": {
+    "description": "At the start of each new week, Leadership attracts reinforcements for each living kind in the army. Each rank adds 2%, rounded down.",
+    "events": {"TurnStarted": {"rule": "hero_mornings.followers", "priority": 13980}}
+  },
+  "weekly_dividend": {
+    "description": "An Emblem of Cognizance pays 15 gold per permanent soldier each week, capped at 10,000 gold.",
+    "events": {"TurnStarted": {"rule": "hero_mornings.dividend", "priority": 13980}}
+  },
+  "veteran_students": {
+    "description": "A Learning Stone gives 100 more experience per hero level above one before the Learning skill multiplier.",
+    "events": {"ObjectNumber": {"rule": "field_lessons.stone", "when": {"what": "experience"}}}
+  }
+}

@@ -4,6 +4,7 @@
 
 #include "cspriteframe.h"
 #include "drawprobe.h"
+#include "modpicture.h"
 #include "palette.h"
 #include "text_compare.h"
 
@@ -160,10 +161,16 @@ void CSprite::ColorCycle(i32 begin, i32 end, i32 step)
     p->Cycle(begin, end, step);
 }
 
+// ERA shows the pictures of the mods in true colour wherever the game draws the
+// frame, and such a frame has no shadow of its own (Era.dll 0x46F4D6).
 void CSprite::Draw(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                    TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                    i32 dpitch, bool hflip, bool tblit) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(seqnum, framenum);
     if (!frame)
         return;
@@ -183,6 +190,10 @@ void CSprite::DrawCreature(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                            i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                            bool hflip, u16 outcolor) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor ? outcolor : ModPicture::NoOutline);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(seqnum, framenum);
     if (!frame)
         return;
@@ -200,6 +211,10 @@ void CSprite::DrawCreatureAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                                 i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                                 bool hflip, u16 outcolor) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor ? outcolor : ModPicture::NoOutline);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(seqnum, framenum);
     if (!frame)
         return;
@@ -214,6 +229,10 @@ void CSprite::DrawAdvObj(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                          TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                          i32 dpitch, bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), FIRST_SEQUENCE, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
@@ -227,6 +246,10 @@ void CSprite::DrawAdvObjWithFlag(i32 framenum, i32 sx, i32 sy, i32 sw,
                                  u16 outcolor,
                                  bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), FIRST_SEQUENCE, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
@@ -240,6 +263,10 @@ void CSprite::DrawAdvObjWithFlagAlpha(i32 framenum, i32 sx, i32 sy,
                                      u16 outcolor,
                                      bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), FIRST_SEQUENCE, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, outcolor);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
@@ -254,6 +281,8 @@ void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                                i32 dh, i32 dpitch, bool hflip) const
 {
+    if (ResourceManager::GetModPicture(get_Name(), FIRST_SEQUENCE, framenum))
+        return;
     CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
@@ -267,6 +296,10 @@ void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
 void CSprite::DrawPointer(i32 framenum, TScreenPixels dst, i32 dx, i32 dy,
                           i32 dw, i32 dh, i32 dpitch, bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), FIRST_SEQUENCE, framenum)) {
+        picture->Draw(0, 0, Width, Height, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
@@ -278,6 +311,10 @@ void CSprite::DrawInterface(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                             TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                             i32 dh, i32 dpitch, bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), FIRST_SEQUENCE, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(FIRST_SEQUENCE, framenum);
     if (!frame)
         return;
@@ -373,6 +410,10 @@ void CSprite::DrawCombatHero(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                              i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                              bool hflip) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip, ModPicture::NoOutline);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(seqnum, framenum);
     if (!frame)
         return;
@@ -388,6 +429,10 @@ void CSprite::DrawSpellEffect(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                               i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                               bool hflip, bool alpha) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name(), seqnum, framenum)) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, hflip);
+        return;
+    }
     CSpriteFrame* frame = GetFrame(seqnum, framenum);
     if (!frame)
         return;

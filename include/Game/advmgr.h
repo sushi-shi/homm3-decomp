@@ -17,6 +17,7 @@
 #include "adventure_info.h"
 #include "kb.h"
 
+namespace Era { class AdventureVisit; }
 class TAdventureMapWindow;
 class heroWindow;
 class BlackBoxData;
@@ -99,6 +100,7 @@ extern const char* gExtraInfoText[WateringHoleInfo + 1];
 extern const char* gBorderGuardColors[];
 extern const char* gCreatureGenerator1Names[];
 extern const char* gCreatureGenerator4Names[];
+extern const char* TerrainFilenames[];
 // Mine descriptions 0..6 follow resource order. Row 7 is the abandoned mine.
 extern const char* gMineDescriptions[ABANDONED + 1];
 // Daily yields and capture messages in resource order.
@@ -291,12 +293,32 @@ enum e_looping_sound_id {
     whirlpool_sound = 67,
     wolf_rider_generator_sound = 68,
     shore_sound = 69,
-    max_environment_sounds = 70
+    // Banks of the mod "WoG" of ERA.
+    beholder_bank_sound = 70,
+    mansion_sound = 71,
+    spit_sound = 72,
+    red_tower_sound = 73,
+    black_tower_sound = 74,
+    ivory_tower_sound = 75,
+    churchyard_sound = 76,
+    experimental_shop_sound = 77,
+    picket_sound = 78,
+    // Its warehouses. That of Mithril sounds like that of crystal.
+    wood_warehouse_sound = 79,
+    mercury_warehouse_sound = 80,
+    ore_warehouse_sound = 81,
+    sulfur_warehouse_sound = 82,
+    crystal_warehouse_sound = 83,
+    gem_warehouse_sound = 84,
+    gold_warehouse_sound = 85,
+    max_environment_sounds = 86
 };
+
+extern const char* const LoopingSampleNames[max_environment_sounds];
 
 struct soundNode {
 public:
-    e_looping_sound_id soundId;
+    i32 soundId; // the standard loop IDs and those added by the mods
     i32 priority;
 };
 
@@ -340,6 +362,10 @@ class NewfullMap;
 class NewmapCell;
 class Bitmap816;
 class CSprite;
+class hero;
+
+void set_pyramid_help(char* buffer, const NewmapCell* cell, const hero* current_hero,
+                      const char* separator);
 
 // Bit mask for the player whose map we are viewing.
 extern u8 giCurWatchPlayerBit;
@@ -594,7 +620,9 @@ public:
     void DeactivateCurrTown(bool waitingPlayer = false);
     void DemobilizeCurrHero(bool waitingPlayer = false, bool draw_changes = true);
     void DeactivateCurrHero(bool waitingPlayer = false);
-    void HeroSwap(class hero* leftHero, class hero* rightHero);
+    void HeroSwap(class hero* leftHero, class hero* rightHero, bool redraw = true);
+    // The heroes of a town share their spells and meet on the town screen (ERA).
+    void TownSwap(class hero* leftHero, class hero* rightHero);
     void GeneratorEvent(class hero* who, NewmapCell* eventCell,
                         type_point point);
     void TownEvent(NewmapCell* cell, type_point point,
@@ -604,11 +632,12 @@ public:
                            type_point point, enum TCreatureType monType2,
                            i32 numMons2, i32 numGroups2,
                            enum TCreatureType monType3, i32 numMons3,
-                           i32 numGroups3);
+                           i32 numGroups3, bool band = false);
     void DoWhirlpool(class hero* who);
     bool DoSystemOptions();
     void HeroLoses(class hero* who, i32 vanish_sound);
     void InsertSound(i32 x, i32 y, i32 z, i32 soundPriority, i32 soundsType);
+    void showPlace(type_point place, i32 wait);
     void EraseAndFizzle(NewmapCell* eventCell, type_point point,
                         i32 fizzleSound);
     i32 ProcessSelect(const message& msg, type_point& trigger_point,
@@ -633,7 +662,8 @@ public:
                  armyGroup* leftArmyGroup, i32 iRightPlayer,
                  class town* rightTown, class hero* rightHero,
                  armyGroup* rightArmyGroup, i32 iSeed = RANDOM_COMBAT_SEED,
-                 bool bFinishHeroes = true, bool alternate_layout = false);
+                 bool bFinishHeroes = true, bool alternate_layout = false,
+                 bool band = false);
     // One run of DoCombat's battle. When the player asks in the results
     // window to fight it again (combatManager::m_replayChosen), nothing of
     // the result is applied beyond what the battle itself changed.
@@ -641,7 +671,7 @@ public:
                     armyGroup* leftArmyGroup, i32 iRightPlayer,
                     class town* rightTown, class hero* rightHero,
                     armyGroup* rightArmyGroup, i32 iSeed,
-                    bool bFinishHeroes, bool alternate_layout);
+                    bool bFinishHeroes, bool alternate_layout, bool band);
     // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;
     type_point map_origin;
@@ -679,7 +709,7 @@ public:
     i32 monAttackFlip;
     i32 touchedSounds;
     soundNode soundArray[ADVENTURE_ACTIVE_SOUND_COUNT];
-    sample* loopedSample[max_environment_sounds];
+    std::vector<sample*> loopedSample;
     // The flight sound follows one walking sound per terrain.
     sample* cursorSamples[CURSOR_FLIGHT_SAMPLE + 1];
     i32 bHeroLogoShowing;
@@ -765,23 +795,23 @@ private:
     void DoEventArena(class hero* current_hero, NewmapCell* cell,
                       bool human_player);
     void DoEventArtifact(class hero* current_hero, NewmapCell* cell,
-                         type_point point, bool human_player);
+                         type_point point, bool human_player, Era::AdventureVisit& visit);
     void DoArtifactSkillRequirement(class hero* current_hero,
                                     NewmapCell* cell, type_point point,
                                     TSecondarySkill skill, const char* dialog_text,
-                                    bool human_player);
+                                    bool human_player, Era::AdventureVisit& visit);
     void DoEventFreeArtifact(class hero* current_hero, NewmapCell* cell,
-                             type_point point, bool human_player);
+                             type_point point, bool human_player, Era::AdventureVisit& visit);
     void FightForArtifact(class hero* current_hero, NewmapCell* cell,
-                          type_point point, bool human_player);
+                          type_point point, bool human_player, Era::AdventureVisit& visit);
     void DoCustomArtifact(class hero* current_hero, NewmapCell* cell,
-                          type_point point, bool human_player);
+                          type_point point, bool human_player, Era::AdventureVisit& visit);
     void GiveArtifact(class hero* current_hero, type_point point,
-                      bool human_player);
+                      bool human_player, Era::AdventureVisit& visit, bool ordinaryText = false);
     void PayForArtifact(class hero* current_hero, NewmapCell* cell,
                         type_point point, const char* dialog_text,
                         i16 gold_cost, i16 resource_cost,
-                        bool human_player);
+                        bool human_player, Era::AdventureVisit& visit);
     // The movement-only map event shares Pandora's Box's record and reward
     // machinery but does not prompt for acceptance.
     void HandleMapEvent(class hero* current_hero, NewmapCell* cell,
@@ -812,6 +842,8 @@ private:
                              type_point point, bool human_player);
     void DoEventCreatureGenerator(class hero* current_hero, NewmapCell* cell,
                                   type_point point, bool human_player);
+    void RecruitAtDwelling(class hero* current_hero, NewmapCell* cell, type_point point,
+                           bool human_player, i32 generatorId, const char* generator_name);
     void DoEventDefenseTower(class hero* current_hero, NewmapCell* cell,
                              bool human_player);
     void do_event_dragon_city(class hero* current_hero, NewmapCell* cell,
@@ -858,9 +890,9 @@ private:
     void DoEventRefugeeCamp(class hero* current_hero, NewmapCell* cell,
                             bool human_player);
     void DoEventResource(NewmapCell* cell, class hero* current_hero,
-                         type_point point, bool human_player);
+                         type_point point, bool human_player, Era::AdventureVisit& visit);
     void DoCustomResource(NewmapCell* cell, class hero* current_hero,
-                          type_point point, bool human_player);
+                          type_point point, bool human_player, Era::AdventureVisit& visit);
     void DoEventScholar(class hero* current_hero, NewmapCell* cell,
                         type_point point, bool human_player);
     void DoEventSeaChest(class hero* current_hero, NewmapCell* cell,
@@ -884,11 +916,11 @@ private:
     void DoEventTemple(class hero* current_hero, NewmapCell* cell,
                        bool human_player);
     void DoEventTrainingGrounds(class hero* current_hero, NewmapCell* cell,
-                                bool human_player);
+                                type_point point, bool human_player);
     void DoTreasureDialog(class hero* current_hero, i32 amount,
                           bool human_player);
     void DoEventTreasure(class hero* current_hero, NewmapCell* cell,
-                         type_point point, bool human_player);
+                         type_point point, bool human_player, Era::AdventureVisit& visit);
     void DoEventTreeOfKnowledge(class hero* current_hero,
                                 NewmapCell* cell, bool human_player);
     void do_event_undead_lair(class hero* current_hero, NewmapCell* cell,
@@ -903,6 +935,8 @@ private:
                                  type_point point, bool human_player);
     void DoWanderingMonsterResult(NewmapCell* cell, class hero* current_hero,
                                   type_point point, bool human_player);
+    void MeetAdjacentMonster(NewmapCell* cell, class hero* current_hero,
+                             type_point point, bool human_player);
     void DoEventWarSchool(class hero* current_hero, NewmapCell* cell,
                           bool human_player);
     void do_event_warrior_tomb(class hero* current_hero, NewmapCell* cell,
@@ -912,7 +946,7 @@ private:
     void do_event_watering_hole(class hero* current_hero, NewmapCell* cell,
                                 bool human_player);
     void do_event_whirlpool(class hero* current_hero, NewmapCell* cell,
-                            bool human_player);
+                            type_point point, bool human_player);
     void do_event_windmill(class hero* current_hero, NewmapCell* cell,
                            bool human_player);
     void do_event_witch_hut(class hero* current_hero, NewmapCell* cell,
@@ -1032,6 +1066,8 @@ public:
                         bool waitingPlayer = false, bool draw_changes = true);
     void DrawRolloverText(const char* text);
     void SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry);
+    // Writes the text for a square to gText.
+    void WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_point& where);
 private:
     void EventSound(NewmapCell* cell);
 public:
@@ -1042,13 +1078,15 @@ public:
     NewmapCell* GetCell(type_point point);
     void CastSpell(SpellID whichSpell);
     void SummonBoat(TSkillMastery level);
-    void SkuttleBoat(TSkillMastery level);
+    void SkuttleBoat(TSkillMastery level, bool free = false);
     void DimensionDoor(TSkillMastery level);
     void Identify(TSkillMastery level);
     void Flight(TSkillMastery level);
     void Disguise(TSkillMastery level);
     void WaterWalk(TSkillMastery level);
-    void TownGate(TSkillMastery level);
+    enum GateResult { GateUnavailable, GateCancelled, GateArrived };
+    // A free gate costs no movement or mana. The computer names its town.
+    GateResult TownGate(TSkillMastery level, bool free = false, i32 wanted = -1);
     void TeleportTo(hero* who, type_point destination, const char* sample_name,
                     bool bIsRemoteMove, bool draw_changes,
                     bool is_replay);
@@ -1122,6 +1160,8 @@ private:
     TMapDrag m_mapDrag;
     // Space is being handled for its release (HD).
     bool m_spaceReleased;
+    // A rule used the press of Space, so its release does nothing.
+    bool m_spaceTaken;
     bool m_drawMapGrid;
     // One draw of a cell of the view, as the passes of CompleteDraw make.
     typedef void (advManager::*TCellDraw)(i32 srcX, i32 srcY, i32 z,
@@ -1156,14 +1196,16 @@ public:
     i32 GetCloudLookup(i32 srcX, i32 srcY, i32 z);
     void CheckCastSpell();
     void TrimLoopingSounds(i32 iMaxSoundsAllowed);
-    e_looping_sound_id GetSoundId(i32 x, i32 y, i32 z);
-    void CheckLoadSample(e_looping_sound_id id_num);
+    i32 GetSoundId(i32 x, i32 y, i32 z);
+    bool CheckLoadSample(i32 id_num);
     void DisableButtons();
     void EnableButtons();
     i32 MouseInScrollZone();
     void VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
                         i32 drawheight);
     u16 GetRouteArray(i32 x, i32 y, i32 z);
+    // The hero deals with an object as if he had stepped on it.
+    void meet(class hero& who, type_point point);
 
 private:
     void ClearBottomView();
@@ -1173,9 +1215,9 @@ private:
     void do_event_hero(class hero* current_hero, NewmapCell* cell,
                        type_point point, bool human_player);
     void do_event_lith_one_way(class hero* current_hero, NewmapCell* cell,
-                               bool human_player);
+                               type_point point, bool human_player);
     void do_event_lith_two_way(class hero* current_hero, NewmapCell* cell,
-                               bool human_player);
+                               type_point point, bool human_player);
 
 public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);

@@ -1,3 +1,7 @@
+#include "era.h"
+#include "era_display.h"
+#include "era_menu_list.h"
+#include "era_turns.h"
 #include "text.h"
 
 // Declare the handler before its friend declaration to keep it local.
@@ -73,10 +77,12 @@ TMainMenu::TMainMenu()
     const i32 menuButtons = MENU_QUIT - MENU_NEW_GAME + 1;
     for (i32 i = 0; i < menuButtons; ++i)
         PlaceMenuItem(Widgets[i], EMenuItem(MENU_NEW_GAME + i));
+    Era::addMenuList(this, Era::MainMenuPlace);
 }
 
 TMainMenu::~TMainMenu()
 {
+    Era::dropMenuList(this);
     MainMenu = NULL;
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
@@ -86,7 +92,9 @@ TMainMenu::~TMainMenu()
 void TMainMenu::DoModal()
 {
     gpSoundManager->StartMP3("MainMenu");
+    g_menuMusic = Era::installed();
     gpWindowManager->DoDialog(this, MainMenuHandler);
+    g_menuMusic = false;
 }
 
 static i32 MainMenuHandler(message& msg)
@@ -95,11 +103,13 @@ static i32 MainMenuHandler(message& msg)
     bool done = false;
     bool updatePlease = false;
     static bool check_disk_space = true;
+    static bool firstMenu = true;
 
     OpenHDSystemOptions(msg);
 
     if (check_disk_space) {
-        if (get_available_disk_space() < 5 * 1024 * 1024) {
+        // AfterWoG skips the old 5 MiB startup check (0x4FBDDB).
+        if (!Era::installed() && get_available_disk_space() < 5 * 1024 * 1024) {
             NormalDialog((*GameText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          NORMAL_DIALOG_DEFAULT);
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
@@ -112,6 +122,17 @@ static i32 MainMenuHandler(message& msg)
     if (gpWindowManager->isWaitingForFadeIn)
         gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
 
+    // BattleQueue checks the resolution at startup, before it reads the user's
+    // checkbox. The small-screen warning runs once, over the first menu. HD's
+    // queue has room on every screen and takes the place of the bar.
+    if (firstMenu) {
+        firstMenu = false;
+        if (!gHDOptions.active && !Era::roomForPanels() && Era::queueInstalled())
+            NormalDialog("ERA.BattleQueue requires a minimum resolution of\n"
+                         "1076x630\nin order to work.", NORMAL_DIALOG_DEFAULT);
+    }
+
+    Era::menuListInput(msg);
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT ||
             msg.codeX == widget::WIDGET_RIGHT_SELECT) {

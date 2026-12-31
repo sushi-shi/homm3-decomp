@@ -187,7 +187,9 @@ public:
         // Chat in the HD edition.
         CHAT_TEXT_ID = 7000,
         CHAT_EDIT_ID = 7001,
-        NUM_TOWN_BUTTONS = 2
+        NUM_TOWN_BUTTONS = 2,
+        // ERA only.
+        EXCHANGE_ID = 200
     };
     // The panorama fills the upper part. Below it lie the town's panel, the
     // two army strips beside it and the status line:
@@ -647,7 +649,8 @@ public:
     // The modal page has its own resource bar.
     TResourceDisplay* townPopupBank;
     // RedrawTownScreen sends this buffer to the status widget.
-    char townText[0x50];
+    // The mods write prices with pictures into it.
+    char townText[0x200];
     // Update the rollover line when either value changes.
     i32 lastHover;
     i32 lastQualifier;
@@ -664,6 +667,7 @@ public:
     void MoveHeroToGarrison();
     void MoveHeroFromGarrison();
     void NewStrips();
+    void RebuildStrips();
     void ArmyCommand(strip* whichStrip, i32 i, i32 shift, bool join_dialog);
     void SwapHeroes();
     // The resource bar of a window over the town.
@@ -743,6 +747,7 @@ public:
     void BuildObj(i32 buildingId);
     i32 RecruitHero(i32, i32);
     void RedrawTownScreen();
+    void ShowBuildings();
     void Toggle(i32);
     void SetupCastle(heroWindow* inCasWin, i32 bIsReset);
     void SetupWell(TCastleWindow* wellWin);

@@ -1,0 +1,67 @@
+{
+  "creature_talents": {
+    "description": "Creature abilities, rank effects and the influence of armies on their heroes.",
+    "shared": true,
+    "definitions": {
+      "rules": {
+        "badLuckRoll": 12, "badLuckPenalty": 50, "sharedLuck": true, "doubledBonus": true, "hourglassSpares": true,
+        "battleRepairs": true
+      },
+      "creatures": {
+        "emissaryOfWar": {"teleports": true}, "emissaryOfPeace": {"teleports": true},
+        "emissaryOfMana": {"teleports": true}, "emissaryOfLore": {"teleports": true}, "hellBaron": {"teleports": true},
+        "supremeArchangel": {"resurrection": 100},
+        "diamondDragon": {"elementalGuard": 50}, "darknessDragon": {"elementalGuard": 50},
+        "bloodDragon": {"drain": 40}, "nightmare": {"stare": 10}, "lordOfThunder": {"lightning": 100},
+        "hellHydra": {"acid": 100}
+      }
+    },
+    "events": {
+      "StackFormed": [
+        {"rule": "stack_ranks.formed", "priority": 1000},
+        {"rule": "talent_numbers.formed", "priority": 900}
+      ],
+      "StackEntered": [
+        {"rule": "stack_ranks.entered", "priority": 1000},
+        {"rule": "talent_numbers.entered", "priority": 900}
+      ],
+      "BattleSetup": [
+        {"rule": "talent_actions.auras", "priority": 10000},
+        {"rule": "talent_actions.begin", "priority": 9000}
+      ],
+      "BattleStarted": {"rule": "talent_actions.gather", "priority": 9000},
+      "RoundStarted": {"rule": "talent_actions.round", "priority": 9000},
+      "TroopsLost": [
+        {"rule": "battle_lessons.loss", "priority": 1000},
+        "talent_actions.release"
+      ],
+      "Ordering": [
+        {"rule": "battle_lessons.begin", "priority": -9000},
+        {"rule": "talent_actions.before", "priority": -9500}
+      ],
+      "Ordered": [
+        {"rule": "combat_traits.rage", "priority": 1000, "when": {"order": "melee"}},
+        {"rule": "battle_lessons.acted", "priority": -9000}
+      ],
+      "StackTurn": "combat_traits.freeze",
+      "BattleEnded": {"rule": "battle_lessons.ended", "priority": 9000},
+      "Attacked": {"rule": "talent_actions.after", "priority": 1000},
+      "Landing": "talent_actions.block",
+      "Regenerating": "talent_numbers.regenerate",
+      "HeroNumber": {"rule": "talent_numbers.discount", "priority": 1000, "when": {"what": "spellDiscount"}},
+      "StackNumber": [
+        {"rule": "stack_ranks.answers", "priority": 1000, "when": {"number": "replies"}},
+        {"rule": "talent_numbers.answers", "priority": 900, "when": {"number": "replies"}},
+        {"rule": "talent_numbers.armor", "priority": 1000, "when": {"number": "armor"}},
+        {"rule": "talent_numbers.hatred", "priority": 1000, "when": {"number": "hatred"}},
+        {"rule": "talent_numbers.stare", "priority": 1000, "when": {"number": "stare"}},
+        {"rule": "talent_numbers.doubleBlow", "priority": 1000, "when": {"number": "doubleBlow"}},
+        {"rule": "combat_traits.again", "when": {"number": "blows", "ranged": false}},
+        {"rule": "talent_numbers.parry", "priority": 1000, "when": {"number": "parry"}},
+        {"rule": "talent_numbers.resistance", "priority": 1000, "when": {"number": "resistance"}},
+        {"rule": "talent_numbers.preserve", "priority": 1000, "when": {"number": "keepsSpells"}},
+        {"rule": "talent_numbers.shield", "priority": 1000, "when": {"number": "spellDamage"}}
+      ]
+    }
+  }
+}

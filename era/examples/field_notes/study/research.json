@@ -1,0 +1,16 @@
+{
+  "field_notes": {
+    "description": "With Wisdom, earn practice for casting in battle or spend 10 mana and 100 movement to study. Five points earn one permanent Knowledge.",
+    "messages": {
+      "study": "Study the field notes",
+      "offer": "{hero} has {points:int} of {goal:int} points. Study for 10 spell points and 100 movement?",
+      "graduated": "{hero} has filled the notebook and gains 1 Knowledge."
+    },
+    "events": {
+      "SpellCast": "notebook.cast",
+      "HeroFought": "notebook.settle",
+      "HeroServices": "notebook.offer",
+      "ServiceChosen": "notebook.study"
+    }
+  }
+}

@@ -22,6 +22,8 @@ public:
     void Draw(bool update, i32 iLowID, i32 iHighID);
     void SaveBackground();
     void RestoreBackground();
+    // To another column of the parent, with what is on the screen.
+    void MoveTo(i32 x);
     // What the window covers, from a new picture of the screen.
     void ReplaceBackground(const Bitmap16Bit& screen);
 
@@ -32,6 +34,8 @@ public:
     i32 Height;
 
 protected:
+    // Show the window's area, with one more column at its right edge if asked.
+    void updateScreen(i32 extraColumn);
     typedef std::vector<widget*> TWidgetVector;
     TWidgetVector Widgets;
     heroWindow* ParentWindow;

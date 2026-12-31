@@ -52,7 +52,7 @@ all lack it.
 
 | Fix | Trigger | Original | Now |
 | --- | --- | --- | --- |
-| Angelic Alliance and neutral creatures | A computer hero carrying the Angelic Alliance weighs an army holding neutral creatures. See [normalizeAlignment](../src/Game/ai_player.cpp). | Indexes the alliance's towns with alignment −1; the check throws and the game ends. | Neutral creatures count as not allied. |
+| Angelic Alliance and neutral creatures | A computer hero carrying the Angelic Alliance weighs an army holding neutral creatures. See [normalizeAlignment](../src/Game/ai_player.cpp). | Indexes the alliance's towns with alignment −1; the check throws and the game ends. | Neutral creatures count as not allied. While the [ERA rules](../era/README.md) run they count as troops of the Castle, as in WoG. |
 | Stack split by zero | A computer hero arranges its army before a battle against an army worth nothing after the heroes' ratio. See [split_army](../src/Game/ai_player.cpp). | Divides by zero. | Splits the stack as far as the slots allow. |
 
 ## Turn replay
@@ -142,7 +142,7 @@ all lack it.
 | Creature popup | Right-click a monster or a stack. See [TQuickCreatureWindow](../src/Game/quickinfowindow.cpp). | The frame is in the default colours. | The frame takes the local player's colour. **HD only.** |
 | Glyph widths | Wrap text containing byte `0xee` from MEDFONT.FNT, or a Cyrillic letter, with [DrawBoundedString](../src/ResourceManager/font.cpp). Applies to the editors too. | A negative bearing adjustment uses a signed, negative glyph index. Formerly an optional fix. | Looks up the same unsigned byte for the test and the adjustment. |
 | Darkened rectangles | [Darken](../src/ResourceManager/bitmap16.cpp) a rectangle that starts left of or above the bitmap. | Writes before the bitmap. | Clips at all four edges. |
-| Tavern rumours | [SetCannedRumour](../src/Game/game.cpp) runs when a map starts and at each new week; roll 256 there, or use a text table with fewer than 256 rows. | Reads past the table, which could crash a map while it loaded. | Shows an empty rumour. With HD's folder every roll shows the row it marks as used, so the first row is seen too and no roll is past the table; without the folder the optional fix decides which row is shown. |
+| Tavern rumours | [SetCannedRumour](../src/Game/game.cpp) runs when a map starts and at each new week; roll 256 there, or use a text table with fewer than 256 rows. | Reads past the table, which could crash a map while it loaded. | Shows an empty rumour. With HD's folder, or while the ERA rules run, every roll shows the row it marks as used, so the first row is seen too and no roll is past the table; otherwise the optional fix decides which row is shown. |
 | Wrapped highlighted text | A highlighted run (text in braces) wraps in a bounded text box. See [DrawBoundedString](../src/ResourceManager/font.cpp). | Starts every line unhighlighted. | Lines after the first keep the highlight the braces give them. **HD only.** |
 | Missing sprites | A sprite is missing from the archives (a damaged or modded install). See [GetSprite](../src/ResourceManager/resourcemanager.cpp). | Looks the missing name up twice and returns no sprite, which most callers use at once. | Shows the usual message once and uses the fallback sprite `default.def`. |
 | Missing frames | A draw asks for a sequence or frame a sprite does not have. See [CSprite](../src/ResourceManager/csprite.cpp). | Draws through whatever lies past the arrays. | Skips the draw. |

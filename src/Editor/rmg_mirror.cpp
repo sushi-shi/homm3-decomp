@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "herotraits.h"
-#include "Platform/Random.h"
+#include "rmg_random.h"
 
 bool IsMirrorTemplateName(const char* name)
 {
@@ -123,7 +123,7 @@ THeroID TMirrorPrisoners::Draw(i32 heroClass)
     }
     if (candidates.empty())
         return eHeroNone;
-    const THeroID drawn = candidates[platform::msvcRand() % candidates.size()];
+    const THeroID drawn = candidates[g_rmgDraw() % candidates.size()];
     m_pool.Take(drawn);
     return drawn;
 }

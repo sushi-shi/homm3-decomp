@@ -30,7 +30,8 @@ speeding a stack up, Slow stops slowing it); blind, paralysed or
 petrified stacks are left out of the rounds they cannot act in, and a
 clone leaves the queue when it will vanish. Bad morale and fear are
 rolled only when a turn starts and cannot be foreseen; nor can what the
-stacks will still do to each other.
+stacks will still do to each other. While the ERA rules run the order is
+theirs ([ERA and HD together](era-and-hd.md#battle)).
 
 - Point at a cell: the stack is highlighted on the battlefield. Point at
   a stack on the battlefield: its first cell is framed (gold for the

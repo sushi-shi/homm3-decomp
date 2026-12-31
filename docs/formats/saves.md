@@ -5,7 +5,8 @@
 [Versions](#three-version-numbers) / [Map header](#saved-map-header) /
 [Objectives](#objectives) / [Setup](#setup-and-header-tail) /
 [Campaign](#campaign-state) / [World order](#from-the-header-to-the-world) /
-[After the heroes](#after-the-heroes) / [Gzip checksum](#gzip-checksum)
+[After the heroes](#after-the-heroes) / [ERA rules](#games-with-the-era-rules) /
+[Gzip checksum](#gzip-checksum)
 
 `game::SaveGame` chooses `.GM1`, `.GM2` and so on by **human** player
 count. Campaigns use `.CGM` and tutorials use `.TGM`. The file is a
@@ -65,7 +66,8 @@ and map version 14, for a RoE scenario played under SoD rules.
 | 31 to 39 | 2, SoD | 44 |
 | 40 to 42 | explicit four-byte field | 48 |
 
-The Complete reader also rejects revisions below 16 or above 42.
+The Complete reader also rejects revisions below 16 or above 42. A game
+with the [ERA rules](#games-with-the-era-rules) has revision 43.
 The installation can further restrict products. A later one-byte
 product field still exists in every file. For revisions below 40 the
 full game loader takes its value from there.
@@ -273,6 +275,43 @@ counts including the last three travel vectors. Even a map with no
 portals has those counts. The [pool descriptions](save-world.md#travel-and-banks)
 continue up to the [recorded events](replay.md) at the end of the file.
 
+## Games with the ERA rules
+
+A game that runs [ERA and WoG rules](../../era/README.md) is saved as
+revision 43. So is one with more than 255 signs, mines, garrisons or boats.
+Complete does not read such a file. The records are those of revision 42
+with these differences:
+
+```text
+   where                             in revision 43
+   after the header tail             size:i32   names of the chosen rules
+   signs, mines, garrisons, boats    count:i32 in place of one byte
+   a boat, a recorded boat           its number:i32 in place of one byte
+   after the one-way exits           kinds:i32
+                                     kinds * [kind:i32   count:i32   count * point]
+   after the recorded events         rule state, below
+```
+
+The kinds are two-way monoliths from the ninth on, which have no pool of
+their own in Complete. Without rules the size of the names is zero, and any
+player can load the game. Otherwise the file needs a profile and starts the
+rules that it names, with the same pack.
+
+```text
+   rule state   "ERAL"   version:u32   count:u32
+                count * [key:u32   value:i32]       in the order of the keys
+   version 4    mark[2]:u32                         the pack and the selection
+                the fields that the rules store     (era_store.cpp)
+```
+
+With [HD+](../hd-menus.md#hd-block) on, its block follows the rule state, or the
+recorded events in a game without rules.
+
+[era_maps.cpp](../../src/Game/era_maps.cpp) has the counts,
+[era_choice.cpp](../../src/Game/era_choice.cpp) the names and
+[era_world.cpp](../../src/Game/era_world.cpp) the state. A network game is
+played by Complete's rules and never has them.
+
 ## Gzip checksum
 
 The Windows revision 42 writer can restart the gzip CRC in the middle
@@ -296,12 +335,12 @@ vector can still own storage from an earlier map, so counting back to the
 last empty list alone can give the wrong starting point.
 
 With [`HOMM3_FIX_BUGS`](../optional-fixes.md#saved-games)
-enabled, the reader and writer skip empty element transfers after the
-count. This covers the one-byte black market count and the two-byte
-counts for travel lists, universities and bank artifacts. The game can
-load older saves in either mode. A reader that computes a different CRC
-can receive the last record in full and then see a zlib error on a
-further read. The game stops after the recorded events.
+enabled, and always in revision 43, the writer skips empty element transfers
+after the count, so the checksum covers the whole file. This concerns the
+one-byte black market count and the two-byte counts for travel lists,
+universities and bank artifacts. The game can load older saves in either
+mode. A reader that computes a different CRC can receive the last record in
+full and then see a zlib error on a further read. The game stops after the recorded events.
 
 Check the full CRC first. For a Windows save with this quirk, verify the
 deflate end marker, expanded length and complete record layout. Check

@@ -147,7 +147,10 @@ protected:
     type_record_hide_boat() {}
 public:
 
-    boat* m_currentBoat;
+    // A later Summon Boat or shipyard build can move the boat vector.
+    // Look up the slot again for each replay or undo.
+    boat* currentBoat() const;
+    i32 m_boatId;
     u8 m_occupied;
     u8 m_previousOccupied;
     THeroID m_occupyingHero;

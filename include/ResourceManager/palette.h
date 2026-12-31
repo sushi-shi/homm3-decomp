@@ -78,6 +78,9 @@ public:
         blue_mask = blue;
     }
 
+    // One color in the format of the display.
+    static u16 Pixel(u8 red, u8 green, u8 blue);
+
     u16 Palette[PALETTE_COLOR_COUNT];
     // The same colours in the 32-bit screen format, 8 bits a channel
     // (truecolor.h), kept by every constructor and operation beside the

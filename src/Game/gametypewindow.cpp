@@ -3,6 +3,7 @@
 #include "gametypewindow.h"
 
 #include "border.h"
+#include "era_menu_list.h"
 #include "button.h"
 #include "game.h"
 #include "hdoptions.h"
@@ -98,10 +99,12 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     PlaceMenuItem(GetWidget(TUTORIAL_ID), MENU_TUTORIAL);
     PlaceMenuItem(GetWidget(QUIT_ID), MENU_BACK);
     PlaceMenuItem(GetWidget(NEW_LOAD_ID), MENU_NEW_LOAD_SIGN);
+    Era::addMenuList(this, loadGameMode ? Era::LoadGamePlace : Era::NewGamePlace);
 }
 
 TGameTypeWindow::~TGameTypeWindow()
 {
+    Era::dropMenuList(this);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
@@ -127,6 +130,7 @@ static i32 GameTypeWindowHandler(message& msg)
     PollSound();
     OpenHDSystemOptions(msg);
 
+    Era::menuListInput(msg);
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {

@@ -1,4 +1,8 @@
 #include "button.h"
+#include "era.h"
+#include "era_buttons.h"
+#include "era_sounds.h"
+#include "era_wallpaper.h"
 
 #include "hdoptions.h"
 #include "text_compare.h"
@@ -52,7 +56,9 @@ static bool TakesSpaceAsEnter(i32 hotkey, const char* image)
         if (compareIgnoringCase(image, okImages[i]) == 0)
             return true;
     }
+    // Space places the next stack where these two end the placement.
     return hotkey == KEYCODE_ENTER && compareIgnoringCase(image, "icm012.def") != 0
+        && compareIgnoringCase(image, "icm012q.def") != 0
         && (gHDOptions.townSpaceAsEnter || compareIgnoringCase(image, "tsbtns.def") != 0);
 }
 
@@ -74,17 +80,20 @@ button::button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal
         width = wide;
         height = high;
     }
-    if (TakesSpaceAsEnter(hotkey, image))
+    if (TakesSpaceAsEnter(hotkey, image) || Era::spaceConfirms(id, hotkey, image))
         hotKeyCodes.push_back(KEYCODE_SPACE);
 }
 
 button::~button()
 {
+    Era::buttonGone(*this);
     ResourceManager::Dispose(buttonIcon);
 }
 
 void button::SetPalette(const char* palette_name)
 {
+    if (!buttonIcon)
+        return;
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
         buttonIcon->SetPalette(*newPalette);
@@ -159,8 +168,12 @@ i32 button::Main(message& msg)
         // each one plays the click sound. A second hotkey also presses its
         // own button while the first one is still down.
         for (u32 key = 0; key < hotKeyCodes.size(); key++) {
-            if (hotKeyCodes[key] == msg.codeX)
+            if (hotKeyCodes[key] == msg.codeX) {
+                // "wog native dialogs.era" (0x4562C7): a held key presses once.
+                if ((status & WIDGET_SELECTED) && (Era::plugins() || Era::installed()))
+                    return MESSAGE_DISPATCH_FORWARD;
                 return Select(msg);
+            }
         }
         return 0;
     }
@@ -292,14 +305,16 @@ i32 button::Deselect(message& msg)
 }
 
 // Report the sprite dimensions. The mouse tests in Main use the widget box.
+// The picture of a button that a mod brings can be missing. Such a button
+// draws nothing, only a caption, and keeps its keys.
 i32 button::GetRealWidth() const
 {
-    return buttonIcon->GetWidth();
+    return buttonIcon ? buttonIcon->GetWidth() : 0;
 }
 
 i32 button::GetRealHeight() const
 {
-    return buttonIcon->GetHeight();
+    return buttonIcon ? buttonIcon->GetHeight() : 0;
 }
 
 void button::zBufferDraw(u16* zBuffer, i32 id) const
@@ -308,12 +323,10 @@ void button::zBufferDraw(u16* zBuffer, i32 id) const
 
 // A selected button suppresses its hover frame. Use frame zero if
 // the sprite has no frame for the requested state.
-void button::Draw() const
+i32 button::FrameNow() const
 {
-    if (!(status & WIDGET_DRAWN))
-        return;
     i32 frame = normalFrame;
-    i32 frameCount = buttonIcon->GetNumFrames();
+    i32 frameCount = buttonIcon ? buttonIcon->GetNumFrames() : 0;
     if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED))
         frame = m_highlightedFrame;
     else if ((status & WIDGET_DIMMED) || (status & WIDGET_DISABLED))
@@ -322,6 +335,16 @@ void button::Draw() const
         frame = selectedFrame;
     if (frame >= frameCount)
         frame = 0;
+    return frame;
+}
+
+void button::Draw() const
+{
+    Era::buttonDrawn(*this);
+    if (!(status & WIDGET_DRAWN) || !buttonIcon)
+        return;
+    i32 frame = FrameNow();
+    Era::restoreMenu(*this, buttonIcon->get_Name(), frame);
     buttonIcon->DrawInterface(frame, 0, 0, buttonIcon->GetWidth(), buttonIcon->GetHeight(),
                               gpWindowManager->screenBitmap,
                               parentWindow->x + x, parentWindow->y + y,
@@ -335,8 +358,11 @@ void button::Dim() const
 
 void button::SetPlayerPaletteColors(i32 whichPlayer)
 {
+    if (!buttonIcon)
+        return;
     ::SetPlayerPaletteColors(buttonIcon->GetPalette16(), whichPlayer);
     ::SetPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
+    ::SetPlayerPaletteColors(buttonIcon->get_Name(), whichPlayer);
 }
 
 // The Windows button classes share this override of widget slot 12.
@@ -362,6 +388,7 @@ textButton::textButton(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, co
 
 textButton::~textButton()
 {
+    Era::removeButton(*this);
     ResourceManager::Dispose(Font);
 }
 

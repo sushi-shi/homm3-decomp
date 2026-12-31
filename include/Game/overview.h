@@ -5,6 +5,8 @@
 
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
+#include "era_hero_view.h"
+#include "secondaryskill.h"
 
 class textWidget;
 
@@ -109,6 +111,9 @@ struct t_generator_info {
     // A dwelling subtype or one of the special frames above.
     i32 m_itemType;
     i32 m_count;
+    // Some dwellings share a source frame but have their own names.
+    i32 m_dwellingClass;
+    i32 m_subtype;
 };
 
 class TOverviewWindow : public CAdvPopup {
@@ -118,13 +123,15 @@ public:
     virtual i32 WindowHandler(message& msg);
 
     void UpdateFlaggableIcons();
+    enum { VisibleRows = 4 };
+    Era::SkillCard m_skills[VisibleRows][kNumSecSkillsPerHero];
 
     // The background is the high-resolution interface's
     // (HasFramedScreenArt in canvas.h).
     bool m_framedArt;
 
 private:
-    void add_generator(i32 itemType);
+    void add_generator(i32 itemType, i32 dwellingClass = 0, i32 subtype = -1);
     void UpdateFlaggableIcon(i32 i);
     void DoFlaggableButtons(i32 which);
     void artifact_mode_click(i32 row, i32 rowWidgetId, i32 pageId);

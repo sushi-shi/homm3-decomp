@@ -56,6 +56,7 @@
 #include "resourcemanager.h"
 #include "bitset_iterator.h"
 #include "rmg.h"
+#include "rmg_random.h"
 #include "platform.h"
 #include "includes.h"
 
@@ -220,6 +221,11 @@ enum ERmgNeighborhoodRadius {
     RMG_NEIGHBORHOOD_5X5 = 2
 };
 
+i32 (PLATFORM_CALL *g_rmgDraw)() = platform::msvcRand;
+void (PLATFORM_CALL *g_rmgSeed)(u32) = platform::msvcSrand;
+bool g_rmgOfPlugins;
+const TRmgNames* g_rmgNames;
+
 // isPlacementBlocked's rejectObstacleFill argument.
 enum ERmgObstacleEntrancePolicy {
     RMG_ALLOW_OBSTACLE_ENTRANCES = false,
@@ -230,7 +236,9 @@ enum ERmgObstacleEntrancePolicy {
 // Necromancy.
 enum ERmgWitchHutSkills {
     RMG_WITCH_HUT_ALLOWED_SKILLS = 0xffff
-        & ~((1 << eSecSkillNavigation) | (1 << eSecSkillNecromancy))
+        & ~((1 << eSecSkillNavigation) | (1 << eSecSkillNecromancy)),
+    // "game bug fixes extended.dll" (0x534624): all but Leadership and Necromancy.
+    RMG_WITCH_HUT_PLUGIN_SKILLS = 0x0fffefbf
 };
 
 // HD+'s neutral creatures: one time in so many a zone whose terrain has
@@ -405,6 +413,8 @@ enum ERmgQuestArtifactPool {
 // and in one zone. The generator's constructor sets every limit to 32000,
 // then applies the two override lists below; createTreasureObject skips a
 // treasure whose type has reached either limit.
+const TRmgExtension* g_rmgExtension = NULL;
+TRmgExtension::TreasureObserver TRmgExtension::s_observeTreasure = NULL;
 i32 g_rmgMapCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 i32 g_rmgZoneCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 static const TRmgObjectLimit g_rmgMapObjectLimitOverrides[30] = {
@@ -465,6 +475,19 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
     { WATERING_HOLE, 1 },
     { WITCH_HUT, 3 },
 };
+
+void TRmgObjectLimit::defaults(i32 type, i32& map, i32& zone)
+{
+    map = zone = 32000;
+    i32 i = sizeof(g_rmgMapObjectLimitOverrides) / sizeof(g_rmgMapObjectLimitOverrides[0]);
+    while (i--)
+        if (g_rmgMapObjectLimitOverrides[i].m_objectType == type)
+            map = g_rmgMapObjectLimitOverrides[i].m_limit;
+    i = sizeof(g_rmgZoneObjectLimitOverrides) / sizeof(g_rmgZoneObjectLimitOverrides[0]);
+    while (i--)
+        if (g_rmgZoneObjectLimitOverrides[i].m_objectType == type)
+            zone = g_rmgZoneObjectLimitOverrides[i].m_limit;
+}
 
 // Debug only. The release build compiles the trace and its calls out.
 // The generator's own debugger trace, DebugOut's body (game.cpp): it
@@ -571,7 +594,7 @@ TRmgWaterContent TRmgWaterContent::resolve(type_map_water request)
 {
     switch (request) {
     case RMG_WATER_RANDOM:
-        return TRmgWaterContent(static_cast<Level>(platform::msvcRand() % kLevelCount));
+        return TRmgWaterContent(static_cast<Level>(g_rmgDraw() % kLevelCount));
     case RMG_WATER_NORMAL:
         return TRmgWaterContent(eNormal);
     case RMG_WATER_ISLANDS:
@@ -1473,7 +1496,7 @@ TTownType type_zone_def::choose_town()
     }
     if (!available)
         return eTownNeutral;
-    available = platform::msvcRand() % available;
+    available = g_rmgDraw() % available;
     for (town = 0; town < kNumTownTypes; ++town) {
         if (m_allowedTowns[town] && --available < 0)
             return TTownType(town);
@@ -1553,11 +1576,11 @@ void type_map_zone::choose_dwelling_type(bool expanded, bool hdPlusRules)
         if (!count)
             m_creatureTownType = eTownNeutral;
         else if (hdPlusRules
-                 && platform::msvcRand() % RMG_HD_PLUS_NEUTRAL_ONE_IN
+                 && g_rmgDraw() % RMG_HD_PLUS_NEUTRAL_ONE_IN
                      == RMG_HD_PLUS_NEUTRAL_ONE_IN - 1)
             m_creatureTownType = eTownNeutral;
         else
-            m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][platform::msvcRand() % count];
+            m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][g_rmgDraw() % count];
     }
 }
 
@@ -1580,7 +1603,7 @@ void type_map_zone::choose_terrain()
         if (!count) {
             m_terrain = eTerrainDirt;
         } else {
-            count = platform::msvcRand() % count;
+            count = g_rmgDraw() % count;
             for (terrain = 0; terrain < eTerrainWater; ++terrain) {
                 if (m_templateZone->m_allowedTerrain[terrain]
                     && (terrain != eTerrainSubterranean || m_levelPosition.m_z == RMG_UNDERGROUND_LEVEL)) {
@@ -1818,6 +1841,14 @@ type_object::~type_object()
     --m_properties->m_refCount;
 }
 
+// The trading post for snow has a type of its own in objects.txt and counts as the other one.
+TRmgKind type_object::get_kind() const
+{
+    const TObjectType* prototype = m_properties->m_prototype;
+    return TRmgKind(prototype->getType() == TRADING_POST_2 ? TRADING_POST : prototype->getType(),
+        prototype->getExtra());
+}
+
 // Forgets how the object relates to the obstacle candidate the filler is
 // scoring (see obstacle_weight).
 void type_object::clearPlacementMarks()
@@ -1972,8 +2003,8 @@ void type_resource_lump::write(TAbstractFile* outfile, type_release_version vers
 
 // A Pandora's box holding one reward: creatures, experience, gold or
 // spells.
-type_black_box::type_black_box(type_object_type_link* properties)
-    : type_object(properties)
+type_black_box::type_black_box(type_object_type_link* properties, const type_treasure_def& definition)
+    : type_object(properties), m_variant(definition.get_kind().m_variant)
 {
     m_creatureType = eCreatureNone;
     m_creatureCount = 0;
@@ -2264,10 +2295,16 @@ void type_shrine::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, 0);
 }
 
-type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID spell)
+type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID spell, i32 level)
     : type_object(properties)
 {
     m_spell = spell;
+    m_spellLevel = level;
+}
+
+TRmgKind type_spell_scroll::get_kind() const
+{
+    return TRmgKind(SPELL_SCROLL, m_spellLevel);
 }
 
 // The record: no message, then the spell as four bytes.
@@ -2360,11 +2397,11 @@ type_object* type_artifact_def::create_object(type_object_type_link* properties,
 // A Pandora's box of creatures of one type: as many as the creature level's
 // value buys at the creature's AI value, rounded to a round number (to tens
 // above 50, to fives above 12, to twos above 5).
-type_black_box_creature_def::type_black_box_creature_def(TCreatureType newCreatureType)
+type_black_box_creature_def::type_black_box_creature_def(TCreatureType newCreatureType, i32 level)
     : type_treasure_def(BLACK_BOX, 0, -1, 3)
 {
     m_creatureType = newCreatureType;
-    i32 value = g_rmgCreatureValueByLevel[akCreatureTypeTraits[m_creatureType].level];
+    i32 value = g_rmgCreatureValueByLevel[level];
     m_creatureCount = value / akCreatureTypeTraits[m_creatureType].AI_value;
 
     if (m_creatureCount > 50)
@@ -2400,7 +2437,7 @@ i32 type_black_box_creature_def::get_value(
 type_object* type_black_box_creature_def::create_object(type_object_type_link* properties,
     type_random_map_generator&, type_map_zone*) const
 {
-    type_black_box* object = new type_black_box(properties);
+    type_black_box* object = new type_black_box(properties, *this);
     object->add_creatures(m_creatureType, m_creatureCount);
     return object;
 }
@@ -2415,7 +2452,7 @@ type_black_box_experience_def::type_black_box_experience_def(i32 experience)
 type_object* type_black_box_experience_def::create_object(type_object_type_link* properties,
     type_random_map_generator&, type_map_zone*) const
 {
-    type_black_box* object = new type_black_box(properties);
+    type_black_box* object = new type_black_box(properties, *this);
     object->add_experience(m_experience);
     return object;
 }
@@ -2429,7 +2466,7 @@ type_black_box_gold_def::type_black_box_gold_def(i32 gold)
 type_object* type_black_box_gold_def::create_object(type_object_type_link* properties,
     type_random_map_generator&, type_map_zone*) const
 {
-    type_black_box* object = new type_black_box(properties);
+    type_black_box* object = new type_black_box(properties, *this);
     object->addResource(GOLD, m_gold);
     return object;
 }
@@ -2445,16 +2482,17 @@ type_black_box_spells_def::type_black_box_spells_def(i32 value, i32 minimumLevel
 // The box holds every spell of its levels and schools that maps do not
 // disable by default, highest level first.
 type_object* type_black_box_spells_def::create_object(type_object_type_link* properties,
-    type_random_map_generator&, type_map_zone*) const
+    type_random_map_generator& generator, type_map_zone*) const
 {
-    type_black_box* object = new type_black_box(properties);
+    type_black_box* object = new type_black_box(properties, *this);
+    const TRmgExtension::SpellPool* pool = generator.spellPool();
     i32 spell;
     for (i32 level = m_maximumLevel; level >= m_minimumLevel; --level) {
         for (spell = 0; spell < kNumSpells; ++spell) {
             const TSpellTraits& traits = akSpellTraits[spell];
-            if (traits.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
+            if (pool ? !pool->boxes[spell] : (traits.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0)
                 continue;
-            if (traits.m_level != level)
+            if (generator.spellLevel(static_cast<SpellID>(spell)) != level)
                 continue;
             if (!(traits.m_school & m_schoolMask))
                 continue;
@@ -2476,9 +2514,32 @@ type_object* type_flaggable_def::create_object(type_object_type_link* properties
     return new type_flaggable(properties);
 }
 
-type_map_dwelling_def::type_map_dwelling_def(i32 subtype)
-    : type_flaggable_def(CREATURE_GENERATOR_1, subtype, -1, 40)
+type_map_dwelling_def::type_map_dwelling_def(i32 subtype, TAdventureObjectType objectType)
+    : type_flaggable_def(objectType, subtype, -1, objectType == CREATURE_GENERATOR_4 ? 20 : 40)
 {
+    std::fill(m_prices, m_prices + kNumTownTypes + 1, RMG_TREASURE_NOT_OFFERED);
+}
+
+static const TCreatureType* dwellingRow(i32 type, i32 subtype)
+{
+    if (type == CREATURE_GENERATOR_1 && u32(subtype) < ERA_CREATURE_GENERATOR_1_TYPE_COUNT)
+        return &gCreatureGenerator1Types[subtype];
+    if (type == CREATURE_GENERATOR_4 && u32(subtype) < CREATURE_GENERATOR_4_TYPE_COUNT)
+        return gCreatureGenerator4Types[subtype];
+    if (!g_rmgExtension)
+        return NULL;
+    const TRmgExtension::Dwellings& rows = g_rmgExtension->m_extraDwellings;
+    const TRmgExtension::Dwellings::const_iterator at = rows.find(TRmgKind(type, subtype));
+    return at == rows.end() ? NULL : at->second;
+}
+
+void type_map_dwelling_def::preparePrices(const type_random_map_generator& generator)
+{
+    std::fill(m_prices, m_prices + kNumTownTypes + 1, RMG_TREASURE_NOT_OFFERED);
+    const TRmgExtension* mods = generator.extension();
+    const TCreatureType* row = dwellingRow(m_objectType, m_subtype);
+    if (row && mods && mods->m_priceDwelling)
+        mods->m_priceDwelling(get_kind(), m_value, row, generator, m_prices);
 }
 
 // A creature dwelling is offered, like a creature box, only in zones of
@@ -2490,14 +2551,22 @@ type_map_dwelling_def::type_map_dwelling_def(i32 subtype)
 //           + AI value * towns of the type / 2
 i32 type_map_dwelling_def::get_value(type_map_zone* zone, type_random_map_generator& generator) const
 {
-    TCreatureType creatureType = gCreatureGenerator1Types[m_subtype];
+    if (generator.extension()) {
+        const i32 index = zone->get_dwelling_type() + 1;
+        return u32(index) <= kNumTownTypes ? m_prices[index] : RMG_TREASURE_NOT_OFFERED;
+    }
+    const TCreatureType* row = dwellingRow(m_objectType, m_subtype);
+    if (!row || u32(row[0]) >= kNumCreatureAndSiegeWeaponTypes)
+        return RMG_TREASURE_NOT_OFFERED;
+    const TCreatureType creatureType = row[0];
     const TCreatureTypeTraits& creature = akCreatureTypeTraits[creatureType];
     i32 growth = creature.growthRate;
     TTownType alignment = creature.townType;
     if (alignment != zone->get_dwelling_type())
         return RMG_TREASURE_NOT_OFFERED;
 
-    i32 value = creature.AI_value * growth;
+    const i32 ai = creature.AI_value;
+    i32 value = ai * growth;
     i32 zoneCount = 0;
     i32 alignmentCount = 0;
     if (alignment != eTownNeutral)
@@ -2505,7 +2574,7 @@ i32 type_map_dwelling_def::get_value(type_map_zone* zone, type_random_map_genera
     zoneCount = generator.get_castle_count();
     if (zoneCount > 0)
         value += value * alignmentCount / zoneCount;
-    value += creature.AI_value * alignmentCount / 2;
+    value += ai * alignmentCount / 2;
     return value;
 }
 
@@ -2570,9 +2639,12 @@ type_witch_hut_def::type_witch_hut_def()
 type_object* type_witch_hut_def::create_object(type_object_type_link* properties,
     type_random_map_generator& generator, type_map_zone*) const
 {
-    return new type_witch_hut(properties, generator.m_hdPlusRules
-        ? HD_PLUS_WITCH_HUT_SKILLS
-        : static_cast<u32>(RMG_WITCH_HUT_ALLOWED_SKILLS));
+    u32 skills = RMG_WITCH_HUT_ALLOWED_SKILLS;
+    if (generator.m_hdPlusRules)
+        skills = HD_PLUS_WITCH_HUT_SKILLS;
+    else if (g_rmgOfPlugins)
+        skills = RMG_WITCH_HUT_PLUGIN_SKILLS;
+    return new type_witch_hut(properties, skills);
 }
 
 // The seer hut treasures: the hut stands for its reward of creatures,
@@ -2581,8 +2653,8 @@ type_object* type_witch_hut_def::create_object(type_object_type_link* properties
 // prototype (questIndex) and offered only while that prototype is the
 // generator's current one and enough quest artifacts are left. The value is
 // the reward's less 2000, times two thirds.
-type_quest_creature_def::type_quest_creature_def(TCreatureType creatureType, i32 questIndex)
-    : type_black_box_creature_def(creatureType)
+type_quest_creature_def::type_quest_creature_def(TCreatureType creatureType, i32 level, i32 questIndex)
+    : type_black_box_creature_def(creatureType, level)
 {
     m_objectType = SEER;
     m_subtype = questIndex;
@@ -2665,8 +2737,7 @@ type_object* type_quest_gold_def::create_object(type_object_type_link* propertie
 }
 
 // A spell scroll of one level. create_object draws one of the level's
-// spells that has a school and that maps do not disable by default; a level
-// without such a spell would divide by zero.
+// spells that has a school and that maps do not disable by default.
 type_spell_scroll_def::type_spell_scroll_def(i32 newSpellLevel, i32 newValue)
     : type_treasure_def(SPELL_SCROLL, 0, newValue, 30)
 {
@@ -2674,8 +2745,16 @@ type_spell_scroll_def::type_spell_scroll_def(i32 newSpellLevel, i32 newValue)
 }
 
 type_object* type_spell_scroll_def::create_object(type_object_type_link* properties,
-    type_random_map_generator&, type_map_zone*) const
+    type_random_map_generator& generator, type_map_zone*) const
 {
+    if (const TRmgExtension::SpellPool* pool = generator.spellPool()) {
+        if (u32(m_spellLevel) > TRmgExtension::SpellPool::MaxScrollLevel)
+            return NULL;
+        const std::vector<SpellID>& spells = pool->scrolls[m_spellLevel];
+        if (spells.empty())
+            return NULL;
+        return new type_spell_scroll(properties, spells[g_rmgDraw() % spells.size()], m_spellLevel);
+    }
     i32 count = 0;
     const TSpellTraits* traits;
     i32 spell;
@@ -2689,7 +2768,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
             continue;
         ++count;
     }
-    count = platform::msvcRand() % count;
+    count = g_rmgDraw() % count;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
         if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
@@ -2701,7 +2780,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
         if (count-- <= 0)
             break;
     }
-    return new type_spell_scroll(properties, static_cast<SpellID>(spell));
+    return new type_spell_scroll(properties, static_cast<SpellID>(spell), m_spellLevel);
 }
 
 // A keymaster's tent of one colour, offered only while that colour is the
@@ -2877,7 +2956,7 @@ bool type_treasure_block::place_monster(type_object* guard)
         return false;
 
     type_2d_point guardPosition;
-    index = platform::msvcRand() % m_outline.size();
+    index = g_rmgDraw() % m_outline.size();
     guardPosition.m_x = m_outline[index].m_x;
     guardPosition.m_y = m_outline[index].m_y;
     place_object(guard, guardPosition);
@@ -3047,7 +3126,7 @@ bool type_treasure_block::place_treasure(type_object* object)
     }
     if (!candidates.size())
         return false;
-    index = platform::msvcRand() % candidates.size();
+    index = g_rmgDraw() % candidates.size();
     position = candidates[index];
     place_object(object, position);
     return true;
@@ -3211,7 +3290,7 @@ t_abstract_random_generator::t_abstract_random_generator(i32 width, i32 height, 
     else
         m_randomSeed = platform::currentTime();
     g_lastRandomMapSeed = m_randomSeed;
-    platform::msvcSrand(m_randomSeed);
+    g_rmgSeed(m_randomSeed);
     loadObjectPrototypes();
 }
 
@@ -3221,7 +3300,11 @@ t_abstract_random_generator::t_abstract_random_generator(i32 width, i32 height, 
 // creature type. Then rand_trn.txt binds the obstacle placement rules.
 void t_abstract_random_generator::loadObjectPrototypes()
 {
-    m_objectsTxt.load("objects.txt");
+    // The mods have a table of their own, and their objects need the newest format of maps.
+    if (g_rmgExtension && m_mapVersion >= RMG_MAP_SHADOW_OF_DEATH)
+        m_objectsTxt.m_objectTypes = g_rmgExtension->m_prototypes;
+    else
+        m_objectsTxt.load("objects.txt");
     u32 index = 0;
     for (; index < m_objectsTxt.m_objectTypes.size(); ++index) {
         i32 type = m_objectsTxt.m_objectTypes[index].getType();
@@ -3670,7 +3753,7 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, i32 pro
         }
         if (candidates.size() == 0)
             continue;
-        totalWeight = platform::msvcRand() % totalWeight;
+        totalWeight = g_rmgDraw() % totalWeight;
         for (index = 0; index < candidates.size(); ++index) {
             totalWeight -= weights[index];
             if (totalWeight < 0)
@@ -3850,6 +3933,10 @@ type_random_map_generator::type_random_map_generator(
     initializeObjectGenerators();
     i32 i;
     for (i = 0; i < kNumHeroes; ++i) {
+        if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE && g_rmgExtension) {
+            m_disabledHeroes[i] = !g_rmgExtension->m_heroPool[i];
+            continue;
+        }
         if (akHeroTraits[i].m_special)
             m_disabledHeroes[i] = true;
         else if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -3870,6 +3957,19 @@ type_random_map_generator::type_random_map_generator(
     while (i--)
         g_rmgZoneCountLimits[g_rmgZoneObjectLimitOverrides[i].m_objectType]
             = g_rmgZoneObjectLimitOverrides[i].m_limit;
+    if (extension())
+        for (i = 0; i < extension()->m_typeLimits.size(); ++i) {
+            const TRmgExtension::TypeLimit& limit = extension()->m_typeLimits[i];
+            i32& map = g_rmgMapCountLimits[limit.m_objectType];
+            i32& zone = g_rmgZoneCountLimits[limit.m_objectType];
+            if (limit.m_map != TRmgKindRule::OfGame)
+                map = limit.m_map;
+            if (limit.m_zone != TRmgKindRule::OfGame)
+                zone = limit.m_zone;
+            // Only an explicit zone setting moves its count from the
+            // type to the individual subtypes (0x1003201E).
+            zone = limit.m_zonePerKind ? map : min(zone, map);
+        }
     if (m_mirrored) {
         // The game keeps so many visits of each of these for the whole map.
         static const TAdventureObjectType halved[] = {
@@ -4319,10 +4419,11 @@ void type_random_map_generator::initializeObjectGenerators()
     else
         i = kNumRoECreatureTypes;
     while (i--) {
-        if (akCreatureTypeTraits[i].level < 0)
+        const i32 level = extension() ? extension()->m_tiers[i] : akCreatureTypeTraits[i].level;
+        if (level < 0)
             continue;
         m_objectGenerators.push_back(
-            new type_black_box_creature_def(static_cast<TCreatureType>(i)));
+            new type_black_box_creature_def(static_cast<TCreatureType>(i), level));
     }
 
     m_objectGenerators.push_back(
@@ -4380,7 +4481,7 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_naga_bank, 3000, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_dragonfly_bank, 9000, 100));
 
-    i = CREATURE_GENERATOR_1_TYPE_COUNT;
+    i = extension() ? ERA_CREATURE_GENERATOR_1_TYPE_COUNT : CREATURE_GENERATOR_1_TYPE_COUNT;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
         i = ROE_CREATURE_GENERATOR_1_TYPE_COUNT;
     while (i--)
@@ -4446,10 +4547,11 @@ void type_random_map_generator::initializeObjectGenerators()
         else
             creature = kNumRoECreatureTypes;
         while (creature--) {
-            if (akCreatureTypeTraits[creature].level < 0)
+            const i32 level = extension() ? extension()->m_tiers[creature] : akCreatureTypeTraits[creature].level;
+            if (level < 0)
                 continue;
             m_objectGenerators.push_back(
-                new type_quest_creature_def(static_cast<TCreatureType>(creature), i));
+                new type_quest_creature_def(static_cast<TCreatureType>(creature), level, i));
         }
 
         m_objectGenerators.push_back(
@@ -4496,6 +4598,138 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(WATERING_HOLE, 0, 500, 50));
     m_objectGenerators.push_back(new type_treasure_def(WINDMILL, 0, 2500, 150));
     m_objectGenerators.push_back(new type_witch_hut_def());
+    if (extension())
+        applyExtension();
+}
+
+const TRmgKindRule* TRmgExtension::findRule(const TRmgKind& kind) const
+{
+    std::map<TRmgKind, TRmgKindRule>::const_iterator found = m_rules.find(kind);
+    if (found == m_rules.end())
+        found = m_rules.find(TRmgKind(kind.m_type, AnyVariant));
+    return found == m_rules.end() ? NULL : &found->second;
+}
+
+static type_treasure_def* newTreasure(const TRmgKind& kind)
+{
+    const TAdventureObjectType type = static_cast<TAdventureObjectType>(kind.m_type);
+    if (type == SPELL_SCROLL)
+        return new type_spell_scroll_def(kind.m_variant, 20000);
+    if (type == CREATURE_GENERATOR_1 || type == CREATURE_GENERATOR_4)
+        return new type_map_dwelling_def(kind.m_variant, type);
+    return new type_treasure_def(type, kind.m_variant, 0, 0);
+}
+
+// Appends the treasures of the mods and changes all by their rules, as in 0x10032570 of
+// RMG_CustomizeObjectProperties.era. The order of the list decides which numbers of the draw
+// belong to a treasure.
+void type_random_map_generator::applyExtension()
+{
+    u32 i;
+    for (i = 0; i < extension()->m_treasures.size(); ++i)
+        m_objectGenerators.push_back(newTreasure(extension()->m_treasures[i]));
+    std::vector<type_treasure_def*> kept;
+    for (i = 0; i < m_objectGenerators.size(); ++i) {
+        type_treasure_def* definition = m_objectGenerators[i];
+        const TRmgKindRule* rule = definition->get_type() == SEER ? NULL
+            : extension()->findRule(definition->get_kind());
+        if (extension()->m_blocked[definition->get_type()] || (rule && !rule->m_enabled)) {
+            delete definition;
+            continue;
+        }
+        if (definition->get_type() == CREATURE_GENERATOR_1) {
+            const TCreatureType* creatures = dwellingRow(CREATURE_GENERATOR_1, definition->getSubtype());
+            if (!creatures || u32(creatures[0]) >= kNumCreatureAndSiegeWeaponTypes) {
+                delete definition;
+                continue;
+            }
+            definition->m_value = akCreatureTypeTraits[creatures[0]].AI_value;
+        }
+        if (rule && rule->m_value != TRmgKindRule::OfGame)
+            definition->m_value = rule->m_value;
+        if (rule && rule->m_weight > 0)
+            definition->m_weight = rule->m_weight;
+        kept.push_back(definition);
+    }
+    m_objectGenerators.swap(kept);
+}
+
+void type_random_map_generator::listTreasures(
+    const TRmgExtension& mods, std::vector<TRmgTreasure>& treasures)
+{
+    // The smallest map, for which every file of templates has one.
+    type_map_generator request(MAP_DIMENSION_SMALL, MAP_DIMENSION_SMALL, 1);
+    request.set_human_positions(1, 1);
+    request.set_computer_positions(1, 1);
+    request.set_water_level(RMG_WATER_NONE);
+    request.set_human(0);
+    const TRmgExtension* const own = g_rmgExtension;
+    // No map is made here, so the seed of the last one stays.
+    const i32 lastSeed = g_lastRandomMapSeed;
+    g_rmgExtension = &mods;
+    type_random_map_generator generator(request, NULL);
+    g_rmgExtension = own;
+    g_lastRandomMapSeed = lastSeed;
+    treasures.clear();
+    for (u32 i = 0; i < generator.m_objectGenerators.size(); ++i) {
+        const type_treasure_def& definition = *generator.m_objectGenerators[i];
+        treasures.push_back(TRmgTreasure(definition, g_rmgMapCountLimits[definition.get_type()],
+                                         g_rmgZoneCountLimits[definition.get_type()]));
+    }
+}
+
+// Count the zones the generator actually placed. Water can create
+// several disjoint zones for a single pair of islands.
+void type_random_map_generator::prepareKindCounts()
+{
+    m_zoneKindCounts.resize(m_zones.size());
+}
+
+// 0x10032EC0. Objects without an entrance are not counted. What remove_object takes away stays
+// counted.
+void type_random_map_generator::countKind(const TRmgKind& kind, i32 zoneIndex)
+{
+    if (zoneIndex < 0 || zoneIndex >= m_zoneKindCounts.size())
+        return;
+    ++m_kindCounts[kind];
+    ++m_zoneKindCounts[zoneIndex][kind];
+}
+
+static i32 countOf(const std::map<TRmgKind, i32>& counts, const TRmgKind& kind)
+{
+    std::map<TRmgKind, i32>::const_iterator found = counts.find(kind);
+    return found == counts.end() ? 0 : found->second;
+}
+
+// 0x10032DD0. A kind without a limit of its own has the one of its type. The type is counted
+// as well, but what remove_object takes away counts only here.
+bool type_random_map_generator::isKindExhausted(const TRmgKind& kind, i32 zoneIndex) const
+{
+    if (kind.m_type == SEER || kind.m_type == PRISON)
+        return false;
+    if (zoneIndex < 0 || zoneIndex >= m_zoneKindCounts.size())
+        return true;
+    const TRmgKindRule* rule = extension()->findRule(kind);
+    i32 mapLimit = g_rmgMapCountLimits[kind.m_type];
+    i32 zoneLimit = g_rmgZoneCountLimits[kind.m_type];
+    if (rule && rule->m_mapLimit != TRmgKindRule::OfGame)
+        mapLimit = rule->m_mapLimit;
+    if (rule && rule->m_zoneLimit != TRmgKindRule::OfGame)
+        zoneLimit = rule->m_zoneLimit;
+    if (countOf(m_kindCounts, kind) >= mapLimit)
+        return true;
+    return countOf(m_zoneKindCounts[zoneIndex], kind) >= min(zoneLimit, mapLimit);
+}
+
+const TRmgExtension::SpellPool* type_random_map_generator::spellPool() const
+{
+    return extension() ? &extension()->m_spells[m_waterContent.index() != 0] : NULL;
+}
+
+i32 type_random_map_generator::spellLevel(SpellID spell) const
+{
+    const TRmgExtension::SpellPool* pool = spellPool();
+    return pool ? pool->levels[spell] : akSpellTraits[spell].m_level;
 }
 
 // Whether a zone may take its current site in the layout: a human or
@@ -4749,7 +4983,7 @@ void type_random_map_generator::place_zone(type_map_zone* zone, i32 mapSize)
         }
         filterZonePositions(zone, candidates, mapSize);
     }
-    index = platform::msvcRand() % candidates.size();
+    index = g_rmgDraw() % candidates.size();
     zone->set_location(candidates[index]);
 }
 
@@ -4894,7 +5128,7 @@ void type_random_map_generator::drawIrregularZoneBoundary(
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length, roughness);
-            displacement = platform::msvcRand() % displacement - displacement / 2;
+            displacement = g_rmgDraw() % displacement - displacement / 2;
             perpendicular = perpendicular * displacement / length;
             midpoint += perpendicular;
         }
@@ -5184,7 +5418,7 @@ void type_random_map_generator::mark_island_edge(type_2d_point from, type_2d_poi
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length / 2, roughness);
-            displacement = platform::msvcRand() % displacement - displacement / 2;
+            displacement = g_rmgDraw() % displacement - displacement / 2;
             perpendicular = perpendicular * displacement / length;
             midpoint += perpendicular;
         }
@@ -5907,11 +6141,11 @@ void generateRmgIslandMask(u8* mask, i32 width, i32 height)
         center = (patch.m_corners[RMG_NOISE_MIN_X_MIN_Y] + patch.m_corners[RMG_NOISE_MIN_X_MAX_Y]
             + patch.m_corners[RMG_NOISE_MAX_X_MIN_Y] + patch.m_corners[RMG_NOISE_MAX_X_MAX_Y]) / 4;
         if (patch.m_variation > 1) {
-            edges.m_minXValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
-            edges.m_minYValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
-            edges.m_maxXValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
-            edges.m_maxYValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
-            center += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
+            edges.m_minXValue += g_rmgDraw() % patch.m_variation - patch.m_variation / 2;
+            edges.m_minYValue += g_rmgDraw() % patch.m_variation - patch.m_variation / 2;
+            edges.m_maxXValue += g_rmgDraw() % patch.m_variation - patch.m_variation / 2;
+            edges.m_maxYValue += g_rmgDraw() % patch.m_variation - patch.m_variation / 2;
+            center += g_rmgDraw() % patch.m_variation - patch.m_variation / 2;
         }
         patch.m_variation = (patch.m_variation - 1) / 2 + 1;
         subdivideRmgNoiseRegion(patches, patch, edges, center);
@@ -5930,7 +6164,7 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     type_3d_point point;
     type_map_square* item;
     {
-        TTerrainType terrain = static_cast<TTerrainType>(platform::msvcRand() % 6);
+        TTerrainType terrain = static_cast<TTerrainType>(g_rmgDraw() % 6);
         type_random_map map(m_map.get_square(0, 0, level),
             m_map.get_width(), m_map.get_height(), 1);
         TTerrainPlacementOp brush(&map, terrain, RMG_BRUSH_STRENGTH);
@@ -6087,10 +6321,10 @@ void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
         }
         if (candidates.size() == 0)
             break;
-        position = candidates[platform::msvcRand() % candidates.size()];
+        position = candidates[g_rmgDraw() % candidates.size()];
         item = m_map.get_square(position);
         radius = item->get_distance_to_border() / 3 - 5;
-        radius = platform::msvcRand() % radius + RMG_ISLAND_MINIMUM_RADIUS;
+        radius = g_rmgDraw() % radius + RMG_ISLAND_MINIMUM_RADIUS;
         if (radius > RMG_ISLAND_MAXIMUM_RADIUS)
             radius = RMG_ISLAND_MAXIMUM_RADIUS;
         island.m_minimumX = max(position.m_x - radius, 0);
@@ -6357,6 +6591,8 @@ void type_random_map_generator::place_object(type_object* object, type_3d_point 
         type_map_zone* zone = m_zones[zoneIndex];
         i32 count = zone->get_object_count(objectType);
         zone->set_object_count(objectType, count + 1);
+        if (extension())
+            countKind(object->get_kind(), zoneIndex);
     }
     item->set_distance_to_trigger(0);
     positions.push_back(currentPosition);
@@ -6595,7 +6831,7 @@ type_object* type_random_map_generator::make_monster(i32 value, type_map_zone* z
     }
     if (!eligibleCount)
         return NULL;
-    eligibleCount = platform::msvcRand() % eligibleCount;
+    eligibleCount = g_rmgDraw() % eligibleCount;
     creature = kNumCreatureTypes;
     while (--creature >= 0) {
         if (prototypeIndices[creature] < 0)
@@ -6611,8 +6847,8 @@ type_object* type_random_map_generator::make_monster(i32 value, type_map_zone* z
     variation = count / 4 + 1;
     if (variation > 1) {
         // Separate statements fix the order of the draws.
-        count += platform::msvcRand() % variation;
-        count -= platform::msvcRand() % variation;
+        count += g_rmgDraw() % variation;
+        count -= g_rmgDraw() % variation;
     }
     return new type_monster(properties, count, RMG_GUARD_DISPOSITION, getNextObjectId());
 }
@@ -6801,7 +7037,7 @@ bool type_random_map_generator::createGroundConnection(
     // Retail bug: a crossing is drawn without looking at those already cut.
     // Two can lie side by side and make one passage with two guards.
     for (index = 0; index < count; ++index) {
-        selected = platform::msvcRand() % candidates.size();
+        selected = g_rmgDraw() % candidates.size();
         position = candidates[selected];
         item = get_terrain_ptr(position);
         other = position + g_rmgDirections[item->get_direction_to_border()];
@@ -6826,7 +7062,8 @@ bool type_random_map_generator::createGroundConnection(
         // for all that follow. If no border guard fits at a later crossing,
         // it stays open.
         if (guardValue > 0) {
-            if (!(platform::msvcRand() & 1))
+            // "game bug fixes extended.dll" (0x541B6A) still draws, for nothing.
+            if (!(g_rmgDraw() & 1) && !g_rmgOfPlugins)
                 make_monster(guardValue, position);
             else
                 make_monster(guardValue, other);
@@ -6973,7 +7210,7 @@ bool type_random_map_generator::createShipyardConnection(
     type_map_square* item;
     type_3d_point nearby;
     TRmgZoneBounds bounds;
-    i32 prototypeIndex = platform::msvcRand() % m_objectPrototypes[SHIPYARD].size();
+    i32 prototypeIndex = g_rmgDraw() % m_objectPrototypes[SHIPYARD].size();
     type_object_type_link* properties = m_objectPrototypes[SHIPYARD][prototypeIndex];
     TObjectType* prototype = properties->m_prototype;
     type_flaggable* shipyard;
@@ -7003,7 +7240,7 @@ bool type_random_map_generator::createShipyardConnection(
         return false;
 
     shipyard = new type_flaggable(properties);
-    position = candidates[platform::msvcRand() % candidates.size()];
+    position = candidates[g_rmgDraw() % candidates.size()];
     place_object(shipyard, position);
 
     TTilePoint trigger = prototype->getTriggerLoc();
@@ -7086,8 +7323,14 @@ bool type_random_map_generator::createSubterraneanGate(
         || sourceBounds.m_minimumY >= sourceBounds.m_maximumY)
         return false;
 
-    i32 gateIndex = platform::msvcRand() % m_objectPrototypes[UNDERGROUND_GATE].size();
+    i32 gateIndex = g_rmgDraw() % m_objectPrototypes[UNDERGROUND_GATE].size();
     type_object_type_link* gateProperties = m_objectPrototypes[UNDERGROUND_GATE][gateIndex];
+    // With the mods each gate has the picture for the ground of its zone (0x5426B5).
+    type_object_type_link* own = extension()
+        ? selectObjectPrototype(source->get_terrain(), UNDERGROUND_GATE, 0) : NULL;
+    if (own)
+        gateProperties = own;
+    type_object_type_link* otherProperties = gateProperties;
     TObjectType* gatePrototype = gateProperties->m_prototype;
     type_map_square* item;
     type_3d_point otherPosition;
@@ -7111,7 +7354,11 @@ bool type_random_map_generator::createSubterraneanGate(
                 continue;
             if (!m_map.canPlaceObject(gateProperties, position, source))
                 continue;
-            if (!m_map.canPlaceObject(gateProperties, otherPosition, destination))
+            // Drawn again for each square; the last one stands on the map (0x5427DA).
+            own = extension()
+                ? selectObjectPrototype(destination->get_terrain(), UNDERGROUND_GATE, 0) : NULL;
+            otherProperties = own ? own : gateProperties;
+            if (!m_map.canPlaceObject(otherProperties, otherPosition, destination))
                 continue;
             if (score > bestScore) {
                 candidates.clear();
@@ -7124,12 +7371,12 @@ bool type_random_map_generator::createSubterraneanGate(
     if (candidates.size() == 0)
         return false;
 
-    gateIndex = platform::msvcRand() % candidates.size();
+    gateIndex = g_rmgDraw() % candidates.size();
     position = candidates[gateIndex];
     place_object(new type_object(gateProperties), position);
     otherPosition = position;
     otherPosition.m_z = destination->get_center().m_z;
-    place_object(new type_object(gateProperties), otherPosition);
+    place_object(new type_object(otherProperties), otherPosition);
 
     TTilePoint trigger = gatePrototype->getTriggerLoc();
     position.m_x -= trigger.x();
@@ -7220,7 +7467,7 @@ bool type_random_map_generator::place_object(type_object* object, type_map_zone*
     }
     if (!candidates.size())
         return false;
-    u32 selected = platform::msvcRand() % candidates.size();
+    u32 selected = g_rmgDraw() % candidates.size();
     position = candidates[selected];
     place_object(object, position);
     return true;
@@ -7777,7 +8024,7 @@ void type_random_map_generator::carveBranchingPaths()
         type_2d_point last;
         i32 length;
         i32 displacement;
-        switch (platform::msvcRand() % RMG_BRANCH_SEED_PATTERN_COUNT) {
+        switch (g_rmgDraw() % RMG_BRANCH_SEED_PATTERN_COUNT) {
         case RMG_BRANCH_SEED_MAIN_DIAGONAL:
             first.m_x = 0;
             first.m_y = 0;
@@ -7827,7 +8074,7 @@ void type_random_map_generator::carveBranchingPaths()
                 perpendicular = rotate_left(last - first);
                 length = perpendicular.length();
                 if (length > 1) {
-                    displacement = platform::msvcRand() % length - length / 2;
+                    displacement = g_rmgDraw() % length - length / 2;
                     middle += perpendicular * displacement / length;
                 }
                 pending.push_back(last);
@@ -7927,7 +8174,7 @@ void type_random_map_generator::connectJunctionEntrance(type_2d_point from, type
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length, roughness);
-            displacement = platform::msvcRand() % displacement - displacement / 2;
+            displacement = g_rmgDraw() % displacement - displacement / 2;
             perpendicular = perpendicular * displacement / length;
             midpoint += perpendicular;
         }
@@ -8198,7 +8445,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
                 alignment = kNumTownTypes;
             else
                 alignment = eTownConflux;
-            alignment = TTownType(platform::msvcRand() % alignment);
+            alignment = TTownType(g_rmgDraw() % alignment);
         }
     }
     if (!zone->has_town())
@@ -8264,7 +8511,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
     if (candidates.size() == 0)
         return false;
     object = new type_town(properties, writtenPlayer(player), hasFort, getNextObjectId());
-    selected = platform::msvcRand() % candidates.size();
+    selected = g_rmgDraw() % candidates.size();
     position = candidates[selected];
     place_object(object, position);
     entrance = position;
@@ -8318,7 +8565,7 @@ bool type_random_map_generator::place_first_town(
     if (!candidates.size())
         return false;
     town = new type_town(properties, writtenPlayer(player), hasFort, getNextObjectId());
-    selected = platform::msvcRand() % candidates.size();
+    selected = g_rmgDraw() % candidates.size();
     position = candidates[selected];
     place_object(town, position);
     TTilePoint trigger = prototype->getTriggerLoc();
@@ -8438,7 +8685,7 @@ bool type_random_map_generator::place_mine(type_object* object,
     }
     if (candidates.size() == 0)
         return false;
-    index = platform::msvcRand() % candidates.size();
+    index = g_rmgDraw() % candidates.size();
     position = candidates[index];
     place_object(object, position);
     return true;
@@ -8488,7 +8735,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     }
     if (candidates.size() == 0)
         return false;
-    index = platform::msvcRand() % candidates.size();
+    index = g_rmgDraw() % candidates.size();
     properties = candidates[index];
     type_flaggable* mine = new type_flaggable(properties);
     if (!place_mine(mine, zone, startingMine, spacing)) {
@@ -8527,7 +8774,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
             if (placed > 2)
                 break;
-            if (platform::msvcRand() % 2)
+            if (g_rmgDraw() % 2)
                 continue;
             if (!m_map.canPlaceObject(resourceProperties, position, zone))
                 continue;
@@ -8645,7 +8892,7 @@ type_object_type_link* type_random_map_generator::selectObjectPrototype(
     }
     if (!candidates.size())
         return NULL;
-    return candidates[platform::msvcRand() % candidates.size()];
+    return candidates[g_rmgDraw() % candidates.size()];
 }
 
 // How many cells an object's footprint occupies: its impassable and
@@ -8695,6 +8942,7 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
     i32 bestValuePerCell = 0;
     i32 occupied;
     i32 valuePerCell;
+    const i32 flags = i32(primary) | (i32(allowLinkedPlacement) << 1) | (i32(compact) << 2);
     for (index = 0; index < m_objectGenerators.size(); ++index) {
         definition = m_objectGenerators[index];
         objectType = definition->get_type();
@@ -8708,6 +8956,8 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
         if (zone->get_object_count(objectType)
             >= g_rmgZoneCountLimits[objectType])
             continue;
+        if (extension() && isKindExhausted(definition->get_kind(), zoneIndex))
+            continue;
         objectValue = definition->get_value(zone, *this);
         if (objectValue < 0 || objectValue < minimum || objectValue > maximum)
             continue;
@@ -8715,6 +8965,8 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
             zone->get_terrain(), definition->get_type(), definition->getSubtype());
         if (!candidate)
             continue;
+        if (TRmgExtension::s_observeTreasure)
+            TRmgExtension::s_observeTreasure(zoneIndex, minimum, maximum, flags, index, objectValue, totalWeight);
         if (position.m_x >= 0
             && m_map.isPlacementBlocked(candidate, position, zoneIndex, RMG_REJECT_OBSTACLE_ENTRANCES))
             continue;
@@ -8743,7 +8995,9 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
     }
     if (!candidates.size())
         return NULL;
-    totalWeight = platform::msvcRand() % totalWeight;
+    if (TRmgExtension::s_observeTreasure)
+        TRmgExtension::s_observeTreasure(zoneIndex, minimum, maximum, flags, TRmgExtension::FinishedList, 0, totalWeight);
+    totalWeight = g_rmgDraw() % totalWeight;
     for (index = 0; index < candidates.size(); ++index) {
         totalWeight -= candidates[index]->get_weight();
         if (totalWeight < 0)
@@ -8830,7 +9084,7 @@ bool type_random_map_generator::assembleTreasureGroup(type_map_zone* zone,
     if (maximum <= minimum)
         value = maximum;
     else
-        value = platform::msvcRand() % (maximum - minimum) + minimum;
+        value = g_rmgDraw() % (maximum - minimum) + minimum;
     value = fillTreasureGroup(zone, group, compact, value);
     if (!value)
         return false;
@@ -9084,7 +9338,7 @@ bool type_random_map_generator::place_block(type_treasure_block& group,
     }
     if (candidates.size() == 0)
         return false;
-    selected = platform::msvcRand() % candidates.size();
+    selected = g_rmgDraw() % candidates.size();
     position = candidates[selected];
     commitTreasureGroup(&group, position);
     return true;
@@ -9179,6 +9433,12 @@ void type_random_map_generator::count_castles()
             ++m_primaryTownZoneCount;
         }
     }
+    if (extension())
+        for (u32 i = 0; i < m_objectGenerators.size(); ++i) {
+            type_treasure_def* treasure = m_objectGenerators[i];
+            if (treasure->get_type() == CREATURE_GENERATOR_1 || treasure->get_type() == CREATURE_GENERATOR_4)
+                static_cast<type_map_dwelling_def*>(treasure)->preparePrices(*this);
+        }
 }
 
 // Forgets every cell's movement cost and predecessor before a road or
@@ -9408,7 +9668,7 @@ void type_random_map_generator::createRoads()
     // number fewer from the sequence); with eRoadNone no road is made.
     TRoadType roadType = m_roadType >= 0
         ? static_cast<TRoadType>(m_roadType)
-        : static_cast<TRoadType>(platform::msvcRand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
+        : static_cast<TRoadType>(g_rmgDraw() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
     // Retail bug: with no road target, size() - 1 wraps.
 #if HOMM3_FIX_BUGS
     for (first = 0; first + 1 < m_roadTargets.size(); ++first)
@@ -9436,6 +9696,15 @@ void type_random_map_generator::createRoads()
         if (m_progress)
             m_progress->increment(1000);
     }
+}
+
+// RMG_CustomizeObjectProperties.era 0x100333F0 checks all three coordinates
+// before routing the river beside a wheel (0x549DE8).
+static bool riverPointOnMap(const type_random_map& map, type_3d_point point)
+{
+    return point.m_x >= 0 && point.m_x < map.get_width() &&
+           point.m_y >= 0 && point.m_y < map.get_height() &&
+           point.m_z >= 0 && point.m_z < map.get_levels();
 }
 
 // Draws a river from a water wheel's entrance to the nearest place a river
@@ -9500,7 +9769,7 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
             if ((mapItem->get_terrain() == eTerrainSnow) != sourceIsSnow)
                 continue;
 
-            nextCost = positionCost + (platform::msvcRand() & 31) + 1;
+            nextCost = positionCost + (g_rmgDraw() & 31) + 1;
             if (mapItem->get_road_type() != eRoadNone)
                 nextCost += 30;
             if (nextCost >= mapItem->get_distance_to_center())
@@ -9524,7 +9793,7 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     if (!reached)
         return;
 #else
-    if (!mapItem->is_water_source())
+    if (!mapItem->is_water_source() || (extension() && !riverPointOnMap(m_map, nextPosition)))
         return;
 #endif
 
@@ -9537,6 +9806,8 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
 
     while (mapItem->get_distance_to_center() > 0) {
         position = mapItem->get_previous_point();
+        if (extension() && !riverPointOnMap(m_map, position))
+            return;
         mapItem = m_map.get_square(position);
         riverPainter(TTilePoint(position.m_x, position.m_y));
     }
@@ -9725,7 +9996,7 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
             if ((mapItem->get_terrain() == eTerrainSnow) != sourceIsSnow)
                 continue;
 
-            nextCost = positionCost + (platform::msvcRand() & 31) + 1;
+            nextCost = positionCost + (g_rmgDraw() & 31) + 1;
             if (mapItem->get_road_type() != eRoadNone)
                 nextCost += 30;
             if (nextCost >= mapItem->get_distance_to_center())
@@ -9755,7 +10026,7 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
     if (!reached)
         return;
 #else
-    if (!mapItem->is_water_sink())
+    if (!mapItem->is_water_sink() || (extension() && !riverPointOnMap(m_map, nextPosition)))
         return;
 #endif
 
@@ -9821,6 +10092,10 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
 
     while (mapItem->get_distance_to_center() > 0) {
         position = mapItem->get_previous_point();
+        // After the first outlet tile a missing predecessor (seed 40)
+        // ends this branch of an ERA river.
+        if (extension() && !riverPointOnMap(m_map, position))
+            return;
         mapItem = m_map.get_square(position);
         mapItem->set_water_sink(true);
         riverPainter(TTilePoint(position.m_x, position.m_y));
@@ -9886,7 +10161,9 @@ void type_random_map_generator::createRivers()
         position.m_y -= trigger.y();
         createRiverToJoin(position);
         position.m_x -= 2;
-        routeRiverBedTowardExit(position);
+        // The wheel may stand at the edge (0x549DE8 in RMG_CustomizeObjectProperties.era).
+        if (!extension() || riverPointOnMap(m_map, position))
+            routeRiverBedTowardExit(position);
         if (m_progress)
             m_progress->increment(1000);
     }
@@ -9946,7 +10223,7 @@ bool type_random_map_generator::make_map()
 
     if (!m_templates.size())
         return false;
-    selected = platform::msvcRand() % m_templates.size();
+    selected = g_rmgDraw() % m_templates.size();
     m_templateName = m_templates[selected]->m_name;
     // HD makes a mirrored map only from a template whose own name says so.
     if (m_mirrored && !IsMirrorTemplateName(m_templateName.c_str()))
@@ -10006,6 +10283,8 @@ bool type_random_map_generator::make_map()
     place_zones(*m_templates[selected]);
     for (i = 0; i < m_map.get_levels(); ++i)
         create_zones(m_templates[selected], i);
+    if (extension())
+        prepareKindCounts();
     paintZoneTerrain();
     for (i = 0; i < m_zones.size(); ++i) {
         slot = m_zones[i]->get_definition();
@@ -10045,79 +10324,10 @@ bool type_random_map_generator::make_map()
     return true;
 }
 
-// The generator writes these fields in order at the start of the map.
-//
-//   format number      EMapFormatVersion for the requested edition
-//   map layout         1, size, underground flag
-//   name               "Random Map"
-//   description        template, seed, size, levels, players, water and
-//                      monsters, the edition, who is human and their towns
-//   difficulty         normal, followed from AB onward by a level cap of 0
-//   8 players          who may be human and who may play at all, the town
-//                      types allowed (two bytes from AB), the main town if
-//                      any, and the hero fields left empty
-//   -1, -1             the standard victory and loss conditions
-//   teams              0, or their number and each player's team
-//   heroes             one bit per hero (fewer in RoE), then extra zero
-//                      bytes (4 in AB, 5 in Shadow of Death)
-//   reserved           31 zero bytes in every edition
-//   artifacts          from AB onward, a mask disables combination
-//                      artifacts and their parts, Armageddon's Blade and
-//                      the Vial of Dragon Blood
-//   Shadow of Death    no spells or skills disabled, no hero customized
-//
-// A player may be human if a human zone with a main town is theirs and the
-// request has room: human seats beyond the requested humans become computer
-// seats, from the last colour down, fixed humans excepted. The players are
-// then counted again from what is written; with no team count given each
-// player is a team, and with no computers there are at least two human
-// teams.
-void type_random_map_generator::write_header(TAbstractFile* outfile)
+// The game's own description.
+std::string type_random_map_generator::describe() const
 {
-    // HD+'s map description shows a seed drawn near the real one (one
-    // number more from the sequence); the real one is hidden after the
-    // description's end.
-    if (m_hdPlusRules) {
-        m_hiddenSeed = m_randomSeed;
-        m_randomSeed = platform::msvcRand() % (RMG_SHOWN_SEED_FARTHEST - RMG_SHOWN_SEED_NEAREST + 1)
-            + (m_hiddenSeed - RMG_SHOWN_SEED_FARTHEST);
-    }
-
     i32 index;
-    if (m_mirrored) {
-        for (index = MIRROR_COPIES * (m_humanPlayerCount + m_computerPlayerCount) - 1;
-             index >= 0; --index)
-            m_townChoices[index] = m_townChoices[index / MIRROR_COPIES];
-    }
-
-    // A map version other than the three would leave the format number
-    // unset. The game and the editor only ask for these three.
-    EMapFormatVersion version;
-    switch (m_mapVersion) {
-    case RMG_MAP_RESTORATION_OF_ERATHIA:
-        version = MAP_FORMAT_RESTORATION_OF_ERATHIA;
-        break;
-    case RMG_MAP_ARMAGEDDONS_BLADE:
-        version = MAP_FORMAT_ARMAGEDDONS_BLADE;
-        break;
-    case RMG_MAP_SHADOW_OF_DEATH:
-        version = MAP_FORMAT_SHADOW_OF_DEATH;
-        break;
-    }
-    write_long(outfile, static_cast<i32>(version));
-
-    write_char(outfile, 1);
-
-    write_long(outfile, m_map.get_width());
-
-    write_char(outfile, writtenLevels() > MAP_LEVELS_SURFACE_ONLY);
-
-    std::string mapName(m_mapName);
-    if (mapName.empty())
-        mapName = language::Tr("random_map.name");
-    write_long(outfile, mapName.length());
-    outfile->write(mapName.c_str(), mapName.length());
-
     // Retail bug: nothing bounds the description: a long template name, or
     // eight human seats each with a chosen town, wrote past the 500 bytes
     // Complete has here (sprintf, then unbounded appends). A translation can
@@ -10182,18 +10392,141 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
                 language::Tr(g_rmgTownNames[m_hdPlusRules ? m_townChoices[index] : index]));
         }
     }
+    return description;
+}
 
+// H3.RMGDescription.dll loads ten keys through ERA at 0x10002E80.
+// The template string and six numbers at 0x10003550 are interleaved
+// with the name of the water setting. Interpret only the supplied
+// substitutions, so a translation never controls a printf call.
+std::string type_random_map_generator::describe(const TRmgNames& names) const
+{
+    static const char* const waters[] = {
+        "RMGDescription.water_none", "RMGDescription.water_normal", "RMGDescription.water_islands"
+    };
+    static const char* const editions[] = {
+        "RMGDescription.original_map", "RMGDescription.first_expansion", "RMGDescription.second_expansion"
+    };
+    i32 index, humans = 0;
+    for (index = 0; index < kNumPlayers; ++index)
+        humans += m_fixedHumanPlayers[index] != 0;
+    const std::string fields[] = {
+        m_templateName, std::to_string(m_randomSeed), std::to_string(m_map.get_width()),
+        std::to_string(writtenLevels()), std::to_string(humans), std::to_string(m_humanPlayerCount - humans),
+        names.text(waters[m_waterContent.index()]), std::to_string(m_monsterStrength.descriptionLevel())
+    };
+    std::string text;
+    u32 next = 0;
+    for (const char* p = names.text("RMGDescription.map_creation"); *p; ++p) {
+        if (*p == '%' && p[1] == '%')
+            text += *++p;
+        else if (*p == '%' && (p[1] == 's' || p[1] == 'i' || p[1] == 'd') && next < sizeof(fields) / sizeof(fields[0])) {
+            text += fields[next++];
+            ++p;
+        } else
+            text += *p;
+    }
+    const std::string separator = names.text("RMGDescription.separator");
+    // write_header uses the WoG format only with the generator extension.
+    if (m_mapVersion >= RMG_MAP_RESTORATION_OF_ERATHIA && m_mapVersion <= RMG_MAP_SHADOW_OF_DEATH)
+        text += separator + names.text(extension() ? "RMGDescription.third_expansion" :
+                                      editions[m_mapVersion - RMG_MAP_RESTORATION_OF_ERATHIA]);
+    for (index = 0; index < kNumPlayers; ++index) {
+        if (m_fixedHumanPlayers[index])
+            text += separator + names.players[index] + names.text("RMGDescription.is_human");
+        if (m_townChoices[index] != eTownNeutral)
+            text += separator + names.players[index] + names.text("RMGDescription.town_choice")
+                + names.towns[m_townChoices[index] + 1];
+    }
+    return text;
+}
+
+// The generator writes these fields in order at the start of the map.
+//
+//   format number      EMapFormatVersion for the requested edition
+//   map layout         1, size, underground flag
+//   name               "Random Map"
+//   description        template, seed, size, levels, players, water and
+//                      monsters, the edition, who is human and their towns
+//   difficulty         normal, followed from AB onward by a level cap of 0
+//   8 players          who may be human and who may play at all, the town
+//                      types allowed (two bytes from AB), the main town if
+//                      any, and the hero fields left empty
+//   -1, -1             the standard victory and loss conditions
+//   teams              0, or their number and each player's team
+//   heroes             one bit per hero (fewer in RoE), then extra zero
+//                      bytes (4 in AB, 5 in Shadow of Death)
+//   reserved           31 zero bytes in every edition
+//   artifacts          from AB onward, a mask disables combination
+//                      artifacts and their parts, Armageddon's Blade and
+//                      the Vial of Dragon Blood
+//   Shadow of Death    no spells or skills disabled, no hero customized
+//
+// A player may be human if a human zone with a main town is theirs and the
+// request has room: human seats beyond the requested humans become computer
+// seats, from the last colour down, fixed humans excepted. The players are
+// then counted again from what is written; with no team count given each
+// player is a team, and with no computers there are at least two human
+// teams.
+void type_random_map_generator::write_header(TAbstractFile* outfile)
+{
+    // HD+'s map description shows a seed drawn near the real one (one
+    // number more from the sequence); the real one is hidden after the
+    // description's end.
+    if (m_hdPlusRules) {
+        m_hiddenSeed = m_randomSeed;
+        m_randomSeed = g_rmgDraw() % (RMG_SHOWN_SEED_FARTHEST - RMG_SHOWN_SEED_NEAREST + 1)
+            + (m_hiddenSeed - RMG_SHOWN_SEED_FARTHEST);
+    }
+
+    i32 index;
+    if (m_mirrored) {
+        for (index = MIRROR_COPIES * (m_humanPlayerCount + m_computerPlayerCount) - 1;
+             index >= 0; --index)
+            m_townChoices[index] = m_townChoices[index / MIRROR_COPIES];
+    }
+
+    // A map version other than the three would leave the format number
+    // unset. The game and the editor only ask for these three.
+    EMapFormatVersion version;
+    switch (m_mapVersion) {
+    case RMG_MAP_RESTORATION_OF_ERATHIA:
+        version = MAP_FORMAT_RESTORATION_OF_ERATHIA;
+        break;
+    case RMG_MAP_ARMAGEDDONS_BLADE:
+        version = MAP_FORMAT_ARMAGEDDONS_BLADE;
+        break;
+    case RMG_MAP_SHADOW_OF_DEATH:
+        // WoG patches the format at 0x54A1D4 in the running game. The
+        // rest of its header still follows the Shadow of Death layout.
+        version = extension() ? MAP_FORMAT_WAKE_OF_GODS : MAP_FORMAT_SHADOW_OF_DEATH;
+        break;
+    }
+    write_long(outfile, static_cast<i32>(version));
+
+    write_char(outfile, 1);
+
+    write_long(outfile, m_map.get_width());
+
+    write_char(outfile, writtenLevels() > MAP_LEVELS_SURFACE_ONLY);
+
+    std::string mapName(m_mapName);
+    if (mapName.empty())
+        mapName = language::Tr("random_map.name");
+    write_long(outfile, mapName.length());
+    outfile->write(mapName.c_str(), mapName.length());
+
+    std::string description = g_rmgNames ? describe(*g_rmgNames) : describe();
     // HD+ hides the real seed after the description's end: its eight
     // nibbles as bytes 0 to 15, the lowest first, then a zero byte.
-    std::string written(description);
     if (m_hdPlusRules) {
         for (i32 nibble = 0; nibble < RMG_HIDDEN_SEED_NIBBLES; ++nibble)
-            written += static_cast<char>(
+            description += static_cast<char>(
                 (m_hiddenSeed >> (RMG_NIBBLE_BITS * nibble)) & RMG_NIBBLE_MASK);
-        written += '\0';
+        description += '\0';
     }
-    write_long(outfile, static_cast<i32>(written.size()));
-    outfile->write(written.data(), written.size());
+    write_long(outfile, static_cast<i32>(description.size()));
+    outfile->write(description.data(), description.size());
 
     write_char(outfile, GAME_DIFFICULTY_NORMAL);
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -10277,7 +10610,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     m_computerPlayerCount = 0;
     // Retail bug: a seat with both flags counts only as human but enters
     // both team draws. When teams are assigned, the computer draw can run
-    // out of places and take rand() % 0. This needs a template that gives
+    // out of places and take g_rmgDraw() % 0. This needs a template that gives
     // one player a human and a computer zone. The game has none.
 
     for (index = 0; index < kNumPlayers; ++index) {
@@ -10470,7 +10803,7 @@ static void assignRmgTeams(
                 ++count;
         }
 
-        count = platform::msvcRand() % count;
+        count = g_rmgDraw() % count;
         for (team = 0; team < teamCount; ++team) {
             if (playersPerTeam[team] > 0 && --count < 0)
                 break;
@@ -10642,7 +10975,7 @@ THeroID type_random_map_generator::pick_hero()
     if (!available)
         return eHeroNone;
 
-    available = platform::msvcRand() % available;
+    available = g_rmgDraw() % available;
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
         hero = RMG_PRISON_HERO_COUNT;
     else
@@ -10674,7 +11007,7 @@ THeroID type_random_map_generator::pick_unreserved_hero()
     if (!available)
         return eHeroNone;
 
-    available = platform::msvcRand() % available;
+    available = g_rmgDraw() % available;
     for (hero = 0; hero < kNumHeroes; ++hero) {
         if (!m_disabledHeroes[hero] && !m_reservedHeroes[hero]) {
             if (available == 0)
@@ -10749,10 +11082,10 @@ bool type_random_map_generator::placeQuestGroup(
     for (index = 0; index < m_zones.size(); ++index) {
         sharedZone = m_zones[index];
         if (sharedZone->get_zone_distance() == 1)
-            sharedZone->set_zone_distance(RMG_QUEST_ADJACENT_ZONE_SCORE + platform::msvcRand() % RMG_QUEST_DISTANCE_SCALE);
+            sharedZone->set_zone_distance(RMG_QUEST_ADJACENT_ZONE_SCORE + g_rmgDraw() % RMG_QUEST_DISTANCE_SCALE);
         else
             sharedZone->set_zone_distance(sharedZone->get_zone_distance()
-                * RMG_QUEST_DISTANCE_SCALE + platform::msvcRand() % RMG_QUEST_DISTANCE_SCALE);
+                * RMG_QUEST_DISTANCE_SCALE + g_rmgDraw() % RMG_QUEST_DISTANCE_SCALE);
     }
     for (index = 0; index < m_zones.size(); ++index) {
         sharedZone = m_zones[index];
@@ -10796,9 +11129,11 @@ bool type_random_map_generator::create_quest(t_quest_artifact* object)
     i32 available = 0;
     i32 index;
     type_seer_hut* seerHut = object->get_seer();
-    // Only treasure-class artifacts.
+    // Only treasure-class artifacts, with the mods no part of a combination (0x54B9C0).
     for (index = 0; index < kNumArtifacts; ++index) {
         if (akArtifactTraits[index].m_disabled)
+            continue;
+        if (extension() && akArtifactTraits[index].m_targetCombo != NO_ARTIFACT_COMBINATION)
             continue;
         if (!m_usedQuestArtifacts[index] && (akArtifactTraits[index].m_class & ArtifactClassTreasure))
             ++available;
@@ -10807,9 +11142,11 @@ bool type_random_map_generator::create_quest(t_quest_artifact* object)
         m_questArtifactPoolLow = true;
     if (!available)
         return false;
-    available = platform::msvcRand() % available;
+    available = g_rmgDraw() % available;
     for (index = 0; index < kNumArtifacts; ++index) {
         if (akArtifactTraits[index].m_disabled)
+            continue;
+        if (extension() && akArtifactTraits[index].m_targetCombo != NO_ARTIFACT_COMBINATION)
             continue;
         if (!m_usedQuestArtifacts[index] && (akArtifactTraits[index].m_class & ArtifactClassTreasure)
             && available-- <= 0)

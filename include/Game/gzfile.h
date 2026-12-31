@@ -15,6 +15,7 @@ public:
     };
     TGzFile(const char* path, const char* mode);
     ~TGzFile();
+    bool close();
     virtual u32 read(void* data, u32 size);
     virtual u32 write(const void* data, u32 size);
     void* m_file;

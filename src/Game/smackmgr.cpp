@@ -2,6 +2,7 @@
 // The two codecs keep separate playback state.
 
 #include "platform.h"
+#include <limits.h>
 #include <string>
 #include <string.h>
 
@@ -14,6 +15,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "era_menu_list.h"
 #include "mousemgr.h"
 #include "prefs.h"
 #include "resourcemanager_archive.h"
@@ -256,11 +258,18 @@ void VideoNextFrame()
         if (!BinkManager::playingBINK.paused)
             BinkManager::NextBinkFrame();
     }
+    Era::lowerMenuList();
     insideNextFrame = 0;
 }
 
 void VideoDrawCurrentFrame()
 {
+    // Open draws a modal dialog before the window manager links it above
+    // the menu. A paused or absent video has no frame to repaint. Lifting
+    // the menu here would paint its notifications over the new dialog.
+    if (!VideoPlaying())
+        return;
+    Era::liftMenuList();
     if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
         if (!SmackManager::g_playingSmackState.m_paused)
             SmackManager::DrawCurrentSmackFrame();
@@ -269,6 +278,7 @@ void VideoDrawCurrentFrame()
         if (!BinkManager::playingBINK.paused)
             BinkManager::DrawCurrentBinkFrame();
     }
+    Era::lowerMenuList();
 }
 
 void VideoPause()
@@ -440,46 +450,92 @@ static platform::FileHandle OpenDiscArchive(const char* name)
     return platform::openForReading(gHDOptions.DataPath(path.c_str()).c_str());
 }
 
-bool LoadAnimHeaders()
+// VID directories supply a start offset. SND rows also specify a length.
+static bool fitsMediaArchive(const AnimHeaderStruct&, u32 available)
 {
-    u32 nread;
+    return available > 0;
+}
 
-    AnimFile = OpenDiscArchive("heroes3.vid");
-    if (AnimFile != platform::noFile) {
-        platform::readFile(AnimFile, &numAnim, sizeof(numAnim), &nread);
-        AnimHeader = new AnimHeaderStruct[numAnim + 2];
-        platform::readFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread);
-    } else {
-        AnimFile = NULL;
+static bool fitsMediaArchive(const SoundHeaderStruct& sound, u32 available)
+{
+    return sound.size >= 0 && u32(sound.size) <= available;
+}
+
+// The SND and VID files both start with a four-byte count. Check that the
+// whole index fits in the file before allocating an array for it.
+template<class Entry>
+static bool readMediaIndex(platform::FileHandle file, Entry*& index, i32& count)
+{
+    const u32 size = platform::seekFile(file, 0, platform::seekEnd);
+    platform::seekFile(file, 0, platform::seekBegin);
+    u32 bytes;
+    i32 entries;
+    if (size > INT_MAX || size < sizeof(entries)
+        || !platform::readFile(file, &entries, sizeof(entries), &bytes)
+        || bytes != sizeof(entries) || entries <= 0
+        || u32(entries) > (size - sizeof(entries)) / sizeof(Entry))
+        return false;
+    Entry* data = new Entry[entries];
+    const u32 length = entries * sizeof(Entry);
+    if (!platform::readFile(file, data, length, &bytes) || bytes != length) {
+        delete[] data;
+        return false;
     }
+    for (i32 i = 0; i < entries; ++i) {
+        const Entry& entry = data[i];
+        if (!memchr(entry.filename, 0, sizeof(entry.filename)) || entry.offset < 0
+            || u32(entry.offset) < sizeof(entries) + length || u32(entry.offset) > size
+            || !fitsMediaArchive(entry, size - entry.offset)) {
+            delete[] data;
+            return false;
+        }
+    }
+    index = data;
+    count = entries;
+    return true;
+}
+
+static void mediaOpenError(i32 message, i32 title)
+{
+    if (GameText)
+        platform::showNotice(NULL, (*GameText)[message], (*GameText)[title], platform::noticePlain);
+}
+
+static bool LoadAnimHeaders()
+{
+    // The disc's archive may be missing or damaged.
+    AnimFile = OpenDiscArchive("heroes3.vid");
+    if (AnimFile != platform::noFile && !readMediaIndex(AnimFile, AnimHeader, numAnim)) {
+        platform::closeFile(AnimFile);
+        AnimFile = platform::noFile;
+    }
+    if (AnimFile == platform::noFile)
+        AnimFile = NULL;
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         g_expansionVideoFile = platform::openForReading("data\\h3ab_ahd.vid");
         if (g_expansionVideoFile == platform::noFile) {
-            platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], platform::noticePlain);
+            g_expansionVideoFile = NULL;
+            mediaOpenError(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR, GENERAL_TEXT_VIDEO_FILE_ERROR);
             return false;
         }
-        platform::readFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread);
-        g_armageddonSmackIndex = new AnimHeaderStruct[g_armageddonSmackEntryCount + 2];
-        platform::readFile(g_expansionVideoFile, g_armageddonSmackIndex, sizeof(AnimHeaderStruct) * g_armageddonSmackEntryCount, &nread);
+        if (!readMediaIndex(g_expansionVideoFile, g_armageddonSmackIndex, g_armageddonSmackEntryCount))
+            return false;
     }
 
     g_installedVideoFile = platform::openForReading("data\\Video.vid");
     if (g_installedVideoFile == platform::noFile) {
-        platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], platform::noticePlain);
+        g_installedVideoFile = NULL;
+        mediaOpenError(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR, GENERAL_TEXT_VIDEO_FILE_ERROR);
         return false;
     }
-    platform::readFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread);
-    g_installedSmackIndex = new AnimHeaderStruct[g_installedSmackCount + 2];
-    platform::readFile(g_installedVideoFile, g_installedSmackIndex, sizeof(AnimHeaderStruct) * g_installedSmackCount, &nread);
-    return true;
+    return readMediaIndex(g_installedVideoFile, g_installedSmackIndex, g_installedSmackCount);
 }
 
 void DeleteAnimHeaders()
 {
+    g_installedSmackCount = g_armageddonSmackEntryCount = numAnim = 0;
     if (AnimHeader) {
         delete[] AnimHeader;
         AnimHeader = NULL;
@@ -494,45 +550,49 @@ void DeleteAnimHeaders()
     }
 }
 
-bool LoadSoundHeaders()
+static bool LoadSoundHeaders()
 {
-    u32 nread;
-
     SoundFile = platform::openForReading("data\\heroes3.snd");
     if (SoundFile == platform::noFile) {
-        platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], platform::noticePlain);
+        mediaOpenError(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR, GENERAL_TEXT_SOUND_FILE_ERROR);
         return false;
     }
-    platform::readFile(SoundFile, &numSound, sizeof(numSound), &nread);
-    SoundHeader = new SoundHeaderStruct[numSound + 2];
-    platform::readFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread);
+    if (!readMediaIndex(SoundFile, SoundHeader, numSound))
+        return false;
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         SoundFileCD = platform::openForReading("data\\h3ab_ahd.snd");
         if (SoundFileCD == platform::noFile) {
-            platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], platform::noticePlain);
+            mediaOpenError(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR, GENERAL_TEXT_SOUND_FILE_ERROR);
             return false;
         }
-        platform::readFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread);
-        SoundHeaderCD = new SoundHeaderStruct[numSoundCD + 2];
-        platform::readFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread);
+        if (!readMediaIndex(SoundFileCD, SoundHeaderCD, numSoundCD))
+            return false;
     }
 
     g_discSoundFile = OpenDiscArchive("heroes3.snd");
-    if (g_discSoundFile != platform::noFile) {
-        platform::readFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread);
-        g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
-        platform::readFile(g_discSoundFile, g_discSoundHeaders,
-            sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread);
+    if (g_discSoundFile != platform::noFile
+        && !readMediaIndex(g_discSoundFile, g_discSoundHeaders, g_discSoundEntryCount)) {
+        platform::closeFile(g_discSoundFile);
+        g_discSoundFile = platform::noFile;
     }
     return true;
 }
 
+bool OpenGameMedia()
+{
+    if (LoadAnimHeaders() && LoadSoundHeaders())
+        return true;
+    VideoShutDown();
+    DeleteAnimHeaders();
+    DeleteSoundHeaders();
+    return false;
+}
+
 void DeleteSoundHeaders()
 {
+    numSound = numSoundCD = g_discSoundEntryCount = 0;
     if (SoundFile != platform::noFile) {
         platform::closeFile(SoundFile);
         SoundFile = platform::noFile;
@@ -700,6 +760,7 @@ void NextSmackerFrame()
         smk = SmackManager::g_playingSmackState.m_smack2;
     SmackManager::needsUpdate = smk && SmackManager::PlayingSmacker && !platform::frameIsEarly(smk) && SmackManager::g_playingSmackState.m_advance;
     if (SmackManager::needsUpdate && !SmackManager::g_playingSmackState.m_paused) {
+        Era::liftMenuList();
         platform::decodeFrame(smk);
         if (platform::movieFrame(smk) < platform::movieFrames(smk) - 1) {
             platform::nextFrame(smk);

@@ -363,6 +363,10 @@ extern THDOptions gHDOptions;
 // Start-up after Load: HD's texts and the resource folders. Called once from
 // AppMain.
 void HDStartUp();
+// The picture of a button of the queue layout, counted from zero. A mod of
+// ERA has narrower buttons under HD's names (icm001q.def), and its pictures
+// come first while the rules run, so HD's have a second name of their own.
+std::string HDQueueButton(i32 which);
 
 class widget;
 // Move a menu's button or sign to the place the edition gives it

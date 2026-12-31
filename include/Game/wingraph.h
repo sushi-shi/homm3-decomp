@@ -29,6 +29,8 @@ class TPalette24;
 
 extern TPalette16* gPlayerPalette;
 extern TPalette24* gPlayerPalette24;
+// For the picture that a mod has in place of that one.
+void SetPlayerPaletteColors(const char* picture, i32 whichPlayer);
 
 // wingraph.cpp copies one player's 32 colors to either palette format.
 // Buttons, icons and bitmap borders set both representations together.

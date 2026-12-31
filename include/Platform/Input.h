@@ -117,6 +117,7 @@ enum InputKind {
     inputMiddleDown,    // x, y
     inputMiddleUp,      // x, y
     inputWheel,         // x, y, notches
+    inputText,          // typed; from an input method (followInputMethod)
     inputFocusGained,   // the window has the keyboard
     inputFocusLost,
     inputMenuCommand,   // command; no system draws the menu yet (Window.h)
@@ -156,6 +157,11 @@ bool PLATFORM_CALL isKeyDown(Key key);
 enum Button { buttonLeft, buttonRight, buttonMiddle };
 bool PLATFORM_CALL isButtonDown(Button button);
 
+// What the last press of a key wrote if it was a digit or the point of the
+// keypad with Num Lock on, or 0. The game knows these keys by the numbers of
+// the cursor keys beside them.
+char PLATFORM_CALL keypadCharacter(Key key);
+
 // For the game's test driver (testdriver.cpp): the event comes next after
 // those that wait, as if the player had done it. From the first one on, or
 // from shutOutInput on, the window's own input no longer reaches the game.
@@ -169,6 +175,11 @@ struct ScreenPoint {
 
 // The pointer's place on the game's screen.
 ScreenPoint PLATFORM_CALL pointerPosition();
+
+// While the player writes a text, the system's input method may take the
+// keys for a word that it composes, and bring the word's characters as
+// inputText. It shows the word at the place on the game's screen.
+void PLATFORM_CALL followInputMethod(bool on, ScreenPoint place);
 
 }
 

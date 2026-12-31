@@ -44,7 +44,8 @@ bool PickArtifactForSlot(i32 x, i32 y, hero& owner, TArtifactSlot slot);
 // other parts are all in the backpack offers to assemble the
 // combination there, a combination offers to come apart into free
 // places, anything else is shown as the game shows it. Returns whether
-// the backpack changed.
-bool BackpackRightClick(hero& owner, i32 index);
+// the backpack changed. The hero's own screen and a meeting of heroes
+// describe and assemble some items differently under the rules.
+bool BackpackRightClick(hero& owner, i32 index, bool ownScreen);
 
 #endif

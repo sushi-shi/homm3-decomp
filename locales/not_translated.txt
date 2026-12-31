@@ -62,7 +62,7 @@ command\.cpp	(Obstacle name: %s, owner: %d, visible:%s|true|false)	the debugger'
 advmgr\.cpp	FPS: %10\.2f	the frame counter, which a debugging key shows
 language\.cpp	English	the name of the language in its own words
 
-# The HD edition (docs/hd-mod.md). Its texts are in its own language files.
+# The HD edition (docs/hd-menus.md). Its texts are in its own language files.
 .*	<HDText\(("[^"]*",)?	the key of a text in the HD edition's language file, and the English for a file without it
 .*	<HDTextNumber\(	the key of a number in the HD edition's language file
 hdheropicker\.cpp	<AddLabel\(\w+,( "[^"]*",)?	the key of a text in the HD edition's language file, and the English for a file without it
@@ -73,7 +73,8 @@ hdtext\.cpp	(#en\.ini|Lang\\|Version|CodePage|Plural2|GENRLTXT\.RUS)	settings an
 hdtext\.cpp	A[Aa]\S+	the nearest Latin letters of other letters
 hdini\.cpp	0123456789ABCDEF	the digits of a number
 (artifactpicture|mousemgr)\.cpp	def\.SpScrArt	a setting of the HD edition's packs
-hdscenario\.cpp	(Random|XL|XL\+U|\{\[hota\]\}|Templates)	sizes, marks and sections of the template files, and the folder of random maps
+hdscenario\.cpp	(Random|XL|XL\+U|XH|XH\+U|\{\[hota\]\}|Templates)	sizes, marks and sections of the template files, and the folder of random maps
+screengeometry\.cpp	HOMM3_INPUT_REPLAY	an environment variable
 drawing\.cpp	(Lava|LvSt|SgIn)	the first letters of the names of obstacle pictures
 smackmgr\.cpp	CD Data\\	a folder of the HD edition
 events\.cpp	BATTLE(\.tmp)?	the name of the saved game before a battle, which the HD launcher and players know
@@ -84,3 +85,26 @@ test(driver|setup)\.cpp	(?s:.*)	the test driver's script words and its log
 singleselectionwindow\.cpp	GAME_BEGIN	the name of the saved game of a start, a file players look for
 singleselectionwindow\.cpp	(no random map from the seed %d: %s|the random map generator)	the port's own report (include/Platform/Report.h)
 font\.cpp	[A-Z_]{4}	the first letters of the fonts' names
+
+# ERA and its mods. What the mods show is in their own language files (era_language.h).
+era(_\w+)?\.cpp	(?s:.*)	ERA's keys and files, lines of era.log, and messages of games with ERA, in English in every language
+.*	<Era::report\(	lines of era.log
+.*	<Era::(modText|findModText|modNumber|moduleSetting)\(	keys of the mods' language files and settings
+.*	<Era::havePicture\(	era.log: which window lacks a picture
+rmg\.cpp	RMGDescription\.\w+	keys of the mods' language files
+singleselectionwindow\.cpp	XXL\.rmcHint\.%d	keys of the mods' language files
+(kb|kbwin)\.cpp	(RMG: missing object resources|Cannot open the selected ERA profile\..*|The selected scripts could not start\..*|ERA startup error)	ERA cannot start: English, before the texts of the mods are there
+advmgr\.cpp	[A-Z][a-z]+( [Oo]f)?( [A-Z][\w-]+)*	the creature banks and the Mithril of WoG, in English in every language
+(events|overview|resourcedisplay)\.cpp	(Mithril|Your total available mithril)	the Mithril of WoG, in English in every language
+creaturetype\.cpp	(Teleportation|Flies)\. .*	abilities of creatures in games with ERA, in English in every language
+events\.cpp	(Hire this band for %d gold\?|These troops wish to join you\. Accept\?)	a message of games with ERA, in English in every language
+(hero|levelupwindow|mainmenu)\.cpp	(?s:\s*(\(Click the icon for training\)|Your hero (may learn either|has learned) .*|ERA\.BattleQueue requires .*))	a message of games with ERA, in English in every language
+(game|kb)\.cpp	Zutorial\.tut	a file of WoG
+kb\.cpp	(ZVSSVETA|NWCGRAIL)	cheat codes
+font\.cpp	(top|bottom|mirror|block)	how a picture stands in a line of text
+overview\.cpp	\.bmp	the end of a file name
+(resourcemanager|filepicture|soundmgr)\.cpp	(Mods|\\Data)\\.*	folders of the mods
+resourcemanager\.cpp	[\w ]+\.(pac|zip)	archives of the mods
+resourcemanager\.cpp	(Secondary Skills Scrolling|Difficulty Mod|Mixed Neutrals|ERA Scripts|TrainerX|WoG( Fix Lite| Scripts)?|Game Enhancement Mod|Spells Description|BattleQueue|Random wallpaper|10SSkills|Advanced Classes Mod)	folders of the mods
+resourcemanager\.cpp	(acskil|secsk|tenscr|heroscr)	how the names of pictures begin
+modpicture\.cpp	(?s:.*)	names of pictures in the mods' archives, and the parts of a PNG file
