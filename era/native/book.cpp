@@ -59,6 +59,51 @@ const char* __cdecl contentName(void* session, const char* path, unsigned index)
     return found && index < found->rows.size() ? std::next(found->rows.begin(),index)->first.c_str() : nullptr;
 }
 
+const UnitRow* __cdecl unit(void* session, int id)
+{
+    const Book* b = book(session);
+    if (!b)
+        return nullptr;
+    auto it = b->data.roster.find(id);
+    return it == b->data.roster.end() ? nullptr : &it->second;
+}
+
+const UnitAppearance* __cdecl appearance(void* session, int id)
+{
+    const Book* b = book(session);
+    if (!b)
+        return nullptr;
+    auto it = b->data.appearances.find(id);
+    return it == b->data.appearances.end() ? nullptr : &it->second;
+}
+
+const TownPanorama* __cdecl townScreen(void* session, int faction)
+{
+    const Book* b = book(session);
+    if (!b)
+        return nullptr;
+    auto it = b->data.townScreens.find(faction);
+    return it == b->data.townScreens.end() ? nullptr : &it->second;
+}
+
+const SiteShape* __cdecl bankSite(void* session, unsigned index)
+{
+    const Book* b = book(session);
+    return b && index < b->data.bankSites.size() ? &b->data.bankSites[index] : nullptr;
+}
+
+const Landmark* __cdecl landmark(void* session, unsigned index)
+{
+    const Book* b = book(session);
+    return b && index < b->data.landmarks.size() ? &b->data.landmarks[index] : nullptr;
+}
+
+const WanderingPool* __cdecl wanderers(void* session)
+{
+    const Book* b = book(session);
+    return b && b->data.wanderers.count ? &b->data.wanderers : nullptr;
+}
+
 int __cdecl handles(void* session, int event)
 {
     const Book* b = book(session);
@@ -130,7 +175,7 @@ int __cdecl combine(void* session, int event, const void* input, unsigned length
 
 const NativeGame* interface()
 {
-    static const NativeGame game{handles,service,combine,action,attach,selected,providerName,settings,contentText,contentName};
+    static const NativeGame game{handles,service,combine,action,attach,selected,providerName,settings,contentText,contentName,unit,appearance,wanderers,townScreen,bankSite,landmark};
     return &game;
 }
 
@@ -206,6 +251,8 @@ void development(Book&);
 
 void Book::link()
 {
+    for (const auto& [id, name] : data.requiredUnits)
+        Rules::require(data.roster.count(id), "disabled creature " + name);
     development(*this);
     // Highest priority first. Ties follow stable feature identity and
     // declaration order, independent of how the user sorted a profile.

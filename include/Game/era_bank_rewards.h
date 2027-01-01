@@ -18,6 +18,7 @@ struct ExportRecord;
 void loadBankPrizes(int kind, int state);
 void exportBankPrizes(ExportRecord& row, int kind, int state, const int* resources);
 void rollBankPrizes(type_creature_bank& bank, int kind, int state, int index);
+int drawnBankGrade(int index, int kind);
 const char* bankPicture(const NewmapCell& cell);
 void updateBankPicture(NewmapCell& cell);
 

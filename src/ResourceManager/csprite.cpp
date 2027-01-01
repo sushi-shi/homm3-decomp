@@ -83,6 +83,14 @@ void CSprite::AllocateSeq(i32 seqnum, i32 numFrames)
     validSeqMask[seqnum] = 1;
 }
 
+i32 CSprite::IconFrame(i32 seqnum, i32 frame) const
+{
+    const i32 count = GetNumFrames(seqnum);
+    if (frame >= count && ResourceManager::GetModPicture(get_Name(), seqnum, frame))
+        return frame;
+    return count && frame >= 0 ? frame % count : 0;
+}
+
 void CSprite::AddFrame(i32 seqnum, const char* name)
 {
     s[seqnum]->AddFrame(name);

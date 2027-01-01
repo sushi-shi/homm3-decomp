@@ -10,6 +10,8 @@
 #include "artifact.h"
 #include "creaturetype.h"
 #include "mapcell.h"
+#include "objecttype.h"
+#include "era_rule_host.h"
 #include "text.h"
 #include "kb.h"
 #include "winmgr.h"
@@ -109,6 +111,78 @@ static const CObjectType* templateFor(int kind, int subtype, int terrain = eTerr
 bool hasTemplate(int kind, int subtype)
 {
     return templateFor(kind, subtype) != NULL;
+}
+
+bool sitePicture(TAdventureObjectType kind, const SiteShape& site, TObjectType& picture)
+{
+    const int id = site.id;
+    std::string mask(site.sprite);
+    mask.replace(mask.rfind('.'), 4, ".msk");
+    if (!ResourceManager::PointToSpriteResource(site.sprite) || !ResourceManager::PointToSpriteResource(mask.c_str()))
+        return false;
+    picture.setImageName(site.sprite).setType(kind).setExtra(id).setBUnderlay(false);
+    if (picture.getWidth() < unsigned(site.width) || picture.getHeight() < unsigned(site.height) ||
+        picture.getWidth() > OBJECT_MASK_WIDTH || picture.getHeight() > OBJECT_MASK_HEIGHT)
+        return false;
+    // The top-left grid is aligned to the bottom right corner of the DEF.
+    // A closed cell has to belong to the sprite's placement mask.
+    for (int y = 0; y < site.height; ++y)
+        for (int x = 0; x < site.width; ++x) {
+            const char cell = site.cells[site.height - 1 - y][site.width - 1 - x];
+            if (cell == '.') continue;
+            if (!picture.getBCellPlaced(x, y)) return false;
+            picture.setBCellPassable(x, y, false);
+            if (cell == '@') picture.setBCellTrigger(x, y, true);
+        }
+    if (!picture.hasTrigger())
+        return false;
+    picture.setRecommendedTerrainMask(TTerrainMask().set());
+    return true;
+}
+
+bool addSiteTemplate(TAdventureObjectType kind, const SiteShape& site)
+{
+    TObjectType picture;
+    if (!sitePicture(kind, site, picture))
+        return false;
+    std::vector<CObjectType>& types = gpGame->worldMap.m_objectTypeTemplates[kind];
+    types.push_back(CObjectType(picture));
+    types.back().m_mapTypeId = -1;
+    return true;
+}
+
+// The Site library already routes hints, AI values and visits by landmark.
+// New names share that dispatch with the stock scripted buildings.
+static std::map<int, std::string> landmarkNames;
+
+const char* landmarkName(int id)
+{
+    std::map<int, std::string>::const_iterator found = landmarkNames.find(id);
+    return found == landmarkNames.end() ? NULL : found->second.c_str();
+}
+
+bool installLandmarks()
+{
+    const Rules::Api* api = Rules::active();
+    for (unsigned index = 0; ; ++index) {
+        const Landmark* place = api->game->landmark(api->session, index);
+        if (!place) return true;
+        const int id = place->site.id;
+        if (hasTemplate(PYRAMID, id) || !addSiteTemplate(PYRAMID, place->site)) {
+            report(("Cannot install " + std::string(place->name) + " with " + place->site.sprite +
+                    ". Check its sprite, mask, footprint and other landmarks.").c_str());
+            return false;
+        }
+        landmarkNames[id] = place->name;
+    }
+}
+
+void restoreLandmarks()
+{
+    if (landmarkNames.empty()) return;
+    std::vector<CObjectType>& types = gpGame->worldMap.m_objectTypeTemplates[PYRAMID];
+    types.resize(types.size() - landmarkNames.size());
+    landmarkNames.clear();
 }
 
 static void clearFootprint(NewfullMap& map, int id)

@@ -91,6 +91,7 @@ class Evaluation;
 
 struct Session {
     Catalog catalog;
+    int creatureCount = Creatures;
     struct Feature {
         Text name, header;
     };

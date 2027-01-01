@@ -5,6 +5,10 @@ functions beside it do the work. Choose the simplest way.
 
 | What changes | Start with |
 | --- | --- |
+| A new creature, its graphics, wandering encounters and dwellings | [Add a creature](tests/roster/README.md) |
+| A playable project, its art and maps | [Build a project](tests/roster/README.md#build-a-project) |
+| A new map location with hints, visits and AI valuation | [River Post](examples/river_post) |
+| A wandering army with a destination | [Order a march](tests/roster/README.md#give-a-band-a-destination) |
 | A number, a starting resource, a table of the game | [A definition or constant](#start-with-one-number) |
 | Anything that happens in the game | [A handler](#write-a-handler) |
 | A number of one feature that others can adjust | [A term](TERMS.md#adjust-an-ability) |
@@ -643,6 +647,11 @@ my_mod/
   several features set, the largest number wins. Other competing
   assignments must agree. See [the definitions](native/definitions.cpp) and
   [creature examples](rules/battle/beasts.json).
+* Put new creatures in [`roster`](tests/roster/README.md). The packer gives
+  each one a name in `C.creature` and can export the numbers and map sprites
+  to a tab-separated file with `--roster`.
+* [`townScreens`](tests/roster/README.md#change-a-town-screen) describes a faction's
+  panorama, building art, positions and click masks in drawing order.
 * A creature in `creatures` can have the gifts that the game gives to one kind
   alone: `drain`, `stare`, `lightning` and `acid` are the chances in percent of
   the Vampire Lord's, the Mighty Gorgon's, the Thunderbird's and the Rust
@@ -658,9 +667,17 @@ my_mod/
   one. They take one place and share their rank, and `shown` stands for them
   until a rule calls `hero:showSkill`. See Warfare in
   [machines.json](rules/battle/machines.json).
-* `banks` in `definitions` describes creature banks: the guards, where
-  they stand, and four levels with their prizes, see
-  [foundation.json](rules/scenario/foundation.json).
+* [`banks` and `landmarks`](tests/roster/README.md#create-a-site) add
+  named sites, with optional [random placement](tests/roster/README.md#add-a-site-to-random-maps).
+  A bank describes defenders and one to four levels with their prizes.
+  For replacements see [foundation.json](rules/scenario/foundation.json).
+  A landmark is a location with behavior in [Luau](examples/river_post/mod/rivers/post.luau).
+* [`randomTowns`](tests/roster/README.md#limit-the-factions-in-random-towns)
+  lists preferred factions for random towns on generated and authored maps.
+  The [wandering pool](tests/roster/README.md#draw-guards-and-rewards-from-the-roster)
+  can supply the generator's guards and creature rewards.
+* A named creature's [`appearance`](tests/roster/README.md#change-one-creatures-appearance)
+  can change independently of its stats and other users of the same sprite.
 * `content` in `definitions` lists rows of tables that the game reads, such
   as [the objects of the map generator](rules/world/generation.json). `place`
   is the path of a row, the other fields are its cells. Features add rows to

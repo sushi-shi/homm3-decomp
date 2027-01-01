@@ -28,12 +28,11 @@ public:
     CSpriteWidget(i32 xPos, i32 yPos, CSprite* pSprite, i32 frame)
     {
         m_sprite = pSprite;
-        m_frame = frame;
+        m_frame = pSprite->IconFrame(0, frame);
         x = xPos;
         y = yPos;
         width = pSprite->GetWidth();
         height = pSprite->GetHeight();
-        m_frame = frame % pSprite->GetNumFrames();
     }
 
     virtual i32 Main(message& msg)

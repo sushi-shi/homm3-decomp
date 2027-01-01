@@ -160,6 +160,39 @@ Use `python3 era/pack.py --plan` to see which steps are pending, or
 the local cache directory. Each build publishes its entry atomically
 after success. Concurrent builds of the same inputs share a lock.
 
+## Verification without the game UI
+
+After building the analyzer and native linker above, run these checks from
+the repository root. Choose a new directory for `--keep` on each run or
+omit it to discard the fixtures after the Python suite.
+
+```sh
+python3 -B era/tests/roster/check.py --keep build/checks
+cmake --build build/runtime --target EraIntegration
+build/runtime/EraIntegration build/checks/roster/era.pack
+```
+
+The suite checks the [authoring examples](tests/roster/README.md), capacity
+limits, disabled dependencies, linked scenarios and project resources.
+`EraIntegration` opens two selections of one pack and reads creature 1023,
+appearance overrides, wandering encounters, a town screen, a bank and a
+landmark. It sends `BandArrived` through Luau and checks the resulting
+`marchTo` command. It also checks that a mismatched host or schema is refused.
+
+For the DLL boundary, first build the game and matching 32-bit DLL as
+above. Use the same fixture with the Windows host, which uses the game's
+compiler and calling convention. This example uses the VC6 build under Wine.
+For Clang C++17 use `build/cxx17` in place of `build` for the game build only.
+
+```sh
+cmake --build build --target EraIntegration
+cp build/win32/EraLuau.dll build/src/Game/
+wine build/src/Game/EraIntegration.exe build/checks/roster/era.pack
+```
+
+[River Post](examples/river_post) shows how to package and run a new site
+on a separate installation. The regular pack and presets leave it out.
+
 ## Launcher profiles
 
 Follow [the launcher guide](../launcher/README.md) to build the UI or

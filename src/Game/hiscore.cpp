@@ -538,7 +538,7 @@ static const char* highScoreCreatureImageName(i32 index, i32 scoreType)
     i32 score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
     TCreatureType monsterType = highScoreManager::GetMonType(score, scoreType);
     CObjectType* type = gpGame->worldMap.get_type(MONSTER, monsterType);
-    return type->ImageName.c_str();
+    return type ? type->ImageName.c_str() : "avwpike.def";
 }
 
 // Build both lists up front. Only the selected list starts visible.

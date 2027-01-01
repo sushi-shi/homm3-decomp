@@ -150,7 +150,8 @@ const char* menuPicture(const char* name)
             if (havePicture("of the menus", paper.chosen, false))
                 return paper.chosen;
         }
-        return paper.wog && havePicture("of the menus", paper.wog, false) ? paper.wog : name;
+        return paper.wog && ResourceManager::ExpansionOpen() && havePicture("of the menus", paper.wog, false)
+            ? paper.wog : name;
     }
     return name;
 }

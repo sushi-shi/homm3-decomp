@@ -62,6 +62,8 @@ namespace Era {
 type_creature_bank_traits& bankTraits(i32 kind)
 {
     if (freeBank(kind)) {
+        if (type_creature_bank_traits* named = namedBank(kind))
+            return *named;
         if (type_creature_bank_traits* extra = addedBank(kind))
             return *extra;
     }

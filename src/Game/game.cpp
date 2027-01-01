@@ -25,6 +25,7 @@
 #include "era_cells.h"
 #include "era_input.h"
 #include "era_sites.h"
+#include "era_creatures.h"
 #include "era_factions.h"
 #include "era_maps.h"
 #include "era_map_selection.h"
@@ -233,9 +234,8 @@ bool generator::load(TAbstractFile* infile)
         return false;
     genType = subtype;
 
-    // ERA_DwellingsExtender 0x10006E50 and 0x100070F0 also save four
-    // full creature IDs by position. The unsigned bytes already preserve
-    // all released IDs through Dracolich and the empty slot sentinel.
+    // The byte preserves the built-in IDs and the empty slot sentinel.
+    // Once the pack is checked, Era::loadState restores any wider IDs.
     for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         type[i] = TCreatureType(read_uchar(infile));
         if (type[i] == CREATURE_ID_NONE_BYTE)
@@ -4454,7 +4454,9 @@ void game::RandomizeEvents()
                     break;
 
                 case PYRAMID:
-                    randomize_pyramid(tempCell);
+                    // A declared site owns its visit and has no spell to draw.
+                    if (!Era::landmarkName(tempCell->objectIndex))
+                        randomize_pyramid(tempCell);
                     break;
 
                 case REFUGEE_CAMP:
@@ -4644,6 +4646,9 @@ bool game::load_map(TAbstractFile& mapFile)
         !NewfullMap::canPlaySize(sMapHeader.Size)) {
         return false;
     }
+    const VictoryConditionStruct& goal = sMapHeader.m_victoryCondition;
+    if (goal.Type == eVCAccumulateCreature && !Era::checkMapUnit(goal.CreatureType))
+        return false;
 
     applyMapHeaderAvailability();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
@@ -7194,7 +7199,15 @@ TCreatureType game::GetRandomMonster(i32 minLevel, i32 maxLevel)
             monsterOk[i] = false;
     }
 
-    i32 curCount = Random(0, monsterOk.count() - 1);
+    // Keep a single draw. A pack may add to the normal map candidates
+    // or supply all seven tiers itself, including on an older map.
+    std::vector<int> extra;
+    if (Era::plugins() && Era::wanderers(minLevel, maxLevel, extra))
+        monsterOk.reset();
+    const i32 ordinary = monsterOk.count();
+    i32 curCount = Random(0, ordinary + i32(extra.size()) - 1);
+    if (!extra.empty() && curCount >= ordinary)
+        return TCreatureType(extra[curCount - ordinary]);
     for (i32 index = 0; ; ++index) {
         if (monsterOk[index]) {
             if (curCount == 0)
@@ -7467,6 +7480,10 @@ void game::ConvertObject(NewmapCell* tempCell)
         case RANDOM_MONSTER: {
             CObjectType* monsterType =
                 worldMap.get_type(MONSTER, tempCell->objectIndex);
+            if (!monsterType) {
+                worldMap.ObjectTypes.pop_back();
+                return;
+            }
             strcpy(tempText, monsterType->ImageName.c_str());
             tempCell->type = MONSTER;
             type = MONSTER;

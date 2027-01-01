@@ -3,7 +3,9 @@
 #include "findpath.h"
 #include "event_record.h"
 #include "game.h"
+#include "monframeinfo.h"
 #include "netmsg.h"
+#include "townmgr.h"
 #include "victorylossconditions.h"
 #include "same_type.h"
 #include <stddef.h>
@@ -13,6 +15,9 @@ namespace {
 // WoG hero equipment keeps Complete's 19 slots and 64 backpack entries.
 static_assert(kNumArtifactSlots == 19 && HERO_BACKPACK_CAPACITY == 64);
 static_assert(sameType<decltype(&game::readMapHeroSetups), bool (game::*)(TAbstractFile*, i32)>);
+
+// A custom panorama still uses the original building records.
+static_assert(sizeof(townObject) == 48);
 
 // A cell reference and a template reference keep their original width.
 static_assert(sizeof(NewmapCell::object_type_index) == 2);
@@ -43,6 +48,10 @@ static_assert(offsetof(VictoryConditionStruct, HeroID) == 52);
 static_assert(offsetof(LossConditionStruct, HeroID) == 28);
 
 static_assert(eCreatureNone == -1 && eTownNeutral == -1);
+// Appending rows must not move any Complete or WoG creature.
+static_assert(kNumCreatureAndSiegeWeaponTypes == 197 && kMaxCreatureRows == 1024);
+static_assert(sameType<decltype(akCreatureTypeTraits), const TCreatureTypeTraits (&)[kMaxCreatureRows]>);
+static_assert(sameType<decltype(gMonFrameInfo), const SMonFrameInfo (&)[kMaxCreatureRows]>);
 static_assert(sizeof(armyGroup) == 56);
 static_assert(sameType<decltype(armyGroup::armies), TCreatureType[7]>);
 static_assert(sameType<decltype(town::townType), i8>);

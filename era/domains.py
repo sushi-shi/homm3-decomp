@@ -348,6 +348,7 @@ SKILL = engine("Skill", "Game/secondaryskill.h", "TSecondarySkill", "eSecSkill*"
                shown="siegeBallistics=ballistics schoolOfFireMagic=fireMagic schoolOfAirMagic=airMagic "
                "schoolOfWaterMagic=waterMagic schoolOfEarthMagic=earthMagic magicScholar=scholar battleTactics=tactics "
                "battlefieldBallistics=artillery defense=armorer magicResistance=resistance")
+CREATURE_ROWS = _enums(INCLUDE / "Game/armygrp.h")["TCreatureType"]["kMaxCreatureRows"]
 CREATURE = engine(
     "Creature", "Game/armygrp.h", "TCreatureType", "eCreature*", "A creature. The commanders come twice, for the attacker "
     "and for the defender.", more="notUsed1=122 notUsed2=124 notUsed3=126 notUsed4=128 "
@@ -485,6 +486,8 @@ DWELLING = _add(Domain(
     {**_numbered(_creatures("src/Game/creaturetype.cpp", "TCreatureType gCreatureGenerator1Types")
                  + _creatures("src/Game/era_rule_roster.inc", "int dwellings")), "none": -1}))
 _follow(CREATURE, DWELLING, "", "2")
+SHARED_DWELLING = own("SharedDwelling", "A map dwelling with up to four slots.",
+                      "elementalConflux golemFactory")
 OBSTACLE = _add(Domain(
     "Obstacle", "An obstacle of the battlefield, by the file of its picture without the Ob.",
     _numbered(_plain(word) for word in _rows("src/Game/cmbtmgr.cpp", "::ObstacleInfo", r'"(?i:ob)(\w+)\.def"'))))
@@ -558,7 +561,7 @@ TOWN_DWELLING = own("TownDwelling", "A dwelling of a town by its tier, then the 
                     "tier1 tier2 tier3 tier4 tier5 tier6 tier7 upgraded1 upgraded2 upgraded3 upgraded4 upgraded5 upgraded6 "
                     "upgraded7")
 LANDMARK = own(
-    "Landmark", "A building that WoG adds to the map, a subtype of `C.object.pyramid`. The four Sphinxes ask a riddle.",
+    "Landmark", "A scripted map location. Use Site.place with its name. The four Sphinxes ask a riddle.",
     "none=-1 pyramid=0 venus=2 dwelling merchant=8 tower firstSphinx secondSphinx thirdSphinx fourthSphinx air chamber "
     "water=18 altar=20 stones shrine earth alms fire=29 hydromel academy=32 palace berserker=48 well skull market workshop "
     "cave=57 school=62 sacrifice=65 mirror")

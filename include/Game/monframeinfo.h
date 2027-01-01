@@ -29,6 +29,7 @@ struct SMonFrameInfo {
 };
 
 // The game reads the table through a constant reference.
-extern const SMonFrameInfo (&gMonFrameInfo)[kNumCreatureAndSiegeWeaponTypes];
+extern const SMonFrameInfo (&gMonFrameInfo)[kMaxCreatureRows];
+void setUnitAnimation(int id, const SMonFrameInfo& timing);
 
 #endif

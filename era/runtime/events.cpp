@@ -416,7 +416,7 @@ int measure(lua_State* L)
             else if (field == "creature" || field == "resource") {
                 int id = integer(L, -1);
                 bool unit = field == "creature";
-                require(id >= -1 && id < (unit ? int(Creatures) : int(Resources)), "invalid measurement id");
+                require(id >= -1 && id < (unit ? frame.session.creatureCount : int(Resources)), "invalid measurement id");
                 (unit ? subject.creature : subject.resource) = id + 1;
             } else fail("unknown measurement field " + Text(field));
             lua_pop(L, 1);

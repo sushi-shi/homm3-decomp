@@ -164,6 +164,11 @@
       {"name":"recovery_days","term":{"op":"add","n":28},"at":[{"on":"attribute","stat":"duration"}]}
     ]
   },
+  "emerald_surcharge": {
+    "shared": ["emerald_tower"],
+    "attributes": ["cost"],
+    "description": "Extra resources charged for previous lessons of this creature."
+  },
   "emerald_tower": {
     "media": "wog",
     "events": {
@@ -173,11 +178,13 @@
       "Ready": "tower_sacrifice.ready",
       "StackTurn": {"rule": "tower_sacrifice.ground", "priority": 9000}
     },
-    "attributes": ["cost"],
+    "attributes": ["cost", "duration"],
     "description": "Sacrifice troops and resources to improve their species everywhere, including enemy armies. Each tower acts once per month. Repeat lessons cost extra. Mithril unlocks special abilities.",
     "messages": {
       "name": "Emerald Tower",
       "unavailable": "The wizard returns next month.",
+      "returnsIn": "The wizard returns in {days:int} days.",
+      "tomorrow": "The wizard returns tomorrow.",
       "hint": "Sacrifice troops and resources to improve their entire species.",
       "shootTwice": "Shoots twice",
       "attack": "+5 Attack",

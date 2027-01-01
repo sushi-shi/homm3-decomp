@@ -349,6 +349,9 @@ public:
     {
         return u32(frame) < u32(GetNumFrames(seqnum));
     }
+    // Icon widgets wrap animation frames, except for an extra frame
+    // provided by a replacement picture outside the original sequence.
+    i32 IconFrame(i32 seqnum, i32 frame) const;
     static i32 GetSpriteType(const char* name);
     static i32 GetSequenceID(i32 type, const char* name);
     static const char* GetSequenceName(i32 type, i32 num);

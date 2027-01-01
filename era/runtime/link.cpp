@@ -167,6 +167,33 @@ Session::Session(std::vector<File> files) : game(*this)
             fail(f.name + " " + e.what());
         }
     }
+    // Resolve names before reading any references, including references in
+    // earlier features. Disabled definitions reserve names but install no rows.
+    auto extend = [&](const Text& category, const Text& section, unsigned maximum) {
+        auto& table = catalog.at(category);
+        std::set<Text> used, extra;
+        for (const auto& entry : table.names) used.insert(entry.first);
+        for (const auto& entry : table.ends) used.insert(entry.first);
+        for (const auto& [owner, node] : content)
+            for (const auto& [name, row] : node.get("definitions").get(section).fields) {
+                if (section == "banks" && row.has("kind")) continue;
+                require(used.insert(name).second, owner + " duplicate " + category + " " + name);
+                extra.insert(name);
+            }
+        int count = int(words(category).size());
+        require(count + extra.size() <= maximum, "too many " + (section == "roster" ? Text("creatures") : section));
+        for (const Text& key : extra)
+            table.names.emplace_back(key, count++);
+        for (auto& [name, value] : table.ends) {
+            if (name == "count") value = count;
+            if (name == "last") value = count - 1;
+        }
+        return count;
+    };
+    creatureCount = extend("Creature", "roster", creatureCapacity);
+    extend("Bank", "banks", 32768);
+    extend("Landmark", "landmarks", 32768);
+
     std::set<Text> keys;
     auto& exclusive = game.providers;
     std::vector<Handler> handlers;

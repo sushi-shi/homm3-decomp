@@ -76,7 +76,7 @@ void listCreatures(std::vector<HelpObject>& list)
     enum { NoTown = 10, Machines = 11, Commanders = 12 };
     enum { Walking = 1, Flying };   // the options of the first filter
     enum { Melee = 1, Shooting };   // and of the second
-    for (int id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id) {
+    for (int id = 0; id < kMaxCreatureRows; ++id) {
         const TCreatureTypeTraits& kind = akCreatureTypeTraits[id];
         // Four places in the table that the game never filled.
         if (!*text(kind.m_name) || id == CatalogCreatureNotUsed1 || id == CatalogCreatureNotUsed2 ||
@@ -348,7 +348,7 @@ void heroCard(Card& card, bool held)
     const int least[] = { who.m_1stStackLow, who.m_2ndStackLow, who.m_3rdStackLow };
     const int most[] = { who.m_1stStackHigh, who.m_2ndStackHigh, who.m_3rdStackHigh };
     for (i = 0; i < 3; ++i)
-        if (units[i] >= 0 && units[i] < kNumCreatureAndSiegeWeaponTypes && most[i] > 0)
+        if (units[i] >= 0 && units[i] < kMaxCreatureRows && most[i] > 0)
             army.icons.push_back(cardIcon("cprsmall.def", units[i] + CREATURE_PORTRAIT_FIRST_FRAME,
                                           std::string(text(akCreatureTypeTraits[units[i]].m_plural_name)) + ": " +
                                               numberText(least[i]) + "-" + numberText(most[i]),

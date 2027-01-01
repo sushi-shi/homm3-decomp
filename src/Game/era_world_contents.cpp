@@ -524,6 +524,12 @@ int objectGrade(NewmapCell& self, Call& c)
 {
     const type_creature_bank* store = bank(self);
     const int row = bankOf(self.type, self.objectIndex);
+    const int grade = store ? drawnBankGrade(self.creature_bank_info.index, row) : 0;
+    if (grade) {
+        const int* goods = bankTraits(row).m_levels[grade - 1].m_resources;
+        return number(c, memcmp(store->resources, goods, sizeof(store->resources)) ? 0 : grade);
+    }
+    // Older saves and banks outside the reward-state table have no draw recorded.
     for (int i = 0; store && row >= 0 && i < CREATURE_BANK_LEVEL_COUNT; ++i)
         if (!memcmp(store->resources, bankTraits(row).m_levels[i].m_resources, sizeof(store->resources)))
             return number(c, i + 1);
@@ -916,22 +922,42 @@ static int put(const NewmapCell& self, Call& c, bool room)
     const type_point at = squarePoint(c.id);
     if (kind <= NOTHING || kind >= ADVENTURE_OBJECT_TRAIT_COUNT || subtype < 0)
         return fault(c, "unknown kind of map object");
-    if (!selfContained(kind))
+    const bool bank = kind == CREATURE_BANK && room && knownBank(bankOf(kind, subtype));
+    if (!bank && !selfContained(kind))
         return refuse(c, "the game keeps a record for this kind, so it cannot start on open ground");
     if (!pictured(kind, subtype))
         return refuse(c, "this game has no such object or lacks its picture");
     const CObjectType* shape = gpGame->worldMap.get_type(TAdventureObjectType(kind), subtype);
     const bool water = self.GroundSet == eTerrainWater, spread = room && !fillsOneSquare(*shape);
+    NewmapCell* gate = NULL;
     for (int dy = 0; dy < shape->Height; ++dy)
         for (int dx = 0; dx < shape->Width; ++dx) {
             const unsigned bit = CObjectType::_getBitPos(dx, dy);
             if ((dx || dy) && shape->PassableMask[bit] && !shape->TriggerMask[bit] &&
                 !(spread && shape->PlacementMask[bit]))
                 continue;
-            const NewmapCell* cell = findObject(squareOf(at.x - dx, at.y - dy, at.z));
+            NewmapCell* cell = findObject(squareOf(at.x - dx, at.y - dy, at.z));
             if (!cell || !open(*cell, water))
                 return refuse(c, "something is in the way");
+            if (shape->TriggerMask[bit])
+                gate = cell;
         }
+    if (bank) {
+        NewfullMap& map = gpGame->worldMap;
+        ExtraInfoUnion data;
+        // Reserve storage before changing the board. Only a successful
+        // placement draws the level, guards and rewards.
+        if (!gate || shape->TriggerMask.count() != 1 || map.Objects.size() >= TMapObjectIndex::absent ||
+            !setUpPlaced(CREATURE_BANK, data))
+            return refuse(c, "the bank needs one entrance and a free record");
+        const unsigned count = map.Objects.size();
+        gpGame->InsertObject(at.x, at.y, at.z, CREATURE_BANK, subtype, int(data.extraInfo));
+        if (map.Objects.size() == count)
+            return refuse(c, "the map cannot hold another bank");
+        fillPlacedBank(*gate, bankOf(kind, subtype));
+        changed(false);
+        return Done;
+    }
     gpGame->InsertObject(at.x, at.y, at.z, TAdventureObjectType(kind), subtype, 0);
     changed(kind == MONSTER);
     return Done;

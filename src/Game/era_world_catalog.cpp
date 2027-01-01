@@ -36,7 +36,7 @@ extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 
 enum { NoSale = 1 };        // a price is divided by it
 static int s_sale = NoSale;
-static int s_fullPrice[kNumCreatureAndSiegeWeaponTypes];
+static int s_fullPrice[kMaxCreatureRows];
 
 int regularPrice(int unit)
 {
@@ -53,7 +53,7 @@ void setSale(int divisor)
 {
     if (divisor == s_sale)
         return;
-    for (int unit = 0; unit < kNumCreatureAndSiegeWeaponTypes; ++unit)
+    for (int unit = 0; unit < kMaxCreatureRows; ++unit)
         if (unitAvailable(unit)) {
             const int full = regularPrice(unit);
             s_fullPrice[unit] = full;
@@ -68,7 +68,7 @@ namespace World {
 
 TCreatureTypeTraits* findCreature(int id)
 {
-    return IsSiegeWeapon(TCreatureType(id)) || (id < kNumCreatureAndSiegeWeaponTypes && unitAvailable(id)) ? &creatureTable[id] : NULL;
+    return IsSiegeWeapon(TCreatureType(id)) || (id < kMaxCreatureRows && unitAvailable(id)) ? &creatureTable[id] : NULL;
 }
 
 TArtifactTraits* findArtifact(int id)
@@ -178,7 +178,7 @@ void forgetTitles()
 void restoreCatalog()
 {
     int id;
-    for (id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id) {
+    for (id = 0; id < kMaxCreatureRows; ++id) {
         TCreatureTypeTraits* unit = findCreature(id);
         if (!unit)
             continue;
@@ -203,6 +203,7 @@ void restoreCatalog()
 }
 
 int creatureId(TCreatureTypeTraits&, Call& c) { return number(c, c.id); }
+int creatureSprite(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_sprite_name); }
 int creatureName(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_name); }
 int creaturePlural(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_plural_name); }
 int creatureNameSet(TCreatureTypeTraits&, Call& c) { return text(c, TextUnit); }

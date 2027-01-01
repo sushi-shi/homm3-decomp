@@ -114,7 +114,7 @@ static const Prizes* chosen(const NewmapCell& cell)
     if (row <= 0 || (row - 1) / CREATURE_BANK_LEVEL_COUNT != kind)
         return NULL;
     const PrizeTable::const_iterator at = g_prizes.find(row - 1);
-    return at == g_prizes.end() ? NULL : &at->second;
+    return at == g_prizes.end() || !at->second.present ? NULL : &at->second;
 }
 }
 
@@ -200,6 +200,16 @@ void exportBankPrizes(ExportRecord& row, int kind, int state, const int* resourc
     }
 }
 
+// The chosen encounter is authoritative even when several levels pay
+// the same resources. Use the existing per-bank field in the rule save.
+int drawnBankGrade(int index, int kind)
+{
+    const int row = prize(index, Chosen);
+    if (row <= 0 || (row - 1) / CREATURE_BANK_LEVEL_COUNT != kind)
+        return 0;
+    return 1 + (row - 1) % CREATURE_BANK_LEVEL_COUNT;
+}
+
 void rollBankPrizes(type_creature_bank& bank, int kind, int state, int index)
 {
     if (unsigned(kind) > SHRT_MAX || unsigned(state) >= CREATURE_BANK_LEVEL_COUNT ||
@@ -213,6 +223,8 @@ void rollBankPrizes(type_creature_bank& bank, int kind, int state, int index)
         if (prize(index, Chosen))
             for (int field = 0; field < Fields; ++field)
                 keep(index, field, 0);
+        if (running())
+            keep(index, Chosen, 1 + row);
         return;
     }
     if (!installed())

@@ -258,9 +258,9 @@ void type_AI_player::calculate_demand()
     }
 
     // Replacement dwellings of ERA use the full creature table.
-    const i32 count = Era::plugins() ? kNumCreatureAndSiegeWeaponTypes : kNumCreatureTypes;
-    std::vector<type_creature_value> creatures(kNumCreatureAndSiegeWeaponTypes);
-    for (creature.type = eCreaturePikeman; creature.type < kNumCreatureAndSiegeWeaponTypes;
+    const i32 count = Era::plugins() ? Era::unitLimit() : kNumCreatureTypes;
+    std::vector<type_creature_value> creatures(Era::unitLimit());
+    for (creature.type = eCreaturePikeman; creature.type < creatures.size();
          creature.type = TCreatureType(creature.type + 1)) {
         creatures[creature.type].type = creature.type;
         creatures[creature.type].amount = 0;
@@ -759,7 +759,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (creature = eCreaturePikeman; creature < kNumCreatureAndSiegeWeaponTypes;
+    for (creature = eCreaturePikeman; creature < kMaxCreatureRows;
          creature = TCreatureType(creature + 1)) {
         prohibited[creature] = !Era::unitAvailable(creature);
         if (prohibited[creature])
@@ -1426,7 +1426,7 @@ static i32 MaxBuyableCreatures(
 
 void type_AI_player::purchase_buildings()
 {
-    bool prohibited_creatures[kNumCreatureAndSiegeWeaponTypes];
+    bool prohibited_creatures[kMaxCreatureRows];
     fill_prohibited_array(&gpGame->player[team], prohibited_creatures);
     while (purchase_building(prohibited_creatures)) {
     }

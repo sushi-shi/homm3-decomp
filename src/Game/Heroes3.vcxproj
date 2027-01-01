@@ -241,6 +241,7 @@
     <ClCompile Include="era_training.cpp" />
     <ClCompile Include="era_translation.cpp" />
     <ClCompile Include="era_turns.cpp" />
+    <ClCompile Include="era_units.cpp" />
     <ClCompile Include="era_visits.cpp" />
     <ClCompile Include="era_wallpaper.cpp" />
     <ClCompile Include="era_window.cpp" />
@@ -721,7 +722,7 @@
     </ProjectReference>
   </ItemGroup>
   <Target Name="WriteEraEvents" BeforeTargets="PrepareForBuild"
-          Inputs="$(Homm3Root)era\schema.py;$(Homm3Root)era\events.py;$(Homm3Root)era\world.py;$(Homm3Root)era\bridge.h;$(Homm3Root)era\rule_api.h;$(Homm3Root)era\domains.py;$(Homm3Root)era\rules\api\game.luau"
+          Inputs="$(Homm3Root)era\schema.py;$(Homm3Root)era\events.py;$(Homm3Root)era\world.py;$(Homm3Root)era\bridge.h;$(Homm3Root)era\rule_api.h;$(Homm3Root)era\domains.py;$(Homm3Root)include\Game\armygrp.h;$(Homm3Root)era\rules\api\game.luau"
           Outputs="$(OutDir)era\era_events.h">
     <Exec Command="&quot;$(Homm3Root)tools\vs_inputs.cmd&quot; --era &quot;$(OutDir)era&quot;" />
   </Target>

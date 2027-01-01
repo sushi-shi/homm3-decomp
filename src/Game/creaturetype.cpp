@@ -15,7 +15,7 @@
 
 namespace {
 // The loader fills in the remaining traits from CRTRAITS.TXT.
-TCreatureTypeTraits g_creatureTypeTraitsStorage[kNumCreatureAndSiegeWeaponTypes] = {
+TCreatureTypeTraits g_creatureTypeTraitsStorage[kMaxCreatureRows] = {
     { eTownCastle, 0, "pike", "cpkman.def", creatureAlive },
     { eTownCastle, 0, "halb", "chalbd.def", creatureAlive },
     { eTownCastle, 1, "lcrs", "clcbow.def", creatureShootingArmy | creatureAlive },
@@ -279,10 +279,10 @@ TCreatureTypeTraits g_creatureTypeTraitsStorage[kNumCreatureAndSiegeWeaponTypes]
 }
 
 namespace Era {
-TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
+TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows] = g_creatureTypeTraitsStorage;
 }
 
-const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
+const TCreatureTypeTraits (&akCreatureTypeTraits)[kMaxCreatureRows] = g_creatureTypeTraitsStorage;
 
 // Four-creature dwellings use one row each for elementals and golems.
 TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
@@ -416,8 +416,7 @@ i32 get_dwelling_number(TCreatureType type)
 
 bool IsBaseCreature(TCreatureType monType)
 {
-    i32 creatureIndex = get_dwelling_number(monType);
-    return creatureIndex >= 0 && creatureIndex < kNumCreatureTypesPerTown;
+    return UpgradedCreatureType(monType) != eCreatureNone;
 }
 
 bool IsSiegeWeapon(TCreatureType creature)
@@ -439,7 +438,10 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
     if (creatureIndex < 0 || creatureIndex >= kNumCreatureTypesPerTown)
         return eCreatureNone;
     TTownType townType = akCreatureTypeTraits[type].townType;
-    return gDwellingType[townType][creatureIndex + kNumCreatureTypesPerTown];
+    // A town can breed one form in both dwellings of a tier. No
+    // upgrade exists then, including for random splits of wild armies.
+    const TCreatureType next = gDwellingType[townType][creatureIndex + kNumCreatureTypesPerTown];
+    return next != type ? next : eCreatureNone;
 }
 
 TCreatureType get_base_creature(TCreatureType type)

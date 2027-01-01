@@ -188,7 +188,10 @@ local function bill(kind: W.Creature, step: Steps, option: Option, id: Lesson): 
     local price: {number} = {}
     for one = 0, mithril do
         local again = if one == resource.wood or one == resource.ore then 20 elseif C.resources.material(one) then 10 else 0
-        price[one + 1] = times:get(kind) * again
+        local previous = times:get(kind)
+        price[one + 1] = if previous == 0 or again == 0 then 0 else
+            G.measure("cost", previous * again, {of = "emerald_surcharge", creature = kind.id,
+                quantity = previous, resource = one, high = 1000000})
     end
     price[resource.gems + 1] += 7
     local fee = fees[option]
@@ -319,11 +322,18 @@ end
 
 local function spent(_: W.Hero, tower: W.Object): string?
     local last = used:get(tower)
-    return if last > 0 and (last - 1) // 28 == (W.game.day - 1) // 28 then words.unavailable() else nil
+    if last <= 0 then return nil end
+    local period = G.measure("duration", 28, {low = 1, high = 365})
+    local day = W.game.day - 1
+    if (last - 1) // period ~= day // period then return nil end
+    if period == 28 then return words.unavailable() end
+    local remaining = period - day % period
+    return if remaining == 1 then words.tomorrow() else words.returnsIn({days = remaining})
 end
 
 local function visit(hero: W.Hero, tower: W.Object, owner: W.Player): boolean
-    if spent(hero, tower) then return Site.refuse(words.unavailable()) end
+    local reason = spent(hero, tower)
+    if reason then return Site.refuse(reason) end
     local kinds = species(hero)
     if owner.human then
         if #kinds == 0 then

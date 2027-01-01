@@ -52,7 +52,7 @@ namespace Era {
 
 // A hero can have several of the first three. The Catapult comes after them.
 static const int s_type[] = {eCreatureBallista,eCreatureAmmoCart,eCreatureFirstAidTent,eCreatureCatapult};
-extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
+extern TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows];
 
 // The rules of machine_profiles.luau keep these numbers of a hero.
 static const char* const s_away[]={"machine_upgrades.ballistaAway","machine_upgrades.cartAway",

@@ -48,7 +48,7 @@ extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 
 namespace Era {
 
-static unsigned char s_influence[LuckPenalty+1][kNumCreatureAndSiegeWeaponTypes];
+static unsigned char s_influence[LuckPenalty+1][kMaxCreatureRows];
 
 // ModuleEnabled, GEM 0x10006250. Skill options default to off and
 // accept a signed decimal int. JSON booleans already read as 1 or 0.
@@ -545,7 +545,7 @@ int influence(const armyGroup* group,Influence kind,int* creature)
     int amount=0;
     for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         int unit=group->armies[i];
-        if (unsigned(unit)>=kNumCreatureAndSiegeWeaponTypes || group->numTroops[i]<=0)
+        if (unsigned(unit)>=kMaxCreatureRows || group->numTroops[i]<=0)
             continue;
         if (values[unit]>amount) {
             amount=values[unit];

@@ -10,10 +10,13 @@ namespace ResourceManager {
 void SetExpansionDirectory(const char* root);
 const char* ExpansionDirectory();
 bool OpenExpansion();
+bool ExpansionOpen();
 // The windows and pictures that the other mods bring. An archive that is not
 // installed stays closed; the window that needs it reports the missing name.
 void OpenMods();
 bool ModsOpen();
+// Test the active sound directories without playing or decoding a sample.
+bool HasSample(const char* name);
 // Skill sheets of Advanced Classes. They add Master and Grandmaster frames
 // and are called acskil82.def, acskil44.def and acskil32.def, because the
 // game keeps its own ones in memory. The archive also holds the animations

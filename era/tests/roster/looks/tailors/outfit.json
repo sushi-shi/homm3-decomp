@@ -1,0 +1,13 @@
+{
+  "town_watch": {
+    "description": "Give the Halberdier a different uniform and two new portraits.",
+    "definitions": {
+      "creatures": {
+        "halberdier": {
+          "appearance": {"battle": "cpkman.def", "portrait": "watch.pcx", "smallPortrait": "watchs.pcx"}
+        }
+      }
+    },
+    "events": {"Ready": "outfit.inspect"}
+  }
+}

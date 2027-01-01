@@ -101,6 +101,13 @@ struct Book {
         std::map<std::string, int> settings;
         std::map<int, std::array<int,3>> skillRates;
         std::map<int, std::map<std::string,int>> traits;
+        std::map<int, UnitRow> roster;
+        std::map<int, UnitAppearance> appearances;
+        std::map<int, std::string> requiredUnits;
+        WanderingPool wanderers{};
+        std::map<int, TownPanorama> townScreens;
+        std::vector<SiteShape> bankSites;
+        std::vector<Landmark> landmarks;
         Content content;
     } data;
 

@@ -14,7 +14,7 @@ from domains import (
     CREATURE, DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FORT, FOR_COUNT, FRAME, GROUND, HALL, HERO, HEX, ID,
     ITEM, KEY, KEY_COLOR, LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, OWN_SPECIALTY, PATROL, PHRASE, PICTURE, PICTURES, PLACE,
     PRIMARY, PROFESSION, QUALITY, RANSOM, RECIPIENT, RESOURCE, ROW, ROW_OF_FILE, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY,
-    SPECIALTY_PICTURE, SPELL, STAT, TEAM, TERRAIN, TEXT_COLOR, TEXT_COLUMN, TEXT_SIZE, TOWN_DWELLING, TOWN_LOOK,
+    SHARED_DWELLING, SPECIALTY_PICTURE, SPELL, STAT, TEAM, TERRAIN, TEXT_COLOR, TEXT_COLUMN, TEXT_SIZE, TOWN_DWELLING, TOWN_LOOK,
     TRAIT, TRAP, TROOPS, VICTORY, WEAR, WEEK, WEEKDAY, WINDOW, By, Domain, Pairs)
 
 # A plain INT measures something. A number that names something says so with
@@ -320,12 +320,40 @@ query("Rules", "bred", [("faction", FACTION), ("dwelling", TOWN_DWELLING)], Ref(
       "The creature that the towns of a faction breed in a dwelling 0 to 13, the upgraded ones from 7 on.")
 command("Rules", "breed", [("faction", FACTION), ("dwelling", TOWN_DWELLING), ("creature", CREATURE)],
         "Let that dwelling breed another creature for this scenario. The creature belongs to the faction then.")
+command("Rules", "randomTowns", [("factions", List(FACTION))],
+        "During Configuring, narrow the choices for neutral random towns and unlinked random dwellings. "
+        "If the list has no faction in common with the map, the map takes precedence.")
+command("Rules", "stockDwelling", [("dwelling", DWELLING), ("name", TEXT), ("creature", CREATURE)],
+        "During Configuring, set the name and recruits of this kind of outdoor dwelling before guards and growth.")
+command("Rules", "stockSharedDwelling", [("dwelling", SHARED_DWELLING), ("name", TEXT), ("units", List(CREATURE))],
+        "The name and one to four creatures for this kind of outdoor dwelling during Configuring.")
+command("Rules", "nameProfession", [("profession", PROFESSION), ("name", TEXT)],
+        "Set the display name for this hero class during Configuring, up to 19 characters.")
+command("Rules", "nameFaction", [("faction", FACTION), ("name", TEXT)],
+        "Set the display name for this faction during Configuring, up to 19 characters.")
+command("Rules", "describeDwelling", [("faction", FACTION), ("dwelling", TOWN_DWELLING), ("name", TEXT), ("info", TEXT)],
+        "Set the name and description of a dwelling during Configuring, up to 39 and 300 characters.")
+query("Rules", "dwellingName", [("faction", FACTION), ("dwelling", TOWN_DWELLING)], TEXT,
+      "The name of a town dwelling in this scenario.")
+query("Rules", "dwellingText", [("faction", FACTION), ("dwelling", TOWN_DWELLING)], TEXT,
+      "The description of a town dwelling in this scenario.")
 # How a hero begins, by number. The heroes have no handles yet.
+command("Rules", "initialPrimary", [("profession", PROFESSION), ("attack", INT), ("defense", INT),
+                                    ("power", INT), ("knowledge", INT)],
+        "Starting primary skills for this class, each 0 to 127. Map settings take precedence.")
+command("Rules", "openProfession", [("hero", HERO), ("profession", PROFESSION), ("female", BOOL)],
+        "Default class and sex of a hero during Configuring. The map can override the sex.")
+command("Rules", "openName", [("hero", HERO), ("name", TEXT)],
+        "The default name for a hero, up to 12 characters. A name given on the map takes precedence.")
+command("Rules", "openPortrait", [("hero", HERO), ("small", TEXT), ("large", TEXT)],
+        "The default .pcx files for a hero, 48 by 32 and 58 by 64 pixels. Refused without the files.")
 command("Rules", "openSkills", [("hero", HERO), ("first", SKILL), ("firstRank", MASTERY), ("second", SKILL),
                                 ("secondRank", MASTERY)],
         "The two secondary skills with their ranks 1 to 3, -1 and 0 for none.")
 command("Rules", "openBook", [("hero", HERO), ("book", BOOL), ("spell", SPELL)],
         "Whether the hero begins with a spell book, and the spell in it. -1 leaves the spell as it is.")
+command("Rules", "clearStartingSpell", [("hero", HERO)],
+        "Remove the spell this hero normally knows at the start. The choice of spell book is independent.")
 command("Rules", "openTroops", [("hero", HERO), ("place", INT), ("creature", CREATURE), ("low", INT), ("high", INT)],
         "The troops in a place 1 to 3 and how many there may be. The second one can hold a war machine.")
 command("Rules", "admit", [("hero", HERO)], "The taverns may offer a hero who belongs to another edition or to a campaign.")
@@ -820,6 +848,7 @@ get("Object", "guards", Ref("Army"),
     "The troops that hold a mine, dwelling, garrison, bank, town, event or Pandora's Box, or that make up a band. "
     "A pile, a scroll or an artifact can have guards of the map's author.")
 
+get("Object", "sprite", TEXT, "The DEF file of the site, even under a hero or boat. Empty when it has no picture.")
 get("Object", "variant", ABOUT_SITE, "Like `subtype`, but of the `site` below a hero or a boat.")
 query("Object", "known", [("player", Ref("Player"))], BOOL, "Whether a player knows what it offers, such as the spell of a shrine.")
 command("Object", "peek", [("hero", Ref("Hero"))],
@@ -840,6 +869,10 @@ command("Object", "collect", [("player", Ref("Player"))],
         "Refused if nothing waits.")
 command("Object", "roam", [], "Let a band wander over the map from now on. Refused if there are too many.")
 get("Object", "roamer", ROW, "The number of a band that wanders, from 1. It keeps the number wherever it goes, 0 if it stays.")
+command("Object", "marchTo", [("destination", Ref("Square")), ("turn", Ref("Player"))],
+        "Send a wandering band to open land or up to a map entrance on the same level. Each day it steps once in "
+        "this player's turn and waits if blocked. Upon arrival it stands still and raises `BandArrived` once. "
+        "A new `marchTo` or `pursue` replaces this order. A band that reaches an entrance never attacks it.")
 command("Object", "pursue", [("sight", INT), ("hero", Ref("Hero", optional=True)), ("player", Ref("Player", optional=True))],
         "Send a wandering band after a hero, after all heroes of a player or after whoever is nearest, whom it looks for "
         "within so many squares. It attacks when it stands beside its prey, see `BandStrikes`. Without its prey it goes "
@@ -884,9 +917,9 @@ command("Square", "gate", [("upright", BOOL), ("warded", BOOL)],
 command("Square", "place", [("kind", OBJECT), ("subtype", ABOUT_OBJECT)],
         "Put an object on open ground, its lower right corner on this square. A band or a pile needs this square alone. "
         "Refused if something is in the way, and for a kind that the game keeps a record for, such as a mine, a dwelling, "
-        "a bank, a shipyard or a town. A dwelling and a bank can `replace` an object that covers as much.")
+        "a shipyard or a town. A bank is stocked at its entrance. Dwellings and banks can `replace` an object that covers as much.")
 command("Square", "lay", [("kind", OBJECT), ("subtype", ABOUT_OBJECT)],
-        "The same for magical ground that may run under what stands beside it.")
+        "The same for magical ground that may run under what stands beside it. Cannot place a bank.")
 
 query("Hero", "holds", [("place", PLACE)], Ref("Piece"), "What the hero wears in a place 1 to 19.")
 query("Hero", "fits", [("artifact", ITEM), ("place", PLACE)], BOOL,
@@ -941,6 +974,7 @@ command("Troop", "join", [("other", Ref("Troop")), ("count", INT)],
 # good: that is saved, and undone when the game ends.
 entity("Creature", "TCreatureTypeTraits", "A kind of creature.")
 get("Creature", "id", CREATURE, "The creature's number.")
+get("Creature", "sprite", TEXT, "The DEF file used for this creature in battle.")
 var("Creature", "name", TEXT, "One of them, up to 39 characters.")
 var("Creature", "plural", TEXT, "Several of them, up to 39 characters.")
 var("Creature", "ability", TEXT, "What its window says about its abilities, up to 511 characters.")

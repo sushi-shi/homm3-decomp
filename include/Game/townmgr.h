@@ -25,6 +25,8 @@ class textWidget;
 class town;
 class TResourceDisplay;
 
+namespace Era { struct TownLayer; }
+
 // A building in the town panorama. Each has a sprite, an outline, a
 // hotspot and a border.
 class townObject {
@@ -42,7 +44,7 @@ public:
     i32 w;
     i32 h;
 
-    townObject(TTownType iTownType, i32 iObjPos, const char* basename);
+    townObject(TTownType iTownType, i32 iObjPos, const char* basename, const Era::TownLayer* layer);
     i32 visible;
     i32 objId;
     CSprite* objIcon;

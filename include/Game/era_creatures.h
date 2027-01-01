@@ -3,6 +3,7 @@
 
 #include "armygrp.h"
 #include "era_choices.h"
+#include <vector>
 
 namespace Era {
 // What the definitions of the features say about a creature beside its row in
@@ -32,11 +33,22 @@ inline bool sharpshooter(int id)
 // Behind the creatures, war machines and arrow towers of the game.
 inline bool addedUnit(int id) { return id >= eCreatureSupremeArchangel; }
 
-extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
+extern TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows];
+// One past the last enabled row. A disabled feature can leave gaps.
+int unitLimit();
+const char* unitMissile(int id);
+// Appends eligible creatures and returns true for a total replacement.
+bool wanderers(int lowest, int highest, std::vector<int>& units);
+bool validatePool();
+bool installUnits();
+void releaseUnits();
+bool validateWanderers();
+// Map references beyond the built-in range must belong to this scenario.
+bool checkMapUnit(int id);
 inline bool unitAvailable(int id)
 {
     return id >= 0 && (id < kNumCreatureTypes ||
-        (addedUnit(id) && id < kNumCreatureAndSiegeWeaponTypes &&
+        (addedUnit(id) && id < kMaxCreatureRows &&
          akCreatureTypeTraits[id].m_name != NULL && akCreatureTypeTraits[id].hitPoints > 0));
 }
 

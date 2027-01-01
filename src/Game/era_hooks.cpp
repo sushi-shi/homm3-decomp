@@ -984,6 +984,16 @@ bool artifactPopup(const hero& who, int artifact, std::string& text)
     return true;
 }
 
+void bandArrived(const type_point& at, const type_point& destination, int player)
+{
+    if (!handles(onBandArrived))
+        return;
+    BandArrived e = { square(at), square(destination), player };
+    BandArrivedResult r;
+    emit(e, r);
+    World::settle();
+}
+
 void bandStrikes(const type_point& at, const hero& prey, bool human)
 {
     if (!handles(onBandStrikes) || !inPlay(prey))

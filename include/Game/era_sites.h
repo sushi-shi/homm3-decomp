@@ -10,6 +10,7 @@ class town;
 class army;
 class NewmapCell;
 class CObjectType;
+class TObjectType;
 struct type_point;
 struct TownExtra;
 
@@ -22,6 +23,14 @@ inline bool scenery(int kind)
 }
 
 bool hasTemplate(int kind, int subtype);
+struct UnitRow;
+bool monsterPicture(const UnitRow& row, int id, TObjectType& object);
+struct SiteShape;
+bool sitePicture(TAdventureObjectType kind, const SiteShape& site, TObjectType& picture);
+bool addSiteTemplate(TAdventureObjectType kind, const SiteShape& site);
+bool installLandmarks();
+void restoreLandmarks();
+const char* landmarkName(int id);
 void addTown(const type_point& gate,const TownExtra& setup);
 void addTown(const type_point& gate,int faction,int owner,const char* name,int guild,int fort);
 bool editingWorld();

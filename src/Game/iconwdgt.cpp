@@ -281,8 +281,7 @@ void iconWidget::Draw() const
 
 void iconWidget::SetIconFrame(i32 newFrame)
 {
-    i32 frames = Sprite ? Sprite->GetNumFrames(seqId) : 0;
-    Frame = frames && newFrame >= 0 ? newFrame % frames : 0;
+    Frame = Sprite ? Sprite->IconFrame(seqId, newFrame) : 0;
 }
 
 void iconWidget::SetIconSequence(i32 new_sequence)

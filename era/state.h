@@ -22,7 +22,7 @@ enum Field { Mithril = 7,
              BankRewardState = 221, SiteReplay, StartingAlliance, LegacySiteOwner,
              ArtifactBans = 226, MachineStockpile = 231,
              CurseItem,
-             LastField = 246 };
+             WideCreature = 246, LastField };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.
 enum { FirstExtraBan = 144, ExtraBanCount = 27 };
 int tile(const type_point& point);

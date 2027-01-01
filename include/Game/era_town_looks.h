@@ -3,6 +3,10 @@
 class town;
 class NewmapCell;
 namespace Era {
+struct TownPanorama;
+// While a scenario is active the rule book owns the panorama and layers.
+const TownPanorama* townScreen(int faction);
+bool checkTownScreens();
 // How damaged a rule has made a town look on the map: 0 not at all, 1 to 3
 // more and more, 4 a haunted house.
 int townLook(const town& city);

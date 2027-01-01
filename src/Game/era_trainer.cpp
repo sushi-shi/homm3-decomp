@@ -294,10 +294,10 @@ static int identify(int command,const char* text)
     if (isdigit((unsigned char)(text[0]))) {
         double number=atof(text);
         id=number<1000 ? int(number) : 1000;
-        if (id<kNumCreatureAndSiegeWeaponTypes && entryName(command,id,false))
+        if (id<kMaxCreatureRows && entryName(command,id,false))
             return id;
     }
-    for (id=0;id<kNumCreatureAndSiegeWeaponTypes;++id)
+    for (id=0;id<kMaxCreatureRows;++id)
         for (int plural=0;plural<2;++plural) {
             const char* name=entryName(command,id,plural!=0);
             if (name && *name && !stricmp(name,text)) {

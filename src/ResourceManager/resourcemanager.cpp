@@ -153,6 +153,10 @@ namespace ResourceManager {
 namespace {
 static std::string LODPath;
 static std::string g_expansionDirectory;
+// An optional payload beside the selected rule pack's resources. It uses
+// the same readers as existing mods and is opened only for a profile.
+LODFile g_content;
+bool g_contentOpen;
 LODFile g_expansion;
 bool g_expansionOpen;
 LODFile g_classes;
@@ -210,6 +214,7 @@ bool g_modOpen[modArchiveCount];
 // a name wins, and all of them come before the game's. Advanced Classes replaces
 // a sound of the game, so its archive opens only together with the classes.
 const TModArchive g_modSounds[] = {
+    { NULL, "content.snd" },
     { "Advanced Classes Mod", "mm7sounds.snd" },
     { "ERA Scripts", "ERA Scripts.snd" },
     { "TrainerX", "Trainer.snd" },
@@ -217,7 +222,7 @@ const TModArchive g_modSounds[] = {
     { "WoG", "wog_objects.snd" },
     { "WoG", "wog.snd" }
 };
-enum { classSounds = 0 };
+enum { packSounds = 0, classSounds = 1 };
 enum { modSoundCount = sizeof(g_modSounds) / sizeof(g_modSounds[0]) };
 struct TModSoundFile {
     FILE* file;
@@ -267,6 +272,8 @@ const char* modName(const char* name)
 
 LODFile* lookup_mod_resource(const char* name, i32 count = modArchiveCount)
 {
+    if (g_contentOpen && g_content.pointAt(name))
+        return &g_content;
     name = modName(name);
     for (i32 i = 0; i < count; ++i) {
         if (i == modArchivesBeforeWog && g_expansionOpen && g_expansion.pointAt(name))
@@ -835,6 +842,11 @@ const char* ResourceManager::ExpansionDirectory()
 // Prefer an existing game-local installation. A separately managed payload
 // can fill in missing archives without writing into the Complete directory.
 namespace ResourceManager {
+static std::string packFile(const char* name)
+{
+    return g_expansionDirectory + "\\" + name;
+}
+
 static bool openModFile(LODFile& file, const char* mod, const char* name)
 {
     std::string path = LODPath + name;
@@ -855,12 +867,18 @@ static void openModSounds(i32 index)
     if (sounds.file)
         return;
     const TModArchive& archive = g_modSounds[index];
-    const std::string relative = std::string("Mods\\") + archive.mod + "\\Data\\" + archive.name;
-    FILE* file = fopen((LODPath + archive.name).c_str(), "rb");
-    if (!file)
-        file = fopen(relative.c_str(), "rb");
-    if (!file && !g_expansionDirectory.empty())
-        file = fopen((g_expansionDirectory + "\\" + relative).c_str(), "rb");
+    FILE* file = NULL;
+    if (index == packSounds) {
+        if (!g_expansionDirectory.empty())
+            file = fopen(packFile(archive.name).c_str(), "rb");
+    } else {
+        const std::string relative = std::string("Mods\\") + archive.mod + "\\Data\\" + archive.name;
+        file = fopen((LODPath + archive.name).c_str(), "rb");
+        if (!file)
+            file = fopen(relative.c_str(), "rb");
+        if (!file && !g_expansionDirectory.empty())
+            file = fopen((g_expansionDirectory + "\\" + relative).c_str(), "rb");
+    }
     if (!file)
         return;
     i32 count = 0;
@@ -873,20 +891,31 @@ static void openModSounds(i32 index)
     sounds.file = file;
 }
 
-static bool loadModSound(const char* name, TAutoArrayPtr<char>& data, i32& size)
+static const SoundHeaderStruct* findModSound(const std::string& name, FILE** file)
 {
     for (i32 i = 0; i < modSoundCount; ++i) {
         const TModSoundFile& sounds = g_modSoundFiles[i];
-        for (i32 k = 0; k < sounds.entries.size(); ++k) {
+        for (size_t k = 0; k < sounds.entries.size(); ++k) {
             const SoundHeaderStruct& entry = sounds.entries[k];
-            if (strnicmp(entry.filename, name, sizeof(entry.filename)) || entry.size <= 0)
+            if (strnicmp(entry.filename, name.c_str(), sizeof(entry.filename)) || entry.size <= 0)
                 continue;
-            size = entry.size;
-            data = TAutoArrayPtr<char>(new char[size]);
-            return !fseek(sounds.file, entry.offset, SEEK_SET) && fread(data.get(), size, 1, sounds.file) == 1;
+            if (file)
+                *file = sounds.file;
+            return &entry;
         }
     }
-    return false;
+    return NULL;
+}
+
+static bool loadModSound(const char* name, TAutoArrayPtr<char>& data, i32& size)
+{
+    FILE* file;
+    const SoundHeaderStruct* entry = findModSound(name, &file);
+    if (!entry)
+        return false;
+    size = entry->size;
+    data = TAutoArrayPtr<char>(new char[size]);
+    return !fseek(file, entry->offset, SEEK_SET) && fread(data.get(), size, 1, file) == 1;
 }
 }
 
@@ -900,6 +929,11 @@ bool ResourceManager::OpenExpansion()
     return true;
 }
 
+bool ResourceManager::ExpansionOpen()
+{
+    return g_expansionOpen;
+}
+
 bool ResourceManager::ModsOpen()
 {
     return g_modPicturesOpen;
@@ -907,6 +941,10 @@ bool ResourceManager::ModsOpen()
 
 void ResourceManager::OpenMods()
 {
+    if (!g_contentOpen && !g_expansionDirectory.empty())
+        g_contentOpen = g_content.open(packFile("content.lod").c_str(), LOD_READ_ONLY)
+            == LODFile::LOD_NO_ERROR;
+    openModSounds(packSounds);
     for (i32 i = 0; i < modArchiveCount; ++i)
         if (!g_modOpen[i])
             g_modOpen[i] = openModFile(g_mods[i], g_modArchives[i].mod, g_modArchives[i].name);
@@ -917,6 +955,8 @@ void ResourceManager::OpenMods()
     if (g_modPicturesOpen)
         return;
     g_modPicturesOpen = true;
+    if (!g_expansionDirectory.empty())
+        OpenModPictures(packFile("content.zip").c_str(), PicturesOfMods);
     for (i32 zip = 0; zip < sizeof(g_modPictures) / sizeof(g_modPictures[0]); ++zip) {
         const std::string path = std::string("Mods\\") + g_modPictures[zip].mod + "\\Data\\" + g_modPictures[zip].name;
         const TPictureOwner owner = g_modPictures[zip].owner;
@@ -937,6 +977,10 @@ bool ResourceManager::OpenClassSheets()
 void ResourceManager::Close()
 {
     Expunge();
+    if (g_contentOpen) {
+        g_content.clear();
+        g_contentOpen = false;
+    }
     if (g_classesOpen) {
         g_classes.clear();
         g_classesOpen=false;
@@ -1726,6 +1770,20 @@ namespace ResourceManager {
 namespace {
 // A sound directory stores the name without its extension. Search the
 // active archives in order and take the first match.
+const SoundHeaderStruct* baseSample(const char* name, t_sound_file_traits*& file)
+{
+    TResourceArchiveContext& context = g_resourceArchiveProfiles[g_installedGameContext];
+    u32 remaining = context.m_soundCount;
+    const t_sound_file_id* archive = context.m_sounds;
+    do {
+        file = &g_soundHeaderDescriptors[*archive];
+        for (i32 x = 0; x < file->m_count; ++x)
+            if (!stricmp(file->m_sounds[x].filename, name))
+                return &file->m_sounds[x];
+    } while (NEXT_ARCHIVE(archive, remaining));
+    return NULL;
+}
+
 bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, i32& size)
 {
     std::string soundName = localName;
@@ -1735,32 +1793,16 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, i32& siz
     if (loadModSound(soundName.c_str(), data, size))
         return true;
 
-    TResourceArchiveContext& context =
-        g_resourceArchiveProfiles[g_installedGameContext];
-    u32 remaining = context.m_soundCount;
-    const t_sound_file_id* archive = context.m_sounds;
-
-    do {
-        t_sound_file_id archiveIndex = *archive;
-        t_sound_file_traits& descriptor =
-            g_soundHeaderDescriptors[archiveIndex];
-        for (i32 x = 0; x < descriptor.m_count; ++x) {
-            if (stricmp(descriptor.m_sounds[x].filename,
-                        soundName.c_str()))
-                continue;
-
-            SoundHeaderStruct& header = descriptor.m_sounds[x];
-            size = header.size;
-            data = TAutoArrayPtr<char>(new char[size]);
-            SetFilePointer(descriptor.m_file, header.offset, NULL,
-                           FILE_BEGIN);
-            DWORD bytesRead;
-            ReadFile(descriptor.m_file, data.get(), size, &bytesRead, NULL);
-            return true;
-        }
-    } while (NEXT_ARCHIVE(archive, remaining));
-
-    return false;
+    t_sound_file_traits* descriptor;
+    const SoundHeaderStruct* header = baseSample(soundName.c_str(), descriptor);
+    if (!header)
+        return false;
+    size = header->size;
+    data = TAutoArrayPtr<char>(new char[size]);
+    SetFilePointer(descriptor->m_file, header->offset, NULL, FILE_BEGIN);
+    DWORD bytesRead;
+    ReadFile(descriptor->m_file, data.get(), size, &bytesRead, NULL);
+    return true;
 }
 
 sample* find_and_load_sample(const char* name);
@@ -1813,6 +1855,18 @@ sample* find_and_load_sample(const char* name)
     return new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, MILES_PLAY_ONCE);
 }
 }
+}
+
+bool ResourceManager::HasSample(const char* name)
+{
+    t_sound_file_traits* file;
+    if (findModSound(name, NULL) || baseSample(name, file))
+        return true;
+    FILE* loose = fopen((LODPath + name + ".82M").c_str(), "rb");
+    if (!loose)
+        return false;
+    fclose(loose);
+    return true;
 }
 
 sample* ResourceManager::GetSample(const char* name)
@@ -1904,6 +1958,7 @@ static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* 
     SpriteDataHeader* sequences =
         new SpriteDataHeader[Sdef.numseqs];
 
+    std::map<i32, CSpriteFrame*> ownFrames;
     i32 sequenceIndex;
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
@@ -1973,9 +2028,27 @@ static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* 
                        sfHdr.DataSize);
             }
 
-            CSpriteFrame* frame = NULL;
-            frame = static_cast<CSpriteFrame*>(get_from_cache(
-                sequences[sequenceIndex].fname[frameIndex]));
+            // Frames in project sprites use names local to the DEF. Two
+            // unrelated images may have the same label, even within a sprite.
+            // Reuse a frame only for another reference to the same offset.
+            char privateName[16];
+            const char* frameName = sequences[sequenceIndex].fname[frameIndex];
+            CSpriteFrame* frame;
+            if (lodFile == &g_content) {
+                i32 offset = sequences[sequenceIndex].frameOffsets[frameIndex];
+                frame = ownFrames[offset];
+                if (frame)
+                    frame->AddRef();
+                else {
+                    static u32 serial;
+                    do {
+                        sprintf(privateName, "?era%u", ++serial);
+                    } while (g_resourceCacheMap.find(privateName) != g_resourceCacheMap.end());
+                    frameName = privateName;
+                }
+            } else {
+                frame = static_cast<CSpriteFrame*>(get_from_cache(frameName));
+            }
 
             if (!frame) {
                 if (Sdef.type == RType_sprite ||
@@ -1987,7 +2060,7 @@ static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* 
                     Sdef.type == RType_pointer ||
                     Sdef.type == RType_combat_hero) {
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].fname[frameIndex],
+                        frameName,
                         CroppedsfHdr.Width, CroppedsfHdr.Height,
                         framedata, CroppedsfHdr.DataSize,
                         TEncodingMethod(CroppedsfHdr.EncodingMethod),
@@ -1999,13 +2072,15 @@ static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* 
                     // encoding from the cropped header. No sprite in the
                     // game's archives has compact frames.
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].fname[frameIndex],
+                        frameName,
                         sfHdr.Width, sfHdr.Height,
                         framedata, sfHdr.DataSize,
                         TEncodingMethod(CroppedsfHdr.EncodingMethod));
                 }
 
                 add_to_cache(frame);
+                if (lodFile == &g_content)
+                    ownFrames[sequences[sequenceIndex].frameOffsets[frameIndex]] = frame;
             }
 
             sprite->AddFrame(sequenceNumber, frame);

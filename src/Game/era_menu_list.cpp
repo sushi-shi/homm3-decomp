@@ -782,7 +782,8 @@ void followLink(const std::string& link, const std::string& owner)
 void addMenuList(heroWindow* window, MenuPlace place)
 {
     addMenuPictures(window, place);
-    if (!installed() || !havePicture("The list of the menu", EntrySprite, true) ||
+    if (!installed() || !ResourceManager::ExpansionOpen() ||
+        !havePicture("The list of the menu", EntrySprite, true) ||
         !havePicture("The list of the menu", "ntf_left.def", true))
         return;
     delete g_list;

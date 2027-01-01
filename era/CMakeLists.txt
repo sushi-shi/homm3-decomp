@@ -44,9 +44,12 @@ set_source_files_properties("${era_allocator}" TARGET_DIRECTORY Luau.VM PROPERTI
   INCLUDE_DIRECTORIES "${LUAU_SOURCE}/VM/src")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/events.py" "${CMAKE_CURRENT_SOURCE_DIR}/world.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
-  "${CMAKE_CURRENT_SOURCE_DIR}/domains.py" "${CMAKE_CURRENT_SOURCE_DIR}/rules/api/game.luau")
-execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
+  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/events.py"
+  "${CMAKE_CURRENT_SOURCE_DIR}/world.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h" "${CMAKE_CURRENT_SOURCE_DIR}/domains.py"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../include/Game/armygrp.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/rules/api/game.luau")
+execute_process(COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
                 "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)
 
 add_library(EraLuau SHARED runtime/session.cpp runtime/data.cpp
@@ -67,4 +70,11 @@ target_link_libraries(EraLink PRIVATE EraLuau)
 target_compile_features(EraLink PRIVATE cxx_std_17)
 if(MINGW)
   target_link_options(EraLink PRIVATE -static)
+endif()
+
+add_executable(EraIntegration EXCLUDE_FROM_ALL tests/roster/integration.cpp)
+target_link_libraries(EraIntegration PRIVATE EraLuau)
+target_compile_features(EraIntegration PRIVATE cxx_std_17)
+if(MINGW)
+  target_link_options(EraIntegration PRIVATE -static)
 endif()

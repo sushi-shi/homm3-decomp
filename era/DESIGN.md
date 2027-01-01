@@ -99,6 +99,7 @@ cannot change anything.
 | `Taking` | A hero picks up an artifact, a pile or a campfire that nobody guards any more, or opens a chest |
 | `Looking` | *Asks* for the text of an object under the mouse or the right button |
 | `Weighing` | *Asks* what a visit is worth to a computer's hero |
+| `BandArrived` | A wandering band reaches open ground or stops beside an entrance on a `marchTo` order |
 | `BandStrikes` | A band that wanders attacks a hero |
 | `HeroesMeet`, `HeroesMet` | Two heroes of a team, before and after they trade |
 | `SpellCasting` | A person's hero casts a spell on the map |
@@ -239,9 +240,9 @@ what the file is, judged by its content and not by its name:
 
 | Kind | Files | Lines | What it is |
 | --- | --- | --- | --- |
-| general | 71 | 25,028 | The hooks, the members of the handles, saved fields, limits |
-| feature | 54 | 21,724 | Windows, help, translation, the map generator, developer tools |
-| mechanic | 9 | 2,707 | Gameplay that by [PORTING.md](PORTING.md) should be a rule |
+| general | 72 | 25,957 | The hooks, the members of the handles, saved fields, limits |
+| feature | 54 | 22,107 | Windows, help, translation, the map generator, developer tools |
+| mechanic | 9 | 2,851 | Gameplay that by [PORTING.md](PORTING.md) should be a rule |
 
 The rows of `era_sites.cpp` and `era_repairs.cpp` name small pieces of gameplay
 in files of another kind. A change that adds, moves or removes code of these

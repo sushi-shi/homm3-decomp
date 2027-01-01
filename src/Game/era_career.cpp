@@ -45,6 +45,7 @@
 #include <string.h>
 
 extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
+extern THeroClassTraits g_heroClassTraits[kNumHeroClasses];
 namespace Era {
 // What the rules made of a rank of a skill, in hundredths of its own unit. The
 // places they left alone keep the number of the game.
@@ -216,6 +217,7 @@ const char* rankName(int rank)
 }
 
 static THeroTraits s_templates[kNumHeroes];
+static char s_startingSkills[kNumHeroClasses][kNumPrimarySkills];
 
 // The heroes were made before the scenario opened its scripts, so they still have what
 // the table says without them and without pluginTables().
@@ -226,6 +228,21 @@ void tableHeroes()
     for (int id=0; id<kNumHeroes; ++id) {
         hero* who=gpGame->GetHero(THeroID(id));
         const THeroTraits& t=g_heroTraitsStorage[id];
+        // The map's own name, if any, is applied after these defaults.
+        if (t.m_name != s_templates[id].m_name) {
+            strncpy(who->name, t.m_name, kMaxHeroNameLength);
+            who->name[kMaxHeroNameLength] = 0;
+        }
+        if (t.m_sex != s_templates[id].m_sex)
+            who->set_sex(t.m_sex);
+        const char* skills = akHeroClassTraits[t.m_class].m_initialPrimarySkill;
+        const bool changed = t.m_class != s_templates[id].m_class ||
+            memcmp(skills, s_startingSkills[t.m_class], sizeof(s_startingSkills[0])) != 0;
+        if (changed) {
+            who->hero_class = t.m_class;
+            for (int stat = 0; stat < kNumPrimarySkills; ++stat)
+                who->SetPrimarySkill(stat, skills[stat]);
+        }
         memset(who->SSLevel,0,sizeof(who->SSLevel));
         memset(who->SSOrder,0,sizeof(who->SSOrder));
         who->numSSs=0;
@@ -233,6 +250,8 @@ void tableHeroes()
             who->GiveSS(t.m_1stSkill,t.m_1stSkillLevel);
         if (t.m_2ndSkill!=eSecSkillNone)
             who->GiveSS(t.m_2ndSkill,t.m_2ndSkillLevel);
+        if (changed)
+            who->mana = static_cast<i16>(who->GetMaxMana());
         who->clearArtifactSlot(eArtifactSlotSpellbook);
         if (t.m_startsWithSpellbook)
             who->equip_artifact(TArtifact(eArtifactSpellbook),eArtifactSlotSpellbook);
@@ -245,8 +264,14 @@ void tableHeroes()
 void classTemplates(bool restore)
 {
     static bool kept;
-    if (restore ? kept : !kept)
+    if (restore ? kept : !kept) {
         memcpy(restore ? g_heroTraitsStorage : s_templates, restore ? s_templates : g_heroTraitsStorage, sizeof(s_templates));
+        for (int i = 0; i < kNumHeroClasses; ++i) {
+            char* skills = g_heroClassTraits[i].m_initialPrimarySkill;
+            char* saved = s_startingSkills[i];
+            memcpy(restore ? skills : saved, restore ? saved : skills, sizeof(s_startingSkills[0]));
+        }
+    }
     kept = !restore;
 }
 

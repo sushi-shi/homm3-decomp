@@ -41,7 +41,7 @@
 #include <memory>
 
 namespace Era {
-extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
+extern TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows];
 
 // What the rules add to creatures for the running week. The amounts lie on
 // top of the creature table and are saved apart from it, so that lasting
@@ -49,7 +49,7 @@ extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 //
 //   creatureTable[unit] = lasting value + s_boost[unit]
 enum { WeekStats = CatalogBoostGrowth + 1 };
-static int s_boost[kNumCreatureAndSiegeWeaponTypes][WeekStats];
+static int s_boost[kMaxCreatureRows][WeekStats];
 static const char* const s_boostColumns[WeekStats] = {
     "week.attack", "week.defense", "week.min_damage", "week.max_damage", "week.health", "week.speed", "week.growth"
 };
@@ -65,7 +65,7 @@ static i32& weekStat(int unit, int stat)
 
 bool weekBonus(int unit)
 {
-    if (unsigned(unit) < kNumCreatureAndSiegeWeaponTypes)
+    if (unsigned(unit) < kMaxCreatureRows)
         for (int stat = 0; stat < WeekStats; ++stat)
             if (s_boost[unit][stat])
                 return true;
@@ -74,12 +74,12 @@ bool weekBonus(int unit)
 
 int weekGrowth(int unit)
 {
-    return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][CatalogBoostGrowth] : 0;
+    return unsigned(unit) < kMaxCreatureRows ? s_boost[unit][CatalogBoostGrowth] : 0;
 }
 
 int weekHealth(int unit)
 {
-    return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][CatalogBoostHealth] : 0;
+    return unsigned(unit) < kMaxCreatureRows ? s_boost[unit][CatalogBoostHealth] : 0;
 }
 
 bool boostCreature(int unit, int stat, int amount)
@@ -94,7 +94,7 @@ bool boostCreature(int unit, int stat, int amount)
 
 void liftWeek(bool lift)
 {
-    for (int unit = 0; unit < kNumCreatureAndSiegeWeaponTypes; ++unit)
+    for (int unit = 0; unit < kMaxCreatureRows; ++unit)
         for (int stat = 0; stat < WeekStats; ++stat)
             if (s_boost[unit][stat])
                 weekStat(unit, stat) += lift ? -s_boost[unit][stat] : s_boost[unit][stat];
@@ -110,7 +110,7 @@ void clearWeek()
 void loadWeek()
 {
     clearWeek();
-    for (int unit = 0; unit < kNumCreatureAndSiegeWeaponTypes; ++unit)
+    for (int unit = 0; unit < kMaxCreatureRows; ++unit)
         if (unitAvailable(unit))
             for (int stat = 0; stat < WeekStats; ++stat)
                 s_boost[unit][stat] = max(0, Store::get(s_boostColumns[stat], Store::ScopeRow, unit));
@@ -119,7 +119,7 @@ void loadWeek()
 
 int drawWeek(int creature)
 {
-    for (int unit = 0; unit < kNumCreatureAndSiegeWeaponTypes; ++unit)
+    for (int unit = 0; unit < kMaxCreatureRows; ++unit)
         for (int stat = 0; stat < WeekStats; ++stat)
             if (s_boost[unit][stat])
                 Store::set(s_boostColumns[stat], Store::ScopeRow, unit, 0);

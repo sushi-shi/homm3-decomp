@@ -40,7 +40,7 @@
 namespace Era {
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
-extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
+extern TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows];
 static bool s_temporary;
 
 BattleGear::BattleGear(Phase phase) : m_previous(s_temporary)

@@ -15,10 +15,16 @@ static void InitializeCreatureAnimationTraits(i32 id,
 
 // CRANIM.TXT fills the 149 entries through the ammo cart. The arrow
 // tower has no animation row.
-static SMonFrameInfo g_monFrameInfoTable[kNumCreatureAndSiegeWeaponTypes];
+static SMonFrameInfo g_monFrameInfoTable[kMaxCreatureRows];
 
 // Readers share a read-only reference to the populated table.
-const SMonFrameInfo (&gMonFrameInfo)[kNumCreatureAndSiegeWeaponTypes] = g_monFrameInfoTable;
+const SMonFrameInfo (&gMonFrameInfo)[kMaxCreatureRows] = g_monFrameInfoTable;
+
+void setUnitAnimation(int id, const SMonFrameInfo& timing)
+{
+    if (id >= kNumCreatureAndSiegeWeaponTypes && id < kMaxCreatureRows)
+        g_monFrameInfoTable[id] = timing;
+}
 
 bool InitializeCreatureAnimationTraitsTable()
 {

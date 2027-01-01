@@ -1,5 +1,7 @@
 #include "era.h"
 #include "era_creature_bank.h"
+#include "era_creatures.h"
+#include "era_rules.h"
 #include "era_calendar.h"
 #include "era_dwelling_types.h"
 #include "era_town_looks.h"
@@ -1320,6 +1322,8 @@ i32 NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
                 treasure->Guardians.armies[x] = static_cast<TCreatureType>(
                     read_short(infile));
             }
+            if (!Era::checkMapUnit(treasure->Guardians.armies[x]))
+                return -1;
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer)) {
@@ -1650,6 +1654,8 @@ i32 NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     for (x = 0; x < number; ++x) {
         thisBox.Creatures.armies[x] =
             readMapCreatureId(infile, mapVersion);
+        if (!Era::checkMapUnit(thisBox.Creatures.armies[x]))
+            return -1;
 
         count = infile->read(&short_buffer, sizeof(short_buffer));
         if (count < sizeof(short_buffer))
@@ -2494,6 +2500,8 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             tempTown.townArmy.armies[x] =
                 readMapCreatureId(infile, mapVersion);
+            if (!Era::checkMapUnit(tempTown.townArmy.armies[x]))
+                return -1;
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer)) {
@@ -2589,7 +2597,7 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                  || g_installedGameContext == GAME_CONTEXT_COMPLETE)
                 && gpGame->iGameType >= GAME_TYPE_AB)
                 legalAlignments = ALL_TOWN_TYPES_MASK;
-            tempTown.townType = pick_alignment(legalAlignments, false);
+            tempTown.townType = pick_alignment(Era::randomTownChoices(legalAlignments), false);
         }
     } else {
         tempTown.townType = TTownType(townType.Extra);
@@ -2715,6 +2723,8 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             hero_data->armies[x] =
                 readMapCreatureId(infile, mapVersion);
+            if (!Era::checkMapUnit(hero_data->armies[x]))
+                return -1;
             hero_data->numTroops[x] = read_short(infile);
         }
     }
@@ -2801,6 +2811,8 @@ i32 NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
         tempGarrison.garrisonArmy.armies[x] =
             readMapCreatureId(infile, mapVersion);
+        if (!Era::checkMapUnit(tempGarrison.garrisonArmy.armies[x]))
+            return -1;
 
         count = infile->read(&short_buffer, sizeof(short_buffer));
         if (count < sizeof(short_buffer))
@@ -2974,7 +2986,7 @@ void NewfullMap::update_random_generators()
                 continue;
             alignment = gpGame->townExtraPool[townIndex].townType;
         } else {
-            alignment = pick_alignment(dwelling->m_factionMask, false);
+            alignment = pick_alignment(Era::randomTownChoices(dwelling->m_factionMask), false);
         }
 
         if (u32(alignment) >= kNumTownTypes || dwelling->m_minLevel < 0 ||
@@ -2983,7 +2995,10 @@ void NewfullMap::update_random_generators()
         level = Random(dwelling->m_minLevel, dwelling->m_maxLevel);
         creature = gDwellingType[alignment][level];
 
-        if (creature == eCreatureStoneGolem) {
+        // The third Tower dwelling is the first slot of the factory.
+        const TCreatureType factory = Era::plugins()
+            ? gCreatureGenerator4Types[CREATURE_GENERATOR_4_GOLEM_FACTORY][0] : eCreatureStoneGolem;
+        if (creature == factory) {
             if (!setObjectType(dwelling->m_object, CREATURE_GENERATOR_4,
                                CREATURE_GENERATOR_4_GOLEM_FACTORY, eTerrainNone))
                 continue;
@@ -3405,6 +3420,8 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(int_buffer))
         return -1;
     tempObjectType.Extra = int_buffer;
+    if (tempObjectType.Type == MONSTER && !Era::checkMapUnit(tempObjectType.Extra))
+        return -1;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3723,6 +3740,22 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
         }
 
         Objects[x].frameOffset = static_cast<u8>(Random(0, 255));
+    }
+
+    // These are read by the quest classes, outside the ordinary army reader.
+    for (unsigned q = 0; q < m_quests.size(); ++q) {
+        if (m_quests[q]->get_type() != eQuestBringCreatures)
+            continue;
+        const type_creature_quest* quest = static_cast<const type_creature_quest*>(m_quests[q]);
+        for (unsigned slot = 0; slot < quest->m_types.size(); ++slot)
+            if (!Era::checkMapUnit(quest->m_types[slot]))
+                return -1;
+    }
+    for (unsigned h = 0; h < SeerHutList.size(); ++h) {
+        const TSeerHut& hut = SeerHutList[h];
+        if (hut.m_reward.RewardType == eRewardCreature &&
+            !Era::checkMapUnit(hut.m_reward.CreatureReward.Creature))
+            return -1;
     }
 
     IncProgressBar(true);
@@ -4175,15 +4208,17 @@ void NewfullMap::read_base_types()
     Era::readExtraTemplates(*this);
 }
 
-// The caller must supply a subtype present in the template list.
+// Prefer the most recently installed template. A map and its active
+// rules can disagree about which subtypes exist.
 CObjectType* NewfullMap::get_type(TAdventureObjectType objectType, i32 extra)
 {
-    i32 i = m_objectTypeTemplates[objectType].size();
-    while (i--) {
-        if (m_objectTypeTemplates[objectType][i].Extra == extra)
-            break;
-    }
-    return &m_objectTypeTemplates[objectType][i];
+    if (u32(objectType) >= ADVENTURE_OBJECT_TRAIT_COUNT)
+        return NULL;
+    std::vector<CObjectType>& choices = m_objectTypeTemplates[objectType];
+    for (i32 i = choices.size(); i-- > 0;)
+        if (choices[i].Extra == extra)
+            return &choices[i];
+    return NULL;
 }
 
 // Add the template and its sprite to the map the first time a matching

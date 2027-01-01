@@ -26,6 +26,7 @@
 #include "window.h"
 #include "winmgr.h"
 #include "era.h"
+#include "expansion.h"
 #include "era_battle_panel.h"
 #include "era_gifts.h"
 #include "era_creature_view.h"
@@ -116,7 +117,7 @@ static const char g_plate[] = "gemCrIBg.pcx";
 
 bool viewEnlarged(ViewPlace place)
 {
-    if (!nativeCreatureDialogs(place) || !pictured(g_plate, false))
+    if (!nativeCreatureDialogs(place) || !ResourceManager::ExpansionOpen() || !pictured(g_plate, false))
         return false;
     return place == BattleView ? settings().battleDialog : place == ArmyView ? settings().armyDialog
                                                                              : settings().recruitmentDialog;

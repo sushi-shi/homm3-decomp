@@ -13,6 +13,7 @@
 #include "era.h"
 #include "era_language.h"
 #include "era_curses.h"
+#include "expansion.h"
 #include "era_wog_text.h"
 #include "era_emissary.h"
 #include "era_fate.h"
@@ -83,7 +84,7 @@ public:
 bool cupsShown()
 {
     static int s_there = -1;
-    if (!plugins())
+    if (!plugins() || !ResourceManager::ExpansionOpen())
         return false;
     if (s_there < 0)
         s_there = havePicture("of a hero", "ZGodBon.def", true);

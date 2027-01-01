@@ -20,6 +20,7 @@
 #include "wingraph.h"
 #include "winmgr.h"
 #include "era.h"
+#include "expansion.h"
 #include "era_battle_panel.h"
 #include "era_repairs.h"
 #include "era_language.h"
@@ -178,7 +179,7 @@ struct PanelParts {
 
 static bool panelExtended()
 {
-    return plugins() && settings().battlePanel;
+    return plugins() && ResourceManager::ExpansionOpen() && settings().battlePanel;
 }
 
 int panelTop(int y, bool numbers)

@@ -65,7 +65,7 @@ bool staysAfterAttack(const army& stack)
 
 AttackOrderRows::AttackOrderRows(int type, bool talent, bool casts) : kind(None), count(0)
 {
-    if (unsigned(type) >= kNumCreatureAndSiegeWeaponTypes)
+    if (unsigned(type) >= kMaxCreatureRows)
         return;
     // The weapon type of a figure is independent of the chosen order.
     if (akCreatureTypeTraits[type].attributes & creatureShootingArmy) {
@@ -142,7 +142,7 @@ public:
 void chooseAttackOrder(combatManager& battle)
 {
     const int type = selectedUnit(battle);
-    if (unsigned(type) >= kNumCreatureAndSiegeWeaponTypes || battle.autoCombatOn ||
+    if (unsigned(type) >= kMaxCreatureRows || battle.autoCombatOn ||
         unsigned(battle.currControl) >= combatManager::NUM_SIDES)
         return;
     hero* lead = battle.Heroes[battle.currControl];
@@ -289,7 +289,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
     const bool cycling = attackButton();
     if ((cycling || preference != AnyAttack || setting(World::SettingAttackDigits)) &&
         !battle.InPlacementPhase && !battle.autoCombatOn && !gbGoSolo && who &&
-        battle.IsLocalHuman[battle.currControl] && unsigned(who->armyType) < kNumCreatureAndSiegeWeaponTypes &&
+        battle.IsLocalHuman[battle.currControl] && unsigned(who->armyType) < kMaxCreatureRows &&
         !Catalog::creatureSiege(who->armyType) &&
         !battle.is_computer_action(who)) {
         const int type = who->armyType;

@@ -1,0 +1,30 @@
+{
+  "country_roads": {
+    "description": "Include posts and treasuries in a random map's treasure draws.",
+    "definitions": {
+      "landmarks": {
+        "roadPost": {
+          "name": "Road Post",
+          "site": {
+            "sprite": "avxbnk10.def",
+            "footprint": ["##", "@#"],
+            "generation": {"value": 1000, "weight": 8000, "mapLimit": 4, "zoneLimit": 1}
+          }
+        }
+      },
+      "banks": {
+        "watchHouse": {
+          "name": "Watch House",
+          "site": {
+            "sprite": "avxbnk10.def",
+            "footprint": ["##", "@#"],
+            "generation": {"value": 2000, "weight": 8000, "mapLimit": 3, "zoneLimit": 1}
+          },
+          "guards": ["pikeman"],
+          "levels": [{"chance": 100, "counts": [20], "resources": {"gold": 700}}]
+        }
+      }
+    },
+    "events": {"Ready": "places.count"}
+  }
+}

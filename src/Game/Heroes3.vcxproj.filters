@@ -549,6 +549,9 @@
     <ClCompile Include="era_turns.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="era_units.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="era_visits.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

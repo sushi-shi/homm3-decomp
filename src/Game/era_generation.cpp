@@ -22,11 +22,13 @@
 #include "text.h"
 #include "textresource.h"
 #include "era.h"
+#include "era_language.h"
 #include "era_abyss.h"
 #include "era_profile.h"
 #include "era_rule_host.h"
 #include "era_dwelling_types.h"
 #include "era_generation.h"
+#include "era_sites.h"
 #include "era_generation_settings.h"
 #include "era_lang.h"
 #include "bridge.h"
@@ -832,9 +834,102 @@ bool readGeneration(TRmgExtension& extension)
 // Keep the generator and the dialog on the same profile. The settings
 // file survives a change of scenario, but none of the object pointers do.
 static TRmgExtension* s_tables;
+static TRmgCatalog s_catalog;
+
+static bool higherCreatureId(const TRmgCreature& a, const TRmgCreature& b)
+{
+    return a.id > b.id;
+}
+
+// Generation precedes Configuring. Only the static declarations are
+// available here. Do not apply scenario rules or change the global table.
+static bool offerRoster(const Rules::Api& api)
+{
+    const WanderingPool* pool = api.game->wanderers(api.session);
+    if (!pool || std::find(pool->generate, pool->generate + pool->count, true) == pool->generate + pool->count)
+        return true;
+    if (!pool->replace)
+        for (int id = 0; id < kNumCreatureTypes; ++id) {
+            TRmgCreature unit = TRmgCreature::original(id);
+            if (g_rmgExtension)
+                unit.level = g_rmgExtension->m_tiers[id];
+            if (unsigned(unit.level) < kNumCreatureLevels && unit.value > 0)
+                s_catalog.roster.creatures.push_back(unit);
+        }
+    for (int i = 0; i < pool->count; ++i) {
+        if (!pool->generate[i])
+            continue;
+        const int id = pool->units[i];
+        if (const UnitRow* row = api.game->unit(api.session, id)) {
+            TObjectType picture;
+            if (!monsterPicture(*row, id, picture))
+                return false;
+            s_catalog.roster.pictures.push_back(picture);
+            TRmgCreature unit = { TCreatureType(id), TTownType(row->faction), row->tier - 1,
+                row->value, (row->bandLow + row->bandHigh) / 2 };
+            s_catalog.roster.creatures.push_back(unit);
+        } else {
+            if (!ordinaryUnit(id) || unsigned(akCreatureTypeTraits[id].level) >= kNumCreatureLevels ||
+                akCreatureTypeTraits[id].AI_value <= 0) {
+                report(("Cannot generate wandering creature " + numberText(id)).c_str());
+                return false;
+            }
+            s_catalog.roster.creatures.push_back(TRmgCreature::original(id));
+        }
+    }
+    std::sort(s_catalog.roster.creatures.begin(), s_catalog.roster.creatures.end(), higherCreatureId);
+    return true;
+}
+
+static bool offerSite(TAdventureObjectType type, const SiteShape& shape)
+{
+    if (!shape.weight)
+        return true;
+    TRmgSite site;
+    if (!sitePicture(type, shape, site.picture)) {
+        report(("Cannot generate a site with " + std::string(shape.sprite) + ". Check its footprint and mask.").c_str());
+        return false;
+    }
+    const TTerrainMask allowed(shape.terrains);
+    site.picture.setTerrainMask(allowed).setRecommendedTerrainMask(allowed);
+    site.value = shape.value;
+    site.weight = shape.weight;
+    site.mapLimit = shape.mapLimit;
+    site.zoneLimit = shape.zoneLimit;
+    return s_catalog.sites.insert(std::make_pair(TRmgKind(type, shape.id), site)).second;
+}
+
+static bool offerCatalog()
+{
+    s_catalog.clear();
+    const Rules::Api* api = Rules::catalogue();
+    if (!api)
+        return true;
+    if (const char* mask = api->game->content(api->session, "randomTowns"))
+        s_catalog.towns = atoi(mask);
+    if (!offerRoster(*api))
+        return false;
+    for (unsigned i = 0; ; ++i) {
+        const Landmark* place = api->game->landmark(api->session, i);
+        if (!place) break;
+        if (!offerSite(PYRAMID, place->site))
+            return false;
+    }
+    for (unsigned k = 0; ; ++k) {
+        const SiteShape* bank = api->game->bankSite(api->session, k);
+        if (!bank) break;
+        if (!offerSite(CREATURE_BANK, *bank))
+            return false;
+    }
+    if (s_catalog.towns || !s_catalog.sites.empty() || !s_catalog.roster.creatures.empty())
+        g_rmgCatalog = &s_catalog;
+    return true;
+}
 
 void releaseGeneration()
 {
+    g_rmgCatalog = NULL;
+    s_catalog.clear();
     g_rmgExtension = NULL;
     g_rmgOfPlugins = false;
     g_rmgNames = NULL;
@@ -848,6 +943,7 @@ void releaseGeneration()
 bool extendGenerator()
 {
     static const TRmgNames names = { gColors, gTownTypeNames, modText };
+    g_rmgCatalog = NULL;
     g_rmgExtension = NULL;
     if (!installed()) {
         releaseGeneration();
@@ -857,7 +953,7 @@ bool extendGenerator()
         return false;
     if (!generationEnabled()) {
         releaseGeneration();
-        return true;
+        return offerCatalog();
     }
     g_rmgOfPlugins = true;
     g_rmgNames = &names;
@@ -869,7 +965,7 @@ bool extendGenerator()
         return false;
     GenerationSettings::get().apply(*s_tables);
     g_rmgExtension = s_tables;
-    return true;
+    return offerCatalog();
 }
 
 } // namespace Era

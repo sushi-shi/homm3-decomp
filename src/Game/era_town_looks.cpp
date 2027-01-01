@@ -10,6 +10,9 @@
 #include "era_cells.h"
 #include "era_store.h"
 #include "era_town_looks.h"
+#include "era_rule_host.h"
+#include "lodfile.h"
+#include "bridge.h"
 
 #include <string>
 
@@ -19,6 +22,65 @@ namespace Era {
 namespace {
 const char lookColumn[] = "town.look", closedColumn[] = "town.closed";
 enum { Looks = 4 };
+}
+
+const TownPanorama* townScreen(int faction)
+{
+    const Rules::Api* api = Rules::active();
+    return api ? api->game->townScreen(api->session, faction) : NULL;
+}
+
+namespace {
+// The game draws each layer and its hit mask using the sprite's dimensions.
+// Check the canvas and both bitmaps before the screen can be opened.
+bool dimensions(const char* name, bool sprite, unsigned& width, unsigned& height, bool background = false)
+{
+    LODFile* file = sprite ? ResourceManager::PointToSpriteResource(name) : ResourceManager::PointToBitmapResource(name);
+    const LODEntry* entry = file ? file->getItemIndex(name) : NULL;
+    u32 header[3];
+    if (!entry || entry->size < int(sizeof(header)) || file->read(header, sizeof(header)))
+        return false;
+    width = header[1];
+    height = header[2];
+    if (!width || !height || width > 800 || height > 374)
+        return false;
+    if (sprite)
+        return header[0] == 71 && entry->size >= 800;
+    const unsigned size = width * height * (background ? 3 : 1);
+    return header[0] == size && unsigned(entry->size) >= sizeof(header) + size + (background ? 0 : 768);
+}
+
+bool badLayer(const char* name)
+{
+    report(("Missing or incompatible town artwork " + std::string(name)).c_str());
+    return false;
+}
+}
+
+typedef char CheckTownLayers[sizeof(((TownPanorama*)0)->layers) / sizeof(TownLayer) == MAX_BUILDING_TYPE ? 1 : -1];
+
+bool checkTownScreens()
+{
+    for (int faction = 0; faction < kNumTownTypes; ++faction) {
+        const TownPanorama* screen = townScreen(faction);
+        if (!screen)
+            continue;
+        unsigned w, h;
+        if (!dimensions(screen->background, false, w, h, true) || w != 800 || h != 374)
+            return badLayer(screen->background);
+        for (int index = 0; index < screen->count; ++index) {
+            const TownLayer& layer = screen->layers[index];
+            if (!dimensions(layer.sprite, true, w, h) || w + layer.x > 800 || h + layer.y > 374)
+                return badLayer(layer.sprite);
+            for (int i = 0; i < 2; ++i) {
+                const char* mask = i ? layer.hotspot : layer.outline;
+                unsigned mw, mh;
+                if (*mask && (!dimensions(mask, false, mw, mh) || mw != w || mh != h))
+                    return badLayer(mask);
+            }
+        }
+    }
+    return true;
 }
 
 int townLook(const town& city)

@@ -26,24 +26,42 @@ namespace Era {
 
 // What the engine keeps for a band that wanders. The names stand for saved
 // numbers of its place, which are forgotten when the band is gone.
-enum Hunt { Nearest, OneHero, OnePlayer };   // whom it goes after
+enum Hunt { Nearest, OneHero, OnePlayer, ToLand, ToEntrance, Standing };
 enum Order { Wait, March, Strike };          // what it does today
 static const char* const Quarry = "band.quarry";       // see Hunt
-static const char* const QuarryId = "band.quarryId";   // the hero or the player
+static const char* const QuarryId = "band.quarryId";   // the hero, player or destination
 static const char* const Sight = "band.sight";         // how far it looks, 0 for as far as at first
 static const char* const Plan = "band.plan";           // see Order
 static const char* const Turn = "band.turn";           // the player in whose turn it does that
 static const char* const Goal = "band.goal";           // the cell it does that to
 enum { FirstSight = 20 };                              // h3era.exe 0x77AB8A
 
+static int position(const type_point& at)
+{
+    return at.x | (at.y << 8) | (at.z << 16);
+}
+
+static type_point point(int value)
+{
+    return type_point(value & 255, (value >> 8) & 255, value >> 16);
+}
+
+// ScopeBand follows the square of a band. Its place among the roamers can
+// be reused and may itself be the square number of some other band.
+static int owner(int band)
+{
+    type_point at;
+    return roamerAt(band, at) ? position(at) : -1;
+}
+
 static int field(int band, const char* what)
 {
-    return Store::get(what, Store::ScopeBand, band);
+    return Store::get(what, Store::ScopeBand, owner(band));
 }
 
 static void setField(int band, const char* what, int value)
 {
-    Store::set(what, Store::ScopeBand, band, value);
+    Store::set(what, Store::ScopeBand, owner(band), value);
 }
 
 static NewmapCell* bandCell(int band, type_point& at)
@@ -224,7 +242,37 @@ static void give(int band, Order order, int player, const type_point& at, const 
         return;
     setField(band,Plan,order);
     setField(band,Turn,player);
-    setField(band,Goal,next.x|next.y<<8|next.z<<16);
+    setField(band,Goal,position(next));
+}
+
+static bool hasDestination(int band)
+{
+    const int hunt = field(band, Quarry);
+    return hunt == ToLand || hunt == ToEntrance;
+}
+
+static bool arrived(int band, const type_point& at, const type_point& destination)
+{
+    if (field(band, Quarry) == ToLand)
+        return samePlace(at, destination);
+    return destination.z == at.z && abs(at.x - destination.x) <= 1 && abs(at.y - destination.y) <= 1;
+}
+
+// Do not substitute the nearest hero or an unreachable route's fallback
+// point for a fixed destination. An obstructed band tries again tomorrow.
+static void planMarch(int band, const type_point& at)
+{
+    const type_point destination = point(field(band, QuarryId));
+    if (!insideMap(destination) || destination.z != at.z)
+        return;
+    type_point next = at;
+    if (!arrived(band, at, destination)) {
+        const Route route = findRoute(at, destination, next);
+        if (route != Far && route != Beside)
+            return;
+    }
+    setField(band, Goal, position(next));
+    setField(band, Plan, March);
 }
 
 // The original engine plans the steps of all wandering monsters when a day begins, with the
@@ -235,6 +283,12 @@ static void planBand(int band, const type_point& at)
     type_point next;
     int player = NO_PLAYER;
     setField(band,Plan,Wait);
+    if (field(band, Quarry) == Standing)
+        return;
+    if (hasDestination(band)) {
+        planMarch(band, at);
+        return;
+    }
     if (field(band,Quarry)!=Nearest && !targetAlive(band)) {
         setField(band,Quarry,Nearest);
         setField(band,QuarryId,0);
@@ -300,21 +354,32 @@ static void moveBand(int band, int player)
     }
     if (field(band,Turn)!=player || field(band,Plan)==Wait)
         return;
-    int goal = field(band,Goal);
-    type_point next(goal&255,goal>>8&255,goal>>16);
-    Order order = Order(field(band,Plan));
-    setField(band,Plan,Wait);
-    if (!insideMap(next) || (field(band,Quarry)!=Nearest && !targetAlive(band)))
+    const type_point next = point(field(band, Goal));
+    const Order order = Order(field(band, Plan));
+    const bool directed = hasDestination(band);
+    setField(band, Plan, Wait);
+    if (!insideMap(next) || (!directed && field(band, Quarry) != Nearest && !targetAlive(band)))
         return;
     int id = read(WanderingTroops,band)-1;
-    if (order==March) {
-        if (!passable(next))
-            return;
-        moveMonster(id,cell->extraInfo,next);
-        updateGuarded(at);
-        updateGuarded(next);
+    if (order == March) {
+        if (!samePlace(at, next)) {
+            if (!passable(next))
+                return;
+            moveMonster(id, cell->extraInfo, next);
+            updateGuarded(at);
+            updateGuarded(next);
+        }
+        if (directed && bandCell(band, at)) {
+            const type_point destination = point(field(band, QuarryId));
+            if (arrived(band, at, destination)) {
+                setField(band, Quarry, Standing);
+                bandArrived(at, destination, player);
+            }
+        }
         return;
     }
+    if (directed)
+        return;
     NewmapCell* there = gpGame->get_cell(next);
     if (there->type!=HERO || unsigned(there->extraInfo)>=kNumHeroes ||
         (field(band,Quarry)==OneHero && there->extraInfo!=field(band,QuarryId)))
@@ -354,11 +419,29 @@ bool roamerAt(int place, type_point& at)
     return bandCell(place, at) != NULL;
 }
 
+bool sendRoamerTo(const NewmapCell& cell, const type_point& destination, int player)
+{
+    const int band = roamerOf(cell);
+    type_point at;
+    if (band < 0 || !bandCell(band, at) || !insideMap(destination) || at.z != destination.z)
+        return false;
+    const bool land = samePlace(at, destination) || passable(destination);
+    if (!land && !gpGame->get_cell(destination)->is_trigger)
+        return false;
+    setField(band, Plan, Wait);
+    setField(band, Quarry, land ? ToLand : ToEntrance);
+    setField(band, QuarryId, position(destination));
+    setField(band, Turn, player);
+    return true;
+}
+
 bool sendRoamer(const NewmapCell& cell, int hero, int player, int sight)
 {
     const int band = roamerOf(cell);
     if (band < 0)
         return false;
+    if (hasDestination(band))
+        setField(band, Plan, Wait);
     setField(band, Quarry, hero >= 0 ? OneHero : player >= 0 ? OnePlayer : Nearest);
     setField(band, QuarryId, max(0, hero >= 0 ? hero : player));
     setField(band, Sight, sight);

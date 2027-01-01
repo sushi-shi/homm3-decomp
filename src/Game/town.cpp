@@ -1383,7 +1383,8 @@ void town::give_event_reward(const TTownEvent& thisEvent)
     i64 exclude_mask = get_building_mask();
     // Retail bug: The event row has 41 slots. Set padding bits 41
     // through 43 index beyond the row before translation to building IDs.
-    for (i = 0; i < MAX_BUILDING_TYPE; i++) {
+    const int slots = Era::plugins() ? TOWN_EVENT_BUILDING_SLOTS : MAX_BUILDING_TYPE;
+    for (i = 0; i < slots; i++) {
         if (thisEvent.BuildBuildings & bitNumber[i])
             reward_mask |= bitNumber[g_eventBuildingIds[townType][i]];
     }
@@ -1503,9 +1504,11 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
             if (town_setup->BuildingBuiltMask & bitNumber[i]) {
                 j = g_eventBuildingIds[current_town->townType][i];
+                // A slot for a building this faction lacks has no inclusion
+                // row. Retail reads past the end for such a custom town.
+                if (j == MAX_BUILDING_TYPE && Era::plugins())
+                    continue;
                 built_mask |= bitNumber[j];
-                // Retail bug: An unused slot maps to MAX_BUILDING_TYPE,
-                // one entry past the end of the inclusion table's row.
                 built_mask |= town::included_buildings[current_town->townType][j];
             }
         }

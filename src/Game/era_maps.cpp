@@ -69,17 +69,13 @@ void showMapStartError()
 
 // Placed heroes, returning heroes and a generated town hero share one
 // list. Garrison heroes and unused placeholders do not take a slot.
-static bool checkStartingRoster()
-{
-    return plugins() && (gbInCampaign || hugeMap() || wogMap(gpGame->sMapHeader.iVersion));
-}
-
+// Conversions can use the standard map versions as well as WoG's.
 bool checkStartingHeroSlot(int owner)
 {
     if (unsigned(owner) < kNumPlayers &&
         unsigned(gpGame->player[owner].numHeroes) < playerData::HERO_SLOT_COUNT)
         return true;
-    if (!checkStartingRoster())
+    if (!plugins())
         return true;
     char text[128];
     if (unsigned(owner) >= kNumPlayers)
@@ -93,7 +89,7 @@ bool checkStartingHeroSlot(int owner)
 
 bool checkStartingHeroPool(int owner, int count)
 {
-    if (count || !checkStartingRoster())
+    if (count || !plugins())
         return true;
     char text[128];
     sprintf(text, "No starting hero is available for player %d", owner + 1);

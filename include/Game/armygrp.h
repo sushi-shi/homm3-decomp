@@ -270,6 +270,9 @@ enum TCreatureType {
     eCreatureSylvanCentaur = 192,
     eCreatureSorceress, eCreatureWerewolf, eCreatureHellSteed, eCreatureDracolich,
     kNumCreatureAndSiegeWeaponTypes = eCreatureDracolich + 1,
+    // Storage for pack-defined creatures. The campaign and editor counts,
+    // map masks and random pools retain their original sizes.
+    kMaxCreatureRows = 1024,
     kNumRoECreatureTypes = eCreaturePixie
 };
 
@@ -424,7 +427,7 @@ struct TCreatureTypeTraits {
     i32 wanderingHigh;
 };
 
-extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes];
+extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kMaxCreatureRows];
 
 // CreatureBackgroundNames: neutral first, then the nine town alignments.
 // Index with alignment + 1 so neutral alignment -1 selects the first entry.

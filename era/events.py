@@ -1,6 +1,7 @@
 """The mod SDK and the DLL use the same event, record and catalogue declarations."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from domains import domains
@@ -101,7 +102,7 @@ def declarations():
     return "\n".join(lines + ["return table.freeze({})", ""])
 
 
-def catalogue():
+def catalogue(creatures=(), banks=(), landmarks=()):
     """The names of numbers, `C.spell.implosion`, their types, `C.Spell`, and the
     parts and relations, `C.spells.strike(id)`."""
     lines = ["--!strict", "-- Generated from era/domains.py. A number that names something, and all its names."]
@@ -114,7 +115,14 @@ def catalogue():
             continue
         lines.append(f"    -- {domain.doc}" + (f" {domain.origin}." if domain.origin else ""))
         lines.append(f"    {domain.table} = table.freeze({{")
-        for call, number in domain.names.items():
+        names = domain.names
+        extra = {"Creature": creatures, "Bank": banks, "Landmark": landmarks}.get(domain.name)
+        if extra:
+            names = names.copy()
+            names.update({key: i for i, key in enumerate(extra, names["count"])})
+            names["last"] += len(extra)
+            names["count"] += len(extra)
+        for call, number in names.items():
             # Where the engine has another word for it.
             note = f" -- {domain.cpp[call]}" if call in domain.shown and call in domain.cpp else ""
             lines.append(f"        {field(call)} = {number},{note}")
@@ -122,6 +130,9 @@ def catalogue():
         if domain.parts:
             lines.append(f"    {domain.plural} = table.freeze({{")
             for part in domain.parts.values():
+                if creatures and domain is schema.CREATURE and part.name == "soldier":
+                    # The built-in groups keep their boundaries. New creatures are soldiers.
+                    part = replace(part, spans=[*part.spans, (domain.names["count"], names["last"])])
                 lines.extend([f"        -- {part.doc}", f"        -- {part.words}", f"        {part.name} = {part.luau()},"])
             lines.append("    }),")
     return "\n".join([*lines, "})", ""])

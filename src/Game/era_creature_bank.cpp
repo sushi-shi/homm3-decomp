@@ -8,6 +8,8 @@
 #include "creaturetype.h"
 #include "creature_bank.h"
 #include "mapcell.h"
+#include "game.h"
+#include "global.h"
 #include "advmgr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
@@ -15,7 +17,9 @@
 #include "text.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_language.h"
 #include "era_creature_bank.h"
+#include "era_sites.h"
 #include "era_creatures.h"
 #include "cmbtmgr.h"
 #include "era_lang.h"
@@ -125,9 +129,14 @@ bool askLair(const char* text, const armyGroup& guards, bool empty)
     return gpWindowManager->dialogReturn != DIALOG_RETURN_DECLINE;
 }
 
+static const char* bankContent(const std::string& key)
+{
+    return running() ? content(key) : menuContent(key);
+}
+
 static int cell(const std::string& path, int missing = 0)
 {
-    const char* text = menuContent(path);
+    const char* text = bankContent(path);
     return text && *text ? atoi(text) : missing;
 }
 
@@ -150,7 +159,7 @@ static void readPlaces(int* places, const std::string& path)
 static TCreatureType guardOf(const std::string& guards, int place)
 {
     int kinds = 1;
-    while (menuContent(at(guards, kinds)))
+    while (bankContent(at(guards, kinds)))
         ++kinds;
     return TCreatureType(cell(at(guards, place % kinds), eCreatureNone));
 }
@@ -187,15 +196,25 @@ static void nameGuards(type_creature_bank_level& row, const std::string& path)
     }
 }
 
+// Expansion banks are first listed in the menu, before the scenario
+// installs its own creatures and their map templates.
+static bool bankUnit(int id)
+{
+    if (id < kNumCreatureAndSiegeWeaponTypes || running())
+        return unitAvailable(id);
+    const Rules::Api* api = Rules::catalogue();
+    return api && api->game->unit(api->session, id);
+}
+
 // Whether this game can play the level: a mod may lack one of the creatures.
 static bool playable(const type_creature_bank_level& row)
 {
-    if (row.m_rewardCreatures && !unitAvailable(row.m_rewardCreature))
+    if (row.m_rewardCreatures && !bankUnit(row.m_rewardCreature))
         return false;
     bool guarded = false;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         const int count = row.m_guards.numTroops[i];
-        if (count < 0 || (count && !unitAvailable(row.m_guards.armies[i])))
+        if (count < 0 || (count && !bankUnit(row.m_guards.armies[i])))
             return false;
         guarded = guarded || count;
     }
@@ -206,16 +225,16 @@ static bool playable(const type_creature_bank_level& row)
 void expansionBank(int kind, type_creature_bank_traits& bank)
 {
     const std::string path = at("banks", kind);
-    const char* name = menuContent(path + ".name");
+    const char* name = bankContent(path + ".name");
     if (name)
         bank.m_name = name;
     // A row without creatures cannot enter the map. An empty title also keeps
     // the unfinished row out of translation.
-    if (!menuContent(path) || bank.m_name.empty()) {
+    if (!bankContent(path) || bank.m_name.empty()) {
         bank.m_name.erase();
         return;
     }
-    const bool listed = menuContent(path + ".levels") != NULL;
+    const bool listed = bankContent(path + ".levels") != NULL;
     int chances = 0;
     bool valid = true;
     for (int i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i) {
@@ -244,6 +263,89 @@ void expansionBank(int kind, type_creature_bank_traits& bank)
     readPlaces(positions.defenders, path + ".defenders");
 }
 
+// Replacements for the original banks apply only to the selected
+// scenario. Preserve both the base encounter and its combat formation.
+struct SavedBank {
+    int id;
+    type_creature_bank_traits traits;
+    BankFormation formation;
+};
+static std::vector<SavedBank> savedBanks;
+
+// A pack owns these definitions for one scenario. The base table and
+// translations keep their existing meanings, including any gaps.
+typedef std::map<int, type_creature_bank_traits> NamedBanks;
+static NamedBanks namedBanks;
+static std::map<int, BankFormation> extraFormations;
+static unsigned addedTemplates;
+
+type_creature_bank_traits* namedBank(int id)
+{
+    NamedBanks::iterator found = namedBanks.find(id);
+    return found == namedBanks.end() ? NULL : &found->second;
+}
+
+static bool registerBank(const SiteShape& site)
+{
+    const int id = site.id;
+    if (id < const_expanded_creature_bank_types || addedBank(id) || hasTemplate(CREATURE_BANK, id))
+        return false;
+    type_creature_bank_traits& bank = namedBanks[id];
+    expansionBank(id, bank);
+    if (bank.m_name.empty())
+        return false;
+    if (!addSiteTemplate(CREATURE_BANK, site))
+        return false;
+    ++addedTemplates;
+    return true;
+}
+
+bool installBankChanges()
+{
+    const Rules::Api* api = Rules::active();
+    for (unsigned index = 0; ; ++index) {
+        const SiteShape* site = api->game->bankSite(api->session, index);
+        if (!site) break;
+        if (!registerBank(*site)) {
+            report(("Cannot install bank " + numberText(site->id) + " with " + site->sprite +
+                    ". Check its sprite, mask, footprint and other banks.").c_str());
+            return false;
+        }
+    }
+    for (int i = 0; i < const_creature_bank_types; ++i) {
+        if (!content(at("banks", i) + ".levels"))
+            continue;
+        type_creature_bank_traits& current = bankTraits(i);
+        SavedBank original;
+        original.id = i;
+        original.traits = current;
+        original.formation = bankFormation(i);
+        savedBanks.push_back(original);
+        expansionBank(i, current);
+        if (current.m_name.empty())
+            return false;
+    }
+    return true;
+}
+
+void restoreBanks()
+{
+    if (addedTemplates) {
+        std::vector<CObjectType>& types = gpGame->worldMap.m_objectTypeTemplates[CREATURE_BANK];
+        types.resize(types.size() - addedTemplates);
+        addedTemplates = 0;
+    }
+    for (NamedBanks::iterator bank = namedBanks.begin(); bank != namedBanks.end(); ++bank)
+        extraFormations.erase(bank->first);
+    namedBanks.clear();
+    for (unsigned i = 0; i < savedBanks.size(); ++i) {
+        const SavedBank& old = savedBanks[i];
+        bankTraits(old.id) = old.traits;
+        bankFormation(old.id) = old.formation;
+    }
+    savedBanks.clear();
+}
+
 // CreatureBankData stores the rows between the Dragon Fly Hive
 // and the first WoG bank under their map object types.
 static const int g_bankObjects[] = { SHIPWRECK, DERELICT_SHIP, SEPULCHER, DRAGON_CITY };
@@ -264,7 +366,7 @@ int bankOf(int type, int subtype)
             return subtype;
         if (unsigned(subtype) < const_expanded_creature_bank_types && !bankTraits(subtype).m_name.empty())
             return subtype;
-        return addedBank(subtype) ? subtype : -1;
+        return namedBank(subtype) || addedBank(subtype) ? subtype : -1;
     }
     if (subtype == 0)
         for (int kind = const_shipwreck_bank; kind <= const_dragon_bank; ++kind)
@@ -310,10 +412,8 @@ BankFormation& bankFormation(int kind)
     static BankFormations all;
     if (unsigned(kind) < const_expanded_creature_bank_types)
         return all.rows[kind];
-    typedef std::map<int, BankFormation> Formations;
-    static Formations extra;
     assert(unsigned(kind) <= SHRT_MAX);
-    return extra.insert(Formations::value_type(kind, g_standard)).first->second;
+    return extraFormations.insert(std::make_pair(kind, g_standard)).first->second;
 }
 
 int bankHex(int side, int place, bool standard)

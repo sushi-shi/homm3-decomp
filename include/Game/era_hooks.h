@@ -207,6 +207,8 @@ void skillLabel(const hero& who, int skill, char* text, unsigned size);
 bool artifactPopup(const hero& who, int artifact, std::string& text);
 // A band that wanders over the map reaches a hero and attacks.
 void bandStrikes(const type_point& at, const hero& prey, bool human);
+// The band has stopped, so a rule can give it a new order here.
+void bandArrived(const type_point& at, const type_point& destination, int player);
 // The words for a specialty that a rule gave to a hero. `title` holds the
 // name of its subject.
 void specialtyText(const hero& who, char* title, unsigned titleSize, char* text, unsigned textSize);

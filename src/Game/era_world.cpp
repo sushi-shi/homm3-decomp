@@ -13,6 +13,7 @@
 #include "artifact.h"
 #include "creaturetype.h"
 #include "mapcell.h"
+#include "mapformat.h"
 #include "misc.h"
 #include "text.h"
 #include "kb.h"
@@ -238,6 +239,51 @@ void store(Field field, int index, int value)
         g_state.erase(key(field, index));
 }
 
+// The ordinary save has a byte for each outdoor dwelling slot and for
+// the victory creature. Keep their wider values in the scenario's own
+// state. Entry zero is the victory condition. Others follow generatorPool.
+static void saveWideCreatures()
+{
+    g_state.erase(g_state.lower_bound(key(WideCreature, 0)), g_state.upper_bound(key(WideCreature, LastIndex)));
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    if (win.Type == eVCAccumulateCreature && win.CreatureType >= CREATURE_ID_NONE_BYTE)
+        store(WideCreature, 0, win.CreatureType);
+    if (unitLimit() <= CREATURE_ID_NONE_BYTE)
+        return;
+    int index = 0;
+    for (unsigned i = 0; i < gpGame->generatorPool.size(); ++i)
+        for (int slot = 0; slot < GENERATOR_CREATURE_SLOTS; ++slot) {
+            const TCreatureType type = gpGame->generatorPool[i].type[slot];
+            ++index;
+            if (type >= CREATURE_ID_NONE_BYTE)
+                store(WideCreature, index, type);
+        }
+}
+
+static bool loadWideCreatures(const State& data)
+{
+    VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    const State::const_iterator last = data.upper_bound(key(WideCreature, LastIndex));
+    for (State::const_iterator it = data.lower_bound(key(WideCreature, 0)); it != last; ++it) {
+        const unsigned index = it->first & LastIndex;
+        const int unit = it->second;
+        if (unit < CREATURE_ID_NONE_BYTE || !unitAvailable(unit))
+            return false;
+        if (index == 0) {
+            if (win.Type != eVCAccumulateCreature)
+                return false;
+            win.CreatureType = TCreatureType(unit);
+        } else {
+            const unsigned site = (index - 1) / GENERATOR_CREATURE_SLOTS;
+            const unsigned slot = (index - 1) % GENERATOR_CREATURE_SLOTS;
+            if (site >= gpGame->generatorPool.size())
+                return false;
+            gpGame->generatorPool[site].type[slot] = TCreatureType(unit);
+        }
+    }
+    return true;
+}
+
 // Optional trailer after recorded events. A stock save ends at this boundary.
 // Little-endian 32-bit words. Write sorted keys for reproducible saves.
 bool saveState(TAbstractFile* out)
@@ -247,6 +293,8 @@ bool saveState(TAbstractFile* out)
     saveTeams();
     if (g_state.empty() && !Rules::active())
         return true;
+    if (Rules::active())
+        saveWideCreatures();
     unsigned header[HeaderWords] = { Signature, Rules::active() ? RulesVersion : Version, g_state.size() };
     if (header[CountWord] > MaxEntries) {
         report("The script data exceeds the saved game capacity.");
@@ -343,7 +391,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
         next[id] = value;
         previous = id;
     }
-    if (header[VersionWord] == RulesVersion && (!Rules::readMark(in) || !Store::read(in)))
+    if (header[VersionWord] == RulesVersion && (!Rules::readMark(in) || !Store::read(in) || !loadWideCreatures(next)))
         return false;
     if (header[VersionWord] != RulesVersion)
         Store::clear();

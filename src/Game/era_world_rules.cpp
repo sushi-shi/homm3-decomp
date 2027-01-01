@@ -9,7 +9,10 @@
 #include "era_frame.h"
 #include "modpicture.h"
 #include "era_rules.h"
+#include "era_rule_host.h"
 #include "creaturetype.h"
+#include "creaturegenerator.h"
+#include "advmgr_objects.h"
 #include "herotraits.h"
 #include "secondaryskill.h"
 #include "bridge.h"
@@ -19,6 +22,7 @@
 #include <string.h>
 
 extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
+extern THeroClassTraits g_heroClassTraits[kNumHeroClasses];
 
 namespace Era {
 namespace {
@@ -35,6 +39,7 @@ const SettingRow s_rows[] = {
 
 int s_values[World::SettingCount];
 bool s_filled;
+int s_factions;
 
 // The .def files of the heroes in battles, by class and sex.
 enum { Professions = 18 };
@@ -62,6 +67,7 @@ void plainRules()
     for (int i = 0; i < World::SettingCount; ++i)
         s_values[i] = s_rows[i].start;
     s_filled = true;
+    s_factions = 0;
     plainSkillPower();
     clearAuras();
     for (int k = 0; k < Professions; ++k)
@@ -69,6 +75,12 @@ void plainRules()
     for (unsigned j = 0; j < s_repainted.size(); ++j)
         ResourceManager::RedirectFrame(s_repainted[j].first.c_str(), s_repainted[j].second, NULL);
     s_repainted.clear();
+}
+
+int randomTownChoices(int allowed)
+{
+    const int available = allowed & s_factions;
+    return available ? available : allowed;
 }
 
 std::string generalSprite(int profession, bool female)
@@ -79,6 +91,8 @@ std::string generalSprite(int profession, bool female)
 int* settingValues()
 {
     plainRules();
+    if (const char* mask = content("randomTowns"))
+        s_factions = atoi(mask);
     return s_values;
 }
 
@@ -97,8 +111,10 @@ int assignSetting(Call& c, Setting which)
 
 // The creature tables before the first rule changed them.
 struct CreatureRow { int town, speed; unsigned attributes; };
-static CreatureRow s_creatures[kNumCreatureAndSiegeWeaponTypes];
+static CreatureRow s_creatures[kMaxCreatureRows];
 static TCreatureType s_dwellings[kNumTownTypes][TOWN_DWELLING_SLOTS];
+static TCreatureType s_single[ERA_CREATURE_GENERATOR_1_TYPE_COUNT];
+static TCreatureType s_shared[CREATURE_GENERATOR_4_TYPE_COUNT][GENERATOR_CREATURE_SLOTS];
 static bool s_kept;
 
 static void keepTables()
@@ -107,7 +123,9 @@ static void keepTables()
         return;
     s_kept = true;
     memcpy(s_dwellings, gDwellingType, sizeof(s_dwellings));
-    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+    memcpy(s_single, gCreatureGenerator1Types, sizeof(s_single));
+    memcpy(s_shared, gCreatureGenerator4Types, sizeof(s_shared));
+    for (int i = 0; i < kMaxCreatureRows; ++i) {
         s_creatures[i].town = creatureTable[i].townType;
         s_creatures[i].speed = creatureTable[i].speed;
         s_creatures[i].attributes = creatureTable[i].attributes;
@@ -120,16 +138,70 @@ void restoreTables()
         return;
     s_kept = false;
     memcpy(gDwellingType, s_dwellings, sizeof(s_dwellings));
-    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+    memcpy(gCreatureGenerator1Types, s_single, sizeof(s_single));
+    memcpy(gCreatureGenerator4Types, s_shared, sizeof(s_shared));
+    for (int i = 0; i < kMaxCreatureRows; ++i) {
         creatureTable[i].townType = TTownType(s_creatures[i].town);
         creatureTable[i].speed = s_creatures[i].speed;
         creatureTable[i].attributes = s_creatures[i].attributes;
     }
 }
 
+static bool townDwelling(const Call& c)
+{
+    return unsigned(c.args[0]) < kNumTownTypes && unsigned(c.args[1]) < TOWN_DWELLING_SLOTS;
+}
+
+int rulesNameProfession(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumHeroClasses)
+        return fault(c, "unknown hero class");
+    if (!beingConfigured())
+        return refuse(c, "the heroes are ready");
+    if (!validName(c.text, 19))
+        return refuse(c, "a class name has 1 to 19 characters without %");
+    return rewrite(TextProfession, c.args[0], 0, c.text) ? Done : refuse(c, "the name is too long");
+}
+
+int rulesNameFaction(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumTownTypes)
+        return fault(c, "unknown faction");
+    if (!beingConfigured())
+        return refuse(c, "the towns are ready");
+    if (!validName(c.text, 19))
+        return refuse(c, "a faction name has 1 to 19 characters without %");
+    return rewrite(TextFaction, c.args[0], 0, c.text) ? Done : refuse(c, "the name is too long");
+}
+
+int rulesDescribeDwelling(Call& c)
+{
+    if (!townDwelling(c))
+        return fault(c, "expected a faction and a dwelling 0 to 13");
+    if (!beingConfigured())
+        return refuse(c, "the towns are ready");
+    if (!validName(c.text, 39) || !validName(c.more, 300))
+        return refuse(c, "expected a name up to 39 characters and a description up to 300 without %");
+    rewrite(TextDwelling, c.args[0], c.args[1], c.text);
+    rewrite(TextDwellingInfo, c.args[0], c.args[1], c.more);
+    return Done;
+}
+
+int rulesDwellingName(Call& c)
+{
+    return townDwelling(c) ? words(c, tableText(TextDwelling, c.args[0], c.args[1]))
+                           : fault(c, "expected a faction and a dwelling 0 to 13");
+}
+
+int rulesDwellingText(Call& c)
+{
+    return townDwelling(c) ? words(c, tableText(TextDwellingInfo, c.args[0], c.args[1]))
+                           : fault(c, "expected a faction and a dwelling 0 to 13");
+}
+
 int rulesBred(Call& c)
 {
-    if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(c.args[1]) >= TOWN_DWELLING_SLOTS)
+    if (!townDwelling(c))
         return fault(c, "expected a faction and a dwelling 0 to 13");
     const int unit = gDwellingType[c.args[0]][c.args[1]];
     return handle(c, findCreature(unit) ? unit : eCreatureNone);
@@ -137,7 +209,7 @@ int rulesBred(Call& c)
 
 int rulesBreed(Call& c)
 {
-    if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(c.args[1]) >= TOWN_DWELLING_SLOTS)
+    if (!townDwelling(c))
         return fault(c, "expected a faction and a dwelling 0 to 13");
     if (!unitAvailable(c.args[2]))
         return refuse(c, "this game lacks the creature");
@@ -145,6 +217,57 @@ int rulesBreed(Call& c)
     gDwellingType[c.args[0]][c.args[1]] = TCreatureType(c.args[2]);
     creatureTable[c.args[2]].townType = TTownType(c.args[0]);
     return Done;
+}
+
+int rulesRandomTowns(Call& c)
+{
+    if (!beingConfigured())
+        return refuse(c, "the map factions are ready");
+    if (!c.listc)
+        return fault(c, "expected at least one faction");
+    int mask = 0;
+    for (int i = 0; i < c.listc; ++i) {
+        if (unsigned(c.list[i]) >= kNumTownTypes || (mask & (1 << c.list[i])))
+            return fault(c, "expected distinct town factions");
+        mask |= 1 << c.list[i];
+    }
+    s_factions = mask;
+    return Done;
+}
+
+// These rows are used before any dwelling is placed, including the
+// random ones. The ordinary generator then computes guards and bonuses.
+static int stock(Call& c, bool shared, const int* units, int count)
+{
+    const int kind = c.args[0];
+    const unsigned limit = shared ? unsigned(CREATURE_GENERATOR_4_TYPE_COUNT)
+                                  : unsigned(ERA_CREATURE_GENERATOR_1_TYPE_COUNT);
+    if (unsigned(kind) >= limit || count < 1 || count > GENERATOR_CREATURE_SLOTS)
+        return fault(c, "unknown dwelling or invalid number of recruits");
+    if (!beingConfigured())
+        return refuse(c, "the map dwellings are ready");
+    if (!validName(c.text, 39))
+        return refuse(c, "a dwelling name has 1 to 39 characters without %");
+    for (int i = 0; i < count; ++i)
+        if (!ordinaryUnit(units[i]))
+            return refuse(c, "the dwelling needs an available creature");
+    keepTables();
+    rewrite(shared ? TextSharedGenerator : TextGenerator, kind, 0, c.text);
+    TCreatureType* row = shared ? gCreatureGenerator4Types[kind] : &gCreatureGenerator1Types[kind];
+    const int size = shared ? GENERATOR_CREATURE_SLOTS : 1;
+    for (int slot = 0; slot < size; ++slot)
+        row[slot] = slot < count ? TCreatureType(units[slot]) : eCreatureNone;
+    return Done;
+}
+
+int rulesStockDwelling(Call& c)
+{
+    return stock(c, false, &c.args[2], 1);
+}
+
+int rulesStockSharedDwelling(Call& c)
+{
+    return stock(c, true, c.list, c.listc);
 }
 
 int rulesSetLine(Call& c)
@@ -201,6 +324,51 @@ static THeroTraits* openingOf(Call& c, int& answer)
     return answer == Done ? &g_heroTraitsStorage[c.args[0]] : NULL;
 }
 
+int rulesInitialPrimary(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumHeroClasses)
+        return fault(c, "unknown hero class");
+    if (!beingConfigured())
+        return refuse(c, "the heroes are ready");
+    for (int i = 1; i <= kNumPrimarySkills; ++i)
+        if (unsigned(c.args[i]) > SCHAR_MAX)
+            return fault(c, "expected four primary skills from 0 to 127");
+    for (int skill = 0; skill < kNumPrimarySkills; ++skill)
+        g_heroClassTraits[c.args[0]].m_initialPrimarySkill[skill] = char(c.args[1+skill]);
+    return Done;
+}
+
+int rulesOpenProfession(Call& c)
+{
+    int answer;
+    THeroTraits* row = openingOf(c, answer);
+    if (!row)
+        return answer;
+    if (unsigned(c.args[1]) >= kNumHeroClasses)
+        return fault(c, "unknown hero class");
+    row->m_class = THeroClass(c.args[1]);
+    row->m_sex = c.args[2] ? eSexFemale : eSexMale;
+    return Done;
+}
+
+int rulesOpenName(Call& c)
+{
+    int answer;
+    if (!openingOf(c, answer))
+        return answer;
+    if (!validName(c.text, kMaxHeroNameLength))
+        return refuse(c, "a hero's name has 1 to 12 characters without %");
+    return rewrite(TextHeroName, c.args[0], 0, c.text) ? Done : refuse(c, "the name is too long");
+}
+
+int rulesOpenPortrait(Call& c)
+{
+    int answer;
+    if (!openingOf(c, answer))
+        return answer;
+    return portray(c.args[0], c.text, c.more) ? Done : refuse(c, "a picture is missing or no .pcx file");
+}
+
 int rulesOpenSkills(Call& c)
 {
     int answer;
@@ -230,6 +398,14 @@ int rulesOpenBook(Call& c)
     if (c.args[2] >= 0)
         row->m_startingSpell = SpellID(c.args[2]);
     return Done;
+}
+
+int rulesClearStartingSpell(Call& c)
+{
+    int answer;
+    if (THeroTraits* row = openingOf(c, answer))
+        row->m_startingSpell = eSpellNone;
+    return answer;
 }
 
 // The places of the army that a hero begins with.

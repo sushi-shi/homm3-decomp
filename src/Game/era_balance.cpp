@@ -37,7 +37,7 @@
 extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
 
 namespace Era {
-extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
+extern TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows];
 
 // The specialties of the heroes before a rule changed them, and the words
 // that it wrote for them.

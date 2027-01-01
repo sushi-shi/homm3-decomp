@@ -109,6 +109,18 @@ mine* mineAt(const Call& c)
     return unsigned(source.type) < NUM_RESOURCES ? &source : NULL;
 }
 
+int objectSprite(NewmapCell& self, Call& c)
+{
+    const Uncovered below(&self);
+    const NewfullMap& map = gpGame->worldMap;
+    if (self.type == EVENT || unsigned(self.object_type_index) >= map.Objects.size())
+        return words(c, "");
+    const unsigned id = map.Objects[self.object_type_index].TypeID;
+    if (id >= map.ObjectTypes.size() || map.ObjectTypes[id].Type != self.type)
+        return words(c, "");
+    return words(c, map.ObjectTypes[id].ImageName.c_str());
+}
+
 int objectVariant(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
@@ -317,10 +329,20 @@ int objectPopulate(NewmapCell& self, Call& c)
 
 int objectRoam(NewmapCell& self, Call& c)
 {
-    return letRoam(self) ? Done : refuse(c, "only a band can wander, and not too many of them");
+    return roamerOf(self) >= 0 || letRoam(self) ? Done : refuse(c, "only a band can wander, and not too many of them");
 }
 
 int objectRoamer(NewmapCell& self, Call& c) { return number(c, roamerOf(self) + 1); }
+
+int objectMarchTo(NewmapCell& self, Call& c)
+{
+    const int player = c.args[1];
+    if (!findPlayer(player) || gpGame->playerDead[player])
+        return refuse(c, "the player is out of the game");
+    if (!sendRoamerTo(self, squarePoint(c.args[0]), player))
+        return refuse(c, "a wandering band needs open land or an entrance on this level");
+    return Done;
+}
 
 int objectPursue(NewmapCell& self, Call& c)
 {

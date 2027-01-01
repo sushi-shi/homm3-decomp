@@ -1,0 +1,10 @@
+{
+  "border_watch": {
+    "description": "A band follows a waypoint and then stops beside the first town.",
+    "events": {
+      "Ready": "march.prepare",
+      "BandArrived": "march.arrival",
+      "TurnStarted": "march.check"
+    }
+  }
+}

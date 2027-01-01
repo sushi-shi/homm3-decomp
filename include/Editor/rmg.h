@@ -783,6 +783,44 @@ public:
         type_map_zone* zone);
 };
 
+// Optional named places. They do not change the map format, general
+// generation rules, roster, hero pool, random source or generator settings.
+struct TRmgSite {
+    TObjectType picture;
+    i32 value, weight, mapLimit, zoneLimit;
+};
+typedef std::map<TRmgKind, TRmgSite> TRmgSites;
+// The object factories below use the game's creature and resource types.
+#include "armygrp.h"
+
+// The menu can supply the generator with a complete roster before
+// scenario setup, without installing new rows in the game's global tables.
+struct TRmgCreature {
+    TCreatureType id;
+    TTownType town;
+    i32 level, value, average;
+    static TRmgCreature original(i32 id);
+};
+struct TRmgRoster {
+    std::vector<TRmgCreature> creatures;
+    std::vector<TObjectType> pictures;
+};
+
+struct TRmgCatalog {
+    TRmgSites sites;
+    TRmgRoster roster;
+    u32 towns;
+
+    void clear()
+    {
+        sites.clear();
+        roster.creatures.clear();
+        roster.pictures.clear();
+        towns = 0;
+    }
+};
+extern const TRmgCatalog* g_rmgCatalog;
+
 // The editor's object placer and the full generator share the grid,
 // the objects.txt templates and the rules for placing obstacles.
 class t_abstract_random_generator {
@@ -803,6 +841,19 @@ public:
         type_progress_bar* progress, i32 additionalSteps, type_release_version version);
     // Load the object templates before associating the placement rules.
     void loadObjectPrototypes();
+    const TRmgCatalog* catalog() const
+    {
+        return m_mapVersion >= RMG_MAP_SHADOW_OF_DEATH ? g_rmgCatalog : NULL;
+    }
+    const TRmgRoster* roster() const
+    {
+        return catalog() && !catalog()->roster.creatures.empty() ? &catalog()->roster : NULL;
+    }
+    const TRmgSites* sites() const
+    {
+        return catalog() && !catalog()->sites.empty() ? &catalog()->sites : NULL;
+    }
+    u32 townChoices() const { return catalog() ? catalog()->towns : 0; }
 protected:
     void read_weights();
     bool obstacle_fits(TObjectType* prototype, type_3d_point position);
@@ -849,9 +900,6 @@ inline type_map_square* type_random_map::get_square(i32 x, i32 y, i32 z) const
     return m_mapItems + x + (y + z * m_mapHeight) * m_mapWidth;
 }
 
-// The object factories below use the game's creature and resource types.
-#include "armygrp.h"
-
 // Treasure definitions score a possible reward before the generator
 // creates its map object.
 class type_shrine_def : public type_treasure_def {
@@ -886,7 +934,10 @@ public:
     TCreatureType m_creatureType;
     i32 m_creatureCount;
 
-    type_black_box_creature_def(TCreatureType creatureType, i32 level);
+    TTownType m_creatureTown;
+    i32 m_creatureValue;
+
+    explicit type_black_box_creature_def(const TRmgCreature& creature);
     virtual TRmgKind get_kind() const { return TRmgKind(m_objectType, RMG_BOX_CREATURES + m_creatureType); }
     virtual type_object* create_object(type_object_type_link* properties,
         type_random_map_generator& generator, type_map_zone* zone) const;
@@ -1008,7 +1059,7 @@ public:
 // quest artifact, and the hut carrying the reward goes elsewhere.
 class type_quest_creature_def : public type_black_box_creature_def {
 public:
-    type_quest_creature_def(TCreatureType creatureType, i32 level, i32 questIndex);
+    type_quest_creature_def(const TRmgCreature& creature, i32 questIndex);
 
     virtual type_object* create_object(type_object_type_link* properties,
         type_random_map_generator& generator, type_map_zone* zone) const;
@@ -1380,7 +1431,7 @@ public:
 
     type_zone_def();
     ~type_zone_def();
-    TTownType choose_town();
+    TTownType choose_town(u32 preferred);
     const type_zone_connection* find_connection(i32 destinationZone) const;
     type_zone_connection* find_connection(i32 destinationZone);
 };
@@ -1445,7 +1496,7 @@ public:
     std::vector<type_2d_point> m_boundary;            // clipped polygon vertices
     std::vector<type_2d_point> m_entrances;
 
-    type_map_zone(type_zone_def* slot);
+    type_map_zone(type_zone_def* slot, u32 preferred);
     ~type_map_zone();
     // How many objects of a type the zone holds; place_object adds one.
     i32 get_object_count(TAdventureObjectType objectType) const
@@ -1533,7 +1584,7 @@ public:
     {
         return m_templateZone;
     }
-    void choose_dwelling_type(bool expanded);
+    void choose_dwelling_type(bool expanded, u32 preferred);
     void choose_terrain();
     // Whether the zone has its main town.
     bool has_town() const { return m_hasPrimaryTown; }
@@ -1759,7 +1810,7 @@ public:
     static void listTreasures(const TRmgExtension& mods, std::vector<TRmgTreasure>& treasures);
     void prepareKindCounts();
     void countKind(const TRmgKind& kind, i32 zoneIndex);
-    bool isKindExhausted(const TRmgKind& kind, i32 zoneIndex) const;
+    bool isKindExhausted(const TRmgKind& kind, i32 zoneIndex, const type_treasure_block* pending = NULL) const;
     const TRmgExtension::SpellPool* spellPool() const;
     i32 spellLevel(SpellID spell) const;
     i32 get_castle_count() const { return m_primaryTownZoneCount; }
@@ -1816,7 +1867,7 @@ protected:
 public:
     type_object* createTreasureObject(type_map_zone* zone, i32 minimum, i32 maximum,
         i32* value, bool primary, bool allowLinkedPlacement,
-        bool compact, type_3d_point position);
+        bool compact, type_3d_point position, const type_treasure_block* pending = NULL);
     i32 fillTreasureGroup(type_map_zone* zone, type_treasure_block* group,
         bool compact, i32 value);
     bool assembleTreasureGroup(type_map_zone* zone, type_treasure_block* group,
@@ -1836,6 +1887,8 @@ protected:
 public:
 
     void initializeObjectGenerators();
+    void offerCreatureReward(const TRmgCreature& unit, i32 seer);
+    void offerCreatureRewards(i32 seer);
     THeroID pick_hero();
     bool canPlaceZone(type_map_zone* zone);
     void create_zones(type_map_def* mapTemplate, i32 level);
@@ -1887,6 +1940,8 @@ public:
     void markBorderObjectArea(type_3d_point position, i32 color);
     i32 placeBorderGuard(
         type_3d_point position, i32 count, type_map_zone* zone);
+    type_object* makeRosterGuard(const TRmgRoster& source, i32 value, const u8* allowed);
+    type_object* makeGuardStack(type_object_type_link* properties, i32 aiValue, i32 value);
 protected:
     type_object* make_monster(i32 value, type_map_zone* zone);
     bool place_object(type_object* object, type_map_zone* zone);

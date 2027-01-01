@@ -1,0 +1,38 @@
+{
+  "marsh_scouts": {
+    "description": "Marsh scouts make their home in the wetlands.",
+    "definitions": {
+      "roster": {
+        "marshScout": {
+          "name": "Marsh Scout",
+          "plural": "Marsh Scouts",
+          "faction": "neutral",
+          "tier": 2,
+          "attack": 7,
+          "defense": 5,
+          "damage": [2, 4],
+          "health": 14,
+          "speed": 6,
+          "growth": 9,
+          "band": [5, 15],
+          "fight": 119,
+          "value": 112,
+          "cost": {"gold": 130},
+          "traits": ["alive"],
+          "appearance": {
+            "battle": "cpkman.def",
+            "adventure": "avwpike.def",
+            "portrait": "marsh.pcx",
+            "smallPortrait": "marshs.pcx",
+            "sound": "pike",
+            "animation": {"fidgetMs": 9000, "walkMs": 700, "attackMs": 520, "flightPixels": 115}
+          }
+        }
+      }
+    }
+  },
+  "forest_patrol": {
+    "description": "Allow wandering marsh scouts.",
+    "definitions": {"wanderers": {"units": ["marshScout"]}}
+  }
+}

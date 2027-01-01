@@ -290,6 +290,8 @@ void army::changeForm(TCreatureType form, i32 count)
 // both kinds of each town.
 static const char* missileSpriteName(TCreatureType type)
 {
+    if (type > eCreatureDracolich)
+        return Era::unitMissile(type);
     switch (type) {
     case eCreatureLightCrossbowman:
     case eCreatureHeavyCrossbowman:

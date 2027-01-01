@@ -6,6 +6,8 @@
 #include "artifact.h"
 #include "sskilltraits.h"
 #include "herospec.h"
+#include "herotraits.h"
+#include "advmgr.h"
 #include "town.h"
 #include "text.h"
 #include "army.h"
@@ -21,6 +23,7 @@
 #include "era_magic.h"
 #include "era_skills.h"
 #include "era_creatures.h"
+#include "era_sites.h"
 #include "era_beasts.h"
 #include "era_dwellings.h"
 #include "era_calendar.h"
@@ -48,16 +51,18 @@
 // The game loads the English names and statistics into these tables once.
 // Restore the loaded rows before opening another scenario in this process.
 extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
+extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
+extern THeroClassTraits g_heroClassTraits[kNumHeroClasses];
 extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 
 namespace Era {
-static bool s_flyBack[kNumCreatureAndSiegeWeaponTypes];
-static CreatureDefinition s_definitions[kNumCreatureAndSiegeWeaponTypes];
+static bool s_flyBack[kMaxCreatureRows];
+static CreatureDefinition s_definitions[kMaxCreatureRows];
 
 const CreatureDefinition& definitionOf(int id)
 {
     static const CreatureDefinition original = {0};
-    return unsigned(id) < kNumCreatureAndSiegeWeaponTypes ? s_definitions[id] : original;
+    return unsigned(id) < kMaxCreatureRows ? s_definitions[id] : original;
 }
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
@@ -170,6 +175,27 @@ static const char** textCell(int kind, int id, int rank, unsigned& longest)
                                     : &aSecSkillTable[id].m_levelDescriptions[rank - eMasteryBasic];
     case TextBuilding:
         return &gBuildingInfoSpecial[id][rank];
+    case TextHeroName:
+        longest = kMaxHeroNameLength;
+        return &g_heroTraitsStorage[id].m_name;
+    case TextProfession:
+        longest = 19;
+        return &g_heroClassTraits[id].m_name;
+    case TextFaction:
+        longest = 19;
+        return &gTownTypeNames[id + 1];
+    case TextDwelling:
+        longest = 39;
+        return &gDwellingNames[id][rank];
+    case TextDwellingInfo:
+        longest = 300;
+        return &gDwellingInfo[id][rank];
+    case TextGenerator:
+        longest = 39;
+        return &gCreatureGenerator1Names[id];
+    case TextSharedGenerator:
+        longest = 39;
+        return &gCreatureGenerator4Names[id];
     }
     return NULL;
 }
@@ -208,12 +234,12 @@ bool describeSpecialty(int kind, int subject, const char* text)
 bool fliesBack(int id)
 {
     return id == eCreatureHarpy || id == eCreatureHarpyHag ||
-           (unsigned(id) < kNumCreatureAndSiegeWeaponTypes && s_flyBack[id]);
+           (unsigned(id) < kMaxCreatureRows && s_flyBack[id]);
 }
 
 void flyBack(int id, bool on)
 {
-    if (unsigned(id) < kNumCreatureAndSiegeWeaponTypes)
+    if (unsigned(id) < kMaxCreatureRows)
         s_flyBack[id] = on;
 }
 
@@ -273,16 +299,31 @@ static void defineCreature(int id)
 
 void keepTraits()
 {
-    g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
+    g_originalCreatures = new TCreatureTypeTraits[kMaxCreatureRows];
     memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
     g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
     memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
 }
 
+// Giving an unused row a real level puts it in GetRandomMonster's pool.
+// ConvertObject needs a matching template before it can copy the sprite.
+bool validateWanderers()
+{
+    for (int id = 0; id < kNumCreatureTypes; ++id) {
+        if (g_originalCreatures[id].level < 0 && creatureTable[id].level >= 0 && !hasTemplate(MONSTER, id)) {
+            char error[128];
+            sprintf(error, "Creature %d has a tier but no wandering monster template", id);
+            report(error);
+            return false;
+        }
+    }
+    return true;
+}
+
 void configureTraits()
 {
     int i;
-    for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+    for (i = 0; i < kMaxCreatureRows; ++i) {
         if (!unitAvailable(i) && !Catalog::creatureSiege(i))
             continue;
         TCreatureTypeTraits& t = creatureTable[i];
@@ -310,7 +351,7 @@ struct Training {
     int usual, anywhere, fort;
     bool free;
 };
-static Training s_training[kNumCreatureAndSiegeWeaponTypes];
+static Training s_training[kMaxCreatureRows];
 static bool s_trained;
 
 static int definedUpgrade(const char* table, int unit)
@@ -324,7 +365,7 @@ static int definedUpgrade(const char* table, int unit)
 void configureUpgrades()
 {
     s_trained = false;
-    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+    for (int i = 0; i < kMaxCreatureRows; ++i) {
         Training& t = s_training[i];
         t.usual = t.anywhere = definedUpgrade("upgrades", i);
         t.fort = definedUpgrade("fort", i);
@@ -411,7 +452,7 @@ bool specialCreature(int subject, int unit)
         return unit == gpGame->get_upgraded_creature_type(TCreatureType(subject));
     // 0x10003790 keeps all the visited types. A chain can join a cycle
     // without ever returning to the first creature.
-    bool seen[kNumCreatureAndSiegeWeaponTypes] = {false};
+    bool seen[kMaxCreatureRows] = {false};
     while (unitAvailable(subject) && !seen[subject]) {
         seen[subject] = true;
         subject = upgradeOf(subject, UpgradedCreatureType(TCreatureType(subject)));
@@ -430,7 +471,7 @@ bool freePromotion(int type)
 // Only the Elixir of Life goes by them, a quarter for the living.
 int hitPointBonus(const hero* owner, int type, int original)
 {
-    if (!handles(onHeroNumber) || type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
+    if (!handles(onHeroNumber) || type < 0 || type >= kMaxCreatureRows)
         return original;
     const TCreatureTypeTraits& t = akCreatureTypeTraits[type];
     const int percent = (t.attributes & creatureAlive) && owner->IsWieldingArtifact(eArtifactElixirOfLife) ? 25 : 0;

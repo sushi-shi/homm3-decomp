@@ -10,6 +10,7 @@ set(era_root "${PROJECT_SOURCE_DIR}/era")
 set(era_gen "${PROJECT_BINARY_DIR}/era")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${era_root}/schema.py" "${era_root}/events.py" "${era_root}/world.py" "${era_root}/bridge.h" "${era_root}/rule_api.h"
+  "${PROJECT_SOURCE_DIR}/include/Game/armygrp.h"
   "${era_root}/domains.py" "${era_root}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_gen}"
                 COMMAND_ERROR_IS_FATAL ANY)
@@ -135,6 +136,7 @@ set(era_sources
   era_fate.cpp
   era_factions.cpp
   era_sites.cpp
+  era_units.cpp
   era_monsters.cpp
   era_economy.cpp
   era_items.cpp
@@ -152,6 +154,18 @@ set(era_sources
 target_sources(Heroes3 PRIVATE ${era_sources})
 # Engine files see the names of the choices through the headers of the hooks.
 target_include_directories(Heroes3 PRIVATE "${era_gen}" "${era_root}")
+
+# Use the game's compiler and default calling convention for the DLL test.
+add_executable(EraIntegration EXCLUDE_FROM_ALL "${era_root}/tests/roster/integration.cpp")
+homm3_cpp(EraIntegration)
+target_compile_options(EraIntegration PRIVATE /Gr)
+target_include_directories(EraIntegration PRIVATE "${era_gen}")
+target_link_options(EraIntegration PRIVATE /SUBSYSTEM:CONSOLE /INCREMENTAL:NO /NODEFAULTLIB:LIBC)
+target_link_libraries(EraIntegration PRIVATE kernel32.lib advapi32.lib)
+if(HOMM3_CXX17)
+  target_sources(EraIntegration PRIVATE $<TARGET_OBJECTS:Win32Runtime>)
+  target_link_libraries(EraIntegration PRIVATE "${HOMM3_SDK}/lib/vcruntime140.lib")
+endif()
 
 target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp

@@ -20,6 +20,9 @@ inline bool freeBank(int kind)
 inline bool wogBank(int kind) { return kind >= CatalogBankHuntingLodge && kind <= CatalogBankGrotto; }
 // Install profile rows after the spreadsheet provides its encounter sizes.
 void expansionBank(int kind, type_creature_bank_traits& bank);
+type_creature_bank_traits* namedBank(int id);
+bool installBankChanges();
+void restoreBanks();
 
 // Four map objects have their own types but share the creature bank
 // table. All four use subtype zero in the configuration.

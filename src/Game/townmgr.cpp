@@ -14,6 +14,8 @@
 #include "era_buttons.h"
 #include "era_troops.h"
 #include "era_town_marks.h"
+#include "era_town_looks.h"
+#include "bridge.h"
 #include "prefs.h"
 #include "text.h"
 #include "includes.h"
@@ -878,7 +880,7 @@ protected:
     }
 };
 
-townObject::townObject(TTownType iTownType, i32 iObjPos, const char* basename)
+townObject::townObject(TTownType iTownType, i32 iObjPos, const char* basename, const Era::TownLayer* layer)
 {
     char objName[15];
     char outlineName[15];
@@ -888,13 +890,14 @@ townObject::townObject(TTownType iTownType, i32 iObjPos, const char* basename)
     objBorder = NULL;
     visible = 1;
 
-    x = g_townObjectPositions[iTownType][iObjPos][1];
-    y = g_townObjectPositions[iTownType][iObjPos][2];
+    x = layer ? layer->x : g_townObjectPositions[iTownType][iObjPos][1];
+    y = layer ? layer->y : g_townObjectPositions[iTownType][iObjPos][2];
     i32 id = iObjPos;
     objId = id;
 
-    sprintf(objName, "%s.def", basename);
-    objIcon = ResourceManager::GetSprite(objName);
+    if (!layer)
+        sprintf(objName, "%s.def", basename);
+    objIcon = ResourceManager::GetSprite(layer ? layer->sprite : objName);
     numFrames = objIcon->GetNumFrames();
     w = objIcon->GetWidth();
     h = objIcon->GetHeight();
@@ -905,7 +908,10 @@ townObject::townObject(TTownType iTownType, i32 iObjPos, const char* basename)
             MemError();
     }
 
-    if (g_townObjectMaskNames[iTownType][iObjPos][0] != 0) {
+    if (layer) {
+        objOutline = layer->outline[0] ? ResourceManager::GetBitmap816(layer->outline) : NULL;
+        objHotspot = layer->hotspot[0] ? ResourceManager::GetBitmap816(layer->hotspot) : NULL;
+    } else if (g_townObjectMaskNames[iTownType][iObjPos][0] != 0) {
         sprintf(outlineName, "%s.pcx",
                 g_townObjectMaskNames[iTownType][iObjPos]);
         objOutline = ResourceManager::GetBitmap816(outlineName);
@@ -953,7 +959,8 @@ void townObject::Draw(i32 incFrame, bool drawHotspots)
 {
     if (!visible)
         return;
-    if (gpTownManager->currTown->townType == eTownDungeon && objId == const_mana_vortex) {
+    if (gpTownManager->currTown->townType == eTownDungeon && objId == const_mana_vortex
+        && !Era::townScreen(eTownDungeon)) {
         if (gpTownManager->currTown->HasBuilding(MAGE_GUILD5_ID, false)) {
             objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
                           objIcon->GetWidth(), objIcon->GetHeight(),
@@ -986,7 +993,7 @@ void townObject::Draw(i32 incFrame, bool drawHotspots)
         }
     } else {
         if (gpTownManager->currTown->townType == eTownCastle
-            && (objId == DOCK_ID || objId == DOCK_WITH_BOAT_ID)) {
+            && (objId == DOCK_ID || objId == DOCK_WITH_BOAT_ID) && !Era::townScreen(eTownCastle)) {
             if (gpTownManager->currTown->HasBuilding(CASTLE_CITADEL_ID, true))
                 currFrame = 1;
             else
@@ -1735,21 +1742,24 @@ void townManager::SetupTown(bool fade)
     if (!fade)
         townWindow->DrawWindow(false, TTownScreenWindow::TOWN_BOTTOM_ID, TTownScreenWindow::TOWN_PORTRAIT_ID);
 
+    const Era::TownPanorama* screen = Era::townScreen(currTown->townType);
+    const int layers = screen ? screen->count : int(MAX_BUILDING_TYPE);
     if (loadedTownType != currTown->GetTownType()) {
         if (loadedTownType != eTownNeutral)
             UnloadTown();
 
         townBank->Update(true, false);
-        sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
+        if (!screen)
+            sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
         panorama = new bitmapBorder16(0, 0, SCREEN_WIDTH, 374,
-                                     TTownScreenWindow::PANORAMA_ID, gText, widget::BITMAP_BORDER);
+                                     TTownScreenWindow::PANORAMA_ID, screen ? screen->background : gText, widget::BITMAP_BORDER);
         numObjects = 0;
-        for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-            i32 objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
+        for (i = 0; i < layers; i++) {
+            i32 objToLoad = screen ? screen->layers[i].building : g_townBuildingDrawOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 objects[numObjects] = new townObject(
                     currTown->GetTownType(), objToLoad,
-                    g_townBuildingSprites[currTown->townType][objToLoad]);
+                    g_townBuildingSprites[currTown->townType][objToLoad], screen ? &screen->layers[i] : NULL);
                 if (!objects[numObjects])
                     MemError();
                 if (objects[numObjects]->objBorder) {
@@ -1769,8 +1779,8 @@ void townManager::SetupTown(bool fade)
         gpWindowManager->AddWindow(townWindow, 0, true);
     } else {
         numObjects = 0;
-        for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-            i32 objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
+        for (i = 0; i < layers; i++) {
+            i32 objToLoad = screen ? screen->layers[i].building : g_townBuildingDrawOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 if (objects[numObjects]->objBorder) {
                     if (!currTown->HasBuilding(objToLoad, false)) {
@@ -5429,9 +5439,14 @@ void townManager::BuildObj(i32 buildingId)
             objectIndex = i;
     }
 
-    if ((currTown->townType == eTownRampart
-         || currTown->townType == eTownNecropolis)
-        && buildingId > HALL_VILLAGE_ID && buildingId <= HALL_CAPITOL_ID) {
+    const bool custom = Era::townScreen(currTown->townType) != NULL;
+    if (custom && (objectIndex < 0 || !objects[objectIndex]->objOutline)) {
+        // A decoration can have no clickable area. A layout can also omit
+        // a building, for example when it shares a single painted layer.
+        DrawTown(0, 1, true);
+        sample2 = LoadPlaySample("buildtwn.82M");
+    } else if (!custom && (currTown->townType == eTownRampart || currTown->townType == eTownNecropolis)
+               && buildingId > HALL_VILLAGE_ID && buildingId <= HALL_CAPITOL_ID) {
         i32 extraIndex = -1;
         i32 extraId;
         switch (builtId) {
@@ -5466,7 +5481,7 @@ void townManager::BuildObj(i32 buildingId)
     } else {
         // Dungeon's Mage Guild 5 moves the Mana Vortex (EXTRA_0, draw slot
         // 19) ten frames on once the Vortex is standing.
-        if (currTown->townType == eTownDungeon
+        if (!custom && currTown->townType == eTownDungeon
             && builtId == MAGE_GUILD5_ID
             && (currTown->HasBuilding(const_mana_vortex, false)))
             objects[19]->currFrame += townObject::GUILD_LIT_FIRST_FRAME;

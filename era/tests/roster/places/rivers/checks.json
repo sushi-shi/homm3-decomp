@@ -1,0 +1,9 @@
+{
+  "verify_posts": {
+    "description": "Exercise a map entrance and a neighboring site on a test board.",
+    "events": {
+      "Ready": "observe.ready",
+      "TurnStarted": "observe.turn"
+    }
+  }
+}

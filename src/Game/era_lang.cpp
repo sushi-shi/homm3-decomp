@@ -6,6 +6,7 @@
 #include "era.h"
 #include "era_choices.h"
 #include "era_lang.h"
+#include "era_sites.h"
 
 namespace Era {
 std::string placeKey(int type, int subtype)
@@ -38,6 +39,9 @@ bool placeNumber(int type, int subtype, const char* what, int& value)
 
 const char* placeName(int type, int subtype)
 {
+    if (type == PYRAMID)
+        if (const char* text = landmarkName(subtype))
+            return text;
     return placeText(type, subtype, "name", gQuickViewText[type]);
 }
 }

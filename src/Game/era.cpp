@@ -23,6 +23,8 @@
 #include "era_window.h"
 #include "era_career.h"
 #include "era_creatures.h"
+#include "era_town_looks.h"
+#include "era_creature_bank.h"
 #include "era_generation.h"
 #include "era_trainer.h"
 #include "era_balance.h"
@@ -190,9 +192,11 @@ static int __cdecl drawNumber(int low, int high)
 
 static const char* __cdecl nameOf(int kind, int id)
 {
-    static const int sizes[] = { kNumCreatureAndSiegeWeaponTypes, kNumCreatureAndSiegeWeaponTypes,
+    static const int sizes[] = { kMaxCreatureRows, kMaxCreatureRows,
                                  kNumArtifactTypes, kNumSpellsAndCreatureEffects, kNumSecSkills };
     if (unsigned(kind) >= thingKinds || unsigned(id) >= unsigned(sizes[kind]))
+        return "";
+    if ((kind == thingUnit || kind == thingUnits) && id >= kNumCreatureAndSiegeWeaponTypes && !unitAvailable(id))
         return "";
     switch (kind) {
     case thingUnit: return akCreatureTypeTraits[id].m_name;
@@ -582,6 +586,9 @@ void endScenario()
     World::restoreTables();
     restoreRoster();
     restoreTraits();
+    restoreBanks();
+    restoreLandmarks();
+    releaseUnits();
     restoreSpells();
     restoreBalance();
     classTemplates(true);
@@ -694,6 +701,10 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     classTemplates(false);
     keepTraits();
     keepSpellTable();
+    if (!installUnits() || !installBankChanges() || !installLandmarks() || !checkTownScreens()) {
+        endScenario();
+        return false;
+    }
     configureBalance(loading);
     configuring(loading);
     ResourceManager::ShowClassPictures(classMedia());
@@ -706,6 +717,10 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     configureOptions();
     configureTraits();
     configureRoster();
+    if (!validateWanderers() || !validatePool()) {
+        endScenario();
+        return false;
+    }
     sitePictures();
     Troops::newOccupants();
     return true;

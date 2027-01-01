@@ -1,7 +1,7 @@
 --!strict
--- The buildings that WoG adds to a map. They are map objects of the kind
--- "pyramid" and differ in the subtype. A feature describes its buildings
--- here and binds the three handlers to Looking, Weighing and Visiting.
+-- Scripted map locations. Declare an image, footprint and name in
+-- definitions.landmarks, then bind these handlers to Looking, Weighing
+-- and Visiting. Stock WoG buildings use the same path.
 local C = require("./catalog")
 local E = require("./events")
 local State = require("./state")
@@ -15,7 +15,7 @@ export type Building = {
     -- `first` or after it. What it is worth to the computer adds to `worth`.
     -- With `hint` it is described as the building, without as the game does.
     read shared: {read first: boolean, read hint: boolean}?,
-    read name: () -> string,
+    read name: (() -> string)?, -- defaults to the name in the declaration
     read hint: () -> string,
     -- What the building tells this hero in place of the hint.
     read status: ((W.Hero, W.Object) -> string)?,
@@ -26,6 +26,19 @@ export type Building = {
     -- The visit itself. After false a computer's hero stays away today.
     read visit: (W.Hero, W.Object, W.Player) -> boolean,
 }
+
+-- A landmark's key is independent of its sprite and current map number.
+local function place(corner: W.Square, key: C.Landmark): boolean
+    return corner:place(C.object.pyramid, key)
+end
+
+local function matches(obj: W.Object, key: C.Landmark): boolean
+    return obj.site == C.object.pyramid and obj.variant == key
+end
+
+local function replace(obj: W.Object, key: C.Landmark): boolean
+    return obj:replace(C.object.pyramid, key)
+end
 
 -- Weeks since the start, from 1.
 local function week(): number
@@ -69,7 +82,8 @@ local function define(feature: string, buildings: {Building})
                 text = building.status(hero, place)
             end
         end
-        r.text = building.name() .. (if e.popup then "\n\n" else " ") .. text
+        local name = if building.name then building.name() else place.name
+        r.text = name .. (if e.popup then "\n\n" else " ") .. text
     end
 
     local function weigh(e: E.Weighing, r: E.WeighingResult)
@@ -120,4 +134,5 @@ local function refuse(text: string): boolean
     return false
 end
 
-return table.freeze({define = define, refuse = refuse, week = week})
+return table.freeze({define = define, refuse = refuse, week = week,
+    place = place, matches = matches, replace = replace})
