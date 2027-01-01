@@ -80,7 +80,9 @@ in the template and apply when the game reads or changes the value.
 Use `.get()` and `.set(value)` for the new field. If a dialog keeps a
 separate integer in `gConfig`, bind it in
 [the preferences visitor](../../src/Game/misc.cpp) for loading and saving.
-The generator needs no separate list of keys.
+The generator and the spelling suggestions use the same declarations.
+The constructor of each complete profile calls `checkUnknown()` after
+C++ has initialized every field, including any inherited fields.
 
 ## Game settings
 
@@ -107,14 +109,20 @@ autosave = true
 language = "de"
 ```
 
-A missing entry, a value of the wrong type or a number outside its range
-uses the declared default. Switches take `true` or `false`. Run
+A missing entry uses the declared default without a warning. Switches
+take `true` or `false`. Run
 `--write-default-settings` to see the defaults and ranges for this build.
 For `combat.army_info` use 0 for none, 1 for verbose or 2 for compact.
 
 `game.language` names a [language pack](../localization.md). An empty
 string selects English. The first run tests video playback and saves
 its result. The `network` table holds the player's name and system ID.
+The default name is `Player` in all languages. A name longer than 30
+encoded bytes uses that default for this run. With `HOMM3_FIX_BUGS`
+the game keeps as many whole characters as fit in 20 bytes instead.
+Both builds log a warning and keep the original spelling in the file
+until the player edits the name.
+
 The game and both editors read [map code pages](../map-texts.md#the-code-page-of-a-map)
 by filename. Quote the filename so the dot stays part of the key.
 
@@ -131,11 +139,30 @@ write and close succeed. A crash before that replacement leaves the
 previous settings in place. Changes in a dialog that is still open can
 be lost.
 
-A syntax error leaves the file untouched. Check the log for the line to
-fix, then restart. When the game rewrites the file, it keeps unrelated
-entries but drops comments and reformats the text. If two copies of the
-game use the same folder, the last save can overwrite the other copy's
-changes.
+### Warnings and errors
+
+A value of the wrong type or a number outside its range falls back to
+the declared default. The game saves these corrections at startup.
+Unknown keys and sections are ignored and kept on disk. A close match
+can suggest a spelling. The game never renames a key automatically.
+
+Look in `session.log` in the newest `sessions` folder or in the terminal.
+The editors write warnings to the terminal. The file and line refer to
+the text as it was read, before any changes were saved.
+
+```text
+settings.toml:3: warning: audio.music_volume must be an integer from 0 to 9, got 99. Using 5.
+settings.toml:8: warning: Unknown setting 'game.autosvae'. Did you mean 'game.autosave'?
+```
+
+Under `[map_code_pages]`, keys are filenames. Quote the full name and
+use `0` to return to automatic detection. An invalid override is ignored.
+
+A TOML syntax error leaves the entire file untouched. Fix the line in the
+error message and restart to enable saving again. A successful rewrite
+preserves unrelated entries but drops comments and reformats the text.
+If two copies of the game use the same folder, the last save can
+overwrite the other copy's changes.
 
 ## Multiplayer working files
 

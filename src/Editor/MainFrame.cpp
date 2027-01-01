@@ -353,15 +353,13 @@ dialogs::WindowSize TMainFrame::loadWindowSize()
 {
     const auto& settings = mapEditorSettings();
     dialogs::WindowSize size = { settings.width.get(), settings.height.get() };
-    if (size.width <= 0)
-        size.width = settings.width.initial;
-    if (size.height <= 0)
-        size.height = settings.height.initial;
     size.maximized = settings.maximized.get();
     const auto left = settings.left.get();
     const auto top = settings.top.get();
     if (left && top)
         size.place = dialogs::Point{ *left, *top };
+    else if (left || top)
+        (left ? settings.left : settings.top).warn("needs both window coordinates. Centering the window.");
     return size;
 }
 

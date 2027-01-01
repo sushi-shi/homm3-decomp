@@ -34,6 +34,10 @@ public:
         const T initial;
 
         T get() const { return owner.read(section, name, initial); }
+
+        // Report a problem only the consumer can detect, such as a missing language pack.
+        void warn(const std::string& reason) const { owner.warn(section, name, reason); }
+
         void set(const T& value)
         {
             owner.write(section, name, valid && !valid(value) ? initial : value);
@@ -48,8 +52,10 @@ public:
         friend class Settings;
         Settings& owner;
         const char* section;
+        bool (*valid)(i32);
 
-        NumberTable(Settings& profile, const char* table) : owner(profile), section(table) {}
+        NumberTable(Settings& profile, const char* table, bool (*validator)(i32))
+            : owner(profile), section(table), valid(validator) {}
 
     public:
         std::optional<i32> get(const std::string& name) const;
@@ -79,9 +85,9 @@ protected:
         option.valid = valid;
         // Fill missing or invalid values in memory. An older profile gains
         // new options on its next save, even if nobody changed those options.
+        declare(section, name, valid ? help : nullptr);
         option.set(option.get());
-        if (isTemplate())
-            describe(section, name, help);
+        describe(section, name, help);
         return option;
     }
 
@@ -89,22 +95,26 @@ protected:
     Number range(const char* section, const char* name)
     {
         static_assert(Min <= Initial && Initial <= Max, "default outside the allowed range");
-        std::string help;
-        if (isTemplate())
-            help = std::to_string(Min) + " to " + std::to_string(Max);
+        const std::string help = std::to_string(Min) + " to " + std::to_string(Max);
         return field<i32>(section, name, Initial, help.c_str(),
                           [](const i32& value) { return value >= Min && value <= Max; });
     }
 
     // An absent value has a meaning of its own. Show a commented example.
     OptionalNumber optionalNumber(const char* section, const char* name, i32 example);
-    NumberTable numberTable(const char* section, const char* exampleName, i32 exampleValue);
+    NumberTable numberTable(const char* section, const char* exampleName, i32 exampleValue,
+                            bool (*valid)(i32) = nullptr);
+
+    // The final profile's constructor runs after all inherited and local fields.
+    void checkUnknown();
 
 private:
     struct Data;
     std::unique_ptr<Data> data;
 
     bool isTemplate() const;
+    void declare(const char* section, const char* name, const char* bounds = nullptr);
+    void warn(const char* section, const char* name, const std::string& reason) const;
     void describe(const char* section, const char* name, const char* help, std::optional<i32> example = {});
     std::optional<i32> number(const char* section, const std::string& name) const;
     i32 read(const char* section, const char* name, i32 fallback) const;

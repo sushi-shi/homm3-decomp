@@ -120,41 +120,54 @@ void SetDefaultCombatOptions()
 // in the file until the player changes it.
 static std::string savedPlayerName;
 
-static bool readName(const std::string& name, i32 page)
+enum class NameResult { Loaded, Unencodable, TooLong };
+static constexpr size_t kSavedNameLimit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : kNetworkNameReadBytes - 1;
+
+static NameResult readName(const std::string& name, i32 page, std::string& bytes)
 {
-    std::string bytes;
+    bytes.clear();
     const char* at = name.c_str();
     while (*at) {
         char encoded[platform::kCharacterBytes];
         const i32 count = platform::encodeCharacter(codepage::nextCharacter(at), page, encoded);
         if (!count)
-            return false;
-#if HOMM3_FIX_BUGS
-        if (bytes.size() + count > kMaxPlayerNameLength)
-            break;
-#else
-        if (bytes.size() + count >= kNetworkNameReadBytes)
-            return false;
-#endif
+            return NameResult::Unencodable;
+        if (bytes.size() + count > kSavedNameLimit)
+            return NameResult::TooLong;
         bytes.append(encoded, count);
     }
-    strcpy(gConfig.cNetName, bytes.c_str());
-    return true;
+    return NameResult::Loaded;
 }
 
 // The selected language's keyboard and double-byte character set are
 // available only after language::Startup.
 void ReadPlayerName()
 {
-    const auto& settings = gameSettings();
-    const auto name = settings.playerName.get();
-    strcpy(gConfig.cNetName, settings.playerName.initial.c_str());
-    if (!readName(name, language::CodePage())) {
-        for (const auto& page : platform::kCodePages)
-            if (readName(name, page.number))
-                break;
+    const auto& setting = gameSettings().playerName;
+    const auto name = setting.get();
+    const i32 selected = language::CodePage();
+    std::string bytes;
+    auto result = readName(name, selected, bytes);
+    for (const auto& page : platform::kCodePages) {
+        if (result != NameResult::Unencodable)
+            break;
+        if (page.number != selected)
+            result = readName(name, page.number, bytes);
     }
-    savedPlayerName = gConfig.cNetName;
+    if (result == NameResult::Unencodable) {
+        setting.warn("cannot be displayed. Using '" + setting.initial + "'.");
+        bytes = setting.initial;
+    } else if (result == NameResult::TooLong) {
+#if HOMM3_FIX_BUGS
+        setting.warn("is too long. Shortening to at most " + std::to_string(kSavedNameLimit) + " bytes.");
+#else
+        setting.warn("is too long. The limit is " + std::to_string(kSavedNameLimit)
+                     + " bytes. Using '" + setting.initial + "'.");
+        bytes = setting.initial;
+#endif
+    }
+    strcpy(gConfig.cNetName, bytes.c_str());
+    savedPlayerName = bytes;
 }
 
 static std::string playerNameUtf8()
@@ -188,8 +201,11 @@ void ReadPrefs()
     if (id.size() == 3 && id[0] >= 'A' && id[0] <= 'Z'
             && id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == std::string::npos)
         strcpy(gConfig.cUniqueSystemID, id.c_str());
-    else
+    else {
+        if (!id.empty())
+            settings.systemId.warn("must start with A-Z followed by two letters A-Z or digits. Generating a new ID.");
         GenerateUniqueSystemID();
+    }
 
     // Name the three network transfer files using the local system ID.
     sprintf(gConfig.cCurRemoteReceive, "RMT%sRC.BIN", gConfig.cUniqueSystemID);

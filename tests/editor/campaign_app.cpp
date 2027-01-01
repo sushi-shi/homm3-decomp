@@ -1019,6 +1019,11 @@ i32 main(i32 argc, char** argv)
         testForeignValues(dataFolder);
     } else if (kind == "edits") {
         testEdits(dataFolder);
+        CampaignEditorSettings settings;
+        std::vector<std::string> paths = { "", std::string(4096, 'a'), "one.h3c", "two.h3c", "three.h3c" };
+        settings.recentFiles.set(paths);
+        paths.resize(TRecentFiles::kMaxFiles);
+        check(TRecentFiles(settings).getFiles() == paths, "only the file count limits the recent list");
     } else if (kind == "commands") {
         testCommands(dataFolder);
         testRussian();

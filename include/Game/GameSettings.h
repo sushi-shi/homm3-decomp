@@ -5,12 +5,13 @@
 #include "Game/prefs.h"
 #include "Game/systemoptionswindow.h"
 #include "Platform/Settings.h"
+#include "ResourceManager/codepage.h"
 #include "ResourceManager/messages.h"
 
 // The same declaration supplies the type, TOML key and default to the
 // game, the options dialogs and --write-default-settings.
 struct GameSettings final : platform::Settings {
-    using Settings::Settings;
+    explicit GameSettings(const char* fileName = nullptr) : Settings(fileName) { checkUnknown(); }
     using System = TSystemOptionsWindow;
     using Combat = TCombatOptionsWindow;
 
@@ -57,10 +58,12 @@ struct GameSettings final : platform::Settings {
     Number readTime = field("benchmark", "read", 0);
     Number blit = field("benchmark", "blit", 0);
 
-    Text playerName = field("network", "player_name", std::string(::language::Tr("player.default_name")));
+    Text playerName = field("network", "player_name", std::string(::language::English("player.default_name")));
     Text systemId = field("network", "system_id", std::string{}, "Leave empty to generate a new ID.");
 
-    NumberTable mapCodePages = numberTable("map_code_pages", "arrogance.h3m", 1251);
+    // Zero restores automatic detection when cycling through map encodings.
+    NumberTable mapCodePages = numberTable("map_code_pages", "arrogance.h3m", 1251,
+                                          [](i32 page) { return !page || codepage::isKnown(page); });
 };
 
 inline GameSettings& gameSettings()

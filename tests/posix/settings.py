@@ -8,7 +8,7 @@ import tempfile
 import time
 
 
-def check(program, data, user):
+def check(program, data, user, fixes):
     import tomllib
 
     path = user / 'settings.toml'
@@ -72,8 +72,34 @@ system_id = "T42"
     replay.write_text('4000 exit 0\n', encoding='ascii')
     os.utime(path, (1000000000, 1000000000))
     modified = path.stat().st_mtime_ns
-    subprocess.run(command, env=environment, timeout=45, check=True)
+    clean = subprocess.run(command, env=environment, timeout=45, check=True, stderr=subprocess.PIPE)
+    assert b'.toml:' not in clean.stderr
     assert path.read_bytes() == before and path.stat().st_mtime_ns == modified
+
+    # A warning must not make an unattended run fail. Zero is a valid map
+    # encoding choice and asks the game to detect the encoding again.
+    long_name = 'x' * (21 if fixes else 31)
+    path.write_text('[game]\nfirst_run = false\nautosvae = false\nlanguage = "missing-test-pack"\n'
+                    '[audio]\nmusic_volume = 99\n[network]\nsystem_id = "!"\n'
+                    f'player_name = "{long_name}"\n'
+                    '[map_code_pages]\n"auto.h3m" = 0\n"example.h3m" = 1251\n"bad.h3m" = 9876\n',
+                    encoding='utf-8')
+    result = subprocess.run(command, env=environment, timeout=45, check=True, stderr=subprocess.PIPE)
+    warnings = result.stderr.decode('utf-8', errors='replace')
+    assert warnings.count("settings.toml:3: warning: Unknown setting 'game.autosvae'. Did you mean 'game.autosave'?") == 1
+    assert 'settings.toml:4: warning: game.language' in warnings
+    assert 'settings.toml:6: warning: audio.music_volume' in warnings
+    assert 'settings.toml:8: warning: network.system_id' in warnings
+    action = 'Shortening to at most 20 bytes.' if fixes else "The limit is 30 bytes. Using 'Player'."
+    assert warnings.count('network.player_name') == 1
+    assert f'settings.toml:9: warning: network.player_name is too long. {action}' in warnings
+    assert 'settings.toml:13: warning: map_code_pages."bad.h3m"' in warnings
+    assert 'auto.h3m' not in warnings and 'example.h3m' not in warnings
+    updated = tomllib.loads(path.read_text(encoding='utf-8'))
+    assert updated['game']['autosave'] == defaults['game']['autosave'] and updated['game']['autosvae'] is False
+    assert updated['audio']['music_volume'] == defaults['audio']['music_volume']
+    assert updated['game']['language'] == 'missing-test-pack'
+    assert updated['network']['player_name'] == long_name
 
 
 if __name__ == '__main__':
@@ -81,4 +107,4 @@ if __name__ == '__main__':
         print('skipped: the settings replay needs HOMM3_DATA and Python 3.11 or later')
         sys.exit(77)
     with tempfile.TemporaryDirectory() as work:
-        check(sys.argv[1], sys.argv[2], Path(work))
+        check(sys.argv[1], sys.argv[2], Path(work), '--fixes' in sys.argv[3:])

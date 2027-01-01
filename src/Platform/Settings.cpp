@@ -10,25 +10,150 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <sstream>
+#include <string_view>
 #include <utility>
 
 namespace platform {
+
+// Settings use lowercase ASCII names. Allow one insertion, deletion,
+// substitution or swap of adjacent letters when suggesting a correction.
+static bool closeSpelling(std::string_view input, std::string_view name)
+{
+    if (input.size() < name.size())
+        std::swap(input, name);
+    if (input.size() - name.size() > 1)
+        return false;
+    while (!name.empty() && input.front() == name.front()) {
+        input.remove_prefix(1);
+        name.remove_prefix(1);
+    }
+    if (name.empty())
+        return true;
+    if (input.size() != name.size())
+        return input.substr(1) == name;
+    return input.substr(1) == name.substr(1)
+        || (input.size() >= 2 && input[0] == name[1] && input[1] == name[0] && input.substr(2) == name.substr(2));
+}
 
 struct Settings::Data {
     std::string path;
     toml::table tables;
     std::map<std::string, std::string> templateSections;
+    // Only a parsed profile needs these while its fields are initialized.
+    // An empty section allows arbitrary filenames. A field may have bounds.
+    struct Input {
+        std::map<std::string, std::map<std::string, std::string>> declared;
+        std::multimap<unsigned, std::string> warnings;
+    };
+    std::unique_ptr<Input> loading;
     bool changed = false;
     bool writable = true;
+
+    void logWarning(unsigned line, const std::string& message) const
+    {
+        host::log("%s:%u: warning: %s", path.c_str(), line, message.c_str());
+    }
+
+    void warning(const toml::source_region& source, std::string message) const
+    {
+        // A quoted TOML key can contain escaped newlines and other controls.
+        for (char& ch : message)
+            if (static_cast<unsigned char>(ch) < 32)
+                ch = '?';
+        if (loading)
+            loading->warnings.emplace(source.begin.line, std::move(message));
+        else
+            logWarning(source.begin.line, message);
+    }
+
+    void unknown(const toml::key& key, const std::string& section, bool isSection = false) const
+    {
+        const std::string name(key.str());
+        std::string lower = name;
+        for (char& ch : lower)
+            if (ch >= 'A' && ch <= 'Z')
+                ch += 'a' - 'A';
+
+        // Prefer an exact name in the wrong table over a spelling guess.
+        // Never guess between equally good corrections.
+        std::string match;
+        int best = 2;
+        auto consider = [&](const std::string& group, const std::string& candidate) {
+            const int distance = lower == candidate ? 0 : 1;
+            if (distance && ((!section.empty() && section != group) || !closeSpelling(lower, candidate)))
+                return;
+            if (distance < best) {
+                best = distance;
+                match = group.empty() ? candidate : group + "." + candidate;
+            } else if (distance == best) {
+                match.clear();
+            }
+        };
+        for (const auto& [group, names] : loading->declared) {
+            if (isSection)
+                consider("", group);
+            else
+                for (const auto& entry : names)
+                    consider(group, entry.first);
+        }
+
+        std::string message = isSection ? "Unknown section '" : "Unknown setting '";
+        message += (section.empty() ? name : section + "." + name) + "'.";
+        if (!match.empty())
+            message += " Did you mean '" + match + "'?";
+        warning(key.source(), message);
+    }
+
+    template<class T>
+    void invalid(const toml::node& input, const std::string& key, const std::string& bounds, const T& fallback) const
+    {
+        if (const auto* items = input.as_array(); items && std::is_same_v<T, toml::array>) {
+            for (const auto& item : *items)
+                if (!item.is_string())
+                    warning(item.source(), key + " requires strings. Ignoring this entry.");
+            return;
+        }
+
+        std::ostringstream text;
+        text << key << " must be ";
+        if constexpr (std::is_same_v<T, i32>) {
+            if (bounds.empty())
+                text << "a 32-bit integer";
+            else
+                text << "an integer from " << bounds;
+        } else if constexpr (std::is_same_v<T, bool>) {
+            text << "true or false";
+        } else if constexpr (std::is_same_v<T, std::string>) {
+            text << "a string";
+        } else {
+            text << "an array of strings";
+        }
+        text << ", got ";
+        if (input.is_number() || input.is_boolean())
+            text << toml::toml_formatter(input);
+        else
+            text << (input.is_array() ? "an " : "a ") << input.type();
+        if constexpr (std::is_same_v<T, toml::array>)
+            text << ". Using an empty list.";
+        else
+            text << ". Using " << toml::value{fallback} << ".";
+        warning(input.source(), text.str());
+    }
 
     template<class T>
     void set(const char* section, const std::string& name, T value)
     {
-        if (tables[section][name] == value)
+        const auto input = tables[section][name];
+        if (input == value)
             return;
+        // At load time each field writes back what its reader accepted.
+        // An existing value that changes here needed a correction.
+        if (input && loading)
+            invalid(*input.node(), std::string(section) + "." + name, loading->declared.at(section).at(name), value);
         auto* table = tables[section].as_table();
         if (!table)
             table = tables.insert_or_assign(section, toml::table{}).first->second.as_table();
@@ -45,9 +170,10 @@ Settings::Settings(const char* fileName) : data(std::make_unique<Data>())
     session::noteRead(data->path);
     std::ifstream file(data->path, std::ios::binary);
     if (!file) {
-        if (errno != ENOENT) {
+        std::error_code error;
+        if (std::filesystem::exists(data->path, error) || error) {
             data->writable = false;
-            host::report("settings", "cannot read %s: %s", data->path.c_str(), std::strerror(errno));
+            host::report("settings", "cannot read %s", data->path.c_str());
         }
         return;
     }
@@ -63,6 +189,7 @@ Settings::Settings(const char* fileName) : data(std::make_unique<Data>())
         return;
     }
     data->tables = std::move(parsed).table();
+    data->loading = std::make_unique<Data::Input>();
 }
 
 Settings::~Settings() = default;
@@ -72,23 +199,90 @@ bool Settings::isTemplate() const
     return data->path.empty();
 }
 
+void Settings::declare(const char* section, const char* name, const char* bounds)
+{
+    if (!data->loading)
+        return;
+    auto [it, first] = data->loading->declared.try_emplace(section);
+    const auto table = data->tables[section];
+    if (first && table && !table.is_table())
+        data->warning(table.node()->source(), std::string(section) + " must be a table. Using defaults.");
+    if (name)
+        it->second.emplace(name, bounds ? bounds : "");
+}
+
+void Settings::checkUnknown()
+{
+    if (!data->loading)
+        return;
+    const auto& declared = data->loading->declared;
+    for (const auto& [section, contents] : data->tables) {
+        const std::string group(section.str());
+        const auto known = declared.find(group);
+        if (known == declared.end()) {
+            data->unknown(section, "", contents.is_table() || contents.is_array_of_tables());
+            continue;
+        }
+        const auto& names = known->second;
+        if (names.empty() || !contents.is_table())
+            continue;
+        for (const auto& [key, value] : *contents.as_table())
+            if (!names.count(std::string(key.str())))
+                data->unknown(key, group);
+    }
+
+    // Report in file order regardless of the order of field declarations.
+    for (const auto& [line, message] : data->loading->warnings)
+        data->logWarning(line, message);
+    data->loading.reset();
+}
+
+void Settings::warn(const char* section, const char* name, const std::string& reason) const
+{
+    const auto entry = data->tables[section][name];
+    if (entry && entry.node()->source().begin.line)
+        data->warning(entry.node()->source(), std::string(section) + "." + name + " " + reason);
+}
+
 Settings::OptionalNumber Settings::optionalNumber(const char* section, const char* name, i32 example)
 {
-    if (isTemplate())
-        describe(section, name, nullptr, example);
+    declare(section, name);
+    if (data->tables[section][name] && !number(section, name))
+        warn(section, name, "must be a 32-bit integer. Ignoring this value.");
+    describe(section, name, nullptr, example);
     return OptionalNumber(*this, section, name, std::nullopt);
 }
 
-Settings::NumberTable Settings::numberTable(const char* section, const char* exampleName, i32 exampleValue)
+Settings::NumberTable Settings::numberTable(const char* section, const char* exampleName, i32 exampleValue,
+                                            bool (*valid)(i32))
 {
-    if (isTemplate())
-        describe(section, exampleName, nullptr, exampleValue);
-    return NumberTable(*this, section);
+    NumberTable entries(*this, section, valid);
+    declare(section, nullptr);
+    if (const auto* table = data->tables[section].as_table()) {
+        for (const auto& [key, value] : *table) {
+            const std::string name(key.str());
+            if (entries.get(name))
+                continue;
+            const std::string field = std::string(section) + ".\"" + name + "\"";
+            if (value.is_table())
+                data->warning(key.source(), field + " is a table. Quote the full filename including the extension.");
+            else if (auto n = number(section, name))
+                data->warning(key.source(), field + " has unsupported value " + std::to_string(*n)
+                              + ". Ignoring this entry.");
+            else
+                data->warning(key.source(), field + " must be a 32-bit integer. Ignoring this entry.");
+        }
+    }
+    describe(section, exampleName, nullptr, exampleValue);
+    return entries;
 }
 
 std::optional<i32> Settings::NumberTable::get(const std::string& name) const
 {
-    return owner.number(section, name);
+    const auto value = owner.number(section, name);
+    if (value && valid && !valid(*value))
+        return std::nullopt;
+    return value;
 }
 
 void Settings::NumberTable::set(const std::string& name, i32 value)
@@ -119,8 +313,7 @@ bool Settings::read(const char* section, const char* name, bool fallback) const
 
 std::string Settings::read(const char* section, const char* name, const std::string& fallback) const
 {
-    auto value = data->tables[section][name].value_exact<std::string>();
-    return value && value->find('\0') == std::string::npos ? *value : fallback;
+    return data->tables[section][name].value_exact<std::string>().value_or(fallback);
 }
 
 std::vector<std::string> Settings::read(const char* section, const char* name,
@@ -130,11 +323,9 @@ std::vector<std::string> Settings::read(const char* section, const char* name,
     if (!array)
         return fallback;
     std::vector<std::string> values;
-    for (const auto& entry : *array) {
-        auto value = entry.value_exact<std::string>();
-        if (value && value->find('\0') == std::string::npos)
+    for (const auto& entry : *array)
+        if (auto value = entry.value_exact<std::string>())
             values.push_back(std::move(*value));
-    }
     return values;
 }
 
@@ -174,6 +365,8 @@ void Settings::write(const char* section, const char* name, const std::vector<st
 // names with dots. Only examples and explanations need comment markers.
 void Settings::describe(const char* section, const char* name, const char* help, std::optional<i32> example)
 {
+    if (!isTemplate())
+        return;
     toml::table line;
     if (example)
         line.insert(name, *example);

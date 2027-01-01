@@ -10,13 +10,12 @@
 #include "Platform/Folder.h"
 #include "Editor/EditorSettings.h"
 
-TRecentFiles::TRecentFiles(EditorSettings& settings) : _m_settings(settings)
+TRecentFiles::TRecentFiles(EditorSettings& settings)
+    : _m_settings(settings), _m_files(settings.recentFiles.get())
 {
-    for (const auto& path : settings.recentFiles.get()) {
-        if (!path.empty() && path.size() < 4096)
-            _m_files.push_back(path);
-        if (_m_files.size() == kMaxFiles)
-            break;
+    if (_m_files.size() > kMaxFiles) {
+        settings.recentFiles.warn("has too many entries. Ignoring the excess.");
+        _m_files.resize(kMaxFiles);
     }
 }
 

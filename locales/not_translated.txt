@@ -8,6 +8,7 @@
 # against the source just before the literal instead.
 
 # Lines for the developers' log and the debugger.
+(misc|language)\.cpp	<\.warn\([^;]*	settings diagnostics in the session log
 .*	<logFile\.Log\(	the debug log game.log
 .*	<(DEBUG|RMG)_TRACE\(\(	traces of debug builds
 (ai_player|text|herodefs|widget)\.cpp	Warning!  AI player has %i %s\.\n	the debugger

@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <cerrno>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -20,6 +21,7 @@
 #include "../../src/Platform/Files.h"
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/InputReplay.h"
+#include "../../src/Platform/Session.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
 #include "Platform/GzFile.h"
@@ -459,7 +461,7 @@ void checkRussianName()
 }
 
 struct TestSettings final : platform::Settings {
-    using Settings::Settings;
+    explicit TestSettings(const char* fileName = nullptr) : Settings(fileName) { checkUnknown(); }
     Number music = range<0, 9, 5>("audio", "music_volume");
     Number sound = range<0, 9, 5>("audio", "sound_volume");
     Flag fullscreen = field("display", "fullscreen", true);
@@ -467,7 +469,8 @@ struct TestSettings final : platform::Settings {
     Text player = field("network", "player_name", std::string{});
     Strings recent = field("files", "recent", std::vector<std::string>{});
     OptionalNumber left = optionalNumber("window", "left", 0);
-    NumberTable pages = numberTable("map_code_pages", "sample.h3m", 1251);
+    NumberTable pages = numberTable("map_code_pages", "sample.h3m", 1251,
+                                    [](i32 page) { return page == 0 || page == 1251; });
     Number newOption = field("other.settings", "new_option", 42);
 };
 
@@ -483,6 +486,67 @@ static_assert(accepts<decltype(TestSettings::music), i32>);
 static_assert(!accepts<decltype(TestSettings::music), bool>);
 static_assert(accepts<decltype(TestSettings::player), std::string>);
 static_assert(!accepts<decltype(TestSettings::player), i32>);
+
+void checkSettingWarnings(const std::string& folder)
+{
+    const auto recording = platform::session::startup(platform::host::userRoot());
+    check(recording.has_value(), "a session log for the settings warnings");
+    if (!recording)
+        return;
+
+    writeFile(folder + "warnings.toml",
+              "fullscreen = false\n"
+              "[audio]\n"
+              "music_volume = 99\n"
+              "sound_volme = 3\n"
+              "[display]\n"
+              "fullscreen = 'false'\n"
+              "subtitels = true\n"
+              "plugin_option = 8\n"
+              "[files]\n"
+              "recent = ['Maps/Gem.h3m',\n"
+              "          42]\n"
+              "[map_code_pages]\n"
+              "\"a.b.h3m\" = 1251\n"
+              "\"bad.h3m\" = true\n"
+              "\"unknown.h3m\" = 9876\n"
+              "\"auto.h3m\" = 0\n"
+              "[window]\n"
+              "left = 1.5\n"
+              "[netwrok]\n"
+              "player_name = 'Terry'\n");
+    TestSettings settings("warnings.toml");
+    check(settings.music.get() == 5 && settings.fullscreen.get() && !settings.left.get()
+              && settings.recent.get() == std::vector<std::string>{ "Maps/Gem.h3m" }
+              && settings.pages.get("a.b.h3m") == 1251 && settings.pages.get("auto.h3m") == 0
+              && !settings.pages.get("unknown.h3m"), "only invalid values fall back");
+    settings.music.set(4);
+    check(settings.save() && settings.toToml().find("plugin_option = 8") != std::string::npos
+              && settings.toToml().find("subtitels = true") != std::string::npos,
+          "unknown entries survive a save without applying suggestions");
+
+    std::ifstream input(std::filesystem::path(*recording).parent_path() / "session.log");
+    const std::string log(std::istreambuf_iterator<char>(input), {});
+    auto warned = [&](const char* text) { return log.find(text) != std::string::npos; };
+    check(warned("warnings.toml:3: warning: audio.music_volume must be an integer from 0 to 9, got 99. Using 5.")
+              && warned("warnings.toml:6: warning: display.fullscreen must be true or false")
+              && warned("warnings.toml:11: warning: files.recent")
+              && warned("warnings.toml:14: warning: map_code_pages.\"bad.h3m\"")
+              && warned("warnings.toml:15: warning: map_code_pages.\"unknown.h3m\" has unsupported value 9876")
+              && warned("warnings.toml:18: warning: window.left"),
+          "bad values, optional numbers and individual list entries have source lines");
+    check(log.find("warnings.toml:1:") < log.find("warnings.toml:3:")
+              && log.find("warnings.toml:3:") < log.find("warnings.toml:4:")
+              && log.find("warnings.toml:4:") < log.find("warnings.toml:6:"), "warnings follow the input lines");
+    check(warned("Unknown setting 'fullscreen'. Did you mean 'display.fullscreen'?")
+              && warned("Unknown setting 'audio.sound_volme'. Did you mean 'audio.sound_volume'?")
+              && warned("Unknown setting 'display.subtitels'. Did you mean 'display.subtitles'?")
+              && warned("Unknown section 'netwrok'. Did you mean 'network'?"),
+          "suggestions cover a missing letter, transposed letters and a misplaced key");
+    check(warned("Unknown setting 'display.plugin_option'.") && !warned("plugin_option'. Did you mean")
+              && !warned("a.b.h3m") && !warned("Using 4.") && !warned("new_option"),
+          "no guess for unrelated names and no warnings for map names, later changes or omitted options");
+}
 
 void checkSettings(const std::string& folder)
 {
@@ -539,6 +603,7 @@ void checkSettings(const std::string& folder)
           "the next save retries a failed write");
 
     const std::vector<std::string> maps = { "Maps\\Gem.h3m", "/Maps/Grün \"1\".h3m" };
+    errno = EACCES;  // A missing profile must be writable regardless of an earlier error.
     TestSettings editor("map-editor.toml");
     TestSettings campaign("campaign-editor.toml");
     editor.recent.set(maps);
@@ -558,6 +623,8 @@ void checkSettings(const std::string& folder)
     std::ifstream file(path, std::ios::binary);
     std::string line;
     check(std::getline(file, line) && line == "[unfinished", "the player can still fix that file");
+
+    checkSettingWarnings(folder);
 }
 
 // An editor gets paths from the system's dialogs, and agrees with a second one

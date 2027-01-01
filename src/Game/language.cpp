@@ -668,7 +668,8 @@ void ReadSettings()
     CharacterSet::useSets(CharactersOf);
     font::UseForeign(foreignFont);
     font::Watch(watchText);
-    const std::string saved = gameSettings().language.get();
+    const auto& setting = gameSettings().language;
+    const std::string saved = setting.get();
     if (saved.empty())
         return;
     for (u32 i = 0; i < g_packs.size(); i++) {
@@ -680,6 +681,7 @@ void ReadSettings()
             return;
         }
     }
+    setting.warn("names an unavailable language pack. Using English.");
 }
 
 void Startup()

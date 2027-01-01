@@ -215,8 +215,6 @@ void TMapFile::read(const std::string& from, const std::string& name)
     detected = codepage::detect(foreign, why);
 
     chosen = gameSettings().mapCodePages.get(platform::fileNameForText(lowerCase(name))).value_or(0);
-    if (!codepage::isKnown(chosen))
-        chosen = 0;
 }
 
 bool readMapLine(const std::string& line, std::string& language, i32& codePage)

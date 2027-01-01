@@ -12,11 +12,11 @@ struct EditorSettings : platform::Settings {
 };
 
 struct CampaignEditorSettings final : EditorSettings {
-    using EditorSettings::EditorSettings;
+    explicit CampaignEditorSettings(const char* fileName = nullptr) : EditorSettings(fileName) { checkUnknown(); }
 };
 
 struct MapEditorSettings final : EditorSettings {
-    using EditorSettings::EditorSettings;
+    explicit MapEditorSettings(const char* fileName = nullptr) : EditorSettings(fileName) { checkUnknown(); }
 
     Number zoom = range<eZoom100, kNumZooms - 1, eZoom100>("view", "zoom");
     Flag grid = field("view", "grid", false);
@@ -31,8 +31,8 @@ struct MapEditorSettings final : EditorSettings {
     Number specialTileFrequency = range<0, TTerrainPlacementOp::s_kMaxSpecialTileFrequency,
                                          SOptions::kDefaultSpecialTileFrequency>("editing", "special_tile_frequency");
 
-    Number width = field("window", "width", 1200);
-    Number height = field("window", "height", 900);
+    Number width = range<1, INT32_MAX, 1200>("window", "width");
+    Number height = range<1, INT32_MAX, 900>("window", "height");
     Flag maximized = field("window", "maximized", false);
     OptionalNumber left = optionalNumber("window", "left", 0);
     OptionalNumber top = optionalNumber("window", "top", 0);
