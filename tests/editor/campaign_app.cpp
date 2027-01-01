@@ -951,13 +951,12 @@ void testCommands(const std::string& dataFolder)
     answer(script, IDNO, "Save changes to");
     app.Run();
     check(script.isDone(), "every step was taken");
-    checkEqual(TRecentFiles("SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Campaign Editor\\Recent File List")
+    checkEqual(TRecentFiles("SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Campaign Editor\\Recent File List")
                    .getFiles().size(),
                size_t{ 3 }, "the next start knows the recent files");
 }
 
-// A campaign in Russian: its code page tells the name of a map's file, which the
-// folder has in Unicode.
+// The imported campaign names its scenario in Russian.
 void testRussian()
 {
     const std::string maps = platform::gamePathOf(platform::playersFolder("Maps")) + "/";
@@ -979,11 +978,11 @@ void testRussian()
     TCampaignEditorApp app{ TEditorPictures() };
     TCampaignDoc& doc = app.getDocument();
     app.OpenDocumentFile(maps + "Russian.h3c");
-    checkEqual(desktop.codePage(), 1251, "the campaign's letters tell its code page");
+    checkEqual(doc.getCampaign()->getName(), "Поход", "the campaign name is UTF-8");
     script.thenDesktop([&](Desktop&) { app.getMainFrame().command(ID_FILE_REFRESH_SCENARIO_MAPS); });
     script.thenDesktop([&](Desktop&) {
         check(doc.IsModified(), "the map is found and read again");
-        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, mapName, "and has its name");
+        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, "Карта.h3m", "and has its UTF-8 name");
         app.getMainFrame().close();
     });
     app.Run();

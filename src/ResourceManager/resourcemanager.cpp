@@ -1,4 +1,5 @@
 #include "resrce.h"
+#include "TextImport/Table.h"
 #include <string>
 #include "platform.h"
 #include "palette.h"
@@ -89,13 +90,7 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream);
 font* find_and_load_font(const char* name);
 font* load_font(const char* name, TAbstractFile& stream, i32 fileSize);
 TTextResource* find_and_load_text(const char* name);
-TTextResource* load_text(const char* name, TAbstractFile& stream,
-                         i32 fileSize);
-
 TSpreadsheetResource* find_and_load_spreadsheet(const char* name);
-TSpreadsheetResource* load_spreadsheet(const char* name,
-                                       TAbstractFile& stream,
-                                       i32 fileSize);
 CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared);
 }  // namespace
 }
@@ -1184,12 +1179,15 @@ font* ResourceManager::GetFont(const char* name)
 
 namespace ResourceManager {
 namespace {
-TTextResource* load_text(const char* name, TAbstractFile& stream,
-                         i32 fileSize)
+// Original English archives use the Western release encoding. Loose
+// overrides and generated language packs already contain UTF-8.
+template<class Resource>
+Resource* loadTable(const char* name, TAbstractFile& stream, i32 fileSize, bool original)
 {
-    TAutoArrayPtr<char> data(new char[fileSize]);
-    stream.read(data.get(), fileSize);
-    return new TTextResource(name, fileSize, data.get());
+    std::string data(fileSize, '\0');
+    stream.read(data.data(), fileSize);
+    data = textimport::table(name, std::move(data), original);
+    return new Resource(name, data.size(), data.data());
 }
 
 TTextResource* find_and_load_text(const char* name)
@@ -1206,7 +1204,7 @@ TTextResource* find_and_load_text(const char* name)
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            result = load_text(name, stream, fileSize);
+            result = loadTable<TTextResource>(name, stream, fileSize, false);
         }
         catch (...) {
             fclose(file);
@@ -1228,7 +1226,7 @@ TTextResource* find_and_load_text(const char* name)
     LODEntry* entry = lodFile->getItemIndex(name);
     i32 fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    return load_text(name, stream, fileSize);
+    return loadTable<TTextResource>(name, stream, fileSize, lodFile != &g_languageArchive);
 }
 }
 }
@@ -1247,14 +1245,6 @@ TTextResource* ResourceManager::GetText(const char* name)
 
 namespace ResourceManager {
 namespace {
-TSpreadsheetResource* load_spreadsheet(
-    const char* name, TAbstractFile& stream, i32 fileSize)
-{
-    TAutoArrayPtr<char> data(new char[fileSize]);
-    stream.read(data.get(), fileSize);
-    return new TSpreadsheetResource(name, fileSize, data.get());
-}
-
 TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 {
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
@@ -1267,7 +1257,7 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            result = load_spreadsheet(name, stream, fileSize);
+            result = loadTable<TSpreadsheetResource>(name, stream, fileSize, false);
         }
         catch (...) {
             fclose(file);
@@ -1289,7 +1279,7 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
     LODEntry* entry = lodFile->getItemIndex(name);
     i32 fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    return load_spreadsheet(name, stream, fileSize);
+    return loadTable<TSpreadsheetResource>(name, stream, fileSize, lodFile != &g_languageArchive);
 }
 }
 }
@@ -1955,7 +1945,10 @@ bool ResourceManager::ReadTextOf(const char* path, const char* name, std::string
     if (!archive)
         return false;
     data.resize(archive->getItemIndex(name)->size);
-    return !data.empty() && archive->read(&data[0], data.size()) == 0;
+    if (data.empty() || archive->read(data.data(), data.size()) != 0)
+        return false;
+    data = textimport::table(name, std::move(data), !path);
+    return true;
 }
 
 bool ResourceManager::SelectLanguageArchive(const char* path)

@@ -180,7 +180,7 @@ void TScenarioPropsGeneralPage::OnRefreshButton()
     const TCampaignScenarioMap* pMap = _getScenario().getMap();
     std::optional<std::string> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Open,
                                                                   dialogs::filterOf(kMapFileFilterStr),
-                                                                  dialogs::pathOfText(pMap->m_fileName));
+                                                                  pMap->m_fileName);
     if (pathName) {
         std::auto_ptr<TCampaignScenarioMap> pNewMap = _m_pDoc->loadScenarioMap(*pathName);
         if (pNewMap.get() != NULL) {
@@ -198,7 +198,7 @@ void TScenarioPropsGeneralPage::OnExportButton()
     const TCampaignScenarioMap* pMap = _getScenario().getMap();
     std::optional<std::string> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Save,
                                                                   dialogs::filterOf(kMapFileFilterStr),
-                                                                  dialogs::pathOfText(pMap->m_fileName));
+                                                                  pMap->m_fileName);
     if (pathName)
         _m_pDoc->exportScenarioMap(pMap, *pathName);
 }

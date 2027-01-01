@@ -12,7 +12,7 @@
 
 // The key and the value names, shared by load and save.
 namespace {
-const char kKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Map Editor\\Settings";
+const char kKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Map Editor\\Settings";
 const char kZoomEntry[] = "Zoom";
 const char kGridEntry[] = "Grid";
 const char kPassabilityEntry[] = "Passability";

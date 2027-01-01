@@ -43,8 +43,7 @@ u32 crc(u32 value, const void* data, size_t size)
     return crc32(value, static_cast<const Bytef*>(data), static_cast<uInt>(size));
 }
 
-// Game text is Windows-1252. Print printable ASCII as it is and every
-// other byte as \xNN, at most limit characters of it.
+// Print ASCII as it is and escape all other UTF-8 bytes as \xNN.
 std::string quoted(const char* text, size_t limit)
 {
     std::string result = "\"";

@@ -61,10 +61,9 @@ struct Area {
 
 Area placed(const Rect& rect, ImVec2 origin);
 
-// Bytes of the texts' code page and what Dear ImGui takes, with line ends of
-// one or of two characters.
-std::string toUtf8(const std::string& bytes);
-std::string fromUtf8(const std::string& text);
+// The editors store CRLF in multi-line fields. ImGui edits LF.
+std::string withLF(std::string text);
+std::string withCRLF(const std::string& text);
 
 struct TextStyle {
     ImU32 color = color::Text;

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "messages.h"
+#include "Platform/Utf8.h"
 
 #include "Platform/Report.h"
 
@@ -140,6 +141,10 @@ bool MessageCatalog::load(FILE* file, std::string& problem)
         if (!stringAt(bytes, originals + 8 * i, original)
                 || !stringAt(bytes, translations + 8 * i, translation)) {
             problem = "a damaged gettext catalog";
+            return false;
+        }
+        if (!utf8::valid(original.c_str()) || !utf8::valid(translation.c_str())) {
+            problem = "the gettext catalog is not UTF-8";
             return false;
         }
         std::string::size_type end = original.find(static_cast<char>(CONTEXT_END));

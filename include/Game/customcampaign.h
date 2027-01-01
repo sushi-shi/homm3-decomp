@@ -3,6 +3,7 @@
 #define HOMM3_CUSTOMCAMPAIGN_H
 
 #include "fixed_ints.h"
+#include "TextImport/Map.h"
 #include "maptext.h"
 #include "savegame.h"
 
@@ -239,6 +240,7 @@ public:
     i32 m_offset;
 
 private:
+    textimport::Map m_text;
     // The compressed map size gives the offset to the next map.
     i32 m_mapDataSize;
 

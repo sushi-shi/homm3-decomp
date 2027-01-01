@@ -7,6 +7,7 @@
 #include "Dialogs/Layout.h"
 #include "Dialogs/MainWindow.h"
 #include "Platform/File.h"
+#include "Platform/Utf8.h"
 #include "Platform/Folder.h"
 #include "Platform/Settings.h"
 
@@ -40,12 +41,18 @@ std::string TRecentFiles::getDisplayName(i32 index, const std::string& folder) c
         // The first folder, then as many of the last ones as there is room for.
         const size_t firstEnd = path.find('/', 1);
         size_t rest = path.rfind('/');
-        while (rest > firstEnd && path.rfind('/', rest - 1) > firstEnd
-               && firstEnd + 4 + path.size() - path.rfind('/', rest - 1) <= kMaxLength)
-            rest = path.rfind('/', rest - 1);
-        shown = path.size() <= kMaxLength || rest <= firstEnd ? path : path.substr(0, firstEnd) + "/..." + path.substr(rest);
+        const std::string_view view(path);
+        const size_t firstLength = utf8::count(view.substr(0, firstEnd));
+        while (rest > firstEnd) {
+            const size_t previous = path.rfind('/', rest - 1);
+            if (previous <= firstEnd || firstLength + 4 + utf8::count(view.substr(previous)) > kMaxLength)
+                break;
+            rest = previous;
+        }
+        shown = utf8::count(path) <= kMaxLength || rest <= firstEnd
+            ? path : path.substr(0, firstEnd) + "/..." + path.substr(rest);
     }
-    return dialogs::captionShowing(dialogs::textOfPath(shown));
+    return dialogs::captionShowing(shown);
 }
 
 void TRecentFiles::showItem(i32 index, const std::string& folder, dialogs::CommandState& state) const
@@ -65,7 +72,7 @@ void TRecentFiles::_erase(const std::string& pathName)
 
 void TRecentFiles::add(const std::string& pathName)
 {
-    if (!platform::isUtf8Path(pathName))
+    if (!utf8::valid(pathName.c_str()))
         return;
     _erase(pathName);
     _m_files.insert(_m_files.begin(), pathName);

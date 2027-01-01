@@ -2,6 +2,7 @@
 // starting options and bonuses a scenario offers, what crosses over from
 // the previous scenario, and the export and import of the campaign's texts.
 #include "CampaignEditor/common.h"
+#include "Platform/Utf8.h"
 
 #include <string.h>
 
@@ -456,8 +457,7 @@ void TCampaign::_TImpl::importText(istream& stream, i32 version)
     if (line != string(kNameStr) + ':')
         throw TImportTextFailure();
     getline(stream, line);
-    if (line.size() > s_kMaxNameLen)
-        line.erase(s_kMaxNameLen);
+    utf8::truncate(line, s_kMaxNameLen);
     setName(line);
     getline(stream, line);
     if (!line.empty())
@@ -466,8 +466,7 @@ void TCampaign::_TImpl::importText(istream& stream, i32 version)
     if (line != string(kDescriptionStr) + ':')
         throw TImportTextFailure();
     getline(stream, line);
-    if (line.size() > s_kMaxDescriptionLen)
-        line.erase(s_kMaxDescriptionLen);
+    utf8::truncate(line, s_kMaxDescriptionLen);
     replace(line.begin(), line.end(), '\t', '\n');
     setDescription(line);
     getline(stream, line);
@@ -491,8 +490,7 @@ void TCampaign::_TImpl::importText(istream& stream, i32 version)
         if (line != string(kRightClickTextStr) + ':')
             throw TImportTextFailure();
         getline(stream, line);
-        if (line.size() > TScenario::s_kMaxRegionDescLen)
-            line.erase(TScenario::s_kMaxRegionDescLen);
+        utf8::truncate(line, TScenario::s_kMaxRegionDescLen);
         replace(line.begin(), line.end(), '\t', '\n');
         rScenario.setRegionDesc(line);
         if (rScenario.getPrologue() != NULL) {
@@ -1223,7 +1221,7 @@ void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<i32, string>& newHer
 // bAnyVersion admits intermediate formats. The map must still be old
 // enough for the edition the campaign targets.
 TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pStreamBuf, i32 campaignVersion,
-                                           bool bAnyVersion)
+                                           bool bAnyVersion, const textimport::Map& text)
     : m_fileName(fileName)
 {
     i32 maxVersion = campaignVersion == eCampaignVersionShadowOfDeath
@@ -1231,7 +1229,7 @@ TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pS
         : campaignVersion == eCampaignVersionArmageddonsBlade
             ? MAP_FORMAT_ARMAGEDDONS_BLADE
             : MAP_FORMAT_RESTORATION_OF_ERATHIA;
-    TRawIStream stream(pStreamBuf);
+    TRawIStream stream(pStreamBuf, text);
     try {
         i32 version = readValue<i32>(stream);
         if (version > maxVersion

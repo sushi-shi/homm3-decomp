@@ -1,4 +1,5 @@
 #include "Platform/File.h"
+#include "Platform/Utf8.h"
 #include "Platform/GzFile.h"
 #include "Platform/Time.h"
 
@@ -7,8 +8,6 @@
 #include "../Session.h"
 #include "../Window.h"
 #include "text_compare.h"
-
-#include <SDL3/SDL_stdinc.h>
 
 #include <dirent.h>
 #include <errno.h>
@@ -273,7 +272,7 @@ bool wildcard(const char* pattern, const char* name)
     if (*pattern == '\0')
         return *name == '\0';
     if (*pattern == '*') {
-        for (const char* rest = name;; ++rest) {
+        for (const char* rest = name;; rest += utf8::length(rest)) {
             if (wildcard(pattern + 1, rest))
                 return true;
             if (*rest == '\0')
@@ -282,9 +281,9 @@ bool wildcard(const char* pattern, const char* name)
     }
     if (*name == '\0')
         return false;
-    if (*pattern != '?' && foldCase(*pattern) != foldCase(*name))
-        return false;
-    return wildcard(pattern + 1, name + 1);
+    if (*pattern == '?')
+        return wildcard(pattern + 1, name + utf8::length(name));
+    return foldCase(*pattern) == foldCase(*name) && wildcard(pattern + 1, name + 1);
 }
 
 // What a mode of fopen or gzopen does with the file:
@@ -394,7 +393,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
         platform::session::noteRead(folder);
         while (const dirent* item = readdir(listing)) {
             const std::string name = item->d_name;
-            if (!matches(pattern.c_str(), name.c_str()) || !platform::isUtf8Path(name))
+            if (!matches(pattern.c_str(), name.c_str()) || !utf8::valid(name.c_str()))
                 continue;
             std::string key = lowered(name);
             if (std::find(seen.begin(), seen.end(), key) != seen.end())
@@ -460,18 +459,6 @@ std::string platform::absolutePath(const char* path)
     if (components.empty() || trailing)
         result += "/";
     return result;
-}
-
-bool platform::isUtf8Path(const std::string& path)
-{
-    const char* at = path.c_str();
-    while (*at) {
-        const char* start = at;
-        // An invalid sequence consumes one byte. A literal U+FFFD takes three.
-        if (SDL_StepUTF8(&at, nullptr) == SDL_INVALID_UNICODE_CODEPOINT && at == start + 1)
-            return false;
-    }
-    return true;
 }
 
 // A host path starts with '/', and one with a drive has it behind that.

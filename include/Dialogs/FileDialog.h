@@ -19,7 +19,7 @@
 // which comes into that folder first, or to save the file there and download
 // it too.
 //
-// Paths are the system's own, in UTF-8. The other texts are in the code page.
+// Paths and labels are UTF-8.
 #ifndef HOMM3_DIALOGS_FILEDIALOG_H
 #define HOMM3_DIALOGS_FILEDIALOG_H
 
@@ -79,11 +79,7 @@ std::optional<std::string> ownFile(const std::string& path, const std::string& f
 // program that has it open must read it again. True once.
 bool wasReplaced(const std::string& path);
 
-// A path or a name in the code page, "?" for what that lacks, and back.
-std::string textOfPath(const std::string& path);
-std::string pathOfText(const std::string& text);
-// The path for the player to read, in the code page. In a page this is the
-// file's name, as the folders there mean nothing to the player.
+// In the browser show the filename alone. Its folders belong to the page.
 std::string shownPath(const std::string& path);
 
 }

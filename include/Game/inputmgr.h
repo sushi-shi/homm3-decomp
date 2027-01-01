@@ -118,7 +118,6 @@ public:
     i32 extendFlag;
     void MakeScanCodeTable();
     void AsciiConvert(message& msg);
-    bool GetWideCharacter(const message& msg, char* bytes) const;
     i32 currWidgetID;
     heroWindow* prevDialog;
 

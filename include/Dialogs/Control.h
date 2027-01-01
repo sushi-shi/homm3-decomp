@@ -3,7 +3,7 @@
 // they look; a Painter (Dialogs/Desktop.h) draws them and turns the player's
 // input into the calls that each class lists last.
 //
-// Text is bytes in the code page of the current language.
+// Dialog text is UTF-8.
 #ifndef HOMM3_DIALOGS_CONTROL_H
 #define HOMM3_DIALOGS_CONTROL_H
 
@@ -177,7 +177,7 @@ public:
     // Tells of a change also when the program makes it, unless the edit has
     // several lines: the editors rely on both.
     void setText(const std::string& text) override;
-    // The most bytes that the player can type.
+    // The most characters that the player can type.
     void setLimit(i32 limit) { m_limit = limit; }
     i32 limit() const { return m_limit; }
     bool isReadOnly() const { return m_readOnly; }

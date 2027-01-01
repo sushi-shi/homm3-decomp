@@ -1209,7 +1209,7 @@ static i32 DoNewGame()
 
             gpGame->player[0].isLocal = true;
             gpGame->player[0].isHuman = true;
-            strcpy(gpGame->player[0].cName, gConfig.cNetName);
+            gpGame->player[0].SetName(gConfig.cNetName);
 
             for (i32 i = 0; i < kNumPlayers; ++i) {
                 ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
@@ -2815,7 +2815,7 @@ static void ShowCongrats(i32 hsType)
     sprintf(cTemp, "%s", GetArmyName(monType, CREATURE_NAME_SINGULAR));
     if (gpGame->bIsCheater)
         strcpy(cTemp, (*GameText)[GENERAL_TEXT_CHEATER]);
-    cTemp[0] = static_cast<char>(toupper(cTemp[0]));
+    cTemp[0] = static_cast<char>(toupper(static_cast<u8>(cTemp[0])));
     VideoOpen(VIDEO_ID_HIGH_SCORE, 0, 0, 0, 0, 1, false, true);
     gpSoundManager->StartMP3(
         "Win Scenario");
@@ -3493,25 +3493,7 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
 
     m_textWidth = max(m_spriteWidth, 50);
 
-    i32 wordWidth;
-    const char* current = m_text.c_str();
-    // A double-byte language breaks inside what spaces delimit.
-    if (CharacterSet::selected()) {
-        m_textWidth = max(m_textWidth, smallFont->longest_word_length(current) + 2);
-        current = "";
-    }
-    while (*current) {
-        while (*current == ' ')
-            ++current;
-
-        wordWidth = 2;
-        while (*current && *current != ' ') {
-            wordWidth += smallFont->GetCharacterWidth(*current);
-            ++current;
-        }
-        if (wordWidth > m_textWidth)
-            m_textWidth = wordWidth;
-    }
+    m_textWidth = max(m_textWidth, smallFont->longest_word_length(m_text.c_str()) + 2);
 
     m_textWidth = min(m_textWidth, g_dialogIconMaxTextWidth);
     i32 lines = smallFont->LineLength(m_text.c_str(), m_textWidth);

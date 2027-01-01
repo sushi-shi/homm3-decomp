@@ -38,11 +38,13 @@ private:
 };
 
 // The unpacked stream, for the document, the random maps and the tests.
-std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf);
+std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf,
+                                const textimport::Map& text = {});
 void writeMap(const TGameMap& map, std::streambuf* pStreamBuf);
 
 // The same, packed as a map file holds it.
-std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data);
+std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data,
+                                  const std::string& path = {});
 std::string packMap(const TGameMap& map);
 
 std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const std::string& pathName);

@@ -122,8 +122,9 @@ sources are C++17.
   folder takes the place of an archive's. The Victor image library read it
   in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it here
   behind the same calls: 256 colors and 24-bit RGB.
-- [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
-  in the player's layout ([Keyboards](#keyboards)).
+- [Utf8.h](../include/Platform/Utf8.h) walks text and copies whole characters
+  into fixed-width fields. [Input.h](../include/Platform/Input.h) carries the
+  Unicode character a key types in the player's layout.
 - [Program.h](../include/Platform/Program.h) and
   [Report.h](../include/Platform/Report.h): the game's entry after the
   program's own, and the debug build's reports.
@@ -162,10 +163,9 @@ player's folder  $HOMM3_USER_DATA/Games/Save1.GM1     everything the game writes
 installed game   $HOMM3_DATA/Games/save1.gm1          read when the first is absent
 ```
 
-Filenames are UTF-8 on all platforms. The game converts between its
-text widgets and UTF-8 at the save dialog. Directory listings and the
-editors' recent files omit names that are invalid UTF-8. There is no
-conversion of old filenames.
+Filenames, dialog text and game strings use UTF-8 on all platforms. Directory
+listings omit names that are invalid UTF-8. A `?` wildcard matches one
+character. The game and the editors use the same path for display and access.
 
 Each component matches its directory entry without regard to ASCII
 case; an exact spelling wins, and a component that differs only in case
@@ -269,11 +269,11 @@ swapped, say), a letter, digit or sign is the US key of its character, so
 that shortcuts are the letters printed on the keys, and in a layout
 without Latin letters the key's place counts. A release is always the key
 its press was. The character a key types travels with the event in
-Unicode (`typed`, [Keyboard.h](../include/Platform/Keyboard.h)) until
-`inputManager::AsciiConvert` has `encodeCharacter` put it into the
-language's code page; where it types nothing the language can write, the
-release's scan code tables answer, as on Windows. Recordings keep it
-(`key-down A U+0444`), and one without it replays through the tables. Closing the window
+Unicode (`typed` in [Input.h](../include/Platform/Input.h)). A text edit
+inserts the character as UTF-8. When the event has no character, the selected
+release's keyboard tables supply one. Recordings keep the character
+(`key-down A U+0444`), so a replay gives the same text across layouts.
+Closing the window
 gives one `inputClose` (SDL also reports the last window's
 close as a quit), so the game asks once whether to quit when a game is
 in progress and otherwise quits.
@@ -421,6 +421,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
 | `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
+| `utf8` | imports a scenario from the installed campaign, checks original and translated titles, then edits a UTF-8 filename in the game. It needs no separate map or pack |
 | `language_maps` | the [texts of maps](map-texts.md) with the same packs: in the map, beside it and in the pack, after a switch and a load, and in each code page; skipped without packs |
 | `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
 
@@ -523,9 +524,9 @@ a `.js` file of 0.2 MB and its program:
 
 | Page | Program | Sent with gzip |
 | --- | --- | --- |
-| `heroes3.html` | `heroes3.wasm`, 8.0 MB | 2.4 MB |
-| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.2 MB | 2.0 MB |
-| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.4 MB | 1.4 MB |
+| `heroes3.html` | `heroes3.wasm`, 8.1 MB | 2.5 MB |
+| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.3 MB | 2.1 MB |
+| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.5 MB | 1.4 MB |
 
 The folder `licences` there belongs to the editors. By hand:
 
@@ -1233,12 +1234,11 @@ player, with the most it can hold:
 
 ### Keyboards
 
-Typed through X11 with the keyboard maps of us, fr, de, pl, ru, Dvorak and
-pl with Escape and Caps Lock swapped: save names came out in the
-language's code page, French with an AZERTY pack or a QWERTY keyboard
-alike, `ą` and `Ł` with AltGr, Cyrillic in Russian; with a Russian layout
-in English the English table types Latin. S opens the save screen on the
-key that types s. Dead keys and input methods are not followed yet.
+The active keyboard layout gives the typed character independently of the
+selected language. For instance, a Russian keyboard can enter Cyrillic in an
+English game. Shortcuts use the key that types the letter. The game reads
+individual keystrokes. Dead keys and IME composition in game widgets are
+still open work. Editor dialogs use SDL text input through Dear ImGui.
 
 ### At a desk
 
@@ -1488,8 +1488,8 @@ Windows path needs it; each keeps the Windows behaviour.
    [Network.h](../include/Platform/Network.h).
 2. Follow the sanitizer build's open differences (Testing), and add the
    scenes that the comparison with the original still lacks (Testing).
-3. Languages: Chinese and its double-byte text
-   ([languages](localization.md)).
+3. Text input methods for the game's own controls
+   ([keyboards](#keyboards)).
 
 ## Open questions
 

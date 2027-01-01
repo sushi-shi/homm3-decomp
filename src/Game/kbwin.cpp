@@ -1,4 +1,5 @@
 #include "prefs.h"
+#include "Platform/Utf8.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -30,8 +31,7 @@ static void SetMenus(platform::Menu menu, i32 enabled);
 
 i32 PLATFORM_CALL AppMain(const char* commandLine)
 {
-    memset(gcCommandLine, 0, sizeof(gcCommandLine));
-    strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
+    utf8::copy(gcCommandLine, commandLine);
     if (!EarlySetup())
         return 0;
     if (!AppInit())

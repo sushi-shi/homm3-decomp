@@ -144,7 +144,7 @@ class Port:
         (folder / "user" / "Games").mkdir(parents=True)
         (folder / "shots").mkdir()
         registry(folder / "user" / "registry.reg", "REGEDIT4",
-                 "HKEY_LOCAL_MACHINE\\SOFTWARE\\" + KEY, "C:\\HEROES3\\", settings, "cp1252")
+                 "HKEY_LOCAL_MACHINE\\SOFTWARE\\" + KEY, "C:\\HEROES3\\", settings, "utf-8")
         for save in saves:
             shutil.copy(save, folder / "user" / "Games")
         environment = quiet_environment(display)

@@ -50,7 +50,7 @@
 #include "remote.h"
 #include "netmsg.h"
 #include "resourcedisplay.h"
-#include "charset.h"
+#include "Platform/Utf8.h"
 #include "resourcemanager.h"
 #include "savegame.h"
 #include "soundmgr.h"
@@ -971,11 +971,9 @@ bool playerData::add_garrison_hero(town* our_town)
     return true;
 }
 
-// Retail bug: A name of twenty or more bytes need not be terminated.
-// The final byte of cName is left untouched.
-void playerData::SetName(char* cNewName)
+void playerData::SetName(const char* cNewName)
 {
-    CharacterSet::copy(cName, cNewName, kMaxPlayerNameLength);
+    utf8::copy(cName, cNewName);
 }
 
 void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
@@ -995,7 +993,7 @@ void playerData::GetNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 
 void playerData::ClearNetInfo()
 {
-    strcpy(cName, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
+    utf8::copy(cName, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
     dpid = 0;
     isHuman = false;
     isLocal = false;
@@ -1513,9 +1511,9 @@ const char* playerData::GetName()
     if ((!IsHuman() && compareIgnoringCase(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
         (IsHuman() && !compareIgnoringCase(cName, language::Tr("player.default_name")))) {
-        strcpy(cName, gColors[color]);
+        utf8::copy(cName, gColors[color]);
     }
-    cName[0] = toupper(cName[0]);
+    cName[0] = toupper(static_cast<u8>(cName[0]));
     return has_typed_name() ? cName : language::ColorName(color);
 }
 
@@ -3028,8 +3026,7 @@ void game::SetupOrigData()
     townCheat = false;
 #endif
 
-    strncpy(cGameFilename, (*GameText)[GENERAL_TEXT_NEW_GAME_SAVE_NAME], sizeof(cGameFilename));
-    cGameFilename[sizeof(cGameFilename) - 1] = 0;
+    utf8::copy(cGameFilename, (*GameText)[GENERAL_TEXT_NEW_GAME_SAVE_NAME]);
     std::fill_n(playerDead, sizeof(playerDead), 0);
     std::fill_n(playerHeroFaces, sizeof(playerHeroFaces) / sizeof(playerHeroFaces[0]),
                 eHeroNone);
@@ -3532,6 +3529,7 @@ bool game::NewMap(const char* mapPath, const char* mapName,
     try {
         TGzFile mapFile(
             gText, "rb");
+        mapFile.text = textimport::Map(gText);
         start_map(mapFile, playerHeroFaces, NULL, gameType);
     } catch (const TGzFile::TOpenFailure&) {
         return false;
@@ -4675,9 +4673,7 @@ bool game::load_map(TAbstractFile& mapFile)
             }
             if (!headerRecord->m_name.empty()) {
                 setupRecord->bCustomName = true;
-                CharacterSet::copy(setupRecord->Name, headerRecord->m_name.c_str(),
-                                   sizeof(setupRecord->Name) - 1);
-                setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
+                setupRecord->Name = headerRecord->m_name;
             }
         }
         readMapHeroSetups(&mapFile, sMapHeader.iVersion);
@@ -5207,11 +5203,10 @@ void CMapHeaderData::TPlayerSlotAttributes::read(
     m_numPlaceholders = 0;
     if (nonRandomHeroId != eHeroNone) {
         nonRandomHeroCustomPortrait = read_hero_id(infile, mapVersion);
-        std::string name = read_string32(infile);
-        strcpy(nonRandomHeroCustomName, name.c_str());
+        nonRandomHeroCustomName = read_string32(infile);
     } else {
         nonRandomHeroCustomPortrait = eHeroNone;
-        nonRandomHeroCustomName[0] = 0;
+        nonRandomHeroCustomName.clear();
     }
 
     m_heroes.clear();
@@ -5548,8 +5543,7 @@ i32 NewSMapHeader::Save(TAbstractFile* outfile)
             if (count < sizeof(sbyte_buffer))
                 return -1;
 
-            std::string s(PlayerSlotAttributes[i].nonRandomHeroCustomName);
-            count = game::saveString(outfile, s);
+            count = game::saveString(outfile, PlayerSlotAttributes[i].nonRandomHeroCustomName);
             if (count < 0)
                 return -1;
         }
@@ -5706,15 +5700,12 @@ i32 NewSMapHeader::Load(TAbstractFile* infile, i32 saveVersion)
 
         PlayerSlotAttributes[i].nonRandomHeroId = load_hero_id(infile, saveVersion);
         if (PlayerSlotAttributes[i].nonRandomHeroId != eHeroNone) {
-            std::string strTemp;
             PlayerSlotAttributes[i].nonRandomHeroCustomPortrait = load_hero_id(infile, saveVersion);
-            game::loadString(infile, strTemp);
-            strcpy(PlayerSlotAttributes[i].nonRandomHeroCustomName,
-                   strTemp.c_str());
+            game::loadString(infile, PlayerSlotAttributes[i].nonRandomHeroCustomName);
         } else {
             PlayerSlotAttributes[i].nonRandomHeroCustomPortrait =
                 eHeroNone;
-            PlayerSlotAttributes[i].nonRandomHeroCustomName[0] = 0;
+            PlayerSlotAttributes[i].nonRandomHeroCustomName.clear();
         }
     }
 
@@ -5790,6 +5781,7 @@ i32 NewSMapHeader::Get(const char* directory, const char* filename,
         TGzFile infile(
             path.c_str(),
             "rb");
+        infile.text = textimport::Map(path);
         if (Read(&infile, campaignMap) < 0)
             return -1;
     } catch (const TGzFile::TOpenFailure&) {
@@ -5810,18 +5802,11 @@ i32 NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
         return -1;
 
     if (size > 0 && size < 0xffff) {
-        char* instr = new char[size + 1];
-        memset(instr, 0, size + 1);
-        // Retail bug: A short read leaks the temporary array.
-        count = infile->read(instr, size);
-        if (count < size)
+        if (!read_map_text(infile, size, s))
             return -1;
-        s = instr;
-        delete[] instr;
     } else {
-        s.erase();
+        s.clear();
     }
-
     return size;
 }
 
@@ -8495,7 +8480,7 @@ void game::DoNewTurn()
                 } else if (giMonthType == g_monthEffectCreature) {
                     const TCreatureType creature = TCreatureType(giMonthTypeExtra);
                     strcpy(cTemp, GetArmyName(creature, CREATURE_NAME_SINGULAR));
-                    cTemp[0] = toupper(cTemp[0]);
+                    cTemp[0] = toupper(static_cast<u8>(cTemp[0]));
                     sprintf(gText, cNewTurn[3],
                             GetArmyName(creature, CREATURE_NAME_SINGULAR),
                             cTemp);

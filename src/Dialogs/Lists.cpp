@@ -1,3 +1,4 @@
+#include "Platform/Utf8.h"
 // The controls with items: combos, lists, trees, tabs and tables.
 #include "Dialogs/Control.h"
 
@@ -40,12 +41,12 @@ i32 nextWithLetter(KeyPress press, i32 selected, i32 count, const TextOf& textOf
 {
     if (press.modifiers & (kControl | kAlt) || !isCharacter(press.key))
         return -1;
-    const i32 codePage = Desktop::current().codePage();
-    const i32 letter = upperCase(static_cast<i32>(press.key), codePage);
+    const i32 letter = upperCase(static_cast<i32>(press.key));
     for (i32 step = 1; step <= count; ++step) {
         const i32 index = (selected + step) % count;
         const std::string& text = textOf(index);
-        if (!text.empty() && upperCase(static_cast<u8>(text[0]), codePage) == letter)
+        const char* at = text.c_str();
+        if (*at && upperCase(utf8::next(at)) == letter)
             return index;
     }
     return -1;
@@ -69,10 +70,9 @@ i32 ItemControl::add(const std::string& text)
 {
     if (!has(kSorted))
         return insert(count(), text);
-    const i32 codePage = Desktop::current().codePage();
     const auto place = std::upper_bound(m_items.begin(), m_items.end(), text,
-                                        [codePage](const std::string& left, const Item& right) {
-                                            return comesBefore(left, right.text, codePage);
+                                        [](const std::string& left, const Item& right) {
+                                            return comesBefore(left, right.text);
                                         });
     return insert(static_cast<i32>(place - m_items.begin()), text);
 }

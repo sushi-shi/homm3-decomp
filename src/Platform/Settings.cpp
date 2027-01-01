@@ -13,6 +13,7 @@
 // it: the game and the editors keep their settings in the same one and can run
 // at the same time.
 #include "Platform/Settings.h"
+#include "Platform/Utf8.h"
 
 #include "Host.h"
 
@@ -164,7 +165,7 @@ bool parse(const std::string& text, Value& value)
     if (text[0] == '"') {
         std::string string;
         std::string::size_type at = 0;
-        if (!unquote(text, at, string) || at != text.size())
+        if (!unquote(text, at, string) || at != text.size() || !utf8::valid(string.c_str()))
             return false;
         value.type = REG_SZ;
         value.data.assign(string.begin(), string.end());

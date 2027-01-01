@@ -21,12 +21,11 @@
 #include "Editor/ProgramPictures.h"
 #include "Editor/resource.h"
 #include "Editor/SplashWnd.h"
-#include "Editor/TextCodePage.h"
 #include "Editor/Tile.h"
 
 namespace {
 const char kVersion[] = "4.0";
-const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Map Editor\\Recent File List";
+const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Map Editor\\Recent File List";
 const char kAutosavePathName[] = "autosave.h3m";
 const char kAutosaveLock[] = "autosave.lock";
 
@@ -131,8 +130,6 @@ bool TMapEditorApp::_loadDocument(const std::string& pathName)
 {
     try {
         _m_document.OnOpenDocument(pathName);
-        if (!useCodePageOf(pathName))
-            useSystemCodePage();
         return true;
     } catch (const TFileFailure& e) {
         showFileFailure(pathName, e);

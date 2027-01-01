@@ -288,11 +288,10 @@ def undrawn_letters(shown, coverage, lod, fonts, codepage):
     """[(font, letters it lacks, the first text with one)]. Each font must
     draw every letter of the pack's text, as any text can be shown in it;
     credits.fnt is for one file."""
-    encoding = 'cp%d' % codepage
     texts = collections.OrderedDict()
     for code, text in shown.items():
         if coverage.get(code, ('',))[0] == 'translated' or '.txt:' in code:
-            for letter in text.decode(encoding, 'replace'):
+            for letter in text.decode():
                 if letter >= '\x80' and letter != '\ufffd':
                     texts.setdefault(letter, []).append(code)
     found = []
@@ -553,7 +552,7 @@ def validate(folder, english_folder, english_members, menu_buttons):
     characters = Characters(folder, fonts)
 
     # Every English text and what the pack shows in its place.
-    english = {code: text.encode('latin-1') for code, text in check_messages.registry()}
+    english = {code: text.encode() for code, text in check_messages.registry()}
     shown = dict(english)
     catalog = read_catalog(os.path.join(folder, 'messages.mo'))
     for code, (source, text) in catalog.items():
@@ -564,9 +563,10 @@ def validate(folder, english_folder, english_members, menu_buttons):
         if key not in english_members:
             continue
         source = english_members[key][2].read(english_members[key][3])
+        source = source.decode('cp1252', 'replace').encode()
         cells = dict(language_pack.text_cells(key, source))
         english.update(cells)
-        now, _ = language_pack.rows_of(member(key))
+        now, _ = language_pack.rows_of(lod.read(key) if key in lod.members else source)
         for code in cells:
             place = [int(n) for n in code.split(':')[1:]]
             cell = now[place[0]]
@@ -591,12 +591,10 @@ def validate(folder, english_folder, english_members, menu_buttons):
         for text in map_text.read(copies[0][1]).shown():
             code = '%s:%s' % (file, text.code)
             map_codes.add(code)
-            english[code] = shown[code] = map_text.seen(text.data)
+            english[code] = shown[code] = map_catalog.decode(text.data, 1252).encode()
             mark, translation = texts.pop(text.code, (None, ''))
             if mark == map_text.fingerprint(text.data):
-                # The same text can have other bytes in the pack's code page.
-                shown[code] = text.data if translation == map_catalog.decode(text.data, 1252) \
-                    else translation.encode('cp%d' % int(settings[b'codepage']), 'replace')
+                shown[code] = translation.encode()
             elif mark is not None:
                 errors.append('%s: the translation is of another English text' % code)
         errors.extend('%s:%s: the map has no such text' % (file, place) for place in texts)
@@ -609,6 +607,10 @@ def validate(folder, english_folder, english_members, menu_buttons):
             coverage[code] = (status, detail)
     if not own:
         errors.append('locales/exceptions/%s.txt: no reviewed exceptions for this language' % name)
+    # All comparisons use UTF-8. Only the bitmap measurements need the
+    # indices in the source font.
+    encoding = 'cp%d' % int(settings[b'codepage'])
+    glyphs = {code: text.decode().encode(encoding, 'replace') for code, text in shown.items()}
     counts = {kind: collections.Counter() for kind in ('messages', 'text files', 'maps')}
     for code, text in english.items():
         status, detail = coverage.get(code, (None, ''))
@@ -642,7 +644,7 @@ def validate(folder, english_folder, english_members, menu_buttons):
             elif language_pack.fitted(code, text, value) != value:
                 errors.append('%s: takes other printf arguments than the game passes: %r'
                               % (code, value[:80]))
-        pieces = characters.split(value)
+        pieces = characters.split(glyphs[code])
         opened = sum(piece == b'{' for piece, _ in pieces)
         closed = sum(piece == b'}' for piece, _ in pieces)
         if opened != closed and (opened, closed) != (text.count(b'{'), text.count(b'}')):
@@ -669,7 +671,7 @@ def validate(folder, english_folder, english_members, menu_buttons):
                                                    int(settings[b'codepage'])):
             if not excused('%s:%s' % (font, letters), 'glyph'):
                 errors.append('%s does not draw %s (%s)' % (font, letters, code))
-    wide = overflows(shown, fonts, smaller, characters, 'cp%d' % int(settings[b'codepage']))
+    wide = overflows(glyphs, fonts, smaller, characters, encoding)
     for code, file, field, small in wide:
         if not small:
             errors.append('%s: cut off in its field in %s, %d by %d' % ((code, file) + field))

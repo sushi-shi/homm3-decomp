@@ -2,6 +2,7 @@
 // the file's own, but for the exceptions below, which the original editor
 // has too.
 #include "map_test.h"
+#include "utf8_fields.h"
 
 #include <algorithm>
 #include <array>
@@ -326,6 +327,7 @@ void map_test::roundTrip()
             != std::end(kUnsortedBackpack);
         if (backpack)
             expected = withSortedBackpack(expected);
+        expectUtf8Fields(expected, saved);
         if (expected != saved) {
             for (const std::string& object : droppedObjects(layoutOf(file), layoutOf(saved)))
                 std::printf("%s: lost %s\n", name.c_str(), object.c_str());

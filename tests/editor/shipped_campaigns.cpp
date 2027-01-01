@@ -1,4 +1,5 @@
 #include "shipped_campaigns.h"
+#include "utf8_fields.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -140,6 +141,7 @@ bool checkSame(const std::string& name, const std::string& original, const std::
         || !check(splitMembers(saved, actual), name, "the saved file is not a row of gzip members")
         || !check(actual.size() == expected.size(), name, "another number of members"))
         return false;
+    expectUtf8Fields(expected.front().m_plain, actual.front().m_plain);
     for (size_t member = 0; member < expected.size(); ++member) {
         const std::string& left = expected[member].m_plain;
         const std::string& right = actual[member].m_plain;

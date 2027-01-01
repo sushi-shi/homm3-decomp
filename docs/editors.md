@@ -64,8 +64,8 @@ Line 0 is a note to translators. After it come blocks, one for each dialog, page
 and menu, and every block starts with a heading. The editor finds a text by its
 place alone, counted from 0.
 
-A menu's line has the name of the shortcut behind a tab. The loaders write the
-one byte 0x85 as three dots.
+A menu's line has the name of the shortcut behind a tab. An ellipsis in
+the original text is U+2026 in the editor.
 
 `H3ab_bmp.lod` has older files of the same names, with 805 and 147 lines in
 other places. Complete never reads those, because it searches `H3bitmap.lod`
@@ -175,31 +175,16 @@ files, `editrcmd.txt` and `CmpEdCmd.txt`, a row for each command
 
 ### Other languages
 
-The texts of a map are bytes of a code page, and a map does not say of which. The
-originals took the page of the player's Windows. These editors
-([TextCodePage.h](../include/Editor/TextCodePage.h)) take, in this order:
+Both editors keep UTF-8 text in memory and write UTF-8 fields on save. The
+[importer](map-texts.md#the-code-page-of-a-map) handles older maps and
+campaigns when they open. Each field already in UTF-8 passes through unchanged.
+A campaign keeps its embedded compressed maps intact until they are replaced.
+The original file on disk stays intact until someone saves it.
 
-1. for a map or campaign that is opened, the page that
-   [the game takes for it](map-texts.md#the-code-page-of-a-map): the one that
-   its section or its `.lang` file names, the one that the player chose in the
-   game, or the one that its letters point to;
-2. for a new one, and one that does not tell, the page of the system's
-   language: 1250 for Polish, Czech, Slovak, Hungarian, Slovenian, Croatian,
-   Romanian and Albanian, 1251 for Russian, Ukrainian, Belarusian, Bulgarian,
-   Serbian, Macedonian and Kazakh, and 1252 for all others.
-
-A new campaign takes the page of the first map in it that tells one. All texts on
-the screen are in that one page, those of the installed game too.
-
-- Only letters of the page can be typed. A text in another one, such as a Russian
-  name in an English map, shows wrong letters, and its bytes stay as they are.
-- The dialogs know the pages 1250, 1251 and 1252, and their font has every
-  letter of the three. It has no Chinese. The texts of a Chinese map, and of
-  one in UTF-8, show as letters of 1252. They stay as they are unless they are
-  edited.
-- The name of a file shows question marks for letters that the page lacks. A
-  campaign keeps the name of a map in the page, as the original did, and
-  "Refresh Scenario Maps" finds it as long as the page has all its letters.
+Dialogs, filenames, recent files and scenario paths all use UTF-8. The bundled
+[font](dialogs.md#the-font-and-dear-imgui) has limited coverage. A Chinese name
+can still be edited, copied or used to refresh a scenario even where a glyph
+is missing.
 
 The [language packs](localization.md) leave out what only the editors read, so
 the editors are English in every language. To translate them:
@@ -215,9 +200,8 @@ the editors are English in every language. To translate them:
   tool does for the game's own texts.
 - The headings must stay as they are in English, or the check of the installed
   files (`tests/editor/resources_installed.cpp`) must leave them out.
-- The editors have to select the pack's archive as the game does
-  (`ResourceManager::SelectLanguageArchive`), and to show its words in the
-  pack's code page while a map has another.
+- The editors have to select the pack's archive with
+  `ResourceManager::SelectLanguageArchive`.
 
 ## In the browser
 

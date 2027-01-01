@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "Platform/Utf8.h"
 #include "owntext.h"
 
 #include "charset.h"
@@ -81,12 +82,12 @@ i32 languageAt(i32 place)
     return place <= current ? place - 1 : place;
 }
 
-// A copy that was cut may have lost the first byte of a character too.
+// A fixed-width copy ends at the last complete character that fits.
 bool isCopy(const std::string& saved, const std::string& own, u32 kept)
 {
     if (saved == own)
         return !own.empty();
-    return kept && own.size() > kept && saved.size() + 1 >= kept && saved.size() <= kept
+    return kept && own.size() > kept && saved.size() == utf8::fit(own, kept)
         && own.compare(0, saved.size(), saved) == 0;
 }
 
@@ -253,10 +254,7 @@ const char* PlayerName(const char* name, bool human)
 
 const char* ColorName(i32 color)
 {
-    static std::string names[kNumPlayers];
-    names[color] = gColors[color];
-    names[color][0] = toupper(names[color][0]);
-    return names[color].c_str();
+    return gColors[color];
 }
 
 bool IsColorName(const char* name, i32 color)
@@ -450,7 +448,7 @@ i32 HighScoreRow(const char* name, const char* land, i32 first, i32 rows)
 {
     const TTable names = { "camphigh.txt", 1 };
     const TTable lands = { "camphigh.txt", 2 };
-    const u32 kept = sizeof(gpHighScoreManager->m_highScores[0][0].m_land);
+    const u32 kept = sizeof(gpHighScoreManager->m_highScores[0][0].m_land) - 1;
     for (i32 row = first; row < first + rows; ++row)
         if (RowOf(name, names, row, row, kept) >= 0 && RowOf(land, lands, row, row, kept) >= 0)
             return row;

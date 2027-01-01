@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "fixed_ints.h"
+#include "TextImport/Map.h"
 #include "artifact_type.h"
 #include "difficulty.h"
 #include "gameversion.h"
@@ -352,7 +353,8 @@ public:
     class _TImpl;
 
     TGameMap(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer);
-    TGameMap(TClient* pClient, EGameVersion version, std::streambuf* pStreamBuf, i32 fileVersion);
+    TGameMap(TClient* pClient, EGameVersion version, std::streambuf* pStreamBuf, i32 fileVersion,
+             const textimport::Map& text = {});
     // A copy sharing the map's state until either changes; the map
     // specifications sheet edits one.
     TGameMap(const TGameMap& other);

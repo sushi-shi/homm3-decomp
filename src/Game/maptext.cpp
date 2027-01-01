@@ -25,15 +25,13 @@
 #include <vector>
 
 #include "platform.h"
-#include "Platform/CodePages.h"
+#include "Platform/Utf8.h"
 #include "Platform/Report.h"
-#include "Platform/Settings.h"
 
 #include "maptext.h"
 
 #include "campaignwindow.h"
-#include "charset.h"
-#include "codepage.h"
+#include "TextImport/MapFile.h"
 #include "game.h"
 #include "language.h"
 #include "owntext.h"
@@ -129,62 +127,22 @@ void readCode(TTranslation& entry)
         entry.kind = MAP_TEXT_MESSAGE;
 }
 
-// A character as the selected language's texts hold it or, where its fonts do
-// not draw it, as a letter of another page that an installed language draws
-// (charset.h). Nothing where none does.
-std::string bytesOf(u32 character)
-{
-    const CharacterSet* own = CharacterSet::selected();
-    i32 code = own ? own->fromUnicode(character)
-        : platform::byteOfCharacter(CodePage(), character);
-    std::string bytes;
-    if (code > 0xff)
-        bytes += static_cast<char>(code >> 8);
-    if (code)
-        bytes += static_cast<char>(code);
-    if (code && (code < 0x80 || (own ? own->draws(code) : Draws(code))))
-        return bytes;
-    static const i32 pages[] = {
-        codepage::WESTERN, codepage::CENTRAL_EUROPE, codepage::CYRILLIC,
-        codepage::SIMPLIFIED_CHINESE, codepage::TRADITIONAL_CHINESE
-    };
-    for (u32 i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i) {
-        i32 foreign;
-        if (codepage::isDoubleByte(pages[i])) {
-            const CharacterSet* characters = CharactersOf(pages[i]);
-            foreign = characters ? characters->fromUnicode(character) : 0;
-        } else {
-            foreign = platform::byteOfCharacter(pages[i], character);
-        }
-        if (foreign && DrawsForeign(pages[i], foreign))
-            return CharacterSet::foreign(pages[i], foreign);
-    }
-    // The game's own fonts have the letters of Western Europe, but a box in
-    // place of these three: the euro sign and the Z with a caron.
-    i32 western = platform::byteOfCharacter(codepage::WESTERN, character);
-    if (western && western != 0x80 && western != 0x8e && western != 0x9e)
-        return !own && CodePage() == codepage::WESTERN ? bytes
-            : CharacterSet::foreign(codepage::WESTERN, western);
-    return std::string();
-}
-
 // One language of a .lang text (tools/map_catalog.py describes it).
 class TCatalog {
 public:
     std::string name;           // for reports
     std::string language;       // of the map itself
-    i32 codePage;
+    bool hasHeader = false;
     std::vector<TTranslation> texts;
     // Of all languages in the text: their names, and the texts they have.
     std::vector<std::string> languages;
     std::set<std::string> codes;
 
-    TCatalog() : codePage(0) {}
-    bool there() const { return codePage != 0; }
+    bool there() const { return hasHeader; }
     // wanted may be missing in the text; then there are no translations.
     void read(const std::string& from, const std::string& data, const std::string& wanted);
     // Drops the translations of other originals than these; their codes.
-    std::vector<std::string> keepOnly(const std::set<TMark>& originals);
+    std::vector<std::string> keepOnly(const std::map<TMark, TMark>& originals);
     const TTranslation* find(TMark mark, EMapText kind, i32 scenario,
                              i32 x, i32 y, i32 z) const;
     // The map's own name or description.
@@ -201,7 +159,7 @@ bool TCatalog::decode(const std::string& text, std::string& result)
 {
     const char* at = text.c_str();
     while (*at) {
-        i32 character = codepage::nextCharacter(at);
+        i32 character = utf8::next(at);
         if (character == '\\') {
             char escaped = *at++;
             if (escaped != 'n' && escaped != 't' && escaped != 'r' && escaped != '\\')
@@ -211,14 +169,7 @@ bool TCatalog::decode(const std::string& text, std::string& result)
         }
         if (character < 0 || (character < ' ' && character != '\t'))
             return false;
-        std::string bytes = bytesOf(character);
-        if (bytes.empty()) {
-            char line[120];
-            sprintf(line, ": no installed language has the character U+%04X", character);
-            platform::reportProblem((name + line).c_str(), (name + line).c_str());
-            bytes = "?";
-        }
-        result += bytes;
+        utf8::append(result, character);
     }
     return true;
 }
@@ -272,7 +223,7 @@ void TCatalog::read(const std::string& from, const std::string& data, const std:
         if (line.empty() || line[0] == '#')
             continue;
         if (startsWith(line, "map\t")) {
-            good = readMapLine(line, language, codePage);
+            good = hasHeader = readMapLine(line, language);
         } else if (startsWith(line, "language\t")) {
             languages.push_back(line.substr(9));
             mine = languages.back() == wanted;
@@ -287,18 +238,20 @@ void TCatalog::read(const std::string& from, const std::string& data, const std:
     char where[80];
     sprintf(where, ": line %d cannot be read; its translations are not used", number);
     platform::reportProblem(name.c_str(), (name + where).c_str());
-    codePage = 0;
+    hasHeader = false;
     texts.clear();
     m_byMark.clear();
 }
 
-std::vector<std::string> TCatalog::keepOnly(const std::set<TMark>& originals)
+std::vector<std::string> TCatalog::keepOnly(const std::map<TMark, TMark>& originals)
 {
     std::vector<std::string> dropped;
     std::vector<TTranslation> kept;
     m_byMark.clear();
     for (u32 i = 0; i < texts.size(); ++i) {
-        if (originals.count(texts[i].mark)) {
+        auto original = originals.find(texts[i].mark);
+        if (original != originals.end()) {
+            texts[i].mark = original->second;
             m_byMark[texts[i].mark].push_back(kept.size());
             kept.push_back(texts[i]);
         } else {
@@ -352,18 +305,12 @@ struct TShownMap {
     // In the order in which they are asked: the selected language, English.
     std::vector<TCatalog> catalogs;
     std::vector<TCatalog> english;
-    i32 codePage;
-    EMapCodePage source;
-    std::map<std::string, std::string> converted;
-
     void read(const TMapOfText& of);
     void add(const std::string& name, const std::string& data, bool ofPack);
     bool addLanguage(const std::string& name, const std::string& data, bool ofPack,
                      const std::string& wanted, std::vector<TCatalog>& to);
     void watch(const std::vector<TCatalog>& from, bool inEnglish);
     void tellLanguages() const;
-    void choosePage();
-    const char* convert(const std::string& original);
 };
 
 typedef std::map<std::string, TShownMap*> TShownMaps;
@@ -459,37 +406,20 @@ void TShownMap::tellLanguages() const
     platform::noteOnce(line.c_str(), line.c_str());
 }
 
-void TShownMap::choosePage()
-{
-    // The selected page has the letters of its language only, so that it is no
-    // better guess than the first game's for a double-byte one.
-    const i32 selected = codepage::isDoubleByte(CodePage()) ? codepage::WESTERN : CodePage();
-    codePage = file.codePage(catalogs.empty() ? 0 : catalogs[0].codePage, selected, source);
-    char line[120];
-    switch (source) {
-    case MAP_CODE_PAGE_CHOSEN:
-        sprintf(line, ": code page %d, chosen by the player", codePage);
-        break;
-    case MAP_CODE_PAGE_DETECTED:
-        sprintf(line, ": code page %d: ", codePage);
-        break;
-    case MAP_CODE_PAGE_UNKNOWN:
-        sprintf(line, ": code page %d is taken, as nothing tells which one it is: ", codePage);
-        break;
-    default:
-        return;
-    }
-    std::string text = map.file + line;
-    if (source != MAP_CODE_PAGE_CHOSEN)
-        text += file.why;
-    platform::noteOnce(text.c_str(), text.c_str());
-}
-
 void TShownMap::read(const TMapOfText& of)
 {
     map = of;
     language = Current();
     file.read(map.folder + "\\" + map.file, map.file);
+    if (!file.there) {
+        // Built-in campaigns live in the game's bitmap archives.
+        if (LODFile* archive = ResourceManager::PointToBitmapResource(map.file.c_str())) {
+            std::string bytes(ResourceManager::GetBitmapResourceSize(map.file.c_str()), '\0');
+            ResourceManager::ReadFromResource(archive, bytes.data(), bytes.size());
+            file.readData(bytes, map.file);
+            file.there = true;
+        }
+    }
     add(map.file, file.section, false);
     add(file.besidePath, file.beside, false);
     std::string packed = PackFile("maps\\" + lowerCase(map.file) + ".lang");
@@ -497,7 +427,6 @@ void TShownMap::read(const TMapOfText& of)
     if (!packed.empty())
         readWhole(packed, data);
     add(packed, data, true);
-    choosePage();
     tellLanguages();
     watch(catalogs, false);
     watch(english, true);
@@ -515,47 +444,6 @@ void TShownMap::watch(const std::vector<TCatalog>& from, bool inEnglish)
             watchedTexts[watched.translation->mark].push_back(watched);
         }
     }
-}
-
-// The map's own text in the selected language's code page. A letter that this
-// page has not is drawn with the font of an installed language that has it;
-// without one the bytes stay as they are, and that is reported.
-const char* TShownMap::convert(const std::string& original)
-{
-    std::map<std::string, std::string>::iterator known = converted.find(original);
-    if (known != converted.end())
-        return known->second.c_str();
-    std::string& result = converted[original];
-    const CharacterSet* characters = codepage::isDoubleByte(codePage) ? CharactersOf(codePage) : NULL;
-    const char* at = original.c_str();
-    while (*at) {
-        const char* start = at;
-        i32 character = static_cast<u8>(*at);
-        if (character < 0x80) {
-            ++at;
-        } else if (codePage == codepage::UTF8) {
-            character = codepage::nextCharacter(at);
-        } else if (codepage::isDoubleByte(codePage)) {
-            character = characters ? characters->unicode(
-                character << 8 | static_cast<u8>(at[1])) : 0;
-            at += character && at[1] ? 2 : 1;
-        } else {
-            character = platform::characterOfByte(codePage, *at++);
-        }
-        std::string bytes;
-        if (character > 0)
-            bytes = bytesOf(character);
-        if (bytes.empty()) {
-            char line[160];
-            sprintf(line, ": code page %d: the letter that starts with %02X cannot be shown; no"
-                          " installed language has it", codePage,
-                    static_cast<u8>(*start));
-            platform::reportProblem((map.file + line).c_str(), (map.file + line).c_str());
-            bytes.assign(start, at - start);
-        }
-        result += bytes;
-    }
-    return result.c_str();
 }
 
 TShownMap& shownMap(const TMapOfText& map)
@@ -625,21 +513,7 @@ const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
     const char* translated = translatedAt(original, kind, map, x, y, z);
     if (!translated && original && (kind == MAP_TEXT_NAME || kind == MAP_TEXT_DESCRIPTION))
         translated = RandomMapText(original);
-    if (translated)
-        return translated;
-    if (!original || !*original || map.file.empty())
-        return original;
-    TShownMap& shown = shownMap(map);
-    // What the game wrote itself, such as the name of a town that has none in
-    // the map, is not in the map's code page.
-    if (shown.codePage == 0 || shown.codePage == CodePage()
-            || (shown.file.there
-                && !shown.file.originals.count(markOf(original, strlen(original)))))
-        return original;
-    for (const char* at = original; *at; ++at)
-        if (*at & 0x80)
-            return shown.convert(original);
-    return original;
+    return translated ? translated : original;
 }
 
 }
@@ -702,68 +576,16 @@ const char* Translated(const char* original, EMapText kind, const type_point& pl
     return translatedAt(original, kind, RunningMap(), place.x, place.y, place.z);
 }
 
-i32 CodePageOf(const TMapOfText& map, EMapCodePage& source)
+std::string ImportLabel(const TMapOfText& map)
 {
-    source = MAP_CODE_PAGE_NONE;
-    if (map.file.empty())
-        return 0;
-    const TShownMap& shown = shownMap(map);
-    source = shown.source;
-    return shown.codePage;
+    return map.file.empty() ? std::string() : shownMap(map).file.importLabel();
 }
 
-std::string LettersOf(i32 codePage)
+void SelectNextImport(const TMapOfText& map)
 {
-    static const struct {
-        i32 codePage;
-        const char* letters;    // UTF-8
-    } pages[] = {
-        { codepage::CENTRAL_EUROPE, "\xc4\x84\xc4\x8d\xc4\x99" },        // Ace, Polish and Czech
-        { codepage::CYRILLIC, "\xd0\x90\xd0\xb1\xd0\xb2" },              // Abv
-        { codepage::WESTERN, "\xc3\x84\xc3\xa9\xc3\xb1" },               // Aen
-        { codepage::SIMPLIFIED_CHINESE, "\xe6\xb1\x89\xe5\xad\x97" },    // Hanzi
-        { codepage::TRADITIONAL_CHINESE, "\xe6\xbc\xa2\xe5\xad\x97" }
-    };
-    char number[16];
-    sprintf(number, "%d", codePage);
-    std::string label = number;
-    for (u32 i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i) {
-        if (pages[i].codePage != codePage)
-            continue;
-        std::string letters;
-        const char* at = pages[i].letters;
-        while (*at) {
-            std::string bytes = bytesOf(codepage::nextCharacter(at));
-            if (bytes.empty())
-                return label;
-            letters += bytes;
-        }
-        label += "  " + letters;
-    }
-    return label;
-}
-
-void ChooseNextCodePage(const TMapOfText& map)
-{
-    static const i32 pages[] = {
-        codepage::CENTRAL_EUROPE, codepage::CYRILLIC, codepage::WESTERN,
-        codepage::SIMPLIFIED_CHINESE, codepage::TRADITIONAL_CHINESE, 0
-    };
-    const u32 count = sizeof(pages) / sizeof(pages[0]);
     if (map.file.empty())
         return;
-    const TShownMap& shown = shownMap(map);
-    u32 next = std::find(pages, pages + count, shown.file.chosen) - pages;
-    // Each press shows other letters.
-    do
-        next = (next + 1) % count;
-    while (pages[next] == shown.codePage);
-    i32 codePage = pages[next];
-    platform::Settings key;
-    if (platform::createSettings(kChoicesKey, &key)) {
-        platform::writeNumber(key, lowerCase(map.file).c_str(), &codePage);
-        platform::closeSettings(key);
-    }
+    shownMap(map).file.selectNext(map.file);
     for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
         TShownMap*& shown = i->second;
         if (shown && compareIgnoringCase(shown->map.file.c_str(), map.file.c_str()) == 0) {

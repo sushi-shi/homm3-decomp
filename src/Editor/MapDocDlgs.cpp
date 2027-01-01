@@ -16,7 +16,6 @@
 #include "Editor/MapFile.h"
 #include "Editor/NewMapDlg.h"
 #include "Editor/resource.h"
-#include "Editor/TextCodePage.h"
 
 using dialogs::FileQuestion;
 
@@ -131,7 +130,7 @@ void showFileFailure(const std::string& pathName, const TFileFailure& failure)
 
 std::string getMapTitle(const TMapDoc& doc)
 {
-    return doc.getPathName().empty() ? kNewTitle : dialogs::textOfPath(getFileName(doc.getPathName()));
+    return doc.getPathName().empty() ? kNewTitle : getFileName(doc.getPathName());
 }
 
 // Before the first new map, offer the map an editor left in the autosave
@@ -143,14 +142,11 @@ void newMapDocument(TMapDoc* pDoc)
                == IDYES) {
         try {
             pDoc->recoverAutosave();
-            if (!useCodePageOf(pDoc->getAutosavePathName()))
-                useSystemCodePage();
             return;
         } catch (const TRuntimeError& e) {
             showMapEditorError(e.what());
         }
     }
-    useSystemCodePage();
     bool bMade;
     if (pDoc->isNewMapRandom()) {
         TMapGenerationProgressDlg dlg;

@@ -522,8 +522,7 @@ void checkFiles()
         folder.write(name);
     Script script;
     const Desktop desktop(script, kMapEditorResources);
-    checkEqual(textOfPath("\xC3\x84g\xE6\x97\xA5"), "\xC4g?", "a path in the code page");
-    checkEqual(pathOfText("\xC4g"), "\xC3\x84g", "and back");
+    checkEqual(shownPath("Äg日.h3c"), "Äg日.h3c", "a path keeps all its letters");
 
     FileQuestion question;
     question.title = "Open";
@@ -531,7 +530,7 @@ void checkFiles()
     question.folder = folder.path().u8string() + "/";
     script.then([](Dialog& front) {
         List& list = first<List>(front);
-        checkEqual(itemsOf(list), "[..] [Old] gelu.H3C Gem.h3c \xE4gypten.h3c ", "the folders, and the files of the filter");
+        checkEqual(itemsOf(list), "[..] [Old] gelu.H3C Gem.h3c ägypten.h3c ", "the folders, and the files of the filter");
         first<Combo>(front).choose(1);
         checkEqual(list.count(), 6, "all files");
         list.choose(1);
@@ -574,8 +573,8 @@ void checkFiles()
     question.purpose = FileQuestion::Purpose::Open;
     question.folder = (folder.path() / "Old").u8string();
     script.then([](Dialog& front) {
-        first<List>(front).choose(1);
-        checkEqual(first<Edit>(front).text(), "?.h3c", "a name that the code page lacks");
+        first<List>(front).choose(2);
+        checkEqual(first<Edit>(front).text(), "日.h3c", "a selected name in UTF-8");
         press(front, IDOK);
     });
     checkEqual(askForFile(question).value_or(""), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
@@ -585,7 +584,7 @@ void checkFiles()
     question.folder = folder.path().u8string();
     question.name = "\xE6\x97\xA5.h3c";
     script.then([](Dialog& front) {
-        checkEqual(first<Edit>(front).text(), "?.h3c", "such a name to begin with");
+        checkEqual(first<Edit>(front).text(), "日.h3c", "a suggested name in UTF-8");
         press(front, IDOK);
     });
     checkEqual(askForFile(question).value_or(""), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
@@ -866,14 +865,14 @@ void checkTexts()
     check(breakLines("one two three", 64) == std::vector<std::string>({ "one two", "three" }), "a line breaks at a space");
     check(breakLines("incomprehensible\r\n\r\nx", 64) == std::vector<std::string>({ "incomprehensible", "", "x" }),
           "a word stays whole, and line ends count");
-    desktop.setCodePage(1251);
-    checkEqual(upperCase(0xE6, 1251), 0xC6, "a Russian capital");
-    checkEqual(upperCase(0xBF, 1251), 0xAF, "a Ukrainian one");
-    checkEqual(mnemonicOf("&\xF4"), 0xD4, "and one after the mark");
-    checkEqual(upperCase(0xB9, 1250), 0xA5, "a Polish capital");
-    checkEqual(upperCase(0x9F, 1250), 0x8F, "and another");
-    checkEqual(upperCase(0xDF, 1252), 0xDF, "a letter without one");
-    check(comesBefore("\xE0\xE1", "\xC1", 1251) && !comesBefore("\xC1", "\xE0\xE1", 1251), "Russian words in order");
+    checkEqual(upperCase(U'ж'), i32(U'Ж'), "a Russian capital");
+    checkEqual(upperCase(U'ї'), i32(U'Ї'), "a Ukrainian one");
+    checkEqual(mnemonicOf("É&ф"), i32(U'Ф'), "a multibyte mnemonic");
+    checkEqual(upperCase(U'ą'), i32(U'Ą'), "a Polish capital");
+    checkEqual(upperCase(U'ź'), i32(U'Ź'), "and another");
+    checkEqual(upperCase(U'ß'), i32(U'ß'), "a letter without one");
+    check(comesBefore("аб", "Б") && !comesBefore("Б", "аб"), "Russian words in order");
+    checkEqual(script.textWidth("aé日🍎"), 4 * 8, "one cell per Unicode character");
 
     Dialog dialog(IDD_EDIT_CREATURE_STACK);
     dialog.control(IDC_TYPE_STATIC).setText("Type:");

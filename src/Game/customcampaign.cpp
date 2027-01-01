@@ -1114,7 +1114,7 @@ void t_scenario::initializeCrossoverHero(
     currentHero->hero_class = sourceHero->hero_class;
     currentHero->patrolRadius = MAP_HERO_NO_PATROL;
     currentHero->patrolX = hero::kPatrolNone;
-    strcpy(currentHero->name, sourceHero->name);
+    currentHero->name = sourceHero->name;
     currentHero->portrait = sourceHero->portrait;
 
     if (gbInCampaign) {
@@ -1473,6 +1473,7 @@ void t_scenario::get_map_header(
     stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
     TGzInflateBuf inflateBuf(&stream);
     TStreamBufFile file(&inflateBuf);
+    file.text = m_text;
     mapHeader.Read(&file, which);
 }
 
@@ -1525,6 +1526,7 @@ bool t_scenario::uses_pool(i32 pool) const
 // artifact bits.
 void t_scenario::read(TAbstractFile* infile, i32 numScenarios, i32 campaignVersion)
 {
+    m_text = infile->text;
     m_name = read_string32(infile);
 
     m_mapDataSize = read_ulong(infile);
@@ -1610,6 +1612,7 @@ void t_scenario::start(
     stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
     TGzInflateBuf inflateBuf(&stream);
     TStreamBufFile file(&inflateBuf);
+    file.text = m_text;
     gpGame->start_map(file, playerHeroFaces, this, GAME_TYPE_DEFAULT);
 }
 
@@ -1695,6 +1698,7 @@ bool t_campaign_header::open()
 
     clear();
 
+    textimport::Map text("maps\\" + m_fileName);
     std::filebuf* fileBuf = new std::filebuf;
     // Retail bug: the game records the current directory but always
     // changes to ".." afterward, even if entering "maps" failed.
@@ -1719,6 +1723,7 @@ bool t_campaign_header::open()
             ResourceManager::GetBitmapResourceSize(m_fileName.c_str());
         std::string data(resourceSize, 0);
         ResourceManager::ReadFromResource(resource, &data[0], resourceSize);
+        text = textimport::Map::fromData(data);
         m_stream = new std::stringbuf(data, std::ios::in);
     }
 
@@ -1728,6 +1733,7 @@ bool t_campaign_header::open()
     {
         TGzInflateBuf inflateBuf(m_stream);
         TStreamBufFile streamFile(&inflateBuf);
+        streamFile.text = text;
         m_campaignVersion = read_long(&streamFile);
         if (m_campaignVersion < CAMPAIGN_FORMAT_EXPANDED_CREATURES) {
             m_fileError = CAMPAIGN_FILE_VERSION_UNSUPPORTED;
@@ -2325,7 +2331,7 @@ struct t_old_hero : public type_obscuring_object {
     i16 mana;
     THeroID id;
     i8 playerOwner;
-    char name[kMaxHeroNameLength + 1];
+    THeroNameRecord name;
     THeroClass hero_class;
     u8 portrait;
     i32 targetX;
@@ -2394,7 +2400,7 @@ static void convertLegacyCampaignHero(hero& newHero,
 {
     newHero.id = oldHero.id;
     newHero.playerOwner = oldHero.playerOwner;
-    strcpy(newHero.name, oldHero.name);
+    newHero.name = oldHero.name;
     newHero.hero_class = oldHero.hero_class;
     newHero.portrait = oldHero.portrait;
     newHero.last_magic_school_level = oldHero.last_magic_school_level;

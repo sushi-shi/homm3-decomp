@@ -11,16 +11,11 @@
 #include "fixed_ints.h"
 #include "messages.h"
 
-class CharacterSet;
-
 namespace language {
 
 // Text entry's conversion of a key's scan code to a character, as the
 // selected language's release does it. False where it is the English one.
 bool TypedKey(i32& code, i32 qualifier);
-
-// The Windows code page of the selected language's text.
-i32 CodePage();
 
 // Where the selected language's button lies in its window, for a button
 // that has not the English one's size, as Polish ones of the main menu. The
@@ -31,7 +26,7 @@ bool PlaceOf(const char* picture, i32& x, i32& y, i32& width, i32& height);
 i32 Count();
 i32 Current();
 
-// The language's name as its release writes it, in its code page.
+// The language's name in UTF-8.
 const char* Name(i32 index);
 
 // The language's code, such as "fr" or "zh-cn", the folder of its pack in small
@@ -47,15 +42,6 @@ std::string PackFile(const std::string& name);
 const char* MessageOf(i32 index, const char* code);
 // The catalogs of maps in that pack.
 std::vector<std::string> PackMaps();
-
-// The characters of a double-byte code page from an installed pack, or NULL.
-const CharacterSet* CharactersOf(i32 codePage);
-// Whether an installed language draws this character of a code page that is not
-// the selected one's.
-bool DrawsForeign(i32 codePage, i32 code);
-// Whether the selected language's fonts are known to draw this letter above
-// 0x7F. English says no: its title font has damaged small letters with accents.
-bool Draws(i32 letter);
 
 // Switch the game's text, fonts and pictures now and remember the choice.
 // Open windows show the change when they are drawn again.

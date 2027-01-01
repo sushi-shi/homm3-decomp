@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Platform/Utf8.h"
 #include "Platform/File.h"
 
 #include "misc.h"
@@ -158,7 +159,7 @@ void CheckConfigFile()
 
 // Setting names shared by the preference reader and writer.
 static const char* const g_prefRegKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0";
+    "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III\\1.0";
 static const char* const g_prefWalkSpeed =
     "Walk Speed";
 static const char* const g_prefComputerWalkSpeed =
@@ -240,7 +241,7 @@ void SetGameDefaults()
     gConfig.BlackoutComputer = 0;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
-    strcpy(gConfig.cNetName, language::Tr("player.default_name"));
+    utf8::copy(gConfig.cNetName, language::Tr("player.default_name"));
     GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 
@@ -344,10 +345,9 @@ static void ReadPrefsFromRegistry()
         // even though player names have room for only 20 characters.
         cbData = kNetworkNameReadBytes;
         platform::readSetting(key, g_prefNetworkDefaultName, gConfig.cNetName, &cbData);
-#if HOMM3_FIX_BUGS
-        gConfig.cNetName[kMaxPlayerNameLength] = '\0';
-#else
         gConfig.cNetName[kNetworkNameReadBytes] = '\0';
+#if HOMM3_FIX_BUGS
+        gConfig.cNetName[utf8::fit(gConfig.cNetName, kMaxPlayerNameLength)] = '\0';
 #endif
         cbData = 4;
         platform::readSetting(key, g_prefAutosave, &gConfig.AutoSave, &cbData);
@@ -419,7 +419,8 @@ void WritePrefsToRegistry()
         platform::writeNumber(key, g_prefTestRead, &giTestRead);
         platform::writeNumber(key, g_prefTestBlit, &giTestBlit);
         platform::writeText(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
-        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName, kNetworkNameBytes);
+        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName,
+                            utf8::fit(gConfig.cNetName, kMaxPlayerNameLength));
         platform::writeNumber(key, g_prefAutosave, &gConfig.AutoSave);
         platform::writeNumber(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid);
         platform::writeNumber(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex);

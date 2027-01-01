@@ -4,6 +4,7 @@
 // artifact is a short from map version 21, written for Armageddon's Blade
 // on.
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -43,8 +44,8 @@ TMonster::TMonster(const TObjectType& objType, TRawIStream* pIStream, i32 versio
     } else {
         std::string message;
         *pIStream >> message;
-        if (version <= akMapFileVersion[GAME_VERSION_ROE] && message.size() > s_kMaxMessageLen)
-            message.erase(s_kMaxMessageLen);
+        if (version <= akMapFileVersion[GAME_VERSION_ROE])
+            utf8::truncate(message, s_kMaxMessageLen);
         setMessage(message);
         for (u32 type = 0; type < kNumGameResourceTypes; ++type) {
             i32 resourceQuantity;
@@ -113,8 +114,8 @@ void TMonster::importText(std::istream* pIStream, EGameVersion version)
         throw TImportTextFailure();
     getline(*pIStream, line);
     replace(line.begin(), line.end(), '\t', '\n');
-    if (version == GAME_VERSION_ROE && line.size() > s_kMaxMessageLen)
-        line.erase(s_kMaxMessageLen);
+    if (version == GAME_VERSION_ROE)
+        utf8::truncate(line, s_kMaxMessageLen);
     setMessage(line);
 }
 

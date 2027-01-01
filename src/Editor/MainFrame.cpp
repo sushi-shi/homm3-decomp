@@ -293,7 +293,7 @@ bool isRecentFileCommand(i32 command)
     return command >= ID_FILE_MRU_FILE1 && command < ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles;
 }
 
-const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Map Editor\\Layout";
+const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Map Editor\\Layout";
 const char kToolBarEntry[] = "ToolBar";
 const char kModeBarEntry[] = "ModeBar";
 const char kStatusBarEntry[] = "StatusBar";

@@ -3,6 +3,7 @@
 // maps from version 15, may name obligatory spells from Armageddon's Blade
 // on and keeps Shadow of Death's alignment (map version 28).
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -130,8 +131,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     if (getBCustomName()) {
         std::string name;
         *pIStream >> name;
-        if (name.size() > s_kMaxNameLen)
-            name.erase(s_kMaxNameLen);
+        utf8::truncate(name, s_kMaxNameLen);
         setName(name);
     }
     if (version >= MAP_FORMAT_OPTIONAL_TOWN_DATA)
@@ -215,7 +215,7 @@ TTown::~TTown()
 void TTown::setName(const std::string& newName)
 {
     assert(!_m_bCustomName || !_isspace(newName));
-    assert(newName.size() <= s_kMaxNameLen);
+    assert(utf8::count(newName) <= s_kMaxNameLen);
     assert(newName.find('\n') == std::string::npos);
     assert(newName.find('\t') == std::string::npos);
     _m_name = newName;
@@ -276,8 +276,7 @@ void TTown::importText(std::istream* pIStream, EGameVersion version)
         if (line != std::string(kNameStr) + ':')
             throw TImportTextFailure();
         getline(*pIStream, line);
-        if (line.size() > s_kMaxNameLen)
-            line.erase(s_kMaxNameLen);
+        utf8::truncate(line, s_kMaxNameLen);
         replace(line.begin(), line.end(), '\t', ' ');
         if (_m_bCustomName && _isspace(line))
             throw TImportTextFailure();

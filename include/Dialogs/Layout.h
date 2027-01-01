@@ -49,9 +49,9 @@ std::vector<Misfit> misfits(const Dialog& dialog);
 // counts with the sheet around it.
 Rect roomForDialogs(const Resources& resources);
 
-// Text in the code page's alphabet, without regard to case.
-bool comesBefore(const std::string& left, const std::string& right, i32 codePage);
-i32 upperCase(i32 character, i32 codePage);
+// Order by Unicode letters without regard to case.
+bool comesBefore(const std::string& left, const std::string& right);
+i32 upperCase(i32 character);
 
 }
 

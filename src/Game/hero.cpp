@@ -42,7 +42,7 @@
 #include "quickherowindow.h"
 #include "remote.h"
 #include "netmsg.h"
-#include "charset.h"
+#include "Platform/Utf8.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
@@ -695,6 +695,13 @@ void hero::PlaceInMap(i32 iPlayer, type_point point, bool reset_flags)
     SendMapChange(&change);
 }
 
+static std::string readHeroName(TAbstractFile* file)
+{
+    THeroNameRecord savedName = {};
+    file->read(savedName, sizeof(savedName));
+    return savedName;
+}
+
 // Never called.
 // This older reader follows member order and skips the map identifier,
 // biography and locked slot counts. It ignores read failures.
@@ -704,7 +711,7 @@ void hero::loadUnversioned(TAbstractFile* infile)
     mana = read_short(infile);
     id = static_cast<THeroID>(read_long(infile));
     playerOwner = read_char(infile);
-    infile->read(name, sizeof(name));
+    name = readHeroName(infile);
     hero_class = static_cast<THeroClass>(read_long(infile));
     portrait = read_uchar(infile);
     targetX = read_long(infile);
@@ -837,7 +844,7 @@ i32 hero::load(TAbstractFile* infile, i32 saveVersion)
 
     heroArmy.load(infile);
 
-    infile->read(name, sizeof(name));
+    name = readHeroName(infile);
     infile->read(SSLevel, sizeof(SSLevel));
     infile->read(SSOrder, sizeof(SSOrder));
     infile->read(stats, sizeof(stats));
@@ -922,7 +929,9 @@ i32 hero::save(TAbstractFile* outfile)
 
     heroArmy.save(outfile);
 
-    outfile->write(name, sizeof(name));
+    THeroNameRecord savedName;
+    utf8::copy(savedName, name);
+    outfile->write(savedName, sizeof(savedName));
     outfile->write(SSLevel, sizeof(SSLevel));
     outfile->write(SSOrder, sizeof(SSOrder));
     outfile->write(stats, sizeof(stats));
@@ -946,7 +955,7 @@ hero::hero()
     mapY = 0;
     hero_class = eClassKnight;
     portrait = 0;
-    name[0] = 0;
+    name.clear();
 
     std::fill_n(equipped, sizeof(equipped) / sizeof(equipped[0]), eArtifactNone);
     std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), 0);
@@ -984,8 +993,7 @@ void hero::initialize(THeroID index)
     playerOwner = NO_PLAYER;
     facing = MAP_DIRECTION_EAST;
 
-    CharacterSet::copy(name, akHeroTraits[index].m_name, sizeof(name) - 1);
-    name[sizeof(name) - 1] = 0;
+    name = akHeroTraits[index].m_name;
     hero_class = akHeroTraits[index].m_class;
     numSSs = 0;
     for (i = 0; i < kNumPrimarySkills; ++i) {
@@ -1070,10 +1078,8 @@ void hero::initialize(const HeroExtra* setup)
         patrolX = kPatrolNone;
     }
 
-    if (setup->bCustomName) {
-        CharacterSet::copy(name, setup->Name, sizeof(name) - 1);
-        name[sizeof(name) - 1] = 0;
-    }
+    if (setup->bCustomName)
+        name = setup->Name;
     if (setup->bCustomPortraitNumber)
         portrait = setup->PortraitNumber;
 
@@ -1167,12 +1173,12 @@ bool hero::has_default_name() const
     const language::TTable table = { "hotraits.txt", 0 };
     const i32 row = id + kFirstHeroTraitsRow;
     return id >= 0 && id < kNumHeroes
-        && language::RowOf(name, table, row, row, kMaxHeroNameLength) >= 0;
+        && language::RowOf(name.c_str(), table, row, row, kMaxHeroNameLength) >= 0;
 }
 
 const char* hero::get_name() const
 {
-    return language::HeroName(name, id, language::RunningMap());
+    return language::HeroName(name.c_str(), id, language::RunningMap());
 }
 
 // A custom biography takes precedence. Built-in campaigns recognize

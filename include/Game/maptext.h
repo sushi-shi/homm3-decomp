@@ -5,7 +5,6 @@
 #include <string>
 
 #include "fixed_ints.h"
-#include "mapcodepage.h"
 
 // What a text of a map is: the last part of its code (docs/map-texts.md).
 enum EMapText {
@@ -61,7 +60,7 @@ TMapOfText MapOfCampaign(const t_campaign_state& campaign);
 
 // What the player sees where a map says original: the translation into the
 // selected language that the map itself has, or the language pack, else into
-// English, else the map's own text in the letters of its code page. The
+// English, else the original UTF-8 text. The
 // result stays valid while original does. The place on the map chooses
 // between two objects that say the same in one language and not in another.
 const char* Shown(const char* original, EMapText kind, const TMapOfText& from);
@@ -73,13 +72,9 @@ const char* Translated(const char* original, EMapText kind);
 const char* Translated(const char* original, EMapText kind, const TMapOfText& from);
 const char* Translated(const char* original, EMapText kind, const type_point& place);
 
-// The code page of a map's texts, and how it is known.
-i32 CodePageOf(const TMapOfText& from, EMapCodePage& source);
-// The player's choice for a map that names none, which the game remembers: the
-// known pages one after the other, then back to what the game finds.
-void ChooseNextCodePage(const TMapOfText& from);
-// A page with some of its letters, which need no translation.
-std::string LettersOf(i32 codePage);
+// The importer's optional control for ambiguous older maps.
+std::string ImportLabel(const TMapOfText& from);
+void SelectNextImport(const TMapOfText& from);
 
 // The files of the maps folder may have changed: read them again when asked.
 void MapsMayHaveChanged();
@@ -89,11 +84,8 @@ void WatchMapText(const char* text);
 
 }
 
-// A text that a map brought. Saves, the network and the rules use what the map
-// says, byte for byte, so that a game goes on in any language and in the original
-// program. Only what is drawn is translated.
-//
-//     map, saved game  <--->  original()        shown()  --->  screen
+// The original and its display translation are both UTF-8. Changing
+// the language selects another translation and leaves the original alone.
 class MapText {
 public:
     MapText() {}

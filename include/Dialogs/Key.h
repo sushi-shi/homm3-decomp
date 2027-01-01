@@ -1,6 +1,6 @@
 // The keys the dialogs and the menus know, with the numbers Windows gives
 // them. A letter or a digit is its character, a letter the capital:
-// Key('S'). Other letters are their byte in the code page of the texts.
+// Key('S'). Other letters use their Unicode values.
 #ifndef HOMM3_DIALOGS_KEY_H
 #define HOMM3_DIALOGS_KEY_H
 
@@ -42,7 +42,7 @@ enum class Key : i32 {
 inline bool isCharacter(Key key)
 {
     const i32 value = static_cast<i32>(key);
-    return (value >= '0' && value <= '9') || (value >= 'A' && value <= 'Z') || (value >= 0x80 && value <= 0xFF);
+    return (value >= '0' && value <= '9') || (value >= 'A' && value <= 'Z') || (value >= 0x80 && value <= 0x10ffff);
 }
 
 enum Modifier : u32 { kShift = 1, kControl = 2, kAlt = 4 };

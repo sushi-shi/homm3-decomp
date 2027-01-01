@@ -8,7 +8,7 @@
 #include "Dialogs/Layout.h"
 #include "Font.h"
 #include "Browser.h"
-#include "Platform/CodePages.h"
+#include "Platform/Utf8.h"
 
 #include <SDL3/SDL.h>
 #include <imgui_impl_sdl3.h>
@@ -166,26 +166,23 @@ public:
 
     i32 textWidth(const std::string& text) override
     {
-        return static_cast<i32>(std::ceil(widthOf(toUtf8(text)) / g_scale));
+        return static_cast<i32>(std::ceil(widthOf(text) / g_scale));
     }
 
     void setClipboard(const std::string& text) override
     {
         m_clipboard = text;
-        m_clipboardPage = Desktop::current().codePage();
-        SDL_SetClipboardText(toUtf8(text).c_str());
+        SDL_SetClipboardText(withLF(text).c_str());
     }
 
     // The system is asked only after it has told of a change, as other programs
-    // may take their time to answer, or if the texts have another code page now.
+    // may take their time to answer.
     const std::string& clipboard() override
     {
-        const i32 codePage = Desktop::current().codePage();
-        if (m_isClipboardOld || m_clipboardPage != codePage) {
+        if (m_isClipboardOld) {
             m_isClipboardOld = false;
-            m_clipboardPage = codePage;
             char* text = SDL_GetClipboardText();
-            m_clipboard = fromUtf8(text);
+            m_clipboard = withCRLF(withLF(text));
             SDL_free(text);
         }
         return m_clipboard;
@@ -197,12 +194,12 @@ public:
             return false;
         auto asked = std::make_shared<AskedFile>();
         for (const FileFilter& filter : question.filters) {
-            asked->words.push_back(toUtf8(filter.text));
+            asked->words.push_back(filter.text);
             asked->words.push_back(filter.extension.empty() ? "*" : filter.extension);
         }
         for (size_t place = 0; place < asked->words.size(); place += 2)
             asked->filters.push_back({ asked->words[place].c_str(), asked->words[place + 1].c_str() });
-        const std::string title = toUtf8(question.title);
+        const std::string title = question.title;
         // Without a name the path ends with a separator: SDL takes the last
         // part for the name of the file. Windows wants its own separators.
         const std::string start = (std::filesystem::u8path(question.folder) / std::filesystem::u8path(question.name))
@@ -545,8 +542,7 @@ private:
         if (io.WantTextInput)
             return;
         for (const u32 letter : m_letters) {
-            const i32 byte = platform::byteOfCharacter(desktop.codePage(), letter);
-            const Key key = static_cast<Key>(byte ? upperCase(byte, desktop.codePage()) : 0);
+            const Key key = static_cast<Key>(upperCase(letter));
             if (isCharacter(key))
                 press(key);
         }
@@ -628,7 +624,7 @@ private:
     {
         if (main.title() != m_title) {
             m_title = main.title();
-            SDL_SetWindowTitle(m_window, toUtf8(m_title).c_str());
+            SDL_SetWindowTitle(m_window, m_title.c_str());
         }
         const bool usable = desktop.isUsable(nullptr) && !desktop.contextMenu();
         const ImVec2 size = ImGui::GetMainViewport()->Size;
@@ -725,7 +721,7 @@ private:
             const std::string& text = state.text.empty() ? item.text : state.text;
             const size_t tab = std::min(text.find('\t'), text.size());
             const Caption caption = captionOf(text.substr(0, tab));
-            const std::string label = toUtf8(caption.text) + "###" + std::to_string(place);
+            const std::string label = caption.text + "###" + std::to_string(place);
             if (item.submenu) {
                 // Alt and a letter open a menu of the bar.
                 if (isBar && desktop.isUsable(nullptr) && !desktop.captured() && (m_keyModifiers & kAlt) && isMnemonicPressed(text))
@@ -740,7 +736,7 @@ private:
                 }
                 continue;
             }
-            const std::string shortcut = tab < text.size() ? shortcutText(toUtf8(text.substr(tab + 1))) : std::string();
+            const std::string shortcut = tab < text.size() ? shortcutText(text.substr(tab + 1)) : std::string();
             ImGui::PushStyleColor(ImGuiCol_Text, state.enabled ? ImU32{ color::Text } : ImU32{ color::TextOff });
             if (ImGui::MenuItem(label.c_str(), shortcut.c_str(), state.checked, state.enabled))
                 m_controls->act(nullptr, [&desktop, command = item.command] {
@@ -772,9 +768,9 @@ private:
         const size_t place = static_cast<size_t>(caption.underlined);
         // An item has half the spacing on either side of the text, and in the
         // bar all of it.
-        const float left = from.x + ImGui::GetStyle().ItemSpacing.x / (isBar ? 1 : 2) + widthOf(toUtf8(caption.text.substr(0, place)));
+        const float left = from.x + ImGui::GetStyle().ItemSpacing.x / (isBar ? 1 : 2) + widthOf(caption.text.substr(0, place));
         const float y = std::floor((from.y + to.y + scaled(kFontHeight)) / 2 - scaled(2));
-        ImGui::GetWindowDrawList()->AddLine({ left, y }, { left + widthOf(toUtf8(caption.text.substr(place, 1))), y },
+        ImGui::GetWindowDrawList()->AddLine({ left, y }, { left + widthOf(caption.text.substr(place, utf8::length(caption.text.c_str() + place))), y },
                                             ImGui::GetColorU32(ImGuiCol_Text), g_scale);
     }
 
@@ -914,7 +910,6 @@ private:
     const Cursor* m_cursor = nullptr;
     SDL_Cursor* m_cursorBefore = nullptr;
     bool m_isClipboardOld = true;
-    i32 m_clipboardPage = 0;
     // The question that the system's dialog has not answered yet.
     std::shared_ptr<AskedFile> m_askedFile;
     std::function<void(const FileAnswer&)> m_onFile;

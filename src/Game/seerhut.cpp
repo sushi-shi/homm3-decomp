@@ -19,7 +19,7 @@
 #include "map_io.h"
 #include "misc.h"
 #include "philai.h"
-#include "charset.h"
+#include "text_compare.h"
 #include "resourcemanager.h"
 #include "seerhuttext.h"
 #include "terrain.h"
@@ -1171,7 +1171,7 @@ std::string type_belong_to_player_quest::get_goal_text() const
 std::string type_belong_to_player_quest::get_rollover_text() const
 {
     std::string requirement = gColors[m_requiredOwner];
-    CharacterSet::lower(requirement);
+    std::transform(requirement.begin(), requirement.end(), requirement.begin(), foldCase);
     return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          requirement.c_str());
 }
@@ -1202,7 +1202,7 @@ void type_belong_to_player_quest::save(TAbstractFile* file)
 std::string type_belong_to_player_quest::fill(const std::string& format) const
 {
     std::string requirement = gColors[m_requiredOwner];
-    CharacterSet::lower(requirement);
+    std::transform(requirement.begin(), requirement.end(), requirement.begin(), foldCase);
     return format_string(format.c_str(), requirement.c_str());
 }
 

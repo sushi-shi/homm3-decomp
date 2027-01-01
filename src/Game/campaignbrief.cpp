@@ -798,7 +798,7 @@ i32 TCampaignBrief::message_handler(message& msg)
 
                 i32 gamePos =
                     brief->m_campaign->get_starting_position(selected, choice);
-                strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
+                gpGame->player[gamePos].SetName(gConfig.cNetName);
                 giThisGamePos = gamePos;
                 brief->m_campaign->start_scenario(selected, choice);
                 IncProgressBar(true);

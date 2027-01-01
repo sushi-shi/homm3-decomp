@@ -12,7 +12,8 @@ add_library(Platform STATIC
   Menu.cpp
   Network.cpp
   Session.cpp
-  CodePage.cpp
+  Locale.cpp
+  Utf8.cpp
   Ffmpeg/Movie.cpp
   Ffmpeg/Sound.cpp
   Posix/File.cpp

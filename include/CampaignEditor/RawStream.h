@@ -11,6 +11,7 @@
 #include <string>
 
 #include "fixed_ints.h"
+#include "TextImport/Map.h"
 #include "exceptions.h"
 
 class TRawIStream {
@@ -24,7 +25,10 @@ public:
         i32 m_nRead;
     };
 
-    explicit TRawIStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
+    explicit TRawIStream(std::streambuf* pStreamBuf, const textimport::Map& input = {})
+        : text(input), m_pStreamBuf(pStreamBuf) {}
+
+    textimport::Map text;
 
     template <class T>
     TRawIStream& operator>>(T& value)
@@ -84,6 +88,7 @@ inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
         dest += count;
         remaining -= count;
     }
+    value = stream.text.decode(std::move(value));
     return stream;
 }
 

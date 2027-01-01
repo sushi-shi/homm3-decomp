@@ -1,6 +1,7 @@
 #include "Dialogs/Script.h"
 
 #include "Dialogs/Layout.h"
+#include "Platform/Utf8.h"
 
 #include <algorithm>
 
@@ -50,7 +51,7 @@ std::vector<Action> Script::paint(Desktop& desktop, bool wait)
 
 i32 Script::textWidth(const std::string& text)
 {
-    return static_cast<i32>(text.size()) * kCellWidth;
+    return static_cast<i32>(utf8::count(text)) * kCellWidth;
 }
 
 void press(Dialog& dialog, i32 id)
@@ -61,7 +62,7 @@ void press(Dialog& dialog, i32 id)
 void type(Dialog& dialog, i32 id, const std::string& text)
 {
     const auto typeInto = [&text, id](auto& control, bool allowed, bool digits) {
-        if (!allowed || static_cast<i32>(text.size()) > control.limit()
+        if (!allowed || static_cast<i32>(utf8::count(text)) > control.limit()
             || (digits && text.find_first_not_of("0123456789") != std::string::npos))
             throw std::logic_error("the player cannot type \"" + text + "\" into control " + std::to_string(id));
         control.type(text);
@@ -112,7 +113,7 @@ void typeFile(Dialog& dialog, const std::string& path)
 {
     for (Control* control : dialog.children())
         if (control->kind() == Kind::Edit)
-            static_cast<Edit*>(control)->type(textOfPath(path));
+            static_cast<Edit*>(control)->type(path);
     press(dialog, IDOK);
 }
 

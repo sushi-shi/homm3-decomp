@@ -43,7 +43,7 @@ namespace {
 // The version that the original's program has in its resources.
 const char kProductVersion[] = "3.00";
 
-const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Campaign Editor\\Recent File List";
+const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Campaign Editor\\Recent File List";
 
 // The original's window was no larger than the campaign map, 456 by 600
 // pixels. Here the dialogs open inside the window, so it has room for the

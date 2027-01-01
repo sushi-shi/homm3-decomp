@@ -45,8 +45,7 @@ const char* getLocationName(TArtifactSlot slot)
 // after it.
 i32 compareTexts(const char* left, const char* right)
 {
-    const i32 codePage = dialogs::Desktop::current().codePage();
-    return dialogs::comesBefore(left, right, codePage) ? -1 : dialogs::comesBefore(right, left, codePage) ? 1 : 0;
+    return dialogs::comesBefore(left, right) ? -1 : dialogs::comesBefore(right, left) ? 1 : 0;
 }
 }
 

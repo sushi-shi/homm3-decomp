@@ -16,7 +16,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "mousemgr.h"
-#include "charset.h"
+#include "Platform/Utf8.h"
 #include "owntext.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
@@ -380,17 +380,13 @@ void highScoreManager::ResetHighScores()
 {
     memset(m_highScores, 0, sizeof(m_highScores));
     for (i32 i = 0; i < SCORE_ROWS; ++i) {
-        CharacterSet::copy(m_highScores[SCORE_STANDARD][i].m_playerName, gHighScoreStandardDefault[i][0],
-                sizeof(m_highScores[SCORE_STANDARD][i].m_playerName));
-        CharacterSet::copy(m_highScores[SCORE_STANDARD][i].m_land, gHighScoreStandardDefault[i][1],
-                sizeof(m_highScores[SCORE_STANDARD][i].m_land));
+        utf8::copy(m_highScores[SCORE_STANDARD][i].m_playerName, gHighScoreStandardDefault[i][0]);
+        utf8::copy(m_highScores[SCORE_STANDARD][i].m_land, gHighScoreStandardDefault[i][1]);
         m_highScores[SCORE_STANDARD][i].m_days = atoi(gHighScoreStandardDefault[i][2]);
         m_highScores[SCORE_STANDARD][i].m_score = atoi(gHighScoreStandardDefault[i][3]);
 
-        CharacterSet::copy(m_highScores[SCORE_CAMPAIGN][i].m_playerName, gHighScoreCampaignDefault[i][0],
-                sizeof(m_highScores[SCORE_CAMPAIGN][i].m_playerName));
-        CharacterSet::copy(m_highScores[SCORE_CAMPAIGN][i].m_land, gHighScoreCampaignDefault[i][1],
-                sizeof(m_highScores[SCORE_CAMPAIGN][i].m_land));
+        utf8::copy(m_highScores[SCORE_CAMPAIGN][i].m_playerName, gHighScoreCampaignDefault[i][0]);
+        utf8::copy(m_highScores[SCORE_CAMPAIGN][i].m_land, gHighScoreCampaignDefault[i][1]);
         m_highScores[SCORE_CAMPAIGN][i].m_days = atoi(gHighScoreCampaignDefault[i][2]);
         m_highScores[SCORE_CAMPAIGN][i].m_score = atoi(gHighScoreCampaignDefault[i][3]);
     }
@@ -499,10 +495,10 @@ i32 highScoreManager::AddScoreToHighScore(i32 iScore, i32 iDays,
         hsDlg.DoModal(false);
 
         memset(&scores[spot], 0, sizeof(scores[spot]));
-        strcpy(scores[spot].m_playerName, hsDlg.field1->GetText());
+        utf8::copy(scores[spot].m_playerName, hsDlg.field1->GetText());
     }
 
-    strcpy(scores[spot].m_land,
+    utf8::copy(scores[spot].m_land,
         cheater ? (*GameText)[GENERAL_TEXT_CHEATER] : cLand);
     scores[spot].m_score = iScore;
     scores[spot].m_days = iDays;

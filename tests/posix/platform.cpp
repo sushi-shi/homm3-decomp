@@ -18,9 +18,9 @@
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
+#include "Platform/Utf8.h"
 #include "Platform/Folder.h"
 #include "Platform/GzFile.h"
-#include "Platform/Keyboard.h"
 #include "Platform/Random.h"
 #include "Platform/Settings.h"
 #include "Platform/Surface.h"
@@ -239,24 +239,6 @@ void checkReplayFormat()
     check(!platform::parseReplay("5 date 1\n", again, error), "a date belongs at time 0");
 }
 
-i32 encoded(u32 character, i32 codePage)
-{
-    char bytes[platform::kCharacterBytes];
-    i32 count = platform::encodeCharacter(character, codePage, bytes);
-    return count == 1 ? static_cast<u8>(bytes[0]) : -count;
-}
-
-void checkCodePages()
-{
-    check(encoded('a', 1250) == 'a', "ASCII is itself");
-    check(encoded(0x0105, 1250) == 0xb9, "a with ogonek in 1250");
-    check(encoded(0x0444, 1251) == 0xf4, "Cyrillic ef in 1251");
-    check(encoded(0x00e9, 1252) == 0xe9, "e acute in 1252");
-    check(encoded(0x20ac, 1252) == 0x80, "the euro sign in 1252");
-    check(encoded(0x0444, 1250) == 0, "1250 has no Cyrillic");
-    check(encoded(0, 1250) == 0, "no character");
-}
-
 bool isRect(const RECT& rect, i32 left, i32 top, i32 right, i32 bottom)
 {
     return rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom;
@@ -409,14 +391,16 @@ void checkFileNames()
     setenv("HOMM3_INPUT_RECORD", "off", 1);
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     check(platform::host::startup(), "the host starts");
-    check(platform::isUtf8Path("Grün.h3m") && platform::isUtf8Path("A\ufffd/🐉.h3m")
-              && !platform::isUtf8Path("Gr\xfcn.h3m") && !platform::isUtf8Path("\xc0\x80"),
+    check(utf8::valid("Grün.h3m") && utf8::valid("A\ufffd/🐉.h3m")
+              && !utf8::valid("Gr\xfcn.h3m") && !utf8::valid("\xc0\x80"),
           "accept UTF-8 filenames only");
     const char* name = "games\\НОВЫЙ Café.GM1";
     if (FILE* file = platform::openFile(name, "wb")) {
         fputs("SAVE", file);
         fclose(file);
     }
+    check(platform::files::list("games\\????? Caf?.GM1").size() == 1
+              && platform::files::list("games\\???? Caf?.GM1").empty(), "a wildcard matches one character");
     const auto listed = platform::files::list("games\\*.GM1");
     check(listed.size() == 1 && listed[0].name == "НОВЫЙ Café.GM1"
               && std::filesystem::exists(std::filesystem::u8path(folder) / "games" / std::filesystem::u8path("НОВЫЙ Café.GM1")),
@@ -505,7 +489,6 @@ i32 main()
     checkRandom();
     checkPaths();
     checkReplayFormat();
-    checkCodePages();
     checkRects();
     checkSurfaces();
     checkPcx();
