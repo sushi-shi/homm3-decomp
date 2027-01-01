@@ -38,10 +38,10 @@ stay in their earlier order. A score of -1 marks an empty place.
 
 ## Generate default settings
 
-Use `--write-default-settings` to print every option and its initial value.
-Add a filename to create a new UTF-8 TOML file instead. An existing file
-is never overwritten. The command needs no game data and does not open a
-window or read your current settings.
+Use `--write-default-settings FILE` to create a new UTF-8 TOML file with
+every option and its initial value. The program refuses to overwrite an
+existing file. The command needs no game data and does not open a window
+or read your current settings. Omit `FILE` to write to standard output.
 
 ```sh
 heroes3 --write-default-settings
@@ -49,6 +49,19 @@ heroes3 --write-default-settings settings.toml
 heroes3-map-editor --write-default-settings map-editor.toml
 heroes3-campaign-editor --write-default-settings campaign-editor.toml
 ```
+
+On Windows all three programs are GUI applications. They do not attach
+to the parent console. In Command Prompt, supply a new filename to keep
+the output and redirect standard error to capture any error message.
+
+```bat
+"Heroes III.exe" --write-default-settings settings.toml 2> game-errors.txt
+"Heroes III Map Editor.exe" --write-default-settings map-editor.toml 2> map-errors.txt
+"Heroes III Campaign Editor.exe" --write-default-settings campaign-editor.toml 2> campaign-errors.txt
+```
+
+You can also redirect standard output with `> defaults.toml` when you
+omit `FILE`. The shell can overwrite that file before the program runs.
 
 Run these commands in the [player's folder](../porting.md#game-paths) to
 install a missing profile, or in another folder to make a copy for reference.
@@ -87,8 +100,9 @@ C++ has initialized every field, including any inherited fields.
 ## Game settings
 
 The game reads `settings.toml` in the [player's folder](../porting.md#game-paths).
-Close the game before editing it. The file is UTF-8. You can start with just
-the settings you want to change.
+Close the game before editing it. The profiles use UTF-8 on every platform,
+including language folder names, map filenames and the editors' recent
+paths. You can start with just the settings you want to change.
 
 ```toml
 [audio]
@@ -146,9 +160,11 @@ the declared default. The game saves these corrections at startup.
 Unknown keys and sections are ignored and kept on disk. A close match
 can suggest a spelling. The game never renames a key automatically.
 
-Look in `session.log` in the newest `sessions` folder or in the terminal.
-The editors write warnings to the terminal. The file and line refer to
-the text as it was read, before any changes were saved.
+Look in `session.log` in the newest game session under `sessions`.
+All three programs also write warnings to standard error. On Windows,
+use `2> warnings.txt` in Command Prompt to capture them, especially for
+the editors. The file and line refer to the text as it was read, before
+any changes were saved.
 
 ```text
 settings.toml:3: warning: audio.music_volume must be an integer from 0 to 9, got 99. Using 5.

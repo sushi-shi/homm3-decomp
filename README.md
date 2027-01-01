@@ -83,6 +83,14 @@ to your computer with Windows. Start the program on Windows 10 (version 1903)
 or newer. It does not replace the original `HEROES3.EXE`. If it
 does not find your game, it asks for the folder. Saved games, settings and
 recorded sessions are in `%APPDATA%\homm3`.
+
+The Windows programs open no console. To [generate the defaults](docs/formats/settings.md#generate-default-settings)
+in Command Prompt, give a new filename and redirect errors to a file.
+
+```bat
+"Heroes III.exe" --write-default-settings settings.toml 2> game-errors.txt
+```
+
 [More about the Windows version](docs/porting.md#windows)
 
 ## Play on a Mac
