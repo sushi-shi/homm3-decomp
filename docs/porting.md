@@ -528,9 +528,9 @@ a `.js` file of 0.2 MB and its program:
 
 | Page | Program | Sent with gzip |
 | --- | --- | --- |
-| `heroes3.html` | `heroes3.wasm`, 8.0 MB | 2.4 MB |
-| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.2 MB | 2.0 MB |
-| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.4 MB | 1.4 MB |
+| `heroes3.html` | `heroes3.wasm`, 8.2 MB | 2.4 MB |
+| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.5 MB | 2.1 MB |
+| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.7 MB | 1.4 MB |
 
 The `licences` folder includes toml++ for all three programs and the
 editors' font and Dear ImGui. To build by hand, run

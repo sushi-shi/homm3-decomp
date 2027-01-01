@@ -90,11 +90,14 @@ memory. The game saves changes when an options dialog closes or a direct
 action such as F4 changes a setting. It skips unchanged saves. A save
 writes a temporary file beside the old one and replaces it after the
 write and close succeed. A crash before that replacement leaves the
-previous settings in place.
+previous settings in place. Changes in a dialog that is still open can
+be lost.
 
 A syntax error leaves the file untouched. Check the log for the line to
-fix, then restart. On a successful rewrite, other TOML entries survive
-but comments and formatting can change.
+fix, then restart. When the game rewrites the file, it keeps unrelated
+entries but drops comments and reformats the text. If two copies of the
+game use the same folder, the last save can overwrite the other copy's
+changes.
 
 ## Multiplayer working files
 
@@ -149,7 +152,12 @@ maximized = false
 
 [Options](../../src/Editor/Options.cpp) resets an invalid zoom to full
 size, an autosave interval over 60 minutes to off and a special tile
-frequency above 8 to 4. [The main frame](../../src/Editor/MainFrame.cpp)
-saves the layout and [RecentFiles.cpp](../../src/Editor/RecentFiles.cpp) the
-last files. These values affect the editor window and leave the H3M
-unchanged.
+frequency above 8 to 4.
+
+The map editor saves options when you accept the dialog and
+[toolbar visibility](../../src/Editor/MainFrame.cpp) when you toggle it.
+Both editors save [recent files](../../src/Editor/RecentFiles.cpp)
+when the list changes. The map editor saves its window size and position
+[on normal exit](../../src/Editor/Main.cpp). After a crash the window may
+reopen at its previous size and position. These preferences leave the
+H3M unchanged.
