@@ -17,6 +17,9 @@ import map_text
 
 def scenario(plain, encoding, translate):
     name = 'Русская карта'.encode(encoding)
+    # Catalogs and game strings both end at the first NUL in a padded field.
+    if encoding == 'cp1251':
+        name += b'\0\0'
     fields = {'map.name': name, 'map.description': 'Café 夏の地図 😃'.encode()}
     changed = in_place(plain, lambda field: fields.get(field.code))
     catalog = map_catalog.Catalog('ru', 1251 if encoding == 'cp1251' else 65001)

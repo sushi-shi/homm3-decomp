@@ -45,10 +45,11 @@ private:
     friend class textimport::Map;
     i32 page = 0;
     i32 chosen = 0;
-    enum class Source { Utf8, Named, Chosen, Detected, Unknown };
-    Source source = Source::Utf8;
+    enum class Source { None, Named, Chosen, Detected, Unknown };
+    Source source = Source::None;
     void readSection(const std::string& name, std::string& plain);
-    void collect(const std::string& plain, std::vector<std::string>& foreign);
+    void collect(const std::string& plain, std::vector<std::string>& fields,
+                 std::vector<std::string>& samples);
 };
 
 }

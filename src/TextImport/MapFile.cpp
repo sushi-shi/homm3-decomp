@@ -1,5 +1,6 @@
 // Reads what the file of a map or a campaign says about its texts
 // and delivers UTF-8 fields to all three programs.
+#include <algorithm>
 #include <iterator>
 
 #include <stdio.h>
@@ -156,7 +157,8 @@ void TMapFile::readSection(const std::string& name, std::string& plain)
 
 // Every string of the map, wherever it is: four bytes of length and that many
 // bytes of text. Some other numbers look the same and do no harm.
-void TMapFile::collect(const std::string& plain, std::vector<std::string>& foreign)
+void TMapFile::collect(const std::string& plain, std::vector<std::string>& fields,
+                       std::vector<std::string>& samples)
 {
     for (u32 i = 0; i + 4 < plain.size(); ++i) {
         // The high bytes first: nearly all places end here.
@@ -175,11 +177,17 @@ void TMapFile::collect(const std::string& plain, std::vector<std::string>& forei
             continue;
         const auto mark = markOf(text, end);
         originals.emplace(mark, mark);
-        if (high && end == length) {
-            std::string field(text, end);
-            if (!utf8::valid(field.c_str()))
-                foreign.push_back(std::move(field));
-        }
+        if (!high)
+            continue;
+        std::string field(text, end);
+        if (utf8::valid(field.c_str()))
+            continue;
+        // Match the visible prefix even in a padded field. Only let
+        // plausible text influence detection, not flags or other binary data.
+        if (end > 3 && field.find("\xff\xff") == std::string::npos
+                && std::all_of(text + end, text + length, [](char c) { return !c; }))
+            samples.push_back(field);
+        fields.push_back(std::move(field));
     }
 }
 
@@ -222,14 +230,14 @@ static i32 pageNamedIn(const std::string& catalog)
 
 void TMapFile::readData(const std::string& data, const std::string& name)
 {
-    std::vector<std::string> fields;
+    std::vector<std::string> fields, samples;
     u32 at = 0;
     while (at < data.size()) {
         std::string plain;
         bool good = nextStream(data, at, plain);
         if (at >= data.size())
             readSection(name, plain);
-        collect(plain, fields);
+        collect(plain, fields, samples);
         if (!good)
             break;
     }
@@ -254,18 +262,15 @@ void TMapFile::readData(const std::string& data, const std::string& name)
             page = chosen;
             source = Source::Chosen;
             why = "chosen by the player";
+        } else if (samples.empty()) {
+            page = codepage::systemDefault();
         } else {
-            // Short fields and binary flags are poor samples for detection.
-            std::vector<std::string> samples;
-            for (const auto& text : fields)
-                if (text.size() > 3 && text.find("\xff\xff") == std::string::npos)
-                    samples.push_back(text);
             page = codepage::detect(samples, why);
             source = page ? Source::Detected : Source::Unknown;
             if (!page)
                 page = codepage::systemDefault();
         }
-        if (!name.empty()) {
+        if (!name.empty() && source != Source::None) {
             const std::string message = name + ": code page " + std::to_string(page) + ": " + why;
             platform::noteOnce(message.c_str(), message.c_str());
         }
@@ -290,7 +295,7 @@ static constexpr struct {
 
 std::string TMapFile::importLabel() const
 {
-    if (source == Source::Utf8 || source == Source::Named)
+    if (source == Source::None || source == Source::Named)
         return {};
     for (const auto& choice : choices)
         if (choice.page == page)

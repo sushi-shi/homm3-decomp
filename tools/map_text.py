@@ -569,7 +569,7 @@ def read(data):
 
 def fingerprint(data):
     """64-bit FNV-1a of a text as the game keeps it: the same in the game
-    (src/Game/maptext.cpp), which has no better hash in every build."""
+    (src/TextImport/MapFile.cpp)."""
     value = 0xcbf29ce484222325
     for byte in seen(data):
         value = (value ^ byte) * 0x100000001b3 & 0xffffffffffffffff
