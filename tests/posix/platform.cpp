@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -501,6 +502,36 @@ void checkEditorStart()
           "a setting that another program wrote meanwhile stays");
     if (isThere)
         platform::closeSettings(settings);
+
+    // All that is written goes into the file at once, and only a change does.
+    const std::string path = root + "/player/registry.reg";
+    const auto zoomSaved = [&path](const char* value) {
+        std::ifstream saved(path, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(saved)), std::istreambuf_iterator<char>());
+        return text.find(std::string("\"Zoom\"=dword:0000000") + value) != std::string::npos;
+    };
+    const auto before = std::filesystem::last_write_time(path) - std::chrono::hours(1);
+    std::filesystem::last_write_time(path, before);
+    const char buffer[8] = "Gem\0xyz";
+    number = 5;
+    platform::createSettings("Editor", &settings);
+    platform::writeNumber(settings, "Zoom", &number);
+    platform::closeSettings(settings);
+    check(zoomSaved("5") && std::filesystem::last_write_time(path) == before, "the same value writes no file");
+    number = 7;
+    platform::createSettings("Editor", &settings);
+    platform::writeNumber(settings, "Zoom", &number);
+    platform::writeText(settings, "Name", buffer, sizeof(buffer));
+    number = 0;
+    check(platform::readSetting(settings, "zoom", &number, &size) && number == 7, "a written setting is read back");
+    check(std::filesystem::last_write_time(path) == before, "the file waits for the end");
+    platform::closeSettings(settings);
+    check(zoomSaved("7"), "and has the settings then");
+    std::filesystem::last_write_time(path, before);
+    platform::createSettings("Editor", &settings);
+    platform::writeText(settings, "Name", buffer, sizeof(buffer));
+    platform::closeSettings(settings);
+    check(std::filesystem::last_write_time(path) == before, "nor does the same text in a longer buffer");
     platform::host::shutdown();
     // Windows keeps the held file until the program ends.
     std::error_code error;

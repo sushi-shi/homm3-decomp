@@ -9,13 +9,15 @@
 //     "Unique System ID"=hex:41,42,43,00
 //
 // Key and value names compare without regard to ASCII case, as in the
-// registry. The file is rewritten after every change, and read again before
-// it: the game and the editors keep their settings in the same one and can run
-// at the same time.
+// registry. What a program writes reaches the file when it closes the settings,
+// all at once, and only if something changed. The file is read again before it:
+// the game and the editors keep their settings in the same one and can run at
+// the same time.
 #include "Platform/Settings.h"
 
 #include "Host.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
@@ -29,10 +31,6 @@
 #include <string>
 #include <vector>
 
-struct platform::SettingsKey {
-    std::string path;
-};
-
 namespace {
 
 const char kRoot[] = "HKEY_LOCAL_MACHINE\\";
@@ -44,6 +42,8 @@ enum : std::uint32_t { REG_NONE = 0, REG_SZ = 1, REG_BINARY = 3, REG_DWORD = 4 }
 struct Value {
     std::uint32_t type = REG_NONE;
     std::vector<u8> data;
+
+    bool operator==(const Value& other) const { return type == other.type && data == other.data; }
 };
 
 std::string folded(const std::string& text)
@@ -56,13 +56,25 @@ std::string folded(const std::string& text)
     return result;
 }
 
+// Value name folded -> (spelling, value).
+using Values = std::map<std::string, std::pair<std::string, Value>>;
+
 struct Key {
     std::string name;
-    // Value name folded -> (spelling, value), in the order they were set.
-    std::map<std::string, std::pair<std::string, Value>> values;
+    Values values;
 };
 
 using Keys = std::map<std::string, Key>;
+
+}
+
+struct platform::SettingsKey {
+    std::string path;
+    // Written since it was opened, and not in the file yet.
+    Values written;
+};
+
+namespace {
 
 std::string filePath()
 {
@@ -257,6 +269,9 @@ Keys& storedNow()
 // The value of that name, or null.
 const Value* find(platform::Settings settings, const char* name)
 {
+    const Values::const_iterator written = settings->written.find(folded(name));
+    if (written != settings->written.end())
+        return &written->second.second;
     const Keys& keys = stored();
     Keys::const_iterator key = keys.find(folded(settings->path));
     if (key == keys.end())
@@ -267,11 +282,28 @@ const Value* find(platform::Settings settings, const char* name)
 
 void store(platform::Settings settings, const char* name, const Value& value)
 {
+    settings->written[folded(name)] = std::make_pair(std::string(name), value);
+}
+
+// Puts what was written into the file, if that changes it.
+void saveWritten(const platform::SettingsKey& settings)
+{
+    if (settings.written.empty())
+        return;
     Keys& keys = storedNow();
-    Key& key = keys[folded(settings->path)];
-    key.name = settings->path;
-    key.values[folded(name)] = std::make_pair(std::string(name), value);
-    save(keys);
+    Key& key = keys[folded(settings.path)];
+    key.name = settings.path;
+    std::error_code error;
+    bool changed = !std::filesystem::exists(filePath(), error);
+    for (const auto& item : settings.written) {
+        const auto old = key.values.find(item.first);
+        if (old != key.values.end() && old->second.second == item.second.second)
+            continue;
+        key.values[item.first] = item.second;
+        changed = true;
+    }
+    if (changed)
+        save(keys);
 }
 
 }
@@ -283,7 +315,7 @@ bool openSettings(const char* path, Settings* settings)
     std::string full = std::string(kRoot) + path;
     if (stored().count(folded(full)) == 0)
         return false;
-    *settings = new SettingsKey { full };
+    *settings = new SettingsKey { full, {} };
     return true;
 }
 
@@ -300,12 +332,13 @@ bool createSettings(const char* path, Settings* settings)
     Keys& keys = storedNow();
     keys[folded(full)].name = full;
     save(keys);
-    *settings = new SettingsKey { full };
+    *settings = new SettingsKey { full, {} };
     return true;
 }
 
 void closeSettings(Settings settings)
 {
+    saveWritten(*settings);
     delete settings;
 }
 
@@ -339,14 +372,14 @@ void writeNumber(Settings settings, const char* name, const void* number)
     store(settings, name, value);
 }
 
-// The size often leaves out the terminator; the registry adds one.
+// The size often leaves out the terminator; the registry adds one. What is
+// behind it in a fixed buffer is not in the file either.
 void writeText(Settings settings, const char* name, const char* text, u32 size)
 {
     Value value;
     value.type = REG_SZ;
-    value.data.assign(text, text + size);
-    if (value.data.empty() || value.data.back() != 0)
-        value.data.push_back(0);
+    value.data.assign(text, std::find(text, text + size, '\0'));
+    value.data.push_back(0);
     store(settings, name, value);
 }
 

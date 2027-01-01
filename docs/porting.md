@@ -183,6 +183,8 @@ is a host path and is only matched for case, as the resource tests do.
 `HOMM3_USER_DATA` names the player's folder; it defaults to
 `$XDG_DATA_HOME/homm3`, that is `~/.local/share/homm3`. The registry is
 the file `registry.reg` there, in REGEDIT4 text.
+What is written reaches it once, when the settings are closed, and only if
+something changed.
 
 ### The game's threads
 

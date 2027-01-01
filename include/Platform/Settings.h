@@ -18,6 +18,7 @@ bool PLATFORM_CALL openSettingsToRead(const char* path, Settings* settings);
 
 // Opens the settings under path, making the key if there is none.
 bool PLATFORM_CALL createSettings(const char* path, Settings* settings);
+// Saves what was written.
 void PLATFORM_CALL closeSettings(Settings settings);
 
 // Reads a number (four bytes) or a text into data. size is the room there
@@ -26,6 +27,7 @@ void PLATFORM_CALL closeSettings(Settings settings);
 bool PLATFORM_CALL readSetting(Settings settings, const char* name, void* data, u32* size);
 bool PLATFORM_CALL settingIsText(Settings settings, const char* name);
 
+// Other Settings see what is written only after closeSettings.
 // number points to the four bytes of the value.
 void PLATFORM_CALL writeNumber(Settings settings, const char* name, const void* number);
 void PLATFORM_CALL writeText(Settings settings, const char* name, const char* text, u32 size);
