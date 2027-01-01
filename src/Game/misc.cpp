@@ -23,7 +23,6 @@
 #include "Platform/Program.h"
 #include "Platform/Random.h"
 #include "Platform/Folder.h"
-#include "Platform/OpenFile.h"
 #include "language.h"
 
 // In network games use the clock for local effects such as creature
@@ -117,8 +116,6 @@ void SetDefaultCombatOptions()
     reset(prefs.animateSpellbook, gConfig.AnimateSpellBook);
 }
 
-static char gameFolder[351];
-
 // A name can come from an earlier language. Keep its original spelling
 // in the file until the player changes it.
 static std::string savedPlayerName;
@@ -178,7 +175,6 @@ static std::string playerNameUtf8()
 void ReadPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
-    platform::currentFolder(gameFolder, sizeof(gameFolder));
     auto& settings = gameSettings();
     preferences(settings, [](const auto& option, i32& current) { current = option.get(); });
 
@@ -218,22 +214,6 @@ void WritePrefs()
         savedPlayerName = gConfig.cNetName;
     }
     settings.save();
-}
-
-EInstallation FindInstallation()
-{
-    i32 file;
-    strcpy(gText, "DATA\\H3BITMAP.LOD");
-    file = platform::openDescriptor(gText);
-    if (file == -1) {
-        if (!platform::changeFolder(gameFolder))
-            return INSTALLATION_DIRECTORY_MISSING;
-        file = platform::openDescriptor(gText);
-        if (file == -1)
-            return INSTALLATION_DATA_MISSING;
-    }
-    platform::closeDescriptor(file);
-    return INSTALLATION_FOUND;
 }
 
 i32 FileSize(char* filename)

@@ -172,7 +172,6 @@ i32 progressCount = 0;
 static const i32 g_progressSegments = 20;
 // Prevent nested sound polling.
 i32 gbInPollSound = 0;
-static EInstallation g_installation = INSTALLATION_FOUND;
 // EarlySetup initializes the managers and game data once.
 i32 bEarlySetupDone = 0;
 static i32 bForceCheckTimeEvent = 0;
@@ -355,34 +354,6 @@ static void DeleteMainClasses()
     gpExec = NULL;
 }
 
-// Show the error before exiting.
-static void EarlyShutdown(const char* cTitle, const char* cBody)
-{
-    platform::showNotice(NULL, cBody, cTitle, platform::noticeError);
-    exit(0);
-}
-
-// Missing installation files stop the game.
-static void ReportMissingInstallation()
-{
-    switch (g_installation) {
-    case INSTALLATION_DIRECTORY_MISSING:
-        EarlyShutdown(
-            language::Tr("startup.error.title"),
-            (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
-        break;
-
-    case INSTALLATION_DATA_MISSING:
-        EarlyShutdown(
-            language::Tr("startup.error.title"),
-            (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
-        break;
-
-    case INSTALLATION_FOUND:
-        break;
-    }
-}
-
 // Initialize enough of the game to interpret the command line before
 // opening the video and sound archives.
 i32 EarlySetup()
@@ -414,7 +385,6 @@ i32 EarlySetup()
     WritePrefs();  // Save any defaults and corrections before command-line overrides.
     if (!InterpretCommandLine())
         return 1;
-    g_installation = FindInstallation();
     if (!LoadAnimHeaders())
         ShutDown(language::Tr("startup.error.resources"));
     if (!LoadSoundHeaders())
@@ -687,7 +657,6 @@ i32 oldmain()
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
-    ReportMissingInstallation();
 
     if (gpSoundManager->Open(-1))
         ShutDown((*GameText)[GENERAL_TEXT_SOUND_INITIALIZATION_ERROR]);
@@ -2616,9 +2585,8 @@ void ShutDown(const char* cInExitMessage)
     if (cInExitMessage) {
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
-        platform::showNotice(NULL, cInExitMessage,
-                             language::Tr("exit.error.title"),
-                             platform::noticeError);
+        const char* title = bEarlySetupDone ? language::Tr("exit.error.title") : language::Tr("startup.error.title");
+        platform::showNotice(NULL, cInExitMessage, title, platform::noticeError);
     }
 
     AI_shut_down();

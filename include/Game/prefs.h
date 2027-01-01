@@ -55,7 +55,6 @@ struct configStruct {
     i32 bCombatShowMouseHex;
     i32 iCombatGridLevel;
     i32 iCombatViewArmy;
-    char bFirstInstall;
 
     // A three-character machine ID forms the middle of the three names
     // below. RC receives a save, SC sends a save and RD receives a diff.

@@ -18,15 +18,6 @@ void WritePrefs();
 std::string format_string(const char* format, ...);
 u32 get_available_disk_space();
 
-// The game directory and DATA\H3BITMAP.LOD must be there. EarlySetup looks
-// for them, and oldmain reports what is missing once the window is open.
-enum EInstallation {
-    INSTALLATION_FOUND,
-    INSTALLATION_DIRECTORY_MISSING,
-    INSTALLATION_DATA_MISSING
-};
-EInstallation FindInstallation();
-
 extern i32 giShowIntro;
 
 i32 FileSize(char* filename);
