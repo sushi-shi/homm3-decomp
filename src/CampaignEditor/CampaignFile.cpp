@@ -17,6 +17,7 @@
 #include "Editor/RawStreamWriteValue.h"
 #include "Editor/StringUtil.h"
 #include "CampaignEditor/CampaignFile.h"
+#include "Platform/Utf8.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/Town.h"
 
@@ -149,7 +150,8 @@ enum {
 TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const string& fileName, const string& data, i32 campaignVersion,
                                                bool bAnyVersion)
     : TFileContent(data),
-      TCampaignScenarioMap(fileName, createInflateBuf().get(), campaignVersion, bAnyVersion)
+      TCampaignScenarioMap(fileName, createInflateBuf().get(), campaignVersion, bAnyVersion,
+                           textimport::Map::fromData(data))
 {
 }
 
@@ -614,7 +616,7 @@ void saveCampaign(const TCampaign& campaign, i32 version, streambuf* pStreamBuf)
 // The original editor ended with an error message, or crashed, if the first
 // ten bytes were damaged or the campaign map was none of its own. Here these
 // files fail to load like the others.
-pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
+pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf, const textimport::Map& text)
 {
     auto_ptr<TCampaign> pCampaign;
     i32 campaignVersion;
@@ -622,7 +624,7 @@ pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
     u32 scenario;
     try {
         TGzMemberBuf inflateBuf(pStreamBuf);
-        TRawIStream iStream(&inflateBuf);
+        TRawIStream iStream(&inflateBuf, text);
         i32 fileVersion;
         iStream.read(reinterpret_cast<char*>(&fileVersion), sizeof(fileVersion));
         for (campaignVersion = 0;;) {
@@ -726,7 +728,7 @@ void saveCampaignFile(const TCampaign& campaign, i32 version, const string& path
 pair<TCampaign, i32> loadCampaignFile(const string& pathName)
 {
     stringbuf fileBuf(readFile(pathName), ios::in);
-    return loadCampaign(&fileBuf);
+    return loadCampaign(&fileBuf, textimport::Map(pathName));
 }
 
 // The original editor ended with an error message if the deflated data was
@@ -764,6 +766,8 @@ void exportTextFile(const TCampaign& campaign, i32 version, const string& pathNa
 void importTextFile(TCampaign* pCampaign, i32 version, const string& pathName)
 {
     string text = readFile(pathName);
+    if (!utf8::valid(text.c_str()))
+        throw TCampaign::TImportTextFailure();
     replaceAll(text, "\r\n", "\n");
     istringstream stream(text);
     TCampaign campaign(*pCampaign);

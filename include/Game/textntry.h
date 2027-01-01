@@ -35,7 +35,7 @@ public:
     void SetupDisplayString(const char* cCore, u16 inCursorIndex);
     Bitmap816* textBack;
     CTextEntrySave* saveBack;
-    u16 cursorIndex; // insertion point in Text
+    u16 cursorIndex; // UTF-8 byte offset of the insertion point in Text
     u16 bufferSize;
     i16 textWidth;
     i16 textHeight;
@@ -45,7 +45,7 @@ public:
     i16 attributes;
     // Retail bug: neither constructor initializes the scrolling mode.
     i16 type;
-    i16 displayOffset; // first character shown
+    i16 displayOffset; // UTF-8 byte offset of the first character shown
     i8 cursorFlashOn;
     bool focus;
     char GetCharPressed(message& msg);

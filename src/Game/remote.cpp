@@ -4,6 +4,7 @@
 #include <zlib.h>
 
 #include "remote.h"
+#include "Platform/Utf8.h"
 
 #include "advmgr.h"
 #include "armygrp.h"
@@ -442,6 +443,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     i32 msgNbr = GetNextFreeMsgNbr();
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
+    cOut[utf8::fit(cOut, CHAT_LINE_LIMIT)] = 0;
     strncpy(msgArray[msgNbr].sText, cOut, CHAT_LINE_LIMIT);
 #if HOMM3_FIX_BUGS
     msgArray[msgNbr].sText[CHAT_LINE_LIMIT] = '\0';
@@ -853,8 +855,7 @@ void InitRemote(eNetGameType iMPType, const char* sUserName)
     gsThisNetPlayerInfo = CNetPlayerInfo();
 
     strcpy(gConfig.cNetName, sUserName);
-    strcpy(gsThisNetPlayerInfo.sName,
-           gConfig.cNetName);
+    utf8::copy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
     WritePrefs();
     gbRemoteOn = 1;
 }
@@ -1328,8 +1329,7 @@ void UpdateCurrentPlayers()
             gpGame->player[i].dpid = 0;
             gpGame->player[i].isHuman = false;
             gpGame->player[i].isLocal = false;
-            strcpy(gpGame->player[i].cName,
-                   (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
+            gpGame->player[i].SetName((*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
         }
     }
 

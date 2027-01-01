@@ -159,9 +159,8 @@ void checkAbsolutePaths()
     check(platform::absolutePath("/games/h3/./maps/..\\DATA\\") == "/games/h3/DATA/",
           "a path of the host");
     check(platform::absolutePath("/") == "/", "the host's root");
-    // The backslash is the second byte of a Big5 character.
-    check(platform::absolutePath("\xa5\\\\DATA") == "C:/HEROES3/\xa5\\/DATA",
-          "a double-byte character");
+    check(platform::absolutePath("languages\\Café\\pack.ini") == "C:/HEROES3/languages/Café/pack.ini",
+          "a separator after a UTF-8 component");
     const std::string deep = "/" + std::string(300, 'a') + "/";
     check(platform::absolutePath(deep.c_str()) == deep, "a path longer than Windows' 260");
 }

@@ -489,7 +489,7 @@ public:
         FLAG_RCLICK_ID = 387,
         SAVE_GAME_STRIP = 388,
         SSW_CHAT_SLIDER_BACKGROUND = 389,
-        SSW_CODE_PAGE = 390
+        SSW_IMPORT = 390
     };
     enum { NWIDGETS = 111 };
 
@@ -627,7 +627,7 @@ public:
     // Chat replaces the selected map description.
     type_text_scroller* m_descriptionWidget;
     // The letters of a scenario that does not name its language.
-    textButton* m_codePageButton;
+    textButton* m_importButton;
     TArrowButtons m_arrowButtons;
 
     TSingleSelectionWindow(i32 gameMode);
@@ -669,8 +669,8 @@ public:
     void SetHumanSlot();
     bool HandleNetMsg(CNetMsg* pNetMsg, bool& cancel);
     void OnSortMaps(i32 how);
-    void update_code_page();
-    void next_code_page();
+    void update_import_button();
+    void next_import();
     bool OnBeginGame();
     void OnPlayerPosClick(i32 pos);
     i32 GetThisPlayerGamePos();

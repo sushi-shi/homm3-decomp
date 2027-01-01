@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "Platform/File.h"
+#include "Platform/Utf8.h"
 
 #include "misc.h"
 
@@ -14,12 +15,8 @@
 #include "screen.h"
 #include "smackmgr.h"
 #include "terrain.h"
-#include "charset.h"
-#include "codepage.h"
 #include "wingraph.h"
 #include "Platform/Clock.h"
-#include "Platform/CodePages.h"
-#include "Platform/Keyboard.h"
 #include "Platform/Program.h"
 #include "Platform/Random.h"
 #include "Platform/Folder.h"
@@ -116,73 +113,26 @@ void SetDefaultCombatOptions()
     reset(prefs.animateSpellbook, gConfig.AnimateSpellBook);
 }
 
-// A name can come from an earlier language. Keep its original spelling
-// in the file until the player changes it.
+// Keep a hand-written value in the profile until the player edits it.
 static std::string savedPlayerName;
 
-enum class NameResult { Loaded, Unencodable, TooLong };
-static constexpr size_t kSavedNameLimit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : kNetworkNameReadBytes - 1;
-
-static NameResult readName(const std::string& name, i32 page, std::string& bytes)
+static void readPlayerName(const GameSettings& settings)
 {
-    bytes.clear();
-    const char* at = name.c_str();
-    while (*at) {
-        char encoded[platform::kCharacterBytes];
-        const i32 count = platform::encodeCharacter(codepage::nextCharacter(at), page, encoded);
-        if (!count)
-            return NameResult::Unencodable;
-        if (bytes.size() + count > kSavedNameLimit)
-            return NameResult::TooLong;
-        bytes.append(encoded, count);
-    }
-    return NameResult::Loaded;
-}
-
-// The selected language's keyboard and double-byte character set are
-// available only after language::Startup.
-void ReadPlayerName()
-{
-    const auto& setting = gameSettings().playerName;
-    const auto name = setting.get();
-    const i32 selected = language::CodePage();
-    std::string bytes;
-    auto result = readName(name, selected, bytes);
-    for (const auto& page : platform::kCodePages) {
-        if (result != NameResult::Unencodable)
-            break;
-        if (page.number != selected)
-            result = readName(name, page.number, bytes);
-    }
-    if (result == NameResult::Unencodable) {
-        setting.warn("cannot be displayed. Using '" + setting.initial + "'.");
-        bytes = setting.initial;
-    } else if (result == NameResult::TooLong) {
+    const auto& setting = settings.playerName;
+    auto name = setting.get();
+    constexpr size_t limit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : kNetworkNameReadBytes - 1;
+    if (name.size() > limit) {
 #if HOMM3_FIX_BUGS
-        setting.warn("is too long. Shortening to at most " + std::to_string(kSavedNameLimit) + " bytes.");
+        setting.warn("is too long. Shortening to at most " + std::to_string(limit) + " bytes.");
+        name.resize(utf8::fit(name, limit));
 #else
-        setting.warn("is too long. The limit is " + std::to_string(kSavedNameLimit)
+        setting.warn("is too long. The limit is " + std::to_string(limit)
                      + " bytes. Using '" + setting.initial + "'.");
-        bytes = setting.initial;
+        name = setting.initial;
 #endif
     }
-    strcpy(gConfig.cNetName, bytes.c_str());
-    savedPlayerName = bytes;
-}
-
-static std::string playerNameUtf8()
-{
-    std::string name;
-    for (const char* at = gConfig.cNetName; *at;) {
-        const u8 first = static_cast<u8>(*at);
-        const i32 length = first >= 0x81 ? CharacterSet::length(at) : 1;
-        const u32 letter = length == 2
-            ? CharacterSet::selected()->unicode(first << 8 | static_cast<u8>(at[1]))
-            : platform::characterOfByte(language::CodePage(), first);
-        platform::appendUtf8(name, letter ? letter : first);
-        at += length;
-    }
-    return name;
+    strcpy(gConfig.cNetName, name.c_str());
+    savedPlayerName = name;
 }
 
 void ReadPrefs()
@@ -191,6 +141,7 @@ void ReadPrefs()
     auto& settings = gameSettings();
     preferences(settings, [](const auto& option, i32& current) { current = option.get(); });
 
+    readPlayerName(settings);
     gConfig.lastMusicVolume = gConfig.musicOn;
     gConfig.lastSoundVolume = gConfig.soundOn;
 
@@ -226,8 +177,8 @@ void WritePrefs()
     });
     settings.systemId.set(std::string(gConfig.cUniqueSystemID));
     if (gConfig.cNetName != savedPlayerName) {
-        settings.playerName.set(playerNameUtf8());
         savedPlayerName = gConfig.cNetName;
+        settings.playerName.set(savedPlayerName);
     }
     settings.save();
 }

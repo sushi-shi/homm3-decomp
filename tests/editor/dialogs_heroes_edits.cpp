@@ -278,7 +278,7 @@ Artifacts editArtifacts(Dialog& front, Dialog& artifacts, Script& script)
     checkEqual(list.cell(0, 1), kBackpackStr, "in the order of the places");
     list.clickColumn(0);
     for (i32 row = 1; row < list.count(); ++row)
-        expect(!comesBefore(list.cell(row, 0), list.cell(row - 1, 0), 1252), "in the order of the names");
+        expect(!comesBefore(list.cell(row, 0), list.cell(row - 1, 0)), "in the order of the names");
 
     i32 row = 0;
     while (list.cell(row, 0) != akArtifactTraits[neck].m_name)

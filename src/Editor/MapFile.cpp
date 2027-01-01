@@ -24,7 +24,8 @@ TMapDocInvalidFileVersion::TMapDocInvalidFileVersion(i32 version, i32 expectedVe
 // Read the file's format version, find the game version it belongs to and
 // load the map; a version the editor does not know throws
 // TMapDocInvalidFileVersion.
-std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf)
+std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf,
+                                const textimport::Map& text)
 {
     TRawIStream stream(pStreamBuf);
     i32 fileVersion;
@@ -40,7 +41,7 @@ std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStr
     // The error message names the newest supported map format.
     if (!found)
         throw TMapDocInvalidFileVersion(fileVersion, MAP_FORMAT_SHADOW_OF_DEATH);
-    return std::auto_ptr<TGameMap>(new TGameMap(pClient, EGameVersion(version), pStreamBuf, fileVersion));
+    return std::auto_ptr<TGameMap>(new TGameMap(pClient, EGameVersion(version), pStreamBuf, fileVersion, text));
 }
 
 void writeMap(const TGameMap& map, std::streambuf* pStreamBuf)
@@ -52,12 +53,14 @@ void writeMap(const TGameMap& map, std::streambuf* pStreamBuf)
 }
 
 // A stream that breaks off or cannot be unpacked is no map either.
-std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data)
+std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data,
+                                  const std::string& path)
 {
     std::stringbuf buf(data, std::ios_base::in);
     try {
         TGzInflateBuf inflateBuf(&buf);
-        return readMap(pClient, &inflateBuf);
+        return readMap(pClient, &inflateBuf,
+                       path.empty() ? textimport::Map::fromData(data) : textimport::Map(path));
     } catch (const TMapDocLoadFailure&) {
         throw;
     } catch (const std::exception&) {
@@ -78,7 +81,7 @@ std::string packMap(const TGameMap& map)
 
 std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const std::string& pathName)
 {
-    return unpackMap(pClient, readFile(pathName));
+    return unpackMap(pClient, readFile(pathName), pathName);
 }
 
 void saveMap(const TGameMap& map, const std::string& pathName)

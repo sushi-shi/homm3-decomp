@@ -20,7 +20,7 @@ text\.cpp	<Check(Text|Spreadsheet)Resource\([^;"]*	names of sections, compared w
 resourcemanager\.cpp	(sfx|ResourceManager)	a kind of resource, and the title of the report on a missing one
 resourcemanager\.cpp	Get(Resource|Bitmap816|Bitmap24|Bitmap16|Palette|Font|Text|Spreadsheet|Sample|Sprite|Backdrop|Backdrop24)	the report on a missing resource: the function that failed
 resourcemanager\.cpp	<typeName =	the report on a missing resource: its kind
-font\.cpp	(glyph %04x %\.20s|foreign %06x|no installed language draws .*|byte %02x%02x|code page %d: .*)	the port's own reports (include/Platform/Report.h)
+font\.cpp	(glyph %04x %\.20s|no glyph in %\.20s for U\+%04X)	the port's own reports (include/Platform/Report.h)
 .*	<(redraw_check::(combatScreen|buffer)|draw_probe::SeeThrough watched)\(	the drawing check's own report: where the picture was compared
 redraw(check|combats)\.cpp	(?s:.*)	the drawing check's own report and its files
 messages\.cpp	.*	the port's own reports on language packs, and gettext's words
@@ -35,13 +35,13 @@ singleselectionwindow\.cpp	\*\.tut	a file pattern
 kb\.cpp	tutorial\.tut	a file
 lodfile\.cpp	LOD	the mark archives start with
 charset\.cpp	H3CS	the mark characters.bin starts with
-language\.cpp	(the pack has format %d .*| lacks its font |this game does not know the pack's code page %d|\. The language is left out\.)	the port's own reports (include/Platform/Report.h)
+language\.cpp	(the pack has format %d .*|the language name is not UTF-8| lacks its font |\. The language is left out\.)	the port's own reports (include/Platform/Report.h)
 language\.cpp	2\.fn	how the loaded names of the smaller fonts end
 owntext\.cpp	disuxXc	the letters a printf conversion ends with
 language\.cpp	(en|maps\\\*\.lang)	the code of English, and the files of a pack
 maptext\.cpp	.*	the codes of a map's texts, its file's format, and the port's own reports (include/Platform/Report.h)
-(map|)codepage\.cpp	.*	letters of languages, and the port's own report of how a page was found
-language\.cpp	(format|place\.|smaller\.|scancodes|shift|keyboard|name|codepage|letters|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
+font\.cpp	(aeiouy.*|AEIOUY.*|рлРЛ|бвгдкптфхБВГДКПТФХ|bcdfgkptv|cspt|csrd|йъьЙЪЬ|sch)	letter groups for line breaking
+language\.cpp	(format|place\.|smaller\.|scancodes|shift|keyboard|name|wide|glyphs|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
 misc\.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	digits of a number in base 36
 
 # Names of pictures, sounds and music.

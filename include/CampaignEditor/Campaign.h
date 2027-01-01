@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "fixed_ints.h"
+#include "TextImport/Map.h"
 #include "artifact_type.h"
 #include "campaignmap.h"
 #include "CampaignEditor/CampaignVersion.h"
@@ -585,7 +586,7 @@ public:
     enum { kNumPlayers = ::kNumPlayers, kNumHeroes = ::kNumHeroes };
 
     TCampaignScenarioMap(const std::string& fileName, std::streambuf* pStreamBuf, i32 campaignVersion,
-                         bool bAnyVersion);
+                         bool bAnyVersion, const textimport::Map& text = {});
     virtual ~TCampaignScenarioMap();
 
     std::string getHeroName(i32 hero) const;

@@ -132,7 +132,7 @@ public:
         bindText(IDC_RUMOR_TEXT_EDIT, m_text);
     }
 
-    std::string m_text = "one \x98\r\ntwo"; // the code page 1251 has no 0x98
+    std::string m_text = "one Łódź\r\ntwo";
     i32 m_answer = 0;
 
 private:
@@ -143,25 +143,24 @@ void checkTexts(WindowPainter& window)
 {
     Hand hand(window, g_folder);
     Desktop desktop(hand, kMapEditorResources);
-    desktop.setCodePage(1251);
     TextsDialog dialog;
     Edit& name = dialog.get<Edit>(IDC_RUMOR_NAME_EDIT);
     Edit& text = dialog.get<Edit>(IDC_RUMOR_TEXT_EDIT);
-    hand.then([&] { hand.text("\xD0\x9C\xD0\xB8\xD1\x80 \xE2\x82\xAC \xE2\x98\xBA"); });
+    hand.then([&] { hand.text("Мир € ☺🍎"); });
     hand.then([&] {
-        checkEqual(name.text(), "\xCC\xE8\xF0 \x88 ", "text arrives in the code page, without what it lacks");
+        checkEqual(name.text(), "Мир € ☺🍎", "UTF-8 input keeps every character");
         hand.key(SDLK_TAB);
     });
     hand.then([&] {
         check(text.hasFocus(), "the Tab key leaves an edit");
-        checkEqual(text.text(), "one \x98\r\ntwo", "a text nobody edits stays as it is");
+        checkEqual(text.text(), "one Łódź\r\ntwo", "a text nobody edits stays as it is");
         hand.key(SDLK_END, SDL_KMOD_LCTRL);
     });
     // This edit takes a new line only with Ctrl.
     hand.then([&] { hand.key(SDLK_RETURN, SDL_KMOD_LCTRL); });
     hand.then([&] { hand.text("three"); });
     hand.then([&] {
-        checkEqual(text.text(), "one \x98\r\ntwo\r\nthree", "and one that is keeps its line ends and its other bytes");
+        checkEqual(text.text(), "one Łódź\r\ntwo\r\nthree", "and one that is keeps its line ends and its other bytes");
         hand.click(dialog.control(IDOK));
     });
     hand.then([&] {

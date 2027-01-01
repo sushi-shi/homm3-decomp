@@ -132,13 +132,14 @@ For `combat.army_info` use 0 for none, 1 for verbose or 2 for compact.
 string selects English. The first run tests video playback and saves
 its result. The `network` table holds the player's name and system ID.
 The default name is `Player` in all languages. A name longer than 30
-encoded bytes uses that default for this run. With `HOMM3_FIX_BUGS`
+UTF-8 bytes uses that default for this run. With `HOMM3_FIX_BUGS`
 the game keeps as many whole characters as fit in 20 bytes instead.
 Both builds log a warning and keep the original spelling in the file
 until the player edits the name.
 
-The game and both editors read [map code pages](../map-texts.md#the-code-page-of-a-map)
-by filename. Quote the filename so the dot stays part of the key.
+The [map importer](../map-texts.md#the-code-page-of-a-map) reads overrides
+by filename for the game and both editors. Valid UTF-8 fields always pass
+through unchanged. Quote the filename so the dot stays part of the key.
 
 ```toml
 [map_code_pages]

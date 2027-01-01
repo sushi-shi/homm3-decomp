@@ -1,4 +1,5 @@
 
+#include "Platform/Utf8.h"
 #include "multiplayerwindow.h"
 
 #include "border.h"
@@ -960,7 +961,7 @@ static platform::NetworkPlayer LocalPlayer()
 {
     platform::NetworkPlayer player;
     player.id = 0;
-    strcpy(player.name, gConfig.cNetName);
+    utf8::copy(player.name, gConfig.cNetName);
     player.installLevel = g_installedGameContext;
     return player;
 }
@@ -968,7 +969,7 @@ static platform::NetworkPlayer LocalPlayer()
 static void SetLocalPlayer(const platform::NetworkPlayer& player)
 {
     gsThisNetPlayerInfo.dpid = player.id;
-    strcpy(gsThisNetPlayerInfo.sName, player.name);
+    utf8::copy(gsThisNetPlayerInfo.sName, player.name);
     gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
 }
 

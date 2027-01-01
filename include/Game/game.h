@@ -108,7 +108,7 @@ struct HeroExtra {
     THeroID id;
     i32 m_mapIdentifier;
     bool bCustomName;
-    char Name[kMaxHeroNameLength + 1];
+    std::string Name;
     bool m_customExperience;
     i32 Experience;
     bool bCustomPortraitNumber;
@@ -259,7 +259,7 @@ public:
     const char* get_shown_name() const;
     bool has_typed_name() const;
     bool has_color_name() const;
-    void SetName(char* cNewName);
+    void SetName(const char* cNewName);
     void AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo);
     void GetNetInfo(CNetPlayerInfo* pNetPlayerInfo);
     void ClearNetInfo();
@@ -298,7 +298,7 @@ public:
         i8 hasRandomHero;
         THeroID nonRandomHeroId;
         THeroID nonRandomHeroCustomPortrait;
-        char nonRandomHeroCustomName[kMaxHeroNameLength];
+        std::string nonRandomHeroCustomName;
         i32 m_numPlaceholders;
         std::vector<t_hero_identity> m_heroes;
 
@@ -313,7 +313,6 @@ public:
             hasRandomHero = 0;
             nonRandomHeroId = eHeroNone;
             nonRandomHeroCustomPortrait = eHeroNone;
-            nonRandomHeroCustomName[0] = 0;
             m_numPlaceholders = 0;
         }
 
@@ -391,7 +390,7 @@ public:
 
     // Replace the base header and both strings. The hero availability
     // mask in this derived class stays intact.
-    void AssignData(CMapHeaderData* pData, char* sName, char* sDesc)
+    void AssignData(const CMapHeaderData* pData, const char* sName, const char* sDesc)
     {
         static_cast<CMapHeaderData&>(*this) = *pData;
         Name = sName;

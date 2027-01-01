@@ -133,6 +133,21 @@ class FromSeveralReleases(unittest.TestCase):
         self.assertEqual(data, complete)
         self.assertEqual(set(status.values()), {'missing'})
 
+    def test_pack_combines_release_and_english_cells_in_utf8(self):
+        text = language_pack.Text()
+        text.found[(0, 0)] = ('translated', 'Остров'.encode('cp1251'), '')
+        data, _ = language_pack.merge_text(
+            'crtraits.txt', b'Island\tCaf\xe9\r\n', [text], 1251)
+        self.assertEqual(data, 'Остров\tCafé\r\n'.encode())
+
+    def test_utf8_catalog_preserves_mixed_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            text = 'Grün Мир 中文 🍎'.encode()
+            message = language_pack.Message('player.default_name', b'Player', 'translated', text)
+            language_pack.write_catalog(folder, [message], 'test', 'test')
+            catalog = validate_pack.read_catalog(os.path.join(folder, 'messages.mo'))
+            self.assertEqual(catalog['player.default_name'], (b'Player', text))
+
     def test_spelling_is_not_another_text(self):
         self.assertTrue(language_pack.alike(b'a fine artefact', b'a fine artifact'))
         self.assertFalse(language_pack.alike(b'adds 2 to attack', b'adds 3 to attack'))

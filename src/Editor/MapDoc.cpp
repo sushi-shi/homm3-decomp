@@ -26,6 +26,7 @@
 #include "lineplacement.h"
 #include "Platform/Clock.h"
 #include "Platform/Folder.h"
+#include "Platform/Utf8.h"
 #include "Editor/GameMapMask.h"
 #include "Editor/GameObject.h"
 #include "Editor/MapFile.h"
@@ -896,7 +897,7 @@ void TMapDoc::OnOpenDocument(const std::string& pathName)
     _m_pathName.erase();
     SetModifiedFlag(false);
 #endif
-    std::auto_ptr<TGameMap> pMap = unpackMap(this, data);
+    std::auto_ptr<TGameMap> pMap = unpackMap(this, data, pathName);
     DeleteContents();
     _m_pMap = pMap.release();
     _m_revision = 0;
@@ -1431,6 +1432,8 @@ void TMapDoc::exportText(const std::string& pathName) const
 void TMapDoc::importText(const std::string& pathName)
 {
     std::string text = readFile(pathName);
+    if (!utf8::valid(text.c_str()))
+        throw TGameMap::TImportTextFailure();
     std::string::size_type pos = 0;
     while ((pos = text.find("\r\n", pos)) != std::string::npos)
         text.erase(pos, 1);

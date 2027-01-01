@@ -103,7 +103,7 @@ public:
     void swap_content(font& other);
     void DrawCharacter(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, i32 color) const;
     void DrawString(const char* text, Bitmap16Bit* bitmap, i32 x, i32 y, TColor color);
-    // The cursor is hidden unless the caller supplies a character position.
+    // The cursor is hidden unless the caller supplies a UTF-8 byte offset.
     void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x, i32 y,
                            i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
                            u32 justification, i32 cursorPos = -1);
@@ -121,31 +121,37 @@ public:
                     i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight,
                     bool highlighted);
 
-    // One character of a string (charset.h): the offset of its first byte,
-    // its code and the distance to the next pen position. Measuring,
-    // wrapping and drawing all walk these, never the bytes.
+    // A glyph belongs to this font, a font from another pack, or a wide
+    // character sheet. No font indices or page markers enter the text.
+    struct TGlyph {
+        i32 index;
+        const font* foreign = nullptr;
+        const CharacterSet* wide = nullptr;
+    };
+    using TGlyphLookup = TGlyph (*)(const font& wanted, u32 character);
+    static void UseGlyphs(TGlyphLookup lookup) { s_lookup = lookup; }
+
+    // One scalar value with its byte offset in the UTF-8 string.
     struct TTextCell {
         i32 offset;
-        i32 code;
+        u32 character;
         i32 width;
+        TGlyph glyph;
     };
 
 private:
-    void DrawStringExecute(const u8* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos, bool highlighted = false);
+    void DrawStringExecute(const char* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos, bool highlighted = false);
 
     void decode(const char* text, i32 size, std::vector<TTextCell>& cells) const;
     i32 fitLine(const std::vector<TTextCell>& cells, i32 lineStart, i32 boxWidth, i32& width) const;
     i32 wrappedWidth(const TTextCell& cell) const;
-    i32 leftBearing(i32 code) const;
-    i32 rightBearing(i32 code) const;
-    void reportUndecoded(const u8* text, i32 offset) const;
-
-    // The double-byte glyphs for this font of the character's page, or NULL.
-    const CharacterSet::TSheet* wideSheet(i32 code) const;
-    void DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
-    // The font that draws a letter of another page, or NULL.
-    const font* foreignFont(i32 code) const;
-    void DrawForeignCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
+    TGlyph glyphOf(u32 character) const;
+    i32 leftBearing(const TGlyph& glyph) const;
+    i32 rightBearing(const TGlyph& glyph) const;
+    void DrawWideCharacter(const TGlyph& glyph, Bitmap16Bit* bmp, i32 x, i32 y, i32 color,
+                           i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
+    void DrawForeignCharacter(const TGlyph& glyph, Bitmap16Bit* bmp, i32 x, i32 y, i32 color,
+                              i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
     i32 baseline() const;
 
 public:
@@ -162,17 +168,8 @@ public:
     // that none of them holds is set tighter, then with its long words divided.
     // NULL in English, where such a text is cut as in the original.
     typedef font* (*TSmallerFont)(const font& wanted);
-    // Whether a new line may begin before this byte of a word.
-    typedef bool (*TMayDivide)(const std::string& word, u32 at);
-    static void UseSmaller(TSmallerFont smaller, TMayDivide mayDivide)
-    {
-        s_smaller = smaller;
-        s_mayDivide = mayDivide;
-    }
-    // Names the font that draws a letter of another code page in the place of
-    // this one, or NULL (charset.h).
-    typedef const font* (*TForeignFont)(const font& wanted, i32 codePage, i32 letter);
-    static void UseForeign(TForeignFont foreign) { s_foreign = foreign; }
+    static void UseSmaller(TSmallerFont smaller) { s_smaller = smaller; }
+    static i32 originalGlyph(u32 character);
     // The first size of this font's face whose line of a text is no wider than
     // width, for a label beside a picture. This font where no size is.
     font& sizeWithin(const char* str, i32 width);
@@ -180,8 +177,7 @@ public:
 private:
     static TTextWatcher s_watcher;
     static TSmallerFont s_smaller;
-    static TMayDivide s_mayDivide;
-    static TForeignFont s_foreign;
+    static TGlyphLookup s_lookup;
     bool holds(const char* str, i32 boxWidth, i32 boxHeight) const;
     i32 inkBottom(const std::vector<TTextCell>& cells, i32 begin, i32 end) const;
     i32 closerStep(const char* str, i32 boxWidth, i32 boxHeight, i32 parts, i32 whole) const;

@@ -6,6 +6,7 @@
 // edition; Armageddon's Blade added the link id, the biography and the
 // sex, Shadow of Death the spells and primary skills.
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -166,7 +167,7 @@ void THeroPrototype::TPrimarySkills::write(TRawOStream* pOStream, i32 version) c
 
 void THeroPrototype::setName(const std::string& newName)
 {
-    assert(newName.size() <= s_kMaxNameLen);
+    assert(utf8::count(newName) <= s_kMaxNameLen);
     assert(newName.find('\n') == std::string::npos);
     assert(newName.find('\t') == std::string::npos);
     if (newName != getName())
@@ -555,8 +556,7 @@ void THero::importText(std::istream* pIStream, EGameVersion version)
         if (line != std::string(kNameStr) + ':')
             throw TImportTextFailure();
         getline(*pIStream, line);
-        if (line.size() > THeroPrototype::s_kMaxNameLen)
-            line.erase(THeroPrototype::s_kMaxNameLen);
+        utf8::truncate(line, THeroPrototype::s_kMaxNameLen);
         replace(line.begin(), line.end(), '\t', ' ');
         if (_m_bCustomName && _isspace(line))
             throw TImportTextFailure();

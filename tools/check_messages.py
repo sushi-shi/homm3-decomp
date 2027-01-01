@@ -60,7 +60,7 @@ def unescape(text):
 
 def registry(root=ROOT):
     """[(code, English)] of messages.def."""
-    text = open(os.path.join(root, REGISTRY), encoding='latin-1').read()
+    text = open(os.path.join(root, REGISTRY), encoding='utf-8').read()
     text = TOKEN.sub(lambda m: '' if m.group(0)[0] == '/' else m.group(0), text)
     found = []
     for match in re.finditer(r'HOMM3_MESSAGE\(\s*"([^"]+)"\s*,((?:\s*"(?:[^"\\]|\\.)*")+)\s*\)', text):
@@ -95,7 +95,7 @@ def debug_lines(text):
 def literals(path):
     """[(line, text before, literal)] outside comments, #includes and debug
     code; adjacent literals are joined, as the compiler joins them."""
-    text = open(path, encoding='latin-1').read()
+    text = open(path, encoding='utf-8').read()
     debug = debug_lines(text)
     found = []
     end = 0
@@ -124,7 +124,7 @@ def literals(path):
 def is_text(value):
     """Whether a literal has words: two letters in a row outside printf
     conversions, and not the name of a file."""
-    return not FILE.match(value) and re.search(r'[A-Za-z\x80-\xff]{2}', CONVERSION.sub('', value))
+    return not FILE.match(value) and re.search(r'[^\W\d_]{2}', CONVERSION.sub('', value))
 
 
 def rules(root=ROOT):

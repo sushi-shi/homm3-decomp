@@ -12,7 +12,8 @@ unchanged.
 Both editors open a Windows text stream. Each physical line ends in
 CR LF. A line break inside a description, biography or message travels
 as one tab and becomes a line break again on import. Preserve empty
-lines, punctuation, headings and the original character encoding.
+lines, punctuation and headings. Both editors export and import UTF-8.
+A file with invalid UTF-8 leaves the open document unchanged.
 
 ```text
    <label>          text supplied by the editor in its own language
@@ -111,9 +112,9 @@ checked on import. The common field labels are Name (144), Message
 Both blocks can occur together. Local events follow their stored order.
 
 The importer turns tabs in map, rumor, event, hero and town names
-into spaces. It truncates map names to 30 bytes, map descriptions
+into spaces. It truncates map names to 30 characters, map descriptions
 and rumor texts to 300, hero names to 12, town names to 14 and signs
-to 150. The 300-byte limit on timed event, monster and treasure
+to 150. The 300-character limit on timed event, monster and treasure
 messages applies to Restoration of Erathia maps. A rumor needs a
 nonblank name and text. Timed event names and custom hero and town
 names must also contain a nonspace character.
@@ -124,7 +125,7 @@ names must also contain a nonspace character.
 file. [Campaign.cpp](../../src/CampaignEditor/Campaign.cpp) walks
 scenarios in order, skipping each region without an attached map.
 The [campaign strings](../../src/CampaignEditor/CampaignEditorText.cpp)
-supply the field labels. The campaign name has a 60-byte limit, its
+supply the field labels. The campaign name has a 60-character limit, its
 description 300 and each region description 600.
 
 ```text

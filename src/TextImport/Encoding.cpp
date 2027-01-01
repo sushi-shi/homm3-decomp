@@ -1,7 +1,12 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "codepage.h"
+#include "TextImport/Encoding.h"
+#include "TextImport/Table.h"
+#include "Platform/Utf8.h"
+#include "Platform/Locale.h"
+#include "Platform/Report.h"
+#include "MapCharacters.inc"
 
 namespace codepage {
 namespace {
@@ -104,7 +109,7 @@ void countBytes(const std::string& text, TCounts& counts)
 
     const char* at = text.c_str();
     while (counts.utf8 && *at)
-        counts.utf8 = nextCharacter(at) >= 0;
+        counts.utf8 = utf8::next(at) >= 0;
 }
 
 // Half of many, or nearly all of a few: "gr\xf6\xdfte" has two letters side by
@@ -116,34 +121,72 @@ bool mostly(i32 part, i32 all)
 
 }
 
+std::string decode(std::string_view bytes, i32 page)
+{
+    if (page == UTF8) {
+        std::string source(bytes);
+        if (utf8::valid(source.c_str()))
+            return source;
+        std::string result;
+        const char* at = source.c_str();
+        while (*at) {
+            const i32 scalar = utf8::next(at);
+            utf8::append(result, scalar < 0 ? 0xfffd : scalar);
+        }
+        return result;
+    }
+    std::string text;
+    text.reserve(bytes.size());
+    const bool paired = isDoubleByte(page);
+    const auto* single = page == CENTRAL_EUROPE ? cp1250 : page == CYRILLIC ? cp1251 : cp1252;
+    for (size_t i = 0; i < bytes.size(); ++i) {
+        const u8 first = static_cast<u8>(bytes[i]);
+        if (first < 0x80) {
+            text += static_cast<char>(first);
+            continue;
+        }
+        u32 character = 0;
+        // A Western quotation mark followed by a Chinese character
+        // looks like a valid pair in GBK, outside the release's GB 2312.
+        const bool western = paired && strchr("\x85\x91\x92\x93\x94\x96\x97", first);
+        if (paired && !western && first >= 0x81 && first <= 0xfe && i + 1 < bytes.size()) {
+            const u8 second = static_cast<u8>(bytes[i + 1]);
+            if (second >= 0x40 && second <= 0xfe) {
+                const auto& table = page == TRADITIONAL_CHINESE ? cp950 : cp936;
+                character = table[first - 0x81][second - 0x40];
+                if (character)
+                    ++i;
+            }
+        }
+        if (!paired || western)
+            character = single[first - 0x80];
+        utf8::append(text, character ? character : 0xfffd);
+    }
+    return text;
+}
+
+// Last resort for maps without a declaration or enough sample text.
+i32 systemDefault()
+{
+    const std::string wanted = platform::preferredLanguage();
+    for (const char* code : {"cs", "hr", "hu", "pl", "ro", "sk", "sl", "sq"})
+        if (wanted == code)
+            return CENTRAL_EUROPE;
+    for (const char* code : {"be", "bg", "kk", "mk", "ru", "sr", "uk"})
+        if (wanted == code)
+            return CYRILLIC;
+    return WESTERN;
+}
+
 bool isKnown(i32 codePage)
 {
-    return codePage == CENTRAL_EUROPE || codePage == CYRILLIC || codePage == WESTERN
+    return codePage == UTF8 || codePage == CENTRAL_EUROPE || codePage == CYRILLIC || codePage == WESTERN
         || isDoubleByte(codePage);
 }
 
 bool isDoubleByte(i32 codePage)
 {
     return codePage == SIMPLIFIED_CHINESE || codePage == TRADITIONAL_CHINESE;
-}
-
-i32 nextCharacter(const char*& at)
-{
-    u8 lead = static_cast<u8>(*at++);
-    if (lead < 0x80)
-        return lead;
-    i32 more = lead >= 0xf0 ? 3 : lead >= 0xe0 ? 2 : 1;
-    if (lead < 0xc2 || lead > 0xf4)
-        return -1;
-    i32 character = lead & (0x3f >> more);
-    for (i32 i = 0; i < more; ++i) {
-        u8 next = static_cast<u8>(*at);
-        if ((next & 0xc0) != 0x80)
-            return -1;
-        character = character << 6 | (next & 0x3f);
-        ++at;
-    }
-    return character;
 }
 
 // What the bytes above 0x7f look like:
@@ -208,76 +251,14 @@ i32 detect(const std::vector<std::string>& texts, std::string& why)
     return counts.covered[best] * 10 >= counts.letters * 9 ? kAlphabets[best].codePage : 0;
 }
 
-namespace {
+}
 
-bool isOneOf(u8 c, const char* letters)
+std::string textimport::table(const char* name, std::string bytes, bool original)
 {
-    return c != 0 && strchr(letters, c) != NULL;
-}
-
-u8 smallLetter(i32 codePage, u8 c)
-{
-    if ((c >= 'A' && c <= 'Z') || (c >= 0xc0 && c <= 0xdf && (codePage == CYRILLIC || c != 0xdf)))
-        return c + 0x20;
-    return codePage == CENTRAL_EUROPE && c == 0xa5 ? 0xb9 : codePage == CYRILLIC && c == 0xa8 ? 0xb8 : c;
-}
-
-bool isVowel(i32 codePage, u8 c)
-{
-    if (c < 0x80)
-        return isOneOf(c, "aeiouy");
-    if (codePage == CYRILLIC)
-        return isOneOf(c, "\xe0\xe5\xb8\xe8\xee\xf3\xfb\xfd\xfe\xff");
-    if (codePage == CENTRAL_EUROPE)
-        return isOneOf(c, "\xe1\xe2\xe3\xe4\xe9\xea\xeb\xec\xed\xee\xf3\xf4\xf5\xf6\xf9\xfa\xfb\xfc\xfd\xb9");
-    return c == 0x9c || (c >= 0xe0 && !isOneOf(c, "\xe7\xf0\xf1\xf7\xfe"));
-}
-
-bool isConsonant(i32 codePage, u8 c)
-{
-    if (c < 'a' || (c > 'z' && c < 0x80) || isVowel(codePage, c))
-        return false;
-    // The two signs and the short i of Russian end a syllable.
-    return codePage != CYRILLIC || !isOneOf(c, "\xe9\xfa\xfc");
-}
-
-// Spoken as the beginning of one syllable.
-bool belongTogether(i32 codePage, u8 first, u8 second)
-{
-    if (codePage == CYRILLIC)
-        return isOneOf(second, "\xf0\xeb") && isOneOf(first, "\xe1\xe2\xe3\xe4\xea\xef\xf2\xf4\xf5");
-    return (isOneOf(second, "rl") && isOneOf(first, "bcdfgkptv"))
-        || (second == 'h' && isOneOf(first, "cspt")) || (second == 'z' && isOneOf(first, "csrd"))
-        || (second == 'p' && first == 's');
-}
-
-}
-
-bool mayDivide(i32 codePage, const std::string& word, u32 at)
-{
-    std::string letters;
-    u32 i;
-    for (i = 0; i < word.size(); ++i)
-        letters += static_cast<char>(smallLetter(codePage, byteAt(word, i)));
-    bool afterVowel = false;
-    for (i = 0; i < at && i < letters.size(); ++i)
-        afterVowel = afterVowel || isVowel(codePage, byteAt(letters, i));
-    u32 vowel = at;
-    while (isConsonant(codePage, byteAt(letters, vowel)))
-        ++vowel;
-    if (!afterVowel || vowel == at || !isVowel(codePage, byteAt(letters, vowel)))
-        return false;
-    // qu is a consonant of two letters.
-    u32 start = vowel - 1;
-    if (byteAt(letters, vowel) == 'u' && byteAt(letters, start) == 'q')
-        return at == start;
-    while (start > 0
-           && belongTogether(codePage, byteAt(letters, start - 1), byteAt(letters, start)))
-        --start;
-    // German sch and dsch.
-    if (start > 0 && letters.compare(start - 1, 3, "sch") == 0)
-        start -= start > 1 && letters[start - 2] == 'd' ? 2 : 1;
-    return at == start;
-}
-
+    if (original)
+        return codepage::decode(bytes, codepage::WESTERN);
+    if (utf8::valid(bytes.c_str()))
+        return bytes;
+    platform::reportProblem(name, (std::string(name) + " is not a UTF-8 text table").c_str());
+    return codepage::decode(bytes, codepage::UTF8);
 }

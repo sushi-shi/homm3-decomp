@@ -254,13 +254,21 @@ class AuthorsTool(unittest.TestCase):
             self.assertEqual(found['event.1.message'], RUSSIAN['event.1.message'])
         self.run_tool('insert', self.map, self.folder / 'Small.ru.po')
 
+    def test_merge_utf8_without_a_release_codepage(self):
+        copy = self.folder / 'Japanese.h3m'
+        title = 'Łódź 世界 😃'
+        copy.write_bytes(member(MapWriter(words={'map.name': title}, codepage='utf-8').out))
+        self.run_tool('merge', self.map, copy, '--to', 'ja')
+        _, entries = map_catalog.read_po((self.folder / 'Small.ja.po').read_bytes())
+        self.assertIn(('map.name', title), [(code, text) for code, _, text, _ in entries])
+
     def test_what_check_finds(self):
         self.run_tool('extract', self.map, '--to', 'fr')
         po = self.folder / 'Small.fr.po'
         for code, text, problem in (
                 ('map.name', 'Un {nom', 'braces'), ('map.name', 'Un %s', 'conversions'),
                 ('hero.7.name', 'Bien trop long', 'at most 12'),
-                ('rumour.1', '\u0416', 'code page 1252'), ('no.such.text', 'Rien', 'no such text')):
+                ('no.such.text', 'Rien', 'no such text')):
             self.run_tool('extract', self.map, '--to', 'fr')
             self.translated(po, {code: text})
             if code == 'no.such.text':
@@ -269,6 +277,21 @@ class AuthorsTool(unittest.TestCase):
             self.assertIn(problem, self.run_tool('check', self.map, po, fails=True))
             self.assertIn('nothing was written', self.run_tool('insert', self.map, po, fails=True))
             po.unlink()
+
+    def test_utf8_map_and_translation_with_mixed_scripts(self):
+        title = 'Łódź 世界 😃'
+        words = {'map.name': title}
+        self.map.write_bytes(member(MapWriter(words=words, codepage='utf-8').out))
+        self.run_tool('extract', self.map, '--to', 'fr')
+        po = self.folder / 'Small.fr.po'
+        header, entries = map_catalog.read_po(po.read_bytes())
+        self.assertEqual(header['X-Map-Codepage'], '65001')
+        self.assertEqual(dict((code, text) for code, text, _, _ in entries)['map.name'], title)
+        translated = 'Île Ж 🏰'
+        self.translated(po, {'map.name': translated})
+        self.run_tool('insert', self.map, po)
+        catalog = map_catalog.in_file(self.map.read_bytes())
+        self.assertEqual(catalog.languages['fr']['map.name'], (map_text.fingerprint(title.encode()), translated))
 
     def test_a_map_in_another_language(self):
         data = member(MapWriter(words=RUSSIAN, codepage='cp1251').out)

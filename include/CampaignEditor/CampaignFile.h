@@ -48,7 +48,7 @@ private:
 
 // The campaign and its version. Throws TCampaignDocLoadFailure. For a member
 // of an archive or other bytes, give a std::stringbuf over them.
-std::pair<TCampaign, i32> loadCampaign(std::streambuf* pStreamBuf);
+std::pair<TCampaign, i32> loadCampaign(std::streambuf* pStreamBuf, const textimport::Map& text = {});
 void saveCampaign(const TCampaign& campaign, i32 version, std::streambuf* pStreamBuf);
 
 // The same with a file on disk. These also throw TFileFailure.

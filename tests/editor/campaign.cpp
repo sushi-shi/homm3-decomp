@@ -289,7 +289,8 @@ void testTextFile(const TOpenCampaign& open, const std::string& workFolder)
 {
     const std::string path = workFolder + "/texts.txt";
     TCampaign campaign(open.m_campaign);
-    campaign.setName(std::string(100, 'n'));
+    const std::string fullName = std::string(56, 'n') + "ąЖ漢🍎";
+    campaign.setName(fullName + "extra");
     campaign.setDescription(std::string(150, 'd') + "\n" + std::string(200, 'd'));
     campaign.modifyScenario(0).setRegionDesc(std::string(1000, 'r'));
     exportTextFile(campaign, open.m_version, path);
@@ -302,10 +303,21 @@ void testTextFile(const TOpenCampaign& open, const std::string& workFolder)
     file.erase(std::remove(file.begin(), file.end(), '\r'), file.end());
     writeBytes(path, file);
     importTextFile(&campaign, open.m_version, path);
-    check(campaign.getName() == std::string(60, 'n')
+    check(campaign.getName() == fullName
               && campaign.getDescription() == std::string(150, 'd') + "\n" + std::string(149, 'd')
               && campaign.getScenario(0).getRegionDesc() == std::string(600, 'r'),
           open.m_name, "texts cut at another place");
+
+    // An exported text file must be UTF-8. Refuse a broken sequence
+    // before applying any changes to the campaign.
+    file[file.find("🍎")] = '\xff';
+    writeBytes(path, file);
+    try {
+        importTextFile(&campaign, open.m_version, path);
+        check(false, open.m_name, "a malformed text file was accepted");
+    } catch (const TCampaign::TImportTextFailure&) {
+        check(campaign.getName() == fullName, open.m_name, "a failed import changed the name");
+    }
 }
 
 void testEdits(const std::string& dataFolder, const std::string& workFolder)

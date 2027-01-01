@@ -23,7 +23,7 @@ fullscreen = false
 show_intro = false
 
 [network]
-player_name = "Grün"
+player_name = "Grün夏🍎"
 system_id = "T42"
 ''', encoding='utf-8')
     replay = user / 'input.replay'
@@ -67,7 +67,7 @@ system_id = "T42"
     assert options['audio']['music_volume'] == 0
     assert options['audio']['sound_volume'] == defaults['audio']['sound_volume']
     assert options['adventure']['hero_speed'] == defaults['adventure']['hero_speed']
-    assert options['network']['player_name'] == 'Grün'
+    assert options['network']['player_name'] == 'Grün夏🍎'
     assert options['network']['system_id'] == 'T42'
     replay.write_text('4000 exit 0\n', encoding='ascii')
     os.utime(path, (1000000000, 1000000000))
@@ -78,7 +78,7 @@ system_id = "T42"
 
     # A warning must not make an unattended run fail. Zero is a valid map
     # encoding choice and asks the game to detect the encoding again.
-    long_name = 'x' * (21 if fixes else 31)
+    long_name = 'x' * (19 if fixes else 29) + '猫'
     path.write_text('[game]\nfirst_run = false\nautosvae = false\nlanguage = "missing-test-pack"\n'
                     '[audio]\nmusic_volume = 99\n[network]\nsystem_id = "!"\n'
                     f'player_name = "{long_name}"\n'

@@ -45,10 +45,6 @@ std::string PLATFORM_CALL absolutePath(const char* path);
 std::string PLATFORM_CALL gamePathOf(const std::string& systemPath);
 std::string PLATFORM_CALL systemPathOf(const std::string& gamePath);
 
-// A filename for a UTF-8 text file. Keep Unicode names as they are.
-// Where a filename contains arbitrary bytes, use one character per byte.
-std::string PLATFORM_CALL fileNameForText(const std::string& name);
-
 // fopen of the resolved path, with fopen's modes.
 FILE* PLATFORM_CALL openFile(const char* path, const char* mode);
 

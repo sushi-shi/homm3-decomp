@@ -110,9 +110,9 @@ void map_test::texts()
         check(doc.IsModified() && doc.canUndo(), name + ": the import can be undone");
 
         // The second line is the map's name.
-        writeFile(path, withLine(text, 1, "Another name"));
+        writeFile(path, withLine(text, 1, "Łódź 世界 🍎"));
         doc.importText(path);
-        check(doc.getPMap()->getName() == "Another name", name + " has a new name");
+        check(doc.getPMap()->getName() == "Łódź 世界 🍎", name + " has a new name");
         doc.undo();
         checkSame(before, unpackedBytes(*doc.getPMap()), name + " without the new name");
 

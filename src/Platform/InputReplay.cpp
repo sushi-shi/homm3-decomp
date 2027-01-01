@@ -119,7 +119,8 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
                 if (typed.compare(0, 2, "U+") != 0 || typed.size() < 3)
                     return fail("a typed character is U+ and its number in hexadecimal");
                 action.typed = static_cast<std::uint32_t>(std::strtoul(typed.c_str() + 2, &end, 16));
-                if (*end != '\0' || action.typed > 0x10ffff)
+                if (*end != '\0' || action.typed > 0x10ffff
+                        || (action.typed >= 0xd800 && action.typed <= 0xdfff))
                     return fail("a typed character is U+ and its number in hexadecimal");
                 parts.pop_back();
             }

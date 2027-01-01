@@ -444,7 +444,7 @@ bool InitializePlayerColors()
         return false;
     for (i32 i = 0; i < kNumPlayers; i++) {
         char* color = const_cast<char*>(PlayerColors->GetText(i));
-        *color = static_cast<char>(toupper(*color));
+        *color = static_cast<char>(toupper(static_cast<u8>(*color)));
         gColors[i] = color;
     }
     return true;

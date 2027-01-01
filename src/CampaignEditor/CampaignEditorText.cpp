@@ -13,35 +13,6 @@
 #include "CampaignEditor/CampaignEditorText.h"
 
 namespace {
-// The length of a text once each ellipsis is spelled out.
-i32 getTextLength(const char* pText)
-{
-    i32 length = strcspn(pText, "\x85");
-    const char* p = pText + length;
-    while (*p != '\0') {
-        p++;
-        i32 span = strcspn(p, "\x85");
-        p += span;
-        length += span + 3;
-    }
-    return length;
-}
-
-void copyText(char* pDest, const char* pSource)
-{
-    for (; *pSource != '\0'; pSource++) {
-        if (*pSource == '\x85') {
-            *pDest++ = '.';
-            *pDest++ = '.';
-            *pDest = '.';
-        } else {
-            *pDest = *pSource;
-        }
-        pDest++;
-    }
-    *pDest = '\0';
-}
-
 const char* akGeneralStringImp[kNumGeneralStrings];
 }
 
@@ -284,15 +255,15 @@ const char* const& kAboutCampaignEditorStr = akStringImp[1];
         size_t size = 0;                                                                 \
         unsigned int i;                                                                  \
         for (i = 0; i < numStrings; i++)                                                 \
-            size += getTextLength(pText->GetText(baseID + i)) + 1;                       \
+            size += strlen(pText->GetText(baseID + i)) + 1;                              \
         bufferDeclaration                                                                \
         char* p = pAutoTextBuf.get();                                                    \
         if (p == NULL)                                                                   \
             throw TAllocationFailure();                                                  \
         for (i = 0; i < numStrings; i++) {                                               \
             const char* pString = pText->GetText(baseID + i);                            \
-            size_t length = getTextLength(pString) + 1;                                  \
-            copyText(p, pString);                                                        \
+            size_t length = strlen(pString) + 1;                                         \
+            memcpy(p, pString, length);                                                  \
             apStrings[i] = p;                                                            \
             p += length;                                                                 \
         }                                                                                \

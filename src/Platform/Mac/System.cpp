@@ -1,6 +1,5 @@
 // The Mac.
 #include "../Desktop/Desktop.h"
-#include "../FileName.h"
 #include "../Host.h"
 #include "../System.h"
 
@@ -57,17 +56,6 @@ std::vector<fs::path> platform::desktop::usualPlaces()
         base / "../../..",
         applicationSupport() / "Steam/steamapps/common/Heroes Of Might And Magic III",
     };
-}
-
-// A Mac's volumes take only UTF-8 for a name.
-std::string platform::system::hostName(const std::string& gameName)
-{
-    return files::utf8Name(gameName);
-}
-
-std::string platform::system::gameName(const std::string& hostName)
-{
-    return files::nameFromUtf8(hostName);
 }
 
 void platform::desktop::describeAddresses(i32 descriptor)

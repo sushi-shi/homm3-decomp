@@ -19,7 +19,6 @@ add_library(CampaignWindows STATIC
   # What both editors have.
   ../Editor/RecentFiles.cpp
   ../Editor/SplashWnd.cpp
-  ../Editor/TextCodePage.cpp
   # The tables of what the dialogs list. Those in Editor are the map
   # editor's too.
   ../Editor/Army.cpp

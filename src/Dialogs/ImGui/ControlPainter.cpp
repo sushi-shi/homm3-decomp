@@ -1,7 +1,7 @@
 #include "ControlPainter.h"
 
 #include "Dialogs/Layout.h"
-#include "Platform/CodePages.h"
+#include "Platform/Utf8.h"
 
 #include <imgui_internal.h>
 
@@ -87,20 +87,16 @@ int onTyping(ImGuiInputTextCallbackData* data)
     }
     if (data->EventFlag == ImGuiInputTextFlags_CallbackCharFilter) {
         const u32 character = data->EventChar;
-        const i32 codePage = Desktop::current().codePage();
-        const bool allowed = typing.digits ? character >= '0' && character <= '9'
-                                           : character == '\n' || platform::byteOfCharacter(codePage, character) != 0;
-        return allowed ? 0 : 1;
+        return typing.digits && (character < '0' || character > '9') ? 1 : 0;
     }
-    // What was typed or pasted beyond the limit goes again, before the
-    // cursor, as if it had been refused.
-    i32 length = static_cast<i32>(fromUtf8({ data->Buf, static_cast<size_t>(data->BufTextLen) }).size());
+    // Count characters as stored, including the CR in a multi-line edit.
+    i32 length = static_cast<i32>(utf8::count(data->Buf))
+        + std::count(data->Buf, data->Buf + data->BufTextLen, '\n');
     while (length > typing.limit && data->CursorPos > 0) {
-        i32 start = data->CursorPos - 1;
-        while (start > 0 && (static_cast<u8>(data->Buf[start]) & 0xC0) == 0x80)
-            --start;
-        length -= data->Buf[start] == '\n' ? 2 : 1;
-        data->DeleteChars(start, data->CursorPos - start);
+        const i32 size = utf8::lengthBefore(data->Buf, data->CursorPos);
+        const i32 start = data->CursorPos - size;
+        length -= 1 + (data->Buf[start] == '\n');
+        data->DeleteChars(start, size);
     }
     return 0;
 }
@@ -336,7 +332,7 @@ void ControlPainter::paintButton(Button& button, const Area& area)
         frame({ { box.from.x - scaled(2), box.from.y - scaled(2) }, { box.to.x + scaled(2), box.to.y + scaled(2) } },
               color::Accent, scaled(3));
     } else if (focused) {
-        const float width = std::min(text.width(), widthOf(toUtf8(captionOf(button.text()).text)));
+        const float width = std::min(text.width(), widthOf(captionOf(button.text()).text));
         frame({ { text.from.x - scaled(2), area.from.y }, { text.from.x + width + scaled(2), area.to.y } }, color::Accent,
               scaled(2));
     }
@@ -394,7 +390,7 @@ void ControlPainter::paintGroup(const Control& group, const Area& area)
     const float top = std::floor(area.from.y + scaled(kLineHeight) / 2);
     const std::string caption = captionOf(group.text()).text;
     const float left = area.from.x + scaled(2 * kPadding);
-    const float width = caption.empty() ? 0 : widthOf(toUtf8(caption)) + scaled(2 * kPadding);
+    const float width = caption.empty() ? 0 : widthOf(caption) + scaled(2 * kPadding);
     // The frame is one line that leaves the caption out.
     const ImVec2 corners[] = { { left, top }, { area.from.x, top }, { area.from.x, area.to.y }, { area.to.x, area.to.y },
                                { area.to.x, top }, { std::min(left + width, area.to.x), top } };
@@ -426,7 +422,7 @@ void ControlPainter::paintTyped(Control& control, const Area& area, i32 limit, b
     const bool changed = memory.bytes != bytes;
     if (changed) {
         memory.bytes = bytes;
-        memory.typed = toUtf8(bytes);
+        memory.typed = withLF(bytes);
     }
 
     const bool lines = control.has(kLines);
@@ -454,7 +450,7 @@ void ControlPainter::paintTyped(Control& control, const Area& area, i32 limit, b
 
     // A text can be longer than the limit when it is shown. It may get shorter
     // then, but no longer.
-    Typing typing{ &memory.typed, std::max(limit, static_cast<i32>(bytes.size())), digits };
+    Typing typing{ &memory.typed, std::max(limit, static_cast<i32>(utf8::count(bytes))), digits };
     ImGuiInputTextFlags flags = ImGuiInputTextFlags_CallbackResize | ImGuiInputTextFlags_CallbackCharFilter
                                 | ImGuiInputTextFlags_CallbackEdit;
     if (readOnly)
@@ -479,7 +475,7 @@ void ControlPainter::paintTyped(Control& control, const Area& area, i32 limit, b
     if (ImGui::IsItemActivated() && !control.hasFocus())
         act(m_window, [&control] { control.focus(); });
     if (edited) {
-        memory.bytes = fromUtf8(memory.typed);
+        memory.bytes = withCRLF(memory.typed);
         act(m_window, [type = std::move(type), text = memory.bytes] { type(text); });
     }
     ImGui::EndDisabled();
@@ -847,7 +843,7 @@ float ControlPainter::paintToolbar(Toolbar& toolbar, ImVec2 origin, float width)
         ImGui::PushID(command);
         const Touch touch = this->touch("##tool", button, true);
         if (pictured && !tip.empty())
-            ImGui::SetItemTooltip("%s", toUtf8(tip).c_str());
+            ImGui::SetItemTooltip("%s", tip.c_str());
         ImGui::PopID();
         if (touch.hovered)
             m_pointed = command;

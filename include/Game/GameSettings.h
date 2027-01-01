@@ -4,14 +4,12 @@
 #include "Game/combatoptionswindow.h"
 #include "Game/prefs.h"
 #include "Game/systemoptionswindow.h"
-#include "Platform/Settings.h"
-#include "ResourceManager/codepage.h"
-#include "ResourceManager/messages.h"
+#include "TextImport/MapSettings.h"
 
 // The same declaration supplies the type, TOML key and default to the
 // game, the options dialogs and --write-default-settings.
-struct GameSettings final : platform::Settings {
-    explicit GameSettings(const char* fileName = nullptr) : Settings(fileName) { checkUnknown(); }
+struct GameSettings final : textimport::MapSettings {
+    explicit GameSettings(const char* fileName = nullptr) : MapSettings(fileName) { checkUnknown(); }
     using System = TSystemOptionsWindow;
     using Combat = TCombatOptionsWindow;
 
@@ -58,12 +56,8 @@ struct GameSettings final : platform::Settings {
     Number readTime = field("benchmark", "read", 0);
     Number blit = field("benchmark", "blit", 0);
 
-    Text playerName = field("network", "player_name", std::string(::language::English("player.default_name")));
+    Text playerName = field("network", "player_name", std::string("Player"));
     Text systemId = field("network", "system_id", std::string{}, "Leave empty to generate a new ID.");
-
-    // Zero restores automatic detection when cycling through map encodings.
-    NumberTable mapCodePages = numberTable("map_code_pages", "arrogance.h3m", 1251,
-                                          [](i32 page) { return !page || codepage::isKnown(page); });
 };
 
 inline GameSettings& gameSettings()

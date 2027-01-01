@@ -14,9 +14,9 @@ add_library(Dialogs STATIC
   MessageBox.cpp
   Resources.cpp
   Script.cpp
-  Sheet.cpp
-  Unicode.cpp)
+  Sheet.cpp)
 target_include_directories(Dialogs PUBLIC "${PROJECT_SOURCE_DIR}/include")
+target_link_libraries(Dialogs PRIVATE Platform)
 homm3_port_cpp(Dialogs)
 
 add_library(DialogTables STATIC
@@ -43,7 +43,7 @@ add_library(DearImGui STATIC
 target_include_directories(DearImGui SYSTEM PUBLIC "${HOMM3_IMGUI}" "${HOMM3_IMGUI}/backends")
 # Without what the dialogs have no use for: its own font, its date (whose
 # localtime_r clashes with MinGW-w64's) and opening pages in a browser.
-target_compile_definitions(DearImGui PUBLIC IMGUI_DISABLE_OBSOLETE_FUNCTIONS IMGUI_DISABLE_DEMO_WINDOWS
+target_compile_definitions(DearImGui PUBLIC IMGUI_USE_WCHAR32 IMGUI_DISABLE_OBSOLETE_FUNCTIONS IMGUI_DISABLE_DEMO_WINDOWS
   IMGUI_DISABLE_DEFAULT_FONT IMGUI_DISABLE_TIME_FUNCTIONS IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS)
 target_compile_options(DearImGui PRIVATE ${HOMM3_PLATFORM_CXX})
 target_link_libraries(DearImGui PUBLIC SDL3::SDL3)

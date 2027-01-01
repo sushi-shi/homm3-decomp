@@ -1,16 +1,20 @@
-// The text layer without game data: characters of a double-byte code
-// page, line breaking, the messages' catalog and numbered arguments.
+// The text layer without game data. Exercise map imports, glyphs,
+// line breaking, message catalogs and numbered arguments.
 #include <stdio.h>
 #include <string.h>
+#include <zlib.h>
 
 #include <string>
 #include <vector>
 
 #include "bitmap16.h"
 #include "charset.h"
-#include "codepage.h"
+#include "TextImport/Encoding.h"
+#include "TextImport/MapFile.h"
+#include "Platform/Utf8.h"
 #include "font.h"
 #include "messages.h"
+#include "map_io.h"
 
 namespace {
 
@@ -85,36 +89,55 @@ void characters()
     // Selected until the end.
     static CharacterSet set;
     loadCharacters(set);
-    check(CharacterSet::length("\xa7\xf0") == 1, "without a set each byte is a character");
     CharacterSet::select(&set);
-    const char* text = "A\xa5\x5c\xa7\xf0";
-    check(CharacterSet::length(text) == 1 && CharacterSet::length(text + 1) == 2
-              && CharacterSet::length("") == 0, "the length of a character");
-    check(CharacterSet::length("\xa7") == 1, "a lead byte at the end is alone");
-    check(CharacterSet::lengthBefore(text, 5) == 2 && CharacterSet::lengthBefore(text, 3) == 2
-              && CharacterSet::lengthBefore(text, 1) == 1
-              && CharacterSet::lengthBefore(text, 0) == 0, "the length of the one before");
-    check(CharacterSet::fit(text, 4) == 3 && CharacterSet::fit(text, 5) == 5, "a whole beginning");
+    const char* text = "Aé攻🍎";
+    check(utf8::valid(text) && !utf8::valid("\x80") && !utf8::valid("\xe2\x82")
+              && utf8::valid("�"), "UTF-8 validation distinguishes U+FFFD from broken bytes");
+    check(utf8::length(text) == 1 && utf8::length(text + 1) == 2
+              && utf8::length(text + 3) == 3 && utf8::length(text + 6) == 4
+              && utf8::length("") == 0, "the length of a character");
+    check(utf8::lengthBefore(text, 10) == 4 && utf8::lengthBefore(text, 6) == 3
+              && utf8::lengthBefore(text, 3) == 2 && utf8::lengthBefore(text, 1) == 1
+              && utf8::lengthBefore(text, 0) == 0, "the length of the one before");
+    check(utf8::fit(text, 4) == 3 && utf8::fit(text, 6) == 6
+              && utf8::fit(text, 9) == 6, "a whole beginning");
     char field[5];
     memset(field, 'x', sizeof(field));
-    CharacterSet::copy(field, text, 4);
-    check(memcmp(field, "A\xa5\x5c\0x", 5) == 0, "a copy ends between two characters");
-    std::string mixed = "AB\xa7\xf0" "C";
-    CharacterSet::lower(mixed);
-    check(mixed == "ab\xa7\xf0" "c", "lower case leaves a character's bytes alone");
+    check(utf8::count(text) == 4, "count characters, including outside the BMP");
+    std::string shortened = text;
+    utf8::truncate(shortened, 3);
+    check(shortened == std::string(text, 6), "length-prefixed fields count characters");
+    utf8::truncate(shortened, 0);
+    check(shortened.empty(), "a limit of zero characters");
+    utf8::copy(field, text);
+    check(memcmp(field, "Aé\0\0", 5) == 0, "a copy ends between two characters");
+    std::string mixed;
+    utf8::append(mixed, U'許');
+    utf8::append(mixed, U'🍎');
+    check(mixed == "許🍎", "UTF-8 includes letters with no installed glyph");
     check(set.unicode(0xa7f0) == 0x653b && set.fromUnicode(0x529f) == 0xa55c, "Unicode both ways");
     check(set.sheet("TEST.FNT") && !set.sheet("other.fnt"), "a sheet for a font");
     check(set.glyph(*set.sheet("test.fnt"), 0xa7f0) && !set.glyph(*set.sheet("test.fnt"), 0xb35c),
           "a character may have no glyph");
-    check(CharacterSet::mayBreakBetween(0xa7f0, 0xa55c)
-              && !CharacterSet::mayBreakBetween('a', 'b')
-              && !CharacterSet::mayBreakBetween(0xa7f0, 0xa141)
-              && !CharacterSet::mayBreakBetween(0xa15d, 0xa7f0), "where a line may end");
+    check(CharacterSet::allowsBreak(U'攻', U'功')
+              && !CharacterSet::allowsBreak(U'攻', U'，')
+              && !CharacterSet::allowsBreak(U'（', U'攻'), "where a line may end");
 }
 
 // The page of a map that does not name it (a player's map in an English game).
 void codePages()
 {
+    check(codepage::decode("\xa7\xf0\xa5\x5c", codepage::TRADITIONAL_CHINESE) == "攻功",
+          "Big5 with a trail byte that looks like a backslash");
+    check(codepage::decode("\xd6\xd0\xce\xc4", codepage::SIMPLIFIED_CHINESE) == "中文",
+          "Chinese imports without font packs");
+    check(codepage::decode("\xce\xf1\xf2\xf0\xee\xe2", codepage::CYRILLIC) == "Остров"
+              && codepage::decode("Gda\xf1sk", codepage::CENTRAL_EUROPE) == "Gdańsk"
+              && codepage::decode("Caf\xe9", codepage::WESTERN) == "Café", "European maps");
+    check(codepage::decode("\x93\xcc\xec\xca\xb9\x94", codepage::SIMPLIFIED_CHINESE) == "“天使”",
+          "Western quotation marks around Chinese text");
+    check(font::originalGlyph(U'’') == 0x92 && font::originalGlyph(U'é') == 0xe9
+              && !font::originalGlyph(U'🍎'), "stock bitmap glyphs");
     std::string why;
     std::vector<std::string> texts;
     texts.push_back("Welcome, hero!");
@@ -139,31 +162,93 @@ void codePages()
     check(codepage::detect(texts, why) == codepage::SIMPLIFIED_CHINESE, "Chinese");
 }
 
-const CharacterSet* setOfPage(i32 page)
+// Map strings carry a four-byte length. A translation catalog identifies
+// them by the fingerprint of their original bytes.
+void mapImports()
 {
-    return page == codepage::TRADITIONAL_CHINESE ? CharacterSet::selected() : NULL;
+    using namespace language::maptext;
+    const std::string old = "\xce\xf1\xf2\xf0\xee\xe2";
+    const std::string utf = "Остров";
+    const std::string mixed = "Łódź 中文 🍎";
+    g_file.clear();
+    dword(old.size());
+    g_file += old;
+    dword(mixed.size());
+    g_file += mixed;
+    struct Input : TAbstractFile {
+        size_t at = 0;
+        u32 read(void* data, u32 length) override
+        {
+            u32 taken = g_file.copy(static_cast<char*>(data), length, at);
+            at += taken;
+            return taken;
+        }
+        u32 write(const void*, u32) override { return 0; }
+    } input;
+    input.text = textimport::Map::fromData(g_file);
+    check(read_string32(&input) == utf && read_string32(&input) == mixed && input.at == g_file.size(),
+          "one map with both Russian and UTF-8 fields, positioned by original byte lengths");
+
+    TMapFile map;
+    map.readData(g_file, {});
+    const auto mark = [](const std::string& text) { return markOf(text.data(), text.size()); };
+    check(map.originals.at(mark(old)) == mark(utf) && map.originals.at(mark(mixed)) == mark(mixed),
+          "translations of a legacy map match imported fields");
+
+    // This single letter is ambiguous without the map's own declaration.
+    g_file.clear();
+    dword(1);
+    g_file += '\xb9';
+    const std::string catalog = "HOMM3 MAP TEXTS 1\nmap\tpl\t1250\n";
+    g_file += catalog;
+    dword(catalog.size());
+    dword(crc32(0, reinterpret_cast<const Bytef*>(catalog.data()), catalog.size()));
+    dword(1);
+    g_file += "H3MTEXTS";
+    check(codepage::decode("a\xff", codepage::UTF8) == "a�",
+          "a malformed field declared UTF-8 cannot send a broken sequence into the game");
+    const auto declared = textimport::Map::fromData(g_file);
+    check(declared.decode("\xb9") == "ą" && declared.decode("é") == "é",
+          "embedded declaration for a short field, intact UTF-8 alongside it");
+    g_file.clear();
+}
+
+// U+00EE is the glyph at slot 238 of the original font. Its side
+// bearings are signed even though the glyph index is always positive.
+void bearings()
+{
+    font::TFontSpec spec = {};
+    spec.height = 1;
+    spec.abc[0xee] = {-1, 3, -1};
+    u8 pixels[3] = {0xff, 0xff, 0xff};
+    font face("test.fnt", spec, sizeof(pixels), pixels);
+    Bitmap16Bit canvas(12, 2);
+    canvas.FillRect(0, 0, 12, 2, 7);
+    face.DrawBoundedString("î", &canvas, 0, 0, 10, 2, font::WHITE, font::RIGHT_JUSTIFIED);
+    const u16* row = static_cast<const u16*>(canvas.GetMap());
+    check(row[6] == 7 && row[7] != 7 && row[9] != 7 && row[10] == 7,
+          "negative bearings at a high glyph index");
 }
 
 font* g_cyrillic;
 
-const font* fontOfPage(const font&, i32 page, i32)
+font::TGlyph testGlyph(const font&, u32 character)
 {
-    return page == codepage::CYRILLIC ? g_cyrillic : NULL;
+    if (character == U'ж')
+        return {0xe6, g_cyrillic};
+    const auto* set = CharacterSet::selected();
+    const auto index = set->fromUnicode(character);
+    if (index && set->draws(index))
+        return {index, nullptr, set};
+    return {'?'};
 }
 
-// Letters of another page than the selected one's in the same line.
+// Different bitmap fonts in one ordinary UTF-8 string.
 void foreignLetters()
 {
-    std::string zhe = CharacterSet::foreign(codepage::CYRILLIC, 0xe6);
-    std::string attack = CharacterSet::foreign(codepage::TRADITIONAL_CHINESE, 0xa7f0);
-    check(zhe.size() == 2 && attack.size() == 3, "a letter comes with its page");
-    std::string text = "a" + zhe + attack + "b";
-    check(CharacterSet::length(text.c_str() + 1) == 2 && CharacterSet::length(text.c_str() + 3) == 3,
-          "the length of a foreign letter");
-    check(CharacterSet::lengthBefore(text.c_str(), 6) == 3
-              && CharacterSet::fit(text.c_str(), 5) == 3, "it is not taken apart");
-    CharacterSet::useSets(setOfPage);
-    font::UseForeign(fontOfPage);
+    const std::string zhe = "ж";
+    const std::string text = "aж攻b";
+    font::UseGlyphs(testGlyph);
 
     font::TFontSpec spec;
     memset(&spec, 0, sizeof(spec));
@@ -191,11 +276,12 @@ void foreignLetters()
     i32 pitch = canvas.GetPitch() / 2;
     check(rows[0] != 7 && rows[1] != 7 && rows[pitch] == 7 && rows[pitch + 1] == 7,
           "drawn on one line");
-    font::UseForeign(NULL);
-    CharacterSet::useSets(NULL);
+    check(own.get_string_width("🍎") == 3, "one fallback glyph for one scalar");
+    delete g_cyrillic;
+    g_cyrillic = nullptr;
 }
 
-// Letters 5 wide, spaces 4, double-byte characters 11.
+// Letters 5 wide, spaces 4, wide characters 11.
 void lines()
 {
     font::TFontSpec spec;
@@ -206,7 +292,7 @@ void lines()
     spec.abc[' '].abcB = 4;
     u8 pixels[1] = { 0 };
     font test("test.fnt", spec, 1, pixels);
-    const char* const attack = "\xa7\xf0";
+    const char* const attack = "攻";
     std::string six;
     for (i32 i = 0; i < 6; ++i)
         six += attack;
@@ -217,13 +303,12 @@ void lines()
     std::vector<std::string> result;
     // The comma would start the second line, so the character before it
     // goes with it.
-    std::string comma = std::string(attack) + attack + attack + "\xa1\x41" + attack;
+    std::string comma = std::string(attack) + attack + attack + "，" + attack;
     test.wrap_text(comma.c_str(), 33, result);
     check(result.size() == 2 && result[0] == std::string(attack) + attack,
           "a comma does not start a line");
     test.wrap_text((std::string("{") + six + "}").c_str(), 33, result);
     check(result.size() == 2 && result[1][0] == '{', "a highlight goes on in the next line");
-    // A trail byte that is a brace belongs to its character.
     check(test.LineWidth("ab cd") == 24, "Western text beside it");
     test.wrap_text((std::string("abc") + attack + "def ghi").c_str(), 34, result);
     check(result.size() == 2 && result[1] == "def ghi", "words stay whole beside Chinese");
@@ -249,7 +334,7 @@ void sizes()
         g_sizes[i] = new font(names[i], spec, 1, pixels);
     }
     check(&g_sizes[0]->sizeWithin("aaaa", 24) == g_sizes[0], "the font itself in English");
-    font::UseSmaller(nextSize, NULL);
+    font::UseSmaller(nextSize);
     check(&g_sizes[0]->sizeWithin("aaaa", 28) == g_sizes[0], "a label that has room");
     check(&g_sizes[0]->sizeWithin("aaaa", 27) == g_sizes[1], "a label in the lower size");
     check(&g_sizes[0]->sizeWithin("aaaa", 23) == g_sizes[0], "a label no size has room for");
@@ -258,7 +343,7 @@ void sizes()
           "a short label in the size of a long one");
     check(&g_sizes[0]->sizeWithin("a", 27).sizeWithin("aaaa", 27) == g_sizes[1],
           "in any order");
-    font::UseSmaller(NULL, NULL);
+    font::UseSmaller(nullptr);
 }
 
 void entry(std::vector<std::string>& originals, std::vector<std::string>& translations,
@@ -313,6 +398,11 @@ void messages()
     check(strcmp(language::English("combat.luck.always"), "%s are always lucky") == 0,
           "the English text beside it");
     language::SelectMessages(NULL);
+    language::MessageCatalog invalid;
+    translations.back() = "\xff";
+    check(!loadCatalog(originals, translations, invalid, problem)
+              && problem.find("UTF-8") != std::string::npos, "non-UTF-8 translations are refused");
+    translations.back() = "lucky %s";
     language::MessageCatalog stale;
     entry(originals, translations, "kingdom.golems", "Golem", "x");
     check(!loadCatalog(originals, translations, stale, problem)
@@ -334,11 +424,14 @@ i32 main()
 {
     characters();
     codePages();
+    mapImports();
+    bearings();
     foreignLetters();
     lines();
     sizes();
     messages();
-    CharacterSet::select(NULL);
+    font::UseGlyphs(nullptr);
+    CharacterSet::select(nullptr);
     if (!g_failures)
         printf("text: all checks passed\n");
     return g_failures ? 1 : 0;

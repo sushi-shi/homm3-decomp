@@ -16,37 +16,6 @@
 #include "Editor/MapEditorText.h"
 
 namespace {
-// The length of a text once each ellipsis is spelled out.
-size_t stringLength(const char* str)
-{
-    size_t length = 0;
-    for (;;) {
-        size_t span = strcspn(str, "\x85");
-        length += span;
-        str += span;
-        if (*str == '\0')
-            break;
-        assert(*str == '\x85');
-        str++;
-        length += 3;
-    }
-    return length;
-}
-
-void stringCopy(char* dest, const char* src)
-{
-    while (*src != '\0') {
-        if (*src == '\x85') {
-            *dest++ = '.';
-            *dest++ = '.';
-            *dest++ = '.';
-        } else
-            *dest++ = *src;
-        src++;
-    }
-    *dest = '\0';
-}
-
 const char* akGeneralStringImp[kNumGeneralStrings];
 }
 
@@ -1335,15 +1304,15 @@ const char* const& kPlaceObstaclesStr = akStringImp[16];
         size_t totalLength = 0;                                                     \
         unsigned int i;                                                             \
         for (i = 0; i < Group::kNumStrings; i++)                                    \
-            totalLength += stringLength(pTextResource->GetText(baseID + i)) + 1;    \
+            totalLength += strlen(pTextResource->GetText(baseID + i)) + 1;          \
         static TAutoArrayPtr<char> pAutoTextBuf(new char[totalLength]);             \
         if (pAutoTextBuf.get() == NULL)                                             \
             throw TAllocationFailure();                                             \
         char* pDest = pAutoTextBuf.get();                                           \
         for (i = 0; i < Group::kNumStrings; i++) {                                  \
             const char* pSrc = pTextResource->GetText(baseID + i);                  \
-            size_t length = stringLength(pSrc) + 1;                                 \
-            stringCopy(pDest, pSrc);                                                \
+            size_t length = strlen(pSrc) + 1;                                       \
+            memcpy(pDest, pSrc, length);                                            \
             Group::akStringImp[i] = pDest;                                          \
             pDest += length;                                                        \
         }                                                                           \
@@ -1363,15 +1332,15 @@ void SText::initialize()
         size_t totalLength = 0;
         u32 i;
         for (i = 0; i < kNumGeneralStrings; i++)
-            totalLength += stringLength(pTextResource->GetText(baseID + i)) + 1;
+            totalLength += strlen(pTextResource->GetText(baseID + i)) + 1;
         static TAutoArrayPtr<char> pAutoTextBuf(new char[totalLength]);
         if (pAutoTextBuf.get() == NULL)
             throw TAllocationFailure();
         char* pDest = pAutoTextBuf.get();
         for (i = 0; i < kNumGeneralStrings; i++) {
             const char* pSrc = pTextResource->GetText(baseID + i);
-            size_t length = stringLength(pSrc) + 1;
-            stringCopy(pDest, pSrc);
+            size_t length = strlen(pSrc) + 1;
+            memcpy(pDest, pSrc, length);
             akGeneralStringImp[i] = pDest;
             pDest += length;
         }

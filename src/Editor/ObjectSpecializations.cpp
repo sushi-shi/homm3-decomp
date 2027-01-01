@@ -4,6 +4,7 @@
 // keymaster's tent, mine and garrison name tables, filled from the game's
 // text resources at start-up.
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -404,8 +405,8 @@ void TTreasure::read(TRawIStream* pIStream, i32 version)
         return;
     std::string message;
     *pIStream >> message;
-    if (version <= akMapFileVersion[GAME_VERSION_ROE] && message.size() > s_kMaxMessageLen)
-        message.erase(s_kMaxMessageLen);
+    if (version <= akMapFileVersion[GAME_VERSION_ROE])
+        utf8::truncate(message, s_kMaxMessageLen);
     setMessage(message);
     *pIStream >> flag;
     if (flag) {
@@ -436,8 +437,8 @@ void TTreasure::importText(std::istream* pIStream, EGameVersion version)
     if (line != std::string(kMessageStr) + ':')
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (version == GAME_VERSION_ROE && line.size() > s_kMaxMessageLen)
-        line.erase(s_kMaxMessageLen);
+    if (version == GAME_VERSION_ROE)
+        utf8::truncate(line, s_kMaxMessageLen);
     replace(line.begin(), line.end(), '\t', '\n');
     setMessage(line);
 }
@@ -586,15 +587,14 @@ TSign::TSign(const TObjectType& objType, TRawIStream* pIStream, i32 version) : T
     assert(objType.getType() == SIGN || objType.getType() == OCEAN_BOTTLE);
     assert(pIStream != NULL);
     *pIStream >> _m_text;
-    if (_m_text.size() > s_kMaxTextLen)
-        _m_text.erase(s_kMaxTextLen);
+    utf8::truncate(_m_text, s_kMaxTextLen);
     i8 aReserved[kNumSignReserved];
     *pIStream >> aReserved;
 }
 
 void TSign::setText(const std::string& newText)
 {
-    assert(newText.size() <= s_kMaxTextLen);
+    assert(utf8::count(newText) <= s_kMaxTextLen);
     _m_text = newText;
 }
 
@@ -606,8 +606,7 @@ void TSign::importText(std::istream* pIStream, EGameVersion version)
     if (line != std::string(kMessageStr) + ':')
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (line.size() > s_kMaxTextLen)
-        line.erase(s_kMaxTextLen);
+    utf8::truncate(line, s_kMaxTextLen);
     replace(line.begin(), line.end(), '\t', '\n');
     setText(line);
 }

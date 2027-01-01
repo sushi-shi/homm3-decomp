@@ -120,24 +120,22 @@ inline bool write_bitset(TAbstractFile* outfile, const std::bitset<N>& bits)
     return outfile->write(packed, sizeof(packed)) == sizeof(packed);
 }
 
-// Strings start with a four-byte length. Resize once and copy the
-// bytes from the stream in chunks of at most 512, without a terminator.
+// Header and object readers share the same import for each text field.
+// A length always describes the bytes on disk, before conversion.
+inline bool read_map_text(TAbstractFile* infile, u32 length, std::string& value)
+{
+    std::string bytes(length, '\0');
+    if (length && infile->read(bytes.data(), length) != length)
+        return false;
+    value = infile->text.decode(std::move(bytes));
+    return true;
+}
+
 inline std::string read_string32(TAbstractFile* infile)
 {
-    std::string::size_type remaining = read_ulong(infile);
-    std::string text;
-    text.resize(remaining);
-    std::string::iterator dest = text.begin();
-    while (remaining > 0) {
-        enum { bufferSize = 512 };
-        char chunk[bufferSize];
-        std::string::size_type count = remaining < bufferSize ? remaining : bufferSize;
-        infile->read(chunk, count);
-        std::copy(chunk, chunk + count, dest);
-        dest += count;
-        remaining -= count;
-    }
-    return text;
+    std::string value;
+    read_map_text(infile, read_ulong(infile), value);
+    return value;
 }
 
 // The return value covers the string contents only. A failed length

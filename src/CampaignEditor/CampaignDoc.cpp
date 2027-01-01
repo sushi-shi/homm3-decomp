@@ -15,13 +15,10 @@
 #include "CampaignEditor/NewCampaignDlg.h"
 #include "Dialogs/Desktop.h"
 #include "Editor/RecentFiles.h"
-#include "Editor/TextCodePage.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
 
 using dialogs::FileQuestion;
-using dialogs::pathOfText;
-using dialogs::textOfPath;
 
 namespace {
 const char kMapsFolder[] = "Maps\\";
@@ -33,24 +30,9 @@ string getShownName(const string& pathName)
     return dialogs::shownPath(platform::systemPathOf(pathName));
 }
 
-// The name of a file as the system has it, and for a person to read.
-string getSystemName(const string& pathName)
-{
-    return pathName.substr(pathName.find_last_of("\\/") + 1);
-}
-
 string getFileName(const string& pathName)
 {
-    return textOfPath(getSystemName(pathName));
-}
-
-// The game path of a file by its name in the code page. Folders have such names
-// in Unicode, or in the same bytes if a program of the original's kind made the
-// file.
-string getPathIn(const string& folder, const string& name)
-{
-    const string inUnicode = folder + pathOfText(name);
-    return platform::fileExists(inUnicode.c_str()) ? inUnicode : folder + name;
+    return pathName.substr(pathName.find_last_of("\\/") + 1);
 }
 
 // what() begins with the path as it was given.
@@ -67,7 +49,7 @@ enum { kDefaultNewCampaignType = 1 };
 
 TCampaignDoc::TCampaignDoc(TRecentFiles* pRecentFiles)
     : _m_pRecentFiles(pRecentFiles), _m_pView(NULL), _m_bModified(false), _m_folder(kMapsFolder), _m_bNewCampaign(false),
-      _m_newOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType), _m_bCodePageKnown(false)
+      _m_newOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType)
 {
     onCommand(ID_FILE_SAVE, &TCampaignDoc::OnFileSave);
     onCommand(ID_FILE_SAVE_AS, &TCampaignDoc::OnFileSaveAs);
@@ -101,8 +83,6 @@ void TCampaignDoc::OnNewDocument()
     _m_version = _m_newOptions.m_version;
     _m_newOptions = TNewCampaignOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType);
     _m_pathName = string();
-    _m_bCodePageKnown = false;
-    useSystemCodePage();
     SetModifiedFlag(false);
 }
 
@@ -118,7 +98,7 @@ void TCampaignDoc::setFolderOf(const string& pathName)
     };
     const bool bInMaps = isSame(platform::systemPathOf(pathName.substr(0, nameStart)), platform::playersFolder(kMapsFolder))
                          || isSame(platform::systemPathOf(pathName),
-                                   platform::systemPathOf(getPathIn(kMapsFolder, getFileName(pathName))));
+                                   platform::systemPathOf(kMapsFolder + getFileName(pathName)));
     _m_folder = bInMaps ? kMapsFolder : pathName.substr(0, nameStart);
 }
 
@@ -155,7 +135,7 @@ optional<string> TCampaignDoc::promptCampaignFileName(FileQuestion::Purpose purp
 optional<string> TCampaignDoc::_promptTextFileName(FileQuestion::Purpose purpose) const
 {
     const dialogs::FileFilter filter = dialogs::filterOf(kTextFileFilterStr);
-    string name = _m_pathName.empty() ? kNewTitle : getSystemName(_m_pathName);
+    string name = _m_pathName.empty() ? kNewTitle : getFileName(_m_pathName);
     const size_t dot = name.rfind('.');
     if (dot != string::npos && name.size() - dot <= 4)
         name.erase(dot);
@@ -163,14 +143,11 @@ optional<string> TCampaignDoc::_promptTextFileName(FileQuestion::Purpose purpose
 }
 
 // Read a map file for a scenario. A map that cannot be a scenario is
-// reported and gives no map. The first map with letters of a code page gives
-// it to a campaign that had none, so that the campaign can hold their names.
+// reported and gives no map.
 auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const string& pathName)
 {
     try {
         auto_ptr<TCampaignScenarioMap> pMap = ::loadScenarioMap(pathName, _m_version);
-        if (!_m_bCodePageKnown)
-            _m_bCodePageKnown = useCodePageOf(pathName);
         pMap->m_fileName = getFileName(pathName);
         return pMap;
     } catch (const TCampaignScenarioMap::TCreateFailure& failure) {
@@ -196,19 +173,10 @@ void TCampaignDoc::setVersion(i32 newVersion)
     _m_version = newVersion;
 }
 
-// The messages about a campaign that cannot be opened have the names of its
-// maps, in its own code page.
 bool TCampaignDoc::OnOpenDocument(const string& pathName)
 {
-    const i32 codePage = dialogs::Desktop::current().codePage();
-    const bool bCodePageKnown = useCodePageOf(pathName);
-    if (!bCodePageKnown)
-        useSystemCodePage();
-    if (!_load(pathName)) {
-        dialogs::Desktop::current().setCodePage(codePage);
+    if (!_load(pathName))
         return false;
-    }
-    _m_bCodePageKnown = bCodePageKnown;
     SetModifiedFlag(false);
     return true;
 }
@@ -262,7 +230,7 @@ bool TCampaignDoc::_save()
 bool TCampaignDoc::_saveAs()
 {
     const optional<string> pathName = promptCampaignFileName(
-        FileQuestion::Purpose::Save, _m_pathName.empty() ? string(kNewTitle) + ".h3c" : getSystemName(_m_pathName));
+        FileQuestion::Purpose::Save, _m_pathName.empty() ? string(kNewTitle) + ".h3c" : getFileName(_m_pathName));
     if (!pathName)
         return false;
     setFolderOf(*pathName);
@@ -308,7 +276,7 @@ void TCampaignDoc::OnRefreshScenarioMaps()
         if (pMap == NULL)
             continue;
         const string fileName = pMap->m_fileName;
-        auto_ptr<TCampaignScenarioMap> pNewMap = loadScenarioMap(getPathIn(_m_folder, fileName));
+        auto_ptr<TCampaignScenarioMap> pNewMap = loadScenarioMap(_m_folder + fileName);
         if (pNewMap.get() != NULL) {
             pNewMap->m_fileName = fileName;
             _m_pCampaign->setScenarioMap(scenario, pNewMap);
@@ -325,7 +293,7 @@ void TCampaignDoc::OnExportScenarioMaps()
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;
-        const string pathName = getFolderToSave() + pathOfText(pMap->m_fileName);
+        const string pathName = getFolderToSave() + pMap->m_fileName;
         if (platform::fileExists(pathName.c_str())) {
             const TFormattedStdString prompt(kFileExistsFmtStr, getShownName(pathName).c_str());
             if (showMessage(prompt, dialogs::Buttons::YesNo) == IDNO)

@@ -2,7 +2,7 @@
 
 #include "Dialogs/Desktop.h"
 #include "Dialogs/Layout.h"
-#include "Dialogs/Unicode.h"
+#include "Platform/Utf8.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -40,22 +40,21 @@ Area placed(const Rect& rect, ImVec2 origin)
              { origin.x + scaled(rect.right()), origin.y + scaled(rect.bottom()) } };
 }
 
-std::string toUtf8(const std::string& bytes)
+std::string withLF(std::string text)
 {
-    std::string text = bytes;
     text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
-    return dialogs::toUtf8(text, Desktop::current().codePage());
+    return text;
 }
 
-std::string fromUtf8(const std::string& text)
+std::string withCRLF(const std::string& text)
 {
-    std::string bytes;
-    for (char byte : dialogs::fromUtf8(text, Desktop::current().codePage())) {
+    std::string lines;
+    for (char byte : text) {
         if (byte == '\n')
-            bytes += '\r';
-        bytes += byte;
+            lines += '\r';
+        lines += byte;
     }
-    return bytes;
+    return lines;
 }
 
 float widthOf(const std::string& utf8)
@@ -63,17 +62,16 @@ float widthOf(const std::string& utf8)
     return ImGui::GetFont()->CalcTextSizeA(fontHeight(), FLT_MAX, 0, utf8.data(), utf8.data() + utf8.size()).x;
 }
 
-void drawLine(const Area& area, const std::string& bytes, const TextStyle& style, i32 underlined)
+void drawLine(const Area& area, const std::string& text, const TextStyle& style, i32 underlined)
 {
-    const std::string text = toUtf8(bytes);
     const float x = area.from.x + std::max(0.0f, (area.width() - widthOf(text)) * style.align);
     const float y = area.from.y + (area.height() - fontHeight()) / 2;
     drawAt({ std::floor(x), std::floor(y) }, text, style, area.to.x);
     if (underlined == -1)
         return;
     const size_t place = static_cast<size_t>(underlined);
-    const float left = x + widthOf(toUtf8(bytes.substr(0, place)));
-    const float right = left + widthOf(toUtf8(bytes.substr(place, 1)));
+    const float left = x + widthOf(text.substr(0, place));
+    const float right = left + widthOf(text.substr(place, utf8::length(text.c_str() + place)));
     const float bottom = std::floor(y + fontHeight() * 0.86f);
     ImGui::GetWindowDrawList()->AddLine({ left, bottom }, { right, bottom }, style.color, g_scale);
 }

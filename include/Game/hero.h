@@ -7,6 +7,7 @@
 #include <string>
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 #include "adventureobjecttype.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
@@ -193,7 +194,7 @@ public:
     // lack this field, and campaign setup clears it for crossover heroes.
     i32 m_mapIdentifier;
     i8 playerOwner;
-    char name[kMaxHeroNameLength + 1];
+    std::string name;
     THeroClass hero_class;
     u8 portrait;
     i32 targetX;
@@ -762,15 +763,12 @@ inline bool hero::SpellIsAvailable(i32 spell) const
     return available_spells[spell];
 }
 
-// A hero in CTradeRequestMsg and CHeroUpdateMsg. The original sends the whole
-// object, 1170 bytes. A current std::string is larger than the 16 bytes of
-// Visual C++ 6.0's, so the record keeps those 16 bytes and leaves them zero.
-// The original reads that as an empty string. The receiver keeps its own copy
-// of the biography, which came with the map.
-//
-//   +------+----+--------+-----------+--------+
-//   | head | id | middle | biography |  tail  |
-//   +------+----+--------+-----------+--------+
+// Only save and network records have a 13-byte name field.
+using THeroNameRecord = char[kMaxHeroNameLength + 1];
+
+// A hero in CTradeRequestMsg and CHeroUpdateMsg. Keep both live strings
+// out of the 1170-byte packet. The name occupies its fixed field, and the
+// receiver keeps its own copy of the biography that came with the map.
 // A hero has private members, so C++ leaves offsetof to the compiler. All of
 // ours give the member's place.
 #pragma GCC diagnostic push
@@ -779,14 +777,18 @@ struct THeroRecord {
     enum { BIOGRAPHY_SIZE = 16 };
     u8 m_head[offsetof(hero, id)];
     THeroID id;
-    u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, id) - sizeof(THeroID)];
+    u8 m_identity[offsetof(hero, name) - offsetof(hero, id) - sizeof(THeroID)];
+    THeroNameRecord m_name;
+    u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, hero_class)];
     u8 m_biography[BIOGRAPHY_SIZE];
     u8 m_tail[sizeof(hero) - offsetof(hero, m_biography) - sizeof(MapText)];
 
     THeroRecord& operator=(const hero& source)
     {
         const u8* bytes = reinterpret_cast<const u8*>(&source);
-        memcpy(this, bytes, offsetof(hero, m_biography));
+        memcpy(this, bytes, offsetof(hero, name));
+        utf8::copy(m_name, source.name);
+        memcpy(m_middle, bytes + offsetof(hero, hero_class), sizeof(m_middle));
         memset(m_biography, 0, sizeof(m_biography));
         memcpy(m_tail, bytes + sizeof(hero) - sizeof(m_tail), sizeof(m_tail));
         return *this;
@@ -796,7 +798,9 @@ struct THeroRecord {
 inline hero& hero::operator=(const THeroRecord& record)
 {
     u8* bytes = reinterpret_cast<u8*>(this);
-    memcpy(bytes, &record, offsetof(hero, m_biography));
+    memcpy(bytes, &record, offsetof(hero, name));
+    name = record.m_name;
+    memcpy(bytes + offsetof(hero, hero_class), record.m_middle, sizeof(record.m_middle));
     memcpy(bytes + sizeof(hero) - sizeof(record.m_tail), record.m_tail, sizeof(record.m_tail));
     return *this;
 }

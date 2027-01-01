@@ -280,7 +280,6 @@ i32 game::GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos)
     i32 numMembers = iEndPos - iStartPos + 1;
     i32 numOthers = numMembers - (bYourSide != 0);
     i32 count;
-    char cTemp[100];
     if (bYourSide) {
         if (numOthers) {
             if (numOthers > 1)
@@ -291,9 +290,7 @@ i32 game::GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos)
             for (i = iStartPos; i <= iEndPos; i++) {
                 if (i != iThisSetupPos) {
                     count++;
-                    sprintf(cTemp, "%s", gColors[sSetup.color[i]]);
-                    cTemp[0] = toupper(cTemp[0]);
-                    strcat(rText, cTemp);
+                    strcat(rText, gColors[sSetup.color[i]]);
                     if (count < numOthers - 1)
                         strcat(rText, ", ");
                     else if (count < numOthers)
@@ -311,9 +308,7 @@ i32 game::GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos)
         count = 0;
         for (i = iStartPos; i <= iEndPos; i++) {
             count++;
-            sprintf(cTemp, "%s", gColors[sSetup.color[i]]);
-            cTemp[0] = toupper(cTemp[0]);
-            strcat(rText, cTemp);
+            strcat(rText, gColors[sSetup.color[i]]);
             if (count < numOthers - 1)
                 strcat(rText, ", ");
             else if (count < numOthers)

@@ -2518,7 +2518,7 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                              i32 mapVersion)
 {
     i32 count;
-    char tempText[100] = { 0 };
+    std::string name;
     i32 x;
     bool customName;
     bool customExperience;
@@ -2539,11 +2539,8 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     const bool isRandomHero = HeroID == eHeroNone;
 
     customName = read_char(infile) != 0;
-    if (customName) {
-        count = read_long(infile);
-        infile->read(tempText, count);
-        tempText[count] = 0;
-    }
+    if (customName)
+        name = read_string32(infile);
 
     // Only Shadow of Death has a separate flag for custom experience.
     // Campaigns ignore experience below the lowest starting roll.
@@ -2592,7 +2589,7 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     if (customName) {
         hero_data->bCustomName = true;
-        strcpy(hero_data->Name, tempText);
+        hero_data->Name = name;
     }
 
     if (customExperience) {
@@ -2765,19 +2762,6 @@ i32 NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     if (count < sizeof(padding2))
         return -1;
     return 0;
-}
-
-// Never called.
-// Map readers use NewSMapHeader::readString. This helper leaks its buffer.
-std::string read_string(TAbstractFile* infile)
-{
-    i32 length = read_long(infile);
-    if (length <= 0)
-        return std::string("");
-    char* buffer = new char[length + 1];
-    infile->read(buffer, length);
-    buffer[length] = 0;
-    return std::string(buffer);
 }
 
 i32 NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)

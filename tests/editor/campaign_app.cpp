@@ -688,6 +688,22 @@ void editCampaign(const TOpenCampaign& shipped, i32 button, std::map<std::string
     checkSame(shipped.m_name, save(expected, doc.getVersion()), save(loaded.first, loaded.second));
 }
 
+void testRecentFiles()
+{
+    CampaignEditorSettings settings("recent-test.toml");
+    std::vector<std::string> paths = { "", std::string(4096, 'a'), "one.h3c", "two.h3c", "three.h3c" };
+    settings.recentFiles.set(paths);
+    paths.resize(TRecentFiles::kMaxFiles);
+    TRecentFiles recent(settings);
+    check(recent.getFiles() == paths, "only the file count limits the recent list");
+
+    recent.add("Maps/Café.h3c");
+    recent.add("Maps/Caf\xe9.h3c");
+    CampaignEditorSettings next("recent-test.toml");
+    check(next.recentFiles.get() == recent.getFiles() && recent.getFiles().front() == "Maps/Café.h3c",
+          "only the UTF-8 path is remembered, with exactly its original spelling");
+}
+
 void testEdits(const std::string& dataFolder)
 {
     for (const i32 button : { IDOK, IDCANCEL }) {
@@ -960,8 +976,7 @@ void testCommands(const std::string& dataFolder)
                size_t{ 3 }, "the next start knows the recent files");
 }
 
-// A campaign in Russian: its code page tells the name of a map's file, which the
-// folder has in Unicode.
+// The imported campaign names its scenario in Russian.
 void testRussian()
 {
     const std::string maps = platform::gamePathOf(platform::playersFolder("Maps")) + "/";
@@ -983,11 +998,11 @@ void testRussian()
     TCampaignEditorApp app{ TEditorPictures() };
     TCampaignDoc& doc = app.getDocument();
     app.OpenDocumentFile(maps + "Russian.h3c");
-    checkEqual(desktop.codePage(), 1251, "the campaign's letters tell its code page");
+    checkEqual(doc.getCampaign()->getName(), "Поход", "the campaign name is UTF-8");
     script.thenDesktop([&](Desktop&) { app.getMainFrame().command(ID_FILE_REFRESH_SCENARIO_MAPS); });
     script.thenDesktop([&](Desktop&) {
         check(doc.IsModified(), "the map is found and read again");
-        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, mapName, "and has its name");
+        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, "Карта.h3m", "and has its UTF-8 name");
         app.getMainFrame().close();
     });
     app.Run();
@@ -1019,11 +1034,7 @@ i32 main(i32 argc, char** argv)
         testForeignValues(dataFolder);
     } else if (kind == "edits") {
         testEdits(dataFolder);
-        CampaignEditorSettings settings;
-        std::vector<std::string> paths = { "", std::string(4096, 'a'), "one.h3c", "two.h3c", "three.h3c" };
-        settings.recentFiles.set(paths);
-        paths.resize(TRecentFiles::kMaxFiles);
-        check(TRecentFiles(settings).getFiles() == paths, "only the file count limits the recent list");
+        testRecentFiles();
     } else if (kind == "commands") {
         testCommands(dataFolder);
         testRussian();

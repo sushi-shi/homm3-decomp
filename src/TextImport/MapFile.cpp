@@ -1,6 +1,6 @@
 // Reads what the file of a map or a campaign says about its texts
-// (mapcodepage.h). It needs no language, so the editors have it too.
-#include "platform.h"
+// and delivers UTF-8 fields to all three programs.
+#include <iterator>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,11 +11,11 @@
 #include "Platform/OpenFile.h"
 #include "Platform/Report.h"
 #include "Game/GameSettings.h"
+#include "Platform/Utf8.h"
 
-#include "mapcodepage.h"
+#include "TextImport/MapFile.h"
 
-#include "codepage.h"
-#include "resourcemanager.h"
+#include "TextImport/Encoding.h"
 
 namespace language {
 namespace maptext {
@@ -173,11 +173,13 @@ void TMapFile::collect(const std::string& plain, std::vector<std::string>& forei
         // The game keeps a string up to a NUL.
         if (!end || (end < length && text[end]))
             continue;
-        originals.insert(markOf(text, end));
-        // Bits that stand for creatures or cells are no letters.
-        std::string whole(text, end);
-        if (high && end == length && length > 3 && whole.find("\xff\xff") == std::string::npos)
-            foreign.push_back(whole);
+        const auto mark = markOf(text, end);
+        originals.emplace(mark, mark);
+        if (high && end == length) {
+            std::string field(text, end);
+            if (!utf8::valid(field.c_str()))
+                foreign.push_back(std::move(field));
+        }
     }
 }
 
@@ -189,80 +191,158 @@ void TMapFile::read(const std::string& from, const std::string& name)
     stamp = stampOf(path) + stampOf(besidePath);
     std::string data;
     there = readWhole(path, data);
-    if (!there) {
-        // The game's own campaigns lie in its archives.
-        LODFile* resource = ResourceManager::PointToBitmapResource(name.c_str());
-        if (resource) {
-            data.resize(ResourceManager::GetBitmapResourceSize(name.c_str()));
-            if (!data.empty())
-                ResourceManager::ReadFromResource(resource, &data[0], data.size());
-            there = true;
-        }
-    }
-    std::vector<std::string> foreign;
+    readWhole(besidePath, beside);
+    readData(data, name);
+}
+
+static i32 catalogPage(const std::string& line, std::string& language)
+{
+    const auto tab = line.find('\t', 4);
+    if (tab == std::string::npos)
+        return 0;
+    language = line.substr(4, tab - 4);
+    const i32 page = atoi(line.c_str() + tab);
+    return codepage::isKnown(page) ? page : 0;
+}
+
+bool readMapLine(const std::string& line, std::string& language)
+{
+    return catalogPage(line, language) != 0;
+}
+
+static i32 pageNamedIn(const std::string& catalog)
+{
+    const auto at = catalog.find("\nmap\t") + 1;
+    std::string language;
+    return at ? catalogPage(catalog.substr(at, catalog.find('\n', at) - at), language) : 0;
+}
+
+void TMapFile::readData(const std::string& data, const std::string& name)
+{
+    std::vector<std::string> fields;
     u32 at = 0;
     while (at < data.size()) {
         std::string plain;
         bool good = nextStream(data, at, plain);
         if (at >= data.size())
             readSection(name, plain);
-        collect(plain, foreign);
+        collect(plain, fields);
         if (!good)
             break;
     }
-    readWhole(besidePath, beside);
-    plainLetters = foreign.empty();
-    detected = codepage::detect(foreign, why);
-
-    chosen = gameSettings().mapCodePages.get(platform::fileNameForText(lowerCase(name))).value_or(0);
-}
-
-bool readMapLine(const std::string& line, std::string& language, i32& codePage)
-{
-    const std::string::size_type tab = line.find('\t', 4);
-    if (tab == std::string::npos)
-        return false;
-    language = line.substr(4, tab - 4);
-    codePage = atoi(line.c_str() + tab);
-    return codepage::isKnown(codePage);
-}
-
-i32 TMapFile::codePage(i32 named, i32 otherwise, EMapCodePage& source) const
-{
-    if (named) {
-        source = MAP_CODE_PAGE_NAMED;
-        return named;
+    page = pageNamedIn(section);
+    if (!page)
+        page = pageNamedIn(beside);
+    if (fields.empty())
+        return;
+    if (page) {
+        source = Source::Named;
+    } else {
+        if (!name.empty())
+            chosen = gameSettings().choices.get(lowerCase(name)).value_or(0);
+        std::string why;
+        if (chosen) {
+            page = chosen;
+            source = Source::Chosen;
+            why = "chosen by the player";
+        } else {
+            // Short fields and binary flags are poor samples for detection.
+            std::vector<std::string> samples;
+            for (const auto& text : fields)
+                if (text.size() > 3 && text.find("\xff\xff") == std::string::npos)
+                    samples.push_back(text);
+            page = codepage::detect(samples, why);
+            source = page ? Source::Detected : Source::Unknown;
+            if (!page)
+                page = codepage::systemDefault();
+        }
+        if (!name.empty()) {
+            const std::string message = name + ": code page " + std::to_string(page) + ": " + why;
+            platform::noteOnce(message.c_str(), message.c_str());
+        }
     }
-    if (plainLetters) {
-        source = MAP_CODE_PAGE_NONE;
-        return 0;
+    for (const auto& field : fields) {
+        const auto text = codepage::decode(field, page);
+        originals[markOf(field.data(), field.size())] = markOf(text.data(), text.size());
     }
-    if (chosen) {
-        source = MAP_CODE_PAGE_CHOSEN;
-        return chosen;
+}
+
+static constexpr struct {
+    i32 page;
+    const char* label;
+} choices[] = {
+    {codepage::CENTRAL_EUROPE, "1250  Ąčę"},
+    {codepage::CYRILLIC, "1251  Абв"},
+    {codepage::WESTERN, "1252  Äéñ"},
+    {codepage::SIMPLIFIED_CHINESE, "936  汉字"},
+    {codepage::TRADITIONAL_CHINESE, "950  漢字"},
+    {0, ""}
+};
+
+std::string TMapFile::importLabel() const
+{
+    if (source == Source::Utf8 || source == Source::Named)
+        return {};
+    for (const auto& choice : choices)
+        if (choice.page == page)
+            return std::string(choice.label) + (source == Source::Unknown ? " ?" : "");
+    return {};
+}
+
+void TMapFile::selectNext(const std::string& name) const
+{
+    u32 next = 0;
+    while (choices[next].page && choices[next].page != chosen)
+        ++next;
+    do
+        next = (next + 1) % std::size(choices);
+    while (choices[next].page == page);
+    auto& settings = gameSettings();
+    settings.choices.set(lowerCase(name), choices[next].page);
+    settings.save();
+}
+
+}
+}
+
+namespace textimport {
+
+MapSettings::MapSettings(const char* fileName)
+    : Settings(fileName),
+      choices(numberTable("map_code_pages", "arrogance.h3m", codepage::CYRILLIC, [](i32 page) {
+          return !page || (page != codepage::UTF8 && codepage::isKnown(page));
+      }))
+{
+}
+
+Map Map::fromData(const std::string& data)
+{
+    language::maptext::TMapFile file;
+    file.readData(data, {});
+    Map text;
+    text.m_source = file.page;
+    return text;
+}
+
+std::string Map::decode(std::string bytes) const
+{
+    const auto nul = bytes.find('\0');
+    if (nul != std::string::npos)
+        bytes.resize(nul);
+    if (utf8::valid(bytes.c_str()))
+        return bytes;
+    if (!m_source && !m_path.empty()) {
+        language::maptext::TMapFile file;
+        file.read(m_path, m_path.substr(m_path.find_last_of("/\\") + 1));
+        m_source = file.page;
     }
-    source = detected ? MAP_CODE_PAGE_DETECTED : MAP_CODE_PAGE_UNKNOWN;
-    return detected ? detected : otherwise;
-}
-
-// The page that a .lang text names, or 0.
-static i32 pageNamedIn(const std::string& catalog)
-{
-    const std::string::size_type at = catalog.find("\nmap\t") + 1;
-    std::string language;
-    i32 codePage;
-    return at && readMapLine(catalog.substr(at, catalog.find('\n', at) - at), language, codePage) ? codePage : 0;
-}
-
-}
-
-i32 CodePageOfFile(const std::string& path, const std::string& name)
-{
-    maptext::TMapFile file;
-    file.read(path, name);
-    const i32 named = maptext::pageNamedIn(file.section);
-    EMapCodePage source;
-    return file.codePage(named ? named : maptext::pageNamedIn(file.beside), 0, source);
+    if (!m_source) {
+        std::string why;
+        m_source = codepage::detect({bytes}, why);
+        if (!m_source)
+            m_source = codepage::systemDefault();
+    }
+    return codepage::decode(bytes, m_source);
 }
 
 }

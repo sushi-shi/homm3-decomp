@@ -14,12 +14,12 @@ any number of languages, and the maps of the game have theirs in the
 
 ## In the game
 
-The bytes of a map never change. The loaded map, a saved game and the messages
-of a network game hold the author's texts, so a save works in any language and
-in the original game, and players of one network game can each read another
-language. [MapText](../include/Game/maptext.h) looks a translation up at the
-moment a text is shown, which makes a switch of the language in a running or a
-loaded game change the map's texts too.
+Playing a map leaves its file untouched. The importer converts the author's
+text to UTF-8 before play. [MapText](../include/Game/maptext.h) looks up
+translations when it shows the text, so players can change languages during
+a game and each player in a network game can read a different language.
+Saves and network messages carry the UTF-8 originals. Fixed-width fields
+such as hero names keep as many whole characters as fit.
 
 ```text
    the text of the map
@@ -155,33 +155,37 @@ and never look further. Tried on a map and a campaign with nine languages:
 
 ## The code page of a map
 
-A map says nowhere in which code page its author wrote. The game takes, in this
-order:
+New map and campaign text is UTF-8. The game and both editors share
+[TextImport](../src/TextImport/MapFile.cpp). It reads the byte length on
+disk and returns a UTF-8 string to the caller. A field that is already
+valid UTF-8 passes through unchanged, even if other fields need conversion.
+There is no way to distinguish a valid UTF-8 field from old bytes that
+happen to make the same sequence. UTF-8 wins in that case.
 
-1. the page that the map's section or `NAME.lang` names;
-2. the page the player chose. Under the title of a scenario whose text
-   has letters outside ASCII, a button shows the page with some of its letters
-   (`1251  Абв`); each press shows the next one. The choice is kept for the
-   file's name in `[map_code_pages]` in `settings.toml`;
-3. the page that the letters point to ([codepage.cpp](../src/ResourceManager/codepage.cpp)):
-   the character pairs of a Chinese page, runs of Cyrillic letters, the
-   letters that only Polish or only Czech has, or those of Western Europe;
-4. otherwise the page of the selected language, and the button has a question
-   mark: `1252  Äéñ ?`.
+For a field that needs conversion, the importer uses the first available
+source in this order.
 
-The [editors](editors.md#other-languages) take the same page
-([mapcodepage.h](../include/Game/mapcodepage.h)), but for step 4 that of the
-system's language.
+1. The map's embedded catalog or adjacent `NAME.lang` can declare the
+   original encoding. `65001` means UTF-8.
+2. The scenario list can offer a button for ambiguous maps. Each press
+   cycles the import choice and reloads the header. The choice is kept
+   by map filename in `[map_code_pages]` in `settings.toml`.
+3. [Encoding.cpp](../src/TextImport/Encoding.cpp) looks for Chinese
+   character pairs, runs of Cyrillic letters, and distinctive letters of
+   Central and Western European languages.
+4. The system language supplies the default when there is too little
+   evidence. A question mark on the button indicates this case.
 
-The log says which page a map got and why, for 3 and 4: `code page 1251: 537 of
-546 letters stand beside another`. On 1,114 maps of eight releases no page was
-wrong; 31 with one or two such letters were left open.
+The importer supports the Western, Central European, Cyrillic and Chinese
+releases (1252, 1250, 1251, 936 and 950). It logs automatic choices. An
+unreadable character becomes U+FFFD. Conversion is independent of the
+installed language packs and of a later language switch.
 
-A letter that the selected language's fonts lack is drawn with those of an
-installed language that has it. `letters=` of each pack lists what its fonts
-draw, as Polish and Czech share a code page but not a set of letters. In the
-game's strings such a letter is a byte 0x11 to 0x15 for the page and then
-its one or two bytes ([charset.h](../include/ResourceManager/charset.h)).
+A catalog identifies an original by the fingerprint of its bytes on disk.
+The importer pairs that fingerprint with the one of the decoded field. The
+game can therefore look up a translation using only its UTF-8 original.
+When an editor rewrites an old field as UTF-8, its on-disk fingerprint
+changes. Extract the catalog again after saving the file.
 
 ## The game's own maps
 

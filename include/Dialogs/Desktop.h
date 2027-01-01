@@ -72,10 +72,6 @@ public:
 
     Painter& painter() { return m_painter; }
     const Resources& resources() const { return m_resources; }
-    // The code page of all texts, 1252 until the program says another.
-    i32 codePage() const { return m_codePage; }
-    void setCodePage(i32 number) { m_codePage = number; }
-
     // The words on the buttons of sheets and message boxes.
     struct Words {
         std::string ok = "OK";
@@ -149,7 +145,6 @@ private:
     Painter& m_painter;
     const Resources& m_resources;
     Desktop* m_previous;
-    i32 m_codePage = 1252;
     Words m_words;
     MainWindow* m_mainWindow = nullptr;
     std::vector<Dialog*> m_dialogs;

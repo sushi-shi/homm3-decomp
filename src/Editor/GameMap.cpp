@@ -19,6 +19,7 @@
 #include "artifact.h"
 #include "herotraits.h"
 #include "Platform/Random.h"
+#include "Platform/Utf8.h"
 #include "Editor/Array.h"
 #include "Editor/BitsetIterator.h"
 #include "Editor/BlackBox.h"
@@ -367,7 +368,8 @@ public:
     static const TObjectFactory* _s_pObjectFactory;
 
     _TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer);
-    _TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion);
+    _TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion,
+           const textimport::Map& text);
     ~_TImpl();
 
     void importText(istream* pIStream);
@@ -1073,23 +1075,22 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // cells, the object types and the objects (a town's visiting hero follows
 // it at its location), the timed events, then the players, teams,
 // conditions and the heroes the edition and the map leave available.
-TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion)
+TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion,
+           const textimport::Map& text)
     : _m_pClient(pClient), _m_version(version)
 {
     assert(_m_pClient != NULL);
     assert(pStreamBuf != NULL);
-    TRawIStream stream(pStreamBuf);
+    TRawIStream stream(pStreamBuf, text);
     TGameMapHeader header(stream, fileVersion);
     readMapReserved(stream);
     _m_size = TSize(find(_s_akDimension, _s_akDimension + s_kNumSizes, header.m_dimension) - _s_akDimension);
     assert((i32)_m_size >= (i32)0 && (i32)_m_size < (i32)s_kNumSizes);
     _m_bTwoLayer = header.m_bTwoLayer;
     _m_pProperties->m_name = header.m_name;
-    if (_m_pProperties->m_name.size() > s_kMaxNameLen)
-        _m_pProperties->m_name.erase(s_kMaxNameLen);
+    utf8::truncate(_m_pProperties->m_name, s_kMaxNameLen);
     _m_pProperties->m_desc = header.m_desc;
-    if (_m_pProperties->m_desc.size() > s_kMaxDescLen)
-        _m_pProperties->m_desc.erase(s_kMaxDescLen);
+    utf8::truncate(_m_pProperties->m_desc, s_kMaxDescLen);
     _m_pProperties->m_difficulty = TDifficulty(header.m_difficulty);
     _m_pProperties->m_maxHeroLevel = header.m_maxHeroLevel;
     for (map<i32, TGameMapHeader::TCustomHero>::const_iterator pCustomHero = header.m_customHeroes.begin();
@@ -1257,7 +1258,7 @@ TGameMap::_TImpl::~_TImpl()
 
 void TGameMap::_TImpl::setName(const string& newName)
 {
-    assert(newName.size() <= s_kMaxNameLen);
+    assert(utf8::count(newName) <= s_kMaxNameLen);
     assert(newName.find('\n') == std::string::npos);
     assert(newName.find('\t') == std::string::npos);
     _m_pProperties->m_name = newName;
@@ -1265,7 +1266,7 @@ void TGameMap::_TImpl::setName(const string& newName)
 
 void TGameMap::_TImpl::setDesc(const string& newDesc)
 {
-    assert(newDesc.size() <= s_kMaxDescLen);
+    assert(utf8::count(newDesc) <= s_kMaxDescLen);
     assert(newDesc.find('\t') == std::string::npos);
     _m_pProperties->m_desc = newDesc;
 }
@@ -2401,8 +2402,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
     if (line != kSectionStart + kMapNameStr + kSectionEnd)
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (line.size() > s_kMaxNameLen)
-        line.erase(s_kMaxNameLen);
+    utf8::truncate(line, s_kMaxNameLen);
     replace(line.begin(), line.end(), '\t', ' ');
     setName(line);
     getline(*pIStream, line);
@@ -2412,8 +2412,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
     if (line != kSectionStart + kMapDescriptionStr + kSectionEnd)
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (line.size() > s_kMaxDescLen)
-        line.erase(s_kMaxDescLen);
+    utf8::truncate(line, s_kMaxDescLen);
     replace(line.begin(), line.end(), '\t', '\n');
     setDesc(line);
     getline(*pIStream, line);
@@ -2480,8 +2479,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
                     if (line != string(kNameStr) + ':')
                         throw TImportTextFailure();
                     getline(*pIStream, line);
-                    if (line.size() > THeroPrototype::s_kMaxNameLen)
-                        line.erase(THeroPrototype::s_kMaxNameLen);
+                    utf8::truncate(line, THeroPrototype::s_kMaxNameLen);
                     replace(line.begin(), line.end(), '\t', ' ');
                     if (_isspace(line))
                         throw TImportTextFailure();
@@ -3792,8 +3790,9 @@ TGameMap::TGameMap(TClient* pClient, EGameVersion version, TSize size, bool bTwo
 {
 }
 
-TGameMap::TGameMap(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion)
-    : _m_pImpl(_TImpl(pClient, version, pStreamBuf, fileVersion))
+TGameMap::TGameMap(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion,
+           const textimport::Map& text)
+    : _m_pImpl(_TImpl(pClient, version, pStreamBuf, fileVersion, text))
 {
 }
 

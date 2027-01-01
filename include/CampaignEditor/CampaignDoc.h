@@ -93,8 +93,6 @@ private:
         i32 m_type;
     };
     TNewCampaignOptions _m_newOptions;
-    // Whether the campaign or one of its maps told the code page of the texts.
-    bool _m_bCodePageKnown;
 };
 
 #endif

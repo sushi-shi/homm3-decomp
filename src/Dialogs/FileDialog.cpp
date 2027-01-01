@@ -1,8 +1,8 @@
 #include "Dialogs/FileDialog.h"
+#include "Platform/Utf8.h"
 
 #include "Dialogs/Desktop.h"
 #include "Dialogs/Layout.h"
-#include "Dialogs/Unicode.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -128,16 +128,14 @@ public:
             m_filter.add(filter.text);
         m_filter.select(0);
         m_filter.show(!m_question.filters.empty());
-        m_name.setText(textOfPath(m_question.name));
+        m_name.setText(m_question.name);
         fill();
         m_name.focus();
     }
 
     void onOK() override
     {
-        // The name to begin with may have letters that the code page lacks.
-        const std::string name = m_name.text();
-        const fs::path typed = fs::u8path(name == textOfPath(m_question.name) ? m_question.name : pathOfText(name));
+        const fs::path typed = fs::u8path(m_name.text());
         const fs::path path = !m_item.empty() ? m_item : typed.empty() ? fs::path() : m_folder / typed;
         if (path.empty())
             return;
@@ -200,7 +198,7 @@ private:
     void fill()
     {
         const bool isTop = isInPage() && place(m_folder);
-        control(kFolderId).setText(isTop ? place(m_folder)->name : textOfPath(m_folder.u8string()));
+        control(kFolderId).setText(isTop ? place(m_folder)->name : m_folder.u8string());
         m_items.clear();
         m_item.clear();
         std::vector<fs::path> folders;
@@ -210,17 +208,16 @@ private:
         std::error_code error;
         for (fs::directory_iterator at(m_folder, error), end; !error && at != end; at.increment(error)) {
             const std::string name = at->path().filename().u8string();
-            if (name[0] == '.')
+            if (name[0] == '.' || !utf8::valid(name.c_str()))
                 continue;
             if (isFolder(at->path()))
                 folders.push_back(at->path());
             else if (hasExtension(name, extension))
                 files.push_back(at->path());
         }
-        const i32 codePage = Desktop::current().codePage();
         for (std::vector<fs::path>* paths : { &folders, &files })
-            std::sort(paths->begin(), paths->end(), [codePage](const fs::path& left, const fs::path& right) {
-                return comesBefore(textOfPath(left.filename().u8string()), textOfPath(right.filename().u8string()), codePage);
+            std::sort(paths->begin(), paths->end(), [](const fs::path& left, const fs::path& right) {
+                return comesBefore(left.filename().u8string(), right.filename().u8string());
             });
         m_list.clear();
         if (m_folder.has_relative_path() && !isTop) {
@@ -234,11 +231,11 @@ private:
             m_items.push_back(other);
         }
         for (const fs::path& folder : folders) {
-            m_list.add("[" + textOfPath(folder.filename().u8string()) + "]");
+            m_list.add("[" + folder.filename().u8string() + "]");
             m_items.push_back(folder);
         }
         for (const fs::path& file : files) {
-            m_list.add(textOfPath(file.filename().u8string()));
+            m_list.add(file.filename().u8string());
             m_items.push_back(file);
         }
     }
@@ -259,8 +256,7 @@ private:
     fs::path m_folder;
     fs::path m_path;
     std::vector<fs::path> m_items;
-    // The one selected in the list, which OK takes until a name is typed. The
-    // name shown may lack letters of the code page.
+    // Use the selection until the player types a name.
     fs::path m_item;
     List& m_list = get<List>(kListId);
     Edit& m_name = get<Edit>(kNameId);
@@ -275,20 +271,10 @@ FileFilter filterOf(const std::string& text)
     return { text.substr(0, end), text.substr(end + 2) };
 }
 
-std::string textOfPath(const std::string& path)
-{
-    return fromUtf8(path, Desktop::current().codePage());
-}
-
-std::string pathOfText(const std::string& text)
-{
-    return toUtf8(text, Desktop::current().codePage());
-}
-
 std::string shownPath(const std::string& path)
 {
     const bool isInPage = Desktop::current().painter().isInPage();
-    return textOfPath(isInPage ? fs::u8path(path).filename().u8string() : path);
+    return isInPage ? fs::u8path(path).filename().u8string() : path;
 }
 
 std::optional<std::string> askForFile(const FileQuestion& question)
@@ -328,7 +314,7 @@ std::optional<std::string> ownFile(const std::string& path, const std::string& f
     const fs::path file = fs::u8path(path);
     const fs::path own = fs::u8path(folder) / file.filename();
     if (isThere(own)) {
-        if (!mayReplace(own, textOfPath(file.filename().u8string())))
+        if (!mayReplace(own, file.filename().u8string()))
             return std::nullopt;
         Desktop::current().setReplacedFile(own.u8string());
     }

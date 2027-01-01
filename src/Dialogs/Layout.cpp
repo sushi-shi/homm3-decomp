@@ -1,13 +1,13 @@
 #include "Dialogs/Layout.h"
 
-#include "Platform/CodePages.h"
+#include "Platform/Utf8.h"
 
 #include <algorithm>
 
 namespace dialogs {
 namespace {
 
-// The capital of a letter of the languages of the code pages 1250 to 1252.
+// The Latin and Cyrillic letters used for list navigation and mnemonics.
 u32 capital(u32 letter)
 {
     if ((letter >= 'a' && letter <= 'z') || (letter >= 0xE0 && letter <= 0xFE && letter != 0xF7)
@@ -30,12 +30,15 @@ u32 capital(u32 letter)
 
 // The text's letters for the order of a list, as Windows sorts words:
 // without the hyphens and apostrophes inside them.
-std::vector<u32> sortKey(const std::string& text, i32 codePage)
+std::vector<u32> sortKey(const std::string& text)
 {
     std::vector<u32> key;
-    for (char byte : text)
-        if (byte != '-' && byte != '\'')
-            key.push_back(capital(platform::characterOfByte(codePage, static_cast<u8>(byte))));
+    const char* at = text.c_str();
+    while (*at) {
+        const u32 letter = utf8::next(at);
+        if (letter != '-' && letter != '\'')
+            key.push_back(capital(letter));
+    }
     return key;
 }
 
@@ -120,9 +123,10 @@ std::string captionShowing(const std::string& text)
 i32 mnemonicOf(const std::string& text)
 {
     const Caption caption = captionOf(text);
-    return caption.underlined == -1 ? 0
-                                    : upperCase(static_cast<u8>(caption.text[static_cast<size_t>(caption.underlined)]),
-                                                Desktop::current().codePage());
+    if (caption.underlined < 0)
+        return 0;
+    const char* at = caption.text.c_str() + caption.underlined;
+    return upperCase(utf8::next(at));
 }
 
 std::vector<std::string> breakLines(const std::string& text, i32 width)
@@ -163,17 +167,15 @@ std::vector<Misfit> misfits(const Dialog& dialog)
     return found;
 }
 
-i32 upperCase(i32 character, i32 codePage)
+i32 upperCase(i32 character)
 {
-    const u32 unicode = platform::characterOfByte(codePage, static_cast<u8>(character));
-    const i32 byte = platform::byteOfCharacter(codePage, capital(unicode));
-    return byte ? byte : character;
+    return capital(character);
 }
 
-bool comesBefore(const std::string& left, const std::string& right, i32 codePage)
+bool comesBefore(const std::string& left, const std::string& right)
 {
-    const std::vector<u32> leftKey = sortKey(left, codePage);
-    const std::vector<u32> rightKey = sortKey(right, codePage);
+    const std::vector<u32> leftKey = sortKey(left);
+    const std::vector<u32> rightKey = sortKey(right);
     return leftKey == rightKey ? left < right : leftKey < rightKey;
 }
 

@@ -22,7 +22,6 @@
 #include "Editor/ProgramPictures.h"
 #include "Editor/resource.h"
 #include "Editor/SplashWnd.h"
-#include "Editor/TextCodePage.h"
 #include "Editor/Tile.h"
 
 namespace {
@@ -131,8 +130,6 @@ bool TMapEditorApp::_loadDocument(const std::string& pathName)
 {
     try {
         _m_document.OnOpenDocument(pathName);
-        if (!useCodePageOf(pathName))
-            useSystemCodePage();
         return true;
     } catch (const TFileFailure& e) {
         showFileFailure(pathName, e);

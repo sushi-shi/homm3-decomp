@@ -13,7 +13,6 @@ void SRand(i32 iSeed);
 i32 SRandom(i32 iLower, i32 iUpper);
 void SetDefaultCombatOptions();
 void ReadPrefs();
-void ReadPlayerName();
 void WritePrefs();
 std::string format_string(const char* format, ...);
 u32 get_available_disk_space();

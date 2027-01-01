@@ -3,6 +3,7 @@
 // written from Shadow of Death on; a Restoration of Erathia map keeps 300
 // characters of the message.
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 
 #include <assert.h>
 #include <algorithm>
@@ -47,8 +48,8 @@ void TTimedEvent::read(TRawIStream* pIStream, i32 version)
     *pIStream >> text;
     setName(text);
     *pIStream >> text;
-    if (version <= akMapFileVersion[GAME_VERSION_ROE] && text.size() > s_kMaxMessageLen)
-        text.erase(s_kMaxMessageLen);
+    if (version <= akMapFileVersion[GAME_VERSION_ROE])
+        utf8::truncate(text, s_kMaxMessageLen);
     setMessage(text);
     *pIStream >> _m_resourceQuantities;
     u8 players;
@@ -83,8 +84,8 @@ void TTimedEvent::importText(std::istream* pIStream, EGameVersion version)
     if (line != std::string(kMessageStr) + ':')
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (version == GAME_VERSION_ROE && line.size() > s_kMaxMessageLen)
-        line.erase(s_kMaxMessageLen);
+    if (version == GAME_VERSION_ROE)
+        utf8::truncate(line, s_kMaxMessageLen);
     replace(line.begin(), line.end(), '\t', '\n');
     setMessage(line);
 }

@@ -47,7 +47,7 @@ u32 numberAt(const std::string& data, size_t at);
 bool splitMembers(const std::string& data, std::vector<TMember>& members);
 
 // Compare two files member by member: as many, each with the same bytes when
-// unpacked, and the maps also with the same bytes as they are.
+// unpacked except for text imported as UTF-8. Embedded maps stay byte-for-byte identical.
 bool checkSame(const std::string& name, const std::string& original, const std::string& saved);
 
 typedef std::pair<TCampaign, i32> TLoadedCampaign;

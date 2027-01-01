@@ -1,13 +1,12 @@
 // Language packs (docs/localization.md). A pack is a folder of the
 // languages folder, beside the game's Data folder or in the player's:
 //
-//     languages\ru\pack.ini       its format, name, code page and origin
+//     languages\ru\pack.ini       its format, name, glyphs and origin
 //     languages\ru\lang.lod       the members its release localized
 //     languages\ru\messages.mo   the release's text for the messages compiled
 //                                 into the game, by their codes (messages.h)
 //     languages\ru\untranslated.txt   the messages it has no text for, and why
-//     languages\zh\characters.bin the characters and glyphs of a
-//                                 double-byte code page (charset.h)
+//     languages\zh\characters.bin the wide glyphs (charset.h)
 //     languages\ru\maps\        the release's texts of the game's maps and
 //                                 campaigns (maptext.cpp)
 //
@@ -23,11 +22,11 @@
 #include <string>
 #include <vector>
 
+#include "Platform/Utf8.h"
 #include "platform.h"
 #include "Platform/File.h"
 #include "Game/GameSettings.h"
 #include "Platform/Folder.h"
-#include "Platform/Keyboard.h"
 #include "Platform/Report.h"
 
 #include "language.h"
@@ -38,7 +37,6 @@
 #include "advmgr.h"
 #include "artifact.h"
 #include "charset.h"
-#include "codepage.h"
 #include "creaturetype.h"
 #include "events.h"
 #include "font.h"
@@ -74,23 +72,21 @@ struct TLanguagePack {
     // The release's text entry (inputManager::AsciiConvert): its scan code
     // table, its Shift cases and Buka's keyboard table. Empty for a
     // release that types as the English one.
-    std::vector<i16> scanCodes;
+    std::vector<i32> scanCodes;
     std::map<i32, TShiftCase> shiftCases;
-    std::string keyboard;
+    std::vector<i32> keyboard;
     // Read once and kept: the game holds pointers into the text.
     MessageCatalog* messages;
-    i32 codePage;
     // Where the release's buttons lie on Complete's title, by picture.
     std::map<std::string, TPlace> places;
     // The release's smaller fonts, by the names of Complete's.
     std::map<std::string, std::string> smallerFonts;
-    // The letters above 0x7F that its fonts draw, of a code page with one byte
-    // for each: Polish and Czech have one page, but not one set of letters.
-    std::string letters;
-    // Of a double-byte code page, read once and kept.
+    // Unicode to index in this pack's bitmap fonts.
+    std::map<u32, i32> glyphs;
+    bool wide;
     CharacterSet* characters;
 
-    TLanguagePack() : messages(NULL), codePage(1252), characters(NULL) {}
+    TLanguagePack() : messages(nullptr), wide(false), characters(nullptr) {}
 };
 
 // The format of the packs this build reads: format= of pack.ini. The tool
@@ -98,7 +94,7 @@ struct TLanguagePack {
 // older build would show a pack wrongly or a newer one needs more of it.
 // Packs before format 3 have language.ini in place of pack.ini, so that the
 // builds which did not check a format do not list the newer ones.
-const i32 kPackFormat = 5;
+const i32 kPackFormat = 6;
 
 // English is not a pack. Its name is the one the English release's
 // installer gives its language.
@@ -129,27 +125,28 @@ bool readLine(FILE* file, std::string& line)
     return !line.empty();
 }
 
-std::string fromHex(const std::string& text)
+// The keyboard tables in a pack contain Unicode values in hexadecimal.
+std::vector<i32> readKeys(const std::string& table)
 {
-    std::string result;
-    for (std::string::size_type i = 0; i + 1 < text.size(); i += 2)
-        result += static_cast<char>(strtol(text.substr(i, 2).c_str(), NULL, 16));
+    std::vector<i32> result;
+    const char* at = table.c_str();
+    while (*at) {
+        char* end;
+        result.push_back(strtol(at, &end, 16));
+        if (*end != ',')
+            break;
+        at = end + 1;
+    }
     return result;
 }
 
-// scancodes= holds the 128 entries of the release's scan code table, two
-// bytes each, low byte first; shift= the cases of its Shift switch as
-// character:result:notWithControl, the first in hex; keyboard= Buka's 128
-// bytes.
 void readKeyboard(TLanguagePack& pack, std::map<std::string, std::string>& settings)
 {
-    std::string table = fromHex(settings["scancodes"]);
-    if (table.size() != 2 * inputManager::SCAN_CODE_COUNT)
+    pack.scanCodes = readKeys(settings["scancodes"]);
+    if (pack.scanCodes.size() != inputManager::SCAN_CODE_COUNT) {
+        pack.scanCodes.clear();
         return;
-    for (std::string::size_type i = 0; i < table.size(); i += 2)
-        pack.scanCodes.push_back(static_cast<i16>(
-            static_cast<u8>(table[i])
-            | static_cast<u8>(table[i + 1]) << 8));
+    }
     const std::string& cases = settings["shift"];
     std::string::size_type start = 0;
     while (start < cases.size()) {
@@ -167,9 +164,9 @@ void readKeyboard(TLanguagePack& pack, std::map<std::string, std::string>& setti
         }
         start = end + 1;
     }
-    pack.keyboard = fromHex(settings["keyboard"]);
+    pack.keyboard = readKeys(settings["keyboard"]);
     if (pack.keyboard.size() != 128)
-        pack.keyboard.erase();
+        pack.keyboard.clear();
 }
 
 // key=value lines; a semicolon starts a comment line.
@@ -286,9 +283,8 @@ std::string refusal(std::map<std::string, std::string>& settings)
     else if (format > kPackFormat)
         sprintf(text, "the pack has format %d and this game reads format %d. It needs a newer"
                       " version of the game", format, kPackFormat);
-    else if (!codepage::isKnown(atoi(settings["codepage"].c_str())))
-        sprintf(text, "this game does not know the pack's code page %d",
-                atoi(settings["codepage"].c_str()));
+    else if (!utf8::valid(settings["name"].c_str()))
+        return "the language name is not UTF-8";
     else
         return std::string();
     return text;
@@ -357,8 +353,12 @@ void findPacks()
             continue;
         }
         pack.name = settings["name"];
-        pack.codePage = atoi(settings["codepage"].c_str());
-        pack.letters = fromHex(settings["letters"]);
+        pack.wide = settings["wide"] == "1";
+        // The high half of a bitmap font starts at index 128.
+        const auto letters = readKeys(settings["glyphs"]);
+        for (size_t j = 0; j < letters.size() && j < 128; ++j)
+            if (letters[j])
+                pack.glyphs[letters[j]] = 128 + j;
         if (pack.name.empty())
             pack.name = pack.folder;
         readKeyboard(pack, settings);
@@ -401,22 +401,20 @@ void followDefaultSaveName(const std::string& before)
 {
     std::string shown = before.substr(0, before.find('.'));
     if (before == lastSaveName || shown == lastSaveName) {
-        strncpy(lastSaveName, Tr("save.default_name"), sizeof(lastSaveName) - 1);
-        lastSaveName[sizeof(lastSaveName) - 1] = 0;
+        utf8::copy(lastSaveName, Tr("save.default_name"));
     }
 }
 
-// The characters of the pack's code page. False when it needs them and
-// they are missing or damaged: its text could not be read.
+// Wide glyph sheets are loaded only when a font needs them.
 bool readCharacters(TLanguagePack& pack)
 {
-    if (!codepage::isDoubleByte(pack.codePage) || pack.characters)
+    if (!pack.wide || pack.characters)
         return true;
     std::string path = packFile(pack, "characters.bin");
     FILE* file = platform::openFile(path.c_str(), "rb");
     if (file) {
         CharacterSet* characters = new CharacterSet;
-        if (characters->load(file) && characters->codePage() == pack.codePage)
+        if (characters->load(file))
             pack.characters = characters;
         else
             delete characters;
@@ -428,27 +426,12 @@ bool readCharacters(TLanguagePack& pack)
     return pack.characters != NULL;
 }
 
-// The first pack that has a letter of a code page, or -1.
-i32 packWithLetter(i32 codePage, i32 letter)
-{
-    for (u32 i = 0; i < g_packs.size(); ++i)
-        if (g_packs[i].codePage == codePage
-                && g_packs[i].letters.find(static_cast<char>(letter)) != std::string::npos)
-            return i;
-    return -1;
-}
-
-// The fonts that draw the letters of another code page than the selected one's,
-// by pack and name.
+// A smaller font in the selected pack stands for the original face in
+// another language. Cache those faces by pack and name.
 std::map<std::string, font*> g_foreignFonts;
 
-// The font of this name in a pack that has the letter. The letters of Western
-// Europe are in the game's own fonts too.
-const font* foreignFont(const font& wanted, i32 codePage, i32 letter)
+const font* foreignFont(const font& wanted, i32 pack)
 {
-    i32 pack = packWithLetter(codePage, letter);
-    if (pack < 0 && codePage != codepage::WESTERN)
-        return NULL;
     char prefix[16];
     sprintf(prefix, "%d ", pack);
     std::string name = lowerCase(wanted.get_Name());
@@ -467,20 +450,46 @@ const font* foreignFont(const font& wanted, i32 codePage, i32 letter)
     if (pack >= 0)
         found = ResourceManager::LoadFontOf(packFile(g_packs[pack], "lang.lod").c_str(),
                                             name.c_str());
-    if (!found && codePage == codepage::WESTERN)
+    else
         found = ResourceManager::LoadFontOf(NULL, name.c_str());
     g_foreignFonts[prefix + name] = found;
     return found;
 }
 
-bool mayDivide(const std::string& word, u32 at)
+// Resolve a scalar to a bitmap slot, first in the current language and
+// then in the other installed fonts. Index 0 is the English game.
+font::TGlyph glyphIn(const font& wanted, u32 character, i32 index)
 {
-    return codepage::mayDivide(CodePage(), word, at);
+    i32 glyph = 0;
+    if (index == 0) {
+        glyph = font::originalGlyph(character);
+    } else {
+        TLanguagePack& pack = g_packs[index - 1];
+        if (pack.wide) {
+            if (readCharacters(pack)) {
+                glyph = pack.characters->fromUnicode(character);
+                if (glyph && pack.characters->draws(glyph))
+                    return {glyph, nullptr, pack.characters};
+            }
+            return {};
+        }
+        const auto found = pack.glyphs.find(character);
+        if (found != pack.glyphs.end())
+            glyph = found->second;
+    }
+    if (!glyph || index == g_current)
+        return {glyph};
+    const font* face = foreignFont(wanted, index - 1);
+    return face ? font::TGlyph{glyph, face} : font::TGlyph{};
 }
 
-i32 PLATFORM_CALL codeOf(u32 character)
+font::TGlyph glyphOf(const font& wanted, u32 character)
 {
-    return CharacterSet::selected()->fromUnicode(character);
+    auto glyph = glyphIn(wanted, character, g_current);
+    for (i32 i = 0; !glyph.index && i <= static_cast<i32>(g_packs.size()); ++i)
+        if (i != g_current)
+            glyph = glyphIn(wanted, character, i);
+    return glyph.index ? glyph : font::TGlyph{'?'};
 }
 
 bool selectPack(i32 index)
@@ -497,9 +506,7 @@ bool selectPack(i32 index)
         return false;
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
-    font::UseSmaller(index > 0 ? smallerFont : NULL, mayDivide);
-    platform::useDoubleBytePage(CharacterSet::selected() ? CodePage() : 0,
-                                CharacterSet::selected() ? codeOf : NULL);
+    font::UseSmaller(index > 0 ? smallerFont : nullptr);
     if (index > 0) {
         readMessages(g_packs[index - 1]);
         SelectMessages(g_packs[index - 1].messages);
@@ -525,12 +532,7 @@ bool TypedKey(i32& code, i32 qualifier)
             || code >= static_cast<i32>(pack.scanCodes.size()))
         return false;
 
-    i32 character;
-    if ((code >= KEYCODE_F1 && code <= KEYCODE_F10)
-            || code == KEYCODE_F11 || code == KEYCODE_F12)
-        character = pack.scanCodes[code];
-    else
-        character = pack.scanCodes[code] & 0xff;
+    i32 character = pack.scanCodes[code];
     if ((qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0) {
         if (character > '@' && character < '[')
             character += 'a' - 'A';
@@ -544,14 +546,9 @@ bool TypedKey(i32& code, i32 qualifier)
     }
     if (!pack.keyboard.empty() && !(qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
             && character >= 0 && character < 128)
-        character = static_cast<i8>(pack.keyboard[character]);
+        character = pack.keyboard[character];
     code = character;
     return true;
-}
-
-i32 CodePage()
-{
-    return g_current > 0 ? g_packs[g_current - 1].codePage : 1252;
 }
 
 bool PlaceOf(const char* picture, i32& x, i32& y, i32& width, i32& height)
@@ -627,29 +624,6 @@ std::vector<std::string> PackMaps()
     return files;
 }
 
-const CharacterSet* CharactersOf(i32 codePage)
-{
-    for (u32 i = 0; i < g_packs.size(); ++i)
-        if (g_packs[i].codePage == codePage && readCharacters(g_packs[i]))
-            return g_packs[i].characters;
-    return NULL;
-}
-
-bool DrawsForeign(i32 codePage, i32 code)
-{
-    if (codepage::isDoubleByte(codePage)) {
-        const CharacterSet* characters = CharactersOf(codePage);
-        return characters && characters->draws(code);
-    }
-    return packWithLetter(codePage, code) >= 0;
-}
-
-bool Draws(i32 letter)
-{
-    return g_current > 0 && g_packs[g_current - 1].letters.find(
-        static_cast<char>(letter)) != std::string::npos;
-}
-
 bool Select(i32 index)
 {
     if (index < 0 || index >= Count() || index == g_current)
@@ -665,8 +639,7 @@ bool Select(i32 index)
 void ReadSettings()
 {
     findPacks();
-    CharacterSet::useSets(CharactersOf);
-    font::UseForeign(foreignFont);
+    font::UseGlyphs(glyphOf);
     font::Watch(watchText);
     const auto& setting = gameSettings().language;
     const std::string saved = setting.get();
