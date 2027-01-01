@@ -45,6 +45,9 @@ std::string PLATFORM_CALL absolutePath(const char* path);
 std::string PLATFORM_CALL gamePathOf(const std::string& systemPath);
 std::string PLATFORM_CALL systemPathOf(const std::string& gamePath);
 
+// The game and both editors use UTF-8 paths, even on hosts that accept arbitrary bytes.
+bool PLATFORM_CALL isUtf8Path(const std::string& path);
+
 // fopen of the resolved path, with fopen's modes.
 FILE* PLATFORM_CALL openFile(const char* path, const char* mode);
 

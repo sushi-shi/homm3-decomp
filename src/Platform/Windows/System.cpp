@@ -1,6 +1,5 @@
 // Windows: where the player's files and the installed game are, the timer, and the calls that led somewhere.
 #include "../Desktop/Desktop.h"
-#include "../FileName.h"
 #include "../Host.h"
 #include "../System.h"
 
@@ -75,17 +74,6 @@ std::vector<fs::path> platform::desktop::usualPlaces()
         "C:/Program Files (x86)/GOG Galaxy/Games/HoMM 3 Complete",
         "C:/Program Files (x86)/Steam/steamapps/common/Heroes Of Might And Magic III",
     };
-}
-
-// Windows' names are Unicode, and the manifest makes them UTF-8 here.
-std::string platform::system::hostName(const std::string& gameName)
-{
-    return files::utf8Name(gameName);
-}
-
-std::string platform::system::gameName(const std::string& hostName)
-{
-    return files::nameFromUtf8(hostName);
 }
 
 // Open for this program and shared with no other. Windows closes it.

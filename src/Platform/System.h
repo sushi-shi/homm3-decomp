@@ -76,11 +76,6 @@ std::string playerFolder();
 enum class Ask { Player, Nobody };
 std::optional<std::string> installedGame(Ask ask);
 
-// A file name of the game, which is bytes of a code page, on the host and
-// back (FileName.h).
-std::string hostName(const std::string& gameName);
-std::string gameName(const std::string& hostName);
-
 // Makes a file, if it is not there, and holds it until the program ends, by a
 // crash too. False if a program holds it already.
 bool holdFile(const std::string& hostPath);

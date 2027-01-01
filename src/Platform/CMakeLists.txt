@@ -13,7 +13,6 @@ add_library(Platform STATIC
   Network.cpp
   Session.cpp
   CodePage.cpp
-  FileName.cpp
   Ffmpeg/Movie.cpp
   Ffmpeg/Sound.cpp
   Posix/File.cpp

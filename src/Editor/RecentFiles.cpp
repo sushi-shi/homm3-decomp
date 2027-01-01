@@ -65,6 +65,8 @@ void TRecentFiles::_erase(const std::string& pathName)
 
 void TRecentFiles::add(const std::string& pathName)
 {
+    if (!platform::isUtf8Path(pathName))
+        return;
     _erase(pathName);
     _m_files.insert(_m_files.begin(), pathName);
     if (_m_files.size() > kMaxFiles)

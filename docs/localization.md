@@ -539,10 +539,10 @@ reports any other text that it cuts, which ends an unattended run.
   Russian loads in any language and shows its texts in the selected one. A name
   that is neither the game's nor the map's shows as the selected fonts' glyphs
   for those bytes, as it would in the English release.
-- File names are bytes too. The Russian default save name is
-  `НОВАЯ ИГРА.gm1` in 1251, and the port writes those bytes as the file's
-  name on the host. In the browser, whose file names are Unicode, each byte
-  above 127 is the character of that number ([FileName.h](../src/Platform/FileName.h)).
+- File names use UTF-8 on all platforms. For example, the Russian save
+  dialog uses code page 1251 to draw `НОВАЯ ИГРА.gm1`. The game converts
+  the name to UTF-8 when it creates the file. The same spelling appears
+  in a directory listing on Linux, Windows, macOS and the web.
   Case matching covers ASCII only.
 - Text entry turns a key's scan code into a character in
   `inputManager::AsciiConvert`, through the table `MakeScanCodeTable`

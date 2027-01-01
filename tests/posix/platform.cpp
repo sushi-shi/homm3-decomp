@@ -14,7 +14,6 @@
 #include <vector>
 
 #include "../../src/Platform/Desktop/InstalledGame.h"
-#include "../../src/Platform/FileName.h"
 #include "../../src/Platform/Files.h"
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/InputReplay.h"
@@ -263,32 +262,6 @@ bool isRect(const RECT& rect, i32 left, i32 top, i32 right, i32 bottom)
     return rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom;
 }
 
-// The game's names where the host's are UTF-8, and back.
-void checkUtf8Names()
-{
-    using platform::files::nameFromUtf8;
-    using platform::files::utf8Name;
-    const std::string russian = "\xcd\xce\xc2\xc0\xdf.GM1";
-    check(utf8Name(russian) == "\u00cd\u00ce\u00c2\u00c0\u00df.GM1", "a character for each byte");
-    check(utf8Name("\xcd\xce") != utf8Name("\xce\xcd"), "two names of one length");
-    check(utf8Name("Save1.GM1") == "Save1.GM1", "an ASCII name");
-    // A character of code page 936 whose two bytes are also UTF-8, for U+0123.
-    const std::string both = "\xc4\xa3";
-    check(nameFromUtf8("\u0123") == both && utf8Name(both) == "\u0123", "bytes that are UTF-8 too");
-    // The names of the player's files.
-    const std::string map = "\u041a\u0430\u0440\u0442\u0430.h3m";
-    check(utf8Name(nameFromUtf8(map)) == map, "a map with a Russian name");
-    check(nameFromUtf8("\u00e9.h3m") == "\xe9.h3m" && utf8Name("\xe9.h3m") == "\u00e9.h3m",
-          "a map with a French name");
-    for (i32 first = 1; first < 256; ++first) {
-        for (i32 second = 1; second < 256; ++second) {
-            const std::string name = { static_cast<char>(first), static_cast<char>(second), 'a' };
-            if (nameFromUtf8(utf8Name(name)) != name)
-                check(false, "every two bytes, there and back");
-        }
-    }
-}
-
 void checkRects()
 {
     const RECT first = { 10, 10, 30, 30 };
@@ -426,9 +399,8 @@ void checkInstalledGame()
     std::filesystem::remove_all(root);
 }
 
-// A saved game with a Russian name is written, listed and read under the
-// same bytes, whatever the host does with them.
-void checkRussianName()
+// Every host uses the same UTF-8 spelling for new files.
+void checkFileNames()
 {
     char folder[] = "/tmp/homm3-names-XXXXXX";
     check(mkdtemp(folder) != nullptr, "a player's folder");
@@ -437,20 +409,40 @@ void checkRussianName()
     setenv("HOMM3_INPUT_RECORD", "off", 1);
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     check(platform::host::startup(), "the host starts");
-    const char* name = "games\\\xcd\xce\xc2\xdb\xc9.GM1";
+    check(platform::isUtf8Path("Grün.h3m") && platform::isUtf8Path("A\ufffd/🐉.h3m")
+              && !platform::isUtf8Path("Gr\xfcn.h3m") && !platform::isUtf8Path("\xc0\x80"),
+          "accept UTF-8 filenames only");
+    const char* name = "games\\НОВЫЙ Café.GM1";
     if (FILE* file = platform::openFile(name, "wb")) {
         fputs("SAVE", file);
         fclose(file);
     }
     const auto listed = platform::files::list("games\\*.GM1");
-    check(listed.size() == 1 && listed[0].name == "\xcd\xce\xc2\xdb\xc9.GM1",
-          "a saved game with a Russian name is listed");
+    check(listed.size() == 1 && listed[0].name == "НОВЫЙ Café.GM1"
+              && std::filesystem::exists(std::filesystem::u8path(folder) / "games" / std::filesystem::u8path("НОВЫЙ Café.GM1")),
+          "a saved game has the same UTF-8 name on disk and in the listing");
     FILE* file = platform::openFile(name, "rb");
     check(file && fgetc(file) == 'S', "and read again");
     if (file)
         fclose(file);
     platform::host::shutdown();
     std::filesystem::remove_all(folder);
+}
+
+// Language folders and map names use the same UTF-8 spelling
+// in directory listings and on disk.
+void checkProfilePaths(const std::string& root)
+{
+    const std::string folder = root + "/game/languages/Café";
+    std::filesystem::create_directories(std::filesystem::u8path(folder));
+    writeFile(folder + "/pack.ini", "name=French\n");
+    writeFile(root + "/game/Maps/Grün.h3m", "MAP");
+    const auto packs = platform::files::list("languages\\Caf*");
+    const auto maps = platform::files::list("Maps\\Gr*.h3m");
+    check(packs.size() == 1 && packs[0].name == "Café", "a pack folder ending in an accented letter");
+    check(maps.size() == 1 && maps[0].name == "Grün.h3m", "a map name in UTF-8");
+    check(platform::fileExists("languages\\Café\\pack.ini") && platform::fileExists("Maps\\Grün.h3m"),
+          "an accented letter before the separator and in a filename");
 }
 
 // An editor gets paths from the system's dialogs, and agrees with a second one
@@ -465,6 +457,7 @@ void checkEditorStart()
     setenv("HOMM3_DATA", (root + "/game").c_str(), 1);
     setenv("HOMM3_USER_DATA", (root + "/player").c_str(), 1);
     check(platform::host::startup(platform::host::Program::Editor), "an editor starts");
+    checkProfilePaths(root);
     // A system that finds a name in any case keeps the one it was asked for.
     check(std::filesystem::equivalent(platform::systemPathOf("maps\\arrogance.h3m"), root + "/game/Maps/Arrogance.h3m"),
           "the system's name of an installed map");
@@ -513,12 +506,11 @@ i32 main()
     checkPaths();
     checkReplayFormat();
     checkCodePages();
-    checkUtf8Names();
     checkRects();
     checkSurfaces();
     checkPcx();
     checkInstalledGame();
-    checkRussianName();
+    checkFileNames();
     checkEditorStart();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);

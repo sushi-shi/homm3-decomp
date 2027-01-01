@@ -162,6 +162,11 @@ player's folder  $HOMM3_USER_DATA/Games/Save1.GM1     everything the game writes
 installed game   $HOMM3_DATA/Games/save1.gm1          read when the first is absent
 ```
 
+Filenames are UTF-8 on all platforms. The game converts between its
+text widgets and UTF-8 at the save dialog. Directory listings and the
+editors' recent files omit names that are invalid UTF-8. There is no
+conversion of old filenames.
+
 Each component matches its directory entry without regard to ASCII
 case; an exact spelling wins, and a component that differs only in case
 in two entries is missing. A new file in the player's folder takes the
@@ -440,11 +445,6 @@ What differs from Linux:
 
 - The player's folder is `~/Library/Application Support/homm3`: settings,
   saved games, `languages`, `sessions` and the remembered `installed-game`.
-- A Mac's volumes take only UTF-8 for a file's name. The game names files
-  in its language's code page, so each byte above 0x7f stands for the
-  character of that number, as in the browser
-  ([FileName.h](../src/Platform/FileName.h)). Between a Mac and Linux a
-  saved game with such a name has to be renamed.
 - The window uses all pixels of a Retina screen
   (`SDL_WINDOW_HIGH_PIXEL_DENSITY`). Otherwise the system would enlarge
   and blur the picture.

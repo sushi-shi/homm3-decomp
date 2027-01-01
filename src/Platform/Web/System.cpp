@@ -1,5 +1,4 @@
 // The browser. web/shell.html mounts the two folders and starts the program.
-#include "../FileName.h"
 #include "../System.h"
 
 #include <SDL3/SDL_hints.h>
@@ -28,17 +27,6 @@ std::string playerFolder()
 std::optional<std::string> installedGame(Ask)
 {
     return "/game";
-}
-
-// The page's file system has Unicode names.
-std::string hostName(const std::string& gameName)
-{
-    return files::utf8Name(gameName);
-}
-
-std::string gameName(const std::string& hostName)
-{
-    return files::nameFromUtf8(hostName);
 }
 
 // All pages of this address share the player's folder. The browser's lock is

@@ -5,9 +5,10 @@
 #include "../Files.h"
 #include "../Host.h"
 #include "../Session.h"
-#include "../System.h"
 #include "../Window.h"
 #include "text_compare.h"
+
+#include <SDL3/SDL_stdinc.h>
 
 #include <dirent.h>
 #include <errno.h>
@@ -126,16 +127,10 @@ void append(std::vector<std::string>& out, const std::vector<std::string>& compo
     }
 }
 
-// The game's own folders are ASCII. A backslash right after a byte above
-// 0x80 is therefore the second byte of a double-byte character in a saved
-// game's or a map's name, as in Big5's A5 5C, whatever the language is now.
 std::string withSlashes(const char* gamePath)
 {
     std::string path(gamePath);
-    for (std::string::size_type i = 0; i < path.size(); ++i) {
-        if (path[i] == '\\' && (i == 0 || static_cast<u8>(path[i - 1]) <= 0x80))
-            path[i] = '/';
-    }
+    std::replace(path.begin(), path.end(), '\\', '/');
     return path;
 }
 
@@ -164,9 +159,7 @@ Parsed parse(const char* gamePath)
     }
     if (!top)
         parsed.components = g_currentFolder;
-    std::vector<std::string> names = split(path);
-    std::transform(names.begin(), names.end(), names.begin(), platform::system::hostName);
-    append(parsed.components, names);
+    append(parsed.components, split(path));
     return parsed;
 }
 
@@ -321,7 +314,7 @@ std::string platform::files::currentFolder()
 {
     std::string folder = kGameFolder;
     for (const std::string& component : g_currentFolder)
-        folder += "\\" + platform::system::gameName(component);
+        folder += "\\" + component;
     return folder;
 }
 
@@ -377,7 +370,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     std::vector<Entry> entries;
     if (parsed.components.empty())
         return entries;
-    std::string pattern = platform::system::gameName(parsed.components.back());
+    const std::string pattern = parsed.components.back();
     parsed.components.pop_back();
 
     std::vector<std::string> folders;
@@ -400,8 +393,8 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             continue;
         platform::session::noteRead(folder);
         while (const dirent* item = readdir(listing)) {
-            std::string name = platform::system::gameName(item->d_name);
-            if (!matches(pattern.c_str(), name.c_str()))
+            const std::string name = item->d_name;
+            if (!matches(pattern.c_str(), name.c_str()) || !platform::isUtf8Path(name))
                 continue;
             std::string key = lowered(name);
             if (std::find(seen.begin(), seen.end(), key) != seen.end())
@@ -467,6 +460,18 @@ std::string platform::absolutePath(const char* path)
     if (components.empty() || trailing)
         result += "/";
     return result;
+}
+
+bool platform::isUtf8Path(const std::string& path)
+{
+    const char* at = path.c_str();
+    while (*at) {
+        const char* start = at;
+        // An invalid sequence consumes one byte. A literal U+FFFD takes three.
+        if (SDL_StepUTF8(&at, nullptr) == SDL_INVALID_UNICODE_CODEPOINT && at == start + 1)
+            return false;
+    }
+    return true;
 }
 
 // A host path starts with '/', and one with a drive has it behind that.
