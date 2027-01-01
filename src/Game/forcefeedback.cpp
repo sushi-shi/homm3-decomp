@@ -9,6 +9,7 @@
 
 #include "autoarrayptr.h"
 #include "forcefeedback.h"
+#include "era_display.h"
 #include "resourcemanager.h"
 
 // The SDK headers' layouts, as IFC20.dll 2.0.3 and the client vtables have them.
@@ -55,8 +56,8 @@ CImmCompoundEffect* t_initializer::s_currentEffect = NULL;
 t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
 {
     s_window = hwnd;
-    g_immWindowOrigin.x = 0;
-    g_immWindowOrigin.y = 0;
+    g_immWindowOrigin.x = Era::fieldLeft();
+    g_immWindowOrigin.y = Era::fieldTop();
     ClientToScreen(s_window, &g_immWindowOrigin);
     IFC_SET_ERROR_HANDLING(IFC_OUTPUT_ERR_TO_DEBUG);
 
@@ -113,7 +114,7 @@ bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
 // WM_MOVE shifts every enclosure by the change in client origin.
 void force_feedback::on_window_moved()
 {
-    POINT origin = { 0, 0 };
+    POINT origin = { Era::fieldLeft(), Era::fieldTop() };
     ClientToScreen(t_initializer::s_window, &origin);
 
     i32 dx = origin.x - g_immWindowOrigin.x;

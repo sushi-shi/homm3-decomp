@@ -1,8 +1,170 @@
-homm3_executable(Heroes3 HEROES3.EXE game)
+homm3_executable(Heroes3 H3ERA.EXE game)
 homm3_cpp(Heroes3)
 target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/O2;/Oy-;/Gr>")
 if(NOT HOMM3_CXX17)
   target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/Op>")
+endif()
+
+# Keep the typed mod interface and rule implementations on the ERA branch.
+set(era_root "${PROJECT_SOURCE_DIR}/era")
+set(era_gen "${PROJECT_BINARY_DIR}/era")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${era_root}/schema.py" "${era_root}/events.py" "${era_root}/world.py" "${era_root}/bridge.h" "${era_root}/rule_api.h"
+  "${PROJECT_SOURCE_DIR}/include/Game/armygrp.h"
+  "${era_root}/domains.py" "${era_root}/rules/api/game.luau")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_gen}"
+                COMMAND_ERROR_IS_FATAL ANY)
+
+set(era_sources
+  era_rule_host.cpp
+  era_services.cpp
+  era_world_api.cpp
+  era_world_game.cpp
+  era_world_hero.cpp
+  era_world_town.cpp
+  era_world_map.cpp
+  era_world_sites.cpp
+  era_world_rules.cpp
+  era_world_ui.cpp
+  era_world_contents.cpp
+  era_world_army.cpp
+  era_world_gear.cpp
+  era_world_catalog.cpp
+  era_world_battle.cpp
+  era_battle_hooks.cpp
+  era_hooks.cpp
+  era_store.cpp
+  era_troops.cpp
+  era_abyss.cpp
+  era.cpp
+  era_repairs.cpp
+  era_town_menu.cpp
+  era_world_guild.cpp
+  era_gifts.cpp
+  era_enhancement.cpp
+  era_difficulty.cpp
+  era_arcana.cpp
+  era_relics.cpp
+  era_picker.cpp
+  era_creature_bank.cpp
+  era_object_sounds.cpp
+  era_bank_rewards.cpp
+  era_visits.cpp
+  era_adventure.cpp
+  era_career.cpp
+  era_changes.cpp
+  era_choice.cpp
+  era_help.cpp
+  era_help_objects.cpp
+  era_language.cpp
+  era_config_export.cpp
+  era_language_window.cpp
+  era_levels.cpp
+  era_menu_list.cpp
+  era_restart.cpp
+  era_translation.cpp
+  era_options_window.cpp
+  era_panels.cpp
+  era_rounds.cpp
+  era_modes.cpp
+  era_mixed.cpp
+  era_trainer.cpp
+  era_editor.cpp
+  era_conversion.cpp
+  era_cells.cpp
+  era_options.cpp
+  era_settings.cpp
+  era_system_options.cpp
+  era_sounds.cpp
+  era_before_battle.cpp
+  era_map_drag.cpp
+  era_health_bars.cpp
+  era_health_bar_options.cpp
+  era_battle_panel.cpp
+  era_turns.cpp
+  era_battle_bars.cpp
+  era_marked_spells.cpp
+  era_margin.cpp
+  era_creature_view.cpp
+  era_creature_options.cpp
+  era_pixels.cpp
+  era_field.cpp
+  era_training.cpp
+  era_sorcery.cpp
+  era_garrison.cpp
+  era_machines.cpp
+  era_stock.cpp
+  era_specialist.cpp
+  era_balance.cpp
+  era_profile.cpp
+  era_generation.cpp
+  era_generation_settings.cpp
+  era_generation_window.cpp
+  era_map_selection.cpp
+  era_map_names.cpp
+  era_lang.cpp
+  era_maps.cpp
+  era_mithril.cpp
+  era_battle_log.cpp
+  era_battle_keys.cpp
+  era_quest_log.cpp
+  era_active_spells.cpp
+  era_spell_hints.cpp
+  era_forest.cpp
+  era_town_marks.cpp
+  era_beasts.cpp
+  era_town_looks.cpp
+  era_dwellings.cpp
+  era_gear.cpp
+  era_charm.cpp
+  era_commanders.cpp
+  era_actions.cpp
+  era_calendar.cpp
+  era_roamers.cpp
+  era_landmarks.cpp
+  era_skills.cpp
+  era_input.cpp
+  era_specialty.cpp
+  era_troop_view.cpp
+  era_talents.cpp
+  era_rematch.cpp
+  era_attack_choice.cpp
+  era_curses.cpp
+  era_emissary.cpp
+  era_ten_skills.cpp
+  era_wallpaper.cpp
+  era_fate.cpp
+  era_factions.cpp
+  era_sites.cpp
+  era_units.cpp
+  era_monsters.cpp
+  era_economy.cpp
+  era_items.cpp
+  era_progress.cpp
+  era_spells.cpp
+  era_combat.cpp
+  era_strikes.cpp
+  era_hero_view.cpp
+  era_deploy.cpp
+  era_world.cpp
+  era_rules.cpp
+  era_window.cpp
+  era_buttons.cpp
+  era_dialog.cpp)
+target_sources(Heroes3 PRIVATE ${era_sources})
+# Engine files see the names of the choices through the headers of the hooks.
+target_include_directories(Heroes3 PRIVATE "${era_gen}" "${era_root}")
+
+# Use the game's compiler and default calling convention for the DLL test.
+add_executable(EraIntegration EXCLUDE_FROM_ALL "${era_root}/tests/roster/integration.cpp")
+homm3_cpp(EraIntegration)
+target_compile_options(EraIntegration PRIVATE /Gr)
+target_include_directories(EraIntegration PRIVATE "${era_gen}")
+target_link_options(EraIntegration PRIVATE /SUBSYSTEM:CONSOLE /INCREMENTAL:NO /NODEFAULTLIB:LIBC)
+target_link_libraries(EraIntegration PRIVATE kernel32.lib advapi32.lib)
+if(HOMM3_CXX17)
+  target_sources(EraIntegration PRIVATE $<TARGET_OBJECTS:Win32Runtime>)
+  target_link_libraries(EraIntegration PRIVATE "${HOMM3_SDK}/lib/vcruntime140.lib")
 endif()
 
 target_sources(Heroes3 PRIVATE
@@ -82,6 +244,8 @@ target_sources(Heroes3 PRIVATE
   levelupwindow.cpp
   ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp
+  ../ResourceManager/filepicture.cpp
+  ../ResourceManager/modpicture.cpp
   mainmenu.cpp
   mapcell.cpp
   misc.cpp
@@ -160,6 +324,7 @@ target_link_libraries(Heroes3 PRIVATE
   wsock32.lib
   kernel32.lib
   user32.lib
+  imm32.lib
   gdi32.lib
   winspool.lib
   comdlg32.lib

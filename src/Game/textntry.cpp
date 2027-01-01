@@ -4,6 +4,8 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "era.h"
+#include "era_input.h"
 #include "global.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -103,8 +105,9 @@ void textEntryWidget::SetFocus(bool state)
     }
 }
 
-// Keypad digits arrive in the high byte after conversion. Reject braces
-// in ordinary text because the font uses them to change colors.
+// Keypad digits arrive in the high byte after conversion. Complete
+// rejects braces as color markers. ERA removes this test at 0x5BAFB5
+// because either byte can be the second half of a composed character.
 char textEntryWidget::GetCharPressed(message& msg)
 {
     char pressed = 0;
@@ -145,7 +148,7 @@ char textEntryWidget::GetCharPressed(message& msg)
         }
     } else {
         pressed = static_cast<char>(msg.codeX & 0xFF);
-        if (pressed == '{' || pressed == '}')
+        if ((pressed == '{' || pressed == '}') && !Era::plugins() && !Era::installed())
             pressed = 0;
     }
     return pressed;
@@ -171,6 +174,7 @@ i32 textEntryWidget::OnKeyPress(message& msg)
     if (cursorIndex > strlen(cCore))
         cursorIndex = static_cast<u16>(strlen(cCore));
 
+    msg.codeX = Era::textEntryScanCode(msg.codeX);
     switch (msg.codeX) {
         case KEYCODE_END:
             cursorIndex = static_cast<u16>(strlen(cCore));

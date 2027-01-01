@@ -1,0 +1,433 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "era.h"
+#include "era_before_battle.h"
+#include "era_battle_keys.h"
+#include "era_hooks.h"
+#include "state.h"
+#include "era_language.h"
+#include "era_settings.h"
+#include "era_repairs.h"
+#include "era_actor.h"
+#include "bridge.h"
+#include "battle_turns.h"
+#include "era_window.h"
+#include "game.h"
+#include "advmgr.h"
+#include "global.h"
+#include "hero.h"
+#include "town.h"
+#include "artifact.h"
+#include "army.h"
+#include "kb.h"
+#include "spelldefs.h"
+#include "winmgr.h"
+#include "cmbtmgr.h"
+#include "prefs.h"
+#include "singleselectionwindow.h"
+
+#include <stdio.h>
+#include <limits.h>
+#include <string.h>
+
+namespace Era {
+
+static const BattleTurns s_beforePlacement = {BeforeFirstRound, BeforeFirstRound};
+static unsigned s_attemptId;
+BattleStorage* BattleStorage::s_active;
+
+BattleStorage::BattleStorage()
+    : m_outer(s_active), m_turns(NULL), m_id(++s_attemptId)
+{
+    s_active = this;
+}
+
+// A computer simulation or an unopened encounter needs no turn state.
+// Standalone previews keep their own state outside any active encounter.
+BattleTurns& BattleStorage::turns()
+{
+    static BattleTurns standalone = s_beforePlacement;
+    if (!s_active)
+        return standalone;
+    if (!s_active->m_turns)
+        s_active->m_turns = new BattleTurns(s_beforePlacement);
+    return *s_active->m_turns;
+}
+
+unsigned BattleStorage::serial()
+{
+    return s_active ? s_active->m_id : 0;
+}
+
+BattleStorage::~BattleStorage()
+{
+    delete m_turns;
+    s_active = m_outer;
+}
+
+void BattleStorage::retry()
+{
+    if (m_turns)
+        *m_turns = s_beforePlacement;
+    m_id = ++s_attemptId;
+}
+
+namespace {
+// The movement fields of the repair record in ERA_SystemOptionsExtension (0x100039C0).
+// The port can write them in place, before serialization, and undo the change before the fight.
+struct Stand {
+    type_point place;
+    int targetX, targetY;
+    short targetZ;
+    int maxMobility, currMobility;
+    unsigned char facing;
+    u32 flags;
+    TSkillMastery flight, waterWalk;
+
+    Stand() {}
+    explicit Stand(const hero& who)
+        : place(who.get_location()), targetX(who.targetX), targetY(who.targetY), targetZ(who.targetZ),
+          maxMobility(who.maxMobility), currMobility(who.currMobility), facing(who.facing),
+          flags(who.flags), flight(who.flightLevel), waterWalk(who.waterWalkLevel) {}
+
+    bool sails() const { return (flags & hero::HERO_FLAG_IN_BOAT) != 0; }
+
+    bool same(const Stand& other) const
+    {
+        return place == other.place && targetX == other.targetX && targetY == other.targetY && targetZ == other.targetZ &&
+               maxMobility == other.maxMobility && currMobility == other.currMobility && facing == other.facing &&
+               flags == other.flags && flight == other.flight && waterWalk == other.waterWalk;
+    }
+
+    void put(hero& who) const
+    {
+        who.mapX = place.x;
+        who.mapY = place.y;
+        who.mapZ = place.z;
+        who.targetX = targetX;
+        who.targetY = targetY;
+        who.targetZ = targetZ;
+        who.maxMobility = maxMobility;
+        who.currMobility = currMobility;
+        who.facing = facing;
+        who.flags = flags;
+        who.flightLevel = flight;
+        who.waterWalkLevel = waterWalk;
+    }
+};
+
+enum Progress { AtRest, NoStop, CanReturn, Fought };
+Progress s_walk = AtRest;
+const hero* s_walker;
+THeroID s_id;
+int s_owner;
+Stand s_stand;
+boat s_boat;
+i32 s_history;
+
+const char SaveName[] = "BATTLE!";
+i32 s_savedHistory = -1;       // only while writing the battle slot
+
+bool person(int player) { return unsigned(player) < kNumPlayers && gpGame->IsHuman(player); }
+
+bool local(const hero& who)
+{
+    return gpGame->IsLocalHuman(who.playerOwner) && who.playerOwner == gpGame->GetLocalPlayerGamePos();
+}
+
+bool sameWalker(const hero& who)
+{
+    return s_walk == CanReturn && s_walker == &who && s_id == who.id && s_owner == who.playerOwner;
+}
+
+// GetHeroBoat can return an earlier boat left by the same hero. The plugin
+// (0x10003E70 and 0x10003ED0) looks for a unique match on the old square.
+boat* leftBehind()
+{
+    boat* found = NULL;
+    for (unsigned i = 0; i < gpGame->boatPool.size(); ++i) {
+        boat* ship = &gpGame->boatPool[i];
+        if (ship->allocated && ship->id == s_boat.id && ship->type == s_boat.type &&
+            ship->playerOwner == s_boat.playerOwner && ship->occupying_hero == s_id &&
+            ship->get_location() == s_stand.place) {
+            if (found)
+                return NULL;
+            found = ship;
+        }
+    }
+    return found;
+}
+
+// A boat left on the beach covers the old map square. Remove it before placing the
+// hero back on board and reverse the order when giving the game its live state back.
+class BattleSave {
+    hero& m_attacker;
+    const Stand* m_after;
+    boat* m_ship;
+    boat m_unoccupied;
+    bool m_berthed;
+    bool m_standing;
+
+    BattleSave(const BattleSave&);
+    void operator=(const BattleSave&);
+
+public:
+    BattleSave(hero& attacker, const Stand* after, boat* ship, i32 count)
+        : m_attacker(attacker), m_after(after), m_ship(ship), m_berthed(false), m_standing(attacker.is_on_map())
+    {
+        s_savedHistory = count;
+        if (!m_after)
+            return;
+        attacker.restore_cell();
+        if (m_ship) {
+            m_berthed = m_ship->is_on_map();
+            m_ship->restore_cell();
+            m_unoccupied = *m_ship;
+            *m_ship = s_boat;
+        }
+        s_stand.put(attacker);
+        if (m_standing)
+            attacker.obscure_cell();
+    }
+
+    ~BattleSave()
+    {
+        s_savedHistory = -1;
+        if (!m_after)
+            return;
+        m_attacker.restore_cell();
+        if (m_ship) {
+            *m_ship = m_unoccupied;
+            if (m_berthed)
+                m_ship->obscure_cell();
+        }
+        m_after->put(m_attacker);
+        if (m_standing)
+            m_attacker.obscure_cell();
+    }
+};
+}
+
+Walk::Walk() { s_walk = NoStop; }
+Walk::~Walk() { s_walk = AtRest; }
+
+void beforeStep(const hero& walker)
+{
+    if (s_walk == AtRest || !plugins() || !settings().saveBeforeBattle)
+        return;
+    if (!local(walker) || !walker.get_location().is_valid()) {
+        s_walk = NoStop;
+        return;
+    }
+    // Over the water or over a mountain nobody can stop. Use the last safe
+    // place on this walk, including the number of replay events at that point.
+    if (walker.IsFlying(true) || walker.CanWalkOnWater(true)) {
+        if (!sameWalker(walker))
+            s_walk = NoStop;
+        return;
+    }
+    if (walker.flags & hero::HERO_FLAG_IN_BOAT) {
+        const boat* ship = gpGame->GetHeroBoat(walker.id, true);
+        if (!ship || ship->get_location() != walker.get_location()) {
+            s_walk = NoStop;
+            return;
+        }
+        s_boat = *ship;
+    }
+    s_walk = CanReturn;
+    s_walker = &walker;
+    s_id = walker.id;
+    s_owner = walker.playerOwner;
+    s_stand = Stand(walker);
+    s_history = gpGame->recordedEventCount();
+}
+
+void saveBeforeBattle(hero* attacker)
+{
+    if (!plugins() || !settings().saveBeforeBattle || !attacker || gbInCombat || s_savedHistory >= 0 || !local(*attacker))
+        return;
+    i32 count = gpGame->recordedEventCount();
+    const Stand now(*attacker);
+    const Stand* after = NULL;
+    boat* ship = NULL;
+    if (s_walk != AtRest) {
+        if (!sameWalker(*attacker) || s_history > count)
+            return;
+        s_walk = Fought;
+        count = s_history;
+        if (!s_stand.same(now)) {
+            // 0x10003AC8 accepts a changed position on land, including disembarkation.
+            // A changed position at sea leaves the preceding save intact.
+            if (now.sails())
+                return;
+            if (s_stand.sails()) {
+                ship = leftBehind();
+                if (!ship)
+                    return;
+            }
+            after = &now;
+        }
+    }
+    BattleSave save(*attacker, after, ship, count);
+    gpGame->SaveGame(SaveName, true, false, true, false);
+}
+
+i32 eventsToSave(i32 count)
+{
+    return s_savedHistory >= 0 && s_savedHistory < count ? s_savedHistory : count;
+}
+
+void savedBattleSlot(const char* slot)
+{
+    if (s_savedHistory >= 0) {
+        // 0x10002900: the edit field has no extension, but the selected file does.
+        strcpy(saved_game_filename, SaveName);
+        strcpy(lastSaveName, slot);
+    }
+}
+
+namespace {
+enum QuickChoice {
+    KeepQuick = EngagingResultQuickKeep, ShowQuickly = EngagingResultQuickYes, ShowAll = EngagingResultQuickNo
+};
+
+int chooseMode(int mode)
+{
+    if (mode != StartModeMenu)
+        return mode;
+    static int answer = ManualCombat;
+    const char* const rows[] = { modText("era.opt.map.quickCombatManual.menu"),
+                                 modText("era.opt.map.quickCombatMana.menu"),
+                                 modText("era.opt.map.quickCombatManaFree.menu") };
+    const int selected = askRadio(modText("era.opt.map.quickCombat.menu"), rows, 3, answer);
+    answer = selected < 0 ? ManualCombat : selected;
+    return StartModeManual + answer;
+}
+} // namespace
+
+// A nested encounter owns its own choice while it runs, including its
+// results window and the return to the adventure map.
+BattlePreparation* BattlePreparation::s_current;
+bool unseenBattle()
+{
+    return BattlePreparation::s_current && BattlePreparation::s_current->fullBattle();
+}
+
+// Quick estimates and empty-army shortcuts never call SetupCombat.
+// They still need a clean retreat state before HeroLoses reads the flags.
+void BattlePreparation::startAttempt()
+{
+    if (!m_map.sameMap())
+        return;
+    gbRetreatWin = gbSurrenderWin = false;
+    if (m_attempt == 1)
+        gbInCombat = false;
+    if (m_board && m_board == gpCombatManager) {
+        m_board->winner = COMBAT_WINNER_NONE;
+        m_board->SkeletonsCreated = 0;
+        m_board->skeleton_type = eCreatureNone;
+    }
+}
+
+// Prompts and consumables belong to the encounter. Retrying it only
+// changes control, so no attempt can spend the same item or draw again.
+BattlePreparation::BattlePreparation(const hero* left, int defender)
+    : m_map(MemoryActor::forMap()), m_board(gpCombatManager),
+      m_outer(s_current),
+      m_quick(gConfig.QuickCombat), m_spells(gConfig.AutoSpells),
+      m_attacker(left ? int(left->playerOwner) : NO_PLAYER), m_defender(defender),
+      m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(1)
+{
+    memset(&m_return, 0, sizeof m_return);
+    if (m_outer && m_outer->m_map.sameMap()) {
+        m_return.inCombat = gbInCombat;
+        m_return.retreated = gbRetreatWin;
+        m_return.surrendered = gbSurrenderWin;
+        if (m_board && m_board == m_outer->m_board) {
+            m_return.winner = m_board->winner;
+            m_return.skeletons = m_board->SkeletonsCreated;
+            m_return.unit = m_board->skeleton_type;
+        }
+    }
+    startAttempt();
+    s_current = this;
+}
+
+// Whose side starts how, and whether the battle is fought at all.
+void BattlePreparation::engage(const hero* left, const hero* right, const armyGroup* a, const armyGroup* b)
+{
+    if (!handles(onEngaging))
+        return;
+    const MemoryActor map = MemoryActor::forMap();
+    const bool attacks = person(m_attacker), defends = person(m_defender);
+    Engaging e = {0};
+    e.attacker = left ? int(left->id) : eHeroNone;
+    e.defender = right ? int(right->id) : eHeroNone;
+    e.attackingPlayer = unsigned(m_attacker) < kNumPlayers ? m_attacker : NO_PLAYER;
+    e.defendingPlayer = unsigned(m_defender) < kNumPlayers ? m_defender : NO_PLAYER;
+    e.army = Encounter::troops(COMBAT_ATTACKER);
+    e.foe = Encounter::troops(COMBAT_DEFENDER);
+    e.people = attacks + defends;
+    e.empty = a && b && (!a->HasCreatures() || !b->HasCreatures());
+    e.tutorial = gpGame->is_tutorial;
+    e.remote = attacks && defends && (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
+    e.preference = StartModeManual + settings().quickCombatType;
+    EngagingResult r = {0};
+    if (!emit(e, r) || !map.current())
+        return;
+    if (e.people) {
+        const int mode = chooseMode(r.mode);
+        if (mode != StartModeKeep) {
+            m_chosen = mode != StartModeManual;
+            gConfig.QuickCombat = m_chosen;
+            gConfig.AutoSpells = m_chosen ? mode == StartModeSpells : m_spells;
+        }
+        if (r.quick)
+            gConfig.QuickCombat = r.quick == ShowQuickly;
+    } else if (r.play)
+        m_full = true;
+    if (r.decided && e.empty && left)
+        m_shortcut = a->HasCreatures() ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
+}
+
+BattlePreparation::~BattlePreparation()
+{
+    if (m_storage.hasTurns())
+        keepBattleSettings();
+    if (m_map.sameMap()) {
+        // A nested battle can complete while the original result window
+        // or a level-up dialog still needs the attacker's outcome.
+        gbInCombat = m_return.inCombat;
+        gbRetreatWin = m_return.retreated;
+        gbSurrenderWin = m_return.surrendered;
+        if (m_outer && m_outer->m_map.sameMap() && m_board && m_board == m_outer->m_board &&
+            m_board == gpCombatManager) {
+            m_board->winner = m_return.winner;
+            m_board->SkeletonsCreated = m_return.skeletons;
+            m_board->skeleton_type = TCreatureType(m_return.unit);
+        }
+    }
+    s_current = m_outer;
+    byHand();
+    gConfig.QuickCombat = m_quick;
+}
+
+void BattlePreparation::retry()
+{
+    ++m_attempt;
+    if (m_storage.hasTurns())
+        keepBattleSettings();
+    startAttempt();
+    m_storage.retry();
+    byHand();
+}
+
+void BattlePreparation::byHand()
+{
+    gConfig.QuickCombat = false;
+    if (m_chosen)
+        gConfig.AutoSpells = m_spells;
+    m_chosen = false;
+}
+}

@@ -7,6 +7,7 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
+      resources = import ./era/resources.nix { inherit pkgs; };
       release = "https://github.com/sushi-shi/homm3-decomp/releases/download/toolchain-vc6-sp3";
 
       # A release archive with one top directory, unpacked into the store.
@@ -102,7 +103,7 @@
             options+=("-DHOMM3_''${key^^}_EXE=''${exe[$key]:-}")
             if [ -v "exe[$key]" ]; then
               case $key in
-                game) targets+=(Heroes3); built+=("$dir"/src/Game/HEROES3.EXE) ;;
+                game) targets+=(Heroes3); built+=("$dir"/src/Game/H3ERA.EXE) ;;
                 h3maped) targets+=(MapEditor); built+=("$dir"/src/Editor/h3maped.exe) ;;
                 h3ccmped) targets+=(CampaignEditor)
                           built+=("$dir"/src/CampaignEditor/h3ccmped.exe) ;;
@@ -125,9 +126,14 @@
       packages.${system} = {
         default = vc6;
         inherit vc6 cxx17;
+        inherit (resources) era-source era-resource-payload era-launcher-theme era-resources;
       };
 
       apps.${system} = {
+        install-era-resources = {
+          type = "app";
+          program = "${resources.era-resources}/bin/install-era-resources";
+        };
         default = app vc6;
         vc6 = app vc6;
         cxx17 = app cxx17;
@@ -135,8 +141,11 @@
 
       devShells.${system}.default = pkgs.mkShell {
         name = "homm3-engine";
-        packages = tools ++ llvmTools ++ [ wine ];
-        shellHook = sdk + wineEnv;
+        # libclang and its bindings are for era/names.
+        packages = tools ++ llvmTools ++ [ wine (pkgs.python3.withPackages (ps: [ ps.libclang ])) ];
+        shellHook = sdk + wineEnv + ''
+          export LIBCLANG_PATH="${pkgs.llvmPackages_21.clang-unwrapped.lib}/lib"
+        '';
       };
     };
 }

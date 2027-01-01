@@ -39,7 +39,15 @@ static_assert(sameType<decltype(&TVCUpgradeTown::getCastleLevel),
 static_assert(sizeof(type_map_generator) == 80);
 #ifndef _CPPLIB_VER
 // It holds a std::string and vectors, whose sizes differ in newer libraries.
-static_assert(sizeof(type_random_map_generator) == 5344);
+// ERA counts objects of each kind on the map and in each zone. Only
+// the generator owns these containers. The map request is unchanged.
+static_assert(sameType<decltype(TRmgCreature::id), TCreatureType>);
+static_assert(sameType<decltype(TRmgCreature::town), TTownType>);
+static_assert(sameType<decltype(&type_zone_def::choose_town), TTownType (type_zone_def::*)(u32)>);
+static_assert(sameType<decltype(g_rmgCatalog), const TRmgCatalog*>);
+
+using RmgKindCounts = std::map<TRmgKind, i32>;
+static_assert(sizeof(type_random_map_generator) == 5344 + sizeof(RmgKindCounts) + sizeof(std::vector<RmgKindCounts>));
 #endif
 static_assert(sizeof(TRmgWaterContent) == 4 && sizeof(TRmgMonsterStrength) == 4);
 static_assert(sameType<decltype(type_map_generator::m_waterContent), type_map_water>);

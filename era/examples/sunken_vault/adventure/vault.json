@@ -1,0 +1,18 @@
+{
+  "sunken_vault": {
+    "description": "Visit a buoy to bargain with the guardians of a sunken vault or fight for a larger share. Each vault refills in seven days.",
+    "events": {
+      "Looking": "vault.look",
+      "Visited": "vault.visit"
+    },
+    "messages": {
+      "full": "The guardians of the vault have a fresh supply of gems.",
+      "empty": "The vault will refill on day {day:int}.",
+      "offer": "A rope trails down from the buoy. You pull it up to find a net of gems. A voice from the water demands a toll.",
+      "trade": "Pay {gold:int} gold for {gems:int} gems",
+      "fight": "Fight {count:int} Water Elementals for {gems:int} gems",
+      "poor": "You need {gold:int} gold to pay the toll.",
+      "reward": "You lift {gems:int} gems out of the water."
+    }
+  }
+}

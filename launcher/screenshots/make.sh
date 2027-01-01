@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# Take the pictures of this folder again.
+#
+#   launcher/screenshots/make.sh "/path/to/Heroes III Complete" [launcher] [wog] [classes]
+#
+# Without a name it takes all of them. Linux with Nix and Wine. Build the game,
+# EraLink, EraLuau.dll and luau-analyze first, as era/README.md says, and the
+# launcher with cargo. The installed game is only read. The game runs without
+# sound in virtual displays of its own.
+#
+# The scenes are the mod in "scenes". It borrows modules of the shipped rules,
+# which a mod cannot do, so it is laid over a copy of them.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+root=$PWD here=$PWD/launcher/screenshots
+complete=$(readlink -f "${1:?the folder of the installed game}"); shift
+wanted=" ${*:-launcher wog classes} "
+game=${H3ERA_EXE:-build/src/Game/H3ERA.EXE} dll=${H3ERA_DLL:-build/win32/EraLuau.dll}
+unset HOMM3_TOOLCHAIN MSVC_DIR PYTHONPATH HOMM3_OBJDIFF_WRAPPED HOMM3_DIR
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+
+paths() { nix build --no-link --print-out-paths --inputs-from . "${@/#/nixpkgs#}"; }
+tools=$(paths xvfb-run xdotool imagemagick oxipng | sed 's|$|/bin|' | paste -sd:)
+export PATH="$tools:$PATH"
+art=$(nix build .#era-resource-payload --no-link --print-out-paths)
+
+# keep FILE NAME [CROP]: the same pixels as a small PNG.
+keep() {
+    magick "$1" ${3:+-crop "$3" +repage} -strip "PNG24:$here/$2.png"
+    oxipng -q -o 4 --strip safe "$here/$2.png"
+    echo "launcher/screenshots/$2.png"
+}
+
+pack() { # PRESET FILE: a pack, with the scenes for a preset
+    local rules=$work/rules-$1
+    cp -r era/rules "$rules"
+    cp -r "$here/scenes/." "$rules/"
+    python3 era/pack.py --source "$rules" --preset "$1" --enable picture_scenes \
+        --output "$2.pack" --profile "$2.cfg" > /dev/null
+}
+
+# play NAME PRESET DISPLAY SCRIPT: SCRIPT runs beside the game. Its positions are
+# those of the 800x600 picture in the middle of the display.
+play() {
+    local at=$work/$1
+    mkdir -p "$at/pictures"
+    cp -r --reflink=auto "$complete" "$at/game"
+    chmod -R u+w "$at/game"
+    rm -f "$at/game"/[Hh][Ee][Rr][Oo][Ee][Ss]3.[Ee][Xx][Ee]
+    cp "$game" "$dll" "$at/game/"
+    pack "$2" "$at/game/era"
+    cat > "$at/run.sh" <<RUN
+cd "$at/game"
+wine reg add 'HKCU\\Software\\Wine\\Drivers' /v Audio /t REG_SZ /d "" /f > /dev/null 2>&1
+wine H3ERA.EXE /I0 /S0 > "$at/wine.log" 2>&1 &
+key() { xdotool key \$1; sleep \${2:-1}; }
+click() {
+    xdotool mousemove \$((240 + \$1)) \$((60 + \$2)); sleep 0.25
+    xdotool mousedown 1; sleep 0.08; xdotool mouseup 1; sleep \${3:-1}
+}
+double() { click \$1 \$2 0.1; click \$1 \$2 \${3:-2}; }
+away() { xdotool mousemove 1279 719; sleep 0.5; }
+take() { import -window root "$at/pictures/\$1.png"; }
+sleep 16
+$4
+wineserver -k
+RUN
+    env WINEPREFIX="$at/wine" WINEDEBUG=-all PULSE_SERVER=unix:/nonexistent \
+        WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree=d;mshtml=d;winepulse.drv=d;winealsa.drv=d;wineoss.drv=d" \
+        H3ERA_WIDE_BATTLES=1 H3ERA_RESOURCES="Z:${art//\//\\}" \
+        nice -n 19 xvfb-run -n "$3" -s "-screen 0 1280x720x24" timeout 200 bash "$at/run.sh"
+    if grep -n '\.luau\|budget' "$at/game/era.log"; then echo "$1: the log names an error" >&2; fi
+}
+
+middle=800x600+240+60
+wog() {
+    play wog WoG 161 '
+click 148 535 2; away; take menu
+click 660 75 4; click 90 155 3; click 238 42 2; away; take generation-settings
+click 738 572 2; click 660 75 4; click 495 555 10   # Scenario, Begin
+key Return 2; key 3 3; away; take landmarks
+key 1 2; double 640 228; away; take hero
+click 425 45 2; away; take commander; key Return 1
+double 107 525; click 322 345 2; away; take stack-experience
+key Return 1; key Return 1; key Return 1
+key 2 4; key Escape 5; away; take battle'
+    for name in generation-settings landmarks hero commander stack-experience; do
+        keep "$work/wog/pictures/$name.png" $name $middle
+    done
+    keep "$work/wog/pictures/menu.png" menu $middle
+    keep "$work/wog/pictures/battle.png" battle 924x634+176+55
+}
+
+classes() {
+    play classes AdvancedClasses 162 '
+click 148 535; click 660 75 4; click 660 75 4; click 495 555 9
+away; take class-options
+click 400 487 8; key Return 1.5; key Return 1.5; key Return 1.5
+key 1 2; double 640 228 3; click 210 252; click 400 398 3; away; take promotion
+key Return 2; key w 2; away; take class-points'
+    for name in class-options promotion class-points; do
+        keep "$work/classes/pictures/$name.png" $name $middle
+    done
+}
+
+# The launcher sees folders with neutral names and nothing of this machine. The
+# archives of the game are sparse files with the real beginnings, which is what
+# it looks at.
+launcher() {
+    local at=$work/launcher data=$work/launcher/Data tree=/home/player/ERA there="/home/player/Games/Heroes III Complete"
+    local mesa lib file; local -a files=()
+    mkdir -p "$data" "$at/pictures" "$at/bin" "$at/era"
+    for file in "$complete"/Data/*; do
+        head -c 2M "$file" > "$data/$(basename "$file")"
+        truncate -s "$(stat -Lc %s "$file")" "$data/$(basename "$file")"
+    done
+    for file in "$complete"/Maps "$complete"/*.[Dd][Ll][Ll]; do files+=(--ro-bind "$file" "$there/$(basename "$file")"); done
+    printf '#!/bin/sh\nexit 0\n' > "$at/bin/wine"; chmod +x "$at/bin/wine"
+    cp "$game" "$dll" "$at/era/"
+    python3 era/pack.py --output "$at/era/era.pack" --profile "$at/era.example" > /dev/null
+    cat > "$at/steps.sh" <<'STEPS'
+/home/player/ERA/era-launcher & launcher=$!
+for _ in $(seq 60); do
+    window=$(xdotool search --onlyvisible --name "ERA Launcher" | tail -1) && [ -n "$window" ] && break
+    sleep 0.5
+done
+press() { xdotool mousemove --window "$window" "$1" "$2"; sleep 0.3; xdotool click 1; sleep 0.8; }
+take() { xdotool mousemove 1500 900; sleep 1.5; import -window "$window" "/pictures/$1.png"; }
+sleep 3
+xdotool windowfocus "$window"
+press 350 54; take launcher
+press 528 54; press 200 110; xdotool type commander; sleep 1; press 200 354; take scripts
+press 625 54; xdotool mousemove --window "$window" 270 400; xdotool click --repeat 15 --delay 60 5; sleep 1; take installation
+kill $launcher
+STEPS
+    mesa=$(paths mesa | head -1)
+    lib=$(paths libGL libx11 libxcursor libxi libxkbcommon libxrandr vulkan-loader wayland | sed 's|$|/lib|' | paste -sd:)
+    nix shell --inputs-from . nixpkgs#bubblewrap -c bwrap \
+        --ro-bind /nix/store /nix/store --proc /proc --dev /dev --tmpfs /tmp --perms 1777 --dir /tmp/.X11-unix \
+        --ro-bind /run/current-system /run/current-system --ro-bind /etc/fonts /etc/fonts --ro-bind /bin /bin \
+        --tmpfs /home --dir /home/player --ro-bind "$at/bin" /home/player/bin --ro-bind "$at/steps.sh" /steps.sh \
+        --bind "$at/pictures" /pictures --bind "$at/era" $tree \
+        --ro-bind launcher/target/release/era-launcher $tree/era-launcher --bind "$data" "$there/Data" "${files[@]}" \
+        --unshare-net --unshare-pid --die-with-parent --clearenv --setenv HOME /home/player \
+        --setenv H3ERA_RESOURCES "$art" --setenv H3ERA_GAME_DIR "$there" \
+        --setenv PATH "/home/player/bin:$tools:/run/current-system/sw/bin" --setenv LD_LIBRARY_PATH "$lib" \
+        --setenv LIBGL_ALWAYS_SOFTWARE 1 --setenv WGPU_BACKEND gl \
+        --setenv __EGL_VENDOR_LIBRARY_DIRS "$mesa/share/glvnd/egl_vendor.d" --setenv LIBGL_DRIVERS_PATH "$mesa/lib/dri" \
+        -- timeout 90 xvfb-run -n 163 -s "-screen 0 1920x1080x24" bash /steps.sh > "$at/log" 2>&1
+    for name in launcher scripts installation; do keep "$at/pictures/$name.png" $name; done
+}
+
+# Each has a display and a Wine prefix of its own, so they run side by side.
+jobs=()
+for part in launcher wog classes; do
+    [[ $wanted == *" $part "* ]] && { $part & jobs+=($!); }
+done
+status=0
+for job in "${jobs[@]}"; do wait "$job" || status=1; done
+exit $status

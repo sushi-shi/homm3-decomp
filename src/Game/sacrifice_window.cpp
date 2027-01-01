@@ -1,3 +1,7 @@
+#include "era.h"
+#include "era_creatures.h"
+#include "era_troops.h"
+
 #include "terrain.h"
 #include "game.h"
 #include "sacrifice_window.h"
@@ -777,7 +781,8 @@ void type_sacrifice_window::set_artifact_mode()
     all_artifacts_button->enable(
         current_hero->get_number_in_backpack(true) > 0
         || current_hero->get_equipped_artifacts(true) > 0);
-    creatures_button->enable(can_sacrifice_creatures);
+    // WoG lets every hero give both, whatever the alignment.
+    creatures_button->enable(can_sacrifice_creatures || Era::plugins());
     update_experience();
 }
 
@@ -882,7 +887,7 @@ void type_sacrifice_window::set_creature_mode()
     creature_name_widget->set_visible(false);
     all_creatures_button->enable(
         current_hero->heroArmy.get_creature_total() > 1);
-    artifacts_button->enable(can_sacrifice_artifacts);
+    artifacts_button->enable(can_sacrifice_artifacts || Era::plugins());
     update_experience();
 }
 
@@ -1624,11 +1629,34 @@ static const TCreatureType
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
 };
 
+static TCreatureType transformation(TCreatureType type)
+{
+    if (type < kNumCreatureTypes)
+        return g_skeletonTransformerTargets[type];
+    // WoG's own table (0x7C3D00), as "skeleton transformer fix.bin" leaves it.
+    switch (type) {
+    case eCreatureDiamondDragon:
+    case eCreatureDarknessDragon:
+    case eCreatureHellHydra:
+    case eCreatureGorynych:
+        return eCreatureBoneDragon;
+    case eCreatureGhost:
+    case eCreatureEmissaryOfWar:
+    case eCreatureEmissaryOfPeace:
+    case eCreatureEmissaryOfMana:
+    case eCreatureEmissaryOfLore:
+        return type;
+    default:
+        return Era::addedUnit(type) ? eCreatureSkeleton : type;
+    }
+}
+
 // Each army has two rows of three slots and one centered slot.
 // See the altar's create_creature_widgets for the shared layout.
 type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     : CAdvPopup(100, 67, 600, 485,
-                SAVEBACK | DROP_SHADOW)
+                SAVEBACK | DROP_SHADOW),
+      m_shelter(selected_creatures, true)
 {
     i32 widget_id = 100;
     selected_creatures.Initialize();
@@ -1690,7 +1718,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 
     type_func_button* exitButton = new type_func_button(
         392, 416, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
-        widget_id++, "iCancel.def", exit_click);
+        widget_id++, Era::plugins() ? "iCN6432.def" : "iCancel.def", exit_click);
     exitButton->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
     Widgets.push_back(exitButton);
@@ -1732,7 +1760,7 @@ void type_skeleton_window::update_buttons()
     i32 i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[1]->armies[i] != eCreatureNone
-            && armies[1]->armies[i] != g_skeletonTransformerTargets[armies[1]->armies[i]])
+            && armies[1]->armies[i] != transformation(armies[1]->armies[i]))
             break;
     }
     sacrifice_button->enable(i < armyGroup::ARMY_GROUP_SLOT_COUNT);
@@ -1768,11 +1796,11 @@ void type_skeleton_window::update(i32 group, i32 index)
         result = format_string(
             (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT], name);
     } else {
-        if (g_skeletonTransformerTargets[type] != type) {
+        if (transformation(type) != type) {
             result = format_string(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE_FORMAT],
                 name, GetArmyName(
-                    g_skeletonTransformerTargets[type], armies[group]->numTroops[index]));
+                    transformation(type), armies[group]->numTroops[index]));
         } else if (armies[group]->numTroops[index] == 1) {
             result = format_string(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE_FORMAT],
@@ -1816,7 +1844,12 @@ void type_skeleton_window::creature_click(
         select_border[side][slot]->Draw();
         DrawWindow(true);
     } else {
-        if (type
+        if (Era::plugins()) {
+            if (type != eCreatureNone && type == armies[selected_group]->armies[selected_index])
+                armies[selected_group]->Combine(selected_index, *armies[side], slot);
+            else
+                armies[selected_group]->Swap(selected_index, armies[side], slot);
+        } else if (type
             == armies[selected_group]->armies[selected_index]) {
             armies[side]->Add(
                 type,
@@ -1931,6 +1964,9 @@ static void move_all_armies(armyGroup* source, armyGroup* dest)
         i32 destIndex = i;
         if (dest->armies[i] != eCreatureNone)
             destIndex = -1;
+        // The stack takes along what rules keep with it.
+        if (Era::plugins() && source->Combine(i, *dest, destIndex))
+            continue;
         dest->Add(source->armies[i], source->numTroops[i], destIndex);
         source->Dismiss(i);
     }
@@ -2003,7 +2039,7 @@ i32 type_skeleton_window::sacrifice(message& msg)
             TCreatureType creatureType = window->armies[1]->armies[i];
             if (creatureType == eCreatureNone)
                 continue;
-            if (creatureType == g_skeletonTransformerTargets[creatureType])
+            if (creatureType == transformation(creatureType))
                 continue;
 
             sprintf(gText,
@@ -2012,7 +2048,7 @@ i32 type_skeleton_window::sacrifice(message& msg)
             sample* new_sample = ResourceManager::GetSample(gText);
             window->death_samples.push_back(new_sample);
             gpSoundManager->MemorySample(new_sample);
-            window->armies[1]->armies[i] = g_skeletonTransformerTargets[creatureType];
+            Era::Troops::transform(*window->armies[1], i, transformation(creatureType));
             window->update(1, i);
         }
         window->update_buttons();

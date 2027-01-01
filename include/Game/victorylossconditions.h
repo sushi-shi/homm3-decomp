@@ -94,7 +94,7 @@ public:
     LossConditionStruct()
       : Type(eLCNone), GameLost(false), playerLoser(NO_PLAYER) {}
     bool CheckForDefeatedHeroLoss(const hero* loser);
-    bool heroKilled(const hero* loser);
+    bool heroKilled(const hero* loser, i32 old_owner = NO_PLAYER);
     bool CheckForDefeatedTownLoss(const i32 old_owner, const town* lost_town);
     bool CheckForTimeLimitExpired();
 };

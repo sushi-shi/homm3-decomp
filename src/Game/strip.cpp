@@ -17,6 +17,9 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+#include "era.h"
+#include "era_repairs.h"
+#include "era_troop_view.h"
 
 strip::strip(i32 inX, i32 inY, i32 inPos, i32 newIcons, i32 newIconFrame,
              i32 new_owner, hero* new_hero, armyGroup* groupToDraw,
@@ -53,6 +56,7 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
     message msg;
     msg.id = MESSAGE_WIDGET;
 
+    Era::updateExchange();
     DrawOwner(m_iconFrame);
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         if (m_group == NULL) {
@@ -61,7 +65,9 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
             TCreatureType type = m_group->armies[i];
             if (type != eCreatureNone && m_group->numTroops[i] > 0) {
                 DrawMonster(i, type + CREATURE_PORTRAIT_FIRST_FRAME);
-                sprintf(gText, "%d", m_group->numTroops[i]);
+                Era::countText(gText, m_group->numTroops[i]);
+                Era::showCount(*m_win, (m_pos == 0 ? STRIP_TOP_NUMBER_ID : STRIP_BOTTOM_NUMBER_ID) + i,
+                               *m_group, i, gText);
                 DrawNumber(i);
                 if (divide_creature == type && i != m_current)
                     DrawSelector(i + 1);

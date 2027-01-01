@@ -100,4 +100,15 @@ public:
     type_map_generator_error make_map(TAbstractFile* outfile, type_progress_bar* progress);
 };
 
+// The generator with the changes of ERA's plugins.
+extern bool g_rmgOfPlugins;
+// The names H3.RMGDescription.dll writes into the description, NULL without it.
+struct TRmgNames {
+    const char* const* players;
+    // The first one is the random town.
+    const char* const* towns;
+    const char* (*text)(const char* key);
+};
+extern const TRmgNames* g_rmgNames;
+
 #endif

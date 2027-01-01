@@ -51,11 +51,15 @@
     <ClCompile Include="csequence.cpp" />
     <ClCompile Include="csprite.cpp" />
     <ClCompile Include="cspriteframe.cpp" />
+    <ClCompile Include="filepicture.cpp" />
     <ClCompile Include="font.cpp" />
     <ClCompile Include="gamecontext.cpp" />
     <ClCompile Include="genericresource.cpp" />
     <ClCompile Include="lodfile.cpp">
       <CallingConvention Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">FastCall</CallingConvention>
+    </ClCompile>
+    <ClCompile Include="modpicture.cpp">
+      <PreprocessorDefinitions>ZEXPORT=__fastcall;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="palette.cpp" />
     <ClCompile Include="resource.cpp" />
@@ -74,11 +78,13 @@
     <ClInclude Include="..\..\include\ResourceManager\csprite.h" />
     <ClInclude Include="..\..\include\ResourceManager\cspriteframe.h" />
     <ClInclude Include="..\..\include\fixed_ints.h" />
+    <ClInclude Include="..\..\include\ResourceManager\expansion.h" />
     <ClInclude Include="..\..\include\ResourceManager\font.h" />
     <ClInclude Include="..\..\include\ResourceManager\gamecontext.h" />
     <ClInclude Include="..\..\include\ResourceManager\genericresource.h" />
     <ClInclude Include="..\..\include\ResourceManager\hsv.h" />
     <ClInclude Include="..\..\include\ResourceManager\lodfile.h" />
+    <ClInclude Include="..\..\include\ResourceManager\modpicture.h" />
     <ClInclude Include="..\..\include\ResourceManager\palette.h" />
     <ClInclude Include="..\..\include\Game\platform.h" />
     <ClInclude Include="..\..\include\ResourceManager\resource.h" />

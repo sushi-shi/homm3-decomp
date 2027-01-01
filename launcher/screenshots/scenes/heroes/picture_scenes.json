@@ -1,0 +1,8 @@
+{
+  "picture_scenes": {
+    "description": "Sets the scenes of the pictures in launcher/screenshots. A digit on the adventure map prepares one.",
+    "events": {
+      "KeyPressed": {"rule": "picture_scenes.press", "when": {"screen": "adventure"}}
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "divine_dwellings": {"group": "Adventure rules", "description": "Tier-eight dwellings supply their owner's towns after capture. Their weekly offers follow changes of ownership.", "media": "wog",
+    "messages": {
+      "nobody": "Nobody's home.",
+      "waiting": "Sorry, but God's Creature does not want to wait.\nIf you wish to make a recruitment offer, search for this creature in a more attractive place.",
+      "gone": "The God's Creature is searching for a better place for Providence.",
+      "captured": "Do not keep the God's Creatures waiting. His divine nature is too sensitive."
+    },
+    "events": {
+      "MapPrepared": {"rule": "divine_dwellings.begin", "priority": 20000},
+      "TurnStarted": {"rule": "divine_dwellings.morning", "priority": 13700},
+      "Visiting": "divine_dwellings.visit",
+      "Visited": "divine_dwellings.visited",
+      "Enlisting": "divine_dwellings.offer",
+      "Enlisted": "divine_dwellings.hired"
+    }
+  },
+  "tower_training": {"group": "Adventure rules", "description": "A castle's arrow towers gain more archers every week and after a siege. A change of owner resets their training.",
+    "events": {
+      "DayStarted": {"rule": "tower_training.monday", "priority": 5000},
+      "HeroFought": "tower_training.siege",
+      "BattleSetup": "tower_training.man"
+    }
+  },
+  "left_behind": {
+    "shared": ["leave_troops", "loyal_troops", "leave_artifacts"],
+    "description": "A right click with Ctrl on free ground beside the hero leaves troops or an artifact there.",
+    "messages": {
+      "question": "You can leave a part of your Army to protect this land against invasion.\nOr you can leave an Artifact from your backpack.\n\nDo what you think is best.",
+      "nothing": "You have no artifacts in your backpack to leave.",
+      "choose": "Here are all artifacts in your Hero's backpack. Choose one or none to leave.",
+      "ghosts": "Ghosts do not want to stay alone.",
+      "emissaries": "How dare you leave the God's present! Are you searching for your death?",
+      "oneKind": "Only one type of Creature can be left.\nOnly God can choose which of them will survive.\nDo not put temptation in his way!",
+      "tooMany": "You can leave at most 4095 creatures on one square.",
+      "back": "{count:int} {creatures} that you left here want to return to you. Do you accept?",
+      "scatter": "These monsters that you have left all alone no longer trust you and scatter."
+    },
+    "events": {
+      "Clicked": {"rule": "left_behind.click", "when": {"screen": "adventure", "item": "map", "right": true, "ctrl": true}},
+      "Visiting": {"rule": "left_behind.recall", "priority": 9000},
+      "ObjectNumber": {"rule": "left_behind.stance", "when": {"what": "stance"}}
+    }
+  },
+  "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army."},
+  "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side."},
+  "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack."},
+  "demolition": {
+    "group": "Adventure rules",
+    "description": "Allow players to demolish buildings and raze towns they control.",
+    "messages": {
+      "garrison": "Move the garrison hero out before demolishing the Village Hall.",
+      "chooseFaction": "Choose a type of a Castle to be built"
+    },
+    "events": {
+      "Clicked": [
+        {"rule": "demolition.hire", "priority": 1000, "when": {"screen": "town", "item": "building", "slot": 16, "right": false}},
+        {"rule": "demolition.demolish", "priority": -200, "when": {"screen": "town", "item": "building", "right": true}}
+      ],
+      "ScreenClosed": {"rule": "demolition.leave", "when": {"screen": "town"}},
+      "TurnStarted": {"rule": "demolition.morning", "priority": 13900},
+      "Visiting": {"rule": "demolition.refuse", "priority": 10000},
+      "Constructed": "demolition.repaired"
+    }
+  },
+  "accumulating_dwellings": {"group": "Adventure rules", "description": "Let unclaimed recruits carry over at the start of a new week."},
+  "dwelling_stocks": {
+    "shared": ["accumulating_dwellings", "accumulating_guards"],
+    "description": "Keep what a dwelling on the map had before the new week and add it to what the week brings.",
+    "events": {
+      "WeekDrawn": {"rule": "dwelling_stocks.count", "priority": 1000},
+      "WeekStarted": {"rule": "dwelling_stocks.grow", "priority": 1000}
+    }
+  },
+  "accumulating_guards": {"group": "Adventure rules", "description": "Surviving dwelling guards join the next week's defenders of the same kind."},
+  "sylvan_centaurs": {"group": "Adventure rules", "description": "Use Ctrl in the hero window to unite paired Grand Elves and Centaur Captains into Sylvan Centaurs. Computer heroes convert Grand Elves each morning.", "media": "wog",
+    "messages": {"unite": "{{Grand Elves}} and {{Centaur Captains}} are happy to meet in your army and want to be together forever. Do you agree?\n\nTheir experience will be set to 0."},
+    "events": {
+      "Clicked": {"rule": "centaur_unions.unite", "when": {"screen": "hero", "item": "army", "right": false, "ctrl": true}},
+      "TurnStarted": {"rule": "centaur_unions.morning", "priority": 13800}
+    }
+  },
+  "no_cheats": {"group": "Adventure rules", "description": "Disable cheat codes for this game.", "definitions": {"rules": {"cheats": false}}}
+}

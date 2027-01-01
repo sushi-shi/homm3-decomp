@@ -1,0 +1,83 @@
+name	kind	area	status	read by	note
+townlessDays	limit	-	-	game.cpp:NextPlayer,DoNewTurn kb.cpp:check_player_loss	The countdown of the original game.
+heroes	limit	-	-	ai_player.cpp:hire_heroes era_world_town.cpp:townAbandon era_factions.cpp:editOwner,handTown,invaders,spawnRogue,bountyDay era_human_ai.cpp:describeOffers era_rewards.cpp:snapshot,legal,applyReward era_trainer.cpp:changeOwner events.cpp:DoEventPrison philai.cpp:DetermineHeroToMove,ValueOfPrison townmgr.cpp:MoveHeroFromGarrison,SetRolloverText,DoTavern	
+skills	limit	-	-	era_career.cpp:careerInfo,choiceCommand,careerPromotion era_curses.cpp:newCup era_hero_view.cpp:heroSkills,recountSkills,sendCommand,snapshotHeroSheet era_landmarks.cpp:describeLandmark,commitVisit,snapshotStep era_party.cpp:prepareLord era_progress.cpp:describeLevel,promotion era_skills.cpp:group,setSkill era_start_options.cpp:chooseFlags era_ten_skills.cpp:findSkillItem,heroScreenPicture,layOutTenSkills,showMoraleAndLuck era_visits.cpp:describeLesson,describeHut,commit era_world_hero.cpp:heroSetSkill events.cpp:GiveBlackBoxReward,do_event_witch_hut hero.cpp:SetupHeroView,get_skill_award,GiveSS seerhut.cpp:GiveReward university_window.cpp:atSkillLimit	
+skillPages	interface	-	-	era_hero_view.cpp:snapshotHeroSheet,recountSkills,countSkills,changeSkillPage era_skills.cpp:group,setSkill hero.cpp:SetupHeroView,TakeSS	
+skillRanks	limit	-	-	era_career.cpp:skillValue,skillPercent,changeSkillLevel,skillRank,setRank,prepareLevel,careerPromotion era_trainer.cpp:skills,describe era_trainer_window.cpp:creatureAt era_world_hero.cpp:heroSetSkill	
+skillSpecialty	limit	-	-	era_career.cpp:skillSpecialty	
+grailNecromancy	limit	-	-	era_progress.cpp:necromancyGrail	
+orbPower	limit	-	-	era_progress.cpp:elementalOrb	
+levelCap	limit	-	-	era_repairs.cpp:levelCap	
+levelCapNotice	interface	-	-	era_repairs.cpp:levelCap,limitExperience,levelNotice	unbuilt, unseen in play
+eagleEye	limit	-	-	spells.cpp:CastSpell	The original game's own skill. The switch only turns it off.
+expertResistance	limit	-	-	hero.cpp:GetMagicResistanceFactor	
+goodMorale	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale era.cpp:goodMorale	
+badMorale	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale era.cpp:goodMorale	
+goodLuck	limit	-	-	army.cpp:CheckLuck armygrp.cpp:GetArmyLuck	
+badLuck	limit	-	-	army.cpp:CheckLuck armygrp.cpp:GetArmyLuck	
+moraleTop	limit	-	-	era.cpp:goodMorale	
+moraleRoll	limit	-	-	era.cpp:goodMorale	
+badMoraleRoll	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale	
+badLuckRoll	limit	-	-	army.cpp:CheckLuck	unbuilt, unseen in play
+badLuckPenalty	limit	-	-	army.cpp:ComputeAttackerDamageReduction	unbuilt, unseen in play
+sharedLuck	limit	-	-	army.cpp:CheckLuck,range_attack,do_attack,DamageEnemy	unbuilt, unseen in play
+doubledBonus	limit	-	-	army.cpp:computeAttackerBonus,ComputeAttackerDamageBonuses,adjust_damage	How the game's own luck and double damage count. unbuilt, unseen in play
+hourglassSpares	limit	-	-	army.cpp:SetLuck	What the game's own artifact does. unbuilt, unseen in play
+armorFloor	limit	-	-	army.cpp:ComputeDefenderDamageReduction	unbuilt, unseen in play
+leastStacks	limit	-	-	armygrp.cpp:SplitArmy era_world_town.cpp:townAbandon henchman_recruitment.luau hero.cpp:WindowHandler swapmgr.cpp:ViewMon,SwapMons townmgr.cpp:SetArmyCommand,DoCommand,MoveHeroFromGarrison	The march of a hero without troops is a rule on HeroNumber.
+tavernPreview	interface	-	-	hero.cpp:WindowHandler townmgr.cpp:WindowHandler	
+artifactInfo	interface	-	-	advmgr.cpp:QuickInfo	
+exchangeSets	interface	-	-	era_repairs.cpp:workArtifact	
+spellBar	interface	-	-	era_marked_spells.cpp:spellPanelSide,markAction	
+spaceConfirms	interface	-	-	era_buttons.cpp:spaceConfirms	
+singleSlot	limit	-	-	hero.cpp:handle_artifact_click,disassembleCombinationArtifact,can_equip_artifact,changeComponents swapmgr.cpp:handle_artifact_click	The game's own lock on the places of the parts. The switch only turns it off.
+mapLabels	interface	-	-	era_map_names.cpp:beginNames	
+movementHint	interface	-	-	era_map_names.cpp:addSteps	
+artifactSkills	interface	-	-	era_repairs.cpp:artifactDetails	
+artifactParts	interface	-	-	era_repairs.cpp:artifactDetails	
+wallpapers	interface	-	-	era.cpp:beginScenario	
+classMedia	interface	-	-	era.cpp:beginScenario era_balance.cpp:configureBalance era_career.cpp:skillSheet era_commander_window.cpp:CommanderTexts era_repairs.cpp:skillLine,artifactDetails era_trainer_window.cpp:creatureAt hero.cpp:SetupHeroView kb.cpp:set overview.cpp:SetupDynamicStuff swapmgr.cpp:updateSkillCards	
+levelWindows	interface	-	-	era_levels.cpp:LevelBatch	
+doubleClick	interface	-	-	era_levels.cpp:input	
+levelSpace	interface	-	-	era_levels.cpp:openLevel	
+attackDigits	interface	-	-	era_attack_choice.cpp:offerAttacks,switchMode era_battle_bars.cpp:battleBarInput era_input.cpp:screenInput	
+bankGuardList	interface	-	-	era_creature_bank.cpp:askBank	
+bankPictures	interface	-	-	era_creature_bank.cpp:askBank	
+lairPictures	interface	-	-	era_creature_bank.cpp:askLair	
+levelPortrait	interface	-	-	era_levels.cpp:input	
+levelCtrl	interface	-	-	era_levels.cpp:levelAutoConfirm	
+levelFirst	interface	-	-	era_levels.cpp:skip	
+manyCapitols	limit	-	-	game.cpp:HasCapitol town.cpp:destroy_extra_capitol	One capitol for each player is the game's own limit. The switch only lifts it.
+extensionHeroes	limit	-	-	era_options.cpp:extensionHeroes	Who may be hired on a standalone map is a table of the game.
+mithril	limit	-	-	era_bank_rewards.cpp:BankPrizes era_rewards.cpp:describe era_trainer.cpp	The engine counts eight resources. The switch tells whether the last one exists: as a prize of banks and in the tools. What Mithril does and where it is found are rules. unbuilt, unseen in play
+captureSites	interface	-	-	era_sites.cpp era_world_map.cpp:objectOwner era_world_sites.cpp:objectClaim era_trainer.cpp:canEditTile	The engine keeps and draws the flags on the map, the small map and in a replay. Who claims a site, what it delivers and how far it sees are rules. unbuilt, unseen in play
+upgradeLoops	limit	-	-	era_balance.cpp:heroUpgrade	Which trainings the game accepts. A feature that swaps two creatures turns the loops off.
+coverOfDarkness	limit	-	-	game.cpp:GrowCoverOfDarkness	The original game's own building. The switch only turns it off. unbuilt, unseen in play
+rivalDoors	limit	-	-	era_difficulty.cpp:doorsFor	The computer's own spell. The switch only turns it off.
+cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	
+dwellingGoal	limit	-	-	era.cpp:personalDwellingGoal	The game's own victory condition, for one kind of dwelling.
+searchDistance	limit	-	-	philai.cpp:move_hero	
+combinedArtifacts	limit	-	-	era_fate.cpp:capacity hero.cpp:handle_artifact_click,WindowHandler,can_equip_artifact,GiveArtifact swapmgr.cpp:TSwapWindow,handle_artifact_click	The original game's own sets. The switch allows them on maps of the older editions.
+swapBounds	interface	-	-	swapmgr.cpp:Main	
+tacticsPhase	limit	-	-	cmbtmgr.cpp:Open era_field.cpp:begin events.cpp:DoCombat hero.cpp:SetupHeroView	The original game's own phase. The switch only turns it off.
+skipTactics	interface	-	-	cmbtmgr.cpp:Open	
+primaryTop	limit	-	-	hero.h:GetAdventurePrimarySkill,GetStoredPrimarySkill era_progress.cpp:primaryCap era_repairs.cpp:primaryLimit	The skill is one byte. Without the limit of 99 it counts up to 249.
+attackButton	interface	-	-	combatcontrolsubwindow.cpp combatwindow.cpp era_attack_choice.cpp:battleButton,attackChoiceIcon,offerAttacks	
+mapPictures	interface	-	-	advmgr.cpp:CompleteDraw era_enhancement.cpp:mapHero,mapTown	
+mapHints	interface	-	-	advmgr.cpp:Main era_map_names.cpp:pathHint,resourceHint	
+resourceBar	interface	-	-	era_repairs.cpp:bankText overview.cpp:Overview	
+artifactPicker	interface	-	-	era_picker.cpp:pickerOn	
+backpackArrows	interface	-	-	era_buttons.cpp:backpackArrows	
+shortMessages	interface	-	-	events.cpp:RecruitAtDwelling,DoEventMine	
+engineRepairs	repair	-	-	armygrp.cpp:get_creature_value drawing.cpp:get_estimated_damage dwelling_stocks.luau era_ranks.cpp:bonuses hero.cpp:get_primary_skill_total spells.cpp:InitiateSpell,find_demonic_resurrection_target game.cpp:GetNewHeroId era_repairs.cpp:regainTurn,waterBattle,combatClamp,blockVisit,chargeDimensionDoor,limitExperience	Corrections of single lines of the game that no rule would vary. unbuilt, unseen in play
+battleRepairs	repair	-	-	army.cpp:range_attack,do_post_attack,do_attack,DamageEnemy,attack_wall,cast_enchanter_spell	Corrections of single lines of the game in battle, for every pack with the shared rules. engineRepairs comes with a feature. unbuilt, unseen in play
+originalRepairs	repair	-	-	era_system_options.cpp:command era_battle_panel.cpp:describeSpell spells.cpp:ModifySpellDamage townmgr.cpp:do_monster_join_dialog era_troops.cpp:transform	Corrections of single lines where the original ERA, WoG or a mod is wrong. The feature original_fixes sets it, see era/FIXES.md.
+buildingHints	interface	-	-	era_town_marks.cpp:mapMark,markScreenTowns,markOverviewTowns,markPicture	
+multiplayerCheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode	
+combatSpeed	interface	-	-	era_repairs.cpp:checkSpeed	
+replaySpeed	interface	-	-	event_record.cpp:play_recorded_events	
+machines	limit	-	-	era_machines.cpp:mostMachines era_world_hero.cpp:heroSetMachines	
+extraMachines	limit	-	-	commander_battle.luau	
+ballistaPrice	limit	-	-	era_machines.cpp:configureMachines	
+cartPrice	limit	-	-	era_machines.cpp:configureMachines	
+tentPrice	limit	-	-	era_machines.cpp:configureMachines	

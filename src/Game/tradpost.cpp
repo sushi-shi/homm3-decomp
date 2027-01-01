@@ -1,3 +1,5 @@
+
+#include "era.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -492,6 +494,8 @@ TGiveResourceWindow::~TGiveResourceWindow()
         delete *it;
 }
 
+hero* g_dealHero;
+
 TBuyArtifactWindow::TBuyArtifactWindow(i32 x2, i32 y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
@@ -692,6 +696,14 @@ TBuyArtifactWindow::TBuyArtifactWindow(i32 x2, i32 y2)
         button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
+    if (Era::plugins() && g_dealHero) {
+        // "wog native dialogs.era" (0x5EA785).
+        Widgets.push_back(new bitmapBorder(126, 55, 62, 68, MARKET_BUYER_FRAME_ID,
+            "TpTavSel.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(128, 57, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
+            MARKET_BUYER_ID, akHeroTraits[g_dealHero->portrait].m_large_portrait_name,
+            widget::BITMAP_BORDER));
+    }
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -711,6 +723,10 @@ TSellArtifactWindow::TSellArtifactWindow(i32 x2, i32 y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
 {
+    // HE:A3 can leave gaps. The merchant scrolls over the first N slots,
+    // so 0x5E5B30 closes those gaps even if the player sells nothing.
+    if (Era::plugins() && g_dealHero)
+        g_dealHero->compactBackpack(true);
     Widgets.reserve(144);
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, MARKET_BACKGROUND_ID,
@@ -1249,7 +1265,6 @@ static u8 g_tradeBackpackScroll;
 
 // Towns share the game's stock. Each Black Market owns its stock.
 static TArtifact* g_availableGoods;
-static hero* g_dealHero;
 static i32 leftResource;
 static i32 g_numMarketplaces;
 static i32 g_tradePane;
@@ -2702,24 +2717,29 @@ void TGiveResourceWindow::ComputeTradeRatios(i32 inLeftResource,
     *iInMaxUnitsToTrade = gpCurPlayer->resources[inLeftResource];
 }
 
+// A remembered Black Market offer uses the same table and rounding as
+// the purchase dialog. Looking up an offer never changes the active deal.
+i32 artifactOfferPrice(TArtifact item, i32 resource, i32 markets)
+{
+    if (u32(item)>=kNumArtifactTypes || u32(resource)>=NUM_RESOURCES ||
+        u32(markets)>MARKETPLACE_COUNT_LIMIT)
+        return 0;
+    float leftValue = static_cast<float>(g_artifactMarketValues[resource + 1]) * fArtifactEfficency[markets];
+    float artifactValue = static_cast<float>(akArtifactTraits[item].m_cost);
+    if (leftValue <= 0.0f || artifactValue <= 0.0f)
+        return 0;
+    float ratio = artifactValue / leftValue;
+    return static_cast<i32>(ratio + 0.5);
+}
+
 void TBuyArtifactWindow::ComputeTradeRatios(i32 inLeftResource,
     i32 inRightResource, i32* iInTradeRatio, i32* bInLeftDenominated,
     i32* iInMaxUnitsToTrade)
 {
     *bInLeftDenominated = 0;
-    float leftValue = static_cast<float>(g_artifactMarketValues[inLeftResource + 1])
-        * fArtifactEfficency[g_numMarketplaces];
-    float artifactValue = static_cast<float>(
-        akArtifactTraits[g_availableGoods[inRightResource]].m_cost);
-    if (leftValue == 0.0f || artifactValue == 0.0f) {
-        *iInTradeRatio = 0;
-        *iInMaxUnitsToTrade = 0;
-    } else {
-        float ratio = artifactValue / leftValue;
-        *iInTradeRatio = static_cast<i32>(ratio + 0.5);
-        *iInMaxUnitsToTrade = gpCurPlayer->resources[inLeftResource]
-            / *iInTradeRatio;
-    }
+    *iInTradeRatio = u32(inRightResource)<MARKET_ARTIFACT_COUNT ?
+        artifactOfferPrice(g_availableGoods[inRightResource],inLeftResource,g_numMarketplaces) : 0;
+    *iInMaxUnitsToTrade = *iInTradeRatio ? gpCurPlayer->resources[inLeftResource] / *iInTradeRatio : 0;
 }
 
 void TSellArtifactWindow::ComputeTradeRatios(i32 inLeftResource, i32 inRightResource, i32* iInTradeRatio, i32* bInLeftDenominated, i32* iInMaxUnitsToTrade)
@@ -2739,7 +2759,12 @@ void TSellArtifactWindow::ComputeTradeRatios(i32 inLeftResource, i32 inRightReso
         //     visible slot   18 19 20 21 22
         //     shown and sold  B  C  D  E  F
         //     priced          A  B  C  D  E
-        artifact = g_dealHero->get_backpack(inLeftResource - kNumRoEArtifactSlots);
+        // ERA takes the visible artifact ("artefact merchant fix.dll",
+        // 0x5EC7F5).
+        artifact = g_dealHero->get_backpack(Era::plugins()
+            ? (inLeftResource + g_tradeBackpackScroll - kNumRoEArtifactSlots)
+                  % max(1, i32(g_dealHero->get_number_in_backpack(true)))
+            : inLeftResource - kNumRoEArtifactSlots);
 
     leftValue =
         static_cast<float>(akArtifactTraits[artifact.type].m_cost)
@@ -3134,6 +3159,9 @@ void TGiveResourceWindow::SetRolloverText(i32 codeY)
 i32 TBuyArtifactWindow::WindowHandler(message& msg)
 {
     i32 result = CAdvPopup::WindowHandler(msg);
+    if (Era::plugins() && result != MESSAGE_DISPATCH_FORWARD && msg.id == MESSAGE_WIDGET
+        && msg.codeY == MARKET_BUYER_ID && msg.codeX != widget::WIDGET_DESELECT)
+        HeroView(g_dealHero->id, true, true, msg.codeX == widget::WIDGET_RIGHT_SELECT);
     if (result)
         return result;
 
@@ -3267,6 +3295,10 @@ void TBuyArtifactWindow::SetRolloverText(i32 codeY)
     case MARKET_TAB_TRADE_ID: strcpy(gText, gBuyArtifactWindowHelp[1].Rollover); break;
     case MARKET_TAB_GIVE_ID: strcpy(gText, gBuyArtifactWindowHelp[2].Rollover); break;
     case MARKET_TAB_SELL_ARTIFACT_ID: strcpy(gText, gBuyArtifactWindowHelp[3].Rollover); break;
+    case MARKET_BUYER_ID:
+        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT], g_dealHero->name,
+                g_dealHero->get_class_name());
+        break;
     case MARKET_COMMAND_ID: strcpy(gText, gBuyArtifactWindowHelp[4].Rollover); break;
     default: strcpy(gText, ""); break;
     }

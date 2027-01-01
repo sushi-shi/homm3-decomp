@@ -1,0 +1,368 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "herospec.h"
+#include "town.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "mapcell.h"
+#include "text.h"
+#include "kb.h"
+#include "winmgr.h"
+#include "misc.h"
+#include "font.h"
+#include "era.h"
+#include "era_creatures.h"
+#include "era_sites.h"
+#include "era_calendar.h"
+#include "era_hooks.h"
+#include "era_store.h"
+#include "sskilltraits.h"
+#include "spelldefs.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "path.h"
+#include "advmgr.h"
+#include "mousemgr.h"
+#include "era_creature_bank.h"
+#include "era_bank_rewards.h"
+#include "creature_bank.h"
+#include <bitset>
+#include "bridge.h"
+#include "state.h"
+
+#include <stdio.h>
+#include <limits.h>
+#include <string.h>
+#include <memory>
+
+namespace Era {
+extern TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows];
+
+// What the rules add to creatures for the running week. The amounts lie on
+// top of the creature table and are saved apart from it, so that lasting
+// changes and those of the week never mix.
+//
+//   creatureTable[unit] = lasting value + s_boost[unit]
+enum { WeekStats = CatalogBoostGrowth + 1 };
+static int s_boost[kMaxCreatureRows][WeekStats];
+static const char* const s_boostColumns[WeekStats] = {
+    "week.attack", "week.defense", "week.min_damage", "week.max_damage", "week.health", "week.speed", "week.growth"
+};
+static bool s_plainMonth;
+
+static i32& weekStat(int unit, int stat)
+{
+    TCreatureTypeTraits& t = creatureTable[unit];
+    i32* const cells[WeekStats] = { &t.attackSkill, &t.defenseSkill, &t.damageLowBound, &t.damageHighBound,
+                                    &t.hitPoints, &t.speed, &t.growthRate };
+    return *cells[stat];
+}
+
+bool weekBonus(int unit)
+{
+    if (unsigned(unit) < kMaxCreatureRows)
+        for (int stat = 0; stat < WeekStats; ++stat)
+            if (s_boost[unit][stat])
+                return true;
+    return false;
+}
+
+int weekGrowth(int unit)
+{
+    return unsigned(unit) < kMaxCreatureRows ? s_boost[unit][CatalogBoostGrowth] : 0;
+}
+
+int weekHealth(int unit)
+{
+    return unsigned(unit) < kMaxCreatureRows ? s_boost[unit][CatalogBoostHealth] : 0;
+}
+
+bool boostCreature(int unit, int stat, int amount)
+{
+    if (!unitAvailable(unit) || unsigned(stat) >= WeekStats || amount < 0 || weekStat(unit, stat) > INT_MAX - amount ||
+        !Store::set(s_boostColumns[stat], Store::ScopeRow, unit, s_boost[unit][stat] + amount))
+        return false;
+    s_boost[unit][stat] += amount;
+    weekStat(unit, stat) += amount;
+    return true;
+}
+
+void liftWeek(bool lift)
+{
+    for (int unit = 0; unit < kMaxCreatureRows; ++unit)
+        for (int stat = 0; stat < WeekStats; ++stat)
+            if (s_boost[unit][stat])
+                weekStat(unit, stat) += lift ? -s_boost[unit][stat] : s_boost[unit][stat];
+}
+
+void clearWeek()
+{
+    liftWeek(true);
+    memset(s_boost, 0, sizeof(s_boost));
+    s_plainMonth = false;
+}
+
+void loadWeek()
+{
+    clearWeek();
+    for (int unit = 0; unit < kMaxCreatureRows; ++unit)
+        if (unitAvailable(unit))
+            for (int stat = 0; stat < WeekStats; ++stat)
+                s_boost[unit][stat] = max(0, Store::get(s_boostColumns[stat], Store::ScopeRow, unit));
+    liftWeek(false);
+}
+
+int drawWeek(int creature)
+{
+    for (int unit = 0; unit < kMaxCreatureRows; ++unit)
+        for (int stat = 0; stat < WeekStats; ++stat)
+            if (s_boost[unit][stat])
+                Store::set(s_boostColumns[stat], Store::ScopeRow, unit, 0);
+    clearWeek();
+    return weekDrawn(creature, s_plainMonth);
+}
+
+bool plainMonth()
+{
+    return s_plainMonth;
+}
+
+static int s_messageHeight = 200;
+
+int messageHeight() { return s_messageHeight; }
+TallMessage::TallMessage(int height) : m_before(s_messageHeight) { s_messageHeight = height; }
+TallMessage::~TallMessage() { s_messageHeight = m_before; }
+
+// The picture stands above the text, as large as on the map or in the town.
+void announceWeek(const char* text)
+{
+    const WeekNews news = weekAnnounced(giCurPlayer, text);
+    if (!news.art[0]) {
+        NormalDialog(news.text.c_str(), NORMAL_DIALOG_DEFAULT);
+        return;
+    }
+    const std::string picture = font::PictureText(news.art, 0, news.frame, "block");
+    if (picture.empty())
+        report("The picture of the week is missing");
+    const TallMessage tall(300);
+    NormalDialog((picture + "\n\n" + news.text).c_str(), NORMAL_DIALOG_DEFAULT);
+}
+
+// Wandering groups retain their original adventure object and rewards.
+int wanderSlot(int places)
+{
+    for (int i = 0; i < places; ++i)
+        if (!read(WanderingTroops,i))
+            return i;
+    return -1;
+}
+
+// Only cells immediately adjacent to the old and new anchor can
+// change their monster interception mask.
+//    ...   ...       ...   ...
+//    .M. > ...   ->  ...   .M.
+//    ...   ...       ...   ...
+void updateGuarded(const type_point& point)
+{
+    if (!gpAdvManager)
+        return;
+    type_point excluded(NO_MAP_COORDINATE,NO_MAP_COORDINATE,NO_MAP_COORDINATE), monster;
+    for (int dy=-1; dy<=1; ++dy)
+        for (int dx=-1; dx<=1; ++dx) {
+            type_point p(point.x+dx,point.y+dy,point.z);
+            if (p.x<0 || p.x>=MAP_WIDTH || p.y<0 || p.y>=MAP_HEIGHT)
+                continue;
+            unsigned short& bits = *GetMapExtraPtr(p.x,p.y,p.z);
+            if (gpAdvManager->FindAdjacentMonster(p,monster,excluded))
+                bits |= MAP_EXTRA_MONSTER;
+            else
+                bits &= ~MAP_EXTRA_MONSTER;
+        }
+}
+
+void releaseBand(int i)
+{
+    store(WanderingTroops,i,0);
+}
+
+int roamers()
+{
+    int count = 0;
+    for (int i = 0; i < KnownWanderers; ++i)
+        count += read(WanderingTroops,i) != 0;
+    return count;
+}
+
+// More bands may appear than there were known places.
+bool letRoam(const NewmapCell& band)
+{
+    const int slot = wanderSlot(Wanderers);
+    if (slot < 0 || band.type != MONSTER || band.object_type_index < 0)
+        return false;
+    releaseBand(slot);
+    store(WanderingTroops,slot,band.object_type_index+1);
+    return true;
+}
+
+// UN:I stores a setup index in the map tile. When the list fills up,
+// only a slot no longer referenced by the live map can be reused.
+enum SetupKind { BandSetup, PickupSetup, BankSetup };
+typedef std::bitset<SiteSetupCount> SetupSlots;
+
+static void rememberSetup(SetupKind pool, int type, const ExtraInfoUnion& info, SetupSlots& used)
+{
+    switch (type) {
+    case MONSTER: case RANDOM_MONSTER:
+    case RANDOM_MONSTER_1: case RANDOM_MONSTER_2: case RANDOM_MONSTER_3:
+    case RANDOM_MONSTER_4: case RANDOM_MONSTER_5: case RANDOM_MONSTER_6: case RANDOM_MONSTER_7:
+        if (pool == BandSetup && info.monster_info.custom)
+            used.set(info.monster_info.index);
+        break;
+    case ARTIFACT: case SPELL_SCROLL: case RESOURCE: case RANDOM_RESOURCE:
+    case RANDOM_ARTIFACT: case RANDOM_ARTIFACT_1: case RANDOM_ARTIFACT_2:
+    case RANDOM_ARTIFACT_3: case RANDOM_ARTIFACT_4:
+        if (pool == PickupSetup && info.IsCustomized())
+            used.set(info.get_custom_index());
+        break;
+    case CREATURE_BANK: case DERELICT_SHIP: case DRAGON_CITY: case SEPULCHER: case SHIPWRECK:
+        if (pool == BankSetup)
+            used.set(info.creature_bank_info.index);
+        break;
+    }
+}
+
+static void coveredSetup(SetupKind pool, const type_obscuring_object& occupant, SetupSlots& used)
+{
+    if (occupant.is_on_map() && occupant.obscured_is_trigger()) {
+        ExtraInfoUnion data;
+        data.extraInfo = occupant.get_obscured_extra_info();
+        rememberSetup(pool, occupant.get_obscured_object(), data, used);
+    }
+}
+
+static int nextSetup(SetupKind pool)
+{
+    NewfullMap& map = gpGame->worldMap;
+    const unsigned size = pool == BandSetup ? map.CustomMonsterList.size() :
+        pool == PickupSetup ? map.CustomTreasureList.size() : gpGame->creature_banks.size();
+    const int limit = pool == BandSetup ? MonsterSetupCount : SiteSetupCount;
+    if (size < limit)
+        return size;
+
+    SetupSlots used;
+    const int side = map.GetMapSize();
+    if (!NewfullMap::canPlaySize(side))
+        return -1;
+    for (int z = 0; z < map.GetNumLevels(); ++z)
+        for (int y = 0; y < side; ++y)
+            for (int x = 0; x < side; ++x) {
+                const NewmapCell& cell = *map.cell(x,y,z);
+                if (cell.is_trigger)
+                    rememberSetup(pool, cell.type, cell, used);
+                // Removing a covering object can expose the one below it.
+                // Erased objects kept for replay have no remaining footprint.
+                for (unsigned j = 0; j < cell.ObjectCellList.size(); ++j) {
+                    const unsigned id = cell.ObjectCellList[j].ObjectIndex;
+                    if (id >= map.Objects.size())
+                        continue;
+                    const CObject& object = map.Objects[id];
+                    if (object.TypeID < map.ObjectTypes.size())
+                        rememberSetup(pool, map.ObjectTypes[object.TypeID].Type, object, used);
+                }
+            }
+    for (int heroId = 0; heroId < kNumHeroes; ++heroId)
+        coveredSetup(pool, *gpGame->GetHero(THeroID(heroId)), used);
+    for (unsigned boatId = 0; boatId < gpGame->boatPool.size(); ++boatId)
+        coveredSetup(pool, gpGame->boatPool[boatId], used);
+    for (int slot = 0; slot < limit; ++slot)
+        if (!used[slot])
+            return slot;
+    return -1;
+}
+
+bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact)
+{
+    const int index = nextSetup(BandSetup);
+    if (index < 0)
+        return false;
+    std::vector<MonsterData>& list = gpGame->worldMap.CustomMonsterList;
+    MonsterData words;
+    memset(words.ResQty,0,sizeof(words.ResQty));
+    words.Message = message;
+    words.Artifact = TArtifact(artifact);
+    if (index == list.size())
+        list.push_back(words);
+    else
+        list[index] = words;
+    info.monster_info.index = index;
+    info.monster_info.custom = true;
+    return true;
+}
+
+static bool setUpPile(ExtraInfoUnion& info)
+{
+    const int index = nextSetup(PickupSetup);
+    if (index < 0)
+        return false;
+    std::vector<TreasureData>& list = gpGame->worldMap.CustomTreasureList;
+    if (index == list.size())
+        list.push_back(TreasureData());
+    else
+        list[index] = TreasureData();
+    info.custom_resource_info.index = index;
+    info.custom_resource_info.custom = true;
+    return true;
+}
+
+bool setUpPlaced(int kind, ExtraInfoUnion& info)
+{
+    if (kind == CREATURE_BANK) {
+        const int index = nextSetup(BankSetup);
+        if (index < 0)
+            return false;
+        // Only the entrance receives the new index. The remaining bits
+        // match the empty square used by AddStrObject.
+        info.extraInfo = 0xffffffffUL;
+        info.creature_bank_info.visited_bits = 0;
+        info.creature_bank_info.index = index;
+        info.creature_bank_info.empty = false;
+    } else if (!info.IsCustomized()) {
+        if (kind == MONSTER)
+            return setUpBand(info,"",eArtifactNone);
+        if (kind == ARTIFACT || kind == RESOURCE || kind == SPELL_SCROLL)
+            return setUpPile(info);
+    }
+    return true;
+}
+
+// Roll after placing the picture and use this very index for saved prizes.
+void fillPlacedBank(NewmapCell& entrance, int row)
+{
+    const int index = entrance.creature_bank_info.index;
+    if (index > gpGame->creature_banks.size()) {
+        report("The placed bank entrance has no matching reward slot.");
+        return;
+    }
+    type_creature_bank next;
+    initialize_creature_bank(next, row, index);
+    if (index == gpGame->creature_banks.size())
+        gpGame->creature_banks.push_back(next);
+    else
+        gpGame->creature_banks[index] = next;
+    updateBankPicture(entrance);
+}
+
+bool plainPickup(const ExtraInfoUnion& info)
+{
+    const std::vector<TreasureData>& list = gpGame->worldMap.CustomTreasureList;
+    const unsigned index = info.get_custom_index();
+    return !info.IsCustomized() || index >= list.size() ||
+           (list[index].Message.empty() && !list[index].HasCustomGuardians);
+}
+
+} // namespace Era

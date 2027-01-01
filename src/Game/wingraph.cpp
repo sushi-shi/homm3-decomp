@@ -11,9 +11,14 @@
 #include "wingraph.h"
 
 #include "bitmap16.h"
+#include "era.h"
+#include "era_display.h"
+#include "era_battle_bars.h"
+#include "era_profile.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "modpicture.h"
 #include "mousemgr.h"
 #include "palette.h"
 #include "resourcemanager.h"
@@ -45,6 +50,79 @@ static IDirectDrawClipper* lpClipper = NULL;
 // locked back buffer. Refresh both addresses whenever it is locked again.
 Bitmap16Bit InitWin(0, 0);
 
+namespace Era {
+static bool s_wide;
+static Bitmap16Bit s_display(0, 0);
+// Some game effects address pixels as y * 800 + x. Keep that stride even on a wider
+// surface and copy only the rectangle that the game presents.
+static Bitmap16Bit* s_field;
+
+i32 fieldLeft() { return s_wide ? (WideWidth - SCREEN_WIDTH) / 2 : 0; }
+i32 fieldTop() { return s_wide ? (WideHeight - SCREEN_HEIGHT) / 2 : 0; }
+Bitmap16Bit* battleDisplay() { return s_wide && lpBackBuffer ? &s_display : NULL; }
+
+void chooseDisplay()
+{
+    char requested[2], folder[MAX_PATH], config[MAX_PATH];
+    if (GetEnvironmentVariableA("H3ERA_WIDE_BATTLES", requested, sizeof(requested)) != 1
+        || requested[0] != '1' || !findProfile(folder, config))
+        return;
+    if (!gConfig.wc.bFullScreen &&
+        (GetSystemMetrics(SM_CXSCREEN) < WideWidth || GetSystemMetrics(SM_CYSCREEN) < WideHeight)) {
+        report("The desktop is too small for 1280 x 720. Using the normal game window.");
+        return;
+    }
+    s_wide = true;
+}
+
+// Window positions saved at 800 x 600 can put the queue off the desktop.
+// On an exactly-sized desktop the non-client border may extend past the edge.
+void fitWindow(i32& x, i32& y, i32 width, i32 height)
+{
+    if (!s_wide)
+        return;
+    const i32 right = gConfig.wc.bFullScreen ? 0 : GetSystemMetrics(SM_CXSCREEN) - width;
+    const i32 bottom = gConfig.wc.bFullScreen ? 0 : GetSystemMetrics(SM_CYSCREEN) - height;
+    if (x > right)
+        x = right;
+    if (y > bottom)
+        y = bottom;
+    if (x < 0)
+        x = 0;
+    if (y < 0)
+        y = 0;
+}
+
+void updateMargin(i32 x, i32 y, i32 width, i32 height)
+{
+    if (!battleDisplay())
+        return;
+    RECT rect = { x, y, x + width, y + height };
+    gpMouseManager->Disable();
+    RobAppBlit(&rect);
+    gpMouseManager->Enable();
+}
+
+static void attachDisplay(const DDSURFACEDESC& surface)
+{
+    u16* data = static_cast<u16*>(surface.lpSurface);
+    i32 pitch = surface.lPitch;
+    if (s_wide) {
+        s_display.reference(surface.dwWidth, surface.dwHeight, pitch, data);
+        if (!s_field) {
+            s_field = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
+            s_field->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+            s_display.FillRect(0, 0, surface.dwWidth, surface.dwHeight, 0);
+        }
+        data = s_field->GetMap();
+        pitch = s_field->GetPitch();
+    }
+    if (gpWindowManager->screenBitmap)
+        gpWindowManager->screenBitmap->reference(SCREEN_WIDTH, SCREEN_HEIGHT, pitch, data);
+    InitWin.reference(SCREEN_WIDTH, SCREEN_HEIGHT, pitch, data);
+}
+}
+
 // The player and game palettes are loaded before the first dialog.
 TPalette16* gPlayerPalette;
 TPalette24* gPlayerPalette24;
@@ -69,12 +147,18 @@ void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
            32 * 3);
 }
 
+void SetPlayerPaletteColors(const char* picture, i32 whichPlayer)
+{
+    ResourceManager::ColorModPicture(picture, gPlayerPalette24->Palette + 32 * 3,
+                                     &gPlayerPalette->Palette[whichPlayer * 32]);
+}
+
 static void DDSD(i32 iDDErr, const char* cFile, i32 iLine);
 static void DDCleanUpWinGraphics();
 static IDirectDrawSurface* DDCreateSurface(u32 width,
                                            u32 height,
                                            i32 bPrimary);
-static void DDInitGraphics();
+static void DDInitGraphics(bool windowAvailable);
 static void DDCreateMouseSurfaces();
 
 #line 99
@@ -120,8 +204,15 @@ static void DDSetupClipper()
     }
 }
 
+static void setDisplayStyle(i32 fullScreen)
+{
+    gConfig.wc.bFullScreen = fullScreen;
+    SetWindowLong(hwndApp, GWL_STYLE, fullScreen ? WS_POPUP | WS_VISIBLE : WINDOWED_WINDOW_STYLE);
+    SetWindowLong(hwndApp, GWL_EXSTYLE, fullScreen ? WS_EX_TOPMOST : 0);
+}
+
 #line 144
-static void DDInitGraphics()
+static void DDInitGraphics(bool windowAvailable)
 {
     HRESULT result;
 
@@ -138,7 +229,18 @@ static void DDInitGraphics()
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(Era::displayWidth(), Era::displayHeight(), SCREEN_BITS_PER_PIXEL);
+        if (result != DD_OK && Era::s_wide && windowAvailable) {
+            // F4 can fail even on a large desktop. Keep the existing size
+            // so an open battle pane or spell picker stays on the screen.
+            Era::report("Cannot set 1280 x 720 in 16-bit color. Keeping the game in a window.");
+            result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
+            setDisplayStyle(false);
+        } else if (result != DD_OK && Era::s_wide) {
+            Era::report("Cannot set 1280 x 720 in 16-bit color. Using 800 x 600.");
+            Era::s_wide = false;
+            result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        }
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -160,7 +262,7 @@ static void DDInitGraphics()
 
     DDSetupClipper();
 
-    lpBackBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    lpBackBuffer = DDCreateSurface(Era::displayWidth(), Era::displayHeight(), false);
 
     DDCreateMouseSurfaces();
 }
@@ -188,37 +290,49 @@ void RobAppBlit(tagRECT* comb_rect)
     if (IsIconic(hwndApp))
         return;
 
-    if (!lpDD)
+    if (!lpDD || !lpBackBuffer)
         return;
     if (comb_rect->right <= comb_rect->left
         || comb_rect->bottom <= comb_rect->top)
         return;
 
+    const i32 left = Era::fieldLeft(), top = Era::fieldTop();
+    RECT source = *comb_rect;
+    RECT pointer = gpMouseManager->LastDraw;
+    if (Era::s_wide) {
+        RECT bounds = { -left, -top, SCREEN_WIDTH + left, SCREEN_HEIGHT + top };
+        if (!IntersectRect(&source, comb_rect, &bounds))
+            return;
+        RECT field = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
+        RECT changed;
+        if (IntersectRect(&changed, comb_rect, &field))
+            Era::s_field->Draw(changed.left, changed.top, changed.right - changed.left,
+                               changed.bottom - changed.top, &Era::s_display,
+                               changed.left + left, changed.top + top, false);
+        OffsetRect(&source, left, top);
+        OffsetRect(&pointer, left, top);
+    }
     result = lpBackBuffer->Unlock(NULL);
     if (result != DD_OK)
         DDSD(result,
                  __FILE__, __LINE__);
 
-    rcDest = *comb_rect;
+    rcDest = source;
     window_origin.x = 0;
     window_origin.y = 0;
     ClientToScreen(hwndApp, &window_origin);
     OffsetRect(&rcDest, window_origin.x, window_origin.y);
 
-    if (gpMouseManager->LastDraw.right <= comb_rect->left
-        || comb_rect->right <= gpMouseManager->LastDraw.left
-        || gpMouseManager->LastDraw.bottom <= comb_rect->top
-        || comb_rect->bottom <= gpMouseManager->LastDraw.top) {
-        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, DDBLT_WAIT);
+    if (pointer.right <= source.left || source.right <= pointer.left
+        || pointer.bottom <= source.top || source.bottom <= pointer.top) {
+        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, source, DDBLT_WAIT);
     } else {
         if (gpMouseManager) {
             while (gpMouseManager->isBusy())
                 ;
-            IntersectRect(&pointerRect, comb_rect,
-                          &gpMouseManager->LastDraw);
+            IntersectRect(&pointerRect, &source, &pointer);
             sourceRect = pointerRect;
-            OffsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
-                       -gpMouseManager->LastDraw.top);
+            OffsetRect(&sourceRect, -pointer.left, -pointer.top);
             DDBlit(SaveMouseSurface, sourceRect, lpBackBuffer, pointerRect,
                    DDBLT_WAIT);
             if (gpMouseManager->IsVis() && gpMouseManager->Sprite
@@ -232,8 +346,8 @@ void RobAppBlit(tagRECT* comb_rect)
                     DDSD(result,
                              __FILE__, __LINE__);
                 gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
-                    pointerRect.left - gpMouseManager->ImageX,
-                    pointerRect.top - gpMouseManager->ImageY,
+                    pointerRect.left - left - gpMouseManager->ImageX,
+                    pointerRect.top - top - gpMouseManager->ImageY,
                     pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
                     static_cast<u16*>(ddsd.lpSurface),
                     pointerRect.left, pointerRect.top, ddsd.dwWidth,
@@ -245,7 +359,7 @@ void RobAppBlit(tagRECT* comb_rect)
             }
         }
 
-        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, DDBLT_WAIT);
+        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, source, DDBLT_WAIT);
 
         if (gpMouseManager && gpMouseManager->IsVis()
             && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
@@ -263,14 +377,7 @@ void RobAppBlit(tagRECT* comb_rect)
         DDSD(result,
                  __FILE__, __LINE__);
 
-    if (gpWindowManager->screenBitmap) {
-        gpWindowManager->screenBitmap->reference(
-            ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-            static_cast<u16*>(ddsd.lpSurface));
-    }
-    InitWin.reference(
-        ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-        static_cast<u16*>(ddsd.lpSurface));
+    Era::attachDisplay(ddsd);
     if (result != DD_OK)
         DDSD(result,
                  __FILE__, __LINE__);
@@ -290,7 +397,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(Era::displayWidth(), Era::displayHeight(), SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -320,16 +427,14 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         lpClipper->Release();
         lpClipper = NULL;
 
-        gConfig.wc.bFullScreen = 1;
-        SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
+        setDisplayStyle(true);
         KBChangeMenu(NULL);
         result = lpDD->SetCooperativeLevel(hwndApp,
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(Era::displayWidth(), Era::displayHeight(), SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -510,14 +615,7 @@ static IDirectDrawSurface* DDCreateSurface(u32 width,
             DDSD(result,
                      __FILE__, __LINE__);
 
-        if (gpWindowManager->screenBitmap) {
-            gpWindowManager->screenBitmap->reference(
-                ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-                static_cast<u16*>(ddsd.lpSurface));
-        }
-        InitWin.reference(
-            ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-            static_cast<u16*>(ddsd.lpSurface));
+        Era::attachDisplay(ddsd);
     }
 
     return psurf;
@@ -980,6 +1078,8 @@ static void DDCleanUpWinGraphics()
         if (lpBackBuffer) {
             result = lpBackBuffer->Release();
             lpBackBuffer = NULL;
+            delete Era::s_field;
+            Era::s_field = NULL;
         }
         DDReleaseMouseSurfaces();
 
@@ -1044,13 +1144,15 @@ i32 DDRestoreSurfaces()
     return 0;
 }
 
-// Size the window around an 800x600 client area with a menu. Keep the
+// Size the window around the client area with a menu. Keep the
 // position saved in the preferences.
 void ResizeWindow(i32 windowX, i32 windowY)
 {
     if (!gConfig.wc.bFullScreen) {
-        RECT windowRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+        RECT windowRect = {0, 0, Era::displayWidth(), Era::displayHeight()};
         AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
+        Era::fitWindow(windowX, windowY, windowRect.right - windowRect.left,
+                       windowRect.bottom - windowRect.top);
         MoveWindow(hwndApp, windowX, windowY,
                    windowRect.right - windowRect.left,
                    windowRect.bottom - windowRect.top, 1);
@@ -1064,7 +1166,8 @@ void ResizeWindow(i32 windowX, i32 windowY)
 // if the new masks differ.
 static bool DDSetFullScreenStatus(i32 iNewStatus)
 {
-    Bitmap16Bit saved_bitmap(SCREEN_WIDTH, SCREEN_HEIGHT);
+    const i32 left = Era::fieldLeft(), top = Era::fieldTop();
+    Bitmap16Bit saved_bitmap(Era::displayWidth(), Era::displayHeight());
 
     if (gConfig.wc.bFullScreen == iNewStatus)
         return true;
@@ -1082,7 +1185,14 @@ static bool DDSetFullScreenStatus(i32 iNewStatus)
     u32 savedGreen = 0;
     u32 savedBlue = 0;
     if (!gbClosingApp) {
-        saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
+        if (Bitmap16Bit* display = Era::battleDisplay()) {
+            // A picker can straddle the field. Keep both halves, including
+            // any changes to the field made since the last presentation.
+            saved_bitmap.Grab(display, 0, 0);
+            gpWindowManager->screenBitmap->Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+                                                &saved_bitmap, left, top, false);
+        } else
+            saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
         savedRed = Bitmap16Bit::red_mask;
         savedGreen = Bitmap16Bit::green_mask;
         savedBlue = Bitmap16Bit::blue_mask;
@@ -1092,33 +1202,33 @@ static bool DDSetFullScreenStatus(i32 iNewStatus)
     g_switchingDisplayMode = 0;
 
     bool desktopOk = GetDesktopInfo();
+    if (Era::s_wide && (GetDesktopWidth() < Era::WideWidth || GetDesktopHeight() < Era::WideHeight))
+        desktopOk = false;
     if (iNewStatus == 0 && !desktopOk) {
         iNewStatus = 1;
         result = false;
     }
-    gConfig.wc.bFullScreen = iNewStatus;
-
-    if (gConfig.wc.bFullScreen) {
-        SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
-    } else {
-        SetWindowLong(hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
-    }
-
-    DDInitGraphics();
+    setDisplayStyle(iNewStatus);
+    DDInitGraphics(desktopOk);
+    if (gConfig.wc.bFullScreen != iNewStatus)
+        result = false;
     g_switchingDisplayMode = 1;
 
     if (!gbClosingApp) {
         if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
             || savedBlue != Bitmap16Bit::blue_mask) {
             // Six green bits distinguish RGB565 from RGB555.
-            saved_bitmap.Remap(savedGreen == 0x7e0
-                                  ? BITMAP_GREEN_BITS_565
-                                  : BITMAP_GREEN_BITS_1555);
+            enum { GREEN_MASK_565 = 0x7e0 };
+            const i32 oldGreenBits = savedGreen == GREEN_MASK_565 ? BITMAP_GREEN_BITS_565 : BITMAP_GREEN_BITS_1555;
+            saved_bitmap.Remap(oldGreenBits);
+            Era::remapBattleBars(oldGreenBits);
             ResourceManager::RemapGraphics();
         }
-        saved_bitmap.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+        if (Bitmap16Bit* display = Era::battleDisplay())
+            saved_bitmap.Draw(0, 0, Era::displayWidth(), Era::displayHeight(), display, 0, 0, false);
+        else if (left)
+            Era::closeBattleBars(); // The new display supports only 800 x 600.
+        saved_bitmap.Draw(left, top, SCREEN_WIDTH, SCREEN_HEIGHT,
                           gpWindowManager->screenBitmap, 0, 0, false);
     }
 
@@ -1162,7 +1272,7 @@ i32 GetDesktopHeight()
 
 void InitGraphics()
 {
-    DDInitGraphics();
+    DDInitGraphics(false);
 }
 
 // Never read. BeginPaint's device context kept in the hdc parameter.
@@ -1187,6 +1297,7 @@ i32 AppPaint(HWND hwnd, HDC hdc)
                 ps.rcPaint.bottom);
         OutputDebugString(cTemp);
 #endif
+        OffsetRect(&ps.rcPaint, -Era::fieldLeft(), -Era::fieldTop());
         RobAppBlit(&ps.rcPaint);
     }
     EndPaint(hwnd, &ps);
@@ -1206,8 +1317,11 @@ bool SetFullScreenStatus(i32 bFullScreenOn)
         return true;
 
     bool changed = DDSetFullScreenStatus(bFullScreenOn);
-    gpWindowManager->UpdateScreen();
-    if (bFullScreenOn)
+    if (Era::battleDisplay())
+        Era::updateMargin(-Era::fieldLeft(), -Era::fieldTop(), Era::displayWidth(), Era::displayHeight());
+    else
+        gpWindowManager->UpdateScreen();
+    if (bFullScreenOn && gConfig.wc.bFullScreen)
         gpMouseManager->Update(true);
     WritePrefs();
     return changed;

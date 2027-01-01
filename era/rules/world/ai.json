@@ -1,0 +1,187 @@
+{
+  "rival_recruitment": {
+    "description": "The computer considers one hire in its taverns each morning.",
+    "shared": ["tavern_draft", "sponsored_draft"],
+    "events": {
+      "TurnStarted": {"rule": "rival_recruitment.draft", "priority": 11597}
+    }
+  },
+  "rival_supplies": {
+    "description": "Combine matching stacks and promote recruits for computer leaders.",
+    "shared": ["supply_lines", "sponsored_upgrades"],
+    "events": {"HeroesMet": "rival_supplies.meeting", "Visiting": "rival_supplies.visit"}
+  },
+  "rival_losses": {
+    "description": "Calculate computer casualty recovery and spell point refunds after a victory.",
+    "shared": ["rival_recovery", "rival_handicaps", "rival_difficulty"],
+    "events": {"HeroFought": "rival_battles.aftermath"}
+  },
+  "rival_targets": {
+    "description": "Evaluate towns for computer players and reveal nearby squares.",
+    "shared": ["hostile_ai", "town_intelligence"],
+    "events": {"TownNumber": "rival_campaign.covet", "TurnStarted": {"rule": "rival_campaign.scout", "priority": 2350}}
+  },
+  "opponent_settings": {
+    "description": "Open computer aid and troop training settings from System Options.",
+    "shared": ["rival_difficulty", "army_training"],
+    "events": {
+      "Clicked": {"rule": "opponent_settings.open", "when": {"screen": "adventure", "item": "systemOptions", "right": true}}
+    },
+    "messages": {
+      "title": "Map settings", "aid": "Computer aid", "training": "Troop training", "keep": "Keep settings"
+    }
+  },
+  "strategy": {
+    "events": {"TurnStarted": {"rule": "rival_recruitment.founders", "priority": 14100}},
+    "description": "On generated maps, replace weak computer founders with stronger heroes of the same faction before opening grants. Rank heroes daily by level, specialty and natural primary skills."
+  },
+  "rival_loadouts": {
+    "events": {
+      "TurnStarted": {"rule": "rival_gear.morning", "priority": 11598},
+      "TurnEnded": {"rule": "rival_gear.evening", "priority": 1598},
+      "HeroFights": "rival_gear.battle"
+    },
+    "description": "Computer players share useful gear with their strongest heroes, assemble sets and choose different equipment for travel, battle and overnight bonuses."
+  },
+  "rival_recovery": {
+    "events": {
+      "LevelSettled": {"rule": "rival_schooling.retrain", "priority": 400},
+      "Visited": "rival_battles.passage",
+      "Configuring": {"rule": "rival_battles.valuePits", "priority": -1000}
+    },
+    "attributes": ["power", "health"],
+    "description": "Computer leaders retrain weak skills, recover casualties after computer battles, manage demon sacrifices and break repeated monolith loops.",
+    "bindings": [
+      {"rule": "ai_rates.fieldRecovery", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"name": "sacrifice", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "rival_trade": {
+    "description": "At dusk computer players sell wood and ore above 120 for 75 gold each, and other ordinary resources above 80 for 150 each.",
+    "events": {"TurnEnded": {"rule": "opponents.market", "priority": 10000}}
+  },
+  "rival_handicaps": {
+    "events": {
+      "LevelGained": {"rule": "rival_schooling.travel", "priority": 485},
+      "TurnStarted": [
+        {"rule": "opponents.aid", "priority": 14030},
+        {"rule": "opponents.practice", "priority": 13950}
+      ]
+    },
+    "attributes": ["limit"],
+    "description": "Computers gain 500 gold, supplies and 25 experience per hero level daily. Restore mana spent against neutrals and teach Town Portal at level 10 and Fly at 15.",
+    "bindings": [
+      {"rule": "ai_rates.travel", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "evening_refill": {
+    "description": "Computer heroes refill missing spell points at dusk. They can leave mana regeneration gear in their packs.",
+    "events": {"TurnEnded": {"rule": "opponents.rest", "priority": 10000}}
+  },
+  "wild_reinforcements": {
+    "events": {"TurnStarted": {"rule": "wandering_bands.wild", "priority": 11600}},
+    "attributes": ["growth"],
+    "description": "From week two, growing neutral armies gain an extra half week's growth each Monday. Higher tiers join later. Fixed armies and stacks already at 4000 are exempt.",
+    "bindings": [
+      {"name": "weekly", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "growth"}]}
+    ]
+  },
+  "tavern_draft": {
+    "exclusive": "recruitment",
+    "description": "From day two, computers may hire the better tavern candidate toward a difficulty-based roster target at normal cost. On generated maps a stronger recruit may replace a weak mobile hero."
+  },
+  "sponsored_draft": {
+    "exclusive": "recruitment",
+    "description": "Give the computer tavern draft free recruitment. Only one successful draft per computer turn. Rejected candidates keep their belongings."
+  },
+  "supply_lines": {
+    "exclusive": "supply",
+    "description": "At meetings and safe town visits, computer leaders consolidate troops and pay the normal price to promote matching basic stacks. Donors retain a reserve."
+  },
+  "sponsored_upgrades": {
+    "exclusive": "supply",
+    "description": "Computer leaders consolidate troops at meetings and safe towns. Training basic troops to join an upgraded stack is free."
+  },
+  "hostile_ai": {
+    "definitions": {"rules": {"searchDistance": 64000}},
+    "events": {
+      "TurnStarted": {"rule": "rival_campaign.veterans", "priority": 14000}
+    },
+    "attributes": ["reward"],
+    "description": "Extend computer search range and strongly favor known human and neutral towns. Starting computer heroes gain 1000 experience times the square of the map difficulty index.",
+    "bindings": [
+      {"rule": "ai_rates.veterans", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "town_intelligence": {
+    "description": "Reveal five squares around human and neutral target towns to their computer enemies at the start and each week."
+  },
+  "team_funds": {
+    "events": {
+      "TurnEnded": "rival_campaign.finished",
+      "TurnStarted": {"rule": "rival_campaign.share", "priority": 10001}
+    },
+    "description": "A computer may help its next living computer ally cover shortages. Keep local reserves and funds for the donor's next loan payment."
+  },
+  "trained_ai": {
+    "events": {"LevelGained": {"rule": "rival_schooling.primary", "priority": 450}},
+    "attributes": ["chance"],
+    "description": "Each level, computer heroes can gain one extra primary point weighted by hero class. The chance rises from 0% on Easy to 100% on Impossible.",
+    "bindings": [
+      {"rule": "ai_rates.primary", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "rival_difficulty": {
+    "events": {
+      "SetupReady": {"rule": "computer_aid.start", "priority": -10},
+      "TurnStarted": {"rule": "computer_aid.aid", "priority": 11200},
+      "LevelGained": {"rule": "computer_aid.extraLevels", "priority": 490},
+      "BattleSetup": "computer_aid.officers"
+    },
+    "attributes": ["duration", "power", "growth", "reward", "health"],
+    "media": "wog",
+    "description": "Set computer aid for this map. Choose starting troops, payday, progressive difficulty, daily aid, spells and casualty recovery. Right-click System Options to review or adjust.",
+    "messages": {
+      "chooseLevel": "Computer aid for this map",
+      "options": "Computer aid options",
+      "recovery": "Return half of surviving stacks' losses after an attack",
+      "lessons": "Provide a spell book and four basic spells",
+      "doors": "Replace Dimension Door with Fly",
+      "opening": "Give starting troops and stock the first three dwellings",
+      "days": "When should daily aid start and when should it rise one level? Use map days from 1 to 999. Enter 0 for no rise.",
+      "columns": "Start day   Rise day",
+      "unchanged": "Aid unchanged. Choose a start day and an optional rise on or after it.",
+      "aidChanged": "Computer aid is now {level}.",
+      "aid": "Computer aid: {level}",
+      "dailyAid": "Computer aid: {level} from day {first:int}",
+      "increasingAid": "Computer aid: {level} from day {first:int}, increasing on day {rise:int}",
+      "locked": "{summary}. Review again tomorrow.",
+      "changeSettings": "{summary}. Change settings for tomorrow?"
+    },
+    "bindings": [
+      {"rule": "ai_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "ai_rates.movement", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]},
+      {"rule": "ai_rates.mana", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "ai_rates.troops", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "ai_rates.aidRecovery", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]}
+    ]
+  },
+  "army_training": {
+    "events": {
+      "MapRead": {"rule": "opponent_settings.start", "priority": 9500}
+    },
+    "media": "wog",
+    "description": "Choose a stack training preset or set independent field, garrison, base and human rates. Right-click System Options to change training for future gains.",
+    "messages": {
+      "chooseTraining": "Troop training\nField armies, town garrisons, base points and human battles",
+      "mapDifficulty": "Follow map difficulty",
+      "noDrills": "No computer drills",
+      "normal": "Normal    100% field, 10% garrison, 50 base",
+      "preset": "{field:int}% field, {garrison:int}% garrison, {base:int} base",
+      "custom": "Custom    {field:int}%, {garrison:int}%, {base:int}, {human:int}%",
+      "columns": "Field %   Garrison %   Base XP   Human %",
+      "enterRates": "Enter four integers from 0 to 10000, separated by spaces. Zero disables a rate.",
+      "invalidRates": "Training unchanged. Enter four numbers between 0 and 10000."
+    }
+  }
+}

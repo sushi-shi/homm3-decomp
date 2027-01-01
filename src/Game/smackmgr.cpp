@@ -14,6 +14,9 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "era_menu_list.h"
+#include "era_display.h"
+#include "era_profile.h"
 #include "mousemgr.h"
 #include "prefs.h"
 #include "resourcemanager_archive.h"
@@ -277,11 +280,18 @@ void VideoNextFrame()
         if (!BinkManager::playingBINK.paused)
             BinkManager::NextBinkFrame();
     }
+    Era::lowerMenuList();
     insideNextFrame = 0;
 }
 
 void VideoDrawCurrentFrame()
 {
+    // Open draws a modal dialog before the window manager links it above
+    // the menu. A paused or absent video has no frame to repaint. Lifting
+    // the menu here would paint its notifications over the new dialog.
+    if (!VideoPlaying())
+        return;
+    Era::liftMenuList();
     if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
         if (!SmackManager::g_playingSmackState.m_paused)
             SmackManager::DrawCurrentSmackFrame();
@@ -290,6 +300,7 @@ void VideoDrawCurrentFrame()
         if (!BinkManager::playingBINK.paused)
             BinkManager::DrawCurrentBinkFrame();
     }
+    Era::lowerMenuList();
 }
 
 void VideoPause()
@@ -424,8 +435,8 @@ void VideoDrawRects()
             HRESULT hr;
             DDSURFACEDESC ddsd;
 
-            pt.x = 0;
-            pt.y = 0;
+            pt.x = Era::fieldLeft();
+            pt.y = Era::fieldTop();
             ClientToScreen(hwndApp, &pt);
             dst.left = 0;
             dst.top = 0;
@@ -436,6 +447,12 @@ void VideoDrawRects()
             src.top = 0;
             src.right = bnk->Width;
             src.bottom = bnk->Height;
+            Bitmap16Bit* display = Era::battleDisplay();
+            if (display) {
+                gpWindowManager->screenBitmap->Draw(0, 0, src.right, src.bottom, display,
+                                                    Era::fieldLeft(), Era::fieldTop(), false);
+                OffsetRect(&src, Era::fieldLeft(), Era::fieldTop());
+            }
             hr = lpBackBuffer->Unlock(NULL);
             if (hr != 0)
                 return;
@@ -443,6 +460,11 @@ void VideoDrawRects()
             memset(&ddsd, 0, sizeof(ddsd));
             ddsd.dwSize = sizeof(ddsd);
             hr = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
+            // This path bypasses RobAppBlit. DirectDraw can supply another
+            // address or pitch after the movie frame is presented.
+            if (display && hr == DD_OK)
+                display->reference(ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
+                                   static_cast<u16*>(ddsd.lpSurface));
         }
     }
     SmackManager::needsUpdate = BinkManager::needsUpdate = false;
@@ -520,20 +542,71 @@ std::string get_video_file_name()
     return path;
 }
 
-bool LoadAnimHeaders()
+// VID directories supply a start offset. SND rows also specify a length.
+static bool fitsMediaArchive(const AnimHeaderStruct&, DWORD available)
 {
-    DWORD nread;
+    return available > 0;
+}
 
+static bool fitsMediaArchive(const SoundHeaderStruct& sound, DWORD available)
+{
+    return sound.size >= 0 && u32(sound.size) <= available;
+}
+
+// Installed SND and VID files both start with a four-byte count. Check
+// the whole index fits in the file before allocating an array for it.
+template<class Entry>
+static bool readMediaIndex(HANDLE file, Entry*& index, i32& count)
+{
+    DWORD bytes, high;
+    DWORD size = GetFileSize(file, &high);
+    i32 entries;
+    if (size == INVALID_FILE_SIZE || high || size < sizeof(entries)
+        || !ReadFile(file, &entries, sizeof(entries), &bytes, NULL)
+        || bytes != sizeof(entries) || entries <= 0
+        || u32(entries) > (size - sizeof(entries)) / sizeof(Entry))
+        return false;
+    Entry* data = new Entry[entries];
+    DWORD length = entries * sizeof(Entry);
+    if (!ReadFile(file, data, length, &bytes, NULL) || bytes != length) {
+        delete[] data;
+        return false;
+    }
+    for (i32 i = 0; i < entries; ++i) {
+        const Entry& entry = data[i];
+        if (!memchr(entry.filename, 0, sizeof(entry.filename)) || entry.offset < 0
+            || u32(entry.offset) < sizeof(entries) + length || u32(entry.offset) > size
+            || !fitsMediaArchive(entry, size - entry.offset)) {
+            delete[] data;
+            return false;
+        }
+    }
+    index = data;
+    count = entries;
+    return true;
+}
+
+static void mediaOpenError(i32 message, i32 title)
+{
+    if (GameText)
+        MessageBoxA(hwndApp, (*GameText)[message], (*GameText)[title], MB_OK);
+}
+
+static bool LoadAnimHeaders(bool optical)
+{
 #if HOMM3_CHECK_GAME_DISC
-    AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
-        FILE_SHARE_READ, NULL, OPEN_EXISTING,
-        FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (AnimFile != INVALID_HANDLE_VALUE) {
-        ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
-        AnimHeader = new AnimHeaderStruct[numAnim + 2];
-        ReadFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread, NULL);
-    } else {
-        AnimFile = NULL;
+    if (optical) {
+        DWORD nread;
+        AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
+            FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+        if (AnimFile != INVALID_HANDLE_VALUE) {
+            ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
+            AnimHeader = new AnimHeaderStruct[numAnim + 2];
+            ReadFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread, NULL);
+        } else {
+            AnimFile = NULL;
+        }
     }
 #endif
 
@@ -543,30 +616,27 @@ bool LoadAnimHeaders()
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (g_expansionVideoFile == INVALID_HANDLE_VALUE) {
-            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
+            g_expansionVideoFile = NULL;
+            mediaOpenError(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR, GENERAL_TEXT_VIDEO_FILE_ERROR);
             return false;
         }
-        ReadFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread, NULL);
-        g_armageddonSmackIndex = new AnimHeaderStruct[g_armageddonSmackEntryCount + 2];
-        ReadFile(g_expansionVideoFile, g_armageddonSmackIndex, sizeof(AnimHeaderStruct) * g_armageddonSmackEntryCount, &nread, NULL);
+        if (!readMediaIndex(g_expansionVideoFile, g_armageddonSmackIndex, g_armageddonSmackEntryCount))
+            return false;
     }
 
     g_installedVideoFile = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_installedVideoFile == INVALID_HANDLE_VALUE) {
-        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
+        g_installedVideoFile = NULL;
+        mediaOpenError(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR, GENERAL_TEXT_VIDEO_FILE_ERROR);
         return false;
     }
-    ReadFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread, NULL);
-    g_installedSmackIndex = new AnimHeaderStruct[g_installedSmackCount + 2];
-    ReadFile(g_installedVideoFile, g_installedSmackIndex, sizeof(AnimHeaderStruct) * g_installedSmackCount, &nread, NULL);
-    return true;
+    return readMediaIndex(g_installedVideoFile, g_installedSmackIndex, g_installedSmackCount);
 }
 
 void DeleteAnimHeaders()
 {
+    numAnim = g_installedSmackCount = g_armageddonSmackEntryCount = 0;
     if (AnimHeader) {
         delete[] AnimHeader;
         AnimHeader = NULL;
@@ -581,20 +651,16 @@ void DeleteAnimHeaders()
     }
 }
 
-bool LoadSoundHeaders()
+static bool LoadSoundHeaders(bool optical)
 {
-    DWORD nread;
-
     SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (SoundFile == INVALID_HANDLE_VALUE) {
-        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
+        mediaOpenError(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR, GENERAL_TEXT_SOUND_FILE_ERROR);
         return false;
     }
-    ReadFile(SoundFile, &numSound, sizeof(numSound), &nread, NULL);
-    SoundHeader = new SoundHeaderStruct[numSound + 2];
-    ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread, NULL);
+    if (!readMediaIndex(SoundFile, SoundHeader, numSound))
+        return false;
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -602,16 +668,17 @@ bool LoadSoundHeaders()
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (SoundFileCD == INVALID_HANDLE_VALUE) {
-            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
+            mediaOpenError(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR, GENERAL_TEXT_SOUND_FILE_ERROR);
             return false;
         }
-        ReadFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread, NULL);
-        SoundHeaderCD = new SoundHeaderStruct[numSoundCD + 2];
-        ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
+        if (!readMediaIndex(SoundFileCD, SoundHeaderCD, numSoundCD))
+            return false;
     }
 
 #if HOMM3_CHECK_GAME_DISC
+    if (!optical)
+        return true;
+    DWORD nread;
     char path[52];
     strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
@@ -628,8 +695,26 @@ bool LoadSoundHeaders()
     return true;
 }
 
+// The launcher supplies a Complete installation. Its four LOD archives
+// have already been opened by ResourceManager. Require both the base
+// and expansion sound and video archives before accepting local media.
+bool OpenGameMedia(i32& source)
+{
+    bool installed = Era::profileDirectory() && g_installedGameContext == GAME_CONTEXT_COMPLETE;
+    i32 media = installed ? CD_ROM_NOT_REQUIRED : SetupCDDrive();
+    if (!LoadAnimHeaders(!installed) || !LoadSoundHeaders(!installed)) {
+        VideoShutDown();
+        DeleteAnimHeaders();
+        DeleteSoundHeaders();
+        return false;
+    }
+    source = media;
+    return true;
+}
+
 void DeleteSoundHeaders()
 {
+    numSound = numSoundCD = g_discSoundEntryCount = 0;
     if (SoundFile != INVALID_HANDLE_VALUE) {
         CloseHandle(SoundFile);
         SoundFile = INVALID_HANDLE_VALUE;
@@ -851,6 +936,7 @@ void NextSmackerFrame()
         smk = SmackManager::g_playingSmackState.m_smack2;
     SmackManager::needsUpdate = smk && SmackManager::PlayingSmacker && !SmackWait(smk) && SmackManager::g_playingSmackState.m_advance;
     if (SmackManager::needsUpdate && !SmackManager::g_playingSmackState.m_paused) {
+        Era::liftMenuList();
         SmackDoFrame(smk);
         if (smk->FrameNum < smk->Frames - 1) {
             SmackNextFrame(smk);

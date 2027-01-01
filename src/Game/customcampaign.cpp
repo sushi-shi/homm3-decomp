@@ -1,12 +1,17 @@
 // Campaign files, scenario bonuses and progress between maps.
+#include "era.h"
+#include "era_none.h"
+#include "era_maps.h"
+#include "era_machines.h"
+#include "era_fate.h"
+#include "era_emissary.h"
 
 #include <fstream>
+#include <io.h>
+#include <set>
 #include "text.h"
 
 #include <algorithm>
-#ifdef _WIN32
-#include <direct.h>
-#endif
 #include <string.h>
 #include <strstream>
 
@@ -21,11 +26,13 @@ namespace {
 // Let the campaign reader treat a stream buffer as a file.
 class TStreamBufFile : public TAbstractFile {
 public:
-    TStreamBufFile(std::streambuf* newBuffer) : m_buffer(newBuffer) {}
+    TStreamBufFile(std::streambuf* newBuffer, bool exact = false)
+        : m_buffer(newBuffer), m_exact(exact) {}
     virtual u32 read(void* data, u32 size);
     virtual u32 write(const void* data, u32 size);
 
     std::streambuf* m_buffer;
+    bool m_exact;
 };
 } // namespace
 
@@ -39,7 +46,10 @@ public:
 #include "campaignmap.h"
 #include "campaignmovie.h"
 #include "campaignmusic.h"
+#include "campaignwindow.h"
 #include "creaturetype.h"
+#include "difficulty.h"
+#include "era_creatures.h"
 #include "font.h"
 #include "game.h"
 #include "inputmgr.h"
@@ -50,6 +60,7 @@ public:
 #include "original_sort.h"
 #include "prefs.h"
 #include "resourcemanager.h"
+#include "lodfile.h"
 #include "sample.h"
 #include "smackmgr.h"
 #include "sskilltraits.h"
@@ -83,7 +94,8 @@ const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
     {
     // Retail bug: the forts, the halls, the Lookout Tower and the Skyship
     // show a placeholder. Their files are called "BoTCast1.pcx",
-    // "BoTHall1.pcx", "BoTCastW.pcx" and "BoTGrail.pcx".
+    // "BoTHall1.pcx", "BoTCastW.pcx" and "BoTGrail.pcx". ERA mends the
+    // Lookout Tower, see get_bonus_image_name.
     "BoTGld1.pcx", "BoTGld2.pcx", "BoTGld3.pcx", "BoTGld4.pcx", "BoTGld5.pcx", "BoTTav.pcx", "", "BoTCas1.pcx",
     "BoTCas2.pcx", "BoTCas3.pcx", "BoTHal1.pcx", "BoTHal2.pcx", "BoTHal3.pcx", "BoTHal4.pcx", "BoTMark.pcx", "BoTMarkS.pcx",
     "BoTBlack.pcx", "BoTMarkA.pcx", "BoTGa1H.pcx", "BoTGa2h.pcx", "", "BoTCasW.pcx", "BoTGldL.pcx", "BoTGldW.pcx",
@@ -180,7 +192,10 @@ static const i32 g_campaignVideoLingerMs = 5000;
 namespace {
 u32 TStreamBufFile::read(void* data, u32 size)
 {
-    return m_buffer->sgetn(static_cast<char*>(data), size);
+    const u32 count = m_buffer->sgetn(static_cast<char*>(data), size);
+    if (m_exact && count != size)
+        throw TGzInflateBuf::TDataError();
+    return count;
 }
 
 u32 TStreamBufFile::write(const void* data, u32 size)
@@ -253,10 +268,22 @@ void t_start_bonus::update(TTownType)
 {
 }
 
-void t_start_spell_bonus::read(TAbstractFile* file)
+// A fixed ID or one of the three selectors (strongest, generated,
+// nobody). A different number would be used as a hero pool index.
+static i32 readBonusHero(TAbstractFile* file, bool checkFile)
 {
-    m_hero = read_short(file);
+    const i32 id = read_short(file);
+    if (checkFile && (id < kMostPowerfulHero || id >= kNumHeroes))
+        throw TGzInflateBuf::TDataError();
+    return id;
+}
+
+void t_start_spell_bonus::read(TAbstractFile* file, bool checkFile)
+{
+    m_hero = readBonusHero(file, checkFile);
     m_spell = read_uchar(file);
+    if (checkFile && m_spell >= kNumSpells)
+        throw TGzInflateBuf::TDataError();
 }
 
 // Among the starting bonuses, only buildings use bitmap images.
@@ -342,10 +369,13 @@ void t_start_creature_bonus::give_bonus(i32 whichPlayer)
     }
 }
 
-void t_start_creature_bonus::read(TAbstractFile* file)
+void t_start_creature_bonus::read(TAbstractFile* file, bool checkFile)
 {
-    m_hero = read_short(file);
-    m_creature = TCreatureType(read_short(file));
+    m_hero = readBonusHero(file, checkFile);
+    const i32 creature = read_short(file);
+    if (checkFile && u32(creature) >= kNumCreatureAndSiegeWeaponTypes)
+        throw TGzInflateBuf::TDataError();
+    m_creature = TCreatureType(creature);
     m_count = read_ushort(file);
 }
 
@@ -370,9 +400,11 @@ std::string t_start_creature_bonus::get_right_click_text() const
                          GetArmyName(m_creature, m_count));
 }
 
-void t_start_building_bonus::read(TAbstractFile* file)
+void t_start_building_bonus::read(TAbstractFile* file, bool checkFile)
 {
     m_building = read_uchar(file);
+    if (checkFile && m_building >= TOWN_EVENT_BUILDING_SLOTS)
+        throw TGzInflateBuf::TDataError();
 }
 
 bool t_start_building_bonus::bonus_is_bitmap() const
@@ -382,6 +414,9 @@ bool t_start_building_bonus::bonus_is_bitmap() const
 
 const char* t_start_building_bonus::get_bonus_image_name() const
 {
+    // Data/Redirections/Missing/era.json. A scenario does not run yet here.
+    if (m_town == eTownTower && m_building == const_watchtower && Era::installed())
+        return "BoTCastW.pcx";
     return g_campaignBuildingIconNames[m_town][m_building];
 }
 
@@ -429,8 +464,15 @@ std::string t_start_building_bonus::get_right_click_text() const
 
 void t_start_building_bonus::update(TTownType town)
 {
+    // A valid event slot may have no building in this faction. The table
+    // uses MAX_BUILDING_TYPE for these gaps, past the last icon and name.
+    if ((u32(town) >= kNumTownTypes || u32(m_building) >= TOWN_EVENT_BUILDING_SLOTS) &&
+        Era::installed())
+        throw TGzInflateBuf::TDataError();
     m_town = town;
     m_building = g_eventBuildingIds[m_town][m_building];
+    if (u32(m_building) >= MAX_BUILDING_TYPE && Era::installed())
+        throw TGzInflateBuf::TDataError();
 }
 
 bool t_start_artifact_bonus::bonus_is_bitmap() const
@@ -464,10 +506,12 @@ void t_start_artifact_bonus::give_bonus(i32 whichPlayer)
     target->GiveArtifact(granted, false, false);
 }
 
-void t_start_artifact_bonus::read(TAbstractFile* file)
+void t_start_artifact_bonus::read(TAbstractFile* file, bool checkFile)
 {
-    m_hero = read_short(file);
+    m_hero = readBonusHero(file, checkFile);
     m_artifact = read_short(file);
+    if (checkFile && u32(m_artifact) >= kNumArtifactTypes)
+        throw TGzInflateBuf::TDataError();
 }
 
 bool t_start_primary_skill_bonus::bonus_is_bitmap() const
@@ -529,9 +573,9 @@ void t_start_primary_skill_bonus::give_bonus(i32 whichPlayer)
         target->SetPrimarySkill(stat, target->GetPrimarySkill(stat) + m_skills[stat]);
 }
 
-void t_start_primary_skill_bonus::read(TAbstractFile* file)
+void t_start_primary_skill_bonus::read(TAbstractFile* file, bool checkFile)
 {
-    m_hero = read_short(file);
+    m_hero = readBonusHero(file, checkFile);
     file->read(m_skills, sizeof(m_skills));
 }
 
@@ -573,11 +617,13 @@ void t_start_secondary_skill_bonus::give_bonus(i32 whichPlayer)
         target->SSLevel[m_skill] = m_level;
 }
 
-void t_start_secondary_skill_bonus::read(TAbstractFile* file)
+void t_start_secondary_skill_bonus::read(TAbstractFile* file, bool checkFile)
 {
-    m_hero = read_short(file);
+    m_hero = readBonusHero(file, checkFile);
     m_skill = read_uchar(file);
     m_level = read_uchar(file);
+    if (checkFile && (m_skill >= kNumSecSkills || m_level < eMasteryBasic || m_level > kNumMasteries))
+        throw TGzInflateBuf::TDataError();
 }
 
 bool t_start_resource_bonus::bonus_is_bitmap() const
@@ -656,9 +702,11 @@ void t_start_resource_bonus::give_bonus(i32 whichPlayer)
     }
 }
 
-void t_start_resource_bonus::read(TAbstractFile* file)
+void t_start_resource_bonus::read(TAbstractFile* file, bool checkFile)
 {
     m_resource = read_char(file);
+    if (checkFile && (m_resource < kWoodAndOre || m_resource >= NUM_RESOURCES))
+        throw TGzInflateBuf::TDataError();
     m_amount = read_long(file);
 }
 
@@ -718,11 +766,13 @@ i32 t_bonus_options::get_start_position(i32 which) const
     return m_player;
 }
 
-void t_bonus_options::read(TAbstractFile* file)
+void t_bonus_options::read(TAbstractFile* file, bool checkFile)
 {
     i32 count;
     m_player = read_uchar(file);
     count = read_uchar(file);
+    if (checkFile && count > kMaxStartingChoices)
+        throw TGzInflateBuf::TDataError();
     while (count--) {
         t_start_bonus* bonus;
         switch (read_uchar(file)) {
@@ -750,11 +800,13 @@ void t_bonus_options::read(TAbstractFile* file)
         case eBonusResource:
             bonus = new t_start_resource_bonus;
             break;
+        default:
+            // The payload size depends on the type. No reader can
+            // skip an unknown bonus and locate the next field.
+            throw TGzInflateBuf::TDataError();
         }
-        // Retail bug: an unknown type leaves bonus uninitialized.
-        // The game still calls its reader and appends the pointer.
-        bonus->read(file);
         m_bonuses.push_back(bonus);
+        bonus->read(file, checkFile);
     }
 }
 
@@ -798,6 +850,8 @@ const hero* t_crossover_options::get_first_carryover_hero(
 {
     i32 scenario = m_choices[which].m_scenario;
     i32 slot = campaign.get_scenario(scenario).m_index;
+    if (slot < 0 && Era::installed())
+        return NULL;
     const std::vector<hero>& pool = campaign.get_hero_pool(slot);
     if (!pool.size())
         return NULL;
@@ -837,6 +891,10 @@ std::string t_crossover_options::get_right_click_text(t_campaign_header& campaig
     i32 scenario = m_choices[which].m_scenario;
     i32 slot = currentCampaign->get_scenario(scenario).m_index;
     scenario = currentCampaign->get_pool_scenario(slot);
+    // A replacement campaign can refer to an unplayed map even when
+    // it has the same number of regions as the original.
+    if ((slot < 0 || scenario < 0) && Era::installed())
+        return "";
 
     NewSMapHeader mapHeader;
     campaign.get_map_header(scenario, mapHeader);
@@ -853,10 +911,12 @@ i32 t_crossover_options::get_start_position(i32 which) const
     return m_choices[which].m_player;
 }
 
-void t_crossover_options::read(TAbstractFile* file)
+void t_crossover_options::read(TAbstractFile* file, bool checkFile)
 {
     i32 count;
     count = read_uchar(file);
+    if (checkFile && (!count || count > kMaxStartingChoices))
+        throw TGzInflateBuf::TDataError();
     while (count--) {
         t_crossover_option choice;
         choice.m_player = read_uchar(file);
@@ -927,14 +987,18 @@ i32 t_start_hero_options::get_start_position(i32 which) const
     // Retail bug: the briefing asks with -1 before a hero is chosen. This
     // then reads memory before the list, so the ally and enemy flags can be
     // wrong or the game can crash. The crossover list above checks for this.
+    if (which == t_campaign_state::BRIEFING_CHOICE_NONE && Era::installed())
+        which = t_campaign_state::BRIEFING_CHOICE_FIRST;
     return m_choices[which].m_player;
 }
 
 // Unlike the crossover choices, this list is cleared before loading.
-void t_start_hero_options::read(TAbstractFile* file)
+void t_start_hero_options::read(TAbstractFile* file, bool checkFile)
 {
     i32 count;
     count = read_char(file);
+    if (count < 0 || (checkFile && (!count || count > kMaxStartingChoices)))
+        throw TGzInflateBuf::TDataError();
     m_choices.clear();
     while (count--) {
         t_start_hero_option choice;
@@ -957,11 +1021,32 @@ void t_start_hero_options::update(NewSMapHeader& header)
 {
 }
 
-void t_campaign_movie::read(TAbstractFile* infile)
+// A loose chapter may be only partly installed. Grow the string with
+// the bytes we can read, so a broken length cannot reserve the heap.
+static std::string readCampaignText(TAbstractFile* file, bool checkFile)
+{
+    if (!checkFile)
+        return read_string32(file);
+
+    std::string text;
+    u32 left = read_ulong(file);
+    while (left) {
+        char bytes[512];
+        u32 count = left < sizeof(bytes) ? left : sizeof(bytes);
+        file->read(bytes, count);
+        text.append(bytes, count);
+        left -= count;
+    }
+    return text;
+}
+
+void t_campaign_movie::read(TAbstractFile* infile, bool checkFile)
 {
     m_video = read_uchar(infile);
     m_audio = read_uchar(infile);
-    m_subtitles = read_string32(infile);
+    if (checkFile && (m_video >= CAMPAIGN_MOVIE_COUNT || m_audio >= CAMPAIGN_MUSIC_CUE_COUNT))
+        throw TGzInflateBuf::TDataError();
+    m_subtitles = readCampaignText(infile, checkFile);
 }
 
 t_scenario::t_scenario()
@@ -1022,23 +1107,80 @@ void t_campaign_state::DoPreLoadCustomization() const
 
     for (poolIndex = carryover_pool.size(); poolIndex--;) {
         const std::vector<hero>& pool = carryover_pool[poolIndex];
-        for (heroIndex = pool.size(); heroIndex--;)
+        for (heroIndex = pool.size(); heroIndex--;) {
             gpGame->rehomeCampaignHeroSetup(pool[heroIndex].id);
+        }
+    }
+}
+
+// The campaign mask names the 145 original troops. Expansion units
+// have no entry, even when the following artifact bits are set.
+void t_scenario::copyCrossoverArmy(const armyGroup& source, armyGroup& destination) const
+{
+    destination.Initialize();
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        const i32 type = source.armies[i];
+        if (u32(type) < m_crossoverCreatures.size() && m_crossoverCreatures[type])
+            destination.Add(TCreatureType(type), source.numTroops[i], Era::NoSlot);
+    }
+}
+
+// Worn and packed items both follow the campaign selection. Only a
+// chapter retaining the complete inventory can carry unlisted items.
+void t_scenario::copyCrossoverArtifacts(const hero& source, hero& destination) const
+{
+    TArtifactSlot slot;
+    if (m_retainArtifacts) {
+        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
+             slot = TArtifactSlot(slot + 1)) {
+            if (destination.get_artifact(slot).type != eArtifactNone)
+                destination.remove_artifact(slot);
+        }
+    }
+    for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
+         slot = TArtifactSlot(slot + 1)) {
+        const type_artifact& artifact = source.get_artifact(slot);
+        if (artifact.type == eArtifactNone)
+            continue;
+        if (!m_retainArtifacts) {
+            if (u32(artifact.type) >= m_crossoverArtifacts.size() || !m_crossoverArtifacts[artifact.type])
+                continue;
+            if (destination.get_artifact(slot).type != eArtifactNone)
+                destination.remove_artifact(slot);
+        }
+        destination.equip_artifact(artifact, slot);
+    }
+
+    if (m_retainArtifacts) {
+        while (destination.get_number_in_backpack(true) > 0) {
+            destination.remove_backpack_artifact(
+                static_cast<i16>(destination.get_last_backpack_index()));
+        }
+    }
+    for (i32 index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+        const type_artifact& item = source.get_backpack(index);
+        if (item.type == eArtifactNone)
+            continue;
+        if (m_retainArtifacts ||
+            (u32(item.type) < m_crossoverArtifacts.size() && m_crossoverArtifacts[item.type]))
+            destination.add_to_backpack(item);
     }
 }
 
 // Copy a carried hero to the live pool and place it at the placeholder.
 // The scenario controls which skills, creatures, spells and artifacts survive.
-// All seven equipment loops use the slot passed to the hero methods.
-void t_scenario::initializeCrossoverHero(
+bool t_scenario::initializeCrossoverHero(
     t_hero_placeholder* placeholder, hero* sourceHero)
 {
+    if (!Era::checkStartingHeroSlot(placeholder->m_owner))
+        return false;
     CObject* object = placeholder->m_object;
     i32 index;
     hero* currentHero = gpGame->GetHero(sourceHero->id);
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
     currentHero->id = sourceHero->id;
+    Era::transferHero(*currentHero, placeholder->m_owner);
     TArtifactSlot slot;
 
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
@@ -1080,6 +1222,7 @@ void t_scenario::initializeCrossoverHero(
             currentHero->SetPrimarySkill(
                 index, sourceHero->GetPrimarySkill(index));
         }
+        Era::leavePoints(currentHero);
 
         for (slot = const_first_artifact_slot; slot < g_crossoverPrimaryArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
@@ -1138,14 +1281,7 @@ void t_scenario::initializeCrossoverHero(
         }
     }
 
-    currentHero->heroArmy.Initialize();
-    for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        if (sourceHero->heroArmy.armies[index] != eCreatureNone
-            && m_crossoverCreatures[sourceHero->heroArmy.armies[index]]) {
-            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[index],
-                                      sourceHero->heroArmy.numTroops[index]);
-        }
-    }
+    copyCrossoverArmy(sourceHero->heroArmy, currentHero->heroArmy);
     if (currentHero->heroArmy.get_creature_total() == 0)
         gpGame->SetRandomHeroArmies(currentHero->id, false, false);
 
@@ -1164,47 +1300,14 @@ void t_scenario::initializeCrossoverHero(
         }
     }
 
-    if (m_retainArtifacts) {
-        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
-             slot = TArtifactSlot(slot + 1)) {
-            type_artifact artifact = currentHero->get_artifact(slot);
-            if (artifact.type != eArtifactNone)
-                currentHero->remove_artifact(slot);
-        }
-        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
-             slot = TArtifactSlot(slot + 1)) {
-            type_artifact artifact = sourceHero->get_artifact(slot);
-            if (artifact.type != eArtifactNone)
-                currentHero->equip_artifact(artifact, slot);
-        }
-        while (currentHero->get_number_in_backpack(true) > 0) {
-            currentHero->remove_backpack_artifact(
-                static_cast<i16>(currentHero->get_last_backpack_index()));
-        }
-        for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
-            if (sourceHero->get_backpack(index).type != eArtifactNone)
-                currentHero->add_to_backpack(sourceHero->get_backpack(index));
-        }
-    } else {
-        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
-             slot = TArtifactSlot(slot + 1)) {
-            type_artifact artifact = sourceHero->get_artifact(slot);
-            if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type]) {
-                type_artifact displaced = currentHero->get_artifact(slot);
-                if (displaced.type != eArtifactNone)
-                    currentHero->remove_artifact(slot);
-                currentHero->equip_artifact(artifact, slot);
-            }
-        }
-        for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
-            type_artifact artifact = sourceHero->get_backpack(index);
-            if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type]) {
-                currentHero->add_to_backpack(artifact);
-            }
-        }
-    }
+    copyCrossoverArtifacts(*sourceHero, *currentHero);
+    // The scenario chooses which equipment crosses. The new profile
+    // independently decides whether extra copies travel with it.
+    i32 retained = 0;
+    for (i32 machine = 0; machine < 3; ++machine)
+        if (m_retainArtifacts || m_crossoverArtifacts[eArtifactBallista + machine])
+            retained |= 1 << machine;
+    Era::transferMachines(*sourceHero, *currentHero, retained);
 
     currentHero->set_sex(sourceHero->get_sex());
     if (sourceHero->has_custom_bio()) {
@@ -1232,6 +1335,7 @@ void t_scenario::initializeCrossoverHero(
     gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->GetVisibility(), true);
     gpGame->sCampaign.use_hero(currentHero->id);
+    return true;
 }
 
 // Search the most recent pools first.
@@ -1262,14 +1366,18 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
 
 // Generate a hero of the player's alignment for an unnamed placeholder.
 // Otherwise move the existing setup before placing the specified hero.
-void t_scenario::placeStartingHero(
+bool t_scenario::placeStartingHero(
     t_hero_placeholder* placeholder)
 {
     i32 owner = placeholder->m_owner;
+    if (!Era::checkStartingHeroSlot(owner))
+        return false;
     THeroID heroId = placeholder->m_heroId;
     if (heroId == eHeroNone) {
         heroId = gpGame->GetStartingHeroId(
             gpGame->sSetup.alignment[owner], owner, 0);
+        if (heroId == eHeroNone)
+            return false;
     } else {
         gpGame->rehomeCampaignHeroSetup(heroId);
     }
@@ -1309,6 +1417,7 @@ void t_scenario::placeStartingHero(
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->GetVisibility(), true);
+    return true;
 }
 
 // Assign stronger carried heroes to higher-rated placeholders first.
@@ -1326,7 +1435,7 @@ public:
 // Named placeholders take precedence. Hand remaining heroes to the
 // selected player's unnamed placeholders in descending power order.
 // Make sure a hero occupies the loss condition's trigger if required.
-void t_scenario::convert_placeholders()
+bool t_scenario::convert_placeholders()
 {
     t_campaign_state* campaign = &gpGame->sCampaign;
     i32 choice = campaign->get_bonus_choice();
@@ -1345,7 +1454,7 @@ void t_scenario::convert_placeholders()
     i32 triggerX;
     i32 triggerY;
     if (placeholders.size() == 0)
-        return;
+        return true;
 
     originalSort(placeholders.begin(), placeholders.end(),
                  f_compare_placeholders());
@@ -1367,8 +1476,8 @@ void t_scenario::convert_placeholders()
             heroes.erase(heroes.begin() + carried);
 
         carriedHero = campaign->find_hero(placeholder->m_heroId);
-        if (carriedHero)
-            initializeCrossoverHero(placeholder, carriedHero);
+        if (carriedHero && !initializeCrossoverHero(placeholder, carriedHero))
+            return false;
     }
 
     if (heroes.size() > 0) {
@@ -1379,7 +1488,8 @@ void t_scenario::convert_placeholders()
                 continue;
             if (placeholder->m_owner != player)
                 continue;
-            initializeCrossoverHero(placeholder, &heroes[0]);
+            if (!initializeCrossoverHero(placeholder, &heroes[0]))
+                return false;
             heroes.erase(heroes.begin());
             if (heroes.size() == 0)
                 break;
@@ -1400,8 +1510,7 @@ void t_scenario::convert_placeholders()
                 object->FindTrigger(triggerX, triggerY);
                 if (triggerX == lossHero.x && triggerY == lossHero.y
                     && object->z == lossHero.z) {
-                    placeStartingHero(placeholder);
-                    return;
+                    return placeStartingHero(placeholder);
                 }
             }
         }
@@ -1410,7 +1519,8 @@ void t_scenario::convert_placeholders()
     // Retail bug: the last placeholder visited may belong to a different
     // player from the one who still has no heroes.
     if (gpGame->player[player].numHeroes == 0)
-        placeStartingHero(placeholder);
+        return placeStartingHero(placeholder);
+    return true;
 }
 
 // Handoff and pool pruning collect equipped items before backpack items.
@@ -1456,8 +1566,7 @@ void t_scenario::setup_map()
 
         for (itemIndex = 0; itemIndex < artifacts.size(); ++itemIndex) {
             artifact = artifacts[itemIndex];
-            if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type])
+            if (u32(artifact.type) < m_crossoverArtifacts.size() && m_crossoverArtifacts[artifact.type])
                 offerArtifactToPlayerHeroes(artifact, player);
         }
     }
@@ -1466,13 +1575,13 @@ void t_scenario::setup_map()
 }
 
 // The map header starts a new compressed block at the scenario offset.
-void t_scenario::get_map_header(
+bool t_scenario::get_map_header(
     std::streambuf& stream, NewSMapHeader& mapHeader, i32 which)
 {
     stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
-    TGzInflateBuf inflateBuf(&stream);
+    TGzInflateBuf inflateBuf(&stream, Era::installed());
     TStreamBufFile file(&inflateBuf);
-    mapHeader.Read(&file, which);
+    return mapHeader.Read(&file, which) >= 0;
 }
 
 void t_scenario::get_reserved_heroes(bool* wanted) const
@@ -1522,9 +1631,9 @@ bool t_scenario::uses_pool(i32 pool) const
 // Each scenario describes a compressed map, prerequisites, movies,
 // carryover rules and starting options. Older files store only 129
 // artifact bits.
-void t_scenario::read(TAbstractFile* infile, i32 numScenarios, i32 campaignVersion)
+void t_scenario::read(TAbstractFile* infile, i32 numScenarios, i32 campaignVersion, bool checkFile)
 {
-    m_name = read_string32(infile);
+    m_name = readCampaignText(infile, checkFile);
 
     m_mapDataSize = read_ulong(infile);
 
@@ -1541,20 +1650,20 @@ void t_scenario::read(TAbstractFile* infile, i32 numScenarios, i32 campaignVersi
     m_regionColor = read_char(infile);
     m_difficulty = read_char(infile);
 
-    m_regionDesc = read_string32(infile);
+    m_regionDesc = readCampaignText(infile, checkFile);
 
     if (!read_uchar(infile)) {
         m_prologue = NULL;
     } else {
         m_prologue = new t_campaign_movie;
-        m_prologue->read(infile);
+        m_prologue->read(infile, checkFile);
     }
 
     if (!read_uchar(infile)) {
         m_epilogue = NULL;
     } else {
         m_epilogue = new t_campaign_movie;
-        m_epilogue->read(infile);
+        m_epilogue->read(infile, checkFile);
     }
 
     u8 flags = read_uchar(infile);
@@ -1574,7 +1683,8 @@ void t_scenario::read(TAbstractFile* infile, i32 numScenarios, i32 campaignVersi
                   begin(m_crossoverArtifacts));
     }
 
-    switch (read_uchar(infile)) {
+    const i32 kind = read_uchar(infile);
+    switch (kind) {
     case eOptionsBonus:
         m_options = new t_bonus_options;
         break;
@@ -1589,10 +1699,30 @@ void t_scenario::read(TAbstractFile* infile, i32 numScenarios, i32 campaignVersi
         break;
     }
     if (m_options)
-        m_options->read(infile);
+        m_options->read(infile, checkFile && valid());
+    else if (valid())
+        throw TGzInflateBuf::TDataError();
+    if (checkFile && valid()) {
+        // Only a fixed player's bonus list can be empty (HC8).
+        const i32 count = get_bonus_count();
+        const i32 choicesToCheck = count ? count : 1;
+        for (i32 i = 0; i < choicesToCheck; ++i) {
+            if (u32(get_starting_position(i)) >= kNumPlayers)
+                throw TGzInflateBuf::TDataError();
+            if (kind == eOptionsCrossoverScenario) {
+                t_crossover_options* choices = static_cast<t_crossover_options*>(m_options);
+                if (u32(choices->m_choices[i].m_scenario) >= u32(numScenarios))
+                    throw TGzInflateBuf::TDataError();
+            } else if (kind == eOptionsStartingHero) {
+                const THeroID id = m_options->get_start_hero(i);
+                if (id != eHeroNone && u32(id) >= kNumHeroes)
+                    throw TGzInflateBuf::TDataError();
+            }
+        }
+    }
 }
 
-void t_scenario::start(
+bool t_scenario::start(
     std::streambuf& stream, i32 option)
 {
     i32 position = get_starting_position(option);
@@ -1607,9 +1737,9 @@ void t_scenario::start(
     gpGame->SetupFirstPlayer();
 
     stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
-    TGzInflateBuf inflateBuf(&stream);
+    TGzInflateBuf inflateBuf(&stream, Era::installed());
     TStreamBufFile file(&inflateBuf);
-    gpGame->start_map(file, playerHeroFaces, this, GAME_TYPE_DEFAULT);
+    return gpGame->start_map(file, playerHeroFaces, this, GAME_TYPE_DEFAULT);
 }
 
 t_campaign_header::t_campaign_header(
@@ -1653,8 +1783,7 @@ bool t_campaign_header::get_map_header(
     if (!open())
         return false;
     t_scenario* scenario = m_scenarios[which];
-    scenario->get_map_header(*m_stream, mapHeader, which);
-    return true;
+    return scenario->get_map_header(*m_stream, mapHeader, which) || !Era::installed();
 }
 
 // Mark the heroes still needed by unfinished scenarios.
@@ -1679,7 +1808,66 @@ i32 t_campaign_header::get_valid_scenario_count() const
     return numMaps;
 }
 
-// Look in Maps first, then in the bitmap archives. Read the campaign
+namespace {
+// WoG's Shadow of Death page requests these names in campaign order.
+// The requested name travels in the save. Only the file lookup falls
+// back to Complete, per WoG/Data/Redirections/Missing/era.json.
+const char* const wogCampaignNames[CAMPAIGN_CUSTOM - CAMPAIGN_CRAG] = {
+    "Zc3.h3c", "Zc4.h3c", "Zc1.h3c", "Zc2.h3c", "Zc5.h3c", "Zc6.h3c", "Zc7.h3c"
+};
+
+struct CampaignFileLess {
+    bool operator()(const std::string& a, const std::string& b) const
+    {
+        return stricmp(a.c_str(), b.c_str()) < 0;
+    }
+};
+
+void openCampaignFile(std::filebuf& file, const std::string& name)
+{
+    // Keep explicit paths under the same rules as Complete. Only search
+    // other installations for bare campaign names.
+    if (name.find_first_of("\\/:") != std::string::npos) {
+        std::string path(name);
+        if (path.find_first_of("\\/") != 0 && (path.size() < 2 || path[1] != ':'))
+            path.insert(0, "Maps\\");
+        file.open(path.c_str(), std::ios::in | std::ios::binary);
+        return;
+    }
+    std::vector<std::string> folders;
+    Era::mapFolders(folders);
+    for (u32 i = 0; i < folders.size(); ++i)
+        if (file.open((folders[i] + "\\" + name).c_str(), std::ios::in | std::ios::binary))
+            return;
+}
+
+LODFile* openCampaignResource(std::filebuf& file, const std::string& name)
+{
+    openCampaignFile(file, name);
+    return file.is_open() ? NULL : ResourceManager::PointToBitmapResource(name.c_str());
+}
+} // namespace
+
+void t_campaign_header::list_files(std::vector<std::string>& names)
+{
+    std::vector<std::string> folders;
+    Era::mapFolders(folders);
+    std::set<std::string, CampaignFileLess> seen;
+    names.clear();
+    for (u32 i = 0; i < folders.size(); ++i) {
+        _finddata_t info;
+        intptr_t handle = _findfirst((folders[i] + "\\*.h3c").c_str(), &info);
+        if (handle == -1)
+            continue;
+        do {
+            if (!(info.attrib & _A_SUBDIR) && seen.insert(info.name).second)
+                names.push_back(info.name);
+        } while (_findnext(handle, &info) == 0);
+        _findclose(handle);
+    }
+}
+
+// Look in campaign folders first, then in the bitmap archives. Read the campaign
 // header once, then open the maps to update their starting options and
 // hero placeholders. An empty region uses no space in the second
 // part of the file.
@@ -1700,71 +1888,156 @@ bool t_campaign_header::open()
     clear();
 
     std::filebuf* fileBuf = new std::filebuf;
-    // Retail bug: the game records the current directory but always
-    // changes to ".." afterward, even if entering "maps" failed.
-    char currentDirectory[200];
-    getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("maps");
-    fileBuf->open(m_fileName.c_str(), std::ios::in | std::ios::binary);
-    chdir("..");
+    // Built-in campaigns can come from the archive even when Maps is
+    // absent. Keep the installation as the current directory either way.
+    const char* resourceName = m_fileName.c_str();
+    LODFile* resource = openCampaignResource(*fileBuf, m_fileName);
+    if (!resource && !fileBuf->is_open() && Era::installed()) {
+        for (i32 i = CAMPAIGN_CRAG; i < CAMPAIGN_CUSTOM; ++i) {
+            if (stricmp(resourceName, wogCampaignNames[i - CAMPAIGN_CRAG]) == 0) {
+                resourceName = campaignMapNames[i];
+                resource = openCampaignResource(*fileBuf, resourceName);
+                break;
+            }
+        }
+    }
     if (fileBuf->is_open()) {
         m_stream = fileBuf;
     } else {
         delete fileBuf;
-        LODFile* resource =
-            ResourceManager::PointToBitmapResource(m_fileName.c_str());
         if (!resource) {
             m_fileError = CAMPAIGN_FILE_OPEN_FAILED;
             return false;
         }
-        i32 resourceSize =
-            ResourceManager::GetBitmapResourceSize(m_fileName.c_str());
+        i32 resourceSize;
+        if (Era::installed()) {
+            // The archive selected above can be campaigns_data.pac.
+            // Looking up the size in the stock archives can use another
+            // copy's length or walk past the list if there is no copy.
+            const LODEntry* entry = resource->getItemIndex(resourceName);
+            if (!entry || entry->size <= 0) {
+                m_fileError = CAMPAIGN_FILE_DAMAGED;
+                return false;
+            }
+            resourceSize = entry->size;
+        } else {
+            resourceSize = ResourceManager::GetBitmapResourceSize(resourceName);
+        }
         m_data = new char[resourceSize];
-        ResourceManager::ReadFromResource(resource, m_data, resourceSize);
+        if (ResourceManager::ReadFromResource(resource, m_data, resourceSize) && Era::installed()) {
+            close();
+            m_fileError = CAMPAIGN_FILE_DAMAGED;
+            return false;
+        }
         m_stream = new std::strstreambuf(m_data, resourceSize);
     }
 
+    m_fileError = CAMPAIGN_FILE_OK;
+    try {
+        // Unknown bonus and option types invalidate the stream in
+        // every format, including legacy campaigns in the archives.
+        if (readHeader(!m_data && Era::installed()))
+            return true;
+    } catch (const TGzInflateBuf::TDataError&) {
+        // The chooser skips damaged files. A saved game can retry
+        // after the user replaces the file.
+    }
+    clear();
+    if (m_fileError == CAMPAIGN_FILE_OK)
+        m_fileError = CAMPAIGN_FILE_DAMAGED;
+    return false;
+}
+
+bool t_campaign_header::readHeader(bool checkFile)
+{
     i32 i;
     i32 numScenarios;
     t_scenario* scenario;
     {
-        TGzInflateBuf inflateBuf(m_stream);
-        TStreamBufFile streamFile(&inflateBuf);
+        TGzInflateBuf inflateBuf(m_stream, checkFile);
+        TStreamBufFile streamFile(&inflateBuf, checkFile);
         m_campaignVersion = read_long(&streamFile);
         if (m_campaignVersion < CAMPAIGN_FORMAT_EXPANDED_CREATURES) {
             m_fileError = CAMPAIGN_FILE_VERSION_UNSUPPORTED;
             return false;
         }
         m_regionMap = read_uchar(&streamFile);
-        m_campaignName = read_string32(&streamFile);
+        if (checkFile && (m_regionMap == 0 || m_regionMap >= kNumShadowOfDeathCampaigns))
+            return false;
+        m_campaignName = readCampaignText(&streamFile, checkFile);
         if (m_campaignName.length() == 0)
             m_campaignName = (*GameText)[GENERAL_TEXT_UNNAMED];
-        m_campaignDesc = read_string32(&streamFile);
+        m_campaignDesc = readCampaignText(&streamFile, checkFile);
         m_variableDifficulty = read_char(&streamFile) != 0;
         if (m_campaignVersion < CAMPAIGN_FORMAT_AB)
             m_campaignMusic = CAMPAIGN_MUSIC_LEGACY_CUE;
         else
             m_campaignMusic = read_char(&streamFile);
+        if (checkFile && u32(m_campaignMusic) >= CAMPAIGN_MUSIC_CUE_COUNT)
+            return false;
         numScenarios = akCampaignMapTraits[m_regionMap].m_numRegions;
         for (i = 0; i < numScenarios; ++i) {
             scenario = new t_scenario;
-            scenario->read(&streamFile, numScenarios, m_campaignVersion);
             m_scenarios.push_back(scenario);
+            scenario->read(&streamFile, numScenarios, m_campaignVersion, checkFile);
         }
     }
 
     i32 mapOffset = m_stream->pubseekoff(0, std::ios::cur, std::ios::in);
+    i32 end = 0;
+    if (checkFile) {
+        end = m_stream->pubseekoff(0, std::ios::end, std::ios::in);
+        if (mapOffset < 0 || end < mapOffset)
+            return false;
+    }
     NewSMapHeader mapHeader;
     for (i = 0; i < numScenarios; ++i) {
         scenario = m_scenarios[i];
         scenario->set_start(mapOffset);
+        if (checkFile && u32(scenario->get_size()) > u32(end - mapOffset))
+            return false;
         if (!scenario->valid())
             continue;
+        if (checkFile && (u32(scenario->get_color()) >= kNumPlayers ||
+                          u32(scenario->get_difficulty()) >= GAME_DIFFICULTY_COUNT))
+            return false;
         mapOffset += scenario->get_size();
-        scenario->get_map_header(*m_stream, mapHeader, i);
+        if (!scenario->get_map_header(*m_stream, mapHeader, i) && checkFile)
+            return false;
         scenario->update(mapHeader);
     }
     return true;
+}
+
+// A save stores the filename. A different Maps folder or a missing
+// WoG replacement can put a different region count under that name.
+bool t_campaign_header::openForProgress(const t_campaign_state& state, bool useSavedChoice)
+{
+    if (!open())
+        return false;
+    if (Era::installed()) {
+        m_fileError = CAMPAIGN_FILE_STATE_MISMATCH;
+        const u32 index = state.get_scenario_id();
+        if (m_scenarios.size() != state.m_mapScores.size() ||
+            index >= m_scenarios.size() || !m_scenarios[index]->valid())
+            return false;
+        // A restart reuses the saved choice as a hero or pool index.
+        // On the next map the briefing will ask for a new choice.
+        if (useSavedChoice) {
+            u32 count = m_scenarios[index]->get_bonus_count();
+            if (count && u32(state.get_bonus_choice()) >= count)
+                return false;
+        }
+        m_fileError = CAMPAIGN_FILE_OK;
+    }
+    return true;
+}
+
+void t_campaign_header::showError() const
+{
+    const i32 text = m_fileError == CAMPAIGN_FILE_OPEN_FAILED
+        ? GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT : GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT;
+    NormalDialog(format_string((*GameText)[text], m_fileName.c_str()).c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 void t_campaign_header::startMusic()
@@ -2042,11 +2315,20 @@ void t_campaign_header::show_movie(i32 which, bool epilogue)
     scenario->show_movie(epilogue);
 }
 
-void t_campaign_header::start_scenario(
+bool t_campaign_header::start_scenario(
     i32 which, i32 option)
 {
     t_scenario* scenario = m_scenarios[which];
-    scenario->start(*m_stream, option);
+    try {
+        return scenario->start(*m_stream, option);
+    } catch (const TGzInflateBuf::TDataError&) {
+        if (!Era::installed())
+            throw;
+        gbInNewGameSetup = false;
+        Era::endScenario();
+        m_fileError = CAMPAIGN_FILE_DAMAGED;
+        return false;
+    }
 }
 
 t_scenario_state::t_scenario_state()
@@ -2085,14 +2367,23 @@ t_campaign_state::t_campaign_state()
     memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
 }
 
+static bool shadowOfDeathCampaign(i32 campaign)
+{
+    return campaign >= CAMPAIGN_CRAG && campaign < CAMPAIGN_CUSTOM;
+}
+
 void t_campaign_state::selectCampaign(i32 campaignIndex, const char* filename)
 {
     i32 scenarioIndex;
 
+    Era::clearState();
     m_mapScores.clear();
     iCurMap = 0;
     iCurrentCampaign = campaignIndex;
     m_crossoverArrayIndex = -1;
+    if (shadowOfDeathCampaign(campaignIndex) &&
+        Era::installed() && stricmp(filename, campaignMapNames[campaignIndex]) == 0)
+        filename = wogCampaignNames[campaignIndex - CAMPAIGN_CRAG];
     CampaignFilename = filename;
     carryover_pool.clear();
 
@@ -2168,6 +2459,7 @@ void t_campaign_state::set_won(
 
     std::vector<hero>& crossover = carryover_pool[m_crossoverArrayIndex];
 
+    Era::expireArtifactLocks();
     i32 gamePos;
     for (gamePos = 0; gamePos < kNumPlayers; ++gamePos) {
         if (gpGame->player[gamePos].IsHuman()) {
@@ -2209,6 +2501,8 @@ void t_campaign_state::set_won(
         }
     }
 
+    for (index = 0; index < crossover.size(); ++index)
+        Era::carryHero(crossover[index]);
     carryover_artifact[m_crossoverArrayIndex].clear();
 
     if (campaign_won()) {
@@ -2485,8 +2779,9 @@ struct t_old_campaign {
 // Saves before version 28 contain a single fixed-size record. Newer
 // saves count the scenarios, the paired hero and artifact pools, and
 // finally the assigned heroes.
-void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
+bool t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
 {
+    const bool check = Era::installed();
     i32 i;
     i32 inner;
     m_mapScores.clear();
@@ -2494,7 +2789,14 @@ void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
 
     if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
         t_old_campaign saved;
-        infile->read(&saved, sizeof(saved));
+        const u32 bytes = infile->read(&saved, sizeof(saved));
+        // The fixed record has room for 32 scores. Its conversion table
+        // covers only the original seven campaigns and four maps each.
+        if (check && (bytes != sizeof(saved) || u32(saved.iCurrentCampaign) >= CAMPAIGN_AB ||
+                      u32(saved.NumMapRegions) > sizeof(g_legacyCampaignScenarioIndices[0]) / sizeof(i32) ||
+                      u32(saved.iCurMap) >= u32(saved.NumMapRegions) ||
+                      !memchr(saved.CampaignFilename, 0, sizeof(saved.CampaignFilename))))
+            return false;
 
         bIsCheater = saved.bIsCheater;
         NumMapRegions = -1;
@@ -2524,15 +2826,21 @@ void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
 
         for (i = 0; i < t_old_campaign::POOL_COUNT; ++i) {
             std::vector<hero>& heroPool = carryover_pool[i];
+            if (check && u32(saved.carryover_pool_size[i]) > kMaxHeroesPerPlayer)
+                return false;
             heroPool.resize(saved.carryover_pool_size[i]);
 
             for (inner = 0;
                  inner < saved.carryover_pool_size[i]; ++inner) {
-                convertLegacyCampaignHero(heroPool[inner],
-                                          saved.carryover_pool[i][inner]);
+                const t_old_hero& source = saved.carryover_pool[i][inner];
+                if (check && (u32(source.id) >= kNumHeroes ||
+                              source.portrait >= kNumHeroPortraits ||
+                              !memchr(source.name, 0, sizeof(source.name))))
+                    return false;
+                convertLegacyCampaignHero(heroPool[inner], source);
             }
         }
-        return;
+        return true;
     }
 
     bIsCheater = read_uchar(infile) != 0;
@@ -2548,6 +2856,8 @@ void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
     if (saveVersion < SAVE_FORMAT_EXPANDED_CAMPAIGN_LIST
             && iCurrentCampaign == PRE36_CUSTOM_CAMPAIGN)
         iCurrentCampaign = CAMPAIGN_CUSTOM;
+    if (check && u32(iCurrentCampaign) > CAMPAIGN_CUSTOM)
+        return false;
     NumMapRegions = read_char(infile);
     m_crossoverArrayIndex = read_char(infile);
     briefing_choice = read_char(infile);
@@ -2568,6 +2878,14 @@ void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
         m_mapScores[i].read(infile);
 
     count = read_uchar(infile);
+    if (check) {
+        // Several scores can share one pool. Only -1 means no pool.
+        if (m_crossoverArrayIndex < -1 || m_crossoverArrayIndex >= count)
+            return false;
+        for (i = 0; i < m_mapScores.size(); ++i)
+            if (m_mapScores[i].m_index < -1 || m_mapScores[i].m_index >= count)
+                return false;
+    }
     carryover_pool.resize(count);
     carryover_artifact.resize(count);
 
@@ -2575,8 +2893,14 @@ void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
         std::vector<hero>& heroPool = carryover_pool[i];
         size = read_uchar(infile);
         heroPool.resize(size);
-        for (inner = 0; inner < size; ++inner)
-            heroPool[inner].load(infile, saveVersion);
+        for (inner = 0; inner < size; ++inner) {
+            // DoPreLoadCustomization reserves each returning ID before
+            // any live hero exists. The briefing uses the portrait first.
+            hero& h = heroPool[inner];
+            const i32 result = h.load(infile, saveVersion);
+            if (check && (result < 0 || u32(h.id) >= kNumHeroes || h.portrait >= kNumHeroPortraits))
+                return false;
+        }
 
         std::vector<type_artifact>& artifactPool = carryover_artifact[i];
         size = read_ushort(infile);
@@ -2592,6 +2916,7 @@ void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
     assigned_carryover.resize(count);
     for (i = 0; i < count; ++i)
         assigned_carryover[i] = THeroID(read_short(infile));
+    return true;
 }
 
 // The outer pool count covers both vectors. Hero counts use a byte,

@@ -56,7 +56,13 @@ enum EGameResource {
     RES_PRIMARY_SKILL_POWER = 33,
     RES_PRIMARY_SKILL_KNOWLEDGE = 34,
     RES_MANA = 35,
-    RES_SMALL_GOLD = 36
+    RES_SMALL_GOLD = 36,
+    // Pictures of the ERA dialogs: a town's icon with its faction's name, and
+    // the seven small resources.
+    RES_TOWN_ICON = 37,
+    RES_SMALL_RESOURCE = 38,
+    // A frame of Dlg_NPC2.def, after the eight small resources.
+    RES_COMMANDER_SKILL = 46
 };
 
 enum EGameResourceCount {
@@ -248,7 +254,25 @@ enum TCreatureType {
     // follows them in the creature traits and names.
     kNumSiegeWeaponTypes = 4,
     eCreatureArrowTower = 149,
-    kNumCreatureAndSiegeWeaponTypes = eCreatureArrowTower + 1,
+    // The original random pools and campaign bitsets retain their 145
+    // regular creatures. Expansion units follow the five siege entries.
+    eCreatureSupremeArchangel = 150,
+    eCreatureDiamondDragon, eCreatureLordOfThunder, eCreatureHellBaron,
+    eCreatureBloodDragon, eCreatureDarknessDragon, eCreatureGhostBehemoth,
+    eCreatureHellHydra, eCreatureSacredPhoenix, eCreatureGhost,
+    eCreatureEmissaryOfWar, eCreatureEmissaryOfPeace, eCreatureEmissaryOfMana,
+    eCreatureEmissaryOfLore, eCreatureFireMessenger, eCreatureEarthMessenger,
+    eCreatureAirMessenger, eCreatureWaterMessenger, eCreatureGorynych,
+    eCreatureWarZealot, eCreatureArcticSharpshooter, eCreatureLavaSharpshooter,
+    eCreatureNightmare, eCreatureSantaGremlin,
+    eCreatureCommanderAttacker = 174,
+    eCreatureCommanderDefender = 183,
+    eCreatureSylvanCentaur = 192,
+    eCreatureSorceress, eCreatureWerewolf, eCreatureHellSteed, eCreatureDracolich,
+    kNumCreatureAndSiegeWeaponTypes = eCreatureDracolich + 1,
+    // Storage for pack-defined creatures. The campaign and editor counts,
+    // map masks and random pools retain their original sizes.
+    kMaxCreatureRows = 1024,
     kNumRoECreatureTypes = eCreaturePixie
 };
 
@@ -403,7 +427,7 @@ struct TCreatureTypeTraits {
     i32 wanderingHigh;
 };
 
-extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes];
+extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kMaxCreatureRows];
 
 // CreatureBackgroundNames: neutral first, then the nine town alignments.
 // Index with alignment + 1 so neutral alignment -1 selects the first entry.
@@ -422,6 +446,7 @@ public:
     void DamageGroup(float casualtyRate);
     i32 GetAlignments(u8 (*alignments)[kNumTownTypes + 1]) const;
     i32 get_AI_value() const;
+    i32 get_creature_value() const;
     i32 get_creature_total() const;
     i32 get_creature_total(TCreatureType monType) const;
     bool IsMember(TCreatureType monType) const;
@@ -430,6 +455,7 @@ public:
     bool HasAllUndead() const;
     bool HasSomeUndead() const;
     bool Merge(armyGroup* ag);
+    bool Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder = true);
     void merge_armies(armyGroup& source);
     void SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex,
                    bool inSrcRestricted,
@@ -480,7 +506,8 @@ public:
 
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type,
                             const class hero* const casting_hero,
-                            const class hero* const target_hero);
+                            const class hero* const target_hero,
+                            const class army* target_army = NULL, bool hostile = false);
 i32 modify_spell_damage(i32 damage, SpellID spell, TCreatureType creature);
 
 #endif

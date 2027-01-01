@@ -25,6 +25,8 @@ class textWidget;
 class town;
 class TResourceDisplay;
 
+namespace Era { struct TownLayer; }
+
 // A building in the town panorama. Each has a sprite, an outline, a
 // hotspot and a border.
 class townObject {
@@ -42,7 +44,7 @@ public:
     i32 w;
     i32 h;
 
-    townObject(TTownType iTownType, i32 iObjPos, const char* basename);
+    townObject(TTownType iTownType, i32 iObjPos, const char* basename, const Era::TownLayer* layer);
     i32 visible;
     i32 objId;
     CSprite* objIcon;
@@ -170,7 +172,9 @@ public:
         HALL_DOWN = 181,
         HALL_UP = 182,
         GARRISON_ID = 183,
-        NUM_TOWN_BUTTONS = 2
+        NUM_TOWN_BUTTONS = 2,
+        // ERA only.
+        EXCHANGE_ID = 200
     };
     i32 topTown;  // town-list scroll offset (UpdateTownLocators)
     // One building hotspot ID per panorama pixel.
@@ -465,7 +469,8 @@ public:
     // The modal page has its own resource bar.
     TResourceDisplay* townPopupBank;
     // RedrawTownScreen sends this buffer to the status widget.
-    char townText[0x50];
+    // The mods write prices with pictures into it.
+    char townText[0x200];
     // Update the rollover line when either value changes.
     i32 lastHover;
     i32 lastQualifier;
@@ -482,6 +487,7 @@ public:
     void MoveHeroToGarrison();
     void MoveHeroFromGarrison();
     void NewStrips();
+    void RebuildStrips();
     void ArmyCommand(strip* whichStrip, i32 i, i32 shift, bool join_dialog);
     void SwapHeroes();
     void create_popup_bank(heroWindow* parent);
@@ -511,6 +517,7 @@ public:
     void BuildObj(i32 buildingId);
     i32 RecruitHero(i32, i32);
     void RedrawTownScreen();
+    void ShowBuildings();
     void Toggle(i32);
     void SetupCastle(heroWindow* inCasWin, i32 bIsReset);
     void SetupWell(TCastleWindow* wellWin);

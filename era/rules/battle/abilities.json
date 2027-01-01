@@ -1,0 +1,135 @@
+{
+  "stunning_boars": {
+    "description": "Boars can stun living enemies after a melee attack. The chance depends on both groups' remaining health.",
+    "events": {
+      "Engaging": "field_requirements.boars",
+      "Struck": {"rule": "hits.boar", "when": {"ranged": false}}
+    },
+    "messages": {"stunned": "{unit}   Stunned"}
+  },
+  "club_of_havoc": {
+    "description": "The Ogre's Club of Havoc grants a 7% chance to stun a living opponent in melee.",
+    "events": {
+      "Engaging": "field_requirements.club",
+      "Struck": {"rule": "hits.club", "when": {"ranged": false}}
+    },
+    "messages": {"stunned": "{unit}   Stunned"}
+  },
+  "dwarven_guard": {
+    "description": "Battle Dwarves brace after surviving a physical strike.",
+    "events": {"Engaging": "field_requirements.dwarves", "Struck": "hits.dwarf"},
+    "messages": {"braced": "{unit}   Defense +2"}
+  },
+  "flesheaters": {
+    "description": "Zombies heal wounds when consuming the last of a living group. The dead cannot return.",
+    "events": {"Engaging": "field_requirements.zombies", "Struck": "hits.zombie"},
+    "messages": {"recovered": "{unit}   Recovered {health:int} HP"}
+  },
+  "vampire_cowl": {
+    "description": "A Vampire's Cowl lets the attacker recover one hit point per hundred dealt to living creatures.",
+    "events": {"Engaging": "field_requirements.cowl", "Struck": "hits.cowl"},
+    "messages": {"recovered": "{unit}   Recovered {health:int} HP"}
+  },
+  "berserker_flies": {
+    "definitions": {"creatures": {"dragonFly": {"freeAttack": true, "returnAfterAttack": true}}},
+    "description": "Dragon Flies of one side share a single 20% chance per target each round to drive it berserk.",
+    "events": {
+      "Engaging": "field_requirements.flies",
+      "Struck": {"rule": "hits.flies", "when": {"ranged": false}}
+    },
+    "messages": {
+      "returns": "Returns after attacking.",
+      "free": "Prevents retaliation.",
+      "berserk": "{unit}   Berserk"
+    }
+  },
+  "damage_shares": {
+    "description": "Add up what different features give to and take from the same damage.",
+    "shared": ["critical_sorcery", "magic_resistance", "momentum", "marksman_armor"],
+    "events": {
+      "Damaging": [
+        {"rule": "damage_shares.blow", "priority": -30000, "when": {"magic": false}},
+        {"rule": "damage_shares.cast", "priority": -30000, "when": {"magic": true}}
+      ]
+    }
+  },
+  "critical_sorcery": {
+    "description": "Each rank of Sorcery gives a 10% chance to add half the spell's base damage.",
+    "events": {"Engaging": "field_requirements.sorcery"}
+  },
+  "magic_resistance": {
+    "description": "Reduce incoming spell damage by 5% of the original amount per rank of Resistance.",
+    "events": {"Engaging": "field_requirements.resistance"}
+  },
+  "elemental_ward": {
+    "description": "The Surcoat of Counterpoise halves incoming spell damage after flat and percentage bonuses.",
+    "events": {
+      "Engaging": "field_requirements.surcoat",
+      "Damaging": {"rule": "damage_shares.ward", "priority": -30100, "when": {"magic": true}}
+    }
+  },
+  "spectral_guard": {
+    "media": "wog",
+    "description": "Ghosts, Wights and Wraiths have a 30% chance to block a physical blow. Wights trade a third of their health for this chance and Wraiths a sixth.",
+    "events": {
+      "Engaging": "field_requirements.spirits",
+      "Configuring": {"rule": "roster.spectral", "priority": -1100},
+      "Damaging": {"rule": "damage_shares.spectral", "priority": -30200, "when": {"magic": false}}
+    }
+  },
+  "marksman_armor": {
+    "media": "wog",
+    "description": "Arctic Sharpshooters reduce incoming physical damage by 15% of its base and Lava Sharpshooters by 20%.",
+    "events": {"Engaging": "field_requirements.bows"}
+  },
+  "opening_artillery": {
+    "description": "After deployment, the hero's Ballista fires once at the most valuable projected casualties. Artillery rank multiplies this shot's damage.",
+    "messages": {
+      "shot": "Opening shot",
+      "hint": "{{Ballista}}\n\nA hero with Artillery can fire one opening shot. It targets the most valuable projected casualties and deals damage multiplied by Artillery rank.",
+      "skillHint": "The ballista can fire before the first turn."
+    },
+    "events": {
+      "BattleStarted": "machine_skills.volley",
+      "Engaging": "machine_skills.volleyBattle",
+      "Configuring": {"rule": "machine_skills.artilleryHint", "priority": -10000}
+    }
+  },
+  "demonic_rage": {
+    "description": "After completing a melee order, a surviving Horned Demon group gains 3 Attack and loses 1 Defense for the rest of the battle. The trade stops at zero Defense.",
+    "events": {
+      "Engaging": "field_requirements.demons",
+      "Ordered": {"rule": "orders.rage", "when": {"order": "melee"}}
+    },
+    "messages": {"raging": "{unit}   Rage   Attack +3, Defense -1"}
+  },
+  "cutthroats": {
+    "description": "Rogues that kill a permanent soldier can make one follow-up strike.",
+    "events": {"Engaging": "field_requirements.rogues", "TroopsLost": "orders.slay", "Ordered": "orders.pursue"},
+    "messages": {"pursuit": "{unit}   Follow-up strike"}
+  },
+  "maneuver": {
+    "description": "Sharpshooters can take a shot after moving exactly one hex. The shot costs ammunition.",
+    "events": {
+      "Engaging": "field_requirements.sharpshooters",
+      "Aiming": {"rule": "orders.depart", "when": {"order": "move"}},
+      "Ordered": {"rule": "orders.pivot", "when": {"order": "move"}}
+    },
+    "messages": {"shot": "{unit}   Extra shot"}
+  },
+  "momentum": {
+    "description": "Cavaliers remember the distance of their last movement. Each hex increases their physical damage by 2% for this battle until they move again.",
+    "events": {
+      "Engaging": "field_requirements.cavaliers",
+      "Aiming": {"rule": "orders.depart", "when": {"order": "move"}},
+      "Ordered": {"rule": "orders.ride", "when": {"order": "move"}}
+    }
+  },
+  "brood": {
+    "description": "Scorpicores call temporary reinforcements during the first three rounds.",
+    "events": {
+      "Engaging": "field_requirements.scorpicores",
+      "RoundStarted": {"rule": "brood.nest", "priority": -10000}
+    }
+  }
+}

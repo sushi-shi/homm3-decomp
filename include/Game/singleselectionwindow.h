@@ -9,6 +9,7 @@
 
 #include "advmgr_popup.h"
 #include "difficulty.h"
+#include "era_map_selection.h"
 #include "game.h"
 #include "heroid.h"
 #include "mapformat.h"
@@ -250,6 +251,7 @@ public:
         ADVANCED_OPTIONS_ID = 129,
         SSW_RANDOM_MAP_OPTIONS = 130,
         CHAT_DESC_ID = 131,
+        ACTIVE_RULES_ID = 4444,    // ERA's extra scenario selection button
         // The inherited names predate the current captions. The constructor
         // puts player difficulty, rating and map difficulty in these slots.
         MAP_DIFFICULTY_ID = 132,
@@ -373,6 +375,13 @@ public:
         const_large_map = 283,
         const_huge_map = 284,
         const_map_levels = 285,
+        // Three sizes more with ERA (era_maps.h), of the list and of a random map.
+        FILTER_180_ID = 3000,
+        FILTER_216_ID = 3001,
+        FILTER_252_ID = 3002,
+        const_180_map = 3003,
+        const_216_map = 3004,
+        const_252_map = 3005,
         const_human_positions_label = 286,
         const_1_human = 287,
         const_2_humans = 288,
@@ -615,6 +624,12 @@ public:
     // Chat replaces the selected map description.
     type_text_scroller* m_descriptionWidget;
 
+    Era::MapSelection m_selection;
+    i32 m_sizeFrames;
+    bool m_moreSizes;
+    button* sizeButton(i32 x, i32 xWithMods, i32 widthWithMods, i32 y, i32 id, const char* picture) const;
+    bool canPickForComputers() const;
+
     TSingleSelectionWindow(i32 gameMode);
     virtual ~TSingleSelectionWindow();
     virtual void DoModal(bool fade);
@@ -643,6 +658,9 @@ public:
 
 private:
     void update_random_map();
+    void select_map_size(i32 size);
+    void show_map_size(i32 size);
+    bool filter_shows(i32 size) const;
     void show_saved_random_maps();
 
 public:
@@ -686,7 +704,7 @@ public:
     bool OnNewMapHeaderInfo(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
     void receive_map_list(CNetMsg* netMsg);
-    void MakeHeroFilter();
+    void MakeHeroFilter(const THeroID* remembered = NULL);
     void SortMaps(i32 how, bool sendSortMsg, bool bUpdate);
     bool OnSetAsHostMsg(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoMsg(CNetMsg* pNetMsg);
@@ -728,6 +746,7 @@ public:
     t_install_level calc_max_common_install_level() const;
     // Apply the selected header and game setup after transfer.
     void UpdateGameVars();
+    void restoreSelection();
     bool BeginSavedGame();
     bool BeginNewGame();
     void UpdateMainWindow();
@@ -735,7 +754,6 @@ public:
 
 private:
     const char* get_file_directory() const;
-    void change_to_file_directory();
 
 public:
     std::vector<GameSelectionHeadersStruct>& get_header_list();
@@ -767,6 +785,7 @@ private:
 // SaveGame uses an empty filename to detect cancellation. A committed
 // save sets bFreshSave and uses suffix for the game or campaign extension.
 extern char saved_game_filename[];
+extern char lastSaveName[];
 extern char suffix[];
 extern i32 bFreshSave;
 

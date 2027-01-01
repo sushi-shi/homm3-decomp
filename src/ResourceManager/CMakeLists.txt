@@ -3,8 +3,9 @@ set_target_properties(ResourceManager PROPERTIES OUTPUT_NAME "Libraries" PREFIX 
 homm3_cpp(ResourceManager)
 target_compile_options(ResourceManager PRIVATE /O2 /GR)
 
-# These files call zlib through its Win32 fastcall interface.
-set_source_files_properties(lodfile.cpp PROPERTIES COMPILE_OPTIONS /Gr)
+# zlib uses fastcall. Keep the editor's default convention on the
+# ResourceManager functions exported by the picture readers.
+set_source_files_properties(lodfile.cpp modpicture.cpp PROPERTIES COMPILE_DEFINITIONS ZEXPORT=__fastcall)
 
 target_sources(ResourceManager PRIVATE
   bitmap16.cpp
@@ -17,6 +18,8 @@ target_sources(ResourceManager PRIVATE
   gamecontext.cpp
   genericresource.cpp
   lodfile.cpp
+  filepicture.cpp
+  modpicture.cpp
   palette.cpp
   resource.cpp
   resourcemanager.cpp

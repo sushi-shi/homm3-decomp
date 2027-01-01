@@ -1,0 +1,69 @@
+{
+  "lending": {
+    "shared": ["project_credit", "market_loans"],
+    "description": "Open the lender's list from the income of a town with a marketplace.",
+    "messages": {
+      "build": "Build a Marketplace here to use these services.",
+      "title": "Marketplace",
+      "nothing": "No orders are available with your current resources and credit.",
+      "quantity": "How much? Choose an amount from 1 to {most:int}.",
+      "refused": "The marketplace cannot offer those terms.",
+      "order": "{{{order}}}\n",
+      "building": "\nPrice  {price}\n\nFinance  {credit}",
+      "treasury": "\nTreasury  {goods}",
+      "account": "\n\n{{After this order}}\n{account}",
+      "accept": "\n\nAccept?"
+    },
+    "events": {
+      "Clicked": {"rule": "lending.open", "priority": -10, "when": {"screen": "town", "item": "income", "right": false}}
+    }
+  },
+  "project_credit": {
+    "description": "Click town income to borrow resources, finance construction or take an emergency loan at twice the rate. Repay over ten mornings or settle a line early. Missed payments risk fines and higher rates.",
+    "exclusive": "lender",
+    "messages": {
+      "line": "{asset}  per day {due:int}, outstanding {owed:int}, day {day:int}, rate 1 in {divisor:int}",
+      "finance": "Finance construction - {building}",
+      "cash": "Borrow gold",
+      "emergency": "Emergency loan",
+      "wood": "Borrow wood",
+      "ore": "Borrow ore",
+      "mercury": "Borrow mercury",
+      "sulfur": "Borrow sulfur",
+      "crystal": "Borrow crystals",
+      "gems": "Borrow gems",
+      "repayGold": "Settle gold debt",
+      "repayWood": "Settle wood debt",
+      "repayOre": "Settle ore debt",
+      "repayMercury": "Settle mercury debt",
+      "repaySulfur": "Settle sulfur debt",
+      "repayCrystal": "Settle crystal debt",
+      "repayGems": "Settle gem debt"
+    },
+    "events": {
+      "TurnStarted": {"rule": "credit.collect", "priority": 14050},
+      "Constructing": "credit.finance"
+    }
+  },
+  "market_loans": {
+    "description": "Click town income to borrow one resource at 30% interest, including Mithril when available. Limits grow over time. Pay up to half your supply each morning or settle the loan early.",
+    "exclusive": "lender",
+    "messages": {
+      "line": "{asset} outstanding {owed:int}, next collection day {day:int}",
+      "gold": "Borrow gold",
+      "wood": "Borrow wood",
+      "mercury": "Borrow mercury",
+      "ore": "Borrow ore",
+      "sulfur": "Borrow sulfur",
+      "crystal": "Borrow crystal",
+      "gems": "Borrow gems",
+      "mithril": "Borrow Mithril",
+      "payoff": "Settle current loan"
+    },
+    "events": {"TurnStarted": {"rule": "bank.collect", "priority": 14050}}
+  },
+  "surplus_trade": {
+    "description": "Automatically sell wood above 30 and gems above 10 when a human player ends the turn.",
+    "events": {"TurnEnded": {"rule": "surplus_sales.evening", "priority": 10000}}
+  }
+}

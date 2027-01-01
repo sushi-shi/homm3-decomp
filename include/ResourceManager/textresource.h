@@ -57,6 +57,7 @@ enum EGeneralTextIndex {
     // Fallback when the defeated stack has no army record to supply its name.
     GENERAL_TEXT_GENERIC_CREATURE_SINGULAR = 43,
     GENERAL_TEXT_GENERIC_CREATURE_PLURAL = 44,
+    GENERAL_TEXT_BAD_LUCK_FORMAT = 45,
     GENERAL_TEXT_GOOD_LUCK_FORMAT = 46,
     // Caption for the gold paid when a hero visits a Corpse with a full pack.
     GENERAL_TEXT_TREASURE_CAPTION = 47,
@@ -792,6 +793,14 @@ public:
     const char* GetText(i32 r) const { return Text[r]; }
 
     const char* operator[](i32 i) const { return GetText(i); }
+
+    // Puts another text in the place of one row and returns the old one.
+    char* ExchangeText(i32 r, char* text)
+    {
+        char* old = Text[r];
+        Text[r] = text;
+        return old;
+    }
 
 private:
     TTextVector Text;

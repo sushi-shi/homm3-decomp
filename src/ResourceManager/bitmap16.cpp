@@ -8,6 +8,7 @@
 
 #include "bitmap816.h"
 #include "hsv.h"
+#include "modpicture.h"
 #include "pcx.h"
 
 // SetPixelFormat supplies these masks for the current display mode.
@@ -229,6 +230,10 @@ void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
                        u16* dst, i32 dx, i32 dy, i32 dw,
                        i32 dh, i32 dpitch, bool alpha) const
 {
+    if (const ModPicture* picture = ResourceManager::GetModPicture(get_Name())) {
+        picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, false);
+        return;
+    }
     if (dx < 0) {
         sx += -dx;
         sw -= -dx;

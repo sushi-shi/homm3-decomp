@@ -1,0 +1,10 @@
+{
+  "watch_expansion": {
+    "description": "Check the installed WoG creatures beside the new one.",
+    "setting": 1
+  },
+  "watch_scouts": {
+    "description": "Check the identity and availability of a new creature.",
+    "events": {"Configuring": "observe.configure", "Ready": "observe.ready", "TurnStarted": "observe.turn"}
+  }
+}

@@ -1,8 +1,6 @@
-// The custom campaign chooser reads the headers of *.h3c files in Maps.
+// The custom campaign chooser reads the headers of visible *.h3c files.
 
 #include <algorithm>
-#include <direct.h>
-#include <io.h>
 
 #include "window.h"
 #include "button.h"
@@ -115,26 +113,10 @@ public:
 // Keep only readable files with at least one playable scenario.
 void t_custom_campaign_window::read_headers()
 {
-    _finddata_t fileInfo;
-    char currentDirectory[100];
-    intptr_t findHandle;
-    t_campaign_header* header;
-
-    // Retail bug: If entering Maps fails, the search runs in the current
-    // directory and the subsequent chdir("..") still climbs one level.
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("Maps");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    findHandle = _findfirst(
-        "*.h3c", &fileInfo);
-    chdir("..");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    if (findHandle == -1)
-        return;
-
-    do {
-        header = new t_campaign_header(fileInfo.name);
-        _getcwd(currentDirectory, sizeof(currentDirectory));
+    std::vector<std::string> names;
+    t_campaign_header::list_files(names);
+    for (u32 i = 0; i < names.size(); ++i) {
+        t_campaign_header* header = new t_campaign_header(names[i].c_str());
         if (!header->open()) {
             delete header;
         } else if (header->get_valid_scenario_count() == 0) {
@@ -144,10 +126,7 @@ void t_custom_campaign_window::read_headers()
             header->close();
             m_campaignHeaders.push_back(header);
         }
-        _getcwd(currentDirectory, sizeof(currentDirectory));
-    } while (_findnext(findHandle, &fileInfo) == 0);
-    _findclose(findHandle);
-    _getcwd(currentDirectory, sizeof(currentDirectory));
+    }
 
     originalSort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
                  CampaignHeaderPointerLess());
@@ -192,11 +171,11 @@ void t_custom_campaign_window::update_list()
 
     i32 index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size()) {
-        m_description->set_text("");
+        m_description->setArticle("");
     } else {
         header = m_campaignHeaders[index];
         m_selectedName->SetText(header->get_name().c_str());
-        m_description->set_text(header->get_description().c_str());
+        m_description->setArticle(header->get_description().c_str());
     }
 }
 

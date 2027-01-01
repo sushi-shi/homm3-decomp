@@ -199,6 +199,7 @@ public:
     TSwapWindow* m_parent;
     Bitmap816* m_border;
     hero* m_heroes[2];
+    Era::SkillCard m_skills[2][kNumSecSkillsPerHero];
 
     // Reset clears all four indices to -1.
     i32 m_sourceHeroIndex;
@@ -224,6 +225,7 @@ public:
     virtual void Close();
     virtual i32 Main(message& msg);
     i32 DrawSwapWin();
+    static void RefreshMeeting(const heroWindow* top);
     bool IsLeftHero();
     bool IsRightHero();
     hero* GetOtherHero();
@@ -237,6 +239,7 @@ private:
     void update_artifact_widget(i32 id, TArtifact artifact);
     void UpdateSlot(i32 iHero, TArtifactSlot slot);
     void update_all_slots();
+    void updateSkillCards(i32 side);
     void UpdateBackpackItem(i32 iHero, i32 i);
     void UpdateBackpack(i32 iHero);
     void HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse, bool bShift);

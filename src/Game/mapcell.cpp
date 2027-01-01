@@ -1,6 +1,15 @@
+#include "era.h"
+#include "era_creature_bank.h"
+#include "era_creatures.h"
+#include "era_rules.h"
+#include "era_calendar.h"
+#include "era_dwelling_types.h"
+#include "era_town_looks.h"
+#include "era_gear.h"
 #include "text.h"
 #include "objnames.h"
 
+#include <algorithm>
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -18,6 +27,10 @@
 #include "seerhut.h"
 #include "global.h"
 #include "objecttype.h"
+#include "era_landmarks.h"
+#include "era_generation.h"
+#include "era_garrison.h"
+#include "era_maps.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
@@ -45,14 +58,16 @@ i32 NewfullMap::readTimedEventList(TAbstractFile* infile, i32 mapVersion)
     i32 err;
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
-    if (count < sizeof(int_buffer))
+    if (count != sizeof(int_buffer) || int_buffer < 0)
         return -1;
 
-    TimedEventList.resize(int_buffer);
-    for (x = 0; x < TimedEventList.size(); ++x) {
-        err = TimedEventList[x].Read(infile, mapVersion);
+    TimedEventList.clear();
+    for (x = 0; x < int_buffer; ++x) {
+        TTimedEvent event;
+        err = event.Read(infile, mapVersion);
         if (err < 0)
             return -1;
+        TimedEventList.push_back(event);
     }
     return 0;
 }
@@ -64,8 +79,9 @@ i32 TTimedEvent::Read(TAbstractFile* infile, i32 mapVersion)
 {
     std::string throwAway;
     i32 count;
-    count = NewSMapHeader::readString(infile, throwAway);
-    count = NewSMapHeader::readString(infile, Message);
+    if (NewSMapHeader::readString(infile, throwAway) < 0 ||
+        NewSMapHeader::readString(infile, Message) < 0)
+        return -1;
 
     count = infile->read(ResQty, sizeof(ResQty));
     if (count < sizeof(ResQty)) {
@@ -166,14 +182,16 @@ i32 NewfullMap::loadTimedEventList(TAbstractFile* infile, i32 saveVersion)
     i32 err;
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
-    if (count < sizeof(int_buffer))
+    if (count != sizeof(int_buffer) || int_buffer < 0)
         return -1;
 
-    TimedEventList.resize(int_buffer);
-    for (x = 0; x < TimedEventList.size(); ++x) {
-        err = TimedEventList[x].Load(infile, saveVersion);
+    TimedEventList.clear();
+    for (x = 0; x < int_buffer; ++x) {
+        TTimedEvent event;
+        err = event.Load(infile, saveVersion);
         if (err < 0)
             return -1;
+        TimedEventList.push_back(event);
     }
     return 0;
 }
@@ -222,7 +240,8 @@ i32 TTownEvent::Read(TAbstractFile* infile, i32 mapVersion)
     i32 count;
     char padding[kNumTownEventReserved];
 
-    TTimedEvent::Read(infile, mapVersion);
+    if (TTimedEvent::Read(infile, mapVersion) < 0)
+        return -1;
 
     count = infile->read(inBuf, sizeof(inBuf));
     if (count < sizeof(inBuf)) {
@@ -266,7 +285,8 @@ i32 TTownEvent::Save(TAbstractFile* outfile)
 {
     i32 count;
 
-    TTimedEvent::Save(outfile);
+    if (TTimedEvent::Save(outfile) < 0)
+        return -1;
     count = outfile->write(&TownNum, sizeof(TownNum));
     if (count < sizeof(TownNum)) {
         return -1;
@@ -290,14 +310,16 @@ i32 NewfullMap::loadTownEventList(TAbstractFile* infile, i32 saveVersion)
     i32 err;
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
-    if (count < sizeof(int_buffer))
+    if (count != sizeof(int_buffer) || int_buffer < 0)
         return -1;
 
-    TownEventList.resize(int_buffer);
-    for (x = 0; x < TownEventList.size(); ++x) {
-        err = TownEventList[x].Load(infile, saveVersion);
+    TownEventList.clear();
+    for (x = 0; x < int_buffer; ++x) {
+        TTownEvent event;
+        err = event.Load(infile, saveVersion);
         if (err < 0)
             return -1;
+        TownEventList.push_back(event);
     }
     return 0;
 }
@@ -306,7 +328,8 @@ i32 TTownEvent::Load(TAbstractFile* infile, i32 saveVersion)
 {
     i32 count;
 
-    TTimedEvent::Load(infile, saveVersion);
+    if (TTimedEvent::Load(infile, saveVersion) < 0)
+        return -1;
     count = infile->read(&TownNum, sizeof(TownNum));
     if (count < sizeof(TownNum)) {
         return -1;
@@ -482,6 +505,11 @@ TSpecialTerrainType NewmapCell::get_special_magic_terrain() const
     return spellMasteryTerrain(get_special_terrain());
 }
 
+i32 NewfullMap::GetMapSize() const
+{
+    return Size;
+}
+
 NewfullMap::NewfullMap()
     : cellData(NULL)
 {
@@ -539,6 +567,8 @@ i32 NewfullMap::Read(TAbstractFile* infile, i32 size, bool two_layers,
 {
     i32 count;
 
+    if (!canPlaySize(size))
+        return -1;
     Init(size, two_layers);
 
     count = readMapLayer(infile, size, 0);
@@ -583,7 +613,8 @@ i32 NewfullMap::Read(TAbstractFile* infile, i32 size, bool two_layers,
 
     update_random_generators();
 
-    placeObjects();
+    if (placeObjects() < 0)
+        return -1;
 
     update_shipyards();
     return 0;
@@ -592,7 +623,9 @@ i32 NewfullMap::Read(TAbstractFile* infile, i32 size, bool two_layers,
 i32 NewfullMap::SaveSeerList(TAbstractFile* outfile)
 {
     u32 i;
-    i16 listSize = static_cast<i16>(SeerHutList.size());
+    if (SeerHutList.size() > USHRT_MAX)
+        return -1;
+    u16 listSize = static_cast<u16>(SeerHutList.size());
     i32 count = outfile->write(&listSize, sizeof(listSize));
     if (count < sizeof(listSize))
         return -1;
@@ -612,7 +645,7 @@ i32 NewfullMap::LoadSeerList(TAbstractFile* infile, i32 saveVersion)
     if (count < sizeof(seerCount))
         return -1;
 
-    SeerHutList.resize(seerCount);
+    SeerHutList.resize(static_cast<u16>(seerCount));
     for (hutIndex = 0; hutIndex < SeerHutList.size(); ++hutIndex) {
         SeerHutList[hutIndex].load(infile, saveVersion);
         type_quest* quest = SeerHutList[hutIndex].get_quest();
@@ -650,6 +683,8 @@ i32 NewfullMap::Load(TAbstractFile* infile, i32 size, bool two_layers,
 {
     i32 count;
 
+    if (!canPlaySize(size))
+        return -1;
     Init(size, two_layers);
 
     count = loadMapLayer(infile, size, 0, saveVersion);
@@ -665,6 +700,8 @@ i32 NewfullMap::Load(TAbstractFile* infile, i32 size, bool two_layers,
 
     ObjectTypes.clear();
     Objects.clear();
+    m_randomDwellings.clear();
+    m_heroPlaceholders.clear();
     CustomTreasureList.clear();
     CustomMonsterList.clear();
     BlackBoxList.clear();
@@ -685,6 +722,17 @@ i32 NewfullMap::Load(TAbstractFile* infile, i32 size, bool two_layers,
     count = loadMapObjects(infile);
     if (count < 0)
         return -1;
+    // Cells precede the object table in a save. Only now can the loader
+    // check the trigger and the other objects sharing each square.
+    const i32 cells = Size * Size * GetNumLevels();
+    for (i32 i = 0; i < cells; ++i) {
+        const NewmapCell& c = cellData[i];
+        if (c.object_type_index >= 0 && u32(c.object_type_index) >= Objects.size())
+            return -1;
+        for (u32 j = 0; j < c.ObjectCellList.size(); ++j)
+            if (c.ObjectCellList[j].ObjectIndex >= Objects.size())
+                return -1;
+    }
     count = loadBlackBoxList(infile, saveVersion);
     if (count < 0)
         return -1;
@@ -717,6 +765,8 @@ i32 NewfullMap::Load(TAbstractFile* infile, i32 size, bool two_layers,
 // have four-byte counts.
 i32 NewfullMap::Save(TAbstractFile* outfile, i32 size, bool two_layers)
 {
+    if (!cellData || size != Size || two_layers != HasTwoLevels)
+        return -1;
     i32 count;
     count = saveMapLayer(outfile, size, 0);
     if (count < 0)
@@ -742,6 +792,8 @@ i32 NewfullMap::Save(TAbstractFile* outfile, i32 size, bool two_layers)
 
     count = SaveSeerList(outfile);
     if (count < 0)
+        return -1;
+    if (m_questGuardList.size() > USHRT_MAX)
         return -1;
     save_quest_guards(outfile);
 
@@ -893,9 +945,9 @@ i32 NewfullMap::saveMapLayer(TAbstractFile* outfile, i32 size, i32 layer)
             count = outfile->write(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
-            short_buffer = c->object_type_index;
-            count = outfile->write(&short_buffer, sizeof(short_buffer));
-            if (count < sizeof(short_buffer))
+            ushort_buffer = static_cast<u16>(c->object_type_index);
+            count = outfile->write(&ushort_buffer, sizeof(ushort_buffer));
+            if (count < sizeof(ushort_buffer))
                 return -1;
 
             ulong_buffer = c->extraInfo;
@@ -1008,6 +1060,14 @@ void convert_extra_info(NewmapCell* cell, i32 saveVersion)
     }
 }
 
+// Pile names and AI values use the seven resource slots. WoG handles
+// Mithril separately, before either lookup. Check the full subtype
+// before it narrows to a short on the square.
+static bool validPileSubtype(i32 id)
+{
+    return u32(id) < NUM_RESOURCES || (id == Era::CatalogResourceMithril && Era::plugins());
+}
+
 i32 NewfullMap::loadMapLayer(TAbstractFile* infile, i32 size, i32 layer,
                              i32 saveVersion)
 {
@@ -1061,11 +1121,13 @@ i32 NewfullMap::loadMapLayer(TAbstractFile* infile, i32 size, i32 layer,
             count = infile->read(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
-            c->objectIndex = short_buffer;
-            count = infile->read(&short_buffer, sizeof(short_buffer));
-            if (count < sizeof(short_buffer))
+            if (c->is_trigger && c->type == RESOURCE && !validPileSubtype(short_buffer))
                 return -1;
-            c->object_type_index = short_buffer;
+            c->objectIndex = short_buffer;
+            count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
+            if (count < sizeof(ushort_buffer))
+                return -1;
+            c->object_type_index = ushort_buffer;
 
             count = infile->read(&ulong_buffer, sizeof(ulong_buffer));
             if (count < sizeof(ulong_buffer))
@@ -1075,12 +1137,16 @@ i32 NewfullMap::loadMapLayer(TAbstractFile* infile, i32 size, i32 layer,
             count = infile->read(&int_buffer, sizeof(int_buffer));
             if (count < sizeof(int_buffer))
                 return -1;
+            if (u32(int_buffer) > TMapObjectIndex::absent)
+                return -1;
             c->ObjectCellList.resize(int_buffer);
 
             for (i32 x = 0; x < c->ObjectCellList.size(); ++x) {
                 count = infile->read(&c->ObjectCellList[x],
                                      sizeof(c->ObjectCellList[x]));
-                if (count < sizeof(c->ObjectCellList[x]))
+                const NewmapCell::TObjectCell& part = c->ObjectCellList[x];
+                if (count != sizeof(part) || part.ObjectIndex == TMapObjectIndex::absent ||
+                    u32(part.CellX) >= OBJECT_MASK_WIDTH || u32(part.CellY) >= OBJECT_MASK_HEIGHT)
                     return -1;
             }
 
@@ -1098,8 +1164,12 @@ i32 NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
     i8 boatType = static_cast<i8>(
         ObjectTypes[boatObject->TypeID].Extra);
     boatObject->FindTrigger(x, y);
-    boatObject->extraInfo = gpGame->CreateBoat(
-        x, y, boatObject->z, NO_PLAYER, true, boatType);
+    if (x < 0 || y < 0 || boatObject->z >= GetNumLevels())
+        return -1;
+    const i32 id = gpGame->CreateBoat(x, y, boatObject->z, NO_PLAYER, true, boatType);
+    if (id < 0)
+        return -1;
+    boatObject->extraInfo = id;
     return 0;
 }
 
@@ -1167,10 +1237,14 @@ i32 NewfullMap::readGeneratorData(
     if (count < sizeof(padding))
         return -1;
 
-    tempGenerator.genType =
-        static_cast<char>(ObjectTypes[generatorObject->TypeID].Extra);
-    tempGenerator.genClass =
-        static_cast<char>(ObjectTypes[generatorObject->TypeID].Type);
+    const CObjectType& shape = ObjectTypes[generatorObject->TypeID];
+    tempGenerator.genClass = static_cast<char>(shape.Type);
+    if (Era::plugins()) {
+        if (!Era::dwellingCreatures(shape.Type, shape.Extra))
+            return -1;
+        tempGenerator.genType = static_cast<i16>(shape.Extra);
+    } else
+        tempGenerator.genType = static_cast<char>(shape.Extra);
 
     generatorObject->FindTrigger(x, y);
     tempGenerator.mapX = static_cast<u8>(x);
@@ -1229,6 +1303,8 @@ i32 NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
     char padding[kNumTreasureReserved];
 
     count = NewSMapHeader::readString(infile, treasure->Message);
+    if (count < 0)
+        return -1;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer)) {
@@ -1246,6 +1322,8 @@ i32 NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
                 treasure->Guardians.armies[x] = static_cast<TCreatureType>(
                     read_short(infile));
             }
+            if (!Era::checkMapUnit(treasure->Guardians.armies[x]))
+                return -1;
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer)) {
@@ -1265,6 +1343,8 @@ i32 NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 i32 NewfullMap::saveTreasureList(TAbstractFile* outfile)
 {
     i32 x;
+    if (CustomTreasureList.size() > SHRT_MAX)
+        return -1;
     i16 short_buffer = static_cast<i16>(CustomTreasureList.size());
     i32 count = outfile->write(&short_buffer, sizeof(short_buffer));
     if (count < sizeof(short_buffer))
@@ -1282,7 +1362,8 @@ i32 NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData& thisTreas
     i32 count;
     char char_buffer;
 
-    count = game::saveString(outfile, thisTreasure.Message);
+    if (game::saveString(outfile, thisTreasure.Message) < 0)
+        return -1;
 
     char_buffer = thisTreasure.HasCustomGuardians;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
@@ -1301,7 +1382,7 @@ i32 NewfullMap::loadTreasureList(TAbstractFile* infile)
     i32 err;
 
     count = infile->read(&short_buffer, sizeof(short_buffer));
-    if (count < sizeof(short_buffer))
+    if (count != sizeof(short_buffer) || short_buffer < 0)
         return -1;
 
     CustomTreasureList.resize(short_buffer);
@@ -1318,7 +1399,8 @@ i32 NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasu
     i32 count;
     char char_buffer;
 
-    count = game::loadString(infile, thisTreasure.Message);
+    if (game::loadString(infile, thisTreasure.Message) < 0)
+        return -1;
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer)) {
         return -1;
@@ -1572,6 +1654,8 @@ i32 NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     for (x = 0; x < number; ++x) {
         thisBox.Creatures.armies[x] =
             readMapCreatureId(infile, mapVersion);
+        if (!Era::checkMapUnit(thisBox.Creatures.armies[x]))
+            return -1;
 
         count = infile->read(&short_buffer, sizeof(short_buffer));
         if (count < sizeof(short_buffer))
@@ -1599,9 +1683,9 @@ i32 NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
     if (readBlackBox(infile, thisBox, mapVersion) != 0)
         return -1;
 
-    if (ListSize < MAX_EVENTS_ON_MAP + MAX_BLACK_BOXES_ON_MAP) {
+    if (ListSize < Era::boxLimit()) {
         BlackBoxList.push_back(thisBox);
-        blackboxObject->black_box_info.index = ListSize;
+        blackboxObject->black_box_info.set_index(ListSize);
     }
     return 0;
 }
@@ -1609,11 +1693,13 @@ i32 NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
 i32 NewfullMap::saveBlackBoxList(TAbstractFile* outfile)
 {
     i32 x;
-    i16 short_buffer;
+    u16 short_buffer;
     i32 count;
     i32 err;
 
-    short_buffer = static_cast<i16>(BlackBoxList.size());
+    if (BlackBoxList.size() > USHRT_MAX)
+        return -1;
+    short_buffer = static_cast<u16>(BlackBoxList.size());
     count = outfile->write(&short_buffer, sizeof(short_buffer));
     if (count < sizeof(short_buffer))
         return -1;
@@ -1739,7 +1825,7 @@ i32 NewfullMap::loadBlackBoxList(TAbstractFile* infile, i32 saveVersion)
     if (count < sizeof(short_buffer))
         return -1;
 
-    BlackBoxList.resize(short_buffer);
+    BlackBoxList.resize(static_cast<u16>(short_buffer));
     for (x = 0; x < BlackBoxList.size(); ++x) {
         err = loadBlackBox(infile, BlackBoxList[x], saveVersion);
         if (err < 0)
@@ -1884,9 +1970,9 @@ i32 NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
         return -1;
     eventObject->event_info.cancel_after_visit = char_buffer;
 
-    if (ListSize < MAX_EVENTS_ON_MAP + MAX_BLACK_BOXES_ON_MAP) {
+    if (ListSize < Era::boxLimit()) {
         BlackBoxList.push_back(thisBox);
-        eventObject->event_info.index = ListSize;
+        eventObject->event_info.set_index(ListSize);
     }
 
     char padding[kNumEventReserved];
@@ -2080,8 +2166,12 @@ i32 NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     if (count < sizeof(padding))
         return -1;
 
-    if (ObjectTypes[mineObject->TypeID].Type != LIGHTHOUSE)
-        tempMine.type = static_cast<char>(ObjectTypes[mineObject->TypeID].Extra);
+    const CObjectType& shape = ObjectTypes[mineObject->TypeID];
+    if (Era::plugins() && (tempMine.playerOwner < NO_PLAYER || tempMine.playerOwner >= kNumPlayers ||
+                          (shape.Type != LIGHTHOUSE && u32(shape.Extra) >= NUM_RESOURCES)))
+        return -1;
+    if (shape.Type != LIGHTHOUSE)
+        tempMine.type = static_cast<char>(shape.Extra);
     else
         tempMine.type = mine::MINE_TYPE_LIGHTHOUSE;
 
@@ -2112,6 +2202,13 @@ i32 NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     if (count < sizeof(uchar_buffer))
         return -1;
 
+    // The editor writes seven resource bits. Bit 7 is not a resource.
+    // With no candidates the original loop below would select type 8.
+    if (Era::plugins()) {
+        uchar_buffer &= (1 << NUM_RESOURCES) - 1;
+        if (!uchar_buffer)
+            return -1;
+    }
     // Choose uniformly among the set bits in the mine's resource byte.
     numChoices = 0;
     for (i = 0; i < 8; ++i) {
@@ -2152,15 +2249,13 @@ i32 NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
     char padding[kNumSignReserved];
 
     count = NewSMapHeader::readString(infile, tempSign.signText);
+    if (count < 0 || infile->read(padding, sizeof(padding)) != sizeof(padding))
+        return -1;
     if (count > 0)
         tempSign.hasText = 1;
 
     gpGame->signPool.push_back(tempSign);
     signObject->extraInfo = gpGame->signPool.size() - 1;
-
-    count = infile->read(padding, sizeof(padding));
-    if (count < sizeof(padding))
-        return -1;
     return 0;
 }
 
@@ -2236,6 +2331,10 @@ i32 NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
         // Retail bug: the list accepts 4,000 records, but the eight-bit
         // index wraps to zero on the 257th custom monster.
+        if (ListSize >= Era::MonsterSetupCount && Era::running()) {
+            Era::report("The map has more than 256 custom monster records. A monster can only address records 0 through 255.");
+            return -1;
+        }
         if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
             CustomMonsterList.push_back(monster);
             monsterObject->monster_info.custom = 1;
@@ -2272,6 +2371,8 @@ i32 NewfullMap::saveMonsterList(TAbstractFile* outfile)
     i32 count;
     i32 err;
 
+    if (CustomMonsterList.size() > SHRT_MAX)
+        return -1;
     short_buffer = static_cast<i16>(CustomMonsterList.size());
     count = outfile->write(&short_buffer, sizeof(short_buffer));
     if (count < sizeof(short_buffer))
@@ -2293,7 +2394,7 @@ i32 NewfullMap::loadMonsterList(TAbstractFile* infile)
     i32 err;
 
     count = infile->read(&short_buffer, sizeof(short_buffer));
-    if (count < sizeof(short_buffer))
+    if (count != sizeof(short_buffer) || short_buffer < 0)
         return -1;
 
     CustomMonsterList.resize(short_buffer);
@@ -2312,7 +2413,8 @@ i32 NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster
     char char_buffer;
     i32 x;
 
-    game::saveString(outfile, thisMonster.Message);
+    if (game::saveString(outfile, thisMonster.Message) < 0)
+        return -1;
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
         int_buffer = thisMonster.ResQty[x];
@@ -2334,7 +2436,8 @@ i32 NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
     i32 int_buffer;
     i32 x;
 
-    game::loadString(infile, thisMonster.Message);
+    if (game::loadString(infile, thisMonster.Message) < 0)
+        return -1;
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
         count = infile->read(&int_buffer, sizeof(int_buffer));
@@ -2397,6 +2500,8 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             tempTown.townArmy.armies[x] =
                 readMapCreatureId(infile, mapVersion);
+            if (!Era::checkMapUnit(tempTown.townArmy.armies[x]))
+                return -1;
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer)) {
@@ -2457,13 +2562,13 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     }
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
-    if (count < sizeof(int_buffer)) {
+    if (count != sizeof(int_buffer) || int_buffer < 0)
         return -1;
-    }
     numTownEvents = int_buffer;
     for (x = 0; x < numTownEvents; ++x) {
         TTownEvent thisEvent;
-        thisEvent.Read(infile, mapVersion);
+        if (thisEvent.Read(infile, mapVersion) < 0)
+            return -1;
         thisEvent.TownNum = gpGame->townExtraPool.size();
         TownEventList.push_back(thisEvent);
     }
@@ -2492,7 +2597,7 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                  || g_installedGameContext == GAME_CONTEXT_COMPLETE)
                 && gpGame->iGameType >= GAME_TYPE_AB)
                 legalAlignments = ALL_TOWN_TYPES_MASK;
-            tempTown.townType = pick_alignment(legalAlignments, false);
+            tempTown.townType = pick_alignment(Era::randomTownChoices(legalAlignments), false);
         }
     } else {
         tempTown.townType = TTownType(townType.Extra);
@@ -2515,7 +2620,7 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                              i32 mapVersion)
 {
     i32 count;
-    char tempText[100] = { 0 };
+    std::string name;
     i32 x;
     bool customName;
     bool customExperience;
@@ -2536,11 +2641,8 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     const bool isRandomHero = HeroID == eHeroNone;
 
     customName = read_char(infile) != 0;
-    if (customName) {
-        count = read_long(infile);
-        infile->read(tempText, count);
-        tempText[count] = 0;
-    }
+    if (customName && NewSMapHeader::readString(infile, name) < 0)
+        return -1;
 
     // Only Shadow of Death has a separate flag for custom experience.
     // Campaigns ignore experience below the lowest starting roll.
@@ -2561,6 +2663,8 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     }
 
     if (isRandomHero) {
+        if (u32(owner) >= kNumPlayers)
+            return -1;
         if (playerHeroFaces[owner] != eHeroNone) {
             HeroID = playerHeroFaces[owner];
             playerHeroFaces[owner] = eHeroNone;
@@ -2569,15 +2673,19 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 owner, experience);
         }
     }
+    if (u32(HeroID) >= kNumHeroes)
+        return -1;
 #if HOMM3_FIX_BUGS
     if (owner >= 0 && owner < kNumPlayers
-        && gpGame->sSetup.startingHero[owner] == eHeroNone)
+        && gpGame->sSetup.startingHero[owner] == eHeroNone && !Era::plugins())
 #else
     // Retail bug: a prison has owner -1. This reads the four bytes before
     // startingHero and would write the prisoner's ID there if they were
     // all 0xff. They hold other settings that are never all 0xff, so
     // nothing is written.
-    if (gpGame->sSetup.startingHero[owner] == eHeroNone)
+    // "game bug fixes extended.dll" (0x5029C0) leaves the heroes of the map out: only
+    // the one who starts in a town gets the artifact chosen as a bonus.
+    if (!Era::plugins() && gpGame->sSetup.startingHero[owner] == eHeroNone)
 #endif
         gpGame->sSetup.startingHero[owner] = HeroID;
 
@@ -2589,7 +2697,8 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     if (customName) {
         hero_data->bCustomName = true;
-        strcpy(hero_data->Name, tempText);
+        strncpy(hero_data->Name, name.c_str(), kMaxHeroNameLength);
+        hero_data->Name[kMaxHeroNameLength] = 0;
     }
 
     if (customExperience) {
@@ -2606,56 +2715,24 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         }
     }
 
-    if (read_char(infile)) {
-        hero_data->bCustomSecondarySkills = true;
-        hero_data->NumSecondarySkills = read_long(infile);
-        for (x = 0; x < hero_data->NumSecondarySkills; ++x) {
-            hero_data->secondarySkill[x] = read_char(infile);
-            hero_data->secondarySkillLevel[x] = read_char(infile);
-        }
-    }
+    if (read_char(infile) && !hero_data->readMapSkills(infile))
+        return -1;
 
     if (read_char(infile)) {
         hero_data->bCustomArmies = true;
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             hero_data->armies[x] =
                 readMapCreatureId(infile, mapVersion);
+            if (!Era::checkMapUnit(hero_data->armies[x]))
+                return -1;
             hero_data->numTroops[x] = read_short(infile);
         }
     }
 
     hero_data->GroupFormation = read_char(infile) != 0;
 
-    if (read_char(infile)) {
-        hero_data->bCustomArtifacts = true;
-
-        // Shadow of Death appends the fifth miscellaneous slot.
-        i32 numSlots = gpGame->sMapHeader.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
-            ? kNumArtifactSlots : kNumRoEArtifactSlots;
-        for (x = 0; x < numSlots; ++x) {
-            if (gpGame->sMapHeader.iVersion
-                == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                hero_data->artifacts[x].type =
-                    static_cast<TArtifact>(read_char(infile));
-            } else {
-                hero_data->artifacts[x].type = static_cast<TArtifact>(read_short(infile));
-            }
-        }
-
-        hero_data->numInBackpack = read_short(infile);
-        for (x = 0; x < hero_data->numInBackpack; ++x) {
-            if (gpGame->sMapHeader.iVersion
-                == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                hero_data->backpack[x].type =
-                    static_cast<TArtifact>(read_char(infile));
-            } else {
-                hero_data->backpack[x].type = static_cast<TArtifact>(read_short(infile));
-            }
-        }
-
-        // Always replace the fourth war machine from the map with a catapult.
-        hero_data->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
-    }
+    if (read_char(infile) && !hero_data->readMapArtifacts(infile, mapVersion))
+        return -1;
 
     hero_data->PatrolRadius = read_char(infile);
 
@@ -2734,6 +2811,8 @@ i32 NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
         tempGarrison.garrisonArmy.armies[x] =
             readMapCreatureId(infile, mapVersion);
+        if (!Era::checkMapUnit(tempGarrison.garrisonArmy.armies[x]))
+            return -1;
 
         count = infile->read(&short_buffer, sizeof(short_buffer));
         if (count < sizeof(short_buffer))
@@ -2863,8 +2942,9 @@ void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
     char padding[kNumFlaggableObjectReserved];
     infile->read(padding, sizeof(padding));
 
+    const u32 faction = ObjectTypes[object->TypeID].Extra;
     dwelling.m_factionMask = static_cast<i16>(
-        1 << ObjectTypes[object->TypeID].Extra);
+        faction < kNumTownTypes ? 1 << faction : 0);
     dwelling.m_linkedTownIdentifier = 0;
 
     dwelling.m_minLevel = read_char(infile);
@@ -2878,6 +2958,8 @@ void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
 // Resolve the links after reading all objects.
 void NewfullMap::update_random_generators()
 {
+    const i32 dwellingCount = Era::plugins() ? ERA_CREATURE_GENERATOR_1_TYPE_COUNT
+                                            : CREATURE_GENERATOR_1_TYPE_COUNT;
     i32 i;
     i32 x;
     i32 y;
@@ -2900,30 +2982,51 @@ void NewfullMap::update_random_generators()
                     == dwelling->m_linkedTownIdentifier)
                     break;
             }
+            if (townIndex < 0)
+                continue;
             alignment = gpGame->townExtraPool[townIndex].townType;
         } else {
-            alignment = pick_alignment(dwelling->m_factionMask, false);
+            alignment = pick_alignment(Era::randomTownChoices(dwelling->m_factionMask), false);
         }
 
+        if (u32(alignment) >= kNumTownTypes || dwelling->m_minLevel < 0 ||
+            dwelling->m_minLevel > dwelling->m_maxLevel || dwelling->m_maxLevel >= TOWN_DWELLING_SLOTS)
+            continue;
         level = Random(dwelling->m_minLevel, dwelling->m_maxLevel);
         creature = gDwellingType[alignment][level];
 
-        if (creature == eCreatureStoneGolem) {
-            setObjectType(dwelling->m_object, CREATURE_GENERATOR_4,
-                          CREATURE_GENERATOR_4_GOLEM_FACTORY, -1);
+        // The third Tower dwelling is the first slot of the factory.
+        const TCreatureType factory = Era::plugins()
+            ? gCreatureGenerator4Types[CREATURE_GENERATOR_4_GOLEM_FACTORY][0] : eCreatureStoneGolem;
+        if (creature == factory) {
+            if (!setObjectType(dwelling->m_object, CREATURE_GENERATOR_4,
+                               CREATURE_GENERATOR_4_GOLEM_FACTORY, eTerrainNone))
+                continue;
             newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = CREATURE_GENERATOR_4_GOLEM_FACTORY;
         } else {
-            generatorType = CREATURE_GENERATOR_1_TYPE_COUNT;
+            generatorType = dwellingCount;
             newGenerator.genClass = CREATURE_GENERATOR_1;
             while (generatorType--) {
                 if (gCreatureGenerator1Types[generatorType] == creature)
                     break;
             }
-            if (generatorType < 0)
+            // The patched reverse search at 0x5032BC includes higher
+            // subtypes. Only a dwelling with an object row can be placed.
+            if (Era::plugins() && Era::dwellingLimit(CREATURE_GENERATOR_1) > dwellingCount) {
+                const std::vector<CObjectType>& choices = m_objectTypeTemplates[CREATURE_GENERATOR_1];
+                for (u32 j = 0; j < choices.size(); ++j) {
+                    const i32 subtype = choices[j].Extra;
+                    if (subtype < dwellingCount || subtype <= generatorType)
+                        continue;
+                    const TCreatureType* row = Era::dwellingCreatures(CREATURE_GENERATOR_1, subtype);
+                    if (row && row[0] == creature)
+                        generatorType = subtype;
+                }
+            }
+            if (generatorType < 0 ||
+                !setObjectType(dwelling->m_object, CREATURE_GENERATOR_1, generatorType, eTerrainNone))
                 continue;
-            setObjectType(dwelling->m_object, CREATURE_GENERATOR_1,
-                          generatorType, -1);
         }
 
         objectType = dwelling->m_object->get_object_type_ptr();
@@ -2935,7 +3038,7 @@ void NewfullMap::update_random_generators()
         dwelling->m_object->x += x;
 
         dwelling->m_object->FindTrigger(x, y);
-        newGenerator.genType = static_cast<char>(generatorType);
+        newGenerator.genType = static_cast<i16>(generatorType);
         newGenerator.mapX = static_cast<u8>(x);
         newGenerator.mapY = static_cast<u8>(y);
         newGenerator.mapZ = dwelling->m_object->z;
@@ -2946,25 +3049,39 @@ void NewfullMap::update_random_generators()
     }
 }
 
-void NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObject)
+// A campaign lists named heroes in the header, then places them and
+// the heroes chosen by rank with separate records in the object table.
+// Placement uses the owner and the trigger as indices in the live map.
+i32 NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObject)
 {
+    u8 record[2];
+    if (infile->read(record, sizeof(record)) != sizeof(record) || record[0] >= kNumPlayers)
+        return -1;
+    i32 x;
+    i32 y;
+    tempObject->FindTrigger(x, y);
+    if (x < 0 || y < 0 || tempObject->z >= GetNumLevels())
+        return -1;
+
     t_hero_placeholder placeholder;
     placeholder.m_object = tempObject;
-
-    placeholder.m_owner = read_char(infile);
-
-    placeholder.m_heroId = static_cast<THeroID>(read_uchar(infile));
-    if (placeholder.m_heroId
-            == t_hero_placeholder::HERO_ID_BY_POWER_RATING) {
+    placeholder.m_owner = record[0];
+    if (record[1] == t_hero_placeholder::HERO_ID_BY_POWER_RATING) {
         placeholder.m_heroId = eHeroNone;
-        placeholder.m_powerRating = read_uchar(infile);
+        if (infile->read(&placeholder.m_powerRating, 1) != 1)
+            return -1;
+    } else {
+        if (record[1] >= kNumHeroes)
+            return -1;
+        placeholder.m_heroId = static_cast<THeroID>(record[1]);
     }
 
     m_heroPlaceholders.push_back(placeholder);
+    return 0;
 }
 
-// Retail bug: only a short header read reports failure. The dispatcher
-// ignores failures while reading each object's data.
+// Keep the full four-byte template ID until the bounds check. A short
+// record from a type-specific reader also invalidates the object.
 i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
                            i32 mapVersion)
 {
@@ -2987,7 +3104,8 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
     tempObject.z = char_buffer;
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
-    if (count < sizeof(int_buffer))
+    if (count != sizeof(int_buffer) || u32(int_buffer) >= ObjectTypes.size() ||
+        u32(int_buffer) >= TMapObjectIndex::absent)
         return -1;
     tempObject.TypeID = static_cast<u16>(int_buffer);
 
@@ -2996,29 +3114,36 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
     if (count < sizeof(padding))
         return -1;
 
-    switch (ObjectTypes[tempObject.TypeID].Type) {
+    i32 result = 0;
+    const CObjectType& shape = ObjectTypes[tempObject.TypeID];
+    switch (shape.Type) {
+    case CREATURE_BANK:
+        if (Era::bankOf(CREATURE_BANK, shape.Extra) < 0)
+            return -1;
+        break;
+
     case ARTIFACT:
     case RANDOM_ARTIFACT:
     case RANDOM_ARTIFACT_1:
     case RANDOM_ARTIFACT_2:
     case RANDOM_ARTIFACT_3:
     case RANDOM_ARTIFACT_4:
-        readArtifactData(infile, &tempObject);
+        result = readArtifactData(infile, &tempObject);
         break;
 
     case HERO:
     case PRISON:
     case RANDOM_HERO:
-        readHeroData(infile, &tempObject, mapVersion);
+        result = readHeroData(infile, &tempObject, mapVersion);
         break;
 
     case BOAT:
-        readBoatData(infile, &tempObject);
+        result = readBoatData(infile, &tempObject);
         break;
 
     case RANDOM_TOWN:
     case TOWN:
-        readTownData(infile, &tempObject, mapVersion);
+        result = readTownData(infile, &tempObject, mapVersion);
         break;
 
     case MONSTER:
@@ -3030,75 +3155,77 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
     case RANDOM_MONSTER_5:
     case RANDOM_MONSTER_6:
     case RANDOM_MONSTER_7:
-        readMonsterData(infile, &tempObject);
+        result = readMonsterData(infile, &tempObject);
         break;
 
     case EVENT:
-        readEventData(infile, &tempObject, mapVersion);
+        result = readEventData(infile, &tempObject, mapVersion);
         break;
 
     case HERO_PLACEHOLDER:
-        read_hero_placeholder(infile, &tempObject);
+        result = read_hero_placeholder(infile, &tempObject);
         break;
 
     case SPELL_SCROLL:
-        readSpellScrollData(infile, &tempObject);
+        result = readSpellScrollData(infile, &tempObject);
         break;
 
     case SHIPYARD:
-        readShipyardData(infile, &tempObject);
+        result = readShipyardData(infile, &tempObject);
         break;
 
     case RANDOM_RESOURCE:
     case RESOURCE:
-        readResourceData(infile, &tempObject);
+        if (shape.Type == RESOURCE && !validPileSubtype(shape.Extra))
+            return -1;
+        result = readResourceData(infile, &tempObject);
         break;
 
     case HOLY_GRAIL:
-        readHolyGrailData(infile, &tempObject);
+        result = readHolyGrailData(infile, &tempObject);
         break;
 
     case BLACK_BOX:
-        readBlackBoxData(infile, &tempObject, mapVersion);
+        result = readBlackBoxData(infile, &tempObject, mapVersion);
         break;
 
     case SCHOLAR:
-        readScholarData(infile, &tempObject);
+        result = readScholarData(infile, &tempObject);
         break;
 
     case SEER:
-        readSeerData(infile, &tempObject);
+        result = readSeerData(infile, &tempObject);
         break;
 
     case SHRINE1:
     case SHRINE2:
     case SHRINE3:
-        readShrineData(infile, &tempObject);
+        result = readShrineData(infile, &tempObject);
         break;
 
     case OCEAN_BOTTLE:
     case SIGN:
-        readSignData(infile, &tempObject);
+        result = readSignData(infile, &tempObject);
         break;
 
     case MINE:
-        if (ObjectTypes[tempObject.TypeID].Extra == NUM_RESOURCES)
-            readAbandonedMineData(infile, &tempObject);
+        if (shape.Extra == NUM_RESOURCES)
+            result = readAbandonedMineData(infile, &tempObject);
         else
-            readMineData(infile, &tempObject);
+            result = readMineData(infile, &tempObject);
         break;
 
     case LIGHTHOUSE:
-        readMineData(infile, &tempObject);
+        result = readMineData(infile, &tempObject);
         break;
 
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
-        readGeneratorData(infile, &tempObject);
+        result = readGeneratorData(infile, &tempObject);
         break;
 
     case GARRISON:
-        readGarrisonData(infile, &tempObject, mapVersion);
+        result = readGarrisonData(infile, &tempObject, mapVersion);
         break;
 
     case RANDOM_DWELLING:
@@ -3125,7 +3252,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
     }
 
-    return 1;
+    return result < 0 ? -1 : 1;
 }
 
 i32 NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
@@ -3178,9 +3305,14 @@ i32 NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
     tempObject.z = char_buffer;
 
     count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
-    if (count < sizeof(ushort_buffer))
+    if (count != sizeof(ushort_buffer) || ushort_buffer >= ObjectTypes.size())
         return -1;
     tempObject.TypeID = ushort_buffer;
+    const CObjectType& shape = ObjectTypes[ushort_buffer];
+    if (shape.Type == RESOURCE && !validPileSubtype(shape.Extra))
+        return -1;
+    if (shape.Type == CREATURE_BANK && Era::bankOf(CREATURE_BANK, shape.Extra) < 0)
+        return -1;
     return 0;
 }
 
@@ -3200,7 +3332,9 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
-    count = infile->read(tempText, int_buffer);
+    if (int_buffer < 3 || u32(int_buffer) >= sizeof(tempText) ||
+        infile->read(tempText, int_buffer) != u32(int_buffer))
+        return -1;
     tempObjectType.ImageName = tempText;
 
     strrev(tempText);
@@ -3225,6 +3359,9 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
     ResourceManager::ReadFromResource(maskFile, &char_buffer,
                                             sizeof(char_buffer));
     tempObjectType.Height = char_buffer;
+    if (u32(tempObjectType.Width) > OBJECT_MASK_WIDTH ||
+        u32(tempObjectType.Height) > OBJECT_MASK_HEIGHT)
+        return -1;
 
     ResourceManager::ReadFromResource(maskFile, inBuf, sizeof(inBuf));
     for (x = 0; x < sizeof(inBuf) * 8; ++x) {
@@ -3265,6 +3402,8 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
+    if (u32(int_buffer) >= ADVENTURE_OBJECT_TRAIT_COUNT)
+        return -1;
     tempObjectType.Type = static_cast<TAdventureObjectType>(int_buffer);
     if (error) {
         sprintf(gText,
@@ -3281,6 +3420,8 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(int_buffer))
         return -1;
     tempObjectType.Extra = int_buffer;
+    if (tempObjectType.Type == MONSTER && !Era::checkMapUnit(tempObjectType.Extra))
+        return -1;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3309,7 +3450,8 @@ i32 NewfullMap::saveObjectType(TAbstractFile* outfile,
     i32 i;
     u8 outBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
-    game::saveString(outfile, tempObjectType.ImageName);
+    if (game::saveString(outfile, tempObjectType.ImageName) < 0)
+        return -1;
 
     char_buffer = tempObjectType.Width;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
@@ -3383,7 +3525,8 @@ i32 NewfullMap::loadObjectType(TAbstractFile* infile,
     i32 x;
     u8 inBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
-    game::loadString(infile, tempObjectType.ImageName);
+    if (game::loadString(infile, tempObjectType.ImageName) < 0)
+        return -1;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3393,6 +3536,9 @@ i32 NewfullMap::loadObjectType(TAbstractFile* infile,
     if (count < sizeof(char_buffer))
         return -1;
     tempObjectType.Height = char_buffer;
+    if (u32(tempObjectType.Width) > OBJECT_MASK_WIDTH ||
+        u32(tempObjectType.Height) > OBJECT_MASK_HEIGHT)
+        return -1;
 
     count = infile->read(inBuf, sizeof(inBuf));
     if (count < sizeof(inBuf))
@@ -3429,6 +3575,8 @@ i32 NewfullMap::loadObjectType(TAbstractFile* infile,
     count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
     if (count < sizeof(ushort_buffer))
         return -1;
+    if (ushort_buffer >= ADVENTURE_OBJECT_TRAIT_COUNT)
+        return -1;
     tempObjectType.Type = TAdventureObjectType(ushort_buffer);
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
@@ -3462,15 +3610,48 @@ void NewfullMap::set_base_type_ids()
         i32 extra = ObjectTypes[i].Extra;
         j = m_objectTypeTemplates[objectClass].size();
         while (j--) {
-            if (m_objectTypeTemplates[objectClass][j].Extra == extra
-                && m_objectTypeTemplates[objectClass][j].ImageName.compare(
-                       ObjectTypes[i].ImageName) == 0)
-                break;
+            const CObjectType& base = m_objectTypeTemplates[objectClass][j];
+            if (base.Extra != extra || base.ImageName != ObjectTypes[i].ImageName)
+                continue;
+            // A map can reuse a sprite with a different entrance or footprint.
+            // New mines and gates must keep their own template.
+            if ((objectClass == MINE || objectClass == GARRISON) && Era::plugins() &&
+                (base.Width != ObjectTypes[i].Width || base.Height != ObjectTypes[i].Height ||
+                 base.PassableMask != ObjectTypes[i].PassableMask || base.TriggerMask != ObjectTypes[i].TriggerMask))
+                continue;
+            break;
         }
         if (j >= 0)
-            m_objectTypeTemplates[objectClass][j].m_mapTypeId =
-                static_cast<i16>(i);
+            m_objectTypeTemplates[objectClass][j].m_mapTypeId = i;
     }
+}
+
+// Both files count objects in four bytes. A map can exceed 65535
+// records because heroes, boats and events have no drawing index.
+// Only allocate the next batch once the preceding records were read.
+// Dwellings and campaign placeholders retain pointers into this table.
+// Reuse the initial fill object so its animation roll happens once.
+static void growMapObjects(NewfullMap& map, i32 declared, const CObject& blank)
+{
+    const i32 old = map.Objects.size();
+    if (!old) {
+        map.Objects.resize(declared < TMapObjectIndex::absent ? declared : TMapObjectIndex::absent, blank);
+        return;
+    }
+    const i32 size = declared - old < old ? declared : old + old;
+    std::vector<CObject> next(size, blank);
+    std::copy(map.Objects.begin(), map.Objects.end(), next.begin());
+    const CObject* first = &map.Objects[0];
+    i32 i;
+    for (i = 0; i < map.m_randomDwellings.size(); ++i) {
+        type_random_generator& dwelling = map.m_randomDwellings[i];
+        dwelling.m_object = &next[dwelling.m_object - first];
+    }
+    for (i = 0; i < map.m_heroPlaceholders.size(); ++i) {
+        t_hero_placeholder& placeholder = map.m_heroPlaceholders[i];
+        placeholder.m_object = &next[placeholder.m_object - first];
+    }
+    map.Objects.swap(next);
 }
 
 i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
@@ -3487,6 +3668,8 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
     }
     DECODE_LITTLE_ENDIAN_LONG(int_buffer);
 
+    if (u32(int_buffer) > TMapObjectIndex::absent)
+        return -1;
     numObjects = int_buffer;
     ObjectTypes.resize(numObjects);
     for (x = 0; x < ObjectTypes.size(); ++x) {
@@ -3518,7 +3701,7 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
-        oldSprites[x]->Dispose();
+        ResourceManager::Dispose(oldSprites[x]);
     oldSprites.clear();
 
     IncProgressBar(true);
@@ -3529,10 +3712,15 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
     }
     DECODE_LITTLE_ENDIAN_LONG(int_buffer);
 
+    if (int_buffer < 0 || (int_buffer && ObjectTypes.empty()))
+        return -1;
     numObjects = int_buffer;
-    Objects.resize(numObjects);
-    for (x = 0; x < Objects.size(); ++x) {
+    const CObject blank;
+    growMapObjects(*this, numObjects, blank);
+    for (x = 0; x < numObjects; ++x) {
         i32 v;
+        if (x == Objects.size())
+            growMapObjects(*this, numObjects, blank);
 
         count = readObject(infile, Objects[x], mapVersion);
         if (count < 0)
@@ -3554,6 +3742,22 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
         Objects[x].frameOffset = static_cast<u8>(Random(0, 255));
     }
 
+    // These are read by the quest classes, outside the ordinary army reader.
+    for (unsigned q = 0; q < m_quests.size(); ++q) {
+        if (m_quests[q]->get_type() != eQuestBringCreatures)
+            continue;
+        const type_creature_quest* quest = static_cast<const type_creature_quest*>(m_quests[q]);
+        for (unsigned slot = 0; slot < quest->m_types.size(); ++slot)
+            if (!Era::checkMapUnit(quest->m_types[slot]))
+                return -1;
+    }
+    for (unsigned h = 0; h < SeerHutList.size(); ++h) {
+        const TSeerHut& hut = SeerHutList[h];
+        if (hut.m_reward.RewardType == eRewardCreature &&
+            !Era::checkMapUnit(hut.m_reward.CreatureReward.Creature))
+            return -1;
+    }
+
     IncProgressBar(true);
     return 1;
 }
@@ -3564,6 +3768,8 @@ i32 NewfullMap::saveMapObjects(TAbstractFile* outfile)
     i32 int_buffer;
     i32 x;
 
+    if (ObjectTypes.size() > TMapObjectIndex::absent)
+        return -1;
     int_buffer = ObjectTypes.size();
     count = outfile->write(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
@@ -3599,6 +3805,8 @@ i32 NewfullMap::loadMapObjects(TAbstractFile* infile)
     if (count < sizeof(int_buffer))
         return -1;
 
+    if (u32(int_buffer) > TMapObjectIndex::absent)
+        return -1;
     ObjectTypes.resize(int_buffer);
     for (x = 0; x < ObjectTypes.size(); ++x) {
         count = loadObjectType(infile, ObjectTypes[x]);
@@ -3625,7 +3833,7 @@ i32 NewfullMap::loadMapObjects(TAbstractFile* infile)
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
-        oldSprites[x]->Dispose();
+        ResourceManager::Dispose(oldSprites[x]);
     oldSprites.clear();
 
     IncProgressBar(true);
@@ -3634,8 +3842,13 @@ i32 NewfullMap::loadMapObjects(TAbstractFile* infile)
     if (count < sizeof(int_buffer))
         return -1;
 
-    Objects.resize(int_buffer);
-    for (x = 0; x < Objects.size(); ++x) {
+    if (int_buffer < 0 || (int_buffer && ObjectTypes.empty()))
+        return -1;
+    const CObject blank;
+    growMapObjects(*this, int_buffer, blank);
+    for (x = 0; x < int_buffer; ++x) {
+        if (x == Objects.size())
+            growMapObjects(*this, int_buffer, blank);
         count = loadObject(infile, Objects[x]);
         if (count < 0)
             return -1;
@@ -3788,7 +4001,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
     for (pos = list.rbegin(); pos != list.rend(); pos++) {
         const CObject& object = Objects[pos->ObjectIndex];
         const CSprite* sprite = Sprites[object.TypeID];
-        if (sprite->GetNumFrames() > 1)
+        if (sprite && sprite->GetNumFrames() > 1)
             thisCell.Animated = 1;
     }
 
@@ -3803,7 +4016,8 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             // type says 0, the Pikeman. When another object that covers the
             // entrance is added or removed, such as a monster beside it, the
             // camp offers Pikemen until the next week.
-            thisCell.objectIndex = static_cast<i16>(object_type.Extra);
+            if (!Era::plugins() || bSetExtraInfo || object_type.Type != REFUGEE_CAMP)
+                thisCell.objectIndex = static_cast<i16>(object_type.Extra);
             if (bSetExtraInfo)
                 thisCell.extraInfo = object.extraInfo;
             return;
@@ -3834,8 +4048,11 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.objectIndex = static_cast<i16>(object_type.Extra);
+            // AddStrObject writes a bank number at the entrance only.
+            // Its other blocked squares retain the initial all-ones word.
             if (bSetExtraInfo)
-                thisCell.extraInfo = object.extraInfo;
+                thisCell.extraInfo = object_type.Type == CREATURE_BANK && Era::plugins()
+                    ? 0xffffffffU : object.extraInfo;
             thisCell.IsBlocked = 1;
             thisCell.Passable = 0;
             return;
@@ -3881,6 +4098,10 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
     }
 
     calc_cell_extra(thisCell, bSetExtraInfo);
+    if (thisCell.type == GARRISON && Era::plugins())
+        Era::normalizeGate(thisCell);
+    if (Era::gateClosed(thisCell))
+        thisCell.IsBlocked = true;
 
     if (HeroIsObscuring)
         thisHero->obscure_cell();
@@ -3892,13 +4113,21 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
 i32 NewfullMap::PlaceObject(i32 ObjectIndex, bool setExtraInfo)
 {
     char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    TAdventureObjectType objectClass;
+    if (u32(ObjectIndex) >= Objects.size())
+        return -1;
     CObject* Obj = &Objects[ObjectIndex];
+    if (Obj->TypeID >= ObjectTypes.size())
+        return -1;
     const CObjectType& objectType = ObjectTypes[Obj->TypeID];
+    const TAdventureObjectType objectClass = Obj->get_type();
+    if (objectClass == HOLY_GRAIL || objectClass == HERO || objectClass == RANDOM_HERO ||
+        objectClass == HERO_PLACEHOLDER || objectClass == BOAT)
+        return 0;
 
+    // Only the drawn objects need a two-byte index in a cell.
+    if (Obj->z >= GetNumLevels() || (objectClass != EVENT && ObjectIndex >= TMapObjectIndex::absent))
+        return -1;
     GenerateHeightMap(*Obj, HeightMap);
-
-    objectClass = Obj->get_type();
 
     // Walk up each column from right to left. The object starts at the
     // lower right of the 8 x 6 mask, whatever its own size.
@@ -3916,11 +4145,6 @@ i32 NewfullMap::PlaceObject(i32 ObjectIndex, bool setExtraInfo)
 
             NewmapCell* thisCell = gpGame->worldMap.cell(
                 Obj->x - Horiz, Obj->y - Vert, Obj->z);
-
-            if (objectClass == HOLY_GRAIL || objectClass == HERO
-                || objectClass == RANDOM_HERO
-                || objectClass == HERO_PLACEHOLDER || objectClass == BOAT)
-                continue;
 
             if (objectClass == EVENT) {
                 if (objectType.TriggerMask[CObjectType::_getBitPos(Horiz, Vert)]) {
@@ -3950,8 +4174,10 @@ i32 NewfullMap::PlaceObject(i32 ObjectIndex, bool setExtraInfo)
 
 i32 NewfullMap::placeObjects()
 {
-    for (i32 x = 0; x < Objects.size(); ++x)
-        PlaceObject(x, true);
+    for (i32 x = 0; x < Objects.size(); ++x) {
+        if (PlaceObject(x, true) < 0)
+            return -1;
+    }
     return 0;
 }
 
@@ -3978,24 +4204,31 @@ void NewfullMap::read_base_types()
         m_objectTypeTemplates[objectType].push_back(
             CObjectType(objectTypeTable.m_objectTypes[i]));
     }
+    Era::readLandmarks(*this);
+    Era::readExtraTemplates(*this);
 }
 
-// The caller must supply a subtype present in the template list.
+// Prefer the most recently installed template. A map and its active
+// rules can disagree about which subtypes exist.
 CObjectType* NewfullMap::get_type(TAdventureObjectType objectType, i32 extra)
 {
-    i32 i = m_objectTypeTemplates[objectType].size();
-    while (i--) {
-        if (m_objectTypeTemplates[objectType][i].Extra == extra)
-            break;
-    }
-    return &m_objectTypeTemplates[objectType][i];
+    if (u32(objectType) >= ADVENTURE_OBJECT_TRAIT_COUNT)
+        return NULL;
+    std::vector<CObjectType>& choices = m_objectTypeTemplates[objectType];
+    for (i32 i = choices.size(); i-- > 0;)
+        if (choices[i].Extra == extra)
+            return &choices[i];
+    return NULL;
 }
 
 // Add the template and its sprite to the map the first time a matching
 // object is placed. Terrain -1 accepts any template for the subtype.
-void NewfullMap::setObjectType(CObject* object, i32 objectType,
+bool NewfullMap::setObjectType(CObject* object, i32 objectType,
                                i32 objectIndex, i32 terrain)
 {
+    if (!object || u32(objectType) >= ADVENTURE_OBJECT_TRAIT_COUNT ||
+        (terrain != eTerrainNone && u32(terrain) >= kNumTerrainTypes))
+        return false;
     i32 i = m_objectTypeTemplates[objectType].size();
     while (i--) {
         if (m_objectTypeTemplates[objectType][i].Extra != objectIndex)
@@ -4005,16 +4238,20 @@ void NewfullMap::setObjectType(CObject* object, i32 objectType,
             break;
     }
 
-    if (m_objectTypeTemplates[objectType][i].m_mapTypeId < 0) {
-        m_objectTypeTemplates[objectType][i].m_mapTypeId =
-            static_cast<i16>(ObjectTypes.size());
-        ObjectTypes.push_back(m_objectTypeTemplates[objectType][i]);
-        CSprite* sprite = ResourceManager::GetSprite(
-            m_objectTypeTemplates[objectType][i].ImageName.c_str());
-        Sprites.push_back(sprite);
+    if (i < 0)
+        return false;
+
+    CObjectType& shape = m_objectTypeTemplates[objectType][i];
+    if (shape.m_mapTypeId < 0) {
+        if (ObjectTypes.size() >= TMapObjectIndex::absent)
+            return false;
+        shape.m_mapTypeId = ObjectTypes.size();
+        ObjectTypes.push_back(shape);
+        Sprites.push_back(ResourceManager::GetSprite(shape.ImageName.c_str()));
     }
 
-    object->TypeID = m_objectTypeTemplates[objectType][i].m_mapTypeId;
+    object->TypeID = shape.m_mapTypeId;
+    return true;
 }
 
 CObjectType::CObjectType()

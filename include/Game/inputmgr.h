@@ -37,6 +37,7 @@ enum EKeyCodes {
     KEYCODE_L = 0x26,
     KEYCODE_V = 0x2f,
     KEYCODE_N = 0x31,
+    KEYCODE_ALT = 0x38,
     KEYCODE_SPACE = 0x39,
     KEYCODE_F1 = 0x3b,
     KEYCODE_F2 = 0x3c,

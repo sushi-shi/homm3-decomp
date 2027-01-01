@@ -1,0 +1,253 @@
+{
+  "chronicles": {
+    "description": "Restore Tarnum’s matching small and large portrait in the eight Heroes Chronicles campaigns when the artwork is installed.",
+    "events": {"Configuring": "scenario_basics.campaign"}
+  },
+  "open_map": {
+    "description": "Before the first day, choose which players know the whole map. Only occupied seats receive sight.",
+    "messages": {
+      "choosePlayers": "Who starts with the map revealed?"
+    },
+    "events": {"MapPrepared": {"rule": "scenario_basics.reveal", "priority": 7400}}
+  },
+  "nomads": {
+    "description": "A player who still has a hero can stay in the game indefinitely without a town.",
+    "definitions": {"rules": {"townlessDays": 0}}
+  },
+  "tavern_preview": {"description": "Inspect a hero and the hero’s equipment in the tavern before hiring.", "definitions": {"rules": {"tavernPreview": true}}},
+  "artifact_details": {"description": "Right-click an equipped artifact to inspect its description.", "definitions": {"rules": {"artifactInfo": true}}},
+  "single_slot": {
+    "description": "A combined artifact takes only its own equipment slot. Its components leave the other slots available.",
+    "definitions": {"rules": {"singleSlot": true}}
+  },
+  "unfortified_towns": {
+    "description": "Begin the scenario without the usual starting forts. Required scenario buildings stay protected.",
+    "events": {"MapPrepared": {"rule": "scenario_basics.settlements", "priority": 8900}}
+  },
+  "dwelling_limits": {
+    "description": "Each Monday cap town populations at three weeks of growth, including fortifications and horde buildings.",
+    "events": {"TurnStarted": {"rule": "scenario_basics.storage", "priority": 2400}},
+    "attributes": ["limit"],
+    "bindings": [{"name": "weeks", "term": {"op": "scale", "n": 30000}, "at": [{"on": "attribute", "stat": "limit"}]}]
+  },
+  "universal_training": {
+    "description": "An upgraded dwelling can train a visiting creature of the appropriate tier from another faction.",
+    "events": {"TrainingOffered": {"rule": "scenario_basics.upgrade", "when": {"built": true}}}
+  },
+  "terrain_costs": {
+    "description": "Pathfinding reduces terrain penalties by one third per rank. Roads keep their fixed speeds.",
+    "messages": {
+      "skillHint": "Reduce terrain penalties by {rank:int}/3."
+    },
+    "events": {"HeroNumber": {"rule": "scenario_basics.roads", "when": {"what": "step"}}},
+    "attributes": ["power"],
+    "bindings": [
+      {
+        "rule": "training_rates.pathfinding",
+        "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]
+      }
+    ]
+  },
+  "marching": {
+    "description": "On land, treat a slow army as having at least speed 6, 7 or 8 at each Pathfinding rank. Faster troops keep their speed.",
+    "messages": {
+      "skillHint": "Minimum army speed for land travel: {speed:int}."
+    },
+    "events": {"HeroNumber": {"rule": "scenario_basics.marching", "when": {"what": "marchSpeed"}}},
+    "attributes": ["limit"],
+    "bindings": [
+      {
+        "rule": "training_rates.march",
+        "at": [{"on": "attribute", "stat": "limit", "allow": {"floor": true}}]
+      }
+    ]
+  },
+  "seamanship": {
+    "description": "When fighting at sea, add one Attack and Defense per rank of Navigation, including reinforcements.",
+    "messages": {
+      "skillHint": "At sea, Attack and Defense +{bonus:int}."
+    },
+    "events": {"TroopStats": {"rule": "scenario_basics.crew", "priority": 400}},
+    "attributes": ["power"],
+    "bindings": [{"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
+  },
+  "resistance_set": {
+    "description": "Resistance uses 10%, 20% and 30%. The Garniture, Surcoat and Boots together grant another 20% unless either hero has the Orb of Vulnerability.",
+    "messages": {
+      "skillHint": "The Garniture, Surcoat and Boots together add {bonus:int}% without the Orb of Vulnerability.",
+      "artifactHint": "Wear the Garniture, Surcoat and Boots together for +{bonus:int}% resistance unless either hero has the Orb of Vulnerability."
+    },
+    "events": {"HeroNumber": {"rule": "scenario_basics.ringSet", "when": {"what": "resistance"}}},
+    "attributes": ["chance"],
+    "definitions": {"skillRates": {"resistance": [1000, 2000, 3000]}},
+    "bindings": [{"name": "set", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}]
+  },
+  "forced_march": {
+    "description": "Tactics gives a speed bonus equal to its rank in place of deployment before combat.",
+    "messages": {
+      "skillHint": "Army speed +{speed:int} instead of deployment."
+    },
+    "definitions": {"rules": {"tacticsPhase": false}},
+    "events": {"HeroNumber": {"rule": "battle_options.formation", "when": {"what": "speed"}}},
+    "attributes": ["power"],
+    "bindings": [{"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
+  },
+  "lone_heroes": {
+    "description": "A hero may transfer away the last ordinary troop and travel at speed 3. An undefended hero cannot force a battle.",
+    "events": {
+      "Engaging": {"rule": "battle_options.shortcut", "priority": 480},
+      "HeroNumber": {"rule": "scenario_basics.solo", "priority": 1000, "when": {"what": "marchSpeed"}}
+    },
+    "definitions": {"rules": {"leastStacks": 0}}
+  },
+  "battle_choice": {
+    "description": "Choose whether to use Quick Combat at the start of a human battle.",
+    "messages": {
+      "quickCombat": "Resolve this battle with Quick Combat?"
+    },
+    "events": {"Engaging": {"rule": "battle_options.quick", "priority": 470}}
+  },
+  "siege_mastery": {
+    "description": "Defending Ballistics adds 10% per rank to the damage of fortifications.",
+    "messages": {
+      "skillHint": "Defending fortifications deal {rate} of normal damage."
+    },
+    "events": {"HeroNumber": [{"rule": "battle_options.fortification", "when": {"what": "towerDamage"}}, {"rule": "battle_options.fortification", "when": {"what": "moatDamage"}}]},
+    "attributes": ["power"],
+    "bindings": [
+      {
+        "rule": "training_rates.siege",
+        "at": [{"on": "attribute", "stat": "power", "allow": {"baseRate": true}}]
+      }
+    ]
+  },
+  "life_relics": {
+    "description": "The Rings of Vitality and Life each add 5% health to living troops. The Vial of Lifeblood adds 10%. The assembled Elixir grants 25% instead.",
+    "messages": {
+      "componentHint": "Add {gain:int}% health to living troops.",
+      "elixirHint": "Add {gain:int}% health to living troops in place of its components."
+    },
+    "events": {"HeroNumber": {"rule": "battle_options.health", "when": {"what": "healthBonus"}}},
+    "attributes": ["health"],
+    "bindings": [
+      {
+        "rule": "training_rates.vitality",
+        "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]
+      }
+    ]
+  },
+  "medicine": {
+    "description": "First Aid raises health for living troops. A trained specialist counts one extra rank. Each tent heals up to 25 more points per effective rank.",
+    "messages": {
+      "skillHint": "Living troops gain {health:int} HP. Specialists count one extra rank."
+    },
+    "events": {
+      "HeroNumber": [
+        {"rule": "battle_options.medicine", "when": {"what": "health"}},
+        {"rule": "battle_options.healing", "when": {"what": "tentLow"}},
+        {"rule": "battle_options.healing", "when": {"what": "tentHigh"}}
+      ]
+    },
+    "attributes": ["health", "power"],
+    "bindings": [
+      {"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {
+        "rule": "training_rates.healing",
+        "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]
+      }
+    ]
+  },
+  "field_hospital": {
+    "description": "Skilled healers deploy additional tents and give them Cure. Specialists also receive healing spells according to rank.",
+    "messages": {
+      "skillHint": "Deploy additional tents and cast Cure when healing."
+    },
+    "events": {
+      "HeroNumber": {"rule": "battle_options.tents", "when": {"what": "tents"}},
+      "HeroFights": "battle_options.lessons",
+      "HeroFought": {"rule": "battle_options.packing", "priority": 100},
+      "Ordering": {"rule": "battle_options.cure", "when": {"order": "heal"}}
+    },
+    "attributes": ["growth"],
+    "bindings": [
+      {
+        "rule": "training_rates.hospital",
+        "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]
+      }
+    ]
+  },
+  "first_aid": {
+    "description": "Use a tent after victory to save whole soldiers from one uniformly chosen, affordable group of actual casualties.",
+    "messages": {
+      "rescueOne": "{hero} saves 1 soldier.",
+      "skillHint": "A tent can rescue casualties after victory.",
+      "rescueMany": "{hero} saves {count:int} soldiers."
+    },
+    "events": {"HeroFought": {"rule": "battle_options.rescue", "when": {"won": true}}},
+    "attributes": ["power"],
+    "bindings": [{"rule": "training_rates.rescue", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
+  },
+  "fallen_allies": {
+    "description": "Necromancy raises skeletons from your own casualties at 15%, 30% or 50%, before hero and equipment bonuses.",
+    "messages": {
+      "skillHint": "Raise {rate:int}% of your own casualties."
+    },
+    "events": {
+      "HeroNumber": [
+        {"rule": "battle_options.raising", "when": {"what": "necromancy"}},
+        {"rule": "battle_options.ownLosses", "when": {"what": "fallen"}}
+      ]
+    },
+    "attributes": ["power"],
+    "bindings": [
+      {
+        "rule": "training_rates.raising",
+        "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]
+      }
+    ]
+  },
+  "elemental_protection": {
+    "description": "The strongest matching elemental ward shortens hostile enchantments. A positive duration lasts at least one round.",
+    "events": {"StackNumber": {"rule": "battle_options.duration", "when": {"number": "rounds"}}},
+    "attributes": ["duration"],
+    "bindings": [
+      {
+        "rule": "training_rates.ward",
+        "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]
+      }
+    ]
+  },
+  "hero_limit": {
+    "description": "Limit a player to five active adventure heroes.",
+    "definitions": {"rules": {"heroes": 5}}
+  },
+  "extremes": {
+    "description": "Extend combat luck and morale to a range from -12 to +24.",
+    "definitions": {"rules": {"badMorale": 12, "goodMorale": 24, "badLuck": 12, "goodLuck": 24}}
+  },
+  "construction": {
+    "description": "Construct up to two buildings in a town per day. Each player pays the posted cost for both.",
+    "events": {"Constructed": "scenario_basics.construct"}
+  },
+  "armorer": {
+    "description": "Armorer prevents 10%, 15% or 20% of physical damage.",
+    "definitions": {"skillRates": {"armorer": [1000, 1500, 2000]}}
+  },
+  "sorcery": {
+    "description": "Set Sorcery’s direct spell bonus to 10%, 20% and 30%.",
+    "definitions": {"skillRates": {"sorcery": [1000, 2000, 3000]}}
+  },
+  "endowment": {
+    "description": "Every occupied seat starts with an extra 12,000 gold, 20 wood, 20 ore and 10 of each rare material.",
+    "events": {"MapPrepared": {"rule": "scenario_basics.endow", "priority": 7310}}
+  },
+  "original_fixes": {
+    "description": "Repair mistakes that the original ERA, WoG and their mods still have, as listed in era/FIXES.md. Without this rule they stay as players know them.",
+    "messages": {
+      "casts": "Casts {spell} [Right mouse button for more]",
+      "clones": "Creates a duplicate of a stack of level 1 to {level:int}. The image is dispelled if it is attacked.",
+      "lengthens": "With Alternative Spell Duration it adds no whole rounds. Spells last as if the hero had {power:int} more Power."
+    },
+    "definitions": {"rules": {"originalRepairs": true}}
+  }
+}

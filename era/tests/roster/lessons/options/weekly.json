@@ -1,0 +1,17 @@
+{
+  "weekly_lessons": {
+    "description": "Reopen the tower every seven days and waive repeat charges.",
+    "bindings": [
+      {
+        "name": "week",
+        "term": {"op": "cap", "n": 7},
+        "at": [{"on": "attribute", "of": "emerald_tower", "stat": "duration"}]
+      },
+      {
+        "name": "waiver",
+        "term": {"op": "cap", "n": 0},
+        "at": [{"on": "attribute", "of": "emerald_surcharge", "stat": "cost"}]
+      }
+    ]
+  }
+}

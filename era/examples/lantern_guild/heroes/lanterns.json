@@ -1,0 +1,31 @@
+{
+  "lantern_guild": {
+    "description": "Join the Lantern Guild as a Roadwarden or Stargazer. Skills and worn relics determine rank. Right-click a hero's name to inspect the two paths.",
+    "exclusive": "careers",
+    "events": {
+      "MapPrepared": "lanterns.prepared",
+      "TurnStarted": "lanterns.morning",
+      "LevelGained": [{"rule": "lanterns.gained", "priority": 100}, "lanterns.lesson"],
+      "LevelSettled": "lanterns.settled",
+      "ScreenOpened": {"rule": "lanterns.opened", "when": {"screen": "hero"}},
+      "HeroText": {"rule": "lanterns.title", "when": {"what": "class"}},
+      "Clicked": [
+        {"rule": "lanterns.inspect", "when": {"screen": "hero", "item": "name", "right": true}},
+        {"rule": "lanterns.inspect", "when": {"screen": "hero", "item": "classLabel", "right": true}}
+      ]
+    },
+    "messages": {
+      "offer": "{{The Lantern Guild}}\n\n{hero}, choose a lifelong post. A Roadwarden guards the roads. A Stargazer charts the night sky.",
+      "later": "Decide next level",
+      "warden": "Roadwarden",
+      "reader": "Stargazer",
+      "veteran": "Senior {title}",
+      "unpledged": "No post chosen",
+      "suspended": "{title} on leave",
+      "watch": "Roadwarden (+1 Defense)",
+      "chart": "Stargazer (+1 Knowledge)",
+      "status": "{hero} - {title}",
+      "book": "{{{status}}}\n\nRoadwarden    {watch:int} points\nLogistics + Scouting. A Spyglass adds 2.\n\nStargazer    {chart:int} points\nWisdom + Mysticism. A Charm of Mana adds 2.\n\nWith 2 points, gain +1 Defense or Knowledge on levels divisible by 4. With 4 points, gain it every even level. Dropping below 2 pauses future bonuses."
+    }
+  }
+}

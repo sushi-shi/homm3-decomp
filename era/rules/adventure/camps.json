@@ -1,0 +1,12 @@
+{
+  "monster_resources": {
+    "description": "Spend 100 movement to search a defeated army’s camp for gold and materials based on its troops. Fleeing armies leave half value. Joining armies and hand-placed gifts stay untouched.",
+    "messages": {
+      "search": "{{Deserted Camp}}\n\nSearch the camp\n{goods}\n-{march:int} movement\n\nContinue?"
+    },
+    "events": {
+      "Visiting": {"rule": "deserted_camps.meet", "priority": 60000},
+      "Visited": {"rule": "deserted_camps.search", "priority": -10000}
+    }
+  }
+}

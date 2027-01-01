@@ -1,3 +1,5 @@
+#include "era.h"
+#include "era_skills.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -18,6 +20,7 @@
 #include "textresource.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "era_window.h"
 
 inline void type_university_skill_button::set_skill(
     TSecondarySkill new_skill, bool new_click)
@@ -62,7 +65,7 @@ bool type_university_skill_button::handle_click(
 // skill selection page or the purchase page.
 type_university_window::type_university_window(
     hero* new_hero, const type_university* university,
-    bool townUniversity)
+    bool townUniversity, const char* name)
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     static const POINT top_bar_positions[UNIVERSITY_SKILL_COUNT] = {
@@ -93,7 +96,7 @@ type_university_window::type_university_window(
     selection_widgets.push_back(backgroundBorder);
 
     new_widget = new textWidget(
-        21, 16, 422, 20, (*GameText)[GENERAL_TEXT_UNIVERSITY], "medfont.fnt",
+        21, 16, 422, 20, name ? name : (*GameText)[GENERAL_TEXT_UNIVERSITY], "medfont.fnt",
         font::HEADING, widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
@@ -252,6 +255,33 @@ type_university_window::type_university_window(
     }
 }
 
+bool type_university_window::atSkillLimit(const hero& student)
+{
+    if (!Era::plugins())
+        return student.numSSs == Era::maxSkills();
+    return student.numSSs >= Era::maxSkills() || Era::learnedSkills(&student) >= Era::maxSkills();
+}
+
+bool type_university_window::buySkill(hero& student, TSecondarySkill skill, i32 payer)
+{
+    if (!Era::plugins()) {
+        student.get_player()->resources[GOLD] -= TUITION;
+        return student.GiveSS(skill, 1) != 0;
+    }
+    // Recheck the lesson when Buy is pressed. A crossover or a different
+    // page can have more learned skills than the hero screen can display.
+    if (u32(payer) >= kNumPlayers || student.playerOwner != payer ||
+        u32(skill) >= kNumSecSkills || u32(student.hero_class) >= kNumHeroClasses ||
+        student.SSLevel[skill] || !akHeroClassTraits[student.hero_class].m_gainSecondarySkillChance[skill] ||
+        atSkillLimit(student))
+        return false;
+    i32& gold = student.get_player()->resources[GOLD];
+    if (gold < TUITION || !student.GiveSS(skill, 1))
+        return false;
+    gold -= TUITION;
+    return true;
+}
+
 void type_university_window::update_skill_button(type_university_skill& skill)
 {
     std::string help_text;
@@ -265,7 +295,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
         help_text = (*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL];
         skill.m_topBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
         skill.m_bottomBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
-    } else if (current_hero->numSSs == kNumSecSkillsPerHero) {
+    } else if (atSkillLimit(*current_hero)) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS];
         skill.m_topBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
         skill.m_bottomBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
@@ -300,6 +330,15 @@ void type_university_window::DoModal(bool bFade)
     heroWindow::DoModal(bFade);
 }
 
+void type_university_window::QuickView()
+{
+    set_selection_mode();
+    i32 left, top;
+    Era::placeAtMouse(width, height, left, top);
+    CenterWindow(left, top);
+    gpWindowManager->DoQuickView(this);
+}
+
 void type_university_window::skill_click(TSecondarySkill skill)
 {
     // Never read.
@@ -318,7 +357,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
                      NORMAL_DIALOG_DEFAULT);
         return;
     }
-    if (current_hero->numSSs == kNumSecSkillsPerHero) {
+    if (atSkillLimit(*current_hero)) {
         NormalDialog((*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS],
                      NORMAL_DIALOG_DEFAULT);
         return;
@@ -421,9 +460,7 @@ i32 type_university_window::purchase_click(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
-        playerData* player = window->current_hero->get_player();
-        player->resources[GOLD] -= TUITION;
-        window->current_hero->GiveSS(window->selected_skill.m_skill, 1);
+        buySkill(*window->current_hero, window->selected_skill.m_skill, giCurPlayer);
         window->set_selection_mode();
         window->DrawWindow(true);
         return MESSAGE_DISPATCH_CONSUME;

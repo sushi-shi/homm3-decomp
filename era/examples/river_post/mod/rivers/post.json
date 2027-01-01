@@ -1,0 +1,30 @@
+{
+  "ferry_posts": {
+    "description": "A visited post pays a one-time grant to the first visitor.",
+    "definitions": {
+      "landmarks": {
+        "riverPost": {
+          "name": "River Post",
+          "site": {
+            "sprite": "avxbnk10.def",
+            "footprint": [
+              "##",
+              "@#"
+            ],
+            "generation": {
+              "value": 300,
+              "weight": 200,
+              "mapLimit": 8,
+              "zoneLimit": 2
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "Looking": "post.look",
+      "Weighing": "post.weigh",
+      "Visiting": "post.visit"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "reed_vault": {
+    "description": "Place a guarded vault on open ground in a small test scenario.",
+    "definitions": {
+      "banks": {
+        "reedVault": {
+          "name": "Reed Vault",
+          "site": {"sprite": "avxbnk10.def", "footprint": ["##", "@#"]},
+          "guards": ["pikeman"],
+          "levels": [{"chance": 100, "counts": [20], "resources": {"gold": 700}}]
+        }
+      }
+    },
+    "events": {"Ready": "vault.prepare"}
+  }
+}

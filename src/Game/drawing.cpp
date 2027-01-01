@@ -1,5 +1,12 @@
 #include <string.h>
 
+#include "era_gifts.h"
+#include "era.h"
+#include "era_language.h"
+#include "era_input.h"
+#include "era_repairs.h"
+#include "era_spell_hints.h"
+#include "era_creatures.h"
 #include "drawing.h"
 
 #include "bitmap16.h"
@@ -45,20 +52,29 @@ static void get_creature_spell_message(char* buffer,
 
     army* targetArmy;
     i32 currentSide = current_army->get_controlling_side();
-    switch (current_army->armyType) {
+    // "game bug fixes extended.dll" (0x492A56): the Santa Gremlin and the figures
+    // speak of their spell as the Faerie Dragon does.
+    const bool names = current_army->armyType == eCreatureSantaGremlin
+        || Era::givenSpell(*current_army) >= 0;
+    switch (names ? eCreatureFaerieDragon : current_army->armyType) {
     case eCreatureArchangel:
-        targetArmy = gpCombatManager->find_resurrection_target(
-            currentSide, current_hex, combatManager::eCasterCreature);
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT], targetArmy->GetName());
+    case eCreatureSupremeArchangel:
+        if (!Era::revivalHint(*current_army, current_hex, buffer)) {
+            targetArmy = gpCombatManager->find_resurrection_target(
+                currentSide, current_hex, combatManager::eCasterCreature);
+            sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT], targetArmy->GetName());
+        }
         break;
     case eCreatureCaliph:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT], targetArmy->GetName());
         break;
     case eCreaturePitFoe:
-        targetArmy = gpCombatManager->find_demonic_resurrection_target(
-            currentSide, current_hex);
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT], targetArmy->GetName());
+        if (!Era::revivalHint(*current_army, current_hex, buffer)) {
+            targetArmy = gpCombatManager->find_demonic_resurrection_target(
+                currentSide, current_hex);
+            sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT], targetArmy->GetName());
+        }
         break;
     // A Faerie Dragon can target an empty hex.
     case eCreatureFaerieDragon:
@@ -66,7 +82,7 @@ static void get_creature_spell_message(char* buffer,
         if (!targetArmy) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT],
                     akSpellTraits[current_army->get_dragon_spell()].m_name);
-        } else {
+        } else if (!Era::creatureSpellHint(*gpCombatManager, *targetArmy, buffer)) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
                     akSpellTraits[current_army->get_dragon_spell()].m_name,
                     targetArmy->GetName());
@@ -135,6 +151,35 @@ static std::string format_rounded(i32 amount, i32 high)
         (amount + 500) / 1000);
 }
 
+// How many creatures of the stack this damage kills.
+static i32 estimated_kills(const army* target, i32 damage)
+{
+    const i32 health = target->get_total_hit_points(false);
+    if (health <= damage)
+        return target->numTroops;
+    const i32 size = target->sMonInfo.hitPoints;
+    i32 left = health - damage;
+    if (size > 1)
+        left = left / size + (left % size > 0);
+    return target->numTroops - left;
+}
+
+// "wog native dialogs.era" (0x1001FF60 at 0x492F50) adds the losses.
+static std::string kills_text(const army* target, i32 low, i32 high)
+{
+    const i32 most = estimated_kills(target, high);
+    const i32 least = low == high ? most : estimated_kills(target, low);
+    std::string range;
+    if (least == most)
+        range = most > 9999 ? format_string("%dk", most / 1000) : format_string("%d", most);
+    else if (least > 9999)
+        range = format_string("%dk-%dk", least / 1000, most / 1000);
+    else
+        range = format_string("%d-%d", least, most);
+    // 0x100200D3 formats the count first, then joins the two hints with one space.
+    return std::string(" ") + Era::fillText(Era::modText("wnd.combat.show_killed"), range);
+}
+
 static std::string get_estimated_damage(const army* currArmy,
                                         army* target,
                                         bool ranged,
@@ -143,8 +188,12 @@ static std::string get_estimated_damage(const army* currArmy,
     // Retail bug: With Basic Forgetfulness the shot uses half the
     // shooters (at least one). The preview still counts the whole stack,
     // unless the stack is blessed or cursed.
-    i32 low = currArmy->sMonInfo.damageLowBound * currArmy->numTroops;
-    i32 high = currArmy->sMonInfo.damageHighBound * currArmy->numTroops;
+    i32 troops = currArmy->numTroops;
+    if (Era::engineRepairs() && ranged && currArmy->spellInfluence[eSpellForgetfulness] > 0
+        && troops > 1)
+        troops /= 2;
+    i32 low = currArmy->sMonInfo.damageLowBound * troops;
+    i32 high = currArmy->sMonInfo.damageHighBound * troops;
     std::string result;
 
     if (currArmy->spellInfluence[eSpellBless]
@@ -156,10 +205,8 @@ static std::string get_estimated_damage(const army* currArmy,
         high *= controller->GetPrimarySkill(ePriSkillAttack) + 1;
     }
 
-    low = currArmy->adjust_damage(target, low, ranged, true,
-                                  distance, NULL);
-    high = currArmy->adjust_damage(target, high, ranged, true,
-                                   distance, NULL);
+    low = currArmy->adjust_damage(target, low, ranged, true, distance, NULL);
+    high = currArmy->adjust_damage(target, high, ranged, true, distance, NULL);
     if (low == high) {
         result = format_rounded(high, high);
     } else {
@@ -168,6 +215,8 @@ static std::string get_estimated_damage(const army* currArmy,
             format_rounded(low, high).c_str(),
             format_rounded(high, high).c_str());
     }
+    if (Era::plugins())
+        result += kills_text(target, low, high);
     return result;
 }
 
@@ -177,6 +226,7 @@ bool combatManager::show_creature_spell_error(
     if (!ValidHex(lastCellIndex))
         return false;
     if (current_army->armyType != eCreatureArchangel
+            && current_army->armyType != eCreatureSupremeArchangel
             && current_army->armyType != eCreaturePitFoe
             && current_army->armyType != eCreatureOgreMage)
         return false;
@@ -274,6 +324,7 @@ bool combatManager::show_creature_spell_error(
         break;
 
     case eCreatureArchangel:
+    case eCreatureSupremeArchangel:
         // Retail bug: the Archangels themselves are not left out. If the
         // pointer is on them and only a few are left, the game says that
         // they lack the power to raise themselves. They never can.
@@ -423,6 +474,8 @@ void combatManager::CombatMessage(i32 command)
         if (show_creature_spell_error(gText, currentArmy))
             highPriority = true;
     }
+    Era::itemHint(Era::BattleScreen, TCombatWindow::COMBAT_FIELD_ID, u32(currControl) < NUM_SIDES ? Heroes[currControl] : NULL,
+                  gText, sizeof(gText));
     mainWindow->combat_message(gText, false, highPriority);
 }
 
@@ -1796,49 +1849,51 @@ void combatManager::SpellEffect(i32 effect, army* target_army, i32 iDelay,
     DrawFrame(true, false, false, iDelay, true, true);
 }
 
-void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
-                                bool leave_last_frame)
+static void playHexEffect(combatManager& battle, i32 hex, i32 iDelay, bool leave_last_frame,
+                          u32 flags, const char* feedback)
 {
-    if (IsQuickCombat())
-        return;
-    if (effect == eSpellEffectNone)
-        return;
-    if (effect < 0 || effect >= kNumSpellEffects)
-        return;
-
-    TSpellEffectTraits traits = akSpellEffectTraits[effect];
-    if (!traits.m_name)
-        return;
-
-    LoadSpellEffect(effect);
-
+    const hexcell& cell = battle.cell[hex];
+    CSprite* sprite = battle.gCurLoadedSpellIcon;
     i32 x;
     i32 y;
-    switch (traits.m_flags & SPELL_EFFECT_PLACEMENT_MASK) {
+    switch (flags & SPELL_EFFECT_PLACEMENT_MASK) {
     case SPELL_EFFECT_PLACE_BOTTOM:
-        x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
-        y = cell[hex].hexULY + COMBAT_HEX_HEIGHT - gCurLoadedSpellIcon->GetHeight();
+        x = cell.refX - sprite->GetWidth() / 2;
+        y = cell.hexULY + COMBAT_HEX_HEIGHT - sprite->GetHeight();
         break;
     case SPELL_EFFECT_PLACE_CENTERED:
-        x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
-        y = cell[hex].refY - 16 - gCurLoadedSpellIcon->GetHeight() / 2 - 21;
+        x = cell.refX - sprite->GetWidth() / 2;
+        y = cell.refY - 16 - sprite->GetHeight() / 2 - 21;
         break;
     case SPELL_EFFECT_PLACE_HEX:
-        x = cell[hex].hexULX;
-        y = cell[hex].hexULY + COMBAT_HEX_HEIGHT - gCurLoadedSpellIcon->GetHeight();
+        x = cell.hexULX;
+        y = cell.hexULY + COMBAT_HEX_HEIGHT - sprite->GetHeight();
         break;
+    default:
+        return;
     }
 
-    force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
-    for (i32 frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
-        DrawFrame(false, false, false, iDelay, true, true);
-        gCurLoadedSpellIcon->DrawSpellEffect(
-            0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
+    force_feedback::start_effect(feedback, 1);
+    for (i32 frame = 0; frame < sprite->GetNumFrames(); frame++) {
+        battle.DrawFrame(false, false, false, iDelay, true, true);
+        sprite->DrawSpellEffect(
+            0, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(),
             gpWindowManager->screenBitmap, x, y, false,
-            (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
-        UpdateCombatArea();
+            (flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
+        battle.UpdateCombatArea();
     }
 
     if (!leave_last_frame)
-        DrawFrame(true, false, false, iDelay, true, true);
+        battle.DrawFrame(true, false, false, iDelay, true, true);
 }
+
+void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
+                                bool leave_last_frame)
+{
+    if (IsQuickCombat() || effect < 0 || effect >= kNumSpellEffects)
+        return;
+    const TSpellEffectTraits& traits = akSpellEffectTraits[effect];
+    if (traits.m_name && LoadSpellEffect(effect))
+        playHexEffect(*this, hex, iDelay, leave_last_frame, traits.m_flags, traits.m_immName);
+}
+

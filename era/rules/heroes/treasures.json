@@ -1,0 +1,168 @@
+{
+  "backpack": {
+    "description": "Income artifacts pay from the backpack. Boots and gloves help on land, the Captain's Hat and Necklace at sea. The Admiral's Hat covers both sea bonuses.",
+    "messages": {
+      "income": "Each copy also pays from the backpack.",
+      "travel": "The travel bonus also works from the backpack, once per effect."
+    },
+    "events": {
+      "HeroNumber": [
+        {"rule": "pack_and_buckler.travel", "when": {"what": "movement"}},
+        {"rule": "pack_and_buckler.travel", "when": {"what": "sailing"}}
+      ],
+      "Configuring": [
+        {"rule": "pack_and_buckler.pocket", "priority": -2000},
+        {"rule": "pack_and_buckler.pocketText", "priority": -10000}
+      ]
+    },
+    "attributes": ["duration"],
+    "bindings": [
+      {"name": "boots_and_necklace", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "beelzebub": {
+    "description": "Combine the four infernal pieces into the Buckler of Beelzebub. It improves every primary skill and grants Dimension Door and attacks without retaliation.",
+    "messages": {
+      "name": "Buckler of Beelzebub",
+      "effect": "{{{artifact}}}\n\nIn addition to the four infernal pieces, gain +{power:int} to each primary skill, Dimension Door and attacks without retaliation."
+    },
+    "media": "wog",
+    "events": {
+      "Configuring": [
+        {"rule": "pack_and_buckler.shield", "priority": -2000},
+        {"rule": "pack_and_buckler.recipe", "priority": -3000},
+        {"rule": "pack_and_buckler.shieldText", "priority": -10000}
+      ]
+    },
+    "attributes": ["power"],
+    "bindings": [
+      {"name": "primary_skills", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "enhanced_artifacts": {
+    "description": "Pendants and orbs protect armies. Diplomacy regalia improve negotiations. Undead relics and forest armor train troops weekly. The complete forest set attracts reinforcements.",
+    "messages": {
+      "upgrade": "Each week, upgrade {from} to {to}.",
+      "openingSpell": "Your army begins combat with {spell}.",
+      "undeadUpgrades": "Each week, upgrade Skeletons, Walking Dead and Vampires.",
+      "keepSkeletons": "Right-click while equipped to keep ordinary Skeletons.",
+      "stopUpgrades": "{description}\n\nDisable weekly Skeleton upgrades?",
+      "startUpgrades": "{description}\n\nEnable weekly Skeleton upgrades?",
+      "forestSet": "Wear the four forest pieces to attract a company of upgraded troops each week.",
+      "diplomacy": "+1 Diplomacy, up to Expert. Wear all three pieces to triple your apparent army strength.",
+      "pendantOfLife": "Living troops gain extra health based on tier.",
+      "pendantOfDeath": "Undead troops gain +{bonus:int} to Attack and Defense and +1 Speed.",
+      "sphereOfPermanence": "Nonliving troops other than undead gain 10 health.",
+      "orbOfVulnerability": "Enemy living troops begin combat with Disease.",
+      "spellDamage": "+{percent:int}% spell damage.",
+      "ringOfTheMagi": "+50% spell damage in place of its three component bonuses."
+    },
+    "events": {
+      "HeroNumber": [
+        {"rule": "relic_enchantments.regalia", "when": {"what": "diplomacy"}},
+        {"rule": "relic_enchantments.regalia", "when": {"what": "renown"}}
+      ],
+      "TroopStats": {"rule": "relic_enchantments.power", "priority": 300},
+      "BattleSetup": "relic_enchantments.aura",
+      "SpellNumber": {"rule": "relic_enchantments.magic", "when": {"what": "damage"}},
+      "TurnStarted": [
+        {"rule": "relic_enchantments.promote", "priority": 14100},
+        {"rule": "hero_mornings.foresters", "priority": 13960}
+      ],
+      "Clicked": [
+        {"rule": "relic_enchantments.skeletons", "priority": 490, "when": {"screen": "hero", "item": "artifact", "right": true}},
+        {"rule": "relic_enchantments.skeletons", "priority": 490, "when": {"screen": "meeting", "item": "artifact", "right": true}}
+      ],
+      "Configuring": [
+        {"rule": "relic_enchantments.prices", "priority": -2000},
+        {"rule": "relic_enchantments.describe", "priority": -10000}
+      ],
+      "MapPrepared": {"rule": "relic_enchantments.rarity", "priority": 8300}
+    },
+    "attributes": ["health", "power", "duration"],
+    "bindings": [
+      {"rule": "treasures_rates.life", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"name": "pendant_of_death", "term": {"op": "add", "n": 5}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"name": "opening_spells", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "artifact_boost": {
+    "description": "Equipment grants weekly recruits, training, spells, experience and gold. Trade worn artifacts for lasting benefits or buildings. Right-click a recruiting item to pause its gift.",
+    "messages": {
+      "weeklyRecruits": "Each week, recruit {count:int} {unit}. Right-click while equipped to toggle recruitment.",
+      "wisdomRecruits": "Each week, recruit {count:int} {unit}, plus a bonus for Wisdom. Right-click while equipped to toggle recruitment.",
+      "defenseRecruits": "Each week, recruit {count:int} {unit}, plus a bonus for Defense. Right-click while equipped to toggle recruitment.",
+      "stopRecruitment": "{description}\n\nDisable weekly recruitment?",
+      "startRecruitment": "{description}\n\nEnable weekly recruitment?",
+      "surcoat": "Strengthens the weekly gifts of other artifacts.",
+      "spareBoots": "Each week, stow a spare pair if there is none in the backpack.",
+      "experience": "Gain 1,000 experience per week.",
+      "soldierPay": "Pay gold per soldier each week.",
+      "backpackPay": "Pay gold per soldier each week, including copies in the backpack.",
+      "watchman": "Reveal the surrounding lands each week.",
+      "secondSight": "Upgrade basic missile troops and Air Elementals each week.",
+      "holiness": "Learn one new holy spell each week with a spell book and sufficient Wisdom.",
+      "dispassion": "Gain one point of Knowledge per week.",
+      "freeWill": "Improve Peasants and lesser golems each week.",
+      "boots": "Trade the boots for {movement:int} movement points at the start of a week.",
+      "garniture": "Trade for training in a school of magic at the start of a week.",
+      "ring": "Trade for extra first-tier troops at the start of a week.",
+      "orb": "Trade for a permanent combat ability for an entire creature type.",
+      "shield": "A band of Ogres attacks each week.",
+      "medal": "Visit the town hall to exchange this medal for buildings.",
+      "tradeBoots": "Trade the worn Boots of Polarity for {movement:int} movement points?",
+      "tradeGarniture": "Trade the worn Garniture of Interference for a rank in {skill}?",
+      "tradeRing": "Trade the worn Diplomat's Ring for reinforcements in every first-tier stack?",
+      "tradeDoubleStrike": "Trade the worn Orb of Inhibition to let all {units} strike twice, including enemy troops?",
+      "tradeFreeAttack": "Trade the worn Orb of Inhibition to let all {units} attack without retaliation, including enemy troops?",
+      "ogresArrive": "{count:int} Ogres have come to reclaim their shield!",
+      "tradeGarrisonMedal": "Trade the garrison's Statesman's Medal to construct {count:int} available building(s)?",
+      "tradeVisitorMedal": "Trade the visitor's Statesman's Medal to construct {count:int} available building(s)?"
+    },
+    "events": {
+      "TurnStarted": [
+        {"rule": "hero_mornings.pendants", "priority": 13970},
+        {"rule": "relic_week.powers", "priority": 13100}
+      ],
+      "Clicked": [
+        {"rule": "relic_gifts.recruitment", "priority": 480, "when": {"screen": "hero", "item": "artifact", "right": true}},
+        {"rule": "relic_gifts.recruitment", "priority": 480, "when": {"screen": "meeting", "item": "artifact", "right": true}},
+        {"rule": "relic_gifts.medal", "priority": -10000, "when": {"screen": "town", "item": "building", "right": false}}
+      ],
+      "Configuring": {"rule": "relic_gifts.describe", "priority": -10000}
+    },
+    "attributes": ["growth", "limit", "reward", "duration"],
+    "bindings": [
+      {"rule": "treasures_rates.company", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "treasures_rates.limit", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]},
+      {"name": "gold_per_soldier", "term": {"op": "add", "n": 15}, "at": [{"on": "attribute", "stat": "reward"}]},
+      {"name": "boots_of_polarity", "term": {"op": "add", "n": 1700}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "hourglass": {
+    "description": "Summon Asmodeus to lead your attack. Each battle costs one permanent Spell Power. If you cannot pay, lose the Hourglass and face three Devils. Defeat forfeits your army.",
+    "messages": {
+      "name": "Hourglass of Asmodeus",
+      "effect": "{{{artifact}}}\n\nSuppresses good luck. On attack you may summon Asmodeus to lead your army for one battle. He takes one permanent Spell Power or, if you cannot pay, the Hourglass. Victory strengthens him. Retreat or surrender saves your survivors.",
+      "demon": "Asmodeus",
+      "bargain": "Let Asmodeus lead your army? His price is one permanent Spell Power. If you have none to spare, he takes the Hourglass and leaves three Devils to fight. He keeps the spoils. Defeat costs your army, but retreat and surrender spare surviving troops.",
+      "oneImp": "Asmodeus leaves {count:int} Imp with {hero}.",
+      "manyImps": "Asmodeus leaves {count:int} Imps with {hero}.",
+      "payment": "{hero} pays one point of permanent Spell Power. Power without equipment is now {power:int}.",
+      "forfeiture": "Asmodeus takes the Hourglass. Three Devils arrive to collect the balance."
+    },
+    "events": {
+      "Engaging": {"rule": "asmodeus_bargain.bargain", "priority": -1000},
+      "HeroFought": "asmodeus_bargain.offering",
+      "Configuring": [
+        {"rule": "asmodeus_bargain.relic", "priority": -2000},
+        {"rule": "asmodeus_bargain.describe", "priority": -10000}
+      ]
+    },
+    "attributes": ["cost", "reward"],
+    "bindings": [
+      {"name": "market_value", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "cost"}]},
+      {"name": "replacement_imps", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  }
+}

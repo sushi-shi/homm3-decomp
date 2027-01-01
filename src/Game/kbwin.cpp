@@ -8,6 +8,13 @@
 #include "kbwin.h"
 
 #include "exec.h"
+#include "era_profile.h"
+#include "era.h"
+#include "era_display.h"
+#include "era_help.h"
+#include "era_input.h"
+#include "era_picker.h"
+#include "era_window.h"
 #include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
@@ -19,6 +26,16 @@
 #include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
+
+// Visual C++ 6 hides the name unless the target is Windows NT 4.
+#ifndef WM_MOUSEWHEEL
+#define WM_MOUSEWHEEL 0x020A
+#endif
+
+// What the program answers when ERA cannot start.
+enum { PROFILE_FAILED = 1, SCRIPTS_FAILED = 2 };
+// The bit of a key message for a held Alt.
+enum { ALT_HELD = KF_ALTDOWN << 16 };
 
 static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine);
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
@@ -38,15 +55,30 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 #endif
 
     hInstApp = hInst;
-    gEventHandle = CreateEventA(NULL, 0, 0,
-        "Heroes III");
-    const DWORD lastError = GetLastError();
-    if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
+    if (!Era::setupProfile()) {
+        MessageBoxA(NULL,
+            "Cannot open the selected ERA profile. Close any game using this "
+            "profile and check the directory permissions and path length "
+            "(187 bytes maximum).",
+            "ERA startup error", MB_ICONHAND);
+        return PROFILE_FAILED;
+    }
+    gEventHandle = Era::createGameEvent();
+    if (!gEventHandle) {
+        Era::closeProfile();
         strcpy(gText, "Heroes of Might and Magic III is already running.");
         MessageBoxA(NULL, gText,
             "Startup error",
             MB_ICONHAND);
         return 0;
+    }
+    if (!Era::preflightProfile()) {
+        MessageBoxA(NULL,
+            "The selected scripts could not start. Check era.log in the "
+            "profile directory or beside the game and verify the game, DLL and "
+            "script pack versions.",
+            "ERA startup error", MB_ICONHAND);
+        return SCRIPTS_FAILED;
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
@@ -100,13 +132,16 @@ static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine)
         windowExStyle = 0;
         windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     }
+    Era::chooseDisplay();
     rectWind.left = 0;
     rectWind.top = 0;
-    rectWind.right = SCREEN_WIDTH;
-    rectWind.bottom = SCREEN_HEIGHT;
+    rectWind.right = Era::displayWidth();
+    rectWind.bottom = Era::displayHeight();
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
+    i32 x = gConfig.wc.winX, y = gConfig.wc.winY;
+    Era::fitWindow(x, y, rectWind.right - rectWind.left, rectWind.bottom - rectWind.top);
     hwndApp = CreateWindowExA(windowExStyle, szAppName, szTitle, windowStyle,
-        gConfig.wc.winX, gConfig.wc.winY,
+        x, y,
         rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInst, NULL);
     if (!hwndApp)
@@ -118,13 +153,20 @@ static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine)
 
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
+    if (Era::windowInput(hwnd, msg, wParam))
+        return 0;
     switch (msg) {
         default:
             return DefWindowProcA(hwnd, msg, wParam, lParam);
         case WM_CREATE:
-            srand(GameTime::Get());
+            GameSrand(GameTime::Get());
             GdiSetBatchLimit(1);
             return 0;
+        case WM_SYSKEYDOWN:
+            if ((lParam & ALT_HELD) && Era::altShortcut(wParam) &&
+                KeyboardMessageHandler(hwnd, WM_KEYDOWN, wParam, lParam) == 0)
+                return 0;
+            break;
         case WM_KEYDOWN:
         case WM_KEYUP:
             if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)
@@ -139,6 +181,14 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_RBUTTONDBLCLK:
             if (MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
+            break;
+        case WM_MBUTTONDOWN:
+        case WM_MBUTTONUP:
+            if (Era::pickerOn() && MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
+                return 0;
+            break;
+        case WM_MOUSEWHEEL:
+            Era::turnWheel(static_cast<i16>(HIWORD(wParam)));
             break;
         case WM_ACTIVATEAPP:
             if (hwnd == hwndApp) {
@@ -266,6 +316,11 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
+            // The mods have a help of their own (ERA_HelpDialog.era, 0x4F8751).
+            if (Era::installed()) {
+                Era::helpWindow();
+                break;
+            }
             if (gConfig.wc.bFullScreen)
                 SetForegroundWindow(GetDesktopWindow());
             WinHelpA(hwndApp,

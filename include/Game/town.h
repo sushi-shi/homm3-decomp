@@ -348,6 +348,7 @@ public:
     void change_generator_bonus(TCreatureType creature, i32 change);
     type_building_id create_building(type_building_id building);
     bool buy_building(type_building_id building);
+    void finishBuildingPurchase(type_building_id building);
     void destroy_extra_capitol();
     void get_build_cost(type_building_id building, i32 resources[]) const;
     i16 get_build_cost(type_building_id building, EGameResource types[],
@@ -357,8 +358,11 @@ public:
     i64 get_building_mask() const;
     i32 get_castle_growth_bonus(TCreatureType creature) const;
     i32 get_generator_bonus(i32 dwelling) const;
-    i16 get_gold_income(bool include_silo) const;
+    i32 baseGoldIncome() const;
+    i32 get_gold_income(bool include_silo) const;
     i16 get_growth_rate(i16 dwelling) const;
+    // The same without what the rules add.
+    i16 baseGrowth(i16 dwelling) const;
     type_building_id get_horde(i32 dwelling) const;
     i32 get_horde_bonus(i32 dwelling) const;
     type_horde_effect* get_horde_effect(type_building_id building) const;
@@ -367,6 +371,9 @@ public:
     type_point get_location() const;
     const class armyGroup& get_army() const;
     class armyGroup& get_army();
+    class armyGroup& defenders();
+    // The troops of the town itself, also while a hero defends it.
+    class armyGroup& ownTroops() { return town_army; }
     i32* get_silo_income() const;
     void give_event_reward(const TTownEvent& thisEvent);
     void hire(hero* new_hero, i32 player_id);
@@ -376,6 +383,22 @@ public:
     void initialize_spells(const TownExtra* townSetup);
     bool is_disabled(type_building_id building) const;
     bool is_legal_building(type_building_id building) const;
+    void allow_building(type_building_id building) { legal_buildings |= i64(1) << building; }
+    // Put a building up, or take it away, with nothing else that belongs to it.
+    void raise(type_building_id building) { create_building(building); update_full_building_mask(); }
+    void demolish(type_building_id building)
+    {
+        populationMask &= ~(i64(1) << building);
+        full_building_mask &= ~(i64(1) << building);
+    }
+    // The bit alone, without what belongs to the building.
+    void mark(type_building_id building)
+    {
+        populationMask |= i64(1) << building;
+        full_building_mask |= i64(1) << building;
+    }
+    void clearBuildings() { populationMask = full_building_mask = 0; }
+    void permit(i64 kept, i64 added) { legal_buildings = (legal_buildings & kept) | added; }
     void set_legal_buildings(i64 disabled_buildings);
     void set_mask(i64 new_mask);
     void set_spells_available();

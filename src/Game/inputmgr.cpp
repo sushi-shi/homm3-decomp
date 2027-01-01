@@ -5,6 +5,8 @@
 
 #include "advmgr.h"
 #include "adventuremapwindow.h"
+#include "era.h"
+#include "era_display.h"
 #include "remote.h"
 #include "kbwin.h"
 #include "message.h"
@@ -102,9 +104,17 @@ i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
     case WM_RBUTTONUP:
         e->id = MESSAGE_RIGHT_BUTTON_UP;
         ReleaseCapture();
+        goto setPosition;
+    case WM_MBUTTONDOWN:
+    case WM_MBUTTONUP:
+        e->id = MESSAGE_MIDDLE_BUTTON;
+        e->codeX = winMsg;
+        e->mouseX = static_cast<i16>(LOWORD(lParam)) - Era::fieldLeft();
+        e->mouseY = static_cast<i16>(HIWORD(lParam)) - Era::fieldTop();
+        break;
     setPosition:
-        e->codeX = static_cast<i16>(LOWORD(lParam));
-        e->codeY = static_cast<i16>(HIWORD(lParam));
+        e->codeX = static_cast<i16>(LOWORD(lParam)) - Era::fieldLeft();
+        e->codeY = static_cast<i16>(HIWORD(lParam)) - Era::fieldTop();
         e->mouseX = e->codeX;
         e->mouseY = e->codeY;
     }
@@ -230,6 +240,10 @@ void inputManager::SetKeyCodeType(i32 newType)
 // Windows translates scan codes here.
 void inputManager::AsciiConvert(message& msg)
 {
+    // ERA's IsTranslated flag occupies mouseX on key messages. An IME
+    // byte has already been translated and can exceed the scan table.
+    if (msg.id == MESSAGE_KEY_DOWN && msg.mouseX && (Era::plugins() || Era::installed()))
+        return;
     if ((msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
         || msg.codeX == KEYCODE_F11 || msg.codeX == KEYCODE_F12)
         msg.codeX = scanCodeTable[msg.codeX];

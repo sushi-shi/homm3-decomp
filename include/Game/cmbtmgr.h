@@ -196,7 +196,8 @@ enum ECombatAction {
     COMBAT_ACTION_CATAPULT_SHOOT = 9,
     COMBAT_ACTION_ARMY_CAST_SPELL = 10,
     COMBAT_ACTION_FIRST_AID_TENT_CURE = 11,
-    COMBAT_ACTION_SKIP_TURN = 12
+    COMBAT_ACTION_SKIP_TURN = 12,
+    COMBAT_ACTION_STACK_ABILITY = 13
 };
 
 // A stack is addressed as Armies[side][slot]. An empty hex or a cleared
@@ -429,7 +430,8 @@ public:
     enum TSpellCasterType {
         eCasterHero = 0,
         eCasterCreature = 1,
-        eCasterArtifact = 2
+        eCasterArtifact = 2,
+        eCasterScroll = 3
     };
     struct TArcherTraits {
         TCreatureType CreatureType;
@@ -671,6 +673,7 @@ public:
     void PlaceArmyInGrid(const army& a, i32 hex);
     void InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell);
     bool place_obstacle(i32 obstacle_id);
+    bool layObstacle(i32 kind, i32 hex);
 
 protected:
     // army::simple_move seeds the set of visited obstacles with the
@@ -746,6 +749,7 @@ public:
     void InitNonVisualVars();
     void SetupAndLoadObstacles();
     void DetermineCombatTerrain();
+    type_point GetMapPoint() const { return map_point; }
     const char* GetBackgroundName();
     void GenerateMap();
     void CombatSystemOptions();
@@ -846,9 +850,13 @@ public:
     void kill_side(ECombatSide side);
     void checkRebirth();
     bool can_cast_spells(ECombatSide side, bool hero_spell) const;
+    bool shacklesHold() const;
+    bool canSurrender() const;
+    // Area spells suppress individual messages but still apply every hit.
+    enum DamagePurpose { EstimateDamage, SilentDamage, ReportDamage };
     i32 compute_fire_shield_damage(i32 damage, const army* attacker,
                                    const army* target,
-                                   i32 target_hits) const;
+                                   i32 target_hits, DamagePurpose purpose) const;
     void damage_message(const char* attacker, i32 attacker_qty,
                         i32 damage, const army* defender,
                         i32 deaths);
@@ -922,10 +930,12 @@ public:
                          const type_AI_combat_parameters& data,
                          searchArray* search_array);
     bool is_valid_teleport(const army* this_army, i32 new_hex);
+    bool is_valid_teleport(const army* this_army, i32 new_hex, TSkillMastery mastery);
     void simulate_combat(ECombatSide our_group, bool checking_surrender);
     bool valid_wall_target(TWallTargetId wall);
     void DoCompAI(ECombatSide whichGroup);
     bool DoSpellAI();
+    i32 retreatValue(ECombatSide side) const;
     bool AICheckRetreat();
     void ClearEffects();
     void CheckGetAIMove();
@@ -974,12 +984,15 @@ public:
     // The spell book returns eSpellNone on cancellation.
     SpellID ViewSpells() const;
     // Claim a free or expendable slot on one side.
+    static bool openArmySlot(const army& old);
     army* AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMonQty, i32 iGridIndex,
                   i32 iSetAttributes, i32 bFizzleItIn);
 #if HOMM3_FIX_BUGS
     // Tell whether AddArmy can find a slot.
     bool has_army_slot(i32 side) const;
 #endif
+    army* placeArmyAt(ECombatSide iSide, i32 iSlot, TCreatureType iMonType, i32 iMonQty,
+                      i32 iGridIndex, i32 iSetAttributes, i32 bFizzleItIn, i32 retainedGeneration = 0);
     void ViewCastleBallista(i32 bIsQuickInfo);
     void markTowerForEffect(const army* tower);
     void demonic_resurrection(const army* caster, army* target);
@@ -1003,19 +1016,17 @@ public:
                            const hero* casting_hero,
                            const hero* affected_hero,
                            const army* target_army,
-                           bool print_result) const;
+                           DamagePurpose purpose) const;
     i32 ModifySpellDamage(i32 base_damage, i32 iSpellType,
                           const hero* castingHero, const hero* affectedHero,
                           const army* targetArmy,
-                          bool print_result) const;
+                          DamagePurpose purpose) const;
     i32 ModifySpellDamageForSpells(i32 damage, i32 iSpellType,
                                    const army* targetArmy) const;
     void ComputeMaxExtent();
 
-private:
-    i32 get_surrender_cost();
-
 public:
+    i32 get_surrender_cost();
     // Each stack rolls separately. ArmyEffected records the successes.
     void SetMassSpellInfluence(const hero* casting_hero, SpellID spell,
                                TSkillMastery level, i32 power,
@@ -1034,9 +1045,13 @@ public:
     void RippleCreature(i32, i32, i32);
     void CastMassSpell(i32, i32);
     void MirrorImage(i32 targetIndex, i32 level);
+    army* CreateMirror(i32 targetIndex, ECombatSide side, i32 power, bool show);
     // The effect mask uses the same side and slot order as ArmyEffected.
     void ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES], i32 spellEffect,
                        bool bShowWince);
+    // A free hex for a summons, in the column nearest to the side's edge that
+    // has one. The row is drawn. INVALID_HEX_INDEX without any.
+    i32 summonHex(ECombatSide side, TCreatureType type);
     void SummonElemental(SpellID spell, TCreatureType iMonType,
                          i32 iSpellPower, i32 level);
     void ResetBoltAngle(SBolt* psBolt);
@@ -1086,28 +1101,40 @@ public:
     void CastSpell(SpellID spellId, i32 targetIndex,
                    TSpellCasterType bIsMonsterSpell, i32 secondaryIndex,
                    TSkillMastery monster_skill, i32 monster_power);
+    TSkillMastery targetMastery(const hero& caster, SpellID spellId, TSpellCasterType source) const;
     // double: the original returns the chance near a Unicorn unrounded.
     double SpellCastWorkChance(SpellID spellId, i32 casting_side,
                               const army* target_army,
                               bool redirected,
                               bool first_target,
-                              TSpellCasterType creature_spell) const;
+                              TSpellCasterType creature_spell, bool hostile = false) const;
     bool SpellCastWorks(SpellID spellId, i32 casting_side,
                         const army* target_army,
                         bool redirected,
                         TSpellCasterType creature_spell) const;
     army* find_resurrection_target(i32 iArmyGroup, i32 targetIndex,
-                                   TSpellCasterType creature_spell);
+                                   TSpellCasterType creature_spell,
+                                   SpellID tested = eSpellResurrection);
     army* find_animate_dead_target(i32 iArmyGroup, i32 targetIndex);
 
-private:
     // Resurrection, Animate Dead and the first Sacrifice target can
     // select a fallen stack.
     army* find_spell_target(SpellID spell, i32 side, i32 hex,
                           bool first_target,
                           TSpellCasterType creature_spell);
 
-public:
+    struct SacrificeTargets {
+        army* recipient;
+        army* donor;
+        bool valid() const { return recipient && donor; }
+        bool unchanged(const SacrificeTargets& other) const
+        {
+            return valid() && recipient == other.recipient && donor == other.donor;
+        }
+    };
+    SacrificeTargets sacrifice_targets(i32 recipientHex, i32 donorHex, TSpellCasterType source);
+    static i32 sacrifice_amount(const army& donor, i32 power, TSkillMastery mastery);
+
     static bool InCombatArea(i32 x, i32 y);
 
     army* get_current_army();

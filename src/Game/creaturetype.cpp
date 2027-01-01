@@ -1,9 +1,11 @@
 #include "creaturetablerows.h"
+#include "expansion.h"
 
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "advmgr_objects.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
 
@@ -13,7 +15,7 @@
 
 namespace {
 // The loader fills in the remaining traits from CRTRAITS.TXT.
-TCreatureTypeTraits g_creatureTypeTraitsStorage[kNumCreatureAndSiegeWeaponTypes] = {
+TCreatureTypeTraits g_creatureTypeTraitsStorage[kMaxCreatureRows] = {
     { eTownCastle, 0, "pike", "cpkman.def", creatureAlive },
     { eTownCastle, 0, "halb", "chalbd.def", creatureAlive },
     { eTownCastle, 1, "lcrs", "clcbow.def", creatureShootingArmy | creatureAlive },
@@ -276,11 +278,21 @@ TCreatureTypeTraits g_creatureTypeTraitsStorage[kNumCreatureAndSiegeWeaponTypes]
 };
 }
 
-const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
+namespace Era {
+TCreatureTypeTraits (&creatureTable)[kMaxCreatureRows] = g_creatureTypeTraitsStorage;
+}
+
+const TCreatureTypeTraits (&akCreatureTypeTraits)[kMaxCreatureRows] = g_creatureTypeTraitsStorage;
+
+// Four-creature dwellings use one row each for elementals and golems.
+TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
+    { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
+    { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
+};
 
 // Each single-creature dwelling subtype has its own entry. Several
 // subtypes offer the same creature.
-const TCreatureType gCreatureGenerator1Types[CREATURE_GENERATOR_1_TYPE_COUNT] = {
+TCreatureType gCreatureGenerator1Types[ERA_CREATURE_GENERATOR_1_TYPE_COUNT] = {
     eCreatureBasilisk, eCreatureYoungBehemoth, eCreatureBeholder,
     eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur,
     eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil,
@@ -302,6 +314,7 @@ const TCreatureType gCreatureGenerator1Types[CREATURE_GENERATOR_1_TYPE_COUNT] = 
     eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental,
     eCreatureWaterElemental, eCreatureHalfling, eCreaturePeasant, eCreatureBoar,
     eCreatureMummy, eCreatureNomad, eCreatureRogue, eCreatureTroll,
+    // The game fills WoG slots 80..100 from the active expansion roster.
 };
 
 // Each town lists its seven base creatures followed by their upgrades
@@ -389,7 +402,7 @@ i32 get_dwelling_number(TCreatureType type)
 {
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[type];
     TTownType townType = traits.townType;
-    if (townType == eTownNeutral)
+    if (townType == eTownNeutral || traits.level < 0 || traits.level >= kNumCreatureTypesPerTown)
         return -1;
 
     i32 creatureIndex = traits.level;
@@ -403,8 +416,7 @@ i32 get_dwelling_number(TCreatureType type)
 
 bool IsBaseCreature(TCreatureType monType)
 {
-    i32 creatureIndex = get_dwelling_number(monType);
-    return creatureIndex >= 0 && creatureIndex < kNumCreatureTypesPerTown;
+    return UpgradedCreatureType(monType) != eCreatureNone;
 }
 
 bool IsSiegeWeapon(TCreatureType creature)
@@ -426,7 +438,10 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
     if (creatureIndex < 0 || creatureIndex >= kNumCreatureTypesPerTown)
         return eCreatureNone;
     TTownType townType = akCreatureTypeTraits[type].townType;
-    return gDwellingType[townType][creatureIndex + kNumCreatureTypesPerTown];
+    // A town can breed one form in both dwellings of a tier. No
+    // upgrade exists then, including for random splits of wild armies.
+    const TCreatureType next = gDwellingType[townType][creatureIndex + kNumCreatureTypesPerTown];
+    return next != type ? next : eCreatureNone;
 }
 
 TCreatureType get_base_creature(TCreatureType type)
@@ -436,6 +451,38 @@ TCreatureType get_base_creature(TCreatureType type)
         return eCreatureNone;
     TTownType townType = akCreatureTypeTraits[type].townType;
     return gDwellingType[townType][creatureIndex - kNumCreatureTypesPerTown];
+}
+
+enum {
+    ABILITY_COLUMN = 23,
+    CREATURE_SHEET_COLUMNS = 24,
+    EXPANSION_SHEET_MIN_ROWS = 232,
+    // The header and the eleven gaps before the row of a new creature.
+    EXPANSION_ROW_OFFSET = 35
+};
+
+// Additional CRTRAITS rows carry the same numeric fields as the original
+// sheet. The game installs their visual and combat traits after this read.
+static void wogAbilities();
+static const char* wogAbility(i32 id, const char* text);
+
+static void initializeExpansionUnits()
+{
+    wogAbilities();
+    TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("crtraits.txt");
+    if (!sheet)
+        return;
+    if (sheet->GetNumberOfRows() >= EXPANSION_SHEET_MIN_ROWS) {
+        for (i32 id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
+            i32 row = id + EXPANSION_ROW_OFFSET;
+            if (sheet->GetNumberOfColumns(row) < CREATURE_SHEET_COLUMNS)
+                continue;
+            TCreatureTypeTraits& t = g_creatureTypeTraitsStorage[id];
+            InitializeCreatureTypeTraits(id, sheet->GetRow(row));
+            t.special_ability = wogAbility(id, t.special_ability);
+        }
+    }
+    delete sheet;
 }
 
 bool InitializeCreatureTypeTraitsTable()
@@ -526,6 +573,7 @@ bool InitializeCreatureTypeTraitsTable()
         row++;
     }
     ResourceManager::Dispose(traitsSheet);
+    initializeExpansionUnits();
     return true;
 }
 
@@ -545,6 +593,42 @@ public:
 private:
     char* m_string;
 };
+}
+
+// ERA's texts (WoG_Creatures_Original.json) go before the tables and differ from them for two creatures.
+static const char* wogAbility(i32 id, const char* text)
+{
+    if (id == eCreatureArchDevil)
+        return "Teleportation. -1 enemy luck. No enemy retaliation. Hates angels.";
+    if (id == eCreatureGhost)
+        return "Flies. Attract dead souls.";
+    return text;
+}
+
+// WoG describes the abilities of the game's creatures in its own table (h3era.exe 0x7117EF).
+// The other columns are the game's, but for the shots of the Centaurs (era_rules.cpp).
+//
+//   row   2 header rows | 8 towns of 14, a gap of 3 after each | 6 | gap | 14 | gap | 13 | gap | machines
+static void wogAbilities()
+{
+    static TAutoStrPtr texts[kNumCreatureAndSiegeWeaponTypes];
+    TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("zcrtrait.txt");
+    if (!sheet)
+        return;
+    for (i32 id = 0; id <= eCreatureArrowTower; ++id) {
+        const i32 neutral = 8 * TOWN_CREATURE_ROWS;
+        const i32 conflux = neutral + ORIGINAL_NEUTRAL_CREATURE_ROWS;
+        const i32 newer = conflux + TOWN_CREATURE_ROWS;
+        const i32 gaps = id < neutral ? id / TOWN_CREATURE_ROWS : id < conflux ? 8 : id < newer ? 9
+            : id < newer + EXPANSION_NEUTRAL_CREATURE_ROWS ? 10 : 11;
+        const i32 row = id + CREATURE_SHEET_HEADER_ROWS + gaps * CREATURE_SHEET_GROUP_GAP;
+        if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < CREATURE_SHEET_COLUMNS)
+            continue;
+        const char* text = wogAbility(id, sheet->GetRow(row)[ABILITY_COLUMN]);
+        texts[id].set(strcpy(new char[strlen(text) + 1], text));
+        g_creatureTypeTraitsStorage[id].special_ability = texts[id].get();
+    }
+    delete sheet;
 }
 
 // Copy the two creature names and the special ability text. The columns

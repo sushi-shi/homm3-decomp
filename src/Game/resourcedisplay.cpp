@@ -3,9 +3,11 @@
 #include "resourcedisplay.h"
 
 #include "border.h"
+#include "era_repairs.h"
 #include "exec.h"
 #include "game.h"
 #include "advmgr.h"
+#include "iconwdgt.h"
 #include "kb.h"
 #include "terrain.h"
 #include "textwdgt.h"
@@ -15,7 +17,7 @@
 // Each icon is part of the background. A transparent border beside the
 // amount receives clicks for that resource. The date follows all seven.
 TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
-    : IsSmall(is_small)
+    : IsSmall(is_small), MithrilWidget(NULL), MithrilIconWidget(NULL)
 {
     if (IsSmall) {
         initialize(7, 575, 738, 22, parent);
@@ -98,6 +100,20 @@ TResourceDisplay::~TResourceDisplay()
         delete DayWidget;
         DayWidget = NULL;
     }
+    delete MithrilWidget;
+    delete MithrilIconWidget;
+}
+
+// "Gameplay_GameplayEnhancementPlugin.era" 0x1000C730: an eighth resource behind the gold.
+// On a screen of 800 by 600 only the kingdom overview has room for it. The picture covers
+// the number, too, and takes its clicks.
+void TResourceDisplay::AddMithril()
+{
+    MithrilWidget = new textWidget(570, 3, 50, 18, NULL, "smalfont.fnt", font::WHITE,
+                                   MITHRIL_ID, font::LEFT_JUSTIFIED);
+    AddWidget(MithrilWidget, APPEND_PRIORITY);
+    MithrilIconWidget = new iconWidget(544, 4, 76, 18, MITHRIL_ICON_ID, "SMALmith.def", 0);
+    AddWidget(MithrilIconWidget, APPEND_PRIORITY);
 }
 
 // Show the watched player's resources, even when the local player differs.
@@ -110,8 +126,12 @@ void TResourceDisplay::Update(bool draw, bool update)
     playerData& player = gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i) {
-        sprintf(gText, "%d", player.resources[slot_order[i]]);
+        Era::bankText(gText, player.resources[slot_order[i]]);
         ResourceWidgets[i]->SetText(gText);
+    }
+    if (MithrilWidget) {
+        Era::mithrilText(gText, giCurWatchPlayer);
+        MithrilWidget->SetText(gText);
     }
 
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
@@ -131,6 +151,8 @@ void TResourceDisplay::Clear()
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");
+    if (MithrilWidget)
+        MithrilWidget->SetText("");
 
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*GameText)[GENERAL_TEXT_CALENDAR_MONTH],

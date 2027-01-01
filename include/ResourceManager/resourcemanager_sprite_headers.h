@@ -23,7 +23,7 @@ struct SpriteDefHeader {
     char pal[TPalette24::Size];
 };
 
-typedef resource::TResourceName SpriteFrameName;
+typedef char SpriteFrameName[13];
 
 struct SpriteDataHeader {
     i32 seqnumber;

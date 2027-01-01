@@ -1,0 +1,187 @@
+{
+  "balanced_army": {
+    "description": "On random maps, new heroes spend 4,000 fight value on starting troops and war machines. Specialty troops get first pick. Fleeing or surrendering will not reroll the army.",
+    "events": {
+      "MapPrepared": {"rule": "hero_armies.starting", "priority": 7764},
+      "TurnStarted": {"rule": "hero_armies.weekly", "priority": 2700},
+      "HeroOffered": "hero_armies.offered",
+      "HeroLeft": "hero_armies.fled"
+    },
+    "attributes": ["limit"],
+    "bindings": [
+      {"name":"budget","term":{"op":"add","n":4000},"at":[{"on":"attribute","stat":"limit"}]}
+    ]
+  },
+  "creature_specialists": {
+    "description": "Specialist troops gain Attack on odd hero levels and Defense on even ones. Mobile troops gain 1 Speed. This replaces the troop bonuses from Specialization.",
+    "messages": {
+      "elemental": "This creature and its upgrades gain Attack and Defense as their hero levels up, and +1 Speed.",
+      "ballista": "The Ballista gains one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense.",
+      "troops": "These creatures and their upgrades have +1 Speed. They gain one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense."
+    },
+    "events": {
+      "Configuring": ["hero_talents.elementals", {"rule": "hero_talents.troops", "priority": -10000}],
+      "TroopStats": {"rule": "hero_talents.growth", "priority": 100}
+    },
+    "attributes": ["power"],
+    "bindings": [
+      {"rule":"heroes_rates.attack","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
+    ]
+  },
+  "experience_exchange": {
+    "description": "Scholars earn teaching credit at every level. When two of your heroes meet they can each spend movement to turn that credit into experience for the pupil.",
+    "messages": {
+      "offer": "{teacher} can teach {student} for {experience:int} experience. Spend {movement:int} movement points from each hero?",
+      "tutoring": "Bank teaching experience on leveling. For example, reaching level 10 adds {credit:int}. At meetings both heroes spend one movement point per {experience:int} experience taught."
+    },
+    "events": {
+      "LevelGained": "hero_education.award",
+      "HeroesMeet": "hero_education.meet",
+      "Configuring": {"rule": "hero_education.tutoringText", "priority": -10000}
+    },
+    "attributes": ["reward", "power"],
+    "bindings": [
+      {"rule":"heroes_rates.credit","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"rule":"heroes_rates.lesson","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
+    ]
+  },
+  "land_navigation": {
+    "description": "On land maps, replace Navigation lessons and nautical rewards. On maps with sailing routes, Navigation improves sea movement and reduces the cost of boarding and landing.",
+    "messages": {
+      "logistics": "{{Logistics}}\n\nImproves the Logistics bonus by 5% per hero level.",
+      "sailing": "{{{rank} Navigation}}\n\n{bonus} more movement at sea. Boarding and landing cost {cost:int} movement points.",
+      "seamanship": "+{rank:int} Attack and Defense at sea.",
+      "specialty": "{{Navigation}}\n\nImproves the Navigation bonus by 5% per level and counts as one higher rank when boarding or landing."
+    },
+    "events": {
+      "HeroNumber": [
+        {"rule": "hero_sailing.sailing", "when": {"what": "navigation"}},
+        {"rule": "hero_sailing.board", "when": {"what": "boarding"}}
+      ],
+      "MapRead": {"rule": "hero_sailing.forbid", "priority": 20000},
+      "MapPrepared": [
+        {"rule": "hero_sailing.lessons", "priority": 8700},
+        {"rule": "hero_sailing.navigators", "priority": 7701}
+      ],
+      "Ready": {"rule": "hero_sailing.loaded", "priority": 1000, "when": {"loading": true}},
+      "Configuring": {"rule": "hero_sailing.describe", "priority": -10000}
+    },
+    "attributes": ["duration", "power"],
+    "bindings": [
+      {"rule":"heroes_rates.boarding","at":[{"on":"attribute","stat":"duration","allow":{"add":true}}]},
+      {"name":"seaBonus","term":{"op":"scale","n":2000},"at":[{"on":"attribute","stat":"power"}]}
+    ]
+  },
+  "sacrifice": {
+    "description": "Use the hero's experience icon to trade a spell scroll for mana, a banner for three mornings of extra movement, or a spare artifact for experience. Computer heroes can use spare equipment too.",
+    "messages": {
+      "title": "Sacrifice an artifact",
+      "mana": "{artifact} for {mana:int} mana",
+      "experience": "{artifact} for {experience:int} XP",
+      "movement": "{artifact} for {movement:int} movement for {days:int} mornings",
+      "worn": "Worn {place:int}   {gift}",
+      "packed": "Pack {place:int}   {gift}",
+      "confirm": "Consume this item?\n\n{gift}"
+    },
+    "events": {
+      "HeroServices": "hero_offerings.announce",
+      "ServiceChosen": "hero_offerings.sacrifice",
+      "TurnStarted": {"rule": "hero_offerings.provisions", "priority": 2000},
+      "HeroFights": "hero_offerings.supplies"
+    },
+    "attributes": ["reward", "power", "duration"],
+    "bindings": [
+      {"rule":"heroes_rates.sacrifice","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"rule":"heroes_rates.scrollMana","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
+      {"name":"bannerDays","term":{"op":"add","n":3},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "study_scrolls": {
+    "description": "Visiting heroes with a spellbook may study scrolls at a Mage Guild. Learning consumes one scroll and costs five times the square of the spell's base mana cost.",
+    "messages": {
+      "title": "Study consumes one scroll and permanently teaches the spell.",
+      "visit": "Visit the Mage Guild",
+      "offer": "Study {spell} for {gold:int} gold",
+      "insufficientGold": "You cannot afford this lesson."
+    },
+    "events": {"Clicked": {"rule": "hero_education.study", "priority": 100, "when": {"screen": "town", "item": "building", "right": false}}},
+    "attributes": ["cost"],
+    "bindings": [
+      {"rule":"heroes_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}
+    ]
+  },
+  "eagle_eye_lessons": {
+    "description": "When a hero with Eagle Eye levels up, choose one of up to two unfamiliar spells within reach of Eagle Eye and Wisdom. Requires a spellbook.",
+    "messages": {
+      "needsBook": "Eagle Eye needs a spellbook to record a new spell.",
+      "noSpells": "No unfamiliar spell is within reach of your current Eagle Eye and Wisdom.",
+      "revealed": "Eagle Eye reveals a new spell.",
+      "chooseSpell": "Choose one spell to learn with Eagle Eye.",
+      "skill": "With a spellbook, choose a new spell on leveling, up to level {level:int} if Wisdom permits."
+    },
+    "events": {
+      "LevelGained": "hero_education.eagle",
+      "Configuring": {"rule": "hero_education.eagleText", "priority": -10000}
+    },
+    "attributes": ["limit"],
+    "bindings": [
+      {"rule":"heroes_rates.spellLimit","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
+    ]
+  },
+  "learning": {
+    "description": "Each level gained with Learning has a 20%, 35% or 50% chance of adding one point to a primary skill that can still improve.",
+    "messages": {
+      "granted": "Learning grants +1 {stat}.",
+      "skill": "Each level brings a {chance} chance of an extra primary skill point."
+    },
+    "events": {"LevelGained": "hero_education.learn", "Configuring": {"rule": "hero_education.learningText", "priority": -10000}},
+    "attributes": ["chance"],
+    "bindings": [
+      {"rule":"heroes_rates.learning","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]}
+    ]
+  },
+  "scholar": {
+    "description": "Each week a Scholar with a spellbook has a 40%, 50% or 60% chance of discovering a new spell that Scholar and Wisdom allow.",
+    "messages": {
+      "discovery": "{hero} discovers a new spell through weekly research.",
+      "skill": "Each week a Scholar with a spellbook has a {chance} chance to discover an unknown spell up to level {level:int} if Wisdom permits."
+    },
+    "events": {"TurnStarted": {"rule": "hero_education.research", "priority": 12300}, "Configuring": {"rule": "hero_education.scholarText", "priority": -10000}},
+    "attributes": ["chance", "limit"],
+    "bindings": [
+      {"rule":"heroes_rates.research","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]},
+      {"rule":"heroes_rates.spellLimit","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
+    ]
+  },
+  "specialization": {
+    "description": "Hero specialties can strengthen troops, grant Commander abilities, change mana, open battle with a spell or cast signature spells for free. Inspect the specialty for current bonuses and odds.",
+    "messages": {
+      "troops": "{creatures} and their upgrades gain +{percent:int}% base Attack and Defense and +1 Speed.",
+      "troopHealth": "+{damage:int} damage and +{health} health.",
+      "freeCast": "On each eligible stack turn, a free {spell} starts at 1 in {frequency:int}. The chance improves until the spell is cast.",
+      "nextCast": "Next chance is 1 in {chance:int}.",
+      "opensOnEnemy": "Opens battle by casting {spell} on enemy troops.",
+      "opensOnAllies": "Opens battle by casting {spell} on allied troops.",
+      "gainMana": "Gains {mana:int} extra mana for the battle.",
+      "drainMana": "The opposing hero loses {mana:int} mana for the battle.",
+      "flight": "First and second tier troops can fly during battle.",
+      "commanderShoots": "The Commander can shoot.",
+      "commanderFlies": "The Commander can fly.",
+      "commanderStare": "The Commander gains Death Stare."
+    },
+    "events": {
+      "Configuring": "hero_talents.elementals",
+      "BattleStarted": "signature_spells.open",
+      "StackTurn": "signature_spells.turn",
+      "BattleEnded": "signature_spells.close",
+      "TroopStats": {"rule": "hero_talents.hardened", "priority": 200},
+      "HeroText": {"rule": "hero_talents.describe", "when": {"what": "specialtyNote"}}
+    },
+    "attributes": ["power", "health", "reward"],
+    "bindings": [
+      {"rule":"heroes_rates.damage","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
+      {"rule":"heroes_rates.health","at":[{"on":"attribute","stat":"health","allow":{"scale":true}}]},
+      {"rule":"heroes_rates.combatMana","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]}
+    ]
+  }
+}

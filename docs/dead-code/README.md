@@ -46,11 +46,11 @@ open the file linked in its heading and search for the symbol.
 | [Adventure map and encounters](adventure.md) | 7 | 27 |
 | [Combat, spells and AI](combat.md) | 14 | 35 |
 | [Game state, heroes, campaigns and scores](world.md) | 15 | 53 |
-| [Towns, trading and army management](towns.md) | 8 | 11 |
+| [Towns, trading and army management](towns.md) | 8 | 10 |
 | [Application, input and windows](windows.md) | 13 | 41 |
 | [Multiplayer and lobby](network.md) | 3 | 11 |
 | [Graphics, sound, resources and image processing](resources.md) | 14 | 37 |
-| Total | 77 | 229 |
+| Total | 77 | 228 |
 
 ## Reading the index
 
@@ -74,7 +74,7 @@ means the English Complete build retains evidence of it. **SoD 3.1**
 means the earlier Shadow of Death build preserves it and its presence in
 Complete's original source remains uncertain. **Other** marks a reconstruction
 without either confirmation in Complete or a specific SoD attribution.
-All 229 sites are in this tree. Complete confirms 54 of them.
+All 228 sites are in this tree. Complete confirms 54 of them.
 The other 175 could have been removed or compiled away. See
 [the version comparison](../versions.md).
 
