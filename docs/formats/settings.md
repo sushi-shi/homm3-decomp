@@ -38,44 +38,63 @@ stay in their earlier order. A score of -1 marks an empty place.
 
 ## Game settings
 
-[ReadPrefs and WritePrefsToRegistry](../../src/Game/misc.cpp) use named
-Windows registry values. [The in-memory preferences](../../include/Game/prefs.h)
-also contain derived fields. Reading that structure as a file would
-lose the value names and their types.
+The game reads `settings.toml` in the [player's folder](../porting.md#game-paths).
+Close the game before editing it. The file is UTF-8. You can start with just
+the settings you want to change.
 
-```text
-   HKEY_LOCAL_MACHINE
-     SOFTWARE
-       New World Computing
-         Heroes of Might and Magic\xAE III
-           1.0
-             Music Volume          REG_DWORD
-             Show Route            REG_DWORD
-             Unique System ID      REG_SZ
-             Network Default Name  REG_SZ
-             AppPath               REG_SZ
-             CDDrive               REG_SZ
-             ...
+```toml
+[audio]
+music_volume = 5
+sound_volume = 7
+
+[adventure]
+hero_speed = 2
+enemy_speed = 3
+show_route = true
+
+[display]
+fullscreen = false
+
+[game]
+show_intro = false
+autosave = true
+language = "de"
 ```
 
-Here `\xAE` denotes a single byte in the Windows name. The numeric
-preferences include the remaining sound levels, speeds, combat and
-interface switches, video options and window coordinates. The reader
-uses four bytes for a DWORD. The multi-value key has no fixed order.
+[ReadPrefs and WritePrefs](../../src/Game/misc.cpp) share a list of numeric
+settings and switches. A missing entry uses its default. Switches take
+`true` or `false`. The game checks numbers before using them.
 
-```text
-   CheckConfigFile           accepted values      fallback
-   Walk Speed                2..5                 3
-   Computer Walk Speed       1..4                 2
-   Window Scroll Speed       0..2                 1
-   Combat Speed              0..2                 0
-   Music Volume              0..9                 5
-   Sound Volume              0..9                 5
+| Table | Setting | Range | Default |
+| --- | --- | --- | --- |
+| `adventure` | `hero_speed` | 1–4 | 2 |
+| `adventure` | `enemy_speed` | 2–5 | 3 |
+| `adventure` | `scroll_speed` | 0–2 | 1 |
+| `combat` | `speed` | 0–2 | 0 |
+| `audio` | `music_volume` | 0–9 | 5 |
+| `audio` | `sound_volume` | 0–9 | 5 |
+
+`game.language` names a [language pack](../localization.md). An empty
+string selects English. The first run tests video playback and saves
+its result. The `network` table holds the player's name and system ID.
+The game and both editors read [map code pages](../map-texts.md#the-code-page-of-a-map)
+by filename. Quote the filename so the dot stays part of the key.
+
+```toml
+[map_code_pages]
+"arrogance.h3m" = 1251
 ```
 
-Many switches keep only bit 0. For example, a stored Show Route value
-of 2 becomes off. The two last-volume values are set to the current
-volumes during this check.
+[Settings.cpp](../../src/Platform/Settings.cpp) keeps the parsed file in
+memory. The game saves changes when an options dialog closes or a direct
+action such as F4 changes a setting. It skips unchanged saves. A save
+writes a temporary file beside the old one and replaces it after the
+write and close succeed. A crash before that replacement leaves the
+previous settings in place.
+
+A syntax error leaves the file untouched. Check the log for the line to
+fix, then restart. On a successful rewrite, other TOML entries survive
+but comments and formatting can change.
 
 ## Multiplayer working files
 
@@ -104,22 +123,29 @@ Its release logging method is empty. `Heroes3.hlp` is handed to
 
 ## Editor profiles
 
-[The map editor](../../src/Editor/MapEditor.cpp) and
-[the campaign editor](../../src/CampaignEditor/CampaignEditor.cpp)
-each have a key under New World Computing. The map editor's has these
-entries.
+The map editor writes `map-editor.toml` and the campaign editor writes
+`campaign-editor.toml` in the player's folder. Each editor keeps its own
+four most recent files in `files.recent`, newest first. The map editor
+also keeps its view, editing options and window placement.
 
-```text
-   Settings           Zoom   Grid   Passability   Animation   Cycling
-                      Autosave   SpecialTileFreq                 numbers
-   Layout             ToolBar   ModeBar   StatusBar     1 if it is shown
-                      Width   Height   Maximized        the window
-                      Left   Top
-   Recent File List   File1 to File4                    the newest first
+```toml
+[files]
+recent = ["Maps/Arrogance.h3m", "Maps/Faeries.h3m"]
+
+[view]
+grid = true
+animation = false
+cycling = false
+
+[editing]
+autosave_minutes = 5
+special_tile_frequency = 4
+
+[window]
+width = 1200
+height = 900
+maximized = false
 ```
-
-The original's `Layout` has `WindowPlacement` and `ControlBars` instead, bytes
-of Windows and MFC, which this editor leaves alone.
 
 [Options](../../src/Editor/Options.cpp) resets an invalid zoom to full
 size, an autosave interval over 60 minutes to off and a special tile

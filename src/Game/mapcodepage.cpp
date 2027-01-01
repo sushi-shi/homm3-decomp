@@ -181,9 +181,6 @@ void TMapFile::collect(const std::string& plain, std::vector<std::string>& forei
     }
 }
 
-extern const char* const kChoicesKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0\\MapCodePages";
-
 void TMapFile::read(const std::string& from, const std::string& name)
 {
     path = from;
@@ -217,14 +214,9 @@ void TMapFile::read(const std::string& from, const std::string& name)
     plainLetters = foreign.empty();
     detected = codepage::detect(foreign, why);
 
-    platform::Settings key;
-    if (platform::openSettingsToRead(kChoicesKey, &key)) {
-        u32 size = sizeof(chosen);
-        if (!platform::readSetting(key, lowerCase(name).c_str(), &chosen, &size)
-                || !codepage::isKnown(chosen))
-            chosen = 0;
-        platform::closeSettings(key);
-    }
+    chosen = platform::gameSettings().number("map_code_pages", platform::fileNameForText(lowerCase(name))).value_or(0);
+    if (!codepage::isKnown(chosen))
+        chosen = 0;
 }
 
 bool readMapLine(const std::string& line, std::string& language, i32& codePage)

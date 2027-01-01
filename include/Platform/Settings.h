@@ -2,33 +2,45 @@
 #define HOMM3_PLATFORM_SETTINGS_H
 
 #include "fixed_ints.h"
-#include "PlatformTypes.h"
 
-// The game's settings: named numbers and texts under a path such as
-// "SOFTWARE\New World Computing\...\1.0". They are the keys and values that
-// the original kept in the registry, in registry.reg in the player's folder.
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
 namespace platform {
 
-struct SettingsKey;
-typedef SettingsKey* Settings;
+// A TOML file in the player's folder. Reads and edits use the in-memory
+// copy. Save once at the end of a change, while the program is still running.
+class Settings {
+public:
+    explicit Settings(const char* fileName);
+    ~Settings();
 
-// False if there are no settings under path.
-bool PLATFORM_CALL openSettings(const char* path, Settings* settings);
-bool PLATFORM_CALL openSettingsToRead(const char* path, Settings* settings);
+    bool empty() const;
+    std::optional<i32> number(const char* section, const std::string& name) const;
+    bool flag(const char* section, const char* name, bool fallback) const;
+    std::string text(const char* section, const char* name, const std::string& fallback = {}) const;
+    std::vector<std::string> strings(const char* section, const char* name) const;
 
-// Opens the settings under path, making the key if there is none.
-bool PLATFORM_CALL createSettings(const char* path, Settings* settings);
-void PLATFORM_CALL closeSettings(Settings settings);
+    void setNumber(const char* section, const std::string& name, i32 value);
+    void setFlag(const char* section, const char* name, bool value);
+    void setText(const char* section, const char* name, const std::string& value);
+    void setStrings(const char* section, const char* name, const std::vector<std::string>& values);
 
-// Reads a number (four bytes) or a text into data. size is the room there
-// and becomes the setting's size. False, with data unchanged, if there is
-// no such setting or it does not fit.
-bool PLATFORM_CALL readSetting(Settings settings, const char* name, void* data, u32* size);
-bool PLATFORM_CALL settingIsText(Settings settings, const char* name);
+    // Skip unchanged files. A failed write can be retried on the next save.
+    bool save();
 
-// number points to the four bytes of the value.
-void PLATFORM_CALL writeNumber(Settings settings, const char* name, const void* number);
-void PLATFORM_CALL writeText(Settings settings, const char* name, const char* text, u32 size);
+private:
+    struct Data;
+    std::unique_ptr<Data> data;
+};
+
+// Each program writes only its own file. Both editors can also consult
+// the game's choices of map code pages.
+Settings& gameSettings();
+Settings& mapEditorSettings();
+Settings& campaignEditorSettings();
 
 }
 

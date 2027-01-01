@@ -10,23 +10,14 @@
 #include "Platform/Folder.h"
 #include "Platform/Settings.h"
 
-static std::string getName(i32 index)
+TRecentFiles::TRecentFiles(platform::Settings& settings) : _m_settings(settings)
 {
-    return "File" + std::to_string(index + 1);
-}
-
-TRecentFiles::TRecentFiles(const std::string& key) : _m_key(key)
-{
-    platform::Settings settings;
-    if (!platform::openSettingsToRead(_m_key.c_str(), &settings))
-        return;
-    for (i32 index = 0; index < kMaxFiles; index++) {
-        char pathName[4096] = "";
-        u32 size = sizeof(pathName);
-        if (platform::readSetting(settings, getName(index).c_str(), pathName, &size) && pathName[0] != '\0')
-            _m_files.push_back(pathName);
+    for (const auto& path : settings.strings("files", "recent")) {
+        if (!path.empty() && path.size() < 4096)
+            _m_files.push_back(path);
+        if (_m_files.size() == kMaxFiles)
+            break;
     }
-    platform::closeSettings(settings);
 }
 
 std::string TRecentFiles::getDisplayName(i32 index, const std::string& folder) const
@@ -78,14 +69,8 @@ void TRecentFiles::remove(const std::string& pathName)
     _write();
 }
 
-// A name without a file has an empty text.
 void TRecentFiles::_write() const
 {
-    platform::Settings settings;
-    platform::createSettings(_m_key.c_str(), &settings);
-    for (u32 index = 0; index < kMaxFiles; index++) {
-        const std::string pathName = index < _m_files.size() ? _m_files[index] : std::string();
-        platform::writeText(settings, getName(index).c_str(), pathName.c_str(), pathName.size() + 1);
-    }
-    platform::closeSettings(settings);
+    _m_settings.setStrings("files", "recent", _m_files);
+    _m_settings.save();
 }

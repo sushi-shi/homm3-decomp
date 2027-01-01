@@ -38,10 +38,10 @@
     button[hidden] { display: none; }
     #problem { color: #f88; white-space: pre-wrap; text-align: left; }
     #others a { color: #9cf; margin: 0 .4rem; }
-    /* The licences of what draws the editors. */
+    /* The licences of the game and editors. */
     #drawn { font-size: 13px; }
     #drawn a { color: inherit; }
-    body:not(.editor) #drawn { display: none; }
+    body:not(.editor) #drawn span { display: none; }
     #not-kept {
       position: fixed; left: .5rem; bottom: .5rem; padding: .4rem .8rem;
       background: #800; color: #fff; font-size: 13px;
@@ -67,8 +67,8 @@
     <input id="picker" type="file" webkitdirectory>
     <input id="pack-picker" type="file" webkitdirectory>
     <p id="others"></p>
-    <p id="drawn">Drawn with <a href="licences/Dear%20ImGui.txt">Dear ImGui</a>
-      in <a href="licences/Source%20Sans%203.txt">Source Sans 3</a></p>
+    <p id="drawn">Settings with <a href="licences/toml++.txt">toml++</a><span><br>Drawn with <a href="licences/Dear%20ImGui.txt">Dear ImGui</a>
+      in <a href="licences/Source%20Sans%203.txt">Source Sans 3</a></span></p>
   </div>
   <div id="not-kept" hidden></div>
   <div id="loading"></div>

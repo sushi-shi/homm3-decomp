@@ -54,7 +54,8 @@ The path is the installed game's folder, the one with `Data`, `Maps` and `MP3`.
 It is remembered, so the next time you can leave it out. In a checkout of this
 branch, `nix run .#play` does the same. The first start builds the game.
 
-Saved games and settings are in `~/.local/share/homm3`. When something goes
+Saved games and [`settings.toml`](docs/formats/settings.md#game-settings)
+are in `~/.local/share/homm3`. When something goes
 wrong, the newest folder in `~/.local/share/homm3/sessions` has a log, a
 recording of what you did and, after a crash, the last picture. Please attach it
 to your report. `--replay <that folder>` in place of the path plays it again.
@@ -72,9 +73,9 @@ Build the program on Linux or in WSL, with Nix:
 nix build github:sushi-shi/homm3-decomp/new-world#windows
 ```
 
-Copy `result/bin/Heroes III.exe` to your computer with Windows, for example into
-the folder of your game, and start it. It needs Windows 10 (version 1903) or
-newer and no other file. It does not replace the original `HEROES3.EXE`. If it
+Copy `result/bin/Heroes III.exe` and the `licences` folder beside it
+to your computer with Windows. Start the program on Windows 10 (version 1903)
+or newer. It does not replace the original `HEROES3.EXE`. If it
 does not find your game, it asks for the folder. Saved games, settings and
 recorded sessions are in `%APPDATA%\homm3`.
 [More about the Windows version](docs/porting.md#windows)
@@ -156,7 +157,7 @@ A map can carry its texts in several languages.
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html` with the editors' pages, and their tests |
-| `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
+| `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe` and its `licences` folder |
 | `nix run .#map-editor` | Linux: builds and starts the [map editor](docs/editors.md#the-map-editor) |
 | `nix run .#campaign-editor` | Linux: builds and starts the [campaign editor](docs/editors.md#the-campaign-editor) |
 | `nix run .` or `nix run . -- all` | The game and the editors for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |

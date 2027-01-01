@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_CODEPAGES_H
 #define HOMM3_PLATFORM_CODEPAGES_H
 
+#include <string>
+
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
 
@@ -74,6 +76,22 @@ const CodePage kCodePages[] = {
 // The page of the language that the player's system is set to, 1252 for one
 // that needs none of the others.
 i32 PLATFORM_CALL systemCodePage();
+
+// Append a character from a game code page to UTF-8 text.
+inline void appendUtf8(std::string& utf8, u32 character)
+{
+    // The code pages have no character beyond three bytes.
+    if (character < 0x80) {
+        utf8 += static_cast<char>(character);
+    } else if (character < 0x800) {
+        utf8 += static_cast<char>(0xC0 | character >> 6);
+        utf8 += static_cast<char>(0x80 | (character & 0x3F));
+    } else {
+        utf8 += static_cast<char>(0xE0 | character >> 12);
+        utf8 += static_cast<char>(0x80 | (character >> 6 & 0x3F));
+        utf8 += static_cast<char>(0x80 | (character & 0x3F));
+    }
+}
 
 // The Unicode character of a byte, or 0.
 inline u32 characterOfByte(i32 codePage, u8 byte)

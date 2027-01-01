@@ -32,9 +32,6 @@ typedef u64 TMark;
 // 64-bit FNV-1a, as tools/map_text.py has it.
 TMark markOf(const char* text, u32 length);
 
-// The player's choices of a code page, by the names of the files.
-extern const char* const kChoicesKey;
-
 std::string lowerCase(const std::string& text);
 bool startsWith(const std::string& text, const char* beginning);
 bool readWhole(const std::string& path, std::string& data);

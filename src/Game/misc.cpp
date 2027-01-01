@@ -15,16 +15,18 @@
 #include "smackmgr.h"
 #include "systemoptionswindow.h"
 #include "terrain.h"
-#include "text_compare.h"
+#include "charset.h"
+#include "codepage.h"
 #include "wingraph.h"
 #include "Platform/Clock.h"
+#include "Platform/CodePages.h"
+#include "Platform/Keyboard.h"
 #include "Platform/Random.h"
 #include "Platform/Settings.h"
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
 #include "language.h"
 
-static void ReadPrefsFromRegistry();
 void SetDefaultSystemOptions();
 
 // In network games use the clock for local effects such as creature
@@ -156,79 +158,50 @@ void CheckConfigFile()
         GenerateUniqueSystemID();
 }
 
-// Setting names shared by the preference reader and writer.
-static const char* const g_prefRegKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0";
-static const char* const g_prefWalkSpeed =
-    "Walk Speed";
-static const char* const g_prefComputerWalkSpeed =
-    "Computer Walk Speed";
-static const char* const g_prefMusicVolume =
-    "Music Volume";
-static const char* const g_prefSoundVolume =
-    "Sound Volume";
-static const char* const g_prefAutosave =
-    "Autosave";
-static const char* const g_prefShowRoute =
-    "Show Route";
-static const char* const g_prefMoveReminder =
-    "Move Reminder";
-static const char* const g_prefQuickCombat =
-    "Quick Combat";
-static const char* const g_prefVideoSubtitles =
-    "Video Subtitles";
-static const char* const g_prefTownOutlines =
-    "Town Outlines";
-static const char* const g_prefAnimateSpellBook =
-    "Animate SpellBook";
-static const char* const g_prefWindowScrollSpeed =
-    "Window Scroll Speed";
-static const char* const g_prefBlackoutComputer =
-    "Blackout Computer";
-static const char* const g_prefLastMusicVolume =
-    "Last Music Volume";
-static const char* const g_prefLastSoundVolume =
-    "Last Sound Volume";
-static const char* const g_prefBinkVideo =
-    "Bink Video";
-static const char* const g_prefFirstTime =
-    "First Time";
-static const char* const g_prefTestDecomp =
-    "Test Decomp";
-static const char* const g_prefTestRead =
-    "Test Read";
-static const char* const g_prefTestBlit =
-    "Test Blit";
-static const char* const g_prefShowCombatGrid =
-    "Show Combat Grid";
-static const char* const g_prefShowCombatMouseHex =
-    "Show Combat Mouse Hex";
-static const char* const g_prefCombatShadeLevel =
-    "Combat Shade Level";
-static const char* const g_prefCombatArmyInfoLevel =
-    "Combat Army Info Level";
-static const char* const g_prefCombatSpeed =
-    "Combat Speed";
-static const char* const g_prefCombatAutoCreatures =
-    "Combat Auto Creatures";
-static const char* const g_prefCombatAutoSpells =
-    "Combat Auto Spells";
-static const char* const g_prefCombatCatapult =
-    "Combat Catapult";
-static const char* const g_prefCombatBallista =
-    "Combat Ballista";
-static const char* const g_prefCombatFirstAidTent =
-    "Combat First Aid Tent";
-static const char* const g_prefNetworkDefaultName =
-    "Network Default Name";
-static const char* const g_prefMainGameFullScreen =
-    "Main Game Full Screen";
-static const char* const g_prefAppPath =
-    "AppPath";
-static const char* const g_prefUniqueSystemId =
-    "Unique System ID";
-static const char* const g_prefShowIntro =
-    "Show Intro";
+// The same fields serve the options dialogs and settings.toml. The game
+// holds switches in integers, but the file uses TOML booleans.
+struct Preference {
+    const char* section;
+    const char* name;
+    i32& value;
+};
+
+static const Preference kNumbers[] = {
+    { "audio", "music_volume", gConfig.musicOn },
+    { "audio", "sound_volume", gConfig.soundOn },
+    { "adventure", "hero_speed", gConfig.walkSpeed[1] },
+    { "adventure", "enemy_speed", gConfig.walkSpeed[0] },
+    { "adventure", "scroll_speed", gConfig.WindowScrollSpeed },
+    { "combat", "army_info", gConfig.iCombatViewArmy },
+    { "combat", "speed", gConfig.iCombatSpeed },
+    { "benchmark", "decompress", giTestDecomp },
+    { "benchmark", "read", giTestRead },
+    { "benchmark", "blit", giTestBlit },
+};
+
+static const Preference kFlags[] = {
+    { "game", "first_run", gbFirstTimeThrough },
+    { "game", "autosave", gConfig.AutoSave },
+    { "display", "fullscreen", gConfig.wc.bFullScreen },
+    { "display", "video_subtitles", gConfig.VideoSubtitles },
+    { "display", "prefer_bink", gConfig.PreferBink },
+    { "display", "animate_spellbook", gConfig.AnimateSpellBook },
+    { "display", "town_outlines", gConfig.TownOutlines },
+    { "adventure", "show_route", gConfig.ShowRoute },
+    { "adventure", "move_reminder", gConfig.MoveReminder },
+    { "adventure", "quick_combat", gConfig.QuickCombat },
+    { "adventure", "blackout_computer", gConfig.BlackoutComputer },
+    { "combat", "show_grid", gConfig.bCombatShowEntireGrid },
+    { "combat", "show_mouse_hex", gConfig.bCombatShowMouseHex },
+    { "combat", "shade_grid", gConfig.iCombatGridLevel },
+    { "combat", "auto_creatures", gConfig.AutoCreatures },
+    { "combat", "auto_spells", gConfig.AutoSpells },
+    { "combat", "auto_catapult", gConfig.AutoCatapult },
+    { "combat", "auto_ballista", gConfig.AutoBallista },
+    { "combat", "auto_first_aid_tent", gConfig.AutoFirstAidTent },
+};
+
+static char gameFolder[351];
 
 void SetGameDefaults()
 {
@@ -239,20 +212,7 @@ void SetGameDefaults()
     gConfig.AutoSave = 1;
     gConfig.BlackoutComputer = 0;
     gConfig.wc.bFullScreen = 1;
-    gbFirstTimeThrough = 1;
     strcpy(gConfig.cNetName, language::Tr("player.default_name"));
-    GenerateUniqueSystemID();
-    gConfig.bFirstInstall = 0;
-
-    platform::currentFolder(gcRegAppPath, sizeof(gcRegAppPath));
-    strcat(gcRegAppPath,
-        "\\");
-
-    platform::Settings key = NULL;
-    if (platform::openSettings(g_prefRegKey, &key)) {
-        platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
-        platform::closeSettings(key);
-    }
 }
 
 void SetDefaultSystemOptions()
@@ -283,162 +243,104 @@ void SetDefaultCombatOptions()
     gConfig.AutoFirstAidTent = 1;
 }
 
-// Save the default value when the setting does not exist.
-static u32 readRegistryDword(platform::Settings key, const char* name,
-                             u32 defaultValue)
+// A name can come from an earlier language. Keep its original spelling
+// in the file until the player changes it.
+static std::string savedPlayerName;
+
+static bool readName(const std::string& name, i32 page)
 {
-    u32 value;
-    u32 size = sizeof(value);
-    if (!platform::readSetting(key, name, &value, &size)) {
-        value = defaultValue;
-        platform::writeNumber(key, name, &value);
-    }
-    return value;
-}
-
-// The first music volume query checks whether preferences exist at all.
-// If it fails, install the defaults. Otherwise reread it with the other
-// settings, reusing cbData for values of the same size.
-static void ReadPrefsFromRegistry()
-{
-    platform::Settings key;
-    u32 cbData;
-    char appPath[260];
-
-    if (platform::createSettings(g_prefRegKey, &key)) {
-        giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
-
-        cbData = 4;
-        if (!platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
-            memset(&gConfig, 0, sizeof(gConfig));
-            SetGameDefaults();
-            platform::closeSettings(key);
-            WritePrefs();
-            return;
-        }
-
-        platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData);
-        platform::readSetting(key, g_prefSoundVolume, &gConfig.soundOn, &cbData);
-        platform::readSetting(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume, &cbData);
-        platform::readSetting(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume, &cbData);
-        platform::readSetting(key, g_prefWalkSpeed, &gConfig.walkSpeed[1], &cbData);
-        platform::readSetting(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0], &cbData);
-        platform::readSetting(key, g_prefShowRoute, &gConfig.ShowRoute, &cbData);
-        platform::readSetting(key, g_prefMoveReminder, &gConfig.MoveReminder, &cbData);
-        platform::readSetting(key, g_prefQuickCombat, &gConfig.QuickCombat, &cbData);
-        platform::readSetting(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles, &cbData);
-        platform::readSetting(key, g_prefTownOutlines, &gConfig.TownOutlines, &cbData);
-        platform::readSetting(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook, &cbData);
-        platform::readSetting(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed, &cbData);
-        platform::readSetting(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer, &cbData);
-        platform::readSetting(key, g_prefFirstTime, &gbFirstTimeThrough, &cbData);
-        platform::readSetting(key, g_prefTestDecomp, &giTestDecomp, &cbData);
-        platform::readSetting(key, g_prefTestRead, &giTestRead, &cbData);
-        platform::readSetting(key, g_prefTestBlit, &giTestBlit, &cbData);
-        platform::readSetting(key, g_prefBinkVideo, &gConfig.PreferBink, &cbData);
-
-        cbData = 4;
-        platform::readSetting(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, &cbData);
-        gConfig.cUniqueSystemID[3] = 0;
-        // Retail bug: the game accepted up to 31 bytes from the registry
-        // even though player names have room for only 20 characters.
-        cbData = kNetworkNameReadBytes;
-        platform::readSetting(key, g_prefNetworkDefaultName, gConfig.cNetName, &cbData);
+    std::string bytes;
+    const char* at = name.c_str();
+    while (*at) {
+        char encoded[platform::kCharacterBytes];
+        const i32 count = platform::encodeCharacter(codepage::nextCharacter(at), page, encoded);
+        if (!count)
+            return false;
 #if HOMM3_FIX_BUGS
-        gConfig.cNetName[kMaxPlayerNameLength] = '\0';
+        if (bytes.size() + count > kMaxPlayerNameLength)
+            break;
 #else
-        gConfig.cNetName[kNetworkNameReadBytes] = '\0';
+        if (bytes.size() + count >= kNetworkNameReadBytes)
+            return false;
 #endif
-        cbData = 4;
-        platform::readSetting(key, g_prefAutosave, &gConfig.AutoSave, &cbData);
-        platform::readSetting(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid, &cbData);
-        platform::readSetting(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex, &cbData);
-        platform::readSetting(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel, &cbData);
-        platform::readSetting(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy, &cbData);
-        platform::readSetting(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures, &cbData);
-        platform::readSetting(key, g_prefCombatAutoSpells, &gConfig.AutoSpells, &cbData);
-        platform::readSetting(key, g_prefCombatCatapult, &gConfig.AutoCatapult, &cbData);
-        platform::readSetting(key, g_prefCombatBallista, &gConfig.AutoBallista, &cbData);
-        platform::readSetting(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent, &cbData);
-        platform::readSetting(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
-        platform::readSetting(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
-
-        // The game reads at most 350 bytes into the 351-byte path buffer.
-        cbData = sizeof(gcRegAppPath) - 1;
-        platform::currentFolder(appPath, sizeof(appPath));
-        strcat(appPath, "\\");
-        if (!platform::readSetting(key, g_prefAppPath, gcRegAppPath, &cbData) ||
-                compareIgnoringCase(gcRegAppPath, appPath) != 0) {
-            strcpy(gcRegAppPath, appPath);
-            platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
-        }
-
-        platform::closeSettings(key);
+        bytes.append(encoded, count);
     }
-    CheckConfigFile();
+    strcpy(gConfig.cNetName, bytes.c_str());
+    return true;
 }
 
-// Name the three network transfer files using the local system ID.
+// The selected language's keyboard and double-byte character set are
+// available only after language::Startup.
+void ReadPlayerName()
+{
+    auto& settings = platform::gameSettings();
+    const auto name = settings.text("network", "player_name", gConfig.cNetName);
+    if (!readName(name, language::CodePage())) {
+        for (const auto& page : platform::kCodePages)
+            if (readName(name, page.number))
+                break;
+    }
+    savedPlayerName = gConfig.cNetName;
+    settings.setText("network", "player_name", name);
+}
+
+static std::string playerNameUtf8()
+{
+    std::string name;
+    for (const char* at = gConfig.cNetName; *at;) {
+        const u8 first = static_cast<u8>(*at);
+        const i32 length = first >= 0x81 ? CharacterSet::length(at) : 1;
+        const u32 letter = length == 2
+            ? CharacterSet::selected()->unicode(first << 8 | static_cast<u8>(at[1]))
+            : platform::characterOfByte(language::CodePage(), first);
+        platform::appendUtf8(name, letter ? letter : first);
+        at += length;
+    }
+    return name;
+}
+
 void ReadPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
-    ReadPrefsFromRegistry();
-    sprintf(gConfig.cCurRemoteReceive,
-        "RMT%sRC.BIN",
-        gConfig.cUniqueSystemID);
-    sprintf(gConfig.cRemoteReceiveDiff,
-        "RMT%sRD.BIN",
-        gConfig.cUniqueSystemID);
-    sprintf(gConfig.cCurRemoteSend,
-        "RMT%sSC.BIN",
-        gConfig.cUniqueSystemID);
-    WritePrefsToRegistry();
-}
+    SetGameDefaults();
+    platform::currentFolder(gameFolder, sizeof(gameFolder));
+    auto& settings = platform::gameSettings();
+    gbFirstTimeThrough = settings.empty();
+    for (const auto& pref : kNumbers)
+        pref.value = settings.number(pref.section, pref.name).value_or(pref.value);
+    for (const auto& pref : kFlags)
+        pref.value = settings.flag(pref.section, pref.name, pref.value != 0);
 
-void WritePrefsToRegistry()
-{
-    platform::Settings key = NULL;
-    if (platform::openSettings(g_prefRegKey, &key)) {
-        platform::writeNumber(key, g_prefMusicVolume, &gConfig.musicOn);
-        platform::writeNumber(key, g_prefSoundVolume, &gConfig.soundOn);
-        platform::writeNumber(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume);
-        platform::writeNumber(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume);
-        platform::writeNumber(key, g_prefWalkSpeed, &gConfig.walkSpeed[1]);
-        platform::writeNumber(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0]);
-        platform::writeNumber(key, g_prefShowRoute, &gConfig.ShowRoute);
-        platform::writeNumber(key, g_prefMoveReminder, &gConfig.MoveReminder);
-        platform::writeNumber(key, g_prefQuickCombat, &gConfig.QuickCombat);
-        platform::writeNumber(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles);
-        platform::writeNumber(key, g_prefTownOutlines, &gConfig.TownOutlines);
-        platform::writeNumber(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook);
-        platform::writeNumber(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed);
-        platform::writeNumber(key, g_prefBinkVideo, &gConfig.PreferBink);
-        platform::writeNumber(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer);
-        platform::writeNumber(key, g_prefFirstTime, &gbFirstTimeThrough);
-        platform::writeNumber(key, g_prefTestDecomp, &giTestDecomp);
-        platform::writeNumber(key, g_prefTestRead, &giTestRead);
-        platform::writeNumber(key, g_prefTestBlit, &giTestBlit);
-        platform::writeText(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
-        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName, kNetworkNameBytes);
-        platform::writeNumber(key, g_prefAutosave, &gConfig.AutoSave);
-        platform::writeNumber(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid);
-        platform::writeNumber(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex);
-        platform::writeNumber(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel);
-        platform::writeNumber(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy);
-        platform::writeNumber(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures);
-        platform::writeNumber(key, g_prefCombatAutoSpells, &gConfig.AutoSpells);
-        platform::writeNumber(key, g_prefCombatCatapult, &gConfig.AutoCatapult);
-        platform::writeNumber(key, g_prefCombatBallista, &gConfig.AutoBallista);
-        platform::writeNumber(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent);
-        platform::writeNumber(key, g_prefCombatSpeed, &gConfig.iCombatSpeed);
-        platform::writeNumber(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen);
-        platform::closeSettings(key);
-    }
+    // /i overrides the intro for this run alone.
+    giShowIntro = settings.flag("game", "show_intro", true);
+    settings.setFlag("game", "show_intro", giShowIntro != 0);
+    settings.setText("game", "language", settings.text("game", "language"));
+
+    const std::string id = settings.text("network", "system_id");
+    if (id.size() == 3 && id[0] >= 'A' && id[0] <= 'Z'
+            && id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == std::string::npos)
+        strcpy(gConfig.cUniqueSystemID, id.c_str());
+    CheckConfigFile();
+
+    // Name the three network transfer files using the local system ID.
+    sprintf(gConfig.cCurRemoteReceive, "RMT%sRC.BIN", gConfig.cUniqueSystemID);
+    sprintf(gConfig.cRemoteReceiveDiff, "RMT%sRD.BIN", gConfig.cUniqueSystemID);
+    sprintf(gConfig.cCurRemoteSend, "RMT%sSC.BIN", gConfig.cUniqueSystemID);
 }
 
 void WritePrefs()
 {
-    WritePrefsToRegistry();
+    auto& settings = platform::gameSettings();
+    for (const auto& pref : kNumbers)
+        settings.setNumber(pref.section, pref.name, pref.value);
+    for (const auto& pref : kFlags)
+        settings.setFlag(pref.section, pref.name, pref.value != 0);
+    settings.setText("network", "system_id", gConfig.cUniqueSystemID);
+    if (gConfig.cNetName != savedPlayerName) {
+        settings.setText("network", "player_name", playerNameUtf8());
+        savedPlayerName = gConfig.cNetName;
+    }
+    settings.save();
 }
 
 EInstallation FindInstallation()
@@ -447,7 +349,7 @@ EInstallation FindInstallation()
     strcpy(gText, "DATA\\H3BITMAP.LOD");
     file = platform::openDescriptor(gText);
     if (file == -1) {
-        if (!platform::changeFolder(gcRegAppPath))
+        if (!platform::changeFolder(gameFolder))
             return INSTALLATION_DIRECTORY_MISSING;
         file = platform::openDescriptor(gText);
         if (file == -1)

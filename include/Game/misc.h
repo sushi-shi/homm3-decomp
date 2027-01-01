@@ -15,7 +15,7 @@ void CheckConfigFile();
 void SetGameDefaults();
 void SetDefaultCombatOptions();
 void ReadPrefs();
-void WritePrefsToRegistry();
+void ReadPlayerName();
 void WritePrefs();
 std::string format_string(const char* format, ...);
 u32 get_available_disk_space();
@@ -29,9 +29,6 @@ enum EInstallation {
 };
 EInstallation FindInstallation();
 
-// The settings keep 350 bytes of the game directory. The current directory
-// buffer has room for one more byte.
-extern char gcRegAppPath[351];
 extern i32 giShowIntro;
 
 i32 FileSize(char* filename);

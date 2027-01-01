@@ -1,6 +1,4 @@
-// The files that either editor opened or saved last, the newest first. They are
-// kept with the game's settings (Platform/Settings.h), under the key and the
-// names that the original editors have in the registry: "File1" to "File4".
+// The four files an editor opened or saved last, newest first.
 #ifndef HOMM3_EDITOR_RECENTFILES_H
 #define HOMM3_EDITOR_RECENTFILES_H
 
@@ -8,6 +6,10 @@
 #include <vector>
 
 #include "fixed_ints.h"
+
+namespace platform {
+class Settings;
+}
 
 namespace dialogs {
 struct CommandState;
@@ -17,7 +19,7 @@ class TRecentFiles {
 public:
     enum { kMaxFiles = 4 };
 
-    explicit TRecentFiles(const std::string& key);
+    explicit TRecentFiles(platform::Settings& settings);
 
     // Game paths (Platform/File.h).
     const std::vector<std::string>& getFiles() const { return _m_files; }
@@ -37,7 +39,7 @@ private:
     void _erase(const std::string& pathName);
     void _write() const;
 
-    std::string _m_key;
+    platform::Settings& _m_settings;
     std::vector<std::string> _m_files;
 };
 

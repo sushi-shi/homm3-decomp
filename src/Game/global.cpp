@@ -223,7 +223,6 @@ bool gbRetreatWin;
 palette* gPalette;
 // The kingdom overview returns the requested action and its argument.
 i32 giOverviewReturnAction;
-char gcRegAppPath[351];
 i32 giOverviewReturnActionExtra;
 char gcTCPName[21];
 // ReadPrefs zeroes this complete object.

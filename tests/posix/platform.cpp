@@ -280,6 +280,9 @@ void checkUtf8Names()
     check(utf8Name(nameFromUtf8(map)) == map, "a map with a Russian name");
     check(nameFromUtf8("\u00e9.h3m") == "\xe9.h3m" && utf8Name("\xe9.h3m") == "\u00e9.h3m",
           "a map with a French name");
+    check(platform::fileNameForText("Grün.h3m") == "Grün.h3m"
+              && platform::fileNameForText("\xe9.h3m") == "é.h3m",
+          "a UTF-8 filename or a name in single bytes can be a TOML key");
     for (i32 first = 1; first < 256; ++first) {
         for (i32 second = 1; second < 256; ++second) {
             const std::string name = { static_cast<char>(first), static_cast<char>(second), 'a' };
@@ -453,6 +456,71 @@ void checkRussianName()
     std::filesystem::remove_all(folder);
 }
 
+void checkSettings(const std::string& folder)
+{
+    const std::string path = folder + "settings.toml";
+    writeFile(path,
+              "# A file edited by hand\n"
+              "[audio]\nmusic_volume = 3\nsound_volume = 4294967296\n"
+              "[display]\nfullscreen = false\nsubtitles = 1\n"
+              "[network]\nplayer_name = 'Игрок'\n"
+              "[other]\nuntouched = -7\n");
+    auto& game = platform::gameSettings();
+    check(game.number("audio", "music_volume") == 3 && !game.number("audio", "sound_volume")
+              && !game.number("audio", "absent") && !game.number("display", "fullscreen"),
+          "only integers in the game's range are read as numbers");
+    check(!game.flag("display", "fullscreen", true) && !game.flag("display", "subtitles", false)
+              && game.text("network", "player_name") == "Игрок",
+          "TOML switches and UTF-8 player names");
+
+    game.setNumber("audio", "music_volume", 7);
+    game.setFlag("display", "fullscreen", true);
+    game.setNumber("map_code_pages", "a.b.h3m", 1251);
+    check(game.number("audio", "music_volume") == 7
+              && platform::Settings("settings.toml").number("audio", "music_volume") == 3,
+          "all changes stay in memory until the save");
+    check(game.save(), "save a group of settings");
+    platform::Settings next("settings.toml");
+    check(next.number("audio", "music_volume") == 7 && next.flag("display", "fullscreen", false)
+              && next.number("map_code_pages", "a.b.h3m") == 1251 && next.number("other", "untouched") == -7,
+          "the next run sees the whole group, literal map names and unrelated settings");
+
+    // Block the temporary file. Saving the same settings needs no write.
+    std::filesystem::create_directory(path + ".new");
+    game.setNumber("audio", "music_volume", 7);
+    game.setFlag("display", "fullscreen", true);
+    check(game.save(), "unchanged settings skip the write");
+    game.setNumber("audio", "music_volume", 9);
+    check(!game.save() && platform::Settings("settings.toml").number("audio", "music_volume") == 7,
+          "a failed replacement keeps the last complete file");
+    std::filesystem::remove(path + ".new");
+    check(game.save() && platform::Settings("settings.toml").number("audio", "music_volume") == 9,
+          "the next save retries a failed write");
+
+    const std::vector<std::string> maps = { "Maps\\Gem.h3m", "/Maps/Grün \"1\".h3m" };
+    auto& editor = platform::mapEditorSettings();
+    auto& campaign = platform::campaignEditorSettings();
+    check(editor.empty() && campaign.empty(), "no editor settings yet");
+    editor.setStrings("files", "recent", maps);
+    editor.setNumber("window", "left", -1200);
+    campaign.setStrings("files", "recent", { "Maps/Queen.h3c" });
+    check(editor.save() && campaign.save(), "each editor saves its own settings");
+    platform::Settings opened("map-editor.toml");
+    check(opened.strings("files", "recent") == maps && opened.number("window", "left") == -1200
+              && platform::Settings("campaign-editor.toml").strings("files", "recent")
+                  == std::vector<std::string>{ "Maps/Queen.h3c" }
+              && platform::Settings("settings.toml").number("audio", "music_volume") == 9,
+          "both recent file lists and the game survive independent saves");
+
+    writeFile(path, "[unfinished\n");
+    platform::Settings broken("settings.toml");
+    broken.setNumber("audio", "music_volume", 5);
+    check(!broken.save(), "a parse error prevents writing defaults over a broken file");
+    std::ifstream file(path, std::ios::binary);
+    std::string line;
+    check(std::getline(file, line) && line == "[unfinished", "the player can still fix that file");
+}
+
 // An editor gets paths from the system's dialogs, and agrees with a second one
 // who writes a file.
 void checkEditorStart()
@@ -486,21 +554,7 @@ void checkEditorStart()
     check(platform::holdFile("held.lock") && std::filesystem::exists(root + "/player/held.lock"), "a file is held");
     check(!platform::holdFile("held.lock"), "only once");
 
-    // The game has its settings in the same file as the editor.
-    platform::Settings settings;
-    u32 number = 5;
-    u32 size = sizeof(number);
-    platform::createSettings("Editor", &settings);
-    platform::writeNumber(settings, "Zoom", &number);
-    writeFile(root + "/player/registry.reg",
-              "REGEDIT4\r\n\r\n[HKEY_LOCAL_MACHINE\\Game]\r\n\"Music Volume\"=dword:00000003\r\n");
-    platform::writeNumber(settings, "Zoom", &number);
-    platform::closeSettings(settings);
-    const bool isThere = platform::openSettingsToRead("Game", &settings);
-    check(isThere && platform::readSetting(settings, "Music Volume", &number, &size) && number == 3,
-          "a setting that another program wrote meanwhile stays");
-    if (isThere)
-        platform::closeSettings(settings);
+    checkSettings(root + "/player/");
     platform::host::shutdown();
     // Windows keeps the held file until the program ends.
     std::error_code error;

@@ -410,6 +410,8 @@ i32 EarlySetup()
     gpGame->worldMap.read_base_types();
     AI_initialize();
     language::Startup();
+    ReadPlayerName();
+    WritePrefs();  // Save any defaults and corrections before command-line overrides.
     if (!InterpretCommandLine())
         return 1;
     g_installation = FindInstallation();

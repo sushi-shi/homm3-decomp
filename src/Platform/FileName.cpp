@@ -1,5 +1,7 @@
 #include "FileName.h"
 
+#include "Platform/File.h"
+
 #include "fixed_ints.h"
 
 #include <algorithm>
@@ -40,13 +42,8 @@ bool allBytes(const std::u32string& characters)
                        [](char32_t character) { return character < 0x100; });
 }
 
-}
-
-std::string platform::files::utf8Name(const std::string& gameName)
+std::string bytesAsUtf8(const std::string& gameName)
 {
-    const std::optional<std::u32string> characters = charactersOf(gameName);
-    if (characters && !allBytes(*characters))
-        return gameName;
     std::string name;
     for (char letter : gameName) {
         const std::uint8_t byte = static_cast<std::uint8_t>(letter);
@@ -58,6 +55,19 @@ std::string platform::files::utf8Name(const std::string& gameName)
         }
     }
     return name;
+}
+
+}
+
+std::string platform::fileNameForText(const std::string& name)
+{
+    return charactersOf(name) ? name : bytesAsUtf8(name);
+}
+
+std::string platform::files::utf8Name(const std::string& gameName)
+{
+    const auto characters = charactersOf(gameName);
+    return characters && !allBytes(*characters) ? gameName : bytesAsUtf8(gameName);
 }
 
 std::string platform::files::nameFromUtf8(const std::string& hostName)

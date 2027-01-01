@@ -113,6 +113,12 @@ target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/in
 target_link_libraries(homm3_compare_saves PRIVATE zlib)
 homm3_port_cpp(homm3_compare_saves)
 
+# A settings change survives a forced stop before the game exits.
+add_test(NAME settings
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/settings.py"
+          "$<TARGET_FILE:Heroes3>" "${HOMM3_DATA}")
+set_tests_properties(settings PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
 # The game on an installed copy, driven by the replays in replay/. It
 # takes a few minutes of the processor's time and none of a display.
 add_test(NAME gameplay

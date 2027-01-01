@@ -5,21 +5,6 @@
 namespace dialogs {
 namespace {
 
-void append(std::string& utf8, u32 character)
-{
-    // The code pages have no character beyond three bytes.
-    if (character < 0x80) {
-        utf8 += static_cast<char>(character);
-    } else if (character < 0x800) {
-        utf8 += static_cast<char>(0xC0 | character >> 6);
-        utf8 += static_cast<char>(0x80 | (character & 0x3F));
-    } else {
-        utf8 += static_cast<char>(0xE0 | character >> 12);
-        utf8 += static_cast<char>(0x80 | (character >> 6 & 0x3F));
-        utf8 += static_cast<char>(0x80 | (character & 0x3F));
-    }
-}
-
 // How many bytes the character at a place has, 0 if they are none.
 size_t lengthAt(const std::string& utf8, size_t place)
 {
@@ -40,7 +25,7 @@ std::string toUtf8(const std::string& text, i32 codePage)
     std::string utf8;
     for (char byte : text) {
         const u32 character = platform::characterOfByte(codePage, static_cast<u8>(byte));
-        append(utf8, character ? character : static_cast<u8>(byte));
+        platform::appendUtf8(utf8, character ? character : static_cast<u8>(byte));
     }
     return utf8;
 }

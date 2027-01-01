@@ -104,11 +104,6 @@ const i32 kPackFormat = 5;
 // installer gives its language.
 const char* const kEnglishName = "English";
 
-// The registry value of the game's settings that names the pack folder.
-const char* const kSettingsKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0";
-const char* const kSettingsValue = "Language";
-
 std::string g_languagesFolder;
 std::vector<TLanguagePack> g_packs;
 i32 g_current = 0;
@@ -371,32 +366,6 @@ void findPacks()
         readSmallerFonts(pack, settings);
         g_packs.push_back(pack);
     }
-}
-
-std::string savedLanguage()
-{
-    std::string result;
-    platform::Settings key;
-    if (!platform::openSettingsToRead(kSettingsKey, &key))
-        return result;
-    char value[260];
-    u32 size = sizeof(value) - 1;
-    if (platform::settingIsText(key, kSettingsValue)
-            && platform::readSetting(key, kSettingsValue, value, &size)) {
-        value[size < sizeof(value) ? size : sizeof(value) - 1] = 0;
-        result = value;
-    }
-    platform::closeSettings(key);
-    return result;
-}
-
-void saveLanguage(const std::string& folder)
-{
-    platform::Settings key;
-    if (!platform::createSettings(kSettingsKey, &key))
-        return;
-    platform::writeText(key, kSettingsValue, folder.c_str(), folder.size() + 1);
-    platform::closeSettings(key);
 }
 
 // Point every table that holds text at the selected language. Each traits
@@ -687,7 +656,9 @@ bool Select(i32 index)
         return index == g_current;
     if (!selectPack(index))
         return false;
-    saveLanguage(index > 0 ? g_packs[index - 1].folder : std::string());
+    auto& settings = platform::gameSettings();
+    settings.setText("game", "language", index > 0 ? g_packs[index - 1].folder : std::string());
+    settings.save();
     return true;
 }
 
@@ -697,7 +668,7 @@ void ReadSettings()
     CharacterSet::useSets(CharactersOf);
     font::UseForeign(foreignFont);
     font::Watch(watchText);
-    std::string saved = savedLanguage();
+    const std::string saved = platform::gameSettings().text("game", "language");
     if (saved.empty())
         return;
     for (u32 i = 0; i < g_packs.size(); i++) {

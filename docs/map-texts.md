@@ -162,7 +162,7 @@ order:
 2. the page the player chose. Under the title of a scenario whose text
    has letters outside ASCII, a button shows the page with some of its letters
    (`1251  Абв`); each press shows the next one. The choice is kept for the
-   file's name, in the settings under `MapCodePages`;
+   file's name in `[map_code_pages]` in `settings.toml`;
 3. the page that the letters point to ([codepage.cpp](../src/ResourceManager/codepage.cpp)):
    the character pairs of a Chinese page, runs of Cyrillic letters, the
    letters that only Polish or only Czech has, or those of Western Europe;

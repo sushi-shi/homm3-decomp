@@ -1,6 +1,6 @@
 // The editor's saved settings. Each setting is a file-local value exported
-// as a const reference and changed through its setter; load and save keep
-// them with the game's own settings (Platform/Settings.h).
+// as a const reference and changed through its setter. The editor saves
+// them in map-editor.toml.
 #ifndef HOMM3_EDITOR_OPTIONS_H
 #define HOMM3_EDITOR_OPTIONS_H
 

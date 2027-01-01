@@ -4,10 +4,10 @@
 #include "fixed_ints.h"
 #include "playercount.h"
 
-// ReadPrefs clears the whole configuration before loading the registry
-// values. The options dialog and the registry reader share this record.
+// ReadPrefs initializes the configuration before applying settings.toml.
+// The options dialogs and the preference reader share this record.
 struct windowConfig {
-    i32 bFullScreen;                // "Main Game Full Screen"
+    i32 bFullScreen;
 };
 
 enum ECombatSpeed {
@@ -30,31 +30,31 @@ const i32 kNetworkNameReadBytes = 31;
 
 struct configStruct {
     // Animation indexes this pair by whether the moving hero is human.
-    i32 walkSpeed[2];               // "Computer Walk Speed", "Walk Speed"
-    i32 musicOn;                    // "Music Volume"
-    i32 soundOn;                    // "Sound Volume"
-    i32 lastMusicVolume;            // "Last Music Volume"
-    i32 lastSoundVolume;            // "Last Sound Volume"
-    i32 AutoSave;                   // "Autosave"
-    i32 ShowRoute;                  // "Show Route"
-    i32 MoveReminder;               // "Move Reminder"
-    i32 QuickCombat;                // "Quick Combat"
-    i32 VideoSubtitles;             // "Video Subtitles"
-    i32 TownOutlines;               // "Town Outlines"
-    i32 AnimateSpellBook;           // "Animate SpellBook"
-    i32 WindowScrollSpeed;          // "Window Scroll Speed"
-    i32 BlackoutComputer;           // "Blackout Computer"
-    i32 AutoCreatures;              // "Combat Auto Creatures"
-    i32 AutoSpells;                 // "Combat Auto Spells"
-    i32 AutoCatapult;               // "Combat Catapult"
-    i32 AutoBallista;               // "Combat Ballista"
-    i32 AutoFirstAidTent;           // "Combat First Aid Tent"
-    i32 PreferBink;                 // "Bink Video"
+    i32 walkSpeed[2];
+    i32 musicOn;
+    i32 soundOn;
+    i32 lastMusicVolume;
+    i32 lastSoundVolume;
+    i32 AutoSave;
+    i32 ShowRoute;
+    i32 MoveReminder;
+    i32 QuickCombat;
+    i32 VideoSubtitles;
+    i32 TownOutlines;
+    i32 AnimateSpellBook;
+    i32 WindowScrollSpeed;
+    i32 BlackoutComputer;
+    i32 AutoCreatures;
+    i32 AutoSpells;
+    i32 AutoCatapult;
+    i32 AutoBallista;
+    i32 AutoFirstAidTent;
+    i32 PreferBink;
     windowConfig wc;
-    i32 bCombatShowEntireGrid;      // "Show Combat Grid"
-    i32 bCombatShowMouseHex;        // "Show Combat Mouse Hex"
-    i32 iCombatGridLevel;           // "Combat Shade Level"
-    i32 iCombatViewArmy;            // "Combat Army Info Level"
+    i32 bCombatShowEntireGrid;
+    i32 bCombatShowMouseHex;
+    i32 iCombatGridLevel;
+    i32 iCombatViewArmy;
     char bFirstInstall;
 
     // A three-character machine ID forms the middle of the three names
@@ -64,8 +64,8 @@ struct configStruct {
     char cCurRemoteReceive[13];     // RMT%sRC.BIN
     char cRemoteReceiveDiff[13];     // RMT%sRD.BIN
     char cCurRemoteSend[13];        // RMT%sSC.BIN
-    // Only the in-memory copy needs room for a full registry read.
-    // The edit control and registry write still take 21 bytes.
+    // The original accepts a longer saved name than the edit control
+    // can enter. HOMM3_FIX_BUGS limits both to kMaxPlayerNameLength.
     char cNetName[kNetworkNameReadBytes + 1];
 };
 

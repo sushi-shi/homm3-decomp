@@ -39,6 +39,7 @@
 #include "CampaignEditor/Town.h"
 #include "Dialogs/Script.h"
 #include "Platform/File.h"
+#include "Platform/Settings.h"
 #include "Platform/Folder.h"
 
 using namespace dialogs;
@@ -203,7 +204,8 @@ void testUnchanged(const std::string& dataFolder)
         writeBytes(path, shipped.m_data);
         Script script;
         const Desktop desktop(script, kCampaignEditorResources);
-        TRecentFiles recentFiles("Test");
+        platform::Settings settings("test.toml");
+        TRecentFiles recentFiles(settings);
         TCampaignDoc doc(&recentFiles);
         check(doc.OnOpenDocument(path), shipped.m_name + " opens");
         try {
@@ -251,7 +253,8 @@ void testForeignValues(const std::string& dataFolder)
 
         Script script;
         const Desktop desktop(script, kCampaignEditorResources);
-        TRecentFiles recentFiles("Test");
+        platform::Settings settings("test.toml");
+        TRecentFiles recentFiles(settings);
         TCampaignDoc doc(&recentFiles);
         check(doc.OnOpenDocument(path), "a campaign with foreign values opens");
         script.then([](Dialog& front) {
@@ -607,7 +610,8 @@ void editCampaign(const TOpenCampaign& shipped, i32 button, std::map<std::string
     writeBytes(path, shipped.m_data);
     Script script;
     const Desktop desktop(script, kCampaignEditorResources);
-    TRecentFiles recentFiles("Test");
+    platform::Settings settings("test.toml");
+    TRecentFiles recentFiles(settings);
     TCampaignDoc doc(&recentFiles);
     doc.OnOpenDocument(path);
     TCampaign expected = shipped.m_campaign;
@@ -951,8 +955,8 @@ void testCommands(const std::string& dataFolder)
     answer(script, IDNO, "Save changes to");
     app.Run();
     check(script.isDone(), "every step was taken");
-    checkEqual(TRecentFiles("SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Campaign Editor\\Recent File List")
-                   .getFiles().size(),
+    platform::Settings nextStart("campaign-editor.toml");
+    checkEqual(TRecentFiles(nextStart).getFiles().size(),
                size_t{ 3 }, "the next start knows the recent files");
 }
 
