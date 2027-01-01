@@ -51,10 +51,22 @@ system_id = "T42"
     # startup on the complete file should not replace it.
     before = path.read_bytes()
     options = tomllib.loads(before.decode('utf-8'))
+    # The template lists every preference the game wrote, including the
+    # entries filled at startup. Map code pages have no fixed keys.
+    template = subprocess.check_output([program, '--write-default-settings'], env=environment, timeout=15)
+    defaults = tomllib.loads(template.decode('utf-8'))
+    del defaults['map_code_pages']
+    assert options.keys() == defaults.keys()
+    for table, fields in defaults.items():
+        assert options[table].keys() == fields.keys(), table
+        for key, value in fields.items():
+            assert type(options[table][key]) is type(value), (table, key)
+    assert defaults['display']['fullscreen'] is True
+    assert defaults['network']['system_id'] == ''
     assert options['display']['fullscreen'] is True
     assert options['audio']['music_volume'] == 0
-    assert options['audio']['sound_volume'] == 5
-    assert options['adventure']['hero_speed'] == 2
+    assert options['audio']['sound_volume'] == defaults['audio']['sound_volume']
+    assert options['adventure']['hero_speed'] == defaults['adventure']['hero_speed']
     assert options['network']['player_name'] == 'Grün'
     assert options['network']['system_id'] == 'T42'
     replay.write_text('4000 exit 0\n', encoding='ascii')

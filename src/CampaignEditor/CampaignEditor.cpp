@@ -32,7 +32,7 @@
 #include "Dialogs/WindowPainter.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
-#include "Platform/Settings.h"
+#include "Editor/EditorSettings.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Report.h"
@@ -120,7 +120,7 @@ TEditorPictures::TEditorPictures()
 }
 
 TCampaignEditorApp::TCampaignEditorApp(const TEditorPictures& pictures)
-    : _m_icon(pictures.m_icon), _m_recentFiles(platform::campaignEditorSettings()), _m_document(&_m_recentFiles),
+    : _m_icon(pictures.m_icon), _m_recentFiles(campaignEditorSettings()), _m_document(&_m_recentFiles),
       _m_mainFrame(this, &_m_document, pictures.m_toolBar)
 {
     onCommand(ID_APP_ABOUT, &TCampaignEditorApp::OnAppAbout);
@@ -260,6 +260,11 @@ static void run(dialogs::WindowPainter& painter, const string& campaign, const s
         desktop.frame();
     if (!painter.savePicture(picture))
         throw TRuntimeError("cannot write " + picture);
+}
+
+std::string DefaultSettings()
+{
+    return CampaignEditorSettings{}.toToml();
 }
 
 // heroes3-campaign-editor [campaign.h3c] [--save-picture FILE.png]

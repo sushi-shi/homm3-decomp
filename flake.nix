@@ -365,6 +365,7 @@
           Heroes of Might and Magic III Complete on Linux.
 
             nix run .#play [-- /path/to/Heroes3]    play; the folder is remembered
+            nix run .#play -- --write-default-settings [FILE]    print defaults or create a new file
             nix run .#play -- --replay SESSION      watch a recorded session again
             nix run .#play -- --replay SESSION --fast
 
@@ -400,6 +401,7 @@
           while [ $# -gt 0 ]; do
             case "$1" in
               -h|--help) usage; exit 0 ;;
+              --write-default-settings) exec ${heroes3}/bin/heroes3 "$@" ;;
               --replay) replay="''${2:-}"; shift 2 || { usage >&2; exit 2; } ;;
               --fast) fast=1; shift ;;
               # A folder, or what looks like a path rather than the game's own

@@ -7,9 +7,7 @@
 
 #include "fixed_ints.h"
 
-namespace platform {
-class Settings;
-}
+struct EditorSettings;
 
 namespace dialogs {
 struct CommandState;
@@ -19,7 +17,7 @@ class TRecentFiles {
 public:
     enum { kMaxFiles = 4 };
 
-    explicit TRecentFiles(platform::Settings& settings);
+    explicit TRecentFiles(EditorSettings& settings);
 
     // Game paths (Platform/File.h).
     const std::vector<std::string>& getFiles() const { return _m_files; }
@@ -39,7 +37,7 @@ private:
     void _erase(const std::string& pathName);
     void _write() const;
 
-    platform::Settings& _m_settings;
+    EditorSettings& _m_settings;
     std::vector<std::string> _m_files;
 };
 

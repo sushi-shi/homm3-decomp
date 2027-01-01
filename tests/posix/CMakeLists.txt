@@ -113,6 +113,12 @@ target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/in
 target_link_libraries(homm3_compare_saves PRIVATE zlib)
 homm3_port_cpp(homm3_compare_saves)
 
+# The templates can be generated without any of the player's files.
+add_test(NAME default_settings
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/default_settings.py"
+          "$<TARGET_FILE:Heroes3>" "$<TARGET_FILE:MapEditor>" "$<TARGET_FILE:CampaignEditor>")
+set_tests_properties(default_settings PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
 # A settings change survives a forced stop before the game exits.
 add_test(NAME settings
   COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/settings.py"

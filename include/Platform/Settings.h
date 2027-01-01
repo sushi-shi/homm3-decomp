@@ -6,41 +6,118 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace platform {
 
-// A TOML file in the player's folder. Reads and edits use the in-memory
-// copy. Save once at the end of a change, while the program is still running.
+// A profile declares each field once. A missing setting and a newly
+// generated template both get the default from the same declaration.
 class Settings {
 public:
-    explicit Settings(const char* fileName);
+    explicit Settings(const char* fileName = nullptr);
     ~Settings();
 
-    bool empty() const;
-    std::optional<i32> number(const char* section, const std::string& name) const;
-    bool flag(const char* section, const char* name, bool fallback) const;
-    std::string text(const char* section, const char* name, const std::string& fallback = {}) const;
-    std::vector<std::string> strings(const char* section, const char* name) const;
+    template<class T>
+    class Field {
+        friend class Settings;
+        Settings& owner;
+        const char* section;
+        const char* name;
+        bool (*valid)(const T&) = nullptr;
 
-    void setNumber(const char* section, const std::string& name, i32 value);
-    void setFlag(const char* section, const char* name, bool value);
-    void setText(const char* section, const char* name, const std::string& value);
-    void setStrings(const char* section, const char* name, const std::vector<std::string>& values);
+        Field(Settings& profile, const char* table, const char* key, T value)
+            : owner(profile), section(table), name(key), initial(std::move(value)) {}
+
+    public:
+        const T initial;
+
+        T get() const { return owner.read(section, name, initial); }
+        void set(const T& value)
+        {
+            owner.write(section, name, valid && !valid(value) ? initial : value);
+        }
+
+        // In particular, do not convert integers to switches or vice versa.
+        template<class U> void set(const U&) = delete;
+    };
+
+    // Filenames are keys chosen by the player. Their values are still typed.
+    class NumberTable {
+        friend class Settings;
+        Settings& owner;
+        const char* section;
+
+        NumberTable(Settings& profile, const char* table) : owner(profile), section(table) {}
+
+    public:
+        std::optional<i32> get(const std::string& name) const;
+        void set(const std::string& name, i32 value);
+        template<class U> void set(const std::string&, U) = delete;
+    };
+
+    std::string toToml() const;
 
     // Skip unchanged files. A failed write can be retried on the next save.
     bool save();
 
+protected:
+    using Flag = Field<bool>;
+    using Number = Field<i32>;
+    using Text = Field<std::string>;
+    using Strings = Field<std::vector<std::string>>;
+    using OptionalNumber = Field<std::optional<i32>>;
+
+    template<class T>
+    Field<T> field(const char* section, const char* name, T initial, const char* help = nullptr,
+                   bool (*valid)(const T&) = nullptr)
+    {
+        static_assert(std::is_same_v<T, bool> || std::is_same_v<T, i32> || std::is_same_v<T, std::string>
+                      || std::is_same_v<T, std::vector<std::string>>, "unsupported settings field type");
+        Field<T> option(*this, section, name, std::move(initial));
+        option.valid = valid;
+        // Fill missing or invalid values in memory. An older profile gains
+        // new options on its next save, even if nobody changed those options.
+        option.set(option.get());
+        if (isTemplate())
+            describe(section, name, help);
+        return option;
+    }
+
+    template<i32 Min, i32 Max, i32 Initial>
+    Number range(const char* section, const char* name)
+    {
+        static_assert(Min <= Initial && Initial <= Max, "default outside the allowed range");
+        std::string help;
+        if (isTemplate())
+            help = std::to_string(Min) + " to " + std::to_string(Max);
+        return field<i32>(section, name, Initial, help.c_str(),
+                          [](const i32& value) { return value >= Min && value <= Max; });
+    }
+
+    // An absent value has a meaning of its own. Show a commented example.
+    OptionalNumber optionalNumber(const char* section, const char* name, i32 example);
+    NumberTable numberTable(const char* section, const char* exampleName, i32 exampleValue);
+
 private:
     struct Data;
     std::unique_ptr<Data> data;
-};
 
-// Each program writes only its own file. Both editors can also consult
-// the game's choices of map code pages.
-Settings& gameSettings();
-Settings& mapEditorSettings();
-Settings& campaignEditorSettings();
+    bool isTemplate() const;
+    void describe(const char* section, const char* name, const char* help, std::optional<i32> example = {});
+    std::optional<i32> number(const char* section, const std::string& name) const;
+    i32 read(const char* section, const char* name, i32 fallback) const;
+    bool read(const char* section, const char* name, bool fallback) const;
+    std::string read(const char* section, const char* name, const std::string& fallback) const;
+    std::vector<std::string> read(const char* section, const char* name, const std::vector<std::string>& fallback) const;
+    std::optional<i32> read(const char* section, const char* name, std::optional<i32> fallback) const;
+    void write(const char* section, const char* name, i32 value);
+    void write(const char* section, const char* name, bool value);
+    void write(const char* section, const char* name, const std::string& value);
+    void write(const char* section, const char* name, const std::vector<std::string>& values);
+    void write(const char* section, const char* name, std::optional<i32> value);
+};
 
 }
 

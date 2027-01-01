@@ -8,8 +8,10 @@
 #include <toml++/toml.hpp>
 
 #include <cerrno>
+#include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <utility>
 
@@ -18,6 +20,7 @@ namespace platform {
 struct Settings::Data {
     std::string path;
     toml::table tables;
+    std::map<std::string, std::string> templateSections;
     bool changed = false;
     bool writable = true;
 
@@ -36,6 +39,8 @@ struct Settings::Data {
 
 Settings::Settings(const char* fileName) : data(std::make_unique<Data>())
 {
+    if (!fileName)
+        return;
     data->path = host::userRoot() + "/" + fileName;
     session::noteRead(data->path);
     std::ifstream file(data->path, std::ios::binary);
@@ -62,9 +67,33 @@ Settings::Settings(const char* fileName) : data(std::make_unique<Data>())
 
 Settings::~Settings() = default;
 
-bool Settings::empty() const
+bool Settings::isTemplate() const
 {
-    return data->tables.empty();
+    return data->path.empty();
+}
+
+Settings::OptionalNumber Settings::optionalNumber(const char* section, const char* name, i32 example)
+{
+    if (isTemplate())
+        describe(section, name, nullptr, example);
+    return OptionalNumber(*this, section, name, std::nullopt);
+}
+
+Settings::NumberTable Settings::numberTable(const char* section, const char* exampleName, i32 exampleValue)
+{
+    if (isTemplate())
+        describe(section, exampleName, nullptr, exampleValue);
+    return NumberTable(*this, section);
+}
+
+std::optional<i32> Settings::NumberTable::get(const std::string& name) const
+{
+    return owner.number(section, name);
+}
+
+void Settings::NumberTable::set(const std::string& name, i32 value)
+{
+    owner.data->set(section, name, value);
 }
 
 std::optional<i32> Settings::number(const char* section, const std::string& name) const
@@ -73,83 +102,147 @@ std::optional<i32> Settings::number(const char* section, const std::string& name
     return entry.is_integer() ? entry.value<i32>() : std::nullopt;
 }
 
-bool Settings::flag(const char* section, const char* name, bool fallback) const
+i32 Settings::read(const char* section, const char* name, i32 fallback) const
+{
+    return number(section, name).value_or(fallback);
+}
+
+std::optional<i32> Settings::read(const char* section, const char* name, std::optional<i32>) const
+{
+    return number(section, name);
+}
+
+bool Settings::read(const char* section, const char* name, bool fallback) const
 {
     return data->tables[section][name].value_exact<bool>().value_or(fallback);
 }
 
-std::string Settings::text(const char* section, const char* name, const std::string& fallback) const
+std::string Settings::read(const char* section, const char* name, const std::string& fallback) const
 {
     auto value = data->tables[section][name].value_exact<std::string>();
     return value && value->find('\0') == std::string::npos ? *value : fallback;
 }
 
-std::vector<std::string> Settings::strings(const char* section, const char* name) const
+std::vector<std::string> Settings::read(const char* section, const char* name,
+                                        const std::vector<std::string>& fallback) const
 {
+    const auto* array = data->tables[section][name].as_array();
+    if (!array)
+        return fallback;
     std::vector<std::string> values;
-    if (const auto* array = data->tables[section][name].as_array()) {
-        for (const auto& entry : *array) {
-            auto value = entry.value_exact<std::string>();
-            if (value && value->find('\0') == std::string::npos)
-                values.push_back(std::move(*value));
-        }
+    for (const auto& entry : *array) {
+        auto value = entry.value_exact<std::string>();
+        if (value && value->find('\0') == std::string::npos)
+            values.push_back(std::move(*value));
     }
     return values;
 }
 
-void Settings::setNumber(const char* section, const std::string& name, i32 value)
+void Settings::write(const char* section, const char* name, std::optional<i32> value)
+{
+    if (value) {
+        data->set(section, name, *value);
+    } else if (auto* table = data->tables[section].as_table()) {
+        if (table->erase(name))
+            data->changed = true;
+    }
+}
+
+void Settings::write(const char* section, const char* name, i32 value)
 {
     data->set(section, name, value);
 }
 
-void Settings::setFlag(const char* section, const char* name, bool value)
+void Settings::write(const char* section, const char* name, bool value)
 {
     data->set(section, name, value);
 }
 
-void Settings::setText(const char* section, const char* name, const std::string& value)
+void Settings::write(const char* section, const char* name, const std::string& value)
 {
     data->set(section, name, value);
 }
 
-void Settings::setStrings(const char* section, const char* name, const std::vector<std::string>& values)
+void Settings::write(const char* section, const char* name, const std::vector<std::string>& values)
 {
     toml::array array;
     array.insert(array.end(), values.begin(), values.end());
     data->set(section, name, std::move(array));
 }
 
+// Let toml++ quote both the keys and the values, including literal map
+// names with dots. Only examples and explanations need comment markers.
+void Settings::describe(const char* section, const char* name, const char* help, std::optional<i32> example)
+{
+    toml::table line;
+    if (example)
+        line.insert(name, *example);
+    else
+        line.insert(name, data->tables[section][name]);
+    std::ostringstream text;
+    if (example)
+        text << "# ";
+    text << toml::toml_formatter(line, toml::format_flags::allow_unicode_strings);
+    if (help)
+        text << "  # " << help;
+    data->templateSections[section] += text.str() + '\n';
+}
+
+std::string Settings::toToml() const
+{
+    std::ostringstream file;
+    if (isTemplate()) {
+        for (const auto& [section, text] : data->templateSections) {
+            if (file.tellp() > 0)
+                file << '\n';
+            toml::table header;
+            header.insert(section, toml::table{});
+            file << toml::toml_formatter(header, toml::format_flags::allow_unicode_strings) << '\n' << text;
+        }
+    } else {
+        file << toml::toml_formatter(data->tables, toml::format_flags::allow_unicode_strings) << '\n';
+    }
+    return file.str();
+}
+
 bool Settings::save()
 {
-    if (!data->writable)
+    if (isTemplate() || !data->writable)
         return false;
     if (!data->changed)
         return true;
-    std::ostringstream file;
-    file << toml::toml_formatter(data->tables, toml::format_flags::allow_unicode_strings) << '\n';
-    if (!files::replaceFile(data->path, file.str()))
+    if (!files::replaceFile(data->path, toToml()))
         return false;
     session::noteWritten(data->path);
     data->changed = false;
     return true;
 }
 
-Settings& gameSettings()
+std::optional<i32> host::settingsCommand(i32 argc, char** argv, std::string (*defaults)())
 {
-    static Settings settings("settings.toml");
-    return settings;
-}
+    if (argc < 2 || std::strcmp(argv[1], "--write-default-settings") != 0)
+        return std::nullopt;
+    if (argc > 3) {
+        log("usage: %s --write-default-settings [FILE]", argv[0]);
+        return 2;
+    }
 
-Settings& mapEditorSettings()
-{
-    static Settings settings("map-editor.toml");
-    return settings;
-}
-
-Settings& campaignEditorSettings()
-{
-    static Settings settings("campaign-editor.toml");
-    return settings;
+    const std::string text = defaults();
+    // Exclusive creation protects an existing profile, even a broken one.
+    std::FILE* out = argc == 3 ? std::fopen(argv[2], "wbx") : stdout;
+    if (!out) {
+        log("cannot create %s: %s", argv[2], std::strerror(errno));
+        return 1;
+    }
+    const auto written = std::fwrite(text.data(), 1, text.size(), out);
+    const int result = argc == 3 ? std::fclose(out) : std::fflush(out);
+    if (written != text.size() || result != 0) {
+        if (argc == 3)
+            std::remove(argv[2]);
+        log("could not write default settings");
+        return 1;
+    }
+    return 0;
 }
 
 }

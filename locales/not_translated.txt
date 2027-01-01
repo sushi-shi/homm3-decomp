@@ -34,9 +34,6 @@ singleselectionwindow\.cpp	\*\.tut	a file pattern
 kb\.cpp	tutorial\.tut	a file
 lodfile\.cpp	LOD	the mark archives start with
 charset\.cpp	H3CS	the mark characters.bin starts with
-(misc|language)\.cpp	(game|language)	the game table in settings.toml and its language
-misc\.cpp	(adventure|audio|benchmark|combat|display|network)	tables in settings.toml
-misc\.cpp	([a-z]+(_[a-z]+)+|autosave|blit|decompress|fullscreen|read|speed)	preferences in settings.toml
 language\.cpp	(the pack has format %d .*| lacks its font |this game does not know the pack's code page %d|\. The language is left out\.)	the port's own reports (include/Platform/Report.h)
 language\.cpp	2\.fn	how the loaded names of the smaller fonts end
 owntext\.cpp	disuxXc	the letters a printf conversion ends with

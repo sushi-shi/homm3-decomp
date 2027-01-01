@@ -54,6 +54,11 @@ The path is the installed game's folder, the one with `Data`, `Maps` and `MP3`.
 It is remembered, so the next time you can leave it out. In a checkout of this
 branch, `nix run .#play` does the same. The first start builds the game.
 
+To see every game option before playing, use
+`nix run .#play -- --write-default-settings`. Add a filename to
+[create an editable copy](docs/formats/settings.md#generate-default-settings).
+This works without an installed game.
+
 Saved games and [`settings.toml`](docs/formats/settings.md#game-settings)
 are in `~/.local/share/homm3`. When something goes
 wrong, the newest folder in `~/.local/share/homm3/sessions` has a log, a

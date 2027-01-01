@@ -28,7 +28,7 @@
 #include "Platform/CodePages.h"
 #include "Platform/File.h"
 #include "Platform/Report.h"
-#include "Platform/Settings.h"
+#include "Game/GameSettings.h"
 
 #include "maptext.h"
 
@@ -760,8 +760,8 @@ void ChooseNextCodePage(const TMapOfText& map)
         next = (next + 1) % count;
     while (pages[next] == shown.codePage);
     i32 codePage = pages[next];
-    auto& settings = platform::gameSettings();
-    settings.setNumber("map_code_pages", platform::fileNameForText(lowerCase(map.file)), codePage);
+    auto& settings = gameSettings();
+    settings.mapCodePages.set(platform::fileNameForText(lowerCase(map.file)), codePage);
     settings.save();
     for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
         TShownMap*& shown = i->second;

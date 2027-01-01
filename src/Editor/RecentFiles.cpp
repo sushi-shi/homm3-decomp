@@ -8,11 +8,11 @@
 #include "Dialogs/MainWindow.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
-#include "Platform/Settings.h"
+#include "Editor/EditorSettings.h"
 
-TRecentFiles::TRecentFiles(platform::Settings& settings) : _m_settings(settings)
+TRecentFiles::TRecentFiles(EditorSettings& settings) : _m_settings(settings)
 {
-    for (const auto& path : settings.strings("files", "recent")) {
+    for (const auto& path : settings.recentFiles.get()) {
         if (!path.empty() && path.size() < 4096)
             _m_files.push_back(path);
         if (_m_files.size() == kMaxFiles)
@@ -71,6 +71,6 @@ void TRecentFiles::remove(const std::string& pathName)
 
 void TRecentFiles::_write() const
 {
-    _m_settings.setStrings("files", "recent", _m_files);
+    _m_settings.recentFiles.set(_m_files);
     _m_settings.save();
 }

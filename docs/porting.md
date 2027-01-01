@@ -414,6 +414,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `names` | the order of names and the absolute form of paths, against the results of the Microsoft runtime that the original called |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
+| `default_settings` | All three programs print defaults and create a new file without game data, checked with Python 3.11 or later |
 | `settings` | F4, a forced stop and a restart with no rewrite, checked with Python 3.11 or later |
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games and settings); then the new game's input recorded and the recording replayed, a walk heard with the music off, and the network screens, which say that no connection opens and go on (Testing) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
@@ -528,7 +529,7 @@ a `.js` file of 0.2 MB and its program:
 
 | Page | Program | Sent with gzip |
 | --- | --- | --- |
-| `heroes3.html` | `heroes3.wasm`, 8.2 MB | 2.4 MB |
+| `heroes3.html` | `heroes3.wasm`, 8.3 MB | 2.5 MB |
 | `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.5 MB | 2.1 MB |
 | `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.7 MB | 1.4 MB |
 

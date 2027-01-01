@@ -7,13 +7,12 @@
 
 #include "misc.h"
 
-#include "combatoptionswindow.h"
+#include "Game/GameSettings.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
 #include "screen.h"
 #include "smackmgr.h"
-#include "systemoptionswindow.h"
 #include "terrain.h"
 #include "charset.h"
 #include "codepage.h"
@@ -21,13 +20,11 @@
 #include "Platform/Clock.h"
 #include "Platform/CodePages.h"
 #include "Platform/Keyboard.h"
+#include "Platform/Program.h"
 #include "Platform/Random.h"
-#include "Platform/Settings.h"
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
 #include "language.h"
-
-void SetDefaultSystemOptions();
 
 // In network games use the clock for local effects such as creature
 // fidgets. That leaves the shared sequence of game rolls unchanged.
@@ -70,178 +67,57 @@ void GenerateUniqueSystemID()
     gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
 }
 
-// Mask the switches and restore invalid speed and volume settings to
-// their defaults. Human and computer movement speeds have different ranges.
-void CheckConfigFile()
+// The original options dialogs work with integers, including for switches.
+// Bind them to their typed settings once for load, save and the combat Defaults button.
+template<class Visit>
+static void combatOptions(GameSettings& prefs, Visit visit)
 {
-    gConfig.AnimateSpellBook &= 1;
-    gConfig.ShowRoute &= 1;
-    gConfig.MoveReminder &= 1;
-    gConfig.QuickCombat &= 1;
-    gConfig.VideoSubtitles &= 1;
-    gConfig.TownOutlines &= 1;
-    gConfig.AnimateSpellBook &= 1;
-    gConfig.bCombatShowEntireGrid &= 1;
-    gConfig.bCombatShowMouseHex &= 1;
-    gConfig.iCombatGridLevel &= 1;
-    gConfig.AutoCreatures &= 1;
-    gConfig.AutoSpells &= 1;
-    gConfig.AutoCatapult &= 1;
-    gConfig.AutoBallista &= 1;
-    gConfig.AutoFirstAidTent &= 1;
-    gConfig.AutoSave &= 1;
-    gConfig.BlackoutComputer &= 1;
-    gConfig.wc.bFullScreen &= 1;
-    gbFirstTimeThrough &= 1;
-    gConfig.bFirstInstall &= 1;
-
-    switch (gConfig.iCombatViewArmy) {
-    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
-    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
-    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT:
-        break;
-    default:
-        gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
-    }
-    switch (gConfig.iCombatSpeed) {
-    case COMBAT_SPEED_SLOW:
-    case COMBAT_SPEED_NORMAL:
-    case COMBAT_SPEED_FAST:
-        break;
-    default:
-        gConfig.iCombatSpeed = COMBAT_SPEED_SLOW;
-    }
-    switch (gConfig.WindowScrollSpeed) {
-    case SCROLL_SPEED_SLOW:
-    case SCROLL_SPEED_NORMAL:
-    case SCROLL_SPEED_FAST:
-        break;
-    default:
-        gConfig.WindowScrollSpeed = SCROLL_SPEED_NORMAL;
-    }
-    switch (gConfig.walkSpeed[0]) {
-    case TSystemOptionsWindow::HERO_SPEED_CANTER:
-    case TSystemOptionsWindow::HERO_SPEED_GALLOP:
-    case TSystemOptionsWindow::HERO_SPEED_JUMP:
-    case TSystemOptionsWindow::AI_SPEED_BLACKOUT_VALUE:
-        break;
-    default:
-        gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
-    }
-    switch (gConfig.walkSpeed[1]) {
-    case TSystemOptionsWindow::HERO_SPEED_WALK:
-    case TSystemOptionsWindow::HERO_SPEED_CANTER:
-    case TSystemOptionsWindow::HERO_SPEED_GALLOP:
-    case TSystemOptionsWindow::HERO_SPEED_JUMP:
-        break;
-    default:
-        gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_CANTER;
-    }
-    switch (gConfig.musicOn) {
-    case 0: case 1: case 2: case 3: case 4:
-    case 5: case 6: case 7: case 8: case 9:
-        break;
-    default:
-        gConfig.musicOn = 5;
-    }
-    switch (gConfig.soundOn) {
-    case 0: case 1: case 2: case 3: case 4:
-    case 5: case 6: case 7: case 8: case 9:
-        break;
-    default:
-        gConfig.soundOn = 5;
-    }
-
-    gConfig.lastMusicVolume = gConfig.musicOn;
-    gConfig.lastSoundVolume = gConfig.soundOn;
-    if (strlen(gConfig.cUniqueSystemID) < 3)
-        GenerateUniqueSystemID();
+    visit(prefs.showGrid, gConfig.bCombatShowEntireGrid);
+    visit(prefs.showMouseHex, gConfig.bCombatShowMouseHex);
+    visit(prefs.shadeGrid, gConfig.iCombatGridLevel);
+    visit(prefs.armyInfo, gConfig.iCombatViewArmy);
+    visit(prefs.combatSpeed, gConfig.iCombatSpeed);
+    visit(prefs.autoCreatures, gConfig.AutoCreatures);
+    visit(prefs.autoSpells, gConfig.AutoSpells);
+    visit(prefs.autoCatapult, gConfig.AutoCatapult);
+    visit(prefs.autoBallista, gConfig.AutoBallista);
+    visit(prefs.autoFirstAidTent, gConfig.AutoFirstAidTent);
 }
 
-// The same fields serve the options dialogs and settings.toml. The game
-// holds switches in integers, but the file uses TOML booleans.
-struct Preference {
-    const char* section;
-    const char* name;
-    i32& value;
-};
-
-static const Preference kNumbers[] = {
-    { "audio", "music_volume", gConfig.musicOn },
-    { "audio", "sound_volume", gConfig.soundOn },
-    { "adventure", "hero_speed", gConfig.walkSpeed[1] },
-    { "adventure", "enemy_speed", gConfig.walkSpeed[0] },
-    { "adventure", "scroll_speed", gConfig.WindowScrollSpeed },
-    { "combat", "army_info", gConfig.iCombatViewArmy },
-    { "combat", "speed", gConfig.iCombatSpeed },
-    { "benchmark", "decompress", giTestDecomp },
-    { "benchmark", "read", giTestRead },
-    { "benchmark", "blit", giTestBlit },
-};
-
-static const Preference kFlags[] = {
-    { "game", "first_run", gbFirstTimeThrough },
-    { "game", "autosave", gConfig.AutoSave },
-    { "display", "fullscreen", gConfig.wc.bFullScreen },
-    { "display", "video_subtitles", gConfig.VideoSubtitles },
-    { "display", "prefer_bink", gConfig.PreferBink },
-    { "display", "animate_spellbook", gConfig.AnimateSpellBook },
-    { "display", "town_outlines", gConfig.TownOutlines },
-    { "adventure", "show_route", gConfig.ShowRoute },
-    { "adventure", "move_reminder", gConfig.MoveReminder },
-    { "adventure", "quick_combat", gConfig.QuickCombat },
-    { "adventure", "blackout_computer", gConfig.BlackoutComputer },
-    { "combat", "show_grid", gConfig.bCombatShowEntireGrid },
-    { "combat", "show_mouse_hex", gConfig.bCombatShowMouseHex },
-    { "combat", "shade_grid", gConfig.iCombatGridLevel },
-    { "combat", "auto_creatures", gConfig.AutoCreatures },
-    { "combat", "auto_spells", gConfig.AutoSpells },
-    { "combat", "auto_catapult", gConfig.AutoCatapult },
-    { "combat", "auto_ballista", gConfig.AutoBallista },
-    { "combat", "auto_first_aid_tent", gConfig.AutoFirstAidTent },
-};
-
-static char gameFolder[351];
-
-void SetGameDefaults()
+template<class Visit>
+static void preferences(GameSettings& prefs, Visit visit)
 {
-    SetDefaultSystemOptions();
-    SetDefaultCombatOptions();
-    gConfig.lastMusicVolume = gConfig.musicOn = 5;
-    gConfig.lastSoundVolume = gConfig.soundOn = 5;
-    gConfig.AutoSave = 1;
-    gConfig.BlackoutComputer = 0;
-    gConfig.wc.bFullScreen = 1;
-    strcpy(gConfig.cNetName, language::Tr("player.default_name"));
-}
-
-void SetDefaultSystemOptions()
-{
-    gConfig.AnimateSpellBook = 1;
-    gConfig.ShowRoute = 1;
-    gConfig.MoveReminder = 1;
-    gConfig.QuickCombat = 0;
-    gConfig.VideoSubtitles = 1;
-    gConfig.TownOutlines = 1;
-    gConfig.WindowScrollSpeed = SCROLL_SPEED_NORMAL;
-    gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
-    gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_CANTER;
+    visit(prefs.animateSpellbook, gConfig.AnimateSpellBook);
+    visit(prefs.showRoute, gConfig.ShowRoute);
+    visit(prefs.moveReminder, gConfig.MoveReminder);
+    visit(prefs.quickCombat, gConfig.QuickCombat);
+    visit(prefs.videoSubtitles, gConfig.VideoSubtitles);
+    visit(prefs.townOutlines, gConfig.TownOutlines);
+    visit(prefs.scrollSpeed, gConfig.WindowScrollSpeed);
+    visit(prefs.enemySpeed, gConfig.walkSpeed[0]);
+    visit(prefs.heroSpeed, gConfig.walkSpeed[1]);
+    combatOptions(prefs, visit);
+    visit(prefs.musicVolume, gConfig.musicOn);
+    visit(prefs.soundVolume, gConfig.soundOn);
+    visit(prefs.autosave, gConfig.AutoSave);
+    visit(prefs.blackoutComputer, gConfig.BlackoutComputer);
+    visit(prefs.fullscreen, gConfig.wc.bFullScreen);
+    visit(prefs.preferBink, gConfig.PreferBink);
+    visit(prefs.firstRun, gbFirstTimeThrough);
+    visit(prefs.decompress, giTestDecomp);
+    visit(prefs.readTime, giTestRead);
+    visit(prefs.blit, giTestBlit);
 }
 
 void SetDefaultCombatOptions()
 {
-    gConfig.AnimateSpellBook = 1;
-    gConfig.bCombatShowEntireGrid = 0;
-    gConfig.bCombatShowMouseHex = 0;
-    gConfig.iCombatGridLevel = 0;
-    gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
-    gConfig.iCombatSpeed = COMBAT_SPEED_SLOW;
-    gConfig.AutoCreatures = 1;
-    gConfig.AutoSpells = 1;
-    gConfig.AutoCatapult = 1;
-    gConfig.AutoBallista = 1;
-    gConfig.AutoFirstAidTent = 1;
+    auto& prefs = gameSettings();
+    auto reset = [](const auto& option, i32& current) { current = option.initial; };
+    combatOptions(prefs, reset);
+    reset(prefs.animateSpellbook, gConfig.AnimateSpellBook);
 }
+
+static char gameFolder[351];
 
 // A name can come from an earlier language. Keep its original spelling
 // in the file until the player changes it.
@@ -273,15 +149,15 @@ static bool readName(const std::string& name, i32 page)
 // available only after language::Startup.
 void ReadPlayerName()
 {
-    auto& settings = platform::gameSettings();
-    const auto name = settings.text("network", "player_name", gConfig.cNetName);
+    const auto& settings = gameSettings();
+    const auto name = settings.playerName.get();
+    strcpy(gConfig.cNetName, settings.playerName.initial.c_str());
     if (!readName(name, language::CodePage())) {
         for (const auto& page : platform::kCodePages)
             if (readName(name, page.number))
                 break;
     }
     savedPlayerName = gConfig.cNetName;
-    settings.setText("network", "player_name", name);
 }
 
 static std::string playerNameUtf8()
@@ -302,25 +178,22 @@ static std::string playerNameUtf8()
 void ReadPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
-    SetGameDefaults();
     platform::currentFolder(gameFolder, sizeof(gameFolder));
-    auto& settings = platform::gameSettings();
-    gbFirstTimeThrough = settings.empty();
-    for (const auto& pref : kNumbers)
-        pref.value = settings.number(pref.section, pref.name).value_or(pref.value);
-    for (const auto& pref : kFlags)
-        pref.value = settings.flag(pref.section, pref.name, pref.value != 0);
+    auto& settings = gameSettings();
+    preferences(settings, [](const auto& option, i32& current) { current = option.get(); });
+
+    gConfig.lastMusicVolume = gConfig.musicOn;
+    gConfig.lastSoundVolume = gConfig.soundOn;
 
     // /i overrides the intro for this run alone.
-    giShowIntro = settings.flag("game", "show_intro", true);
-    settings.setFlag("game", "show_intro", giShowIntro != 0);
-    settings.setText("game", "language", settings.text("game", "language"));
+    giShowIntro = settings.showIntro.get();
 
-    const std::string id = settings.text("network", "system_id");
+    const std::string id = settings.systemId.get();
     if (id.size() == 3 && id[0] >= 'A' && id[0] <= 'Z'
             && id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == std::string::npos)
         strcpy(gConfig.cUniqueSystemID, id.c_str());
-    CheckConfigFile();
+    else
+        GenerateUniqueSystemID();
 
     // Name the three network transfer files using the local system ID.
     sprintf(gConfig.cCurRemoteReceive, "RMT%sRC.BIN", gConfig.cUniqueSystemID);
@@ -328,16 +201,20 @@ void ReadPrefs()
     sprintf(gConfig.cCurRemoteSend, "RMT%sSC.BIN", gConfig.cUniqueSystemID);
 }
 
+std::string DefaultSettings()
+{
+    return GameSettings{}.toToml();
+}
+
 void WritePrefs()
 {
-    auto& settings = platform::gameSettings();
-    for (const auto& pref : kNumbers)
-        settings.setNumber(pref.section, pref.name, pref.value);
-    for (const auto& pref : kFlags)
-        settings.setFlag(pref.section, pref.name, pref.value != 0);
-    settings.setText("network", "system_id", gConfig.cUniqueSystemID);
+    auto& settings = gameSettings();
+    preferences(settings, [](auto& option, i32 current) {
+        option.set(static_cast<decltype(option.get())>(current));
+    });
+    settings.systemId.set(std::string(gConfig.cUniqueSystemID));
     if (gConfig.cNetName != savedPlayerName) {
-        settings.setText("network", "player_name", playerNameUtf8());
+        settings.playerName.set(playerNameUtf8());
         savedPlayerName = gConfig.cNetName;
     }
     settings.save();

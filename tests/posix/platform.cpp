@@ -11,6 +11,8 @@
 #include <iterator>
 #include <string>
 #include <thread>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "../../src/Platform/Desktop/InstalledGame.h"
@@ -456,6 +458,32 @@ void checkRussianName()
     std::filesystem::remove_all(folder);
 }
 
+struct TestSettings final : platform::Settings {
+    using Settings::Settings;
+    Number music = range<0, 9, 5>("audio", "music_volume");
+    Number sound = range<0, 9, 5>("audio", "sound_volume");
+    Flag fullscreen = field("display", "fullscreen", true);
+    Flag subtitles = field("display", "subtitles", false);
+    Text player = field("network", "player_name", std::string{});
+    Strings recent = field("files", "recent", std::vector<std::string>{});
+    OptionalNumber left = optionalNumber("window", "left", 0);
+    NumberTable pages = numberTable("map_code_pages", "sample.h3m", 1251);
+    Number newOption = field("other.settings", "new_option", 42);
+};
+
+template<class Field, class Value, class = void>
+constexpr bool accepts = false;
+
+template<class Field, class Value>
+constexpr bool accepts<Field, Value, std::void_t<decltype(std::declval<Field&>().set(std::declval<Value>()))>> = true;
+
+static_assert(accepts<decltype(TestSettings::fullscreen), bool>);
+static_assert(!accepts<decltype(TestSettings::fullscreen), i32>);
+static_assert(accepts<decltype(TestSettings::music), i32>);
+static_assert(!accepts<decltype(TestSettings::music), bool>);
+static_assert(accepts<decltype(TestSettings::player), std::string>);
+static_assert(!accepts<decltype(TestSettings::player), i32>);
+
 void checkSettings(const std::string& folder)
 {
     const std::string path = folder + "settings.toml";
@@ -465,56 +493,67 @@ void checkSettings(const std::string& folder)
               "[display]\nfullscreen = false\nsubtitles = 1\n"
               "[network]\nplayer_name = 'Игрок'\n"
               "[other]\nuntouched = -7\n");
-    auto& game = platform::gameSettings();
-    check(game.number("audio", "music_volume") == 3 && !game.number("audio", "sound_volume")
-              && !game.number("audio", "absent") && !game.number("display", "fullscreen"),
-          "only integers in the game's range are read as numbers");
-    check(!game.flag("display", "fullscreen", true) && !game.flag("display", "subtitles", false)
-              && game.text("network", "player_name") == "Игрок",
-          "TOML switches and UTF-8 player names");
+    TestSettings game("settings.toml");
+    check(game.music.get() == 3 && game.sound.get() == 5 && !game.fullscreen.get() && !game.subtitles.get()
+              && game.player.get() == "Игрок",
+          "typed TOML values and the defaults for an out-of-range integer and a mistyped switch");
 
-    game.setNumber("audio", "music_volume", 7);
-    game.setFlag("display", "fullscreen", true);
-    game.setNumber("map_code_pages", "a.b.h3m", 1251);
-    check(game.number("audio", "music_volume") == 7
-              && platform::Settings("settings.toml").number("audio", "music_volume") == 3,
+    // A field added to the declaration needs no corresponding generator code.
+    const std::string defaults = TestSettings{}.toToml();
+    writeFile(folder + "defaults.toml", defaults.c_str());
+    TestSettings generated("defaults.toml");
+    const std::string newEntry = "new_option = " + std::to_string(game.newOption.initial);
+    check(defaults.find("[\"other.settings\"]\n" + newEntry) != std::string::npos
+              && defaults.find("# 0 to 9") != std::string::npos
+              && generated.newOption.get() == game.newOption.get() && generated.music.get() == game.music.initial
+              && !generated.left.get() && !generated.pages.get("sample.h3m"),
+          "a new field has the same default at runtime and in the template, examples stay inactive");
+
+    game.music.set(10);
+    check(game.music.get() == game.music.initial, "an invalid volume falls back to the declared default");
+    game.music.set(7);
+    game.fullscreen.set(true);
+    game.pages.set("a.b.h3m", 1251);
+    check(game.music.get() == 7 && TestSettings("settings.toml").music.get() == 3,
           "all changes stay in memory until the save");
     check(game.save(), "save a group of settings");
-    platform::Settings next("settings.toml");
-    check(next.number("audio", "music_volume") == 7 && next.flag("display", "fullscreen", false)
-              && next.number("map_code_pages", "a.b.h3m") == 1251 && next.number("other", "untouched") == -7,
+    std::ifstream saved(path, std::ios::binary);
+    const std::string updated(std::istreambuf_iterator<char>(saved), {});
+    saved.close();
+    check(updated.find(newEntry) != std::string::npos, "a partial profile gains the new option on save");
+    TestSettings next("settings.toml");
+    check(next.music.get() == 7 && next.fullscreen.get() && next.pages.get("a.b.h3m") == 1251
+              && next.toToml().find("untouched = -7") != std::string::npos,
           "the next run sees the whole group, literal map names and unrelated settings");
 
     // Block the temporary file. Saving the same settings needs no write.
     std::filesystem::create_directory(path + ".new");
-    game.setNumber("audio", "music_volume", 7);
-    game.setFlag("display", "fullscreen", true);
+    game.music.set(7);
+    game.fullscreen.set(true);
     check(game.save(), "unchanged settings skip the write");
-    game.setNumber("audio", "music_volume", 9);
-    check(!game.save() && platform::Settings("settings.toml").number("audio", "music_volume") == 7,
+    game.music.set(9);
+    check(!game.save() && TestSettings("settings.toml").music.get() == 7,
           "a failed replacement keeps the last complete file");
     std::filesystem::remove(path + ".new");
-    check(game.save() && platform::Settings("settings.toml").number("audio", "music_volume") == 9,
+    check(game.save() && TestSettings("settings.toml").music.get() == 9,
           "the next save retries a failed write");
 
     const std::vector<std::string> maps = { "Maps\\Gem.h3m", "/Maps/Grün \"1\".h3m" };
-    auto& editor = platform::mapEditorSettings();
-    auto& campaign = platform::campaignEditorSettings();
-    check(editor.empty() && campaign.empty(), "no editor settings yet");
-    editor.setStrings("files", "recent", maps);
-    editor.setNumber("window", "left", -1200);
-    campaign.setStrings("files", "recent", { "Maps/Queen.h3c" });
+    TestSettings editor("map-editor.toml");
+    TestSettings campaign("campaign-editor.toml");
+    editor.recent.set(maps);
+    editor.left.set(std::optional<i32>(-1200));
+    campaign.recent.set({ "Maps/Queen.h3c" });
     check(editor.save() && campaign.save(), "each editor saves its own settings");
-    platform::Settings opened("map-editor.toml");
-    check(opened.strings("files", "recent") == maps && opened.number("window", "left") == -1200
-              && platform::Settings("campaign-editor.toml").strings("files", "recent")
-                  == std::vector<std::string>{ "Maps/Queen.h3c" }
-              && platform::Settings("settings.toml").number("audio", "music_volume") == 9,
+    TestSettings opened("map-editor.toml");
+    check(opened.recent.get() == maps && opened.left.get() == -1200
+              && TestSettings("campaign-editor.toml").recent.get() == std::vector<std::string>{ "Maps/Queen.h3c" }
+              && TestSettings("settings.toml").music.get() == 9,
           "both recent file lists and the game survive independent saves");
 
     writeFile(path, "[unfinished\n");
-    platform::Settings broken("settings.toml");
-    broken.setNumber("audio", "music_volume", 5);
+    TestSettings broken("settings.toml");
+    broken.music.set(5);
     check(!broken.save(), "a parse error prevents writing defaults over a broken file");
     std::ifstream file(path, std::ios::binary);
     std::string line;

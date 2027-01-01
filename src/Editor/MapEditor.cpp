@@ -11,7 +11,7 @@
 #include "Platform/Clock.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
-#include "Platform/Settings.h"
+#include "Editor/EditorSettings.h"
 #include "Editor/EditorData.h"
 #include "Editor/FormattedStdString.h"
 #include "Editor/MapDocDlgs.h"
@@ -80,7 +80,7 @@ TMapEditorApp::TMapEditorApp()
     : _m_document(kAutosavePathName),
       _m_bOwnsAutosave(platform::holdFile(kAutosaveLock)),
       _m_ownsAutosaveTime(platform::milliseconds()),
-      _m_recentFiles(platform::mapEditorSettings()),
+      _m_recentFiles(mapEditorSettings()),
       _m_animationTime(platform::milliseconds()),
       _m_mainFrame(this)
 {

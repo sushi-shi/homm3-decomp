@@ -10,7 +10,7 @@
 #include "Platform/File.h"
 #include "Platform/OpenFile.h"
 #include "Platform/Report.h"
-#include "Platform/Settings.h"
+#include "Game/GameSettings.h"
 
 #include "mapcodepage.h"
 
@@ -214,7 +214,7 @@ void TMapFile::read(const std::string& from, const std::string& name)
     plainLetters = foreign.empty();
     detected = codepage::detect(foreign, why);
 
-    chosen = platform::gameSettings().number("map_code_pages", platform::fileNameForText(lowerCase(name))).value_or(0);
+    chosen = gameSettings().mapCodePages.get(platform::fileNameForText(lowerCase(name))).value_or(0);
     if (!codepage::isKnown(chosen))
         chosen = 0;
 }

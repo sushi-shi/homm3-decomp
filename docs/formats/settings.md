@@ -36,6 +36,52 @@ score pushes tenth place down to that row. A score outside the top ten
 goes directly there, as does a result marked as cheated. Equal scores
 stay in their earlier order. A score of -1 marks an empty place.
 
+## Generate default settings
+
+Use `--write-default-settings` to print every option and its initial value.
+Add a filename to create a new UTF-8 TOML file instead. An existing file
+is never overwritten. The command needs no game data and does not open a
+window or read your current settings.
+
+```sh
+heroes3 --write-default-settings
+heroes3 --write-default-settings settings.toml
+heroes3-map-editor --write-default-settings map-editor.toml
+heroes3-campaign-editor --write-default-settings campaign-editor.toml
+```
+
+Run these commands in the [player's folder](../porting.md#game-paths) to
+install a missing profile, or in another folder to make a copy for reference.
+In a Nix checkout, use `nix run .#play -- --write-default-settings` for the
+game, or replace `.#play` with `.#map-editor` or `.#campaign-editor`.
+
+The game leaves `network.system_id` empty in the template. The first
+start generates a local ID and runs the video test. The map editor shows
+`left` and `top` as comments. Uncomment both to choose a window position.
+An older profile gets new options at their defaults on its next save.
+
+### Adding an option
+
+Declare the field in [GameSettings](../../include/Game/GameSettings.h)
+or [EditorSettings](../../include/Editor/EditorSettings.h).
+
+```cpp
+Flag fullscreen = field("display", "fullscreen", true);
+Number musicVolume = range<0, 9, 5>("audio", "music_volume");
+```
+
+[Settings](../../include/Platform/Settings.h) uses each declaration to
+load the value and generate the template. A flag accepts only a `bool`,
+so `gameSettings().fullscreen.set(1)` fails to compile. The three
+arguments to `range` are the minimum, maximum and default. The compiler
+checks the default against the bounds. The same bounds appear as a comment
+in the template and apply when the game reads or changes the value.
+
+Use `.get()` and `.set(value)` for the new field. If a dialog keeps a
+separate integer in `gConfig`, bind it in
+[the preferences visitor](../../src/Game/misc.cpp) for loading and saving.
+The generator needs no separate list of keys.
+
 ## Game settings
 
 The game reads `settings.toml` in the [player's folder](../porting.md#game-paths).
@@ -61,18 +107,10 @@ autosave = true
 language = "de"
 ```
 
-[ReadPrefs and WritePrefs](../../src/Game/misc.cpp) share a list of numeric
-settings and switches. A missing entry uses its default. Switches take
-`true` or `false`. The game checks numbers before using them.
-
-| Table | Setting | Range | Default |
-| --- | --- | --- | --- |
-| `adventure` | `hero_speed` | 1–4 | 2 |
-| `adventure` | `enemy_speed` | 2–5 | 3 |
-| `adventure` | `scroll_speed` | 0–2 | 1 |
-| `combat` | `speed` | 0–2 | 0 |
-| `audio` | `music_volume` | 0–9 | 5 |
-| `audio` | `sound_volume` | 0–9 | 5 |
+A missing entry, a value of the wrong type or a number outside its range
+uses the declared default. Switches take `true` or `false`. Run
+`--write-default-settings` to see the defaults and ranges for this build.
+For `combat.army_info` use 0 for none, 1 for verbose or 2 for compact.
 
 `game.language` names a [language pack](../localization.md). An empty
 string selects English. The first run tests video playback and saves
@@ -150,9 +188,9 @@ height = 900
 maximized = false
 ```
 
-[Options](../../src/Editor/Options.cpp) resets an invalid zoom to full
-size, an autosave interval over 60 minutes to off and a special tile
-frequency above 8 to 4.
+Set `view.zoom` to 0 for full size, 1 for half size or 2 for quarter size.
+Set `editing.autosave_minutes` to 0 to turn autosave off. The generated
+template shows the allowed range for each of the editing options.
 
 The map editor saves options when you accept the dialog and
 [toolbar visibility](../../src/Editor/MainFrame.cpp) when you toggle it.

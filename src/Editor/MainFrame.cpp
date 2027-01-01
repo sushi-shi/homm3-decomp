@@ -17,7 +17,7 @@
 #include "resourceptr.h"
 #include "textresource.h"
 #include "Dialogs/Desktop.h"
-#include "Platform/Settings.h"
+#include "Editor/EditorSettings.h"
 #include "Editor/FormattedStdString.h"
 #include "Editor/MapDocDlgs.h"
 #include "Editor/MapEditor.h"
@@ -351,17 +351,15 @@ void TMainFrame::createView(TMapDoc* pDocument)
 
 dialogs::WindowSize TMainFrame::loadWindowSize()
 {
-    dialogs::WindowSize size = { 1200, 900 };
-    const auto& settings = platform::mapEditorSettings();
-    const auto width = settings.number("window", "width");
-    const auto height = settings.number("window", "height");
-    if (width && *width > 0)
-        size.width = *width;
-    if (height && *height > 0)
-        size.height = *height;
-    size.maximized = settings.flag("window", "maximized", false);
-    const auto left = settings.number("window", "left");
-    const auto top = settings.number("window", "top");
+    const auto& settings = mapEditorSettings();
+    dialogs::WindowSize size = { settings.width.get(), settings.height.get() };
+    if (size.width <= 0)
+        size.width = settings.width.initial;
+    if (size.height <= 0)
+        size.height = settings.height.initial;
+    size.maximized = settings.maximized.get();
+    const auto left = settings.left.get();
+    const auto top = settings.top.get();
     if (left && top)
         size.place = dialogs::Point{ *left, *top };
     return size;
@@ -369,31 +367,31 @@ dialogs::WindowSize TMainFrame::loadWindowSize()
 
 void TMainFrame::saveWindowSize(const dialogs::WindowSize& size)
 {
-    auto& settings = platform::mapEditorSettings();
-    settings.setNumber("window", "width", size.width);
-    settings.setNumber("window", "height", size.height);
-    settings.setFlag("window", "maximized", size.maximized);
+    auto& settings = mapEditorSettings();
+    settings.width.set(size.width);
+    settings.height.set(size.height);
+    settings.maximized.set(size.maximized);
     if (size.place) {
-        settings.setNumber("window", "left", size.place->x);
-        settings.setNumber("window", "top", size.place->y);
+        settings.left.set(std::optional<i32>(size.place->x));
+        settings.top.set(std::optional<i32>(size.place->y));
     }
     settings.save();
 }
 
 void TMainFrame::_loadLayout()
 {
-    const auto& settings = platform::mapEditorSettings();
-    _m_toolBar.show(settings.flag("view", "toolbar", true));
-    _m_modeBar.show(settings.flag("view", "mode_bar", true));
-    statusBar().show(settings.flag("view", "status_bar", true));
+    const auto& settings = mapEditorSettings();
+    _m_toolBar.show(settings.toolbar.get());
+    _m_modeBar.show(settings.modeBar.get());
+    statusBar().show(settings.statusBar.get());
 }
 
 void TMainFrame::_saveLayout()
 {
-    auto& settings = platform::mapEditorSettings();
-    settings.setFlag("view", "toolbar", _m_toolBar.isVisible());
-    settings.setFlag("view", "mode_bar", _m_modeBar.isVisible());
-    settings.setFlag("view", "status_bar", statusBar().isVisible());
+    auto& settings = mapEditorSettings();
+    settings.toolbar.set(_m_toolBar.isVisible());
+    settings.modeBar.set(_m_modeBar.isVisible());
+    settings.statusBar.set(statusBar().isVisible());
     settings.save();
 }
 

@@ -39,7 +39,7 @@
 #include "CampaignEditor/Town.h"
 #include "Dialogs/Script.h"
 #include "Platform/File.h"
-#include "Platform/Settings.h"
+#include "Editor/EditorSettings.h"
 #include "Platform/Folder.h"
 
 using namespace dialogs;
@@ -204,7 +204,7 @@ void testUnchanged(const std::string& dataFolder)
         writeBytes(path, shipped.m_data);
         Script script;
         const Desktop desktop(script, kCampaignEditorResources);
-        platform::Settings settings("test.toml");
+        CampaignEditorSettings settings("test.toml");
         TRecentFiles recentFiles(settings);
         TCampaignDoc doc(&recentFiles);
         check(doc.OnOpenDocument(path), shipped.m_name + " opens");
@@ -253,7 +253,7 @@ void testForeignValues(const std::string& dataFolder)
 
         Script script;
         const Desktop desktop(script, kCampaignEditorResources);
-        platform::Settings settings("test.toml");
+        CampaignEditorSettings settings("test.toml");
         TRecentFiles recentFiles(settings);
         TCampaignDoc doc(&recentFiles);
         check(doc.OnOpenDocument(path), "a campaign with foreign values opens");
@@ -610,7 +610,7 @@ void editCampaign(const TOpenCampaign& shipped, i32 button, std::map<std::string
     writeBytes(path, shipped.m_data);
     Script script;
     const Desktop desktop(script, kCampaignEditorResources);
-    platform::Settings settings("test.toml");
+    CampaignEditorSettings settings("test.toml");
     TRecentFiles recentFiles(settings);
     TCampaignDoc doc(&recentFiles);
     doc.OnOpenDocument(path);
@@ -955,7 +955,7 @@ void testCommands(const std::string& dataFolder)
     answer(script, IDNO, "Save changes to");
     app.Run();
     check(script.isDone(), "every step was taken");
-    platform::Settings nextStart("campaign-editor.toml");
+    CampaignEditorSettings nextStart("campaign-editor.toml");
     checkEqual(TRecentFiles(nextStart).getFiles().size(),
                size_t{ 3 }, "the next start knows the recent files");
 }

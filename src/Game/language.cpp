@@ -25,7 +25,7 @@
 
 #include "platform.h"
 #include "Platform/File.h"
-#include "Platform/Settings.h"
+#include "Game/GameSettings.h"
 #include "Platform/Folder.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Report.h"
@@ -656,8 +656,8 @@ bool Select(i32 index)
         return index == g_current;
     if (!selectPack(index))
         return false;
-    auto& settings = platform::gameSettings();
-    settings.setText("game", "language", index > 0 ? g_packs[index - 1].folder : std::string());
+    auto& settings = gameSettings();
+    settings.language.set(index > 0 ? g_packs[index - 1].folder : std::string());
     settings.save();
     return true;
 }
@@ -668,7 +668,7 @@ void ReadSettings()
     CharacterSet::useSets(CharactersOf);
     font::UseForeign(foreignFont);
     font::Watch(watchText);
-    const std::string saved = platform::gameSettings().text("game", "language");
+    const std::string saved = gameSettings().language.get();
     if (saved.empty())
         return;
     for (u32 i = 0; i < g_packs.size(); i++) {
