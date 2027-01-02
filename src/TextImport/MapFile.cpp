@@ -12,7 +12,7 @@ namespace textimport {
 
 using language::maptext::TMapFile;
 
-MapSettings::MapSettings(const char* fileName)
+MapSettings::MapSettings(utf8::View fileName)
     : Settings(fileName),
       mapImports(numberTable("map_code_pages", "arrogance.h3m", codepage::CYRILLIC, [](i32 page) {
           return !page || (page != codepage::UTF8 && codepage::isKnown(page));

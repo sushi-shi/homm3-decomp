@@ -9,7 +9,7 @@
 // The same declaration supplies the type, TOML key and default to the
 // game, the options dialogs and --write-default-settings.
 struct GameSettings final : textimport::MapSettings {
-    explicit GameSettings(const char* fileName = nullptr) : MapSettings(fileName) { checkUnknown(); }
+    explicit GameSettings(utf8::View fileName = {}) : MapSettings(fileName) { checkUnknown(); }
     using System = TSystemOptionsWindow;
     using Combat = TCombatOptionsWindow;
 

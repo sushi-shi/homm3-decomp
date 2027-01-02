@@ -12,11 +12,11 @@ struct EditorSettings : platform::Settings {
 };
 
 struct CampaignEditorSettings final : EditorSettings {
-    explicit CampaignEditorSettings(const char* fileName = nullptr) : EditorSettings(fileName) { checkUnknown(); }
+    explicit CampaignEditorSettings(utf8::View fileName = {}) : EditorSettings(fileName) { checkUnknown(); }
 };
 
 struct MapEditorSettings final : EditorSettings {
-    explicit MapEditorSettings(const char* fileName = nullptr) : EditorSettings(fileName) { checkUnknown(); }
+    explicit MapEditorSettings(utf8::View fileName = {}) : EditorSettings(fileName) { checkUnknown(); }
 
     Number zoom = range<eZoom100, kNumZooms - 1, eZoom100>("view", "zoom");
     Flag grid = field("view", "grid", false);

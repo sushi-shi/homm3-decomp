@@ -417,7 +417,7 @@ void checkFileNames()
 }
 
 struct TestSettings final : platform::Settings {
-    explicit TestSettings(const char* fileName = nullptr) : Settings(fileName) { checkUnknown(); }
+    explicit TestSettings(utf8::View fileName = {}) : Settings(fileName) { checkUnknown(); }
     Number music = range<0, 9, 5>("audio", "music_volume");
     Number sound = range<0, 9, 5>("audio", "sound_volume");
     Flag fullscreen = field("display", "fullscreen", true);
@@ -436,6 +436,9 @@ constexpr bool accepts = false;
 template<class Field, class Value>
 constexpr bool accepts<Field, Value, std::void_t<decltype(std::declval<Field&>().set(std::declval<Value>()))>> = true;
 
+static_assert(std::is_constructible_v<TestSettings, utf8::View>);
+static_assert(!std::is_constructible_v<TestSettings, const char*>);
+static_assert(!std::is_constructible_v<TestSettings, std::string>);
 static_assert(accepts<decltype(TestSettings::fullscreen), bool>);
 static_assert(!accepts<decltype(TestSettings::fullscreen), i32>);
 static_assert(accepts<decltype(TestSettings::music), i32>);

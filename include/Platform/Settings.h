@@ -17,7 +17,7 @@ namespace platform {
 // generated template both get the default from the same declaration.
 class Settings {
 public:
-    explicit Settings(const char* fileName = nullptr);
+    explicit Settings(utf8::View fileName = {});
     ~Settings();
 
     template<class T>

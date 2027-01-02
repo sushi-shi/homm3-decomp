@@ -7,7 +7,7 @@ namespace textimport {
 
 // Shared by all programs that read maps. Only the game changes a choice.
 struct MapSettings : platform::Settings {
-    explicit MapSettings(const char* fileName);
+    explicit MapSettings(utf8::View fileName);
     NumberTable mapImports;
 };
 

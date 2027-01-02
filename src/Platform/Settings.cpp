@@ -161,11 +161,11 @@ struct Settings::Data {
     }
 };
 
-Settings::Settings(const char* fileName) : data(std::make_unique<Data>())
+Settings::Settings(utf8::View fileName) : data(std::make_unique<Data>())
 {
     if (!fileName)
         return;
-    data->path = host::userRoot() + "/" + fileName;
+    data->path = host::userRoot() + "/" + fileName.c_str();
     session::noteRead(data->path);
     std::ifstream file(data->path, std::ios::binary);
     if (!file) {
