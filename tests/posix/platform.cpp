@@ -428,6 +428,8 @@ struct TestSettings final : platform::Settings {
     NumberTable pages = numberTable("map_code_pages", "sample.h3m", 1251,
                                     [](i32 page) { return page == 0 || page == 1251; });
     Number newOption = field("other.settings", "new_option", 42);
+    Decimal glow = range("lights", "glow", 0.0f, 2.5f, 0.2f);
+    Decimal shade = range("lights", "shade", 0.0f, 2.5f, 1.3f);
 };
 
 template<class Field, class Value, class = void>
@@ -443,6 +445,9 @@ static_assert(accepts<decltype(TestSettings::fullscreen), bool>);
 static_assert(!accepts<decltype(TestSettings::fullscreen), i32>);
 static_assert(accepts<decltype(TestSettings::music), i32>);
 static_assert(!accepts<decltype(TestSettings::music), bool>);
+static_assert(accepts<decltype(TestSettings::glow), float>);
+static_assert(!accepts<decltype(TestSettings::glow), double>);
+static_assert(!accepts<decltype(TestSettings::glow), i32>);
 static_assert(accepts<decltype(TestSettings::player), utf8::Text>);
 static_assert(!accepts<decltype(TestSettings::player), std::string>);
 static_assert(!accepts<decltype(TestSettings::player), const char*>);
@@ -475,7 +480,10 @@ void checkSettingWarnings(const std::string& folder)
               "[window]\n"
               "left = 1.5\n"
               "[netwrok]\n"
-              "player_name = 'Terry'\n");
+              "player_name = 'Terry'\n"
+              "[lights]\n"
+              "glow = 2.6\n"
+              "shade = '1'\n");
     TestSettings settings("warnings.toml");
     check(settings.music.get() == 5 && settings.fullscreen.get() && !settings.left.get()
               && settings.recent.get() == std::vector<utf8::Text>{ "Maps/Gem.h3m" }
@@ -494,7 +502,9 @@ void checkSettingWarnings(const std::string& folder)
               && warned("warnings.toml:11: warning: files.recent")
               && warned("warnings.toml:14: warning: map_code_pages.\"bad.h3m\"")
               && warned("warnings.toml:15: warning: map_code_pages.\"unknown.h3m\" has unsupported value 9876")
-              && warned("warnings.toml:18: warning: window.left"),
+              && warned("warnings.toml:18: warning: window.left")
+              && warned("warnings.toml:22: warning: lights.glow must be a number from 0 to 2.5, got 2.6. Using 0.2.")
+              && warned("warnings.toml:23: warning: lights.shade must be a number from 0 to 2.5, got a string. Using 1.3."),
           "bad values, optional numbers and individual list entries have source lines");
     check(log.find("warnings.toml:1:") < log.find("warnings.toml:3:")
               && log.find("warnings.toml:3:") < log.find("warnings.toml:4:")
@@ -507,6 +517,34 @@ void checkSettingWarnings(const std::string& folder)
     check(warned("Unknown setting 'display.plugin_option'.") && !warned("plugin_option'. Did you mean")
               && !warned("a.b.h3m") && !warned("Using 4.") && !warned("new_option"),
           "no guess for unrelated names and no warnings for map names, later changes or omitted options");
+}
+
+void checkDecimals(const std::string& folder)
+{
+    auto has = [](const std::string& text, const char* part) { return text.find(part) != std::string::npos; };
+    const std::string defaults = TestSettings{}.toToml();
+    check(has(defaults, "glow = 0.2  # 0 to 2.5\n") && has(defaults, "shade = 1.3  # 0 to 2.5\n"),
+          "a template has short decimals and their limits");
+
+    const std::string path = folder + "decimals.toml";
+    writeFile(path, "[lights]\nglow = 1\nshade = 0.7\n[other]\nprecise = 0.1\n");
+    TestSettings settings("decimals.toml");
+    check(settings.glow.get() == 1.0f && settings.shade.get() == 0.7f, "a whole number is a decimal too");
+    check(has(settings.toToml(), "glow = 1\n"), "and stays as the player wrote it");
+    settings.glow.set(0.3f);
+    check(settings.glow.get() == 0.3f && has(settings.toToml(), "glow = 0.3\n")
+              && has(settings.toToml(), "shade = 0.7\n") && has(settings.toToml(), "precise = 0.1\n"),
+          "decimals are written in their short form");
+    settings.glow.set(2.0f);
+    check(has(settings.toToml(), "glow = 2.0\n"), "a whole decimal keeps its point");
+    settings.glow.set(2.6f);
+    check(settings.glow.get() == 0.2f, "a decimal outside the limits falls back to the default");
+    check(settings.save() && TestSettings("decimals.toml").shade.get() == 0.7f, "decimals survive a save");
+
+    writeFile(path, "[lights]\nglow = nan\nshade = inf\n[other]\nprecise = 3.141592653589793\n");
+    TestSettings precise("decimals.toml");
+    check(precise.glow.get() == 0.2f && precise.shade.get() == 1.3f, "a decimal has to be finite");
+    check(has(precise.toToml(), "precise = 3.141592653589793"), "an unknown setting keeps all its digits");
 }
 
 void checkSettings(const std::string& folder)
@@ -580,6 +618,7 @@ void checkSettings(const std::string& folder)
     std::string line;
     check(std::getline(file, line) && line == "[unfinished", "the player can still fix that file");
 
+    checkDecimals(folder);
     checkSettingWarnings(folder);
 }
 

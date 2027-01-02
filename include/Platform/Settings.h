@@ -4,6 +4,7 @@
 #include "fixed_ints.h"
 #include "Platform/Utf8.h"
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -23,10 +24,11 @@ public:
     template<class T>
     class Field {
         friend class Settings;
+        using Validator = std::function<bool(const T&)>;
         Settings& owner;
         const char* section;
         const char* name;
-        bool (*valid)(const T&) = nullptr;
+        Validator valid;
 
         Field(Settings& profile, const char* table, const char* key, T value)
             : owner(profile), section(table), name(key), initial(std::move(value)) {}
@@ -76,16 +78,18 @@ public:
 protected:
     using Flag = Field<bool>;
     using Number = Field<i32>;
+    using Decimal = Field<float>;
     using Text = Field<utf8::Text>;
     using Strings = Field<std::vector<utf8::Text>>;
     using OptionalNumber = Field<std::optional<i32>>;
 
     template<class T>
     Field<T> field(const char* section, const char* name, T initial, const char* help = nullptr,
-                   bool (*valid)(const T&) = nullptr)
+                   typename Field<T>::Validator valid = {})
     {
-        static_assert(std::is_same_v<T, bool> || std::is_same_v<T, i32> || std::is_same_v<T, utf8::Text>
-                      || std::is_same_v<T, std::vector<utf8::Text>>, "unsupported settings field type");
+        static_assert(std::is_same_v<T, bool> || std::is_same_v<T, i32> || std::is_same_v<T, float>
+                      || std::is_same_v<T, utf8::Text> || std::is_same_v<T, std::vector<utf8::Text>>,
+                      "unsupported settings field type");
         Field<T> option(*this, section, name, std::move(initial));
         option.valid = valid;
         declare(section, name, valid ? help : nullptr);
@@ -109,6 +113,9 @@ protected:
                           [](const i32& value) { return value >= Min && value <= Max; });
     }
 
+    // C++17 takes no decimals as template arguments.
+    Decimal range(const char* section, const char* name, float min, float max, float initial);
+
     // An absent value has a meaning of its own. Show a commented example.
     OptionalNumber optionalNumber(const char* section, const char* name, i32 example);
     NumberTable numberTable(const char* section, const char* exampleName, i32 exampleValue,
@@ -129,11 +136,13 @@ private:
     // A missing or mistyped field leaves the default in place. For a
     // mixed array keep its string entries and report it as incomplete.
     bool read(const char* section, const char* name, i32& value) const;
+    bool read(const char* section, const char* name, float& value) const;
     bool read(const char* section, const char* name, bool& value) const;
     bool read(const char* section, const char* name, utf8::Text& value) const;
     bool read(const char* section, const char* name, std::vector<utf8::Text>& value) const;
     void read(const char* section, const char* name, std::optional<i32>& value) const;
     void write(const char* section, const char* name, i32 value);
+    void write(const char* section, const char* name, float value);
     void write(const char* section, const char* name, bool value);
     void write(const char* section, const char* name, const utf8::Text& value);
     void write(const char* section, const char* name, const std::vector<utf8::Text>& values);

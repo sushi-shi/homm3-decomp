@@ -12,6 +12,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <locale>
 #include <map>
 #include <sstream>
 #include <string_view>
@@ -38,6 +39,11 @@ static bool closeSpelling(std::string_view input, std::string_view name)
     return input.substr(1) == name.substr(1)
         || (input.size() >= 2 && input[0] == name[1] && input[1] == name[0] && input.substr(2) == name.substr(2));
 }
+
+// toml++ writes 0.2 as 0.20000000000000001 without the relaxed precision,
+// which has six digits.
+static constexpr auto shortDecimals = toml::format_flags::allow_unicode_strings
+    | toml::format_flags::relaxed_float_precision;
 
 struct Settings::Data {
     std::string path;
@@ -124,6 +130,10 @@ struct Settings::Data {
                 text << "a 32-bit integer";
             else
                 text << "an integer from " << bounds;
+        } else if constexpr (std::is_same_v<T, double>) {
+            text << "a number";
+            if (!bounds.empty())
+                text << " from " << bounds;
         } else if constexpr (std::is_same_v<T, bool>) {
             text << "true or false";
         } else if constexpr (std::is_same_v<T, std::string>) {
@@ -133,11 +143,13 @@ struct Settings::Data {
         }
         text << ", got ";
         if (input.is_number() || input.is_boolean())
-            text << toml::toml_formatter(input);
+            text << toml::toml_formatter(input, shortDecimals);
         else
             text << (input.is_array() ? "an " : "a ") << input.type();
         if constexpr (std::is_same_v<T, toml::array>)
             text << ". Using an empty list.";
+        else if constexpr (std::is_same_v<T, double>)
+            text << ". Using " << fallback << ".";
         else
             text << ". Using " << toml::value{fallback} << ".";
         warning(input.source(), text.str());
@@ -239,6 +251,15 @@ void Settings::warn(const char* section, const char* name, const std::string& re
         data->warning(entry.node()->source(), std::string(section) + "." + name + " " + reason);
 }
 
+Settings::Decimal Settings::range(const char* section, const char* name, float min, float max, float initial)
+{
+    std::ostringstream help;
+    help << min << " to " << max;
+    // A NaN fails both comparisons.
+    return field<float>(section, name, initial, help.str().c_str(),
+                        [min, max](const float& value) { return value >= min && value <= max; });
+}
+
 Settings::OptionalNumber Settings::optionalNumber(const char* section, const char* name, i32 example)
 {
     declare(section, name);
@@ -304,6 +325,16 @@ void Settings::read(const char* section, const char* name, std::optional<i32>& v
     value = number(section, name);
 }
 
+// A whole number needs no decimal point.
+bool Settings::read(const char* section, const char* name, float& value) const
+{
+    const auto entry = data->tables[section][name];
+    const auto input = entry.is_number() ? entry.value<double>() : std::nullopt;
+    if (input)
+        value = static_cast<float>(*input);
+    return input.has_value();
+}
+
 bool Settings::read(const char* section, const char* name, bool& value) const
 {
     const auto input = data->tables[section][name].value_exact<bool>();
@@ -346,6 +377,18 @@ void Settings::write(const char* section, const char* name, i32 value)
     data->set(section, name, value);
 }
 
+// Converted to a double, 0.2f is 0.20000000298. Store the double that is
+// nearest to the float's first six digits instead.
+void Settings::write(const char* section, const char* name, float value)
+{
+    std::stringstream digits;
+    digits.imbue(std::locale::classic());
+    digits << value;
+    double decimal = value;
+    digits >> decimal;
+    data->set(section, name, decimal);
+}
+
 void Settings::write(const char* section, const char* name, bool value)
 {
     data->set(section, name, value);
@@ -378,7 +421,7 @@ void Settings::describe(const char* section, const char* name, const char* help,
     std::ostringstream text;
     if (example)
         text << "# ";
-    text << toml::toml_formatter(line, toml::format_flags::allow_unicode_strings);
+    text << toml::toml_formatter(line, shortDecimals);
     if (help)
         text << "  # " << help;
     data->templateSections[section] += text.str() + '\n';
@@ -396,7 +439,13 @@ std::string Settings::toToml() const
             file << toml::toml_formatter(header, toml::format_flags::allow_unicode_strings) << '\n' << text;
         }
     } else {
-        file << toml::toml_formatter(data->tables, toml::format_flags::allow_unicode_strings) << '\n';
+        file << toml::toml_formatter(data->tables, shortDecimals) << '\n';
+        // An unknown setting can have more digits. Keep them all.
+        const auto written = toml::parse(file.str());
+        if (!written || written.table() != data->tables) {
+            file.str({});
+            file << toml::toml_formatter(data->tables, toml::format_flags::allow_unicode_strings) << '\n';
+        }
     }
     return file.str();
 }

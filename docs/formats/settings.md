@@ -86,6 +86,18 @@ arguments to `range` are the minimum, maximum and default. The compiler
 checks the default against the bounds. The same bounds appear as a comment
 in the template and apply when the game reads or changes the value.
 
+A decimal takes its minimum, maximum and default as ordinary arguments,
+because C++17 has no template arguments of that type. The compiler
+cannot check this default against the bounds.
+
+```cpp
+Decimal glow = range("lights", "glow", 0.0f, 2.5f, 0.2f);
+```
+
+The file can also give a whole number, as in `glow = 1`. A decimal is a
+`float` and is saved with up to six digits, so 0.2 stays `0.2`. If an unknown
+setting in the same file needs more digits, every decimal is written in full.
+
 Use `.get()` and `.set(value)` for the new field. If a dialog keeps a
 separate integer in `gConfig`, bind it in
 [the preferences visitor](../../src/Game/misc.cpp) for loading and saving.
