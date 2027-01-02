@@ -76,6 +76,13 @@ system_id = "T42"
     assert b'.toml:' not in clean.stderr
     assert path.read_bytes() == before and path.stat().st_mtime_ns == modified
 
+    # Reading text into the game must not rewrite a well-typed TOML string.
+    # An escaped zero ends the name in the UI, but the file is still valid.
+    path.write_text('[game]\nfirst_run = false\n[network]\nplayer_name = "Jo\\u0000hn"\n', encoding='utf-8')
+    result = subprocess.run(command, env=environment, timeout=45, check=True, stderr=subprocess.PIPE)
+    assert b'network.player_name' not in result.stderr
+    assert tomllib.loads(path.read_text(encoding='utf-8'))['network']['player_name'] == 'Jo\0hn'
+
     # A warning must not make an unattended run fail. Zero is a valid map
     # encoding choice and asks the game to detect the encoding again.
     long_name = '猫' * (20 if fixes else 30) + '🍎'

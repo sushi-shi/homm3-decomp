@@ -150,8 +150,7 @@ struct Settings::Data {
         const auto input = tables[section][name];
         if (input == value)
             return;
-        // At load time each field writes back what its reader accepted.
-        // An existing value that changes here needed a correction.
+        // During loading only missing or invalid values are written.
         if (input && loading)
             invalid(*input.node(), std::string(section) + "." + name, loading->declared.at(section).at(name), value);
         auto* table = tables[section].as_table();
@@ -296,38 +295,45 @@ std::optional<i32> Settings::number(const char* section, const std::string& name
     return entry.is_integer() ? entry.value<i32>() : std::nullopt;
 }
 
-i32 Settings::read(const char* section, const char* name, i32 fallback) const
+bool Settings::read(const char* section, const char* name, i32& value) const
 {
-    return number(section, name).value_or(fallback);
+    const auto input = number(section, name);
+    if (input)
+        value = *input;
+    return input.has_value();
 }
 
-std::optional<i32> Settings::read(const char* section, const char* name, std::optional<i32>) const
+void Settings::read(const char* section, const char* name, std::optional<i32>& value) const
 {
-    return number(section, name);
+    value = number(section, name);
 }
 
-bool Settings::read(const char* section, const char* name, bool fallback) const
+bool Settings::read(const char* section, const char* name, bool& value) const
 {
-    return data->tables[section][name].value_exact<bool>().value_or(fallback);
+    const auto input = data->tables[section][name].value_exact<bool>();
+    if (input)
+        value = *input;
+    return input.has_value();
 }
 
-utf8::Text Settings::read(const char* section, const char* name, const utf8::Text& fallback) const
+bool Settings::read(const char* section, const char* name, utf8::Text& value) const
 {
-    auto value = data->tables[section][name].value_exact<std::string>();
-    return value ? utf8::Text::fromBytes(std::move(*value)) : fallback;
+    auto input = data->tables[section][name].value_exact<std::string>();
+    if (input)
+        value = utf8::Text::fromBytes(std::move(*input));
+    return input.has_value();
 }
 
-std::vector<utf8::Text> Settings::read(const char* section, const char* name,
-                                       const std::vector<utf8::Text>& fallback) const
+bool Settings::read(const char* section, const char* name, std::vector<utf8::Text>& values) const
 {
     const auto* array = data->tables[section][name].as_array();
     if (!array)
-        return fallback;
-    std::vector<utf8::Text> values;
+        return false;
+    values.clear();
     for (const auto& entry : *array)
         if (auto value = entry.value_exact<std::string>())
             values.push_back(utf8::Text::fromBytes(std::move(*value)));
-    return values;
+    return values.size() == array->size();
 }
 
 void Settings::write(const char* section, const char* name, std::optional<i32> value)

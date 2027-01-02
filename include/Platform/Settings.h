@@ -34,7 +34,12 @@ public:
     public:
         const T initial;
 
-        T get() const { return owner.read(section, name, initial); }
+        T get() const
+        {
+            T value = initial;
+            owner.read(section, name, value);
+            return value;
+        }
 
         // Report a problem only the consumer can detect, such as a missing language pack.
         void warn(const utf8::Text& reason) const { owner.warn(section, name, reason.bytes()); }
@@ -84,10 +89,14 @@ protected:
                       || std::is_same_v<T, std::vector<utf8::Text>>, "unsupported settings field type");
         Field<T> option(*this, section, name, std::move(initial));
         option.valid = valid;
-        // Fill missing or invalid values in memory. An older profile gains
-        // new options on its next save, even if nobody changed those options.
         declare(section, name, valid ? help : nullptr);
-        option.set(option.get());
+        // Keep valid TOML values as supplied. Converting them to game text
+        // and back can discard part of a string before the user edits it.
+        T value = option.initial;
+        if (!read(section, name, value))
+            option.set(value);
+        else if (valid && !valid(value))
+            write(section, name, option.initial);
         describe(section, name, help);
         return option;
     }
@@ -118,11 +127,13 @@ private:
     void warn(const char* section, const char* name, const std::string& reason) const;
     void describe(const char* section, const char* name, const char* help, std::optional<i32> example = {});
     std::optional<i32> number(const char* section, const std::string& name) const;
-    i32 read(const char* section, const char* name, i32 fallback) const;
-    bool read(const char* section, const char* name, bool fallback) const;
-    utf8::Text read(const char* section, const char* name, const utf8::Text& fallback) const;
-    std::vector<utf8::Text> read(const char* section, const char* name, const std::vector<utf8::Text>& fallback) const;
-    std::optional<i32> read(const char* section, const char* name, std::optional<i32> fallback) const;
+    // A missing or mistyped field leaves the default in place. For a
+    // mixed array keep its string entries and report it as incomplete.
+    bool read(const char* section, const char* name, i32& value) const;
+    bool read(const char* section, const char* name, bool& value) const;
+    bool read(const char* section, const char* name, utf8::Text& value) const;
+    bool read(const char* section, const char* name, std::vector<utf8::Text>& value) const;
+    void read(const char* section, const char* name, std::optional<i32>& value) const;
     void write(const char* section, const char* name, i32 value);
     void write(const char* section, const char* name, bool value);
     void write(const char* section, const char* name, const utf8::Text& value);
