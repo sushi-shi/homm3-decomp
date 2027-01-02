@@ -117,27 +117,14 @@ public:
 void t_custom_campaign_window::read_headers()
 {
     platform::FoundFile fileInfo;
-    char currentDirectory[100];
-    intptr_t findHandle;
-    t_campaign_header* header;
 
     language::MapsMayHaveChanged();
-
-    // Retail bug: If entering Maps fails, the search runs in the current
-    // directory and the change to ".." after it still climbs one level.
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
-    platform::changeFolder("Maps");
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
-    findHandle = platform::findFirst(
-        "*.h3c", &fileInfo);
-    platform::changeFolder("..");
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    const auto findHandle = platform::findFirst("Maps\\*.h3c", &fileInfo);
     if (findHandle == -1)
         return;
 
     do {
-        header = new t_campaign_header(utf8::View::parse(fileInfo.name));
-        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+        auto* header = new t_campaign_header(fileInfo.name);
         if (!header->open()) {
             delete header;
         } else if (header->get_valid_scenario_count() == 0) {
@@ -147,10 +134,8 @@ void t_custom_campaign_window::read_headers()
             header->close();
             m_campaignHeaders.push_back(header);
         }
-        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
     } while (platform::findNext(findHandle, &fileInfo));
     platform::closeFind(findHandle);
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
 
     originalSort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
                  CampaignHeaderPointerLess());

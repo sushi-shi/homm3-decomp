@@ -94,9 +94,9 @@ void writeFile(const std::string& path, const char* text)
 
 std::string resolved(const std::string& path, bool* found)
 {
-    char buffer[4096];
-    *found = platform::resolvePath(path.c_str(), buffer, sizeof(buffer));
-    return buffer;
+    const auto gamePath = utf8::View::parse(path.c_str());
+    *found = platform::fileExists(gamePath);
+    return platform::systemPathOf(gamePath).bytes();
 }
 
 //     root/Data/H3bitmap.lod
@@ -132,9 +132,8 @@ void checkPaths()
           "the exact spelling wins");
     check(resolved(root + "/twins/Abc", &found) == root + "/twins/Abc" && found == anyCase,
           "two spellings that differ only in case are ambiguous");
-    char small[8];
-    check(!platform::resolvePath((root + "/Data").c_str(), small, sizeof(small)),
-          "a result that does not fit");
+    const std::string deep = root + "/Data/" + std::string(260, 'x');
+    check(resolved(deep, &found) == deep && !found, "a long new name is not truncated");
 
     // A folder where the new file is to be written first.
     const std::string whole = root + "/twins/whole";
@@ -142,34 +141,34 @@ void checkPaths()
         std::ifstream file(whole, std::ios::binary);
         return std::string(std::istreambuf_iterator<char>(file), {}) == data;
     };
-    check(platform::writeWholeFile(whole.c_str(), "first") && isSaved("first"), "a new file");
-    check(platform::writeWholeFile(whole.c_str(), std::string("2\0nd", 4)) && isSaved(std::string("2\0nd", 4)),
+    check(platform::writeWholeFile(utf8::View::parse(whole.c_str()), "first") && isSaved("first"), "a new file");
+    check(platform::writeWholeFile(utf8::View::parse(whole.c_str()), std::string("2\0nd", 4)) && isSaved(std::string("2\0nd", 4)),
           "one that takes the place of another");
     check(access((whole + ".new").c_str(), F_OK) != 0, "nothing is left beside it");
     const std::string link = root + "/Data/link";
     using std::filesystem::perms;
     std::filesystem::permissions(whole, perms::owner_read | perms::owner_write);
     const perms kept = std::filesystem::status(whole).permissions();
-    check(platform::writeWholeFile(whole.c_str(), "again") && std::filesystem::status(whole).permissions() == kept,
+    check(platform::writeWholeFile(utf8::View::parse(whole.c_str()), "again") && std::filesystem::status(whole).permissions() == kept,
           "the permissions stay");
     // On Windows a user may need a right to make links.
     std::error_code refused;
     std::filesystem::create_symlink("../twins/whole", link, refused);
     if (!refused)
-        check(platform::writeWholeFile(link.c_str(), "linked") && isSaved("linked") && std::filesystem::is_symlink(link),
+        check(platform::writeWholeFile(utf8::View::parse(link.c_str()), "linked") && isSaved("linked") && std::filesystem::is_symlink(link),
               "a link stays, and the file that it names is written");
-    check(platform::writeWholeFile(whole.c_str(), std::string("2\0nd", 4)), "the second text again");
+    check(platform::writeWholeFile(utf8::View::parse(whole.c_str()), std::string("2\0nd", 4)), "the second text again");
     mkdir((whole + ".new").c_str(), 0700);
-    check(!platform::writeWholeFile(whole.c_str(), "third") && errno == EISDIR && isSaved(std::string("2\0nd", 4)),
+    check(!platform::writeWholeFile(utf8::View::parse(whole.c_str()), "third") && errno == EISDIR && isSaved(std::string("2\0nd", 4)),
           "the old file stays if the new one cannot be written");
 
-    FILE* file = platform::openFile((root + "\\data\\H3BITMAP.LOD").c_str(), "rb");
+    FILE* file = platform::openFile(utf8::View::parse((root + "\\data\\H3BITMAP.LOD").c_str()), "rb");
     char text[4] = { 0 };
     check(file && fread(text, 1, 3, file) == 3 && strcmp(text, "LOD") == 0,
           "openFile reads through a game path");
     if (file)
         fclose(file);
-    file = platform::openFile((root + "\\DATA\\Saved.gm1").c_str(), "wb");
+    file = platform::openFile(utf8::View::parse((root + "\\DATA\\Saved.gm1").c_str()), "wb");
     check(file != nullptr, "openFile creates a file in a resolved directory");
     if (file)
         fclose(file);
@@ -180,16 +179,16 @@ void checkPaths()
     for (const char* mode : { "wb6+", "wb0+" }) {
         const std::string saved = root + "\\DATA\\Saved.gm1";
         char game[] = "a saved game", loaded[sizeof(game)] = { 0 };
-        gzFile written = platform::openGzFile(saved.c_str(), mode);
+        gzFile written = platform::openGzFile(utf8::View::parse(saved.c_str()), mode);
         check(written && gzwrite(written, game, sizeof(game)) == sizeof(game)
                   && gzclose(written) == Z_OK,
               "a saved game is written");
-        gzFile read = platform::openGzFile(saved.c_str(), "rb");
+        gzFile read = platform::openGzFile(utf8::View::parse(saved.c_str()), "rb");
         check(read && gzread(read, loaded, sizeof(loaded)) == sizeof(loaded)
                   && gzclose(read) == Z_OK && strcmp(loaded, game) == 0,
               "a saved game is read back");
     }
-    check(!platform::openGzFile((root + "\\DATA\\none.gm1").c_str(), "rb"), "no such saved game");
+    check(!platform::openGzFile(utf8::View::parse((root + "\\DATA\\none.gm1").c_str()), "rb"), "no such saved game");
 
     std::filesystem::remove_all(root);
 }
@@ -326,9 +325,9 @@ void checkPcx()
     std::string path = writePcx(3, 2, 1, std::string("\xc3\x05\x00\x06\xc1\xc8\x07\x00", 8), palette);
     PcxData data;
     imgdes image;
-    check(pcxinfo(path.c_str(), &data) == 0 && data.width == 3 && data.length == 2, "its size");
+    check(pcxinfo(utf8::View::parse(path.c_str()), &data) == 0 && data.width == 3 && data.length == 2, "its size");
     check(allocimage(&image, 3, 2, 8) == 0 && image.buffwidth == 4, "an image for it");
-    check(loadpcx(path.c_str(), &image) == 0 && flipimage(&image, &image) == 0, "it loads");
+    check(loadpcx(utf8::View::parse(path.c_str()), &image) == 0 && flipimage(&image, &image) == 0, "it loads");
     check(memcmp(image.ibuff, "\5\5\5", 3) == 0 && memcmp(image.ibuff + 4, "\6\xc8\7", 3) == 0,
           "its rows from the top");
     check(image.palette[5].rgbRed == 10 && image.palette[5].rgbGreen == 20
@@ -338,7 +337,7 @@ void checkPcx()
 
     // 2x1 in RGB, a plane at a time; the last run crosses two planes.
     path = writePcx(2, 1, 3, "\1\2\3\xc3\4", "");
-    check(allocimage(&image, 2, 1, 24) == 0 && loadpcx(path.c_str(), &image) == 0,
+    check(allocimage(&image, 2, 1, 24) == 0 && loadpcx(utf8::View::parse(path.c_str()), &image) == 0,
           "a picture in RGB");
     check(memcmp(image.ibuff, "\4\3\1\4\4\2", 6) == 0, "blue, green, red");
     freeimage(&image);
@@ -394,7 +393,7 @@ void checkFileNames()
     check(utf8::valid("Grün.h3m") && utf8::valid("A\ufffd/🐉.h3m")
               && !utf8::valid("Gr\xfcn.h3m") && !utf8::valid("\xc0\x80"),
           "accept UTF-8 filenames only");
-    const char* name = "games\\НОВЫЙ Café.GM1";
+    const utf8::View name = "games\\НОВЫЙ Café.GM1";
     if (FILE* file = platform::openFile(name, "wb")) {
         fputs("SAVE", file);
         fclose(file);
@@ -453,11 +452,11 @@ void checkEditorStart()
     check(platform::systemPathOf("/C:/no/Gem.h3c") == "C:/no/Gem.h3c" && platform::systemPathOf("/C:") == "C:/", "and back");
     // On Windows this one has a drive.
     const auto map = platform::gamePathOf(utf8::Text::fromBytes(std::filesystem::absolute(root + "/game/Maps/Arrogance.h3m").u8string()));
-    FILE* file = platform::openFile(map.c_str(), "rb");
+    FILE* file = platform::openFile(map, "rb");
     check(file && fgetc(file) == 'M', "a file is read by its whole path");
     if (file)
         fclose(file);
-    check(platform::fileIsInstalled(map.c_str()) && platform::fileIsInstalled("maps\\arrogance.h3m")
+    check(platform::fileIsInstalled(map) && platform::fileIsInstalled("maps\\arrogance.h3m")
               && !platform::fileIsInstalled("Maps\\new.h3m"),
           "and is the installed game's");
     check(platform::holdFile("held.lock") && std::filesystem::exists(root + "/player/held.lock"), "a file is held");

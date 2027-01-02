@@ -408,7 +408,7 @@ highScoreManager::~highScoreManager()
 i32 highScoreManager::Open(i32 newPriority)
 {
     auto path = ".\\DATA\\" + HISCORE_FILENAME;
-    i32 file = platform::openDescriptor(path.c_str());
+    i32 file = platform::openDescriptor(path);
     if (file != -1) {
         if (platform::readDescriptor(file, m_highScores, sizeof(m_highScores)) != sizeof(m_highScores))
             ResetHighScores();
@@ -436,7 +436,7 @@ void highScoreManager::ViewHiScore()
 void WriteHighScores()
 {
     const auto path = ".\\DATA\\" + HISCORE_FILENAME;
-    i32 file = platform::createDescriptor(path.c_str());
+    i32 file = platform::createDescriptor(path);
     if (file == -1) {
         FileError(HISCORE_FILENAME);
     } else {

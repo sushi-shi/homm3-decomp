@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORM_SOUND_H
 #define HOMM3_PLATFORM_SOUND_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
 
@@ -44,7 +45,7 @@ void PLATFORM_CALL resumeSample(Sample sample);
 void PLATFORM_CALL endSample(Sample sample);
 
 // Null if the file cannot be played.
-Music PLATFORM_CALL openMusic(SoundDevice device, const char* path);
+Music PLATFORM_CALL openMusic(SoundDevice device, utf8::View path);
 void PLATFORM_CALL closeMusic(Music music);
 void PLATFORM_CALL serviceMusic(Music music);
 void PLATFORM_CALL startMusic(Music music);

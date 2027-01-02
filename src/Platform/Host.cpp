@@ -279,16 +279,16 @@ void report(const char* kind, const char* format, ...)
 }
 
 // include/Platform/Report.h, for the shared sources.
-void platform::reportProblem(const char* subject, const char* line)
+void platform::reportProblem(utf8::View subject, utf8::View line)
 {
-    host::report(subject, "%s", line);
+    host::report(subject.c_str(), "%s", line.c_str());
 }
 
-void platform::noteOnce(const char* subject, const char* line)
+void platform::noteOnce(utf8::View subject, utf8::View line)
 {
-    static std::set<std::string> noted;
-    if (noted.insert(subject).second)
-        host::log("%s", line);
+    static std::set<utf8::Text> noted;
+    if (noted.emplace(subject).second)
+        host::log("%s", line.c_str());
 }
 
 namespace platform::host {

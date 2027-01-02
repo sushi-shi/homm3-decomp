@@ -35,13 +35,14 @@ const std::vector<std::string>& installedMaps()
 {
     static const std::vector<std::string> maps = [] {
         std::vector<std::string> names;
-        for (const char* pattern : { "Maps\\*.h3m", "Maps\\*.tut" }) {
+        constexpr utf8::View patterns[] = { "Maps\\*.h3m", "Maps\\*.tut" };
+        for (const auto pattern : patterns) {
             platform::FoundFile found;
             const intptr_t search = platform::findFirst(pattern, &found);
             if (search == -1)
                 continue;
             do
-                names.push_back(found.name);
+                names.push_back(found.name.bytes());
             while (platform::findNext(search, &found));
             platform::closeFind(search);
         }

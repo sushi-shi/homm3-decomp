@@ -18,6 +18,7 @@
 #include <zlib.h>
 
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "csprite.h"
@@ -74,22 +75,21 @@ std::string pathIn(const std::string& directory, const char* name)
 
 bool exists(const std::string& path)
 {
-    char resolved[4096];
-    return platform::resolvePath(path.c_str(), resolved, sizeof(resolved));
+    return platform::fileExists(utf8::View::parse(path.c_str()));
 }
 
 // Lists one archive and expands every member through LODFile::read.
 // Returns false when the archive is not there.
 bool dumpArchive(const std::string& directory, const char* name)
 {
-    char path[4096];
-    if (!platform::resolvePath(pathIn(directory, name).c_str(), path, sizeof(path))) {
+    const auto path = utf8::Text::fromBytes(pathIn(directory, name));
+    if (!platform::fileExists(path)) {
         printf("archive %s: absent\n", name);
         return false;
     }
 
     std::unique_ptr<LODFile> archive(new LODFile);
-    if (archive->open(utf8::View::parse(path), 1) != 0) {
+    if (archive->open(path, 1) != 0) {
         printf("archive %s: cannot open\n", name);
         return false;
     }
@@ -126,11 +126,11 @@ bool dumpArchive(const std::string& directory, const char* name)
 
 void dumpMember(const std::string& directory, const char* archiveName, const char* memberName)
 {
-    char path[4096];
-    if (!platform::resolvePath(pathIn(directory, archiveName).c_str(), path, sizeof(path)))
+    const auto path = utf8::Text::fromBytes(pathIn(directory, archiveName));
+    if (!platform::fileExists(path))
         return;
     std::unique_ptr<LODFile> archive(new LODFile);
-    if (archive->open(utf8::View::parse(path), 1) != 0)
+    if (archive->open(path, 1) != 0)
         return;
     LODEntry* entry = archive->getItemIndex(utf8::View::parse(memberName));
     if (!entry || !archive->pointAt(utf8::View::parse(memberName))) {
@@ -283,9 +283,8 @@ i32 main(i32 argc, char** argv)
 
     // The installation folder holds Data; accept that folder itself too.
     std::string directory = argv[1];
-    char resolved[4096];
-    if (platform::resolvePath(pathIn(directory, "Data").c_str(), resolved, sizeof(resolved)))
-        directory = resolved;
+    if (exists(pathIn(directory, "Data")))
+        directory += "/Data";
     if (!exists(pathIn(directory, "h3bitmap.lod"))) {
         fprintf(stderr, "%s: no h3bitmap.lod here or in its Data folder\n", argv[1]);
         return 1;

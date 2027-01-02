@@ -91,7 +91,7 @@ i32 Bitmap816::importPCXFile(utf8::View filename, i32 rbits, i32 rshift,
     PcxData pdat;
     i32 i;
 
-    error = pcxinfo(filename.c_str(), &pdat);
+    error = pcxinfo(filename, &pdat);
     if (error)
         return 1;
 
@@ -106,7 +106,7 @@ i32 Bitmap816::importPCXFile(utf8::View filename, i32 rbits, i32 rshift,
 
     error = allocimage(&pcxfile, pdat.width, pdat.length,
                        pdat.BPPixel * pdat.Nplanes);
-    error = loadpcx(filename.c_str(), &pcxfile);
+    error = loadpcx(filename, &pcxfile);
     error = flipimage(&pcxfile, &pcxfile);
 
     for (i = 0; i < Height; ++i) {

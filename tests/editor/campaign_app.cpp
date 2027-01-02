@@ -785,7 +785,7 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_SAVE);
     answerFile(script, "Mine");
     then([&] {
-        check(platform::fileExists((maps + "Mine.h3c").c_str()), "it lies in the player's Maps, with its extension");
+        check(platform::fileExists(maps + "Mine.h3c"), "it lies in the player's Maps, with its extension");
         checkEqual(frame.title(), "Mine.h3c" + appTitle, "its name is in the title");
         checkEqual(frame.state(ID_FILE_MRU_FILE1).text, "&1 Mine.h3c", "and among the recent files");
         check(!doc.IsModified(), "it is saved");
@@ -801,7 +801,7 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_SAVE);
     script.then([](Dialog& front) { press(front, IDCANCEL); });
     then([&] {
-        check(!platform::fileExists((maps + "Mine.h3c").c_str()), "Save asks for another file than one that is gone");
+        check(!platform::fileExists(maps + "Mine.h3c"), "Save asks for another file than one that is gone");
         std::filesystem::rename(fileInMaps("Moved.h3c"), fileInMaps("Mine.h3c"));
     });
 
@@ -859,7 +859,7 @@ void testCommands(const std::string& dataFolder)
     // --- The maps and the texts of the campaign, out and in. The campaign lies
     // in the player's Maps, and its map only in the installed game's.
     then([&] {
-        check(!platform::fileExists((maps + "Brave New World.h3m").c_str()), "the player has no map of that name");
+        check(!platform::fileExists(maps + "Brave New World.h3m"), "the player has no map of that name");
         doc.SetModifiedFlag(false);
     });
     command(ID_FILE_REFRESH_SCENARIO_MAPS);
@@ -912,7 +912,7 @@ void testCommands(const std::string& dataFolder)
     });
     command(ID_FILE_SAVE_AS);
     answerFile(script, "Mine");
-    then([&] { check(platform::fileExists((g_workFolder + "/Mine.h3c").c_str()), "Save As begins in the campaign's folder"); });
+    then([&] { check(platform::fileExists(g_workFolder + "/Mine.h3c"), "Save As begins in the campaign's folder"); });
     command(ID_FILE_SAVE_AS);
     answerFile(script, gem);
     answer(script, IDYES, "already exists");

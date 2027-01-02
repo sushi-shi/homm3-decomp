@@ -37,7 +37,7 @@ i32 EditorMain(const std::vector<utf8::Text>& arguments)
         TMainFrame::saveWindowSize(pPainter->size());
         return 0;
     } catch (const std::exception& e) {
-        platform::showNotice(nullptr, e.what(), kMapEditorResources.string(IDS_FATAL_ERROR).c_str(), platform::noticeError);
+        platform::showNotice(nullptr, utf8::View::parse(e.what()), kMapEditorResources.string(IDS_FATAL_ERROR), platform::noticeError);
         return 1;
     }
 }

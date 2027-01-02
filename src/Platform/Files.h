@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 namespace platform::files {
 
@@ -54,7 +55,7 @@ bool inInstalledGame(const std::string& hostPath);
 // names match its last component (* and ?, ASCII case ignored), from both
 // roots; a name in the player's folder hides the same one installed.
 struct Entry {
-    std::string name;
+    utf8::Text name;
     std::string hostPath;
     bool directory = false;
     bool readOnly = false;

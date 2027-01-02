@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORM_OPENFILE_H
 #define HOMM3_PLATFORM_OPENFILE_H
 
+#include "Platform/Utf8.h"
 #include <stddef.h>
 
 #include "fixed_ints.h"
@@ -36,11 +37,11 @@ const FileHandle noFile = reinterpret_cast<FileHandle>(-1);
 
 // Opens an existing file to be read from one end to the other or, like
 // an archive, in long runs; noFile if there is none.
-FileHandle PLATFORM_CALL openForReading(const char* path);
+FileHandle PLATFORM_CALL openForReading(utf8::View path);
 
 // access holds the bits of winfile.h's FileMode. An existing file keeps
 // its contents; create makes a new one and fails if it exists.
-FileHandle PLATFORM_CALL openForAccess(const char* path, u32 access, bool create);
+FileHandle PLATFORM_CALL openForAccess(utf8::View path, u32 access, bool create);
 void PLATFORM_CALL closeFile(FileHandle file);
 
 // done becomes the number of bytes read, fewer than size at the end.
@@ -54,8 +55,8 @@ void PLATFORM_CALL getFileTime(FileHandle file, FileTime* changed);
 FileDate PLATFORM_CALL localFileDate(const FileTime& changed);
 
 // The runtime's descriptors: -1 if the file cannot be opened or made.
-i32 PLATFORM_CALL openDescriptor(const char* path);
-i32 PLATFORM_CALL createDescriptor(const char* path);
+i32 PLATFORM_CALL openDescriptor(utf8::View path);
+i32 PLATFORM_CALL createDescriptor(utf8::View path);
 i32 PLATFORM_CALL readDescriptor(i32 descriptor, void* data, u32 size);
 i32 PLATFORM_CALL writeDescriptor(i32 descriptor, const void* data, u32 size);
 void PLATFORM_CALL closeDescriptor(i32 descriptor);

@@ -319,8 +319,8 @@ void MessageCatalog::noteShown(utf8::View text) const
     if (found == m_english.end())
         return;
     const utf8::Text& code = found->second;
-    platform::noteOnce(code.c_str(), ("shown in English: " + code + " ("
-        + reason(code) + ")").c_str());
+    platform::noteOnce(code, "shown in English: " + code + " ("
+        + reason(code) + ")");
 }
 
 utf8::View MessageCatalog::find(utf8::View code) const
@@ -345,7 +345,7 @@ utf8::View English(utf8::View code)
     TIndex::const_iterator found = index().find(code);
     if (found != index().end())
         return found->second;
-    platform::reportProblem(code.c_str(), (utf8::Text("no message has the code ") + code).c_str());
+    platform::reportProblem(code, "no message has the code " + code);
     return code;
 }
 
@@ -359,9 +359,9 @@ utf8::View Tr(utf8::View code)
         return text;
     utf8::View reason = s_catalog->reason(code);
     if (reason)
-        platform::noteOnce(code.c_str(), (utf8::Text("shown in English: ") + code + " (" + reason + ")").c_str());
+        platform::noteOnce(code, "shown in English: " + code + " (" + reason + ")");
     else
-        platform::reportProblem(code.c_str(), (utf8::Text("the language has no text for ") + code).c_str());
+        platform::reportProblem(code, "the language has no text for " + code);
     return english;
 }
 

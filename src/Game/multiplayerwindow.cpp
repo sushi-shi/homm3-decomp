@@ -526,7 +526,7 @@ void DeleteTempSaveGame(utf8::View filename)
     utf8::Text cBuf;
     if (!compareIgnoringCase(filename, "RMT", 3)) {
         cBuf = language::FormatText("%s%s", ".\\DATA\\", filename);
-        platform::deleteFile(cBuf.c_str());
+        platform::deleteFile(cBuf);
     }
 }
 
@@ -973,7 +973,7 @@ platform::JoinResult TMultiPlayerWindow::JoinSession(
     const platform::NetworkSession& session, utf8::View password)
 {
     platform::NetworkPlayer player = LocalPlayer();
-    const platform::JoinResult result = platform::joinSession(session.id, password.c_str(), &player);
+    const platform::JoinResult result = platform::joinSession(session.id, password, &player);
     if (result == platform::joinSucceeded) {
         SetLocalPlayer(player);
         sessTimer = 0;
@@ -987,7 +987,7 @@ bool TMultiPlayerWindow::HostSession(utf8::View sessName, utf8::View password)
                                                  gConfig.cNetName);
 
     platform::NetworkPlayer player = LocalPlayer();
-    if (!platform::hostSession(sFullName.c_str(), password.c_str(), kNumPlayers, &player))
+    if (!platform::hostSession(sFullName, password, kNumPlayers, &player))
         return false;
     SetLocalPlayer(player);
     return true;
@@ -1208,8 +1208,6 @@ bool TMultiPlayerWindow::OnJoin()
 
 bool TMultiPlayerWindow::OnTCP()
 {
-    char sIPAddress[80];
-
     if (!InitRemote(MP_TCP, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
@@ -1224,17 +1222,14 @@ bool TMultiPlayerWindow::OnTCP()
 
     // Retail bug: Back hides this widget. Returning to TCP finds the
     // hidden widget and skips both displaying and refreshing the address.
-    if (platform::ownAddress(sIPAddress, sizeof(sIPAddress))) {
-        if (!GetWidget(IP_ADDRESS)) {
-            textWidget* ipWidget = new textWidget(
-                0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
-                IP_ADDRESS, font::CENTER_JUSTIFIED);
-            utf8::Text sOut;
-            Widgets.push_back(ipWidget);
-            AddWidget(ipWidget, APPEND_PRIORITY);
-            sOut = language::FormatText((*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], utf8::View::parse(sIPAddress));
-            ipWidget->SetText(sOut);
-        }
+    const auto address = platform::ownAddress();
+    if (!address.empty() && !GetWidget(IP_ADDRESS)) {
+        auto* ipWidget = new textWidget(
+            0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
+            IP_ADDRESS, font::CENTER_JUSTIFIED);
+        Widgets.push_back(ipWidget);
+        AddWidget(ipWidget, APPEND_PRIORITY);
+        ipWidget->SetText(language::FormatText((*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], address));
     }
 
     RefreshSessions();

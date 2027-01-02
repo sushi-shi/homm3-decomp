@@ -133,7 +133,7 @@ i32 Bitmap16Bit::importPCXFile(utf8::View filename)
     i32 result;
     PcxData pdat;
 
-    result = pcxinfo(filename.c_str(), &pdat);
+    result = pcxinfo(filename, &pdat);
     if (result)
         return 1;
 
@@ -148,7 +148,7 @@ i32 Bitmap16Bit::importPCXFile(utf8::View filename)
 
     result = allocimage(&pcxfile, pdat.width, pdat.length,
                         pdat.BPPixel * pdat.Nplanes);
-    result = loadpcx(filename.c_str(), &pcxfile);
+    result = loadpcx(filename, &pcxfile);
     result = flipimage(&pcxfile, &pcxfile);
     for (i32 y = 0; y < Height; ++y) {
         // Retail bug: Advance by Width bytes while copying Width words.

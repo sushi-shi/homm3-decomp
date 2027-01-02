@@ -244,7 +244,7 @@ void TCatalog::read(const utf8::Text& from, const utf8::Text& data, const utf8::
     if (good && there())
         return;
     auto where = language::FormatText(": line %d cannot be read; its translations are not used", number);
-    platform::reportProblem(name.c_str(), (name + where).c_str());
+    platform::reportProblem(name, name + where);
     hasHeader = false;
     texts.clear();
     m_byMark.clear();
@@ -352,15 +352,15 @@ bool TShownMap::addLanguage(const utf8::Text& name, const utf8::Text& data, bool
         u32 count = catalog.texts.size();
         strange = catalog.keepOnly(file->originals);
         if (ofPack && strange.size() * 2 > count) {
-            platform::noteOnce(name.c_str(), (name + ": is for another copy of the map; the map's"
-                                              " own texts are shown").c_str());
+            platform::noteOnce(name, name + ": is for another copy of the map; the map's"
+                                              " own texts are shown");
             return false;
         }
     }
     for (u32 i = 0; i < strange.size(); ++i) {
         utf8::Text text = name + ": " + strange[i];
-        platform::reportProblem(text.c_str(), (text + ": the map has another text there now; the"
-                                               " translation is not used").c_str());
+        platform::reportProblem(text, text + ": the map has another text there now; the"
+                                               " translation is not used");
     }
     to.push_back(catalog);
     return true;
@@ -398,7 +398,7 @@ void TShownMap::tellLanguages() const
             Code(Current()),
             static_cast<u32>(others.size()),
             static_cast<u32>(texts.size() - mine.size() - others.size()), own);
-    platform::noteOnce(line.c_str(), line.c_str());
+    platform::noteOnce(line, line);
 }
 
 void TShownMap::read(const TMapOfText& of)
@@ -585,7 +585,7 @@ void WatchMapText(utf8::View text)
             utf8::Text line = watched.file + ": " + entry.code
                 + (watched.inEnglish ? utf8::View(": shown in the map's language, but it has an English text: ")
                                      : ": shown in the map's language, but it has a translation: ");
-            platform::reportProblem(line.c_str(), (line + text).c_str());
+            platform::reportProblem(line, line + text);
             return;
         }
     }

@@ -66,7 +66,7 @@ void TRecentFiles::showItem(i32 index, const utf8::Text& folder, dialogs::Comman
 
 void TRecentFiles::_erase(const utf8::Text& pathName)
 {
-    const auto isIt = [&pathName](const utf8::Text& file) { return platform::isSameFile(file.c_str(), pathName.c_str()); };
+    const auto isIt = [&pathName](const utf8::Text& file) { return platform::isSameFile(file, pathName); };
     _m_files.erase(std::remove_if(_m_files.begin(), _m_files.end(), isIt), _m_files.end());
 }
 

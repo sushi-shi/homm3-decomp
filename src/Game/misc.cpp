@@ -23,7 +23,6 @@
 #include "Platform/Random.h"
 #include "Platform/Settings.h"
 #include "Platform/Folder.h"
-#include "Platform/OpenFile.h"
 #include "language.h"
 
 static void ReadPrefsFromRegistry();
@@ -93,7 +92,6 @@ void CheckConfigFile()
     gConfig.BlackoutComputer &= 1;
     gConfig.wc.bFullScreen &= 1;
     gbFirstTimeThrough &= 1;
-    gConfig.bFirstInstall &= 1;
 
     switch (gConfig.iCombatViewArmy) {
     case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
@@ -225,8 +223,6 @@ static const char* const g_prefNetworkDefaultName =
     "Network Default Name";
 static const char* const g_prefMainGameFullScreen =
     "Main Game Full Screen";
-static const char* const g_prefAppPath =
-    "AppPath";
 static const char* const g_prefUniqueSystemId =
     "Unique System ID";
 static const char* const g_prefShowIntro =
@@ -244,17 +240,6 @@ void SetGameDefaults()
     gbFirstTimeThrough = 1;
     gConfig.cNetName = language::Tr("player.default_name");
     GenerateUniqueSystemID();
-    gConfig.bFirstInstall = 0;
-
-    platform::currentFolder(gcRegAppPath, sizeof(gcRegAppPath));
-    strcat(gcRegAppPath,
-        "\\");
-
-    platform::Settings key = NULL;
-    if (platform::openSettings(g_prefRegKey, &key)) {
-        platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
-        platform::closeSettings(key);
-    }
 }
 
 void SetDefaultSystemOptions()
@@ -362,16 +347,6 @@ static void ReadPrefsFromRegistry()
         platform::readSetting(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
         platform::readSetting(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
 
-        char folder[351];
-        platform::currentFolder(folder, sizeof(folder));
-        auto appPath = utf8::Text::fromBytes(folder) + "\\";
-        cbData = sizeof(gcRegAppPath) - 1;
-        if (!platform::readSetting(key, g_prefAppPath, gcRegAppPath, &cbData) ||
-                compareIgnoringCase(gcRegAppPath, appPath.c_str()) != 0) {
-            utf8::copy(gcRegAppPath, appPath.bytes());
-            platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
-        }
-
         platform::closeSettings(key);
     }
     CheckConfigFile();
@@ -438,29 +413,11 @@ void WritePrefs()
     WritePrefsToRegistry();
 }
 
-EInstallation FindInstallation()
-{
-    i32 file;
-    utf8::Text text = "DATA\\H3BITMAP.LOD";
-    file = platform::openDescriptor(text.c_str());
-    if (file == -1) {
-        if (!platform::changeFolder(gcRegAppPath))
-            return INSTALLATION_DIRECTORY_MISSING;
-        file = platform::openDescriptor(text.c_str());
-        if (file == -1)
-            return INSTALLATION_DATA_MISSING;
-    }
-    platform::closeDescriptor(file);
-    return INSTALLATION_FOUND;
-}
-
 i32 FileSize(utf8::View filename)
 {
-    FILE* stream = platform::openFile(filename.c_str(), "r+b");
-    if (!stream) {
-        if (!stream)
-            FileError(filename);
-    }
+    FILE* stream = platform::openFile(filename, "r+b");
+    if (!stream)
+        FileError(filename);
     fseek(stream, 0, SEEK_END);
     i32 size = ftell(stream);
     fseek(stream, 0, SEEK_SET);

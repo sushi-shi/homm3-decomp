@@ -87,7 +87,7 @@ const TTextResource* RandomTavernText;
 
 const i32 g_campaignVictoryOverrideDays = 112;
 
-static const char gcGamePath[] = ".\\GAMES\\";
+static constexpr utf8::View gcGamePath = ".\\GAMES\\";
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const i32 g_specialWeekRollMax = 4;
@@ -3972,8 +3972,8 @@ void game::RandomizeEvents()
                     {
                         text = language::FormatText(language::Tr("map.error.generator_2"),
                                 x, y, z);
-                        platform::showNotice(NULL, text.c_str(),
-                            language::Tr("map.error.generator.title").c_str(), platform::noticePlain);
+                        platform::showNotice(NULL, text,
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 
@@ -3981,8 +3981,8 @@ void game::RandomizeEvents()
                     {
                         text = language::FormatText(language::Tr("map.error.generator_3"),
                                 x, y, z);
-                        platform::showNotice(NULL, text.c_str(),
-                            language::Tr("map.error.generator.title").c_str(), platform::noticePlain);
+                        platform::showNotice(NULL, text,
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 
@@ -7663,7 +7663,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
     DEBUG_TRACE(("Transmit Start: [%s]", cFileName));
 
     i32 iFileSize = ::FileSize(cFileName);
-    i32 handle = platform::openDescriptor(cFileName.c_str());
+    i32 handle = platform::openDescriptor(cFileName);
     if (handle == -1) {
         FileError(cFileName);
         return 0;
@@ -8200,7 +8200,7 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
     cFileName = language::FormatText("%s%s",
             ".\\DATA\\",
             gConfig.cCurRemoteReceive);
-    i32 handle = platform::createDescriptor(cFileName.c_str());
+    i32 handle = platform::createDescriptor(cFileName);
     if (handle == -1)
         FileError(cFileName);
     platform::writeDescriptor(handle, data, iFileSize);

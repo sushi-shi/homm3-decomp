@@ -1,4 +1,4 @@
-#include <stdio.h>
+#include <initializer_list>
 #include <string.h>
 
 #include "TextImport/Encoding.h"
@@ -19,7 +19,7 @@ u8 byteAt(const std::string& text, u32 i)
 // The letters above 0x7f that a language writes, in its code page.
 struct TAlphabet {
     i32 codePage;
-    const char* language;
+    utf8::View language;
     const char* letters;
 };
 
@@ -157,11 +157,11 @@ utf8::Text decode(std::string_view bytes, i32 page)
 // Last resort for maps without a declaration or enough sample text.
 i32 systemDefault()
 {
-    const std::string wanted = platform::preferredLanguage();
-    for (const char* code : {"cs", "hr", "hu", "pl", "ro", "sk", "sl", "sq"})
+    const auto wanted = platform::preferredLanguage();
+    for (auto code : std::initializer_list<utf8::View>{"cs", "hr", "hu", "pl", "ro", "sk", "sl", "sq"})
         if (wanted == code)
             return CENTRAL_EUROPE;
-    for (const char* code : {"be", "bg", "kk", "mk", "ru", "sr", "uk"})
+    for (auto code : std::initializer_list<utf8::View>{"be", "bg", "kk", "mk", "ru", "sr", "uk"})
         if (wanted == code)
             return CYRILLIC;
     return WESTERN;
@@ -186,15 +186,14 @@ bool isDoubleByte(i32 codePage)
 //     Russian     CA E0 F0 F2 E0       every letter of a word
 //     the others  f o r EA t           single letters. Which ones tells the
 //                                      language, and so the page
-i32 detect(const std::vector<std::string>& texts, std::string& why)
+i32 detect(const std::vector<std::string>& texts, utf8::Text& why)
 {
     TCounts counts;
     memset(&counts, 0, sizeof(counts));
     counts.utf8 = true;
     for (u32 i = 0; i < texts.size(); ++i)
         countBytes(texts[i], counts);
-    char line[200];
-    why.erase();
+    why.clear();
     if (!counts.high)
         return 0;
     if (counts.utf8) {
@@ -204,15 +203,14 @@ i32 detect(const std::vector<std::string>& texts, std::string& why)
     if (counts.pairs > 3 && counts.broken * 50 <= counts.pairs
             && mostly(counts.bySame, counts.pairs)) {
         bool big5 = counts.lowTrails * 10 >= counts.pairs;
-        sprintf(line, "%d pairs of bytes, %d with a second one below A1", counts.pairs,
-                counts.lowTrails);
-        why = line;
+        why = utf8::Text::number(counts.pairs) + " pairs of bytes, " + utf8::Text::number(counts.lowTrails)
+            + " with a second one below A1";
         return big5 ? TRADITIONAL_CHINESE : SIMPLIFIED_CHINESE;
     }
     if (counts.letters > 3 && mostly(counts.beside, counts.letters)
             && counts.cyrillic * 10 >= counts.letters * 9) {
-        sprintf(line, "%d of %d letters stand beside another", counts.beside, counts.letters);
-        why = line;
+        why = utf8::Text::number(counts.beside) + " of " + utf8::Text::number(counts.letters)
+            + " letters stand beside another";
         return CYRILLIC;
     }
     if (counts.letters < 3) {
@@ -228,11 +226,10 @@ i32 detect(const std::vector<std::string>& texts, std::string& why)
         if (counts.covered[a] == counts.covered[best]
                 && kAlphabets[a].codePage != kAlphabets[best].codePage)
             break;
-    sprintf(line, "%d of %d letters are %s", counts.covered[best], counts.letters,
-            kAlphabets[best].language);
-    why = line;
+    why = utf8::Text::number(counts.covered[best]) + " of " + utf8::Text::number(counts.letters)
+        + " letters are " + kAlphabets[best].language;
     if (a < kAlphabetCount) {
-        why += std::string(" and as many ") + kAlphabets[a].language;
+        why += " and as many " + kAlphabets[a].language;
         return 0;
     }
     return counts.covered[best] * 10 >= counts.letters * 9 ? kAlphabets[best].codePage : 0;
@@ -246,6 +243,6 @@ utf8::Text textimport::table(utf8::View name, std::string bytes, bool original)
         return codepage::decode(bytes, codepage::WESTERN);
     if (auto text = utf8::View::parse(bytes.c_str()))
         return text;
-    platform::reportProblem(name.c_str(), (name + " is not a UTF-8 text table").c_str());
+    platform::reportProblem(name, name + " is not a UTF-8 text table");
     return codepage::decode(bytes, codepage::UTF8);
 }

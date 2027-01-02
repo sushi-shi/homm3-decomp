@@ -1688,15 +1688,8 @@ bool t_campaign_header::open()
     clear();
 
     std::filebuf* fileBuf = new std::filebuf;
-    // Retail bug: the game records the current directory but always
-    // changes to ".." afterward, even if entering "maps" failed.
-    char currentDirectory[200];
-    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
-    platform::changeFolder("maps");
-    char hostPath[4096];
-    if (platform::resolvePath(m_fileName.c_str(), hostPath, sizeof(hostPath)))
-        fileBuf->open(hostPath, std::ios::in | std::ios::binary);
-    platform::changeFolder("..");
+    const auto path = platform::systemPathOf("Maps\\" + m_fileName);
+    fileBuf->open(path.c_str(), std::ios::in | std::ios::binary);
     if (fileBuf->is_open()) {
         m_stream = fileBuf;
     } else {

@@ -72,7 +72,7 @@ i32 Bitmap8Bit::importPCXFile(utf8::View filename)
     PcxData pdat;
     i32 i;
 
-    result = pcxinfo(filename.c_str(), &pdat);
+    result = pcxinfo(filename, &pdat);
     if (result)
         return 1;
 
@@ -86,7 +86,7 @@ i32 Bitmap8Bit::importPCXFile(utf8::View filename)
 
     result = allocimage(&pcxfile, pdat.width, pdat.length,
                         pdat.BPPixel * pdat.Nplanes);
-    result = loadpcx(filename.c_str(), &pcxfile);
+    result = loadpcx(filename, &pcxfile);
     result = flipimage(&pcxfile, &pcxfile);
 
     for (i = 0; i < Height; ++i) {

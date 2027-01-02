@@ -17,7 +17,7 @@
 template<class... Args>
 void DebugOut(utf8::View pattern, Args&&... args)
 {
-    platform::debugOutput(language::FormatText(pattern, std::forward<Args>(args)...).c_str());
+    platform::debugOutput(language::FormatText(pattern, std::forward<Args>(args)...));
 }
 #define DEBUG_TRACE(args) DebugOut args
 #else

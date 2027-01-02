@@ -189,18 +189,18 @@ i32 sampleStatus(Sample sample)
     return sample->stopped ? soundPaused : soundPlaying;
 }
 
-Music openMusic(SoundDevice device, const char* gamePath)
+Music openMusic(SoundDevice device, utf8::View gamePath)
 {
     if (!present(device, "openMusic"))
         return nullptr;
-    const std::optional<std::string> path = files::forReading(gamePath);
+    const std::optional<std::string> path = files::forReading(gamePath.c_str());
     if (!path) {
-        host::report("music file", "%s is not in the installed game", gamePath);
+        host::report("music file", "%s is not in the installed game", gamePath.c_str());
         return nullptr;
     }
     std::int64_t before = trace::now();
     audio::SoundPointer sound = audio::openMp3(path->c_str());
-    trace::event("music-open %d %s", static_cast<i32>(trace::now() - before), gamePath);
+    trace::event("music-open %d %s", static_cast<i32>(trace::now() - before), gamePath.c_str());
     if (!sound)
         return nullptr;
     Music music = new _STREAM;

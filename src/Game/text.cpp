@@ -267,8 +267,7 @@ utf8::View mapDirectionText(EMapThird column, EMapThird row)
 // Debug only. The two text checks use these headers to report changes
 // to the section headings.
 #ifdef _DEBUG
-#include <sstream>
-#include "Platform/Utf8Stream.h"
+#include "messages.h"
 #include "Platform/Notice.h"
 #endif
 
@@ -279,16 +278,12 @@ static void CheckTextResource(const TTextResource& text, i32 line,
 #ifdef _DEBUG
     utf8::View found = text[line];
     if (found != expected) {
-        std::ostringstream message;
-        message << "Something is wrong with a text resource. Either a row was"
-                << std::endl;
-        message << "inserted or deleted, or text that should never change was changed."
-                << std::endl;
-        message << "File '" << text.get_Name() << "' - Line " << line + 1
-                << ":" << std::endl;
-        message << "Expecting: \"" << expected << "\"," << std::endl;
-        message << "Found: \"" << found << "\"";
-        platform::showNotice(NULL, message.str().c_str(), "CheckTextResource", platform::noticePlain);
+        const auto message = language::FormatText(
+            "Something is wrong with a text resource. Either a row was\n"
+            "inserted or deleted, or text that should never change was changed.\n"
+            "File '%s' - Line %d:\nExpecting: \"%s\",\nFound: \"%s\"",
+            text.get_Name(), line + 1, expected, found);
+        platform::showNotice(NULL, message, "CheckTextResource", platform::noticePlain);
     }
 #endif
 }
@@ -301,16 +296,12 @@ static void CheckSpreadsheetResource(const TSpreadsheetResource& spreadsheet,
 #ifdef _DEBUG
     utf8::View found = spreadsheet.GetRow(row)[column];
     if (found != expected) {
-        std::ostringstream message;
-        message << "Something is wrong with a spreadsheet resource. Either a row or column"
-                << std::endl;
-        message << "was inserted or deleted, or text that should never change was changed."
-                << std::endl;
-        message << "File '" << spreadsheet.get_Name() << "' - Line " << row + 1
-                << ", Column " << column << ":" << std::endl;
-        message << "Expecting: \"" << expected << "\"," << std::endl;
-        message << "Found: \"" << found << "\"";
-        platform::showNotice(NULL, message.str().c_str(), "CheckSpreadsheetResource", platform::noticePlain);
+        const auto message = language::FormatText(
+            "Something is wrong with a spreadsheet resource. Either a row or column\n"
+            "was inserted or deleted, or text that should never change was changed.\n"
+            "File '%s' - Line %d, Column %d:\nExpecting: \"%s\",\nFound: \"%s\"",
+            spreadsheet.get_Name(), row + 1, column, expected, found);
+        platform::showNotice(NULL, message, "CheckSpreadsheetResource", platform::noticePlain);
     }
 #endif
 }

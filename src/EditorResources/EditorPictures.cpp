@@ -139,7 +139,7 @@ Result<EditorPictures> readPictures(const EditorProgram& wanted, std::vector<u8>
 Result<EditorPictures> installedPictures(const EditorProgram& program)
 {
     const utf8::Text name = program.file;
-    std::FILE* stream = platform::openFile(program.file.c_str(), "rb");
+    std::FILE* stream = platform::openFile(program.file, "rb");
     if (!stream)
         return Problem{ name + " is not in the folder of the installed game." };
     std::vector<u8> file;

@@ -29,9 +29,9 @@ static void AppEvent(const platform::InputEvent& event);
 static void PLATFORM_CALL KeepSoundPlaying();
 static void SetMenus(platform::Menu menu, i32 enabled);
 
-i32 PLATFORM_CALL AppMain(const char* commandLine)
+i32 PLATFORM_CALL AppMain(utf8::Text commandLine)
 {
-    gcCommandLine = utf8::Text::fromBytes(commandLine);
+    gcCommandLine = std::move(commandLine);
     if (!EarlySetup())
         return 0;
     if (!AppInit())
@@ -49,7 +49,7 @@ static bool AppInit()
     szTitle += " " __DATE__ " " __TIME__;
 #endif
     platform::WindowSetup setup;
-    setup.title = szTitle.c_str();
+    setup.title = szTitle;
     setup.fullScreen = gConfig.wc.bFullScreen != 0;
     setup.menu = gDefaultMenu;
     if (!platform::openWindow(setup))

@@ -176,7 +176,7 @@ void readKeyboard(TLanguagePack& pack, std::map<utf8::Text, utf8::Text>& setting
 // key=value lines; a semicolon starts a comment line.
 bool readSettings(const utf8::Text& path, std::map<utf8::Text, utf8::Text>& values)
 {
-    FILE* file = platform::openFile(path.c_str(), "rb");
+    FILE* file = platform::openFile(path, "rb");
     if (!file)
         return false;
     utf8::Text line;
@@ -199,7 +199,7 @@ void readMessages(TLanguagePack& pack)
     pack.messages = new MessageCatalog;
     utf8::Text path = packFile(pack, "messages.mo");
     utf8::Text problem;
-    FILE* file = platform::openFile(path.c_str(), "rb");
+    FILE* file = platform::openFile(path, "rb");
     if (file) {
         pack.messages->load(file, problem);
         fclose(file);
@@ -207,9 +207,9 @@ void readMessages(TLanguagePack& pack)
         problem = "missing";
     }
     if (!problem.empty())
-        platform::reportProblem(path.c_str(), (path + ": " + problem
-            + ". Make the language pack again with this version's tools/language_pack.py").c_str());
-    file = platform::openFile(packFile(pack, "untranslated.txt").c_str(), "rb");
+        platform::reportProblem(path, path + ": " + problem
+            + ". Make the language pack again with this version's tools/language_pack.py");
+    file = platform::openFile(packFile(pack, "untranslated.txt"), "rb");
     if (file) {
         pack.messages->loadUntranslated(file);
         fclose(file);
@@ -222,7 +222,7 @@ void watchText(utf8::View text, bool cut, const font& with, i32 width, i32 heigh
     if (g_current > 0) {
         if (cut) {
             auto field = FormatText("cut off in a field of %d by %d (%.20s): ", width, height, with.get_Name());
-            platform::reportProblem(text.c_str(), (field + text).c_str());
+            platform::reportProblem(text, field + text);
         }
         if (g_packs[g_current - 1].messages)
             g_packs[g_current - 1].messages->noteShown(text);
@@ -248,8 +248,8 @@ font* smallerFont(const font& wanted)
     if (found == g_smallerFonts.end()) {
         font* smaller = ResourceManager::GetFont(named->second);
         if (!smaller)
-            platform::reportProblem(named->second.c_str(),
-                                    (pack.folder + " lacks its font " + named->second).c_str());
+            platform::reportProblem(named->second,
+                                    pack.folder + " lacks its font " + named->second);
         found = g_smallerFonts.insert(std::make_pair(name, smaller)).first;
     }
     // Only a lower one, so that asking on and on comes to an end.
@@ -311,15 +311,15 @@ void readSmallerFonts(TLanguagePack& pack, const std::map<utf8::Text, utf8::Text
 
 void findPacks()
 {
-    g_languagesFolder = utf8::Text::fromBytes(platform::absolutePath(".\\languages"));
+    g_languagesFolder = platform::absolutePath(".\\languages");
 
     std::vector<utf8::Text> folders;
     platform::FoundFile found;
-    intptr_t search = platform::findFirst((g_languagesFolder + "\\*").c_str(), &found);
+    intptr_t search = platform::findFirst(g_languagesFolder + "\\*", &found);
     if (search != -1) {
         do {
-            if (strcmp(found.name, ".") != 0 && strcmp(found.name, "..") != 0)
-                folders.push_back(utf8::Text::fromBytes(found.name));
+            if (found.name != "." && found.name != "..")
+                folders.push_back(found.name);
         } while (platform::findNext(search, &found));
         platform::closeFind(search);
     }
@@ -337,8 +337,8 @@ void findPacks()
         }
         utf8::Text problem = refusal(settings);
         if (!problem.empty()) {
-            platform::reportProblem(path.c_str(),
-                (path + ": " + problem + ". The language is left out.").c_str());
+            platform::reportProblem(path,
+                path + ": " + problem + ". The language is left out.");
             continue;
         }
         pack.name = settings["name"];
@@ -426,7 +426,7 @@ bool readCharacters(TLanguagePack& pack)
     if (!pack.wide || pack.characters)
         return true;
     utf8::Text path = packFile(pack, "characters.bin");
-    FILE* file = platform::openFile(path.c_str(), "rb");
+    FILE* file = platform::openFile(path, "rb");
     if (file) {
         CharacterSet* characters = new CharacterSet;
         if (characters->load(file))
@@ -436,8 +436,8 @@ bool readCharacters(TLanguagePack& pack)
         fclose(file);
     }
     if (!pack.characters)
-        platform::reportProblem(path.c_str(),
-            (path + ": missing or damaged; the language cannot be shown").c_str());
+        platform::reportProblem(path,
+            path + ": missing or damaged; the language cannot be shown");
     return pack.characters != NULL;
 }
 
@@ -627,10 +627,10 @@ std::vector<utf8::Text> PackMaps()
     if (g_current <= 0)
         return files;
     platform::FoundFile found;
-    intptr_t search = platform::findFirst(PackFile("maps\\*.lang").c_str(), &found);
+    intptr_t search = platform::findFirst(PackFile("maps\\*.lang"), &found);
     if (search != -1) {
         do {
-            files.push_back(PackFile(utf8::Text("maps\\") + utf8::View::parse(found.name)));
+            files.push_back(PackFile("maps\\" + found.name));
         } while (platform::findNext(search, &found));
         platform::closeFind(search);
     }

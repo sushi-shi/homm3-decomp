@@ -111,7 +111,7 @@ TEditorPictures::TEditorPictures()
 {
     const auto result = editorresources::installedPictures(editorresources::campaignEditorProgram());
     if (const auto* problem = get_if<editorresources::Problem>(&result)) {
-        platform::noteOnce("campaign editor's pictures", problem->text.c_str());
+        platform::noteOnce("campaign editor's pictures", problem->text);
         return;
     }
     const auto& pictures = get<editorresources::EditorPictures>(result);
@@ -151,7 +151,7 @@ void TCampaignEditorApp::_newDocument()
 bool TCampaignEditorApp::OpenDocumentFile(const utf8::Text& pathName)
 {
     const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
-    if (platform::isSameFile(pathName.c_str(), _m_document.GetPathName().c_str()) && !bReplaced)
+    if (platform::isSameFile(pathName, _m_document.GetPathName()) && !bReplaced)
         return true;
     if (!_m_document.SaveModified() || !_m_document.OnOpenDocument(pathName)) {
 #if HOMM3_FIX_BUGS
@@ -196,7 +196,7 @@ void TCampaignEditorApp::OnOpenRecentFile(i32 id)
     const utf8::Text pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
     bool bRemove = !OpenDocumentFile(pathName);
 #if HOMM3_FIX_BUGS
-    bRemove = !platform::fileExists(pathName.c_str());
+    bRemove = !platform::fileExists(pathName);
 #endif
     if (bRemove)
         _m_recentFiles.remove(pathName);
@@ -291,7 +291,7 @@ i32 PLATFORM_CALL EditorMain(const vector<utf8::Text>& arguments)
         }
     } catch (const exception& e) {
         if (picture.empty())
-            platform::showNotice(NULL, getFatalErrorText(e).c_str(), kWindowTitle, platform::noticeError);
+            platform::showNotice(NULL, getFatalErrorText(e), kWindowTitle, platform::noticeError);
         else
             fprintf(stderr, "%s\n", getFatalErrorText(e).c_str());
     }

@@ -22,5 +22,5 @@ i32 main(i32 argc, char** argv)
     }
     // exit, as returning from main would: in the browser it is the call
     // that runs the atexit functions on the game's stack (Web/Page.cpp).
-    std::exit(AppMain(commandLine.c_str()));
+    std::exit(AppMain(utf8::Text::fromBytes(std::move(commandLine))));
 }

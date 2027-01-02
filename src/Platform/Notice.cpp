@@ -10,15 +10,15 @@
 
 namespace platform {
 
-void showNotice(WindowHandle, const char* text, const char* caption, u32)
+void showNotice(WindowHandle, utf8::View text, utf8::View caption, u32)
 {
-    host::log("%s: %s", caption, text);
+    host::log("%s: %s", caption.c_str(), text.c_str());
     // A player would have to click it away before the game goes on.
     if (host::unattended()) {
-        host::report("notice", "a player would see this box: %s: %s", caption, text);
+        host::report("notice", "a player would see this box: %s: %s", caption.c_str(), text.c_str());
         return;
     }
-    if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption, text, nullptr))
+    if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption.c_str(), text.c_str(), nullptr))
         host::report("notice", "cannot be shown: %s", SDL_GetError());
 }
 
@@ -29,21 +29,21 @@ WindowHandle activeWindow()
 }
 
 // F1 opened HEROES3.HLP in Windows' help program.
-void openHelp(const char* file, bool)
+void openHelp(utf8::View file, bool)
 {
-    host::report("help", "%s needs Windows' help program", file);
+    host::report("help", "%s needs Windows' help program", file.c_str());
 }
 
 // The online service's own program.
-void openProgram(const char* file)
+void openProgram(utf8::View file)
 {
-    host::report("program", "%s is a Windows program", file);
+    host::report("program", "%s is a Windows program", file.c_str());
 }
 
-void debugOutput(const char* text)
+void debugOutput(utf8::View text)
 {
     if (std::getenv("HOMM3_DEBUG_OUTPUT"))
-        std::fputs(text, stderr);
+        std::fputs(text.c_str(), stderr);
 }
 
 }

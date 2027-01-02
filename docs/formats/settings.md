@@ -49,7 +49,6 @@ lose the value names and their types.
              Show Route            REG_DWORD
              Unique System ID      REG_SZ
              Network Default Name  REG_SZ
-             AppPath               REG_SZ
              CDDrive               REG_SZ
              ...
 ```

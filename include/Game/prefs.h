@@ -52,7 +52,6 @@ struct configStruct {
     i32 bCombatShowMouseHex;        // "Show Combat Mouse Hex"
     i32 iCombatGridLevel;           // "Combat Shade Level"
     i32 iCombatViewArmy;            // "Combat Army Info Level"
-    char bFirstInstall;
 
     // A three-character machine ID forms the middle of the three names
     // below. RC receives a save, SC sends a save and RD receives a diff.

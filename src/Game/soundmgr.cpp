@@ -610,7 +610,7 @@ void PLATFORM_CALL ThreadResumeStream(void* nothing)
     if (MP3stream && !bInShutDown && !currentStream.empty()) {
         platform::enterCriticalSection(&gpSoundManager->section_sound_call);
         const auto filename = "mp3\\" + currentStream + ".mp3";
-        MP3stream = platform::openMusic(gpSoundManager->ds, filename.c_str());
+        MP3stream = platform::openMusic(gpSoundManager->ds, filename);
         if (MP3stream) {
             platform::setMusicVolume(MP3stream, 0);
             gpSoundManager->MP3Playing = 1;
@@ -683,7 +683,7 @@ void PLATFORM_CALL ProcessStopAndPlayMP3(void* nothing)
     if (volume && !bInShutDown) {
         gpSoundManager->MP3Playing = 1;
         platform::enterCriticalSection(&gpSoundManager->section_sound_call);
-        MP3stream = platform::openMusic(gpSoundManager->ds, temp.c_str());
+        MP3stream = platform::openMusic(gpSoundManager->ds, temp);
         if (MP3stream && !bInShutDown && gbForegroundApp) {
             platform::setMusicVolume(
                 MP3stream, currentLoop ? volume : 0);

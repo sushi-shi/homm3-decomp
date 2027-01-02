@@ -222,10 +222,8 @@ bool gbRetreatWin;
 palette* gPalette;
 // The kingdom overview returns the requested action and its argument.
 i32 giOverviewReturnAction;
-char gcRegAppPath[351];
 i32 giOverviewReturnActionExtra;
 utf8::Text gcTCPName;
-// ReadPrefs zeroes this complete object.
 configStruct gConfig;
 i32 gbRemoteGameOpen;
 // PerMonth records the effect here and the creature in giMonthTypeExtra.

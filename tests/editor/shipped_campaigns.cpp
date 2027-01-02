@@ -29,7 +29,7 @@ bool check(bool passed, const std::string& name, const std::string& what)
 
 std::string readBytes(const utf8::Text& path)
 {
-    FILE* file = platform::openFile(path.c_str(), "rb");
+    FILE* file = platform::openFile(path, "rb");
     fseek(file, 0, SEEK_END);
     std::string data(static_cast<size_t>(ftell(file)), '\0');
     rewind(file);
@@ -40,7 +40,7 @@ std::string readBytes(const utf8::Text& path)
 
 void writeBytes(const utf8::Text& path, const std::string& data)
 {
-    FILE* file = platform::openFile(path.c_str(), "wb");
+    FILE* file = platform::openFile(path, "wb");
     fwrite(data.data(), 1, data.size(), file);
     fclose(file);
 }

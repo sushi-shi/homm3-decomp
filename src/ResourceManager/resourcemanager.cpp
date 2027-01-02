@@ -8,8 +8,6 @@
 #include <map>
 #include <memory>
 #include <set>
-#include <sstream>
-#include "Platform/Utf8Stream.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -349,7 +347,7 @@ void report_missing_resource(utf8::View caller, utf8::View typeName,
 {
     auto message = language::FormatText(language::Tr("resource.error.missing"),
         caller, typeName, resourceName);
-    platform::showNotice(platform::activeWindow(), message.c_str(),
+    platform::showNotice(platform::activeWindow(), message,
         "ResourceManager",
         platform::noticePlain);
 }
@@ -620,7 +618,7 @@ void ResourceManager::Close()
 
 void ResourceManager::SetPath(utf8::View path)
 {
-    LODPath = utf8::Text::fromBytes(platform::absolutePath(path.c_str()));
+    LODPath = platform::absolutePath(path);
 }
 
 // A channel starts at the first set bit and spans the rest of the mask.
@@ -691,7 +689,7 @@ TGenericResource* load_generic_resource(utf8::View name,
 
 TGenericResource* find_and_load_generic_resource(utf8::View name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
 
     if (file) {
         TGenericResource* result;
@@ -750,7 +748,7 @@ Bitmap816* ResourceManager::GetBitmap816(utf8::View name)
     if (result)
         return result;
 
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
     if (file) {
         fclose(file);
         result = new Bitmap816(
@@ -824,7 +822,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(utf8::View name)
     if (result)
         return result;
 
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
     if (file) {
         fclose(file);
         result = new Bitmap24Bit(name, LODPath);
@@ -865,7 +863,7 @@ namespace {
 Bitmap16Bit* find_and_load_bitmap16(utf8::View name)
 {
     Bitmap16Bit* result;
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
 
     if (file) {
         fclose(file);
@@ -960,7 +958,7 @@ TPalette16* load_palette(utf8::View name, TAbstractFile& stream)
 
 TPalette16* find_and_load_palette(utf8::View name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
 
     if (file) {
         TPalette16* result;
@@ -1033,7 +1031,7 @@ TPalette24* load_palette24(utf8::View name, TAbstractFile& stream)
 // GetPalette can cache the 16-bit version under the same name.
 TPalette24* ResourceManager::GetPalette24(utf8::View name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
     if (file) {
         TPalette24* result;
         try {
@@ -1107,7 +1105,7 @@ font* load_font(utf8::View name, TAbstractFile& stream, i32 fileSize)
 // directory entry.
 font* find_and_load_font(utf8::View name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
 
     if (file) {
         font* result;
@@ -1179,9 +1177,7 @@ Resource* loadTable(utf8::View name, TAbstractFile& stream, i32 fileSize, bool o
 
 TTextResource* find_and_load_text(utf8::View name)
 {
-    FILE* file = platform::openFile(
-        (LODPath + name).c_str(),
-        "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
 
     if (file) {
         TTextResource* result;
@@ -1234,7 +1230,7 @@ namespace ResourceManager {
 namespace {
 TSpreadsheetResource* find_and_load_spreadsheet(utf8::View name)
 {
-    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
 
     if (file) {
         TSpreadsheetResource* result;
@@ -1332,9 +1328,7 @@ inline void report_missing_sound_resource(utf8::View context, utf8::View name)
 
 sample* find_and_load_sample(utf8::View name)
 {
-    FILE* file = platform::openFile(
-        (LODPath + name).c_str(),
-        "rb");
+    FILE* file = platform::openFile(LODPath + name, "rb");
 
     if (file) {
         sample* result;
@@ -1694,7 +1688,7 @@ void ResourceManager::Expunge()
 // reference count.
 bool ResourceManager::Report(utf8::View filename)
 {
-    FILE* file = platform::openFile(filename.c_str(), "w");
+    FILE* file = platform::openFile(filename, "w");
     if (!file)
         return false;
 
@@ -1732,22 +1726,18 @@ void resource::Dispose()
         // the cache.
 #ifdef _DEBUG
         else {
-            std::ostringstream message;
-            message << "ResourceManager::Dispose tried to find '" << get_Name()
-                    << "' in the cache and failed.";
-            platform::showNotice(platform::activeWindow(), message.str().c_str(),
-                        "ResourceManager", platform::noticePlain);
+            const auto message = "ResourceManager::Dispose tried to find '" + get_Name()
+                               + "' in the cache and failed.";
+            platform::showNotice(platform::activeWindow(), message, "ResourceManager", platform::noticePlain);
         }
 #endif
     }
     // Debug only. The report of a resource the manager does not own.
 #ifdef _DEBUG
     else if (referenceCount < 0) {
-        std::ostringstream message;
-        message << "ResourceManager::Dispose tried to dispose '" << get_Name()
-                << "' but this object is not maintained by ResourceManager.";
-        platform::showNotice(platform::activeWindow(), message.str().c_str(),
-                    "ResourceManager", platform::noticePlain);
+        const auto message = "ResourceManager::Dispose tried to dispose '" + get_Name()
+                           + "' but this object is not maintained by ResourceManager.";
+        platform::showNotice(platform::activeWindow(), message, "ResourceManager", platform::noticePlain);
     }
 #endif
 }

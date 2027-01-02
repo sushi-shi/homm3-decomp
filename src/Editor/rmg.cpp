@@ -444,7 +444,7 @@ namespace {
 template<class... Args>
 void rmgTrace(utf8::View format, const Args&... args)
 {
-    platform::debugOutput(language::FormatText(format, args...).c_str());
+    platform::debugOutput(language::FormatText(format, args...));
     platform::debugOutput("\n");
 }
 }  // namespace

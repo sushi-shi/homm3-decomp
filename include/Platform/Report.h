@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORM_REPORT_H
 #define HOMM3_PLATFORM_REPORT_H
 
+#include "Platform/Utf8.h"
 #include "PlatformTypes.h"
 
 // What the game was asked to show and could not: a character without a
@@ -9,10 +10,10 @@
 // fail (src/Platform/Host.h).
 namespace platform {
 
-void PLATFORM_CALL reportProblem(const char* subject, const char* line);
+void PLATFORM_CALL reportProblem(utf8::View subject, utf8::View line);
 
 // A line for the log, once for each subject, that is no failure.
-void PLATFORM_CALL noteOnce(const char* subject, const char* line);
+void PLATFORM_CALL noteOnce(utf8::View subject, utf8::View line);
 
 }
 

@@ -68,22 +68,22 @@ void TAdventureMapWindow::SleepAllWidgets(bool put_to_sleep)
 
 static void CheckAdvCheatCode(utf8::Text& chatString)
 {
-    static const char trinityCode[] = "ajpgevavgl";
-    static const char agentsCode[] = "ajpntragf";
-    static const char lotsOfGunsCode[] = "ajpybgfbsthaf";
-    static const char neoCode[] = "ajparb";
-    static const char followTheWhiteRabbitCode[] = "ajpsbyybjgurjuvgrenoovg";
-    static const char nebuchadnezzarCode[] = "ajparohpunqarmmne";
-    static const char morpheusCode[] = "ajpzbecurhf";
-    static const char oracleCode[] = "ajpbenpyr";
-    static const char whatIsTheMatrixCode[] = "ajpjungvfgurzngevk";
-    static const char ignoranceIsBlissCode[] = "ajpvtabenaprvfoyvff";
-    static const char theConstructCode[] = "ajpgurpbafgehpg";
-    static const char bluePillCode[] = "ajpoyhrcvyy";
-    static const char redPillCode[] = "ajperqcvyy";
-    static const char thereIsNoSpoonCode[] = "ajpgurervfabfcbba";
-    static const char zionCode[] = "ajpmvba";
-    static const char phisherPriceCode[] = "ajpcuvfurecevpr";
+    static constexpr utf8::View trinityCode = "ajpgevavgl";
+    static constexpr utf8::View agentsCode = "ajpntragf";
+    static constexpr utf8::View lotsOfGunsCode = "ajpybgfbsthaf";
+    static constexpr utf8::View neoCode = "ajparb";
+    static constexpr utf8::View followTheWhiteRabbitCode = "ajpsbyybjgurjuvgrenoovg";
+    static constexpr utf8::View nebuchadnezzarCode = "ajparohpunqarmmne";
+    static constexpr utf8::View morpheusCode = "ajpzbecurhf";
+    static constexpr utf8::View oracleCode = "ajpbenpyr";
+    static constexpr utf8::View whatIsTheMatrixCode = "ajpjungvfgurzngevk";
+    static constexpr utf8::View ignoranceIsBlissCode = "ajpvtabenaprvfoyvff";
+    static constexpr utf8::View theConstructCode = "ajpgurpbafgehpg";
+    static constexpr utf8::View bluePillCode = "ajpoyhrcvyy";
+    static constexpr utf8::View redPillCode = "ajperqcvyy";
+    static constexpr utf8::View thereIsNoSpoonCode = "ajpgurervfabfcbba";
+    static constexpr utf8::View zionCode = "ajpmvba";
+    static constexpr utf8::View phisherPriceCode = "ajpcuvfurecevpr";
     hero* currentHero = gpGame->GetCurrHero();
     i32 i;
     bool cheatUsed = false;

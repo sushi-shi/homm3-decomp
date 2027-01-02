@@ -58,7 +58,7 @@ void loadProgramPictures()
             cursors[id] = { dialogs::Cursor::Shape::Picture, cursor.picture, { cursor.hotspotX, cursor.hotspotY } };
         icon = pPictures->icons.at(IDR_MAINFRAME);
     } else {
-        platform::noteOnce("the editor's pictures", std::get<Problem>(result).text.c_str());
+        platform::noteOnce("the editor's pictures", std::get<Problem>(result).text);
     }
     setCheckMarks(getProgramBitmap(IDB_CHECK_MARK), getProgramBitmap(IDB_CHECK_MARK_SMALL));
 }

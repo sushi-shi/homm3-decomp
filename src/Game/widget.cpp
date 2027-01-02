@@ -8,11 +8,19 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Debug only. Headers used to report widgets outside the screen.
 #ifdef _DEBUG
-#include <sstream>
-
+#include "messages.h"
 #include "Platform/Notice.h"
+
+static void checkBounds(i32 id, i32 x, i32 y, i32 width, i32 height)
+{
+    if (x < 0 || y < 0 || x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT) {
+        const auto message = language::FormatText("Widget ID %d is off the edge of the screen."
+            "\nleft = %d   top = %d\nright = %d   bottom = %d",
+            id, x, y, x + width - 1, y + height - 1);
+        platform::showNotice(NULL, message, "widget", platform::noticePlain);
+    }
+}
 #endif
 
 // Debug only. Report a widget that extends beyond the 800x600 screen.
@@ -27,15 +35,7 @@ widget::widget(i16 widgetX, i16 widgetY, i16 widgetWidth, i16 widgetHeight, i16 
     width = widgetWidth;
     height = widgetHeight;
 #ifdef _DEBUG
-    if (x < 0 || y < 0 || x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT) {
-        std::ostringstream message;
-        message << "Widget ID " << widgetId
-                << " is off the edge of the screen."
-                << "\nleft = " << x << "   top = " << y
-                << "\nright = " << x + width - 1
-                << "   bottom = " << y + height - 1;
-        platform::showNotice(NULL, message.str().c_str(), "widget", platform::noticePlain);
-    }
+    checkBounds(widgetId, x, y, width, height);
 #endif
     id = widgetId;
     status = WIDGET_ACTIVE | WIDGET_DRAWN;
@@ -71,15 +71,7 @@ void widget::initialize(i32 _x, i32 _y, i32 _w, i32 _h, i32 _id, i32 _style)
     style = _style;
     // Debug only. Check the bounds again when initializing a widget.
 #ifdef _DEBUG
-    if (x < 0 || y < 0 || x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT) {
-        std::ostringstream message;
-        message << "Widget ID " << id
-                << " is off the edge of the screen."
-                << "\nleft = " << x << "   top = " << y
-                << "\nright = " << x + width - 1
-                << "   bottom = " << y + height - 1;
-        platform::showNotice(NULL, message.str().c_str(), "widget", platform::noticePlain);
-    }
+    checkBounds(id, x, y, width, height);
 #endif
 }
 

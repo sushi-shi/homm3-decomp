@@ -46,7 +46,7 @@ Map::Map(TMapFile& file, utf8::View name)
                 chosen = 0;
             platform::closeSettings(key);
         }
-        std::string why;
+        utf8::Text why;
         if (chosen) {
             page = chosen;
             source = Source::Chosen;
@@ -63,8 +63,8 @@ Map::Map(TMapFile& file, utf8::View name)
                 page = codepage::systemDefault();
         }
         if (!name.empty() && source != Source::None) {
-            const std::string message = std::string(name.bytes()) + ": code page " + std::to_string(page) + ": " + why;
-            platform::noteOnce(message.c_str(), message.c_str());
+            const auto message = name + ": code page " + utf8::Text::number(page) + ": " + why;
+            platform::noteOnce(message, message);
         }
     }
 }

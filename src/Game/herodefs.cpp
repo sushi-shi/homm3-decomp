@@ -275,7 +275,7 @@ bool InitializeHeroClassTraitsTable()
             message = language::FormatText("The numbers under 'Probability of gaining a skill (levels 2 - 9)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            platform::showNotice(NULL, message.c_str(), "hctraits.txt", platform::noticeTopmost);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
@@ -287,7 +287,7 @@ bool InitializeHeroClassTraitsTable()
             message = language::FormatText("The numbers under 'Probability of gaining a skill (levels 10+)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            platform::showNotice(NULL, message.c_str(), "hctraits.txt", platform::noticeTopmost);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
@@ -299,7 +299,7 @@ bool InitializeHeroClassTraitsTable()
             message = language::FormatText("The numbers under 'Probability of gaining a secondary skill' should add up\n"
                     "to 112 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            platform::showNotice(NULL, message.c_str(), "hctraits.txt", platform::noticeTopmost);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumTownTypes; ++i) {
@@ -311,7 +311,7 @@ bool InitializeHeroClassTraitsTable()
             message = language::FormatText("The column under 'Selection Probability' should add up\n"
                     "to 100 for town type %d, but they add up to %d.",
                     i, total);
-            platform::showNotice(NULL, message.c_str(), "hctraits.txt", platform::noticeTopmost);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
 #endif
